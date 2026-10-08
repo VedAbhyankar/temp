@@ -77,6 +77,13 @@ A large goal is split into tasks of that size, launched in parallel where they t
 successive tasks in the same agent (resumed with SendMessage, which keeps its context) where each builds on the last.
 An agent resumed after a stop gets its remaining goal and budget restated.
 
+## Merge order
+
+Branches merge into `main` in tier order (0, 1, 2, ... 11a, 11b, 11c, 11d, 12, 13b), within a tier in dependency
+order (the owner, 2026-10-08). A reviewer that passes a branch whose earlier-tier predecessors are not yet merged
+commits its fixes to the branch and reports the verdict; the coordinator merges in order. The current order of open
+branches is in `HANDOVER.md`, section 8.
+
 ## Escalation from the Haiku rungs
 
 A task that fails review at rung 1 or 2 is relaunched at the same rung with the notes; a second fail goes to rung 2s
@@ -192,3 +199,8 @@ the rung was right). Update the starting-rung table above when three or more lin
 | 2026-10-08 | A book chapter (Chapter 14, waves and the speed of a push) | 3 | pass, merged (63be613d) | derivations, bounds and four reruns confirmed; reviewer fixed a claim on pushes above the cutoff, the Principia's edition, a band's naming; confirmed the STEEL_ROD_PUSHED length mismatch for Tier 9 |
 | 2026-10-08 | Tier 12 defects from a book review (reversal horizon, lost-disc hand-over, a preset) | 3 | pass, with fixes | lost-disc fix sound and minimal (count bumped, binary64 switch re-predicts; binary64 runs unchanged), preset numbers and slope 6.985 ± 0.321 reproduced; reviewer supplied the reflection's factor 2 the derivation skipped, dropped an untraced nudged-copies figure (480; a rerun gives about 400), stated the 2.6-diameter margin with its reason, fixed KAC_RING_BACKWARDS's 'ten collisions'; Chapter 22's ranges figure and text left to rerun; rung 3 right |
 | 2026-10-08 | Sandbox controls for a tier's Scene settings (Tier 8 Constraints section) | 2 | pass, merged | every Tier 8 Scene setting on main has a control through SceneCalls._attempt, 14 tests meaningful (spies on the Scene call, refusals change nothing); note: the panel locks passes a step after the first step while Scene.set_iterations allows a change mid-run under Tier 8's solver (A7.7 says fixed: a Scene follow-up); rung 2 right |
+| 2026-10-08 | The tides (Tier 5: tidal field, equilibrium tide, spring and neap, Newton's ratio, two universes) | 3 | fail | remainder bound, 0.781 m spring range, Newton's figures and MN epoch sound; stations compared with the equator's range where H cos^2(phi) applies (Eastport 20.8 times its local range); two presets over 50 s unmarked and the month run over two minutes not precomputed; the month run's error +-0.17 m on 0.78 m; sent back at 3 |
+| 2026-10-08 | Book layout audit and shared CSS fixes | 2 | pass, merged (88b43a90) | 15 pages compared before and after at both widths; sideways scroll gone, phone labels at least 9.8 px; 51 phone equations scroll in their box; the italic unit found to be a book_math.py defect |
+| 2026-10-08 | Engine physics and its lesson (Tier 1 re-opening 9, curvilinear motion: paths, T/N and polar splits, central differences, eight presets, overlay, guide) | 3 | pass, with fixes | derivations, the finite-difference bounds (M3 h²/6, M4 h²/12, rounding outward), the circle's jerk and snap bounds and every preset number confirmed; reviewer fixed the Moon preset's description (1.0227 km/s and 2.721 mm/s² for the run's 1.02315 and 2.72333), the lesson's average over a quarter turn (0.524 s and 16.2 m/s², given as half a second and 17), stated ρ unbounded and infinite at an inflection with N undefined (A1.22, lesson, guide, walkthrough, S_BEND, run_preset), gave the cusp's one-sided tangents, relabelled 384 399 km a stated value untraced to Simon et al., added tests/test_viz_paths.py (the overlay had no viz test); rung 3 right |
+| 2026-10-08 | Book: a chapter's numbers rerun after a tier fix (Chapter 22) | 2 (Haiku max) | pass, merged (8bcd372d) | every new number reproduced; reviewer corrected how the slope comparison was stated and removed a stale dossier bullet |
+| 2026-10-07 | Sandbox panels (vector views, x-t graphs) | 2 | pass, with fixes | viz draws only; Preset.shows lets a preset set the views; reviewer gave every orbit figure its range and corrected G M; rung 2 right |

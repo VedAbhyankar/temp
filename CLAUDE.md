@@ -121,3 +121,8 @@ Gathered over the sessions that built Tiers 0-7 (details in HANDOVER.md, section
 - Delegation (2026-10-08): Haiku at the effort that suits the task replaces Sonnet wherever it can; Opus does the
   heavy corrections, upgrades, the book and the orchestration; the reviewer stays Opus at high effort
   (`.claude/skills/delegation/SKILL.md`).
+- The book is self-contained: every historical experiment told in full (setup drawn, numbers as recorded, reduction,
+  uncertainty) before its modern form; no quantity without how it was measured; every leap of perspective (the kinds
+  of mass, forces and potentials, forces and fields, conservation and force laws) worked out at length; a citation
+  reaches its source in one click (`docs/plans/owner_notes_2026-10-08.md`).
+- Merges into `main` go in tier order (0, 1, 2, ... 11a, 11b, 11c, 11d, 12, 13b), within a tier in dependency order.
