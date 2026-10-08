@@ -17,7 +17,7 @@ At t = 0.000197 s. The far end moves its first micrometre in the window 197.4 ±
 
 At t = 0.0002 s. The pushed end has moved 39.5 µm and moves at 0.202 m/s; the rigid bar moves at 0.200 m/s. The far end moves at 0.126 m/s: the front has reached it and is reflecting.
 
-At t = 0.0006 s. The rigid bar has moved 181 µm. The pushed end has moved 200 µm and the far end 160 µm: each within about 20 µm of the rigid motion, inside the proven 24.65 µm. The pushed end moves at 0.626 m/s and the far end at 0.505 m/s, around the rigid 0.601 m/s, the ringing of the reflections.
+At t = 0.0006 s. The rigid bar has moved 181 µm. The pushed end has moved 200 µm and the far end 163 µm: each within 19.5 µm of the rigid motion, inside the proven 24.65 µm. The pushed end moves at 0.626 m/s and the far end at 0.505 m/s, around the rigid 0.601 m/s, the ringing of the reflections.
 
 ### What it shows
 
