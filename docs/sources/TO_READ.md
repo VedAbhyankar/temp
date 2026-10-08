@@ -379,6 +379,17 @@ The paper (R. C. Miller and P. Kusch, "Velocity Distributions in Potassium and T
 - What V is reduced by: the figure's axis puts the maximum at 1.0, and the abstract speaks of 0.3 to 2.5 times "the most probable velocity in the oven"; the paper's definition of V is unread.
 - The deviation from the deduced distribution, and its cause. The secondary quotes the paper: "It is seen that the largest discrepancies occur on the high velocity side of the maximum, where there is a small excess of atoms in the experimental distribution. It should be noted that the experimental points could be plotted with the high velocity side matched to the theoretical curve." The brief for this work spoke of a deviation at low speeds attributed to collisions near the slit; no source read says so, and the paper's wording on the low side, and on any collisions near the slit, is unread. The potassium data and the paper's other figures are unread too.
 
+## Tier 5, Newton's world (`docs/plans/scenarios.md`)
+
+Traced on 2026-10-07 by web search and fetch (the Internet Archive, Wikisource, JPL, NASA, IERS). "Out" marks a
+figure left out of every comparison until it is read.
+
+| Figure | Source to read | State |
+|---|---|---|
+| Maupertuis's flattening, about 1/178, from the Lapland degree and Picard's | P.-L. M. de Maupertuis, *La figure de la terre* (1738), and his memoir in the *Mémoires de l'Académie royale des sciences* for 1737; the latitudes of Picard's arc, J. Picard, *Mesure de la terre* (1671) | out: the 1738 book's pages read give the two degrees (57437.9 and 57060 toises) and the formula, with no flattening and no latitude for Picard's arc |
+| Huygens's "578 à 577" | the page image of p. 156 of the 1690 Leiden printing | in the code as printed, read from the text layer; the image to be checked |
+| Jupiter's J2 from Juno, about 14 696 × 10⁻⁶ | L. Iess et al., *Nature* 555, 220–222 (2018), the table of zonal harmonics | out: the PDF could not be fetched; the explainer of GALILEAN_MOONS names the bulge without its size |
+
 ## The book, Chapter 19 (`docs/book/dossiers/19.md`)
 
 Traced on 2026-10-07. Read at first hand: Kohlrausch and Weber's memoir of 1857 (pp. 219, 260, 264) and their report in
