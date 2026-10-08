@@ -240,6 +240,24 @@ def frame_path(scene, object_id, indices):
     ]
 
 
+def sample_times(scene, object_id, indices):
+    """The moments, in s, of a body's recorded samples at `indices`: the third axis of a view
+    that stacks the plane through time."""
+    trace = scene.trace(object_id)
+    return [trace.time[i] for i in indices]
+
+
+def frame_axes(scene, indices, from_frame):
+    """The axes of the frame a drawing is not made from, at the chosen frame's rider's samples
+    `indices` (simulation.frames.stack_axes), as plain numbers: [(t, (x, y[, z]), angle)],
+    the origin in m and the angle in rad of the other frame's x axis from the drawing's."""
+    return [
+        (t, tuple(c["value"] for c in figure(origin)["components"]),
+         0.0 if angle is None else angle.value)
+        for t, origin, angle in chosen_frames.stack_axes(scene, indices, from_frame)
+    ]  # fmt: skip
+
+
 def snapshot(scene):
     """The scene now, the spec's SimulationState, as plain data. Each body
     carries its telemetry, every quantity the implemented tiers compute about
