@@ -39,6 +39,7 @@ class Row(Point):
         self.key, self.persistent, self.bias, self.start = None, False, None, None
         self.e = None
         self.within = OURS  # A7.6: our universe's range for e, unless a contact sets it
+        self.reaction = 1.0  # A4.3: a row keeps the pair; the scene refuses Tier 8 where it is bent
         self.impulse = 0.0 * NEWTON_SECOND
 
     @property
