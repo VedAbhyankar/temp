@@ -508,17 +508,22 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§4</span>The impulse at a point</h2>
   <p>Each body's material at the point moves at <var>v</var> + ω <var>r</var>⊥, <var>r</var> the point's offset from its centre. The closing speed is the part of their difference along <var>n</var>, <var>u</var> = <var>n</var> · <var>v</var><sub>b</sub> + (<var>r</var><sub>b</sub> × <var>n</var>) ω<sub>b</sub> − <var>n</var> · <var>v</var><sub>a</sub> − (<var>r</var><sub>a</sub> × <var>n</var>) ω<sub>a</sub>. An impulse <var>j</var> <var>n</var> on b and −<var>j</var> <var>n</var> on a moves each centre by ±<var>j</var> <var>n</var> / <var>m</var> and turns each body by ±<var>j</var> (<var>r</var> × <var>n</var>) / <var>I</var>, and so changes <var>u</var> by <var>j</var> <var>K</var>. Restitution asks <var>u</var>′ = −<var>e</var> <var>u</var> <a class="aid" href="correctness.html#assumption-A7.5">A7.5</a> <a class="aid" href="correctness.html#assumption-A7.6">A7.6</a>:</p>
   <p class="formula"><var>K</var> = 1/<var>m</var><sub>a</sub> + 1/<var>m</var><sub>b</sub> + (<var>r</var><sub>a</sub> × <var>n</var>)² / <var>I</var><sub>a</sub> + (<var>r</var><sub>b</sub> × <var>n</var>)² / <var>I</var><sub>b</sub>,&emsp;&emsp;<var>j</var> = −(1 + <var>e</var>) <var>u</var> / <var>K</var></p>
-  <figure class="code"><figcaption><span class="code-name">inverse_effective_mass</span><span class="code-where">engine/tier7_collision/impulse.py · lines 114–124</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier7_collision/impulse.py" data-first="114" data-last="124"><span class="ln" data-n="114"><span class="t-k">def</span> <span class="t-f">inverse_effective_mass</span>(a, b, rn_a, rn_b):</span>
+  <figure class="code"><figcaption><span class="code-name">inverse_effective_mass</span><span class="code-where">engine/tier7_collision/impulse.py · lines 114–129</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier7_collision/impulse.py" data-first="114" data-last="129"><span class="ln" data-n="114"><span class="t-k">def</span> <span class="t-f">inverse_effective_mass</span>(a, b, rn_a, rn_b, reaction=<span class="t-n">1.0</span>):</span>
 <span class="ln" data-n="115">    <span class="t-d">"""K, how much the closing speed changes per unit of impulse.</span></span>
 <span class="ln" data-n="116"></span>
 <span class="ln" data-n="117"><span class="t-d">        K = 1/m_a + 1/m_b + (r_a x n)^2 / I_a + (r_b x n)^2 / I_b</span></span>
 <span class="ln" data-n="118"></span>
-<span class="ln" data-n="119"><span class="t-d">    (A7.5)</span></span>
-<span class="ln" data-n="120"><span class="t-d">    """</span></span>
-<span class="ln" data-n="121">    <span class="t-k">return</span> (</span>
-<span class="ln" data-n="122">        inverse_mass(a) + inverse_mass(b)</span>
-<span class="ln" data-n="123">        + inverse_inertia(a) * square(rn_a) + inverse_inertia(b) * square(rn_b)</span>
-<span class="ln" data-n="124">    )  <span class="t-c"># fmt: skip</span></span></code></pre></div></figure>
+<span class="ln" data-n="119"><span class="t-d">    (A7.5). reaction: λ, a plain number, the impulse body a takes as a multiple of the one</span></span>
+<span class="ln" data-n="120"><span class="t-d">    body b takes; 1 in our universe (A4.3). Where a scene's universe bends it, a's share is λ</span></span>
+<span class="ln" data-n="121"><span class="t-d">    times as large: K = 1/m_b + (r_b x n)^2 / I_b + λ (1/m_a + (r_a x n)^2 / I_a).</span></span>
+<span class="ln" data-n="122"><span class="t-d">    """</span></span>
+<span class="ln" data-n="123">    <span class="t-k">if</span> reaction != <span class="t-n">1.0</span>:  <span class="t-c"># A4.3 bent: body a takes λ times the impulse b takes</span></span>
+<span class="ln" data-n="124">        second = inverse_mass(b) + inverse_inertia(b) * square(rn_b)</span>
+<span class="ln" data-n="125">        <span class="t-k">return</span> second + reaction * (inverse_mass(a) + inverse_inertia(a) * square(rn_a))</span>
+<span class="ln" data-n="126">    <span class="t-k">return</span> (</span>
+<span class="ln" data-n="127">        inverse_mass(a) + inverse_mass(b)</span>
+<span class="ln" data-n="128">        + inverse_inertia(a) * square(rn_a) + inverse_inertia(b) * square(rn_b)</span>
+<span class="ln" data-n="129">    )  <span class="t-c"># fmt: skip</span></span></code></pre></div></figure>
   <figure class="code"><figcaption><span class="code-name">impulse</span><span class="code-where">engine/tier7_collision/impulse.py · lines 64–72</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier7_collision/impulse.py" data-first="64" data-last="72"><span class="ln" data-n="64"><span class="t-k">def</span> <span class="t-f">impulse</span>(closing, k, e, within=OURS):</span>
 <span class="ln" data-n="65">    <span class="t-d">"""The impulse at one point, nothing where the point separates.</span></span>
 <span class="ln" data-n="66"></span>

@@ -6,13 +6,15 @@ import inspect
 
 import pytest
 
+from engine.tier5_gravitation.units import EARTH_GM
 from engine.tier13b_relativity.spacetime import C
 from simulation import presets, readings
+from simulation import relativity as relativistic
+from simulation.datasets.relativity import RELATIVITY
 from simulation.presets.tier13b import TIER13B_PRESETS
 
-SECTIONS = ("**The question.**", "**The calculator's answer.**", "**In the scene.**",
-            "**Look.**", "**What it shows.**", "**Try.**", "**Build it yourself.**",
-            "**Sources.**")  # fmt: skip
+SECTIONS = ("### The question", "### The calculator's answer", "### In the scene", "### Look",
+            "### What it shows", "### Try", "### Build it yourself", "### Sources")  # fmt: skip
 
 
 def run(key):
@@ -60,13 +62,60 @@ def test_the_stuck_pair_weighs_two_and_a_half_kilograms_and_keeps_its_energy():
     assert readings.system(scene)["energy_kept"]
 
 
-def test_a_gps_clock_falls_seven_microseconds_a_day_behind():
+def test_a_gps_clock_falls_seven_microseconds_a_day_behind_and_its_height_is_named_as_left_out():
+    """A13.29: the scene's clocks run at the rate their speed sets; the height's part, G M
+    (1/a1 - 1/a0)/c^2 = 5.28378e-10 for the GPS orbit, is declared beside Ashby's 5.29957e-10."""
     scene = run("GPS_CLOCK")
     lag = readings.relativity(scene)["bodies"][0]["lag"]
     assert lag.lower <= 7.2131e-6 <= lag.upper
+    a0 = RELATIVITY["GPS orbit's semi-major axis"].value
+    a1 = RELATIVITY["Earth's equatorial radius in WGS-84"].value
+    height = relativistic.gravity_left_out(EARTH_GM, a0, a1)
+    assert abs(height.value - 5.28378e-10) < 1e-15
+    with pytest.raises(ValueError, match="A13.29"):
+        relativistic.gravity_left_out(EARTH_GM, 0.0 * a0, a1)
+    rows = readings.evidence(scene, presets.find_preset("GPS_CLOCK"))
+    assert [r["verdict"] for r in rows] == ["undecided"] * 3
+    assert rows[0]["prediction"]["value"] < 0.0 < rows[1]["prediction"]["value"]
 
 
 def test_a_year_at_one_g_ends_at_point_seven_two_c():
     scene = run("ONE_G_FOR_A_YEAR")
     ship = scene.objects()[0]
     assert abs((ship.particle.v[0] / C).value - 0.718733) < 1e-6
+
+
+def test_bertozzis_times_and_heat_agree_with_einstein_and_disagree_with_newton():
+    rows = readings.evidence(run("ELECTRONS_AT_THE_ULTIMATE_SPEED"),
+                             presets.find_preset("ELECTRONS_AT_THE_ULTIMATE_SPEED"))  # fmt: skip
+    timed, heat = rows[:10], rows[10:]
+    assert [r["verdict"] for r in timed] == ["agrees", "disagrees"] * 5
+    assert [r["verdict"] for r in heat] == ["agrees", "disagrees"] * 2
+    assert abs(timed[2]["separation"] - 2.5395) < 1e-3  # the 1.0 MeV run, the farthest
+
+
+def test_bertozzis_calorimeter_reads_one_point_six_and_four_point_eight_mev():
+    from simulation.datasets import relativity as r
+
+    charge = float(r.BERTOZZI_COUNTS) * float(r.BERTOZZI_COULOMBS_PER_COUNT)
+    joules = float(r.BERTOZZI_JOULES_PER_DIVISION)
+    volts = [float(d) * joules / charge for d in r.BERTOZZI_DEFLECTIONS]
+    assert [round(v / 1e6, 1) for v in volts] == [1.6, 4.8]  # as printed, p. 555
+
+
+def test_michelson_and_morleys_rigid_arm_moves_point_four_fringe_and_the_contracted_none():
+    scene = run("MICHELSON_AND_MORLEY")
+    rows = readings.evidence(scene, presets.find_preset("MICHELSON_AND_MORLEY"))
+    assert [r["verdict"] for r in rows] == ["excluded", "allowed"] * 2
+    assert abs(rows[0]["prediction"]["value"] - 0.4) < 1e-6
+    rigid = scene.light_clock("Arm along, rigid").proper_length
+    assert abs(rigid.value - 11.000000055) < 1e-9  # γ × 11 m, longer by 55 nm at rest
+
+
+def test_the_mount_washington_share_agrees_with_einstein_and_frisch_and_smith_and_not_newton():
+    rows = readings.evidence(run("MOUNT_WASHINGTON_MUONS"),
+                             presets.find_preset("MOUNT_WASHINGTON_MUONS"))  # fmt: skip
+    assert [r["verdict"] for r in rows] == ["agrees", "agrees", "disagrees", "agrees", "disagrees"]
+    assert abs(rows[0]["prediction"]["value"] - 0.751954) < 1e-6
+    assert abs(rows[2]["prediction"]["value"] - 0.0545121) < 1e-6
+    assert rows[0]["measured"]["value"] == 0.722
