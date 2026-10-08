@@ -592,6 +592,19 @@ def halley_1705_elements(a=None):
     return q, 1.0 - q / a, math.radians(180.0 - HALLEY_INCLINATION_DEG), node, argument
 
 
+def shifted_elements(a_au, shift=None):
+    """Halley's elements of 1682 with the semi-major axis `a_au`, each of the four others moved
+    by `shift`: {"q_au", "i_deg", "node_deg", "w_deg"} to an amount, the eccentricity then
+    e = 1 - q/a. The trace of A5.31: which of Halley's elements carries the return's miss."""
+    q, _, inclination, node, argument = halley_1705_elements(a_au * AU)
+    shift = shift or {}
+    q += shift.get("q_au", 0.0) * AU
+    inclination += math.radians(shift.get("i_deg", 0.0))
+    node += math.radians(shift.get("node_deg", 0.0))
+    argument += math.radians(shift.get("w_deg", 0.0))
+    return q, 1.0 - q / (a_au * AU), inclination, node, argument
+
+
 def _start_from_elements(pullers, suffix, jd, elements, since_perihelion):
     """A LongRun at `jd` from DE441's bodies (files b*_<suffix>) and the comet placed by
     `elements` about the Sun, `since_perihelion` seconds after its perihelion."""
@@ -642,11 +655,12 @@ CLAIRAUT_MISS_DAYS = 0.01  # A5.31: the run backward meets 1607 within this
 CLAIRAUT_BACK_DAYS = 28500  # past the 27 352 days to 1607
 
 
-def previous_perihelion(pullers, a_au, h_days):
+def previous_perihelion(pullers, a_au, h_days, shift=None):
     """The Julian day of the comet's perihelion before 1682, run backward among `pullers`
-    from Halley's 1682 elements with the semi-major axis `a_au`. Newton's law and Verlet are
-    symmetric in time, so the run with every velocity reversed is the run backward (A5.31)."""
-    elements = halley_1705_elements(a_au * AU)
+    from Halley's 1682 elements with the semi-major axis `a_au` (the others moved by `shift`).
+    Newton's law and Verlet are symmetric in time, so the run with every velocity reversed is
+    the run backward (A5.31)."""
+    elements = shifted_elements(a_au, shift)
     run = _start_from_elements(pullers, "halley1705", HALLEY_TP_JD, elements, 0.0)
     run.v = [[-c for c in w] for w in run.v]
     times = closest_approaches(run, "Halley", "Sun", h_days * DAY, CLAIRAUT_BACK_DAYS * DAY)
@@ -654,15 +668,16 @@ def previous_perihelion(pullers, a_au, h_days):
     return float(HALLEY_TP_JD) - earlier[0] / DAY
 
 
-def clairaut_shoot(pullers, h_days, a_au):
+def clairaut_shoot(pullers, h_days, a_au, shift=None):
     """The semi-major axis (AU) whose run backward meets HALLEY_1607_JD, and each try as
     (a, miss in days). The first correction takes Kepler's slope, d(miss)/da = -3 T / (2 a);
     the rest are secant steps on the last two tries (A5.31)."""
-    tries = [(a_au, previous_perihelion(pullers, a_au, h_days) - HALLEY_1607_JD)]
+    tries = [(a_au, previous_perihelion(pullers, a_au, h_days, shift) - HALLEY_1607_JD)]
     period = float(HALLEY_TP_JD) - HALLEY_1607_JD
     a_au = a_au + tries[0][1] / (1.5 * period / a_au)  # the miss falls as a grows
     while True:
-        tries.append((a_au, previous_perihelion(pullers, a_au, h_days) - HALLEY_1607_JD))
+        miss = previous_perihelion(pullers, a_au, h_days, shift) - HALLEY_1607_JD
+        tries.append((a_au, miss))
         if abs(tries[-1][1]) < CLAIRAUT_MISS_DAYS:  # A5.31: met 1607 within 0.01 days
             return a_au, tries
         if len(tries) >= 6:  # A5.31: a shoot that does not close is refused
@@ -671,10 +686,10 @@ def clairaut_shoot(pullers, h_days, a_au):
         a_au = a1 - f1 * (a1 - a0) / (f1 - f0)
 
 
-def clairaut_return(pullers, a_au, h_days):
+def clairaut_return(pullers, a_au, h_days, shift=None):
     """The Julian days of the perihelia after 1682, run forward among `pullers` from Halley's
-    1682 elements with the semi-major axis `a_au`."""
-    elements = halley_1705_elements(a_au * AU)
+    1682 elements with the semi-major axis `a_au` (the others moved by `shift`)."""
+    elements = shifted_elements(a_au, shift)
     run = _start_from_elements(pullers, "halley1705", HALLEY_TP_JD, elements, 0.0)
     times = closest_approaches(run, "Halley", "Sun", h_days * DAY, HALLEY_DURATION * DAY)
     return [float(HALLEY_TP_JD) + t / DAY for t in times]
@@ -787,3 +802,77 @@ def halley_1705_state():
     x = Vector(*(c + Quantity(dk, METRE) for c, dk in zip(sun_x, d)))
     v = Vector(*(c + Quantity(uk, METRE_PER_SECOND) for c, uk in zip(sun_v, u)))
     return x, v
+
+
+# The trace of the shoot's miss (A5.31), with Jupiter and Saturn at h. Halley's errors of 1682
+# are his elements less the SAO/1682 orbit's (record 90000026, ecliptic and equinox J2000):
+# moving each to the fitted value and shooting again shows how much of the miss it carries.
+# His errors of 1607, his elements of that year (Synopsis, p. 7: node in Taurus 20 deg 21',
+# inclination 17 deg 2', perihelion in Aquarius 2 deg 16', perihelion distance 58680) less the
+# SAO/1607 orbit's (record 90000025: q 0.583615 AU, i 162.9055, node 53.7701, w 107.5503 deg),
+# are a second sample of the size of his errors, independent of 1682 and of 1759: each moves
+# his 1682 element by that much, and the shifts of the return, in quadrature, are the
+# prediction's standard uncertainty from his elements, an estimate (A0.40, A5.31).
+SAO_1607 = {"q_au": 0.583615, "i": 162.9055, "node": 53.7701, "w": 107.5503}
+HALLEY_1607_ELEMENTS = {"node_deg": 30.0 + 20.0 + 21.0 / 60.0, "i_deg": 17.0 + 2.0 / 60.0,
+                        "perihelion_deg": 300.0 + 2.0 + 16.0 / 60.0, "q_au": 0.58680}  # fmt: skip
+TRACE_SET = "the Sun, Jupiter and Saturn"
+
+
+def halley_errors(year):
+    """Halley's elements less the fitted orbit's, for 1682 or 1607, as a shift: q in AU, the
+    angles in degrees, his longitudes carried to J2000 by the general precession."""
+    if year == 1682:
+        q, _, inclination, node, argument = halley_1705_elements()
+        fitted = SAO_1682
+        mine = {"q_au": q / AU, "i": math.degrees(inclination), "node": math.degrees(node),
+                "w": math.degrees(argument)}  # fmt: skip
+    else:
+        h, fitted = HALLEY_1607_ELEMENTS, SAO_1607
+        mine = {"q_au": h["q_au"], "i": 180.0 - h["i_deg"],  # retrograde, as for 1682
+                "node": h["node_deg"] - precession_in_longitude(HALLEY_1607_JD),
+                "w": (h["node_deg"] - h["perihelion_deg"]) % 360.0}  # fmt: skip
+    return {"q_au": mine["q_au"] - fitted["q_au"], "i_deg": mine["i"] - fitted["i"],
+            "node_deg": mine["node"] - fitted["node"], "w_deg": mine["w"] - fitted["w"]}  # fmt: skip
+
+
+def trace_jobs():
+    """The shifts tried: each of Halley's 1682 errors taken out alone, then all four; each of
+    his 1607 errors added to his 1682 element."""
+    errors_1682, errors_1607 = halley_errors(1682), halley_errors(1607)
+    jobs = [("1682 " + k, {k: -v}) for k, v in errors_1682.items()]
+    jobs.append(("1682 all four", {k: -v for k, v in errors_1682.items()}))
+    jobs += [("1607 " + k, {k: v}) for k, v in errors_1607.items()]
+    return jobs
+
+
+def trace_one(job):
+    """One shift of the trace: the shoot to 1607 and the run forward, Jupiter and Saturn at h."""
+    name, shift = job
+    pullers, h = HALLEY_SETS[TRACE_SET], HALLEY_STEPS[0]
+    a_au, tries = clairaut_shoot(pullers, h, CLAIRAUT_GUESS_AU[TRACE_SET], shift)
+    return {"shift": shift, "a_au": a_au, "tries": tries,
+            "return_jd": clairaut_return(pullers, a_au, h, shift)[-1]}  # fmt: skip
+
+
+def compute_halley_trace(jobs=map):
+    """The trace of the shoot's miss and the prediction's uncertainty from Halley's elements:
+    the precomputed run's body. jobs: a map over trace_jobs(), the built-in or a pool's."""
+    specs = trace_jobs()
+    done = dict(zip([name for name, _ in specs], jobs(trace_one, specs)))
+    base = precomputed("halley_clairaut")["runs"][TRACE_SET]["h"]
+    for each in done.values():
+        each["moves_days"] = each["return_jd"] - base["perihelia"][-1]
+    from_1607 = [done[k]["moves_days"] for k in done if k.startswith("1607")]
+    return {
+        "seed": {
+            "set": TRACE_SET,
+            "step_days": HALLEY_STEPS[0],
+            "errors_1682": halley_errors(1682),
+            "errors_1607": halley_errors(1607),
+            "base_return_jd": base["perihelia"][-1],
+            "integrator": "velocity verlet, binary64 (A5.29); backward by reversed velocities",
+        },
+        "trace": done,
+        "sigma_days": math.sqrt(sum(m * m for m in from_1607)),  # in quadrature (JCGM 5.1.2)
+    }
