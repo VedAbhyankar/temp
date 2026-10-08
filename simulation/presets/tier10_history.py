@@ -98,7 +98,7 @@ def kamerlingh_onnes_1879(scene):
 
 
 def shinbrots_double_pendulum(scene):
-    scene.set_step_size(decimal("0.002", SECOND))
+    scene.set_step_size(decimal("0.001", SECOND))
     start = ([Quantity(math.radians(141.7)), Quantity(math.radians(169.8))], [0.0 * RATE] * 2)
     scene.add_lagrangian_system("Pendulum", "double pendulum", start, {"length": decimal("0.2794", METRE)})
     scene.set_system_integrator("Pendulum", "rk4")
