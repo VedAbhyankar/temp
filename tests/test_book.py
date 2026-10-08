@@ -816,7 +816,9 @@ def engine_contact_answer(case):
     normal = port_vector(case["n"])
     rn_a = port_vector(case["ra"]).cross(normal)
     rn_b = impulse.lever_arm(b, port_vector(case["rb"]), normal)
-    point = SimpleNamespace(a="a", b="b", normal=normal, rn_a=rn_a, rn_b=rn_b)
+    # since 9071f2d the engine's _points gives each contact its reaction λ (A4.3), which 1 in our
+    # universe for a pair and at a static body; apply_impulse reads it
+    point = SimpleNamespace(a="a", b="b", normal=normal, rn_a=rn_a, rn_b=rn_b, reaction=1.0)
     k = impulse.inverse_effective_mass(a, b, rn_a, rn_b)
     state = {"b": [port_vector(case["vb"]), port_quantity(case["wb"]), impulse.inverse_mass(b),
                    impulse.inverse_inertia(b)]}  # fmt: skip
