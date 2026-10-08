@@ -3,6 +3,8 @@
 # pytest cache left behind, Deno on the PATH for the guide's port test.
 #   tools/test.sh                      every test (about 20 minutes)
 #   tools/test.sh tests/test_x.py -k y any pytest arguments
+#   tools/test.sh --parallel [N]       every test in N processes (default: the cores), the files
+#                                      dealt out by measured duration (tools/test_parallel.py)
 #   tools/test.sh --pypy [pytest args] the headless groups under PyPy (engine/ and simulation/ are
 #                                      standard-library Python; no Qt there). PYPY=path names the
 #                                      interpreter (default: /home/user/pypy/bin/pypy3, else pypy3 on
@@ -23,5 +25,13 @@ if [ "$1" = "--pypy" ] || [ -n "$PYPY" ]; then
   PYTHON="$PYPY"
   [ "$#" -eq 0 ] && set -- tests/test_tier*.py tests/test_simulation_*.py
 fi
-QT_QPA_PLATFORM=offscreen PYTHONDONTWRITEBYTECODE=1 PATH="/opt/homebrew/bin:$PATH" \
-  exec "$PYTHON" -m pytest -p no:cacheprovider -q "$@"
+export QT_QPA_PLATFORM=offscreen PYTHONDONTWRITEBYTECODE=1 PATH="/opt/homebrew/bin:$PATH"
+if [ "$1" = "--parallel" ]; then
+  shift
+  case "$1" in
+    ''|*[!0-9]*) ;;
+    *) jobs=$1; shift; set -- -j "$jobs" "$@" ;;
+  esac
+  exec "$PYTHON" tools/test_parallel.py "$@"
+fi
+exec "$PYTHON" -m pytest -p no:cacheprovider -q "$@"
