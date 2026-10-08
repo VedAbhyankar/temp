@@ -6,11 +6,11 @@
 
 **Look.**
 
-*t = 0.* The tide from the Moon: distance 1.922 × 10⁸ m, range 4.28125 ± 0.0012 m. From the Sun: 1.496 × 10¹¹ m, 0.245754 ± 6.6 × 10⁻⁵ m. Both: cos ψ = 1.0000, a spring tide of 4.527 ± 0.0024 m.
+*t = 0.* The tide from the Moon: distance 1.922 × 10⁸ m, range 4.28125 ± 3.3 × 10⁻⁷ m. From the Sun: 1.496 × 10¹¹ m, 0.245754 ± 1.5 × 10⁻⁹ m. Both: cos ψ = 1.0000, a spring tide of 4.527 ± 6.7 × 10⁻⁷ m, the ranges the G M's (A5.43).
 
-*t = 214200.* A quarter of the way round the Sun-relative month, cos ψ = 0.0002: the neap. The Moon is 1.92203 × 10⁸ m away and raises 4.28103 ± 0.0065 m, and both together 4.03526 ± 0.015 m.
+*t = 214200.* A quarter of the way round the Sun-relative month, cos ψ = 0.0002: the neap. The Moon is 1.92203 × 10⁸ m away and raises 4.28103 ± 0.0012 m, and both together 4.03526 ± 0.0028 m.
 
-*t = 428400.* The full Moon, cos ψ = −1.0000. The Moon is 1.91646 × 10⁸ m away: the Sun's pull has disturbed the circle it started on, and it stands 554 km nearer; its tide is 4.31847 ± 0.036 m. Both together, 4.56423 ± 0.079 m. The ranges have grown with the World's declared error over 238 steps. Energy, momentum and angular momentum read *kept*.
+*t = 428400.* The full Moon, cos ψ = −1.0000. The Moon is 1.91646 × 10⁸ m away: the Sun's pull has disturbed the circle it started on, and it stands 554 km nearer; its tide is 4.31847 ± 0.0033 m. Both together, 4.56423 ± 0.0074 m. The ranges have grown with the World's declared error over 238 steps, most of it its estimate of the truncation (A5.6). Energy, momentum and angular momentum read *kept*.
 
 **What it shows.** The tide's 1 / d³ is steep: half the distance gives eight times the tide. The Sun's tide, the same as ever, becomes a ripple on the Moon's, and spring and neap tides differ by 12 % in place of 170 %. The 4.3 m is still the equilibrium tide: a real ocean answering a Moon twice as near and a forcing period of 13.3 hours (half the 26.7 hour day it would bring) would resonate in its own basins, as ours do (A5.42).
 

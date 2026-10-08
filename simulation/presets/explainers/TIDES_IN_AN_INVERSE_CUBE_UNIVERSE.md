@@ -12,7 +12,7 @@ The Earth's own pull at its surface, G M_E (1 m) / R³, is 1.541 × 10⁻⁶ m/s
 
 **Look.**
 
-*t = 0.* The tide from the Moon, distance 3.844 × 10⁸ m, has range 0.0118262 ± 3.2 × 10⁻⁶ m; from the Sun, distance 1.49603 × 10¹¹ m, 1.39537 × 10⁻⁵ ± 3.8 × 10⁻⁹ m; both, cos ψ = 1.0000, 0.0118401 ± 6.4 × 10⁻⁶ m. The laws read *kept*: under any power the pulls come in equal and opposite pairs along the line between the bodies.
+*t = 0.* The tide from the Moon, distance 3.844 × 10⁸ m, has range 0.0118262 ± 9.5 × 10⁻¹⁰ m; from the Sun, distance 1.49603 × 10¹¹ m, 1.39537 × 10⁻⁵ ± 8.7 × 10⁻¹⁴ m; both, cos ψ = 1.0000, 0.0118401 ± 1.9 × 10⁻⁹ m, each body given by its G M (A5.43). The laws read *kept*: under any power the pulls come in equal and opposite pairs along the line between the bodies.
 
 *t = 3600.* The Earth has moved 1.0727 × 10⁸ m along y and the Moon 1.03582 × 10⁸ m, each at its starting speed: the Earth's velocity has turned by 4.5 × 10⁻¹⁰ m/s across its 29 797.2 m/s. The Moon is now 3.84418 × 10⁸ m away and raises 0.011824 m.
 
