@@ -13,6 +13,7 @@ Figures are copied as printed and converted in code.
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, decimal, sqrt
 from engine.tier2_dynamics.units import KILOGRAM
 from simulation.data import Dataset, Measurement, Source, stated, upper_limit
+from simulation.datasets.moon_test import PARIS_LINE
 
 NEWTON_1729 = Source(
     "I. Newton, The Mathematical Principles of Natural Philosophy, translated by A. Motte, "
@@ -98,12 +99,14 @@ FALLING = Dataset(
             note="Twelve substances in one hollow brass cylinder: no seconds pendulum differs "
             "from one length by a sixty-thousandth part. Bessel states no confidence.",
         ),
-        stated(
+        Measurement(
             "Bessel's seconds pendulum at Koenigsberg",
-            "440.8154",
-            DIMENSIONLESS,
+            decimal("440.8154", DIMENSIONLESS) * PARIS_LINE,
+            None,
             BESSEL_1832,
-            note="In Paris lines, 1/864 of a toise of 1.949036 m: 0.994404 m, g = pi^2 L / s^2.",
+            "Printed in Paris lines, a line 1/864 of a toise of 1.949036 m: 0.994404 m, "
+            "g = pi^2 L / s^2.",
+            "unknown",
         ),
         Measurement(
             "Eotvos, Pekar and Fekete, mean Delta kappa",

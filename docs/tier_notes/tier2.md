@@ -184,12 +184,14 @@ His apparatus of 1826 hung two pendulums of different lengths from one support a
 
 Each period was timed by coincidences with the observatory's clock: the moments when the pendulum and the clock's own pendulum pass the vertical together recur after many swings, and their spacing fixes the ratio of the two periods closely. The air's drag and buoyancy on each pendulum were fitted with a coefficient of their own.
 
-Bessel's table on p. 414 gives, for each run, the change of the seconds pendulum's length that would remove its residual, in Paris lines (a line is 1/864 of a toise of 1.949036 m, 2.2558 mm). For the later series on the short pendulum:
+Bessel's table on p. 414 gives, for each run, the change of the seconds pendulum's length that would remove its residual, in Paris lines (a line is 1/864 of a toise of 1.949036 m, 2.2558 mm). For the later series on the short pendulum, as the scan's text reads it:
 
-| Substance | Change, Paris lines |
+| Substance | Change of each run, Paris lines |
 |---|---|
-| Iron | −0.0023 |
-| Silver | −0.0042 |
+| Brass, the cylinder itself | +0.0030, −0.0103, +0.0078, +0.0084, +0.0005, −0.0060 |
+| Iron | −0.0023, −0.0015, −0.0024 |
+| Silver | −0.0042, +0.0020 |
+| Meteoric iron | 0.0032 or 0.0052, the scan's text unclear |
 | Meteoric stone | −0.0021 |
 | Marble | +0.0030 |
 | Clay | +0.0027 |
@@ -197,7 +199,7 @@ Bessel's table on p. 414 gives, for each run, the change of the seconds pendulum
 
 All his runs together give one length, 440.8154 lines, and "es findet sich nirgends ein Unterschied, welcher den sechszigtausendsten Theil des Ganzen betrüge": nowhere a difference reaching the sixty-thousandth part of the whole that could not be put down to the unavoidable errors of the runs.
 
-The reduction: the seconds pendulum has a period of 2 s, so by {{ref:eq:pendulum-ratio}} its length is L = (m_p/m_i) g (1 s)²/π². A substance whose ratio differs by ε has a seconds pendulum longer by ε L. One sixty-thousandth of 440.8154 lines is 0.0073 lines, 0.017 mm, and the largest change in the table above is 0.0042 lines. The result is |η| < 1/60 000 = 1.7 × 10⁻⁵ for twelve substances, two of them from space: sixty times sharper than Newton's bound. Bessel gives no probable error for it, so the dataset holds it as an upper limit with no stated confidence. He kept the water-filled cylinder apart, since the theory that reduces a pendulum with a liquid inside to a simple one was in doubt. In modern form: η < 1.7 × 10⁻⁵ for each pair of the twelve.
+The reduction: the seconds pendulum has a period of 2 s, so by {{ref:eq:pendulum-ratio}} its length is L = (m_p/m_i) g (1 s)²/π². A substance whose ratio differs by ε has a seconds pendulum longer by ε L. One sixty-thousandth of 440.8154 lines is 0.0073 lines, 0.017 mm. Single runs scatter beyond it, to 0.0103 lines for brass, and the other substances' runs lie within the brass runs' own scatter: the sixty-thousandth is Bessel's judgement of a difference between substances that the runs' unavoidable errors could not hide. The result is |η| < 1/60 000 = 1.7 × 10⁻⁵ for twelve substances, two of them from space: sixty times sharper than Newton's bound. Bessel gives no probable error for it, so the dataset holds it as an upper limit with no stated confidence. He kept the water-filled cylinder apart, since the theory that reduces a pendulum with a liquid inside to a simple one was in doubt. In modern form: η < 1.7 × 10⁻⁵ for each pair of the twelve.
 
 ### g, measured
 
