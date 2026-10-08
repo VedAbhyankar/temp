@@ -116,6 +116,7 @@ from simulation.engines import EnginesMixin
 from simulation.fluids import FluidsMixin
 from simulation.induction import InductionMixin
 from simulation.optics import OpticsMixin
+from simulation.prescribed import PrescribedMixin
 from simulation.wave_bench import WaveBenchMixin
 from simulation.fields_that_move import MovingFieldsMixin
 from simulation.gases import GasesMixin
@@ -534,6 +535,7 @@ def _with_axes(vector, axes):
 
 
 class Scene(
+    PrescribedMixin,
     SystemsMixin,
     SpinsMixin,
     EnginesMixin,
