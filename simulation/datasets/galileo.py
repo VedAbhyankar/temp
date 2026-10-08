@@ -11,7 +11,7 @@ distances themselves enter as statements. Figures are copied as printed.
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity
+from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
 from simulation.data import Dataset, Measurement, Source, stated
 
 FOLIO_107V = Source(
@@ -53,7 +53,7 @@ def power_law(label, xs, ys, source, note):
     residual = sum((v - mv - b * (u - mu)) ** 2 for u, v in zip(us, vs))
     sigma = math.sqrt(residual / (n - 2) / sxx)
     return Measurement(label, Quantity(b, DIMENSIONLESS), Quantity(sigma, DIMENSIONLESS),
-                       source, note, "scatter about d = c x^b")  # fmt: skip
+                       source, note, "scatter about y = c x^b")  # fmt: skip
 
 
 GALILEO = Dataset(
@@ -89,3 +89,30 @@ GALILEO = Dataset(
     "scatter about a power law with a free power, so it tests any one power: 2 or 1 on 107v, "
     "1/2 or 1 on 116v.",
 )
+
+
+# Galileo's units on folio 107v, as Drake gives them: the punto, the finest division of a
+# ruler of 60 parts, 0.94 mm; and the equal time of each of the eight rows, a beat of
+# 0.55 s (Drake 1990, p. 10). Neither carries a stated uncertainty, and rivals stand beside
+# the punto: 29/30 mm from a line on folio 166r (Drake 1975), 2.29 mm (Vergara Caffarelli
+# 2005). A run in punti and tempi reads the same whatever their sizes; they set the scale
+# of the drawing alone.
+DRAKE_1990 = Source(
+    "S. Drake, Galileo: Pioneer Scientist, University of Toronto Press (1990)",
+    where="chap. 1, p. 10: 'a ruler ... finely divided into 60 equal parts of 0.94 mm each'; "
+    "'a grooved inclined plane slightly over 2100 punti long had been tilted 60 punti'; "
+    "'beats of 0.55 second each'",
+)
+PUNTO = decimal("0.00094", METRE)  # Drake 1990, p. 10
+TEMPO = decimal("0.55", SECOND)  # Drake 1990, p. 10: one beat, one row of the table
+
+
+def folio_107v_acceleration():
+    """k in punti per tempo squared, fitted to the eight distances by least squares through
+    the origin of d = 1/2 k n^2:
+
+        k = 2 sum(d n^2) / sum(n^4) = 2 x 289198 / 8772
+    """
+    numerator = sum(int(d) * int(n) ** 2 for n, d in zip(TIMES_107V, DISTANCES_107V))
+    denominator = sum(int(n) ** 4 for n in TIMES_107V)
+    return Quantity(2 * numerator, DIMENSIONLESS) / denominator

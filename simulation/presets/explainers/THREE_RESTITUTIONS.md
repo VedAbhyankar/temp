@@ -38,7 +38,7 @@ At t = 0.0015 s. The energy reads 3.66667 ± 0.12 J: 2 J for the elastic pair, 1
 
 ### Where the energy goes
 
-A rigid disc has no inside, so the engine books the lost energy as gone (A7.18). A real body keeps it in two forms. Part becomes vibration: the blow starts waves in each body, and in [Rigid against deformable](preset:RIGID_AGAINST_DEFORMABLE) a steel bar struck by a shorter one keeps 46% of the energy as vibration, the same amount a rigid pair with e = 0.557 would lose. Part becomes heat: the material's internal friction damps those waves, and a dent or a crumple turns energy to heat at once. Measured restitutions lie between 0 and 1, from about 5/9 for Newton's wound wool to 15/16 for his glass ([Newton's pendulum collisions](preset:NEWTONS_PENDULUMS)).
+A rigid disc has no inside, so the engine books the lost energy as gone (A7.18). A real body keeps it in two forms. Part becomes vibration: the blow starts waves in each body, and in [Rigid against deformable](preset:RIGID_AGAINST_DEFORMABLE) a steel bar struck by a shorter one keeps 46% of the energy as vibration, the same amount a rigid pair with e = 0.557 would lose. Part becomes heat: the material's internal friction damps those waves, and a dent or a crumple turns energy to heat at once. Measured restitutions lie between 0 and 1, from about 5/9 for Newton's wound wool to 15/16 for his glass ([Newton's ten-foot pendulums](preset:NEWTONS_PENDULUMS)).
 
 ### What it shows
 

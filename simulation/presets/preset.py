@@ -4,6 +4,15 @@ from pathlib import Path
 
 EXPLAINERS = Path(__file__).resolve().parent / "explainers"
 VIEWS = ("vertical", "horizontal", "plane", "solid", "systems")  # a line; 2 axes; 3; systems
+SHOWS = (
+    "position",
+    "displacement",
+    "velocity",
+    "acceleration",
+    "forces",
+    "components",
+    "time graphs",
+)  # fmt: skip  what the vector views can be told to draw
 
 
 class Preset:
@@ -17,7 +26,12 @@ class Preset:
     Hints for the sandbox, which change nothing in the scene: focus, the body
     the explainer follows; view, the way the scene is drawn: a line
     "vertical" or "horizontal", two axes as a "plane", three as a "solid";
-    strobe, the time between strobe marks, or None; compare, step
+    stacked, whether a plane is drawn in three axes at first, x, y and time up, the stack of
+    its places through time that shows a change of frame as a shear or a twist;
+    strobe, the time between strobe marks, or None; shows, the vectors the views draw (any of
+    SHOWS: the place r from the origin, the displacement from the start, the velocity, the
+    acceleration, the forces, each arrow's components along the axes, and the x-t and y-t
+    graphs beside the path), or () to leave the sandbox's settings as they are; compare, step
     sizes to run the scene at side by side; tier, the tier it belongs to;
     evidence, a function of the scene, run or not, giving the measurements the
     preset sets beside its theories, (theory, prediction, Measurement) each
@@ -36,6 +50,8 @@ class Preset:
         "compare",
         "tier",
         "evidence",
+        "stacked",
+        "shows",
     )
 
     def __init__(
@@ -51,6 +67,8 @@ class Preset:
         compare=(),
         tier=0,
         evidence=None,
+        stacked=False,
+        shows=(),
     ):
         if view not in VIEWS:
             raise ValueError(f"a view is one of {', '.join(VIEWS)}, not {view!r}")
@@ -58,6 +76,11 @@ class Preset:
         self.explainer = (EXPLAINERS / f"{key}.md").read_text(encoding="utf-8")
         self.focus, self.view, self.strobe = focus, view, strobe
         self.compare, self.tier, self.evidence = compare, tier, evidence
+        self.stacked = stacked
+        unknown = [name for name in shows if name not in SHOWS]
+        if unknown:
+            raise ValueError(f"a preset shows any of {', '.join(SHOWS)}, not {unknown}")
+        self.shows = tuple(shows)
 
     def __repr__(self):
         return f"Preset({self.key!r})"

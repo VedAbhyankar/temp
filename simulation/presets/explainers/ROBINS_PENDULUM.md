@@ -8,7 +8,7 @@ The ball buries itself in the block: a collision in which the two stick (A4.7). 
 
 m v = (m + M) V,   so   V = m v / (m + M).
 
-After the blow the block and ball swing up, and now energy is kept: the pendulum rises to h = V² / (2 g). As for Newton's pendulums ([Newton's pendulum collisions](preset:NEWTONS_PENDULUMS)), the chord of the arc measures the speed at the bottom, V = c √(g / L). Robins measured the chord with a ribbon drawn out through a clamp by the swinging block. Put together,
+After the blow the block and ball swing up, and now energy is kept: the pendulum rises to h = V² / (2 g). As for Newton's pendulums ([Newton's ten-foot pendulums](preset:NEWTONS_PENDULUMS)), the chord of the arc measures the speed at the bottom, V = c √(g / L). Robins measured the chord with a ribbon drawn out through a clamp by the swinging block. Put together,
 
 v = ((m + M) / m) c √(g / L).
 

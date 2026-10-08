@@ -39,6 +39,7 @@ from engine.tier0_kinematics_scalar.quantity import (
 from engine.tier1_vectors.angles import degrees, polar, spherical
 from engine.tier1_vectors.vector import Vector, Vector2, Vector3
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+from engine.tier5_gravitation.units import GM
 from engine.tier6_rotation import shapes as shape_kinds
 from engine.tier6_rotation.units import NEWTON_METRE, RADIAN, RADIAN_PER_SECOND
 from engine.tier9_oscillation.units import STIFFNESS
@@ -49,6 +50,7 @@ UNITS = {
     "acceleration": METRE_PER_SECOND_SQUARED,
     "time": SECOND,
     "mass": KILOGRAM,
+    "gm": GM,  # a body's G M, where its pull is what is measured (A5.43)
     "force": NEWTON,
     "angle": RADIAN,
     "spin": RADIAN_PER_SECOND,
@@ -120,6 +122,7 @@ def entered_component(role, vector, axis, text):
         raise TypeError(f"a component is typed into a vector, and {vector!r} is none")
     if not isinstance(axis, int) or not 0 <= axis < vector.axes:
         raise ValueError(f"a vector of {vector.axes} axes has no axis {axis!r}")
+    # Exception: the axis is named by index, and no Vector operation replaces one component.
     components = list(vector.components)
     components[axis] = entered(role, text)
     return Vector(*components)  # a component of another unit is refused here (A1.4)

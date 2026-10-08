@@ -8,7 +8,7 @@ Take the ball's motion along the table as v, its spin as ω (positive for a forw
 
 m dv/dt = −μ m g,   I dω/dt = μ m g R.
 
-A solid ball has I = (2/5) m R² (Tier 6's notes, Re-openings, item 2), so
+A solid ball has I = (2/5) m R² (Tier 6's notes, Re-openings, item 4), so
 
 v(t) = v₀ − μ g t,   ω(t) R = (5/2) μ g t.
 
