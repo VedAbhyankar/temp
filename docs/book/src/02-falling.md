@@ -181,7 +181,7 @@ The derivative goes from the position to the velocity. The reverse question, how
 
 L_n = Σ_{k=0}^{n−1} v(tₖ) Δt,  {#eq:left-sum}
 
-the area of n rectangles under the graph of v against t. Taking the velocity at the end of each part gives the *right sum* R_n = Σ_{k=1}^{n} v(tₖ) Δt. When the sums approach one number as n grows without bound, whatever the points at which v is taken within each part, that number is the *definite integral* of v from 0 to T,
+the area of n rectangles under the graph of v against t. Taking the velocity at the end of each part gives the *right sum* $R_n = Σ_{k=1}^{n} v(tₖ) Δt$. When the sums approach one number as n grows without bound, whatever the points at which v is taken within each part, that number is the *definite integral* of v from 0 to T,
 
 ∫₀^T v(t) dt = lim_{n→∞} Σ_{k=0}^{n−1} v(tₖ) Δt.  {#eq:integral}
 
@@ -190,11 +190,11 @@ The definite integral is a number, the area under the graph between two stated l
 ::: example sums-for-falling The distance fallen in 2 s, as a limit of sums
 A body falls from rest with v(t) = 9.8 t m/s. The question is the distance it falls in the first 2 s, found from equation {{num:eq:integral}}.
 
-The strategy is to compute both sums for every n in closed form and to take the limit. With Δt = 2/n and tₖ = 2k/n, the left sum is L_n = Σ_{k=0}^{n−1} 9.8 (2k/n)(2/n) = (39.2/n²) Σ_{k=0}^{n−1} k. The sum of the first n − 1 whole numbers is n(n − 1)/2, which we see by writing the sum forward and backward and adding the two term by term: each of the n − 1 pairs sums to n. So L_n = 19.6 (1 − 1/n) metres, and the same computation from k = 1 to n gives R_n = 19.6 (1 + 1/n) metres.
+The strategy is to compute both sums for every n in closed form and to take the limit. With Δt = 2/n and tₖ = 2k/n, the left sum is $L_n = Σ_{k=0}^{n−1} 9.8 (2k/n)(2/n) = (39.2/n²) Σ_{k=0}^{n−1} k$. The sum of the first n − 1 whole numbers is n(n − 1)/2, which we see by writing the sum forward and backward and adding the two term by term: each of the n − 1 pairs sums to n. So $L_n$ = 19.6 (1 − 1/n) metres, and the same computation from k = 1 to n gives $R_n$ = 19.6 (1 + 1/n) metres.
 
 The numbers follow. For n = 1 the left sum is 0 m, the body taken at rest for the whole 2 s, and the right sum 39.2 m. For n = 4 they are 14.7 and 24.5 m; for n = 16, 18.375 and 20.825 m; for n = 1000, 19.5804 and 19.6196 m ({{ref:fig:sums}}). Since v grows, the left sum lies below the area and the right sum above it, and the two differ by 39.2/n m, which goes to zero. Every choice of points within the parts gives a sum between the two, so all of them approach 19.6 m, and ∫₀² 9.8 t dt = 19.6 m.
 
-What this signifies is that Galileo's "sum of all the parallels", a sum of infinitely many lines, has become a limit of finite sums of rectangles, each of which is computed. Each L_n is a lower bound and each R_n an upper bound on the distance, a range of half-width 19.6/n m around 19.6 m, so the limit is bracketed at every n as {{ref:ch:1}}'s Archimedes bracketed π.
+What this signifies is that Galileo's "sum of all the parallels", a sum of infinitely many lines, has become a limit of finite sums of rectangles, each of which is computed. Each $L_n$ is a lower bound and each $R_n$ an upper bound on the distance, a range of half-width 19.6/n m around 19.6 m, so the limit is bracketed at every n as {{ref:ch:1}}'s Archimedes bracketed π.
 :::
 
 ::: figure sums
@@ -208,7 +208,7 @@ The area under the speed line v = 9.8 t over 2 s is bracketed by sums of rectang
 
 ## The fundamental theorem, and the equations of uniform acceleration {#sec:ftc}
 
-The derivative and the definite integral, defined by two different limits, undo each other. Let f be continuous, and let Φ(t) = ∫_{t₀}^{t} f(s) ds be the definite integral taken from a fixed lower limit t₀ to a variable upper limit t, a function of t. Then Φ has a derivative at every t, and
+The derivative and the definite integral, defined by two different limits, undo each other. Let f be continuous, and let $Φ(t) = ∫_{t₀}^{t} f(s) ds$ be the definite integral taken from a fixed lower limit t₀ to a variable upper limit t, a function of t. Then Φ has a derivative at every t, and
 
 dΦ/dt = f(t).  {#eq:ftc}
 
@@ -239,7 +239,7 @@ A ball let go from 20 m under 9.8 m/s² meets the ground at |v| = √(2 × 9.8 �
 ::: example rival-zero The rival rule from rest
 Under the rival rule of equation {{num:eq:rival}}, dx/dt = κx, a body starts at x(0) = 0. The question is whether it can ever leave.
 
-The strategy is to find a quantity the rule keeps constant. Let y(t) = x(t) e^{−κt}. By the product rule and dx/dt = κx, dy/dt = κx e^{−κt} − κx e^{−κt} = 0 at every t, so y is constant, equal to its value at t = 0, x(0) = 0. Since e^{−κt} is never zero, x(t) = 0 at every time. From a head start x(0) = 1 mm the same argument gives x(t) = 1 mm × e^{κt}: with κ = 1 s⁻¹ the body is at 2.7 mm after 1 s and 22 m after 10 s.
+The strategy is to find a quantity the rule keeps constant. Let y(t) = x(t) $e^{−κt}$. By the product rule and dx/dt = κx, dy/dt = κx $e^{−κt}$ − κx $e^{−κt}$ = 0 at every t, so y is constant, equal to its value at t = 0, x(0) = 0. Since $e^{−κt}$ is never zero, x(t) = 0 at every time. From a head start x(0) = 1 mm the same argument gives x(t) = 1 mm × $e^{κt}$: with κ = 1 s⁻¹ the body is at 2.7 mm after 1 s and 22 m after 10 s.
 
 What this signifies is that a speed proportional to the distance fallen leaves a body at rest for ever, and a body given any start runs away exponentially. Salviati's objection in 1638 is this uniqueness, argued from the ratio of distances; the modern proof needs the derivative and the fact that a function with zero derivative is constant.
 :::
@@ -348,7 +348,7 @@ The argument fails on one fact: infinitely many steps can take a finite time. Le
 
 S_k = 10 s × (1 + 1/10 + … + 1/10^{k−1}) = (100/9 s)(1 − 10^{−k}),  {#eq:partial-sums}
 
-found by multiplying the sum by 1/10 and subtracting: every term but the first and the last cancels. The partial sums increase toward 100/9 s and differ from it by (100/9 s) × 10^{−k}. For any tolerance ε there is a stage beyond which every partial sum lies within ε of 100/9 s: within 1 ms from the fifth stage on, where the gap is 0.11 ms, and within 1 ns from the tenth. That is the meaning of
+found by multiplying the sum by 1/10 and subtracting: every term but the first and the last cancels. The partial sums increase toward 100/9 s and differ from it by (100/9 s) × $10^{−k}$. For any tolerance ε there is a stage beyond which every partial sum lies within ε of 100/9 s: within 1 ms from the fifth stage on, where the gap is 0.11 ms, and within 1 ns from the tenth. That is the meaning of
 
 10 s × (1 + 1/10 + 1/100 + …) = 10 s / (1 − 1/10) = 100/9 s = 11.111 s,  {#eq:zeno}
 
@@ -389,7 +389,7 @@ v(T/2) = v₀ + ½aT = ½(v₀ + (v₀ + aT)), and (v₀ + ½aT)T = v₀T + ½aT
 ::: problem rival-start conceptual
 Under the rival rule of equation {{num:eq:rival}}, a body given a small head start x(0) = 1 mm falls. Describe its motion, and explain why the rule fails for a body let go from rest.
 ::: shows
-The solution x = x(0) e^{κt}, which grows without bound from any positive start, and the solution x = 0 for all t from x(0) = 0, unique because x e^{−κt} has derivative zero: a body at rest never starts, which is Galileo's objection in modern form.
+The solution x = x(0) $e^{κt}$, which grows without bound from any positive start, and the solution x = 0 for all t from x(0) = 0, unique because x $e^{−κt}$ has derivative zero: a body at rest never starts, which is Galileo's objection in modern form.
 :::
 
 ::: problem odd-derive derivation
@@ -407,7 +407,7 @@ The quotient 19.6 + 4.9h, the limit 19.6 m/s, and δ = 0.01/4.9 ≈ 2.0 × 10⁻
 ::: problem sums-derive derivation
 For v(t) = a t on [0, T] cut into n equal parts, derive the left and right sums, show that they differ by a T²/n, and find the n at which a fall of 2 s under 9.8 m/s² is bracketed to within 1 cm.
 ::: shows
-L_n = ½aT²(1 − 1/n) and R_n = ½aT²(1 + 1/n) from Σk = n(n − 1)/2; R_n − L_n = aT²/n = 39.2/n m; and n ≥ 3920 for a bracket of width 1 cm, or n ≥ 1960 for the limit within 1 cm of each sum.
+$L_n$ = ½aT²(1 − 1/n) and $R_n$ = ½aT²(1 + 1/n) from Σk = n(n − 1)/2; $R_n$ − $L_n$ = aT²/n = 39.2/n m; and n ≥ 3920 for a bracket of width 1 cm, or n ≥ 1960 for the limit within 1 cm of each sum.
 :::
 
 ::: problem ftc-passages derivation
@@ -467,7 +467,7 @@ b = 2.0024 ± 0.0034 (0.7σ from 2, agreement) and b = 2.0141 ± 0.0036 (3.9σ, 
 ::: problem zeno-run computational
 Run [Achilles and the tortoise](preset:ACHILLES_AND_THE_TORTOISE) and read its five events. Then give the tortoise 0.5 m/s, predict the meeting from the relative motion, and find the stage after which the partial sums lie within 1 ms of it.
 ::: shows
-The catches at 10, 11, 11.1 and 11.11 s and the meeting in 11.111 to 11.112 s; with the tortoise at 0.5 m/s, the gap closes at 9.5 m/s and the meeting comes at 100/9.5 = 10.526 s; the stages shrink by 1/20, the gap after k stages is 10.526 × 20^{−k} s, below 1 ms from k = 4.
+The catches at 10, 11, 11.1 and 11.11 s and the meeting in 11.111 to 11.112 s; with the tortoise at 0.5 m/s, the gap closes at 9.5 m/s and the meeting comes at 100/9.5 = 10.526 s; the stages shrink by 1/20, the gap after k stages is 10.526 × $20^{−k}$ s, below 1 ms from k = 4.
 :::
 
 ## Further reading

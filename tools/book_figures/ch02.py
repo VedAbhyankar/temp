@@ -208,7 +208,7 @@ def galileo_theorem_one():
     body.append(title(330, 18, "the same, as speed against time"))
     body.append(frame.axes(ticks(0, 2, 0.5, digits=1), ticks(0, 20, 5), "time t, s", "speed v, m/s"))
     px = lambda t, v: (frame.x(t), frame.y(v))  # noqa: E731
-    body.append(_polygon([px(0, 0), px(1, top / 2), px(2, 0)], "range", 0.10, 0.0))
+    body.append(_polygon([px(0, 0), px(1, top / 2), px(2, top / 2), px(2, 0)], "range", 0.10, 0.0))
     body.append(_polygon([px(0, 0), px(0, top / 2), px(1, top / 2)], "refuse", 0.30, 0.0))
     body.append(_polygon([px(1, top / 2), px(2, top), px(2, top / 2)], "truth", 0.30, 0.0))
     body.append(line(frame, [(0, 0), (2, top)], "truth", 2.0))
