@@ -118,7 +118,7 @@ def shade(frame, x0, x1, y0, y1, ink="range", opacity=0.12):
 def key(x, y, entries, step=17, size=11):
     """A key of short marks from the pixel place (x, y) down: each entry is
     (ink, words) for a line, or (ink, words, "dot"), (ink, words, "band"),
-    (ink, words, "dash")."""
+    (ink, words, "dash"), (ink, words, "dotted")."""
     parts = []
     for entry in entries:
         ink, words = entry[0], entry[1]
@@ -135,7 +135,8 @@ def key(x, y, entries, step=17, size=11):
                 f'stroke-width:0.8"/>'
             )
         else:
-            parts.append(segment(x, y - 4, x + 22, y - 4, ink, 2.2, "5 3" if kind == "dash" else None))
+            pattern = {"dash": "5 3", "dotted": "2 3"}.get(kind)
+            parts.append(segment(x, y - 4, x + 22, y - 4, ink, 2.2, pattern))
         parts.append(text(x + 30, y, words, ink="ink-2", size=size))
         y += step
     return "".join(parts)
