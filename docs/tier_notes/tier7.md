@@ -134,6 +134,12 @@ A pool break is Tier 7's contacts many times over. In [The break](preset:THE_BRE
 
 A tight rack, its balls touching, is beyond rigid bodies: many contacts strike at once, and the outcome depends on the order they are solved in. With 0.2 mm gaps at 10 m/s and 0.1 ms steps the ranges of the contacts solved together widen until the step refuses at 8.2 ms, two centres that "may coincide" (A7.3, A7.19). A blow that takes time to cross each ball is Tier 9's.
 
+### Pushes on two lines
+
+The pair's angular momentum is kept because the contact's two pushes act at one point, on one line. Newton's third law asks less: equal and opposite pushes, its weak form. Its strong form adds that they act along one line. In a universe that bends A7.5 the push on the first body acts on a line moved sideways by s and the push on the second on a line moved by −s; the lever arms become r × n + s and r × n − s, and the impulse is found as before, with K = 1/m_a + 1/m_b + (r_a × n + s)²/I_a + (r_b × n − s)²/I_b. The pushes stay equal and opposite, so the momentum is kept; the work they do is still j (u + u')/2, so the energy is kept at e = 1. They form a couple of moment 2 s j, the same about every point, and the pair's angular momentum changes by that much at each contact.
+
+In [Pushes on two lines](preset:PUSHES_ON_TWO_LINES) two 1 kg discs of radius 0.1 m meet head on at 1 m/s with s = 0.05 m and e = 1: K = 3 per kg, j = 2/3 N s, the discs leave at 0.333333 and 0.666667 m/s, both spinning clockwise at 6.66667 ± 0.0067 rad/s, the energy 0.5 ± 0.0018 J as before and the angular momentum −0.0666667 ± 0.0002 kg m²/s from 0. An observer sees bodies that met head on without spin leave turning the same way, with nothing outside to turn them. The angular momentum of a closed system is kept because the forces between its parts act along the lines that join them.
+
 ## The simulation
 
 Every choice is a Scene call and a sandbox control:
@@ -169,6 +175,7 @@ Every choice is a Scene call and a sandbox control:
 | Newton's ten-foot pendulums meet after a fall through a chord of 8 feet: wool parts at 5/9, glass at 15/16, hard balls at 1, each pair's changes of motion equal and opposite; the chord measures the speed, v = c √(g/L) | the history: the Principia's Scholium to the laws | `NEWTONS_PENDULUMS`, [Newton's pendulum collisions](preset:NEWTONS_PENDULUMS) |
 | A 1 kg disc at 2 m/s strikes a 2 kg disc at rest at e = 1, 0.5 and 0: ΔK = ½ μ (1 − e²) u², 0, 1 and 4/3 J; the centre of mass keeps its 2/3 J; the sticking pair's lasting contact widens its ranges, Tier 8's | a case: the three kinds of collision, and where the energy goes | `THREE_RESTITUTIONS`, [Elastic, inelastic, perfectly inelastic](preset:THREE_RESTITUTIONS) |
 | A cue ball at 5 m/s breaks fifteen balls 2 mm apart: the blow runs down the triangle's edges, the corner balls leave with 48.4% of the energy each, six balls never move, 22.7% turns to heat; a tight rack is refused | a case: the break | `THE_BREAK`, [The break](preset:THE_BREAK) |
+| Two discs that meet head on at 1 m/s, their pushes on lines 10 cm apart, leave spinning clockwise at 6.67 rad/s: momentum and energy kept, angular momentum 0 to −0.0667 kg m²/s | an alternate universe: A7.5 bent, the third law's weak form alone | `PUSHES_ON_TWO_LINES`, [Pushes on two lines](preset:PUSHES_ON_TWO_LINES) |
 | A push at one corner moves the far corner in the same step | the rigid body (A7.21) | `tests/test_simulation_contacts.py` |
 
 ## Assumptions
@@ -280,3 +287,4 @@ A second trigger, `tests/test_tier7_block_on_a_slope.py`, added when Tier 8's pl
 Tier 8 re-opened Tier 7, each change its own commit, logged here.
 
 1. **Contact points carry the features that made them** (A7.4). Tier 8 starts each persistent contact's solve from its impulse of the step before, and must know which point of this step is which point of the last. Each `ContactPoint` now carries `feature`: for two polygons the reference body, the reference face, the incident face and the incident corner kept or the side of the strip that cut it (box2d-lite's `FeaturePair` holds the same four edges); for a disc and a polygon the face or corner it meets; for two discs the pair alone. A box resting on a floor keeps the same two features from step to step (`tests/test_tier7_contacts.py`).
+2. **The line of a contact's pushes, bendable** (A7.5, 2026-10-08). The collisions catalogue asks for a universe whose collisions keep momentum and lose angular momentum. `impulse.lever_arm` takes the offset s of a push's line, `impulse.checked_line` holds it within 0.1 m, and the Tier 7 solver and its declared ranges pass +s for the first body and −s for the second (`solver.resolve(line=...)`, `declared.geometry`). `simulation/contacts.py` registers the bend; the contact log's check of angular momentum (A7.17) reads it, and the Laws table withdraws the law. Tier 8's solver keeps one line: the bend is refused on a scene that uses it, and its step refuses a bent scene (A7.5). Preset: [Pushes on two lines](preset:PUSHES_ON_TWO_LINES).

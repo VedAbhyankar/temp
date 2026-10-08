@@ -25,6 +25,7 @@ from engine.tier4_momentum.units import NEWTON_SECOND
 from engine.tier6_rotation.units import RADIAN_PER_SECOND
 from engine.tier7_collision import declared
 from engine.tier7_collision.impulse import (
+    ONE_LINE,
     OURS,
     checked_restitution,
     impulse,
@@ -48,7 +49,8 @@ class Point:
     """One contact point as the solver holds it.
 
     a, b: the bodies' indices. manifold, index: the point's place. e: the restitution.
-    within: the range e may take (A7.6).
+    within: the range e may take (A7.6). line: the offset s of a's push's line, b's at -s,
+    or None where both act on one line (A7.5).
     normal, r_a, r_b, rn_a, rn_b, k: the nominal geometry.
     u0, target: the closing speed before, and its target.
     impulse: the total impulse. after: the closing speed after.
@@ -56,7 +58,7 @@ class Point:
     """
 
     __slots__ = (
-        "a", "b", "manifold", "index", "e", "within", "normal", "r_a", "r_b", "rn_a", "rn_b", "k",
+        "a", "b", "manifold", "index", "e", "within", "line", "normal", "r_a", "r_b", "rn_a", "rn_b", "k",
         "u0", "target", "impulse", "after", "residual",
     )  # fmt: skip
 
@@ -101,7 +103,8 @@ class Resolution:
             body.orientation = body.orientation.widened_by(dtheta)
 
 
-def resolve(bodies, manifolds, dt, rates, fresh, iterations=ITERATIONS, within=OURS, bent=""):
+def resolve(bodies, manifolds, dt, rates, fresh, iterations=ITERATIONS, within=OURS, bent="",
+            line=ONE_LINE):  # fmt: skip
     """Solve every contact by sequential impulses, returning a Resolution (A7.5 to A7.10).
 
     bodies: the rigid and static bodies, by index
@@ -109,6 +112,7 @@ def resolve(bodies, manifolds, dt, rates, fresh, iterations=ITERATIONS, within=O
     rates: (a, alpha) for each body through the step just taken, for the lag
     fresh: for each manifold, whether its pair was surely apart at the step before
     within, bent: the range e may take, and the words naming a universe's bend of it (A7.6)
+    line: the offset s of the pushes' lines in a universe that bends A7.5, or None (A7.5)
     """
     require(dt, SECOND, "a time step dt")
     if not isinstance(iterations, int) or isinstance(iterations, bool) or iterations < 1:  # A7.7
@@ -117,7 +121,7 @@ def resolve(bodies, manifolds, dt, rates, fresh, iterations=ITERATIONS, within=O
     for island in islands(bodies, manifolds):
         _solve_island(
             found, bodies, [manifolds[k] for k in island], [fresh[k] for k in island], dt, rates,
-            iterations, (within, bent),
+            iterations, (within, bent, line),
         )  # fmt: skip
     return found
 
@@ -151,7 +155,8 @@ def _solve_island(found, bodies, manifolds, fresh, dt, rates, iterations, rule):
 
     Its steps: the points, the passes, the settled residuals, then the declared ranges. The
     ranges are proven for one point whose pair surely began apart, and estimated otherwise.
-    rule: (within, bent), the range e may take and the words naming its bend (A7.6)
+    rule: (within, bent, line), the range e may take and the words naming its bend (A7.6), and
+    the pushes' lines (A7.5)
     """
     moving = sorted(
         {k for i, j, _, _ in manifolds for k in (i, j) if not isinstance(bodies[k], StaticBody)}
@@ -204,7 +209,7 @@ def _settle(points, state):
         point.residual = gap if point.impulse.value > 0.0 else _below(gap)
 
 
-def _points(bodies, manifolds, state, within=OURS, bent=""):
+def _points(bodies, manifolds, state, within=OURS, bent="", line=ONE_LINE):
     """Every point of the island on the nominal geometry, as a list, with the open questions.
 
     Each point holds its closing speed before, u0, and its target, -e u0 where it approaches
@@ -218,12 +223,12 @@ def _points(bodies, manifolds, state, within=OURS, bent=""):
         for index, contact_point in enumerate(manifold.points):
             point = Point()
             point.a, point.b, point.manifold, point.index, point.e = i, j, manifold, index, e
-            point.within = within
+            point.within, point.line = within, line
             p = contact_point.position.nominal()
             point.normal = n
             point.r_a, point.r_b = p - bodies[i].x.nominal(), p - bodies[j].x.nominal()
-            point.rn_a = lever_arm(bodies[i], point.r_a, n)
-            point.rn_b = lever_arm(bodies[j], point.r_b, n)
+            point.rn_a = lever_arm(bodies[i], point.r_a, n, line)  # A7.5, as the universe has it
+            point.rn_b = lever_arm(bodies[j], point.r_b, n, opposite(line))
             point.k = inverse_effective_mass(bodies[i], bodies[j], point.rn_a, point.rn_b)
             point.u0 = closing_speed(state, point)
             approaching = point.u0.value < 0.0  # A7.6: a separating point gets no impulse
@@ -233,6 +238,11 @@ def _points(bodies, manifolds, state, within=OURS, bent=""):
             if CLOSING not in undecided and _closing_undecided(bodies, point):  # A7.6
                 undecided.append(CLOSING)
     return points, undecided
+
+
+def opposite(line):
+    """b's push's line: the offset -s, so that the two lines lie apart by 2 s (A7.5)."""
+    return line if line is ONE_LINE else -line
 
 
 def _passes(points, state, iterations):

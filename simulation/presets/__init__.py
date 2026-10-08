@@ -39,6 +39,7 @@ from simulation.presets.tier12_piston import TIER12_PISTON_PRESETS
 from simulation.presets.tier9 import TIER9_PRESETS
 from simulation.presets.tier9_collisions import TIER9_COLLISION_PRESETS
 from simulation.presets.tier7_billiards import TIER7_BILLIARDS_PRESETS, TIER8_BILLIARDS_PRESETS
+from simulation.presets.tier7_universes import TIER7_UNIVERSE_PRESETS
 from simulation.presets.universes import UNIVERSE_PRESETS
 from simulation.presets.tier13b import TIER13B_PRESETS
 from simulation.scene import Scene
@@ -61,6 +62,7 @@ ALL = (
     + TIER9_COLLISION_PRESETS
     + TIER7_BILLIARDS_PRESETS
     + TIER8_BILLIARDS_PRESETS
+    + TIER7_UNIVERSE_PRESETS
     + TIER11C_PRESETS
     + TIER11C_LOOK_BACK_PRESETS
     + TIER11D_PRESETS

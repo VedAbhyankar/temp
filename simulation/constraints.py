@@ -171,6 +171,8 @@ def _at_rest(obj):
 def resolve(scene, was):
     """Tier 8's step after a scene's step: every island of contacts and joints solved, applied,
     corrected, logged and checked; returns the step's contact records (A8.20)."""
+    if scene.rule("A7.5").value != 0.0:  # A7.5: Tier 8's rows keep one line for both pushes
+        raise ValueError("Tier 8's solver solves contacts whose pushes act on one line (A7.5)")
     state, contact_state = scene.constraint_state(), scene.contact_state()
     takers = []
     if scene.collision_kind == "contact":
