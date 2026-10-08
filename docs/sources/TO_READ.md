@@ -398,3 +398,9 @@ pp. 343-344; Carlip (2000), p. 1; the abstract of GW170817. Left untraced:
 - P. and T. Ehrenfest, Phys. Z. 8 (1907) 311; M. Kac, Bull. AMS 53 (1947) 1002, and *Probability and Related Topics in Physical Sciences* (1959), chap. III: the urns, the mean recurrence time and the ring, attributed as the tier's literature map gives them.
 - A. Einstein, Annalen der Physik 17 (1905) 549: read in Cowper's translation; Einstein's solid (Annalen 22, 1907) unread.
 - L. S. Ornstein on the grain's memory (Proc. Amsterdam, 1917–1919): unread.
+
+## Billiards (`simulation/presets/tier7_billiards.py`)
+
+- G.-G. Coriolis, *Théorie mathématique des effets du jeu de billard* (Paris: Carilian-Goeury, 1835): the first mathematical account of sliding, rolling and spin, cited by its title alone.
+- The restitution between two phenolic resin balls, measured: the scenes take e = 0.95 as a choice. Candidates found by search and not fetched from this session (the hosts were blocked): Mathavan, Jackson and Parkin's papers on billiard ball impacts (Loughborough, 2010 and after); the measurements with Tracker reported at fyysika.ee.
+- The ball's size and weight under the World Pool-Billiard Association's equipment rules (2¼ inches; 5½ to 6 ounces), and the sliding and rolling friction of ball on cloth: the scenes take 0.028575 m, 0.17 kg and μ = 0.2 as choices.

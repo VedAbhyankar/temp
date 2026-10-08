@@ -128,6 +128,12 @@ For h = 1 m and e = 0.5 the factor is 1 − 0.75 / 6 371 008.9 = 1 − 1.18 × 1
 
 **A universe whose restitution passes 1.** A contact with e above 1 gives back more speed than it met. In [A ball bounces higher each time](preset:BALL_BOUNCES_HIGHER) a 0.5 kg ball dropped from 1 m onto a floor with e = 1.2 rises to 1.44 m, then 2.07 m: each contact gives it 44% more kinetic energy, e² − 1, from nowhere. The work an impulse does at a point is j times the mean of the closing speeds before and after; with e > 1 that work is positive, so the floor would be a source of energy, which no passive body is.
 
+### The break
+
+A pool break is Tier 7's contacts many times over. In [The break](preset:THE_BREAK) a cue ball at 5 m/s strikes fifteen balls of 0.17 kg in a triangle, seen from above on a table without friction, with 2 mm between neighbours and e = 0.95 for every pair. The apex ball takes u (1 + e)/2 = 4.875 m/s and strikes the two balls behind it at once, each along a line θ = 31.2° from its path; the restitution law on both lines gives each j/m = (1 + e) u₁ cos θ / (1 + 2 cos² θ) = 3.30081 m/s, and the apex ball comes back at −0.773382 m/s, as the run reads. The blow then runs down the triangle's two edges, ball to ball along the lines through their centres, and the two corner balls leave at 3.0587 m/s with 48.4% of the remaining energy each. Six balls inside the triangle are never touched. Momentum is kept, (0.85 ± 0.23, 0 ± 0.2) kg m/s; the nine contacts turn 22.7% of the 2.125 J into heat.
+
+A tight rack, its balls touching, is beyond rigid bodies: many contacts strike at once, and the outcome depends on the order they are solved in. With 0.2 mm gaps at 10 m/s and 0.1 ms steps the ranges of the contacts solved together widen until the step refuses at 8.2 ms, two centres that "may coincide" (A7.3, A7.19). A blow that takes time to cross each ball is Tier 9's.
+
 ## The simulation
 
 Every choice is a Scene call and a sandbox control:
@@ -162,6 +168,7 @@ Every choice is a Scene call and a sandbox control:
 | A cradle at e = 1.1 launches its last disc at 1.05⁴ = 1.2155 m/s, the rest recoiling and striking again, momentum kept and energy gained | an alternate universe: e = 1.1 | `CRADLE_THAT_GAINS`, [A cradle that gains energy](preset:CRADLE_THAT_GAINS) |
 | Newton's ten-foot pendulums meet after a fall through a chord of 8 feet: wool parts at 5/9, glass at 15/16, hard balls at 1, each pair's changes of motion equal and opposite; the chord measures the speed, v = c √(g/L) | the history: the Principia's Scholium to the laws | `NEWTONS_PENDULUMS`, [Newton's pendulum collisions](preset:NEWTONS_PENDULUMS) |
 | A 1 kg disc at 2 m/s strikes a 2 kg disc at rest at e = 1, 0.5 and 0: ΔK = ½ μ (1 − e²) u², 0, 1 and 4/3 J; the centre of mass keeps its 2/3 J; the sticking pair's lasting contact widens its ranges, Tier 8's | a case: the three kinds of collision, and where the energy goes | `THREE_RESTITUTIONS`, [Elastic, inelastic, perfectly inelastic](preset:THREE_RESTITUTIONS) |
+| A cue ball at 5 m/s breaks fifteen balls 2 mm apart: the blow runs down the triangle's edges, the corner balls leave with 48.4% of the energy each, six balls never move, 22.7% turns to heat; a tight rack is refused | a case: the break | `THE_BREAK`, [The break](preset:THE_BREAK) |
 | A push at one corner moves the far corner in the same step | the rigid body (A7.21) | `tests/test_simulation_contacts.py` |
 
 ## Assumptions

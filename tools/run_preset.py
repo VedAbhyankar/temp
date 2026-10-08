@@ -47,6 +47,8 @@ def report(scene, label):
         calc = readings.figure(reading.calculator_x) if reading.calculator_x is not None else None
         print(f"  {body['name']}: x = {figure_text(body['x'])}, v = {figure_text(body['v'])}")
         print(f"    calculator x = {figure_text(calc) if calc else 'none: no closed form'}")
+        if body.get("turning") is not None:  # a rigid body: its spin, as the Inspector shows it
+            print(f"    omega = {figure_text(body['turning']['omega'], unit='rad/s')}")
         if body.get("turning_left_out") is not None:
             left = figure_text(body["turning_left_out"])
             print(f"    the planet's turning, left out: at most {left}")
