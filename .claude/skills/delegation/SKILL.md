@@ -6,28 +6,33 @@ description: How the coordinating session assigns sub-agent work for this projec
 # Delegation: the ladder, the review gate, the record
 
 The owner's rules (2026-10-07, 2026-10-08): the coordinating, reviewing and orchestrating agent is Opus at high effort;
-sub-agents use Haiku, Sonnet and Opus at the efforts the ladder sets, Sonnet at medium effort the default; each task goes to the cheapest configuration that does it to the project's
+sub-agents use Haiku and Opus at the efforts the ladder sets, Haiku the default and Sonnet a fallback only (2026-10-08); each task goes to the cheapest configuration that does it to the project's
 standard, found by escalation and recorded here. Quality and rigour do not drop: nothing reaches `main` before an
 Opus reviewer passes it.
 
 ## The ladder
 
-The owner's rule (2026-10-08): three models, each at the efforts that suit the work, to raise throughput; the judge
-stays Opus at high effort.
+The owner's rules (2026-10-08): three models at the efforts that suit the work, to raise throughput; Haiku replaces
+Sonnet wherever an effort level of Haiku does the work; Opus does the heavy work (corrections a lower rung failed,
+engine upgrades, the book, the hardest physics) and the orchestration; the judge stays Opus at high effort.
 
 | Rung | Agent type (`.claude/agents/`) | Model, effort | For |
 | --- | --- | --- | --- |
 | 0r | `scout` | Haiku, low | read-only lookups: where a thing is, what a branch changed, what a run printed |
 | 0 | `clerk` | Haiku, medium | exact mechanical edits the brief spells out; regenerating pages with the repo's scripts |
 | 0+ | `clerk-high` | Haiku, high | mechanical work across many files: scripted sweeps, generated-file conflicts, tests to a template |
-| 1 | `worker` (the default) | Sonnet, medium | bounded, well-specified work with some judgement |
-| 2 | `worker-high` | Sonnet, high | presets and explainers, sandbox, datasets, Scene modules, QA |
+| 1 | `worker` (the default) | Haiku, high | bounded, well-specified work with some judgement |
+| 2 | `worker-high` | Haiku, max | presets and explainers, sandbox, datasets, Scene modules, QA |
+| 2s | `worker-sonnet` | Sonnet, high | fallback only: a task a Haiku rung failed twice, below Opus's rungs |
 | 3 | `builder` | Opus, medium | engine physics, lessons, book chapters |
 | 4 | `builder-high` | Opus, high | proven bounds, field solvers, relativity, quantum; a defect a lower rung failed twice |
 | pre | `verifier` | Haiku, medium | before review: merge main into a copy, run the checks, rebuild generated pages, report failures |
 | judge | `reviewer` | Opus, high | judges against the brief and the project's rigour; merges to `main` on pass |
 
-Launch by `subagent_type`; a sub-agent's model and effort come from its type. A `verifier` pass runs before each
+Launch by `subagent_type`; a sub-agent's model and effort come from its type. A new type loads when a session starts;
+until then, launch the nearest existing type with the Agent tool's `model` and `effort` set to the rung's (a `scout` is
+`Explore` with `model: haiku, effort: low`; a `clerk` or `verifier` is `worker` with `model: haiku`, its effort as the
+table gives). A `verifier` pass runs before each
 review of a branch over about 5 commits, so the Opus reviewer starts from a merged, green branch and spends its pass
 on judgement. Haiku rungs change no physics, no number read from a run and no prose beyond what the brief spells out;
 a Haiku agent that meets such a choice stops and reports.
@@ -71,6 +76,26 @@ Every brief states, before any work:
 A large goal is split into tasks of that size, launched in parallel where they touch different files, or run as
 successive tasks in the same agent (resumed with SendMessage, which keeps its context) where each builds on the last.
 An agent resumed after a stop gets its remaining goal and budget restated.
+
+## At most ten agents
+
+The owner's rule (2026-10-08): no more than ten agents at once, all kinds together. Fill the ten with the branches
+next in merge order and the critical path; batch the rest: one Haiku agent takes several small mechanical tasks in
+turn (a stale hash, a port fix, a rebuild), and one reviewer judges several small branches in turn, each verdict
+recorded. An agent whose report is in but whose background runs still hold a slot is stopped (TaskStop) once its work
+is pushed.
+
+## Merge order
+
+Branches merge into `main` in tier order (0, 1, 2, ... 11a, 11b, 11c, 11d, 12, 13b), within a tier in dependency
+order (the owner, 2026-10-08). A reviewer that passes a branch whose earlier-tier predecessors are not yet merged
+commits its fixes to the branch and reports the verdict; the coordinator merges in order. The current order of open
+branches is in `HANDOVER.md`, section 8.
+
+## Escalation from the Haiku rungs
+
+A task that fails review at rung 1 or 2 is relaunched at the same rung with the notes; a second fail goes to rung 2s
+(Sonnet) for small, specific notes, or to rung 3 (Opus) where the notes call for physics, derivation or judgement.
 
 ## The review gate
 
@@ -171,3 +196,18 @@ the rung was right). Update the starting-rung table above when three or more lin
 | 2026-10-07 | Engine physics (Einstein's relation in the gas) | 3 | pass, with fixes | physics and precompute sound; reviewer counted the push's work in the energy books and added the reduced-mass factor; rung 3 right |
 | 2026-10-07 | Relativity scenarios with data (Tier 13b batch 2) | 3 | pass, with fixes | papers read and figures matched; reviewer restored four lesson sections a commit had deleted; rung 3 right |
 | 2026-10-07 | Error tab: the reason a body has no closed form | 1 | fail | "no current calculator" read as "never had a form" (wrong before the first step and between stretches); the cause written into the footnote where it should be read from state; the never-had-a-form causes (A9.12, A9.24, A9.1 bent, held to another body) unnamed; sent back at 1 |
+| 2026-10-07 | A book interlude rebuilt to the owner's notes (Interlude A) | 3 | pass, merged (9814889b) | proofs checked by hand; reviewer fixed a case bound in the split proof, a sign in TwoSum, two vague bounds, two errors in Appendix A, four figures; the 0.1 + 0.2 tie confirmed exactly |
+| 2026-10-07 | Tier 11c layer re-opening (matched loss, measured reflection, run_preset verdict) | 4 | pass, with fixes | matched loss, energy fall and two-sided Poynting account derived and tested; reviewer weighed the antenna gap by runs (260-cell grid with no return 81.76 V/m, the layer lowering it by 2.95 V/m, a 24-cell layer 78.34), labelled plane readings estimates, fixed a walkthrough claim (largest of 100 readings 79.67, not 77.2538), renamed `Drunk` to `Absorbed`; rung 4 right |
+| 2026-10-07 | Test-suite sharding and CI groups | 2 | pass, with fixes | no test id dropped and every id in exactly one CI group (script over the shards and the -m slow splits); the reviewer resolved two conflicts with main, added a CI job for the slow tests main had marked in the sandbox, Tier 12 and vector-view files (the shard check caught them; main's CI never ran the vector-view ones), and made `--parallel` run only the test files named; the gas-preview TypeError not reproduced on main; timings left unmeasured; rung 2 right |
+| 2026-10-08 | Slow mark on the lessons' link-click cases | 0+ | pass, merged | reviewed by the coordinator: one test moved below the previews' lists and parametrized by them; same ids, 47 slow, each slow case in one PREVIEW_SHARD job; shard, architecture and style tests pass; rung 0+ right |
+| 2026-10-08 | Newton's world: Kepler, round 2 (Mars's test of the shapes, Tycho's solar error, Rømer's 22, Io's range) | 4 | pass, merged, with fixes | d·R/r rederived, 0.03584 Tycho's own (no fit), λ regression and 11 dof right, numbers recomputed; Bobis and Lequeux, Huygens and Fabricius's abstract checked; Io's ±4.3e5 m at 225 s, the 7.69 s period and the stop's range run (± 6.2e6 m, set in the text); reviewer moved the branch's planets.py to third_law.py where main's ORBITS took the name; rung 4 right for statistics against a historical record |
+| 2026-10-08 | Newton's world: predictions, round 2 (Halley, Mercury, Cavendish, A5.29) | 3 | fail | Mercury 68 sigma, Cavendish (4.88 right, his averaging slipped; p. 520 read), A5.29's check against the World sound; Halley's run with the planets starts from the mean 76-year ellipse (a 366-day double count), where Clairaut's shoot from the 1607 perihelion is feasible (reviewer's trial: 1758 Dec 21.18); escalated to 4 by the second-failure rule |
+| 2026-10-08 | A book chapter (Chapter 13, oscillators) | 3 | pass, merged (015b76a8) | reviewer made the AGM gap exact, added Q and the resonance width, corrected the bridge's damping to Dallard's measured 0.6-0.8%, fixed two answers; traced Dallard's 300 N s/m and stated his crowd limit's mode-shape factor |
+| 2026-10-08 | Book: sim blocks placed and a section brought to fixed data (Chapter 19) | 2 | pass, merged (d5fadc5f) | diff bounded as briefed; the 68% wording confirmed for the delay alone; reviewer stated the momentum range in a block |
+| 2026-10-08 | A book chapter (Chapter 14, waves and the speed of a push) | 3 | pass, merged (63be613d) | derivations, bounds and four reruns confirmed; reviewer fixed a claim on pushes above the cutoff, the Principia's edition, a band's naming; confirmed the STEEL_ROD_PUSHED length mismatch for Tier 9 |
+| 2026-10-08 | Tier 12 defects from a book review (reversal horizon, lost-disc hand-over, a preset) | 3 | pass, with fixes | lost-disc fix sound and minimal (count bumped, binary64 switch re-predicts; binary64 runs unchanged), preset numbers and slope 6.985 ± 0.321 reproduced; reviewer supplied the reflection's factor 2 the derivation skipped, dropped an untraced nudged-copies figure (480; a rerun gives about 400), stated the 2.6-diameter margin with its reason, fixed KAC_RING_BACKWARDS's 'ten collisions'; Chapter 22's ranges figure and text left to rerun; rung 3 right |
+| 2026-10-08 | The tides (Tier 5: tidal field, equilibrium tide, spring and neap, Newton's ratio, two universes) | 3 | fail | remainder bound, 0.781 m spring range, Newton's figures and MN epoch sound; stations compared with the equator's range where H cos^2(phi) applies (Eastport 20.8 times its local range); two presets over 50 s unmarked and the month run over two minutes not precomputed; the month run's error +-0.17 m on 0.78 m; sent back at 3 |
+| 2026-10-08 | Book layout audit and shared CSS fixes | 2 | pass, merged (88b43a90) | 15 pages compared before and after at both widths; sideways scroll gone, phone labels at least 9.8 px; 51 phone equations scroll in their box; the italic unit found to be a book_math.py defect |
+| 2026-10-08 | Engine physics and its lesson (Tier 1 re-opening 9, curvilinear motion: paths, T/N and polar splits, central differences, eight presets, overlay, guide) | 3 | pass, with fixes | derivations, the finite-difference bounds (M3 h²/6, M4 h²/12, rounding outward), the circle's jerk and snap bounds and every preset number confirmed; reviewer fixed the Moon preset's description (1.0227 km/s and 2.721 mm/s² for the run's 1.02315 and 2.72333), the lesson's average over a quarter turn (0.524 s and 16.2 m/s², given as half a second and 17), stated ρ unbounded and infinite at an inflection with N undefined (A1.22, lesson, guide, walkthrough, S_BEND, run_preset), gave the cusp's one-sided tangents, relabelled 384 399 km a stated value untraced to Simon et al., added tests/test_viz_paths.py (the overlay had no viz test); rung 3 right |
+| 2026-10-08 | Book: a chapter's numbers rerun after a tier fix (Chapter 22) | 2 (Haiku max) | pass, merged (8bcd372d) | every new number reproduced; reviewer corrected how the slope comparison was stated and removed a stale dossier bullet |
+| 2026-10-07 | Sandbox panels (vector views, x-t graphs) | 2 | pass, with fixes | viz draws only; Preset.shows lets a preset set the views; reviewer gave every orbit figure its range and corrected G M; rung 2 right |

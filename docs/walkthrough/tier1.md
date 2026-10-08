@@ -247,7 +247,55 @@ The Relative motion tab of section 8 reads one body from another. Three presets 
 
 *t = 1.001.* By hand, the ball lands at 1 s, 10 m along: in the steady hand, and ½ × 2 × 1² = 1 m behind the speeding one. The Events row: noticed `1.001 ± 2e-16 s`, window `0.999 to 1.003 s`, calculator `1 s`, `validated`. The scene stops. Seen from the steady thrower the ball is at `(0, 0 ± 0.0049) m`; seen from the speeding one at `(-1.001 ± 0.001, 0 ± 0.0049) m`, moving back at `(-2.002, -4.91982) m/s`. In the speeding train the ball behaves as if pushed backwards by 2 m/s²: the edge of Galileo's principle, and Tier 2's first law.
 
-## 12. The limit: one push, a cart and a car
+## 12. Motion along a curve: T, N and the osculating circle
+
+Section 5 of the notes splits a curved path's acceleration into a part along the path, (dv/dt) T, and a part across it, (v²/ρ) N. Eight presets put a body on a prescribed path: a curve given in closed form, r(t), placed at the scene's clock with no integrator (A1.25). Each draws as a coloured trace with its body, named with its speed. The **Show** menu holds six switches for it, **Paths: the prescribed curve and its body** on, and five off until chosen: **the unit tangent T**, **the unit normal N**, **the tangential part (dv/dt) T**, **the normal part (v²/ρ) N** and **the osculating circle**. Turn all five on for each preset below. Every number quoted is one `tools/run_preset.py` prints for the preset at that moment (its `path` lines).
+
+**[Uniform circular motion](preset:UNIFORM_CIRCLE).** Load it (`--preset UNIFORM_CIRCLE`). A stone on a 2 m circle at 3 rad/s, read every 10 ms.
+
+*t = 0.* By hand, v = Rω = 6 m/s and v²/R = 36/2 = 18 m/s². The stone sits at `(2, 0) m` with the label `Stone, v = 6 m/s`. T points up, N points at the centre, the tangential part is too short to draw (its size `0 ± 3.4e-15 m/s^2`), the normal part reads `(v²/ρ) N = 18 m/s²`, and the osculating circle lies on the path, `ρ = 2 m`.
+
+*t = 0.5.* Press Play and pause near 0.5 s: the stone is at `(0.141474, 1.99499) m` and the acceleration `(-1.27327, -17.9549) m/s^2`; the arrows have turned with it, and their sizes are the same.
+
+**[A wheel spun up](preset:WHEEL_SPUN_UP).** Load it. The valve starts at rest on a 0.336 m wheel spun up at 4 rad/s².
+
+*t = 0.* The label reads `Valve, v = 0: no T, N or ρ`: at a stop the split is refused (A1.21), and no arrow is drawn.
+
+*t = 1.* By hand, dv/dt = Rα = 1.344 m/s² and v²/ρ = R(αt)² = 0.336 × 16 = 5.376 m/s². The two arrows read `1.344` and `5.376 m/s²`, drawn at right angles.
+
+*t = 5.* `(dv/dt) T = 1.344 m/s²`, `(v²/ρ) N = 134.4 m/s²`: the tangential arrow has shrunk to a stub beside the normal one, which is drawn at full length.
+
+**[A car speeding up through a bend](preset:CAR_THROUGH_A_BEND).** At 0 s the parts read 1.5 and 1.2 m/s², at 4 s 1.5 and 2.7, at 9 s 1.5 and 5.41875 m/s². The osculating circle stays the 120 m bend throughout.
+
+**[The projectile decomposed](preset:PROJECTILE_DECOMPOSED).** Thrown at 20 m/s and 45°, stepped every millisecond. Watch the osculating circle.
+
+*t = 0.* Both parts read `6.93 m/s²`, g sin 45° and g cos 45°, the tangential one pointing back along the path; the circle is large, `ρ = 57.72 m`.
+
+*t = 1.443.* Pause at the apex. The tangential part is gone (`-0.00051 m/s^2`), the normal part reads `9.8 m/s²`, and the circle is the smallest of the flight, `ρ = 20.41 m`. By hand, vₓ²/g = 200/9.8 = 20.408 m.
+
+**[A point on a rolling wheel](preset:CYCLOID_CUSP).** A valve on a wheel rolling at 6.72 m/s. Zoom to the first arch.
+
+*t = 0.157.* The valve is at the top, `v = 13.44 m/s`; the circle has radius `ρ = 1.344 m`, twice the wheel's diameter, centred on the ground.
+
+*t = 0.3.* Coming down at 1.8967 m/s: the tangential part, `−133.06 m/s²`, now dwarfs the normal part, `18.97 m/s²`, and `ρ = 0.1897 m`.
+
+*t = 0.314.* The circle has shrunk to `ρ = 0.0021 m`, a dot at the valve; one step past the cusp, at 0.315 s, the valve is moving again.
+
+**[The Moon's centripetal acceleration](preset:MOON_CENTRIPETAL).** Stepped every hour. Zoom out until the 384 399 km circle fills the view. The label reads `Moon, v = 1023 m/s`; the normal part reads `0.002723 m/s²`, the tangential part none.
+
+**[Huygens's De vi centrifuga](preset:HUYGENS_CENTRIFUGA).** A ball on a 1 m circle at 3.1305 m/s, and beside it a stone let fall from 0.5 m. At 0.32 s the Events row for `Stone let fall reaches y = 0 m` is validated, window `0.32 ± 0.001 s`; the stone's velocity reads `(0, -3.136) m/s`, and the ball's normal part `9.8 m/s²`: the speed of a fall through half the radius gives an acceleration v²/r equal to g.
+
+**[An S-bend](preset:S_BEND).** The road y = 20 sin(πx/100) m at 15 m/s along.
+
+*t = 0.* No N, no circle: the road crosses its centre line, the curvature is 0, so N has no direction and ρ is infinite, and neither is drawn (A1.22).
+
+*t = 3.34.* At the first crest the circle hangs below the road, `ρ = 50.66 m`, and `(v²/ρ) N = 4.441 m/s²` points down.
+
+*t = 6.67.* Just past the crossing the circle has jumped to the other side and is 53 km across: it no longer fits the view.
+
+*t = 10.* At the second crest the circle sits above the road, `ρ = 50.66 m`.
+
+## 13. The limit: one push, a cart and a car
 
 Push a 20 kg shopping cart and a 1000 kg car with the same 200 N for 2 s. The cart reaches 20 m/s and the car 0.4 m/s. Tier 1 can run that motion if it is told the two accelerations. Build it: **New scene** > **A plane, 2 axes**, step `0.001`; **Add body**, name it `Cart`, type the acceleration (10, 0) and schedule `2` s → (0, 0); add `Car` at (0, 4) m with acceleration (0.2, 0), its change to (0, 0) also at 2 s; set the stop to `3` s and run. The status bar: `Stopped at t = 3 s; the clock reads 3 ± 3.9e-16 s.` The cart reads `(39.99 ± 0.01, 0) m` at `(20 ± 9.3e-13, 0) m/s` and the car `(0.7998 ± 0.0002, 4) m` at `(0.4 ± 2.2e-14, 0) m/s`. By hand 10 × 2 = 20 m/s and ½ × 10 × 4 + 20 = 40 m; 0.2 × 2 = 0.4 m/s and 0.4 + 0.4 = 0.8 m. Every number is right, and the scene had to be told the 10 and the 0.2. Nothing in it says why one push moves the cart fifty times faster: the Inspector of a body without a mass has no field for a mass or a push, and Tier 1's units are lengths and times alone.
 
@@ -260,4 +308,4 @@ XFAIL tests/test_tier1_pushed_cart.py::test_the_same_200N_push_for_2s_speeds_a_2
 
 **Next.** [Tier 2](tier2.md) gives a body a mass and lets forces move it, a = F/m, and runs this cart and car as its first preset.
 
-**Sources.** MIT 8.01 Fall 1999 (Lewin), Lecture 3 (vectors) and Lecture 4 (the motion of projectiles, and the monkey and the hunter); Galileo, *Two New Sciences* (1638), Third Day, Theorem VI, Proposition VI (the chords), and Fourth Day, Theorem I, Proposition I (the semi-parabola) and Proposition VIII (complementary elevations); Galileo, *Dialogue Concerning the Two Chief World Systems* (1632), Second Day (the stone falling from a moving ship's mast); as cited in `docs/tier_notes/tier1.md`.
+**Sources.** MIT 8.01 Fall 1999 (Lewin), Lecture 3 (vectors) and Lecture 4 (the motion of projectiles, and the monkey and the hunter) and Lecture 5 (circular motion); Huygens, *De vi centrifuga* (1659, published 1703) and *Horologium oscillatorium* (1673), Part III; Galileo, *Two New Sciences* (1638), Third Day, Theorem VI, Proposition VI (the chords), and Fourth Day, Theorem I, Proposition I (the semi-parabola) and Proposition VIII (complementary elevations); Galileo, *Dialogue Concerning the Two Chief World Systems* (1632), Second Day (the stone falling from a moving ship's mast); as cited in `docs/tier_notes/tier1.md`.
