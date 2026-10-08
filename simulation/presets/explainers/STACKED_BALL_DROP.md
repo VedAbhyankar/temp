@@ -12,17 +12,17 @@ so the ping-pong ball leaves at 13.216 m/s, and the basketball goes on at v (M �
 
 ### In the scene
 
-A flat scene in the Earth's real pull, stepped every millisecond, its collisions elastic. The Heavy body, 10⁹ kg and radius 10 m, its centre at (0, −10) m, is taken out of the planet's pull, so it stays put as a floor with its top at y = 0. The Basketball, 0.6 kg and radius 0.12 m, rests with its centre at 1.12 m, its bottom 1 m above the floor; the Ping-pong ball, 0.0027 kg and radius 0.02 m, rests on it, centre at 1.26 m. The scene watches the basketball's vertical velocity pass zero and stops when the ping-pong ball's does, at the top of its climb.
+A flat scene in the Earth's real pull, stepped every tenth of a millisecond, its collisions elastic. The Heavy body, 10⁹ kg and radius 10 m, its centre at (0, −10) m, is taken out of the planet's pull, so it stays put as a floor with its top at y = 0. The Basketball, 0.6 kg and radius 0.12 m, rests with its centre at 1.12 m, its bottom 1 m above the floor; the Ping-pong ball, 0.0027 kg and radius 0.02 m, rests on it, centre at 1.26 m. The scene watches the basketball's vertical velocity pass zero and stops when the ping-pong ball's does, at the top of its climb.
 
 ### Look
 
-At t = 0.452 s, the basketball strikes the floor one step after the 0.4513 s worked by hand, moving at −4.43874 m/s: forward Euler finds the contact where the step ends, 0.7 ms after first touch, at g × 0.452 s. It leaves at +4.43874 ± 0.0078 m/s. The Collisions tab reads momentum and kinetic energy kept.
+At t = 0.4514 s, the basketball strikes the floor one step after the 0.4513 s worked by hand, moving at −4.43285 m/s: forward Euler finds the contact where the step ends, 0.1 ms after first touch, at g × 0.4514 s. It leaves at +4.43285 ± 0.00078 m/s. The Collisions tab reads momentum and kinetic energy kept.
 
-At t = 0.453 s, the basketball, at 4.42892 ± 0.0078 m/s, meets the ping-pong ball falling at 4.44856 m/s. The ping-pong ball leaves at 13.2269 ± 2.6 m/s, as the formula gives for these two speeds: ((0.0027 − 0.6) × (−4.44856) + 2 × 0.6 × 4.42892)/0.6027 = 13.2269. The basketball goes on at 4.34938 ± 0.02 m/s. The ranges widen at the collision: the line of centres enters the formula with the positions' ranges, a few millimetres of Euler's declared error (A1.7), and the light ball's velocity takes the whole of that uncertainty.
+At t = 0.4515 s, the basketball, at 4.43187 ± 0.00078 m/s, meets the ping-pong ball falling at 4.43383 m/s. The ping-pong ball leaves at 13.2181 ± 0.23 m/s, as the formula gives for these two speeds: ((0.0027 − 0.6) × (−4.43383) + 2 × 0.6 × 4.43187)/0.6027 = 13.2181. The basketball goes on at 4.35243 ± 0.0018 m/s. The ranges widen at the collision: the line of centres d enters the formula with the positions' ranges, 0.22 mm of Euler's declared error (A1.7), and the range arithmetic counts that range at each of d's four places in ((v₁ − v₂) · d/(d · d)) d, though the direction of d, straight up, does not change with its length. The 0.23 m/s is a safe bound far wider than the integrator's effect: at a step of 0.05 ms the ranges halve and the speed moves by 0.0009 m/s, to 13.2172 m/s.
 
-At t = 0.896 s, the basketball tops out, the event's window 0.893 to 0.898 s holding the calculator's 0.8959 s, validated. It falls back and strikes the floor again at 1.341 s.
+At t = 0.8947 s, the basketball tops out, the event's window 0.8945 to 0.8949 s holding the calculator's 0.8947 s, validated. It falls back and strikes the floor again at 1.3381 s.
 
-At t = 1.8 s, the scene stops: the ping-pong ball reaches the top of its climb at (0, 9.16888 ± 3.6) m, the window 1.53 to 2.07 s holding the calculator's 1.7999 s, validated. By hand the ball left from about 0.26 m and climbed 13.2269²/(2 × 9.82) = 8.91 m, to 9.17 m.
+At t = 1.798 s, the scene stops: the ping-pong ball reaches the top of its climb at (0, 9.15583 ± 0.31) m, the window 1.77 to 1.82 s holding the calculator's 1.7975 s, validated. By hand the ball left from about 0.26 m and climbed 13.2181²/(2 × 9.82) = 8.90 m, to 9.16 m.
 
 ### What it shows
 
@@ -36,7 +36,7 @@ Make the ping-pong ball 0.06 kg, a tennis ball: the factor (3M − m)/(M + m) fa
 
 ```python
 scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
+scene.set_step_size(decimal("0.0001", SECOND))
 scene.set_planet("earth")
 scene.set_collisions("elastic")
 at_rest = Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND)

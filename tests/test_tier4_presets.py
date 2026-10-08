@@ -117,13 +117,14 @@ def test_try_one_ball_in_sends_one_ball_out():
         assert abs(velocity(scene, name, 0).value) < 1e-10, name
 
 
+@pytest.mark.slow  # the 0.1 ms run takes about 70 s, so the run is not one of the fast tests
 def test_the_ping_pong_ball_leaves_at_nearly_three_times_the_speed_of_the_fall():
     scene = ran("STACKED_BALL_DROP")
     rows = readings.collision_rows(scene)
     [second] = [row for row in rows if row["bodies"] == ["Basketball", "Ping-pong ball"]]
     leaving = second["velocities_after"][1]["components"][1]
-    assert abs(leaving["value"] - 13.2269) < 1e-3 and leaving["radius"] < 3
-    assert abs(place(scene, "Ping-pong ball", 1).value - 9.16888) < 1e-4
+    assert abs(leaving["value"] - 13.2181) < 1e-3 and leaving["radius"] < 3
+    assert abs(place(scene, "Ping-pong ball", 1).value - 9.15583) < 1e-4
     assert all(row["validated"] for row in readings.event_rows(scene))
 
 

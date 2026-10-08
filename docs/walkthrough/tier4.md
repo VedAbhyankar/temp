@@ -168,7 +168,7 @@ Play it and open the Collisions tab. Six collisions in 3 ms, from 0.075 s to 0.0
 
 ### [A ping-pong ball on a basketball](preset:STACKED_BALL_DROP)
 
-Play it in the plane view. The basketball strikes the floor at 0.452 s at 4.43874 m/s and comes back; a millisecond later it meets the ping-pong ball, which the Collisions tab shows leaving at 13.2269 ± 2.6 m/s. The ping-pong ball climbs to 9.17 ± 3.6 m at 1.8 s, where the scene stops. The wide ranges are the place: the line of centres carries the positions' ranges, Euler's declared error of a few millimetres, into the collision.
+Play it in the plane view. The basketball strikes the floor at 0.4514 s at 4.43285 m/s and comes back; a tenth of a millisecond later it meets the ping-pong ball, which the Collisions tab shows leaving at 13.2181 ± 0.23 m/s. The ping-pong ball climbs to 9.16 ± 0.31 m at 1.798 s, where the scene stops. The wide ranges are the place: the line of centres carries the positions' ranges, Euler's declared error of 0.22 mm, into the collision, and the range arithmetic counts them at each of its four places in the formula. A run at 0.05 ms halves the ranges and moves the speed by 0.0009 m/s.
 
 ### [An astronaut throws her wrench](preset:ASTRONAUT_THROWS_A_WRENCH)
 
