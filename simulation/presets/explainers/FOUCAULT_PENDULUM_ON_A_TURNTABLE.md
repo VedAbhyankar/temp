@@ -30,9 +30,9 @@ The Frame tab lists the bob as the turntable reads it. The view draws x' and y' 
 
 ### In three axes
 
-The Frame tab's "stack through time (3D)" draws the plane this way, and dragging the view turns it. The Top button looks straight down the time axis, where the plane view's rosette appears as the shadow on the floor.
+The sandbox opens this preset stacked through time, and dragging the view turns it. The view from the turntable stands at the right and the view from the ground at the left, on one scale (the Frame tab's "beside the scene's own frame" turns the ground's view off). The Top button looks straight down the time axis, where the plane view's rosette appears as the shadow on the floor.
 
-Drawn from the turntable, the view opens on a sheet that twists. The bob's world line is a sine wave lying in a plane that turns at −0.3 rad/s about the time axis, and the red ribbon, the ground's x axis through time, winds the same way. Untick "draw the view from it" and the same run is drawn from the ground: the sine wave lies in one flat sheet, the plane y = 0 stood up along time, and the red ribbon, now the turntable's x axis, winds once round the time axis in 20.94 s, through 3 rad at 10 s.
+Drawn from the turntable, the view opens on a sheet that twists. The bob's world line is a sine wave lying in a plane that turns at −0.3 rad/s about the time axis, and the red ribbon, the ground's x axis through time, winds the same way. Drawn from the ground, the same run is one flat sheet: the sine wave lies in the plane y = 0 stood up along time, and the red ribbon, now the turntable's x axis, winds once round the time axis in 20.94 s, through 3 rad at 10 s.
 
 A change to a frame that turns is a twist of the whole stack about the rider's world line, the vertical line through the origin. A change to a frame that moves at constant velocity is a shear.
 
