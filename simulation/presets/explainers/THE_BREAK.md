@@ -32,7 +32,7 @@ At t = 0.01 s. Ball 1 has come back at −0.773382 ± 0.11 m/s, the calculator's
 
 At t = 0.01156 s. Ball 1 strikes the cue ball a second time, and the cue ball leaves backward.
 
-At t = 0.03 s. The momentum reads (0.85 ± 0.23, 0 ± 0.2) kg m/s, kept. The corner balls 11 and 15 move at (2.64891 ± 0.22, ∓1.52935 ± 0.13) m/s, 3.0587 m/s along the edges at 30.0°. The cue ball moves back at −0.750922 ± 0.15 m/s. The shares of the kinetic energy at the end, from the velocities:
+At t = 0.03 s. The momentum reads (0.85 ± 0.23, 0 ± 0.2) kg m/s, kept. Its nominal value is 0.85 kg m/s to every digit printed: each contact's two impulses are equal and opposite (A2.18), so the sum moves by rounding alone. The range is the sum of the sixteen balls' velocity ranges times their mass. It is an estimate: it grows from ± 0.034 m/s on the cue ball after the first contact, proven, to ± 0.095 kg m/s for the whole by 0.01 s, after Ball 1 meets Balls 2 and 3 in one step, and to ± 0.23 kg m/s by the end. "Kept" says the start lies within that range. The corner balls 11 and 15 move at (2.64891 ± 0.22, ∓1.52935 ± 0.13) m/s, 3.0587 m/s along the edges at 30.0°. The cue ball moves back at −0.750922 ± 0.15 m/s. The shares of the kinetic energy at the end, from the velocities:
 
 | Balls | Speed | Kinetic energy | Share |
 | --- | --- | --- | --- |

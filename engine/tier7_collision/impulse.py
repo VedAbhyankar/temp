@@ -122,7 +122,7 @@ def lever_arm(body, offset, normal, shift=ONE_LINE):
         arm = 0.0 * METRE
     else:
         arm = offset.cross(normal)
-    if shift is ONE_LINE or shift.value == 0.0:  # A7.5: one line for both pushes, ours
+    if shift is ONE_LINE:  # A7.5: one line for both pushes, ours
         return arm
     return arm + shift  # A7.5 bent: the line moved by s, a couple on the pair
 
