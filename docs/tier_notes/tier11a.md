@@ -202,6 +202,16 @@ The Energy page needed one logged re-opening of Tier 9's reading (A9.18). The sy
 
 Fields that change in time and the currents they drive are Tier 11b's. Fields that take time to arrive, the retarded field and radiation, are Tier 11c's: until then every field is that of the sources where they are now (A11.8), and its error against the retarded field is bounded there. Matter that polarizes and conducts is Tier 11d's; a magnet here is a given dipole. Speeds near c are Tier 13b's: every charge's β is read and flagged past 0.01 (A11.14).
 
+## The first measurements, run
+
+Two experiments of this tier are presets of their own apparatus and their printed numbers (`simulation/presets/tier11a_history.py`, the figures in `simulation/datasets/charges_history.py`).
+
+[Coulomb's balance, three trials of 1785](preset:COULOMBS_BALANCE) sets each trial as Coulomb did. A pin's charge touches two equal pith balls, and each takes half (A11.89): 2.83498 × 10⁻¹⁰ C, the charge whose push across the 4-pouce arm at 36° is the 1/3400 grain Coulomb's calibration gives for 36° of twist, 1.53412 × 10⁻⁷ N. At 18° and 8½° the pushes read 6.21689 × 10⁻⁷ N and 2.79696 × 10⁻⁶ N, twists of 145.887° and 656.340° against his 144° and 575½°.
+
+[Millikan's drop No. 6, falling and rising](preset:MILLIKANS_DROP_FALLING_AND_RISING) gives a drop of 2.76 μm Stokes's drag with Cunningham's slip, ζ = 6π η a/(1 + A l/a) (A11.88), with Millikan's η = 1824 × 10⁻⁷ poise, l/a = 0.034 and A = 0.874. It falls 10.21 mm in 11.825 ± 0.025 s, beside the mean of his eighteen readings, (11.8819 ± 0.0077) s: agrees. Charged with 18, 24 and 21 e in 318 050 V/m, it rises in 76.675, 21.975 and 34.125 s, against his 80.708, 22.366 and 34.748 s. With his own e the same arithmetic gives 80.342, 22.349 and 34.971 s: his viscosity and his e are one consistent set, and the rise, a small difference of two large forces, magnifies the 0.6% between his e and the SI's sevenfold.
+
+Geiger and Marsden's Table II is now traced (`GEIGER_MARSDEN`). For gold, N sin⁴(φ/2) reads 28.8 at 150° and rises to 38.4 at 15°, the trend the paper calls "somewhat systematic"; from 150° to 45° it stays within 27.5 and 31.2 while N grows 43-fold. A preset of their beam waits on a step that adapts to the nucleus: at 2.06 × 10⁹ cm/s an α particle passes gold within 26 fm, and at a fixed step each particle takes about 10⁴ steps.
+
 ## Reference
 
 ### Assumptions
@@ -226,6 +236,8 @@ Fields that change in time and the currents they drive are Tier 11b's. Fields th
 | **A11.16** | The field layers are readings, and field lines are drawing |
 | **A11.17** | The laws the charges promise |
 | **A11.18** | A what if is flagged in every reading |
+| **A11.88** | A drop in a gas feels Stokes's drag with Cunningham's slip |
+| **A11.89** | Two equal balls that touch share their charge equally |
 
 Each is stated in full in `engine/tier11a_charge/assumptions.py` and `simulation/assumptions.py` (TIER11A_ASSUMPTIONS), with the code that enforces it, citing its id on the line of the check, and the tests that check it.
 
@@ -241,7 +253,7 @@ Each is stated in full in `engine/tier11a_charge/assumptions.py` and `simulation
 
 ### Left out
 
-Thomson's tables of 1897, Geiger and Marsden's Table II, the geomagnetic field at Copenhagen in 1820 and the viscosity of air in Millikan's chamber are unread and stay out of the datasets (`docs/sources/TO_READ.md`). The presets the plan names and this tier has not built: PITH_BALLS (a charge on a joint is refused, A11.15), CYCLOTRON_ACCELERATES (the Scene has no field that changes in time before Tier 11b), RUTHERFORD_GOLD_FOIL (an α particle of 5 MeV crosses 0.1 nm in 6.4 × 10⁻¹⁸ s and turns within 45 fm: at a fixed step that is about 4 × 10⁵ steps a particle) and COULOMBS_TORSION_BALANCE (the torsion fibre is Tier 9's, and a charge held by a spring is refused, A11.15). OERSTEDS_NEEDLE is built with three marked places for a needle and not a pivoted magnet: the Scene holds no magnet that turns, so the needle's angle is read from B at its place (the torque on a dipole is in `engine/tier11a_charge/dipole.py`). A source (a wire, a loop, a magnet, a shell) cannot yet be dragged in the sandbox: a charged body can, and the lines follow it.
+Thomson's tables of 1897 and the geomagnetic field at Copenhagen in 1820 are unread and stay out of the datasets (`docs/sources/TO_READ.md`). The presets the plan names and this tier has not built: PITH_BALLS (a charge on a joint is refused, A11.15), CYCLOTRON_ACCELERATES (the Scene has no field that changes in time before Tier 11b), RUTHERFORD_GOLD_FOIL (an α particle of 5 MeV crosses 0.1 nm in 6.4 × 10⁻¹⁸ s and turns within 45 fm: at a fixed step that is about 4 × 10⁵ steps a particle). COULOMBS_BALANCE holds the balls where the balance held them and reads the twist from the push: the torsion fibre is Tier 9's, and a charge held by a spring is refused (A11.15). OERSTEDS_NEEDLE is built with three marked places for a needle and not a pivoted magnet: the Scene holds no magnet that turns, so the needle's angle is read from B at its place (the torque on a dipole is in `engine/tier11a_charge/dipole.py`). A source (a wire, a loop, a magnet, a shell) cannot yet be dragged in the sandbox: a charged body can, and the lines follow it.
 
 ### Departures from the plan
 
