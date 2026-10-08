@@ -55,9 +55,9 @@ THIRD = {"explicit euler": 3, "symplectic euler": 3, "velocity verlet": 6}
 REMAINDER_SHARE = 0.5
 
 # A5.31: the largest turn h kappa a step may take. Kepler's motion is analytic in time within
-# rho >= 0.7593 / kappa of every state, rho the time to the nearest collision in complex time;
-# a step within half of rho keeps each power's term under half the one before. Half of 0.7593
-# is 0.37965, rounded down so that h kappa <= TURN_LIMIT gives h <= rho / 2
+# rho >= 0.7591 / kappa of every state, rho the time to the nearest collision in complex time;
+# a step within half of rho keeps each power's term under half the one before. Half of 0.7591
+# is 0.37957, rounded down so that h kappa <= TURN_LIMIT gives h <= rho / 2
 # (docs/tier_notes/tier5.md, "The step's turn").
 TURN_LIMIT = 0.379
 
