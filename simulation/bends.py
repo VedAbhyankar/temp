@@ -360,3 +360,59 @@ universe.register_bend(
     admits=_power_admits,
     changed=_power_changed,
 )
+
+
+# --- Tier 5: Newton's constant in time (A5.2) -----------------------------------------------
+
+
+def _rate_rule(rate):
+    if rate.value == 0.0:
+        return "G is the same at every moment, CODATA's 6.67430e-11 m³ kg⁻¹ s⁻²"
+    return f"G changes in time as G0 exp(λ t), its rate Ġ / G = λ = {rate.value:g} per second"
+
+
+def _rate_withholds(scene, rate):
+    """Energy, where G changes and gravitation acts between bodies (A5.2 bent).
+
+    The pull stays central and its pairs equal and opposite, so momentum and angular
+    momentum are kept at every moment; the potential energy -G(t) m1 m2 / r changes at fixed
+    places at Ġ / G times itself, a power no force accounts for."""
+    if rate.value == 0.0 or "gravitation" not in scene._fields:
+        return {}
+    return {"energy": "G changes in time, so the pull's potential energy changes at fixed places"}
+
+
+def _rate_admits(scene, rate):
+    """A planet's G M is measured now and held fixed: a scene on one keeps A5.2."""
+    if scene.planet is not None and rate.value != 0.0:  # A5.2
+        raise ValueError(f"the scene stands on {scene.planet}, whose G M is measured and fixed")
+
+
+def _rate_changed(scene):
+    """The scene's gravitation, where it has one, changes G at the universe's rate (A5.2)."""
+    found = scene._fields.get("gravitation")  # the field object the scene holds
+    if found is not None:
+        found.rate = fields.checked_rate(scene.rule("A5.2"))  # A5.2, as the universe has it
+        found.at(scene.time)
+
+
+universe.register_bend(
+    "A5.2",
+    "Newton's constant in time",
+    tier=5,
+    ours="G is the same at every moment, CODATA's 6.67430e-11 m³ kg⁻¹ s⁻²",
+    parameter="the rate Ġ / G",
+    kind="number",
+    unit="1/s",
+    ours_value=fields.STEADY,
+    allowed="a plain rate within -1 and 1 per second",
+    meaning="Newton's constant changes in time as G0 exp(λ t). Dirac's large-number hypothesis "
+    "of 1937 asked for a G that changes, falling as 1 / t. The pull stays central and its pairs "
+    "equal and opposite, so momentum and angular momentum are kept; energy is not. A slow "
+    "change keeps r G on a round orbit: a growing G draws the orbit in.",
+    checked=fields.checked_rate,
+    rule=_rate_rule,
+    withholds=_rate_withholds,
+    admits=_rate_admits,
+    changed=_rate_changed,
+)

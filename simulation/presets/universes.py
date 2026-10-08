@@ -16,9 +16,10 @@ from engine.tier0_kinematics_scalar.quantity import (
 )
 from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM
+from engine.tier5_gravitation.fields import PER_SECOND
 from engine.tier6_rotation import shapes
 from engine.tier9_oscillation.units import LIGHT, STIFFNESS
-from simulation.presets.evidence import negative_mass_fall
+from simulation.presets.evidence import changing_g, negative_mass_fall
 from simulation.presets.preset import Preset
 
 
@@ -100,6 +101,27 @@ def inverse_cube_spiral(scene):
         mass=decimal("1", KILOGRAM),
     )
     scene.stop_at_time(decimal("6", SECOND))
+
+
+def growing_g(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.01", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_gravitation(True)
+    scene.bend("A5.2", decimal("0.02", PER_SECOND))
+    scene.add_body(
+        "Heavy body",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("1e10", KILOGRAM),
+    )
+    scene.add_body(
+        "Light body",
+        x=Vector2(decimal("1", METRE), 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, decimal("0.81696", METRE_PER_SECOND)),
+        mass=decimal("1", KILOGRAM),
+    )
+    scene.stop_at_time(decimal("20", SECOND))
 
 
 def negative_stiffness(scene):
@@ -329,6 +351,18 @@ UNIVERSE_PRESETS = [
         focus="Light body",
         view="plane",
         strobe=decimal("0.25", SECOND),
+        tier=5,
+    ),
+    Preset(
+        "GROWING_G",
+        "Newton's constant grows: the orbit draws in",
+        "In a universe whose G grows as exp(0.02 t / 1 s), a 1 kg body on a circular orbit 1 m "
+        "from a 10¹⁰ kg body draws in as G grows, keeping r G: by 20 s G is 1.49 times its start and the body circles at 0.669 m, within 0.2% of 1 m × exp(-0.4), its year down from 7.69 s to 3.46 s.",
+        growing_g,
+        evidence=changing_g,
+        focus="Light body",
+        view="plane",
+        strobe=decimal("0.5", SECOND),
         tier=5,
     ),
     Preset(

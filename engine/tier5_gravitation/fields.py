@@ -44,9 +44,15 @@ MIDPOINT_SHARE = 1e-3  # a step's G at its middle leaves out at most this share 
 
 def checked_rate(rate):
     """The rate Gdot / G, per second: 0 in our universe, else a plain number within
-    -1 and 1 per second, G growing as G0 exp(rate t) (A5.2)."""
+    -1 and 1 per second, G growing as G0 exp(rate t) (A5.2).
+
+    A plain number is exact but for a decimal's rounding, a radius within one unit in the
+    last place: taken as its nearest double, the rate shifts exp(rate t) by at most
+    2.3e-16 |rate t|, below 1e-14 of G for |rate t| up to 40, where G's own measured range
+    is 6.6e-5 of it."""
     require(rate, PER_SECOND, "the rate Gdot / G")
-    if rate.radius != 0.0 or abs(rate.value) > FASTEST:  # A5.2: a plain rate within +-1 /s
+    rounding = 2.3e-16 * max(abs(rate.value), 1e-300)  # one unit in the last place, and a bit
+    if rate.radius > rounding or abs(rate.value) > FASTEST:  # A5.2: a plain rate within +-1 /s
         raise ValueError(f"Gdot / G is a plain number within -{FASTEST:g} and {FASTEST:g} per "
                          f"second, not {rate!r}")  # fmt: skip
     return rate
@@ -329,6 +335,10 @@ class Gravitation(Field):
                     f"leaves out {left_out:.2g} of G's change, more than {MIDPOINT_SHARE:g} of "
                     "G's measured range: take a smaller step (A5.2)"
                 )
+        if abs(self.rate.value * time.value) > 40.0:  # A5.2: the rate's rounding, as checked
+            raise ValueError(f"G has changed by exp({self.rate.value * time.value:.3g}); a run "
+                             "keeps |rate t| within 40, where the rate's rounding stays below "
+                             "1e-14 of G (A5.2)")  # fmt: skip
         self.scale = math.exp(self.rate.value * time.value)  # A5.2: G0 exp(rate t)
 
     def _g(self):

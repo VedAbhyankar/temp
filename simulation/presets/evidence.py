@@ -15,6 +15,7 @@ from engine.tier0_kinematics_scalar.quantity import sqrt
 from engine.tier1_vectors.angles import PI
 from engine.tier1_vectors.vector import Vector
 from engine.tier5_gravitation.units import G
+from simulation.datasets.alternate_laws import ALTERNATE_LAWS
 from simulation.datasets.antimatter import ANTIMATTER
 from simulation.datasets.collisions import COLLISIONS
 
@@ -111,4 +112,20 @@ def negative_mass_fall(scene):
             falling,
         ),
         ("Antigravity: a negative gravitational mass with positive inertia", ANTIGRAVITY, falling),
+    ]
+
+
+def changing_g(scene):
+    """Evidence: Ġ / G in the scene's universe, in Dirac's and in ours, beside lunar laser
+    ranging (A5.2 bent).
+
+        Dirac:  G ∝ 1 / t,  so  Ġ / G = -1 / t0,  t0 the universe's age now
+
+    The scene's rate is the bend it runs; ours is zero."""
+    ranging = ALTERNATE_LAWS["Lunar laser ranging, Ġ/G"]
+    age = ALTERNATE_LAWS["The age of the universe"].range
+    return [
+        ("This universe's G: the bend the run keeps", scene.rule("A5.2"), ranging),
+        ("Dirac's G ∝ 1 / t: Ġ / G = -1 / t0", -1.0 / age, ranging),
+        ("Ours: G the same at every moment", 0.0 / SECOND, ranging),
     ]

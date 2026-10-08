@@ -88,6 +88,7 @@ notes log it in their re-openings.
 | A2.2 | 2 | the signs a mass may take | positive | positive, or either sign and surely nonzero | nothing conserved: a positive and a negative mass run away together without bound, momentum and energy kept at zero ([NEGATIVE_MASS_RUNAWAY](preset:NEGATIVE_MASS_RUNAWAY)); it collides and rides springs ([NEGATIVE_MASS_COLLISION](preset:NEGATIVE_MASS_COLLISION), [NEGATIVE_MASS_ON_A_SPRING](preset:NEGATIVE_MASS_ON_A_SPRING)); a collision whose masses may sum to zero, a circular orbit about a negative mass, a gas or a rigid body of one is refused with its reason, and a negative mass with charges, joints, a frame or relativity is refused |
 | A2.19 | 2 | the third law for pushes between two bodies | on | on or off | a push set as a pair acts on its first body alone; the pair's momentum changes by its impulse ([SKATERS_WITHOUT_THE_THIRD_LAW](preset:SKATERS_WITHOUT_THE_THIRD_LAW)); `scene.set_third_law(on)` is the same call |
 | A4.3 | 4 | the reaction λ at a collision and at a contact point between two moving shapes | 1 | a plain number within 0 and 2 | momentum changes by (1 - λ) J at each collision and contact point, and the energy one gives depends on the frame ([MOMENTUM_FROM_NOWHERE](preset:MOMENTUM_FROM_NOWHERE), [GLANCING_HIT_WITHOUT_THE_THIRD_LAW](preset:GLANCING_HIT_WITHOUT_THE_THIRD_LAW)); a static body's contacts keep λ = 1, and Tier 8's friction and joints refuse the bend |
+| A5.2 | 5 | the rate Ġ / G of Newton's constant | 0 | a plain rate within −1 and 1 per second | energy: G(t) at fixed places changes the potential energy; momentum and angular momentum kept; a round orbit keeps r G, drawn in as G grows ([GROWING_G](preset:GROWING_G)); a planet's and a catalogue system's G M refuse the bend |
 | A5.3 | 5 | the power n of distance in gravitation | 2 | 2, 3 or 4 | nothing conserved breaks; for n of 3 or more no circular orbit is stable ([INVERSE_CUBE_SPIRAL](preset:INVERSE_CUBE_SPIRAL)); a scene on a planet keeps the inverse square |
 | A7.6 | 7 | the range e may take | 0 to 1 | a lowest within -1 and 0, a highest within 1 and 10 | above 1 a contact gives the pair kinetic energy; below 0 the points still close after it ([BALL_BOUNCES_HIGHER](preset:BALL_BOUNCES_HIGHER)) |
 | A8.3 | 8 | the rule of friction | coulomb | coulomb, friction that pushes, static below kinetic | a kinetic coefficient below zero pushes a sliding point along its sliding and does positive work ([FRICTION_THAT_PUSHES](preset:FRICTION_THAT_PUSHES)); kinetic above static leaves a block on a slope between the two angles no motion it can keep ([STATIC_BELOW_KINETIC](preset:STATIC_BELOW_KINETIC)) |
@@ -118,6 +119,7 @@ Each is a preset in `simulation/presets/universes.py`, or in its tier's presets 
 | INVERSE_CUBE_SPIRAL | A5.3, n = 3 | a launch at 99% of the circular speed spirals in, to 0.723 m by 6 s and the centre at 8.68 s; Gauss's law in three axes gives the inverse square, and in four axes this law, with no planets |
 | FRICTION_THAT_PUSHES | A8.3, μ_k = −0.2 | a block shoved at 1 m/s on a flat floor speeds up at 1.96 m/s², to 2.96 m/s in a second; the floor's friction books −3.89 J of heat; friction against the sliding is what makes a rubbing contact turn motion into heat, the second law |
 | STATIC_BELOW_KINETIC | A8.3, μ_s = 0.7, μ_k = 0.9 | a block on a 40° slope can neither rest nor slide; the engine stops it each step, its friction 6.31 N above its static ceiling 5.27 N; μ_k ≤ μ_s leaves every slope an answer |
+| GROWING_G | A5.2, λ = 0.02 per second | a 1 m circular orbit draws in to 0.669 m by 20 s, within 0.2% of exp(−λ t) m, its angular momentum 0.81696 kg m²/s kept, its period 7.69 s down to 3.46 s; lunar laser ranging's Ġ/G = (4 ± 9) × 10⁻¹³ per year excludes Dirac's G ∝ 1 / t by 81 σ |
 | NEGATIVE_STIFFNESS | A9.1, either sign | a block on −100 N/m nudged 1 mm runs away as 1 mm cosh 10t, 74.2 mm by 0.5 s, its energy kept at −5 × 10⁻⁵ J; matter rests only at a minimum of its energy, where the stiffness is positive |
 | SOUND_FASTER_THAN_LIGHT | A9.26, any speed | a rod to the Moon carrying sound at 10 c moves its far end at 0.1235 ± 0.0005 s, before light's 1.28 s; a traveller faster than 0.1 c sees the far end move before the strike, and a reply could arrive before its question |
 | COULOMB_EXPONENT_BENT | A11.3, δ = 0.02 | a test charge at half a shell's radius is pushed toward the centre by 3.72 μN; Maxwell's bound of 1873 and every later one exclude δ = 1/50, and Gauss's law gives zero inside only for the inverse square |
@@ -129,3 +131,35 @@ Tier 11a's what ifs were Scene calls of their own until the universe contract to
 `set_like_charges_attract` and `set_lorentz_what_if` remain as those bends by name, and `set_leak` and
 `add_monopole` are refused until A11.1 and A11.9 are bent. The sign of Coulomb's law was part of A11.3 and is now an
 assumption of its own, A11.81, since a scene bends each rule by one parameter.
+
+## The lessons of batch 2
+
+The lessons in `docs/tier_notes/` point here; each section below is the lesson's text on its universe, its numbers
+read from the preset's run.
+
+### A G that changes in time (A5.2, Tier 5)
+
+Our rule: G is CODATA 2018's 6.67430 × 10⁻¹¹ m³ kg⁻¹ s⁻², the same at every moment. The bend: G = G₀ exp(λ t), with
+λ = Ġ / G a plain rate within −1 and 1 per second. `Gravitation.at` sets G at each step's middle, t + dt / 2; the
+step's impulse then differs from the exact integral of G over the step by (λ dt)² / 24 of itself, since
+
+∫ exp(λ s) ds over the step = dt exp(λ t_mid) sinh(x) / x, x = λ dt / 2, and sinh(x) / x = 1 + x² / 6 + …,
+
+and a step whose share passes a thousandth of G's measured range, 6.6 × 10⁻⁵, is refused. A planet's G M and a
+catalogue system's are measured or fixed now, and refuse the bend; so does `scene.set_planet` while it holds.
+
+What the universe does. The pull stays along the line between the bodies, so h = r v_t is kept at every moment
+whatever G does. On a round orbit G M / r² = v_t² / r, so G M r = h², and with h kept r G is kept: a growing G draws
+every orbit in as 1 / G, and the period 2π √(r³ / (G M)) falls as 1 / G². A body that starts on the circle has no
+radial velocity while the circle it should follow already shrinks at λ r, so it swings about that circle at the
+orbit's rate ω with an amplitude near λ r / ω. GROWING_G runs λ = 0.02 per second: ω = 0.8170 rad/s at the start, an
+amplitude of 2.4%, and the run reads r = 0.88347 m at 5 s against the guiding 0.90484 m, and 0.66903 m at 20 s
+against 0.67032 m, while the angular momentum reads 0.81696 kg m²/s throughout. Energy is withdrawn: the potential
+energy −G(t) m₁ m₂ / r changes at fixed places, and a law that changes in time keeps no energy (Noether).
+
+What our universe's measurement says. Dirac's large-number hypothesis (Nature 139, 323, 1937) has G fall as 1 / t,
+Ġ / G = −1 / t₀ = −7.25 × 10⁻¹¹ per year with Planck's age of 13.787 ± 0.020 billion years. Dirac's G falls, where
+this universe's grows; the orbit's response is the same law with the sign turned, r G kept. Lunar laser ranging fits
+the Moon's orbit to ranges timed since 1969 and finds Ġ / G = (4 ± 9) × 10⁻¹³ per year (Williams, Turyshev and
+Boggs, Phys. Rev. Lett. 93, 261101, 2004). Dirac's value lies 81 σ from it, disagreement; ours, zero, lies 0.44 σ
+from it, agreement. The preset's evidence rows give all three.
