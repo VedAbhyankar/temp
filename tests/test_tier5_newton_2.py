@@ -51,3 +51,25 @@ def test_today_two_bodies_and_the_suns_mean_pull_place_the_moon_within_its_estim
     r = distance_today()
     assert abs(r.value - 384390.2e3) < 1e3 and r.radius < 1.7e5
     assert r.value - r.radius < 384400e3 < r.value + r.radius
+
+
+def test_maskelynes_twenty_results_give_11_6_seconds_and_hutton_disagrees_with_today():
+    data = find("SCHIEHALLION")
+    found = data["Maskelyne 1774: the sum of the two deflections, seconds"]
+    assert abs(found.value.value - 11.62) < 1e-9 and abs(found.sigma.value - 0.2871) < 1e-4
+    assert "54,1, 54,7" in found.source.where and "The difference 11,6" in found.source.where
+    hutton = data["Hutton 1778: the Earth's mean density over water's"]
+    assert abs(hutton.sigma.value - 0.1227) < 1e-4 and "17804 to 9933" in hutton.source.where
+    rows = _rows("SCHIEHALLION")
+    assert [r["verdict"] for r in rows] == ["disagrees", "disagrees"]
+    assert 7.7 < rows[0]["separation"] < 7.9 and 8.3 < rows[1]["separation"] < 8.5
+
+
+def test_the_hemisphere_pulls_across_with_g_m_a_over_2_r_cubed_and_tilts_the_line_78_seconds():
+    from simulation.presets.tier5_newton_2 import hemisphere_deflection, hemisphere_pulls
+
+    across, up = hemisphere_pulls()
+    assert abs(across.value - 3.986004418e14 * 4828.032 / (2 * 6371008.8**3)) < 1e-12
+    assert 0.002368 < up.value < 0.00237
+    assert 78.17 < hemisphere_deflection().value < 78.18
+    assert [r["verdict"] for r in _rows("NEWTONS_MOUNTAIN")] == ["allowed", "undecided"]

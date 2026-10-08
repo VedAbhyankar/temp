@@ -1,5 +1,9 @@
 """Tier 5's historical presets, Newton's world continued (historical batch B3).
 
+- SCHIEHALLION: Maskelyne's two plumb bobs on the flanks of the hill, 1774, and Hutton's
+  reduction of 1778 to the Earth's mean density.
+- NEWTONS_MOUNTAIN: Newton's hemisphere three miles high, the plumb line at its foot tilted
+  by G M a / 2R^3 over g: 78.2 seconds, against his "not two minutes".
 - NEWTONS_MOON_TEST: Book III, Proposition IV of the Principia. The Moon at 60 of Picard's
   semi-diameters, moving at the speed Newton's sidereal month gives it, beside a Moon at
   NASA's 384 400 km moving at the speed of today's month; each under the Earth's pull alone.
@@ -26,6 +30,13 @@ from engine.tier1_vectors.angles import PI
 from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS, MOON_GM, SUN_GM
+from simulation.datasets.schiehallion import (
+    COMMON_STONE,
+    HUTTON_EQUAL_DENSITY,
+    HUTTON_NORTH_SOUTH,
+    HUTTON_PRECISION,
+    SCHIEHALLION,
+)
 from simulation.datasets.moon_test import (
     NEWTON_MOON,
     PROP_IV,
@@ -35,6 +46,7 @@ from simulation.datasets.moon_test import (
 )
 from simulation.presets.evidence import named
 from simulation.presets.preset import Preset
+from simulation.presets.tier5 import earth_density
 
 MINUTE = decimal("60", SECOND)
 DAY = decimal("86400", SECOND)
@@ -164,6 +176,157 @@ def _moon_test_evidence(scene):
     ]  # fmt: skip
 
 
+SECONDS_PER_RADIAN = 180.0 * 3600.0 / math.pi
+LONDON_FOOT = decimal("0.3048", METRE)  # exact, the international foot of 1959
+STATIONS_APART = decimal("4364.4", DIMENSIONLESS) * LONDON_FOOT  # Maskelyne's parallels, p. 531
+MILE = decimal("1609.344", METRE)  # the statute mile, exact
+HEMISPHERE_RADIUS = decimal("3", DIMENSIONLESS) * MILE  # "three miles high, and six broad"
+
+
+def _ground_pull():
+    """The Earth's pull at its mean radius, G M / R^2 (A5.27)."""
+    return EARTH_GM / (EARTH_RADIUS * EARTH_RADIUS)
+
+
+def hutton_hill_pull():
+    """The sum of the hill's horizontal pulls at the two stations, in m/s^2, by Hutton's
+    reckoning: the Earth's pull over 9933 at one density, times the common stone's 2 1/2 over
+    the Earth's mean density today (both over water's). Its range adds Hutton's fiftieth part
+    as a bound on his computation (his statement, read as a maximum; DATA.md rule 1)."""
+    share = decimal(COMMON_STONE, DIMENSIONLESS) / earth_density()
+    pull = _ground_pull() * share / decimal(HUTTON_EQUAL_DENSITY, DIMENSIONLESS)
+    return pull.widened_by(Quantity(abs(pull.value) * HUTTON_PRECISION, pull.dimension))
+
+
+def deflection_hutton_and_today():
+    """The sum of the two deflections, in seconds, that Hutton's hill of common stone gives
+    with today's mean density: the pull over g, a tangent of under 10^-4 whose angle differs
+    from it by a third of its cube, far below the range."""
+    ratio = hutton_hill_pull() / _ground_pull()
+    return ratio * decimal(repr(SECONDS_PER_RADIAN), DIMENSIONLESS)
+
+
+def schiehallion(scene):
+    """Two plumb bobs at Maskelyne's stations, 4364.4 London feet apart along the meridian,
+    on the ground of the Earth (its real pull, A5.27); between them a lump standing in for the
+    hill, at the distances that split its pull 70 to 89 north to south as Hutton found, its
+    G M set so that the two pulls sum to Hutton's hill of common stone with today's Earth."""
+    north, south = (decimal(text, DIMENSIONLESS) for text in HUTTON_NORTH_SOUTH)
+    # pulls as 1 / d^2: d_south / d_north = sqrt(70 / 89); d_north + d_south = the distance
+    ratio = decimal(repr(math.sqrt(north.value / south.value)), DIMENSIONLESS)
+    d_north = STATIONS_APART / (decimal("1", DIMENSIONLESS) + ratio)
+    d_south = STATIONS_APART - d_north
+    hill_gm = hutton_hill_pull() / (1.0 / (d_north * d_north) + 1.0 / (d_south * d_south))
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.01", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_planet("earth")
+    scene.set_gravitation(True)
+    hill = scene.add_body(
+        "Hill (a lump)",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        gm=hill_gm,
+    )
+    scene.unregister("planet", hill.id)  # the hill stands on the ground
+    scene.add_body(
+        "North bob",
+        x=Vector2(d_north, 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("1", KILOGRAM),
+    )
+    scene.add_body(
+        "South bob",
+        x=Vector2(-d_south, 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("1", KILOGRAM),
+    )
+    scene.stop_at_time(decimal("0.1", SECOND))
+
+
+def _schiehallion_evidence(scene):
+    return [
+        ("Newton's law, Hutton's hill of common stone, today's mean density",
+         deflection_hutton_and_today(),
+         SCHIEHALLION["Maskelyne 1774: the sum of the two deflections, seconds"]),
+        ("Newton's law, CODATA's G and the Earth's G M", earth_density(),
+         SCHIEHALLION["Hutton 1778: the Earth's mean density over water's"]),
+    ]  # fmt: skip
+
+
+def _vertical_integral(n):
+    """The hemisphere's upward pull at a point of its rim, over G rho: in polar coordinates
+    (s, phi) about the point on the base, the column above (s, phi) rises to
+    z = sqrt(2 a s cos phi - s^2), and its upward pull per unit area is 1/s - 1/sqrt(s^2 + z^2);
+    with the area s ds dphi the integrand 1 - s / sqrt(s^2 + z^2) is bounded. Midpoint sums in
+    phi and in t, s = a cos phi (1 - cos t), n points each."""
+    a = HEMISPHERE_RADIUS.value
+    total = 0.0
+    for i in range(n):
+        phi = -math.pi / 2.0 + math.pi * (i + 0.5) / n
+        c = math.cos(phi)
+        for k in range(n):
+            t = math.pi * (k + 0.5) / n
+            s = a * c * (1.0 - math.cos(t))
+            z = math.sqrt(max(2.0 * a * s * c - s * s, 0.0))
+            total += (1.0 - s / math.sqrt(s * s + z * z)) * a * c * math.sin(t)
+    return total * (math.pi / n) ** 2
+
+
+def hemisphere_pulls():
+    """The pull of Newton's hemisphere at a point on its rim, rock of the Earth's mean density,
+    as (across, up) in m/s^2. Across: a whole sphere pulls a point on its surface with
+    (4 pi / 3) G rho a toward its centre, and the plane of the base cuts it into two halves
+    that are mirror images across that plane, so each gives half the across pull:
+    (2 pi / 3) G rho a, exactly. With rho = 3 G M / (4 pi G R^3), that is G M a / (2 R^3),
+    and G cancels. Up: the double integral above, by midpoint sums at 200 and 400 points a
+    side, the difference of the two taken as its range (an estimate)."""
+    across = EARTH_GM * HEMISPHERE_RADIUS / (TWO * EARTH_RADIUS * EARTH_RADIUS * EARTH_RADIUS)
+    coarse, fine = _vertical_integral(200), _vertical_integral(400)
+    density_g = decimal("3", DIMENSIONLESS) * EARTH_GM / (
+        decimal("4", DIMENSIONLESS) * PI * EARTH_RADIUS * EARTH_RADIUS * EARTH_RADIUS)
+    up = density_g * Quantity(fine, METRE, radius=abs(fine - coarse))
+    return across, up
+
+
+def hemisphere_deflection():
+    """The plumb line's tilt at the rim, in seconds: atan(across / (g - up)), the tangent under
+    4 x 10^-4, its angle below it by a third of its cube, 2 x 10^-11 of a radian, added."""
+    across, up = hemisphere_pulls()
+    tangent = across / (_ground_pull() - up)
+    seconds = tangent * decimal(repr(SECONDS_PER_RADIAN), DIMENSIONLESS)
+    return seconds.widened_by(Quantity(seconds.value * tangent.value**2 / 3.0, DIMENSIONLESS))
+
+
+def newtons_mountain(scene):
+    """A plumb bob at the foot of Newton's hemisphere, on the Earth's ground (A5.27), with the
+    mountain's pull at that point given as a uniform field: the bob is one point, so the
+    field there is the whole of it."""
+    across, up = hemisphere_pulls()
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.01", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_planet("earth")
+    scene.set_gravity(Vector2(-across, up))  # toward the mountain's centre, and up
+    scene.add_body(
+        "Bob at the foot",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("1", KILOGRAM),
+    )
+    scene.stop_at_time(decimal("0.1", SECOND))
+
+
+def _mountain_evidence(scene):
+    theory = "Newton's law, a hemisphere of the Earth's mean density"
+    return [
+        (theory, hemisphere_deflection(),
+         SCHIEHALLION["Newton: the hemisphere's deflection, seconds"]),
+        (theory, hemisphere_deflection(),
+         SCHIEHALLION["Maskelyne 1772: Newton's hemisphere, the deflection, seconds"]),
+    ]  # fmt: skip
+
+
 TIER5_NEWTON_2_PRESETS = [
     Preset(
         "NEWTONS_MOON_TEST",
@@ -178,5 +341,32 @@ TIER5_NEWTON_2_PRESETS = [
         tier=5,
         evidence=_moon_test_evidence,
         shows=("position", "velocity", "acceleration"),
+    ),
+    Preset(
+        "SCHIEHALLION",
+        "Schiehallion weighs the Earth, 1774",
+        "Maskelyne's twenty star results put the hill's two pulls on the plumb line at "
+        "11.62 ± 0.29 seconds; Hutton's hill of common stone with today's Earth gives "
+        "9.38, and his density of the Earth, 4 1/2 ± 0.12 times water, lies 8.4σ below "
+        "today's 5.535 ± 0.022: the rock was denser than he took it.",
+        schiehallion,
+        focus="South bob",
+        view="plane",
+        tier=5,
+        evidence=_schiehallion_evidence,
+        shows=("acceleration",),
+    ),
+    Preset(
+        "NEWTONS_MOUNTAIN",
+        "Newton's hemispherical mountain",
+        "A hemisphere of rock three miles high, as dense as the Earth, pulls a plumb bob at "
+        "its foot across by G M a / 2R^3 = 0.0037 m/s^2: the line tilts 78.2 seconds, "
+        "Maskelyne's 1' 18\", inside Newton's 'not two minutes'.",
+        newtons_mountain,
+        focus="Bob at the foot",
+        view="plane",
+        tier=5,
+        evidence=_mountain_evidence,
+        shows=("acceleration", "forces"),
     ),
 ]
