@@ -67,6 +67,7 @@ from simulation.assumptions import TIER5_ENVIRONMENT_ASSUMPTIONS as TIER5_ENVIRO
 from simulation.assumptions import TIER6_ASSUMPTIONS as TIER6_SIMULATION
 from simulation.assumptions import TIER7_ASSUMPTIONS as TIER7_SIMULATION
 from simulation.assumptions import TIER10_ASSUMPTIONS as TIER10_SIMULATION
+from simulation.assumptions import TIER9_ASSUMPTIONS as TIER9_SIMULATION
 from simulation.assumptions import TIER11A_ASSUMPTIONS as TIER11A_SIMULATION
 from simulation.charge_readings import (  # noqa: F401  Tier 11a's readings, named here
     charge_rows,
@@ -435,7 +436,10 @@ HISTORY_COLUMNS = history_columns(1)
 def history_csv(scene):
     """The whole run as CSV text: a row per body per recorded step, the unit
     in every column heading, each value beside its error range, axis by axis
-    (A1.18), and the calculator's position and velocity at the same moment."""
+    (A1.18), and the calculator's position and velocity at the same moment.
+
+    The calculator's cells are blank where a body has no closed form at that moment (A5.9,
+    A9.25); the heading row is always the first line, so any CSV reader reads the file."""
     out = io.StringIO()
     writer = csv.writer(out, lineterminator="\n")
     writer.writerow(history_columns(scene.axes))
@@ -448,9 +452,13 @@ def history_csv(scene):
             for role in ("x", "v", "a"):
                 for axis in axes:
                     row += [repr(trace.column(role, axis)[i]), repr(trace.radii(role, axis)[i])]
-            for value in scene.calculator_state(obj.id, moment, phase):
-                for component in value if isinstance(value, Vector) else (value,):
-                    row += [repr(component.value), repr(component.radius)]
+            state = _calculator_or_none(scene, obj.id, moment, phase)  # A5.9, A9.25
+            if state is None:
+                row += [""] * (4 * scene.axes)
+            else:
+                for value in state:
+                    for component in value if isinstance(value, Vector) else (value,):
+                        row += [repr(component.value), repr(component.radius)]
             writer.writerow(row)
     return out.getvalue()
 
@@ -515,6 +523,7 @@ def assumptions_held():
             ("simulation", 5, TIER5_ENVIRONMENT),
             ("simulation", 6, TIER6_SIMULATION),
             ("simulation", 7, TIER7_SIMULATION),
+            ("simulation", 9, TIER9_SIMULATION),
             ("simulation", 10, TIER10_SIMULATION),
             ("simulation", 11, TIER11A_SIMULATION),
             ("simulation", 11, TIER11B_SIMULATION),
@@ -636,20 +645,38 @@ def schedule_rows(scene, object_id=None):
     return rows
 
 
+def _calculator_or_none(scene, object_id, moment, phase=None):
+    """The calculator's (x, v) at `moment`, or None for a body pulled by gravitation (A5.9) and
+    where no stretch of a body held by the oscillator covers it (A9.25)."""
+    try:
+        return scene.calculator_state(object_id, moment, phase)
+    except ValueError:
+        return None
+
+
+def _has_closed_form(scene, object_id):
+    """Whether the body has a closed form now or had one over a stretch of the run: a body held
+    by the oscillator keeps each stretch that ended, though its form may end (A9.25)."""
+    if scene.reading(object_id).calculator_x is not None:
+        return True
+    return bool(scene._oscillation.past.get(object_id))  # A9.25: a stretch that ended
+
+
 def calculator_samples(scene, object_id, count=200):
     """The calculator's (t, x, v) for a body at `count` evenly spaced moments
     from its first recorded moment to now, as plain numbers for a graph: each
     on the phase in force then. In two or three axes x and v are lists, one
     number per axis. None for a body with no closed form (A5.9)."""
-    if scene.reading(object_id).calculator_x is None:
+    if not _has_closed_form(scene, object_id):
         return []
     first, _ = scene.recorded(object_id, 0)
     span = scene.time - first
     samples = []
     for k in range(count):
         moment = first + span * (k / (count - 1)) if count > 1 else first
-        x, v = scene.calculator_state(object_id, moment)
-        samples.append((moment.value, _values(x), _values(v)))
+        state = _calculator_or_none(scene, object_id, moment)
+        if state is not None:  # a moment no stretch of a held body's closed form covers is left out
+            samples.append((moment.value, _values(state[0]), _values(state[1])))
     return samples
 
 
@@ -663,11 +690,14 @@ def error_history(scene, object_id):
     """
     trace = scene.trace(object_id)
     rows = []
-    if scene.reading(object_id).calculator_x is None:
-        raise ValueError("a body pulled by gravitation has no closed form to compare with (A5.9)")
+    if not _has_closed_form(scene, object_id):  # A5.9, A9.25
+        raise ValueError("this body has no closed form to compare with (A5.9, A9.25)")
     for i, time in enumerate(trace.time):
         moment, phase = scene.recorded(object_id, i)
-        x_calc, v_calc = scene.calculator_state(object_id, moment, phase)
+        state = _calculator_or_none(scene, object_id, moment, phase)
+        if state is None:  # no stretch of a held body's closed form covers this moment
+            continue
+        x_calc, v_calc = state
         errors = {}
         for role, dimension, calculated in (
             ("x", METRE, x_calc),
@@ -1061,6 +1091,40 @@ def springs(scene):
             }
         )
     return rows
+
+
+def spring_drawing(scene):
+    """A9.17, A9.8: what the views draw of the springs and strings, as plain numbers: each
+    spring and contact spring from end to end, [x, y, z] with z 0 in a plane, and its
+    tension's sign ("pulls", "pushes" or "slack"); each string's nodes in the scene's plane,
+    the displacement u drawn across the string's line, its x and y turned a right angle."""
+    drawn = {"springs": [], "strings": []}
+    for kind, table in (("spring", scene.springs()), ("contact", scene.contact_springs())):
+        for name, record in table.items():
+            here = scene.get_object(record.first).particle.x
+            there = record.anchor
+            if record.second is not None:
+                there = scene.get_object(record.second).particle.x
+            ends = [[c.value for c in v] + [0.0] * (3 - len(v)) for v in (here, there)]
+            length = (there - here).magnitude()
+            if kind == "contact":
+                sign = "pushes" if record.element.push(length).value > 0.0 else "slack"
+            else:
+                tension = record.element.tension(length).value
+                sign = "pulls" if tension > 0.0 else "pushes" if tension < 0.0 else "slack"
+            drawn["springs"].append({"name": name, "kind": kind, "ends": ends, "sign": sign})
+    for name, held in scene._oscillation.strings.items():
+        string, origin, along = held["string"], held["origin"], held["along"]
+        o = [c.value for c in origin] + [0.0] * (3 - len(origin))
+        a = [c.value for c in along] + [0.0] * (3 - len(along))
+        across = [-a[1], a[0], 0.0]
+        step = string.spacing.value
+        points = [
+            [o[k] + a[k] * step * j + across[k] * u for k in range(3)]
+            for j, u in enumerate(string.u)
+        ]
+        drawn["strings"].append({"name": name, "points": points})
+    return drawn
 
 
 def strings(scene):

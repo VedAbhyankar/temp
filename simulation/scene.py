@@ -116,6 +116,7 @@ from simulation.fluids import FluidsMixin
 from simulation.induction import InductionMixin
 from simulation.optics import OpticsMixin
 from simulation.prescribed import PrescribedMixin
+from simulation.wave_bench import WaveBenchMixin
 from simulation.fields_that_move import MovingFieldsMixin
 from simulation.gases import GasesMixin
 from simulation.spins import SpinsMixin
@@ -535,6 +536,7 @@ class Scene(
     CountedMixin,
     FluidsMixin,
     OpticsMixin,
+    WaveBenchMixin,
     InductionMixin,
     MovingFieldsMixin,
     DemonMixin,
@@ -2095,7 +2097,7 @@ class Scene(
         there = self._ends(first_id, second_id, anchor)
         here = self._objects[first_id].particle.x
         rest = (there - here).magnitude() if rest_length is None else rest_length
-        made = elements.Spring(stiffness, rest, cubic)  # A9.1
+        made = elements.Spring(stiffness, rest, cubic, self.rule("A9.1"))  # A9.1, as bent
         record = oscillation.Record(made, first_id, second_id, anchor, meets)
         self._oscillation.add(self._oscillation.springs, name, record)
         self._springs_changed(f"the spring {name} was added")
@@ -2934,6 +2936,7 @@ class Scene(
         if force is not None:
             self._checked(force, NEWTON, "a force")
         self._put_force(obj, name, force)
+        self._oscillation.forces_changed()  # A9.25: a held body's closed form begins a new stretch
         if self._at_start():
             obj.start_forces = dict(obj.forces)
             self._restart(obj)
@@ -3451,9 +3454,15 @@ class Scene(
 
     def run(self, limit=None):
         """Steps until the stop is reached and returns True; or, at `limit` (a
-        time) or after RUN_STEP_LIMIT steps, stops and returns False (A0.33)."""
+        time) or after RUN_STEP_LIMIT steps, stops and returns False (A0.33). A stopping
+        time not after now is never reached: run() takes no step and returns False."""
         if limit is not None:
             require(limit, SECOND, "a time limit")
+        stop = self._stop
+        if stop is not None and not isinstance(stop, Watch) and stop.lower <= self._time.upper:
+            logger.warning("run: the stop %s is not after now, %s: no step reaches it (A0.33)",
+                           stop, self._time)  # fmt: skip
+            return False  # A0.33: a stop at or before now is never reached, so no step is taken
         for _ in range(RUN_STEP_LIMIT):
             self.step()
             if self._stopped:
@@ -3846,13 +3855,23 @@ class Scene(
     def calculator_state(self, object_id, time, phase=None):
         """The calculator's (x, v) for a body at `time`: on the given phase, or on
         the last phase begun at or before `time` (A0.32). A body pulled by
-        gravitation has none (A5.9)."""
+        gravitation has none (A5.9). A body held by the oscillator has its closed form, on
+        the stretch that holds `time` (A9.25)."""
+        if self._oscillation.holds(object_id):  # A9.25: the oscillator's closed form
+            return self._oscillator_form(object_id, time, phase)
         if not self._calculated(self._objects[object_id]):
             raise ValueError("a body pulled by gravitation has no closed-form motion")
         phases = self._objects[object_id].phases
         if phase is None:
             phase = max((i for i, p in enumerate(phases) if p.t0.value <= time.value), default=0)
         return phases[phase].state(time)
+
+    def _oscillator_form(self, object_id, time, phase=None):
+        """The held body's (x, v) at `time` from the stretch of the oscillator's closed form
+        that held then (A9.25); `phase`, of a recorded sample, settles a moment of change."""
+        phases = self._objects[object_id].phases
+        began = None if phase is None else phases[phase].t0
+        return self._oscillation.form_at(object_id, time, began).state(time)
 
     def agrees_with_calculator(self, object_id):
         """Whether the body's ranges overlap the calculator's now (A0.29); None for

@@ -37,7 +37,7 @@ job and ends when the job is done.
 A physics book. The book teaches physics, its mathematics and its history; the simulation is one of its instruments,
 the way a laboratory is. The main text never narrates the project: no "the engine", "the project", "the tier", "the
 code" in the body. Where a passage is implemented in the simulation, the implementation goes in a collapsed block
-beside the passage ({{sim:...}}, rendered as a closed `<details>` titled "In the simulation"): the module and
+beside the passage (a `::: sim` … `:::` block, rendered as a closed `<details>` titled "In the simulation"; `docs/book/README.md`): the module and
 function, the assumption ids it enforces, the preset that shows it, and the numbers a run gives. A reader who never
 opens one reads a complete physics book.
 
@@ -67,6 +67,11 @@ and an indefinite integral are told apart, and each passage from one to the othe
 dv/dt = v dv/dx, and the change of variable it licenses is shown; a vector inside an integral is integrated
 componentwise in a fixed basis, and a moving basis is differentiated; a line integral is parameterised and worked on
 numbers.
+
+Once vectors are introduced, the terms follow the vector model throughout: a vector, its magnitude, a unit vector,
+its component along a unit vector, the dot and cross products, scalar times vector. A quantity that is a vector is
+named and written as one (bold or arrowed, by the convention the chapter states), and a scalar equation stands only
+where it is the component of a vector one, said as such.
 
 Paradigms change with care. When the book moves between representations (a number line and an interval, a graph
 of x against t and a path in the x-y plane, components and a vector, one frame and another), it says what changes:

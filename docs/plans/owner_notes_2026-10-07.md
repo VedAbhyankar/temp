@@ -112,6 +112,8 @@ same structure; the coordinator runs on the strongest model at high effort (`/mo
    paths. Each with numbers.
 9. Graphics, design and layout: better figures; the layout bugs throughout the chapters found and fixed (each
    chapter rendered and checked at desktop and phone widths, every figure, table, equation and applet).
+11. Once vectors are introduced, the mathematical terms stay consistent with the vector model (`docs/book/STYLE.md`),
+    in the book, the lessons and the guide.
 10. The book reads as a book throughout; the guide is the project-specific, implementation-level companion.
 
 ### The lessons and presets (wave 2 session, after its lessons 2 to 6 row)
@@ -119,4 +121,44 @@ same structure; the coordinator runs on the strongest model at high effort (`/mo
 Tier 3 to 5's lessons follow the same general-then-specific order, with presets that go past weight: work along a
 curved path, two paths between the same points (a conservative force and friction), a spring, a general potential,
 a force field whose curl is non-zero, the line integral computed from a run with its bound.
+
+## The nature of interactions: forces and potentials, both views (book session; Tier 2 and 5 lessons, wave 2)
+
+The owner asked for the two descriptions of an interaction presented side by side, as momentum conservation is
+(Newton's third law beside the symmetry of space), rigorous and accurate:
+
+1. Force as the cause of change of motion (Newton): the second law m a = F, the third law, the usual derivations
+   (the work–energy theorem, impulse and momentum), with the force given by a law of interaction between bodies.
+2. Interaction through a scalar potential: for a conservative force, F = −∇U, the force on a body points along the
+   steepest descent of the potential energy U at its place, with magnitude the slope there. The force is a field
+   of that landscape; the body feels the slope where it is. Equivalences to prove: path independence of work ⇔
+   F = −∇U ⇔ zero curl in a simply connected region; a pair potential U(|r₁ − r₂|) gives equal and opposite central
+   forces, so the third law and the conservation of momentum and angular momentum follow from the potential's
+   symmetries (translation, rotation), which is the bridge to the Lagrangian and Hamiltonian view and Noether's
+   theorem (1918).
+3. The correction to state plainly: a body under F = −∇U does not move by gradient descent. Gradient descent,
+   dx/dt = −∇U, is a first-order law (the overdamped limit, a body in a very viscous fluid, Stokes drag; close to
+   Aristotle's physics, velocity proportional to force). Newton's law is second order, m d²x/dt² = −∇U: the slope sets
+   the acceleration, so a ball rolls through the bottom of a bowl and up the other side, and energy K + U is
+   conserved. Both shown in the simulation, side by side on the same landscape (a preset: the same bowl, Newton's
+   ball oscillating and the overdamped ball sliding to the bottom), with the overdamped limit derived from a drag
+   term.
+4. The limits of the potential view: friction and drag have no potential; the magnetic force depends on velocity,
+   does no work and has no U, though it has a generalised (velocity-dependent) potential in the Lagrangian; time-
+   dependent potentials do not conserve energy; fields that carry energy and momentum (Tier 11c) make the
+   instantaneous potential an approximation (spec A5).
+5. History: Newton's forces (Principia, 1687); Lagrange's potential function for gravitation (1773–1777), Laplace's
+   equation (1782), Green's "potential function" (1828), Gauss (1840); Hamilton (1834–35); Noether (1918).
+
+## Every historical example a preset; the book illustrated from the simulation
+
+1. Every historical example in the book and the lessons has a preset that shows that example as it was: its
+   apparatus, its numbers, its dates (Galileo's inclined plane and folio 116v, Huygens's pendulum clock, Newton's
+   cannonball and Moon test, Cavendish's balance, Foucault's pendulum, Atwood's machine, Robins's ballistic pendulum,
+   and every other). The audit is `docs/plans/historical_presets.md` (this session): each example, where the text
+   cites it, its preset if one exists, and what a missing one needs; the missing ones are built by tier.
+2. The book carries screenshots of the simulation at chosen moments, each illustrating the point its passage makes
+   (the ball at the top of its arc with its velocity and acceleration vectors drawn; the Euler orbit after one turn
+   beside the true one). Built by a script from the preset at the stated time, rendered headless, stored as local
+   files in the repository, captioned with the preset's name, the time and the numbers the run gives (book session).
 
