@@ -143,7 +143,7 @@ TIER1_CURVILINEAR_PRESETS = [
             "A valve on a wheel rolling at 6.72 m/s: at the top 13.44 m/s and ρ = 4R = 1.344 m; "
             "at the ground it stops, and ρ shrinks to zero.", cycloid_cusp, "Valve", "0.05"),
     _preset("MOON_CENTRIPETAL", "The Moon's centripetal acceleration",
-            "384 399 km from the Earth, once round in 27.321661 days: 1.0227 km/s and 2.721 mm/s² "
+            "384 399 km from the Earth, once round in 27.321661 days: 1.0232 km/s and 2.7233 mm/s² "
             "toward the Earth.", moon_centripetal, "Moon", "86400"),
     _preset("HUYGENS_CENTRIFUGA", "Huygens's De vi centrifuga",
             "A ball on a 1 m circle at the speed a stone gains falling half the radius: its "

@@ -16,7 +16,7 @@ The circle is an idealization. The Moon's orbit has an eccentricity of about 0.0
 
 **What it shows.** The Moon falls toward the Earth by 2.72 mm/s² while moving sideways at 1 km/s: in one second it falls ½ × 2.72 mm = 1.36 mm from the straight line, and that fall is what keeps it on the circle.
 
-**Try.** Put the Moon at 60.27 Earth radii (6371 km each, 384 000 km): the acceleration changes in proportion, to 2.7205 mm/s².
+**Try.** Put the Moon at 384 000 km, about 60.27 Earth radii of 6371 km: the acceleration changes in proportion, to 2.7205 mm/s².
 
 **Build it yourself.**
 
@@ -30,4 +30,4 @@ scene.add_path("Moon", moon, pole=earth)
 scene.stop_at_time(decimal("2361600", SECOND))
 ```
 
-**Sources.** The sidereal month, 27.321661 d, from the mean motion of the Moon's longitude in J. L. Simon, P. Bretagnon, J. Chapront, M. Chapront-Touzé, G. Francou and J. Laskar, "Numerical expressions for precession formulae and mean elements for the Moon and the planets", *Astronomy and Astrophysics* 282, 663–683 (1994); its uncertainty is far below the digits used. The semi-major axis, 384 399 km, from the same work, as standard references quote it; the source gives it without a standard uncertainty here, so the figure is a stated value (docs/DATA.md), and the eccentricity of 0.055 is the larger limit on the circular model. Isaac Newton, *Philosophiæ Naturalis Principia Mathematica* (1687), Book III, Prop. 4. Neither figure was checked against the printed paper in this session.
+**Sources.** The sidereal month, 27.321661 d, from the mean motion of the Moon's longitude in J. L. Simon, P. Bretagnon, J. Chapront, M. Chapront-Touzé, G. Francou and J. Laskar, "Numerical expressions for precession formulae and mean elements for the Moon and the planets", *Astronomy and Astrophysics* 282, 663–683 (1994); its uncertainty is far below the digits used. The semi-major axis, 384 399 km, as standard references quote it (Simon et al. give the Moon's mean longitude and its rate; whether they print this figure is unchecked); it is not traced to a primary source here and carries no uncertainty, so it is a stated value (docs/DATA.md). The semi-major axis of a perturbed orbit is a defined mean, and the eccentricity of 0.055, a distance that runs ±5.5 % about it, is the far larger limit on the circular model. Isaac Newton, *Philosophiæ Naturalis Principia Mathematica* (1687), Book III, Prop. 4. Neither figure was checked against the printed paper in this session.

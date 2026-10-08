@@ -1,12 +1,12 @@
 **The question.** A road swings left then right, y = 20 sin(πx/100) m, and a car drives it at a steady 15 m/s along x. Where does the road turn hardest, which way, and what happens to the normal and to the radius of curvature where it changes from one turn to the other?
 
-**The calculator's answer.** With A = 20 m, k = π/100 per metre and u = 15 m/s, the car is at r = (ut, A sin kut). Then v = (u, Aku cos kut) and a = (0, −Ak²u² sin kut). The signed curvature is κ = (v × a)/v³ = −Ak²u³ sin(kut) / v³. At the crests (x = 50 m and 150 m) v = u, κ = ∓Ak² = **∓0.019739 /m**, ρ = 1/(Ak²) = **50.66 m**, and the normal part is u²Ak² = **4.4413 m/s²**. At x = 100 m the road crosses its centre line: κ = 0, the path is straight for an instant, and N and ρ do not exist there. The speed is greatest at the crossings: v = u√(1 + (Ak)²) = **17.7151 m/s**.
+**The calculator's answer.** With A = 20 m, k = π/100 per metre and u = 15 m/s, the car is at r = (ut, A sin kut). Then v = (u, Aku cos kut) and a = (0, −Ak²u² sin kut). The signed curvature is κ = (v × a)/v³ = −Ak²u³ sin(kut) / v³. At the crests (x = 50 m and 150 m) v = u, κ = ∓Ak² = **∓0.019739 /m**, ρ = 1/(Ak²) = **50.66 m**, and the normal part is u²Ak² = **4.4413 m/s²**. At x = 100 m the road crosses its centre line: κ = 0, the path is straight for an instant: N does not exist there, and ρ = 1/|κ| is infinite, the osculating circle become the tangent line. The speed is greatest at the crossings: v = u√(1 + (Ak)²) = **17.7151 m/s**.
 
 **In the scene.** A flat scene with one prescribed path, the **Car**, on the sine road from the origin, read every 10 ms. The scene stops at 13.34 s, at x = 200.1 m, one full swing. Its polar split is taken about the origin.
 
 **Look.** Show T, N and the osculating circle; watch the circle swap sides.
 
-*t = 0.* At the origin the road crosses its centre line. The car moves at (15, 9.42478) m/s, 17.7151 m/s; a = 0, so the curvature is 0, and the readings give no N and no ρ (A1.22).
+*t = 0.* At the origin the road crosses its centre line. The car moves at (15, 9.42478) m/s, 17.7151 m/s; a = 0, so the curvature is 0 and ρ infinite; the readings give the curvature, and no N and no ρ (A1.22).
 
 *t = 3.34.* Near the first crest, (50.1, 19.9999) m: v²/ρ = 4.44129 m/s², signed curvature −0.019739 /m (turning clockwise, to the right), ρ = 50.66 m. dv/dt = 0.0088 m/s²: just past the crest the car is speeding up again.
 

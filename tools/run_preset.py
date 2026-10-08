@@ -174,7 +174,7 @@ def path_report(snapshot):
                 print(f"    rho = {figure_text(row['radius'])}, N = {figure_text(row['unit_normal'])}, "
                       f"centre {figure_text(row['centre'])}")  # fmt: skip
             else:
-                print("    N and rho: none, the path does not surely turn here (A1.22)")
+                print("    N: none, rho unbounded (infinite at an inflection); the curvature's range holds zero (A1.22)")
         polar = row["polar"]
         if polar:
             print(f"    about the pole: r = {figure_text(polar['r'])}, r' = "

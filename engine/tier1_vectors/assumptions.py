@@ -210,7 +210,9 @@ ASSUMPTIONS = (
         "The normal needs a turning path",
         "The unit normal N, the radius of curvature v²/a_n and the centre of curvature exist "
         "where the normal part a_n lies wholly above zero; where its range holds zero, at an "
-        "inflection or on a straight stretch, the curvature is reported and N and ρ are not.",
+        "inflection or on a straight stretch, N has no direction and ρ is unbounded above "
+        "(infinite where the curvature is exactly zero), so the curvature is reported and N "
+        "and ρ are not.",
         [f"{_PATH}.intrinsic"],
         [
             f"{_CURVE}test_an_s_bend_changes_the_sign_of_its_curvature_and_n_is_refused_where"

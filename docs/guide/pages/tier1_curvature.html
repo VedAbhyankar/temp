@@ -79,7 +79,7 @@
 
 <section id="refused">
   <h2><span class="sec">§4</span>Where the frame does not exist</h2>
-  <p>T needs a direction of motion. A point on the rim of a rolling wheel stops each time it touches the ground, and there its speed's range holds zero: T, N and ρ are refused <a class="aid" href="correctness.html#assumption-A1.21">A1.21</a>. N needs a turn: on the S-bend's crossing the normal part's range holds zero, and the curvature is reported with no N and no ρ <a class="aid" href="correctness.html#assumption-A1.22">A1.22</a>.</p>
+  <p>T needs a direction of motion. A point on the rim of a rolling wheel stops each time it touches the ground, and there its speed's range holds zero: T, N and ρ are refused <a class="aid" href="correctness.html#assumption-A1.21">A1.21</a>. N needs a turn: on the S-bend's crossing the normal part's range holds zero: N has no direction and ρ is unbounded, infinite at the exact crossing where the osculating circle becomes the tangent line, so the curvature is reported with no N and no ρ <a class="aid" href="correctness.html#assumption-A1.22">A1.22</a>.</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> from engine.tier1_vectors.angles import PI
 >>> rim = curvilinear.cycloid(centre, decimal("0.336", METRE), decimal("20", SECOND**-1))
@@ -89,7 +89,7 @@
 >>> crossing = curvilinear.intrinsic(road.state(0.0 * SECOND))
 >>> crossing.curvature, crossing.radius
 {{/session}}</code></pre></div></div>
-  <p class="note">0.16 ms before the cusp ρ is 2.1 mm, and at the cusp the split is refused, its reason naming A1.21. At the road's crossing the curvature is exactly 0 and ρ is None.</p>
+  <p class="note">0.16 ms before the cusp ρ is 2.1 mm, and at the cusp the split is refused, its reason naming A1.21. At the road's crossing the curvature is exactly 0, so ρ is infinite, and the engine gives None for it.</p>
 </section>
 
 <section id="polar">

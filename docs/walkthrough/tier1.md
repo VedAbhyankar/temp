@@ -287,7 +287,7 @@ Section 5 of the notes splits a curved path's acceleration into a part along the
 
 **[An S-bend](preset:S_BEND).** The road y = 20 sin(πx/100) m at 15 m/s along.
 
-*t = 0.* No N, no circle: the road crosses its centre line, the curvature is 0 and N and ρ are refused (A1.22).
+*t = 0.* No N, no circle: the road crosses its centre line, the curvature is 0, so N has no direction and ρ is infinite, and neither is drawn (A1.22).
 
 *t = 3.34.* At the first crest the circle hangs below the road, `ρ = 50.66 m`, and `(v²/ρ) N = 4.441 m/s²` points down.
 
