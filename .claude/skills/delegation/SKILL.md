@@ -114,7 +114,7 @@ small tasks into one review where they touch the same files.
 
 ## Tests at the lower rungs (the owner, 2026-10-08 evening)
 
-Opus builders and reviewers spend their time on physics, data and text, not on test runs: a builder runs its own new
+Opus builders and reviewers spend their time on physics, data and text, and test runs go to the lower rungs: a builder runs its new
 tests once at the end; a reviewer runs only the architecture and style tests after merging main; Haiku `verifier`
 agents run the suite (touched, slow and full) on branches before merge and on main after merges, and report
 failures, which go back to the cheapest rung that can fix them.
