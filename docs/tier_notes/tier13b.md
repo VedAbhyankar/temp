@@ -48,7 +48,7 @@ first postulate. A body's own clock, its proper time τ, advances by dτ = dt/γ
 The mirrors stay L apart in the ground's frame. A boost along v changes the part of a
 displacement along v and leaves the part across it as it was (the Lorentz transformation
 below), so a clock whose mirrors lie across its motion keeps its length; the engine's
-`LightClock` refuses one whose mirrors lean along it (A13.28). [Two light clocks, one
+`LightClock` takes mirrors at any angle to the motion (A13.28). [Two light clocks, one
 moving](preset:LIGHT_CLOCK) runs a 1 m clock at rest beside one at 0.6 c: 6.67128 ns a tick
 against 8.33910 ns. In 55 ns the first ticks 8 times and the second 6, and the moving
 clock's sixth tick, at 50.0346 ns, is the event at which its own mirror's clock has aged six
@@ -62,16 +62,17 @@ each time it is read. Drag a mirror, or choose another c (A13.25), and the clock
 the two mirrors different velocities, or push one, and the clock is refused, its row in
 `readings.relativity` naming A13.28, since two mirrors that part are no clock.
 
-A clock whose mirrors lie along its motion keeps time at the same rate, and the refusal is the
-code's limit, not nature's. In the ground's frame its length is L₀/γ, by the contraction derived
+A clock whose mirrors lie along its motion keeps time at the same rate. In the ground's frame
+its length is L₀/γ, by the contraction derived
 below; the pulse runs out at c against mirrors receding at v and back toward mirrors
 approaching, so a tick lasts
 
     (L₀/γ)/(c − v) + (L₀/γ)/(c + v) = (L₀/γ) 2c/(c² − v²) = γ (2L₀/c),
 
-the same γ. The engine's `LightClock` takes the length as given in the scene's frame, and that
-length is the rest length only across the motion; a clock along it would need its rest length
-declared, so it waits (A13.28).
+the same γ. The engine's `LightClock` takes the mirrors' displacement as given in the scene's
+frame, at any angle to the motion, and reads their rest length L₀ from it; an arm along the
+motion built at its rest length in the scene's frame is the rigid arm of the ether theory, and
+lags (see Michelson and Morley below, A13.28).
 
 [Muons at γ = 29.33 live 29 times longer](preset:MUONS_AT_GAMMA_29): a muon's clock reaches its
 mean life at rest, 2.1969803 μs (MuLan, 2013), when the lab's reads 64.4374 μs. Bailey and
@@ -88,8 +89,61 @@ for all would leave 30.7. In the muon's frame the muon is at rest and the mounta
 0.9952 c; the muon's 0.62551 μs carries the sea level 186.62 m, so the mountain is 1907 m/γ
 tall in that frame. A length along the motion is shorter by γ; a length across it is unchanged.
 
-Frisch and Smith measured a dilation factor of 8.8 ± 0.8, 1.8σ from γ, with the muons' slowing
-in the air bringing their own prediction to 8.4 ± 2.
+Frisch and Smith's Table I gives 563 ± 10 muons an hour on the summit and 408 ± 9 at sea level;
+less the accidental coincidences, 13 ± 2 and 11 ± 2, the share that reached the sea was
+397/550 = 0.722 ± 0.021. Three predictions stand beside it:
+
+| Prediction | Share at sea level | Against 0.722 ± 0.021 |
+|---|---|---|
+| Newton, one clock: e^(−6.39176/2.19698) | 0.0545 | disagrees, 31.8σ |
+| Frisch and Smith, 1963: exp(−1907 m/(γ c τ)), γ = 8.4 ± 2, τ = 2.211 μs | 0.638 to 0.758 | agrees, 0.57σ |
+| Einstein at a constant 0.9952 c, the scene's muon | 0.751954 | agrees, 1.43σ |
+
+Their own prediction of 1963 is the theory of its day run as they made it: the mean life then
+known, 2.211 ± 0.003 μs, and an effective γ lowered from 10.2 to allow for the muons slowing from
+10.2 to 6.8 rest energies in the air. Its ± 2 they call "essentially only guessed at". The
+scene's muon keeps 0.9952 c all the way down, which is why its share lies a little above the
+measured one. The measured dilation factor, 8.8 ± 0.8, is 1.77σ from γ = 10.2185, a statistical
+error the authors call "probably an underestimate".
+
+The modern measurement holds the muons at one speed. Bailey and colleagues stored muons at
+γ = 29.33 in CERN's ring in 1977 and timed their decays: 64.419 ± 0.058 μs for μ⁺ and
+64.368 ± 0.029 μs for μ⁻, against γ τ0 = 64.4374 μs from MuLan's τ0 =
+2.1969803 μs ([Muons at γ = 29.33](preset:MUONS_AT_GAMMA_29)): 0.3σ and 2.4σ.
+
+## Michelson and Morley
+
+In 1887 Michelson and Morley set out to measure the Earth's speed through the ether, the medium
+in which light was held to run at c. Their interferometer split light into two arms at right
+angles, each folded into a path of D = 11 m, "or 2 × 10⁷ wave-lengths of yellow light". In the
+ether's frame an arm across the motion returns its flash after γ 2D/c and an arm along it after
+D/(c − v) + D/(c + v) = γ² 2D/c. The paths differ by 2D(γ² − γ) ≈ D β², and turning the
+instrument through 90° swaps the arms, so the fringes move by
+
+    shift = 4 (D/λ)(γ² − γ) ≈ 2 (D/λ) β² = 2 × 2 × 10⁷ × (10⁻⁴)² = 0.40 fringe,
+
+their "displacement to be expected", with β = 10⁻⁴ the Earth's orbital speed over light's. They
+saw "certainly less than the twentieth part of this, and probably less than the fortieth part".
+
+[Michelson and Morley's interferometer](preset:MICHELSON_AND_MORLEY) builds the arms as light
+clocks moving at 10⁻⁴ c (A13.28). The general light clock, mirrors d apart in the scene's frame,
+returns its flash after t1 + t2, where |d + v t1| = c t1 and |−d + v t2| = c t2:
+
+    t1 + t2 = 2√Δ/(c² − v²),   Δ = (d · v)² + (c² − v²) d · d.
+
+Across the motion this is γ 2D/c; along it, with the arm contracted to D/γ, √Δ = c D/γ and the
+round trip is γ 2D/c again. Every orientation ticks every γ 2L0/c, L0 the rest length, since the
+start and the return are two events on the first mirror's world line. The scene's arm across
+ticks every 73.384101 ns, the contracted arm along every 73.384101 ns, and the rigid arm the
+ether theory assumed, 11 m in the ether's frame, every 73.384102 ns: 0.366920 fs later. The
+Evidence panel sets the rigid arm's 0.40000 fringe beside the bound 0.02 (excluded, at 20 times
+it) and the contracted arm's zero, within ±1.3 × 10⁻⁷ fringe (allowed).
+
+The rigid arm's rest length is γ × 11 m = 11.000000055 m: 55 nm longer, a tenth of a
+wavelength. The ether theory of 1887 kept Galileo's transformation and lengths that no motion
+changes, and its prediction failed by a factor of twenty at least. FitzGerald (1889) and Lorentz
+(1892) proposed the contraction to keep the ether; Einstein (1905) derived it from the two
+postulates, and the ether's frame became one frame among all the others.
 
 ## Simultaneity depends on the frame
 
@@ -233,20 +287,34 @@ speed v = u/√(1 + u²/c²) stays below c at every u. That is why
 [An electron through a megavolt stays below c](preset:ELECTRON_THROUGH_A_MEGAVOLT): it gains
 1 MeV over the metre, so γ = 2.95695 and v = 0.941079 c, at 4.74318 ns.
 [Bertozzi's electrons never pass c](preset:ELECTRONS_AT_THE_ULTIMATE_SPEED) runs his five energies
-and reads each flight over 8.4 m:
+and reads each flight over 8.4 m. Bertozzi printed the flight times in his Table I, and their
+error on p. 553: "an absolute error of less than 7 × 10⁻¹⁰ sec". A bound the error stays within
+is read as a rectangular distribution, σ = a/√3 = 0.404 ns (DATA.md).
 
-| K | Newton, (v/c)² | Einstein, (v/c)² | flight time | Bertozzi, (v/c)² |
-|---|---|---|---|---|
-| 0.5 MeV | 1.95695 | 0.744531 | 32.473 ns | 0.752 |
-| 1.0 MeV | 3.91390 | 0.885630 | 29.774 ns | 0.828 |
-| 1.5 MeV | 5.87085 | 0.935432 | 28.970 ns | 0.922 |
-| 4.5 MeV | 17.6126 | 0.989601 | 28.166 ns | 0.974 |
-| 15 MeV | 58.7085 | 0.998915 | 28.035 ns | 1.0 |
+| K | Newton, (v/c)² | Einstein, (v/c)² | Einstein's time | Newton's time | Bertozzi's time |
+|---|---|---|---|---|---|
+| 0.5 MeV | 1.95695 | 0.744531 | 32.473 ns | 20.029 ns | 32.3 ns |
+| 1.0 MeV | 3.91390 | 0.885630 | 29.774 ns | 14.163 ns | 30.8 ns |
+| 1.5 MeV | 5.87085 | 0.935432 | 28.970 ns | 11.564 ns | 29.2 ns |
+| 4.5 MeV | 17.6126 | 0.989601 | 28.166 to 28.262 ns | 6.676 to 7.259 ns | 28.4 ns |
+| 15 MeV | 58.7085 | 0.998915 | 28.03 to 28.970 ns | 3.657 to 11.564 ns | 28.0 ns |
 
-Bertozzi's error bars are drawn in a figure of his paper and are still to be read, so the
-Evidence panel gives each verdict as undecided (DATA.md). Newton's numbers lie 2.6 to 59 times
-above every reading. Einstein's lie within 0.058 of each; whether the bars at 1.0 and 4.5 MeV
-cover the gap is read from the figure before any verdict is printed.
+The last two runs did not coast, and their predictions are windows. At 4.5 MeV the first metre
+of the linear accelerator added 3 MeV to the Van de Graaff's 1.5, so the burst crossed that metre
+no slower than v(1.5) and the remaining 7.4 m at v(4.5). At 15 MeV the energy grew over most of
+the path, so the speed lay between v(1.5) and v(15). Einstein's times agree with all five runs,
+the farthest the 1.0 MeV run at 2.54σ; Newton's disagree with all five, by 30σ to 53σ.
+
+The calorimeter answers a second question: is the energy the field gave the energy the burst
+carries? The burst stopped in an aluminium disc, a thermocouple read its warming, about 0.80 J
+a galvanometer division, and the disc's charge counted the electrons. At the 1.5 MeV setting
+12½ divisions over 80 counts of 7.6 × 10⁻⁸ C give 1.64 MeV an electron, printed "about 1.6";
+at 4.5 MeV, 36½ divisions give 4.80 MeV, printed 4.8, each within "the experimental error
+(about 10%)". The field's work e V agrees with both at 0.63σ. Newton's ½ m v² at the timed
+speed, 0.235 and 0.249 MeV, disagrees by 8.5σ and 9.5σ: the electrons carry six times the
+energy his formula gives their speed. The work of an electric field on an electron does not
+depend on its speed, the assumption every energy in the table rests on, and the calorimeter
+confirms it directly.
 
 ## A constant force
 
@@ -322,11 +390,27 @@ At everyday speeds the bound is far below every printed digit: a car at 30 m/s h
 ## The GPS clocks
 
 [A GPS clock loses 7.2 μs a day to its speed](preset:GPS_CLOCK). A satellite on a circular
-orbit of semi-major axis 26 561.75 km moves at √(G M/a) = 3873.83 m/s, and its clock loses
-v²/(2c²) of each day, 7.2131 μs. The run reads 7.2104 ± 0.0031 μs, a range that holds it. Ashby
-(2003) reports that the satellites' clocks gain about 38 μs a day in all, and are set before
-launch to 10.22999999543 MHz to tick 10.23 MHz on orbit. The other 45.7 μs a day comes from the
-clock's height in the Earth's potential, which special relativity does not hold.
+orbit of semi-major axis a0 = 26 561.75 km moves at √(G M/a) = 3873.83 m/s, and its clock loses
+v²/(2c²) = G M/(2 a c²) of each day, 7.2131 μs. The run reads 7.2104 ± 0.0031 μs, a range that
+holds it.
+
+Ashby (2003) prints the whole rate. His equation (35) gives the satellite's terms,
+3 G M/(2 a c²) = 2.5046 × 10⁻¹⁰, of which a third is the speed's, and the geoid's effective
+potential Φ0/c² = −6.9693 × 10⁻¹⁰. The rest, −G M/(a c²) − Φ0/c² = +5.29957 × 10⁻¹⁰, is the
+clock's height in the Earth's potential, +45.788 μs a day; in all the clock gains 38.575 μs a
+day and is set before launch to 10.22999999543 MHz. The height's part is general relativity's,
+outside this tier, and the scene names it as left out (A13.29): for a sphere, a clock at r runs
+faster than one at r_ref by G M (1/r_ref − 1/r)/c², 5.28378 × 10⁻¹⁰ from the equator to a0,
+45.652 μs a day. The 0.136 μs a day between that and Ashby's is the Earth's flattening and the
+ground clock's rotation, the limit of the sphere.
+
+The first test came before GPS. NTS-2, launched on 23 June 1977 with the first caesium clock in
+orbit, ran for about 20 days before its rate was corrected, and its clock was found fast of the
+ground's by +442.5 parts in 10¹², with general relativity predicting +446.5. Tier 13b's speed
+alone gives −81.8 to −83.8 parts in 10¹² for its orbit of 4.2 Earth radii: the wrong sign. With
+the height left out (A13.29) added, +444.0 to +450.0. Ashby prints no uncertainty for the
+measured rate, so the comparison is undecided (docs/sources/TO_READ.md names the report that
+holds it); its sign alone shows that a clock in orbit runs fast, against the speed's part.
 
 ## Alternate universes
 
@@ -344,11 +428,14 @@ clock's height in the Earth's potential, which special relativity does not hold.
 
 | Measurement | Galileo | Einstein | Measured | Verdict |
 |---|---|---|---|---|
-| Michelson and Morley, fringe shift on turning | 0.40 | 0 | below 0.02 (D13.2) | Galileo excluded, Einstein allowed |
+| Michelson and Morley, fringe shift on turning | 0.40 (the rigid arm) | 0 ± 1.3 × 10⁻⁷ (the contracted arm) | below 0.02, probably below 0.01 (D13.2) | the ether of 1887 excluded, Einstein allowed |
 | Muons in the CERN ring, mean life | 2.19698 μs | 64.4374 μs | 64.419 ± 0.058 μs (μ⁺), 64.368 ± 0.029 μs (μ⁻) | Einstein agrees (0.3σ, 2.4σ); Newton disagrees |
 | Mount Washington, dilation factor | 1 | 10.2185 | 8.8 ± 0.8 | Einstein agrees (1.8σ); Newton disagrees (9.7σ) |
-| Bertozzi, (v/c)² at 0.5 MeV | 1.957 | 0.7445 | 0.752 | undecided until his bars are read |
-| GPS clock, the speed's part | 0 | −7.2131 μs a day | about −7 μs a day (Ashby) | stated without uncertainty |
+| Mount Washington, share reaching the sea | 0.0545 | 0.752 | 0.722 ± 0.021 | Einstein agrees (1.4σ); Newton disagrees (31.8σ) |
+| Bertozzi, flight times over 8.4 m | 20.0 to 3.7 ns | 32.47 to 28.03 ns | 32.3 to 28.0 ± 0.40 ns | Einstein agrees (0.08σ to 2.54σ); Newton disagrees (30σ to 53σ) |
+| Bertozzi, calorimetric energy at 1.5 MeV | ½ m v² = 0.235 MeV | e V = 1.5 MeV | 1.6 ± 0.16 MeV | e V agrees (0.63σ); ½ m v² disagrees (8.5σ) |
+| GPS clock, the speed's part | 0 | −7.2131 μs a day | −7.2131 μs a day, a third of Ashby's 3 G M/(2 a c²) | a computed figure |
+| NTS-2's rate over the ground's, 1977 | 0 | −8.28 × 10⁻¹¹ (speed); +4.47 × 10⁻¹⁰ with the height (A13.29) | +4.425 × 10⁻¹⁰ | undecided, no uncertainty printed |
 
 ## The simulation
 
@@ -392,7 +479,8 @@ order in every frame (A13.21, A13.22). `readings.relativity`, `readings.newtonia
 | A13.22 | A pair's order is kept when it is surely timelike | `Scene.order` |
 | A13.25 | A what-if speed of light | `Scene.set_speed_of_light` |
 | A13.27 | A body without a mass keeps a given proper acceleration | `Scene.add_object` |
-| A13.28 | A light clock's mirrors lie across its motion | `LightClock`, `Scene.light_clock` |
+| A13.28 | A light clock's mirrors move together, at any angle to the motion (re-opened for Michelson and Morley's arm along it) | `LightClock`, `Scene.light_clock` |
+| A13.29 | A clock's rate is set by its speed alone; its height in a planet's potential is named as left out | `relativity.gravity_left_out` |
 
 ### Left out
 
