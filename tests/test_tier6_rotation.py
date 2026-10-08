@@ -46,6 +46,8 @@ def test_moments_of_inertia_of_a_disc_a_box_and_a_rod_and_the_parallel_axis():
     two_kg = decimal("2", KILOGRAM)
     disc = shapes.Disc(decimal("0.5", METRE))
     assert agrees(disc.inertia(two_kg), decimal("0.25", KILOGRAM_METRE_SQUARED))  # 1/2 m r^2
+    ball = shapes.Ball(decimal("0.5", METRE))
+    assert agrees(ball.inertia(two_kg), decimal("0.2", KILOGRAM_METRE_SQUARED))  # 2/5 m r^2
     box = shapes.Box(decimal("3", METRE), decimal("4", METRE))
     assert agrees(box.inertia(decimal("12", KILOGRAM)), decimal("25", KILOGRAM_METRE_SQUARED))
     rod = shapes.Box(decimal("1.2", METRE), 0.0 * METRE)

@@ -55,6 +55,8 @@ def report(scene, label):
                 f"{figure_text(turning['omega'])}, angular momentum = "
                 f"{figure_text(turning['angular_momentum'])}"
             )
+        elif turning is not None:  # a rigid body: its spin, as the Inspector shows it
+            print(f"    omega = {figure_text(turning['omega'], unit='rad/s')}")
         if body.get("turning_left_out") is not None:
             left = figure_text(body["turning_left_out"])
             print(f"    the planet's turning, left out: at most {left}")

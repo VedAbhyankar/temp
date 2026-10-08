@@ -495,3 +495,8 @@ Traced on 2026-10-07: Newton's figures in Props. 36–37 (the 1846 Motte text) a
 | The Moon's mean eccentricity 0.0549 and inclination 5.145°, the Earth's eccentricity 0.0167 | D. R. Williams, NASA NSSDCA Moon and Earth Fact Sheets | inputs to `tides.main_line`, each to its printed digit; the fact sheets name no uncertainty |
 | An uncertainty for NOAA's datums and harmonic constants | NOAA CO-OPS, *Tidal Datums and Their Applications*, Special Publication NOS CO-OPS 1 (2000) | each comparison undecided until read |
 
+## Billiards (`simulation/presets/tier7_billiards.py`)
+
+- G.-G. Coriolis, *Théorie mathématique des effets du jeu de billard* (Paris: Carilian-Goeury, 1835): the first mathematical account of sliding, rolling and spin, cited by its title alone.
+- The restitution between two phenolic resin balls, measured: the scenes take e = 0.95 as a choice. Candidates found by search and not fetched from this session (the hosts were blocked): Mathavan, Jackson and Parkin's papers on billiard ball impacts (Loughborough, 2010 and after); the measurements with Tracker reported at fyysika.ee.
+- The ball's size and weight under the World Pool-Billiard Association's equipment rules (2¼ inches; 5½ to 6 ounces), and the sliding and rolling friction of ball on cloth: the scenes take 0.028575 m, 0.17 kg and μ = 0.2 as choices.
