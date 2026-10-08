@@ -5,22 +5,32 @@ description: How the coordinating session assigns sub-agent work for this projec
 
 # Delegation: the ladder, the review gate, the record
 
-The owner's rule (2026-10-07): the coordinating, reviewing and orchestrating agent is Opus at high effort; sub-agents
-default to Sonnet at medium effort; each task goes to the cheapest configuration that does it to the project's
+The owner's rules (2026-10-07, 2026-10-08): the coordinating, reviewing and orchestrating agent is Opus at high effort;
+sub-agents use Haiku, Sonnet and Opus at the efforts the ladder sets, Sonnet at medium effort the default; each task goes to the cheapest configuration that does it to the project's
 standard, found by escalation and recorded here. Quality and rigour do not drop: nothing reaches `main` before an
 Opus reviewer passes it.
 
 ## The ladder
 
-| Rung | Agent type (`.claude/agents/`) | Model, effort |
-| --- | --- | --- |
-| 1 | `worker` (the default) | Sonnet, medium |
-| 2 | `worker-high` | Sonnet, high |
-| 3 | `builder` | Opus, medium |
-| 4 | `builder-high` | Opus, high |
-| judge | `reviewer` | Opus, high |
+The owner's rule (2026-10-08): three models, each at the efforts that suit the work, to raise throughput; the judge
+stays Opus at high effort.
 
-Launch by `subagent_type`. A sub-agent inherits the session's thinking setting; its effort comes from its type.
+| Rung | Agent type (`.claude/agents/`) | Model, effort | For |
+| --- | --- | --- | --- |
+| 0r | `scout` | Haiku, low | read-only lookups: where a thing is, what a branch changed, what a run printed |
+| 0 | `clerk` | Haiku, medium | exact mechanical edits the brief spells out; regenerating pages with the repo's scripts |
+| 0+ | `clerk-high` | Haiku, high | mechanical work across many files: scripted sweeps, generated-file conflicts, tests to a template |
+| 1 | `worker` (the default) | Sonnet, medium | bounded, well-specified work with some judgement |
+| 2 | `worker-high` | Sonnet, high | presets and explainers, sandbox, datasets, Scene modules, QA |
+| 3 | `builder` | Opus, medium | engine physics, lessons, book chapters |
+| 4 | `builder-high` | Opus, high | proven bounds, field solvers, relativity, quantum; a defect a lower rung failed twice |
+| pre | `verifier` | Haiku, medium | before review: merge main into a copy, run the checks, rebuild generated pages, report failures |
+| judge | `reviewer` | Opus, high | judges against the brief and the project's rigour; merges to `main` on pass |
+
+Launch by `subagent_type`; a sub-agent's model and effort come from its type. A `verifier` pass runs before each
+review of a branch over about 5 commits, so the Opus reviewer starts from a merged, green branch and spends its pass
+on judgement. Haiku rungs change no physics, no number read from a run and no prose beyond what the brief spells out;
+a Haiku agent that meets such a choice stops and reports.
 
 ## The starting rung by kind of task
 
@@ -29,9 +39,12 @@ the defaults until the record below shows otherwise.
 
 | Kind of task | Start |
 | --- | --- |
-| Mechanical: links, renames, style and emphasis fixes, moving files, regenerating tables and pages | 1 |
+| A lookup: callers, definitions, a branch's diff, a run's output | 0r |
+| Saving worktrees, regenerating guide and book pages, re-running a named script, link and citation fixes | 0 |
+| A scripted sweep across files; conflicts in generated files; tests for existing behaviour to a given template | 0+ |
+| Style and emphasis fixes that change wording; renames across code | 1 |
+| Tests for existing behaviour (designed); walkthrough text from a written lesson | 1 |
 | Presets and explainers on an existing engine, numbers read from `tools/run_preset.py` | 2 (moved from 1, 2026-10-07: rung-1 explainers misread the physics of their runs) |
-| Tests for existing behaviour; walkthrough text from a written lesson | 1 |
 | Sandbox panels and layout (viz reads `simulation.readings` only) | 2 |
 | Datasets traced to their sources (`docs/DATA.md`) | 2 |
 | A Scene module for an engine that exists; readings | 2 |
@@ -39,6 +52,7 @@ the defaults until the record below shows otherwise.
 | A tier's lesson (rich, rigorous, history beside data) | 3 |
 | A book chapter (`docs/book/STYLE.md`) | 3 |
 | Engine physics: a new law, integrator, solver or Scene component with proven ranges | 3 |
+| History and statistics judgements against the record (historical presets, fits, tests of significance) | 4 (2026-10-07: rung 3 failed Kepler's Mars) |
 | Proven error bounds, interval methods, field grids, relativity, quantum; a defect a lower rung failed twice | 4 |
 
 ## The brief: a finish line for every agent

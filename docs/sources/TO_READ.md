@@ -129,6 +129,10 @@ entry leaves this list when the passage is read and recorded in the chapter's re
 - W. Kahan, "Further remarks on reducing truncation errors", *Communications of the ACM* 8, no. 1 (1965), 40:
   compensated summation (Interlude A). Tried 2026-10-07: the ACM page (doi 10.1145/363707.363723) answers with a bot
   check; Dekker and Boldo, Graillat and Muller (read) cite it for compensated summation.
+- Interlude A's rework (2026-10-07) cites Knuth's Theorems B and C, Møller 1965, Kahan 1965 and Higham's chap. 2 as
+  above, still at second hand, and states that Python and JavaScript offer no control of the rounding mode without a
+  source read for it (docs/book/dossiers/IA.md, "Untraced"). Ogita, Rump and Oishi, SIAM J. Sci. Comput. 26 (2005),
+  was read and is no longer open.
 - A. Neumaier, "Rundungsfehleranalyse einiger Verfahren zur Summation endlicher Summen", *ZAMM* 54 (1974), 39–51
   (Interlude A). Unread; Rump's "Ultimately Fast Accurate Summation" (2009, read) describes its algorithm and bound.
 - R. Rojas, "Konrad Zuse's legacy: the architecture of the Z1 and Z3", *IEEE Annals of the History of Computing* 19,
