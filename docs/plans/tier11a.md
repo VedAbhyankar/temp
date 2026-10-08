@@ -54,7 +54,7 @@ until it is read in the printed source (DATA.md: a number that cannot be traced 
 
 | Id | Figure, as the source gives it | Source | Uncertainty stated | Verified | Used by |
 |---|---|---|---|---|---|
-| D11a.1 | Three trials with like charges on the torsion balance: at a separation of 36° the torsion 36°; turning the micrometer 126° brings the balls to 18°, a torsion of 144°; turning it 567° brings them to 8½°, a torsion of 575½° | C.-A. Coulomb, "Premier mémoire sur l'électricité et le magnétisme", *Histoire de l'Académie Royale des Sciences, année 1785* (printed 1788), pp. 569–577; the inverse square stated on p. 574 | none | the three trials, the micrometer's 126° and 567°, and p. 574, from search summaries of course notes and histories; the volume's printing year and page range from memory | COULOMBS_TORSION_BALANCE |
+| D11a.1 | Three trials with like charges on the torsion balance: at a separation of 36° the torsion 36°; turning the micrometer 126° brings the balls to 18°, a torsion of 144°; turning it 567° brings them to 8½°, a torsion of 576° | C.-A. Coulomb, "Premier mémoire sur l'électricité et le magnétisme", *Histoire de l'Académie Royale des Sciences, année 1785* (printed 1788), pp. 569–577; the inverse square stated on p. 574 | none | the three trials, the micrometer's 126° and 567°, and p. 574 (the printed total 576°), read from the scan (Internet Archive histoiredelacad85hist, leaf n767) on 2026-10-08; the volume's printing year and page range from the scan | COULOMBS_TORSION_BALANCE |
 | D11a.2 | The exponent of the electric force differs from 2 by less than 1/50 | H. Cavendish, 1772–73, unpublished; printed in J. C. Maxwell (ed.), *The Electrical Researches of the Honourable Henry Cavendish* (Cambridge, 1879) | the bound itself | from I. Falconer, "No actual measurement … was required: Maxwell and Cavendish's null method for the inverse square law of electrostatics", arXiv 1608.01520 | CAVENDISHS_SHELL |
 | D11a.3 | The same, less than 1/21600 | J. C. Maxwell with D. MacAlister, in the same volume (1879) | the bound | the same | CAVENDISHS_SHELL |
 | D11a.4 | \|δ\| < 2 × 10⁻⁹ in 1/r^(2+δ), two concentric shells, the outer driven at 3 kV and 2 Hz | S. J. Plimpton and W. E. Lawton, *Phys. Rev.* 50, 1066 (1936) | the bound | the bound, the shells and the drive, from search summaries | CAVENDISHS_SHELL |
@@ -80,19 +80,19 @@ the distance; the geometry of the balance gives the chord between the balls, 2 �
 |---|---|---|---|---|---|
 | 1 | 36° | 36° | 36° (the scale) | 36° (the scale) | |
 | 2 | 18° | 144° | 144.00° | 145.89° | 1.981 |
-| 3 | 8½° | 575½° | 645.76° | 656.34° | 1.908 |
+| 3 | 8½° | 576° | 645.76° | 656.34° | 1.909 |
 
-Trial 2 agrees with the inverse square to 1.3%. Trial 3 falls 12.3% short of the chord-and-arm prediction. Coulomb
-compared 575½ with 576, the torsion the law gives at 9°, half of 18°, and set the shortfall down to the charge
-leaking away during the trial (from the search summaries; the memoir's words are to be read). The source states no
-uncertainty. DATA.md's `quoted()`, half a unit of the last printed digit (±0.5° on a torsion of 575½°), would put
+Trial 2 agrees with the inverse square to 1.3%. Trial 3 falls 12.2% short of the chord-and-arm prediction. Coulomb
+printed 576 for the third trial, four times the second trial's 144. The torsion the law gives at 9°, half of 18°, is also 576 (p. 574, read from the scan). The plan's reading sets the shortfall down to the charge
+leaking away during the trial (p. 575 gives the leak's rate; the memoir's words on its cause are not checked here). The source states no
+uncertainty. DATA.md's `quoted()`, half a unit of the last printed digit (±0.5° on a torsion of 576°), would put
 trial 3 more than a hundred σ from the law, a verdict on the printed digits and on nothing Coulomb measured. The plan
 uses `quoted()` alone for no historical figure. It estimates an uncertainty from the trials' own scatter about the
 model, labelled "estimated from the scatter about the inverse square": with the scale fitted to all three trials (two
 degrees of freedom left), the logarithmic residuals scatter by 7.2%, and trial 3 lies 1.15 such σ below the fitted
 law. The estimate is circular by construction (it measures how well three trials agree with one scale, and cannot test
 the law beyond that), and the lesson says so. The preset runs Coulomb's leakage as a "what if": each ball keeping
-93.64% of its charge, √(575.5/656.34), brings trial 3 into line.
+93.68% of its charge, √(576/656.34), brings trial 3 into line.
 
 **The exponent of the inverse square.** The law 1/r^(2+δ), δ = 0 by Coulomb's law (and by a massless photon); a
 photon of mass m_γ makes the potential e^(−r/λ)/r, λ = ħ/(m_γ c).
@@ -490,7 +490,7 @@ pushes past its claim is flagged in the readings with the ratio shown.
 |---|---|
 | MAGNETIC_BOTTLE | Two coaxial loops of radius a, their centres 2 × 1.7154 a apart, make a mirror ratio of 4 on the axis. A proton launched at 45° to the axis at the centre spirals back and forth, trapped, its μ read; one launched at 25°, inside the 30° loss cone, leaks out through a neck. A 3D scene: it forces the cross product in space. |
 | CYCLOTRON_ACCELERATES | Lawrence's machine: two dees in 1 T with 10 kV across the gap, alternating at 15.2452 MHz. A proton gains 20 keV a turn and reaches 1 MeV after 50 turns at a radius of 14.450 cm; β = 0.0462 there, and the Newtonian bound, 1 − 1/γ = 1.07 × 10⁻³, warns that the proton falls out of step with a fixed frequency (13b's subject). |
-| COULOMBS_TORSION_BALANCE | Coulomb's balance rebuilt with Tier 9's torsion fibre: the three trials of 1785 (D11a.1) under the inverse square, the run's torsions beside Coulomb's 36°, 144° and 575½°; the leakage "what if" closes the third trial's 12% gap at 93.6% of the charge kept. |
+| COULOMBS_TORSION_BALANCE | Coulomb's balance rebuilt with Tier 9's torsion fibre: the three trials of 1785 (D11a.1) under the inverse square, the run's torsions beside Coulomb's 36°, 144° and 576°; the leakage "what if" closes the third trial's 12% gap at 93.7% of the charge kept. |
 | CAVENDISHS_SHELL | A charged shell of radius R in space, a test charge at R/2. Under 1/r² the field inside agrees with zero; under Cavendish's δ = 1/50 it reads 3.956 × 10⁻³ k Q/R², under Maxwell's bound 9.13 × 10⁻⁶; Plimpton and Lawton's and the 1971 bounds beside them (D11a.2 to D11a.5). |
 | MILLIKANS_OIL_DROPS | Oil drops falling through air at Stokes's terminal speed (Tier 9's drag), then held or lifted by E: each drop's charge read from its two speeds comes out in whole multiples; their spacing beside Millikan's (4.774 ± 0.009) × 10⁻¹⁰ esu and the SI's exact e, 3.24σ apart (D11a.11; the air's viscosity D11a.15 to source). |
 | THOMSONS_TUBE | Electrons through crossed E and B: the field B that cancels a given E's deflection gives the speed E/B, the deflection by E alone gives m/e, read from the run beside Thomson's tables (D11a.10, once read) and CODATA's 1.75882 × 10¹¹ C/kg. |

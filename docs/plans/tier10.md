@@ -932,7 +932,7 @@ and a data role (R). A re-opening of an earlier tier is its own commit, before t
 
 `tests/test_tier10_charged_pith_balls.py`, the spec's trigger, in two tests written in Tier 10's vocabulary and failing
 there; 11a's register traces the history (Coulomb's torsion balance of 1785, whose readings search summaries give as
-separations of 36°, 18° and 8.5° under torsions of 36°, 144° and 575.5°).
+separations of 36°, 18° and 8.5° under torsions of 36°, 144° and 576°).
 
 - `test_two_charged_pith_balls_on_threads_hang_apart`. Two 1 g balls hang on 0.5 m threads from one point in the
   Earth's pull, each given 50 nC. Coulomb's law would push them apart until tan θ = F/(m g), with F = k q²/(2ℓ sin θ)²

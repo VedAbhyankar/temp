@@ -437,7 +437,7 @@ def contested_map():
     claim, h1 = _box(left, 14, width, [
         "Coulomb, 1785: the inverse square",
         "trials 36°, 18°, 8½° apart; twists",
-        "36°, 144°, 575½° (printed 576°)",
+        "36°, 144°, 576°",
         f"implied n = {n12:.3f} and {n23:.3f}"], "truth")  # fmt: skip
     objection, h2 = _box(right, 14, width, [
         "Heering, 1992: not by measurement",
