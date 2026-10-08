@@ -62,7 +62,10 @@ class RigidBody(Particle):
         if not isinstance(shape, SHAPES):
             raise TypeError(f"a rigid body has a shape, one of {[s.__name__ for s in SHAPES]}")
         if x.axes != 2:
-            raise ValueError("a rigid body turns in a plane: its scene has two axes (A6.5)")
+            raise ValueError(
+                "a RigidBody turns in a plane, its scene of two axes; a body turning in three "
+                "axes is a SpinningBody (A6.5)"
+            )
         checked_mass(mass, signs, NO_RIGID)  # A2.2, as the universe has it
         super().__init__(x, v, mass)
         self._shape = shape
