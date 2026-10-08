@@ -63,7 +63,7 @@ Load SLINKY_ON_THE_MOON. Cross and Wheatland's plastic slinky, M = 48.7 g and T�
 
 ## 11. The rigid limit
 
-Load STEEL_ROD_PUSHED. A 1 m, 1 kg bar of mild steel as 20 masses, pushed at one end with 1000 N, beside a rigid bar pushed the same way. By hand: τ = 1 m / 5200 m/s = 192.31 µs, and the proven band (2/3) a τ² = (2/3) × 1000 × (192.31 × 10⁻⁶)² = 24.65 µm. The far end's watch fires at 197.4 ± 1 µs. At 0.6 ms the rigid bar has moved 181 µm, the pushed end 200 µm and the far end 160 µm, each within about 20 µm of the rigid motion.
+Load STEEL_ROD_PUSHED. A 1 m, 1 kg bar of mild steel as 20 cells of 5 cm, a 50 g mass at each cell's centre, pushed at one end with 1000 N, beside a rigid bar pushed the same way. By hand: τ = 1 m / 5200 m/s = 192.31 µs, and the proven band (2/3) a τ² = (2/3) × 1000 × (192.31 × 10⁻⁶)² = 24.65 µm. The far mass, at 0.975 m, is reached by sound at 187.5 µs, and its watch fires at 188.5 ± 1.9 µs. At 0.6 ms the rigid bar has moved 180.0 µm, the pushed mass 197.2 µm and the far mass 164.2 µm; read at every step, no mass strays more than 17.68 µm from the rigid motion.
 
 ## 12. and 13. Contacts that take time
 

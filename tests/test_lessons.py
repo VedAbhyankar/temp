@@ -296,10 +296,14 @@ def test_picking_a_section_scrolls_the_lesson_to_it(window):
 # measured. A preset that takes 20 s or more is added here.
 PREVIEW_SECONDS = {
     "TAXICAB_ORBIT_BY_POTENTIAL": 606,
+    "SPRING_AND_NEAP_TIDES": 310,
+    "MILLIKANS_DROP_FALLING_AND_RISING": 290,  # more than 290 s, measured 2026-10-08
     "INVERSE_CUBE_SPIRAL": 210,
     "ISING_ONSAGERS_TEMPERATURE": 169,
     "COUNTS_IN_HALF_A_BOX": 92,
+    "TIDAL_FIELD_ROUND_THE_EARTH": 90,
     "TACOMA_TWIST": 73,
+    "TIDES_WITH_THE_MOON_AT_HALF_THE_DISTANCE": 52,
     "MAGNETIC_BOTTLE": 49,
     "THROWN_AT_EACH_OTHER": 49,
     "FIGURE_EIGHT": 43,
@@ -430,7 +434,7 @@ def test_a_linked_scene_runs_to_its_stop_its_events_validated_its_explainer_foll
     assert len(rows) == len(readings.event_rows(window.scene)) == 2
     assert all(row[5] == "validated" for row in rows)
     assert all(row[6] == "yes" for row in window.readings_panel.rows())
-    assert window.explainer.marked_text().startswith("t = 3.001.")
+    assert window.explainer.marked_text().startswith("At t = 3.001 s,")
     window.time_bar.reset_button.click()
     assert window.explainer.marked_text() == ""
 

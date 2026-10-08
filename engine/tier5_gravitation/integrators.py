@@ -23,7 +23,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     require,
 )
 from engine.tier1_vectors.vector import Vector
-from engine.tier2_dynamics.closed_form import checked_vector
+from engine.tier2_dynamics.closed_form import POSITIVE, checked_signs, checked_vector
 from engine.tier3_energy import energy
 from engine.tier5_gravitation import gravity, sensitivity
 from engine.tier5_gravitation.units import G
@@ -58,11 +58,13 @@ class Law:
         self.parameters = parameters or list
 
 
-def uniform_field(field):
+def uniform_field(field, signs=POSITIVE):
     """The Law of a uniform acceleration field `field`: every body's acceleration g (A5.21).
 
     U = -m g . x,   zero at the origin
+    signs: the signs a mass may take, as the universe has A2.2.
     """
+    signs = checked_signs(signs)  # A2.2, as the universe has it
 
     def accelerations(masses, positions, given=None):
         g = stand_in(field, given)
@@ -70,32 +72,37 @@ def uniform_field(field):
 
     def potential_energy(masses, positions):
         origin = Vector.zero(field.axes, METRE)
-        return _sum(energy.potential(m, field, x, origin) for m, x in zip(masses, positions))
+        return _sum(
+            energy.potential(m, field, x, origin, signs) for m, x in zip(masses, positions)
+        )  # A2.2, as the universe has it
 
     return Law(accelerations, potential_energy, uniform=True,
                parameters=lambda: list(field.components))  # fmt: skip
 
 
-def fixed_masses(sources):
+def fixed_masses(sources, signs=POSITIVE):
     """The Law of fixed masses that pull the bodies and are pulled by none: [(mass, position)].
 
     a = sum over the sources of -G M d / |d|^3, d = x - the source's place (A5.3). The bodies
     pull no one, so the sources feel no reaction.
+    signs: the signs a mass may take, as the universe has A2.2.
     """
+    signs = checked_signs(signs)  # A2.2, as the universe has it
 
     def accelerations(masses, positions, given=None):
         constant = stand_in(G, given)
         pulling = [(stand_in(m, given), stand_in(at, given)) for m, at in sources]
         return [
-            _sum(gravity.acceleration(m, at, x, constant) for m, at in pulling) for x in positions
-        ]
+            _sum(gravity.acceleration(m, at, x, constant, signs) for m, at in pulling)
+            for x in positions
+        ]  # A2.2, as the universe has it
 
     def potential_energy(masses, positions):
         return _sum(
-            gravity.potential_energy(m, x, big, at)
+            gravity.potential_energy(m, x, big, at, signs)
             for m, x in zip(masses, positions)
             for big, at in sources
-        )
+        )  # A2.2, as the universe has it
 
     def parameters():
         return [G] + [m for m, _ in sources] + [c for _, at in sources for c in at]
@@ -103,34 +110,41 @@ def fixed_masses(sources):
     return Law(accelerations, potential_energy, uniform=False, parameters=parameters)
 
 
-def mutual_gravitation():
+def mutual_gravitation(signs=POSITIVE):
     """The Law of bodies that pull one another, each pair equal and opposite (A5.3).
 
     The acceleration of body i is the sum over the others of -G m_j d / |d|^3, d = x_i - x_j,
     each taken from where the others are at that moment (A5.1). The potential energy sums -G m_i m_j / r over
     every pair once.
+    signs: the signs a mass may take, as the universe has A2.2.
     """
+    signs = checked_signs(signs)  # A2.2, as the universe has it
 
     def accelerations(masses, positions, given=None):
         constant = stand_in(G, given)
         return [
             _sum(
-                gravity.acceleration(masses[j], positions[j], x, constant)
+                gravity.acceleration(masses[j], positions[j], x, constant, signs)
                 for j in range(len(positions))
                 if j != i
             )
             for i, x in enumerate(positions)
-        ]
+        ]  # A2.2, as the universe has it
 
     def potential_energy(masses, positions):
         n = len(positions)
         return _sum(
-            gravity.potential_energy(masses[i], positions[i], masses[j], positions[j])
+            gravity.potential_energy(masses[i], positions[i], masses[j], positions[j], signs)
             for i in range(n)
             for j in range(i + 1, n)
-        )
+        )  # A2.2, as the universe has it
 
     return Law(accelerations, potential_energy, uniform=False, parameters=lambda: [G])
+
+
+def _signs(body):
+    """The signs its mass may take, as its universe has A2.2; "positive" for a body without."""
+    return getattr(body, "signs", POSITIVE)  # A2.2, as the body's universe has it
 
 
 def stand_in(value, given):
@@ -192,7 +206,7 @@ class World:
 
     def mechanical_energy(self):
         """Kinetic plus potential, read after a step, and nothing uses it (A3.5)."""
-        kinetic = _sum(energy.kinetic(b.mass, b.v) for b in self.bodies)
+        kinetic = _sum(energy.kinetic(b.mass, b.v, _signs(b)) for b in self.bodies)  # A2.2
         return kinetic + self.law.potential_energy(self.masses(), [b.x for b in self.bodies])
 
     def nominal_mechanical_energy(self):
@@ -202,7 +216,9 @@ class World:
         """
         masses = self.masses()
         xs, vs = [b.x.nominal() for b in self.bodies], [b.v.nominal() for b in self.bodies]
-        kinetic = _sum(energy.kinetic(m, v) for m, v in zip(masses, vs))
+        kinetic = _sum(
+            energy.kinetic(m, v, _signs(b)) for m, v, b in zip(masses, vs, self.bodies)
+        )  # A2.2, as each body's universe has it
         return kinetic + self.law.potential_energy(masses, xs)
 
     def step(self, dt):

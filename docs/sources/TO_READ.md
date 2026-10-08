@@ -243,10 +243,13 @@ the datasets" marks a figure entered from search summaries, its page to be check
 | D11a.7 | Ørsted's 45° within three-quarters of an inch | H. C. Ørsted, *Experimenta circa effectum conflictus electrici in acum magneticam* (1820), the English translation | traced 2026-10-07 to the English translation, *Annals of Philosophy* 16 (1820), p. 274 ("about 45°" within three-quarters of an inch; "the angle diminishes proportionally"), dated p. 276, Copenhagen, 21 July 1820 (Internet Archive `annalsofphilosop16phil`; docs/book/dossiers/17.md). Left: the Latin pamphlet |
 | D11a.8, D11a.9 | Biot and Savart's 1/d; Ampère's null experiments | *Ann. chim. phys.* 15, 222 (1820); Ampère's *Mémoire* (1827) | partly traced 2026-10-07 through Ampère's *Théorie mathématique* (2nd ed., 1883, of the 1826 text; Internet Archive `thoriemathmatiq00ampgoog`): p. 84 Biot's memoirs of 30 October and 18 December 1820; pp. 84–85 Biot's *Précis*, 2nd ed., vol. 2, pp. 122–123, quoted, the long wire's action "réciproque à la distance"; p. 88 Ampère's two conductors, September 1820. Left: Biot and Savart's note itself (the *Annales* scans carry no volume numbers; Gallica refused), Biot's *Précis*, and Ampère's null figures |
 | D11a.10 | Thomson's tables of m/e and v, tube by tube and gas by gas, by both methods | J. J. Thomson, "Cathode Rays", *Phil. Mag.* (5) 44, 293–316 (1897) | out: THOMSONS_TUBE sets CODATA's e/m_e beside the run |
-| D11a.11 | Millikan's e = (4.774 ± 0.009) × 10⁻¹⁰ esu, its page, and the viscosity of air he used | *Phys. Rev.* 2, 109–143 (1913) | in the datasets (`ELECTRON`); the viscosity (D11a.15) out |
-| D11a.12 | Geiger and Marsden's Table II, the whole gold and silver columns | *Phil. Mag.* (6) 25, 604–623 (1913) | out |
+| D11a.11 | Millikan's e = (4.774 ± 0.009) × 10⁻¹⁰ esu, its page, and the viscosity of air he used | *Phys. Rev.* 2, 109–143 (1913) | traced 2026-10-08 to the OCR of the Internet Archive scan `sim_physical-review_1913-08_2_2`: p. 140 the value, its ± the four maxima of 0.1 per cent added in quadrature; p. 124 Table IV, drop No. 6 (`MILLIKAN_DROP`). p. 143, Table XXI: the errors are "estimated limits of uncertainty", so `ELECTRON` reads the ± as a maximum (σ = 0.009/√3 = 0.0052 × 10⁻¹⁰ esu, A0.40), and the SI's e lies 5.621σ from it, a disagreement (decided at review, 2026-10-08) |
+| D11a.12 | Geiger and Marsden's Table II, the whole gold and silver columns | *Phil. Mag.* (6) 25, 604–623 (1913) | traced 2026-10-07 to the transcription at chemteam.info (p. 610, both series; p. 622 the speed 2.06 × 10⁹ cm/s), in the datasets (`GEIGER_MARSDEN`). Left: the page scan, to check the transcription |
 | D11a.14 | The horizontal field at Copenhagen in 1820 | gufm1, A. Jackson et al., *Phil. Trans. R. Soc. A* 358, 957 (2000) | out: OERSTEDS_NEEDLE's field is chosen, said so |
-| D11a.15 | The viscosity of air in Millikan's chamber | Millikan (1913); a modern reference | out |
+| D11a.15 | The viscosity of air in Millikan's chamber | Millikan (1913); a modern reference | traced 2026-10-08: p. 114, Table I, η₂₃ = 0.00018240 poise, "less than 1 part in 1,000"; Table IV computed with 1825 × 10⁻⁷ and reduced to 1824 × 10⁻⁷ in the final e (p. 124, note). In the datasets (`MILLIKAN_DROP`). Left: a modern reference |
+| D11a.16 | Thomson's positive-ray parabolas of neon (1912, 1913): the fields, the plate's distance, the parabolas' places and the faint line at 22 | J. J. Thomson, "Bakerian Lecture: Rays of positive electricity", *Proc. R. Soc. A* 89, 1–20 (1913) (the publisher's PDF answered 403) | out: THOMSON_NEON_PARABOLAS's fields are chosen |
+| D11a.17 | Aston's neon, 20 and 22, and their intensities | F. W. Aston, *Nature* 104, 334 (1919) (unread); *Nature* 104, 393 (1919), read in the transcription at web.lemoyne.edu/giunta/aston.html: "Neon ... consists of isotopic elements of atomic weights 20 and 22" | the masses 20 and 22 traced to the letter of 6 December 1919; the line positions and intensities out |
+| D11a.18 | Cavendish's globe and hemispheres: their diameters and his electrometer's least reading | J. C. Maxwell (ed.), *Electrical Researches* (1879), Art. 218 to 235; the OCR of Internet Archive `electricalresear00caveuoft` was fetched and not yet read for the figures | out: CAVENDISHS_GLOBE not built |
 Traced on 2026-10-06 to the source's own page: D11d.1 (Smith 1996, p. 233 and p. 236, from the
 scan), D11d.2 (*Opticks*, 4th ed., Book II), D11d.3 (Young's table, Proposition VIII), D11d.4
 (Fresnel, *Oeuvres* vol. 1, p. 369), D11d.5 (Adam and Tannery vol. 6, pp. 337 and 340), D11d.6
@@ -425,3 +428,54 @@ pp. 343-344; Carlip (2000), p. 1; the abstract of GW170817. Left untraced:
 - P. and T. Ehrenfest, Phys. Z. 8 (1907) 311; M. Kac, Bull. AMS 53 (1947) 1002, and *Probability and Related Topics in Physical Sciences* (1959), chap. III: the urns, the mean recurrence time and the ring, attributed as the tier's literature map gives them.
 - A. Einstein, Annalen der Physik 17 (1905) 549: read in Cowper's translation; Einstein's solid (Annalen 22, 1907) unread.
 - L. S. Ornstein on the grain's memory (Proc. Amsterdam, 1917–1919): unread.
+
+## Tier 5, Newton's predictions (`simulation/datasets/predictions.py`)
+
+Traced on 2026-10-07 by web search and fetch. Gallica refused the fetch (403); the Comptes rendus were read in the
+Internet Archive's scan, and the Philosophical Transactions in the archive's OCR at jimclifford.ca.
+
+| Figure | Source to read | State |
+|---|---|---|
+| Clairaut's perihelion of 13 April 1759, "a month" either way | A. C. Clairaut, Journal des sçavans, January 1759; as given by C. Sagan and A. Druyan, *Comet* (1985), p. 74, via Wikipedia | in, the day from Sagan and Druyan (their page unread); his "middle of April" and his month read on 2026-10-08 in his words as Messier quotes them (Phil. Trans. 55, 1765, jimclifford.ca's OCR of jstor 105469) and Pingré gives them (*Cométographie* I, 1783, p. 161, archive.org's text); the Journal des sçavans itself unread |
+| The delay of 618 days, 518 by Jupiter and 100 by Saturn, against the previous period | P. Lancaster-Brown, *Halley and his Comet* (1985), pp. 84 to 86, via Wikipedia; Clairaut, *Théorie du mouvement des comètes* (1760) | the 618 days in, from Messier (Phil. Trans. 55, 1765), "about 618 days more for the period that was to end in 1759 than for the former"; the split by planet out |
+| Halley's comet's non-gravitational delay, a few days a revolution | D. K. Yeomans and T. Kiang, *MNRAS* 197, 633 to 646 (1981) | out: named in the lesson without a figure |
+| Le Verrier's mass for the planet, printed in the OCR as unreadable | Le Verrier, *Comptes rendus* 23 (1846), p. 432 | read on the page image (leaf n441): 1/9300; in `simulation/datasets/neptune.py` |
+| The first page of Le Verrier's memoir of 31 August 1846 | *Comptes rendus* 23 (1846) | pages 428 to 438 read, the whole memoir |
+| Le Verrier's full memoir, its equations of condition and the 33 grouped residuals before the fit | U. J. Le Verrier, *Recherches sur les mouvements de la planète Herschel (dite Uranus)* (Paris, 1846; Connaissance des temps for 1849, additions) | out: untraced through the proxy; the summary of 31 August is used |
+| Le Verrier's memoir of 1 June 1846, the place 325° in his own words | *Comptes rendus* 22 (1846) | out: read in Airy's summary (Mem. RAS 16, p. 398) and in Le Verrier's own of 31 August (p. 428) |
+| Galle's discovery report and his observed right ascension and declination | J. G. Galle, *Astronomische Nachrichten* 25 (1847), and Encke's letter in the same volume | out: Le Verrier's reduction of Galle's place (C. R. 23, p. 659) is used |
+| Bouvard's own words on the ancient observations | A. Bouvard, *Tables astronomiques ... de Jupiter, de Saturne et d'Uranus* (Paris, 1821), introduction | out: given in Adams's account, MNRAS 7, 149 (1846) |
+| Adams's paper of September 1845 left with Challis, and its geocentric place for the end of September | unpublished; described by Challis, MNRAS 7, 145 (1846) | out: the October 1845 elements Airy printed are run |
+| The equinox of Adams's elements of October 1845 | Airy, Mem. RAS 16, p. 395, prints none; Adams's memoir (1846, art. 30) counts from the equinox of the date | read as the mean equinox of 1845 October 1, an assumption |
+| Whether Clemence's ± in his table of 1947 are standard or probable errors | G. M. Clemence, *Rev. Mod. Phys.* 19, 361 to 364 (1947); read in B. Berche and E. Medina's reprint, arXiv:2402.04643, Table 2 | in the datasets, read as standard uncertainties |
+| Le Verrier's excess of 38 arcseconds a century (1859) and Newcomb's 43 (1882) | U. J. Le Verrier, *Comptes rendus* 49, 379 (1859); S. Newcomb, *Astronomical Papers* 1 (1882) | out: named in the lesson without the figures |
+
+## The book, Chapter 14 (`docs/book/dossiers/14.md`)
+
+- D. Bernoulli, "Réflexions et éclaircissements sur les nouvelles vibrations des cordes", Mémoires de l'Académie de Berlin (1753, printed 1755): the claim that every motion of a string is a sum of its simple modes, stated in the chapter without a quotation and unread.
+- L. Euler, "Sur la vibration des cordes" (E140), Mém. Berlin 4 (1750) 69–85: only the Euler Archive's record read; the paper and Struik's partial translation (*A Source Book in Mathematics*, 1969, 357–359) to read.
+- J. le R. d'Alembert, the "Suite" of the Recherches, Histoire de l'Académie de Berlin, année 1747, pp. 220 and after (pp. 230–232 in Aubin's excerpt): unread; the printing year of the volume (1749 or 1750) to fix from the title page.
+- M. G. Calkin, "Motion of a falling spring", Am. J. Phys. 61, 261–264 (1993): read through Cross and Wheatland's account (Sec. III B).
+- H. C. Hardy, D. Telfair and W. H. Pielemeier, J. Acoust. Soc. Am. 13, 226 (1942): the abstract only; whether ± 0.05 m/s is a standard uncertainty (already D9-era note in `simulation/datasets/sound.py`).
+- The Paris Academy's 1738 measurement that Laplace cites (337.18 m/s at 6 °C, his figure): its own report unread.
+- The CRC Handbook's table of sound speeds: the edition and page (D9.15).
+- The 1846 American edition of Motte's Principia: its publisher, read from the title page of the scan.
+
+## Tier 5, the tides (`simulation/datasets/tides.py`, `docs/tier_notes/tier5.md`, "The tides")
+
+Traced on 2026-10-07: Newton's figures in Props. 36–37 (the 1846 Motte text) and NOAA's datums and harmonic constants
+(files beside the dataset). Still to read:
+
+| Figure | Source to read | State |
+|---|---|---|
+| Burntcoat Head, Minas Basin: a mean spring range near 14.5 m, an extreme of 16.3 m | the Canadian Hydrographic Service's record; C. T. O'Reilly, R. Solvason and C. Solomon, "Where are the world's largest tides?", Bedford Institute of Oceanography (2005), cited by name only | out; named in the lesson as secondary |
+| The Moon's mean distance, 384 400 km, the presets' input | J. G. Williams and D. H. Boggs on lunar laser ranging, or the JPL ephemeris's semi-major axis | in the presets as an input, labelled |
+| The Sun's tide in Newton's Prop. 36, Cor., "one Paris foot and 11 1/30 inches", and the Moon's in Prop. 37, Cor. 1, "8 feet and 7 5/22 inches" | the 1726 Latin and a clean print of Motte; the Internet Archive's OCR garbles both fractions | out |
+| Love's numbers, the factor 1 + k₂ − h₂ near 0.69 that reduces the ocean's tide relative to the ground | IERS Conventions (2010), chapter 6 | named in A5.42 as a limit, untraced |
+| Laplace's dynamic theory of the tides (1775–1776) | P.-S. Laplace, "Recherches sur plusieurs points du système du monde", *Mém. Acad. R. Sci. Paris* (1775, publ. 1778); D. E. Cartwright, *Tides: A Scientific History* (1999), the chapter on Laplace | named in the lesson, untraced |
+| The Bay of Fundy and Gulf of Maine's period near the semidiurnal forcing | C. Garrett, "Tidal resonance in the Bay of Fundy and Gulf of Maine", *Nature* 238, 441–443 (1972) | named in the lesson, untraced |
+| The equilibrium constituents M2 and S2 from the full lunar theory, the check on 0.464271 | D. E. Cartwright and A. C. Edden, "Corrected tables of tidal harmonics", *Geophys. J. R. astr. Soc.* 33, 253–264 (1973); D. E. Cartwright and R. J. Tayler (1971), the tables it corrects | named in the lesson, untraced; no figure quoted |
+| The main line's weight cos⁴(ε/2) cos⁴(i/2) (1 − 5e²/2) | G. H. Darwin, "On the harmonic analysis of tidal observations of high and low water", *Proc. R. Soc. Lond.* 48 (1890), and his report to the British Association (1883) | derived in the lesson; the attribution untraced |
+| The Moon's mean eccentricity 0.0549 and inclination 5.145°, the Earth's eccentricity 0.0167 | D. R. Williams, NASA NSSDCA Moon and Earth Fact Sheets | inputs to `tides.main_line`, each to its printed digit; the fact sheets name no uncertainty |
+| An uncertainty for NOAA's datums and harmonic constants | NOAA CO-OPS, *Tidal Datums and Their Applications*, Special Publication NOS CO-OPS 1 (2000) | each comparison undecided until read |
+

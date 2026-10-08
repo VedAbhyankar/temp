@@ -49,14 +49,14 @@ ACCEPTANCE = (
     "THREE_BOX_STACK",
 )
 SECTIONS = (
-    "**The question.**",
-    "**The calculator's answer.**",
-    "**In the scene.**",
-    "**Look.**",
-    "**What it shows.**",
-    "**Try.**",
-    "**Build it yourself.**",
-    "**Sources.**",
+    "### The question",
+    "### The calculator's answer",
+    "### In the scene",
+    "### Look",
+    "### What it shows",
+    "### Try",
+    "### Build it yourself",
+    "### Sources",
 )
 RADIUS = 0.1  # the ball's, m: its centre is 0.1 m above its lowest point
 
@@ -122,7 +122,7 @@ def test_every_explainer_has_its_sections_and_its_code_builds_the_same_scene(pre
     text = preset.explainer
     positions = [text.find(section) for section in SECTIONS]
     assert all(p >= 0 for p in positions) and positions == sorted(positions), preset.key
-    assert re.search(r"^\*t = [0-9.]+", text, re.MULTILINE), preset.key
+    assert re.search(r"^(?:At|From) t = [0-9.]+", text, re.MULTILINE), preset.key
     [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
     by_hand = Scene()
     exec(code, {**vars(tier7), "scene": by_hand})
