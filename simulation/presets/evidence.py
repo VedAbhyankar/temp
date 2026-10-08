@@ -4,11 +4,23 @@ Each function reads the scene's state and its record through the Scene's public 
 after the steps, and nothing in the scene uses it (A3.9).
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE_PER_SECOND, Quantity, decimal
+from engine.tier0_kinematics_scalar.quantity import (
+    DIMENSIONLESS,
+    METRE_PER_SECOND,
+    SECOND,
+    Quantity,
+    decimal,
+)
+from engine.tier0_kinematics_scalar.quantity import sqrt
+from engine.tier1_vectors.angles import PI
 from engine.tier1_vectors.vector import Vector
+from engine.tier5_gravitation.units import G
+from simulation.datasets.antimatter import ANTIMATTER
 from simulation.datasets.collisions import COLLISIONS
 
+HALF_PERIOD = decimal("1", SECOND)  # a seconds pendulum swings once a second
 NO_CHANGE = decimal("0", DIMENSIONLESS)
+ANTIGRAVITY = decimal("-1", DIMENSIONLESS)  # a fall away from the pull, by definition
 
 
 def named(scene, name):
@@ -67,3 +79,36 @@ def restitution(scene, first, second):
         after = (scene.reading(b.id).v - scene.reading(a.id).v).magnitude()
         return after / before
     return decimal("1" if scene.collision_kind == "elastic" else "0", DIMENSIONLESS)
+
+
+def seconds_pendulum_length(g):
+    """The length of the simple pendulum that swings once a second, half a period of two
+    seconds: T = 2 pi sqrt(L / g) gives L = g / pi^2, small arcs; the length a reversible
+    pendulum's knife edges stand apart (Kater, 1818)."""
+    return g * HALF_PERIOD * HALF_PERIOD / (PI * PI)
+
+
+def negative_mass_fall(scene):
+    """Evidence: how the negative mass falls toward the positive one, in units of the positive
+    mass's pull G M / r² there, from the scene, beside ALPHA-g's antihydrogen (A2.2 bent).
+
+        ratio = (a · d / r) / (G M / r²),  d from the negative mass to the positive one
+
+    Bondi's negative mass, one mass of either sign, falls toward a positive mass: ratio 1, as
+    ours does. Antigravity, a negative gravitational mass with positive inertia, falls away:
+    ratio -1. ALPHA-g tests the sign of antimatter's gravitational mass against its inertia,
+    which is positive; a fall cannot tell Bondi's negative mass from a positive one."""
+    falling = ANTIMATTER["ALPHA-g, antihydrogen's fall over g"]
+    negative, positive = named(scene, "Negative mass"), named(scene, "Positive mass")
+    d = positive.particle.x - negative.particle.x
+    r2 = d.dot(d)
+    toward = scene.acceleration_now(negative.id).dot(d) / sqrt(r2)
+    ratio = toward * r2 / (G * positive.mass)
+    return [
+        (
+            "Gravitational and inertial mass of one sign, ours or Bondi's: the run's fall",
+            ratio,
+            falling,
+        ),
+        ("Antigravity: a negative gravitational mass with positive inertia", ANTIGRAVITY, falling),
+    ]

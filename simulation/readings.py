@@ -255,7 +255,7 @@ def snapshot(scene):
                 },
                 "energy": energy(scene, obj.id),
                 "pulled": scene.pulled(obj.id),  # a charge's or a pull's: energy is the system's
-                "momentum": figure(momenta.of(obj.mass, reading.v)),
+                "momentum": figure(momenta.of(obj.mass, reading.v, scene.rule("A2.2"))),  # A2.2
                 "turning_left_out": _figure_or_none(scene.turning_left_out(obj.id)),  # A5.27
             }
             if obj.radius is not None:
@@ -434,7 +434,10 @@ HISTORY_COLUMNS = history_columns(1)
 def history_csv(scene):
     """The whole run as CSV text: a row per body per recorded step, the unit
     in every column heading, each value beside its error range, axis by axis
-    (A1.18), and the calculator's position and velocity at the same moment."""
+    (A1.18), and the calculator's position and velocity at the same moment.
+
+    The calculator's cells are blank where a body has no closed form at that moment (A5.9,
+    A9.25); the heading row is always the first line, so any CSV reader reads the file."""
     out = io.StringIO()
     writer = csv.writer(out, lineterminator="\n")
     writer.writerow(history_columns(scene.axes))
@@ -447,9 +450,13 @@ def history_csv(scene):
             for role in ("x", "v", "a"):
                 for axis in axes:
                     row += [repr(trace.column(role, axis)[i]), repr(trace.radii(role, axis)[i])]
-            for value in scene.calculator_state(obj.id, moment, phase):
-                for component in value if isinstance(value, Vector) else (value,):
-                    row += [repr(component.value), repr(component.radius)]
+            state = _calculator_or_none(scene, obj.id, moment, phase)  # A5.9, A9.25
+            if state is None:
+                row += [""] * (4 * scene.axes)
+            else:
+                for value in state:
+                    for component in value if isinstance(value, Vector) else (value,):
+                        row += [repr(component.value), repr(component.radius)]
             writer.writerow(row)
     return out.getvalue()
 
@@ -636,20 +643,38 @@ def schedule_rows(scene, object_id=None):
     return rows
 
 
+def _calculator_or_none(scene, object_id, moment, phase=None):
+    """The calculator's (x, v) at `moment`, or None for a body pulled by gravitation (A5.9) and
+    where no stretch of a body held by the oscillator covers it (A9.25)."""
+    try:
+        return scene.calculator_state(object_id, moment, phase)
+    except ValueError:
+        return None
+
+
+def _has_closed_form(scene, object_id):
+    """Whether the body has a closed form now or had one over a stretch of the run: a body held
+    by the oscillator keeps each stretch that ended, though its form may end (A9.25)."""
+    if scene.reading(object_id).calculator_x is not None:
+        return True
+    return bool(scene._oscillation.past.get(object_id))  # A9.25: a stretch that ended
+
+
 def calculator_samples(scene, object_id, count=200):
     """The calculator's (t, x, v) for a body at `count` evenly spaced moments
     from its first recorded moment to now, as plain numbers for a graph: each
     on the phase in force then. In two or three axes x and v are lists, one
     number per axis. None for a body with no closed form (A5.9)."""
-    if scene.reading(object_id).calculator_x is None:
+    if not _has_closed_form(scene, object_id):
         return []
     first, _ = scene.recorded(object_id, 0)
     span = scene.time - first
     samples = []
     for k in range(count):
         moment = first + span * (k / (count - 1)) if count > 1 else first
-        x, v = scene.calculator_state(object_id, moment)
-        samples.append((moment.value, _values(x), _values(v)))
+        state = _calculator_or_none(scene, object_id, moment)
+        if state is not None:  # a moment no stretch of a held body's closed form covers is left out
+            samples.append((moment.value, _values(state[0]), _values(state[1])))
     return samples
 
 
@@ -663,11 +688,14 @@ def error_history(scene, object_id):
     """
     trace = scene.trace(object_id)
     rows = []
-    if scene.reading(object_id).calculator_x is None:
-        raise ValueError("a body pulled by gravitation has no closed form to compare with (A5.9)")
+    if not _has_closed_form(scene, object_id):  # A5.9, A9.25
+        raise ValueError("this body has no closed form to compare with (A5.9, A9.25)")
     for i, time in enumerate(trace.time):
         moment, phase = scene.recorded(object_id, i)
-        x_calc, v_calc = scene.calculator_state(object_id, moment, phase)
+        state = _calculator_or_none(scene, object_id, moment, phase)
+        if state is None:  # no stretch of a held body's closed form covers this moment
+            continue
+        x_calc, v_calc = state
         errors = {}
         for role, dimension, calculated in (
             ("x", METRE, x_calc),
@@ -692,7 +720,7 @@ def energy(scene, object_id):
     if obj.mass is None:
         return None
     reading = scene.reading(object_id)
-    kinetic = energies.kinetic(obj.mass, reading.v)
+    kinetic = energies.kinetic(obj.mass, reading.v, scene.rule("A2.2"))  # A2.2, as bent
     potential = scene.field_potential(object_id, reading.x)  # A3.8, A5.27
     mechanical = kinetic if potential is None else kinetic + potential
     if scene.pulled(object_id):  # A5.10: the pairs' energy is the system's, read by system()
@@ -747,7 +775,7 @@ def energy_history(scene, object_id):
     for i, time in enumerate(trace.time):
         x = _recorded(trace, "x", METRE, i)
         v = _recorded(trace, "v", METRE_PER_SECOND, i)
-        kinetic = energies.kinetic(obj.mass, v)
+        kinetic = energies.kinetic(obj.mass, v, scene.rule("A2.2"))  # A2.2, as bent
         potential = scene.field_potential(object_id, x)  # A3.8, A5.27
         mechanical = kinetic if potential is None else kinetic + potential
         rows.append(
@@ -773,6 +801,7 @@ def work_done(scene, object_id):
         raise ValueError(f"{obj.name} has no mass: no force does work on it")
     if scene.pulled(object_id):
         raise ValueError("gravitation's work is not counted stretch by stretch: read system_energy")
+    signs = scene.rule("A2.2")  # A2.2, as the universe has it
     trace, phases = scene.trace(object_id), obj.phases
     first = max(
         (k for k, phase in enumerate(phases) if phase.cause in RESTARTS), default=0
@@ -798,8 +827,8 @@ def work_done(scene, object_id):
             done = (phase.planet.potential_at(first, metric=metric)
                     - phase.planet.potential_at(last, metric=metric)) * obj.mass  # fmt: skip
             pulled = dynamics.weight(
-                obj.mass, phase.planet.field_at(phase.pulled_at, metric=metric)
-            )
+                obj.mass, phase.planet.field_at(phase.pulled_at, metric=metric), signs
+            )  # A2.2, as the universe has it
             rest = phase.weight - pulled  # a uniform field beside it, constant over the stretch
             done = done + energies.work(rest, displacement)
             by_weight = done if by_weight is None else by_weight + done
@@ -807,8 +836,8 @@ def work_done(scene, object_id):
             done = energies.work(phase.weight, displacement)
             by_weight = done if by_weight is None else by_weight + done
         start = end + 1
-    before = energies.kinetic(obj.mass, _recorded(trace, "v", METRE_PER_SECOND, samples[0]))
-    after = energies.kinetic(obj.mass, _recorded(trace, "v", METRE_PER_SECOND, samples[-1]))
+    before = energies.kinetic(obj.mass, _recorded(trace, "v", METRE_PER_SECOND, samples[0]), signs)
+    after = energies.kinetic(obj.mass, _recorded(trace, "v", METRE_PER_SECOND, samples[-1]), signs)
     change = after - before
     total = None
     for done in list(by_force.values()) + ([] if by_weight is None else [by_weight]):
@@ -882,7 +911,7 @@ def _system_energies(scene, masses, positions, velocities):
     scene's metric (A5.10, A5.15)."""
     kinetic = None
     for mass, v in zip(masses, velocities):
-        k = energies.kinetic(mass, v)
+        k = energies.kinetic(mass, v, scene.rule("A2.2"))  # A2.2, as the universe has it
         kinetic = k if kinetic is None else kinetic + k
     if not (scene.acting_fields() or scene.springs() or scene.contact_springs() or scene.charges()):
         return kinetic, None, kinetic  # A9.18, A11.3: springs and charges hold energy too
@@ -959,7 +988,9 @@ def system(scene):
         start_v = [since["v"].get(o.id, v) for o, v in zip(bodies, start_v)]
         start_omega |= since["omega"]
     momentum_now = scene.total_momentum()
-    momentum_start = momenta.total_momentum(list(zip(masses, start_v)))
+    momentum_start = momenta.total_momentum(
+        list(zip(masses, start_v)), scene.rule("A2.2")
+    )  # A2.2, as the universe has it
     found = {
         "since": figure(since["time"] if since else 0.0 * SECOND),
         "since_reason": since["reason"] if since else None,
@@ -1581,7 +1612,8 @@ def evidence(scene, preset):
     which is statistical. "basis" says where sigma comes from: "stated", "probable",
     "scatter about <model>" (it cannot test that model), "unknown" (sigma None, the
     verdict "undecided"), or "upper limit" (the measured figure a bound, the separation
-    |prediction| over it, the verdict "allowed" or "excluded"). [] for a preset with no
+    |prediction| over it, the verdict "allowed" or "excluded"; "confidence" is the text its source
+    states for it, "" where it states none, and None for any other basis). [] for a preset with no
     evidence.
     """
     if getattr(preset, "evidence", None) is None:
@@ -1600,6 +1632,7 @@ def evidence(scene, preset):
                 "measured": figure(measurement.value),
                 "sigma": None if measurement.sigma is None else figure(measurement.sigma),
                 "basis": measurement.basis,
+                "confidence": getattr(measurement, "confidence", None),  # upper limits only
                 "separation": found.separation,
                 "least": found.least,
                 "verdict": found.verdict,
@@ -1775,6 +1808,20 @@ def grid_layers(scene, name=None, arrows=16):
     space = scene.moving_fields
     names = [n for n, g in space.grids.items() if g.axes == 2 and (name is None or n == name)]
     return space.layers(names[0], arrows) if names else None
+
+
+def retarded_distances(scene):
+    """[{source, at, t_r_s, R_m}] at the scene's time: for each ordered pair of driven charges,
+    when the news now reaching `at` left `source`, and the distance from the source's place
+    then, the R the retarded field falls with (A11.43); each a quantity with its proven range.
+    None in the instantaneous formulation or with fewer than two driven charges."""
+    space = scene.moving_fields
+    if len(space.charges) < 2:
+        return None
+    rows = space.retarded_distances(scene.time.value)
+    if rows is None:
+        return None
+    return [{"source": s, "at": a, "t_r_s": tr, "R_m": R} for s, a, tr, R in rows]
 
 
 def momentum_account(scene):
