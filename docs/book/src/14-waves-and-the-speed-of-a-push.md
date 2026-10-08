@@ -75,9 +75,9 @@ A 1 m, 1 kg steel bar as N beads, free at both ends. Choose N and the mode n: th
 
 The chain's state is a list of numbers uⱼ(t). A continuous body has a displacement at every point, a function u(x, t) of position along the body and of time: a field. The step from one representation to the other is the identification uⱼ(t) = u(ja, t), the field sampled at the masses. Two pictures of the field must be kept apart. A snapshot along x at a fixed t shows the body's displacement at one instant; an x-t picture shows the displacement over the whole plane of place and time, and in it a travelling wave is a pattern along a line whose slope is its speed.
 
-Expand the field about x = ja by Taylor's theorem, for a field smooth enough to have four derivatives in x:
+Expand the field about x = ja by Taylor's theorem, for a field smooth enough to have four derivatives in x, writing primes for the derivatives in x at the fixed time t:
 
-u(x ± a) = u ± a ∂u/∂x + (a²/2) ∂²u/∂x² ± (a³/6) ∂³u/∂x³ + (a⁴/24) ∂⁴u/∂x⁴ + ⋯.
+u(x ± a) = u ± a u′ + (a²/2) u″ ± (a³/6) u‴ + (a⁴/24) u⁗ + ⋯.
 
 Adding the two expansions cancels the odd terms:
 
@@ -163,7 +163,7 @@ That is, "the real speed of sound is equal to the product of the speed that the 
 
 c = √(γ P/ρ).  {#eq:laplace-sound}
 
-What carries over is the factor √γ, exactly. What was reinterpreted is the heat. Laplace's caloric was a fluid, part of it "latente", that compression squeezed out of the air; in the modern account the work done in compressing the gas raises its internal energy, and a compression too fast for heat to leave follows the adiabatic law P ρ^{−γ} = const, for which dP/dρ = γP/ρ in {{ref:eq:fluid-speed}}. Laplace took γ = 3/2 from Delaroche and Bérard's measurements of the heat given out by air at two pressures, multiplied Newton's 282.42 m/s at 6 °C by √(3/2), and printed 345.35 m/s against the Academicians' 337.18; turning the argument round, he found that the measured speed implies γ = 1.4254, and suggested that the speed of sound might be the most precise way to measure γ.[@laplace1816vitesse, 240–241] The product of his two printed factors is 345.89 m/s, so the printed 345.35 carries a slip of 0.54 m/s; his conclusion stands either way.
+What carries over is the factor √γ, exactly. What was reinterpreted is the heat. Laplace's caloric was a fluid, part of it "latente", that compression squeezed out of the air; in the modern account the work done in compressing the gas raises its internal energy, and a compression too fast for heat to leave follows the adiabatic law $P ρ^{−γ}$ = const, for which dP/dρ = γP/ρ in {{ref:eq:fluid-speed}}. Laplace took γ = 3/2 from Delaroche and Bérard's measurements of the heat given out by air at two pressures, multiplied Newton's 282.42 m/s at 6 °C by √(3/2), and printed 345.35 m/s against the Academicians' 337.18; turning the argument round, he found that the measured speed implies γ = 1.4254, and suggested that the speed of sound might be the most precise way to measure γ.[@laplace1816vitesse, 240–241] The product of his two printed factors is 345.89 m/s, so the printed 345.35 carries a slip of 0.54 m/s; his conclusion stands either way.
 
 The comparison can now be made with numbers of known uncertainty. The cannon shots of G. Moll and A. van Beek{{index:Moll, G.}}{{index:Beek, A. van}} in Holland, fired in both directions on 27 and 28 June 1823, gave 332.05 m/s for dry air at 0 °C; their two nights differed by 0.66 m/s, which makes the standard error of the mean of the two 0.33 m/s, with a single degree of freedom.[@moll1824velocity] {{experiment:moll1823-cannon}} An interferometer of 1942 gave 331.44 ± 0.05 m/s.[@hardy1942velocity] {{experiment:hardy1942-interferometer}} With the standard atmosphere, P = 101 325 Pa exactly, and the density of dry air at 0 °C, 1.2929 kg/m³,[@weast1980crc] Newton's isothermal √(P/ρ) is 279.947 m/s. Laplace's √γ with Delaroche and Bérard's γ = 1.4954 gives 342.338 m/s, and with Gay-Lussac and Welter's later γ = 1.3748, 328.243 m/s; the kinetic theory of a gas of rigid two-atom molecules, which {{ref:ch:21}} derives, gives γ = 7/5 and 331.24 ± 0.34 m/s, the range allowing 10⁻³ of the speed for what that model leaves out. {{ref:fig:air}} and the table set them side by side.
 
@@ -178,7 +178,7 @@ The separations are statistical, in the measurement's standard uncertainty at th
 
 ::: figure air
 {{svg:ch14.sound_in_air}}
-The speed of sound in dry air at 0 °C as four theories predict it (pink dots) and as two measurements found it (blue dots, the band three standard uncertainties either side). Newton's isothermal speed lies 52 m/s low; Laplace's correction with the ratios of specific heats of 1816 and of 1823 overshoots and undershoots; γ = 7/5 lands within the measurements' bands. The predictions use the standard atmosphere and the density 1.2929 kg/m³.
+The speed of sound in dry air at 0 °C as four theories predict it (pink dots) and as two measurements found it (blue dots, the band three standard uncertainties either side). Newton's isothermal speed lies 52 m/s low; Laplace's correction with Delaroche and Bérard's ratio of specific heats overshoots, and with Gay-Lussac and Welter's later one undershoots; γ = 7/5 lands within the measurements' bands. The predictions use the standard atmosphere and the density 1.2929 kg/m³.
 :::
 
 ::: sim
@@ -197,17 +197,17 @@ so the slinky hangs to the length Mg/(2k), stretched most at the top, where it h
 
 At t = 0 the top is let go. The equation of motion of the piece at ξ is M ∂²x/∂t² = k ∂²x/∂ξ² + M g, a wave equation in the mass coordinate with the crossing time τ = √(M/k), driven by the uniform pull. Its linear solution, with the top's tension set to zero, would compress the slinky behind the front, and the ideal slinky cannot be compressed: the turns come together and stay together. Calkin{{index:Calkin, M. G.}} modelled the fall in 1993 by a collapse front at $ξ_c$(t), behind which the turns are pressed together into a lump, and ahead of which the slinky is as it hung.[Calkin (1993), as described in @cross2012slinky, 4–7] Ahead of the front nothing has changed: each piece has the hanging tension above and below it and its weight, which balance, so it stays at rest. The lump holds the mass M $ξ_c$ and, having no length, sits where the front is, at X($ξ_c$). Its velocity is
 
-v = dX($ξ_c$)/dt = (Mg/k)(1 − $ξ_c$) dξ_c/dt.
+v = dX(ξ_c)/dt = (Mg/k)(1 − ξ_c) dξ_c/dt.
 
 The only force on the slinky from outside, once the top is let go, is its weight Mg, so the slinky's momentum at time t is Mg t, and all of it is the lump's: M $ξ_c$ v = Mg t. Substituting v,
 
-$ξ_c$ (1 − $ξ_c$) dξ_c/dt = (k/M) t,
+ξ_c (1 − ξ_c) dξ_c/dt = (k/M) t,
 
 and integrating from the release, when $ξ_c$ = 0,
 
 ξ_c² (1 − 2ξ_c/3) = (k/M) t².  {#eq:front}
 
-The front reaches the bottom when $ξ_c$ = 1, at 1/3 = (k/M) t_c², so the bottom waits
+The front reaches the bottom when $ξ_c$ = 1, at 1/3 = (k/M) $t_c^2$, so the bottom waits
 
 t_c = √(M/(3k)).  {#eq:collapse}
 

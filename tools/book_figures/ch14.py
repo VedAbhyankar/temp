@@ -240,7 +240,7 @@ def slinky_verdict():
         if x is not None:
             ink = "truth" if y > 1 else "ink-2"
             body.append(dots(frame, [(x, y)], ink, 4.0))
-            body.append(text(frame.x(x) + 8, frame.y(y) + 4, number(x, 4), "start", "ink-2", 10))
+            body.append(text(frame.x(x) + 8, frame.y(y) + 4, f"{x:.4f}", "start", "ink-2", 10))
     body.append(text(frame.x(value) + 10, frame.y(3.5) - 8, f"{value} ± {sigma}", "start", "ink-2", 10))
     return svg(560, 210, "The falling slinky's wait, predicted and filmed", "".join(body))
 
