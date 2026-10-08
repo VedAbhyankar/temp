@@ -83,8 +83,8 @@ class GridRounding:
             raise ValueError(f"S = {courant} on {axes} axes is past 1/sqrt({axes}) (A11.36)")
         self.past_limit = against > 0  # A11.36 bent: the radius is infinite
         self.at_limit = against == 0  # S sqrt(d) = 1 exactly
-        root, gap = courant_bounds(courant, axes)
-        gap = max(gap, TINY)  # past the limit the gap is negative and kappa is unused  # S sqrt(d) up, 1 - S^2 d down, exact sign
+        root, gap = courant_bounds(courant, axes)  # S sqrt(d) up, 1 - S^2 d down, exact sign
+        gap = max(gap, TINY)  # A11.36 bent: past the limit the gap is negative, kappa unused
         self.half = _up(1.0 + 2.0 * root)  # a lone half-step's norm, at most 1 + 2 S sqrt(d)
         # A11.39: kappa = sqrt((1 + r)/(1 - r)) = (1 + r)/sqrt(1 - r^2), r = S sqrt(d); its
         # divisor comes from the exact gap 1 - S^2 d, positive for every S below the limit.
