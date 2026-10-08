@@ -16,7 +16,7 @@ E(x, t) = E₀ cos(k k̂ · x − ω t),  {#eq:plane-wave}
 
 with ω the angular frequency and k the wavenumber. A *wavefront* is a surface on which the phase k k̂ · x − ω t has one value at one moment: here a plane at right angles to k̂, moving along it at the phase speed ω/k. A *ray* is a line along which the wavefronts advance, here a straight line along k̂. The field carries amplitude and phase at every point; the wavefront keeps only where one phase stands; the ray keeps only the direction of travel. Yellow light of vacuum wavelength 589.3 nm in N-BK7 glass shows the three at their sizes: the field rises and falls 5.087 × 10¹⁴ times a second, the wavefronts of equal phase stand 388.5 nm apart, and the ray is a line with no length scale at all.
 
-In empty space the wave equation, {{ref:eq:19/wave-equation}}, sets the phase speed at c = 1/√(μ₀ ε₀). In a medium whose charges answer the field in proportion to it, the electric constant ε₀ is replaced by ε₀ ε_r, with ε_r the medium's relative permittivity, and the same two curls give a wave at
+In empty space Maxwell's laws give a wave, {{ref:eq:19/wave-equation}}, whose phase speed is c = 1/√(μ₀ ε₀). In a medium whose charges answer the field in proportion to it, the electric constant ε₀ is replaced by ε₀ ε_r, with ε_r the medium's relative permittivity, and the same two curls give a wave at
 
 v = c/n,  n = √(ε_r μ_r),  {#eq:index}
 
@@ -133,7 +133,7 @@ The result signifies that the sine law is a property of quickest paths in genera
 
 ::: figure least-time
 {{svg:ch20.least_time}}
-The quickest path from the lifeguard to the swimmer bends at the waterline, where the sines stand as the speeds. Left: the beach in metres, the path of least time (blue) through the crossing the bisection finds, and the straight line (dashed). Right: the time of the path through each crossing x, worked in the engine's arithmetic; it is least, 10.0112 s, at 27.6212 m (pink), and the straight line's crossing at 20 m costs 11.1117 s (grey).
+The quickest path from the lifeguard to the swimmer bends at the waterline, where the sines stand as the speeds. Left: the beach in metres, the path of least time (blue) through the crossing the bisection finds, and the straight line (dashed). Right: the time of the path through each crossing x, worked in interval arithmetic; it is least, 10.0112 s, at 27.6212 m (pink), and the straight line's crossing at 20 m costs 11.1117 s (grey).
 :::
 
 ::: sim
@@ -223,7 +223,7 @@ Young's earlier lecture had already turned Newton's measurements of thin plates 
 
 ::: figure two-slits
 {{svg:ch20.two_slits}}
-Two slits 0.2 mm apart and 10 μm wide, lit by Young's yellow, 576.58 nm, make fringes 2.8829 mm apart on a screen 1 m away, under the envelope of one slit's pattern. The blue line is the engine's equation {{num:eq:grating}} for N = 2, the intensity over its central value; the pink dashed line is one slit's sinc² envelope. A ray model puts two strips of light 10 μm wide at ±0.1 mm and darkness elsewhere.
+Two slits 0.2 mm apart and 10 μm wide, lit by Young's yellow, 576.58 nm, make fringes 2.8829 mm apart on a screen 1 m away, under the envelope of one slit's pattern. The blue line is equation {{num:eq:grating}} for N = 2, the intensity over its central value; the pink dashed line is one slit's sinc² envelope. A ray model puts two strips of light 10 μm wide at ±0.1 mm and darkness elsewhere.
 :::
 
 Slits of width a multiply the pattern by one slit's own, and N slits a distance d apart give the sum of N phasors in a geometric series:
@@ -249,7 +249,7 @@ Newton's proportion D : r = r : t is t = r²/D. The exact gap under a sphere of 
 
 t = R − √(R² − r²) = r²/(2R) + r⁴/(8R³) + …,  {#eq:gap}
 
-and the first term is Newton's; the next is t/(2R) of it, 3.1 × 10⁻⁷ for his fifth ring. The engine's exact gap for R = 91 inches and r = 8/79 inch is 1.43116 × 10⁻⁶ m, 5.63449 × 10⁻⁵ inch, Newton's 32/567931 to the six figures printed.
+and the first term is Newton's; the next is t/(2R) of it, 3.1 × 10⁻⁷ for his fifth ring. The exact gap for R = 91 inches and r = 8/79 inch is 1.43116 × 10⁻⁶ m, 5.63449 × 10⁻⁵ inch, Newton's 32/567931 to the six figures printed.
 
 Newton repeated the measure with a second lens of focus 168½ inches, a sphere of 184 inches, its fifth dark ring 121/600 inch across on the upper glass and 1222/6000 between the glasses, and printed the gap as 5/88850 inch. His own proportion with those figures gives (611/6000)²/184 = 5.63589 × 10⁻⁵ inch, 5/88717: the printed figure is 0.15 per cent smaller, an arithmetical slip or a figure the text does not give. His eye looked at the rings at about four degrees from the perpendicular, and he reduced both gaps "in the Proportion of the Radius to the Secant of four Degrees, that is, of 10000 to 10024", to 1/88952 and 1/89063, "or (to use the nearest round Number) the 1/89000th Part of an Inch". Then: "half this Thickness multiplied by the Progression, 1, 3, 5, 7, 9, 11, &c. gives the Thicknesses of the Air at the most luminous Parts of all the brightest Rings, viz. 1/178000, 3/178000, 5/178000, 7/178000, &c."[@newton1730opticks, bk. II, pt. I, obs. 6]
 
