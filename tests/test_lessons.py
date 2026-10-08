@@ -286,43 +286,6 @@ def test_picking_a_section_scrolls_the_lesson_to_it(window):
     assert listed_presets(window) == [p.name for p in presets.ALL if p.tier == tier_of(note)]
 
 
-@pytest.mark.parametrize("key", LINKED)
-def test_every_preset_a_lesson_links_to_builds_and_a_click_on_its_link_loads_that_very_scene(
-    shared, key
-):
-    # One run per preset: the preset is built once, for the comparison, and it is the scene
-    # the link's click must load beside the lesson. Each click opens its own lesson, so the
-    # shared window needs no reset.
-    window = shared
-    preset = presets.find_preset(key)  # exists
-    window.open_lesson(preset.tier)  # the lesson whose notes link it
-    lesson = window.lesson_text.toPlainText()
-    before = window.scene
-
-    scrolled = click_link(window.lesson_text, key)
-
-    built = presets.load(preset)
-    assert (
-        built.objects()
-        or built.systems()
-        or built.lagrangian_systems()
-        or built.gases()
-        or built.strings()
-    ) and built.stop is not None  # builds a scene with something in it and a stop
-    assert window.scene is not before and shows_the_presets_scene(window, preset, built)
-    assert window.lesson_presets.currentItem().text() == preset.name
-    assert window.explainer.browser.toPlainText().startswith(as_read(preset.name))
-    assert window.lesson_text.source().isEmpty()  # the browser did not navigate
-    assert window.lesson_text.toPlainText() == lesson
-    assert window.lesson_text.verticalScrollBar().value() == scrolled  # the lesson keeps its place
-
-
-def as_read(name):
-    """A preset's name as the reader prints it: t_c is set as t with a lowered c, so its text
-    holds no underscore (the heading is `## name`, set by viz.markdown_page with this pattern)."""
-    return markdown_page._SUBSCRIPT.sub(r"\1\2", name)
-
-
 # --- the previews' cost ----------------------------------------------------------------------
 # Each preset's preview runs its scene to its stop for the graphs' time axis. Most take under a
 # few seconds; these take 20 s of CPU or more, measured on 2026-10-07 (the seconds, longest
@@ -412,6 +375,46 @@ def test_every_linked_preset_previews_without_error(previewing, key):
     previewing.load_preset(key)  # builds the scene and runs it to its stop for the time axis
     assert previewing.preset is presets.find_preset(key)
     assert previewing.horizon > 0
+
+
+@pytest.mark.parametrize(
+    "key",
+    FAST_PREVIEWS + [pytest.param(key, marks=pytest.mark.slow) for key in SHARD_OF_SLOW_PREVIEWS],
+)
+def test_every_preset_a_lesson_links_to_builds_and_a_click_on_its_link_loads_that_very_scene(
+    shared, key
+):
+    # One run per preset: the preset is built once, for the comparison, and it is the scene
+    # the link's click must load beside the lesson. Each click opens its own lesson, so the
+    # shared window needs no reset.
+    window = shared
+    preset = presets.find_preset(key)  # exists
+    window.open_lesson(preset.tier)  # the lesson whose notes link it
+    lesson = window.lesson_text.toPlainText()
+    before = window.scene
+
+    scrolled = click_link(window.lesson_text, key)
+
+    built = presets.load(preset)
+    assert (
+        built.objects()
+        or built.systems()
+        or built.lagrangian_systems()
+        or built.gases()
+        or built.strings()
+    ) and built.stop is not None  # builds a scene with something in it and a stop
+    assert window.scene is not before and shows_the_presets_scene(window, preset, built)
+    assert window.lesson_presets.currentItem().text() == preset.name
+    assert window.explainer.browser.toPlainText().startswith(as_read(preset.name))
+    assert window.lesson_text.source().isEmpty()  # the browser did not navigate
+    assert window.lesson_text.toPlainText() == lesson
+    assert window.lesson_text.verticalScrollBar().value() == scrolled  # the lesson keeps its place
+
+
+def as_read(name):
+    """A preset's name as the reader prints it: t_c is set as t with a lowered c, so its text
+    holds no underscore (the heading is `## name`, set by viz.markdown_page with this pattern)."""
+    return markdown_page._SUBSCRIPT.sub(r"\1\2", name)
 
 
 def test_a_linked_scene_runs_to_its_stop_its_events_validated_its_explainer_following(window):
