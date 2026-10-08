@@ -35,9 +35,13 @@ from engine.tier5_gravitation.units import EARTH_RADIUS
 from engine.tier6_rotation.units import RADIAN_PER_SECOND
 from simulation import presets, readings
 from simulation.presets import tier7
+from simulation.presets.universes import UNIVERSE_PRESETS
 from simulation.scene import Scene, ValidationError
 
 TIER7 = [preset for preset in presets.ALL if preset.tier == 7]
+# The alternate universes of Tier 7 write their explainers with ### headings and no emphasis
+# markers; tests/test_universes_presets.py checks their sections and their code.
+OWN = [preset for preset in TIER7 if preset not in UNIVERSE_PRESETS]
 ACCEPTANCE = (
     "BALL_BOUNCES_BACK",
     "BALL_BOUNCES_LOWER",
@@ -46,20 +50,15 @@ ACCEPTANCE = (
     "THREE_BOX_STACK",
 )
 SECTIONS = (
-    "**The question.**",
-    "**The calculator's answer.**",
-    "**In the scene.**",
-    "**Look.**",
-    "**What it shows.**",
-    "**Try.**",
-    "**Build it yourself.**",
-    "**Sources.**",
+    "### The question",
+    "### The calculator's answer",
+    "### In the scene",
+    "### Look",
+    "### What it shows",
+    "### Try",
+    "### Build it yourself",
+    "### Sources",
 )
-HEADINGS = tuple(
-    f"### {name}"
-    for name in ("The question", "The calculator's answer", "In the scene", "Look",
-                 "What it shows", "Try", "Build it yourself", "Sources")
-)  # fmt: skip
 RADIUS = 0.1  # the ball's, m: its centre is 0.1 m above its lowest point
 
 
@@ -119,13 +118,12 @@ def test_every_preset_is_built_by_the_scenes_public_calls_alone(preset):
         assert not (isinstance(node, ast.Attribute) and node.attr == "particle")
 
 
-@pytest.mark.parametrize("preset", TIER7, ids=lambda preset: preset.key)
+@pytest.mark.parametrize("preset", OWN, ids=lambda preset: preset.key)
 def test_every_explainer_has_its_sections_and_its_code_builds_the_same_scene(preset):
     text = preset.explainer
-    sections = SECTIONS if text.startswith("**") else HEADINGS  # the older style, or "### "
-    positions = [text.find(section) for section in sections]
+    positions = [text.find(section) for section in SECTIONS]
     assert all(p >= 0 for p in positions) and positions == sorted(positions), preset.key
-    assert re.search(r"^(\*t|At t) = [0-9.]+", text, re.MULTILINE), preset.key
+    assert re.search(r"^(?:At|From) t = [0-9.]+", text, re.MULTILINE), preset.key
     [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
     by_hand = Scene()
     exec(code, {**vars(sys.modules[preset.build.__module__]), "scene": by_hand})

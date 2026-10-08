@@ -20,6 +20,7 @@ from engine.tier7_collision import declared as tier7
 from engine.tier7_collision.impulse import inverse_effective_mass as point_inverse_mass
 from engine.tier7_collision.impulse import lever_arm
 from engine.tier7_collision.rounding import bound, mul_up, spread, sum_up, up
+from engine.tier8_constraints import within as within_step
 from engine.tier8_constraints.friction import STICKS
 from engine.tier8_constraints.rows import FRICTION, JOINT, NORMAL, ROPE, arm, coefficients
 from engine.tier8_constraints.rows import inverse_effective_mass, kicks
@@ -29,16 +30,32 @@ ESTIMATED = "a constraint solved by passes, its ranges estimated"
 STICK_SLIP = "a sticking point broke loose within the step"
 
 
-def estimated(bodies, rows, units, pattern, entries, state, rates, dt, lagged):
-    """The widths to declare on each velocity and the size its change can reach, and the
-    reasons, in words (A8.8)."""
+def estimated(bodies, rows, units, pattern, entries, state, rates, dt, lagged, turned=None,
+              start=None):  # fmt: skip
+    """The widths to declare on each velocity and the size its change can reach, the turned
+    parts it leaves for the next step, and the reasons, in words (A8.8).
+
+    start: body index -> (v, omega) when the step began, for each row's turn within the step.
+
+    turned: (parts, floor) from the last solve (A8.8): each part a list over the entries, a
+    piece of each velocity's error that is that vector times one number in [-1, 1], carried
+    through the solve as the vector and not component by component; floor, the widths that
+    solve declared, which each range must still hold. Derivation: docs/tier_notes/tier8.md,
+    "Why the joints' ranges grew".
+    """
     size = len(entries)
     radii = [r for _, _, _, r in entries]
+    turned = _within(turned, radii)
+    rest = _rest(radii, turned)
     lag = tier7._lag(rates, entries, dt) if lagged else [0.0] * size
     needed = [j for j in range(size) if radii[j] > 0.0 or lag[j] > 0.0]
     columns = derivative(rows, units, pattern, entries, needed)
     growth = 1.0 + 16.0 * (len(pattern) + 1) * size * ROUNDING  # the floats' own rounding
-    carried = [up(growth * sum(abs(columns[j][i]) * radii[j] for j in needed)) for i in range(size)]
+    carried = [
+        up(growth * (sum(abs(columns[j][i]) * rest[j] for j in needed)
+                     + sum(abs(sum(columns[j][i] * part[j] for j in needed)) for part in turned)))
+        for i in range(size)
+    ]  # fmt: skip
     behind = [
         up(growth * sum(abs(columns[j][i] - (1.0 if i == j else 0.0)) * lag[j] for j in needed))
         for i in range(size)
@@ -46,8 +63,6 @@ def estimated(bodies, rows, units, pattern, entries, state, rates, dt, lagged):
     residual = unfinished(rows, entries)
     extra = [[] for _ in range(size)]
     reasons = [ESTIMATED]
-    for i, part in enumerate(geometric(rows, bodies, entries, state, rates, dt, lagged)):
-        extra[i].append(part)
     for row in rows:
         kick = kicks(row, entries)
         for i, part in enumerate(_coefficient(row, kick)):
@@ -57,10 +72,57 @@ def estimated(bodies, rows, units, pattern, entries, state, rates, dt, lagged):
             reasons += [] if STICK_SLIP in reasons else [STICK_SLIP]
             for i, part in enumerate(broke):
                 extra[i].append(part)
-    widths = [sum_up([carried[i], behind[i], residual[i]] + extra[i]) for i in range(size)]
+    others = [[carried[i], behind[i], residual[i]] + extra[i] for i in range(size)]
+    reach_geometric, parts = _with_turn(rows, bodies, entries, state, rates, dt, lagged, start,
+                                        others)  # fmt: skip
+    widths = [sum_up(others[i] + [reach_geometric[i]]) for i in range(size)]
     changes = tier7._changes(state, bodies, entries)
     reach = [sum_up([bound(changes[i]), widths[i]]) for i in range(size)]
-    return widths, reach, reasons
+    return widths, reach, (parts if not lagged else []), reasons
+
+
+def _with_turn(rows, bodies, entries, state, rates, dt, lagged, start, others):
+    """geometric's reach and turned parts, with each row's turn within the step (A8.8).
+
+    The turn needs each velocity's whole change, which its own part widens. A width `own`
+    is assumed for that part, and the part found is taken when it lies within it.
+    """
+    size = len(entries)
+    found = geometric(rows, bodies, entries, state, rates, dt, lagged)
+    if start is None or any(k not in start for k, _, _, _ in entries):
+        return found  # a solve called alone, with no step around it
+    plain = found[0]
+    own = [0.0] * size
+    for _ in range(8):
+        assumed = [sum_up(others[i] + [plain[i], own[i]]) for i in range(size)]
+        moving = within_step.motions(entries, state, start, assumed)
+        turns = {id(row): within_step.turned_coefficients(row, bodies, moving, dt.upper)
+                 for row in rows}  # fmt: skip
+        found = geometric(rows, bodies, entries, state, rates, dt, lagged, turns)
+        if all(f <= p + o for f, p, o in zip(found[0], plain, own)):  # A8.8: within the width
+            return found
+        own = [2.0 * max(f - p, 0.0) for f, p in zip(found[0], plain)]
+    raise ValueError("a row's turn within the step did not settle (A8.8)")
+
+
+def _within(turned, radii):
+    """The turned parts the ranges still hold (A8.8). Between two solves a velocity's error is
+    carried unchanged and its range only widens, so each range is at least the width the last
+    solve declared. A range narrower than that has been set by an edit or another law since,
+    and the parts are not used."""
+    if not turned:
+        return []
+    parts, floor = turned
+    if len(floor) != len(radii) or any(r < f for r, f in zip(radii, floor)):
+        return []
+    return parts
+
+
+def _rest(radii, turned):
+    """Each range less the turned parts' sizes on it, rounded up: what is carried component by
+    component (A8.8)."""
+    return [up(max(r - sum(abs(part[i]) for part in turned), 0.0)) if turned else r
+            for i, r in enumerate(radii)]  # fmt: skip
 
 
 def derivative(rows, units, pattern, entries, needed):
@@ -170,7 +232,7 @@ def _system(rows, entries):
     return active, effective, c, matrix
 
 
-def geometric(rows, bodies, entries, state, rates, dt, lagged):
+def geometric(rows, bodies, entries, state, rates, dt, lagged, turns=None):
     """How far the velocities after the solve can reach over the geometries the ranges allow
     (A8.8), to first order in the geometry's spread.
 
@@ -182,6 +244,9 @@ def geometric(rows, bodies, entries, state, rates, dt, lagged):
     part no row holds (a sideways push where nothing grips) remains. The second is each row's
     rate over its ranged direction at the velocities after. Where A has no inverse, each
     row's spread is declared whole, as though no other row took any of it back.
+
+    turns: id(row) -> (mean, end), the row's turn within the step (within.py): the impulse
+    acts over the mean turn, and the rate is kept at the step's end (A8.8).
     """
     size = len(entries)
     pushes = [0.0] * size  # sum over rows of |M^-1 dJ^T z|, each velocity's reach
@@ -191,8 +256,10 @@ def geometric(rows, bodies, entries, state, rates, dt, lagged):
     after = [a + r for a, (_, _, _, r) in zip(after, entries)]
     for row in rows:
         d, rn_a, rn_b, _ = wide(row, bodies, rates, dt, lagged)
+        mean, end = (turns or {}).get(id(row), ({}, {}))
         rate_reach = 0.0
         for index, (k, axis, im, _) in enumerate(entries):
+            rate_reach += end.get((k, axis), 0.0) * after[index]  # A8.8: the row at the end
             for body, sign, rn_w, rn in ((row.b, 1.0, rn_b, row.rn_b),
                                          (row.a, -1.0, rn_a, row.rn_a)):  # fmt: skip
                 if body != k:
@@ -204,15 +271,19 @@ def geometric(rows, bodies, entries, state, rates, dt, lagged):
                 if row.impulse.value != 0.0:
                     pushes[index] += mul_up(abs(row.impulse.value), im.value, reach)
         rates_wide.append((row, up(rate_reach)))
+        if mean:  # A8.8: the impulse, and its change by the rate's reach, over its mean turn
+            impulse = sum_up([abs(row.impulse.value), up(rate_reach / row.k.lower)])
+            for index, (k, axis, im, _) in enumerate(entries):
+                pushes[index] += mul_up(impulse, im.value, mean.get((k, axis), 0.0))
     active, effective, c, matrix = _system(rows, entries)
     if not active:
-        return [up(p) for p in pushes]
+        return [up(p) for p in pushes], []
     columns = _solve_many(matrix, [[c[id(row)][j] for row in active] for j in range(size)])
     if columns is None:  # rows that repeat one another (two points and their friction)
         matrix = _regularised(matrix)
         columns = _solve_many(matrix, [[c[id(row)][j] for row in active] for j in range(size)])
     if columns is None:  # A singular: no row takes any of it back
-        return [up(p) for p in pushes]
+        return [up(p) for p in pushes], []
     found = []
     for i in range(size):
         total = 0.0
@@ -222,15 +293,20 @@ def geometric(rows, bodies, entries, state, rates, dt, lagged):
         found.append(total)
     reach = {id(row): r for row, r in rates_wide}
     units = _solve_many(matrix, [[1.0 if q is p else 0.0 for q in active] for p in active])
+    turned = []  # each joint row's part: M^-1 J^T A^-1 e_p times its reach, a vector (A8.8)
     if units is not None:  # |M^-1 J^T A^-1| times each acting row's reach
         for p, column in zip(active, units):
             if reach[id(p)] == 0.0:
                 continue
+            shares = [sum(effective[id(row)][i] * x for row, x in zip(active, column))
+                      for i in range(size)]  # fmt: skip
             for i in range(size):
-                share = abs(sum(effective[id(row)][i] * x for row, x in zip(active, column)))
-                found[i] += share * reach[id(p)]
+                found[i] += abs(shares[i]) * reach[id(p)]
+            if p.kind in (JOINT, ROPE):
+                turned.append([share * reach[id(p)] for share in shares])
     growth = 1.0 + 64.0 * (len(active) + size + 1) ** 3 * ROUNDING  # the floats' own rounding
-    return [up(value * growth) for value in found]
+    turned = [[value * (1.0 + 2.0**-45) for value in part] for part in turned]  # within found
+    return [up(value * growth) for value in found], turned
 
 
 def _regularised(matrix):
@@ -352,7 +428,9 @@ def record(found, bodies, moving, entries, state, widths, start, dt):
 
     The constraint's force acts through the step, so the step's error is half its whole change
     of velocity times the step, |v_after - v_start| dt / 2, less what the step declared,
-    |a| dt^2 / 2 on each axis.
+    |a| dt^2 / 2 on each axis. Euler's step widened the place by that bound's upper end
+    (Quantity.widened_by), (|a| + a_r) dt^2 / 2, at least zero. Its lower end, |a| - a_r,
+    falls below zero where a's range holds zero, and subtracting it would add to the widening.
     """
     for k in moving:
         at = [index for index, d in enumerate(entries) if d[0] == k]
@@ -367,14 +445,19 @@ def record(found, bodies, moving, entries, state, widths, start, dt):
         places = []
         for axis in range(2):
             change = bound(v_after[axis] - v0[axis])
-            stated = 0.5 * abs(body.a[axis]).lower * dt.lower * dt.lower
+            stated = _declared(body.a[axis], dt)  # A8.8: what Euler's step widened it by
             places.append(
                 Quantity(_beyond(mul_up(0.5, change, step), stated), v.dimension * dt.dimension)
             )
         change = bound(omega_after - omega0)
-        stated = 0.5 * abs(body.alpha).lower * dt.lower * dt.lower
+        stated = _declared(body.alpha, dt)  # A8.8: what Euler's turn widened it by
         turn = Quantity(_beyond(mul_up(0.5, change, step), stated), (omega * dt).dimension)
         found.widening[k] = (Vector(*places), turn)
+
+
+def _declared(a, dt):
+    """What Euler's step added to a range, 1/2 |a| dt^2 at its upper end (A1.7), rounded down."""
+    return 0.5 * bound(a) * dt.lower * dt.lower * (1.0 - 2.0**-50)
 
 
 def _beyond(needed, stated):

@@ -1,5 +1,5 @@
 """Tier 13b: a light clock ticks every γ 2L/c, its flash at c in the frame where it moves, and a
-clock whose mirrors are not across its motion is refused (A13.28)."""
+clock whose mirrors lie along its motion, contracted, ticks with one across (A13.28)."""
 
 import pytest
 
@@ -46,9 +46,22 @@ def test_the_moving_clocks_flash_runs_at_c_and_meets_each_mirror():
     assert all(abs(q.value) < 1e-12 for q in back.components)
 
 
-def test_a_clock_whose_mirrors_lie_along_its_motion_is_refused_and_an_undecided_count_raises():
-    with pytest.raises(ValueError, match="A13.28"):
-        LightClock(ORIGIN, Vector2(decimal("1", METRE), 0.0 * METRE), along("0.6"))
+def test_a_clock_whose_mirrors_lie_along_its_motion_ticks_with_one_across_and_an_undecided_count_raises():
+    """A13.28 re-opened: mirrors 1 m apart at rest lie 0.8 m apart along a motion at 0.6 c, and
+    the clock ticks every γ 2L0/c = 8.33910 ns, as the clock across; the flash meets each mirror."""
+    contracted = LightClock(ORIGIN, Vector2(decimal("0.8", METRE), 0.0 * METRE), along("0.6"))
+    across = LightClock(ORIGIN, ACROSS, along("0.6"))
+    assert contracted.tick.lower <= 2.5 / 299792458 <= contracted.tick.upper
+    assert abs(contracted.proper_length.value - 1.0) < 1e-14
+    assert abs((contracted.out / contracted.back).value - 4.0) < 1e-12  # (c + v)/(c - v)
+    rigid = LightClock(ORIGIN, Vector2(decimal("1", METRE), 0.0 * METRE), along("0.6"))
+    assert abs((rigid.tick / across.tick).value - 1.25) < 1e-14  # γ: an uncontracted arm lags
+    for share in ("0.1", "0.7", "1.3"):
+        t = decimal(share, DIMENSIONLESS) * contracted.tick
+        speed = contracted.flash_velocity(t).magnitude()
+        assert speed.lower <= C.value <= speed.upper
+    gap = contracted.flash(contracted.out) - contracted.mirrors(contracted.out)[1]
+    assert all(abs(q.value) < 1e-12 for q in gap.components)
     clock = LightClock(ORIGIN, ACROSS, along("0"))
     with pytest.raises(IndeterminateError):
         clock.ticks(clock.tick)

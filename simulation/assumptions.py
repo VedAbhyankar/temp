@@ -257,6 +257,41 @@ ASSUMPTIONS = (
             "_names_the_bend",
         ],
     ),
+    Assumption(
+        "A0.46",
+        "A clock register counts whole ticks",
+        "A scene may keep its time as an embedded computer did: a count of ticks times the tick "
+        "as a register holds it (A0.44). The scene's clock stays exact; the register's time and "
+        "its lag behind the clock, n times the tick less its cut, are readings. The count is "
+        "the time over the tick, and a time that is no whole number of ticks is refused.",
+        [
+            "simulation.history.HistoryMixin.register_ticks",
+            "simulation.history.HistoryMixin.register_time",
+            "simulation.history.HistoryMixin.register_lag",
+        ],
+        [
+            "tests/test_tier0_history.py::test_the_patriot_clock_after_100_hours_lags_0_3433_seconds",
+            "tests/test_tier0_history.py::test_a_register_refuses_a_time_that_is_no_whole_number"
+            "_of_ticks",
+        ],
+    ),
+    Assumption(
+        "A0.47",
+        "A body on a rate law moves by its law alone",
+        "A body whose velocity is k x lives on a line and is stepped with the rest, on the one "
+        "clock, and checked each step against x0 e^(k t). It takes no given velocity or "
+        "acceleration, scheduled or set, and no watch: its law gives both, and its calculator "
+        "has no closed-form roots.",
+        [
+            "simulation.history.HistoryMixin.add_rate_object",
+            "simulation.history.HistoryMixin._refuse_rate_body",
+            f"{_SCENE}._phase",
+        ],
+        [
+            "tests/test_tier0_history.py::test_a_scene_runs_sagredos_rule_and_checks_it_against"
+            "_the_exponential",
+        ],
+    ),
 )
 
 _READINGS = "simulation.readings"
@@ -348,6 +383,48 @@ TIER1_ASSUMPTIONS = (
         "line scene, Tier 0's, has none.",
         [f"{_READINGS}.relative"],
         [f"{_PLANE}test_a_boat_seen_from_a_float_drifting_with_the_current_moves_straight_across"],
+    ),
+    Assumption(
+        "A1.25",
+        "A prescribed path is read at the scene's clock",
+        "A body on a prescribed path is placed by the engine's closed form at the scene's time; "
+        "no integrator steps it, so it carries no declared error, and the readings split its "
+        "acceleration along T and N and about its pole, in a scene of two or three axes.",
+        ["simulation.prescribed.PrescribedMixin.add_path", "simulation.prescribed.rows"],
+        [
+            "tests/test_simulation_paths.py::test_a_path_is_read_at_the_scenes_clock_and_split",
+            "tests/test_simulation_paths.py::test_a_path_needs_a_plane_or_a_solid_scene_of_its"
+            "_own_axes",
+        ],
+    ),
+    Assumption(
+        "A1.26",
+        "A vector's length is Euclid's norm",
+        "Every length the scene reads of a vector, a speed, a force's size, the kinetic energy "
+        "½ m |v|², is Euclid's, √(v · v): the norm that comes from the dot product, and the one "
+        "a rotation leaves unchanged. Distances between places are A1.3's metric, a rule of "
+        "its own. A bend may change the norm to manhattan or chebyshev (the max norm), at any "
+        "moment (A0.43); the dot product and the cross product, and with them every force, "
+        "every motion and the bound on a planet's turning left out, stay Euclid's, so the "
+        "work F · v dt no longer adds up to the kinetic energy and energy is withdrawn where a "
+        "velocity turns. Rigid and static bodies, charges, Einstein's mechanics and the "
+        "systems read their speeds by Euclid's norm alone, and refuse a bent one.",
+        [
+            f"{_SCENE}.set_norm",
+            f"{_SCENE}._norm_refuses",
+            "simulation.bends._norm_admits",
+            "simulation.bends._norm_withholds",
+            f"{_READINGS}.figure",
+            f"{_READINGS}.snapshot",
+            "engine.tier3_energy.energy.kinetic",
+        ],
+        [
+            "tests/test_simulation_norm.py::test_the_norm_is_a_scene_choice_apart_from_the_metric",
+            "tests/test_simulation_norm.py::test_a_turning_body_keeps_its_euclidean_speed_and"
+            "_changes_its_manhattan_speed",
+            "tests/test_simulation_norm.py::test_a_bent_norm_is_refused_where_a_part_reads"
+            "_euclids_alone",
+        ],
     ),
 )
 
@@ -501,7 +578,8 @@ TIER2_ASSUMPTIONS = (
         "The third law may be turned off",
         "A scene may turn Newton's third law off for pushes between two bodies, before a run: "
         "a push set as a pair then acts on its first body alone, its reaction never made, a "
-        "scheduled reaction included. Collisions, contacts and gravitation keep their pairs. "
+        "scheduled reaction included. Collisions, contacts and gravitation keep their pairs; "
+        "the bend of A4.3 reaches a collision's and a contact point's. "
         "The step's check applies the bent law: a push carries no reaction on its second body, "
         "or the step fails. The environment no longer promises momentum, energy or angular "
         "momentum for the pair, and the Laws table says why: the two bodies' total momentum "
@@ -827,6 +905,23 @@ TIER6_ASSUMPTIONS = (
             f"{_TURN}test_a_turning_force_left_out_of_the_count_fails_the_step",
         ],
     ),
+    Assumption(
+        "A6.21",
+        "A body turning in three axes is a system on the scene's clock",
+        "Tier 6 re-opened: a scene may hold bodies turning in three axes about centres that "
+        "stay put, each stepped in sub-steps of its own to the scene's time and reset with the "
+        "scene. Point masses on circular orbits about its centre turn it by their gradient "
+        "(A6.19). A free body is checked after every step: its angular momentum in space and its "
+        "energy must agree with their start, or the step fails. Each is watched for a flip, a "
+        "tumble, a swing or the turning of its pole.",
+        [f"{_SCENE}.add_body_in_space", "simulation.bodies_in_space.BodyInSpace",
+         "simulation.bodies_in_space.BodyInSpace.advance_to",
+         "simulation.bodies_in_space.BodyInSpace.check",
+         "simulation.bodies_in_space.BodyInSpace.reset",
+         "simulation.bodies_in_space.Orbiter"],  # fmt: skip
+        ["tests/test_tier6_space.py::test_the_racket_preset_flips_at_the_calculators_half_period"
+         "_and_keeps_its_angular_momentum"],  # fmt: skip
+    ),
 )
 
 _ENV = "tests/test_simulation_environment.py::"
@@ -1011,6 +1106,33 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
             "refuses_a_body_of_the_world",
         ],
     ),
+    Assumption(
+        "A5.31",
+        "Halley's comet as Clairaut made it: one element chosen to meet the return before",
+        "The comet starts at Halley's perihelion of 1682 on his elements of 1705 (Synopsis, "
+        "p. 7), all but the semi-major axis. That axis is chosen so that the long run backward "
+        "among the planets passes perihelion within 0.01 days of Halley's perihelion of 1607 "
+        "(the same table): the planets' pull over the revolution before is counted once, as "
+        "Clairaut counted it. The run backward is the run with every velocity reversed, since "
+        "Newton's law and velocity Verlet are both symmetric in time. The shoot takes Kepler's "
+        "slope for its first correction and secant steps after; a shoot that has not met 1607 "
+        "after six runs is refused. Each step h and h/2 has its own shoot; the two returns' "
+        "difference is the estimate (A5.29). Halley printed no uncertainty for the other four "
+        "elements: the trace moves each by his error of 1682 (against SAO/1682) and by his "
+        "error of 1607 (against SAO/1607), shoots again, and takes the 1607 moves in "
+        "quadrature as the prediction's sigma, an estimate.",
+        [
+            "simulation.predictions.previous_perihelion",
+            "simulation.predictions.clairaut_shoot",
+            "simulation.predictions.compute_halley_trace",
+        ],
+        [
+            "tests/test_tier5_predictions.py::test_clairauts_orbit_meets_1607_and_its_return_"
+            "comes_nearer_than_the_76_year_ellipse",
+            "tests/test_tier5_predictions.py::test_halleys_errors_of_1682_carry_the_miss_and_"
+            "those_of_1607_give_its_sigma",
+        ],
+    ),
 )
 
 _CONTACT = "simulation.contacts"
@@ -1098,11 +1220,15 @@ TIER7_ASSUMPTIONS = (
         "moving bodies' momentum, angular momentum about the origin and kinetic energy before "
         "and after. An island of moving bodies alone must keep its momentum and angular "
         "momentum, and its kinetic energy where every pair has e = 1, or the step fails; a "
-        "static body's push changes the first two legitimately.",
+        "static body's push changes the first two legitimately. Where a scene's universe bends "
+        "A4.3 (A0.43) and two moving bodies touch, no law is promised, and the island's "
+        "momentum must change by (1 - λ) Σ j n, the impulses' imbalance, or the step fails.",
         [f"{_CONTACT}.Contact", f"{_CONTACT}._checked", "simulation.readings.contact_rows"],
         [
             f"{_TOUCH}test_two_discs_meeting_off_centre_keep_the_islands_momentum_angular"
-            "_momentum_and_energy"
+            "_momentum_and_energy",
+            "tests/test_simulation_universe.py::test_a4_3_bent_reaches_tier_7s_contact_points"
+            "_between_moving_shapes_and_not_a_static_floor",
         ],
     ),
     Assumption(
@@ -1154,6 +1280,25 @@ TIER7_ASSUMPTIONS = (
             f"{_TOUCH}test_a_push_at_one_corner_moves_the_far_corner_in_the_same_step",
             "tests/test_tier9_rigid_limit.py::test_a_ball_of_steel_records_its_crossing_and_one"
             "_with_no_material_is_flagged",
+        ],
+    ),
+    Assumption(
+        "A7.22",
+        "The bounce rows' drag: a smooth sphere the size of the largest, lightest regulation ball",
+        "Allen and Allen name no mass or size for their basketball or tennis ball, and no drag. "
+        "The drag bound that widens the bounce rows' prediction (decisions 9) takes each ball as "
+        "a smooth sphere of the largest size and least mass its rules allow (FIBA size 7, ITF "
+        "type 3; BALL_LIMITS), with the greatest drag coefficient of Morrison's smooth-sphere "
+        "correlation over the drop's Reynolds numbers, in the densest room air. Its limit: a ball "
+        "outside the rules (a size 6 basketball has 2.2 percent more cross-section per mass, a "
+        "lightweight size 5 33 percent), a ball's seams, grooves and felt, which raise its drag "
+        "coefficient above a smooth sphere's, the correlation's own scatter about Schlichting's "
+        "data, spin and wind are not held. A greater drag lowers the bound and the separations "
+        "it gives; the rows' verdicts are statistical and rest on this assumption.",
+        ["simulation.presets.bounce_drag._ball", "simulation.presets.bounce_drag.drag_terms"],
+        [
+            "tests/test_evidence_data.py::test_the_drag_bound_takes_the_largest_lightest_regula"
+            "tion_ball_and_more_drag_lowers_it",
         ],
     ),
 )
@@ -1304,6 +1449,44 @@ TIER11A_ASSUMPTIONS = (
             "allowed_in_one_that_bends_them",
         ],
     ),
+    Assumption(
+        "A11.88",
+        "A drop in a gas feels Stokes's drag with Cunningham's slip",
+        "A charged drop of radius a moving slowly through a gas of viscosity eta feels "
+        "-6 pi eta a v / (1 + A l / a): Stokes's law, which holds where the drop's Reynolds "
+        "number is small, with Cunningham's slip term A l / a for a mean free path l not small "
+        "beside a (Millikan 1913 measured A = 0.874). Within a step the push is constant, so the "
+        "drop relaxes to its terminal velocity exactly, by exp(-zeta dt / m); the step's "
+        "velocity at its end is run forward. The slip term is zero or more; a drop with a drag "
+        "is refused where a magnetic field acts, since Boris's turn has no drag; the drag "
+        "withholds energy, turned into the gas's heat.",
+        [
+            f"{_SCENE}.set_stokes_drag",
+            f"{_CHARGES}.set_stokes_drag",
+            f"{_CHARGES}._turn",
+            f"{_CHARGES}._refuse",
+            f"{_CHARGES}.withheld",
+        ],
+        [
+            "tests/test_tier11a_history.py::test_a_charged_drop_falls_at_stokess_speed_with_"
+            "cunninghams_slip",
+            "tests/test_tier11a_history.py::test_stokess_drag_is_refused_where_a_magnetic_field_"
+            "acts_or_with_a_slip_below_zero",
+        ],
+    ),
+    Assumption(
+        "A11.89",
+        "Two equal balls that touch share their charge equally",
+        "Two equal conducting balls brought into contact and parted carry half their total "
+        "charge each, by symmetry; the total is kept (A11.1). Both must carry a charge, zero "
+        "allowed. Balls of unequal size share in proportion to their capacitances, which this "
+        "scene does not compute.",
+        [f"{_SCENE}.share_charge", f"{_CHARGES}.share"],
+        [
+            "tests/test_tier11a_history.py::test_two_equal_balls_that_touch_share_their_charge_"
+            "and_keep_the_total"
+        ],
+    ),
 )
 
 
@@ -1386,6 +1569,16 @@ TIER13B_ASSUMPTIONS = (
         "proper acceleration, what an accelerometer it carries shows.",
         [f"{_SCENE}.add_object", "engine.tier13b_relativity.dynamics.RelativisticParticle.apply_force"],
         [f"{_RSCENE}test_a_slower_light_makes_a_cyclist_shorter_and_her_watch_slow"],
+    ),  # fmt: skip
+    Assumption(
+        "A13.29",
+        "A clock's rate is set by its speed alone",
+        "In a relativistic scene a clock runs at dτ/dt = 1/γ; its height in a planet's "
+        "potential, which makes it faster by G M (1/r_ref - 1/r)/c^2, is left out and declared "
+        "by gravity_left_out, valid while G M/(r c^2) is small.",
+        [f"{_REL}.gravity_left_out", f"{_REL}.RelativisticPhase.proper_time"],
+        ["tests/test_tier13b_presets.py::test_a_gps_clock_falls_seven_microseconds_a_day_behind"
+         "_and_its_height_is_named_as_left_out"],
     ),  # fmt: skip
 )
 

@@ -63,6 +63,25 @@ class Menus:
         self.acceleration_action = a("Acceleration arrows", self._set_acceleration_arrows, None,
                                      True, False)  # fmt: skip
         self.force_arrows_action = a("Force arrows", self._set_force_arrows, None, True, True)
+        self.position_action = a(
+            "Position r from the origin", self._set_position_arrow, None, True, False,
+            "The place of each body as an arrow from the origin, to the scale of the view: it "
+            "needs an origin, and a different origin gives a different arrow",
+        )  # fmt: skip
+        self.displacement_action = a(
+            "Displacement from a start", self._set_displacement_arrow, None, True, False,
+            "The change of place since the start chosen (the start time in the vector bar): "
+            "the same from any origin",
+        )  # fmt: skip
+        self.components_action = a(
+            "Components along the axes", self._set_components, None, True, False,
+            "Each arrow shown resolved into arrows along x and y (and z), from its tail",
+        )  # fmt: skip
+        self.time_graphs_action = a(
+            "x-t and y-t beside the path", self._set_time_graphs, None, True, False,
+            "The place's components against time beside the path: the path hides its time, "
+            "the graphs put it on an axis",
+        )  # fmt: skip
         self.equal_arrows_action = a("Arrows of one length, size by shade", self.set_equal_arrows,
                                      None, True, False)  # fmt: skip
         self.vector_field_action = a(
@@ -99,8 +118,9 @@ class Menus:
     def show_items(self):
         """The Show menu's items: what the views draw over the scene."""
         return [
-            self.velocity_action, self.acceleration_action, self.force_arrows_action,
-            self.equal_arrows_action, None, self.calculator_action, self.ranges_action,
+            self.position_action, self.displacement_action, self.velocity_action,
+            self.acceleration_action, self.force_arrows_action, self.components_action,
+            self.time_graphs_action, self.equal_arrows_action, None, self.calculator_action, self.ranges_action,
             self.values_action, None, self.vector_field_action, self.potential_field_action,
             None, self.strobe_action, self.vertical_action, self.side_views_action,
         ]  # fmt: skip
@@ -207,17 +227,75 @@ class Menus:
         self.refresh()
 
     def _set_velocity_arrows(self, on):
-        self.plane.show_velocity = self.solid.show_velocity = on
+        self.plane.show_velocity = self.solid.show_velocity = self.stack.show_velocity = on
         self.refresh()
 
     def _set_acceleration_arrows(self, on):
         self.plane.show_acceleration = self.solid.show_acceleration = on
+        self.stack.show_acceleration = bool(on)
         self.acceleration_action.setChecked(bool(on))
         self.refresh()
 
     def _set_force_arrows(self, on):
-        self.plane.show_forces = self.solid.show_forces = on
+        self.plane.show_forces = self.solid.show_forces = self.stack.show_forces = on
         self.refresh()
+
+    def _set_position_arrow(self, on):
+        self.plane.show_position = self.solid.show_position = bool(on)
+        self.refresh()
+
+    def _set_displacement_arrow(self, on):
+        self.plane.show_displacement = self.solid.show_displacement = bool(on)
+        self.refresh()
+
+    def _set_components(self, on):
+        self.plane.show_components = self.solid.show_components = bool(on)
+        self.refresh()
+
+    def _set_time_graphs(self, on):
+        self.component_graphs.setVisible(bool(on) and self.scene.axes > 1)
+        self.refresh()
+
+    def apply_shows(self, shows):
+        """Draw what a preset asks (Preset.shows): exactly those vectors, none of the others."""
+        chosen = set(shows)
+        for view in (self.plane, self.solid, self.stack):
+            view.show_velocity = "velocity" in chosen
+            view.show_acceleration = "acceleration" in chosen
+            view.show_forces = "forces" in chosen
+            view.hidden_forces.clear()
+        for view in (self.plane, self.solid):  # places and components: the views with a path
+            view.show_position = "position" in chosen
+            view.show_displacement = "displacement" in chosen
+            view.show_components = "components" in chosen
+        self.displacement_start = 0.0
+        self.vector_bar.start.setText("0")
+        for action, name in ((self.position_action, "position"),
+                             (self.displacement_action, "displacement"),
+                             (self.velocity_action, "velocity"),
+                             (self.acceleration_action, "acceleration"),
+                             (self.force_arrows_action, "forces"),
+                             (self.components_action, "components"),
+                             (self.time_graphs_action, "time graphs")):  # fmt: skip
+            action.setChecked(name in chosen)
+
+    def set_force_shown(self, name, shown):
+        """Show a force by name ("net force" for the net force), or hide it, in every view that
+        draws arrows."""
+        for view in (self.plane, self.solid, self.stack):
+            (view.hidden_forces.discard if shown else view.hidden_forces.add)(name)
+        self.refresh()
+
+    def set_displacement_start(self, text):
+        """The moment, in seconds, the displacement arrow is measured from."""
+        try:
+            value = readings.figure(inputs.entered("time", text))["value"]
+        except (ValueError, TypeError, ArithmeticError, KeyError) as refusal:
+            self._fail(f"Start refused: {refusal}")
+            return False
+        self.displacement_start = max(0.0, value)
+        self.refresh()
+        return True
 
     def set_equal_arrows(self, on):
         """Draw the bodies' arrows of one length, each shaded by its size, or to scale."""

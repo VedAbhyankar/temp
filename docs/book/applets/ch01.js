@@ -89,7 +89,7 @@
     const out = kit.el("div");
     const chartBox = kit.el("div", { class: "chart" });
     root.append(kit.controls(step.node, count.node), out, chartBox,
-      kit.legend([["truth", "binary64: dt added n times"], ["wash", "the engine's range for n × dt"],
+      kit.legend([["truth", "binary64: dt added n times"], ["wash", "the range of n × dt"],
         ["range", "its error (zero is drawn at the floor)"]]));
 
     let rows = [];
@@ -118,7 +118,7 @@
       out.replaceChildren(kit.readout([
         ["exact time", exactText],
         ["dt added n times", `${Q.pyRepr(last.sum)} s, off by ${kit.short(last.sumError, 3)} s`],
-        ["engine, n × dt", `${kit.range(last.product, 12)}`],
+        ["quantity, n × dt", `${kit.range(last.product, 12)}`],
         ["its value is off by", `${kit.short(last.productError, 3)} s`],
         ["range holds the exact time", kit.verdict(last.held, "holds", "misses")],
       ]));
@@ -157,8 +157,8 @@
         out.replaceChildren(kit.readout([
           ["floats: a + b", `${Q.pyRepr(floats)}`],
           ["floats: a + b == c", kit.verdict(floats === target, "True", "False")],
-          ["engine: a + b", kit.range(sum, 17)],
-          ["engine: c", kit.range(third, 17)],
+          ["quantities: a + b", kit.range(sum, 17)],
+          ["quantity: c", kit.range(third, 17)],
           ["agrees(a + b, c)", kit.verdict(Q.agrees(sum, third), "they agree", "they do not agree")],
           ["exact a + b in the range", kit.verdict(holds(sum, exactSum), "holds", "misses")],
         ]));

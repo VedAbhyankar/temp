@@ -91,8 +91,8 @@ def test_counted_systems_tick_on_the_clock_and_repeat_from_their_seed():
         scene.add_urns("Bad", 10.5, 1)
 
 
-SECTIONS = ("**The question.**", "**The calculator's answer.**", "**In the scene.**",
-            "**What it shows.**", "**Try.**", "**Build it yourself.**", "**Sources.**")  # fmt: skip
+SECTIONS = ("### The question", "### The calculator's answer", "### In the scene",
+            "### What it shows", "### Try", "### Build it yourself", "### Sources")  # fmt: skip
 
 
 @pytest.mark.parametrize("preset", TIER12_COUNTING_PRESETS, ids=lambda p: p.key)

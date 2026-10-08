@@ -9,27 +9,43 @@ an explainer, explainers/<KEY>.md, whose code builds the very same scene.
 from simulation.presets.preset import Preset
 from simulation.presets.tier0 import TIER0_PRESETS
 from simulation.presets.tier0_thought import TIER0_THOUGHT_PRESETS
+from simulation.presets.tier0_history import TIER0_HISTORY_PRESETS
 from simulation.presets.tier1 import TIER1_PRESETS
 from simulation.presets.tier1_thought import TIER1_THOUGHT_PRESETS
+from simulation.presets.tier1_curvilinear import TIER1_CURVILINEAR_PRESETS
 from simulation.presets.tier2 import TIER2_PRESETS
+from simulation.presets.tier2_thought import TIER2_THOUGHT_PRESETS
 from simulation.presets.tier3 import TIER3_PRESETS
+from simulation.presets.tier3_thought import TIER3_THOUGHT_PRESETS
 from simulation.presets.tier4 import TIER4_PRESETS
+from simulation.presets.tier4_thought import TIER4_THOUGHT_PRESETS
 from simulation.presets.tier5 import TIER5_PRESETS
+from simulation.presets.tier5_newton import TIER5_NEWTON_PRESETS
+from simulation.presets.tier5_newton_2 import TIER5_NEWTON_2_PRESETS
 from simulation.presets.tier5_surface import TIER5_SURFACE_PRESETS
+from simulation.presets.tier5_predictions import PREDICTION_PRESETS
+from simulation.presets.tier5_neptune import NEPTUNE_PRESETS
+from simulation.presets.tier5_thought import TIER5_THOUGHT_PRESETS
+from simulation.presets.tier5_tides import TIER5_TIDE_PRESETS
 from simulation.presets.tier6 import TIER6_PRESETS
+from simulation.presets.tier6_3d import TIER6_3D_PRESETS
+from simulation.presets.tier6_thought import TIER6_THOUGHT_PRESETS
 from simulation.presets.tier7 import TIER7_PRESETS
 from simulation.presets.tier10 import TIER10_PRESETS
 from simulation.presets.tier8 import TIER8_PRESETS
 from simulation.presets.tier11a import TIER11A_PRESETS
+from simulation.presets.tier11a_history import TIER11A_HISTORY_PRESETS
 from simulation.presets.tier12_bent import TIER12_BENT_PRESETS
 from simulation.presets.tier12_brownian import TIER12_BROWNIAN_PRESETS
 from simulation.presets.tier12_transport import TIER12_TRANSPORT_PRESETS
+from simulation.presets.tier12_einstein import TIER12_EINSTEIN_PRESETS
 from simulation.presets.tier12_fluctuations import TIER12_FLUCTUATION_PRESETS
 from simulation.presets.tier12_trigger import TIER12_TRIGGER_PRESETS
 from simulation.presets.tier12_counting import TIER12_COUNTING_PRESETS
 from simulation.presets.tier11c import TIER11C_PRESETS
 from simulation.presets.tier11c_look_back import TIER11C_LOOK_BACK_PRESETS
 from simulation.presets.tier11d import TIER11D_PRESETS
+from simulation.presets.tier11d_bench import TIER11D_BENCH_PRESETS
 from simulation.presets.tier12_demon import TIER12_DEMON_PRESETS
 from simulation.presets.tier12_engines import TIER12_ENGINE_PRESETS
 from simulation.presets.tier12_fluids import TIER12_FLUID_PRESETS
@@ -45,22 +61,37 @@ from simulation.scene import Scene
 ALL = (
     TIER0_PRESETS
     + TIER0_THOUGHT_PRESETS
+    + TIER0_HISTORY_PRESETS
     + TIER1_PRESETS
     + TIER1_THOUGHT_PRESETS
+    + TIER1_CURVILINEAR_PRESETS
     + TIER2_PRESETS
+    + TIER2_THOUGHT_PRESETS
     + TIER3_PRESETS
+    + TIER3_THOUGHT_PRESETS
     + TIER4_PRESETS
+    + TIER4_THOUGHT_PRESETS
     + TIER5_PRESETS
     + TIER5_SURFACE_PRESETS
+    + PREDICTION_PRESETS
+    + NEPTUNE_PRESETS
+    + TIER5_NEWTON_PRESETS
+    + TIER5_NEWTON_2_PRESETS
+    + TIER5_THOUGHT_PRESETS
+    + TIER5_TIDE_PRESETS
     + TIER6_PRESETS
+    + TIER6_3D_PRESETS
+    + TIER6_THOUGHT_PRESETS
     + TIER7_PRESETS
     + TIER8_PRESETS
     + TIER11A_PRESETS
+    + TIER11A_HISTORY_PRESETS
     + TIER9_PRESETS
     + TIER9_COLLISION_PRESETS
     + TIER11C_PRESETS
     + TIER11C_LOOK_BACK_PRESETS
     + TIER11D_PRESETS
+    + TIER11D_BENCH_PRESETS
     + TIER10_PRESETS
     + TIER12_GAS_PRESETS
     + TIER12_PISTON_PRESETS
@@ -72,6 +103,7 @@ ALL = (
     + TIER12_BROWNIAN_PRESETS
     + TIER12_BENT_PRESETS
     + TIER12_TRANSPORT_PRESETS
+    + TIER12_EINSTEIN_PRESETS
     + TIER12_FLUCTUATION_PRESETS
     + TIER12_TRIGGER_PRESETS
     + UNIVERSE_PRESETS

@@ -34,10 +34,12 @@ from viz.additions import Additions
 from viz.assumptions_panel import AssumptionsPanel
 from viz.bodies_panel import BodiesPanel
 from viz.clock import FRAME_MS, Clock
+from viz.component_graphs import ComponentGraphs
 from viz.comparisons import REFUSED, Comparisons
 from viz.drawer import Drawer, SwitchedPage
 from viz.energy_panel import EnergyPanel
 from viz.energy_view import EnergyGraph
+from viz.frame_stack import FrameStackView
 from viz.spacetime_view import SpacetimeView
 from viz.environment_panel import EnvironmentPanel
 from viz.universe_panel import UniversePanel
@@ -58,6 +60,7 @@ from viz.readings_panels import CollisionsPanel, ReadingsPanel, RelativePanel
 from viz.refresh import Refresh
 from viz.run_bar import RunBar
 from viz.scene_calls import SceneCalls
+from viz.vector_bar import VectorBar
 from viz.solid_view import TURNED, SolidView
 from viz.phase_view import PhaseView
 from viz.systems_view import SystemsView
@@ -111,6 +114,7 @@ class SandboxWindow(
         self.preset = None
         self.speed = 1.0
         self.strobe = None
+        self.displacement_start = 0.0  # the moment (s) the displacement arrow is measured from
         self.comparisons = []
         self.horizon = 1.0
         self.preview_extents = {}
@@ -142,6 +146,7 @@ class SandboxWindow(
     def _build_views(self):
         """The three views of the scene, one shown at a time, and the graphs."""
         self.track, self.plane, self.solid = TrackView(), PlaneView(), SolidView()
+        self.stack = FrameStackView()  # the plane stacked through time, for a frame's change
         self.views = QStackedWidget()
         for view in (self.track, self.plane, self.solid):
             self.views.addWidget(view)
@@ -152,12 +157,18 @@ class SandboxWindow(
             view.add_requested.connect(self._add_here)
             view.rest_requested.connect(self.set_at_rest)
             view.remove_requested.connect(self.remove_object)
+        self.views.addWidget(self.stack)
+        self.stack.region_changed.connect(self._region_changed)
         self.systems_view = SystemsView()  # a scene's lattices and engines (Tier 12)
         self.views.addWidget(self.systems_view)
         self.systems_view.optics_dragged.connect(self.drag_optics)
         self.systems_view.optics_what_if.connect(self.optics_what_if)
+        self.systems_view.bench_probed.connect(self.probe_bench)
+        self.systems_view.bench_what_if.connect(self.bench_what_if)
         self.phase_view = PhaseView()  # systems in generalized coordinates (Tier 10)
         self.views.addWidget(self.phase_view)
+        self.component_graphs = ComponentGraphs()  # x-t and y-t beside the path
+        self.component_graphs.hide()
         self.plane.region_changed.connect(self._region_changed)
         self.solid.region_changed.connect(self._region_changed)
         self.graphs, self.energy_graph, self.error_graph = GraphView(), EnergyGraph(), ErrorGraph()
@@ -231,6 +242,20 @@ class SandboxWindow(
         page.tabs.currentChanged.connect(lambda _: self.refresh())
         self.graph_tabs = page.tabs
 
+    def _fill_scene_column(self, column):
+        """The vector bar (from Tier 1: a line has no vectors to show), the scene's view with the
+        components' graphs beside it, and the run bar, down `column`."""
+        self.vector_bar = VectorBar(self)
+        column.addWidget(self.vector_bar)
+        beside = QSplitter(Qt.Orientation.Horizontal)
+        beside.addWidget(self.views)
+        beside.addWidget(self.component_graphs)
+        beside.setStretchFactor(0, 3)
+        beside.setStretchFactor(1, 2)
+        beside.setChildrenCollapsible(False)
+        column.addWidget(beside, 1)
+        column.addWidget(self.time_bar)
+
     def _build_layout(self):
         """The top bar; the stage (the gallery, or the scene over its drawer); the side panel."""
         self.top_bar = TopBar()
@@ -246,8 +271,7 @@ class SandboxWindow(
         column = QVBoxLayout(scene_top)
         column.setContentsMargins(0, 0, 0, 0)
         column.setSpacing(0)
-        column.addWidget(self.views, 1)
-        column.addWidget(self.time_bar)
+        self._fill_scene_column(column)
         self.scene_split = QSplitter(Qt.Orientation.Vertical)
         self.scene_split.addWidget(scene_top)
         self.scene_split.addWidget(self.drawer)
@@ -455,7 +479,7 @@ class SandboxWindow(
         self.compare_panel.show_errors([])
         self.preview_extents = {}
         self._component_axes = None
-        for view in (self.plane, self.solid):
+        for view in (self.plane, self.solid, self.stack):
             view.reset_scales()
         self.gallery.select(None if preset is None else preset.key)
         self.fit_view()
@@ -506,7 +530,7 @@ class SandboxWindow(
 
     def fit_view(self):
         """Forget any zoom or pan of every view: show the whole scene again."""
-        for view in (self.track, self.plane, self.solid):
+        for view in (self.track, self.plane, self.solid, self.stack):
             view.fit()
 
     def _add_here(self, place, with_mass):
@@ -538,6 +562,12 @@ class SandboxWindow(
         if preset.view in ("vertical", "horizontal"):  # a line's; a plane or a solid has its own
             self.track.set_vertical(preset.view == "vertical")
             self.vertical_action.setChecked(preset.view == "vertical")
+        self.stack_mode = (
+            preset.stacked
+        )  # a plane drawn in three axes, x, y and time (viz.frame_stack)
+        self.stack.reset()
+        if preset.shows:
+            self.apply_shows(preset.shows)
         self.explainer.show_preset(preset)
         self._raise_panel("Guide")
         self.show_gallery(False)
