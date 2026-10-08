@@ -9,6 +9,7 @@ barycentre), TIME_TYPE='TDB', CSV_FORMAT='YES', OBJ_DATA='YES'.
 |---|---|---|
 | b10, b199, b299, b3, b4, b5, b6, b7, b8 `_1682.txt` | 10 (Sun), 199 (Mercury), 299 (Venus), 3 (Earth-Moon barycentre), 4 to 8 (the barycentres of Mars to Neptune) | JD2335640.5, JD2335641.5, 1d |
 | halley_1682.txt | 90000026; (1P/Halley, the orbit fitted to the 1682 apparition, "SAO/1682") | JD2335640.5, JD2335641.5, 1d |
+| halley_1607_record.txt | 90000025 (1P/Halley, the orbit fitted to the 161 observations of 1607 to 1759, "SAO/1607"), retrieved 2026-10-08 with MAKE_EPHEM='NO': its elements alone, TP 2308304.0406 (1607 Oct 27.54 TDB) | none |
 | b10, b5, b6, b7, b8 `_1781_1847.txt` | 10, 5, 6, 7, 8 | 1781-01-01, 1847-01-01, 100d |
 | b199, b299, b3, b4 `_1781_1847.txt` | 199, 299, 3, 4 | 1781-01-01, 1781-01-02, 1d |
 | b7, b8, b10 `_galle.txt` | 7, 8, 10 | 1846-09-23 11:00, 1846-09-23 11:10, 10m (Galle's moment, 12 h 0 m Berlin mean time) |
@@ -19,3 +20,5 @@ barycentre), TIME_TYPE='TDB', CSV_FORMAT='YES', OBJ_DATA='YES'.
 
 The planets' states are DE441's (the header of each file names its source). `simulation/datasets/horizons.py` reads
 them.
+| b10, b199, b299, b3, b4, b5, b6, b7, b8 `_halley1705.txt` | the Sun and the planets | JD2335655.31875, JD2335656.31875, 1d (Halley's perihelion of 1682, Sept. 4, 7 h 39 m, Julian, hours from noon: Sept. 14, 19 h 39 m Gregorian; retrieved 2026-10-08) |
+| b10, b199, b299, b3, b4, b5, b6, b7, b8 `_1682noon.txt` | the Sun and the planets | JD2335641.0, JD2335642.0, 1d (the SAO/1682 epoch read as 12 h) |

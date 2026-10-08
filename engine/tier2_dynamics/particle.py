@@ -20,20 +20,26 @@ class Particle(KinematicParticle):
     its acceleration (A2.8).
     """
 
-    __slots__ = ("_mass", "_net_force", "_acting")
+    __slots__ = ("_mass", "_net_force", "_acting", "_signs")
 
-    def __init__(self, x, v, mass):
+    def __init__(self, x, v, mass, signs=closed_form.POSITIVE):
         if not isinstance(x, Vector):  # A1.2: a particle's place is a vector
             raise TypeError(f"a position x must be a vector in {METRE}, not {x!r}")
         none = Vector.zero(x.axes, METRE_PER_SECOND_SQUARED)
         super().__init__(x, v, none)
-        self._mass = closed_form.checked_mass(mass)  # A2.2
+        self._signs = closed_form.checked_signs(signs)  # A2.2, as the universe has it
+        self._mass = closed_form.checked_mass(mass, signs)  # A2.2
         self._net_force = self._acting = Vector.zero(x.axes, NEWTON)
 
     @property
     def mass(self):
         """Its inertia, in kilograms; it never changes (A2.1)."""
         return self._mass
+
+    @property
+    def signs(self):
+        """The signs its mass may take, as its universe has A2.2: "positive" in ours."""
+        return self._signs
 
     @property
     def a(self):
@@ -72,7 +78,7 @@ class Particle(KinematicParticle):
         With no force, a is zero and the velocity unchanged (A2.6). The frame is
         inertial, so no fictitious force is added (A2.10).
         """
-        self._a = closed_form.acceleration(self._net_force, self._mass)
+        self._a = closed_form.acceleration(self._net_force, self._mass, self._signs)  # A2.2
         super().step(dt)
         self._acting = self._net_force
         self._net_force = Vector.zero(self.axes, NEWTON)

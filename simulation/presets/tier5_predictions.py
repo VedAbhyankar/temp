@@ -6,6 +6,8 @@ behind each prediction are the long runs of simulation/predictions.py, precomput
 seeds (decision 6), and the preset's evidence sets them beside what the sky did.
 """
 
+import math
+
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
     METRE,
@@ -14,15 +16,18 @@ from engine.tier0_kinematics_scalar.quantity import (
     Dimension,
     Quantity,
     decimal,
+    sqrt,
 )
 from engine.tier1_vectors.angles import PI
 from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier5_gravitation.units import EARTH_GM, G
 from simulation import predictions
+from simulation.data import Measurement
 from simulation.datasets import cavendish, horizons
 from simulation.datasets.predictions import MARCH_1759, MERCURY, PREDICTIONS
 from simulation.presets.preset import Preset
+from simulation.scene import Scene
 
 DAY = decimal("86400", SECOND)
 WATER = decimal("1000", Dimension(mass=1, length=-3))  # kg/m^3: water, the unit of 1798
@@ -39,25 +44,31 @@ def halleys_comet_returns(scene):
     scene.set_step_size(decimal("21600", SECOND))  # a quarter of a day
     scene.set_integrator("velocity verlet")
     scene.set_gravitation(True)
-    epoch = predictions.HALLEY_EPOCH  # 1682 Aug 31.0 TDB
+    when = predictions.HALLEY_TP_JD  # Halley's perihelion, 1682 Sept. 14, 19 h 39 m Gregorian
     for name in ("Sun", "Jupiter", "Saturn"):
-        x, v = horizons.state(f"b{horizons.HORIZONS_ID[name]}_1682.txt", epoch)
+        x, v = horizons.state(f"b{horizons.HORIZONS_ID[name]}_halley1705.txt", when)
         scene.add_body(name, x=x, v=v, mass=mass_of(name))
-    x, v = horizons.state("halley_1682.txt", epoch)
+    x, v = predictions.halley_1705_state()  # on Halley's own elements of 1705
     scene.add_body("Halley's comet", x=x, v=v, mass=decimal("1000", KILOGRAM))
     scene.stop_at_time(decimal("3456000", SECOND))  # 40 days
 
 
 def halley_evidence(scene):
     """Each long run's perihelion of 1759 beside the observed one, as the time after 1759
-    March 1.0 TDB; the range is the run's truncation, estimated (A5.29)."""
+    March 1.0 TDB; the range is the run's truncation, an estimate (A5.29). First the runs from
+    Halley's own orbit of 1705 with his mean period, the planets' pull counted twice; then
+    that orbit as Clairaut made it, its period chosen to meet 1607 (A5.31); then the orbit
+    fitted later to the observations of 1682 to 1836 (SAO/1682), labelled hindsight."""
     observed = PREDICTIONS["Halley's comet's perihelion of 1759, after 1759 March 1.0 TDB"]
-    runs = predictions.precomputed("halley")["runs"]
     rows = []
-    for label, run in runs.items():
-        after = (run["return_jd"] - float(MARCH_1759)) * horizons.DAY
-        spread = run["truncation_days"] * horizons.DAY
-        rows.append((f"Newton's law, {label}", Quantity(after, SECOND, radius=spread), observed))
+    for name, orbit in (("halley_1705", "Halley's 1705 orbit, his 76 years: pulls counted twice"),
+                        ("halley_clairaut", "Halley's orbit as Clairaut made it, through 1607"),
+                        ("halley", "the orbit fitted to 1682-1836, hindsight")):  # fmt: skip
+        for label, run in predictions.precomputed(name)["runs"].items():
+            after = (run["return_jd"] - float(MARCH_1759)) * horizons.DAY
+            spread = run["truncation_days"] * horizons.DAY
+            theory = f"Newton's law, {orbit}, {label} (range estimated)"
+            rows.append((theory, Quantity(after, SECOND, radius=spread), observed))
     return rows
 
 
@@ -107,28 +118,39 @@ def mercurys_perihelion(scene):
 
 
 def mercury_evidence(scene):
-    """Newton's law, the general precession and the planets' pull, beside the observed advance:
-    the planets' share from the long runs at h/2, its range their truncation, estimated
-    (A5.29), and Clemence's precession at three standard uncertainties (A0.40)."""
+    """The planets' pull on Mercury's perihelion beside what the observations leave once the
+    equinox's motion is taken out: the observed advance less the general precession, two
+    measurements whose standard uncertainties combine in quadrature, sqrt(0.41^2 + 0.50^2)
+    = 0.65 (JCGM 100:2008, 5.1.2; A0.40). The planets' share is the long runs' at h/2, its
+    range their truncation, an estimate (A5.29)."""
     rates = predictions.precomputed("mercury")["rates_arcsec_per_century"]
     alone, every = rates["the Sun alone"], rates["every planet"]
     coarse, fine = every[0] - alone[0], every[1] - alone[1]
-    planets = Quantity(fine, DIMENSIONLESS, radius=abs(coarse - fine) / 3)
+    planets = Quantity(fine, DIMENSIONLESS, radius=abs(coarse - fine) / 3)  # A5.29: estimate
+    observed = MERCURY["Mercury's perihelion's observed advance, arcseconds a century"]
     precession = MERCURY[
         "The general precession of the equinoxes in Mercury's longitude, arcseconds a century"
     ]
-    newton = planets + precession.range
-    observed = MERCURY["Mercury's perihelion's observed advance, arcseconds a century"]
-    return [("Newton's law: the general precession and every planet's pull", newton, observed)]
+    left = Measurement(
+        "Mercury's observed advance less the general precession, arcseconds a century",
+        observed.value - precession.value,
+        sqrt(observed.sigma * observed.sigma + precession.sigma * precession.sigma),
+        observed.source,
+        "5599.74 +- 0.41 less 5025.645 +- 0.50, the two sigmas in quadrature",
+        "stated",
+    )
+    theory = "Newton's law: every planet's pull, the long runs (range estimated)"
+    return [(theory, planets, left)]
 
 
 PREDICTION_PRESETS = [
     Preset(
         "HALLEYS_COMET_RETURNS",
         "Halley's comet returns",
-        "The comet of 1682 run forward to 1759 from its fitted orbit: under the Sun alone it "
-        "comes back in 1760 February; with Jupiter and Saturn, 1759 March 23.6; with every "
-        "planet, March 10.4, beside the March 13.06 observed.",
+        "Halley's own orbit of 1682 (Synopsis, 1705) run to 1759: under the Sun alone it "
+        "returns 1758 Sep 16.3, his 76 years; with the planets 1757 Sep 15.8, their pull counted "
+        "twice; shot to his 1607 perihelion as Clairaut worked, 1758 Dec 23.5; the orbit fitted "
+        "later returns Mar 10.4, beside the Mar 13.06 observed and Clairaut's mid-April.",
         halleys_comet_returns,
         focus="Halley's comet",
         view="solid",
@@ -154,7 +176,7 @@ PREDICTION_PRESETS = [
         "Mercury's perihelion, the first hint",
         "The planets turn Mercury's perihelion 530.1 arcseconds a century in Newton's law, "
         "Clemence 531.5; with the equinox's 5025.6 that leaves 44 of the observed 5599.7 "
-        "unexplained, beyond a hundred standard uncertainties: the trigger to Tier 15b.",
+        "unexplained, 68 standard uncertainties out: the trigger to Tier 15b.",
         mercurys_perihelion,
         focus="Mercury",
         view="solid",
@@ -163,3 +185,21 @@ PREDICTION_PRESETS = [
         evidence=mercury_evidence,
     ),
 ]
+
+
+def long_run_beside_the_world():
+    """A5.29's check: the Mercury window stepped by a World (the preset's scene) and by a
+    LongRun from the same states at the same step, Mercury's places compared at the end.
+    Returns (distance between the two runs' Mercury in m, the World's declared range on
+    Mercury's place, the largest of its axes, in m, whether the float run lies inside)."""
+    scene = Scene()
+    mercurys_perihelion(scene)
+    scene.run()
+    names = [obj.name for obj in scene.objects()]
+    run = predictions.mercury_start([n for n in names if n not in ("Sun", "Mercury")])
+    run.run(43200.0, 7603200.0)
+    world = scene.reading(next(o for o in scene.objects() if o.name == "Mercury").id).x
+    floats = run.x[run.index("Mercury")]
+    apart = math.sqrt(sum((w.value - f) ** 2 for w, f in zip(world, floats)))
+    inside = all(w.lower <= f <= w.upper for w, f in zip(world, floats))  # A5.29: the check
+    return apart, max(w.radius for w in world), inside
