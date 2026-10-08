@@ -434,8 +434,8 @@ Internet Archive's scan, and the Philosophical Transactions in the archive's OCR
 
 | Figure | Source to read | State |
 |---|---|---|
-| Clairaut's perihelion of 13 April 1759, "a month" either way | A. C. Clairaut, Journal des sçavans, January 1759; as given by C. Sagan and A. Druyan, *Comet* (1985), p. 74, via Wikipedia | out: Maskelyne's "middle of April" (1786) is quoted instead |
-| The delay of 618 days, 518 by Jupiter and 100 by Saturn, against the previous period | P. Lancaster-Brown, *Halley and his Comet* (1985), pp. 84 to 86, via Wikipedia; Clairaut, *Théorie du mouvement des comètes* (1760) | out |
+| Clairaut's perihelion of 13 April 1759, "a month" either way | A. C. Clairaut, Journal des sçavans, January 1759; as given by C. Sagan and A. Druyan, *Comet* (1985), p. 74, via Wikipedia | in, the day from Sagan and Druyan (their page unread); his "middle of April" and his month read on 2026-10-08 in his words as Messier quotes them (Phil. Trans. 55, 1765, jimclifford.ca's OCR of jstor 105469) and Pingré gives them (*Cométographie* I, 1783, p. 161, archive.org's text); the Journal des sçavans itself unread |
+| The delay of 618 days, 518 by Jupiter and 100 by Saturn, against the previous period | P. Lancaster-Brown, *Halley and his Comet* (1985), pp. 84 to 86, via Wikipedia; Clairaut, *Théorie du mouvement des comètes* (1760) | the 618 days in, from Messier (Phil. Trans. 55, 1765), "about 618 days more for the period that was to end in 1759 than for the former"; the split by planet out |
 | Halley's comet's non-gravitational delay, a few days a revolution | D. K. Yeomans and T. Kiang, *MNRAS* 197, 633 to 646 (1981) | out: named in the lesson without a figure |
 | Le Verrier's mass for the planet, printed in the OCR as unreadable | Le Verrier, *Comptes rendus* 23 (1846), p. 432 | out |
 | The first page of Le Verrier's memoir of 31 August 1846 | *Comptes rendus* 23 (1846) | pages 430 to 433 read |
