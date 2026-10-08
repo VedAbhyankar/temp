@@ -16,7 +16,7 @@ N_c = 2ζωM/c_w puts every walker at the mode's antinode, where the deck's disp
 
 ### In the scene
 
-Two copies of a sideways mode like the south span's first, which Dallard et al. measured at 0.80 Hz (Table 3, p. 33), each a body of M = 500 t (chosen) on a spring of 1.17034 × 10⁷ N/m (0.770001 Hz, a little below the measured 0.80 Hz) and a dashpot of 48 381 kg/s, a damping ratio of 1% (chosen). The scene uses 1%, a round number that sets the threshold near 161: the bridge's measured damping was 0.6 to 0.8% of critical (p. 21) and the design had assumed 0.5%. On this model's mass those would put the antinode threshold at 96.8 to 129.0 walkers and at 80.6. Each crowd is a dashpot of −N × 300 N s/m whose source is named, "walkers" (A9.3): 120 walkers on one deck, 200 on the other. The model's threshold, in the antinode form, is 48 381/300 = 161.3 walkers (Dallard's form for the same mode, 322.5). Both decks start 1 cm aside, at rest. Stepped every 10 ms by velocity Verlet; each deck is alone on its line, so the oscillator's closed form, with a damping below zero where the walkers win, is checked at every step (A9.25).
+Two copies of a sideways mode like the south span's first, which Dallard et al. measured at 0.80 Hz (Table 3, p. 33), each a body of M = 500 t (chosen) on a spring of 1.17034 × 10⁷ N/m (0.770001 Hz, a little below the measured 0.80 Hz) and a dashpot of 48 381 kg/s, a damping ratio of 1% (chosen). The dashpot is 1% of critical damping, 2 × 0.01 × M × ω = 48 380.6 kg/s, rounded to 48 381 kg/s, and sets the threshold near 161: the bridge's measured damping was 0.6 to 0.8% of critical (p. 21) and the design had assumed 0.5%. On this model's mass those would put the antinode threshold at 96.8 to 129.0 walkers and at 80.6. Each crowd is a dashpot of −N × 300 N s/m whose source is named, "walkers" (A9.3): 120 walkers on one deck, 200 on the other. The model's threshold, in the antinode form, is 48 381/300 = 161.3 walkers (Dallard's form for the same mode, 322.5). Both decks start 1 cm aside, at rest. Stepped every 10 ms by velocity Verlet; each deck is alone on its line, so the oscillator's closed form, with a damping below zero where the walkers win, is checked at every step (A9.25).
 
 ### Look
 
@@ -50,17 +50,8 @@ mass, stiffness = decimal("500000", KILOGRAM), decimal("11703400", STIFFNESS)
 damping = decimal("48381", DAMPING)
 walker = decimal("300", DAMPING)
 for name, height, crowd in (("120 walkers", "0.5", 120), ("200 walkers", "-0.5", 200)):
-    _deck(
-        scene,
-        name,
-        height,
-        mass,
-        stiffness,
-        damping,
-        walker * float(crowd),
-        "walkers",
-        decimal("0.01", METRE),
-    )
+    _deck(scene, name, height, mass, stiffness, damping, walker * float(crowd), "walkers",
+          decimal("0.01", METRE))  # fmt: skip
 scene.stop_at_time(decimal("60", SECOND))
 ```
 
