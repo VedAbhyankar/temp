@@ -16,14 +16,15 @@ from engine.tier12_thermodynamics import statistics
 from engine.tier12_thermodynamics import equations_of_state as states
 from engine.tier11a_charge.units import SPEED_OF_LIGHT
 from engine.tier12_thermodynamics.units import BOLTZMANN, KELVIN
+from simulation import piston_readings
 
 
 def isolated(gas):
     """Whether the gas exchanges no energy: every wall keeps the speed, every meeting elastic."""
     engine = gas.engine
-    return engine.restitution is None and all(
+    return engine.restitution is None and not engine.bodies and all(
         p.kind != "thermal" and not p.holes for p in engine.planes
-    )
+    )  # A12.94: a moving wall does work on the gas
 
 
 def temperature(scene, name):
@@ -34,7 +35,8 @@ def temperature(scene, name):
     the mean over its snapshots with a block-averaged standard error, statistical."""
     gas = scene.gas(name)
     engine = gas.engine
-    drift = engine.energy().value / engine.start_energy.value - 1.0
+    work = math.fsum(w.work() for w in engine.bodies)  # A12.94: a piston's work is no drift
+    drift = (engine.energy().value - work) / engine.start_energy.value - 1.0
     if isolated(gas):  # A12.28: the energy is kept, so the temperature is proven
         value = diagnostics.temperature_of_energy(engine.start_energy, gas.count, gas.axes)
         return {"value": value, "error": None, "label": "proven", "drift": drift}
@@ -61,6 +63,8 @@ def pressure(scene, name):
     start, end = gas.settle, engine.now
     if end <= start or any(p.holes for p in engine.planes):  # A12.34: a leaking gas has no
         return None  # steady count, so no one pressure
+    if engine.bodies:  # A12.94: a piston changes the volume; piston_readings reads it
+        return None
     walls = {p.name: engine.pressure(p.name, start, end) for p in engine.planes}
     mean = statistics.mean([w.value for w in walls.values()])
     error = math.sqrt(math.fsum(w.error**2 for w in walls.values())) / len(walls)
@@ -252,8 +256,16 @@ def predictability(scene, name):
     """The share of discs whose place is proven, the meetings per disc, and why the others
     were lost (A12.5)."""
     engine = scene.gas(name).engine
+    lost = dict(engine.lost)
     return {"proven": engine.proven_fraction(), "collisions_per_disc": engine.collisions_per_disc(),
-            "lost": dict(engine.lost), "events": engine.events}  # fmt: skip
+            "lost": lost, "lost_count": sum(lost.values()), "events": engine.events}  # fmt: skip
+
+
+def reversals(scene, name):
+    """Each reversal of the gas: the moment, meetings per disc and share proven at the turn,
+    and at its return the miss from the start in diameters, the discs proven back, and the
+    meetings after which each lost disc's proof ended (A12.3, A12.5)."""
+    return [dict(turn) for turn in scene.gas(name).turns]
 
 
 def drawing(scene):
@@ -268,8 +280,10 @@ def drawing(scene):
             place = gas.place(index)
             speed = math.sqrt(sum(c * c for c in velocity))
             discs.append((place[0], place[1], engine.discs[index].r, speed))
+        pistons = [(w.axis, gas.low[w.axis] + w.place(engine.now)) for w in engine.bodies]
         found.append({"name": gas.name, "low": list(gas.low), "size": list(gas.size),
-                      "discs": discs, "top_speed": max((d[3] for d in discs), default=0.0)})  # fmt: skip
+                      "discs": discs, "top_speed": max((d[3] for d in discs), default=0.0),
+                      "pistons": pistons})  # fmt: skip
     return found
 
 
@@ -284,6 +298,23 @@ def report_lines(scene):
         p = predictability(scene, gas.name)
         lines.append(f"    {p['events']} events, {p['collisions_per_disc']:.2f} meetings per disc, "
                      f"{100 * p['proven']:.1f}% of places proven")  # fmt: skip
+        if p["lost_count"]:
+            why = ", ".join(f"{n} by {reason}" for reason, n in p["lost"].items() if n)
+            lines.append(f"    {p['lost_count']} places lost (A12.5): {why}")
+        for turn in reversals(scene, gas.name):
+            lines.append(f"    reversed at {turn['at'] * 1e12:.6g} ps after "
+                         f"{turn['collisions']:.2f} meetings per disc, "
+                         f"{100 * turn['proven']:.0f}% proven")  # fmt: skip
+            back = turn.get("return")
+            if back is None:
+                continue
+            lost = back["lost after"]
+            after = (f"; proofs lost after {lost[len(lost) // 2]} meetings (median), "
+                     f"{lost[0]} to {lost[-1]}") if lost else ""  # fmt: skip
+            lines.append(f"    back at {turn['returns at'] * 1e12:.6g} ps: miss {back['rms']:.3g} "
+                         f"diameters rms, {back['largest']:.3g} largest; {back['held']} disc{'' if back['held'] == 1 else 's'} "
+                         f"proven back at their start, {100 * back['proven']:.0f}% proven"
+                         f"{after}")  # fmt: skip
         found = pressure(scene, gas.name)
         if found:
             lines.append(
@@ -335,7 +366,7 @@ def report_lines(scene):
 
             hot, cold, reference = walls
             lines.extend(transport_readings.conduction_lines(scene, gas.name, hot, cold, reference))
-    return lines
+    return lines + piston_readings.report_lines(scene)
 
 
 def half_count(scene, name):
