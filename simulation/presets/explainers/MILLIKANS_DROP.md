@@ -10,7 +10,7 @@
 
 *t = 1.* The drop is at the origin, its velocity (0, 0 ± 5.3 × 10⁻⁹) m/s: held.
 
-**What it shows.** The balance weighs a charge. Millikan's drops fell freely and then rose in the field, each at a terminal speed set by Stokes's drag, and the two speeds gave the charge. Beside the SI's exact e = 1.602176634 × 10⁻¹⁹ C, his figure lies **3.245σ** low: in tension. The viscosity of air he used was too low; X-ray measurements of the 1930s raised e. Drag on a charged drop is Tier 9's, and a body held by the charges' step takes none here (A11.15).
+**What it shows.** The balance weighs a charge. Millikan's drops fell freely and then rose in the field, each at a terminal speed set by Stokes's drag, and the two speeds gave the charge. Beside the SI's exact e = 1.602176634 × 10⁻¹⁹ C, his figure lies 5.621σ low: it disagrees. His ± 0.009 × 10⁻¹⁰ esu is a limit of uncertainty (p. 143), so its σ is a/√3. The viscosity of air he used was too low; X-ray measurements of the 1930s raised e. Drag on a charged drop is Tier 9's, and a body held by the charges' step takes none here (A11.15).
 
 **Try.** Change the drop's charge to 2 e: it falls, the net force m g/3 downward, 1.0 m in the first 0.78 s.
 

@@ -12,6 +12,8 @@ _PARTICLE = "engine.tier1_vectors.particle.Particle"
 _CALCULATOR = "engine.tier1_vectors.closed_form"
 _MATH = "tests/test_tier1_vectors.py::"
 _MOTION = "tests/test_tier1_projectile.py::"
+_PATH = "engine.tier1_vectors.curvilinear"
+_CURVE = "tests/test_tier1_curvilinear.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -180,6 +182,72 @@ ASSUMPTIONS = (
             f"{_MOTION}test_a_boat_crossing_a_100m_river_at_4m_per_s_in_a_3m_per_s_current_lands"
             "_75m_down",
             f"{_MOTION}test_rain_falling_at_8m_per_s_slants_at_10m_per_s_seen_from_a_car_doing_6",
+        ],
+    ),
+    Assumption(
+        "A1.20",
+        "A path is prescribed in closed form",
+        "A prescribed path gives its place r(t), its velocity v = dr/dt and its acceleration "
+        "a = dv/dt as closed forms, each derivative worked by hand, so each value carries a "
+        "proven range; nothing causes the motion, and the path's vectors are of length, "
+        "velocity and acceleration and share one number of axes.",
+        [f"{_PATH}.Path.state"],
+        [
+            f"{_CURVE}test_a_path_refuses_vectors_of_the_wrong_kind",
+            f"{_CURVE}test_a_steady_circle_needs_an_acceleration_that_turns_with_the_body",
+        ],
+    ),
+    Assumption(
+        "A1.21",
+        "The tangent needs a moving body",
+        "The unit tangent T = v/|v| exists where the speed's range lies wholly above zero; at a "
+        "stop, such as the cusp of a cycloid, T, N and the radius of curvature are refused.",
+        [f"{_PATH}.intrinsic"],
+        [f"{_CURVE}test_a_point_on_a_rolling_wheel_stops_at_the_ground_and_t_is_refused_there"],
+    ),
+    Assumption(
+        "A1.22",
+        "The normal needs a turning path",
+        "The unit normal N, the radius of curvature v²/a_n and the centre of curvature exist "
+        "where the normal part a_n lies wholly above zero; where its range holds zero, at an "
+        "inflection or on a straight stretch, N has no direction and ρ is unbounded above "
+        "(infinite where the curvature is exactly zero), so the curvature is reported and N "
+        "and ρ are not.",
+        [f"{_PATH}.intrinsic"],
+        [
+            f"{_CURVE}test_an_s_bend_changes_the_sign_of_its_curvature_and_n_is_refused_where"
+            "_it_is_straight",
+            f"{_CURVE}test_the_two_parts_add_back_to_the_acceleration_and_t_and_n_are_a_right"
+            "_angled_pair",
+        ],
+    ),
+    Assumption(
+        "A1.23",
+        "The polar split is taken in a plane, away from the pole",
+        "The radial and transverse parts a_r = r̈ - r θ̇² and a_θ = r θ̈ + 2 ṙ θ̇ are taken "
+        "about a pole in a plane of two axes, where the distance from the pole lies wholly "
+        "above zero.",
+        [f"{_PATH}.polar_split"],
+        [
+            f"{_CURVE}test_the_polar_split_is_refused_in_space_and_at_the_pole",
+            f"{_CURVE}test_the_polar_split_of_a_circle_is_minus_r_theta_dot_squared_and_r"
+            "_theta_double_dot",
+        ],
+    ),
+    Assumption(
+        "A1.24",
+        "Finite differences declare their truncation",
+        "A velocity from three samples h apart, (r(t+h) - r(t-h))/2h, is widened on each axis "
+        "by M3 h²/6, and an acceleration, (r(t+h) - 2r(t) + r(t-h))/h², by M4 h²/12, where M3 "
+        "and M4 bound the third and fourth derivatives over the samples (Taylor's theorem "
+        "with Lagrange's remainder); the samples' ranges and every rounding are counted by "
+        "the quantities.",
+        [f"{_PATH}.sampled_velocity", f"{_PATH}.sampled_acceleration"],
+        [
+            f"{_CURVE}test_central_differences_hold_the_exact_velocity_and_acceleration"
+            "_within_their_ranges",
+            f"{_CURVE}test_the_truncation_is_needed_and_the_range_is_narrowest_at_a_middle"
+            "_spacing",
         ],
     ),
 )

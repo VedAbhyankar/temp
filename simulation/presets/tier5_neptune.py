@@ -89,7 +89,7 @@ def _prediction_rows(author, label):
     run = neptune.precomputed()["predictions"][author]
     return [
         (f"{label}, on its ellipse at Galle's moment", _place(run["at_galle"][0], LAST_DIGIT), GALLE),
-        (f"{label}, run with Uranus from 1690, 1847 Jan 1.0", _run_place(run), CARRIED),
+        (f"{label}, run with Uranus from 1690, 1847 Jan 1.0 (range estimated)", _run_place(run), CARRIED),
     ]
 
 
@@ -123,7 +123,7 @@ def inverse_evidence(scene):
     rows = []
     run = neptune.precomputed()
     for axis, best in neptune.best_by_axis(run["family"] + run["other_axes"]).items():
-        rows.append((f"The best fit at a = {axis} AU", _place(best["at_galle_deg"], FAMILY_STEP), GALLE))
+        rows.append((f"The best fit at a = {axis} AU (range estimated)", _place(best["at_galle_deg"], FAMILY_STEP), GALLE))
     _, _, of_date = predictions.neptune_longitude("galle")
     rows.append(("DE441's Neptune at Galle's moment", decimal(repr(of_date), DIMENSIONLESS), GALLE))
     return rows
@@ -150,7 +150,7 @@ def neptune_evidence(scene):
     for radius, fit in run["unseen_planet"].items():
         coarse, fine = fit["h"]["longitude_j2000_deg"], fit["half"]["longitude_j2000_deg"]
         place = _place(fine + shift, max(abs(coarse - fine) / 3, 1e-9))
-        rows.append((f"Newton's law, an unseen planet on a circle of {radius} AU", place, CARRIED))
+        rows.append((f"Newton's law, an unseen planet on a circle of {radius} AU (range estimated)", place, CARRIED))
     le_verrier = PREDICTIONS["Le Verrier's true heliocentric longitude of the planet, 1 January 1847, in degrees"]
     rows.append(("Le Verrier's printed place (31 August 1846)", le_verrier.value, CARRIED))
     _, _, of_date = predictions.neptune_longitude("1847")
