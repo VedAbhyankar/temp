@@ -8,7 +8,9 @@ Derivation: docs/tier_notes/tier2.md, "a = F·(1/m), with its range".
 
 from engine.tier0_kinematics_scalar.quantity import (
     METRE_PER_SECOND_SQUARED,
+    Dimension,
     DimensionError,
+    Quantity,
     require,
 )
 from engine.tier1_vectors.vector import Vector
@@ -16,6 +18,37 @@ from engine.tier2_dynamics.units import KILOGRAM, NEWTON
 
 POSITIVE = "positive"  # our universe's masses: every one surely positive (A2.2)
 SIGNS = (POSITIVE, "either")  # the rules a universe may bend A2.2 to
+
+
+RESISTANCE = Dimension(mass=1, time=-1)  # kg/s: a force over a speed, Aristotle's medium
+NEWTONS = Quantity(0.0, RESISTANCE)  # ours: no medium sets the speed, F = m a (A2.3)
+THICKEST = 1e6  # the largest medium a universe may bend A2.3 to, kg/s
+
+
+def checked_resistance(resistance):
+    """The medium's resistance R: 0 kg/s in our universe, F = m a; else Aristotle's law
+    v = F / R, R surely above zero and at most 10⁶ kg/s (A2.3)."""
+    require(resistance, RESISTANCE, "a medium's resistance")
+    if resistance.value == 0.0 and resistance.radius == 0.0:  # A2.3: ours
+        return resistance
+    if resistance.lower <= 0.0 or resistance.upper > THICKEST:  # A2.3: Aristotle's medium
+        raise ValueError(f"a medium's resistance is surely above 0 and at most {THICKEST:g} "
+                         f"kg/s, not {resistance!r}")  # fmt: skip
+    return resistance
+
+
+def aristotle_velocity(net_force, resistance):
+    """The velocity a net force gives a body in Aristotle's world (A2.3 bent).
+
+        v = F * (1/R)
+
+    The speed follows the force at every moment: no force, no motion, and a body's mass
+    enters only through its weight. Physics IV.8 and De Caelo I.6 state it as proportions
+    (speed as weight over the medium's thickness); this is their modern reading."""
+    checked_vector(net_force, NEWTON, "a net force")
+    if resistance.lower <= 0.0:  # A2.3: only Aristotle's medium sets a speed from a force
+        raise ValueError(f"v = F / R needs a medium, R above zero, not {resistance!r} (A2.3)")
+    return net_force * (1 / resistance)
 
 
 def checked_signs(signs):

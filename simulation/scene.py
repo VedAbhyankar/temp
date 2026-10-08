@@ -1693,6 +1693,9 @@ class Scene(
         """
         if self._axes == 1:
             raise ValueError("gravitation between bodies needs a scene of two or three axes")
+        if on and self._universe.is_bent("A2.3"):  # A2.3: Aristotle's step takes no pulls
+            raise ValueError(f"this universe bends A2.3: {self._universe.rule('A2.3')}; its "
+                             "step moves bodies by their own weight and pushes alone (A2.3)")  # fmt: skip
         if on and "gravitation" not in self._fields:
             power = self.rule("A5.3")  # A5.3, the power of distance as the universe has it
             rate = self.rule("A5.2")  # A5.2, G's rate of change as the universe has it
@@ -1711,6 +1714,8 @@ class Scene(
         """
         if obj.mass is None:
             return True
+        if self.rule("A2.3").value != 0.0:  # A2.3: the calculator's closed form is F = m a
+            return False
         if self._oscillation.holds(obj.id):  # A9.17: a held body has no constant acceleration
             return False
         if self._charges.holds(obj.id):  # A11.12: a charge is stepped by Boris
@@ -3045,6 +3050,9 @@ class Scene(
             return self._relativity.acceleration(obj, force)
         if obj.mass is None:
             return obj.particle.a
+        medium = self.rule("A2.3")  # A2.3: F = m a, or Aristotle's v = F / R
+        if medium.value != 0.0:
+            return self._aristotle_acceleration(obj, medium)
         if not self._calculated(obj):  # the pull the World's next step applies (A5.9)
             try:
                 if self._oscillation.holds(obj.id):  # A9.17: stepped with the springs
@@ -3683,9 +3691,15 @@ class Scene(
         if self._constraints.engaged(self):  # A8.2: the velocities the step begins from
             holding.capture(self, self._at_start())
         try:
-            world = not self._relativity.on and (
-                self._integrator != "explicit euler"
-                or not all(self._calculated(o) for o in self._world_bodies())
+            medium = self.rule("A2.3")  # A2.3: F = m a, or Aristotle's v = F / R
+            aristotle = medium.value != 0.0
+            world = (
+                not aristotle
+                and not self._relativity.on
+                and (
+                    self._integrator != "explicit euler"
+                    or not all(self._calculated(o) for o in self._world_bodies())
+                )
             )
             growing = self._fields.get("gravitation")
             if growing is not None:  # A5.2: G at the step's middle, as the universe has it
@@ -3704,6 +3718,9 @@ class Scene(
                 if held is not None:  # A8.10: the constraints' torque acts through the step
                     obj.particle.apply_torque(held)
                 if obj.mass is not None:
+                    if aristotle:  # A2.3 bent: the speed follows the force, v = F / R
+                        self._aristotle_step(obj, medium)
+                        continue
                     if world:
                         if obj.shape is not None:  # A6.11: it turns by the scene's integrator
                             obj.particle.turn(self._step_size, self._integrator)
@@ -3720,7 +3737,8 @@ class Scene(
                 self._em.advance(self._time.value)
             if not self._lookahead:
                 self._lagrangian.step(self)  # A10.17: each system on the scene's clock
-            self._bound_planet_model(planet_bodies, was, world)
+            if not aristotle:  # A2.3: Aristotle's step bounds its own weight's change
+                self._bound_planet_model(planet_bodies, was, world)
             noticed = self._watch_step(before)
             self._validate()
             self._collide()
@@ -3751,6 +3769,40 @@ class Scene(
                 f"a potential in {self.metric.name} space has no slope where the metric has a "
                 "kink; the step is refused"
             ) from reason
+
+    def _aristotle_step(self, obj, medium):
+        """A2.3 bent: one step of x' = F(x) / R, Aristotle's law, by forward Euler.
+
+            x1 = x0 + F(x0) dt / R,  v = F(x1) / R at the step's end
+
+        Its error is the integral over the step of (F(x(s)) - F(x0)) / R. A body's own pushes
+        are constant through a step; its weight varies by at most m dg over the places it
+        crosses, dg the planet's variation there (A5.28), so x is widened by |m| dg dt / R."""
+        if obj.shape is not None:  # A2.3: Aristotle's law moves points, it turns nothing
+            raise ValueError(f"{obj.name} is a rigid body; this universe bends A2.3 (A2.3)")
+        dt, x0 = self._step_size, obj.particle.x
+        x1 = x0 + dynamics.aristotle_velocity(self._net_force(obj), medium) * dt  # A2.3
+        if self._acts_on("planet", obj):  # A5.28: the weight's change across the step
+            span = [between(p, q) for p, q in zip(_parts(x0), _parts(x1))]
+            region = _whole(span, self._axes).widened_by((x1 - x0).axis_sizes())
+            within = self._fields["planet"].variation(region, x0, self.metric)
+            x1 = x1.widened_by(within * (abs(obj.mass) * dt / medium))
+        obj.particle.x = x1
+        obj.particle.v = dynamics.aristotle_velocity(self._net_force(obj), medium)  # A2.3
+
+    def _aristotle_acceleration(self, obj, medium):
+        """A2.3 bent: dv/dt of v = F / R over the step ahead. A body's pushes are constant, so
+        only its weight changes: zero, widened by |m| dg / (R dt), dg the planet's variation
+        over the places the step ahead crosses (A5.28)."""
+        dt, x0 = self._step_size, obj.particle.x
+        zero = Vector.zero(self._axes, METRE_PER_SECOND_SQUARED)
+        if not self._acts_on("planet", obj):
+            return zero
+        x1 = x0 + obj.particle.v * dt
+        span = [between(p, q) for p, q in zip(_parts(x0), _parts(x1))]
+        region = _whole(span, self._axes).widened_by((x1 - x0).axis_sizes())
+        within = self._fields["planet"].variation(region, x0, self.metric)
+        return zero.widened_by(within * (abs(obj.mass) / (medium * dt)))
 
     def _bound_planet_model(self, bodies, was, world):
         """A5.28: for each body in the planet's pull, the step's places are covered

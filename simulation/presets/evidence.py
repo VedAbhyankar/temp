@@ -4,6 +4,8 @@ Each function reads the scene's state and its record through the Scene's public 
 after the steps, and nothing in the scene uses it (A3.9).
 """
 
+import math
+
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
     METRE_PER_SECOND,
@@ -18,9 +20,11 @@ from engine.tier5_gravitation.units import G
 from simulation.datasets.alternate_laws import ALTERNATE_LAWS
 from simulation.datasets.antimatter import ANTIMATTER
 from simulation.datasets.collisions import COLLISIONS
+from simulation.datasets.galileo import GALILEO
 
 HALF_PERIOD = decimal("1", SECOND)  # a seconds pendulum swings once a second
 NO_CHANGE = decimal("0", DIMENSIONLESS)
+LN2 = math.log(2.0)
 ANTIGRAVITY = decimal("-1", DIMENSIONLESS)  # a fall away from the pull, by definition
 
 
@@ -112,6 +116,30 @@ def negative_mass_fall(scene):
             falling,
         ),
         ("Antigravity: a negative gravitational mass with positive inertia", ANTIGRAVITY, falling),
+    ]
+
+
+def aristotle_power(scene):
+    """Evidence: the power b of d = c t^b in the heavy stone's fall, read from the run, beside
+    folio 107v's power, Galileo's ball on his inclined plane (A2.3 bent).
+
+        b = ln(d(t) / d(t / 2)) / ln 2,  d the drop from the start, t the time now
+
+    A constant force under Aristotle's law gives a constant speed and b = 1; Galileo's plane
+    dilutes the weight to a constant force along it, so his table tests the same law. Before
+    a run, b is Aristotle's law itself, 1."""
+    power = GALILEO["Folio 107v, the power of the time"]
+    stone = named(scene, "Heavy stone")
+    trace = scene.trace(stone.id)
+    n = len(trace.time) - 1
+    if n < 2 or n % 2:
+        found = decimal("1", DIMENSIONLESS)
+    else:
+        y = trace.column("x", 1)
+        found = decimal("1", DIMENSIONLESS) * (math.log((y[0] - y[n]) / (y[0] - y[n // 2])) / LN2)
+    return [
+        ("Aristotle's v = F / R: the run's fall, d as t^b", found, power),
+        ("Newton's F = m a: d as t^2", decimal("2", DIMENSIONLESS), power),
     ]
 
 

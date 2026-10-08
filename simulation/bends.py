@@ -205,6 +205,64 @@ universe.register_bend(
 )
 
 
+# --- Tier 2: the second law, or Aristotle's (A2.3) ------------------------------------------
+
+
+def _medium_rule(medium):
+    if medium.value == 0.0:
+        return "a net force F gives a mass m the acceleration F / m"
+    return (
+        f"a net force F gives a body the velocity F / R at every moment, R = {medium.value:g} "
+        "kg/s the medium's resistance: Aristotle's law"
+    )
+
+
+def _medium_withholds(scene, medium):
+    """Energy, momentum and angular momentum, under Aristotle's law (A2.3 bent)."""
+    if medium.value == 0.0:
+        return {}
+    found = "under v = F / R a body stops the moment its force does, and its speed is no state"
+    return {"energy": found, "momentum": found, "angular momentum": found}
+
+
+def _medium_admits(scene, medium):
+    """Aristotle's step moves bodies with a mass by their own weight and pushes: no rigid
+    body, spring, charge, collision, gravitation between bodies or relativity (A2.3)."""
+    if medium.value == 0.0:
+        return
+    found = [o.name for o in scene.objects() if o.shape is not None]
+    found += [name for name in ("gravitation",) if name in scene._fields]
+    found += ["springs"] * any(scene._oscillation.holds(o.id) for o in scene.objects())
+    found += ["charges"] * any(scene._charges.holds(o.id) for o in scene.objects())
+    found += ["collisions"] * (scene._collisions is not None)
+    found += ["relativity"] * scene._relativity.on
+    if found:  # A2.3: what Aristotle's step cannot move
+        raise ValueError(f"Aristotle's law moves points by their weight and pushes; the scene "
+                         f"has {', '.join(found)} (A2.3)")  # fmt: skip
+
+
+universe.register_bend(
+    "A2.3",
+    "The law of motion",
+    tier=2,
+    ours="a net force F gives a mass m the acceleration F / m",
+    parameter="the medium's resistance R",
+    kind="number",
+    unit="kg/s",
+    ours_value=closed_form.NEWTONS,
+    allowed="0 (Newton's law), or surely above 0 and at most 10⁶ kg/s (Aristotle's)",
+    meaning="Aristotle's law: a force gives a body a speed, v = F / R, R "
+    "the resistance of the medium it moves through. A body stops the moment its force does; "
+    "a thrown stone falls straight down from the hand; a heavier body falls faster in "
+    "proportion to its weight; and a constant force covers equal distances in equal times. "
+    "No momentum or energy is kept.",
+    checked=closed_form.checked_resistance,
+    rule=_medium_rule,
+    withholds=_medium_withholds,
+    admits=_medium_admits,
+)
+
+
 # --- Tier 2: Newton's third law for pushes between two bodies (A2.19) ----------------------
 
 

@@ -86,6 +86,7 @@ notes log it in their re-openings.
 | A1.3 | 1 | the metric of distances between places | Euclidean | Euclidean, manhattan or chebyshev | a distance depends on its direction (a vector's length is A1.26's); turning a scene changes it, and angular momentum or energy is lost (A5.13) |
 | A1.26 | 1 | the norm of a vector's length | Euclidean | euclidean, manhattan or chebyshev (the max norm), at any moment | a speed, a force's size and ½ m \|v\|² change as a vector turns while distances keep A1.3's metric; the work F · v dt no longer adds up to the kinetic energy, and energy is withdrawn where a velocity turns ([MANHATTAN_SPEEDS](preset:MANHATTAN_SPEEDS)); `scene.set_norm(name)` is the same call; rigid and static bodies, charges, Einstein's mechanics and the systems refuse it |
 | A2.2 | 2 | the signs a mass may take | positive | positive, or either sign and surely nonzero | nothing conserved: a positive and a negative mass run away together without bound, momentum and energy kept at zero ([NEGATIVE_MASS_RUNAWAY](preset:NEGATIVE_MASS_RUNAWAY)); it collides and rides springs ([NEGATIVE_MASS_COLLISION](preset:NEGATIVE_MASS_COLLISION), [NEGATIVE_MASS_ON_A_SPRING](preset:NEGATIVE_MASS_ON_A_SPRING)); a collision whose masses may sum to zero, a circular orbit about a negative mass, a gas or a rigid body of one is refused with its reason, and a negative mass with charges, joints, a frame or relativity is refused |
+| A2.3 | 2 | the medium's resistance R | 0 kg/s: F = m a | 0, or surely above 0 and at most 10⁶ kg/s: Aristotle's v = F / R | energy, momentum and angular momentum: a body stops the moment its force does; a thrown stone falls straight down, the heavier faster in proportion ([ARISTOTLES_WORLD](preset:ARISTOTLES_WORLD)); rigid bodies, springs, charges, collisions and gravitation between bodies refuse it |
 | A2.19 | 2 | the third law for pushes between two bodies | on | on or off | a push set as a pair acts on its first body alone; the pair's momentum changes by its impulse ([SKATERS_WITHOUT_THE_THIRD_LAW](preset:SKATERS_WITHOUT_THE_THIRD_LAW)); `scene.set_third_law(on)` is the same call |
 | A4.3 | 4 | the reaction λ at a collision and at a contact point between two moving shapes | 1 | a plain number within 0 and 2 | momentum changes by (1 - λ) J at each collision and contact point, and the energy one gives depends on the frame ([MOMENTUM_FROM_NOWHERE](preset:MOMENTUM_FROM_NOWHERE), [GLANCING_HIT_WITHOUT_THE_THIRD_LAW](preset:GLANCING_HIT_WITHOUT_THE_THIRD_LAW)); a static body's contacts keep λ = 1, and Tier 8's friction and joints refuse the bend |
 | A5.2 | 5 | the rate Ġ / G of Newton's constant | 0 | a plain rate within −1 and 1 per second | energy: G(t) at fixed places changes the potential energy; momentum and angular momentum kept; a round orbit keeps r G, drawn in as G grows ([GROWING_G](preset:GROWING_G)); a planet's and a catalogue system's G M refuse the bend |
@@ -120,6 +121,7 @@ Each is a preset in `simulation/presets/universes.py`, or in its tier's presets 
 | FRICTION_THAT_PUSHES | A8.3, μ_k = −0.2 | a block shoved at 1 m/s on a flat floor speeds up at 1.96 m/s², to 2.96 m/s in a second; the floor's friction books −3.89 J of heat; friction against the sliding is what makes a rubbing contact turn motion into heat, the second law |
 | STATIC_BELOW_KINETIC | A8.3, μ_s = 0.7, μ_k = 0.9 | a block on a 40° slope can neither rest nor slide; the engine stops it each step, its friction 6.31 N above its static ceiling 5.27 N; μ_k ≤ μ_s leaves every slope an answer |
 | GROWING_G | A5.2, λ = 0.02 per second | a 1 m circular orbit draws in to 0.669 m by 20 s, within 0.2% of exp(−λ t) m, its angular momentum 0.81696 kg m²/s kept, its period 7.69 s down to 3.46 s; lunar laser ranging's Ġ/G = (4 ± 9) × 10⁻¹³ per year excludes Dirac's G ∝ 1 / t by 81 σ |
+| ARISTOTLES_WORLD | A2.3, R = 10 kg/s | stones of 1 kg and 2 kg thrown at 10 m/s across and up fall straight down at 0.982 and 1.964 m/s, equal distances in equal times; folio 107v's power 2.01414 ± 0.00365 excludes Aristotle's 1 by 278 σ |
 | NEGATIVE_STIFFNESS | A9.1, either sign | a block on −100 N/m nudged 1 mm runs away as 1 mm cosh 10t, 74.2 mm by 0.5 s, its energy kept at −5 × 10⁻⁵ J; matter rests only at a minimum of its energy, where the stiffness is positive |
 | SOUND_FASTER_THAN_LIGHT | A9.26, any speed | a rod to the Moon carrying sound at 10 c moves its far end at 0.1235 ± 0.0005 s, before light's 1.28 s; a traveller faster than 0.1 c sees the far end move before the strike, and a reply could arrive before its question |
 | COULOMB_EXPONENT_BENT | A11.3, δ = 0.02 | a test charge at half a shell's radius is pushed toward the centre by 3.72 μN; Maxwell's bound of 1873 and every later one exclude δ = 1/50, and Gauss's law gives zero inside only for the inverse square |
@@ -163,3 +165,30 @@ this universe's grows; the orbit's response is the same law with the sign turned
 the Moon's orbit to ranges timed since 1969 and finds Ġ / G = (4 ± 9) × 10⁻¹³ per year (Williams, Turyshev and
 Boggs, Phys. Rev. Lett. 93, 261101, 2004). Dirac's value lies 81 σ from it, disagreement; ours, zero, lies 0.44 σ
 from it, agreement. The preset's evidence rows give all three.
+
+### Aristotle's world (A2.3, Tier 2)
+
+Our rule: a net force F gives a mass m the acceleration F / m. The bend: the medium's resistance R, 0 kg/s in ours,
+else surely above 0 and at most 10⁶ kg/s, and then a net force gives a body the velocity v = F / R at every moment.
+`closed_form.aristotle_velocity` holds the law and `closed_form.checked_resistance` its range; the scene's step reads
+the bend on the line that chose the World, and under it moves each body with a mass by forward Euler on
+x' = F(x) / R. That step's error is the integral over the step of (F(x(s)) − F(x₀)) / R; a body's pushes are constant
+through a step and its weight changes by at most m dg over the places it crosses, so its place is widened by
+|m| dg dt / R. The calculator, whose closed form is F = m a, follows no body; a rigid body, a spring, a charge, a
+collision and gravitation between bodies are refused.
+
+Aristotle stated the law as proportions: the speed of a falling body as its weight, and inversely as the thickness of
+the medium (Physics IV.8, 215a-216a; De Caelo I.6). Its modern reading is v = F / R with F the weight m g. Three
+consequences follow at once, and ARISTOTLES_WORLD runs them with R = 10 kg/s on the Earth's real pull, 9.8202 m/s² at
+10 m up. A thrown stone loses its throw the moment it leaves the hand: stones thrown at 10 m/s across and 10 m/s up
+read no motion across at 1 s. A heavier stone falls faster in proportion: 0.98202 m/s for 1 kg, 1.96404 m/s for
+2 kg. A constant force covers equal distances in equal times: the light stone is at 9.01798, 8.03596 and 6.07192 m at
+1, 2 and 4 s. No momentum and no energy is kept: the system's momentum goes from (30, 30) to (0, −4.91011) kg m/s at
+the first step.
+
+What our universe's measurement says. Galileo's folio 107v, about 1604, gives the distances a ball rolled down a
+plane in eight equal times; fitted as d = c t^b, b = 2.01414 ± 0.00365, its σ from the table's scatter about a power
+law. Aristotle's b = 1, read from the run's fall, lies 278 σ from it, disagreement; Newton's b = 2 lies 3.9 σ from it,
+in tension, within what the folio's reading and the ball's start may hold. Galileo's plane dilutes the weight to a
+constant force along it, so it tests the same law the falling stones do. The thrown stone's parabola in ours, 15.092 m
+high and 27.715 m long, is Two New Sciences' Fourth Day.

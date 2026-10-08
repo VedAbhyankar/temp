@@ -9,6 +9,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     METRE,
     METRE_PER_SECOND,
     SECOND,
+    Dimension,
     decimal,
 )
 from engine.tier1_vectors.vector import Vector2
@@ -72,3 +73,58 @@ def test_lunar_laser_ranging_excludes_dirac_and_the_growing_g_and_keeps_ours():
     rows = readings.evidence(scene, preset)
     assert [row["verdict"] for row in rows] == ["disagrees", "disagrees", "agrees"]
     assert rows[1]["separation"] == pytest.approx(81.04, abs=0.01)  # (7.253e-11 + 4e-13) / 9e-13
+
+
+RESISTANCE = Dimension(mass=1, time=-1)  # kg/s: Aristotle's medium, a force over a speed
+
+
+def _aristotle():
+    """Two stones thrown alike at 10 m/s along x and y, in a medium of 10 kg/s (A2.3 bent)."""
+    scene = Scene(axes=2)
+    scene.set_step_size(decimal("0.01", SECOND))
+    scene.set_planet("earth")
+    scene.bend("A2.3", decimal("10", RESISTANCE))
+    for name, mass, x in (("Light stone", "1", "0"), ("Heavy stone", "2", "1")):
+        scene.add_body(name, x=Vector2(decimal(x, METRE), decimal("10", METRE)),
+                       v=Vector2(decimal("10", METRE_PER_SECOND), decimal("10", METRE_PER_SECOND)),
+                       mass=decimal(mass, KILOGRAM))  # fmt: skip
+    return scene
+
+
+def test_in_aristotles_world_a_thrown_stone_falls_straight_down_the_heavier_twice_as_fast():
+    # v = F / R at every moment: the throw is gone at once, and the weight m g drives the
+    # stone down at m g / R, constant; g is the Earth's real pull 10 m up (A2.3 bent)
+    scene = _aristotle()
+    rows = {row["law"]: row for row in readings.laws(scene)}
+    assert all(rows[law]["bent"] == ["A2.3"] for law in ("energy", "momentum"))
+    for _ in range(100):
+        scene.step()
+    x = {o.name: o.particle.x for o in scene.objects()}
+    v = {o.name: o.particle.v for o in scene.objects()}
+    g = 9.80665  # within 0.3% of the Earth's pull anywhere on its surface
+    # no flight: each falls along the line to the Earth's centre, 1 m / 6371 km off vertical at x = 1
+    assert x["Light stone"][0].value == 0.0
+    assert x["Heavy stone"][0].value == pytest.approx(1.0 - 1.96 / 6.371e6, abs=1e-8)
+    assert v["Light stone"][1].value == pytest.approx(-g / 10, rel=3e-3)
+    assert v["Heavy stone"][1].value == pytest.approx(2 * v["Light stone"][1].value, rel=1e-6)
+    assert 10 - x["Light stone"][1].value == pytest.approx(g / 10, rel=3e-3)  # 1 s at m g / R
+
+
+def test_aristotles_law_refuses_what_it_cannot_step():
+    scene = _aristotle()
+    with pytest.raises(ValueError, match="A2.3"):
+        scene.set_gravitation(True)
+    with pytest.raises(ValueError, match="A2.3"):
+        scene.bend("A2.3", decimal("-1", RESISTANCE))
+    scene.unbend("A2.3")
+    assert scene.bends() == {}
+
+
+def test_galileos_folio_107v_refutes_aristotles_equal_distances_in_equal_times():
+    preset = presets.find_preset("ARISTOTLES_WORLD")
+    scene = presets.load(preset)
+    assert scene.run()
+    rows = readings.evidence(scene, preset)
+    assert rows[0]["prediction"]["value"] == pytest.approx(1.0, abs=1e-6)  # d as t, from the run
+    assert rows[0]["verdict"] == "disagrees" and rows[0]["separation"] > 270
+    assert rows[1]["verdict"] == "in tension"  # Newton's 2 at 3.9 sigma of the scatter's sigma
