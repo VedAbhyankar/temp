@@ -223,32 +223,42 @@ Rows other sessions own (they may resume at their check-ins of 2026-10-11 09:10 
 | Speed | `wip/speed-baseline`, `wip/speed-suite`, `wip/speed-sum-fma`; reviews saved on `wip/saved/review-sum-fma`, `wip/saved/review-suite` | sum/fma finished (75 float sums on `compensated_sum`, A0.44; fma fallback A0.45; 259 of 270 presets match main bit for bit, the 11 longest unchecked; PyPy equals CPython on 40 of 43, three apart by `x ** 2`), its review stopped mid-way with fixes saved; suite finished (8 shards plus 4 slow-preview jobs, 47 previews slow-marked, timings unmeasured), its review stopped in a merge of main with conflicts in `tests.yml` and `test_lessons.py`; baseline: reference and timings committed (its reference predates main's 270 presets: record it again on main at merge), the double check and README left; then the measurement row (owner notes 2026-10-07), the Quantity fast path, the hot spots, the run cache. PyPy option merged (`4e1bfcb`) |
 | End-phase plans | none | `docs/plans/architecture.md`, `language.md`, `platforms.md`, written before the end phase |
 
-Wave 2 rows (Tier 11d, Tier 12 core, Tier 13b, universes, Newton's laws, emphasis, lessons 2 to 6, evidence, leftovers, readability): session session_01FJHgC4uHzZd1Ef3ni2vaCc.
+Wave 2 rows (Tier 11d, Tier 12 core, Tier 13b, universes, Newton's laws, emphasis, lessons 2 to 6, evidence, leftovers, readability): session session_01FJHgC4uHzZd1Ef3ni2vaCc until 2026-10-08; free since (the table below).
 
-Wave 2 status (2026-10-08, 08:00 UTC). The usage limit stopped every agent at about 23:10 UTC on 2026-10-07; it resets
-on 2026-10-11 at 09:00 UTC. Work in progress is on the branches below and on `wip/saved/` branches; resume an agent by
-SendMessage, or a fresh one from its branch at the same rung. The coordinator merges a passed branch.
+Wave 2 status (2026-10-08, 09:10 UTC). Every row below is free: the owner moves to a fresh session on another
+account, and session_01FJHgC4uHzZd1Ef3ni2vaCc resumes only at its 2026-10-11 09:10 UTC check-in if no other session has
+taken a row (a session that takes one writes its id on the row). The usage limit stopped every agent at about 23:10
+UTC on 2026-10-07 and again at 08:20 UTC on 2026-10-08.
 
-Merged after review: the Tier 12 packing check, Miller and Kusch, the views, the piston and sound, Einstein's relation;
-Tier 11d's light-speed data, Scene (the wave bench) and lesson; Tier 13b batches 1 and 2; universes batch 1; Newton's
-laws (frame views, walkthroughs, Foucault 1851); the evidence rows; the readability of Tiers 5 and 7; the leftovers; the
-Tier 6 walkthrough's eighth preset.
+Merged after review, all on `main`: Tier 12's packing check, Miller and Kusch, views, piston and sound, Einstein's
+relation; Tier 11d's light-speed data, Scene (the wave bench) and lesson; Tier 13b batches 1 and 2; universes batch 1;
+Newton's laws (frame views, walkthroughs, Foucault 1851); vector views; the evidence rows; the readability of Tiers 5
+and 7; the leftovers; the Tier 6 walkthrough's eighth preset.
 
-| Row | Branch | State |
-| --- | --- | --- |
-| Vector views | `wip/vector-views` | passed review (fixes a622c124); merged |
-| Lessons, Tiers 2 to 6 | `wip/lessons-2-6-final` | four fixes made; re-review stopped by the limit |
-| Emphasis markers | `wip/no-emphasis-final` | round 3 (rung 2) stopped: rebuilding as a script, `tools/strip_emphasis.py`, re-run on the latest main; the branch also fixes the book's lost assumption tooltips |
-| The norm of a vector | `wip/vector-norm` | begun, stopped (rung 3) |
-| 3D frame views | `wip/frame-views-3d` | begun, stopped (rung 2) |
-| Universes batch 2 | `wip/universes-batch2` | begun, stopped: a growing G, direction-dependent inertia, Aristotle, four axes (rung 3) |
-| Tier 13b batch 3 | `wip/tier13b-batch3` | begun, stopped: the refusals of rigid bodies, springs, instant gravity (rung 3) |
-| B10, the wave bench's historical presets | `wip/tier11d-waves` | begun, stopped (rung 4; `docs/plans/historical_presets.md`) |
-| B12, many bodies' historical presets | `wip/tier12-history` | begun, stopped (rung 3) |
-| B13, special relativity's experiments | none | after Tier 13b batch 3 (rung 2) |
-| Tier 11d grid optics | none | after Tier 11c's grid: six presets |
-| Tiers 3 to 5, general then specific; the nature of interactions | none | after lessons 2 to 6 land (owner_notes_2026-10-07.md; rung 3) |
-| Open findings | none | the SCHOTT index convention; NTS-2's uncertainty; Newton's 968 against 979 ft/s; the sound front's 7 m/s bias; the drift at a second force in Einstein's relation; Tiers 3, 4 and 6 without evidence rows; the mass field's refusal not pointing to the Universe panel |
+Open, in tier order (the merge order of `docs/plans/owner_notes_2026-10-08.md`). A branch's latest work is the newer of
+`wip/<branch>` and `wip/saved/<branch>-w` (or `-u`, `-v`); every one is unreviewed unless the row says otherwise.
+
+| Tier | Row | Branch | State | Rung |
+| --- | --- | --- | --- | --- |
+| 1 | The norm of a vector, a Scene choice (owner notes 2026-10-07) | `wip/vector-norm` (8 commits), `wip/saved/vector-norm-w` | built, unreviewed; check the code follows the theory's abstractions (STYLE.md, Code) | builder |
+| 1 to 7 | Emphasis markers | `wip/saved/no-emphasis-final-new-w` (the script `tools/strip_emphasis.py`, 2 commits); older `wip/no-emphasis-final` | round 3: rebuild from current main, run the script, carry the helper `tests/explainer_format.py`, the scan rule and the `tools/build_book.py` tooltip fix; a word diff shows only markers changed | clerk-high to run the script; reviewer |
+| 2 to 6 | Lessons of Tiers 2 to 6 | `wip/lessons-2-6-final` (bdfc20c6) | the four fixes of the first review made; the re-review stopped twice by the limit, unfinished; then the owner's notes of 2026-10-08 (every experiment in full; how each quantity was measured; the kinds of mass) as a further task | reviewer, then builder |
+| 2 to 5 | Universes batch 2: a growing G, direction-dependent inertia, Aristotle, four axes | `wip/saved/universes-batch2-w` (1 commit) | begun | builder |
+| 3, 5 | Tiers 3 to 5 general then specific; the nature of interactions (owner notes 2026-10-07) | none | after the lessons of 2 to 6 merge | builder |
+| 3, 6, 7 | 3D views for frame changes | `wip/frame-views-3d` (3 commits), `wip/saved/frame-views-3d-w` | begun | worker-high |
+| 11d | B10, the wave bench's historical presets (`docs/plans/historical_presets.md`) | none | not begun | builder-high |
+| 11d | Grid optics, six presets | none | after Tier 11c's grid | builder-high |
+| 12 | B12, many bodies' historical presets | none | not begun | builder |
+| 13b | Batch 3: the refusals of rigid bodies, springs, instant gravity (A5 relaxed) | none (`wip/saved/tier13b-batch3-w` holds nothing) | not begun | builder |
+| 13b | B13, special relativity's experiments | none | after batch 3 | worker-high |
+| all | Open findings | none | the SCHOTT index convention (air or vacuum); NTS-2's uncertainty; Newton's 968 against 979 ft/s; the sound front's 7 m/s bias; the drift at a second force in Einstein's relation; Tiers 3, 4 and 6 without evidence rows; the mass field's refusal not pointing to the Universe panel; a shaped negative mass refused only at the first step | worker |
+
+How this session ran its rows (for whoever picks them up): one brief per task with goal, done-when, a budget of about
+8 commits or 90 minutes, out of scope, and stop conditions (`.claude/skills/delegation/SKILL.md`); each finished
+branch to a `reviewer` with its brief and report; reviewers do not push to `main` (the permissions refuse it) but
+push fixes to the branch; the coordinator merges a pass after merging `main` into it and running the touched tests,
+`tests/test_architecture.py`, `tests/test_style.py` and `tools/style.py scan`, slow files in the background. At a usage
+limit, every agent's worktree is committed to `wip/saved/<branch>-<letter>` and pushed before anything else.
 
 The book's rows: session session_014Z4Ea87WCGPedjh4JR8MVP.
 Speed rows: session session_01Ejy1kYSwSnQj9oBX1i5Yt3.
