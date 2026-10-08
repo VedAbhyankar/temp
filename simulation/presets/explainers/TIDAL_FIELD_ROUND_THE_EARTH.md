@@ -27,7 +27,7 @@ from engine.tier1_vectors.angles import PI, polar
 from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier5_gravitation import tides
-from engine.tier5_gravitation.units import EARTH_RADIUS, G, MOON_GM
+from engine.tier5_gravitation.units import EARTH_RADIUS, MOON_GM
 
 still = Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND)
 moon_at = Vector2(decimal("384400000", METRE), 0.0 * METRE)
@@ -37,7 +37,7 @@ scene.set_step_size(decimal("600", SECOND))
 scene.set_integrator("velocity verlet")
 scene.set_gravitation(True)
 scene.set_gravity(-tides.pull(MOON_GM, moon_at, centre))
-moon = scene.add_body("Moon", x=moon_at, v=still, mass=MOON_GM / G)
+moon = scene.add_body("Moon", x=moon_at, v=still, gm=MOON_GM)
 scene.unregister("uniform field", moon.id)
 scene.add_body("Earth's centre", x=centre, v=still, mass=decimal("1", KILOGRAM))
 for k in range(4):

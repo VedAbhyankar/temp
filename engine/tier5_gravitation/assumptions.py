@@ -427,4 +427,34 @@ ASSUMPTIONS = (
             "_local_equilibrium_range",
         ],
     ),
+    Assumption(
+        "A5.43",
+        "A pull is given by its G M where G M is what is measured",
+        "The Sun's, the planets' and the Moon's pulls are measured as the product G M, from "
+        "orbits, far better than G alone: the Sun's G M to 2 parts in 10^10, the Earth's to "
+        "6 in 10^9 and the Moon's to 6 in 10^8 at three standard uncertainties, G to 6.7 in "
+        "10^5 (IERS Conventions 2010, Table 1.1; GRAIL; CODATA 2018). A body may be given by "
+        "its G M, in m^3/s^2: its pull on another body is m k / r^2 with k its G M, and G's "
+        "range does not enter it. Its mass, for its inertia, momentum and energy, is G M / G "
+        "and carries G's range; where a body's mass is what is measured, its pull stays "
+        "G m. Given as a mass G M / G, a body's pull would be G (G M / G), G's range twice "
+        "over, and the World would carry it as two inputs that do not know they are one: "
+        "over a synodic month the Moon's distance from the Earth spread by 1.1e7 m. A body "
+        "is given by exactly one of a mass and a G M; a G M of another "
+        "dimension is refused.",
+        [
+            "engine.tier5_gravitation.fields.Gravitation.by_gm",
+            "engine.tier5_gravitation.fields.Gravitation._strength",
+            "engine.tier5_gravitation.fields.Gravitation.pair_force",
+            "engine.tier5_gravitation.fields.Gravitation.pair_energy",
+        ],
+        [
+            "tests/test_tier5_gm_pulls.py::test_a_pull_given_by_g_m_carries_g_ms_range_alone",
+            "tests/test_tier5_gm_pulls.py::test_a_field_of_bodies_given_by_g_m_has_no_g_to_seed",
+            "tests/test_tier5_gm_pulls.py::test_a_g_m_of_another_dimension_is_refused",
+            "tests/test_tier5_gm_pulls.py::test_a_body_is_given_by_a_mass_or_a_g_m_not_both",
+            "tests/test_tier5_gm_pulls.py::test_a_month_of_the_sun_earth_and_moon_by_g_m_keeps"
+            "_the_moons_distance_to_tens_of_metres",
+        ],
+    ),
 )

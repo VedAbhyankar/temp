@@ -25,7 +25,7 @@ The Earth's own pull at its surface, G M_E (1 m) / R³, is 1.541 × 10⁻⁶ m/s
 ```python
 from engine.tier1_vectors.vector import Vector2
 from engine.tier5_gravitation import tides
-from engine.tier5_gravitation.units import EARTH_GM, G, MOON_GM, SUN_GM
+from engine.tier5_gravitation.units import EARTH_GM, MOON_GM, SUN_GM
 
 scene.bend("A5.3", 3)
 moon_distance = decimal("384400000", METRE)
@@ -41,11 +41,11 @@ centre = Vector2(sun_distance, zero)
 centre_v = Vector2(still, tides.orbital_speed(SUN_GM + pair_gm, sun_distance))
 apart = Vector2(-moon_distance, zero)
 apart_v = Vector2(still, -tides.orbital_speed(pair_gm, moon_distance))
-scene.add_body("Sun", x=Vector2(zero, zero), v=Vector2(still, still), mass=SUN_GM / G)
-scene.add_body("Earth", x=centre - share * apart, v=centre_v - share * apart_v, mass=EARTH_GM / G)
+scene.add_body("Sun", x=Vector2(zero, zero), v=Vector2(still, still), gm=SUN_GM)
+scene.add_body("Earth", x=centre - share * apart, v=centre_v - share * apart_v, gm=EARTH_GM)
 scene.add_body(
     "Moon", x=centre + (1.0 - share) * apart, v=centre_v + (1.0 - share) * apart_v,
-    mass=MOON_GM / G,
+    gm=MOON_GM,
 )
 scene.stop_at_time(decimal("3600", SECOND))
 ```

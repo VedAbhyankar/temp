@@ -12,6 +12,11 @@ PLANET = "Earth"
 SOURCES = ("Moon", "Sun")
 
 
+def _gm(reading):
+    """A body's G M: as given, or G m where its mass is what is given (A5.43)."""
+    return reading.gm if reading.gm is not None else G * reading.mass  # A5.43
+
+
 def _found(scene, name):
     for obj in scene.objects():
         if obj.name == name and obj.mass is not None:
@@ -26,7 +31,7 @@ def tides_now(scene):
     if earth is None:
         return None
     power = scene.rule("A5.3")  # A5.3: the tide of the universe the scene bends to
-    planet_gm = G * earth.mass
+    planet_gm = _gm(earth)
     rows, lines = [], []
     for name in SOURCES:
         source = _found(scene, name)
@@ -34,7 +39,7 @@ def tides_now(scene):
             continue
         line = source.x - earth.x
         distance = line.magnitude()
-        height = tides.equilibrium_range(G * source.mass, distance, planet_gm, EARTH_RADIUS, power)
+        height = tides.equilibrium_range(_gm(source), distance, planet_gm, EARTH_RADIUS, power)
         rows.append((name, distance, height))
         lines.append(line)
     if not rows:

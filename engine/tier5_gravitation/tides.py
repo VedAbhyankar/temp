@@ -8,7 +8,6 @@ Every pull is gravity.acceleration's, scaled for a universe that bends the power
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
     METRE,
-    Dimension,
     Quantity,
     require,
 )
@@ -17,9 +16,9 @@ from engine.tier2_dynamics.closed_form import checked_vector
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier5_gravitation import gravity, potential
 from engine.tier5_gravitation.fields import INVERSE_SQUARE, REACH, checked_power
+from engine.tier5_gravitation.units import GM
 
 ONE_KILOGRAM = Quantity(1.0, KILOGRAM)
-GM = Dimension(length=3, time=-2)  # G M, m^3/s^2: a body's pull is given by it (A5.27)
 
 
 def _strength(gm, power):
@@ -175,3 +174,31 @@ def orbital_speed(total_gm, distance):
 def cosine_between(first, second):
     """cos psi of the angle between two vectors (A1.3)."""
     return first.dot(second) / (first.magnitude() * second.magnitude())
+
+
+def main_line(eccentricity, inclination=None):
+    """A source's semidiurnal main line, M2 for the Moon and S2 for the Sun, over the tide it
+    would raise at its mean distance a on the equator, less the obliquity's factor (A5.42).
+
+        f = X(e) cos^4(i / 2),   X(e) = 1 - 5 e^2 / 2 + 13 e^4 / 16 (+/- e^6)
+
+    The semidiurnal part of the tide goes as (a / d)^3 cos^2(delta) cos 2H. On an orbit tilted
+    I to the equator, (cos delta e^(-i alpha))^2 holds e^(-2 i lambda) with the weight
+    cos^4(I / 2); with the orbit tilted i to the ecliptic and the ecliptic eps to the equator,
+    the part that stays as the node turns is cos^4(eps / 2) cos^4(i / 2) (Darwin, 1883), and
+    eps is the same for the Sun and the Moon. X(e) is Hansen's coefficient of
+    (a / d)^3 e^(2 i f) at twice the mean anomaly; its e^6 term, 35 e^6 / 288, lies inside
+    the e^6 taken as its radius. inclination: i in radians, None for the Sun's ecliptic.
+    """
+    require(eccentricity, DIMENSIONLESS, "an eccentricity")
+    if eccentricity.lower < 0.0 or eccentricity.upper >= 0.1:  # A5.42: the series in e
+        raise ValueError(f"the main line's series is taken for e in [0, 0.1), not {eccentricity}")
+    e2 = eccentricity * eccentricity
+    series = 1.0 - 2.5 * e2 + (13.0 / 16.0) * e2 * e2
+    tail = e2 * e2 * e2
+    factor = Quantity(series.value, DIMENSIONLESS, series.radius + tail.upper)
+    if inclination is None:
+        return factor
+    require(inclination, DIMENSIONLESS, "an inclination in radians")
+    c = angles.cos(0.5 * inclination)
+    return factor * c * c * c * c
