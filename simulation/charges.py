@@ -13,13 +13,13 @@ Derivation: docs/tier_notes/tier11a.md, "The step that turns a velocity".
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
     METRE,
+    Dimension,
     IndeterminateError,
     Quantity,
     require,
 )
 from engine.tier1_vectors.angles import PI
 from engine.tier1_vectors.vector import Vector
-from engine.tier0_kinematics_scalar.quantity import Dimension
 from engine.tier2_dynamics.units import NEWTON
 from engine.tier5_gravitation.calculus import sqrt
 from engine.tier5_gravitation.fields import Environment

@@ -180,11 +180,12 @@ def balance_torsion(degrees):
 
 
 def coulomb_balance_evidence(scene):
+    """The trials as printed: the scatter-estimated rows were fitted to this same law, so they
+    cannot test it (DATA.md, rule 3)."""
     rows = find("INVERSE_SQUARE").measurements
     return [
         ("the inverse square through the balance", balance_torsion(t),
-         rows[f"Coulomb's trial {n + 1}, torsion at {float(t):g} degrees, {kind}"])
-        for kind in ("as printed", "scatter-estimated")
+         rows[f"Coulomb's trial {n + 1}, torsion at {float(t):g} degrees, as printed"])
         for n, t in enumerate(SEPARATIONS)
     ]  # fmt: skip
 

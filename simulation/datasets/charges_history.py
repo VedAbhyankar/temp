@@ -113,9 +113,9 @@ MILLIKAN_DROP = Dataset(
                note="p. 139, from the slope b = .0006254"),
     ],  # fmt: skip
     note="Millikan combines four maxima of 0.1 per cent in quadrature into his +- .009 x 10^-10 "
-    "esu, 2 parts in 1000 (p. 140): a combined maximum. ELECTRON reads it as one standard "
-    "uncertainty; under A0.40 each maximum is a/sqrt(3), and the combined sigma is 0.115 per "
-    "cent, 0.0055 x 10^-10 esu.",
+    "esu, 2 parts in 1000 (p. 140), and calls it an estimated limit of uncertainty (p. 143). "
+    "ELECTRON reads the printed .009 as a maximum under A0.40, sigma = .009/sqrt(3) = 0.0052 x "
+    "10^-10 esu; the four maxima unrounded give 0.0055.",
 )
 
 COULOMB_1785 = Source(
