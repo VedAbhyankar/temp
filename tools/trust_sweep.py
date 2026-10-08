@@ -8,7 +8,8 @@ G's range (tests/test_tier5_world_error.py, steps_outside). A run stops at its f
     python3 tools/trust_sweep.py [method ...] [--e 0,0.5,...] [--steps 25,50,...]
 
 Each row: method, e, steps a period, the first miss (or "holds"), the step the flag rose and
-why (turn or remainder), the largest turn h kappa and the largest share sigma read.
+why (turn or remainder), the largest turn h kappa, the steps whose turn passed the limit and
+the largest share sigma read.
 Derivation: docs/tier_notes/tier5.md, "The step's turn" (A5.6, A5.31).
 """
 
@@ -64,7 +65,8 @@ def closed_form(e, turned):
 
 
 def run(method, e, steps, stop_at_flag=False):
-    """{"miss", "flag", "by", "turn", "share"} for one period of the ellipse `e` at `steps`."""
+    """{"miss", "flag", "by", "turn", "share", "past"} for one period of the ellipse `e` at
+    `steps`; "past" counts the steps whose own turn passed TURN_LIMIT (A5.31)."""
     semi_major = decimal("10", METRE)
     periapsis = semi_major * (1.0 - e)
     speed = gravity.circular_speed(CENTRE_MASS, periapsis) * math.sqrt(1.0 + e)
@@ -87,6 +89,7 @@ def run(method, e, steps, stop_at_flag=False):
         "by": world.left_by,
         "turn": world.worst_turn,
         "share": world.worst_remainder_share,
+        "past": world.steps_past_turn,
     }
 
 
@@ -113,7 +116,8 @@ def main(argv):
                 flag = "down" if found["flag"] is None else f"{found['flag']} {found['by']}"
                 sound = found["miss"] is None or (found["flag"] or math.inf) <= found["miss"]
                 print(f"{method:16s} e={e:<5g} steps={steps:<5d} miss={miss!s:6s} "
-                      f"flag={flag:16s} turn={found['turn']:.3f} share={found['share']:.3f} "
+                      f"flag={flag:16s} turn={found['turn']:.3f} past={found['past']:<4d} "
+                      f"share={found['share']:.3f} "
                       f"{'' if sound else 'UNSOUND'}", flush=True)  # fmt: skip
 
 

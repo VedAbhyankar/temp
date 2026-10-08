@@ -244,3 +244,44 @@ def test_the_worlds_estimate_is_read_trusted_until_the_step_its_premise_fails():
     falling = presets.load(presets.find_preset("SYMPLECTIC_FALL"))
     falling.step()
     assert readings.world_estimate(falling) is None
+
+
+def test_the_laws_table_says_from_when_its_verdicts_rest_on_untrusted_ranges():
+    # A5.6, A5.31: a law's verdict is read from the ranges. On the satellite under forward
+    # Euler every row reads its ranges trusted through step 146; from step 147, t = 8820 s,
+    # each row names the moment and the assumption whose check rose (A5.6, by the share).
+    from simulation import presets
+
+    scene = presets.load(presets.find_preset("SATELLITE_EULER"))
+    for _ in range(146):
+        scene.step()
+    assert all(row["untrusted"] is None for row in readings.laws(scene))
+    scene.step()
+    rows = readings.laws(scene)
+    assert rows and all(row["untrusted"]["ids"] == ["A5.6"] for row in rows)
+    assert all(row["untrusted"]["at"]["value"] == pytest.approx(8820.0) for row in rows)
+
+
+def test_a_close_pass_under_verlet_flags_its_first_step_by_the_turn_in_the_laws_table():
+    # A5.31: a 1 kg body at periapsis of an ellipse of eccentricity 0.95, semi-major axis
+    # 10 m, about 1e12 kg, which moves 1e-12 as far, under Verlet at 200 steps a period (0.1216 s). Its first
+    # step turns it 3.92 rad, past 0.379: the step's flag rises, the reading names the turn,
+    # and the Laws table's rows read their ranges untrusted from t = 0.1216 s (A5.6, A5.31).
+    semi_major, e = decimal("10", METRE), 0.95
+    centre = decimal("1e12", KILOGRAM)
+    periapsis = semi_major * (1.0 - e)
+    speed = gravity.circular_speed(centre, periapsis) * math.sqrt(1.0 + e)
+    dt = gravity.period(centre, semi_major) * (1.0 / 200)
+    scene = Scene(step_size=dt, axes=2)
+    scene.set_integrator("velocity verlet")
+    scene.add_body("Centre", x=at("0"), v=Vector2(0.0 * MS, 0.0 * MS), mass=centre)
+    scene.add_body("Moon", x=Vector2(periapsis, 0.0 * METRE), v=Vector2(0.0 * MS, speed),
+                   mass=decimal("1", KILOGRAM))  # fmt: skip
+    scene.set_gravitation(True)
+    scene.step()
+    found = readings.world_estimate(scene)
+    assert found["turn_passed"] and found["steps_past_turn"] == 1 and found["left_by"] == "turn"
+    assert found["turn"] == pytest.approx(3.92, abs=0.01)
+    rows = readings.laws(scene)
+    assert rows and all(row["untrusted"]["ids"] == ["A5.6", "A5.31"] for row in rows)
+    assert all(row["untrusted"]["at"]["value"] == pytest.approx(dt.value) for row in rows)

@@ -1321,12 +1321,15 @@ def laws(scene):
     "changes, as the environment allows", or, where a
     promised law is broken, "BROKEN": a flag that the simulation and the
     environment disagree, the integrator's error or a mistake. "bent": the ids of
-    the assumptions the scene's universe bends that withdraw the law (A0.43)."""
+    the assumptions the scene's universe bends that withdraw the law (A0.43).
+    "untrusted": None, or from when the ranges the verdict is read from rest on an
+    estimate whose check rose, and which (A5.6, A5.31)."""
     systems = scene.lagrangian_component().law_rows()  # A10.18: the systems' own laws
     system_now = system(scene)
     if system_now is None:
         return systems
     promised, bent = scene.laws(), scene.law_bends()
+    untrusted = _untrusted_ranges(scene)
     observed = {
         "energy": system_now["energy_kept"],
         "momentum": system_now["momentum_kept"],
@@ -1354,9 +1357,21 @@ def laws(scene):
                 "broken_at": broken_at,
                 "verdict": verdict,
                 "bent": bent.get(law, []),
+                "untrusted": untrusted,
             }
         )
     return rows + systems
+
+
+def _untrusted_ranges(scene):
+    """A5.6, A5.31: None while the World's ranges, which every law's verdict is read from,
+    rest on a trusted estimate (or a proven one); else {"at": the moment its check rose, a
+    figure or None, "ids": the assumptions whose check rose, "step": the World's step}."""
+    found = world_estimate(scene)
+    if found is None or found["trusted"]:
+        return None
+    ids = ["A5.6", "A5.31"] if found["left_by"] == "turn" else ["A5.6"]  # A5.31: the turn rose
+    return {"at": found["left_at"], "ids": ids, "step": found["left_step"]}
 
 
 def universe(scene):
@@ -1400,9 +1415,11 @@ def law_warnings(scene):
 def world_estimate(scene):
     """A5.6, A5.31: whether the World's estimated truncation still holds its premise, or None
     where the World estimates none. {"share", "worst", "limit", "turn", "worst_turn",
-    "turn_limit", "left_by", "steps_since", "left_step", "left_at" (a figure or None),
-    "trusted", "text"}: the third column's remainder over the margin meant to cover it, and
-    the step's turn, now and at their largest, against their limits; from the step either
+    "turn_limit", "turn_passed", "steps_past_turn", "left_by", "steps_since", "left_step",
+    "left_at" (a figure or None), "trusted", "text"}: the third column's remainder over the
+    margin meant to cover it, and the step's turn, now and at their largest, against their
+    limits, with the latest step's own flag and the count of steps past the turn's limit;
+    from the step either
     first passed its limit the ranges are no longer trustworthy, and stay so until the
     estimate starts again. The remainder's reading is itself an estimate."""
     found = scene.estimate_trust()
@@ -1422,8 +1439,9 @@ def world_estimate(scene):
         text = (
             f"the ranges are no longer trustworthy from {when}step {found['left_step']} of the "
             f"estimate on: the step's turn h kappa passed {found['turn_limit']:g} (largest "
-            f"{found['worst_turn']:.3g}, now {found['turn']:.3g}); the step reaches past half "
-            "the time within which the error's expansion in powers of the step converges"
+            f"{found['worst_turn']:.3g}, now {found['turn']:.3g}; {found['steps_past_turn']} "
+            "steps past it); the step reaches past half the time within which the error's "
+            "expansion in powers of the step converges"
         )
     else:
         when = f"t = {left.value:.6g} s, " if left is not None else ""

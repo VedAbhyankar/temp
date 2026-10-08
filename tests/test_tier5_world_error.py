@@ -33,6 +33,7 @@ from engine.tier5_gravitation.units import G
 MS = METRE_PER_SECOND
 ORIGIN = Vector2(0.0 * METRE, 0.0 * METRE)
 CENTRE_MASS = decimal("1e12", KILOGRAM)
+SEMI_MAJOR = decimal("10", METRE)  # ellipse_world's orbits
 DIGITS = decimals.Context(prec=50)
 
 
@@ -279,17 +280,11 @@ def steps_outside(method, eccentricity, steps, periods=1):
     step and the period all carry G's range. For every G in it, the true body has turned
     a mean anomaly of 2 pi k / steps after k steps, so the closed form holds for each.
     """
-    semi_major = decimal("10", METRE)
-    periapsis = semi_major * (1.0 - eccentricity)
-    speed = gravity.circular_speed(CENTRE_MASS, periapsis) * math.sqrt(1.0 + eccentricity)
-    moon = Particle(x=Vector2(periapsis, 0.0 * METRE), v=Vector2(0.0 * MS, speed),
-                    mass=decimal("1", KILOGRAM))  # fmt: skip
-    world = integrators.World([moon], integrators.fixed_masses([(CENTRE_MASS, ORIGIN)]), method)
-    dt = gravity.period(CENTRE_MASS, semi_major) * (1.0 / steps)
+    world, moon, dt = ellipse_world(method, eccentricity, steps)
     missed = []
     for k in range(1, periods * steps + 1):
         world.step(dt)
-        truth = kepler_place(semi_major.value, eccentricity, 2.0 * math.pi * k / steps)
+        truth = kepler_place(SEMI_MAJOR.value, eccentricity, 2.0 * math.pi * k / steps)
         if not vectors_agree(moon.x, truth):
             missed.append(k)
     return missed
@@ -320,6 +315,17 @@ def kepler_velocity(semi_major, eccentricity, turned):
     return Vector2(Quantity(vx, MS, 1e-12), Quantity(vy, MS, 1e-12))
 
 
+def ellipse_world(method, eccentricity, steps):
+    """(World, body, dt): steps_outside's body at periapsis of the ellipse of semi-major axis
+    10 m about 1e12 kg, stepped by `method` at `steps` steps a period."""
+    periapsis = SEMI_MAJOR * (1.0 - eccentricity)
+    speed = gravity.circular_speed(CENTRE_MASS, periapsis) * math.sqrt(1.0 + eccentricity)
+    moon = Particle(x=Vector2(periapsis, 0.0 * METRE), v=Vector2(0.0 * MS, speed),
+                    mass=decimal("1", KILOGRAM))  # fmt: skip
+    world = integrators.World([moon], integrators.fixed_masses([(CENTRE_MASS, ORIGIN)]), method)
+    return world, moon, gravity.period(CENTRE_MASS, SEMI_MAJOR) * (1.0 / steps)
+
+
 def miss_and_flag(method, eccentricity, steps, periods=1, to_flag=False):
     """(the first step whose declared place or velocity misses the closed-form ellipse, the
     step the World's estimate_left names), each None where it does not come within `periods`.
@@ -327,18 +333,12 @@ def miss_and_flag(method, eccentricity, steps, periods=1, to_flag=False):
     The body and its start are steps_outside's. The run stops at the first miss, and with
     `to_flag` at the step the flag rises.
     """
-    semi_major = decimal("10", METRE)
-    periapsis = semi_major * (1.0 - eccentricity)
-    speed = gravity.circular_speed(CENTRE_MASS, periapsis) * math.sqrt(1.0 + eccentricity)
-    moon = Particle(x=Vector2(periapsis, 0.0 * METRE), v=Vector2(0.0 * MS, speed),
-                    mass=decimal("1", KILOGRAM))  # fmt: skip
-    world = integrators.World([moon], integrators.fixed_masses([(CENTRE_MASS, ORIGIN)]), method)
-    dt = gravity.period(CENTRE_MASS, semi_major) * (1.0 / steps)
+    world, moon, dt = ellipse_world(method, eccentricity, steps)
     for k in range(1, periods * steps + 1):
         world.step(dt)
         turned = 2.0 * math.pi * k / steps
-        place = kepler_place(semi_major.value, eccentricity, turned)
-        velocity = kepler_velocity(semi_major.value, eccentricity, turned)
+        place = kepler_place(SEMI_MAJOR.value, eccentricity, turned)
+        velocity = kepler_velocity(SEMI_MAJOR.value, eccentricity, turned)
         if not (vectors_agree(moon.x, place) and vectors_agree(moon.v, velocity)):
             return k, world.estimate_left
         if to_flag and world.estimate_left is not None:
@@ -453,10 +453,32 @@ def test_the_turn_flags_the_close_passes_the_remainder_does_not_see(
     # 7.85 rad: 2.9, 4.0 and 5.8 times the radius within which the motion's series in powers
     # of h converges. All four runs pass the centre together, the remainder's share stays at
     # 0.34 and 0.38 under Verlet, and the range misses at steps 196, 49 and 1. The turn
-    # passes its limit of 0.38 at the first step.
+    # passes its limit of 0.379 at the first step.
     world_missed, left = miss_and_flag(method, eccentricity, steps)
     assert world_missed == missed
     assert left == 1
+
+
+def test_each_step_whose_turn_passes_the_limit_carries_its_own_flag():
+    # A5.31: Verlet on the ellipse of eccentricity 0.95 at 200 steps a period. Each step's
+    # flag reads its own turn against TURN_LIMIT; the World's record keeps the first, step 1,
+    # and counts every step past the limit. The first step throws the run out past the
+    # centre at 16 m/s, and its turns read 3.92, 2.18, 1.03, 0.67, 0.50 and 0.40 at steps 1
+    # to 6, the crossing rate |v| / r falling as it leaves; from step 7 (0.33) each is under
+    # 0.379. On the circle at 200 steps no step passes.
+    world, _, dt = ellipse_world("velocity verlet", 0.95, 200)
+    passed = []
+    for _ in range(200):
+        world.step(dt)
+        assert world.turn_passed == (world.turn > integrators.TURN_LIMIT)
+        passed.append(world.turn_passed)
+    assert passed[0] and world.estimate_left == 1 and world.left_by == "turn"
+    assert world.steps_past_turn == sum(passed) == 6
+    circle, _, dt = ellipse_world("velocity verlet", 0.0, 200)
+    for _ in range(200):
+        circle.step(dt)
+        assert not circle.turn_passed
+    assert circle.steps_past_turn == 0 and circle.estimate_left is None
 
 
 @pytest.mark.slow
@@ -464,7 +486,10 @@ def test_the_turn_flags_the_close_passes_the_remainder_does_not_see(
 @pytest.mark.parametrize("eccentricity", [0.0, 0.25, 0.5, 0.7, 0.8, 0.9, 0.95])
 def test_the_flag_rises_at_or_before_every_miss_on_the_ellipses(method, eccentricity):
     # A5.6, A5.31: for each integrator, at 25 to 2000 steps a period over one period, no
-    # declared place or velocity misses the closed form before the flag rises.
+    # declared place or velocity misses the closed form before the flag rises. The World
+    # lowers its flag only on a restart, so a flag at or before the first miss is up at
+    # every later one: every miss is flagged. The 147 runs: docs/tier_notes/tier5.md, "The
+    # step's turn" (tools/trust_sweep.py prints them).
     for steps in (25, 50, 100, 200, 400, 1000, 2000):
         missed, left = miss_and_flag(method, eccentricity, steps, to_flag=True)
         if missed is not None:

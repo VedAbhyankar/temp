@@ -190,3 +190,22 @@ def test_the_assumptions_panel_flags_the_step_from_which_the_worlds_estimate_is_
     [(where, reason)] = window.assumptions_panel.flags()
     assert where.startswith("t = 8820") and where.endswith("A5.6"), where
     assert "no longer trustworthy" in reason
+
+
+def test_the_laws_table_reads_its_verdicts_on_untrusted_ranges_from_the_step_the_check_rose(
+    window,
+):
+    # A5.6, A5.31: the satellite under forward Euler. Through step 146 the Laws table's
+    # "kept" column reads the verdict alone; from step 147, t = 8820 s, each row says its
+    # ranges are untrusted from that moment and names A5.6, and the section's summary says so.
+    window.load_preset("SATELLITE_EULER")
+    for _ in range(146):
+        window.scene.step()
+    window.refresh()
+    assert not any("untrusted" in row[3] for row in window.environment_panel.law_rows())
+    window.scene.step()
+    window.refresh()
+    rows = window.environment_panel.law_rows()
+    assert rows and all("ranges untrusted from t = 8820" in row[3] for row in rows), rows
+    assert all(row[3].endswith("(A5.6)") for row in rows)
+    assert "ranges untrusted" in window.environment_panel.laws_section.summary.text()

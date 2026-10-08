@@ -142,6 +142,10 @@ ASSUMPTIONS = (
             "_until_the_step_its_premise_fails",
             "tests/test_viz_momentum_and_gravitation.py::test_the_assumptions_panel_flags_the"
             "_step_from_which_the_worlds_estimate_is_untrusted",
+            "tests/test_simulation_gravitation.py::test_the_laws_table_says_from_when_its_verdicts"
+            "_rest_on_untrusted_ranges",
+            "tests/test_viz_momentum_and_gravitation.py::test_the_laws_table_reads_its_verdicts"
+            "_on_untrusted_ranges_from_the_step_the_check_rose",
             f"{_TESTS}test_every_step_encloses_the_true_circular_orbit",
             f"{_TESTS}test_explicit_eulers_declared_error_grows_until_it_cannot_say_where_the"
             "_body_is",
@@ -410,11 +414,13 @@ ASSUMPTIONS = (
         "is a Taylor series of the motion in time, and it converges out to the nearest time, "
         "real or complex, at which a body meets the mass that pulls it: the radius rho. On "
         "Kepler's ellipses and hyperbolas, of any eccentricity and at any place, rho is at "
-        "least 0.759 over the pull rate kappa, the larger of sqrt(|J|_F / 2) and |J v| / |a|, "
+        "least 0.7593 over the pull rate kappa, the larger of sqrt(|J|_F / 2) and |J v| / |a|, "
         "J the slopes of the accelerations (tools/turn_radius.py). Within half of rho each "
         "power's term is bounded by half the bound of the one before. The World reads the "
-        "step's turn h kappa at the start of every step and, once it passes 0.38, says its "
-        "ranges are no longer trustworthy from that step on, as A5.6's remainder check does. "
+        "step's turn h kappa at the start of every step and, once it passes 0.379, says its "
+        "ranges are no longer trustworthy from that step on, as A5.6's remainder check does; "
+        "each step also carries its own flag, its turn past the limit, and the Laws table reads "
+        "its verdicts on untrusted ranges from that step. "
         "It rises at the first step of the close passes the remainder check misses: Verlet on "
         "e = 0.95 at 200 steps a period (turn 3.92, 2.9 radii) and on e = 0.9 at 50 (5.48), "
         "forward Euler on e = 0.95 at 100 (7.85). The radius is derived for one point mass "
@@ -428,11 +434,15 @@ ASSUMPTIONS = (
             f"{_WORLD}.restart",
             "simulation.scene.Scene.estimate_trust",
             "simulation.readings.world_estimate",
+            "simulation.readings._untrusted_ranges",
         ],
         [
             f"{_ERROR}test_the_pull_rate_reads_the_frequency_and_the_crossing_rate_of_one"
             "_point_mass",
             f"{_ERROR}test_the_turn_flags_the_close_passes_the_remainder_does_not_see",
+            f"{_ERROR}test_each_step_whose_turn_passes_the_limit_carries_its_own_flag",
+            "tests/test_simulation_gravitation.py::test_a_close_pass_under_verlet_flags_its_first"
+            "_step_by_the_turn_in_the_laws_table",
             f"{_ERROR}test_the_flag_rises_at_or_before_every_miss_on_the_ellipses",
         ],
     ),

@@ -1915,7 +1915,8 @@ class Scene(
 
         {"share": the latest step's remainder over its margin, "worst": the largest since the
         estimate began, "limit": REMAINDER_SHARE; "turn", "worst_turn", "turn_limit": the
-        step's turn h kappa read the same way against TURN_LIMIT (A5.31); "left_at": the moment
+        step's turn h kappa read the same way against TURN_LIMIT (A5.31), "turn_passed" the
+        latest step's own flag and "steps_past_turn" the steps so flagged; "left_at": the moment
         either first passed its limit, from which the ranges are no longer trustworthy, or
         None; "left_by": "turn" or "remainder"; "steps_since": the World's steps since its
         estimate began, and "left_step": the step it passed at}.
@@ -1934,6 +1935,8 @@ class Scene(
             "turn": world.turn,
             "worst_turn": world.worst_turn,
             "turn_limit": stepping.TURN_LIMIT,
+            "turn_passed": world.turn_passed,
+            "steps_past_turn": world.steps_past_turn,
             "left_by": world.left_by,
             "left_at": left_at,
             "steps_since": world.steps,

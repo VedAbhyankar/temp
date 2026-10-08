@@ -55,10 +55,11 @@ THIRD = {"explicit euler": 3, "symplectic euler": 3, "velocity verlet": 6}
 REMAINDER_SHARE = 0.5
 
 # A5.31: the largest turn h kappa a step may take. Kepler's motion is analytic in time within
-# rho >= 0.759 / kappa of every state, rho the time to the nearest collision in complex time;
-# a step within half of rho keeps each power's term under half the one before
+# rho >= 0.7593 / kappa of every state, rho the time to the nearest collision in complex time;
+# a step within half of rho keeps each power's term under half the one before. Half of 0.7593
+# is 0.37965, rounded down so that h kappa <= TURN_LIMIT gives h <= rho / 2
 # (docs/tier_notes/tier5.md, "The step's turn").
-TURN_LIMIT = 0.38
+TURN_LIMIT = 0.379
 
 # A5.6: a third column under 2^-40 of a place's or velocity's length is the runs' rounding alone
 # (the share below which a range rides in the rounding, A5.23).
@@ -220,14 +221,16 @@ class World:
         from the middles, and the ranges become the sensitivity's start. The estimate is
         trusted again: steps counts from here; remainder_share and turn are the latest step's
         readings, worst_remainder_share and worst_turn the largest since (None under a uniform
-        field, where the truncation is proven); estimate_left is the first step whose turn
+        field, where the truncation is proven); turn_passed is the latest step's own flag, its
+        turn past TURN_LIMIT, and steps_past_turn counts the steps so flagged; estimate_left is the first step whose turn
         passed TURN_LIMIT or whose share passed REMAINDER_SHARE, or None, and left_by names
         which ("turn" or "remainder").
         """
         self._main = ([b.x.nominal() for b in self.bodies], [b.v.nominal() for b in self.bodies])
         self._shadow = self._quarter = self._eighth = self._main
         self.steps, self.remainder_share, self.worst_remainder_share = 0, None, None
-        self.turn = self.worst_turn = None
+        self.turn = self.worst_turn = self.turn_passed = None
+        self.steps_past_turn = 0
         self.estimate_left = self.left_by = None
         starts = [c for b in self.bodies for c in b.x] + [c for b in self.bodies for c in b.v]
         self.sensitivity = sensitivity.Sensitivity(starts)
@@ -277,8 +280,11 @@ class World:
         else:
             x1, v1, x_error, v_error = self._estimated_step(dt)
         self.steps += 1
+        if self.turn is not None:
+            self.turn_passed = self.turn > TURN_LIMIT  # A5.31: past half the expansion's radius
+            self.steps_past_turn += self.turn_passed
         if self.estimate_left is None and self.remainder_share is not None:
-            if self.turn > TURN_LIMIT:  # A5.31: the step reaches past the expansion's radius
+            if self.turn_passed:  # A5.31: the step reaches past the expansion's radius
                 self.estimate_left, self.left_by = self.steps, "turn"
             elif self.remainder_share > REMAINDER_SHARE:  # A5.6: the terms stopped shrinking
                 self.estimate_left, self.left_by = self.steps, "remainder"
