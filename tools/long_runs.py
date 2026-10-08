@@ -5,6 +5,7 @@
     python tools/long_runs.py mercury       Mercury's perihelion over a century
     python tools/long_runs.py neptune       Le Verrier's and Adams's planets, 1690 to 1847, and
                                             the inverse problem's grid (about 30 minutes)
+    python tools/long_runs.py halley_trace  the Clairaut shoot traced through Halley's elements
 
 Each writes simulation/datasets/files/runs/<name>.json with its seed: the start, the bodies
 and the steps. simulation.predictions holds the physics; this script only runs and saves.

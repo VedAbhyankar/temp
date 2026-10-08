@@ -257,6 +257,41 @@ ASSUMPTIONS = (
             "_names_the_bend",
         ],
     ),
+    Assumption(
+        "A0.46",
+        "A clock register counts whole ticks",
+        "A scene may keep its time as an embedded computer did: a count of ticks times the tick "
+        "as a register holds it (A0.44). The scene's clock stays exact; the register's time and "
+        "its lag behind the clock, n times the tick less its cut, are readings. The count is "
+        "the time over the tick, and a time that is no whole number of ticks is refused.",
+        [
+            "simulation.history.HistoryMixin.register_ticks",
+            "simulation.history.HistoryMixin.register_time",
+            "simulation.history.HistoryMixin.register_lag",
+        ],
+        [
+            "tests/test_tier0_history.py::test_the_patriot_clock_after_100_hours_lags_0_3433_seconds",
+            "tests/test_tier0_history.py::test_a_register_refuses_a_time_that_is_no_whole_number"
+            "_of_ticks",
+        ],
+    ),
+    Assumption(
+        "A0.47",
+        "A body on a rate law moves by its law alone",
+        "A body whose velocity is k x lives on a line and is stepped with the rest, on the one "
+        "clock, and checked each step against x0 e^(k t). It takes no given velocity or "
+        "acceleration, scheduled or set, and no watch: its law gives both, and its calculator "
+        "has no closed-form roots.",
+        [
+            "simulation.history.HistoryMixin.add_rate_object",
+            "simulation.history.HistoryMixin._refuse_rate_body",
+            f"{_SCENE}._phase",
+        ],
+        [
+            "tests/test_tier0_history.py::test_a_scene_runs_sagredos_rule_and_checks_it_against"
+            "_the_exponential",
+        ],
+    ),
 )
 
 _READINGS = "simulation.readings"
@@ -1082,11 +1117,20 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
         "Newton's law and velocity Verlet are both symmetric in time. The shoot takes Kepler's "
         "slope for its first correction and secant steps after; a shoot that has not met 1607 "
         "after six runs is refused. Each step h and h/2 has its own shoot; the two returns' "
-        "difference is the estimate (A5.29).",
-        ["simulation.predictions.previous_perihelion", "simulation.predictions.clairaut_shoot"],
+        "difference is the estimate (A5.29). Halley printed no uncertainty for the other four "
+        "elements: the trace moves each by his error of 1682 (against SAO/1682) and by his "
+        "error of 1607 (against SAO/1607), shoots again, and takes the 1607 moves in "
+        "quadrature as the prediction's sigma, an estimate.",
+        [
+            "simulation.predictions.previous_perihelion",
+            "simulation.predictions.clairaut_shoot",
+            "simulation.predictions.compute_halley_trace",
+        ],
         [
             "tests/test_tier5_predictions.py::test_clairauts_orbit_meets_1607_and_its_return_"
             "comes_nearer_than_the_76_year_ellipse",
+            "tests/test_tier5_predictions.py::test_halleys_errors_of_1682_carry_the_miss_and_"
+            "those_of_1607_give_its_sigma",
         ],
     ),
 )

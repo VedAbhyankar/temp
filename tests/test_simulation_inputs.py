@@ -24,7 +24,7 @@ def test_a_typed_number_is_the_decimal_written_in_the_unit_of_its_role():
     assert inputs.entered("acceleration", "-9.8") is inputs.entered("acceleration", "-9.80")
     assert inputs.UNIT_SYMBOLS == {
         "position": "m", "velocity": "m/s", "acceleration": "m/s^2", "time": "s",
-        "mass": "kg", "force": "kg m/s^2",
+        "mass": "kg", "gm": "m^3/s^2", "force": "kg m/s^2",  # Tier 5's G M (A5.43)
         "angle": "1", "spin": "1/s", "torque": "kg m^2/s^2",  # Tier 6's: rad, rad/s, N m
     }  # fmt: skip
 

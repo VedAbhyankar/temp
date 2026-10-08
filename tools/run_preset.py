@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from engine.tier0_kinematics_scalar.quantity import SECOND, decimal  # noqa: E402
-from simulation import gas_readings, presets, readings, system_readings  # noqa: E402
+from simulation import gas_readings, presets, readings, system_readings, tide_readings  # noqa: E402
 from viz.formatting import figure_text  # noqa: E402
 
 
@@ -48,6 +48,13 @@ def report(scene, label):
         calc = readings.figure(reading.calculator_x) if reading.calculator_x is not None else None
         print(f"  {body['name']}: x = {figure_text(body['x'])}, v = {figure_text(body['v'])}")
         print(f"    calculator x = {figure_text(calc) if calc else 'none: no closed form'}")
+        turning = body.get("turning")
+        if turning and turning.get("orientation") is not None:
+            print(
+                f"    angle = {figure_text(turning['orientation'])} rad, spin = "
+                f"{figure_text(turning['omega'])}, angular momentum = "
+                f"{figure_text(turning['angular_momentum'])}"
+            )
         if body.get("turning_left_out") is not None:
             left = figure_text(body["turning_left_out"])
             print(f"    the planet's turning, left out: at most {left}")
@@ -74,6 +81,8 @@ def report(scene, label):
         broken = f", from t = {figure_text(law['broken_at'])}" if law.get("broken_at") else ""
         print(f"  law {law['law']}: {law['verdict']}{broken} ({law['reason']})")
     for line in gas_readings.report_lines(scene):
+        print(line)
+    for line in tide_readings.report_lines(scene):
         print(line)
     relativity_report(scene)
     for row in readings.propagation(scene):

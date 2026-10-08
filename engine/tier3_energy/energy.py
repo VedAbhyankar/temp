@@ -54,7 +54,7 @@ def kinetic(mass, velocity, signs=POSITIVE, norm=None):
     return 0.5 * mass * size * size
 
 
-def potential(mass, field, position, reference):
+def potential(mass, field, position, reference, signs=POSITIVE):
     """A mass's potential energy in a uniform field, zero at `reference` (A3.4).
 
         U = -m g · (x - x_ref)
@@ -64,7 +64,7 @@ def potential(mass, field, position, reference):
     checked_vector(field, METRE_PER_SECOND_SQUARED, "a field")
     checked_vector(position, METRE, "a position")
     checked_vector(reference, METRE, "a reference position")
-    return -(checked_mass(mass) * field.dot(position - reference))
+    return -(checked_mass(mass, signs) * field.dot(position - reference))  # A2.2, as bent
 
 
 def kinetic_energy(particle):
@@ -74,7 +74,8 @@ def kinetic_energy(particle):
 
 def gravitational_pe(particle, field, reference):
     """A body's potential energy in a uniform field, zero at `reference` (A3.4)."""
-    return potential(particle.mass, field, particle.x, reference)
+    signs = getattr(particle, "signs", POSITIVE)  # A2.2, as its universe has it
+    return potential(particle.mass, field, particle.x, reference, signs)
 
 
 def total_mechanical_energy(particle, field, reference):

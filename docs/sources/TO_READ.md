@@ -434,8 +434,8 @@ Internet Archive's scan, and the Philosophical Transactions in the archive's OCR
 
 | Figure | Source to read | State |
 |---|---|---|
-| Clairaut's perihelion of 13 April 1759, "a month" either way | A. C. Clairaut, Journal des sçavans, January 1759; as given by C. Sagan and A. Druyan, *Comet* (1985), p. 74, via Wikipedia | out: Maskelyne's "middle of April" (1786) is quoted instead |
-| The delay of 618 days, 518 by Jupiter and 100 by Saturn, against the previous period | P. Lancaster-Brown, *Halley and his Comet* (1985), pp. 84 to 86, via Wikipedia; Clairaut, *Théorie du mouvement des comètes* (1760) | out |
+| Clairaut's perihelion of 13 April 1759, "a month" either way | A. C. Clairaut, Journal des sçavans, January 1759; as given by C. Sagan and A. Druyan, *Comet* (1985), p. 74, via Wikipedia | in, the day from Sagan and Druyan (their page unread); his "middle of April" and his month read on 2026-10-08 in his words as Messier quotes them (Phil. Trans. 55, 1765, jimclifford.ca's OCR of jstor 105469) and Pingré gives them (*Cométographie* I, 1783, p. 161, archive.org's text); the Journal des sçavans itself unread |
+| The delay of 618 days, 518 by Jupiter and 100 by Saturn, against the previous period | P. Lancaster-Brown, *Halley and his Comet* (1985), pp. 84 to 86, via Wikipedia; Clairaut, *Théorie du mouvement des comètes* (1760) | the 618 days in, from Messier (Phil. Trans. 55, 1765), "about 618 days more for the period that was to end in 1759 than for the former"; the split by planet out |
 | Halley's comet's non-gravitational delay, a few days a revolution | D. K. Yeomans and T. Kiang, *MNRAS* 197, 633 to 646 (1981) | out: named in the lesson without a figure |
 | Le Verrier's mass for the planet, printed in the OCR as unreadable | Le Verrier, *Comptes rendus* 23 (1846), p. 432 | read on the page image (leaf n441): 1/9300; in `simulation/datasets/neptune.py` |
 | The first page of Le Verrier's memoir of 31 August 1846 | *Comptes rendus* 23 (1846) | pages 428 to 438 read, the whole memoir |
@@ -458,3 +458,22 @@ Internet Archive's scan, and the Philosophical Transactions in the archive's OCR
 - The Paris Academy's 1738 measurement that Laplace cites (337.18 m/s at 6 °C, his figure): its own report unread.
 - The CRC Handbook's table of sound speeds: the edition and page (D9.15).
 - The 1846 American edition of Motte's Principia: its publisher, read from the title page of the scan.
+
+## Tier 5, the tides (`simulation/datasets/tides.py`, `docs/tier_notes/tier5.md`, "The tides")
+
+Traced on 2026-10-07: Newton's figures in Props. 36–37 (the 1846 Motte text) and NOAA's datums and harmonic constants
+(files beside the dataset). Still to read:
+
+| Figure | Source to read | State |
+|---|---|---|
+| Burntcoat Head, Minas Basin: a mean spring range near 14.5 m, an extreme of 16.3 m | the Canadian Hydrographic Service's record; C. T. O'Reilly, R. Solvason and C. Solomon, "Where are the world's largest tides?", Bedford Institute of Oceanography (2005), cited by name only | out; named in the lesson as secondary |
+| The Moon's mean distance, 384 400 km, the presets' input | J. G. Williams and D. H. Boggs on lunar laser ranging, or the JPL ephemeris's semi-major axis | in the presets as an input, labelled |
+| The Sun's tide in Newton's Prop. 36, Cor., "one Paris foot and 11 1/30 inches", and the Moon's in Prop. 37, Cor. 1, "8 feet and 7 5/22 inches" | the 1726 Latin and a clean print of Motte; the Internet Archive's OCR garbles both fractions | out |
+| Love's numbers, the factor 1 + k₂ − h₂ near 0.69 that reduces the ocean's tide relative to the ground | IERS Conventions (2010), chapter 6 | named in A5.42 as a limit, untraced |
+| Laplace's dynamic theory of the tides (1775–1776) | P.-S. Laplace, "Recherches sur plusieurs points du système du monde", *Mém. Acad. R. Sci. Paris* (1775, publ. 1778); D. E. Cartwright, *Tides: A Scientific History* (1999), the chapter on Laplace | named in the lesson, untraced |
+| The Bay of Fundy and Gulf of Maine's period near the semidiurnal forcing | C. Garrett, "Tidal resonance in the Bay of Fundy and Gulf of Maine", *Nature* 238, 441–443 (1972) | named in the lesson, untraced |
+| The equilibrium constituents M2 and S2 from the full lunar theory, the check on 0.464271 | D. E. Cartwright and A. C. Edden, "Corrected tables of tidal harmonics", *Geophys. J. R. astr. Soc.* 33, 253–264 (1973); D. E. Cartwright and R. J. Tayler (1971), the tables it corrects | named in the lesson, untraced; no figure quoted |
+| The main line's weight cos⁴(ε/2) cos⁴(i/2) (1 − 5e²/2) | G. H. Darwin, "On the harmonic analysis of tidal observations of high and low water", *Proc. R. Soc. Lond.* 48 (1890), and his report to the British Association (1883) | derived in the lesson; the attribution untraced |
+| The Moon's mean eccentricity 0.0549 and inclination 5.145°, the Earth's eccentricity 0.0167 | D. R. Williams, NASA NSSDCA Moon and Earth Fact Sheets | inputs to `tides.main_line`, each to its printed digit; the fact sheets name no uncertainty |
+| An uncertainty for NOAA's datums and harmonic constants | NOAA CO-OPS, *Tidal Datums and Their Applications*, Special Publication NOS CO-OPS 1 (2000) | each comparison undecided until read |
+
