@@ -24,10 +24,32 @@ ASSUMPTIONS = (
         "Mass is inertia, a surely positive number of kilograms",
         "A body's mass is a scalar in kilograms, the SI unit Tier 2 names with the newton, "
         "kg m/s^2; it is surely positive, zero, negative or possibly either is refused, and it "
-        "measures how much the body resists a change of velocity.",
-        [f"{_CALCULATOR}.checked_mass", "engine.tier2_dynamics.units"],
+        "measures how much the body resists a change of velocity. A scene's universe may bend "
+        "the sign (A0.43): its masses may then be negative, surely nonzero, one mass resisting "
+        "a push, feeling a pull and making one (Bondi 1957); a range holding zero is refused in "
+        "every universe. Collisions, shapes, springs, charges, joints, frames and relativity "
+        "keep masses positive, and a scene that gives one of them a negative mass is refused.",
+        [
+            f"{_CALCULATOR}.checked_mass",
+            f"{_CALCULATOR}.checked_signs",
+            f"{_CALCULATOR}.acceleration",
+            f"{_CALCULATOR}.weight",
+            f"{_PARTICLE}.signs",
+            "engine.tier2_dynamics.units",
+            "engine.tier3_energy.energy.kinetic",
+            "engine.tier4_momentum.momentum.of",
+            "simulation.bends.negative_mass_reach",
+        ],
         [
             f"{_TESTS}test_a_mass_is_a_surely_positive_number_of_kilograms",
+            "tests/test_simulation_universe.py::test_a_negative_mass_is_refused_in_our_universe"
+            "_and_zero_in_every_universe",
+            "tests/test_simulation_universe.py::test_a_negative_and_a_positive_mass_run_away"
+            "_together_keeping_momentum_and_energy",
+            "tests/test_simulation_universe.py::test_a_negative_mass_is_refused_where_its_code"
+            "_keeps_masses_positive_and_ours_unbends_none",
+            "tests/test_simulation_universe.py::test_a_negative_mass_on_the_earth_falls_at_g_its"
+            "_weight_upward_over_a_negative_inertia",
             f"{_TESTS}test_a_newton_is_a_kilogram_metre_per_second_squared_and_weight_is_mass"
             "_times_the_field",
         ],

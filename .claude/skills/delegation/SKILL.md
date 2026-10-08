@@ -5,22 +5,32 @@ description: How the coordinating session assigns sub-agent work for this projec
 
 # Delegation: the ladder, the review gate, the record
 
-The owner's rule (2026-10-07): the coordinating, reviewing and orchestrating agent is Opus at high effort; sub-agents
-default to Sonnet at medium effort; each task goes to the cheapest configuration that does it to the project's
+The owner's rules (2026-10-07, 2026-10-08): the coordinating, reviewing and orchestrating agent is Opus at high effort;
+sub-agents use Haiku, Sonnet and Opus at the efforts the ladder sets, Sonnet at medium effort the default; each task goes to the cheapest configuration that does it to the project's
 standard, found by escalation and recorded here. Quality and rigour do not drop: nothing reaches `main` before an
 Opus reviewer passes it.
 
 ## The ladder
 
-| Rung | Agent type (`.claude/agents/`) | Model, effort |
-| --- | --- | --- |
-| 1 | `worker` (the default) | Sonnet, medium |
-| 2 | `worker-high` | Sonnet, high |
-| 3 | `builder` | Opus, medium |
-| 4 | `builder-high` | Opus, high |
-| judge | `reviewer` | Opus, high |
+The owner's rule (2026-10-08): three models, each at the efforts that suit the work, to raise throughput; the judge
+stays Opus at high effort.
 
-Launch by `subagent_type`. A sub-agent inherits the session's thinking setting; its effort comes from its type.
+| Rung | Agent type (`.claude/agents/`) | Model, effort | For |
+| --- | --- | --- | --- |
+| 0r | `scout` | Haiku, low | read-only lookups: where a thing is, what a branch changed, what a run printed |
+| 0 | `clerk` | Haiku, medium | exact mechanical edits the brief spells out; regenerating pages with the repo's scripts |
+| 0+ | `clerk-high` | Haiku, high | mechanical work across many files: scripted sweeps, generated-file conflicts, tests to a template |
+| 1 | `worker` (the default) | Sonnet, medium | bounded, well-specified work with some judgement |
+| 2 | `worker-high` | Sonnet, high | presets and explainers, sandbox, datasets, Scene modules, QA |
+| 3 | `builder` | Opus, medium | engine physics, lessons, book chapters |
+| 4 | `builder-high` | Opus, high | proven bounds, field solvers, relativity, quantum; a defect a lower rung failed twice |
+| pre | `verifier` | Haiku, medium | before review: merge main into a copy, run the checks, rebuild generated pages, report failures |
+| judge | `reviewer` | Opus, high | judges against the brief and the project's rigour; merges to `main` on pass |
+
+Launch by `subagent_type`; a sub-agent's model and effort come from its type. A `verifier` pass runs before each
+review of a branch over about 5 commits, so the Opus reviewer starts from a merged, green branch and spends its pass
+on judgement. Haiku rungs change no physics, no number read from a run and no prose beyond what the brief spells out;
+a Haiku agent that meets such a choice stops and reports.
 
 ## The starting rung by kind of task
 
@@ -29,9 +39,12 @@ the defaults until the record below shows otherwise.
 
 | Kind of task | Start |
 | --- | --- |
-| Mechanical: links, renames, style and emphasis fixes, moving files, regenerating tables and pages | 1 |
+| A lookup: callers, definitions, a branch's diff, a run's output | 0r |
+| Saving worktrees, regenerating guide and book pages, re-running a named script, link and citation fixes | 0 |
+| A scripted sweep across files; conflicts in generated files; tests for existing behaviour to a given template | 0+ |
+| Style and emphasis fixes that change wording; renames across code | 1 |
+| Tests for existing behaviour (designed); walkthrough text from a written lesson | 1 |
 | Presets and explainers on an existing engine, numbers read from `tools/run_preset.py` | 2 (moved from 1, 2026-10-07: rung-1 explainers misread the physics of their runs) |
-| Tests for existing behaviour; walkthrough text from a written lesson | 1 |
 | Sandbox panels and layout (viz reads `simulation.readings` only) | 2 |
 | Datasets traced to their sources (`docs/DATA.md`) | 2 |
 | A Scene module for an engine that exists; readings | 2 |
@@ -39,6 +52,7 @@ the defaults until the record below shows otherwise.
 | A tier's lesson (rich, rigorous, history beside data) | 3 |
 | A book chapter (`docs/book/STYLE.md`) | 3 |
 | Engine physics: a new law, integrator, solver or Scene component with proven ranges | 3 |
+| History and statistics judgements against the record (historical presets, fits, tests of significance) | 4 (2026-10-07: rung 3 failed Kepler's Mars) |
 | Proven error bounds, interval methods, field grids, relativity, quantum; a defect a lower rung failed twice | 4 |
 
 ## The brief: a finish line for every agent
@@ -135,3 +149,25 @@ the rung was right). Update the starting-rung table above when three or more lin
 | 2026-10-07 | Sandbox panels (Tier 12 histogram and gauges) | 2 | pass, with a fix | viz draws only; the curve's normalisation and the Poisson band right; reviewer named the pressure σ's method on the board; rung 2 right |
 | 2026-10-07 | Dataset traced (Miller and Kusch 1955) | 2 | pass, with fixes | ids renumbered off a collision; wording said the temperature drops out where the peaks fix it; hand-picked rows labelled; physics right; rung 2 right |
 | 2026-10-07 | Review of another session's book passage (Chapter 17, AURORA) | judge | pass, merged (0225cdc4) | physics re-derived and rerun; reviewer fixed a coefficient (1.597), gave the derivation, cut a staged sentence, marked Jackson unread |
+| 2026-10-07 | QA fixes (main failures: Ising lesson test, Blumenau calculator_state) | 2 | fail | as_read sound once it uses the renderer's pattern (reviewer's 7be5e01); the held body's latest-stretch refusal crashes calculator_samples, error_history and history_csv after any change during a run; history_csv raises for a body with no closed form; sent back at 2 |
+| 2026-10-07 | QA fixes, second round (Blumenau: stretches of the held body's closed form) | 2 | pass, merged, with fixes | stretches kept and read by phase, sound; reviewer made set_force on a held body begin a new stretch (Blumenau with a 1 N push mid-run was refused by the A9.25 check two steps later), let the error history and samples read the stretch before a form ends, and moved history_csv's "#" line out (DictReader took it for the headings); rung 2 right |
+| 2026-10-07 | A book chapter addition (Chapter 19, the look-back at finite speed) | 3 | pass, merged (59775154) | physics, reruns, GW170817 and Laplace confirmed in the sources; reviewer fixed a page, removed a narration link, corrected a sentence on Laplace's braking fluid; sim blocks wait in the dossier |
+| 2026-10-07 | Tier 9 registry, presets, lesson | 3 | pass, with fixes | physics and data sound; the reviewer fixed A9.24 (reported registered, but absent: now registered and cited on the cubic-spring check, with a test), `run()` stepping 2 × 10⁶ steps on a stop at or before now (A0.33), the 80° period's last digit (2.28070 s), and rebuilt the stale guides (the build runs; the `Decimal` error was the agent's own script); no bell, left with its reason; rung right |
+| 2026-10-07 | Book build code (the "In the simulation" block) | 2 | pass, merged (ba96ba8d) | reviewer made the narration check match across line breaks and in notes, skip quoted words, and fixed a CSS indent |
+| 2026-10-07 | Newton's world: predictions (Halley, Neptune, Mercury, Cavendish, tides; Tier 5 long run A5.29) | 3 | fail | Halley run from an orbit fitted through the 1759 return; Le Verrier's and Adams's elements never run; Mercury's sigma omits the precession's 0.50; Cavendish's 4.88 read for 5.88; tides runnable on Tier 5; A5.29's estimate sound, a check against the World required; sent back at 3, Neptune and the tides split into their own builders |
+| 2026-10-07 | Newton's world: Kepler (third law, inverse cube, Galilean moons, Rømer, Mars, Earth's shape) | 3 | fail | Mars: the equant 1.5' to 8.55' off at the oppositions, Tycho's residuals a sine in mean anomaly (systematic) undiscussed, chi-squared with sigma from the same residuals (F(12,12) p = 0.06); Rømer's 22 min unsourced and called agreeing; two descriptions off their scenes; the moons' range not falling as dt^2 unexplained; history-and-statistics judgement needs rung 4: relaunched there |
+| 2026-10-07 | Engine physics (Tier 12 piston and sound) | 3 | pass, with fixes | the agent repaired four defects of the saved work; reviewer relabelled an estimate called proven and matched four figures to their runs; rung 3 right |
+| 2026-10-07 | A book chapter (Chapter 22, entropy) | 3 | pass, merged (5b941fc4) | eight factual fixes by the reviewer (Perrin's series VII dated to Atoms, his excess 6 to 33%, a 2D share given as 3D, a combinatorial count, a mean, two numbers); Szilard and Landauer traced; a chapter heavy in history needed more checking than Chapters 17 and 19 |
+| 2026-10-07 | Dataset traced (evidence rows, Tiers 2 to 7), round 2 | 2 | pass, with fixes | all five defects fixed; reviewer registered the regulation-ball assumption (A7.22) and dropped the branch's HANDOVER rows; rung 2 right |
+| 2026-10-07 | Mechanical: emphasis sweep, round 2 | 1 | fail | merges lost paragraphs (tier11a, tier5), garbled a number (10.0**23) and left 14 conflicts as main moved; the book's tooltips lost through a parser; escalated to rung 2 |
+| 2026-10-07 | A Scene module and presets (Tier 11d wave bench) | 2 | pass, with fixes | physics and ranges right; reviewer relabelled a Cherenkov angle, a round-trip evidence row and two estimates, matched an index to the code; rung 2 right |
+| 2026-10-07 | Tier 5 estimate trust flag | 3 | fail | velocities unchecked (missed at 130, 226 before the flag); ½ unjustified; SATELLITE_EULER false flag unstated; re-opening number; sent back at 3 |
+| 2026-10-07 | Tier 5 estimate trust flag, round 2 | 3 | fail | Verlet misses unflagged (e=0.95@200 step 196, e=0.9@50 step 49) when the first step at periapsis turns the body 3.9 to 5.5 rad; escalated to 4 |
+| 2026-10-07 | Tier 8 at rung 4 (derived stack bound, widening fault, Lohner's QR) | 4 | fail | widening fix, sqrt(2g/L) growth and the in-step turn bound right; per-axis ranges for revolute joints, ropes, off-centre anchors and contact islands omit the in-step turn, unstated and unchecked; "the proof is the linearisation's" overstated (Jacobian at the nominal state: a first-order estimate); no sandbox controls (a rung-2 task); a rung-4 fail: to the owner |
+| 2026-10-07 | Tier 11c review fixes (two citations, an upper limit's print, RETARDED_NEWS's r) | 2 | pass, with fixes | eq. (1), p. 6 and the bound with D at its 90% interval's lower end confirmed in arXiv 1710.05834; p. xxxix as the dossier read the scan; the confidence key leaves every comparison unchanged; the far-field estimate at the retarded R right (sums to the run with the velocity term); the reviewer made the run print each pair's t_r and R (readings.retarded_distances, tested) for the explainer to quote; rung 2 right |
+| 2026-10-07 | A book chapter rebuilt to the owner's notes (Chapter 1) | 3 | pass, merged (7d4fbb71) | bits, ulp, rounding, Archimedes and Dedekind confirmed; reviewer fixed a wrong claim about the square root's radius, three problem answers, a citation, two clipped labels; traced binary64's name to 2008; added Meray |
+| 2026-10-07 | A tier's lesson (Tier 11d), second round | 3 | pass, with fixes | the xfail lifted, 23 presets linked; reviewer quoted Newton's own words, corrected a breadth (0.55 to 0.48 degrees), named an index convention left open; rung 3 right |
+| 2026-10-07 | Alternate universes (batch 1: A4.3 at contacts, negative mass) | 3 | pass, with fixes | citations verified; reviewer corrected the runaway's evidence range and an overstated claim about general relativity, moved a preset to Tier 5; rung 3 right |
+| 2026-10-07 | Engine physics (Einstein's relation in the gas) | 3 | pass, with fixes | physics and precompute sound; reviewer counted the push's work in the energy books and added the reduced-mass factor; rung 3 right |
+| 2026-10-07 | Relativity scenarios with data (Tier 13b batch 2) | 3 | pass, with fixes | papers read and figures matched; reviewer restored four lesson sections a commit had deleted; rung 3 right |
+| 2026-10-07 | Error tab: the reason a body has no closed form | 1 | fail | "no current calculator" read as "never had a form" (wrong before the first step and between stretches); the cause written into the footnote where it should be read from state; the never-had-a-form causes (A9.12, A9.24, A9.1 bent, held to another body) unnamed; sent back at 1 |

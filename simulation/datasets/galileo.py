@@ -53,7 +53,7 @@ def power_law(label, xs, ys, source, note):
     residual = sum((v - mv - b * (u - mu)) ** 2 for u, v in zip(us, vs))
     sigma = math.sqrt(residual / (n - 2) / sxx)
     return Measurement(label, Quantity(b, DIMENSIONLESS), Quantity(sigma, DIMENSIONLESS),
-                       source, note, "scatter about d = c x^b")  # fmt: skip
+                       source, note, "scatter about y = c x^b")  # fmt: skip
 
 
 GALILEO = Dataset(
