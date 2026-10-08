@@ -315,6 +315,10 @@ PREVIEW_SECONDS = {
     "DOMINOES_ON_ICE": 24,
     "RESONANCE": 23,
     "CORNER_SENDS_IT_BACK": 21,
+    # measured on 2026-10-08 by tools/run_preset.py (CPU, the interpreter's start included)
+    "UNSEEN_PLANET_FOUND": 30,
+    "MERCURYS_PERIHELION": 21,
+    "HALLEYS_COMET_RETURNS": 20,
 }
 NOT_MEASURED = (
     "BALLS_PULL_AS_THEY_FALL",
