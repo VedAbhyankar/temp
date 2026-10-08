@@ -168,14 +168,14 @@ EXPECTED_POSITIONS = {
 }
 
 SECTIONS = (
-    "**The question.**",
-    "**The calculator's answer.**",
-    "**In the scene.**",
-    "**Look.**",
-    "**What it shows.**",
-    "**Try.**",
-    "**Build it yourself.**",
-    "**Sources.**",
+    "### The question",
+    "### The calculator's answer",
+    "### In the scene",
+    "### Look",
+    "### What it shows",
+    "### Try",
+    "### Build it yourself",
+    "### Sources",
 )
 
 
@@ -1113,7 +1113,7 @@ def test_every_explainer_has_its_sections_and_its_code_builds_the_same_scene(pre
     positions = [text.find(section) for section in SECTIONS]
     assert all(p >= 0 for p in positions) and positions == sorted(positions), preset.key
     assert re.search(
-        r"^\*t = [0-9.]+", text, re.MULTILINE
+        r"^(?:At|From) t = [0-9.]+", text, re.MULTILINE
     ), f"{preset.key} has no moment-by-moment paragraph"
     [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
 

@@ -435,20 +435,21 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="18"><span class="t-d">    x' = x - X,  v' = v - V,  a' = a - A</span></span>
 <span class="ln" data-n="19"><span class="t-d">    """</span></span>
 <span class="ln" data-n="20">    <span class="t-k">return</span> _vector(quantity) - _vector(of_origin)</span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">frame_force</span><span class="code-where">engine/tier2_dynamics/frames.py · lines 23–28</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier2_dynamics/frames.py" data-first="23" data-last="28"><span class="ln" data-n="23"><span class="t-k">def</span> <span class="t-f">frame_force</span>(mass, origin_acceleration):</span>
+  <figure class="code"><figcaption><span class="code-name">frame_force</span><span class="code-where">engine/tier2_dynamics/frames.py · lines 23–29</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier2_dynamics/frames.py" data-first="23" data-last="29"><span class="ln" data-n="23"><span class="t-k">def</span> <span class="t-f">frame_force</span>(mass, origin_acceleration, signs=closed_form.POSITIVE):</span>
 <span class="ln" data-n="24">    <span class="t-d">"""The force the frame adds to every body with a mass, its origin accelerating (A2.20).</span></span>
 <span class="ln" data-n="25"></span>
 <span class="ln" data-n="26"><span class="t-d">    F_frame = -m A</span></span>
 <span class="ln" data-n="27"><span class="t-d">    """</span></span>
-<span class="ln" data-n="28">    <span class="t-k">return</span> -closed_form.checked_mass(mass) * _vector(origin_acceleration)</span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">unexplained</span><span class="code-where">engine/tier2_dynamics/frames.py · lines 31–38</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier2_dynamics/frames.py" data-first="31" data-last="38"><span class="ln" data-n="31"><span class="t-k">def</span> <span class="t-f">unexplained</span>(seen_acceleration, counted_force, mass):</span>
-<span class="ln" data-n="32">    <span class="t-d">"""The acceleration seen in the frame that the forces counted there leave over (A2.20).</span></span>
-<span class="ln" data-n="33"></span>
-<span class="ln" data-n="34"><span class="t-d">    a' - F_counted (1/m): zero on every axis where the first two laws hold. Only the scene's</span></span>
-<span class="ln" data-n="35"><span class="t-d">    own frame is inertial (A2.10): read in any other, the leftover is zero only once every</span></span>
-<span class="ln" data-n="36"><span class="t-d">    term of that frame is counted.</span></span>
-<span class="ln" data-n="37"><span class="t-d">    """</span></span>
-<span class="ln" data-n="38">    <span class="t-k">return</span> _vector(seen_acceleration) - closed_form.acceleration(counted_force, mass)  <span class="t-c"># A2.10</span></span></code></pre></div></figure>
+<span class="ln" data-n="28">    m = closed_form.checked_mass(mass, signs)  <span class="t-c"># A2.2, as the universe has it</span></span>
+<span class="ln" data-n="29">    <span class="t-k">return</span> -m * _vector(origin_acceleration)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">unexplained</span><span class="code-where">engine/tier2_dynamics/frames.py · lines 32–39</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier2_dynamics/frames.py" data-first="32" data-last="39"><span class="ln" data-n="32"><span class="t-k">def</span> <span class="t-f">unexplained</span>(seen_acceleration, counted_force, mass):</span>
+<span class="ln" data-n="33">    <span class="t-d">"""The acceleration seen in the frame that the forces counted there leave over (A2.20).</span></span>
+<span class="ln" data-n="34"></span>
+<span class="ln" data-n="35"><span class="t-d">    a' - F_counted (1/m): zero on every axis where the first two laws hold. Only the scene's</span></span>
+<span class="ln" data-n="36"><span class="t-d">    own frame is inertial (A2.10): read in any other, the leftover is zero only once every</span></span>
+<span class="ln" data-n="37"><span class="t-d">    term of that frame is counted.</span></span>
+<span class="ln" data-n="38"><span class="t-d">    """</span></span>
+<span class="ln" data-n="39">    <span class="t-k">return</span> _vector(seen_acceleration) - closed_form.acceleration(counted_force, mass)  <span class="t-c"># A2.10</span></span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier0_kinematics_scalar.quantity import METRE, SECOND, decimal</span>
 <span class="in">&gt;&gt;&gt; from engine.tier1_vectors.vector import Vector2</span>
 <span class="in">&gt;&gt;&gt; from engine.tier2_dynamics import frames</span>
@@ -496,40 +497,41 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p>Collected, with <var>k</var> × <var>x</var>′ = <var>c k</var> × <var>d</var> + <var>s d</var> and <var>v</var>′ = Rᵀ ḋ − ω <var>k</var> × <var>x</var>′, the same acceleration is</p>
   <p class="formula"><var>a</var>′ = Rᵀ (<var>a</var> − <var>A</var>) + ω² <var>x</var>′ − 2 ω <var>k</var> × <var>v</var>′ − α <var>k</var> × <var>x</var>′</p>
   <p>and the frame's four forces are its terms times <var>m</var>. <code>forces</code> computes them so:</p>
-  <figure class="code"><figcaption><span class="code-name">forces</span><span class="code-where">engine/tier6_rotation/frames.py · lines 60–72</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier6_rotation/frames.py" data-first="60" data-last="72"><span class="ln" data-n="60"><span class="t-k">def</span> <span class="t-f">forces</span>(mass, place, velocity, origin_acceleration, omega, alpha):</span>
-<span class="ln" data-n="61">    <span class="t-d">"""The four forces a turning frame adds to a body, by name (A6.13).</span></span>
-<span class="ln" data-n="62"></span>
-<span class="ln" data-n="63"><span class="t-d">    origin_acceleration: A read along the frame's axes, Rᵀ A</span></span>
-<span class="ln" data-n="64"><span class="t-d">        frame -m Rᵀ A,  centrifugal m ω² x',  Coriolis -2 m ω k × v',  Euler -m α k × x'</span></span>
-<span class="ln" data-n="65"><span class="t-d">    """</span></span>
-<span class="ln" data-n="66">    m = closed_form.checked_mass(mass)</span>
-<span class="ln" data-n="67">    <span class="t-k">return</span> {</span>
-<span class="ln" data-n="68">        <span class="t-s">"frame"</span>: moving.frame_force(m, origin_acceleration),</span>
-<span class="ln" data-n="69">        <span class="t-s">"centrifugal"</span>: (m * omega * omega) * place,</span>
-<span class="ln" data-n="70">        <span class="t-s">"Coriolis"</span>: (-<span class="t-n">2.0</span> * m * omega) * perpendicular(velocity),</span>
-<span class="ln" data-n="71">        <span class="t-s">"Euler"</span>: (-m * alpha) * perpendicular(place),</span>
-<span class="ln" data-n="72">    }</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">forces</span><span class="code-where">engine/tier6_rotation/frames.py · lines 60–73</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier6_rotation/frames.py" data-first="60" data-last="73"><span class="ln" data-n="60"><span class="t-k">def</span> <span class="t-f">forces</span>(mass, place, velocity, origin_acceleration, omega, alpha,</span>
+<span class="ln" data-n="61">           signs=closed_form.POSITIVE):  <span class="t-c"># fmt: skip</span></span>
+<span class="ln" data-n="62">    <span class="t-d">"""The four forces a turning frame adds to a body, by name (A6.13).</span></span>
+<span class="ln" data-n="63"></span>
+<span class="ln" data-n="64"><span class="t-d">    origin_acceleration: A read along the frame's axes, Rᵀ A</span></span>
+<span class="ln" data-n="65"><span class="t-d">        frame -m Rᵀ A,  centrifugal m ω² x',  Coriolis -2 m ω k × v',  Euler -m α k × x'</span></span>
+<span class="ln" data-n="66"><span class="t-d">    """</span></span>
+<span class="ln" data-n="67">    m = closed_form.checked_mass(mass, signs)  <span class="t-c"># A2.2, as the universe has it</span></span>
+<span class="ln" data-n="68">    <span class="t-k">return</span> {</span>
+<span class="ln" data-n="69">        <span class="t-s">"frame"</span>: moving.frame_force(m, origin_acceleration, signs),</span>
+<span class="ln" data-n="70">        <span class="t-s">"centrifugal"</span>: (m * omega * omega) * place,</span>
+<span class="ln" data-n="71">        <span class="t-s">"Coriolis"</span>: (-<span class="t-n">2.0</span> * m * omega) * perpendicular(velocity),</span>
+<span class="ln" data-n="72">        <span class="t-s">"Euler"</span>: (-m * alpha) * perpendicular(place),</span>
+<span class="ln" data-n="73">    }</span></code></pre></div></figure>
 </section>
 
 <section id="check">
   <h2><span class="sec">§3</span>The verdict, checked every step</h2>
   <p>After every step the scene sets the two computations side by side for every body with a mass: the acceleration the frame reads, and the forces counted there over the mass. Their difference must hold zero within its ranges, or the step fails naming A2.20 or A6.13. A mistake in one term, a Coriolis force with the wrong factor, fails it, as <code>tests/test_simulation_rotation.py</code> shows by taking the Coriolis force out.</p>
-  <figure class="code"><figcaption><span class="code-name">check</span><span class="code-where">simulation/frames.py · lines 178–193</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/frames.py" data-first="178" data-last="193"><span class="ln" data-n="178"><span class="t-k">def</span> <span class="t-f">check</span>(scene):</span>
-<span class="ln" data-n="179">    <span class="t-d">"""After every step, with the frame's forces counted, every body's motion in the frame</span></span>
-<span class="ln" data-n="180"><span class="t-d">    is explained by them, or FrameError names the body (A2.20, A6.13)."""</span></span>
-<span class="ln" data-n="181">    <span class="t-k">if</span> scene.frame <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">or</span> <span class="t-k">not</span> scene.fictitious_forces:</span>
-<span class="ln" data-n="182">        <span class="t-k">return</span></span>
-<span class="ln" data-n="183">    rider = scene.get_object(scene.frame[<span class="t-s">"rider"</span>]).name</span>
-<span class="ln" data-n="184">    <span class="t-k">for</span> row <span class="t-k">in</span> observe(scene):</span>
-<span class="ln" data-n="185">        <span class="t-k">if</span> row[<span class="t-s">"holds"</span>]:</span>
-<span class="ln" data-n="186">            <span class="t-k">continue</span></span>
-<span class="ln" data-n="187">        left = (</span>
-<span class="ln" data-n="188">            <span class="t-s">f"{row['name']} accelerates at {row['a']} with {row['counted']} counted on it: "</span></span>
-<span class="ln" data-n="189">            <span class="t-s">f"{row['unexplained']} is left unexplained"</span></span>
-<span class="ln" data-n="190">        )</span>
-<span class="ln" data-n="191">        <span class="t-k">if</span> scene.frame[<span class="t-s">"turning"</span>]:  <span class="t-c"># A6.13: the four forces of a frame that turns</span></span>
-<span class="ln" data-n="192">            <span class="t-k">raise</span> FrameError(<span class="t-s">f"in the frame riding {rider}, turning with it, {left} (A6.13)"</span>)</span>
-<span class="ln" data-n="193">        <span class="t-k">raise</span> FrameError(<span class="t-s">f"in the frame riding {rider}, {left} (A2.20)"</span>)  <span class="t-c"># A2.20: the verdict</span></span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">check</span><span class="code-where">simulation/frames.py · lines 179–194</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/frames.py" data-first="179" data-last="194"><span class="ln" data-n="179"><span class="t-k">def</span> <span class="t-f">check</span>(scene):</span>
+<span class="ln" data-n="180">    <span class="t-d">"""After every step, with the frame's forces counted, every body's motion in the frame</span></span>
+<span class="ln" data-n="181"><span class="t-d">    is explained by them, or FrameError names the body (A2.20, A6.13)."""</span></span>
+<span class="ln" data-n="182">    <span class="t-k">if</span> scene.frame <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">or</span> <span class="t-k">not</span> scene.fictitious_forces:</span>
+<span class="ln" data-n="183">        <span class="t-k">return</span></span>
+<span class="ln" data-n="184">    rider = scene.get_object(scene.frame[<span class="t-s">"rider"</span>]).name</span>
+<span class="ln" data-n="185">    <span class="t-k">for</span> row <span class="t-k">in</span> observe(scene):</span>
+<span class="ln" data-n="186">        <span class="t-k">if</span> row[<span class="t-s">"holds"</span>]:</span>
+<span class="ln" data-n="187">            <span class="t-k">continue</span></span>
+<span class="ln" data-n="188">        left = (</span>
+<span class="ln" data-n="189">            <span class="t-s">f"{row['name']} accelerates at {row['a']} with {row['counted']} counted on it: "</span></span>
+<span class="ln" data-n="190">            <span class="t-s">f"{row['unexplained']} is left unexplained"</span></span>
+<span class="ln" data-n="191">        )</span>
+<span class="ln" data-n="192">        <span class="t-k">if</span> scene.frame[<span class="t-s">"turning"</span>]:  <span class="t-c"># A6.13: the four forces of a frame that turns</span></span>
+<span class="ln" data-n="193">            <span class="t-k">raise</span> FrameError(<span class="t-s">f"in the frame riding {rider}, turning with it, {left} (A6.13)"</span>)</span>
+<span class="ln" data-n="194">        <span class="t-k">raise</span> FrameError(<span class="t-s">f"in the frame riding {rider}, {left} (A2.20)"</span>)  <span class="t-c"># A2.20: the verdict</span></span></code></pre></div></figure>
   <p class="note">In <a href="../tier_notes/tier6.md">Tier 6's notes</a> the ball across the merry-go-round reads, at 2 s, <var>x</var>′ = 2 (cos 2, −sin 2) m, and Foucault's pendulum at Blumenau turns its plane at 6.81 ± 0.10 degrees an hour, beside four runs of 6.8 to 7.1 ± 0.3.</p>
 </section>
 
