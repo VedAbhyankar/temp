@@ -56,7 +56,7 @@ prediction beside the measurement, and the tier that fails it is the next tier's
   read and checked.
 - A number that cannot be traced to a source is left out, and the gap is said in the notes. A figure is never
   estimated, rounded to taste or filled in.
-- **A removed row** says why it went. The Millennium Bridge's critical crowd of about 165 walkers (D9.14) is in no
+- A removed row says why it went. The Millennium Bridge's critical crowd of about 165 walkers (D9.14) is in no
   traced source: it is absent from the text and tables of Dallard et al. (2001), from Strogatz et al. (2005) with its
   Supplementary Information, and from Belykh et al. (2021), as read on 2026-10-08 (Dallard's figures were not read).
   It is out of `simulation/datasets/oscillators.py`, and no comparison used it; the gap is in
