@@ -1,0 +1,66 @@
+{
+ "seed": {
+  "start": "Halley's elements (Synopsis, 1705, p. 7) at his perihelion, 1682 Sept. 4, 7 h 39 m, Julian, hours from noon (JD 2335655.31875); DE441's planets there",
+  "period_years": 76.0,
+  "steps_days": [
+   0.0625,
+   0.03125
+  ],
+  "integrator": "velocity verlet, binary64 (A5.29)"
+ },
+ "elements_j2000": {
+  "q_m": 87257446021.896,
+  "e": 0.9674907593618891,
+  "i_deg": 162.06666666666666,
+  "node_deg": 55.70407532447793,
+  "argument_deg": 108.39583333333336
+ },
+ "runs": {
+  "the Sun alone": {
+   "perihelia_h": [
+    2335655.31875,
+    2363416.1435920014
+   ],
+   "perihelia_half": [
+    2335655.31875,
+    2363414.7749410984
+   ],
+   "return_jd": 2363414.7749410984,
+   "truncation_days": 0.456216967664659
+  },
+  "the Sun, Jupiter and Saturn": {
+   "perihelia_h": [
+    2335655.31875,
+    2363061.455948511
+   ],
+   "perihelia_half": [
+    2335655.31875,
+    2363060.1216342943
+   ],
+   "return_jd": 2363060.1216342943,
+   "truncation_days": 0.44477140561987955
+  },
+  "every planet": {
+   "perihelia_h": [
+    2335655.31875,
+    2363050.597301277
+   ],
+   "perihelia_half": [
+    2335655.31875,
+    2363049.2639553472
+   ],
+   "return_jd": 2363049.2639553472,
+   "truncation_days": 0.4444486432087918
+  }
+ },
+ "sao_epochs": {
+  "2335640.500000000": [
+   2335655.779367948,
+   2363589.910779859
+  ],
+  "2335641.000000000": [
+   2335655.779370228,
+   2363589.8571636975
+  ]
+ }
+}

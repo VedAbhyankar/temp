@@ -8,6 +8,7 @@ from simulation.datasets.bounces import BOUNCES
 from simulation.datasets.antimatter import ANTIMATTER
 from simulation.datasets.brownian import BROWNIAN
 from simulation.datasets.carbon_dioxide import CARBON_DIOXIDE
+from simulation.datasets.cavendish import CAVENDISH
 from simulation.datasets.chaos import CHAOS
 from simulation.datasets.collisions import COLLISIONS
 from simulation.datasets.constants import GRAVITATION
@@ -35,6 +36,7 @@ from simulation.datasets.oscillators import OSCILLATORS
 from simulation.datasets.particles import PARTICLES
 from simulation.datasets.planets import ORBITS
 from simulation.datasets.pendulums import PENDULUMS
+from simulation.datasets.predictions import MERCURY, PREDICTIONS
 from simulation.datasets.relativity import RELATIVITY
 from simulation.datasets.roemer import ROEMER
 from simulation.datasets.tycho import TYCHO_MARS
@@ -100,6 +102,9 @@ DATASETS = (
     TROJANS,
     BROWNIAN,
     TRANSPORT,
+    PREDICTIONS,
+    CAVENDISH,
+    MERCURY,
     TIDES,
 )
 
