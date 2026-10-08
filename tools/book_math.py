@@ -8,7 +8,8 @@ What it reads:
 - letters are variables, set in italic; sin, cos, lim and the other names in FUNCTIONS
   are upright; a word of three letters or more, or one of WORDS between spaces, is
   text ("for", "on");
-- a number followed by a space and a unit (m, s, m/s², kg) sets the unit upright;
+- a number, or a bracket closing a group that holds one, followed by a space and a unit
+  (m, s, m/s², kg) sets the unit upright; a group of symbols alone leaves it italic;
 - subscripts and superscripts in Unicode (x₀, t², 2⁻¹⁰²²), or written x_n, x_{n+1},
   2^−50, 2^{k+1}; a prime, x′ or x', is a superscript;
 - a fraction written tight, dx/dt or (u + v)/(1 + uv/c²), takes the run of symbols
@@ -96,14 +97,42 @@ def _tokens(text):
 
 
 def _unit_at(text, i, out):
-    """The unit written at text[i], one space after a number ("9.8 m/s²"), or None."""
-    if not out or out[-1].kind != "mn" or text[i - 2 : i - 1] == " ":
+    """The unit written at text[i], one space after a number ("9.8 m/s²") or after a
+    closing bracket that closes a group holding a number ("(9.8 ± 0.1) m/s²"), or None.
+
+    Rule: a unit is upright when the token before its space is a number, or a closing
+    bracket whose group holds a number at any depth, the quantity with its uncertainty.
+    A group of symbols alone, "(a + b) m", is a product of variables, so its unit stays
+    italic as the symbol it reads as. The rule reads the number, not its role: "(2x + y) m"
+    counts as a quantity too, because the group holds a number."""
+    if not out or text[i - 2 : i - 1] == " ":
+        return None
+    if out[-1].kind != "mn" and not _closes_quantity(out):
         return None
     match = UNITS.match(text, i)
     if not match:
         return None
     after = text[match.end() : match.end() + 1]
     return match.group(0) if after in ("", " ", ",", ".", ";", ":", ")", "]", "×", "·") else None
+
+
+def _closes_quantity(out):
+    """True when out ends with a closing bracket whose group holds a number, at any depth.
+    The walk back counts brackets until the one that opened the group, and a number
+    (a top-level "mn" token; a number in a script is not one) seen on the way."""
+    if not out or out[-1].kind != "mo" or out[-1].text not in CLOSE:
+        return False
+    depth, number = 0, False
+    for token in reversed(out):
+        if token.kind == "mn":
+            number = True
+        elif token.kind == "mo" and token.text in CLOSE:
+            depth += 1
+        elif token.kind == "mo" and token.text in OPEN:
+            depth -= 1
+            if depth == 0:
+                return number
+    return False
 
 
 def _run(text, i, alphabet):

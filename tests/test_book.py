@@ -466,7 +466,10 @@ def test_a_unit_after_a_bracketed_quantity_is_upright_and_a_bracketed_symbol_is_
         '<msup><mi mathvariant="normal">s</mi><mn>2</mn></msup></mrow>'
     ) in math.mathml("(9.8 ± 0.1) m/s²")
     # a number after a space is unchanged
-    assert upright_m in math.mathml("9.8 m/s²") and "<mn>9.8</mn>" in math.mathml("9.8 m/s²")
+    assert (
+        '<mn>9.8</mn><mspace width="0.2em"></mspace><mrow><mi mathvariant="normal">m</mi>'
+        '<mo lspace="0" rspace="0">/</mo>'
+    ) in math.mathml("9.8 m/s²")
     # a group of symbols alone is a product of variables: its unit stays italic
     assert "<mspace width=\"0.2em\"></mspace>" not in math.mathml("(a + b) m")
     assert "<mspace width=\"0.17em\"></mspace><mi>m</mi>" in math.mathml("(a + b) m")
