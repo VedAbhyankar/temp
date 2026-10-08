@@ -1,0 +1,53 @@
+"""Tier 5 - historical batch B3: Newton's moon test as Book III, Prop. IV prints it, reduced
+and set beside the law with Newton's figures and with today's (A0.40)."""
+
+import math
+
+from simulation import presets, readings
+from simulation.datasets import find
+from simulation.datasets.moon_test import astronomers_distances, picard_radius, sun_augmentation
+from simulation.presets.tier5_newton_2 import (
+    distance_his_figures_ask,
+    distance_today,
+    versed_sine_of_a_minute,
+)
+
+FOOT = 4500 / 13853
+
+
+def _rows(key):
+    preset = presets.find_preset(key)
+    return readings.evidence(presets.load(preset), preset)
+
+
+def test_prop_iv_figures_as_printed():
+    data = find("PROP_IV")
+    where = data["Prop. IV: the Moon's sidereal revolution, 27 d 7 h 43 min"].source.where
+    assert "60 1/3" in where and "60 2/5" in where and "56 1/2" in where and "123249600" in where
+    assert "178 29/40" in where and "177 29/40" in where
+    assert [round(d.value, 4) for d in astronomers_distances()] == [59, 60, 60.3333, 60.4, 56.5]
+    assert data["Prop. IV: the Moon's sidereal revolution, 27 d 7 h 43 min"].value.value == 2360580
+    # Picard's degree, 57 060 toises of 6 feet, times 360, is Newton's circumference
+    assert 57060 * 6 * 360 == 123249600
+    assert abs(picard_radius().value - 123249600 * FOOT / (2 * math.pi)) < 1e-6
+
+
+def test_the_printed_fall_is_the_versed_sine_raised_by_newtons_sun():
+    printed = find("NEWTON_MOON")["Newton's moon test, the Moon's fall in one minute"].value.value
+    bare = versed_sine_of_a_minute().value / sun_augmentation().value
+    assert abs(bare - 4.87551) < 1e-5  # 15.0090 Paris feet
+    assert abs(versed_sine_of_a_minute().value - printed) < 3e-5  # 0.027 mm
+
+
+def test_the_law_with_newtons_figures_asks_for_60_1_radii_and_agrees_with_the_astronomers():
+    assert abs(distance_his_figures_ask().value - 60.1153) < 1e-4
+    rows = _rows("NEWTONS_MOON_TEST")
+    assert [r["verdict"] for r in rows] == ["agrees", "agrees", "undecided", "undecided",
+                                            "undecided"]  # fmt: skip
+    assert abs(rows[0]["separation"] - 1.188) < 1e-3 and abs(rows[1]["separation"] - 0.250) < 1e-3
+
+
+def test_today_two_bodies_and_the_suns_mean_pull_place_the_moon_within_its_estimate():
+    r = distance_today()
+    assert abs(r.value - 384390.2e3) < 1e3 and r.radius < 1.7e5
+    assert r.value - r.radius < 384400e3 < r.value + r.radius
