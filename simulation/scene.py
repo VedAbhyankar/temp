@@ -1994,7 +1994,7 @@ class Scene(
 
         {"share": the latest step's remainder over its margin, "worst": the largest since the
         estimate began, "limit": REMAINDER_SHARE; "turn", "worst_turn", "turn_limit": the
-        step's turn h kappa read the same way against TURN_LIMIT (A5.31), "turn_passed" the
+        step's turn h kappa read the same way against TURN_LIMIT (A5.32), "turn_passed" the
         latest step's own flag, "steps_past_turn" the steps so flagged and "unproven" why the
         latest step's orbit lies outside the turn's proof, or None; "left_at": the moment
         either first passed its limit, from which the ranges are no longer trustworthy, or

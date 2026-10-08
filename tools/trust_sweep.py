@@ -10,7 +10,7 @@ G's range (tests/test_tier5_world_error.py, steps_outside). A run stops at its f
 Each row: method, e, steps a period, the first miss (or "holds"), the step the flag rose and
 why (turn or remainder), the largest turn h kappa, the steps whose turn passed the limit and
 the largest share sigma read.
-Derivation: docs/tier_notes/tier5.md, "The step's turn" (A5.6, A5.31).
+Derivation: docs/tier_notes/tier5.md, "The step's turn" (A5.6, A5.32).
 """
 
 import math
@@ -66,7 +66,7 @@ def closed_form(e, turned):
 
 def run(method, e, steps, stop_at_flag=False):
     """{"miss", "flag", "by", "turn", "share", "past"} for one period of the ellipse `e` at
-    `steps`; "past" counts the steps whose own turn passed TURN_LIMIT (A5.31)."""
+    `steps`; "past" counts the steps whose own turn passed TURN_LIMIT (A5.32)."""
     semi_major = decimal("10", METRE)
     periapsis = semi_major * (1.0 - e)
     speed = gravity.circular_speed(CENTRE_MASS, periapsis) * math.sqrt(1.0 + e)

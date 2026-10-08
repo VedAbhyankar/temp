@@ -425,7 +425,7 @@ def test_a_restart_trusts_the_estimate_again_and_a_uniform_field_needs_no_trust(
 
 
 def test_the_pull_rate_reads_the_frequency_and_the_crossing_rate_of_one_point_mass():
-    # A5.31: under 1e12 kg, G M = 66.743 m^3/s^2. At 1 m, omega = sqrt(G M / r^3) = 8.170 /s
+    # A5.32: under 1e12 kg, G M = 66.743 m^3/s^2. At 1 m, omega = sqrt(G M / r^3) = 8.170 /s
     # and |J|_F = sqrt(5) G M / r^3 in the plane, so sqrt(|J|_F / 2) = 1.0574 omega. A body
     # moving across the line at 4 m/s reads |J v| / |a| = |v| / r = 4 /s; along it, 2 |v| / r.
     at = [Vector2(1.0 * METRE, 0.0 * METRE)]
@@ -452,7 +452,7 @@ def test_the_pull_rate_reads_the_frequency_and_the_crossing_rate_of_one_point_ma
 def test_the_turn_flags_the_close_passes_the_remainder_does_not_see(
     method, eccentricity, steps, missed
 ):
-    # A5.31: the first step starts at periapsis and turns the body h kappa = 3.92, 5.48 and
+    # A5.32: the first step starts at periapsis and turns the body h kappa = 3.92, 5.48 and
     # 7.85 rad: 2.9, 4.0 and 5.8 times the radius within which the motion's series in powers
     # of h converges. All four runs pass the centre together, the remainder's share stays at
     # 0.34 and 0.38 under Verlet, and the range misses at steps 196, 49 and 1. The turn
@@ -463,7 +463,7 @@ def test_the_turn_flags_the_close_passes_the_remainder_does_not_see(
 
 
 def test_each_step_whose_turn_passes_the_limit_carries_its_own_flag():
-    # A5.31: Verlet on the ellipse of eccentricity 0.95 at 200 steps a period. Each step's
+    # A5.32: Verlet on the ellipse of eccentricity 0.95 at 200 steps a period. Each step's
     # flag reads its own turn against TURN_LIMIT, strictly, and its orbit against the proof's;
     # the World's record keeps the first, step 1, and counts every step flagged. The first step
     # throws the run out past the centre at 16 m/s: its turns read 3.92, 2.18, 1.03, 0.67, 0.50
@@ -493,7 +493,7 @@ def test_each_step_whose_turn_passes_the_limit_carries_its_own_flag():
 @pytest.mark.parametrize("method", sorted(integrators.METHODS))
 @pytest.mark.parametrize("eccentricity", [0.0, 0.25, 0.5, 0.7, 0.8, 0.9, 0.95])
 def test_the_flag_rises_at_or_before_every_miss_on_the_ellipses(method, eccentricity):
-    # A5.6, A5.31: for each integrator, at 25 to 2000 steps a period over one period, no
+    # A5.6, A5.32: for each integrator, at 25 to 2000 steps a period over one period, no
     # declared place or velocity misses the closed form before the flag rises. The World
     # lowers its flag only on a restart, so a flag at or before the first miss is up at
     # every later one: every miss is flagged. The 147 runs: docs/tier_notes/tier5.md, "The
@@ -514,7 +514,7 @@ def turn_radius_tool():
 
 
 def test_the_turn_bound_is_proven_on_every_served_ellipse_and_the_limit_sits_under_half_of_it():
-    # A5.31: tools/turn_radius.py covers e in [0, 1] and E in [0, pi], less the corner
+    # A5.32: tools/turn_radius.py covers e in [0, 1] and E in [0, pi], less the corner
     # e > 1 - 1e-8, E < 0.001, with boxes worked in outward-rounded interval arithmetic: every
     # box clears kappa rho >= 0.7591, 70 795 of them. TURN_LIMIT = 0.379 sits 0.00055 under half
     # of it, 0.37955; the corner the World refuses holds the one the proof leaves out. 0.7592
@@ -530,7 +530,7 @@ def test_the_turn_bound_is_proven_on_every_served_ellipse_and_the_limit_sits_und
 
 
 def test_the_box_bound_lies_under_every_place_of_its_box():
-    # A5.31: on 2000 boxes drawn at random, of widths 1e-5 to 0.1 in e and 1e-3 to 1 in E,
+    # A5.32: on 2000 boxes drawn at random, of widths 1e-5 to 0.1 in e and 1e-3 to 1 in E,
     # each box's bound is under kappa rho read in floats at its corners and 50 places inside.
     tool, draw = turn_radius_tool(), random.Random(5)
     for _ in range(2000):
@@ -553,7 +553,7 @@ def kappa_rho(e, anomaly):
 
 
 def test_a_step_is_flagged_at_the_limit_itself():
-    # A5.31: the check is strict. A World whose limit is set to the turn its first step takes,
+    # A5.32: the check is strict. A World whose limit is set to the turn its first step takes,
     # on the ellipse of eccentricity 0.5 at 400 steps a period, flags that step.
     world, _, dt = ellipse_world("velocity verlet", 0.5, 400)
     world.step(dt)
@@ -574,7 +574,7 @@ def test_a_step_is_flagged_at_the_limit_itself():
     ids=["hyperbola", "circle", "radial fall from rest"],
 )
 def test_an_orbit_outside_the_proof_is_refused_from_its_first_step(speed_factor, refused):
-    # A5.31: a body 10 m from 1e12 kg held still, across the line at 1.5 times the circular
+    # A5.32: a body 10 m from 1e12 kg held still, across the line at 1.5 times the circular
     # speed (e = 1.25, unbound), at the circular speed, and at rest (a radial fall, e = 1, at
     # its apoapsis, E = pi, inside the proof). Only the hyperbola is refused.
     start = decimal("10", METRE)
@@ -591,7 +591,7 @@ def test_an_orbit_outside_the_proof_is_refused_from_its_first_step(speed_factor,
 
 
 def test_a_near_radial_orbit_near_its_collision_is_refused():
-    # A5.31: a radial orbit (e = 1) of semi-major axis 5 m about 1e12 kg held still. At rest
+    # A5.32: a radial orbit (e = 1) of semi-major axis 5 m about 1e12 kg held still. At rest
     # 10 m out it is at its apoapsis, E = pi, inside the proof. Falling inward 5e-6 m from the
     # centre at sqrt(G M (2 / r - 1 / a)), 1 - cos E = r / a = 1e-6 and E = 0.0014 rad, under
     # REFUSED_ANOMALY = 0.002: refused.

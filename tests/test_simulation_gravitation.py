@@ -247,7 +247,7 @@ def test_the_worlds_estimate_is_read_trusted_until_the_step_its_premise_fails():
 
 
 def test_the_laws_table_says_from_when_its_verdicts_rest_on_untrusted_ranges():
-    # A5.6, A5.31: a law's verdict is read from the ranges. On the satellite under forward
+    # A5.6, A5.32: a law's verdict is read from the ranges. On the satellite under forward
     # Euler every row reads its ranges trusted through step 146; from step 147, t = 8820 s,
     # each row names the moment and the assumption whose check rose (A5.6, by the share).
     from simulation import presets
@@ -263,10 +263,10 @@ def test_the_laws_table_says_from_when_its_verdicts_rest_on_untrusted_ranges():
 
 
 def test_a_close_pass_under_verlet_flags_its_first_step_by_the_turn_in_the_laws_table():
-    # A5.31: a 1 kg body at periapsis of an ellipse of eccentricity 0.95, semi-major axis
+    # A5.32: a 1 kg body at periapsis of an ellipse of eccentricity 0.95, semi-major axis
     # 10 m, about 1e12 kg, which moves 1e-12 as far, under Verlet at 200 steps a period (0.1216 s). Its first
     # step turns it 3.92 rad, past 0.379: the step's flag rises, the reading names the turn,
-    # and the Laws table's rows read their ranges untrusted from t = 0.1216 s (A5.6, A5.31).
+    # and the Laws table's rows read their ranges untrusted from t = 0.1216 s (A5.6, A5.32).
     semi_major, e = decimal("10", METRE), 0.95
     centre = decimal("1e12", KILOGRAM)
     periapsis = semi_major * (1.0 - e)
@@ -283,5 +283,5 @@ def test_a_close_pass_under_verlet_flags_its_first_step_by_the_turn_in_the_laws_
     assert found["turn_passed"] and found["steps_past_turn"] == 1 and found["left_by"] == "turn"
     assert found["turn"] == pytest.approx(3.92, abs=0.01)
     rows = readings.laws(scene)
-    assert rows and all(row["untrusted"]["ids"] == ["A5.6", "A5.31"] for row in rows)
+    assert rows and all(row["untrusted"]["ids"] == ["A5.6", "A5.32"] for row in rows)
     assert all(row["untrusted"]["at"]["value"] == pytest.approx(dt.value) for row in rows)

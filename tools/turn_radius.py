@@ -1,4 +1,4 @@
-"""A proof that kappa rho >= BOUND on every Kepler ellipse the World serves (A5.31).
+"""A proof that kappa rho >= BOUND on every Kepler ellipse the World serves (A5.32).
 
 The quantity. On an ellipse (units a = 1, G M = 1, so the mean motion n = 1; kappa rho has no
 dimension and does not change with the units) a body at eccentric anomaly E has
@@ -24,7 +24,7 @@ By the symmetry E -> 2 pi - E it is enough to take E in [0, pi], where dist(M, 2
 Derivation: docs/tier_notes/tier5.md, "The step's turn".
 
 The proof. The domain, e in [0, 1] and E in [0, pi], less the corner e > E_MAX, E < E_CUT
-(a near-radial orbit within a step of its collision, which the World refuses, A5.31), is cut
+(a near-radial orbit within a step of its collision, which the World refuses, A5.32), is cut
 into boxes. On each box a lower bound of kappa rho is found from the monotone parts, each
 evaluated at the box's corner where it is least: s falls with e; M rises with E and falls with
 e; r's upper bound is the largest of 1 - e c over the corners of e and c = cos E; r^(-3/2) and
@@ -49,9 +49,9 @@ import math
 import sys
 import time
 
-BOUND = 0.7591  # A5.31: kappa rho >= BOUND is proven over the domain; TURN_LIMIT <= BOUND / 2
-E_MAX = 1.0 - 1e-8  # A5.31: above this eccentricity, the corner below E_CUT is left out and refused
-E_CUT = 0.001  # A5.31: the eccentric anomaly below which, past E_MAX, the World refuses
+BOUND = 0.7591  # A5.32: kappa rho >= BOUND is proven over the domain; TURN_LIMIT <= BOUND / 2
+E_MAX = 1.0 - 1e-8  # A5.32: above this eccentricity, the corner below E_CUT is left out and refused
+E_CUT = 0.001  # A5.32: the eccentric anomaly below which, past E_MAX, the World refuses
 LIBM = 4  # units in the last place allowed to each libm call, twice glibc's largest
 SMALLEST = 1e-12  # a box narrower than this that still fails ends the proof unproven
 

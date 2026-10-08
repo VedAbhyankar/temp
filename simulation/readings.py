@@ -1342,7 +1342,7 @@ def laws(scene):
     environment disagree, the integrator's error or a mistake. "bent": the ids of
     the assumptions the scene's universe bends that withdraw the law (A0.43).
     "untrusted": None, or from when the ranges the verdict is read from rest on an
-    estimate whose check rose, and which (A5.6, A5.31)."""
+    estimate whose check rose, and which (A5.6, A5.32)."""
     systems = scene.lagrangian_component().law_rows()  # A10.18: the systems' own laws
     system_now = system(scene)
     if system_now is None:
@@ -1383,13 +1383,13 @@ def laws(scene):
 
 
 def _untrusted_ranges(scene):
-    """A5.6, A5.31: None while the World's ranges, which every law's verdict is read from,
+    """A5.6, A5.32: None while the World's ranges, which every law's verdict is read from,
     rest on a trusted estimate (or a proven one); else {"at": the moment its check rose, a
     figure or None, "ids": the assumptions whose check rose, "step": the World's step}."""
     found = world_estimate(scene)
     if found is None or found["trusted"]:
         return None
-    ids = ["A5.6", "A5.31"] if found["left_by"] == "turn" else ["A5.6"]  # A5.31: the turn rose
+    ids = ["A5.6", "A5.32"] if found["left_by"] == "turn" else ["A5.6"]  # A5.32: the turn rose
     return {"at": found["left_at"], "ids": ids, "step": found["left_step"]}
 
 
@@ -1432,7 +1432,7 @@ def law_warnings(scene):
 
 
 def world_estimate(scene):
-    """A5.6, A5.31: whether the World's estimated truncation still holds its premise, or None
+    """A5.6, A5.32: whether the World's estimated truncation still holds its premise, or None
     where the World estimates none. {"share", "worst", "limit", "turn", "worst_turn",
     "turn_limit", "turn_passed", "steps_past_turn", "unproven", "left_by", "steps_since", "left_step",
     "left_at" (a figure or None), "trusted", "text"}: the third column's remainder over the
@@ -1453,7 +1453,7 @@ def world_estimate(scene):
             f"{found['turn']:.3g} (largest {found['worst_turn']:.3g}, limit "
             f"{found['turn_limit']:g})"
         )
-    elif found["left_by"] == "turn":  # A5.31: the step reached past the expansion's radius
+    elif found["left_by"] == "turn":  # A5.32: the step reached past the expansion's radius
         when = f"t = {left.value:.6g} s, " if left is not None else ""
         text = (
             f"the ranges are no longer trustworthy from {when}step {found['left_step']} of the "
@@ -1463,7 +1463,7 @@ def world_estimate(scene):
             "reaches past half the time within which the error's expansion in powers of the "
             "step converges, or no bound says it does not"
         )
-        if found["unproven"]:  # A5.31: the orbit lies outside the proof
+        if found["unproven"]:  # A5.32: the orbit lies outside the proof
             text += f" (now {found['unproven']})"
     else:
         when = f"t = {left.value:.6g} s, " if left is not None else ""

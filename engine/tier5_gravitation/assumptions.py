@@ -4,7 +4,7 @@ Each Assumption holds its id, a title, its statement, the code that enforces it 
 names) and the tests that check it. A5.1 is the spec's foundational A5, which first holds
 here. The assumptions of Tiers 0 to 4 still hold. A5.11 to A5.13 describe the environment
 and its fields, A5.18 to A5.20 the dual-number calculus and the plane, A5.21 the planet's
-surface, A5.23 to A5.25 the World's declared error, and A5.31 the step's turn.
+surface, A5.23 to A5.25 the World's declared error, and A5.32 the step's turn.
 """
 
 from engine.tier0_kinematics_scalar.assumptions import Assumption
@@ -117,7 +117,7 @@ ASSUMPTIONS = (
         "satellite of SATELLITE_EULER at 8820 s); and a limit of a half covers the third "
         "column falling short by a factor of 2, where the escapes reach 2.07. It is blind where "
         "all four runs fail in one step, as on a close pass; the step's turn flags those steps "
-        "(A5.31). Beside it the "
+        "(A5.32). Beside it the "
         "World declares how far the run its inputs' true values "
         "make can be from its own, proven (A5.23 to A5.25).",
         [
@@ -410,7 +410,37 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "A5.31",
+        "A5.29",
+        "A long run is one nominal run in floats, its truncation estimated by halving the step",
+        "Where a run spans decades and a World would take hours, a LongRun steps the same law "
+        "by velocity Verlet in binary64 floats, from the middles of its inputs alone. Each body "
+        "is given by its G M, zero or above, in three axes; it steps forward, a whole number of "
+        "steps; two bodies at one place have no pull. Its truncation is estimated by the same run "
+        "at half the step, |r_h - r_(h/2)| / 3; its inputs' ranges by runs from other inputs; "
+        "its rounding, far below the truncation, is not counted. Every figure is an estimate. "
+        "It is checked against a World: on the Mercury window, 88 days at half a day, the two "
+        "runs' Mercury lie 0.69 mm apart, inside the World's declared range.",
+        [
+            "engine.tier5_gravitation.long_run.LongRun.__init__",
+            "engine.tier5_gravitation.long_run.LongRun.accelerations",
+            "engine.tier5_gravitation.long_run.LongRun.step",
+            "engine.tier5_gravitation.long_run.LongRun.run",
+            "engine.tier5_gravitation.long_run.closest_approaches",
+            "engine.tier5_gravitation.long_run.richardson",
+            "simulation.presets.tier5_predictions.long_run_beside_the_world",
+        ],
+        [
+            "tests/test_tier5_long_run.py::test_the_float_pull_is_gravity_accelerations_law_axis"
+            "_by_axis",
+            "tests/test_tier5_long_run.py::test_a_circle_returns_after_keplers_period_its_miss"
+            "_falling_as_h_squared",
+            "tests/test_tier5_long_run.py::test_a_long_run_refuses_what_a5_29_rules_out",
+            "tests/test_tier5_predictions.py::test_the_float_run_lies_inside_the_worlds_range_on"
+            "_the_mercury_window",
+        ],
+    ),
+    Assumption(
+        "A5.32",
         "A step turns the motion by strictly less than half the radius of its expansion in h",
         "The error's expansion in powers of the step, which Richardson's table rests on (A5.6), "
         "is assumed to converge as the motion's Taylor series in time does, out to the radius "

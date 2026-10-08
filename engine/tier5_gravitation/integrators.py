@@ -8,7 +8,7 @@ each step's error in the ranges:
   a quarter of the step, Richardson's table to its second column;
 - whether that estimate can still be trusted, read two ways, and the World says so from the
   first step either fails (estimate_left): the step's turn h kappa, the step against the time
-  over which the motion's expansion in powers of h converges (A5.31); and a run at an eighth
+  over which the motion's expansion in powers of h converges (A5.32); and a run at an eighth
   of the step, which takes the table to its third column, whose remainder may not pass half
   the margin meant to cover it, on a place or a velocity (A5.6);
 - how far the true inputs' run can be from the nominal run (sensitivity.py, A5.23 to A5.25).
@@ -54,7 +54,7 @@ THIRD = {"explicit euler": 3, "symplectic euler": 3, "velocity verlet": 6}
 # "When the estimate fails"); a half covers a factor of 2, and the widest sits a little past it.
 REMAINDER_SHARE = 0.5
 
-# A5.31: the largest turn h kappa a step may take, the step allowed only while h kappa is
+# A5.32: the largest turn h kappa a step may take, the step allowed only while h kappa is
 # strictly under it. tools/turn_radius.py proves kappa rho >= 0.7591 by interval arithmetic,
 # outward rounded, over every ellipse and place it serves (rho the time to the nearest
 # collision in complex time); half of it is 0.37955, and 0.379 sits 0.00055 under it, so a step
@@ -62,7 +62,7 @@ REMAINDER_SHARE = 0.5
 # rounding of h kappa (docs/tier_notes/tier5.md, "The step's turn").
 TURN_LIMIT = 0.379
 
-# A5.31: the corner of near-radial orbits near their collision that the proof leaves out
+# A5.32: the corner of near-radial orbits near their collision that the proof leaves out
 # (e > 1 - 1e-8, E < 0.001) lies inside the corner the World refuses, with margins of 1e-8 in e
 # and 0.001 in E, far above the rounding of either; unbound orbits (a <= 0) are refused too.
 REFUSED_ECCENTRICITY = 1.0 - 2e-8
@@ -203,7 +203,7 @@ def pull_rate(law, masses, places, velocities, given=None):
 
     J = da/dx, every acceleration's slope along every coordinate, and |J|_F its Frobenius norm.
     Under one point mass M at distance r the first is at least sqrt(G M / r^3) and the second
-    at least |v| / r. Derivation: docs/tier_notes/tier5.md, "The step's turn" (A5.31).
+    at least |v| / r. Derivation: docs/tier_notes/tier5.md, "The step's turn" (A5.32).
     """
     d, nd = places[0].axes, len(places) * places[0].axes
     slope = slopes.slopes(law, masses, places, [0.0] * nd, given=given).A
@@ -223,7 +223,7 @@ def pull_rate(law, masses, places, velocities, given=None):
 
 def unproven_orbit(law, masses, places, velocities, given=None):
     """The first body whose orbit lies outside those the turn's bound is proven on, as text,
-    or None (A5.31).
+    or None (A5.32).
 
     The bound is proven for one body about one point mass held still. A body whose pull does
     not change with any other body's place (its slopes on the others are zero) is read as such:
@@ -254,11 +254,11 @@ def unproven_orbit(law, masses, places, velocities, given=None):
         v = [c.value for c in velocities[i]]
         vv, xv = sum(c * c for c in v), sum(p * c for p, c in zip(x, v))
         inverse_a = 2.0 / r - vv / gm
-        if inverse_a <= 0.0:  # A5.31: an unbound orbit, outside the proof
+        if inverse_a <= 0.0:  # A5.32: an unbound orbit, outside the proof
             return f"body {i}: an unbound orbit (1/a = {inverse_a:.3g} /m), outside the proof"
         e = math.sqrt(max(0.0, 1.0 - (r * r * vv - xv * xv) * inverse_a / gm))
         if e > REFUSED_ECCENTRICITY and (1.0 - r * inverse_a) / e > math.cos(REFUSED_ANOMALY):
-            return f"body {i}: e = {e:.10g} within {REFUSED_ANOMALY} rad of its collision"  # A5.31
+            return f"body {i}: e = {e:.10g} within {REFUSED_ANOMALY} rad of its collision"  # A5.32
     return None
 
 
@@ -277,7 +277,7 @@ class World:
         self.restart()
 
     def restart(self):
-        """Begin the error again from the bodies as they are now (A5.6, A5.23, A5.31).
+        """Begin the error again from the bodies as they are now (A5.6, A5.23, A5.32).
 
         The nominal run and its shadows at half, a quarter and an eighth of the step start
         from the middles, and the ranges become the sensitivity's start. The estimate is
@@ -347,11 +347,11 @@ class World:
             x1, v1, x_error, v_error = self._estimated_step(dt)
         self.steps += 1
         if self.turn is not None:
-            # A5.31: allowed only strictly under the limit, on an orbit the bound is proven on
+            # A5.32: allowed only strictly under the limit, on an orbit the bound is proven on
             self.turn_passed = self.turn >= TURN_LIMIT or self.unproven is not None
             self.steps_past_turn += self.turn_passed
         if self.estimate_left is None and self.remainder_share is not None:
-            if self.turn_passed:  # A5.31: the step reaches past the expansion's radius
+            if self.turn_passed:  # A5.32: the step reaches past the expansion's radius
                 self.estimate_left, self.left_by = self.steps, "turn"
             elif self.remainder_share > REMAINDER_SHARE:  # A5.6: the terms stopped shrinking
                 self.estimate_left, self.left_by = self.steps, "remainder"
@@ -378,13 +378,13 @@ class World:
         The nominal run takes one step, its shadows two half steps, four quarter steps
         and eight eighth steps, seeded inputs at their middles. The eighth's run is read by
         the trust check alone (_remainder_share, A5.6), and the step's turn is read at the
-        nominal run's start (pull_rate, A5.31).
+        nominal run's start (pull_rate, A5.32).
         """
         seeded = self.seeded(dt)
         middles = {id(q): Quantity(q.value, q.dimension) for q in seeded}
         h = middles.get(id(dt), dt)
         self.turn = h.value * pull_rate(self.law, self.masses(), *self._main, middles)
-        self.unproven = unproven_orbit(self.law, self.masses(), *self._main, middles)  # A5.31
+        self.unproven = unproven_orbit(self.law, self.masses(), *self._main, middles)  # A5.32
         self.worst_turn = max(self.worst_turn or 0.0, self.turn)
         nominal = self._nominal_step(h, dt, middles)
         self.sensitivity.step(self.method, self.law, self.masses(), nominal, seeded)

@@ -195,7 +195,7 @@ def test_the_assumptions_panel_flags_the_step_from_which_the_worlds_estimate_is_
 def test_the_laws_table_reads_its_verdicts_on_untrusted_ranges_from_the_step_the_check_rose(
     window,
 ):
-    # A5.6, A5.31: the satellite under forward Euler. Through step 146 the Laws table's
+    # A5.6, A5.32: the satellite under forward Euler. Through step 146 the Laws table's
     # "kept" column reads the verdict alone; from step 147, t = 8820 s, each row says its
     # ranges are untrusted from that moment and names A5.6, and the section's summary says so.
     window.load_preset("SATELLITE_EULER")

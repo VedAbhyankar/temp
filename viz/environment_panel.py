@@ -445,7 +445,7 @@ class EnvironmentPanel(QWidget):
             if law.get("broken_at"):
                 kept = f"no, from t = {figure_text(law['broken_at'])}"
             untrusted = law.get("untrusted")
-            if untrusted:  # A5.6, A5.31: the verdict reads ranges whose estimate's check rose
+            if untrusted:  # A5.6, A5.32: the verdict reads ranges whose estimate's check rose
                 since = f" from t = {figure_text(untrusted['at'])}" if untrusted["at"] else ""
                 kept = f"{kept}; ranges untrusted{since} ({', '.join(untrusted['ids'])})"
             promised = "yes" if law["expected"] else "no"
@@ -463,7 +463,7 @@ class EnvironmentPanel(QWidget):
         if broken:
             self.laws_section.set_summary(f"BROKEN: {', '.join(broken)}", VERDICT_COLOURS[False])
         else:
-            untrusted = any(law.get("untrusted") for law in found)  # A5.6, A5.31
+            untrusted = any(law.get("untrusted") for law in found)  # A5.6, A5.32
             verdicts += ["ranges untrusted"] if untrusted else []
             self.laws_section.set_summary(" · ".join(verdicts) or "no body with a mass")
 

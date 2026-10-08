@@ -90,10 +90,10 @@ class LawWarnings:
     def _flag_untrusted_estimate(self, snapshot):
         """A5.6: once the World's truncation estimate loses its premise, the Assumptions panel
         flags A5.6 with the moment, once, and says from when its ranges are not trustworthy;
-        a step whose turn passed its limit flags A5.31 beside it."""
+        a step whose turn passed its limit flags A5.32 beside it."""
         found = snapshot.get("world_estimate")
         if found is None or found["trusted"]:
             return
         when = figure_text(found["left_at"]) if found["left_at"] else ""
-        named = ["A5.6", "A5.31"] if found["left_by"] == "turn" else ["A5.6"]  # A5.31
+        named = ["A5.6", "A5.32"] if found["left_by"] == "turn" else ["A5.6"]  # A5.32
         self.assumptions_panel.flag(named, when, f"The World's error estimate: {found['text']}")
