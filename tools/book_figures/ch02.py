@@ -1,6 +1,8 @@
 """Chapter 2's figures, "Falling": Galileo's distances on folio 107v with the law of squares
-fitted, the odd numbers under a straight speed line, forward Euler's steps beside the
-calculator, its first-order error, and the landing's proven window at each step size.
+fitted, his Theorem I in his own lettering beside the modern speed-time graph, the odd
+numbers under a straight speed line, secants closing on a tangent, the sums of rectangles
+under v(t), forward Euler's steps beside the calculator, its first-order error, and the
+landing's proven window at each step size.
 
 Each function returns one SVG element as text, for {{svg:ch02.NAME}}. Every motion is the
 engine's (Particle1D.step, closed_form, a preset's scene run); every datum is copied from
@@ -14,6 +16,7 @@ from book_figures.ch0_marks import (
     band,
     bar,
     clipped,
+    colour,
     dots,
     key,
     line,
@@ -155,6 +158,144 @@ def odd_numbers():
     body.append(line(frame, [(0, 0), (4.3, 9.8 * 4.3)], "truth", 2.0))
     body.append(text(frame.x(3.0), frame.y(36), "v = g t", "end", "truth", 11))
     return svg(500, 300, "Distances fallen in successive seconds, as areas under the speed line", "".join(body))
+
+
+# --- Galileo's Theorem I in his lettering ----------------------------------------------------
+
+
+def _polygon(points, ink, opacity, edge=0.9):
+    coords = " ".join(f"{x:.1f},{y:.1f}" for x, y in points)
+    fill = colour(ink)
+    return (f'<polygon points="{coords}" style="fill:{fill};fill-opacity:{opacity:.2f};'
+            f'stroke:{fill};stroke-width:{edge}"/>')  # fmt: skip
+
+
+def galileo_theorem_one():
+    """Left: the figure of Theorem I as Galileo letters it (Two New Sciences, Third Day, Fig. 47):
+    time AB downward, the highest speed EB, F bisecting EB, the parallelogram AGFB and the
+    triangle AEB, equal because AGI and IEF are equal. Right: the same figure as a modern
+    speed-time graph for a fall of 2 s under 9.8 m/s², the calculator's numbers on it."""
+    body = [title(30, 18, "Galileo's Theorem I, his lettering")]
+    ax, ay, height, width = 70.0, 44.0, 200.0, 120.0  # A at the top, B below it, E to the right of B
+    a, b, e = (ax, ay), (ax, ay + height), (ax + width, ay + height)
+    f = (ax + width / 2, ay + height)
+    g = (ax + width / 2, ay)
+    i = (ax + width / 2, ay + height / 2)
+    body.append(_polygon([a, i, b], "range", 0.10, 0.0))
+    body.append(_polygon([i, f, b], "range", 0.10, 0.0))
+    body.append(_polygon([a, g, i], "refuse", 0.30, 0.0))
+    body.append(_polygon([i, e, f], "truth", 0.30, 0.0))
+    for p, q in ((a, b), (b, e), (a, e), (g, f), (a, g)):
+        body.append(segment(p[0], p[1], q[0], q[1], "ink", 1.3))
+    for k in range(1, 8):
+        y = ay + height * k / 8
+        body.append(segment(ax, y, ax + width * k / 8, y, "ink-3", 0.7, "2 3"))
+    for name, (x, y), dx, dy in (("A", a, -14, 4), ("B", b, -14, 12), ("E", e, 6, 12), ("F", f, -3, 16),
+                                 ("G", g, -3, -6), ("I", i, 8, 2)):  # fmt: skip
+        body.append(text(x + dx, y + dy, name, "start", "ink", 12, italic=True))
+    c, d = (ax - 40, ay), (ax - 40, ay + height)
+    body.append(segment(c[0], c[1], d[0], d[1], "ink-2", 1.3))
+    body.append(text(c[0] - 14, c[1] + 4, "C", "start", "ink", 12, italic=True))
+    body.append(text(d[0] - 14, d[1] + 4, "D", "start", "ink", 12, italic=True))
+    body.append(text(ax + 4, ay + height + 34, "AB time; CD the space;", "start", "ink-2", 10))
+    body.append(text(ax + 4, ay + height + 47, "parallels to BE the speeds", "start", "ink-2", 10))
+
+    g98 = decimal("9.8", METRE_PER_SECOND_SQUARED)
+    zero_x, zero_v, two = 0.0 * METRE, 0.0 * METRE_PER_SECOND, decimal("2", SECOND)
+    top = closed_form.velocity_at(zero_v, g98, two).value
+    fallen = closed_form.position_at(zero_x, zero_v, g98, two).value
+    frame = Frame(330, 44, 270, 200, (0, 2.2), (0, 22))
+    body.append(title(330, 18, "the same, as speed against time"))
+    body.append(frame.axes(ticks(0, 2, 0.5, digits=1), ticks(0, 20, 5), "time t, s", "speed v, m/s"))
+    px = lambda t, v: (frame.x(t), frame.y(v))  # noqa: E731
+    body.append(_polygon([px(0, 0), px(1, top / 2), px(2, 0)], "range", 0.10, 0.0))
+    body.append(_polygon([px(0, 0), px(0, top / 2), px(1, top / 2)], "refuse", 0.30, 0.0))
+    body.append(_polygon([px(1, top / 2), px(2, top), px(2, top / 2)], "truth", 0.30, 0.0))
+    body.append(line(frame, [(0, 0), (2, top)], "truth", 2.0))
+    body.append(line(frame, [(0, top / 2), (2, top / 2)], "range", 1.6, "5 3"))
+    body.append(text(frame.x(2) + 4, frame.y(top) + 4, f"v(2 s) = {number(top, 3)} m/s", "start", "truth", 10))
+    body.append(text(frame.x(2) + 4, frame.y(top / 2) + 4, f"{number(top / 2, 2)} m/s", "start", "range", 10))
+    body.append(text(frame.x(1.25), frame.y(3.0), f"area {number(fallen, 3)} m", "middle", "ink", 11))
+    return svg(650, 310, "Galileo's Theorem I in his lettering beside the speed-time graph", "".join(body))
+
+
+# --- secants closing on a tangent -----------------------------------------------------------------
+
+SECANT_STEPS = ("1", "0.5", "0.1")
+
+
+def secants():
+    """x(t) = 4.9 t² from the calculator, with secants from t = 1 s over Δt = 1, 0.5 and 0.1 s and
+    the tangent of slope 9.8 m/s; each secant's slope (x(1 + Δt) − x(1))/Δt computed in ranges."""
+    g98 = decimal("9.8", METRE_PER_SECOND_SQUARED)
+    zero_x, zero_v = 0.0 * METRE, 0.0 * METRE_PER_SECOND
+    at = lambda t: closed_form.position_at(zero_x, zero_v, g98, decimal(t, SECOND))  # noqa: E731
+    frame = Frame(64, 30, 400, 240, (0, 2.2), (0, 22))
+    body = [frame.axes(ticks(0, 2, 0.5, digits=1), ticks(0, 20, 5), "time t, s", "distance fallen x, m")]
+    curve = [(k / 100, at(repr(k / 100)).value) for k in range(0, 221)]
+    marks = [line(frame, curve, "truth", 2.0)]
+    one = at("1")
+    inks = ("ink-3", "refuse", "range")
+    entries = []
+    for ink, step in zip(inks, SECANT_STEPS):
+        later = at(repr(1 + float(step)))
+        slope = (later - one) / decimal(step, SECOND)
+        marks.append(line(frame, [(0.2, one.value - 0.8 * slope.value), (2.2, one.value + 1.2 * slope.value)], ink, 1.3))
+        marks.append(dots(frame, [(1 + float(step), later.value)], ink, 3.2))
+        entries.append((ink, f"Δt = {step} s: slope {number(slope.value, 4)} m/s"))
+    marks.append(line(frame, [(0.2, one.value - 0.8 * 9.8), (2.2, one.value + 1.2 * 9.8)], "truth", 1.4, "5 4"))
+    marks.append(dots(frame, [(1, one.value)], "truth", 3.6))
+    body.append(clipped(frame, "ch02-secants", "".join(marks)))
+    entries.append(("truth", "tangent at 1 s: slope 9.8 m/s", "dash"))
+    body.append(key(80, 46, entries, size=10))
+    return svg(490, 304, "Secants of x = 4.9 t² from t = 1 s closing on the tangent", "".join(body))
+
+
+# --- sums of rectangles under v(t) --------------------------------------------------------------
+
+
+def left_sums(counts=(1, 2, 4, 8, 16, 100, 1000)):
+    """For each n: (n, the left sum of v = 9.8 t over n equal parts of [0, 2 s], its radius,
+    the right sum). The left sum is forward Euler's place after n steps from rest, so it comes
+    from Particle1D.step; the right sum adds the last rectangle less the first, 9.8 × 2 × 2/n m."""
+    g98 = decimal("9.8", METRE_PER_SECOND_SQUARED)
+    rows = []
+    for n in counts:
+        dt = decimal("2", SECOND) / n
+        body = Particle1D(0.0 * METRE, 0.0 * METRE_PER_SECOND, g98)
+        for _ in range(n):
+            body.step(dt)
+        rows.append((n, body.x.value, body.x.radius, body.x.value + 9.8 * 2 * 2 / n))
+    return rows
+
+
+def riemann_sums():
+    """v = 9.8 t on [0, 2 s] cut into 4 and into 16 parts: the rectangles of the left sum (each
+    at the speed at the start of its part) inside the triangle, the right sum's outlines above."""
+    rows = {n: (lo, hi) for n, lo, _, hi in left_sums((4, 16))}
+    body = []
+    for panel, n in enumerate((4, 16)):
+        frame = Frame(58 + panel * 320, 34, 250, 200, (0, 2.1), (0, 21))
+        body.append(title(58 + panel * 320, 20, f"{n} parts of 2/{n} s"))
+        body.append(frame.axes(ticks(0, 2, 0.5, digits=1), ticks(0, 20, 5), "time t, s", "speed v, m/s"))
+        width = 2 / n
+        for k in range(n):
+            t0, t1 = k * width, (k + 1) * width
+            low, high = 9.8 * t0, 9.8 * t1
+            body.append(_polygon([(frame.x(t0), frame.y(0)), (frame.x(t1), frame.y(0)),
+                                  (frame.x(t1), frame.y(high)), (frame.x(t0), frame.y(high))],
+                                 "refuse", 0.0, 0.9))  # fmt: skip
+            body.append(_polygon([(frame.x(t0), frame.y(0)), (frame.x(t1), frame.y(0)),
+                                  (frame.x(t1), frame.y(low)), (frame.x(t0), frame.y(low))],
+                                 "range", 0.22, 0.6))  # fmt: skip
+        body.append(line(frame, [(0, 0), (2, 19.6)], "truth", 2.0))
+        lo, hi = rows[n]
+        body.append(text(frame.x(0.05), frame.y(18.5), f"left sum {number(lo, 5)} m", "start", "range", 10))
+        body.append(text(frame.x(0.05), frame.y(16.2), f"right sum {number(hi, 5)} m", "start", "refuse", 10))
+    body.append(key(58, 272, [("truth", "v = 9.8 t; the area under it, 19.6 m"),
+                              ("range", "left sum: each part at its starting speed", "band"),
+                              ("refuse", "right sum: each part at its final speed")], size=10))  # fmt: skip
+    return svg(650, 330, "Sums of rectangles under the speed line for 4 and 16 parts", "".join(body))
 
 
 # --- forward Euler beside the calculator ----------------------------------------------------------
