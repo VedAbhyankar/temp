@@ -1610,12 +1610,12 @@ True</span>
 <span class="ln" data-n="180">        <span class="t-c"># lower end is exactly zero and its upper end exactly U.</span></span>
 <span class="ln" data-n="181">        reach = sqrt(Quantity(total.upper, total.dimension)).upper</span>
 <span class="ln" data-n="182">        <span class="t-k">return</span> Quantity(<span class="t-n">0.5</span> * reach, total.dimension.root(), <span class="t-n">0.5</span> * reach)</span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">agrees</span><span class="code-where">engine/tier1_vectors/vector.py · lines 249–254</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/vector.py" data-first="249" data-last="254"><span class="ln" data-n="249"><span class="t-k">def</span> <span class="t-f">agrees</span>(a, b):</span>
-<span class="ln" data-n="250">    <span class="t-d">"""Whether two quantities' ranges overlap, or two vectors' ranges do on every axis (A1.11)."""</span></span>
-<span class="ln" data-n="251">    <span class="t-k">if</span> <span class="t-b">isinstance</span>(a, Vector) <span class="t-k">or</span> <span class="t-b">isinstance</span>(b, Vector):</span>
-<span class="ln" data-n="252">        a._match(b, <span class="t-s">"compare"</span>) <span class="t-k">if</span> <span class="t-b">isinstance</span>(a, Vector) <span class="t-k">else</span> b._match(a, <span class="t-s">"compare"</span>)</span>
-<span class="ln" data-n="253">        <span class="t-k">return</span> <span class="t-b">all</span>(quantities_agree(p, q) <span class="t-k">for</span> p, q <span class="t-k">in</span> <span class="t-b">zip</span>(a.components, b.components))</span>
-<span class="ln" data-n="254">    <span class="t-k">return</span> quantities_agree(a, b)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">agrees</span><span class="code-where">engine/tier1_vectors/vector.py · lines 257–262</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/vector.py" data-first="257" data-last="262"><span class="ln" data-n="257"><span class="t-k">def</span> <span class="t-f">agrees</span>(a, b):</span>
+<span class="ln" data-n="258">    <span class="t-d">"""Whether two quantities' ranges overlap, or two vectors' ranges do on every axis (A1.11)."""</span></span>
+<span class="ln" data-n="259">    <span class="t-k">if</span> <span class="t-b">isinstance</span>(a, Vector) <span class="t-k">or</span> <span class="t-b">isinstance</span>(b, Vector):</span>
+<span class="ln" data-n="260">        a._match(b, <span class="t-s">"compare"</span>) <span class="t-k">if</span> <span class="t-b">isinstance</span>(a, Vector) <span class="t-k">else</span> b._match(a, <span class="t-s">"compare"</span>)</span>
+<span class="ln" data-n="261">        <span class="t-k">return</span> <span class="t-b">all</span>(quantities_agree(p, q) <span class="t-k">for</span> p, q <span class="t-k">in</span> <span class="t-b">zip</span>(a.components, b.components))</span>
+<span class="ln" data-n="262">    <span class="t-k">return</span> quantities_agree(a, b)</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier1_vectors.vector import Vector, Vector2, Vector3</span>
 <span class="in">&gt;&gt;&gt; walk = Vector2(3.0 * METRE, 4.0 * METRE)</span>
 <span class="in">&gt;&gt;&gt; walk.magnitude()</span>
