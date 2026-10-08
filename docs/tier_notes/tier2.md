@@ -146,10 +146,6 @@ In [An apple in a falling elevator](preset:APPLE_IN_A_FALLING_ELEVATOR) the elev
 | A thrust against the weight, then free flight | Law II | `MODEL_ROCKET` |
 | A force reversed: speeding up, then slowing to rest | Law II; A2.12 | `DOCKING` |
 | A thrust that balances a weight: hovering, and a steady climb | Law I; A2.6 | `HOVER` |
-| A positive and a negative mass of one size run away together, momentum and energy zero (Bondi 1957) | A2.2 bent | `NEGATIVE_MASS_RUNAWAY` |
-| The same pair with its masses unequal: the drive of Forward (1990) coasts to a limit | A2.2 bent | `FORWARD_DRIVE` |
-| A negative mass strikes a positive one, and both recoil its way | A2.2 bent; A4.6 | `NEGATIVE_MASS_COLLISION` |
-| A negative mass on a spring runs away from its rest length | A2.2 bent; A9.1 | `NEGATIVE_MASS_ON_A_SPRING` |
 
 **The sandbox** (`python3 -m viz`) loads, runs and validates every Tier 2 preset in its plane and solid views (`tests/test_viz_sandbox.py`), and builds Tier 2's scenes by hand (`tests/test_viz_dynamics.py`):
 
