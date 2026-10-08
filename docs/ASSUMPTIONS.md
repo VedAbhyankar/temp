@@ -74,6 +74,13 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A1.17 | 1 | simulation | An event's window holds every axis | S1.4 |
 | A1.18 | 1 | simulation | A vector reads axis by axis | S1.5 |
 | A1.19 | 1 | simulation | Relative motion is read from the engine | S1.6 |
+| A1.20 | 1 | engine | A path is prescribed in closed form | - |
+| A1.21 | 1 | engine | The tangent needs a moving body | - |
+| A1.22 | 1 | engine | The normal needs a turning path | - |
+| A1.23 | 1 | engine | The polar split is taken in a plane, away from the pole | - |
+| A1.24 | 1 | engine | Finite differences declare their truncation | - |
+| A1.25 | 1 | simulation | A prescribed path is read at the scene's clock | - |
+| A1.26 | 1 | simulation | A vector's length is Euclid's norm | - |
 | A2.1 | 2 | engine | Mass is conserved (spec A9) | A9 |
 | A2.2 | 2 | engine | Mass is inertia, a surely positive number of kilograms | T2.1 |
 | A2.3 | 2 | engine | The second law, F = ma | T2.2 |
@@ -160,6 +167,13 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A6.12 | 6 | simulation | The turning is read | S6.4 |
 | A6.13 | 6 | simulation | A frame that turns with a rigid body | - |
 | A6.14 | 6 | engine | A rigid body passes a push across itself at once | - |
+| A6.15 | 6 | engine | An inertia tensor with three principal moments | - |
+| A6.16 | 6 | engine | Euler's equations in the body's frame | - |
+| A6.17 | 6 | engine | An orientation is a unit quaternion | - |
+| A6.18 | 6 | engine | A body in space turns by Runge and Kutta, its error estimated | - |
+| A6.19 | 6 | engine | A point mass turns a body with a shape by its gradient | - |
+| A6.20 | 6 | engine | The calculator of a body in space | - |
+| A6.21 | 6 | simulation | A body turning in three axes is a system on the scene's clock | - |
 | A7.1 | 7 | engine | A shape has an outline | - |
 | A7.2 | 7 | engine | The broad phase tries every pair | - |
 | A7.3 | 7 | engine | The separating axis test | - |
@@ -181,6 +195,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A7.19 | 7 | simulation | A contact the step cannot resolve fails it | - |
 | A7.20 | 7 | simulation | The lag's acceleration through the step | - |
 | A7.21 | 7 | simulation | A rigid body moves as one, the limit of a finite speed of sound | - |
+| A7.22 | 7 | simulation | The bounce rows' drag: a smooth sphere the size of the largest, lightest regulation ball | - |
 | A9.1 | 9 | engine | Hooke's law | - |
 | A9.2 | 9 | engine | A spring has no mass | - |
 | A9.3 | 9 | engine | Damping is linear | - |
@@ -197,7 +212,16 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A9.14 | 9 | engine | A rigid body is the limit of an elastic one | - |
 | A9.15 | 9 | engine | Damping's regime is decided on ranges | - |
 | A9.16 | 9 | engine | A chain's normal modes are its calculator | - |
+| A9.17 | 9 | simulation | Springs, dashpots and drives are named and change at any moment | - |
+| A9.18 | 9 | simulation | The springs' energy account | - |
+| A9.19 | 9 | simulation | A string's energy is read | - |
+| A9.20 | 9 | simulation | A body's material gives its speed of sound | - |
+| A9.21 | 9 | simulation | A parameter is measured, with its source, or labelled chosen | - |
+| A9.22 | 9 | simulation | A wave's arrival is a watch | - |
 | A9.23 | 9 | engine | The linear model is the small-amplitude limit | - |
+| A9.24 | 9 | simulation | A harmonic closed form only where the law is linear | - |
+| A9.25 | 9 | simulation | A body on springs alone on a line keeps to the oscillator's closed form | - |
+| A9.26 | 9 | simulation | A speed of sound below the speed of light | - |
 | A10.1 | 10 | engine | A system is its coordinates and L = T - U | - |
 | A10.2 | 10 | engine | The Euler-Lagrange equations by nested dual numbers | - |
 | A10.3 | 10 | engine | The mass matrix is surely positive definite | - |
@@ -291,6 +315,14 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A11.79 | 11 | simulation | Elements on a table do not overlap | - |
 | A11.80 | 11 | simulation | Air over a hot road is layered, linear in temperature, dry | - |
 | A11.81 | 11 | engine | Like charges repel | - |
+| A11.82 | 11 | simulation | A wave bench's patterns are steady, monochromatic and one wavelength at a time | - |
+| A11.83 | 11 | simulation | Each pattern is built only in the regime its closed form holds in | - |
+| A11.84 | 11 | simulation | A film is a pair of parallel faces at normal incidence; the flip can be switched off | - |
+| A11.85 | 11 | simulation | A probe reads the closed form; a fringe is found by golden-section search | - |
+| A11.86 | 11 | simulation | A path of least time crosses a straight boundary at two typed speeds | - |
+| A11.87 | 11 | simulation | A charge moves at a constant speed on a straight line through a uniform medium | - |
+| A11.88 | 11 | simulation | A drop in a gas feels Stokes's drag with Cunningham's slip | - |
+| A11.89 | 11 | simulation | Two equal balls that touch share their charge equally | - |
 | A12.1 | 12 | engine | Temperature is the mean kinetic energy per axis | - |
 | A12.2 | 12 | engine | Pressure is momentum delivered to a wall | - |
 | A12.3 | 12 | engine | Smooth hard discs and spheres | - |
@@ -350,6 +382,15 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A12.91 | 12 | engine | Transport in a dilute gas of hard bodies | - |
 | A12.92 | 12 | engine | Fourier's law read between a hot wall and a cold one | - |
 | A12.93 | 12 | engine | The count in part of a box wanders by the compressibility | - |
+| A12.94 | 12 | engine | A piston: a wall that moves along its normal on a path known in advance | - |
+| A12.95 | 12 | engine | The adiabat of hard bodies | - |
+| A12.96 | 12 | engine | A front driven by a piston is steady, and crosses by Rankine and Hugoniot | - |
+| A12.97 | 12 | engine | A piston's readings: the books with the heat, the adiabat at rest, a front's arrival | - |
+| A12.98 | 12 | engine | Newton's and Laplace's sound, run from the figures of their time and of ours | - |
+| A12.101 | 12 | engine | A steady force on one disc of the gas, as a train of impulses | - |
+| A12.102 | 12 | engine | Einstein's relation read from the slopes of one window | - |
+| A12.103 | 12 | engine | A heavy disc among light ones, from a canonical start | - |
+| A12.104 | 12 | engine | Epstein's drag, an estimate | - |
 | A13.1 | 13 | engine | Light's speed is the same in every frame | - |
 | A13.2 | 13 | engine | A 4-vector is measured by the Minkowski product | - |
 | A13.3 | 13 | engine | A separation's kind is decided on its range | - |
@@ -372,4 +413,5 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A13.22 | 13 | simulation | A pair's order is kept in every frame when it is surely timelike | - |
 | A13.25 | 13 | simulation | A what-if speed of light | - |
 | A13.27 | 13 | simulation | A body without a mass keeps a given proper acceleration | - |
-| A13.28 | 13 | engine | A light clock's mirrors lie across its motion | - |
+| A13.28 | 13 | engine | A light clock's mirrors move together, at any angle to the motion | - |
+| A13.29 | 13 | simulation | A clock's rate is set by its speed alone | - |

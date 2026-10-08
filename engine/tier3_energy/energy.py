@@ -13,7 +13,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
 )
-from engine.tier2_dynamics.closed_form import checked_mass, checked_vector
+from engine.tier2_dynamics.closed_form import POSITIVE, checked_mass, checked_vector
 from engine.tier2_dynamics.units import NEWTON
 
 
@@ -37,13 +37,21 @@ def power(force, velocity):
     return force.dot(velocity)
 
 
-def kinetic(mass, velocity):
+def kinetic(mass, velocity, signs=POSITIVE, norm=None):
     """The kinetic energy of a mass moving at `velocity`, in joules (A3.3).
 
-    K = ½ m v · v
+    K = ½ m |v|²
+
+    norm: the norm |v| is measured by, a Tier 1 Metric; None is Euclid's, our universe's
+    (A1.26), whose square is the dot product, |v|² = v · v, taken without a root. A scene
+    that bends A1.26 passes its own norm, and K is ½ m times that length squared.
     """
     checked_vector(velocity, METRE_PER_SECOND, "a velocity")
-    return 0.5 * checked_mass(mass) * velocity.dot(velocity)
+    mass = checked_mass(mass, signs)  # A2.2, as bent
+    if norm is None or norm.name == "euclidean":  # A1.26: Euclid's norm, the dot product's
+        return 0.5 * mass * velocity.dot(velocity)
+    size = norm.length(velocity)  # A1.26 bent: the length by the universe's norm
+    return 0.5 * mass * size * size
 
 
 def potential(mass, field, position, reference):
@@ -61,7 +69,7 @@ def potential(mass, field, position, reference):
 
 def kinetic_energy(particle):
     """A body's kinetic energy now (A3.3)."""
-    return kinetic(particle.mass, particle.v)
+    return kinetic(particle.mass, particle.v, getattr(particle, "signs", POSITIVE))
 
 
 def gravitational_pe(particle, field, reference):

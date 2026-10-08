@@ -7,8 +7,10 @@ contract: docs/UNIVERSES.md.
 """
 
 from engine.tier1_vectors.metric import METRICS
+from engine.tier2_dynamics import closed_form
 from engine.tier4_momentum import collisions
 from engine.tier5_gravitation import fields
+from engine.tier7_collision import outline
 from simulation import interactions, universe
 
 # --- Tier 1: the metric of space (A1.3, A5.14) ---------------------------------------------
@@ -21,15 +23,15 @@ def _metric(name):
 
 
 def _metric_rule(name):
-    return f"lengths are {METRICS[name].description}"
+    return f"distances between places are {METRICS[name].description}"
 
 
 universe.register_bend(
     "A1.3",
     "The metric of space",
     tier=1,
-    ours="lengths are Euclidean: the square root of the sum of the squares, the same in every "
-    "direction",
+    ours="distances between places are Euclidean: the square root of the sum of the squares, "
+    "the same in every direction",
     parameter="the metric",
     kind="choice",
     choices=tuple(METRICS),
@@ -40,6 +42,166 @@ universe.register_bend(
     "does, and angular momentum or energy is lost (A5.13).",
     checked=_metric,
     rule=_metric_rule,
+)
+
+
+# --- Tier 1: the norm of a vector's length (A1.26) -----------------------------------------
+
+
+def _norm(name):
+    if name not in METRICS:
+        raise ValueError(f"a norm is one of {sorted(METRICS)}, not {name!r}")
+    return name
+
+
+def _norm_rule(name):
+    if name == "euclidean":
+        return "a vector's length is Euclid's, √(v · v), the same in every direction"
+    return (
+        f"a vector's length is {METRICS[name].description}, while distances keep the metric "
+        "and the dot product stays Euclid's: a speed, a force's size and ½ m |v|² change as a "
+        "vector turns"
+    )
+
+
+def _norm_withholds(scene, name):
+    """Energy, where a velocity can turn: ½ m |v|² by another norm is not the integral of the
+    work F · v dt, which the dot product makes ½ m v · v (A1.26 bent)."""
+    if name == "euclidean" or scene.axes == 1:  # on one axis every norm is |v|
+        return {}
+    massive = [o for o in scene.objects() if o.mass is not None]
+    colliding = [o for o in massive if o.radius is not None]
+    turned = (
+        scene.acting_fields()
+        or scene.gravitation
+        or scene.springs()
+        or any(scene.forces(o.id) for o in massive)
+        or (scene.collision_kind in ("elastic", "stick") and len(colliding) > 1)
+    )
+    if not massive or not turned:
+        return {}
+    return {
+        "energy": f"½ m |v|² by the {name} norm changes as a velocity turns at a steady "
+        "speed, and the work F · v dt changes ½ m v · v, Euclid's, alone"
+    }
+
+
+def _norm_admits(scene, name):
+    """The parts of a scene whose speeds are Euclid's alone refuse a bent norm (A1.26)."""
+    if name == "euclidean":
+        return
+    held = [o.name for o in scene.objects() if o.shape is not None or o.static]
+    if held:  # A1.26: a contact's energies are read by Euclid's norm alone
+        raise ValueError(f"the rigid and static bodies {', '.join(held)} read Euclid's norm alone")
+    if scene.charges():  # A1.26: a charge's speed over c is Euclid's
+        raise ValueError("the scene's charges read their speed over c by Euclid's norm alone")
+    if scene._relativity.on:  # A1.26: the speed of light bounds a Euclidean speed
+        raise ValueError("Einstein's mechanics bounds a speed by Euclid's norm alone")
+    if scene.lagrangian_systems() or scene.systems():  # A1.26: their energies are Euclid's
+        raise ValueError("the scene's systems read their energies by Euclid's norm alone")
+
+
+def _norm_changed(scene):
+    """The energy is read by the new norm from now: the laws begin a new stretch (A1.26)."""
+    scene._laws_restart("the norm changed (A1.26)")  # the scene's own restart (A5.16)
+
+
+universe.register_bend(
+    "A1.26",
+    "The norm of a vector's length",
+    tier=1,
+    ours="a vector's length is Euclid's, √(v · v), the same in every direction",
+    parameter="the norm",
+    kind="choice",
+    choices=tuple(METRICS),
+    ours_value="euclidean",
+    allowed="euclidean, manhattan or chebyshev (the max norm)",
+    meaning="Every length the scene reads of a vector, a speed, a force's size, the kinetic "
+    "energy ½ m |v|², is measured by the norm; distances between bodies keep A1.3's metric, "
+    "and the dot product, and with it every force and every motion, stays as it is. Off "
+    "Euclid's norm a velocity turning at a steady speed changes its length, and energy is no longer kept.",
+    checked=_norm,
+    rule=_norm_rule,
+    when=universe.AT_ANY_MOMENT,
+    withholds=_norm_withholds,
+    admits=_norm_admits,
+    changed=_norm_changed,
+)
+
+
+# --- Tier 2: the sign of mass (A2.2) --------------------------------------------------------
+
+
+def _signs_rule(signs):
+    if signs == closed_form.POSITIVE:
+        return "every mass is surely positive"
+    return (
+        "a mass may be negative, surely nonzero: the same number resists a push, feels a pull "
+        "and makes one, so a negative mass moves against the force on it"
+    )
+
+
+def _negative(scene):
+    """The bodies whose mass is surely negative (A2.2 bent)."""
+    return [o for o in scene.objects() if o.mass is not None and o.mass.upper < 0.0]
+
+
+def _signs_admits(scene, signs):
+    """Our universe's rule refuses a scene that already holds a negative mass (A2.2)."""
+    held = _negative(scene)
+    if signs == closed_form.POSITIVE and held:  # A2.2: ours takes positive masses alone
+        names = ", ".join(o.name for o in held)
+        raise ValueError(f"the scene holds the negative masses of {names}; remove them first")
+
+
+def negative_mass_reach(scene):
+    """Refuse a step where a negative mass meets code whose own checks keep A2.2 as ours.
+
+    A negative mass moves under pushes, named forces, a planet's weight and mutual
+    gravitation, whose checks read the bend. Collisions and shapes (A4.4, A6.9), springs,
+    charges, joints, frames and relativity keep masses positive, so a scene with them refuses.
+    """
+    if scene.rule("A2.2") == closed_form.POSITIVE:  # A2.2, as the universe has it
+        return
+    held = _negative(scene)
+    if not held:
+        return
+    found = []
+    if any(o.radius is not None or o.shape is not None for o in held):
+        found.append("a radius or a shape, whose collisions and inertia take positive masses")
+    for present, what in (
+        (scene._oscillation.springs, "springs"),
+        (scene._charges.charges, "charges"),
+        (scene._constraints.joints, "joints"),
+        (scene._frame is not None, "a frame riding a body"),
+        (scene._relativity.on, "relativity"),
+    ):
+        if present:
+            found.append(what)
+    if found:  # A2.2: these keep masses positive, so the bend stops short of them
+        raise ValueError(
+            f"this universe takes negative masses ({', '.join(o.name for o in held)}) under "
+            f"pushes, weight and gravitation alone; the scene has {'; '.join(found)} (A2.2)"
+        )
+
+
+universe.register_bend(
+    "A2.2",
+    "The sign of mass",
+    tier=2,
+    ours="every mass is surely positive",
+    parameter="the signs a mass may take",
+    kind="choice",
+    choices=closed_form.SIGNS,
+    ours_value=closed_form.POSITIVE,
+    allowed="positive, or either sign and surely nonzero",
+    meaning="A body's one mass may be negative: it resists a push, feels gravitation's pull and "
+    "pulls others, each with its sign (Bondi 1957). A negative mass accelerates against the "
+    "force on it. A positive and a negative mass of the same size chase each other without "
+    "bound, their momentum and energy kept at zero.",
+    checked=closed_form.checked_signs,
+    rule=_signs_rule,
+    admits=_signs_admits,
 )
 
 
@@ -86,7 +248,7 @@ universe.register_bend(
     allowed="on or off",
     meaning="Off, a push set as a pair acts on its first body alone and its reaction is never "
     "made. The two bodies' total momentum changes by the push's impulse. Collisions, contacts "
-    "and gravitation keep their pairs; A4.3 bends a collision's.",
+    "and gravitation keep their pairs; A4.3 bends a collision's and a contact point's.",
     checked=_switch,
     rule=_third_law_rule,
     withholds=_third_law_withholds,
@@ -104,21 +266,31 @@ def _reaction_rule(reaction):
     )
 
 
+def _outlined(obj):
+    """Whether a body meets others at Tier 7's contact points: a shape with an outline (A7.13)."""
+    return obj.shape is not None and outline.has_outline(obj.shape)
+
+
 def _reaction_withholds(scene, reaction):
-    """Momentum, angular momentum and energy, where two bodies can collide (A4.3 bent)."""
-    if scene.collision_kind not in ("elastic", "stick"):
+    """Momentum, angular momentum and energy, where two bodies can collide, or two moving
+    shapes touch at a contact (A4.3 bent)."""
+    if scene.collision_kind not in ("elastic", "stick", "contact"):
         return {}
-    colliding = [o for o in scene.objects() if o.mass is not None and o.radius is not None]
+    if scene.collision_kind == "contact":  # A4.3 at Tier 7's points: two moving shapes
+        colliding = [o for o in scene.objects() if not o.static and _outlined(o)]
+    else:
+        colliding = [o for o in scene.objects() if o.mass is not None and o.radius is not None]
     if len(colliding) < 2:
         return {}
+    where = "contact point" if scene.collision_kind == "contact" else "collision"
     found = (
-        f"a collision's impulses are no pair: the first body takes {reaction.value:g} times "
+        f"a {where}'s impulses are no pair: the first body takes {reaction.value:g} times "
         "the impulse it gives"
     )
     return {
         "momentum": found,
         "angular momentum": found,
-        "energy": found + ", so the energy a collision gives depends on the frame",
+        "energy": found + f", so the energy a {where} gives depends on the frame",
     }
 
 
@@ -131,9 +303,10 @@ universe.register_bend(
     kind="number",
     ours_value=collisions.PAIR,
     allowed="a plain number within 0 and 2",
-    meaning="At a collision the first body takes λ times the impulse it gives the second. The "
-    "pair's momentum changes by (1 - λ) times the second's impulse, and the kinetic energy a "
-    "collision gives depends on the frame it is watched from.",
+    meaning="At a collision, and at a contact point between two moving shapes, the first body "
+    "takes λ times the impulse it gives the second. The pair's momentum changes by (1 - λ) "
+    "times the second's impulse, and the kinetic energy a collision gives depends on the frame "
+    "it is watched from. A static body takes no impulse, so its contacts keep λ = 1.",
     checked=collisions.checked_reaction,
     rule=_reaction_rule,
     withholds=_reaction_withholds,
