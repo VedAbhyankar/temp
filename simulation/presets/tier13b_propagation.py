@@ -24,7 +24,7 @@ from simulation.presets.tier11c_look_back import gravity_evidence
 ZERO = 0.0 * METRE
 STILL = Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND)
 HAND = decimal("1e4", METRE_PER_SECOND_SQUARED)  # the Sun's push, a what if: 1020 g
-ROD_MASSES = 100  # a kilometre of steel as a hundred masses
+ROD_MASSES = 20  # a kilometre of steel as twenty masses, 52.6 m apart
 
 
 def _sun_and_earth(scene, relativistic):
@@ -59,12 +59,12 @@ def pushed_steel_rod(scene):
     dataset, 5200 m/s), its near end struck to 1 m/s, beside a rigid rod of the same mass
     given the same momentum: the one moves its far end after L / c_s, the other at once."""
     scene.set_axes(2)
-    scene.set_step_size(decimal("2e-4", SECOND))
+    scene.set_step_size(decimal("1e-3", SECOND))  # a tenth of a link's 10.1 ms
     scene.set_integrator("velocity verlet")
     speed = find("SOUND")["mild steel, bar"].value  # c_s, A9.14
     length = decimal("1000", METRE)
     spacing = length * (1.0 / (ROD_MASSES - 1))
-    piece = decimal("7.85", KILOGRAM)  # 7850 kg/m^3 over 1 cm^2 and 10 m, chosen
+    piece = decimal("39.25", KILOGRAM)  # 785 kg (7850 kg/m^3, 1 cm^2, 1 km, chosen) / 20
     ids = scene.add_chain(
         "Steel rod",
         ROD_MASSES,
@@ -75,10 +75,10 @@ def pushed_steel_rod(scene):
         ends="free",
     )
     scene.set_velocity(ids[0], Vector2(decimal("1", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND))
-    scene.add_body(  # the same momentum, 7.85 kg m/s, shared at once by 785 kg
+    scene.add_body(  # the same momentum, 39.25 kg m/s, shared at once by 785 kg
         "Rigid rod",
         Vector2(decimal("500", METRE), decimal("-5", METRE)),
-        Vector2(decimal("0.01", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
+        Vector2(decimal("0.05", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
         piece * float(ROD_MASSES),
     )
     scene.stop_at_time(decimal("0.3", SECOND))
@@ -112,7 +112,7 @@ PROPAGATION_PRESETS = [
     _preset(
         "PUSHED_STEEL_ROD",
         "A kilometre of steel pushed at one end",
-        "A 1 km mild steel rod as a chain of 100 masses: struck at one end, its far end moves "
+        "A 1 km mild steel rod as a chain of 20 masses: struck at one end, its far end moves "
         "0.192 s later, at the bar speed of sound, 5200 m/s; light would take 3.34 μs, and a "
         "rigid rod moves it at once.",
         pushed_steel_rod,
