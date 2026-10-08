@@ -188,6 +188,8 @@ since the second law for body k, with F_k = −∇_k U, makes each bracket zero.
 
 Feynman's argument (*The Feynman Lectures on Physics*, Vol. I, Section 4-2) runs as follows. Take a machine that lowers one weight to raise another, with no loss: a reversible machine. Suppose a reversible machine lowers one unit of weight by one metre and raises three units by X. Any other machine that lowers one unit by one metre can raise three units no higher than X: if it raised them higher, run it forward and the reversible one backward, and the pair would end with every weight where it began except some raised, a perpetual motion. Running the reversible machine through any cycle of moves, the sum of each weight times its height is the same at the end as at the start. The weight times the height, m g h, is therefore the quantity a lossless machine keeps, the potential energy of {{ref:eq:potential}}.
 
+**Two measures of a motion.** In 1686 Leibniz set one pound fallen four feet beside four pounds fallen one foot: lifting either takes the same work, so each arrives able to do the same. [Leibniz's living force](preset:LEIBNIZ_LIVING_FORCE) drops them in the Earth's pull, 0.45359237 kg from 1.2192 m and 1.81436948 kg from 0.3048 m. Both landings are validated, at 0.249151 s for B and 0.498301 s for A. Four times the height gives twice the speed, √(2gh) = 4.89343 and 2.44671 m/s, so the quantities of motion m v stand as 2.21962 to 4.43924 kg m/s, 1 : 2, and the products m v² are both 10.8616 kg m²/s², twice m g h. The run reads 4.8944 and 2.4472 m/s at the steps that notice the landings, 0.05 ms late, and 10.866 kg m²/s² for both. Descartes's measure differs between the two; Leibniz's *vis viva* agrees, and the work–energy theorem says why.
+
 ### The simulation
 
 **The readings** (`simulation/readings.py`). Energy is read from the scene after each step, and nothing in a step uses it (A3.9).
@@ -223,12 +225,13 @@ Every calculator stretch keeps the forces in force through it (`Phase.forces`, `
 15. [Heavy and light, one speed](preset:HEAVY_AND_LIGHT_ENERGY)
 16. [Kicks in three directions](preset:KICKS_IN_SPACE): a solid scene, three axes
 17. [A drone's slanted thrust](preset:DRONE_CLIMB): a solid scene, three axes
+18. [Leibniz's living force](preset:LEIBNIZ_LIVING_FORCE): one pound from four feet and four pounds from one foot, m v as 1 : 2 and m v² equal
 
 The thought experiments (`simulation/presets/tier3_thought.py`), each a law bent or tested, near the ground in the Earth's real pull:
 
-18. [The pull switched on mid-flight](preset:PULL_SWITCHED_ON_MID_FLIGHT): a law that changes with time keeps no energy
-19. [Work seen from a train](preset:WORK_SEEN_FROM_A_TRAIN): work and kinetic energy belong to a frame, the theorem to every inertial one
-20. [A crash as a fall](preset:CRASH_AS_A_FALL): twice the speed, four times the height
+19. [The pull switched on mid-flight](preset:PULL_SWITCHED_ON_MID_FLIGHT): a law that changes with time keeps no energy
+20. [Work seen from a train](preset:WORK_SEEN_FROM_A_TRAIN): work and kinetic energy belong to a frame, the theorem to every inertial one
+21. [A crash as a fall](preset:CRASH_AS_A_FALL): twice the speed, four times the height
 
 At every stop of every preset the work done on each body agrees with the kinetic energy it gained, and wherever the weight alone acts its mechanical energy holds its start in range at every recorded step (`tests/test_tier3_presets.py`).
 
@@ -256,6 +259,7 @@ At every stop of every preset the work done on each body agrees with the kinetic
 | A law that changes with time: the pull switched on mid-flight makes 98.2 J | Noether (1918); A5.15, A5.16 | [The pull switched on mid-flight](preset:PULL_SWITCHED_ON_MID_FLIGHT) |
 | Work and kinetic energy in two frames; a pair's work the same in both | Galileo's ship; A2.15, A3.10 | [Work seen from a train](preset:WORK_SEEN_FROM_A_TRAIN) |
 | Kinetic energy grows as the square of the speed, in the Earth's real pull | A3.3, A5.27 | [A crash as a fall](preset:CRASH_AS_A_FALL) |
+| One pound fallen four feet beside four pounds fallen one foot: m v as 1 : 2, m v² equal | Leibniz, *Acta Eruditorum*, March 1686 | [Leibniz's living force](preset:LEIBNIZ_LIVING_FORCE) |
 
 ### Assumptions
 
