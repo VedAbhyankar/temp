@@ -41,6 +41,26 @@ A force F applied at the point r from the centre of mass turns the body with the
 
 A torque acting for a time changes the angular momentum by τ t, the rotational twin of the impulse. A rod held at one end and released level turns at first with α = τ / I_end = (m g L/2)/(m L²/3) = 3g / 2L: 12.25 rad/s² for a 1.2 m rod.
 
+### The laws of turning, derived from Newton's
+
+The laws above are Newton's three, summed over the lumps of a body. Take a body of lumps of mass mᵢ, each at a fixed place rᵢ in the body's own frame, measured from its centre of mass, so that Σ mᵢ rᵢ = 0. Turned by θ and carried to X, lump i is at xᵢ = X + dᵢ with dᵢ = R(θ) rᵢ. Differentiating R(θ) r = r cos θ + r⊥ sin θ gives ω (−r sin θ + r⊥ cos θ) = ω k × dᵢ, so the lump moves at vᵢ = V + ω k × dᵢ, V the centre's velocity.
+
+The angular momentum about the centre is L = Σ dᵢ × mᵢ (vᵢ − V) = ω Σ mᵢ dᵢ × (k × dᵢ). In a plane d × (k × d) = |d|², so
+
+  L = I ω,  I = Σ mᵢ |dᵢ|² = Σ mᵢ |rᵢ|²,
+
+the moment of inertia, fixed for a rigid body since the |rᵢ| are. Its rate is dL/dt = Σ dᵢ × mᵢ (aᵢ − A), the term in ḋᵢ × (vᵢ − V) vanishing since the two are parallel. Σ dᵢ × mᵢ A = (Σ mᵢ dᵢ) × A = 0, so dL/dt = Σ dᵢ × mᵢ aᵢ, and each mᵢ aᵢ is the net force on lump i (the second law), the force from outside Fᵢ plus the pushes fⱼᵢ of the other lumps. A pair of lumps contributes dᵢ × fⱼᵢ + dⱼ × fᵢⱼ = (dᵢ − dⱼ) × fⱼᵢ, by the third law fᵢⱼ = −fⱼᵢ, and this is zero when the push lies along the line between the two lumps. So
+
+  I dω/dt = Σ dᵢ × Fᵢ = τ,
+
+the torque of the forces from outside alone: α = τ / I. With no torque, L = I ω is kept. The kinetic energy splits the same way: Σ ½ mᵢ |V + ω k × dᵢ|² = ½ M |V|² + ½ I ω², the cross term V · (ω k × Σ mᵢ dᵢ) vanishing (König's theorem).
+
+The range of the derivation, each idealization named with its limit:
+
+- The body is rigid: every |rᵢ| fixed, and every lump told of a push at once (A6.14). A real body carries the push at its speed of sound, about 5200 m/s along an iron bar, and stretches as it spins: a steel flywheel's rim at 50 m/s strains by ρ v² / E ≈ 7850 × 2500 / 2.0 × 10¹¹ = 10⁻⁴, an estimate with steel's typical density and stiffness, and its I grows by twice that share. Tier 9 bounds what instant transmission leaves out.
+- The internal pushes lie along the lines between the lumps, the strong form of the third law (A2.18). Contact forces and gravitation between lumps do. The magnetic forces between moving charges do not, and there the field's own angular momentum enters (Tier 11).
+- The turning is in a plane (A6.5). In space L = I ω holds with I a tensor, and L need not point along ω: a tumbling asteroid's spin axis wanders while its L stays fixed.
+
 ### Stepping a turn
 
 Each step turns the body as Tier 0 moved it (A6.4). Forward Euler turns it at the spin the step began with, θ ← θ + ω dt, then ω ← ω + α dt, and leaves out ½ α dt², which it declares in the angle's range; symplectic Euler updates ω first and declares as much; velocity Verlet turns it by ω dt + ½ α dt², exact under a torque constant through the step. A wheel driven by 5 N m for 2 s lags the true 20 rad by Euler's ½ α t dt = 0.01 rad, declared.
@@ -81,6 +101,12 @@ A pull from far away acts on each lump of a body where the lump is (A6.6). A dis
 4. [One torque, three shapes](preset:ONE_TORQUE_THREE_SHAPES)
 5. [A spinning baton thrown up](preset:SPINNING_BATON)
 
+Three thought experiments (`simulation/presets/tier6_thought.py`), each explained from its run:
+
+6. [A satellite turns itself](preset:REACTION_WHEEL): a motor spins a wheel one way and the satellite the other, 89.84° in 56 s, their angular momentum still zero
+7. [A couple and a push](preset:COUPLE_AND_PUSH): two thrusters fired opposite ways turn a plank in place; fired the same way they move it without turning it
+8. [Where the mass is](preset:WHERE_THE_MASS_IS): a 20 kg disc and a 2.5 kg dumbbell of one moment of inertia turn alike; the dumbbell halved turns four times as fast
+
 ### A frame that turns
 
 A child on a merry-go-round turning counterclockwise at 1 rad/s watches a ball slide across it, from one edge through the centre to the other, at 2 m/s. On the ground the ball runs straight: no force acts on it. On the ride it curves. Tier 2's frame force, −m A, cannot explain this: the ride's centre does not move, so A = 0. The axes themselves turn.
@@ -109,6 +135,8 @@ Each is proportional to the mass, and none has a reaction. `engine/tier6_rotatio
 In [A ball across a merry-go-round](preset:BALL_ACROSS_A_MERRY_GO_ROUND) the ball reaches the centre at 1 s. There x' = 0 and only the Coriolis force acts: 2 × 0.5 × 1 × 2 = 2 N, an acceleration of 4 m/s², read as (−3.36588, −2.16121) m/s². At 2 s the ride has turned 2 rad, and the ball, on the far edge at (2, 0) m in the scene, reads x' = 2 (cos 2, −sin 2) = (−0.832294, −1.81859) m, moving at (−2.65089, −0.986301) m/s; the centrifugal force reads (−0.416147, −0.909297) N, 0.5 × 1² × x'. What the four forces leave unexplained reads (0 ± 4.4 × 10⁻¹⁴, 0 ± 5.2 × 10⁻¹⁴) m/s². Uncounted, it is the whole of a', 4 m/s² at 1 s, and the verdict fails. A motor of 400 N m spins the ride up at 1 rad/s² (its I is ½ × 200 × 2² = 400 kg m²), and the Euler force joins in; the check holds at every step.
 The sandbox draws the plane from the frame chosen in the Frame tab, as an observer riding the body sees it. Every body's place, velocity and acceleration are read there (`simulation.frames.drawn`), its path as the frame stood at each sample, x'(t) = Rᵀ(θ(t)) (x(t) − X(t)) (`simulation.frames.path`), and its forces along the frame's axes, Rᵀ F, with the frame's own forces drawn dotted beside them. In the merry-go-round's view the ball's path leaves (−2, 0) m, rises to about 0.5 m and crosses the ride's centre at 1 s, with the Coriolis and centrifugal arrows at its tip; in the elevator's view the apple floats at y' = 1.5 m with its weight and the frame force −m A, equal and opposite, both 1.964 N. The plane draws no ground or watched place there, which are the scene's. A drag is typed on the drawing and read back into the scene by the inverse, x = X + R x', v = V + R (v' + ω k × x') and F = R F' (`simulation.frames.in_scene`), so a ball dragged to x' = (0.5, 0.5) m stands, in the scene, at X + R x' for the angle the ride has then. The rider keeps x' = 0 and v' = 0, so a drag of it only selects it. A body added at a place of the frame is at rest in the scene, and a body set at rest in the frame has v' = 0, which in the scene is V + ω k × (R x').
 
+The Frame tab's "stack through time (3D)" draws the same motion in three axes, x' and y' across and t up: each body a world line, the other frame's axes swept through time (`simulation.frames.stack_axes`, `readings.frame_axes`), and beside the view from the frame, the scene's own frame on one scale (`readings.frame_path` from each, `readings.sample_times` for the moments). The ball's line is straight from the ground and a spiral from the ride; the turntable's sine wave lies in one sheet from the ground and twists from the turntable. The vector arrows are the Show menu's, as in the plane view. The view computes no motion. Refs: Kleppner and Kolenkow, An Introduction to Mechanics, ch. 9; Arnold, Mathematical Methods of Classical Mechanics, ch. 1.
+
 
 The Earth is such a ride. Its spin, Ω = 7.292115 × 10⁻⁵ rad/s (IERS Conventions, 2010, Table 1.2), has a share Ω sin λ about the local vertical at latitude λ, which turns the horizontal plane. A pendulum swinging in a plane fixed among the stars is read from a floor turning under it, and its plane turns at −Ω sin λ. Read from the floor, its bearing turns at (x' × v') / |x'|², and for a swing through the centre, x × v = 0, this is −ω exactly. [Foucault's pendulum on the turning Earth](preset:FOUCAULT_PENDULUM_AT_BLUMENAU) sets a 2.4 m pendulum with a 7 kg bob at Blumenau, 26.9208° S, as E. Scatena and V. A. Cammarosano ran it in 2026; the string's pull for small swings is m g / L per metre, a spring of zero rest length (Tier 9's element). At 0.5 s its bearing turns at 3.30157 × 10⁻⁵ ± 4.6 × 10⁻⁷ rad/s, 6.81 ± 0.10 degrees an hour, anticlockwise; their four runs read 6.8, 6.8, 7.0 and 7.1 ± 0.3, and the prediction agrees with each, the farthest at 0.97σ. The Coriolis acceleration is small, 1.1 × 10⁻⁵ m/s², and the check still sees it: the verdict's range along the swing is 8.4 × 10⁻⁴ m/s², set by the bob's place range through the string's pull, and across the swing, where the Coriolis force acts, far narrower. Uncounted, the verdict fails with (1.3 × 10⁻¹⁰, −1.13318 × 10⁻⁵) m/s² left unexplained. Foucault's own 1851 note, read in the Comptes rendus' scan (32, 135-138), prints the sine law, "the Earth's angular motion in the same time multiplied by the sine of the latitude", and no rate in degrees an hour. [Foucault's 11 m pendulum at the Paris Observatory](preset:FOUCAULT_PENDULUM_AT_THE_OBSERVATOIRE) sets the law at 48° 50′ 11″ N: the floor turns at Ω sin λ = 5.48975 × 10⁻⁵ rad/s, and the bob's bearing turns the other way at 11.323 ± 0.014 degrees an hour, clockwise from above, a full turn in 31.79 hours. The one measured statement in the note, that the cellar's plane turns less than once in 24 hours, bounds the rate below 15° an hour; the law stands at 0.75 of the bound and the Evidence panel reads "allowed". The sine law is a theory, Foucault's prediction, and has no row in the datasets. The measured rates are the Blumenau runs: the same law at 26.9° S gives 6.81 degrees an hour, within 0.97σ of each. The note prints no latitude; the Observatoire's, from a secondary source, is an input. The Panthéon's rate, which accounts of the 1851 pendulum quote, was found in no volume-32 issue of the Comptes rendus read (`docs/sources/TO_READ.md`).
 
@@ -128,6 +156,9 @@ The idealizations, each with its limit. The frame turns in a plane (A6.5), so th
 | A free ball read from a turning ride curves, until the centrifugal and Coriolis forces are counted | A6.13, the re-opening | `BALL_ACROSS_A_MERRY_GO_ROUND` |
 | A ride spun up by a motor adds the Euler force | A6.13 | `tests/test_simulation_rotation.py` |
 | Foucault's plane turns at Ω sin λ, beside four runs at 26.9° S | A6.13, measured | `FOUCAULT_PENDULUM_AT_BLUMENAU` |
+| Parts of a body turn opposite ways with the total angular momentum kept at zero | a thought experiment: the reaction wheel | `REACTION_WHEEL` |
+| Net force moves the centre, net torque turns the body, each alone | a thought experiment: the couple | `COUPLE_AND_PUSH` |
+| I = Σ m r² counts where the mass is, by the square of its distance | a thought experiment: the dumbbell | `WHERE_THE_MASS_IS` |
 | Foucault's plane at Paris, beside his 1851 bound of one turn in 24 hours | A6.13, measured (an upper limit) | `FOUCAULT_PENDULUM_AT_THE_OBSERVATOIRE` |
 
 ### Re-opening 2: a body turning in three axes
@@ -197,6 +228,17 @@ Every assumption is stated in code, with the code that enforces it, which cites 
 | One torque on a disc, a square and a rod, 2 s | spins 2.667, 2, 4 rad/s; each 2 kg m²/s | α = 1.333, 1, 2 rad/s² |
 | Baton under Verlet on the Earth, to its return to 1.5 m | noticed at 1.996 s, window 1.995 to 1.996 s; centre at (3.9920, 1.4989 ± 1.2e-7) m; angle 25.081736 ± 6.4e-13 rad; energy 34.4805572 J kept | 1.99588 s at 3.99176 m; 12.566 × 1.996 = 25.081736 rad |
 | Asteroid, a 2e9 kg dumbbell 100 m long at 45°, 10 000 km out, 600 s | spin surely below zero; angular momentum about the planet agrees with its start | turned toward the planet's line |
+| Reaction wheel: satellite 750 kg, 2 m square; wheel 16 kg, r 0.25 m; ±0.5 N m for 56 s, dt = 10 ms | wheel 56 rad/s, 1568 rad; satellite −0.056 rad/s, −1.568 rad; angular momentum −4.5 × 10⁻¹² ± 8.1 × 10⁻¹² kg m²/s; energy 784.784 J | I = 500 and 0.5 kg m²; ½ × 0.001 × 56² = 1.568 rad, 89.84° |
+| Couple, 2 N m on a 6 kg plank 2 m long; push, 2 N on another, 3 s | spin 3 rad/s, angle 4.5 rad, centre at rest; the other at 1 m/s, moved 1.5 m, angle 0 | I = 2 kg m²; a = 1/3 m/s² |
+| One torque of 1 N m on a 20 kg disc r 0.5 m and 2.5 kg dumbbells 2 m and 1 m long, 2 s | spins 0.8, 0.8, 3.2 rad/s; each 2 kg m²/s; energy 4.8 J | I = 2.5, 2.5, 0.625 kg m² |
+
+### Measured data
+
+Foucault's pendulum is Tier 6's measurement. E. Scatena and V. A. Cammarosano ran a 2.4 m pendulum with a 7 kg bob at Blumenau, 26.9208° S, in four runs, and found its plane turning at 6.8, 6.8, 7.0 and 7.1 degrees an hour, each with a standard uncertainty of 0.3 degrees an hour, the standard deviation between turns over the square root of their number (Revista Brasileira de Ensino de Física 48, e20260135, 2026, Table 5). Newton's laws read on the turning Earth predict Ω sin λ = 7.292115 × 10⁻⁵ × sin 26.9208° = 3.30157 × 10⁻⁵ rad/s, 6.81 degrees an hour, its range from the run's places; against each run the prediction lies 0.03, 0.03, 0.63 and 0.97σ away: agrees, four times ([Foucault's pendulum on the turning Earth](preset:FOUCAULT_PENDULUM_AT_BLUMENAU), its evidence rows; A0.40). Foucault's own Paris figure of 1851 enters when its text is read (docs/sources/TO_READ.md).
+
+Tier 5's trigger, measured: the Moon turns once on its axis in 655.720 h and goes round the Earth in 27.3217 days, 655.721 h (D. R. Williams, Moon Fact Sheet, NSSDCA). The torque of a pull that varies across a body, which Tier 6 computes for the dumbbell asteroid, has locked the Moon's spin to its orbit. The sheet prints no uncertainty, and the figures enter no comparison; the lock itself came about through tides raised in the Moon's body, and a body that flexes lies beyond A6.14's rigid one.
+
+The spec's trigger to leave, a spinning box dropped onto a spinning box, has no measurement here; Tier 7 sets Newton's ratios of restitution beside its contacts.
 
 ## Deliberately left out
 
@@ -234,6 +276,9 @@ Every assumption is stated in code, with the code that enforces it, which cites 
 
 - MIT 8.01 *Physics I: Classical Mechanics*, Fall 1999, Walter Lewin. Lecture 19, "Rotating Rigid Bodies - Moment of Inertia - Parallel Axis and Perpendicular Axis Theorem - Rotational Kinetic Energy - Fly Wheels - Neutron Stars - Pulsars"; Lecture 20, "Angular Momentum - Torques - Conservation of Angular Momentum - Spinning Neutron Stars - Stellar Collapse"; Lecture 21, "Torques - Oscillating Bodies - Hoops". The titles are quoted from the listing at archive.org/details/MIT8.01F99. The spec's range for Tier 6 runs to Lecture 24, "Rolling Motion - Gyroscopes", whose rolling needs friction (Tier 8) and whose gyroscopes need rotation in three axes.
 - MIT 8.01 Fall 1999 (Lewin), Lecture 3, "Vectors - Dot Products - Cross Products - 3D Kinematics": the cross product, shown there and built here when torque needed it.
+- MIT 18.06 Linear Algebra, Spring 2010, Gilbert Strang: the rotation of the plane as a linear map, R(θ) = [[cos θ, −sin θ], [sin θ, cos θ]], composing by adding angles; the spec's source for Tier 6, read here through the turned vector R(θ) r of A6.6 and the frame's Rᵀ of A6.13.
+- Nilson Souto, "Video Game Physics Tutorial", Toptal, Part I, "An Introduction to Rigid Body Dynamics": the rigid body's state, its angle and its spin, and the torque from a force at a point, told as the same pipeline Tier 7 builds on.
+- D. R. Williams, Moon Fact Sheet, NASA Space Science Data Coordinated Archive (nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html): the sidereal rotation and revolution periods.
 - G.-G. Coriolis, "Sur les équations du mouvement relatif des systèmes de corps", Journal de l'École polytechnique 15, 142 (1835): the force of relative motion that bears his name. D. Kleppner and R. Kolenkow, An Introduction to Mechanics (2nd ed., 2014), chapter 9, "Noninertial Systems and Fictitious Forces": the rotating frame's transformation, derived as above. L. Foucault, Comptes rendus de l'Académie des sciences 32, 135 (1851). E. Scatena and V. A. Cammarosano, Revista Brasileira de Ensino de Física 48, e20260135 (2026), Table 5. G. Petit and B. Luzum (eds.), IERS Conventions (2010), IERS Technical Note 36, Table 1.2.
 
 ## Re-openings
@@ -242,3 +287,4 @@ Tier 6 was closed. Each change made to it since is logged here, in a commit of i
 
 1. **A frame that turns (2026-10-06, Newton's laws made explicit).** Tier 2's frames ride a body with their axes parallel to the scene's (A2.20); a frame turning with a ride was out of reach, and the centrifugal, Coriolis and Euler forces had no derivation in the code. A6.13 adds `engine/tier6_rotation/frames.py` (`seen`, `motion` by the product rule, `forces`), `Scene.set_frame(rider, turning=True)`, the turning rows of `simulation/frames.py` and its check, and the "turning with it" box of the Frame tab. Presets: [A ball across a merry-go-round](preset:BALL_ACROSS_A_MERRY_GO_ROUND), [Foucault's pendulum on the turning Earth](preset:FOUCAULT_PENDULUM_AT_BLUMENAU).
 2. **A body turning in three axes (2026-10-08, the historical presets, B4).** The spec's "3D rotation stays out until a 3D scenario is written" is met by Toutatis and the precession of the equinoxes; the failing test was the racket's flip (`tests/test_tier6_space.py`). A6.15 to A6.21 add `engine/tier6_rotation/space.py`, `closed_form_space.py`, `simulation/bodies_in_space.py` and the presets of `tier6_3d.py`. A6.5's statement and its refusal now name `SpinningBody`. See *Re-opening 2: a body turning in three axes*.
+3. A rigid body passes a push across itself at once, stated (2026-10-06, Tier 9; commit dda6b02). Tier 6's bodies moved and turned whole under a force at one point, and nothing named the idealization. A6.14 states it, cited on the lines that apply a force at a point and step the body (`RigidBody.apply_force_at`, `RigidBody.step`): a rigid body is the limit of a material whose speed of sound is infinite. Tier 9 bounds what it leaves out, (2/3) a τ² in place under a steady push and dv τ after a blow, τ = L / c the time sound takes to cross the body (A9.14).

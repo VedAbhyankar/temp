@@ -46,7 +46,6 @@ import re
 import pytest
 
 from simulation.presets.tier0_history import TIER0_HISTORY_PRESETS
-
 from engine.tier0_kinematics_scalar import quantity
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
@@ -66,11 +65,13 @@ from engine.tier2_dynamics.units import KILOGRAM, NEWTON
 from engine.tier3_energy import energy as energies
 from engine.tier3_energy.units import JOULE, WATT
 from simulation import presets, readings
+from simulation.presets.tier3 import TIER3_PRESETS
+from simulation.presets.tier3_thought import TIER3_THOUGHT_PRESETS
 from simulation.scene import Scene
 
-TIER3 = [
-    preset for preset in presets.ALL if preset.tier == 3 and preset not in TIER0_HISTORY_PRESETS
-]  # the history presets: tests/test_tier0_history_presets.py
+TIER3 = list(TIER3_PRESETS)  # the tier's presets; the thought experiments are tested below
+THOUGHT = list(TIER3_THOUGHT_PRESETS)
+EVERY = TIER3 + THOUGHT
 MS = METRE_PER_SECOND
 
 
@@ -308,6 +309,12 @@ def scenarios(preset):
             if other is not None and all(p + q == 0.0 for p, q in zip(force, other)):
                 found.add("a pair of forces between two bodies")
     return found
+
+
+def test_every_tier_3_preset_is_the_tiers_presets_or_its_thought_experiments():
+    history = set(TIER0_HISTORY_PRESETS)  # the history presets: tests/test_tier0_history_presets.py
+    found = [p.key for p in presets.ALL if p.tier == 3 and p not in history]
+    assert sorted(found) == sorted(p.key for p in EVERY)
 
 
 def test_the_presets_cover_every_kind_of_scenario_tier_3_can_model():
@@ -1087,7 +1094,126 @@ def test_try_thrust_straight_up_does_147_40J_and_the_drone_lands_straight_down()
     assert agrees(energies.kinetic(drone.mass, v), quoted("147.401", JOULE))
 
 
-@pytest.mark.parametrize("preset", TIER3, ids=lambda preset: preset.key)
+# --- the thought experiments ---------------------------------------------------------------
+
+
+def named(scene):
+    return {body.name: body for body in scene.objects()}
+
+
+def law_verdicts(scene):
+    return {row["law"]: row["verdict"] for row in readings.laws(scene)}
+
+
+def test_the_pull_switched_on_at_10m_sends_the_ball_back_98_2J_richer():
+    scene = ran("PULL_SWITCHED_ON_MID_FLIGHT")
+    [ball] = scene.objects()
+    moment, x, _ = calculated(scene, "Ball reaches v_y = 0 m/s")
+    assert agrees(moment, quoted("2.018310", SECOND)) and agrees(x[1], quoted("15.0915", METRE))
+    moment, _, v = calculated(scene, "Ball reaches y = 0 m")
+    assert agrees(moment, quoted("3.771471", SECOND)) and agrees(v[1], quoted("-17.2164", MS))
+    assert agrees(energies.kinetic(ball.mass, v), quoted("148.202", JOULE))
+    account = work(scene, ball)
+    assert account["agrees"] and near(joules(account["by_weight"]), 98.3266, 4)
+    system = readings.system(scene)
+    assert system["since"]["value"] == 1.0 and system["since_reason"] == "the environment changed"
+    assert law_verdicts(scene)["energy"] == "kept"
+    history = readings.energy_history(scene, ball.id)
+    assert joules(history[0]["mechanical"]).value == 50.0
+    at_one = joules(history[1000]["mechanical"])
+    assert agrees(at_one, quoted("148.202", JOULE)) and at_one.radius < 1e-5
+
+
+def test_one_push_does_100J_on_the_platform_ball_700J_on_the_trains_and_the_train_pays_600J():
+    scene = ran("WORK_SEEN_FROM_A_TRAIN")
+    bodies = named(scene)
+    for name, done in (
+        ("Ball thrown on the platform", "100"),
+        ("Ball thrown on the train", "700"),
+        ("Train", "-599.995"),
+    ):
+        account = work(scene, bodies[name])
+        assert account["agrees"], name
+        assert agrees(joules(account["kinetic_change"]), decimal(done, JOULE)), name
+        assert agrees(joules(account["total"]), decimal(done, JOULE)), name
+    seen = readings.relative(
+        scene, of=bodies["Ball thrown on the train"].id, seen_from=bodies["Train"].id
+    )
+    assert abs(seen["velocity"]["components"][0]["value"] - 10.0005) < 1e-9
+    assert all(verdict.startswith("changes") for verdict in law_verdicts(scene).values())
+
+
+def test_twice_the_speed_takes_four_times_the_height_in_the_earths_real_pull():
+    loaded = load("CRASH_AS_A_FALL")
+    slow, fast = loaded.objects()
+    assert near(energy(loaded, slow)[1], 578751.29, 2)
+    assert near(energy(loaded, fast)[1], 2314815.13, 2)
+    scene = ran("CRASH_AS_A_FALL")
+    moment, _, v = calculated(scene, "Car at 100 km/h reaches y = 0 m")
+    assert agrees(moment, quoted("2.828772", SECOND)) and abs(v[1].value + 27.779) < 0.001
+    moment, _, v = calculated(scene, "Car at 200 km/h reaches y = 0 m")
+    assert agrees(moment, quoted("5.657469", SECOND)) and abs(v[1].value + 55.555) < 0.001
+    for label in (
+        "Car at 100 km/h reaches v_y = -27.7778 m/s",
+        "Car at 200 km/h reaches v_y = -55.5556 m/s",
+    ):
+        calculated(scene, label)
+
+
+def test_try_the_pull_on_from_the_start_on_at_half_a_second_and_off_again_at_2s():
+    scene = load("PULL_SWITCHED_ON_MID_FLIGHT")
+    scene.set_field_on("planet", True)
+    scene.run()
+    moment, x, _ = calculated(scene, "Ball reaches v_y = 0 m/s")
+    assert agrees(moment, quoted("1.018307", SECOND)) and agrees(x[1], quoted("5.0915", METRE))
+    moment, _, v = calculated(scene, "Ball reaches y = 0 m")
+    assert agrees(moment, quoted("2.036614", SECOND)) and agrees(v[1], quoted("-10.000", MS))
+    scene = load("PULL_SWITCHED_ON_MID_FLIGHT")
+    scene.schedule_field("planet", decimal("0.5", SECOND), True)
+    scene.run()
+    moment, _, v = calculated(scene, "Ball reaches y = 0 m")
+    assert agrees(moment, quoted("2.951928", SECOND)) and agrees(v[1], quoted("-14.0784", MS))
+    scene = load("PULL_SWITCHED_ON_MID_FLIGHT")
+    [ball] = scene.objects()
+    scene.schedule_field("planet", decimal("2", SECOND), False)
+    scene.stop_at_time(decimal("4", SECOND))
+    scene.run()
+    assert abs(scene.reading(ball.id).v[1].value - 0.179818) < 1e-6
+    assert near(energy(scene, ball)[2], 0.016, 3)
+
+
+def test_try_on_a_train_at_rest_the_push_does_100J_and_on_one_running_back_minus_500J():
+    for speed, ball_work, train_work in (("0", "100", "0.005"), ("-30", "-500", "600.005")):
+        scene = load("WORK_SEEN_FROM_A_TRAIN")
+        bodies = named(scene)
+        for name in ("Ball thrown on the train", "Train"):
+            scene.set_velocity(bodies[name].id, Vector2(decimal(speed, MS), 0.0 * MS))
+        scene.run()
+        ball = work(scene, bodies["Ball thrown on the train"])
+        train = work(scene, bodies["Train"])
+        assert agrees(joules(ball["kinetic_change"]), decimal(ball_work, JOULE)), speed
+        assert agrees(joules(train["kinetic_change"]), decimal(train_work, JOULE)), speed
+
+
+def test_try_a_third_car_from_9_82m_lands_at_50km_per_h_and_a_lighter_car_with_half_the_energy():
+    scene = load("CRASH_AS_A_FALL")
+    third = scene.add_body(
+        "Car at 50 km/h",
+        x=at("-8", "9.82"),
+        v=Vector2(0.0 * MS, 0.0 * MS),
+        mass=decimal("1500", KILOGRAM),
+    )
+    scene.watch_position(third.id, 0.0 * METRE, axis=1)
+    scene.run()
+    _, _, v = calculated(scene, "Car at 50 km/h reaches y = 0 m")
+    assert abs(-v[1].value * 3.6 - 50.0) < 0.01
+    scene = load("CRASH_AS_A_FALL")
+    slow = scene.objects()[0]
+    scene.set_mass(slow.id, decimal("750", KILOGRAM))
+    assert near(energy(scene, slow)[1], 289375.65, 2)
+
+
+@pytest.mark.parametrize("preset", EVERY, ids=lambda preset: preset.key)
 def test_every_preset_is_built_by_the_scenes_public_calls_alone(preset):
     tree = ast.parse(inspect.getsource(preset.build).lstrip())
     for node in ast.walk(tree):
@@ -1107,7 +1233,7 @@ def schedule(scene):
     ]
 
 
-@pytest.mark.parametrize("preset", TIER3, ids=lambda preset: preset.key)
+@pytest.mark.parametrize("preset", EVERY, ids=lambda preset: preset.key)
 def test_every_explainer_has_its_sections_and_its_code_builds_the_same_scene(preset):
     text = preset.explainer
     positions = [text.find(section) for section in SECTIONS]

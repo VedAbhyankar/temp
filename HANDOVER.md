@@ -72,11 +72,11 @@ tools/test.sh`. With Deno on the PATH the guide's JavaScript port test runs too.
 |---|---|---|
 | 0 | Scalar kinematics, quantities with dimensions and proven ranges | Closed. 18 presets. |
 | 1 | Vectors, angles with proven series ranges, the metric of space | Closed; re-opened for the dot product, the flat cross product, the metric, and vector notation (`Vector.zero`, `nominal`, `radii`, `axis_sizes`), and for angles reduced by whole turns (`angles.reduced`, Tier 9's spring phase). 21 presets. |
-| 2 | Newtonian dynamics, forces and mass | Closed. 18 presets. |
-| 3 | Work and energy | Closed. 17 presets. |
-| 4 | Momentum and closed-form collisions | Closed. 18 presets. |
-| 5 | Gravitation, three integrators, potentials; the environment | Closed; re-opened for the environment (fields with members, force or potential formulation, the laws checked), vector calculus by dual numbers (gradient, divergence, curl), the uniform field derived, the planet's real pull. 18 presets plus `UNIFORM_FIELD_FROM_NEWTON`. |
-| 6 | Rotation and rigid bodies in a plane | Closed. 5 presets. |
+| 2 | Newtonian dynamics, forces and mass | Closed. 23 presets, four of them thought experiments; lesson with Newton's pendulums, the Apollo 15 hammer and feather and MICROSCOPE as data. |
+| 3 | Work and energy | Closed. 20 presets, three of them thought experiments. |
+| 4 | Momentum and closed-form collisions | Closed; re-opened for a collision's pair as a bend of the universe. 25 presets, six of them thought experiments; lesson with Newton's pendulums against Descartes. |
+| 5 | Gravitation, three integrators, potentials; the environment | Closed; re-opened for the environment (fields with members, force or potential formulation, the laws checked), vector calculus by dual numbers (gradient, divergence, curl), the uniform field derived, the planet's real pull. 24 presets, `UNIFORM_FIELD_FROM_NEWTON`, the inverse-cube universe and four thought experiments among them; lesson with Kepler's third law derived and set beside Kepler's and Boulliau's planets, and Cavendish's density. |
+| 6 | Rotation and rigid bodies in a plane | Closed; re-opened for a frame that turns (A6.13) and the rigid body stated (A6.14). 10 presets, three of them thought experiments; lesson derives the laws of turning from Newton's, with Foucault at Blumenau as data. |
 | 7 | Collision detection and impulse-based resolution | Closed (2026-10-06): static bodies, contact mode and restitution in the Scene; 12 presets: the four acceptance ones, the stack, four inventive ones and three cases of the impulse along a normal (a wall, a rod, a corner); Tier 8's stack trigger (strict xfail); the rigid body as the infinite-sound-speed limit (A7.21); lesson, walkthrough, guide page `tier7_contacts.html`, contacts in the sandbox. Open: a sandbox control for a pair's own restitution; an applet on the guide page; sources to verify (flagged in the notes). |
 | 9, 10, 11a, 11b, 11d, 13b | Oscillation; analytical mechanics; charge; induction; optics; special relativity | Being built on their own branches and merged as they go: engine packages (`engine/tier9_oscillation`, `tier10_analytical`, `tier11a_charge`, `tier11d_optics`, `tier13b_relativity`) and their tests on main, Tier 11b's measured data alone; no lessons in `docs/tier_notes/` or presets yet. Plans in `docs/plans/`. |
 
@@ -146,6 +146,15 @@ tier.
 
 ## 8. Open work and known issues
 
+Status at 16:15 UTC, 2026-10-08 (session_01YRRJ5iJAMbo9JD1TUk77Rt, which holds every row below). Merged today by this
+session: vector norm (ea48b9a3), negative mass (1b7505fa), B1 (08c2c0d1), Tier 8's rework (d6e94e0b). Passed, waiting
+in order: wip/neptune at dfdc72ff (after Halley), wip/collisions-2 at 5c7c4013 (after #4). In review when a usage
+limit stopped every agent at 16:10 (it lifts 20:30): Halley, tides round 3, the Euler flag (round 3), the emphasis
+sweep (wip/no-emphasis-r3) then #4, lessons 2 to 6, Tier 8's sandbox, 11b/11c/B11, the port, steel rod and bridge.
+Built, unreviewed: wip/tier13b-batch3 (lesson left), wip/plan-tier14a (begun). Saves: wip/saved/*-1008s and *-1008t.
+Breadth first from now (the owner): the earliest tiers' tasks first (Tiers 2 to 5), later tiers paused. CI: every
+job since this morning fails in 3 s with no log (not started: GitHub Actions blocked on the account; the owner to check).
+
 Updated 2026-10-08, 09:00 UTC, by the coordinating session (session_01VY74ta6zghaePx228pSmQu). `main` is the
 integration branch the owner pulls. The account's weekly limit stopped every agent at about 08:40 UTC on 2026-10-08
 (it resets 2026-10-11, 09:00 UTC); the owner continues in a fresh session on another account. Every stopped agent's
@@ -193,7 +202,7 @@ delegation record, `.claude/skills/delegation/SKILL.md`, and in the transcript-f
 | 4 | 4, 7, 9 | `wip/collision-scenarios` | passed review (fixes bce8256); merge waits on wave 2's emphasis sweep (`tools/strip_emphasis.py`) touching tier9.md | merge after the sweep |
 | 5 | 6 | `wip/hist-b4` (`wip/saved/wip-hist-b4-1008b`) | B4: three-axis rotation engine (Tier 6 re-opening), tennis racket, Poinsot, Toutatis, Moon libration, precession of the equinoxes; was registering presets and running the racket | finish (builder-high), review |
 | 6 | 5 | `wip/euler-escape-flag` (`wip/saved/wip-euler-escape-flag-1008b`) | rung 4 after two fails: a registered turn-per-step limit (A5.31) so no Verlet range misses unflagged; the reviewer's sweep (e 0–0.95, 25–2000 steps) as a test | finish (builder-high), review |
-| 7 | 5 | `wip/newtons-world-predictions` (`wip/saved/wip-newtons-world-predictions-1008b`) | two fails; rung 4: Halley as Clairaut made it (osculating a at 1682 shot to the 1607 perihelion, traced; reviewer's trial 1758 Dec 21.18; script at the reviewer's note); Mercury 68σ, Cavendish (4.88 right, his averaging slipped), A5.29 check all sound | finish Halley (builder-high), review, merge before #8 |
+| 7 | 5 | `wip/newtons-world-predictions` | rung 4 done: Halley as Clairaut made it (shot to 1607; Jupiter and Saturn 1758 Dec 30.69, 72.4 days early); trace: Halley's 1682 angles carry the miss (all four fitted: Mar 14.87); sigma 131.9 days from his 1607 errors; verdicts Clairaut 1.03/1.79 sigma, runs 0.55/0.60, agree; reviewer's Dec 21.18 matched to 0.66 days (every planet, first guess, hours from midnight); Mercury 68σ, Cavendish, A5.29 kept | review, merge before #8 |
 | 8 | 5 | `wip/neptune` (review save `wip/saved/review-neptune-1008b`) | built on #7: Le Verrier 0.89° behind Galle, Adams 1.84° and 2.56° ahead, the inverse problem's family; review in progress (like-with-like longitudes, the grid) | finish the review, merge after #7 |
 | 9 | 5 | `wip/tides` (`wip/saved/wip-tides-1008b`) | failed: stations against the equator's range (H cos²φ: Eastport 20.8 times its local range), two presets unmarked slow, the month run precomputed, its ±0.17 m error, 513.4 m, a comment; builder fixing | finish (builder), review; then B3 |
 | 10 | 5 | none | B3 (Newton's world, the rest: Moon test, Schiehallion, Newton's mountain, Galileo's moons 1610, Maupertuis) | after #9 |
@@ -249,7 +258,7 @@ Open, in tier order (the merge order of `docs/plans/owner_notes_2026-10-08.md`).
 | 2 to 6 | Lessons of Tiers 2 to 6 | `wip/lessons-2-6-final` (bdfc20c6) | the four fixes of the first review made; the re-review stopped twice by the limit, unfinished; then the owner's notes of 2026-10-08 (every experiment in full; how each quantity was measured; the kinds of mass) as a further task | reviewer, then builder |
 | 2 to 5 | Universes batch 2: a growing G, direction-dependent inertia, Aristotle, four axes | `wip/saved/universes-batch2-w` (1 commit) | begun | builder |
 | 3, 5 | Tiers 3 to 5 general then specific; the nature of interactions (owner notes 2026-10-07) | none | after the lessons of 2 to 6 merge | builder |
-| 3, 6, 7 | 3D views for frame changes | `wip/frame-views-3d` (3 commits), `wip/saved/frame-views-3d-w` | begun | worker-high |
+| 3, 6, 7 | 3D views for frame changes | `wip/frame-views-3d` (merged with main; unreviewed; not merged), `wip/saved/frame-views-3d-w` (the save it began from) | built for the two named presets, BALL_ACROSS_A_MERRY_GO_ROUND and FOUCAULT_PENDULUM_ON_A_TURNTABLE: the stack opens with the scene's own frame beside the ride on one scale (Frame tab, "beside the scene's own frame"), its arrows from the Show menu and the vector bar; screenshots in `docs/guide/frame_views/`; tests for the readings and the panes pass. Left: the Tier 2 elevator and the Blumenau and Observatoire presets in the stack, and the Tier 7 turning frame (none drawn yet) | worker-high |
 | 11d | B10, the wave bench's historical presets (`docs/plans/historical_presets.md`) | none | not begun | builder-high |
 | 11d | Grid optics, six presets | none | after Tier 11c's grid | builder-high |
 | 12 | B12, many bodies' historical presets | none | not begun | builder |
@@ -270,6 +279,12 @@ Speed rows: session session_01Ejy1kYSwSnQj9oBX1i5Yt3.
 Scenarios (the owner, 2026-10-07). Every tier models its historical, everyday, wacky and other-universe scenarios
 thoroughly, each against the data of its time and of ours, collisions above all (rigid and deformable, elastic and
 inelastic): the catalogue is `docs/plans/scenarios.md`.
+Newton's world, predictions (`wip/newtons-world-predictions`, awaiting review): Tier 5 re-opened for a long run in
+floats (`engine/tier5_gravitation/long_run.py`, A5.29); presets HALLEYS_COMET_RETURNS, UNSEEN_PLANET_FOUND,
+CAVENDISH_WEIGHS_THE_EARTH and MERCURYS_PERIHELION with runs precomputed by `tools/long_runs.py` and re-run by slow
+tests; tides and the precession of the equinoxes named in `docs/tier_notes/tier5.md` as left for a shaped body and an
+ocean; untraced figures (Clairaut's 13 April, the 618 days, Le Verrier's mass, Clemence's error type) in
+`docs/sources/TO_READ.md`.
 
 The owner's notes (2026-10-07), read from the `main` they last pulled: the book as a physics book with collapsed "In
 the simulation" blocks, Chapter 1 and Interlude A rebuilt around pictures and worked numbers, method choices
