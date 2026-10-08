@@ -15,11 +15,15 @@ The module holds the Field base class and its three fields (UniformField, Planet
 Gravitation), then the Environment that sums them over the bodies each one holds.
 """
 
+import math
+
 from engine.tier0_kinematics_scalar.quantity import (
     METRE,
     SECOND,
+    Dimension,
     IndeterminateError,
     Quantity,
+    require,
 )
 from engine.tier1_vectors.metric import EUCLIDEAN, Metric
 from engine.tier1_vectors.vector import Vector, Vector2, Vector3
@@ -32,6 +36,20 @@ FORMULATIONS = ("potential", "force")
 INVERSE_SQUARE = 2  # our universe's power of distance in gravitation's law (A5.3)
 POWERS = (2, 3, 4)  # the powers a universe may bend it to (A5.3)
 REACH = Quantity(1.0, METRE)  # where a bent law's pull equals Newton's (A5.3)
+PER_SECOND = Dimension(time=-1)
+STEADY = Quantity(0.0, PER_SECOND)  # our universe's rate Gdot / G: G does not change (A5.2)
+FASTEST = 1.0  # the largest |Gdot / G| a universe may bend it to, per second (A5.2)
+MIDPOINT_SHARE = 1e-3  # a step's G at its middle leaves out at most this share of G's range
+
+
+def checked_rate(rate):
+    """The rate Gdot / G, per second: 0 in our universe, else a plain number within
+    -1 and 1 per second, G growing as G0 exp(rate t) (A5.2)."""
+    require(rate, PER_SECOND, "the rate Gdot / G")
+    if rate.radius != 0.0 or abs(rate.value) > FASTEST:  # A5.2: a plain rate within +-1 /s
+        raise ValueError(f"Gdot / G is a plain number within -{FASTEST:g} and {FASTEST:g} per "
+                         f"second, not {rate!r}")  # fmt: skip
+    return rate
 
 
 def checked_power(power):
@@ -284,11 +302,38 @@ class Gravitation(Field):
 
     kind = "gravitation"
 
-    def __init__(self, formulation="potential", power=INVERSE_SQUARE):
-        """power: n in a pull G m1 m2 / r^n, 2 in our universe; 3 or 4 in a bent one (A5.3)."""
+    def __init__(self, formulation="potential", power=INVERSE_SQUARE, rate=STEADY):
+        """power: n in a pull G m1 m2 / r^n, 2 in our universe; 3 or 4 in a bent one (A5.3).
+        rate: Gdot / G, zero in our universe; else G is G0 exp(rate t) at time t (A5.2)."""
         super().__init__(formulation)
         self.G = G  # CODATA's, with its range (A5.2); a World may seed it (A5.23)
         self.power = checked_power(power)  # A5.3: 2, or the power a universe bends it to
+        self.rate = checked_rate(rate)  # A5.2: zero, or the rate a universe bends it to
+        self.scale = 1.0  # G(t) / G0, exp(rate t): 1 in our universe at every moment
+
+    def at(self, time, dt=None):
+        """Set G to its value at `time`: G0 exp(rate t), G0 itself while the rate is ours.
+
+        A step takes G at its middle, t + dt / 2, constant through the step: the midpoint
+        rule, whose share left out of the step's impulse is (rate dt)^2 / 24 (the integral of
+        exp(rate s) over the step against exp at its middle times dt, to the first term). The
+        step is refused where that share passes MIDPOINT_SHARE of G's own relative range."""
+        if self.rate.value == 0.0:  # A5.2: ours, G constant
+            self.scale = 1.0
+            return
+        if dt is not None:
+            left_out = (abs(self.rate.value) * dt.value) ** 2 / 24.0
+            if left_out > MIDPOINT_SHARE * self.G.radius / self.G.value:  # A5.2: G's middle
+                raise ValueError(
+                    f"a step of {dt.value:g} s with Gdot / G = {self.rate.value:g} per second "
+                    f"leaves out {left_out:.2g} of G's change, more than {MIDPOINT_SHARE:g} of "
+                    "G's measured range: take a smaller step (A5.2)"
+                )
+        self.scale = math.exp(self.rate.value * time.value)  # A5.2: G0 exp(rate t)
+
+    def _g(self):
+        """G now: G0 times exp(rate t), G0 itself in our universe (A5.2)."""
+        return self.G if self.scale == 1.0 else self.G * self.scale
 
     def _beyond(self, value, r):
         """`value` times (REACH / r)^(n - 2): itself for the inverse square (A5.3).
@@ -316,7 +361,7 @@ class Gravitation(Field):
     def pair_energy(self, m1, x1, m2, x2, metric):
         """One pair's potential energy, -G m1 m2 / r for n = 2, in J (A5.4)."""
         r = metric.distance(x1, x2, potential.sqrt)
-        return self._per_power(-(self.G * m1 * m2) / r, r)
+        return self._per_power(-(self._g() * m1 * m2) / r, r)
 
     def potential_energy(self, masses, positions, metric):
         """The sum of the pair energies over every pair once."""
@@ -332,7 +377,7 @@ class Gravitation(Field):
         if self.formulation == "force":
             d = x2 - x1
             r = metric.length(d, potential.sqrt)
-            pull = self._beyond(self.G * m1 * m2 / (r * r), r)  # A5.3, as the field's power
+            pull = self._beyond(self._g() * m1 * m2 / (r * r), r)  # A5.3, as the field's power
             return metric.direction(d, potential.sqrt) * pull
         return _gradient_force(lambda at: self.pair_energy(m1, at, m2, x2, metric), x1)
 
@@ -353,7 +398,7 @@ class Gravitation(Field):
         total = None
         for m, x in zip(masses, positions):
             r = metric.distance(at, x, potential.sqrt)
-            phi = self._per_power(-(self.G * m) / r, r)
+            phi = self._per_power(-(self._g() * m) / r, r)
             total = phi if total is None else total + phi
         return total
 
@@ -367,7 +412,7 @@ class Gravitation(Field):
         for m, x in zip(masses, positions):
             d = x - at
             r = metric.length(d, potential.sqrt)
-            pull = metric.direction(d, potential.sqrt) * self._beyond(self.G * m / (r * r), r)
+            pull = metric.direction(d, potential.sqrt) * self._beyond(self._g() * m / (r * r), r)
             total = pull if total is None else total + pull
         return total if total is not None else _still(at)
 

@@ -1637,7 +1637,9 @@ class Scene(
             raise ValueError("gravitation between bodies needs a scene of two or three axes")
         if on and "gravitation" not in self._fields:
             power = self.rule("A5.3")  # A5.3, the power of distance as the universe has it
-            self._add_field("gravitation", environment.Gravitation("force", power))
+            rate = self.rule("A5.2")  # A5.2, G's rate of change as the universe has it
+            self._add_field("gravitation", environment.Gravitation("force", power, rate))
+            self._fields["gravitation"].at(self._time)  # A5.2: G as it is now
             self._fields_changed()
         elif "gravitation" in self._fields:
             self.set_field_on("gravitation", bool(on))
@@ -2255,6 +2257,11 @@ class Scene(
         `name`, its `parameters` in place of the defaults, started at `start` = (q, q_dot),
         one quantity per coordinate each. Stepped on the scene's clock by its integrator."""
         parameters = dict(parameters or {})
+        if self._universe.is_bent("A5.2"):  # A5.2: a catalogue's G M is a constant of ours
+            raise ValueError(
+                f"a catalogue system holds its G M fixed, and this universe bends A5.2: "
+                f"{self._universe.rule('A5.2')}; unbend it first (A5.2)"
+            )
         if kind in generalized.ON_TURNING_GROUND:
             turning = self.planet_turning
             if turning is None:  # A5.30: these systems stand on a turning planet's ground
@@ -2769,6 +2776,11 @@ class Scene(
         self._planet_latitude = latitude if turning else None  # A5.30: still unless asked
         if self._axes == 1:  # A2.17
             raise ValueError("a planet's pull needs a scene of two or three axes")
+        if planet is not None and self._universe.is_bent("A5.2"):  # A5.2: a planet's G M is ours
+            raise ValueError(
+                f"a planet's G M is measured now and held fixed, and this universe bends A5.2: "
+                f"{self._universe.rule('A5.2')}; unbend it first (A5.2)"
+            )
         if planet is not None and self._universe.is_bent("A5.3"):  # A5.3: a planet pulls by 1/r^2
             raise ValueError(
                 f"a planet pulls by the inverse square, and this universe bends A5.3: "
@@ -3566,6 +3578,10 @@ class Scene(
                 self._integrator != "explicit euler"
                 or not all(self._calculated(o) for o in self._world_bodies())
             )
+            growing = self._fields.get("gravitation")
+            if growing is not None:  # A5.2: G at the step's middle, as the universe has it
+                middle = self._time + self._step_size * 0.5
+                growing.at(middle, self._step_size)
             if world and self._world_bodies():
                 self.world().step(self._step_size)  # A5.7: the World steps the bodies with a mass
             self._oscillation.step(self)  # A9.17: the springs step the bodies they hold
@@ -3589,6 +3605,8 @@ class Scene(
             self._steps += 1
             self._steps_in_epoch += 1
             self._time = self._epoch + self._steps_in_epoch * self._step_size
+            if growing is not None:  # A5.2: G as it is at the step's end, for the readings
+                growing.at(self._time)
             if self._em is not None:  # A11.49: the grids catch up with the scene's clock
                 self._em.advance(self._time.value)
             if not self._lookahead:
