@@ -506,12 +506,15 @@ def full_note(entry, locus=""):
     return _joined([body, where, _link(entry)], ", ")
 
 
-def short_note(entry, locus=""):
+def short_note(entry, locus="", href=None):
     """The shortened note (CMOS 14.29): the surnames, the short title, the locus; without
-    the closing period."""
+    the closing period. With href, the short title is the link to it, and nothing else is."""
     names = entry.get("author") or entry.get("editor")
     lead = _note_names(names, short=True) if names else ""
-    return _joined([lead, _title(entry, short=True), html.escape(locus)], ", ")
+    title = _title(entry, short=True)
+    if href:
+        title = f'<a class="cite" href="{html.escape(href)}">{title}</a>'
+    return _joined([lead, title, html.escape(locus)], ", ")
 
 
 FOLDED = str.maketrans({"ø": "o", "æ": "ae", "œ": "oe", "ß": "ss", "ł": "l", "đ": "d", "þ": "th"})

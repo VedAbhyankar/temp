@@ -10,6 +10,7 @@ from the network. The Markdown and the mathematics are rendered as docs/book/REA
 says, and the lessons window shows each lesson's figures with their numbers.
 """
 
+import html
 import importlib.util
 import json
 import math
@@ -1048,6 +1049,15 @@ def test_a_citation_is_a_shortened_note_set_after_its_punctuation():
     assert (
         apparatus.short_note(knuth, "§4.2.2") == "Knuth, <i>Art of Computer Programming</i>, §4.2.2"
     )
+    # the link, when there is one, is the short title alone: the DOI or URL, else the entry
+    linked = apparatus.short_note(knuth, "§4.2.2", href="bibliography.html#ref-knuth1997")
+    assert linked == (
+        'Knuth, <a class="cite" href="bibliography.html#ref-knuth1997">'
+        "<i>Art of Computer Programming</i></a>, §4.2.2"
+    )
+    assert apparatus.source_href(knuth) is None
+    with_doi = next(work for work in works.ordered() if work.get("DOI"))
+    assert apparatus.source_href(with_doi) == f"https://doi.org/{with_doi['DOI']}"
     assert apparatus.full_note(knuth, "230").startswith(
         "Donald E. Knuth, <i>The Art of Computer Programming</i>, vol. 2, "
         "<i>Seminumerical Algorithms</i>, 3rd ed. (Reading, MA: Addison-Wesley, 1997), 230"
@@ -1071,14 +1081,39 @@ def test_a_citation_is_a_shortened_note_set_after_its_punctuation():
 def test_every_work_cited_is_in_the_bibliography_with_the_notes_that_cite_it(built, build):
     sample = built[build.BOOK / "appendix-a-the-engines-arithmetic.html"]
     notes = re.search(r'<section class="notes".*?</section>', sample, re.S).group(0)
-    assert "Knuth, <i>Art of Computer Programming</i>, §4.2.2</a>." in notes
-    assert "account (<a" in notes  # a citation inside a written note, in parentheses
+    assert (
+        'Knuth, <a class="cite" href="bibliography.html#ref-knuth1997">'
+        "<i>Art of Computer Programming</i></a>, §4.2.2." in notes
+    )
+    assert "account (Higham, <a" in notes  # a citation inside a written note, in parentheses
     reading = sample.split('id="further-reading"')[1].split("</ul>")[0]
     assert "Donald E. Knuth, <i>The Art of Computer Programming</i>, vol. 2" in reading
     bibliography = built[build.BIBLIOGRAPHY]
     for key in set(re.findall(r'href="bibliography.html#ref-([\w-]+)"', sample)):
         entry = re.search(rf'<li class="work" id="ref-{key}">.*?</li>', bibliography, re.S)
         assert entry and "appendix-a-the-engines-arithmetic.html" in entry.group(0), key
+
+
+def test_a_note_links_the_source_itself_and_a_work_with_neither_its_entry(built, build):
+    # the title of a footnote is the link: the work's DOI or URL, or its bibliography entry
+    # for a work with neither
+    apparatus = build.book_apparatus
+    works = apparatus.References()
+    direct = via_entry = 0
+    for page in ("07-universal-gravitation.html", "appendix-a-the-engines-arithmetic.html"):
+        for note in re.findall(r'<li id="fn-\d+".*?</li>', built[build.BOOK / page], re.S):
+            for href, words in re.findall(r'<a class="cite" href="([^"]+)">(.*?)</a>', note, re.S):
+                if href.startswith("bibliography.html#ref-"):
+                    key = href.removeprefix("bibliography.html#ref-")
+                    assert apparatus.source_href(works.entry(key)) is None, key
+                    via_entry += 1
+                    continue
+                title = html.unescape(re.sub(r"<[^>]+>", "", words)).strip("“”.,")
+                found = [work for work in works.ordered() if apparatus.short_title(work) == title]
+                assert len(found) == 1, title
+                assert href == apparatus.source_href(found[0]), title
+                direct += 1
+    assert direct and via_entry  # both kinds of link occur in the sample
 
 
 def test_the_glossary_chronology_and_indexes_point_to_the_places_marked(built, build):
@@ -1094,7 +1129,7 @@ def test_the_glossary_chronology_and_indexes_point_to_the_places_marked(built, b
     assert "1977–1985" in dates  # a range as a range
     experiments = built[build.EXPERIMENTS]
     assert 'id="x-gao1992-clock"' in experiments
-    assert "Patriot Missile Defense</i>, 15" in experiments
+    assert "Patriot Missile Defense</i></a>, 15" in experiments  # the title is the link
     index = built[build.GENERAL_INDEX]
     assert re.search(r'<li>quotient of, <a class="ix-loc" href="[^"]+#ix-\d+">A\.3</a>', index)
     assert re.search(r'<a class="ix-loc ix-def" href="[^"]+">A\.1</a>', index)  # binary64

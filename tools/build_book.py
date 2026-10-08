@@ -540,8 +540,7 @@ class Document:
             if reading:
                 words = book_apparatus.full_note(work, locus)
             else:
-                short = book_apparatus.short_note(work, locus)
-                words = f'<a class="cite" href="bibliography.html#ref-{key}">{short}</a>'
+                words = cite_note(work, key, locus)
             forms.append(f"{html.escape(prefix)} {words}" if prefix else words)
         text = "; ".join(forms)
         if not self.notes_at_foot():
@@ -1036,11 +1035,17 @@ def _locators(places):
     )
 
 
+def cite_note(work, key, locus=""):
+    """A citation's shortened note with its title linked to the work itself: its DOI or its
+    URL; for a work with neither, its entry in the bibliography."""
+    href = book_apparatus.source_href(work) or f"bibliography.html#ref-{key}"
+    return book_apparatus.short_note(work, locus, href=href)
+
+
 def _cited(raw, apparatus):
-    """The shortened notes of a citation's text, @key, locus; each linked to its work."""
+    """The shortened notes of a citation's text, @key, locus; each title linked to its work."""
     return "; ".join(
-        f'<a class="cite" href="bibliography.html#ref-{key}">'
-        f"{book_apparatus.short_note(apparatus.references.entry(key), locus)}</a>"
+        cite_note(apparatus.references.entry(key), key, locus)
         for _, key, locus in book_apparatus.citations(raw)
     )
 
