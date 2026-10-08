@@ -33,7 +33,7 @@ The mode's frequency, 0.770001 Hz, beside Dallard et al.'s measured 0.80 Hz for 
 
 ### What it shows
 
-A damping below zero turns a decaying swing into a growing one, at the structure's own frequency. The threshold is linear in the structure's damping: Arup's fix of 2001 to 2002 fitted 37 viscous dampers and some 50 tuned mass dampers, raising the damping and with it the crowd the bridge can carry.
+A damping below zero turns a decaying swing into a growing one, at the structure's own frequency. The threshold is linear in the structure's damping. Dallard et al. planned the retrofit as 37 viscous dampers, 26 pairs of vertical and 4 pairs of lateral tuned mass dampers, work from May 2001 to be complete by the end of that year (pp. 30–31, 33). Its design aimed at a damping of over 20% of critical for the central span's first lateral mode (p. 31), against the 0.6 to 0.8% measured before it, so the crowd the bridge can carry rises in the same proportion.
 
 ### Try
 

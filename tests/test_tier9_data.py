@@ -40,7 +40,7 @@ def test_a_structures_frequency_printed_without_an_uncertainty_decides_nothing()
     assert decimal("1", SPEED).dimension == find("SOUND")["mild steel, bulk"].value.dimension
 
 
-def test_the_millennium_bridges_figures_are_dallards_by_page_and_the_crowd_of_165_is_untraced():
+def test_the_millennium_bridges_figures_are_dallards_by_page_and_no_untraced_crowd_is_held():
     rows = find("OSCILLATORS")
     modes = {"centre": (0.48, "0.48"), "south": (0.80, "0.80"), "north": (1.03, "1.03")}
     for span, (hertz, printed) in modes.items():
@@ -55,5 +55,13 @@ def test_the_millennium_bridges_figures_are_dallards_by_page_and_the_crowd_of_16
     walker = rows["Millennium Bridge, damping per walker"]
     assert walker.value.value == 300.0 and "Dallard" in walker.source.citation
     assert "p. 27" in walker.source.where
-    crowd = rows["Millennium Bridge, critical crowd (untraced)"]
-    assert "untraced" in crowd.source.where and "no source found" in crowd.source.citation
+    mass = rows["Millennium Bridge, south span, modal mass, measured"]
+    assert mass.value.value == 160000.0 and "p. 33" in mass.source.where
+    assert rows["Millennium Bridge, opening day, most people on the deck at once"].value.value == 2000
+    lower, upper = (rows["Millennium Bridge, opening day, lower density"],
+                    rows["Millennium Bridge, opening day, upper density"])  # fmt: skip
+    assert (lower.value.value, upper.value.value) == (1.3, 1.5) and "p. 20" in upper.source.where
+    south = rows["Millennium Bridge, south span, length"]
+    assert south.value.value == 108.0 and "p. 17" in south.source.where
+    assert rows["Millennium Bridge, deck width"].value.value == 4.0
+    assert not [label for label in rows.measurements if "critical crowd" in label]  # DATA.md: left out
