@@ -57,6 +57,7 @@ from engine.tier12_thermodynamics.statistical_assumptions import (
 )
 from engine.tier11c_fields_that_move.assumptions import ASSUMPTIONS as TIER11C_ENGINE
 from simulation.gas_assumptions import TIER12_GAS_ASSUMPTIONS as TIER12_GAS_SIMULATION
+from simulation import prescribed
 from simulation.assumptions import ASSUMPTIONS as TIER0_SIMULATION
 from simulation.assumptions import TIER1_ASSUMPTIONS as TIER1_SIMULATION
 from simulation.assumptions import TIER2_ASSUMPTIONS as TIER2_SIMULATION
@@ -320,6 +321,7 @@ def snapshot(scene):
         "stop": stop_label(scene),
         "stopped": scene.stopped,
         "objects": objects,
+        "paths": prescribed.rows(scene, figure),  # A1.25: each prescribed path, split
         "events": event_rows(scene),
     }
 

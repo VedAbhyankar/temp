@@ -26,6 +26,7 @@ from viz.frame_panel import FramePanel
 from viz.gas_overlay import GasOverlay
 from viz.gas_panel import GasPanel
 from viz.grid_layers import GridLayersOverlay, GridLayersPage
+from viz import path_overlay
 from viz.readings_panels import ContactsPanel
 from viz.saved_run_panel import SavedRunOverlay, SavedRunPanel
 
@@ -109,6 +110,7 @@ def install(window):
         window.charge_overlay, "Charges and currents: lines of E and B, equipotentials", CHARGES_TIP,
         ("plane", "solid"),
     )  # fmt: skip
+    path_overlay.install(window)  # Tier 1, re-opening 9: prescribed paths, T, N, ρ
 
 
 SAVED_TIP = (
