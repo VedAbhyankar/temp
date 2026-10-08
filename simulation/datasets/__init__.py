@@ -13,6 +13,7 @@ from simulation.datasets.collisions import COLLISIONS
 from simulation.datasets.constants import GRAVITATION
 from simulation.datasets.density import DENSITY
 from simulation.datasets.descents import DESCENTS
+from simulation.datasets.eastward_fall import EASTWARD_FALL
 from simulation.datasets.electron import ELECTRON
 from simulation.datasets.electrostatics import INVERSE_SQUARE
 from simulation.datasets.friction import FRICTION
@@ -55,6 +56,7 @@ DATASETS = (
     PENDULUMS,
     FOUCAULT_1851,
     CHAOS,
+    EASTWARD_FALL,
     DESCENTS,
     PARTICLES,
     RELATIVITY,
