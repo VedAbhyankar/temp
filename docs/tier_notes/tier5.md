@@ -230,6 +230,8 @@ Tier 2 took the force as the cause: a law gives it, and the acceleration follows
 
 **A universe where gravitation falls as 1/r³.** Under 1/r² a body launched a little below the circular speed swings in and out on an ellipse. In [Inverse-cube gravity: the orbit spirals in](preset:INVERSE_CUBE_SPIRAL) a body launched at 99% of the circular speed 1 m from a 10¹⁰ kg body does not come back out: it spirals in, down to 0.723 m in 6 s, and would reach the centre at 8.68 s, while every conservation law is kept. Under 1/r³ the pull and the turning's need, L²/(m r³), fall alike with r, so once the balance is lost neither wins it back: no orbit near a circle is stable.
 
+**A universe whose masses may be negative.** Bend A2.2, Tier 2's rule that a mass is surely positive, so that one mass of either sign resists a push, feels a pull and makes one (Bondi 1957). In [A negative mass chases a positive one](preset:NEGATIVE_MASS_RUNAWAY) a body of −10¹⁰ kg and one of +10¹⁰ kg start at rest 1 m apart. The positive mass is pushed away, G |m| / r² = 0.66743 m/s², and the negative mass, its inertia negative, moves against the push on it at the same rate, toward the positive one. The two keep 1 m apart and reach 6.6743 m/s by 10 s, while momentum, Σ m v = 0, and energy, the kinetic part ½ m₋ v² + ½ m₊ v² = 0, are kept. The negative mass falls toward a positive one at exactly the pull there, as every mass does, so ALPHA-g's antihydrogen, (0.75 ± 0.21) g, cannot tell it from ours; it excludes antigravity, a negative gravitational mass with positive inertia, at 8.5σ.
+
 ## The simulation
 
 **The integrator** is the scene's choice before a run (A5.7): `set_integrator("explicit euler")`, the default, `"symplectic euler"` or `"velocity verlet"`; in the sandbox, the scene toolbar's *Forward Euler*, *Symplectic Euler* or *Velocity Verlet*. Every body with a mass is then stepped by the engine's World, all together. Under a uniform field and named forces alone, the calculator still follows each body in closed form, and every step is checked as before: a ball falling 100 s under Verlet passes every check.
@@ -261,6 +263,18 @@ Tier 2 took the force as the cause: a law gives it, and the acceleration follows
 17. [A field acts on its members alone](preset:FIELD_WITH_MEMBERS)
 18. [The field turned off mid-flight](preset:FIELD_TURNED_OFF): the laws checked from the moment the environment changed
 19. [Where the uniform field comes from](preset:UNIFORM_FIELD_FROM_NEWTON): the uniform field beside the Newton's law it stands in for
+20. [A circular orbit in components](preset:ORBIT_IN_COMPONENTS): the place, velocity and acceleration of a circular orbit turning together, with x(t) and y(t) beside the path
+
+### Newton's world: the scenes of Kepler's time and after
+
+Each of these presets sets the figures of its time and of ours beside the law of the universe the scene runs in (`simulation/presets/tier5_newton.py`, the data in `simulation/datasets/third_law.py` and `moons.py`, each figure with its source and uncertainty, `docs/DATA.md`).
+
+- [Kepler's Mars: the ellipse against the equant](preset:MARS_ELLIPSE_AND_EQUANT): Tycho's twelve oppositions of Mars, as Kepler tabled them in the Astronomia nova, scatter 3.24′ about the ellipse, in a sine that Tycho's solar theory put there; Ptolemy's equant lies 1.5′ to 8.6′ off the ellipse at the twelve, agrees with each alone, and is rejected by their pattern (11.9 standard errors with the solar error out), while Newton's law run from 1580 keeps the ellipse to 0.2′.
+- [Kepler's third law, the six planets](preset:KEPLER_THIRD_LAW): the six planets circle the Sun from JPL's elements, and Kepler's 1619 periods (Harmonices mundi, Book V) keep T ∝ a^(3/2) to 0.32%, while JPL's show Jupiter's own mass in the law at 22.8 standard deviations.
+- [The third law of an inverse-cube universe](preset:THIRD_LAW_INVERSE_CUBE): under a pull falling as 1 / r³ two moons' periods grow as the square of their distance, a fourth power law that Kepler's table rejects by hundreds of standard deviations.
+- [Jupiter's moons keep the third law](preset:GALILEAN_MOONS): the four observers of Newton's table found Io, Europa and Ganymede where the third law puts them from their periods, within six tenths of a standard deviation, and the moons weigh Jupiter at 1/1047 of the Sun, where Newton, from Pound's 8′ 16″, found 1/1067.
+- [Rømer times light by Io's eclipses](preset:ROEMER_LIGHT_TIME): from August to 9 November 1676 the Earth drew 1.0 to 1.3 au farther from Jupiter, 8.4 to 10.9 minutes of light at today's c, around the 10 minutes Rømer predicted and saw; his 22 minutes across the Earth's orbit is 16.63 today.
+- [Why the turning Earth is flattened](preset:EARTH_FLATTENED): a body skimming the equator reads the centrifugal ratio m = 1/288.9 from its period, and Clairaut's f = (3 J2 + m)/2 gives the measured 1/298.26 where Huygens's Earth, all pull from the centre, gives 1/578 and Newton's uniform Earth 1/231.
 
 ### Every scenario, and the preset that shows it
 
@@ -280,6 +294,7 @@ Tier 2 took the force as the cause: a law gives it, and the acceleration follows
 | Gravitation between ordinary bodies on the Earth's real pull | A5.3 with A5.27 | `BALLS_PULL_AS_THEY_FALL` |
 | A named force under gravitation: thrust changes an orbit | Tier 2's forces with A5.3 | `ORBIT_RAISING_BURN` |
 | The uniform field as Newton's law to first order in h / R | A5.21 | `UNIFORM_FIELD_FROM_NEWTON` |
+| A negative and a positive mass of 10¹⁰ kg, 1 m apart, run away together at 0.667 m/s², momentum and energy kept | an alternate universe: A2.2 bent; Bondi 1957 | `NEGATIVE_MASS_RUNAWAY` |
 
 ## Assumptions
 
