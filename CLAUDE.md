@@ -115,3 +115,9 @@ Gathered over the sessions that built Tiers 0-7 (details in HANDOVER.md, section
   vector a Scene choice apart from the distance between bodies, each with its wacky world, live in the sandbox.
 - Merge work as it passes review, in dependency order. The owner's notes come from whatever `main` they last pulled
   (`docs/plans/owner_notes_*.md`).
+- The code follows the architecture and the theory's abstractions: vectors in the theory are `Vector`s in the code,
+  with vector operations; operators the theory uses (differentiation, integration, the gradient) are named functions
+  used everywhere they apply, once added (`docs/STYLE.md`, Code).
+- Delegation (2026-10-08): Haiku at the effort that suits the task replaces Sonnet wherever it can; Opus does the
+  heavy corrections, upgrades, the book and the orchestration; the reviewer stays Opus at high effort
+  (`.claude/skills/delegation/SKILL.md`).
