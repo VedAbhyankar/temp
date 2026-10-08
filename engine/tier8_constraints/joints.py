@@ -100,6 +100,8 @@ class DistanceJoint(Constraint):
             row.bias = -settings.fraction * (distance - self.length) / dt
             row.target = row.target + row.bias
         row.wide = self._wide(bodies)
+        ranged = self.second.point(bodies, True) - self.first.point(bodies, True)
+        row.span = length(ranged)  # A8.8: the line's length over the ranges, for its turn
         self.units = [row]
         return self.units
 

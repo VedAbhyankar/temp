@@ -20,6 +20,7 @@ from engine.tier7_collision import declared as tier7
 from engine.tier7_collision.impulse import inverse_effective_mass as point_inverse_mass
 from engine.tier7_collision.impulse import lever_arm
 from engine.tier7_collision.rounding import bound, mul_up, spread, sum_up, up
+from engine.tier8_constraints import within as within_step
 from engine.tier8_constraints.friction import STICKS
 from engine.tier8_constraints.rows import FRICTION, JOINT, NORMAL, ROPE, arm, coefficients
 from engine.tier8_constraints.rows import inverse_effective_mass, kicks
@@ -29,9 +30,12 @@ ESTIMATED = "a constraint solved by passes, its ranges estimated"
 STICK_SLIP = "a sticking point broke loose within the step"
 
 
-def estimated(bodies, rows, units, pattern, entries, state, rates, dt, lagged, turned=None):
+def estimated(bodies, rows, units, pattern, entries, state, rates, dt, lagged, turned=None,
+              start=None):  # fmt: skip
     """The widths to declare on each velocity and the size its change can reach, the turned
     parts it leaves for the next step, and the reasons, in words (A8.8).
+
+    start: body index -> (v, omega) when the step began, for each row's turn within the step.
 
     turned: (parts, floor) from the last solve (A8.8): each part a list over the entries, a
     piece of each velocity's error that is that vector times one number in [-1, 1], carried
@@ -59,9 +63,6 @@ def estimated(bodies, rows, units, pattern, entries, state, rates, dt, lagged, t
     residual = unfinished(rows, entries)
     extra = [[] for _ in range(size)]
     reasons = [ESTIMATED]
-    reach_geometric, parts = geometric(rows, bodies, entries, state, rates, dt, lagged)
-    for i, part in enumerate(reach_geometric):
-        extra[i].append(part)
     for row in rows:
         kick = kicks(row, entries)
         for i, part in enumerate(_coefficient(row, kick)):
@@ -71,10 +72,37 @@ def estimated(bodies, rows, units, pattern, entries, state, rates, dt, lagged, t
             reasons += [] if STICK_SLIP in reasons else [STICK_SLIP]
             for i, part in enumerate(broke):
                 extra[i].append(part)
-    widths = [sum_up([carried[i], behind[i], residual[i]] + extra[i]) for i in range(size)]
+    others = [[carried[i], behind[i], residual[i]] + extra[i] for i in range(size)]
+    reach_geometric, parts = _with_turn(rows, bodies, entries, state, rates, dt, lagged, start,
+                                        others)  # fmt: skip
+    widths = [sum_up(others[i] + [reach_geometric[i]]) for i in range(size)]
     changes = tier7._changes(state, bodies, entries)
     reach = [sum_up([bound(changes[i]), widths[i]]) for i in range(size)]
     return widths, reach, (parts if not lagged else []), reasons
+
+
+def _with_turn(rows, bodies, entries, state, rates, dt, lagged, start, others):
+    """geometric's reach and turned parts, with each row's turn within the step (A8.8).
+
+    The turn needs each velocity's whole change, which its own part widens. A width `own`
+    is assumed for that part, and the part found is taken when it lies within it.
+    """
+    size = len(entries)
+    found = geometric(rows, bodies, entries, state, rates, dt, lagged)
+    if start is None or any(k not in start for k, _, _, _ in entries):
+        return found  # a solve called alone, with no step around it
+    plain = found[0]
+    own = [0.0] * size
+    for _ in range(8):
+        assumed = [sum_up(others[i] + [plain[i], own[i]]) for i in range(size)]
+        moving = within_step.motions(entries, state, start, assumed)
+        turns = {id(row): within_step.turned_coefficients(row, bodies, moving, dt.upper)
+                 for row in rows}  # fmt: skip
+        found = geometric(rows, bodies, entries, state, rates, dt, lagged, turns)
+        if all(f <= p + o for f, p, o in zip(found[0], plain, own)):  # A8.8: within the width
+            return found
+        own = [2.0 * max(f - p, 0.0) for f, p in zip(found[0], plain)]
+    raise ValueError("a row's turn within the step did not settle (A8.8)")
 
 
 def _within(turned, radii):
@@ -204,7 +232,7 @@ def _system(rows, entries):
     return active, effective, c, matrix
 
 
-def geometric(rows, bodies, entries, state, rates, dt, lagged):
+def geometric(rows, bodies, entries, state, rates, dt, lagged, turns=None):
     """How far the velocities after the solve can reach over the geometries the ranges allow
     (A8.8), to first order in the geometry's spread.
 
@@ -216,6 +244,9 @@ def geometric(rows, bodies, entries, state, rates, dt, lagged):
     part no row holds (a sideways push where nothing grips) remains. The second is each row's
     rate over its ranged direction at the velocities after. Where A has no inverse, each
     row's spread is declared whole, as though no other row took any of it back.
+
+    turns: id(row) -> (mean, end), the row's turn within the step (within.py): the impulse
+    acts over the mean turn, and the rate is kept at the step's end (A8.8).
     """
     size = len(entries)
     pushes = [0.0] * size  # sum over rows of |M^-1 dJ^T z|, each velocity's reach
@@ -225,8 +256,10 @@ def geometric(rows, bodies, entries, state, rates, dt, lagged):
     after = [a + r for a, (_, _, _, r) in zip(after, entries)]
     for row in rows:
         d, rn_a, rn_b, _ = wide(row, bodies, rates, dt, lagged)
+        mean, end = (turns or {}).get(id(row), ({}, {}))
         rate_reach = 0.0
         for index, (k, axis, im, _) in enumerate(entries):
+            rate_reach += end.get((k, axis), 0.0) * after[index]  # A8.8: the row at the end
             for body, sign, rn_w, rn in ((row.b, 1.0, rn_b, row.rn_b),
                                          (row.a, -1.0, rn_a, row.rn_a)):  # fmt: skip
                 if body != k:
@@ -238,6 +271,10 @@ def geometric(rows, bodies, entries, state, rates, dt, lagged):
                 if row.impulse.value != 0.0:
                     pushes[index] += mul_up(abs(row.impulse.value), im.value, reach)
         rates_wide.append((row, up(rate_reach)))
+        if mean:  # A8.8: the impulse, and its change by the rate's reach, over its mean turn
+            impulse = sum_up([abs(row.impulse.value), up(rate_reach / row.k.lower)])
+            for index, (k, axis, im, _) in enumerate(entries):
+                pushes[index] += mul_up(impulse, im.value, mean.get((k, axis), 0.0))
     active, effective, c, matrix = _system(rows, entries)
     if not active:
         return [up(p) for p in pushes], []

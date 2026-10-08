@@ -346,7 +346,7 @@ def _tier8_ranges(found, bodies, rows, units, pattern, moving, state, rates, sta
     keys = [(k, axis) for k, axis, _, _ in dofs]
     mine = _turned_here(turned, keys)
     widths, reach, parts, reasons = declared.estimated(
-        bodies, rows, units, pattern, dofs, state, rates, dt, lagged, mine
+        bodies, rows, units, pattern, dofs, state, rates, dt, lagged, mine, start
     )
     found.turned += [dict(zip(keys, part)) for part in parts]
     found.floor.update(zip(keys, widths))
