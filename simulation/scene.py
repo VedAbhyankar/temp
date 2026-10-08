@@ -1822,11 +1822,20 @@ class Scene(
                     total = u if total is None else total + u
         return total if total is not None else 0.0 * (NEWTON * METRE)
 
-    def potential_energy(self, masses, positions):
+    def potential_energy(self, masses, positions, at=None):
         """The potential energy of the bodies with a mass, in their order, at the places given.
 
-        It sums the acting fields' (A5.15) and the springs' stored energy (A9.2).
+        It sums the acting fields' (A5.15) and the springs' stored energy (A9.2). `at`, a
+        moment: the laws as they were then, G0 exp(rate at) where A5.2 is bent; now if None.
         """
+        growing = self._fields.get("gravitation")
+        if at is not None and growing is not None and growing.rate.value != 0.0:
+            now = growing.scale
+            growing.at(at)  # A5.2: G as it was at `at`, the start of the laws' stretch
+            try:
+                return self.potential_energy(masses, positions)
+            finally:
+                growing.scale = now
         bodies = self._massive_bodies()
         total = self._potential_energy(bodies, masses, positions)
         if self._oscillation.springs or self._oscillation.contacts:  # A9.18: springs' energy

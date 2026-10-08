@@ -54,6 +54,16 @@ def test_a_growing_g_shrinks_an_orbit_as_1_over_g_keeping_angular_momentum_not_e
     assert all(row["verdict"] == "kept" for row in readings.laws(scene) if row["expected"])
 
 
+def test_the_start_energy_is_read_with_g_as_it_was_at_the_start():
+    # ½ m v² - G0 M m / r at t = 0: 0.5 × 0.81696² - 6.6743e-11 × 1e10 = -0.333718 J,
+    # whatever G has grown to since (A5.2 bent)
+    scene = _orbit("0.02")
+    for _ in range(100):
+        scene.step()
+    start = readings.system(scene)["mechanical_start"]
+    assert start["value"] == pytest.approx(0.5 * 0.81696**2 - 0.66743, abs=1e-5)
+
+
 def test_g_bends_only_within_its_range_and_refuses_a_planet():
     scene = Scene(axes=2)
     with pytest.raises(ValueError, match="A5.2"):
