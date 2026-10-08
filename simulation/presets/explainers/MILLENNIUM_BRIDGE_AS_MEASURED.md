@@ -40,13 +40,13 @@ The Low crowd's growth rate is σ = 0.2331 /s and the High crowd's 0.2635 /s, so
 
 No row of the evidence panel sets a threshold beside a measurement, because Dallard et al. print no measured N_L. The comparison is an inequality. The opening-day crowd on the south span, 562 to 648 walkers, is 6.5 to 10 times N_L (64 to 86). The formula says the sway grows, and Dallard et al. saw it grow: the movement built up while many people were on the affected spans and died down when they stopped walking (p. 21).
 
-Turned round, the damping that keeps the opening-day crowd stable, ζ = Nk/(8πfM), is 5.2% of critical for 562 walkers and 6.0% for 648. That is 6.5 to 10 times the 0.6 to 0.8% measured. Dallard et al.'s design target for the lateral modes was 15 to 20% of critical (p. 30).
+Turned round, the damping that keeps the opening-day crowd stable, ζ = Nk/(8πfM), is 5.2% of critical for 562 walkers and 6.0% for 648. That is 6.5 to 10 times the 0.6 to 0.8% measured. The retrofit was designed for damping "in excess of 20% of critical" (Dallard et al., synopsis).
 
 ### What it shows
 
 With damping at its measured 0.6 to 0.8%, the south span's sway grows once 64 to 86 walkers are on it, and the opening-day density put 562 to 648 on it. The growth is exponential at the mode's frequency, with an e-folding time of 3.8 to 4.3 s.
 
-The law was measured only to 30 mm of amplitude (Figs 10 and 12, pp. 21–24). The Low crowd's sway passes 30 mm at 4.7 s and the High crowd's at 4.2 s. Past that the run carries the law on, and what it shows there is the law extended beyond its measurements. Dallard et al. give the maximum lateral acceleration on the bridge as 200 to 250 milli-g (p. 21). If that maximum were on this mode at 0.80 Hz, it would be an amplitude of 78 to 97 mm. The Low crowd's sway reaches 78 mm at 8.8 s and 97 mm at 9.7 s; the High crowd's reaches them at 7.8 s and 8.6 s.
+The law was measured only to 30 mm of amplitude (Figs 10 and 12, pp. 21–24). The envelope 10 mm × e^(σt) passes 30 mm at 4.7 s for the Low crowd and at 4.2 s for the High crowd; the sway itself touches the envelope once a half period, every 0.625 s, so it first exceeds a level within that time after these instants. Past that the run carries the law on, and what it shows there is the law extended beyond its measurements. Dallard et al. give the maximum lateral acceleration on the bridge as 200 to 250 milli-g (p. 21). If that maximum were on this mode at 0.80 Hz, it would be an amplitude of 78 to 97 mm. The Low crowd's envelope reaches 78 mm at 8.8 s and 97 mm at 9.7 s; the High crowd's reaches them at 7.8 s and 8.6 s.
 
 ### Try
 
@@ -85,4 +85,4 @@ scene.stop_at_time(decimal("10", SECOND))
 
 ### Sources
 
-P. Dallard, A. J. Fitzpatrick, A. Flint, S. Le Bourva, A. Low, R. M. Ridsdill Smith and M. Willford, "The London Millennium Footbridge", The Structural Engineer 79(22), 17–33 (2001): pp. 17 (spans, deck), 20 (opening day), 21 (movement, damping, accelerations), 24–25 (pedestrian tests), 27 (force coefficient), 28 (equation 9 and N_L), 30–31 (retrofit), 33 (Table 3); MIT 8.03 (Walter Lewin), Lecture 2, damped free oscillations; MIT 18.03 (Arthur Mattuck), Lecture 10.
+P. Dallard, A. J. Fitzpatrick, A. Flint, S. Le Bourva, A. Low, R. M. Ridsdill Smith and M. Willford, "The London Millennium Footbridge", The Structural Engineer 79(22), 17–33 (2001): pp. 17 (spans, deck), 20 (opening day), 21 (movement, damping, accelerations), 24–25 (pedestrian tests), 27 (force coefficient), 28 (equation 9 and N_L), 33 (Table 3), and the synopsis (the retrofit's damping); MIT 8.03 (Walter Lewin), Lecture 2, damped free oscillations; MIT 18.03 (Arthur Mattuck), Lecture 10.
