@@ -14,9 +14,9 @@ On the cloth each ball then slides until its speed is ω R, keeping its angular 
 
 v_roll = (5 v + 2 R ω₀) / 7.
 
-- **Follow.** The cue ball arrives rolling, ω₀ R = u = 1.5 m/s. After the blow v_roll = (5 × 0.0375 + 2 × 1.5) / 7 = 0.455357 m/s, forward.
-- **Stun.** The cue ball arrives sliding without spin. It keeps 5/7 of 0.0375 m/s, 0.0267857 m/s: it all but stops.
-- **Draw.** The cue ball arrives sliding with backspin, ω₀ R = −1.5 m/s. It rolls back at (5 × 0.0375 − 2 × 1.5) / 7 = −0.401786 m/s.
+- Follow. The cue ball arrives rolling, ω₀ R = u = 1.5 m/s. After the blow v_roll = (5 × 0.0375 + 2 × 1.5) / 7 = 0.455357 m/s, forward.
+- Stun. The cue ball arrives sliding without spin. It keeps 5/7 of 0.0375 m/s, 0.0267857 m/s: it all but stops.
+- Draw. The cue ball arrives sliding with backspin, ω₀ R = −1.5 m/s. It rolls back at (5 × 0.0375 − 2 × 1.5) / 7 = −0.401786 m/s.
 
 The object ball leaves without spin each time and rolls on at (5/7) × 1.4625 = 1.04464 m/s. The friction μ m g changes each ball's speed at μ g = 1.96404 m/s² until it rolls, so the follow and the object ball take (1.4625 − 1.04464)/1.96404 = 0.2128 s to settle, and the draw (0.0375 + 0.401786)/1.96404 = 0.2237 s.
 
