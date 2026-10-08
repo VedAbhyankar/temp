@@ -45,6 +45,8 @@ import re
 
 import pytest
 
+from simulation.presets.tier0_history import TIER0_HISTORY_PRESETS
+
 from engine.tier0_kinematics_scalar import quantity
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
@@ -66,7 +68,9 @@ from engine.tier3_energy.units import JOULE, WATT
 from simulation import presets, readings
 from simulation.scene import Scene
 
-TIER3 = [preset for preset in presets.ALL if preset.tier == 3]
+TIER3 = [
+    preset for preset in presets.ALL if preset.tier == 3 and preset not in TIER0_HISTORY_PRESETS
+]  # the history presets: tests/test_tier0_history_presets.py
 MS = METRE_PER_SECOND
 
 
