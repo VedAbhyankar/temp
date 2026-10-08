@@ -150,7 +150,8 @@ class Refresh:
 
     def _show_vector_views(self, snapshot, now):
         """The vector bar, the displacement arrows and the components' graphs, for a scene of two
-        or three axes drawn by the plane or the solid view; none for a line (Tier 0 has no
+        or three axes drawn by the plane, the solid or the stack view (the bar's velocity, its
+        acceleration and forces, which the stack draws too); none for a line (Tier 0 has no
         vectors), a lattice or a system in generalized coordinates."""
         axes = snapshot["axes"]
         drawn = self.scene_view() in (self.plane, self.solid)  # the views with a place and a path

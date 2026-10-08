@@ -301,7 +301,7 @@ class FrameStackView(QWidget):
             painter.drawLine(at, QPointF(at.x() - 4, at.y()))
             self._text(painter, at, number(t, 3), INK, (-34, 4))
         painter.setFont(QFont(painter.font().family(), 9))
-        self._text(painter, self._screen(view, 0.0, 0.0, top), "t (s)", INK, (-8, -14))
+        self._text(painter, self._screen(view, 0.0, 0.0, top), "t (s)", INK, (-6, -24))
 
     def _draw_ribbons(self, painter, view):
         """The other frame: its origin's world line, and its x axis at about RIBBONS moments, so
