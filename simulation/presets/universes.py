@@ -152,6 +152,27 @@ def sound_faster_than_light(scene):
     scene.stop_at_time(decimal("0.3", SECOND))
 
 
+def manhattan_speeds(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.001", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_gravitation(True)
+    scene.bend("A1.26", "manhattan")
+    scene.add_body(
+        "Heavy body",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("1e10", KILOGRAM),
+    )
+    scene.add_body(
+        "Turning body",
+        x=Vector2(decimal("1", METRE), 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, decimal("0.81696", METRE_PER_SECOND)),
+        mass=decimal("1", KILOGRAM),
+    )
+    scene.stop_at_time(decimal("2", SECOND))
+
+
 def glancing_hit_without_the_third_law(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.0001", SECOND))
@@ -188,6 +209,71 @@ def negative_mass_runaway(scene):
     )
     scene.add_body(
         "Positive mass",
+        x=Vector2(decimal("1", METRE), 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("1e10", KILOGRAM),
+    )
+    scene.stop_at_time(decimal("10", SECOND))
+
+
+def negative_mass_collision(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.001", SECOND))
+    scene.set_collisions("elastic")
+    scene.bend("A2.2", "either")
+    scene.add_body(
+        "Negative mass",
+        x=Vector2(decimal("-0.5", METRE), 0.0 * METRE),
+        v=Vector2(decimal("1", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
+        mass=decimal("-1", KILOGRAM),
+        radius=decimal("0.1", METRE),
+    )
+    scene.add_body(
+        "Positive mass",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("2", KILOGRAM),
+        radius=decimal("0.1", METRE),
+    )
+    scene.stop_at_time(decimal("1", SECOND))
+
+
+def negative_mass_on_a_spring(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.0001", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.bend("A2.2", "either")
+    for name, height, mass in (("Positive block", "0.5", "1"), ("Negative block", "-0.5", "-1")):
+        block = scene.add_body(
+            name,
+            x=Vector2(decimal("1.001", METRE), decimal(height, METRE)),
+            v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+            mass=decimal(mass, KILOGRAM),
+        )
+        scene.add_spring(
+            f"{name}'s spring",
+            block.id,
+            decimal("100", STIFFNESS),
+            anchor=Vector2(0.0 * METRE, decimal(height, METRE)),
+            rest_length=decimal("1", METRE),
+        )
+    scene.stop_at_time(decimal("0.5", SECOND))
+
+
+def forward_drive(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.01", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_gravitation(True)
+    scene.bend("A2.2", "either")
+    scene.add_body(
+        "Negative drive",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("-2e10", KILOGRAM),
+    )
+    scene.add_body(
+        "Craft",
         x=Vector2(decimal("1", METRE), 0.0 * METRE),
         v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
         mass=decimal("1e10", KILOGRAM),
@@ -268,6 +354,19 @@ UNIVERSE_PRESETS = [
         tier=9,
     ),
     Preset(
+        "MANHATTAN_SPEEDS",
+        "Speeds by the Manhattan norm",
+        "In a universe whose distances are Euclid's and whose vector lengths are Manhattan's, a "
+        "1 kg body on a circular orbit keeps its Euclidean speed of 0.817 m/s, yet its speed "
+        "reads 0.817 m/s heading north and 1.155 m/s heading north-west, and its kinetic "
+        "energy doubles from 0.334 J to 0.667 J with no work done.",
+        manhattan_speeds,
+        focus="Turning body",
+        view="plane",
+        strobe=decimal("0.25", SECOND),
+        tier=5,
+    ),
+    Preset(
         "NEGATIVE_MASS_RUNAWAY",
         "A negative mass chases a positive one",
         "In a universe whose masses may be negative, a body of -10¹⁰ kg and one of +10¹⁰ kg "
@@ -280,5 +379,43 @@ UNIVERSE_PRESETS = [
         view="plane",
         strobe=decimal("1", SECOND),
         tier=5,  # A2.2 is bent, but the chase needs gravitation between bodies, Tier 5's
+    ),
+    Preset(
+        "NEGATIVE_MASS_COLLISION",
+        "A negative mass strikes a positive one",
+        "In a universe whose masses may be negative, a -1 kg body at 1 m/s strikes a 2 kg body "
+        "at rest, elastically: both move off along -x, the striker at 3 m/s and the struck body "
+        "at 2 m/s, its momentum -1 kg m/s and kinetic energy -0.5 J kept. A pair whose masses "
+        "sum to zero has no outcome, and is refused.",
+        negative_mass_collision,
+        focus="Positive mass",
+        view="plane",
+        strobe=decimal("0.1", SECOND),
+        tier=4,  # A2.2 is bent, but the collision is Tier 4's
+    ),
+    Preset(
+        "NEGATIVE_MASS_ON_A_SPRING",
+        "A negative mass on a spring runs away",
+        "In a universe whose masses may be negative, a -1 kg block let go 1 mm past the rest "
+        "length of a 100 N/m spring accelerates against the spring's pull: it runs away as "
+        "1 mm cosh 10t, 74.2 mm by 0.5 s, its kinetic energy -0.275 J beside the spring's "
+        "+0.275 J, while its +1 kg twin swings within 1 mm.",
+        negative_mass_on_a_spring,
+        focus="Negative block",
+        view="plane",
+        tier=9,  # A2.2 is bent, but the spring is Tier 9's
+    ),
+    Preset(
+        "FORWARD_DRIVE",
+        "Forward's negative-matter drive, its masses unequal",
+        "Forward's 1990 drive, Bondi's pair with the masses unequal: a -2e10 kg drive 1 m "
+        "behind a +1e10 kg craft. Both move along +x, the craft twice as fast; the gap opens, "
+        "and by 10 s the craft is at 2.19 m/s, approaching its limit of 2.31 m/s, the pair's "
+        "centre of mass still at -1 m.",
+        forward_drive,
+        focus="Craft",
+        view="plane",
+        strobe=decimal("1", SECOND),
+        tier=5,  # A2.2 is bent, but the pull between the two is Tier 5's
     ),
 ]

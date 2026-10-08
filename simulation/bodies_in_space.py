@@ -162,7 +162,8 @@ class SpaceMixin:
         watch: what the readings measure: "flip", "tumble", "swing" or "pole"
         """
         tensor = InertiaTensor(moments) if moments is not None else None
-        body = SpinningBody(mass, shape, omega=omega, orientation=orientation, tensor=tensor)
+        body = SpinningBody(mass, shape, omega=omega, orientation=orientation, tensor=tensor,
+                            signs=self.rule("A2.2"))  # fmt: skip  # A2.2, as the universe has it
         return self.add_system(BodyInSpace(name, body, sub_step, orbiters, watch))
 
 

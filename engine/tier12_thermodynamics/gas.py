@@ -22,7 +22,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     require,
 )
 from engine.tier1_vectors.vector import Vector
-from engine.tier2_dynamics.closed_form import checked_mass, checked_vector
+from engine.tier2_dynamics.closed_form import POSITIVE, checked_mass, checked_vector
 from engine.tier4_momentum import collisions
 from engine.tier4_momentum.units import NEWTON_SECOND
 from engine.tier12_thermodynamics import diagnostics, walls
@@ -38,6 +38,12 @@ LOST_REASONS = ("an undecided meeting", "an undecided order", "a range past the 
                 "a lost partner", "binary64 chosen")  # fmt: skip
 
 
+NO_GAS = (  # A2.2 bent: a negative mass has no thermal state
+    "a gas's temperature is its molecules' mean kinetic energy, and the Maxwell-Boltzmann "
+    "spread exp(-m v² / 2 k T) has no finite total for m < 0"
+)
+
+
 class Disc:
     """One disc of a gas: its mass and radius, its place and velocity at its own time.
 
@@ -51,8 +57,8 @@ class Disc:
                  "proven", "lost_at", "lost_by", "lost_after", "cell", "species", "candidates", "sides",
                  "choices", "escaped")  # fmt: skip
 
-    def __init__(self, mass, radius, x, v, species=""):
-        self.mass = checked_mass(mass)  # A2.2, as every body with a mass
+    def __init__(self, mass, radius, x, v, species="", signs=POSITIVE):
+        self.mass = checked_mass(mass, signs, NO_GAS)  # A2.2, as the universe has it
         self.radius = require(radius, METRE, "a disc's radius")
         if self.radius.lower <= 0.0:  # A12.3: a hard disc takes room
             raise ValueError(f"a disc's radius is surely above zero, not {radius!r} (A12.3)")
