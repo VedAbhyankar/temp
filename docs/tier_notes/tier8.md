@@ -374,8 +374,11 @@ the frame: Q′'s first column follows the longest direction of the set, and r�
 (places, τ velocities), τ = √(L / g) = 0.32 s for a 1 m pendulum, where the swing's error turns as a rotation; in metres
 and metres per second it turns along an ellipse, and a square frame wraps it. Every float is rounded up, the frame's
 departure from a right angle ‖Q′ᵀ Q′ − I‖ is added to r′, and each axis's range is the smaller of |L Q′| r′ + Σ |nₖ| cₖ
-and the box around B. The proof is the linearisation's: the true error after the step is D e + the step's own error +
-terms beyond first order, each term lies in the set, and Q′ u = B v has the one solution u = Q′⁻¹ B v.
+and the box around B. The ranges are first-order estimates. The true error after the step is D e + the
+step's own error + terms beyond first order, and each term lies in the set, with two approximations. D is taken at the
+nominal state; Lohner (1987) and Nedialkov and Jackson enclose it over the whole set by interval evaluation, and the
+enclosure is left out here. The pull's turn takes the pull at its mean over the step, |z| / dt, where the true pull
+varies within it. Q′ u = B v has the one solution u = Q′⁻¹ B v, so the frame itself loses nothing.
 
 The calculator needed the same care. A body's calculator keeps, across each constraint step, the force the step carried,
 and the impulse the step gave beyond it was left out of its place: at the first step of the 5° swing it fell freely,
@@ -384,7 +387,7 @@ and the impulse the step gave beyond it was left out of its place: at the first 
 
 The test (`tests/test_tier8_lohner.py`) integrates the true swing beside the run, θ'' = (a(x) · t) / L in the Earth's
 own pull, by RK4 at a tenth of the step, and checks every step's place and velocity within their ranges. From level the
-range holds the truth at all 620 steps: ±0.0015 m at 0.3 s, ±0.0055 m at 0.5 s, ±0.0094 m at 0.6 s against a true
+estimated range holds the truth at all 620 steps: ±0.0015 m at 0.3 s, ±0.0055 m at 0.5 s, ±0.0094 m at 0.6 s against a true
 error of 3.66e-3 m, a ratio of 2.6. Its x range holds zero from 0.591 s to 0.594 s, the AGM's 0.591652 s inside. The 5°
 swing holds the truth at every one of 20000 steps, ten periods.
 
@@ -394,8 +397,68 @@ Lohner's frame follows the error's turn, and what remains is each step's own err
 and the pull's turn have a sign the bound does not use: along a swing they partly cancel, and the true error stays near
 1e-4 m over ten periods of the 5° swing while the range grows by about 0.7 mm a second. The remedy is a smaller step, the
 bound shrinking with dt, or an error estimated from a shadow run at half the step, as Tier 9's springs do (A9.6). The
-scene keeps the ranges per axis as a what-if, `scene.set_error_frame("axes")`, where the 5° swing refuses at 2.114 s
-(A8.22).
+scene keeps the ranges per axis as a what-if, `scene.set_error_frame("axes")`, where the 5° swing refuses at 1.944 s
+with each row's turn within the step declared, and at 2.114 s without it (A8.22).
+
+### The impulse's turn within the step
+
+The ranges per axis left out a term that Lohner's frame carried: the row turns while its impulse acts. The solve applies
+each row's impulse along the row at the drifted places q⁺ = q + dt w, and keeps its rate there. The true force acts along
+the row as it turns through the step, and the true velocity after keeps the row at the step's true end. A pinned bar
+1 m long, released level, shows both at its first step. The pin's lever arm turns by ½ α dt² = 7.35e-6 rad within the
+step (α = m g (L / 2) / I_pin = 14.7 rad/s²), and the true centre moves inward at ω |r| times that angle, 5.4e-8 m/s.
+The range per axis on v_x was 0. A 1 kg disc of radius 0.2 m hung by its rim on a 1 m rod spins at 1.4e-12 rad/s after
+one step, where its range was 1.8e-13 rad/s.
+
+The bound follows each body through the step (`engine/tier8_constraints/within.py`). For each body,
+
+    x(s) − x⁺ = ∫ₜˢ (v(u) − v₀) du − (t + dt − s) v₀,
+
+so |x(s) − x⁺| ≤ |Δv| (s − t) + |v₀| (t + dt − s), with |Δv| the largest change of velocity within the step. Its mean
+over the step is at most (|v₀| + |Δv|) dt / 2, and its largest value max(|v₀|, |Δv|) dt. At the end, x_end − x⁺ = ∫ (v −
+v₀) du = Δv dt / 2 for a force steady through the step, the widening A8.8 declares on the place. The orientation follows
+the same three bounds with ω. A point at an offset r moves by at most |Δx| + |r| |Δθ|, since a turn by φ moves r by at
+most |r| |φ|.
+
+Each kind of row turns in its own way:
+
+- A distance joint's or a rope's line, d = g / |g|, turns by |d(s) − d⁺| ≤ 2 |g(s) − g⁺| / (|g(s)| + |g⁺|) ≤
+  2 |g(s) − g⁺| / (2 L − δ) by Dunkl and Williams's inequality, with L the line's least length over the ranges and δ
+  the largest |g(s) − g⁺|. Anchors that may meet within the step, 2 L ≤ δ, are refused (A0.11).
+- A pin's two rows lie along the scene's axes, and their direction does not turn. Only the lever arm turns.
+- A contact's normal turns with its body where it is a face's; along a line between centres, or from a corner to a
+  disc's centre, it turns by twice its ends' motion over the line's least length. The point moves as Tier 7's drift
+  has it (A7.10). A fresh contact's rows are already widened by the drift, over every state the step passes through.
+- A lever arm r × d changes by at most |Δr| + |r| |Δd|.
+
+The two effects enter `declared.geometric` beside the spread over the ranges. The impulse's error is E = ∫ M⁻¹ (J(s) −
+J⁺)ᵀ λ(s) ds. Taken at its mean pull, λ = P / dt, it is at most (|P| + |δP|) times the mean of |J(s) − J⁺|, with
+|δP| = |ΔJ w′| / K the change the rate's reach makes in the impulse. A body that starts from rest on a level rod has
+P = 0 at its first step, and δP carries the whole term there. The rows that act take back the part of E along
+themselves, I − M⁻¹ Jᵀ A⁻¹ J, as they take back the spread. The rate at the end adds −M⁻¹ Jᵀ A⁻¹ ΔJ_end w′, with ΔJ_end
+the row's turn over the place's own error, Δv dt / 2. The turn needs |Δv|, which the term itself widens: a width is
+assumed for that part and kept when the part found lies within it (`declared._with_turn`).
+
+The term is a first-order estimate (A8.8), in two ways. The pull is taken at its mean over the step. The velocity within
+the step is taken to stay within the step's whole change of it, as for a force steady through the step. Both are exact
+to first order in dt.
+
+The test (`tests/test_tier8_turn_within.py`) integrates each kind's true motion beside the run, by RK4 at a tenth of the
+step in the Earth's own pull. The true body is held by its joint's force, the Lagrange multiplier that keeps the
+anchor's acceleration on the joint: p″ = a + α k × r − ω² r = 0 for a pin, and d · p″ + (|p′|² − (d · p′)²) / |g| = 0
+for a rod or a taut rope. Every range of place, orientation, velocity and spin holds the truth at every step:
+
+| Scene | Steps held | Range of the place at the end | True error |
+|---|---|---|---|
+| A 1 m bar pinned at its end, released level | all 300 | 3.9 mm | 0.89 mm |
+| A disc on a 1 m rope, let go at 60°, taut throughout | all 300 | 2.3 mm | 0.93 mm |
+| A disc of radius 0.2 m hung by its rim on a 1 m rod, released level | all 249, to the refusal at 0.250 s | — | — |
+| A disc on a 1 m rod from level, kept per axis | all 642, to the refusal at 0.643 s | 2.2 mm at 0.3 s | — |
+| A steel block sliding down a 40° steel slope | all 200 | — | — |
+
+The rod per axis refused at 0.691 s before the term, and at 0.643 s with it. The rim-hung disc's ranges per axis grow
+fast, as the 5° swing's did, and refuse at 0.250 s. Without the term they refused at 0.259 s, and missed the true spin
+at the first step.
 
 ## What the sandbox shows
 
@@ -494,7 +557,7 @@ atan μ_s rest, above it a slide at an acceleration of at least zero.
 | A8.5 | An ideal joint does no work: its power agrees with zero within \|λ\| \|r\| | `joints.DistanceJoint.power` |
 | A8.6 | A persistent contact starts from its last impulse; bodies placed touching at rest begin in contact; a persistent pair is kept across a gap within the slop | `contact.ContactConstraint`, `simulation.constraints.capture`, `narrow.contact` |
 | A8.7 | A position correction moves places along M⁻¹ Jᵀ, the distance and energy declared | `correction.project` |
-| A8.8 | A solve's ranges are estimated: carried, undone, spread, coefficients | `declared.estimated` |
+| A8.8 | A solve's ranges are estimated: carried, undone, spread, each row's turn within the step at its mean pull, coefficients | `declared.estimated`, `declared._with_turn`, `within.turned_coefficients` |
 | A8.10 | A constraint's force is its impulse over the step; it is known to what the passes left undone | `constraint.Constraint.force`, `simulation.constraints._carry` |
 | A8.11 | A pendulum's period by the AGM, its range the bracket; the small-angle period within k²/4 to k²/(4(1 − k²)) | `elliptic.arithmetic_geometric_mean`, `pendulum.small_angle_error` |
 | A8.13 | A rope pulls and cannot push | `joints.RopeJoint` |
@@ -503,7 +566,7 @@ atan μ_s rest, above it a slide at an acceleration of at least zero.
 | A8.17 | Friction's work is heat | `simulation.constraints._heat` |
 | A8.19 | A held stretch of the calculator, at rest or sliding, kept across steps and checked at each | `simulation.constraints.HOLDING`, `Scene.hold` |
 | A8.20 | The constraints are solved after each step at the new places | `simulation.constraints.resolve` |
-| A8.21 | A joint island's error is carried in Lohner's turned frame, with the step's own error, the pull's turn within the step among it | `lohner.advance`, `lohner._turning` |
+| A8.21 | A joint island's error is carried in Lohner's turned frame, with the step's own error, the pull's turn within the step among it; its ranges are first-order estimates, D taken at the nominal state and the pull at its mean | `lohner.advance`, `lohner._turning` |
 | A8.22 | The scene's choice of error frame, Lohner's or per axis, before a run | `Scene.set_error_frame`, `simulation.constraints._carry_frames` |
 
 ## Measured results
@@ -515,6 +578,7 @@ atan μ_s rest, above it a slide at an acceleration of at least zero.
 | A steel block holds on 30° steel within 1e-5 m for a second | `tests/test_tier7_block_on_a_slope.py`, BLOCK_HOLDS_ON_A_SLOPE |
 | On 40° steel it slides at 0.404872 m/s after 0.2 s, the law's 0.404874 m/s | `tests/test_tier8_constraints.py`, BLOCK_SLIDES_DOWN_A_SLOPE |
 | The period at 90°, 2.36661 s, and the small-angle bounds at 5° | `tests/test_tier8_constraints.py` |
+| A pin, a rope, a rim anchor, a rod per axis and a sliding block each held within their ranges at every step against the true motion | `tests/test_tier8_turn_within.py` |
 
 ## Left out, and departures from the spec
 
@@ -522,6 +586,9 @@ atan μ_s rest, above it a slide at an acceleration of at least zero.
 - A weld joint: the spec's scope names it, and no scenario needs one; it waits for a scenario.
 - Joint motors, angle limits, 3D joints; a direct solver for the complementarity problem; friction that varies with
   speed or with the time at rest (Coulomb's own repose, Dieterich); rolling resistance.
+- The ranges are first-order estimates, in Lohner's frame and per axis: the step's Jacobian is taken at the nominal
+  state, and its enclosure over the set by interval evaluation (Lohner 1987; Nedialkov and Jackson) waits; each row's turn
+  within the step takes the pull at its mean.
 - Lohner's frame carries islands of distance joints at bodies' centres; a revolute joint, a rope, an anchor off a
   body's centre and an island with contacts keep their ranges per axis. A swing's range in the frame grows by each
   step's own error, added by its size; a smaller step or a shadow run at half the step is the remedy (see "What

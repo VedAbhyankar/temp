@@ -150,9 +150,9 @@ ASSUMPTIONS = (
         "the joints set by the joints themselves; each step adds its own error: Euler's, the "
         "widening, the passes' residual, the curvature beyond first order, and the impulse's "
         "turn within the step, |z| (|v| + |dv|) dt / (2 L - delta) across the line. The ranges "
-        "are first-order estimates, not proven: the Jacobian D is taken at the nominal state, "
-        "not enclosed over the set as in Lohner (1987) and Nedialkov and Jackson, and the turn "
-        "takes the pull at its mean over the step.",
+        "are first-order estimates: the Jacobian D is taken at the nominal state, where Lohner "
+        "(1987) and Nedialkov and Jackson enclose it over the set, and the turn takes the pull "
+        "at its mean over the step.",
         [f"{_PKG}.lohner.advance", f"{_PKG}.lohner._turning", f"{_PKG}.lohner._beyond_first",
          f"{_PKG}.lohner._kick"],  # fmt: skip
         ["tests/test_tier8_lohner.py::test_the_bob_from_level_keeps_the_true_swing_in_its_range",

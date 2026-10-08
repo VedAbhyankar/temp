@@ -200,7 +200,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A8.18 | 8 | simulation | A fixed pivot pushes from outside | - |
 | A8.19 | 8 | simulation | A held stretch of the calculator | - |
 | A8.20 | 8 | simulation | The constraints are solved after each step | - |
-| A8.21 | 8 | engine | A joint island's error in Lohner's turned frame | - |
+| A8.21 | 8 | engine | A joint island's error in Lohner's turned frame, estimated | - |
 | A8.22 | 8 | simulation | The scene's choice of error frame | - |
 | A9.1 | 9 | engine | Hooke's law | - |
 | A9.2 | 9 | engine | A spring has no mass | - |

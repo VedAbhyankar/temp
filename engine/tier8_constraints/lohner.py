@@ -19,8 +19,8 @@ by their reach, a Householder factorisation B = Q' R turns the frame, and r' = |
 per axis around a set that turns grows with each turn, the wrapping effect (R. E. Moore,
 Interval Analysis, 1966); the frame Q' turns with the set, and a box in it does not (R. J.
 Lohner, Einschliessung der Loesung gewoehnlicher Anfangs- und Randwertaufgaben, Karlsruhe,
-1988). The ranges are first-order estimates: D is taken at the nominal state, not enclosed
-over the set, and the pull's turn takes the pull at its mean over the step (A8.21).
+1988). The ranges are first-order estimates: D is taken at the nominal state, where an
+enclosure takes it over the set, and the pull's turn takes the pull at its mean over the step (A8.21).
 Derivation: docs/tier_notes/tier8.md, "Why the joints' ranges grew".
 """
 

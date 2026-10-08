@@ -87,7 +87,7 @@ def _run_against_truth(degrees, steps):
 
 def test_the_bob_from_level_keeps_the_true_swing_in_its_range():
     """A8.21: released from level, the bob reaches the bottom 3.7 mm from the true swing, the
-    integrator's own error at 1 ms; its range there is 9.8 mm, where the ranges per axis
+    integrator's own error at 1 ms; its estimated range there is 9.8 mm, where the ranges per axis
     declared 59 mm, and every step's range holds the true place and velocity."""
     worst, ranges = _run_against_truth(90.0, 620)
     assert 3e-3 < worst < 4e-3

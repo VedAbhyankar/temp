@@ -122,7 +122,7 @@ class ConstraintsPanel(QWidget):
             "Lohner's turned frame, which turns with the swing (A8.21). What remains is each "
             "step's own error, Euler's and the pull's turn within the step, added by its size: "
             "at 1 ms the bob from level reads ±9.4 mm at the bottom against a true error of "
-            "3.7 mm, and the bound shrinks with the step."
+            "3.7 mm, and the bound shrinks with the step. The ranges are first-order estimates."
         )
         self.joints.setRowCount(len(joints))
         for row, joint in enumerate(joints):
