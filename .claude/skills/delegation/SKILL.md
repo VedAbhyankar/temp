@@ -23,13 +23,13 @@ engine upgrades, the book, the hardest physics) and the orchestration; the judge
 | 0+ | `clerk-high` | Haiku, high | mechanical work across many files: scripted sweeps, generated-file conflicts, tests to a template |
 | 1 | `worker` (the default) | Haiku, high | bounded, well-specified work with some judgement |
 | 2 | `worker-high` | Haiku, max | presets and explainers, sandbox, datasets, Scene modules, QA |
-| 2s | `worker-sonnet` | Sonnet, high | fallback only: a task a Haiku rung failed twice, below Opus's rungs |
+| 2s | `worker-sonnet` | Sonnet, high | not used, save where an intermediate layer is needed: a task Haiku failed twice that does not need Opus (the owner, 2026-10-08: only Opus and Haiku otherwise) |
 | 3 | `builder` | Opus, medium | engine physics, lessons, book chapters |
 | 4 | `builder-high` | Opus, high | proven bounds, field solvers, relativity, quantum; a defect a lower rung failed twice |
 | pre | `verifier` | Haiku, medium | before review: merge main into a copy, run the checks, rebuild generated pages, report failures |
 | judge | `reviewer` | Opus, high | judges against the brief and the project's rigour; merges to `main` on pass |
 
-Launch by `subagent_type`; a sub-agent's model and effort come from its type. A new type loads when a session starts;
+Launch by `subagent_type`; a sub-agent's model and effort come from its type. Pass `model: haiku` (and the rung's effort) explicitly on every non-Opus launch, so no agent falls back to Sonnet. A new type loads when a session starts;
 until then, launch the nearest existing type with the Agent tool's `model` and `effort` set to the rung's (a `scout` is
 `Explore` with `model: haiku, effort: low`; a `clerk` or `verifier` is `worker` with `model: haiku`, its effort as the
 table gives). A `verifier` pass runs before each
