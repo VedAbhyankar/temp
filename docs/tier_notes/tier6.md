@@ -6,11 +6,15 @@ The mathematics is the cross product of two flat vectors, entered into Tier 1's 
 
 ## Scope
 
-**In.** Angular position, velocity and acceleration. A shape for a body, and its moment of inertia about its centre: a disc ½ m r², a box m (w² + h²)/12, a thin rod m L²/12, a dumbbell m L²/4; about a parallel axis, I + m d². Torque, τ = r × F. Angular acceleration α = τ / I. Angular momentum I ω, kept with no torque, and about a point the orbital part (x − P) × m v beside it. Rotational kinetic energy ½ I ω². A pull from far away acting on each lump of a body, so that a pull that differs across it turns it.
+### In
 
-**Forbidden at this tier** (spec, Tier 6). Rotation in three axes: a body's orientation is one angle, in a plane. A collision that spins a body: that needs the point where two shapes touch, Tier 7's.
+Angular position, velocity and acceleration. A shape for a body, and its moment of inertia about its centre: a disc ½ m r², a box m (w² + h²)/12, a thin rod m L²/12, a dumbbell m L²/4; about a parallel axis, I + m d². Torque, τ = r × F. Angular acceleration α = τ / I. Angular momentum I ω, kept with no torque, and about a point the orbital part (x − P) × m v beside it. Rotational kinetic energy ½ I ω². A pull from far away acting on each lump of a body, so that a pull that differs across it turns it.
 
-**Trigger to leave.** A spinning box dropped onto a spinning box: where a corner strikes a face decides how the blow turns each, and nothing finds where two shapes touch (`tests/test_tier6_spinning_boxes.py`, see *The trigger to leave*).
+Forbidden at this tier (spec, Tier 6). Rotation in three axes: a body's orientation is one angle, in a plane. A collision that spins a body: that needs the point where two shapes touch, Tier 7's.
+
+### Trigger to leave
+
+A spinning box dropped onto a spinning box: where a corner strikes a face decides how the blow turns each, and nothing finds where two shapes touch (`tests/test_tier6_spinning_boxes.py`, see *The trigger to leave*).
 
 ## The mathematics
 
@@ -51,29 +55,41 @@ A pull from far away acts on each lump of a body where the lump is (A6.6). A dis
 
 ## The physics
 
-**Rotation's first law.** A body turning with no torque keeps turning at the same rate, as a body moving with no force keeps moving: its angular momentum I ω is kept ([A wheel keeps its spin](preset:SPINNING_WHEEL)).
+### Rotation's first law
 
-**Torque is the cause of a change of spin.** α = τ / I. A motor's torque spins a wheel up ([A motor spins a wheel](preset:MOTOR_SPINS_A_WHEEL)); a brake's slows a flywheel to rest in the time I ω / τ, its angular momentum over the torque ([A braked flywheel](preset:BRAKED_FLYWHEEL)).
+A body turning with no torque keeps turning at the same rate, as a body moving with no force keeps moving: its angular momentum I ω is kept ([A wheel keeps its spin](preset:SPINNING_WHEEL)).
 
-**The moment of inertia is the rotational mass, and depends on the shape.** One torque on three bodies of one mass turns them at three rates, and gives each the same angular momentum ([One torque, three shapes](preset:ONE_TORQUE_THREE_SHAPES)).
+### Torque is the cause of a change of spin
 
-**A rigid body's motion splits in two.** Its centre of mass moves under the net force; it turns about that centre under the net torque about it. A uniform field gives a force at the centre and no torque about it, so a thrown baton spins steadily while its centre runs a parabola ([A spinning baton thrown up](preset:SPINNING_BATON)).
+α = τ / I. A motor's torque spins a wheel up ([A motor spins a wheel](preset:MOTOR_SPINS_A_WHEEL)); a brake's slows a flywheel to rest in the time I ω / τ, its angular momentum over the torque ([A braked flywheel](preset:BRAKED_FLYWHEEL)).
 
-**A pull that varies across a body turns it.** Tier 5's asteroid, a dumbbell lying at 45° to the line to a planet, is turned toward that line; a disc of the same mass is not (`tests/test_tier6_rotation.py`). The Moon keeps one face to the Earth by this torque.
+### The moment of inertia is the rotational mass, and depends on the shape
+
+One torque on three bodies of one mass turns them at three rates, and gives each the same angular momentum ([One torque, three shapes](preset:ONE_TORQUE_THREE_SHAPES)).
+
+### A rigid body's motion splits in two
+
+Its centre of mass moves under the net force; it turns about that centre under the net torque about it. A uniform field gives a force at the centre and no torque about it, so a thrown baton spins steadily while its centre runs a parabola ([A spinning baton thrown up](preset:SPINNING_BATON)).
+
+### A pull that varies across a body turns it
+
+Tier 5's asteroid, a dumbbell lying at 45° to the line to a planet, is turned toward that line; a disc of the same mass is not (`tests/test_tier6_rotation.py`). The Moon keeps one face to the Earth by this torque.
 
 ## The simulation
 
-**Rigid bodies.** A scene of two axes may hold rigid bodies (A6.9): `add_rigid_body(name, x, v, mass, shape, orientation=, omega=)`, in the sandbox the Objects panel's **Shape**, a point, a disc, a box, a rod or a dumbbell, with its sizes. A new mass keeps the shape; the moment of inertia follows it. A reset brings back the start angle, spin and torques.
+### Rigid bodies
 
-**Torques by name** (A6.10): `set_torque(id, name, torque)`, in N m, counterclockwise positive, from now until changed; None ends it. In the sandbox, the Inspector's **Turning** section sets or ends a named torque and types the angle and the spin.
+A scene of two axes may hold rigid bodies (A6.9): `add_rigid_body(name, x, v, mass, shape, orientation=, omega=)`, in the sandbox the Objects panel's Shape, a point, a disc, a box, a rod or a dumbbell, with its sizes. A new mass keeps the shape; the moment of inertia follows it. A reset brings back the start angle, spin and torques.
 
-**The turning is checked every step** (A6.11). Each rigid body's angle and spin have a calculator of their own, `Spin`, in closed form under the torques in force, begun again at every change of torque and every edit by hand. After every step the simulated angle and spin must agree with it, or the step fails. Under the World, a rigid body turns by the scene's integrator.
+Torques by name (A6.10): `set_torque(id, name, torque)`, in N m, counterclockwise positive, from now until changed; None ends it. In the sandbox, the Inspector's Turning section sets or ends a named torque and types the angle and the spin.
 
-**The turning is read** (A6.12): `turning_of(id)` and the snapshot's `turning`, the shape, the angle, the spin, the angular acceleration, the moment of inertia, the torques, the angular momentum and the rotational energy, beside the calculator's angle and spin. The system's kinetic energy counts each rigid body's ½ I ω².
+The turning is checked every step (A6.11). Each rigid body's angle and spin have a calculator of their own, `Spin`, in closed form under the torques in force, begun again at every change of torque and every edit by hand. After every step the simulated angle and spin must agree with it, or the step fails. Under the World, a rigid body turns by the scene's integrator.
 
-**The sandbox** draws each rigid body at its true size, turned to its angle: a disc with a line from its centre along its own x, so its turning shows; a box; a rod; a dumbbell's two lumps and the rod between them. The Inspector reads out the turning, the torques in N m and the spin in rad/s, and the window's title names Tier 6 for a scene with a rigid body.
+The turning is read (A6.12): `turning_of(id)` and the snapshot's `turning`, the shape, the angle, the spin, the angular acceleration, the moment of inertia, the torques, the angular momentum and the rotational energy, beside the calculator's angle and spin. The system's kinetic energy counts each rigid body's ½ I ω².
 
-**The presets** (`simulation/presets/tier6.py`):
+The sandbox draws each rigid body at its true size, turned to its angle: a disc with a line from its centre along its own x, so its turning shows; a box; a rod; a dumbbell's two lumps and the rod between them. The Inspector reads out the turning, the torques in N m and the spin in rad/s, and the window's title names Tier 6 for a scene with a rigid body.
+
+The presets (`simulation/presets/tier6.py`):
 
 1. [A wheel keeps its spin](preset:SPINNING_WHEEL)
 2. [A motor spins a wheel](preset:MOTOR_SPINS_A_WHEEL): the spin changed by τ t / I
@@ -134,19 +150,31 @@ The idealizations, each with its limit. The frame turns in a plane (A6.5), so th
 
 The spec keeps rotation in three axes out of Tier 6 "until a 3D scenario is written". Five are written now, each a historical example: Euler's equations and the racket that flips over its middle axis, Poinsot's polhodes, Toutatis's tumble seen by radar in 1992, the Moon's free libration measured by laser, and the precession of the equinoxes that Hipparchus found. A `RigidBody` has one angle and refuses a scene of three axes (A6.5); its turning is a plane's.
 
-**The inertia tensor.** A body's angular momentum about its centre is L = Σ m ρ × (ω × ρ), linear in ω: L = I ω, with I a symmetric tensor. In its principal axes it is diagonal, I u = Σ I_k u_k e_k (A6.15). A solid ellipsoid of semi-axes a, b, c has I₁ = m (b² + c²)/5 and its kin; no moment exceeds the sum of the other two.
+#### The inertia tensor
 
-**Euler's equations.** In a frame turning with the body, dL/dt seen in space is the body's rate plus ω × L, so τ = I ω̇ + ω × (I ω), and I ω̇ = τ − ω × (I ω) (A6.16). With no torque, L in space and E = ½ ω · I ω are kept.
+A body's angular momentum about its centre is L = Σ m ρ × (ω × ρ), linear in ω: L = I ω, with I a symmetric tensor. In its principal axes it is diagonal, I u = Σ I_k u_k e_k (A6.15). A solid ellipsoid of semi-axes a, b, c has I₁ = m (b² + c²)/5 and its kin; no moment exceeds the sum of the other two.
 
-**The orientation.** Three angles meet a singularity where two of their axes line up. A unit quaternion q = (s, u) has none: it turns a vector of the body's frame into the scene's as v + 2 s (u × v) + 2 u × (u × v), and changes as q̇ = ½ q (0, ω) (A6.17). A step of Runge and Kutta leaves |q|² a little off 1: each step checks the drift is within 10⁻⁹ and divides q by its length. The racket's flip needs 1 ms steps: its spin reaches 16.4 rad/s, (12.49, 0, −10.60) rad/s where the spin about the strings' axis passes zero, and at 5 ms the drift passes 10⁻⁹ within 4 s.
+#### Euler's equations
 
-**The step and its error.** `SpinningBody` steps q and ω by the classical Runge-Kutta method of order four, in binary64 on the nominal state, and estimates the error from a run at half the step, |full − halves| × 16/15, plus 16 units of rounding a component for every step (A6.18). It is an estimate, as Tier 5's and A6.8's are.
+In a frame turning with the body, dL/dt seen in space is the body's rate plus ω × L, so τ = I ω̇ + ω × (I ω), and I ω̇ = τ − ω × (I ω) (A6.16). With no torque, L in space and E = ½ ω · I ω are kept.
 
-**The calculator.** Jacobi solved the free equations with elliptic functions: ω₂ ∝ sn(p t, k) and the polhode's period is T = 4 K(k)/p (Landau and Lifshitz, §37). K(k) = π / (2 M(1, k′)), and the arithmetic-geometric mean M lies between its two iterates at every step, so its range is proven (A6.20). The differences 2E I₃ − L², L² − 2E I₁ and 2E I₂ − L² are written as sums of terms of one sign, so they carry no cancellation. Beside it stand the growth rate about the middle axis, λ = Ω √((I₂ − I₁)(I₃ − I₂)/(I₁ I₃)), the small swing of a moon, 2π / (n √(3γ)), and the averaged precession of an oblate planet, −(3/2) Σ (G M / a³) (C − A)/(C ω) cos ε.
+#### The orientation
 
-**A pull on a body with a shape.** A point mass M at r from a body's centre pulls each part of it; the potential's expansion to the second moments gives MacCullagh's torque, τ = (3 G M / r⁵) r × (I r) (A6.19). An oblate planet's moments follow from J₂ and H: C = J₂ M R² / H, A = B = C (1 − H).
+Three angles meet a singularity where two of their axes line up. A unit quaternion q = (s, u) has none: it turns a vector of the body's frame into the scene's as v + 2 s (u × v) + 2 u × (u × v), and changes as q̇ = ½ q (0, ω) (A6.17). A step of Runge and Kutta leaves |q|² a little off 1: each step checks the drift is within 10⁻⁹ and divides q by its length. The racket's flip needs 1 ms steps: its spin reaches 16.4 rad/s, (12.49, 0, −10.60) rad/s where the spin about the strings' axis passes zero, and at 5 ms the drift passes 10⁻⁹ within 4 s.
 
-**In the scene** (A6.21): `scene.add_body_in_space(name, mass, moments, omega, sub_step, orientation=, orbiters=, shape=, watch=)`, a system on the scene's clock with point masses on circular orbits (`Orbiter`). A free body is checked after every step to keep L and E.
+#### The step and its error
+
+`SpinningBody` steps q and ω by the classical Runge-Kutta method of order four, in binary64 on the nominal state, and estimates the error from a run at half the step, |full − halves| × 16/15, plus 16 units of rounding a component for every step (A6.18). It is an estimate, as Tier 5's and A6.8's are.
+
+#### The calculator
+
+Jacobi solved the free equations with elliptic functions: ω₂ ∝ sn(p t, k) and the polhode's period is T = 4 K(k)/p (Landau and Lifshitz, §37). K(k) = π / (2 M(1, k′)), and the arithmetic-geometric mean M lies between its two iterates at every step, so its range is proven (A6.20). The differences 2E I₃ − L², L² − 2E I₁ and 2E I₂ − L² are written as sums of terms of one sign, so they carry no cancellation. Beside it stand the growth rate about the middle axis, λ = Ω √((I₂ − I₁)(I₃ − I₂)/(I₁ I₃)), the small swing of a moon, 2π / (n √(3γ)), and the averaged precession of an oblate planet, −(3/2) Σ (G M / a³) (C − A)/(C ω) cos ε.
+
+#### A pull on a body with a shape
+
+A point mass M at r from a body's centre pulls each part of it; the potential's expansion to the second moments gives MacCullagh's torque, τ = (3 G M / r⁵) r × (I r) (A6.19). An oblate planet's moments follow from J₂ and H: C = J₂ M R² / H, A = B = C (1 − H).
+
+In the scene (A6.21): `scene.add_body_in_space(name, mass, moments, omega, sub_step, orientation=, orbiters=, shape=, watch=)`, a system on the scene's clock with point masses on circular orbits (`Orbiter`). A free body is checked after every step to keep L and E.
 
 The presets (`simulation/presets/tier6_3d.py`):
 
@@ -164,27 +192,27 @@ Every assumption is stated in code, with the code that enforces it, which cites 
 
 | Id | Title | Statement | Enforced by |
 |---|---|---|---|
-| **A6.1** | The units of turning | An angle is a plain number in radians; an angular velocity is radians per second; a torque is a newton metre, the dimension of a joule; a moment of inertia is a kilogram square metre; an angular momentum a kilogram square metre per second. | `tier6_rotation.units` |
-| **A6.2** | A shape gives a moment of inertia | A body's shape spreads its mass evenly: a disc's moment of inertia about its centre is 1/2 m r^2, a box's m (w^2 + h^2) / 12, a thin rod's m L^2 / 12, a dumbbell's m L^2 / 4. About a parallel axis at distance d it is I + m d^2. | `tier6_rotation.shapes.Disc.inertia`, `tier6_rotation.shapes.Box.inertia`, `tier6_rotation.shapes.Dumbbell.inertia`, `tier6_rotation.closed_form.parallel_axis`, `tier6_rotation.body.RigidBody.inertia` |
-| **A6.3** | A torque is r cross F | A force applied at a point turns a body about its centre of mass with the torque r x F, r the point's offset from the centre: in a plane one number, positive counterclockwise. The same force also moves the centre as any force does. | `tier6_rotation.closed_form.torque`, `tier6_rotation.body.RigidBody.apply_torque`, `tier6_rotation.body.RigidBody.apply_force_at` |
-| **A6.4** | Torque turns as force moves | The angular acceleration is the net torque over the moment of inertia, alpha = tau / I; under a constant torque the orientation is theta0 + omega0 t + 1/2 alpha t^2. A step turns the body by forward or symplectic Euler, declaring the 1/2 ∣alpha∣ dt^2 each leaves out on its orientation, or by velocity Verlet, exact under a constant torque. | `tier6_rotation.closed_form.angular_acceleration`, `tier6_rotation.closed_form.orientation_at`, `tier6_rotation.closed_form.angular_velocity_at`, `tier6_rotation.body.RigidBody.step`, `tier6_rotation.body.RigidBody.turn` |
-| **A6.5** | A rigid body turns in a plane | A rigid body is Tier 2's particle with a shape, an orientation and a spin; its orientation is a single angle, so it lives in a scene of two axes. Relaxed by re-opening 2: a body turning in three axes about a centre that stays put is a SpinningBody (A6.15 to A6.20). | `tier6_rotation.body.RigidBody`, `tier6_rotation.body.RigidBody.step` |
-| **A6.6** | A pull from far away acts where the mass is | A disc's or a box's mass is taken at its centre for a pull from far away; a dumbbell's at its two lumps, so that a pull that differs across it gives a torque. | `tier6_rotation.shapes.Disc.lumps`, `tier6_rotation.shapes.Box.lumps`, `tier6_rotation.shapes.Dumbbell.lumps`, `tier6_rotation.turning.pull` |
-| **A6.7** | Angular momentum and rotational energy | A body's angular momentum about its centre is I omega, and about a point P adds the orbital part (x - P) x m v; with no torque it is kept. Its rotational kinetic energy is 1/2 I omega^2. | `tier6_rotation.body.RigidBody.angular_momentum`, `tier6_rotation.body.RigidBody.rotational_kinetic_energy` |
-| **A6.8** | A pulled body turns by Verlet, its error estimated | A rigid body pulled by fixed masses is stepped by velocity Verlet in its place and its angle together; as at Tier 5, the error each step leaves out is estimated from a run at half the step and declared in the ranges of the place, the velocity, the angle and the spin. | `tier6_rotation.turning.Tumbling`, `tier6_rotation.turning.Tumbling.step` |
-| **A6.9** | A rigid body is a body with a mass and a shape, in a plane | A scene of two axes may hold rigid bodies: bodies with a mass, a shape, an angle and a spin. A new mass keeps the shape, and the moment of inertia follows it; a reset brings back the start angle, spin and torques. | `simulation.scene.Scene.add_rigid_body`, `simulation.scene.Scene.set_mass`, `simulation.scene.Scene.reset` |
-| **A6.10** | Torques by name | A rigid body's named torques act from when they are set until changed or ended, each step, beside its forces; their sum over the moment of inertia turns it. | `simulation.scene.Scene.set_torque`, `simulation.scene.Scene.torques`, `simulation.scene.Scene.step` |
-| **A6.11** | The turning is checked every step | A rigid body's angle and spin have a calculator of their own, in closed form under the torques in force, begun again at every change of torque and every edit by hand; after every step the simulated angle and spin must agree with it, or the step fails. Under the World a rigid body turns by the scene's integrator. | `simulation.scene.Scene._spin`, `simulation.scene.Scene._set_spin`, `simulation.scene.Scene._validate`, `simulation.scene.Scene.step`, `simulation.scene.Spin` |
-| **A6.12** | The turning is read | A rigid body's angle, spin, angular acceleration, moment of inertia, torques, angular momentum and rotational energy are read beside the calculator's angle and spin. | `simulation.scene.Scene.turning_of`, `simulation.readings.turning` |
-| **A6.13** | A frame that turns with a rigid body | Tier 6 re-opened: a frame riding a rigid body may turn with it, its axes at the body's angle θ, turning at ω with α the body's named torques over its moment of inertia. A body reads x' = Rᵀ (x - X), and its acceleration there by the product rule. The first two laws hold there once four forces are counted: the frame force -m Rᵀ A, the centrifugal m ω² x', the Coriolis -2 m ω k × v' and the Euler -m α k × x'. After every step, counted, the two computations must agree within their ranges, or the step fails. Only in a plane (A6.5). | `simulation.scene.Scene.set_frame`, `simulation.frames.observe`, `simulation.frames.check`, `simulation.frames._spin`, `tier6_rotation.frames.seen`, `tier6_rotation.frames.motion`, `tier6_rotation.frames.forces` |
-| **A6.14** | A rigid body passes a push across itself at once | Tier 6 re-opened at Tier 9: a force at one point of a rigid body moves and turns the whole body within the step it acts, its far side included, as if its speed of sound were infinite. A real body carries the push at its speed of sound c, crossing a length L in τ = L/c; Tier 9 bounds what this leaves out, (2/3) a τ² in place under a steady push and Δv τ after a blow, for a uniform bar (A9.14). The id A6.13 was taken by the turning frame, so the Tier 9 plan's A6.13 is registered as A6.14. | `tier6_rotation.body.RigidBody.apply_force_at`, `tier6_rotation.body.RigidBody.step` |
-| **A6.15** | An inertia tensor with three principal moments | Diagonal in the principal axes; no moment exceeds the sum of the other two; an ellipsoid's I₁ = m (b² + c²)/5. | `tier6_rotation.space.Ellipsoid`, `InertiaTensor` |
-| **A6.16** | Euler's equations in the body's frame | I ω̇ = τ − ω × (I ω); L = q (I ω) q*; E = ½ ω · I ω. | `tier6_rotation.space.euler_rates`, `SpinningBody` |
-| **A6.17** | An orientation is a unit quaternion | q̇ = ½ q (0, ω); each step checks that the squared length of q lies within 10⁻⁹ of 1 and divides q by its length. | `tier6_rotation.space.Quaternion`, `_rk4` |
-| **A6.18** | A body in space turns by Runge and Kutta, its error estimated | Order four in binary64; the error from a half-step run, × 16/15, plus a rounding allowance. | `tier6_rotation.space.SpinningBody.step` |
-| **A6.19** | A point mass turns a body with a shape by its gradient | MacCullagh's (3 G M / r⁵) r × (I r); an oblate planet from J₂ and H. | `tier6_rotation.space.gravity_gradient_torque`, `InertiaTensor.oblate` |
-| **A6.20** | The calculator of a body in space | The polhode's period by the arithmetic-geometric mean, the growth rate, a moon's swing, the averaged precession, each a proven range. | `tier6_rotation.closed_form_space` |
-| **A6.21** | A body turning in three axes is a system on the scene's clock | Sub-stepped to the scene's time, reset with it; a free body's L and E checked every step. | `simulation.bodies_in_space`, `Scene.add_body_in_space` |
+| A6.1 | The units of turning | An angle is a plain number in radians; an angular velocity is radians per second; a torque is a newton metre, the dimension of a joule; a moment of inertia is a kilogram square metre; an angular momentum a kilogram square metre per second. | `tier6_rotation.units` |
+| A6.2 | A shape gives a moment of inertia | A body's shape spreads its mass evenly: a disc's moment of inertia about its centre is 1/2 m r^2, a box's m (w^2 + h^2) / 12, a thin rod's m L^2 / 12, a dumbbell's m L^2 / 4. About a parallel axis at distance d it is I + m d^2. | `tier6_rotation.shapes.Disc.inertia`, `tier6_rotation.shapes.Box.inertia`, `tier6_rotation.shapes.Dumbbell.inertia`, `tier6_rotation.closed_form.parallel_axis`, `tier6_rotation.body.RigidBody.inertia` |
+| A6.3 | A torque is r cross F | A force applied at a point turns a body about its centre of mass with the torque r x F, r the point's offset from the centre: in a plane one number, positive counterclockwise. The same force also moves the centre as any force does. | `tier6_rotation.closed_form.torque`, `tier6_rotation.body.RigidBody.apply_torque`, `tier6_rotation.body.RigidBody.apply_force_at` |
+| A6.4 | Torque turns as force moves | The angular acceleration is the net torque over the moment of inertia, alpha = tau / I; under a constant torque the orientation is theta0 + omega0 t + 1/2 alpha t^2. A step turns the body by forward or symplectic Euler, declaring the 1/2 ∣alpha∣ dt^2 each leaves out on its orientation, or by velocity Verlet, exact under a constant torque. | `tier6_rotation.closed_form.angular_acceleration`, `tier6_rotation.closed_form.orientation_at`, `tier6_rotation.closed_form.angular_velocity_at`, `tier6_rotation.body.RigidBody.step`, `tier6_rotation.body.RigidBody.turn` |
+| A6.5 | A rigid body turns in a plane | A rigid body is Tier 2's particle with a shape, an orientation and a spin; its orientation is a single angle, so it lives in a scene of two axes. Relaxed by re-opening 2: a body turning in three axes about a centre that stays put is a SpinningBody (A6.15 to A6.20). | `tier6_rotation.body.RigidBody`, `tier6_rotation.body.RigidBody.step` |
+| A6.6 | A pull from far away acts where the mass is | A disc's or a box's mass is taken at its centre for a pull from far away; a dumbbell's at its two lumps, so that a pull that differs across it gives a torque. | `tier6_rotation.shapes.Disc.lumps`, `tier6_rotation.shapes.Box.lumps`, `tier6_rotation.shapes.Dumbbell.lumps`, `tier6_rotation.turning.pull` |
+| A6.7 | Angular momentum and rotational energy | A body's angular momentum about its centre is I omega, and about a point P adds the orbital part (x - P) x m v; with no torque it is kept. Its rotational kinetic energy is 1/2 I omega^2. | `tier6_rotation.body.RigidBody.angular_momentum`, `tier6_rotation.body.RigidBody.rotational_kinetic_energy` |
+| A6.8 | A pulled body turns by Verlet, its error estimated | A rigid body pulled by fixed masses is stepped by velocity Verlet in its place and its angle together; as at Tier 5, the error each step leaves out is estimated from a run at half the step and declared in the ranges of the place, the velocity, the angle and the spin. | `tier6_rotation.turning.Tumbling`, `tier6_rotation.turning.Tumbling.step` |
+| A6.9 | A rigid body is a body with a mass and a shape, in a plane | A scene of two axes may hold rigid bodies: bodies with a mass, a shape, an angle and a spin. A new mass keeps the shape, and the moment of inertia follows it; a reset brings back the start angle, spin and torques. | `simulation.scene.Scene.add_rigid_body`, `simulation.scene.Scene.set_mass`, `simulation.scene.Scene.reset` |
+| A6.10 | Torques by name | A rigid body's named torques act from when they are set until changed or ended, each step, beside its forces; their sum over the moment of inertia turns it. | `simulation.scene.Scene.set_torque`, `simulation.scene.Scene.torques`, `simulation.scene.Scene.step` |
+| A6.11 | The turning is checked every step | A rigid body's angle and spin have a calculator of their own, in closed form under the torques in force, begun again at every change of torque and every edit by hand; after every step the simulated angle and spin must agree with it, or the step fails. Under the World a rigid body turns by the scene's integrator. | `simulation.scene.Scene._spin`, `simulation.scene.Scene._set_spin`, `simulation.scene.Scene._validate`, `simulation.scene.Scene.step`, `simulation.scene.Spin` |
+| A6.12 | The turning is read | A rigid body's angle, spin, angular acceleration, moment of inertia, torques, angular momentum and rotational energy are read beside the calculator's angle and spin. | `simulation.scene.Scene.turning_of`, `simulation.readings.turning` |
+| A6.13 | A frame that turns with a rigid body | Tier 6 re-opened: a frame riding a rigid body may turn with it, its axes at the body's angle θ, turning at ω with α the body's named torques over its moment of inertia. A body reads x' = Rᵀ (x - X), and its acceleration there by the product rule. The first two laws hold there once four forces are counted: the frame force -m Rᵀ A, the centrifugal m ω² x', the Coriolis -2 m ω k × v' and the Euler -m α k × x'. After every step, counted, the two computations must agree within their ranges, or the step fails. Only in a plane (A6.5). | `simulation.scene.Scene.set_frame`, `simulation.frames.observe`, `simulation.frames.check`, `simulation.frames._spin`, `tier6_rotation.frames.seen`, `tier6_rotation.frames.motion`, `tier6_rotation.frames.forces` |
+| A6.14 | A rigid body passes a push across itself at once | Tier 6 re-opened at Tier 9: a force at one point of a rigid body moves and turns the whole body within the step it acts, its far side included, as if its speed of sound were infinite. A real body carries the push at its speed of sound c, crossing a length L in τ = L/c; Tier 9 bounds what this leaves out, (2/3) a τ² in place under a steady push and Δv τ after a blow, for a uniform bar (A9.14). The id A6.13 was taken by the turning frame, so the Tier 9 plan's A6.13 is registered as A6.14. | `tier6_rotation.body.RigidBody.apply_force_at`, `tier6_rotation.body.RigidBody.step` |
+| A6.15 | An inertia tensor with three principal moments | Diagonal in the principal axes; no moment exceeds the sum of the other two; an ellipsoid's I₁ = m (b² + c²)/5. | `tier6_rotation.space.Ellipsoid`, `InertiaTensor` |
+| A6.16 | Euler's equations in the body's frame | I ω̇ = τ − ω × (I ω); L = q (I ω) q*; E = ½ ω · I ω. | `tier6_rotation.space.euler_rates`, `SpinningBody` |
+| A6.17 | An orientation is a unit quaternion | q̇ = ½ q (0, ω); each step checks that the squared length of q lies within 10⁻⁹ of 1 and divides q by its length. | `tier6_rotation.space.Quaternion`, `_rk4` |
+| A6.18 | A body in space turns by Runge and Kutta, its error estimated | Order four in binary64; the error from a half-step run, × 16/15, plus a rounding allowance. | `tier6_rotation.space.SpinningBody.step` |
+| A6.19 | A point mass turns a body with a shape by its gradient | MacCullagh's (3 G M / r⁵) r × (I r); an oblate planet from J₂ and H. | `tier6_rotation.space.gravity_gradient_torque`, `InertiaTensor.oblate` |
+| A6.20 | The calculator of a body in space | The polhode's period by the arithmetic-geometric mean, the growth rate, a moon's swing, the averaged precession, each a proven range. | `tier6_rotation.closed_form_space` |
+| A6.21 | A body turning in three axes is a system on the scene's clock | Sub-stepped to the scene's time, reset with it; a free body's L and E checked every step. | `simulation.bodies_in_space`, `Scene.add_body_in_space` |
 
 ## Measured and logged
 
@@ -208,9 +236,9 @@ Every assumption is stated in code, with the code that enforces it, which cites 
 
 ## Departures from the spec
 
-1. **A dumbbell besides the circle and the box.** The spec names `Circle(radius)` and `Box(width, height)`. Tier 5's trigger is an asteroid of two lumps, so a dumbbell is the shape that answers it; a circle here is a disc, its mass spread over it.
-2. **The pivoted rod at release only.** The spec's acceptance scenario checks α at release against τ = I α about the rod's end. Tier 6 computes that instant with the parallel-axis theorem; holding the end in place through the swing is a constraint, Tier 8's.
-3. **Shapes replace no placeholder yet.** The spec suggests replacing Tier 4's radius check with shape-aware geometry here, to prepare Tier 7. Contact between shapes is Tier 7's, and nothing in Tier 6 needs it; the radius stays Tier 4's.
+1. A dumbbell besides the circle and the box. The spec names `Circle(radius)` and `Box(width, height)`. Tier 5's trigger is an asteroid of two lumps, so a dumbbell is the shape that answers it; a circle here is a disc, its mass spread over it.
+2. The pivoted rod at release only. The spec's acceptance scenario checks α at release against τ = I α about the rod's end. Tier 6 computes that instant with the parallel-axis theorem; holding the end in place through the swing is a constraint, Tier 8's.
+3. Shapes replace no placeholder yet. The spec suggests replacing Tier 4's radius check with shape-aware geometry here, to prepare Tier 7. Contact between shapes is Tier 7's, and nothing in Tier 6 needs it; the radius stays Tier 4's.
 
 ## The trigger to leave
 
@@ -240,5 +268,5 @@ Every assumption is stated in code, with the code that enforces it, which cites 
 
 Tier 6 was closed. Each change made to it since is logged here, in a commit of its own.
 
-1. **A frame that turns (2026-10-06, Newton's laws made explicit).** Tier 2's frames ride a body with their axes parallel to the scene's (A2.20); a frame turning with a ride was out of reach, and the centrifugal, Coriolis and Euler forces had no derivation in the code. A6.13 adds `engine/tier6_rotation/frames.py` (`seen`, `motion` by the product rule, `forces`), `Scene.set_frame(rider, turning=True)`, the turning rows of `simulation/frames.py` and its check, and the "turning with it" box of the Frame tab. Presets: [A ball across a merry-go-round](preset:BALL_ACROSS_A_MERRY_GO_ROUND), [Foucault's pendulum on the turning Earth](preset:FOUCAULT_PENDULUM_AT_BLUMENAU).
-2. **A body turning in three axes (2026-10-08, the historical presets, B4).** The spec's "3D rotation stays out until a 3D scenario is written" is met by Toutatis and the precession of the equinoxes; the failing test was the racket's flip (`tests/test_tier6_space.py`). A6.15 to A6.21 add `engine/tier6_rotation/space.py`, `closed_form_space.py`, `simulation/bodies_in_space.py` and the presets of `tier6_3d.py`. A6.5's statement and its refusal now name `SpinningBody`. See *Re-opening 2: a body turning in three axes*.
+1. A frame that turns (2026-10-06, Newton's laws made explicit). Tier 2's frames ride a body with their axes parallel to the scene's (A2.20); a frame turning with a ride was out of reach, and the centrifugal, Coriolis and Euler forces had no derivation in the code. A6.13 adds `engine/tier6_rotation/frames.py` (`seen`, `motion` by the product rule, `forces`), `Scene.set_frame(rider, turning=True)`, the turning rows of `simulation/frames.py` and its check, and the "turning with it" box of the Frame tab. Presets: [A ball across a merry-go-round](preset:BALL_ACROSS_A_MERRY_GO_ROUND), [Foucault's pendulum on the turning Earth](preset:FOUCAULT_PENDULUM_AT_BLUMENAU).
+2. A body turning in three axes (2026-10-08, the historical presets, B4). The spec's "3D rotation stays out until a 3D scenario is written" is met by Toutatis and the precession of the equinoxes; the failing test was the racket's flip (`tests/test_tier6_space.py`). A6.15 to A6.21 add `engine/tier6_rotation/space.py`, `closed_form_space.py`, `simulation/bodies_in_space.py` and the presets of `tier6_3d.py`. A6.5's statement and its refusal now name `SpinningBody`. See *Re-opening 2: a body turning in three axes*.
