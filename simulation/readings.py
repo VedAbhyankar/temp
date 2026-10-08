@@ -17,6 +17,7 @@ is one body's motion seen from another.
 import csv
 import io
 import linecache
+from bisect import bisect_left
 import re
 
 from engine.tier0_kinematics_scalar.assumptions import ASSUMPTIONS as TIER0_ENGINE
@@ -137,6 +138,15 @@ def watch_label(scene, watch):
     else:
         symbol = "v" if axis is None else f"v_{axis}"
     return f"{first} reaches {symbol} = {watch.target.value:g} {watch.target.dimension}"
+
+
+def stop_moment(scene):
+    """The moment in seconds the scene is set to stop at, for a time axis that spans the run;
+    None when it stops at a watch or has no stop."""
+    stop = scene.stop
+    if stop is None or isinstance(stop, Watch):
+        return None
+    return stop.value
 
 
 def stop_label(scene):
@@ -260,7 +270,7 @@ def snapshot(scene):
                 },
                 "energy": energy(scene, obj.id),
                 "pulled": scene.pulled(obj.id),  # a charge's or a pull's: energy is the system's
-                "momentum": figure(momenta.of(obj.mass, reading.v)),
+                "momentum": figure(momenta.of(obj.mass, reading.v, scene.rule("A2.2"))),  # A2.2
                 "turning_left_out": _figure_or_none(scene.turning_left_out(obj.id)),  # A5.27
             }
             if obj.radius is not None:
@@ -465,6 +475,47 @@ def history_csv(scene):
                         row += [repr(component.value), repr(component.radius)]
             writer.writerow(row)
     return out.getvalue()
+
+
+def displacement(scene, object_id, since=0.0):
+    """A body's displacement since a chosen start, for the vector views: the change of its
+    place from the sample at `since` seconds (the first sample at or after it) to now,
+    Δr = r - r_start, by the engine's vector subtraction (A1.1), so its ranges add. It needs
+    no origin: it is the same from any. {"since": the moment of the start sample, "start":
+    the place then, "vector": Δr}, each a figure. None on a line, where Tier 0 has no vector."""
+    trace = scene.trace(object_id)
+    if trace.axes == 1 or not trace.time:
+        return None
+    first = bisect_left(trace.time, since - 1e-12)
+    i = min(first, len(trace.time) - 1)
+    start = _recorded(trace, "x", METRE, i)
+    return {
+        "since": figure(Quantity(trace.time[i], SECOND, trace.time_radius[i])),
+        "start": figure(start),
+        "vector": figure(scene.reading(object_id).x - start),
+    }
+
+
+def track(scene, object_id, most=1500):
+    """A body's recorded track as plain data, for the graphs beside the path: {"id",
+    "name", "color", "axes", "time": [s], "places": [[m per sample] per axis], "radii":
+    [[m per sample] per axis]}, every sample or, past `most` of them, an even selection that
+    keeps the first and the last. The same samples the path is drawn from (A1.18)."""
+    obj, trace = scene.get_object(object_id), scene.trace(object_id)
+    count = len(trace.time)
+    stride = max(1, -(-count // most))
+    kept = list(range(0, count, stride))
+    if count and kept[-1] != count - 1:
+        kept.append(count - 1)
+    return {
+        "id": obj.id,
+        "name": obj.name,
+        "color": obj.color,
+        "axes": trace.axes,
+        "time": [trace.time[i] for i in kept],
+        "places": [[trace.column("x", axis)[i] for i in kept] for axis in range(trace.axes)],
+        "radii": [[trace.radii("x", axis)[i] for i in kept] for axis in range(trace.axes)],
+    }
 
 
 def relative(scene, of, seen_from):
@@ -726,7 +777,7 @@ def energy(scene, object_id):
     if obj.mass is None:
         return None
     reading = scene.reading(object_id)
-    kinetic = energies.kinetic(obj.mass, reading.v)
+    kinetic = energies.kinetic(obj.mass, reading.v, scene.rule("A2.2"))  # A2.2, as bent
     potential = scene.field_potential(object_id, reading.x)  # A3.8, A5.27
     mechanical = kinetic if potential is None else kinetic + potential
     if scene.pulled(object_id):  # A5.10: the pairs' energy is the system's, read by system()
@@ -781,7 +832,7 @@ def energy_history(scene, object_id):
     for i, time in enumerate(trace.time):
         x = _recorded(trace, "x", METRE, i)
         v = _recorded(trace, "v", METRE_PER_SECOND, i)
-        kinetic = energies.kinetic(obj.mass, v)
+        kinetic = energies.kinetic(obj.mass, v, scene.rule("A2.2"))  # A2.2, as bent
         potential = scene.field_potential(object_id, x)  # A3.8, A5.27
         mechanical = kinetic if potential is None else kinetic + potential
         rows.append(
@@ -807,6 +858,7 @@ def work_done(scene, object_id):
         raise ValueError(f"{obj.name} has no mass: no force does work on it")
     if scene.pulled(object_id):
         raise ValueError("gravitation's work is not counted stretch by stretch: read system_energy")
+    signs = scene.rule("A2.2")  # A2.2, as the universe has it
     trace, phases = scene.trace(object_id), obj.phases
     first = max(
         (k for k, phase in enumerate(phases) if phase.cause in RESTARTS), default=0
@@ -832,8 +884,8 @@ def work_done(scene, object_id):
             done = (phase.planet.potential_at(first, metric=metric)
                     - phase.planet.potential_at(last, metric=metric)) * obj.mass  # fmt: skip
             pulled = dynamics.weight(
-                obj.mass, phase.planet.field_at(phase.pulled_at, metric=metric)
-            )
+                obj.mass, phase.planet.field_at(phase.pulled_at, metric=metric), signs
+            )  # A2.2, as the universe has it
             rest = phase.weight - pulled  # a uniform field beside it, constant over the stretch
             done = done + energies.work(rest, displacement)
             by_weight = done if by_weight is None else by_weight + done
@@ -841,8 +893,8 @@ def work_done(scene, object_id):
             done = energies.work(phase.weight, displacement)
             by_weight = done if by_weight is None else by_weight + done
         start = end + 1
-    before = energies.kinetic(obj.mass, _recorded(trace, "v", METRE_PER_SECOND, samples[0]))
-    after = energies.kinetic(obj.mass, _recorded(trace, "v", METRE_PER_SECOND, samples[-1]))
+    before = energies.kinetic(obj.mass, _recorded(trace, "v", METRE_PER_SECOND, samples[0]), signs)
+    after = energies.kinetic(obj.mass, _recorded(trace, "v", METRE_PER_SECOND, samples[-1]), signs)
     change = after - before
     total = None
     for done in list(by_force.values()) + ([] if by_weight is None else [by_weight]):
@@ -916,7 +968,7 @@ def _system_energies(scene, masses, positions, velocities):
     scene's metric (A5.10, A5.15)."""
     kinetic = None
     for mass, v in zip(masses, velocities):
-        k = energies.kinetic(mass, v)
+        k = energies.kinetic(mass, v, scene.rule("A2.2"))  # A2.2, as the universe has it
         kinetic = k if kinetic is None else kinetic + k
     if not (scene.acting_fields() or scene.springs() or scene.contact_springs() or scene.charges()):
         return kinetic, None, kinetic  # A9.18, A11.3: springs and charges hold energy too
@@ -993,7 +1045,9 @@ def system(scene):
         start_v = [since["v"].get(o.id, v) for o, v in zip(bodies, start_v)]
         start_omega |= since["omega"]
     momentum_now = scene.total_momentum()
-    momentum_start = momenta.total_momentum(list(zip(masses, start_v)))
+    momentum_start = momenta.total_momentum(
+        list(zip(masses, start_v)), scene.rule("A2.2")
+    )  # A2.2, as the universe has it
     found = {
         "since": figure(since["time"] if since else 0.0 * SECOND),
         "since_reason": since["reason"] if since else None,
@@ -1823,6 +1877,20 @@ def moving_fields(scene):
         "probes": probes,
         "charges": sorted(space.charges),
     }
+
+
+def layer_reflection(scene):
+    """Each absorbing grid's measured reflection (A11.41): the share of a pulse's energy its
+    layer returns to the interior, its range from rounding, the pulse's width in cells, and
+    whether it lies within the target of 1%; None for a scene without an absorbing grid. The
+    first reading of a layer runs two grids for seconds to minutes, then is kept."""
+    space = scene.moving_fields
+    rows = []
+    for name in space.grids:
+        found = space.layer_reading(name)
+        if found is not None:
+            rows.append(dict(found, grid=name))
+    return rows or None
 
 
 def grid_names(scene):

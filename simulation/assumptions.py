@@ -501,7 +501,8 @@ TIER2_ASSUMPTIONS = (
         "The third law may be turned off",
         "A scene may turn Newton's third law off for pushes between two bodies, before a run: "
         "a push set as a pair then acts on its first body alone, its reaction never made, a "
-        "scheduled reaction included. Collisions, contacts and gravitation keep their pairs. "
+        "scheduled reaction included. Collisions, contacts and gravitation keep their pairs; "
+        "the bend of A4.3 reaches a collision's and a contact point's. "
         "The step's check applies the bent law: a push carries no reaction on its second body, "
         "or the step fails. The environment no longer promises momentum, energy or angular "
         "momentum for the pair, and the Laws table says why: the two bodies' total momentum "
@@ -1098,11 +1099,15 @@ TIER7_ASSUMPTIONS = (
         "moving bodies' momentum, angular momentum about the origin and kinetic energy before "
         "and after. An island of moving bodies alone must keep its momentum and angular "
         "momentum, and its kinetic energy where every pair has e = 1, or the step fails; a "
-        "static body's push changes the first two legitimately.",
+        "static body's push changes the first two legitimately. Where a scene's universe bends "
+        "A4.3 (A0.43) and two moving bodies touch, no law is promised, and the island's "
+        "momentum must change by (1 - λ) Σ j n, the impulses' imbalance, or the step fails.",
         [f"{_CONTACT}.Contact", f"{_CONTACT}._checked", "simulation.readings.contact_rows"],
         [
             f"{_TOUCH}test_two_discs_meeting_off_centre_keep_the_islands_momentum_angular"
-            "_momentum_and_energy"
+            "_momentum_and_energy",
+            "tests/test_simulation_universe.py::test_a4_3_bent_reaches_tier_7s_contact_points"
+            "_between_moving_shapes_and_not_a_static_floor",
         ],
     ),
     Assumption(
@@ -1408,6 +1413,16 @@ TIER13B_ASSUMPTIONS = (
         "proper acceleration, what an accelerometer it carries shows.",
         [f"{_SCENE}.add_object", "engine.tier13b_relativity.dynamics.RelativisticParticle.apply_force"],
         [f"{_RSCENE}test_a_slower_light_makes_a_cyclist_shorter_and_her_watch_slow"],
+    ),  # fmt: skip
+    Assumption(
+        "A13.29",
+        "A clock's rate is set by its speed alone",
+        "In a relativistic scene a clock runs at dτ/dt = 1/γ; its height in a planet's "
+        "potential, which makes it faster by G M (1/r_ref - 1/r)/c^2, is left out and declared "
+        "by gravity_left_out, valid while G M/(r c^2) is small.",
+        [f"{_REL}.gravity_left_out", f"{_REL}.RelativisticPhase.proper_time"],
+        ["tests/test_tier13b_presets.py::test_a_gps_clock_falls_seven_microseconds_a_day_behind"
+         "_and_its_height_is_named_as_left_out"],
     ),  # fmt: skip
 )
 
