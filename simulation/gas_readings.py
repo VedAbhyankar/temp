@@ -312,7 +312,7 @@ def report_lines(scene):
             after = (f"; proofs lost after {lost[len(lost) // 2]} meetings (median), "
                      f"{lost[0]} to {lost[-1]}") if lost else ""  # fmt: skip
             lines.append(f"    back at {turn['returns at'] * 1e12:.6g} ps: miss {back['rms']:.3g} "
-                         f"diameters rms, {back['largest']:.3g} largest; {back['held']} discs "
+                         f"diameters rms, {back['largest']:.3g} largest; {back['held']} disc{'' if back['held'] == 1 else 's'} "
                          f"proven back at their start, {100 * back['proven']:.0f}% proven"
                          f"{after}")  # fmt: skip
         found = pressure(scene, gas.name)
