@@ -26,6 +26,8 @@ A spring F = −k x − c x³ with k = 100 N/m and c = 10⁴ N/m³ shows the lim
 
 What breaks without it. With k below zero the balance is a maximum, and a body nudged off it leaves as cosh √(|k|/m) t. In a universe that allows it ([Springs that push away](preset:NEGATIVE_STIFFNESS)) a 1 kg block on −100 N/m nudged 1 mm is 74.2099 mm out at 0.5 s, its energy kept at −5 × 10⁻⁵ J the whole way. Matter that holds a shape sits at minima of its energy, so its springs pull back.
 
+A negative mass on a positive spring has the same k / m below zero. In [A negative mass on a spring runs away](preset:NEGATIVE_MASS_ON_A_SPRING), a universe that bends A2.2, a −1 kg block on 100 N/m let go 1 mm out runs away as 1 mm cosh 10t, 74.2 mm by 0.5 s, its kinetic energy −0.275 J beside the spring's +0.275 J, the sum kept at 5 × 10⁻⁵ J. ω₀ = √(k / m) has no real value, so the scene gives it no calculator.
+
 ### The spring
 
 A 1 kg block hung from a 100 N/m spring in the Earth's pull rests where the spring's pull meets its weight. Pulled 0.1 m below that place and let go, it swings about it as x = −0.1 cos ωt m, with ω = √(k/m) = 10 rad/s and a period 2π/ω = 0.62832 s: the weight moves the centre of the swing and leaves its period as it was, since a constant force shifts the minimum of ½ k x² − m g x and leaves its curvature alone. [A block bounces on a spring](preset:SPRING_AND_MASS) runs it beside its closed form, checked every step (A9.25).

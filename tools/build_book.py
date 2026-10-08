@@ -248,6 +248,16 @@ def figure_svg(name):
     return getattr(importlib.import_module(f"book_figures.{module}"), function)()
 
 
+VIEW_WIDTH = re.compile(r'<svg\b[^>]*?\bviewBox="[-0-9.]+ [-0-9.]+ ([0-9.]+) ')
+
+
+def _view_width(drawing):
+    """The drawing's width in its own units, as a style the stylesheet reads (--vb): on a
+    phone it sizes the labels and the least width a drawing is shown at."""
+    found = VIEW_WIDTH.search(drawing)
+    return f' style="--vb:{float(found.group(1)):g}"' if found else ""
+
+
 def assumption_rows():
     """{assumption id: tier} for every row of every lesson's assumptions table."""
     rows = {}
@@ -399,7 +409,8 @@ class Document:
     def _panel(self, directive):
         kind, _, name = directive[2:-2].partition(":")
         if kind == "svg":
-            return f'<div class="panel">{figure_svg(name)}</div>'
+            drawing = figure_svg(name)
+            return f'<div class="panel"{_view_width(drawing)}>{drawing}</div>'
         if kind == "applet":
             module = name.partition(".")[0]
             if not MODULE.fullmatch(module) or name not in defined_applets(module):
@@ -780,6 +791,14 @@ def _contents(document):
     return '<ol class="toc">' + "".join(rows) + "</ol>"
 
 
+# On a narrow screen the sidebar sits above the text, and its chapter contents would fill the
+# first screen; they start folded there (a reader opens them) and stay open beside the text.
+FOLD_SIDEBAR = (
+    '<script>if (matchMedia("(max-width: 1099px)").matches) '
+    'for (const box of document.querySelectorAll("nav.sidebar details")) box.open = false;</script>\n'
+)
+
+
 # A closed "In the simulation" block opens when a link (an index entry, a preset link) points
 # into it, and for printing, whatever the style sheet's ::details-content does.
 REVEAL_SIM = """<script>
@@ -812,11 +831,11 @@ def _scripts(document, body=""):
 
 def _scripts_for(document):
     if not document.modules:
-        return ""
+        return FOLD_SIDEBAR
     sources = ["../guide/quantity.js"]
     sources += [f"port/{path.name}" for path in sorted(PORTS.glob("*.js"))]
     sources += ["applets/kit.js"] + [f"applets/{m}.js" for m in sorted(document.modules)]
-    return "".join(f'<script src="{source}"></script>\n' for source in sources)
+    return FOLD_SIDEBAR + "".join(f'<script src="{source}"></script>\n' for source in sources)
 
 
 def document_page(plan, entry, document, body):
