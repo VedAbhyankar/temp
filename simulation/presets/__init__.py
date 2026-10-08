@@ -24,6 +24,7 @@ from simulation.presets.tier7 import TIER7_PRESETS
 from simulation.presets.tier10 import TIER10_PRESETS
 from simulation.presets.tier8 import TIER8_PRESETS
 from simulation.presets.tier11a import TIER11A_PRESETS
+from simulation.presets.tier11a_history import TIER11A_HISTORY_PRESETS
 from simulation.presets.tier12_bent import TIER12_BENT_PRESETS
 from simulation.presets.tier12_brownian import TIER12_BROWNIAN_PRESETS
 from simulation.presets.tier12_transport import TIER12_TRANSPORT_PRESETS
@@ -63,6 +64,7 @@ ALL = (
     + TIER7_PRESETS
     + TIER8_PRESETS
     + TIER11A_PRESETS
+    + TIER11A_HISTORY_PRESETS
     + TIER9_PRESETS
     + TIER11C_PRESETS
     + TIER11C_LOOK_BACK_PRESETS
