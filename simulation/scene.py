@@ -875,8 +875,9 @@ class Scene(
                 "a relativistic scene builds a long body from separate pieces (A13.14)"
             )
         obj = self.add_body(name, x, v, mass, color=color)
-        obj.particle = RigidBody(x, v, mass, shape, orientation, omega,
-                                 self.rule("A2.2"))  # A2.2, as the universe has it
+        obj.particle = RigidBody(
+            x, v, mass, shape, orientation, omega, self.rule("A2.2")
+        )  # A2.2, as the universe has it
         obj.shape = shape
         obj.start_spin = (obj.particle.orientation, obj.particle.omega)
         obj.spins = [self._spin(obj, *obj.start_spin, "start")]
@@ -1994,7 +1995,8 @@ class Scene(
         {"share": the latest step's remainder over its margin, "worst": the largest since the
         estimate began, "limit": REMAINDER_SHARE; "turn", "worst_turn", "turn_limit": the
         step's turn h kappa read the same way against TURN_LIMIT (A5.31), "turn_passed" the
-        latest step's own flag and "steps_past_turn" the steps so flagged; "left_at": the moment
+        latest step's own flag, "steps_past_turn" the steps so flagged and "unproven" why the
+        latest step's orbit lies outside the turn's proof, or None; "left_at": the moment
         either first passed its limit, from which the ranges are no longer trustworthy, or
         None; "left_by": "turn" or "remainder"; "steps_since": the World's steps since its
         estimate began, and "left_step": the step it passed at}.
@@ -2015,6 +2017,7 @@ class Scene(
             "turn_limit": stepping.TURN_LIMIT,
             "turn_passed": world.turn_passed,
             "steps_past_turn": world.steps_past_turn,
+            "unproven": world.unproven,
             "left_by": world.left_by,
             "left_at": left_at,
             "steps_since": world.steps,
@@ -3031,7 +3034,11 @@ class Scene(
             if other is not obj and self._acts_on("gravitation", other):
                 try:
                     found[other.id] = field.pair_force(
-                        obj.mass, here, other.mass, other.particle.x.nominal(), self.metric,
+                        obj.mass,
+                        here,
+                        other.mass,
+                        other.particle.x.nominal(),
+                        self.metric,
                         other.gm,
                     )  # A5.43: the other's G M where given
                 except IndeterminateError:  # A5.17: no force where the law has no slope
@@ -3052,7 +3059,11 @@ class Scene(
             if other is not obj and self._acts_on("gravitation", other):
                 try:
                     field.pair_force(
-                        obj.mass, here, other.mass, other.particle.x.nominal(), self.metric,
+                        obj.mass,
+                        here,
+                        other.mass,
+                        other.particle.x.nominal(),
+                        self.metric,
                         other.gm,
                     )  # A5.43: the other's G M where given
                 except IndeterminateError as reason:

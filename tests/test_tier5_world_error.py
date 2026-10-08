@@ -10,8 +10,11 @@ arithmetic: its own error, about 1e-48 of each number, is far below every bound.
 """
 
 import decimal as decimals
+import importlib.util
 import itertools
 import math
+import random
+from pathlib import Path
 
 import pytest
 
@@ -461,19 +464,24 @@ def test_the_turn_flags_the_close_passes_the_remainder_does_not_see(
 
 def test_each_step_whose_turn_passes_the_limit_carries_its_own_flag():
     # A5.31: Verlet on the ellipse of eccentricity 0.95 at 200 steps a period. Each step's
-    # flag reads its own turn against TURN_LIMIT; the World's record keeps the first, step 1,
-    # and counts every step past the limit. The first step throws the run out past the
-    # centre at 16 m/s, and its turns read 3.92, 2.18, 1.03, 0.67, 0.50 and 0.40 at steps 1
-    # to 6, the crossing rate |v| / r falling as it leaves; from step 7 (0.33) each is under
-    # 0.379. On the circle at 200 steps no step passes.
+    # flag reads its own turn against TURN_LIMIT, strictly, and its orbit against the proof's;
+    # the World's record keeps the first, step 1, and counts every step flagged. The first step
+    # throws the run out past the centre at 16 m/s: its turns read 3.92, 2.18, 1.03, 0.67, 0.50
+    # and 0.40 at steps 1 to 6 and 0.33 at step 7, the crossing rate |v| / r falling as it
+    # leaves, and from step 2 its orbit is unbound (1/a = -6.58 /m), outside the proof, so every
+    # step is flagged. On the circle at 200 steps no step is.
     world, _, dt = ellipse_world("velocity verlet", 0.95, 200)
-    passed = []
+    passed, turns = [], []
     for _ in range(200):
         world.step(dt)
-        assert world.turn_passed == (world.turn > integrators.TURN_LIMIT)
+        assert world.turn_passed == (
+            world.turn >= integrators.TURN_LIMIT or world.unproven is not None
+        )
         passed.append(world.turn_passed)
+        turns.append(world.turn)
     assert passed[0] and world.estimate_left == 1 and world.left_by == "turn"
-    assert world.steps_past_turn == sum(passed) == 6
+    assert [t >= integrators.TURN_LIMIT for t in turns[:7]] == [True] * 6 + [False]
+    assert "unbound" in world.unproven and world.steps_past_turn == sum(passed) == 200
     circle, _, dt = ellipse_world("velocity verlet", 0.0, 200)
     for _ in range(200):
         circle.step(dt)
@@ -494,3 +502,103 @@ def test_the_flag_rises_at_or_before_every_miss_on_the_ellipses(method, eccentri
         missed, left = miss_and_flag(method, eccentricity, steps, to_flag=True)
         if missed is not None:
             assert left is not None and left <= missed, (steps, missed, left)
+
+
+def turn_radius_tool():
+    """tools/turn_radius.py, loaded by its path: tools/ is not a package."""
+    path = Path(__file__).resolve().parent.parent / "tools" / "turn_radius.py"
+    spec = importlib.util.spec_from_file_location("turn_radius", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_the_turn_bound_is_proven_on_every_served_ellipse_and_the_limit_sits_under_half_of_it():
+    # A5.31: tools/turn_radius.py covers e in [0, 1] and E in [0, pi], less the corner
+    # e > 1 - 1e-8, E < 0.001, with boxes worked in outward-rounded interval arithmetic: every
+    # box clears kappa rho >= 0.7591, 70 795 of them. TURN_LIMIT = 0.379 sits 0.00055 under half
+    # of it, 0.37955; the corner the World refuses holds the one the proof leaves out. 0.7592
+    # cannot be proven: kappa rho falls to 0.75913 as e -> 1 at E = 2.419.
+    tool = turn_radius_tool()
+    boxes, _, least = tool.prove()
+    assert boxes == tool.RUN_RECORD["boxes"] == 70795 and least >= tool.BOUND == 0.7591
+    assert integrators.TURN_LIMIT < tool.BOUND / 2.0
+    assert integrators.REFUSED_ECCENTRICITY <= tool.E_MAX
+    assert integrators.REFUSED_ANOMALY >= tool.E_CUT
+    with pytest.raises(ArithmeticError):
+        tool.prove(bound=0.7592)
+
+
+def test_the_box_bound_lies_under_every_place_of_its_box():
+    # A5.31: on 2000 boxes drawn at random, of widths 1e-5 to 0.1 in e and 1e-3 to 1 in E,
+    # each box's bound is under kappa rho read in floats at its corners and 50 places inside.
+    tool, draw = turn_radius_tool(), random.Random(5)
+    for _ in range(2000):
+        e1 = draw.random()
+        e2 = min(1.0, e1 + draw.choice([0.1, 1e-2, 1e-3, 1e-5]) * draw.random())
+        a1 = draw.uniform(0.001, math.pi)
+        a2 = min(math.pi, a1 + draw.choice([1.0, 0.1, 1e-3]) * draw.random())
+        places = [(draw.uniform(e1, e2), draw.uniform(a1, a2)) for _ in range(50)]
+        places += [(e, a) for e in (e1, e2) for a in (a1, a2)]
+        assert tool.box_low(e1, e2, a1, a2) <= min(kappa_rho(e, a) for e, a in places)
+
+
+def kappa_rho(e, anomaly):
+    """kappa rho in floats at eccentric anomaly `anomaly` of the ellipse e (tools/turn_radius)."""
+    s = math.inf if e == 0.0 else math.acosh(1.0 / e) - math.sqrt(1.0 - e * e)
+    r = 1.0 - e * math.cos(anomaly)
+    rate = e * math.sin(anomaly) / r
+    kappa = max(r**-1.5, math.sqrt(max(0.0, 2.0 / r - 1.0 + 3.0 * rate * rate)) / r)
+    return kappa * math.hypot(anomaly - e * math.sin(anomaly), s)
+
+
+def test_a_step_is_flagged_at_the_limit_itself():
+    # A5.31: the check is strict. A World whose limit is set to the turn its first step takes,
+    # on the ellipse of eccentricity 0.5 at 400 steps a period, flags that step.
+    world, _, dt = ellipse_world("velocity verlet", 0.5, 400)
+    world.step(dt)
+    assert not world.turn_passed
+    again, _, dt = ellipse_world("velocity verlet", 0.5, 400)
+    limit = integrators.TURN_LIMIT
+    try:
+        integrators.TURN_LIMIT = world.turn
+        again.step(dt)
+    finally:
+        integrators.TURN_LIMIT = limit
+    assert again.turn == world.turn and again.turn_passed and again.estimate_left == 1
+
+
+@pytest.mark.parametrize(
+    "speed_factor, refused",
+    [(1.5, "unbound"), (1.0, None), (0.0, None)],
+    ids=["hyperbola", "circle", "radial fall from rest"],
+)
+def test_an_orbit_outside_the_proof_is_refused_from_its_first_step(speed_factor, refused):
+    # A5.31: a body 10 m from 1e12 kg held still, across the line at 1.5 times the circular
+    # speed (e = 1.25, unbound), at the circular speed, and at rest (a radial fall, e = 1, at
+    # its apoapsis, E = pi, inside the proof). Only the hyperbola is refused.
+    start = decimal("10", METRE)
+    speed = gravity.circular_speed(CENTRE_MASS, start) * speed_factor
+    moon = Particle(x=Vector2(start, 0.0 * METRE), v=Vector2(0.0 * MS, speed),
+                    mass=decimal("1", KILOGRAM))  # fmt: skip
+    world = integrators.World([moon], integrators.fixed_masses([(CENTRE_MASS, ORIGIN)]),
+                              "velocity verlet")  # fmt: skip
+    world.step(decimal("0.01", SECOND))
+    if refused is None:
+        assert world.unproven is None and not world.turn_passed
+    else:
+        assert refused in world.unproven and world.turn_passed and world.left_by == "turn"
+
+
+def test_a_near_radial_orbit_near_its_collision_is_refused():
+    # A5.31: a radial orbit (e = 1) of semi-major axis 5 m about 1e12 kg held still. At rest
+    # 10 m out it is at its apoapsis, E = pi, inside the proof. Falling inward 5e-6 m from the
+    # centre at sqrt(G M (2 / r - 1 / a)), 1 - cos E = r / a = 1e-6 and E = 0.0014 rad, under
+    # REFUSED_ANOMALY = 0.002: refused.
+    law, one = integrators.fixed_masses([(CENTRE_MASS, ORIGIN)]), [decimal("1", KILOGRAM)]
+    still = [Vector2(0.0 * MS, 0.0 * MS)]
+    assert integrators.unproven_orbit(law, one, [Vector2(10.0 * METRE, 0.0 * METRE)], still) is None
+    gm, r = G.value * CENTRE_MASS.value, 5e-6
+    falling = [Vector2(Quantity(-math.sqrt(gm * (2.0 / r - 1.0 / 5.0)), MS), 0.0 * MS)]
+    place = [Vector2(Quantity(r, METRE), 0.0 * METRE)]
+    assert "collision" in integrators.unproven_orbit(law, one, place, falling)

@@ -1,117 +1,168 @@
-"""The radius of Kepler's motion in time, in units of the World's pull rate (A5.31).
+"""A proof that kappa rho >= BOUND on every Kepler ellipse the World serves (A5.31).
 
-Kepler's motion x(t) is analytic in t, and its Taylor series about a state converges out to
-the nearest time, real or complex, at which the body meets the centre: rho, the radius. On an
-ellipse (a = 1, G M = 1, mean motion n = 1) the distance r = 1 - e cos E vanishes where
-cos E = 1/e, at E = 2 pi k +- i eta, eta = arcosh(1/e), and t(E) = E - e sin E; on a hyperbola
-r = e cosh H - 1 vanishes at H = +- i psi, psi = arccos(1/e), and t(H) = e sinh H - H. This
-script finds, over eccentricities and places on each orbit, the smallest product kappa rho,
-where kappa is the least value World's pull_rate can read for one point mass:
+The quantity. On an ellipse (units a = 1, G M = 1, so the mean motion n = 1; kappa rho has no
+dimension and does not change with the units) a body at eccentric anomaly E has
 
-    kappa = max( omega, (|v| / r) sqrt(1 + 3 cos^2 alpha) ),   omega = sqrt(G M / r^3)
+    r = 1 - e cos E,   v^2 = 2 / r - 1,   r' = e sin E / r,   M = E - e sin E.
 
-alpha the angle between the velocity and the line from the centre.
+kappa is the least the World's pull_rate can read for one point mass held still:
 
-    python3 tools/turn_radius.py
+    kappa = max( r^(-3/2),  sqrt(v^2 + 3 r'^2) / r ),
 
+the frequency omega = sqrt(G M / r^3) (pull_rate reads sqrt(|J|_F / 2) = ((d + 3) / 4)^(1/4)
+omega in d axes, at least omega) and the crossing rate |J v| / |a| = (|v| / r) sqrt(1 + 3 cos^2
+alpha), which is sqrt(v^2 + 3 r'^2) / r. rho is the radius of the motion's Taylor series in
+time. Kepler's equation t = E - e sin E has critical points where dt/dE = r = 0, at
+E = 2 pi k +- i eta, cosh eta = 1 / e, and no finite asymptotic values, so off its critical
+values it is a covering, and the branch E(t) through a real state continues over every disc
+that holds no critical value; the place x(t) is an entire function of E. The critical values
+are t = 2 pi k +- i s, s = eta - tanh eta, for every integer k, so
+
+    rho >= sqrt( dist(M, 2 pi Z)^2 + s^2 ).
+
+By the symmetry E -> 2 pi - E it is enough to take E in [0, pi], where dist(M, 2 pi Z) = M.
 Derivation: docs/tier_notes/tier5.md, "The step's turn".
+
+The proof. The domain, e in [0, 1] and E in [0, pi], less the corner e > E_MAX, E < E_CUT
+(a near-radial orbit within a step of its collision, which the World refuses, A5.31), is cut
+into boxes. On each box a lower bound of kappa rho is found from the monotone parts, each
+evaluated at the box's corner where it is least: s falls with e; M rises with E and falls with
+e; r's upper bound is the largest of 1 - e c over the corners of e and c = cos E; r^(-3/2) and
+sqrt(2 / r - 1 + 3 e^2 sin^2 E / r^2) / r fall with r. Every operation is rounded outward with
+math.nextafter: one unit in the last place after +, -, *, / and sqrt, which IEEE 754 rounds
+correctly, and LIBM units after cos, sin, acosh and tanh, which the C library computes within
+one or two (glibc's measured bounds). A box whose bound falls short of BOUND is halved along E
+or e, until every box clears it.
+
+    python3 tools/turn_radius.py          the proof: boxes, time, the least bound found
+    python3 tools/turn_radius.py --table  the sampled least kappa rho, orbit by orbit
+
+Run on 2026-10-08, CPython 3.13 on the cloud container: every box of the domain clears 0.7591,
+70 795 boxes after 70 792 cuts, in 1.1 s of processor time; the least box bound is 0.759100.
+The infimum, approached as e -> 1 at E = 2.419, is 0.75913, so 0.7592 cannot be proven, and
+the proof stops there (unproven at e within 3e-13 of 1, E = 2.41906). Hyperbolas are not served:
+their critical values t = i(+-(tan psi - psi) + 2 pi k), cos psi = 1 / e, come as near the real
+axis as any distance for some e, so a bound for them needs which branch each lies on.
 """
 
-import cmath
 import math
+import sys
+import time
 
-ELLIPSES = (
-    0.0001,
-    0.01,
-    0.1,
-    0.3,
-    0.5,
-    0.7,
-    0.8,
-    0.9,
-    0.95,
-    0.99,
-    0.999,
-    0.9999,
-    0.99999,
-    0.9999999,
-)
-HYPERBOLAS = (1.00001, 1.0001, 1.01, 1.1, 1.5, 2.0, 3.0, 5.0, 10.0, 100.0, 1e4)
+BOUND = 0.7591  # A5.31: kappa rho >= BOUND is proven over the domain; TURN_LIMIT <= BOUND / 2
+E_MAX = 1.0 - 1e-8  # A5.31: above this eccentricity, the corner below E_CUT is left out and refused
+E_CUT = 0.001  # A5.31: the eccentric anomaly below which, past E_MAX, the World refuses
+LIBM = 4  # units in the last place allowed to each libm call, twice glibc's largest
+SMALLEST = 1e-12  # a box narrower than this that still fails ends the proof unproven
+
+# The proof's run of 2026-10-08: boxes that cleared BOUND, boxes cut, seconds of processor time.
+RUN_RECORD = {"boxes": 70795, "cuts": 70792, "seconds": 1.1, "least": 0.759100}
 
 
-def radius_on_ellipse(e, anomaly):
-    """rho from the place at eccentric anomaly `anomaly` on the ellipse `e`."""
-    eta = math.acosh(1.0 / e)
-    now = anomaly - e * math.sin(anomaly)
-    base = anomaly // (2.0 * math.pi) * 2.0 * math.pi
-    meets = [complex(base + 2.0 * math.pi * k, s * eta) for k in (-1, 0, 1, 2) for s in (1, -1)]
-    return min(abs(m - e * cmath.sin(m) - now) for m in meets)
+def down(x, units=1):
+    """x moved `units` floats toward minus infinity."""
+    for _ in range(units):
+        x = math.nextafter(x, -math.inf)
+    return x
 
 
-def radius_on_hyperbola(e, anomaly):
-    """rho from the place at hyperbolic anomaly `anomaly` on the hyperbola `e`.
-
-    Only H = +- i psi lies on the sheet the real orbit is on.
-    """
-    psi = math.acos(1.0 / e)
-    now = e * math.sinh(anomaly) - anomaly
-    return min(abs(e * cmath.sinh(m) - m - now) for m in (complex(0, psi), complex(0, -psi)))
+def up(x, units=1):
+    """x moved `units` floats toward plus infinity."""
+    for _ in range(units):
+        x = math.nextafter(x, math.inf)
+    return x
 
 
-def rate(r, speed, radial):
-    """(kappa, omega) at distance r, speed `speed`, radial speed `radial`, G M = 1."""
-    along = radial / speed if speed > 0.0 else 0.0
-    omega = math.sqrt(1.0 / r**3)
-    return max(omega, speed / r * math.sqrt(1.0 + 3.0 * along * along)), omega
+def s_low(e):
+    """A lower bound of s = eta - tanh eta, cosh eta = 1 / e, which falls as e rises."""
+    if e <= 0.0:
+        return math.inf
+    if e >= 1.0:
+        return 0.0
+    eta = down(math.acosh(down(1.0 / e)), LIBM)  # acosh rises: the least eta
+    if eta <= 0.0:
+        return 0.0
+    return max(0.0, down(eta - up(math.tanh(eta), LIBM)))  # eta - tanh eta rises with eta
 
 
-def ellipse_state(e, anomaly):
-    """(kappa, omega) at eccentric anomaly `anomaly`: r' = e sin E / r with n = 1."""
-    r = 1.0 - e * math.cos(anomaly)
-    return rate(r, math.sqrt(max(2.0 / r - 1.0, 0.0)), e * math.sin(anomaly) / r)
+def box_low(e1, e2, a1, a2):
+    """A lower bound of kappa rho over e in [e1, e2], E in [a1, a2] (a2 may pass pi by a float;
+    the bound holds for E up to min(a2, pi))."""
+    top = a2 >= math.pi
+    sin1 = math.sin(a1)
+    sin_low = 0.0 if top else max(0.0, down(min(sin1, math.sin(a2)), LIBM))  # concave on [0, pi]
+    m_low = max(0.0, down(a1 - up(e2 * up(sin1, LIBM))))  # M rises with E, falls with e
+    s = s_low(e2)
+    rho = math.inf if s == math.inf else down(math.sqrt(down(down(m_low * m_low) + down(s * s))))
+    c_high = min(1.0, up(math.cos(a1), LIBM))
+    c_low = -1.0 if top else max(-1.0, down(math.cos(a2), LIBM))
+    r_high = max(up(1.0 - down(e * c)) for e in (e1, e2) for c in (c_low, c_high))
+    frequency = down(1.0 / up(r_high * up(math.sqrt(r_high))))
+    pull = down(down(3.0 * down(down(e1 * sin_low) ** 2)) / up(r_high * r_high))
+    square = down(down(down(2.0 / r_high) - 1.0) + down(pull))
+    crossing = down(down(math.sqrt(max(0.0, square))) / r_high)
+    kappa = max(frequency, crossing)
+    return math.inf if rho == math.inf else down(kappa * rho)
 
 
-def hyperbola_state(e, anomaly):
-    """(kappa, omega) at hyperbolic anomaly `anomaly`: r' = e sinh H / r with n = 1."""
-    r = e * math.cosh(anomaly) - 1.0
-    return rate(r, math.sqrt(2.0 / r + 1.0), e * math.sinh(anomaly) / r)
+def prove(bound=BOUND, e_max=E_MAX, e_cut=E_CUT):
+    """(boxes, cuts, least lower bound over the boxes): every box of the domain clears `bound`,
+    or ArithmeticError names the box that could not be made to."""
+    top = up(math.pi)
+    stack = [(0.0, e_max, 0.0, e_cut), (0.0, e_max, e_cut, top), (e_max, 1.0, e_cut, top)]
+    boxes = cuts = 0
+    least = math.inf
+    while stack:
+        e1, e2, a1, a2 = stack.pop()
+        low = box_low(e1, e2, a1, a2)
+        if low >= bound:
+            boxes += 1
+            least = min(least, low)
+            continue
+        if max(e2 - e1, a2 - a1) < SMALLEST:
+            raise ArithmeticError(f"unproven at e in [{e1}, {e2}], E in [{a1}, {a2}]: {low}")
+        cuts += 1
+        if a2 - a1 > 4.0 * (e2 - e1):
+            middle = 0.5 * (a1 + a2)
+            stack += [(e1, e2, a1, middle), (e1, e2, middle, a2)]
+        else:
+            middle = 0.5 * (e1 + e2)
+            stack += [(e1, middle, a1, a2), (middle, e2, a1, a2)]
+    return boxes, cuts, least
 
 
-def smallest(radius, state, e, anomalies):
-    """(the least kappa rho, the anomaly it falls at, omega rho at periapsis).
+def sampled(e, places=8000):
+    """The least kappa rho over `places` evenly spaced anomalies of the ellipse e, in floats,
+    and omega rho at periapsis: an estimate, beside the proof."""
+    s = math.inf if e == 0.0 else math.acosh(1.0 / e) - math.sqrt(1.0 - e * e)
 
-    The least over the evenly spaced `anomalies`, then refined by golden section over a
-    spacing on either side of it, 80 times, to an anomaly within 1e-15 of the least: on the
-    near-radial ellipses kappa rho changes by up to 0.17 between neighbouring places, and the
-    places alone read the least 1.5e-4 high.
-    """
-    product = lambda x: radius(e, x) * state(e, x)[0]  # noqa: E731
-    _, at = min((product(x), x) for x in anomalies)
-    spacing = anomalies[1] - anomalies[0]
-    low, high = at - spacing, at + spacing
-    for _ in range(80):
-        left, right = low + 0.382 * (high - low), low + 0.618 * (high - low)
-        low, high = (low, right) if product(left) < product(right) else (left, high)
-    at = (low + high) / 2.0
-    return product(at), at, radius(e, 0.0) * state(e, 0.0)[1]
+    def product(anomaly):
+        r = 1.0 - e * math.cos(anomaly)
+        rate = e * math.sin(anomaly) / r
+        kappa = max(r**-1.5, math.sqrt(2.0 / r - 1.0 + 3.0 * rate * rate) / r)
+        mean = anomaly - e * math.sin(anomaly)
+        return kappa * math.hypot(min(mean, 2.0 * math.pi - mean), s)
+
+    least = min((product(2.0 * math.pi * (j + 0.5) / places), j) for j in range(places))
+    periapsis = (1.0 - e) ** -1.5 * s
+    return least[0], 2.0 * math.pi * (least[1] + 0.5) / places, periapsis
 
 
-def main():
-    """Print each orbit's least kappa rho and the least over all."""
-    worst = (math.inf, None)
-    around = [2.0 * math.pi * (j + 0.5) / 8000 for j in range(8000)]
-    print("orbit        least kappa rho   at anomaly   omega rho at periapsis")
-    for e in ELLIPSES:
-        least, at, periapsis = smallest(radius_on_ellipse, ellipse_state, e, around)
-        worst = min(worst, (least, f"ellipse e = {e:g}, E = {at:.3f}"))
-        print(f"ellipse {e!s:<9} {least:11.4f} {at:12.3f} {periapsis:16.4f}")
-    across = [x / 200 + 0.0025 for x in range(-1600, 1600)]
-    for e in HYPERBOLAS:
-        least, at, periapsis = smallest(radius_on_hyperbola, hyperbola_state, e, across)
-        worst = min(worst, (least, f"hyperbola e = {e:g}, H = {at:.3f}"))
-        print(f"hyperbola {e:<8g} {least:10.4f} {at:12.3f} {periapsis:16.4f}")
-    print(f"least over every orbit: kappa rho = {worst[0]:.4f}, on the {worst[1]}")
+def main(argv):
+    """The proof, or with --table the sampled table."""
+    if "--table" in argv:
+        print("ellipse e   least kappa rho (sampled)   at E   omega rho at periapsis")
+        for e in (0.0001, 0.1, 0.5, 0.8, 0.95, 0.99, 0.999, 0.9999, 0.99999):
+            least, at, periapsis = sampled(e)
+            print(f"{e!s:<10} {least:12.4f} {at:18.3f} {periapsis:12.4f}")
+        return
+    start = time.process_time()
+    boxes, cuts, least = prove()
+    seconds = time.process_time() - start
+    print(f"proven: kappa rho >= {BOUND} on e in [0, 1], E in [0, pi], less e > {E_MAX}, "
+          f"E < {E_CUT}; {boxes} boxes, {cuts} cuts, {seconds:.1f} s; least box bound "
+          f"{least:.6f}; half the bound {BOUND / 2}")  # fmt: skip
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])

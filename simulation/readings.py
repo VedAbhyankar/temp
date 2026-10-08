@@ -1434,7 +1434,7 @@ def law_warnings(scene):
 def world_estimate(scene):
     """A5.6, A5.31: whether the World's estimated truncation still holds its premise, or None
     where the World estimates none. {"share", "worst", "limit", "turn", "worst_turn",
-    "turn_limit", "turn_passed", "steps_past_turn", "left_by", "steps_since", "left_step",
+    "turn_limit", "turn_passed", "steps_past_turn", "unproven", "left_by", "steps_since", "left_step",
     "left_at" (a figure or None), "trusted", "text"}: the third column's remainder over the
     margin meant to cover it, and the step's turn, now and at their largest, against their
     limits, with the latest step's own flag and the count of steps past the turn's limit;
@@ -1457,11 +1457,14 @@ def world_estimate(scene):
         when = f"t = {left.value:.6g} s, " if left is not None else ""
         text = (
             f"the ranges are no longer trustworthy from {when}step {found['left_step']} of the "
-            f"estimate on: the step's turn h kappa passed {found['turn_limit']:g} (largest "
+            f"estimate on: the step's turn h kappa reached {found['turn_limit']:g} (largest "
             f"{found['worst_turn']:.3g}, now {found['turn']:.3g}; {found['steps_past_turn']} "
-            "steps past it); the step reaches past half the time within which the error's "
-            "expansion in powers of the step converges"
+            "steps flagged), or its orbit left those the turn's bound is proven on; the step "
+            "reaches past half the time within which the error's expansion in powers of the "
+            "step converges, or no bound says it does not"
         )
+        if found["unproven"]:  # A5.31: the orbit lies outside the proof
+            text += f" (now {found['unproven']})"
     else:
         when = f"t = {left.value:.6g} s, " if left is not None else ""
         text = (

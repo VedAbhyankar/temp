@@ -54,12 +54,19 @@ THIRD = {"explicit euler": 3, "symplectic euler": 3, "velocity verlet": 6}
 # "When the estimate fails"); a half covers a factor of 2, and the widest sits a little past it.
 REMAINDER_SHARE = 0.5
 
-# A5.31: the largest turn h kappa a step may take. Kepler's motion is analytic in time within
-# rho >= 0.7591 / kappa of every state, rho the time to the nearest collision in complex time;
-# a step within half of rho keeps each power's term under half the one before. Half of 0.7591
-# is 0.37957, rounded down so that h kappa <= TURN_LIMIT gives h <= rho / 2
-# (docs/tier_notes/tier5.md, "The step's turn").
+# A5.31: the largest turn h kappa a step may take, the step allowed only while h kappa is
+# strictly under it. tools/turn_radius.py proves kappa rho >= 0.7591 by interval arithmetic,
+# outward rounded, over every ellipse and place it serves (rho the time to the nearest
+# collision in complex time); half of it is 0.37955, and 0.379 sits 0.00055 under it, so a step
+# with h kappa < 0.379 has h < rho / 2 strictly, a margin of 1.4e-3 of the step, far above the
+# rounding of h kappa (docs/tier_notes/tier5.md, "The step's turn").
 TURN_LIMIT = 0.379
+
+# A5.31: the corner of near-radial orbits near their collision that the proof leaves out
+# (e > 1 - 1e-8, E < 0.001) lies inside the corner the World refuses, with margins of 1e-8 in e
+# and 0.001 in E, far above the rounding of either; unbound orbits (a <= 0) are refused too.
+REFUSED_ECCENTRICITY = 1.0 - 2e-8
+REFUSED_ANOMALY = 0.002
 
 # A5.6: a third column under 2^-40 of a place's or velocity's length is the runs' rounding alone
 # (the share below which a range rides in the rounding, A5.23).
@@ -214,6 +221,47 @@ def pull_rate(law, masses, places, velocities, given=None):
     return max(frequency, crossing)
 
 
+def unproven_orbit(law, masses, places, velocities, given=None):
+    """The first body whose orbit lies outside those the turn's bound is proven on, as text,
+    or None (A5.31).
+
+    The bound is proven for one body about one point mass held still. A body whose pull does
+    not change with any other body's place (its slopes on the others are zero) is read as such:
+    from its pull a and the slopes' block J_ii = (G M / r^3)(3 r_hat r_hat - I), whose
+    Frobenius norm is sqrt(d + 3) G M / r^3 in d axes, the distance r = sqrt(d + 3) |a| / |J_ii|_F,
+    G M = |a| r^2 and the place r_hat r, r_hat = -a / |a|. With 1 / a = 2 / r - v^2 / (G M)
+    (vis-viva), e^2 = 1 - (|x|^2 |v|^2 - (x . v)^2) / (G M a) and cos E = (1 - r / a) / e, an
+    unbound orbit (1 / a <= 0) and a near-radial one near its collision (e > REFUSED_ECCENTRICITY,
+    E < REFUSED_ANOMALY) are refused. A body pulled by other bodies of the World is read by the
+    assumption alone: the nearest mass sets the radius.
+    Derivation: docs/tier_notes/tier5.md, "The step's turn".
+    """
+    d, nd = places[0].axes, len(places) * places[0].axes
+    slope = slopes.slopes(law, masses, places, [0.0] * nd, given=given).A
+    weights = [stand_in(m, given) for m in masses]
+    pulls = [[c.value for c in a] for a in law.accelerations(weights, places, given)]
+    for i in range(len(places)):
+        own = range(i * d, (i + 1) * d)
+        if any(slope[r][c] != 0.0 for r in own for c in range(nd) if c not in own):
+            continue  # pulled by other bodies: the assumption's (nearest mass) case
+        block = math.sqrt(sum(slope[r][c] ** 2 for r in own for c in own))
+        pull = math.hypot(*pulls[i])
+        if block == 0.0 or pull == 0.0:
+            continue  # no pull that changes with place: nothing turns
+        r = math.sqrt(d + 3.0) * pull / block
+        gm = pull * r * r
+        x = [-r * p / pull for p in pulls[i]]
+        v = [c.value for c in velocities[i]]
+        vv, xv = sum(c * c for c in v), sum(p * c for p, c in zip(x, v))
+        inverse_a = 2.0 / r - vv / gm
+        if inverse_a <= 0.0:  # A5.31: an unbound orbit, outside the proof
+            return f"body {i}: an unbound orbit (1/a = {inverse_a:.3g} /m), outside the proof"
+        e = math.sqrt(max(0.0, 1.0 - (r * r * vv - xv * xv) * inverse_a / gm))
+        if e > REFUSED_ECCENTRICITY and (1.0 - r * inverse_a) / e > math.cos(REFUSED_ANOMALY):
+            return f"body {i}: e = {e:.10g} within {REFUSED_ANOMALY} rad of its collision"  # A5.31
+    return None
+
+
 class World:
     """Bodies stepped together under one law by one integrator (A5.5).
 
@@ -236,14 +284,16 @@ class World:
         trusted again: steps counts from here; remainder_share and turn are the latest step's
         readings, worst_remainder_share and worst_turn the largest since (None under a uniform
         field, where the truncation is proven); turn_passed is the latest step's own flag, its
-        turn past TURN_LIMIT, and steps_past_turn counts the steps so flagged; estimate_left is the first step whose turn
-        passed TURN_LIMIT or whose share passed REMAINDER_SHARE, or None, and left_by names
+        turn at or past TURN_LIMIT or its orbit outside the proof (unproven, the reason), and
+        steps_past_turn counts the steps so flagged; estimate_left is the first step whose turn
+        reached TURN_LIMIT, or whose orbit left the proof's, or whose share passed
+        REMAINDER_SHARE, or None, and left_by names
         which ("turn" or "remainder").
         """
         self._main = ([b.x.nominal() for b in self.bodies], [b.v.nominal() for b in self.bodies])
         self._shadow = self._quarter = self._eighth = self._main
         self.steps, self.remainder_share, self.worst_remainder_share = 0, None, None
-        self.turn = self.worst_turn = self.turn_passed = None
+        self.turn = self.worst_turn = self.turn_passed = self.unproven = None
         self.steps_past_turn = 0
         self.estimate_left = self.left_by = None
         starts = [c for b in self.bodies for c in b.x] + [c for b in self.bodies for c in b.v]
@@ -297,7 +347,8 @@ class World:
             x1, v1, x_error, v_error = self._estimated_step(dt)
         self.steps += 1
         if self.turn is not None:
-            self.turn_passed = self.turn > TURN_LIMIT  # A5.31: past half the expansion's radius
+            # A5.31: allowed only strictly under the limit, on an orbit the bound is proven on
+            self.turn_passed = self.turn >= TURN_LIMIT or self.unproven is not None
             self.steps_past_turn += self.turn_passed
         if self.estimate_left is None and self.remainder_share is not None:
             if self.turn_passed:  # A5.31: the step reaches past the expansion's radius
@@ -333,6 +384,7 @@ class World:
         middles = {id(q): Quantity(q.value, q.dimension) for q in seeded}
         h = middles.get(id(dt), dt)
         self.turn = h.value * pull_rate(self.law, self.masses(), *self._main, middles)
+        self.unproven = unproven_orbit(self.law, self.masses(), *self._main, middles)  # A5.31
         self.worst_turn = max(self.worst_turn or 0.0, self.turn)
         nominal = self._nominal_step(h, dt, middles)
         self.sensitivity.step(self.method, self.law, self.masses(), nominal, seeded)

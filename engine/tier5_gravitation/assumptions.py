@@ -411,26 +411,32 @@ ASSUMPTIONS = (
     ),
     Assumption(
         "A5.31",
-        "A step turns the motion by less than half the radius of its expansion in powers of h",
+        "A step turns the motion by strictly less than half the radius of its expansion in h",
         "The error's expansion in powers of the step, which Richardson's table rests on (A5.6), "
-        "is a Taylor series of the motion in time, and it converges out to the nearest time, "
-        "real or complex, at which a body meets the mass that pulls it: the radius rho. On "
-        "Kepler's ellipses and hyperbolas, of any eccentricity and at any place, rho is at "
-        "least 0.7591 over the pull rate kappa, the larger of sqrt(|J|_F / 2) and |J v| / |a|, "
-        "J the slopes of the accelerations (tools/turn_radius.py). Within half of rho each "
-        "power's term is bounded by half the bound of the one before. The World reads the "
-        "step's turn h kappa at the start of every step and, once it passes 0.379, says its "
-        "ranges are no longer trustworthy from that step on, as A5.6's remainder check does; "
-        "each step also carries its own flag, its turn past the limit, and the Laws table reads "
-        "its verdicts on untrusted ranges from that step. "
-        "It rises at the first step of the close passes the remainder check misses: Verlet on "
-        "e = 0.95 at 200 steps a period (turn 3.92, 2.9 radii) and on e = 0.9 at 50 (5.48), "
-        "forward Euler on e = 0.95 at 100 (7.85). The radius is derived for one point mass "
-        "under Newton's law in Euclidean space; under several masses the rate sums their "
-        "slopes, and a pull that does not come from a point mass (a constant force, another "
-        "exponent, another metric) is read by the same rate without a derived radius.",
+        "is assumed to converge as the motion's Taylor series in time does, out to the radius "
+        "rho: the distance to the nearest critical value of Kepler's equation, where a body "
+        "meets the mass that pulls it. Proven: on every ellipse of eccentricity 0 to 1 and at "
+        "every place, less near-radial orbits (e > 1 - 1e-8) within E = 0.001 of their "
+        "collision, kappa rho >= 0.7591, kappa the pull rate, the larger of sqrt(|J|_F / 2) and "
+        "|J v| / |a|, J the slopes of the accelerations: tools/turn_radius.py covers the domain "
+        "with 70 795 boxes in outward-rounded interval arithmetic, each clearing 0.7591 (the "
+        "infimum is 0.75913). Within half of rho each power's term is bounded by half the "
+        "bound of the one before. The World reads the step's turn h kappa at the start of every "
+        "step and allows it only strictly under 0.379, 0.00055 under half the proven bound "
+        "(0.37955), so h < rho / 2 strictly; it refuses an unbound orbit and a near-radial one "
+        "within E = 0.002 of its collision (e > 1 - 2e-8), which the proof does not cover. "
+        "From the first step either fails it says its ranges are no longer trustworthy, as "
+        "A5.6's remainder check does; each step carries its own flag, and the Laws table reads "
+        "its verdicts on untrusted ranges from that step. It rises at the first step of the "
+        "close passes the remainder check misses: Verlet on e = 0.95 at 200 steps a period "
+        "(turn 3.92, 2.9 radii) and on e = 0.9 at 50 (5.48), forward Euler on e = 0.95 at 100 "
+        "(7.85). The bound is proven for one body about one point mass held still; a body "
+        "pulled by other bodies of the World is read by the assumption that the nearest mass "
+        "sets the radius, and a pull that does not come from a point mass (a constant force, "
+        "another exponent, another metric) by the same rate without a derived radius.",
         [
             "engine.tier5_gravitation.integrators.pull_rate",
+            "engine.tier5_gravitation.integrators.unproven_orbit",
             f"{_WORLD}._estimated_step",
             f"{_WORLD}.step",
             f"{_WORLD}.restart",
@@ -446,6 +452,12 @@ ASSUMPTIONS = (
             "tests/test_simulation_gravitation.py::test_a_close_pass_under_verlet_flags_its_first"
             "_step_by_the_turn_in_the_laws_table",
             f"{_ERROR}test_the_flag_rises_at_or_before_every_miss_on_the_ellipses",
+            f"{_ERROR}test_the_turn_bound_is_proven_on_every_served_ellipse_and_the_limit_sits"
+            "_under_half_of_it",
+            f"{_ERROR}test_the_box_bound_lies_under_every_place_of_its_box",
+            f"{_ERROR}test_a_step_is_flagged_at_the_limit_itself",
+            f"{_ERROR}test_an_orbit_outside_the_proof_is_refused_from_its_first_step",
+            f"{_ERROR}test_a_near_radial_orbit_near_its_collision_is_refused",
         ],
     ),
     Assumption(
