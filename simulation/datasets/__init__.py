@@ -8,6 +8,7 @@ from simulation.datasets.bounces import BOUNCES
 from simulation.datasets.antimatter import ANTIMATTER
 from simulation.datasets.brownian import BROWNIAN
 from simulation.datasets.carbon_dioxide import CARBON_DIOXIDE
+from simulation.datasets.cavendish import CAVENDISH
 from simulation.datasets.chaos import CHAOS
 from simulation.datasets.collisions import COLLISIONS
 from simulation.datasets.constants import GRAVITATION
@@ -28,13 +29,16 @@ from simulation.datasets.induction import INDUCTION
 from simulation.datasets.ising import ISING
 from simulation.datasets.light_speed import LIGHT_SPEED, LIGHT_SPEED_APPARATUS
 from simulation.datasets.miller_kusch import MILLER_KUSCH
+from simulation.datasets.neptune import NEPTUNE
 from simulation.datasets.optics import OPTICS
 from simulation.datasets.moon_gravity import LUNAR_GRAVITY
-from simulation.datasets.moon_test import NEWTON_MOON
+from simulation.datasets.moon_test import NEWTON_MOON, PROP_IV
+from simulation.datasets.schiehallion import SCHIEHALLION
 from simulation.datasets.oscillators import OSCILLATORS
 from simulation.datasets.particles import PARTICLES
 from simulation.datasets.planets import ORBITS
 from simulation.datasets.pendulums import PENDULUMS
+from simulation.datasets.predictions import MERCURY, PREDICTIONS
 from simulation.datasets.relativity import RELATIVITY
 from simulation.datasets.roemer import ROEMER
 from simulation.datasets.tycho import TYCHO_MARS
@@ -62,6 +66,8 @@ DATASETS = (
     KATER,
     LUNAR_GRAVITY,
     NEWTON_MOON,
+    PROP_IV,
+    SCHIEHALLION,
     BOUNCES,
     BALL_LIMITS,
     PENDULUMS,
@@ -100,6 +106,10 @@ DATASETS = (
     TROJANS,
     BROWNIAN,
     TRANSPORT,
+    PREDICTIONS,
+    CAVENDISH,
+    MERCURY,
+    NEPTUNE,
     TIDES,
 )
 
