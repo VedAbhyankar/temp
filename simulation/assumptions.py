@@ -397,35 +397,6 @@ TIER1_ASSUMPTIONS = (
             "_own_axes",
         ],
     ),
-    Assumption(
-        "A1.26",
-        "A vector's length is Euclid's norm",
-        "Every length the scene reads of a vector, a speed, a force's size, the kinetic energy "
-        "½ m |v|², is Euclid's, √(v · v): the norm that comes from the dot product, and the one "
-        "a rotation leaves unchanged. Distances between places are A1.3's metric, a rule of "
-        "its own. A bend may change the norm to manhattan or chebyshev (the max norm), at any "
-        "moment (A0.43); the dot product and the cross product, and with them every force, "
-        "every motion and the bound on a planet's turning left out, stay Euclid's, so the "
-        "work F · v dt no longer adds up to the kinetic energy and energy is withdrawn where a "
-        "velocity turns. Rigid and static bodies, charges, Einstein's mechanics and the "
-        "systems read their speeds by Euclid's norm alone, and refuse a bent one.",
-        [
-            f"{_SCENE}.set_norm",
-            f"{_SCENE}._norm_refuses",
-            "simulation.bends._norm_admits",
-            "simulation.bends._norm_withholds",
-            f"{_READINGS}.figure",
-            f"{_READINGS}.snapshot",
-            "engine.tier3_energy.energy.kinetic",
-        ],
-        [
-            "tests/test_simulation_norm.py::test_the_norm_is_a_scene_choice_apart_from_the_metric",
-            "tests/test_simulation_norm.py::test_a_turning_body_keeps_its_euclidean_speed_and"
-            "_changes_its_manhattan_speed",
-            "tests/test_simulation_norm.py::test_a_bent_norm_is_refused_where_a_part_reads"
-            "_euclids_alone",
-        ],
-    ),
 )
 
 _DYNAMICS = "tests/test_simulation_dynamics.py::"
