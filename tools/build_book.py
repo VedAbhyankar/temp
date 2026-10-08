@@ -259,15 +259,17 @@ def _view_width(drawing):
 
 
 def assumption_rows():
-    """{assumption id: tier} for every row of every lesson's assumptions table."""
+    """{assumption id: tier} for every registered row of every lesson's assumptions table."""
+    registered = {a["id"] for _, assumptions in build_guide.registries() for a in assumptions}
     rows = {}
     for path in NOTES.glob("tier*.md"):
         tier = NOTE_NAME.fullmatch(path.name)
         if not tier:
             continue
         text = path.read_text(encoding="utf-8")
-        for match in re.finditer(r"^\| \*\*(A\d+\.\d+)\*\* \|", text, re.M):
-            rows[match.group(1)] = int(tier.group(1))
+        for match in re.finditer(r"^\| (A\d+\.\d+) \|", text, re.M):
+            if match.group(1) in registered:
+                rows[match.group(1)] = int(tier.group(1))
     return rows
 
 

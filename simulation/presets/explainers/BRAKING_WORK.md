@@ -1,22 +1,32 @@
-**The question.** A 1000 kg car doing 20 m/s brakes with a steady 5000 N. How far does it go before it stops, and how much work do the brakes do?
+### The question
 
-**The calculator's answer.** All of the car's 200 kJ of kinetic energy must be taken away by the brakes' work. Their force is against the motion, so their work is negative: −5000 N × d = −200 kJ, and d = **40 m**. Stepping the motion gives the same: a = −5 m/s², so the car stops at **4 s**, after 20 × 4 − 2.5 × 4² = 40 m. The brakes' power, F · v, is −100 kW at first and dwindles to zero as the car slows.
+A 1000 kg car doing 20 m/s brakes with a steady 5000 N. How far does it go before it stops, and how much work do the brakes do?
 
-**In the scene.** A flat scene with no field. The **Car** has a mass of 1000 kg. It starts at (0, 0) m, moving at (20, 0) m/s, with one named force, brakes = (−5000, 0) N. It is stepped every 1 ms. A watch asks when v_x reaches 0, and the scene stops there.
+### The calculator's answer
 
-**Look.**
+All of the car's 200 kJ of kinetic energy must be taken away by the brakes' work. Their force is against the motion, so their work is negative: −5000 N × d = −200 kJ, and d = 40 m. Stepping the motion gives the same: a = −5 m/s², so the car stops at 4 s, after 20 × 4 − 2.5 × 4² = 40 m. The brakes' power, F · v, is −100 kW at first and dwindles to zero as the car slows.
 
-*t = 1.* The car moves at 15 m/s, with 112.5 kJ of kinetic energy. The brakes have done −87.5125 ± 0.013 kJ of work (the ± is its range), which holds the −87.5 kJ the kinetic energy has lost, and they take energy at 75 kW.
+### In the scene
 
-*t = 2.* The car moves at 10 m/s, half its speed, but has a quarter of its kinetic energy, 50 kJ. Three quarters has gone already, in 30.005 ± 0.005 m.
+A flat scene with no field. The Car has a mass of 1000 kg. It starts at (0, 0) m, moving at (20, 0) m/s, with one named force, brakes = (−5000, 0) N. It is stepped every 1 ms. A watch asks when v_x reaches 0, and the scene stops there.
 
-*t = 4.* v_x = 0 is noticed, an event. Its window runs from 3.999 s to 4.001 s and holds 4 s, so the event is **validated**: its window holds the calculator's moment for it. The calculator's car is at 40 m. Euler's has gone 40.01 ± 0.01 m, so the brakes' work reads **−200.05 ± 0.05 kJ**, which holds −200 kJ, all the kinetic energy the car had. The scene stops there; otherwise the brakes, a given force, would push the car backward.
+### Look
 
-**What it shows.** Negative work: a force against the motion takes kinetic energy away. The stopping distance follows from the work, d = ½ m v² / F, so it grows as the square of the speed.
+At t = 1 s, the car moves at 15 m/s, with 112.5 kJ of kinetic energy. The brakes have done −87.5125 ± 0.013 kJ of work (the ± is its range), which holds the −87.5 kJ the kinetic energy has lost, and they take energy at 75 kW.
 
-**Try.** Start at 40 m/s: twice the speed is four times the energy, 800 kJ, and four times the distance, 160 m, covered in 8 s. When the stop is noticed the brakes' work reads −800.1 ± 0.1 kJ.
+At t = 2 s, the car moves at 10 m/s, half its speed, but has a quarter of its kinetic energy, 50 kJ. Three quarters has gone already, in 30.005 ± 0.005 m.
 
-**Build it yourself.**
+At t = 4 s, v_x = 0 is noticed, an event. Its window runs from 3.999 s to 4.001 s and holds 4 s, so the event is validated: its window holds the calculator's moment for it. The calculator's car is at 40 m. Euler's has gone 40.01 ± 0.01 m, so the brakes' work reads −200.05 ± 0.05 kJ, which holds −200 kJ, all the kinetic energy the car had. The scene stops there; otherwise the brakes, a given force, would push the car backward.
+
+### What it shows
+
+Negative work: a force against the motion takes kinetic energy away. The stopping distance follows from the work, d = ½ m v² / F, so it grows as the square of the speed.
+
+### Try
+
+Start at 40 m/s: twice the speed is four times the energy, 800 kJ, and four times the distance, 160 m, covered in 8 s. When the stop is noticed the brakes' work reads −800.1 ± 0.1 kJ.
+
+### Build it yourself
 
 ```python
 scene.set_axes(2)
@@ -31,4 +41,6 @@ scene.set_force(car.id, "brakes", Vector2(decimal("-5000", NEWTON), 0.0 * NEWTON
 scene.stop_when(scene.watch_velocity(car.id, 0.0 * METRE_PER_SECOND, axis=0))
 ```
 
-**Sources.** MIT 8.01 Fall 1999 (Lewin), Lecture 11, "Work, Energy, and Universal Gravitation" (negative work, the work–energy theorem); Lecture 14, "Orbits and Escape Velocity" (power).
+### Sources
+
+MIT 8.01 Fall 1999 (Lewin), Lecture 11, "Work, Energy, and Universal Gravitation" (negative work, the work–energy theorem); Lecture 14, "Orbits and Escape Velocity" (power).

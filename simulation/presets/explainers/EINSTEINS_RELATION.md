@@ -17,13 +17,13 @@ A box 24 nm by 19.7 nm of 521 light discs and one heavy disc, all drawn at 273.1
 
 ### Look
 
-*t = 0.21 ns, 3 pairs.* D/(μ k T) = 1.07 ± 1.07: three pairs say almost nothing.
+At t = 0.21 ns, 3 pairs, D/(μ k T) = 1.07 ± 1.07: three pairs say almost nothing.
 
-*t = 0.7 ns, 10 pairs.* D = 7.86 ± 1.6 × 10⁻⁸ m²/s, μ = 1.32 ± 0.29 × 10¹³ s/kg, and the ratio 1.58 ± 0.33, 1.76 standard errors from 1: agrees, and shows how far a few pairs can stray.
+At t = 0.7 ns, 10 pairs, D = 7.86 ± 1.6 × 10⁻⁸ m²/s, μ = 1.32 ± 0.29 × 10¹³ s/kg, and the ratio 1.58 ± 0.33, 1.76 standard errors from 1: agrees, and shows how far a few pairs can stray.
 
-*t = 2.8 ns, 40 pairs.* D/(μ k T) = 1.146 ± 0.213, 0.69 standard errors from 1.
+At t = 2.8 ns, 40 pairs, D/(μ k T) = 1.146 ± 0.213, 0.69 standard errors from 1.
 
-*t = 8.4 ns, all 120 pairs.* D = 5.189 ± 0.39 × 10⁻⁸ m²/s, μ = 1.2997 ± 0.078 × 10¹³ s/kg, and
+At t = 8.4 ns, all 120 pairs, D = 5.189 ± 0.39 × 10⁻⁸ m²/s, μ = 1.2997 ± 0.078 × 10¹³ s/kg, and
 
     D/(μ k T) = 1.059 ± 0.099,
 
