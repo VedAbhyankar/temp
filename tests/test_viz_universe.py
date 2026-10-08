@@ -80,8 +80,8 @@ def test_the_norm_is_listed_by_the_metric_and_changes_live_mid_run(window, app):
     window.load_preset("MANHATTAN_SPEEDS")
     panel = window.universe_panel
     titles = [row[0] for row in panel.rows()]
-    assert titles[0].startswith("A1.3") and titles[1].startswith("A1.20")
-    norm, metric = panel.groups["A1.20"], panel.groups["A1.3"]
+    assert titles[0].startswith("A1.3") and titles[1].startswith("A1.26")
+    norm, metric = panel.groups["A1.26"], panel.groups["A1.3"]
     assert norm["row"]["bent"] and norm["control"].currentData() == "manhattan"
     for _ in range(3):
         window.step_once()

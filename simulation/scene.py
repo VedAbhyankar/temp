@@ -116,11 +116,13 @@ from simulation.engines import EnginesMixin
 from simulation.fluids import FluidsMixin
 from simulation.induction import InductionMixin
 from simulation.optics import OpticsMixin
+from simulation.prescribed import PrescribedMixin
 from simulation.wave_bench import WaveBenchMixin
 from simulation.fields_that_move import MovingFieldsMixin
 from simulation.gases import GasesMixin
 from simulation.spins import SpinsMixin
 from simulation.systems import SystemsMixin
+from simulation.bodies_in_space import SpaceMixin
 from simulation import universe as universes
 
 logger = logging.getLogger(__name__)
@@ -314,7 +316,7 @@ class Collision:
         )  # A2.18: what each body was given, m (v' - v), one end of a pair each
         self.momentum_before = momenta.total_momentum(zip(masses, before))
         self.momentum_after = momenta.total_momentum(zip(masses, after))
-        # A1.20: each K is ½ m |v|² by the universe's norm, Euclid's when `norm` is None
+        # A1.26: each K is ½ m |v|² by the universe's norm, Euclid's when `norm` is None
         self.kinetic_before = _sum_of(energies.kinetic(m, v, norm=norm) for m, v in zip(masses, before))
         self.kinetic_after = _sum_of(energies.kinetic(m, v, norm=norm) for m, v in zip(masses, after))
         self.momentum_kept = agrees(self.momentum_before, self.momentum_after)
@@ -532,7 +534,9 @@ def _with_axes(vector, axes):
 
 
 class Scene(
+    PrescribedMixin,
     SystemsMixin,
+    SpaceMixin,
     SpinsMixin,
     EnginesMixin,
     CountedMixin,
@@ -844,7 +848,7 @@ class Scene(
         turning at `omega` (rad/s; zero if None). Only in a plane (A6.9)."""
         if self._axes != 2:
             raise ValueError("a rigid body turns in a plane: its scene has two axes (A6.9)")
-        self._norm_refuses("a rigid body, its contacts' energies")  # A1.20
+        self._norm_refuses("a rigid body, its contacts' energies")  # A1.26
         if self._relativity.on:  # A13.14: no rigid body in a relativistic scene
             raise relativity.RelativityError(
                 "a rigid body moves its far side in the step its near side is pushed: a signal "
@@ -958,7 +962,7 @@ class Scene(
         """
         if self._axes != 2:  # A7.12
             raise ValueError("a static body lies in a plane: its scene has two axes (A7.12)")
-        self._norm_refuses("a static body, its contacts' energies")  # A1.20
+        self._norm_refuses("a static body, its contacts' energies")  # A1.26
         particle = StaticBody(x, shape, orientation)
         object_id = f"obj{self._next_id}"
         self._next_id += 1
@@ -1430,26 +1434,26 @@ class Scene(
 
     @property
     def norm(self):
-        """The norm a vector's length is read by (A1.20): Euclid's unless the universe bends it.
+        """The norm a vector's length is read by (A1.26): Euclid's unless the universe bends it.
 
         A1.3's metric measures how far apart two places are; the norm measures every other
         vector's length, a speed, a force's size, and the kinetic energy ½ m |v|².
         """
-        return METRICS[self._universe.value("A1.20")]  # A1.20, as the universe has it (A0.43)
+        return METRICS[self._universe.value("A1.26")]  # A1.26, as the universe has it (A0.43)
 
     def set_norm(self, name):
-        """Set the norm of a vector's length, at any moment (A1.20): "euclidean", "manhattan"
-        or "chebyshev" (the max norm). A norm other than Euclid's bends A1.20 (A0.43):
-        set_norm(name) is bend("A1.20", name)."""
-        self.bend("A1.20", name)
+        """Set the norm of a vector's length, at any moment (A1.26): "euclidean", "manhattan"
+        or "chebyshev" (the max norm). A norm other than Euclid's bends A1.26 (A0.43):
+        set_norm(name) is bend("A1.26", name)."""
+        self.bend("A1.26", name)
 
     def _norm_refuses(self, what):
-        """A1.20: a part of the scene whose speeds and energies are read by Euclid's norm alone
+        """A1.26: a part of the scene whose speeds and energies are read by Euclid's norm alone
         is refused while the universe bends the norm."""
-        if self._universe.is_bent("A1.20"):  # A1.20: only Euclid's norm reads these parts
+        if self._universe.is_bent("A1.26"):  # A1.26: only Euclid's norm reads these parts
             raise ValueError(
                 f"{what} reads its speeds by Euclid's norm alone, and is refused"
-                f"{self._universe.named('A1.20')}"
+                f"{self._universe.named('A1.26')}"
             )
 
     def fields(self):
@@ -1595,7 +1599,7 @@ class Scene(
         try:
             total = None
             for obj, m, v in zip(bodies, masses, vs):
-                # A2.2, A1.20: the sign of mass and the norm, as the universe has them
+                # A2.2, A1.26: the sign of mass and the norm, as the universe has them
                 k = energies.kinetic(m, v, self.rule("A2.2"), self.norm)
                 if obj.shape is not None:
                     k = k + obj.particle.inertia * obj.particle.omega * obj.particle.omega * 0.5
@@ -1940,10 +1944,34 @@ class Scene(
         """A11.1, A11.15: a body's charge in coulombs, at any moment; None takes it away.
         A charged body is stepped by Boris (A11.12)."""
         if charge is not None:
-            self._norm_refuses("a charge, its speed over c")  # A1.20
+            self._norm_refuses("a charge, its speed over c")  # A1.26
         self._charges.set_charge(self, object_id, charge)
         self._fields_changed()
         logger.info("set_charge: %s %s at t=%s", object_id, charge, self._time)
+
+    def set_stokes_drag(self, object_id, radius, viscosity, slip=None):
+        """A11.88: Stokes's drag on a charged drop of radius a in a gas of viscosity eta,
+        -6 pi eta a v / (1 + slip), slip Cunningham's term A l / a (zero if None); a radius of
+        None ends it. The drop relaxes to its terminal velocity exactly within each step."""
+        if radius is not None:
+            self._massive(object_id)
+        none = Quantity(0.0, DIMENSIONLESS)
+        try:
+            self._charges.set_stokes_drag(object_id, radius, viscosity,
+                                          none if slip is None else slip)  # fmt: skip
+        except ValueError as refused:
+            raise ValidationError(str(refused)) from refused
+        self._fields_changed()
+        logger.info("set_stokes_drag: %s %s %s %s", object_id, radius, viscosity, slip)
+
+    def share_charge(self, first_id, second_id):
+        """A11.89: two equal conducting balls touch, and each takes half their total charge."""
+        try:
+            self._charges.share(self, first_id, second_id)
+        except ValueError as refused:
+            raise ValidationError(str(refused)) from refused
+        self._fields_changed()
+        logger.info("share_charge: %s %s at t=%s", first_id, second_id, self._time)
 
     def charge_of(self, object_id):
         """A11.1: a body's charge now, in coulombs; None if it has none."""
@@ -2286,7 +2314,7 @@ class Scene(
         """A10.17: a system from the catalogue (engine.tier10_analytical.catalog.KINDS) named
         `name`, its `parameters` in place of the defaults, started at `start` = (q, q_dot),
         one quantity per coordinate each. Stepped on the scene's clock by its integrator."""
-        self._norm_refuses("a system in generalized coordinates")  # A1.20
+        self._norm_refuses("a system in generalized coordinates")  # A1.26
         parameters = dict(parameters or {})
         if kind in generalized.ON_TURNING_GROUND:
             turning = self.planet_turning
@@ -2507,7 +2535,7 @@ class Scene(
     def set_relativity(self, on):
         """Newton's mechanics (False) or Einstein's (True), chosen before a run (A13.19)."""
         if on:
-            self._norm_refuses("Einstein's mechanics, its speed of light")  # A1.20
+            self._norm_refuses("Einstein's mechanics, its speed of light")  # A1.26
         if not self._at_start():  # A13.19: one mechanics through a run
             raise ValueError("the mechanics is chosen before a run; reset the scene first")
         if on and (refused := self._relativity.refusals(self)):
@@ -2717,10 +2745,10 @@ class Scene(
                 masses = (first.mass, second.mass)
                 found = Collision(
                     self._time, (first.id, second.id), self._collisions, before, after, masses,
-                    reaction, self.norm,  # A1.20: the kinetic energies by the universe's norm
+                    reaction, self.norm,  # A1.26: the kinetic energies by the universe's norm
                 )  # fmt: skip
-                if self._universe.is_bent("A1.20") and not self._universe.is_bent("A4.3"):
-                    # A1.20 bent: ½ m |v|² by another norm is no longer kept, so e = 1 is the
+                if self._universe.is_bent("A1.26") and not self._universe.is_bent("A4.3"):
+                    # A1.26 bent: ½ m |v|² by another norm is no longer kept, so e = 1 is the
                     # normal relative velocity reversed, and momentum is still kept
                     broken = not found.momentum_kept or (
                         self._collisions == "elastic" and not _reverses(p.x - q.x, before, after)
@@ -2845,7 +2873,7 @@ class Scene(
         r = (obj.particle.x - planet.centre).magnitude()
         bound = (
             rate * rate * r + 2.0 * rate * obj.particle.v.magnitude()
-        )  # A5.27: Omega^2 r + 2 Omega |v|; A1.20: |Omega x v| <= Omega |v| by Euclid's norm,
+        )  # A5.27: Omega^2 r + 2 Omega |v|; A1.26: |Omega x v| <= Omega |v| by Euclid's norm,
         # the cross product's, whatever norm the scene reads lengths by
         return Quantity(bound.upper, bound.dimension)
 

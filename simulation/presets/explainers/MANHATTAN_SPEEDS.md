@@ -1,6 +1,6 @@
 ### The question
 
-In our universe a vector's length is Euclid's norm, |v| = √(v · v) = √(vx² + vy²) (A1.20). This universe keeps Euclid's distances between places (A1.3) and bends the norm of every vector's length to the Manhattan norm, |v|₁ = |vx| + |vy|: a speed is read as a taxi would drive it, along the grid. Every force and every step stay as they were, since both are built from components and the dot product. A 1 kg body circles a 10¹⁰ kg body 1 m away at 0.81696 m/s. Its Euclidean speed never changes. What do its speed and its kinetic energy read?
+In our universe a vector's length is Euclid's norm, |v| = √(v · v) = √(vx² + vy²) (A1.26). This universe keeps Euclid's distances between places (A1.3) and bends the norm of every vector's length to the Manhattan norm, |v|₁ = |vx| + |vy|: a speed is read as a taxi would drive it, along the grid. Every force and every step stay as they were, since both are built from components and the dot product. A 1 kg body circles a 10¹⁰ kg body 1 m away at 0.81696 m/s. Its Euclidean speed never changes. What do its speed and its kinetic energy read?
 
 ### The calculator's answer
 
@@ -16,11 +16,11 @@ No work is done on the body. The pull points at the centre, at right angles to v
 
 ### In the scene
 
-Two bodies with a mass and gravitation between them, in a plane with no other field, stepped by velocity Verlet at 1 ms. The scene bends A1.20 to the Manhattan norm before the run, the same call as `set_norm("manhattan")`, and stops at 2 s.
+Two bodies with a mass and gravitation between them, in a plane with no other field, stepped by velocity Verlet at 1 ms. The scene bends A1.26 to the Manhattan norm before the run, the same call as `set_norm("manhattan")`, and stops at 2 s.
 
 ### Look
 
-At t = 0. The Universe panel shows A1.20 in purple: a vector's length is the sum of the components' sizes. A1.3, the metric of distances, stays Euclid's. The Laws table promises momentum and angular momentum, and withdraws energy with the reason "½ m |v|² by the manhattan norm changes as a velocity turns at a steady speed (A1.20 bent)". The turning body moves at (0, 0.81696) m/s; its speed reads 0.81696 m/s and its mechanical energy −0.333718 ± 0.000045 J.
+At t = 0. The Universe panel shows A1.26 in purple: a vector's length is the sum of the components' sizes. A1.3, the metric of distances, stays Euclid's. The Laws table promises momentum and angular momentum, and withdraws energy with the reason "½ m |v|² by the manhattan norm changes as a velocity turns at a steady speed (A1.26 bent)". The turning body moves at (0, 0.81696) m/s; its speed reads 0.81696 m/s and its mechanical energy −0.333718 ± 0.000045 J.
 
 At t = 0.962 s, an eighth of a turn. The turning body is at (0.706738, 0.707472) m and moves at (−0.577983, 0.577376) m/s, each part within 0.000045 m/s. Its Euclidean speed is still 0.81696 m/s, yet its speed reads 0.577983 + 0.577376 = 1.15536 m/s, and the hand's √2 × 0.81696 m/s = 1.15536 m/s lies within it. Its kinetic energy reads 0.66743 J, twice the start. The system's mechanical energy reads −0.0000047 ± 0.00015 J, beside the hand's 0 J, and the Laws table marks energy as changed from the first step. The momentum (0, 0.81696) kg m/s and the angular momentum 0.81696 kg m²/s are kept: both are vectors and products of vectors, and no length enters them.
 
@@ -38,7 +38,7 @@ Our universe's space has no preferred direction to measure. Isotropy of inertia 
 
 ### Try
 
-Bend the norm to chebyshev in the Universe panel while the run is going: the speed reads 0.57798 m/s on the diagonal, 1/√2 of the Euclidean speed, and the kinetic energy halves there. Bend it back to euclidean: the speed reads 0.81696 m/s at every moment and the Laws table promises energy again from that moment.
+Bend the norm to chebyshev in the Universe panel while the run is going: at 0.962 s, just past the diagonal, the speed reads 0.57798 m/s, the larger part of the velocity, where 1/√2 of the Euclidean speed, 0.57768 m/s, is the least it reads, on the diagonal itself; the kinetic energy falls to half its start there. Bend it back to euclidean: the speed reads 0.81696 m/s at every moment and the Laws table promises energy again from that moment.
 
 ### Build it yourself
 
@@ -47,7 +47,7 @@ scene.set_axes(2)
 scene.set_step_size(decimal("0.001", SECOND))
 scene.set_integrator("velocity verlet")
 scene.set_gravitation(True)
-scene.bend("A1.20", "manhattan")
+scene.bend("A1.26", "manhattan")
 scene.add_body(
     "Heavy body",
     x=Vector2(0.0 * METRE, 0.0 * METRE),
@@ -65,4 +65,4 @@ scene.stop_at_time(decimal("2", SECOND))
 
 ### Sources
 
-MIT 8.01 Fall 1999 (Lewin), Lecture 11 (work, kinetic energy) and Lecture 14 (orbits); E. Tiesinga et al., CODATA 2018, Rev. Mod. Phys. 93 (2021), 025010, for G; V. W. Hughes, H. G. Robinson and V. Beltran-Lopez, Phys. Rev. Lett. 4 (1960), 342; R. W. P. Drever, Phil. Mag. 6 (1961), 683; C. M. Will, Theory and Experiment in Gravitational Physics (1993), section 2.4; docs/UNIVERSES.md for the bend; docs/tier_notes/tier1.md, re-opening 9, for the derivation.
+MIT 8.01 Fall 1999 (Lewin), Lecture 11 (work, kinetic energy) and Lecture 14 (orbits); E. Tiesinga et al., CODATA 2018, Rev. Mod. Phys. 93 (2021), 025010, for G; V. W. Hughes, H. G. Robinson and V. Beltran-Lopez, Phys. Rev. Lett. 4 (1960), 342; R. W. P. Drever, Phil. Mag. 6 (1961), 683; C. M. Will, Theory and Experiment in Gravitational Physics (1993), section 2.4; docs/UNIVERSES.md for the bend; docs/tier_notes/tier1.md, re-opening 10, for the derivation.

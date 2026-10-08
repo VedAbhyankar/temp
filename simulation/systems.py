@@ -35,7 +35,7 @@ class SystemsMixin:
 
     def add_system(self, system):
         """Hold a built system under its name, on the scene's clock from now (A12.66)."""
-        self._norm_refuses(f"the system {system.name}")  # A1.20
+        self._norm_refuses(f"the system {system.name}")  # A1.26
         table = self._system_table()
         if system.name in table:  # A12.66: a name names one system
             raise ValueError(f"the scene already holds a system named {system.name!r}")

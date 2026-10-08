@@ -1,4 +1,4 @@
-"""The norm of a vector's length is a scene choice, apart from the metric of distances (A1.20).
+"""The norm of a vector's length is a scene choice, apart from the metric of distances (A1.26).
 
 Our universe reads a vector's length by Euclid's norm, √(v · v). A scene may bend it to the
 Manhattan norm or the max norm at any moment, while distances keep A1.3's metric. A velocity
@@ -50,20 +50,20 @@ def test_the_norm_is_a_scene_choice_apart_from_the_metric():
     assert scene.norm.name == "euclidean" and scene.metric.name == "euclidean"
     scene.set_norm("manhattan")
     assert scene.norm.name == "manhattan" and scene.metric.name == "euclidean"
-    assert scene.bends() == {"A1.20": "manhattan"}
+    assert scene.bends() == {"A1.26": "manhattan"}
     scene.bend("A1.3", "chebyshev")
     assert scene.norm.name == "manhattan" and scene.metric.name == "chebyshev"
     rows = {row["id"]: row for row in readings.universe(scene)}
-    assert rows["A1.20"]["when"] == "at any moment" and rows["A1.3"]["when"] == "before a run"
-    assert rows["A1.20"]["value"] == "manhattan" and "turns" in rows["A1.20"]["rule"]
+    assert rows["A1.26"]["when"] == "at any moment" and rows["A1.3"]["when"] == "before a run"
+    assert rows["A1.26"]["value"] == "manhattan" and "turns" in rows["A1.26"]["rule"]
     scene.step()
-    scene.set_norm("chebyshev")  # A1.20 bends at any moment, A1.3 before a run
+    scene.set_norm("chebyshev")  # A1.26 bends at any moment, A1.3 before a run
     with pytest.raises(ValueError, match="before a run"):
         scene.bend("A1.3", "euclidean")
     with pytest.raises(ValueError, match="A0.43"):
         scene.set_norm("p = 3")
-    scene.unbend("A1.20")
-    assert "A1.20" not in scene.bends()
+    scene.unbend("A1.26")
+    assert "A1.26" not in scene.bends()
 
 
 @pytest.mark.parametrize(
@@ -82,7 +82,7 @@ def test_a_velocity_reads_its_length_and_its_kinetic_energy_by_the_norm(norm, sp
 def test_a_turning_body_keeps_its_euclidean_speed_and_changes_its_manhattan_speed():
     scene = presets.load(presets.find_preset("MANHATTAN_SPEEDS"))
     [energy] = [row for row in readings.laws(scene) if row["law"] == "energy"]
-    assert not energy["expected"] and energy["bent"] == ["A1.20"]
+    assert not energy["expected"] and energy["bent"] == ["A1.26"]
     for row in readings.laws(scene):
         if row["law"] != "energy":
             assert row["expected"] and row["bent"] == []
@@ -112,14 +112,14 @@ def test_energy_is_withdrawn_only_where_a_velocity_can_turn():
     assert all(row["expected"] for row in readings.laws(alone) if row["law"] == "energy")
     pulled, _ = walker("manhattan", gravitation=True)
     [energy] = [row for row in readings.laws(pulled) if row["law"] == "energy"]
-    assert not energy["expected"] and "(A1.20 bent)" in energy["reason"]
+    assert not energy["expected"] and "(A1.26 bent)" in energy["reason"]
 
 
 def test_a_bent_norm_is_refused_where_a_part_reads_euclids_alone():
     scene, body = walker("manhattan")
-    with pytest.raises(ValueError, match="A1.20"):
+    with pytest.raises(ValueError, match="A1.26"):
         scene.set_charge(body.id, _coulomb("1e-6"))
-    with pytest.raises(ValueError, match="A1.20"):
+    with pytest.raises(ValueError, match="A1.26"):
         scene.add_static_body(
             "Floor", x=Vector2(0.0 * METRE, decimal("-5", METRE)),
             shape=shapes.Box(decimal("4", METRE), decimal("1", METRE)),

@@ -286,7 +286,102 @@ def test_picking_a_section_scrolls_the_lesson_to_it(window):
     assert listed_presets(window) == [p.name for p in presets.ALL if p.tier == tier_of(note)]
 
 
-@pytest.mark.parametrize("key", LINKED)
+# --- the previews' cost ----------------------------------------------------------------------
+# Each preset's preview runs its scene to its stop for the graphs' time axis. Most take under a
+# few seconds; these take 20 s of CPU or more, measured on 2026-10-07 (the seconds, longest
+# first), and run in CI's slow jobs (pytest -m slow, in PREVIEW_SHARD shards), where the rest of
+# the previews run in the files' shards with `-m "not slow"`. Together they run every linked
+# preset once. NOT_MEASURED are the presets whose preview had not finished when the
+# measuring stopped after 25 minutes (or waited behind one): they are slow too, until
+# measured. A preset that takes 20 s or more is added here.
+PREVIEW_SECONDS = {
+    "TAXICAB_ORBIT_BY_POTENTIAL": 606,
+    "MILLIKANS_DROP_FALLING_AND_RISING": 290,  # more than 290 s, measured 2026-10-08
+    "INVERSE_CUBE_SPIRAL": 210,
+    "ISING_ONSAGERS_TEMPERATURE": 169,
+    "COUNTS_IN_HALF_A_BOX": 92,
+    "TACOMA_TWIST": 73,
+    "MAGNETIC_BOTTLE": 49,
+    "THROWN_AT_EACH_OTHER": 49,
+    "FIGURE_EIGHT": 43,
+    "SPINNING_BATON": 41,
+    "DROP_ENERGY": 36,
+    "PUSH_A_LONG_ROD": 36,
+    "FOURIERS_LAW": 36,
+    "STACK_RESTS": 32,
+    "AIR_TABLE": 30,
+    "KICKS_IN_SPACE": 28,
+    "ROD_STRUCK_OFF_CENTRE": 26,
+    "BALL_BOUNCES_HIGHER": 26,
+    "DOMINOES_ON_ICE": 24,
+    "RESONANCE": 23,
+    "CORNER_SENDS_IT_BACK": 21,
+}
+NOT_MEASURED = (
+    "BALLS_PULL_AS_THEY_FALL",
+    "EUCLIDEAN_ORBIT",
+    "SATELLITE_EULER",
+    "TAXICAB_ORBIT_BY_FORCE",
+    "MOTOR_SPINS_A_WHEEL",
+    "BALL_BOUNCES_BACK",
+    "DISCS_MEET_OFF_CENTRE",
+    "SUPERBALL_IN_A_BOX",
+    "STACK_WITHOUT_MEMORY",
+    "MILLENNIUM_BRIDGE_CROWD",
+    "BEAD_ON_A_SPINNING_HOOP",
+    "INVERSE_CUBE_UNIVERSE",
+    "EARNSHAWS_SADDLE",
+    "MAGNETIC_FORCE_DOES_NO_WORK",
+    "THIRD_LAW_FAILS",
+    "DIPOLE_RADIATES",
+    "SHEETS_IN_ONE_DIMENSION",
+    "ANDREWS_CARBON_DIOXIDE",
+    "COUNTS_IN_SPACE",
+    "DEMON_WHO_NEVER_FORGETS",
+    "IDEAL_GAS_LAW",
+    "ISING_FOUR_AXES",
+    "KAC_RING_BACKWARDS",
+    "OTTO_ENGINE",
+    "VAN_DER_WAALS_ISOTHERM",
+    "FAST_BALL_STICKS_TO_ONE_AT_REST",
+    "ONE_G_FOR_A_YEAR",
+)
+SLOW_PREVIEWS = [*PREVIEW_SECONDS, *NOT_MEASURED]
+
+
+def _shard(keys):
+    """The slow previews (every n-th from the i-th when PREVIEW_SHARD is "i/n", all of them
+    otherwise), after every other linked preset's: CI runs each slow one in one shard."""
+    slow = [key for key in SLOW_PREVIEWS if key in keys]
+    shard = os.environ.get("PREVIEW_SHARD")
+    if shard:
+        i, n = map(int, shard.split("/"))
+        slow = slow[i::n]
+    return [key for key in keys if key not in SLOW_PREVIEWS], slow
+
+
+FAST_PREVIEWS, SHARD_OF_SLOW_PREVIEWS = _shard(LINKED)
+
+
+def test_the_slow_previews_are_linked_presets_and_none_is_listed_twice():
+    assert set(SLOW_PREVIEWS) <= set(LINKED) and len(set(SLOW_PREVIEWS)) == len(SLOW_PREVIEWS)
+    assert not set(PREVIEW_SECONDS) & set(NOT_MEASURED)
+
+
+@pytest.mark.parametrize(
+    "key",
+    FAST_PREVIEWS + [pytest.param(key, marks=pytest.mark.slow) for key in SHARD_OF_SLOW_PREVIEWS],
+)
+def test_every_linked_preset_previews_without_error(previewing, key):
+    previewing.load_preset(key)  # builds the scene and runs it to its stop for the time axis
+    assert previewing.preset is presets.find_preset(key)
+    assert previewing.horizon > 0
+
+
+@pytest.mark.parametrize(
+    "key",
+    FAST_PREVIEWS + [pytest.param(key, marks=pytest.mark.slow) for key in SHARD_OF_SLOW_PREVIEWS],
+)
 def test_every_preset_a_lesson_links_to_builds_and_a_click_on_its_link_loads_that_very_scene(
     shared, key
 ):
@@ -321,24 +416,6 @@ def as_read(name):
     """A preset's name as the reader prints it: t_c is set as t with a lowered c, so its text
     holds no underscore (the heading is `## name`, set by viz.markdown_page with this pattern)."""
     return markdown_page._SUBSCRIPT.sub(r"\1\2", name)
-
-
-def _shard(keys):
-    """Every n-th key from the i-th, when PREVIEW_SHARD is "i/n" (CI runs the previews in
-    shards side by side); all of them otherwise."""
-    shard = os.environ.get("PREVIEW_SHARD")
-    if not shard:
-        return keys
-    i, n = map(int, shard.split("/"))
-    return keys[i::n]
-
-
-@pytest.mark.slow  # each preview's run takes seconds to minutes; CI runs them in four shards
-@pytest.mark.parametrize("key", _shard(LINKED))
-def test_every_linked_preset_previews_without_error(previewing, key):
-    previewing.load_preset(key)  # builds the scene and runs it to its stop for the time axis
-    assert previewing.preset is presets.find_preset(key)
-    assert previewing.horizon > 0
 
 
 def test_a_linked_scene_runs_to_its_stop_its_events_validated_its_explainer_following(window):
