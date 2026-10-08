@@ -23,6 +23,7 @@ from simulation.presets.tier5 import TIER5_PRESETS
 from simulation.presets.tier5_newton import TIER5_NEWTON_PRESETS
 from simulation.presets.tier5_surface import TIER5_SURFACE_PRESETS
 from simulation.presets.tier5_thought import TIER5_THOUGHT_PRESETS
+from simulation.presets.tier5_tides import TIER5_TIDE_PRESETS
 from simulation.presets.tier6 import TIER6_PRESETS
 from simulation.presets.tier6_3d import TIER6_3D_PRESETS
 from simulation.presets.tier6_thought import TIER6_THOUGHT_PRESETS
@@ -70,6 +71,7 @@ ALL = (
     + TIER5_SURFACE_PRESETS
     + TIER5_NEWTON_PRESETS
     + TIER5_THOUGHT_PRESETS
+    + TIER5_TIDE_PRESETS
     + TIER6_PRESETS
     + TIER6_3D_PRESETS
     + TIER6_THOUGHT_PRESETS
