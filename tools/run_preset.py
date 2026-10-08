@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from engine.tier0_kinematics_scalar.quantity import SECOND, decimal  # noqa: E402
-from simulation import gas_readings, presets, readings, system_readings  # noqa: E402
+from simulation import gas_readings, presets, readings, system_readings, tide_readings  # noqa: E402
 from viz.formatting import figure_text  # noqa: E402
 
 
@@ -81,6 +81,8 @@ def report(scene, label):
         broken = f", from t = {figure_text(law['broken_at'])}" if law.get("broken_at") else ""
         print(f"  law {law['law']}: {law['verdict']}{broken} ({law['reason']})")
     for line in gas_readings.report_lines(scene):
+        print(line)
+    for line in tide_readings.report_lines(scene):
         print(line)
     relativity_report(scene)
     for row in readings.propagation(scene):
