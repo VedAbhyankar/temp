@@ -110,7 +110,7 @@ A pendulum whose pivot is shaken as a cos Ωt (Stephenson, 1908; Kapitza, 1951) 
 
 Hénon and Heiles (1964) cut a star's motion in the potential U = ½ (x² + y²) + x² y − y³/3 by the line x = 0. At E = 1/12 a twin 10⁻⁹ m away is 1.5 × 10⁻⁸ m away after 500 s, its separation growing linearly as on a torus; at 1/8 (from y = −0.2 m) and 1/6 the twins part, 3.4 × 10⁻⁶ m and 1.0 × 10⁻³ m apart at 100 s, a Lyapunov exponent near 0.14 s⁻¹ at 1/6 ([Hénon and Heiles's sections](preset:HENON_HEILES_SECTIONS)). The energies are the classic ones; the paper's own are untraced (D10.26).
 
-HYPERION_PARAGRAPH
+Wisdom, Peale and Mignard (1984) predicted that Saturn's moon Hyperion tumbles. In their planar model Saturn's gravity-gradient torque, C θ̈ = −(3/2)(G M/r³)(B − A) sin 2(θ − φ), acts on a body of asphericity ω₀² = 3(B − A)/C = 0.89² on an orbit of e = 0.1. The catalogue's body is two lumps on a rod with a disc (A10.22; the lumps stand in for the shape, A6.6). On Hyperion's mean distance from JPL, a = 1 481 500 km, a twin 10⁻⁹ rad away parts by e^10.1 from the 8th to the 16th orbit, a Lyapunov exponent of 1.26 an orbit, and the spin wanders from 0.56 to 2.25 times the mean motion; on a circle the same body rocks about facing Saturn every 1.1348 orbits, 1/ω₀ lengthened by its swing ([Hyperion tumbles](preset:HYPERION_TUMBLES)). The model's ω₀ and e are the paper's as later papers quote them, untraced (D10.20).
 
 The Kirkwood gaps and Laskar's Lyapunov time need a long run of many bodies, Tier 5's `LongRun`, which is not yet on `main`; their presets wait on it.
 
@@ -174,6 +174,7 @@ Tier 10 also restates A2.10 (the scene's frame is inertial; turning coordinates 
 | Trojans' clouds | TROJANS (JPL) | L4 63.266° ± 0.149°, L5 62.191° ± 0.192°, 6697 to 3936 |
 | Apse at r^-(2 4/243), Sun's share | NEWTONS_APSIDAL_ADVANCE | 3.00013° a revolution (theory 3.00005°); 1°31′29.9″ (Newton 1°31′28″) |
 | Shaken pivot, 0.2 m, 2 cm | STEPHENSON_KAPITZA_PENDULUM | stands at 150 rad/s, rocking at 7.979 rad/s; falls at 80 |
+| Hyperion's twin, orbits 8 to 16 | HYPERION_TUMBLES | e^10.1, 1.26 an orbit; on a circle, a rocking every 1.1348 orbits |
 | Hénon and Heiles's twins at 100 s | HENON_HEILES_SECTIONS | 6.1 × 10⁻⁹, 3.4 × 10⁻⁶, 1.0 × 10⁻³ m at 1/12, 1/8, 1/6 |
 
 ## Deliberately left out
