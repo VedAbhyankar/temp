@@ -456,6 +456,22 @@ def test_the_mathematics_lays_out_fractions_roots_scripts_and_units():
     assert math.display_equation("v′ = v − u,  a′ = a.") == ("v′ = v − u,  a′ = a.", None)
 
 
+def test_a_unit_after_a_bracketed_quantity_is_upright_and_a_bracketed_symbol_is_not():
+    math = load("book_math")
+    upright_m = '<mspace width="0.2em"></mspace><mrow><mi mathvariant="normal">m</mi></mrow>'
+    # a group holding a number is a quantity with its uncertainty: its unit is upright
+    assert upright_m in math.mathml("(2.13 − 0.34) m")
+    assert (
+        '<mrow><mi mathvariant="normal">m</mi><mo lspace="0" rspace="0">/</mo>'
+        '<msup><mi mathvariant="normal">s</mi><mn>2</mn></msup></mrow>'
+    ) in math.mathml("(9.8 ± 0.1) m/s²")
+    # a number after a space is unchanged
+    assert upright_m in math.mathml("9.8 m/s²") and "<mn>9.8</mn>" in math.mathml("9.8 m/s²")
+    # a group of symbols alone is a product of variables: its unit stays italic
+    assert "<mspace width=\"0.2em\"></mspace>" not in math.mathml("(a + b) m")
+    assert "<mspace width=\"0.17em\"></mspace><mi>m</mi>" in math.mathml("(a + b) m")
+
+
 # --- the lessons, numbered for the lessons window ------------------------------------------------
 
 
