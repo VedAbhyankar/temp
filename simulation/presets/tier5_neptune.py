@@ -172,7 +172,9 @@ NEPTUNE_PRESETS = [
     Preset(
         "LE_VERRIERS_PLANET",
         "Le Verrier's planet, run as printed",
-        "DESCRIPTION",
+        "Le Verrier's elements of 31 August 1846 give his printed 326 deg 32' within a minute "
+        "of arc and meet Galle's planet within 0.89 degrees; run with Uranus from 1690 they take "
+        "its stray from 16.9 to 9.8 arcseconds rms.",
         le_verriers_planet,
         focus="Le Verrier's planet",
         view="solid",
@@ -183,7 +185,9 @@ NEPTUNE_PRESETS = [
     Preset(
         "ADAMS_PLANET",
         "Adams's planet, run as printed",
-        "DESCRIPTION",
+        "Adams's planet of October 1845 lies 1.84 degrees ahead of Galle's place, his second of "
+        "September 1846 2.56 degrees ahead; run with Uranus from 1690 they leave 14.8 and 12.2 "
+        "arcseconds rms, Le Verrier's 9.8.",
         adams_planet,
         focus="Adams's planet (1845)",
         view="solid",
@@ -194,7 +198,9 @@ NEPTUNE_PRESETS = [
     Preset(
         "NEPTUNE_INVERSE_PROBLEM",
         "The inverse problem: where, and how far",
-        "DESCRIPTION",
+        "Fits with the eccentricity free from 24 first guesses: at 30 to 38.4 AU every best fit "
+        "leaves 0.42 to 0.53 arcseconds and puts the planet within 3.6 degrees of Neptune in 1822; "
+        "by 1846 the places spread over 9.9 degrees.",
         inverse_problem,
         focus="Neptune",
         view="solid",

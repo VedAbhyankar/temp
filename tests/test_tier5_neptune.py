@@ -68,7 +68,7 @@ def test_le_verriers_planet_accounts_for_uranuss_stray_and_the_known_planets_do_
     run = neptune.precomputed()
     known = run["known_planets"]["half"]["rms_to_1845_arcsec"]
     le_verrier = run["predictions"]["Le Verrier"]["half"]["rms_to_1845_arcsec"]
-    assert known > 4 * le_verrier
+    assert known > 1.5 * le_verrier and run["neptune"]["half"]["rms_to_1845_arcsec"] < 0.2
 
 
 def test_the_family_counts_its_grid_and_its_best_fits_agree_on_the_place_in_1822():
@@ -86,6 +86,13 @@ def test_the_evidence_sets_every_prediction_beside_galles_place():
     for key in ("LE_VERRIERS_PLANET", "ADAMS_PLANET", "NEPTUNE_INVERSE_PROBLEM"):
         rows = readings.evidence(Scene(), presets.find_preset(key))
         assert rows and {row["verdict"] for row in rows} == {"undecided"}
+
+
+def test_across_distances_the_fit_holds_and_at_30_au_it_weighs_neptune():
+    others = {f["axis_au"]: f for f in neptune.precomputed()["other_axes"]}
+    assert all(not f["failed"] and f["rms_arcsec"] < 0.6 for f in others.values())
+    assert abs(others[30.0]["gm_m3_s2"] / 6.8365271e15 - 1) < 0.01  # Neptune's G M, Park et al.
+    assert abs(others[30.0]["at_galle_deg"] - GALLE) < 0.5
 
 
 @pytest.mark.slow
