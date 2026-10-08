@@ -128,7 +128,7 @@ class Charges:
         require(slip, DIMENSIONLESS, "Cunningham's slip term")
         if radius.lower <= 0.0 or viscosity.lower <= 0.0:  # A11.88: a drop in a viscous gas
             raise ValueError("a drop's radius and the gas's viscosity are above zero (A11.88)")
-        if slip.lower < 0.0:  # A11.88: slip lets a drop fall faster, never slower
+        if slip.lower < 0.0:  # A11.88: slip lowers the drag, so its term is zero or more
             raise ValueError(f"Cunningham's slip term is zero or more, not {slip} (A11.88)")
         self.drags[object_id] = 6.0 * PI * viscosity * radius / (1.0 + slip)  # A11.88
         self.changed()

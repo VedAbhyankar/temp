@@ -71,7 +71,11 @@ GEIGER_MARSDEN = Dataset(
     "constant 'somewhat systematic, the ratio increasing with decreasing angle' (p. 610).",
 )
 
-MILLIKAN_DROP_TIMES_OF_FALL = ("11.848", "11.890", "11.904", "11.906", "11.838", "11.816")
+# Table IV column 1, the eighteen times of fall the OCR reads whole; the row beside "Means"
+# (11.880) is left out, since the OCR does not show whether it is a reading
+MILLIKAN_DROP_TIMES_OF_FALL = ("11.848", "11.890", "11.904", "11.906", "11.838", "11.816",
+                               "11.904", "11.882", "11.870", "11.952", "11.860", "11.846",
+                               "11.910", "11.918", "11.870", "11.888", "11.894", "11.878")  # fmt: skip
 # (time of rise in seconds, units of charge n), Table IV columns 4 and 9, rows read whole
 MILLIKAN_DROP_RISES = (("80.708", 18), ("22.366", 24), ("34.748", 21), ("140.565", 17))
 
