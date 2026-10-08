@@ -121,6 +121,7 @@ from simulation.fields_that_move import MovingFieldsMixin
 from simulation.gases import GasesMixin
 from simulation.spins import SpinsMixin
 from simulation.systems import SystemsMixin
+from simulation.bodies_in_space import SpaceMixin
 from simulation import universe as universes
 
 logger = logging.getLogger(__name__)
@@ -530,6 +531,7 @@ def _with_axes(vector, axes):
 
 class Scene(
     SystemsMixin,
+    SpaceMixin,
     SpinsMixin,
     EnginesMixin,
     CountedMixin,

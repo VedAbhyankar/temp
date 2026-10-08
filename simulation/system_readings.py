@@ -15,7 +15,7 @@ from engine.tier12_thermodynamics import counting, cycles, einstein, ising_exact
 from engine.tier12_thermodynamics import montecarlo, statistics
 from engine.tier12_thermodynamics import van_der_waals as vdw
 from engine.tier12_thermodynamics.units import AVOGADRO, BOLTZMANN
-from simulation import data, demon, fluids, induction, optics_readings, wave_bench_readings
+from simulation import bodies_in_space, data, demon, fluids, induction, optics_readings, wave_bench_readings
 
 RUN = data.Source("this run", where="the scene's own record")
 MINIMUM_SAMPLES = 20  # fewer samples than this give no average
@@ -855,3 +855,4 @@ def _einstein_lines(scene, name):
 
 
 REPORTERS["einstein relation"] = _einstein_lines
+REPORTERS["body in space"] = bodies_in_space.report_lines

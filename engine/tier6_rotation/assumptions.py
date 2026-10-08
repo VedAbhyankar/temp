@@ -169,18 +169,19 @@ ASSUMPTIONS = (
         "into the scene's as v + 2 s (u x v) + 2 u x (u x v), and changing as dq/dt = 1/2 q "
         "(0, w). Each step ends by dividing q by its length, after a check that |q|^2 - 1 is "
         "within 1e-9; a quaternion farther from a unit is refused.",
-        [f"{_SP}.Quaternion.checked_unit", f"{_SP}.Quaternion.normalised",
+        [f"{_SP}.Quaternion.checked_unit", f"{_SP}.Quaternion.to_unit",
          f"{_SP}.Quaternion.rotate", f"{_SP}.Quaternion.about", f"{_SP}.orientation_rate",
-         f"{_SP}.SpinningBody._rk4"],  # fmt: skip
+         f"{_SP}._rk4", f"{_SP}._rates"],  # fmt: skip
         [f"{_SPACE}test_a_quaternion_turns_a_vector_as_a_rotation_and_is_kept_a_unit"],
     ),
     Assumption(
         "A6.18",
         "A body in space turns by Runge and Kutta, its error estimated",
-        "A SpinningBody steps q and w by the classical Runge-Kutta method of order four. As at "
-        "A6.8, the error is estimated from a run at half the step, |full - halves| 16/15, and "
-        "declared in the ranges of q and w: an estimate, which holds while the run's error is "
-        "small beside the motion.",
+        "A SpinningBody steps q and w by the classical Runge-Kutta method of order four, in "
+        "binary64 on the nominal state. As at A6.8, the error is estimated from a run at half "
+        "the step, |full - halves| 16/15, plus 16 units of rounding of each component for every "
+        "step run, and declared in the ranges of q and w: an estimate, which holds while the "
+        "run's error is small beside the motion.",
         [f"{_SP}.SpinningBody.step", f"{_SP}.SpinningBody.restart"],
         [f"{_SPACE}test_a_racket_spun_about_its_intermediate_axis_flips_at_every_half_polhode"
          "_period"],  # fmt: skip
@@ -192,7 +193,8 @@ ASSUMPTIONS = (
         "r^5 r x (I r), the potential of the body's mass expanded to its second moments; the "
         "terms of order (size / r)^3 are left out. An oblate planet's moments come from its J2 "
         "and its dynamical flattening H = (C - A) / C: C = J2 M R^2 / H, A = B = C (1 - H).",
-        [f"{_SP}.gravity_gradient_torque", f"{_SP}.InertiaTensor.oblate"],
+        [f"{_SP}.gravity_gradient_torque", f"{_SP}.gravity_gradient_floats",
+         f"{_SP}.InertiaTensor.oblate"],  # fmt: skip
         [f"{_SPACE}test_a_three_moment_moon_swings_about_the_line_to_its_planet_at_root_three"
          "_gamma_n",
          f"{_SPACE}test_an_oblate_planet_tilted_to_a_ring_of_mass_precesses_at_the_averaged"

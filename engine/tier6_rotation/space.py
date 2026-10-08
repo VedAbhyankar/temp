@@ -10,10 +10,13 @@ error from a run at half the step, as Tier 5 and A6.8 do.
 Derivation: docs/tier_notes/tier6.md, "Re-opening 2: a body turning in three axes".
 """
 
+import math
+
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
     METRE,
     SECOND,
+    UNIT_ROUNDOFF,
     Quantity,
     require,
     sqrt,
@@ -186,7 +189,7 @@ class Quaternion:
             raise ValueError(f"a turn is a unit quaternion; |q|² - 1 = {drift} (A6.17)")
         return self
 
-    def normalised(self):
+    def to_unit(self):
         """q / |q|, after a check that the step left it near a unit (A6.17)."""
         self.checked_unit()  # A6.17
         return self.scaled(1.0 / sqrt(self.norm_squared()))
@@ -247,7 +250,9 @@ def gravity_gradient_torque(gm, offset, tensor, q):
 class SpinningBody:
     """A rigid body turning in three axes about its centre, which stays put (A6.16 to A6.18).
 
-    torque: a function of (time, q) giving the torque in the scene's axes, or None
+    torque: a function of (time in s, q as the tuple (s, x, y, z)) giving the torque in the
+    scene's axes as a tuple of newton metres, or None. The run's own arithmetic is binary64,
+    its state the nominal values; the ranges it reports are the estimate of A6.18.
     """
 
     def __init__(self, mass, shape=None, omega=None, orientation=None, tensor=None, torque=None):
@@ -256,6 +261,7 @@ class SpinningBody:
         self.shape = shape
         self.torque = torque
         self.time = 0.0 * SECOND
+        self.steps = 0
         self._q = (orientation or Quaternion.identity()).checked_unit()
         self._omega = omega if omega is not None else Vector.zero(3, RADIAN_PER_SECOND)
         require(self._omega[0], RADIAN_PER_SECOND, "an angular velocity")
@@ -263,8 +269,9 @@ class SpinningBody:
 
     def restart(self):
         """Start the run and its half-step shadow again from the body as it is now (A6.18)."""
-        self._main = (self._q.nominal(), self._omega.nominal())
+        self._main = _floats(self._q, self._omega)
         self._shadow = self._main
+        self._start_radius = max(c.radius for c in self._omega)
         self.start_energy = self.energy()
         self.start_angular_momentum = self.angular_momentum()
 
@@ -304,42 +311,93 @@ class SpinningBody:
     def step(self, dt):
         """One Runge-Kutta step of q and ω, its error estimated from a half-step run (A6.18).
 
-        ω widened by |ω_full - ω_halves| 16/15, q alike
+        ω widened by |ω_full - ω_halves| 16/15 + the rounding allowance, q alike
         """
         require(dt, SECOND, "a time step dt")
-        full = self._rk4(self._main, self.time, dt)
-        half = dt * 0.5
-        shadow = self._rk4(self._rk4(self._shadow, self.time, half), self.time + half, half)
+        h, t = dt.value, self.time.value
+        moments = tuple(i.value for i in self.tensor.moments)
+        full = _rk4(self._main, t, h, moments, self.torque)
+        shadow = _rk4(_rk4(self._shadow, t, 0.5 * h, moments, self.torque), t + 0.5 * h,
+                      0.5 * h, moments, self.torque)  # fmt: skip
         self._main, self._shadow = full, shadow
-        (q, w), (qs, ws) = full, shadow
-        q_gap = q.plus(qs.scaled(-1.0)).scaled(RICHARDSON)
-        self._q = q.widened_by(q_gap)  # A6.18: the estimate, declared
-        self._omega = w.widened_by((w - ws).axis_sizes() * RICHARDSON)
+        self.steps += 1
+        # A6.18: the estimate, plus 16 units of rounding of each component for every step run
+        allowance = 16.0 * UNIT_ROUNDOFF * self.steps
+        gaps = [abs(a - b) * RICHARDSON + allowance * abs(a) for a, b in zip(full, shadow)]
+        w_gap = max(gaps[4:]) + self._start_radius
+        q_gap = max(gaps[:4])
+        self._q = Quaternion(
+            Quantity(full[0], DIMENSIONLESS, q_gap),
+            Vector3(*(Quantity(c, DIMENSIONLESS, q_gap) for c in full[1:4])),
+        )
+        self._omega = Vector3(*(Quantity(c, RADIAN_PER_SECOND, w_gap) for c in full[4:]))
         self.time = self.time + dt
 
-    def _rates(self, state, t):
-        q, w = state
-        torque = None
-        if self.torque is not None:
-            space = self.torque(t, q)
-            torque = None if space is None else q.unrotate(space)
-        return orientation_rate(q, w), euler_rates(self.tensor, w, torque)
 
-    def _rk4(self, state, t, dt):
-        """The classical Runge-Kutta step of order four, then q normalised (A6.17, A6.18)."""
-        q, w = state
-        half = dt * 0.5
+def _floats(q, omega):
+    """The state (s, x, y, z, ω₁, ω₂, ω₃) as nominal binary64 numbers."""
+    return (q.s.value, *(c.value for c in q.u), *(w.value for w in omega))
 
-        def moved(k, by):
-            return (q.plus(k[0].scaled(by)), w + by * k[1])
 
-        k1 = self._rates(state, t)
-        k2 = self._rates(moved(k1, half), t + half)
-        k3 = self._rates(moved(k2, half), t + half)
-        k4 = self._rates(moved(k3, dt), t + dt)
-        sixth = dt / 6.0
-        dq = k1[0].plus(k2[0].scaled(2.0)).plus(k3[0].scaled(2.0)).plus(k4[0])
-        dw = k1[1] + 2.0 * k2[1] + 2.0 * k3[1] + k4[1]
-        q1 = q.plus(dq.scaled(sixth)).normalised()  # A6.17
-        w1 = w + sixth * dw
-        return q1.nominal(), w1.nominal()
+def _quaternion_product(a, b):
+    """The Hamilton product of two quaternions given as (s, x, y, z)."""
+    s1, x1, y1, z1 = a
+    s2, x2, y2, z2 = b
+    return (s1 * s2 - x1 * x2 - y1 * y2 - z1 * z2,
+            s1 * x2 + s2 * x1 + y1 * z2 - z1 * y2,
+            s1 * y2 + s2 * y1 + z1 * x2 - x1 * z2,
+            s1 * z2 + s2 * z1 + x1 * y2 - y1 * x2)  # fmt: skip
+
+
+def turn_floats(q, v):
+    """The vector v turned by the unit quaternion q, both as tuples: q v q* (A6.17)."""
+    s, ux, uy, uz = q
+    tx, ty, tz = uy * v[2] - uz * v[1], uz * v[0] - ux * v[2], ux * v[1] - uy * v[0]
+    return (v[0] + 2.0 * (s * tx + uy * tz - uz * ty),
+            v[1] + 2.0 * (s * ty + uz * tx - ux * tz),
+            v[2] + 2.0 * (s * tz + ux * ty - uy * tx))  # fmt: skip
+
+
+def _rates(state, t, moments, torque):
+    """(q̇, ω̇) from q̇ = ½ q (0, ω) and I ω̇ = τ - ω × (I ω), in binary64 (A6.16, A6.17)."""
+    q, (w1, w2, w3) = state[:4], state[4:]
+    i1, i2, i3 = moments
+    t1 = t2 = t3 = 0.0
+    if torque is not None:
+        space = torque(t, q)
+        if space is not None:
+            t1, t2, t3 = turn_floats((q[0], -q[1], -q[2], -q[3]), space)
+    dq = _quaternion_product(q, (0.0, w1, w2, w3))
+    return (0.5 * dq[0], 0.5 * dq[1], 0.5 * dq[2], 0.5 * dq[3],
+            (t1 - (w2 * i3 * w3 - w3 * i2 * w2)) / i1,
+            (t2 - (w3 * i1 * w1 - w1 * i3 * w3)) / i2,
+            (t3 - (w1 * i2 * w2 - w2 * i1 * w1)) / i3)  # fmt: skip
+
+
+def _rk4(state, t, h, moments, torque):
+    """The classical Runge-Kutta step of order four, then q made a unit (A6.17, A6.18)."""
+    k1 = _rates(state, t, moments, torque)
+    k2 = _rates(tuple(a + 0.5 * h * b for a, b in zip(state, k1)), t + 0.5 * h, moments, torque)
+    k3 = _rates(tuple(a + 0.5 * h * b for a, b in zip(state, k2)), t + 0.5 * h, moments, torque)
+    k4 = _rates(tuple(a + h * b for a, b in zip(state, k3)), t + h, moments, torque)
+    new = [a + h / 6.0 * (b + 2.0 * c + 2.0 * d + e)
+           for a, b, c, d, e in zip(state, k1, k2, k3, k4)]  # fmt: skip
+    size = sum(c * c for c in new[:4])
+    if abs(size - 1.0) > UNIT_DRIFT:  # A6.17: only a unit quaternion is a turn
+        raise ValueError(f"the step left |q|² - 1 = {size - 1.0:g}: take a smaller step (A6.17)")
+    scale = 1.0 / math.sqrt(size)
+    return tuple(c * scale for c in new[:4]) + tuple(new[4:])
+
+
+def gravity_gradient_floats(gm, offset, moments, q):
+    """MacCullagh's torque in binary64, as gravity_gradient_torque gives it (A6.19).
+
+    τ = (3 G M / r⁵) r × (I r), r read along the body's axes, the torque turned back
+    """
+    rb = turn_floats((q[0], -q[1], -q[2], -q[3]), offset)
+    r2 = rb[0] * rb[0] + rb[1] * rb[1] + rb[2] * rb[2]
+    k = 3.0 * gm / (r2 * r2 * math.sqrt(r2))
+    ir = (moments[0] * rb[0], moments[1] * rb[1], moments[2] * rb[2])
+    tb = (k * (rb[1] * ir[2] - rb[2] * ir[1]), k * (rb[2] * ir[0] - rb[0] * ir[2]),
+          k * (rb[0] * ir[1] - rb[1] * ir[0]))  # fmt: skip
+    return turn_floats(q, tb)

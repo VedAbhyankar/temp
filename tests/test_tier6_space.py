@@ -149,3 +149,31 @@ def test_every_tier_6_engine_assumption_names_code_that_cites_it_and_a_test_that
     assert uncited_enforcers(ASSUMPTIONS) == []
     assert missing_tests(ASSUMPTIONS) == []
     assert [a.id for a in ASSUMPTIONS][-6:] == [f"A6.{k}" for k in range(15, 21)]
+
+
+def test_the_binary64_kernel_gives_eulers_rates_as_the_quantities_do():
+    from engine.tier6_rotation.space import _rates, euler_rates
+
+    tensor = InertiaTensor(tuple(decimal(k, KILOGRAM_METRE_SQUARED) for k in ("1", "2", "3")))
+    omega = Vector3(decimal("0.3", RPS), decimal("-1.2", RPS), decimal("0.7", RPS))
+    exact = euler_rates(tensor, omega, None)
+    floats = _rates((1.0, 0.0, 0.0, 0.0, 0.3, -1.2, 0.7), 0.0, (1.0, 2.0, 3.0), None)
+    for k in range(3):
+        assert exact[k].lower <= floats[4 + k] <= exact[k].upper
+
+
+def test_the_racket_preset_flips_at_the_calculators_half_period_and_keeps_its_angular_momentum():
+    from simulation import bodies_in_space
+    from simulation.presets import find_preset
+    from simulation.scene import Scene
+
+    scene = Scene(axes=3)
+    find_preset("TENNIS_RACKET_FLIP").build(scene)
+    for _ in range(300):
+        scene.step()  # A6.21: a free body's L and energy are checked at every step
+    racket = scene.system("Racket")
+    period = bodies_in_space.calculator(racket)["polhode period"]
+    value, spread = bodies_in_space.measured(racket)["polhode period"]
+    assert abs(value - period.value) <= spread + period.radius
+    scene.reset()
+    assert racket.body.time.value == 0.0 and len(racket.record["time"]) == 1
