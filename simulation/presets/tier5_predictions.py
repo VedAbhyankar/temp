@@ -23,7 +23,7 @@ from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier5_gravitation.units import EARTH_GM, G
 from simulation import predictions
-from simulation.data import Measurement
+from simulation.data import ROOT_THREE, Measurement
 from simulation.datasets import cavendish, horizons
 from simulation.datasets.predictions import MARCH_1759, MERCURY, PREDICTIONS
 from simulation.presets.preset import Preset
@@ -53,14 +53,37 @@ def halleys_comet_returns(scene):
     scene.stop_at_time(decimal("3456000", SECOND))  # 40 days
 
 
+def beside(observed, sigma, note):
+    """The observed perihelion as the reference for a prediction whose own standard uncertainty
+    is `sigma` (a Quantity in s): the two in quadrature, sqrt(sigma_obs^2 + sigma^2), the
+    standard uncertainty of their difference (JCGM 100:2008, 5.1.2; A0.40). With sigma None
+    the prediction's uncertainty is unknown, and so is the difference's: a statement, and the
+    comparison is undecided (A0.40)."""
+    if sigma is None:  # A0.40: an unknown uncertainty on either side decides nothing
+        return Measurement(observed.label, observed.value, None, observed.source, note, "unknown")
+    both = sqrt(observed.sigma * observed.sigma + sigma * sigma)
+    return Measurement(observed.label, observed.value, both, observed.source, note, "stated")
+
+
 def halley_evidence(scene):
-    """Each long run's perihelion of 1759 beside the observed one, as the time after 1759
-    March 1.0 TDB; the range is the run's truncation, an estimate (A5.29). First the runs from
-    Halley's own orbit of 1705 with his mean period, the planets' pull counted twice; then
-    that orbit as Clairaut made it, its period chosen to meet 1607 (A5.31); then the orbit
-    fitted later to the observations of 1682 to 1836 (SAO/1682), labelled hindsight."""
+    """Clairaut's announcement and each long run's perihelion of 1759 beside the observed one,
+    as the time after 1759 March 1.0 TDB. Clairaut's month enters in quadrature with the
+    observed sigma, read as a standard uncertainty and as a maximum (A0.40). Each run's range is
+    its truncation, an estimate (A5.29): the runs from Halley's own orbit of 1705 with his mean
+    period, the planets' pull counted twice; that orbit as Clairaut made it, its period chosen
+    to meet 1607 (A5.31); the orbit fitted later to 1682-1836 (SAO/1682), labelled hindsight.
+    No uncertainty is printed for Halley's elements or for SAO/1682, so each run's comparison
+    is undecided (A0.40), its separation the result."""
     observed = PREDICTIONS["Halley's comet's perihelion of 1759, after 1759 March 1.0 TDB"]
+    clairaut = PREDICTIONS[
+        "Clairaut's perihelion of 1759, announced November 1758, after 1759 March 1.0"
+    ]
     rows = []
+    for reading, sigma in (("standard", clairaut.sigma), ("maximum", clairaut.sigma / ROOT_THREE)):
+        note = f"Clairaut's month read as a {reading} uncertainty, in quadrature with the observed"
+        theory = f"Clairaut's announcement, November 1758: his month as a {reading}"
+        rows.append((theory, clairaut.value, beside(observed, sigma, note)))
+    unknown = beside(observed, None, "no uncertainty printed for the orbit the run starts from")
     for name, orbit in (("halley_1705", "Halley's 1705 orbit, his 76 years: pulls counted twice"),
                         ("halley_clairaut", "Halley's orbit as Clairaut made it, through 1607"),
                         ("halley", "the orbit fitted to 1682-1836, hindsight")):  # fmt: skip
@@ -68,7 +91,7 @@ def halley_evidence(scene):
             after = (run["return_jd"] - float(MARCH_1759)) * horizons.DAY
             spread = run["truncation_days"] * horizons.DAY
             theory = f"Newton's law, {orbit}, {label} (range estimated)"
-            rows.append((theory, Quantity(after, SECOND, radius=spread), observed))
+            rows.append((theory, Quantity(after, SECOND, radius=spread), unknown))
     return rows
 
 

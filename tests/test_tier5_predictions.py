@@ -2,6 +2,7 @@
 code builds the same scene, its evidence reads its precomputed run, and the slow tests re-run
 the long runs from their seeds (decision 6)."""
 
+import math
 import re
 
 import pytest
@@ -51,11 +52,16 @@ def test_halleys_return_comes_nearer_the_observed_with_each_planet_added():
 def test_the_evidence_sets_each_run_beside_the_observed_perihelion():
     preset = presets.find_preset("HALLEYS_COMET_RETURNS")
     rows = readings.evidence(Scene(), preset)
-    assert [row["verdict"] for row in rows] == ["undecided"] * 11
-    assert rows[0]["theory"].startswith("Newton's law, Halley's 1705 orbit")
-    assert rows[3]["theory"].startswith("Newton's law, Halley's orbit as Clairaut made it")
+    assert [row["verdict"] for row in rows] == ["agrees"] * 2 + ["undecided"] * 11
+    assert rows[0]["theory"].startswith("Clairaut's announcement")
+    assert rows[2]["theory"].startswith("Newton's law, Halley's 1705 orbit")
+    assert rows[5]["theory"].startswith("Newton's law, Halley's orbit as Clairaut made it")
     days = [row["prediction"]["value"] / 86400 for row in rows]
-    assert 10.5 < days[8] - 12.0623 < 10.7  # hindsight, Jupiter and Saturn: Mar 23.64
+    assert 10.5 < days[10] - 12.0623 < 10.7  # hindsight, Jupiter and Saturn: Mar 23.64
+    # Clairaut's 13 April, 30.94 days after the observed: 1.03 sigma for his month as a
+    # standard uncertainty, 1.79 sigma as a maximum (A0.40)
+    assert abs(rows[0]["separation"] - 30.9377 / math.hypot(30.0, 0.5 / math.sqrt(3))) < 1e-3
+    assert abs(rows[1]["separation"] - 30.9377 / math.hypot(30.0, 0.5) * math.sqrt(3)) < 1e-3
 
 
 def test_halleys_dates_count_their_hours_from_noon():
