@@ -92,6 +92,10 @@ order (the owner, 2026-10-08). A reviewer that passes a branch whose earlier-tie
 commits its fixes to the branch and reports the verdict; the coordinator merges in order. The current order of open
 branches is in `HANDOVER.md`, section 8.
 
+Breadth first (the owner, 2026-10-08 evening): the agents go to the tasks next in that order (the earliest tier
+with open work); tasks for later merges wait, paused if running, and start only when the earlier frontier has no
+task left to start; tasks spanning tiers or touching merged work run beside the frontier.
+
 ## Escalation from the Haiku rungs
 
 A task that fails review at rung 1 or 2 is relaunched at the same rung with the notes; a second fail goes to rung 2s
@@ -216,3 +220,4 @@ the rung was right). Update the starting-rung table above when three or more lin
 | 2026-10-08 | The tides, round 2 | 3 | fail | local ranges, slow marks, precomputed month, ring and comment fixed; the ±0.17 m is an artefact: masses given as G M / G with the field multiplying by G again, so G's range enters twice where only G M acts; a Richardson estimate written as a bound; S2/M2 against an instantaneous ratio; escalated to 4 with a Tier 5 re-opening (pulls by G M) |
 | 2026-10-08 | Alternate universes: A2.2 bendable at every check (negative mass: runaway, spring, ± collision, Forward drive, lesson) | 3 | pass, merged | runaway, spring (cosh 10t), collision (−3, −2 m/s) and Forward's limit 2.31 m/s checked by hand; MICROSCOPE, ALPHA-g 8.49σ, Schoen-Yau, Witten verified; no Tier 2 import of a later tier; reviewer merged main (Collision takes signs and A1.26's norm); rung 3 right |
 | 2026-10-08 | Historical presets with engine capabilities (B1, Tier 0: PATRIOT_CLOCK, GALILEOS_FOLIO_107V, SPEED_PROPORTIONAL_TO_DISTANCE, LEIBNIZ_LIVING_FORCE, MARS_CLIMATE_ORBITER; chopped register A0.44, rate law A0.45 to A0.47) | as briefed (not in HANDOVER row) | pass, merged (08c2c0d1) | GAO Appendix II lags reproduced to the digit printed; MIB figures (226, 110, 80, 57 km; 4.45; 10-14 times; ~170 km) found in the linked PDF; Euler bound and exp enclosure checked; reviewer reframed 1 lbf s + 1 N s = 5.44822 kg m/s as a correct SI total, the wrong sum being of bare figures (2 N s for 5.44822), in the explainer and tier0.md; open: Leibniz 1686 height unit (feet or ulnae) unread in the Latin |
+| 2026-10-08 | Tier 8 rework, second review (in-step turn per joint kind, Lohner labelled estimates) | 4 | pass, merged (d6e94e0b) | first review's notes met: within.py bounds derived and checked (x⁺ = x + v₀ dt confirmed in a run), five RK4 truth tests hold, A8.8/A8.21 say first-order estimates; reviewer fixed Row.reaction = 1 (A4.3), broken on main too by the Tier 7 bend; rung 4 right |
