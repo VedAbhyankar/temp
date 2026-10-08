@@ -77,6 +77,14 @@ A large goal is split into tasks of that size, launched in parallel where they t
 successive tasks in the same agent (resumed with SendMessage, which keeps its context) where each builds on the last.
 An agent resumed after a stop gets its remaining goal and budget restated.
 
+## At most ten agents
+
+The owner's rule (2026-10-08): no more than ten agents at once, all kinds together. Fill the ten with the branches
+next in merge order and the critical path; batch the rest: one Haiku agent takes several small mechanical tasks in
+turn (a stale hash, a port fix, a rebuild), and one reviewer judges several small branches in turn, each verdict
+recorded. An agent whose report is in but whose background runs still hold a slot is stopped (TaskStop) once its work
+is pushed.
+
 ## Merge order
 
 Branches merge into `main` in tier order (0, 1, 2, ... 11a, 11b, 11c, 11d, 12, 13b), within a tier in dependency

@@ -82,8 +82,8 @@ How to delegate (.claude/skills/delegation/SKILL.md in full):
   Write every review's outcome into the record, and move a kind's starting rung when three outcomes agree.
 - Every tool call under 5 minutes (the prompt cache expires after 5 minutes and the next turn re-writes the whole
   context at 25 times the read price); only the touched tests; batch independent commands; no agent spawns agents;
-  no two agents on overlapping files; up to 20 agents at once (the cap), and stop an agent whose report is in but whose
-  background runs still hold a slot (TaskStop). Keep your own context small: agents read, you decide.
+  no two agents on overlapping files; at most ten agents at once (the owner's rule), small tasks and small reviews batched into one
+  agent each, and stop an agent whose report is in but whose background runs still hold a slot (TaskStop). Keep your own context small: agents read, you decide.
 
 The rules everywhere: the code follows the theory's abstractions (vectors as Vectors with vector operations,
 operators as named functions); rigour first (proven ranges; every assumption registered, cited by id on the line of its

@@ -126,3 +126,5 @@ Gathered over the sessions that built Tiers 0-7 (details in HANDOVER.md, section
   of mass, forces and potentials, forces and fields, conservation and force laws) worked out at length; a citation
   reaches its source in one click (`docs/plans/owner_notes_2026-10-08.md`).
 - Merges into `main` go in tier order (0, 1, 2, ... 11a, 11b, 11c, 11d, 12, 13b), within a tier in dependency order.
+- At most ten agents at once in a session, all kinds together; small tasks and small reviews batched into one agent
+  each (`.claude/skills/delegation/SKILL.md`).
