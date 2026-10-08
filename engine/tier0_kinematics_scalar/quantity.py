@@ -47,7 +47,7 @@ _GROWTH = 1.0 + 2.0**-50  # the relative rounding of a radius formula of up to s
 _SHRINK = 1.0 - 2.0**-50  # the same margin, for a lower bound
 _TINY = 2.0**-1072  # the rounding of a radius formula's terms below the normal range
 _SMALLEST = math.ulp(0.0)  # 2**-1074, the smallest positive binary64 number
-_SPLITTER = 134217729.0  # 2**27 + 1, Veltkamp's splitting constant for 53-bit significands
+_SPLITTER = 134217729.0  # 2**27 + 1, the splitting constant for 53-bit significands (Dekker 1971, §6)
 _SAFE_LOW, _SAFE_HIGH = 2.0**-450, 2.0**450  # operands for which Dekker's product is exact
 
 

@@ -74,6 +74,12 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A1.17 | 1 | simulation | An event's window holds every axis | S1.4 |
 | A1.18 | 1 | simulation | A vector reads axis by axis | S1.5 |
 | A1.19 | 1 | simulation | Relative motion is read from the engine | S1.6 |
+| A1.20 | 1 | engine | A path is prescribed in closed form | - |
+| A1.21 | 1 | engine | The tangent needs a moving body | - |
+| A1.22 | 1 | engine | The normal needs a turning path | - |
+| A1.23 | 1 | engine | The polar split is taken in a plane, away from the pole | - |
+| A1.24 | 1 | engine | Finite differences declare their truncation | - |
+| A1.25 | 1 | simulation | A prescribed path is read at the scene's clock | - |
 | A2.1 | 2 | engine | Mass is conserved (spec A9) | A9 |
 | A2.2 | 2 | engine | Mass is inertia, a surely positive number of kilograms | T2.1 |
 | A2.3 | 2 | engine | The second law, F = ma | T2.2 |
@@ -373,6 +379,10 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A12.96 | 12 | engine | A front driven by a piston is steady, and crosses by Rankine and Hugoniot | - |
 | A12.97 | 12 | engine | A piston's readings: the books with the heat, the adiabat at rest, a front's arrival | - |
 | A12.98 | 12 | engine | Newton's and Laplace's sound, run from the figures of their time and of ours | - |
+| A12.101 | 12 | engine | A steady force on one disc of the gas, as a train of impulses | - |
+| A12.102 | 12 | engine | Einstein's relation read from the slopes of one window | - |
+| A12.103 | 12 | engine | A heavy disc among light ones, from a canonical start | - |
+| A12.104 | 12 | engine | Epstein's drag, an estimate | - |
 | A13.1 | 13 | engine | Light's speed is the same in every frame | - |
 | A13.2 | 13 | engine | A 4-vector is measured by the Minkowski product | - |
 | A13.3 | 13 | engine | A separation's kind is decided on its range | - |
@@ -395,4 +405,5 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A13.22 | 13 | simulation | A pair's order is kept in every frame when it is surely timelike | - |
 | A13.25 | 13 | simulation | A what-if speed of light | - |
 | A13.27 | 13 | simulation | A body without a mass keeps a given proper acceleration | - |
-| A13.28 | 13 | engine | A light clock's mirrors lie across its motion | - |
+| A13.28 | 13 | engine | A light clock's mirrors move together, at any angle to the motion | - |
+| A13.29 | 13 | simulation | A clock's rate is set by its speed alone | - |

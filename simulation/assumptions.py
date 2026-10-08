@@ -349,6 +349,19 @@ TIER1_ASSUMPTIONS = (
         [f"{_READINGS}.relative"],
         [f"{_PLANE}test_a_boat_seen_from_a_float_drifting_with_the_current_moves_straight_across"],
     ),
+    Assumption(
+        "A1.25",
+        "A prescribed path is read at the scene's clock",
+        "A body on a prescribed path is placed by the engine's closed form at the scene's time; "
+        "no integrator steps it, so it carries no declared error, and the readings split its "
+        "acceleration along T and N and about its pole, in a scene of two or three axes.",
+        ["simulation.prescribed.PrescribedMixin.add_path", "simulation.prescribed.rows"],
+        [
+            "tests/test_simulation_paths.py::test_a_path_is_read_at_the_scenes_clock_and_split",
+            "tests/test_simulation_paths.py::test_a_path_needs_a_plane_or_a_solid_scene_of_its"
+            "_own_axes",
+        ],
+    ),
 )
 
 _DYNAMICS = "tests/test_simulation_dynamics.py::"
@@ -1428,6 +1441,16 @@ TIER13B_ASSUMPTIONS = (
         "proper acceleration, what an accelerometer it carries shows.",
         [f"{_SCENE}.add_object", "engine.tier13b_relativity.dynamics.RelativisticParticle.apply_force"],
         [f"{_RSCENE}test_a_slower_light_makes_a_cyclist_shorter_and_her_watch_slow"],
+    ),  # fmt: skip
+    Assumption(
+        "A13.29",
+        "A clock's rate is set by its speed alone",
+        "In a relativistic scene a clock runs at dτ/dt = 1/γ; its height in a planet's "
+        "potential, which makes it faster by G M (1/r_ref - 1/r)/c^2, is left out and declared "
+        "by gravity_left_out, valid while G M/(r c^2) is small.",
+        [f"{_REL}.gravity_left_out", f"{_REL}.RelativisticPhase.proper_time"],
+        ["tests/test_tier13b_presets.py::test_a_gps_clock_falls_seven_microseconds_a_day_behind"
+         "_and_its_height_is_named_as_left_out"],
     ),  # fmt: skip
 )
 

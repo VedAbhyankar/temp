@@ -9,12 +9,13 @@ law or the displacement current switched off) is flagged in every reading (A11.5
 Derivation: docs/tier_notes/tier11c.md, "The scene's fields".
 """
 
+import functools
 import logging
 import math
 
 from engine.tier0_kinematics_scalar.quantity import METRE, Quantity, require
 from engine.tier10_analytical import numbers
-from engine.tier11c_fields_that_move import dispersion, retarded
+from engine.tier11c_fields_that_move import dispersion, layer_reflection, retarded
 from engine.tier11c_fields_that_move.field_momentum import (
     EnergyAccount,
     interaction_momentum_rate,
@@ -330,7 +331,8 @@ class FieldSpace:
         """What the sandbox shows of a grid: its Courant number, cell, step, time, energy,
         rounding radius and the factor kappa an error may grow by (A11.39; None on a line at
         S = 1; 1.5e8 one float under 1/sqrt 2, where the radius grows wide), Gauss residual
-        and, with an oscillating source, the cells a wavelength and the exact phase error of that wave along an axis (A11.38)."""
+        and, with an oscillating source, the cells a wavelength and the exact phase error of that wave along an axis (A11.38).
+        """
         grid = self.grids[name]
         row = {
             "name": name,
@@ -366,6 +368,47 @@ class FieldSpace:
                     row["phase_error"] = (error.value, error.radius)
                 break
         return row
+
+    def layer_width(self, name):
+        """The width, in cells, of the pulse the layer's reflection is measured with: the
+        shortest of the grid's own (a painted bump's width; an oscillating source's
+        wavelength over 2 pi, its wave a Gaussian's one standard deviation; a pulse source's
+        c width / sqrt 2), at least 2 cells; 4 cells when the grid has none (A11.41)."""
+        grid = self.grids[name]
+        found = [call[3] / grid.cell for call in self.recipes[name][1] if call[0] != "rest"]
+        for source in self.sources:
+            if source.grid != name:
+                continue
+            if source.kind == "oscillating" and source.omega > 0.0:
+                found.append(grid.speed / source.omega / grid.cell)
+            elif source.kind == "pulse" and source.width > 0.0:
+                found.append(grid.speed * source.width / math.sqrt(2.0) / grid.cell)
+        return max(min(found, default=4.0), 2.0)
+
+    def layer_reading(self, name):
+        """The share of a pulse's energy the grid's absorbing layer returns, measured with
+        the grid's own layer, Courant number and polarization and a pulse of its own width
+        (A11.41); None without an absorbing edge. In space the layer is measured on a plane,
+        in each polarization, the larger kept: a run in space costs thousands of times more. On
+        a plane or in space the reading is an estimate (a face's net inflow is counted). Takes
+        seconds to minutes the first time, then is kept."""
+        grid = self.grids[name]
+        if "absorbing" not in grid.boundary:
+            return None
+        axes = min(grid.axes, 2)
+        width = round(self.layer_width(name), 3)
+        polarizations = ("in plane", "across") if grid.axes == 3 else (grid.polarization,)
+        found = max(
+            (_measured(axes, grid.courant, grid.layer, grid.loss, width, polarization,
+                       grid.grading, grid.matched) for polarization in polarizations),
+            key=lambda one: one["returned"][1],
+        )  # fmt: skip
+        return dict(
+            found,
+            target=layer_reflection.TARGET,
+            holds=layer_reflection.within_target(found),  # A11.41: the reflection as measured
+            estimate=grid.axes >= 2,  # on a plane the method counts each face's net inflow
+        )
 
     def layers(self, name, arrows=16):
         """What the sandbox draws of a grid of two axes: for E and for c B (both in V/m), the
@@ -428,6 +471,13 @@ class FieldSpace:
         }
 
 
+@functools.lru_cache(maxsize=None)
+def _measured(axes, courant, layer, loss, width, polarization, grading, matched):
+    return layer_reflection.measure_reflection(
+        axes, courant, layer, loss, width, polarization, grading, matched
+    )
+
+
 def _zero3():
     return (Quantity(0.0),) * 3
 
@@ -465,15 +515,20 @@ class MovingFieldsMixin:
         return self._em
 
     def add_field_grid(self, name, cells, cell, courant=0.5, boundary="periodic",
-                       polarization="in plane", origin=None, layer=12):  # fmt: skip
+                       polarization="in plane", origin=None, layer=12, loss=0.5,
+                       matched_layer=True):  # fmt: skip
         """A Yee grid named `name`: `cells` along each axis (one to three), each `cell` metres
         wide, at Courant number S (A11.35, A11.36), its edges periodic, conducting or
-        absorbing (A11.41), holding one polarization on a line or a plane (A11.42)."""
+        absorbing (A11.41), holding one polarization on a line or a plane (A11.42). An
+        absorbing edge is `layer` cells deep with damping up to `loss` a half-step, its
+        magnetic loss matched to its electric one unless `matched_layer` is False, the
+        unmatched layer that reflects (A11.41; readings.layer_reflection measures it)."""
         require(cell, METRE, "a grid's cell")
         corner = None if origin is None else tuple(_metres(x) for x in origin)
         grid = self.moving_fields.add_grid(
             name, cells=tuple(cells), cell=cell.value, courant=courant, boundary=boundary,
-            polarization=polarization, origin=corner, layer=layer,
+            polarization=polarization, origin=corner, layer=layer, loss=loss,
+            matched=matched_layer,
         )  # fmt: skip
         logger.info("add_field_grid: %s %s", name, grid.cells)
         return grid.cells

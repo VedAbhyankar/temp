@@ -108,6 +108,7 @@ from engine.tier13b_relativity import light_clock, lorentz
 from simulation import contacts as touching
 from simulation import frames, interactions, oscillation, relativity, rigidity
 from simulation.brownian import BrownianMixin
+from simulation.einstein import EinsteinMixin
 from simulation import lagrangian_systems as generalized
 from simulation.counted import CountedMixin
 from simulation.demon import DemonMixin
@@ -115,6 +116,7 @@ from simulation.engines import EnginesMixin
 from simulation.fluids import FluidsMixin
 from simulation.induction import InductionMixin
 from simulation.optics import OpticsMixin
+from simulation.prescribed import PrescribedMixin
 from simulation.wave_bench import WaveBenchMixin
 from simulation.fields_that_move import MovingFieldsMixin
 from simulation.gases import GasesMixin
@@ -528,6 +530,7 @@ def _with_axes(vector, axes):
 
 
 class Scene(
+    PrescribedMixin,
     SystemsMixin,
     SpinsMixin,
     EnginesMixin,
@@ -539,6 +542,7 @@ class Scene(
     MovingFieldsMixin,
     DemonMixin,
     BrownianMixin,
+    EinsteinMixin,
     GasesMixin,
 ):
     """Bodies on a line, in a plane or in space, moved together on one clock."""
