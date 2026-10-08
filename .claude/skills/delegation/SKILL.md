@@ -27,7 +27,10 @@ stays Opus at high effort.
 | pre | `verifier` | Haiku, medium | before review: merge main into a copy, run the checks, rebuild generated pages, report failures |
 | judge | `reviewer` | Opus, high | judges against the brief and the project's rigour; merges to `main` on pass |
 
-Launch by `subagent_type`; a sub-agent's model and effort come from its type. A `verifier` pass runs before each
+Launch by `subagent_type`; a sub-agent's model and effort come from its type. A new type loads when a session starts;
+until then, launch the nearest existing type with the Agent tool's `model` and `effort` set to the rung's (a `scout` is
+`Explore` with `model: haiku, effort: low`; a `clerk` or `verifier` is `worker` with `model: haiku`, its effort as the
+table gives). A `verifier` pass runs before each
 review of a branch over about 5 commits, so the Opus reviewer starts from a merged, green branch and spends its pass
 on judgement. Haiku rungs change no physics, no number read from a run and no prose beyond what the brief spells out;
 a Haiku agent that meets such a choice stops and reports.
