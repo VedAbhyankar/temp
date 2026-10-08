@@ -3,6 +3,7 @@
     python tools/long_runs.py halley        Halley's comet, 1682 to 1759 (about 8 minutes)
     python tools/long_runs.py uranus        Uranus, 1781 to 1846, and the inverse problem
     python tools/long_runs.py mercury       Mercury's perihelion over a century
+    python tools/long_runs.py halley_trace  the Clairaut shoot traced through Halley's elements
 
 Each writes simulation/datasets/files/runs/<name>.json with its seed: the start, the bodies
 and the steps. simulation.predictions holds the physics; this script only runs and saves.
