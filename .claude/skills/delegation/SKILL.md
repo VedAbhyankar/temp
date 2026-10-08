@@ -77,6 +77,13 @@ A large goal is split into tasks of that size, launched in parallel where they t
 successive tasks in the same agent (resumed with SendMessage, which keeps its context) where each builds on the last.
 An agent resumed after a stop gets its remaining goal and budget restated.
 
+## Merge order
+
+Branches merge into `main` in tier order (0, 1, 2, ... 11a, 11b, 11c, 11d, 12, 13b), within a tier in dependency
+order (the owner, 2026-10-08). A reviewer that passes a branch whose earlier-tier predecessors are not yet merged
+commits its fixes to the branch and reports the verdict; the coordinator merges in order. The current order of open
+branches is in `HANDOVER.md`, section 8.
+
 ## Escalation from the Haiku rungs
 
 A task that fails review at rung 1 or 2 is relaunched at the same rung with the notes; a second fail goes to rung 2s

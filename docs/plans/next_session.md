@@ -6,6 +6,15 @@ presets), the estimate of how long the remaining work takes, and the ideas that 
 
 ## Using it
 
+On another account (the owner, 2026-10-08). The sessions of the first account (this coordinator,
+session_01VY74ta6zghaePx228pSmQu; the book, session_014Z4Ea87WCGPedjh4JR8MVP; wave 2,
+session_01FJHgC4uHzZd1Ef3ni2vaCc; speed, session_01Ejy1kYSwSnQj9oBX1i5Yt3) cannot be reached from a session on another
+account, and their check-ins of 2026-10-11 09:10 UTC may resume them if that account's allowance allows. A session on
+the new account takes the coordinator's rows of HANDOVER section 8 at once; it takes another session's rows only once
+that row says it is free, or the owner says so. It claims a row by committing its session id in the row and pushing
+to main before an agent starts.
+
+
 Open a new cloud session on `VedAbhyankar/temp`, branch `main`, and paste the prompt below.
 
 Agents keep in step through git alone. Within a session, the coordinator gives each agent its own worktree and
@@ -39,20 +48,30 @@ decisions.md. Read a tier's plan (docs/plans/tierN.md) when briefing its agent. 
 run the full suite yourself: CI runs it on every push; read its results.
 
 Priorities, most value per unit of usage first:
-1. Land what is in flight: each row of HANDOVER section 8, resumed from its branch (and its wip/saved/ branch,
-   whose two merge conflicts must be resolved first), finished, reviewed, merged.
+1. Land what is in flight: each of the coordinator's rows in HANDOVER section 8, in its merge order, resumed from its
+   branch or its newest wip/saved/ branch (a reviewer's partial review is on wip/saved/review-<name>-1008b),
+   finished, reviewed, merged.
 2. Every tier through 13b complete on main, rich, by docs/plans/tierN.md: engine, Scene module, readings, sandbox
    panels, many presets (historical with real data, everyday, wacky, alternate universes through scene.bend),
    explainers read from runs, lesson, walkthrough, guide page, the trigger to the next tier.
-3. The book complete, by docs/book/STYLE.md and OUTLINE.md, each chapter once its tier is on main.
+3. The book complete, by docs/book/STYLE.md, OUTLINE.md and REWORK.md, to the owner's notes
+   (docs/plans/owner_notes_2026-10-07.md and owner_notes_2026-10-08.md): a physics book, self-contained, every
+   historical experiment told in full (setup drawn, numbers as recorded, reduction, uncertainty) before its modern
+   form, no quantity without how it was measured, every leap of perspective worked out, screenshots of the
+   simulation, a citation one click from its source; each chapter once its tier is on main.
 4. Tier 14a to 14c (quantum mechanics), with 15a to 15c beside them, by docs/plans/beyond_tier_13.md.
 5. At the end, on the finished project: the plans and then the restructuring into three engines, the scene language
    with its compiler and parameter search, and the platforms (docs/plans/next_session.md).
 
 How to delegate (.claude/skills/delegation/SKILL.md in full):
-- Launch each task by subagent_type at its starting rung: worker (Sonnet, medium; the default), worker-high (Sonnet,
-  high), builder (Opus, medium), builder-high (Opus, high). The starting rung comes from the skill's table by kind of
-  task; physics, proofs and book chapters start on Opus.
+- Launch each task by subagent_type at its starting rung: scout (Haiku low, read-only), clerk (Haiku medium),
+  clerk-high (Haiku high), worker (Haiku high; the default), worker-high (Haiku max), builder (Opus medium),
+  builder-high (Opus high); worker-sonnet (Sonnet high) only after two Haiku fails; a verifier (Haiku medium) merges
+  main and runs the checks before each review. The starting rung comes from the skill's table by kind of task;
+  engine physics, lessons and book chapters start on Opus, history and statistics against the record at rung 4.
+- Every brief: the goal as checkable deliverables, done-when, a budget (about 8 commits or 90 minutes), out of scope,
+  stop conditions (the skill's "The brief").
+- Merge in tier order (0 to 13b), within a tier by dependency (HANDOVER section 8 lists the order).
 - Each task bounded: at most about 8 commits, its own worktree and wip/ branch, a brief naming the exact files to
   read in slices, ending with a report under 120 words. Sub-agents push their branch; only the reviewer pushes to main.
 - Every finished task goes to a reviewer (Opus, high) with its brief and report. Pass: the reviewer merges into main.
@@ -62,9 +81,11 @@ How to delegate (.claude/skills/delegation/SKILL.md in full):
   Write every review's outcome into the record, and move a kind's starting rung when three outcomes agree.
 - Every tool call under 5 minutes (the prompt cache expires after 5 minutes and the next turn re-writes the whole
   context at 25 times the read price); only the touched tests; batch independent commands; no agent spawns agents;
-  no two agents on overlapping files; 8 to 10 agents at once. Keep your own context small: agents read, you decide.
+  no two agents on overlapping files; up to 20 agents at once (the cap), and stop an agent whose report is in but whose
+  background runs still hold a slot (TaskStop). Keep your own context small: agents read, you decide.
 
-The rules everywhere: rigour first (proven ranges; every assumption registered, cited by id on the line of its
+The rules everywhere: the code follows the theory's abstractions (vectors as Vectors with vector operations,
+operators as named functions); rigour first (proven ranges; every assumption registered, cited by id on the line of its
 check, tested; formulas derived from the general law); real data with source and uncertainty (docs/DATA.md; 3 sigma
 agree, 5 disagree); standard library only in engine/; no tier imports a later tier; vector notation; alternate
 universes through scene.bend, each bend changing the code that enforces the assumption; finite propagation of every
@@ -127,6 +148,35 @@ Quantum mechanics is Tier 14 (14a waves of matter, 14b the atom, 14c spin, measu
 quantum statistics); general relativity is Tier 15 (15a clocks in gravity, 15b geodesics in the Schwarzschild
 metric, 15c light and time delay, 15d gravitational waves); Tier 16 is a sketch of relativistic quantum mechanics
 and fields (`docs/plans/beyond_tier_13.md`).
+
+### Revised 2026-10-08
+
+Measured on 2026-10-07 and 08. Twenty agents at once (the session's cap) ran one account's weekly allowance down in
+about a day and a half of wall clock, three times. About 45 % of first reviews failed (Euler's flag twice, Tier 8 at
+rung 4, the predictions twice, the Kepler scenarios, the tides, the error tab, the main failures), and each failure
+cost a rework of a third to a half of the first pass; most failures were history and statistics against the record,
+or a range that could miss silently. The rules that cut it: the brief with its finish line; history and statistics
+starting at rung 4; a Haiku verifier before each Opus review; Haiku in place of Sonnet below the Opus rungs.
+
+The work left, in agent-hours:
+
+| Work | Agent-hours |
+| --- | --- |
+| The coordinator's 28 open rows (HANDOVER section 8), reviews and reworks included | 45 to 70 |
+| The historical presets: B2, B3, B5, B9, the parts of B1, B6, B7, B8, B11 left, the 87 approximate rows made exact | 70 to 110 |
+| Wave 2's rows (the norm, 3D frames, universes 2, Tier 13b batch 3, B10, B12, B13, Tiers 3 to 5 general first) | 40 to 60 |
+| The speed rows (the measurement, the Quantity fast path, the run cache) | 15 to 25 |
+| The book to the owner's notes of 2026-10-07 and 08: every chapter reworked self-contained, experiments in full, screenshots, the chapters still unwritten (12, 15, 16, 18, 20, 21, 23, 24), Interludes C and D, the epilogue, Appendices D and E | 140 to 200 |
+| The sandbox and QA passes | 15 to 25 |
+| Through Tier 13b and the book complete | 325 to 490 |
+| The post-13 line, Phases A to D (`after_tier_13.md`) | 300 to 320 |
+| The end phase (restructuring, language, platforms) | 35 to 60 |
+
+Wall clock. The usage allowance sets the pace: one account delivered about 150 to 250
+agent-hours a week at the cap. Through Tier 13b with the book complete: about two to three weeks on one account, one
+to one and a half on two. The post-13 line: two more weeks on one account. The end phase: half a week. In all, five to
+seven weeks on one account, about three to four on two, if the review fail rate falls toward a quarter as the rules
+above take hold; at today's rate add a third.
 
 ## The ideas
 
