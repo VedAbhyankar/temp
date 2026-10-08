@@ -1596,7 +1596,7 @@ TIER9_ASSUMPTIONS = (
         "finite swing beside a linear formula, it gives the amplitude's correction, exact by "
         "the arithmetic-geometric mean (A9.23). The planned widening of a harmonic stretch by "
         "its amplitude correction is not built, since no stretch needs it.",
-        ["simulation.oscillator._line"],
+        ["simulation.oscillator._find_line"],
         [f"{_SPRUNG}test_a_block_on_a_cubic_spring_has_no_harmonic_closed_form"],
     ),
     Assumption(

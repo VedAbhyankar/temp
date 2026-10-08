@@ -194,6 +194,32 @@ def test_the_words_for_an_anchor_reached_name_it():
     assert "anchor" in note and "A9.25" in footnote and "0.31" in footnote
 
 
+def test_a_body_whose_place_spans_its_springs_anchor_shows_the_anchor_reached(window):
+    """A body at 0.5 +/- 1 mm from its spring's anchor, a second body keeping its own form:
+    the first step reaches the anchor, the body's form ends there (A9.25) and the tab says so."""
+    from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, Quantity, decimal
+    from engine.tier1_vectors.vector import Vector2
+    from engine.tier2_dynamics.units import KILOGRAM
+    from engine.tier9_oscillation.units import STIFFNESS
+
+    scene, body = _spring_scene()
+    body.particle.x = Vector2(Quantity(0.0005, METRE, 0.001), 0.0 * METRE)
+    body.particle.v = Vector2(decimal("1", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND)
+    calm = scene.add_body(
+        "Calm", x=Vector2(decimal("5", METRE), decimal("3", METRE)),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND), mass=decimal("1", KILOGRAM),
+    )  # fmt: skip
+    scene.add_spring(
+        "Other", calm.id, decimal("100", STIFFNESS),
+        anchor=Vector2(decimal("4", METRE), decimal("3", METRE)), rest_length=decimal("0", METRE),
+    )  # fmt: skip
+    scene.step()
+    assert readings.closed_form_gap(scene, calm.id) is None
+    assert readings.closed_form_gap(scene, body.id) == ("anchor", None, 0.0)
+    _show(window, scene, body)
+    assert "reached a spring's anchor" in window.error_graph._footnote
+
+
 @pytest.mark.parametrize(
     "options, identifier, words",
     [

@@ -152,16 +152,20 @@ def why_no_form(scene, component, obj):
     made, cause = _find_line(scene, component, obj)
     if made is None:
         return cause
+    if _too_soft(made[1]):  # A9.1 bent: the decision _calculator takes
+        return "A9.1", "has a stiffness of zero or below, so no swing and no harmonic form"
+    return None
+
+
+def _too_soft(links):
+    """Whether the springs' stiffnesses added are absent or may be zero or below (A9.1 bent):
+    no swing, so no harmonic form. _calculator and why_no_form both decide by it."""
     stiffness = None
-    for r in made[1]:
+    for r in links:
         if isinstance(r.element, Spring):
             k = r.element.stiffness
             stiffness = k if stiffness is None else stiffness + k
-    if stiffness is None or stiffness.lower <= 0.0:
-        return "A9.1", (
-            "has a stiffness of zero or below, so no swing and no harmonic form"
-        )
-    return None
+    return stiffness is None or stiffness.lower <= 0.0
 
 
 def _find_line(scene, component, obj):
@@ -209,7 +213,7 @@ def _calculator(scene, component, obj, made, x, v):
                 anchors.append(p)
         else:
             damping = r.element.damping if damping is None else damping + r.element.damping
-    if stiffness is None or stiffness.lower <= 0.0:  # A9.1 bent: no swing, so no harmonic form
+    if _too_soft(links):  # A9.1 bent: no swing, so no harmonic form
         return None
     if pulled:
         balance, centre, stiffness, planet = _balance_in_pull(scene, mass, stiffness, pull)
