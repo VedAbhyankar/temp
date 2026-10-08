@@ -30,10 +30,10 @@ class Refresh:
 
     draw_in_frame = True  # the plane and solid views draw from the chosen frame (A2.20, A6.13)
     stack_mode = False  # a scene of two axes is drawn stacked through time (viz.frame_stack)
+    stack_beside = True  # a frame drawn in the stack has the scene's own frame beside it
     _frame_cache_key = None  # (rider, turning, rider's trace) the cached samples were read from
     _frame_cache = None  # {body id: (its trace, {sample index: place})}
-    _axes_key = None  # (rider, turning, drawn from the frame, rider's trace) the axes were read for
-    _axes_cache = None  # {sample index: the other frame's (t, origin, angle) then}
+    _axes_caches = None  # {drawn from the frame?: ((rider, turning, rider's trace), {index: axes})}
 
     def refresh(self):
         """Read the scene back and redraw everything."""
@@ -106,10 +106,14 @@ class Refresh:
         view = {2: self.plane, 3: self.solid}[snapshot["axes"]]
         if snapshot["axes"] == 2 and self.stack_mode:  # a change of frame in three axes
             framed = self.framed(snapshot)
+            beside = (
+                (snapshot, self._stack_readings(False)) if framed and self.stack_beside else None
+            )
             self.stack.show_state(
                 readings.drawn_in_frame(self.scene, snapshot) if framed else snapshot,
                 self._stack_readings(framed),
-            )
+                beside,
+            )  # the scene's own frame beside the chosen one, on the same scale
             return
         if self.framed(snapshot):  # A2.20, A6.13: drawn as the chosen frame reads it
             view.show_state(
@@ -138,12 +142,19 @@ class Refresh:
         self.stack.fit()
         self.refresh()
 
+    def set_stack_beside(self, on):
+        """Draw the scene's own frame beside the chosen one in the stack, on one scale: a setting
+        of the view, the scene unchanged."""
+        self.stack_beside = bool(on)
+        self.refresh()
+
     def _show_vector_views(self, snapshot, now):
         """The vector bar, the displacement arrows and the components' graphs, for a scene of two
         or three axes drawn by the plane or the solid view; none for a line (Tier 0 has no
         vectors), a lattice or a system in generalized coordinates."""
         axes = snapshot["axes"]
-        drawn = self.scene_view() in (self.plane, self.solid)
+        drawn = self.scene_view() in (self.plane, self.solid)  # the views with a place and a path
+        in_space = drawn or self.scene_view() is self.stack  # the views the bar's arrows reach
         bodies = [body for body in snapshot["objects"] if "static" not in body]
         forces, seen = [], set()
         for body in bodies:
@@ -151,7 +162,7 @@ class Refresh:
                 if name not in seen:
                     seen.add(name)
                     forces.append((kind, name))
-        self.vector_bar.configure(axes if drawn else 1, forces)
+        self.vector_bar.configure(axes if in_space else 1, forces)
         for action in (self.position_action, self.displacement_action, self.components_action,
                        self.time_graphs_action):  # fmt: skip
             action.setEnabled(drawn and axes > 1)
@@ -311,28 +322,31 @@ class Refresh:
     def _stack_axes(self, framed):
         """The other frame's axes at the rider's samples (readings.frame_axes), a stride of a power
         of two apart so that a sample once read stays; each is read once while the frame and the
-        run stay those it was read from, the latest afresh."""
+        run stay those it was read from, the latest afresh. Each drawing (from the chosen frame or
+        from the scene's own) keeps its own samples, so the pair beside each other reads both."""
         frame = self.scene.frame
         if frame is None:
             return []
         trace = self.scene.trace(frame["rider"])
-        key = (frame["rider"], frame["turning"], framed, trace)
-        if self._axes_key is None or any(
-            a is not b and a != b for a, b in zip(self._axes_key, key)
-        ):
-            self._axes_key, self._axes_cache = key, {}
+        key = (frame["rider"], frame["turning"], trace)
+        if self._axes_caches is None:
+            self._axes_caches = {}
+        held = self._axes_caches.get(framed)
+        if held is None or any(a is not b and a != b for a, b in zip(held[0], key)):
+            held = self._axes_caches[framed] = (key, {})
+        cache = held[1]
         count, stride = len(trace.time), 1
         while count > stride * STACK_AXES:
             stride *= 2
         kept = sorted({*range(0, count, stride), count - 1} - {-1})
         last = count - 1
-        missing = [i for i in kept if i not in self._axes_cache or i == last]
+        missing = [i for i in kept if i not in cache or i == last]
         for i, row in zip(missing, readings.frame_axes(self.scene, missing, framed)):
             if i != last:
-                self._axes_cache[i] = row
+                cache[i] = row
             else:
                 latest = row
-        return [latest if i == last else self._axes_cache[i] for i in kept]
+        return [latest if i == last else cache[i] for i in kept]
 
     def _calculator_samples(self):
         """The calculator's (t, x, v) for each body, when its curves are shown."""

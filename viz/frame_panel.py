@@ -48,12 +48,18 @@ class FramePanel(QWidget):
             "drag to turn it. A flat scene only; a scene of three axes is drawn in space already."
         )
         self.stacked.clicked.connect(self.sandbox.set_stack_mode)
+        self.beside = QCheckBox("beside the scene's own frame")
+        self.beside.setToolTip(
+            "In the stack, drawn from the frame chosen above: the scene's own frame beside it, on "
+            "one scale, so the same motion reads from both frames at once"
+        )
+        self.beside.clicked.connect(self.sandbox.set_stack_beside)
         self.heading = QLabel()
         self.heading.setWordWrap(True)
         self.table = _table(self.HEADINGS)
         row = QHBoxLayout()
         for widget in (QLabel("Frame:"), self.rider, self.turning, self.counted, self.drawn,
-                       self.stacked):  # fmt: skip
+                       self.stacked, self.beside):  # fmt: skip
             row.addWidget(widget)
         row.addStretch(1)
         layout = QVBoxLayout(self)
@@ -86,6 +92,13 @@ class FramePanel(QWidget):
         self.drawn.setEnabled(frame is not None)
         self.stacked.setChecked(self.sandbox.stack_mode)
         self.stacked.setEnabled(snapshot["axes"] == 2)
+        self.beside.setChecked(self.sandbox.stack_beside)
+        self.beside.setEnabled(
+            snapshot["axes"] == 2
+            and frame is not None
+            and self.sandbox.draw_in_frame
+            and self.sandbox.stack_mode
+        )  # the stack beside: only while the stack is drawn from the chosen frame
         rows = [] if frame is None else frame["bodies"]
         if frame is None:
             self.heading.setText("The scene is read in its own frame, which is inertial (A2.10).")

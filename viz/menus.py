@@ -227,16 +227,17 @@ class Menus:
         self.refresh()
 
     def _set_velocity_arrows(self, on):
-        self.plane.show_velocity = self.solid.show_velocity = on
+        self.plane.show_velocity = self.solid.show_velocity = self.stack.show_velocity = on
         self.refresh()
 
     def _set_acceleration_arrows(self, on):
         self.plane.show_acceleration = self.solid.show_acceleration = on
+        self.stack.show_acceleration = bool(on)
         self.acceleration_action.setChecked(bool(on))
         self.refresh()
 
     def _set_force_arrows(self, on):
-        self.plane.show_forces = self.solid.show_forces = on
+        self.plane.show_forces = self.solid.show_forces = self.stack.show_forces = on
         self.refresh()
 
     def _set_position_arrow(self, on):
@@ -258,14 +259,15 @@ class Menus:
     def apply_shows(self, shows):
         """Draw what a preset asks (Preset.shows): exactly those vectors, none of the others."""
         chosen = set(shows)
-        for view in (self.plane, self.solid):
-            view.show_position = "position" in chosen
-            view.show_displacement = "displacement" in chosen
+        for view in (self.plane, self.solid, self.stack):
             view.show_velocity = "velocity" in chosen
             view.show_acceleration = "acceleration" in chosen
             view.show_forces = "forces" in chosen
-            view.show_components = "components" in chosen
             view.hidden_forces.clear()
+        for view in (self.plane, self.solid):  # places and components: the views with a path
+            view.show_position = "position" in chosen
+            view.show_displacement = "displacement" in chosen
+            view.show_components = "components" in chosen
         self.displacement_start = 0.0
         self.vector_bar.start.setText("0")
         for action, name in ((self.position_action, "position"),
@@ -280,7 +282,7 @@ class Menus:
     def set_force_shown(self, name, shown):
         """Show a force by name ("net force" for the net force), or hide it, in every view that
         draws arrows."""
-        for view in (self.plane, self.solid):
+        for view in (self.plane, self.solid, self.stack):
             (view.hidden_forces.discard if shown else view.hidden_forces.add)(name)
         self.refresh()
 

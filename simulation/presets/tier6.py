@@ -243,6 +243,8 @@ TIER6_PRESETS = [
         focus="Ball",
         view="plane",
         strobe=decimal("0.5", SECOND),
+        stacked=True,
+        shows=("velocity", "acceleration", "forces"),
         tier=6,
     ),
     Preset(
@@ -267,6 +269,7 @@ TIER6_PRESETS = [
         focus="Bob",
         view="plane",
         stacked=True,
+        shows=("velocity", "acceleration", "forces"),
         tier=6,
     ),
     Preset(
