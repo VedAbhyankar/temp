@@ -378,3 +378,32 @@ def test_the_engine_reads_the_bend_where_it_takes_a_mass_and_names_what_has_no_m
     with pytest.raises(ValueError, match="circular orbit needs a pull") as refused:
         gravity.circular_speed(decimal("-1e10", KILOGRAM), decimal("1", METRE), signs="either")
     assert readings.assumptions_behind(refused.value) == ["A2.2"]
+
+
+def test_the_worlds_energy_and_a_lump_of_springs_read_the_bend():
+    from engine.tier2_dynamics.particle import Particle
+    from engine.tier5_gravitation import integrators
+    from engine.tier9_oscillation import system as systems
+
+    # the runaway pair's energy is all potential: -G m₋ m₊ / r = +G 10²⁰ kg² / 1 m = 6.6743e9 J
+    scene = _pair()
+    assert readings.system_energy(scene)["value"] == pytest.approx(6.6743e9, rel=1e-4)
+    still = Vector2(0.0 * METRE / SECOND, 0.0 * METRE / SECOND)
+    bodies = [Particle(Vector2(0.0 * METRE, 0.0 * METRE), still, decimal("-1e10", KILOGRAM),
+                       "either"),
+              Particle(Vector2(decimal("1", METRE), 0.0 * METRE), still,
+                       decimal("1e10", KILOGRAM), "either")]  # fmt: skip
+    bent = integrators.World(bodies, integrators.mutual_gravitation("either"), "velocity verlet")
+    assert bent.mechanical_energy().value == pytest.approx(6.6743e9, rel=1e-4)
+    ours = integrators.World(bodies, integrators.mutual_gravitation(), "velocity verlet")
+    with pytest.raises(ValueError, match="surely positive"):  # our universe's law, as before
+        ours.accelerations()
+    # two blocks that meet stick: v = (m₁ u₁ + m₂ u₂) / (m₁ + m₂) = (-1 × 1) / 1 = -1 m/s
+    places = [Vector2(0.0 * METRE, 0.0 * METRE), Vector2(0.0 * METRE, 0.0 * METRE)]
+    speeds = [Vector2(decimal("1", METRE / SECOND), 0.0 * METRE / SECOND), still]
+    masses = [decimal("-1", KILOGRAM), decimal("2", KILOGRAM)]
+    assert systems.stuck(masses, places, speeds, [0, 1])[1][0].value == pytest.approx(-1.0)
+    with pytest.raises(ValueError, match="sum to") as refused:  # m₁ + m₂ = 0: no velocity
+        systems.stuck([masses[0], decimal("1", KILOGRAM)], places, speeds, [0, 1])
+    assert readings.assumptions_behind(refused.value) == ["A2.2"]
+    assert systems.SpringSystem(masses, "either").signs == "either"

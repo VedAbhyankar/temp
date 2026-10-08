@@ -24,7 +24,7 @@ The time to reach a gap d follows from the integral of dd / ḋ:
 
 t = [√(d (d − 1 m)) + (1 m) ln(√(d / 1 m) + √(d / 1 m − 1))] / 1.15536 m/s.
 
-At d = 10.2358 m it gives t = (9.72297 m + 1.83073 m) / 1.15536 m/s = 10.0000 s, where ḋ = 1.15536 × √(1 − 1/10.2358) = 1.09749 m/s.
+At d = 10.2358 m it gives t = (9.72297 m + 1.83073 m) / 1.15536 m/s = 10.0000 s, where ḋ = 1.15536 × √(1 − 1/10.2358) = 1.09747 m/s.
 
 The energy, ½ m₋ v₋² + ½ m₊ v₊² − G m₊ m₋ / d, starts at +1.33486 × 10¹⁰ J, all potential. The kinetic part is ½ ḋ² (m₋ + 4 m₊) = 10¹⁰ kg × ḋ², positive, and it takes the potential energy over as the gap opens.
 

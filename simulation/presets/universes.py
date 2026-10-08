@@ -376,8 +376,8 @@ UNIVERSE_PRESETS = [
         "Forward's negative-matter drive, its masses unequal",
         "Forward's 1990 drive, Bondi's pair with the masses unequal: a -2e10 kg drive 1 m "
         "behind a +1e10 kg craft. Both move along +x, the craft twice as fast; the gap opens, "
-        "and by 10 s the craft is at 2.19 m/s, approaching its limit of 2.31 m/s, its centre of "
-        "mass still at -1 m.",
+        "and by 10 s the craft is at 2.19 m/s, approaching its limit of 2.31 m/s, the pair's "
+        "centre of mass still at -1 m.",
         forward_drive,
         focus="Craft",
         view="plane",
