@@ -103,8 +103,8 @@ def _unit_at(text, i, out):
     Rule: a unit is upright when the token before its space is a number, or a closing
     bracket whose group holds a number at any depth, the quantity with its uncertainty.
     A group of symbols alone, "(a + b) m", is a product of variables, so its unit stays
-    italic as the symbol it reads as. The rule reads the number, not its role: "(2x + y) m"
-    counts as a quantity too, because the group holds a number."""
+    italic as the symbol it reads as. The check looks only for a number in the group, so
+    "(2x + y) m" counts as a quantity too, since the group holds the number 2."""
     if not out or text[i - 2 : i - 1] == " ":
         return None
     if out[-1].kind != "mn" and not _closes_quantity(out):
