@@ -1,6 +1,6 @@
 """A velocity given by place: the rate law v = k x, stepped by forward Euler.
 
-Simplicio's rule in Galileo's Two New Sciences makes the speed of a falling body
+Sagredo's rule in Galileo's Two New Sciences makes the speed of a falling body
 proportional to the distance it has fallen. Its exact motion is x(t) = x0 e^(k t),
 so a body that starts at x = 0 stays there.
 

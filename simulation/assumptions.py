@@ -288,7 +288,7 @@ ASSUMPTIONS = (
             f"{_SCENE}._phase",
         ],
         [
-            "tests/test_tier0_history.py::test_a_scene_runs_simplicios_rule_and_checks_it_against"
+            "tests/test_tier0_history.py::test_a_scene_runs_sagredos_rule_and_checks_it_against"
             "_the_exponential",
         ],
     ),

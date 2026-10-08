@@ -2,7 +2,7 @@
 
 Written before the code (rule 4). The Patriot battery at Dhahran held 1/10 s in a register
 cut after 23 binary places (GAO/IMTEC-92-26, Appendix II; Skeel, SIAM News 25, 1992), and
-Simplicio's rule makes a falling body's speed proportional to the distance it has fallen
+Sagredo's rule makes a falling body's speed proportional to the distance it has fallen
 (Galileo, Two New Sciences, Third Day). Tier 0 could hold neither: its clock is exact, and
 its particle is given an acceleration outright (A0.14).
 """
@@ -67,7 +67,7 @@ def test_exp_of_one_holds_e():
     assert e.radius < 1e-12
 
 
-def test_simplicios_body_at_rest_at_the_start_never_leaves_it():
+def test_sagredos_body_at_rest_at_the_start_never_leaves_it():
     body = RateParticle1D(x=0.0 * METRE, rate=decimal("1", PER_SECOND))
     for _ in range(10_000):
         body.step(decimal("0.001", SECOND))
@@ -75,7 +75,7 @@ def test_simplicios_body_at_rest_at_the_start_never_leaves_it():
     assert body.v.value == 0.0
 
 
-def test_simplicios_body_from_one_metre_holds_the_exponential():
+def test_sagredos_body_from_one_metre_holds_the_exponential():
     body = RateParticle1D(x=decimal("1", METRE), rate=decimal("1", PER_SECOND))
     for _ in range(1000):
         body.step(decimal("0.001", SECOND))
@@ -91,7 +91,7 @@ def test_a_rate_step_too_long_for_its_bound_is_refused():
         body.step(decimal("1", SECOND))
 
 
-def test_a_scene_runs_simplicios_rule_and_checks_it_against_the_exponential():
+def test_a_scene_runs_sagredos_rule_and_checks_it_against_the_exponential():
     scene = Scene()
     scene.set_step_size(decimal("0.001", SECOND))
     rest = scene.add_rate_object("At rest", x=0.0 * METRE, rate=decimal("1", PER_SECOND))

@@ -321,7 +321,7 @@ ASSUMPTIONS = (
     Assumption(
         "A0.45",
         "A velocity may be given by place: the rate law v = k x",
-        "A RateParticle1D has its velocity given by its place, v = k x, with k in 1/s: Simplicio's "
+        "A RateParticle1D has its velocity given by its place, v = k x, with k in 1/s: Sagredo's "
         "rule of a speed in proportion to the distance fallen. A0.14 holds for it in a new form: "
         "nothing about the body derives its motion, which the law gives outright. Forward Euler "
         "steps it, x += k x dt, and declares its error, |x| u^2 / (2 (1 - u)) with u = |k| dt, "
@@ -329,8 +329,8 @@ ASSUMPTIONS = (
         "for Galileo's refutation (Two New Sciences, Third Day).",
         [f"{_ENGINE}.rate_law.RateParticle1D.step"],
         [
-            f"{_HISTORY}test_simplicios_body_at_rest_at_the_start_never_leaves_it",
-            f"{_HISTORY}test_simplicios_body_from_one_metre_holds_the_exponential",
+            f"{_HISTORY}test_sagredos_body_at_rest_at_the_start_never_leaves_it",
+            f"{_HISTORY}test_sagredos_body_from_one_metre_holds_the_exponential",
             f"{_HISTORY}test_a_rate_step_too_long_for_its_bound_is_refused",
         ],
     ),
