@@ -439,8 +439,11 @@ def test_the_pull_rate_reads_the_frequency_and_the_crossing_rate_of_one_point_ma
 
 @pytest.mark.parametrize(
     "method, eccentricity, steps, missed",
-    [("velocity verlet", 0.95, 200, 196), ("velocity verlet", 0.9, 50, 49),
-     ("explicit euler", 0.95, 100, 1)],
+    [
+        ("velocity verlet", 0.95, 200, 196),
+        ("velocity verlet", 0.9, 50, 49),
+        ("explicit euler", 0.95, 100, 1),
+    ],
     ids=["Verlet e 0.95 at 200 steps", "Verlet e 0.9 at 50 steps", "Euler e 0.95 at 100 steps"],
 )
 def test_the_turn_flags_the_close_passes_the_remainder_does_not_see(
