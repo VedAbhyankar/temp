@@ -30,6 +30,27 @@ Rewrite by saying the positive fact. "Estimated, not proven" becomes "estimated;
 says what the estimate is: "estimated from a run at half the step". "A force, not a field" becomes "a force between
 two bodies". "Rather than accumulate, it computes" becomes "it computes the place directly from the time".
 
+## Emphasis
+
+Structure is carried by headings, lists and sentences. Typography adds no emphasis:
+
+- no bold anywhere, tables and lists included, and no italics for emphasis;
+- no run-in label, bold, italic or plain, at the head of a paragraph or a list item: a label that heads a section is
+  a heading of the right level, and every other label is rewritten as a sentence that says what the item is;
+- no callouts: no line opens on "Note:", "Important:", "Key point", "Warning:" or "Tip:";
+- no emoji and no exclamation marks.
+
+Italics have three uses. A term at its definition may be set in italics once ("*a range* is the interval a number
+carries"). The title of a work is in italics (*Two New Sciences*). A symbol may be in italics where prose names it
+(*m*, *dt*). Words that read on screen, a control's name, a menu path or a table's reading, are in double quotes as
+they read: press "Run to stop", choose View > "Track upright", the Laws table reads "kept". An explainer's moment is a
+sentence that opens on its time: "At t = 2.021 s, the step ending here takes the ball below zero." An assumption's id
+in a table is plain text, `A0.29`. `tools/style.py scan` flags bold, an italic or bold label at the head of a
+paragraph or a list item, italics around lowercase words outside a definition, `<strong>` or `<b>` in a guide
+template or a book applet, and a callout word at the start of a line. Its count is 0 when no emphasis marker remains
+in the prose; math, code, list bullets and table syntax are not markers. `tools/strip_emphasis.py` removes by rule
+what the scan finds; run it after merging main.
+
 ## Voice
 
 - Classic style. The writer has seen what the simulation does and shows it to the reader: this body, at this

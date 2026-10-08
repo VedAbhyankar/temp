@@ -69,6 +69,8 @@ RUN_IN = re.compile(
 # The book sets a term in italics where its prose defines it, often with {{define:...}}; its
 # sheet, docs/book/STYLE.md, holds that use, so its italics are left to its review.
 BOOK = "docs/book/"
+# Verbatim source files, quoted as their publishers wrote them: not prose, and never edited.
+VERBATIM = "simulation/datasets/files/"
 # A definition beside a term in italics: a verb or a gloss after it, a naming word before it.
 DEFINED_AFTER = re.compile(
     r"(?:[ \t]+[^\s*.;:,]+){0,3}?[ \t]*(?:,|\(|:|—|–|;)"
@@ -177,6 +179,8 @@ def hits():
 def _emphasis(name, text):
     """Bold, run-in labels, italic emphasis and callouts, as (file, line, phrase, context)."""
     found = []
+    if name.startswith(VERBATIM):
+        return found  # verbatim source files are not prose
     if name.endswith(".md"):
         prose = _prose(text)
         for match in BOLD.finditer(prose):
