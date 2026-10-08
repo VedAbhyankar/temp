@@ -153,3 +153,32 @@ def test_the_negative_mass_runaway_keeps_every_law_and_alpha_g_excludes_antigrav
     assert all(row["verdict"] == "kept" for row in readings.laws(scene))
     verdicts = [row["verdict"] for row in readings.evidence(scene, preset)]
     assert verdicts == ["agrees", "disagrees"]  # Bondi's kind falls down; antigravity, up
+
+
+def test_the_negative_mass_collision_sends_both_bodies_back_its_way():
+    scene = presets.load(presets.find_preset("NEGATIVE_MASS_COLLISION"))
+    for _ in range(1000):  # v1 = (m1 - m2) u1 / (m1 + m2) = -3, v2 = 2 m1 u1 / (m1 + m2) = -2
+        scene.step()
+    v = {o.name: scene.reading(o.id).v[0].value for o in scene.objects()}
+    assert v == pytest.approx({"Negative mass": -3.0, "Positive mass": -2.0})
+    assert all(row["verdict"] == "kept" for row in readings.laws(scene))
+
+
+def test_the_negative_mass_on_a_spring_runs_away_as_cosh_while_its_twin_swings():
+    scene = presets.load(presets.find_preset("NEGATIVE_MASS_ON_A_SPRING"))
+    for _ in range(1000):  # 0.1 s: 1 mm cosh 1 = 1.54308 mm, 1 mm cos 1 = 0.540302 mm
+        scene.step()
+    x = {o.name: scene.reading(o.id).x[0].value - 1.0 for o in scene.objects()}
+    assert x["Negative block"] == pytest.approx(0.00154308, rel=1e-5)
+    assert x["Positive block"] == pytest.approx(0.000540302, rel=1e-5)
+
+
+def test_forwards_drive_keeps_its_centre_of_mass_and_the_craft_twice_as_fast():
+    scene = presets.load(presets.find_preset("FORWARD_DRIVE"))
+    for _ in range(100):  # 1 s; the centre of mass stays at -1 m: x₋ = -1 m + d, x₊ = -1 m + 2 d
+        scene.step()
+    by = {o.name: (scene.reading(o.id).x[0], scene.reading(o.id).v[0]) for o in scene.objects()}
+    (x1, v1), (x2, v2) = by["Negative drive"], by["Craft"]
+    assert v2.value == pytest.approx(2.0 * v1.value, rel=1e-9)
+    assert (x2 - x1).value - x1.value == pytest.approx(1.0, abs=1e-9)
+    assert all(row["verdict"] == "kept" for row in readings.laws(scene))

@@ -19,7 +19,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     require,
 )
 from engine.tier1_vectors.vector import AxisCountError
-from engine.tier2_dynamics.closed_form import checked_mass, checked_vector
+from engine.tier2_dynamics.closed_form import POSITIVE, checked_mass, checked_total, checked_vector
 
 PAIR = Quantity(1.0, DIMENSIONLESS)  # our universe's reaction: the impulses a pair (A4.3)
 REACTIONS = (0.0, 2.0)  # the reactions a universe may bend to, as plain numbers (A4.3)
@@ -62,7 +62,7 @@ def closing(x1, v1, x2, v2):
     return (v1 - v2).dot(x1 - x2).value < 0.0
 
 
-def elastic(m1, x1, v1, m2, x2, v2, reaction=PAIR):
+def elastic(m1, x1, v1, m2, x2, v2, reaction=PAIR, signs=POSITIVE):
     """The two velocities after an elastic collision of two point masses (A4.5, A4.6).
 
         v1' = v1 - 2 λ m2 / (m1 + λ m2) * ((v1 - v2) · d / d · d) d
@@ -70,19 +70,22 @@ def elastic(m1, x1, v1, m2, x2, v2, reaction=PAIR):
 
     d = x1 - x2, the line of centres; λ, the reaction, is 1 in our universe, where
     momentum and kinetic energy are kept and the impulses are a pair (A2.18, A4.3).
+    signs: the signs a mass may take, as the universe has A2.2; where they are "either",
+    m1 + λ m2 must be surely nonzero, since the formula divides by it.
     """
-    m1, m2, reaction = checked_mass(m1), checked_mass(m2), checked_reaction(reaction)
+    m1, m2 = checked_mass(m1, signs), checked_mass(m2, signs)  # A2.2, as the universe has it
+    reaction = checked_reaction(reaction)
     _positions(x1, x2)
     d = x1 - x2
     along = (v1 - v2).dot(d) / d.dot(d)  # 1/s
     share = d * along  # m/s
     weight = _weighed(m2, reaction)
-    total = m1 + weight
+    total = checked_total(m1 + weight, "an elastic collision")  # A2.2: m1 + λ m2 surely not 0
     # A2.18, A4.3: m1 (v1' - v1) = -2 λ m1 m2 / (m1 + λ m2) share = -λ m2 (v2' - v2)
     return v1 - share * (2.0 * weight / total), v2 + share * (2.0 * m1 / total)
 
 
-def stuck(m1, v1, m2, v2, reaction=PAIR):
+def stuck(m1, v1, m2, v2, reaction=PAIR, signs=POSITIVE):
     """The one velocity two bodies share after sticking together (A4.7).
 
         v' = (m1 v1 + λ m2 v2) / (m1 + λ m2)
@@ -91,11 +94,13 @@ def stuck(m1, v1, m2, v2, reaction=PAIR):
     and the momentum is kept (A4.3).
     """
     # A2.18, A4.3: m1 (v' - v1) = -λ m2 (v' - v2), the first body's impulse λ times the reaction
-    m1, m2, reaction = checked_mass(m1), checked_mass(m2), checked_reaction(reaction)
+    m1, m2 = checked_mass(m1, signs), checked_mass(m2, signs)  # A2.2, as the universe has it
+    reaction = checked_reaction(reaction)
     checked_vector(v1, METRE_PER_SECOND, "a velocity")
     checked_vector(v2, METRE_PER_SECOND, "a velocity")
     weight = _weighed(m2, reaction)
-    return (v1 * m1 + v2 * weight) * (1 / (m1 + weight))
+    total = checked_total(m1 + weight, "two bodies that stick")  # A2.2: m1 + λ m2 surely not 0
+    return (v1 * m1 + v2 * weight) * (1 / total)
 
 
 def _weighed(m2, reaction):
