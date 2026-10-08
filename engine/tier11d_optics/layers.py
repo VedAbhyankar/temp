@@ -14,6 +14,8 @@ layer is given beside, the same answer by another road.
 Derivation: docs/tier_notes/tier11d.md, "Thin films" and "Light where no ray can go".
 """
 
+import math
+
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, Quantity, require
 from engine.tier11d_optics import functions
 from engine.tier11d_optics.complex_numbers import ONE, Complex, I, cos, expi, sin
@@ -113,6 +115,18 @@ def airy_sum(r12, r23, phase):
     crossing it once, (2 pi / lambda) n d cos(theta)."""
     turn = expi(phase * 2.0)
     return (r12 + r23 * turn) / (r23 * r12 * turn + 1.0)
+
+
+def airy_intensity(r12, r23, phase):
+    """|r|^2 of Airy's sum for real coefficients, in floats, for sampling a curve (A11.68):
+
+        R = (r12^2 + r23^2 + 2 r12 r23 cos(2 delta)) / (1 + r12^2 r23^2 + 2 r12 r23 cos(2 delta))
+
+    the same sum as airy_sum, with no ranges: a curve's samples are plotted, and each figure
+    quoted from a curve comes from stack or airy_sum with its range."""
+    turn = math.cos(2.0 * phase)
+    cross = 2.0 * r12 * r23 * turn
+    return (r12 * r12 + r23 * r23 + cross) / (1.0 + r12 * r12 * r23 * r23 + cross)
 
 
 def quarter_wave(index, wavelength):

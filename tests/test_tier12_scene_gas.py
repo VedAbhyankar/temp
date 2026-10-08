@@ -76,3 +76,27 @@ def test_the_readings_label_what_is_proven_and_what_is_statistical():
 def test_every_scene_gas_assumption_names_code_that_cites_it_and_tests_that_exist():
     assert uncited_enforcers(TIER12_GAS_ASSUMPTIONS) == []
     assert missing_tests(TIER12_GAS_ASSUMPTIONS) == []
+
+
+def test_a_reversed_gas_is_proven_back_at_its_start_and_kept_through_a_reset():
+    """Loschmidt's reversal as a Scene call: turned at 20 ps, read at 40 ps. Every disc still
+    proven holds its start in its range (A12.3, A12.5), the lost discs miss by binary64's
+    roundings, and a reset runs the reversal again."""
+    scene = scene_with_gas(count=100, side="21.3e-9", arithmetic="ranges")
+    scene.reverse_gas("argon", at=decimal("20e-12", SECOND))
+    for _ in range(4):
+        scene.step()
+    [turn] = gas_readings.reversals(scene, "argon")
+    back = turn["return"]
+    assert turn["proven"] == 1.0 and back["held"] == round(100 * back["proven"]) > 10
+    assert back["rms"] < 1e-9 and len(back["lost after"]) == 100 - back["held"]
+    scene.reset()
+    for _ in range(4):
+        scene.step()
+    assert gas_readings.reversals(scene, "argon")[0]["return"] == back
+    try:
+        scene.reverse_gas("argon", at=decimal("10e-12", SECOND))
+    except ValueError as reason:
+        assert "A0.1" in str(reason)
+    else:
+        raise AssertionError("a reversal in the past was accepted")

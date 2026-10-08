@@ -52,7 +52,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     decimal,
     quoted,
 )
-from engine.tier1_vectors import angles, vector
+from engine.tier1_vectors import angles, curvilinear, vector
 from engine.tier1_vectors.angles import cos, degrees, polar
 from engine.tier1_vectors.vector import Vector, Vector2, Vector3
 from engine.tier1_vectors.vector import agrees as vectors_agree
@@ -76,6 +76,10 @@ EXPECTED_EVENTS = {
     "LAUNCH_45": [
         ("Ball reaches v_y = 0 m/s", quoted("1.443075", SECOND)),
         ("Ball reaches y = 0 m", quoted("2.886150", SECOND)),
+    ],
+    "PROJECTILE_IN_COMPONENTS": [
+        ("Ball reaches v_y = 0 m/s", quoted("2.0408", SECOND)),
+        ("Ball reaches y = 0 m", quoted("4.0816", SECOND)),
     ],
     "SAME_UPWARD_SPEED": [
         ("Slow ball reaches y = 0 m", decimal("3", SECOND)),
@@ -138,12 +142,23 @@ EXPECTED_EVENTS = {
         ("Ball fired forwards reaches y = 0 m", decimal("2", SECOND)),
     ],
     "ONE_BALL_TWO_TRAINS": [("Ball reaches y = 0 m", decimal("1", SECOND))],
+    # Re-opening 9: prescribed paths, read at the scene's clock, ask no watch of their own.
+    "UNIFORM_CIRCLE": [],
+    "WHEEL_SPUN_UP": [],
+    "CAR_THROUGH_A_BEND": [],
+    "PROJECTILE_DECOMPOSED": [],
+    "CYCLOID_CUSP": [],
+    "MOON_CENTRIPETAL": [],
+    "HUYGENS_CENTRIFUGA": [("Stone let fall reaches y = 0 m", quoted("0.319438", SECOND))],
+    "S_BEND": [],
 }
 
 # The watched body's position at an event, axis by axis.
 EXPECTED_POSITIONS = {
     ("LAUNCH_45", "Ball reaches v_y = 0 m/s"): at("~20.408", "~10.204"),
     ("LAUNCH_45", "Ball reaches y = 0 m"): at("~40.816", "0"),
+    ("PROJECTILE_IN_COMPONENTS", "Ball reaches v_y = 0 m/s"): at("~30.612", "~20.408"),
+    ("PROJECTILE_IN_COMPONENTS", "Ball reaches y = 0 m"): at("~61.224", "0"),
     ("SAME_UPWARD_SPEED", "Slow ball reaches y = 0 m"): at("15", "0"),
     ("SAME_UPWARD_SPEED", "Fast ball reaches y = 0 m"): at("75", "0"),
     ("COMPLEMENTARY_ANGLES", "15 degrees reaches y = 0 m"): at("~20.408", "0"),
@@ -187,6 +202,7 @@ EXPECTED_POSITIONS = {
     ("FIRED_BACKWARDS_FROM_A_TRAIN", "Ball fired backwards reaches y = 0 m"): at("0", "0"),
     ("FIRED_BACKWARDS_FROM_A_TRAIN", "Ball fired forwards reaches y = 0 m"): at("100", "0"),
     ("ONE_BALL_TWO_TRAINS", "Ball reaches y = 0 m"): at("10", "0"),
+    ("HUYGENS_CENTRIFUGA", "Stone let fall reaches y = 0 m"): at("2", "0"),
 }
 
 SECTIONS = (
@@ -591,10 +607,13 @@ def test_every_preset_is_built_by_the_scenes_public_calls_alone(preset):
 @pytest.mark.parametrize("preset", TIER1, ids=lambda preset: preset.key)
 def test_every_explainer_has_its_sections_and_its_code_builds_the_same_scene(preset):
     text = preset.explainer
-    positions = [text.find(section) for section in SECTIONS]
+    # An explainer's sections are bold labels, or "### " headings as the newer explainers have.
+    headed = tuple("### " + section.strip("*.") for section in SECTIONS)
+    sections = headed if headed[0] in text else SECTIONS
+    positions = [text.find(section) for section in sections]
     assert all(p >= 0 for p in positions) and positions == sorted(positions), preset.key
     assert re.search(
-        r"^\*t = [0-9.]+", text, re.MULTILINE
+        r"^(\*t = |At t = )[0-9.]+", text, re.MULTILINE
     ), f"{preset.key} has no moment-by-moment paragraph"
     [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
 
@@ -604,6 +623,8 @@ def test_every_explainer_has_its_sections_and_its_code_builds_the_same_scene(pre
         **{name: getattr(quantity, name) for name in quantity.__all__},
         **{name: getattr(vector, name) for name in ("Vector", "Vector2", "Vector3")},
         **{name: getattr(angles, name) for name in ("degrees", "polar", "spherical", "cos", "sin")},
+        "PI": angles.PI,
+        "curvilinear": curvilinear,
     }
     exec(code, namespace)
     built_by_preset = presets.load(preset)
