@@ -28,7 +28,7 @@ def app():
     return QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
 
 
-@pytest.fixture
+@pytest.fixture(scope="module")
 def window(app):
     from viz.app import SandboxWindow
 
@@ -43,9 +43,19 @@ def window(app):
 @pytest.fixture
 def section(window, app):
     """The Constraints section over a Tier 8 stack at its start."""
+    window.pause()
     show(window, "STACK_RESTS")
     app.processEvents()
-    return window.constraints_section
+    section = window.constraints_section
+    for line in (section.static, section.kinetic, section.beta, section.length,
+                 *section.anchor_first, *section.anchor_second):  # fmt: skip
+        line.clear()  # what an earlier test typed into the shared window
+    for combo in (section.static_data, section.kinetic_data):
+        combo.setCurrentIndex(0)
+    for combo in (section.first_surface, section.second_surface, section.surface):
+        combo.setCurrentText("")
+    window.refresh()
+    return section
 
 
 def show(window, key):
@@ -143,7 +153,7 @@ def test_the_position_correction_is_chosen_with_its_fraction_and_slop(
     assert kind == "baumgarte" and fraction.value == 0.3 and slop.value == 0.0002
     section.beta.setText("2")
     section.correction_button.click()
-    assert window.scene.position_correction[1].value == 0.3 and "A8.7" in window.last_error
+    assert window.scene.position_correction[1].value == 0.3 and "Baumgarte" in window.last_error
     section.beta.setText("0.3")
     section.slop.setText("-1")
     section.correction_button.click()
