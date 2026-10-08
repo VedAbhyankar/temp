@@ -5,22 +5,32 @@ description: How the coordinating session assigns sub-agent work for this projec
 
 # Delegation: the ladder, the review gate, the record
 
-The owner's rule (2026-10-07): the coordinating, reviewing and orchestrating agent is Opus at high effort; sub-agents
-default to Sonnet at medium effort; each task goes to the cheapest configuration that does it to the project's
+The owner's rules (2026-10-07, 2026-10-08): the coordinating, reviewing and orchestrating agent is Opus at high effort;
+sub-agents use Haiku, Sonnet and Opus at the efforts the ladder sets, Sonnet at medium effort the default; each task goes to the cheapest configuration that does it to the project's
 standard, found by escalation and recorded here. Quality and rigour do not drop: nothing reaches `main` before an
 Opus reviewer passes it.
 
 ## The ladder
 
-| Rung | Agent type (`.claude/agents/`) | Model, effort |
-| --- | --- | --- |
-| 1 | `worker` (the default) | Sonnet, medium |
-| 2 | `worker-high` | Sonnet, high |
-| 3 | `builder` | Opus, medium |
-| 4 | `builder-high` | Opus, high |
-| judge | `reviewer` | Opus, high |
+The owner's rule (2026-10-08): three models, each at the efforts that suit the work, to raise throughput; the judge
+stays Opus at high effort.
 
-Launch by `subagent_type`. A sub-agent inherits the session's thinking setting; its effort comes from its type.
+| Rung | Agent type (`.claude/agents/`) | Model, effort | For |
+| --- | --- | --- | --- |
+| 0r | `scout` | Haiku, low | read-only lookups: where a thing is, what a branch changed, what a run printed |
+| 0 | `clerk` | Haiku, medium | exact mechanical edits the brief spells out; regenerating pages with the repo's scripts |
+| 0+ | `clerk-high` | Haiku, high | mechanical work across many files: scripted sweeps, generated-file conflicts, tests to a template |
+| 1 | `worker` (the default) | Sonnet, medium | bounded, well-specified work with some judgement |
+| 2 | `worker-high` | Sonnet, high | presets and explainers, sandbox, datasets, Scene modules, QA |
+| 3 | `builder` | Opus, medium | engine physics, lessons, book chapters |
+| 4 | `builder-high` | Opus, high | proven bounds, field solvers, relativity, quantum; a defect a lower rung failed twice |
+| pre | `verifier` | Haiku, medium | before review: merge main into a copy, run the checks, rebuild generated pages, report failures |
+| judge | `reviewer` | Opus, high | judges against the brief and the project's rigour; merges to `main` on pass |
+
+Launch by `subagent_type`; a sub-agent's model and effort come from its type. A `verifier` pass runs before each
+review of a branch over about 5 commits, so the Opus reviewer starts from a merged, green branch and spends its pass
+on judgement. Haiku rungs change no physics, no number read from a run and no prose beyond what the brief spells out;
+a Haiku agent that meets such a choice stops and reports.
 
 ## The starting rung by kind of task
 
@@ -29,9 +39,12 @@ the defaults until the record below shows otherwise.
 
 | Kind of task | Start |
 | --- | --- |
-| Mechanical: links, renames, style and emphasis fixes, moving files, regenerating tables and pages | 1 |
+| A lookup: callers, definitions, a branch's diff, a run's output | 0r |
+| Saving worktrees, regenerating guide and book pages, re-running a named script, link and citation fixes | 0 |
+| A scripted sweep across files; conflicts in generated files; tests for existing behaviour to a given template | 0+ |
+| Style and emphasis fixes that change wording; renames across code | 1 |
+| Tests for existing behaviour (designed); walkthrough text from a written lesson | 1 |
 | Presets and explainers on an existing engine, numbers read from `tools/run_preset.py` | 2 (moved from 1, 2026-10-07: rung-1 explainers misread the physics of their runs) |
-| Tests for existing behaviour; walkthrough text from a written lesson | 1 |
 | Sandbox panels and layout (viz reads `simulation.readings` only) | 2 |
 | Datasets traced to their sources (`docs/DATA.md`) | 2 |
 | A Scene module for an engine that exists; readings | 2 |
@@ -39,6 +52,7 @@ the defaults until the record below shows otherwise.
 | A tier's lesson (rich, rigorous, history beside data) | 3 |
 | A book chapter (`docs/book/STYLE.md`) | 3 |
 | Engine physics: a new law, integrator, solver or Scene component with proven ranges | 3 |
+| History and statistics judgements against the record (historical presets, fits, tests of significance) | 4 (2026-10-07: rung 3 failed Kepler's Mars) |
 | Proven error bounds, interval methods, field grids, relativity, quantum; a defect a lower rung failed twice | 4 |
 
 ## The brief: a finish line for every agent
@@ -150,4 +164,11 @@ the rung was right). Update the starting-rung table above when three or more lin
 | 2026-10-07 | Tier 5 estimate trust flag | 3 | fail | velocities unchecked (missed at 130, 226 before the flag); ½ unjustified; SATELLITE_EULER false flag unstated; re-opening number; sent back at 3 |
 | 2026-10-07 | Tier 5 estimate trust flag, round 2 | 3 | fail | Verlet misses unflagged (e=0.95@200 step 196, e=0.9@50 step 49) when the first step at periapsis turns the body 3.9 to 5.5 rad; escalated to 4 |
 | 2026-10-07 | Tier 8 at rung 4 (derived stack bound, widening fault, Lohner's QR) | 4 | fail | widening fix, sqrt(2g/L) growth and the in-step turn bound right; per-axis ranges for revolute joints, ropes, off-centre anchors and contact islands omit the in-step turn, unstated and unchecked; "the proof is the linearisation's" overstated (Jacobian at the nominal state: a first-order estimate); no sandbox controls (a rung-2 task); a rung-4 fail: to the owner |
+| 2026-10-07 | Tier 11c review fixes (two citations, an upper limit's print, RETARDED_NEWS's r) | 2 | pass, with fixes | eq. (1), p. 6 and the bound with D at its 90% interval's lower end confirmed in arXiv 1710.05834; p. xxxix as the dossier read the scan; the confidence key leaves every comparison unchanged; the far-field estimate at the retarded R right (sums to the run with the velocity term); the reviewer made the run print each pair's t_r and R (readings.retarded_distances, tested) for the explainer to quote; rung 2 right |
+| 2026-10-07 | A book chapter rebuilt to the owner's notes (Chapter 1) | 3 | pass, merged (7d4fbb71) | bits, ulp, rounding, Archimedes and Dedekind confirmed; reviewer fixed a wrong claim about the square root's radius, three problem answers, a citation, two clipped labels; traced binary64's name to 2008; added Meray |
+| 2026-10-07 | A tier's lesson (Tier 11d), second round | 3 | pass, with fixes | the xfail lifted, 23 presets linked; reviewer quoted Newton's own words, corrected a breadth (0.55 to 0.48 degrees), named an index convention left open; rung 3 right |
+| 2026-10-07 | Alternate universes (batch 1: A4.3 at contacts, negative mass) | 3 | pass, with fixes | citations verified; reviewer corrected the runaway's evidence range and an overstated claim about general relativity, moved a preset to Tier 5; rung 3 right |
+| 2026-10-07 | Engine physics (Einstein's relation in the gas) | 3 | pass, with fixes | physics and precompute sound; reviewer counted the push's work in the energy books and added the reduced-mass factor; rung 3 right |
+| 2026-10-07 | Relativity scenarios with data (Tier 13b batch 2) | 3 | pass, with fixes | papers read and figures matched; reviewer restored four lesson sections a commit had deleted; rung 3 right |
+| 2026-10-07 | Error tab: the reason a body has no closed form | 1 | fail | "no current calculator" read as "never had a form" (wrong before the first step and between stretches); the cause written into the footnote where it should be read from state; the never-had-a-form causes (A9.12, A9.24, A9.1 bent, held to another body) unnamed; sent back at 1 |
 | 2026-10-07 | Sandbox: merge, universe, tier homes | 2 | pass, merged | readings.py merge lost nothing from main (Tier 11c propagation kept); induction, anchor, rest and places additive; reviewer routed the charge overlay through readings.charge_rows and the snapshot (it read engine particles, failing test_architecture); Energy BROKEN on charge presets is the readings defect fixed on 11a, which the page shows and does not hide; 226-preset sweep not rerun under load |
