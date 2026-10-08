@@ -49,6 +49,10 @@ def frame(row):
             for point in path["points"]:
                 xs.append(point[0])
                 ys.append(point[1])
+    for found in row.get("fermat", ()):
+        for x, y in (found["start"], found["end"], *found["boundary"]):
+            xs.append(x)
+            ys.append(y)
     if not xs:
         return (-1.0, 1.0, -1.0, 1.0)
     x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
@@ -97,6 +101,8 @@ def paint_table(painter, box, row, ink):
                      Qt.TextFlag.TextWordWrap, title)  # fmt: skip
     if row.get("road"):
         _road(painter, area, region, row["road"], ink)
+    for found in row.get("fermat", ()):
+        _fermat(painter, area, region, found, ink)
     for element in row["elements"]:
         _element(painter, area, region, element, ink)
     for ray in row["rays"]:
@@ -124,6 +130,26 @@ def _element(painter, area, region, element, ink):
     painter.setPen(ink)
     label = f"{element['name']} ({element['medium']})"
     painter.drawText(points[0] + QPointF(4, -4), label)
+
+
+def _fermat(painter, area, region, found, ink):
+    """A path of least time: the boundary dashed, the straight line grey, the path in ink,
+    its two ends marked and its time written beside it."""
+    a, b = (place(area, region, *p) for p in found["boundary"])
+    painter.setPen(QPen(QColor("#7d8796"), 1, Qt.PenStyle.DashLine))
+    painter.drawLine(a, b)
+    start, end = place(area, region, *found["start"]), place(area, region, *found["end"])
+    painter.drawLine(start, end)
+    cross = place(area, region, *found["crossing"])
+    painter.setPen(QPen(ink, 2))
+    painter.drawLine(start, cross)
+    painter.drawLine(cross, end)
+    painter.setBrush(ink)
+    for p in (start, end):
+        painter.drawEllipse(p, 4.0, 4.0)
+    painter.setBrush(Qt.BrushStyle.NoBrush)
+    time = next(f for f in found["facts"] if f["label"] == "time of the path of least time")
+    painter.drawText(cross + QPointF(6, -6), f"{found['name']}: {number(time['value'])} s")
 
 
 def _path(painter, area, region, path):
@@ -177,7 +203,7 @@ def _fact(f):
 
 def handles(row, box):
     """The draggable points of a table on the screen: (kind, name, screen point) for each
-    ray's source and each element's first outline point."""
+    ray's source, each end of a path of least time and each element's first outline point."""
     area = drawing_box(box)
     region = fitted(row, area)
     found = []
@@ -185,6 +211,9 @@ def handles(row, box):
         if ray["paths"]:
             start = ray["paths"][0]["points"][0]
             found.append(("ray", ray["name"], place(area, region, start[0], start[1])))
+    for path in row.get("fermat", ()):
+        for which in ("start", "end"):
+            found.append((f"fermat {which}", path["name"], place(area, region, *path[which])))
     for element in row["elements"]:
         xs = [x for x, _ in element["outline"]]
         ys = [y for _, y in element["outline"]]

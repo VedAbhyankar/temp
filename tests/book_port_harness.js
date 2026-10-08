@@ -1,6 +1,6 @@
 /*
  * Runs the book's ports of later tiers' arithmetic (docs/book/port/tier1.js,
- * tier7.js, tier11a.js and tier11c.js, on docs/guide/quantity.js) on cases read as JSON from standard input,
+ * tier7.js, tier9.js, tier11a.js, tier11c.js and tier12.js, on docs/guide/quantity.js) on cases read as JSON from standard input,
  * and writes each result as JSON, every float as Python's float.hex() would write it.
  * tests/test_book.py makes the cases, works out the engine's own answers in Python,
  * runs this under Deno and compares the two bit for bit:
@@ -10,13 +10,17 @@
 import "../docs/guide/quantity.js";
 import "../docs/book/port/tier1.js";
 import "../docs/book/port/tier7.js";
+import "../docs/book/port/tier9.js";
 import "../docs/book/port/tier11a.js";
 import "../docs/book/port/tier11c.js";
+import "../docs/book/port/tier12.js";
 
 const Q = globalThis.PhysicsQuantity;
 const V = globalThis.PhysicsTier1;
 const C = globalThis.PhysicsTier7;
+const N = globalThis.PhysicsTier9;
 const M = globalThis.PhysicsTier11a;
+const T = globalThis.PhysicsTier12;
 const F = globalThis.PhysicsTier11c;
 const hex = Q.floatHex;
 
@@ -68,6 +72,49 @@ function path(p) {
 
 function run(c) {
   switch (c.kind) {
+    case "log_whole":
+      return figure(T.logOfWhole(BigInt(c.n)));
+    case "multiplicity":
+      return String(T.einsteinMultiplicity(c.oscillators, c.quanta));
+    case "pair_table":
+      return T.pairTable(c.first, c.second, c.quanta).map(([q, w]) => [q, String(w)]);
+    case "hops": {
+      const pair = new T.EinsteinPair(c.first, c.second, c.qa, c.qb);
+      const draws = c.uniforms.slice();
+      const uniform = () => draws.shift();
+      const states = [];
+      for (let k = 0; k < c.n; k += 1) {
+        pair.hop(uniform);
+        states.push(pair.quantaFirst);
+      }
+      return [states, pair.levels, String(pair.multiplicity())];
+    }
+    case "urns": {
+      const urns = new T.Urns(c.count, c.in_first);
+      const draws = c.uniforms.slice();
+      const states = [];
+      for (let k = 0; k < c.n; k += 1) {
+        urns.tick(() => draws.shift());
+        states.push(urns.inFirst);
+      }
+      return [states, String(urns.multiplicity())];
+    }
+    case "kac": {
+      const ring = new T.KacRing(c.colours, c.marked);
+      const out = [];
+      for (let k = 0; k < c.n; k += 1) {
+        if (c.reverse_at === k) ring.reverse();
+        ring.tick();
+        out.push(hex(ring.difference()));
+      }
+      return [out, ring.colours, ring.ticks];
+    }
+    case "brownian": {
+      const drag = T.dragCoefficient(c.eta, c.a);
+      const d = T.diffusionConstant(c.T, drag, c.k);
+      return [hex(drag), hex(d), hex(T.meanSquare(c.axes, d, c.t)),
+        hex(T.avogadro(c.R, c.T, c.eta, c.a, c.t, c.x2))];
+    }
     case "lienard_wiechert": {
       const [E, B, tr] = F.lienardWiechert(c.q, path(c.path), c.x, c.t);
       return [E.map(figure), B.map(figure), figure(tr)];
@@ -113,6 +160,12 @@ function run(c) {
         relative: arrow(V.relativeVelocity(v0, V.velocityAt(v0, a, t))),
       };
     }
+    case "agm":
+      return figure(N.arithmeticGeometricMean(quantity(c.a), quantity(c.b)));
+    case "elliptic_k":
+      return figure(N.completeEllipticK(quantity(c.k)));
+    case "pendulum_ratio":
+      return figure(N.pendulumPeriodRatio(quantity(c.a)));
     case "angle": {
       const angle = quantity(c.a);
       return { sin: figure(V.sin(angle)), cos: figure(V.cos(angle)) };

@@ -14,17 +14,29 @@ from engine.tier0_kinematics_scalar.quantity import (
 from engine.tier1_vectors.vector import Vector
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
 
+POSITIVE = "positive"  # our universe's masses: every one surely positive (A2.2)
+SIGNS = (POSITIVE, "either")  # the rules a universe may bend A2.2 to
 
-def acceleration(net_force, mass):
+
+def checked_signs(signs):
+    """The signs a mass may take: "positive" in our universe, else "either" (A2.2)."""
+    if signs not in SIGNS:  # A2.2
+        raise ValueError(f"the signs a mass may take are one of {SIGNS}, not {signs!r}")
+    return signs
+
+
+def acceleration(net_force, mass, signs=POSITIVE):
     """The acceleration a net force, a vector of newtons, gives a mass (A2.3).
 
     a = F * (1/m)
+
+    signs: the signs a mass may take, as the universe has A2.2
     """
     checked_vector(net_force, NEWTON, "a net force")
-    return net_force * (1 / checked_mass(mass))
+    return net_force * (1 / checked_mass(mass, signs))
 
 
-def weight(mass, field):
+def weight(mass, field, signs=POSITIVE):
     """The weight a uniform field gives a mass.
 
         W = m g
@@ -33,14 +45,20 @@ def weight(mass, field):
     One mass both feels the field and resists it, so W / m is g whatever the mass (A2.7).
     """
     checked_vector(field, METRE_PER_SECOND_SQUARED, "a field")
-    return field * checked_mass(mass)
+    return field * checked_mass(mass, signs)  # A2.2, as the universe has it
 
 
-def checked_mass(mass):
-    """`mass`, checked to be a surely positive number of kilograms (A2.2)."""
+def checked_mass(mass, signs=POSITIVE):
+    """`mass`, checked to be a surely positive number of kilograms (A2.2).
+
+    signs: "either" where a universe bends A2.2: the mass is then surely nonzero, of either
+    sign, since 1/m must exist; a range that holds zero is refused in every universe.
+    """
     require(mass, KILOGRAM, "a mass")
-    if mass.lower <= 0.0:  # A2.2
+    if checked_signs(signs) == POSITIVE and mass.lower <= 0.0:  # A2.2, as the universe has it
         raise ValueError(f"a mass is surely positive, not {mass!r}")
+    if mass.lower <= 0.0 <= mass.upper:  # A2.2: 1/m exists in every universe
+        raise ValueError(f"a mass is surely nonzero, of either sign, not {mass!r} (A2.2)")
     return mass
 
 

@@ -261,9 +261,24 @@ class SceneCalls:
             at = inputs.entered_vector("position", [f"{v:.9g}" for v in (x, y)])
             if kind == "ray":
                 return self.scene.move_ray(table, name, at)
+            if kind.startswith("fermat"):
+                return self.scene.move_fermat_point(table, name, kind.split()[1], at)
             return self.scene.move_element(table, name, at)
 
         return self._attempt(f"Moving {name}", move)
+
+    def probe_bench(self, bench, experiment, x):
+        """A click on a wave bench's plot: the experiment's probe moved to `x` metres from the
+        axis, by move_probe (A11.85)."""
+        at = self.scene.probe_place(bench, experiment, f"{x:.9g}")
+        return self._attempt(f"Probing {experiment}",
+                             lambda: self.scene.move_probe(bench, experiment, at))  # fmt: skip
+
+    def bench_what_if(self, bench, what, on):
+        """Bend a law on a wave bench, or restore it (A11.84)."""
+        return self._attempt(
+            f"The what-if {what}", lambda: self.scene.set_bench_what_if(bench, what, on)
+        )
 
     def optics_what_if(self, table, what, on):
         """Bend a law on an optical table, or restore it (A11.78)."""
