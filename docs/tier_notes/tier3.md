@@ -58,6 +58,8 @@ It climbs by ½ m g² t dt, in proportion to the time and to the step, and it on
 
 **Energy and mass.** A 10 kg ball has five times a 2 kg ball's energy and falls at the same speed: energy is proportional to mass, speed is not.
 
+**Two measures of a motion.** In 1686 Leibniz set one pound fallen four feet beside four pounds fallen one foot: lifting either takes the same work, so each arrives able to do the same. [Leibniz's living force](preset:LEIBNIZ_LIVING_FORCE) drops them in the Earth's pull, 0.45359237 kg from 1.2192 m and 1.81436948 kg from 0.3048 m. Both landings are validated, at 0.249151 s for B and 0.498301 s for A. Four times the height gives twice the speed, √(2gh) = 4.89343 and 2.44671 m/s, so the quantities of motion m v stand as 2.21962 to 4.43924 kg m/s, 1 : 2, and the products m v² are both 10.8616 kg m²/s², twice m g h. The run reads 4.8944 and 2.4472 m/s at the steps that notice the landings, 0.05 ms late, and 10.866 kg m²/s² for both. Descartes's measure differs between the two; Leibniz's *vis viva* agrees, and the work–energy theorem says why.
+
 ## The simulation
 
 **The readings** (`simulation/readings.py`). Energy is read from the scene after each step, and nothing in a step uses it (A3.9).
@@ -93,6 +95,7 @@ Every calculator stretch keeps the forces in force through it (`Phase.forces`, `
 15. [Heavy and light, one speed](preset:HEAVY_AND_LIGHT_ENERGY)
 16. [Kicks in three directions](preset:KICKS_IN_SPACE): a solid scene, three axes
 17. [A drone's slanted thrust](preset:DRONE_CLIMB): a solid scene, three axes
+18. [Leibniz's living force](preset:LEIBNIZ_LIVING_FORCE): one pound from four feet and four pounds from one foot, m v as 1 : 2 and m v² equal
 
 At every stop of every preset the work done on each body agrees with the kinetic energy it gained, and wherever the weight alone acts its mechanical energy holds its start in range at every recorded step (`tests/test_tier3_presets.py`).
 
@@ -117,6 +120,7 @@ At every stop of every preset the work done on each body agrees with the kinetic
 | Energy in proportion to mass, speed not | A3.3 | `HEAVY_AND_LIGHT_ENERGY` |
 | Work along three axes by a slanted force | A3.1, A3.2 | `DRONE_CLIMB` |
 | Energy, a scalar, the same whichever way a body moves | A3.3 | `KICKS_IN_SPACE` |
+| One pound fallen four feet beside four pounds fallen one foot: m v as 1 : 2, m v² equal | Leibniz, *Acta Eruditorum*, March 1686 | `LEIBNIZ_LIVING_FORCE` |
 
 ## Assumptions
 

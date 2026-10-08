@@ -15,6 +15,7 @@ is one body's motion seen from another.
 """
 
 import csv
+import math
 import io
 import linecache
 from bisect import bisect_left
@@ -47,6 +48,7 @@ from engine.tier6_rotation.assumptions import ASSUMPTIONS as TIER6_ENGINE
 from engine.tier9_oscillation.assumptions import ASSUMPTIONS as TIER9_ENGINE
 from engine.tier6_rotation.shapes import Box, Disc, Dumbbell
 from engine.tier7_collision.assumptions import ASSUMPTIONS as TIER7_ENGINE
+from engine.tier8_constraints.assumptions import ASSUMPTIONS as TIER8_ENGINE
 from engine.tier10_analytical.assumptions import ASSUMPTIONS as TIER10_ENGINE
 from engine.tier11a_charge.assumptions import ASSUMPTIONS as TIER11A_ENGINE
 from engine.tier11b_induction.assumptions import ASSUMPTIONS as TIER11B_ENGINE
@@ -67,6 +69,7 @@ from simulation.assumptions import TIER5_ASSUMPTIONS as TIER5_SIMULATION
 from simulation.assumptions import TIER5_ENVIRONMENT_ASSUMPTIONS as TIER5_ENVIRONMENT
 from simulation.assumptions import TIER6_ASSUMPTIONS as TIER6_SIMULATION
 from simulation.assumptions import TIER7_ASSUMPTIONS as TIER7_SIMULATION
+from simulation.constraint_assumptions import TIER8_ASSUMPTIONS as TIER8_SIMULATION
 from simulation.assumptions import TIER10_ASSUMPTIONS as TIER10_SIMULATION
 from simulation.assumptions import TIER9_ASSUMPTIONS as TIER9_SIMULATION
 from simulation.assumptions import TIER11A_ASSUMPTIONS as TIER11A_SIMULATION
@@ -99,16 +102,18 @@ AXIS_NAMES = ("x", "y", "z")  # along, up, across (A1.10)
 RESTARTS = ("v", "collision", "contact")  # A4.11, A7.15: velocities set in an instant
 
 
-def figure(value):
+def figure(value, norm=None):
     """A quantity as plain data, {"value", "radius", "unit"}; a vector as
     {"unit", "axes", "components": [{"value", "radius"}, ...], "magnitude"}:
-    every component with its own range, and the length with its own (A1.18)."""
+    every component with its own range, and the length with its own (A1.18).
+    norm: the scene's norm the length is read by (A1.26); None is Euclid's."""
     if isinstance(value, Vector):
+        size = value.magnitude() if norm is None else norm.length(value)  # A1.26, as bent
         return {
             "unit": str(value.dimension),
             "axes": value.axes,
             "components": [{"value": c.value, "radius": c.radius} for c in value],
-            "magnitude": figure(value.magnitude()),
+            "magnitude": figure(size),
         }
     return {"value": value.value, "radius": value.radius, "unit": str(value.dimension)}
 
@@ -244,20 +249,27 @@ def snapshot(scene):
     radius if it has one; the scene carries its field, how its bodies collide,
     the integrator its bodies with a mass are stepped by, whether they pull one
     another, and the whole system's momentum and energy (system())."""
-    objects = []
+    objects, norm = [], scene.norm  # A1.26: every vector's length by the universe's norm
     for obj in scene.objects():
         reading = scene.reading(obj.id)
         telemetry = TELEMETRY.read(obj.particle)
+        if scene.universe.is_bent("A1.26") and isinstance(obj.particle.v, Vector):
+            # A1.26 bent: the speed and ½ m |v|² by the universe's norm; the engine's are Euclid's
+            telemetry["speed"] = norm.length(obj.particle.v)
+            if "kinetic energy" in telemetry:
+                telemetry["kinetic energy"] = energies.kinetic(
+                    obj.mass, obj.particle.v, scene.rule("A2.2"), norm
+                )
         body = {}
         if obj.mass is not None:
             weight = scene.weight(obj.id)
             body = {
                 "mass": figure(obj.mass),
-                "forces": {name: figure(f) for name, f in scene.forces(obj.id).items()},
-                "weight": None if weight is None else figure(weight),
-                "net_force": figure(scene.net_force(obj.id)),
+                "forces": {name: figure(f, norm) for name, f in scene.forces(obj.id).items()},
+                "weight": None if weight is None else figure(weight, norm),
+                "net_force": figure(scene.net_force(obj.id), norm),
                 "pulls": {
-                    scene.get_object(other).name: figure(pull)
+                    scene.get_object(other).name: figure(pull, norm)
                     for other, pull in scene.pulls(obj.id).items()
                 },
                 "undefined_pulls": {
@@ -266,7 +278,9 @@ def snapshot(scene):
                 },
                 "energy": energy(scene, obj.id),
                 "pulled": scene.pulled(obj.id),  # a charge's or a pull's: energy is the system's
-                "momentum": figure(momenta.of(obj.mass, reading.v, scene.rule("A2.2"))),  # A2.2
+                "momentum": figure(
+                    momenta.of(obj.mass, reading.v, scene.rule("A2.2")), norm
+                ),  # A2.2; A1.26: its length by the universe's norm
                 "turning_left_out": _figure_or_none(scene.turning_left_out(obj.id)),  # A5.27
             }
             if obj.radius is not None:
@@ -283,18 +297,18 @@ def snapshot(scene):
                 "id": obj.id,
                 "name": obj.name,
                 "color": obj.color,
-                "x": figure(reading.x),
-                "v": figure(reading.v),
-                "a": figure(reading.a),
-                "calculator_x": _figure_or_none(reading.calculator_x),
-                "calculator_v": _figure_or_none(reading.calculator_v),
+                "x": figure(reading.x, norm),
+                "v": figure(reading.v, norm),
+                "a": figure(reading.a, norm),
+                "calculator_x": _figure_or_none(reading.calculator_x, norm),
+                "calculator_v": _figure_or_none(reading.calculator_v, norm),
                 "agrees": scene.agrees_with_calculator(obj.id),
-                "telemetry": {name: figure(value) for name, value in telemetry.items()},
+                "telemetry": {name: figure(value, norm) for name, value in telemetry.items()},
             }
         )
     return {
         "axes": scene.axes,
-        "gravity": None if scene.gravity is None else figure(scene.gravity),
+        "gravity": None if scene.gravity is None else figure(scene.gravity, norm),
         "planet": scene.planet,
         "collision_kind": scene.collision_kind,
         "gases": gas_readings.drawing(scene),  # Tier 12: each gas's box and discs, to draw
@@ -303,8 +317,10 @@ def snapshot(scene):
         "restitution": figure(scene.restitution),
         "pair_restitutions": pair_restitution_rows(scene),
         "contacts_now": contact_rows(scene, at=scene.time),
+        "constraints": constraints(scene),  # Tier 8: each joint now
+        "friction": friction(scene) if scene.solver == "tier 8" else {"points": [], "pairs": []},
         "contact_count": len(scene.contacts()),
-        "total_momentum": _figure_or_none(scene.total_momentum()),
+        "total_momentum": _figure_or_none(scene.total_momentum(), norm),
         "integrator": scene.integrator,
         "gravitation": scene.gravitation,
         "system": system(scene),
@@ -528,10 +544,10 @@ def relative(scene, of, seen_from):
     return {
         "of": of,
         "seen_from": seen_from,
-        "velocity": figure(velocity),
-        "speed": figure(velocity.magnitude()),
-        "position": figure(position),
-        "distance": figure(position.magnitude()),
+        "velocity": figure(velocity, scene.norm),
+        "speed": figure(scene.norm.length(velocity)),  # A1.26: by the universe's norm
+        "position": figure(position, scene.norm),
+        "distance": figure(scene.metric.length(position)),  # A1.3: a distance is the metric's
     }
 
 
@@ -557,6 +573,7 @@ def assumptions_held():
             ("engine", 5, TIER5_ENGINE),
             ("engine", 6, TIER6_ENGINE),
             ("engine", 7, TIER7_ENGINE),
+            ("engine", 8, TIER8_ENGINE),
             ("engine", 10, TIER10_ENGINE),
             ("engine", 11, TIER11A_ENGINE),
             ("engine", 9, TIER9_ENGINE),
@@ -574,6 +591,7 @@ def assumptions_held():
             ("simulation", 5, TIER5_ENVIRONMENT),
             ("simulation", 6, TIER6_SIMULATION),
             ("simulation", 7, TIER7_SIMULATION),
+            ("simulation", 8, TIER8_SIMULATION),
             ("simulation", 9, TIER9_SIMULATION),
             ("simulation", 10, TIER10_SIMULATION),
             ("simulation", 11, TIER11A_SIMULATION),
@@ -773,7 +791,7 @@ def energy(scene, object_id):
     if obj.mass is None:
         return None
     reading = scene.reading(object_id)
-    kinetic = energies.kinetic(obj.mass, reading.v, scene.rule("A2.2"))  # A2.2, as bent
+    kinetic = energies.kinetic(obj.mass, reading.v, scene.rule("A2.2"), scene.norm)  # A2.2, A1.26
     potential = scene.field_potential(object_id, reading.x)  # A3.8, A5.27
     mechanical = kinetic if potential is None else kinetic + potential
     if scene.pulled(object_id):  # A5.10: the pairs' energy is the system's, read by system()
@@ -828,7 +846,7 @@ def energy_history(scene, object_id):
     for i, time in enumerate(trace.time):
         x = _recorded(trace, "x", METRE, i)
         v = _recorded(trace, "v", METRE_PER_SECOND, i)
-        kinetic = energies.kinetic(obj.mass, v, scene.rule("A2.2"))  # A2.2, as bent
+        kinetic = energies.kinetic(obj.mass, v, scene.rule("A2.2"), scene.norm)  # A2.2, A1.26
         potential = scene.field_potential(object_id, x)  # A3.8, A5.27
         mechanical = kinetic if potential is None else kinetic + potential
         rows.append(
@@ -889,8 +907,9 @@ def work_done(scene, object_id):
             done = energies.work(phase.weight, displacement)
             by_weight = done if by_weight is None else by_weight + done
         start = end + 1
-    before = energies.kinetic(obj.mass, _recorded(trace, "v", METRE_PER_SECOND, samples[0]), signs)
-    after = energies.kinetic(obj.mass, _recorded(trace, "v", METRE_PER_SECOND, samples[-1]), signs)
+    norm = scene.norm  # A1.26: K by the universe's norm, so a bent norm parts K from the work
+    first, last = (_recorded(trace, "v", METRE_PER_SECOND, i) for i in (samples[0], samples[-1]))
+    before, after = (energies.kinetic(obj.mass, w, signs, norm) for w in (first, last))
     change = after - before
     total = None
     for done in list(by_force.values()) + ([] if by_weight is None else [by_weight]):
@@ -910,8 +929,8 @@ def work_done(scene, object_id):
 # --- momentum and collisions (Tier 4) ---------------------------------------------------
 
 
-def _figure_or_none(value):
-    return None if value is None else figure(value)
+def _figure_or_none(value, norm=None):
+    return None if value is None else figure(value, norm)  # A1.26: the length by `norm`
 
 
 def collision_rows(scene):
@@ -964,7 +983,7 @@ def _system_energies(scene, masses, positions, velocities):
     scene's metric (A5.10, A5.15)."""
     kinetic = None
     for mass, v in zip(masses, velocities):
-        k = energies.kinetic(mass, v, scene.rule("A2.2"))  # A2.2, as the universe has it
+        k = energies.kinetic(mass, v, scene.rule("A2.2"), scene.norm)  # A2.2, A1.26, as bent
         kinetic = k if kinetic is None else kinetic + k
     if not (scene.acting_fields() or scene.springs() or scene.contact_springs() or scene.charges()):
         return kinetic, None, kinetic  # A9.18, A11.3: springs and charges hold energy too
@@ -1641,6 +1660,117 @@ def _contact_row(scene, contact):
     }
 
 
+def _last_islands(scene):
+    """The islands Tier 8's solver solved at the latest step it ran (A8.8)."""
+    log = scene.constraint_log()
+    if not log:
+        return []
+    latest = log[-1].time.value
+    found = []
+    for island in reversed(log):
+        if island.time.value != latest:
+            break
+        found.append(island)
+    return list(reversed(found))
+
+
+def constraints(scene):
+    """Each joint now, as plain data (A8.4, A8.5, A8.10, A8.15): its name and kind, its bodies,
+    its anchors in the scene, its length and violation, and at the latest step its force on
+    the first body, its power and the bound A8.5 sets on that power, |P| |r| / dt; and the
+    frame its island's error is carried in, Lohner's turned frame or a box per axis (A8.21)."""
+    names = {obj.id: obj.name for obj in scene.objects()}
+    framed = {name for _, keys in scene.constraint_state().frames for name in keys}
+    rows = {}
+    for island in _last_islands(scene):
+        for row in island.rows:
+            if row["name"] is not None:
+                rows.setdefault(row["name"], []).append(row)
+    found = []
+    for name, joint in scene.joints().items():
+        first = scene.get_object(joint.first_id).particle
+        p_a = first.point(joint.local_first)
+        if joint.second_id is None:
+            p_b = joint.local_second
+        else:
+            p_b = scene.get_object(joint.second_id).particle.point(joint.local_second)
+        gap = (p_b - p_a).magnitude()
+        mine = rows.get(name, [])
+        power = None
+        bound = None
+        for row in mine:
+            part = row["power"]
+            power = part if power is None else power + part
+            size = abs(row["impulse"].value) * abs(row["residual"].value) / scene.step_size.value
+            bound = size if bound is None else bound + size
+        force = scene.constraint_forces(joint.first_id).get(f"joint {name}")
+        found.append({
+            "name": name, "kind": joint.kind,
+            "bodies": [names[joint.first_id], "a fixed point" if joint.second_id is None
+                       else names[joint.second_id]],
+            "anchors": [figure(p_a), figure(p_b)],
+            "length": None if joint.length is None else figure(joint.length),
+            "violation": None if joint.length is None else figure(gap - joint.length),
+            "gap": figure(gap),
+            "force": None if force is None else figure(force[0]),
+            "power": None if power is None else figure(power),
+            "power_bound": bound,
+            "solved": bool(mine),
+            "frame": "Lohner's turned frame" if str(name) in framed else "a box per axis",
+        })  # fmt: skip
+    return found
+
+
+def friction(scene):
+    """Each contact point with friction at the latest step, as plain data (A8.1, A8.2, A8.12):
+    where it is, its normal and tangent, its normal force and friction force, the ceiling
+    mu_s N, the friction cone's half-angle atan mu_s, and its state, "sticks", "slides" or
+    "undecided"; and each pair's totals, the split between its points one solution of many
+    (A8.12)."""
+    names = {obj.id: obj.name for obj in scene.objects()}
+    state = scene.constraint_state()
+    dt = scene.step_size
+    points, pairs = [], {}
+    for island in _last_islands(scene):
+        for row in island.rows:
+            if row["kind"] != "friction" or row["partner"] is None:
+                continue
+            a, b = row["ids"]
+            pair = state.surfaces.pair(a, b)
+            static = None if pair is None else pair.static.value
+            normal = row["partner"] / dt
+            ceiling = None if static is None else static * normal
+            half = None if static is None else math.degrees(math.atan(static.value))
+            reading = row["state"] if row["state"] in ("sticks", "slides") else "undecided"
+            points.append({
+                "bodies": [names.get(a, a), names.get(b, b)],
+                "position": figure(row["position"]),
+                "tangent": figure(row["direction"]),
+                "normal_force": figure(normal),
+                "friction_force": figure(row["force"]),
+                "ceiling": None if ceiling is None else figure(ceiling),
+                "cone_degrees": half,
+                "state": reading,
+            })  # fmt: skip
+            key = (names.get(a, a), names.get(b, b))
+            total = pairs.setdefault(key, {"normal": None, "friction": None, "points": 0})
+            total["normal"] = normal if total["normal"] is None else total["normal"] + normal
+            f = row["force"]
+            total["friction"] = f if total["friction"] is None else total["friction"] + f
+            total["points"] += 1
+    totals = [
+        {
+            "bodies": list(key),
+            "normal_force": figure(t["normal"]),
+            "friction_force": figure(t["friction"]),
+            "points": t["points"],
+            "split": "one solution of many (A8.12)" if t["points"] > 1 else "determined",
+        }
+        for key, t in pairs.items()
+    ]
+    return {"points": points, "pairs": totals}
+
+
 def pair_restitution_rows(scene):
     """Each pair with its own restitution (A7.14): {"ids", "bodies", "e"}."""
     return [
@@ -1653,7 +1783,7 @@ def pair_restitution_rows(scene):
     ]
 
 
-def constraints(scene):
+def constraint_settings(scene):
     """Tier 8's settings as plain data, for the sandbox's controls (A8.6, A8.7, A8.15, A8.16,
     A8.20): the solver, its memory and passes, the position correction with its fraction and
     slop, each body's surface, each pair of surfaces' coefficients (with where each came from),

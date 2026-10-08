@@ -48,6 +48,9 @@ and what is left); .claude/skills/delegation/SKILL.md (the ladder, the review ga
 decisions.md. Read a tier's plan (docs/plans/tierN.md) when briefing its agent. Set up per HANDOVER section 3. Do not
 run the full suite yourself: CI runs it on every push; read its results.
 
+Sessions on another account may still hold rows in HANDOVER section 8. Take a row only when it is marked free (or
+the owner says so), and claim it by committing your session id in the row and pushing to main before an agent starts.
+
 Priorities, most value per unit of usage first:
 1. Land what is in flight: each of the coordinator's rows in HANDOVER section 8, in its merge order, resumed from its
    branch or its newest wip/saved/ branch (a reviewer's partial review is on wip/saved/review-<name>-1008b),
@@ -73,6 +76,8 @@ How to delegate (.claude/skills/delegation/SKILL.md in full):
 - Every brief: the goal as checkable deliverables, done-when, a budget (about 8 commits or 90 minutes), out of scope,
   stop conditions (the skill's "The brief").
 - Merge in tier order (0 to 13b), within a tier by dependency (HANDOVER section 8 lists the order).
+- Only Opus and Haiku (the owner, 2026-10-08): pass model "haiku" with the rung's effort explicitly on every
+  non-Opus launch; Sonnet only where a task needs an intermediate layer.
 - Each task bounded: at most about 8 commits, its own worktree and wip/ branch, a brief naming the exact files to
   read in slices, ending with a report under 120 words. Sub-agents push their branch; only the reviewer pushes to main.
 - Every finished task goes to a reviewer (Opus, high) with its brief and report. Pass: the reviewer merges into main.
@@ -82,8 +87,8 @@ How to delegate (.claude/skills/delegation/SKILL.md in full):
   Write every review's outcome into the record, and move a kind's starting rung when three outcomes agree.
 - Every tool call under 5 minutes (the prompt cache expires after 5 minutes and the next turn re-writes the whole
   context at 25 times the read price); only the touched tests; batch independent commands; no agent spawns agents;
-  no two agents on overlapping files; up to 20 agents at once (the cap), and stop an agent whose report is in but whose
-  background runs still hold a slot (TaskStop). Keep your own context small: agents read, you decide.
+  no two agents on overlapping files; at most ten agents at once (the owner's rule), small tasks and small reviews batched into one
+  agent each, and stop an agent whose report is in but whose background runs still hold a slot (TaskStop). Keep your own context small: agents read, you decide.
 
 The rules everywhere: the code follows the theory's abstractions (vectors as Vectors with vector operations,
 operators as named functions); rigour first (proven ranges; every assumption registered, cited by id on the line of its

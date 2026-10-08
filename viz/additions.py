@@ -9,6 +9,9 @@ have one, folded under its title until opened. An overlay joins the views with a
 object with show_state(snapshot) and paint(painter, projection, view) (viz.space_view), drawn
 over the bodies, with its switch in the Show menu.
 
+Tier 8 joins here too: the Constraints page and the joints and friction cones drawn over the
+plane (viz.constraint_views).
+
 Tier 7 joins here: the Contacts page (viz.readings_panels), offered in contact mode, and the
 contacts drawn over the plane (viz.contact_overlay). Its choices, contact mode and restitution,
 are in the Environment's Contacts section (viz.environment_panel). The Frame page
@@ -18,6 +21,7 @@ are in the Environment's Contacts section (viz.environment_panel). The Frame pag
 from PySide6.QtGui import QAction
 
 from simulation import inputs, readings
+from viz.constraint_views import ConstraintOverlay, ConstraintsPanel
 from viz.charge_overlay import ChargeOverlay
 from viz.charge_panel import ChargePanel
 from viz.constraints_panel import ConstraintsSection
@@ -34,6 +38,13 @@ from viz.springs_panel import SpringsPanel
 CONTACTS_TIP = (
     "Each contact's points, its normal from the first body toward the second, and the impulse "
     "on each moving body (Tier 7), fading over a quarter of a second"
+)
+
+
+CONSTRAINTS_TIP = (
+    "Each joint as a line between its anchors; each friction point green while it sticks, "
+    "orange while it slides, grey where the ranges leave it open, with its cone of half-angle "
+    "atan μ_s about the normal (Tier 8)"
 )
 
 
@@ -54,7 +65,7 @@ def install(window):
         ConstraintsSection(window),
         shown=lambda snapshot: snapshot["axes"] == 2,
         read=lambda scene, snapshot, section: section.refresh(
-            snapshot, readings.constraints(scene)
+            snapshot, readings.constraint_settings(scene)
         ),
     )  # Tier 8: rigid bodies, their surfaces and joints, are a plane's (A6.9)
     window.gas_panel = window.add_readings_page(
@@ -67,6 +78,18 @@ def install(window):
     window.gas_action = window.add_overlay(
         window.gas_overlay, "Gases: discs coloured by speed", GAS_TIP, ("plane", "solid")
     )
+    window.constraints_panel = window.add_readings_page(
+        "constraints", "Constraints", ConstraintsPanel(),
+        "Each joint's force, violation and power, and each friction point's state (Tier 8)",
+        shown=lambda snapshot: bool(snapshot.get("constraints"))
+        or bool(snapshot.get("friction", {}).get("points")),
+        read=lambda scene, snapshot, page: page.refresh(snapshot),
+    )  # fmt: skip
+    window.constraint_overlay = ConstraintOverlay()
+    window.constraints_action = window.add_overlay(
+        window.constraint_overlay, "Constraints: joints, friction cones, stick or slip",
+        CONSTRAINTS_TIP, ("plane",),
+    )  # fmt: skip
     window.springs_panel = window.add_readings_page(
         "springs", "Springs", SpringsPanel(*_spring_calls(window)),
         "Each spring's stretch, tension and energy, each chain's modes, each string (Tier 9)",

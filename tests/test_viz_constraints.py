@@ -5,7 +5,7 @@ Scene's own calls through the window: the solver (A8.20), warm starting (A8.6), 
 step (A7.7), the position correction with Baumgarte's fraction and the slop (A8.7), a body's
 surface, a pair of surfaces' friction chosen or measured (A8.3, A8.16), and a joint added or
 taken away (A8.15). A refusal changes nothing and names its assumption. Each value shown is
-the simulation's, from readings.constraints.
+the simulation's, from readings.constraint_settings.
 
 Run offscreen (QT_QPA_PLATFORM=offscreen); skipped where PySide6 is absent.
 """
@@ -168,7 +168,7 @@ def test_a_body_is_given_a_surface_and_has_it_taken_away(section, window, monkey
     section.surface_button.click()
     assert calls == [(box, "wood")] and window.scene.surface(box) == "wood"
     assert "Box 1: wood" in section.surfaces_note.text()
-    assert "wood" in readings.constraints(window.scene)["surface_names"]
+    assert "wood" in readings.constraint_settings(window.scene)["surface_names"]
     section.surface.setCurrentText("")
     section.surface_button.click()
     assert window.scene.surface(box) is None

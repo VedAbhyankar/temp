@@ -6,14 +6,14 @@ pair of surfaces' coefficients of static and kinetic friction, chosen or measure
 and the joints, added between two bodies or a body and a fixed place, and taken away (A8.15).
 The section joins the Environment before its Laws (viz.additions). Every control is one of the
 Scene's own calls, made through the window (viz.scene_calls); every value shown is the
-simulation's (readings.constraints). The solver, its memory and passes, the correction, the
+simulation's (readings.constraint_settings). The solver, its memory and passes, the correction, the
 surfaces and the friction are chosen before a run (Reset to change them); a joint is added or
 taken away at any moment.
 
 A setting that is a drop-down over one Scene call taking one key joins as one entry of CHOICES,
-with the window's call of the same name in viz.scene_calls and its key in readings.constraints:
-the rung-4 branch's set_error_frame (a box per axis or Lohner's QR frame) joins so, when it is
-on main.
+with the window's call of the same name in viz.scene_calls and its key in
+readings.constraint_settings. Scene.set_error_frame (a box per axis or Lohner's QR frame) is
+still to join so.
 """
 
 from PySide6.QtWidgets import (
@@ -31,7 +31,7 @@ from viz.icons import dot
 from viz.widgets import Section, caption, components_row, field
 
 BEFORE_A_RUN = "Chosen before a run: Reset to change it"
-# (title, the window's call, key in readings.constraints, tooltip, [(key, text)])
+# (title, the window's call, key in readings.constraint_settings, tooltip, [(key, text)])
 CHOICES = (
     (
         "Solver",
@@ -320,7 +320,7 @@ class ConstraintsSection(Section):
     # --- reading the scene --------------------------------------------------------------
 
     def refresh(self, snapshot, found):
-        """Show the settings as readings.constraints (`found`) reads them."""
+        """Show the settings as readings.constraint_settings (`found`) reads them."""
         at_start = snapshot["time"]["value"] == 0.0 and not snapshot["events"]
         for call, combo in self.choices.items():
             key = next(c[2] for c in CHOICES if c[1] == call)

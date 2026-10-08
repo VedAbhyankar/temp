@@ -11,6 +11,7 @@ Derivation: docs/tier_notes/tier9.md, "Waves, from Newton's second law".
 
 from engine.tier0_kinematics_scalar.quantity import Quantity
 from engine.tier1_vectors.vector import Vector
+from engine.tier2_dynamics.closed_form import POSITIVE, checked_signs, checked_total
 from engine.tier2_dynamics.units import NEWTON
 from engine.tier3_energy.units import JOULE
 from engine.tier9_oscillation import spring as elements
@@ -38,8 +39,9 @@ class Link:
 class SpringSystem:
     """The masses, and every spring, dashpot, drag and drive acting on them, by name."""
 
-    def __init__(self, masses):
+    def __init__(self, masses, signs=POSITIVE):
         self.masses = list(masses)
+        self.signs = checked_signs(signs)  # A2.2: the signs its masses may take, as bent
         self.springs, self.dashpots, self.drags, self.drives = {}, {}, {}, {}
         self.contacts = {}  # name -> Link of a ContactSpring (A9.12)
         self.lump = list(range(len(self.masses)))  # each body's lump: masses that met (A9.13)
@@ -119,7 +121,7 @@ class SpringSystem:
             mass = self.masses[members[0]]
             for i in members[1:]:
                 total, mass = total + forces[i], mass + self.masses[i]
-            shared = total * (1.0 / mass)
+            shared = total * (1.0 / checked_total(mass, "a lump"))  # A2.2: surely not 0
             for i in members:
                 found[i] = shared
         return found
@@ -178,4 +180,5 @@ def stuck(masses, positions, velocities, members):
         mass = mass + masses[i]
         place = place + positions[i] * masses[i]
         momentum = momentum + velocities[i] * masses[i]
+    mass = checked_total(mass, "a lump")  # A2.2: masses that met may sum to zero where bent
     return place * (1.0 / mass), momentum * (1.0 / mass)

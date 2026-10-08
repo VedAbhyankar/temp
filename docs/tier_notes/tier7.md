@@ -276,4 +276,18 @@ A second trigger, `tests/test_tier7_block_on_a_slope.py`, added when Tier 8's pl
 Tier 8 re-opened Tier 7, each change its own commit, logged here.
 
 1. **Contact points carry the features that made them** (A7.4). Tier 8 starts each persistent contact's solve from its impulse of the step before, and must know which point of this step is which point of the last. Each `ContactPoint` now carries `feature`: for two polygons the reference body, the reference face, the incident face and the incident corner kept or the side of the strip that cut it (box2d-lite's `FeaturePair` holds the same four edges); for a disc and a polygon the face or corner it meets; for two discs the pair alone. A box resting on a floor keeps the same two features from step to step (`tests/test_tier7_contacts.py`).
-2. The reaction at a contact point, a bend of A4.3 (2026-10-07, the alternate universes; logged in `tier4.md`, Re-openings, item 2). `solver.resolve` takes the universe's reaction λ: between two moving bodies body a takes λ times the impulse body b takes, and K, the declared ranges and `Contact`'s check follow it. A static body's point keeps λ = 1. Preset: [A glancing hit whose impulses are no pair](preset:GLANCING_HIT_WITHOUT_THE_THIRD_LAW).
+2. The stack's trigger checks its range against the range derived from its terms (decision Q2 of Tier 8's plan,
+   `tests/test_tier7_stacking.py`). The test asked the top box to keep its height within 1e-5 m with a range under
+   1e-5 m, a figure set before any range was measured. Tier 8's runs could not meet the range, and each time a run moved
+   past the limit the limit was raised to fit it: 3e-5 m on a reading of 2.6e-5 m (commit 1907a80), 4e-5 m on 3.8e-5 m,
+   and 4.2e-5 m on 4.12e-5 m (commit 570c01a), when the force a contact carries to the next step came to be declared to
+   the passes' residual of two steps (A8.10). A limit raised to fit a result checks nothing, and the reviewer of Tier 8
+   rejected the last raise. The reason for this re-opening is that rejection. The test keeps the nominal demand, 1e-5 m,
+   and now derives the top box's range from its terms step by step (`engine/tier8_constraints/budget.py`): the
+   velocity's width carried by Euler's step, Euler's error on an acceleration known to the pull's range and the
+   carried force's residual, the pull's variation over the step, and the solve's widening beyond what Euler declared.
+   It checks the run within the derived range and within 1e-5 of it. The derivation came out below the run at first,
+   and the fault it found was in Tier 8's engine: the widening subtracted the lower end of |a|'s range, which falls
+   below zero where a's range holds zero. Fixed, the run reads 2.875987e-5 m, within the 2.875989e-5 m derived
+   (docs/tier_notes/tier8.md, "Why the stack's range stays near 3e-5 m").
+3. The reaction at a contact point, a bend of A4.3 (2026-10-07, the alternate universes; logged in `tier4.md`, Re-openings, item 2). `solver.resolve` takes the universe's reaction λ: between two moving bodies body a takes λ times the impulse body b takes, and K, the declared ranges and `Contact`'s check follow it. A static body's point keeps λ = 1. Preset: [A glancing hit whose impulses are no pair](preset:GLANCING_HIT_WITHOUT_THE_THIRD_LAW).
