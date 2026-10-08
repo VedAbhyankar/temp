@@ -23,13 +23,13 @@ engine upgrades, the book, the hardest physics) and the orchestration; the judge
 | 0+ | `clerk-high` | Haiku, high | mechanical work across many files: scripted sweeps, generated-file conflicts, tests to a template |
 | 1 | `worker` (the default) | Haiku, high | bounded, well-specified work with some judgement |
 | 2 | `worker-high` | Haiku, max | presets and explainers, sandbox, datasets, Scene modules, QA |
-| 2s | `worker-sonnet` | Sonnet, high | fallback only: a task a Haiku rung failed twice, below Opus's rungs |
+| 2s | `worker-sonnet` | Sonnet, high | not used, save where an intermediate layer is needed: a task Haiku failed twice that does not need Opus (the owner, 2026-10-08: only Opus and Haiku otherwise) |
 | 3 | `builder` | Opus, medium | engine physics, lessons, book chapters |
 | 4 | `builder-high` | Opus, high | proven bounds, field solvers, relativity, quantum; a defect a lower rung failed twice |
 | pre | `verifier` | Haiku, medium | before review: merge main into a copy, run the checks, rebuild generated pages, report failures |
 | judge | `reviewer` | Opus, high | judges against the brief and the project's rigour; merges to `main` on pass |
 
-Launch by `subagent_type`; a sub-agent's model and effort come from its type. A new type loads when a session starts;
+Launch by `subagent_type`; a sub-agent's model and effort come from its type. Pass `model: haiku` (and the rung's effort) explicitly on every non-Opus launch, so no agent falls back to Sonnet. A new type loads when a session starts;
 until then, launch the nearest existing type with the Agent tool's `model` and `effort` set to the rung's (a `scout` is
 `Explore` with `model: haiku, effort: low`; a `clerk` or `verifier` is `worker` with `model: haiku`, its effort as the
 table gives). A `verifier` pass runs before each
@@ -76,6 +76,21 @@ Every brief states, before any work:
 A large goal is split into tasks of that size, launched in parallel where they touch different files, or run as
 successive tasks in the same agent (resumed with SendMessage, which keeps its context) where each builds on the last.
 An agent resumed after a stop gets its remaining goal and budget restated.
+
+## At most ten agents
+
+The owner's rule (2026-10-08): no more than ten agents at once, all kinds together. Fill the ten with the branches
+next in merge order and the critical path; batch the rest: one Haiku agent takes several small mechanical tasks in
+turn (a stale hash, a port fix, a rebuild), and one reviewer judges several small branches in turn, each verdict
+recorded. An agent whose report is in but whose background runs still hold a slot is stopped (TaskStop) once its work
+is pushed.
+
+## Merge order
+
+Branches merge into `main` in tier order (0, 1, 2, ... 11a, 11b, 11c, 11d, 12, 13b), within a tier in dependency
+order (the owner, 2026-10-08). A reviewer that passes a branch whose earlier-tier predecessors are not yet merged
+commits its fixes to the branch and reports the verdict; the coordinator merges in order. The current order of open
+branches is in `HANDOVER.md`, section 8.
 
 ## Escalation from the Haiku rungs
 
@@ -193,3 +208,9 @@ the rung was right). Update the starting-rung table above when three or more lin
 | 2026-10-08 | Tier 12 defects from a book review (reversal horizon, lost-disc hand-over, a preset) | 3 | pass, with fixes | lost-disc fix sound and minimal (count bumped, binary64 switch re-predicts; binary64 runs unchanged), preset numbers and slope 6.985 ± 0.321 reproduced; reviewer supplied the reflection's factor 2 the derivation skipped, dropped an untraced nudged-copies figure (480; a rerun gives about 400), stated the 2.6-diameter margin with its reason, fixed KAC_RING_BACKWARDS's 'ten collisions'; Chapter 22's ranges figure and text left to rerun; rung 3 right |
 | 2026-10-08 | The tides (Tier 5: tidal field, equilibrium tide, spring and neap, Newton's ratio, two universes) | 3 | fail | remainder bound, 0.781 m spring range, Newton's figures and MN epoch sound; stations compared with the equator's range where H cos^2(phi) applies (Eastport 20.8 times its local range); two presets over 50 s unmarked and the month run over two minutes not precomputed; the month run's error +-0.17 m on 0.78 m; sent back at 3 |
 | 2026-10-08 | Book layout audit and shared CSS fixes | 2 | pass, merged (88b43a90) | 15 pages compared before and after at both widths; sideways scroll gone, phone labels at least 9.8 px; 51 phone equations scroll in their box; the italic unit found to be a book_math.py defect |
+| 2026-10-08 | Engine physics and its lesson (Tier 1 re-opening 9, curvilinear motion: paths, T/N and polar splits, central differences, eight presets, overlay, guide) | 3 | pass, with fixes | derivations, the finite-difference bounds (M3 h²/6, M4 h²/12, rounding outward), the circle's jerk and snap bounds and every preset number confirmed; reviewer fixed the Moon preset's description (1.0227 km/s and 2.721 mm/s² for the run's 1.02315 and 2.72333), the lesson's average over a quarter turn (0.524 s and 16.2 m/s², given as half a second and 17), stated ρ unbounded and infinite at an inflection with N undefined (A1.22, lesson, guide, walkthrough, S_BEND, run_preset), gave the cusp's one-sided tangents, relabelled 384 399 km a stated value untraced to Simon et al., added tests/test_viz_paths.py (the overlay had no viz test); rung 3 right |
+| 2026-10-08 | Book: a chapter's numbers rerun after a tier fix (Chapter 22) | 2 (Haiku max) | pass, merged (8bcd372d) | every new number reproduced; reviewer corrected how the slope comparison was stated and removed a stale dossier bullet |
+| 2026-10-07 | Sandbox panels (vector views, x-t graphs) | 2 | pass, with fixes | viz draws only; Preset.shows lets a preset set the views; reviewer gave every orbit figure its range and corrected G M; rung 2 right |
+| 2026-10-08 | Historical presets with engine capabilities (B8, Tier 11a: COULOMBS_BALANCE, MILLIKANS_DROP_FALLING_AND_RISING; Stokes's drag with Cunningham's slip, charge shared on contact; three datasets) | 3 | pass, with fixes | 2 of 6 built, the 4 left with reasons; A11.88 and A11.89 cited, tested, failing tests first; Table II labelled a web transcription; reviewer read Millikan p. 143 ("estimated limits of uncertainty"), set ELECTRON's ± as a maximum (5.621σ, disagrees) through the lesson, both explainers, chapter 17, its dossier and experiments.json; dropped Coulomb's scatter-estimated evidence rows (fitted to the law they would test, DATA.md rule 3); listed the Millikan preview as slow (run_preset 98 s); rung 3 right for the build, the open questions it flagged were the history judgements the table starts at 4 |
+| 2026-10-08 | Tier 6 re-opening, three-axis rotation and presets (B4) | 4 | pass, merged (1891fb1) | physics and closed forms confirmed; reviewer fixed the racket's 74 rad/s (run reads 12.49, 0, −10.60) and added the four terms closing precession to 0.015″ of IERS; open: walkthrough, guide page, a proven enclosure, the run's estimate letting the starting uncertainty grow near the middle axis |
+| 2026-10-08 | The tides, round 2 | 3 | fail | local ranges, slow marks, precomputed month, ring and comment fixed; the ±0.17 m is an artefact: masses given as G M / G with the field multiplying by G again, so G's range enters twice where only G M acts; a Richardson estimate written as a bound; S2/M2 against an instantaneous ratio; escalated to 4 with a Tier 5 re-opening (pulls by G M) |

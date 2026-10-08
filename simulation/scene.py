@@ -116,12 +116,14 @@ from simulation.engines import EnginesMixin
 from simulation.fluids import FluidsMixin
 from simulation.induction import InductionMixin
 from simulation.optics import OpticsMixin
+from simulation.prescribed import PrescribedMixin
 from simulation.wave_bench import WaveBenchMixin
 from simulation.fields_that_move import MovingFieldsMixin
 from simulation.gases import GasesMixin
 from simulation.history import HistoryMixin, RatePhase
 from simulation.spins import SpinsMixin
 from simulation.systems import SystemsMixin
+from simulation.bodies_in_space import SpaceMixin
 from simulation import universe as universes
 
 logger = logging.getLogger(__name__)
@@ -531,7 +533,9 @@ def _with_axes(vector, axes):
 
 class Scene(
     HistoryMixin,
+    PrescribedMixin,
     SystemsMixin,
+    SpaceMixin,
     SpinsMixin,
     EnginesMixin,
     CountedMixin,
@@ -1914,6 +1918,30 @@ class Scene(
         self._charges.set_charge(self, object_id, charge)
         self._fields_changed()
         logger.info("set_charge: %s %s at t=%s", object_id, charge, self._time)
+
+    def set_stokes_drag(self, object_id, radius, viscosity, slip=None):
+        """A11.88: Stokes's drag on a charged drop of radius a in a gas of viscosity eta,
+        -6 pi eta a v / (1 + slip), slip Cunningham's term A l / a (zero if None); a radius of
+        None ends it. The drop relaxes to its terminal velocity exactly within each step."""
+        if radius is not None:
+            self._massive(object_id)
+        none = Quantity(0.0, DIMENSIONLESS)
+        try:
+            self._charges.set_stokes_drag(object_id, radius, viscosity,
+                                          none if slip is None else slip)  # fmt: skip
+        except ValueError as refused:
+            raise ValidationError(str(refused)) from refused
+        self._fields_changed()
+        logger.info("set_stokes_drag: %s %s %s %s", object_id, radius, viscosity, slip)
+
+    def share_charge(self, first_id, second_id):
+        """A11.89: two equal conducting balls touch, and each takes half their total charge."""
+        try:
+            self._charges.share(self, first_id, second_id)
+        except ValueError as refused:
+            raise ValidationError(str(refused)) from refused
+        self._fields_changed()
+        logger.info("share_charge: %s %s at t=%s", first_id, second_id, self._time)
 
     def charge_of(self, object_id):
         """A11.1: a body's charge now, in coulombs; None if it has none."""
