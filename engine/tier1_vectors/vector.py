@@ -214,6 +214,14 @@ class Vector:
         """
         return type(self)(*(abs(c) for c in self.components))
 
+    def map(self, function):
+        """The vector with each component replaced by function(component), axis by axis (A1.1).
+
+        The results must be quantities of one dimension, as a vector's components are. A law's
+        stand-ins for its given components are put in place this way (re-opening 11).
+        """
+        return type(self)(*(function(component) for component in self.components))
+
     def __eq__(self, other):  # A1.11
         raise TypeError("vectors are never compared with ==: use agrees(), axis by axis")
 
