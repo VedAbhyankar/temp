@@ -1570,7 +1570,7 @@ class Scene(
         masses = [o.mass for o in bodies]
         xs, vs = [o.particle.x for o in bodies], [o.particle.v for o in bodies]
         found = {
-            "momentum": momenta.total_momentum(list(zip(masses, vs)), self.rule("A2.2"))
+            "momentum": momenta.total_momentum(list(zip(masses, vs)), signs=self.rule("A2.2"))
         }  # A2.2, as the universe has it
         try:
             total = None
@@ -2463,7 +2463,7 @@ class Scene(
         """The total momentum of the bodies with a mass now, or None if none has one;
         under gravitation, read in place of each body's check (A5.10)."""
         bodies = [(o.mass, o.particle.v) for o in self._objects.values() if o.mass is not None]
-        return momenta.total_momentum(bodies, self.rule("A2.2")) if bodies else None  # A2.2
+        return momenta.total_momentum(bodies, signs=self.rule("A2.2")) if bodies else None  # A2.2
 
     def _touching(self, x1, r1, x2, r2):
         """A4.4 with the scene's metric (A1.3, A5.14): the centres no farther apart

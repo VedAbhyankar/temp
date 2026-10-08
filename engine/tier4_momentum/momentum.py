@@ -32,7 +32,7 @@ def momentum(particle):
     return of(particle.mass, particle.v, getattr(particle, "signs", POSITIVE))
 
 
-def total_momentum(bodies, field=None, signs=POSITIVE):
+def total_momentum(bodies, signs=POSITIVE, field=None):
     """The total momentum, Σ m v + P_field, of `bodies`, an iterable of (mass, velocity)
     pairs, each mass checked against `signs`, the universe's (A2.2), and of the field between
     them, `field`, a momentum vector or None (A4.3).

@@ -164,15 +164,15 @@ def test_two_charges_at_half_light_keep_their_momentum_only_with_the_fields():
     )  # the quadrature's share: its range three times the estimate, an estimate itself
     bodies_alone = momentum.total_momentum(changes)
     assert not vectors_agree(bodies_alone, momentum.zero(2))  # the pushes do not pair
-    assert vectors_agree(momentum.total_momentum(changes, field), momentum.zero(2))  # A4.3
+    assert vectors_agree(momentum.total_momentum(changes, field=field), momentum.zero(2))  # A4.3
     assert estimate < 2e-7 and abs(rate[0] - 3.63729e-3) < 1e-8  # N: a part in 10^4 of it
 
 
 def test_a_fields_momentum_is_a_momentum_in_the_bodies_own_space():
     kg = decimal("1", KILOGRAM)
     with pytest.raises(DimensionError):
-        momentum.total_momentum([(kg, moving("1"))], moving("1"))  # a velocity is no momentum
+        momentum.total_momentum([(kg, moving("1"))], field=moving("1"))  # a velocity is no momentum
     flat = Vector2(decimal("1", NEWTON_SECOND), decimal("0", NEWTON_SECOND))
     with pytest.raises(ValueError):
-        momentum.total_momentum([(kg, moving("1"))], momentum.zero(3))
-    assert momentum.total_momentum([(kg, moving("1"))], flat).components[0].value == 2.0
+        momentum.total_momentum([(kg, moving("1"))], field=momentum.zero(3))
+    assert momentum.total_momentum([(kg, moving("1"))], field=flat).components[0].value == 2.0
