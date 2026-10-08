@@ -214,7 +214,7 @@ class World:
         self.restart()
 
     def restart(self):
-        """Begin the error again from the bodies as they are now (A5.6, A5.23).
+        """Begin the error again from the bodies as they are now (A5.6, A5.23, A5.31).
 
         The nominal run and its shadows at half, a quarter and an eighth of the step start
         from the middles, and the ranges become the sensitivity's start. The estimate is
