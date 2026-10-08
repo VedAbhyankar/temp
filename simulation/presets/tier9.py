@@ -152,19 +152,15 @@ def falling_slinky(scene):
 def steel_rod_pushed(scene):
     scene.set_axes(2)
     scene.set_integrator("velocity verlet")
-    bar = decimal("1", METRE)
-    speed = decimal("5200", METRE_PER_SECOND)
-    spacing = bar * (1.0 / 20)  # each of the 20 masses stands for one 5 cm segment of the bar
-    scene.set_step_size(spacing / speed * 0.2)
-    # EA = c^2 M / L: E = rho c^2 and A = M / (rho L), so the density cancels
-    axial = speed * speed * decimal("1", KILOGRAM) / bar
+    spacing = decimal("1", METRE) * (1.0 / 19)
+    scene.set_step_size(spacing / decimal("5200", METRE_PER_SECOND) * 0.2)
     ids = scene.add_chain(
         "Bar",
         20,
-        Vector2(spacing * 0.5, 0.0 * METRE),  # each mass at the centre of its segment
-        Vector2(bar - spacing * 0.5, 0.0 * METRE),
-        decimal("1", KILOGRAM) * (1.0 / 20),
-        axial / spacing,  # k = EA / a
+        Vector2(0.0 * METRE, 0.0 * METRE),
+        Vector2(decimal("1", METRE), 0.0 * METRE),
+        decimal("0.05", KILOGRAM),
+        decimal("0.05", KILOGRAM) * decimal("5200", METRE_PER_SECOND) ** 2 / (spacing * spacing),
         ends="free",
     )
     scene.set_force(ids[0], "Push", Vector2(decimal("1000", NEWTON), 0.0 * NEWTON))
