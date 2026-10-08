@@ -21,6 +21,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     METRE,
     METRE_PER_SECOND,
     SECOND,
+    Quantity,
     decimal,
 )
 from engine.tier1_vectors.angles import PI, degrees, polar
@@ -41,6 +42,10 @@ SYNODIC_MONTH = decimal("29.530589", DIMENSIONLESS) * DAY  # new Moon to new Moo
 MOON_ECCENTRICITY = decimal("0.0549", DIMENSIONLESS)
 MOON_INCLINATION = decimal("5.145", DIMENSIONLESS)  # degrees, to the ecliptic
 EARTH_ECCENTRICITY = decimal("0.0167", DIMENSIONLESS)
+# The Sun's perturbation of the Moon's orbit, left out of M2's main line: its share of the
+# S2 over M2 ratio taken as 1 %, an estimate (docs/tier_notes/tier5.md; Cartwright and Edden
+# 1973 to read, docs/sources/TO_READ.md).
+UNMODELLED_PERTURBATION = 0.01
 
 
 def _zero_velocity():
@@ -123,11 +128,17 @@ def _ranges(scene):
 
 def constituents_ratio():
     """S2 over M2 of the equilibrium tide: each source's range at its mean distance times its
-    main line's share, the ratio of the two constituents' amplitudes (A5.42)."""
+    main line's share, the ratio of the two constituents' amplitudes (A5.42).
+
+    The main lines leave out the Sun's perturbation of the Moon's orbit (the variation and
+    the evection), unbounded here; its range carries 1 % of the ratio for it, an estimate and
+    no bound (decision 8), so the ratio is no sharper than its model."""
     m2 = tides.equilibrium_range(MOON_GM, MOON_DISTANCE, EARTH_GM, EARTH_RADIUS)
     s2 = tides.equilibrium_range(SUN_GM, SUN_DISTANCE, EARTH_GM, EARTH_RADIUS)
     m2 = m2 * tides.main_line(MOON_ECCENTRICITY, degrees(MOON_INCLINATION))
-    return s2 * tides.main_line(EARTH_ECCENTRICITY) / m2
+    ratio = s2 * tides.main_line(EARTH_ECCENTRICITY) / m2
+    omitted = UNMODELLED_PERTURBATION * ratio.value  # A5.42: an estimate and no bound
+    return Quantity(ratio.value, ratio.dimension, ratio.radius + omitted)
 
 
 def _spring_and_neap_evidence(scene):
