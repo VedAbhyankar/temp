@@ -71,15 +71,18 @@ class GridRounding:
     kick_share: the relative radius of each source kick's true value about its float, from
     the measured constant eps0 (A11.33). A field made by sources alone is proportional to
     1 / eps0, and takes that share as a part of its value; a field both painted and driven
-    takes it here, each kick's share carried as an error."""
+    takes it here, each kick's share carried as an error.
+    bounded: False where a universe bends A11.36; past the limit the radius is infinite."""
 
-    def __init__(self, courant, axes, kick_share=0.0):
+    def __init__(self, courant, axes, kick_share=0.0, bounded=True):
         self.courant, self.axes, self.kick_share = float(courant), int(axes), float(kick_share)
         against = courant_against_limit(courant, axes)
-        if against > 0:  # A11.36: past the limit no energy bounds the rounding
+        if against > 0 and bounded:  # A11.36: past the limit no energy bounds the rounding
             raise ValueError(f"S = {courant} on {axes} axes is past 1/sqrt({axes}) (A11.36)")
+        self.past_limit = against > 0  # A11.36 bent: the radius is infinite
         self.at_limit = against == 0  # S sqrt(d) = 1 exactly
-        root, gap = courant_bounds(courant, axes)  # S sqrt(d) up, 1 - S^2 d down, exact sign
+        root, gap = courant_bounds(courant, axes)
+        gap = max(gap, TINY)  # past the limit the gap is negative and kappa is unused  # S sqrt(d) up, 1 - S^2 d down, exact sign
         self.half = _up(1.0 + 2.0 * root)  # a lone half-step's norm, at most 1 + 2 S sqrt(d)
         # A11.39: kappa = sqrt((1 + r)/(1 - r)) = (1 + r)/sqrt(1 - r^2), r = S sqrt(d); its
         # divisor comes from the exact gap 1 - S^2 d, positive for every S below the limit.
@@ -147,6 +150,8 @@ class GridRounding:
         ago reaches a value from at most 2 (2 m + 3) places, each at most its largest value;
         m is at most (halves now - halves then) / 2 + 1, so the radius is the sum of
         (2 (halves now - halves then) + 10) times each error (A11.37)."""
+        if self.past_limit:  # A11.36 bent: some wave grows, so no error stays bounded
+            return math.inf
         norms, each = self.norms, self.each
         weighted = self.weighted
         if shared:

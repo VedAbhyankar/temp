@@ -58,9 +58,10 @@ def courant_limit(axes):
     return s
 
 
-def checked_courant(courant, axes):
+def checked_courant(courant, axes, bounded=True):
     """The float S = c dt / ds a grid of `axes` axes steps with, once proven to lie in (0,
-    1/sqrt(d)]; a CourantError otherwise (A11.36).
+    1/sqrt(d)]; a CourantError otherwise (A11.36). `bounded` False, in a universe that bends
+    A11.36, lifts the ceiling and keeps the floor: S surely above 0.
 
     courant: a float, judged on its exact value n / m by comparing n^2 d with m^2 in
     integers, so that every float at or below the limit is accepted, the largest below it
@@ -80,6 +81,8 @@ def checked_courant(courant, axes):
             f"the Courant number S = {courant!r} on {axes} axes must be surely above 0 and at "
             f"most {limit} (A11.36)"
         )
+    if not bounded:  # A11.36 as bent: past the limit some wave grows, and the run shows it
+        return value
     if courant_against_limit(low, axes) > 0:  # A11.36: surely past the limit
         raise CourantError(
             f"the Courant number S = {courant!r} on {axes} axes is past {limit}: some wave "
@@ -113,7 +116,7 @@ class YeeGrid:
         cells = tuple(int(n) for n in cells)
         if not 1 <= len(cells) <= 3 or min(cells) < 2:
             raise ValueError(f"a grid has one to three axes of at least two cells, not {cells}")
-        courant = checked_courant(courant, len(cells))  # A11.36, proven on the exact float
+        courant = checked_courant(courant, len(cells), self.bounded)  # A11.36, as bent or ours
         self.cells, self.axes, self.cell, self.courant = cells, len(cells), float(cell), courant
         if not speed > 0.0:  # A11.51: a what if may slow light but not stop it
             raise ValueError(f"light's speed must be positive, not {speed!r} (A11.51)")
@@ -146,7 +149,8 @@ class YeeGrid:
         self.cB = [[0.0] * (self.size + 1) for _ in range(3)]
         self.faradays, self.amperes, self.last = 0, 0, None  # half-steps of each law taken
         self.faraday_on, self.ampere_on = True, True  # A11.51: what ifs switch either off
-        self.rounding = GridRounding(courant, self.axes, kick_share=_up(2.0 * MU0_SHARE))
+        self.rounding = GridRounding(courant, self.axes, kick_share=_up(2.0 * MU0_SHARE),
+                                     bounded=self.bounded)  # fmt: skip
         self.painted, self.sourced = False, False  # what has set the field: A11.33's share
         self._build_updates()
 
@@ -285,6 +289,8 @@ class YeeGrid:
             elif self.boundary[a] == "conducting" and not 0.0 <= u <= self.cells[a]:
                 return False
         return True
+
+    bounded = True  # A11.36: S at most 1/sqrt(d); UnboundedGrid bends it
 
     # --- stepping ----------------------------------------------------------------------
 

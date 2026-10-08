@@ -19,6 +19,7 @@ from engine.tier11c_fields_that_move.field_momentum import (
     EnergyAccount,
     interaction_momentum_rate,
 )
+from engine.tier11c_fields_that_move.unbounded import UnboundedGrid
 from engine.tier11c_fields_that_move.units import COULOMB, VOLT_PER_METRE
 from engine.tier11c_fields_that_move.yee import LIGHT, YeeGrid
 from simulation import universe as universes
@@ -76,6 +77,7 @@ class FieldSpace:
         self.speed = LIGHT
         self.faraday = True
         self.displacement = True
+        self.bounded = True  # A11.36: the Courant ceiling, lifted where a universe bends it
 
     # --- what ifs ------------------------------------------------------------------------
 
@@ -88,6 +90,8 @@ class FieldSpace:
             found.append("Faraday's law switched off (A11.51)")
         if not self.displacement:
             found.append("no displacement current: B fixed by the currents at once (A11.51)")
+        if not self.bounded:
+            found.append("the Courant ceiling lifted: a step past 1/sqrt(d) is taken (A11.36)")
         return found
 
     def set_speed(self, speed):
@@ -129,7 +133,8 @@ class FieldSpace:
 
     def _built(self, name):
         arguments, paints = self.recipes[name]
-        grid = YeeGrid(speed=self.speed, **arguments)
+        kind = YeeGrid if self.bounded else UnboundedGrid  # A11.36, as the universe has it
+        grid = kind(speed=self.speed, **arguments)
         grid.faraday_on = self.faraday
         for paint in paints:
             _paint(grid, *paint)
@@ -352,7 +357,7 @@ class FieldSpace:
             "what_ifs": self.what_ifs(),
         }
         account = self.accounts.get(name)
-        if account is not None:  # A11.44: Poynting's theorem, kept on the grid
+        if account is not None and grid.bounded:  # A11.44; A11.36 bent: no bound to read
             row["energy_account"] = account.reading()
         for source in self.sources:
             if source.grid == name and source.kind == "oscillating" and source.omega > 0.0:
@@ -597,4 +602,56 @@ universes.register_bend(
     when=universes.AT_ANY_MOMENT,
     withholds=_maxwell_withholds,
     changed=_maxwell_changed,
+)
+
+
+# --- the bend of A11.36: the Courant ceiling on a grid's step, kept or lifted
+
+COURANT_RULES = ("refused", "allowed")
+
+
+def _courant_checked(rule):
+    if rule not in COURANT_RULES:
+        raise ValueError(f"a step past the Courant limit is one of {COURANT_RULES}, not {rule!r}")
+    return rule
+
+
+def _courant_words(rule):
+    if rule == "refused":
+        return "a grid's step is refused past S = 1/sqrt(d), where some wave would grow"
+    return (
+        "a grid's step may pass S = 1/sqrt(d): the shortest waves then grow each step, and no "
+        "energy bounds the rounding"
+    )
+
+
+def _courant_withholds(scene, rule):
+    """Energy, and every grid's proven radius, past the limit (A11.36, A11.39)."""
+    if rule == "refused":
+        return {}
+    return {"energy": "a grid past the Courant limit grows a wave from its rounding (A11.36)"}
+
+
+def _courant_changed(scene):
+    scene.moving_fields.bounded = scene.rule("A11.36") == "refused"  # A11.36, as bent
+    scene.moving_fields.rebuild()
+
+
+universes.register_bend(
+    "A11.36",
+    "The Courant condition",
+    tier="11c",
+    ours=_courant_words("refused"),
+    parameter="a step past the Courant limit",
+    kind="choice",
+    choices=COURANT_RULES,
+    ours_value="refused",
+    allowed="refused or allowed",
+    meaning="The bend is of the numerical method, and nature is untouched: it shows why Courant, "
+    "Friedrichs and Lewy's limit holds. At S = 1.1 on a line the two-cell wave is multiplied "
+    "by 2.43 a step and grows out of the rounding until it swamps the field.",
+    checked=_courant_checked,
+    rule=_courant_words,
+    withholds=_courant_withholds,
+    changed=_courant_changed,
 )
