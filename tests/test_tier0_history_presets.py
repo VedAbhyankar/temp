@@ -71,3 +71,14 @@ def test_leibnizs_bodies_land_with_m_v_as_1_to_2_and_equal_m_v_squared():
     assert abs(va - 4.89343) / 4.89343 < 5e-4
     assert abs(a.mass.value * va - 2.21962) < 2e-3
     assert abs(a.mass.value * va * va - 10.8616) < 1e-2
+
+
+def test_impulses_in_lbf_s_read_as_n_s_pass_the_dimension_check_at_a_quarter_of_their_size():
+    scene = presets.load(presets.find_preset("MARS_CLIMATE_ORBITER"))  # both forces accepted (A0.5)
+    assert scene.run()
+    flown, navigated = scene.objects()
+    ratio = flown.particle.v[0] / navigated.particle.v[0]
+    assert ratio.lower <= 4.4482216152605 <= ratio.upper and ratio.radius < 1e-12
+    assert abs(flown.particle.v[0].value - 0.0177929) < 1e-7
+    share = tier0_history.unmodelled_share()
+    assert abs(169 / share.value - 218.01) < 0.01  # the labelled model of the periapsis shift

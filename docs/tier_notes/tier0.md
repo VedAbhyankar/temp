@@ -377,7 +377,7 @@ Cost on this machine: a particle step about 11 µs, a calculator evaluation abou
 - Any integrator but forward Euler; any correction of its error. The error is declared and the step's dependence logged; Tier 5 brings better methods.
 - Interpolating an event's moment between steps: the window is what the steps prove.
 - Events that trigger events. Acceleration changes are scheduled by time; a car that should stay stopped gets a scheduled change.
-- Non-SI units and conversions: no scenario states one yet.
+- Non-SI units carried as units. A quantity holds its dimension and its value in SI, and a figure in another unit enters only through its conversion written out (the punto, 0.94 mm; the pound-force, 4.4482216 N). A dimension check cannot tell a pound-force second from a newton second, both impulses: the Mars Climate Orbiter's impulses passed it at 1/4.448 of their size ([Mars Climate Orbiter: pounds read as newtons](preset:MARS_CLIMATE_ORBITER), Tier 2). What would catch such a mix is the unit carried with the value, its scale beside its dimension, and a refusal of a figure whose unit is not the one the interface names.
 - The spec's TelemetryRegistry, which opens at Tier 1; Tier 0's three readings need none.
 - Scene files (UniverseBuilder has them): a scene is a preset's code, or built by hand in the sandbox.
 
