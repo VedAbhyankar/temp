@@ -38,3 +38,22 @@ def test_a_structures_frequency_printed_without_an_uncertainty_decides_nothing()
     found = data.compare("resonance with the vortices", decimal("1", twist.value.dimension), twist)
     assert twist.sigma is None and found.verdict == "undecided"
     assert decimal("1", SPEED).dimension == find("SOUND")["mild steel, bulk"].value.dimension
+
+
+def test_the_millennium_bridges_figures_are_dallards_by_page_and_the_crowd_of_165_is_untraced():
+    rows = find("OSCILLATORS")
+    modes = {"centre": (0.48, "0.48"), "south": (0.80, "0.80"), "north": (1.03, "1.03")}
+    for span, (hertz, printed) in modes.items():
+        row = rows[f"Millennium Bridge, {span} span, lateral"]
+        assert row.value.value == hertz and "Dallard" in row.source.citation
+        assert "p. 33" in row.source.where and printed in row.source.where
+    low = rows["Millennium Bridge, damping ratio measured, low end"]
+    high = rows["Millennium Bridge, damping ratio measured, high end"]
+    design = rows["Millennium Bridge, damping ratio assumed in design"]
+    assert (low.value.value, high.value.value, design.value.value) == (0.006, 0.008, 0.005)
+    assert all("p. 21" in row.source.where for row in (low, high, design))
+    walker = rows["Millennium Bridge, damping per walker"]
+    assert walker.value.value == 300.0 and "Dallard" in walker.source.citation
+    assert "p. 27" in walker.source.where
+    crowd = rows["Millennium Bridge, critical crowd (untraced)"]
+    assert "untraced" in crowd.source.where and "no source found" in crowd.source.citation

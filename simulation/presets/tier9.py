@@ -282,16 +282,17 @@ def millennium_bridge_crowd(scene):
 
 
 def millennium_evidence(scene):
+    """The model's mode beside Dallard et al.'s measured 0.80 Hz (p. 33). No threshold row:
+    the critical crowd of 165 is untraced, and a comparison of the model's threshold with
+    the bridge's would need the measured modal mass and damping, which the model replaces
+    with its chosen 500 t and 1%."""
     rows = find("OSCILLATORS").measurements
     mass, stiffness = decimal("500000", KILOGRAM), decimal("11703400", STIFFNESS)
     omega = sqrt(stiffness / mass)
     frequency = omega * (1.0 / (2.0 * 3.141592653589793))
-    threshold = decimal("48381", DAMPING) / decimal("300", DAMPING)
     return [
         ("the mode's spring and mass", frequency, rows["Millennium Bridge, south span, lateral"]),
-        ("2 zeta omega M / c_w", Quantity(threshold.value, DIMENSIONLESS, threshold.radius),
-         rows["Millennium Bridge, critical crowd"]),
-    ]  # fmt: skip
+    ]
 
 
 def tacoma_twist(scene):
@@ -489,8 +490,9 @@ TIER9_PRESETS = [
     Preset(
         "MILLENNIUM_BRIDGE_CROWD",
         "The Millennium Bridge sways",
-        "A span's sideways mode at 0.77 Hz with walkers who each feed it like a damping of "
-        "-300 N s/m: 120 walkers and the sway dies, 200 and it grows, the threshold near 161.",
+        "A span's sideways mode at 0.77 Hz (the south span's measured 0.80 Hz) with walkers who "
+        "each feed it like a damping of -300 N s/m: 120 walkers and the sway dies, 200 and it "
+        "grows, the threshold near 161.",
         millennium_bridge_crowd,
         focus="200 walkers",
         view="plane",

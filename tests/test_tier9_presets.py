@@ -104,3 +104,14 @@ def test_galileos_wide_pendulum_swings_with_the_agms_period_and_falls_behind():
         # The cord's stretch lengthens the period by at most 0.26 mm / 2 m of itself (0.0003 s).
         reach = first["radius"] + third["radius"] + 0.0003
         assert abs(third["value"] - first["value"] - exact) <= reach, name
+
+
+def test_the_millennium_bridges_evidence_sets_the_mode_beside_dallards_measured_0_80_hz_and_no_crowd():
+    from simulation import data
+
+    preset = presets.find_preset("MILLENNIUM_BRIDGE_CROWD")
+    scene = presets.load(preset)
+    [(theory, predicted, measured)] = preset.evidence(scene)  # no row for the untraced 165
+    assert measured.label == "Millennium Bridge, south span, lateral"
+    assert measured.value.value == 0.80 and abs(predicted.value - 0.770001) < 1e-6
+    assert data.compare(theory, predicted, measured).verdict == "undecided"
