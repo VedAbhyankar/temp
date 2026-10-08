@@ -84,10 +84,19 @@ notes log it in their re-openings.
 | Id | Tier | Parameter | Ours | Allowed | What breaks |
 |---|---|---|---|---|---|
 | A1.3 | 1 | the metric | Euclidean | Euclidean, manhattan or chebyshev | a length depends on its direction; turning a scene changes it, and angular momentum or energy is lost (A5.13) |
+| A2.2 | 2 | the signs a mass may take | positive | positive, or either sign and surely nonzero | nothing conserved: a positive and a negative mass run away together without bound, momentum and energy kept at zero ([NEGATIVE_MASS_RUNAWAY](preset:NEGATIVE_MASS_RUNAWAY)); a negative mass with a radius or a shape, or with springs, charges, joints, a frame or relativity, is refused |
 | A2.19 | 2 | the third law for pushes between two bodies | on | on or off | a push set as a pair acts on its first body alone; the pair's momentum changes by its impulse ([SKATERS_WITHOUT_THE_THIRD_LAW](preset:SKATERS_WITHOUT_THE_THIRD_LAW)); `scene.set_third_law(on)` is the same call |
-| A4.3 | 4 | the reaction λ at a collision | 1 | a plain number within 0 and 2 | momentum changes by (1 - λ) J at each collision, and the energy a collision gives depends on the frame ([MOMENTUM_FROM_NOWHERE](preset:MOMENTUM_FROM_NOWHERE)) |
+| A4.3 | 4 | the reaction λ at a collision and at a contact point between two moving shapes | 1 | a plain number within 0 and 2 | momentum changes by (1 - λ) J at each collision and contact point, and the energy one gives depends on the frame ([MOMENTUM_FROM_NOWHERE](preset:MOMENTUM_FROM_NOWHERE), [GLANCING_HIT_WITHOUT_THE_THIRD_LAW](preset:GLANCING_HIT_WITHOUT_THE_THIRD_LAW)); a static body's contacts keep λ = 1, and Tier 8's friction and joints refuse the bend |
 | A5.3 | 5 | the power n of distance in gravitation | 2 | 2, 3 or 4 | nothing conserved breaks; for n of 3 or more no circular orbit is stable ([INVERSE_CUBE_SPIRAL](preset:INVERSE_CUBE_SPIRAL)); a scene on a planet keeps the inverse square |
 | A7.6 | 7 | the range e may take | 0 to 1 | a lowest within -1 and 0, a highest within 1 and 10 | above 1 a contact gives the pair kinetic energy; below 0 the points still close after it ([BALL_BOUNCES_HIGHER](preset:BALL_BOUNCES_HIGHER)) |
+| A9.1 | 9 | the sign a stiffness may take | positive | positive or either sign | nothing conserved breaks; a body on a spring of stiffness below zero leaves its balance as cosh √(\|k\|/m) t, and no shape built of such springs holds ([NEGATIVE_STIFFNESS](preset:NEGATIVE_STIFFNESS)) |
+| A9.26 | 9 | the speeds of sound allowed | below the speed of light | below the speed of light or any speed | nothing Newton's mechanics keeps breaks; a frame faster than c²/u along the body sees the far end move before the strike ([SOUND_FASTER_THAN_LIGHT](preset:SOUND_FASTER_THAN_LIGHT)) |
+| A11.1 | 11a | charge is kept | on | on or off | off, `set_leak` lets a body's charge fall as exp(-rate t), and energy goes with it |
+| A11.3 | 11a | the excess δ of Coulomb's exponent over 2 | 0 | a plain number within -0.5 and 1 | nothing conserved breaks; a charged shell's field inside is no longer zero ([COULOMB_EXPONENT_BENT](preset:COULOMB_EXPONENT_BENT)) |
+| A11.6 | 11a | the share of the magnetic force along v | 0 | a plain number within -1 and 1, at any moment | the magnetic force does work, and energy is withdrawn ([MAGNETIC_FORCE_DOES_WORK](preset:MAGNETIC_FORCE_DOES_WORK)) |
+| A11.9 | 11a | B's lines close | on | on or off | off, `add_monopole` places a pole; div B is not zero and no vector potential exists ([MONOPOLE_CONE](preset:MONOPOLE_CONE)) |
+| A11.81 | 11a | like charges repel | on | on or off | off, like charges pull together: matter of one sign clumps and no atom holds ([LIKE_CHARGES_ATTRACT](preset:LIKE_CHARGES_ATTRACT)) |
+| A11.33 | 11c | the laws that make a wave | maxwell | maxwell, no displacement current, no faraday or neither | without the displacement current nothing travels and every field acts at once, the far charge feeling a start before light could tell it ([WITHOUT_DISPLACEMENT_CURRENT](preset:WITHOUT_DISPLACEMENT_CURRENT)); without Faraday's law no wave forms; Poynting's theorem, and with it the field's energy, is withdrawn; `scene.set_faraday(on)` and `scene.set_displacement_current(on)` are the same call |
 
 ## The universes run
 
@@ -95,6 +104,19 @@ Each is a preset in `simulation/presets/universes.py`, its explainer in `simulat
 
 | Preset | Bend | What breaks, and why our law is the one it is |
 |---|---|---|
+| NEGATIVE_MASS_RUNAWAY | A2.2, either sign | −10¹⁰ kg chases +10¹⁰ kg at 0.667 m/s², 6.67 m/s and 33.4 m by 10 s, 1 m apart, every law kept; antigravity is excluded by ALPHA-g at 8.5σ, and a universe with Bondi's negative mass has no lowest energy: empty space would fill with runaway pairs; the positive energy theorem of general relativity keeps every total mass positive only for matter of nowhere negative energy density, the condition Bondi's mass breaks |
 | MOMENTUM_FROM_NOWHERE | A4.3, λ = 0.5 | each collision makes 0.227 kg m/s; the table sees 0.302 J gained, a frame riding at 2 m/s sees 0.151 J lost; energy conserved in every frame by Galilean relativity forces momentum conserved |
+| GLANCING_HIT_WITHOUT_THE_THIRD_LAW | A4.3, λ = 0.5, at Tier 7's contacts | a half-ball hit parts the balls at 60°, where every table shows 90°; the pair gains 0.196 kg m/s and 0.227 J on the table, and loses 0.113 J seen from a frame riding at 2 m/s; the 90° rule is momentum and energy both kept |
 | BALL_BOUNCES_HIGHER | A7.6, e = 1.2 | each contact gives 44% more kinetic energy; the ball escapes the Earth after 43 contacts; e above 1 is a bounce filmed backwards, forbidden by the second law |
 | INVERSE_CUBE_SPIRAL | A5.3, n = 3 | a launch at 99% of the circular speed spirals in, to 0.723 m by 6 s and the centre at 8.68 s; Gauss's law in three axes gives the inverse square, and in four axes this law, with no planets |
+| NEGATIVE_STIFFNESS | A9.1, either sign | a block on −100 N/m nudged 1 mm runs away as 1 mm cosh 10t, 74.2 mm by 0.5 s, its energy kept at −5 × 10⁻⁵ J; matter rests only at a minimum of its energy, where the stiffness is positive |
+| SOUND_FASTER_THAN_LIGHT | A9.26, any speed | a rod to the Moon carrying sound at 10 c moves its far end at 0.1235 ± 0.0005 s, before light's 1.28 s; a traveller faster than 0.1 c sees the far end move before the strike, and a reply could arrive before its question |
+| COULOMB_EXPONENT_BENT | A11.3, δ = 0.02 | a test charge at half a shell's radius is pushed toward the centre by 3.72 μN; Maxwell's bound of 1873 and every later one exclude δ = 1/50, and Gauss's law gives zero inside only for the inverse square |
+| LIKE_CHARGES_ATTRACT | A11.81 off | two +1 μC bodies 1 m apart pull together with 8.99 mN; a cloud of one sign would collapse inward |
+| MAGNETIC_FORCE_DOES_WORK | A11.6, a share of 0.01 | the cyclotron's proton gains speed every turn; q v × B is at right angles to v by the cross product, and so does no work |
+| MONOPOLE_CONE | A11.9 off | a proton near a pole of 1000 A m runs on a cone about the pole; Maxwell's equations hold no pole, and none has been found |
+
+Tier 11a's what ifs were Scene calls of their own until the universe contract took them in; `set_coulomb_exponent`,
+`set_like_charges_attract` and `set_lorentz_what_if` remain as those bends by name, and `set_leak` and
+`add_monopole` are refused until A11.1 and A11.9 are bent. The sign of Coulomb's law was part of A11.3 and is now an
+assumption of its own, A11.81, since a scene bends each rule by one parameter.

@@ -5,6 +5,17 @@ had before, carried through the solve; by the lag, since the contact began up to
 before it was found; by an uncertain restitution; and, with several points, by what the
 passes leave undone. Proven for one fresh point, estimated otherwise. Derivation:
 docs/tier_notes/tier7.md, "The ranges a contact carries".
+
+The symbols of the formulas below, for an island of moving bodies:
+
+- w: the island's velocities in one list, v_x, v_y and omega of each body (see dofs);
+- c: the row with which a point's closing speed is u = c . w (see row);
+- K: the inverse effective mass at the point, d = M^-1 c^T / K;
+- S = I - (1 + e) d c^T: the map from the velocities before a single point's solve to those
+  after it, the derivative of the solve at a point that pushes.
+
+The bounds are floats rounded upward (rounding.py), so each stays at or above the exact
+value it stands for.
 """
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, Quantity
@@ -30,21 +41,28 @@ def dofs(bodies, moving):
 
 
 def proven(point, entries, bodies, state, rates, dt):
-    """(widths, reaches) for one fresh point, proven (A7.9, A7.10).
+    """(widths, reaches) for one fresh point, a proven bound (A7.9, A7.10).
 
-    For each velocity: the width to declare, and the size its true change can reach.
+    For each velocity: the width to declare, and the size its true change can reach. A width
+    is the sum of four parts:
+
+    - carried: the range the velocity had before, passed through S, at least that range;
+    - lagged: the change of the state over the lag, the contact having begun up to a step ago;
+    - geometric: the spread of the impulse over the geometries the step allows;
+    - uncertain restitution: the push times d times e's radius.
     """
     n, rn_a, rn_b, k = geometry(point, bodies, rates, dt)
     c = row(point, entries, n, rn_a, rn_b)
-    d = [im * ci / k for ci, (_, _, im, _) in zip(c, entries)]
+    q = row(point, entries, n, rn_a, rn_b, point.reaction)  # A4.3: the kick, a's share λ times
+    d = [im * qi / k for qi, (_, _, im, _) in zip(q, entries)]
     stretch = 1.0 + point.e
     radii = [r for _, _, _, r in entries]
     lag = _lag(rates, entries, dt)
     w_nominal = _nominal_velocities(bodies, entries)
     changes = _changes(state, bodies, entries)
-    effect_g, _ = _point_effect(point, entries, c, k, w_nominal)
+    effect_g, _ = _point_effect(point, entries, c, k, w_nominal, kick=q)
     w_ranged = [w.widened_by(Quantity(r, w.dimension)) for w, r in zip(w_nominal, radii)]
-    effect_b, push_b = _point_effect(point, entries, c, k, w_ranged, lag)
+    effect_b, push_b = _point_effect(point, entries, c, k, w_ranged, lag, kick=q)
     widths, reach = [], []
     for i in range(len(entries)):
         through = sum_up(
@@ -105,26 +123,34 @@ def _point_spreads(points, entries, bodies, w_nominal, rates, dt):
     for point in points:
         n, rn_a, rn_b, k = geometry(point, bodies, rates, dt)
         c = row(point, entries, n, rn_a, rn_b)
-        d = [im * ci / k for ci, (_, _, im, _) in zip(c, entries)]
+        q = row(point, entries, n, rn_a, rn_b, point.reaction)  # A4.3: the kick
+        d = [im * qi / k for qi, (_, _, im, _) in zip(q, entries)]
         nominal_row = row(point, entries, point.normal, point.rn_a, point.rn_b)
+        nominal_kick = _kick_row(point, entries)
         u_wide = _closing_on(c, w_nominal)
         alone_wide = impulse(u_wide, k, point.e, point.within)
         alone = impulse(_closing_on(nominal_row, w_nominal), point.k, point.e, point.within)
         total_wide = point.impulse + (alone_wide - alone)
         for i in range(len(entries)):
             im = entries[i][2]
-            extra[i].append(spread(total_wide * im * c[i], point.impulse * im * nominal_row[i]))
+            extra[i].append(spread(total_wide * im * q[i], point.impulse * im * nominal_kick[i]))
             extra[i].append(mul_up(bound(push(u_wide)), bound(d[i]), point.e.radius))
     return extra
 
 
 def derivative(points, pattern, entries):
-    """S, the derivative of the solve along its own run: column j is every velocity's
-    change for a unit change of velocity j before the solve, the passes replayed with
-    each clamp as it fell (A7.9)."""
+    """S, the derivative of the solve along its own run (A7.9).
+
+    Column j is every velocity's change for a unit change of velocity j before the solve. The
+    passes are replayed in the order they ran, each clamp where it fell, so S is the slope of
+    the very map the solve made. For one point that pushes it is I - (1 + e) d c^T.
+    """
     size = len(entries)
     rows = [[c.value for c in row(p, entries, p.normal, p.rn_a, p.rn_b)] for p in points]
-    kicks = [[c * im.value for c, (_, _, im, _) in zip(r, entries)] for r in rows]
+    kicks = [
+        [c.value * im.value for c, (_, _, im, _) in zip(_kick_row(p, entries), entries)]
+        for p in points
+    ]  # A4.3: a's share λ times
     columns = []
     for j in range(size):
         dw = [0.0] * size
@@ -155,7 +181,10 @@ def unfinished(points, entries):
     """
     size = len(entries)
     rows = [[c.value for c in row(p, entries, p.normal, p.rn_a, p.rn_b)] for p in points]
-    kicks = [[c * im.value for c, (_, _, im, _) in zip(r, entries)] for r in rows]
+    kicks = [
+        [c.value * im.value for c, (_, _, im, _) in zip(_kick_row(p, entries), entries)]
+        for p in points
+    ]  # A4.3: a's share λ times
     active = [m for m, p in enumerate(points) if p.impulse.value > 0.0 or p.residual.value < 0.0]
     residuals = [points[m].after.value - points[m].target.value for m in active]
     matrix = [[sum(a * b for a, b in zip(rows[p], kicks[q])) for q in active] for p in active]
@@ -184,21 +213,62 @@ def geometry(point, bodies, rates, dt):
     r_a = (position - bodies[i].x).widened_by(Vector(shift_a, shift_a))
     r_b = (position - bodies[j].x).widened_by(Vector(shift_b, shift_b))
     rn_a, rn_b = lever_arm(bodies[i], r_a, n), lever_arm(bodies[j], r_b, n)
-    return n, rn_a, rn_b, inverse_effective_mass(bodies[i], bodies[j], rn_a, rn_b)
+    k = inverse_effective_mass(bodies[i], bodies[j], rn_a, rn_b, point.reaction)  # A4.3
+    return n, rn_a, rn_b, k
 
 
-def row(point, entries, n, rn_a, rn_b):
+def row(point, entries, n, rn_a, rn_b, reaction=1.0):
     """c, with the closing speed u = c . w over the island's velocities w (A7.9).
 
     +-n_x and +-n_y for a body's velocity, +-(r x n) for its spin; + for b and - for a.
+    With reaction λ, a's entries are λ times: the row whose M^-1 times is the kick a unit
+    impulse gives the island where the universe bends A4.3; λ = 1, c itself.
     """
     found = []
     for k, axis, _, _ in entries:
         entry = 0.0 * (METRE if axis == 2 else DIMENSIONLESS)
-        for body, sign, rn in ((point.b, 1.0, rn_b), (point.a, -1.0, rn_a)):
+        for body, sign, rn in ((point.b, 1.0, rn_b), (point.a, -reaction, rn_a)):  # A4.3
             if body == k:
                 entry = sign * (rn if axis == 2 else n[axis])
         found.append(entry)
+    return found
+
+
+def _kick_row(point, entries):
+    """The row whose M^-1 times is the kick of a unit impulse at the point (A4.3)."""
+    return row(point, entries, point.normal, point.rn_a, point.rn_b, point.reaction)
+
+
+def reaction_spread(points, entries, reaction):
+    """For each velocity, the width an uncertain reaction λ adds; zero where λ is exact (A4.3).
+
+        j' = j K / (K_b + λ' K_a),   b's share j',   a's share λ' j'
+
+    K_a = 1/m_a + (r_a x n)^2 / I_a, K_b the same for b. b's share falls as λ' grows and a's
+    rises, so each reaches farthest at λ's ends (docs/tier_notes/tier4.md, Re-openings, 2).
+    A point with a static body keeps λ = 1 (k_a None) and adds none.
+    """
+    found = [0.0] * len(entries)
+    if reaction.radius == 0.0:
+        return found
+    for point in points:
+        if point.k_a is None:  # A4.3: a static body's pair keeps λ = 1
+            continue
+        j, k, k_a = point.impulse.value, point.k.value, point.k_a.value
+        k_b = k - point.reaction * k_a
+        ends = [j * k / (k_b + end * k_a) for end in (reaction.lower, reaction.upper)]
+        width_b = max(abs(end - j) for end in ends)
+        width_a = max(abs(end * j_end - point.reaction * j)
+                      for end, j_end in zip((reaction.lower, reaction.upper), ends))  # fmt: skip
+        for i, (body, axis, im, _) in enumerate(entries):
+            for which, width, arm in (
+                (point.a, width_a, point.rn_a),
+                (point.b, width_b, point.rn_b),
+            ):
+                if body == which:
+                    lever = arm if axis == 2 else point.normal[axis]
+                    part = mul_up(up(width), bound(im), bound(lever), 1.0 + 8.0 * 2.0**-52)
+                    found[i] = sum_up([found[i], part])
     return found
 
 
@@ -294,19 +364,22 @@ def _changes(state, bodies, entries):
 
 
 def _nominal_velocities(bodies, entries):
+    """The bodies' velocities before the solve, as plain values, in the order of `entries`."""
     return [
         nominal(bodies[k].omega) if axis == 2 else nominal(bodies[k].v[axis])
         for k, axis, _, _ in entries
     ]
 
 
-def _point_effect(point, entries, c, k, w, lag=None):
+def _point_effect(point, entries, c, k, w, lag=None, kick=None):
     """The change one impulse at the point gives each velocity, and its push max(-u, 0).
 
-        (1 + e) max(-u, 0) M^-1 c^T / K,  u = c . w
+        (1 + e) max(-u, 0) M^-1 q^T / K,  u = c . w
 
-    lag: if given, each velocity is first widened by its change over the lag.
+    q, the kick's row, is c in our universe and c with a's entries λ times where A4.3 is
+    bent. lag: if given, each velocity is first widened by its change over the lag.
     """
+    kick = c if kick is None else kick
     u = None
     for j, (cj, value) in enumerate(zip(c, w)):
         if lag is not None:
@@ -315,7 +388,7 @@ def _point_effect(point, entries, c, k, w, lag=None):
         u = term if u is None else u + term
     pushed = push(u)
     stretch = 1.0 + point.e
-    return [stretch * pushed * im * cj / k for cj, (_, _, im, _) in zip(c, entries)], pushed
+    return [stretch * pushed * im * qj / k for qj, (_, _, im, _) in zip(kick, entries)], pushed
 
 
 def _entry(product, diagonal):
@@ -333,8 +406,11 @@ def _closing_on(c, w):
 
 
 def _solve(matrix, right):
-    """x with matrix x = right, by Gaussian elimination with partial pivoting, in floats;
-    None where a pivot falls below 1e-12 of the largest entry."""
+    """x with matrix x = right, by Gaussian elimination with partial pivoting, in floats.
+
+    None where a pivot falls below 1e-12 of the largest entry: the matrix has no inverse that
+    floats can find.
+    """
     n = len(right)
     if n == 0:
         return []

@@ -129,9 +129,13 @@ ASSUMPTIONS = (
         "A0.33",
         "A run has a limit",
         "run() steps to the scene's stop, a finite one: at its time limit, or after "
-        "RUN_STEP_LIMIT steps, it stops and says the stop was not reached.",
+        "RUN_STEP_LIMIT steps, it stops and says the stop was not reached. A stopping time "
+        "at or before now is never reached: run() takes no step and says so.",
         [f"{_SCENE}.run"],
-        [f"{_TESTS}test_a_watch_never_answered_runs_to_the_limit_and_says_so"],
+        [
+            f"{_TESTS}test_a_watch_never_answered_runs_to_the_limit_and_says_so",
+            f"{_TESTS}test_a_stop_at_or_before_now_is_never_reached_and_run_takes_no_step",
+        ],
     ),
     Assumption(
         "A0.34",
@@ -497,7 +501,8 @@ TIER2_ASSUMPTIONS = (
         "The third law may be turned off",
         "A scene may turn Newton's third law off for pushes between two bodies, before a run: "
         "a push set as a pair then acts on its first body alone, its reaction never made, a "
-        "scheduled reaction included. Collisions, contacts and gravitation keep their pairs. "
+        "scheduled reaction included. Collisions, contacts and gravitation keep their pairs; "
+        "the bend of A4.3 reaches a collision's and a contact point's. "
         "The step's check applies the bent law: a push carries no reaction on its second body, "
         "or the step fails. The environment no longer promises momentum, energy or angular "
         "momentum for the pair, and the Laws table says why: the two bodies' total momentum "
@@ -938,12 +943,13 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
         "tilting toward the centre as it moves along. Its potential is zero at that ground, "
         "phi = G M (r - R) / (r R), and a body's potential energy m phi. G M is taken as "
         "measured, the Earth's to two parts in a billion (IERS 2010), far better than G times M; the "
-        "sphere is a model, exact by choice. The planet does not turn. Its turning, at its "
-        "sidereal rate Omega, 7.292115e-5 rad/s for the Earth (IERS 2010) and 2.6617e-6 rad/s "
-        "for the Moon, would add to a body's acceleration at most Omega^2 r, the centrifugal "
-        "pull at its distance r from the centre, 0.0339 m/s^2 at the Earth's ground, and "
-        "2 Omega |v|, the Coriolis pull, 1.458e-4 m/s^2 for each m/s of its speed. That bound is "
-        "named beside every run on a planet and kept out of the ranges, which are the model's.",
+        "sphere is a model, exact by choice. The planet does not turn unless A5.30 turns it. "
+        "Still, its turning, at its sidereal rate Omega, 7.292115e-5 rad/s for the Earth "
+        "(IERS 2010) and 2.6617e-6 rad/s for the Moon, would add to a body's acceleration at "
+        "most Omega^2 r, the centrifugal pull at its distance r from the centre, 0.0339 m/s^2 "
+        "at the Earth's ground, and 2 Omega |v|, the Coriolis pull, 1.458e-4 m/s^2 for each m/s "
+        "of its speed. That bound is named beside every run on a still planet and kept out of "
+        "the ranges, which are the model's.",
         [
             "engine.tier5_gravitation.fields.PlanetField",
             "engine.tier5_gravitation.fields.PlanetField.potential_at",
@@ -986,6 +992,24 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
             "_strays_from_one_place",
             f"{_ENV}test_a_ball_on_the_earth_falls_in_its_real_pull_and_the_closed_form_holds_it"
             "_within_its_bound",
+        ],
+    ),
+    Assumption(
+        "A5.30",
+        "A planet may turn, when the scene says so",
+        "A scene's planet turns only when set_planet asks it to, at its sidereal rate (the "
+        "Earth's 7.292115e-5 rad/s, IERS 2010), the origin at a chosen latitude, the plumb line's, "
+        "as a place is stated (A10.12). The scene's frame "
+        "stays inertial (A2.10): the turning reaches the systems named in the ground's turning "
+        "coordinates, Foucault's pendulum and the eastward fall, whose Coriolis and centrifugal "
+        "terms come from L (A10.12), and they take the scene's planet, rate and latitude. A body "
+        "of the World under a turning planet's pull is refused at the step, since its step holds "
+        "neither term; on a still planet every ground preset names the turning's largest effects "
+        "as its limit (A5.27).",
+        [f"{_SCENE}.set_planet", f"{_SCENE}.step", f"{_SCENE}.add_lagrangian_system"],
+        [
+            "tests/test_simulation_systems.py::test_a_turning_planet_turns_foucaults_plane_and_"
+            "refuses_a_body_of_the_world",
         ],
     ),
 )
@@ -1075,11 +1099,15 @@ TIER7_ASSUMPTIONS = (
         "moving bodies' momentum, angular momentum about the origin and kinetic energy before "
         "and after. An island of moving bodies alone must keep its momentum and angular "
         "momentum, and its kinetic energy where every pair has e = 1, or the step fails; a "
-        "static body's push changes the first two legitimately.",
+        "static body's push changes the first two legitimately. Where a scene's universe bends "
+        "A4.3 (A0.43) and two moving bodies touch, no law is promised, and the island's "
+        "momentum must change by (1 - λ) Σ j n, the impulses' imbalance, or the step fails.",
         [f"{_CONTACT}.Contact", f"{_CONTACT}._checked", "simulation.readings.contact_rows"],
         [
             f"{_TOUCH}test_two_discs_meeting_off_centre_keep_the_islands_momentum_angular"
-            "_momentum_and_energy"
+            "_momentum_and_energy",
+            "tests/test_simulation_universe.py::test_a4_3_bent_reaches_tier_7s_contact_points"
+            "_between_moving_shapes_and_not_a_static_floor",
         ],
     ),
     Assumption(
@@ -1131,6 +1159,25 @@ TIER7_ASSUMPTIONS = (
             f"{_TOUCH}test_a_push_at_one_corner_moves_the_far_corner_in_the_same_step",
             "tests/test_tier9_rigid_limit.py::test_a_ball_of_steel_records_its_crossing_and_one"
             "_with_no_material_is_flagged",
+        ],
+    ),
+    Assumption(
+        "A7.22",
+        "The bounce rows' drag: a smooth sphere the size of the largest, lightest regulation ball",
+        "Allen and Allen name no mass or size for their basketball or tennis ball, and no drag. "
+        "The drag bound that widens the bounce rows' prediction (decisions 9) takes each ball as "
+        "a smooth sphere of the largest size and least mass its rules allow (FIBA size 7, ITF "
+        "type 3; BALL_LIMITS), with the greatest drag coefficient of Morrison's smooth-sphere "
+        "correlation over the drop's Reynolds numbers, in the densest room air. Its limit: a ball "
+        "outside the rules (a size 6 basketball has 2.2 percent more cross-section per mass, a "
+        "lightweight size 5 33 percent), a ball's seams, grooves and felt, which raise its drag "
+        "coefficient above a smooth sphere's, the correlation's own scatter about Schlichting's "
+        "data, spin and wind are not held. A greater drag lowers the bound and the separations "
+        "it gives; the rows' verdicts are statistical and rest on this assumption.",
+        ["simulation.presets.bounce_drag._ball", "simulation.presets.bounce_drag.drag_terms"],
+        [
+            "tests/test_evidence_data.py::test_the_drag_bound_takes_the_largest_lightest_regula"
+            "tion_ball_and_more_drag_lowers_it",
         ],
     ),
 )
@@ -1222,20 +1269,28 @@ TIER11A_ASSUMPTIONS = (
         "16 cells a side keeps each sample's range, a finer one keeps the middles alone, for "
         "drawing, and each sample says which. Field lines and equipotentials are traced from "
         "nominal samples by fixed steps, the midpoint rule along the field and marching squares "
-        "across phi: drawing, with no physics claimed of them.",
+        "across phi: drawing, with no physics claimed of them. The sandbox draws them over the "
+        "view as simulation.charge_drawing returns them, a layer's lines cut short at a time "
+        "budget and said to be, and the viz package paints and computes nothing.",
         [
             "simulation.charge_readings.field_layers",
             "simulation.charge_readings.field_line",
             "simulation.charge_readings.equipotentials",
+            "simulation.charge_drawing.drawing",
         ],
-        [f"{_CHARGED}test_the_layers_keep_ranges_on_a_coarse_grid_and_lines_leave_plus_for_minus"],
+        [
+            f"{_CHARGED}test_the_layers_keep_ranges_on_a_coarse_grid_and_lines_leave_plus_for_minus",
+            "tests/test_viz_charges.py::test_the_drawing_in_space_traces_closed_lines_of_b_round_"
+            "a_wire",
+        ],
     ),
     Assumption(
         "A11.17",
         "The laws the charges promise",
         "Energy is promised where the fields are static and every magnetic force is at right "
         "angles to its charge's velocity, so that it does no work (A5.13); a magnetic force with "
-        "a part along v, or a charge that leaks, withholds it. Momentum and angular momentum are "
+        "a share along v (A11.6 bent), or a charge that leaks (A11.1 bent), withholds it, the "
+        "Laws table naming the bend. Momentum and angular momentum are "
         "promised where every force is an equal and opposite pair along a line: a fixed source "
         "pushes from outside, and the magnetic forces between moving charges are no such pair "
         "(A11.13), so either withholds them.",
@@ -1244,23 +1299,34 @@ TIER11A_ASSUMPTIONS = (
             f"{_CHARGED}test_a_proton_across_one_tesla_runs_the_cyclotron_circle_within_borises_"
             "errors",
             f"{_CHARGED}test_two_like_charges_part_keeping_momentum_and_energy",
+            "tests/test_tier11a_current_presets.py::test_the_systems_energy_holds_the_charges_"
+            "pair_energy_where_only_charges_act",
         ],
     ),
     Assumption(
         "A11.18",
-        "A what if is flagged in every reading",
-        "A law bent from ours is a what if, set by a Scene call and named in every reading of the "
-        "charges: Coulomb's exponent 2 + delta, like charges that attract, a magnetic force with "
-        "a part along v, a charge that leaks away, a magnetic pole.",
+        "A what if is a bend, flagged in every reading",
+        "A law bent from ours is a bend of the assumption that states it, chosen with scene.bend "
+        "(A0.43) and named in every reading of the charges: Coulomb's exponent 2 + delta "
+        "(A11.3), like charges that attract (A11.81), a magnetic force with a share along v "
+        "(A11.6), a charge that leaks away (A11.1), a magnetic pole (A11.9). The Scene's "
+        "set_coulomb_exponent, set_like_charges_attract and set_lorentz_what_if are those bends "
+        "by name; set_leak and add_monopole are refused in our universe.",
         [
             f"{_SCENE}.set_coulomb_exponent",
             f"{_SCENE}.set_like_charges_attract",
             f"{_SCENE}.set_lorentz_what_if",
             f"{_SCENE}.set_leak",
+            f"{_SCENE}.add_monopole",
             f"{_CHARGES}.what_ifs",
             "simulation.charges.Monopole",
+            "simulation.charges._law_changed",
         ],
-        [f"{_CHARGED}test_a_magnetic_force_along_v_does_work_and_is_flagged"],
+        [
+            f"{_CHARGED}test_a_magnetic_force_along_v_does_work_and_is_flagged",
+            "tests/test_tier11a_bends.py::test_a_leak_and_a_pole_are_refused_in_our_universe_and_"
+            "allowed_in_one_that_bends_them",
+        ],
     ),
 )
 
@@ -1274,9 +1340,11 @@ TIER13B_ASSUMPTIONS = (
         "No rigid body in a relativistic scene yet",
         "A rigid body moves its far side in the step it is pushed, faster than light; a "
         "relativistic scene refuses it until its contraction, lag and rim speed are declared.",
-        [f"{_REL}.Relativity.refusals"],
-        [f"{_RSCENE}test_relativity_is_chosen_before_a_run_and_refuses_a_planets_pull"],
-    ),
+        [f"{_REL}.Relativity.refusals", f"{_SCENE}.add_rigid_body"],
+        [f"{_RSCENE}test_relativity_is_chosen_before_a_run_and_refuses_a_planets_pull",
+         "tests/test_tier13b_barn_and_pole.py::test_a_rigid_pole_is_refused_and_its_rear_cannot"
+         "_learn_of_the_stop_before_light_could_tell_it"],
+    ),  # fmt: skip
     Assumption(
         "A13.15",
         "No force at a distance in a relativistic scene yet",
@@ -1313,9 +1381,11 @@ TIER13B_ASSUMPTIONS = (
     Assumption(
         "A13.21",
         "An event is read in any inertial frame",
-        "A named event (t, x) is carried to the chosen frame by Lorentz's transformation.",
-        [f"{_SCENE}.events", f"{_REL}.Relativity.event"],
-        [f"{_RSCENE}test_a_flash_runs_at_c_and_a_simultaneous_pair_on_a_train_is_ordered_by_the_frame"],
+        "A named event (t, x) is carried to the chosen frame by Lorentz's transformation; a "
+        "body at rest is read on an observer's line of simultaneity, refused when it moves.",
+        [f"{_SCENE}.events", f"{_REL}.Relativity.event", f"{_REL}.simultaneous_reading"],
+        [f"{_RSCENE}test_a_flash_runs_at_c_and_a_simultaneous_pair_on_a_train_is_ordered_by_the_frame",
+         "tests/test_tier13b_twins.py::test_each_twin_reads_the_other_and_a_moving_clock_is_refused"],
     ),  # fmt: skip
     Assumption(
         "A13.22",
@@ -1341,4 +1411,216 @@ TIER13B_ASSUMPTIONS = (
         [f"{_SCENE}.add_object", "engine.tier13b_relativity.dynamics.RelativisticParticle.apply_force"],
         [f"{_RSCENE}test_a_slower_light_makes_a_cyclist_shorter_and_her_watch_slow"],
     ),  # fmt: skip
+    Assumption(
+        "A13.29",
+        "A clock's rate is set by its speed alone",
+        "In a relativistic scene a clock runs at dτ/dt = 1/γ; its height in a planet's "
+        "potential, which makes it faster by G M (1/r_ref - 1/r)/c^2, is left out and declared "
+        "by gravity_left_out, valid while G M/(r c^2) is small.",
+        [f"{_REL}.gravity_left_out", f"{_REL}.RelativisticPhase.proper_time"],
+        ["tests/test_tier13b_presets.py::test_a_gps_clock_falls_seven_microseconds_a_day_behind"
+         "_and_its_height_is_named_as_left_out"],
+    ),  # fmt: skip
+)
+
+
+_MOVING = "simulation.fields_that_move"
+_MOVE = "tests/test_simulation_fields_that_move.py::"
+
+TIER11C_ASSUMPTIONS = (
+    Assumption(
+        "A11.49",
+        "The field's formulation, chosen at any moment",
+        "The electromagnetic field is held on Yee grids stepped on the scene's clock, each "
+        "taking every whole step of its own that fits before the scene's time, or computed "
+        "from the driven charges, retarded from their past or instantaneous from their present "
+        "places. A grid is rebuilt from the calls that made it when the scene starts again.",
+        [
+            f"{_MOVING}.FieldSpace.set_formulation",
+            f"{_MOVING}.FieldSpace.advance",
+            f"{_MOVING}.FieldSpace.field_at",
+        ],
+        [
+            f"{_MOVE}test_the_grids_catch_up_with_the_scenes_clock_and_start_again_on_reset",
+            f"{_MOVE}test_a_driven_charges_field_is_retarded_or_instantaneous_by_the_scenes_choice",
+        ],
+    ),
+    Assumption(
+        "A11.50",
+        "A painted disturbance keeps Gauss's law",
+        "Any component of c B may be painted, and E across the grid; E along the grid's own "
+        "axes only as a swirl, the discrete curl of a potential, whose divergence is zero. A "
+        "bump of E along an axis would hold a charge no one placed, and is refused.",
+        [f"{_MOVING}.FieldSpace.paint", "engine.tier11c_fields_that_move.yee.YeeGrid.paint_swirl"],
+        [f"{_MOVE}test_a_bump_of_e_along_the_grids_axes_is_refused_and_a_swirl_is_kept"],
+    ),
+    Assumption(
+        "A11.51",
+        "A what if is flagged in every reading",
+        "Light slowed (mu0 kept as measured, eps0 = 1 / (mu0 c^2)), Faraday's law switched off, "
+        "or the displacement current removed, so that nothing travels and only the "
+        "instantaneous formulation holds: each bends a law of our universe, and every reading "
+        "of the scene's fields names it.",
+        [
+            f"{_MOVING}.FieldSpace.what_ifs",
+            f"{_MOVING}.FieldSpace.set_speed",
+            f"{_MOVING}.FieldSpace.set_formulation",
+            "engine.tier11c_fields_that_move.yee.YeeGrid.__init__",
+        ],
+        [
+            f"{_MOVE}test_each_what_if_is_flagged_in_the_readings",
+            f"{_MOVE}test_slow_light_reaches_five_metres_at_half_a_second",
+        ],
+    ),
+    Assumption(
+        "A11.52",
+        "Every interaction acting at once declares its crossing ratio",
+        "Each interaction the scene computes at once, gravitation (A5.1) and Coulomb's push "
+        "between charges (A11.8), reads its crossing ratio, light's time across the bodies' "
+        "largest separation over the least time in which a pair's separation changes; a "
+        "source held still reads zero. Past the scene's model tolerance the row is flagged "
+        "with the assumption it rests on. Beside it, the bound on Coulomb's field (A11.48) or "
+        "gravitation's post-Newtonian sizes, labelled estimates.",
+        ["simulation.propagation._row"],
+        [
+            "tests/test_tier11c_propagation.py::"
+            "test_a_charge_at_a_tenth_of_light_flags_coulombs_instantaneous_push",
+            "tests/test_tier11c_propagation.py::"
+            "test_the_earth_and_sun_cross_in_a_ten_thousandth_of_their_time_and_keep_a5_1",
+        ],
+    ),
+    Assumption(
+        "A11.45",
+        "Momentum is promised counting the field's",
+        "Between moving charges the pushes need not be equal and opposite, and the bodies' "
+        "momentum alone is not kept; the field's interaction momentum, eps0 times the integral "
+        "of E1 x B2 + E2 x B1, changes at minus the forces' sum, and the account holds when it "
+        "does within three times its quadrature's estimated error and the sum's range. An "
+        "instantaneous field holds no momentum, and its pushes pair exactly.",
+        [f"{_MOVING}.FieldSpace.momentum_account"],
+        [
+            "tests/test_tier11c_third_law.py::"
+            "test_the_preset_reads_the_failure_and_the_field_paying_for_it",
+            "tests/test_tier11c_third_law.py::"
+            "test_an_instantaneous_field_keeps_the_third_law_and_holds_no_momentum",
+        ],
+    ),
+    Assumption(
+        "A11.53",
+        "A driven charge's driver is outside",
+        "A driven charge moves as its path says; the field's push on it is read and not obeyed, "
+        "and its driver supplies the opposite push from outside the system, booked beside the "
+        "field's momentum so that the account closes.",
+        [f"{_MOVING}.FieldSpace.forces", f"{_MOVING}.FieldSpace.momentum_account"],
+        [
+            "tests/test_tier11c_third_law.py::"
+            "test_the_preset_reads_the_failure_and_the_field_paying_for_it"
+        ],
+    ),
+)
+
+_OSC = "simulation.oscillation"
+_SPRUNG = "tests/test_tier9_scene.py::"
+
+TIER9_ASSUMPTIONS = (
+    Assumption(
+        "A9.17",
+        "Springs, dashpots and drives are named and change at any moment",
+        "A spring, a dashpot, drag or a drive acts on point bodies with a mass, by name; each is "
+        "added or taken away at any moment, and each change starts a new stretch for the laws "
+        "and for every closed form, from the bodies' state then. The bodies they hold are "
+        "stepped together by Tier 9's world, apart from Tier 5's, which alone steps "
+        "gravitation between bodies: a held body in such a pull is refused.",
+        [f"{_SCENE}._held_body", f"{_SCENE}._springs_changed", f"{_OSC}.Oscillation.step"],
+        [f"{_SPRUNG}test_a_spring_on_a_body_with_a_shape_is_refused_and_says_why"],
+    ),
+    Assumption(
+        "A9.18",
+        "The springs' energy account",
+        "A spring between two bodies is internal: it promises momentum and angular momentum, "
+        "and energy unless a dashpot, drag or a drive acts. The springs' stored energy joins "
+        "the potential energy; the heat the dashpots, drag and meetings make is summed by the "
+        "trapezoid over each step, the drives' work beside it, and the mechanical energy now, "
+        "with that heat added and that work taken away, is checked against the start.",
+        [f"{_SCENE}.potential_energy", f"{_OSC}.Oscillation.step", "simulation.readings._ledger"],
+        [f"{_SPRUNG}test_the_dashpots_heat_balances_the_energy_the_block_lost"],
+    ),
+    Assumption(
+        "A9.19",
+        "A string's energy is read",
+        "A string's energy, the kinetic sum of mu ds u'^2 / 2 and the stretch sum of "
+        "T (Delta u)^2 / (2 ds), is read each step beside its rounding radius, its largest "
+        "slope and, where the step is exact, its gap from d'Alembert's solution.",
+        ["simulation.readings.strings"],
+        [f"{_SPRUNG}test_a_strings_reading_gives_its_energy_and_its_gap_from_dalembert"],
+    ),
+    Assumption(
+        "A9.20",
+        "A body's material gives its speed of sound",
+        "A body with a shape may be given a material, a row of the sound dataset: its bar "
+        "speed c, its crossing time tau = L / c over its longest chord, and after each blow "
+        "the band Delta v tau of the rigid limit (A9.14) in its contacts' records. A point has "
+        "no length to cross and is refused; a body with no material is rigid by assumption, "
+        "and flagged.",
+        [f"{_SCENE}.set_material", "simulation.rigidity.blow", "simulation.readings.rigidity"],
+        [
+            "tests/test_tier9_rigid_limit.py::test_a_ball_of_steel_records_its_crossing_and_one"
+            "_with_no_material_is_flagged"
+        ],
+    ),
+    Assumption(
+        "A9.21",
+        "A parameter is measured, with its source, or labelled chosen",
+        "A material is a row of the sound dataset, with its source and its uncertainty, or "
+        "it is refused; every spring's reading names where its parameters come from, "
+        '"chosen" or the dataset row.',
+        [f"{_SCENE}.set_material", "simulation.readings.springs"],
+        [f"{_SPRUNG}test_the_springs_reading_gives_stretch_tension_and_energy"],
+    ),
+    Assumption(
+        "A9.22",
+        "A wave's arrival is a watch",
+        "When a push arrives at a body is the moment the body first passes its place now "
+        "moved by a stated displacement, along a stated axis: a position watch, found within "
+        "the window of the step it falls in (A0.27).",
+        [f"{_SCENE}.watch_arrival"],
+        [f"{_SPRUNG}test_a_waves_arrival_is_found_within_the_step_it_falls_in"],
+    ),
+    Assumption(
+        "A9.24",
+        "A harmonic closed form only where the law is linear",
+        "A body's harmonic closed form is made only where its law is linear, so that no "
+        "finite swing is checked against a linear formula: a body on a spring with a cubic "
+        "term has none, its period depending on its swing (A9.23), and a body that swings "
+        "off one line, a pendulum's bob, has none either. Where a preset or a lesson sets a "
+        "finite swing beside a linear formula, it gives the amplitude's correction, exact by "
+        "the arithmetic-geometric mean (A9.23). The planned widening of a harmonic stretch by "
+        "its amplitude correction is not built, since no stretch needs it.",
+        ["simulation.oscillator._line"],
+        [f"{_SPRUNG}test_a_block_on_a_cubic_spring_has_no_harmonic_closed_form"],
+    ),
+    Assumption(
+        "A9.25",
+        "A body on springs alone on a line keeps to the oscillator's closed form",
+        "A body held by springs, dashpots and drives to fixed points along one line carries "
+        "the damped, driven oscillator's closed form (A9.15), begun afresh at every change; "
+        "every step its place and velocity must overlap the closed form's within their "
+        "ranges, or the step fails and says so. Past an anchor the line's law ends, and the "
+        "form with it.",
+        [f"{_OSC}.Oscillation.check", f"{_SCENE}.reading"],
+        [f"{_SPRUNG}test_a_block_on_a_spring_in_the_earths_pull_follows_its_closed_form"],
+    ),
+    Assumption(
+        "A9.26",
+        "A speed of sound below the speed of light",
+        "A chain's speed of sound, a sqrt(k/m), is surely below the speed of light, "
+        "c = 299792458 m/s exactly, or the chain is refused: in our universe no push crosses "
+        "a body faster than light (special relativity, Tier 13b). A scene may bend it (A0.43) "
+        "to allow any speed, and a push then outruns light.",
+        [f"{_OSC}.add_chain", f"{_OSC}._sound_admit"],
+        [
+            "tests/test_tier9_universes.py::test_a_chain_whose_sound_outruns_light_is_refused"
+            "_in_our_universe_and_runs_in_one_that_bends_a9_26"
+        ],
+    ),
 )

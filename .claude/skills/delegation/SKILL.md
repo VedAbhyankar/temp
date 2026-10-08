@@ -5,22 +5,35 @@ description: How the coordinating session assigns sub-agent work for this projec
 
 # Delegation: the ladder, the review gate, the record
 
-The owner's rule (2026-10-07): the coordinating, reviewing and orchestrating agent is Opus at high effort; sub-agents
-default to Sonnet at medium effort; each task goes to the cheapest configuration that does it to the project's
+The owner's rules (2026-10-07, 2026-10-08): the coordinating, reviewing and orchestrating agent is Opus at high effort;
+sub-agents use Haiku, Sonnet and Opus at the efforts the ladder sets, Sonnet at medium effort the default; each task goes to the cheapest configuration that does it to the project's
 standard, found by escalation and recorded here. Quality and rigour do not drop: nothing reaches `main` before an
 Opus reviewer passes it.
 
 ## The ladder
 
-| Rung | Agent type (`.claude/agents/`) | Model, effort |
-| --- | --- | --- |
-| 1 | `worker` (the default) | Sonnet, medium |
-| 2 | `worker-high` | Sonnet, high |
-| 3 | `builder` | Opus, medium |
-| 4 | `builder-high` | Opus, high |
-| judge | `reviewer` | Opus, high |
+The owner's rule (2026-10-08): three models, each at the efforts that suit the work, to raise throughput; the judge
+stays Opus at high effort.
 
-Launch by `subagent_type`. A sub-agent inherits the session's thinking setting; its effort comes from its type.
+| Rung | Agent type (`.claude/agents/`) | Model, effort | For |
+| --- | --- | --- | --- |
+| 0r | `scout` | Haiku, low | read-only lookups: where a thing is, what a branch changed, what a run printed |
+| 0 | `clerk` | Haiku, medium | exact mechanical edits the brief spells out; regenerating pages with the repo's scripts |
+| 0+ | `clerk-high` | Haiku, high | mechanical work across many files: scripted sweeps, generated-file conflicts, tests to a template |
+| 1 | `worker` (the default) | Sonnet, medium | bounded, well-specified work with some judgement |
+| 2 | `worker-high` | Sonnet, high | presets and explainers, sandbox, datasets, Scene modules, QA |
+| 3 | `builder` | Opus, medium | engine physics, lessons, book chapters |
+| 4 | `builder-high` | Opus, high | proven bounds, field solvers, relativity, quantum; a defect a lower rung failed twice |
+| pre | `verifier` | Haiku, medium | before review: merge main into a copy, run the checks, rebuild generated pages, report failures |
+| judge | `reviewer` | Opus, high | judges against the brief and the project's rigour; merges to `main` on pass |
+
+Launch by `subagent_type`; a sub-agent's model and effort come from its type. A new type loads when a session starts;
+until then, launch the nearest existing type with the Agent tool's `model` and `effort` set to the rung's (a `scout` is
+`Explore` with `model: haiku, effort: low`; a `clerk` or `verifier` is `worker` with `model: haiku`, its effort as the
+table gives). A `verifier` pass runs before each
+review of a branch over about 5 commits, so the Opus reviewer starts from a merged, green branch and spends its pass
+on judgement. Haiku rungs change no physics, no number read from a run and no prose beyond what the brief spells out;
+a Haiku agent that meets such a choice stops and reports.
 
 ## The starting rung by kind of task
 
@@ -29,9 +42,12 @@ the defaults until the record below shows otherwise.
 
 | Kind of task | Start |
 | --- | --- |
-| Mechanical: links, renames, style and emphasis fixes, moving files, regenerating tables and pages | 1 |
-| Presets and explainers on an existing engine, numbers read from `tools/run_preset.py` | 1 |
-| Tests for existing behaviour; walkthrough text from a written lesson | 1 |
+| A lookup: callers, definitions, a branch's diff, a run's output | 0r |
+| Saving worktrees, regenerating guide and book pages, re-running a named script, link and citation fixes | 0 |
+| A scripted sweep across files; conflicts in generated files; tests for existing behaviour to a given template | 0+ |
+| Style and emphasis fixes that change wording; renames across code | 1 |
+| Tests for existing behaviour (designed); walkthrough text from a written lesson | 1 |
+| Presets and explainers on an existing engine, numbers read from `tools/run_preset.py` | 2 (moved from 1, 2026-10-07: rung-1 explainers misread the physics of their runs) |
 | Sandbox panels and layout (viz reads `simulation.readings` only) | 2 |
 | Datasets traced to their sources (`docs/DATA.md`) | 2 |
 | A Scene module for an engine that exists; readings | 2 |
@@ -39,7 +55,25 @@ the defaults until the record below shows otherwise.
 | A tier's lesson (rich, rigorous, history beside data) | 3 |
 | A book chapter (`docs/book/STYLE.md`) | 3 |
 | Engine physics: a new law, integrator, solver or Scene component with proven ranges | 3 |
+| History and statistics judgements against the record (historical presets, fits, tests of significance) | 4 (2026-10-07: rung 3 failed Kepler's Mars) |
 | Proven error bounds, interval methods, field grids, relativity, quantum; a defect a lower rung failed twice | 4 |
+
+## The brief: a finish line for every agent
+
+Every brief states, before any work:
+
+- the goal, as the deliverables a reviewer can check: named files, presets, functions, numbers;
+- done when: the concrete condition that ends the task (tests named, figures traced or labelled, style scan 0 hits,
+  branch pushed), so an agent never runs on in search of more;
+- the budget: about 8 commits or 90 minutes of work, whichever comes first; at the budget the agent commits, pushes,
+  and reports what is done and what is left, even when the goal is not reached;
+- out of scope: what the agent leaves alone, and which session or agent owns it;
+- the stop-and-report conditions: a scope question (CLAUDE.md rule 9), a defect outside the brief, a run that does
+  not finish in 5 minutes.
+
+A large goal is split into tasks of that size, launched in parallel where they touch different files, or run as
+successive tasks in the same agent (resumed with SendMessage, which keeps its context) where each builds on the last.
+An agent resumed after a stop gets its remaining goal and budget restated.
 
 ## The review gate
 
@@ -66,3 +100,78 @@ the rung was right). Update the starting-rung table above when three or more lin
 | Date | Kind of task | Rung | Verdict | Note |
 | --- | --- | --- | --- | --- |
 | 2026-10-06 | (all work so far) | 3 or 4 (Opus) | merged without a review gate | baseline: about $19 an agent-hour at API prices; defects found later by other agents: a style hit and a reserved word on main (Tier 10), a duplicated assumption id (A0.41), a test pinned to the book's sample (fixed), `cmath` in Tier 11d (caught by its own agent) |
+| 2026-10-07 | QA fixes | 2 | fail | the preview stub hid STACK_WITHOUT_MEMORY's crash; Tacoma's phase misstated; rung 2 right for QA, sent back at 2 with notes |
+| 2026-10-07 | a lesson written inside a QA pass | 2 | fail | thin, no uncertainties, derivations missing: lessons start at rung 3 |
+| 2026-10-07 | A book appendix (Appendix C, data and uncertainty) | 3 | pass, merged (3454a05) | reviewer added the missing conclusion, reworded a Bessel sentence resting on an unread source, and listed the untraced items in TO_READ.md; substance and numbers sound |
+| 2026-10-07 | Sources traced for a book part (Part II) | 2 | pass, merged (0d55cc5) | four corrections all confirmed against the sources; reviewer fixed one dossier word (talc for Talg) and carried the IERS table fix into the Tier 5 and 6 notes and a preset |
+| 2026-10-07 | Tier 11c engine and grid | 4 | pass, merged | physics, ranges and data sound; reviewer fixed a lower bound rounded up (5.88 to 5.87 sigma), a preset line saying "exactly" of an estimated rate, a stale note; walkthrough, guide page, field layers, presets and the plan's re-openings of Tiers 3, 4, 7, 11a, 11b left open |
+| 2026-10-07 | A book chapter (Chapter 17, charges) | 3 | pass, merged (8bf36d8) | Coulomb's pages, derivations and six presets' numbers confirmed; reviewer recited Heering and Millikan as secondary, fixed an applet caption and two numbers in tier11a.md |
+| 2026-10-07 | Sources traced for a book part (Part I) | 2 | pass, merged (1417504) | worker's corrections sound; reviewer narrowed the Dekker attribution to what the paper says, marked Drake's reading as second hand, fixed two loci |
+| 2026-10-07 | Sources traced for a book part (Parts III and IV) | 2 | pass, merged (606d2c0) | the new lunar gamma right but its quoted uncertainty omitted a systematic; reviewer gave both sigma figures (1125 and 52) and fixed a Principia proposition (76) and a page |
+| 2026-10-07 | Tier 8 joints, stretches, panels, presets | 3 | fail | Q2 cap raised to fit the run where a derivation was owed; the wrapping claim unchecked (a 5 degree swing stops at one period); Tier 7 re-opening unlogged; Lohner remedy unnamed; escalated to rung 4 |
+| 2026-10-07 | Tier 10 steps, panels, presets, lesson | 3 | fail | geodetic latitude used as geocentric on an unflattened sphere (0.15 % shown as the Earth's); about 8 min of new preset runs not marked slow; A5.27 text unamended; sent back at 3 |
+| 2026-10-07 | Tier 11a assembly (panels, presets, walkthrough, guide; one engine re-opening) | 2 | pass, with fixes | the electric energy and K, E of a ranged m right and tested; fixed in review: the bottle's B_max read in a coil's plane (the axis's greatest lies 3 mm inside, ratio 4.00018, cone 29.9993°), AURORA's quarter bounce called a half, A11.10 not restating the re-opening; rung 2 right |
+| 2026-10-07 | A book appendix (Appendix B, numerical methods) | 3 | pass, merged (82cc53d) | methods, numbers and figures confirmed against the engine; reviewer added Tier 11c's Yee scheme (landed meanwhile) and fixed a phase-error power in a problem; open: Figure B.2 hides one line under another |
+| 2026-10-07 | Engine defect check (Tier 12 packing, the 4 percent) | 3 | pass, merged (72b4a1b) | the cause a cited wall effect; the middle density counted from the run; A12.35 and CROWDED_WALLS; rung 3 right |
+| 2026-10-07 | Dataset traced (Tier 11d light speed) | 2 | fail | source reading careful; wrong counterpart chosen (Foucault's speed in vacuum set against c/n of air, inside the water preset); sent back at 2 |
+| 2026-10-07 | Dataset traced (Tier 11d light speed), round 2 | 2 | fail | round 1 fixed; main moved under it (Tier 11c's own LIGHT_SPEED dataset); a group index unlabelled; escalated to 3 by the second-failure rule |
+| 2026-10-07 | Dataset traced (Tier 11d light speed), round 3 | 3 | pass, merged | one dataset of speeds and one of apparatus figures; Tier 11c re-opened and logged; reviewer put the re-opening note in the numbered form |
+| 2026-10-07 | Dataset traced (evidence rows, Tiers 2 to 7) | 2 | fail | figures from memory (lunar relief, water density) entered ranges; Newton's fractions of a line dropped; Kater's bound mislabelled; drag's bound missing; sent back at 2 |
+| 2026-10-07 | Book apparatus: people in the general index | 1 | pass, merged (249e434) | invisible marks only, visible text unchanged; reviewer completed names (Streete, Wendelin, Zeno of Elea, Ptolemy) |
+| 2026-10-07 | Book apparatus and a figure fix (Appendix B) | 1 | pass, merged (bcbc341) | marks only plus a caption clause; reviewer made the key's swatch match the dashed line and completed Kutta's name |
+| 2026-10-07 | QA fixes, second pass | 2 | pass, merged | the notes were enough at rung 2: STACK_WITHOUT_MEMORY fixed where Tier 8's rows meet Tier 7's estimate, every linked preset previewed in four CI shards (two run here, clean); reviewer marked the 165 walkers unverified in the lesson and explainer; the worker said tier11d.md was on main, it never was |
+| 2026-10-07 | Book apparatus: dropped Part I marks restored, Galileo in the chronology | 1 | pass, merged (987c756) | marks placed as first written; reviewer recorded the first editions read (1632 imprint gives no month, so February rests on MacTutor) |
+| 2026-10-07 | Tooling: interpreter option and CI job (PyPy) | 2 | pass, merged | engine/ and simulation/ untouched; fma skips narrow (3 tests, 6 cases); PyPy 2.3 to 2.7 times faster, same 3 pre-existing failures; reviewer added the not-bit-identical warning to README and run_preset; rung 2 right |
+| 2026-10-07 | A book interlude (Interlude E, fields on a grid) | 3 | pass, merged (f96b2a9) | proofs correct; reviewer stated how the 35% layer return was measured, generalised CFL to unequal cells, corrected the divergence proof's hypothesis and a sign in a problem; three Tier 11c engine defects confirmed |
+| 2026-10-07 | Tier 8 joints, stretches, panels, presets | 3 | fail | Q2 cap raised to fit the run, with no derivation; the wrapping claim unchecked (a 5 degree swing stops at one period); Tier 7 re-opening unlogged; Lohner remedy unnamed; escalated to rung 4 |
+| 2026-10-07 | Tier 10 steps, panels, presets, lesson | 3 | fail | geodetic latitude used as geocentric on an unflattened sphere (0.15 % shown as the Earth's); about 8 min of new preset runs not marked slow; A5.27 text unamended; sent back at 3 |
+| 2026-10-07 | Tier 12 Brownian, transport, Ising, lesson | 3 | pass, with fixes | physics and derivations right, data traced; the reviewer fixed a factor of ten in the lesson's sigma for Perrin's series VII, labelled that sigma and the seven-series sigma as estimates in the dataset, and stated the chain's cut and the shortened Ising runs in their explainers; rung 3 was right |
+| 2026-10-07 | Tier 0 notes row for a renumbered assumption | 1 | pass | reviewed by the coordinator: one table row and one log entry, statement copied from the registry, test passes |
+| 2026-10-07 | Sandbox: merge, universe, tier homes | 2 | fail | own work sound; the charge overlay read engine particles; main's Tier 11a Charges page collides; sent back at 2 |
+| 2026-10-07 | A book chapter updated to a completed tier (Chapter 17 to Tier 11a) | 3 | pass, merged (1d22a59) | derivations and six presets confirmed; reviewer tightened three sentences and a citation, found the AURORA explainer's bounce times wrong (36.78 for 36.84 us) |
+| 2026-10-07 | Mechanical: emphasis sweep | 1 | fail | explainers rewritten but five tiers' explainer-parsing tests left on the old labels (40 failures); no number changed; sent back at 1 |
+| 2026-10-07 | Mechanical: walkthrough sentences, Part I marks | 1 | pass, merged (182d6f6) | numbers checked against runs; the coordinator kept the book session's text where its index of people conflicted |
+| 2026-10-07 | Relativity scenarios (Tier 13b batch 1) | 3 | fail | derivations, ids and the turnaround sound; four slips of number and wording; fixes sent to rung 1 |
+| 2026-10-07 | Failing and slow presets | 3 | fail | Row fix and bit-for-bit refactor sound; orbits cut to 16 s left 73 s readings in lesson, walkthrough, book, guide and Try, and the taxicab orbit no longer shows it fails to close (decision 6 precomputed route unused); Tier 8 contact holds e to our range under a bend of A7.6; sent back at 3 |
+| 2026-10-07 | Tier 11c Courant and coinciding sources | 4 | pass, merged | root cause found (kappa took 1 - S sqrt d in floats), kappa now from the exact gap (m^2 - n^2 d)/m^2; ulp tests in 2D and 3D; SourcePlaceError (A11.43) with superposition elsewhere; reviewer restored the upward rounding of kappa (two roundings, one nextafter was short), put kappa in the grid reading and run_preset, and made courant_limit(d) return the largest float the check accepts (the float nearest 1/sqrt 3 lies above it), the interlude E paragraph updated; rung 4 right |
+| 2026-10-07 | Docstrings and comments (Tiers 5 and 7) | 2 | pass, merged (ddfeac0) | code identical by syntax tree; reviewer corrected five docstring claims (an order of error, a sign, an undefined d); rung 2 right |
+| 2026-10-07 | Tier 5 error estimate fix | 4 (Opus, high) | pass, with a reviewer fix | the bug found and fixed at the root with a correct derivation and tests that failed before; the stated limit for forward Euler (half a radian a step) was wrong, the circle at 0.13 rad a step escaping in its ninth period, restated at review; rung 4 was right for a derivation-heavy re-opening |
+| 2026-10-07 | Tier 11c re-openings of Tiers 3, 4, 7, 11a, 11b | 3 | fail | A11.26 bound proven for a charge only (a magnet errs 1.5 beta^2); the energy check zero by construction; proven bounds start at 4; escalated |
+| 2026-10-07 | Lessons of Tiers 2 to 6 | 3 | fail | a bound read as a standard deviation in a new dataset where main holds it as an upper limit; a reaction wheel braked wrongly; two claims beyond their figures; Cavendish, Kepler and the runs checked sound; back to 3 |
+| 2026-10-07 | Tier 11c field layers and look-back presets | 2 | pass, merged | viz, presets and explainers sound; reviewer traced both GRAVITY_SPEED figures in their sources (Laplace's 7e6 c is the speed that would make up the Moon's whole secular equation, his stated bound 1e8 c, his model a fluid's impulse, which a retarded pull meets by analogy), made the 4 pi v/c row 8 pi m1 m2 V/(M^2 c) for unequal masses and derived it in the lesson, labelled the share bar an estimate; the rod preset is slow in the sandbox (82 s), no marker on main yet |
+| 2026-10-07 | Tier 11c walkthrough, guide page, simple presets | 1 | pass, with fixes | presets, links and numbers as run; reviewer fixed three misreadings: the pulse's probe value at light's time taken for its height (peak 9.7 and 27.4 ps late), a plane-wave 20.64 mW/m² called the dipole's flux, the cavity's cold spots zero at one clean moment only (up to 380 V/m at others); and the guide's "no wave grows" at the Courant limit; rung 1 too low for explainers that read physics from runs, start them at 2 |
+| 2026-10-07 | AURORA's gap explained | 3 | pass, with fixes | the finite gyroradius, by the curvature drift's shift of the guiding centre's pitch angle; integral, drift, 36.94 deg and the far-side sign rederived; float Boris reproduced 16x field (0.153%), far side (-2.36%), dt/2; reviewer set the coefficient to 1.597 (not 1.598) and the line's tilt at the mirror to 14.69 deg; the chapter 17 rewrite (more than a number) left to the book session; rung 3 right |
+| 2026-10-07 | A book chapter (Chapter 19, Maxwell and light) | 3 | pass, merged (e29f775) | Weber-Kohlrausch 2.50 sigma and six derivations confirmed; reviewer fixed two book-wide markup defects (doubled "equation" in 226 places, doubled defined terms in 38) with a guarding test, and one attribution of 310 740 km/s |
+| 2026-10-07 | Sandbox panels (plane views drawn in a frame) | 2 | pass, with fixes | the inverse transformation right; reviewer kept a charge overlay out of a frame view's bounds and fixed a stale comment; rung 2 right |
+| 2026-10-07 | Walkthrough text (Newton's laws presets) | 1 | pass, with a fix | seven numbers matched runs; one drift given as measured; rung 1 right |
+| 2026-10-07 | Dataset traced (Foucault 1851) | 2 | pass, with fixes | the brief's premise wrong (no hourly rate printed); the one bound an observed mean, set as an upper limit; a description matched to the run; rung 2 right |
+| 2026-10-07 | Mechanical fixes after review (Tier 13b batch 1) | 1 | merged | the four fixes checked by computation; the coordinator compared the diff with the reviewer's list |
+| 2026-10-07 | Bug fix: a viz panel and test recovery (DIPOLE_FIELD_LINES lesson) | 2 | pass, with fixes | cause right (a Quantity in an == redraw key); (value, radius) loses nothing, the dimension always the coulomb (A11.1) and positions in the other half of the key; reviewer made the window build undo its patch when it fails and cited A0.9, A11.1; ISING_CRITICAL_SLOWING_DOWN explainer case fails on main as well; rung 2 right |
+| 2026-10-07 | Test fix (a watched-law viz test that ran for minutes) | 2 | pass, merged | cause right: loading TAXICAB_ORBIT_BY_POTENTIAL previews 14600 steps (reviewer timed 90 ms a step); the stub skips only the horizon run, no assertion reads it; reviewer widened the comment's step time; rung 2 right, rung 1 would likely do |
+| 2026-10-07 | Tier 10 fixes, second pass | 3 | pass, merged | the plumb line's latitude right: the sphere at the geocentric 48.748068° whose plumb line points to 48.8462°; 11.3166°/h and 1.2923 mm follow the plumb line's latitude, as on the real Earth, whose IERS-ellipsoid geocentric 48.655422° (0.190778° below) the sphere leaves out and names; reviewer added a CI job for the four slow sandbox presets (main's sandbox job skips them), renumbered the A5.30 re-opening to 13 in tier5.md after main's 12, labelled the Panthéon's 28 kg, 67 m and 48.8462° as untraced inputs (main's D10.1 found no Panthéon pendulum in the cited note), rebuilt guide and book; rung 3 right |
+| 2026-10-07 | Sandbox panels (Tier 12 histogram and gauges) | 2 | pass, with a fix | viz draws only; the curve's normalisation and the Poisson band right; reviewer named the pressure σ's method on the board; rung 2 right |
+| 2026-10-07 | Dataset traced (Miller and Kusch 1955) | 2 | pass, with fixes | ids renumbered off a collision; wording said the temperature drops out where the peaks fix it; hand-picked rows labelled; physics right; rung 2 right |
+| 2026-10-07 | Review of another session's book passage (Chapter 17, AURORA) | judge | pass, merged (0225cdc4) | physics re-derived and rerun; reviewer fixed a coefficient (1.597), gave the derivation, cut a staged sentence, marked Jackson unread |
+| 2026-10-07 | QA fixes (main failures: Ising lesson test, Blumenau calculator_state) | 2 | fail | as_read sound once it uses the renderer's pattern (reviewer's 7be5e01); the held body's latest-stretch refusal crashes calculator_samples, error_history and history_csv after any change during a run; history_csv raises for a body with no closed form; sent back at 2 |
+| 2026-10-07 | QA fixes, second round (Blumenau: stretches of the held body's closed form) | 2 | pass, merged, with fixes | stretches kept and read by phase, sound; reviewer made set_force on a held body begin a new stretch (Blumenau with a 1 N push mid-run was refused by the A9.25 check two steps later), let the error history and samples read the stretch before a form ends, and moved history_csv's "#" line out (DictReader took it for the headings); rung 2 right |
+| 2026-10-07 | A book chapter addition (Chapter 19, the look-back at finite speed) | 3 | pass, merged (59775154) | physics, reruns, GW170817 and Laplace confirmed in the sources; reviewer fixed a page, removed a narration link, corrected a sentence on Laplace's braking fluid; sim blocks wait in the dossier |
+| 2026-10-07 | Tier 9 registry, presets, lesson | 3 | pass, with fixes | physics and data sound; the reviewer fixed A9.24 (reported registered, but absent: now registered and cited on the cubic-spring check, with a test), `run()` stepping 2 × 10⁶ steps on a stop at or before now (A0.33), the 80° period's last digit (2.28070 s), and rebuilt the stale guides (the build runs; the `Decimal` error was the agent's own script); no bell, left with its reason; rung right |
+| 2026-10-07 | Book build code (the "In the simulation" block) | 2 | pass, merged (ba96ba8d) | reviewer made the narration check match across line breaks and in notes, skip quoted words, and fixed a CSS indent |
+| 2026-10-07 | Newton's world: predictions (Halley, Neptune, Mercury, Cavendish, tides; Tier 5 long run A5.29) | 3 | fail | Halley run from an orbit fitted through the 1759 return; Le Verrier's and Adams's elements never run; Mercury's sigma omits the precession's 0.50; Cavendish's 4.88 read for 5.88; tides runnable on Tier 5; A5.29's estimate sound, a check against the World required; sent back at 3, Neptune and the tides split into their own builders |
+| 2026-10-07 | Newton's world: Kepler (third law, inverse cube, Galilean moons, Rømer, Mars, Earth's shape) | 3 | fail | Mars: the equant 1.5' to 8.55' off at the oppositions, Tycho's residuals a sine in mean anomaly (systematic) undiscussed, chi-squared with sigma from the same residuals (F(12,12) p = 0.06); Rømer's 22 min unsourced and called agreeing; two descriptions off their scenes; the moons' range not falling as dt^2 unexplained; history-and-statistics judgement needs rung 4: relaunched there |
+| 2026-10-07 | Engine physics (Tier 12 piston and sound) | 3 | pass, with fixes | the agent repaired four defects of the saved work; reviewer relabelled an estimate called proven and matched four figures to their runs; rung 3 right |
+| 2026-10-07 | A book chapter (Chapter 22, entropy) | 3 | pass, merged (5b941fc4) | eight factual fixes by the reviewer (Perrin's series VII dated to Atoms, his excess 6 to 33%, a 2D share given as 3D, a combinatorial count, a mean, two numbers); Szilard and Landauer traced; a chapter heavy in history needed more checking than Chapters 17 and 19 |
+| 2026-10-07 | Dataset traced (evidence rows, Tiers 2 to 7), round 2 | 2 | pass, with fixes | all five defects fixed; reviewer registered the regulation-ball assumption (A7.22) and dropped the branch's HANDOVER rows; rung 2 right |
+| 2026-10-07 | Mechanical: emphasis sweep, round 2 | 1 | fail | merges lost paragraphs (tier11a, tier5), garbled a number (10.0**23) and left 14 conflicts as main moved; the book's tooltips lost through a parser; escalated to rung 2 |
+| 2026-10-07 | A Scene module and presets (Tier 11d wave bench) | 2 | pass, with fixes | physics and ranges right; reviewer relabelled a Cherenkov angle, a round-trip evidence row and two estimates, matched an index to the code; rung 2 right |
+| 2026-10-07 | Tier 5 estimate trust flag | 3 | fail | velocities unchecked (missed at 130, 226 before the flag); ½ unjustified; SATELLITE_EULER false flag unstated; re-opening number; sent back at 3 |
+| 2026-10-07 | Tier 5 estimate trust flag, round 2 | 3 | fail | Verlet misses unflagged (e=0.95@200 step 196, e=0.9@50 step 49) when the first step at periapsis turns the body 3.9 to 5.5 rad; escalated to 4 |
+| 2026-10-07 | Tier 8 at rung 4 (derived stack bound, widening fault, Lohner's QR) | 4 | fail | widening fix, sqrt(2g/L) growth and the in-step turn bound right; per-axis ranges for revolute joints, ropes, off-centre anchors and contact islands omit the in-step turn, unstated and unchecked; "the proof is the linearisation's" overstated (Jacobian at the nominal state: a first-order estimate); no sandbox controls (a rung-2 task); a rung-4 fail: to the owner |
+| 2026-10-07 | Tier 11c review fixes (two citations, an upper limit's print, RETARDED_NEWS's r) | 2 | pass, with fixes | eq. (1), p. 6 and the bound with D at its 90% interval's lower end confirmed in arXiv 1710.05834; p. xxxix as the dossier read the scan; the confidence key leaves every comparison unchanged; the far-field estimate at the retarded R right (sums to the run with the velocity term); the reviewer made the run print each pair's t_r and R (readings.retarded_distances, tested) for the explainer to quote; rung 2 right |
+| 2026-10-07 | A book chapter rebuilt to the owner's notes (Chapter 1) | 3 | pass, merged (7d4fbb71) | bits, ulp, rounding, Archimedes and Dedekind confirmed; reviewer fixed a wrong claim about the square root's radius, three problem answers, a citation, two clipped labels; traced binary64's name to 2008; added Meray |
+| 2026-10-07 | A tier's lesson (Tier 11d), second round | 3 | pass, with fixes | the xfail lifted, 23 presets linked; reviewer quoted Newton's own words, corrected a breadth (0.55 to 0.48 degrees), named an index convention left open; rung 3 right |
+| 2026-10-07 | Alternate universes (batch 1: A4.3 at contacts, negative mass) | 3 | pass, with fixes | citations verified; reviewer corrected the runaway's evidence range and an overstated claim about general relativity, moved a preset to Tier 5; rung 3 right |
+| 2026-10-07 | Engine physics (Einstein's relation in the gas) | 3 | pass, with fixes | physics and precompute sound; reviewer counted the push's work in the energy books and added the reduced-mass factor; rung 3 right |
+| 2026-10-07 | Relativity scenarios with data (Tier 13b batch 2) | 3 | pass, with fixes | papers read and figures matched; reviewer restored four lesson sections a commit had deleted; rung 3 right |
+| 2026-10-07 | Error tab: the reason a body has no closed form | 1 | fail | "no current calculator" read as "never had a form" (wrong before the first step and between stretches); the cause written into the footnote where it should be read from state; the never-had-a-form causes (A9.12, A9.24, A9.1 bent, held to another body) unnamed; sent back at 1 |
+| 2026-10-07 | A book interlude rebuilt to the owner's notes (Interlude A) | 3 | pass, merged (9814889b) | proofs checked by hand; reviewer fixed a case bound in the split proof, a sign in TwoSum, two vague bounds, two errors in Appendix A, four figures; the 0.1 + 0.2 tie confirmed exactly |

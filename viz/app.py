@@ -59,6 +59,7 @@ from viz.refresh import Refresh
 from viz.run_bar import RunBar
 from viz.scene_calls import SceneCalls
 from viz.solid_view import TURNED, SolidView
+from viz.phase_view import PhaseView
 from viz.systems_view import SystemsView
 from viz.tiers import tier_title
 from viz.top_bar import TopBar, menu_button
@@ -155,6 +156,10 @@ class SandboxWindow(
         self.views.addWidget(self.systems_view)
         self.systems_view.optics_dragged.connect(self.drag_optics)
         self.systems_view.optics_what_if.connect(self.optics_what_if)
+        self.systems_view.bench_probed.connect(self.probe_bench)
+        self.systems_view.bench_what_if.connect(self.bench_what_if)
+        self.phase_view = PhaseView()  # systems in generalized coordinates (Tier 10)
+        self.views.addWidget(self.phase_view)
         self.plane.region_changed.connect(self._region_changed)
         self.solid.region_changed.connect(self._region_changed)
         self.graphs, self.energy_graph, self.error_graph = GraphView(), EnergyGraph(), ErrorGraph()
@@ -507,7 +512,9 @@ class SandboxWindow(
             view.fit()
 
     def _add_here(self, place, with_mass):
-        """A right click's "Add a body at ...": the place typed as the view read it."""
+        """A right click's "Add a body at ...": the place typed as the view read it, in the
+        frame it is drawn from while one is (place_drawn)."""
+        place = self.place_drawn(place)
         if with_mass:
             return self.add_body(x=place)
         return self.add_object(x=place)

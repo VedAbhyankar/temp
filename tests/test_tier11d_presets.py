@@ -10,6 +10,7 @@ import pytest
 from engine.tier0_kinematics_scalar import quantity
 from simulation import presets, readings, system_readings
 from simulation.presets.tier11d import TIER11D_PRESETS
+from simulation.presets.tier11d_bench import TIER11D_BENCH_PRESETS
 from simulation.scene import Scene
 
 SECTIONS = ("**The question.**", "**The calculator's answer.**", "**In the scene.**",
@@ -23,7 +24,7 @@ def run(preset):
     return scene
 
 
-@pytest.mark.parametrize("preset", TIER11D_PRESETS, ids=lambda p: p.key)
+@pytest.mark.parametrize("preset", TIER11D_PRESETS + TIER11D_BENCH_PRESETS, ids=lambda p: p.key)
 def test_each_preset_runs_to_its_stop_and_its_explainer_builds_the_same_tables(preset):
     tree = ast.parse(inspect.getsource(preset.build).lstrip())
     for node in ast.walk(tree):
@@ -93,3 +94,14 @@ def test_the_negative_slab_images_every_ray_1_m_beyond_it():
 def test_foucaults_water_delays_light_by_3_333_ns():
     text = lines("LIGHT_SLOWER_IN_WATER")
     assert "16.338 ns" in text and "13.005 ns" in text
+
+
+def test_the_water_tube_has_no_evidence_row_until_a_measured_water_ratio_is_read():
+    preset = presets.find_preset("LIGHT_SLOWER_IN_WATER")
+    assert readings.evidence(run(preset), preset) == []
+
+
+def test_foucaults_1862_speed_is_set_beside_the_exact_c_in_vacuum_and_disagrees():
+    preset = presets.find_preset("FOUCAULT_SPEED_OF_LIGHT_1862")
+    [row] = readings.evidence(run(preset), preset)
+    assert row["verdict"] == "disagrees" and abs(row["separation"] - 6.21) < 0.01

@@ -1,7 +1,10 @@
 """Every assumption Tier 5's engine adds, with where it is enforced and checked.
 
-A5.1 is the spec's foundational A5, which first holds here. The assumptions of Tiers 0
-to 4 still hold.
+Each Assumption holds its id, a title, its statement, the code that enforces it (dotted
+names) and the tests that check it. A5.1 is the spec's foundational A5, which first holds
+here. The assumptions of Tiers 0 to 4 still hold. A5.11 to A5.13 describe the environment
+and its fields, A5.18 to A5.20 the dual-number calculus and the plane, A5.21 the planet's
+surface, and A5.23 to A5.25 the World's declared error.
 """
 
 from engine.tier0_kinematics_scalar.assumptions import Assumption
@@ -16,9 +19,13 @@ _ENCLOSURE = "engine.tier5_gravitation.enclosure"
 ASSUMPTIONS = (
     Assumption(
         "A5.1",
-        "Forces act instantly at a distance (spec A5)",
+        "Gravitation acts instantly at a distance (spec A5)",
         "A body's gravitational pull on another depends on where the other is at the same "
-        "moment, however far apart they are: the force has no speed and no delay.",
+        "moment, however far apart they are: the force has no speed and no delay. Since Tier "
+        "11c this is gravitation's assumption alone: electromagnetic influence travels at c "
+        "(A11.34). Its size in each scene is read as the crossing ratio, light's time across "
+        "the bodies over the time in which they move, beside the post-Newtonian sizes (v/c)^2 "
+        "and G M/(r c^2), labelled estimates (A11.52).",
         [f"{_GRAVITY}.acceleration", "engine.tier5_gravitation.integrators.mutual_gravitation"],
         [
             f"{_TESTS}test_gravitation_is_g_m1_m2_over_r_squared_equal_and_opposite_along_the_line"
@@ -81,16 +88,25 @@ ASSUMPTIONS = (
         "A5.6",
         "Truncation proven where it can be, estimated where it cannot",
         "Under a uniform field a step's truncation is known exactly and declared in the "
-        "ranges. Under forces that depend on position it is estimated: a shadow run at half "
-        "the step is carried beside the full-step run, and their gap, times 2^p / (2^p - 1) "
-        "for an integrator of order p, is declared as the full-step run's global error. An "
-        "estimate's range may miss the truth, and on the closed-form circle with every input "
-        "exact it does, by 4 parts in 10^4 of Verlet's truncation. Beside it the World declares "
-        "how far the run its inputs' true values make can be from its own, proven (A5.23 to "
-        "A5.25).",
+        "ranges. Under forces that depend on position it is estimated: shadow runs at half and "
+        "a quarter of the step are carried beside the full-step run, and Richardson's table "
+        "takes out the error's first two powers of h, h^p and h^q (1 and 2 for either Euler, "
+        "2 and 4 for Verlet, whose expansion is even). The run's error is declared as the "
+        "table's estimate on each axis, with the second column's length, the term a "
+        "two-run estimate leaves out, on every axis as the margin for the rest. It holds the "
+        "closed-form circle and ellipse at every step where the expansion holds, while the "
+        "run's error is small beside the orbit. It is an estimate: once forward Euler's run "
+        "has left the orbit, its error as large as the orbit itself, its range may miss, at "
+        "any step size given time. On an ellipse of eccentricity 0.8 at 200 steps a period "
+        "(0.47 rad a step at periapsis) it is 91 m from the truth with a range of 74 m after "
+        "183 steps; on the 10 m circle at 50 steps a period (0.13 rad a step) it is 35 m from "
+        "the truth on y with a range of 33 m at the start of the ninth period. "
+        "Beside it the World declares how far the run its inputs' true values make can be "
+        "from its own, proven (A5.23 to A5.25).",
         [
             f"{_WORLD}._proven_truncation",
             f"{_WORLD}._estimated_step",
+            f"{_WORLD}._declared",
             f"{_WORLD}.restart",
             f"{_WORLD}.applied_accelerations",
         ],
@@ -98,7 +114,12 @@ ASSUMPTIONS = (
             f"{_TESTS}test_every_step_encloses_the_true_circular_orbit",
             f"{_TESTS}test_explicit_eulers_declared_error_grows_until_it_cannot_say_where_the"
             "_body_is",
-            f"{_ERROR}test_with_every_input_exact_the_half_step_estimate_alone_holds_the" "_circle",
+            f"{_ERROR}test_with_every_input_exact_the_estimate_alone_holds_the_circle_at_every"
+            "_step",
+            f"{_ERROR}test_every_integrators_declared_place_holds_the_circle_at_every_step",
+            f"{_ERROR}test_every_integrators_declared_place_holds_the_ellipse_at_every_step",
+            "tests/test_simulation_gravitation.py::test_explicit_eulers_reading_holds_the_closed"
+            "_form_orbit_at_every_step",
         ],
     ),
     Assumption(
