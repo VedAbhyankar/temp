@@ -147,7 +147,7 @@ Every step has its call in code: `set_gravitation(True)`, `set_integrator("veloc
 
 The three presets build the same scene and differ in one line each. A 1 kg moon at (6, 8) m, 10 m from a 10¹² kg planet, moving at (−2.06677, 1.55008) m/s, the Euclidean circular speed; Verlet, 5 ms steps. Each runs live for 16 s (the Euclidean one for 12.16 s, half a turn), within the two minutes a preset may take; the full 73 s, three turns, takes eight to thirteen minutes, and was run once and saved with its seed and the content hash of the code (decision 6 of docs/plans/decisions.md). The readings below are the saved runs': the Readings' Saved run page plays each, with the moon's saved path drawn over the plane, and `python tools/run_preset.py KEY --saved` prints them. Open the **Environment** dock (right, beside the Explainer): *Space* shows the metric, the *Gravitation* group its formulation, and the *Laws* table what the environment promises and what the run does.
 
-**Euclidean.** *Throughout*, the moon stays within half a millimetre of 10 m from the planet, round once every 24.32 s. The Laws table reads *kept* three times. Switch the formulation to *a force* and run again: after 20 s the moon reads `(9.82202 ± 0.0012, -1.87819 ± 0.0081) m` either way. In Euclidean space the force law and −∇ of the potential are one force.
+**Euclidean.** *Throughout*, the moon stays within half a millimetre of 10 m from the planet, round once every 24.32 s. The Laws table reads *kept* three times. Set the stop to 20 s, run, then switch the formulation to *a force* and run again: after 20 s the moon reads `(9.82202 ± 0.0012, -1.87819 ± 0.0081) m` either way. In Euclidean space the force law and −∇ of the potential are one force.
 
 **Taxicab, the potential.** Under *Space* the metric is *Manhattan*: distance is |Δx| + |Δy|, the potential energy −G M m / (|Δx| + |Δy|), and the force its negative gradient.
 
@@ -155,7 +155,7 @@ The three presets build the same scene and differ in one line each. A 1 kg moon 
 
 *t = 33.* The moon is near its farthest, `(-18.6311 ± 0.2, -19.5072 ± 0.18) m`, 27.0 m out; the angular momentum has fallen to `21.4735 ± 0.71 kg m^2/s`. The energy reads `-1.43317 ± 0.032 J`: *kept*.
 
-*t = 50.* Coming back in, the angular momentum is `35.0413 ± 3 kg m^2/s`, and its largest, about 36.7, comes at t = 50.6 s. The moon's trail shows a loop with flat sides, the shape of the diamonds on which the potential is the same.
+*t = 50.* Coming back in, the angular momentum is `35.0413 ± 3 kg m^2/s`, and its largest, read every 0.1 s, is `36.6913 ± 3.1 kg m^2/s` at t = 50.6 s (at t = 14.5 s it read `36.3769 ± 0.2`). The moon's trail shows a loop with flat sides, the shape of the diamonds on which the potential is the same.
 
 *t = 73.* Energy `-1.42976 ± 0.99 J`, *kept*. The moon's ranges have grown to 0.95 m along and 1.7 m up: the force jumps each time the moon crosses an axis, where |Δx| or |Δy| has a corner, and the World's estimate grows at each jump. Had a step landed exactly on an axis, the force would have no value there; the step would be refused, with the reason in the status bar (A5.17).
 

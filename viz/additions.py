@@ -29,8 +29,6 @@ from viz.grid_layers import GridLayersOverlay, GridLayersPage
 from viz import path_overlay
 from viz.readings_panels import ContactsPanel
 from viz.saved_run_panel import SavedRunOverlay, SavedRunPanel
-
-
 from viz.spring_overlay import SpringOverlay
 from viz.springs_panel import SpringsPanel
 
@@ -98,7 +96,7 @@ def install(window):
     window.saved_run_panel = window.add_readings_page(
         "saved", "Saved run", SavedRunPanel(changed=lambda: _redraw(window)),
         "The preset's full run, computed once and saved, played (decision 6)",
-        shown=lambda snapshot: window.saved_run_panel.found is not None,
+        shown=lambda snapshot: window.saved_run_panel.offered,
         read=lambda scene, snapshot, page: None,
     )  # fmt: skip
     window.saved_run_overlay = SavedRunOverlay(window.saved_run_panel)

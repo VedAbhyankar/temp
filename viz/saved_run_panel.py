@@ -5,7 +5,8 @@ run saved (simulation.presets.saved_runs). The Saved run page plays it: Play run
 the page's own clock at the speed chosen, the slider picks any frame, and the page reads out the
 clock, each body's position and velocity and the system's energy and angular momentum, each with
 its range, at the frame shown, beside the readings kept at the moments the explainer quotes. Its
-heading names the run's seed and the code that made it, and says whether that is the code now.
+heading names the run's seed and the code that made it. A run saved by code since changed (its
+content hash differs) is not played: the page says so and names the command that saves it again.
 SavedRunOverlay draws each body's saved path up to the frame shown, and a ring where it is then,
 over the plane; the live scene is left as it is.
 
@@ -85,6 +86,8 @@ class SavedRunPanel(QWidget):
     def __init__(self, changed=lambda: None):
         super().__init__()
         self.found = None
+        self.refusal = ""  # why a preset's saved run is not played, shown on the page
+        self.sizing = None  # the saved run the preview reads its extents from, played or not
         self.index = 0
         self.changed = changed  # called when the frame shown changes, to redraw the views
         self.heading = QLabel()
@@ -119,13 +122,23 @@ class SavedRunPanel(QWidget):
     def show_run(self, preset):
         """Load the saved run of `preset`, or none; shown from its first frame."""
         self.pause()
-        self.found = None
+        self.found = self.sizing = None
+        refusal = ""
         if preset is not None and preset.saved is not None:
             self.found = saved_runs.load(preset.key)
+            if self.found is None:
+                refusal = (f"{preset.key}'s saved run is not in the repository: run "
+                           f"python tools/run_preset.py {preset.key} --record.")  # fmt: skip
+            self.sizing = self.found  # read for the preview's extents, played or not
+            if self.found is not None and not saved_runs.made_by_this_code(self.found):
+                # A run saved by code since changed is not played: its readings may not be
+                # this code's. The page says so and names the command that saves it again.
+                refusal = f"Not played: the {saved_runs.provenance(self.found)}."
+                self.found = None
+        self.refusal = refusal
         if self.found is None:
-            self.heading.setText("" if preset is None or preset.saved is None else
-                                 f"{preset.key}'s saved run is not in the repository: run "
-                                 f"python tools/run_preset.py {preset.key} --record.")  # fmt: skip
+            self.heading.setText(refusal)
+            self.slider.setRange(0, 0)
             self.now.setPlainText("")
             self.moments.setPlainText("")
             self.changed()
@@ -143,6 +156,11 @@ class SavedRunPanel(QWidget):
         self.slider.setValue(0)
         self.slider.blockSignals(False)
         self.show_frame(0)
+
+    @property
+    def offered(self):
+        """Whether the page is shown: a saved run to play, or the reason one is not played."""
+        return self.found is not None or bool(self.refusal)
 
     @property
     def frame(self):

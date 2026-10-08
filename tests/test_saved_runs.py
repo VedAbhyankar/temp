@@ -75,13 +75,39 @@ def test_a_saved_run_run_again_gives_every_saved_reading_bit_for_bit(preset):
         assert found[key] == saved[key], key  # floats compared exactly, as JSON keeps them
 
 
-def test_the_sandbox_plays_a_saved_run_and_draws_its_path():
+def _window():
     os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
     QtWidgets = pytest.importorskip("PySide6.QtWidgets")
     from viz.app import SandboxWindow
 
     QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
-    window = SandboxWindow()
+    return SandboxWindow()
+
+
+def test_the_sandbox_refuses_a_saved_run_made_by_code_since_changed(monkeypatch):
+    """A stale run is not played: the page says so and names the command that saves it again.
+    Its frames still size the preview (the time axis and the fitted view), so loading runs
+    nothing long."""
+    monkeypatch.setattr(saved_runs, "made_by_this_code", lambda found: False)
+    window = _window()
+    try:
+        began = time.monotonic()
+        window.load_preset("TAXICAB_ORBIT_BY_POTENTIAL")
+        assert time.monotonic() - began < 30.0
+        panel = window.saved_run_panel
+        assert panel.found is None and panel.offered and window.horizon == 16.0
+        assert panel.heading.text().startswith("Not played: the saved run of TAXICAB_ORBIT_BY_P")
+        assert "--record" in panel.heading.text()
+        assert window.saved_run_overlay.points() == []
+    finally:
+        window.close()
+
+
+def test_the_sandbox_plays_a_saved_run_and_draws_its_path(monkeypatch):
+    # The hash goes stale whenever engine/ or simulation/ changes, until the run is saved again
+    # (the slow test above checks the readings); here the playing is tested as for a current run.
+    monkeypatch.setattr(saved_runs, "made_by_this_code", lambda found: True)
+    window = _window()
     try:
         began = time.monotonic()
         window.load_preset("TAXICAB_ORBIT_BY_POTENTIAL")

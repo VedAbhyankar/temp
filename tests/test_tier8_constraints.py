@@ -111,3 +111,40 @@ def test_a_disc_on_a_distance_joint_keeps_its_length():
     length = (disc.particle.x - pivot).magnitude()
     assert abs(length.value - 1.0) < 1e-6
     assert disc.particle.x[1].value < -0.15  # it fell and swung, about g t^2 / 2 = 0.196 m
+
+
+class _Built(Exception):
+    """Raised once the solver has built its first contact, to end the run there."""
+
+
+def test_a_bend_of_a7_6_reaches_tier_8s_contact_and_ours_still_holds_without_it(monkeypatch):
+    """BALL_BOUNCES_HIGHER bends A7.6 to 0 to 2 and sets e = 1.2. Under Tier 8's solver its
+    contact takes the universe's range (simulation.contacts.restitution_rule), so e = 1.2 is
+    accepted at the first impact; a contact given no range keeps ours and refuses it (A7.6).
+    The run stops at that contact: past it, Tier 8's bounce is a question of its own."""
+    import pytest
+
+    from engine.tier7_collision.impulse import OURS
+    from engine.tier8_constraints import contact as tier8_contact
+    from simulation import constraints, contacts, presets
+
+    scene = presets.load(presets.find_preset("BALL_BOUNCES_HIGHER"))
+    scene.set_solver("tier 8")
+    within, bent = contacts.restitution_rule(scene)
+    assert within == (0.0, 2.0) and "A7.6" in bent
+    built = []
+
+    class Recorded(tier8_contact.ContactConstraint):
+        def __init__(self, *args, **kwargs):
+            super().__init__(*args, **kwargs)
+            built.append(self)
+            raise _Built
+
+    monkeypatch.setattr(constraints, "ContactConstraint", Recorded)
+    with pytest.raises(_Built):
+        for _ in range(3000):  # the ball meets the floor at t = 0.4514 s, step 2257
+            scene.step()
+    [first] = built
+    assert first.e.value == 1.2 and first.within == (0.0, 2.0)
+    with pytest.raises(ValueError, match="A7.6"):
+        tier8_contact.ContactConstraint(first.a, first.b, first.manifold, first.e, within=OURS)

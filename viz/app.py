@@ -565,7 +565,9 @@ class SandboxWindow(
         self._raise_panel("Guide")
         self.show_gallery(False)
         self._retitle()
-        self._preview(saved=self.saved_run_panel.found)  # decision 6: no long run on loading
+        # decision 6: no long run on loading. The preview only sizes the graphs' time axis and
+        # the fitted view, so it reads a saved run's frames even where the run is not played.
+        self._preview(saved=self.saved_run_panel.sizing)
         self._say(f"Loaded {preset.name}.")
         self.refresh()
         return True
