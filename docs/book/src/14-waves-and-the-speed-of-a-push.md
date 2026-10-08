@@ -19,15 +19,15 @@ Take N equal masses m in a line, a apart at rest, each joined to the next by a s
 
 m d²uⱼ/dt² = k (uⱼ₊₁ − uⱼ) − k (uⱼ − uⱼ₋₁).  {#eq:chain}
 
-Every term is linear in the displacements, so the sum of two solutions is a solution: the principle of {{define:superposition}} holds for the chain, and a complicated motion can be built from simple ones. The simplest are travelling waves. Try uⱼ = A cos(q j a − ωt), a wave of {{define:wavenumber}} q, wavelength 2π/q, and angular frequency ω. Write θ = q j a − ωt. The two neighbours are A cos(θ + qa) and A cos(θ − qa), and the sum formula for the cosine gives
+Every term is linear in the displacements, so the sum of two solutions is a solution: the principle of {{define:superposition}} holds for the chain, and a complicated motion can be built from simple ones. The simplest are travelling waves. Try uⱼ = A cos(q j a − ωt), a wave of {{define:wavenumber}} q, wavelength 2π/q, and angular frequency ω. Write θ = q j a − ωt. The two neighbours are A cos(θ + qa) and A cos(θ − qa). The sum formula for the cosine gives cos(θ + qa) + cos(θ − qa) = 2 cos θ cos qa, and 1 − cos qa = 2 sin²(qa/2), so
 
-uⱼ₊₁ − 2uⱼ + uⱼ₋₁ = A [cos(θ + qa) + cos(θ − qa) − 2 cos θ] = 2A cos θ (cos qa − 1) = −4A sin²(qa/2) cos θ.
+uⱼ₊₁ − 2uⱼ + uⱼ₋₁ = 2A cos θ (cos qa − 1) = −4A sin²(qa/2) cos θ.
 
 The left side of {{ref:eq:chain}} is −m ω² A cos θ. The two sides agree for every j and every t when m ω² = 4k sin²(qa/2), that is when
 
 ω(q) = 2 √(k/m) |sin(qa/2)|.  {#eq:dispersion}
 
-Equation {{num:eq:dispersion}} is the chain's {{define:dispersion relation}}: the frequency at which a wave of each wavenumber oscillates. Three of its features matter. First, it is periodic in q with period 2π/a, because a wave of wavenumber q + 2π/a gives every mass the same displacement as a wave of wavenumber q: cos((q + 2π/a) j a − ωt) = cos(q j a + 2π j − ωt). Between masses the two waves differ, but there is nothing between the masses to show it. The shortest wavelength a chain can carry is therefore 2a, with neighbouring masses in opposite phase, at qa = π. Second, there is a highest frequency, ω_max = 2√(k/m), reached at that shortest wave; a mass shaken faster than ω_max cannot launch a wave at all, and its push dies within a few spacings. Third, the crest of a wave of wavenumber q travels at the {{define:phase speed}} ω/q, while a pulse made of waves with wavenumbers near q travels at the {{define:group speed}}, the derivative
+Equation {{num:eq:dispersion}} is the chain's {{define:dispersion relation}}: the frequency at which a wave of each wavenumber oscillates. Three of its features matter. First, it is periodic in q with period 2π/a, because a wave of wavenumber q + 2π/a gives every mass the same displacement as a wave of wavenumber q: cos((q + 2π/a) j a − ωt) = cos(q j a + 2π j − ωt). Between masses the two waves differ, but there is nothing between the masses to show it. The shortest wavelength a chain can carry is therefore 2a, with neighbouring masses in opposite phase, at qa = π. Second, there is a highest frequency, $ω_max$ = 2√(k/m), reached at that shortest wave; a mass shaken faster than $ω_max$ cannot launch a wave at all, and its push dies within a few spacings. Third, the crest of a wave of wavenumber q travels at the {{define:phase speed}} ω/q, while a pulse made of waves with wavenumbers near q travels at the {{define:group speed}}, the derivative
 
 dω/dq = a √(k/m) cos(qa/2),  {#eq:group}
 
@@ -37,18 +37,18 @@ c = a √(k/m).  {#eq:chain-speed}
 
 The shortfall of the long waves is bounded. For 0 ≤ y ≤ π/2 the series for the sine alternates with terms that decrease, so y − y³/6 ≤ sin y ≤ y, and the phase speed falls short of c by a share 1 − sin(y)/y ≤ y²/6 with y = qa/2, that is by at most (qa)²/24. The group speed falls short by 1 − cos y ≤ y²/2, at most (qa)²/8.
 
-{{ref:fig:dispersion}} draws equation {{num:eq:dispersion}} for a chain, and the straight line ω = c q that the long waves follow. The two part where the wavelength becomes comparable with a few spacings.
+{{ref:fig:dispersion}} draws equation {{num:eq:dispersion}} for a chain, and the straight line ω = c q that the long waves follow. The two part company where the wavelength becomes comparable with a few spacings.
 
 ::: figure dispersion
 {{svg:ch14.dispersion}}
-The chain's dispersion relation, ω/ω_max = |sin(qa/2)| (solid, blue), against the long-wave line ω = c q (dashed, pink), for qa from 0 to π. The dots are the six normal modes of a free chain of six beads, at qa = nπ/6 for n = 0 to 5: the highest, n = 5, oscillates at 0.966 ω_max, where the line would give 1.31 ω_max. The frequencies are computed by the chain's closed forms with their ranges, each a few parts in 10¹⁶.
+The chain's dispersion relation, ω/$ω_max$ = |sin(qa/2)| (solid, blue), against the long-wave line ω = c q (dashed, pink), for qa from 0 to π. The dots are the six normal modes of a free chain of six beads, at qa = nπ/6 for n = 0 to 5: the highest, n = 5, oscillates at 0.966 $ω_max$, where the line would give 1.31 $ω_max$. The frequencies are computed by the chain's closed forms with their ranges, each a few parts in 10¹⁶.
 :::
 
-A chain of finite length has ends, and the ends select standing waves from the travelling ones. Consider a chain whose two ends are free, with no spring beyond the first and the last mass. The first mass obeys m ü₁ = k (u₂ − u₁), which is equation {{num:eq:chain}} with an imaginary mass u₀ beside it that moves with u₁, so that the missing spring is never stretched. The standing wave uⱼ = A cos(q (j − ½) a) cos ωt satisfies u₀ = u₁, since cos(−qa/2) = cos(qa/2), and satisfies the bulk equation for every q with ω from {{ref:eq:dispersion}}. The far end asks the same, u_{N+1} = u_N, that is cos(q(N + ½)a) = cos(q(N − ½)a), which holds when sin(qNa) sin(qa/2) = 0, so qNa = nπ for a whole number n. The free chain's {{define:normal mode|normal modes}} are therefore
+A chain of finite length has ends, and the ends select standing waves from the travelling ones. Consider a chain whose two ends are free, with no spring beyond the first and the last mass. The first mass obeys m ü₁ = k (u₂ − u₁), which is equation {{num:eq:chain}} with an imaginary mass u₀ beside it that moves with u₁, so that the missing spring is never stretched. The standing wave uⱼ = A cos(q (j − ½) a) cos ωt satisfies u₀ = u₁, since cos(−qa/2) = cos(qa/2), and satisfies the bulk equation for every q with ω from {{ref:eq:dispersion}}. The far end asks the same, $u_{N+1} = u_N$, that is cos(q(N + ½)a) = cos(q(N − ½)a), which holds when sin(qNa) sin(qa/2) = 0, so qNa = nπ for a whole number n. The free chain's {{define:normal mode|normal modes}} are therefore
 
 ω_n = 2 √(k/m) sin(nπ/(2N)),  uⱼ ∝ cos(nπ (2j − 1)/(2N)),  n = 0, 1, …, N − 1.  {#eq:free-modes}
 
-The mode n = 0 has ω₀ = 0: the whole chain moves as one, the translation that a free body allows. The shapes of different modes are orthogonal, Σⱼ cos(nπ(2j − 1)/(2N)) cos(n′π(2j − 1)/(2N)) = 0 for n ≠ n′, so any starting state of the chain is a unique sum of modes, its share in each found by projection, and each mode then oscillates as a single oscillator of {{ref:ch:13}} at its own ω_n. The chain's motion from any start is a sum of N harmonic closed forms.
+The mode n = 0 has ω₀ = 0: the whole chain moves as one, the translation that a free body allows. The shapes of different modes are orthogonal, Σⱼ cos(nπ(2j − 1)/(2N)) cos(n′π(2j − 1)/(2N)) = 0 for n ≠ n′, so any starting state of the chain is a unique sum of modes, its share in each found by projection, and each mode then oscillates as a single oscillator of {{ref:ch:13}} at its own $ω_n$. The chain's motion from any start is a sum of N harmonic closed forms.
 
 ::: example beads How many beads make a steel bar
 A steel bar 1 m long and of 1 kg is modelled as N beads of 1/N kg, a = 1/N m apart, joined by springs chosen so that the long waves travel at the speed the handbook gives for sound along a thin bar of mild steel, 5200 m/s.[@crc-sound] The question is how many beads the model needs before its lowest note is that of the continuous bar.
@@ -61,14 +61,14 @@ The result signifies that the lowest notes of a body need few beads, and that th
 :::
 
 ::: sim
-`normal_modes`, `dispersion`, `group_speed` and `long_wave_error` in `engine/tier9_oscillation/chain.py` compute {{ref:eq:free-modes}}, {{ref:eq:dispersion}}, {{ref:eq:group}} and the bound (qa)²/8 with their ranges; the sum of the modes is a chain's calculator, checked against the stepped chain at every step (A9.16), and a step at or beyond Verlet's limit ω_max dt = 2 is refused (A9.7). [How many beads make a bar](preset:A_MILLION_BEADS) builds the six- and twenty-four-bead bars of the example and gives their lowest notes as 2570.40 and 2598.14 Hz, each with a range of 2 × 10⁻¹² Hz. [A pulse along a chain](preset:CHAIN_WAVE_SPEED) kicks the first of 10 and of 25 masses over 5 m, with k a = 25 N and 1 kg/m, so that c = 5 m/s: read by when the masses a fifth and four fifths of the way along have moved 1 mm, the push crosses at 5.34 and 5.04 m/s, nearer 5 m/s on the finer chain. Each spring acts on both its masses at once, so a mass far ahead of the front stirs by a minute amount from the first step, and a reading by a threshold finds the front early; the error shrinks as the chain grows finer.
+`normal_modes`, `dispersion`, `group_speed` and `long_wave_error` in `engine/tier9_oscillation/chain.py` compute {{ref:eq:free-modes}}, {{ref:eq:dispersion}}, {{ref:eq:group}} and the bound (qa)²/8 with their ranges; the sum of the modes is a chain's calculator, checked against the stepped chain at every step (A9.16), and a step at or beyond Verlet's limit $ω_max$ dt = 2 is refused (A9.7). [How many beads make a bar](preset:A_MILLION_BEADS) builds the six- and twenty-four-bead bars of the example and gives their lowest notes as 2570.40 and 2598.14 Hz, each with a range of 2 × 10⁻¹² Hz. [A pulse along a chain](preset:CHAIN_WAVE_SPEED) kicks the first of 10 and of 25 masses over 5 m, with k a = 25 N and 1 kg/m, so that c = 5 m/s: read by when the masses a fifth and four fifths of the way along have moved 1 mm, the push crosses at 5.34 and 5.04 m/s, nearer 5 m/s on the finer chain. Each spring acts on both its masses at once, so a mass far ahead of the front stirs by a minute amount from the first step, and a reading by a threshold finds the front early; the error shrinks as the chain grows finer.
 :::
 
 {{ref:fig:beads-applet}} lets the reader raise the number of beads toward the continuum.
 
 ::: figure beads-applet
 {{applet:ch14.beads}}
-A 1 m, 1 kg steel bar as N beads, free at both ends. Choose N and the mode n: the applet gives ω_n from {{ref:eq:free-modes}} with its range, the continuous bar's n c/2L, and the shortfall beside its bound (nπ/2N)²/6. Raise N with n fixed and watch the shortfall fall as 1/N²; raise n with N fixed and watch the highest modes fall far below the bar's notes, as the shortest waves feel the spacing. Play animates the shape.
+A 1 m, 1 kg steel bar as N beads, free at both ends. Choose N and the mode n: the applet gives $ω_n$ from {{ref:eq:free-modes}} with its range, the continuous bar's n c/2L, and the shortfall beside its bound (nπ/2N)²/6. Raise N with n fixed and watch the shortfall fall as 1/N²; raise n with N fixed and watch the highest modes fall far below the bar's notes, as the shortest waves feel the spacing. Play animates the shape.
 :::
 
 ## The continuum limit and the wave equation {#sec:continuum}
@@ -109,7 +109,7 @@ u(x, t) = ½ [u₀(x − ct) + u₀(x + ct)] + (1/2c) ∫_{x−ct}^{x+ct} v₀(s
 
 Equation {{num:eq:dalembert-formula}} says how far news travels. The displacement at x at time t depends only on the start between x − ct and x + ct: a disturbance anywhere else has not had time to arrive. Leonhard Euler{{index:Euler, Leonhard}} took up the vibrating string in a paper written in 1748 and printed in the Berlin Mémoires in 1750,[@euler1750vibration] {{chronology:euler1748-string}} and Daniel Bernoulli{{index:Bernoulli, Daniel}} argued in 1753 that every motion of a string is a sum of its simple modes, each sounding its own note: the superposition with which {{ref:sec:chain}} built the chain's motion from its normal modes.
 
-A body of length L free at both ends has the continuum's version of {{ref:eq:free-modes}}: u = cos(nπx/L) cos(ω_n t), with ω_n = nπc/L and frequencies n c/2L. The chain's ω_n = 2(c/a) sin(nπ/(2N)) tends to nπc/(Na) = nπc/L as N grows with L = Na fixed, which is the limit {{ref:ex:beads}} computed.
+A body of length L free at both ends has the continuum's version of {{ref:eq:free-modes}}: u = cos(nπx/L) cos($ω_n t$), with $ω_n$ = nπc/L and frequencies n c/2L. The chain's $ω_n$ = 2(c/a) sin(nπ/(2N)) tends to nπc/(Na) = nπc/L as N grows with L = Na fixed, which is the limit {{ref:ex:beads}} computed.
 
 ## The speed of sound in a solid {#sec:solid}
 
@@ -159,7 +159,7 @@ Pierre-Simon Laplace{{index:Laplace, Pierre-Simon}} gave the cause in a note rea
 
 > La vitesse réelle du son est égale au produit de la vitesse que donne la formule newtonienne, par la racine carrée du rapport de la chaleur spécifique de l'air soumis à la pression constante de l'atmosphère et à diverses températures, à sa chaleur spécifique lorsque son volume reste constant.[@laplace1816vitesse, 239]
 
-That is, "the real speed of sound is equal to the product of the speed that the Newtonian formula gives by the square root of the ratio of the specific heat of air at the constant pressure of the atmosphere to its specific heat when its volume stays constant". Mapped term by term: the Newtonian speed is √(P/ρ); the ratio of the specific heats is γ = c_P/c_V; the theorem is
+That is, "the real speed of sound is equal to the product of the speed that the Newtonian formula gives by the square root of the ratio of the specific heat of air at the constant pressure of the atmosphere to its specific heat when its volume stays constant". Mapped term by term: the Newtonian speed is √(P/ρ); the ratio of the specific heats is γ = $c_P/c_V$; the theorem is
 
 c = √(γ P/ρ).  {#eq:laplace-sound}
 
@@ -195,25 +195,25 @@ X(ξ) = (Mg/k)(ξ − ξ²/2),  {#eq:hanging}
 
 so the slinky hangs to the length Mg/(2k), stretched most at the top, where it holds the whole weight, and not at all at the bottom.
 
-At t = 0 the top is let go. The equation of motion of the piece at ξ is M ∂²x/∂t² = k ∂²x/∂ξ² + M g, a wave equation in the mass coordinate with the crossing time τ = √(M/k), driven by the uniform pull. Its linear solution, with the top's tension set to zero, would compress the slinky behind the front, and the ideal slinky cannot be compressed: the turns come together and stay together. Calkin{{index:Calkin, M. G.}} modelled the fall in 1993 by a collapse front at ξ_c(t), behind which the turns are pressed together into a lump, and ahead of which the slinky is as it hung.[Calkin (1993), as described in @cross2012slinky, 4–7] Ahead of the front nothing has changed: each piece has the hanging tension above and below it and its weight, which balance, so it stays at rest. The lump holds the mass M ξ_c and, having no length, sits where the front is, at X(ξ_c). Its velocity is
+At t = 0 the top is let go. The equation of motion of the piece at ξ is M ∂²x/∂t² = k ∂²x/∂ξ² + M g, a wave equation in the mass coordinate with the crossing time τ = √(M/k), driven by the uniform pull. Its linear solution, with the top's tension set to zero, would compress the slinky behind the front, and the ideal slinky cannot be compressed: the turns come together and stay together. Calkin{{index:Calkin, M. G.}} modelled the fall in 1993 by a collapse front at $ξ_c$(t), behind which the turns are pressed together into a lump, and ahead of which the slinky is as it hung.[Calkin (1993), as described in @cross2012slinky, 4–7] Ahead of the front nothing has changed: each piece has the hanging tension above and below it and its weight, which balance, so it stays at rest. The lump holds the mass M $ξ_c$ and, having no length, sits where the front is, at X($ξ_c$). Its velocity is
 
-v = dX(ξ_c)/dt = (Mg/k)(1 − ξ_c) dξ_c/dt.
+v = dX($ξ_c$)/dt = (Mg/k)(1 − $ξ_c$) dξ_c/dt.
 
-The only force on the slinky from outside, once the top is let go, is its weight Mg, so the slinky's momentum at time t is Mg t, and all of it is the lump's: M ξ_c v = Mg t. Substituting v,
+The only force on the slinky from outside, once the top is let go, is its weight Mg, so the slinky's momentum at time t is Mg t, and all of it is the lump's: M $ξ_c$ v = Mg t. Substituting v,
 
-ξ_c (1 − ξ_c) dξ_c/dt = (k/M) t,
+$ξ_c$ (1 − $ξ_c$) dξ_c/dt = (k/M) t,
 
-and integrating from the release, when ξ_c = 0,
+and integrating from the release, when $ξ_c$ = 0,
 
 ξ_c² (1 − 2ξ_c/3) = (k/M) t².  {#eq:front}
 
-The front reaches the bottom when ξ_c = 1, at 1/3 = (k/M) t_c², so the bottom waits
+The front reaches the bottom when $ξ_c$ = 1, at 1/3 = (k/M) t_c², so the bottom waits
 
 t_c = √(M/(3k)).  {#eq:collapse}
 
 The pull g has cancelled. A stronger pull stretches the slinky further in proportion, and drives the lump harder in the same proportion, and the two effects leave the time unchanged; on the Moon the same slinky hangs a sixth as long and waits as long.
 
-The front arrives before small waves would. Small waves cross the slinky in τ = √(M/k), and t_c = τ/√3 = 0.577 τ. The collapse front is a shock: behind it the turns are pressed solid, which in the ideal model is a material of infinite stiffness carrying the news through the lump at once, and ahead of it the slinky is stretched and soft. A shock runs faster than the small waves in the medium ahead of it and slower than those behind it, and the slinky's front does both.
+The front arrives before small waves would. Small waves cross the slinky in τ = √(M/k), and $t_c$ = τ/√3 = 0.577 τ. The collapse front is a shock: behind it the turns are pressed solid, which in the ideal model is a material of infinite stiffness carrying the news through the lump at once, and ahead of it the slinky is stretched and soft. A shock runs faster than the small waves in the medium ahead of it and slower than those behind it, and the slinky's front does both.
 
 The time is best compared with a measurement through the slinky's lowest note. Hung from the top and free at the bottom, the slinky's lowest mode is a quarter wave, sin(πξ/2), still at the fixed top and swinging most at the free bottom, at ω₁ = (π/2)√(k/M), so its period is T₀ = 4√(M/k) = 4τ. Substituting into {{ref:eq:collapse}},
 
@@ -224,7 +224,7 @@ Cross and Wheatland measured slinky B's mass, 48.7 g, and the period of its lowe
 
 The strategy is to predict the wait from the period, which was measured separately from the fall, and to compare the prediction with the film in the film's standard uncertainty. The period gives k = 16M/T₀² = 0.2487 N/m and the wait T₀/√48 = 1.77 s/6.928 = 0.2555 s.
 
-The film's 0.27 s lies 0.0145 s, 1.45σ, above the prediction: the two agree, as a statistical statement. A second route checks the model's consistency. The ideal slinky hangs to Mg/(2k) beyond its touching length; slinky B hung 1.14 m with a collapsed length of 0.066 m, a stretch s = 1.074 m, and {{ref:eq:collapse}} becomes t_c = √(2s/(3g)): the time a body takes to fall a third of the stretch from rest. With the Earth's pull at its mean radius, 9.820 m/s², this gives 0.2700 s, and the Earth's turning, which lowers the pull at Sydney by at most 0.034 m/s², moves it by less than 0.0005 s. The stretch and the collapse time entered the same fit in the paper, so this route is a check of consistency, and the period's route is the independent test.
+The film's 0.27 s lies 0.0145 s, 1.45σ, above the prediction: the two agree, as a statistical statement. A second route checks the model's consistency. The ideal slinky hangs to Mg/(2k) beyond its touching length; slinky B hung 1.14 m with a collapsed length of 0.066 m, a stretch s = 1.074 m, and {{ref:eq:collapse}} becomes $t_c$ = √(2s/(3g)): the time a body takes to fall a third of the stretch from rest. With the Earth's pull at its mean radius, 9.820 m/s², this gives 0.2700 s, and the Earth's turning, which lowers the pull at Sydney by at most 0.034 m/s², moves it by less than 0.0005 s. The stretch and the collapse time entered the same fit in the paper, so this route is a check of consistency, and the period's route is the independent test.
 
 The result signifies that the bottom's wait is the crossing of news through the body, and that the ideal model, a spring with no length when closed and no limit on its stiffness when closed, predicts it to within 6 per cent. The paper's own finer model lets the turns behind the front take time to close, and with it fits the fall of the top.
 :::
@@ -324,7 +324,7 @@ f + g = u₀ and −f′ + g′ = v₀/c, integrated to f and g with one constan
 ::: problem hanging-period derivation
 For the ideal slinky hung from its top, find the normal modes of small oscillation in the mass coordinate ξ and show that the lowest has period T₀ = 4√(M/k). Then derive {{ref:eq:collapse-period}}.
 ::: shows
-The wave equation in ξ with x fixed at ξ = 0 and ∂x/∂ξ = 0 at ξ = 1 for the oscillation about the hanging shape; modes sin((2n − 1)πξ/2), ω = (2n − 1)(π/2)√(k/M); t_c = √(M/3k) = (T₀/4)/√3.
+The wave equation in ξ with x fixed at ξ = 0 and ∂x/∂ξ = 0 at ξ = 1 for the oscillation about the hanging shape; modes sin((2n − 1)πξ/2), ω = (2n − 1)(π/2)√(k/M); $t_c$ = √(M/3k) = (T₀/4)/√3.
 :::
 
 ::: problem sharper-bound derivation

@@ -52,7 +52,7 @@ EVENTS = (
 
 def chronology():
     """The people and the results the chapter treats, on one axis of years."""
-    frame = Frame(40, 20, 560, 10, (1700, 2020), (0, 1))
+    frame = Frame(30, 20, 620, 10, (1700, 2020), (0, 1))
     body = [segment(frame.x(1700), 40, frame.x(2020), 40, "ink-3", 1.2)]
     for year in range(1700, 2021, 50):
         body.append(segment(frame.x(year), 36, frame.x(year), 44, "ink-3", 1.0))
@@ -61,10 +61,16 @@ def chronology():
         y = 64 + 20 * k
         body.append(segment(frame.x(year), 40, frame.x(year), y - 4, "ink-3", 0.8, "2 2"))
         body.append(f'<circle cx="{frame.x(year):.1f}" cy="40" r="3" style="fill:var(--range)"/>')
+    for k, (year, words) in enumerate(EVENTS):  # the labels over every leader
+        y = 64 + 20 * k
         anchor = "start" if year < 1900 else "end"
         dx = 5 if anchor == "start" else -5
+        span = 6.1 * (len(words) + 6)
+        left = frame.x(year) + dx - (0 if anchor == "start" else span)
+        body.append(f'<rect x="{left:.1f}" y="{y - 10}" width="{span:.1f}" height="13" '
+                    'style="fill:var(--paper, #fff)"/>')
         body.append(text(frame.x(year) + dx, y, f"{year}  {words}", anchor, "ink", 10))
-    return svg(640, 64 + 20 * len(EVENTS), "The chapter's chronology, 1726 to 2012", "".join(body))
+    return svg(680, 64 + 20 * len(EVENTS), "The chapter's chronology, 1726 to 2012", "".join(body))
 
 
 # --- the chain ---------------------------------------------------------------------------------
@@ -105,8 +111,8 @@ def dispersion():
         curve.append((qa, (omega / top).value))
     modes = chain.normal_modes(count, bead, stiffness, "free")
     marks = [(n * math.pi / count, (omega / top).value) for n, (omega, _) in enumerate(modes)]
-    frame = Frame(60, 30, 470, 230, (0, math.pi), (0, 1.6))
-    body = [title(60, 18, "a chain's angular frequency against its wavenumber")]
+    frame = Frame(60, 44, 470, 230, (0, math.pi), (0, 1.6))
+    body = [title(150, 16, "a chain's angular frequency against its wavenumber")]
     body.append(frame.axes(
         [(0, "0"), (math.pi / 4, "π/4"), (math.pi / 2, "π/2"), (3 * math.pi / 4, "3π/4"), (math.pi, "π")],
         ticks(0, 1.5, 0.5), "q a", "ω / ω_max"))  # fmt: skip
@@ -116,10 +122,10 @@ def dispersion():
     body.append(dots(frame, marks, "range", 4.0))
     for n, (x, y) in enumerate(marks):
         body.append(text(frame.x(x) + 6, frame.y(y) + 14, f"n = {n}", "start", "ink-2", 10))
-    body.append(key(330, 60, [("truth", "the continuum, ω = c q", "dash"),
+    body.append(key(300, 214, [("truth", "the continuum, ω = c q", "dash"),
                               ("range", "the chain, 2√(k/m) |sin(q a/2)|"),
                               ("range", "a six-bead free bar's modes", "dot")]))  # fmt: skip
-    return svg(560, 300, "The chain's dispersion relation", "".join(body))
+    return svg(560, 316, "The chain's dispersion relation", "".join(body))
 
 
 # --- sound in air ------------------------------------------------------------------------------
