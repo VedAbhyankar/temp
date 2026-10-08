@@ -257,6 +257,41 @@ ASSUMPTIONS = (
             "_names_the_bend",
         ],
     ),
+    Assumption(
+        "A0.46",
+        "A clock register counts whole ticks",
+        "A scene may keep its time as an embedded computer did: a count of ticks times the tick "
+        "as a register holds it (A0.44). The scene's clock stays exact; the register's time and "
+        "its lag behind the clock, n times the tick less its cut, are readings. The count is "
+        "the time over the tick, and a time that is no whole number of ticks is refused.",
+        [
+            "simulation.history.HistoryMixin.register_ticks",
+            "simulation.history.HistoryMixin.register_time",
+            "simulation.history.HistoryMixin.register_lag",
+        ],
+        [
+            "tests/test_tier0_history.py::test_the_patriot_clock_after_100_hours_lags_0_3433_seconds",
+            "tests/test_tier0_history.py::test_a_register_refuses_a_time_that_is_no_whole_number"
+            "_of_ticks",
+        ],
+    ),
+    Assumption(
+        "A0.47",
+        "A body on a rate law moves by its law alone",
+        "A body whose velocity is k x lives on a line and is stepped with the rest, on the one "
+        "clock, and checked each step against x0 e^(k t). It takes no given velocity or "
+        "acceleration, scheduled or set, and no watch: its law gives both, and its calculator "
+        "has no closed-form roots.",
+        [
+            "simulation.history.HistoryMixin.add_rate_object",
+            "simulation.history.HistoryMixin._refuse_rate_body",
+            f"{_SCENE}._phase",
+        ],
+        [
+            "tests/test_tier0_history.py::test_a_scene_runs_simplicios_rule_and_checks_it_against"
+            "_the_exponential",
+        ],
+    ),
 )
 
 _READINGS = "simulation.readings"
