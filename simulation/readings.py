@@ -15,7 +15,6 @@ is one body's motion seen from another.
 """
 
 import csv
-import math
 import io
 import linecache
 from bisect import bisect_left
@@ -48,7 +47,6 @@ from engine.tier6_rotation.assumptions import ASSUMPTIONS as TIER6_ENGINE
 from engine.tier9_oscillation.assumptions import ASSUMPTIONS as TIER9_ENGINE
 from engine.tier6_rotation.shapes import Box, Disc, Dumbbell
 from engine.tier7_collision.assumptions import ASSUMPTIONS as TIER7_ENGINE
-from engine.tier8_constraints.assumptions import ASSUMPTIONS as TIER8_ENGINE
 from engine.tier10_analytical.assumptions import ASSUMPTIONS as TIER10_ENGINE
 from engine.tier11a_charge.assumptions import ASSUMPTIONS as TIER11A_ENGINE
 from engine.tier11b_induction.assumptions import ASSUMPTIONS as TIER11B_ENGINE
@@ -69,7 +67,6 @@ from simulation.assumptions import TIER5_ASSUMPTIONS as TIER5_SIMULATION
 from simulation.assumptions import TIER5_ENVIRONMENT_ASSUMPTIONS as TIER5_ENVIRONMENT
 from simulation.assumptions import TIER6_ASSUMPTIONS as TIER6_SIMULATION
 from simulation.assumptions import TIER7_ASSUMPTIONS as TIER7_SIMULATION
-from simulation.constraint_assumptions import TIER8_ASSUMPTIONS as TIER8_SIMULATION
 from simulation.assumptions import TIER10_ASSUMPTIONS as TIER10_SIMULATION
 from simulation.assumptions import TIER9_ASSUMPTIONS as TIER9_SIMULATION
 from simulation.assumptions import TIER11A_ASSUMPTIONS as TIER11A_SIMULATION
@@ -317,8 +314,6 @@ def snapshot(scene):
         "restitution": figure(scene.restitution),
         "pair_restitutions": pair_restitution_rows(scene),
         "contacts_now": contact_rows(scene, at=scene.time),
-        "constraints": constraints(scene),  # Tier 8: each joint now
-        "friction": friction(scene) if scene.solver == "tier 8" else {"points": [], "pairs": []},
         "contact_count": len(scene.contacts()),
         "total_momentum": _figure_or_none(scene.total_momentum(), norm),
         "integrator": scene.integrator,
@@ -573,7 +568,6 @@ def assumptions_held():
             ("engine", 5, TIER5_ENGINE),
             ("engine", 6, TIER6_ENGINE),
             ("engine", 7, TIER7_ENGINE),
-            ("engine", 8, TIER8_ENGINE),
             ("engine", 10, TIER10_ENGINE),
             ("engine", 11, TIER11A_ENGINE),
             ("engine", 9, TIER9_ENGINE),
@@ -591,7 +585,6 @@ def assumptions_held():
             ("simulation", 5, TIER5_ENVIRONMENT),
             ("simulation", 6, TIER6_SIMULATION),
             ("simulation", 7, TIER7_SIMULATION),
-            ("simulation", 8, TIER8_SIMULATION),
             ("simulation", 9, TIER9_SIMULATION),
             ("simulation", 10, TIER10_SIMULATION),
             ("simulation", 11, TIER11A_SIMULATION),
@@ -1658,117 +1651,6 @@ def _contact_row(scene, contact):
         "expected": dict(contact.expected),
         "kept": dict(contact.kept),
     }
-
-
-def _last_islands(scene):
-    """The islands Tier 8's solver solved at the latest step it ran (A8.8)."""
-    log = scene.constraint_log()
-    if not log:
-        return []
-    latest = log[-1].time.value
-    found = []
-    for island in reversed(log):
-        if island.time.value != latest:
-            break
-        found.append(island)
-    return list(reversed(found))
-
-
-def constraints(scene):
-    """Each joint now, as plain data (A8.4, A8.5, A8.10, A8.15): its name and kind, its bodies,
-    its anchors in the scene, its length and violation, and at the latest step its force on
-    the first body, its power and the bound A8.5 sets on that power, |P| |r| / dt; and the
-    frame its island's error is carried in, Lohner's turned frame or a box per axis (A8.21)."""
-    names = {obj.id: obj.name for obj in scene.objects()}
-    framed = {name for _, keys in scene.constraint_state().frames for name in keys}
-    rows = {}
-    for island in _last_islands(scene):
-        for row in island.rows:
-            if row["name"] is not None:
-                rows.setdefault(row["name"], []).append(row)
-    found = []
-    for name, joint in scene.joints().items():
-        first = scene.get_object(joint.first_id).particle
-        p_a = first.point(joint.local_first)
-        if joint.second_id is None:
-            p_b = joint.local_second
-        else:
-            p_b = scene.get_object(joint.second_id).particle.point(joint.local_second)
-        gap = (p_b - p_a).magnitude()
-        mine = rows.get(name, [])
-        power = None
-        bound = None
-        for row in mine:
-            part = row["power"]
-            power = part if power is None else power + part
-            size = abs(row["impulse"].value) * abs(row["residual"].value) / scene.step_size.value
-            bound = size if bound is None else bound + size
-        force = scene.constraint_forces(joint.first_id).get(f"joint {name}")
-        found.append({
-            "name": name, "kind": joint.kind,
-            "bodies": [names[joint.first_id], "a fixed point" if joint.second_id is None
-                       else names[joint.second_id]],
-            "anchors": [figure(p_a), figure(p_b)],
-            "length": None if joint.length is None else figure(joint.length),
-            "violation": None if joint.length is None else figure(gap - joint.length),
-            "gap": figure(gap),
-            "force": None if force is None else figure(force[0]),
-            "power": None if power is None else figure(power),
-            "power_bound": bound,
-            "solved": bool(mine),
-            "frame": "Lohner's turned frame" if str(name) in framed else "a box per axis",
-        })  # fmt: skip
-    return found
-
-
-def friction(scene):
-    """Each contact point with friction at the latest step, as plain data (A8.1, A8.2, A8.12):
-    where it is, its normal and tangent, its normal force and friction force, the ceiling
-    mu_s N, the friction cone's half-angle atan mu_s, and its state, "sticks", "slides" or
-    "undecided"; and each pair's totals, the split between its points one solution of many
-    (A8.12)."""
-    names = {obj.id: obj.name for obj in scene.objects()}
-    state = scene.constraint_state()
-    dt = scene.step_size
-    points, pairs = [], {}
-    for island in _last_islands(scene):
-        for row in island.rows:
-            if row["kind"] != "friction" or row["partner"] is None:
-                continue
-            a, b = row["ids"]
-            pair = state.surfaces.pair(a, b)
-            static = None if pair is None else pair.static.value
-            normal = row["partner"] / dt
-            ceiling = None if static is None else static * normal
-            half = None if static is None else math.degrees(math.atan(static.value))
-            reading = row["state"] if row["state"] in ("sticks", "slides") else "undecided"
-            points.append({
-                "bodies": [names.get(a, a), names.get(b, b)],
-                "position": figure(row["position"]),
-                "tangent": figure(row["direction"]),
-                "normal_force": figure(normal),
-                "friction_force": figure(row["force"]),
-                "ceiling": None if ceiling is None else figure(ceiling),
-                "cone_degrees": half,
-                "state": reading,
-            })  # fmt: skip
-            key = (names.get(a, a), names.get(b, b))
-            total = pairs.setdefault(key, {"normal": None, "friction": None, "points": 0})
-            total["normal"] = normal if total["normal"] is None else total["normal"] + normal
-            f = row["force"]
-            total["friction"] = f if total["friction"] is None else total["friction"] + f
-            total["points"] += 1
-    totals = [
-        {
-            "bodies": list(key),
-            "normal_force": figure(t["normal"]),
-            "friction_force": figure(t["friction"]),
-            "points": t["points"],
-            "split": "one solution of many (A8.12)" if t["points"] > 1 else "determined",
-        }
-        for key, t in pairs.items()
-    ]
-    return {"points": points, "pairs": totals}
 
 
 def pair_restitution_rows(scene):

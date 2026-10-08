@@ -37,11 +37,6 @@ the date, against what was then observed.
 | Mercury's perihelion, the first hint | the Newtonian advance from the planets (531 arcseconds a century) beside the observed 574: the 43 left over, opening Tier 15b |
 | Projectiles before and after Newton | Tartaglia's and Galileo's trajectories; cannon range tables beside the drag-free parabola and a drag model |
 
-Capture into orbit (Tiers 5 and 10, the owner 2026-10-08): a two-body flyby that cannot be captured (energy and
-angular momentum fix the hyperbola); capture by a third body (Triton and Neptune; 2020 CD3, the Earth's temporary
-moon of 2019-2020); capture by drag; tidal circularization toward e = 0 with its time scale (Triton's e ≈ 0.00002);
-the circular orbit as the single value e = 0, reached only by exact tuning without dissipation.
-
 ## Collisions (Tiers 4, 7, 8, 9)
 
 | Scenario | What it shows |
