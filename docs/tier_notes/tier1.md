@@ -160,11 +160,109 @@ The monkey and the hunter at any speed of the dart, aimed at the branch. The dar
 
 Kinematics cannot say which of these frames is the one in which a body left alone moves in a straight line at a steady speed; every acceleration here is given, and nothing causes it. Tier 2 answers: Newton's first law defines such frames, inertial frames, and the cause of every departure from steady motion is a force.
 
-## 5. Where the plane ends
+## 5. Motion along a curve: the tangent, the normal and the radius of curvature
+
+A stone on a string goes round a 2 m circle at 3 rad/s. Its speed is 6 m/s at every moment, and still it accelerates: at the start its velocity is (0, 6) m/s, a quarter of a turn later (−6, 0) m/s. The change of velocity over that quarter turn, which takes π/6 = 0.524 s, is (−6, −6) m/s, 8.49 m/s in size and 16.2 m/s² on average, and at each instant the acceleration is 18 m/s², pointing at the centre. Sections 1 to 4 gave each body one acceleration, held constant through a step, and no such acceleration follows this stone: its direction turns with the body. Tier 1 is re-opened (re-opening 9, below) to describe motion along any curve given as a function of time, and to split its acceleration into the part that changes the speed and the part that turns the velocity. It stays kinematics: the path is prescribed, and nothing yet says what holds the stone on its circle.
+
+### The path r(t), and its derivatives as limits
+
+A path is a position given as a function of time, r(t). The velocity is the limit of the displacement over the time it takes,
+
+v(t) = lim_{h→0} (r(t + h) − r(t)) / h = dr/dt,  {#eq:velocity-limit}
+
+and the acceleration the same limit taken of v: a = dv/dt = d²r/dt². In a fixed basis x̂, ŷ the limit is taken component by component, since r = x x̂ + y ŷ and x̂, ŷ do not change: dr/dt = (dx/dt) x̂ + (dy/dt) ŷ. For the stone, r = R (cos θ, sin θ) with θ = ωt, R = 2 m and ω = 3 rad/s. Writing ê_r = (cos θ, sin θ) for the unit vector from the centre and ê_θ = (−sin θ, cos θ) for the one a quarter turn ahead, the chain rule gives
+
+dê_r/dt = θ̇ ê_θ,   dê_θ/dt = −θ̇ ê_r,  {#eq:turning-basis}
+
+so v = R θ̇ ê_θ and a = R θ̈ ê_θ − R θ̇² ê_r. At ω = 3 rad/s: v = 6 m/s along ê_θ, and a = −18 m/s² along ê_r, 18 m/s² toward the centre ([Uniform circular motion](preset:UNIFORM_CIRCLE)). The engine writes each path's r, v and a in closed form, each derivative worked by hand from the one before, and evaluates them in its interval arithmetic, so every value carries a proven range (A1.20): at 0.5 s the stone's acceleration is (−1.27327, −17.9549) ± 5e-15 m/s².
+
+### The moving frame: T and N
+
+Along any path that is moving, v ≠ 0, the direction of motion is the unit tangent, a unit vector got by scaling v by the reciprocal of its length,
+
+T = (1/v) v,   v = |v|,  {#eq:tangent}
+
+and v = v T. Differentiating the product, a = (dv/dt) T + v (dT/dt). T has length one at every moment, so T · T = 1, and differentiating, 2 T · (dT/dt) = 0: dT/dt is at right angles to T. Its size measures how fast the direction turns. Let s be the distance along the path, ds/dt = v, and φ the angle of T; then |dT/dφ| = 1 and the curvature is κ = dφ/ds, the turn per metre. The radius of curvature is ρ = 1/κ, the radius of the circle that fits the path best at that point, the osculating circle. With N the unit vector along dT/dt, toward the centre of that circle,
+
+dT/dt = (dT/ds)(ds/dt) = κ v N = (v/ρ) N,  {#eq:frenet}
+
+and the acceleration splits as
+
+a = (dv/dt) T + (v²/ρ) N.  {#eq:intrinsic}
+
+The first part, the tangential acceleration, changes the speed; the second, the normal acceleration, turns the velocity and changes no speed. T and N form a frame that moves with the body: a change of representation from the fixed components (aₓ, a_y) to the components (a · T, a · N) along a basis that turns as the body goes. N is differentiated in the same way, dN/dt = −(v/ρ) T, which is {{ref:eq:turning-basis}} again with θ̇ = v/ρ.
+
+The engine takes each part from v and a alone (`engine/tier1_vectors/curvilinear.py`, `intrinsic`):
+
+dv/dt = a · T,   v²/ρ = |v × a| / v,   κ = |v × a| / v³,   N = (1/(v²/ρ)) (a − (dv/dt) T).  {#eq:intrinsic-from-va}
+
+The second follows from {{ref:eq:intrinsic}}: v × a = v T × ((dv/dt) T + (v²/ρ) N) = (v³/ρ) T × N, and |T × N| = 1. In a plane v × a is a number, and its sign says which way the path turns: the signed curvature (v × a)/v³ is positive when the path turns counterclockwise. Two cases refuse a part. Where the speed's range holds zero there is no direction of motion, so T, N and ρ are refused (A1.21). Where the normal part's range holds zero the path is straight to first order there: N has no direction, and ρ = 1/κ is unbounded above, infinite at an exact inflection, where the osculating circle becomes the tangent line. The curvature, finite and passing through zero, is reported in its place, and N and ρ are not (A1.22).
+
+**Uniform circular motion, from the general form.** On a circle of radius R at constant θ̇ = ω, v = Rω is constant, so dv/dt = 0, and the normal part is v²/ρ with ρ = R:
+
+a = (v²/R) N = ω²R N.  {#eq:centripetal}
+
+The engine's split agrees with {{ref:eq:centripetal}} within its ranges for a 2 m circle at 3 rad/s, a 0.35 m wheel at 40 rad/s and the Moon's circle, at five moments each (`tests/test_tier1_curvilinear.py`): for the stone, dv/dt = 0 ± 3.4e-15 m/s², v²/ρ = 18 ± 3.4e-14 m/s², ρ = 2 ± 8.7e-15 m.
+
+**The wheel spun up.** If θ̈ = α is constant, v = Rαt and the tangential part is Rα while the normal part is R α² t². [A wheel spun up](preset:WHEEL_SPUN_UP) at 4 rad/s² from rest, R = 0.336 m, reads dv/dt = 1.344 m/s² at 1 s, 2.5 s and 5 s, and v²/ρ = 5.376, 33.6 and 134.4 m/s². At t = 0 the valve is at rest and the split is refused (A1.21), though its acceleration, 1.344 m/s² along the way it will move, is well defined. [A car speeding up through a bend](preset:CAR_THROUGH_A_BEND) of 120 m at 1.5 m/s² from 12 m/s keeps dv/dt = 1.5 m/s² while v²/ρ grows from 1.2 to 5.41875 m/s² by 9 s.
+
+**The projectile, from the general form.** A ball under a = (0, −g) has T = (cos θ, sin θ), θ the velocity's angle above the level. Then a · T = −g sin θ and |v × a|/v = g vₓ/v = g cos θ:
+
+dv/dt = −g sin θ,   v²/ρ = g cos θ,   ρ = v²/(g cos θ).  {#eq:projectile-split}
+
+At the apex θ = 0, v = vₓ, and ρ = vₓ²/g. [The projectile decomposed](preset:PROJECTILE_DECOMPOSED), 20 m/s at 45°: at launch dv/dt = −6.92965 m/s² and v²/ρ = 6.92965 m/s², g sin 45° and g cos 45°, ρ = 57.72 m; at 1.443 s, the step nearest the apex at 1.443075 s, v²/ρ = 9.8 m/s² and ρ = 20.408 m = (14.1421 m/s)²/(9.8 m/s²). The engine's test holds ρ at the exact apex against vₓ²/g, and the normal part at four moments against g vₓ/v, every one within the ranges.
+
+**The cusp, where the frame fails.** A point on the rim of a rolling wheel traces a cycloid. With the hub at h(t) moving at Rω and the point turning about it, r = h + R ê(φ), φ = −ωt − π/2; because the hub's velocity is constant, a = Rω² toward the hub, always. The speed is 2Rω |sin(ωt/2)| and the radius of curvature 4R |sin(ωt/2)|. [A point on a rolling wheel](preset:CYCLOID_CUSP), R = 0.336 m at 20 rad/s: at the top, 13.44 m/s and ρ = 1.344 m; at 0.314 s, 0.16 ms before the ground, 0.0214 m/s and ρ = 2.14 mm, with dv/dt = −134.4 m/s² and v²/ρ = 0.214 m/s²; at the ground the speed is 1e-14 ± 1e-14 m/s and the split is refused. As v → 0, ρ = v²/a_n → 0 while |a| stays 134.4 m/s²: a cusp. T has no value there: just before the cusp the point moves straight down, T → −ŷ, and just after straight up, T → +ŷ, so no one direction of motion belongs to that instant.
+
+**An S-bend, where the curvature changes sign.** On the road y = A sin(kx) driven at u along x, κ = −Ak²u³ sin(kut)/v³. [An S-bend](preset:S_BEND), A = 20 m, k = π/100 per metre, u = 15 m/s: at the first crest, 3.34 s, the signed curvature is −0.019739 /m (a right turn, ρ = 50.66 m, v²/ρ = 4.44129 m/s²); at 6.67 s, just past the crossing at x = 100 m, it is +1.88 × 10⁻⁵ /m, ρ = 53 km; at the second crest, +0.0197392 /m. N flips sides at the crossing, where it is undefined, and ρ grows without bound on either side, infinite at the crossing itself; the signed curvature passes smoothly through zero, and the run reports it there, its range holding zero.
+
+### The polar components
+
+About a pole O in a plane, a place is r = r ê_r with r = |r| and ê_r at angle θ. Differentiating with {{ref:eq:turning-basis}},
+
+v = ṙ ê_r + r θ̇ ê_θ,
+a = (r̈ − r θ̇²) ê_r + (r θ̈ + 2 ṙ θ̇) ê_θ.  {#eq:polar}
+
+The radial part a_r = r̈ − r θ̇² holds the circle's −rθ̇²; the transverse part a_θ = r θ̈ + 2 ṙ θ̇ holds the term 2ṙθ̇, which appears whenever the distance and the angle change together. The engine takes ṙ = v · r̂, θ̇ = (r × v)/r², r̈ = (v · v + r · a − ṙ²)/r and θ̈ = (r × a)/r² − 2ṙθ̇/r, and forms a_r and a_θ from them (`polar_split`), in a plane and away from the pole (A1.23). On a circle about the pole they are the intrinsic split again with N = −ê_r: the wheel at 2.5 s reads a_r = −33.6 m/s², a_θ = 1.344 m/s². A body moving in a straight line at a steady 6 m/s past the pole has a = 0, and still r̈ and θ̈ are each nonzero: at 3 s, 30 m before and 10 m beside the pole, the engine finds r̈ > 0 and θ̈ < 0, and a_r and a_θ each agree with zero, the terms cancelling within their ranges.
+
+### Velocity and acceleration from a sampled path
+
+A path known only by its places at moments h apart (a film, a table of an ephemeris) gives v and a by differences. Taylor's theorem with Lagrange's remainder, r(t ± h) = r ± h r′ + ½h² r″ ± (1/6) h³ r‴(ξ±) on each axis, gives the central differences
+
+v ≈ (r(t + h) − r(t − h)) / 2h,   |error| ≤ M₃ h²/6,
+a ≈ (r(t + h) − 2 r(t) + r(t − h)) / h²,   |error| ≤ M₄ h²/12,  {#eq:central}
+
+where M₃ and M₄ bound the third and fourth derivatives on [t − h, t + h]. These are the truncation errors; the engine adds them to each axis's range, and the quantities count the rounding of the samples and of every operation (A1.24). Rounding grows as h shrinks: each place carries about ε|r|, ε = 2⁻⁵³, and dividing by 2h makes it ε|r|/h. The total, M₃h²/6 + ε|r|/h, is least near h* = (3ε|r|/M₃)^{1/3}. For the stone at 0.5 s, |r| = 2 m and M₃ = Rω³ = 54 m/s³, so h* ≈ 2 × 10⁻⁶ s. The engine's ranges show it:
+
+| h (s) | M₃h²/6 (m/s) | range of v's x component (m/s) | true error of the bare difference (m/s) | range of a's x component (m/s²) |
+|---|---|---|---|---|
+| 10⁻¹ | 0.09 | 0.09 | 0.0894 | 0.135 |
+| 10⁻³ | 9 × 10⁻⁶ | 9 × 10⁻⁶ | 8.98 × 10⁻⁶ | 1.35 × 10⁻⁵ |
+| 10⁻⁴ | 9 × 10⁻⁸ | 9 × 10⁻⁸ | 8.98 × 10⁻⁸ | 2.23 × 10⁻⁷ |
+| 10⁻⁶ | 9 × 10⁻¹² | 5.77 × 10⁻¹⁰ | 3.47 × 10⁻¹¹ | 1.32 × 10⁻³ |
+| 10⁻⁸ | 9 × 10⁻¹⁶ | 6.11 × 10⁻⁸ | 2.09 × 10⁻⁸ | 14 |
+
+At large h the declared truncation is the error, nearly to the digit; at small h rounding dominates, and the second difference, which divides by h², is ruined first: its best spacing, (48ε|r|/M₄)^{1/4} with M₄ = Rω⁴ = 162 m/s⁴, is about 10⁻⁴ s. A bare difference without the truncation's widening misses the true velocity: at h = 0.01 s it is 0.0009 m/s off, outside its rounding range (`tests/test_tier1_curvilinear.py`).
+
+### History: Huygens, and Newton's polygon
+
+**Huygens, *De vi centrifuga* (written 1659, published 1703).** Huygens studied the body on a turning wheel from a frame that turns with it, and found its "centrifugal tendency" as the distance it would draw away from the wheel in a short time, growing as the square of the time, like a fall. His rule: the tendency is as the square of the speed over the radius. His proposition: *if a body goes round a circle with the speed it acquires in falling from a height equal to a quarter of the diameter, its centrifugal tendency is equal to its weight.* Mapped term by term: the quarter diameter is r/2, the fall gives v² = 2g(r/2) = gr, the tendency is the size v²/r of {{ref:eq:centripetal}}, read in the turning frame, and "equal to its weight" is v²/r = g. What carries over is v²/r; what was reinterpreted is its sign and frame, an acceleration toward the centre seen from the ground; what was added is the vector N. [Huygens's De vi centrifuga](preset:HUYGENS_CENTRIFUGA) puts a ball on a 1 m circle at √(9.8) = 3.1305 m/s beside a stone let fall 0.5 m: the stone's fall is validated at 0.32 ± 0.001 s (exact 0.31944 s), and the ball's normal part reads 9.8 m/s² throughout.
+
+**Huygens, *Horologium oscillatorium* (1673), Part III.** For his pendulum clock Huygens needed the curve whose evolute (the locus of its centres of curvature) is a given curve, and found that the evolute of a cycloid is an equal cycloid. The radius of curvature of a curve y(x), in modern form,
+
+ρ = (1 + y′²)^{3/2} / |y″|,  {#eq:huygens-rho}
+
+maps to the path's form by y′ = v_y/vₓ and y″ = (vₓa_y − v_ya_x)/vₓ³: (1 + y′²)^{3/2} = v³/|vₓ|³, so ρ = v³/|v × a|, the reciprocal of κ in {{ref:eq:intrinsic-from-va}}. On the projectile's parabola at the apex, y′ = 0 and y″ = −g/vₓ², so ρ = vₓ²/g, 20.408 m for the 45° throw.
+
+**Newton, *Principia* (1687), Book I, Propositions 1 to 4.** Proposition 1 replaces a smooth orbit by a polygon: the body moves uniformly along each side, and at each corner receives an impulse toward a fixed centre. Each triangle swept from the centre has the same area as the one before, since the impulse toward the centre leaves the triangle's height over the radius unchanged; letting the sides shrink to zero, the polygon becomes the curve and equal areas are swept in equal times. Proposition 2 is the converse. Proposition 4 treats bodies on circles: the "centripetal forces" are as the squares of the arcs described in equal times divided by the radii, v²/r, and Corollary 6 notes that if the periods are as r^{3/2}, the forces are inversely as the squares of the radii. In modern terms Newton's polygon is the limit {{ref:eq:velocity-limit}} taken geometrically, and his centripetal force per unit mass is the normal acceleration v²/ρ of {{ref:eq:intrinsic}}; what makes it a force is Tier 2's. [The Moon's centripetal acceleration](preset:MOON_CENTRIPETAL): at 384 399 km and a sidereal month of 27.321661 d, 1023.15 m/s and 2.72333 mm/s² toward the Earth, the figure Newton set beside the fall of a stone (Book III, Prop. 4).
+
+**In the simulation.** `engine/tier1_vectors/curvilinear.py`: `Path` with `circle`, `constant_acceleration`, `cycloid`, `sine`; `intrinsic`, `polar_split`, `sampled_velocity`, `sampled_acceleration` (A1.20 to A1.24). `Scene.add_path` places a body on a path at the scene's clock (A1.25). The Show menu draws T, N, (dv/dt) T, (v²/ρ) N and the osculating circle.
+
+## 6. Where the plane ends
 
 - **Given accelerations.** The same push of 200 N speeds a shopping cart fifty times as much as a car, and Tier 1 has no word for a push or for heaviness: the trigger to leave, answered by Tier 2's mass and force.
 - **No products of vectors.** The work a force does is a dot product (Tier 3), a torque a cross product (Tier 6); Tier 1 has neither (A1.6), and no closest approach of two bodies in general, which needs the first.
-- **No turning acceleration.** Uniform circular motion needs an acceleration that turns with the body; a given acceleration, constant through each step, cannot follow it.
+- **No cause of a curve.** Section 5 describes motion along any prescribed curve, the stone's 18 m/s² toward the centre among it, and says nothing of what holds the stone on its circle: that is a force, Tier 2's.
 - **Nothing stops a body.** The ground at y = 0 is a level that stops nothing (A0.31): collisions are Tier 4's and Tier 7's.
 - **Flat space, absolute time, velocities without limit:** the edges of Section 1 and Section 3, for Tiers 5 and 13b.
 
@@ -174,7 +272,7 @@ The rest of these notes is reference: the scope, the mathematics, the physics wo
 
 ### Scope
 
-**In.** Positions, velocities and accelerations as vectors, in two axes (x along, y up) or three (z across), the number of axes chosen per scene. Projectile motion, and the independence of the horizontal and vertical motions. Relative velocity by subtraction. Launch directions given by angles. Telemetry: every quantity a body reports, from a registry each tier adds to.
+**In.** Positions, velocities and accelerations as vectors, in two axes (x along, y up) or three (z across), the number of axes chosen per scene. Projectile motion, and the independence of the horizontal and vertical motions. Relative velocity by subtraction. Curvilinear motion along a prescribed path: the tangential and normal parts of the acceleration, the radius of curvature, the polar components, and velocity and acceleration from sampled places (re-opening 9). Launch directions given by angles. Telemetry: every quantity a body reports, from a registry each tier adds to.
 
 **Forbidden at this tier** (spec, Tier 1). Force and mass, or anything saying why an acceleration has its value (Tier 2). Dot and cross products (Tiers 3 and 6), normalize, the angle between two vectors. Rotation and orientation (Tier 6).
 
@@ -322,6 +420,14 @@ The vector views (`viz/vector_bar.py`, `viz/component_graphs.py`, `viz/vector_ar
 20. [Fired backwards from a train](preset:FIRED_BACKWARDS_FROM_A_TRAIN): velocities add, to zero
 21. [One ball, two trains](preset:ONE_BALL_TWO_TRAINS): a speeding train, the edge of the principle of relativity
 22. [A projectile, vector and components](preset:PROJECTILE_IN_COMPONENTS): v, a and Δr as arrows, their components along the axes, and x(t), y(t) beside the path
+23. [Uniform circular motion](preset:UNIFORM_CIRCLE): v²/r from the general split
+24. [A wheel spun up](preset:WHEEL_SPUN_UP): a constant tangential part and a normal part growing as t²
+25. [A car speeding up through a bend](preset:CAR_THROUGH_A_BEND)
+26. [The projectile decomposed](preset:PROJECTILE_DECOMPOSED): g sin θ along, g cos θ across, ρ = vₓ²/g at the apex
+27. [A point on a rolling wheel](preset:CYCLOID_CUSP): the cycloid's cusp, where T is refused
+28. [The Moon's centripetal acceleration](preset:MOON_CENTRIPETAL): the sidereal month and a stated distance
+29. [Huygens's De vi centrifuga](preset:HUYGENS_CENTRIFUGA): v²/r = g for the speed of a fall through half the radius
+30. [An S-bend](preset:S_BEND): the curvature changes sign
 
 Between them they use every kind of watch: positions on all three axes, velocities on two, and a meeting along an axis. They have several bodies, scheduled changes of a vector acceleration, a stop at a time, step sizes compared, and both two and three axes. Some bodies move with constant velocity in two axes and in three. One starts from rest with an acceleration along no axis; another has an acceleration along no axis that lies across its velocity. Pairs of bodies have velocities to subtract in two axes and in three. The test computes this coverage from the loaded scenes themselves; their names play no part (`tests/test_tier1_presets.py`).
 
@@ -354,6 +460,11 @@ The spec's Tier 1 scope is three things: position, velocity and acceleration as 
 | Relative velocity | Velocities that add to zero: a shot straight up for the ground | [Fired backwards from a train](preset:FIRED_BACKWARDS_FROM_A_TRAIN) |
 | Relative velocity | An accelerating frame: a toss that lands behind | [One ball, two trains](preset:ONE_BALL_TWO_TRAINS) |
 | Relative position | Level along an axis is not meeting; the closest approach when the relative velocity lies along an axis | [Ships passing](preset:PASSING_SHIPS) |
+| Curvilinear motion | A steady circle: v²/r from the general split | [Uniform circular motion](preset:UNIFORM_CIRCLE), [The Moon's centripetal acceleration](preset:MOON_CENTRIPETAL), [Huygens's De vi centrifuga](preset:HUYGENS_CENTRIFUGA) |
+| Curvilinear motion | A changing speed on a curve: both parts | [A wheel spun up](preset:WHEEL_SPUN_UP), [A car speeding up through a bend](preset:CAR_THROUGH_A_BEND) |
+| Curvilinear motion | One constant acceleration split along a curve; ρ at the apex | [The projectile decomposed](preset:PROJECTILE_DECOMPOSED) |
+| Curvilinear motion | A stop on a curve: the cusp, ρ → 0 | [A point on a rolling wheel](preset:CYCLOID_CUSP) |
+| Curvilinear motion | Curvature changing sign | [An S-bend](preset:S_BEND) |
 | The method | A smaller step: Euler's error and the window shrink | [Ball launched at 45 degrees](preset:LAUNCH_45) (its Compare) |
 
 What no preset can show yet, and why, is under *Deliberately left out*.
@@ -365,6 +476,8 @@ What no preset can show yet, and why, is under *Deliberately left out*.
 - **The plane** draws x along and y up at one scale on both, so a circle stays a circle. Each body has its recorded path, its velocity arrow and, zoomed in far enough, a box for its x and y ranges. The calculator's path is dashed and its position a dotted ring. A watch on x is an upright dashed line, a watch on y a level one. The ground, y = 0, is a solid line, and a body falling past it is drawn below it.
 - **The solid view** projects three axes orthographically over a grid on the ground, with each path's shadow and a line dropped from each body to the ground. Dragging turns it. Buttons face the scene from the front, from above or from the side, and three small side views show all three at once.
 - **The panels.** The Inspector types each component on its own, or a velocity as a speed and its direction in degrees: one angle in a plane, an elevation and an azimuth in space, through the engine's `polar` and `spherical` (`simulation.inputs`). Watches ask along an axis. The graphs plot the component chosen. Readings show every vector component by component with its range and its length, and a Relative motion tab shows one body seen from another.
+
+- **Paths** (re-opening 9). A prescribed path is drawn over the plane as its trace with its body, named with its speed. Six switches in the Show menu turn on, one by one, the unit tangent T, the unit normal N, the tangential part (dv/dt) T and the normal part (v²/ρ) N, each labelled with its size, and the osculating circle with its radius ρ (`viz/path_overlay.py`). Where the split is refused, at a stop, the label says so and no frame is drawn.
 
 As at Tier 0, the sandbox never imports the engine: every number it draws comes from `simulation.readings`, and every edit is one of the Scene's public calls (`tests/test_architecture.py`, `tests/test_viz_plane.py`).
 
@@ -395,6 +508,13 @@ Every assumption is stated in code, beside the code that enforces it and the tes
 | **A1.17** | An event's window holds every axis | The state window of an event holds each axis of position and velocity over the event's proven time window: each axis's hull of its recorded ranges, the position's widened by that axis's own bulge between boundaries, |a_i|*dt**2/8. | `simulation.scene.Scene._state_windows` |
 | **A1.18** | A vector reads axis by axis | Whatever leaves the simulation gives a vector component by component, each with its own range, and its length besides; a run records and writes out a column per axis. | `simulation.readings.figure`, `simulation.readings.history_csv`, `simulation.scene.Trace` |
 | **A1.19** | Relative motion is read from the engine | One body's motion seen from another is the engine's Galilean subtraction of their velocities and positions (A1.13), read by the simulation, and worked out by the engine alone; a line scene, Tier 0's, has none. | `simulation.readings.relative` |
+| **A1.20** | A path is prescribed in closed form | r(t), v = dr/dt and a = dv/dt are closed forms, each derivative worked by hand, each value with a proven range; nothing causes the motion. | `tier1_vectors.curvilinear.Path.state` |
+| **A1.21** | The tangent needs a moving body | T = (1/v) v exists where the speed's range lies wholly above zero; at a stop, T, N and ρ are refused. | `tier1_vectors.curvilinear.intrinsic` |
+| **A1.22** | The normal needs a turning path | N, ρ and the centre of curvature exist where the normal part lies wholly above zero; else N has no direction and ρ is unbounded (infinite at an inflection), and the curvature is reported alone. | `tier1_vectors.curvilinear.intrinsic` |
+| **A1.23** | The polar split is taken in a plane, away from the pole | a_r and a_θ about a pole in two axes, the distance from the pole wholly above zero. | `tier1_vectors.curvilinear.polar_split` |
+| **A1.24** | Finite differences declare their truncation | Central differences widened by M₃h²/6 and M₄h²/12 on each axis; rounding counted by the quantities. | `tier1_vectors.curvilinear.sampled_velocity`, `sampled_acceleration` |
+| **A1.25** | A prescribed path is read at the scene's clock | The engine's closed form at the scene's time, no integrator and no declared error; the readings split its acceleration. | `simulation.prescribed.PrescribedMixin.add_path`, `rows` (simulation) |
+| **A1.26** | A vector's length is Euclid's norm | Every length the scene reads of a vector, a speed, a force's size, the kinetic energy ½ m \|v\|², is Euclid's, √(v · v): the norm that comes from the dot product, and the one a rotation leaves unchanged. Distances between places are A1.3's metric, a rule of its own. A bend may change the norm to manhattan or chebyshev (the max norm), at any moment (A0.43). | `simulation.scene.Scene.set_norm`, `simulation.bends._norm_admits`, `simulation.readings.figure`, `tier3_energy.energy.kinetic` |
 
 ### Measured and logged
 
@@ -425,12 +545,13 @@ Cost on this machine: a step of a two-axis particle about 26 µs and of a three-
 
 ### Deliberately left out
 
-Every scenario in Tier 1's scope has a preset (the table under *The simulation*). Four that are near it still cannot be presets, each for a stated reason: a ball stopped by a wall or the ground, uniform circular motion, the closest approach of two bodies in general, and aiming a launch of given speed at a given point. Each appears below.
+Every scenario in Tier 1's scope has a preset (the table under *The simulation*). Three that are near it still cannot be presets, each for a stated reason: a ball stopped by a wall or the ground, the closest approach of two bodies in general, and aiming a launch of given speed at a given point. Uniform circular motion, once on this list, entered with re-opening 9. Each appears below.
 
 - Dot and cross products, normalize, the angle between two vectors (A1.6): Tier 3 (work) and Tier 6 (torque) bring the first two, each as a logged re-opening of Tier 1.
 - Mass, force, and anything that says why an acceleration has its value: Tier 2. The trigger to leave is exactly this. Galileo's chords take the acceleration along each chord as given for this reason.
 - A ground, a floor, a wall: collisions are Tier 7's. Bodies pass through y = 0. So no preset can stop a body at a wall or the ground: *Thrown at a wall* notices the wall, and the ball would fly on through it.
-- Uniform circular motion (MIT 8.01, Lecture 5). Its acceleration turns with the body at every moment, which a given acceleration, constant through each step, cannot follow. The spec's Tier 1 scope does not include it, so it has no preset.
+- A body without a mass moved by a turning acceleration. Uniform circular motion and every other curve are prescribed paths (Section 5, re-opening 9), placed at the scene's clock by their closed form; a body without a mass still takes one given acceleration a step, so it cannot be made to follow a circle.
+- Torsion and the binormal of a curve in space, and arc length as the path's parameter: no scenario needs them yet. A path in three axes is split along T and N and its curvature is unsigned.
 - The closest approach of two bodies, in general. It comes when their relative velocity is square to the line between them, a dot product (Tier 3). *Ships passing* shows the one case Tier 1 can answer, a relative velocity along an axis, and its explainer shows a case it cannot.
 - Rotation and orientation of a body: Tier 6.
 - Inverse trigonometry: no reading says "the rain slants at 36.87°", because nothing needs an angle out of a vector yet. For the same reason no preset aims: the angle that sends a ball of a given speed to a given point is an inverse tangent.
@@ -463,6 +584,8 @@ Every scenario in Tier 1's scope has a preset (the table under *The simulation*)
 | The principle of relativity | a steady frame's experiments are the ground's | `CATCH_ON_A_TRAIN`, `FIRED_BACKWARDS_FROM_A_TRAIN`, `BALL_FROM_A_MOVING_CART` (presets) |
 | An accelerating frame | a body left alone seems pushed | `ONE_BALL_TWO_TRAINS`, `MONKEY_AND_HUNTER` (presets) |
 | A watch along an axis | a component reaching a value, or two bodies level along an axis (A1.15) | `Scene.watch_position`, `watch_velocity`, `watch_meeting` with `axis` (simulation) |
+| Curvilinear motion | a = (dv/dt) T + (v²/ρ) N; a_r = r̈ − rθ̇², a_θ = rθ̈ + 2ṙθ̇ (A1.20 to A1.23) | `tier1_vectors.curvilinear.Path`, `intrinsic`, `polar_split` (engine); `Scene.add_path` (simulation, A1.25); the Show menu's Paths switches (sandbox) |
+| Central differences | v and a from three samples, truncation M₃h²/6 and M₄h²/12 declared (A1.24) | `tier1_vectors.curvilinear.sampled_velocity`, `sampled_acceleration` (engine) |
 | Telemetry | every quantity a body reports, from a registry that only grows (A1.12) | `tier1_vectors.telemetry.TelemetryRegistry` (engine) |
 
 ### Literature
@@ -470,6 +593,10 @@ Every scenario in Tier 1's scope has a preset (the table under *The simulation*)
 - MIT 8.01 *Physics I: Classical Mechanics*, Fall 1999, Walter Lewin. Lecture 3, "Vectors" (its recording is titled "Vectors - Dot Products - Cross Products - 3D Kinematics"): vectors by components, and the dot and cross products, shown there and deliberately not built here (A1.6). Lecture 4, "The Motion of Projectiles" (its recording, "3D Kinematics - Free Falling Reference Frames"): the independence of the horizontal and vertical motions, the range, and the monkey and the hunter, shown in the lecture hall. The course's OpenCourseWare pages are archived as listed in `tier0.md`; the recordings are at archive.org/details/MIT8.01F99.
 - Galileo Galilei, *Discourses and Mathematical Demonstrations Relating to Two New Sciences* (1638), translated by Henry Crew and Alfonso de Salvio (Macmillan, 1914). Third Day, "Naturally Accelerated Motion": the single assumption for inclined planes, that a body reaches equal speeds down planes of equal height (p. 169), and Theorem VI, Proposition VI, that the times of descent along all chords from the top of a vertical circle are equal (pp. 188–189). Fourth Day, "The Motion of Projectiles": Theorem I, Proposition I, the semi-parabola (p. 245). The Corollary to Proposition VII, that the range is largest at an elevation of 45°, and Proposition VIII, that elevations exceeding and falling short of 45° by equal amounts reach equal ranges (pp. 275–276). The pages were checked against the 1914 edition's scan (archive.org, dialoguesconcern00galiuoft) and the transcription at galileoandeinstein.phys.virginia.edu.
 - Galileo Galilei, *Dialogue Concerning the Two Chief World Systems* (1632), Second Day: Salviati's ship's cabin, where motion shared with the ship is not seen aboard it, and the stone let fall from a moving ship's mast, which lands at its foot. This is Galilean relative motion.
+- MIT 8.01 Fall 1999 (Lewin), Lecture 5, "Circular Motion" (its recording, "Circular Motion - Centripetal Acceleration - Moving Reference Frames"): uniform circular motion, a = v²/r, and the tangential and centripetal parts of the acceleration on a curve. Section 5's lesson and its eight presets.
+- Christiaan Huygens, *De vi centrifuga* (written 1659; published in *Opuscula postuma*, Leiden, 1703), Propositions I to V, and *Horologium oscillatorium* (Paris, 1673), Part III, on evolutes and the radius of curvature; both in *Œuvres complètes*, vols. XVI and XVIII (Société hollandaise des sciences). The propositions are given in translation and paraphrase.
+- Isaac Newton, *Philosophiæ Naturalis Principia Mathematica* (1687), Book I, Section II, Propositions 1 to 4 (the polygon argument, equal areas, and centripetal forces on circles, with Corollary 6 to Prop. 4), and Book III, Proposition 4 (the Moon's fall); translated by I. B. Cohen and A. Whitman (University of California Press, 1999).
+- J. L. Simon, P. Bretagnon, J. Chapront, M. Chapront-Touzé, G. Francou and J. Laskar, "Numerical expressions for precession formulae and mean elements for the Moon and the planets", *Astronomy and Astrophysics* 282, 663–683 (1994): the Moon's mean motion in longitude, from which the sidereal month of MOON_CENTRIPETAL, 27.321661 d, follows (not checked against the printed paper). The distance, 384 399 km, is the semi-major axis as standard references quote it; it is untraced to a primary source here and given without an uncertainty: a stated value (docs/DATA.md).
 - Daniel Shiffman, *The Nature of Code* (2024 edition), Chapter 1, "Vectors": the same incremental build of a vector type, in JavaScript (natureofcode.com).
 - MIT 18.03 *Differential Equations*, Spring 2010, Arthur Mattuck, Lecture 2, "Euler's Numerical Method for y'=f(x,y)": forward Euler, now applied to each axis.
 - Brook Taylor, *Methodus Incrementorum* (1715), and Joseph-Louis Lagrange, *Théorie des fonctions analytiques* (1797): the series and the remainder bound behind A1.8's sines and cosines. The Lagrange form is in MIT 18.01 *Single Variable Calculus*, Fall 2006, David Jerison, Lecture 38, "Taylor's Series" (ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-38-taylors-series/; recorded in 2007, its notes numbered lecture 37).
@@ -486,3 +613,7 @@ Tier 1 is closed. Each change made to it since is logged here, in a commit of it
 6. **The metric measures space; spacetime's interval is Tier 13b's (2026-10-06, when Tier 13b opened).** The overview's plan put Minkowski's product in `metric.py` as a fourth metric. Two facts of the code move it to Tier 13b's `spacetime.py` (CLAUDE.md, rule 8). A `Metric` holds a norm: its `length` is at least zero, and its `direction` divides by that length, as Tier 5's force formulation does. The interval of two events joined by light is zero, and of two joined by a clock below zero, so no `Metric` can hold it, and a scene that chose it as its metric of space would divide by zero in its first force. The code of `metric.py` is unchanged. A1.3 now says that a metric measures space within one frame, at one moment of it, and that the interval every frame agrees on is Tier 13b's (A13.2).
 7. **Angles reduced by whole turns (2026-10-06, when Tier 9 opened).** An oscillator's phase ωt passes Tier 1's 8 rad within a second at ω = 10 rad/s, and the series refuse it (A1.9). Tier 6 had written `reduced(angle)` for a body's orientation, θ − 2πk with k the nearest whole number of turns, 2π's range counted k times; reduction by whole turns is Tier 1's mathematics, so it moves to `engine/tier1_vectors/angles.py`, and Tier 6 imports it from there (Tier 7 still imports it through Tier 6). The series still refuse an angle beyond 8 rad: a caller reduces first. A test takes cos 10 through two turns, 10 − 4π = −2.56637 rad, and sin 1000 through 159, each range holding the exact value.
 8. **The cross product in space (2026-10-06, when Tier 11a opened).** The Lorentz force on a moving charge is q v × B, and a charge gyrating in a coil's field, a helix along a bottle's axis, a compass needle under a wire all leave the plane. `Vector.cross` of two vectors in space gives the vector (a_y b_z − a_z b_y, a_z b_x − a_x b_z, a_x b_y − a_y b_x): at right angles to both, its size the area of the parallelogram they span, its sense by the right-hand rule, x̂ × ŷ = ẑ. Each product's and each difference's rounding is counted (A0.8). The flat product, a_x b_y − a_y b_x, is the third component of the product in space of the same two vectors set in the plane z = 0, so Tier 6's torque is unchanged. A test of two hundred random pairs holds the exact answer in every range, and the product dotted with either factor agrees with zero. A1.6 now names the product in space.
+9. **Curvilinear motion (2026-10-07, the owner's note: "circular motion, and curvilinear motion, with the general equation in terms of normal and tangential acceleration; after vector introduction and before forces").** A stone on a 2 m circle at a steady 6 m/s accelerates at 18 m/s² toward the centre, and that acceleration turns with it; a given acceleration, constant through a step, cannot follow it, and Section 6 named this edge "no turning acceleration". `engine/tier1_vectors/curvilinear.py` adds paths prescribed in closed form, r(t) with v and a as exact derivatives (A1.20); the intrinsic split a = (dv/dt) T + (v²/ρ) N with the unit tangent, the unit normal, the curvature and the centre of curvature, refused at a stop (A1.21) and, for N and ρ, where the path does not surely turn (A1.22); the polar split a_r = r̈ − rθ̇², a_θ = rθ̈ + 2ṙθ̇ in a plane away from the pole (A1.23); and central differences from sampled places with their truncation declared (A1.24). The split uses the dot and the cross products Tier 1 already holds; `tests/test_architecture.py` records both names for the new file (`REOPENED`). The unit tangent is (1/|v|) v, a scalar times a vector, and `Vector` gains no normalize method, so A1.6 stands. `Scene.add_path` places a body on a path at the scene's clock (A1.25). Section 5, its eight presets, the sandbox's Paths switches and the guide page *Curvature and the Moving Frame* came with it. Uniform circular motion, once under *Deliberately left out*, is now a preset; what stays out is a body without a mass made to follow a circle by a given acceleration.
+10. **The norm of a vector's length, a choice apart from the metric (2026-10-07, the owner's notes on the simulation).** Re-opening 3 made the metric of space a choice: how far apart two places are, which every field and every collision reads. Every other length the scene read, a speed, a force's size in the inspector, the kinetic energy, was still Euclid's, by `Vector.magnitude` and `v · v`, with no rule named for it. The owner asked for the norm as a choice of its own. A1.26 names it: a vector's length is Euclid's norm, √(v · v), in our universe, and a bend may make it manhattan, |v|₁ = Σ |vᵢ|, or the max norm, |v|∞ = max |vᵢ|, at any moment, from the same `Metric` objects re-opening 3 built. It is an assumption of its own, apart from A1.3's one parameter, for two reasons in the code. A bend changes one rule by one parameter (docs/UNIVERSES.md). And the two rules act on different things: the metric changes every force a distance makes, so it is chosen before a run, while the norm changes no force and no motion, since every force and every step is built from components and the dot product, which stay Euclid's; it changes only what a length reads, so it may change mid-run, live in the sandbox. The preset that runs the bend, Speeds by the Manhattan norm, stands under Tier 5, since its turning body needs gravitation. Each check of a vector's length now reads the scene's norm on the line that cites A1.26: `readings.figure` gives every vector's length by it, the snapshot's speed and kinetic energy follow it, and Tier 3's `kinetic(mass, v, norm)` takes it as an argument whose default is ours, K = ½ m v · v with no root taken. A collision's e = 1 is checked by the normal velocity reversed, since ½ m |v|² by another norm is not kept by an elastic collision. The parts whose speeds are Euclid's by their physics, the contacts of rigid and static bodies, a charge's speed over c, Einstein's mechanics and the systems, refuse a bent norm, both ways. The bound on a planet's turning left out, 2 Ω |v|, keeps Euclid's |v|, since it bounds a cross product, and its line says so. With the norm bent, energy is withdrawn wherever a velocity can turn: the derivation is below, and the preset MANHATTAN_SPEEDS runs it.
+
+    The work-energy theorem holds for one norm only. With m dv/dt = F, d(½ m v · v)/dt = m v · dv/dt = F · v, the power, so ½ m v · v changes by the work done. For the Manhattan norm, d(½ m |v|₁²)/dt = m |v|₁ Σ sgn(vᵢ) dvᵢ/dt, which is F · v for every force only when v lies along an axis. A body on a circular orbit at speed v, F · v = 0, reads ½ m v² heading along an axis and ½ m (√2 v)² = m v² heading between two: its kinetic energy doubles with no work done. Only a norm that comes from an inner product, |v|² = v · v, makes the theorem hold for every direction, and of the norms in the plane only Euclid's, up to a constant factor, is left unchanged by every rotation.

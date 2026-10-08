@@ -7,7 +7,7 @@ Derivation: docs/tier_notes/tier6.md, "The moment of inertia" and the section af
 """
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, SECOND, require
-from engine.tier2_dynamics.closed_form import checked_mass, checked_vector
+from engine.tier2_dynamics.closed_form import POSITIVE, checked_mass, checked_vector
 from engine.tier2_dynamics.units import NEWTON
 from engine.tier6_rotation.units import (
     KILOGRAM_METRE_SQUARED,
@@ -44,7 +44,7 @@ def checked_inertia(inertia):
     return inertia
 
 
-def parallel_axis(inertia_about_centre, mass, distance):
+def parallel_axis(inertia_about_centre, mass, distance, signs=POSITIVE):
     """The moment of inertia about an axis parallel to one through the centre of mass (A6.2).
 
         I_d = I + m d²
@@ -52,7 +52,8 @@ def parallel_axis(inertia_about_centre, mass, distance):
     distance: d, between the two axes
     """
     require(distance, METRE, "a distance between axes")
-    return checked_inertia(inertia_about_centre) + checked_mass(mass) * distance * distance
+    mass = checked_mass(mass, signs)  # A2.2, as the universe has it
+    return checked_inertia(inertia_about_centre) + mass * distance * distance
 
 
 def orientation_at(theta0, omega0, alpha, t):
