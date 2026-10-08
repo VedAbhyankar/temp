@@ -82,7 +82,19 @@ Start every disc at one speed. Each meeting keeps momentum and energy, and share
 
 in a plane. As N grows this tends to Maxwell and Boltzmann's 1 − e^(−m V²/2kT). [One speed becomes a spread of speeds](preset:MAXWELL_BOLTZMANN_FROM_ONE_SPEED) starts 400 discs at 337.198 m/s. By 0.3 ns, 20 meetings per disc, 2000 speeds from snapshots 48 ps apart give χ² = 22.98 at 20 degrees of freedom against the shell and 22.72 against Maxwell and Boltzmann: both agree, below the 42.08 that marks 3σ (A12.7, A12.8).
 
-Miller and Kusch measured the speeds of thallium atoms leaving an oven through a narrow aperture, behind a selector of helical slots, and found "very good" agreement with a Maxwellian oven (R. C. Miller and P. Kusch, *Phys. Rev.* 99, 1314 (1955)). The atoms through the aperture carry the flux, weighted by v, and those through the selector a further factor v, so in space their density goes as v⁴ e^(−m v²/2kT), with its peak at √(4kT/m). [Atoms leaving an oven through a hole](preset:MILLER_KUSCH_BEAM) runs 400 thallium atoms between walls at 870 K with an opening 8 nm square, narrower than the 40 nm free path: by 2 ns the 283 atoms that left agree with the flux, v³ e^(−m v²/2kT) (χ² = 9.96 at 10 degrees), and disagree with the spread inside (χ² = 52.09). Miller and Kusch's data points are still to be read from the paper, so no comparison with them is drawn here.
+Miller and Kusch measured the speeds of thallium atoms leaving an oven through a narrow aperture, behind a selector of helical slots, and found "very good" agreement with a Maxwellian oven (R. C. Miller and P. Kusch, *Phys. Rev.* 99, 1314 (1955)). The atoms through the aperture carry the flux, weighted by v, and those through the selector a further factor v, so in space their density goes as v⁴ e^(−m v²/2kT), with its peak at √(4kT/m). [Atoms leaving an oven through a hole](preset:MILLER_KUSCH_BEAM) runs 400 thallium atoms between walls at 870 K with an opening 8 nm square, narrower than the 40 nm free path: by 2 ns the 283 atoms that left agree with the flux, v³ e^(−m v²/2kT) (χ² = 9.96 at 10 degrees), and disagree with the spread inside (χ² = 52.09). The next section sets the beam beside Miller and Kusch's measured points.
+
+### Miller and Kusch's beam, 1955
+
+The figure of 1955 shows the intensity of a thallium beam against speed behind the selector, two runs, 97 and 99, against a reduced velocity V whose maximum sits at 1.0, read here as the speed in units of the speed of the intensity maximum (the paper's definition is unread), and the intensity scaled to 20 at V = 1. The paper (R. C. Miller and P. Kusch, *Phys. Rev.* 99, 1314 (1955)) could not be read; the points are digitised from a scan of its figure in a secondary source (P. J. Llanos, J. K. Miller and G. R. Hintz, arXiv:1312.0166, Figure 6, top): 24 circles for run 99 and 27 triangles for run 97, read at the pixels of the scan with the axes calibrated on the printed grid. The reading error is a stated maximum, 0.010 in V and 0.10 in intensity (3 pixels), so σ = a/√3. The copy read has no error bars; the sigma of each point is the scatter of the 51 about a smooth curve (a polynomial of degree 6 in V − 1, s = 0.198 with 44 degrees of freedom) with the reading error added in quadrature, from 0.21 to 0.32. A sigma found from scatter tests no model fitted to the same points; the smooth curve is no theory of the beam, so the beam's curves can be tested against it (docs/DATA.md, rule 3). The oven temperatures, the slit and rotor dimensions and the paper's own error bars are unread and left out (docs/sources/TO_READ.md); the figures of 870 K and 944 K the plan carried are unverified.
+
+The selector passes a window of speeds that widens as the speed it selects, a constant fractional resolution (A12.39). The atoms through a slit narrower than the free path carry the flux, v³ e^(−m v²/2kT); the selector adds a factor of v. In units of the maximum the temperature leaves the formula, and the curve behind the selector is
+
+  I(V) = 20 V⁴ e^(2(1 − V²)),
+
+against 20 V³ e^(3(1 − V²)/2) for the flux alone (A12.40). The two scales are read from the figure: putting each curve's peak at V = 1 fixes its oven temperature from the data, so the comparison tests the shape alone and the oven's temperature is untested. `distributions.effusion_density` is the density of speeds, the derivative of `effusion`'s cumulative, with the selector's factor as an option, and `distributions.knudsen` refuses a slit as wide as the free path. [Thallium atoms through a slit, beside Miller and Kusch](preset:MILLER_KUSCH_1955) runs 400 thallium atoms at 870 K (chosen) with a slit 4 nm wide in a free path of 38.1 nm: by 2 ns the 271 atoms that left agree with the flux (χ² = 21.29 at 10 degrees of freedom) and disagree with the spread inside (χ² = 76.09). Set beside seven points of run 99, the v⁴ curve lies within 2.03 standard uncertainties of each, at V = 0.484 to 1.781; the v³ curve is beyond 5σ at five of them, 8.38σ at V = 0.484. Over all 51 points none lies beyond 3σ of the v⁴ curve (rms difference 0.30, 1.5% of the maximum); 35 lie beyond 3σ of v³ (rms 1.52).
+
+The agreement is close and not exact. Averaged over the 20 points below V = 0.9 the data lie 0.26 under the v⁴ curve, and over the 21 above V = 1.2, 0.27 over it. Miller and Kusch say as much of their own figure, in the words the secondary source quotes: "the largest discrepancies occur on the high velocity side of the maximum, where there is a small excess of atoms in the experimental distribution. It should be noted that the experimental points could be plotted with the high velocity side matched to the theoretical curve. The intensities at the maximum velocity would no longer coincide and the experimental distribution would then appear to be deficient of atoms on the low velocity side." The abstract adds that the agreement with a Maxwellian oven and an ideal aperture is "very good". No source read attributes a deviation to collisions near the slit, and the paper's own account of the cause of the departure is unread (docs/sources/TO_READ.md); the run here has an ideal slit and none of it. The selector's factor of v is the assumption the data test: with it the shape holds to 1.5% of the maximum, without it the shape fails at 5σ.
 
 ## Engines
 
@@ -337,6 +349,56 @@ The count. Perrin's own N from 1500 displacements of his most uniform grains, se
 
 [Grains no molecule kicks](preset:GRAINS_NO_MOLECULE_KICKS) bends A12.90: the liquid's molecules pass through each grain, so no kick and no drag. Each grain keeps the velocity it was drawn with at 293.15 K, √(kT/m) = 4.04 mm/s an axis for m = 2.485 × 10⁻¹⁶ kg, and flies 12 cm an axis in 30 s; the mean square grows as t², nine times over in three intervals. Read by Einstein's relation, the run's ⟨x²⟩ of 1.58 × 10¹⁰ µm² counts 1.3 × 10¹⁵ atoms in a mole. Perrin's slow wandering of a few micrometres is the signature of a liquid made of molecules.
 
+### Einstein's relation in the gas
+
+Perrin's grains walk in the scene by a drawn Gaussian step, with D = k T/(6π η a) put in. That tests the walk, and Perrin's numbers test the formula, but nothing in those runs measures the wandering and the drag apart. The hard-disc gas can. A heavy disc among light ones is kicked by every light disc that meets it, and the same meetings drag it when it moves. Einstein's relation says the two are one:
+
+  D = μ k T,
+
+with D the diffusion constant of the disc's wandering and μ = v_drift/F its mobility, the steady drift a small force F gives it. In the language above, μ = 1/ζ.
+
+Einstein's argument, put above for a grain in a liquid, holds for any body in any medium in equilibrium: a field's drift μ F n must cancel the diffusion −D dn/dx where n ∝ e^(F x/kT), so D = μ k T. A stronger form follows from Newton's laws for the whole gas, without a field. Write v(t) for the heavy disc's velocity along one axis and C(s) = ⟨v(t) v(t + s)⟩ for its correlation in equilibrium. The displacement Δx(t) = ∫₀ᵗ v dt′ has
+
+  ⟨Δx²(t)⟩ = ∫₀ᵗ∫₀ᵗ C(t₂ − t₁) dt₁ dt₂ = 2 ∫₀ᵗ (t − s) C(s) ds.
+
+Switch on a small force F along x at t = 0. To first order in F the change in any average is set by the correlation of the quantity with the work F Δx the force does (Kubo's linear response): the mean velocity is ⟨v(t)⟩_F = (F/kT) ∫₀ᵗ C(s) ds, and once more integrated,
+
+  ⟨Δx(t)⟩_F = (F/kT) ∫₀ᵗ (t − s) C(s) ds = F ⟨Δx²(t)⟩/(2 k T).
+
+The mean drift under the force is the mean squared wandering without it, times F/(2kT), at every moment, in a box with walls as well as in an open gas. Once t is long beside the disc's memory, C has died away, ⟨Δx²⟩ grows as 2 D t with D = ∫₀^∞ C(s) ds, and ⟨Δx⟩_F as μ F t with μ = D/kT. The run reads both as slopes over one window, so their ratio is k T over any window; the window from 20 ps to 60 ps lies past the disc's memory, so the slopes are D and μ themselves (A12.102). The relation is exact for a small force; the force's own share is of second order, and the drag's rise below gives its size here.
+
+#### A steady force in an event-driven gas
+
+Between events every disc flies straight; a steady force would bend the heavy disc's path into a parabola, and the meeting times would need a quartic's roots. The scene gives the force instead as an impulse F Δ at the middle of each step Δ, a velocity change F Δ/M at once (A12.101). For a free flight from rest the train gives, after k steps, the impulses at (j − ½) Δ for j = 1 … k,
+
+  x(kΔ) = Σⱼ (F Δ/M)(k − j + ½) Δ = (F Δ²/M)(k²/2) = F t²/(2M),  t = kΔ,
+
+the steady force's displacement exactly at every whole step (the test checks it to 10⁻¹², in ranges and in binary64). Among collisions the train is the midpoint rule applied to the response ∫ χ(t − s) F ds, whose error is of order (Δ/τ)²/24 of the drift, τ the disc's memory: with Δ = 1 ps and τ ≈ 7 ps, below 10⁻³.
+
+#### Epstein's drag in a plane
+
+In a dilute gas each light molecule meets the slow heavy disc once and leaves as from a mirror. In the disc's frame the gas streams past at −V, its velocities a Maxwellian of spread s = √(kT/m) along each axis. A molecule arriving at the rim, where the outward normal is n̂, with normal speed w = u·n̂ < 0, gives the disc 2 m w n̂, and such molecules arrive at n |w| g(w) dw per unit of rim, g the Maxwellian along n̂ shifted by −V·n̂. The force on the disc of contact radius a = R + r is
+
+  F = −2 m n ∮ n̂ I(V·n̂) a dθ,  I(c) = ∫ over w < 0 of w² g(w; −c) dw.
+
+With u = w + c a standard Gaussian (s = 1), I(c) = ∫ over u < c of (u − c)² φ(u) du, so I′ = 2φ(c) + 2cΦ(c), I″ = 2Φ(c), I‴ = 2φ(c), and at c = 0
+
+  I(c) = ½ + 2φ(0) c + ½ c² + ⅓ φ(0) c³ − (1/60) φ(0) c⁵ + …,  φ(0) = 1/√(2π).
+
+The even terms give a force even in n̂, which the rim's integral cancels. The linear term, 2φ(0) s V·n̂ in units of s, with ∮ n̂ (V·n̂) dθ = π V, gives F = −2 m n a · 2φ(0) s · π V = −2√(2π) m n a s V, that is
+
+  ζ = 2 √(2π) n a √(m k T)  (a plane; A12.104).
+
+In space the same count gives Epstein's (4π/3) n m ⟨v⟩ a² (Epstein 1924). The cubic term, with ∮ cos⁴θ dθ = 3π/4, adds a share V²/(8 s²) to the drag at speed V, and the next −V⁴/(192 s⁴): the mobility read at a drift V is low by that share (`kinetic.drag_rise`, checked against the rim's integral by quadrature). The formula assumes each meeting is the molecule's first with the disc, uncorrelated with the gas's other molecules: a free path long beside a (the Knudsen number λ/a large), a thin gas, and a disc much heavier than a molecule. None holds exactly here, so Epstein's ζ is an estimate, and the run reads how far off it is.
+
+#### In the run
+
+[Einstein's relation: the wandering and the drift](preset:EINSTEINS_RELATION) puts a disc of ten argon masses and radius 0.85 nm among 521 argon-like discs of radius 0.17 nm in a box 24 nm by 19.7 nm (packing 0.100) at 273.15 K, k T = 3.7712 × 10⁻²¹ J. By hand, with a = 1.02 nm and n = 1.10195 × 10¹⁸ m⁻², Epstein's ζ = 8.912 × 10⁻¹⁴ kg/s, D = 4.231 × 10⁻⁸ m²/s and a memory M/ζ = 7.44 ps; at 6 pN the drift is 67.3 m/s, and the drag's rise there V²/(8s²) = 0.0099. In 120 pairs of runs, each sampled every picosecond for 60 ps after 10 ps of settling, the run reads D = 5.189 ± 0.39 × 10⁻⁸ m²/s and μ = 1.2997 ± 0.078 × 10¹³ s/kg over the window from 20 ps to 60 ps, so
+
+  D/(μ k T) = 1.059 ± 0.099,
+
+0.59 standard errors from 1: agrees. The sigma is statistical, the jackknife over the pairs. The drag, 1/μ = 7.69 ± 0.46 × 10⁻¹⁴ kg/s, is 0.863 of Epstein's, 2.6 standard errors below it: the light discs' free path, 0.944 nm, is no longer than a, a light disc that has met the heavy one meets it again, and the heavy disc is ten masses, so the estimate misses by about 14 percent, while the relation holds within its 10 percent. Of the three, the mass ratio alone has a closed form: in the first Chapman–Enskog approximation the reduced mass mM/(m + M) takes the place of m, which lowers ζ by √(M/(M + m)) = 0.953; the rest, a measured drag 0.905 of that, 1.7 standard errors below it, is left to the recollisions and the gas's density, an open finding (A12.104). The heavy disc started about 3.6 of its 60 ps spreads from every wall, and met none in any run (A12.102). Einstein's own comparison, with Stokes's drag in water, is the subject of the presets above, against Perrin's measurements; here the relation is tested by itself, with nothing put in but Newton's laws and the meetings of hard discs.
+
 ## Transport: what molecules carry
 
 ### The question
@@ -385,6 +447,63 @@ Maxwell's twelve decrements (Table IV), each the observed over the calculated le
 Maxwell also heated his air from 51 °F to 185 °F, a ratio of absolute temperatures of 1.2605, and read a ratio of viscosities of 1.2624, which he took as η ∝ T. Hard bodies give η ∝ √T, a ratio of 1.1227. Modern measurements of air lie between, near T^0.7: molecules soften as they hit harder. Maxwell printed no uncertainty for this ratio, so it stands as a statement, undecided (`stated`).
 
 What the scene leaves out: a viscosity measured in a run, which needs walls that move along themselves; and a diffusion constant measured in a run, which needs a box many free paths wide. Both are given by the theory beside the one measured coefficient.
+
+## A piston and the speed of sound
+
+### The question
+
+In 1687 Newton computed the speed of sound from the weight of air and the push of the barometer, and found 979 feet a second. Gunners timing the flash and the boom of a cannon found about 1142. For 129 years the gap of 17 percent stood. A gas of molecules answers it, and the answer runs through a piston: the work a moving wall does on a gas, and how fast the news of the push crosses it.
+
+### A piston in the gas of discs
+
+A disc that meets a wall moving at u along its normal n leaves as from a moving mirror, v' = v + 2(u − v·n)n. Its kinetic energy changes by ½m(v'² − v²), and that change is the wall's work on it. Booked rebound by rebound, the gas's energy rises by the work, dU = W, the first law with no heat; in [A piston slow and slammed](preset:PISTON_SLOW_AND_SLAMMED) a dense gas took W = 6.715517398 × 10⁻¹⁹ J and gained the same to a rounding bound of 2.6 × 10⁻³⁰ J (A12.94). The wall moves on a path fixed in advance, inside the box, and packs the gas at most to the fluid's end, a packing of 0.69 for discs (A12.94).
+
+### The adiabat of hard bodies
+
+Hard bodies hold no potential energy: two discs either overlap, which is forbidden, or do not touch. So the energy is all kinetic, U = (d/2)NkT, and the partition function splits into the momenta's part, which grows as T^(dN/2), and a configuration integral Q(V) that holds no T. The entropy is then S = (d/2)Nk ln T + k ln Q(V) + constant (A12.95). A slow compression with no heat keeps S, and since dU = −P dV with P = NkTZ/V,
+
+(d/2) d ln T = −Z d ln V.
+
+For points Z = 1, and T V^(2/d) is constant: P V^γ is constant with γ = (d + 2)/d, 2 in a plane and 5/3 in space, the ratio of the heats c_p/c_v of a monatomic ideal gas. For discs, with the packing η ∝ 1/V, the integral is ln(T₁/T₀) = (2/d)[ln(η₁/η₀) + F(η₁) − F(η₀)], F(η) = ∫₀^η (Z − 1)/η' dη'. Henderson's (Z − 1)/η = (2 − 7η/8)/(1 − η)² splits as (9/8)/(1 − η)² + (7/8)/(1 − η), so F = 9/(8(1 − η)) − (7/8) ln(1 − η) − 9/8; for Carnahan and Starling's spheres F = (4η − 3η²)/(1 − η)². In a box of 100 discs the walls thin the gas beside them (A12.35), and the adiabat is integrated by Simpson's rule with that thinning and without it; the two bound the estimate. A compression that ends at T where the adiabat ends at T_ad has produced the entropy ΔS = (d/2)Nk ln(T/T_ad).
+
+The dense gases of the preset are halved in area from a packing of 0.1082 to 0.2248. Points would end at 567.36 K; discs at 745.88 K with the walls' thinning and 775.26 K without. Four slow compressions, at 6 and 20 m/s, end at 748.64 to 772.46 K, inside that band, and their entropy produced, 0.4 to 3.5 k, is zero within the walls' estimate of ± 3.9 k and a scatter of 1.7 k between seeds. A dense gas ends 32 percent hotter than an ideal one: its discs' own size leaves less room, and it pushes back harder.
+
+### Slammed
+
+The piston at 400 m/s moves at 95 percent of the dense gas's sound speed at the start, 423 m/s by the formula below, and drives a front at 937 m/s, which heats the gas it crosses from 273 K to 804 K (A12.96). The gas ends at 1516.46 K, twice the adiabat's temperature, and has produced ΔS = 71.0 ± 3.9 k. Each disc the front crosses is thrown from rest to the piston's speed in a few meetings, and the front returns from the far wall to cross the gas again; those crossings are irreversible. The extra k × 756 K a disc holds is the work done on a gas that had no time to arrange itself.
+
+### Sound: Newton's stiffness and Laplace's
+
+A pulse runs at c with c² = ∂P/∂ρ, the gas's stiffness against squeezing. Newton took the stiffness at a fixed temperature, c_T² = P/ρ. Laplace (1816) took it with no heat in or out, because a squeeze passes too fast for its heat to leave: c² = γP/ρ. For hard discs, differentiating P = nkTZ(η) along the adiabat gives
+
+c² = (kT/m) [d(ηZ)/dη + 2Z²/d],
+
+and c_T² = (kT/m) d(ηZ)/dη. For points these are γkT/m and kT/m. For the channels of [Newton against Laplace](preset:NEWTON_AGAINST_LAPLACE), 264 discs of argon's mass at a packing of 0.0524 and 273.15 K, Z = 1.114, c = 375.46 m/s and c_T = 265.32 m/s.
+
+A piston at u = 100 m/s drives a front faster than c. Across a steady front mass, momentum and energy are kept (Rankine 1870, Hugoniot 1887): ρ₀s = ρ₁(s − u), P₁ = P₀ + ρ₀su, and the energy per mass rises by ½(P₀ + P₁)(1/ρ₀ − 1/ρ₁). With Henderson's Z the front runs at s = 467.93 m/s; with the temperature held in place of the energy, Newton's, at 326.43 m/s. The root is bracketed by [c, c + 4u] and bisected (A12.96). To first order s = c + βu/2, β = 1 + (ρ/c)∂c/∂ρ along the adiabat, (γ + 1)/2 for points.
+
+Twelve channels pushed at once, the far wall's pressure averaged, read the arrival of the step's middle by the impulse balance: a step from p₀ to p₂ at t* inside a window gives ∫(p − p₀)dt = (p₂ − p₀)(t_late − t*). Its standard error comes from leaving out each channel in turn (A12.97). The front ran at 452.7 ± 16.6 m/s: 0.9 σ beyond Laplace's range, agreeing; 7.6 σ beyond Newton's, disagreeing. Less the push's share, s − c = 92.4 m/s, the small pulse's speed is 360 ± 17 m/s, against c = 375.46 m/s.
+
+### Against the air and the argon of the laboratory
+
+Newton's own figures (air 1/870 of water, quicksilver 13⅔ times water, the barometer at 30 inches) give a uniform air H = 356 700 inches high, and his pendulum of two seconds a swing, 39⅕ inches long, gives g = π²L/s², so c_T = √(gH) = π√(HL)/s = 978.96 feet a second, his 979 (A12.98). The 1142 feet he quotes came to him with no uncertainty, so the comparison is undecided. Run with dry air at 0 °C, P/ρ = 101 325 Pa / 1.2929 kg/m³:
+
+| Theory | Prediction | Moll and van Beek, 1823, 332.05 ± 0.33 m/s | Hardy, Telfair and Pielemeier, 1942, 331.44 ± 0.05 m/s |
+|---|---|---|---|
+| Newton, γ = 1 | 279.95 m/s | 158 σ, disagrees | 1030 σ, disagrees |
+| Laplace 1816, γ = 1.4954 | 342.34 m/s | 31 σ, disagrees | 218 σ, disagrees |
+| Laplace, γ = 1.3748 (Gay-Lussac and Welter) | 328.24 m/s | 11.5 σ, disagrees | 64 σ, disagrees |
+| kinetic theory, γ = 7/5 | 331.24 ± 0.34 m/s | 2.5 σ, agrees | agrees |
+
+Moll and van Beek's σ is half the difference of their two nights, one degree of freedom. Laplace's idea was right in 1816 and his heats were wrong; the theory waited for γ = 7/5, which kinetic theory gives a diatomic molecule with five ways of holding energy (Boltzmann, 1876). The range of 0.1 percent on it is an estimate of what it leaves out: dry air's argon raises γ by 0.0015, oxygen's vibration lowers it by some 0.0006, and the gas's departure from ideal moves c² by about 10⁻³ (A12.98). In argon, Moldover's resonator measured 307.82491 ± 0.00023 m/s at 273.16 K and zero pressure; √(5kT/3m) gives 307.8251 m/s, 0.7 σ, and Newton's √(kT/m) misses by 3 × 10⁵ σ. Boltzmann's constant was fixed in 2019 from acoustic resonators of this kind, so the agreement to 1 part per million is partly by construction; γ = 5/3 against γ = 1 is decided outright.
+
+### Newton's universe in a narrow tube
+
+Newton's assumption comes true where the heat of a squeeze can leave in time. [Sound in a narrow tube](preset:SOUND_IN_A_NARROW_TUBE) gives the channels long walls held at 273.15 K (A12.17). Within the 130 ps the front takes, a disc crosses the 8 nm width about three times. The walls draw off 79 to 91 percent of the pistons' work, the books now dU = W + Q within 2.6 × 10⁻³¹ J, and the gases end at 297 to 331 K, against 510 to 543 K in the adiabatic channels. The front's speed, 401.6 ± 43.9 m/s, agrees with both theories at eight seeds: the smaller step leaves the arrival less certain. The heat decides what the speed cannot: the gas behind the push stays within 60 K of its start, the condition of Newton's sound. Kirchhoff (1868) found the same in air: the speed falls toward √(P/ρ) as a tube narrows to the depth √(2D/ω) that heat diffuses in a period, some 0.25 mm at 100 Hz.
+
+### A universe with no meetings has no sound
+
+[Sound where molecules never meet](preset:SOUND_WITHOUT_MEETINGS) bends A12.3. The piston's work still enters the gas, dU = W within 6 × 10⁻³³ J, and the discs it strikes still carry the push to the far wall, each at its own speed. In stretches of 30 ps the far wall's step reads 0.00, 0.00, 0.07, 0.31, 0.64, 0.55, 0.77, 1.13 of its rise; in our universe 0.01, −0.01, −0.03, 0.13, 0.72, 0.81, 1.02, 0.96. Without meetings the push arrives as a ramp spread over the discs' speeds; with them it arrives as a front. Rankine and Hugoniot need local equilibrium, which needs meetings, so they predict nothing for the free gas (A12.97). A speed of sound fixed by P and ρ is a work of the meetings.
 
 ## Fluctuations
 
@@ -512,6 +631,8 @@ Maxwell and Boltzmann's distribution is Newton's mechanics read statistically, a
 | A12.33 | The box the centres reach |
 | A12.34 | A hole in the box lets a disc out |
 | A12.35 | Discs crowd the walls of a dense gas |
+| A12.39 | An opening narrower than the free path samples the flux |
+| A12.40 | A figure of arbitrary scale is set beside a theory in its own units |
 | A12.71 | Quasi-static processes of an ideal gas: P V = N k T, U = (f/2) N k T, the first law along each leg |
 | A12.72 | A cycle closes; its efficiency is its net work over the heat taken in; a regenerator's heat is counted neither in nor out |
 | A12.73 | Molecules, a moving piston and a bath: v' = 2u − v at the piston, a velocity drawn at the bath, the books kept rebound by rebound |
@@ -535,6 +656,11 @@ Maxwell and Boltzmann's distribution is Newton's mechanics read statistically, a
 | A12.91 | Transport in a dilute gas of hard bodies, Chapman and Enskog's first approximation within 3 percent plus 6 times the packing |
 | A12.92 | Fourier's law read between a hot wall and a cold one, interior slabs only, Θ = ⅔ T^(3/2) fitted |
 | A12.93 | The count in part of a box wanders by the compressibility, N p (1 − p) S(0) |
+| A12.94 | A piston: a wall moving on a path fixed in advance, v' = v + 2(u − v·n)n, dU = W booked rebound by rebound |
+| A12.95 | The adiabat of hard bodies: (d/2) d ln T = −Z d ln V, T V^(2/d) fixed for points, the entropy produced (d/2)Nk ln(T/T_ad) |
+| A12.96 | A front driven by a piston crosses by Rankine and Hugoniot; Newton's front holds T |
+| A12.97 | A piston's readings: dU = W + Q, the adiabat read at rest, a front's arrival by the impulse balance and its profile |
+| A12.98 | Newton's and Laplace's sound run from the figures of their time and of ours |
 
 ### Concept to code
 
@@ -542,7 +668,7 @@ Maxwell and Boltzmann's distribution is Newton's mechanics read statistically, a
 |---|---|
 | a gas of hard discs or spheres, stepped event by event | `engine/tier12_thermodynamics/gas.py`: `Disc`, `HardDiscGas`; `meeting.py`, `heap.py`, `cells.py`, `walls.py` |
 | temperature and pressure | `engine/tier12_thermodynamics/diagnostics.py`: `temperature`, `pressure`, `virial_pressure`; `HardDiscGas.pressure`, `volume` |
-| the spread of speeds and the chi-squared test | `distributions.py`: `maxwell_boltzmann`, `shell_marginal`, `effusion`, `speed_test`; `statistics.py` |
+| the spread of speeds and the chi-squared test | `distributions.py`: `maxwell_boltzmann`, `shell_marginal`, `effusion`, `effusion_density`, `knudsen`, `speed_test`; `statistics.py` |
 | a gas in the scene, its readings | `simulation/gases.py`: `Scene.add_gas`, `set_gas_hole`; `simulation/gas_readings.py` |
 | Boyle's table | `simulation/datasets/thermal.py`: `THERMAL` |
 | a quasi-static leg | `engine/tier12_thermodynamics/cycles.py`: `isothermal`, `adiabatic`, `isochoric`, `isobaric` |
@@ -566,6 +692,9 @@ Maxwell and Boltzmann's distribution is Newton's mechanics read statistically, a
 | Maxwell's viscosity of air | `simulation/datasets/transport.py`: `TRANSPORT` |
 | S(0), the count in part of a box | `engine/tier12_thermodynamics/fluctuations.py`: `structure_factor`, `part_variance`; `gas_readings.half_count` |
 | universes bent: molecules that never meet, free erasure, grains unkicked | `simulation/thermal_bends.py`: A12.3, A12.83, A12.90 |
+| a piston, its work and the adiabat of hard bodies | `engine/tier12_thermodynamics/moving_wall.py`: `MovingWall`; `equations_of_state.py`: `adiabat_temperature`, `adiabat_in_box`, `hard_body_entropy_change`; `Scene.set_gas_piston` |
+| sound and a front driven by a piston | `equations_of_state.py`: `sound_speed`, `shock_speed`, `piston_front`; `simulation/piston_readings.py`: `piston`, `sound` |
+| Newton's and Laplace's sound against measurement | `simulation/datasets/sound_history.py`: `SOUND_HISTORY`; `simulation/datasets/sound.py`: `ARGON_SOUND`; `simulation/presets/tier12_piston.py` |
 | electrons faster than light, the trigger | `gas_readings.faster_than_light`; `tests/test_tier12_hot_electron_gas.py` |
 
 ### Literature
@@ -588,3 +717,5 @@ Maxwell and Boltzmann's distribution is Newton's mechanics read statistically, a
 - E. Ising, *Zeitschrift für Physik* 31, 253 (1925); L. Onsager, *Physical Review* 65, 117 (1944); B. Kaufman, *Physical Review* 76, 1232 (1949); C. N. Yang, *Physical Review* 85, 808 (1952); N. Metropolis et al., *Journal of Chemical Physics* 21, 1087 (1953); U. Wolff, *Physical Review Letters* 62, 361 (1989); M. Kardar, *Statistical Physics of Fields* (2007), ch. 1 to 4 and 7 (MIT 8.334).
 - W. Bertozzi, *American Journal of Physics* 32, 551 (1964); F. Jüttner, *Annalen der Physik* 34, 856 (1911): the trigger to Tier 13b.
 - A. Bellemans, Physica 28, 617 (1962): the density near a wall as a cluster expansion; D. Henderson, L. Blum and J. L. Lebowitz, J. Electroanal. Chem. 102, 315 (1979): the contact theorem; N. Clisby and B. M. McCoy, J. Stat. Phys. 122, 15 (2006); J. Kolafa and M. Rottner, Mol. Phys. 104, 3435 (2006); J. Tian, Y. Gui and A. Mulero, arXiv:1606.07180 (2016), their Tables 1 and 2.
+- I. Newton, Principia, 3rd ed. (1726), Book II, Proposition 50, Scholium; P.-S. Laplace, Annales de chimie et de physique 3, 238 (1816); G. Moll and A. van Beek, Phil. Trans. R. Soc. 114 (1824); H. C. Hardy, D. Telfair and W. H. Pielemeier, J. Acoust. Soc. Am. 13, 226 (1942); M. R. Moldover et al., J. Res. NBS 93, 85 (1988); B. S. Finn, Isis 55, 7 (1964): sound from Newton to Laplace. W. J. M. Rankine, Phil. Trans. 160, 277 (1870); H. Hugoniot, J. de l'École polytechnique 57, 3 (1887); G. Kirchhoff, Ann. Phys. 210, 177 (1868); D. Henderson, Mol. Phys. 30, 971 (1975). Feynman, Lectures on Physics I, ch. 47 (sound) and 39 (the kinetic theory of gases).
+- R. C. Miller and P. Kusch, *Phys. Rev.* 99, 1314 (1955), through its figure as reproduced in P. J. Llanos, J. K. Miller and G. R. Hintz, arXiv:1312.0166 (2013), Figure 6 (a secondary source, digitised); MIT 8.333 (Kardar), Lec. 7: the flux through an opening.

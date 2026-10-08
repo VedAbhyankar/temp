@@ -3,8 +3,8 @@
 # by file into jobs: tools/test_parallel.py deals the files of tests/ out by their measured seconds
 # (tools/test_durations.json) into eight shards, so a file is in exactly one shard whether or not it
 # is listed; tests/test_suite_shards.py fails if this matrix and the count below disagree. The
-# tests marked slow (the lessons previews of the presets that run long, tests/test_lessons.py) run
-# in the jobs of their own below; the shards and those jobs together run every test once.
+# tests marked slow (the lessons previews of the presets that run long, tests/test_lessons.py, and
+# the sandbox's and Tier 12's longest runs) run in the jobs of their own below; the shards and those jobs together run every test once.
 # Qt draws offscreen; Deno runs the guide's JavaScript port test.
 name: tests
 
@@ -62,6 +62,29 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
           PREVIEW_SHARD: ${{ matrix.shard }}
         run: python -m pytest -p no:cacheprovider -q tests/test_lessons.py -m slow
+
+  # The other tests marked slow: the sandbox's longest preset runs (tests/test_viz_sandbox.py,
+  # SLOW_PRESETS, 40 s to 3 min each) and Tier 12's re-run of the saved pairs. The shards above
+  # leave them out with -m "not slow"; a file with a slow mark is listed here or in the job above
+  # (tests/test_suite_shards.py checks it).
+  slow-runs:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    name: slow sandbox and engine runs
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Qt's system libraries
+        run: sudo apt-get update -q && sudo apt-get install -y -q libegl1 libgl1 libxkbcommon0 libfontconfig1 libdbus-1-3
+      - name: Packages
+        run: python -m pip install -q "pyside6==6.11.2" "pytest==9.1.1" black deno
+      - name: Tests
+        env:
+          QT_QPA_PLATFORM: offscreen
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python -m pytest -p no:cacheprovider -q tests/test_viz_sandbox.py tests/test_tier12_einstein.py -m slow
 
   # The headless groups again under PyPy (tools/README.md, "PyPy"): engine/ and simulation/ are standard
   # library Python and need no Qt, so the job installs pytest alone. Several times faster than CPython.

@@ -9,6 +9,7 @@ come out close. A file the table does not know yet is taken to last `UNKNOWN` se
 
     tools/test.sh --parallel [N]                every test in N processes (default: the cores)
     tools/test.sh --parallel 4 -k curl          pytest's arguments follow, as in test.sh
+    tools/test.sh --parallel 4 tests/test_tier0*.py   only these files, dealt out the same way
     python tools/test_parallel.py --shard 3/8   only the third of 8 shards, in this process
                                                 (what a CI job runs)
     python tools/test_parallel.py --list 8      each of 8 shards, its files and seconds
@@ -98,9 +99,24 @@ def run_shard(index, count, extra):
     return subprocess.call(pytest_command(names, extra), cwd=ROOT, env=test_environment())
 
 
+def split_files(extra):
+    """The test files named among pytest's arguments (tests/test_x.py, as the shell expands a
+    pattern), and the other arguments; no files named means every file."""
+    files, rest = [], []
+    for word in extra:
+        path = Path(word).resolve()
+        if not word.startswith("-") and path.suffix == ".py" and path.parent == TESTS:
+            files.append(path.name)
+        else:
+            rest.append(word)
+    return files or None, rest
+
+
 def run_parallel(count, extra):
-    """Every test file in `count` pytest processes, one thread waiting on each; the status."""
-    plan = [(seconds, names) for seconds, names in shards(count) if names]
+    """The test files named in `extra` (every file when none is) in `count` pytest processes,
+    one thread waiting on each; the status."""
+    files, extra = split_files(extra)
+    plan = [(seconds, names) for seconds, names in shards(count, files) if names]
     started = time.monotonic()
     with tempfile.TemporaryDirectory() as scratch:
 
