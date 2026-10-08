@@ -15,8 +15,10 @@ ESU_PER_COULOMB = decimal("2997924580", Dimension())  # exact: c in cm/s, over t
 MILLIKAN = Source(
     "R. A. Millikan, 'On the elementary electrical charge and the Avogadro constant', Physical "
     "Review (2) 2, 109-143 (1913)",
-    where="the final value, e = 4.774 +- 0.009 x 10^-10 e.s.u.; read from search summaries of "
-    "the paper and of NIST's history of the constant, the page to check",
+    where="p. 140, e = 4.774 +- .009 x 10^-10, four maxima of 0.1 per cent added in quadrature; "
+    "p. 143, Table XXI, its errors 'estimated limits of uncertainty', larger than probable "
+    "errors. Read from the OCR of the Internet Archive scan "
+    "sim_physical-review_1913-08_2_2 (2026-10-08)",
     url="https://doi.org/10.1103/PhysRev.2.109",
 )
 CODATA_2018 = Source(
@@ -38,10 +40,10 @@ ELECTRON = Dataset(
     MILLIKAN,
     [
         measured("Millikan's e, in esu", "4.774e-10", "0.009e-10", Dimension(), MILLIKAN,
-                 note="electrostatic units, as printed; the +- read as one standard "
-                 "uncertainty"),
+                 kind="maximum", note="electrostatic units, as printed; the +- is his limit "
+                 "of uncertainty (p. 143), read as a maximum a, sigma = a/sqrt(3)"),
         measured("Millikan's e", f"{_coulombs('4.774').value:.6e}",
-                 f"{_coulombs('0.009').value:.3e}", COULOMB, MILLIKAN,
+                 f"{_coulombs('0.009').value:.3e}", COULOMB, MILLIKAN, kind="maximum",
                  note="converted at 1 C = 2 997 924 580 esu"),
         measured("e over m_e", "-1.75882001076e11", "0.00000000053e11", COULOMB_PER_KILOGRAM,
                  CODATA_2018),
