@@ -68,3 +68,7 @@ branches is in `HANDOVER.md`, section 8.
    Not everywhere: wherever a moving picture of the vectors teaches something the text cannot.
 8. These notes come as the owner reads the book; some may repeat or be fixed already. A second pass follows at the
    end.
+9. At the end of the project, with the restructuring: the book and the presets integrated. A preset opens from the
+   page that discusses it, there and then, running in place beside the text (in the browser, by the engine's port or
+   the server of `docs/plans/platforms.md`), with the figure in the book the same run the reader starts. Planned in
+   `docs/plans/platforms.md`, section 5.
