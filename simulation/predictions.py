@@ -634,7 +634,10 @@ def halley_1705_return(pullers, h_days):
 HALLEY_1607_JD = julian_day_halley(1607, 10, 16, 3, 50)  # 1607 Oct 26, 15 h 50 m Gregorian
 CLAIRAUT_SETS = ("the Sun alone", "the Sun, Jupiter and Saturn", "the planets known in 1759",
                  "every planet")  # fmt: skip
-CLAIRAUT_GUESS_AU = 18.145  # the first semi-major axis tried; the shoot moves it
+# The first semi-major axis tried for each set, from a trial run at h of the reviewer's (AU);
+# Kepler's from the 27 352 days under the Sun alone. The shoot moves each.
+CLAIRAUT_GUESS_AU = {"the Sun alone": 17.766, "the Sun, Jupiter and Saturn": 18.1436,
+                     "the planets known in 1759": 18.1445, "every planet": 18.1453}  # fmt: skip
 CLAIRAUT_MISS_DAYS = 0.01  # A5.31: the run backward meets 1607 within this
 CLAIRAUT_BACK_DAYS = 28500  # past the 27 352 days to 1607
 
@@ -651,13 +654,13 @@ def previous_perihelion(pullers, a_au, h_days):
     return float(HALLEY_TP_JD) - earlier[0] / DAY
 
 
-def clairaut_shoot(pullers, h_days, a_au=CLAIRAUT_GUESS_AU):
+def clairaut_shoot(pullers, h_days, a_au):
     """The semi-major axis (AU) whose run backward meets HALLEY_1607_JD, and each try as
-    (a, miss in days). The first correction takes Kepler's slope, d(miss)/da = 3 T / (2 a);
+    (a, miss in days). The first correction takes Kepler's slope, d(miss)/da = -3 T / (2 a);
     the rest are secant steps on the last two tries (A5.31)."""
     tries = [(a_au, previous_perihelion(pullers, a_au, h_days) - HALLEY_1607_JD)]
     period = float(HALLEY_TP_JD) - HALLEY_1607_JD
-    a_au = a_au - tries[0][1] / (1.5 * period / a_au)
+    a_au = a_au + tries[0][1] / (1.5 * period / a_au)  # the miss falls as a grows
     while True:
         tries.append((a_au, previous_perihelion(pullers, a_au, h_days) - HALLEY_1607_JD))
         if abs(tries[-1][1]) < CLAIRAUT_MISS_DAYS:  # A5.31: met 1607 within 0.01 days
@@ -680,7 +683,7 @@ def clairaut_return(pullers, a_au, h_days):
 def clairaut_set(job):
     """One set at one step, job = (label, h in days): the shoot to 1607 and the run forward."""
     label, h_days = job
-    a_au, tries = clairaut_shoot(HALLEY_SETS[label], h_days)
+    a_au, tries = clairaut_shoot(HALLEY_SETS[label], h_days, CLAIRAUT_GUESS_AU[label])
     return {"a_au": a_au, "tries": tries,
             "perihelia": clairaut_return(HALLEY_SETS[label], a_au, h_days)}  # fmt: skip
 
@@ -707,6 +710,8 @@ def compute_halley_clairaut(jobs=map):
             "integrator": "velocity verlet, binary64 (A5.29); backward by reversed velocities",
         },
         "runs": runs,
+        "sao_1607_jd": {"h": sao_previous_perihelion(HALLEY_STEPS[0]),
+                        "half": sao_previous_perihelion(HALLEY_STEPS[1])},  # fmt: skip
     }
 
 
@@ -727,6 +732,18 @@ def sao_return_from_epoch(epoch_jd, suffix, h_days):
     run = _start_from_elements(pullers, suffix, epoch_jd, elements, since)
     times = closest_approaches(run, "Halley", "Sun", h_days * DAY, HALLEY_DURATION * DAY)
     return [float(epoch_jd) + t / DAY for t in times]
+
+
+def sao_previous_perihelion(h_days):
+    """The perihelion before 1682 of the orbit fitted to 1682-1836, run backward among every
+    planet from its epoch, 2335640.5: what Newton's law gives for 1607 from the true state."""
+    elements = (SAO_1682["q_au"] * AU, SAO_1682["e"], math.radians(SAO_1682["i"]),
+                math.radians(SAO_1682["node"]), math.radians(SAO_1682["w"]))  # fmt: skip
+    since = (float(HALLEY_EPOCH) - SAO_1682["tp"]) * DAY
+    run = _start_from_elements(("Sun",) + horizons.PLANETS, "1682", HALLEY_EPOCH, elements, since)
+    run.v = [[-c for c in w] for w in run.v]  # the run backward (A5.31)
+    times = closest_approaches(run, "Halley", "Sun", h_days * DAY, CLAIRAUT_BACK_DAYS * DAY)
+    return float(HALLEY_EPOCH) - [t for t in times if t > 0.5 * CLAIRAUT_BACK_DAYS * DAY][0] / DAY
 
 
 def compute_halley_1705():
