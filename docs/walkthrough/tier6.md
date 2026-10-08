@@ -1,6 +1,6 @@
 # Tier 6 in the sandbox: rotation and rigid bodies
 
-Up to Tier 5 every body was a point: it had a place and a velocity, and no way to face anywhere or turn. Tier 6 gives a body with a mass a shape, and with it a moment of inertia, an angle and a spin, turned by torques. This walkthrough takes the eight Tier 6 presets in order, the last three read from a frame that turns, then builds rigid bodies by hand, and ends with what Tier 6 cannot do. At each moment it sets the number the sandbox prints beside the number worked from the formula. The physics is argued in `docs/tier_notes/tier6.md`.
+Up to Tier 5 every body was a point: it had a place and a velocity, and no way to face anywhere or turn. Tier 6 gives a body with a mass a shape, and with it a moment of inertia, an angle and a spin, turned by torques. This walkthrough takes the eight Tier 6 presets in order, the last three read from a frame that turns, then builds rigid bodies by hand, then takes the five presets of a body turning in three axes, and ends with what Tier 6 cannot do. At each moment it sets the number the sandbox prints beside the number worked from the formula. The physics is argued in `docs/tier_notes/tier6.md`.
 
 **Terms.** The walkthroughs' fixed terms are defined in `docs/walkthrough/tier0.md` and used here as there. Tier 6 adds these. *A rigid body* is a body with a mass and a shape that keeps its shape. *Its angle* θ is the direction of its own x axis, in radians counterclockwise from the scene's. *Its spin* ω is its angular velocity, in rad/s. *A torque* τ, in newton metres, is the turning effect of a force applied off the centre, r × F. *The moment of inertia* I, in kg m², is the body's resistance to a change of spin, set by its mass and its shape. *Angular momentum* is I ω.
 
@@ -18,7 +18,13 @@ Up to Tier 5 every body was a point: it had a place and a velocity, and no way t
 8. The turning Earth at Paris: [Foucault's 11 m pendulum at the Paris Observatory](preset:FOUCAULT_PENDULUM_AT_THE_OBSERVATOIRE)
 9. Thought experiments: [A satellite turns itself](preset:REACTION_WHEEL), [A couple and a push](preset:COUPLE_AND_PUSH), [Where the mass is](preset:WHERE_THE_MASS_IS)
 10. Rigid bodies built by hand
-11. The limit: boxes that strike at a corner
+11. Bodies turning in three axes: the engine
+12. The middle axis is unstable: [A racket flips over its middle axis](preset:TENNIS_RACKET_FLIP)
+13. The three polhodes: [Poinsot's polhodes](preset:POINSOT_CONSTRUCTION)
+14. A free tumble: [Toutatis tumbles](preset:TOUTATIS_TUMBLES)
+15. A swing about the line to the Earth: [The Moon's free libration](preset:MOON_LIBRATION)
+16. The turning of the spin axis: [The precession of the equinoxes](preset:PRECESSION_OF_THE_EQUINOXES)
+17. The limit: boxes that strike at a corner
 
 ## 1. Turning with no torque: [A wheel keeps its spin](preset:SPINNING_WHEEL)
 
@@ -141,10 +147,98 @@ The model's limits. The 5 kg is borrowed, and the turning is the same for any ma
 
 Mid-run, press **End torque** for the wheel: it coasts at the spin it reached, and the readout's angular momentum stops growing. Every step here is a call in code: `add_rigid_body(..., shape=Disc(...))`, `set_torque(id, "motor", ...)`, `set_omega`, `set_orientation`.
 
-## 11. The limit: boxes that strike at a corner
+## 11. Bodies turning in three axes: the engine
+
+A body in the plane has one angle. In space its orientation takes three, and its spin need not stay about one axis: a racket's spin can swing over while its angular momentum keeps its direction in space. Tier 6's plane body refuses a scene of three axes (A6.5), so Tier 6 adds a second kind of body, which turns in three axes about a centre that stays put. The scene holds it as a system on its own clock (A6.21).
+
+**Terms.** *The principal axes* are the three axes through the centre along which the inertia tensor is diagonal. *The principal moments* I₁ ≤ I₂ ≤ I₃, in kg m², are the moments of inertia about those axes. *The inertia tensor* I gives the angular momentum from the spin, L = I ω, in the body's own axes (A6.15). *The spin* ω is the angular velocity read along those axes, in rad/s. *A polhode* is the curve, seen from the body, where the sphere of constant |L| meets the ellipsoid of constant energy: the tip of L runs round it. *The separatrix* is the polhode through the middle axis. *A quaternion* q, a unit one, holds the orientation and turns a vector of the body's axes into the scene's (A6.17).
+
+With no torque, Euler's equations give the spin's rate in the body's axes (A6.16):
+
+I ω̇ = −ω × (I ω)
+
+and the angular momentum in space and the energy E = ½ ω · I ω are kept.
+
+**Where the turning is shown.** The five presets are in the Presets panel under Tier 6. Each opens its explainer in the Guide panel, and the Guide marks the paragraph for the moment the clock has reached. The sandbox does not yet draw a body in space: the main view reads `No systems in the scene`, and the Readings tab's Bodies table has no rows. The numbers in sections 12 to 16 are the explainers', each read from a run of its preset.
+
+**Stepping.** Each body is stepped by the Runge-Kutta method of order four in sub-steps of its own (A6.18). The error a step leaves out is estimated from a run at half the step, and the estimate is declared in the ranges. After every step the angular momentum and the energy must keep their values at the start, or the step fails (A6.21). The racket needs 1 ms sub-steps: at 5 ms the length of its quaternion drifts past 10⁻⁹, the check's limit (A6.17), within 4 s.
+
+**The calculator.** Jacobi solved Euler's equations with elliptic functions. The period of a polhode is T = 4 K(k) / p = 2π / (p M(1, k′)), where M is the arithmetic-geometric mean of 1 and k′. Its two iterates bracket M at every step, so the period has a proven range (A6.20). The growth rate of a spin about the middle axis is λ = Ω √((I₂ − I₁)(I₃ − I₂) / (I₁ I₃)).
+
+The Scene call that makes such a body is `add_body_in_space(name, mass, moments, omega, sub_step, orientation=, orbiters=, shape=, watch=)`. Its `watch` names what its readings measure: the flip of the spin, a tumble, a swing or a pole.
+
+## 12. The middle axis is unstable: [A racket flips over its middle axis](preset:TENNIS_RACKET_FLIP)
+
+Load **Tier 6: A racket flips over its middle axis**. The title reads `Physics engine sandbox: Tier 6, rotation and rigid bodies: A racket flips over its middle axis`. Press **Play**: the run stops at 4 s, as the stop field reads. The racket is a solid ellipsoid of 0.3 kg with semi-axes 0.34 m along the handle, 0.14 m across the strings and 0.012 m through the face (the explainer's chosen figures). Its principal moments follow from m (b² + c²) / 5 and its kin: I₁ = 0.00118464, I₂ = 0.00694464 and I₃ = 0.008112 kg m². The handle's axis is the least moment, the axis across the strings the middle one and the normal to the face the greatest. The spin is 2 turns a second, 12.5664 rad/s about the middle axis, with a slip of 0.125664 rad/s about the handle. The calculator gives the polhode's period as 2.27758713 ± 8.4 × 10⁻⁸ s, and the slip about the middle axis grows at first as e^{λt}, with λ = 10.5115 s⁻¹.
+
+*t = 0.569 s.* The spin about the strings' axis passes through zero at 0.56939 ± 0.01 s, by the line between two samples. The sample at 0.57 s reads ω = (12.4903, −0.0797, −10.6020) rad/s: the racket turns about an axis between its handle and the normal to its face. Its angular momentum keeps its size, 0.087269 kg m²/s, now carried mostly about the face's normal, I₃ ω₃.
+
+*t = 1.14 s.* ω = (0.125674, −12.5664, 0.00135) rad/s: the spin about the strings' axis has the same size and the opposite sign. The face has turned over. Half the calculator's period is 1.13879 s.
+
+*t = 4 s.* The spin has changed sign four times, at 0.5694, 1.7082, 2.8470 and 3.9858 s. Their spacing gives the period 2.27758743 ± 0.013 s, beside the calculator's 2.27758713 s. L reads (0.000148866273, 0.08726892, −3.6 × 10⁻¹¹) kg m²/s against (0.000148866253, 0.08726892, 0) at the start, and the energy stays 0.54833615 J. The status line reads `Stopped at t = 4 s; the clock reads 4 ± 4.3e-16 s.`
+
+**What it shows.** The flip is free motion. The angular momentum stays fixed in space while the racket turns over around it, because the polhode through the middle axis runs to the far side of the body before it returns. About the least and the greatest axes the polhodes are small loops, and a slip stays small (section 13).
+
+**Try.** In the explainer's code, change the handle's slip, `turns * 0.01`, to `turns * 0.001`: the flips come later and farther apart, as the period grows with the logarithm of 1/k′. Put the whole spin on the handle or on the face's axis: the spin stays put.
+
+## 13. The three polhodes: [Poinsot's polhodes](preset:POINSOT_CONSTRUCTION)
+
+Load **Tier 6: Poinsot's polhodes**. Three bodies of 1 kg, with moments of 1, 2 and 3 kg m², start with spins near their least, middle and greatest axes: ω = (0.95, 0, 0.104083) rad/s, (0.03, 0.4995, 0) rad/s and (0, 0.15, 0.317980) rad/s. Each starts with an angular momentum of about 1 kg m²/s. The calculator gives their periods as 11.5608496 ± 3.9 × 10⁻⁸ s, 58.197261 ± 2 × 10⁻⁷ s and 19.4078238 ± 6.4 × 10⁻⁸ s. Seen from each body, the tip of L runs on the sphere |L| = const and on the ellipsoid L₁²/I₁ + L₂²/I₂ + L₃²/I₃ = 2E, so it runs along their meeting (Poinsot's construction, A6.16).
+
+*t = 70 s.* The run reads each period from the sign changes of ω₂: 11.5608498 ± 0.018 s, 58.1972608 ± 0.2 s and 19.4078239 ± 0.033 s, each beside its calculator's period. The body near the greatest axis keeps L = (−5.3 × 10⁻¹⁰, 0.3, 0.953939201) kg m²/s against (0, 0.3, 0.953939201) at the start. The status line reads `Stopped at t = 70 s; the clock reads 70 ± 8.7e-15 s.`
+
+**What it shows.** Near the least and the greatest axes the polhodes are small loops, and the spin keeps close to its axis. The polhode through a start near the middle axis runs to the other side of the body, and its period, 58.2 s, is five times the least axis's: near the separatrix the period grows without bound. The racket's flip is this (section 12).
+
+**Try.** In the explainer's code, move the middle body's start closer to its axis, ω₁ from 0.03 to 0.003 rad/s: its period grows by a few tens of seconds.
+
+## 14. A free tumble: [Toutatis tumbles](preset:TOUTATIS_TUMBLES)
+
+Load **Tier 6: Toutatis tumbles**. In December 1992 the asteroid 4179 Toutatis passed close to the Earth, and R. S. Hudson and S. J. Ostro turned its radar echoes into a shape and a motion (Science, 1995). The preset takes Toutatis as a uniform solid ellipsoid of its three sides, 4.60 × 2.40 × 1.92 km, with semi-axes 2.30, 1.20 and 0.96 km. Its moments stand as 2.3616 : 6.2116 : 6.73, the long axis least. Its mass, 5 × 10¹³ kg, is chosen. The two observed periods set the state: 5.41 days about the long axis, and 7.35 days on average for the long axis to circle the angular momentum.
+
+*t = 0.* L = (5.04126945, 0, 3.92353695) × 10¹⁴ kg m²/s, and the long axis stands 37.89° from L. The spin is ω = (2.13468 × 10⁻⁵, 0, 5.82992 × 10⁻⁶) rad/s along the long, middle and short axes. The calculator gives the polhode's period from this state as 467424 ± 0.0019 s, 5.41000 days.
+
+*t = 40 days.* The run's polhode period, from the sign changes of the middle spin, is 467424.018 ± 1100 s. The long axis's azimuth round L, over whole periods of the polhode, gives 635038.7 ± 7200 s, 7.34998 days. L reads (5.04127016, −2.1 × 10⁻⁷, 3.92353569) × 10¹⁴ kg m²/s. The status line reads `Stopped at t = 3.456e+06 s; the clock reads 3456000 s.`
+
+**The Evidence tab** sets both periods beside the abstract's 5.41 and 7.35 days, with no standard uncertainty for either, so both verdicts read undecided: the two periods are the preset's inputs, read back.
+
+**What it shows.** A tumble is free motion: a body whose spin lies off its principal axes keeps L fixed and lets its axes wander round it. A real rock flexes as it turns and loses energy, which carries it in time to a spin about its greatest axis; the rigid body loses none.
+
+**Try.** In the explainer's code, change the ratio of the two periods: below about 1.4, the long-axis loops need L²/(2E) nearer I₁, and the long axis stands closer to L.
+
+## 15. A swing about the line to the Earth: [The Moon's free libration](preset:MOON_LIBRATION)
+
+Load **Tier 6: The Moon's free libration**. The Moon keeps one face to the Earth, its long axis held near the line to the Earth by the pull that differs across it. Lunar laser ranging finds a free swing in longitude, with a period of 1056.13 days and an amplitude of 1.296 arcseconds (N. Rambaux and J. G. Williams, 2011). The Moon is a body in space whose moments are C(1 − 2γ), C(1 − γ) and C, with C = 8.7 × 10³⁴ kg m² (chosen) and γ = (B − A)/C = (227.7317 ± 0.0042) × 10⁻⁶. The Earth circles it at the sidereal month, on the radius that Kepler's third law gives with the IERS GM. The Moon starts turning at the orbit's rate n with its long axis 1.296″ from the line to the Earth.
+
+The calculator's period is T = 2π / (√(GM/r³) √(3γ)) (A6.20). With the Earth's own pull it is 90866482.3 s, 1051.6954 days; with n² in place of GM/r³, as the textbook form writes it, 90312754.7 s, 1045.2865 days.
+
+*t = 1600 days.* The swing angle crosses zero three times. Their spacing gives the period 90866475.7 ± 170000 s, 1051.695 ± 2 days, beside the calculator's 1051.6954. The greatest swing is 6.28322 × 10⁻⁶ rad, 1.2960″, as it started. The status line reads `Stopped at t = 1.3824e+08 s; the clock reads 1.3824e8 s.`
+
+**The Evidence tab** sets the calculator's period beside the laser data's 1056.13 days, which carry no uncertainty, so the verdict reads undecided. The calculator's 1051.70 days lies 4.43 days short of 1056.13. The textbook form lies 10.84 days short, and 6.41 of those days are the Moon's own mass, which shortens the month for a given distance and leaves the Earth's pull alone. The rest comes from what the model leaves out: the orbit's eccentricity, 0.0549, which changes the mean torque by terms of order e², and the Sun's pull on the orbit. γ's σ of 0.0042 × 10⁻⁶ moves the prediction by 0.0097 days.
+
+**Try.** In the explainer's code, start the swing at 1000 times 1.296″: the period grows as a pendulum's does with its amplitude, here in 2φ.
+
+## 16. The turning of the spin axis: [The precession of the equinoxes](preset:PRECESSION_OF_THE_EQUINOXES)
+
+Load **Tier 6: The precession of the equinoxes**. Hipparchus, comparing his star places with those of Timocharis, found the equinoxes moving backward along the zodiac. Ptolemy quotes his rate as "not less than 1/100th of a degree" a year, 36 arcseconds. The Earth is a body in space whose moments come from J₂ = 1.0826359 × 10⁻³ and the dynamical flattening H = 3273795 × 10⁻⁹ (IERS Conventions, 2010). Its spin axis is tilted by ε = 84381.406″ from the pole of the ecliptic, and it spins at ω = 7.292115 × 10⁻⁵ rad/s. The Sun, at 1 au, and the Moon, at the sidereal month, circle it in the ecliptic. The step is 900 s, and the samples are a day apart.
+
+The calculator's averaged rate is dψ/dt = −(3/2) Σ (GM/a³) H cos ε / ω (A6.20). The Sun's GM/a³ is 3.964 × 10⁻¹⁴ s⁻², the Moon's 8.608 × 10⁻¹⁴ s⁻², two thirds of the whole. The calculator gives −7.76783169 × 10⁻¹² ± 2.8 × 10⁻²⁴ rad/s, 50.5625″ a year.
+
+*t = 366 days.* The fitted rate is −7.76785497 × 10⁻¹² rad/s, 50.5627″ a year, three parts in a million from the calculator's averaged rate. L has turned from (0, −2.33047136, 5.37528823) × 10³³ to (−5.7 × 10²⁹, −2.33046957, 5.37528898) × 10³³ kg m²/s, and its size is unchanged within 2 × 10⁻⁷. The clock reads 31622400 s, 366 days, though the end was set at a Julian year, 3.15576 × 10⁷ s. The status line names the end that was set: `Stopped at t = 3.15576e+07 s; the clock reads 31622400 s.`
+
+**The Evidence tab** sets the rate against IERS's, 7.74052769 × 10⁻¹² rad/s with a standard uncertainty of 6.15 × 10⁻¹⁹ rad/s: the separation is 4.44 × 10⁴σ, and the verdict reads disagrees. Hipparchus's bound has no uncertainty, so its row reads undecided.
+
+**The corrections.** The rate, 50.56″ a year, lies 0.18″ above IERS's 50.385″ a year, and four corrections close nearly all of the gap. Each is counted by hand from NASA's fact sheets, a hand estimate. The Moon's mean distance is 384 400 km, 348 km inside Kepler's radius for its month, since the Sun's pull on its orbit weakens the Earth's hold: +0.094″ a year. The Moon's orbit is tilted 5.145° to the ecliptic, and averaged over the 18.6-year turning of its nodes its share falls by the factor 1 − (3/2) sin² i = 0.98795: −0.419″. Its eccentricity, 0.0549, raises its mean torque by (1 − e²)^(−3/2) = 1.00454: +0.156″. The Earth's eccentricity, 0.0167, raises the Sun's share by 1.00042: +0.007″. The sum, 50.400″ a year, lies 0.015″ above IERS's rate: the size of the terms of the next order, which this count leaves out, among them the planets' pull and the relativistic precession of the Earth's frame.
+
+**Try.** In the explainer's code, remove the Moon from the build: the rate falls to a third, 15.9″ a year, the Sun's share. Set H to zero: a round Earth does not precess.
+
+## 17. The limit: boxes that strike at a corner
 
 Drop a spinning box onto another and the outcome depends on where they touch: a blow through the centre moves a box, and a blow at a corner moves and spins it. Tier 6's bodies have shapes, but nothing finds where two shapes touch, and a rigid body with a radius still collides by Tier 4's rule, along the line of centres, without turning. `tests/test_tier6_spinning_boxes.py` records the limit: it asks for the point where the boxes touch and fails, as expected. Contact points and the impulses at them are Tier 7's.
 
 The engine also answers Tier 5's limit, the tumbling asteroid, where the sandbox cannot yet: a dumbbell pulled by a planet is turned toward the line between them, its spin and its orbit keeping their angular momentum together (`tests/test_tier6_rotation.py`, `engine/tier6_rotation/turning.py`).
 
-**Sources.** MIT 8.01 Fall 1999 (Lewin), Lecture 19 (rotating rigid bodies, moment of inertia, rotational kinetic energy) and Lecture 20 (angular momentum, torques), as archive.org/details/MIT8.01F99 lists them.
+The three-axis presets have limits of their own. Their bodies are rigid (A6.14), so Toutatis loses no energy by flexing, and its spin does not settle about its greatest axis. Their centres stay put, and their orbiters run on circles in fixed planes: the Moon's eccentricity, 0.0549, and the turning of its nodes are left out of the libration and the precession. The sandbox does not yet draw any of them (section 11).
+
+**Sources.** MIT 8.01 Fall 1999 (Lewin), Lecture 19 (rotating rigid bodies, moment of inertia, rotational kinetic energy) and Lecture 20 (angular momentum, torques), as archive.org/details/MIT8.01F99 lists them. For the three-axis presets, as their explainers cite them: L. Euler, Mémoires de l'Académie des sciences de Berlin 14 (1765); L. Poinsot, Théorie nouvelle de la rotation des corps (1834); L. D. Landau and E. M. Lifshitz, Mechanics, §37; H. Goldstein, C. P. Poole and J. L. Safko, Classical Mechanics, chapter 5; R. S. Hudson and S. J. Ostro, Science 270 (1995); N. Rambaux and J. G. Williams, Celestial Mechanics and Dynamical Astronomy 109 (2011); J. G. Williams et al., Journal of Geophysical Research: Planets 119 (2014); IERS Conventions (2010); Ptolemy's Almagest VII.2 and Newton's Principia, Book III, Proposition 39; NASA's Moon and Earth Fact Sheets.
+
+Next: Tier 7, shapes that touch.
