@@ -296,14 +296,19 @@ def _published(entry, original=False):
     return ", ".join(part for part in (maker, year) if part)
 
 
-def _link(entry):
+def source_href(entry):
+    """The work's own address, where a reader goes for the source: its DOI as
+    https://doi.org/, else its URL; None for a work with neither."""
     if entry.get("DOI"):
-        doi = html.escape(entry["DOI"])
-        return f'<a href="https://doi.org/{doi}">https://doi.org/{doi}</a>'
-    if entry.get("URL"):
-        url = html.escape(entry["URL"])
-        return f'<a href="{url}">{url}</a>'
-    return ""
+        return f"https://doi.org/{entry['DOI']}"
+    return entry.get("URL") or None
+
+
+def _link(entry):
+    href = source_href(entry)
+    if not href:
+        return ""
+    return f'<a href="{html.escape(href)}">{html.escape(href)}</a>'
 
 
 def _title(entry, short=False):
