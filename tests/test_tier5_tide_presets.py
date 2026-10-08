@@ -2,7 +2,10 @@
 and Moon start at a spring tide of 0.781 m, Newton's Bristol figures stand beside the modern
 masses, and the inverse cube leaves the Sun 14 micrometres of tide (A5.41, A5.42)."""
 
+import importlib.util
+import json
 import re
+from pathlib import Path
 
 import pytest
 
@@ -48,15 +51,20 @@ def test_the_month_starts_at_new_moon_on_a_spring_tide_of_0_781_m():
     assert found["cosine"].lower > 0.9999
 
 
-def test_the_bay_of_fundys_mouth_reads_ten_times_the_equilibrium_range():
-    # A5.42: the equilibrium tide leaves out the sea's motion and the basins' resonance.
+def test_the_bay_of_fundys_mouth_reads_twenty_times_its_local_equilibrium_range():
+    # A5.42: the equilibrium tide leaves out the sea's motion and the basins' resonance; each
+    # gauge is set beside H cos^2 phi at its latitude.
     scene = _scene("SPRING_AND_NEAP_TIDES")
     rows = _rows("SPRING_AND_NEAP_TIDES", scene)
-    eastport = rows["Eastport: mean range of tide"]
-    assert eastport["verdict"] == "undecided"  # NOAA prints no uncertainty
-    assert eastport["measured"]["value"] / eastport["prediction"]["value"] > 10.0
-    honolulu = rows["Honolulu: mean range of tide"]
-    assert 0.7 < honolulu["measured"]["value"] / honolulu["prediction"]["value"] < 0.75
+
+    def share(station):
+        row = rows[f"{station}: mean range of tide"]
+        assert row["verdict"] == "undecided"  # NOAA prints no uncertainty
+        return row["measured"]["value"] / row["prediction"]["value"]
+
+    assert 0.83 < share("Honolulu") < 0.84
+    assert 0.63 < share("Midway") < 0.64
+    assert 20.8 < share("Eastport") < 20.9
 
 
 def test_newtons_moon_is_twice_too_strong_and_his_sun_right_to_one_percent():
@@ -94,3 +102,35 @@ def test_each_explainer_has_its_sections_and_its_code_builds_the_same_scene(pres
     assert readings.snapshot(built_by_hand) == readings.snapshot(built_by_preset)
     assert readings.environment(built_by_hand) == readings.environment(built_by_preset)
     assert built_by_hand.stop.value == built_by_preset.stop.value
+
+
+# --- the month's precomputed run (decision 6: past two minutes, it ships with its seed) ---
+
+RUN = Path(__file__).resolve().parents[1] / "simulation/presets/runs/SPRING_AND_NEAP_TIDES.json"
+
+
+def _precompute():
+    spec = importlib.util.spec_from_file_location(
+        "precompute_tides", Path(__file__).resolve().parents[1] / "tools/precompute_tides.py"
+    )
+    tool = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(tool)
+    return tool
+
+
+def test_the_months_precomputed_run_has_the_presets_seed_and_its_spring_and_neap():
+    stored = json.loads(RUN.read_text(encoding="utf-8"))
+    assert stored["seed"] == _precompute().seed(_scene("SPRING_AND_NEAP_TIDES"))
+    both = [row["both"][0] for row in stored["rows"]]
+    assert 0.780 < both[0] < 0.782  # new Moon, the spring tide
+    assert min(both) < 0.30  # a quarter, the neap
+
+
+@pytest.mark.slow  # the month's 1418 steps take minutes
+def test_the_months_run_repeats_its_precomputed_readings():
+    stored = json.loads(RUN.read_text(encoding="utf-8"))
+    again = _precompute().record(stored["preset"], stored["every"])
+    assert again["steps"] == stored["steps"]
+    for new, old in zip(again["rows"], stored["rows"]):
+        assert new["t"] == old["t"]
+        assert abs(new["both"][0] - old["both"][0]) <= 1e-12 * old["both"][0]

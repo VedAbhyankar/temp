@@ -408,20 +408,23 @@ ASSUMPTIONS = (
         "source to low water across it is (n + 1) k R^2 / (2 g d^(n + 1)), 0.535 m for the "
         "Moon and 0.246 m for the Sun. Two sources at an angle psi raise a range "
         "sqrt(H1^2 + H2^2 + 2 H1 H2 cos 2 psi): 0.781 m aligned (spring) and 0.289 m at right "
-        "angles (neap). The sources lie in the planet's equatorial plane. Left out, each "
+        "angles (neap). The sources lie in the planet's equatorial plane, so at latitude phi "
+        "the range is H cos^2 phi, a latitude beyond 90 degrees refused. Left out, each "
         "named with its limit: the sea's own motion (to stay under the Moon the bulge sweeps "
         "the equator at 450 m/s, and a long wave in an ocean 4 km deep runs at sqrt(g h), "
         "198 m/s, so the sea cannot keep up), resonance of basins and shelves (the Bay of Fundy's mouth "
-        "reads 5.59 m, ten times the equilibrium range), the coasts that block the bulge, the "
+        "reads 5.59 m, 20.8 times the 0.268 m of the equilibrium range at its 44.9 degrees "
+        "north), the coasts that block the bulge, the "
         "solid Earth's own tide and the bulge's own pull (Love's numbers, a factor near "
         "0.69), and tidal friction. A source inside the planet's radius is refused.",
-        [f"{_TIDES}.equilibrium_range", f"{_TIDES}.combined_range"],
+        [f"{_TIDES}.equilibrium_range", f"{_TIDES}.combined_range", f"{_TIDES}.local_range"],
         [
             f"{_TIDE_TESTS}test_newtons_equilibrium_tide_is_0_535_m_from_the_moon_and_0_246_m"
             "_from_the_sun",
             f"{_TIDE_TESTS}test_spring_and_neap_ranges_are_the_sum_and_difference",
-            "tests/test_tier5_tide_presets.py::test_the_bay_of_fundys_mouth_reads_ten_times_the"
-            "_equilibrium_range",
+            f"{_TIDE_TESTS}test_the_range_at_a_latitude_is_cos_squared_of_the_equators",
+            "tests/test_tier5_tide_presets.py::test_the_bay_of_fundys_mouth_reads_twenty_times_its"
+            "_local_equilibrium_range",
         ],
     ),
 )

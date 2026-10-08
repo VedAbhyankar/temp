@@ -45,7 +45,7 @@ from engine.tier5_gravitation.units import EARTH_GM, G, MOON_GM, SUN_GM
 moon_distance = decimal("384400000", METRE)
 sun_distance = decimal("149597870700", METRE)
 scene.set_axes(2)
-scene.set_step_size(decimal("3600", SECOND))
+scene.set_step_size(decimal("1800", SECOND))
 scene.set_integrator("velocity verlet")
 scene.set_gravitation(True)
 zero, still = 0.0 * METRE, 0.0 * METRE_PER_SECOND
