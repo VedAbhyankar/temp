@@ -67,9 +67,10 @@ class SceneCalls:
 
         return self._attempt("Adding a body", add)
 
-    def add_body(self, name=None, mass="1", x=None, v=None):
+    def add_body(self, name=None, mass="1", x=None, v=None, gm=None):
         """Add a body with a mass (Tier 2): `mass` typed in kg, `x` and `v` a text per
-        component (zero where not given). A line refuses one (A2.17)."""
+        component (zero where not given). A line refuses one (A2.17). `gm`, typed in m^3/s^2,
+        gives the body by its G M instead, its pull without G's range (A5.43)."""
         name = name or f"Body {len(self.scene.objects()) + 1}"
 
         def add():
@@ -80,6 +81,9 @@ class SceneCalls:
                 zero = ["0"] * self.scene.axes
                 position = self._place(zero if x is None else x)
                 velocity = inputs.entered_vector("velocity", v or zero)
+            if gm is not None and gm.strip():
+                by_gm = inputs.entered("gm", gm)  # A5.43: the body's G M
+                return self._added(self.scene.add_body(name, x=position, v=velocity, gm=by_gm))
             mass_typed = inputs.entered("mass", mass)
             return self._added(self.scene.add_body(name, x=position, v=velocity, mass=mass_typed))
 
@@ -261,9 +265,24 @@ class SceneCalls:
             at = inputs.entered_vector("position", [f"{v:.9g}" for v in (x, y)])
             if kind == "ray":
                 return self.scene.move_ray(table, name, at)
+            if kind.startswith("fermat"):
+                return self.scene.move_fermat_point(table, name, kind.split()[1], at)
             return self.scene.move_element(table, name, at)
 
         return self._attempt(f"Moving {name}", move)
+
+    def probe_bench(self, bench, experiment, x):
+        """A click on a wave bench's plot: the experiment's probe moved to `x` metres from the
+        axis, by move_probe (A11.85)."""
+        at = self.scene.probe_place(bench, experiment, f"{x:.9g}")
+        return self._attempt(f"Probing {experiment}",
+                             lambda: self.scene.move_probe(bench, experiment, at))  # fmt: skip
+
+    def bench_what_if(self, bench, what, on):
+        """Bend a law on a wave bench, or restore it (A11.84)."""
+        return self._attempt(
+            f"The what-if {what}", lambda: self.scene.set_bench_what_if(bench, what, on)
+        )
 
     def optics_what_if(self, table, what, on):
         """Bend a law on an optical table, or restore it (A11.78)."""

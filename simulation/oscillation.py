@@ -54,6 +54,8 @@ class Oscillation:
         self.heat = Quantity(0.0, JOULE)
         self.work = Quantity(0.0, JOULE)
         self.calculators, self.previous = {}, None
+        self.past = {}  # id -> [(Calculator, end)]: the stretches that ended, as phases are kept
+        self.reached = None  # the moment the closed forms were last advanced to
         self.known = None  # (the moment and the states, every held body's acceleration then)
 
     # --- what is held --------------------------------------------------------------------
@@ -74,18 +76,52 @@ class Oscillation:
     def changed(self):
         """A spring, dashpot, drag or drive was added, changed or taken away: the stepper and
         every closed form begin again (A9.17)."""
+        self.retire()
         self.world, self.calculators, self.previous, self.known = None, {}, None, None
+
+    def retire(self, calculators=None, end=None):
+        """Keep the stretches that end now, each with its last moment (A9.25), so that a
+        moment before a change reads the form that held then, as a phase is kept (A0.32)."""
+        end = self.reached if end is None else end
+        if end is None:
+            return  # never stepped: no form was ever advanced
+        stretches = self.calculators if calculators is None else calculators
+        for object_id, calculator in stretches.items():
+            self.past.setdefault(object_id, []).append((calculator, end))
+
+    def form_at(self, object_id, time, began=None):
+        """The closed form of a held body for `time`: the last stretch begun at or before it
+        (A9.25). `began` is the start of the phase a recorded sample belongs to: a sample taken
+        before a change at this very moment reads the stretch the change ended (A0.32). A
+        ValueError says why none covers that moment."""
+        stretches = [*self.past.get(object_id, [])]
+        if object_id in self.calculators:
+            stretches.append((self.calculators[object_id], None))
+        if not stretches:
+            raise ValueError("a body held by springs without a closed form has no calculator")
+        begun = [(c, end) for c, end in stretches if c.t0.value <= time.value]
+        if not begun:
+            raise ValueError("no closed form of this body began by this moment")
+        if (len(begun) > 1 and began is not None and began.value < time.value
+                and begun[-1][0].t0.value == time.value):  # sampled before the change at `time`
+            begun.pop()
+        found, end = begun[-1]
+        if end is not None and time.value > end.value:
+            raise ValueError("the closed form of this body ended before this moment")
+        return found
 
     def forces_changed(self):
         """A force or a field changed: each closed form begins a new stretch from its own
         state, as a constant-acceleration stretch does (A9.25)."""
         self.known = None
         if self.calculators:
+            self.retire()
             self.previous, self.calculators = self.calculators, {}
 
     def restart(self, scene):
         """A held body moved or set by hand: the stepper's estimate begins again from the
         bodies as they are, and so does every closed form (A9.17)."""
+        self.retire()
         if self.world is not None:
             bodies = self.held(scene)
             self.world.restart([o.particle.x for o in bodies], [o.particle.v for o in bodies])
@@ -135,6 +171,7 @@ class Oscillation:
     def reset(self):
         """Back to the start: every lump undone, the log, the heat and the work cleared."""
         self.log, self.world, self.calculators, self.previous = [], None, {}, None
+        self.past, self.reached = {}, None
         for held in self.strings.values():
             held["string"].restart()
         self.heat, self.work = Quantity(0.0, JOULE), Quantity(0.0, JOULE)
@@ -144,7 +181,7 @@ class Oscillation:
     def system(self, scene, bodies):
         """The engine's SpringSystem of `bodies`, its springs and dashpots by index."""
         index = {o.id: i for i, o in enumerate(bodies)}
-        made = SpringSystem([o.mass for o in bodies])
+        made = SpringSystem([o.mass for o in bodies], scene.rule("A2.2"))  # A2.2, as bent
         for name, r in self.springs.items():
             reference = None
             if r.meets and r.second is not None:
@@ -215,7 +252,7 @@ class Oscillation:
             try:
                 places[i], speeds[i] = calculator.advance(scene, obj, world, i, start[i], dt)
             except ValueError:  # A9.25: past an anchor the line's law ends, and so does its form
-                del self.calculators[obj.id]
+                self.retire({obj.id: self.calculators.pop(obj.id)}, time)
         for obj, x, v in zip(bodies, places, speeds):
             obj.particle.x, obj.particle.v = x, v
         after = self._rates(scene, world, bodies, time + dt)
@@ -225,7 +262,9 @@ class Oscillation:
             self.heat = self.heat + meeting.heat
             self.log.append((time + dt, meeting))
         if meetings:
+            self.retire(end=time)  # A9.25: the forms were not advanced past this step's start
             self.calculators = {}
+        self.reached = time + dt
         return meetings
 
     def step_strings(self, scene):

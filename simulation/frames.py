@@ -38,13 +38,14 @@ def observe(scene):
             continue
         x, v, a, force = _state(scene, obj)
         seen = [moving.seen(mine, its) for mine, its in zip((x, v, a), origin)]
-        fictitious = {"frame": moving.frame_force(obj.mass, origin[2])}  # A2.20: -m A
+        signs = scene.rule("A2.2")  # A2.2, as the universe has it
+        fictitious = {"frame": moving.frame_force(obj.mass, origin[2], signs)}  # A2.20: -m A
         if spin is not None:  # A6.13: read along axes that turn, by the product rule
             theta, omega, alpha = spin
             seen = list(turning.motion(*seen, theta, omega, alpha))
             fictitious = turning.forces(
-                obj.mass, seen[0], seen[1], turning.seen(origin[2], theta), omega, alpha
-            )
+                obj.mass, seen[0], seen[1], turning.seen(origin[2], theta), omega, alpha, signs
+            )  # A2.2, as the universe has it
             force = turning.seen(force, theta)
         counted = force
         if scene.fictitious_forces:  # A2.20: the observer counts the frame's forces
