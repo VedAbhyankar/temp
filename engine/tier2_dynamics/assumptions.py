@@ -55,6 +55,7 @@ ASSUMPTIONS = (
             "engine.tier12_thermodynamics.gas.Disc",
             "simulation.bends.negative_mass_reach",
             "simulation.oscillator._calculator",
+            "simulation.propagation.rows",
         ],
         [
             f"{_TESTS}test_a_mass_is_a_surely_positive_number_of_kilograms",
@@ -76,6 +77,8 @@ ASSUMPTIONS = (
             "_its_rest",
             "tests/test_simulation_universe.py::test_the_engine_reads_the_bend_where_it_takes_a"
             "_mass_and_names_what_has_no_meaning",
+            "tests/test_simulation_universe.py::test_the_propagation_table_gives_no_orbit_widening"
+            "_beside_a_negative_mass",
         ],
     ),
     Assumption(

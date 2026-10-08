@@ -101,7 +101,8 @@ class InertiaTensor:
         require(radius, METRE, "a planet's radius")
         require(j2, DIMENSIONLESS, "J2")
         require(dynamical_flattening, DIMENSIONLESS, "H")
-        c = j2 * checked_mass(mass, signs, NO_SPIN) * radius * radius / dynamical_flattening
+        m = checked_mass(mass, signs, NO_SPIN)  # A2.2, as the universe has it
+        c = j2 * m * radius * radius / dynamical_flattening
         a = c * (1.0 - dynamical_flattening)
         return cls((a, a, c))
 

@@ -351,8 +351,13 @@ def test_a_negative_mass_on_a_spring_runs_away_from_its_rest():
     block = scene.add_body("Block", x=Vector2(decimal("1.001", METRE), 0.0 * METRE),
                            v=Vector2(0.0 * METRE / SECOND, 0.0 * METRE / SECOND),
                            mass=decimal("-1", KILOGRAM))  # fmt: skip
-    scene.add_spring("Spring", block.id, decimal("100", NEWTON / METRE),
-                     anchor=Vector2(0.0 * METRE, 0.0 * METRE), rest_length=decimal("1", METRE))
+    scene.add_spring(
+        "Spring",
+        block.id,
+        decimal("100", NEWTON / METRE),
+        anchor=Vector2(0.0 * METRE, 0.0 * METRE),
+        rest_length=decimal("1", METRE),
+    )
     for _ in range(1000):
         scene.step()
     stretch = scene.reading(block.id).x[0].value - 1.0
@@ -415,3 +420,13 @@ def test_the_worlds_energy_and_a_lump_of_springs_read_the_bend():
         systems.stuck([masses[0], decimal("1", KILOGRAM)], places, speeds, [0, 1])
     assert readings.assumptions_behind(refused.value) == ["A2.2"]
     assert systems.SpringSystem(masses, "either").signs == "either"
+
+
+def test_the_propagation_table_gives_no_orbit_widening_beside_a_negative_mass():
+    # 8 pi m1 m2 v / ((m1 + m2)^2 c) divides by (m1 + m2)^2 = 0 for the runaway pair, and a
+    # negative mass keeps no body on a circle, so the row names A2.2 in place of a number
+    rows = readings.propagation(_pair())
+    gravitation = [r for r in rows if r["interaction"].startswith("gravitation")]
+    assert len(gravitation) == 1
+    assert "has no value here" in gravitation[0]["measure"]
+    assert "(A2.2)" in gravitation[0]["measure"]
