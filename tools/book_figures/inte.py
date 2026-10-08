@@ -1,6 +1,6 @@
 """Interlude E's figures, "Fields on a grid": the Yee cell and its leapfrog, the domains of
-dependence, the stability boundary, the dispersion of the grid's waves, and a pulse stepped at
-and past the Courant limit.
+dependence, the stability boundary, the dispersion of the grid's waves, a pulse stepped at
+and past the Courant limit, and the absorbing layer electric and matched.
 
 The numbers come from the engine's grid (engine/tier11c_fields_that_move/yee.py) and its
 dispersion relation (dispersion.py). The engine refuses a step past the Courant limit (A11.36).
@@ -11,6 +11,7 @@ bit for bit below the limit before any figure uses it.
 Each function returns one SVG element as text, for {{svg:inte.NAME}}.
 """
 
+import cmath
 import functools
 import math
 
@@ -25,12 +26,13 @@ from book_figures.ch0_marks import (
     number,
     line,
     segment,
+    shade,
     svg,
     text,
     ticks,
     title,
 )
-from engine.tier11c_fields_that_move import dispersion, refinement
+from engine.tier11c_fields_that_move import dispersion, layer_reflection, refinement
 from engine.tier11c_fields_that_move.yee import CourantError, YeeGrid, courant_limit
 
 CELLS = 200  # the periodic line's cells
@@ -212,6 +214,74 @@ def layer_return(layer=12, loss=0.5, matched=False):
     for _ in range(600):
         grid.step()
     return interior_energy(grid) / start
+
+
+@functools.lru_cache(maxsize=None)
+def layer_share(layer=12, loss=0.5, matched=True, width=4.0, axes=1, polarization="across"):
+    """The engine's own reading of the share of a Gaussian pulse's energy that an absorbing layer
+    returns, `layer_reflection.measure_reflection` at S = 0.5: (low, high), the range from
+    rounding. `width` is the pulse's standard deviation in cells; on a plane (axes = 2) the
+    reading is an estimate (A11.41). `layer_return` above reads the plain sum of squares on a
+    line, which is 35.20% against this reading's 35.32% for the electric loss alone."""
+    found = layer_reflection.measure_reflection(
+        axes, 0.5, layer, loss, width, polarization=polarization, matched=matched
+    )
+    return found["returned"]
+
+
+def layer_percent(layer=12, loss=0.5, matched=True, width=4.0, axes=1, polarization="across"):
+    """layer_share in per cent, the middle of its range."""
+    low, high = layer_share(layer, loss, matched, width, axes, polarization)
+    return 50.0 * (low + high)
+
+
+@functools.lru_cache(maxsize=None)
+def layer_account(matched):
+    """The line of `layer_return` (400 cells, a Gaussian 4 cells wide at the middle, a layer of 12
+    cells with loss up to 0.5 at each end) after 600 steps at S = 0.5, read twice: what the layers
+    have taken, `grid.absorbed`, and what the grid still holds, both over the energy at the
+    start (the discrete energy W of step 0); and the largest the sum of the two differs from 1
+    by, the count's proven range over W. Returns (taken, held, gap, bound)."""
+    grid = YeeGrid((400,), 1.0, 0.5, boundary="absorbing", layer=12, loss=0.5, matched=matched)
+    grid.paint("E", 1, lambda place: gaussian(place[0] - 100.0))
+    grid.start_at_rest()
+    start = grid.staggered_energy_sum()
+    for _ in range(600):
+        grid.step()
+    held = grid.staggered_energy_sum() / start
+    taken = grid.absorbed.value / start
+    bound = grid.absorbed.bound(grid.rounding.radius()) / start
+    return taken, held, abs(1.0 - taken - held), bound
+
+
+def face_reflection(loss):
+    """The share of a wave's energy a sharp face returns at normal incidence when the medium
+    beyond it has an electric loss alone, loss = σ_e / (ω ε₀): Z / Z₀ = 1 / √(1 + i loss) and
+    r = (Z − Z₀) / (Z + Z₀), the share |r|². With the magnetic loss matched, Z = Z₀ and the
+    share is zero at every loss."""
+    z = 1.0 / cmath.sqrt(1.0 + 1j * loss)
+    return abs((z - 1.0) / (z + 1.0)) ** 2
+
+
+def oblique_reflection(angle, loss):
+    """The share a sharp face of the matched medium (Z = Z₀, index n = 1 + i loss) returns for a
+    wave arriving at `angle` degrees from the normal: r = (cos θ − cos θ_t) / (cos θ + cos θ_t)
+    with sin θ_t = sin θ / n, for either polarization, the impedances being equal."""
+    theta = math.radians(angle)
+    n = 1.0 + 1j * loss
+    cos_t = cmath.sqrt(1.0 - (math.sin(theta) / n) ** 2)
+    return abs((math.cos(theta) - cos_t) / (math.cos(theta) + cos_t)) ** 2
+
+
+@functools.lru_cache(maxsize=None)
+def layer_snapshot(matched, steps):
+    """E_y along the first 200 cells of the line of `layer_return` after `steps` steps, V/m."""
+    grid = YeeGrid((400,), 1.0, 0.5, boundary="absorbing", layer=12, loss=0.5, matched=matched)
+    grid.paint("E", 1, lambda place: gaussian(place[0] - 100.0))
+    grid.start_at_rest()
+    for _ in range(steps):
+        grid.step()
+    return tuple(grid.E[1][:200])
 
 
 # --- Figure: the Yee cell and the leapfrog -------------------------------------------------------
@@ -490,3 +560,64 @@ def pulse():
         (SERIES[4], "S = 1.05"),
     ]))  # fmt: skip
     return svg(720, 445, "A pulse stepped at and past the Courant limit", "".join(body))
+
+
+# --- Figure: the absorbing layer, electric and matched ------------------------------------------
+
+
+def layer():
+    """Three views of the absorbing layer: the energy a sharp face returns at normal incidence
+    against the loss σ_e / (ω ε₀) (electric loss alone, and matched); E_y along a line before
+    and after the pulse meets the layer, for each layer; and the share of the pulse's energy
+    each layer returns against its thickness, by the engine's reading."""
+    face = Frame(60, 52, 300, 200, (0.01, 100.0), (0.0, 1.0), xlog=True)
+    body = [
+        title(20, 16, "a sharp face, normal incidence"),
+        face.axes(decades(-2, 2), ticks(0.0, 1.0, 0.25, digits=2), "σ_e / (ω ε₀)", "share returned"),
+    ]
+    losses = [10.0 ** (k / 20.0 - 2.0) for k in range(81)]
+    curves = [
+        line(face, [(s, face_reflection(s)) for s in losses], "refuse", 2.4),
+        segment(face.x(0.01), face.y(0.0), face.x(100.0), face.y(0.0), SERIES[2], 2.6),
+        dots(face, [(1.0, face_reflection(1.0))], "refuse", 3.4),
+    ]
+    body.append(clipped(face, "inte-face", "".join(curves)))
+    body.append(text(face.x(1.0) + 8, face.y(face_reflection(1.0)) - 6, "0.047 at 1", ink="ink-2"))
+    body.append(text(face.x(0.012), face.y(0.0) - 8, "matched: zero at every loss", ink="ink-2"))
+
+    snap = Frame(440, 52, 250, 200, (0, 200), (-0.6, 0.6))
+    body.append(title(420, 16, "E_y along the line, left half"))
+    body.append(snap.axes(ticks(0, 200, 50), ticks(-0.5, 0.5, 0.25, digits=2), "x, cells", "E_y, V/m"))
+    marks = [shade(snap, 0, 12, -0.6, 0.6, "ink-3", 0.18)]
+    xs = list(range(200))
+    before = layer_snapshot(True, 300)
+    marks.append(line(snap, list(zip(xs, before)), "ink-3", 1.6))
+    marks.append(line(snap, list(zip(xs, layer_snapshot(False, 450))), "refuse", 2.2))
+    marks.append(line(snap, list(zip(xs, layer_snapshot(True, 450))), SERIES[2], 2.2))
+    body.append(clipped(snap, "inte-snap", "".join(marks)))
+    body.append(text(snap.x(2), snap.y(-0.53), "layer", ink="ink-2", size=10))
+
+    sweep = Frame(60, 350, 300, 170, (0, 26), (1e-13, 1.0), ylog=True)
+    body.append(title(20, 318, "returned against the layer's thickness"))
+    body.append(sweep.axes(ticks(0, 25, 5), decades(-12, 0, 2), "layer, cells", "share"))
+    thick = (4, 6, 8, 12, 16, 24)
+    unmatched = [(n, 0.5 * sum(layer_share(n, 0.5, False))) for n in thick]
+    matched = [(n, 0.5 * sum(layer_share(n, 0.5, True))) for n in thick]
+    body.append(clipped(sweep, "inte-sweep", "".join([
+        line(sweep, unmatched, "refuse", 2.0), dots(sweep, unmatched, "refuse", 3.0),
+        line(sweep, matched, SERIES[2], 2.0), dots(sweep, matched, SERIES[2], 3.0),
+    ])))  # fmt: skip
+    body.append(key(420, 370, [
+        (SERIES[2], "matched: c B damped as E is"),
+        ("refuse", "electric loss alone"),
+        ("ink-3", "the pulse before it arrives, step 300", "line"),
+    ]))  # fmt: skip
+    old, new = layer_percent(12, 0.5, False) / 100, layer_percent(12, 0.5, True) / 100
+    notes = (
+        "at step 450 the electric loss alone has sent back an",
+        f"inverted, broader pulse: {number(old, 4)} of the energy at 12 cells;",
+        f"the matched layer, {number(new, 3)}.",
+    )
+    for k, words in enumerate(notes):
+        body.append(text(420, 430 + 14 * k, words, ink="ink-2", size=10))
+    return svg(720, 570, "The absorbing layer, electric loss alone and matched", "".join(body))
