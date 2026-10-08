@@ -134,7 +134,9 @@ class SpringWorld:
                 for i in members:
                     places[i], speeds[i] = place, speed
             after = self.accelerations(x1, v1, later)
-            heat = kinetic - _sum(energy.kinetic(self.system.masses[i], v1[i]) for i in members)
+            heat = kinetic - _sum(
+                energy.kinetic(self.system.masses[i], v1[i], self.system.signs) for i in members
+            )  # A2.2, as the universe has it
             lag = []
             cx, cv = self.carried
             for i in members:  # A9.13: the step's overshoot, declared as a lag
@@ -150,7 +152,9 @@ def _kinetic(masses, velocities, first, second, system):
     """The kinetic energy of the two lumps about to meet."""
     members = [i for i, root in enumerate(system.lump)
                if root in (system.lump[first], system.lump[second])]  # fmt: skip
-    return _sum(energy.kinetic(masses[i], velocities[i]) for i in members)
+    return _sum(
+        energy.kinetic(masses[i], velocities[i], system.signs) for i in members
+    )  # A2.2, as the universe has it
 
 
 def _sum(terms):

@@ -57,15 +57,16 @@ def motion(d, d_rate, d_acceleration, theta, omega, alpha):
     return place, velocity, acceleration
 
 
-def forces(mass, place, velocity, origin_acceleration, omega, alpha):
+def forces(mass, place, velocity, origin_acceleration, omega, alpha,
+           signs=closed_form.POSITIVE):  # fmt: skip
     """The four forces a turning frame adds to a body, by name (A6.13).
 
     origin_acceleration: A read along the frame's axes, Rᵀ A
         frame -m Rᵀ A,  centrifugal m ω² x',  Coriolis -2 m ω k × v',  Euler -m α k × x'
     """
-    m = closed_form.checked_mass(mass)
+    m = closed_form.checked_mass(mass, signs)  # A2.2, as the universe has it
     return {
-        "frame": moving.frame_force(m, origin_acceleration),
+        "frame": moving.frame_force(m, origin_acceleration, signs),
         "centrifugal": (m * omega * omega) * place,
         "Coriolis": (-2.0 * m * omega) * perpendicular(velocity),
         "Euler": (-m * alpha) * perpendicular(place),

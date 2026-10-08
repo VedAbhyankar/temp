@@ -37,16 +37,24 @@ def power(force, velocity):
     return force.dot(velocity)
 
 
-def kinetic(mass, velocity, signs=POSITIVE):
+def kinetic(mass, velocity, signs=POSITIVE, norm=None):
     """The kinetic energy of a mass moving at `velocity`, in joules (A3.3).
 
-    K = ½ m v · v
+    K = ½ m |v|²
+
+    norm: the norm |v| is measured by, a Tier 1 Metric; None is Euclid's, our universe's
+    (A1.26), whose square is the dot product, |v|² = v · v, taken without a root. A scene
+    that bends A1.26 passes its own norm, and K is ½ m times that length squared.
     """
     checked_vector(velocity, METRE_PER_SECOND, "a velocity")
-    return 0.5 * checked_mass(mass, signs) * velocity.dot(velocity)  # A2.2, as bent
+    mass = checked_mass(mass, signs)  # A2.2, as bent
+    if norm is None or norm.name == "euclidean":  # A1.26: Euclid's norm, the dot product's
+        return 0.5 * mass * velocity.dot(velocity)
+    size = norm.length(velocity)  # A1.26 bent: the length by the universe's norm
+    return 0.5 * mass * size * size
 
 
-def potential(mass, field, position, reference):
+def potential(mass, field, position, reference, signs=POSITIVE):
     """A mass's potential energy in a uniform field, zero at `reference` (A3.4).
 
         U = -m g · (x - x_ref)
@@ -56,7 +64,7 @@ def potential(mass, field, position, reference):
     checked_vector(field, METRE_PER_SECOND_SQUARED, "a field")
     checked_vector(position, METRE, "a position")
     checked_vector(reference, METRE, "a reference position")
-    return -(checked_mass(mass) * field.dot(position - reference))
+    return -(checked_mass(mass, signs) * field.dot(position - reference))  # A2.2, as bent
 
 
 def kinetic_energy(particle):
@@ -66,7 +74,8 @@ def kinetic_energy(particle):
 
 def gravitational_pe(particle, field, reference):
     """A body's potential energy in a uniform field, zero at `reference` (A3.4)."""
-    return potential(particle.mass, field, particle.x, reference)
+    signs = getattr(particle, "signs", POSITIVE)  # A2.2, as its universe has it
+    return potential(particle.mass, field, particle.x, reference, signs)
 
 
 def total_mechanical_energy(particle, field, reference):
