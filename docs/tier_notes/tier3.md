@@ -1,12 +1,120 @@
 # Tier 3: work, energy and power
 
-Tier 3 measures what Tier 2's forces do: the work a force does over a displacement, the kinetic energy a body carries, the potential energy a uniform field gives it, and the rate at which a force does work. The tier has three cornerstones: the mathematics, the physics and the simulation.
+A car that hits a wall at 100 km/h is wrecked as badly as one dropped from 39.29 m, the height of a thirteen-storey building; at 200 km/h it is wrecked as badly as one dropped from 157.15 m, four times as high. Tier 2 can follow either fall step by step and find the speed at the ground. It has no quantity that is the same at the top as at the bottom, no reason why the speed counts twice, and no way to answer without first working out when the car lands. Tier 3 supplies that quantity. A force that moves a body does *work* on it; a moving body carries *kinetic energy*; a body in a field has *potential energy*, which depends on where it is. The work done on a body is the kinetic energy it gains: that is Newton's second law, summed along the path. That kinetic plus potential energy stays the same is a different claim and a deeper one. It holds because the laws of motion are the same at every moment, and the sandbox can break that symmetry: switch the Earth's pull on halfway up a ball's climb, and the ball comes back faster than it was thrown.
 
-The mathematics is the dot product, joules and watts, each formula with a proven *range*. A range is the interval value ± radius that holds every value a number's inputs allow, rounding included (`engine/tier1_vectors/vector.py`'s `dot`, `engine/tier3_energy/units.py`). The physics is the work–energy theorem and the conservation of mechanical energy in a uniform field (`engine/tier3_energy/energy.py`). It applies to a *body with a mass*, Tier 2's body, whose acceleration is the net force over its mass; a *body without a mass*, whose acceleration is given directly, has no energy.
+Tier 3 adds no force and moves nothing in a new way. Energy is read from the scene after its steps and used by nothing (A3.5, A3.9): a diagnostic, and a law to check the simulation against.
 
-The simulation is a scene advanced step by step, a *step* being one advance of the clock, of length dt, and each body is checked against the *calculator*, the closed-form answer worked out from the formulas x = x₀ + v₀t + ½at² and their kin. The simulation reads energy, work and power from the scene's own run, after its steps, and shows them in the sandbox. A *preset* is a ready-made scene, and its *explainer* is the page that explains it (`simulation/readings.py`, `viz/energy_panel.py`, `viz/energy_view.py`). Energy is a diagnostic throughout: nothing uses it to move or stop anything.
+**Terms.** The terms of Tiers 0 to 2 hold unchanged: *the simulation*, *a step* of length *dt*, *the calculator*, *a range* and two ranges that *agree*, *the declared error*, *a watch*, its *event* and *its window*, *validated*, *a body with a mass*, *a named force* and *a pair*. *Work* is a force dotted with the displacement it acts over, in joules. *Kinetic energy* is ½ m v · v; *potential energy* is the work a field would do on a body moving from where it is to a reference place; *mechanical energy* is their sum. *Power* is work per second, in watts. A force is *conservative* when its work between two places is the same along every path. *The work account*, in the sandbox's Energy tab, sets the work each force has done beside the kinetic energy its body has gained. *The Laws table*, in the Environment panel, reads the system's energy, momentum and angular momentum after every step against their values when the present stretch began, and says whether each is kept.
 
-## Scope
+## 1. The work–energy theorem: the second law, summed along the path
+
+A body of mass m moves from x₀ to x₁ while the net force F acts on it. The work the force does is the sum, along the path, of the force dotted with each small displacement, and it equals the kinetic energy the body gains:
+
+W = ∫ F · dx = ½ m v₁ · v₁ − ½ m v₀ · v₀.  {#eq:work-energy}
+
+**Why it must be so.** The theorem is the second law, dotted with the velocity and added up over the motion. Dot F = m a with v:
+
+F · v = m (dv/dt) · v = d(½ m v · v)/dt.  {#eq:net-power}
+
+The right side is the rate the kinetic energy K = ½ m v · v changes, since d(v · v)/dt = 2 v · dv/dt. The left side, F · v, is the rate the force does work: over a time dt the body moves dx = v dt, and the force does F · dx = F · v dt. Adding up over the motion from t₀ to t₁ gives {{ref:eq:work-energy}}. The dot product picks out the part of the force along the motion. A force at right angles to the velocity does no work at that moment: it turns the motion and leaves the speed as it was. [Work done by a sideways push](preset:SIDEWAYS_WORK) shows it: a 2 N push across a 1 kg probe gliding at 10 m/s does 50 J in 5 s, 2 N over the 25 m the probe moves along the push, while the probe travels 55.9 m in all.
+
+**The numbers.** [Work on a pushed block](preset:BLOCK_WORK), the spec's third scenario: 5 N on a 1 kg block for 2 s moves it 10 m, so the push does 5 N × 10 m = 50 J, and the block reaches 10 m/s, ½ × 1 kg × (10 m/s)² = 50 J. The run's work is 49.75 J at its nominal value, with a range that holds 50 J: forward Euler moves the block at the velocity each step begins with, so it lags the calculator by ½ a t dt and the work counted from its displacement is short by F × ½ a t dt, an error it declares (A1.7, A3.10). [A crash as a fall](preset:CRASH_AS_A_FALL) answers the opening question in the Earth's real pull. A car falling from rest gains the kinetic energy ½ m v² that the pull's work gives it, m g h near the ground, so v² = 2 g h. With g = 9.82022 m/s² at the ground, 100 km/h, 27.7778 m/s, needs h = 39.287 m; 200 km/h needs 157.146 m, four times as high. In the scene the cars, dropped from 39.29 m and 157.15 m, reach the ground at 2.828772 s and 5.657469 s, both landings validated, with the 578 751 J and 2 314 815 J of potential energy they started with. The time of the fall, √(2h/g), doubles while the height quadruples: energy answers "how fast at the bottom" without the time. {{ref:fig:speed-twice}} draws both falls.
+
+::: figure speed-twice
+{{svg:tier3.speed_counts_twice}}
+The speed counts twice, from a run of CRASH_AS_A_FALL in the Earth's real pull. Each car's v² against the height it has fallen, read every 0.1 s until it reaches the ground: the first car as rings, the second as dots. Their ranges, under 0.06 m and 0.002 m²/s², are smaller than the marks. Both runs lie on one line through the origin, v² = 2 g h, whose slope is twice the pull at the ground, 9.820223 m/s²: the first car ends at 39.29 m with v² = 771.7 m²/s² (100 km/h), the second at 157.15 m with four times as much (200 km/h).
+:::
+
+**Seen from a train.** Kinetic energy depends on the frame it is measured in, and so does work. [Work seen from a train](preset:WORK_SEEN_FROM_A_TRAIN) gives two 2 kg balls the same 100 N push for 0.2 s, one thrown on a platform and one on a train running at 30 m/s. Each ball gains 10 m/s. The platform's ball moves 1 m during the push, so the push does 100 J on it, and it gains ½ × 2 × 10² = 100 J. The train's ball moves 30 × 0.2 + 1 = 7 m during the same push, so the push does 700 J, and it gains ½ × 2 × (40² − 30²) = 700 J. The theorem holds in both cases, with two different amounts. In a frame moving at the steady velocity u, every velocity is v − u, and the work and the kinetic energy gained both change by the same amount:
+
+W′ = W − u · Δp,  ΔK′ = ΔK − u · Δp,  {#eq:work-frames}
+
+where Δp = ∫ F dt is the change of the ball's mass times its velocity, 20 kg m/s here (Tier 4 names it momentum). So u · Δp = 30 m/s × 20 kg m/s = 600 J: the train's ball, seen from the train, gains 100 J. The 600 J comes from the train. The thrower stands on it, the ball pushes back on the thrower's hand with 100 N, and the floor takes that push; the train, 40 t, moves 6 m forward against it during the throw and gives up 599.995 J. The pair of forces between ball and train does 700 − 599.995 = 100.005 J in all, the same in every frame: a pair's work depends only on how far its two bodies move relative to each other. {{ref:fig:frames}} sets out the accounts.
+
+::: figure frames
+{{svg:tier3.work_in_two_frames}}
+One push, two works, from a run of WORK_SEEN_FROM_A_TRAIN. Left: the kinetic energy of each ball against time, the platform's (solid) from 0 to 100 J and the train's (dashed) from 900 to 1600 J, gained during the 0.2 s of the push. Right: the work account at 1 s for each body, the work the hand did (bar, with its range) beside the kinetic energy gained (ring): 99.5 ± 0.5 J against 100 J, 699.5 ± 0.5 J against 700 J, and −599.995 J on the train against −599.995 J.
+:::
+
+::: figure frames-applet
+{{applet:tier3.work_frames}}
+Work in a frame of your choice. A 100 N push acts for 0.2 s on a 2 kg ball at rest on a train; choose the train's speed seen from where you stand. The work done, F times the displacement during the push, and the kinetic energy gained are worked out with their ranges by the port of the engine's arithmetic: they change with the frame, by u · Δp, and they always agree.
+:::
+
+**Where it holds.** The theorem holds for a point body in an inertial frame, whatever the forces. A body with parts that move relative to one another needs more. A skater who pushes off a wall gains kinetic energy, yet the wall's force acts at a hand that does not move while it pushes, and does no work: the energy comes from the skater's muscles, an internal energy that Tier 12 counts. For the centre of mass the theorem still holds in the form F · Δx_cm = Δ(½ M v_cm · v_cm), with M the total mass. A rigid body that turns carries ½ I ω² besides (Tier 6, A6.12). And ½ m v · v is the kinetic energy of speeds far below c: Tier 13b's (γ − 1) m c² expands as ½ m v² (1 + ¾ v²/c² + …), a correction of 7.5 × 10⁻⁹ at the Earth's orbital speed of 30 km/s.
+
+## 2. Potential energy: work that depends only on where the path ends
+
+A ball dropped from 20 m and a ball thrown level from 20 m travel different paths, and the weight does the same work on both. In a uniform field g, the weight m g is constant, so its work over any path from x₀ to x₁ is m g · (x₁ − x₀): with g pointing down, −m g Δy, the drop times the weight, whatever the path. Work that depends only on the ends of the path can be written as the loss of a *potential energy*, a function of place alone:
+
+U(x) = −m g · (x − x_ref),  W = U(x₀) − U(x₁),  {#eq:potential}
+
+zero at a reference place x_ref, chosen once (A3.4, A3.8); for g pointing down, U = m g h at a height h above it. With {{ref:eq:work-energy}}, when such forces alone act, the kinetic energy gained is the potential energy lost, and their sum, the *mechanical energy*, stays the same:
+
+½ m v₁ · v₁ + U(x₁) = ½ m v₀ · v₀ + U(x₀).  {#eq:energy-kept}
+
+**Why it must be so.** For the uniform field the reason is the dot product: the work of a constant force is the force dotted with the total displacement, and the displacement depends on the ends alone. For a field in general the reason is an argument Richard Feynman gives (*The Feynman Lectures on Physics*, Vol. I, Chapter 4): if raising one weight by lowering another could, by some clever machine and some path, end with more raised than lowered, the machine run over and over would lift weights for nothing, a perpetual motion that no one has built. A force without such machines is one whose work round every closed path is zero, so that its work from x₀ to x₁ is one number, the difference of a potential energy, and the force is minus its gradient, F = −∇U. In the engine a field's force is written either way (A5.12), and the gradient is worked out exactly by dual numbers (Tier 5). [The weight's work, by two paths](preset:WORK_BY_WEIGHT) drops a 2 kg ball 20 m in the Earth's real pull and throws another level from the same height. The weight does 392.913 ± 0.39 J on each, holding the potential energy lost, m G M (1/R − 1/(R + h)) = 392.8077 J; the two works differ by 0.6 mJ, since 20 m along the Earth's ground curves down by x²/2R = 32 µm. [Energy of a ball thrown up](preset:THROWN_UP_ENERGY) turns its 108.045 J of kinetic energy into potential energy at the top, 108.117 ± 0.14 J at 1.497 s, and back again; [One speed, any direction](preset:SAME_SPEED_ANY_DIRECTION) throws three balls from a cliff at one speed in three directions, and all three land at one speed.
+
+**What breaks without it.** A force whose work round a loop is not zero keeps no mechanical energy, since there is no potential energy to keep it with. The engine has one, and the sandbox makes it: Tier 5's gravitation, given as a force law in taxicab space, where a distance is |Δx| + |Δy|. [A taxicab orbit, its force a law](preset:TAXICAB_ORBIT_BY_FORCE) pulls a moon toward its planet along the line between them with G M m/r², r measured by taxi. Along a diagonal that pull is weaker than along an axis at the same straight distance, so it does work round a closed loop: its curl, computed where the moon is, is not zero (A5.19). The Laws table reads energy *changes, as the environment allows*, with the curl as its reason: the energy reading falls from −1.43021 J to −2.352 J in the first 2 s. Friction is the everyday case: it does negative work on every path, more on a longer one (Tier 8). Other universes whose laws keep no energy are run by `scene.bend`, one assumption at a time (`docs/UNIVERSES.md`): in Tier 4's MOMENTUM_FROM_NOWHERE a collision that makes momentum gains energy seen from the table and loses it seen from a moving frame.
+
+**Where it holds.** m g h is the potential energy of a uniform field, and no pull in nature is uniform. The planet's pull at a distance r from its centre has the potential energy −G M m/r, and taken from the ground, r = R, to a height h,
+
+U(h) = G M m (1/R − 1/(R + h)) = m g h/(1 + h/R),  {#eq:planet-potential}
+
+with g = G M/R². The uniform field's m g h is the first term of this in h/R, and too large by the fraction h/R: 2.5 × 10⁻⁵ at 157.15 m, where the car of CRASH_AS_A_FALL has 2 314 815 J of potential energy against the 2 314 872 J of m g h with the ground's g, 9.820223 m/s²: 57 J less. Near the ground the scene uses the planet's pull, `scene.set_planet("earth")` (A5.27).
+
+## 3. Energy is kept because the laws do not change with time
+
+Emmy Noether proved in 1918 that each continuous symmetry of the laws of motion keeps a quantity. A law the same at every moment keeps energy; a law the same at every place keeps momentum (Tier 4); a law the same in every direction keeps angular momentum (Tier 5). For one body in a field whose potential energy U(x, t) may change with time, the mechanical energy E = ½ m v · v + U changes at the rate
+
+dE/dt = v · (m a + ∇U) + ∂U/∂t = ∂U/∂t,  {#eq:noether}
+
+since the second law with F = −∇U makes m a + ∇U zero. The energy changes only where the potential energy at the body's place changes with the clock, and it is kept exactly when the law does not depend on the time.
+
+**Why it must be so.** Suppose the Earth's pull were weaker on Mondays. Pump water up a hill on a Monday, when it weighs less, and let it run down through a turbine on a Tuesday, when it weighs more: each week the turbine yields more work than the pump took. A law that changes with the clock is a source of energy, and a law that does not is none. Conservation of energy is the statement that the laws keep no calendar.
+
+**What breaks without it.** [The pull switched on mid-flight](preset:PULL_SWITCHED_ON_MID_FLIGHT) changes the law at one moment. A 1 kg ball is thrown up at 10 m/s with the Earth's pull switched off, and climbs at a steady 10 m/s with 50 J of kinetic energy. At 1 s, 10 m up, the pull comes on (A5.15): the place 10 m up, whose potential energy was zero, now has m φ = 98.2021 J, and ∂U/∂t is a jump of 98.2021 J at the ball. The ball tops out at 15.0915 m at 2.018310 s and passes its starting height at 3.771471 s moving at 17.2164 m/s, with ½ × 1 × 17.2164² = 148.202 J of kinetic energy: 98.2 J more than it was thrown with. Both events are validated. The work–energy theorem holds throughout: the work account reads 98.33 ± 0.27 J done by the weight, which acted only after 1 s, against 98.46 J of kinetic energy gained, and the two agree. The Laws table judges energy over each stretch in which the environment stays the same (A5.16), so it reads energy *kept* before the switch and kept after it, and marks the account opened anew at 1 s, "when the environment changed": the energy of one law and the energy of the other are two different sums, and nothing joins them. The Energy graph counts every recorded step by the law in force now, and shows what the switch did: the mechanical energy climbs from 50 J to 148.2 J over the first second, while the ball rose through places whose potential energy the old law did not count, and stays level from then on. {{ref:fig:switch}} draws the flight.
+
+::: figure switch
+{{svg:tier3.pull_switched_on}}
+The law changed at 1 s, from a run of PULL_SWITCHED_ON_MID_FLIGHT. Left: the ball's speed against its height, read every 0.05 s. Up at a steady 10 m/s with no pull (dashed); after 1 s it slows to rest at 15.09 m, and comes down along a curve that reaches 17.22 m/s at its starting height. At one height, two speeds. Right: the mechanical energy counted by the law in force at the end, against time, with its range: 50 J at the throw, 148.2 J from 1 s on.
+:::
+
+::: figure switch-applet
+{{applet:tier3.pull_switched_on}}
+Choose the moment the pull comes on and the speed of the throw. The ball climbs at its throw speed until then; from then on its mechanical energy is kept, and it returns to its starting height at √(v₀² + 2 g v₀ t_on), worked with its range by the port of the engine's arithmetic, the pull taken as uniform at the ground's 9.82022 m/s² over these 15 m (it varies by 3.1 × 10⁻⁶ of itself per metre). Only a pull on from the start returns the ball at the speed it was thrown.
+:::
+
+**Where it holds.** In the engine the environment is the same through each stretch of a run, and the Laws table checks energy over each (A5.16). The integrator must respect the symmetry too. Forward Euler moves a body at the velocity each step begins with, and run backward it does not retrace its path; under a constant pull its energy climbs by ½ m g² t dt, 48.02 J in 10 s at dt = 0.1 s ([Euler's energy drift](preset:EULER_ENERGY_DRIFT), {{ref:fig:drift}}). That is this tier's trigger to leave, and Tier 5's symplectic integrators answer it. In nature, energy is kept wherever the laws keep no calendar, once every store of it is counted: heat (Tier 12, Joule's paddle wheel), the energy that is mass (Tier 13b, E = m c²), and the energy of fields. The last matters wherever a force crosses a distance at a finite speed. The engine's forces act at once (the spec's A5): a pair's two forces in one step (A2.15), gravitation between bodies at once (Tier 5). In nature gravity travels at the speed of light (GW170817 bounds the difference to parts in 10¹⁵, Tier 2), and a pair of stars in orbit sends energy away in gravitational waves: the binary pulsar PSR B1913+16, found by Hulse and Taylor in 1974, spirals inward as general relativity predicts for that loss. The energy of the bodies alone is then not kept; the bodies' and the field's together is. Tier 11c shows the same for electric charges, whose field carries energy at c.
+
+::: figure drift
+{{svg:tier3.energy_drift}}
+Forward Euler breaks the symmetry its law keeps, from a run of EULER_ENERGY_DRIFT: a 1 kg ball falling from 490 m, stepped every 0.1 s. Its mechanical energy less the 4802 J it started with, against time, with its range shaded, beside ½ m g² t dt (dashed), which it follows step for step to 48.02 J at 10 s. The range reaches down to zero at every step: the engine declares the drift it makes, and its energy still holds the start.
+:::
+
+## 4. Power: the rate of doing work
+
+The rate a force does work on a body is its *power*,
+
+P = F · v,  {#eq:power}
+
+in watts, joules per second (A3.6). By {{ref:eq:net-power}}, the net force's power is the rate the kinetic energy grows. A constant force on a body that speeds up does work ever faster: [A car's power](preset:CAR_POWER) drives a 1000 kg car with 2000 N, and at 20 m/s the force delivers 2000 N × 20 m/s = 40 kW, having done 200 kJ in 10 s. The same work can be done fast or slow: [One work, two powers](preset:SAME_WORK_TWO_RATES) does 50 J with 5 N over 2 s and with 20 N over 0.5 s, at a quarter and at four times the power. The weight's power on a falling body is m g v: zero at the top of a throw, where the velocity is level, and growing as the body falls.
+
+## 5. Where energy runs out at this tier
+
+Two billiard balls, the trigger Tier 2 could not handle, show the limit. A 0.17 kg ball at 2 m/s strikes an identical ball at rest. If the collision keeps kinetic energy, ½ m (2 m/s)² = ½ m v₁² + ½ m v₂²: one equation for two unknown velocities, satisfied by the first ball stopping and the second leaving at 2 m/s, and equally by the first passing through at 2 m/s and the second staying put, which is what Tier 2 shows. Energy cannot pick between them. A second law is needed, the one Tier 4 earns from the symmetry of space: momentum.
+
+- **Euler's drift.** Forward Euler does not keep a falling ball's energy: the measured drift is the trigger to leave (*The trigger to leave*), cured by Tier 5's symplectic integrators.
+- **Every surface is frictionless** and no energy becomes heat: Tiers 8 and 12.
+- **Interactions act at once.** Energy passes between bodies instantly; the field that carries it at a finite speed is Tier 11c's.
+- **Bodies are points.** A body's turning carries energy from Tier 6 on; its internal energy, Tier 12's.
+- **Speeds far below c.** ½ m v² is the low-speed limit of Tier 13b's kinetic energy.
+
+The rest of these notes is reference: the scope, the mathematics, the physics worked in full, the simulation, the assumptions, the measured results, what was left out, the departures from the spec, the trigger to leave, the concepts and their code, and the literature.
+
+## Reference
+
+### Scope
 
 **In.** Work as force dot displacement, W = F · d. Kinetic energy, ½ m v · v. The potential energy of a uniform field, −m g · (x − x_ref), m g h for a height h above the reference. The work–energy theorem. Conservation of mechanical energy, as a diagnostic computed after a step. Power, F · v. Joules and watts.
 
@@ -14,17 +122,17 @@ The simulation is a scene advanced step by step, a *step* being one advance of t
 
 **Trigger to leave.** Forward Euler does not keep a falling ball's energy: the spec's own trigger, measured, and recorded as `tests/test_tier3_energy_drift.py` (see *The trigger to leave*).
 
-## The mathematics
+### The mathematics
 
-### The dot product
+#### The dot product
 
 Work needs a force dotted with a displacement, and Tier 1 closed with no product of two vectors (A1.6). The dot product therefore entered Tier 1's vectors as a logged re-opening (`tier1.md`, *Re-openings*, item 1): `Vector.dot` sums the products of the components, Σ aᵢbᵢ, each product's and each sum's rounding counted (A0.8), and multiplies the dimensions: newtons dotted with metres give kg m²/s² (**A3.1**). A test of three hundred random pairs holds the exact answer, in fractions, in every range.
 
-### Joules and watts
+#### Joules and watts
 
 A joule is a newton metre, kg m²/s², and a watt a joule per second, kg m²/s³ (A3.7). The units algebra prints them as they are, `kg m^2/s^2` and `kg m^2/s^3`; the sandbox writes them J and W. Work, energy and power add only to their own kind: a joule and a watt cannot be added, nor a joule and a newton.
 
-### The formulas
+#### The formulas
 
 - Work, W = F · d: only the part of the force along the displacement does work (A3.2).
 - Kinetic energy, K = ½ m v · v (A3.3).
@@ -34,11 +142,11 @@ A joule is a newton metre, kg m²/s², and a watt a joule per second, kg m²/s³
 
 Each is the engine's arithmetic on quantities with ranges, so each energy carries its own range: a kinetic energy's from the velocity's, a potential energy's from the position's, which holds Euler's declared error.
 
-### The work–energy theorem, under a constant force
+#### The work–energy theorem, under a constant force
 
 Under a constant force F on a mass m, from x₀ at v₀, the exact motion has v = v₀ + (F/m)t and x − x₀ = v₀t + ½(F/m)t². Then F · (x − x₀) = m v₀ · (F/m) t + ½ m |F/m|² t², and ½ m v · v − ½ m v₀ · v₀ is the same expression. The work done is the kinetic energy gained, exactly. Forward Euler's velocity is the exact one, but its position lags by ½ a t dt, so the work worked out from its displacement is short of the kinetic energy gained by exactly F · (½ a t dt). That is inside the range Euler declares for its position (A1.7), so the two agree within their ranges, which is what the readings check (A3.10).
 
-### Euler's energy drift
+#### Euler's energy drift
 
 Dropped from rest at height h, forward Euler's height after n steps of dt, at t = n dt, is h − ½ g t (t − dt). Its velocity, −g t, is exact. Its mechanical energy is then
 
@@ -46,31 +154,55 @@ E_n = ½ m g² t² + m g (h − ½ g t² + ½ g t dt) = m g h + ½ m g² t dt.
 
 It climbs by ½ m g² t dt, in proportion to the time and to the step, and it only rises. At dt = 0.1 s, a 1 kg ball gains 48.02 J in 10 s; at 0.001 s, 0.4802 J. The position's declared radius is ½ g t dt, so the potential energy's range is m g · ½ g t dt = ½ m g² t dt wide each way: exactly the drift. The energy's range therefore always holds the m g h it started with, and the engine claims nothing it does not know. An integrator that keeps the energy itself would not need that admission; Tier 5 brings one.
 
-## The physics
+### The physics
 
-**The work–energy theorem.** The total work done on a body is the kinetic energy it gains. A force along the motion does positive work; one against it, negative work, taking kinetic energy away: brakes take a car's 200 kJ in 40 m. A force across the motion does work only through the displacement it causes along itself: a 2 N push across a 10 m/s glide does 2 N × 25 m = 50 J. Only the 25 m along the push count; the 55.9 m the body travels in all do not enter.
+#### The work–energy theorem for any force
 
-**A uniform field is conservative.** The weight's work depends only on the start and the end: m g h for a fall of h, whether the body falls straight down or is thrown level. So the weight's work can be written as the loss of a potential energy, and where the weight alone acts, kinetic plus potential energy is constant: a ball thrown up turns its 108.045 J of kinetic energy into potential energy at the top and back again; balls thrown from a cliff at one speed in any direction land at one speed. Where potential energy is zero is a choice: two balls falling 20 m above and below the origin have potential energies 392 J apart all the way down, and lose the same 392 J.
+Section 1 gave the theorem from F · v = dK/dt, {{ref:eq:net-power}}. In full: for a body of fixed mass m (A2.1), K = ½ m v · v has dK/dt = ½ m (dv/dt · v + v · dv/dt) = m a · v, and the second law makes this F · v. Integrating from t₀ to t₁, with dx = v dt along the path,
 
-**Power** is the rate of doing work, F · v. A constant force on a body that speeds up does work ever faster: a car driven by 2000 N reaches 40 kW at 20 m/s. The same 50 J done in 2 s and in 0.5 s is done at a quarter and at four times the power.
+K(t₁) − K(t₀) = ∫ F · v dt = ∫ F · dx.
 
-**Equal and opposite forces do unequal work.** Skaters pushed apart by one pair of forces have 100 J and 50 J done on them: the lighter one moves farther under the same force.
+No property of the force entered: it may change with place, time or velocity, and the theorem holds. Under a constant force the integral is F · (x₁ − x₀), the case the engine's work account counts stretch by stretch (A3.10).
 
-**Energy and mass.** A 10 kg ball has five times a 2 kg ball's energy and falls at the same speed: energy is proportional to mass, speed is not.
+#### Work and kinetic energy in two frames
 
-## The simulation
+A frame moving at the steady velocity u relative to an inertial frame is inertial too (Tier 2), and in it every velocity is v′ = v − u. The kinetic energy there is K′ = ½ m (v − u) · (v − u) = K − u · m v + ½ m u · u, so over any motion ΔK′ = ΔK − u · Δ(m v). The work there is ∫ F · v′ dt = ∫ F · v dt − u · ∫ F dt = W − u · ∫ F dt, and by the second law ∫ F dt = Δ(m v). Both sides of the theorem change by u · Δ(m v), {{ref:eq:work-frames}}, so the theorem holds in every inertial frame, with amounts that differ. For a pair of forces, +F on one body and −F on the other, the two changes are u · Δp and −u · Δp, which cancel: the pair's total work, F · (Δx₁ − Δx₂), depends on the bodies' relative displacement alone, the same in every frame. In WORK_SEEN_FROM_A_TRAIN that total is 100 N × (7 m − 5.99995 m) = 100.005 J.
+
+#### Conservative forces, paths and the curl
+
+A force field F(x) is conservative when its work from x₀ to x₁ is the same along every path; equivalently, its work round every closed path is zero. Then U(x) = −∫ F · dx from a reference place to x is a function of x alone, and F = −∇U. A gradient's curl is zero, ∇ × ∇U = 0, so a force with a curl that is not zero somewhere is conservative nowhere around that place: by Stokes' theorem its work round a small loop there is its curl times the loop's area. The converse holds in a region where every loop can be shrunk to a point. The uniform field is conservative in every metric (A5.13): its work m g · Δx depends on the ends alone. The planet's pull and gravitation between bodies are conservative in Euclidean space; in taxicab space a force law along the line between the bodies has a curl, 0.0104 s⁻² at (6, 8) m from 10¹² kg (A5.19), and keeps no energy.
+
+#### The uniform field as the limit of the planet's pull
+
+The planet's potential energy at a distance r from its centre is −G M m/r. Taken from the ground, r = R, to a height h, the difference is G M m (1/R − 1/(R + h)) = G M m h/(R (R + h)). With g = G M/R² this is m g h/(1 + h/R) = m g h (1 − h/R + h²/R² − …), {{ref:eq:planet-potential}}. The uniform field's m g h is the first term, too large by the fraction h/R to first order. For the Earth, R = 6 371 008.8 m and g = G M/R² = 9.820223 m/s², the fraction is 1.57 × 10⁻⁷ per metre: over the 157.15 m of CRASH_AS_A_FALL, 2.47 × 10⁻⁵ of m g h = 2 314 872 J, which is 57 J, the difference between that and the scene's 2 314 815 J. The engine works the exact potential, GM (r − R)/(r R) per kilogram, written with G M once so its range carries G M's share alone (A5.27).
+
+#### Noether's theorem for one body, and for many
+
+For one body, {{ref:eq:noether}}. For n bodies with masses m_k at places x_k and a potential energy U(x₁, …, x_n, t) that holds every force among them and from outside, the mechanical energy E = Σ ½ m_k v_k · v_k + U changes at
+
+dE/dt = Σ_k v_k · (m_k a_k + ∇_k U) + ∂U/∂t = ∂U/∂t,
+
+since the second law for body k, with F_k = −∇_k U, makes each bracket zero. The energy is kept exactly when U has no explicit time in it. In PULL_SWITCHED_ON_MID_FLIGHT, U(x, t) is zero for t < 1 s and m φ(x) after, so ∂U/∂t is a jump of m φ(x) at 1 s, and E jumps by m φ(10 m) = 98.2021 J. Noether's theorem in its general form, for a Lagrangian L(q, q̇, t), says the energy function Σ q̇ ∂L/∂q̇ − L changes at −∂L/∂t; it needs Tier 10's generalised coordinates. The one-body and many-body forms above need only the second law.
+
+#### Perpetual motion, and why the potential energy of a weight is m g h
+
+Feynman's argument (*The Feynman Lectures on Physics*, Vol. I, Section 4-2) runs as follows. Take a machine that lowers one weight to raise another, with no loss: a reversible machine. Suppose a reversible machine lowers one unit of weight by one metre and raises three units by X. Any other machine that lowers one unit by one metre can raise three units no higher than X: if it raised them higher, run it forward and the reversible one backward, and the pair would end with every weight where it began except some raised, a perpetual motion. Running the reversible machine through any cycle of moves, the sum of each weight times its height is the same at the end as at the start. The weight times the height, m g h, is therefore the quantity a lossless machine keeps, the potential energy of {{ref:eq:potential}}.
+
+**Two measures of a motion.** In 1686 Leibniz set one pound fallen four feet beside four pounds fallen one foot: lifting either takes the same work, so each arrives able to do the same. [Leibniz's living force](preset:LEIBNIZ_LIVING_FORCE) drops them in the Earth's pull, 0.45359237 kg from 1.2192 m and 1.81436948 kg from 0.3048 m. Both landings are validated, at 0.249151 s for B and 0.498301 s for A. Four times the height gives twice the speed, √(2gh) = 4.89343 and 2.44671 m/s, so the quantities of motion m v stand as 2.21962 to 4.43924 kg m/s, 1 : 2, and the products m v² are both 10.8616 kg m²/s², twice m g h. The run reads 4.8944 and 2.4472 m/s at the steps that notice the landings, 0.05 ms late, and 10.866 kg m²/s² for both. Descartes's measure differs between the two; Leibniz's *vis viva* agrees, and the work–energy theorem says why.
+
+### The simulation
 
 **The readings** (`simulation/readings.py`). Energy is read from the scene after each step, and nothing in a step uses it (A3.9).
 
 - `energy(scene, id)`: a body's kinetic, potential and mechanical energy now, each a figure; potential energy is zero at the scene's origin (A3.8), and there is none without a field; None for a body without a mass.
-- `energy_history(scene, id)`: the same at every recorded step, for a graph.
+- `energy_history(scene, id)`: the same at every recorded step, for a graph, each potential energy counted by the fields in force now.
 - `work_done(scene, id)`: the work each named force and the weight have done, their total, the kinetic energy's change, and whether the two agree. Each force does F · d over each stretch of the calculator's motion in which it is constant, d the body's simulated displacement over the steps that stretch drove (A3.10). A jump by hand has no displacement and does no work; a velocity set by hand starts the account over (A3.11).
 - `power(scene, id)`: each force's F · v now, the weight's, and the net force's.
 - A snapshot gives each body with a mass its energies, and its telemetry gains its kinetic energy.
 
 Every calculator stretch keeps the forces in force through it (`Phase.forces`, `Phase.weight`) and what began it (`Phase.cause`), so the work can be counted force by force.
 
-**The sandbox** (`python3 -m viz`) gains, once a body has a mass, an Energy tab in the Readings and an Energy tab in the graphs. The tab in the Readings gives the selected body's energies now, the work account force by force with its verdict, and each force's power, each with its range. The graph plots kinetic, potential and mechanical energy against time, and the mechanical energy also at a scale of its own beside a dashed line at its starting value: forward Euler's drift shows there, the line climbing while its band still reaches the start. Compare, at two step sizes, gives each run's change in mechanical energy: 100 times larger at 0.1 s than at 0.001 s (`tests/test_viz_energy.py`). The sandbox never imports the engine: every number comes from `simulation.readings`.
+**The sandbox** (`python3 -m viz`) gains, once a body has a mass, an Energy tab in the Readings and an Energy tab in the graphs. The tab in the Readings gives the selected body's energies now, the work account force by force with its verdict, and each force's power, each with its range. The graph plots kinetic, potential and mechanical energy against time, and the mechanical energy also at a scale of its own beside a dashed line at its starting value: forward Euler's drift shows there, the line climbing while its band still reaches the start. Compare, at two step sizes, gives each run's change in mechanical energy: 100 times larger at 0.1 s than at 0.001 s (`tests/test_viz_energy.py`). The Environment panel's Laws table, since Tier 5, reads the system's energy against its value when the present stretch began, and its *on* boxes and schedule switch a field at any moment: the sandbox's switch for the symmetry in time. The sandbox never imports the engine: every number comes from `simulation.readings`.
 
 **The lessons** (`python3 -m viz.lessons --lesson 3`) set these notes beside a live scene, each preset below a link that loads it.
 
@@ -93,32 +225,43 @@ Every calculator stretch keeps the forces in force through it (`Phase.forces`, `
 15. [Heavy and light, one speed](preset:HEAVY_AND_LIGHT_ENERGY)
 16. [Kicks in three directions](preset:KICKS_IN_SPACE): a solid scene, three axes
 17. [A drone's slanted thrust](preset:DRONE_CLIMB): a solid scene, three axes
+18. [Leibniz's living force](preset:LEIBNIZ_LIVING_FORCE): one pound from four feet and four pounds from one foot, m v as 1 : 2 and m v² equal
+
+The thought experiments (`simulation/presets/tier3_thought.py`), each a law bent or tested, near the ground in the Earth's real pull:
+
+19. [The pull switched on mid-flight](preset:PULL_SWITCHED_ON_MID_FLIGHT): a law that changes with time keeps no energy
+20. [Work seen from a train](preset:WORK_SEEN_FROM_A_TRAIN): work and kinetic energy belong to a frame, the theorem to every inertial one
+21. [A crash as a fall](preset:CRASH_AS_A_FALL): twice the speed, four times the height
 
 At every stop of every preset the work done on each body agrees with the kinetic energy it gained, and wherever the weight alone acts its mechanical energy holds its start in range at every recorded step (`tests/test_tier3_presets.py`).
 
-### Every scenario, and the preset that shows it
+#### Every scenario, and the preset that shows it
 
 | Scenario | Where it comes from | Preset |
 |---|---|---|
-| A dropped ball lands with kinetic energy m g h | the spec's first Tier 3 scenario | `DROP_ENERGY` |
-| Euler's energy drift, measured, and smaller at a smaller step | the spec's second; the trigger | `EULER_ENERGY_DRIFT` |
-| W = F · d on a frictionless floor is the kinetic energy gained | the spec's third; A3.2 | `BLOCK_WORK` |
-| Kinetic energy into potential and back, straight up | conservation in a uniform field | `THROWN_UP_ENERGY` |
-| Kinetic energy left at the top of a launch, ½ m v_x² | A3.3 | `LAUNCH_ENERGY` |
-| One launch speed, any direction, one landing speed | conservation in a uniform field | `SAME_SPEED_ANY_DIRECTION`, `KICKS_IN_SPACE` |
-| The weight's work does not depend on the path | a conservative field | `WORK_BY_WEIGHT` |
-| Only the displacement along a force counts | A3.2, the dot product | `SIDEWAYS_WORK` |
-| Power, F · v, grows with the speed | A3.6 | `CAR_POWER` |
-| A thrust and a weight together; negative work by the weight | the work–energy theorem | `ROCKET_WORK` |
-| Negative work takes kinetic energy away | the work–energy theorem | `BRAKING_WORK` |
-| One work at two rates | A3.6 | `SAME_WORK_TWO_RATES` |
-| Equal and opposite forces doing unequal work | A3.2 with Tier 2's pairs | `PUSH_APART` |
-| The zero of potential energy is a choice | A3.4, A3.8 | `ZERO_OF_POTENTIAL` |
-| Energy in proportion to mass, speed not | A3.3 | `HEAVY_AND_LIGHT_ENERGY` |
-| Work along three axes by a slanted force | A3.1, A3.2 | `DRONE_CLIMB` |
-| Energy, a scalar, the same whichever way a body moves | A3.3 | `KICKS_IN_SPACE` |
+| A dropped ball lands with kinetic energy m g h | the spec's first Tier 3 scenario | [Energy of a dropped ball](preset:DROP_ENERGY) |
+| Euler's energy drift, measured, and smaller at a smaller step | the spec's second; the trigger | [Euler's energy drift](preset:EULER_ENERGY_DRIFT) |
+| W = F · d on a frictionless floor is the kinetic energy gained | the spec's third; A3.2 | [Work on a pushed block](preset:BLOCK_WORK) |
+| Kinetic energy into potential and back, straight up | conservation in a uniform field | [Energy of a ball thrown up](preset:THROWN_UP_ENERGY) |
+| Kinetic energy left at the top of a launch, ½ m v_x² | A3.3 | [Energy of a launched ball](preset:LAUNCH_ENERGY) |
+| One launch speed, any direction, one landing speed | conservation in a uniform field | [One speed, any direction](preset:SAME_SPEED_ANY_DIRECTION), [Kicks in three directions](preset:KICKS_IN_SPACE) |
+| The weight's work does not depend on the path | a conservative field | [The weight's work, by two paths](preset:WORK_BY_WEIGHT) |
+| Only the displacement along a force counts | A3.2, the dot product | [Work done by a sideways push](preset:SIDEWAYS_WORK) |
+| Power, F · v, grows with the speed | A3.6 | [A car's power](preset:CAR_POWER) |
+| A thrust and a weight together; negative work by the weight | the work–energy theorem | [The work on a rocket](preset:ROCKET_WORK) |
+| Negative work takes kinetic energy away | the work–energy theorem | [Braking: work taken away](preset:BRAKING_WORK) |
+| One work at two rates | A3.6 | [One work, two powers](preset:SAME_WORK_TWO_RATES) |
+| Equal and opposite forces doing unequal work | A3.2 with Tier 2's pairs | [Skaters pushing apart](preset:PUSH_APART) |
+| The zero of potential energy is a choice | A3.4, A3.8 | [Where potential energy is zero](preset:ZERO_OF_POTENTIAL) |
+| Energy in proportion to mass, speed not | A3.3 | [Heavy and light, one speed](preset:HEAVY_AND_LIGHT_ENERGY) |
+| Work along three axes by a slanted force | A3.1, A3.2 | [A drone's slanted thrust](preset:DRONE_CLIMB) |
+| Energy, a scalar, the same whichever way a body moves | A3.3 | [Kicks in three directions](preset:KICKS_IN_SPACE) |
+| A law that changes with time: the pull switched on mid-flight makes 98.2 J | Noether (1918); A5.15, A5.16 | [The pull switched on mid-flight](preset:PULL_SWITCHED_ON_MID_FLIGHT) |
+| Work and kinetic energy in two frames; a pair's work the same in both | Galileo's ship; A2.15, A3.10 | [Work seen from a train](preset:WORK_SEEN_FROM_A_TRAIN) |
+| Kinetic energy grows as the square of the speed, in the Earth's real pull | A3.3, A5.27 | [A crash as a fall](preset:CRASH_AS_A_FALL) |
+| One pound fallen four feet beside four pounds fallen one foot: m v as 1 : 2, m v² equal | Leibniz, *Acta Eruditorum*, March 1686 | [Leibniz's living force](preset:LEIBNIZ_LIVING_FORCE) |
 
-## Assumptions
+### Assumptions
 
 Every assumption is stated in code, beside the code that enforces it and the tests that check it, and the enforcing code cites the assumption back by its id. Tests fail if an entry names missing code or a missing test, if the code does not cite its entry, or if an entry is missing here. The registries in `engine/tier3_energy/assumptions.py` and `simulation/assumptions.py` (`TIER3_ASSUMPTIONS`) are authoritative. The assumptions of Tiers 0, 1 and 2 all still hold.
 
@@ -136,7 +279,7 @@ Every assumption is stated in code, beside the code that enforces it and the tes
 | **A3.10** | Work is counted stretch by stretch | Each named force and the weight do work F . d over every stretch of the calculator's motion in which they are constant, d the body's simulated displacement over the steps that stretch drove; a body moved by hand jumps at one moment, with no displacement and no work. | `simulation.readings.work_done`, `simulation.scene.Scene._phase`, `simulation.scene.Phase` |
 | **A3.11** | A velocity set by hand is no work | Setting a body's velocity by hand changes its kinetic energy with no force: the work-energy account starts over from that moment. | `simulation.readings.work_done` |
 
-## Measured and logged
+### Measured and logged
 
 Each figure is also checked by a test (`tests/test_tier3_energy.py`, `tests/test_simulation_energy.py`, `tests/test_tier3_presets.py`, `tests/test_viz_energy.py`).
 
@@ -152,6 +295,9 @@ Each figure is also checked by a test (`tests/test_tier3_energy.py`, `tests/test
 | 2 kg dropped from 20 m on the Earth, dt = 0.1 ms (`DROP_ENERGY`) | kinetic plus potential holds 392.8077 J at every one of 20 183 steps; +0.0195 J nominal at the landing, its range ± 0.039 J | m G M (1/R − 1/(R + h)) = 392.8077 J; ½ m g² t dt = 0.0195 J |
 | 1 kg dropped from 490 m on the Earth, dt = 0.1 s, 10 s | mechanical energy 48.2035 J above its start, 4811.5394 J, its range ± 97 J | ½ m g² t dt with g = 9.81871 m/s² at 490 m: 48.2036 J |
 | One step of 1 ms from rest, 2 kg | kinetic energy gained = m g × the fall Euler declares | ½ m (g dt)² |
+| The pull switched on at 1 s, 1 kg thrown up at 10 m/s, dt = 1 ms | top at 15.0966 ± 0.005 m, window 2.018 to 2.019 s; landing window 3.771 to 3.774 s; the weight's work 98.33 ± 0.27 J against 98.46 J of kinetic energy gained; mechanical energy 148.202 J from 1 s | top 15.0915 m at 2.018310 s; landing 3.771471 s at 17.2164 m/s; 50 + 98.2021 = 148.202 J |
+| One 100 N push for 0.2 s on 2 kg at rest and at 30 m/s, the second paired with a 40 t train | the hand's work 99.5 ± 0.5 J and 699.5 ± 0.5 J, the train's −599.995 J; kinetic energy gained 100 J, 700 J, −599.995 J | 100 J and 700 J; −599.995 J; the pair 100.005 J |
+| 1500 kg cars dropped 39.29 m and 157.15 m in the Earth's real pull, dt = 2 ms | landings noticed at 2.83 s and 5.66 s, windows 2.828 to 2.832 s and 5.656 to 5.660 s | 2.828772 s at 27.779 m/s and 5.657469 s at 55.5556 m/s; potential energies 578 751 J and 2 314 815 J |
 
 Cost on this machine: reading a body's energy now takes about 68 µs, its work account about 0.15 ms, and its energy at each of 1001 recorded steps about 30 ms, which is why the sandbox reads the history at most a few times a second while it plays.
 
@@ -161,27 +307,49 @@ Cost on this machine: reading a body's energy now takes about 68 µs, its work a
 
 The folio prints no uncertainty. The power b of d = c h^b fitted in logarithms is 0.5152 ± 0.0148, its σ estimated from the scatter about that power law with a free power, three degrees of freedom: a σ that tests any one power. Energy kept agrees at 1.03σ; a speed in proportion to height disagrees at 32.7σ.
 
-## Deliberately left out
+### Deliberately left out
 
 - Momentum and collisions: Tier 4. Equal and opposite forces doing unequal work (`PUSH_APART`) is as far as Tier 3 goes with two bodies.
 - The potential energy of a spring, ½ k x²: Tier 9. Gravitational potential energy between bodies, −G M m / r: Tier 5.
 - Friction, drag and the heat they make: Tiers 8, 9 and 12. Every surface here is frictionless.
-- Energy used to find a motion, as a Lagrangian or Hamiltonian method would: Tier 10. Here energy is read after the steps, and no step uses it.
+- Energy used to find a motion, as a Lagrangian or Hamiltonian method would: Tier 10. Here energy is read after the steps, and no step uses it. Noether's theorem in its general form needs Tier 10's Lagrangian; these notes prove its one-body and many-body forms from the second law.
 - Any cure for Euler's drift: Tier 5's symplectic integrator. The drift is measured, logged and admitted in the ranges, and left uncorrected.
 - Work by a force that varies within a stretch: no such force exists yet; every force is constant between changes.
+- A Laws-table account that runs across a change of the environment: the table judges each law over a stretch in which the environment stays the same (A5.16), so a law that changes with time shows as an account opened anew and as the energy history counted by the law in force now.
+- The energy carried by a field that travels at a finite speed: Tier 11c's.
 
-## Departures from the spec
+### Departures from the spec
 
 1. **The potential's reference is a point.** The spec names `gravitational_pe(particle, g, reference_height)`. The engine's field is a vector of any direction, so the reference is a position: U = −m g · (x − x_ref). For g pointing down it is m g h, h the height above the reference's.
 2. **Energy in the simulation.** The spec keeps energy to tests and diagnostics. The simulation reads it too, after the steps and at no point inside one (A3.9), so the sandbox can show the drift the spec asks to be measured.
 3. **The dot product as a re-opening of Tier 1.** The spec says `Vector2.dot()` is added here. Tier 1 is closed, so it entered as a logged re-opening, in its own commit, with its failing test in Tier 1's own test file (`tier1.md`, *Re-openings*).
+4. **The thought presets use Tier 5's environment.** A field switched on mid-run and the planet's real pull are Tier 5's (A5.15, A5.27); Tier 3's lesson uses them, as the owner asks for every scene near the ground.
 
-## The trigger to leave
+### The trigger to leave
 
 `tests/test_tier3_energy_drift.py` asks Tier 3 for what it cannot do: keep a falling ball's mechanical energy to a millionth over 100 s at dt = 0.1 s. Under forward Euler the energy's nominal value climbs by ½ m g² t dt, 480.2 J above the 196 J the ball started with, while its declared range still holds the 196 J. The test fails on that assertion and is marked as an expected failure, strictly: the lasting record of the drift. The spec gives the cure to Tier 5, an integrator that keeps the energy error bounded over any length of run.
 
-## Literature
+### Concepts and code
+
+| Concept | Formal role | Code (layer) |
+|---|---|---|
+| The dot product | Σ aᵢbᵢ with every rounding counted (A3.1) | `tier1_vectors.vector.Vector.dot` (engine) |
+| Work | F · d over a stretch of constant force (A3.2, A3.10) | `tier3_energy.energy.work` (engine); `readings.work_done` (simulation); the Energy tab's work account (sandbox) |
+| Kinetic energy | ½ m v · v (A3.3) | `tier3_energy.energy.kinetic` (engine); `readings.energy` (simulation) |
+| Potential energy | −m g · (x − x_ref) in a uniform field; m φ in the planet's pull (A3.4, A3.8, A5.27) | `tier3_energy.energy.potential` (engine); `Scene.field_potential` (simulation) |
+| The work–energy theorem | the work done is the kinetic energy gained, checked stretch by stretch | `readings.work_done` (simulation); `BLOCK_WORK`, `WORK_SEEN_FROM_A_TRAIN` (presets) |
+| Mechanical energy kept | under conservative fields that keep no calendar; read after every step (A3.5, A5.16) | `readings.energy_history`, `readings.system`, `readings.laws` (simulation); the Laws table (sandbox) |
+| A law that changes with time | a field switched on or off at a moment (A5.15) | `Scene.schedule_field`, `set_field_on` (simulation); `PULL_SWITCHED_ON_MID_FLIGHT` (preset) |
+| A force that is no gradient | a force law with a curl keeps no energy (A5.19) | `TAXICAB_ORBIT_BY_FORCE` (preset, Tier 5) |
+| Power | F · v (A3.6) | `tier3_energy.energy.power` (engine); `readings.power` (simulation) |
+| Euler's energy drift | ½ m g² t dt, held by the ranges (A3.5) | `EULER_ENERGY_DRIFT` (preset); `tests/test_tier3_energy_drift.py` (trigger) |
+
+### Literature
 
 - MIT 8.01 *Physics I: Classical Mechanics*, Fall 1999, Walter Lewin. Lecture 11 (its recording is titled "Work - Kinetic Energy - Potential Energy - Conservative Forces - Conservation of Mechanical Energy - Newton's Law of Universal Gravitation"): work, kinetic and potential energy, conservative forces, and the conservation of mechanical energy. The spec's range for Tier 3 starts at Lecture 10, whose recording is "Hooke's Law - Springs - Simple Harmonic Motion - Pendulum - Small Angle Approximation": springs, left to Tier 9. Lecture 12, "Non-Conservative Forces - Resistive Forces - Air Drag - Terminal Velocity", lies beyond Tier 3. The recordings are at archive.org/details/MIT8.01F99.
 - MIT 18.03 *Differential Equations*, Spring 2010, Arthur Mattuck, Lecture 2, "Euler's Numerical Method for y'=f(x,y)": the first-order error of forward Euler, which the energy drift measures.
 - MIT 8.01 Fall 1999 (Lewin), Lecture 3, "Vectors": the dot product, shown there and built here when work needed it.
+- Emmy Noether, "Invariante Variationsprobleme", *Nachrichten von der Gesellschaft der Wissenschaften zu Göttingen, Mathematisch-Physikalische Klasse* (1918), 235–257: each continuous symmetry of the laws keeps a quantity; symmetry in time keeps energy.
+- Richard P. Feynman, Robert B. Leighton and Matthew Sands, *The Feynman Lectures on Physics*, Vol. I (1963), Chapter 4, "Conservation of Energy": Section 4-2, the weight-lifting machines and the argument from perpetual motion to m g h; Section 4-4, other forms of energy.
+- Galileo Galilei, *Dialogue Concerning the Two Chief World Systems* (1632), Second Day: the ship, on which everything shares one motion; the frame of WORK_SEEN_FROM_A_TRAIN.
+- R. A. Hulse and J. H. Taylor, "Discovery of a pulsar in a binary system", *The Astrophysical Journal* 195, L51 (1975): PSR B1913+16, the pair of neutron stars whose orbit, measured since, shrinks as gravitational waves carry its energy away.

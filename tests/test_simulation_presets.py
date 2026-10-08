@@ -25,6 +25,8 @@ import re
 
 import pytest
 
+from simulation.presets.tier0_history import TIER0_HISTORY_PRESETS
+
 from engine.tier0_kinematics_scalar import quantity
 from engine.tier0_kinematics_scalar.quantity import (
     METRE,
@@ -38,7 +40,9 @@ from engine.tier0_kinematics_scalar.quantity import (
 from simulation import presets, readings
 from simulation.scene import Scene
 
-TIER0 = [preset for preset in presets.ALL if preset.tier == 0]
+TIER0 = [
+    preset for preset in presets.ALL if preset.tier == 0 and preset not in TIER0_HISTORY_PRESETS
+]  # the history presets: tests/test_tier0_history_presets.py
 
 # The calculator's moment for each event, as an exact decimal or a quoted figure.
 EXPECTED_EVENTS = {

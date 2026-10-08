@@ -18,6 +18,8 @@ from simulation.datasets.electron import ELECTRON
 from simulation.datasets.electrostatics import INVERSE_SQUARE
 from simulation.datasets.friction import FRICTION
 from simulation.datasets.galileo import GALILEO
+from simulation.datasets.patriot import PATRIOT
+from simulation.datasets.mars_climate_orbiter import MARS_CLIMATE_ORBITER
 from simulation.datasets.gravity_speed import GRAVITY_SPEED
 from simulation.datasets.engines import ENGINES
 from simulation.datasets.falling import FALLING
@@ -41,6 +43,7 @@ from simulation.datasets.earth_shape import EARTH_SHAPE
 from simulation.datasets.seconds_pendulum import KATER
 from simulation.datasets.third_law import THIRD_LAW
 from simulation.datasets.thermal import THERMAL
+from simulation.datasets.tides import TIDES
 from simulation.datasets.trojans import TROJANS
 from simulation.datasets.transport import TRANSPORT
 from simulation.datasets.sound import ARGON_SOUND, SOUND
@@ -52,6 +55,8 @@ DATASETS = (
     FALLING,
     COLLISIONS,
     GALILEO,
+    PATRIOT,
+    MARS_CLIMATE_ORBITER,
     ORBITS,
     DENSITY,
     KATER,
@@ -95,6 +100,7 @@ DATASETS = (
     TROJANS,
     BROWNIAN,
     TRANSPORT,
+    TIDES,
 )
 
 

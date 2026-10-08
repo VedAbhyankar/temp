@@ -55,6 +55,10 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A0.41 | 0 | engine | Current is a base dimension, in amperes | - |
 | A0.42 | 0 | engine | Temperature is a base dimension, in kelvins | - |
 | A0.43 | 0 | simulation | A scene's universe: an assumption bent is bent where it is enforced | - |
+| A0.44 | 0 | engine | A register keeps a set count of binary places | - |
+| A0.45 | 0 | engine | A velocity may be given by place: the rate law v = k x | - |
+| A0.46 | 0 | simulation | A clock register counts whole ticks | - |
+| A0.47 | 0 | simulation | A body on a rate law moves by its law alone | - |
 | A1.1 | 1 | engine | Space is a vector space (spec A1) | A1 |
 | A1.2 | 1 | engine | The number of axes is stated (spec A2) | A2 |
 | A1.3 | 1 | engine | Lengths are measured by the scene's metric, Euclidean by default (spec A3) | A3 |
@@ -80,6 +84,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A1.23 | 1 | engine | The polar split is taken in a plane, away from the pole | - |
 | A1.24 | 1 | engine | Finite differences declare their truncation | - |
 | A1.25 | 1 | simulation | A prescribed path is read at the scene's clock | - |
+| A1.26 | 1 | simulation | A vector's length is Euclid's norm | - |
 | A2.1 | 2 | engine | Mass is conserved (spec A9) | A9 |
 | A2.2 | 2 | engine | Mass is inertia, a surely positive number of kilograms | T2.1 |
 | A2.3 | 2 | engine | The second law, F = ma | T2.2 |
@@ -153,6 +158,9 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A5.28 | 5 | simulation | A closed form follows a body in a planet's pull, its error bounded | - |
 | A5.30 | 5 | simulation | A planet may turn, when the scene says so | - |
 | A5.31 | 5 | engine | A step turns the motion by less than half the radius of its expansion in powers of h | - |
+| A5.41 | 5 | engine | The tide is the difference of two pulls, its leading term bounded | - |
+| A5.42 | 5 | engine | The equilibrium tide: the sea stands level on the tidal potential at every moment | - |
+| A5.43 | 5 | engine | A pull is given by its G M where G M is what is measured | - |
 | A6.1 | 6 | engine | The units of turning | T6.1 |
 | A6.2 | 6 | engine | A shape gives a moment of inertia | T6.2 |
 | A6.3 | 6 | engine | A torque is r cross F | T6.3 |
@@ -196,6 +204,27 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A7.20 | 7 | simulation | The lag's acceleration through the step | - |
 | A7.21 | 7 | simulation | A rigid body moves as one, the limit of a finite speed of sound | - |
 | A7.22 | 7 | simulation | The bounce rows' drag: a smooth sphere the size of the largest, lightest regulation ball | - |
+| A8.1 | 8 | engine | Coulomb's friction at a point | - |
+| A8.2 | 8 | engine | Sticking or sliding, decided by the ranges | - |
+| A8.3 | 8 | engine | Friction's coefficients | - |
+| A8.4 | 8 | engine | A constraint is kept on velocities | - |
+| A8.5 | 8 | engine | An ideal joint does no work | - |
+| A8.6 | 8 | engine | A memory: warm starting | - |
+| A8.7 | 8 | engine | Position correction | - |
+| A8.8 | 8 | engine | The ranges a solve declares, estimated | - |
+| A8.10 | 8 | engine | A constraint's force | - |
+| A8.11 | 8 | engine | The pendulum's period by the AGM | - |
+| A8.12 | 8 | simulation | The rigid model leaves a split open | - |
+| A8.13 | 8 | engine | A rope pulls and cannot push | - |
+| A8.14 | 8 | engine | The revolute block is never singular | - |
+| A8.15 | 8 | simulation | Joints are named, added and removed at any moment | - |
+| A8.16 | 8 | simulation | Surfaces and their pairs | - |
+| A8.17 | 8 | simulation | Friction's work is heat | - |
+| A8.18 | 8 | simulation | A fixed pivot pushes from outside | - |
+| A8.19 | 8 | simulation | A held stretch of the calculator | - |
+| A8.20 | 8 | simulation | The constraints are solved after each step | - |
+| A8.21 | 8 | engine | A joint island's error in Lohner's turned frame, estimated | - |
+| A8.22 | 8 | simulation | The scene's choice of error frame | - |
 | A9.1 | 9 | engine | Hooke's law | - |
 | A9.2 | 9 | engine | A spring has no mass | - |
 | A9.3 | 9 | engine | Damping is linear | - |

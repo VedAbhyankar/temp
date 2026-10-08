@@ -48,18 +48,39 @@ def weight(mass, field, signs=POSITIVE):
     return field * checked_mass(mass, signs)  # A2.2, as the universe has it
 
 
-def checked_mass(mass, signs=POSITIVE):
+def checked_mass(mass, signs, meaning=None):
     """`mass`, checked to be a surely positive number of kilograms (A2.2).
 
-    signs: "either" where a universe bends A2.2: the mass is then surely nonzero, of either
-    sign, since 1/m must exist; a range that holds zero is refused in every universe.
+    signs: the signs a mass may take, as the universe has A2.2, stated at every call so that
+    no check keeps our universe's rule where a scene bends it. "either" takes a mass surely
+    nonzero, of either sign, since 1/m must exist; a range that holds zero is refused in every
+    universe.
+    meaning: where the formula that takes the mass has no meaning for a negative one, what it
+    lacks; a negative mass is then refused with those words, in every universe.
     """
     require(mass, KILOGRAM, "a mass")
     if checked_signs(signs) == POSITIVE and mass.lower <= 0.0:  # A2.2, as the universe has it
         raise ValueError(f"a mass is surely positive, not {mass!r}")
     if mass.lower <= 0.0 <= mass.upper:  # A2.2: 1/m exists in every universe
         raise ValueError(f"a mass is surely nonzero, of either sign, not {mass!r} (A2.2)")
+    if meaning is not None and mass.lower < 0.0:  # A2.2 bent: no meaning below zero
+        raise ValueError(f"{meaning}, so the negative mass {mass!r} is refused (A2.2)")
     return mass
+
+
+def checked_total(total, role):
+    """A sum of masses that a formula divides by, checked to be surely nonzero (A2.2).
+
+    In our universe every mass is positive and so is every sum. Where A2.2 is bent a positive
+    and a negative mass may sum to zero, and then v = p / (m1 + m2) has no value: the pair has
+    momentum and no mass to carry it. `role` names the formula in the refusal.
+    """
+    if total.lower <= 0.0 <= total.upper:  # A2.2 bent: masses that may sum to zero
+        raise ValueError(
+            f"{role}: the masses sum to {total!r}, which may be zero, and nothing divides by "
+            "zero (A2.2)"
+        )
+    return total
 
 
 def checked_vector(value, dimension, role):
