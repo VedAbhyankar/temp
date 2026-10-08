@@ -1,10 +1,11 @@
 """Tier 8: a pendulum's ranges follow its true error in Lohner's turned frame (A8.21, A8.22).
 
 The ranges per axis of a disc on a 1 m joint grew far faster than its true error: a 5 degree
-swing refused at 2.114 s, one period, its x range 0.295 m at 2 s. Each test runs the swing
-and checks every step's place and velocity against the true swing, integrated beside it by
-fourth-order Runge-Kutta at a hundredth of the step, in the Earth's own pull. Derivation:
-docs/tier_notes/tier8.md, "Why the joints' ranges grew".
+swing refused at 2.114 s, one period, its x range 0.295 m at 2 s; with each row's turn within
+the step it refuses at 1.944 s. Each test runs the swing and checks every step's place and
+velocity against the true swing, integrated beside it by fourth-order Runge-Kutta at a tenth
+of the step, in the Earth's own pull. The frame's ranges are first-order estimates (A8.21).
+Derivation: docs/tier_notes/tier8.md, "Why the joints' ranges grew".
 """
 
 import math
@@ -95,13 +96,14 @@ def test_the_bob_from_level_keeps_the_true_swing_in_its_range():
 
 
 def test_a_5_degree_swing_keeps_the_true_swing_past_one_period():
-    """A8.21, A8.22: per axis, the 5 degree swing refuses at 2.114 s; in Lohner's frame it runs
-    on past 2.5 s, its range holding the true swing at every step."""
+    """A8.21, A8.22: per axis, the 5 degree swing refuses at 1.944 s, its rows' turn within the
+    step declared (A8.8); in Lohner's frame it runs on past 2.5 s, its estimated range holding
+    the true swing at every step."""
     scene, _ = _pendulum(5.0, "axes")
     with pytest.raises(ValidationError):
         for _ in range(2200):
             scene.step()
-    assert 2.10 < scene.time.value < 2.12
+    assert 1.94 < scene.time.value < 1.95
     worst, ranges = _run_against_truth(5.0, 2500)
     assert max(ranges) < 0.01
 

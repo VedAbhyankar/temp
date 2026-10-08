@@ -9,6 +9,7 @@ from engine.tier0_kinematics_scalar.assumptions import Assumption
 
 _PKG = "engine.tier8_constraints"
 _T = "tests/test_tier8_constraints.py::test_"
+_W = "tests/test_tier8_turn_within.py::test_"
 _SLOPE = "tests/test_tier7_block_on_a_slope.py::test_a_steel_block_on_a_steel_slope_at_30_degrees_stays_put"
 _STACK = (
     "tests/test_tier7_stacking.py::"
@@ -89,11 +90,21 @@ ASSUMPTIONS = (
         "A velocity after the solve is widened by the ranges it had, carried by the solve's "
         "derivative (each joint row's turned part carried as a vector), by what the passes left "
         "undone, by the rows' spread over the geometries the ranges allow (a joint's line turned "
-        "by its reach across it alone), and by a coefficient's range.",
+        "by its reach across it alone), by each row's turn within the step, and by a "
+        "coefficient's range. The turn within the step is a first-order estimate: the row's "
+        "impulse acts at its mean pull over the step, and each body's velocity within the step "
+        "stays within the step's whole change of it; a fresh contact's turn is Tier 7's drift "
+        "(A7.10).",
         [f"{_PKG}.declared.estimated", f"{_PKG}.declared._within",
-         f"{_PKG}.joints.direction_range", f"{_PKG}.constraint._tier8_ranges"],  # fmt: skip
+         f"{_PKG}.joints.direction_range", f"{_PKG}.constraint._tier8_ranges",
+         f"{_PKG}.declared._with_turn", f"{_PKG}.within.turned_coefficients"],  # fmt: skip
         [f"{_T}a_disc_swung_from_level_holds_its_ranges_past_0_268_s",
-         f"{_T}a_joints_line_turns_within_its_proven_range"],  # fmt: skip
+         f"{_T}a_joints_line_turns_within_its_proven_range",
+         f"{_W}a_bar_pinned_at_its_end_keeps_the_true_swing_in_its_ranges",
+         f"{_W}a_bob_on_a_taut_rope_keeps_the_true_swing_in_its_ranges",
+         f"{_W}a_disc_hung_by_its_rim_keeps_the_true_motion_until_its_ranges_refuse",
+         f"{_W}a_bob_on_a_rod_kept_per_axis_keeps_the_true_swing_in_its_ranges",
+         f"{_W}a_block_sliding_down_a_slope_keeps_the_true_slide_in_its_ranges"],  # fmt: skip
     ),
     Assumption(
         "A8.10",
@@ -133,12 +144,15 @@ ASSUMPTIONS = (
     ),
     Assumption(
         "A8.21",
-        "A joint island's error in Lohner's turned frame",
+        "A joint island's error in Lohner's turned frame, estimated",
         "The error of bodies held at their centres by distance joints is carried as a box in a "
         "frame the step's Jacobian turns and a QR factorisation keeps square, the part across "
         "the joints set by the joints themselves; each step adds its own error: Euler's, the "
         "widening, the passes' residual, the curvature beyond first order, and the impulse's "
-        "turn within the step, |z| (|v| + |dv|) dt / (2 L - delta) across the line.",
+        "turn within the step, |z| (|v| + |dv|) dt / (2 L - delta) across the line. The ranges "
+        "are first-order estimates, not proven: the Jacobian D is taken at the nominal state, "
+        "not enclosed over the set as in Lohner (1987) and Nedialkov and Jackson, and the turn "
+        "takes the pull at its mean over the step.",
         [f"{_PKG}.lohner.advance", f"{_PKG}.lohner._turning", f"{_PKG}.lohner._beyond_first",
          f"{_PKG}.lohner._kick"],  # fmt: skip
         ["tests/test_tier8_lohner.py::test_the_bob_from_level_keeps_the_true_swing_in_its_range",
