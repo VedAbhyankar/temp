@@ -4,7 +4,7 @@ Each Assumption holds its id, a title, its statement, the code that enforces it 
 names) and the tests that check it. A5.1 is the spec's foundational A5, which first holds
 here. The assumptions of Tiers 0 to 4 still hold. A5.11 to A5.13 describe the environment
 and its fields, A5.18 to A5.20 the dual-number calculus and the plane, A5.21 the planet's
-surface, and A5.23 to A5.25 the World's declared error.
+surface, A5.23 to A5.25 the World's declared error, and A5.31 the step's turn.
 """
 
 from engine.tier0_kinematics_scalar.assumptions import Assumption
@@ -113,7 +113,9 @@ ASSUMPTIONS = (
         "0.5 at 400 under symplectic Euler and Verlet; it rises on forward-Euler runs whose "
         "range holds (e = 0.5 at 400 steps at step 372, the circle at 200 steps at 389, the "
         "satellite of SATELLITE_EULER at 8820 s); and a limit of a half covers the third "
-        "column falling short by a factor of 2, where the escapes reach 2.07. Beside it the "
+        "column falling short by a factor of 2, where the escapes reach 2.07. It is blind where "
+        "all four runs fail in one step, as on a close pass; the step's turn flags those steps "
+        "(A5.31). Beside it the "
         "World declares how far the run its inputs' true values "
         "make can be from its own, proven (A5.23 to A5.25).",
         [
@@ -399,6 +401,39 @@ ASSUMPTIONS = (
             "_run",
             f"{_ERROR}test_a_range_narrower_than_two_to_the_minus_40_of_its_number_is_carried_in"
             "_the_rounding",
+        ],
+    ),
+    Assumption(
+        "A5.31",
+        "A step turns the motion by less than half the radius of its expansion in powers of h",
+        "The error's expansion in powers of the step, which Richardson's table rests on (A5.6), "
+        "is a Taylor series of the motion in time, and it converges out to the nearest time, "
+        "real or complex, at which a body meets the mass that pulls it: the radius rho. On "
+        "Kepler's ellipses and hyperbolas, of any eccentricity and at any place, rho is at "
+        "least 0.759 over the pull rate kappa, the larger of sqrt(|J|_F / 2) and |J v| / |a|, "
+        "J the slopes of the accelerations (tools/turn_radius.py). Within half of rho each "
+        "power's term is bounded by half the bound of the one before. The World reads the "
+        "step's turn h kappa at the start of every step and, once it passes 0.38, says its "
+        "ranges are no longer trustworthy from that step on, as A5.6's remainder check does. "
+        "It rises at the first step of the close passes the remainder check misses: Verlet on "
+        "e = 0.95 at 200 steps a period (turn 3.92, 2.9 radii) and on e = 0.9 at 50 (5.48), "
+        "forward Euler on e = 0.95 at 100 (7.85). The radius is derived for one point mass "
+        "under Newton's law in Euclidean space; under several masses the rate sums their "
+        "slopes, and a pull that does not come from a point mass (a constant force, another "
+        "exponent, another metric) is read by the same rate without a derived radius.",
+        [
+            "engine.tier5_gravitation.integrators.pull_rate",
+            f"{_WORLD}._estimated_step",
+            f"{_WORLD}.step",
+            f"{_WORLD}.restart",
+            "simulation.scene.Scene.estimate_trust",
+            "simulation.readings.world_estimate",
+        ],
+        [
+            f"{_ERROR}test_the_pull_rate_reads_the_frequency_and_the_crossing_rate_of_one"
+            "_point_mass",
+            f"{_ERROR}test_the_turn_flags_the_close_passes_the_remainder_does_not_see",
+            f"{_ERROR}test_the_flag_rises_at_or_before_every_miss_on_the_ellipses",
         ],
     ),
 )

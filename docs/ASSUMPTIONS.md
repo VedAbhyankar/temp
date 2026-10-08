@@ -146,6 +146,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A5.27 | 5 | simulation | A scene may stand on a planet, its real pull the background | - |
 | A5.28 | 5 | simulation | A closed form follows a body in a planet's pull, its error bounded | - |
 | A5.30 | 5 | simulation | A planet may turn, when the scene says so | - |
+| A5.31 | 5 | engine | A step turns the motion by less than half the radius of its expansion in powers of h | - |
 | A6.1 | 6 | engine | The units of turning | T6.1 |
 | A6.2 | 6 | engine | A shape gives a moment of inertia | T6.2 |
 | A6.3 | 6 | engine | A torque is r cross F | T6.3 |
