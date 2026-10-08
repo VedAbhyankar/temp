@@ -10,13 +10,13 @@ so the ping-pong ball leaves at **13.216 m/s**, and the basketball goes on at v 
 
 **Look.**
 
-*t = 0.452.* The basketball strikes the floor one step after the 0.4513 s worked by hand, moving at −4.43874 m/s: forward Euler finds the contact where the step ends, 0.7 ms after first touch, at g × 0.452 s. It leaves at +4.43874 ± 0.0078 m/s. The Collisions tab reads momentum and kinetic energy *kept*.
+*t = 0.4514.* The basketball strikes the floor one step after the 0.4513 s worked by hand, moving at −4.43285 m/s: forward Euler finds the contact where the step ends, 0.1 ms after first touch, at g × 0.4514 s. It leaves at +4.43285 ± 0.00078 m/s. The Collisions tab reads momentum and kinetic energy *kept*.
 
-*t = 0.453.* The basketball, at 4.42892 ± 0.0078 m/s, meets the ping-pong ball falling at 4.44856 m/s. The ping-pong ball leaves at **13.2269 ± 2.6** m/s, as the formula gives for these two speeds: ((0.0027 − 0.6) × (−4.44856) + 2 × 0.6 × 4.42892)/0.6027 = 13.2269. The basketball goes on at 4.34938 ± 0.02 m/s. The ranges widen at the collision: the line of centres enters the formula with the positions' ranges, a few millimetres of Euler's declared error (A1.7), and the light ball's velocity takes the whole of that uncertainty.
+*t = 0.4515.* The basketball, at 4.43187 ± 0.00078 m/s, meets the ping-pong ball falling at 4.43383 m/s. The ping-pong ball leaves at **13.2181 ± 0.23** m/s, as the formula gives for these two speeds: ((0.0027 − 0.6) × (−4.43383) + 2 × 0.6 × 4.43187)/0.6027 = 13.2181. The basketball goes on at 4.35243 ± 0.0018 m/s. The ranges widen at the collision: the line of centres enters the formula with the positions' ranges, a few millimetres of Euler's declared error (A1.7), and the light ball's velocity takes the whole of that uncertainty.
 
-*t = 0.896.* The basketball tops out, the event's window 0.893 to 0.898 s holding the calculator's 0.8959 s, *validated*. It falls back and strikes the floor again at 1.341 s.
+*t = 0.8947.* The basketball tops out, the event's window 0.8945 to 0.8949 s holding the calculator's 0.8947 s, *validated*. It falls back and strikes the floor again at 1.3381 s.
 
-*t = 1.8.* The scene stops: the ping-pong ball reaches the top of its climb at (0, 9.16888 ± 3.6) m, the window 1.53 to 2.07 s holding the calculator's 1.7999 s, *validated*. By hand the ball left from about 0.26 m and climbed 13.2269²/(2 × 9.82) = 8.91 m, to 9.17 m.
+*t = 1.798.* The scene stops: the ping-pong ball reaches the top of its climb at (0, 9.15583 ± 0.31) m, the window 1.77 to 1.82 s holding the calculator's 1.7975 s, *validated*. By hand the ball left from about 0.26 m and climbed 13.2181²/(2 × 9.82) = 8.90 m, to 9.16 m.
 
 **What it shows.** A light body struck by a heavy one leaves with close to twice the heavy one's speed plus its own speed of approach: here nearly three times the speed of the fall, nearly nine times its height. Momentum and kinetic energy together fix it, and the energy comes from the basketball, which leaves with 4.35 m/s where it came with 4.43. A spacecraft swinging round a planet that moves toward it uses the same arithmetic, the pull standing in for the collision: it leaves with twice the planet's speed added (Tier 5's gravitational slingshot).
 
