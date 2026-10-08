@@ -152,6 +152,27 @@ def sound_faster_than_light(scene):
     scene.stop_at_time(decimal("0.3", SECOND))
 
 
+def manhattan_speeds(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.001", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_gravitation(True)
+    scene.bend("A1.26", "manhattan")
+    scene.add_body(
+        "Heavy body",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("1e10", KILOGRAM),
+    )
+    scene.add_body(
+        "Turning body",
+        x=Vector2(decimal("1", METRE), 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, decimal("0.81696", METRE_PER_SECOND)),
+        mass=decimal("1", KILOGRAM),
+    )
+    scene.stop_at_time(decimal("2", SECOND))
+
+
 def glancing_hit_without_the_third_law(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.0001", SECOND))
@@ -266,6 +287,19 @@ UNIVERSE_PRESETS = [
         focus="Rod 20",
         view="horizontal",
         tier=9,
+    ),
+    Preset(
+        "MANHATTAN_SPEEDS",
+        "Speeds by the Manhattan norm",
+        "In a universe whose distances are Euclid's and whose vector lengths are Manhattan's, a "
+        "1 kg body on a circular orbit keeps its Euclidean speed of 0.817 m/s, yet its speed "
+        "reads 0.817 m/s heading north and 1.155 m/s heading north-west, and its kinetic "
+        "energy doubles from 0.334 J to 0.667 J with no work done.",
+        manhattan_speeds,
+        focus="Turning body",
+        view="plane",
+        strobe=decimal("0.25", SECOND),
+        tier=5,
     ),
     Preset(
         "NEGATIVE_MASS_RUNAWAY",
