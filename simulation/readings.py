@@ -1278,12 +1278,13 @@ def law_warnings(scene):
 
 
 def world_estimate(scene):
-    """A5.6: whether the World's estimated truncation still holds its premise, or None where
-    the World estimates none. {"share", "worst", "limit", "steps_since", "left_step",
-    "left_at" (a figure or None), "trusted", "text"}: the third column's remainder over the
-    margin meant to cover it, now and at its largest, against the limit; from the step it
-    first passed the limit the ranges are no longer trustworthy, and stay so until the
-    estimate starts again. The reading is itself an estimate."""
+    """A5.6, A5.31: whether the World's estimated truncation still holds its premise, or None
+    where the World estimates none. {"share", "worst", "limit", "turn", "worst_turn",
+    "turn_limit", "left_by", "steps_since", "left_step", "left_at" (a figure or None),
+    "trusted", "text"}: the third column's remainder over the margin meant to cover it, and
+    the step's turn, now and at their largest, against their limits; from the step either
+    first passed its limit the ranges are no longer trustworthy, and stay so until the
+    estimate starts again. The remainder's reading is itself an estimate."""
     found = scene.estimate_trust()
     if found is None:
         return None
@@ -1292,7 +1293,17 @@ def world_estimate(scene):
     if trusted:
         text = (
             f"the estimate holds its premise: the remainder is {found['share']:.3g} of the "
-            f"margin (largest {found['worst']:.3g}, limit {found['limit']:g})"
+            f"margin (largest {found['worst']:.3g}, limit {found['limit']:g}), the step's turn "
+            f"{found['turn']:.3g} (largest {found['worst_turn']:.3g}, limit "
+            f"{found['turn_limit']:g})"
+        )
+    elif found["left_by"] == "turn":  # A5.31: the step reached past the expansion's radius
+        when = f"t = {left.value:.6g} s, " if left is not None else ""
+        text = (
+            f"the ranges are no longer trustworthy from {when}step {found['left_step']} of the "
+            f"estimate on: the step's turn h kappa passed {found['turn_limit']:g} (largest "
+            f"{found['worst_turn']:.3g}, now {found['turn']:.3g}); the step reaches past half "
+            "the time within which the error's expansion in powers of the step converges"
         )
     else:
         when = f"t = {left.value:.6g} s, " if left is not None else ""

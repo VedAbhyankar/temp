@@ -1888,9 +1888,11 @@ class Scene(
         no World estimates one (no World stepping, or a uniform field, whose is proven).
 
         {"share": the latest step's remainder over its margin, "worst": the largest since the
-        estimate began, "limit": REMAINDER_SHARE, "left_at": the moment the share first passed
-        it, from which the ranges are no longer trustworthy, or None; "steps_since": the
-        World's steps since its estimate began, and "left_step": the step it passed at}.
+        estimate began, "limit": REMAINDER_SHARE; "turn", "worst_turn", "turn_limit": the
+        step's turn h kappa read the same way against TURN_LIMIT (A5.31); "left_at": the moment
+        either first passed its limit, from which the ranges are no longer trustworthy, or
+        None; "left_by": "turn" or "remainder"; "steps_since": the World's steps since its
+        estimate began, and "left_step": the step it passed at}.
         """
         world = self._world
         if world is None or world.remainder_share is None:
@@ -1903,6 +1905,10 @@ class Scene(
             "share": world.remainder_share,
             "worst": world.worst_remainder_share,
             "limit": stepping.REMAINDER_SHARE,
+            "turn": world.turn,
+            "worst_turn": world.worst_turn,
+            "turn_limit": stepping.TURN_LIMIT,
+            "left_by": world.left_by,
             "left_at": left_at,
             "steps_since": world.steps,
             "left_step": world.estimate_left,

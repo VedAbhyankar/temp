@@ -6,16 +6,20 @@ each step's error in the ranges:
 
 - the truncation, proven under a uniform field and estimated elsewhere from runs at half and
   a quarter of the step, Richardson's table to its second column;
-- whether that estimate can still be trusted: a run at an eighth of the step takes the table
-  to its third column, and once the remainder it estimates passes half the margin meant to
-  cover it, on a place or a velocity, the World says so from that step on (estimate_left);
+- whether that estimate can still be trusted, read two ways, and the World says so from the
+  first step either fails (estimate_left): the step's turn h kappa, the step against the time
+  over which the motion's expansion in powers of h converges (A5.31); and a run at an eighth
+  of the step, which takes the table to its third column, whose remainder may not pass half
+  the margin meant to cover it, on a place or a velocity (A5.6);
 - how far the true inputs' run can be from the nominal run (sensitivity.py, A5.23 to A5.25).
 
 Energy is read after the steps, and no step uses it.
 
 Derivation: docs/tier_notes/tier5.md, "Three integrators", "What each step leaves out",
-"When the estimate fails" and "The World's error, derived".
+"When the estimate fails", "The step's turn" and "The World's error, derived".
 """
+
+import math
 
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
@@ -28,7 +32,7 @@ from engine.tier0_kinematics_scalar.quantity import (
 from engine.tier1_vectors.vector import Vector
 from engine.tier2_dynamics.closed_form import checked_vector
 from engine.tier3_energy import energy
-from engine.tier5_gravitation import gravity, sensitivity
+from engine.tier5_gravitation import gravity, sensitivity, slopes
 from engine.tier5_gravitation.units import G
 
 # name: order p, the power of dt in which the error at a fixed time shrinks (halving dt cuts
@@ -46,9 +50,15 @@ THIRD = {"explicit euler": 3, "symplectic euler": 3, "velocity verlet": 6}
 
 # A5.6: the share of the margin |T1(h) - T2| that the remainder the third column estimates,
 # |T2 - T3|, may reach before the World's estimate is no longer trusted. Near the escapes the
-# third column reads the remainder short by a factor of 1.8 to 2.05 (docs/tier_notes/tier5.md,
-# "When the estimate fails"); a half covers a factor of 2, and the widest sits at its edge.
+# third column reads the remainder short by a factor of 1.81 to 2.07 (docs/tier_notes/tier5.md,
+# "When the estimate fails"); a half covers a factor of 2, and the widest sits a little past it.
 REMAINDER_SHARE = 0.5
+
+# A5.31: the largest turn h kappa a step may take. Kepler's motion is analytic in time within
+# rho >= 0.759 / kappa of every state, rho the time to the nearest collision in complex time;
+# a step within half of rho keeps each power's term under half the one before
+# (docs/tier_notes/tier5.md, "The step's turn").
+TURN_LIMIT = 0.38
 
 # A5.6: a third column under 2^-40 of a place's or velocity's length is the runs' rounding alone
 # (the share below which a range rides in the rounding, A5.23).
@@ -164,6 +174,31 @@ def stand_in(value, given):
     return given.get(id(value), value)
 
 
+def pull_rate(law, masses, places, velocities, given=None):
+    """kappa, in 1/s: how fast the pull changes on bodies at `places` moving at `velocities`.
+
+        kappa = max( sqrt(|J|_F / 2),  the largest over the bodies of |(J v)_i| / |a_i| )
+
+    J = da/dx, every acceleration's slope along every coordinate, and |J|_F its Frobenius norm.
+    Under one point mass M at distance r the first is at least sqrt(G M / r^3) and the second
+    at least |v| / r. Derivation: docs/tier_notes/tier5.md, "The step's turn" (A5.31).
+    """
+    d, nd = places[0].axes, len(places) * places[0].axes
+    slope = slopes.slopes(law, masses, places, [0.0] * nd, given=given).A
+    weights = [stand_in(m, given) for m in masses]
+    pulls = [c.value for a in law.accelerations(weights, places, given) for c in a]
+    speeds = [c.value for w in velocities for c in w]
+    frequency = math.sqrt(math.sqrt(sum(s * s for row in slope for s in row)) / 2.0)
+    crossing = 0.0
+    for i in range(len(places)):
+        rows = range(i * d, (i + 1) * d)
+        turning = math.hypot(*(sum(slope[r][c] * speeds[c] for c in range(nd)) for r in rows))
+        pull = math.hypot(*(pulls[r] for r in rows))
+        if turning > 0.0:  # a pull that does not change along the path sets no rate
+            crossing = max(crossing, turning / pull if pull > 0.0 else math.inf)
+    return max(frequency, crossing)
+
+
 class World:
     """Bodies stepped together under one law by one integrator (A5.5).
 
@@ -183,15 +218,17 @@ class World:
 
         The nominal run and its shadows at half, a quarter and an eighth of the step start
         from the middles, and the ranges become the sensitivity's start. The estimate is
-        trusted again: steps counts from here; remainder_share is the latest step's reading
-        and worst_remainder_share the largest since (None under a uniform field, where the
-        truncation is proven); estimate_left is the step at which the reading first passed
-        REMAINDER_SHARE, or None.
+        trusted again: steps counts from here; remainder_share and turn are the latest step's
+        readings, worst_remainder_share and worst_turn the largest since (None under a uniform
+        field, where the truncation is proven); estimate_left is the first step whose turn
+        passed TURN_LIMIT or whose share passed REMAINDER_SHARE, or None, and left_by names
+        which ("turn" or "remainder").
         """
         self._main = ([b.x.nominal() for b in self.bodies], [b.v.nominal() for b in self.bodies])
         self._shadow = self._quarter = self._eighth = self._main
         self.steps, self.remainder_share, self.worst_remainder_share = 0, None, None
-        self.estimate_left = None
+        self.turn = self.worst_turn = None
+        self.estimate_left = self.left_by = None
         starts = [c for b in self.bodies for c in b.x] + [c for b in self.bodies for c in b.v]
         self.sensitivity = sensitivity.Sensitivity(starts)
 
@@ -241,8 +278,10 @@ class World:
             x1, v1, x_error, v_error = self._estimated_step(dt)
         self.steps += 1
         if self.estimate_left is None and self.remainder_share is not None:
-            if self.remainder_share > REMAINDER_SHARE:  # A5.6: the expansion stopped shrinking
-                self.estimate_left = self.steps
+            if self.turn > TURN_LIMIT:  # A5.31: the step reaches past the expansion's radius
+                self.estimate_left, self.left_by = self.steps, "turn"
+            elif self.remainder_share > REMAINDER_SHARE:  # A5.6: the terms stopped shrinking
+                self.estimate_left, self.left_by = self.steps, "remainder"
         for body, x, v, ex, ev in zip(self.bodies, x1, v1, x_error, v_error):
             body.x = x.widened_by(ex)
             body.v = v.widened_by(ev)
@@ -265,11 +304,14 @@ class World:
 
         The nominal run takes one step, its shadows two half steps, four quarter steps
         and eight eighth steps, seeded inputs at their middles. The eighth's run is read by
-        the trust check alone (_remainder_share, A5.6).
+        the trust check alone (_remainder_share, A5.6), and the step's turn is read at the
+        nominal run's start (pull_rate, A5.31).
         """
         seeded = self.seeded(dt)
         middles = {id(q): Quantity(q.value, q.dimension) for q in seeded}
         h = middles.get(id(dt), dt)
+        self.turn = h.value * pull_rate(self.law, self.masses(), *self._main, middles)
+        self.worst_turn = max(self.worst_turn or 0.0, self.turn)
         nominal = self._nominal_step(h, dt, middles)
         self.sensitivity.step(self.method, self.law, self.masses(), nominal, seeded)
         self._shadow = self._substeps(self._shadow, h, 2, middles)
@@ -416,4 +458,14 @@ def _sum(terms):
     return total
 
 
-__all__ = ["World", "Law", "METHODS", "EXPANSION", "THIRD", "REMAINDER_SHARE", "checked_vector"]
+__all__ = [
+    "EXPANSION",
+    "METHODS",
+    "REMAINDER_SHARE",
+    "THIRD",
+    "TURN_LIMIT",
+    "Law",
+    "World",
+    "checked_vector",
+    "pull_rate",
+]

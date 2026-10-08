@@ -250,13 +250,22 @@ def test_with_every_input_exact_the_estimate_alone_holds_the_circle_at_every_ste
         assert world.sensitivity.inputs == []
 
 
+def eccentric_anomaly(e, turned):
+    """E with E - e sin E = `turned`, by Newton's method begun at pi on the mean anomaly
+    reduced to one turn, which converges for every e < 1 (Danby, Fundamentals of Celestial
+    Mechanics, 6.6)."""
+    mean = math.fmod(turned, 2.0 * math.pi)
+    anomaly = math.pi
+    for _ in range(100):
+        anomaly -= (anomaly - e * math.sin(anomaly) - mean) / (1.0 - e * math.cos(anomaly))
+    return anomaly + (turned - mean)
+
+
 def kepler_place(semi_major, eccentricity, turned):
     """The closed-form place on an ellipse about the origin, periapsis on +x, after the mean
     anomaly `turned`: Kepler's equation E - e sin E = M by Newton's method, then
     (a (cos E - e), a sqrt(1 - e^2) sin E), each with 1e-12 m for the float sines."""
-    e, anomaly = eccentricity, turned
-    for _ in range(60):
-        anomaly -= (anomaly - e * math.sin(anomaly) - turned) / (1.0 - e * math.cos(anomaly))
+    e, anomaly = eccentricity, eccentric_anomaly(eccentricity, turned)
     x = semi_major * (math.cos(anomaly) - e)
     y = semi_major * math.sqrt(1.0 - e * e) * math.sin(anomaly)
     return Vector2(Quantity(x, METRE, 1e-12), Quantity(y, METRE, 1e-12))
@@ -305,19 +314,18 @@ def kepler_velocity(semi_major, eccentricity, turned):
     """The closed-form velocity on kepler_place's ellipse after the mean anomaly `turned`, G
     at its middle: sqrt(G M / a) / (1 - e cos E) (-sin E, sqrt(1 - e^2) cos E), each with
     1e-12 m/s for the float sines."""
-    e, anomaly = eccentricity, turned
-    for _ in range(60):
-        anomaly -= (anomaly - e * math.sin(anomaly) - turned) / (1.0 - e * math.cos(anomaly))
+    e, anomaly = eccentricity, eccentric_anomaly(eccentricity, turned)
     rate = math.sqrt(G.value * CENTRE_MASS.value / semi_major) / (1.0 - e * math.cos(anomaly))
     vx, vy = -rate * math.sin(anomaly), rate * math.sqrt(1.0 - e * e) * math.cos(anomaly)
     return Vector2(Quantity(vx, MS, 1e-12), Quantity(vy, MS, 1e-12))
 
 
-def miss_and_flag(method, eccentricity, steps, periods=1):
+def miss_and_flag(method, eccentricity, steps, periods=1, to_flag=False):
     """(the first step whose declared place or velocity misses the closed-form ellipse, the
     step the World's estimate_left names), each None where it does not come within `periods`.
 
-    The body and its start are steps_outside's. The run stops at the first miss.
+    The body and its start are steps_outside's. The run stops at the first miss, and with
+    `to_flag` at the step the flag rises.
     """
     semi_major = decimal("10", METRE)
     periapsis = semi_major * (1.0 - eccentricity)
@@ -333,6 +341,8 @@ def miss_and_flag(method, eccentricity, steps, periods=1):
         velocity = kepler_velocity(semi_major.value, eccentricity, turned)
         if not (vectors_agree(moon.x, place) and vectors_agree(moon.v, velocity)):
             return k, world.estimate_left
+        if to_flag and world.estimate_left is not None:
+            return None, world.estimate_left
     return None, world.estimate_left
 
 
@@ -409,3 +419,50 @@ def test_a_restart_trusts_the_estimate_again_and_a_uniform_field_needs_no_trust(
     for _ in range(10):
         ground.step(decimal("0.1", SECOND))
     assert ground.remainder_share is None and ground.estimate_left is None
+
+
+def test_the_pull_rate_reads_the_frequency_and_the_crossing_rate_of_one_point_mass():
+    # A5.31: under 1e12 kg, G M = 66.743 m^3/s^2. At 1 m, omega = sqrt(G M / r^3) = 8.170 /s
+    # and |J|_F = sqrt(5) G M / r^3 in the plane, so sqrt(|J|_F / 2) = 1.0574 omega. A body
+    # moving across the line at 4 m/s reads |J v| / |a| = |v| / r = 4 /s; along it, 2 |v| / r.
+    at = [Vector2(1.0 * METRE, 0.0 * METRE)]
+    law = integrators.fixed_masses([(CENTRE_MASS, ORIGIN)])
+    omega = math.sqrt(G.value * CENTRE_MASS.value)
+    one = [decimal("1", KILOGRAM)]
+    across = integrators.pull_rate(law, one, at, [Vector2(0.0 * MS, 4.0 * MS)])
+    along = integrators.pull_rate(law, one, at, [Vector2(-20.0 * MS, 0.0 * MS)])
+    still = integrators.pull_rate(law, one, at, [Vector2(0.0 * MS, 0.0 * MS)])
+    assert still == pytest.approx(1.25**0.25 * omega, rel=1e-6)
+    assert across == pytest.approx(1.25**0.25 * omega, rel=1e-6)  # 4 /s is under the frequency
+    assert along == pytest.approx(40.0, rel=1e-6)
+
+
+@pytest.mark.parametrize(
+    "method, eccentricity, steps, missed",
+    [("velocity verlet", 0.95, 200, 196), ("velocity verlet", 0.9, 50, 49),
+     ("explicit euler", 0.95, 100, 1)],
+    ids=["Verlet e 0.95 at 200 steps", "Verlet e 0.9 at 50 steps", "Euler e 0.95 at 100 steps"],
+)
+def test_the_turn_flags_the_close_passes_the_remainder_does_not_see(
+    method, eccentricity, steps, missed
+):
+    # A5.31: the first step starts at periapsis and turns the body h kappa = 3.92, 5.48 and
+    # 7.85 rad: 2.9, 4.0 and 5.8 times the radius within which the motion's series in powers
+    # of h converges. All four runs pass the centre together, the remainder's share stays at
+    # 0.34 and 0.38 under Verlet, and the range misses at steps 196, 49 and 1. The turn
+    # passes its limit of 0.38 at the first step.
+    world_missed, left = miss_and_flag(method, eccentricity, steps)
+    assert world_missed == missed
+    assert left == 1
+
+
+@pytest.mark.slow
+@pytest.mark.parametrize("method", sorted(integrators.METHODS))
+@pytest.mark.parametrize("eccentricity", [0.0, 0.25, 0.5, 0.7, 0.8, 0.9, 0.95])
+def test_the_flag_rises_at_or_before_every_miss_on_the_ellipses(method, eccentricity):
+    # A5.6, A5.31: for each integrator, at 25 to 2000 steps a period over one period, no
+    # declared place or velocity misses the closed form before the flag rises.
+    for steps in (25, 50, 100, 200, 400, 1000, 2000):
+        missed, left = miss_and_flag(method, eccentricity, steps, to_flag=True)
+        if missed is not None:
+            assert left is not None and left <= missed, (steps, missed, left)
