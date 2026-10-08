@@ -141,7 +141,7 @@ def leibniz_living_force(scene):
 
 def mars_climate_orbiter(scene):
     scene.set_axes(2)
-    scene.set_step_size(decimal("0.01", SECOND))
+    scene.set_step_size(decimal("0.001", SECOND))
     zero = 0.0 * METRE_PER_SECOND
     for name, unit, y in (
         ("As flown: the file's figures in lbf s", POUND_FORCE_SECOND, "0"),

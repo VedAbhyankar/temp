@@ -12,7 +12,7 @@ from simulation.data import Dataset, Source, stated
 
 MIB = Source(
     "Mars Climate Orbiter Mishap Investigation Board, Phase I Report, NASA, 10 November 1999",
-    where="p. 6 (root cause; the AMD events 10 to 14 times more often than expected; about "
+    where="p. 6 (root cause; the AMD events 10 to 14 times more often than expected); p. 7 (about "
     "170 km lower than planned); p. 13 (226 km aimed for by TCM-4, 150 to 170 km the week "
     "before, 110 km an hour before MOI, 80 km survivable); p. 14 ('low by a factor of 4.45 "
     "(1 pound force=4.45 Newtons)'; 57 km reconstructed)",
@@ -28,9 +28,10 @@ MARS_CLIMATE_ORBITER = Dataset(
         stated("Periapsis estimated an hour before MOI", "110e3", METRE, MIB, "p. 13."),
         stated("Lowest periapsis survivable", "80e3", METRE, MIB, "p. 13."),
         stated("Periapsis reconstructed, impulses in N s", "57e3", METRE, MIB, "p. 14."),
-        stated("Trajectory lower than planned", "170e3", METRE, MIB, "p. 6: 'approximately'."),
+        stated("Trajectory lower than planned", "170e3", METRE, MIB, "p. 7: 'approximately'."),
         stated("Factor the impulses were low", "4.45", DIMENSIONLESS, MIB, "p. 14, as printed."),
     ],
-    note="Figures as printed, none with an uncertainty: statements, every comparison "
+    note="Figures as printed, each checked against the report's text on 2026-10-08, none with an "
+    "uncertainty: statements, every comparison "
     "undecided. The AMD events' count and size are not given and are not used.",
 )
