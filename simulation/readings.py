@@ -79,6 +79,11 @@ from simulation.charge_readings import (  # noqa: F401  Tier 11a's readings, nam
 )
 from simulation.charge_drawing import drawing as charge_drawing  # noqa: F401  what the views draw
 from simulation.induction_assumptions import TIER11B_SIMULATION
+from simulation.induction_readings import (  # noqa: F401  Tier 11b's readings, named here
+    circuits,
+    induced_field,
+)
+from simulation import induction_readings
 from simulation.optics_assumptions import TIER11D_SCENE_ASSUMPTIONS as TIER11D_SIMULATION
 from simulation.assumptions import TIER11C_ASSUMPTIONS as TIER11C_SIMULATION
 from simulation.statistical_assumptions import (
@@ -299,6 +304,7 @@ def snapshot(scene):
         "collision_kind": scene.collision_kind,
         "gases": gas_readings.drawing(scene),  # Tier 12: each gas's box and discs, to draw
         "charged": bool(scene.charges() or scene.sources()),  # Tier 11a: offers the Charges page
+        "induction": induction_readings.drawing(scene),  # Tier 11b: circuits, the induced E
         "collisions": collision_rows(scene),
         "restitution": figure(scene.restitution),
         "pair_restitutions": pair_restitution_rows(scene),
@@ -1090,6 +1096,7 @@ def system(scene):
         found[f"mechanical_nominal{when}"] = figure(nominal)
     both = "" in decided and "_start" in decided
     found["energy_kept"] = quantities_agree(decided[""], decided["_start"]) if both else None
+    found |= _induction_rows(scene, since, decided)
     breaks = scene.law_breaks()  # A5.16: a law not kept at some step of the stretch is not kept
     for key, law in (
         ("momentum", "momentum"),
@@ -1101,6 +1108,32 @@ def system(scene):
     found["breaks"] = {law: figure(moment) for law, moment in breaks.items()}
     if scene.springs() or scene.dashpots() or scene.drags() or scene.drives():
         found |= _ledger(scene, since, decided)
+    return found
+
+
+def _induction_rows(scene, since, decided):
+    """A11.31: the energy account's rows for induction: the rings' field energy, their Joule
+    heat and the sources' work; and, where the account books the energy over the run's whole
+    length, whether the bodies' energy with those rows agrees with the start, to the gap the
+    one step between an EMF and its push leaves."""
+    induction, booked, why = scene.induction_account()
+    if induction is None or not induction.pushed_bodies():
+        return {}
+    found = {
+        "field_energy": figure(induction.magnetic_energy()),
+        "joule_heat": figure(induction.heat),
+        "source_work": figure(induction.drives),
+        "induction_booked": booked,
+        "induction_reason": why,
+    }
+    if booked:
+        found["energy_kept"] = None
+        if since is None and "" in decided and "_start" in decided:  # A11.31: one stretch
+            start = induction.start_magnetic
+            start = induction.magnetic_energy() if start is None else start
+            gap = decided[""] + induction.energy_rows() - decided["_start"] - start
+            found["energy_kept"] = abs(gap).value <= induction.lag_allowance().value
+            found["induction_gap"] = figure(gap)
     return found
 
 

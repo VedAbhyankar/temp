@@ -167,9 +167,10 @@ class Refresh:
     def _show_views(self, axes):
         """The view, the graphs' component and the readings a scene of `axes` axes calls for."""
         view = {1: self.track, 2: self.plane, 3: self.solid}[axes]
-        if self.scene.systems():  # a scene of statistical systems shows them (Tier 12)
+        rows = system_readings.view_rows(self.scene) if self.scene.systems() else []
+        if rows:  # a scene of statistical systems shows them (Tier 12); induction draws on its own
             view = self.systems_view
-            self.systems_view.show_state(system_readings.view_rows(self.scene))
+            self.systems_view.show_state(rows)
         elif self.scene.lagrangian_systems():  # systems in generalized coordinates (Tier 10)
             view = self.phase_view
             focus = None if self.preset is None else self.preset.focus

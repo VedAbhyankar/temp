@@ -27,9 +27,9 @@ FARADAY_1832 = Source(
     "M. Faraday, 'Experimental Researches in Electricity', First Series, 'On the induction of "
     "electric currents', Philosophical Transactions of the Royal Society 122, 125-162 (1832), "
     "read 24 November 1831; the laboratory diary, 29 August 1831",
-    where="paragraphs 27 to 30, the welded iron ring wound with two coils (the ring's six "
-    "inches from the Royal Institution's account of the ring, found by search; the paragraph "
-    "numbers from memory, to read)",
+    where="paragraphs 27 to 30, the welded iron ring wound with two coils, 'the ring six "
+    "inches in external diameter' (§27), read on 2026-10-07 in the printed text, the Internet "
+    "Archive's scan philtrans01461252; the diary to read",
     url="https://doi.org/10.1098/rstl.1832.0006",
 )
 WEBER_KOHLRAUSCH = Source(
@@ -37,17 +37,19 @@ WEBER_KOHLRAUSCH = Source(
     "dynamical theory of the electromagnetic field', Philosophical Transactions of the Royal "
     "Society 155, 459-512 (1865); the quotation found through M. Longair, 'A commentary on "
     "Maxwell (1865)', Phil. Trans. R. Soc. A 373, 20140473 (2015)",
-    where="Maxwell's part VI, the electromagnetic theory of light: 'the number of electrostatic "
-    "units in one electromagnetic unit of electricity ... 310,740,000 metres per second' "
-    "(search summaries of Longair's commentary; their own paper of 1857 to read)",
+    where="Maxwell's part VI, the electromagnetic theory of light, §96, p. 499: 'v = "
+    "310,740,000 metres per second is the number of electrostatic units in one "
+    "electromagnetic unit of electricity', read on 2026-10-07 in the Internet Archive's scan "
+    "philtrans00041514; their own paper of 1857 to read",
     url="https://doi.org/10.1098/rsta.2014.0473",
 )
 LEVIN_2006 = Source(
     "Y. Levin, F. L. da Silveira and F. B. Rizzato, 'Electromagnetic braking: a simple "
     "quantitative model', American Journal of Physics 74(9), 815-817 (2006), arXiv "
     "physics/0603270",
-    where="the experiment's paragraph: the copper pipe, the three magnets and the three times "
-    "of passage, as quoted by search summaries of the arXiv text",
+    where="section III: the copper pipe, the three magnets and the three times of passage, "
+    "and Table I, the field at a magnet's face (393, 501 and 516 mT for one, two and three "
+    "magnets); read on 2026-10-07 in arXiv physics/0603270v2, no uncertainty printed",
     url="https://arxiv.org/abs/physics/0603270",
 )
 KERST_1940 = Source(
@@ -96,6 +98,11 @@ INDUCTION = Dataset(
         Measurement(
             "betatron, electrons' kinetic energy", decimal("2.3", DIMENSIONLESS) * MEGAELECTRONVOLT,
             None, KERST_1940, "the first induction accelerator's electrons", "unknown",
+        ),
+        Measurement(
+            "betatron, radius of the orbit's tube", decimal("0.075", METRE), None, KERST_1940,
+            "the circular tube's radius, 7.5 cm, from search summaries of the paper's account; "
+            "the orbit's own radius and the guide field at it to read", "unknown",
         ),
     ],
     note="Faraday's ring, MacLatchy, Backman and Bogan's pipe (Am. J. Phys. 61, 1096 (1993)) "

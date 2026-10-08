@@ -65,6 +65,14 @@ def report(scene, label):
                 f"  system heat: {figure_text(system['heat'])}, drive work: "
                 f"{figure_text(system['drive_work'])}, ledger kept {system['ledger_kept']}"
             )
+        if "joule_heat" in system:  # A11.31: the induction's rows of the energy account
+            gap = system.get("induction_gap")
+            print(
+                f"  system induction: field energy {figure_text(system['field_energy'])}, Joule "
+                f"heat {figure_text(system['joule_heat'])}, sources' work "
+                f"{figure_text(system['source_work'])}; gap "
+                f"{figure_text(gap) if gap else 'unread'} ({system['induction_reason']})"
+            )
     for row in readings.springs(scene)[:4]:
         print(
             f"  spring {row['name']}: stretch {figure_text(row['stretch'])}, tension "
