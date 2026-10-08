@@ -181,7 +181,8 @@ Tier 12's lost-disc fix and REVERSED_GAS; the main failures (Ising test, Blumena
 hang; DIPOLE_FIELD_LINES; the audit of historical examples (`docs/plans/historical_presets.md`); the owner's notes and
 the style rules (no staged framing; a physics book; the code follows the theory's abstractions).
 
-The coordinator's open rows, in merge order (resume each from the branch named; the reviewer's notes are in the
+The coordinator's open rows (claimed by session_01VY74ta6zghaePx228pSmQu while it runs; free once it says so or the
+owner says so), in merge order (resume each from the branch named; the reviewer's notes are in the
 delegation record, `.claude/skills/delegation/SKILL.md`, and in the transcript-free summaries below):
 
 | # | Tier | Branch (newest save) | State | Next |
@@ -198,7 +199,7 @@ delegation record, `.claude/skills/delegation/SKILL.md`, and in the transcript-f
 | 10 | 5 | none | B3 (Newton's world, the rest: Moon test, Schiehallion, Newton's mountain, Galileo's moons 1610, Maupertuis) | after #9 |
 | 11 | 7 | `wip/collisions-2` (review save `wip/saved/review-collisions-2-1008b`) | billiards (5/7, follow/stun/draw with wide ranges to explain, the break), PUSHES_ON_TWO_LINES (A7.5 bent); review in progress | finish review; merge after #4 |
 | 12 | 7 | `wip/port-tier7` (`wip/saved/wip-port-tier7-1008b`) | the book's Deno port test fails on Tier 7 contact at solver.py:347; fix the port to the engine | finish (worker, Haiku max), review |
-| 13 | 8 | `wip/tier8` (`wip/saved/tier8-r4-1007c` and the rework agent's branch) | the owner chose rung 4 again: add the in-step turn to every joint kind's per-axis range with a true-swing test; label Lohner's ranges first-order estimates (or enclose the Jacobian); a test comment | finish (builder-high), review |
+| 13 | 8 | `wip/tier8` | rework done at rung 4 (a99fc21, 5cf3819, 944562b): the in-step turn for every joint kind (engine/tier8_constraints/within.py) tested against RK4 beside the run; Lohner's ranges labelled first-order estimates; second review running | merge in turn on pass |
 | 14 | 8 | `wip/tier8-sandbox` (review save `wip/saved/review-t8sandbox-1008b`) | Constraints section, 14 controls; review in progress | finish review; then add set_error_frame after #13 |
 | 15 | 8 | `wip/preset-fixes` (`wip/saved/preset-fixes-2-1008b`) | the 73 s orbits and TAXICAB_ORBIT_BY_POTENTIAL (~22 min) as precomputed runs; Tier 8 contact `within` | finish (builder), review |
 | 16 | 3, 8 | none | B2 (rolling and dissipation), B5 (friction history) | after #13 |
