@@ -10,13 +10,13 @@ The same forces, set against the Earth's gravity, raise Newton's equilibrium tid
 
 H = (3/2) (M / M_E) R⁴ / d³:
 
-**0.535156 ± 0.00014 m** for the Moon and **0.245766 ± 6.6 × 10⁻⁵ m** for the Sun. The Moon's tide is **2.1775** times the Sun's. Newton's proportion is **4.4815** to 1.
+**0.535156 ± 3.6 × 10⁻⁸ m** for the Moon and **0.245766 ± 1.5 × 10⁻⁹ m** for the Sun, each range the G M's alone. The Moon's tide is **2.1775** times the Sun's. Newton's proportion is **4.4815** to 1.
 
-**In the scene.** A flat scene, stepped every hour by *Velocity Verlet*, with gravitation between bodies. The **Sun**, 1.32712440041 × 10²⁰ m³/s² over G, rests at the origin. The **Earth** and the **Moon** circle their centre of mass, which lies 1 au from the Sun and moves at the speed of a circular orbit. The Moon is new: it stands on the line between the Earth and the Sun, 384 400 km from the Earth. The scene runs one step, one hour. The tide readings are worked from the bodies' places at each moment (`simulation/tide_readings.py`), and the evidence rows set them beside Newton's figures.
+**In the scene.** A flat scene, stepped every hour by *Velocity Verlet*, with gravitation between bodies. The **Sun**, given by its G M, 1.32712440041 × 10²⁰ m³/s² (A5.43), rests at the origin; the Earth and the Moon are given by theirs. The **Earth** and the **Moon** circle their centre of mass, which lies 1 au from the Sun and moves at the speed of a circular orbit. The Moon is new: it stands on the line between the Earth and the Sun, 384 400 km from the Earth. The scene runs one step, one hour. The tide readings are worked from the bodies' places at each moment (`simulation/tide_readings.py`), and the evidence rows set them beside Newton's figures.
 
 **Look.**
 
-*t = 0.* The readings give the tide from the Moon, distance 3.844 × 10⁸ m, range 0.535156 ± 0.00014 m; from the Sun, distance 1.49603 × 10¹¹ m, range 0.245743 ± 6.6 × 10⁻⁵ m; and both together, cos ψ = 1.0000, a spring tide of 0.780899 ± 0.00042 m. The ranges carry G's range twice, once in each mass and once in the pull.
+*t = 0.* The readings give the tide from the Moon, distance 3.844 × 10⁸ m, range 0.535156 ± 4.1 × 10⁻⁸ m; from the Sun, distance 1.49603 × 10¹¹ m, range 0.245743 ± 1.5 × 10⁻⁹ m; and both together, cos ψ = 1.0000, a spring tide of 0.780899 ± 9.2 × 10⁻⁸ m. Each body is given by its G M, so the ranges are the G M's and the places', and G's 67 parts per million are in none of them (A5.43).
 
 The Earth stands 4671 km beyond the pair's centre of mass, so the Sun is 1.49603 × 10¹¹ m from it and its tide 0.245743 m, the ratio 2.1777.
 
@@ -40,7 +40,7 @@ Each verdict reads *undecided*: Newton printed his figures as exact deductions, 
 ```python
 from engine.tier1_vectors.vector import Vector2
 from engine.tier5_gravitation import tides
-from engine.tier5_gravitation.units import EARTH_GM, G, MOON_GM, SUN_GM
+from engine.tier5_gravitation.units import EARTH_GM, MOON_GM, SUN_GM
 
 moon_distance = decimal("384400000", METRE)
 sun_distance = decimal("149597870700", METRE)
@@ -55,11 +55,11 @@ centre = Vector2(sun_distance, zero)
 centre_v = Vector2(still, tides.orbital_speed(SUN_GM + pair_gm, sun_distance))
 apart = Vector2(-moon_distance, zero)
 apart_v = Vector2(still, -tides.orbital_speed(pair_gm, moon_distance))
-scene.add_body("Sun", x=Vector2(zero, zero), v=Vector2(still, still), mass=SUN_GM / G)
-scene.add_body("Earth", x=centre - share * apart, v=centre_v - share * apart_v, mass=EARTH_GM / G)
+scene.add_body("Sun", x=Vector2(zero, zero), v=Vector2(still, still), gm=SUN_GM)
+scene.add_body("Earth", x=centre - share * apart, v=centre_v - share * apart_v, gm=EARTH_GM)
 scene.add_body(
     "Moon", x=centre + (1.0 - share) * apart, v=centre_v + (1.0 - share) * apart_v,
-    mass=MOON_GM / G,
+    gm=MOON_GM,
 )
 scene.stop_at_time(decimal("3600", SECOND))
 ```

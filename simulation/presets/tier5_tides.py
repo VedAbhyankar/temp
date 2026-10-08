@@ -27,7 +27,7 @@ from engine.tier1_vectors.angles import PI, degrees, polar
 from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier5_gravitation import tides
-from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS, G, MOON_GM, SUN_GM
+from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS, MOON_GM, SUN_GM
 from simulation.datasets.tides import LATITUDES, TIDES
 from simulation.presets.preset import Preset
 from simulation.tide_readings import tides_now
@@ -36,6 +36,11 @@ MOON_DISTANCE = decimal("384400000", METRE)  # the Moon's mean distance (DATA: T
 SUN_DISTANCE = decimal("149597870700", METRE)  # one astronomical unit, exact (IAU 2012 B2)
 DAY = decimal("86400", SECOND)
 SYNODIC_MONTH = decimal("29.530589", DIMENSIONLESS) * DAY  # new Moon to new Moon
+# Mean orbital elements, each to its printed last digit, for the constituents M2 and S2:
+# NASA NSSDCA Moon and Earth Fact Sheets (D. R. Williams), retrieved 2026-10-08.
+MOON_ECCENTRICITY = decimal("0.0549", DIMENSIONLESS)
+MOON_INCLINATION = decimal("5.145", DIMENSIONLESS)  # degrees, to the ecliptic
+EARTH_ECCENTRICITY = decimal("0.0167", DIMENSIONLESS)
 
 
 def _zero_velocity():
@@ -52,7 +57,7 @@ def tidal_field_round_the_earth(scene):
     # The frame of the Earth's centre falls toward the Moon; there its fall, reversed, is a
     # uniform field on every body the Moon pulls.
     scene.set_gravity(-tides.pull(MOON_GM, moon_at, centre))
-    moon = scene.add_body("Moon", x=moon_at, v=_zero_velocity(), mass=MOON_GM / G)
+    moon = scene.add_body("Moon", x=moon_at, v=_zero_velocity(), gm=MOON_GM)
     scene.unregister("uniform field", moon.id)
     scene.add_body("Earth's centre", x=centre, v=_zero_velocity(), mass=decimal("1", KILOGRAM))
     for k in range(4):
@@ -77,15 +82,13 @@ def _sun_earth_moon(scene, moon_distance, step):
     centre_v = Vector2(still, tides.orbital_speed(SUN_GM + pair_gm, SUN_DISTANCE))
     apart = Vector2(-moon_distance, zero)  # the Moon from the Earth, toward the Sun
     apart_v = Vector2(still, -tides.orbital_speed(pair_gm, moon_distance))
-    scene.add_body("Sun", x=Vector2(zero, zero), v=_zero_velocity(), mass=SUN_GM / G)
-    scene.add_body(
-        "Earth", x=centre - share * apart, v=centre_v - share * apart_v, mass=EARTH_GM / G
-    )
+    scene.add_body("Sun", x=Vector2(zero, zero), v=_zero_velocity(), gm=SUN_GM)
+    scene.add_body("Earth", x=centre - share * apart, v=centre_v - share * apart_v, gm=EARTH_GM)
     scene.add_body(
         "Moon",
         x=centre + (1.0 - share) * apart,
         v=centre_v + (1.0 - share) * apart_v,
-        mass=MOON_GM / G,
+        gm=MOON_GM,
     )
     scene.stop_at_time(SYNODIC_MONTH)
 
@@ -118,13 +121,23 @@ def _ranges(scene):
     return {name: height for name, _, height in found["sources"]}
 
 
+def constituents_ratio():
+    """S2 over M2 of the equilibrium tide: each source's range at its mean distance times its
+    main line's share, the ratio of the two constituents' amplitudes (A5.42)."""
+    m2 = tides.equilibrium_range(MOON_GM, MOON_DISTANCE, EARTH_GM, EARTH_RADIUS)
+    s2 = tides.equilibrium_range(SUN_GM, SUN_DISTANCE, EARTH_GM, EARTH_RADIUS)
+    m2 = m2 * tides.main_line(MOON_ECCENTRICITY, degrees(MOON_INCLINATION))
+    return s2 * tides.main_line(EARTH_ECCENTRICITY) / m2
+
+
 def _spring_and_neap_evidence(scene):
     ranges = _ranges(scene)
-    moon, sun = ranges["Moon"], ranges["Sun"]
+    moon = ranges["Moon"]
+    ratio = constituents_ratio()  # amplitudes of constituents beside amplitudes, like for like
     rows = []
     for station in LATITUDES:
         measured = TIDES[f"{station}: S2 over M2 amplitude"]
-        rows.append(("equilibrium tide, S2 over M2", sun / moon, measured))
+        rows.append(("equilibrium constituents, S2 over M2", ratio, measured))
     for station, latitude in LATITUDES.items():
         local = tides.local_range(moon, degrees(latitude))  # A5.42: H cos^2 phi
         theory = f"equilibrium tide, the Moon's range at {latitude.value} deg N"

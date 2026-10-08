@@ -3,6 +3,8 @@ its centre, its leading term 2 G M r / d^3 along the line and -G M r / d^3 acros
 proven remainder, and Newton's equilibrium tide, 0.535 m from the Moon and 0.246 m from the Sun
 (A5.41, A5.42)."""
 
+import math
+
 import pytest
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, agrees, decimal
@@ -97,3 +99,36 @@ def test_the_range_at_a_latitude_is_cos_squared_of_the_equators():
     assert agrees(tides.local_range(moon, decimal("0", DIMENSIONLESS)), moon)
     with pytest.raises(ValueError):
         tides.local_range(moon, decimal("1.6", DIMENSIONLESS))
+
+
+def _hansen(e, n=4096):
+    """X(e) by the trapezoid rule over the true anomaly f, exact to rounding for a periodic
+    smooth integrand: (1 / 2 pi) the integral of (a / d)^3 cos(2 f - 2 M) dM, with
+    dM = (d / a)^2 df / sqrt(1 - e^2) and a / d = (1 + e cos f) / (1 - e^2)."""
+    total = 0.0
+    root = math.sqrt(1.0 - e * e)
+    for k in range(n):
+        f = 2.0 * math.pi * k / n
+        big_e = 2.0 * math.atan(math.sqrt((1.0 - e) / (1.0 + e)) * math.tan(f / 2.0))
+        mean = big_e - e * math.sin(big_e)
+        total += (1.0 + e * math.cos(f)) / (1.0 - e * e) * math.cos(2.0 * f - 2.0 * mean)
+    return total / (n * root)
+
+
+@pytest.mark.parametrize("e", ["0.0549", "0.0167", "0.09"])
+def test_the_main_lines_series_in_e_holds_hansens_coefficient(e):
+    found = tides.main_line(decimal(e, DIMENSIONLESS))
+    assert found.lower <= _hansen(float(e)) <= found.upper
+
+
+def test_s2_over_m2_of_the_equilibrium_constituents_is_0_464():
+    # A5.42: each constituent at its mean distance, times its main line's share; the Moon's
+    # orbit tilted 5.145 degrees to the ecliptic, e 0.0549, the Earth's e 0.0167.
+    moon = tides.equilibrium_range(MOON_GM, MOON_D, EARTH_GM, EARTH_RADIUS)
+    sun = tides.equilibrium_range(SUN_GM, SUN_D, EARTH_GM, EARTH_RADIUS)
+    m2 = moon * tides.main_line(decimal("0.0549", DIMENSIONLESS),
+                                degrees(decimal("5.145", DIMENSIONLESS)))  # fmt: skip
+    s2 = sun * tides.main_line(decimal("0.0167", DIMENSIONLESS))
+    assert 0.4642 < (s2 / m2).lower and (s2 / m2).upper < 0.4643
+    with pytest.raises(ValueError):
+        tides.main_line(decimal("0.2", DIMENSIONLESS))  # A5.42: the series is for small e
