@@ -254,6 +254,14 @@ def layer_account(matched):
     return taken, held, abs(1.0 - taken - held), bound
 
 
+def returned_integral(matched, steps=500):
+    """The sum of E_y over the first 200 cells of the line of `layer_return` after `steps` steps,
+    over the same sum at step 300, when the half-pulse is on its way to the layer and the sum is
+    its integral, w √(2π) / 2 = 5.013 V/m · cell: -1 would be the slow part returned whole with
+    its sign turned."""
+    return sum(layer_snapshot(matched, steps)) / sum(layer_snapshot(True, 300))
+
+
 def face_reflection(loss):
     """The share of a wave's energy a sharp face returns at normal incidence when the medium
     beyond it has an electric loss alone, loss = σ_e / (ω ε₀): Z / Z₀ = 1 / √(1 + i loss) and
@@ -573,7 +581,7 @@ def layer():
     face = Frame(60, 52, 300, 200, (0.01, 100.0), (0.0, 1.0), xlog=True)
     body = [
         title(20, 16, "a sharp face, normal incidence"),
-        face.axes(decades(-2, 2), ticks(0.0, 1.0, 0.25, digits=2), "σ_e / (ω ε₀)", "share returned"),
+        face.axes(decades(-2, 2), ticks(0.0, 1.0, 0.25, digits=2), "loss s = σₑ / (ω ε₀)", "share returned"),
     ]
     losses = [10.0 ** (k / 20.0 - 2.0) for k in range(81)]
     curves = [
@@ -582,8 +590,10 @@ def layer():
         dots(face, [(1.0, face_reflection(1.0))], "refuse", 3.4),
     ]
     body.append(clipped(face, "inte-face", "".join(curves)))
-    body.append(text(face.x(1.0) + 8, face.y(face_reflection(1.0)) - 6, "0.047 at 1", ink="ink-2"))
-    body.append(text(face.x(0.012), face.y(0.0) - 8, "matched: zero at every loss", ink="ink-2"))
+    at_one = face_reflection(1.0)
+    body.append(text(face.x(1.0) - 14, face.y(at_one) - 26, f"{number(at_one, 2)} at s = 1", "end", "ink-2"))
+    body.append(segment(face.x(1.0) - 3, face.y(at_one) - 6, face.x(1.0) - 12, face.y(at_one) - 21, "ink-3", 1.0))
+    body.append(text(face.x(0.012), face.y(0.0) - 8, "matched: zero", ink="ink-2"))
 
     snap = Frame(440, 52, 250, 200, (0, 200), (-0.6, 0.6))
     body.append(title(420, 16, "E_y along the line, left half"))
@@ -614,8 +624,9 @@ def layer():
     ]))  # fmt: skip
     old, new = layer_percent(12, 0.5, False) / 100, layer_percent(12, 0.5, True) / 100
     notes = (
-        "at step 450 the electric loss alone has sent back an",
-        f"inverted, broader pulse: {number(old, 4)} of the energy at 12 cells;",
+        "at step 450 the electric loss alone has",
+        "sent back an inverted, broader pulse:",
+        f"{number(old, 4)} of the energy at 12 cells;",
         f"the matched layer, {number(new, 3)}.",
     )
     for k, words in enumerate(notes):
