@@ -92,6 +92,10 @@ order (the owner, 2026-10-08). A reviewer that passes a branch whose earlier-tie
 commits its fixes to the branch and reports the verdict; the coordinator merges in order. The current order of open
 branches is in `HANDOVER.md`, section 8.
 
+Breadth first (the owner, 2026-10-08 evening): the agents go to the tasks next in that order (the earliest tier
+with open work); tasks for later merges wait, paused if running, and start only when the earlier frontier has no
+task left to start; tasks spanning tiers or touching merged work run beside the frontier.
+
 ## Escalation from the Haiku rungs
 
 A task that fails review at rung 1 or 2 is relaunched at the same rung with the notes; a second fail goes to rung 2s

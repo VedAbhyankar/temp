@@ -72,3 +72,9 @@ branches is in `HANDOVER.md`, section 8.
    page that discusses it, there and then, running in place beside the text (in the browser, by the engine's port or
    the server of `docs/plans/platforms.md`), with the figure in the book the same run the reader starts. Planned in
    `docs/plans/platforms.md`, section 5.
+10. Breadth first along the merge order (the owner, 2026-10-08 evening). The work next in line for `main` (the
+    earliest tier with open tasks, within it by dependency) gets the agents; tasks for later merges wait their turn,
+    paused when they are running; tasks that span tiers or touch merged work (the emphasis sweep, an audit, the
+    sandbox's shared parts) continue beside it. A later tier's task starts only when the earlier frontier has no
+    task left to start.
+11. More diagrams means more relevant ones: 2D and 3D views of the system wherever they show something about it.
