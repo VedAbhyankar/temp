@@ -112,6 +112,14 @@ owner.
 Review costs one Opus pass per task, which is the price of keeping rigour while the work itself runs cheaper. Batch
 small tasks into one review where they touch the same files.
 
+## The Sonnet reviewer trial (the owner, 2026-10-08 evening)
+
+To see whether review costs less without losing quality: each review of work below rung 4 goes to a `reviewer` run
+on Sonnet (high effort) with probability one in three, drawn at launch (`python3 -c "import random; print(random.random() < 1/3)"`);
+reviews of rung-4 work (proofs, history and statistics against the record) and the coordinator stay on Opus. Each
+record line names the reviewer's model. A Sonnet-passed branch whose defect a later Opus pass finds is noted on the
+Sonnet line; after ten Sonnet reviews the coordinator compares the two models' catch rates and reports to the owner.
+
 ## Calibration
 
 For a kind of task not yet in the record, run one instance at its starting rung and, when it passes, one similar
