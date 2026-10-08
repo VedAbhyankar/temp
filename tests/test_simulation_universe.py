@@ -378,6 +378,14 @@ def test_the_engine_reads_the_bend_where_it_takes_a_mass_and_names_what_has_no_m
     with pytest.raises(ValueError, match="circular orbit needs a pull") as refused:
         gravity.circular_speed(decimal("-1e10", KILOGRAM), decimal("1", METRE), signs="either")
     assert readings.assumptions_behind(refused.value) == ["A2.2"]
+    from engine.tier6_rotation.space import Ellipsoid, SpinningBody
+
+    egg = Ellipsoid(decimal("1", METRE), decimal("2", METRE), decimal("3", METRE))
+    with pytest.raises(ValueError, match="surely positive"):  # our universe, as before
+        SpinningBody(negative, egg)
+    with pytest.raises(ValueError, match="principal moments") as refused:  # I = m (b² + c²) / 5 < 0
+        SpinningBody(negative, egg, signs="either")
+    assert readings.assumptions_behind(refused.value) == ["A2.2"]
 
 
 def test_the_worlds_energy_and_a_lump_of_springs_read_the_bend():

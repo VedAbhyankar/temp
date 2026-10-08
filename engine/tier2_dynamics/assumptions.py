@@ -29,7 +29,8 @@ ASSUMPTIONS = (
         "a push, feeling a pull and making one (Bondi 1957); a range holding zero is refused in "
         "every universe. Every check of a mass states the universe's signs on its line. Where a "
         "formula has no meaning for a negative mass it refuses one with its reason: a circular "
-        "orbit about it, a gas of such molecules, a rigid body's contacts; a collision, or a "
+        "orbit about it, a gas of such molecules, a rigid body's contacts, a body turning in three "
+        "axes; a collision, or a "
         "lump of bodies that met, whose masses may sum to zero is refused. Charges, joints, "
         "frames and relativity keep masses positive, and a scene that gives one of them a "
         "negative mass is refused.",
@@ -48,6 +49,8 @@ ASSUMPTIONS = (
             "engine.tier5_gravitation.gravity.circular_speed",
             "engine.tier5_gravitation.gravity.period",
             "engine.tier6_rotation.body.RigidBody",
+            "engine.tier6_rotation.space.SpinningBody",
+            "engine.tier6_rotation.space.InertiaTensor.oblate",
             "engine.tier9_oscillation.system.SpringSystem.accelerations",
             "engine.tier12_thermodynamics.gas.Disc",
             "simulation.bends.negative_mass_reach",

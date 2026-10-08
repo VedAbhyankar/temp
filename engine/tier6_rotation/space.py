@@ -23,12 +23,16 @@ from engine.tier0_kinematics_scalar.quantity import (
 )
 from engine.tier1_vectors import angles
 from engine.tier1_vectors.vector import Vector, Vector3
-from engine.tier2_dynamics.closed_form import checked_mass
+from engine.tier2_dynamics.closed_form import POSITIVE, checked_mass
 from engine.tier6_rotation.closed_form import checked_inertia
 from engine.tier6_rotation.units import RADIAN_PER_SECOND
 
 UNIT_DRIFT = 1e-9  # the largest |q|² - 1 a step may leave before normalisation (A6.17)
 RICHARDSON = 16.0 / 15.0  # 2^p / (2^p - 1) for the Runge-Kutta method of order p = 4 (A6.18)
+NO_SPIN = (  # A2.2 bent: a body in space turns about principal moments above zero
+    "a body turning in three axes has principal moments m (b² + c²) / 5 and the like, which a "
+    "negative m makes negative, and Euler's equations then have no tensor of inertia to solve"
+)
 
 
 def _axis(k, dimension=DIMENSIONLESS):
@@ -48,12 +52,14 @@ class Ellipsoid:
                 raise ValueError(f"a semi-axis is surely positive, not {s!r}")
         self.semi_axes = (a, b, c)
 
-    def moments(self, mass):
+    def moments(self, mass, signs=POSITIVE):
         """Its principal moments, its mass spread evenly (A6.15).
 
         I_1 = m (b² + c²) / 5,  I_2 = m (c² + a²) / 5,  I_3 = m (a² + b²) / 5
+
+        signs: the signs a mass may take, as the universe has A2.2
         """
-        m = checked_mass(mass)
+        m = checked_mass(mass, signs, NO_SPIN)  # A2.2, as the universe has it
         a, b, c = self.semi_axes
         return (m * (b * b + c * c) / 5.0, m * (c * c + a * a) / 5.0, m * (a * a + b * b) / 5.0)
 
@@ -82,12 +88,12 @@ class InertiaTensor:
         self.moments = moments
 
     @classmethod
-    def of(cls, mass, shape):
+    def of(cls, mass, shape, signs=POSITIVE):
         """The tensor of a shape of this mass (A6.15)."""
-        return cls(shape.moments(mass))
+        return cls(shape.moments(mass, signs))
 
     @classmethod
-    def oblate(cls, mass, radius, j2, dynamical_flattening):
+    def oblate(cls, mass, radius, j2, dynamical_flattening, signs=POSITIVE):
         """An oblate planet's tensor, axis 3 its pole, from its J₂ and H = (C - A) / C (A6.19).
 
         C - A = J₂ M R²,  so  C = J₂ M R² / H  and  A = B = C (1 - H)
@@ -95,7 +101,7 @@ class InertiaTensor:
         require(radius, METRE, "a planet's radius")
         require(j2, DIMENSIONLESS, "J2")
         require(dynamical_flattening, DIMENSIONLESS, "H")
-        c = j2 * checked_mass(mass) * radius * radius / dynamical_flattening
+        c = j2 * checked_mass(mass, signs, NO_SPIN) * radius * radius / dynamical_flattening
         a = c * (1.0 - dynamical_flattening)
         return cls((a, a, c))
 
@@ -255,9 +261,10 @@ class SpinningBody:
     its state the nominal values; the ranges it reports are the estimate of A6.18.
     """
 
-    def __init__(self, mass, shape=None, omega=None, orientation=None, tensor=None, torque=None):
-        self.mass = checked_mass(mass)
-        self.tensor = tensor if tensor is not None else InertiaTensor.of(mass, shape)
+    def __init__(self, mass, shape=None, omega=None, orientation=None, tensor=None, torque=None,
+                 signs=POSITIVE):  # fmt: skip
+        self.mass = checked_mass(mass, signs, NO_SPIN)  # A2.2, as the universe has it
+        self.tensor = tensor if tensor is not None else InertiaTensor.of(mass, shape, signs)
         self.shape = shape
         self.torque = torque
         self.time = 0.0 * SECOND
