@@ -72,11 +72,11 @@ tools/test.sh`. With Deno on the PATH the guide's JavaScript port test runs too.
 |---|---|---|
 | 0 | Scalar kinematics, quantities with dimensions and proven ranges | Closed. 18 presets. |
 | 1 | Vectors, angles with proven series ranges, the metric of space | Closed; re-opened for the dot product, the flat cross product, the metric, and vector notation (`Vector.zero`, `nominal`, `radii`, `axis_sizes`), and for angles reduced by whole turns (`angles.reduced`, Tier 9's spring phase). 21 presets. |
-| 2 | Newtonian dynamics, forces and mass | Closed. 18 presets. |
-| 3 | Work and energy | Closed. 17 presets. |
-| 4 | Momentum and closed-form collisions | Closed. 18 presets. |
-| 5 | Gravitation, three integrators, potentials; the environment | Closed; re-opened for the environment (fields with members, force or potential formulation, the laws checked), vector calculus by dual numbers (gradient, divergence, curl), the uniform field derived, the planet's real pull. 18 presets plus `UNIFORM_FIELD_FROM_NEWTON`. |
-| 6 | Rotation and rigid bodies in a plane | Closed. 5 presets. |
+| 2 | Newtonian dynamics, forces and mass | Closed. 23 presets, four of them thought experiments; lesson with Newton's pendulums, the Apollo 15 hammer and feather and MICROSCOPE as data. |
+| 3 | Work and energy | Closed. 20 presets, three of them thought experiments. |
+| 4 | Momentum and closed-form collisions | Closed; re-opened for a collision's pair as a bend of the universe. 25 presets, six of them thought experiments; lesson with Newton's pendulums against Descartes. |
+| 5 | Gravitation, three integrators, potentials; the environment | Closed; re-opened for the environment (fields with members, force or potential formulation, the laws checked), vector calculus by dual numbers (gradient, divergence, curl), the uniform field derived, the planet's real pull. 24 presets, `UNIFORM_FIELD_FROM_NEWTON`, the inverse-cube universe and four thought experiments among them; lesson with Kepler's third law derived and set beside Kepler's and Boulliau's planets, and Cavendish's density. |
+| 6 | Rotation and rigid bodies in a plane | Closed; re-opened for a frame that turns (A6.13) and the rigid body stated (A6.14). 10 presets, three of them thought experiments; lesson derives the laws of turning from Newton's, with Foucault at Blumenau as data. |
 | 7 | Collision detection and impulse-based resolution | Closed (2026-10-06): static bodies, contact mode and restitution in the Scene; 12 presets: the four acceptance ones, the stack, four inventive ones and three cases of the impulse along a normal (a wall, a rod, a corner); Tier 8's stack trigger (strict xfail); the rigid body as the infinite-sound-speed limit (A7.21); lesson, walkthrough, guide page `tier7_contacts.html`, contacts in the sandbox. Open: a sandbox control for a pair's own restitution; an applet on the guide page; sources to verify (flagged in the notes). |
 | 9, 10, 11a, 11b, 11d, 13b | Oscillation; analytical mechanics; charge; induction; optics; special relativity | Being built on their own branches and merged as they go: engine packages (`engine/tier9_oscillation`, `tier10_analytical`, `tier11a_charge`, `tier11d_optics`, `tier13b_relativity`) and their tests on main, Tier 11b's measured data alone; no lessons in `docs/tier_notes/` or presets yet. Plans in `docs/plans/`. |
 
@@ -145,6 +145,15 @@ tier.
   `python tools/run_preset.py KEY --at …` prints what the sandbox shows.
 
 ## 8. Open work and known issues
+
+Status at 16:15 UTC, 2026-10-08 (session_01YRRJ5iJAMbo9JD1TUk77Rt, which holds every row below). Merged today by this
+session: vector norm (ea48b9a3), negative mass (1b7505fa), B1 (08c2c0d1), Tier 8's rework (d6e94e0b). Passed, waiting
+in order: wip/neptune at dfdc72ff (after Halley), wip/collisions-2 at 5c7c4013 (after #4). In review when a usage
+limit stopped every agent at 16:10 (it lifts 20:30): Halley, tides round 3, the Euler flag (round 3), the emphasis
+sweep (wip/no-emphasis-r3) then #4, lessons 2 to 6, Tier 8's sandbox, 11b/11c/B11, the port, steel rod and bridge.
+Built, unreviewed: wip/tier13b-batch3 (lesson left), wip/plan-tier14a (begun). Saves: wip/saved/*-1008s and *-1008t.
+Breadth first from now (the owner): the earliest tiers' tasks first (Tiers 2 to 5), later tiers paused. CI: every
+job since this morning fails in 3 s with no log (not started: GitHub Actions blocked on the account; the owner to check).
 
 Updated 2026-10-08, 09:00 UTC, by the coordinating session (session_01VY74ta6zghaePx228pSmQu). `main` is the
 integration branch the owner pulls. The account's weekly limit stopped every agent at about 08:40 UTC on 2026-10-08

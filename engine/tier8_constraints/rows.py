@@ -23,21 +23,23 @@ class Row(Point):
     clamping a friction row now, and state, "sticks" or "slides" (A8.1, A8.2); persistent:
     whether it began before the step (A8.6, A8.8); bias: a correction's part of the target
     (A8.7); place: where a joint's row acts; friction: a friction row's coefficients;
-    wide: a joint row's direction, lever arms and K over its bodies' ranges.
+    wide: a joint row's direction, lever arms and K over its bodies' ranges; span: a
+    distance joint's or a rope's length between its anchors, None for a pin's rows (A8.8).
     """
 
     __slots__ = (
         "kind", "key", "partner", "mu", "state", "persistent", "bias", "place", "start",
-        "friction", "wide",
+        "friction", "wide", "span",
     )  # fmt: skip
 
     def __init__(self, kind, a, b):
         self.kind, self.a, self.b = kind, a, b
         self.manifold = self.index = self.partner = self.mu = self.state = self.place = None
-        self.friction = self.wide = None
+        self.friction = self.wide = self.span = None
         self.key, self.persistent, self.bias, self.start = None, False, None, None
         self.e = None
         self.within = OURS  # A7.6: our universe's range for e, unless a contact sets it
+        self.reaction = 1.0  # A4.3: a row keeps the pair; the scene refuses Tier 8 where it is bent
         self.impulse = 0.0 * NEWTON_SECOND
 
     @property

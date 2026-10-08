@@ -10,6 +10,10 @@
  * (checked_mass); engine/tier3_energy/energy.py (kinetic); engine/tier6_rotation/
  * shapes.py (Box.inertia) and body.py (reduced, perpendicular, turned).
  *
+ * The reaction λ of A4.3, which inverse_effective_mass and apply_impulse take at a point, is as
+ * the engine has it since commit 9071f2d (a work in progress), reviewed in dbda1e8. Our universe's
+ * λ is 1, a pair's impulses; a point without a reaction, as the applets make it, takes 1.
+ *
  * Each operation is the engine's, done in the same order on the same operands with
  * the ports of Tier 0 (docs/guide/quantity.js) and Tier 1 (port/tier1.js), so it
  * gives the same bits. tests/test_book.py holds it to that under Deno.
@@ -127,8 +131,16 @@
     return offset.cross(normal);
   }
 
-  /** K = 1/m_a + 1/m_b + (r_a × n)² / I_a + (r_b × n)² / I_b (A7.5). */
-  function inverseEffectiveMass(a, b, rnA, rnB) {
+  /**
+   * K = 1/m_a + 1/m_b + (r_a × n)² / I_a + (r_b × n)² / I_b (A7.5). Where the reaction λ is bent
+   * (A4.3), a's share is λ times as large: K = 1/m_b + (r_b × n)² / I_b + λ (1/m_a + (r_a × n)² / I_a).
+   * reaction: λ, a plain number, 1 in our universe (impulse.py, the default since 9071f2d).
+   */
+  function inverseEffectiveMass(a, b, rnA, rnB, reaction = 1.0) {
+    if (reaction !== 1.0) {
+      const second = b.inverseMass.add(b.inverseInertia.mul(square(rnB)));
+      return second.add(a.inverseMass.add(a.inverseInertia.mul(square(rnA))).rmul(reaction));
+    }
     return a.inverseMass
       .add(b.inverseMass)
       .add(a.inverseInertia.mul(square(rnA)))
@@ -154,9 +166,13 @@
     return total;
   }
 
-  /** An impulse `change` along n at the point, + on b and − on a, to velocity and spin (A7.5). */
+  /**
+   * An impulse `change` along n at the point, + on b and −λ on a, to velocity and spin (A7.5, A4.3).
+   * λ is point.reaction, as solver.py's apply_impulse reads it; a point without one takes 1.
+   */
   function applyImpulse(state, point, change) {
-    for (const [k, sign, rn] of [[point.b, 1.0, point.rnB], [point.a, -1.0, point.rnA]]) {
+    const reaction = point.reaction === undefined ? 1.0 : point.reaction;
+    for (const [k, sign, rn] of [[point.b, 1.0, point.rnB], [point.a, -reaction, point.rnA]]) {
       if (!(k in state)) continue;
       const [v, omega, im, ii] = state[k];
       state[k][0] = v.add(point.normal.rmul(change.rmul(sign).mul(im)));

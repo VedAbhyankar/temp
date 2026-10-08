@@ -16,20 +16,26 @@ from engine.tier3_energy.units import JOULE
 from engine.tier6_rotation.units import NEWTON_METRE, RADIAN_PER_SECOND
 from engine.tier7_collision.solver import ITERATIONS
 from engine.tier6_rotation.body import turned
-from engine.tier7_collision.rounding import nominal
+from engine.tier7_collision.rounding import nominal, up
 from engine.tier8_constraints.constraint import CORRECTIONS, FRACTION, SLOP, Settings, solve
 from engine.tier8_constraints.contact import ContactConstraint
 from engine.tier8_constraints.correction import project
-from engine.tier8_constraints.friction import SLIDES
+from engine.tier8_constraints.friction import OURS, INVERTED, PUSHING, RULES, SLIDES
+from engine.tier8_constraints.friction import checked_friction
 from engine.tier8_constraints.joints import Anchor, DistanceJoint, RevoluteJoint, RopeJoint
+from engine.tier8_constraints import lohner
+from engine.tier7_collision.impulse import inverse_mass
+from engine.tier7_collision.rounding import bound
+from engine.tier7_collision.static import StaticBody
 from engine.tier8_constraints.rows import FRICTION, NORMAL
 from engine.tier7_collision import broad, outline
-from simulation import contacts
+from simulation import contacts, universe
 from simulation.surfaces import Surfaces
 
 SOLVERS = ("tier 7", "tier 8")
+FRAMES = ("lohner", "axes")  # A8.22: a joint island's error in Lohner's turned frame, or per axis
 JOINTS = {"distance": DistanceJoint, "revolute": RevoluteJoint, "rope": RopeJoint}
-HOLDING = False  # A8.19 waits: a held stretch meets the passes' residual (Tier 8's plan, commit 22)
+HOLDING = True  # A8.19: a held stretch, its forces known to the passes' residual of two steps
 STILL = 1e-9  # m/s and rad/s: a velocity this small at both ends of a step is rest (A8.19)
 
 
@@ -83,6 +89,7 @@ class Constraints:
     def __init__(self):
         self.solver, self.memory, self.iterations = "tier 7", False, ITERATIONS
         self.correction, self.fraction, self.slop = "none", FRACTION, SLOP
+        self.frame = "lohner"  # A8.22: how a joint island's error is carried
         self.surfaces = Surfaces()
         self.joints = {}  # name -> JointRecord
         self.reset()
@@ -90,9 +97,13 @@ class Constraints:
     def reset(self):
         """Back to the start: no memory, no forces carried, an empty log."""
         self.carried = {}  # key -> impulses at the end of the last step (A8.6)
+        self.turned = None  # the last solve's turned parts, by object id, and its widths (A8.8)
         self.forces = {}  # object id -> {name: (force, torque)} for the next step (A8.10)
+        self.undone = {}  # object id -> what the last solve's passes left undone (A8.8, A8.10)
         self.touching = set()  # frozensets of two ids in contact at the last step
         self.start = {}  # object id -> (v, omega) when the step began (A8.2)
+        self.begun = {}  # object id -> (x, v) when the step began (A8.21)
+        self.frames = {}  # island key -> (Frame, nominal state, radii) after the last step (A8.21)
         self.from_start = set()  # ids of bodies placed in contact at rest (A8.6, A8.19)
         self.held = {}  # object id -> the closed form its calculator keeps (A8.19)
         self.log = []
@@ -107,7 +118,15 @@ class Constraints:
         """Whether Tier 8's step runs: its solver chosen, and contacts or joints to solve."""
         return self.solver == "tier 8" and (scene.collision_kind == "contact" or self.joints)
 
+    def forget(self, object_id):
+        """A body set by hand: the last solve's turned parts no longer describe its error
+        (A8.8), nor its frame (A8.21)."""
+        self.turned = None
+        self.frames = {}
+
     def removed(self, object_id):
+        self.turned = None
+        self.frames = {}
         self.surfaces.removed(object_id)
         self.joints = {
             name: j for name, j in self.joints.items() if object_id not in j.ids()
@@ -146,6 +165,9 @@ def capture(scene, at_start):
         for obj in scene.objects()
         if obj.shape is not None
     }
+    state.begun = {
+        obj.id: (obj.particle.x, obj.particle.v) for obj in scene.objects() if obj.shape is not None
+    }  # A8.21: the start of the step a joint island's frame carries
     if at_start and state.memory:
         takers = [o for o in scene.objects() if contacts.takes_part(o)]
         if scene.collision_kind == "contact" and len(takers) >= 2:
@@ -190,17 +212,22 @@ def resolve(scene, was):
     start = {index[i]: v for i, v in state.start.items() if i in index}
     applied = _applied(scene, state, index)
     before = {k: (bodies[k].v, bodies[k].omega) for k, o in enumerate(members) if not o.static}
-    solution = solve(bodies, constraints, scene.step_size, rates, start, applied, state.settings())
+    turned = _turned(state, index)
+    plus = {k: (bodies[k].x, bodies[k].v) for k, o in enumerate(members) if not o.static}
+    solution = solve(bodies, constraints, scene.step_size, rates, start, applied, state.settings(),
+                     turned)  # fmt: skip
     solution.apply(bodies)  # A7.21: each impulse moves the whole body at once
     moved = _correct(scene, state, members, bodies, constraints)
+    _carry_frames(scene, state, members, bodies, solution, plus, moved)  # A8.21
     records = _log(scene, state, members, solution, before, touching)
     touched = {members[k].id for k in solution.velocities}
     _carry(scene, state, members, constraints, solution)
+    _keep_turned(state, members, solution)
     contact_state.apart = {key for key in apart if not key & touched}  # A7.16
     state.touching = {frozenset((members[c.a].id, members[c.b].id)) for c in constraints
                       if isinstance(c, ContactConstraint)}  # fmt: skip
     _heat(state, solution)
-    _calculators(scene, state, members, solution, moved)
+    _calculators(scene, state, members, bodies, solution, moved, applied)
     contact_state.log += records
     return records
 
@@ -232,6 +259,134 @@ def _constraints(scene, state, contact_state, takers, index):
     for constraint in found:
         constraint.carried = state.carried if state.memory else {}
     return found, apart, kept
+
+
+def _framed(constraint, bodies):
+    """Whether Lohner's frame carries a joint's island: a distance joint whose anchors lie at
+    moving bodies' centres or at fixed places (A8.21)."""
+    if type(constraint) is not DistanceJoint:
+        return False
+    for anchor in (constraint.first, constraint.second):
+        if anchor.body is None:
+            continue
+        if isinstance(bodies[anchor.body], StaticBody):
+            return False
+        if any(c.value != 0.0 or c.radius != 0.0 for c in anchor.local):
+            return False
+    return True
+
+
+def _point(anchor, bodies, places):
+    """An anchor's nominal place, as floats: its body's centre, or its fixed place."""
+    if anchor.body is None:
+        return [c.value for c in anchor.place]
+    return [c.value for c in places[anchor.body]]
+
+
+def _carry_frames(scene, state, members, bodies, solution, plus, moved):
+    """Each island held at its bodies' centres by distance joints carries its error in Lohner's
+    turned frame, and its bodies' ranges are the frame's (A8.21): the step's Jacobian carries
+    the frame, the step's own error is added, and a QR factorisation turns it. Where the frame
+    cannot be carried, the island keeps the ranges per axis the solve declared."""
+    if state.frame != "lohner":  # A8.22: the scene carries its errors per axis
+        state.frames = {}
+        return
+    dt = scene.step_size
+    frames = {}
+    for island in solution.islands:
+        joints = island["constraints"]
+        ks = island["bodies"]
+        if not joints or not ks or not all(_framed(c, bodies) for c in joints):
+            continue
+        ids = [members[k].id for k in ks]
+        if any(i not in state.begun for i in ids):
+            continue
+        key = (tuple(ids), tuple(sorted(str(c.key) for c in joints)))
+        start = [state.begun[i] for i in ids]
+        nominal_start = [c.value for x, _ in start for c in x] + [
+            c.value for _, v in start for c in v
+        ]
+        radii_start = [c.radius for x, _ in start for c in x] + [
+            c.radius for _, v in start for c in v
+        ]
+        kept = state.frames.get(key)
+        if kept is not None and kept[1] == nominal_start and kept[2] == radii_start:
+            frame = kept[0]
+        else:  # the first step, or a range set since by hand: the box per axis (A8.21)
+            frame = lohner.Frame.axes(radii_start)
+        at = {k: i for i, k in enumerate(ks)}
+        rows = []
+        for c in joints:
+            row = c.units[0]
+            here = {k: plus[k][0] for k in ks}
+            p_a, p_b = _point(c.first, bodies, here), _point(c.second, bodies, here)
+            gap = [q - p for p, q in zip(p_a, p_b)]
+            now = {k: bodies[k].x for k in ks}
+            n_a, n_b = _point(c.first, bodies, now), _point(c.second, bodies, now)
+            after = [q - p for p, q in zip(n_a, n_b)]
+            span_after = (after[0] ** 2 + after[1] ** 2) ** 0.5
+            rows.append(lohner.Joint(
+                at.get(row.a), at.get(row.b), (row.normal[0].value, row.normal[1].value),
+                (gap[0] ** 2 + gap[1] ** 2) ** 0.5, row.impulse.value,
+                (after[0] / span_after, after[1] / span_after), span_after,
+                up(abs(span_after - c.length.value) + c.length.radius),
+            ))  # fmt: skip
+        x_local, v_local, w_after, moves, a_bound, residual = [], [], [], [], [], []
+        for k, (x0, v0) in zip(ks, start):
+            body = bodies[k]
+            dx = moved.get(members[k].id, (None, None))[0]
+            for axis in range(2):
+                grown = plus[k][0][axis].radius - x0[axis].radius - dt.lower * v0[axis].radius
+                x_local.append(up(max(grown, 0.0)))
+                v_local.append(up(max(plus[k][1][axis].radius - v0[axis].radius, 0.0)))
+                w_after.append(body.v[axis].value)
+                moves.append(0.0 if dx is None else dx[axis].value)
+                a_bound.append(bound(body.a[axis]))
+                residual.append(solution.undone.get(k, (0.0, 0.0, 0.0))[axis])
+        step = lohner.Step(
+            dt=dt.value, dt_lower=dt.lower,
+            inverse_masses=[inverse_mass(bodies[k]).value for k in ks],
+            w_start=[c.value for _, v in start for c in v], w_after=w_after, x_local=x_local,
+            v_local=v_local, residual=residual, moved=moves, a_bound=a_bound, joints=rows,
+        )  # fmt: skip
+        try:
+            frame, hull, _ = lohner.advance(frame, step)
+        except lohner.LohnerError:  # A8.21: the island keeps its ranges per axis this step
+            continue
+        size = 2 * len(ks)
+        for i, k in enumerate(ks):
+            body = bodies[k]
+            body.x = Vector(*(Quantity(c.value, c.dimension, hull[2 * i + a])
+                              for a, c in enumerate(body.x)))  # fmt: skip
+            body.v = Vector(*(Quantity(c.value, c.dimension, hull[size + 2 * i + a])
+                              for a, c in enumerate(body.v)))  # fmt: skip
+        nominal = [c.value for k in ks for c in bodies[k].x]
+        nominal += [c.value for k in ks for c in bodies[k].v]
+        radii = [c.radius for k in ks for c in bodies[k].x]
+        radii += [c.radius for k in ks for c in bodies[k].v]
+        frames[key] = (frame, nominal, radii)
+    state.frames = frames
+
+
+def _turned(state, index):
+    """The last solve's turned parts and widths over this step's body indices (A8.8)."""
+    if state.turned is None:
+        return None
+    parts, floor = state.turned
+    if any(i not in index for part in parts for i, _ in part):
+        return None
+    return (
+        [{(index[i], axis): v for (i, axis), v in part.items()} for part in parts],
+        {(index[i], axis): w for (i, axis), w in floor.items() if i in index},
+    )
+
+
+def _keep_turned(state, members, solution):
+    """The solve's turned parts and widths, by object id, for the next step (A8.8)."""
+    parts = [{(members[k].id, axis): v for (k, axis), v in part.items()}
+             for part in solution.turned]  # fmt: skip
+    floor = {(members[k].id, axis): w for (k, axis), w in solution.floor.items()}
+    state.turned = (parts, floor) if parts else None
 
 
 def _applied(scene, state, index):
@@ -293,9 +448,15 @@ def _carry(scene, state, members, constraints, solution):
             if linear is not None:
                 forces = state.forces.setdefault(members[k].id, {})
                 forces[name] = ((1.0 / dt) * linear, angular / dt)  # A8.10: force = P / dt
-    for k, (dvx, dvy, domega) in solution.undone.items():  # A8.8, A8.10: what the passes left
+    before, state.undone = state.undone, {}
+    for k, now in solution.undone.items():  # A8.8, A8.10: what the passes left
+        state.undone[members[k].id] = now
         if members[k].static or members[k].id not in state.forces:
             continue
+        # A8.10: P_n = P*_n + M (e_n - e_(n-1)): the impulse also took back the error the last
+        # solve left, so the force is known to the undone of this step and of the step before
+        last = before.get(members[k].id, (0.0, 0.0, 0.0))
+        dvx, dvy, domega = (up(a + b) for a, b in zip(now, last))
         body, forces = members[k].particle, state.forces[members[k].id]
         name = sorted(forces)[0]
         force, torque = forces[name]
@@ -349,6 +510,7 @@ def _row_record(scene, members, row):
         "impulse": row.impulse, "force": row.impulse / scene.step_size, "residual": row.residual,
         "power": row.impulse * row.residual / scene.step_size, "state": row.state,
         "mu": row.mu, "partner": None if row.partner is None else row.partner.impulse,
+        "name": row.key[0] if row.kind in ("joint", "rope") and row.key else None,
     }  # fmt: skip
 
 
@@ -395,7 +557,7 @@ def _contact(scene, members, island, solution, before, touching, rows):
     return record
 
 
-def _calculators(scene, state, members, solution, moved):
+def _calculators(scene, state, members, bodies, solution, moved, applied):
     """Each touched body's calculator: kept at rest or sliding where the scene knows the closed
     form, else a new stretch from the velocity the solve set (A8.19)."""
     for island in solution.islands:
@@ -425,7 +587,22 @@ def _calculators(scene, state, members, solution, moved):
             if lagged:  # A7.15: a fresh contact sets a velocity in an instant
                 scene.begin_after_contact(obj)
             else:  # A8.19: a persistent constraint's velocity is motion
-                scene.continue_after_constraint(obj)
+                scene.continue_after_constraint(obj, _unforeseen(bodies, solution, applied, k,
+                                                                 scene.step_size))  # fmt: skip
+
+
+def _unforeseen(bodies, solution, applied, k, dt):
+    """What the calculator's last stretch left out of the body's place (A8.19): the stretch
+    held the force the step carried, F = P_(n-1) / dt, constant; the step's constraint gave the
+    impulse P_n, so the force it left out averages (P_n - P_(n-1)) / dt over the step, and the
+    place it misses is at most |P_n - P_(n-1)| dt / (2 m) on each axis. At the first step
+    nothing is carried, and the whole impulse is left out."""
+    found = solution.impulses.get(k)
+    if found is None:
+        return None
+    given = found[0] - applied[k][0] if k in applied else found[0]
+    im = inverse_mass(bodies[k])
+    return Vector(*((0.5 * dt * im * Quantity(bound(c), c.dimension)) for c in given))
 
 
 def _still(obj, after, start):
@@ -500,3 +677,65 @@ def checked_solver(kind):
 
 
 __all__ = ["DIMENSIONLESS", "NEWTON", "NEWTON_METRE", "Vector", "require"]
+
+
+# --- Tier 8: Coulomb's coefficients (A8.3) ------------------------------------------------
+
+
+def _friction_rule_checked(value):
+    if value not in RULES:
+        raise ValueError(f"the rule of friction is one of {RULES}, not {value!r}")
+    return value
+
+
+def _friction_rule(value):
+    """This universe's rule for the coefficients, in words."""
+    if value == PUSHING:
+        return ("a kinetic coefficient may lie below zero: sliding friction pushes along the "
+                "sliding, |mu_k| N, and does positive work")  # fmt: skip
+    if value == INVERTED:
+        return ("a kinetic coefficient may lie above the static one: a point that breaks loose "
+                "meets more friction sliding than could hold it at rest")  # fmt: skip
+    return "both coefficients at least zero, the kinetic at most the static"
+
+
+def _friction_withholds(scene, value):
+    """Energy, where a pair's sliding friction pushes along the sliding (A8.3 bent)."""
+    if value != PUSHING:
+        return {}
+    for first, second, pair in scene.friction_table():
+        if pair.kinetic.value.upper < 0.0:
+            return {"energy": f"{first} on {second} slides with mu_k = "
+                              f"{pair.kinetic.value.value:g}: sliding friction pushes along the "
+                              "sliding and does positive work (A8.3 bent)"}  # fmt: skip
+    return {}
+
+
+def _friction_admits(scene, value):
+    """Every row of the scene's table holds under the new rule (A8.3)."""
+    for first, second, pair in scene.friction_table():
+        try:
+            checked_friction(pair.static.value, pair.kinetic.value, value)  # A8.3
+        except ValueError as reason:
+            raise ValueError(f"{first} on {second}: {reason}; set it within first") from reason
+
+
+universe.register_bend(
+    "A8.3",
+    "Coulomb's friction coefficients",
+    tier=8,
+    ours="both coefficients at least zero, the kinetic at most the static",
+    parameter="the rule of friction",
+    kind="choice",
+    choices=RULES,
+    ours_value=OURS,
+    allowed=", ".join(RULES),
+    meaning="Friction that pushes: a sliding point is pushed along its sliding, and a block "
+    "given a shove on a flat floor speeds up, its heat below zero. Static below kinetic: a "
+    "point that breaks loose meets more friction sliding than could hold it, so it stops at "
+    "once, and Coulomb's law gives it no motion it can keep.",
+    checked=_friction_rule_checked,
+    rule=_friction_rule,
+    withholds=_friction_withholds,
+    admits=_friction_admits,
+)
