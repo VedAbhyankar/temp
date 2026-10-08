@@ -152,13 +152,15 @@ def falling_slinky(scene):
 def steel_rod_pushed(scene):
     scene.set_axes(2)
     scene.set_integrator("velocity verlet")
-    spacing = decimal("1", METRE) * (1.0 / 19)
+    # each of the 20 masses stands for a 5 cm cell of the 1 m bar, at the cell's centre, so
+    # the spacing is L/N and k = E A / spacing = m c^2 / spacing^2 (A9.13)
+    spacing = decimal("0.05", METRE)
     scene.set_step_size(spacing / decimal("5200", METRE_PER_SECOND) * 0.2)
     ids = scene.add_chain(
         "Bar",
         20,
-        Vector2(0.0 * METRE, 0.0 * METRE),
-        Vector2(decimal("1", METRE), 0.0 * METRE),
+        Vector2(decimal("0.025", METRE), 0.0 * METRE),
+        Vector2(decimal("0.975", METRE), 0.0 * METRE),
         decimal("0.05", KILOGRAM),
         decimal("0.05", KILOGRAM) * decimal("5200", METRE_PER_SECOND) ** 2 / (spacing * spacing),
         ends="free",
@@ -447,8 +449,8 @@ TIER9_PRESETS = [
     Preset(
         "STEEL_ROD_PUSHED",
         "A steel bar pushed at one end",
-        "A 1 m, 1 kg bar of mild steel as 20 masses, pushed with 1000 N: its far end waits "
-        "about 192 us for the push, then keeps within 24.65 um of a rigid bar.",
+        "A 1 m, 1 kg bar of mild steel as 20 cells of 5 cm, pushed with 1000 N: its far mass "
+        "waits about 188 us for the push, then keeps within 24.65 um of a rigid bar.",
         steel_rod_pushed,
         focus="Bar 20",
         view="horizontal",
