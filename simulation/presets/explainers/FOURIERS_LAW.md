@@ -17,11 +17,11 @@ Two boxes of argon discs, 150 nm by 20 nm, 330 and 165 discs (packings 0.010 and
 
 ### Look
 
-At t = 4 ns, Denser gas: flux 0.0170 ± 0.0029 W/m, κ = 1.01 ± 0.19, 0.71 standard errors from 1.145, agrees.
+At t = 4 ns, denser gas: flux 0.0170 ± 0.0029 W/m, κ = 1.01 ± 0.19, 0.71 standard errors from 1.145, agrees.
 
-At t = 8 ns, Denser: κ = 1.099 ± 0.12 (0.39); thinner: 1.089 ± 0.21 (0.27).
+At t = 8 ns, denser: κ = 1.099 ± 0.12 (0.39); thinner: 1.089 ± 0.21 (0.27).
 
-At t = 12 ns, Denser gas: the slabs read 394.6, 374.4, 362.3, 338.4, 319.0, 291.0, 265.3, 247.7, 226.8 and 191.7 K from left to right: the first slab is 55 K below the hot wall, the last 42 K above the cold one. The flux is 0.01702 ± 0.0012 W/m, κ = 1.098 ± 0.086, 0.55 standard errors from 1.145, agrees. The thinner gas carries 0.01224 ± 0.00082 W/m across a shallower interior gradient, its jumps at the walls larger, and gives κ = 0.93 ± 0.12, 1.74 standard errors from 1.145, agrees. The two κ, 1.098 and 0.93, agree with each other at 1.2 standard errors: half the molecules, the same conductivity.
+At t = 12 ns, denser gas: the slabs read 394.6, 374.4, 362.3, 338.4, 319.0, 291.0, 265.3, 247.7, 226.8 and 191.7 K from left to right: the first slab is 55 K below the hot wall, the last 42 K above the cold one. The flux is 0.01702 ± 0.0012 W/m, κ = 1.098 ± 0.086, 0.55 standard errors from 1.145, agrees. The thinner gas carries 0.01224 ± 0.00082 W/m across a shallower interior gradient, its jumps at the walls larger, and gives κ = 0.93 ± 0.12, 1.74 standard errors from 1.145, agrees. The two κ, 1.098 and 0.93, agree with each other at 1.2 standard errors: half the molecules, the same conductivity.
 
 #### Maxwell's air
 

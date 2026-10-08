@@ -16,7 +16,7 @@ At t = 0.005 s, after the first step the Laws table reads angular momentum *chan
 
 At t = 14 to 50 s, the moon does not circle. Weaker here than in Euclidean space (the taxicab distance is the longer), the pull lets it climb to 27.0 m from the planet at about t = 33 s, a long loop with flat sides. Its angular momentum falls to 21.5 kg m²/s near the far end and rises to 35.0 at t = 50 s, as the pull swings either side of the line to the planet.
 
-At t = 66 s, Back to 10.1 m from the planet, near its start, and out again on a loop turned from the first: the orbit does not close.
+At t = 66 s, back to 10.1 m from the planet, near its start, and out again on a loop turned from the first: the orbit does not close.
 
 At t = 73 s, the energy is −1.4298 ± 0.77 J: kept. The ranges have grown, to 0.95 m along and 1.1 m up on the moon's position, because the force jumps each time the moon crosses an axis, where |Δx| or |Δy| has a corner, and the World's estimate of its error grows there. A step exactly on an axis has no force at all and is refused with the reason (A5.17).
 

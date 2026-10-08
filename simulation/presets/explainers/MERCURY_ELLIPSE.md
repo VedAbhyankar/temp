@@ -16,7 +16,7 @@ At t = 43.9 days, Mercury is farthest from the Sun: 69.782 million km, moving at
 
 At t = 44.0 days, Mercury crosses y = 0, the far end of its orbit: the event is undetermined, with no closed form to check it against.
 
-At t = 87.9 days, Back at perihelion: 46.000 million km at 58.980 km/s, and the watch answers again. The system's energy has held its start to a part in a billion.
+At t = 87.9 days, back at perihelion: 46.000 million km at 58.980 km/s, and the watch answers again. The system's energy has held its start to a part in a billion.
 
 Throughout, the Sun moves too: Mercury pulls it round a small circle of its own, 74 km from where it began by the end. The system's momentum is kept.
 

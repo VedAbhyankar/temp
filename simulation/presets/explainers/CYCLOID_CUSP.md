@@ -18,7 +18,7 @@ At t = 0 s, the valve is at the ground, its speed 1e-14 ± 1e-14 m/s: a range th
 
 At t = 0.157 s, near the top: the valve is at (1.0545, 0.672) m, moving at 13.44 m/s. dv/dt = 0.107 m/s², v²/ρ = 134.4 m/s², ρ = 1.344 m. The osculating circle has twice the wheel's diameter, centred on the ground below the valve.
 
-At t = 0.3 s, Coming down: v = 1.8967 m/s, dv/dt = −133.06 m/s², v²/ρ = 18.97 m/s², ρ = 0.18967 m.
+At t = 0.3 s, coming down: v = 1.8967 m/s, dv/dt = −133.06 m/s², v²/ρ = 18.97 m/s², ρ = 0.18967 m.
 
 At t = 0.314 s, 0.16 ms before the cusp: v = 0.0214 m/s, dv/dt = −134.4 m/s², v²/ρ = 0.214 m/s², ρ = 0.00214 m. Almost all of the acceleration lies along the path, braking the valve to rest.
 

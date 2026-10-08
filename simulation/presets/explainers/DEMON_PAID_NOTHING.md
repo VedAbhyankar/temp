@@ -16,7 +16,7 @@ Szilard's engine as in [the paid version](preset:SZILARD_ENGINE), its partition 
 
 ### Look
 
-At t = 10 µs, Ten turns: work 1.025 ± 0.041 k T ln 2, erasure exactly 0.
+At t = 10 µs, ten turns: work 1.025 ± 0.041 k T ln 2, erasure exactly 0.
 
 At t = 100 µs, 100 turns: work 0.968 ± 0.016.
 

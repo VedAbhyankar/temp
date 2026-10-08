@@ -16,7 +16,7 @@ At t = 0.5 s, the light skater moves at 1 m/s with 25 J, and its push works at 1
 
 At t = 1 s, the push ends. The light skater moves at 2 m/s with 100 J, and its push did 99.9 ± 0.1 J of work (the ± is its range). The heavy skater moves at 1 m/s with 50 J, and its push did 49.95 ± 0.05 J.
 
-At t = 3 s, They glide apart at constant speeds, the light skater at x = −5.499 ± 0.001 m and the heavy one at 2.9995 ± 0.0005 m, their energies unchanged. The scene stops.
+At t = 3 s, they glide apart at constant speeds, the light skater at x = −5.499 ± 0.001 m and the heavy one at 2.9995 ± 0.0005 m, their energies unchanged. The scene stops.
 
 ### What it shows
 

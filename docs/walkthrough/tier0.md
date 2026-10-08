@@ -94,7 +94,7 @@ At t = 1 s, by hand, ½ × 2 × 1² = 1 m at 2 m/s; Euler's lag is ½ × 2 × 1 
 
 At t = 5 s, by hand, 25 m at 10 m/s, lag 0.005 m. The sandbox: `24.995 ± 0.005 m` and `10 ± 1.3e-12 m/s`. The tangent on x(t) has the slope of the v(t) line's value at 5 s, 10 m/s, and the tangent on v(t) the slope 2 m/s², the a(t) line's height.
 
-At t = 10 s, Press Run to stop: `Stopped at t = 10 s; the clock reads 10 ± 1.3e-15 s.` By hand, ½ × 2 × 10² = 100 m at 20 m/s, and Euler's lag ½ × 2 × 10 × 0.001 = 0.01 m. The sandbox: x `99.99 ± 0.01 m`, v `20 ± 5.6e-12 m/s`, calculator `100 ± 2.6e-14 m`. The calculator's 100 m lies exactly at the upper edge of the range. Hover over the graphs at 5 s: `Car at t = 5 s: x = 24.995 m, v = 10 m/s, a = 2 m/s²`.
+At t = 10 s, press Run to stop: `Stopped at t = 10 s; the clock reads 10 ± 1.3e-15 s.` By hand, ½ × 2 × 10² = 100 m at 20 m/s, and Euler's lag ½ × 2 × 10 × 0.001 = 0.01 m. The sandbox: x `99.99 ± 0.01 m`, v `20 ± 5.6e-12 m/s`, calculator `100 ± 2.6e-14 m`. The calculator's 100 m lies exactly at the upper edge of the range. Hover over the graphs at 5 s: `Car at t = 5 s: x = 24.995 m, v = 10 m/s, a = 2 m/s²`.
 
 ### What it shows
 

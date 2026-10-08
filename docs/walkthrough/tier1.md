@@ -45,7 +45,7 @@ The table has a column for the calculator's velocity too, and the lengths of all
 
 Press Step. Forward Euler steps each axis on its own (A1.5), as Tier 0 steps one line. Along x there is no acceleration: x ← 0 + 14.1421356 × 0.001 = 0.0141421356 m, and the step is the exact motion. Up, y ← 0 + 14.1421356 × 0.001 = 0.0141421356 m and v_y ← 14.1421356 − 9.8 × 0.001 = 14.1323356 m/s, while the true height is 0.0141421356 − 4.9 × 0.001² = 0.0141372356 m. Euler declares the gap, ½ × 9.8 × 0.001² = 4.9 × 10⁻⁶ m, on y alone (A1.7). The sandbox: position `(0.0141421356 ± 7.2e-18, 0.0141421356 ± 4.9e-6) m`, velocity `(14.1421356 ± 5.1e-15, 14.1323356 ± 5.6e-15) m/s`, calculator `(0.0141421356 ± 7.2e-18, 0.0141372356 ± 7.8e-18) m`. The x range is rounding alone.
 
-At t = 0.5 s, Press Play, or step on to 0.5 s. By hand, x = 14.1421356 × 0.5 = 7.0710678 m and y = 7.0710678 − 4.9 × 0.25 = 5.8460678 m; Euler's height runs above it by ½ × 9.8 × 0.5 × 0.001 = 0.00245 m, to 5.8485178 m. The sandbox: `(7.07106781 ± 1e-13, 5.84851781 ± 0.0025) m` against the calculator's `(7.07106781 ± 3.4e-15, 5.84606781 ± 4.5e-15) m`. The velocity is `(14.1421356 ± 5.1e-15, 9.24213562 ± 1.3e-13) m/s` and its length `16.8942911 ± 1.6e-13 m/s`: √(200 + 9.2421356²) = √285.417 = 16.894 m/s. The caption follows: `Ball: x = 7.07107 m, y = 5.84852 m;  v_x = 14.142 m/s, v_y = 9.2421 m/s, speed 16.894 m/s`.
+At t = 0.5 s, press Play, or step on to 0.5 s. By hand, x = 14.1421356 × 0.5 = 7.0710678 m and y = 7.0710678 − 4.9 × 0.25 = 5.8460678 m; Euler's height runs above it by ½ × 9.8 × 0.5 × 0.001 = 0.00245 m, to 5.8485178 m. The sandbox: `(7.07106781 ± 1e-13, 5.84851781 ± 0.0025) m` against the calculator's `(7.07106781 ± 3.4e-15, 5.84606781 ± 4.5e-15) m`. The velocity is `(14.1421356 ± 5.1e-15, 9.24213562 ± 1.3e-13) m/s` and its length `16.8942911 ± 1.6e-13 m/s`: √(200 + 9.2421356²) = √285.417 = 16.894 m/s. The caption follows: `Ball: x = 7.07107 m, y = 5.84852 m;  v_x = 14.142 m/s, v_y = 9.2421 m/s, speed 16.894 m/s`.
 
 At t = 1.444 s, by hand, v_y = 14.1421356 − 9.8t is zero at t = 1.4430751 s, at height v_y²/(2g) = 200/19.6 = 10.2040816 m and 14.1421356 × 1.4430751 = 20.4081633 m along. At 1.444 s the Readings give v_y `-0.00906437627 ± 3.1e-13 m/s`, nominally past zero, so the top is noticed in the step ending here. The Events row:
 
@@ -184,7 +184,7 @@ At t = 1 s, `(7.5025 ± 0.0025, 9.8049 ± 0.0049) m` against `(7.5, 9.8) m`. Eac
 
 At t = 1.5 s, the top: `Ball reaches v_y = 0 m/s`, `1.5 ± 1.9e-16 s`, window `1.499 to 1.501 s`, `validated`; over the window x `9.3724969 to 9.3850031 m` and y `11.024994 to 11.039706 m`, holding (9.375, 11.025) m. By hand x = 15 − 5.625 = 9.375 m: the ball still moves forward, at 2.5 m/s.
 
-At t = 2 s, Farthest along: `Ball reaches v_x = 0 m/s`, `2 ± 2.6e-16 s`, window `1.999 to 2.001 s`, calculator `2 s`, `validated`, x over the window `9.9999969 to 10.010003 m`. By hand x = 20 − 10 = 10 m.
+At t = 2 s, farthest along: `Ball reaches v_x = 0 m/s`, `2 ± 2.6e-16 s`, window `1.999 to 2.001 s`, calculator `2 s`, `validated`, x over the window `9.9999969 to 10.010003 m`. By hand x = 20 − 10 = 10 m.
 
 At t = 2.5 s, `(9.38125 ± 0.0063, 6.13725 ± 0.012) m` against `(9.375 ± 7.3e-15, 6.125 ± 2.2e-14) m`, moving at `(-2.5 ± 5e-13, -9.8 ± 5.2e-13) m/s`: coming back.
 
@@ -319,7 +319,7 @@ Load it (`--preset UNIFORM_CIRCLE`). A stone on a 2 m circle at 3 rad/s, read ev
 
 At t = 0 s, by hand, v = Rω = 6 m/s and v²/R = 36/2 = 18 m/s². The stone sits at `(2, 0) m` with the label `Stone, v = 6 m/s`. T points up, N points at the centre, the tangential part is too short to draw (its size `0 ± 3.4e-15 m/s^2`), the normal part reads `(v²/ρ) N = 18 m/s²`, and the osculating circle lies on the path, `ρ = 2 m`.
 
-At t = 0.5 s, Press Play and pause near 0.5 s: the stone is at `(0.141474, 1.99499) m` and the acceleration `(-1.27327, -17.9549) m/s^2`; the arrows have turned with it, and their sizes are the same.
+At t = 0.5 s, press Play and pause near 0.5 s: the stone is at `(0.141474, 1.99499) m` and the acceleration `(-1.27327, -17.9549) m/s^2`; the arrows have turned with it, and their sizes are the same.
 
 ### [A wheel spun up](preset:WHEEL_SPUN_UP)
 
@@ -341,7 +341,7 @@ Thrown at 20 m/s and 45°, stepped every millisecond. Watch the osculating circl
 
 At t = 0 s, both parts read `6.93 m/s²`, g sin 45° and g cos 45°, the tangential one pointing back along the path; the circle is large, `ρ = 57.72 m`.
 
-At t = 1.443 s, Pause at the apex. The tangential part is gone (`-0.00051 m/s^2`), the normal part reads `9.8 m/s²`, and the circle is the smallest of the flight, `ρ = 20.41 m`. By hand, vₓ²/g = 200/9.8 = 20.408 m.
+At t = 1.443 s, pause at the apex. The tangential part is gone (`-0.00051 m/s^2`), the normal part reads `9.8 m/s²`, and the circle is the smallest of the flight, `ρ = 20.41 m`. By hand, vₓ²/g = 200/9.8 = 20.408 m.
 
 ### [A point on a rolling wheel](preset:CYCLOID_CUSP)
 
@@ -349,7 +349,7 @@ A valve on a wheel rolling at 6.72 m/s. Zoom to the first arch.
 
 At t = 0.157 s, the valve is at the top, `v = 13.44 m/s`; the circle has radius `ρ = 1.344 m`, twice the wheel's diameter, centred on the ground.
 
-At t = 0.3 s, Coming down at 1.8967 m/s: the tangential part, `−133.06 m/s²`, now dwarfs the normal part, `18.97 m/s²`, and `ρ = 0.1897 m`.
+At t = 0.3 s, coming down at 1.8967 m/s: the tangential part, `−133.06 m/s²`, now dwarfs the normal part, `18.97 m/s²`, and `ρ = 0.1897 m`.
 
 At t = 0.314 s, the circle has shrunk to `ρ = 0.0021 m`, a dot at the valve; one step past the cusp, at 0.315 s, the valve is moving again.
 

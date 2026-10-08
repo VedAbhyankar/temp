@@ -14,9 +14,9 @@ Two copies of the catalogue's pendulum, Verlet and Euler, let go at 60°, each s
 
 At t = 0 s, both clouds enclose 0.376386 ± 0.0006 J s: the 64-sided polygon's area, 0.16% below the ellipse's, inside its estimate.
 
-At t = 0.319 s, Ten steps. Verlet's cloud: 0.376385 J s. Euler's: 0.398759 J s, up 5.9%; its pendulum's H has risen 0.387 J.
+At t = 0.319 s, ten steps. Verlet's cloud: 0.376385 J s. Euler's: 0.398759 J s, up 5.9%; its pendulum's H has risen 0.387 J.
 
-At t = 1.595 s, Fifty steps. Verlet's cloud: 0.376369 J s, inside its estimate of its start, though the flow has carried its points round at different rates, the far side of the swing slower. Euler's: 0.522252 J s, up 39%.
+At t = 1.595 s, fifty steps. Verlet's cloud: 0.376369 J s, inside its estimate of its start, though the flow has carried its points round at different rates, the far side of the swing slower. Euler's: 0.522252 J s, up 39%.
 
 At t = 3.19 s, a hundred steps. Verlet's cloud encloses 0.376347 ± 0.00064 J s, 3.8 × 10⁻⁵ from its start, a sixteenth of its estimate, and the check of the step's Jacobian finds it symplectic. Euler's encloses 0.699290 ± 0.0012 J s, 1.858 times its start, and its pendulum's H has risen 5.59 J, from −4.910 J to +0.680 J.
 

@@ -14,7 +14,7 @@ A flat scene, Euclidean space, gravitation in the potential formulation. A 1 kg 
 
 Throughout, the moon stays between 9.9996 and 10.0005 m from the origin: a circle, closed every 24.32 s. The planet sways by less than a nanometre.
 
-At t = 73 s, Three turns, the moon at (5.92, 8.06) m. The energy is −3.33716 J and the angular momentum 25.83464 kg m²/s, each within its range of its start. The Laws table reads kept three times.
+At t = 73 s, three turns, the moon at (5.92, 8.06) m. The energy is −3.33716 J and the angular momentum 25.83464 kg m²/s, each within its range of its start. The Laws table reads kept three times.
 
 ### What it shows
 

@@ -18,7 +18,7 @@ The length r of a plane displacement then has the share 1 − e^(−R²/e²) wit
 
 ### Look
 
-At t = 30 s, One displacement per grain, 500 in all, as Perrin had. The mean square projection is 37.76 ± 1.7 µm² against Einstein's 35.10: 1.55 standard errors, agrees. The rings hold 28, 73, 103, 100, 73, 64, 27, 18 and 14 points against 30.3, 80.3, 104.5, 101.0, 79.1, 52.1, 29.3, 14.2 and 9.2 expected: chi-squared 7.80 on 8 degrees, agrees. N_A read back is 5.60 ± 0.25 × 10²³.
+At t = 30 s, one displacement per grain, 500 in all, as Perrin had. The mean square projection is 37.76 ± 1.7 µm² against Einstein's 35.10: 1.55 standard errors, agrees. The rings hold 28, 73, 103, 100, 73, 64, 27, 18 and 14 points against 30.3, 80.3, 104.5, 101.0, 79.1, 52.1, 29.3, 14.2 and 9.2 expected: chi-squared 7.80 on 8 degrees, agrees. N_A read back is 5.60 ± 0.25 × 10²³.
 
 At t = 300 s, 5000 displacements: ⟨x²⟩ = 35.63 ± 0.52 µm², 1.01 standard errors from 35.10, and N_A = 5.93 ± 0.086 × 10²³, 1.03 from the SI's 6.02214076 × 10²³. The rings: chi-squared 6.62 on 8 degrees.
 

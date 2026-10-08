@@ -57,9 +57,9 @@ By hand, a circular orbit at r about a mass M has speed √(GM/r) = √(3.986 ×
 
 At t = 1500 s, a quarter turn. The satellite is at `(670.46946 ± 6.6e2, 7143617.44 ± 7e3) m`. Its ranges are no longer rounding alone: under a force that depends on where the bodies are, the engine estimates its error from two more runs, at half and at a quarter of the step, and declares the estimate (A5.6). The system's energy reads `-2.79257399e+10 ± 1.7e8 J` against `-2.79257943e+10 ± 1.3e6 J` at the start: kept.
 
-At t = 6000 s, One period. The satellite is at `(7136326.08 ± 3.1e2, -59006.1526 ± 5.9e4) m`, its distance from the Earth `7136570.02 ± 2.1e3 m`: on its circle to 2 cm, and 59 km behind its start, a lag of 0.47°. Verlet's orbit keeps its size and runs slightly slow.
+At t = 6000 s, one period. The satellite is at `(7136326.08 ± 3.1e2, -59006.1526 ± 5.9e4) m`, its distance from the Earth `7136570.02 ± 2.1e3 m`: on its circle to 2 cm, and 59 km behind its start, a lag of 0.47°. Verlet's orbit keeps its size and runs slightly slow.
 
-At t = 18 000 s, Three periods. The satellite is 177 km behind its start, `(7134374.78 ± 2.7e3, -177002.325 ± 1.8e5) m`, still `7136570.14 ± 1.9e4 m` from the Earth. The system's energy `-2.79257943e+10 ± 2.2e8 J`, its start to every digit shown: kept. Open the Energy tab: the energy wavers by a few parts in a million within each turn and comes back.
+At t = 18 000 s, three periods. The satellite is 177 km behind its start, `(7134374.78 ± 2.7e3, -177002.325 ± 1.8e5) m`, still `7136570.14 ± 1.9e4 m` from the Earth. The system's energy `-2.79257943e+10 ± 2.2e8 J`, its start to every digit shown: kept. Open the Energy tab: the energy wavers by a few parts in a million within each turn and comes back.
 
 Load [A satellite under symplectic Euler](preset:SATELLITE_SYMPLECTIC) and run it. The path is an oval: its distance from the Earth swings between 6926 km and 7375 km, 3% each way. The Energy tab shows the energy rising by 0.4% within each turn and returning to −27.926 GJ at the end of each: an oscillation with no drift. At 18 000 s the system's energy agrees with its start.
 
@@ -75,7 +75,7 @@ At t = 3 794 400 s (43.9 days), Mercury is farthest out: `(-6.97815324e+10 ± 2e
 
 At t = 3 801 600 s, the watch on Mercury crossing y = 0 answers. Its Events row reads `Mercury reaches y = 0 m`, noticed `3801600 s`, window `3794400 to 3801600 s`, calculator `-`, `undetermined: no closed form: bodies pulling one another have none`. The window is proven from the run; with no calculator there is nothing to validate it against.
 
-At t = 7 603 200 s (88 days), Back at perihelion: `4.60003601e+10 ± 3.4e5 m` from the origin at `58979.6177 ± 0.36 m/s`. The system's energy reads `-3.78489056e+32 ± 3.2e+28 J`, as at the start.
+At t = 7 603 200 s (88 days), back at perihelion: `4.60003601e+10 ± 3.4e5 m` from the origin at `58979.6177 ± 0.36 m/s`. The system's energy reads `-3.78489056e+32 ± 3.2e+28 J`, as at the start.
 
 ## 4. Escape: [Escape speed](preset:ESCAPE_SPEED)
 
@@ -103,7 +103,7 @@ At t = 0 s, Body A at `(0.97000436 ± 5.6e-17, -0.24308753 ± 1.4e-17) m`, Body 
 
 At t = 2.11 s, a third of the period. Body A is at `(-0.00127486776 ± 4.9e-6, -0.00135054064 ± 0.00017) m`, where Body C began; Body B at `(0.970793076 ± 0.00015, -0.242114975 ± 0.00038) m`, where A began; Body C at `(-0.969518208 ± 0.00015, 0.243465515 ± 0.00021) m`, where B began. Turn on Trace path: the three follow one curve, a third of a period apart.
 
-At t = 6.33 s, One period. Body A is back at `(0.97188788 ± 1.1e-5, -0.241444515 ± 0.00013) m`. The system's energy reads `-1.92850488e+10 ± 2.6e7 J` against `-1.92850485e+10 ± 8.4e5 J`: *kept*, to 1.4 parts in 10⁸.
+At t = 6.33 s, one period. Body A is back at `(0.97188788 ± 1.1e-5, -0.241444515 ± 0.00013) m`. The system's energy reads `-1.92850488e+10 ± 2.6e7 J` against `-1.92850485e+10 ± 8.4e5 J`: *kept*, to 1.4 parts in 10⁸.
 
 ### The field they move in
 
@@ -187,9 +187,9 @@ At t = 0.005 s, after one step the Laws row for angular momentum reads `changes,
 
 At t = 33 s, the moon is near its farthest, `(-18.6311 ± 0.2, -19.5072 ± 0.029) m`, 27.0 m out; the angular momentum has fallen to `21.4735 ± 0.47 kg m^2/s`. The energy reads `-1.43317 ± 0.021 J`: kept.
 
-At t = 50 s, Coming back in, the angular momentum is `35.0413 ± 2 kg m^2/s`. The moon's trail shows a loop with flat sides, the shape of the diamonds on which the potential is the same.
+At t = 50 s, coming back in, the angular momentum is `35.0413 ± 2 kg m^2/s`. The moon's trail shows a loop with flat sides, the shape of the diamonds on which the potential is the same.
 
-At t = 73 s, Energy `-1.42976 ± 0.36 J`, kept. The moon's range has grown to 0.87 m: the force jumps each time the moon crosses an axis, where |Δx| or |Δy| has a corner, and the World's estimate grows at each jump. Had a step landed exactly on an axis, the force would have no value there; the step would be refused, with the reason in the status bar (A5.17).
+At t = 73 s, energy `-1.42976 ± 0.36 J`, kept. The moon's range has grown to 0.87 m: the force jumps each time the moon crosses an axis, where |Δx| or |Δy| has a corner, and the World's estimate grows at each jump. Had a step landed exactly on an axis, the force would have no value there; the step would be refused, with the reason in the status bar (A5.17).
 
 ### Taxicab, the force law
 
@@ -219,7 +219,35 @@ At t = 2 s, the ball reads `(9.9999984 ± 7.2e-9, 11.0097649 ± 0.0025) m`, the 
 
 In code: `scene.unregister("uniform field", ball.id)`, `scene.schedule_field("uniform field", decimal("0.5", SECOND), False)`, `scene.set_field_on("uniform field", True)`.
 
-## 14. The limit: a tumbling asteroid
+## 14. Thought experiments: [Newton's cannon](preset:NEWTONS_CANNON), [A Trojan asteroid](preset:TROJAN_ASTEROID), [A gravitational slingshot](preset:GRAVITATIONAL_SLINGSHOT), [The Moon's path round the Sun](preset:MOON_AROUND_THE_SUN)
+
+Four scenes of many bodies, each slow to run, since every step works every pull and carries every range: the cannon takes about 0.19 s a step, the Trojan 36 s of processor time for its Jupiter year of 434 steps, 0.07 s a step at first and 0.14 s at the end, measured on 2026-10-07. Each explainer gives the full account; here is what to watch for.
+
+[Newton's cannon](preset:NEWTONS_CANNON). Play it in the plane view, zoomed out to the Earth. Four shots leave the mountain top level. The 3000 m/s shot lands in the window 156.25 ± 0.25 s, holding Kepler's 156.49 s, 467 km round the Earth; the 6000 m/s shot lands at 224.75 ± 0.25 s, 1341 km round, and the scene stops. Select the 7900 m/s shot: 6474.2 km from the Earth's centre, it has fallen 139 km below the mountain's level and still not come down, since the ground curved away beneath it. The 11 200 m/s shot, past the 11 099 m/s of escape, climbs away.
+
+[A Trojan asteroid](preset:TROJAN_ASTEROID). Play it with trails on. Jupiter goes round once. The Trojan at L4 stays 60° ahead of it, at 60.05 ± 0.06° at the end, as far from the Sun as from Jupiter, 778.570 × 10⁹ m each: the equilateral triangle turns as one. The asteroid set 90° ahead slips back to 88.04° and outward by 6 × 10⁹ m.
+
+[A gravitational slingshot](preset:GRAVITATIONAL_SLINGSHOT). Play it. The probe swings round the planet and climbs away; at 70 000 s it moves at 33.9 km/s, at the stop, 140 000 s, at 27.25 km/s. By hand in the planet's frame its speed far away is 19 032 m/s both coming and going; in the scene's frame it came in at 6.04 km/s and leaves at 24.78 km/s. The Laws table reads energy kept throughout: the system's energy, the planet's included, while the probe's own grows.
+
+[The Moon's path round the Sun](preset:MOON_AROUND_THE_SUN). Play it with trails on and zoom to the Earth. At half a month, 1 278 000 s, the Moon sits 370.9 × 10⁶ m from the Earth on the Sun's side; at the stop, a synodic month, it is on the far side again. Zoom out: the Moon's trail and the Earth's lie together on one gently waving curve, every part of it bending toward the Sun.
+
+## 15. The tides: [The two bulges](preset:TIDAL_FIELD_ROUND_THE_EARTH), [Spring and neap tides](preset:SPRING_AND_NEAP_TIDES), [Newton's Sun and Moon](preset:NEWTONS_SUN_TO_MOON), [Tides under an inverse cube](preset:TIDES_IN_AN_INVERSE_CUBE_UNIVERSE), [The Moon at half the distance](preset:TIDES_WITH_THE_MOON_AT_HALF_THE_DISTANCE)
+
+The tide is the Moon's pull at a point of the Earth less its pull at the centre (A5.41). Load *The two bulges*. The view shows the Moon far to the right, 384 400 km along x, and at the origin a marker for the Earth's centre with four 1 kg drops on a ring of 6371.0088 km. Open the Environment panel: the uniform field reads `(-3.3180e-5, 0) m/s²`, the Moon's pull at the centre reversed, and it holds every body but the Moon. The scene is the frame of the Earth's centre, falling toward the Moon. The Earth's own pull is left out of it, so the tide alone moves the drops.
+
+At t = 3600 s, select Drop 0 deg: it moves outward at `0.00406011 ± 1.5e-8 m/s`, so its acceleration has been 0.00406011 / 3600 = 1.1278 × 10⁻⁶ m/s². By hand, 2 G M R / d³ = 2 × 4.9028 × 10¹² × 6 371 008.8 / (3.844 × 10⁸)³ = 1.0999 × 10⁻⁶ m/s², and the next term, 3 G M R² / d⁴ = 2.7 × 10⁻⁸ m/s², makes up the rest (A5.41). Drop 180 deg moves the other way at `0.00386315 m/s`, and Drop 90 deg inward at `0.00197891 ± 1.3e-10 m/s`, G M R / d³ = 5.499 × 10⁻⁷ m/s² for an hour. The marker at the centre stays put, `0 ± 1.5e-8 m/s`; the Moon is given by its G M, so G's range is not in the pull (A5.43). The Laws table reads momentum *changes, as the environment allows*: the uniform field pulls from outside.
+
+At t = 21600 s, the scene stops. The drop under the Moon has moved 263.097 m outward and the far drop 250.333 m, so the ring's diameter along the line has grown by 513.430 m; by hand ½ (1.12781 + 1.0731) × 10⁻⁶ × 21 600² = 513.4 m. Across it has shrunk by 256.466 m. Read the places at full precision: the readings' six digits show 6.37127 × 10⁶ m, which hides the metres. Two bulges and a waist: the tidal field.
+
+Load *Newton's Sun and Moon*. The Sun is at the origin, the Earth 1 au along x, the Moon new between them. The sandbox draws the bodies; the tide readings are printed by `python tools/run_preset.py NEWTONS_SUN_TO_MOON`, which lists the tide from each source and from both (a sandbox panel for them is later work): `tide from the Moon` 0.535156 ± 4.1e-08 m, `tide from the Sun` 0.245743 ± 1.5e-09 m, `tide from both` 0.780899 ± 9.2e-08 m at cos ψ = 1.0000. Each body is given by its G M, so G's range is in none of them (A5.43). By hand, (3/2)(M / M_E) R⁴ / d³ with M_E / M = 81.3006, R = 6 371 008.8 m and d = 384 400 km gives 0.53516 m. Run the one hour. The Evidence drawer sets the engine beside Newton's *Principia*: the Moon's force over the Sun's, 2.1777 against his 4.4815; gravity over the Sun's force, 1.29615 × 10⁷ against his 12 868 200, 0.72 % apart; gravity over the Moon's, 5.95248 × 10⁶ against his 2 871 400, a factor 2.07. Each verdict reads *undecided*: Newton printed exact deductions. His Moon came from the Bristol Channel's tides, which answer the Moon's period more strongly than the Sun's.
+
+Load *Spring and neap tides*: the same three bodies, stepped every half hour for a synodic month, 29.53 days. Its run takes past two minutes, so the month ships precomputed with its seed (`simulation/presets/runs/SPRING_AND_NEAP_TIDES.json`, decision 6); run it in the sandbox to watch it, or read the record's daily rows. Both tides together read 0.780899 m at the start, 0.296337 m at 7 days (cos ψ = 0.0916, near the first quarter), 0.822846 m at 15 days (the Moon 374 219 km away, nearer than at the start), 0.285197 m at 22 days and 0.782106 m at the end. By hand, spring and neap are 0.535156 ± 0.245743 = 0.780899 m and 0.289413 m, their ratio 2.698. The same month stepped every hour reads the same within 8.7 × 10⁻⁵ m at every row, so Richardson's extrapolation estimates the half-hour run's step error at 2.9 × 10⁻⁵ m, an estimate and no bound (A5.6); the ranges, ± 0.00053 m at the end, are the World's declared error, most of it its truncation estimate. The Evidence drawer sets each gauge's S2 over M2 beside the equilibrium constituents' 0.4643 ± 0.0046, its 1 % an estimate of the Sun's perturbation of the Moon's orbit (Honolulu 0.71 of it, Midway 0.38, Eastport 0.34), and each NOAA gauge's mean range beside the Moon's range at its latitude, H cos² φ: Honolulu's mean range is 0.83 of it, Midway's 0.63, Eastport's 20.7 times, at the mouth of the Bay of Fundy, where the sea's own motion and the basin's resonance, left out of the equilibrium tide (A5.42), take over.
+
+Load *Tides under an inverse cube*. The Universe panel shows A5.3 bent to the power 3. The run report gives the Moon's tide 0.0118262 ± 9.5e-10 m and the Sun's 1.39537e-05 m: by hand 2 (M / M_E) R⁵ / d⁴ = 0.01183 m for the Moon. The Sun's tide is 0.00118 of the Moon's, so the month would have no spring and no neap. Every pull is Newton's times 1 m / d, so in the hour the bodies move on straight lines.
+
+Load *The Moon at half the distance*. At the start the Moon's tide is 4.28125 ± 3.3e-07 m, eight times 0.535156, and both together 4.527 m. Run to the end, 4.96 days: at 214 200 s, cos ψ = 0.0002 and both read 4.03526 ± 0.0028 m; at 428 400 s, the full Moon, 4.56423 ± 0.0074 m. Spring over neap is 1.12, where with our Moon it is 2.70.
+
+## 16. The limit: a tumbling asteroid
 
 An elongated asteroid, two lumps joined 100 m apart, drifts past a planet turning end over end. The planet pulls the nearer lump harder than the farther one, so the asteroid's spin changes. Tier 5's bodies are points: none has an orientation, a spin or a moment of inertia, so the sandbox can place two lumps but cannot join them or turn them. `tests/test_tier5_tumbling_asteroid.py` records the limit: it asks for the asteroid's angular velocity and fails, as expected. Rotation and rigid bodies are Tier 6's.
 

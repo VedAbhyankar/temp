@@ -12,7 +12,7 @@ A flat scene. The Car starts at (0, 0) m, moving at (6, 0) m/s, and a Raindrop a
 
 ### Look
 
-At t = 0 s, Seen from the car the drop moves at (−6, −8) m/s, 10 m/s, and is (37.5, 50) m away, 62.5 m.
+At t = 0 s, seen from the car the drop moves at (−6, −8) m/s, 10 m/s, and is (37.5, 50) m away, 62.5 m.
 
 At t = 3 s, the car is at (18, 0) m and the drop at (37.5, 26) m. Seen from the car the drop is at (19.5, 26) m, which is 3.25 × (6, 8): on the same slanting line, coming in.
 

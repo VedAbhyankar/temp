@@ -16,7 +16,7 @@ One argon atom at 300 K in a cylinder 1 µm long; the partition moves at 0.5 m/s
 
 ### Look
 
-At t = 20 µs, Ten turns: work 1.022 ± 0.043 k T ln 2, erasure 0.992 ± 0.029. A single turn's work scatters widely: one molecule's pushes are few and random.
+At t = 20 µs, ten turns: work 1.022 ± 0.043 k T ln 2, erasure 0.992 ± 0.029. A single turn's work scatters widely: one molecule's pushes are few and random.
 
 At t = 200 µs, 100 turns: work 0.982 ± 0.017, erasure 0.998 ± 0.015.
 

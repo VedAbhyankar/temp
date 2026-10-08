@@ -12,7 +12,7 @@ As *A satellite under velocity Verlet*, under *Forward Euler*: stepped every 60 
 
 ### Look
 
-At t = 6000 s, One period of the true orbit. The satellite is 12 251 km from the Earth, its orbit an ellipse grown far beyond the circle. The system's energy, read from the run's own values, has climbed from −27.93 GJ to −18.20 GJ.
+At t = 6000 s, one period of the true orbit. The satellite is 12 251 km from the Earth, its orbit an ellipse grown far beyond the circle. The system's energy, read from the run's own values, has climbed from −27.93 GJ to −18.20 GJ.
 
 At t = 12 000 s, −15.57 GJ. t = 18 000. −13.31 GJ, and the satellite 15 806 km out.
 

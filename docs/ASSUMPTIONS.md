@@ -157,6 +157,9 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A5.27 | 5 | simulation | A scene may stand on a planet, its real pull the background | - |
 | A5.28 | 5 | simulation | A closed form follows a body in a planet's pull, its error bounded | - |
 | A5.30 | 5 | simulation | A planet may turn, when the scene says so | - |
+| A5.41 | 5 | engine | The tide is the difference of two pulls, its leading term bounded | - |
+| A5.42 | 5 | engine | The equilibrium tide: the sea stands level on the tidal potential at every moment | - |
+| A5.43 | 5 | engine | A pull is given by its G M where G M is what is measured | - |
 | A6.1 | 6 | engine | The units of turning | T6.1 |
 | A6.2 | 6 | engine | A shape gives a moment of inertia | T6.2 |
 | A6.3 | 6 | engine | A torque is r cross F | T6.3 |
@@ -200,6 +203,27 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A7.20 | 7 | simulation | The lag's acceleration through the step | - |
 | A7.21 | 7 | simulation | A rigid body moves as one, the limit of a finite speed of sound | - |
 | A7.22 | 7 | simulation | The bounce rows' drag: a smooth sphere the size of the largest, lightest regulation ball | - |
+| A8.1 | 8 | engine | Coulomb's friction at a point | - |
+| A8.2 | 8 | engine | Sticking or sliding, decided by the ranges | - |
+| A8.3 | 8 | engine | Friction's coefficients | - |
+| A8.4 | 8 | engine | A constraint is kept on velocities | - |
+| A8.5 | 8 | engine | An ideal joint does no work | - |
+| A8.6 | 8 | engine | A memory: warm starting | - |
+| A8.7 | 8 | engine | Position correction | - |
+| A8.8 | 8 | engine | The ranges a solve declares, estimated | - |
+| A8.10 | 8 | engine | A constraint's force | - |
+| A8.11 | 8 | engine | The pendulum's period by the AGM | - |
+| A8.12 | 8 | simulation | The rigid model leaves a split open | - |
+| A8.13 | 8 | engine | A rope pulls and cannot push | - |
+| A8.14 | 8 | engine | The revolute block is never singular | - |
+| A8.15 | 8 | simulation | Joints are named, added and removed at any moment | - |
+| A8.16 | 8 | simulation | Surfaces and their pairs | - |
+| A8.17 | 8 | simulation | Friction's work is heat | - |
+| A8.18 | 8 | simulation | A fixed pivot pushes from outside | - |
+| A8.19 | 8 | simulation | A held stretch of the calculator | - |
+| A8.20 | 8 | simulation | The constraints are solved after each step | - |
+| A8.21 | 8 | engine | A joint island's error in Lohner's turned frame, estimated | - |
+| A8.22 | 8 | simulation | The scene's choice of error frame | - |
 | A9.1 | 9 | engine | Hooke's law | - |
 | A9.2 | 9 | engine | A spring has no mass | - |
 | A9.3 | 9 | engine | Damping is linear | - |

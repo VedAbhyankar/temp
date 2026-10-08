@@ -28,7 +28,7 @@ At t = 0.4514 s, the first contact, in the step that ends at 0.4514 s. The plane
 
 At t = 0.9028 s, the first top, in the Events panel, validated. The ball's centre reads 1.10089 ± 0.0044 m, which holds 1.1 m: at e = 1 the 1/r potential gives the height back exactly.
 
-At t = 2.3 s, Three contacts in the tab, at 0.4514, 1.3544 and 2.2578 s, each `kept, as it must` for energy. The Laws table reads energy `kept`; momentum `changes, as the environment allows`.
+At t = 2.3 s, three contacts in the tab, at 0.4514, 1.3544 and 2.2578 s, each `kept, as it must` for energy. The Laws table reads energy `kept`; momentum `changes, as the environment allows`.
 
 ## 2. Restitution below 1: [Each bounce a quarter as high](preset:BALL_BOUNCES_LOWER)
 
@@ -84,7 +84,7 @@ File > New scene > `A plane, 2 axes`. Type a step of 0.0002 s in the time bar; i
 
 Load Tier 7: Three stacked boxes drift. Three 1 kg boxes, 0.4 m by 0.2 m, stand one on another on the floor, with e = 0, stepped every 1 ms. They should rest for good.
 
-At t = 0.001 s, One row for the whole stack, `Box 1 and Box 2 and Box 3 and Floor`, six points, estimated: `several points, solved one after another`. The impulses read `0.0115102`, `0.0129706`, `0.00725613`, `0.00843912`, `0.00355012`, `0.00418746` kg m/s: the second corner of each pair takes more, since the first was solved first, and every one falls short of the weight's impulse for the step, m g dt = 0.00982 N s a box carried.
+At t = 0.001 s, one row for the whole stack, `Box 1 and Box 2 and Box 3 and Floor`, six points, estimated: `several points, solved one after another`. The impulses read `0.0115102`, `0.0129706`, `0.00725613`, `0.00843912`, `0.00355012`, `0.00418746` kg m/s: the second corner of each pair takes more, since the first was solved first, and every one falls short of the weight's impulse for the step, m g dt = 0.00982 N s a box carried.
 
 At t = 0.2 s, the Bodies tab: Box 3's position `(-9.42073943e-5 ± 0.0024, 0.499493655 ± 0.0098) m`: it has sunk 0.506 mm, and its range has grown to ±9.8 mm. Run on past the stop: at step 232, t = 0.232 s, the step refuses, `Box 2's ranges have grown too wide to place its outline`, naming A7.19. Solving each step's contacts afresh, with no memory of the step before, cannot hold a stack at rest: `tests/test_tier7_stacking.py` records it, and Tier 8's warm starting and friction answer it.
 

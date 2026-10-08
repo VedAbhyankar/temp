@@ -16,7 +16,7 @@ One wave bench, "Soap film", with one experiment, "Water film in air": a film of
 
 ### Look
 
-At t = 0 s, Three curves rise from zero together, the blue first and the red last, each to a peak of about 0.08. The blue curve falls to zero at 168 nm, the green at 206 nm and the red at 244 nm.
+At t = 0 s, three curves rise from zero together, the blue first and the red last, each to a peak of about 0.08. The blue curve falls to zero at 168 nm, the green at 206 nm and the red at 244 nm.
 
 At t = 0.002 s, the scene stops. The quarter-wave thicknesses are 83.97979 ± 0.0009, 103.0207 ± 0.001 and 122.0274 ± 0.001 nm. Reflectance at a quarter wave is 0.08069446 ± 6 × 10⁻⁵, 0.07878147 ± 6 × 10⁻⁵ and 0.07761643 ± 6 × 10⁻⁵; at a tenth of it, 0.002143467, 0.002088422 and 0.002055008; at zero thickness 1.8 × 10⁻¹⁴ ± 2 × 10⁻¹⁴, zero. No evidence row stands here: the figures are closed forms with no measurement beside them.
 

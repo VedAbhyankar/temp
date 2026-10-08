@@ -43,6 +43,7 @@ from simulation.datasets.earth_shape import EARTH_SHAPE
 from simulation.datasets.seconds_pendulum import KATER
 from simulation.datasets.third_law import THIRD_LAW
 from simulation.datasets.thermal import THERMAL
+from simulation.datasets.tides import TIDES
 from simulation.datasets.trojans import TROJANS
 from simulation.datasets.transport import TRANSPORT
 from simulation.datasets.sound import ARGON_SOUND, SOUND
@@ -99,6 +100,7 @@ DATASETS = (
     TROJANS,
     BROWNIAN,
     TRANSPORT,
+    TIDES,
 )
 
 

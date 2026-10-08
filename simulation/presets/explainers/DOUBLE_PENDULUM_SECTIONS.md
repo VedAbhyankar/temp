@@ -22,7 +22,7 @@ At t = 10 s, Twins 4.53 × 10⁻⁹ and 3.84 × 10⁻⁴. The chaotic pair grew 
 
 At t = 15 s, the chaotic twins are 0.664 apart, the size of the motion: the horizon. The regular pair: 5.76 × 10⁻⁹.
 
-At t = 20 s, Chaotic twins 16.9 apart: the lower rods have turned different numbers of times. The chaotic section has six marks: (0.680, 8.08), (−0.859, 5.85), (1.015, 2.50), (−0.336, −4.50), (−0.964, −5.12) and (−2.510, −0.24), θ₂ read on its circle (1.015 rad is 13.581 rad less two turns): no curve joins them.
+At t = 20 s, chaotic twins 16.9 apart: the lower rods have turned different numbers of times. The chaotic section has six marks: (0.680, 8.08), (−0.859, 5.85), (1.015, 2.50), (−0.336, −4.50), (−0.964, −5.12) and (−2.510, −0.24), θ₂ read on its circle (1.015 rad is 13.581 rad less two turns): no curve joins them.
 
 At t = 40 s, 15 regular marks, every one within 0.071 rad of θ₂ = 0 and with p₂ between 0.803 and 0.922 kg m²/s, going round the same loop again; the twins 4.65 × 10⁻⁹ apart. 17 chaotic marks spread over the whole circle of θ₂, from −3.01 to 3.14 rad, and over p₂ from −5.12 to 8.08 kg m²/s; the twins 75.3 apart. RK4 keeps H to 9.4 × 10⁻¹⁰ J in the regular run and lets it fall by 3.4 × 10⁻⁴ J in the chaotic one: the step's error, as the twins' separation, grows fastest where the motion is chaotic. Each mark's window lies between 3 × 10⁻¹⁴ s and 1.3 × 10⁻⁸ s. The whole run takes about two minutes.
 

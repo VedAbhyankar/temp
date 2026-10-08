@@ -18,7 +18,7 @@ Zoom out to see the whole circle; show N and the normal part.
 
 At t = 0 s, the Moon is at (3.84399 × 10⁸, 0) m moving at (0, 1023.15) m/s. v²/ρ = 0.00272333 m/s², dv/dt = 0 within 5e-19 m/s². About the Earth, a_r = −rθ̇² = −0.00272333 m/s² and a_θ = 0.
 
-At t = 604800 s, One week on, the Moon is at (−1.4988 × 10⁷, 3.84107 × 10⁸) m, a quarter of a turn and 0.039 rad more. Its acceleration is (0.000106, −0.002721) m/s²: the same size, turned with it.
+At t = 604800 s, one week on, the Moon is at (−1.4988 × 10⁷, 3.84107 × 10⁸) m, a quarter of a turn and 0.039 rad more. Its acceleration is (0.000106, −0.002721) m/s²: the same size, turned with it.
 
 At t = 2361600 s, after one month and 1008.5 s more, the Moon is 1.0318 × 10⁶ m past its start.
 
