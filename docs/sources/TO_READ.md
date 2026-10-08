@@ -129,6 +129,10 @@ entry leaves this list when the passage is read and recorded in the chapter's re
 - W. Kahan, "Further remarks on reducing truncation errors", *Communications of the ACM* 8, no. 1 (1965), 40:
   compensated summation (Interlude A). Tried 2026-10-07: the ACM page (doi 10.1145/363707.363723) answers with a bot
   check; Dekker and Boldo, Graillat and Muller (read) cite it for compensated summation.
+- Interlude A's rework (2026-10-07) cites Knuth's Theorems B and C, Møller 1965, Kahan 1965 and Higham's chap. 2 as
+  above, still at second hand, and states that Python and JavaScript offer no control of the rounding mode without a
+  source read for it (docs/book/dossiers/IA.md, "Untraced"). Ogita, Rump and Oishi, SIAM J. Sci. Comput. 26 (2005),
+  was read and is no longer open.
 - A. Neumaier, "Rundungsfehleranalyse einiger Verfahren zur Summation endlicher Summen", *ZAMM* 54 (1974), 39–51
   (Interlude A). Unread; Rump's "Ultimately Fast Accurate Summation" (2009, read) describes its algorithm and bound.
 - R. Rojas, "Konrad Zuse's legacy: the architecture of the Z1 and Z3", *IEEE Annals of the History of Computing* 19,
@@ -145,8 +149,9 @@ entry leaves this list when the passage is read and recorded in the chapter's re
 
 | Figure | Source | What is missing |
 |---|---|---|
-| Bertozzi's error bars, and his flight times 3.23, 3.08, 2.92, 2.84 and 2.80 × 10⁻⁸ s | W. Bertozzi, *Am. J. Phys.* 32, 551 (1964), the figure of v²/c² against kinetic energy | the bars; the times are from memory and agree with the v²/c² to the printed digits |
-| Frisch and Smith's sea-level count, 408 or 412 an hour, and the summit's height, 1907 m or 1917 m | D. H. Frisch and J. H. Smith, *Am. J. Phys.* 31, 342 (1963) | summaries disagree |
+| Bertozzi's figures | W. Bertozzi, *Am. J. Phys.* 32, 551 (1964) | read 2026-10-07 from a scan of the printed pages (M. Richmond, RIT): Table I's flight times, the timing error of p. 553 and the calorimetry of p. 555 are in `RELATIVITY`; nothing missing |
+| Frisch and Smith's figures | D. H. Frisch and J. H. Smith, *Am. J. Phys.* 31, 342 (1963) | read 2026-10-07 from the printed pages (a scan at physics.gmu.edu): Table I, 563 ± 10 and 408 ± 9 an hour, the 1907 m path, p. 355's backgrounds and ratio, all in `RELATIVITY`; nothing missing |
+| NTS-2's measured clock rate, +442.5 parts in 10¹², with its uncertainty | J. A. Buisson, R. L. Easton and T. B. McCaskill, "Initial results of the NAVSTAR GPS NTS-2 satellite", 9th PTTI Meeting (NASA GSFC, 1978), 177-200, as cited by Ashby (2003) | the paper's own uncertainty; NTRS lists no scan. The figure enters as a statement from Ashby |
 | Kennedy and Thorndike's arm difference and velocity bound | R. J. Kennedy and E. M. Thorndike, *Phys. Rev.* 42, 400 (1932) | the figures |
 | Ives and Stilwell's measured shifts per voltage | H. E. Ives and G. R. Stilwell, *J. Opt. Soc. Am.* 28, 215 (1938), their table | the table |
 | Rogers, McReynolds and Rogers's three β groups | *Phys. Rev.* 57, 379 (1940) | the figures |
