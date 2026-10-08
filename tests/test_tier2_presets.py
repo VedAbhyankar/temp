@@ -38,6 +38,8 @@ import re
 
 import pytest
 
+from simulation.presets.tier0_history import TIER0_HISTORY_PRESETS
+
 from engine.tier0_kinematics_scalar import quantity
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
@@ -57,7 +59,9 @@ from engine.tier2_dynamics.units import KILOGRAM, NEWTON
 from simulation import presets, readings
 from simulation.scene import Scene, ScheduledForce
 
-TIER2 = [preset for preset in presets.ALL if preset.tier == 2]
+TIER2 = [
+    preset for preset in presets.ALL if preset.tier == 2 and preset not in TIER0_HISTORY_PRESETS
+]  # the history presets: tests/test_tier0_history_presets.py
 MS, MS2 = METRE_PER_SECOND, METRE_PER_SECOND_SQUARED
 
 
