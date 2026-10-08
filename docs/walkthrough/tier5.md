@@ -181,7 +181,19 @@ The laws trade places. A potential guarantees energy: the force is a gradient, a
 
 In code: `scene.unregister("uniform field", ball.id)`, `scene.schedule_field("uniform field", decimal("0.5", SECOND), False)`, `scene.set_field_on("uniform field", True)`.
 
-## 14. The tides: [The two bulges](preset:TIDAL_FIELD_ROUND_THE_EARTH), [Spring and neap tides](preset:SPRING_AND_NEAP_TIDES), [Newton's Sun and Moon](preset:NEWTONS_SUN_TO_MOON), [Tides under an inverse cube](preset:TIDES_IN_AN_INVERSE_CUBE_UNIVERSE), [The Moon at half the distance](preset:TIDES_WITH_THE_MOON_AT_HALF_THE_DISTANCE)
+## 14. Thought experiments: [Newton's cannon](preset:NEWTONS_CANNON), [A Trojan asteroid](preset:TROJAN_ASTEROID), [A gravitational slingshot](preset:GRAVITATIONAL_SLINGSHOT), [The Moon's path round the Sun](preset:MOON_AROUND_THE_SUN)
+
+Four scenes of many bodies, each slow to run, since every step works every pull and carries every range: the cannon takes about 0.19 s a step, the Trojan 36 s of processor time for its Jupiter year of 434 steps, 0.07 s a step at first and 0.14 s at the end, measured on 2026-10-07. Each explainer gives the full account; here is what to watch for.
+
+[Newton's cannon](preset:NEWTONS_CANNON). Play it in the plane view, zoomed out to the Earth. Four shots leave the mountain top level. The 3000 m/s shot lands in the window 156.25 ± 0.25 s, holding Kepler's 156.49 s, 467 km round the Earth; the 6000 m/s shot lands at 224.75 ± 0.25 s, 1341 km round, and the scene stops. Select the 7900 m/s shot: 6474.2 km from the Earth's centre, it has fallen 139 km below the mountain's level and still not come down, since the ground curved away beneath it. The 11 200 m/s shot, past the 11 099 m/s of escape, climbs away.
+
+[A Trojan asteroid](preset:TROJAN_ASTEROID). Play it with trails on. Jupiter goes round once. The Trojan at L4 stays 60° ahead of it, at 60.05 ± 0.06° at the end, as far from the Sun as from Jupiter, 778.570 × 10⁹ m each: the equilateral triangle turns as one. The asteroid set 90° ahead slips back to 88.04° and outward by 6 × 10⁹ m.
+
+[A gravitational slingshot](preset:GRAVITATIONAL_SLINGSHOT). Play it. The probe swings round the planet and climbs away; at 70 000 s it moves at 33.9 km/s, at the stop, 140 000 s, at 27.25 km/s. By hand in the planet's frame its speed far away is 19 032 m/s both coming and going; in the scene's frame it came in at 6.04 km/s and leaves at 24.78 km/s. The Laws table reads energy kept throughout: the system's energy, the planet's included, while the probe's own grows.
+
+[The Moon's path round the Sun](preset:MOON_AROUND_THE_SUN). Play it with trails on and zoom to the Earth. At half a month, 1 278 000 s, the Moon sits 370.9 × 10⁶ m from the Earth on the Sun's side; at the stop, a synodic month, it is on the far side again. Zoom out: the Moon's trail and the Earth's lie together on one gently waving curve, every part of it bending toward the Sun.
+
+## 15. The tides: [The two bulges](preset:TIDAL_FIELD_ROUND_THE_EARTH), [Spring and neap tides](preset:SPRING_AND_NEAP_TIDES), [Newton's Sun and Moon](preset:NEWTONS_SUN_TO_MOON), [Tides under an inverse cube](preset:TIDES_IN_AN_INVERSE_CUBE_UNIVERSE), [The Moon at half the distance](preset:TIDES_WITH_THE_MOON_AT_HALF_THE_DISTANCE)
 
 The tide is the Moon's pull at a point of the Earth less its pull at the centre (A5.41). Load *The two bulges*. The view shows the Moon far to the right, 384 400 km along x, and at the origin a marker for the Earth's centre with four 1 kg drops on a ring of 6371.0088 km. Open the Environment panel: the uniform field reads `(-3.3180e-5, 0) m/s²`, the Moon's pull at the centre reversed, and it holds every body but the Moon. The scene is the frame of the Earth's centre, falling toward the Moon. The Earth's own pull is left out of it, so the tide alone moves the drops.
 
@@ -197,7 +209,7 @@ Load *Tides under an inverse cube*. The Universe panel shows A5.3 bent to the po
 
 Load *The Moon at half the distance*. At the start the Moon's tide is 4.28125 ± 3.3e-07 m, eight times 0.535156, and both together 4.527 m. Run to the end, 4.96 days: at 214 200 s, cos ψ = 0.0002 and both read 4.03526 ± 0.0028 m; at 428 400 s, the full Moon, 4.56423 ± 0.0074 m. Spring over neap is 1.12, where with our Moon it is 2.70.
 
-## 15. The limit: a tumbling asteroid
+## 16. The limit: a tumbling asteroid
 
 An elongated asteroid, two lumps joined 100 m apart, drifts past a planet turning end over end. The planet pulls the nearer lump harder than the farther one, so the asteroid's spin changes. Tier 5's bodies are points: none has an orientation, a spin or a moment of inertia, so the sandbox can place two lumps but cannot join them or turn them. `tests/test_tier5_tumbling_asteroid.py` records the limit: it asks for the asteroid's angular velocity and fails, as expected. Rotation and rigid bodies are Tier 6's.
 
