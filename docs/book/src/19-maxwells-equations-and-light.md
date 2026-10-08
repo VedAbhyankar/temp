@@ -308,7 +308,7 @@ A soft rod shows the bound at a scale one can watch. Take a rod of 5 kg and 5 m 
 | 1.0 | 0.000387 ± 1.3 × 10⁻⁶ m, at 0.0126 m/s | 0.001 m |
 | 1.1 | 0.00248 ± 3.2 × 10⁻⁶ m | 0.0011 m |
 
-The gap at 0.9 s is 0.000896 m, inside the bound. At 0.5 s the 25th mass moves at 0.0123 m/s, and the system's momentum, 0.01 kg m/s for the two rods, is kept throughout. The figure is `long_rod` in `tools/book_figures/ch19.py`, the same preset at 10 ms.
+The gap at 0.9 s is 0.000896 m, inside the bound. At 0.5 s the 25th mass moves at 0.0123 m/s, and the system's momentum, 0.01 kg m/s for the two rods with no push from outside, agrees with its start throughout: the run reads 0.01 kg m/s at each time it is read, in a range that the outward rounding widens to ± 5.4 × 10⁻⁴ kg m/s at 0.5 s and ± 0.0018 kg m/s at 1.1 s. The figure is `long_rod` in `tools/book_figures/ch19.py`, the same preset at 10 ms.
 :::
 
 ::: figure long-rod
