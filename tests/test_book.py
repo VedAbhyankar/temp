@@ -592,11 +592,15 @@ def contact_cases(rng):
         )
     cases.append({"kind": "impulse", "u": spec(-2.0, (1, -1, 0)), "k": spec(1.0, (0, 0, -1)),
                   "e": spec(1.2, (0, 0, 0))})  # e above 1 (A7.6)  # fmt: skip
-    for _ in range(60):
+    for index in range(60):
         theta = rng.uniform(-3, 3)
         static = rng.random() < 0.5
+        # the reaction λ (A4.3) runs over 0, 1 and 2, the ends of its range included; a static
+        # body takes 1, as the engine's _points gives it
+        reaction = 1.0 if static else (0.0, 0.5, 1.0, 1.5, 2.0)[index % 5]
         case = {
-            "kind": "contact", "e": spec(rng.choice([0.0, 0.5, 1.0]), (0, 0, 0)),
+            "kind": "contact", "reaction": reaction,
+            "e": spec(rng.choice([0.0, 0.5, 1.0]), (0, 0, 0)),
             "n": [spec(math.cos(theta), (0, 0, 0)), spec(math.sin(theta), (0, 0, 0))],
             "a": None if static else moving_body(rng), "b": moving_body(rng),
             "disc": rng.random() < 0.2,
@@ -816,8 +820,11 @@ def engine_contact_answer(case):
     normal = port_vector(case["n"])
     rn_a = port_vector(case["ra"]).cross(normal)
     rn_b = impulse.lever_arm(b, port_vector(case["rb"]), normal)
-    point = SimpleNamespace(a="a", b="b", normal=normal, rn_a=rn_a, rn_b=rn_b)
-    k = impulse.inverse_effective_mass(a, b, rn_a, rn_b)
+    # since 9071f2d the engine's _points gives each contact its reaction λ (A4.3), 1 for a static
+    # body; the case carries it, and apply_impulse and inverse_effective_mass read it
+    reaction = case["reaction"]
+    point = SimpleNamespace(a="a", b="b", normal=normal, rn_a=rn_a, rn_b=rn_b, reaction=reaction)
+    k = impulse.inverse_effective_mass(a, b, rn_a, rn_b, reaction)
     state = {"b": [port_vector(case["vb"]), port_quantity(case["wb"]), impulse.inverse_mass(b),
                    impulse.inverse_inertia(b)]}  # fmt: skip
     if case["a"] is not None:
