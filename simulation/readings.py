@@ -1801,6 +1801,55 @@ def pair_restitution_rows(scene):
     ]
 
 
+def constraint_settings(scene):
+    """Tier 8's settings as plain data, for the sandbox's controls (A8.6, A8.7, A8.15, A8.16,
+    A8.20): the solver, its memory and passes, the position correction with its fraction and
+    slop, each body's surface, each pair of surfaces' coefficients (with where each came from),
+    each joint."""
+    kind, fraction, slop = scene.position_correction
+
+    def names(object_id):
+        return None if object_id is None else scene.get_object(object_id).name
+
+    table = [
+        {
+            "surfaces": [first, second],
+            "static": figure(pair.static.value),
+            "kinetic": figure(pair.kinetic.value),
+            "static_origin": pair.static.origin,
+            "kinetic_origin": pair.kinetic.origin,
+        }
+        for first, second, pair in scene.friction_table()
+    ]
+    surfaces = {
+        obj.id: scene.surface(obj.id)
+        for obj in scene.objects()
+        if obj.shape is not None or obj.static
+    }
+    known = {s for s in surfaces.values() if s} | {s for row in table for s in row["surfaces"]}
+    return {
+        "solver": scene.solver,
+        "warm_starting": scene.warm_starting,
+        "iterations": scene.iterations,
+        "correction": kind,
+        "fraction": figure(fraction),
+        "slop": figure(slop),
+        "bodies": [{"id": i, "name": names(i), "surface": s} for i, s in surfaces.items()],
+        "surface_names": sorted(known),
+        "friction": table,
+        "joints": [
+            {
+                "name": name,
+                "kind": joint.kind,
+                "first": names(joint.first_id),
+                "second": names(joint.second_id),
+                "length": None if joint.length is None else figure(joint.length),
+            }
+            for name, joint in scene.joints().items()
+        ],
+    }
+
+
 # --- measured data beside the theories (A0.40) --------------------------------------------
 
 

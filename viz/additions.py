@@ -24,6 +24,7 @@ from simulation import inputs, readings
 from viz.constraint_views import ConstraintOverlay, ConstraintsPanel
 from viz.charge_overlay import ChargeOverlay
 from viz.charge_panel import ChargePanel
+from viz.constraints_panel import ConstraintsSection
 from viz.contact_overlay import ContactOverlay
 from viz.frame_panel import FramePanel
 from viz.gas_overlay import GasOverlay
@@ -60,6 +61,13 @@ def install(window):
         and any(body.get("mass") is not None for body in snapshot["objects"]),
         read=lambda scene, snapshot, page: page.refresh(snapshot),
     )  # fmt: skip
+    window.constraints_section = window.add_environment_section(
+        ConstraintsSection(window),
+        shown=lambda snapshot: snapshot["axes"] == 2,
+        read=lambda scene, snapshot, section: section.refresh(
+            snapshot, readings.constraint_settings(scene)
+        ),
+    )  # Tier 8: rigid bodies, their surfaces and joints, are a plane's (A6.9)
     window.gas_panel = window.add_readings_page(
         "gas", "Gas", GasPanel(*_gas_calls(window)),
         "Each gas's temperature, pressure, speeds and proven share (Tier 12)",
