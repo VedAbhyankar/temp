@@ -29,6 +29,7 @@ from simulation.datasets.induction import INDUCTION
 from simulation.datasets.ising import ISING
 from simulation.datasets.light_speed import LIGHT_SPEED, LIGHT_SPEED_APPARATUS
 from simulation.datasets.miller_kusch import MILLER_KUSCH
+from simulation.datasets.neptune import NEPTUNE
 from simulation.datasets.optics import OPTICS
 from simulation.datasets.moon_gravity import LUNAR_GRAVITY
 from simulation.datasets.moon_test import NEWTON_MOON
@@ -105,6 +106,7 @@ DATASETS = (
     PREDICTIONS,
     CAVENDISH,
     MERCURY,
+    NEPTUNE,
     TIDES,
 )
 
