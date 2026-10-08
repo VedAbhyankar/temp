@@ -57,6 +57,7 @@ from engine.tier12_thermodynamics.statistical_assumptions import (
 )
 from engine.tier11c_fields_that_move.assumptions import ASSUMPTIONS as TIER11C_ENGINE
 from simulation.gas_assumptions import TIER12_GAS_ASSUMPTIONS as TIER12_GAS_SIMULATION
+from simulation import prescribed
 from simulation.assumptions import ASSUMPTIONS as TIER0_SIMULATION
 from simulation.assumptions import TIER1_ASSUMPTIONS as TIER1_SIMULATION
 from simulation.assumptions import TIER2_ASSUMPTIONS as TIER2_SIMULATION
@@ -103,16 +104,18 @@ AXIS_NAMES = ("x", "y", "z")  # along, up, across (A1.10)
 RESTARTS = ("v", "collision", "contact")  # A4.11, A7.15: velocities set in an instant
 
 
-def figure(value):
+def figure(value, norm=None):
     """A quantity as plain data, {"value", "radius", "unit"}; a vector as
     {"unit", "axes", "components": [{"value", "radius"}, ...], "magnitude"}:
-    every component with its own range, and the length with its own (A1.18)."""
+    every component with its own range, and the length with its own (A1.18).
+    norm: the scene's norm the length is read by (A1.26); None is Euclid's."""
     if isinstance(value, Vector):
+        size = value.magnitude() if norm is None else norm.length(value)  # A1.26, as bent
         return {
             "unit": str(value.dimension),
             "axes": value.axes,
             "components": [{"value": c.value, "radius": c.radius} for c in value],
-            "magnitude": figure(value.magnitude()),
+            "magnitude": figure(size),
         }
     return {"value": value.value, "radius": value.radius, "unit": str(value.dimension)}
 
@@ -248,20 +251,27 @@ def snapshot(scene):
     radius if it has one; the scene carries its field, how its bodies collide,
     the integrator its bodies with a mass are stepped by, whether they pull one
     another, and the whole system's momentum and energy (system())."""
-    objects = []
+    objects, norm = [], scene.norm  # A1.26: every vector's length by the universe's norm
     for obj in scene.objects():
         reading = scene.reading(obj.id)
         telemetry = TELEMETRY.read(obj.particle)
+        if scene.universe.is_bent("A1.26") and isinstance(obj.particle.v, Vector):
+            # A1.26 bent: the speed and ½ m |v|² by the universe's norm; the engine's are Euclid's
+            telemetry["speed"] = norm.length(obj.particle.v)
+            if "kinetic energy" in telemetry:
+                telemetry["kinetic energy"] = energies.kinetic(
+                    obj.mass, obj.particle.v, scene.rule("A2.2"), norm
+                )
         body = {}
         if obj.mass is not None:
             weight = scene.weight(obj.id)
             body = {
                 "mass": figure(obj.mass),
-                "forces": {name: figure(f) for name, f in scene.forces(obj.id).items()},
-                "weight": None if weight is None else figure(weight),
-                "net_force": figure(scene.net_force(obj.id)),
+                "forces": {name: figure(f, norm) for name, f in scene.forces(obj.id).items()},
+                "weight": None if weight is None else figure(weight, norm),
+                "net_force": figure(scene.net_force(obj.id), norm),
                 "pulls": {
-                    scene.get_object(other).name: figure(pull)
+                    scene.get_object(other).name: figure(pull, norm)
                     for other, pull in scene.pulls(obj.id).items()
                 },
                 "undefined_pulls": {
@@ -270,7 +280,9 @@ def snapshot(scene):
                 },
                 "energy": energy(scene, obj.id),
                 "pulled": scene.pulled(obj.id),  # a charge's or a pull's: energy is the system's
-                "momentum": figure(momenta.of(obj.mass, reading.v, scene.rule("A2.2"))),  # A2.2
+                "momentum": figure(
+                    momenta.of(obj.mass, reading.v, scene.rule("A2.2")), norm
+                ),  # A2.2; A1.26: its length by the universe's norm
                 "turning_left_out": _figure_or_none(scene.turning_left_out(obj.id)),  # A5.27
             }
             if obj.radius is not None:
@@ -287,18 +299,18 @@ def snapshot(scene):
                 "id": obj.id,
                 "name": obj.name,
                 "color": obj.color,
-                "x": figure(reading.x),
-                "v": figure(reading.v),
-                "a": figure(reading.a),
-                "calculator_x": _figure_or_none(reading.calculator_x),
-                "calculator_v": _figure_or_none(reading.calculator_v),
+                "x": figure(reading.x, norm),
+                "v": figure(reading.v, norm),
+                "a": figure(reading.a, norm),
+                "calculator_x": _figure_or_none(reading.calculator_x, norm),
+                "calculator_v": _figure_or_none(reading.calculator_v, norm),
                 "agrees": scene.agrees_with_calculator(obj.id),
-                "telemetry": {name: figure(value) for name, value in telemetry.items()},
+                "telemetry": {name: figure(value, norm) for name, value in telemetry.items()},
             }
         )
     return {
         "axes": scene.axes,
-        "gravity": None if scene.gravity is None else figure(scene.gravity),
+        "gravity": None if scene.gravity is None else figure(scene.gravity, norm),
         "planet": scene.planet,
         "collision_kind": scene.collision_kind,
         "gases": gas_readings.drawing(scene),  # Tier 12: each gas's box and discs, to draw
@@ -309,7 +321,7 @@ def snapshot(scene):
         "pair_restitutions": pair_restitution_rows(scene),
         "contacts_now": contact_rows(scene, at=scene.time),
         "contact_count": len(scene.contacts()),
-        "total_momentum": _figure_or_none(scene.total_momentum()),
+        "total_momentum": _figure_or_none(scene.total_momentum(), norm),
         "integrator": scene.integrator,
         "gravitation": scene.gravitation,
         "system": system(scene),
@@ -326,6 +338,7 @@ def snapshot(scene):
         "stop": stop_label(scene),
         "stopped": scene.stopped,
         "objects": objects,
+        "paths": prescribed.rows(scene, figure),  # A1.25: each prescribed path, split
         "events": event_rows(scene),
     }
 
@@ -532,10 +545,10 @@ def relative(scene, of, seen_from):
     return {
         "of": of,
         "seen_from": seen_from,
-        "velocity": figure(velocity),
-        "speed": figure(velocity.magnitude()),
-        "position": figure(position),
-        "distance": figure(position.magnitude()),
+        "velocity": figure(velocity, scene.norm),
+        "speed": figure(scene.norm.length(velocity)),  # A1.26: by the universe's norm
+        "position": figure(position, scene.norm),
+        "distance": figure(scene.metric.length(position)),  # A1.3: a distance is the metric's
     }
 
 
@@ -777,7 +790,7 @@ def energy(scene, object_id):
     if obj.mass is None:
         return None
     reading = scene.reading(object_id)
-    kinetic = energies.kinetic(obj.mass, reading.v, scene.rule("A2.2"))  # A2.2, as bent
+    kinetic = energies.kinetic(obj.mass, reading.v, scene.rule("A2.2"), scene.norm)  # A2.2, A1.26
     potential = scene.field_potential(object_id, reading.x)  # A3.8, A5.27
     mechanical = kinetic if potential is None else kinetic + potential
     if scene.pulled(object_id):  # A5.10: the pairs' energy is the system's, read by system()
@@ -832,7 +845,7 @@ def energy_history(scene, object_id):
     for i, time in enumerate(trace.time):
         x = _recorded(trace, "x", METRE, i)
         v = _recorded(trace, "v", METRE_PER_SECOND, i)
-        kinetic = energies.kinetic(obj.mass, v, scene.rule("A2.2"))  # A2.2, as bent
+        kinetic = energies.kinetic(obj.mass, v, scene.rule("A2.2"), scene.norm)  # A2.2, A1.26
         potential = scene.field_potential(object_id, x)  # A3.8, A5.27
         mechanical = kinetic if potential is None else kinetic + potential
         rows.append(
@@ -893,8 +906,9 @@ def work_done(scene, object_id):
             done = energies.work(phase.weight, displacement)
             by_weight = done if by_weight is None else by_weight + done
         start = end + 1
-    before = energies.kinetic(obj.mass, _recorded(trace, "v", METRE_PER_SECOND, samples[0]), signs)
-    after = energies.kinetic(obj.mass, _recorded(trace, "v", METRE_PER_SECOND, samples[-1]), signs)
+    norm = scene.norm  # A1.26: K by the universe's norm, so a bent norm parts K from the work
+    first, last = (_recorded(trace, "v", METRE_PER_SECOND, i) for i in (samples[0], samples[-1]))
+    before, after = (energies.kinetic(obj.mass, w, signs, norm) for w in (first, last))
     change = after - before
     total = None
     for done in list(by_force.values()) + ([] if by_weight is None else [by_weight]):
@@ -914,8 +928,8 @@ def work_done(scene, object_id):
 # --- momentum and collisions (Tier 4) ---------------------------------------------------
 
 
-def _figure_or_none(value):
-    return None if value is None else figure(value)
+def _figure_or_none(value, norm=None):
+    return None if value is None else figure(value, norm)  # A1.26: the length by `norm`
 
 
 def collision_rows(scene):
@@ -968,7 +982,7 @@ def _system_energies(scene, masses, positions, velocities):
     scene's metric (A5.10, A5.15)."""
     kinetic = None
     for mass, v in zip(masses, velocities):
-        k = energies.kinetic(mass, v, scene.rule("A2.2"))  # A2.2, as the universe has it
+        k = energies.kinetic(mass, v, scene.rule("A2.2"), scene.norm)  # A2.2, A1.26, as bent
         kinetic = k if kinetic is None else kinetic + k
     if not (scene.acting_fields() or scene.springs() or scene.contact_springs() or scene.charges()):
         return kinetic, None, kinetic  # A9.18, A11.3: springs and charges hold energy too

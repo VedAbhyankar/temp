@@ -102,6 +102,15 @@ def rows(scene):
                 (m1, m2), relative = (o.mass.value for o in bodies), math.dist(
                     *(_floats(o.particle.v) for o in bodies)
                 )
+                if min(m1, m2) < 0.0:  # A2.2 bent: no circular orbit about a negative mass
+                    measure += (
+                        "; the widening of a circular orbit by a retarded pull (A11.51) has no "
+                        "value here: a negative mass keeps no body on a circle (A2.2)"
+                    )
+                    found.append(
+                        _row(scene, f"gravitation ({name})", "A5.1", bodies, measure, True)
+                    )
+                    continue
                 spread = 8.0 * math.pi * m1 * m2 * relative / ((m1 + m2) ** 2 * c)
                 measure += (
                     f"; a pull toward the other's retarded place, a what if (A11.51), would "

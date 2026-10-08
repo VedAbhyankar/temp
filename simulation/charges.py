@@ -13,6 +13,7 @@ Derivation: docs/tier_notes/tier11a.md, "The step that turns a velocity".
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
     METRE,
+    Dimension,
     IndeterminateError,
     Quantity,
     require,
@@ -36,6 +37,7 @@ from simulation import universe
 
 ORDER = 2  # Boris is second order: the shadow's difference times 4/3 estimates the error (A5.6)
 FAST = 0.01  # a charge's beta past which the Newtonian bound is flagged (A11.14)
+VISCOSITY = Dimension(mass=1, length=-1, time=-1)  # pascal seconds
 
 
 class ChargeError(ValueError):
@@ -80,6 +82,7 @@ class Charges:
         self.between = False  # the charges' slow-speed magnetic fields on one another (A11.13)
         self.along = 0.0  # the share of a magnetic force along v: A11.6's bend, 0 in ours
         self.leaks = {}  # object id -> rate, 1/s, where A11.1 is bent (A11.18)
+        self.drags = {}  # object id -> Stokes's coefficient zeta, kg/s (A11.88)
         self.main = self.shadow = None
         self.order = []
         self.log = []  # (time, object id, electric force, magnetic force, magnetic power)
@@ -99,6 +102,7 @@ class Charges:
             self.charges.pop(object_id, None)
             self.start.pop(object_id, None)
             self.leaks.pop(object_id, None)
+            self.drags.pop(object_id, None)  # A11.88: the drag belongs to a charged drop
         else:
             require(charge, COULOMB, "a charge")  # A11.1
             if scene.get_object(object_id).mass is None:  # A11.1: a charge moves by a force
@@ -106,6 +110,38 @@ class Charges:
             self.charges[object_id] = charge
             if scene.time.upper == 0.0:
                 self.start[object_id] = charge
+        self.changed()
+
+    def set_stokes_drag(self, object_id, radius, viscosity, slip):
+        """A11.88: Stokes's drag on a charged drop, zeta = 6 pi eta a / (1 + slip); None ends it.
+
+        slip: Cunningham's term A l / a, the drop's slip through a gas whose mean free path l is
+            not small beside its radius a; zero is Stokes's own law
+        """
+        if radius is None:
+            self.drags.pop(object_id, None)
+            self.changed()
+            return
+        if object_id not in self.charges:  # A11.88: a drop is stepped with the charges
+            raise ValueError("a drag acts on a charged drop: set its charge first (zero allowed)")
+        require(radius, METRE, "a drop's radius")
+        require(viscosity, VISCOSITY, "a viscosity")
+        require(slip, DIMENSIONLESS, "Cunningham's slip term")
+        if radius.lower <= 0.0 or viscosity.lower <= 0.0:  # A11.88: a drop in a viscous gas
+            raise ValueError("a drop's radius and the gas's viscosity are above zero (A11.88)")
+        if slip.lower < 0.0:  # A11.88: slip lowers the drag, so its term is zero or more
+            raise ValueError(f"Cunningham's slip term is zero or more, not {slip} (A11.88)")
+        self.drags[object_id] = 6.0 * PI * viscosity * radius / (1.0 + slip)  # A11.88
+        self.changed()
+
+    def share(self, scene, first, second):
+        """A11.89: two equal conducting balls that touch take half their total charge each."""
+        if first not in self.charges or second not in self.charges:  # A11.89: two charged balls
+            raise ValueError("both balls carry a charge to share; zero is a charge (A11.89)")
+        half = 0.5 * (self.charges[first] + self.charges[second])  # A11.89, A11.1: total kept
+        self.charges[first] = self.charges[second] = half
+        if scene.time.upper == 0.0:
+            self.start[first] = self.start[second] = half
         self.changed()
 
     def add_source(self, name, source, table):
@@ -125,7 +161,7 @@ class Charges:
         self.main = self.shadow = None
 
     def removed(self, object_id):
-        for table in (self.charges, self.start, self.leaks):
+        for table in (self.charges, self.start, self.leaks, self.drags):
             table.pop(object_id, None)
         self.changed()
 
@@ -235,8 +271,15 @@ class Charges:
 
     # --- the step -----------------------------------------------------------------------
 
-    def _turn(self, v, q, m, push, b, dt):
-        """Boris: a half kick by `push`, the turn about B, a half kick (A11.12)."""
+    def _turn(self, v, q, m, push, b, dt, zeta=None):
+        """Boris: a half kick by `push`, the turn about B, a half kick (A11.12). A drop with a
+        drag relaxes to its terminal velocity exactly (A11.88):
+
+            v(t + dt) = push / zeta + (v - push / zeta) exp(-zeta dt / m)
+        """
+        if zeta is not None:  # A11.88: no turn, so the relaxation is the step's exact answer
+            terminal = push * (1.0 / zeta)
+            return terminal + (v - terminal) * functions.exp(-zeta * dt / m)
         kick = push * (0.5 * dt / m)
         before = v + kick
         if q.value == 0.0:
@@ -249,12 +292,21 @@ class Charges:
     def _halves(self, scene, places, velocities, dt, time):
         """Each body's velocity half a step of `dt` on from `velocities`, the fields read at
         `time` (A11.12)."""
-        pushes = self.forces(scene, places, velocities, time)
-        return {
-            k: self._turn(velocities[k], self.charges[k], scene.get_object(k).mass,
-                          pushes[k][0] + pushes[k][2], pushes[k][1], 0.5 * dt)
-            for k in places
-        }  # fmt: skip
+        pushes, found = self.forces(scene, places, velocities, time), {}
+        for k in places:
+            zeta = self.drags.get(k)
+            if zeta is not None and dt.value < 0.0:  # A11.88: step() runs a drop forward
+                continue
+            found[k] = self._turn(
+                velocities[k],
+                self.charges[k],
+                scene.get_object(k).mass,
+                pushes[k][0] + pushes[k][2],
+                pushes[k][1],
+                0.5 * dt,
+                zeta,
+            )
+        return found
 
     def _advance(self, scene, state, dt, time):
         """One leapfrog step from `time`: drift by the half-step velocity, then turn and kick with
@@ -264,7 +316,7 @@ class Charges:
         pushes = self.forces(scene, moved, halves, time + dt)
         turned = {
             k: self._turn(halves[k], self.charges[k], scene.get_object(k).mass,
-                          pushes[k][0] + pushes[k][2], pushes[k][1], dt)
+                          pushes[k][0] + pushes[k][2], pushes[k][1], dt, self.drags.get(k))
             for k in moved
         }  # fmt: skip
         return (moved, turned), pushes
@@ -283,6 +335,10 @@ class Charges:
         )
 
     def _refuse(self, scene, bodies):
+        fields = self.magnetic or self.between or self.changing
+        if self.drags and fields:  # A11.88: Boris's turn has no drag
+            raise ChargeError("a drop with Stokes's drag is stepped where no magnetic field acts "
+                              "(A11.88)")  # fmt: skip
         for obj in bodies:
             if scene._oscillation.holds(obj.id):  # A11.15: one stepper holds a body
                 raise ChargeError(f"{obj.name} has a charge and a spring: one stepper holds it")
@@ -302,13 +358,23 @@ class Charges:
             self._begin(scene, bodies)
         dt = scene.step_size
         t0 = scene.time
+        before = self.main[1]
         (places, halves), pushes = self._advance(scene, self.main, dt, t0)
         shadow, _ = self._advance(scene, self.shadow, 0.5 * dt, t0)
-        shadow, _ = self._advance(scene, _nominal_state(shadow), 0.5 * dt, t0 + 0.5 * dt)
+        midway = shadow[1]
+        shadow, shadow_pushes = self._advance(
+            scene, _nominal_state(shadow), 0.5 * dt, t0 + 0.5 * dt
+        )
         self.main, self.shadow = (_nominal(places), _nominal(halves)), _nominal_state(shadow)
         now = t0 + dt
         late = self._halves(scene, places, halves, -dt, now)  # the velocity at the step's end
         early = self._halves(scene, shadow[0], shadow[1], -0.5 * dt, now)
+        for k, zeta in self.drags.items():  # A11.88: run forward, since back the drag explodes
+            if k in places:
+                m = scene.get_object(k).mass
+                push, back = pushes[k][0] + pushes[k][2], shadow_pushes[k][0] + shadow_pushes[k][2]
+                late[k] = self._turn(before[k], self.charges[k], m, push, None, 0.5 * dt, zeta)
+                early[k] = self._turn(midway[k], self.charges[k], m, back, None, 0.25 * dt, zeta)
         factor = 2**ORDER / (2**ORDER - 1.0)
         for obj in bodies:
             k = obj.id
@@ -335,6 +401,8 @@ class Charges:
         velocities = {k: scene.get_object(k).particle.v for k in self.charges}
         e, b, other = self.forces(scene, places, velocities)[obj.id]
         q = self.charges[obj.id]
+        if obj.id in self.drags:  # A11.88: Stokes's drag, -zeta v
+            other = other - self.drags[obj.id] * velocities[obj.id]
         return (e + q * lorentz.magnetic_part(velocities[obj.id], b) + other) * (1.0 / obj.mass)
 
     # --- energy and the laws ------------------------------------------------------------
@@ -362,6 +430,8 @@ class Charges:
         if self.changing:  # A11.17, A11.25: an induced field's work comes from what ramps it
             name = next(iter(self.changing))
             found["energy"] = f"the induced field of {name!r} does work, paid by what ramps it"
+        if self.drags:  # A11.88: the drag turns the drop's energy into the gas's heat
+            found["energy"] = "Stokes's drag turns a drop's energy into the gas's heat"
         outside = list(self.electric) + list(self.magnetic) + list(self.changing)
         if outside:  # A11.17: a fixed source pushes from outside the bodies
             found["momentum"] = f"the source {outside[0]!r} pushes from outside the bodies"

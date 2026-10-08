@@ -349,6 +349,48 @@ TIER1_ASSUMPTIONS = (
         [f"{_READINGS}.relative"],
         [f"{_PLANE}test_a_boat_seen_from_a_float_drifting_with_the_current_moves_straight_across"],
     ),
+    Assumption(
+        "A1.25",
+        "A prescribed path is read at the scene's clock",
+        "A body on a prescribed path is placed by the engine's closed form at the scene's time; "
+        "no integrator steps it, so it carries no declared error, and the readings split its "
+        "acceleration along T and N and about its pole, in a scene of two or three axes.",
+        ["simulation.prescribed.PrescribedMixin.add_path", "simulation.prescribed.rows"],
+        [
+            "tests/test_simulation_paths.py::test_a_path_is_read_at_the_scenes_clock_and_split",
+            "tests/test_simulation_paths.py::test_a_path_needs_a_plane_or_a_solid_scene_of_its"
+            "_own_axes",
+        ],
+    ),
+    Assumption(
+        "A1.26",
+        "A vector's length is Euclid's norm",
+        "Every length the scene reads of a vector, a speed, a force's size, the kinetic energy "
+        "½ m |v|², is Euclid's, √(v · v): the norm that comes from the dot product, and the one "
+        "a rotation leaves unchanged. Distances between places are A1.3's metric, a rule of "
+        "its own. A bend may change the norm to manhattan or chebyshev (the max norm), at any "
+        "moment (A0.43); the dot product and the cross product, and with them every force, "
+        "every motion and the bound on a planet's turning left out, stay Euclid's, so the "
+        "work F · v dt no longer adds up to the kinetic energy and energy is withdrawn where a "
+        "velocity turns. Rigid and static bodies, charges, Einstein's mechanics and the "
+        "systems read their speeds by Euclid's norm alone, and refuse a bent one.",
+        [
+            f"{_SCENE}.set_norm",
+            f"{_SCENE}._norm_refuses",
+            "simulation.bends._norm_admits",
+            "simulation.bends._norm_withholds",
+            f"{_READINGS}.figure",
+            f"{_READINGS}.snapshot",
+            "engine.tier3_energy.energy.kinetic",
+        ],
+        [
+            "tests/test_simulation_norm.py::test_the_norm_is_a_scene_choice_apart_from_the_metric",
+            "tests/test_simulation_norm.py::test_a_turning_body_keeps_its_euclidean_speed_and"
+            "_changes_its_manhattan_speed",
+            "tests/test_simulation_norm.py::test_a_bent_norm_is_refused_where_a_part_reads"
+            "_euclids_alone",
+        ],
+    ),
 )
 
 _DYNAMICS = "tests/test_simulation_dynamics.py::"
@@ -827,6 +869,23 @@ TIER6_ASSUMPTIONS = (
             "_are_counted",
             f"{_TURN}test_a_turning_force_left_out_of_the_count_fails_the_step",
         ],
+    ),
+    Assumption(
+        "A6.21",
+        "A body turning in three axes is a system on the scene's clock",
+        "Tier 6 re-opened: a scene may hold bodies turning in three axes about centres that "
+        "stay put, each stepped in sub-steps of its own to the scene's time and reset with the "
+        "scene. Point masses on circular orbits about its centre turn it by their gradient "
+        "(A6.19). A free body is checked after every step: its angular momentum in space and its "
+        "energy must agree with their start, or the step fails. Each is watched for a flip, a "
+        "tumble, a swing or the turning of its pole.",
+        [f"{_SCENE}.add_body_in_space", "simulation.bodies_in_space.BodyInSpace",
+         "simulation.bodies_in_space.BodyInSpace.advance_to",
+         "simulation.bodies_in_space.BodyInSpace.check",
+         "simulation.bodies_in_space.BodyInSpace.reset",
+         "simulation.bodies_in_space.Orbiter"],  # fmt: skip
+        ["tests/test_tier6_space.py::test_the_racket_preset_flips_at_the_calculators_half_period"
+         "_and_keeps_its_angular_momentum"],  # fmt: skip
     ),
 )
 
@@ -1329,6 +1388,44 @@ TIER11A_ASSUMPTIONS = (
             f"{_CHARGED}test_a_magnetic_force_along_v_does_work_and_is_flagged",
             "tests/test_tier11a_bends.py::test_a_leak_and_a_pole_are_refused_in_our_universe_and_"
             "allowed_in_one_that_bends_them",
+        ],
+    ),
+    Assumption(
+        "A11.88",
+        "A drop in a gas feels Stokes's drag with Cunningham's slip",
+        "A charged drop of radius a moving slowly through a gas of viscosity eta feels "
+        "-6 pi eta a v / (1 + A l / a): Stokes's law, which holds where the drop's Reynolds "
+        "number is small, with Cunningham's slip term A l / a for a mean free path l not small "
+        "beside a (Millikan 1913 measured A = 0.874). Within a step the push is constant, so the "
+        "drop relaxes to its terminal velocity exactly, by exp(-zeta dt / m); the step's "
+        "velocity at its end is run forward. The slip term is zero or more; a drop with a drag "
+        "is refused where a magnetic field acts, since Boris's turn has no drag; the drag "
+        "withholds energy, turned into the gas's heat.",
+        [
+            f"{_SCENE}.set_stokes_drag",
+            f"{_CHARGES}.set_stokes_drag",
+            f"{_CHARGES}._turn",
+            f"{_CHARGES}._refuse",
+            f"{_CHARGES}.withheld",
+        ],
+        [
+            "tests/test_tier11a_history.py::test_a_charged_drop_falls_at_stokess_speed_with_"
+            "cunninghams_slip",
+            "tests/test_tier11a_history.py::test_stokess_drag_is_refused_where_a_magnetic_field_"
+            "acts_or_with_a_slip_below_zero",
+        ],
+    ),
+    Assumption(
+        "A11.89",
+        "Two equal balls that touch share their charge equally",
+        "Two equal conducting balls brought into contact and parted carry half their total "
+        "charge each, by symmetry; the total is kept (A11.1). Both must carry a charge, zero "
+        "allowed. Balls of unequal size share in proportion to their capacitances, which this "
+        "scene does not compute.",
+        [f"{_SCENE}.share_charge", f"{_CHARGES}.share"],
+        [
+            "tests/test_tier11a_history.py::test_two_equal_balls_that_touch_share_their_charge_"
+            "and_keep_the_total"
         ],
     ),
 )
