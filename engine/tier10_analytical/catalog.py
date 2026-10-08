@@ -18,6 +18,10 @@ are the ones its preset uses; any parameter may be given in their place.
   eastward_fall     a body free over a turning planet's ground: x east, y up, z north
   sun_and_jupiter   a small body in the plane of the Sun and Jupiter, in axes turning with
                     them, the barycentre at the origin and Jupiter on the first axis: x, y
+  henon_heiles      a body in the plane in Henon and Heiles's potential: x, y
+  shaken_pendulum   a bob on a rod whose pivot is shaken up and down as a cos Omega t: theta
+  spin_orbit        two lumps on a rod with a disc's inertia, orbiting a planet and turning
+                    in the orbit's plane: r, phi, theta
 
 Derivation: docs/tier_notes/tier10.md, "The catalogue".
 """
@@ -44,6 +48,12 @@ GM = METRE * METRE * METRE / (SECOND * SECOND)
 SUN_GM = decimal("1.32712440041279e20", GM)
 JUPITER_GM = decimal("1.267127641e17", GM)
 JUPITER_DISTANCE = decimal("7.7834082e11", METRE)  # 5.20288700 au, to 8 digits
+# JPL's "Astrodynamic parameters" page (ssd.jpl.nasa.gov/astro_par.html, retrieved 2026-10-08),
+# from DE440: GM of Saturn's system 37 940 584.841800 km^3/s^2.
+SATURN_GM = decimal("3.79405848418e16", GM)
+# Hyperion's mean orbit, JPL's "Planetary satellite mean elements" (ssd.jpl.nasa.gov/sats/elem,
+# retrieved 2026-10-08): a = 1 481 500 km, e = 0.105, period 21.276658 days.
+HYPERION_DISTANCE = decimal("1.4815e9", METRE)
 
 
 def _merged(defaults, given):
@@ -328,6 +338,105 @@ def sun_and_jupiter(**given):
     )
 
 
+def henon_heiles(**given):
+    """A body of `mass` in the plane in Henon and Heiles's potential,
+        U = m w^2 (1/2 (x^2 + y^2) + (x^2 y - y^3 / 3) / L),
+    w the `frequency` and L the `length`; at 1 kg, 1/s and 1 m it is their U(x, y) in
+    joules, a model of a star in a galaxy with an axis of symmetry."""
+    p = _merged({"mass": decimal("1", KILOGRAM), "frequency": decimal("1", PER_SECOND),
+                 "length": decimal("1", METRE)}, given)  # fmt: skip
+
+    def places(q, t, params):
+        return [vector(q[0], q[1])]
+
+    def potential(q, t, params):
+        x, y = q
+        well = 0.5 * (x * x + y * y)
+        bent = (x * x * y - y * y * y / 3.0) / params.length
+        return params.mass * params.frequency * params.frequency * (well + bent)
+
+    return LagrangianSystem(
+        Coordinates(("x", METRE), ("y", METRE)),
+        p,
+        potential,
+        places=places,
+        masses=("mass",),
+        name="a body in Henon and Heiles's potential",
+    )
+
+
+def shaken_pendulum(**given):
+    """A bob of `mass` on a rod of `length` whose pivot, `height` above the ground, is
+    shaken up and down as `amplitude` cos(`spin` t): theta from straight down. The pivot's
+    motion is a given function of time (A10.4), so L holds t and no energy is promised."""
+    p = _merged(
+        {"length": decimal("0.2", METRE), "mass": decimal("0.1", KILOGRAM),
+         "amplitude": decimal("0.02", METRE), "spin": decimal("150", PER_SECOND),
+         "height": decimal("1", METRE), **EARTH},  # fmt: skip
+        given,
+    )
+
+    def places(q, t, params):
+        pivot = params.height + params.amplitude * cos(params.spin * t)
+        return [vector(params.length * sin(q[0]), pivot - params.length * cos(q[0]))]
+
+    return LagrangianSystem(
+        Coordinates(("theta", DIMENSIONLESS)),
+        p,
+        _pulled(places, ("mass",)),
+        places=places,
+        masses=("mass",),
+        name="a pendulum on a shaken pivot",
+    )
+
+
+def spin_orbit(**given):
+    """Two lumps of `lump` mass at +-`half_length` on a light rod, its centre at (r, phi)
+    about a planet of `planet_gm`, the rod at theta, in the orbit's plane. A disc of
+    `inertia` turns with the rod, so the body's moments are A = 0, B = 2 m d^2 and
+    C = 2 m d^2 + I, and omega_0 = sqrt(3 (B - A) / C) is the given `omega0` (A10.22).
+    The defaults are Hyperion's orbit about Saturn and Wisdom, Peale and Mignard's
+    omega_0 = 0.89; the lumps stand in for the body's shape (A6.6)."""
+    p = _merged(
+        {"planet_gm": SATURN_GM, "lump": decimal("2.8e18", KILOGRAM),
+         "half_length": decimal("1.0e5", METRE), "omega0": decimal("0.89", DIMENSIONLESS)},
+        given,
+    )
+    w = p["omega0"].value
+    if not 0.0 < w <= 3.0**0.5:  # A10.22: two lumps give B - A <= C, so omega_0 <= sqrt(3)
+        raise ValueError(
+            f"two lumps give omega_0 up to sqrt(3); {w} is beyond it (A10.22)"
+        )
+    rod = 2.0 * p["lump"] * p["half_length"] * p["half_length"]
+    p["inertia"] = rod * (3.0 / (p["omega0"] * p["omega0"])) - rod  # C - 2 m d^2
+
+    def places(q, t, params):
+        centre = q[0] * vector(cos(q[1]), sin(q[1]))
+        arm = params.half_length * vector(cos(q[2]), sin(q[2]))
+        return [centre + arm, centre - arm]
+
+    def turns(q, t, params):
+        return [q[2]]
+
+    def potential(q, t, params):
+        total = None
+        for x in places(q, t, params):
+            u = -(params.planet_gm * params.lump) / sqrt(x.dot(x))
+            total = u if total is None else total + u
+        return total
+
+    return LagrangianSystem(
+        Coordinates(("r", METRE), ("phi", DIMENSIONLESS), ("theta", DIMENSIONLESS)),
+        p,
+        potential,
+        places=places,
+        masses=("lump", "lump"),
+        turns=turns,
+        inertias=("inertia",),
+        name="a body turning on its orbit",
+    )
+
+
 KINDS = {
     "pendulum": pendulum,
     "double pendulum": double_pendulum,
@@ -341,6 +450,9 @@ KINDS = {
     "foucault pendulum": foucault_pendulum,
     "eastward fall": eastward_fall,
     "sun and jupiter": sun_and_jupiter,
+    "henon heiles": henon_heiles,
+    "shaken pendulum": shaken_pendulum,
+    "spin orbit": spin_orbit,
 }
 
 

@@ -229,6 +229,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A10.19 | 10 | simulation | A cloud of states is stepped together and its area read with its estimate | - |
 | A10.20 | 10 | simulation | A twin starts a set offset away, and the pair's separation is read every step | - |
 | A10.21 | 10 | simulation | A system's start is typed or dragged, and the run begins again from it | - |
+| A10.22 | 10 | engine | A body turning on its orbit is two lumps and a disc | - |
 | A11.1 | 11 | engine | Charge is a property of a body | - |
 | A11.2 | 11 | engine | The constants of electromagnetism are written once | - |
 | A11.3 | 11 | engine | Coulomb's law | - |

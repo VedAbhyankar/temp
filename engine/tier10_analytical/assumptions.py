@@ -171,4 +171,14 @@ ASSUMPTIONS = (
         ["tests/test_tier10_central.py::test_an_exponent_of_one_is_refused_and_any_other_but_two"
          "_is_a_what_if"],  # fmt: skip
     ),
+    Assumption(
+        "A10.22",
+        "A body turning on its orbit is two lumps and a disc",
+        "A body that turns in its orbit's plane is two lumps on a light rod, with a disc's "
+        "inertia about the spin axis added; its asphericity omega_0 = sqrt(3 (B - A) / C) "
+        "lies above 0 and at most sqrt(3), the most two lumps can give.",
+        [f"{_PKG}.catalog.spin_orbit"],
+        ["tests/test_tier10_orbits.py::test_an_asphericity_beyond_what_two_lumps_can_give"
+         "_is_refused"],  # fmt: skip
+    ),
 )
