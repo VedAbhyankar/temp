@@ -140,7 +140,7 @@ One spring and mass, ω₀ = 10 rad/s, let go 0.1 m below its balance under thre
 [Damped three ways](preset:DAMPED_THREE_WAYS) hangs three 1 kg blocks on 100 N/m with dashpots of 4, 20 and 50 kg/s, stepped by velocity Verlet at 1 ms. `damped` in `engine/tier9_oscillation/closed_form.py` decides the regime on the range of γ − ω₀ and sums the series of C and S where that range holds zero or μ²t² is small (A9.15). At 1.5 s the runs stand 1.7828 mm above, 0.002 mm above and 4.57 mm below their balances, each within 7 µm of its closed form; the dashpots' heat, summed over each step, is 1.49779 ± 0.00068 J, and the blocks have lost 1.4979 J of the 1.5 J they started with (A9.18). {{index:critical damping}}
 :::
 
-The damping of a structure is usually given as ζ. The Millennium Bridge as built had about 0.5 % of critical damping in its lateral modes; the retrofit's viscous dampers raised it to about 20 %.[@taylor-millennium] An oscillator with ζ = 0.005 rings for about 1/(2πζ) = 32 cycles before its amplitude falls by the factor e.
+The damping of a structure is usually given as ζ. The Millennium Bridge as built had 0.6 to 0.8 % of critical damping in its modes, as measured after the closure, against the 0.5 % assumed in its design; the retrofit's viscous dampers and tuned mass dampers raised the lateral modes past 20 %.[@dallard2001footbridge, 17, 21] An oscillator with ζ = 0.005 rings for about 1/(2πζ) = 32 cycles before its amplitude falls by the factor e.
 
 ## Driving and resonance {#sec:resonance}
 
@@ -152,7 +152,13 @@ Its solution is the free motion of equation {{num:eq:under}}, which dies away, p
 
 P = f (ω₀² − Ω²)/D²,  Q = 2γΩ f/D²,  D² = (ω₀² − Ω²)² + (2γΩ)².  {#eq:steady}
 
-The steady amplitude is √(P² + Q²) = f/D. Divided by the stretch the force would give if it were steady, F₀/k = f/ω₀², it is the response of {{ref:fig:response}}: 1 at Ω = 0, a peak near ω₀ of height 1/(2ζ√(1 − ζ²)), and a fall as 1/Ω² far above. The peak is {{define:resonance}}. At ζ = 0.05 it is 10.01; at ζ = 0.005, the bridge's, 100.
+The steady amplitude is √(P² + Q²) = f/D. Divided by the stretch the force would give if it were steady, F₀/k = f/ω₀², it is the response of {{ref:fig:response}}: 1 at Ω = 0, a peak near ω₀ of height 1/(2ζ√(1 − ζ²)), and a fall as 1/Ω² far above. The peak is {{define:resonance}}. At ζ = 0.05 it is 10.01; at ζ = 0.005, the bridge's design value, 100.
+
+The peak's height and its width are one number. The {{define:quality factor}} Q = ω₀/(2γ) = 1/(2ζ) is 2π times the energy stored over the energy the dashpot takes in one cycle: at amplitude A the stored energy is ½ m ω₀² A², and the dashpot takes ∫ b v² dt = b ω₀² A² (π/ω₀) = 2π m γ ω₀ A² per cycle, whose ratio times 2π is ω₀/(2γ). The width is measured between the two drive frequencies at which the steady swing's energy is half its peak, where D² is twice its least value. The least value of D² is 4γ²(ω₀² − γ²), at Ω² = ω₀² − 2γ², and setting D² equal to twice it gives a quadratic in Ω² with the roots
+
+Ω² = ω₀² − 2γ² ± 2γ √(ω₀² − γ²).  {#eq:half-power}
+
+For small damping these are Ω ≈ ω₀ ± γ, so the width is Δω ≈ 2γ = ω₀/Q: the sharper the peak, the longer the ringing. At ω₀ = 10 rad/s and ζ = 0.05 (γ = 0.5 /s, Q = 10), equation {{num:eq:half-power}} gives 9.46110 and 10.46363 rad/s, a width of 1.00253 rad/s against 2γ = 1 rad/s. The design's Q of 100 at 0.8 Hz makes a peak 0.008 Hz wide.
 
 ::: figure response
 {{svg:ch13.driven_response}}
@@ -181,9 +187,9 @@ The strategy is to set the net damping to zero. A mode of modal mass M, angular 
 
 $N_c = 2ζω₀M/c_w$.
 
-The solution takes a model span: M = 500,000 kg, k = 11,703,400 N/m, so ω₀ = 4.8381 rad/s and f = 0.770001 Hz, the south span's first lateral frequency as Arup reported it; b = 48,381 kg/s, so ζ = 0.0100; and $c_w$ = 300 N s/m. Then $N_c$ = 48,381/300 = 161.27. With 120 walkers σ = (36,000 − 48,381)/(2 × 500,000) = −0.012381 /s, and a sway of 10 mm falls to $10 e^{−0.7429}$ = 4.757 mm in 60 s; with 200 walkers σ = +0.011619 /s, and it grows to 20.08 mm.
+The solution takes a model span: M = 500,000 kg, k = 11,703,400 N/m, so ω₀ = 4.8381 rad/s and f = 0.770001 Hz, near the south span's first lateral frequency, which Dallard and colleagues measured at 0.80 Hz;[@dallard2001footbridge, 21, 33, table 3] b = 48,381 kg/s, so ζ = 0.0100; and $c_w$ = 300 N s/m, the lateral walking force coefficient Dallard and colleagues found in the tests on the deck, "approximately 300Ns/m over the frequency range 0.5 to 1.0 Hz".[@dallard2001footbridge, 27] Then $N_c$ = 48,381/300 = 161.27. With 120 walkers σ = (36,000 − 48,381)/(2 × 500,000) = −0.012381 /s, and a sway of 10 mm falls to $10 e^{−0.7429}$ = 4.757 mm in 60 s; with 200 walkers σ = +0.011619 /s, and it grows to 20.08 mm.
 
-What it signifies: the modal mass and the damping are chosen, and $N_c$ scales with both. The model fixes the kind of growth, exponential above a threshold and decay below it, which is what the bridge showed; the threshold's value rests on figures this book has not read in their source (the dossier's list of untraced figures).
+What it signifies: the modal mass and the damping are chosen, and $N_c$ scales with both. The model fixes the kind of growth, exponential above a threshold and decay below it, which is what the bridge showed. It also puts every walker where the mode's motion is largest. Dallard and colleagues spread the walkers evenly along a span whose mode shape φ is a sine normalised to 1; a walker at φ moves with φ times the modal velocity and adds φ times its force to the modal force, so the crowd's term is the walker's coefficient times the mean of φ², which is ½. Their limiting number is therefore twice the one above, $N_L = 8πfMζ/c_w$, and they note that its coefficient changes where the walkers are confined to part of the span.[@dallard2001footbridge, 27–28]
 :::
 
 ::: sim
@@ -247,7 +253,7 @@ In a manuscript the editors of his works printed as "De origine proprietatibusqu
 
 Gauss's halving, in modern form, is faster than it looks. Since $a_{n+1} − b_{n+1} = (√a_n − √b_n)²/2$,
 
-a_{n+1} − b_{n+1} = (a_n − b_n)² / (8 a_{n+1}),  {#eq:quadratic}
+a_{n+1} − b_{n+1} = (a_n − b_n)² / (4 (a_{n+1} + b_{n+1})),  {#eq:quadratic}
 
 the gap is squared each step: the number of correct digits doubles. And M is bracketed throughout, $b_n ≤ M ≤ a_n$, so the bracket at any step is a proven range for M. The link to equation {{num:eq:elliptic}} is Gauss's: the integral I(a, b) = ∫₀^{π/2} dφ/√(a² cos² φ + b² sin² φ) is unchanged when (a, b) is replaced by ((a + b)/2, √(a b)), under the substitution sin φ = 2a sin ψ/(a + b + (a − b) sin² ψ) (Problem {{num:prob:landen}}). Applied without end, the pair closes on (M, M), where the integral is π/(2M). With K(k) = I(1, √(1 − k²)) and √(1 − sin²(θ₀/2)) = cos(θ₀/2),
 
@@ -263,7 +269,7 @@ The strategy is equation {{num:eq:ratio}} with the means of equation {{num:eq:ag
 | 2 | 0.879130935262 | 0.879122323244 | 8.61 × 10⁻⁶ |
 | 3 | 0.879126629253 | 0.879126629242 | 1.06 × 10⁻¹¹ |
 
-The gaps follow equation {{num:eq:quadratic}}: 0.234²/(8 × 0.883) = 7.75 × 10⁻³, and (7.78 × 10⁻³)²/(8 × 0.879) = 8.61 × 10⁻⁶. After three steps M = 0.87912662925, and T/T₀ = 1.137492559924. For a 1 m pendulum in g = 9.82022 m/s², T₀ = 2.005023 s and T = 2.280698 s.
+The gaps follow equation {{num:eq:quadratic}}: 0.233956²/(4 × 1.758262) = 7.78 × 10⁻³, and (7.78257 × 10⁻³)²/(4 × 1.758253) = 8.61 × 10⁻⁶. After three steps M = 0.87912662925, and T/T₀ = 1.137492559924. For a 1 m pendulum in g = 9.82022 m/s², T₀ = 2.005023 s and T = 2.280698 s.
 
 Gauss's own table checks the result. It lists M(1, sin φ) for every half degree of φ, and cos 40° = sin 50°: the entry for 50° reads 0.8791266.[@gauss1876werke3, 403] {{experiment:gauss1799-agm-table}} The value computed here rounds to the same seven places, and 1/0.8791266 = 1.137493.
 
@@ -329,9 +335,9 @@ The derivative of γ − √(γ² − ω₀²) with respect to γ is 1 − γ/�
 :::
 
 ::: problem bridge-threshold estimate
-Strogatz and colleagues give the north span's lateral mode as M = 113,000 kg, ω₀ = 6.47 rad/s and ζ = 0.0075. Estimate the critical crowd if each walker contributes −300 N s/m, and compare it with the crowd of 160 they take for the stepwise test on that span. What does the comparison say about the per-walker figure?
+Strogatz and colleagues give the north span's lateral mode as M = 113,000 kg, ω₀ = 6.47 rad/s and ζ = 0.0075. Estimate the critical crowd if each walker contributes −300 N s/m, first with every walker at the mode's largest motion and then spread evenly along the span as Dallard and colleagues assume, and compare both with the crowd of 160 they take for the stepwise test on that span. What does the comparison say about where the test's walkers stood?
 ::: shows
-b = 2ζω₀M = 1.10 × 10⁴ kg/s and $N_c$ ≈ 37 walkers, a quarter of the test's crowd; either the effective negative damping per walker on that span was nearer 70 N s/m, or the figure of −300 N s/m belongs to a different definition of the coefficient, which the source must settle.
+b = 2ζω₀M = 1.10 × 10⁴ kg/s, so $N_c$ ≈ 37 walkers at the antinode; spread evenly over a sinusoidal mode each walker counts on average for half, and $N_L$ = 8πfMζ/c_w ≈ 73 at f = 1.03 Hz. Both lie below 160. In the crowd tests Dallard and colleagues describe, the walkers circled two marker poles whose spacing set where on the span they walked, and the authors state that the coefficient changes where walkers are confined to part of the span; walkers kept away from the antinode count for less, and more of them are needed.
 :::
 
 ::: problem tacoma-strouhal estimate
@@ -343,13 +349,13 @@ U = f D/S = 0.2 × 2.438/0.11 = 4.4 m/s, about 10 mph, a light wind; the bridge 
 ::: problem damping-run computational
 Load [Damped three ways](preset:DAMPED_THREE_WAYS), run it to 0.5 s, and check the under-damped block's displacement from its balance against equation {{num:eq:under}} by hand.
 ::: shows
-With x₀ = −0.1 m, v₀ = 0, γ = 2 /s and $ω_d$ = 9.79796 rad/s, x(0.5) = $e^{−1}$(−0.1 cos 4.899 − 0.2/9.798 sin 4.899) = 0.000553 m, so the block is at −0.0976 m beside its balance at −0.0982 m; the run reads −0.0976488 ± 4.5 × 10⁻⁶ m.
+With x₀ = −0.1 m, v₀ = 0, γ = 2 /s and $ω_d$ = 9.79796 rad/s, x(0.5) = $e^{−1}$(−0.1 cos 4.899 − 0.2/9.798 sin 4.899) = 0.000554 m, so the block is at −0.0976 m beside its balance at −0.0982 m; the run reads −0.0976488 ± 4.5 × 10⁻⁶ m.
 :::
 
 ::: problem bridge-run computational
 Load [The Millennium Bridge sways](preset:MILLENNIUM_BRIDGE_CROWD), change the crowds to 155 and 168 walkers, and run each for 60 s. Read each sway's amplitude, √(x² + (v/ω₀)²), with its range, and say whether the run can tell growth from decay on either side of the threshold of Example {{num:ex:threshold}}.
 ::: shows
-The closed form gives σ = (300 N − 48,381)/10⁶ /s, −0.00188 /s at 155 and +0.00198 /s at 168, so a 10 mm sway ends near 8.9 mm and 11.3 mm; the answer compares each with the run's range, about ±0.8 mm at 120 walkers in the preset, and states whether the two ranges exclude 10 mm.
+The closed form gives σ = (300 N − 48,381)/10⁶ /s, −0.00188 /s at 155 and +0.00202 /s at 168, so a 10 mm sway ends near 8.9 mm and 11.3 mm; the answer compares each with the run's range, about ±0.8 mm at 120 walkers in the preset, and states whether the two ranges exclude 10 mm.
 :::
 
 ::: problem agm-run computational
