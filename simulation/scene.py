@@ -116,11 +116,14 @@ from simulation.engines import EnginesMixin
 from simulation.fluids import FluidsMixin
 from simulation.induction import InductionMixin
 from simulation.optics import OpticsMixin
+from simulation.prescribed import PrescribedMixin
 from simulation.wave_bench import WaveBenchMixin
 from simulation.fields_that_move import MovingFieldsMixin
 from simulation.gases import GasesMixin
+from simulation.history import HistoryMixin, RatePhase
 from simulation.spins import SpinsMixin
 from simulation.systems import SystemsMixin
+from simulation.bodies_in_space import SpaceMixin
 from simulation import universe as universes
 
 logger = logging.getLogger(__name__)
@@ -304,16 +307,22 @@ class Collision:
         "momentum_kept", "energy_kept", "impulses", "reaction", "reaction_kept",
     )  # fmt: skip
 
-    def __init__(self, time, object_ids, kind, before, after, masses, reaction=two_bodies.PAIR):
+    def __init__(self, time, object_ids, kind, before, after, masses, reaction=two_bodies.PAIR,
+                 signs=dynamics.POSITIVE, norm=None):  # fmt: skip
         self.time, self.object_ids, self.kind = time, tuple(object_ids), kind
         self.velocities_before, self.velocities_after = before, after
         self.impulses = tuple(
-            momenta.of(m, v1 - v0) for m, v0, v1 in zip(masses, before, after)
+            momenta.of(m, v1 - v0, signs) for m, v0, v1 in zip(masses, before, after)
         )  # A2.18: what each body was given, m (v' - v), one end of a pair each
-        self.momentum_before = momenta.total_momentum(zip(masses, before))
-        self.momentum_after = momenta.total_momentum(zip(masses, after))
-        self.kinetic_before = _sum_of(energies.kinetic(m, v) for m, v in zip(masses, before))
-        self.kinetic_after = _sum_of(energies.kinetic(m, v) for m, v in zip(masses, after))
+        self.momentum_before = momenta.total_momentum(zip(masses, before), signs)  # A2.2
+        self.momentum_after = momenta.total_momentum(zip(masses, after), signs)  # A2.2
+        # A1.26: each K is ½ m |v|² by the universe's norm, Euclid's when `norm` is None
+        self.kinetic_before = _sum_of(
+            energies.kinetic(m, v, signs, norm) for m, v in zip(masses, before)
+        )  # A2.2, as the universe has it
+        self.kinetic_after = _sum_of(
+            energies.kinetic(m, v, signs, norm) for m, v in zip(masses, after)
+        )  # A2.2, as the universe has it
         self.momentum_kept = agrees(self.momentum_before, self.momentum_after)
         self.energy_kept = agrees(self.kinetic_before, self.kinetic_after)
         # A4.3 as the universe has it: the first body's impulse is -λ times the second's
@@ -529,7 +538,10 @@ def _with_axes(vector, axes):
 
 
 class Scene(
+    HistoryMixin,
+    PrescribedMixin,
     SystemsMixin,
+    SpaceMixin,
     SpinsMixin,
     EnginesMixin,
     CountedMixin,
@@ -841,6 +853,7 @@ class Scene(
         turning at `omega` (rad/s; zero if None). Only in a plane (A6.9)."""
         if self._axes != 2:
             raise ValueError("a rigid body turns in a plane: its scene has two axes (A6.9)")
+        self._norm_refuses("a rigid body, its contacts' energies")  # A1.26
         if self._relativity.on:  # A13.14: no rigid body in a relativistic scene
             raise relativity.RelativityError(
                 "a rigid body moves its far side in the step its near side is pushed: a signal "
@@ -848,7 +861,8 @@ class Scene(
                 "a relativistic scene builds a long body from separate pieces (A13.14)"
             )
         obj = self.add_body(name, x, v, mass, color=color)
-        obj.particle = RigidBody(x, v, mass, shape, orientation, omega)
+        obj.particle = RigidBody(x, v, mass, shape, orientation, omega,
+                                 self.rule("A2.2"))  # A2.2, as the universe has it
         obj.shape = shape
         obj.start_spin = (obj.particle.orientation, obj.particle.omega)
         obj.spins = [self._spin(obj, *obj.start_spin, "start")]
@@ -954,6 +968,7 @@ class Scene(
         """
         if self._axes != 2:  # A7.12
             raise ValueError("a static body lies in a plane: its scene has two axes (A7.12)")
+        self._norm_refuses("a static body, its contacts' energies")  # A1.26
         particle = StaticBody(x, shape, orientation)
         object_id = f"obj{self._next_id}"
         self._next_id += 1
@@ -1104,6 +1119,20 @@ class Scene(
         self._constraints.iterations = count
         logger.info("set_iterations: %s", count)
 
+    def set_error_frame(self, kind):
+        """A8.22: how an island of bodies held at their centres by distance joints carries its
+        error: "lohner", in a frame turned by a QR factorisation each step, the default; or
+        "axes", a box per axis, which wraps a turning error. Chosen before a run."""
+        if kind not in holding.FRAMES:  # A8.22
+            raise ValueError(f"an error frame is one of {holding.FRAMES}, not {kind!r}")
+        if not self._at_start():
+            raise ValueError("an error frame is chosen before a run (A8.22)")
+        self._constraints.frame = kind
+
+    def error_frame(self):
+        """ "lohner" or "axes": how a joint island's error is carried (A8.22)."""
+        return self._constraints.frame
+
     @property
     def position_correction(self):
         """(kind, fraction, slop): how bodies are moved back onto their constraints (A8.7)."""
@@ -1159,7 +1188,8 @@ class Scene(
         if not self._at_start():
             raise ValueError("friction is chosen before a run (A8.16)")
         self._tier8("friction")
-        self._constraints.surfaces.set_friction(first, second, static, kinetic)
+        self._constraints.surfaces.set_friction(first, second, static, kinetic,
+                                                self.rule("A8.3"))  # A8.3, as bent  # fmt: skip
         logger.info("set_friction: %r %r %s %s", first, second, static, kinetic)
 
     def friction_of(self, first, second):
@@ -1285,11 +1315,14 @@ class Scene(
             return last.x0
         return last.position(self._time)
 
-    def continue_after_constraint(self, obj):
+    def continue_after_constraint(self, obj, unforeseen=None):
         """A8.19: a body a persistent constraint moved, whose closed form the scene does not know,
         begins a new stretch from the velocity and spin the solve set; the change is motion, so
-        its watches go on (A0.36)."""
+        its watches go on (A0.36). unforeseen: what the last stretch left out of the place, the
+        constraint's impulse beyond the force it held, widening where the new one begins."""
         x0 = self._held_from(obj)
+        if unforeseen is not None:  # A8.19: the constraint's force changed within the step
+            x0 = x0.widened_by(unforeseen)
         self._begin_phase(obj, edited="contact")
         obj.phases[-1].x0 = x0
         obj.phases[-1].cause = "constraint"
@@ -1422,6 +1455,30 @@ class Scene(
         if not self._at_start():  # A5.14
             raise ValueError("the metric of space is chosen before a run")
         self.bend("A1.3", name)
+
+    @property
+    def norm(self):
+        """The norm a vector's length is read by (A1.26): Euclid's unless the universe bends it.
+
+        A1.3's metric measures how far apart two places are; the norm measures every other
+        vector's length, a speed, a force's size, and the kinetic energy ½ m |v|².
+        """
+        return METRICS[self._universe.value("A1.26")]  # A1.26, as the universe has it (A0.43)
+
+    def set_norm(self, name):
+        """Set the norm of a vector's length, at any moment (A1.26): "euclidean", "manhattan"
+        or "chebyshev" (the max norm). A norm other than Euclid's bends A1.26 (A0.43):
+        set_norm(name) is bend("A1.26", name)."""
+        self.bend("A1.26", name)
+
+    def _norm_refuses(self, what):
+        """A1.26: a part of the scene whose speeds and energies are read by Euclid's norm alone
+        is refused while the universe bends the norm."""
+        if self._universe.is_bent("A1.26"):  # A1.26: only Euclid's norm reads these parts
+            raise ValueError(
+                f"{what} reads its speeds by Euclid's norm alone, and is refused"
+                f"{self._universe.named('A1.26')}"
+            )
 
     def fields(self):
         """The names of the scene's fields, in the order they were made (A5.15)."""
@@ -1566,7 +1623,8 @@ class Scene(
         try:
             total = None
             for obj, m, v in zip(bodies, masses, vs):
-                k = energies.kinetic(m, v, self.rule("A2.2"))  # A2.2, as the universe has it
+                # A2.2, A1.26: the sign of mass and the norm, as the universe has them
+                k = energies.kinetic(m, v, self.rule("A2.2"), self.norm)
                 if obj.shape is not None:
                     k = k + obj.particle.inertia * obj.particle.omega * obj.particle.omega * 0.5
                 total = k if total is None else total + k
@@ -1911,9 +1969,35 @@ class Scene(
     def set_charge(self, object_id, charge):
         """A11.1, A11.15: a body's charge in coulombs, at any moment; None takes it away.
         A charged body is stepped by Boris (A11.12)."""
+        if charge is not None:
+            self._norm_refuses("a charge, its speed over c")  # A1.26
         self._charges.set_charge(self, object_id, charge)
         self._fields_changed()
         logger.info("set_charge: %s %s at t=%s", object_id, charge, self._time)
+
+    def set_stokes_drag(self, object_id, radius, viscosity, slip=None):
+        """A11.88: Stokes's drag on a charged drop of radius a in a gas of viscosity eta,
+        -6 pi eta a v / (1 + slip), slip Cunningham's term A l / a (zero if None); a radius of
+        None ends it. The drop relaxes to its terminal velocity exactly within each step."""
+        if radius is not None:
+            self._massive(object_id)
+        none = Quantity(0.0, DIMENSIONLESS)
+        try:
+            self._charges.set_stokes_drag(object_id, radius, viscosity,
+                                          none if slip is None else slip)  # fmt: skip
+        except ValueError as refused:
+            raise ValidationError(str(refused)) from refused
+        self._fields_changed()
+        logger.info("set_stokes_drag: %s %s %s %s", object_id, radius, viscosity, slip)
+
+    def share_charge(self, first_id, second_id):
+        """A11.89: two equal conducting balls touch, and each takes half their total charge."""
+        try:
+            self._charges.share(self, first_id, second_id)
+        except ValueError as refused:
+            raise ValidationError(str(refused)) from refused
+        self._fields_changed()
+        logger.info("share_charge: %s %s at t=%s", first_id, second_id, self._time)
 
     def charge_of(self, object_id):
         """A11.1: a body's charge now, in coulombs; None if it has none."""
@@ -2256,6 +2340,7 @@ class Scene(
         """A10.17: a system from the catalogue (engine.tier10_analytical.catalog.KINDS) named
         `name`, its `parameters` in place of the defaults, started at `start` = (q, q_dot),
         one quantity per coordinate each. Stepped on the scene's clock by its integrator."""
+        self._norm_refuses("a system in generalized coordinates")  # A1.26
         parameters = dict(parameters or {})
         if self._universe.is_bent("A5.2"):  # A5.2: a catalogue's G M is a constant of ours
             raise ValueError(
@@ -2480,6 +2565,8 @@ class Scene(
 
     def set_relativity(self, on):
         """Newton's mechanics (False) or Einstein's (True), chosen before a run (A13.19)."""
+        if on:
+            self._norm_refuses("Einstein's mechanics, its speed of light")  # A1.26
         if not self._at_start():  # A13.19: one mechanics through a run
             raise ValueError("the mechanics is chosen before a run; reset the scene first")
         if on and (refused := self._relativity.refusals(self)):
@@ -2666,6 +2753,7 @@ class Scene(
             return
         bodies = [o for o in self._objects.values() if o.mass is not None and o.radius is not None]
         reaction = self.rule("A4.3")  # A4.3, the reaction as the scene's universe has it (A0.43)
+        signs = self.rule("A2.2")  # A2.2, the signs of mass as the scene's universe has them
         for i, first in enumerate(bodies):
             for second in bodies[i + 1 :]:
                 p, q = first.particle, second.particle
@@ -2681,17 +2769,26 @@ class Scene(
                 before = (p.v, q.v)
                 if self._collisions == "elastic":
                     after = two_bodies.elastic(
-                        first.mass, p.x, p.v, second.mass, q.x, q.v, reaction
-                    )
+                        first.mass, p.x, p.v, second.mass, q.x, q.v, reaction, signs
+                    )  # A2.2, as the universe has it
                 else:
-                    together = two_bodies.stuck(first.mass, p.v, second.mass, q.v, reaction)
+                    together = two_bodies.stuck(
+                        first.mass, p.v, second.mass, q.v, reaction, signs
+                    )  # A2.2, as the universe has it
                     after = (together, together)
                 masses = (first.mass, second.mass)
                 found = Collision(
                     self._time, (first.id, second.id), self._collisions, before, after, masses,
-                    reaction,
+                    reaction, signs,  # A2.2, the signs of mass as the universe has them
+                    self.norm,  # A1.26: the kinetic energies by the universe's norm
                 )  # fmt: skip
-                if self._universe.is_bent("A4.3"):  # A4.3 bent: the impulses λ to 1, e = 1 kept
+                if self._universe.is_bent("A1.26") and not self._universe.is_bent("A4.3"):
+                    # A1.26 bent: ½ m |v|² by another norm is no longer kept, so e = 1 is the
+                    # normal relative velocity reversed, and momentum is still kept
+                    broken = not found.momentum_kept or (
+                        self._collisions == "elastic" and not _reverses(p.x - q.x, before, after)
+                    )
+                elif self._universe.is_bent("A4.3"):  # A4.3 bent: the impulses λ to 1, e = 1 kept
                     broken = not found.reaction_kept or (
                         self._collisions == "elastic" and not _reverses(p.x - q.x, before, after)
                     )
@@ -2816,7 +2913,8 @@ class Scene(
         r = (obj.particle.x - planet.centre).magnitude()
         bound = (
             rate * rate * r + 2.0 * rate * obj.particle.v.magnitude()
-        )  # A5.27: Omega^2 r + 2 Omega |v|
+        )  # A5.27: Omega^2 r + 2 Omega |v|; A1.26: |Omega x v| <= Omega |v| by Euclid's norm,
+        # the cross product's, whatever norm the scene reads lengths by
         return Quantity(bound.upper, bound.dimension)
 
     def field_potential(self, object_id, x=None):
@@ -2830,7 +2928,9 @@ class Scene(
         total = None
         if self._acts_on("uniform field", obj):
             g = self._fields["uniform field"].g
-            total = energies.potential(obj.mass, g, x, Vector.zero(self._axes, METRE))
+            total = energies.potential(
+                obj.mass, g, x, Vector.zero(self._axes, METRE), self.rule("A2.2")
+            )  # A2.2, as the universe has it
         if self._acts_on("planet", obj):
             u = self._fields["planet"].potential_at(x, metric=self.metric) * obj.mass
             total = u if total is None else total + u
@@ -3120,9 +3220,11 @@ class Scene(
         self._edit(object_id, "x", self._checked(x, METRE, "a position x"))
 
     def set_velocity(self, object_id, v):
+        self._refuse_rate_body([object_id], "given velocity")  # A0.47
         self._edit(object_id, "v", self._checked(v, METRE_PER_SECOND, "a velocity v"))
 
     def set_acceleration(self, object_id, a):
+        self._refuse_rate_body([object_id], "given acceleration")  # A0.47
         if self._objects[object_id].mass is not None:  # A2.11
             raise ValueError("a body with a mass is accelerated by forces: set a force instead")
         self._edit(object_id, "a", self._checked(a, METRE_PER_SECOND_SQUARED, "an acceleration a"))
@@ -3133,6 +3235,7 @@ class Scene(
         obj = self._objects[object_id]
         setattr(obj.particle, name, value)
         self._contacts.forget(object_id)  # A7.16: moved by hand, no longer known apart
+        self._constraints.forget(object_id)  # A8.8: its error is no longer the solve's
         self._oscillation.restart(self)  # A9.17: the springs' estimate begins again
         self._charges.changed()  # A11.15: Boris begins again from the edited state
         if self._at_start():
@@ -3164,6 +3267,8 @@ class Scene(
         if self._relativity.on:  # A13.7: the force held, along its exact closed form
             force = None if obj.mass is None else self._net_force(obj)
             return self._relativity.phase(self, obj, x0, v0, cause, force)
+        if self.on_rate_law(obj):  # A0.47: the calculator follows x0 e^(k t)
+            return RatePhase(self._time, x0, obj.particle.rate, cause)
         if obj.mass is None:
             return Phase(self._time, x0, v0, obj.particle.a, cause)
         g = self._g_on(obj)
@@ -3199,6 +3304,7 @@ class Scene(
         at the first step whose time reaches `time` (A0.26)."""
         require(time, SECOND, "a moment")
         self._checked(a, METRE_PER_SECOND_SQUARED, "an acceleration")
+        self._refuse_rate_body([object_id], "scheduled acceleration")  # A0.47
         if self._objects[object_id].mass is not None:  # A2.11
             raise ValueError("a body with a mass is accelerated by forces: schedule a force")
         if self._objects[object_id].static:  # A7.12
@@ -3336,6 +3442,7 @@ class Scene(
     def _add_watch(self, watch):
         for object_id in watch.object_ids:
             self._objects[object_id]  # bodies that are there
+        self._refuse_rate_body(watch.object_ids, "watch: its calculator has no roots")  # A0.47
         self._watches.append(watch)
         self._occurrences[watch], self._calculator_moments[watch] = [], []
         self._trackers[watch] = _Tracker(self._difference(watch), self._time)
@@ -3532,6 +3639,8 @@ class Scene(
             x, v, a = obj.start
             if self._relativity.on:  # A13.20: each body at its start, its clock at zero
                 self._relativity.adopt(obj, self)
+            elif self.on_rate_law(obj):  # A0.47: back at its start, its velocity k x
+                obj.particle.x = x
             elif obj.mass is None:
                 obj.particle.x, obj.particle.v, obj.particle.a = x, v, a
             elif obj.shape is None:  # A2.12: a fresh particle, and the forces it started with

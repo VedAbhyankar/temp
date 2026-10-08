@@ -35,6 +35,9 @@ to be checked; "out" marks one left out.
 | D9.22 | Hooke's weights and extensions | R. Hooke, *De Potentia Restitutiva* (1678) | out |
 | D9.23 | A spring's own mass adding a third: the measured periods | Lord Rayleigh, *The Theory of Sound* I (1877), the section; *Am. J. Phys.* 47, 1076 (1979) | out |
 | D9.24 | The wine glass's frequency and the sound's level | W. Lewin, MIT 8.03 Fall 2004, Lecture 10 | out |
+| Ch. 13 | The critical crowd of 165 in `simulation/datasets/oscillators.py`: absent from Belykh et al. (2021), from Strogatz et al. (2005) with its Supplementary Information, and from the text and tables of Dallard et al. (2001), read 2026-10-08 (its figures unread). The −300 N s/m is traced: Dallard et al. (2001), p. 27, k ≈ 300 N s/m, with N_L = 8πcfM/k on p. 28; the dataset's source for it should be Dallard, with Belykh as the citing paper. Dallard's measured lateral frequencies (p. 33, table 3) are 0.48, 0.80 and 1.03 Hz against the dataset's 0.49, 0.77 and 1.05 Hz from Ingenia | Dallard et al. (2001), Fig. 4 and the *J. Bridge Eng.* 6(6), 412–417 (2001) paper, for the measured critical crowd | the chapter cites Dallard for 300 N s/m and 0.80 Hz; 165 stays a statement of the dataset (`docs/book/dossiers/13.md`) |
+| Ch. 13 | Hooke's 1678 weights and extensions: the lecture prints a description with weights 1 to 8 and no table of readings (pp. [1]–[2]) | — | read; D9.22 closed as "no readings printed" |
+| Ch. 13 | Gauss's diary, entry 98, in the Latin | C. F. Gauss, *Werke* X.1, p. 542 | read through Cox (1984), pp. 280–281 |
 
 ## Tier 10 (`docs/plans/tier10.md`, the register D10.1 to D10.26)
 
@@ -129,6 +132,10 @@ entry leaves this list when the passage is read and recorded in the chapter's re
 - W. Kahan, "Further remarks on reducing truncation errors", *Communications of the ACM* 8, no. 1 (1965), 40:
   compensated summation (Interlude A). Tried 2026-10-07: the ACM page (doi 10.1145/363707.363723) answers with a bot
   check; Dekker and Boldo, Graillat and Muller (read) cite it for compensated summation.
+- Interlude A's rework (2026-10-07) cites Knuth's Theorems B and C, Møller 1965, Kahan 1965 and Higham's chap. 2 as
+  above, still at second hand, and states that Python and JavaScript offer no control of the rounding mode without a
+  source read for it (docs/book/dossiers/IA.md, "Untraced"). Ogita, Rump and Oishi, SIAM J. Sci. Comput. 26 (2005),
+  was read and is no longer open.
 - A. Neumaier, "Rundungsfehleranalyse einiger Verfahren zur Summation endlicher Summen", *ZAMM* 54 (1974), 39–51
   (Interlude A). Unread; Rump's "Ultimately Fast Accurate Summation" (2009, read) describes its algorithm and bound.
 - R. Rojas, "Konrad Zuse's legacy: the architecture of the Z1 and Z3", *IEEE Annals of the History of Computing* 19,
@@ -234,10 +241,13 @@ the datasets" marks a figure entered from search summaries, its page to be check
 | D11a.7 | Ørsted's 45° within three-quarters of an inch | H. C. Ørsted, *Experimenta circa effectum conflictus electrici in acum magneticam* (1820), the English translation | traced 2026-10-07 to the English translation, *Annals of Philosophy* 16 (1820), p. 274 ("about 45°" within three-quarters of an inch; "the angle diminishes proportionally"), dated p. 276, Copenhagen, 21 July 1820 (Internet Archive `annalsofphilosop16phil`; docs/book/dossiers/17.md). Left: the Latin pamphlet |
 | D11a.8, D11a.9 | Biot and Savart's 1/d; Ampère's null experiments | *Ann. chim. phys.* 15, 222 (1820); Ampère's *Mémoire* (1827) | partly traced 2026-10-07 through Ampère's *Théorie mathématique* (2nd ed., 1883, of the 1826 text; Internet Archive `thoriemathmatiq00ampgoog`): p. 84 Biot's memoirs of 30 October and 18 December 1820; pp. 84–85 Biot's *Précis*, 2nd ed., vol. 2, pp. 122–123, quoted, the long wire's action "réciproque à la distance"; p. 88 Ampère's two conductors, September 1820. Left: Biot and Savart's note itself (the *Annales* scans carry no volume numbers; Gallica refused), Biot's *Précis*, and Ampère's null figures |
 | D11a.10 | Thomson's tables of m/e and v, tube by tube and gas by gas, by both methods | J. J. Thomson, "Cathode Rays", *Phil. Mag.* (5) 44, 293–316 (1897) | out: THOMSONS_TUBE sets CODATA's e/m_e beside the run |
-| D11a.11 | Millikan's e = (4.774 ± 0.009) × 10⁻¹⁰ esu, its page, and the viscosity of air he used | *Phys. Rev.* 2, 109–143 (1913) | in the datasets (`ELECTRON`); the viscosity (D11a.15) out |
-| D11a.12 | Geiger and Marsden's Table II, the whole gold and silver columns | *Phil. Mag.* (6) 25, 604–623 (1913) | out |
+| D11a.11 | Millikan's e = (4.774 ± 0.009) × 10⁻¹⁰ esu, its page, and the viscosity of air he used | *Phys. Rev.* 2, 109–143 (1913) | traced 2026-10-08 to the OCR of the Internet Archive scan `sim_physical-review_1913-08_2_2`: p. 140 the value, its ± the four maxima of 0.1 per cent added in quadrature; p. 124 Table IV, drop No. 6 (`MILLIKAN_DROP`). p. 143, Table XXI: the errors are "estimated limits of uncertainty", so `ELECTRON` reads the ± as a maximum (σ = 0.009/√3 = 0.0052 × 10⁻¹⁰ esu, A0.40), and the SI's e lies 5.621σ from it, a disagreement (decided at review, 2026-10-08) |
+| D11a.12 | Geiger and Marsden's Table II, the whole gold and silver columns | *Phil. Mag.* (6) 25, 604–623 (1913) | traced 2026-10-07 to the transcription at chemteam.info (p. 610, both series; p. 622 the speed 2.06 × 10⁹ cm/s), in the datasets (`GEIGER_MARSDEN`). Left: the page scan, to check the transcription |
 | D11a.14 | The horizontal field at Copenhagen in 1820 | gufm1, A. Jackson et al., *Phil. Trans. R. Soc. A* 358, 957 (2000) | out: OERSTEDS_NEEDLE's field is chosen, said so |
-| D11a.15 | The viscosity of air in Millikan's chamber | Millikan (1913); a modern reference | out |
+| D11a.15 | The viscosity of air in Millikan's chamber | Millikan (1913); a modern reference | traced 2026-10-08: p. 114, Table I, η₂₃ = 0.00018240 poise, "less than 1 part in 1,000"; Table IV computed with 1825 × 10⁻⁷ and reduced to 1824 × 10⁻⁷ in the final e (p. 124, note). In the datasets (`MILLIKAN_DROP`). Left: a modern reference |
+| D11a.16 | Thomson's positive-ray parabolas of neon (1912, 1913): the fields, the plate's distance, the parabolas' places and the faint line at 22 | J. J. Thomson, "Bakerian Lecture: Rays of positive electricity", *Proc. R. Soc. A* 89, 1–20 (1913) (the publisher's PDF answered 403) | out: THOMSON_NEON_PARABOLAS's fields are chosen |
+| D11a.17 | Aston's neon, 20 and 22, and their intensities | F. W. Aston, *Nature* 104, 334 (1919) (unread); *Nature* 104, 393 (1919), read in the transcription at web.lemoyne.edu/giunta/aston.html: "Neon ... consists of isotopic elements of atomic weights 20 and 22" | the masses 20 and 22 traced to the letter of 6 December 1919; the line positions and intensities out |
+| D11a.18 | Cavendish's globe and hemispheres: their diameters and his electrometer's least reading | J. C. Maxwell (ed.), *Electrical Researches* (1879), Art. 218 to 235; the OCR of Internet Archive `electricalresear00caveuoft` was fetched and not yet read for the figures | out: CAVENDISHS_GLOBE not built |
 Traced on 2026-10-06 to the source's own page: D11d.1 (Smith 1996, p. 233 and p. 236, from the
 scan), D11d.2 (*Opticks*, 4th ed., Book II), D11d.3 (Young's table, Proposition VIII), D11d.4
 (Fresnel, *Oeuvres* vol. 1, p. 369), D11d.5 (Adam and Tannery vol. 6, pp. 337 and 340), D11d.6
@@ -372,6 +382,17 @@ The paper (R. C. Miller and P. Kusch, "Velocity Distributions in Potassium and T
 - What V is reduced by: the figure's axis puts the maximum at 1.0, and the abstract speaks of 0.3 to 2.5 times "the most probable velocity in the oven"; the paper's definition of V is unread.
 - The deviation from the deduced distribution, and its cause. The secondary quotes the paper: "It is seen that the largest discrepancies occur on the high velocity side of the maximum, where there is a small excess of atoms in the experimental distribution. It should be noted that the experimental points could be plotted with the high velocity side matched to the theoretical curve." The brief for this work spoke of a deviation at low speeds attributed to collisions near the slit; no source read says so, and the paper's wording on the low side, and on any collisions near the slit, is unread. The potassium data and the paper's other figures are unread too.
 
+## Tier 5, Newton's world (`docs/plans/scenarios.md`)
+
+Traced on 2026-10-07 by web search and fetch (the Internet Archive, Wikisource, JPL, NASA, IERS). "Out" marks a
+figure left out of every comparison until it is read.
+
+| Figure | Source to read | State |
+|---|---|---|
+| Maupertuis's flattening, about 1/178, from the Lapland degree and Picard's | P.-L. M. de Maupertuis, *La figure de la terre* (1738), and his memoir in the *Mémoires de l'Académie royale des sciences* for 1737; the latitudes of Picard's arc, J. Picard, *Mesure de la terre* (1671) | out: the 1738 book's pages read give the two degrees (57437.9 and 57060 toises) and the formula, with no flattening and no latitude for Picard's arc |
+| Huygens's "578 à 577" | the page image of p. 156 of the 1690 Leiden printing | in the code as printed, read from the text layer; the image to be checked |
+| Jupiter's J2 from Juno, about 14 696 × 10⁻⁶ | L. Iess et al., *Nature* 555, 220–222 (2018), the table of zonal harmonics | out: the PDF could not be fetched; the explainer of GALILEAN_MOONS names the bulge without its size |
+
 ## The book, Chapter 19 (`docs/book/dossiers/19.md`)
 
 Traced on 2026-10-07. Read at first hand: Kohlrausch and Weber's memoir of 1857 (pp. 219, 260, 264) and their report in
@@ -405,3 +426,14 @@ pp. 343-344; Carlip (2000), p. 1; the abstract of GW170817. Left untraced:
 - P. and T. Ehrenfest, Phys. Z. 8 (1907) 311; M. Kac, Bull. AMS 53 (1947) 1002, and *Probability and Related Topics in Physical Sciences* (1959), chap. III: the urns, the mean recurrence time and the ring, attributed as the tier's literature map gives them.
 - A. Einstein, Annalen der Physik 17 (1905) 549: read in Cowper's translation; Einstein's solid (Annalen 22, 1907) unread.
 - L. S. Ornstein on the grain's memory (Proc. Amsterdam, 1917–1919): unread.
+
+## The book, Chapter 14 (`docs/book/dossiers/14.md`)
+
+- D. Bernoulli, "Réflexions et éclaircissements sur les nouvelles vibrations des cordes", Mémoires de l'Académie de Berlin (1753, printed 1755): the claim that every motion of a string is a sum of its simple modes, stated in the chapter without a quotation and unread.
+- L. Euler, "Sur la vibration des cordes" (E140), Mém. Berlin 4 (1750) 69–85: only the Euler Archive's record read; the paper and Struik's partial translation (*A Source Book in Mathematics*, 1969, 357–359) to read.
+- J. le R. d'Alembert, the "Suite" of the Recherches, Histoire de l'Académie de Berlin, année 1747, pp. 220 and after (pp. 230–232 in Aubin's excerpt): unread; the printing year of the volume (1749 or 1750) to fix from the title page.
+- M. G. Calkin, "Motion of a falling spring", Am. J. Phys. 61, 261–264 (1993): read through Cross and Wheatland's account (Sec. III B).
+- H. C. Hardy, D. Telfair and W. H. Pielemeier, J. Acoust. Soc. Am. 13, 226 (1942): the abstract only; whether ± 0.05 m/s is a standard uncertainty (already D9-era note in `simulation/datasets/sound.py`).
+- The Paris Academy's 1738 measurement that Laplace cites (337.18 m/s at 6 °C, his figure): its own report unread.
+- The CRC Handbook's table of sound speeds: the edition and page (D9.15).
+- The 1846 American edition of Motte's Principia: its publisher, read from the title page of the scan.

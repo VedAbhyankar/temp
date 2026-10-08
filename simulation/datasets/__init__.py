@@ -13,10 +13,13 @@ from simulation.datasets.collisions import COLLISIONS
 from simulation.datasets.constants import GRAVITATION
 from simulation.datasets.density import DENSITY
 from simulation.datasets.descents import DESCENTS
+from simulation.datasets.charges_history import COULOMB_BALANCE, GEIGER_MARSDEN, MILLIKAN_DROP
 from simulation.datasets.electron import ELECTRON
 from simulation.datasets.electrostatics import INVERSE_SQUARE
 from simulation.datasets.friction import FRICTION
 from simulation.datasets.galileo import GALILEO
+from simulation.datasets.patriot import PATRIOT
+from simulation.datasets.mars_climate_orbiter import MARS_CLIMATE_ORBITER
 from simulation.datasets.gravity_speed import GRAVITY_SPEED
 from simulation.datasets.engines import ENGINES
 from simulation.datasets.falling import FALLING
@@ -33,18 +36,26 @@ from simulation.datasets.particles import PARTICLES
 from simulation.datasets.planets import ORBITS
 from simulation.datasets.pendulums import PENDULUMS
 from simulation.datasets.relativity import RELATIVITY
+from simulation.datasets.roemer import ROEMER
+from simulation.datasets.tycho import TYCHO_MARS
+from simulation.datasets.moons import GALILEAN_MOONS
+from simulation.datasets.earth_shape import EARTH_SHAPE
 from simulation.datasets.seconds_pendulum import KATER
+from simulation.datasets.third_law import THIRD_LAW
 from simulation.datasets.thermal import THERMAL
 from simulation.datasets.trojans import TROJANS
 from simulation.datasets.transport import TRANSPORT
 from simulation.datasets.sound import ARGON_SOUND, SOUND
 from simulation.datasets.sound_history import SOUND_HISTORY
+from simulation.datasets.rotation_in_space import ROTATION_IN_SPACE
 
 DATASETS = (
     GRAVITATION,
     FALLING,
     COLLISIONS,
     GALILEO,
+    PATRIOT,
+    MARS_CLIMATE_ORBITER,
     ORBITS,
     DENSITY,
     KATER,
@@ -54,6 +65,12 @@ DATASETS = (
     BALL_LIMITS,
     PENDULUMS,
     FOUCAULT_1851,
+    THIRD_LAW,
+    ROEMER,
+    TYCHO_MARS,
+    GALILEAN_MOONS,
+    EARTH_SHAPE,
+    ROTATION_IN_SPACE,
     CHAOS,
     DESCENTS,
     PARTICLES,
@@ -64,6 +81,9 @@ DATASETS = (
     OSCILLATORS,
     INVERSE_SQUARE,
     ELECTRON,
+    GEIGER_MARSDEN,
+    COULOMB_BALANCE,
+    MILLIKAN_DROP,
     INDUCTION,
     LIGHT_SPEED,
     LIGHT_SPEED_APPARATUS,
