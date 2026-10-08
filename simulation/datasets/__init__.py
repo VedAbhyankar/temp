@@ -45,6 +45,7 @@ from simulation.datasets.trojans import TROJANS
 from simulation.datasets.transport import TRANSPORT
 from simulation.datasets.sound import ARGON_SOUND, SOUND
 from simulation.datasets.sound_history import SOUND_HISTORY
+from simulation.datasets.rotation_in_space import ROTATION_IN_SPACE
 
 DATASETS = (
     GRAVITATION,
@@ -65,6 +66,7 @@ DATASETS = (
     TYCHO_MARS,
     GALILEAN_MOONS,
     EARTH_SHAPE,
+    ROTATION_IN_SPACE,
     CHAOS,
     DESCENTS,
     PARTICLES,

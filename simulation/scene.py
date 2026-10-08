@@ -122,6 +122,7 @@ from simulation.fields_that_move import MovingFieldsMixin
 from simulation.gases import GasesMixin
 from simulation.spins import SpinsMixin
 from simulation.systems import SystemsMixin
+from simulation.bodies_in_space import SpaceMixin
 from simulation import universe as universes
 
 INDUCTION_FORCES = (INDUCTION_FORCE, f"{INDUCTION_FORCE} brake")  # A11.30: the pushes' names
@@ -533,6 +534,7 @@ def _with_axes(vector, axes):
 class Scene(
     PrescribedMixin,
     SystemsMixin,
+    SpaceMixin,
     SpinsMixin,
     EnginesMixin,
     CountedMixin,

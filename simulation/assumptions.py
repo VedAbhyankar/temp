@@ -841,6 +841,23 @@ TIER6_ASSUMPTIONS = (
             f"{_TURN}test_a_turning_force_left_out_of_the_count_fails_the_step",
         ],
     ),
+    Assumption(
+        "A6.21",
+        "A body turning in three axes is a system on the scene's clock",
+        "Tier 6 re-opened: a scene may hold bodies turning in three axes about centres that "
+        "stay put, each stepped in sub-steps of its own to the scene's time and reset with the "
+        "scene. Point masses on circular orbits about its centre turn it by their gradient "
+        "(A6.19). A free body is checked after every step: its angular momentum in space and its "
+        "energy must agree with their start, or the step fails. Each is watched for a flip, a "
+        "tumble, a swing or the turning of its pole.",
+        [f"{_SCENE}.add_body_in_space", "simulation.bodies_in_space.BodyInSpace",
+         "simulation.bodies_in_space.BodyInSpace.advance_to",
+         "simulation.bodies_in_space.BodyInSpace.check",
+         "simulation.bodies_in_space.BodyInSpace.reset",
+         "simulation.bodies_in_space.Orbiter"],  # fmt: skip
+        ["tests/test_tier6_space.py::test_the_racket_preset_flips_at_the_calculators_half_period"
+         "_and_keeps_its_angular_momentum"],  # fmt: skip
+    ),
 )
 
 _ENV = "tests/test_simulation_environment.py::"
