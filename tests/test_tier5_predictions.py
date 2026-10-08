@@ -51,10 +51,41 @@ def test_halleys_return_comes_nearer_the_observed_with_each_planet_added():
 def test_the_evidence_sets_each_run_beside_the_observed_perihelion():
     preset = presets.find_preset("HALLEYS_COMET_RETURNS")
     rows = readings.evidence(Scene(), preset)
-    assert [row["verdict"] for row in rows] == ["undecided"] * 7
+    assert [row["verdict"] for row in rows] == ["undecided"] * 11
     assert rows[0]["theory"].startswith("Newton's law, Halley's 1705 orbit")
+    assert rows[3]["theory"].startswith("Newton's law, Halley's orbit as Clairaut made it")
     days = [row["prediction"]["value"] / 86400 for row in rows]
-    assert 10.5 < days[4] - 12.0623 < 10.7  # hindsight, Jupiter and Saturn: Mar 23.64
+    assert 10.5 < days[8] - 12.0623 < 10.7  # hindsight, Jupiter and Saturn: Mar 23.64
+
+
+def test_halleys_dates_count_their_hours_from_noon():
+    # Synopsis, p. 16: 1665 March 1, 7 h P.M. is 96 d 19 h 8 m after the perihelion of
+    # "Novemb. 24, 11 h 52 m"; 7 h P.M. is hour 7 of a day that begins at noon
+    after = predictions.julian_day_halley(1665, 3, 1, 7, 0) - predictions.julian_day_halley(
+        1664, 11, 24, 11, 52
+    )
+    assert abs(after - (96 + 19 / 24 + 8 / 1440)) < 1e-6
+    assert predictions.julian_day_halley(1682, 9, 4, 7, 39) == float(predictions.HALLEY_TP_JD)
+    assert abs(predictions.HALLEY_1607_JD - 2308303.159722) < 1e-6  # 1607 Oct 26, 15 h 50 m
+
+
+def test_clairauts_orbit_meets_1607_and_its_return_comes_nearer_than_the_76_year_ellipse():
+    run = predictions.precomputed("halley_clairaut")
+    assert run["seed"]["target_1607_jd"] == predictions.HALLEY_1607_JD
+    runs = run["runs"]
+    for label, each in runs.items():
+        for step in ("h", "half"):
+            assert abs(each[step]["tries"][-1][1]) < predictions.CLAIRAUT_MISS_DAYS, label
+    # under the Sun alone the run forward repeats the run backward's 27 352.16 days
+    alone = runs["the Sun alone"]
+    interval = float(predictions.HALLEY_TP_JD) - predictions.HALLEY_1607_JD
+    kepler = float(predictions.HALLEY_TP_JD) + interval
+    assert abs(alone["return_jd"] - kepler) < 2 * alone["truncation_days"] + 0.02
+    observed = 2363592.5623  # 1759 Mar 13.06 TDB, Horizons record 90000027
+    mean_ellipse = predictions.precomputed("halley_1705")["runs"]
+    for label in ("the Sun, Jupiter and Saturn", "every planet"):
+        miss = abs(runs[label]["return_jd"] - observed)
+        assert miss < abs(mean_ellipse[label]["return_jd"] - observed) / 4, label
 
 
 def test_halleys_own_orbit_returns_after_his_76_years_under_the_sun_alone():
@@ -157,3 +188,16 @@ def test_halleys_own_orbit_comes_back_from_its_seed():
     stored = predictions.precomputed("halley_1705")["runs"]["the Sun alone"]["perihelia_half"]
     again = predictions.halley_1705_return(("Sun",), predictions.HALLEY_STEPS[1])
     assert again == pytest.approx(stored, abs=1e-6)
+
+
+@pytest.mark.slow
+def test_clairauts_orbit_comes_back_from_its_seed():
+    # Jupiter and Saturn at h: the last try's run backward and the run forward, about 3 minutes
+    label, h = "the Sun, Jupiter and Saturn", predictions.HALLEY_STEPS[0]
+    stored = predictions.precomputed("halley_clairaut")["runs"][label]["h"]
+    pullers = predictions.HALLEY_SETS[label]
+    a_au, miss = stored["tries"][-1]
+    back = predictions.previous_perihelion(pullers, a_au, h)
+    assert back - predictions.HALLEY_1607_JD == pytest.approx(miss, abs=1e-6)
+    again = predictions.clairaut_return(pullers, a_au, h)
+    assert again == pytest.approx(stored["perihelia"], abs=1e-6)

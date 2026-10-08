@@ -523,11 +523,26 @@ HALLEY_INCLINATION_DEG = 17.0 + 56.0 / 60.0
 HALLEY_PERIHELION_DEG = 300.0 + 2.0 + 52.0 / 60.0 + 45.0 / 3600.0  # Aquarius begins at 300
 HALLEY_Q_AU = 0.58328
 HALLEY_PERIOD_YEARS = 76.0
-# Sept. 14 (Gregorian), 7 h 39 m London time: JD 2335654.81875. London's apparent solar time
-# differs from mean time by the equation of time, under 5 minutes in mid-September, and UT
-# from TDB by about 10 s in 1682: both under 0.004 days, named and left out (an estimate).
-HALLEY_TP_JD = "2335654.818750000"
 JULIAN_YEAR_DAYS = 365.25
+
+
+def julian_day_halley(year, month, day, hours, minutes):
+    """The Julian day of a date as Halley's table prints it: the Julian calendar, the hours of
+    equated (mean) time at London counted from noon, the astronomer's day. His example on
+    p. 16 shows the count: 7 h P.M. on 1665 March 1 is 96 d 19 h 8 m after "Novemb. 24, 11 h
+    52 m", which holds only when both hours run from noon. Meeus, Astronomical Algorithms,
+    ch. 7, with B = 0 for the Julian calendar:
+        JD = INT(365.25 (Y + 4716)) + INT(30.6001 (M + 1)) + D - 1524.5,  D = day + 1/2 + t."""
+    if month <= 2:
+        year, month = year - 1, month + 12
+    noon = day + 0.5 + (hours + minutes / 60.0) / 24.0
+    return int(365.25 * (year + 4716)) + int(30.6001 * (month + 1)) + noon - 1524.5
+
+
+# The table's "Temp. equat. Perihelii": 1682 Sept. 4, 7 h 39 m, Julian (Sept. 14, 19 h 39 m
+# Gregorian, civil): JD 2335655.31875. London lies 0.1 deg west of Greenwich (24 s), and TDB
+# ran ahead of UT by about 10 s in 1682: both under 0.001 days, named and left out.
+HALLEY_TP_JD = "2335655.318750000"
 
 
 def ecliptic_state(q, e, inclination, node, perihelion_arg, gm, since_perihelion):
@@ -558,17 +573,18 @@ def ecliptic_state(q, e, inclination, node, perihelion_arg, gm, since_perihelion
     return turn(xo, yo), turn(vxo, vyo)
 
 
-def halley_1705_elements():
+def halley_1705_elements(a=None):
     """Halley's elements as an ellipse in the ecliptic of J2000: (q, e, i, node, argument of
     perihelion) in m and radians. The period of 76 years gives a by Kepler's third law,
-    a^3 = G M T^2 / (4 pi^2). His longitudes are carried from the equinox of 1682 to that of
+    a^3 = G M T^2 / (4 pi^2), unless `a` (m) is given. His longitudes are carried from the equinox of 1682 to that of
     J2000 by the general precession, p_A (precession_in_longitude); the slow turn of the
     ecliptic between, under 0.05 deg, is left out (an estimate). His motion is retrograde, so
     the inclination is 180 deg less his 17 deg 56', and the argument of perihelion is the node
     less the perihelion, 108 deg 23' 45", as his table's last column prints."""
     gm = horizons.gm("Sun").value
     period = HALLEY_PERIOD_YEARS * JULIAN_YEAR_DAYS * DAY
-    a = (gm * period**2 / (4.0 * math.pi**2)) ** (1.0 / 3.0)
+    if a is None:
+        a = (gm * period**2 / (4.0 * math.pi**2)) ** (1.0 / 3.0)
     q = HALLEY_Q_AU * AU
     shift = -precession_in_longitude(float(HALLEY_TP_JD))  # from 1682's equinox to J2000's
     node = math.radians(HALLEY_NODE_DEG + shift)
@@ -608,6 +624,92 @@ def halley_1705_return(pullers, h_days):
     return [start + t / DAY for t in times]
 
 
+# Halley's comet as Clairaut made it (A5.31). Halley's 76 years is a mean of past revolutions,
+# so it already holds the planets' pulls; Clairaut worked their pulls over the revolution from
+# 1607 to 1682 as well. As an integration: the semi-major axis of the comet's ellipse at the
+# 1682 perihelion is chosen so that the run backward among the planets meets Halley's
+# perihelion of 1607; the run forward from the same state gives the return. Halley's table,
+# p. 7, prints for 1607 "Oct. 16. 3.50" (d. h. m., equated time), node in Taurus 20 deg 21',
+# inclination 17 deg 2', perihelion in Aquarius 2 deg 16', perihelion distance 58680.
+HALLEY_1607_JD = julian_day_halley(1607, 10, 16, 3, 50)  # 1607 Oct 26, 15 h 50 m Gregorian
+CLAIRAUT_SETS = ("the Sun alone", "the Sun, Jupiter and Saturn", "the planets known in 1759",
+                 "every planet")  # fmt: skip
+CLAIRAUT_GUESS_AU = 18.145  # the first semi-major axis tried; the shoot moves it
+CLAIRAUT_MISS_DAYS = 0.01  # A5.31: the run backward meets 1607 within this
+CLAIRAUT_BACK_DAYS = 28500  # past the 27 352 days to 1607
+
+
+def previous_perihelion(pullers, a_au, h_days):
+    """The Julian day of the comet's perihelion before 1682, run backward among `pullers`
+    from Halley's 1682 elements with the semi-major axis `a_au`. Newton's law and Verlet are
+    symmetric in time, so the run with every velocity reversed is the run backward (A5.31)."""
+    elements = halley_1705_elements(a_au * AU)
+    run = _start_from_elements(pullers, "halley1705", HALLEY_TP_JD, elements, 0.0)
+    run.v = [[-c for c in w] for w in run.v]
+    times = closest_approaches(run, "Halley", "Sun", h_days * DAY, CLAIRAUT_BACK_DAYS * DAY)
+    earlier = [t for t in times if t > 0.5 * CLAIRAUT_BACK_DAYS * DAY]  # past the start's own
+    return float(HALLEY_TP_JD) - earlier[0] / DAY
+
+
+def clairaut_shoot(pullers, h_days, a_au=CLAIRAUT_GUESS_AU):
+    """The semi-major axis (AU) whose run backward meets HALLEY_1607_JD, and each try as
+    (a, miss in days). The first correction takes Kepler's slope, d(miss)/da = 3 T / (2 a);
+    the rest are secant steps on the last two tries (A5.31)."""
+    tries = [(a_au, previous_perihelion(pullers, a_au, h_days) - HALLEY_1607_JD)]
+    period = float(HALLEY_TP_JD) - HALLEY_1607_JD
+    a_au = a_au - tries[0][1] / (1.5 * period / a_au)
+    while True:
+        tries.append((a_au, previous_perihelion(pullers, a_au, h_days) - HALLEY_1607_JD))
+        if abs(tries[-1][1]) < CLAIRAUT_MISS_DAYS:  # A5.31: met 1607 within 0.01 days
+            return a_au, tries
+        if len(tries) >= 6:  # A5.31: a shoot that does not close is refused
+            raise ValueError(f"A5.31: the shoot to 1607 did not close: {tries}")
+        (a0, f0), (a1, f1) = tries[-2:]
+        a_au = a1 - f1 * (a1 - a0) / (f1 - f0)
+
+
+def clairaut_return(pullers, a_au, h_days):
+    """The Julian days of the perihelia after 1682, run forward among `pullers` from Halley's
+    1682 elements with the semi-major axis `a_au`."""
+    elements = halley_1705_elements(a_au * AU)
+    run = _start_from_elements(pullers, "halley1705", HALLEY_TP_JD, elements, 0.0)
+    times = closest_approaches(run, "Halley", "Sun", h_days * DAY, HALLEY_DURATION * DAY)
+    return [float(HALLEY_TP_JD) + t / DAY for t in times]
+
+
+def clairaut_set(job):
+    """One set at one step, job = (label, h in days): the shoot to 1607 and the run forward."""
+    label, h_days = job
+    a_au, tries = clairaut_shoot(HALLEY_SETS[label], h_days)
+    return {"a_au": a_au, "tries": tries,
+            "perihelia": clairaut_return(HALLEY_SETS[label], a_au, h_days)}  # fmt: skip
+
+
+def compute_halley_clairaut(jobs=map):
+    """Every set of CLAIRAUT_SETS shot to 1607 and run forward, at h and h/2: the precomputed
+    run's body. jobs: a map over (label, h) pairs, the built-in one or a process pool's."""
+    keys = [(label, h) for label in CLAIRAUT_SETS for h in HALLEY_STEPS]
+    done = dict(zip(keys, jobs(clairaut_set, keys)))
+    runs = {}
+    for label in CLAIRAUT_SETS:
+        coarse, fine = done[(label, HALLEY_STEPS[0])], done[(label, HALLEY_STEPS[1])]
+        estimate = richardson(coarse["perihelia"][-1], fine["perihelia"][-1])
+        runs[label] = {"h": coarse, "half": fine, "return_jd": fine["perihelia"][-1],
+                       "truncation_days": estimate}  # fmt: skip
+    return {
+        "seed": {
+            "start": "Halley's elements (Synopsis, 1705, p. 7) at his perihelion, 1682 Sept. 4, "
+            "7 h 39 m, Julian, hours from noon (JD 2335655.31875); DE441's planets there",
+            "target_1607_jd": HALLEY_1607_JD,
+            "first_guess_au": CLAIRAUT_GUESS_AU,
+            "miss_days": CLAIRAUT_MISS_DAYS,
+            "steps_days": list(HALLEY_STEPS),
+            "integrator": "velocity verlet, binary64 (A5.29); backward by reversed velocities",
+        },
+        "runs": runs,
+    }
+
+
 # The SAO/1682 orbit as Horizons prints it (record 90000026): its epoch 2335640.5 "may be
 # 2335641.0 (hour ambiguous: 12h/0h)".
 SAO_1682 = {"q_au": 0.5826210000000001, "e": 0.967933, "tp": 2335655.7793999999,
@@ -643,7 +745,8 @@ def compute_halley_1705():
     return {
         "seed": {
             "start": "Halley's elements (Synopsis, 1705, p. 7) at his perihelion, "
-            "1682 Sept. 14 7 h 39 m (JD 2335654.81875); DE441's planets there",
+            "1682 Sept. 4, 7 h 39 m, Julian, hours from noon (JD 2335655.31875); "
+            "DE441's planets there",
             "period_years": HALLEY_PERIOD_YEARS,
             "steps_days": list(HALLEY_STEPS),
             "integrator": "velocity verlet, binary64 (A5.29)",

@@ -147,6 +147,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A5.28 | 5 | simulation | A closed form follows a body in a planet's pull, its error bounded | - |
 | A5.29 | 5 | engine | A long run is one nominal run in floats, its truncation estimated by halving the step | - |
 | A5.30 | 5 | simulation | A planet may turn, when the scene says so | - |
+| A5.31 | 5 | simulation | Halley's comet as Clairaut made it: one element chosen to meet the return before | - |
 | A6.1 | 6 | engine | The units of turning | T6.1 |
 | A6.2 | 6 | engine | A shape gives a moment of inertia | T6.2 |
 | A6.3 | 6 | engine | A torque is r cross F | T6.3 |

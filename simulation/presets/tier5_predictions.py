@@ -44,7 +44,7 @@ def halleys_comet_returns(scene):
     scene.set_step_size(decimal("21600", SECOND))  # a quarter of a day
     scene.set_integrator("velocity verlet")
     scene.set_gravitation(True)
-    when = predictions.HALLEY_TP_JD  # Halley's perihelion, 1682 Sept. 14, 7 h 39 m
+    when = predictions.HALLEY_TP_JD  # Halley's perihelion, 1682 Sept. 14, 19 h 39 m Gregorian
     for name in ("Sun", "Jupiter", "Saturn"):
         x, v = horizons.state(f"b{horizons.HORIZONS_ID[name]}_halley1705.txt", when)
         scene.add_body(name, x=x, v=v, mass=mass_of(name))
@@ -56,11 +56,13 @@ def halleys_comet_returns(scene):
 def halley_evidence(scene):
     """Each long run's perihelion of 1759 beside the observed one, as the time after 1759
     March 1.0 TDB; the range is the run's truncation, an estimate (A5.29). First the runs from
-    Halley's own orbit of 1705, then those from the orbit fitted later to the observations
-    of 1682 to 1836 (SAO/1682), labelled hindsight."""
+    Halley's own orbit of 1705 with his mean period, the planets' pull counted twice; then
+    that orbit as Clairaut made it, its period chosen to meet 1607 (A5.31); then the orbit
+    fitted later to the observations of 1682 to 1836 (SAO/1682), labelled hindsight."""
     observed = PREDICTIONS["Halley's comet's perihelion of 1759, after 1759 March 1.0 TDB"]
     rows = []
-    for name, orbit in (("halley_1705", "Halley's 1705 orbit"),
+    for name, orbit in (("halley_1705", "Halley's 1705 orbit, his 76 years: pulls counted twice"),
+                        ("halley_clairaut", "Halley's orbit as Clairaut made it, through 1607"),
                         ("halley", "the orbit fitted to 1682-1836, hindsight")):  # fmt: skip
         for label, run in predictions.precomputed(name)["runs"].items():
             after = (run["return_jd"] - float(MARCH_1759)) * horizons.DAY
