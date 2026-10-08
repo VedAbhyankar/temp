@@ -19,6 +19,7 @@ from simulation.presets.tier5_surface import TIER5_SURFACE_PRESETS
 from simulation.presets.tier6 import TIER6_PRESETS
 from simulation.presets.tier7 import TIER7_PRESETS
 from simulation.presets.tier10 import TIER10_PRESETS
+from simulation.presets.tier10_orbits import TIER10_ORBIT_PRESETS
 from simulation.presets.tier8 import TIER8_PRESETS
 from simulation.presets.tier11a import TIER11A_PRESETS
 from simulation.presets.tier12_bent import TIER12_BENT_PRESETS
@@ -63,6 +64,7 @@ ALL = (
     + TIER11D_PRESETS
     + TIER11D_BENCH_PRESETS
     + TIER10_PRESETS
+    + TIER10_ORBIT_PRESETS
     + TIER12_GAS_PRESETS
     + TIER12_PISTON_PRESETS
     + TIER12_ENGINE_PRESETS

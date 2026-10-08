@@ -100,6 +100,20 @@ Lagrange found in 1772 that three bodies can keep the shape of an equilateral tr
 
 JPL's catalogue holds 10 633 numbered Trojans (retrieved 2026-10-07): 6697 ahead of Jupiter, their mean lead 63.266° ± 0.149°, and 3936 behind, their mean lag 62.191° ± 0.192° (`simulation/datasets/trojans.py`). The point L4, 60°, lies 22.0σ from the L4 cloud's mean, and the run's tadpole, 64.281°, 6.8σ: both disagree, and the disagreement teaches. A tadpole is lopsided, 16° toward Jupiter and 20° away in this run, so a cloud caught at random moments of its swings has its mean beyond 60°, by an amount the spread of the Trojans' swings sets; one body's run gives neither the point's nor the cloud's mean. The clouds' counts, 1.70 ± 0.03 to one, disagree with the restricted problem's mirror symmetry (y → −y with t → −t) by 20.5σ: the model holds neither the Trojans' capture nor the surveys' bias ([The Sun, Jupiter and the Trojans](preset:LAGRANGE_POINTS)).
 
+### Four histories of order and chaos
+
+Four results of the history of mechanics run as presets of their own setups (`simulation/presets/tier10_orbits.py`). Three catalogue kinds were added for them in a logged re-opening of the tier, each with its failing test first (`tests/test_tier10_orbits.py`): a body in Hénon and Heiles's potential, a pendulum on a shaken pivot, and a body turning on its orbit.
+
+Newton read the Moon's apse as a law of force (*Principia*, Book I, Prop. 45, Cor. 2). An apse that turns three degrees a revolution makes the angle from perigee to perigee 363°, so for a nearly circular orbit 3 − n = (360/363)² and n = 2.0164606; he printed 2 4/243 = 2.0164609, "very nearly". (The register's "3°3′" is corrected to Newton's three degrees: 363°3′ gives 2.01673, and only 363° gives his fraction.) His Sun subtracts from the Earth's pull a share growing as r, 1/357.45 of it at the mean distance, and his rule 360° √((1 − ε)/(1 − 4ε)) turns the apse 1°31′28.4″ a revolution: "about half". Run 1% from a circle, the r^-(2 4/243) orbit turns 3.00013° a revolution against the theory's 3.00005°, and the Sun's share 1°31′29.9″ against Newton's printed 1°31′28″ ([Newton reads the Moon's apse](preset:NEWTONS_APSIDAL_ADVANCE)). The missing half is the Sun's second-order pull, found by Clairaut in 1749; the inverse square stood.
+
+A pendulum whose pivot is shaken as a cos Ωt (Stephenson, 1908; Kapitza, 1951) has L with t in it (A10.4). Averaged over the shaking it feels U_eff = −m g l cos θ + (m a² Ω²/4) sin² θ, whose top is a valley once a Ω > √(2 g l): 99.097 rad/s for l = 0.2 m and a = 2 cm, and the swing about the top 7.9623 rad/s at 150 rad/s (Landau and Lifshitz, §30). Let go 0.1 rad from the top, the rod shaken at 150 rad/s stays within 0.100 rad of it for 2 s and rocks at 7.979 rad/s; at 80 rad/s it passes the horizontal at 0.821 s, on a still pivot at 0.500 s ([A pendulum stands on a shaken pivot](preset:STEPHENSON_KAPITZA_PENDULUM)). Neither paper's apparatus is traced, so the rod and stroke are the plan's.
+
+Hénon and Heiles (1964) cut a star's motion in the potential U = ½ (x² + y²) + x² y − y³/3 by the line x = 0. At E = 1/12 a twin 10⁻⁹ m away is 1.5 × 10⁻⁸ m away after 500 s, its separation growing linearly as on a torus; at 1/8 (from y = −0.2 m) and 1/6 the twins part, 3.4 × 10⁻⁶ m and 1.0 × 10⁻³ m apart at 100 s, a Lyapunov exponent near 0.14 s⁻¹ at 1/6 ([Hénon and Heiles's sections](preset:HENON_HEILES_SECTIONS)). The energies are the classic ones; the paper's own are untraced (D10.26).
+
+HYPERION_PARAGRAPH
+
+The Kirkwood gaps and Laskar's Lyapunov time need a long run of many bodies, Tier 5's `LongRun`, which is not yet on `main`; their presets wait on it.
+
 ### What a Lagrangian of particles cannot hold
 
 Every U(q, t) of Tier 10 depends on the coordinates at one moment: a pull acts at once across any distance (A10.15, spec A5). A delayed interaction needs coordinates of its own for what carries it, a field's, which Tier 11c builds. A force that depends on a body's velocity and does no work, the magnetic part of the Lorentz force, has no U(q, t) at all: it needs a potential linear in the velocity, q v · A. That is the trigger to leave.
@@ -135,6 +149,7 @@ A system lives in the scene by name (A10.17): `scene.add_lagrangian_system(name,
 | **A10.19** | A cloud of states is stepped together and its area read with its estimate |
 | **A10.20** | A twin starts a set offset away, and the pair's separation is read every step |
 | **A10.21** | A system's start is typed or dragged, and the run begins again from it |
+| **A10.22** | A body turning on its orbit is two lumps on a rod and a disc; its ω₀ lies above 0 and at most √3 |
 
 Tier 10 also restates A2.10 (the scene's frame is inertial; turning coordinates are a choice of coordinates) and adds A5.30 (a planet turns only when the scene asks), each a logged re-opening in its tier's notes.
 
@@ -157,6 +172,9 @@ Tier 10 also restates A2.10 (the scene's frame is inertial; turning coordinates 
 | Earth's apse under the midpoint rule, 4 d | KEPLER_IN_HAMILTONS_FORM | 0.142° a year; RK4 0.00335° in 50 years |
 | Tadpole from 80° | LAGRANGE_POINTS | 44.455° to 80.244°, about 150 years, mean 64.281° |
 | Trojans' clouds | TROJANS (JPL) | L4 63.266° ± 0.149°, L5 62.191° ± 0.192°, 6697 to 3936 |
+| Apse at r^-(2 4/243), Sun's share | NEWTONS_APSIDAL_ADVANCE | 3.00013° a revolution (theory 3.00005°); 1°31′29.9″ (Newton 1°31′28″) |
+| Shaken pivot, 0.2 m, 2 cm | STEPHENSON_KAPITZA_PENDULUM | stands at 150 rad/s, rocking at 7.979 rad/s; falls at 80 |
+| Hénon and Heiles's twins at 100 s | HENON_HEILES_SECTIONS | 6.1 × 10⁻⁹, 3.4 × 10⁻⁶, 1.0 × 10⁻³ m at 1/12, 1/8, 1/6 |
 
 ## Deliberately left out
 
