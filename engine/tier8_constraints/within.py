@@ -8,13 +8,17 @@ and its value at the step's end, which the velocity after multiplies. Derivation
 docs/tier_notes/tier8.md, "The impulse's turn within the step".
 """
 
-from engine.tier0_kinematics_scalar.quantity import IndeterminateError, Quantity
+from engine.tier0_kinematics_scalar.quantity import Quantity
 from engine.tier1_vectors.vector import Vector
 from engine.tier7_collision import declared as tier7
 from engine.tier7_collision.rounding import bound, up
 from engine.tier8_constraints.rows import FRICTION, JOINT, ROPE
 
 GROWTH = 1.0 + 2.0**-44  # the floats' own rounding, a few dozen operations each
+
+
+class TurnError(ValueError):
+    """A row's turn within the step that cannot be bounded; the scene refuses the step."""
 
 
 class Motion:
@@ -121,7 +125,7 @@ def _line_turn(span, shift, reach):
     `reach` at any moment: 2 shift / (2 span - reach), by Dunkl and Williams (A8.8)."""
     room = 2.0 * span - reach
     if room <= 0.0:  # A0.11: the joint's anchors may meet within the step
-        raise IndeterminateError("a joint's anchors may meet within the step (A8.8)")
+        raise TurnError("a joint's anchors may meet within the step (A8.8)")
     return 2.0 * shift / room
 
 
@@ -144,7 +148,7 @@ def _contact_turns(row, bodies, ends, motion, dt, which):
         reach = sum(dt * (max(m.speed, m.change) + o * max(m.spin, m.turn))
                     for m, o in zip(motion, offsets))  # fmt: skip
         if reach >= tier7.line_length(manifold, bodies, i, j):  # A8.8: Dunkl-Williams' room
-            raise IndeterminateError("a contact's normal may turn past its line within the step")
+            raise TurnError("a contact's normal may turn past its line within the step (A8.8)")
     turn = tier7._turn(manifold, bodies, i, j, turning, moving, offsets)
     shifts = tier7._shifts(point, [bodies[i], bodies[j]], turn, turning, moving, offsets)
     if point.clipped:  # a clipped point slides along its edge (A7.10)
@@ -153,4 +157,4 @@ def _contact_turns(row, bodies, ends, motion, dt, which):
     return turn, shifts
 
 
-__all__ = ["Motion", "motions", "turned_coefficients"]
+__all__ = ["Motion", "TurnError", "motions", "turned_coefficients"]

@@ -527,8 +527,8 @@ centre starts at (1.68295, −2.96279) m/s² over the first step, against the (1
 for a ladder whose foot keeps to the floor and top to the wall, within the step's ranges of ±0.036 and ±0.007 m/s².
 
 [A stack of ten boxes](preset:STACK_OF_TEN) shows where the memory's ranges give out. The ten boxes rest, the top one 30
-micrometres down, and the declared ranges double every few steps until the step refuses near 0.035 s with thirty passes,
-0.017 s with ten. A bound on the whole island, the plan's question 5, is what a tall stack needs.
+micrometres down, and the declared ranges grow with every step until the step refuses at 0.052 s with thirty passes,
+0.014 s with ten, where the rows' turn within the step has no bound left (A8.8). A bound on the whole island, the plan's question 5, is what a tall stack needs.
 
 ## Alternate universes
 

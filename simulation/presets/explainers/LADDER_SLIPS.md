@@ -8,9 +8,9 @@
 
 *t = 0.001.* The ladder's centre moves at (0.00168295 ± 3.6e-5, −0.00296279 ± 7e-6) m/s: (1.68295, −2.96279) m/s² over the step, the calculation's (1.68125, −2.96973) m/s² within the ranges' ±0.036 and ±0.007 m/s².
 
-*t = 0.05.* At (1.3136 ± 0.00011, 0.768001 ± 0.00019) m, moving at (0.0840477 ± 0.0017, −0.149475 ± 0.0029) m/s.
+*t = 0.05.* At (1.3136 ± 0.00011, 0.768001 ± 0.00019) m, moving at (0.0840477 ± 0.0017, −0.149475 ± 0.003) m/s.
 
-*t = 0.1.* At (1.31986 ± 0.00071, 0.756756 ± 0.0012) m, moving at (0.167885 ± 0.014, −0.304936 ± 0.024) m/s. The floor's friction point is orange, sliding; the floor pushes 66.13 N and its friction is 37.70 N, 0.57 of it.
+*t = 0.1.* At (1.31986 ± 0.00072, 0.756756 ± 0.0013) m, moving at (0.167885 ± 0.014, −0.304936 ± 0.025) m/s. The floor's friction point is orange, sliding; the floor pushes 66.13 N and its friction is 37.70 N, 0.57 of it.
 
 **What it shows.** Below its slip angle the ladder cannot stand on a measured coefficient: its foot slides out and its top slides down the wall. The ranges then grow fast, since the ladder turns and its contacts move along its faces each step, and the scene stops at 0.1 s while they are small.
 

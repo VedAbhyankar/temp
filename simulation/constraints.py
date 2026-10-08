@@ -24,6 +24,7 @@ from engine.tier8_constraints.friction import OURS, INVERTED, PUSHING, RULES, SL
 from engine.tier8_constraints.friction import checked_friction
 from engine.tier8_constraints.joints import Anchor, DistanceJoint, RevoluteJoint, RopeJoint
 from engine.tier8_constraints import lohner
+from engine.tier8_constraints.within import TurnError
 from engine.tier7_collision.impulse import inverse_mass
 from engine.tier7_collision.rounding import bound
 from engine.tier7_collision.static import StaticBody
@@ -214,8 +215,12 @@ def resolve(scene, was):
     before = {k: (bodies[k].v, bodies[k].omega) for k, o in enumerate(members) if not o.static}
     turned = _turned(state, index)
     plus = {k: (bodies[k].x, bodies[k].v) for k, o in enumerate(members) if not o.static}
-    solution = solve(bodies, constraints, scene.step_size, rates, start, applied, state.settings(),
-                     turned)  # fmt: skip
+    try:
+        solution = solve(bodies, constraints, scene.step_size, rates, start, applied,
+                         state.settings(), turned)  # fmt: skip
+    except TurnError as reason:  # A8.8: the ranges have grown past a bound on the rows' turn
+        refusal = f"{reason}; the ranges have grown too wide to solve"
+        raise contacts.ContactError(refusal) from reason
     solution.apply(bodies)  # A7.21: each impulse moves the whole body at once
     moved = _correct(scene, state, members, bodies, constraints)
     _carry_frames(scene, state, members, bodies, solution, plus, moved)  # A8.21

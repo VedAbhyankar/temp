@@ -10,6 +10,8 @@ the step".
 
 import math
 
+import pytest
+
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
     METRE,
@@ -22,6 +24,7 @@ from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS
 from engine.tier6_rotation import shapes
+from simulation.presets import tier8 as presets
 from simulation.scene import Scene, ValidationError
 
 GM, R = EARTH_GM.value, EARTH_RADIUS.value  # the scene's planet: its centre at (0, -R)
@@ -231,3 +234,15 @@ def test_a_block_sliding_down_a_slope_keeps_the_true_slide_in_its_ranges():
     truth = _true_slide(start, tilt, 0.57, 200)
     held, _ = _held(scene, block, truth)
     assert held == 200
+
+
+def test_a_turn_with_no_bound_refuses_the_step():
+    """A8.8: ten boxes stacked, solved by ten passes; their ranges grow until the rows' turn
+    within the step has no bound, and the scene refuses the step at 0.014 s, naming A8.8."""
+    scene = Scene(step_size=decimal("0.001", SECOND), axes=2)
+    presets.stack_of_ten(scene)
+    scene.set_iterations(10)
+    with pytest.raises(ValidationError, match="A8.8"):
+        for _ in range(30):
+            scene.step()
+    assert 0.0135 < scene.time.value < 0.0145

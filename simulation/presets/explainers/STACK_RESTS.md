@@ -6,7 +6,7 @@
 
 **Look.**
 
-*t = 0.001.* Box 3 stands at (0, 0.5 ± 4.9e-6) m with velocity (0, −0.00208264 ± 0.0021) m/s. In the first step nothing is remembered: the pull acts alone through the step and the passes from zero leave part of each weight unmet.
+*t = 0.001.* Box 3 stands at (0 ± 2.5e-11, 0.5 ± 4.9e-6) m with velocity (0 ± 5.1e-8, −0.00208264 ± 0.0021) m/s. In the first step nothing is remembered: the pull acts alone through the step and the passes from zero leave part of each weight unmet.
 
 *t = 0.2.* Box 3 at (−2.0e-6 ± 1.7e-5, 0.499994 ± 2.6e-5) m, its upward speed −6.2e-9 m/s: at rest, 6 micrometres down, all of it from the first steps.
 

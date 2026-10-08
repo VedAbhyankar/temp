@@ -95,14 +95,18 @@ def _with_turn(rows, bodies, entries, state, rates, dt, lagged, start, others):
     own = [0.0] * size
     for _ in range(8):
         assumed = [sum_up(others[i] + [plain[i], own[i]]) for i in range(size)]
-        moving = within_step.motions(entries, state, start, assumed)
-        turns = {id(row): within_step.turned_coefficients(row, bodies, moving, dt.upper)
-                 for row in rows}  # fmt: skip
-        found = geometric(rows, bodies, entries, state, rates, dt, lagged, turns)
+        try:
+            moving = within_step.motions(entries, state, start, assumed)
+            turns = {id(row): within_step.turned_coefficients(row, bodies, moving, dt.upper)
+                     for row in rows}  # fmt: skip
+            found = geometric(rows, bodies, entries, state, rates, dt, lagged, turns)
+        except OverflowError as reason:  # A0.2: the widths left binary64 on the way
+            unbounded = "a row's turn within the step has no finite bound (A8.8)"
+            raise within_step.TurnError(unbounded) from reason
         if all(f <= p + o for f, p, o in zip(found[0], plain, own)):  # A8.8: within the width
             return found
         own = [2.0 * max(f - p, 0.0) for f, p in zip(found[0], plain)]
-    raise ValueError("a row's turn within the step did not settle (A8.8)")
+    raise within_step.TurnError("a row's turn within the step did not settle (A8.8)")
 
 
 def _within(turned, radii):

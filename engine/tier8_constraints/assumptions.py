@@ -104,7 +104,8 @@ ASSUMPTIONS = (
          f"{_W}a_bob_on_a_taut_rope_keeps_the_true_swing_in_its_ranges",
          f"{_W}a_disc_hung_by_its_rim_keeps_the_true_motion_until_its_ranges_refuse",
          f"{_W}a_bob_on_a_rod_kept_per_axis_keeps_the_true_swing_in_its_ranges",
-         f"{_W}a_block_sliding_down_a_slope_keeps_the_true_slide_in_its_ranges"],  # fmt: skip
+         f"{_W}a_block_sliding_down_a_slope_keeps_the_true_slide_in_its_ranges",
+         f"{_W}a_turn_with_no_bound_refuses_the_step"],  # fmt: skip
     ),
     Assumption(
         "A8.10",
