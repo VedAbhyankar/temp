@@ -1,5 +1,5 @@
-"""Tier 5's presets of Newton's predictions, made and tested: Halley's comet's return, Uranus's
-wandering and Neptune found, Mercury's perihelion, and Cavendish weighing the Earth.
+"""Tier 5's presets of Newton's predictions, made and tested: Halley's comet's return,
+Mercury's perihelion, and Cavendish weighing the Earth.
 
 Each scene is a window a World steps in the sandbox, built from JPL's Horizons; the decades
 behind each prediction are the long runs of simulation/predictions.py, precomputed with their
@@ -108,51 +108,6 @@ def halley_evidence(scene):
     return rows
 
 
-def uranus_and_neptune(scene):
-    scene.set_axes(3)
-    scene.set_step_size(decimal("432000", SECOND))  # five days
-    scene.set_integrator("velocity verlet")
-    scene.set_gravitation(True)
-    for name in ("Sun", "Jupiter", "Saturn", "Uranus", "Neptune"):
-        x, v = horizons.state(f"b{horizons.HORIZONS_ID[name]}_1781_1847.txt", "2386157.500000000")
-        scene.add_body(name, x=x, v=v, mass=mass_of(name))  # 1820 Dec 23.0 TDB
-    scene.stop_at_time(decimal("63072000", SECOND))  # 730 days
-
-
-def neptune_evidence(scene):
-    """Each run's place for the unseen planet on 1847 Jan 1.0, and Le Verrier's, beside Galle's
-    planet carried to that day; DE441's Neptune beside Galle's place of 23 September. Every
-    longitude from the mean equinox of the date, in degrees; the range is the run's truncation,
-    estimated (A5.29)."""
-    run = predictions.precomputed("uranus")
-    shift = run["precession_1847_deg"]
-    carried = PREDICTIONS[
-        "Galle's planet carried to 1 January 1847, heliocentric longitude, in degrees"
-    ]
-    rows = []
-    for radius, fit in run["unseen_planet"].items():
-        coarse, fine = fit["h"]["longitude_j2000_deg"], fit["half"]["longitude_j2000_deg"]
-        spread = max(abs(coarse - fine) / 3, 1e-9)
-        place = Quantity(fine + shift, DIMENSIONLESS, radius=spread)
-        rows.append(
-            (
-                f"Newton's law, an unseen planet on a circle of {radius} AU (range estimated)",
-                place,
-                carried,
-            )
-        )
-    le_verrier = PREDICTIONS[
-        "Le Verrier's true heliocentric longitude of the planet, 1 January 1847, in degrees"
-    ]
-    rows.append(("Le Verrier's elements (31 August 1846)", le_verrier.value, carried))
-    _, _, of_date = predictions.neptune_longitude("1847")
-    rows.append(("DE441's Neptune, 1 January 1847", decimal(repr(of_date), DIMENSIONLESS), carried))
-    galle = PREDICTIONS["Galle's planet, heliocentric longitude 23 September 1846, in degrees"]
-    _, _, of_date = predictions.neptune_longitude("galle")
-    rows.append(("DE441's Neptune at Galle's moment", decimal(repr(of_date), DIMENSIONLESS), galle))
-    return rows
-
-
 def cavendish_weighs_the_earth(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("1", SECOND))
@@ -238,19 +193,6 @@ PREDICTION_PRESETS = [
         strobe=None,
         tier=5,
         evidence=halley_evidence,
-    ),
-    Preset(
-        "UNSEEN_PLANET_FOUND",
-        "Uranus wanders and Neptune is found",
-        "Uranus fitted to its places to 1820 strays 158 arcseconds by 1845; an unseen planet on a "
-        "circle, fitted to the strays, lies 1.2 degrees from where Galle found Neptune for a "
-        "circle of 30 AU and 12.5 degrees for Le Verrier's 36.154 AU.",
-        uranus_and_neptune,
-        focus="Uranus",
-        view="solid",
-        strobe=None,
-        tier=5,
-        evidence=neptune_evidence,
     ),
     Preset(
         "CAVENDISH_WEIGHS_THE_EARTH",
