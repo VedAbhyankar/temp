@@ -54,7 +54,7 @@ x(t) = x₀ + v₀t + ½at².  {#eq:position}
 
 - A fraction written tight, `dx/dt` or `(u + v)/(1 + uv/c²)`, takes the symbols touching the stroke; written loose, `v² sin 2θ / g`, it takes everything back to the last `+`, `−` or `=` and on to the next. Parentheses round a whole numerator or denominator are dropped.
 - Scripts in Unicode (`x₀`, `t²`, `rⁿ⁻¹`) or written `x_n`, `x_{n+1}`, `2^{k+1}`; `Σ_{k=0}^{n−1}` and `lim_{Δt→0}` set their limits below and above.
-- `√(…)`, `½`, `|x|`, primes `x′`; `sin`, `cos`, `lim` and the other names in `FUNCTIONS` upright; a number, a space and a unit (`9.8 m/s²`) sets the unit upright; a space between two symbols (`a k dt`) is kept as a thin space; two spaces set two equations apart on one line. Write a mark over a letter as a letter of its own (`v_a`, `r₀`): combining accents (ā, r̃) do not lay out.
+- `√(…)`, `½`, `|x|`, primes `x′`; `sin`, `cos`, `lim` and the other names in `FUNCTIONS` upright; a number, a space and a unit (`9.8 m/s²`) sets the unit upright, and so does a unit after a bracket that closes a group holding a number (`(9.8 ± 0.1) m/s²`), while a unit after a group of symbols alone (`(a + b) m`) stays italic; a space between two symbols (`a k dt`) is kept as a thin space; two spaces set two equations apart on one line. Write a mark over a letter as a letter of its own (`v_a`, `r₀`): combining accents (ā, r̃) do not lay out.
 - A list item's line stays prose unless it carries a label.
 
 ### Mathematics in the text
