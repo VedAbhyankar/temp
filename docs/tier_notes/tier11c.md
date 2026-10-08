@@ -411,6 +411,60 @@ c = 10 m/s. A sheet switched on at t = 0 reaches a charge 5 m away at 0.5 s, and
 In our universe a metre takes light 3.3 ns, far below any time a hand measures; that is why Coulomb's and Ampère's
 laws passed for instantaneous for a century.
 
+## The historical presets
+
+Three experiments of this tier's history are run as their own presets, with the setup and the figures their sources
+print (`simulation/presets/tier11c_history.py`).
+
+**Fizeau's wheel, 1849.** ([Fizeau's toothed wheel, 1849](preset:FIZEAUS_WHEEL).) Fizeau's wheel had N = 720 teeth
+and as many gaps; his mirror stood L = 8633 m away, "approximative"; he saw the first eclipse "vers 12,6 tours par
+seconde" (*C. R.* 29, 91–92). Light crosses 2L in t = 2L/c = 57.5932 μs. In that time a wheel turning f times a second
+turns 2π f t, and the returning light meets a tooth in place of its gap when that turn is half the pitch, π/N:
+
+2π f (2L / c) = π / N, so f = c / (4 N L) = 12.0578 turns a second.
+
+The scene runs the light as two bodies at c: the light going, and its mirror image beyond the mirror coming back,
+which meets it at the mirror at L/c and is the returning light from then on (the method of images). The wheel is a
+Tier 6 disc turning at Fizeau's 12.6 turns a second. The returning light reaches it in the window 57.55 ± 0.05 μs, the
+wheel has turned 4.556 × 10⁻³ rad, 0.5225 of a pitch, and a beam as wide as a gap is let back at 1 − 2 × 0.4775 =
+0.045 of its brightness, 0.0442 ± 0.0009 over the window: all but eclipsed. Fizeau's rate gives c = 4 N L f =
+313 275 km/s; his own figure, 70 948 leagues a second, Maxwell quoted as 314 858 km/s. Neither carries an uncertainty, so the
+evidence row is undecided.
+
+**Maxwell's charging capacitor, 1861 to 1865.** ([Maxwell's charging capacitor](preset:THE_CHARGING_CAPACITOR).)
+Ampère's ∮ B · dl = μ₀ I gives two values for one loop round a charging capacitor, by the surface chosen. The grid's
+Ampère-Maxwell half-step, summed over a patch of E_z places, telescopes to the loop round the patch: the change of E
+on the patch is S times the circulation of c B less the current's kicks, so
+
+∮ B · dl = μ₀ (I + ε₀ dΦ_E/dt)
+
+holds on every patch to the rounding. In a conducting box a wire carries 1 A at 50 MHz past a 2 cm gap. At 4.99 ns B
+circulates 9.307 × 10⁻⁷ T m round a 7 cm loop in the gap, where no current crosses: Ampère asks zero, Maxwell's term
+asks 9.307 × 10⁻⁷ T m with a displacement current of 0.741 A. Round the wire Ampère asks 1.2566 × 10⁻⁶ T m, and the
+grid and Maxwell read 1.1813 × 10⁻⁶ T m, the plate's field returning through the patch as −0.060 A.
+
+**The Courant limit, 1928.** ([Past the Courant limit the grid blows up](preset:COURANT_BLOWS_UP).) On a line the
+grid's dispersion relation sin(ω dt/2) = S sin(k ds/2) gives a real ω to every wave only for S ≤ 1. Past it the
+two-cell wave has ω dt/2 = π/2 + i arccosh S and is multiplied each step by g = (S + √(S² − 1))², 2.42817 at
+S = 1.1; on d axes S√d takes the place of S (`unbounded.growth_per_step`). Our universe refuses such a step (A11.36);
+`scene.bend("A11.36", "allowed")` lifts the ceiling in a universe whose readings say so. The same pulse at S = 0.99
+runs at c and keeps its height of 0.49988 V/m; at S = 1.1 the two-cell wave grows out of the rounding from step 45,
+the ratio of one step's largest value to the last climbing to 2.4146 by step 81, where the field reaches
+3.2 × 10¹⁴ V/m. No energy bounds the rounding past the limit, so the grid's rounding radius is infinite and Poynting's
+account is left out of its reading.
+
+**Re-opening: the Courant ceiling bends (2026-10-08).** The check of A11.36 now reads the universe:
+`yee.checked_courant(courant, axes, bounded)` keeps its floor, S surely above 0, and drops its ceiling where
+`bounded` is False; `YeeGrid.bounded` is True, and `unbounded.UnboundedGrid` sets it False; `GridRounding(...,
+bounded=False)` accepts S past the limit and gives an infinite radius. `FieldSpace` builds an `UnboundedGrid` while the
+scene bends A11.36 to "allowed", and every grid reading names the bend.
+
+Three presets of B11 wait. Hertz's standing waves of 1888 (a half wavelength in air of 4.5 m, 320 000 km/s) need a
+current source driven by Tier 11b's LC circuit, and the oscillator's own capacity and inductance from Hertz's papers,
+still to read. Fizeau's moving water of 1851 (tubes of 1.487 m, water at 7.069 m/s, fringes moved 0.23) needs the
+light's wavelength from his note, still to read, and a moving medium in the optics scene. Kennedy and Thorndike's
+unequal arms of 1932 need Tier 11d's wave bench with a velocity that changes over months, and their figures read.
+
 ## Reference
 
 ### Assumptions

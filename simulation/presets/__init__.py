@@ -30,6 +30,7 @@ from simulation.presets.tier12_trigger import TIER12_TRIGGER_PRESETS
 from simulation.presets.tier12_counting import TIER12_COUNTING_PRESETS
 from simulation.presets.tier11c import TIER11C_PRESETS
 from simulation.presets.tier11c_look_back import TIER11C_LOOK_BACK_PRESETS
+from simulation.presets.tier11c_history import TIER11C_HISTORY_PRESETS
 from simulation.presets.tier11d import TIER11D_PRESETS
 from simulation.presets.tier11d_bench import TIER11D_BENCH_PRESETS
 from simulation.presets.tier12_demon import TIER12_DEMON_PRESETS
@@ -60,6 +61,7 @@ ALL = (
     + TIER9_PRESETS
     + TIER11C_PRESETS
     + TIER11C_LOOK_BACK_PRESETS
+    + TIER11C_HISTORY_PRESETS
     + TIER11D_PRESETS
     + TIER11D_BENCH_PRESETS
     + TIER10_PRESETS

@@ -81,3 +81,16 @@ def test_the_courant_preset_grows_2_41_a_step_past_the_limit_and_keeps_the_pulse
     assert abs(growth["S = 1.1"][1] - 2.42817) < 1e-5
     assert growth["S = 1.1"][2] > 1e14 and growth["S = 0.99"][2] < 0.5
     assert growth["S = 0.99"][1] == 1.0
+
+
+def test_b_curls_round_the_gap_as_maxwells_term_asks_and_ampere_alone_asks_zero():
+    scene = Scene()
+    _preset("THE_CHARGING_CAPACITOR").build(scene)
+    scene.run()
+    loops = tier11c_history.capacitor_loops(scene)
+    for row in loops.values():  # A11.33: the half-step is Maxwell's law on every patch
+        assert abs(row["circulation"] - row["maxwell"]) <= 1e-9 * abs(row["maxwell"])
+    gap, wire = loops["gap"], loops["wire"]
+    assert abs(gap["current"]) < 1e-15 and gap["ampere"] < 1e-21
+    assert abs(gap["circulation"] - 9.307e-7) < 1e-10 and abs(gap["displacement"] - 0.7406) < 1e-3
+    assert abs(wire["current"] - 1.0) < 1e-4 and abs(wire["circulation"] - 1.1813e-6) < 1e-10
