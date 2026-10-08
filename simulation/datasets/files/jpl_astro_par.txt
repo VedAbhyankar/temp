@@ -1,0 +1,21 @@
+# JPL Solar System Dynamics, 'Astrodynamic Parameters', https://ssd.jpl.nasa.gov/astro_par.html,
+# retrieved 2026-10-07 with curl; the rows as the page gives them, the HTML removed.
+day = 86400 s
+Julian century = 36525 d
+astronomical unit au = 149597870700 m (IAU 2012 Resolution B1)
+Newtonian constant of gravitation G = 6.67430 (+- 0.00015) x 10^-11 kg^-1 m^3 s^-2 (2018 CODATA)
+general precession in longitude = 5028.83 (+- 0.04) arcsec/Cy
+light time for 1 au = au/c = 499.004783836 s
+heliocentric gravitational constant GM sun = 1.32712440041279419 x 10^20 m^3 s^-2 (ref. 4: Park et al. 2021)
+# Planetary Masses. "These data are from the JPL planetary ephemeris DE440 (ref. 4, below)." GM (km^3 s^-2):
+Mercury 22031.868551
+Venus 324858.592000
+Earth 398600.435507
+Moon 4902.800118
+Mars system 42828.375816
+Jupiter system 126712764.100000
+Saturn system 37940584.841800
+Uranus system 5794556.400000
+Neptune system 6836527.100580
+# ref. 4: Park, R.S., et al., 2021, "The JPL Planetary and Lunar Ephemerides DE440 and DE441",
+# Astronomical Journal, 161:105.
