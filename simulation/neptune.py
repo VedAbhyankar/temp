@@ -27,8 +27,9 @@ END = 2395662.5  # 1847 Jan 1.0 TDB
 FIT_UNTIL = predictions.URANUS_FIT_UNTIL  # 1846 Jan 1.0: the places through 1845
 SAMPLE_DAYS = 100
 STEPS = (5.0, 2.5)  # days: h and h/2, for the reported runs
-GRID_STEP = 10.0  # days: the inverse problem's fits; each fit's rms is read again at h
-GRID_AXES_AU = (36.154,)  # Le Verrier's axis; the circles of 30 to 38.4 AU: predictions.py
+GRID_STEP = STEPS[0]  # days: the inverse problem's fits
+GRID_AXES_AU = (36.154,)  # Le Verrier's axis, from every first guess
+OTHER_AXES_AU = (30.0, 33.0, 38.4)  # each from the best first guess at 36.154 AU
 GRID_LONGITUDES = tuple(range(0, 360, 30))  # degrees: the first guesses of the planet's place
 GRID_ECCENTRICITIES = (0.0, 0.1)  # first guesses; 0.1 with perihelion opposite the place
 
@@ -112,7 +113,9 @@ def longitude_of_date(name_or_elements, jd):
 def start(pullers=("Jupiter", "Saturn"), shift=(0.0,) * 6, unseen=None):
     """A LongRun at 1690 Jan 1.0: the Sun with the inner planets folded in, `pullers` and
     Uranus from DE441, Uranus moved by shift (m, m/s); `unseen`, (a, e, varpi, L, mass over
-    the Sun's, epoch JD), a planet on that ellipse carried to 1690 by Kepler's equation."""
+    the Sun's, epoch JD), a planet on that ellipse carried to 1690 by Kepler's equation, about
+    the centre of mass of the bodies inside it: set about the Sun alone, it takes on the Sun's
+    13 m/s swing about that centre, and its run drifts 1.25 degrees from its ellipse by 1847."""
     names = ["Sun"] + list(pullers) + ["Uranus"]
     gms, places, velocities = [], [], []
     for name in names:
@@ -130,11 +133,14 @@ def start(pullers=("Jupiter", "Saturn"), shift=(0.0,) * 6, unseen=None):
         gm = sun_gm() * mass
         if not gm > 0.0:  # A5.29: a body's G M is zero or above; a planet that pulls, above
             raise ValueError("an unseen planet needs a mass above zero")
-        x, v = ellipse_state(a, e, varpi, mean, sun_gm() + gm, (float(EPOCH) - epoch) * DAY)
+        inner = sum(run.gms)  # the planet circles the centre of mass of every body inside it
+        cx = [sum(g * p[k] for g, p in zip(run.gms, run.x)) / inner for k in range(3)]
+        cv = [sum(g * w[k] for g, w in zip(run.gms, run.v)) / inner for k in range(3)]
+        x, v = ellipse_state(a, e, varpi, mean, inner + gm, (float(EPOCH) - epoch) * DAY)
         run.names.append("Unseen planet")
         run.gms.append(gm)
-        run.x.append([run.x[0][k] + x[k] for k in range(3)])
-        run.v.append([run.v[0][k] + v[k] for k in range(3)])
+        run.x.append([cx[k] + x[k] for k in range(3)])
+        run.v.append([cv[k] + v[k] for k in range(3)])
         run._a = None
     return run
 
@@ -355,6 +361,8 @@ def compute_neptune(workers=4):
         known = pool.submit(_known)
         made = {name: pool.submit(_prediction, name) for name in neptune.ELEMENTS}
         family = list(pool.map(family_member, grid))
+        seed = min((f for f in family if not f["failed"]), key=lambda f: f["rms_arcsec"])
+        axes = list(pool.map(family_member, [(a, seed["guess_deg"], seed["guess_e"]) for a in OTHER_AXES_AU]))
         known = known.result()
         made = {name: job.result() for name, job in made.items()}
     return {
@@ -362,7 +370,8 @@ def compute_neptune(workers=4):
             "start": "Horizons, 1690 Jan 1.0 TDB: DE441; the inner planets folded into the Sun",
             "epoch_jd": EPOCH, "end_jd": END, "fit_until_jd": FIT_UNTIL,
             "steps_days": list(STEPS), "grid_step_days": GRID_STEP,
-            "grid": {"axes_au": list(GRID_AXES_AU), "longitudes_deg": list(GRID_LONGITUDES),
+            "grid": {"axes_au": list(GRID_AXES_AU), "other_axes_au": list(OTHER_AXES_AU),
+                     "longitudes_deg": list(GRID_LONGITUDES),
                      "eccentricities": list(GRID_ECCENTRICITIES), "count": len(grid)},
             "sky": "DE441's Uranus, every 100 days, heliocentric, ecliptic of J2000",
             "integrator": "velocity verlet, binary64 (A5.29); fits by damped Gauss-Newton",
@@ -372,6 +381,7 @@ def compute_neptune(workers=4):
         "neptune": report(sky_rows, [0.0] * 6, pullers=("Jupiter", "Saturn", "Neptune")),
         "predictions": made,
         "family": family,
+        "other_axes": axes,
         "conjunction_jd": conjunction_jd(),
     }  # fmt: skip
 
