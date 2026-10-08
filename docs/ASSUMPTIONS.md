@@ -307,6 +307,8 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A11.85 | 11 | simulation | A probe reads the closed form; a fringe is found by golden-section search | - |
 | A11.86 | 11 | simulation | A path of least time crosses a straight boundary at two typed speeds | - |
 | A11.87 | 11 | simulation | A charge moves at a constant speed on a straight line through a uniform medium | - |
+| A11.88 | 11 | simulation | A drop in a gas feels Stokes's drag with Cunningham's slip | - |
+| A11.89 | 11 | simulation | Two equal balls that touch share their charge equally | - |
 | A12.1 | 12 | engine | Temperature is the mean kinetic energy per axis | - |
 | A12.2 | 12 | engine | Pressure is momentum delivered to a wall | - |
 | A12.3 | 12 | engine | Smooth hard discs and spheres | - |

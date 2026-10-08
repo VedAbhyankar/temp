@@ -22,6 +22,11 @@ M, MS = METRE, Dimension(length=1, time=-1)
 VISCOSITY = Dimension(mass=1, length=-1, time=-1)
 
 
+def _holds(q, x):
+    """Whether the range q holds x, within rounding of x's own float sum."""
+    return abs(q.value - x) <= q.radius + 1e-12 * abs(x)
+
+
 def _drop(scene, charge="0"):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.05", SECOND))
@@ -42,7 +47,7 @@ def test_a_charged_drop_falls_at_stokess_speed_with_cunninghams_slip():
     scene.run()
     zeta = 6.0 * math.pi * 1.824e-5 * 2.76e-6 / 1.029716  # A11.88
     v = scene.get_object(drop.id).particle.v[1]
-    assert v.contains(-7.9e-13 / zeta)
+    assert _holds(v, -7.9e-13 / zeta)
     assert abs(v.value + 7.9e-13 / zeta) < 1e-12 * 7.9e-13 / zeta + 1e-18
     assert not scene.laws()["energy"][0]  # A11.88: the drag heats the air
 
@@ -68,10 +73,10 @@ def test_two_equal_balls_that_touch_share_their_charge_and_keep_the_total():
                             decimal("1e-3", KILOGRAM))  # fmt: skip
     scene.set_charge(second.id, decimal("0", COULOMB))
     scene.share_charge(first.id, second.id)  # A11.89
-    assert scene.charge_of(first.id).contains(2e-9)
-    assert scene.charge_of(second.id).contains(2e-9)
+    assert _holds(scene.charge_of(first.id), 2e-9)
+    assert _holds(scene.charge_of(second.id), 2e-9)
     total = scene.charge_of(first.id) + scene.charge_of(second.id)
-    assert total.contains(4e-9)
+    assert _holds(total, 4e-9)
     scene.set_charge(second.id, None)
     with pytest.raises((ValidationError, ValueError)):  # A11.89: both balls carry a charge
         scene.share_charge(first.id, second.id)
@@ -89,5 +94,5 @@ def test_a_drop_in_a_field_rises_at_the_speed_its_net_force_over_the_drag_gives(
     scene.run()
     zeta = 6.0 * math.pi * 1.824e-5 * 2.76e-6
     v = scene.get_object(drop.id).particle.v[1]
-    assert v.contains(2.88e-18 * 318050 / zeta)
+    assert _holds(v, 2.88e-18 * 318050 / zeta)
     assert isinstance(v, Quantity)

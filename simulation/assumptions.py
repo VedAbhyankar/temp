@@ -1328,6 +1328,44 @@ TIER11A_ASSUMPTIONS = (
             "allowed_in_one_that_bends_them",
         ],
     ),
+    Assumption(
+        "A11.88",
+        "A drop in a gas feels Stokes's drag with Cunningham's slip",
+        "A charged drop of radius a moving slowly through a gas of viscosity eta feels "
+        "-6 pi eta a v / (1 + A l / a): Stokes's law, which holds where the drop's Reynolds "
+        "number is small, with Cunningham's slip term A l / a for a mean free path l not small "
+        "beside a (Millikan 1913 measured A = 0.874). Within a step the push is constant, so the "
+        "drop relaxes to its terminal velocity exactly, by exp(-zeta dt / m); the step's "
+        "velocity at its end is run forward. The slip term is zero or more; a drop with a drag "
+        "is refused where a magnetic field acts, since Boris's turn has no drag; the drag "
+        "withholds energy, turned into the gas's heat.",
+        [
+            f"{_SCENE}.set_stokes_drag",
+            f"{_CHARGES}.set_stokes_drag",
+            f"{_CHARGES}._turn",
+            f"{_CHARGES}._refuse",
+            f"{_CHARGES}.withheld",
+        ],
+        [
+            "tests/test_tier11a_history.py::test_a_charged_drop_falls_at_stokess_speed_with_"
+            "cunninghams_slip",
+            "tests/test_tier11a_history.py::test_stokess_drag_is_refused_where_a_magnetic_field_"
+            "acts_or_with_a_slip_below_zero",
+        ],
+    ),
+    Assumption(
+        "A11.89",
+        "Two equal balls that touch share their charge equally",
+        "Two equal conducting balls brought into contact and parted carry half their total "
+        "charge each, by symmetry; the total is kept (A11.1). Both must carry a charge, zero "
+        "allowed. Balls of unequal size share in proportion to their capacitances, which this "
+        "scene does not compute.",
+        [f"{_SCENE}.share_charge", f"{_CHARGES}.share"],
+        [
+            "tests/test_tier11a_history.py::test_two_equal_balls_that_touch_share_their_charge_"
+            "and_keep_the_total"
+        ],
+    ),
 )
 
 
