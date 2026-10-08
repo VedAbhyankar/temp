@@ -4,4 +4,5 @@
 # See docs/book/REWORK.md. Add a line when a document's rework merges.
 14-waves-and-the-speed-of-a-push
 01-numbers
+13-oscillators
 interlude-a-how-a-computer-adds
