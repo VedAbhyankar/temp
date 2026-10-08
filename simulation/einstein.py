@@ -24,7 +24,7 @@ from engine.tier2_dynamics.closed_form import checked_mass, checked_vector
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
 from engine.tier4_momentum.units import NEWTON_SECOND
 from engine.tier12_thermodynamics import einstein, kinetic
-from engine.tier12_thermodynamics.gas import Disc, HardDiscGas
+from engine.tier12_thermodynamics.gas import NO_GAS, Disc, HardDiscGas
 from engine.tier12_thermodynamics.units import BOLTZMANN, KELVIN
 
 METRE_PER_SECOND = METRE / SECOND
@@ -205,7 +205,9 @@ class EinsteinMixin:
         checked_vector(start, METRE, "a heavy disc's start")
         lengths, place = [c.value for c in size], [c.value for c in start]
         kelvin = require(temperature, KELVIN, "a gas's temperature").value
-        light_m, heavy_m = checked_mass(light_mass).value, checked_mass(heavy_mass).value
+        signs = self.rule("A2.2")  # A2.2, as the universe has it
+        light_m = checked_mass(light_mass, signs, NO_GAS).value  # A2.2: a gas
+        heavy_m = checked_mass(heavy_mass, signs, NO_GAS).value  # A2.2: in that gas
         r = 0.5 * require(light_diameter, METRE, "a disc's diameter").value
         big = 0.5 * require(heavy_diameter, METRE, "a disc's diameter").value
         newtons = require(force, NEWTON, "a force").value

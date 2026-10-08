@@ -304,16 +304,21 @@ class Collision:
         "momentum_kept", "energy_kept", "impulses", "reaction", "reaction_kept",
     )  # fmt: skip
 
-    def __init__(self, time, object_ids, kind, before, after, masses, reaction=two_bodies.PAIR):
+    def __init__(self, time, object_ids, kind, before, after, masses, reaction=two_bodies.PAIR,
+                 signs=dynamics.POSITIVE):  # fmt: skip
         self.time, self.object_ids, self.kind = time, tuple(object_ids), kind
         self.velocities_before, self.velocities_after = before, after
         self.impulses = tuple(
-            momenta.of(m, v1 - v0) for m, v0, v1 in zip(masses, before, after)
+            momenta.of(m, v1 - v0, signs) for m, v0, v1 in zip(masses, before, after)
         )  # A2.18: what each body was given, m (v' - v), one end of a pair each
-        self.momentum_before = momenta.total_momentum(zip(masses, before))
-        self.momentum_after = momenta.total_momentum(zip(masses, after))
-        self.kinetic_before = _sum_of(energies.kinetic(m, v) for m, v in zip(masses, before))
-        self.kinetic_after = _sum_of(energies.kinetic(m, v) for m, v in zip(masses, after))
+        self.momentum_before = momenta.total_momentum(zip(masses, before), signs)  # A2.2
+        self.momentum_after = momenta.total_momentum(zip(masses, after), signs)  # A2.2
+        self.kinetic_before = _sum_of(
+            energies.kinetic(m, v, signs) for m, v in zip(masses, before)
+        )  # A2.2, as the universe has it
+        self.kinetic_after = _sum_of(
+            energies.kinetic(m, v, signs) for m, v in zip(masses, after)
+        )  # A2.2, as the universe has it
         self.momentum_kept = agrees(self.momentum_before, self.momentum_after)
         self.energy_kept = agrees(self.kinetic_before, self.kinetic_after)
         # A4.3 as the universe has it: the first body's impulse is -λ times the second's
@@ -848,7 +853,8 @@ class Scene(
                 "a relativistic scene builds a long body from separate pieces (A13.14)"
             )
         obj = self.add_body(name, x, v, mass, color=color)
-        obj.particle = RigidBody(x, v, mass, shape, orientation, omega)
+        obj.particle = RigidBody(x, v, mass, shape, orientation, omega,
+                                 self.rule("A2.2"))  # A2.2, as the universe has it
         obj.shape = shape
         obj.start_spin = (obj.particle.orientation, obj.particle.omega)
         obj.spins = [self._spin(obj, *obj.start_spin, "start")]
@@ -2659,6 +2665,7 @@ class Scene(
             return
         bodies = [o for o in self._objects.values() if o.mass is not None and o.radius is not None]
         reaction = self.rule("A4.3")  # A4.3, the reaction as the scene's universe has it (A0.43)
+        signs = self.rule("A2.2")  # A2.2, the signs of mass as the scene's universe has them
         for i, first in enumerate(bodies):
             for second in bodies[i + 1 :]:
                 p, q = first.particle, second.particle
@@ -2674,15 +2681,17 @@ class Scene(
                 before = (p.v, q.v)
                 if self._collisions == "elastic":
                     after = two_bodies.elastic(
-                        first.mass, p.x, p.v, second.mass, q.x, q.v, reaction
-                    )
+                        first.mass, p.x, p.v, second.mass, q.x, q.v, reaction, signs
+                    )  # A2.2, as the universe has it
                 else:
-                    together = two_bodies.stuck(first.mass, p.v, second.mass, q.v, reaction)
+                    together = two_bodies.stuck(
+                        first.mass, p.v, second.mass, q.v, reaction, signs
+                    )  # A2.2, as the universe has it
                     after = (together, together)
                 masses = (first.mass, second.mass)
                 found = Collision(
                     self._time, (first.id, second.id), self._collisions, before, after, masses,
-                    reaction,
+                    reaction, signs,
                 )  # fmt: skip
                 if self._universe.is_bent("A4.3"):  # A4.3 bent: the impulses λ to 1, e = 1 kept
                     broken = not found.reaction_kept or (
@@ -2818,7 +2827,9 @@ class Scene(
         total = None
         if self._acts_on("uniform field", obj):
             g = self._fields["uniform field"].g
-            total = energies.potential(obj.mass, g, x, Vector.zero(self._axes, METRE))
+            total = energies.potential(
+                obj.mass, g, x, Vector.zero(self._axes, METRE), self.rule("A2.2")
+            )  # A2.2, as the universe has it
         if self._acts_on("planet", obj):
             u = self._fields["planet"].potential_at(x, metric=self.metric) * obj.mass
             total = u if total is None else total + u

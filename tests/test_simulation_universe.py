@@ -281,9 +281,12 @@ def test_a_negative_and_a_positive_mass_run_away_together_keeping_momentum_and_e
 
 
 def test_a_negative_mass_is_refused_where_its_code_keeps_masses_positive_and_ours_unbends_none():
-    scene = _pair(radius=decimal("0.1", METRE))  # Tier 4's collisions take positive masses
-    with pytest.raises(ValueError, match="a radius or a shape") as refused:
-        scene.step()
+    scene = _pair()  # a shape's contacts divide by an effective mass a negative one may zero
+    with pytest.raises(ValueError, match="effective mass") as refused:
+        scene.add_rigid_body("Disc", x=Vector2(decimal("3", METRE), 0.0 * METRE),
+                             v=Vector2(0.0 * METRE / SECOND, 0.0 * METRE / SECOND),
+                             mass=decimal("-1", KILOGRAM),
+                             shape=shapes.Disc(decimal("0.1", METRE)))  # fmt: skip
     assert readings.assumptions_behind(refused.value) == ["A2.2"]
     scene = _pair()
     with pytest.raises(ValueError, match="Negative mass"):
@@ -372,6 +375,6 @@ def test_the_engine_reads_the_bend_where_it_takes_a_mass_and_names_what_has_no_m
     pull = gravity.acceleration(negative, right, Vector2(decimal("1", METRE), 0.0 * METRE),
                                 signs="either")  # fmt: skip
     assert pull[0].value > 0.0  # a negative mass pushes every body away
-    with pytest.raises(ValueError, match="no circular orbit") as refused:
+    with pytest.raises(ValueError, match="circular orbit needs a pull") as refused:
         gravity.circular_speed(decimal("-1e10", KILOGRAM), decimal("1", METRE), signs="either")
     assert readings.assumptions_behind(refused.value) == ["A2.2"]

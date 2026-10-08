@@ -11,6 +11,7 @@ Derivation: docs/tier_notes/tier9.md, "Waves, from Newton's second law".
 
 from engine.tier0_kinematics_scalar.quantity import Quantity
 from engine.tier1_vectors.vector import Vector
+from engine.tier2_dynamics.closed_form import checked_total
 from engine.tier2_dynamics.units import NEWTON
 from engine.tier3_energy.units import JOULE
 from engine.tier9_oscillation import spring as elements
@@ -119,7 +120,7 @@ class SpringSystem:
             mass = self.masses[members[0]]
             for i in members[1:]:
                 total, mass = total + forces[i], mass + self.masses[i]
-            shared = total * (1.0 / mass)
+            shared = total * (1.0 / checked_total(mass, "a lump"))  # A2.2: surely not 0
             for i in members:
                 found[i] = shared
         return found

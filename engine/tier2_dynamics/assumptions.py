@@ -27,18 +27,31 @@ ASSUMPTIONS = (
         "measures how much the body resists a change of velocity. A scene's universe may bend "
         "the sign (A0.43): its masses may then be negative, surely nonzero, one mass resisting "
         "a push, feeling a pull and making one (Bondi 1957); a range holding zero is refused in "
-        "every universe. Collisions, shapes, springs, charges, joints, frames and relativity "
-        "keep masses positive, and a scene that gives one of them a negative mass is refused.",
+        "every universe. Every check of a mass states the universe's signs on its line. Where a "
+        "formula has no meaning for a negative mass it refuses one with its reason: a circular "
+        "orbit about it, a gas of such molecules, a rigid body's contacts; a collision, or a "
+        "lump of bodies that met, whose masses may sum to zero is refused. Charges, joints, "
+        "frames and relativity keep masses positive, and a scene that gives one of them a "
+        "negative mass is refused.",
         [
             f"{_CALCULATOR}.checked_mass",
             f"{_CALCULATOR}.checked_signs",
+            f"{_CALCULATOR}.checked_total",
             f"{_CALCULATOR}.acceleration",
             f"{_CALCULATOR}.weight",
             f"{_PARTICLE}.signs",
             "engine.tier2_dynamics.units",
             "engine.tier3_energy.energy.kinetic",
             "engine.tier4_momentum.momentum.of",
+            "engine.tier4_momentum.collisions.elastic",
+            "engine.tier4_momentum.collisions.stuck",
+            "engine.tier5_gravitation.gravity.circular_speed",
+            "engine.tier5_gravitation.gravity.period",
+            "engine.tier6_rotation.body.RigidBody",
+            "engine.tier9_oscillation.system.SpringSystem.accelerations",
+            "engine.tier12_thermodynamics.gas.Disc",
             "simulation.bends.negative_mass_reach",
+            "simulation.oscillator._calculator",
         ],
         [
             f"{_TESTS}test_a_mass_is_a_surely_positive_number_of_kilograms",
@@ -52,6 +65,14 @@ ASSUMPTIONS = (
             "_weight_upward_over_a_negative_inertia",
             f"{_TESTS}test_a_newton_is_a_kilogram_metre_per_second_squared_and_weight_is_mass"
             "_times_the_field",
+            "tests/test_simulation_universe.py::test_a_negative_mass_strikes_a_positive_one_and"
+            "_both_recoil_its_way",
+            "tests/test_simulation_universe.py::test_a_pair_whose_masses_may_sum_to_zero_cannot"
+            "_collide",
+            "tests/test_simulation_universe.py::test_a_negative_mass_on_a_spring_runs_away_from"
+            "_its_rest",
+            "tests/test_simulation_universe.py::test_the_engine_reads_the_bend_where_it_takes_a"
+            "_mass_and_names_what_has_no_meaning",
         ],
     ),
     Assumption(

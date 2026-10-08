@@ -73,9 +73,11 @@ def _signs_admits(scene, signs):
 def negative_mass_reach(scene):
     """Refuse a step where a negative mass meets code whose own checks keep A2.2 as ours.
 
-    A negative mass moves under pushes, named forces, a planet's weight and mutual
-    gravitation, whose checks read the bend. Collisions and shapes (A4.4, A6.9), springs,
-    charges, joints, frames and relativity keep masses positive, so a scene with them refuses.
+    A negative mass moves under pushes, named forces, a planet's weight, mutual gravitation,
+    Tier 4's collisions and springs, whose checks read the bend; a collision whose masses may
+    sum to zero, and a shape (Tier 6's RigidBody), are refused where they are made, each with
+    its reason. Charges, joints, frames and relativity keep masses positive, so a scene with
+    them refuses.
     """
     if scene.rule("A2.2") == closed_form.POSITIVE:  # A2.2, as the universe has it
         return
@@ -83,10 +85,7 @@ def negative_mass_reach(scene):
     if not held:
         return
     found = []
-    if any(o.radius is not None or o.shape is not None for o in held):
-        found.append("a radius or a shape, whose collisions and inertia take positive masses")
     for present, what in (
-        (scene._oscillation.springs, "springs"),
         (scene._charges.charges, "charges"),
         (scene._constraints.joints, "joints"),
         (scene._frame is not None, "a frame riding a body"),
@@ -97,7 +96,8 @@ def negative_mass_reach(scene):
     if found:  # A2.2: these keep masses positive, so the bend stops short of them
         raise ValueError(
             f"this universe takes negative masses ({', '.join(o.name for o in held)}) under "
-            f"pushes, weight and gravitation alone; the scene has {'; '.join(found)} (A2.2)"
+            f"pushes, weight, gravitation, collisions and springs alone; the scene has "
+            f"{'; '.join(found)} (A2.2)"
         )
 
 
