@@ -81,6 +81,11 @@ class SpaceView(PointerHandling, VectorArrows, BodyDrawing, FieldDrawing, QWidge
         self.show_velocity = True
         self.show_acceleration = False
         self.show_forces = True
+        self.show_position = False  # r, from the origin to the body (Tier 1's vector views)
+        self.show_displacement = False  # Δr, from the chosen start to the body
+        self.show_components = False  # each arrow's components drawn along the axes
+        self.hidden_forces = set()  # names of forces left out ("net force" for the net force)
+        self.displacements = {}  # {id: readings.displacement}, for the arrow from the start
         self.force_arrows = {}  # {id: [(kind, name, figure)]}, as force_arrows_of reads them
         self._force_reference = 0.0
         self._bodies = []
@@ -152,6 +157,12 @@ class SpaceView(PointerHandling, VectorArrows, BodyDrawing, FieldDrawing, QWidge
                 self._force_reference = self._reference(
                     self._force_reference, figure["magnitude"]["value"]
                 )
+        self.update()
+
+    def show_displacements(self, found):
+        """The displacement since the chosen start of each body, {id: readings.displacement},
+        for the arrow of Δr; none where the scene is drawn from a frame."""
+        self.displacements = found or {}
         self.update()
 
     @staticmethod
