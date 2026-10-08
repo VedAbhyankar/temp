@@ -1,19 +1,18 @@
 """The Constraints section (Tier 8): every setting of the constraint solve, a control each.
 
-The solver (A8.20), its warm starting (A8.6) and its passes a step (A7.7); the position
-correction with Baumgarte's fraction and a contact's slop (A8.7); each body's surface and each
-pair of surfaces' coefficients of static and kinetic friction, chosen or measured (A8.3, A8.16);
-and the joints, added between two bodies or a body and a fixed place, and taken away (A8.15).
-The section joins the Environment before its Laws (viz.additions). Every control is one of the
-Scene's own calls, made through the window (viz.scene_calls); every value shown is the
-simulation's (readings.constraint_settings). The solver, its memory and passes, the correction, the
-surfaces and the friction are chosen before a run (Reset to change them); a joint is added or
-taken away at any moment.
+The solver (A8.20), the error frame, in which an island of joints carries its error (A8.22),
+warm starting (A8.6) and the passes a step (A7.7); the position correction with Baumgarte's
+fraction and a contact's slop (A8.7); each body's surface and each pair of surfaces' coefficients
+of static and kinetic friction, chosen or measured (A8.3, A8.16); and the joints, added between
+two bodies or a body and a fixed place, and taken away (A8.15). The section joins the Environment
+before its Laws (viz.additions). Every control is one of the Scene's own calls, made through the
+window (viz.scene_calls); every value shown is the simulation's (readings.constraint_settings).
+The solver, its memory and passes, the error frame, the correction, the surfaces and the friction
+are chosen before a run (Reset to change them); a joint is added or taken away at any moment.
 
 A setting that is a drop-down over one Scene call taking one key joins as one entry of CHOICES,
 with the window's call of the same name in viz.scene_calls and its key in
-readings.constraint_settings. Scene.set_error_frame (a box per axis or Lohner's QR frame) is
-still to join so.
+readings.constraint_settings. The solver and the error frame are such entries.
 """
 
 from PySide6.QtWidgets import (
@@ -41,6 +40,17 @@ CHOICES = (
         [
             ("tier 7", "Tier 7: sequential impulses, no memory, no joints, no friction"),
             ("tier 8", "Tier 8: joints, friction and a memory"),
+        ],
+    ),
+    (
+        "Error frame",
+        "set_error_frame",
+        "error_frame",
+        "How an island of bodies held at their centres by distance joints carries its error, "
+        "chosen before a run (A8.22)",
+        [
+            ("lohner", "Lohner: in a frame turned by a QR factorisation each step, the default"),
+            ("axes", "Axes: a box per axis, which wraps a turning error"),
         ],
     ),
 )
