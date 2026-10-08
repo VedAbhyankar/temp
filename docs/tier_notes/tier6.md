@@ -138,7 +138,7 @@ The spec keeps rotation in three axes out of Tier 6 "until a 3D scenario is writ
 
 **Euler's equations.** In a frame turning with the body, dL/dt seen in space is the body's rate plus ω × L, so τ = I ω̇ + ω × (I ω), and I ω̇ = τ − ω × (I ω) (A6.16). With no torque, L in space and E = ½ ω · I ω are kept.
 
-**The orientation.** Three angles meet a singularity where two of their axes line up. A unit quaternion q = (s, u) has none: it turns a vector of the body's frame into the scene's as v + 2 s (u × v) + 2 u × (u × v), and changes as q̇ = ½ q (0, ω) (A6.17). A step of Runge and Kutta leaves |q|² a little off 1: each step checks the drift is within 10⁻⁹ and divides q by its length. The racket's flip needs 1 ms steps: its spin about the handle reaches 74 rad/s, and at 5 ms the drift reaches 10⁻⁹.
+**The orientation.** Three angles meet a singularity where two of their axes line up. A unit quaternion q = (s, u) has none: it turns a vector of the body's frame into the scene's as v + 2 s (u × v) + 2 u × (u × v), and changes as q̇ = ½ q (0, ω) (A6.17). A step of Runge and Kutta leaves |q|² a little off 1: each step checks the drift is within 10⁻⁹ and divides q by its length. The racket's flip needs 1 ms steps: its spin reaches 16.4 rad/s, (12.49, 0, −10.60) rad/s where the spin about the strings' axis passes zero, and at 5 ms the drift passes 10⁻⁹ within 4 s.
 
 **The step and its error.** `SpinningBody` steps q and ω by the classical Runge-Kutta method of order four, in binary64 on the nominal state, and estimates the error from a run at half the step, |full − halves| × 16/15, plus 16 units of rounding a component for every step (A6.18). It is an estimate, as Tier 5's and A6.8's are.
 
@@ -154,7 +154,7 @@ The presets (`simulation/presets/tier6_3d.py`):
 2. [Poinsot's polhodes](preset:POINSOT_CONSTRUCTION): 11.56, 58.20 and 19.41 s for spins near the least, middle and greatest axes, each run beside its calculator.
 3. [Toutatis tumbles](preset:TOUTATIS_TUMBLES): a uniform ellipsoid of 4.60 × 2.40 × 1.92 km set by both periods reads back 5.41000 and 7.34998 days.
 4. [The Moon's free libration](preset:MOON_LIBRATION): 1051.70 days with the Earth's own pull, 1045.29 with n², against the laser data's 1056.13 days.
-5. [The precession of the equinoxes](preset:PRECESSION_OF_THE_EQUINOXES): 50.56″ a year from the Sun and the Moon on circles, against IERS's 50.385″ and above Hipparchus's least 36″.
+5. [The precession of the equinoxes](preset:PRECESSION_OF_THE_EQUINOXES): 50.56″ a year from the Sun and the Moon on circles, against IERS's 50.385″ and above Hipparchus's least 36″. The Moon's true mean distance, the tilt and eccentricity of its orbit and the Earth's eccentricity, counted by hand, give 50.400″, 0.015″ from IERS (the explainer).
 
 The idealizations, each with its limit. The bodies are rigid (A6.14): Toutatis loses no energy by flexing, so it never settles to a spin about its greatest axis. The centre stays put, and the orbiters run on circles in fixed planes: the Moon's eccentricity, 0.0549, and the turning of its nodes are left out of the libration and the precession.
 

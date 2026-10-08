@@ -142,6 +142,7 @@ def toutatis_tumbles(scene):
     roll = DATA["Toutatis's period about its long axis"].value
     circling = DATA["Toutatis's long axis round L, the average period"].value
     w = toutatis_spin(circling.value / roll.value, roll.value / 86400.0)
+    # the mass, 5e13 kg, is chosen: it scales L and E together and leaves both periods alone
     scene.add_body_in_space(
         "Toutatis", decimal("5e13", KILOGRAM), None, _spin(*(Quantity(x) for x in w)),
         decimal("3600", SECOND), shape=shape, watch="tumble")  # fmt: skip

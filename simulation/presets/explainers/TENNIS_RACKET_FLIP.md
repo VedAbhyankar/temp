@@ -12,7 +12,7 @@ where M is the arithmetic-geometric mean of 1 and k′ (A6.20). For the spin of 
 
 **In the scene.** One body in space, its centre fixed, stepped by Runge and Kutta every 1 ms (A6.18), sampled every 10 ms. Its angular momentum and energy are checked against their start after every step (A6.21).
 
-*t = 0.569 s.* The spin about the strings' axis passes through zero, at 0.56939 ± 0.01 s by the line between two samples: the racket is turning about its handle with ω₁ near 74 rad/s, as L = I₁ ω₁ needs.
+*t = 0.569 s.* The spin about the strings' axis passes through zero, at 0.56939 ± 0.01 s by the line between two samples. The sample at 0.57 s reads ω = (12.4903, −0.0797, −10.6020) rad/s: the racket turns about an axis between its handle and the normal to its face, and L = I ω keeps its size, 0.087269 kg m²/s, now carried mostly about the face's normal, I₃ ω₃.
 
 *t = 1.14 s.* ω = (0.125674, −12.5664, 0.00135) rad/s: the spin about the strings' axis has the same size and the opposite sign. The face has turned over. Half the calculator's period is 1.13879 s.
 
