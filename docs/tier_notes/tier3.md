@@ -120,6 +120,7 @@ At every stop of every preset the work done on each body agrees with the kinetic
 | Energy in proportion to mass, speed not | A3.3 | `HEAVY_AND_LIGHT_ENERGY` |
 | Work along three axes by a slanted force | A3.1, A3.2 | `DRONE_CLIMB` |
 | Energy, a scalar, the same whichever way a body moves | A3.3 | `KICKS_IN_SPACE` |
+| One pound fallen four feet beside four pounds fallen one foot: m v as 1 : 2, m v² equal | Leibniz, *Acta Eruditorum*, March 1686 | `LEIBNIZ_LIVING_FORCE` |
 
 ## Assumptions
 
