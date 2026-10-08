@@ -874,5 +874,5 @@ def compute_halley_trace(jobs=map):
             "integrator": "velocity verlet, binary64 (A5.29); backward by reversed velocities",
         },
         "trace": done,
-        "sigma_days": math.sqrt(sum(m * m for m in from_1607)),  # in quadrature (JCGM 5.1.2)
+        "sigma_days": math.sqrt(sum(m * m for m in from_1607)),  # A5.31: in quadrature
     }

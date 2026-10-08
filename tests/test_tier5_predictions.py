@@ -52,7 +52,8 @@ def test_halleys_return_comes_nearer_the_observed_with_each_planet_added():
 def test_the_evidence_sets_each_run_beside_the_observed_perihelion():
     preset = presets.find_preset("HALLEYS_COMET_RETURNS")
     rows = readings.evidence(Scene(), preset)
-    assert [row["verdict"] for row in rows] == ["agrees"] * 2 + ["undecided"] * 11
+    verdicts = [row["verdict"] for row in rows]
+    assert verdicts == ["agrees"] * 2 + ["undecided"] * 4 + ["agrees"] * 3 + ["undecided"] * 4
     assert rows[0]["theory"].startswith("Clairaut's announcement")
     assert rows[2]["theory"].startswith("Newton's law, Halley's 1705 orbit")
     assert rows[5]["theory"].startswith("Newton's law, Halley's orbit as Clairaut made it")
@@ -92,6 +93,28 @@ def test_clairauts_orbit_meets_1607_and_its_return_comes_nearer_than_the_76_year
     for label in ("the Sun, Jupiter and Saturn", "every planet"):
         miss = abs(runs[label]["return_jd"] - observed)
         assert miss < abs(mean_ellipse[label]["return_jd"] - observed) / 4, label
+
+
+def test_halleys_errors_of_1682_carry_the_miss_and_those_of_1607_give_its_sigma():
+    trace = predictions.precomputed("halley_trace")
+    assert trace["seed"]["errors_1682"] == predictions.halley_errors(1682)
+    assert trace["seed"]["errors_1607"] == predictions.halley_errors(1607)
+    # A5.31: with every 1682 error taken out the run as Clairaut made it meets the comet
+    observed = 2363592.5623  # 1759 Mar 13.06 TDB, Horizons record 90000027
+    assert abs(trace["trace"]["1682 all four"]["return_jd"] - observed) < 2.0
+    alone = sum(trace["trace"]["1682 " + k]["moves_days"] for k in trace["seed"]["errors_1682"])
+    assert abs(alone - trace["trace"]["1682 all four"]["moves_days"]) < 1.0  # nearly linear
+    moves = [trace["trace"]["1607 " + k]["moves_days"] for k in trace["seed"]["errors_1607"]]
+    assert trace["sigma_days"] == pytest.approx(math.sqrt(sum(m * m for m in moves)))
+    for each in trace["trace"].values():
+        assert abs(each["tries"][-1][1]) < predictions.CLAIRAUT_MISS_DAYS
+
+
+def test_shifted_elements_without_a_shift_are_halleys():
+    a_au = 18.1441
+    assert predictions.shifted_elements(a_au) == predictions.halley_1705_elements(
+        a_au * predictions.AU
+    )
 
 
 def test_halleys_own_orbit_returns_after_his_76_years_under_the_sun_alone():
@@ -207,3 +230,15 @@ def test_clairauts_orbit_comes_back_from_its_seed():
     assert back - predictions.HALLEY_1607_JD == pytest.approx(miss, abs=1e-6)
     again = predictions.clairaut_return(pullers, a_au, h)
     assert again == pytest.approx(stored["perihelia"], abs=1e-6)
+
+
+@pytest.mark.slow
+def test_the_trace_comes_back_from_its_seed():
+    # the 1682 errors all taken out: the last try's run backward, about 1 minute
+    stored = predictions.precomputed("halley_trace")["trace"]["1682 all four"]
+    pullers = predictions.HALLEY_SETS[predictions.TRACE_SET]
+    a_au, miss = stored["tries"][-1]
+    back = predictions.previous_perihelion(
+        pullers, a_au, predictions.HALLEY_STEPS[0], stored["shift"]
+    )
+    assert back - predictions.HALLEY_1607_JD == pytest.approx(miss, abs=1e-6)

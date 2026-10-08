@@ -72,8 +72,11 @@ def halley_evidence(scene):
     its truncation, an estimate (A5.29): the runs from Halley's own orbit of 1705 with his mean
     period, the planets' pull counted twice; that orbit as Clairaut made it, its period chosen
     to meet 1607 (A5.31); the orbit fitted later to 1682-1836 (SAO/1682), labelled hindsight.
-    No uncertainty is printed for Halley's elements or for SAO/1682, so each run's comparison
-    is undecided (A0.40), its separation the result."""
+    Halley printed no uncertainty for his elements: the runs as Clairaut made them with planets
+    take the trace's sigma, his errors of 1607 carried onto his 1682 elements (halley_trace,
+    an estimate, worked for Jupiter and Saturn and applied to each planet set). The Sun alone
+    returns 27 352.16 days on whatever the angles, the 76-year runs count the pulls twice, and
+    SAO/1682 prints no uncertainty: those comparisons are undecided (A0.40)."""
     observed = PREDICTIONS["Halley's comet's perihelion of 1759, after 1759 March 1.0 TDB"]
     clairaut = PREDICTIONS[
         "Clairaut's perihelion of 1759, announced November 1758, after 1759 March 1.0"
@@ -84,6 +87,13 @@ def halley_evidence(scene):
         theory = f"Clairaut's announcement, November 1758: his month as a {reading}"
         rows.append((theory, clairaut.value, beside(observed, sigma, note)))
     unknown = beside(observed, None, "no uncertainty printed for the orbit the run starts from")
+    trace = predictions.precomputed("halley_trace")
+    elements = beside(
+        observed,
+        Quantity(trace["sigma_days"] * horizons.DAY, SECOND),
+        "the prediction's sigma from Halley's errors of 1607 (halley_trace), an estimate, in "
+        "quadrature with the observed",
+    )
     for name, orbit in (("halley_1705", "Halley's 1705 orbit, his 76 years: pulls counted twice"),
                         ("halley_clairaut", "Halley's orbit as Clairaut made it, through 1607"),
                         ("halley", "the orbit fitted to 1682-1836, hindsight")):  # fmt: skip
@@ -91,7 +101,10 @@ def halley_evidence(scene):
             after = (run["return_jd"] - float(MARCH_1759)) * horizons.DAY
             spread = run["truncation_days"] * horizons.DAY
             theory = f"Newton's law, {orbit}, {label} (range estimated)"
-            rows.append((theory, Quantity(after, SECOND, radius=spread), unknown))
+            known = name == "halley_clairaut" and label != "the Sun alone"
+            rows.append(
+                (theory, Quantity(after, SECOND, radius=spread), elements if known else unknown)
+            )
     return rows
 
 
