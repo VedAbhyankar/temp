@@ -29,7 +29,8 @@ from engine.tier0_kinematics_scalar.quantity import (
 )
 from engine.tier0_kinematics_scalar.quantity import agrees as quantities_agree
 from engine.tier1_vectors.vector import Vector, agrees
-from engine.tier13b_relativity import closed_form, collisions, dynamics, functions, limits
+from engine.tier5_gravitation.units import G
+from engine.tier13b_relativity import closed_form, collisions, dynamics, functions, gravity, limits
 from engine.tier13b_relativity import lorentz, spacetime
 from engine.tier13b_relativity.spacetime import C
 
@@ -39,6 +40,29 @@ BISECTIONS = 60  # halvings of a step that place a calculator's moment
 
 class RelativityError(ValueError):
     """A choice a relativistic scene refuses, with the assumption that refuses it."""
+
+
+RIGID_BODY = (
+    "a rigid body is the limit of an elastic one whose sound speed is infinite (A7.21): its "
+    "far side moves in the step its near side is pushed, a signal faster than light, which "
+    "seen from a frame moving fast enough arrives before it is sent. Build the body as Tier "
+    "9's elastic chain (scene.add_chain), whose push crosses it at its sound speed "
+    "a sqrt(k/m), in a Newtonian scene where that speed is far below c; in a relativistic "
+    "scene, as separate pieces (A13.14)"
+)
+SPRING_AT_ONCE = (
+    "a massless spring pushes both its ends at once across its length, a signal at infinite "
+    "speed. A spring is a body, and a push crosses it at its sound speed: Tier 9's chain "
+    "(scene.add_chain) carries it at a sqrt(k/m), a the spacing, k each link's stiffness and m "
+    "each mass, in a Newtonian scene where that speed is far below c (A13.15, A9.14)"
+)
+GRAVITY_AT_ONCE = (
+    "Newton's gravitation acts at once (A5.1): move a source and every pull turns in the same "
+    "instant, a signal at infinite speed; a planet's pull and a uniform field are the fields "
+    "of sources the scene does not hold. A relativistic scene refuses them; "
+    "scene.set_gravity_at_light_speed(True) pulls each body toward the retarded place of each "
+    "other body with a mass, the pull's change carried at c (A13.16, A13.30)"
+)
 
 
 class RelativisticPhase:
@@ -128,10 +152,11 @@ class Relativity:
     life at rest, the scene's named events, and each body's clock at every recorded step."""
 
     __slots__ = ("on", "c", "frame", "tolerance", "lifetimes", "events", "clocks",
-                 "start_masses", "flashes", "light_clocks")  # fmt: skip
+                 "start_masses", "flashes", "light_clocks", "gravity_at_c")  # fmt: skip
 
     def __init__(self):
         self.on, self.c, self.frame, self.tolerance = False, C, None, TOLERANCE
+        self.gravity_at_c = False  # A13.30: each pull aimed at its source's retarded place
         self.lifetimes, self.events, self.clocks = {}, {}, {}
         self.start_masses, self.flashes = {}, {}  # flashes: id -> (direction, energy)
         self.light_clocks = {}  # name -> (first mirror's id, second's)
@@ -142,15 +167,12 @@ class Relativity:
         """Why the scene cannot be made relativistic now, or None (A13.19)."""
         if scene.axes == 1:  # A13.19: world lines are drawn against x along a plane's axis
             return "a relativistic scene needs two or three axes (A13.19)"
-        if scene.fields() or scene.gravity is not None:  # A13.16
-            return (
-                "gravitation stays Newton's and acts at once; in a relativistic scene it waits "
-                "for its flags and bounds (A13.16)"
-            )
-        if any(o.shape is not None for o in scene.objects()):  # A13.14
-            return "a rigid body in a relativistic scene waits for its declared bounds (A13.14)"
+        if scene.fields() or scene.gravity is not None:  # A13.16: a pull at once
+            return GRAVITY_AT_ONCE
+        if any(o.shape is not None for o in scene.objects()):  # A13.14: infinite sound (A7.21)
+            return RIGID_BODY
         if scene.springs():  # A13.15: a massless spring acts at once along its length
-            return "a spring acts at once along its length; it waits for its flag (A13.15)"
+            return SPRING_AT_ONCE
         return None
 
     def adopt(self, obj, scene):
@@ -351,6 +373,55 @@ def _narrow(at, sure, unsure, sign):
         else:
             unsure = mid
     return sure
+
+
+def _world_place(obj, t):
+    """The body's place at the moment t, before the start too: there each body is taken to have
+    moved uniformly at its start velocity (A13.30); after it, its calculator's."""
+    x0, v0, _ = obj.start
+    if t.upper <= 0.0:  # A13.30: before the start, uniform motion at the start velocity
+        return x0 + t * v0
+    if t.lower >= 0.0:
+        return _over(obj, t, _place)
+    return _join([x0 + t * v0, _over(obj, t, _place)])
+
+
+def retarded_pulls(scene):
+    """Gravity at light's speed (A13.30): for each body with a mass, each other body's pull
+    toward its retarded place. [{"body", "source", "id", "source_id", "retarded", "delay_s",
+    "force"}], the retarded moment a proven range."""
+    now, c = scene.time, scene.speed_of_light
+    massive = [o for o in scene.objects() if o.mass is not None]  # a flash has no mass (A13.18)
+    found = []
+    for obj in massive:
+        here = obj.particle.x
+        for source in massive:
+            if source is obj:
+                continue
+            moment = gravity.retarded_moment(lambda t, s=source: _world_place(s, t), here, now, c)
+            there = _world_place(source, moment)
+            found.append(
+                {
+                    "body": obj.name,
+                    "id": obj.id,
+                    "source": source.name,
+                    "source_id": source.id,
+                    "retarded": moment,
+                    "delay_s": (now - moment).value,
+                    "force": gravity.retarded_pull(G, source.mass, obj.mass, here, there),
+                }
+            )
+    return found
+
+
+def gravity_rows(scene):
+    """The retarded pulls now, one row for each pair, nominal values for reading (A13.30)."""
+    if not (scene.relativistic and scene.gravity_at_light_speed):
+        return []
+    return [
+        dict(row, force=[f.value for f in row["force"]], retarded=row["retarded"].value)
+        for row in retarded_pulls(scene)
+    ]
 
 
 def newtonian_domain(scene, tolerance=None):

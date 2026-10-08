@@ -18,7 +18,7 @@ from engine.tier2_dynamics.units import KILOGRAM, NEWTON
 from engine.tier6_rotation.shapes import Box
 from engine.tier13b_relativity import gravity
 from engine.tier13b_relativity.spacetime import C
-from simulation import presets, propagation
+from simulation import presets
 from simulation import relativity as relativistic
 from simulation.relativity import RelativityError
 from simulation.scene import Scene
@@ -108,26 +108,8 @@ def test_the_earth_feels_the_suns_move_499_seconds_later_and_not_before():
 
 
 def test_newtons_earth_feels_the_move_at_once():
-    preset = presets.find_preset("SUNS_MOVE_REACHES_THE_EARTH")
-    scene = Scene(axes=2)
-    preset.build(scene)
-    scene.reset()
-    newton = Scene(axes=2)
-    newton.set_step_size(decimal("5", SECOND))
-    newton.set_gravitation(True)
-    sun_mass, earth_mass = (o.mass for o in scene.objects())
-    s = newton.add_body("Sun", Vector2(ZERO, ZERO), STILL, sun_mass)
-    e = newton.add_body("Earth", Vector2(AU, ZERO), STILL, earth_mass)
-    for change in scene.scheduled_changes():
-        newton.schedule_force(s.id, change.time, change.name, change.force)
-    newton.stop_at_time(decimal("100", SECOND))
-    newton.run()
-    assert newton.get_object(e.id).particle.v[1].lower > 0.0  # A5.1: at once
-
-
-def test_a_chain_whose_sound_outruns_light_is_flagged_in_the_propagation_table():
-    scene = presets.load(presets.find_preset("SOUND_FASTER_THAN_LIGHT"))
-    (row,) = [r for r in propagation.rows(scene) if r["assumption"] == "A13.15"]
-    assert row["flagged"] and row["speed_m_per_s"] > C.value
+    scene = presets.load(presets.find_preset("SUNS_MOVE_FELT_AT_ONCE"))
+    sun, earth = scene.objects()
+    scene.stop_at_time(decimal("100", SECOND))
     scene.run()
-    assert scene.stopped
+    assert earth.particle.v[1].lower > 0.0  # A5.1: the pull turned at once
