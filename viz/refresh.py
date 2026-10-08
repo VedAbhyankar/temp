@@ -23,11 +23,39 @@ FIRST_COMPONENT = 1  # a flat or solid scene's graphs first show y: heights, as 
 CALCULATOR_SAMPLES = 160
 
 
-ERROR_REASONS = {
-    "gravitation": "is pulled by the others' gravitation",
-    "held": "is held by springs, dashpots, drag or a drive, and its motion has no closed form (A9.25)",
-    "charge": "is a charge, stepped by the Boris rule",
-}
+NO_ERROR = "has no closed-form motion to measure an error from."
+
+
+def error_words(name, gap):
+    """(note, footnote) for the Error tab from readings.closed_form_gap: the note says why no
+    error is drawn; the footnote says why a drawn error stops. The cause is read from the
+    state (the gap), with the assumption id that holds it."""
+    kind, cause, ended = gap
+    when = "" if ended is None else f" at t = {ended:.4g} s"
+    if kind == "gravitation":
+        return (
+            f"{name} is pulled by the others' gravitation (A5.9), and {NO_ERROR} The Readings "
+            "give the system's momentum and energy, which are what is checked.",
+            None,
+        )
+    if kind == "charge":
+        return f"{name} is a charge, stepped by the Boris rule (A11.12), and {NO_ERROR}", None
+    if kind == "never":
+        return f"{name} {cause[1]} ({cause[0]}), and {NO_ERROR}", None
+    if kind == "ended":
+        return None, f"{name}'s closed form ended{when}: it {cause[1]} ({cause[0]})."
+    if kind == "anchor":
+        return (
+            f"{name} reached a spring's anchor{when}, where the line's law turns (A9.25), and "
+            "its closed form ended.",
+            f"{name}'s closed form ended{when}: it reached a spring's anchor (A9.25).",
+        )
+    if kind == "unstepped":
+        return f"{name} has not been stepped: its closed form begins at the first step (A9.25).", None
+    return (  # between: a new stretch begins at the next step
+        f"{name}'s closed form begins a new stretch at the next step (A9.25).",
+        f"A new stretch of {name}'s closed form begins at the next step (A9.25).",
+    )
 
 
 class Refresh:
@@ -410,23 +438,11 @@ class Refresh:
             return
         gap = readings.closed_form_gap(self.scene, body["id"])
         footnote = None
-        if gap is not None and gap[0] == "ended":  # the stretches before it are drawn
-            footnote = (
-                f"{body['name']}'s closed form ended at t = {gap[1]:.4g} s, when a push took it "
-                "off its line (A9.25); the error is drawn for the stretches before."
-            )
-        elif gap is not None:
-            note = (
-                f"{body['name']} {ERROR_REASONS[gap[0]]}, and has no closed-form motion to "
-                "measure an error from."
-            )
-            if gap[0] == "gravitation":
-                note += (
-                    " The Readings give the system's momentum and energy, which are what is "
-                    "checked."
-                )
-            self.error_graph.show_state([], body_label(body), 0, ("x", "v"), now, horizon, note)
-            return
+        if gap is not None:
+            note, footnote = error_words(body["name"], gap)
+            if gap[2] is None:  # no stretch ended: nothing to draw
+                self.error_graph.show_state([], body_label(body), 0, ("x", "v"), now, horizon, note)
+                return
         if not self._due("_error_due"):
             return
         axis = self.graph_axis

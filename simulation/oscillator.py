@@ -142,17 +142,41 @@ def closed_forms(scene, component, bodies, previous=None):
 def _line(scene, component, obj):
     """(axis, links, drives, constant force, pulled): the axis a body is held on, or None
     where it is not held alone on one axis with every force along it."""
+    return _find_line(scene, component, obj)[0]
+
+
+def why_no_form(scene, component, obj):
+    """(assumption id, cause) for a held body that cannot have a closed form now, or None
+    where it can: held to another body, a contact (A9.12), a cubic spring (A9.24), a second
+    drive, a force off every line (A9.25) or a stiffness below zero (A9.1 bent)."""
+    made, cause = _find_line(scene, component, obj)
+    if made is None:
+        return cause
+    stiffness = None
+    for r in made[1]:
+        if isinstance(r.element, Spring):
+            k = r.element.stiffness
+            stiffness = k if stiffness is None else stiffness + k
+    if stiffness is None or stiffness.lower <= 0.0:
+        return "A9.1", (
+            "has a stiffness of zero or below, so no swing and no harmonic form"
+        )
+    return None
+
+
+def _find_line(scene, component, obj):
+    """(made, cause): `made` as _line has it, else None with (id, cause) saying why."""
     links = [r for r in list(component.springs.values()) + list(component.dashpots.values())
              if obj.id in (r.first, r.second)]  # fmt: skip
     if not links or any(r.second is not None for r in links):
-        return None  # held to another body, or by no spring at all
+        return None, ("A9.25", "is held to another body or by no spring, and a closed form needs one body alone on a spring")
     if any(obj.id in (r.first, r.second) for r in component.contacts.values()):
-        return None  # A9.12: a contact pushes only while it touches, no linear law
+        return None, ("A9.12", "is held by a contact, which pushes only while it touches and has no linear law")
     if any(isinstance(r.element, Spring) and r.element.cubic is not None for r in links):
-        return None  # A9.24: a cubic spring's period depends on its swing, no linear form
+        return None, ("A9.24", "is held by a cubic spring, whose period depends on its swing")
     drives = [d for (i, _), d in component.drives.items() if i == obj.id]
     if len(drives) > 1:
-        return None
+        return None, ("A9.25", "is held by more than one drive, and a closed form takes one")
     place, speed = obj.particle.x.nominal(), obj.particle.v.nominal()
     constant, pulled = scene._constant_force(obj), scene._planet_pull(obj) is not None
     for axis in range(scene.axes):
@@ -164,8 +188,8 @@ def _line(scene, component, obj):
             continue
         if pulled and (axis != 1 or any(place[k].value != 0.0 for k in off)):
             continue  # the pull is along the line only on the vertical through the origin
-        return axis, links, drives, constant, pulled
-    return None
+        return (axis, links, drives, constant, pulled), None
+    return None, ("A9.25", "has a velocity, a force, a drive or an anchor off every line, and the closed form is of motion on one line")
 
 
 def _calculator(scene, component, obj, made, x, v):
