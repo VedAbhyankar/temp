@@ -156,7 +156,8 @@ def steel_rod_pushed(scene):
     speed = decimal("5200", METRE_PER_SECOND)
     spacing = bar * (1.0 / 20)  # each of the 20 masses stands for one 5 cm segment of the bar
     scene.set_step_size(spacing / speed * 0.2)
-    axial = speed * speed * decimal("1", KILOGRAM) / bar  # EA = c^2 M / L: E = rho c^2, A = M / (rho L)
+    # EA = c^2 M / L: E = rho c^2 and A = M / (rho L), so the density cancels
+    axial = speed * speed * decimal("1", KILOGRAM) / bar
     ids = scene.add_chain(
         "Bar",
         20,
