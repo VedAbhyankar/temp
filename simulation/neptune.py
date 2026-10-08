@@ -386,6 +386,41 @@ def compute_neptune(workers=4):
     }  # fmt: skip
 
 
+def reduced_place(distance_au):
+    """Galle's sighting reduced to the Sun as Le Verrier reduced it, in degrees from the mean
+    equinox of the date. Galle saw a direction from the Earth; a heliocentric longitude needs a
+    distance as well. DE441's Neptune is seen from DE441's Earth at Galle's moment, and the
+    planet set on that line at `distance_au` from the Sun:
+        u = (N - E) / |N - E|,   |E + t u| = rho,   t = -(E . u) + sqrt((E . u)^2 - |E|^2 + rho^2),
+    E and N heliocentric. At Neptune's own distance it gives DE441's place; at Le Verrier's
+    33.06 AU, his reduction. Light time and aberration are left out: together under 0.01 degree
+    (Neptune moves 0.006 degree a day; aberration is 20.5 arcseconds; an estimate)."""
+    jd = horizons.rows("b8_galle.txt")[0][0]
+    sun, _ = horizons.state("b10_galle.txt", jd)
+    earth, _ = horizons.state("b399_galle.txt", jd)
+    planet, _ = horizons.state("b8_galle.txt", jd)
+    e = [c.value for c in earth - sun]
+    line = [c.value for c in planet - earth]
+    length = math.sqrt(sum(c * c for c in line))
+    u = [c / length for c in line]
+    along = sum(a * b for a, b in zip(e, u))
+    rho = distance_au * AU
+    t = -along + math.sqrt(along * along - sum(c * c for c in e) + rho * rho)
+    place = [a + t * b for a, b in zip(e, u)]
+    lon = math.degrees(predictions.ecliptic_direction(place)[0])
+    return (lon + predictions.precession_in_longitude(float(jd))) % 360.0
+
+
+def axis_check(workers=4):
+    """The axes 30, 33 and 38.4 AU fitted from 12 first guesses each (mean longitudes every 30
+    degrees, e = 0): the check that the best first guess at 36.154 AU finds their least. Run on
+    demand (python -c "from simulation import neptune; print(neptune.axis_check())"), about 20
+    minutes on four cores, and kept out of the precomputed run."""
+    grid = [(a, lon, 0.0) for a in OTHER_AXES_AU for lon in GRID_LONGITUDES]
+    with ProcessPoolExecutor(workers) as pool:
+        return list(pool.map(family_member, grid))
+
+
 def predicted_state(name, jd):
     """An author's planet on its printed ellipse at jd: heliocentric (place, velocity) in m and
     m/s, in the ecliptic of J2000."""

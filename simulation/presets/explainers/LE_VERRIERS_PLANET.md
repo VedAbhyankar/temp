@@ -38,7 +38,7 @@ The long run, in three lines, each fitted to the places through 1845:
 
 Halving the step moves each rms by less than 0.003″. Le Verrier's own table of his theory against the observations from 1781 to 1845 (p. 437) leaves 26 residuals of rms 1.76″, the largest 5.4″; the old sightings he matched to 19.9″ (Flamsteed, 1690), 7.4″ (Lemonnier, 1750) and less.
 
-Galle's moment, 1846 Sep 23.46 TDB. On his ellipse, Le Verrier's planet stands at 325.982° from the equinox of the date; Galle's planet, as Le Verrier reduced it, at 326.867°: 0.885° apart. On 1 January 1847 the long run puts it at 326.556°, beside Galle's planet carried to that day, 327.400°. No source prints an uncertainty for Galle's place, so the verdict is undecided and the separation is the result.
+Galle's moment, 1846 Sep 23.46 TDB. On his ellipse, Le Verrier's planet stands at 325.982° from the equinox of the date; Galle's planet, as Le Verrier reduced it, at 326.867°: 0.885° apart. Galle saw a direction from the Earth, and a heliocentric longitude needs a distance too: Le Verrier set the planet on Galle's line at his own 33.06 AU. Done so from DE441's Earth and Neptune, the reduction gives 326.860°, 0.4′ from his figure (`neptune.reduced_place`); his planet stands at 33.06 AU at that moment, so the 0.885° is a separation on the sky, 0.879° by the reduction redone. DE441's Neptune, at its own 30.01 AU on the same line, lies at 326.959°, 0.978° ahead of his planet. On 1 January 1847 the long run puts it at 326.556°, beside Galle's planet carried to that day, 327.400°. No source prints an uncertainty for Galle's place, so the verdict is undecided and the separation is the result.
 
 ### What it shows
 

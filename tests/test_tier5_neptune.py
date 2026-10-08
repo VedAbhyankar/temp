@@ -11,7 +11,7 @@ import pytest
 from engine.tier0_kinematics_scalar import quantity
 from engine.tier1_vectors import vector
 from engine.tier5_gravitation.units import G
-from simulation import neptune, presets, readings
+from simulation import neptune, predictions, presets, readings
 from simulation.datasets import horizons
 from simulation.presets.tier5_neptune import NEPTUNE_PRESETS
 from simulation.scene import Scene
@@ -101,3 +101,18 @@ def test_le_verriers_run_comes_back_from_its_seed():
     el = neptune.printed_elements("Le Verrier")
     again = neptune.report(neptune.sky(), stored["uranus_shift"], el)["h"]["rms_to_1845_arcsec"]
     assert again == pytest.approx(stored["h"]["rms_to_1845_arcsec"], abs=1e-9)
+
+
+def test_galles_place_is_his_sighting_set_at_le_verriers_distance():
+    _, _, of_date = predictions.neptune_longitude("galle")
+    jd = neptune.galle_jd()
+    assert neptune.reduced_place(neptune.longitude_of_date("Le Verrier", jd)[1]) == pytest.approx(GALLE, abs=1 / 120)
+    place, _ = predictions._heliocentric("Neptune", "galle", horizons.rows("b8_galle.txt")[0][0])
+    distance = math.sqrt(sum(c * c for c in place)) / neptune.AU
+    assert neptune.reduced_place(distance) == pytest.approx(of_date, abs=1e-9)  # DE441's own place
+    assert of_date - GALLE > 0.09  # the 5.6 arcminutes are the distance Le Verrier set it at
+
+
+def test_the_inverse_evidence_has_a_row_for_every_axis():
+    rows = readings.evidence(Scene(), presets.find_preset("NEPTUNE_INVERSE_PROBLEM"))
+    assert len(rows) == 5  # 30, 33, 36.154 and 38.4 AU, and DE441's Neptune

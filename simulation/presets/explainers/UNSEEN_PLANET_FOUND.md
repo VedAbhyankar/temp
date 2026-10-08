@@ -35,7 +35,7 @@ The inverse problem. An unseen planet is added on a circle in the ecliptic about
 
 Halving the step moves no longitude by a thousandth of a degree. Neptune's own G M is 6.84 × 10¹⁵ m³/s²: the 30 AU circle weighs it within 7 %. Le Verrier's elements, eccentric, put it at 326.53°, 0.87° behind Galle's carried place.
 
-The check of the reduction. DE441's Neptune at Galle's moment, 11 h 06 m UT on 23 September, is at 326.959° from the equinox of the date, 5.6 arcminutes from the 326°52' Le Verrier reduced from Galle's observation; on 1 January 1847 at 327.561°, 9.6 arcminutes from the 327°24' he carried it to with his own planet's motion. No source prints an uncertainty for these places, so each verdict is undecided and the separations above are the result.
+The check of the reduction. DE441's Neptune at Galle's moment, 11 h 06 m UT on 23 September, is at 326.959° from the equinox of the date, 5.6 arcminutes from the 326°52' Le Verrier reduced from Galle's observation. The gap is the distance: Galle saw a direction from the Earth, and Le Verrier set the planet on it at his own 33.06 AU; set there from DE441's Earth and Neptune, the direction gives 326.860°, 0.4 arcminutes from his figure (`neptune.reduced_place`). DE441's Neptune is on 1 January 1847 at 327.561°, 9.6 arcminutes from the 327°24' he carried it to with his own planet's motion. No source prints an uncertainty for these places, so each verdict is undecided and the separations above are the result.
 
 ### What it shows
 

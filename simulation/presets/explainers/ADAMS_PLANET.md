@@ -41,7 +41,9 @@ Galle's moment, 1846 Sep 23.46 TDB, every longitude from the equinox of the date
 |---|---|---|
 | Adams, October 1845 | 328.703° | 1.836° ahead |
 | Adams, September 1846 | 329.427° | 2.560° ahead |
-| Le Verrier, August 1846 | 325.982° | 0.885° |
+| Le Verrier, August 1846 | 325.982° | 0.885° behind |
+
+Galle's 326.867° is his sighting set at Le Verrier's distance, 33.06 AU (`LE_VERRIERS_PLANET`). Seen from the Earth, each planet is set beside the sighting reduced at its own distance (`neptune.reduced_place`): the planet of 1845, at 32.33 AU, lies 1.821° ahead of 326.882°, the planet of 1846, at 33.26 AU, 2.572° ahead of 326.854°. Beside DE441's Neptune, 326.959°, they lie 1.744° and 2.468° ahead.
 
 On 4 August 1846 James Challis, searching at Cambridge on Airy's plan, wrote the planet down among his stars without knowing it; from his places Adams later worked its heliocentric longitude that day, 326°39′ (Monthly Notices 7, 1846, p. 148). Adams's elements of 1845 put it then at 328.410°, 1.76° from it. No source prints an uncertainty for these places: each verdict is undecided, and the separations are the result.
 
