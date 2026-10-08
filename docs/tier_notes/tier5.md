@@ -265,6 +265,17 @@ Tier 2 took the force as the cause: a law gives it, and the acceleration follows
 19. [Where the uniform field comes from](preset:UNIFORM_FIELD_FROM_NEWTON): the uniform field beside the Newton's law it stands in for
 20. [A circular orbit in components](preset:ORBIT_IN_COMPONENTS): the place, velocity and acceleration of a circular orbit turning together, with x(t) and y(t) beside the path
 
+### Newton's world: the scenes of Kepler's time and after
+
+Each of these presets sets the figures of its time and of ours beside the law of the universe the scene runs in (`simulation/presets/tier5_newton.py`, the data in `simulation/datasets/third_law.py` and `moons.py`, each figure with its source and uncertainty, `docs/DATA.md`).
+
+- [Kepler's Mars: the ellipse against the equant](preset:MARS_ELLIPSE_AND_EQUANT): Tycho's twelve oppositions of Mars, as Kepler tabled them in the Astronomia nova, scatter 3.24′ about the ellipse, in a sine that Tycho's solar theory put there; Ptolemy's equant lies 1.5′ to 8.6′ off the ellipse at the twelve, agrees with each alone, and is rejected by their pattern (11.9 standard errors with the solar error out), while Newton's law run from 1580 keeps the ellipse to 0.2′.
+- [Kepler's third law, the six planets](preset:KEPLER_THIRD_LAW): the six planets circle the Sun from JPL's elements, and Kepler's 1619 periods (Harmonices mundi, Book V) keep T ∝ a^(3/2) to 0.32%, while JPL's show Jupiter's own mass in the law at 22.8 standard deviations.
+- [The third law of an inverse-cube universe](preset:THIRD_LAW_INVERSE_CUBE): under a pull falling as 1 / r³ two moons' periods grow as the square of their distance, a fourth power law that Kepler's table rejects by hundreds of standard deviations.
+- [Jupiter's moons keep the third law](preset:GALILEAN_MOONS): the four observers of Newton's table found Io, Europa and Ganymede where the third law puts them from their periods, within six tenths of a standard deviation, and the moons weigh Jupiter at 1/1047 of the Sun, where Newton, from Pound's 8′ 16″, found 1/1067.
+- [Rømer times light by Io's eclipses](preset:ROEMER_LIGHT_TIME): from August to 9 November 1676 the Earth drew 1.0 to 1.3 au farther from Jupiter, 8.4 to 10.9 minutes of light at today's c, around the 10 minutes Rømer predicted and saw; his 22 minutes across the Earth's orbit is 16.63 today.
+- [Why the turning Earth is flattened](preset:EARTH_FLATTENED): a body skimming the equator reads the centrifugal ratio m = 1/288.9 from its period, and Clairaut's f = (3 J2 + m)/2 gives the measured 1/298.26 where Huygens's Earth, all pull from the centre, gives 1/578 and Newton's uniform Earth 1/231.
+
 ### Every scenario, and the preset that shows it
 
 | Scenario | Where it comes from | Preset |
