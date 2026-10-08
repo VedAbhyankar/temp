@@ -596,7 +596,7 @@ TIER7_PRESETS = [
     ),
     Preset(
         "NEWTONS_PENDULUMS",
-        "Newton's pendulum collisions",
+        "Newton's ten-foot pendulums",
         "Newton's ten-foot pendulums meet at the bottom of the swing after a fall through a "
         "chord of 8 feet: balls of wool part at 5/9 of the speed they met with, glass at "
         "15/16, hard balls at all of it, and each pair's changes of motion are equal and "

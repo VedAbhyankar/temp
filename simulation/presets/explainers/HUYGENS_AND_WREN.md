@@ -41,7 +41,7 @@ At t = 0.5 s. Every pair has met once. Inverse A moves at −3 ± 1.2 × 10⁻¹
 
 ### The evidence
 
-Neither Wren nor Huygens printed measured figures with his rules in the 1669 Philosophical Transactions; Wren's were shown to the Society with pendulums. Newton's pendulums of the Scholium are the earliest measured test of the rules as this project holds it: the changes of motion of each pair equal and opposite within 3 inches in 8 feet, 1/32 of the motion. Each pair's imbalance after its collision is 2 × 10⁻¹² or less: allowed. Newton's same pendulums found real balls part slower than they meet, 15/16 for glass and 5/9 for wool, and the hard bodies of Huygens and Wren are the limit e = 1 ([Newton's pendulum collisions](preset:NEWTONS_PENDULUMS)).
+Neither Wren nor Huygens printed measured figures with his rules in the 1669 Philosophical Transactions; Wren's were shown to the Society with pendulums. Newton's pendulums of the Scholium are the earliest measured test of the rules as this project holds it: the changes of motion of each pair equal and opposite within 3 inches in 8 feet, 1/32 of the motion. Each pair's imbalance after its collision is 2 × 10⁻¹² or less: allowed. Newton's same pendulums found real balls part slower than they meet, 15/16 for glass and 5/9 for wool, and the hard bodies of Huygens and Wren are the limit e = 1 ([Newton's ten-foot pendulums](preset:NEWTONS_PENDULUMS)).
 
 ### What it shows
 
