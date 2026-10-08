@@ -45,6 +45,7 @@ import re
 
 import pytest
 
+from simulation.presets.tier0_history import TIER0_HISTORY_PRESETS
 from engine.tier0_kinematics_scalar import quantity
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
@@ -311,7 +312,9 @@ def scenarios(preset):
 
 
 def test_every_tier_3_preset_is_the_tiers_presets_or_its_thought_experiments():
-    assert sorted(p.key for p in presets.ALL if p.tier == 3) == sorted(p.key for p in EVERY)
+    history = set(TIER0_HISTORY_PRESETS)  # the history presets: tests/test_tier0_history_presets.py
+    found = [p.key for p in presets.ALL if p.tier == 3 and p not in history]
+    assert sorted(found) == sorted(p.key for p in EVERY)
 
 
 def test_the_presets_cover_every_kind_of_scenario_tier_3_can_model():

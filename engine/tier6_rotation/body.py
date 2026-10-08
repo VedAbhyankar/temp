@@ -13,6 +13,7 @@ from engine.tier1_vectors import angles
 from engine.tier1_vectors.angles import reduced  # Tier 1's; Tier 7 imports it from here
 from engine.tier1_vectors.telemetry import TELEMETRY
 from engine.tier1_vectors.vector import Vector
+from engine.tier2_dynamics.closed_form import POSITIVE, checked_mass
 from engine.tier2_dynamics.particle import Particle
 from engine.tier6_rotation import closed_form
 from engine.tier6_rotation.shapes import SHAPES
@@ -44,12 +45,20 @@ def turned(local, theta):
     return local * angles.cos(angle) + perpendicular(local) * angles.sin(angle)
 
 
+NO_RIGID = (  # A2.2 bent: a shape's contacts need an effective mass above zero
+    "a rigid body's contacts solve for an impulse over the effective mass 1/m + (r × n)² / I, "
+    "which a negative m and I may bring to zero or below, where the impulse pulls the bodies "
+    "into each other"
+)
+
+
 class RigidBody(Particle):
     """A body of a shape, with a mass, an orientation and a spin, in a plane."""
 
     __slots__ = ("_shape", "_inertia", "_theta", "_omega", "_torque", "_alpha")
 
-    def __init__(self, x, v, mass, shape, orientation=None, omega=None):
+    def __init__(self, x, v, mass, shape, orientation=None, omega=None,
+                 signs=POSITIVE):  # fmt: skip
         if not isinstance(shape, SHAPES):
             raise TypeError(f"a rigid body has a shape, one of {[s.__name__ for s in SHAPES]}")
         if x.axes != 2:
@@ -57,6 +66,7 @@ class RigidBody(Particle):
                 "a RigidBody turns in a plane, its scene of two axes; a body turning in three "
                 "axes is a SpinningBody (A6.5)"
             )
+        checked_mass(mass, signs, NO_RIGID)  # A2.2, as the universe has it
         super().__init__(x, v, mass)
         self._shape = shape
         self._inertia = closed_form.checked_inertia(shape.inertia(self.mass))

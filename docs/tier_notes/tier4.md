@@ -181,6 +181,8 @@ Descartes's rules for two equal bodies B and C (*Principia Philosophiae*, Part I
 
 The ball and the Earth pull each other with G M m/r² along the line between them, equal and opposite (A2.18). With G = 6.67430 × 10⁻¹¹ m³ kg⁻¹ s⁻² (CODATA 2018), M = 5.9722 × 10²⁴ kg and r = 6 371 018.8 m at the start, the ball's acceleration is 9.82024 m/s² and the Earth's m/M of it, 1.644 × 10⁻²⁴ m/s². The ball falls 10 m in √(20/9.82024) = 1.42710 s; the Earth rises by 10 m × m/M = 1.67 × 10⁻²⁴ m in the same time, its centre of mass and the ball's together staying put.
 
+**A collision with a negative mass.** Bend A2.2 so that a mass may be negative, and the elastic formulas still follow from momentum and energy, with the total mass m₁ + m₂ in their denominator. In [A negative mass strikes a positive one](preset:NEGATIVE_MASS_COLLISION) a −1 kg body at 1 m/s strikes 2 kg at rest; both move off along −x, at 3 m/s and 2 m/s, the momentum −1 kg m/s and the energy −0.5 J kept, and the contact's impulse pulls the two together. Masses that sum to zero have no outcome: the momentum gives v₁ − v₂ = u₁ − u₂ and the energy v₁ − v₂ = −(u₁ − u₂), and the closed form refuses the pair (A2.2).
+
 ### The simulation
 
 **Bodies with a radius.** A body with a mass may be given a radius, a length, chosen before a run (A4.8): in code `add_body(..., radius=)` or `set_radius`, in the sandbox the Inspector's **Radius** field, blank for a point. The views draw it at its true size.
@@ -257,6 +259,7 @@ The alternate universe (`simulation/presets/universes.py`, `docs/UNIVERSES.md`):
 | Momentum gained by throwing mass away, from rest | A2.15, A4.2, A4.3 | [An astronaut throws her wrench](preset:ASTRONAUT_THROWS_A_WRENCH) |
 | An internal push moves the bodies and leaves the centre of mass falling as a stone | A2.18; Raspe (1785) | [Baron Munchhausen heaves his horse up](preset:MUNCHHAUSEN) |
 | Collisions whose impulses are no pair: momentum made at each collision, and an energy budget that depends on the frame | A4.3 bent; A0.43; Huygens | [Collisions that break momentum](preset:MOMENTUM_FROM_NOWHERE) |
+| A −1 kg body strikes a 2 kg body at rest, elastically: both leave along −x, at 3 and 2 m/s, momentum −1 kg m/s and kinetic energy −0.5 J kept | A2.2 bent; Bondi (1957) | [A negative mass strikes a positive one](preset:NEGATIVE_MASS_COLLISION) |
 | Two rules of collision against a measurement: Newton's and Descartes's | Principia, Scholium; Descartes (1644); A0.40 | [Newton's pendulum collisions](preset:NEWTONS_PENDULUM_COLLISIONS) |
 
 ### Assumptions
