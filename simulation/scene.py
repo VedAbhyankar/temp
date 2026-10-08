@@ -120,6 +120,7 @@ from simulation.prescribed import PrescribedMixin
 from simulation.wave_bench import WaveBenchMixin
 from simulation.fields_that_move import MovingFieldsMixin
 from simulation.gases import GasesMixin
+from simulation.history import HistoryMixin, RatePhase
 from simulation.spins import SpinsMixin
 from simulation.systems import SystemsMixin
 from simulation.bodies_in_space import SpaceMixin
@@ -538,6 +539,7 @@ def _with_axes(vector, axes):
 
 
 class Scene(
+    HistoryMixin,
     PrescribedMixin,
     SystemsMixin,
     SpaceMixin,
@@ -3221,9 +3223,11 @@ class Scene(
         self._edit(object_id, "x", self._checked(x, METRE, "a position x"))
 
     def set_velocity(self, object_id, v):
+        self._refuse_rate_body([object_id], "given velocity")  # A0.47
         self._edit(object_id, "v", self._checked(v, METRE_PER_SECOND, "a velocity v"))
 
     def set_acceleration(self, object_id, a):
+        self._refuse_rate_body([object_id], "given acceleration")  # A0.47
         if self._objects[object_id].mass is not None:  # A2.11
             raise ValueError("a body with a mass is accelerated by forces: set a force instead")
         self._edit(object_id, "a", self._checked(a, METRE_PER_SECOND_SQUARED, "an acceleration a"))
@@ -3265,6 +3269,8 @@ class Scene(
         if self._relativity.on:  # A13.7: the force held, along its exact closed form
             force = None if obj.mass is None else self._net_force(obj)
             return self._relativity.phase(self, obj, x0, v0, cause, force)
+        if self.on_rate_law(obj):  # A0.47: the calculator follows x0 e^(k t)
+            return RatePhase(self._time, x0, obj.particle.rate, cause)
         if obj.mass is None:
             return Phase(self._time, x0, v0, obj.particle.a, cause)
         g = self._g_on(obj)
@@ -3300,6 +3306,7 @@ class Scene(
         at the first step whose time reaches `time` (A0.26)."""
         require(time, SECOND, "a moment")
         self._checked(a, METRE_PER_SECOND_SQUARED, "an acceleration")
+        self._refuse_rate_body([object_id], "scheduled acceleration")  # A0.47
         if self._objects[object_id].mass is not None:  # A2.11
             raise ValueError("a body with a mass is accelerated by forces: schedule a force")
         if self._objects[object_id].static:  # A7.12
@@ -3437,6 +3444,7 @@ class Scene(
     def _add_watch(self, watch):
         for object_id in watch.object_ids:
             self._objects[object_id]  # bodies that are there
+        self._refuse_rate_body(watch.object_ids, "watch: its calculator has no roots")  # A0.47
         self._watches.append(watch)
         self._occurrences[watch], self._calculator_moments[watch] = [], []
         self._trackers[watch] = _Tracker(self._difference(watch), self._time)
@@ -3633,6 +3641,8 @@ class Scene(
             x, v, a = obj.start
             if self._relativity.on:  # A13.20: each body at its start, its clock at zero
                 self._relativity.adopt(obj, self)
+            elif self.on_rate_law(obj):  # A0.47: back at its start, its velocity k x
+                obj.particle.x = x
             elif obj.mass is None:
                 obj.particle.x, obj.particle.v, obj.particle.a = x, v, a
             elif obj.shape is None:  # A2.12: a fresh particle, and the forces it started with

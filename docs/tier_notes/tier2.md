@@ -48,6 +48,8 @@ These laws hold in a frame that is not itself accelerating (Lewin, Lecture 6). T
 
 ### Inertia, mass and weight
 
+A newton is a kg m/s², and a pound-force is 0.45359237 kg × 9.80665 m/s² = 4.4482216 N: both are forces, of one dimension, at two scales. On 23 September 1999 the Mars Climate Orbiter was lost because thruster impulses written in lbf s were read as N s, each entering the navigation at 1/4.448 of its size. [Mars Climate Orbiter: pounds read as newtons](preset:MARS_CLIMATE_ORBITER) gives two 1000 kg craft four firings built from the same file figure, 1: the craft as flown, in lbf s, moves at 0.0177929 m/s after them, and the craft as navigated, in N s, at 0.004 m/s. The force check takes both (A0.5). The board's figures are 226 km aimed for and 57 km reconstructed, against 80 km survivable; the count and size of the firings are not in its report, and the preset's are chosen.
+
 Mass is inertia: Newton's *vis insita*, "a power of resisting" (Definition III), how hard a body is to speed up, slow down or turn (A2.2). It never changes (A2.1). Weight is the pull of a field on a mass, m g (A2.7): it changes from world to world while the mass does not. A 10 kg crate weighs 98.2 N on the Earth and 16.24 N on the Moon (whose surface gravity NASA gives as 1.62 m/s²), and the same 50 N push gives it 5 m/s² on both.
 
 "Weight" has two meanings in the literature. MIT 8.01's Lecture 7 calls weight what a bathroom scale reads, the push of the floor, which is zero in free fall. *The Nature of Code* and this engine call weight the force of gravity on the body, m g. Tier 2 has no floor and no scale (see *Deliberately left out*), so only the second meaning exists here.
@@ -110,6 +112,7 @@ The law holds where action is instantaneous, as the spec's assumption A5 takes i
 14. [A model rocket's thrust](preset:MODEL_ROCKET)
 15. [A spacecraft docks](preset:DOCKING)
 16. [A drone hovers, climbs, and climbs on](preset:HOVER)
+17. [Mars Climate Orbiter: pounds read as newtons](preset:MARS_CLIMATE_ORBITER): impulses in lbf s read as N s pass the dimension check; each enters at 1/4.448 of its size
 
 Between them they use every kind of watch (a position, a velocity, a meeting), one body and several, a field and none, two and three axes, a stop at a time and at a watch, forces scheduled to end and to change, pairs of forces, several named forces on one body, and a body without a mass beside one with a mass (`tests/test_tier2_presets.py`).
 
@@ -162,6 +165,7 @@ In [An apple in a falling elevator](preset:APPLE_IN_A_FALLING_ELEVATOR) the elev
 | A thrust against the weight, then free flight | Law II | `MODEL_ROCKET` |
 | A force reversed: speeding up, then slowing to rest | Law II; A2.12 | `DOCKING` |
 | A thrust that balances a weight: hovering, and a steady climb | Law I; A2.6 | `HOVER` |
+| Impulses in lbf s read as N s: the right dimension, the wrong scale | Mars Climate Orbiter Mishap Investigation Board, Phase I Report (1999) | `MARS_CLIMATE_ORBITER` |
 
 **The sandbox** (`python3 -m viz`) loads, runs and validates every Tier 2 preset in its plane and solid views (`tests/test_viz_sandbox.py`), and builds Tier 2's scenes by hand (`tests/test_viz_dynamics.py`):
 
