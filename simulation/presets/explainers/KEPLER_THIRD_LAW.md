@@ -115,4 +115,4 @@ scene.stop_at_time(decimal("7603200", SECOND))
 
 ### Sources
 
-J. Kepler, Harmonices mundi libri V (Linz, 1619), Book V, chapters 3 and 4, read from the Internet Archive's scan (leaves n284, n286); E. M. Standish and J. G. Williams, Approximate Positions of the Planets (JPL), Table 1; R. S. Park et al., AJ 161, 105 (2021), DE440; I. Newton, Principia, Book I, Prop. LIX (the two-body period) and Book III, Phaenomena; MIT 8.01 Fall 1999 (Lewin), Lecture 14; simulation/datasets/planets.py.
+J. Kepler, Harmonices mundi libri V (Linz, 1619), Book V, chapters 3 and 4, read from the Internet Archive's scan (leaves n284, n286); E. M. Standish and J. G. Williams, Approximate Positions of the Planets (JPL), Table 1; R. S. Park et al., AJ 161, 105 (2021), DE440; I. Newton, Principia, Book I, Prop. LIX (the two-body period) and Book III, Phaenomena; MIT 8.01 Fall 1999 (Lewin), Lecture 14; simulation/datasets/third_law.py.

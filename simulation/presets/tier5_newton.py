@@ -23,7 +23,7 @@ from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier5_gravitation.fields import INVERSE_SQUARE
 from engine.tier5_gravitation.units import EARTH_GM, SIDEREAL_RATES
-from simulation.datasets.planets import (
+from simulation.datasets.third_law import (
     ASTRONOMICAL_UNIT,
     GM_SUN,
     PLANETS,

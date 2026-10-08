@@ -19,6 +19,7 @@ _COUNTING = f"{_PKG}.counting"
 _COUNTING_TESTS = "tests/test_tier12_counting.py::"
 _VDW = f"{_PKG}.van_der_waals"
 _VAPOUR_TESTS = "tests/test_tier12_fluids.py::"
+_P = "tests/test_tier12_piston_gas.py::test_"
 _WALK = f"{_PKG}.brownian"
 _WALK_TESTS = "tests/test_tier12_brownian.py::"
 
@@ -315,5 +316,94 @@ ASSUMPTIONS = (
          "simulation.gas_readings.half_count"],  # fmt: skip
         ["tests/test_tier12_transport.py::test_the_count_in_half_a_box_wanders_by_the_"
          "compressibility"],  # fmt: skip
+    ),
+    Assumption(
+        "A12.94",
+        "A piston: a wall that moves along its normal on a path known in advance",
+        "The wall's face moves through stretches of steady speed and then rests; it stays inside "
+        "the box, every disc starts on the gas's side, and it never packs the gas past the "
+        "fluid's end (0.69 for discs, 0.49 for spheres). A disc rebounds from it as from a "
+        "mirror moving at its speed u, v' = v + 2 (u - v.n) n, and the change of kinetic energy "
+        "is booked as the wall's work, so dU = W within the rebounds' rounding, proven, and the "
+        "meetings' rounding, an estimate of 16 units on each meeting's energy. The meeting "
+        "times are taken in binary64, so only a gas run in binary64 takes a moving wall.",
+        [f"{_PKG}.moving_wall.MovingWall.__init__", f"{_PKG}.moving_wall.MovingWall.check_in",
+         f"{_PKG}.moving_wall.MovingWall.time", f"{_PKG}.moving_wall.MovingWall.hit",
+         f"{_PKG}.moving_wall.MovingWall.books", f"{_PKG}.gas.HardDiscGas.add_moving_wall"],  # fmt: skip
+        [
+            f"{_P}the_work_a_moving_wall_does_is_the_gas_change_of_energy",
+            f"{_P}a_wall_outside_the_box_behind_a_disc_or_past_the_fluid_is_refused",
+        ],
+    ),
+    Assumption(
+        "A12.95",
+        "The adiabat of hard bodies",
+        "Hard bodies hold no potential energy, so S = (d/2) N k ln T + k ln Q(V) and a "
+        "compression with no heat keeps (d/2) d ln T = -Z d ln V: T V^(2/d) constant for points "
+        "(gamma = (d + 2)/d), and with Henderson's or Carnahan and Starling's Z, "
+        "ln(T1/T0) = (2/d)[ln(eta1/eta0) + F(eta1) - F(eta0)], F the integral of (Z - 1)/eta in "
+        "closed form. In a box the walls' excess (A12.35) enters through (1 - s) Z(eta (1 - s)), "
+        "integrated by Simpson's rule; the adiabat with and without it bound the estimate. A "
+        "compression that ends at T where the adiabat ends at T_ad has produced the entropy "
+        "(d/2) N k ln(T/T_ad).",
+        [f"{_PKG}.equations_of_state.excess_integral",
+         f"{_PKG}.equations_of_state.adiabat_temperature",
+         f"{_PKG}.equations_of_state.adiabat_in_box",
+         f"{_PKG}.equations_of_state.hard_body_entropy_change"],  # fmt: skip
+        [
+            f"{_P}the_adiabat_of_hard_bodies_and_its_closed_forms",
+            f"{_P}a_slow_compression_of_a_dilute_gas_follows_the_adiabat",
+        ],
+    ),
+    Assumption(
+        "A12.96",
+        "A front driven by a piston is steady, and crosses by Rankine and Hugoniot",
+        "A piston moved at u into a gas at rest drives a steady front at a speed s fixed by the "
+        "conservation of mass, momentum and energy across it with the equation of state, the "
+        "energy all kinetic (A12.95); Newton's air keeps T fixed in place of the energy. The "
+        "root in s is bracketed by [c, c + 4u], shown of opposite signs, and bisected. To first "
+        "order in u, s = c + beta u / 2 with beta = 1 + (rho/c)(dc/drho) along the adiabat, "
+        "(gamma + 1)/2 for points. The front's middle reaches a far wall at L / s; the walls' "
+        "thinning of the middle (A12.35) enters the prediction's range.",
+        [f"{_PKG}.equations_of_state.shock_speed", f"{_PKG}.equations_of_state.piston_front"],
+        [f"{_P}a_front_driven_into_points_runs_at_c_plus_three_quarters_of_the_piston",
+         f"{_P}the_rankine_hugoniot_front_meets_the_closed_forms_of_points"],  # fmt: skip
+    ),
+    Assumption(
+        "A12.97",
+        "A piston's readings: the books with the heat, the adiabat at rest, a front's arrival",
+        "A gas with a piston keeps dU = W + Q, Q the heat its thermal walls gave, within the "
+        "piston's bound and an estimate of 4 units of rounding on each joule of heat. The "
+        "adiabat and the entropy produced are read only once the piston rests and only for a "
+        "gas that takes no heat. A front's arrival at the far wall is read from the wall's "
+        "pressure averaged over seeds: a step from p0 (the mean before a quarter of the run) to "
+        "p2 (after four fifths) at t* gives the impulse balance t* = t_late - integral of "
+        "(p - p0) dt over the window between, divided by (p2 - p0); for a front symmetric about "
+        "its middle, t* is the middle's arrival. Its standard error is the jackknife's over the "
+        "seeds, three at least. The step's shape is read as its share in eight equal stretches "
+        "of the run, coarse enough to average the windows' noise. A prediction's range is a bound, and the verdict counts the "
+        "sigmas beyond it.",
+        ["simulation.piston_readings.piston", "simulation.piston_readings.sound",
+         "simulation.piston_readings._profile", "simulation.piston_readings.report_lines"],  # fmt: skip
+        [f"{_P}the_books_take_in_the_heat_and_the_adiabat_reads_a_gas_at_rest",
+         f"{_P}a_step_arrives_by_the_impulse_balance_and_its_profile_reads_its_shape"],  # fmt: skip
+    ),
+    Assumption(
+        "A12.98",
+        "Newton's and Laplace's sound, run from the figures of their time and of ours",
+        "Newton's sound is c = sqrt(P/rho) with P/rho = g H, H = h (Hg/water)/(air/water) the "
+        "height of a uniform air, and g = pi^2 L / s^2 from his pendulum of two seconds a "
+        "swing there and back, so c = pi sqrt(H L) per second; his figures are statements. "
+        "Laplace's is sqrt(gamma P/rho), with each time's gamma, and P/rho of dry air at 0 C "
+        "from the standard atmosphere, 101325 Pa exact, over the handbook's density; its "
+        "range, three sigma of the density, half that share in c. Kinetic theory's gamma = 7/5 "
+        "for a diatomic gas leaves out dry air's argon (0.93 percent by number, gamma up by "
+        "0.0015), oxygen's vibration (gamma down by some 0.0006) and the gas's departure from "
+        "ideal (of order 1e-3 in c squared): an estimate of 0.1 percent of c, added to the "
+        "range.",
+        ["simulation.presets.tier12_piston.newton_from_his_data",
+         "simulation.presets.tier12_piston.air_evidence",
+         "simulation.presets.tier12_piston.argon_evidence"],  # fmt: skip
+        [f"{_P}newton_from_his_own_figures_finds_his_979_feet_and_laplace_corrects_it"],
     ),
 )

@@ -196,7 +196,8 @@ TYCHO_MARS = Dataset(
 
 # Tycho's solar theory, the apparent Sun Kepler reduced the oppositions to (chapter 15): an
 # eccentric circle, the Sun uniform about its centre, eccentricity 3584 parts of 100 000
-# (Astronomia nova, chapter 5, Donahue's translation p. 147; chapter 23 halves it to 1792).
+# (Astronomia nova, chapter 5, Donahue's translation p. 147; chapter 23 finds the Earth's own
+# eccentricity near half of it).
 TYCHO_SUN_ECCENTRICITY = 0.03584
 # JPL's Table 2a, the Earth-Moon barycentre, as printed (files/jpl_approx_pos.txt).
 EARTH_2A = (

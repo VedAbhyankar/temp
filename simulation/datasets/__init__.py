@@ -3,11 +3,15 @@
 How to add one, and the rules every figure follows: docs/DATA.md.
 """
 
+from simulation.datasets.ball_limits import BALL_LIMITS
+from simulation.datasets.bounces import BOUNCES
+from simulation.datasets.antimatter import ANTIMATTER
 from simulation.datasets.brownian import BROWNIAN
 from simulation.datasets.carbon_dioxide import CARBON_DIOXIDE
 from simulation.datasets.chaos import CHAOS
 from simulation.datasets.collisions import COLLISIONS
 from simulation.datasets.constants import GRAVITATION
+from simulation.datasets.density import DENSITY
 from simulation.datasets.descents import DESCENTS
 from simulation.datasets.electron import ELECTRON
 from simulation.datasets.electrostatics import INVERSE_SQUARE
@@ -20,26 +24,39 @@ from simulation.datasets.foucault_1851 import FOUCAULT_1851
 from simulation.datasets.induction import INDUCTION
 from simulation.datasets.ising import ISING
 from simulation.datasets.light_speed import LIGHT_SPEED, LIGHT_SPEED_APPARATUS
+from simulation.datasets.miller_kusch import MILLER_KUSCH
 from simulation.datasets.optics import OPTICS
+from simulation.datasets.moon_gravity import LUNAR_GRAVITY
+from simulation.datasets.moon_test import NEWTON_MOON
 from simulation.datasets.oscillators import OSCILLATORS
 from simulation.datasets.particles import PARTICLES
+from simulation.datasets.planets import ORBITS
 from simulation.datasets.pendulums import PENDULUMS
-from simulation.datasets.planets import THIRD_LAW
 from simulation.datasets.relativity import RELATIVITY
 from simulation.datasets.roemer import ROEMER
 from simulation.datasets.tycho import TYCHO_MARS
 from simulation.datasets.moons import GALILEAN_MOONS
 from simulation.datasets.earth_shape import EARTH_SHAPE
+from simulation.datasets.seconds_pendulum import KATER
+from simulation.datasets.third_law import THIRD_LAW
 from simulation.datasets.thermal import THERMAL
 from simulation.datasets.trojans import TROJANS
 from simulation.datasets.transport import TRANSPORT
-from simulation.datasets.sound import SOUND
+from simulation.datasets.sound import ARGON_SOUND, SOUND
+from simulation.datasets.sound_history import SOUND_HISTORY
 
 DATASETS = (
     GRAVITATION,
     FALLING,
     COLLISIONS,
     GALILEO,
+    ORBITS,
+    DENSITY,
+    KATER,
+    LUNAR_GRAVITY,
+    NEWTON_MOON,
+    BOUNCES,
+    BALL_LIMITS,
     PENDULUMS,
     FOUCAULT_1851,
     THIRD_LAW,
@@ -52,6 +69,8 @@ DATASETS = (
     PARTICLES,
     RELATIVITY,
     SOUND,
+    ARGON_SOUND,
+    SOUND_HISTORY,
     OSCILLATORS,
     INVERSE_SQUARE,
     ELECTRON,
@@ -62,9 +81,11 @@ DATASETS = (
     OPTICS,
     FRICTION,
     THERMAL,
+    MILLER_KUSCH,
     ISING,
     ENGINES,
     CARBON_DIOXIDE,
+    ANTIMATTER,
     TROJANS,
     BROWNIAN,
     TRANSPORT,
