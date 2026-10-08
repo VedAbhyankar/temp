@@ -18,11 +18,15 @@ from engine.tier0_kinematics_scalar.quantity import (
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
     SECOND,
+    Quantity,
     decimal,
 )
 from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier5_gravitation import gravity
+from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS, SIDEREAL_RATES
+from simulation.datasets.seconds_pendulum import KATER
+from simulation.presets.evidence import seconds_pendulum_length
 from simulation.presets.preset import Preset
 
 
@@ -60,6 +64,49 @@ def uniform_field_from_newton(scene):
     scene.stop_when(scene.watch_position(newton.id, 0.0 * METRE, axis=1))
 
 
+# --- evidence: what was measured (simulation.data, A0.40) ---------------------------------
+
+# The Earth's reference ellipsoid, GRS80: its equatorial radius, the defining constant, and the
+# polar radius derived from its flattening (H. Moritz, "Geodetic Reference System 1980",
+# Journal of Geodesy 74, 128-162, 2000, as tabulated at en.wikipedia.org/wiki/GRS80).
+EQUATORIAL_RADIUS = decimal("6378137", METRE)
+POLAR_RADIUS = decimal("6356752.3141", METRE)
+
+
+def surface_pull_range():
+    """What Newton's law for a sphere at rest, G M / R^2, leaves out of the pull a pendulum at
+    the sea-level surface feels, as a range for g: the Earth's flattening puts the surface
+    between the polar radius b and the equatorial radius a, so the pull lies between G M / a^2
+    and G M / b^2 (an estimate: the equatorial pull, flattened, lies a little above G M / a^2,
+    inside the range); the turning takes up to Omega^2 a of it away (A5.27, decisions 9)."""
+    nominal = EARTH_GM / EARTH_RADIUS / EARTH_RADIUS
+    rate = SIDEREAL_RATES["earth"]
+    low = EARTH_GM / EQUATORIAL_RADIUS / EQUATORIAL_RADIUS - rate * rate * EQUATORIAL_RADIUS
+    high = EARTH_GM / POLAR_RADIUS / POLAR_RADIUS
+    reach = max(high.upper - nominal.value, nominal.value - low.lower)
+    return nominal.widened_by(Quantity(reach, nominal.dimension))
+
+
+def _kater_evidence(scene):
+    """The seconds pendulum Newton's law gives at the ground, beside Kater's at London. The
+    three scales Kater compared differ by 3.7 parts in 10^5, which the length's range holds,
+    since his inch is not read against today's."""
+    scales = [KATER[f"Kater's seconds pendulum, London, {name}"].value
+              for name in ("Shuckburgh's scale", "General Roy's scale", "Bird's Parliamentary standard")]  # fmt: skip
+    spread = (max(v.upper for v in scales) - min(v.lower for v in scales)) / min(
+        v.lower for v in scales
+    )
+    length = seconds_pendulum_length(surface_pull_range())
+    length = length.widened_by(Quantity(spread * length.value, length.dimension))
+    return [
+        (
+            "Newton's law, the Earth a sphere at rest, its flattening and turning in the range",
+            length,
+            KATER["Kater's seconds pendulum, London, Shuckburgh's scale"],
+        )
+    ]
+
+
 TIER5_SURFACE_PRESETS = [
     Preset(
         "UNIFORM_FIELD_FROM_NEWTON",
@@ -70,5 +117,6 @@ TIER5_SURFACE_PRESETS = [
         view="plane",
         strobe=None,
         tier=5,
+        evidence=_kater_evidence,
     ),
 ]

@@ -19,7 +19,8 @@ from engine.tier9_oscillation import spring as elements
 from engine.tier9_oscillation.stepping import SpringWorld
 from engine.tier9_oscillation.string import String
 from engine.tier9_oscillation.system import SpringSystem
-from simulation import oscillator
+from engine.tier9_oscillation.units import LIGHT
+from simulation import oscillator, universe
 
 
 class OscillationError(ValueError):
@@ -53,6 +54,8 @@ class Oscillation:
         self.heat = Quantity(0.0, JOULE)
         self.work = Quantity(0.0, JOULE)
         self.calculators, self.previous = {}, None
+        self.past = {}  # id -> [(Calculator, end)]: the stretches that ended, as phases are kept
+        self.reached = None  # the moment the closed forms were last advanced to
         self.known = None  # (the moment and the states, every held body's acceleration then)
 
     # --- what is held --------------------------------------------------------------------
@@ -73,18 +76,52 @@ class Oscillation:
     def changed(self):
         """A spring, dashpot, drag or drive was added, changed or taken away: the stepper and
         every closed form begin again (A9.17)."""
+        self.retire()
         self.world, self.calculators, self.previous, self.known = None, {}, None, None
+
+    def retire(self, calculators=None, end=None):
+        """Keep the stretches that end now, each with its last moment (A9.25), so that a
+        moment before a change reads the form that held then, as a phase is kept (A0.32)."""
+        end = self.reached if end is None else end
+        if end is None:
+            return  # never stepped: no form was ever advanced
+        stretches = self.calculators if calculators is None else calculators
+        for object_id, calculator in stretches.items():
+            self.past.setdefault(object_id, []).append((calculator, end))
+
+    def form_at(self, object_id, time, began=None):
+        """The closed form of a held body for `time`: the last stretch begun at or before it
+        (A9.25). `began` is the start of the phase a recorded sample belongs to: a sample taken
+        before a change at this very moment reads the stretch the change ended (A0.32). A
+        ValueError says why none covers that moment."""
+        stretches = [*self.past.get(object_id, [])]
+        if object_id in self.calculators:
+            stretches.append((self.calculators[object_id], None))
+        if not stretches:
+            raise ValueError("a body held by springs without a closed form has no calculator")
+        begun = [(c, end) for c, end in stretches if c.t0.value <= time.value]
+        if not begun:
+            raise ValueError("no closed form of this body began by this moment")
+        if (len(begun) > 1 and began is not None and began.value < time.value
+                and begun[-1][0].t0.value == time.value):  # sampled before the change at `time`
+            begun.pop()
+        found, end = begun[-1]
+        if end is not None and time.value > end.value:
+            raise ValueError("the closed form of this body ended before this moment")
+        return found
 
     def forces_changed(self):
         """A force or a field changed: each closed form begins a new stretch from its own
         state, as a constant-acceleration stretch does (A9.25)."""
         self.known = None
         if self.calculators:
+            self.retire()
             self.previous, self.calculators = self.calculators, {}
 
     def restart(self, scene):
         """A held body moved or set by hand: the stepper's estimate begins again from the
         bodies as they are, and so does every closed form (A9.17)."""
+        self.retire()
         if self.world is not None:
             bodies = self.held(scene)
             self.world.restart([o.particle.x for o in bodies], [o.particle.v for o in bodies])
@@ -134,6 +171,7 @@ class Oscillation:
     def reset(self):
         """Back to the start: every lump undone, the log, the heat and the work cleared."""
         self.log, self.world, self.calculators, self.previous = [], None, {}, None
+        self.past, self.reached = {}, None
         for held in self.strings.values():
             held["string"].restart()
         self.heat, self.work = Quantity(0.0, JOULE), Quantity(0.0, JOULE)
@@ -214,7 +252,7 @@ class Oscillation:
             try:
                 places[i], speeds[i] = calculator.advance(scene, obj, world, i, start[i], dt)
             except ValueError:  # A9.25: past an anchor the line's law ends, and so does its form
-                del self.calculators[obj.id]
+                self.retire({obj.id: self.calculators.pop(obj.id)}, time)
         for obj, x, v in zip(bodies, places, speeds):
             obj.particle.x, obj.particle.v = x, v
         after = self._rates(scene, world, bodies, time + dt)
@@ -224,7 +262,9 @@ class Oscillation:
             self.heat = self.heat + meeting.heat
             self.log.append((time + dt, meeting))
         if meetings:
+            self.retire(end=time)  # A9.25: the forms were not advanced past this step's start
             self.calculators = {}
+        self.reached = time + dt
         return meetings
 
     def step_strings(self, scene):
@@ -359,6 +399,10 @@ def add_chain(scene, name, count, start, end, mass, stiffness, ends, rest_length
         raise ValueError("a chain has at least two masses")
     step = (end - start) * (1.0 / (count - 1))
     spacing = step.magnitude()
+    sound = chains.long_wave_speed(spacing, mass, stiffness) if stiffness.lower > 0.0 else None
+    if sound is not None and scene.rule("A9.26") == SLOWER and sound.upper >= LIGHT.value:  # A9.26
+        raise ValueError(f"the chain's speed of sound, {sound}, is not below the speed of light "
+                         f"{LIGHT} (A9.26){scene.universe.named('A9.26')}")  # fmt: skip
     still = Vector.zero(scene.axes, METRE_PER_SECOND)
     ids = [
         scene.add_body(f"{name} {j + 1}", x=start + step * float(j), v=still, mass=mass).id
@@ -423,6 +467,9 @@ def chain_modes(scene, name):
     if found["ends"] not in chains.ENDS:
         raise ValueError(f"{name} is not a chain with closed-form modes (A9.16)")
     ids, m, k = found["ids"], found["mass"], found["stiffness"]
+    if k.lower <= 0.0:  # A9.1 bent: below zero no mode swings; each grows as cosh
+        raise ValueError(f"{name}'s stiffness {k} is not surely positive: it has no normal "
+                         "modes, each grows as cosh sqrt(|k|/m) t (A9.1 bent)")  # fmt: skip
     bodies, along = [scene.get_object(i) for i in ids], found["along"]
     u = [(b.particle.x - rest).dot(along) for b, rest in zip(bodies, found["rest"])]
     v = [b.particle.v.dot(along) for b in bodies]
@@ -452,3 +499,96 @@ def add_string(scene, name, length, cells, wave_speed, ends, courant, start, dir
         "string": string, "origin": start, "along": along, "density": mass_per_length,
     }  # fmt: skip
     return string
+
+
+# --- the bends of Tier 9 (A0.43): a stiffness below zero, a sound faster than light ------------
+
+
+def _signs(value):
+    if value not in elements.SIGNS:
+        raise ValueError(f"a stiffness's sign is one of {', '.join(elements.SIGNS)}")
+    return value
+
+
+def _signs_rule(value):
+    if value == elements.OURS:
+        return "a spring pulls back toward its rest length: its stiffness is surely positive"
+    return ("a spring's stiffness is of either sign: below zero it pushes its ends away from "
+            "its rest length, and its balance is unstable")  # fmt: skip
+
+
+def _signs_admit(scene, value):
+    """Our universe's sign refuses a scene that holds a spring of a stiffness below zero (A9.1)."""
+    if value != elements.OURS:
+        return
+    for name, record in scene._oscillation.springs.items():
+        if record.element.stiffness.lower <= 0.0:  # A9.1: ours pulls back
+            raise ValueError(f"the spring {name} has the stiffness {record.element.stiffness}, "
+                             "below zero: take it away first (A9.1)")  # fmt: skip
+
+
+universe.register_bend(
+    "A9.1",
+    "The sign of a spring's stiffness",
+    tier=9,
+    ours=_signs_rule(elements.OURS),
+    parameter="the sign a stiffness may take",
+    kind="choice",
+    choices=elements.SIGNS,
+    ours_value=elements.OURS,
+    allowed=" or ".join(elements.SIGNS),
+    meaning="A spring of stiffness below zero pushes harder the farther its ends are from its "
+    "rest length. A body on it does not swing: it leaves its balance as cosh sqrt(|k|/m) t, "
+    "and no shape built of such springs holds. Energy, momentum and angular momentum are kept.",
+    checked=_signs,
+    rule=_signs_rule,
+    admits=_signs_admit,
+)
+
+
+SLOWER = "below the speed of light"
+FASTER = "any speed"
+
+
+def _sound(value):
+    if value not in (SLOWER, FASTER):
+        raise ValueError(f"a speed of sound is {SLOWER!r} or {FASTER!r}")
+    return value
+
+
+def _sound_rule(value):
+    if value == SLOWER:
+        return "a push crosses a body below the speed of light, c = 299792458 m/s"
+    return "a push may cross a body at any speed, faster than light among them"
+
+
+def _sound_admit(scene, value):
+    """Our universe's bound refuses a scene that holds a chain whose sound outruns light (A9.26)."""
+    if value != SLOWER:
+        return
+    for name, found in scene._oscillation.chains.items():
+        if found["spacing"] is None or found["stiffness"].lower <= 0.0:
+            continue
+        sound = chains.long_wave_speed(found["spacing"], found["mass"], found["stiffness"])
+        if sound.upper >= LIGHT.value:  # A9.26: below light in our universe
+            raise ValueError(f"the chain {name} carries sound at {sound}, at or above light (A9.26)")
+
+
+universe.register_bend(
+    "A9.26",
+    "A speed of sound below the speed of light",
+    tier=9,
+    ours=_sound_rule(SLOWER),
+    parameter="the speeds of sound allowed",
+    kind="choice",
+    choices=(SLOWER, FASTER),
+    ours_value=SLOWER,
+    allowed=f"{SLOWER} or {FASTER}",
+    meaning="A chain may carry a push faster than light. Newton's mechanics has no objection: "
+    "every law it keeps is kept. Seen from a frame moving at more than c^2 / u along the chain, "
+    "the far end moves before the near end is struck, and the push could carry a message into "
+    "its sender's past.",
+    checked=_sound,
+    rule=_sound_rule,
+    admits=_sound_admit,
+)

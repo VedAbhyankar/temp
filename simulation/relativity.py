@@ -17,6 +17,7 @@ from bisect import bisect_right
 
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
+    METRE,
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
     SECOND,
@@ -74,6 +75,7 @@ class RelativisticPhase:
 
     def proper_time(self, t):
         """The body's clock at t: tau0 and what the stretch adds (A13.10, A13.20); light's stays."""
+        # A13.29: the rate from the speed alone, the height's part declared by gravity_left_out
         return self.tau0 if self._light else self.tau0 + self._motion.proper_time(t - self.t0)
 
 
@@ -471,6 +473,20 @@ def signals(scene, sender_id, receiver_id, every):
     return rows
 
 
+def gravity_left_out(gm, r_clock, r_reference, c=C):
+    """The share of a clock's rate a relativistic scene leaves out by setting it from speed
+    alone (A13.29): a clock at r_clock beside one at r_reference, in the potential -G M/r of a
+    sphere, runs faster by G M (1/r_reference - 1/r_clock)/c^2, the weak-field term of general
+    relativity, valid while G M/(r c^2) is small (5 x 10^-10 at the Earth's surface)."""
+    for r in (r_clock, r_reference):
+        require(r, METRE, "a clock's distance from the centre")
+        if r.lower <= 0.0:  # A13.29: a clock outside the centre, in the 1/r potential
+            raise ValueError(
+                f"a clock's distance from the centre is surely above zero, not {r} (A13.29)"
+            )
+    return gm * (1.0 / r_reference - 1.0 / r_clock) / (c * c)
+
+
 def checked_speed_of_light(c):
     """A speed of light for a "what if" universe: metres per second, surely above zero (A13.25)."""
     require(c, METRE_PER_SECOND, "a speed of light")
@@ -511,9 +527,9 @@ def body_rows(scene):
 
 
 def light_clock_rows(scene):
-    """Each light clock now: its tick, γ 2L/c, the round trips completed (None while the
-    ranges leave the count undecided), and its flash's place and velocity; a clock its mirrors
-    no longer make is a row with its refusal (A13.28)."""
+    """Each light clock now: its tick, γ 2L0/c, its mirrors' rest length L0, the round trips
+    completed (None while the ranges leave the count undecided), and its flash's place and
+    velocity; a clock its mirrors no longer make is a row with its refusal (A13.28)."""
     rows = []
     for name, mirrors in scene.light_clocks().items():
         try:
@@ -525,8 +541,8 @@ def light_clock_rows(scene):
             ticks = clock.ticks(scene.time)
         except IndeterminateError:
             ticks = None
-        rows.append({"name": name, "length": clock.length, "gamma": clock.gamma,
-                     "tick": clock.tick, "ticks": ticks, "flash": clock.flash(scene.time),
+        rows.append({"name": name, "length": clock.length, "rest_length": clock.proper_length,
+                     "gamma": clock.gamma, "tick": clock.tick, "ticks": ticks, "flash": clock.flash(scene.time),
                      "flash_velocity": clock.flash_velocity(scene.time),
                      "mirrors": mirrors, "refused": None})  # fmt: skip
     return rows

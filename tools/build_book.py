@@ -20,7 +20,8 @@ directives are tools/build_guide.py's, imported from it, and the book's own:
 - {{applet:chNN.NAME}}: an applet that runs in the reader's browser, defined in
   docs/book/applets/chNN.js on the port of the engine's arithmetic;
 - ::: figure, ::: example, ::: problem, ::: margin: numbered figures, worked examples
-  and problems, and margin notes; an equation line ending in {#eq:LABEL} and a heading
+  and problems, and margin notes; ::: sim: a closed "In the simulation" block holding
+  how the simulation implements the passage beside it (docs/book/README.md); an equation line ending in {#eq:LABEL} and a heading
   ending in {#sec:LABEL} are labelled;
 - {{ref:KIND:LABEL}} for fig, eq, sec, ex and prob, {{ref:KIND:DOC/LABEL}} in another
   document (DOC is 3, IA, A, Ep), {{ref:ch:DOC}} and {{ref:part:II}}: numbers, linked;
@@ -316,6 +317,7 @@ class Document:
         self.locator = key  # where an index points: the section's number, or the document's
         self.places = []  # (kind, key, sub, anchor, locator) for each mark of the apparatus
         self.in_note = None  # the label of the written note being rendered
+        self.in_sim = False  # inside a ::: sim block: no heading, no definition
 
     # --- numbering
 
@@ -339,6 +341,10 @@ class Document:
     # --- blocks
 
     def heading(self, level, words):
+        if self.in_sim:
+            raise ValueError(
+                f"{self.key}: a heading inside a '::: sim' block would enter the contents: {words!r}"
+            )
         if book_markdown.CITATION.search(words) or "[^" in words:
             raise ValueError(f"{self.key}: a heading carries no note: {words!r}")
         labelled = LABEL.search(words)
@@ -451,6 +457,19 @@ class Document:
 
     def margin(self, body):
         return f'<aside class="marginnote">{book_markdown.render_blocks(body, self)}</aside>'
+
+    def sim(self, body):
+        """`::: sim`: how the passage beside it is implemented, in a closed <details>. The
+        main text stands without it, so nothing the book gathers from the main text may
+        come from here: no heading (the contents), no figure or example (fences do not
+        nest, so the lists of figures and examples cannot see one), no {{define:}} (the
+        glossary's "defined in"). An {{index:}} mark is allowed and points here."""
+        self.in_sim = True
+        try:
+            made = book_markdown.render_blocks(body, self)
+        finally:
+            self.in_sim = False
+        return f'<details class="sim"><summary>In the simulation</summary>{made}</details>'
 
     def directive(self, line):
         kind, _, arg = line[2:-2].partition(":")
@@ -638,6 +657,12 @@ class Document:
             return f'<span class="ixm" id="{anchor}"></span>'
         if kind == "define":
             term, _, words = (part.strip() for part in arg.partition("|"))
+            if self.in_sim:
+                raise ValueError(
+                    f"{self.key}: {{{{define:{term}}}}} inside a '::: sim' block; a term is "
+                    "defined in the main text (the glossary's 'defined in' points there), "
+                    "so move the mark to the passage beside the block"
+                )
             found = self.apparatus.glossary.find(term)
             if found is None:
                 raise ValueError(
@@ -774,7 +799,37 @@ FOLD_SIDEBAR = (
 )
 
 
-def _scripts(document):
+# A closed "In the simulation" block opens when a link (an index entry, a preset link) points
+# into it, and for printing, whatever the style sheet's ::details-content does.
+REVEAL_SIM = """<script>
+(function () {
+  function reveal() {
+    var id = decodeURIComponent(location.hash.slice(1));
+    var target = id && document.getElementById(id);
+    var block = target && target.closest("details.sim");
+    if (block && !block.open) { block.open = true; target.scrollIntoView(); }
+  }
+  var opened = [];
+  window.addEventListener("hashchange", reveal);
+  window.addEventListener("beforeprint", function () {
+    opened = Array.from(document.querySelectorAll("details.sim:not([open])"));
+    opened.forEach(function (block) { block.open = true; });
+  });
+  window.addEventListener("afterprint", function () {
+    opened.forEach(function (block) { block.open = false; });
+  });
+  reveal();
+})();
+</script>
+"""
+
+
+def _scripts(document, body=""):
+    reveal = REVEAL_SIM if 'class="sim"' in body else ""
+    return reveal + _scripts_for(document)
+
+
+def _scripts_for(document):
     if not document.modules:
         return FOLD_SIDEBAR
     sources = ["../guide/quantity.js"]
@@ -810,7 +865,7 @@ def document_page(plan, entry, document, body):
         f'<p class="kicker">{kicker}</p><h1><span class="chapter-no">{entry.name}</span>'
         f"{document.title}</h1></header>\n{body}\n{document.notes_html()}\n"
         f'<nav class="turn">{"".join(turn)}</nav>\n</main>\n</div>\n'
-        + _scripts(document)
+        + _scripts(document, body)
         + "</body>\n</html>\n"
     )
 

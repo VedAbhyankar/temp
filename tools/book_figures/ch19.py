@@ -3,7 +3,8 @@ readings and the speeds of light measured beside c, the chronology of the chapte
 field round a charging capacitor by Ampere's law with Maxwell's current, a sheet's field
 reaching 1 m at the speed of light on the Yee grid, the kink in the field of a charge that
 stops, the dipole's pattern of radiation, the forces between two charges at c/2 and the
-field that pays for their sum, and a binary pulled at a finite speed.
+field that pays for their sum, a binary pulled at a finite speed, and a struck rod's far end
+beside a rigid rod's.
 
 Each function returns one SVG element as text, for {{svg:ch19.NAME}}. Every field, force,
 rate and verdict is the engine's (engine/tier11c_fields_that_move: retarded, radiation,
@@ -33,7 +34,7 @@ from book_figures.ch0_marks import (
     ticks,
     title,
 )
-from engine.tier0_kinematics_scalar.quantity import METRE_PER_SECOND, decimal
+from engine.tier0_kinematics_scalar.quantity import METRE_PER_SECOND, SECOND, decimal
 from engine.tier0_kinematics_scalar.quantity import sqrt as root
 from engine.tier1_vectors.angles import PI
 from engine.tier11c_fields_that_move import propagation, radiation, retarded, units
@@ -442,3 +443,48 @@ def look_back():
         body.append(text(482, frame.y(1.06) + 16 * row, f"{pull}: {end:.7f}", "start", inks[pull], 10))
     body.append(text(frame.x(0.02), frame.top + 14, "c_g = 100 v, 1000 steps an orbit", "start", "ink-2", 10))
     return svg(640, 300, "A binary pulled at a finite speed spreads unless the pull is carried forward", "".join(body))
+
+
+# --- the push down a long rod -------------------------------------------------------------------
+
+ROD_STEP = "0.01"  # s: the coarsest step the figure's lines allow (the preset's own is 0.002 s)
+
+
+def rod_history():
+    """PUSH_A_LONG_ROD stepped at ROD_STEP to 1.2 s: (t, the far mass's x − 5 m, the rigid
+    rod's far end − 5 m) in metres at every step; the rigid rod's far end is 2.5 m ahead of
+    its centre."""
+    scene = presets.load(presets.find_preset("PUSH_A_LONG_ROD"))
+    scene.set_step_size(decimal(ROD_STEP, SECOND))
+    bodies = {o.name: o for o in scene.objects()}
+    far, rigid = bodies["Rod of springs 50"], bodies["Rigid rod"]
+    rows = []
+    for count in range(round(1.2 / float(ROD_STEP)) + 1):
+        if count:
+            scene.step()
+        rows.append((scene.time.value, far.particle.x[0].value - 5.0, rigid.particle.x[0].value - 2.5))
+    return rows
+
+
+def long_rod():
+    """The far end of the chain and of the rigid rod against time, and the bound Δv L/c_s on
+    their gap while the news is on its way (propagation.rigid_push_bound)."""
+    rows = rod_history()
+    frame = Frame(70, 30, 400, 220, (0, 1.2), (-0.5, 3.0))
+    body = [frame.axes(ticks(0, 1.2, 0.2, digits=1), ticks(0, 3.0, 0.5, digits=1), "t, s", "far end − 5 m, mm")]
+    marks = [
+        shade(frame, 0.0, 1.0, 0.0, 1.0, "truth", 0.10),
+        line(frame, [(t, 1e3 * r) for t, _, r in rows], "ink-2", 2.0, "5 4"),
+        line(frame, [(t, 1e3 * f) for t, f, _ in rows], "range", 2.2),
+    ]
+    body.append(clipped(frame, "ch19-rod", "".join(marks)))
+    bound = propagation.rigid_push_bound(0.001, 5.0, 5.0)
+    body.append(segment(frame.x(1.0), frame.y(-0.5), frame.x(1.0), frame.y(3.0), "truth", 1.2, "2 3"))
+    body.append(text(frame.x(1.0) - 4, frame.y(2.8), "L/c_s = 1 s", "end", "truth", 10))
+    body.append(text(frame.x(0.05), frame.y(1.0) - 6, f"bound Δv L/c_s = {bound * 1e3:.3g} mm", "start", "truth", 10))
+    body.append(key(486, 70, [("ink-2", "rigid rod", "dash"), ("range", "chain's far mass")]))
+    far_at = {round(t, 2): f for t, f, _ in rows}
+    for row, moment in enumerate((0.9, 1.0, 1.1)):
+        body.append(text(486, 124 + 16 * row, f"{moment} s: {1e3 * far_at[moment]:.4f} mm", "start", "ink-2", 10))
+    body.append(text(486, 176, f"step {float(ROD_STEP) * 1e3:g} ms", "start", "ink-2", 10))
+    return svg(640, 290, "The far end of a struck rod waits for the push", "".join(body))
