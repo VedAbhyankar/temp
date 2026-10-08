@@ -177,7 +177,37 @@ def boyle_evidence(scene):
     ]
 
 
+REVERSAL_PS = ("10", "20", "30", "40", "60", "80")  # the turns, picoseconds after the start
+
+
+def reversed_gas(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("2e-12", SECOND))
+    side = decimal("21.3e-9", METRE)  # 100 discs of 0.34 nm cover 0.020 of the square
+    for k, turn in enumerate(REVERSAL_PS):
+        name = f"Turned at {turn} ps"
+        corner = Vector(decimal(f"{25 * (k % 3)}e-9", METRE), decimal(f"{25 * (k // 3)}e-9", METRE))
+        scene.add_gas(
+            name, 100, Vector(side, side), decimal("273.15", KELVIN), decimal(ARGON, KILOGRAM),
+            decimal(DIAMETER, METRE), seed=1, low=corner, arithmetic="ranges",
+        )  # fmt: skip
+        scene.reverse_gas(name, at=decimal(f"{turn}e-12", SECOND))
+    scene.stop_at_time(decimal("160e-12", SECOND))
+
+
 TIER12_GAS_PRESETS = [
+    Preset(
+        "REVERSED_GAS",
+        "Loschmidt's gas run backwards",
+        "Six copies of one gas of 100 argon-like discs, in proven ranges, each turned round "
+        "after 10 to 80 ps and run as long again. Every disc still proven comes back to its "
+        "start within its range; past a few meetings per disc no proof survives the trip, "
+        "and the rest miss by up to diameters.",
+        reversed_gas,
+        focus=None,
+        view="plane",
+        tier=12,
+    ),
     Preset(
         "MAXWELL_BOLTZMANN_FROM_ONE_SPEED",
         "One speed becomes a spread of speeds",
