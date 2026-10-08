@@ -732,6 +732,10 @@ The plan's A11.54 to A11.56 and A11.63, the grid's materials and its reading of 
 4. Two presets' descriptions disagreed with their builds, and were set to the builds at review. NEWTONS_PRISM's gave violet 39.85° and red 38.28° for an equilateral prism, the least deviations of a 60° prism (39.8516° at 400 nm by the closed form); the build uses Newton's 64°, which turns violet 44.40° and red 42.56° in the run. OPTICAL_FIBRE's named rays at 20° and 50°; the build sends 20° and 45°.
 5. Two readings were set right at review. Newton's breadth of 2⅛ inches is the Sun's half degree only once the hole's quarter inch is taken off, as his text does: 0.48°, where 0.55° had been given. And SCHOTT's datasheet does not say whether its indices are against air or vacuum; the engine's reading against vacuum is now named, with the shifts the other reading would bring, under Sellmeier's formula above. Settling it belongs to a re-opening of the dataset, with SCHOTT's own statement of its convention read and traced.
 
+## Re-openings
+
+1. One result on every interpreter (2026-10-07, with Tier 0's re-opening 11). The trapezoid sum of `simulation/wave_bench_sheets.py`, the slit's share of power, now goes through Tier 0's `compensated_sum`, as every float sum does (A0.44). On CPython `compensated_sum` is the builtin itself, so no CPython result changed; on PyPy it is CPython 3.13's sum written out, and the two interpreters give the same bits.
+
 ## Concept to code
 
 | Concept | Code |

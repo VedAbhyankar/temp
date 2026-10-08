@@ -19,6 +19,7 @@ points can be tested against Maxwell and Boltzmann's distribution without circul
 
 import math
 
+from engine.tier0_kinematics_scalar.portable import compensated_sum
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, decimal
 from simulation.data import Dataset, Measurement, Source
 
@@ -84,7 +85,7 @@ def _solve(matrix, vector):
                 rows[r][c] -= factor * rows[column][c]
     solution = [0.0] * n
     for r in range(n - 1, -1, -1):
-        known = sum(rows[r][c] * solution[c] for c in range(r + 1, n))
+        known = compensated_sum(rows[r][c] * solution[c] for c in range(r + 1, n))
         solution[r] = (rows[r][n] - known) / rows[r][r]
     return solution
 
@@ -98,7 +99,9 @@ def smooth_curve(degree=DEGREE):
     normal = [[math.fsum(x ** (a + b) for x in xs) for b in range(size)] for a in range(size)]
     rhs = [math.fsum(y * x**a for x, y in zip(xs, ys)) for a in range(size)]
     coefficients = _solve(normal, rhs)
-    residuals = [y - sum(c * x**k for k, c in enumerate(coefficients)) for x, y in zip(xs, ys)]
+    residuals = [
+        y - compensated_sum(c * x**k for k, c in enumerate(coefficients)) for x, y in zip(xs, ys)
+    ]
     s = math.sqrt(math.fsum(r * r for r in residuals) / (len(xs) - size))
     return coefficients, s
 
@@ -108,7 +111,7 @@ def _measurements():
     found = []
     for run, speed, intensity in POINTS:
         x = float(speed) - 1.0
-        slope = sum(k * c * x ** (k - 1) for k, c in enumerate(coefficients) if k)
+        slope = compensated_sum(k * c * x ** (k - 1) for k, c in enumerate(coefficients) if k)
         # sigma^2 = s^2 + (a_I / sqrt 3)^2 + (slope a_V / sqrt 3)^2: the scatter, and the
         # reading errors in intensity and, through the curve's slope, in V (A0.40)
         sigma = math.sqrt(s * s + (READ_INTENSITY / ROOT_THREE) ** 2

@@ -156,7 +156,9 @@ def speed_histogram(scene, name, bins=20, points=80):
     counts in a bin are Poisson). The top of the axis is 3.5 root-mean-square speeds, or the
     fastest disc if faster."""
     gas = scene.gas(name)
-    found = [math.sqrt(sum(c * c for c in v)) for v in gas.engine.velocities_inside()]
+    found = [
+        math.sqrt(compensated_sum(c * c for c in v)) for v in gas.engine.velocities_inside()
+    ]
     m, k = gas.mass.value, BOLTZMANN.value
     reading = temperature(scene, name)
     kelvin = reading["value"].value

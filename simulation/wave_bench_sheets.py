@@ -11,6 +11,7 @@ Derivation: docs/tier_notes/tier11d.md, "Where rays come from".
 
 import math
 
+from engine.tier0_kinematics_scalar.portable import compensated_sum
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
     METRE,
@@ -277,7 +278,9 @@ def slit(bench, experiment):
         points = [(-limit, behind(-limit))] + inner + [(limit, behind(limit))]
 
         def trapezoid(pts):
-            return sum(0.5 * (y0 + y1) * (x1 - x0) for (x0, y0), (x1, y1) in zip(pts, pts[1:]))
+            return compensated_sum(
+                0.5 * (y0 + y1) * (x1 - x0) for (x0, y0), (x1, y1) in zip(pts, pts[1:])
+            )
 
         halved = points[::2] + ([points[-1]] if len(points) % 2 == 0 else [])
         fine, coarse = trapezoid(points), trapezoid(halved)
