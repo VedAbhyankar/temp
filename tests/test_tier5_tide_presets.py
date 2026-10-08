@@ -2,7 +2,26 @@
 and Moon start at a spring tide of 0.781 m, Newton's Bristol figures stand beside the modern
 masses, and the inverse cube leaves the Sun 14 micrometres of tide (A5.41, A5.42)."""
 
+import re
+
+import pytest
+
+from engine.tier0_kinematics_scalar import quantity
+from engine.tier1_vectors import vector
 from simulation import presets, readings, tide_readings
+from simulation.presets.tier5_tides import TIER5_TIDE_PRESETS
+from simulation.scene import Scene
+
+SECTIONS = (
+    "**The question.**",
+    "**The calculator's answer.**",
+    "**In the scene.**",
+    "**Look.**",
+    "**What it shows.**",
+    "**Try.**",
+    "**Build it yourself.**",
+    "**Sources.**",
+)
 
 
 def _scene(key):
@@ -55,3 +74,23 @@ def test_under_an_inverse_cube_the_moon_raises_1_2_cm_and_the_sun_14_micrometres
     found = {name: height for name, _, height in tide_readings.tides_now(scene)["sources"]}
     assert 0.0118 < found["Moon"].value < 0.0119
     assert 1.39e-5 < found["Sun"].value < 1.40e-5
+
+
+@pytest.mark.parametrize("preset", TIER5_TIDE_PRESETS, ids=lambda preset: preset.key)
+def test_each_explainer_has_its_sections_and_its_code_builds_the_same_scene(preset):
+    text = preset.explainer
+    positions = [text.find(section) for section in SECTIONS]
+    assert all(p >= 0 for p in positions) and positions == sorted(positions)
+    assert re.search(r"^\*t = [0-9.]+", text, re.MULTILINE)
+    [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
+    built_by_hand = Scene()
+    namespace = {
+        "scene": built_by_hand,
+        **{name: getattr(quantity, name) for name in quantity.__all__},
+        **{name: getattr(vector, name) for name in ("Vector", "Vector2", "Vector3")},
+    }
+    exec(code, namespace)
+    built_by_preset = presets.load(preset)
+    assert readings.snapshot(built_by_hand) == readings.snapshot(built_by_preset)
+    assert readings.environment(built_by_hand) == readings.environment(built_by_preset)
+    assert built_by_hand.stop.value == built_by_preset.stop.value
