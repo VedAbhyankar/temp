@@ -20,6 +20,16 @@ At 1 s the ball is at the centre, x' = 0, and the centrifugal force vanishes. It
 
 *t = 2.* In the scene the ball is at (2, 0) m, on the far edge. The child reads it at (−0.832294, −1.81859) m, moving at (−2.65089, −0.986301) m/s, as worked above. The centrifugal force reads (−0.416147, −0.909297) N, 0.5 × 1² × x', and the Coriolis (−0.986301, 2.65089) N. The ride itself reads at rest at its own origin, with every force on it zero.
 
+### In three axes
+
+The Frame tab's "stack through time (3D)" draws the flat scene with time up: x' and y' across the floor, t on the vertical axis, and the view turns by dragging. Each body is a world line, its places stacked in the order of the clock.
+
+Drawn from the ground, the ball's world line is straight, rising from (−2, 0) m at t = 0 to (2, 0) m at t = 2 s, a slope of 2 m/s, and the merry-go-round's is the vertical line through the origin. The red ribbon is the ride's x axis at about 18 moments: it winds once round the vertical line in 6.28 s, and 2 rad of it show by 2 s.
+
+Drawn from the ride, the ride's world line is the same vertical line, and the ball's straight line is twisted by the ground's axes turning the other way. At 0.5 s the ball reads x' = (−0.877583, 0.479426) m, a distance of 1 m from the centre at a bearing of 180° − 0.5 rad (151.4°). At 1.5 s it reads (0.0707372, −0.997495) m, again 1 m from the centre, at the ground's 0° turned back by 1.5 rad (−85.9°). In between it passes the vertical line at t = 1 s. The result is a spiral on the stack, and its shadow on the floor is the curved path the plane view draws. A velocity arrow along the world line reads (2.23459, −0.0812685) m/s at 0.5 s, 2.236 m/s in size, and the Coriolis force arrow stands at right angles to it. The Top button looks down the time axis, where the spiral lies flat.
+
+At constant velocity the same change of frame would be a shear: each horizontal slice of the stack moved sideways in proportion to its time, with the ball's world line straight in both.
+
 **What it shows.** In a frame that turns, a body pushed by nothing runs a curve. Read naively, the first law fails there. It holds again once the centrifugal, Coriolis and Euler forces are counted, each proportional to the body's mass, as the frame force of an accelerating frame is. They are no pushes from any body: they come from the axes turning under the motion, and the product rule finds each one. The Coriolis force turns the winds of a hurricane and the plane of Foucault's pendulum.
 
 **Try.** Untick "count the frame's forces": the ball's unexplained acceleration becomes its whole a', 4 m/s² at 1 s, and the verdict reads that the laws fail for it. Give the merry-go-round a motor, a torque of 400 N m: its moment of inertia is ½ × 200 × 2² = 400 kg m², so it spins up at 1 rad/s², and the Euler force −m α k × x' joins the other two. The verdict holds at every step. Untick "turning with it" and the frame rides the centre without turning: the ball runs straight there, since the centre does not move.

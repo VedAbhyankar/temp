@@ -31,6 +31,8 @@ class Refresh:
     stack_mode = False  # a scene of two axes is drawn stacked through time (viz.frame_stack)
     _frame_cache_key = None  # (rider, turning, rider's trace) the cached samples were read from
     _frame_cache = None  # {body id: (its trace, {sample index: place})}
+    _axes_key = None  # (rider, turning, drawn from the frame, rider's trace) the axes were read for
+    _axes_cache = None  # {sample index: the other frame's (t, origin, angle) then}
 
     def refresh(self):
         """Read the scene back and redraw everything."""
@@ -262,14 +264,35 @@ class Refresh:
                 places = [tuple(c[i] for c in columns) for i in kept]
             times = readings.sample_times(self.scene, body.id, kept)
             paths[body.id] = [(x, y, t) for (x, y), t in zip(places, times)]
-        axes = []
-        if self.scene.frame is not None:
-            count = len(self.scene.trace(self.scene.frame["rider"]).time)
-            stride = max(1, -(-count // STACK_AXES))
-            kept = sorted({*range(0, count, stride), count - 1} - {-1})
-            axes = readings.frame_axes(self.scene, kept, framed)
+        axes = self._stack_axes(framed)
         stops = self.horizon
         return {"paths": paths, "axes": axes, "from_frame": framed, "horizon": stops}
+
+    def _stack_axes(self, framed):
+        """The other frame's axes at the rider's samples (readings.frame_axes), a stride of a power
+        of two apart so that a sample once read stays; each is read once while the frame and the
+        run stay those it was read from, the latest afresh."""
+        frame = self.scene.frame
+        if frame is None:
+            return []
+        trace = self.scene.trace(frame["rider"])
+        key = (frame["rider"], frame["turning"], framed, trace)
+        if self._axes_key is None or any(
+            a is not b and a != b for a, b in zip(self._axes_key, key)
+        ):
+            self._axes_key, self._axes_cache = key, {}
+        count, stride = len(trace.time), 1
+        while count > stride * STACK_AXES:
+            stride *= 2
+        kept = sorted({*range(0, count, stride), count - 1} - {-1})
+        last = count - 1
+        missing = [i for i in kept if i not in self._axes_cache or i == last]
+        for i, row in zip(missing, readings.frame_axes(self.scene, missing, framed)):
+            if i != last:
+                self._axes_cache[i] = row
+            else:
+                latest = row
+        return [latest if i == last else self._axes_cache[i] for i in kept]
 
     def _calculator_samples(self):
         """The calculator's (t, x, v) for each body, when its curves are shown."""
