@@ -55,3 +55,16 @@ branches is in `HANDOVER.md`, section 8.
    a two-body flyby that leaves; a three-body capture; capture by drag; tidal circularization with its time scale.
 4. The tiers come first: every tier through 13b up and running, then relativity in depth and quantum mechanics
    (Tiers 14a to 14c, 15a to 15c) soon.
+5. Many more visualizations of fields, potentials and the quantities around them, in every later tier (field lines,
+   equipotentials, potential surfaces, flux, the field of a moving charge, curvature where relativity needs it).
+6. The same scenario under different regimes, side by side wherever a pair exists: Newtonian against Einstein
+   (Mercury's orbit, the light bent by the Sun, a fast collision), classical against quantum (an oscillator, a
+   particle in a box against a ball between walls, the atom), rigid against elastic, instant against retarded.
+   Historical by preference, and also the everyday and common-sense cases that show another facet of a law.
+7. Many more simulations and diagrams wherever vectors act, interactive or animated where that helps: how every
+   vector in the system evolves together. The ellipse in full: position, velocity, acceleration, the angular
+   momentum, and the eccentricity vector (the Laplace–Runge–Lenz vector, fixed in the Kepler problem, turning
+   under a perturbation or general relativity's correction: Mercury's 43″ a century drawn as that vector turning).
+   Not everywhere: wherever a moving picture of the vectors teaches something the text cannot.
+8. These notes come as the owner reads the book; some may repeat or be fixed already. A second pass follows at the
+   end.
