@@ -297,6 +297,7 @@ def test_picking_a_section_scrolls_the_lesson_to_it(window):
 PREVIEW_SECONDS = {
     "TAXICAB_ORBIT_BY_POTENTIAL": 606,
     "SPRING_AND_NEAP_TIDES": 310,
+    "MILLIKANS_DROP_FALLING_AND_RISING": 290,  # more than 290 s, measured 2026-10-08
     "INVERSE_CUBE_SPIRAL": 210,
     "ISING_ONSAGERS_TEMPERATURE": 169,
     "COUNTS_IN_HALF_A_BOX": 92,

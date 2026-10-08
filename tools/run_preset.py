@@ -167,6 +167,34 @@ def report(scene, label):
         print(line)
     frame_report(snapshot["frame"])
     lagrangian_report(scene)
+    path_report(snapshot)
+
+
+def path_report(snapshot):
+    """Each prescribed path's place, velocity and acceleration, split along T and N and about
+    its pole (A1.20 to A1.25)."""
+    for row in snapshot.get("paths", []):
+        print(f"  path {row['name']} ({row['kind']}): r = {figure_text(row['r'])}, "
+              f"v = {figure_text(row['v'])}, a = {figure_text(row['a'])}")  # fmt: skip
+        if row["refused"]:
+            print(f"    |a| = {figure_text(row['a']['magnitude'])}; split refused: {row['refused']}")
+        else:
+            print(f"    speed {figure_text(row['speed'])}, T = {figure_text(row['tangent'])}")
+            print(f"    tangential dv/dt = {figure_text(row['tangential'])}, normal v^2/rho = "
+                  f"{figure_text(row['normal'])}")  # fmt: skip
+            signed = f" (signed {figure_text(row['signed'])})" if row["signed"] else ""
+            print(f"    curvature {figure_text(row['curvature'])}{signed}")
+            if row["radius"]:
+                print(f"    rho = {figure_text(row['radius'])}, N = {figure_text(row['unit_normal'])}, "
+                      f"centre {figure_text(row['centre'])}")  # fmt: skip
+            else:
+                print("    N: none, rho unbounded (infinite at an inflection); the curvature's range holds zero (A1.22)")
+        polar = row["polar"]
+        if polar:
+            print(f"    about the pole: r = {figure_text(polar['r'])}, r' = "
+                  f"{figure_text(polar['r_rate'])}, theta' = {figure_text(polar['theta_rate'])}")  # fmt: skip
+            print(f"    a_r = r'' - r theta'^2 = {figure_text(polar['radial'])}, a_theta = "
+                  f"r theta'' + 2 r' theta' = {figure_text(polar['transverse'])}")  # fmt: skip
 
 
 def layer_report(scene):
