@@ -39,8 +39,8 @@ Galle's moment, 1846 Sep 23.46 TDB, every longitude from the equinox of the date
 
 | Planet | On its ellipse | Beside Galle's 326.867° |
 |---|---|---|
-| Adams, October 1845 | 328.703° | 1.836 ahead° |
-| Adams, September 1846 | 329.427° | 2.560 ahead° |
+| Adams, October 1845 | 328.703° | 1.836° ahead |
+| Adams, September 1846 | 329.427° | 2.560° ahead |
 | Le Verrier, August 1846 | 325.982° | 0.885° |
 
 On 4 August 1846 James Challis, searching at Cambridge on Airy's plan, wrote the planet down among his stars without knowing it; from his places Adams later worked its heliocentric longitude that day, 326°39′ (Monthly Notices 7, 1846, p. 148). Adams's elements of 1845 put it then at 328.410°, 1.76° from it. No source prints an uncertainty for these places: each verdict is undecided, and the separations are the result.

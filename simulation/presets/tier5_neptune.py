@@ -26,6 +26,9 @@ LATE_1846 = "2395620.500000000"  # 1846 Nov 20.0 TDB, DE441's last sample before
 GALLE = PREDICTIONS["Galle's planet, heliocentric longitude 23 September 1846, in degrees"]
 CARRIED = PREDICTIONS["Galle's planet carried to 1 January 1847, heliocentric longitude, in degrees"]
 LAST_DIGIT = 1.0 / 120.0  # degrees: half a minute of arc, the last printed digit of a longitude
+# degrees: the family's places at Galle's moment, refitted at h/2 = 2.5 days from their own
+# parameters, move by at most 0.0315 degrees; |r_h - r_(h/2)| / 3, rounded up (A5.29, an estimate)
+FAMILY_STEP = 0.011
 
 
 def mass_of(name):
@@ -114,11 +117,11 @@ def adams_evidence(scene):
 
 def inverse_evidence(scene):
     """The inverse problem's best fit for each fixed axis, on its ellipse at Galle's moment,
-    beside Galle's place; and DE441's Neptune there. Ranges: half a minute of arc, a bound on
-    the fit's own rounding to the place it prints (an estimate)."""
+    beside Galle's place; and DE441's Neptune there. Range: the step's share, from the fits
+    refitted at half the step (A5.29, an estimate)."""
     rows = []
     for axis, best in neptune.best_by_axis(neptune.precomputed()["family"]).items():
-        rows.append((f"The best fit at a = {axis} AU", _place(best["at_galle_deg"], LAST_DIGIT), GALLE))
+        rows.append((f"The best fit at a = {axis} AU", _place(best["at_galle_deg"], FAMILY_STEP), GALLE))
     _, _, of_date = predictions.neptune_longitude("galle")
     rows.append(("DE441's Neptune at Galle's moment", decimal(repr(of_date), DIMENSIONLESS), GALLE))
     return rows

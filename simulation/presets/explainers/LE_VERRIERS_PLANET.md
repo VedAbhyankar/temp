@@ -42,7 +42,7 @@ Galle's moment, 1846 Sep 23.46 TDB. On his ellipse, Le Verrier's planet stands a
 
 ### What it shows
 
-Le Verrier's elements, run as printed, give his printed place to a minute of arc and meet Galle's planet within a degree. Run back over 157 years they take up two thirds of the stray that Jupiter and Saturn leave (in the sum of squares), and leave 13.87″ rms in longitude against a sky DE441 reckons true: a planet twice Neptune's mass at 36 AU, where Neptune is at 30, mimics Neptune's pull over the decades that matter and departs from it outside them. His table matched the observations of his day to 1.76″ rms; the difference lies in his fitting his planet's elements and Uranus's together to observations with errors of their own, where this run holds the planet fixed and sets it beside a sky without error.
+Le Verrier's elements, run as printed, give his printed place to a minute of arc and meet Galle's planet within a degree. Run back over 157 years they take up two thirds of the stray that Jupiter and Saturn leave (in the sum of squares), and leave 13.87″ rms in longitude against a sky DE441 reckons true: a planet twice Neptune's mass at 36 AU, where Neptune is at 30, mimics Neptune's pull over the decades that matter and departs from it outside them. His table matched the observations of his day to 1.76″ rms; he fitted his planet's elements and Uranus's together to observations with errors of their own, where this run holds the planet fixed and sets it beside a sky without error, and these runs do not say how much of the difference each part makes.
 
 ### Try
 
