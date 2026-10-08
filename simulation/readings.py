@@ -55,6 +55,7 @@ from engine.tier12_thermodynamics.statistical_assumptions import (
     ASSUMPTIONS as TIER12_STATISTICAL_ENGINE,
 )
 from engine.tier11c_fields_that_move.assumptions import ASSUMPTIONS as TIER11C_ENGINE
+from simulation import oscillator
 from simulation.gas_assumptions import TIER12_GAS_ASSUMPTIONS as TIER12_GAS_SIMULATION
 from simulation.assumptions import ASSUMPTIONS as TIER0_SIMULATION
 from simulation.assumptions import TIER1_ASSUMPTIONS as TIER1_SIMULATION
@@ -661,21 +662,36 @@ def _has_closed_form(scene, object_id):
 
 
 def closed_form_gap(scene, object_id):
-    """Why the body has no closed form now: None while it has one, else (reason, ended) with
-    reason one of "ended" (a held body's form ended, A9.25), "held" (a body held by the
-    oscillator that never had one, A9.25), "charge" (stepped by Boris, A11.12) or "gravitation"
-    (a force that depends on where the bodies are, A5.9). `ended` is the time the last stretch
-    ended, in seconds, for "ended" and None otherwise."""
+    """Why the body has no closed form now: None while it has one, else (kind, detail, ended):
+
+    - "gravitation": a force that depends on where the bodies are (A5.9);
+    - "charge": stepped by Boris (A11.12);
+    - "never": a held body that cannot have a form; detail is (assumption id, cause), from
+      oscillator.why_no_form (A9.1, A9.12, A9.24, A9.25);
+    - "ended": a held body whose form cannot continue; detail is the same pair, `ended` the
+      time the last stretch ended in seconds;
+    - "anchor": a held body that reached a spring's anchor, where the line's law turns (A9.25);
+    - "between": a held body that can have a form, whose next stretch begins at the next step
+      (a force changed, a meeting, a hand edit; A9.25); `ended` is the last stretch's end, if any;
+    - "unstepped": a held body that can have a form, before its first step (A9.25).
+    `ended` is None where no stretch ended."""
     if scene.reading(object_id).calculator_x is not None:
         return None
-    if scene._oscillation.holds(object_id):  # A9.25
-        stretches = scene._oscillation.past.get(object_id)
-        if stretches:
-            return "ended", stretches[-1][1].value
-        return "held", None
-    if scene._charges.holds(object_id):  # A11.12
-        return "charge", None
-    return "gravitation", None  # A5.9
+    component = scene._oscillation
+    if not component.holds(object_id):
+        if scene._charges.holds(object_id):  # A11.12
+            return "charge", None, None
+        return "gravitation", None, None  # A5.9
+    stretches = component.past.get(object_id)
+    ended = stretches[-1][1].value if stretches else None
+    cause = oscillator.why_no_form(scene, component, scene._objects[object_id])
+    if cause is not None:
+        return ("ended" if stretches else "never"), cause, ended
+    if component.calculators:  # others have a form; this body's was ended by an anchor
+        return "anchor", None, ended
+    if component.reached is None and not stretches:
+        return "unstepped", None, None
+    return "between", None, ended
 
 
 def calculator_samples(scene, object_id, count=200):
