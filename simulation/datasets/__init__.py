@@ -13,6 +13,7 @@ from simulation.datasets.collisions import COLLISIONS
 from simulation.datasets.constants import GRAVITATION
 from simulation.datasets.density import DENSITY
 from simulation.datasets.descents import DESCENTS
+from simulation.datasets.charges_history import COULOMB_BALANCE, GEIGER_MARSDEN, MILLIKAN_DROP
 from simulation.datasets.electron import ELECTRON
 from simulation.datasets.electrostatics import INVERSE_SQUARE
 from simulation.datasets.friction import FRICTION
@@ -44,6 +45,7 @@ from simulation.datasets.trojans import TROJANS
 from simulation.datasets.transport import TRANSPORT
 from simulation.datasets.sound import ARGON_SOUND, SOUND
 from simulation.datasets.sound_history import SOUND_HISTORY
+from simulation.datasets.rotation_in_space import ROTATION_IN_SPACE
 
 DATASETS = (
     GRAVITATION,
@@ -64,6 +66,7 @@ DATASETS = (
     TYCHO_MARS,
     GALILEAN_MOONS,
     EARTH_SHAPE,
+    ROTATION_IN_SPACE,
     CHAOS,
     DESCENTS,
     PARTICLES,
@@ -74,6 +77,9 @@ DATASETS = (
     OSCILLATORS,
     INVERSE_SQUARE,
     ELECTRON,
+    GEIGER_MARSDEN,
+    COULOMB_BALANCE,
+    MILLIKAN_DROP,
     INDUCTION,
     LIGHT_SPEED,
     LIGHT_SPEED_APPARATUS,
