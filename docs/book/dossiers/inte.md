@@ -1,7 +1,7 @@
 # Research dossier: Interlude E, Fields on a grid
 
 The interlude is mathematics, the engine's own grid (`engine/tier11c_fields_that_move/`, read on main on
-2026-10-07: `yee.py`, `dispersion.py`, `grid_rounding.py`, `refinement.py`, `assumptions.py`) and five primary
+2026-10-07: `yee.py`, `dispersion.py`, `grid_rounding.py`, `refinement.py`, `assumptions.py`; the boundaries section re-read on 2026-10-08 at main's 89f04003, after the layer's re-opening: `yee.py`, `layer_reflection.py`, `field_momentum.py`, `docs/tier_notes/tier11c.md`) and five primary
 sources read on 2026-10-07. Every number of the engine is computed as the book is built, by
 `tools/book_figures/inte.py` and the `{{session}}` blocks of the source; the numbers below are those of the first
 build.
@@ -23,9 +23,16 @@ build.
 | Claim in the interlude | Source | How obtained |
 |---|---|---|
 | The engine's names: `YeeGrid`, `half_step`, `start_at_rest`, `paint_swirl`, `divergence`, `courant_limit`, `CourantError`, `courant_against_limit`, `GridRounding`, `dispersion.phase_error`, `dispersion.pulse_error_bound`, `refinement.estimate`, `observed_order`, `trusted`; assumptions A11.33 to A11.51 | The code on main | Read on 2026-10-07 |
-| The layer is a graded electric loss, α = loss (depth/layer)³, E′ = ((1 − α)/(1 + α)) E + ΔE/(1 + α); the defaults layer 12, loss 0.5 | `yee.YeeGrid._absorbing_layer`, `half_step` | Read |
-| No code on main measures the layer's reflection, though A11.41's text says it is "measured and declared" | grep for "reflect" in `engine/tier11c_fields_that_move/` and `simulation/fields_that_move.py` | Searched on 2026-10-07: only the assumption's text matches |
-| The energy a 4-cell Gaussian returns from the default layer, about 35 % | The engine's `YeeGrid` | Measured by `inte.layer_return` at build (400 cells, the pulse released at the middle, S = 0.5, the energy inside the layers at step 600 over that at the start; the share steady from step 550 to 750, checked by hand on 2026-10-07) |
+| The layer is matched: a graded loss α = loss (depth/layer)³ on E and the same profile on c B, each read at its own place, F′ = ((1 − α)/(1 + α)) F + ΔF/(1 + α); `matched=False` leaves c B undamped; defaults layer 12, loss 0.5, grading 3 | `yee.YeeGrid._absorbing_layer`, `half_step`, A11.41 | Read on main at 89f04003 (the layer's re-opening, c8f75e1 and after), 2026-10-08 |
+| The layer's reflection is measured by `layer_reflection.measure_reflection`: a test grid and a reference grid, the energy flowing back through the interior's faces over the pulse's energy; the target 1 %; `grid.absorbed`, `Absorbed.bound`; Poynting's account closes with the layer's drink (A11.44) | `engine/tier11c_fields_that_move/layer_reflection.py`, `yee.py`, `field_momentum.py`, `docs/tier_notes/tier11c.md` ("The layer's reflection, measured") | Read on 2026-10-08 |
+| The energy a 4-cell Gaussian returns on a line (400 cells, S = 0.5, layer 12, loss 0.5): electric loss alone 35.32 % (0.353172 to 0.353172), matched 2.213 × 10⁻¹⁰ (2.2129 to 2.2136 × 10⁻¹⁰); by the plain sum of squares at step 600 (`inte.layer_return`) 35.20 % and 2.209 × 10⁻¹⁰ | `measure_reflection`, `inte.layer_share`, `inte.layer_return` | Run on 2026-10-08 and again at every build; reproduces the coordinating session's 35.32 % and 2.2 × 10⁻¹⁰ |
+| Layers of 4, 6, 8, 12, 16, 24 cells (loss 0.5), 4-cell pulse: electric 82.49, 64.29, 50.33, 35.32, 28.35, 21.33 %; matched 5.51 × 10⁻⁴, 1.20 × 10⁻⁵, 2.68 × 10⁻⁷, 2.21 × 10⁻¹⁰, 1.57 × 10⁻¹¹, 1.37 × 10⁻¹² | `inte.layer_share` | Run on 2026-10-08, the figure's lower panel |
+| After 600 steps on that line, `grid.absorbed` over the energy at the start: electric 64.68 % taken, 35.32 % held, the two summing to 1 within 5.0 × 10⁻¹⁶; matched taken all but 2.213 × 10⁻¹⁰, the sum within 9.5 × 10⁻¹⁸; the count's proven range 2.0 × 10⁻⁸ and 1.3 × 10⁻⁸ of the energy | `inte.layer_account` | Run on 2026-10-08 |
+| The integral of E_y over the returned pulse, over the incident half's 5.013 V/m · cell (step 500 against step 300): −0.984 with the electric loss alone, −2.1 × 10⁻⁵ matched | `inte.returned_integral` | Run on 2026-10-08; the zero-frequency part returned whole with its sign turned, as the sharp face's r → −1 predicts |
+| A sharp face with the electric loss alone: |r|² = 0.062 % at s = σ_e/(ω ε₀) = 0.1, 4.70 % at 1, 40.3 % at 10, 75.3 % at 100, tending to 1; with σ_m/μ₀ = σ_e/ε₀, zero; the matched medium at an angle, sin θ_t = sin θ/(1 + i s): 0.64 % at 30° and 12.9 % at 60° (s = 1) | Derivation (continuity of tangential E and H; Fresnel with equal impedances); `inte.face_reflection`, `inte.oblique_reflection` | Computed at build. The oblique figures illustrate a mechanism for the plane's reading; the run does not separate it from other causes |
+| On a plane, E across it, a pulse 7.952 cells wide (the wavelength of 100 MHz light over 2π on cells of 6 cm), layer 12, loss 0.5: matched 0.7599 % (0.0075990 to 0.0075990), electric loss alone 32.71 % | `measure_reflection(2, 0.5, 12, 0.5, 7.952, "across")` | Run on 2026-10-08, 38 s and 35 s; an estimate (a face's net inflow); the matched reading again at every build |
+| RADIO_ANTENNA_RADIATES: the probe's amplitude over steps 300 to 400 is 78.81 V/m on the default 140 × 140 grid (+79.67, −77.94), 81.76 V/m on 260 × 260 (nothing back from the edge by 40 ns), 78.34 V/m with a 24-cell layer on 164 × 164, 73.20 V/m with the electric loss alone; the far-field value 76.67 V/m; the account at 40 ns: driver 4.57644 μJ/m, field 1.73320, drunk 2.84324, remainder 4.7 × 10⁻²¹ J/m within 3.2 × 10⁻¹¹ | `simulation/presets/tier11c.py` (`radio_antenna_radiates`, built here with the grid's size and layer changed), its explainer, `readings.moving_fields` | Run on 2026-10-08, 10 s, 26 s, 17 s and 6 s; quoted in the sim block as text, not recomputed by the build. The explainer's 2.95 V/m is the difference 81.76 − 78.81, from the same two runs |
+| Berenger placed: a layer in place of a boundary condition, split fields, and the later view as stretched coordinates; the match "at any angle" and discretization with gradual grading | Johnson, pp. 3–4 and 14–15 | As for the earlier build; Berenger's paper unread |
 | Phase errors −1.241 %, −0.309 %, −0.077 % (axis, S = 0.5, N = 10, 20, 40); −0.415 %, −0.103 %, −0.026 % (plane diagonal); −0.138 %, −0.0344 %, −0.0086 % (space diagonal) | `dispersion.phase_error` | Computed at build |
 | The Gaussian pulse: error 0.0258 against the proven bound 0.0587 (200 cells, width 4, 150 steps, S = 0.5); at S = 1 the error 6 × 10⁻¹⁶ | `pulse_error_bound`, `YeeGrid` | Computed at build, as `tests/test_tier11c_dispersion.py` does |
 | div E of a painted swirl stays near 10⁻¹⁶ V/m over 100 steps; a bump of E_x keeps its divergence, 0.297, to 2.5 × 10⁻¹⁶ | `YeeGrid.divergence` | Computed at build |
@@ -43,6 +50,15 @@ build.
 - W. C. Chew and W. H. Weedon, *Microw. Opt. Technol. Lett.* 7, 599–604 (1994), the stretched coordinates: read only
   in Johnson's reference list.
 - B. Engquist and A. Majda: named as Mur names them, his reference 8; the work, its year and pages not read.
+- Who first used a magnetic conductivity matched to the electric one as an absorber, and whether the condition
+  σ_m/μ₀ = σ_e/ε₀ for an impedance equal to the vacuum's appears in Berenger's paper: the interlude derives it from
+  Maxwell's curl equations and attributes no one. Taflove and Hagness, ch. 7, not reread.
+- Roden and Gedney's convolutional layer (*Microw. Opt. Technol. Lett.* 27, 334, 2000), named in Tier 11c's notes as one
+  of the layers that remove the angle's refraction: the interlude does not name it; neither it nor Chew and Weedon was
+  read.
+- Why the plane's reading is 0.76 %: Tier 11c's notes attribute it to the refraction at an angle; the interlude gives
+  the sharp face at 30° and 60° as an illustration and says the run does not separate the cause from the plane's
+  corners and the grid's dispersion.
 - Who first wrote down the Fourier stability analysis: the interlude gives it as the analysis that bears von Neumann's
   name and cites its printed use in Charney, Fjörtoft and von Neumann (1950), which was read; the wartime origin at Los
   Alamos is not stated.
