@@ -6,7 +6,7 @@ u′ = ((m − M)(−v) + 2 M v)/(M + m) = v (3M − m)/(M + m) = 2.98208 v,
 
 so the ping-pong ball leaves at **13.216 m/s**, and the basketball goes on at v (M − 3m)/(M + m) = 0.98208 v = 4.3524 m/s. A ping-pong ball of no mass at all would leave at 3v: in the basketball's frame it arrives at 2v and leaves at 2v, and the basketball itself moves at v. Leaving at 2.98 times the speed, it climbs 2.98² = **8.89 times** as high, u′²/2g = 8.89 m above the place of the collision.
 
-**In the scene.** A flat scene in the Earth's real pull, stepped every millisecond, its collisions elastic. The **Heavy body**, 10⁹ kg and radius 10 m, its centre at (0, −10) m, is taken out of the planet's pull, so it stays put as a floor with its top at y = 0. The **Basketball**, 0.6 kg and radius 0.12 m, rests with its centre at 1.12 m, its bottom 1 m above the floor; the **Ping-pong ball**, 0.0027 kg and radius 0.02 m, rests on it, centre at 1.26 m. The scene watches the basketball's vertical velocity pass zero and stops when the ping-pong ball's does, at the top of its climb.
+**In the scene.** A flat scene in the Earth's real pull, stepped every tenth of a millisecond, its collisions elastic. The **Heavy body**, 10⁹ kg and radius 10 m, its centre at (0, −10) m, is taken out of the planet's pull, so it stays put as a floor with its top at y = 0. The **Basketball**, 0.6 kg and radius 0.12 m, rests with its centre at 1.12 m, its bottom 1 m above the floor; the **Ping-pong ball**, 0.0027 kg and radius 0.02 m, rests on it, centre at 1.26 m. The scene watches the basketball's vertical velocity pass zero and stops when the ping-pong ball's does, at the top of its climb.
 
 **Look.**
 
@@ -26,7 +26,7 @@ so the ping-pong ball leaves at **13.216 m/s**, and the basketball goes on at v 
 
 ```python
 scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
+scene.set_step_size(decimal("0.0001", SECOND))
 scene.set_planet("earth")
 scene.set_collisions("elastic")
 at_rest = Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND)

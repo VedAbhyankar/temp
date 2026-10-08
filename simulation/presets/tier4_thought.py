@@ -76,7 +76,7 @@ def cradle_two_in_two_out(scene):
 
 def stacked_ball_drop(scene):
     scene.set_axes(2)
-    scene.set_step_size(decimal("0.001", SECOND))
+    scene.set_step_size(decimal("0.0001", SECOND))
     scene.set_planet("earth")
     scene.set_collisions("elastic")
     at_rest = Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND)
