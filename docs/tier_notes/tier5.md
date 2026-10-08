@@ -206,7 +206,7 @@ The World reads the rate at which the pull changes, κ, from the slopes J = ∂a
 
 with |J|_F the root of the sum of the squares of J's entries. Under one point mass, J = (G M/r³)(3 r̂ r̂ − I), with eigenvalues 2, −1 and −1 times G M/r³, so |J|_F is at least 2 G M/r³ in any number of axes and the first term is at least ω. J v = (G M/r³)(3 (r̂·v) r̂ − v), of length (G M/r³)|v|√(1 + 3 cos²α), α the angle between v and r̂; over |a| = G M/r² the second term is (|v|/r)√(1 + 3 cos²α), at least |v|/r. The first term is the frequency of the motion about the mass; the second the rate at which the line to the mass turns and shortens. Both are read in any frame: J v carries the velocity of each body relative to the others.
 
-`tools/turn_radius.py` finds the least κ ρ over every Kepler orbit and every place on it, κ taken at its smallest reading: on ellipses of eccentricity 10⁻⁴ to 0.99999, 8000 places each, and hyperbolas of 1.00001 to 10⁴:
+`tools/turn_radius.py` finds the least κ ρ over every Kepler orbit and every place on it, κ taken at its smallest reading: on ellipses of eccentricity 10⁻⁴ to 1 − 10⁻⁷, 8000 places each with the least refined, and hyperbolas of 1.00001 to 10⁴:
 
 | Orbit | Least κ ρ | ω ρ at periapsis |
 |---|---|---|
@@ -214,21 +214,29 @@ with |J|_F the root of the sum of the squares of J's entries. Under one point ma
 | ellipse e = 0.5 | 1.28 | 1.28 |
 | ellipse e = 0.8 | 0.923 | 1.04 |
 | ellipse e = 0.95 | 0.796 | 0.965 |
-| ellipse e = 0.99999 | 0.759 | 0.943 |
+| ellipse e = 0.99999 | 0.7591 | 0.943 |
 | hyperbola e = 2 | 1.19 | 0.685 |
 | hyperbola e = 10⁴ | 1.000 | 0.010 |
 
-The least, 0.759, comes on the near-radial ellipse as the body falls back toward the mass. So for every state of one body about one point mass,
+The least, 0.7591, comes on the near-radial ellipse as the body falls back toward the mass, at E = 3.864 (or, by symmetry, as it leaves, at 2.419). It is a limit, approached as e → 1: the least κ ρ reads 0.7664 at e = 0.99, 0.7599 at 0.999, 0.7592 at 0.9999, 0.75914 at 0.99999 and 0.75913 at 1 − 10⁻⁷. Each is the least of 8000 places on its orbit refined by golden section between the places either side of it; the places alone read it 1.5 × 10⁻⁴ high on the near-radial ellipses, where κ ρ changes by up to 0.17 from one place to the next. So for every state of one body about one point mass,
 
-  ρ ≥ 0.759 / κ.
+  ρ ≥ 0.7591 / κ.
 
 The frequency alone would not do: on a fast hyperbolic pass ω ρ falls toward 0 (0.010 at e = 10⁴), while the crossing term keeps κ ρ at 1.
 
 How far inside the disc a step must stay follows from Cauchy's estimate. The step's error is analytic in h for |h| < ρ; on a circle of radius ρ′ < ρ it is bounded by some M, so its coefficient of hᵏ is at most M/ρ′ᵏ and its k-th term at most M λᵏ, λ = h/ρ′. With λ ≤ ½ the bound on each term is at most half the bound on the one before, and the bounds on all the terms past any one add up to no more than that one's (½ + ¼ + ... = 1). That is the factor of 2 the share's limit of ½ covers. The step must stay within half the radius,
 
-  h ≤ ρ/2,  so  h κ ≤ 0.759/2 = 0.38,
+  h ≤ ρ/2,  which holds wherever  h κ ≤ 0.7591/2 = 0.37957.
 
-and the World checks the step's turn h κ against TURN_LIMIT = 0.38 at the start of every step, from the nominal run's state (A5.31). The shadows' later steps start inside the step, at most h from its start, where the radius is at least ρ − h ≥ h: each of their steps, h/2 or shorter, stays within half of it. From the first step whose turn passes 0.38, the World says its ranges are no longer trustworthy, as it does for the share, and names which check rose (`World.left_by`). The Assumptions panel flags A5.31 beside A5.6.
+TURN_LIMIT is 0.379, rounded down: a limit of 0.38 would sit above 0.37957 and let a step of h κ between the two pass half the radius unflagged. The World checks the step's turn h κ against it at the start of every step, from the nominal run's state (A5.31). The shadows' later steps start inside the step, at most h from its start, where the radius is at least ρ − h ≥ h: each of their steps, h/2 or shorter, stays within half of it. From the first step whose turn passes 0.379, the World says its ranges are no longer trustworthy, as it does for the share, and names which check rose (`World.left_by`). The Assumptions panel flags A5.31 beside A5.6.
+
+The radius of the integrator's own step. The runs' places are made by the integrator, and a stage of a step can meet the mass at a complex h nearer than the motion does. Forward and symplectic Euler take a step's pull at its start, so one step is a polynomial in h with no such point. Verlet takes the pull again at x₁ = x₀ + h v₀ + ½ h² a₀. At periapsis, with x₀ = r x̂, v₀ = √(1 + e) ω r ŷ, a₀ = −ω² r x̂ and u = ω h, x₁ · x₁ = r²[(1 − u²/2)² + (1 + e) u²], which vanishes where u⁴/4 + e u² + 1 = 0: u² = 2(−e ± i√(1 − e²)), so |u|² = 2 and |ω h| = √2 for every eccentricity. In units of κ, at least ω and at least √(1 + e) ω there, that is κ h ≥ 1.41, beyond 0.7591: the motion's radius is the nearer one, and the turn's limit holds for Verlet's step at periapsis as it does for the motion. The shadows' later stages take the pull at places within a step of the start, x₀ + c h v₀ + O(h²) with c ≤ 1, which meet the mass near |h| = r/(c |v|) ≥ 1/κ, also beyond 0.7591/κ; this is a leading-order reading, checked exactly at periapsis alone.
+
+The turn as an angle. On the circle in a plane, |J|_F = √5 ω² and the crossing term is |v|/r = ω, so κ = (5/4)^¼ ω = 1.057 ω and h κ is 1.057 times the angle the line to the mass turns in a step; in three axes κ = (3/2)^¼ ω = 1.107 ω. The limit is then a turn of 0.358 rad a step on the circle, 17.5 steps a period at the least. At periapsis of an ellipse the line to the mass turns at |v|/r = √(1 + e) ω, the crossing term, which passes 1.057 ω for e above 0.118; there h κ is the angle the line turns in the step, and the limit is a turn of 0.379 rad. The circle at 25 steps a period reads h κ = 0.266 under forward Euler: 2π/25 = 0.251 rad times 1.057.
+
+Each step's own flag. A step's turn is read against the limit at every step, and the step carries its own flag, `World.turn_passed`, whether or not the World's record has risen already; `World.steps_past_turn` counts them since the estimate began. Under Verlet on the ellipse of eccentricity 0.95 at 200 steps a period, the first step throws the run out past the centre at 16 m/s, and steps 1 to 6 pass the limit, their turns 3.92, 2.18, 1.03, 0.67, 0.50 and 0.40 as the crossing term |v|/r falls; from step 7 (0.33) the turns stay under it. The record keeps the first, step 1, and the ranges from then on are untrusted. The Laws table reads its verdicts from the same ranges: from that step each of its rows says its ranges are untrusted, and from when, naming A5.6 and A5.31 (A5.6 alone where the share rose first), and its summary says so (`readings.laws`, the Environment panel).
+
+What the flag means. A step whose turn passes the limit reaches past half the time within which the motion's series about the run's state converges. Within that half the bound on each term of the error's expansion is at most half the one before, and the share σ reads the remainder; past it no term need shrink, and no reading of the runs at h, h/2, h/4 and h/8 says how far the truth lies. The flag does not say that the range misses: it says that from this step on the range is no longer shown to hold. A range that still holds the truth on a flagged run holds by the width of its margin.
 
 What it proves and what it leaves. The turn check catches every step that reaches past half the radius of the motion's series about the run's state, for one body about one point mass under Newton's law in Euclidean space. Within that half, the series converges and its terms shrink, and the share σ reads whether the run itself has left the orbit; that reading stays an estimate. Under several masses the rate sums their slopes, and their radius is the assumption's own: that the nearest mass sets it. A pull from no point mass (a constant force, another exponent, another metric) is read by the same rate, with no radius derived.
 

@@ -20,7 +20,22 @@ Derivation: docs/tier_notes/tier5.md, "The step's turn".
 import cmath
 import math
 
-ELLIPSES = (0.0001, 0.01, 0.1, 0.3, 0.5, 0.7, 0.8, 0.9, 0.95, 0.99, 0.999, 0.9999, 0.99999)
+ELLIPSES = (
+    0.0001,
+    0.01,
+    0.1,
+    0.3,
+    0.5,
+    0.7,
+    0.8,
+    0.9,
+    0.95,
+    0.99,
+    0.999,
+    0.9999,
+    0.99999,
+    0.9999999,
+)
 HYPERBOLAS = (1.00001, 1.0001, 1.01, 1.1, 1.5, 2.0, 3.0, 5.0, 10.0, 100.0, 1e4)
 
 
@@ -63,9 +78,22 @@ def hyperbola_state(e, anomaly):
 
 
 def smallest(radius, state, e, anomalies):
-    """(the least kappa rho, the anomaly it falls at, omega rho at periapsis)."""
-    found = min((radius(e, x) * state(e, x)[0], x) for x in anomalies)
-    return (*found, radius(e, 0.0) * state(e, 0.0)[1])
+    """(the least kappa rho, the anomaly it falls at, omega rho at periapsis).
+
+    The least over the evenly spaced `anomalies`, then refined by golden section over a
+    spacing on either side of it, 80 times, to an anomaly within 1e-15 of the least: on the
+    near-radial ellipses kappa rho changes by up to 0.17 between neighbouring places, and the
+    places alone read the least 1.5e-4 high.
+    """
+    product = lambda x: radius(e, x) * state(e, x)[0]  # noqa: E731
+    _, at = min((product(x), x) for x in anomalies)
+    spacing = anomalies[1] - anomalies[0]
+    low, high = at - spacing, at + spacing
+    for _ in range(80):
+        left, right = low + 0.382 * (high - low), low + 0.618 * (high - low)
+        low, high = (low, right) if product(left) < product(right) else (left, high)
+    at = (low + high) / 2.0
+    return product(at), at, radius(e, 0.0) * state(e, 0.0)[1]
 
 
 def main():
@@ -76,7 +104,7 @@ def main():
     for e in ELLIPSES:
         least, at, periapsis = smallest(radius_on_ellipse, ellipse_state, e, around)
         worst = min(worst, (least, f"ellipse e = {e:g}, E = {at:.3f}"))
-        print(f"ellipse {e:<8g} {least:12.4f} {at:12.3f} {periapsis:16.4f}")
+        print(f"ellipse {e!s:<9} {least:11.4f} {at:12.3f} {periapsis:16.4f}")
     across = [x / 200 + 0.0025 for x in range(-1600, 1600)]
     for e in HYPERBOLAS:
         least, at, periapsis = smallest(radius_on_hyperbola, hyperbola_state, e, across)

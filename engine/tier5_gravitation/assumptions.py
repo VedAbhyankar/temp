@@ -414,7 +414,7 @@ ASSUMPTIONS = (
         "is a Taylor series of the motion in time, and it converges out to the nearest time, "
         "real or complex, at which a body meets the mass that pulls it: the radius rho. On "
         "Kepler's ellipses and hyperbolas, of any eccentricity and at any place, rho is at "
-        "least 0.7593 over the pull rate kappa, the larger of sqrt(|J|_F / 2) and |J v| / |a|, "
+        "least 0.7591 over the pull rate kappa, the larger of sqrt(|J|_F / 2) and |J v| / |a|, "
         "J the slopes of the accelerations (tools/turn_radius.py). Within half of rho each "
         "power's term is bounded by half the bound of the one before. The World reads the "
         "step's turn h kappa at the start of every step and, once it passes 0.379, says its "
