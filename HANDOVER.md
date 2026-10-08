@@ -212,33 +212,31 @@ Work left, by branch (resume each from its branch; the report lines are the agen
 
 Wave 2 rows (Tier 11d, Tier 12 core, Tier 13b, universes, Newton's laws, emphasis, lessons 2 to 6, evidence, leftovers, readability): session session_01FJHgC4uHzZd1Ef3ni2vaCc.
 
-Wave 2 status (2026-10-07, 22:20 UTC). The limit struck at about 20:50 and 22:00 UTC; after each, the agents' work was saved to `wip/saved/<branch>-u` or `-v` and the agents resumed. Each one's latest work is on `wip/saved/<branch>-u` (pushed at the stop); resume each agent by SendMessage, or a fresh agent from that branch.
-Merged into main after review: the Tier 12 packing check (A12.35, CROWDED_WALLS), the Tier 11d light-speed data
-(Foucault 1862 against c, FOUCAULT_SPEED_OF_LIGHT_1862, a Tier 11c re-opening), the leftovers (walkthrough sentences,
-Part I marks). The coordinator merges a passed branch; the permissions refuse a reviewer's push to main. Left, by
-branch (a `wip/saved/` branch holds unreviewed work saved at the stop; resume from it):
+Wave 2 status (2026-10-08, 08:00 UTC). The usage limit stopped every agent at about 23:10 UTC on 2026-10-07; it resets
+on 2026-10-11 at 09:00 UTC. Work in progress is on the branches below and on `wip/saved/` branches; resume an agent by
+SendMessage, or a fresh one from its branch at the same rung. The coordinator merges a passed branch.
+
+Merged after review: the Tier 12 packing check, Miller and Kusch, the views, the piston and sound, Einstein's relation;
+Tier 11d's light-speed data, Scene (the wave bench) and lesson; Tier 13b batches 1 and 2; universes batch 1; Newton's
+laws (frame views, walkthroughs, Foucault 1851); the evidence rows; the readability of Tiers 5 and 7; the leftovers; the
+Tier 6 walkthrough's eighth preset.
 
 | Row | Branch | State |
 | --- | --- | --- |
-| Tier 11d lesson | `wip/tier11d-lesson` | passed review; merged; all 23 Tier 11d presets linked; open: whether the SCHOTT indices are against air or vacuum (the engine reads vacuum) |
-| Tier 11d Scene | `wip/tier11d-scene` | passed review; merged: the wave bench, eleven presets (Newton's rings, Young, Poisson's spot, the narrowed slit, tunnelling, the waveguide, soap film, coating, Cherenkov, the lifeguard), A11.82 to A11.87; left for the grid: GLASS_SLAB_REFLECTS, SNELL_AT_30_DEGREES, DOUBLE_SLIT_FRINGES, RAYS_AGREE_WITH_WAVES, FARADAY_CAGE, BREWSTER_TWO_WAYS; the lesson to link the new presets |
-| Tier 12 Miller and Kusch | `wip/tier12-miller-kusch` | passed review (ids A12.39, A12.40; both scales from the figure, the oven temperature untested; hand-picked rows labelled); merged |
-| Tier 12 piston and sound | `wip/tier12-piston-sound` | passed review; merged; left: trace Newton's 968 ft/s (1687) against 979 (1713/1726); the measured sound front biased low by about 7 m/s (under 0.5 sigma), unaccounted; Derham 1708 untraced |
-| Tier 12 Einstein's relation | `wip/tier12-einstein` | passed review; merged: D/(mu k T) = 1.059 +- 0.099; the drag 0.905 of Epstein's with the reduced mass, an open finding; left: the drift at a second force |
-| Tier 12 views | `wip/tier12-views` | passed review (the pressure σ's method shown); merged |
-| Tier 13b batch 1 | `wip/tier13b-batch1` | the four fixes made; merged |
-| Universes batch 1 | `wip/universes-batch1` | passed review; merged (90ede81a): A4.3 at contacts, the glancing hit, A2.2 bendable, NEGATIVE_MASS_RUNAWAY with ALPHA-g; notes: the mass field's refusal does not point to the Universe panel; a shaped negative mass refused only at the first step |
-| Newton's laws | `wip/newton-views`, `wip/newton-walkthroughs`, `wip/newton-foucault` | done; one review stopped before its verdict |
-| Emphasis markers | `wip/no-emphasis-final`, `wip/saved/no-emphasis-final-s` | failed review: five tiers' explainer tests still parse bold labels; the saved branch is a merge of main with 18 files unresolved |
-| Lessons, Tiers 2 to 6 | `wip/lessons-2-6-final` | review stopped before its verdict; check test_tier2_notes (A2.18) and the Moon's 655.720 h (from memory) |
-| Evidence rows | `wip/evidence-2`, `wip/saved/evidence-2-s` | failed review; second round three of five fixes in (Apollo 17's site, Tanaka's water, Newton's fractions); left: Kater's σ, drag's bound on the bounces |
-| Readability | `wip/readability-5-7` | passed review with five docstring corrections; merged (ddfeac0) |
-| Tier 13b batch 2 | `wip/tier13b-batch2` | passed review; merged (4276656a): Bertozzi, Michelson and Morley, the muons, GPS (A13.29); open: NTS-2's uncertainty |
-| Vector views (new, 2026-10-07) | none | toggles for each vector (position from the origin, displacement, velocity, acceleration, force); a vector view beside a Cartesian-component view of one motion; x-t and y-t graphs beside the x-y path; presets that use them (rung 2) |
-| 3D frame views (new) | none | a 3D view for frame changes where it helps (Tier 3 frames, Tier 6 and 7 turning frames), beside the Newton's laws frame views (rung 2) |
-| The norm of a vector (new) | none | Euclidean, Manhattan or max norm for vector lengths as a live Scene choice, apart from the metric between bodies; registered, cited on its check, bent through `scene.bend` in a logged re-opening; the universe with Euclidean distances and Manhattan lengths run, shown live, explained (a turn changes a speed; kinetic energy depends on direction); every metric control in the sandbox (rung 3) |
-| Tiers 3 to 5, general then specific (new, after lessons 2 to 6 land) | none | owner_notes_2026-10-07.md, "The lessons and presets": work as the line integral of F along a path; the work-energy theorem for any force; conservative forces and potentials; weight one instance among springs, gravitation between bodies, a general potential; the calculus explicit (definite and indefinite integrals, v dv as the chain rule, vectors in integrals); presets past weight: work along a curved path, two paths under a conservative force and under friction, a spring, a general potential, a field with non-zero curl, the line integral from a run with its bound (rung 3) |
-| The nature of interactions (new, with the Tiers 3 to 5 row) | none | owner_notes_2026-10-07.md, "The nature of interactions": interactions as forces and, for conservative ones, as F = -grad U, the equivalences proved, the potential's symmetries giving the third law and the conservation laws (Tier 2 and Tier 5 lessons); a preset: one bowl potential with Newton's ball (oscillating, K + U kept) beside an overdamped ball (dx/dt = -grad U / gamma, gradient descent), the limit derived from a drag term (rung 3) |
+| Vector views | `wip/vector-views` | passed review (fixes a622c124); merged |
+| Lessons, Tiers 2 to 6 | `wip/lessons-2-6-final` | four fixes made; re-review stopped by the limit |
+| Emphasis markers | `wip/no-emphasis-final` | round 3 (rung 2) stopped: rebuilding as a script, `tools/strip_emphasis.py`, re-run on the latest main; the branch also fixes the book's lost assumption tooltips |
+| The norm of a vector | `wip/vector-norm` | begun, stopped (rung 3) |
+| 3D frame views | `wip/frame-views-3d` | begun, stopped (rung 2) |
+| Universes batch 2 | `wip/universes-batch2` | begun, stopped: a growing G, direction-dependent inertia, Aristotle, four axes (rung 3) |
+| Tier 13b batch 3 | `wip/tier13b-batch3` | begun, stopped: the refusals of rigid bodies, springs, instant gravity (rung 3) |
+| B10, the wave bench's historical presets | `wip/tier11d-waves` | begun, stopped (rung 4; `docs/plans/historical_presets.md`) |
+| B12, many bodies' historical presets | `wip/tier12-history` | begun, stopped (rung 3) |
+| B13, special relativity's experiments | none | after Tier 13b batch 3 (rung 2) |
+| Tier 11d grid optics | none | after Tier 11c's grid: six presets |
+| Tiers 3 to 5, general then specific; the nature of interactions | none | after lessons 2 to 6 land (owner_notes_2026-10-07.md; rung 3) |
+| Open findings | none | the SCHOTT index convention; NTS-2's uncertainty; Newton's 968 against 979 ft/s; the sound front's 7 m/s bias; the drift at a second force in Einstein's relation; Tiers 3, 4 and 6 without evidence rows; the mass field's refusal not pointing to the Universe panel |
+
 The book's rows: session session_014Z4Ea87WCGPedjh4JR8MVP.
 Speed rows: session session_01Ejy1kYSwSnQj9oBX1i5Yt3.
 
