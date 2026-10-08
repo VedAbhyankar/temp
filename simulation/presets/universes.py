@@ -102,6 +102,23 @@ def inverse_cube_spiral(scene):
     scene.stop_at_time(decimal("6", SECOND))
 
 
+def cradle_that_gains(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.0001", SECOND))
+    scene.set_collisions("contact")
+    scene.bend("A7.6", (decimal("0", DIMENSIONLESS), decimal("2", DIMENSIONLESS)))
+    scene.set_restitution(decimal("1.1", DIMENSIONLESS))
+    for k, x in enumerate(("-0.3", "0", "0.202", "0.404", "0.606")):
+        scene.add_rigid_body(
+            f"Disc {k + 1}",
+            x=Vector2(decimal(x, METRE), 0.0 * METRE),
+            v=Vector2(decimal("1" if k == 0 else "0", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
+            mass=decimal("1", KILOGRAM),
+            shape=shapes.Disc(decimal("0.1", METRE)),
+        )
+    scene.stop_at_time(decimal("1", SECOND))
+
+
 def negative_stiffness(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.0001", SECOND))
@@ -330,6 +347,17 @@ UNIVERSE_PRESETS = [
         view="plane",
         strobe=decimal("0.25", SECOND),
         tier=5,
+    ),
+    Preset(
+        "CRADLE_THAT_GAINS",
+        "A cradle that gains energy",
+        "A Newton's cradle of five discs in a universe where restitution may pass 1, set at "
+        "1.1: the last disc leaves at 1.2155 m/s from a striker at 1 m/s, the others recoil "
+        "and strike again, and the row's energy grows while its momentum stays 1 kg m/s.",
+        cradle_that_gains,
+        focus="Disc 5",
+        view="plane",
+        tier=7,
     ),
     Preset(
         "NEGATIVE_STIFFNESS",

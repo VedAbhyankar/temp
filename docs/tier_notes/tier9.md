@@ -104,6 +104,14 @@ Tier 7's impulse acts in no time. A real contact is a stiff spring that pushes f
 
 Two equal balls exchange their velocities exactly, whatever the law of their contact: in one dimension, momentum and kinetic energy kept leave no other answer. Three do not: the push reaches the far ball as a wave whose tail drags the middle ball along. [A Newton's cradle on springs](preset:SPRINGY_NEWTONS_CRADLE): three balls part at (−0.130, 0.150, 0.980) v under Hooke's law and (−0.071, 0.076, 0.995) v under Hertz's, whose stiffening contact keeps the pulse compact.
 
+Collisions that take time. A rigid collision is one impulse in no time; a real one is a force spread over a contact time, and the rigid answer holds when the contact outlasts sound's crossing of the bodies. In [Rigid against deformable](preset:RIGID_AGAINST_DEFORMABLE) two 25 mm steel balls meet at 1 m/s through Hertz's contact: it lasts t_c = 2.94324 d_max / u = 76.7 µs, peaks at 1540 N, and the balls leave with the rigid velocities, the struck ball trailing a rigid one by 38.1 µm, within the bound u t_c. A short steel bar striking a bar twice its length, the contact as stiff as the bars, lasts as long as sound takes to cross the striker and back: the striker's centre of mass leaves at −0.038 m/s where rigid bars give −1/3 m/s, and 46% of the energy stays in the bars as vibration, Saint-Venant's half for continuous bars.
+
+A cradle of steel. In [A cradle of steel balls](preset:STEEL_CRADLE) five 25 mm steel balls struck at 0.5 m/s with Hertz's contacts and 0.1 mm gaps pass the blow as four clean exchanges of 88 µs each, the last ball leaving at 0.499999 m/s, as rigid balls do. Touching, they share it: (−0.0711, −0.0303, −0.0145, 0.127, 0.9888) u, ball 5 carrying 97.77% of the energy, the spread that makes a real cradle's row swing together after a minute.
+
+A stack of balls. In [A tennis ball on a basketball](preset:BALL_STACK) the pair falls 1 m. Apart, so that they meet after the basketball's bounce, the tennis ball rises 6.04 m above its release, the rigid order's (3 m₁ − m₂)² / (m₁ + m₂)² = 7.04 m above their meeting place less the pull's share during the contacts. Touching, the floor's 9.9 ms contact and the balls' 5.1 ms contact overlap and it gains 1.46 m; with the balls' contact a hundred times stiffer the stack bounces as one body and the tennis ball gains 5.2 mm. Every contact is elastic: the ratio of contact times alone shares the energy.
+
+A crumple zone. The wall's impulse on a car is fixed by its momentum; its front sets the time. In [A crumple zone](preset:CRUMPLE_ZONE) a 1500 kg car at 56 km/h meets a wall through an elastic front: one of 3.6 × 10⁷ N/m crushes 0.100411 m and peaks at 245.7 g, one of 10⁶ N/m crushes 0.602464 m over 61 ms and peaks at 40.96 g, a_max = u² / d_max. A front that holds a constant force over the same crush would give u² / (2d) = 20.5 g. The plastic crush of a real front, which keeps the energy, is left out: the elastic fronts give it back.
+
 ### The string
 
 A string under tension T with mass per length μ is the chain's continuum: u_tt = c² u_xx with c = √(T/μ). On a grid of spacing Δx stepped at Δt, the leapfrog scheme u₍ⱼ₎ⁿ⁺¹ = 2u₍ⱼ₎ⁿ − u₍ⱼ₎ⁿ⁻¹ + r²(u₍ⱼ₊₁₎ⁿ − 2u₍ⱼ₎ⁿ + u₍ⱼ₋₁₎ⁿ) is stable for the Courant number r = c Δt/Δx at most 1, and at r = 1 it is d'Alembert's solution on the nodes exactly: u₍ⱼ₎ⁿ⁺¹ = u₍ⱼ₊₁₎ⁿ + u₍ⱼ₋₁₎ⁿ − u₍ⱼ₎ⁿ⁻¹, two copies of the start running apart one node a step (A9.8, A9.9). The string's displacements are floats with one rounding radius, which at r = 1 grows by at most one rounding a step. Plucked at p, its shape is a sum of harmonics sin(nπx/L), each with the weight sin(nπp/L)/n². [A string plucked at a fifth](preset:PLUCKED_AT_A_FIFTH): a 0.65 m string plucked at L/5 keeps its 5th, 10th and 15th harmonics silent, and every node keeps to d'Alembert's solution. Its slopes are read every step, and outside |∂u/∂x| ≤ 0.1 the linear wave equation is flagged (A9.11).
@@ -128,6 +136,10 @@ In the sandbox the Springs page lists every spring's stiffness, rest length, len
 | A steel bar against the rigid body | STEEL_ROD_PUSHED |
 | Contact springs, Hooke's and Hertz's | SPRINGY_NEWTONS_CRADLE |
 | A contact that takes time | SOFT_FLOOR |
+| Rigid against deformable: Hertz's balls, Saint-Venant's bars | RIGID_AGAINST_DEFORMABLE |
+| A cradle of steel balls, rigid, with gaps and touching | STEEL_CRADLE |
+| A tennis ball on a basketball, the contacts' timing | BALL_STACK |
+| A crumple zone: the front sets the time | CRUMPLE_ZONE |
 | A string at r = 1 | PLUCKED_AT_A_FIFTH |
 | The exact period of a finite swing | GALILEO_AT_EIGHTY_DEGREES |
 | Self-excitation by walkers | MILLENNIUM_BRIDGE_CROWD |

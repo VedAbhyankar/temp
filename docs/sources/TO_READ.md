@@ -372,6 +372,22 @@ Traced on 2026-10-07; Euler's chapter (in Bruce's translation), Hairer, Lubich a
 - The histories of the implicit midpoint rule, the trapezoid, midpoint and Gauss–Legendre rules, Cholesky's factorization, Newton's method, and ε-inflation (S. M. Rump, 1983, as `krawczyk.inflated_krawczyk` names it).
 - Euler's Latin text of §§650–654 (Opera Omnia I.11), read here only in Bruce's translation.
 
+## Collisions (`docs/plans/scenarios.md`, the collisions table)
+
+Traced on 2026-10-07. The session's network reached a web search and no source page: every fetch of Wikisource,
+Gutenberg, archive.org, arXiv and the publishers was refused by the proxy. Each figure below was seen only in a
+search summary, and each stays out of the datasets and out of every comparison until read in print.
+
+| Scenario | Figure | Source to read | State |
+| --- | --- | --- | --- |
+| Newton's pendulums | Steel "nearly the same" ratio as wool; cork "something less" | I. Newton, *Principia* (Motte, 1729), the Scholium after Corollary VI: the wording | out: named in the explainer |
+| Newton's pendulums | How Newton corrected his arcs for the air's resistance, the precision of his chords | the same Scholium | out |
+| Huygens and Wren | The pages of Wren's "Lex naturae de collisione corporum" and Huygens's rules in *Phil. Trans.* 3 and 4 (1669); Wallis's paper; whether Wren showed his rules to the Society with pendulums, and any figures he gave | *Phil. Trans. R. Soc.* 3 (1668) and 4 (1669), the pages; C. Huygens, *De motu corporum ex percussione* (1703), Propositions VIII and XI | out: rules, with no measured figure |
+| Newton's cradle | The balls' measured velocities after the first blow, and the spread over later swings | S. Hutzler, G. Delaney, D. Weaire and F. MacLeod, *Am. J. Phys.* 72, 1508–1516 (2004), the figures; F. Herrmann and M. Seitz, *Am. J. Phys.* 50, 977–981 (1982) | out |
+| The ball stack | Measured rebound heights and contact times of two balls dropped together | R. Cross, *Am. J. Phys.* 75, 1009–1016 (2007); W. G. Harter, *Am. J. Phys.* 39, 656 (1971) | out |
+| The crumple zone | Measured barrier-test decelerations and crush distances; the test protocols' speeds | NHTSA NCAP and Euro NCAP frontal test protocols and published test reports | out |
+| Robins's ballistic pendulum | His balls' and pendulum's masses, the chords, and the speeds he found (about 1700 ft/s in a search summary) | B. Robins, *New Principles of Gunnery* (London, 1742), the propositions on the pendulum | out: the preset's figures are chosen |
+
 ## Tier 12, Miller and Kusch's atomic beams (D12.14, `simulation/datasets/miller_kusch.py`)
 
 The paper (R. C. Miller and P. Kusch, "Velocity Distributions in Potassium and Thallium Atomic Beams", *Phys. Rev.* 99, 1314–1321 (1955)) could not be read on 2026-10-07: the APS page, its PDF and the Semantic Scholar record are closed to this tool, and no open copy was found. The figure in the dataset is a scan of it as reproduced in P. J. Llanos, J. K. Miller and G. R. Hintz, arXiv:1312.0166 (2013), Figure 6, top, digitised (51 points, runs 97 and 99). Out of the datasets until the paper is read:
