@@ -39,6 +39,7 @@ from engine.tier0_kinematics_scalar.quantity import (
 from engine.tier1_vectors.angles import degrees, polar, spherical
 from engine.tier1_vectors.vector import Vector, Vector2, Vector3
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+from engine.tier5_gravitation.units import GM
 from engine.tier6_rotation import shapes as shape_kinds
 from engine.tier6_rotation.units import NEWTON_METRE, RADIAN, RADIAN_PER_SECOND
 from engine.tier9_oscillation.units import STIFFNESS
@@ -49,6 +50,7 @@ UNITS = {
     "acceleration": METRE_PER_SECOND_SQUARED,
     "time": SECOND,
     "mass": KILOGRAM,
+    "gm": GM,  # a body's G M, where its pull is what is measured (A5.43)
     "force": NEWTON,
     "angle": RADIAN,
     "spin": RADIAN_PER_SECOND,
