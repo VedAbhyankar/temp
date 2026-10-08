@@ -36,11 +36,11 @@ Coulomb hung a light needle from a fine silver wire, a small pith ball at one en
 |---|---|---|---|---|
 | 1 | 36° | 36° | 36° (the scale) | 36° (the scale) |
 | 2 | 18° | 144° | 144.00° | 145.89° |
-| 3 | 8½° | 575½° | 645.76° | 656.34° |
+| 3 | 8½° | 576° | 645.76° | 656.34° |
 
-Coulomb read the separation angle as the distance. The balance's geometry gives the chord between the balls, 2 ℓ sin(θ/2), and a torque arm of ℓ cos(θ/2), so under the inverse square the torsion grows as cos(θ/2)/sin²(θ/2). Trial 2 agrees with the law to 1.3%; trial 3 falls 12.3% short of the chord-and-arm prediction. Coulomb compared 575½° with 576°, the torsion the law gives at 9°, and set the shortfall down to charge leaking away during the trial.
+Coulomb read the separation angle as the distance. The balance's geometry gives the chord between the balls, 2 ℓ sin(θ/2), and a torque arm of ℓ cos(θ/2), so under the inverse square the torsion grows as cos(θ/2)/sin²(θ/2). Trial 2 agrees with the law to 1.3%; trial 3 falls 12.2% short of the chord-and-arm prediction. Coulomb compared his printed 576°, four times trial 2's 144°, with the torsion the law gives at 9°, half of 18°, which is also 576°. His separation of 8½° was half a degree short of 9° (p. 574), and he set the shortfall down to charge leaking away during the trial.
 
-The memoir prints no uncertainty. Half a unit of the last digit, ±0.5° on 575½°, would put trial 3 more than a hundred standard deviations from the law: a verdict on the printed digits, which say nothing of the balance's scatter. The dataset holds each trial twice: as printed, a statement with no verdict, and with a σ estimated from the trials' scatter about the chord-and-arm law, its scale fitted to all three (two degrees of freedom left). The logarithmic residuals scatter by 7.24%, so trial 3 carries σ = 41.7° and lies 1.15σ below the fitted law. That σ measures how well three trials share one scale; it cannot test the law, and no verdict is drawn from it (DATA.md, rule 3). A charge kept at 93.64% through trial 3, √(575.5/656.34), brings it into line.
+The memoir prints no uncertainty. Half a unit of the last digit, ±0.5° on 576°, would put trial 3 more than a hundred standard deviations from the law: a verdict on the printed digits, which say nothing of the balance's scatter. The dataset holds each trial twice: as printed, a statement with no verdict, and with a σ estimated from the trials' scatter about the chord-and-arm law, its scale fitted to all three (two degrees of freedom left). The logarithmic residuals scatter by 7.19%, so trial 3 carries σ = 41.4° and lies 1.15σ below the fitted law. That σ measures how well three trials share one scale; it cannot test the law, and no verdict is drawn from it (DATA.md, rule 3). A charge kept at 93.68% through trial 3, √(576/656.34), brings it into line.
 
 ### The null test: a shell with nothing inside
 
@@ -204,9 +204,9 @@ Fields that change in time and the currents they drive are Tier 11b's. Fields th
 
 ## The first measurements, run
 
-Two experiments of this tier are presets of their own apparatus and their printed numbers (`simulation/presets/tier11a_history.py`, the figures in `simulation/datasets/charges_history.py`).
+Two experiments of this tier are presets of their own apparatus and their printed numbers (`simulation/presets/tier11a_history.py`, the figures in `simulation/datasets/charges_history.py` and `simulation/datasets/electrostatics.py`).
 
-[Coulomb's balance, three trials of 1785](preset:COULOMBS_BALANCE) sets each trial as Coulomb did. A pin's charge touches two equal pith balls, and each takes half (A11.89): 2.83498 × 10⁻¹⁰ C, the charge whose push across the 4-pouce arm at 36° is the 1/3400 grain Coulomb's calibration gives for 36° of twist, 1.53412 × 10⁻⁷ N. At 18° and 8½° the pushes read 6.21689 × 10⁻⁷ N and 2.79696 × 10⁻⁶ N, twists of 145.887° and 656.340° against his 144° and 575½°.
+[Coulomb's balance, three trials of 1785](preset:COULOMBS_BALANCE) sets each trial as Coulomb did. A pin's charge touches two equal pith balls, and each takes half (A11.89): 2.83498 × 10⁻¹⁰ C, the charge whose push across the 4-pouce arm at 36° is the 1/3400 grain Coulomb's calibration gives for 36° of twist, 1.53412 × 10⁻⁷ N. At 18° and 8½° the pushes read 6.21689 × 10⁻⁷ N and 2.79696 × 10⁻⁶ N, twists of 145.887° and 656.340° against his 144° and 576°.
 
 [Millikan's drop No. 6, falling and rising](preset:MILLIKANS_DROP_FALLING_AND_RISING) gives a drop of 2.76 μm Stokes's drag with Cunningham's slip, ζ = 6π η a/(1 + A l/a) (A11.88), with Millikan's η = 1824 × 10⁻⁷ poise, l/a = 0.034 and A = 0.874. It falls 10.21 mm in 11.825 ± 0.025 s, beside the mean of his eighteen readings, (11.8819 ± 0.0077) s: agrees. Charged with 18, 24 and 21 e in 318 050 V/m, it rises in 76.675, 21.975 and 34.125 s, against his 80.708, 22.366 and 34.748 s. With his own e the same arithmetic gives 80.342, 22.349 and 34.971 s: his viscosity and his e are one consistent set, and the rise, a small difference of two large forces, magnifies the 0.6% between his e and the SI's sevenfold.
 
@@ -249,7 +249,7 @@ Each is stated in full in `engine/tier11a_charge/assumptions.py` and `simulation
 | Cavendish's \|δ\| < 1/50 | δ = 0 | allowed |
 | Maxwell and MacAlister's \|δ\| < 1/21600 | δ = 0; δ = 1/50 | allowed; excluded, 432 times the bound |
 | Plimpton and Lawton's \|δ\| < 2 × 10⁻⁹ | δ = 0; δ = 1/50 | allowed; excluded, 10⁷ times the bound |
-| Coulomb's three trials | the inverse square through the balance | no verdict: σ estimated from the trials' own scatter, 7.24% |
+| Coulomb's three trials | the inverse square through the balance | no verdict: σ estimated from the trials' own scatter, 7.19% |
 
 ### Left out
 

@@ -123,7 +123,7 @@ def test_a_prediction_beside_an_upper_limit_is_allowed_or_excluded():
 def test_a_table_printed_without_uncertainties_takes_sigma_from_its_scatter_labelled():
     # Coulomb's three trials of 1785: torsion against separation, beside the inverse square
     # read with the chord between the balls and the arm, cos(t/2) / sin^2(t/2), scale fitted.
-    separations, torsions = (36.0, 18.0, 8.5), ("36", "144", "575.5")
+    separations, torsions = (36.0, 18.0, 8.5), ("36", "144", "576")
     shape = [
         math.cos(math.radians(t / 2)) / math.sin(math.radians(t / 2)) ** 2 for t in separations
     ]
@@ -133,8 +133,8 @@ def test_a_table_printed_without_uncertainties_takes_sigma_from_its_scatter_labe
     trials = data.scatter_estimated(["1", "2", "3"], torsions, DIMENSIONLESS,
                                     "the inverse square", model, 1, source)  # fmt: skip
     share = trials[2].sigma.value / trials[2].value.value
-    assert 0.0724 < share < 0.0725 and trials[0].basis == "scatter about the inverse square"
-    assert -1.16 < math.log(575.5 / model[2].value) / share < -1.14
+    assert 0.0719 < share < 0.0720 and trials[0].basis == "scatter about the inverse square"
+    assert -1.16 < math.log(576 / model[2].value) / share < -1.14
     with pytest.raises(ValueError, match="no scatter"):
         data.scatter_estimated(["1"], ["36"], DIMENSIONLESS, "a law", model[:1], 1, source)
 

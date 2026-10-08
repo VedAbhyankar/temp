@@ -16,13 +16,14 @@ from simulation.data import Dataset, Source, measured, scatter_estimated, stated
 COULOMB_MEMOIR = Source(
     "C.-A. Coulomb, 'Premier mémoire sur l'électricité et le magnétisme', Mémoires de "
     "l'Académie Royale des Sciences, année 1785 (Paris, 1788), pp. 569-577",
-    where="pp. 572-574: the three trials, the micrometer turned 0, 126 and 567 degrees, the "
-    "balls 36, 18 and 8 1/2 degrees apart; Coulomb prints the totals 36, 144 and 576 degrees "
-    "(567 + 8 1/2 = 575 1/2, held here); p. 574 the needle's rest uncertain by 2 or 3 degrees; "
-    "p. 575 the leak, a degree in three minutes at 30 degrees under 50 of torsion. Read from "
-    "the scan of the Natural History Museum, London's copy (Internet Archive, leaves 762-768); "
-    "Gallica refused the fetch (docs/book/dossiers/17.md)",
-    url="https://archive.org/details/histoiredelacad85hist/page/n766/mode/1up",
+    where="pp. 573-574: the three trials, the micrometer turned 0, 126 and 567 degrees, the "
+    "balls 36, 18 and 8 1/2 degrees apart; p. 574 prints the third trial's total as 576 "
+    "degrees, four times the second trial's 144, while the readings 567 + 8 1/2 sum to 575 1/2; "
+    "p. 574 the needle's rest uncertain by 2 or 3 degrees; p. 575 the leak, a degree in three "
+    "minutes at 30 degrees under 50 of torsion. Read 2026-10-08 from the scan of the Natural "
+    "History Museum, London's copy (Internet Archive, leaves 762-768: the page image of leaf "
+    "n767, and the OCR text), agreeing with docs/book/dossiers/17.md; Gallica refused the fetch",
+    url="https://archive.org/details/histoiredelacad85hist/page/n767/mode/1up",
 )
 CAVENDISH = Source(
     "H. Cavendish (1772-73), in J. C. Maxwell (ed.), The Electrical Researches of the "
@@ -46,7 +47,7 @@ WILLIAMS_FALLER_HILL = Source(
 )
 
 SEPARATIONS = (36.0, 18.0, 8.5)  # degrees, the three trials
-TORSIONS = ("36", "144", "575.5")  # degrees: twist plus separation, 0 + 36, 126 + 18, 567 + 8 1/2
+TORSIONS = ("36", "144", "576")  # degrees as printed: 0 + 36, 126 + 18, and 576 for 567 + 8 1/2 (p. 574)
 
 
 def _balance(theta_degrees):

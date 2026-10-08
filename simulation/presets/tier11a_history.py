@@ -204,6 +204,6 @@ TIER11A_HISTORY_PRESETS = [
     _preset("COULOMBS_BALANCE", "Coulomb's balance, three trials of 1785",
             "Two pith balls 4 pouces from the wire share a pin's charge by touching; at 36°, 18° "
             "and 8½° apart they push with the twists 36°, 145.89° and 656.34° the inverse square "
-            "requires, beside Coulomb's 36°, 144° and 575½°.", coulombs_balance,
+            "requires, beside Coulomb's 36°, 144° and 576°.", coulombs_balance,
             "Needle's ball at 8.5°, trial 3", evidence=coulomb_balance_evidence),
 ]  # fmt: skip
