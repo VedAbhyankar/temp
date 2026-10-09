@@ -756,7 +756,7 @@ def closed_form_gap(scene, object_id):
     - "gravitation": a force that depends on where the bodies are (A5.9);
     - "charge": stepped by Boris (A11.12);
     - "never": a held body that cannot have a form; detail is (assumption id, cause), from
-      oscillator.why_no_form (A9.1, A9.12, A9.24, A9.25);
+      oscillator.why_no_form (A2.2, A9.1, A9.12, A9.24, A9.25);
     - "ended": a held body whose form cannot continue; detail is the same pair, `ended` the
       time the last stretch ended in seconds;
     - "anchor": a held body that reached a spring's anchor, where the line's law turns (A9.25);

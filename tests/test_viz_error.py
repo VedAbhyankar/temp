@@ -128,7 +128,8 @@ def test_a_held_body_that_stays_on_its_line_has_no_reason_given(window, app):
 
 
 def _spring_scene(**options):
-    """A 1 kg body at (1.1, 0) m on a 100 N/m spring from the origin, rest length 1 m."""
+    """A 1 kg body at (1.1, 0) m on a 100 N/m spring from the origin, rest length 1 m;
+    -1 kg with A2.2 bent where `runaway` is set."""
     from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
     from engine.tier1_vectors.vector import Vector2
     from engine.tier2_dynamics.units import KILOGRAM
@@ -140,11 +141,13 @@ def _spring_scene(**options):
     scene.set_step_size(decimal("0.001", SECOND))
     scene.set_integrator("velocity verlet")
     zero = 0.0 * METRE_PER_SECOND
+    if options.get("runaway"):
+        scene.bend("A2.2", "either")
     body = scene.add_body(
         "Block",
         x=Vector2(decimal("1.1", METRE), 0.0 * METRE),
         v=Vector2(zero, options.get("sideways", zero)),
-        mass=decimal("1", KILOGRAM),
+        mass=decimal("-1" if options.get("runaway") else "1", KILOGRAM),
     )
     if options.get("negative"):
         scene.bend("A9.1", "either sign")
@@ -226,6 +229,7 @@ def test_a_body_whose_place_spans_its_springs_anchor_shows_the_anchor_reached(wi
         ({"cubic": "1e4"}, "A9.24", "cubic spring"),
         ({"sideways": "1"}, "A9.25", "off every line"),
         ({"negative": True}, "A9.1", "stiffness of zero or below"),
+        ({"runaway": True}, "A2.2", "mass that may be below zero"),
     ],
 )
 def test_each_cause_of_never_having_a_form_is_read_from_the_state(window, options, identifier, words):

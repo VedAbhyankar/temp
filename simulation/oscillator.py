@@ -148,13 +148,22 @@ def _line(scene, component, obj):
 def why_no_form(scene, component, obj):
     """(assumption id, cause) for a held body that cannot have a closed form now, or None
     where it can: held to another body, a contact (A9.12), a cubic spring (A9.24), a second
-    drive, a force off every line (A9.25) or a stiffness below zero (A9.1 bent)."""
+    drive, a force off every line (A9.25), a stiffness below zero (A9.1 bent) or a negative
+    mass (A2.2 bent). It takes the decisions _line and _calculator take."""
     made, cause = _find_line(scene, component, obj)
     if made is None:
         return cause
     if _too_soft(made[1]):  # A9.1 bent: the decision _calculator takes
         return "A9.1", "has a stiffness of zero or below, so no swing and no harmonic form"
+    if _runs_away(obj.mass):  # A2.2 bent: the decision _calculator takes
+        return "A2.2", "has a mass that may be below zero, so k / m < 0 and it runs away, with no harmonic form"
     return None
+
+
+def _runs_away(mass):
+    """Whether the mass may be below zero (A2.2 bent): k / m < 0, so ω₀ = √(k / m) is no real
+    rate. _calculator and why_no_form both decide by it."""
+    return mass.lower < 0.0
 
 
 def _too_soft(links):
@@ -215,7 +224,7 @@ def _calculator(scene, component, obj, made, x, v):
             damping = r.element.damping if damping is None else damping + r.element.damping
     if _too_soft(links):  # A9.1 bent: no swing, so no harmonic form
         return None
-    if mass.lower < 0.0:  # A2.2 bent: k / m < 0, so ω₀ = √(k / m) is no real rate; it runs away
+    if _runs_away(mass):  # A2.2 bent: k / m < 0, so ω₀ = √(k / m) is no real rate; it runs away
         return None
     if pulled:
         balance, centre, stiffness, planet = _balance_in_pull(scene, mass, stiffness, pull)
