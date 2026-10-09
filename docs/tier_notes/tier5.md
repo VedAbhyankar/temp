@@ -235,6 +235,32 @@ A step of size h maps every point (x, p) to (x′, p′). To see the map whole, 
 
 ![The leapfrog's patch beside the glider, in the sandbox](../guide/phase_patch/leapfrog_sandbox.png)
 
+#### Six results the shears use, proved
+
+The argument below measures areas, multiplies matrices and composes maps. Six facts carry it, each proved here before it is used.
+
+1. The signed area of a triangle. For the triangle with corners O = (0, 0), A = (x₁, p₁) and B = (x₂, p₂), write A and B as vectors with a third component 0. Their cross product A × B has the third-axis component x₁ p₂ − x₂ p₁ and no other, and its size is |A| |B| sin φ, φ the angle from A to B: the base |A| times the height |B| sin φ, twice the triangle's area. So the triangle's signed area is ½ (x₁ p₂ − x₂ p₁), positive when B lies counterclockwise from A and negative otherwise.
+
+2. The shoelace formula. For three corners P₁, P₂, P₃ the three signed triangles from O add to
+
+  ½ [(x₁ p₂ − x₂ p₁) + (x₂ p₃ − x₃ p₂) + (x₃ p₁ − x₁ p₃)] = ½ [(x₂ − x₁)(p₃ − p₁) − (x₃ − x₁)(p₂ − p₁)],
+
+as multiplying out the right side shows, and the right side is fact 1 applied to the edges P₁P₂ and P₁P₃ from P₁: the signed area of the triangle P₁P₂P₃, wherever O lies. A polygon with corners P₁, ..., P_n taken counterclockwise is cut by diagonals into triangles. Each diagonal is an edge of two of them, walked in opposite directions, so its two terms cancel, and what remains is a sum over the polygon's own edges: A = ½ Σᵢ (xᵢ pᵢ₊₁ − xᵢ₊₁ pᵢ), with P_(n+1) = P₁. The patch reading uses it at every stage (`phase_patch.area`).
+
+3. A linear map multiplies every area by |det M|. Let M = [[a, b], [c, d]] act on A and B. The third-axis component of (M A) × (M B) is (a x₁ + b p₁)(c x₂ + d p₂) − (a x₂ + b p₂)(c x₁ + d p₁). Its terms a c x₁ x₂ and b d p₁ p₂ appear with both signs and cancel, leaving a d (x₁ p₂ − x₂ p₁) − b c (x₁ p₂ − x₂ p₁) = (a d − b c)(x₁ p₂ − x₂ p₁). Every triangle O A B goes to a triangle of det M times its signed area; by fact 2 every polygon does too. The unit square goes to the parallelogram spanned by M's columns, of area |a d − b c|.
+
+4. det (M N) = det M det N. With M = [[a, b], [c, d]] and N = [[e, f], [g, h]], M N = [[a e + b g, a f + b h], [c e + d g, c f + d h]], and
+
+  det (M N) = (a e + b g)(c f + d h) − (a f + b h)(c e + d g).
+
+Of the eight products, a e c f and a f c e cancel, as do b g d h and b h d g. The four left are a d e h − a d f g + b c f g − b c e h = a d (e h − f g) − b c (e h − f g) = (a d − b c)(e h − f g). Fact 3 says the same in pictures: N scales areas by det N, then M by det M.
+
+5. The Jacobian of a map that is not linear, and the limit that makes it an area. A map Φ with continuous second derivatives satisfies Φ(z + δ) = Φ(z) + J(z) δ + R, with |R| ≤ ½ C |δ|², C the largest second derivative over the region (Taylor's theorem with remainder). Cover a region by squares of side s. The image of the square at z lies within ½ C s² (twice, for its far corner at distance √2 s) of the parallelogram Φ(z) + J(z)(square − z), whose area is |det J(z)| s² by fact 3. The two differ in area by at most the strip of width C s² along a perimeter of about 4 s |J|, of order C |J| s³; with about A / s² squares the whole differs by order C |J| A s, which falls to zero with s. In the limit, the area of Φ(R) is ∬_R |det J| dx dp, for a Φ that is one to one on R. Composing two maps, Φ₂(Φ₁(z + δ)) = Φ₂(Φ₁(z) + J₁ δ + O(δ²)) = Φ₂(Φ₁(z)) + J₂ J₁ δ + O(δ²): the Jacobian of a composition is the product of the Jacobians (the chain rule), and with fact 4 its determinant is the product of theirs.
+
+6. Cavalieri's principle. The area of a region R is ∬_R dx dp, and taken slice by slice it is ∫ L(x) dx, L(x) the length of R's slice at x (the double integral as an iterated one, Fubini's theorem for a bounded region). Two regions whose slices at every x have the same length have the same area, wherever along its line each slice sits.
+
+The reading measures the polygon through the patch's edge points, and fact 2 gives that polygon's area exactly. Where the map is linear the image of a polygon is a polygon (fact 3) and the reading is the image's area to rounding. Where it is not, the edges curve between the points, and the polygon's chords cut off a strip of order the curvature times the square of the spacing along each edge, the error of stopping short of the limit in fact 5; the stiffening spring below measures it.
+
 #### A kick is a vertical shear
 
 A kick of weight c changes the momentum by the force times c h, and leaves the place alone:
@@ -312,7 +338,7 @@ Derivation, with m = 1 for brevity (p = v, k = ω²) and c = 1 − θ²/4: from 
 
 Their sum has no x p term. The p² coefficient is (1 − θ²/2)² + θ² c = 1 − θ² + θ⁴/4 + θ² − θ⁴/4 = 1, and the x² coefficient is k c [θ² c + (1 − θ²/2)²] = k c. So p′² + k c x′² = p² + k c x²: H̃ is kept exactly at every step. The true energy is H = H̃ + (θ²/8) k x², which lies between H̃ and H̃ / c, since ½ k x² ≤ H̃ / c. For the glider, H̃ = 0.5 × (1 − 0.015625) = 0.49219 J, and the energy stays between 0.49219 J and 0.5 J, within 1.6%, for any number of steps; the preset's patch centre reads 0.4929 J after 5 steps and 0.499998 J after 25. Symplectic Euler keeps its own nearby form, Ĩ = p² / 2m + ½ k x² − h k x p / 2m, by the same algebra. Writing u = x √(k/2) and w = p / √(2m), H = u² + w² and Ĩ = u² + w² − θ u w; since |u w| ≤ ½ (u² + w²), Ĩ lies between (1 − θ/2) H and (1 + θ/2) H, and H between Ĩ / (1 + θ/2) and Ĩ / (1 − θ/2). The glider's Ĩ is 0.5 J, and its energy under symplectic Euler stays between 0.4444 J and 0.5714 J for good: bounded, and eight times wider than the leapfrog's band at this step.
 
-For a force that is not linear the same holds to within an exponentially small error: a symplectic method of order r applied to a smooth Hamiltonian H keeps a modified Hamiltonian H̃ = H + O(h^r) to within O(e^(−c/h)) over times up to e^(c/h), so the energy error stays O(h^r) over exponentially long runs (Hairer, Lubich and Wanner, Geometric Numerical Integration, Theorem IX.8.1). With one degree of freedom, keeping area and being symplectic are the same condition; with more, symplectic is the stronger one, Φᵀ Ω Φ = Ω on every pair of coordinates, which Tier 10 checks (A10.7).
+For a force that is not linear the same holds to within an exponentially small error: a symplectic method of order r applied to a smooth Hamiltonian H keeps a modified Hamiltonian H̃ = H + O(h^r) to within O(e^(−c/h)) over times up to e^(c/h), so the energy error stays O(h^r) over exponentially long runs (Hairer, Lubich and Wanner, Geometric Numerical Integration, Theorem IX.8.1). The theorem is stated here without its proof, backward error analysis, which fills that chapter; the glider's case above is proved in full, and no number in this section rests on the theorem. With one degree of freedom, keeping area and being symplectic are the same condition; with more, symplectic is the stronger one, Φᵀ Ω Φ = Ω on every pair of coordinates, which Tier 10 checks (A10.7).
 
 [Curved shears: a stiffening spring](preset:PHASE_PATCH_STIFFENING_SPRING) adds 10⁴ N/m³ to the spring. The kicks then move each vertical line by an amount that depends on x through x³: the square's vertical edges bend into curves, and the area is still kept, slice by slice. The reading measures the polygon through 40 points an edge; its chords cut off the curved edges' bulges, so after 12 steps it reads 0.99988882 of the start's area with 40 points an edge and 0.99999305 with 160, sixteen times nearer 1, as a chord's shortfall falling with the square of the points.
 
