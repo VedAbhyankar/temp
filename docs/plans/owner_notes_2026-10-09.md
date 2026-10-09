@@ -12,7 +12,7 @@ Read with `owner_notes_2026-10-08.md` (items 1 to 24). Numbered on from there. T
 ## Capabilities and scenarios
 
 26. A scenario's physics comes from several tiers, each at its own time: a preset names the tiers it draws on, and a
-    capability is built in the tier that owns it, not in the scenario that first needs it.
+    capability is built in the tier that owns it, whichever scenario first needs it.
 27. Presets that show one part of a larger solution as a complete scenario of its own (the gravity turn alone, the
     Hohmann transfer alone, the entry corridor alone), related to the larger one or chosen from everyday life.
 28. The discrete and the continuous with full rigour at every level (mathematics, physics, code). The engine's
