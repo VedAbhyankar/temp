@@ -470,7 +470,7 @@ def _galileos_moons_evidence(scene):
         )
     )
     for day, hours, _, dots in NIGHTS:
-        for _, moons in dots:
+        for _, moons, _ in dots:
             seen = run_minutes(scene, day, hours, moons)
             if seen is None:
                 continue
@@ -491,9 +491,9 @@ TIER5_NEWTON_2_PRESETS = [
         "Galileo's moons of Jupiter, January 1610",
         "Jupiter's four moons as Galileo saw them from Padua, the Earth straight down the page: "
         "the run's offsets east of Jupiter beside the minutes he printed, within his 'one or "
-        "two minutes'. His periods of 1612 are the synodic ones, Callisto's 16 d 18 h 0.15σ "
-        "from today's 16 d 18.09 h and 2.7σ from the sidereal; each weighs Jupiter within "
-        "0.3σ of JPL's G M.",
+        "two minutes'. His periods of 1612 fit the synodic ones best, Callisto's 16 d 18 h "
+        "0.15σ from today's 16 d 18.09 h and 2.7σ from the sidereal, which his grain does not "
+        "exclude; each weighs Jupiter within 0.3σ of JPL's G M.",
         galileos_moons_1610,
         focus="Jupiter",
         view="plane",

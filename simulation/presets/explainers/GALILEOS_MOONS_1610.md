@@ -26,7 +26,7 @@ The evidence table:
 | The third law today, with J2 and the moons | each moon's G M, within its radius's 100 km | JPL's G M | agrees, all four |
 | The synodic period of Callisto | 16.75 d | the *Sidereus*'s "half a month" | undecided |
 
-His dots, east positive, the run's offset over his hour ± ½ h beside the minutes he printed (σ = 1.15′), all agreeing:
+His dots, east positive, the run's offset over his hour ± ½ h beside the minutes he printed (σ = 1.15′ on each interval he measured, √k × 1.15′ on a distance he gives as a sum of k), all agreeing:
 
 | January 1610, after sunset | Moon | The run | Galileo | Separation |
 |---|---|---|---|---|
@@ -49,7 +49,7 @@ His dots, east positive, the run's offset over his hour ± ½ h beside the minut
 | 17, +½ h | Europa and Ganymede | 3.13 ± 0.27′ | 3′ | 0.12σ |
 | 17, +½ h | Callisto | −9.75 ± 0.02′ | −11′ | 1.08σ |
 
-**What it shows.** Four bodies moving about another, seen edge on, look like dots sliding along a line; the line hides the depth, and the dots cross, merge and vanish behind the planet. Galileo's minutes of arc, read with his own "one or two minutes", fit Newton's law run from one night's places for the ten nights after. His periods are those of the configurations, the synodic ones: Callisto's 16 d 18 h matches the synodic month to five minutes and lies 1 h 28 min from the sidereal one, 2.7σ. And the four periods weigh Jupiter within a third of a percent, seventy-seven years before Newton wrote the law that weighs it.
+**What it shows.** Four bodies moving about another, seen edge on, look like dots sliding along a line; the line hides the depth, and the dots cross, merge and vanish behind the planet. Galileo's minutes of arc, read with his own "one or two minutes", fit Newton's law run from one night's places for the ten nights after. His periods fit those of the configurations, the synodic ones, closest: Callisto's 16 d 18 h matches the synodic month to five minutes and lies 1 h 28 min from the sidereal one, 2.7σ. Within 3σ the sidereal periods agree too, so the figures alone do not exclude them; the reading as synodic rests on how he counted. Jupiter's parallax, which turns the Earth's line of sight 4.7° less than the Sun's over the count (an estimate), shortens the periods seen from the Earth by up to 12 min, Callisto's, a third of its σ. And the four periods weigh Jupiter within a third of a percent, seventy-seven years before Newton wrote the law that weighs it.
 
 **Try.** Start the run on 12 January and read the offsets on the 15th. Halve Jupiter's G M: the moons drift out, the dots spread past Galileo's within a night or two. Shorten the step to 600 s: the offsets move by under 0.1′.
 
