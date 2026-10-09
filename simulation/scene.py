@@ -3131,10 +3131,11 @@ class Scene(
         others' pulls included (A2.13, A9.17)."""
         return self._acceleration(self._objects[object_id])
 
-    def _acceleration(self, obj):
+    def _acceleration(self, obj, shared=None):
         """The acceleration in force for the step ahead: given, for a body
         without a mass; F / m for one with (A2.13), and the others' pulls under
-        gravitation (A5.8)."""
+        gravitation (A5.8). `shared`: a recording loop's dict, which keeps the whole
+        system's accelerations once read (_applied, charges.acceleration)."""
         if self._relativity.on:  # A13.7: dv/dt of F = dp/dt
             force = None if obj.mass is None else self._net_force(obj)
             return self._relativity.acceleration(obj, force)
@@ -3148,8 +3149,8 @@ class Scene(
                 if self._oscillation.holds(obj.id):  # A9.17: stepped with the springs
                     return self._oscillation.acceleration(self, obj)
                 if self._charges.holds(obj.id):  # A11.6: the Lorentz force and the rest
-                    return self._charges.acceleration(self, obj)
-                return self.world().applied_accelerations()[self._world_bodies().index(obj)]
+                    return self._charges.acceleration(self, obj, shared)
+                return self._applied(shared)[self._world_bodies().index(obj)]
             except IndeterminateError:  # A5.17: the pulls the law defines here, alone
                 signs = self.rule("A2.2")  # A2.2, as the universe has it
                 inertia = self.rule("A2.21")  # A2.21, as the universe has it
@@ -3157,6 +3158,16 @@ class Scene(
         return dynamics.acceleration(
             self._net_force(obj), obj.mass, self.rule("A2.2"), self.rule("A2.21")
         )  # A2.2, A2.21
+
+    def _applied(self, shared):
+        """The World's applied accelerations (A5.6). Within a recording loop (`shared`), they
+        are read once: the loop holds the state fixed, so every body reads the same list."""
+        if shared is not None and "world" in shared:
+            return shared["world"]
+        found = self.world().applied_accelerations()
+        if shared is not None:
+            shared["world"] = found  # not reached when the call raises: each body meets the error
+        return found
 
     def set_force(self, object_id, name, force):
         """A2.12: the body's force `name` is `force`, a vector of newtons, from now
@@ -3389,11 +3400,12 @@ class Scene(
         self._traces[obj.id].drop_last()
         self._record(obj)
 
-    def _record(self, obj):
-        """The body's sample now, on the calculator's phase in force."""
+    def _record(self, obj, shared=None):
+        """The body's sample now, on the calculator's phase in force. `shared`: the recording
+        loop's dict of whole-system accelerations, read once for all its bodies (_acceleration)."""
         particle = obj.particle
         self._traces[obj.id].append(
-            self._time, particle.x, particle.v, self._acceleration(obj), len(obj.phases) - 1
+            self._time, particle.x, particle.v, self._acceleration(obj, shared), len(obj.phases) - 1
         )
         if self._relativity.on:  # A13.20: each body's clock, beside the scene's
             self._relativity.record(obj, self._time)
@@ -3856,8 +3868,9 @@ class Scene(
                 self._check_pairs()  # A2.18: every interaction a pair
                 self._check_frame()  # A2.20: the first law's verdict in the frame
                 self._check_laws()
+                shared = {}  # the whole system's accelerations, read once for every body's sample
                 for obj in self._objects.values():
-                    self._record(obj)
+                    self._record(obj, shared)
                 for occurrence in noticed:
                     self._finish(occurrence)
             self._stopped = self._stop_reached(before, noticed)
