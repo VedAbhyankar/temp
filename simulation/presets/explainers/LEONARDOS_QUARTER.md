@@ -18,13 +18,13 @@ With m = 0.60 kg: a = (0.60 − 0.51875) × 9.82022 / 2.675 = 0.2983 m/s². The 
 
 ### In the scene
 
-A flat scene on the Earth, stepped every 1 ms, e = 0. A static table 8 m by 1 m, its top at y = 0. Three blocks of 2.075 kg (the mass of Pitenis's sullied Bubinga block with its tackle), at rest: "Flat, 0.50 kg" (0.2 m long, 0.1 m high) at x = −2 m; "Flat, 0.60 kg" at x = 0; "On end, 0.60 kg" (0.1 m long, 0.2 m high, half the face in the plane, a quarter of Pitenis's area on end) at x = 2 m. Each carries a named force along +x, the hanger's weight m |g| at its place: 4.910 N, 5.892 N and 5.892 N. Table and blocks are "wood", with Leonardo's quarter for both coefficients. The scene stops at 0.6 s, before the ranges of the sliding blocks grow past what the solve can settle.
+A flat scene on the Earth, stepped every 1 ms, e = 0. A static table 8 m by 1 m, its top at y = 0. Three blocks of 2.075 kg (the mass of Pitenis's sullied Bubinga block with its tackle), at rest: "Flat, 0.50 kg" (0.2 m long, 0.1 m high) at x = −2 m; "Flat, 0.60 kg" at x = 0; "On end, 0.60 kg" (0.1 m long, 0.2 m high, half the flat block's face in the plane) at x = 2 m. Each carries a named force along +x, the hanger's weight m |g| at its place: 4.910 N, 5.892 N and 5.892 N. Table and blocks are "wood", with Leonardo's quarter for both coefficients. The scene stops at 0.6 s, before the ranges of the sliding blocks grow past what the solve can settle.
 
 ### Look
 
 At t = 0.6 s the Flat, 0.50 kg block has not moved: x = (−2, 0.05) m, v = 0 ± 1.6e-15 m/s. Its friction is 4.910 N, below the ceiling 0.25 × 20.38 N = 5.094 N.
 
-The Flat, 0.60 kg block moves at 0.230716 ± 0.032 m/s, a = 0.38453 m/s², and has moved 0.0691 ± 0.019 m. The block on end moves at 0.230714 ± 0.039 m/s: the same to six digits, a quarter of the face or the whole of it.
+The Flat, 0.60 kg block moves at 0.230716 ± 0.032 m/s, a = 0.38453 m/s², and has moved 0.0691 ± 0.019 m. The block on end moves at 0.230714 ± 0.039 m/s: the same to six digits, half the face or the whole of it.
 
 Turn on the forces in the plane view: the blue arrows (the table's push) on each block add up to its weight, 20.38 N, and the red arrows (friction) point back along −x, 4.91 N on the held block and 5.09 N on each sliding one.
 
@@ -43,7 +43,7 @@ The evidence rows set Leonardo's 0.25 beside each of Pitenis's seven coefficient
 | Bubinga, sullied, on end, load doubled (slope) | 0.26 ± 0.01 | 1.00σ, agrees |
 | Maple on steel, pork tallow (Sathre and Gorman, through Hutchings) | 0.21, span 0.18 to 0.24 | 2.31σ, agrees |
 
-The first five ± are the standard deviation of the last ten readings, the spread of one reading; the standard error of each mean is smaller by √10, which would push the disagreements further. The two slopes' ± are printed without their kind (a fit's standard error, most likely): the flat sullied block's 3.00σ sits on the edge of agreement, and the verdict waits on how that ± was found. The span of the greased maple is read as a bound, σ = 0.03/√3.
+The first five ± are the standard deviation of the last ten readings, the spread of one reading; the standard error of each mean is smaller by √10, which would push the disagreements further. The two slopes' ± are printed without their kind (a fit's standard error, most likely): the flat sullied block's (0.28 − 0.25)/0.01 is 3 exactly, on the edge of agreement. The verdict does not hang on rounding or on the step: the prediction is the exact quarter and both figures are the dataset's, so no run enters, and the outward-rounded ratio spans 3, so some value it allows lies within 3σ and A0.40 reads agreement. It does hang on how that ± was found: as a fit's standard error it holds; were the true σ any smaller, the row would move into tension. The span of the greased maple is read as a bound, σ = 0.03/√3.
 
 The quarter is no law for wood: clean wood rubs at 0.4 to 0.7. It agrees with wood rough and smeared by hands and with wood greased with tallow, the state of the wooden axles and bearings Leonardo studied beside his blocks. Hutchings concludes from this that Leonardo's surfaces were most likely greased, as Amontons's were in 1699 when he found about a third. Leonardo's other two rules stand in every row Pitenis measured: the doubled load doubled the hanging mass, and the flat and on-end blocks of Padauk, 420 and 150 cm², gave 0.72 and 0.68 ± 0.04, 0.7σ apart.
 

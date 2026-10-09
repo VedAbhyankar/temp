@@ -49,6 +49,7 @@ def test_leonardos_quarter_against_the_rebuilt_table():
     assert verdicts[0][1] == "disagrees" and verdicts[2][1] == "disagrees"  # clean padauk
     assert verdicts[3][1] == "in tension"  # sawdust between
     assert verdicts[4][1] == "agrees"  # rough, sullied by hand
+    assert verdicts[5][1] == "agrees"  # 3 sigma exactly: the edge, no run enters (A0.40)
     assert verdicts[-1][1] == "agrees"  # greased with tallow
 
 

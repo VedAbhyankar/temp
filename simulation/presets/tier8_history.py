@@ -93,8 +93,8 @@ def _euler_evidence(scene):
 def leonardos_quarter(scene):
     """Three 2.075 kg wooden blocks on a level table with Leonardo's quarter for both
     coefficients, each pulled along the table by a hanger's weight: 0.50 kg holds the flat
-    block, 0.60 kg drags it, and 0.60 kg drags the same block stood on end, a quarter of the
-    face, with the same acceleration."""
+    block, 0.60 kg drags it, and 0.60 kg drags the same block stood on end, on half the
+    length of face, with the same acceleration."""
     _ground(scene)
     table = scene.add_static_body(
         "Table",

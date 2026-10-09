@@ -563,12 +563,14 @@ ten readings with its standard deviation, are rows of `FRICTION` with that σ; t
 a ± printed without its kind, taken as standard.
 
 Set beside the quarter, clean sanded padauk at 0.72 ± 0.04 disagrees by 11.75σ, the same face on end at 0.68 ± 0.04 by
-10.75σ, the clean machined face at 0.43 ± 0.03 by 6.00σ; sawdust between the faces, 0.35 ± 0.03, is in tension at
-3.33σ. Rough bubinga smeared by hand, 0.25 ± 0.03, agrees at 0σ, and its slopes with the load doubled, 0.28 ± 0.01 and
-0.26 ± 0.01, agree at 3.00σ (the edge) and 1.00σ. Maple greased with tallow, a span of 0.18 to 0.24 read as a bound,
-agrees at 2.31σ. The quarter is no constant of wood: it is the friction of wood greased or soiled, the state of the
-axles and bearings Leonardo studied beside his blocks, and Hutchings reads it so. The other two rules hold in every row:
-the doubled load doubled the hanging mass, and the padauk's 420 and 150 cm² faces differ by 0.7σ.
+10.75σ, the clean machined face at 0.43 ± 0.03 by 6.00σ; sawdust between the faces, 0.35 ± 0.03, is in tension at 3.33σ.
+Rough bubinga smeared by hand, 0.25 ± 0.03, agrees at 0σ, and its slopes with the load doubled, 0.28 ± 0.01 and 0.26 ±
+0.01, agree at 3.00σ and 1.00σ; the first is 3 exactly, at the edge, a verdict no run or rounding moves (the quarter is
+exact, both figures are the data's, and the outward-rounded ratio spans 3) but one a smaller σ would turn to tension.
+Maple greased with tallow, a span of 0.18 to 0.24 read as a bound, agrees at 2.31σ. The quarter is no constant of wood:
+it is the friction of wood greased or soiled, the state of the axles and bearings Leonardo studied beside his blocks,
+and Hutchings reads it so. The other two rules hold in every row: the doubled load doubled the hanging mass, and the
+padauk's 420 and 150 cm² faces differ by 0.7σ.
 
 [Leonardo's quarter, on his table](preset:LEONARDOS_QUARTER) runs the rule. Three 2.075 kg blocks (Pitenis's sullied
 bubinga) on a table with the quarter for both coefficients, each pulled by a hanger's weight m |g|: 0.50 kg holds the
