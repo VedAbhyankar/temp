@@ -39,11 +39,21 @@ ASSUMPTIONS = (
         "G is a measured constant",
         "Newton's constant is CODATA 2018's 6.67430e-11 m^3 kg^-1 s^-2, its range three of "
         "CODATA's standard uncertainties, the convention for a measurement (A0.40), and so for "
-        "the planets' G M; the range is carried into every gravitational force and energy.",
-        ["engine.tier5_gravitation.units"],
+        "the planets' G M; the range is carried into every gravitational force and energy. "
+        "It is the same at every moment. A scene's universe may bend that (A0.43): G is then "
+        "G0 exp(λ t), λ = Ġ / G within -1 and 1 per second, taken at each step's middle; a "
+        "planet's measured G M and a catalogue system's refuse the bend.",
+        [
+            "engine.tier5_gravitation.units",
+            "engine.tier5_gravitation.fields.checked_rate",
+            "engine.tier5_gravitation.fields.Gravitation.at",
+        ],
         [
             f"{_TESTS}test_gravitation_is_g_m1_m2_over_r_squared_equal_and_opposite_along_the_line"
-            "_between"
+            "_between",
+            "tests/test_universes_batch2.py::test_a_growing_g_shrinks_an_orbit_as_1_over_g_keeping"
+            "_angular_momentum_not_energy",
+            "tests/test_universes_batch2.py::test_g_bends_only_within_its_range_and_refuses_a_planet",
         ],
     ),
     Assumption(
