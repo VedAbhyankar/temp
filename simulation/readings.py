@@ -1805,9 +1805,9 @@ def pair_restitution_rows(scene):
 
 def constraint_settings(scene):
     """Tier 8's settings as plain data, for the sandbox's controls (A8.6, A8.7, A8.15, A8.16,
-    A8.20): the solver, its memory and passes, the position correction with its fraction and
-    slop, each body's surface, each pair of surfaces' coefficients (with where each came from),
-    each joint."""
+    A8.20, A8.22): the solver, its memory, passes and error frame, the position correction with
+    its fraction and slop, each body's surface, each pair of surfaces' coefficients (with where
+    each came from), each joint."""
     kind, fraction, slop = scene.position_correction
 
     def names(object_id):
@@ -1831,6 +1831,7 @@ def constraint_settings(scene):
     known = {s for s in surfaces.values() if s} | {s for row in table for s in row["surfaces"]}
     return {
         "solver": scene.solver,
+        "error_frame": scene.error_frame(),
         "warm_starting": scene.warm_starting,
         "iterations": scene.iterations,
         "correction": kind,
