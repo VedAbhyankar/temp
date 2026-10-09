@@ -65,6 +65,7 @@ class Refresh:
         self.assumptions_panel.mark_bent(universe)
         self._warn_laws(snapshot)
         self._flag_broken_laws(snapshot)
+        self._flag_untrusted_estimate(snapshot)
         self.watches_panel.refresh(watch_rows, snapshot["objects"], axes)
         self.readings_panel.refresh(snapshot)
         self._show_relative(snapshot)
