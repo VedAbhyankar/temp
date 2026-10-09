@@ -17,7 +17,6 @@ from engine.tier0_kinematics_scalar.quantity import (
     METRE_PER_SECOND,
     SECOND,
     DimensionError,
-    IndeterminateError,
     Quantity,
     agrees,
     decimal,
@@ -178,8 +177,12 @@ def test_the_line_of_centres_holds_every_direction_its_places_allow():
                 assert got.lower - 1e-12 <= want <= got.upper + 1e-12
 
 
-def test_centres_that_may_coincide_have_no_line_between_them():
-    # A4.5: a collision acts along the line of centres, which needs the centres surely apart.
+def test_centres_that_may_coincide_leave_the_line_any_direction_and_the_run_goes_on():
+    # A4.5: where the centres may coincide, the line of centres may point anywhere.
     blurred = Vector2(Quantity(0.0, METRE, 1e-3), Quantity(1e-4, METRE, 1e-3))
-    with pytest.raises(IndeterminateError):
-        collisions.line_of_centres(blurred, at("0"))
+    normal = collisions.line_of_centres(blurred, at("0"))
+    assert all(c.lower <= -1.0 and c.upper >= 1.0 for c in normal)
+    after, _ = collisions.elastic(
+        decimal("1", KILOGRAM), blurred, moving("-1"), decimal("1", KILOGRAM), at("0"), moving("0")
+    )
+    assert after[0].lower <= -1.0 <= after[0].upper and after[0].radius >= 1.0

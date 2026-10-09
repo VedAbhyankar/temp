@@ -81,13 +81,15 @@ ASSUMPTIONS = (
         "along the line through their centres, the only direction two points have; touching "
         "bodies that are parting do not collide, and nothing spins. The line has a direction "
         "only where the centres are surely apart: its unit normal is made once, its range "
-        "every direction the places' ranges allow, and centres that may coincide are refused.",
+        "every direction the places' ranges allow. Where the centres may coincide the line may "
+        "point anywhere: each component of n is 0 ± 1, and the run goes on, the width of the "
+        "velocities after showing it.",
         [f"{_COLLISIONS}.closing", f"{_COLLISIONS}.line_of_centres", f"{_COLLISIONS}.elastic"],
         [
             f"{_TESTS}test_equal_masses_meeting_off_centre_in_a_plane_leave_at_right_angles",
             f"{_TESTS}test_the_line_of_centres_counts_the_ranges_of_the_places_once",
             f"{_TESTS}test_the_line_of_centres_holds_every_direction_its_places_allow",
-            f"{_TESTS}test_centres_that_may_coincide_have_no_line_between_them",
+            f"{_TESTS}test_centres_that_may_coincide_leave_the_line_any_direction_and_the_run_goes_on",
             f"{_TESTS}test_bodies_touch_when_their_centres_are_nearer_than_their_radii_and_collide"
             "_when_closing",
         ],

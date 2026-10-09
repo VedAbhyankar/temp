@@ -14,7 +14,6 @@ Derivation: docs/tier_notes/tier4.md, "When two bodies collide" and the two sect
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
     METRE,
-    IndeterminateError,
     METRE_PER_SECOND,
     Quantity,
     require,
@@ -81,21 +80,23 @@ def line_of_centres(x1, x2):
 
     since 1 - cos θ = 1 - 1/√(1 + tan² θ) <= tan² θ / 2 and |d| >= |d0| - R. A reach along
     the line enters only through |d0| - R; the bound's arithmetic is the quantities', each
-    step rounded outward (A0.8). Derivation: docs/tier_notes/tier4.md, re-opening 4.
+    step rounded outward (A0.8). Where |d0| - R may be zero or less the centres may
+    coincide, and n may be any unit vector: each component 0 ± 1, and the run goes on.
+    Derivation: docs/tier_notes/tier4.md, re-opening 4.
     """
     _positions(x1, x2)
     d = x1 - x2
     centre = d.nominal()
     size = centre.magnitude()
+    if size.lower <= 0.0:  # A4.5: the centres may coincide, and the line may point anywhere
+        return _any_direction(d.axes)
     n0 = centre * (1 / size)
     reaches = [Quantity(c.radius, METRE) for c in d]
     sizes = [abs(c) for c in n0]
     along = _sum(a * r for a, r in zip(sizes, reaches))  # R
     room = size - along  # |d0| - R
-    if room.lower <= 0.0:  # A4.5: centres that may coincide have no line between them
-        raise IndeterminateError(
-            f"the centres {x1} and {x2} may coincide: no line of centres to collide along (A4.5)"
-        )
+    if room.lower <= 0.0:  # A4.5: the centres may coincide, and the line may point anywhere
+        return _any_direction(d.axes)
     across = Vector(
         *(
             (1 - sizes[j] * sizes[j]) * reaches[j]
@@ -153,6 +154,15 @@ def _weighed(m2, reaction):
     if reaction.value == 1.0 and reaction.radius == 0.0:
         return m2
     return m2 * reaction
+
+
+def _any_direction(axes):
+    """Every unit vector's components lie within -1 and 1: each component 0 ± 1 (A4.5).
+
+    It is the line of centres where the centres may coincide. The run goes on, and the
+    width of the velocities after the collision shows that the line was not known.
+    """
+    return Vector(*(Quantity(0.0, DIMENSIONLESS, 1.0) for _ in range(axes)))
 
 
 def _sum(terms):
