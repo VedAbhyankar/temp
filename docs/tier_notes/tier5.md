@@ -219,6 +219,122 @@ Three orbits at 400 steps each take the first order to 0.076 m along the track a
 
 The truncation, estimated. On y after one orbit at 200 steps, the table declares 0.020669 m, and the nominal run is 0.020663 m from the circle; at 100 steps it declares 0.08265 m of a 0.08256 m miss. The two-run estimate gave 0.020661 m and 0.08253 m, 4 parts in 10⁴ short at 100 steps, and with every input exact the circle lay outside the range at both (re-opening 12). The table's own estimate, a − T₂, is short by the O(h⁶) term alone, and its margin, the h⁴ term, covers that. With every input exact the range now holds the circle at every step at 100 and at 200 steps, for each integrator (`tests/test_tier5_world_error.py`). A proven truncation, each step's local error bounded over the box by its Taylor remainder, is the open step.
 
+### Phase space: a step as a map of the plane
+
+An integrator is a rule for one body's next state, and it is also a rule for every state at once. Drawn that way, a step is a map of a plane onto itself, and the difference between forward Euler and the leapfrog becomes a difference of shapes. The scene for it is a glider of m = 1 kg on a level air track, seen from above, tied to the origin by a spring of k = 100 N/m and zero rest length, so that the force along the track is F(x) = −k x and ω = √(k/m) = 10 rad/s; the Earth's pull is across the plane and the track's push balances it. The glider starts at x = 0.1 m at rest.
+
+#### The phase plane
+
+A state of the glider is a place x along the track and a momentum p = m v along it: a point (x, p) of a plane, the phase plane. Across it x is in metres, up it p is in kg m/s, and an area in it is in m · kg m/s = kg m²/s = J s, the unit of an action. The exact motion moves the point along a curve of constant energy,
+
+  E = p² / 2m + ½ k x²,
+
+an ellipse with semi-axes √(2E/k) along x and √(2 m E) along p. Its area is π √(2E/k) √(2 m E) = 2π E √(m/k) = 2π E / ω. The energy of an oscillator is the area its orbit encloses times ω / 2π: a map that changes areas changes this energy with them. The glider's E = ½ k (0.1 m)² = 0.5 J, and its orbit encloses 2π × 0.5 / 10 = 0.31416 J s.
+
+A step of size h maps every point (x, p) to (x′, p′). To see the map whole, take a patch of starting states, the square of x from 0.08 to 0.12 m and p from −0.2 to 0.2 kg m/s, area 0.04 × 0.4 = 0.016 J s, and carry every point of it. The sandbox does this beside the scene (`Scene.show_phase_patch`, Show › Phase-space patch, A5.44): the square's edge sampled at 40 points a side, each carried by the map stage by stage, and the area of the polygon they make read at every stage by the shoelace formula, A = ½ |Σᵢ (xᵢ pᵢ₊₁ − xᵢ₊₁ pᵢ)|. The patch's step is h = 0.025 s, h ω = 0.25, forty times the scene's own step, so that one step's shape can be seen; the glider itself is stepped by velocity Verlet every millisecond.
+
+![The leapfrog's patch beside the glider, in the sandbox](../guide/phase_patch/leapfrog_sandbox.png)
+
+#### A kick is a vertical shear
+
+A kick of weight c changes the momentum by the force times c h, and leaves the place alone:
+
+  K(c): x′ = x, p′ = p + c h F(x).
+
+Every point on a vertical line x = x₀ moves up or down by the same amount c h F(x₀). The line slides along itself: a shear. Take the square of width a and height b with its lower left corner at (x₀, p₀), and F = −k x. Its corners go to
+
+  (x₀, p₀ − c h k x₀), (x₀ + a, p₀ − c h k (x₀ + a)), (x₀ + a, p₀ + b − c h k (x₀ + a)), (x₀, p₀ + b − c h k x₀).
+
+The two vertical sides keep their length b and stay a apart, while the top and bottom tilt by the slope −c h k. A parallelogram's area is its base times its height: base b along the vertical, height a across it, area a b, the square's. A linear force is not needed. For any F, each vertical slice of any region, the set of its points with x = x₀, slides along itself by c h F(x₀) and keeps its length L(x₀). The region's area is ∫ L(x) dx, slice by slice (Cavalieri's principle), and no L(x) changes, so neither does the area.
+
+The same fact in the calculus is the Jacobian. The map's matrix of first derivatives is
+
+  J_K = ∂(x′, p′)/∂(x, p) = [[∂x′/∂x, ∂x′/∂p], [∂p′/∂x, ∂p′/∂p]] = [[1, 0], [c h F′(x), 1]],
+
+and its determinant is 1 · 1 − 0 · c h F′(x) = 1. The change of variables in a double integral says that the image of a region R has area ∬_R |det J| dx dp. With det J = 1 at every point, the image's area is ∬_R dx dp, the area of R. "The Jacobian determinant is 1" means exactly this: the map moves every region to one of the same area.
+
+#### A drift is a horizontal shear
+
+A drift of weight c moves the place by the velocity times c h, and leaves the momentum alone:
+
+  D(c): x′ = x + c h p / m, p′ = p,  J_D = [[1, c h / m], [0, 1]], det J_D = 1.
+
+Every horizontal line p = p₀ slides sideways along itself by c h p₀ / m. The square's horizontal sides keep their length a and stay b apart: area a b again.
+
+#### A product of shears keeps area
+
+Two maps one after the other have as Jacobian the product of their Jacobians (the chain rule), and the determinant of a product is the product of the determinants. A step made of shears has det = 1 · 1 · 1 = 1, whatever the force.
+
+Symplectic Euler is K(1), then D(1). With F = −k x and θ = h ω,
+
+  M_SE = J_D J_K = [[1, h/m], [0, 1]] [[1, 0], [−h k, 1]] = [[1 − θ², h/m], [−h k, 1]],
+
+and det M_SE = (1 − θ²) · 1 − (h/m)(−h k) = 1 − θ² + θ² = 1.
+
+Velocity Verlet is K(½), then D(1), then K(½): the leapfrog, K(½) D K(½) in the order read from the left. Written out, p₁/₂ = p + ½ h F(x), x′ = x + h p₁/₂ / m, p′ = p₁/₂ + ½ h F(x′). The first two lines give x′ = x + h v + ½ h² a with v = p/m and a = F(x)/m, and the third gives v′ = v + ½ h (a + a′): the World's velocity Verlet line for line (A5.5). With F = −k x, multiplying the three matrices,
+
+  M_V = [[1, 0], [−½ h k, 1]] [[1, h/m], [0, 1]] [[1, 0], [−½ h k, 1]] = [[1 − θ²/2, h/m], [−h k (1 − θ²/4), 1 − θ²/2]],
+
+the middle and right product first, [[1 − θ²/2, h/m], [−½ h k, 1]], then the left one, whose second row is −½ h k (1 − θ²/2) − ½ h k = −h k (1 − θ²/4) and −½ θ² + 1. Its determinant is (1 − θ²/2)² + (h/m) h k (1 − θ²/4) = 1 − θ² + θ⁴/4 + θ² − θ⁴/4 = 1.
+
+![The leapfrog's first step, stage by stage: the square, the half kick, the drift, the half kick, each of area 0.016 J s](../guide/phase_patch/leapfrog_step_1.png)
+
+[The leapfrog: half kick, drift, half kick](preset:PHASE_PATCH_LEAPFROG) draws the three stages of each step in turn, each in its own colour, with each one's area beside it: 0.016 J s at every stage of every step. After 25 steps the patch has gone round the ellipse once, sheared and turned, and its area is the start's to 1.3 parts in 10¹⁵, the rounding of the shoelace sum. [Symplectic Euler: a kick, then a drift](preset:PHASE_PATCH_SYMPLECTIC_EULER) shows its two shears the same way.
+
+#### Forward Euler: two moves added
+
+Forward Euler makes both moves from the step's start: x′ = x + h p / m and p′ = p + h F(x). Its matrix for F = −k x is
+
+  M_E = [[1, h/m], [−h k, 1]],  det M_E = 1 · 1 − (h/m)(−h k) = 1 + θ².
+
+It is no product of shears. Beside M_SE it lacks the −θ² in its corner: it adds the drift's move and the kick's move made from the same point, M_E = I + (J_D − I) + (J_K − I), where symplectic Euler makes one after the other, and the cross term the sum leaves out is the area gained. At θ = 0.25 each step multiplies every area by 1.0625. The same factor multiplies the energy. With x′ and p′ as above,
+
+  p′² / m + k x′² = (p² − 2 h k x p + h² k² x²)/m + k (x² + 2 h x p / m + h² p² / m²) = (1 + h² k / m)(p² / m + k x²),
+
+the cross terms −2 h k x p / m and +2 h k x p / m cancelling, so E′ = (1 + θ²) E at every step from every state: the orbit's area and its energy grow together.
+
+![Forward Euler's first step: the drift alone and the kick alone, dashed, each of area 0.016 J s; the step, both moves added, 0.017 J s](../guide/phase_patch/euler_step_1.png)
+
+[Forward Euler swells phase space](preset:PHASE_PATCH_EULER) reads the patch's area against 1.0625ⁿ: 1.35408115387 after 5 steps beside 1.0625⁵ = 1.35408115387, and 4.5522223642 after 25 beside 1.0625²⁵ = 4.5522223642. The patch's centre, carried with it, ends with 2.2761 J, 4.5522 times its 0.5 J.
+
+![Forward Euler after 25 steps: the patch spirals outward and swells to 4.552 times its area](../guide/phase_patch/euler_25_steps.png)
+
+#### Why keeping area keeps the energy bounded
+
+A map that keeps area cannot carry the orbit's ellipse onto a larger one, since the larger one encloses more area: forward Euler's spiral is closed off. What the area-keeping map does keep is a nearby energy. For the leapfrog on the glider it is
+
+  H̃ = p² / 2m + ½ k x² (1 − θ²/4).
+
+Derivation, with m = 1 for brevity (p = v, k = ω²) and c = 1 − θ²/4: from M_V, x′ = (1 − θ²/2) x + h p and p′ = (1 − θ²/2) p − h k c x. Then
+
+  p′² = (1 − θ²/2)² p² − 2 (1 − θ²/2) h k c x p + h² k² c² x²,
+  k c x′² = k c (1 − θ²/2)² x² + 2 k c (1 − θ²/2) h x p + k c h² p².
+
+Their sum has no x p term. The p² coefficient is (1 − θ²/2)² + θ² c = 1 − θ² + θ⁴/4 + θ² − θ⁴/4 = 1, and the x² coefficient is k c [θ² c + (1 − θ²/2)²] = k c. So p′² + k c x′² = p² + k c x²: H̃ is kept exactly at every step. The true energy is H = H̃ + (θ²/8) k x², which lies between H̃ and H̃ / c, since ½ k x² ≤ H̃ / c. For the glider, H̃ = 0.5 × (1 − 0.015625) = 0.49219 J, and the energy stays between 0.49219 J and 0.5 J, within 1.6%, for any number of steps; the preset's patch centre reads 0.4929 J after 5 steps and 0.499998 J after 25. Symplectic Euler keeps its own nearby form, Ĩ = p² / 2m + ½ k x² − h k x p / 2m, by the same algebra. Writing u = x √(k/2) and w = p / √(2m), H = u² + w² and Ĩ = u² + w² − θ u w; since |u w| ≤ ½ (u² + w²), Ĩ lies between (1 − θ/2) H and (1 + θ/2) H, and H between Ĩ / (1 + θ/2) and Ĩ / (1 − θ/2). The glider's Ĩ is 0.5 J, and its energy under symplectic Euler stays between 0.4444 J and 0.5714 J for good: bounded, and eight times wider than the leapfrog's band at this step.
+
+For a force that is not linear the same holds to within an exponentially small error: a symplectic method of order r applied to a smooth Hamiltonian H keeps a modified Hamiltonian H̃ = H + O(h^r) to within O(e^(−c/h)) over times up to e^(c/h), so the energy error stays O(h^r) over exponentially long runs (Hairer, Lubich and Wanner, Geometric Numerical Integration, Theorem IX.8.1). With one degree of freedom, keeping area and being symplectic are the same condition; with more, symplectic is the stronger one, Φᵀ Ω Φ = Ω on every pair of coordinates, which Tier 10 checks (A10.7).
+
+[Curved shears: a stiffening spring](preset:PHASE_PATCH_STIFFENING_SPRING) adds 10⁴ N/m³ to the spring. The kicks then move each vertical line by an amount that depends on x through x³: the square's vertical edges bend into curves, and the area is still kept, slice by slice. The reading measures the polygon through 40 points an edge; its chords cut off the curved edges' bulges, so after 12 steps it reads 0.99988882 of the start's area with 40 points an edge and 0.99999305 with 160, sixteen times nearer 1, as a chord's shortfall falling with the square of the points.
+
+![The stiffening spring's patch after 12 steps under the leapfrog: curved edges, the same area](../guide/phase_patch/stiffening_12_steps.png)
+
+#### RK4: accurate in a step, and yet not area-keeping
+
+Classical Runge-Kutta of order 4 (Tier 10's `rk4`) takes four slopes and is no product of shears. For F = −k x its step is a polynomial in the matrix A = [[0, 1/m], [−k, 0]]: R = I + hA + (hA)²/2 + (hA)³/6 + (hA)⁴/24. Since (hA)² = −θ² I, the even powers are multiples of I and the odd ones multiples of hA: R = α I + β hA with α = 1 − θ²/2 + θ⁴/24 and β = 1 − θ²/6. Then det R = α² + β² θ², and
+
+  α² = 1 − θ² + θ⁴/3 − θ⁶/24 + θ⁸/576,  β² θ² = θ² − θ⁴/3 + θ⁶/36,
+
+so det R = 1 − θ⁶/72 + θ⁸/576. Forward Euler is the case α = β = 1, det = 1 + θ². The energy is multiplied by the same α² + β² θ², since R maps each ellipse of constant E onto another. At θ = 0.25 RK4's determinant is 0.99999663565: [RK4 shrinks phase space a little](preset:PHASE_PATCH_RK4) reads 0.999915895 of the start's area after 25 steps, beside 0.99999663565²⁵ = 0.999915895, and the centre's energy 0.499958 J. Invisible in a drawing, the loss is a drift with no bound: after 10⁵ steps the factor is 0.714, where the leapfrog's energy stays within 1.6% at the same step for any number of steps.
+
+| Map | det of one step, F = −k x | Derived at θ = 0.25 | Area after 25 steps, read |
+|---|---|---|---|
+| Forward Euler | 1 + θ² | 1.0625 | 4.5522223642 |
+| Symplectic Euler | 1 | 1 | 1, to 9 × 10⁻¹⁶ |
+| Velocity Verlet (leapfrog) | 1 | 1 | 1, to 1.3 × 10⁻¹⁵ |
+| RK4 | 1 − θ⁶/72 + θ⁸/576 | 0.99999663565 | 0.999915895 |
+
+The pictures are drawn by `tools/phase_patch_shots.py` from the sandbox, and the guide page [A step as a map of the plane](../guide/tier5_phase_space.html) works the same geometry with each line run.
+
 ### Kepler's laws, from Newton's
 
 For two bodies the motion has a closed form, and the presets check the simulation against it:

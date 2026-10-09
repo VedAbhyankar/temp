@@ -4,7 +4,7 @@ Symplectic Euler makes forward Euler's two moves one after the other: a kick, p 
 
 ### The calculator's answer
 
-The kick is the matrix [[1, 0], [−h k, 1]], a vertical shear: each line x = constant slides along itself by −h k x. The drift is [[1, h/m], [0, 1]], a horizontal shear. Each has determinant 1 · 1 − 0 = 1, and the determinant of a product is the product of the determinants, so the step keeps area exactly: the product is [[1 − h² ω², h/m], [−h k, 1]], determinant (1 − h² ω²) + h² ω² = 1. The energy is not kept, but it is bounded: the step keeps the quadratic form p² + m k x² − h k x p exactly (the modified energy), so the orbit is a slightly tilted ellipse that the run follows for good.
+The kick is the matrix [[1, 0], [−h k, 1]], a vertical shear: each line x = constant slides along itself by −h k x. The drift is [[1, h/m], [0, 1]], a horizontal shear. Each has determinant 1 · 1 − 0 = 1, and the determinant of a product is the product of the determinants, so the step keeps area exactly: the product is [[1 − h² ω², h/m], [−h k, 1]], determinant (1 − h² ω²) + h² ω² = 1. The energy changes within a band: the step keeps the quadratic form p²/2m + ½ k x² − h k x p/2m exactly (the modified energy), so the orbit is a tilted ellipse that the run follows for good, and the energy stays between 0.5/(1 + h ω/2) = 0.4444 J and 0.5/(1 − h ω/2) = 0.5714 J.
 
 ### In the scene
 
@@ -22,11 +22,11 @@ At t = 0.625 s, the area is the start's to 1 part in 10¹⁵, the rounding; the 
 
 ### What it shows
 
-Two shears in turn keep area where the same two moves added do not. The energy swings by a few per cent within a period and returns, as the satellite's did under the same integrator: an area-keeping map follows a nearby closed curve and cannot spiral.
+Two shears in turn keep area where the same two moves added do not. The energy swings within a period, between 0.4444 J and 0.5714 J, and returns, as the satellite's did under the same integrator: an area-keeping map follows a nearby closed curve, p²/2m + ½ k x² − h k x p/2m = 0.5 J, and cannot spiral.
 
 ### Try
 
-Choose *Forward Euler* in the view's chooser: the same two moves added, and the area grows by 1.0625 a step. Choose *Leapfrog*: the kick split in two halves round the drift, and the energy's swing falls from about 3% to under 1.6%.
+Choose *Forward Euler* in the view's chooser: the same two moves added, and the area grows by 1.0625 a step. Choose *Leapfrog*: the kick split in two halves round the drift, and the energy's band narrows from 0.4444 to 0.5714 J to 0.4922 to 0.5 J.
 
 ### Build it yourself
 

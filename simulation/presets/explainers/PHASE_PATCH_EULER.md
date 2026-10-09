@@ -22,7 +22,7 @@ At t = 0.625 s, twenty-five steps, 4.5522223642 of the start's, beside 1.0625²�
 
 ### What it shows
 
-A map whose Jacobian determinant exceeds 1 swells every region of phase space by that factor at every step, and an oscillator's energy, the area its orbit encloses divided by 2π/ω, swells with it. Forward Euler is no composition of shears: it adds the two shears' moves instead of making one after the other, and the term h² k/m that the order leaves out is the area gained.
+A map whose Jacobian determinant exceeds 1 swells every region of phase space by that factor at every step, and an oscillator's energy, the area its orbit encloses divided by 2π/ω, swells with it. Forward Euler is no composition of shears: it adds the two shears' moves, where symplectic Euler makes one after the other, and the term h² k/m that the order leaves out is the area gained.
 
 ### Try
 

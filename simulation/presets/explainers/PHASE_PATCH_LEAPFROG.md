@@ -26,7 +26,7 @@ A Jacobian determinant of 1 is a statement about areas: the step moves every reg
 
 ### Try
 
-Choose *RK4* in the view's chooser: fourth order, more accurate in a step, and yet the area shrinks a little every step. Choose *Symplectic Euler*: area kept as well, with an energy swing about twice as wide.
+Choose *RK4* in the view's chooser: fourth order, more accurate in a step, and yet the area shrinks a little every step. Choose *Symplectic Euler*: area kept as well, with the energy between 0.4444 J and 0.5714 J, a band eight times wider.
 
 ### Build it yourself
 

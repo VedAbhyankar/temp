@@ -4,7 +4,7 @@ Classical Runge-Kutta of order 4 is far more accurate in one step than the leapf
 
 ### The calculator's answer
 
-For F = −k x, RK4's step is the polynomial R(hA) = I + hA + (hA)²/2 + (hA)³/6 + (hA)⁴/24 of the matrix A = [[0, 1/m], [−k, 0]], and (hA)² = −θ² I. So R = α I + β hA with α = 1 − θ²/2 + θ⁴/24 and β = 1 − θ²/6, and det R = α² + β² θ² = 1 − θ⁶/72 + θ⁸/576. At θ = 0.25 that is 0.99999663565 a step; after 25 steps 0.99991589. The energy is multiplied by the same factor each step, so it decays slowly and never returns.
+For F = −k x, RK4's step is the polynomial R(hA) = I + hA + (hA)²/2 + (hA)³/6 + (hA)⁴/24 of the matrix A = [[0, 1/m], [−k, 0]], and (hA)² = −θ² I. So R = α I + β hA with α = 1 − θ²/2 + θ⁴/24 and β = 1 − θ²/6, and det R = α² + β² θ² = 1 − θ⁶/72 + θ⁸/576. At θ = 0.25 that is 0.99999663565 a step; after 25 steps 0.99991589. The energy is multiplied by the same factor each step, so it decays slowly, step after step, with no bound on the loss.
 
 ### In the scene
 
