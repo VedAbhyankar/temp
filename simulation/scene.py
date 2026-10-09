@@ -88,7 +88,7 @@ from engine.tier4_momentum import momentum as momenta
 from engine.tier5_gravitation import gravity
 from engine.tier5_gravitation import fields as environment
 from engine.tier5_gravitation import integrators as stepping
-from engine.tier5_gravitation.units import GM, PLANETS, SIDEREAL_RATES, G
+from engine.tier5_gravitation.units import PLANETS, SIDEREAL_RATES
 from engine.tier1_vectors.metric import EUCLIDEAN, METRICS
 from engine.tier6_rotation import closed_form as turning
 from engine.tier6_rotation.body import RigidBody
@@ -240,7 +240,7 @@ class SceneObject:
 
     __slots__ = (
         "id", "name", "color", "particle", "start", "phases", "mass", "forces", "start_forces",
-        "radius", "shape", "torques", "start_torques", "spins", "start_spin", "static", "gm",
+        "radius", "shape", "torques", "start_torques", "spins", "start_spin", "static",
     )  # fmt: skip
 
     def __init__(self, object_id, name, color, particle, start, phases, mass=None):
@@ -251,7 +251,6 @@ class SceneObject:
         self.shape = None  # a rigid body's shape (Tier 6), or None: no orientation
         self.torques, self.start_torques, self.spins, self.start_spin = {}, {}, [], None
         self.static = False  # a static body (Tier 7): its particle a StaticBody
-        self.gm = None  # its G M where its pull is given by it, else None: G m (A5.43)
 
     def __repr__(self):
         return f"SceneObject({self.id!r}, {self.name!r})"
@@ -412,15 +411,14 @@ class Occurrence:
 class Reading:
     """A body at the scene's present moment: the simulation's x, v, a (for a
     body with a mass, the acceleration its forces give now) and the
-    calculator's x, v; its mass, or None; and its G M where its pull is given by it, or
-    None (A5.43)."""
+    calculator's x, v; and its mass, or None."""
 
-    __slots__ = ("x", "v", "a", "calculator_x", "calculator_v", "mass", "gm")
+    __slots__ = ("x", "v", "a", "calculator_x", "calculator_v", "mass")
 
-    def __init__(self, x, v, a, calculator_x, calculator_v, mass=None, gm=None):
+    def __init__(self, x, v, a, calculator_x, calculator_v, mass=None):
         self.x, self.v, self.a = x, v, a
         self.calculator_x, self.calculator_v = calculator_x, calculator_v
-        self.mass, self.gm = mass, gm
+        self.mass = mass
 
 
 class Trace:
@@ -820,22 +818,12 @@ class Scene(
         logger.info("add_object: %s %r x=%s v=%s a=%s", object_id, name, x, v, a)
         return obj
 
-    def add_body(self, name, x, v, mass=None, color=None, radius=None, gm=None):
+    def add_body(self, name, x, v, mass, color=None, radius=None):
         """A new body with a mass (Tier 2): at position x, moving at v, moved by
         the forces set on it and by the scene's field. Only in two or three
-        axes (A2.17). A radius, a length, lets it collide (Tier 4, A4.8).
-
-        A body is given by its mass, or by its gravitational parameter gm, G M in m^3/s^2,
-        where that is what is measured, as for the Sun, the planets and the Moon (A5.43). Its
-        pull is then G M itself, carrying G M's range alone; its mass, for its inertia, is
-        G M / G, with G's range."""
+        axes (A2.17). A radius, a length, lets it collide (Tier 4, A4.8)."""
         if self._axes == 1:  # A2.17
             raise ValueError("a body with a mass needs a scene of two or three axes")
-        if (mass is None) == (gm is None):  # A5.43: a mass or a G M, one of the two
-            raise ValueError("a body is given by its mass or by its G M, one of the two (A5.43)")
-        if gm is not None:
-            require(gm, GM, "a body's G M")  # A5.43: G M in m^3/s^2
-            mass = gm / G  # A5.43: the inertia's mass, G's range in it; the pull keeps G M
         particle = MassiveParticle(x=x, v=v, mass=mass, signs=self.rule("A2.2"))  # A2.2
         self._checked(particle.x, METRE, "a position x")
         object_id = f"obj{self._next_id}"
@@ -844,7 +832,6 @@ class Scene(
             color = DEFAULT_COLOR_PALETTE[self._next_color % len(DEFAULT_COLOR_PALETTE)]
             self._next_color += 1
         obj = SceneObject(object_id, name, color, particle, (x, v, None), [], particle.mass)
-        obj.gm = gm  # A5.43: the pull's G M, or None for G m
         obj.radius = None if radius is None else self._checked_radius(radius)
         for name in self._fields:  # A5.15: a new body is registered to every field
             self._members[name].add(object_id)
@@ -1132,20 +1119,6 @@ class Scene(
         self._constraints.iterations = count
         logger.info("set_iterations: %s", count)
 
-    def set_error_frame(self, kind):
-        """A8.22: how an island of bodies held at their centres by distance joints carries its
-        error: "lohner", in a frame turned by a QR factorisation each step, the default; or
-        "axes", a box per axis, which wraps a turning error. Chosen before a run."""
-        if kind not in holding.FRAMES:  # A8.22
-            raise ValueError(f"an error frame is one of {holding.FRAMES}, not {kind!r}")
-        if not self._at_start():
-            raise ValueError("an error frame is chosen before a run (A8.22)")
-        self._constraints.frame = kind
-
-    def error_frame(self):
-        """ "lohner" or "axes": how a joint island's error is carried (A8.22)."""
-        return self._constraints.frame
-
     @property
     def position_correction(self):
         """(kind, fraction, slop): how bodies are moved back onto their constraints (A8.7)."""
@@ -1201,8 +1174,7 @@ class Scene(
         if not self._at_start():
             raise ValueError("friction is chosen before a run (A8.16)")
         self._tier8("friction")
-        self._constraints.surfaces.set_friction(first, second, static, kinetic,
-                                                self.rule("A8.3"))  # A8.3, as bent  # fmt: skip
+        self._constraints.surfaces.set_friction(first, second, static, kinetic)
         logger.info("set_friction: %r %r %s %s", first, second, static, kinetic)
 
     def friction_of(self, first, second):
@@ -1328,14 +1300,11 @@ class Scene(
             return last.x0
         return last.position(self._time)
 
-    def continue_after_constraint(self, obj, unforeseen=None):
+    def continue_after_constraint(self, obj):
         """A8.19: a body a persistent constraint moved, whose closed form the scene does not know,
         begins a new stretch from the velocity and spin the solve set; the change is motion, so
-        its watches go on (A0.36). unforeseen: what the last stretch left out of the place, the
-        constraint's impulse beyond the force it held, widening where the new one begins."""
+        its watches go on (A0.36)."""
         x0 = self._held_from(obj)
-        if unforeseen is not None:  # A8.19: the constraint's force changed within the step
-            x0 = x0.widened_by(unforeseen)
         self._begin_phase(obj, edited="contact")
         obj.phases[-1].x0 = x0
         obj.phases[-1].cause = "constraint"
@@ -1425,7 +1394,6 @@ class Scene(
             obj.particle = RigidBody(old.x, old.v, mass, obj.shape, old.orientation, old.omega)
             obj.spins = [self._spin(obj, *obj.start_spin, "start")]
         obj.mass = obj.particle.mass
-        obj.gm = None  # A5.43: a mass set by hand is what is given; its pull is G m
         self._world = None
         self._restart(obj)
         self._refresh_watches(object_id, teleported=False)
@@ -1766,18 +1734,8 @@ class Scene(
         for name, found in self._fields.items():
             if not found.uniform:
                 members = {index[i] for i in self._members[name] if i in index}
-                made.add(name, self._by_gm(found, bodies, members), members, self._on[name])
+                made.add(name, found, members, self._on[name])
         return made
-
-    @staticmethod
-    def _by_gm(found, bodies, members):
-        """Gravitation with each member's pull its G M where the body is given by it (A5.43).
-
-        The environment hands a field its members' masses in the order of their places in
-        `bodies`, and the G M's follow the same order."""
-        if found.kind != "gravitation":
-            return found
-        return found.by_gm([bodies[k].gm for k in sorted(members)])  # A5.43
 
     def _law(self):
         """What moves the bodies with a mass, as the engine's Law for the World (A5.8, A5.15).
@@ -1864,7 +1822,7 @@ class Scene(
         made = environment.Environment(self.metric)
         for name, found in self._fields.items():
             members = {index[i] for i in self._members[name] if i in index}
-            made.add(name, self._by_gm(found, bodies, members), members, self._on[name])
+            made.add(name, found, members, self._on[name])
         return made, bodies
 
     def potential_at(self, x):
@@ -2996,9 +2954,8 @@ class Scene(
             if other is not obj and self._acts_on("gravitation", other):
                 try:
                     found[other.id] = field.pair_force(
-                        obj.mass, here, other.mass, other.particle.x.nominal(), self.metric,
-                        other.gm,
-                    )  # A5.43: the other's G M where given
+                        obj.mass, here, other.mass, other.particle.x.nominal(), self.metric
+                    )
                 except IndeterminateError:  # A5.17: no force where the law has no slope
                     continue
         return found
@@ -3017,9 +2974,8 @@ class Scene(
             if other is not obj and self._acts_on("gravitation", other):
                 try:
                     field.pair_force(
-                        obj.mass, here, other.mass, other.particle.x.nominal(), self.metric,
-                        other.gm,
-                    )  # A5.43: the other's G M where given
+                        obj.mass, here, other.mass, other.particle.x.nominal(), self.metric
+                    )
                 except IndeterminateError as reason:
                     found[other.id] = str(reason)
         return found
@@ -3249,7 +3205,6 @@ class Scene(
         obj = self._objects[object_id]
         setattr(obj.particle, name, value)
         self._contacts.forget(object_id)  # A7.16: moved by hand, no longer known apart
-        self._constraints.forget(object_id)  # A8.8: its error is no longer the solve's
         self._oscillation.restart(self)  # A9.17: the springs' estimate begins again
         self._charges.changed()  # A11.15: Boris begins again from the edited state
         if self._at_start():
@@ -4003,7 +3958,6 @@ class Scene(
             self._acceleration(obj),
             *calculated,  # A5.9: none under gravitation
             mass=obj.mass,
-            gm=obj.gm,
         )
 
     def trace(self, object_id):

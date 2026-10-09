@@ -16,9 +16,8 @@ Up to Tier 5 every body was a point: it had a place and a velocity, and no way t
 6. A frame that turns: [A ball across a merry-go-round](preset:BALL_ACROSS_A_MERRY_GO_ROUND)
 7. The turning Earth: [Foucault's pendulum on the turning Earth](preset:FOUCAULT_PENDULUM_AT_BLUMENAU)
 8. The turning Earth at Paris: [Foucault's 11 m pendulum at the Paris Observatory](preset:FOUCAULT_PENDULUM_AT_THE_OBSERVATOIRE)
-9. Thought experiments: [A satellite turns itself](preset:REACTION_WHEEL), [A couple and a push](preset:COUPLE_AND_PUSH), [Where the mass is](preset:WHERE_THE_MASS_IS)
-10. Rigid bodies built by hand
-11. The limit: boxes that strike at a corner
+9. Rigid bodies built by hand
+10. The limit: boxes that strike at a corner
 
 ## 1. Turning with no torque: [A wheel keeps its spin](preset:SPINNING_WHEEL)
 
@@ -124,15 +123,7 @@ Uncount the forces. Untick `count the frame's forces`. At 0.5 s the bob's row re
 
 The model's limits. The 5 kg is borrowed, and the turning is the same for any mass. The frame turns in the plane, so only the vertical share Ω sin λ of the Earth's spin enters (A6.5). The wire's pull is its small-angle share, m g / L per metre, so the swing of 0.0091 rad (0.1 / 11) leaves the Airy precession of a finite swing, which grows with the amplitude, out. The floor turns as one rigid body and the pull acts at once (A5).
 
-## 9. Thought experiments: [A satellite turns itself](preset:REACTION_WHEEL), [A couple and a push](preset:COUPLE_AND_PUSH), [Where the mass is](preset:WHERE_THE_MASS_IS)
-
-[A satellite turns itself](preset:REACTION_WHEEL). Play it and select the Satellite. In 56 s its angle reaches −1.568 rad, 89.84°, while the Wheel inside it reaches 56 rad/s the other way. The Inspector reads their angular momenta, −28 and +28 kg m²/s; the system's reads zero within ± 8.1 × 10⁻¹² kg m²/s, and the Laws table angular momentum kept. Reset, end the satellite's torque, and play again: the system's angular momentum climbs to 28 kg m²/s, from a torque with no reaction. The run ends with the satellite still turning, at −0.056 rad/s: braking the wheel at the same torque turns it on, to 179.68° at 112 s, as the explainer reads.
-
-[A couple and a push](preset:COUPLE_AND_PUSH). Play it. The upper plank turns in place, 4.5 rad and 3 rad/s at 3 s, its centre at (0, 2) m throughout; the lower one slides up to (0, −0.5) m at 1 m/s and does not turn. The same two 1 N thrusters give a torque of 2 N m and no net force, or a net force of 2 N and no torque.
-
-[Where the mass is](preset:WHERE_THE_MASS_IS). Play it. At 2 s the 20 kg disc and the 2.5 kg dumbbell 2 m long both read 0.8 rad/s: their moments of inertia are both 2.5 kg m². The dumbbell 1 m long reads 3.2 rad/s, its I a quarter. All three read 2 kg m²/s of angular momentum, the torque times the time.
-
-## 10. Rigid bodies built by hand
+## 9. Rigid bodies built by hand
 
 1. **File > New scene > A plane, 2 axes.** Rigid bodies turn in a plane; in a scene of three axes the Objects panel's **Shape** stays at *a point*.
 2. In the Objects panel type a mass of 4 kg, choose **Shape** *a disc* and type 0.5 into the size field, then press **Add body with mass**: a wheel at the origin. Add a box: mass 2, position (2, 0), shape *a box*, size 1.2 and height 0.2. Add a dumbbell: position (−2, 0), shape *a dumbbell*, size 1.
@@ -141,7 +132,7 @@ The model's limits. The 5 kg is borrowed, and the turning is the same for any ma
 
 Mid-run, press **End torque** for the wheel: it coasts at the spin it reached, and the readout's angular momentum stops growing. Every step here is a call in code: `add_rigid_body(..., shape=Disc(...))`, `set_torque(id, "motor", ...)`, `set_omega`, `set_orientation`.
 
-## 11. The limit: boxes that strike at a corner
+## 10. The limit: boxes that strike at a corner
 
 Drop a spinning box onto another and the outcome depends on where they touch: a blow through the centre moves a box, and a blow at a corner moves and spins it. Tier 6's bodies have shapes, but nothing finds where two shapes touch, and a rigid body with a radius still collides by Tier 4's rule, along the line of centres, without turning. `tests/test_tier6_spinning_boxes.py` records the limit: it asks for the point where the boxes touch and fails, as expected. Contact points and the impulses at them are Tier 7's.
 
