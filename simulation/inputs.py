@@ -257,7 +257,7 @@ def add_source(scene, kind, name, text):
     return scene.add_magnet(name, _vector(texts[:axes], METRE), moment)
 
 
-AIR_VISCOSITY_TEXT = "0.0000182"  # Pa s, air near 20 C (A9.27); it sets Re alone, not the force
+AIR_VISCOSITY_TEXT = "0.0000182"  # Pa s, air near 20 C (A9.27); it sets Re alone and leaves the force as it is
 
 
 def set_sphere_air_drag(scene, object_id, drag_coefficient, density, diameter):

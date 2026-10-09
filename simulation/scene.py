@@ -4052,6 +4052,11 @@ class Scene(
                     "no closed-form moment for a body on springs; a body alone on its line is "
                     "held to the oscillator's closed form at every step (A9.25)"
                 )
+            if any(i in self._oscillation.airs for i in occurrence.watch.object_ids):  # A9.28
+                occurrence.reason = (
+                    "no closed-form moment is checked here for a body under air drag; its fall "
+                    "from rest is set beside v_t tanh(s) in air_drag_reading (A9.28)"
+                )
         logger.info(
             "%s #%d noticed at t = %s; window %s; calculator %s; validated %s%s",
             occurrence.watch, occurrence.number, occurrence.noticed, occurrence.window,
