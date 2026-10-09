@@ -1,0 +1,104 @@
+<title>A Racket Flips Over Its Middle Axis</title>
+<style>
+{{style}}
+</style>
+
+<div class="page">
+<header class="masthead">
+  <p class="kicker">Physics engine · Tier 6 · Euler's equations, Poinsot's polhodes and the middle axis</p>
+  <h1>A Racket Flips Over Its Middle Axis</h1>
+  <p class="lede">Spun about the axis across its strings, a tennis racket comes down with its face turned away, though nothing pushes on it in the air. Euler's equations and two kept quantities, the angular momentum and the energy, fix the path the spin takes in the racket's own axes. This page reads that path the way Poinsot drew it in 1834, and works out the period and the growth rate the racket's preset uses.</p>
+  <p class="muted" style="max-width: 62ch">The code is cut from the engine's files as the page is built, with its line numbers. Every <code>&gt;&gt;&gt;</code> line was run by the engine at that moment, and what follows it is what the engine printed. <a href="index.html">Every guide</a> · <a href="correctness.html">Dimensions and error ranges</a>.</p>
+</header>
+
+<nav class="contents" aria-label="Contents">
+  <p>Contents</p>
+  <ol>
+    <li><a href="#euler"><span>1</span>Euler's equations for a free body</a></li>
+    <li><a href="#poinsot"><span>2</span>Poinsot's construction</a></li>
+    <li><a href="#separatrix"><span>3</span>The separatrix, and a period without bound</a></li>
+    <li><a href="#flip"><span>4</span>The racket's flip, and its growth rate</a></li>
+    <li><a href="#sources"><span>5</span>Assumptions and sources</a></li>
+  </ol>
+</nav>
+
+<main>
+<section id="euler">
+  <h2><span class="sec">§1</span>Euler's equations for a free body</h2>
+  <p>A body's angular momentum about its centre is <var>L</var> = <var>I</var> <var>ω</var>. The inertia tensor <var>I</var> takes the spin to the angular momentum. In the body's own axes it is diagonal, with the principal moments <var>I</var><sub>1</sub>, <var>I</var><sub>2</sub> and <var>I</var><sub>3</sub> on its diagonal <a class="aid" href="correctness.html#assumption-A6.15">A6.15</a>. A solid ellipsoid of mass <var>m</var> and semi-axes <var>a</var>, <var>b</var> and <var>c</var> along those axes has</p>
+  <p class="formula"><var>I</var><sub>1</sub> = <var>m</var> (<var>b</var>² + <var>c</var>²)/5, <var>I</var><sub>2</sub> = <var>m</var> (<var>c</var>² + <var>a</var>²)/5, <var>I</var><sub>3</sub> = <var>m</var> (<var>a</var>² + <var>b</var>²)/5</p>
+  {{code:engine/tier6_rotation/space.py:Ellipsoid.moments}}
+  <p>With no torque, the spin's rate in the body's axes follows Euler's equations, <var>I</var> <var>ω̇</var> = −<var>ω</var> × (<var>I</var> <var>ω</var>). Two quantities are kept: the angular momentum in space, and the energy <var>E</var> = ½ <var>ω</var> · <var>I</var> <var>ω</var> <a class="aid" href="correctness.html#assumption-A6.16">A6.16</a>.</p>
+  {{code:engine/tier6_rotation/space.py:euler_rates}}
+  <p>The racket of the preset is a solid ellipsoid of 0.3 kg with semi-axes 0.34 m along the handle, 0.14 m across the strings and 0.012 m through the face. Its moments follow from the function above:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> from engine.tier0_kinematics_scalar.quantity import *
+>>> from engine.tier1_vectors.vector import Vector3
+>>> from engine.tier2_dynamics.units import KILOGRAM
+>>> from engine.tier6_rotation import closed_form_space
+>>> from engine.tier6_rotation.space import Ellipsoid, InertiaTensor
+>>> from engine.tier6_rotation.units import KILOGRAM_METRE_SQUARED, RADIAN_PER_SECOND
+>>> racket = Ellipsoid(decimal("0.34", METRE), decimal("0.14", METRE), decimal("0.012", METRE))
+>>> racket.moments(decimal("0.3", KILOGRAM))
+>>> tensor = InertiaTensor(racket.moments(decimal("0.3", KILOGRAM)))
+>>> tensor.moments
+{{/session}}</code></pre></div></div>
+  <p class="note">The handle's axis has the least moment, the axis across the strings the middle one, and the axis through the face the greatest. The three differ, so the three axes do not play the same part in the turning.</p>
+</section>
+
+<section id="poinsot">
+  <h2><span class="sec">§2</span>Poinsot's construction</h2>
+  <p>Seen from the body, the tip of <var>L</var> is held on two surfaces at once. One is the sphere of constant size, <var>L</var><sub>1</sub>² + <var>L</var><sub>2</sub>² + <var>L</var><sub>3</sub>² = <var>L</var>². The other is the ellipsoid of constant energy, <var>L</var><sub>1</sub>²/<var>I</var><sub>1</sub> + <var>L</var><sub>2</sub>²/<var>I</var><sub>2</sub> + <var>L</var><sub>3</sub>²/<var>I</var><sub>3</sub> = 2<var>E</var>. The tip runs along the curve where the two meet, the polhode. Poinsot read this construction to the Académie des sciences in 1834. It shows the shape of the motion without solving the equations.</p>
+  <p>Where the sphere cuts the ellipsoid decides the curve. With <var>L</var>²/(2<var>E</var>) between <var>I</var><sub>1</sub> and <var>I</var><sub>2</sub>, the polhode loops round the least axis. Between <var>I</var><sub>2</sub> and <var>I</var><sub>3</sub>, it loops round the greatest axis. At <var>I</var><sub>2</sub> exactly it is the separatrix, the polhode through the middle axis. The period of a loop is <var>T</var> = 4 <var>K</var>(<var>k</var>)/<var>p</var> <a class="aid" href="correctness.html#assumption-A6.20">A6.20</a>, and the calculator computes it from the moments and the spin:</p>
+  {{code:engine/tier6_rotation/closed_form_space.py:polhode_period}}
+  <p>The bracket <var>M</var>(1, <var>k</var>′) is the arithmetic-geometric mean. Its two iterates enclose it at every step, so the period carries a proven range:</p>
+  {{code:engine/tier6_rotation/closed_form_space.py:agm}}
+</section>
+
+<section id="separatrix">
+  <h2><span class="sec">§3</span>The separatrix, and a period without bound</h2>
+  <p>The three bodies of Poinsot's preset have moments of 1, 2 and 3 kg m². Each starts with an angular momentum of about 1 kg m²/s, and its spin lies near the least, the middle and the greatest axis: (0.95, 0, 0.104083), (0.03, 0.4995, 0) and (0, 0.15, 0.317980) rad/s. The session computes their periods, and then a spin set exactly on the middle axis:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> poinsot = InertiaTensor((decimal("1", KILOGRAM_METRE_SQUARED), decimal("2", KILOGRAM_METRE_SQUARED), decimal("3", KILOGRAM_METRE_SQUARED)))
+>>> spin = lambda w1, w2, w3: Vector3(Quantity(w1) * (1.0 / SECOND), Quantity(w2) * (1.0 / SECOND), Quantity(w3) * (1.0 / SECOND))
+>>> closed_form_space.polhode_period(poinsot, spin(0.95, 0.0, (1 - 0.95 ** 2) ** 0.5 / 3.0))
+>>> closed_form_space.polhode_period(poinsot, spin(0.03, 0.4995, 0.0))
+>>> closed_form_space.polhode_period(poinsot, spin(0.0, 0.15, (1 - 4 * 0.15 ** 2) ** 0.5 / 3.0))
+>>> closed_form_space.polhode_period(poinsot, spin(0.0, 1.0, 0.0))
+{{/session}}</code></pre></div></div>
+  <p class="note">The loop near the least axis lasts 11.56 s, the loop near the greatest 19.41 s, and the loop near the middle axis 58.20 s, five times the least. A spin on the middle axis itself lies on the separatrix, where the period is infinite, and the calculator refuses it.</p>
+</section>
+
+<section id="flip">
+  <h2><span class="sec">§4</span>The racket's flip, and its growth rate</h2>
+  <p>The racket's spin lies near the middle axis. The polhode through its start runs to the far side of the body before it returns, so the face turns over. Euler's equations show why the middle axis alone does this. Let the spin be <var>ω</var> = (<var>ε</var><sub>1</sub>, <var>Ω</var>, <var>ε</var><sub>3</sub>), with the two slips <var>ε</var><sub>1</sub> and <var>ε</var><sub>3</sub> small beside <var>Ω</var>. Written out in the body's axes, the first and third of the equations are</p>
+  <p class="formula"><var>I</var><sub>1</sub> <var>ε̇</var><sub>1</sub> = (<var>I</var><sub>2</sub> − <var>I</var><sub>3</sub>) <var>Ω</var> <var>ε</var><sub>3</sub>, <var>I</var><sub>3</sub> <var>ε̇</var><sub>3</sub> = (<var>I</var><sub>1</sub> − <var>I</var><sub>2</sub>) <var>Ω</var> <var>ε</var><sub>1</sub>,</p>
+  <p>and the second gives <var>I</var><sub>2</sub> <var>Ω̇</var> = (<var>I</var><sub>3</sub> − <var>I</var><sub>1</sub>) <var>ε</var><sub>1</sub> <var>ε</var><sub>3</sub>, a product of two small slips, so <var>Ω</var> holds its value to first order. Differentiating the first and putting in the second,</p>
+  <p class="formula"><var>ε̈</var><sub>1</sub> = <var>Ω</var>² (<var>I</var><sub>2</sub> − <var>I</var><sub>1</sub>)(<var>I</var><sub>3</sub> − <var>I</var><sub>2</sub>) / (<var>I</var><sub>1</sub> <var>I</var><sub>3</sub>) <var>ε</var><sub>1</sub>.</p>
+  <p>About the middle axis both brackets are positive, the factor of <var>ε</var><sub>1</sub> is positive, and the slip grows as <var>e</var><sup><var>λt</var></sup>. About the least or the greatest axis the same steps give a factor of the other sign, and the slip swings about zero: the small loops of §2. A slip about the middle axis grows at first as <var>e</var><sup><var>λt</var></sup>, with the growth rate <a class="aid" href="correctness.html#assumption-A6.20">A6.20</a></p>
+  <p class="formula"><var>λ</var> = <var>Ω</var> √((<var>I</var><sub>2</sub> − <var>I</var><sub>1</sub>)(<var>I</var><sub>3</sub> − <var>I</var><sub>2</sub>) / (<var>I</var><sub>1</sub> <var>I</var><sub>3</sub>))</p>
+  {{code:engine/tier6_rotation/closed_form_space.py:growth_rate}}
+  <p>The racket spins 2 turns a second, 12.5664 rad/s about its middle axis, with a slip of 0.125664 rad/s about the handle. The session computes its period and its growth rate:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> import math
+>>> turns = 2 * 2.0 * math.pi
+>>> closed_form_space.polhode_period(tensor, spin(turns * 0.01, turns, 0.0))
+>>> closed_form_space.growth_rate(tensor, Quantity(turns) * (1.0 / SECOND))
+{{/session}}</code></pre></div></div>
+  <p class="note">The period is 2.27758713 s, and the face turns over at each half period, 1.13879 s. The growth rate is 10.5115 s⁻¹. The preset's run changes the sign of the spin about the strings' axis at 0.5694, 1.7082, 2.8470 and 3.9858 s, which gives the period 2.27758743 ± 0.013 s.</p>
+</section>
+
+<section id="sources">
+  <h2><span class="sec">§5</span>Assumptions and sources</h2>
+  <p><a class="aid" href="correctness.html#assumption-A6.15">A6.15</a> {{assumption:A6.15}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A6.16">A6.16</a> {{assumption:A6.16}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A6.20">A6.20</a> {{assumption:A6.20}}</p>
+  <ul>
+    <li>L. Euler, "Du mouvement de rotation des corps solides autour d'un axe variable", <em>Mémoires de l'Académie des sciences de Berlin</em> 14, 154-193 (1765): the equations of a free body's turning.</li>
+    <li>L. Poinsot, <em>Théorie nouvelle de la rotation des corps</em> (Paris, Bachelier, 1834; read in the printing of 1851): the construction of the polhodes.</li>
+    <li>L. D. Landau and E. M. Lifshitz, <em>Mechanics</em>, 3rd ed., §37, the asymmetrical top.</li>
+    <li>H. Goldstein, C. P. Poole and J. L. Safko, <em>Classical Mechanics</em>, 3rd ed., chapter 5.</li>
+  </ul>
+</section>
+</main>
+</div>
