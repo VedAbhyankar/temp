@@ -212,7 +212,9 @@ def geometry(point, bodies, rates, dt):
     position = point.position
     r_a = (position - bodies[i].x).widened_by(Vector(shift_a, shift_a))
     r_b = (position - bodies[j].x).widened_by(Vector(shift_b, shift_b))
-    rn_a, rn_b = lever_arm(bodies[i], r_a, n), lever_arm(bodies[j], r_b, n)
+    line = point.line  # A7.5: the pushes' lines, as the universe has them
+    rn_a = lever_arm(bodies[i], r_a, n, line)
+    rn_b = lever_arm(bodies[j], r_b, n, line if line is None else -line)
     k = inverse_effective_mass(bodies[i], bodies[j], rn_a, rn_b, point.reaction)  # A4.3
     return n, rn_a, rn_b, k
 
