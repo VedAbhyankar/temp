@@ -25,14 +25,21 @@ variables, dv / (v_t^2 - v^2) = (a_0 / v_t^2) dt, gives artanh(v / v_t) = s, and
     v(t) = v_t tanh(s),    x(t) = (v_t^2 / a_0) ln cosh(s),
 
 x the distance fallen (the integral of tanh is ln cosh). The time to fall a height h inverts
-the second: t = (v_t / a_0) arccosh(exp(a_0 h / v_t^2)). For s >> 1, ln cosh(s) = s - ln 2 +
+the second: t = (v_t / a_0) arccosh(exp(a_0 h / v_t^2)), and a_0 h / v_t^2 = kappa h / m. For s >> 1, ln cosh(s) = s - ln 2 +
 O(e^(-2 s)), so x = v_t t - (v_t^2 / a_0) ln 2: Newton's "subduct 1,3863 F" (Principia II,
 Prop. 40, Exp. 13), F = v_t^2 / (2 a_0) and 2 ln 2 = 1.3863.
 
 Derivation: docs/tier_notes/tier9.md, "Drag that grows as the square of the speed".
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, require, sqrt
+from engine.tier0_kinematics_scalar.quantity import (
+    DIMENSIONLESS,
+    METRE,
+    Quantity,
+    between,
+    require,
+    sqrt,
+)
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
 from engine.tier9_oscillation import functions
 from engine.tier9_oscillation.units import AREA, DENSITY, VISCOSITY
@@ -118,15 +125,43 @@ class AirDrag:
         return speed, terminal * terminal / start * log_cosh
 
     def time_to_fall(self, mass, weight, height):
-        """The time to fall `height` from rest: (v_t / a_0) arccosh(exp(a_0 h / v_t^2)), with
-        arccosh(y) = ln(y + sqrt(y^2 - 1)) (A9.27)."""
+        """The time to fall `height` from rest: (v_t / a_0) arccosh(e^u), u = a_0 h / v_t^2 =
+        kappa h / m, with arccosh(e^u) = u + ln(1 + sqrt(1 - e^(-2 u))) (A9.27).
+
+        The range. The time grows with kappa, with m and with h, and shrinks with W: in
+        m dv/dt = W - kappa v^2 a larger kappa or a smaller W lowers dv/dt at every speed, so
+        the speed stays below the other's at every moment (a comparison of the two equations:
+        where the speeds meet, the one with the lower rate cannot pass), and a larger m
+        divides the same rate by more; a slower body takes longer over the same height, and
+        any body longer over a greater one. So the time over every value the inputs allow
+        lies between its values at the two corners, each worked from the corner's numbers
+        with their rounding alone."""
         require(mass, KILOGRAM, "a mass")
-        terminal = self.terminal_speed(weight)
-        start = weight / mass
-        if terminal is None:
-            return sqrt(2.0 * height / start)
-        y = functions.exp(start * height / (terminal * terminal))
-        return terminal / start * functions.log(y + sqrt(y * y - 1.0))
+        require(weight, NEWTON, "a weight")
+        require(height, METRE, "a height")
+        kappa = self.coefficient()
+        if kappa.upper <= 0.0:  # A9.27: no drag, the free fall's sqrt(2 h m / W)
+            return sqrt(2.0 * height * mass / weight)
+        if kappa.lower <= 0.0:  # A9.27: a range from no drag up is wider than its corners say
+            raise ValueError(f"kappa = {kappa} may be zero: the fall's time has no one law")
+        fast = _time_at(_low(kappa), _high(weight), _low(mass), _low(height))
+        slow = _time_at(_high(kappa), _low(weight), _high(mass), _high(height))
+        return between(fast, slow)
+
+
+def _low(q):
+    return Quantity(q.lower, q.dimension)
+
+
+def _high(q):
+    return Quantity(q.upper, q.dimension)
+
+
+def _time_at(kappa, weight, mass, height):
+    """(m / sqrt(W kappa)) (u + ln(1 + sqrt(1 - e^(-2 u)))), u = kappa h / m, at one point."""
+    u = kappa * height / mass
+    rest = 1.0 - functions.exp(-2.0 * u)
+    return mass / sqrt(weight * kappa) * (u + functions.log(1.0 + sqrt(rest)))
 
 
 def regime_reason(drag, speed):
