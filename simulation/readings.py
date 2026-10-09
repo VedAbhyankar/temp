@@ -284,7 +284,8 @@ def snapshot(scene):
             weight = scene.weight(obj.id)
             body = {
                 "mass": figure(obj.mass),
-                "forces": {name: figure(f, norm) for name, f in scene.forces(obj.id).items()},
+                "forces": {**{name: figure(f, norm) for name, f in scene.forces(obj.id).items()},
+                           **_air_drag_arrow(scene, obj, norm)},  # fmt: skip
                 "weight": None if weight is None else figure(weight, norm),
                 "net_force": figure(scene.net_force(obj.id), norm),
                 "pulls": {
@@ -832,6 +833,35 @@ def error_history(scene, object_id):
 
 
 # --- energy and work (Tier 3) ---------------------------------------------------------
+
+
+def _air_drag_arrow(scene, obj, norm):
+    """{"Air drag": figure} for a body under quadratic drag, -kappa |v| v now (A9.27); {}."""
+    if obj.id not in scene.air_drags() or obj.shape is not None:
+        return {}
+    return {"Air drag": figure(scene.air_drag_reading(obj.id)["force"], norm)}
+
+
+def air_drag_rows(scene):
+    """A row for each body under quadratic drag: its name, C_d, the air's density, kappa,
+    the Reynolds number now, whether it lies in the regime, the terminal speed in the pull
+    acting now, and the spans flagged outside the regime (A9.27, A9.28)."""
+    rows, flags = [], scene.air_drag_flags()
+    for object_id, drag in scene.air_drags().items():
+        read = scene.air_drag_reading(object_id)
+        rows.append({
+            "name": scene.get_object(object_id).name,
+            "drag_coefficient": figure(drag.drag_coefficient),
+            "density": figure(drag.density),
+            "kappa": figure(read["kappa"]),
+            "reynolds": read["reynolds"].value,
+            "inside": read["inside"],
+            "terminal_speed": None if read["terminal speed"] is None
+            else figure(read["terminal speed"]),
+            "flagged": [(span["start"].value, span["end"].value, span["reason"])
+                        for span in flags.get(object_id, [])],
+        })  # fmt: skip
+    return rows
 
 
 def energy(scene, object_id):
