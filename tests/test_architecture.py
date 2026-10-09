@@ -53,6 +53,9 @@ REOPENED = {
     ("engine/tier0_kinematics_scalar/quantity.py", "mass"),
     # And its fifth, temperature, in kelvins, when Tier 12 opened (A0.42).
     ("engine/tier0_kinematics_scalar/quantity.py", "temperature"),
+    # Tier 3's re-opening 1 names the kelvin for a bath's rise, Q/C (A3.12): the dimension
+    # only; temperature as the motion of molecules stays Tier 12's.
+    ("engine/tier3_energy/units.py", "temperature"),
     # Vectors gained the dot product when Tier 3's work needed it.
     ("engine/tier1_vectors/vector.py", "dot"),
     # Flat vectors gained the cross product when Tier 6's torque needed it.
