@@ -514,8 +514,8 @@ TIER2_ASSUMPTIONS = (
     Assumption(
         "A2.16",
         "A mass is chosen before a run",
-        "A body's mass may be chosen at the start; during a run it never changes (the spec's "
-        "A2.1, held by the scene).",
+        "A body's mass may be chosen at the start; during a run only a rocket's engine "
+        "changes it (the spec's A2.1, held by the scene, re-opened at A4.15).",
         [f"{_SCENE}.set_mass"],
         [
             f"{_DYNAMICS}test_a_body_with_a_mass_is_never_told_its_acceleration_and_its_mass_is"
@@ -734,6 +734,7 @@ TIER3_ASSUMPTIONS = (
 )
 
 _COLLIDE = "tests/test_simulation_collisions.py::"
+_ROCKETS = "tests/test_tier4_rocket.py::"
 
 TIER4_ASSUMPTIONS = (
     Assumption(
@@ -795,6 +796,31 @@ TIER4_ASSUMPTIONS = (
         "before, whatever their radii.",
         [f"{_SCENE}.set_collisions", f"{_SCENE}._collide"],
         [f"{_COLLIDE}test_a_scene_that_does_not_collide_lets_bodies_pass_through_each_other"],
+    ),
+    Assumption(
+        "A4.15",
+        "A rocket's mass changes during a run, by its engine alone",
+        "A rocket is a body with stages chosen before a run, each a dry mass, a propellant, a "
+        "mass flow and an exhaust speed, burning in turn along a thrust direction of length 1. "
+        "The stage burning throws out one parcel a step, mdot h, the last the propellant left, "
+        "so a burn ends on a step; the body carries T = (dm / h) c d for that step and is "
+        "lighter by dm after it, and a spent stage drops its dry mass. No other mass changes "
+        "during a run (A2.1). The momentum of the exhaust and the dropped stages is booked "
+        "with the system's; their energy and angular momentum are not, and the laws withdraw "
+        "those two while a rocket has stages.",
+        [
+            f"{_SCENE}.set_mass",
+            f"{_SCENE}.add_stage",
+            f"{_SCENE}._burn_rockets",
+            f"{_SCENE}._reset_rockets",
+            f"{_SCENE}.rockets_withheld",
+            "simulation.rockets._unit",
+        ],
+        [
+            f"{_ROCKETS}test_a_rockets_stepped_gain_closes_on_tsiolkovskys_as_the_step_shrinks",
+            f"{_ROCKETS}test_a_mass_changes_during_a_run_only_by_an_engine",
+            f"{_ROCKETS}test_two_stages_drop_their_dry_masses_and_keep_the_systems_momentum",
+        ],
     ),
 )
 

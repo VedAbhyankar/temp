@@ -117,6 +117,7 @@ from simulation.fluids import FluidsMixin
 from simulation.induction import InductionMixin
 from simulation.optics import OpticsMixin
 from simulation.prescribed import PrescribedMixin
+from simulation.rockets import RocketsMixin
 from simulation.wave_bench import WaveBenchMixin
 from simulation.fields_that_move import MovingFieldsMixin
 from simulation.gases import GasesMixin
@@ -543,6 +544,7 @@ def _with_axes(vector, axes):
 class Scene(
     HistoryMixin,
     PrescribedMixin,
+    RocketsMixin,
     SystemsMixin,
     SpaceMixin,
     SpinsMixin,
@@ -623,6 +625,7 @@ class Scene(
         mid-run takes effect from the next step."""
         self._step_size = self._checked_step_size(dt)
         self._epoch, self._steps_in_epoch = self._time, 0
+        self._replan_rockets()  # A4.15: a first parcel is a flow times the step
         logger.info("set_step_size: %s", self._step_size)
 
     @staticmethod
@@ -1419,11 +1422,12 @@ class Scene(
         return rigidity.materials()
 
     def set_mass(self, object_id, mass):
-        """A2.16: a body's mass, chosen before a run; during one it never
-        changes (the spec's A2.1)."""
+        """A2.16: a body's mass, chosen before a run; during one it changes only by what
+        an engine sheds and the stages it drops (the spec's A2.1, re-opened at A4.15)."""
         obj = self._massive(object_id)
-        if not self._at_start():
-            raise ValueError("a mass is chosen before a run and never changes during it (A2.1)")
+        if not self._at_start():  # A2.1, A4.15: during a run only an engine changes a mass
+            raise ValueError("a mass is chosen before a run; during it only a rocket's engine "
+                             "changes it (A2.1, A4.15)")  # fmt: skip
         if obj.shape is None:
             obj.particle = MassiveParticle(
                 x=obj.particle.x, v=obj.particle.v, mass=mass, signs=self.rule("A2.2")
@@ -1642,6 +1646,9 @@ class Scene(
         found = {
             "momentum": momenta.total_momentum(list(zip(masses, vs)), self.rule("A2.2"))
         }  # A2.2, as the universe has it
+        shed = self.shed_momentum()
+        if shed is not None:  # A4.13, A4.14: the exhaust and the stages keep what they took
+            found["momentum"] = found["momentum"] + shed
         try:
             total = None
             for obj, m, v in zip(bodies, masses, vs):
@@ -1959,6 +1966,9 @@ class Scene(
             if found[law][0]:
                 found[law] = (False, reason)
         for law, reason in self._oscillation.withheld(self).items():  # A9.18
+            if found[law][0]:
+                found[law] = (False, reason)
+        for law, reason in self.rockets_withheld().items():  # A4.15
             if found[law][0]:
                 found[law] = (False, reason)
         for law, reason in self._charges.withheld(self).items():  # A11.17
@@ -3736,6 +3746,7 @@ class Scene(
         if self._em is not None:  # A0.24: each grid as its calls made it
             self._em.rebuild()
         self._reset_gases()  # A12.23: each gas rebuilt from its seed
+        self._reset_rockets()  # A4.15: each rocket full, its first stage lit
         for obj in self._objects.values():
             x, v, a = obj.start
             if self._relativity.on:  # A13.20: each body at its start, its clock at zero
@@ -3849,6 +3860,7 @@ class Scene(
             self._collide()
             self._resolve_contacts(was)  # A7.15: shapes that touch, after the step's check
             self._apply_due_changes()
+            self._burn_rockets()  # A4.13: each rocket lighter by its parcel, the next planned
             if not self._lookahead:
                 self._advance_systems()  # A12.66: each statistical system to the new time
                 self._advance_gases()  # A12.26: each gas to the new time

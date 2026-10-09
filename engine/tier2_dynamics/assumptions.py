@@ -14,8 +14,10 @@ ASSUMPTIONS = (
     Assumption(
         "A2.1",
         "Mass is conserved (spec A9)",
-        "A body's mass never changes: no energy given to it or taken from it, and nothing "
-        "else, alters it.",
+        "A body's mass never changes: no energy given to it or taken from it alters it. "
+        "Re-opened at Tier 4: a body with an engine loses the parcels it sheds to its exhaust "
+        "(A4.13) and the stages it drops (A4.14), and the mass of body and exhaust together "
+        "is kept.",
         [f"{_PARTICLE}.mass"],
         [f"{_TESTS}test_a_mass_never_changes_and_an_acceleration_is_never_set"],
     ),
