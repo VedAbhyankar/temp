@@ -6,7 +6,6 @@
 - joints.py: a distance joint, a rope and a revolute joint.
 - constraint.py: the base, the islands, and the solve with warm starting.
 - declared.py: the ranges a solve's result carries.
-- budget.py: a place's range through a run, derived from its terms step by step.
 - correction.py: moving bodies back onto their constraints, declared.
 - elliptic.py, pendulum.py: a pendulum's period by Gauss's arithmetic-geometric mean.
 

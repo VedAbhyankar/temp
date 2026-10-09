@@ -47,7 +47,7 @@ the point still moving, so it slid from the step's start, at μ_k (A8.2).
 
 STACK_RESTS runs Tier 7's three boxes under Tier 8's solver. At t = 0.001 Box 3 moves down at 0.00208264 m/s: the
 first step remembers nothing. From then on each step starts from the impulses of the step before, 0.0147303 N s at
-each floor corner, and the boxes rest. At t = 1 Box 3 reads 0.499994 m, 6 micrometres below its start, ±2.9e-5 m.
+each floor corner, and the boxes rest. At t = 1 Box 3 reads 0.499994 m, 6 micrometres below its start, ±3.8e-5 m.
 
 STACK_WITHOUT_MEMORY turns warm starting off. At t = 0.2 Box 3 reads 0.499494 m: 0.506 mm down, Tier 7's figure, its
 range ±9.8 mm. The same solver and the same passes; the memory is the difference.
