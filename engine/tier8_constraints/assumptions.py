@@ -71,10 +71,12 @@ ASSUMPTIONS = (
         "A memory: warm starting",
         "A constraint that persists starts each step's solve from its last accumulated impulse, "
         "the part the step already applied taken out first; a joint persists, and a contact "
-        "persists when its features match.",
+        "persists when its features match. A contact that begins within the step is an impact: "
+        "its impulse, restitution included, is carried neither as a warm start nor as a force; "
+        "a persisting point that separates is warm started with none.",
         [f"{_PKG}.constraint._solve_island", f"{_PKG}.constraint._remove_applied",
-         f"{_PKG}.contact.ContactConstraint.warm"],  # fmt: skip
-        [_STACK],
+         f"{_PKG}.contact.ContactConstraint.warm", f"{_PKG}.contact.ContactConstraint.impulses"],
+        [_STACK, f"{_T}a_warm_started_bounce_carries_no_impact_into_the_next_step"],
     ),
     Assumption(
         "A8.7",

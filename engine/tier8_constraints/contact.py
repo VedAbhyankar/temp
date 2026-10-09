@@ -105,9 +105,13 @@ class ContactConstraint(Constraint):
         return row
 
     def impulses(self):
-        """key -> (normal impulse, friction impulse) after the solve, for the next step."""
+        """key -> (normal impulse, friction impulse) after the solve, for the next step: a point
+        whose contact persisted alone. A point whose contact began within the step took an
+        impact, its restitution part included, which the next step does not need (A8.6)."""
         found = {}
         for unit in self.units:
+            if not unit.persistent:  # A8.6: an impact's impulse is never carried
+                continue
             if unit.kind == NORMAL:
                 found[unit.key] = [unit.impulse, None]
             else:
@@ -115,10 +119,16 @@ class ContactConstraint(Constraint):
         return {key: tuple(value) for key, value in found.items() if key is not None}
 
     def warm(self):
-        """The rows with an impulse carried from the step before, and that impulse (A8.6)."""
+        """The rows with an impulse carried from the step before, and that impulse (A8.6): a
+        point whose contact persists and does not separate. A fresh point's impact is no
+        carried impulse; a point separating, u0 > 0 once the last step's force is taken out,
+        needs no push, and a warm start would give it one the passes must take back."""
         found = []
         for unit in self.units:
-            carried = self.carried.get(unit.key) if unit.persistent else None
+            normal = unit if unit.kind == NORMAL else unit.partner
+            if not unit.persistent or normal.u0.value > 0.0:  # A8.6: fresh or separating
+                continue
+            carried = self.carried.get(unit.key)
             if carried is None:
                 continue
             impulse = carried[0] if unit.kind == NORMAL else carried[1]

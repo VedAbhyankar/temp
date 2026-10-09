@@ -289,9 +289,11 @@ def test_a_bar_pinned_at_one_end_keeps_its_pin():
     assert bar.particle.omega.value < -0.5  # it turned clockwise, falling
 
 
-def _drop_at_e_1(warm, stop):
+
+def _drop_at_e_1(warm, stops):
     """A 0.5 kg disc dropped from 1 m onto a floor at e = 1 under Tier 8's solver, warm
-    started or not, stepped to `stop` (s) at dt = 0.2 ms; the disc's velocity."""
+    started or not, at dt = 0.2 ms; at each of `stops` (s), the disc's vertical velocity and
+    the solver's memory: the impulses and forces carried into the next step."""
     scene = Scene(step_size=decimal("0.0002", SECOND), axes=2)
     scene.set_planet("earth")
     scene.set_collisions("contact")
@@ -302,17 +304,25 @@ def _drop_at_e_1(warm, stop):
                                 decimal("0.5", KILOGRAM), shapes.Disc(decimal("0.1", METRE)))
     scene.set_solver("tier 8")
     scene.set_warm_starting(warm)
-    while scene.time.value < stop:
-        scene.step()
-    return ball.particle.v
+    found = []
+    for stop in stops:
+        while scene.time.value < stop:
+            scene.step()
+        memory = scene.constraint_state()
+        found.append((ball.particle.v[1], dict(memory.carried), dict(memory.forces)))
+    return found
 
 
 def test_a_warm_started_bounce_carries_no_impact_into_the_next_step():
     """A8.6: a contact that begins within the step is an impact; its impulse, restitution and
     all, is carried neither as the next step's warm start nor as its force (A8.10). The disc
-    leaves the floor at e = 1 as it does without warm starting, within the declared range,
-    two steps after the bounce at 0.4514 s and 3 ms on."""
-    for stop in (0.4518, 0.455):
-        warm, cold = _drop_at_e_1(True, stop)[1], _drop_at_e_1(False, stop)[1]
-        assert warm.value > 0.0  # A7.6: rising after the bounce
-        assert abs(warm.value - cold.value) <= warm.radius + cold.radius
+    bounces in the step ending at 0.4514 s, which carries nothing, and leaves the floor at
+    e = 1 as it does without warm starting, within the declared range, a step after the
+    bounce and 3 ms on."""
+    stops = (0.4514, 0.4518, 0.455)
+    warm, cold = _drop_at_e_1(True, stops), _drop_at_e_1(False, stops)
+    assert warm[0][0].value > 0.0  # A7.6: rising after the bounce
+    assert warm[0][1] == {} and warm[0][2] == {}  # A8.6: no impact carried
+    for (w, _, _), (c, _, _) in zip(warm[1:], cold[1:]):
+        assert w.value > 0.0
+        assert abs(w.value - c.value) <= w.radius + c.radius
