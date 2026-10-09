@@ -349,9 +349,7 @@ NOT_MEASURED = (
     "FAST_BALL_STICKS_TO_ONE_AT_REST",
     "ONE_G_FOR_A_YEAR",
 )
-# Presets whose run takes over 10 s, measured on 2026-10-08: MILLENNIUM_BRIDGE_AS_MEASURED runs in 26 s.
-OVER_TEN_SECONDS = ("MILLENNIUM_BRIDGE_AS_MEASURED",)
-SLOW_PREVIEWS = [*PREVIEW_SECONDS, *NOT_MEASURED, *OVER_TEN_SECONDS]
+SLOW_PREVIEWS = [*PREVIEW_SECONDS, *NOT_MEASURED]
 
 
 def _shard(keys):
@@ -434,7 +432,7 @@ def test_a_linked_scene_runs_to_its_stop_its_events_validated_its_explainer_foll
     assert len(rows) == len(readings.event_rows(window.scene)) == 2
     assert all(row[5] == "validated" for row in rows)
     assert all(row[6] == "yes" for row in window.readings_panel.rows())
-    assert window.explainer.marked_text().startswith("At t = 3.001 s,")
+    assert window.explainer.marked_text().startswith("t = 3.001.")
     window.time_bar.reset_button.click()
     assert window.explainer.marked_text() == ""
 

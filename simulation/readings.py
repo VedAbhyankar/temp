@@ -240,24 +240,6 @@ def frame_path(scene, object_id, indices):
     ]
 
 
-def sample_times(scene, object_id, indices):
-    """The moments, in s, of a body's recorded samples at `indices`: the third axis of a view
-    that stacks the plane through time."""
-    trace = scene.trace(object_id)
-    return [trace.time[i] for i in indices]
-
-
-def frame_axes(scene, indices, from_frame):
-    """The axes of the frame a drawing is not made from, at the chosen frame's rider's samples
-    `indices` (simulation.frames.stack_axes), as plain numbers: [(t, (x, y[, z]), angle)],
-    the origin in m and the angle in rad of the other frame's x axis from the drawing's."""
-    return [
-        (t, tuple(c["value"] for c in figure(origin)["components"]),
-         0.0 if angle is None else angle.value)
-        for t, origin, angle in chosen_frames.stack_axes(scene, indices, from_frame)
-    ]  # fmt: skip
-
-
 def snapshot(scene):
     """The scene now, the spec's SimulationState, as plain data. Each body
     carries its telemetry, every quantity the implemented tiers compute about
@@ -1523,7 +1505,7 @@ def field_samples(scene, bounds, count, across=0.0, potential=True, field=True, 
             coordinates[first], coordinates[second] = x, y
             if held is not None:
                 coordinates[held] = across
-            place = Vector(*(Quantity(c) for c in coordinates)) * METRE
+            place = Vector(*(c * METRE for c in coordinates))
             phi = _read_at(scene.potential_at, place, reasons) if potential else None
             g = _read_at(scene.field_at, place, reasons) if field else None
             size = None if g is None else _read_at(lambda _: g.magnitude(), place, reasons)
@@ -1799,55 +1781,6 @@ def pair_restitution_rows(scene):
         }
         for a, b, e in scene.pair_restitutions()
     ]
-
-
-def constraint_settings(scene):
-    """Tier 8's settings as plain data, for the sandbox's controls (A8.6, A8.7, A8.15, A8.16,
-    A8.20): the solver, its memory and passes, the position correction with its fraction and
-    slop, each body's surface, each pair of surfaces' coefficients (with where each came from),
-    each joint."""
-    kind, fraction, slop = scene.position_correction
-
-    def names(object_id):
-        return None if object_id is None else scene.get_object(object_id).name
-
-    table = [
-        {
-            "surfaces": [first, second],
-            "static": figure(pair.static.value),
-            "kinetic": figure(pair.kinetic.value),
-            "static_origin": pair.static.origin,
-            "kinetic_origin": pair.kinetic.origin,
-        }
-        for first, second, pair in scene.friction_table()
-    ]
-    surfaces = {
-        obj.id: scene.surface(obj.id)
-        for obj in scene.objects()
-        if obj.shape is not None or obj.static
-    }
-    known = {s for s in surfaces.values() if s} | {s for row in table for s in row["surfaces"]}
-    return {
-        "solver": scene.solver,
-        "warm_starting": scene.warm_starting,
-        "iterations": scene.iterations,
-        "correction": kind,
-        "fraction": figure(fraction),
-        "slop": figure(slop),
-        "bodies": [{"id": i, "name": names(i), "surface": s} for i, s in surfaces.items()],
-        "surface_names": sorted(known),
-        "friction": table,
-        "joints": [
-            {
-                "name": name,
-                "kind": joint.kind,
-                "first": names(joint.first_id),
-                "second": names(joint.second_id),
-                "length": None if joint.length is None else figure(joint.length),
-            }
-            for name, joint in scene.joints().items()
-        ],
-    }
 
 
 # --- measured data beside the theories (A0.40) --------------------------------------------

@@ -160,8 +160,8 @@ def test_a_carnot_engine_of_molecules_agrees_with_its_quasi_static_cycle():
     assert verdicts["the quasi-static Carnot cycle"] == "agrees"
 
 
-SECTIONS = ("### The question", "### The calculator's answer", "### In the scene",
-            "### What it shows", "### Try", "### Build it yourself", "### Sources")  # fmt: skip
+SECTIONS = ("**The question.**", "**The calculator's answer.**", "**In the scene.**",
+            "**What it shows.**", "**Try.**", "**Build it yourself.**", "**Sources.**")  # fmt: skip
 
 
 @pytest.mark.parametrize("preset", TIER12_ENGINE_PRESETS, ids=lambda p: p.key)
