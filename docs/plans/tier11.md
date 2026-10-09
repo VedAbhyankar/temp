@@ -15,18 +15,18 @@ its own.
 
 ## The owner's decisions, recorded
 
-- **The split is accepted** (the overview's decision D1): Tier 11 is four sub-tiers, each forced by a failing test
+- The split is accepted (the overview's decision D1): Tier 11 is four sub-tiers, each forced by a failing test
   written in the vocabulary of the sub-tier before it, each a package of its own, ordered by the architecture test
   as (11, "a") < (11, "b") < (11, "c") < (11, "d") < (12, "") < (13, "b") (decision D10).
-- **The relaxation of the spec's A5 for electromagnetism is accepted**: forces act at once at a distance through
+- The relaxation of the spec's A5 for electromagnetism is accepted: forces act at once at a distance through
   11b, and from 11c the electromagnetic field travels at c, held either as the retarded field of each point charge or
   as a state of its own on a Yee grid. Gravitation keeps A5.1; 11c's plan looks back over every force the engine has
   and keeps each instantaneous model as a limit with a bounded error (`tier11c.md`, *Finite propagation, for every
   force so far*).
-- **Real data, historical above all**, each theory's prediction beside it, each figure with its exact source, verified
+- Real data, historical above all, each theory's prediction beside it, each figure with its exact source, verified
   where the environment allowed and marked where it did not (below, *The data*).
-- **Finite propagation for every force so far** is the owner's emphasis, and 11c carries it.
-- **The fields as layers** the user toggles, separately and together, built on Tier 5's environment of fields, and the
+- Finite propagation for every force so far is the owner's emphasis, and 11c carries it.
+- The fields as layers the user toggles, separately and together, built on Tier 5's environment of fields, and the
   user disturbing one field to watch the other respond (below, *Fields seen and disturbed*).
 
 ## The spec text to change
@@ -34,49 +34,51 @@ its own.
 The spec is a living document (its Operating Instructions, item 7). With the owner's approval these are the changes,
 each quoted as the new text.
 
-1. **Foundational Assumptions Registry, row A5.** "First holds at": *Tier 5 (gravity), Tier 11a (Coulomb and
+1. Foundational Assumptions Registry, row A5. "First holds at": *Tier 5 (gravity), Tier 11a (Coulomb and
    Biot–Savart)*. "Relaxed at": *Tier 11c, for electromagnetism: Maxwell's equations stepped on a Yee grid, and the
    retarded (Liénard–Wiechert) fields of point charges; the instantaneous fields of 11a and 11b stay as limits with a
    declared bound. Gravitation keeps A5: general relativity is out of scope; Newton's instantaneous pull stays, its
    error estimated at the post-Newtonian order and the speed of gravity bounded by observation (GW170817).*
-2. **Tier 11's section** becomes four sections, Tier 11a to 11d, each in the spec's form:
-   - *Tier 11a — Charge, static fields and the Lorentz force.* Physics scope: charge; Coulomb's law (the parallel with
+2. Tier 11's section becomes four sections, Tier 11a to 11d, each in the spec's form:
+   - Tier 11a — Charge, static fields and the Lorentz force. Physics scope: charge; Coulomb's law (the parallel with
      gravitation called out in the code); E and φ; B from currents and magnets by Biot–Savart and as curl A; the
      Lorentz force. Math/code introduced: the ampere; the cross product in space; complete elliptic integrals by the
      AGM; the Boris step. Forbidden: fields that change in time; retardation; relativistic electrodynamics. Trigger to
      leave: a magnet pushed into a copper ring drives no current; and a charged gas has no temperature (to Tier 12).
      Acceptance: the spec's three scenarios of Tier 11 (like and unlike charges, cyclotron motion at r = m v/(q B),
      the dipole's field lines), and the pith balls.
-   - *Tier 11b — Induction, in the quasi-static limit.* Flux; Faraday's law; Lenz's law as energy conservation; rings
+   - Tier 11b — Induction, in the quasi-static limit. Flux; Faraday's law; Lenz's law as energy conservation; rings
      with resistance and inductance; the induced E, a field with a curl; the quasi-static limit with its ratio read.
      Forbidden: the displacement current; retardation; radiation. Trigger to leave: a charge 1 m from a ring feels
      the ring's current switched on within the first nanosecond.
-   - *Tier 11c — Fields that move.* The displacement current, forced by charge conservation; Maxwell's equations on
+   - Tier 11c — Fields that move. The displacement current, forced by charge conservation; Maxwell's equations on
      a Yee grid; the retarded fields of point charges; energy and momentum in the field; the end of instantaneous
      action for electromagnetism. Forbidden: matter on the grid; radiation reaction; three-axis grids beyond tests.
      Triggers to leave: a plane wave meets a slab of glass the grid cannot hold; Maxwell's equations, carried to a
      moving frame by Galileo's rules, fail.
-   - *Tier 11d — Optics.* Permittivity and conductivity per cell; reflection, refraction, interference,
+   - Tier 11d — Optics. Permittivity and conductivity per cell; reflection, refraction, interference,
      diffraction, thin films against Fresnel and against measurement; ray optics as the short-wavelength limit.
      Forbidden: dispersive and nonlinear media on the grid; quantum optics.
-3. **Tier 11's "Explicitly forbidden"**: *Maxwell's equations as a grid PDE before 11c, where causality forces them;
+3. Tier 11's "Explicitly forbidden": *Maxwell's equations as a grid PDE before 11c, where causality forces them;
    relativistic electrodynamics (Tier 13b).* The old text, "no curl/div PDE solver", is withdrawn.
-4. **Tier 11's "Math/code introduced"**: *`charge` held by the environment's electromagnetic field for each member*,
+4. Tier 11's "Math/code introduced": *`charge` held by the environment's electromagnetic field for each member*,
    in place of a `charge` attribute on Tier 2's `Particle` and Tier 6's `RigidBody`, if the owner accepts `tier11a.md`,
    question Q1.
-5. **Tier 13b's trigger** gains a second: *or Maxwell's equations, carried to a frame moving at 0.5 c by Galileo's
+5. Tier 13b's trigger gains a second: *or Maxwell's equations, carried to a frame moving at 0.5 c by Galileo's
    rules, fail Ampère–Maxwell's law by a residual of 0.75 c² ∂B′/∂x′ (11c's second trigger).*
-6. **The Appendix's growth table**: row 11 becomes four rows (11a `charge`, Coulomb, Biot–Savart, the Lorentz force,
+6. The Appendix's growth table: row 11 becomes four rows (11a `charge`, Coulomb, Biot–Savart, the Lorentz force,
    Boris, the ampere, the cross product in space; 11b flux, rings, the induced E; 11c the Yee grid, retarded fields,
    field energy and momentum; 11d materials, Fresnel, rays), each with what it forbids.
-7. **The Literature Map** gains the rows of the overview's section 13 and of each sub-tier's literature: MIT 8.02
+7. The Literature Map gains the rows of the overview's section 13 and of each sub-tier's literature: MIT 8.02
    Spring 2002 (Lewin) by lecture; MIT 8.03 Fall 2004 (Lewin); Feynman, *Lectures*, Vol. I ch. 26 to 34 and Vol. II;
    Purcell and Morin; Griffiths; Jackson; Taflove and Hagness; Susskind's *Special Relativity and Classical Field
    Theory*.
 
 ## What the four sub-tiers share
 
-**Assumption ids.** `tools/assumptions_table.py` reads an id as `A<int>.<int>`, so the four sub-tiers share one
+### Assumption ids
+
+`tools/assumptions_table.py` reads an id as `A<int>.<int>`, so the four sub-tiers share one
 sequence, A11.1 onward, in the order the assumptions are made; each registry lives in its sub-tier's package, and the
 table's tier column names the sub-tier.
 
@@ -87,15 +89,21 @@ table's tier column names the sub-tier.
 | 11c | A11.33 to A11.48 | A11.49 to A11.53 |
 | 11d | A11.54 to A11.63 | A11.64 to A11.66 |
 
-**Data ids.** Each sub-tier's register numbers its figures D11a.n, D11b.n, D11c.n, D11d.n. A figure used in two
+### Data ids
+
+Each sub-tier's register numbers its figures D11a.n, D11b.n, D11c.n, D11d.n. A figure used in two
 sub-tiers keeps the id of the first.
 
-**Constants.** e = 1.602176634 × 10⁻¹⁹ C and c = 299 792 458 m/s are exact (SI 2019). μ₀ is measured; CODATA 2018
+### Constants
+
+e = 1.602176634 × 10⁻¹⁹ C and c = 299 792 458 m/s are exact (SI 2019). μ₀ is measured; CODATA 2018
 gives 1.25663706212(19) × 10⁻⁶ N A⁻² (from memory: `simulation/datasets/codata.py` is checked against NIST's table
 when written). The engine holds μ₀ with that range, derives ε₀ = 1/(μ₀ c²) and writes Coulomb's constant as
 k = (μ₀/4π) c², once, so that ε₀ μ₀ c² = 1 holds exactly within the ranges.
 
-**The electromagnetic field in Tier 5's environment.** Tier 5's `Environment` holds fields by name, each with its
+### The electromagnetic field in Tier 5's environment
+
+Tier 5's `Environment` holds fields by name, each with its
 members, each written in the "force" or the "potential" formulation, read at any place by `field_at`, `potential_at`
 and `curl_at` (`engine/tier5_gravitation/fields.py`), and differentiated exactly by dual numbers (`calculus.py`).
 Tier 11 keeps that idiom and grows it in four steps:
@@ -107,7 +115,9 @@ Tier 11 keeps that idiom and grows it in four steps:
 | 11c | one electromagnetic field with three formulations, the user's choice at any moment; the grid, a state stepped on the scene's clock (P8); the retarded formulation, recording each charge's trajectory | "instantaneous", "retarded", "grid" |
 | 11d | materials painted into the grid; rays traced through regions | "grid", with matter; rays beside it |
 
-**Time steps.** The owner's rule, dt small enough that the integrator's error does not affect what a preset shows,
+### Time steps
+
+The owner's rule, dt small enough that the integrator's error does not affect what a preset shows,
 sets each sub-tier's default: Ω dt = 0.01 for a charge in a magnetic field (11a), a ring's exact exponential step
 (11b), a Courant number of 0.5 on a two-axis grid with at least twenty cells a wavelength (11c, 11d), and exactly 1
 on a one-axis grid, where the scheme is exact.

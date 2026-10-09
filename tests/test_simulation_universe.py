@@ -151,6 +151,38 @@ def test_the_third_law_is_a_bend_of_a2_19_and_its_scene_call_the_same():
     assert scene.bends() == {} and "push" in scene.forces(light.id)
 
 
+def test_pushes_on_two_lines_keep_momentum_and_energy_and_turn_the_pair():
+    """A7.5 bent to s = 0.05 m: two 1 kg discs, r = 0.1 m, meet head on at 1 m/s and e = 1.
+    K = 2 + 2 s^2 / I = 3 per kg, j = 2/3 N s; each spin -j s / I = -6.667 rad/s; the couple
+    2 s j changes the angular momentum by -1/15 kg m^2/s."""
+    scene = Scene()
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.0001", SECOND))
+    scene.set_collisions("contact")
+    with pytest.raises(ValueError, match="A7.5"):
+        scene.bend("A7.5", decimal("0.2", METRE))  # beyond 0.1 m
+    scene.bend("A7.5", decimal("0.05", METRE))
+    on_tier8 = Scene()
+    on_tier8.set_collisions("contact")
+    on_tier8.set_solver("tier 8")
+    with pytest.raises(ValueError, match="A7.5"):  # Tier 8's rows keep one line
+        on_tier8.bend("A7.5", decimal("0.05", METRE))
+    for name, x, speed in (("A", "-0.3", "1"), ("B", "0", "0")):
+        scene.add_rigid_body(
+            name, x=Vector2(decimal(x, METRE), 0.0 * METRE),
+            v=Vector2(decimal(speed, METRE / SECOND), 0.0 * METRE / SECOND),
+            mass=decimal("1", KILOGRAM), shape=shapes.Disc(decimal("0.1", METRE)),
+        )  # fmt: skip
+    assert "angular momentum" in scene.law_bends()
+    scene.stop_at_time(decimal("0.15", SECOND))
+    assert scene.run()
+    [record] = [c for c in scene.contacts() if c.points and c.points[0].impulse.value > 0.0]
+    assert abs(record.points[0].impulse.value - 2.0 / 3.0) < 1e-9
+    assert record.kept["momentum"] and record.kept["energy"]
+    assert not record.expected["angular momentum"] and not record.kept["angular momentum"]
+    assert abs(record.after["angular momentum"].value + 1.0 / 15.0) < 1e-9
+
+
 def test_a4_3_bent_reaches_tier_7s_contact_points_between_moving_shapes_and_not_a_static_floor():
     def discs(reaction):
         scene = Scene(step_size=decimal("0.0001", SECOND), axes=2)

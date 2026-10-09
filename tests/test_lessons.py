@@ -125,7 +125,7 @@ class SharedWindow:
                 self.patch.undo()
                 raise
 
-            def no_preview():
+            def no_preview(saved=None):
                 # The window runs each scene it loads to its stop once to size the graphs'
                 # time axis (viz.app._preview): minutes for the gravitating presets. The tests
                 # that read and click this window skip that run;
@@ -293,9 +293,9 @@ def test_picking_a_section_scrolls_the_lesson_to_it(window):
 # the previews run in the files' shards with `-m "not slow"`. Together they run every linked
 # preset once. NOT_MEASURED are the presets whose preview had not finished when the
 # measuring stopped after 25 minutes (or waited behind one): they are slow too, until
-# measured. A preset that takes 20 s or more is added here.
+# measured. A preset that takes 20 s or more is added here. A preset with a saved run (decision 6:
+# EUCLIDEAN_ORBIT and the two taxicab orbits) reads its preview from that run and is fast.
 PREVIEW_SECONDS = {
-    "TAXICAB_ORBIT_BY_POTENTIAL": 606,
     "SPRING_AND_NEAP_TIDES": 310,
     "MILLIKANS_DROP_FALLING_AND_RISING": 290,  # more than 290 s, measured 2026-10-08
     "INVERSE_CUBE_SPIRAL": 210,
@@ -304,6 +304,7 @@ PREVIEW_SECONDS = {
     "COUNTS_IN_HALF_A_BOX": 92,
     "TIDAL_FIELD_ROUND_THE_EARTH": 90,
     "TACOMA_TWIST": 73,
+    "STACKED_BALL_DROP": 69,  # measured 2026-10-08 by tools/run_preset.py, at 0.1 ms
     "TIDES_WITH_THE_MOON_AT_HALF_THE_DISTANCE": 52,
     "MAGNETIC_BOTTLE": 49,
     "THROWN_AT_EACH_OTHER": 49,
@@ -323,9 +324,7 @@ PREVIEW_SECONDS = {
 }
 NOT_MEASURED = (
     "BALLS_PULL_AS_THEY_FALL",
-    "EUCLIDEAN_ORBIT",
     "SATELLITE_EULER",
-    "TAXICAB_ORBIT_BY_FORCE",
     "MOTOR_SPINS_A_WHEEL",
     "BALL_BOUNCES_BACK",
     "DISCS_MEET_OFF_CENTRE",
@@ -350,7 +349,9 @@ NOT_MEASURED = (
     "FAST_BALL_STICKS_TO_ONE_AT_REST",
     "ONE_G_FOR_A_YEAR",
 )
-SLOW_PREVIEWS = [*PREVIEW_SECONDS, *NOT_MEASURED]
+# Presets whose run takes over 10 s, measured on 2026-10-08: MILLENNIUM_BRIDGE_AS_MEASURED runs in 26 s.
+OVER_TEN_SECONDS = ("MILLENNIUM_BRIDGE_AS_MEASURED",)
+SLOW_PREVIEWS = [*PREVIEW_SECONDS, *NOT_MEASURED, *OVER_TEN_SECONDS]
 
 
 def _shard(keys):
@@ -433,7 +434,7 @@ def test_a_linked_scene_runs_to_its_stop_its_events_validated_its_explainer_foll
     assert len(rows) == len(readings.event_rows(window.scene)) == 2
     assert all(row[5] == "validated" for row in rows)
     assert all(row[6] == "yes" for row in window.readings_panel.rows())
-    assert window.explainer.marked_text().startswith("t = 3.001.")
+    assert window.explainer.marked_text().startswith("At t = 3.001 s,")
     window.time_bar.reset_button.click()
     assert window.explainer.marked_text() == ""
 

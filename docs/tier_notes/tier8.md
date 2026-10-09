@@ -275,6 +275,22 @@ register holds as untraced stay out: Leonardo's quarter of the weight, Coulomb's
 0.43), Morin's oak (0.62 and 0.48). They disagree with one another, and that disagreement is the first fact of the
 subject: μ belongs to a pair of surfaces in a condition.
 
+## A cue ball slides, then rolls
+
+A pool ball struck level with its centre leaves the cue without spin and slides. Its lowest point moves over the cloth at v − ω R, ω positive for a forward roll, and the cloth's sliding friction μ m g acts backward there. It slows the centre and spins the ball up, by Newton's second law and Tier 6's torque law:
+
+  m dv/dt = −μ m g,   I dω/dt = μ m g R.
+
+For a solid ball, I = (2/5) m R² (Tier 6, Re-openings, item 4), the sliding speed falls at (7/2) μ g and is gone at t₁ = 2 v₀ / (7 μ g). The ball then rolls at (5/7) v₀ and the friction stops acting. The 5/7 does not depend on μ. Friction acts at the contact, and the pull and the cloth's push are equal and opposite on one vertical line, so the ball's angular momentum about any point of the cloth is kept: m v₀ R + I ω₀ = (m R + I/R) v at the end, which gives
+
+  v_roll = (5 v₀ + 2 R ω₀) / 7.
+
+Friction turns 2/7 of the energy of a ball struck without spin into heat. In [A cue ball slides, then rolls](preset:CUE_BALL_SLIDES_THEN_ROLLS) a 0.17 kg ball at 2 m/s on cloth at μ = 0.2 rolls from 0.290945 s at 1.42857 ± 0.01 m/s, after 0.4988 m, its angular momentum about the origin kept at −0.0097155 kg m²/s and 0.097142 J of its 0.34 J gone to heat. A flat disc, I = ½ m R², would keep 2/3.
+
+The same law runs the player's spin shots. A blow between two balls passes through both centres and leaves the spins alone; the cue ball stops at it, nearly, and its spin, turned into motion by the cloth, decides where it goes. In [Follow, stun and draw](preset:FOLLOW_STUN_DRAW) three cue balls meet object balls at 1.5 m/s with e = 0.95: rolling, the cue ball follows at 0.452581 ± 0.22 m/s (the formula's 0.455357); sliding without spin, it stays at 0.0281535 ± 0.17 m/s (0.0267857); with backspin, it draws back at −0.400418 ± 0.16 m/s (−0.401786). The ranges are Tier 8's estimates for lasting contacts, wide enough at 1 ms steps to hold the stun ball's either sign; the nominal values carry the comparison. They differ from the formula by the cloth's friction before the blow and by the step, which solves the blow with the friction rows and keeps the friction's turn without its push: at 0.2 ms the follow cue ball reads 0.455077 ± 0.026 m/s. Each object ball rolls on at 5/7 of 1.4625 m/s, 1.04464 m/s.
+
+What the engine leaves out here: rolling resistance, so a rolling ball never stops; friction between two balls, which throws an object ball off its line; side spin and the massé, which need rotation in three axes (A6.5).
+
 ## Joints
 
 A distance joint holds an anchor on one body at a length from an anchor on another body, or from a fixed place

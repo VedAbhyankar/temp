@@ -193,6 +193,8 @@ def _at_rest(obj):
 def resolve(scene, was):
     """Tier 8's step after a scene's step: every island of contacts and joints solved, applied,
     corrected, logged and checked; returns the step's contact records (A8.20)."""
+    if scene.rule("A7.5").value != 0.0:  # A7.5: Tier 8's rows keep one line for both pushes
+        raise ValueError("Tier 8's solver solves contacts whose pushes act on one line (A7.5)")
     state, contact_state = scene.constraint_state(), scene.contact_state()
     takers = []
     if scene.collision_kind == "contact":
@@ -242,6 +244,8 @@ def _constraints(scene, state, contact_state, takers, index):
     joined = state.joined()
     found = []
     kept = []
+    # A7.6: the restitution's range is the universe's, Tier 7's and Tier 8's solvers alike
+    within, bent = contacts.restitution_rule(scene)
     for i, j, manifold, e in touching:
         a, b = takers[i], takers[j]
         key = frozenset((a.id, b.id))
@@ -252,6 +256,7 @@ def _constraints(scene, state, contact_state, takers, index):
         found.append(ContactConstraint(
             index[a.id], index[b.id], manifold, e, None if pair is None else pair.friction,
             keys, began=key in state.touching, fresh=key in contact_state.apart,
+            within=within, bent=bent,
         ))  # fmt: skip
         kept.append((i, j, manifold, e))
     for record in state.joints.values():

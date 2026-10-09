@@ -95,9 +95,9 @@ and at (6, 8) m from 10¹² kg, d = (−6, −8) m, |d|₁ = 14 m, it is 3 × 66
 >>> print(calculus.curl(lambda x: gravity.acceleration(M, origin, x), here))
 {{/session}}
 
-The taxicab law's curl is clear of zero by two thousand times its radius: proven nonzero, so the law is the gradient of no potential, and an orbit under it gains energy. [Taxicab orbit by force](preset:TAXICAB_ORBIT_BY_FORCE) runs one: a moon started at (6, 8) m with angular momentum 25.83464 kg m²/s keeps exactly that angular momentum at every step, while its energy climbs from −1.430 J to −0.481 J and it spirals out to 74 m. Newton's law, in the second line, has a curl that agrees with zero.
+The taxicab law's curl is clear of zero by two thousand times its radius: proven nonzero, so the law is the gradient of no potential, and an orbit under it gains energy. [Taxicab orbit by force](preset:TAXICAB_ORBIT_BY_FORCE) runs one, saved for 73 s: a moon started at (6, 8) m with angular momentum 25.83464 kg m²/s keeps exactly that angular momentum at every step, while its energy climbs from −1.430 J to −0.481 J and it spirals out to 74 m. Newton's law, in the second line, has a curl that agrees with zero.
 
-The potential formulation keeps Newton's law as a potential, φ = −G M / |d|₁, and derives the force as −∇φ. Its equipotentials are diamonds, and its force is perpendicular to their sides, along (±1, ±1), off the line to the mass ({{ref:fig:equipotentials}}). Its curl is zero wherever it is defined, so energy is kept; its force is off the line to the mass, so it exerts a torque, and angular momentum is not kept. [Taxicab orbit by potential](preset:TAXICAB_ORBIT_BY_POTENTIAL) measures it: over 73 s the energy holds at −1.430 J within its range, and the angular momentum swings between 21.5 and 35.0 kg m²/s from its start of 25.83. On the axes through the mass, where |d_x| or |d_y| has a corner, the potential has no slope, and the engine refuses the step (A5.17).
+The potential formulation keeps Newton's law as a potential, φ = −G M / |d|₁, and derives the force as −∇φ. Its equipotentials are diamonds, and its force is perpendicular to their sides, along (±1, ±1), off the line to the mass ({{ref:fig:equipotentials}}). Its curl is zero wherever it is defined, so energy is kept; its force is off the line to the mass, so it exerts a torque, and angular momentum is not kept. [Taxicab orbit by potential](preset:TAXICAB_ORBIT_BY_POTENTIAL) measures it in its saved run: over 73 s the energy holds at −1.430 J within its range, and the angular momentum swings between 21.5 and 36.7 kg m²/s from its start of 25.83. On the axes through the mass, where |d_x| or |d_y| has a corner, the potential has no slope, and the engine refuses the step (A5.17).
 
 ::: figure equipotentials
 {{svg:ch09.equipotentials}}
@@ -194,9 +194,9 @@ Departures of about 3.4 %, 0.9 %, 0.21 % and 0.05 %, falling as s², since the O
 :::
 
 ::: problem taxicab-runs computational
-Load [Taxicab orbit by force](preset:TAXICAB_ORBIT_BY_FORCE) and [Taxicab orbit by potential](preset:TAXICAB_ORBIT_BY_POTENTIAL), and read the Environment panel's Laws table for each. Which law does each keep, and where does the engine show the other failing?
+Load [Taxicab orbit by force](preset:TAXICAB_ORBIT_BY_FORCE) and [Taxicab orbit by potential](preset:TAXICAB_ORBIT_BY_POTENTIAL), and read the Environment panel's Laws table for each, and the Saved run page for the full 73 s. Which law does each keep, and where does the engine show the other failing?
 ::: shows
-The force formulation keeping angular momentum at 25.83464 kg m²/s with the energy climbing from −1.430 J; the potential formulation keeping energy with the angular momentum between 21.5 and 35.0 kg m²/s; and the table marking the law the environment does not promise.
+The force formulation keeping angular momentum at 25.83464 kg m²/s with the energy climbing from −1.430 J; the potential formulation keeping energy with the angular momentum between 21.5 and 36.7 kg m²/s; and the table marking the law the environment does not promise.
 :::
 
 ## Further reading
