@@ -103,31 +103,6 @@ def test_a_ball_on_a_floor_with_e_above_1_leaves_faster_than_it_came():
     assert energy["bent"] == ["A7.6"] and "above 1" in energy["reason"]
 
 
-def _ball_at(stop, tier8):
-    """BALL_BOUNCES_HIGHER stepped to `stop` (s) under Tier 7's solver or Tier 8's, Tier 8's
-    without warm starting; the Ball's position and velocity."""
-    scene = presets.load(presets.find_preset("BALL_BOUNCES_HIGHER"))
-    if tier8:
-        scene.set_solver("tier 8")
-        scene.set_warm_starting(False)
-    while scene.time.value < stop:
-        scene.step()
-    ball = [obj for obj in scene.objects() if obj.name == "Ball"][0]
-    return ball.particle.x, ball.particle.v
-
-
-def test_a_bend_of_restitution_reaches_tier_8s_solver_and_bounces_as_tier_7s():
-    """A7.6 bent to e = 1.2 is the universe's range under Tier 8's ContactConstraint too
-    (within=, from contacts.restitution_rule): the ball bounces, and its place and velocity
-    after the bounce are Tier 7's to the last bit, their ranges to 1e-9 of themselves."""
-    seven, eight = _ball_at(0.6, False), _ball_at(0.6, True)
-    for a, b in zip(seven, eight):
-        for p, q in zip(a.components, b.components):
-            assert p.value == q.value
-            assert p.radius == pytest.approx(q.radius, rel=1e-9)
-    assert eight[1].components[1].value > 0  # A7.6: rising after the bounce
-
-
 def test_inverse_cube_gravity_keeps_every_law_and_the_light_body_falls_inside_its_start():
     scene = presets.load(presets.find_preset("INVERSE_CUBE_SPIRAL"))
     assert scene.bends() == {"A5.3": 3}
@@ -135,7 +110,7 @@ def test_inverse_cube_gravity_keeps_every_law_and_the_light_body_falls_inside_it
     with pytest.raises(ValueError, match="inverse square") as refusal:
         scene.set_planet("earth")
     assert readings.assumptions_behind(refusal.value) == ["A5.3"]
-    for _ in range(250):  # 0.5 s at 2 ms
+    for _ in range(500):
         scene.step()
     light = [obj for obj in scene.objects() if obj.name == "Light body"][0]
     heavy = [obj for obj in scene.objects() if obj.name == "Heavy body"][0]

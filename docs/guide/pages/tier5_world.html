@@ -42,7 +42,7 @@
 >>> dt = period * (1.0 / 200)
 >>> print(speed, period, dt, sep="\n")
 {{/session}}</code></pre></div></div>
-  <p>The World steps one run, the <em>nominal run</em>, from the middle of every range. The true G, the true speed and the true step lie somewhere in their ranges, and the same integrator, stepping from them in exact arithmetic, makes another run. A body's range must hold that run. The World seeds every input whose range is wider than 2⁻⁴⁰ of it: here the start's speed, G and the step.</p>
+  <p>The World steps one run, the <strong>nominal run</strong>, from the middle of every range. The true G, the true speed and the true step lie somewhere in their ranges, and the same integrator, stepping from them in exact arithmetic, makes another run. A body's range must hold that run. The World seeds every input whose range is wider than 2⁻⁴⁰ of it: here the start's speed, G and the step.</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> moon = Particle(x=Vector2(r, 0.0 * METRE), v=Vector2(0.0 * METRE_PER_SECOND, speed), mass=decimal("1", KILOGRAM))
 >>> world = integrators.World([moon], integrators.fixed_masses([(mass, origin)]), "velocity verlet")
@@ -56,7 +56,7 @@
 
 <section id="shears">
   <h2><span class="sec">§2</span>An integrator as shears</h2>
-  <p>Each integrator is a sequence of two moves on the state (<var>x</var>, <var>v</var>). A <em>kick</em> is <var>v</var> ← <var>v</var> + <var>c</var> <var>h</var> a(<var>x</var>); a <em>drift</em> is <var>x</var> ← <var>x</var> + <var>c</var> <var>h</var> <var>v</var>. Velocity Verlet is a half kick with the places at the step's start, a whole drift, and a half kick with the new places:</p>
+  <p>Each integrator is a sequence of two moves on the state (<var>x</var>, <var>v</var>). A <strong>kick</strong> is <var>v</var> ← <var>v</var> + <var>c</var> <var>h</var> a(<var>x</var>); a <strong>drift</strong> is <var>x</var> ← <var>x</var> + <var>c</var> <var>h</var> <var>v</var>. Velocity Verlet is a half kick with the places at the step's start, a whole drift, and a half kick with the new places:</p>
   {{code:engine/tier5_gravitation/sensitivity.py:PROGRAMS}}
   <p>A drift is linear in the state, so it moves every deviation exactly: a deviation's place gains <var>c</var> <var>h</var> times its velocity. Every error the World must bound is made at a kick, where the pull a(<var>x</var>) is taken at a place the true run does not share.</p>
 </section>
@@ -87,11 +87,11 @@
 
 <section id="remainder">
   <h2><span class="sec">§5</span>The remainder, over a box</h2>
-  <p>What no column holds is the kick's remainder. It is bounded on each velocity by |<var>c</var> <var>h</var>| (E + X + P), each part worked on a <em>box</em>: the nominal places widened on each axis by F + Q + R, which holds every place the true run can be in, with every parameter over its range.</p>
+  <p>What no column holds is the kick's remainder. It is bounded on each velocity by |<var>c</var> <var>h</var>| (E + X + P), each part worked on a <strong>box</strong>: the nominal places widened on each axis by F + Q + R, which holds every place the true run can be in, with every parameter over its range.</p>
   <ul>
-    <li>E, the third order: Kᵢⱼ worked over the box, its radius how far the second derivative anywhere there can be from the middle used.</li>
-    <li>X, the slopes' spread: the second order and the rest move with the slope A(ξ) at some place ξ of the box, where the columns used A. By the mean value theorem, |A(ξ) − A| ≤ Σₖ Hₖ |ξₖ − <var>x̂</var>ₖ|, Hₖ the size of the Hessian over the box. X is that spread times Q + R.</li>
-    <li>P, the slopes' own rounding: their radii times F.</li>
+    <li><strong>E</strong>, the third order: Kᵢⱼ worked over the box, its radius how far the second derivative anywhere there can be from the middle used.</li>
+    <li><strong>X</strong>, the slopes' spread: the second order and the rest move with the slope A(ξ) at some place ξ of the box, where the columns used A. By the mean value theorem, |A(ξ) − A| ≤ Σₖ Hₖ |ξₖ − <var>x̂</var>ₖ|, Hₖ the size of the Hessian over the box. X is that spread times Q + R.</li>
+    <li><strong>P</strong>, the slopes' own rounding: their radii times F.</li>
   </ul>
   {{code:engine/tier5_gravitation/sensitivity.py:_Pull.spread}}
   <p>The spread can also be taken by working the slopes over the whole box in interval arithmetic. That costs less, 6 evaluations of the pull for three bodies in a plane where the Hessian takes 21, and overstates the spread: the same place enters the formula several times, and each entry widens the result. Two and a half orbits in, at (−10, 0) m, one entry is overstated eightfold. The rest, fed by X, widens the box, which widens the spread: the World's first version of this bound let the rest feed itself until it reached 10.9 m in three orbits. Now the World takes the Hessian's bound where X leads the remainder and keeps the smaller of the two:</p>
@@ -110,7 +110,7 @@
 
 <section id="wrapping">
   <h2><span class="sec">§7</span>A box that turns with the orbit</h2>
-  <p>Each step adds fresh deviations to the rest, and the step's Jacobian J carries the rest on. A box square to the axes cannot follow a turn: a square turned by an angle <var>t</var> needs a box cos <var>t</var> + sin <var>t</var> times as wide to hold it. A turn in <var>N</var> steps then grows the box by (cos 2π/<var>N</var> + sin 2π/<var>N</var>)<sup><var>N</var></sup>, which tends to e<sup>2π</sup> = 535 as the steps grow fine: the <em>wrapping effect</em>. The World holds the rest in a parallelepiped whose columns turn with the motion, made orthonormal again each step, Lohner's QR method:</p>
+  <p>Each step adds fresh deviations to the rest, and the step's Jacobian J carries the rest on. A box square to the axes cannot follow a turn: a square turned by an angle <var>t</var> needs a box cos <var>t</var> + sin <var>t</var> times as wide to hold it. A turn in <var>N</var> steps then grows the box by (cos 2π/<var>N</var> + sin 2π/<var>N</var>)<sup><var>N</var></sup>, which tends to e<sup>2π</sup> = 535 as the steps grow fine: the <strong>wrapping effect</strong>. The World holds the rest in a parallelepiped whose columns turn with the motion, made orthonormal again each step, Lohner's QR method:</p>
   {{svg:world_wrapping}}
   {{code:engine/tier5_gravitation/enclosure.py:Enclosure.advance}}
   <p class="note">The new widths are |Q⁻¹ D J C| <var>w</var> + |Q⁻¹ D| <var>f</var>, Q the new basis, D a power of two for each number so that metres and metres per second weigh alike, <var>f</var> the fresh deviations. Q is orthonormal to rounding; while ‖QᵀQ − I‖ ≤ ε &lt; ½ the World adds ε/(1 − ε) for Q⁻¹'s distance from Qᵀ. After each block of eight steps the columns, each times its width, are frozen and moved by J exactly from then on.</p>

@@ -15,8 +15,6 @@ _TESTS = "tests/test_tier5_gravitation.py::"
 _ERROR = "tests/test_tier5_world_error.py::"
 _SENSITIVITY = "engine.tier5_gravitation.sensitivity"
 _ENCLOSURE = "engine.tier5_gravitation.enclosure"
-_TIDES = "engine.tier5_gravitation.tides"
-_TIDE_TESTS = "tests/test_tier5_tides.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -382,119 +380,6 @@ ASSUMPTIONS = (
             "_run",
             f"{_ERROR}test_a_range_narrower_than_two_to_the_minus_40_of_its_number_is_carried_in"
             "_the_rounding",
-        ],
-    ),
-    Assumption(
-        "A5.29",
-        "A long run is one nominal run in floats, its truncation estimated by halving the step",
-        "Where a run spans decades and a World would take hours, a LongRun steps the same law "
-        "by velocity Verlet in binary64 floats, from the middles of its inputs alone. Each body "
-        "is given by its G M, zero or above, in three axes; it steps forward, a whole number of "
-        "steps; two bodies at one place have no pull. Its truncation is estimated by the same run "
-        "at half the step, |r_h - r_(h/2)| / 3; its inputs' ranges by runs from other inputs; "
-        "its rounding, far below the truncation, is not counted. Every figure is an estimate. "
-        "It is checked against a World: on the Mercury window, 88 days at half a day, the two "
-        "runs' Mercury lie 0.69 mm apart, inside the World's declared range.",
-        [
-            "engine.tier5_gravitation.long_run.LongRun.__init__",
-            "engine.tier5_gravitation.long_run.LongRun.accelerations",
-            "engine.tier5_gravitation.long_run.LongRun.step",
-            "engine.tier5_gravitation.long_run.LongRun.run",
-            "engine.tier5_gravitation.long_run.closest_approaches",
-            "engine.tier5_gravitation.long_run.richardson",
-            "simulation.presets.tier5_predictions.long_run_beside_the_world",
-        ],
-        [
-            "tests/test_tier5_long_run.py::test_the_float_pull_is_gravity_accelerations_law_axis"
-            "_by_axis",
-            "tests/test_tier5_long_run.py::test_a_circle_returns_after_keplers_period_its_miss"
-            "_falling_as_h_squared",
-            "tests/test_tier5_long_run.py::test_a_long_run_refuses_what_a5_29_rules_out",
-            "tests/test_tier5_predictions.py::test_the_float_run_lies_inside_the_worlds_range_on"
-            "_the_mercury_window",
-        ],
-    ),
-    Assumption(
-        "A5.41",
-        "The tide is the difference of two pulls, its leading term bounded",
-        "A source's tidal acceleration at a point of a planet is its pull there less its pull "
-        "at the planet's centre, each gravity.acceleration's, as vectors. For an offset r from "
-        "the centre and a distance d to the source, r < d, its first term in r / d is "
-        "(k / d^(n + 1)) ((n + 1)(u . r) u - r), with k = G M (1 m)^(n - 2) and u the unit "
-        "vector from the source to the centre: 2 G M r / d^3 outward along the line and "
-        "G M r / d^3 inward across it for the inverse square. What the first term leaves out "
-        "is at most n (n + 1) k r^2 / (2 (d - r)^(n + 2)), Taylor's remainder with the field's "
-        "second derivative along any direction at most n (n + 1) k / rho^(n + 2): for the Moon "
-        "at the Earth's surface 2.92e-8 m/s^2, 2.7 % of the leading 1.10e-6 m/s^2. A point as "
-        "far from the centre as the source is refused.",
-        [
-            f"{_TIDES}._inside",
-            f"{_TIDES}.tidal_acceleration",
-            f"{_TIDES}.leading_term",
-            f"{_TIDES}.remainder_bound",
-        ],
-        [
-            f"{_TIDE_TESTS}test_the_tide_is_two_pulls_apart_and_its_leading_term_agrees_within"
-            "_the_bound",
-            f"{_TIDE_TESTS}test_a_point_as_far_out_as_the_source_is_refused",
-        ],
-    ),
-    Assumption(
-        "A5.42",
-        "The equilibrium tide: the sea stands level on the tidal potential at every moment",
-        "Newton's equilibrium tide takes the sea's surface to lie at every moment where the "
-        "planet's pull and the tide's potential sum to a constant, over a rigid planet wholly "
-        "covered by the sea: g h + phi_tide = const, so the range from high water under the "
-        "source to low water across it is (n + 1) k R^2 / (2 g d^(n + 1)), 0.535 m for the "
-        "Moon and 0.246 m for the Sun. Two sources at an angle psi raise a range "
-        "sqrt(H1^2 + H2^2 + 2 H1 H2 cos 2 psi): 0.781 m aligned (spring) and 0.289 m at right "
-        "angles (neap). The sources lie in the planet's equatorial plane, so at latitude phi "
-        "the range is H cos^2 phi, a latitude beyond 90 degrees refused. Left out, each "
-        "named with its limit: the sea's own motion (to stay under the Moon the bulge sweeps "
-        "the equator at 450 m/s, and a long wave in an ocean 4 km deep runs at sqrt(g h), "
-        "198 m/s, so the sea cannot keep up), resonance of basins and shelves (the Bay of Fundy's mouth "
-        "reads 5.59 m, 20.8 times the 0.268 m of the equilibrium range at its 44.9 degrees "
-        "north), the coasts that block the bulge, the "
-        "solid Earth's own tide and the bulge's own pull (Love's numbers, a factor near "
-        "0.69), and tidal friction. A source inside the planet's radius is refused.",
-        [f"{_TIDES}.equilibrium_range", f"{_TIDES}.combined_range", f"{_TIDES}.local_range"],
-        [
-            f"{_TIDE_TESTS}test_newtons_equilibrium_tide_is_0_535_m_from_the_moon_and_0_246_m"
-            "_from_the_sun",
-            f"{_TIDE_TESTS}test_spring_and_neap_ranges_are_the_sum_and_difference",
-            f"{_TIDE_TESTS}test_the_range_at_a_latitude_is_cos_squared_of_the_equators",
-            "tests/test_tier5_tide_presets.py::test_the_bay_of_fundys_mouth_reads_twenty_times_its"
-            "_local_equilibrium_range",
-        ],
-    ),
-    Assumption(
-        "A5.43",
-        "A pull is given by its G M where G M is what is measured",
-        "The Sun's, the planets' and the Moon's pulls are measured as the product G M, from "
-        "orbits, far better than G alone: the Sun's G M to 2 parts in 10^10, the Earth's to "
-        "6 in 10^9 and the Moon's to 6 in 10^8 at three standard uncertainties, G to 6.7 in "
-        "10^5 (IERS Conventions 2010, Table 1.1; GRAIL; CODATA 2018). A body may be given by "
-        "its G M, in m^3/s^2: its pull on another body is m k / r^2 with k its G M, and G's "
-        "range does not enter it. Its mass, for its inertia, momentum and energy, is G M / G "
-        "and carries G's range; where a body's mass is what is measured, its pull stays "
-        "G m. Given as a mass G M / G, a body's pull would be G (G M / G), G's range twice "
-        "over, and the World would carry it as two inputs that do not know they are one: "
-        "over a synodic month the Moon's distance from the Earth spread by 1.1e7 m. A body "
-        "is given by exactly one of a mass and a G M; a G M of another "
-        "dimension is refused.",
-        [
-            "engine.tier5_gravitation.fields.Gravitation.by_gm",
-            "engine.tier5_gravitation.fields.Gravitation._strength",
-            "engine.tier5_gravitation.fields.Gravitation.pair_force",
-            "engine.tier5_gravitation.fields.Gravitation.pair_energy",
-        ],
-        [
-            "tests/test_tier5_gm_pulls.py::test_a_pull_given_by_g_m_carries_g_ms_range_alone",
-            "tests/test_tier5_gm_pulls.py::test_a_field_of_bodies_given_by_g_m_has_no_g_to_seed",
-            "tests/test_tier5_gm_pulls.py::test_a_g_m_of_another_dimension_is_refused",
-            "tests/test_tier5_gm_pulls.py::test_a_body_is_given_by_a_mass_or_a_g_m_not_both",
-            "tests/test_tier5_gm_pulls.py::test_a_month_of_the_sun_earth_and_moon_by_g_m_keeps"
-            "_the_moons_distance_to_tens_of_metres",
         ],
     ),
 )
