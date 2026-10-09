@@ -787,7 +787,7 @@ Simulation:
 | A13.20 | The scene's clock is the coordinate time of the scene's frame; a step is a slice of constant t; each body's proper time is read, watched and recorded | `Scene.step`, `Scene.proper_time`, `Scene.watch_proper_time` | A0.22 |
 | A13.21 | An event is a point (t, x) with a proven window, read in any inertial frame by transforming the window; an event validated in one frame is validated in every frame | `readings.events` | A0.28, A0.30 |
 | A13.22 | Two events keep their order in every frame when their separation is surely timelike; a spacelike pair is flagged "order depends on the frame"; an undecided pair is flagged undecided | `readings.order` | A0.38 |
-| A13.23 | A scene is drawn in a moving frame from its record: each body at the event where t′ is the chosen moment, by bisection; a body with no recorded event at that t′ is left out of the drawing, and the view says so | `readings.spacetime`, `readings.frame_view` | |
+| A13.23 | A scene is drawn in a moving frame from its record: each body at the event where t′ is the chosen moment, by bisection; a body with no recorded event at that t′ is left out of the drawing | `readings.spacetime`, `readings.frame_view` | |
 | A13.24 | A scene "as seen" by an observer draws each body at its retarded event, the light arriving now | `readings.as_seen` | |
 | A13.25 | A "what if" speed of light, shared with 11c (A11.41), is flagged in every reading | `Scene.set_speed_of_light` | A13.1 |
 | A13.26 | In a relativistic scene a collision with restitution strictly between 0 and 1 is refused until a rule shares its heat between the two rest masses (question Q5) | `Scene.set_restitution` | A7.6, A7.14 |
@@ -795,8 +795,7 @@ Simulation:
 
 ## The Scene, the sandbox's controls and views
 
-Every choice is a Scene call and a sandbox control (the owner's directive). Calls a scene must make before a run say
-so; the rest work at any moment.
+Every choice is a Scene call and a sandbox control (the owner's directive). Calls a scene must make before a run are labelled in the sandbox; the rest work at any moment.
 
 | Scene call | Sandbox control | Assumption |
 |---|---|---|
@@ -990,7 +989,7 @@ needs it.
 
 | # | Role | Commit title | The failing test or the check that opens it |
 |---|---|---|---|
-| 1 | R | `tier13b: the relativity dataset, each figure traced to its source` | `simulation/datasets/relativity.py` and `particles.py`; a test that every figure has a `Source` with its page, table or figure. D13.1's flight times and bars, D13.3, D13.6's counts and heights, D13.12, D13.13, D13.14 and D13.18 are traced first (question Q9); what cannot be traced stays out, and the notes say so |
+| 1 | R | `tier13b: the relativity dataset, each figure traced to its source` | `simulation/datasets/relativity.py` and `particles.py`; a test that every figure has a `Source` with its page, table or figure. D13.1's flight times and bars, D13.3, D13.6's counts and heights, D13.12, D13.13, D13.14 and D13.18 are traced first (question Q9); what cannot be traced stays out, and the notes list each figure that stays out |
 | 2 | S | `tier0: a measurement may be an upper limit` (R1, question Q7) | Michelson and Morley's "less than the twentieth part" cannot be entered |
 | 3 | E | `tier12: an electron pushed past the speed of light, the spec's trigger` | a strict expected failure, if Tier 12's last commit has not added it (question Q10) |
 | 4 | E | `tier11c: an interferometer turned through a right angle, under Galileo's rule` | a strict expected failure, if 11c's last commit has not added it |
@@ -1052,8 +1051,7 @@ needs it.
    which the bisection needs (question Q8).
 3. Unverified data. D13.1's flight times, D13.3, D13.6's sea-level count and heights, D13.12 to D13.14 and D13.18.
    Until commit 1 traces them, the presets that would use them run on labelled figures, and no verdict is printed.
-4. Bertozzi's 1 MeV point lies 0.058 below Einstein's v²/c². If the paper's bars do not cover it, the lesson says
-   so and reports the paper's own account of its energies.
+4. Bertozzi's 1 MeV point lies 0.058 below Einstein's v²/c². If the paper's bars do not cover it, the lesson marks the point as outside them and reports the paper's own account of its energies.
 5. The Newtonian bound in every older scene widens ranges at about the fifteenth digit; tests that pin a range's
    radius are re-read, and explainers are regenerated where a printed digit moves (question Q1).
 6. Flags crowding the Laws table. A relativistic scene with gravitation, joints and springs raises three flags;

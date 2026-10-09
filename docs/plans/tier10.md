@@ -596,7 +596,7 @@ coarse run at 0.05 s and LIOUVILLE_BLOB's forward Euler at ω h = 0.1, each labe
 
 The truncation of a nonlinear step is estimated, as at Tier 5. The bounded oscillation of H under a
 symplectic step is proven for linear systems and estimated for the rest. Chaos itself limits what any range can hold:
-past the horizon the engine's ranges cover the whole motion, and it says so.
+past the horizon the engine's ranges cover the whole motion.
 
 ## Engine additions
 
@@ -654,7 +654,7 @@ Each is its own commit, prefixed with the earlier tier's number and logged in th
 |---|---|---|---|---|
 | 5 | `calculus.py` | `sin`, `cos`, `exp` and `log` of dual numbers at every level of nesting, d sin u = cos u du, d exp u = exp u du, d log u = du/u, as `calculus.sqrt` does; the Quantity versions of `exp` and `log` are Tier 9's (`tier9: exp and log with proven ranges`) | every Lagrangian with an angle; r^(1−n) for n = 2.1 and Hall's 2.00000016 | `tier5: dual numbers carry sines, cosines, exponentials and logarithms` |
 | 2 | A2.10's statement and its check | the scene's frame is inertial; turning coordinates are a choice of coordinates whose Coriolis and centrifugal terms come from L. The check that can fail (HANDOVER, item 4): a body at rest in the inertial frame, read in turning coordinates, breaks the first law until those terms are counted | FOUCAULT_PANTHEON, EASTWARD_FALL, MERRY_GO_ROUND_IN_ITS_OWN_FRAME | `tier2: the frame is inertial; turning coordinates are a choice of coordinates` |
-| 5 (simulation) | `Scene.set_planet`, A5.27; new A5.30 | `set_planet("earth", turning=True, latitude=φ)`: the planet turns at its sidereal rate, 7.292116 × 10⁻⁵ rad/s; A5.27 restated, "the planet does not turn unless the scene says so", with the turning's largest effects named as the limit of every earlier ground preset: the centrifugal pull Ω² R cos φ, at most 0.0339 m/s², and the Coriolis pull 2 Ω \|v\|, at most 1.458 × 10⁻⁴ m/s² for each m/s | the Panthéon; the owner's directive that every idealization be named with its limit | `tier5: a planet may turn` |
+| 5 (simulation) | `Scene.set_planet`, A5.27; new A5.30 | `set_planet("earth", turning=True, latitude=φ)`: the planet turns at its sidereal rate, 7.292116 × 10⁻⁵ rad/s; A5.27 restated, "the planet does not turn unless the scene sets turning=True", with the turning's largest effects named as the limit of every earlier ground preset: the centrifugal pull Ω² R cos φ, at most 0.0339 m/s², and the Coriolis pull 2 Ω \|v\|, at most 1.458 × 10⁻⁴ m/s² for each m/s | the Panthéon; the owner's directive that every idealization be named with its limit | `tier5: a planet may turn` |
 | 5 (simulation) | `Scene.set_gravitation_exponent(n)`; new A5.29, "the gravitation exponent is 2 unless a scene chooses another, which the Laws table flags" | Bertrand's theorem and Hall's exponent in the sandbox | INVERSE_CUBE_UNIVERSE, HALLS_EXPONENT | `tier5: a "what if" exponent for gravitation` |
 | 9 (only if the owner chooses it, question Q3) | `tests/test_tier9_double_pendulum.py` | the frequency assertion compares with the slow mode's frequency at 2°, its amplitude correction included | an exact solution's frequency is 1.04 × 10⁻⁴ below the linear 2.39845 rad/s | `tier9: the double pendulum's frequency carries its amplitude correction` |
 
@@ -672,8 +672,7 @@ domain fails the check in the sandbox.
 - Tier 8's joint pendulum beside the Lagrangian pendulum (PENDULUM_LAGRANGE_AND_JOINT). At 5° both give 2.0059769 s.
   At 90° the joint pendulum's period also agrees with the AGM's 2.3666091 s within its declared range (Tier 8's plan,
   PENDULUM_SWINGS_WIDE). The spec's first acceptance scenario says the constraint solver "starts to break down" at large
-  angles; for one link, Tier 8's plan validates the joint pendulum at 90° (PENDULUM_SWINGS_WIDE), and this plan says
-  so as rule 8 asks. What differs is the error's form: the joint pendulum carries a violation, measured each step,
+  angles; for one link, Tier 8's plan validates the joint pendulum at 90° (PENDULUM_SWINGS_WIDE), and this plan records that validation as rule 8 asks. What differs is the error's form: the joint pendulum carries a violation, measured each step,
   and an energy moved by each position correction; the Lagrangian pendulum has neither, its accelerations proven and its H in a band that does not grow. For
   two links (the trigger) the difference is the one the test measures.
 - The small-angle normal modes are the linear limit of the full Lagrangian. Their error at amplitude A is of order
@@ -733,8 +732,7 @@ Simulation:
 
 ## The Scene, the sandbox's controls and views
 
-Every choice is a Scene call and a sandbox control (the owner's directive). Calls a scene must make before a run say
-so; the rest work at any moment, and each change starts a new stretch for the laws (A5.16).
+Every choice is a Scene call and a sandbox control (the owner's directive). Calls a scene must make before a run are labelled in the sandbox; the rest work at any moment, and each change starts a new stretch for the laws (A5.16).
 
 | Scene call | Sandbox control | Assumption |
 |---|---|---|
@@ -947,7 +945,7 @@ and a data role (R). A re-opening of an earlier tier is its own commit, before t
 | # | Role | Commit title | The failing test or the check that opens it |
 |---|---|---|---|
 | 1 | P | `tier9: a double pendulum's joints leak` (Tier 9's last commit) | `tests/test_tier9_double_pendulum.py`, a strict expected failure, its docstring logging the drift measured under Tier 8's joints |
-| 2 | R | `tier10: the measured data, each figure traced to its source` | `simulation/datasets/pendulums.py`, `chaos.py`, `apsides.py`, `descents.py`; a test that every figure has a `Source` with its table or page; what cannot be traced stays out, and the notes say so (Q12) |
+| 2 | R | `tier10: the measured data, each figure traced to its source` | `simulation/datasets/pendulums.py`, `chaos.py`, `apsides.py`, `descents.py`; a test that every figure has a `Source` with its table or page; what cannot be traced stays out, and the notes list each figure that stays out (Q12) |
 | 3 | E | `tier5: dual numbers carry sines, cosines, exponentials and logarithms` | d sin u, d cos u, d exp u, d log u at two levels of nesting, each against its closed form within its range |
 | 4 | E | `tier10: a system in generalized coordinates, its accelerations from L by nested duals` | the trigger passes: the double pendulum as a Lagrangian system with a hand-written T, Cholesky with interval pivots, RK4 at 1 ms for 20 s; the expected-failure marker removed in this commit; run time profiled (Q2) |
 | 5 | E | `tier10: kinetic energy from an embedding` | the double pendulum's T from its two places equals the hand-written T within ranges; the triple pendulum in three lines |
@@ -996,7 +994,7 @@ and a data role (R). A re-opening of an earlier tier is its own commit, before t
    unchanged and the rounding stays at the swing's scale.
 4. The trigger's frequency (Q3): an exact solution misses the linear mode by 1.04 × 10⁻⁴.
 5. Chaos and ranges. Past the horizon a chaotic run's declared ranges cover the whole motion, and Richardson's
-   estimate says nothing more. The Laws table marks a run past its horizon, and the explainers say so.
+   estimate says nothing more. The Laws table marks a run past its horizon, and the explainers mark it too.
 6. Unverified data. Shinbrot's apparatus, Phelps's times, Fulcher and Davis's periods, Kamerlingh Onnes's rates,
    Salva and Salva's figures, the eastward fall, Bernoulli's modes, Hénon and Heiles's energies: until each is read,
    its preset runs on chosen figures, labelled, and its evidence rows are empty (Q12).

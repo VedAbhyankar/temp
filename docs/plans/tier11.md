@@ -171,7 +171,7 @@ delayed pull (11c); Ptolemy's table, Newton's rings, Young's slits, Arago's spot
 
 ## Finite propagation, across the sub-tiers
 
-11a and 11b keep A5.1 for electromagnetism and say so in every reading (A11.8, A11.26): 11b reads the quasi-static
+11a and 11b keep A5.1 for electromagnetism and name A5.1 in every reading (A11.8, A11.26): 11b reads the quasi-static
 ratio, the light-crossing time of the scene over the time in which its sources change, and flags it above the scene's
 tolerance. 11c ends instantaneous action for electromagnetism, and its plan's section *Finite propagation, for every
 force so far* looks back over every force the engine has: contact and joints at the speed of sound (Tier 9's chain

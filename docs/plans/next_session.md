@@ -11,7 +11,7 @@ session_01VY74ta6zghaePx228pSmQu; the book, session_014Z4Ea87WCGPedjh4JR8MVP; wa
 session_01FJHgC4uHzZd1Ef3ni2vaCc; speed, session_01Ejy1kYSwSnQj9oBX1i5Yt3) cannot be reached from a session on another
 account, and their check-ins of 2026-10-11 09:10 UTC may resume them if that account's allowance allows. The first account's coordinator
 continues while its allowance lasts and keeps its rows of HANDOVER section 8 claimed; a session on the new account
-takes a row once that row says it is free, or the owner says so (the owner can tell the first coordinator to stop and
+takes a row once that row says it is free, or the owner states that the row is free (the owner can tell the first coordinator to stop and
 free its rows). It claims a row by committing its session id in the row and pushing
 to main before an agent starts.
 
