@@ -412,6 +412,10 @@ figure left out of every comparison until it is read.
 | Maupertuis's flattening, about 1/178, from the Lapland degree and Picard's | P.-L. M. de Maupertuis, *La figure de la terre* (1738), and his memoir in the *Mémoires de l'Académie royale des sciences* for 1737; the latitudes of Picard's arc, J. Picard, *Mesure de la terre* (1671) | out: the 1738 book's pages read give the two degrees (57437.9 and 57060 toises) and the formula, with no flattening and no latitude for Picard's arc |
 | Huygens's "578 à 577" | the page image of p. 156 of the 1690 Leiden printing | in the code as printed, read from the text layer; the image to be checked |
 | Jupiter's J2 from Juno, about 14 696 × 10⁻⁶ | L. Iess et al., *Nature* 555, 220–222 (2018), the table of zonal harmonics | out: the PDF could not be fetched; the explainer of GALILEAN_MOONS names the bulge without its size |
+| Marius's periods and distances of the four moons (1614) | S. Marius, *Mundus Iovialis* (Nuremberg, 1614), the table of periods; A. O. Prickard's translation, *The Observatory* 39 (1916), 367–381, 403–412, 443–452, 498–503 | out: GALILEOS_MOONS_1610 sets Galileo's periods of 1612 alone beside today's |
+| Galileo's own distances of the moons, in semi-diameters of Jupiter (1611–1612) | his notes of the satellites, *Le opere di Galileo Galilei*, Edizione Nazionale, vol. III part 2 | out: the third law in GALILEOS_MOONS_1610 uses JPL's radii with his periods |
+| Kepler's check of the 3/2 power on the Jovian moons, with Marius's figures | J. Kepler, *Epitome astronomiae Copernicanae*, Book IV, part 2 (1621) | out |
+| The dates between which Galileo counted the turns (the baseline of his periods) | his notes of 1610–1611 (Opere III) | estimated as 449 days, 7 January 1610 to 1 April 1611, in `galileo_moons.py`; it enters only the timing part of each period's sigma |
 
 ## The book, Chapter 19 (`docs/book/dossiers/19.md`)
 

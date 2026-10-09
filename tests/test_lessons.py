@@ -303,6 +303,7 @@ PREVIEW_SECONDS = {
     # axes (viz/refresh.py, _show_views), so its preview fails in the slow shard until one lands.
     "FOUR_AXES_ORBITS": 143,
     "ISING_ONSAGERS_TEMPERATURE": 169,
+    "GALILEOS_MOONS_1610": 140,  # measured 2026-10-09
     "COUNTS_IN_HALF_A_BOX": 92,
     "GROWING_G": 85,  # measured 2026-10-09
     "TIDAL_FIELD_ROUND_THE_EARTH": 90,

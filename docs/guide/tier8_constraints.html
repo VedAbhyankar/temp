@@ -594,47 +594,47 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="force">
   <h2><span class="sec">§4</span>The force a step carries</h2>
   <p>A constraint's force acts on the body through the next step, <var>F</var>ₙ = <var>P</var>ₙ / d<var>t</var> <a class="aid" href="correctness.html#assumption-A8.10">A8.10</a>. At rest the exact force holds the weight. The solve at step <var>n</var> starts from the velocity the last solve left, off the exact one by <var>e</var>ₙ₋₁, and its impulse takes that back as it holds the weight: <var>P</var>ₙ = −<var>m g</var> d<var>t</var> + <var>m</var> (<var>e</var>ₙ − <var>e</var>ₙ₋₁). So <var>F</var>ₙ is known to <var>m</var> (|<var>e</var>ₙ| + |<var>e</var>ₙ₋₁|) / d<var>t</var>, the passes' remainder of two steps. On a 60° slope with μ<sub>s</sub> = 2 the remainder swings between +1.78e-11 and −1.78e-11 m/s from step to step; declared to one step, the force left the middle of the next step at −5.35e-11 ± 3.57e-11 m/s, and the block's rest, held in one stretch of its calculator <a class="aid" href="correctness.html#assumption-A8.19">A8.19</a>, lay outside.</p>
-  <figure class="code"><figcaption><span class="code-name">_carry</span><span class="code-where">simulation/constraints.py · lines 426–466</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/constraints.py" data-first="426" data-last="466"><span class="ln" data-n="426"><span class="t-k">def</span> <span class="t-f">_carry</span>(scene, state, members, constraints, solution):</span>
-<span class="ln" data-n="427">    <span class="t-d">"""The memory for the next step: each row's impulse, and each body's force by constraint,</span></span>
-<span class="ln" data-n="428"><span class="t-d">    impulse over dt, which acts on it through the next step (A8.6, A8.10)."""</span></span>
-<span class="ln" data-n="429">    state.carried = {}</span>
-<span class="ln" data-n="430">    <span class="t-k">for</span> constraint <span class="t-k">in</span> constraints:</span>
-<span class="ln" data-n="431">        state.carried.update(constraint.impulses())</span>
-<span class="ln" data-n="432">    state.forces = {}</span>
-<span class="ln" data-n="433">    <span class="t-k">if</span> <span class="t-k">not</span> state.memory:</span>
-<span class="ln" data-n="434">        <span class="t-k">return</span></span>
-<span class="ln" data-n="435">    dt = scene.step_size</span>
-<span class="ln" data-n="436">    <span class="t-k">for</span> constraint <span class="t-k">in</span> constraints:</span>
-<span class="ln" data-n="437">        name = _name(scene, members, constraint)</span>
-<span class="ln" data-n="438">        <span class="t-k">for</span> k <span class="t-k">in</span> constraint.joins():</span>
-<span class="ln" data-n="439">            <span class="t-k">if</span> k <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">or</span> members[k].static:</span>
-<span class="ln" data-n="440">                <span class="t-k">continue</span></span>
-<span class="ln" data-n="441">            linear = angular = <span class="t-k">None</span></span>
-<span class="ln" data-n="442">            <span class="t-k">for</span> row <span class="t-k">in</span> constraint.rows():</span>
-<span class="ln" data-n="443">                <span class="t-k">for</span> body, sign, rn <span class="t-k">in</span> ((row.b, <span class="t-n">1.0</span>, row.rn_b), (row.a, -<span class="t-n">1.0</span>, row.rn_a)):</span>
-<span class="ln" data-n="444">                    <span class="t-k">if</span> body == k:</span>
-<span class="ln" data-n="445">                        part, turn = (sign * row.impulse) * row.normal, sign * rn * row.impulse</span>
-<span class="ln" data-n="446">                        linear = part <span class="t-k">if</span> linear <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">else</span> linear + part</span>
-<span class="ln" data-n="447">                        angular = turn <span class="t-k">if</span> angular <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">else</span> angular + turn</span>
-<span class="ln" data-n="448">            <span class="t-k">if</span> linear <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span>:</span>
-<span class="ln" data-n="449">                forces = state.forces.setdefault(members[k].<span class="t-b">id</span>, {})</span>
-<span class="ln" data-n="450">                forces[name] = ((<span class="t-n">1.0</span> / dt) * linear, angular / dt)  <span class="t-c"># A8.10: force = P / dt</span></span>
-<span class="ln" data-n="451">    before, state.undone = state.undone, {}</span>
-<span class="ln" data-n="452">    <span class="t-k">for</span> k, now <span class="t-k">in</span> solution.undone.items():  <span class="t-c"># A8.8, A8.10: what the passes left</span></span>
-<span class="ln" data-n="453">        state.undone[members[k].<span class="t-b">id</span>] = now</span>
-<span class="ln" data-n="454">        <span class="t-k">if</span> members[k].static <span class="t-k">or</span> members[k].<span class="t-b">id</span> <span class="t-k">not</span> <span class="t-k">in</span> state.forces:</span>
-<span class="ln" data-n="455">            <span class="t-k">continue</span></span>
-<span class="ln" data-n="456">        <span class="t-c"># A8.10: P_n = P*_n + M (e_n - e_(n-1)): the impulse also took back the error the last</span></span>
-<span class="ln" data-n="457">        <span class="t-c"># solve left, so the force is known to the undone of this step and of the step before</span></span>
-<span class="ln" data-n="458">        last = before.get(members[k].<span class="t-b">id</span>, (<span class="t-n">0.0</span>, <span class="t-n">0.0</span>, <span class="t-n">0.0</span>))</span>
-<span class="ln" data-n="459">        dvx, dvy, domega = (up(a + b) <span class="t-k">for</span> a, b <span class="t-k">in</span> <span class="t-b">zip</span>(now, last))</span>
-<span class="ln" data-n="460">        body, forces = members[k].particle, state.forces[members[k].<span class="t-b">id</span>]</span>
-<span class="ln" data-n="461">        name = <span class="t-b">sorted</span>(forces)[<span class="t-n">0</span>]</span>
-<span class="ln" data-n="462">        force, torque = forces[name]</span>
-<span class="ln" data-n="463">        m, inertia = body.mass, body.inertia</span>
-<span class="ln" data-n="464">        reach = Vector(*(m * Quantity(d, METRE / SECOND) / dt <span class="t-k">for</span> d <span class="t-k">in</span> (dvx, dvy)))</span>
-<span class="ln" data-n="465">        turn = inertia * Quantity(domega, RADIAN_PER_SECOND) / dt</span>
-<span class="ln" data-n="466">        forces[name] = (force.widened_by(reach), torque.widened_by(turn))</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">_carry</span><span class="code-where">simulation/constraints.py · lines 431–471</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/constraints.py" data-first="431" data-last="471"><span class="ln" data-n="431"><span class="t-k">def</span> <span class="t-f">_carry</span>(scene, state, members, constraints, solution):</span>
+<span class="ln" data-n="432">    <span class="t-d">"""The memory for the next step: each row's impulse, and each body's force by constraint,</span></span>
+<span class="ln" data-n="433"><span class="t-d">    impulse over dt, which acts on it through the next step (A8.6, A8.10)."""</span></span>
+<span class="ln" data-n="434">    state.carried = {}</span>
+<span class="ln" data-n="435">    <span class="t-k">for</span> constraint <span class="t-k">in</span> constraints:</span>
+<span class="ln" data-n="436">        state.carried.update(constraint.impulses())</span>
+<span class="ln" data-n="437">    state.forces = {}</span>
+<span class="ln" data-n="438">    <span class="t-k">if</span> <span class="t-k">not</span> state.memory:</span>
+<span class="ln" data-n="439">        <span class="t-k">return</span></span>
+<span class="ln" data-n="440">    dt = scene.step_size</span>
+<span class="ln" data-n="441">    <span class="t-k">for</span> constraint <span class="t-k">in</span> constraints:</span>
+<span class="ln" data-n="442">        name = _name(scene, members, constraint)</span>
+<span class="ln" data-n="443">        <span class="t-k">for</span> k <span class="t-k">in</span> constraint.joins():</span>
+<span class="ln" data-n="444">            <span class="t-k">if</span> k <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">or</span> members[k].static:</span>
+<span class="ln" data-n="445">                <span class="t-k">continue</span></span>
+<span class="ln" data-n="446">            linear = angular = <span class="t-k">None</span></span>
+<span class="ln" data-n="447">            <span class="t-k">for</span> row <span class="t-k">in</span> constraint.rows():</span>
+<span class="ln" data-n="448">                <span class="t-k">for</span> body, sign, rn <span class="t-k">in</span> ((row.b, <span class="t-n">1.0</span>, row.rn_b), (row.a, -<span class="t-n">1.0</span>, row.rn_a)):</span>
+<span class="ln" data-n="449">                    <span class="t-k">if</span> body == k:</span>
+<span class="ln" data-n="450">                        part, turn = (sign * row.impulse) * row.normal, sign * rn * row.impulse</span>
+<span class="ln" data-n="451">                        linear = part <span class="t-k">if</span> linear <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">else</span> linear + part</span>
+<span class="ln" data-n="452">                        angular = turn <span class="t-k">if</span> angular <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">else</span> angular + turn</span>
+<span class="ln" data-n="453">            <span class="t-k">if</span> linear <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span>:</span>
+<span class="ln" data-n="454">                forces = state.forces.setdefault(members[k].<span class="t-b">id</span>, {})</span>
+<span class="ln" data-n="455">                forces[name] = ((<span class="t-n">1.0</span> / dt) * linear, angular / dt)  <span class="t-c"># A8.10: force = P / dt</span></span>
+<span class="ln" data-n="456">    before, state.undone = state.undone, {}</span>
+<span class="ln" data-n="457">    <span class="t-k">for</span> k, now <span class="t-k">in</span> solution.undone.items():  <span class="t-c"># A8.8, A8.10: what the passes left</span></span>
+<span class="ln" data-n="458">        state.undone[members[k].<span class="t-b">id</span>] = now</span>
+<span class="ln" data-n="459">        <span class="t-k">if</span> members[k].static <span class="t-k">or</span> members[k].<span class="t-b">id</span> <span class="t-k">not</span> <span class="t-k">in</span> state.forces:</span>
+<span class="ln" data-n="460">            <span class="t-k">continue</span></span>
+<span class="ln" data-n="461">        <span class="t-c"># A8.10: P_n = P*_n + M (e_n - e_(n-1)): the impulse also took back the error the last</span></span>
+<span class="ln" data-n="462">        <span class="t-c"># solve left, so the force is known to the undone of this step and of the step before</span></span>
+<span class="ln" data-n="463">        last = before.get(members[k].<span class="t-b">id</span>, (<span class="t-n">0.0</span>, <span class="t-n">0.0</span>, <span class="t-n">0.0</span>))</span>
+<span class="ln" data-n="464">        dvx, dvy, domega = (up(a + b) <span class="t-k">for</span> a, b <span class="t-k">in</span> <span class="t-b">zip</span>(now, last))</span>
+<span class="ln" data-n="465">        body, forces = members[k].particle, state.forces[members[k].<span class="t-b">id</span>]</span>
+<span class="ln" data-n="466">        name = <span class="t-b">sorted</span>(forces)[<span class="t-n">0</span>]</span>
+<span class="ln" data-n="467">        force, torque = forces[name]</span>
+<span class="ln" data-n="468">        m, inertia = body.mass, body.inertia</span>
+<span class="ln" data-n="469">        reach = Vector(*(m * Quantity(d, METRE / SECOND) / dt <span class="t-k">for</span> d <span class="t-k">in</span> (dvx, dvy)))</span>
+<span class="ln" data-n="470">        turn = inertia * Quantity(domega, RADIAN_PER_SECOND) / dt</span>
+<span class="ln" data-n="471">        forces[name] = (force.widened_by(reach), torque.widened_by(turn))</span></code></pre></div></figure>
   <p class="note">The solve takes the carried force's value out of the velocity before it starts, exactly, so the force's range has no part in what the solve starts from; that part of the range is taken out of the solve's input. The three-box stack then declared ±4.12e-5 m after a second, where ±3.8e-5 m was declared with the force known to one step. With the widening fixed to subtract what Euler declared, at the upper end of |a|, it declares ±2.876e-5 m, within the 2.875989e-5 m derived from its terms step by step.</p>
 </section>
 

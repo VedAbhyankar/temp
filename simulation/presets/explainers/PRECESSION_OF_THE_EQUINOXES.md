@@ -12,9 +12,9 @@ with ω = 7.292115 × 10⁻⁵ rad/s and ε = 84381.406″. The Sun gives G M / 
 
 ### In the scene
 
-The Earth is a body in space, its spin axis tilted by ε about the scene's x axis from the pole of the ecliptic, spinning at ω. The Sun and the Moon circle it in the ecliptic, the Sun at 1 au, the Moon at the sidereal month and Kepler's radius. It is stepped every 900 s for a Julian year and sampled every day. The day-by-day azimuth of the spin axis round the ecliptic's pole is fitted with a straight line and the half-yearly and half-monthly nods of the axis, the terms at twice each orbit's rate.
+The Earth is a body in space, its spin axis tilted by ε about the scene's x axis from the pole of the ecliptic, spinning at ω. The Sun and the Moon circle it in the ecliptic, the Sun at 1 au, the Moon at the sidereal month and Kepler's radius. It is stepped every 900 s for a Julian year, 365.25 days, and sampled every quarter day, so that the 1461st sample ends the year. The day-by-day azimuth of the spin axis round the ecliptic's pole is fitted with a straight line and the half-yearly and half-monthly nods of the axis, the terms at twice each orbit's rate.
 
-At t = 366 days, the fitted rate is −7.76785497 × 10⁻¹² rad/s, 50.5627″ a year, three parts in a million from the calculator's averaged rate. L has turned from (0, −2.33047136, 5.37528823) × 10³³ to (−5.7 × 10²⁹, −2.33046957, 5.37528898) × 10³³ kg m²/s, and its size is unchanged within 2 × 10⁻⁷.
+At t = 365.25 days, the fitted rate is −7.76781096 × 10⁻¹² rad/s, 50.5624″ a year, three parts in a million from the calculator's averaged rate. L has turned from (0, −2.33047136, 5.37528823) × 10³³ to (−5.74 × 10²⁹, −2.33046878, 5.37528933) × 10³³ kg m²/s, and its size is unchanged within 2 × 10⁻⁹.
 
 ### What it shows
 
@@ -28,7 +28,7 @@ Remove the Moon from the build: the rate falls to a third, 15.9″ a year, the S
 
 ```python
 def precession_of_the_equinoxes(scene):
-    scene.set_step_size(DAY)
+    scene.set_step_size(DAY * 0.25)
     j2, h = DATA["The Earth's J2"].value, DATA["The Earth's dynamical flattening H"].value
     tilt = DATA["The obliquity of the ecliptic at J2000.0"].value
     mass = Quantity(EARTH_GM.value / G.value, KILOGRAM)
