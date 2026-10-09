@@ -3052,7 +3052,8 @@ class Scene(
             raise ValueError("a place on the ground needs a centred planet in three axes (A5.45)")
         rate = self.planet_spin  # A5.45: a still planet carries its ground at no speed
         rate = 0.0 * SIDEREAL_RATES[held.planet] if rate is None else rate
-        angle = self.planet_angle() or Quantity(0.0, DIMENSIONLESS)
+        angle = self.planet_angle()
+        angle = Quantity(0.0, DIMENSIONLESS) if angle is None else angle
         reach = held.radius if height is None else held.radius + height
         return planet_frame.ground_place(reach, latitude, longitude, angle, rate)
 
