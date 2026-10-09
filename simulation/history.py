@@ -15,6 +15,8 @@ from engine.tier0_kinematics_scalar.quantity import SECOND, require
 from engine.tier0_kinematics_scalar.rate_law import PER_SECOND, RateParticle1D
 from engine.tier0_kinematics_scalar.rate_law import position_at as rate_position_at
 from engine.tier0_kinematics_scalar.register import chopped
+from engine.tier3_energy import heat
+from engine.tier3_energy.units import JOULE_PER_KELVIN
 
 
 class RatePhase:
@@ -47,6 +49,25 @@ class RatePhase:
 
 class HistoryMixin:
     """The Scene's clock register and its bodies on a rate law."""
+
+    # --- a bath the scene's heat warms (A3.13) -----------------------------------------------
+
+    def set_heat_bath(self, capacity):
+        """A closed bath of heat capacity `capacity`, J/K, that the heat of the scene's dashpots,
+        drag and meetings warms (A3.13); None takes it away."""
+        if capacity is not None:
+            require(capacity, JOULE_PER_KELVIN, "a bath's heat capacity")
+        self._bath = capacity
+
+    def heat_bath(self):
+        """The bath's heat capacity in J/K, or None."""
+        return getattr(self, "_bath", None)
+
+    def bath_warming(self):
+        """The bath's rise so far: the heat made so far over its capacity (A3.12, A3.13)."""
+        if self.heat_bath() is None:  # A3.13: no bath, no rise
+            raise ValueError("the scene has no bath to warm: set_heat_bath first (A3.13)")
+        return heat.warming(self.spring_heat(), self.heat_bath())  # A3.13: all the heat
 
     # --- a clock register (A0.46) -----------------------------------------------------------
 
