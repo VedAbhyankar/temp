@@ -100,31 +100,15 @@ def square(q):
     return Quantity(middle, q.dimension * q.dimension, up(up(far * far) - middle))
 
 
-ONE_LINE = None  # the two pushes act on one line, through the contact point (A7.5)
-LINES = 0.1  # the largest offset s a universe may move each push's line by, in metres (A7.5)
-
-
-def checked_line(shift):
-    """`shift`, the offset s of a push's line in metres, within 0.1 m of zero (A7.5)."""
-    require(shift, METRE, "the offset of a push's line")
-    if abs(shift.value) + shift.radius > LINES:  # A7.5: a universe moves the lines this far
-        raise ValueError(f"a push's line moves by at most {LINES:g} m, not {shift!r} (A7.5)")
-    return shift
-
-
-def lever_arm(body, offset, normal, shift=ONE_LINE):
-    """r x n + s, the turning effect of a push along n at the offset r (A7.5).
+def lever_arm(body, offset, normal):
+    """r x n, the turning effect of a push along n at the offset r (A7.5).
 
     A disc's contact point lies on the normal through its centre, so its lever arm is
-    exactly zero. shift: in a universe that bends A7.5, the push's line moved sideways by s.
+    exactly zero.
     """
     if isinstance(body.shape, Disc):  # A7.5: a push between discs passes through the centre
-        arm = 0.0 * METRE
-    else:
-        arm = offset.cross(normal)
-    if shift is ONE_LINE:  # A7.5: one line for both pushes, ours
-        return arm
-    return arm + shift  # A7.5 bent: the line moved by s, a couple on the pair
+        return 0.0 * METRE
+    return offset.cross(normal)
 
 
 def inverse_effective_mass(a, b, rn_a, rn_b, reaction=1.0):

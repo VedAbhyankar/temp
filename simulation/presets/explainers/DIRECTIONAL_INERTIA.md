@@ -31,7 +31,7 @@ At t = 2 s. The 45° body is at (1.41421, −1.05719) m, the calculator's place 
 
 ### Set beside the measurement
 
-Hughes, Robinson and Beltran-Lopez (1960) and Drever (1961) watched the spins of lithium-7 nuclei precess in a magnetic field as the Earth's turning swung the field's direction against the Galaxy. A nucleon whose inertia differed by direction would split the nucleus's resonance into lines that wander through the sidereal day; none appeared. Rañada's review (arXiv:gr-qc/0402120, 2004) quotes Drever's bound on the anisotropy as Δm / m below 5 × 10⁻²³, with no confidence level, and a bound's verdict reads allowed or excluded (docs/DATA.md). The evidence rows read this universe's δ from the run, a_x / a_y − 1 = 0.5, which the bound excludes by 10²² times; ours, 0, it allows.
+Hughes, Robinson and Beltran-Lopez (1960) and Drever (1961) watched the spins of lithium-7 nuclei precess in a magnetic field as the Earth's turning swung the field's direction against the Galaxy. A nucleon whose inertia differed by direction would split the nucleus's resonance into lines that wander through the sidereal day; none appeared. The reviews quote Drever's bound on the anisotropy as Δm / m below 5 × 10⁻²³. The evidence rows read this universe's δ from the run, a_x / a_y − 1 = 0.5, which the bound excludes by 10²² times; ours, 0, it allows.
 
 ### What it shows
 
@@ -67,4 +67,4 @@ scene.stop_at_time(decimal("2", SECOND))
 
 ### Sources
 
-G. Cocconi and E. E. Salpeter, Nuovo Cimento 10, 646 (1958); V. W. Hughes, H. G. Robinson and V. Beltran-Lopez, Phys. Rev. Lett. 4, 342 (1960); R. W. P. Drever, Phil. Mag. 6, 683 (1961); A. F. Rañada, arXiv:gr-qc/0402120 (2004); MIT 8.01 Fall 1999 (Lewin), Lecture 6 (Newton's laws); docs/UNIVERSES.md for the bend.
+G. Cocconi and E. E. Salpeter, Nuovo Cimento 10, 646 (1958); V. W. Hughes, H. G. Robinson and V. Beltran-Lopez, Phys. Rev. Lett. 4, 342 (1960); R. W. P. Drever, Phil. Mag. 6, 683 (1961); MIT 8.01 Fall 1999 (Lewin), Lecture 6 (Newton's laws); docs/UNIVERSES.md for the bend.

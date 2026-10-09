@@ -33,7 +33,7 @@ SECTIONS = (
     "### Literature",
 )
 COVERAGE = "#### Every scenario, and the preset that shows it"
-STORY = ("### Why it must be so", "### What breaks without it", "### Where it holds")
+STORY = ("**Why it must be so.**", "**What breaks without it.**", "**Where it holds.**")
 
 
 def text():
@@ -127,7 +127,7 @@ def test_the_notes_state_every_tier_3_assumption_by_its_id_with_its_registered_s
     held = [entry for entry in readings.assumptions_held() if entry["tier"] == 3]
     assert {f"A3.{n}" for n in range(1, 12)} <= {entry["id"] for entry in held}
     for entry in held:
-        assert f"| {entry['id']} |" in notes, entry["id"]
+        assert f"**{entry['id']}**" in notes, entry["id"]
         assert entry["statement"] in notes, entry["id"]
 
 
