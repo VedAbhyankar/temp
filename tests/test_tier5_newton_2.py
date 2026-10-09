@@ -3,6 +3,8 @@ and set beside the law with Newton's figures and with today's (A0.40)."""
 
 import math
 
+import pytest
+
 from simulation import presets, readings
 from simulation.datasets import find
 from simulation.datasets.moon_test import astronomers_distances, picard_radius, sun_augmentation
@@ -18,6 +20,13 @@ FOOT = 4500 / 13853
 def _rows(key):
     preset = presets.find_preset(key)
     return readings.evidence(presets.load(preset), preset)
+
+
+def _rows_after_run(key):
+    preset = presets.find_preset(key)
+    scene = presets.load(preset)
+    scene.run()
+    return readings.evidence(scene, preset)
 
 
 def test_prop_iv_figures_as_printed():
@@ -76,3 +85,29 @@ def test_the_hemisphere_pulls_across_with_g_m_a_over_2_r_cubed_and_tilts_the_lin
     assert 0.002368 < up.value < 0.00237
     assert 78.17 < hemisphere_deflection().value < 78.18
     assert [r["verdict"] for r in _rows("NEWTONS_MOUNTAIN")] == ["allowed", "undecided"]
+
+
+def test_galileos_periods_as_printed_with_the_grain_and_the_timing():
+    from simulation.datasets.galileo_moons import galileo_period, hourly_period
+
+    data = find("GALILEOS_MOONS")
+    io = data["Galileo 1612: Io's period"]
+    assert "ore 18 e quasi meza" in io.source.where and "16, or. 18" in io.source.where
+    assert io.value.value == 42.5 * 3600 and abs(io.sigma.value / 60 - 8.77) < 0.01
+    assert abs(galileo_period("Callisto").sigma.value / 60 - 33.03) < 0.01
+    assert abs(hourly_period("Callisto").value / 3600 - 396.33) < 0.01
+    assert "one or two minutes" in data["Galileo, 1610 Jan. 15 +3 h: Callisto"].source.where
+
+
+@pytest.mark.slow
+def test_galileos_moons_his_periods_are_synodic_and_his_dots_fit_the_run():
+    rows = _rows_after_run("GALILEOS_MOONS_1610")
+    periods = rows[:8]
+    synodic, sidereal = periods[0::2], periods[1::2]
+    assert all(r["verdict"] == "agrees" and r["separation"] < 0.35 for r in synodic)
+    assert abs(sidereal[3]["separation"] - 2.66) < 0.01  # Callisto against the sidereal month
+    assert all(r["verdict"] == "agrees" and r["separation"] < 0.25 for r in rows[8:12])
+    assert [r["verdict"] for r in rows[12:16]] == ["agrees"] * 4  # the third law today
+    assert rows[16]["verdict"] == "undecided"  # "half a month"
+    dots = rows[17:]
+    assert len(dots) == 18 and all(r["verdict"] == "agrees" for r in dots)

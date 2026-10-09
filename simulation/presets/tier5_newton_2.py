@@ -397,7 +397,7 @@ def galileos_moons_1610(scene):
         radius=decimal("71492000", METRE),
     )
     for moon in MOONS:
-        a = Quantity(jpl_axis(moon).value, METRE)  # the table's centre: a start, not a range
+        a = Quantity(jpl_axis(moon).value, METRE)  # the table's centre, the run's start
         east, rate = _horizons_offset(moon, day, ut)
         cosine = max(-1.0, min(1.0, -east / ARCMINUTES_PER_RADIAN * delta / a.value))
         sine = math.sqrt(1.0 - cosine * cosine) * (-1.0 if rate < 0.0 else 1.0)
@@ -416,8 +416,10 @@ def galileos_moons_1610(scene):
 
 def run_minutes(scene, day, hours, moons):
     """The run's offset east of Jupiter, minutes of arc, of the moon (or the pair seen as one
-    dot) over Galileo's hour read to half an hour either side: every sample of the window,
-    -x / Delta with Delta Horizons's range for that hour. None if the run has not reached it."""
+    dot) over Galileo's hour read to half an hour either side: every sample from the last at
+    or before the window's start to the first at or after its end, so that the samples
+    bracket it, -x / Delta with Delta Horizons's range for that hour. None if the run has not
+    reached it."""
     jupiter = named(scene, "Jupiter")
     start = ((day - FIRST_NIGHT) * 24.0 + sunsets()[day] + float(hours) - _start_ut()) * 3600.0
     window = (start - 1800.0, start + 1800.0)
@@ -427,11 +429,13 @@ def run_minutes(scene, day, hours, moons):
         return None
     centre_x = jupiter_trace.column("x", 0)
     delta = earth_jupiter_au(day, sunsets()[day] + float(hours)) * AU_METRES
+    first = max(k for k, t in enumerate(times) if t <= window[0])
+    last = min(k for k, t in enumerate(times) if t >= window[1])
     values = []
     for moon in moons:
         xs = scene.trace(named(scene, moon).id).column("x", 0)
         values += [-(xs[k] - centre_x[k]) / delta * ARCMINUTES_PER_RADIAN
-                   for k, t in enumerate(times) if window[0] <= t <= window[1]]  # fmt: skip
+                   for k in range(first, last + 1)]  # fmt: skip
     low, high = min(values), max(values)
     return Quantity((low + high) / 2.0, DIMENSIONLESS, radius=(high - low) / 2.0)
 

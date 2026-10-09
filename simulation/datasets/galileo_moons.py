@@ -8,7 +8,7 @@ arc, measured with the plates of graded apertures on the objective: "within an e
 two minutes". That sentence is the instrument's resolution as Galileo states it (DATA.md rule
 1): read as a maximum of 2', sigma = 2' / sqrt 3 = 1.15'. Which moon each dot is, Galileo could
 not say; it is read here from JPL's Horizons for the same moments (files/horizons/README.md),
-and the identification is the ephemeris's, not his.
+and the identification is the ephemeris's.
 
 The Discorso intorno alle cose che stanno in su l'acqua (Florence, 1612) gives the four periods
 he found in Rome in April 1611, each with its hourly motion: the first "in giorni naturali 1 e
