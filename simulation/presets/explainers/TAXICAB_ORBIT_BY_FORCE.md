@@ -8,7 +8,7 @@ A pull along the line to the planet has no torque about it, so angular momentum 
 
 ### In the scene
 
-A flat scene, Manhattan space, gravitation in the force formulation. A 1 kg Moon starts at (6, 8) m, 10 m from a 10¹² kg Planet at the origin, moving at (−2.06677, 1.55008) m/s: 2.58347 m/s, √(G M / 10 m), at right angles to the line between them, the speed of a circle in Euclidean space. Both bodies are free and pull each other by gravitation, stepped every 5 ms under *Velocity Verlet* for 73 s, three turns of the Euclidean circle.
+A flat scene, Manhattan space, gravitation in the force formulation. A 1 kg Moon starts at (6, 8) m, 10 m from a 10¹² kg Planet at the origin, moving at (−2.06677, 1.55008) m/s: 2.58347 m/s, √(G M / 10 m), at right angles to the line between them, the speed of a circle in Euclidean space. Both bodies are free and pull each other by gravitation, stepped every 5 ms under *Velocity Verlet*. The live run stops at 16 s, two thirds of a turn of the Euclidean circle, to stay within the two minutes a preset may take (decision 6 of docs/plans/decisions.md): each step carries the World's estimate of its error, and the full 73 s, three turns of the Euclidean circle, takes about nine minutes. That full run was made once and saved, with its seed and the content hash of the code that made it; the Readings' Saved run page plays it, and `python tools/run_preset.py TAXICAB_ORBIT_BY_FORCE --saved` prints it. Every reading below is the saved run's.
 
 ### Look
 
@@ -24,7 +24,7 @@ Giving the force as a law keeps what the law's direction guarantees, angular mom
 
 ### Try
 
-Switch back to *a potential*: the laws trade places again. Raise the moon's speed: it climbs away for good, its angular momentum still exactly kept.
+Set the stop to 73 s and run it live: the saved readings again, to the last digit, in about nine minutes. Switch back to *a potential*: the laws trade places again. Raise the moon's speed: it climbs away for good, its angular momentum still exactly kept.
 
 ### Build it yourself
 
@@ -47,7 +47,7 @@ scene.add_body(
     v=Vector2(decimal("-2.06677", METRE_PER_SECOND), decimal("1.55008", METRE_PER_SECOND)),
     mass=decimal("1", KILOGRAM),
 )
-scene.stop_at_time(decimal("73", SECOND))
+scene.stop_at_time(decimal("16", SECOND))
 ```
 
 ### Sources

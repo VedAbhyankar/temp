@@ -8,7 +8,7 @@ In Euclidean space the force law, G M m / r² toward the planet, and the gradien
 
 ### In the scene
 
-A flat scene, Euclidean space, gravitation in the potential formulation. A 1 kg Moon starts at (6, 8) m, 10 m from a 10¹² kg Planet at the origin, moving at (−2.06677, 1.55008) m/s: 2.58347 m/s, √(G M / 10 m), at right angles to the line between them, the speed of a circle in Euclidean space. Both bodies are free and pull each other by gravitation, stepped every 5 ms under *Velocity Verlet* for 73 s, three turns of the Euclidean circle.
+A flat scene, Euclidean space, gravitation in the potential formulation. A 1 kg Moon starts at (6, 8) m, 10 m from a 10¹² kg Planet at the origin, moving at (−2.06677, 1.55008) m/s: 2.58347 m/s, √(G M / 10 m), at right angles to the line between them, the speed of a circle in Euclidean space. Both bodies are free and pull each other by gravitation, stepped every 5 ms under *Velocity Verlet*. The live run stops at 12.16 s, half a turn of the circle, to stay within the two minutes a preset may take (decision 6 of docs/plans/decisions.md): each step carries the World's estimate of its error, and the full 73 s, three turns of the Euclidean circle, takes about thirteen minutes. That full run was made once and saved, with its seed and the content hash of the code that made it; the Readings' Saved run page plays it, and `python tools/run_preset.py EUCLIDEAN_ORBIT --saved` prints it. Every reading below is the saved run's.
 
 ### Look
 
@@ -22,7 +22,7 @@ In Euclidean space it makes no difference whether the force is the cause or the 
 
 ### Try
 
-In the Environment panel switch gravitation to *a force* before running: the run is the same to the last digit shown. Then choose *Manhattan* under Space: see the two presets that follow.
+Set the stop to 73 s and run it live: the saved readings again, to the last digit, in about thirteen minutes. In the Environment panel switch gravitation to *a force* before running: the run is the same to the last digit shown. Then choose *Manhattan* under Space: see the two presets that follow.
 
 ### Build it yourself
 
@@ -44,7 +44,7 @@ scene.add_body(
     v=Vector2(decimal("-2.06677", METRE_PER_SECOND), decimal("1.55008", METRE_PER_SECOND)),
     mass=decimal("1", KILOGRAM),
 )
-scene.stop_at_time(decimal("73", SECOND))
+scene.stop_at_time(decimal("12.16", SECOND))
 ```
 
 ### Sources

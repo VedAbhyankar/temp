@@ -5,6 +5,7 @@ How to add one, and the rules every figure follows: docs/DATA.md.
 
 from simulation.datasets.ball_limits import BALL_LIMITS
 from simulation.datasets.bounces import BOUNCES
+from simulation.datasets.alternate_laws import ALTERNATE_LAWS
 from simulation.datasets.antimatter import ANTIMATTER
 from simulation.datasets.brownian import BROWNIAN
 from simulation.datasets.carbon_dioxide import CARBON_DIOXIDE
@@ -44,6 +45,7 @@ from simulation.datasets.relativity import RELATIVITY
 from simulation.datasets.roemer import ROEMER
 from simulation.datasets.tycho import TYCHO_MARS
 from simulation.datasets.moons import GALILEAN_MOONS
+from simulation.datasets.galileo_moons import GALILEOS_MOONS
 from simulation.datasets.earth_shape import EARTH_SHAPE
 from simulation.datasets.seconds_pendulum import KATER
 from simulation.datasets.third_law import THIRD_LAW
@@ -78,6 +80,7 @@ DATASETS = (
     ROEMER,
     TYCHO_MARS,
     GALILEAN_MOONS,
+    GALILEOS_MOONS,
     EARTH_SHAPE,
     ROTATION_IN_SPACE,
     CHAOS,
@@ -105,6 +108,7 @@ DATASETS = (
     ENGINES,
     CARBON_DIOXIDE,
     ANTIMATTER,
+    ALTERNATE_LAWS,
     TROJANS,
     BROWNIAN,
     TRANSPORT,

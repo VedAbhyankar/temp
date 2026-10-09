@@ -994,18 +994,18 @@ def system_energy(scene, nominal=False):
     return figure(energy_now)
 
 
-def _system_energies(scene, masses, positions, velocities):
+def _system_energies(scene, masses, positions, velocities, at=None):
     """Kinetic, potential (None where no field acts) and mechanical energy of the
     bodies with a mass together: their kinetic energy and the potential energy of
     every acting field of the environment, each counting its members, by the
-    scene's metric (A5.10, A5.15)."""
+    scene's metric (A5.10, A5.15); `at`, the moment whose laws apply (A5.2), now if None."""
     kinetic = None
     for mass, v in zip(masses, velocities):
         k = energies.kinetic(mass, v, scene.rule("A2.2"), scene.norm)  # A2.2, A1.26, as bent
         kinetic = k if kinetic is None else kinetic + k
     if not (scene.acting_fields() or scene.springs() or scene.contact_springs() or scene.charges()):
         return kinetic, None, kinetic  # A9.18, A11.3: springs and charges hold energy too
-    potential = scene.potential_energy(masses, positions)
+    potential = scene.potential_energy(masses, positions, at)
     return kinetic, potential, kinetic + potential
 
 
@@ -1103,9 +1103,11 @@ def system(scene):
             for when, omega in (("", obj.particle.omega), ("_start", start_omega[obj.id])):
                 k = inertia * omega * omega * 0.5
                 spinning[when] = k if spinning[when] is None else spinning[when] + k
+    began = since["time"] if since else 0.0 * SECOND  # A5.2: the start's G, where it changes
     for when, xs, vs in (("", now_x, now_v), ("_start", start_x, start_v)):
+        at = began if when else None
         try:
-            kinetic, potential, mechanical = _system_energies(scene, masses, xs, vs)
+            kinetic, potential, mechanical = _system_energies(scene, masses, xs, vs, at)
             if spinning[when] is not None:
                 kinetic, mechanical = kinetic + spinning[when], mechanical + spinning[when]
             decided[when] = mechanical
@@ -1120,7 +1122,7 @@ def system(scene):
             else:
                 found["mechanical_start"] = None
         _, _, nominal = _system_energies(
-            scene, masses, [x.nominal() for x in xs], [v.nominal() for v in vs]
+            scene, masses, [x.nominal() for x in xs], [v.nominal() for v in vs], at
         )
         if spinning[when] is not None:
             nominal = nominal + Quantity(spinning[when].value, spinning[when].dimension)
@@ -1805,9 +1807,9 @@ def pair_restitution_rows(scene):
 
 def constraint_settings(scene):
     """Tier 8's settings as plain data, for the sandbox's controls (A8.6, A8.7, A8.15, A8.16,
-    A8.20): the solver, its memory and passes, the position correction with its fraction and
-    slop, each body's surface, each pair of surfaces' coefficients (with where each came from),
-    each joint."""
+    A8.20, A8.22): the solver, its memory, passes and error frame, the position correction with
+    its fraction and slop, each body's surface, each pair of surfaces' coefficients (with where
+    each came from), each joint."""
     kind, fraction, slop = scene.position_correction
 
     def names(object_id):
@@ -1831,6 +1833,7 @@ def constraint_settings(scene):
     known = {s for s in surfaces.values() if s} | {s for row in table for s in row["surfaces"]}
     return {
         "solver": scene.solver,
+        "error_frame": scene.error_frame(),
         "warm_starting": scene.warm_starting,
         "iterations": scene.iterations,
         "correction": kind,

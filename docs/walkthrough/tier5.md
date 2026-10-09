@@ -173,11 +173,11 @@ Every step has its call in code: `set_gravitation(True)`, `set_integrator("veloc
 
 ## 12. One moon, two spaces, two formulations: [A circular orbit in Euclidean space](preset:EUCLIDEAN_ORBIT), [A taxicab orbit, its force a potential's gradient](preset:TAXICAB_ORBIT_BY_POTENTIAL), [A taxicab orbit, its force a law](preset:TAXICAB_ORBIT_BY_FORCE)
 
-The three presets build the same scene and differ in one line each. A 1 kg moon at (6, 8) m, 10 m from a 10¹² kg planet, moving at (−2.06677, 1.55008) m/s, the Euclidean circular speed; Verlet, 5 ms steps, 73 s. Open the Environment dock (right, beside the Explainer): *Space* shows the metric, the *Gravitation* group its formulation, and the *Laws* table what the environment promises and what the run does.
+The three presets build the same scene and differ in one line each. A 1 kg moon at (6, 8) m, 10 m from a 10¹² kg planet, moving at (−2.06677, 1.55008) m/s, the Euclidean circular speed; Verlet, 5 ms steps. Each runs live for 16 s (the Euclidean one for 12.16 s, half a turn), within the two minutes a preset may take; the full 73 s, three turns, takes eight to thirteen minutes, and was run once and saved with its seed and the content hash of the code (decision 6 of docs/plans/decisions.md). The readings below are the saved runs': the Readings' Saved run page plays each, with the moon's saved path drawn over the plane, and `python tools/run_preset.py KEY --saved` prints them. Open the Environment dock (right, beside the Explainer): *Space* shows the metric, the *Gravitation* group its formulation, and the *Laws* table what the environment promises and what the run does.
 
 ### Euclidean
 
-*Throughout*, the moon stays within half a millimetre of 10 m from the planet, round once every 24.32 s. The Laws table reads kept three times. Switch the formulation to *a force* and run again: after 20 s the moon reads `(9.82202, -1.87819) ± 3.6e-05 m` either way. In Euclidean space the force law and −∇ of the potential are one force.
+*Throughout*, the moon stays within half a millimetre of 10 m from the planet, round once every 24.32 s. The Laws table reads kept three times. Switch the formulation to *a force* and run again: after 20 s the moon reads `(9.82202 ± 0.0012, -1.87819 ± 0.0081) m` either way. In Euclidean space the force law and −∇ of the potential are one force.
 
 ### Taxicab, the potential
 
@@ -185,19 +185,19 @@ Under *Space* the metric is *Manhattan*: distance is |Δx| + |Δy|, the potentia
 
 At t = 0.005 s, after one step the Laws row for angular momentum reads `changes, as the environment allows` and its kept column `no, from t = 0.005 ± 4.3e-19 s`. The angular momentum is `25.8381 ± 2e-6 kg m^2/s` against 25.83464 at the start: the force points along (−1, −1), 8° off the line to the planet, and has a torque about it.
 
-At t = 33 s, the moon is near its farthest, `(-18.6311 ± 0.2, -19.5072 ± 0.029) m`, 27.0 m out; the angular momentum has fallen to `21.4735 ± 0.47 kg m^2/s`. The energy reads `-1.43317 ± 0.021 J`: kept.
+At t = 33 s, the moon is near its farthest, `(-18.6311 ± 0.2, -19.5072 ± 0.18) m`, 27.0 m out; the angular momentum has fallen to `21.4735 ± 0.71 kg m^2/s`. The energy reads `-1.43317 ± 0.032 J`: kept.
 
-At t = 50 s, coming back in, the angular momentum is `35.0413 ± 2 kg m^2/s`. The moon's trail shows a loop with flat sides, the shape of the diamonds on which the potential is the same.
+At t = 50 s, coming back in, the angular momentum is `35.0413 ± 3 kg m^2/s`, and its largest, about 36.7, comes at t = 50.6 s. The moon's trail shows a loop with flat sides, the shape of the diamonds on which the potential is the same.
 
-At t = 73 s, energy `-1.42976 ± 0.36 J`, kept. The moon's range has grown to 0.87 m: the force jumps each time the moon crosses an axis, where |Δx| or |Δy| has a corner, and the World's estimate grows at each jump. Had a step landed exactly on an axis, the force would have no value there; the step would be refused, with the reason in the status bar (A5.17).
+At t = 73 s, energy `-1.42976 ± 0.99 J`, kept. The moon's ranges have grown to 0.95 m along and 1.7 m up: the force jumps each time the moon crosses an axis, where |Δx| or |Δy| has a corner, and the World's estimate grows at each jump. Had a step landed exactly on an axis, the force would have no value there; the step would be refused, with the reason in the status bar (A5.17).
 
 ### Taxicab, the force law
 
 Switch the formulation to *a force*, or open the third preset.
 
-At t = 2 s, the angular momentum reads `25.8346 ± 3.5e-6 kg m^2/s`, as at the start, and the energy `-2.3521 ± 0.00012 J`, against `-1.43021` at the start. The energy row reads `changes, as the environment allows`, from t = 0.005 s.
+At t = 2 s, the angular momentum reads `25.8346 ± 0.00032 kg m^2/s`, as at the start, and the energy `-2.3521 ± 0.00046 J`, against `-1.43021` at the start. The energy row reads `changes, as the environment allows`, from t = 0.005 s.
 
-At t = 73 s, the moon is at `(-69.611 ± 0.00012, -24.917 ± 8.2e-5) m`, 73.9 m out and still climbing. Angular momentum `25.8346 ± 0.00019 kg m^2/s`, *kept*; energy `-0.48126 ± 1.9e-5 J`.
+At t = 73 s, the moon is at `(-69.611 ± 0.017, -24.917 ± 0.0085) m`, 73.9 m out and still climbing. Angular momentum `25.8346 ± 0.025 kg m^2/s`, *kept*; energy `-0.48126 ± 0.00041 J`.
 
 The laws trade places. A potential guarantees energy: the force is a gradient, and the work round any loop is zero. A pull along the line to the planet guarantees angular momentum: it has no torque. In Euclidean space one law does both, because Euclidean space looks the same turned any way (Noether: each symmetry keeps a quantity). Taxicab space does not, and each formulation keeps one law and loses the other. In code: `scene.set_metric("manhattan")`, `scene.set_formulation("gravitation", "potential")`, and `readings.laws(scene)`.
 
