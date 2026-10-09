@@ -83,7 +83,7 @@ def ball_bounces_higher(scene):
 
 def inverse_cube_spiral(scene):
     scene.set_axes(2)
-    scene.set_step_size(decimal("0.001", SECOND))
+    scene.set_step_size(decimal("0.002", SECOND))
     scene.set_integrator("velocity verlet")
     scene.set_gravitation(True)
     scene.bend("A5.3", 3)

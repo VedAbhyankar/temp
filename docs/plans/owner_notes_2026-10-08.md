@@ -78,3 +78,21 @@ branches is in `HANDOVER.md`, section 8.
     sandbox's shared parts) continue beside it. A later tier's task starts only when the earlier frontier has no
     task left to start.
 11. More diagrams means more relevant ones: 2D and 3D views of the system wherever they show something about it.
+
+## The owner's notes of 2026-10-09
+
+12. Show it geometrically wherever it can be shown: the Jacobian, the kick-drift-kick splitting K(½) D K(½) of the
+    leapfrog (a kick a vertical shear of phase space, a drift a horizontal one, each keeping area; their product
+    keeping it too, which is what a Jacobian determinant of 1 says), and every other piece of mathematics with a
+    picture. Drawn from the sandbox wherever it can be (a phase-space view of a run, a cell of starting states carried
+    by the map), with the engine extended where a small addition makes the picture possible. Where no picture
+    serves, a full derivation, every step written. Not miserly with the mathematics: in the text, or in an appendix
+    when it would break the line of the argument. Across the lessons, the guide and the book.
+13. Every simulation runs. Where a proof of a bound does not reach a case (the step bound of A5.32 on a hyperbola, a
+    near-radial fall), the run goes on, flagged as outside the proof, with the reason shown; a proof is extended to
+    the cases it can be extended to.
+14. Complex presets, fully accurate with the system's real responses: a mission end to end, from the launch at the
+    Earth's surface through the parking orbit, translunar injection, lunar orbit and the return to the Earth, in
+    whatever combination and length is chosen; Apollo 11 against its mission report by preference. Planned in
+    `docs/plans/mission.md` (the capabilities it needs: thrust with a burning mass, the atmosphere's drag, the
+    Earth's turning, the Sun and the Moon pulling, guidance), built stage by stage.

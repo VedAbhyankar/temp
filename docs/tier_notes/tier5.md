@@ -388,8 +388,8 @@ A force that is a gradient does no work round a closed loop, so the kinetic ener
 
 The distance |Δx| + |Δy| changes when the scene is turned (a 10 m rod reads 10 m along an axis, 14.1 m on a diagonal), so taxicab space has no rotational symmetry, and no law in it can keep both energy and angular momentum.
 
-- *The potential formulation*, U = −G M m / (|Δx| + |Δy|): the places of equal potential are diamonds, and −∇U is at right angles to their sides, along (±1, ±1), off the line to the planet. Energy is kept; angular momentum is not. TAXICAB_ORBIT_BY_POTENTIAL measures it: over 73 s the energy holds −1.430 J within its range, and the angular momentum swings between 21.5 and 35.0 kg m²/s from its start of 25.83.
-- *The force formulation*, G M m / r² along the line, r by taxi: along the line, so angular momentum is kept, 25.83464 kg m²/s at every step; but its strength depends on the direction (on a diagonal it is 1/(2√2) of its strength on an axis at the same straight distance), so round a loop it does work, and it is the gradient of no energy. TAXICAB_ORBIT_BY_FORCE measures it: the energy reading moves from −1.430 to −0.481 J and the moon climbs out to 74 m.
+- *The potential formulation*, U = −G M m / (|Δx| + |Δy|): the places of equal potential are diamonds, and −∇U is at right angles to their sides, along (±1, ±1), off the line to the planet. Energy is kept; angular momentum is not. TAXICAB_ORBIT_BY_POTENTIAL's saved run measures it: over 73 s the energy holds −1.430 J within its range, and the angular momentum swings between 21.5 and 36.7 kg m²/s from its start of 25.83.
+- *The force formulation*, G M m / r² along the line, r by taxi: along the line, so angular momentum is kept, 25.83464 kg m²/s at every step; but its strength depends on the direction (on a diagonal it is 1/(2√2) of its strength on an axis at the same straight distance), so round a loop it does work, and it is the gradient of no energy. TAXICAB_ORBIT_BY_FORCE's saved 73 s run measures it: the energy reading moves from −1.430 to −0.481 J and the moon climbs out to 74 m.
 
 ### How the simulation shows it
 
