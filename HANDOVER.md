@@ -82,27 +82,27 @@ tools/test.sh`. With Deno on the PATH the guide's JavaScript port test runs too.
 
 ## 5. Ideas a newcomer must hold
 
-- **The calculator.** For every body with a closed form, the Scene keeps phases, stretches of constant
+- The calculator. For every body with a closed form, the Scene keeps phases, stretches of constant
   acceleration in closed form, and checks the simulated body against them every step. A change of force, an edit
   by hand or a field turned on or off starts a new phase. Under gravitation between bodies there is no closed form:
   the system's momentum, energy and angular momentum are checked instead (A5.9, A5.10).
-- **The World.** Bodies whose force depends on where they are (gravitation, a taxicab potential) are stepped by
+- The World. Bodies whose force depends on where they are (gravitation, a taxicab potential) are stepped by
   Tier 5's `World` under the scene's integrator, with an estimate of its error by Richardson's table from runs at half and a quarter of the step (A5.6).
-- **The environment.** The uniform field, a planet's pull and gravitation are fields of the environment, each with
+- The environment. The uniform field, a planet's pull and gravitation are fields of the environment, each with
   the set of bodies registered to it, turned on or off at any moment or at a scheduled one, each written as a force
   (the cause) or as a potential φ whose negative gradient is the field, g = −∇φ, F = m g = −∇U. The metric of space
   (Euclidean, Manhattan, Chebyshev) is the scene's choice. In taxicab space the potential keeps energy and loses
   angular momentum, the force law the reverse; the Laws table shows which, and a force law's computed curl decides
   whether it has a potential (A5.11–A5.19).
-- **No uniform gravity.** `scene.set_planet("earth")` is the Earth's real pull, G M / r² toward its centre straight
+- No uniform gravity. `scene.set_planet("earth")` is the Earth's real pull, G M / r² toward its centre straight
   below the origin, 9.82022 m/s² at the ground. A calculator still follows each body, with a model error bounded each
   step by the pull's variation (A5.27, A5.28). The uniform field remains as an idealisation typed by hand, and
   `docs/guide/tier5_earth.html` shows for which flights it is within the run's tolerance.
-- **The laws.** Energy, momentum and angular momentum are checked at every step against their totals when the
+- The laws. Energy, momentum and angular momentum are checked at every step against their totals when the
   present stretch began (the start, or the last change of environment or edit by hand). A law the environment
   promises and the run breaks is BROKEN, in red. A watched law (Run menu or the Environment panel) pops up a warning
   for a setting that does not promise it, and pauses a run at the step that breaks it (A5.16, A5.22).
-- **Refusals name their assumption.** A refused call or a failed check names the assumption cited where it was
+- Refusals name their assumption. A refused call or a failed check names the assumption cited where it was
   raised, and the Assumptions panel flags it with the moment (A0.39, `readings.assumptions_behind`).
 
 ## 6. How the user works, and what they expect
@@ -110,27 +110,27 @@ tools/test.sh`. With Deno on the PATH the guide's JavaScript port test runs too.
 These are the owner's standing directives, gathered over the sessions that built Tiers 0–7. They hold for every
 tier.
 
-- **Rigour first.** Strict error ranges on every calculation; a phenomenon is validated only within its derived
+- Rigour first. Strict error ranges on every calculation; a phenomenon is validated only within its derived
   range. Use the exact mathematical and physical terms, and correct the owner when they slip (they asked for it).
   Derive every simplified formula from the general law and show, within the ranges, that the two agree.
-- **Every assumption** is documented, enforced in code that cites its id, and tested; failing conditions are shown
+- Every assumption is documented, enforced in code that cites its id, and tested; failing conditions are shown
   in the simulation (flags, the Laws table, warnings), and in tests.
-- **Vector notation** once vectors exist: a scalar times a vector, and each vector operation written as one; a vector is built from components only inside the vector operations' own definitions.
-- **The simulation is first class**, modelled on the sister project `~/Desktop/UniverseBuilder` (not in this repo):
+- Vector notation once vectors exist: a scalar times a vector, and each vector operation written as one; a vector is built from components only inside the vector operations' own definitions.
+- The simulation is first class, modelled on the sister project `~/Desktop/UniverseBuilder` (not in this repo):
   every choice is available both as a Python call on the Scene and as a control in the sandbox; presets cover every
   scenario a tier names; per-object properties are editable; objects can be dragged in the views; dark text on a
   white background.
-- **Substance over tests.** Physics, simulation, presets, explanations first; tests come later and are not the
+- Substance over tests. Physics, simulation, presets, explanations first; tests come later and are not the
   measure of progress. Do not run the full suite after every change.
-- **Explanations.** Each tier has notes (a lesson), a granular walkthrough committed with the tier, explainers for
+- Explanations. Each tier has notes (a lesson), a granular walkthrough committed with the tier, explainers for
   every preset with numbers read from runs, and a guide page for its hardest parts. Write in the style of
   `docs/STYLE.md`.
-- **Assets are local files.** HTML pages and other assets are saved in the repo (`docs/guide/`, built by a
+- Assets are local files. HTML pages and other assets are saved in the repo (`docs/guide/`, built by a
   script), for the owner to open directly.
-- **Keep dt small** enough that the integrator's error does not affect the results a preset shows.
-- **Delegate and parallelise** large work to agents in separate worktrees, each with a complete brief, and merge
+- Keep dt small enough that the integrator's error does not affect the results a preset shows.
+- Delegate and parallelise large work to agents in separate worktrees, each with a complete brief, and merge
   their branches; keep commits granular.
-- **Commits** follow CLAUDE.md's format: `tier<N>: <capability>`, then Failure, Adds, Excludes, Ref, and the
+- Commits follow CLAUDE.md's format: `tier<N>: <capability>`, then Failure, Adds, Excludes, Ref, and the
   co-author line. A change to a closed tier is a logged re-opening in that tier's notes.
 
 ## 7. Conventions in practice
@@ -146,14 +146,17 @@ tier.
 
 ## 8. Open work and known issues
 
-Status at 16:15 UTC, 2026-10-08 (session_01YRRJ5iJAMbo9JD1TUk77Rt, which holds every row below). Merged today by this
-session: vector norm (ea48b9a3), negative mass (1b7505fa), B1 (08c2c0d1), Tier 8's rework (d6e94e0b). Passed, waiting
-in order: wip/neptune at dfdc72ff (after Halley), wip/collisions-2 at 5c7c4013 (after #4). In review when a usage
-limit stopped every agent at 16:10 (it lifts 20:30): Halley, tides round 3, the Euler flag (round 3), the emphasis
-sweep (wip/no-emphasis-r3) then #4, lessons 2 to 6, Tier 8's sandbox, 11b/11c/B11, the port, steel rod and bridge.
-Built, unreviewed: wip/tier13b-batch3 (lesson left), wip/plan-tier14a (begun). Saves: wip/saved/*-1008s and *-1008t.
-Breadth first from now (the owner): the earliest tiers' tasks first (Tiers 2 to 5), later tiers paused. CI: every
-job since this morning fails in 3 s with no log (not started: GitHub Actions blocked on the account; the owner to check).
+Status at 04:50 UTC, 2026-10-09 (session_01YRRJ5iJAMbo9JD1TUk77Rt holds every row below). Merged by this session since
+2026-10-08 10:00: vector norm, negative mass, B1, Tier 8's rework and sandbox, lessons 2 to 6, the tides (G M, A5.43),
+Halley, Neptune, B3 (Moon test, Schiehallion, Newton's mountain), the emphasis sweep, #4 collision scenarios,
+collisions-2, the Tier 7 port, steel rod, Millennium Bridge, the stacked ball drop at 0.1 ms, 3D frame views, the
+vector audit (docs/plans/vector_audit.md) and its first fixes. Passed, held: wip/lessons-2-6-notes at 63638de3 (after
+universes batch 2). Running: universes batch 2, the Euler flag's round-4 review (proof by boxes, A5.32), B2, B3b
+(Galileo's moons, Maupertuis), #15 preset fixes, the Tier 4 line-of-centres re-opening, Tier 6 B4 docs,
+set_error_frame, two small main fixes, a full-suite verifier. Paused until the frontier reaches them: 11b/11c/B11
+reviews, 13b batch 3, the 14a plan, B6/B7, the error-tab review. Rules added: breadth first along the merge order;
+tests at the lower rungs; one review in three below rung 4 on Sonnet (a trial). CI: GitHub jobs do not start (the
+owner to check billing); a Haiku verifier runs the suite instead.
 
 Updated 2026-10-08, 09:00 UTC, by the coordinating session (session_01VY74ta6zghaePx228pSmQu). `main` is the
 integration branch the owner pulls. The account's weekly limit stopped every agent at about 08:40 UTC on 2026-10-08
@@ -202,7 +205,7 @@ delegation record, `.claude/skills/delegation/SKILL.md`, and in the transcript-f
 | 4 | 4, 7, 9 | `wip/collision-scenarios` | passed review (fixes bce8256); merge waits on wave 2's emphasis sweep (`tools/strip_emphasis.py`) touching tier9.md | merge after the sweep |
 | 5 | 6 | `wip/hist-b4` (`wip/saved/wip-hist-b4-1008b`) | B4: three-axis rotation engine (Tier 6 re-opening), tennis racket, Poinsot, Toutatis, Moon libration, precession of the equinoxes; was registering presets and running the racket | finish (builder-high), review |
 | 6 | 5 | `wip/euler-escape-flag` (`wip/saved/wip-euler-escape-flag-1008b`) | rung 4 after two fails: a registered turn-per-step limit (A5.31) so no Verlet range misses unflagged; the reviewer's sweep (e 0–0.95, 25–2000 steps) as a test | finish (builder-high), review |
-| 7 | 5 | `wip/newtons-world-predictions` (`wip/saved/wip-newtons-world-predictions-1008b`) | two fails; rung 4: Halley as Clairaut made it (osculating a at 1682 shot to the 1607 perihelion, traced; reviewer's trial 1758 Dec 21.18; script at the reviewer's note); Mercury 68σ, Cavendish (4.88 right, his averaging slipped), A5.29 check all sound | finish Halley (builder-high), review, merge before #8 |
+| 7 | 5 | `wip/newtons-world-predictions` | rung 4 done: Halley as Clairaut made it (shot to 1607; Jupiter and Saturn 1758 Dec 30.69, 72.4 days early); trace: Halley's 1682 angles carry the miss (all four fitted: Mar 14.87); sigma 131.9 days from his 1607 errors; verdicts Clairaut 1.03/1.79 sigma, runs 0.55/0.60, agree; reviewer's Dec 21.18 matched to 0.66 days (every planet, first guess, hours from midnight); Mercury 68σ, Cavendish, A5.29 kept | review, merge before #8 |
 | 8 | 5 | `wip/neptune` (review save `wip/saved/review-neptune-1008b`) | built on #7: Le Verrier 0.89° behind Galle, Adams 1.84° and 2.56° ahead, the inverse problem's family; review in progress (like-with-like longitudes, the grid) | finish the review, merge after #7 |
 | 9 | 5 | `wip/tides` (`wip/saved/wip-tides-1008b`) | failed: stations against the equator's range (H cos²φ: Eastport 20.8 times its local range), two presets unmarked slow, the month run precomputed, its ±0.17 m error, 513.4 m, a comment; builder fixing | finish (builder), review; then B3 |
 | 10 | 5 | none | B3 (Newton's world, the rest: Moon test, Schiehallion, Newton's mountain, Galileo's moons 1610, Maupertuis) | after #9 |
@@ -258,7 +261,7 @@ Open, in tier order (the merge order of `docs/plans/owner_notes_2026-10-08.md`).
 | 2 to 6 | Lessons of Tiers 2 to 6 | `wip/lessons-2-6-final` (bdfc20c6) | the four fixes of the first review made; the re-review stopped twice by the limit, unfinished; then the owner's notes of 2026-10-08 (every experiment in full; how each quantity was measured; the kinds of mass) as a further task | reviewer, then builder |
 | 2 to 5 | Universes batch 2: a growing G, direction-dependent inertia, Aristotle, four axes | `wip/saved/universes-batch2-w` (1 commit) | begun | builder |
 | 3, 5 | Tiers 3 to 5 general then specific; the nature of interactions (owner notes 2026-10-07) | none | after the lessons of 2 to 6 merge | builder |
-| 3, 6, 7 | 3D views for frame changes | `wip/frame-views-3d` (3 commits), `wip/saved/frame-views-3d-w` | begun | worker-high |
+| 3, 6, 7 | 3D views for frame changes | `wip/frame-views-3d` (merged with main; unreviewed; not merged), `wip/saved/frame-views-3d-w` (the save it began from) | built for the two named presets, BALL_ACROSS_A_MERRY_GO_ROUND and FOUCAULT_PENDULUM_ON_A_TURNTABLE: the stack opens with the scene's own frame beside the ride on one scale (Frame tab, "beside the scene's own frame"), its arrows from the Show menu and the vector bar; screenshots in `docs/guide/frame_views/`; tests for the readings and the panes pass. Left: the Tier 2 elevator and the Blumenau and Observatoire presets in the stack, and the Tier 7 turning frame (none drawn yet) | worker-high |
 | 11d | B10, the wave bench's historical presets (`docs/plans/historical_presets.md`) | none | not begun | builder-high |
 | 11d | Grid optics, six presets | none | after Tier 11c's grid | builder-high |
 | 12 | B12, many bodies' historical presets | none | not begun | builder |
@@ -279,6 +282,12 @@ Speed rows: session session_01Ejy1kYSwSnQj9oBX1i5Yt3.
 Scenarios (the owner, 2026-10-07). Every tier models its historical, everyday, wacky and other-universe scenarios
 thoroughly, each against the data of its time and of ours, collisions above all (rigid and deformable, elastic and
 inelastic): the catalogue is `docs/plans/scenarios.md`.
+Newton's world, predictions (`wip/newtons-world-predictions`, awaiting review): Tier 5 re-opened for a long run in
+floats (`engine/tier5_gravitation/long_run.py`, A5.29); presets HALLEYS_COMET_RETURNS, UNSEEN_PLANET_FOUND,
+CAVENDISH_WEIGHS_THE_EARTH and MERCURYS_PERIHELION with runs precomputed by `tools/long_runs.py` and re-run by slow
+tests; tides and the precession of the equinoxes named in `docs/tier_notes/tier5.md` as left for a shaped body and an
+ocean; untraced figures (Clairaut's 13 April, the 618 days, Le Verrier's mass, Clemence's error type) in
+`docs/sources/TO_READ.md`.
 
 The owner's notes (2026-10-07), read from the `main` they last pulled: the book as a physics book with collapsed "In
 the simulation" blocks, Chapter 1 and Interlude A rebuilt around pictures and worked numbers, method choices

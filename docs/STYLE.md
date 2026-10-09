@@ -30,22 +30,43 @@ Rewrite by saying the positive fact. "Estimated, not proven" becomes "estimated;
 says what the estimate is: "estimated from a run at half the step". "A force, not a field" becomes "a force between
 two bodies". "Rather than accumulate, it computes" becomes "it computes the place directly from the time".
 
+## Emphasis
+
+Structure is carried by headings, lists and sentences. Typography adds no emphasis:
+
+- no bold anywhere, tables and lists included, and no italics for emphasis;
+- no run-in label, bold, italic or plain, at the head of a paragraph or a list item: a label that heads a section is
+  a heading of the right level, and every other label is rewritten as a sentence that says what the item is;
+- no callouts: no line opens on "Note:", "Important:", "Key point", "Warning:" or "Tip:";
+- no emoji and no exclamation marks.
+
+Italics have three uses. A term at its definition may be set in italics once ("*a range* is the interval a number
+carries"). The title of a work is in italics (*Two New Sciences*). A symbol may be in italics where prose names it
+(*m*, *dt*). Words that read on screen, a control's name, a menu path or a table's reading, are in double quotes as
+they read: press "Run to stop", choose View > "Track upright", the Laws table reads "kept". An explainer's moment is a
+sentence that opens on its time: "At t = 2.021 s, the step ending here takes the ball below zero." An assumption's id
+in a table is plain text, `A0.29`. `tools/style.py scan` flags bold, an italic or bold label at the head of a
+paragraph or a list item, italics around lowercase words outside a definition, `<strong>` or `<b>` in a guide
+template or a book applet, and a callout word at the start of a line. Its count is 0 when no emphasis marker remains
+in the prose; math, code, list bullets and table syntax are not markers. `tools/strip_emphasis.py` removes by rule
+what the scan finds; run it after merging main.
+
 ## Voice
 
-- **Classic style.** The writer has seen what the simulation does and shows it to the reader: this body, at this
+- Classic style. The writer has seen what the simulation does and shows it to the reader: this body, at this
   moment, at this place, for this reason. The reader is intelligent and has not seen it yet. Every term, symbol and
   step the reader needs is given where it is first needed; what a specialist would skip is explained.
-- **Plain English order.** Subject, verb, object. A sentence of moderate length, with an active verb and a concrete
+- Plain English order. Subject, verb, object. A sentence of moderate length, with an active verb and a concrete
   subject: "The ball lands at 2.02 s", "Euler's car lags 1 m behind the true one at 10 s". No chains of appositive
   clauses ("Two bodies that touch, their centres no farther apart than..., while closing collide"): split them into
   sentences, each with one job.
-- **Concrete.** Ideas are carried by things and numbers: the 0.17 kg billiard ball at 2 m/s, the 48.02 J Euler gains
+- Concrete. Ideas are carried by things and numbers: the 0.17 kg billiard ball at 2 m/s, the 48.02 J Euler gains
   in 10 s. Each abstraction is followed by its example, worked.
-- **Formal and modern.** Precise and measured, without colloquialism or rhetoric. The "we" of a derivation ("we can
+- Formal and modern. Precise and measured, without colloquialism or rhetoric. The "we" of a derivation ("we can
   now add the two steps") is the only "we".
-- **No padding.** No restatement for its own sake, no summary of what was just read, no announcement of what a section
+- No padding. No restatement for its own sake, no summary of what was just read, no announcement of what a section
   will do in place of doing it. A paragraph has one job and ends when it is done.
-- **Assumption ids** (A0.29, A5.4) go in parentheses after the statement they support, as references. They are never
+- Assumption ids (A0.29, A5.4) go in parentheses after the statement they support, as references. They are never
   the subject of a sentence and never stand in for the statement.
 
 ## Terms
@@ -54,19 +75,19 @@ One term per concept, used everywhere. Each tier's notes and walkthrough define 
 
 | Term | Meaning |
 |---|---|
-| **the simulation** | the scene stepped forward, step by step, by an integrator |
-| **the calculator** | the closed-form answer the scene works out beside the simulation for each body, from the formulas (x = x₀ + v₀t + ½at² and its kin); a body's simulated state is checked against it every step |
-| **a range** | the interval every number carries, value ± radius, holding every value its inputs allow, rounding included |
-| **agrees** | two ranges overlap |
-| **a step**, **dt** | one advance of the clock, and its length |
-| **the declared error** | what an integrator leaves out of a step (its truncation), added to the ranges so that they still hold the true motion |
-| **a watch** | a question the scene asks as it runs: when does a body reach a place or a speed, when do two meet |
-| **an event**, **its window** | a watch's answer, noticed in a step, and the stretch of time it surely lies in |
-| **validated** | an event whose window holds the calculator's moment for it |
-| **a body without a mass** | Tier 0 and Tier 1's body: its acceleration is given directly |
-| **a body with a mass** | Tier 2's body: its acceleration is the net force over its mass |
-| **a preset**, **its explainer** | a ready-made scene, and the page that explains it |
-| **the sandbox**, **the lessons window** | `python3 -m viz` and `python3 -m viz.lessons` |
+| the simulation | the scene stepped forward, step by step, by an integrator |
+| the calculator | the closed-form answer the scene works out beside the simulation for each body, from the formulas (x = x₀ + v₀t + ½at² and its kin); a body's simulated state is checked against it every step |
+| a range | the interval every number carries, value ± radius, holding every value its inputs allow, rounding included |
+| agrees | two ranges overlap |
+| a step, dt | one advance of the clock, and its length |
+| the declared error | what an integrator leaves out of a step (its truncation), added to the ranges so that they still hold the true motion |
+| a watch | a question the scene asks as it runs: when does a body reach a place or a speed, when do two meet |
+| an event, its window | a watch's answer, noticed in a step, and the stretch of time it surely lies in |
+| validated | an event whose window holds the calculator's moment for it |
+| a body without a mass | Tier 0 and Tier 1's body: its acceleration is given directly |
+| a body with a mass | Tier 2's body: its acceleration is the net force over its mass |
+| a preset, its explainer | a ready-made scene, and the page that explains it |
+| the sandbox, the lessons window | `python3 -m viz` and `python3 -m viz.lessons` |
 
 ## Mathematics
 
@@ -79,13 +100,13 @@ where a computation has many steps. Units are written with every number.
 A tier's notes are its lesson, and a lesson is a story with a question in it. It opens on the scene the previous
 tier could not handle, posed so the reader wants the answer. Then, for every law the tier adds:
 
-- **Why it must be so.** The thought experiment or the symmetry that forces the law: Galileo's ship for inertia,
+- Why it must be so. The thought experiment or the symmetry that forces the law: Galileo's ship for inertia,
   two equal pucks for the third law, Noether's link between a symmetry and the quantity it keeps. A law is earned
   before it is used.
-- **What breaks without it.** A "what if" the sandbox can run: switch the law off, or bend it, and watch the
+- What breaks without it. A "what if" the sandbox can run: switch the law off, or bend it, and watch the
   world go wrong in a way the reader can see and measure (a pair of bodies that pushes itself along, orbits that
   never close, a universe where heavy things fall faster).
-- **The numbers.** The law worked on the scene's own numbers, beside what the sandbox prints.
+- The numbers. The law worked on the scene's own numbers, beside what the sandbox prints.
 
 Wacky scenarios are welcome and wanted: they make a law vivid by showing the world without it. Each one is a preset
 with an explainer, and its numbers are read from runs.
@@ -105,8 +126,8 @@ tier's limit shown in the sandbox. Each tier's commits carry its walkthrough, ke
 
 ## The explainers (`simulation/presets/explainers/NAME.md`)
 
-Each explainer keeps its sections: **The question.** **The calculator's answer.** **In the scene.** the moments
-(*t = …*), **What it shows.** **Try.** **Build it yourself.** **Sources.** The moments give the numbers the sandbox
+Each explainer keeps its sections: The question. The calculator's answer. In the scene. the moments
+(*t = …*), What it shows. Try. Build it yourself. Sources. The moments give the numbers the sandbox
 shows at that moment, each one checked by running the preset.
 
 ## The sandbox's words
@@ -119,22 +140,22 @@ happened and, for a refusal, why, in one sentence. A tooltip says what a control
 Code is read far more often than it is written, and a docstring is part of the code. The derivation belongs in the
 tier notes and the guide pages; the code says what it does and points there.
 
-- **Names carry the meaning.** `closing_speed`, `effective_mass`. A formula's own symbol (`u`, `K`) is fine inside
+- Names carry the meaning. `closing_speed`, `effective_mass`. A formula's own symbol (`u`, `K`) is fine inside
   a short function whose docstring writes the formula out.
-- **A module docstring** is one summary line, then at most a short paragraph on what the module holds and where its
+- A module docstring is one summary line, then at most a short paragraph on what the module holds and where its
   derivation is written: `Derivation: docs/tier_notes/tier7.md, "The impulse at a point".`
-- **A function's docstring** is one line saying what it returns or does. Add only what the reader cannot see in
+- A function's docstring is one line saying what it returns or does. Add only what the reader cannot see in
   the signature: the formula, set on its own indented line; a parameter whose meaning is not obvious, as
   `name: meaning`; the assumptions it enforces, in parentheses at the end. Eight lines at most.
-- **One idea per sentence.** No chains of clauses joined by colons and semicolons. A list beats a paragraph when
+- One idea per sentence. No chains of clauses joined by colons and semicolons. A list beats a paragraph when
   there are three or more parts.
-- **A comment says why**, in one line. The assumption id stays on the line of the check that enforces it, so a
+- A comment says why, in one line. The assumption id stays on the line of the check that enforces it, so a
   refusal can name it (A0.39).
-- **The code follows the theory's abstractions.** A quantity the theory treats as a vector is a `Vector` in the code,
+- The code follows the theory's abstractions. A quantity the theory treats as a vector is a `Vector` in the code,
   and its operations are the vector's: scalar times vector, the dot product, the magnitude. Component arithmetic cast
   back to a vector is a defect. When the theory needs an operator (a derivative, an integral, a gradient), the code
   gives it one named function that every caller uses, so the code reads as the derivation does.
-- **Short functions, short modules.** A function that needs a paragraph to explain is split. A module past about
+- Short functions, short modules. A function that needs a paragraph to explain is split. A module past about
   600 lines is split by what its parts do.
 
 ## Commit messages

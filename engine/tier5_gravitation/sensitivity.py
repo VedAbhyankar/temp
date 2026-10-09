@@ -41,6 +41,7 @@ def significant(number):
     return number.radius > 0.0 and number.radius > SEED_SHARE * abs(number.value)
 
 
+# Lists of floats: the World's state is m numbers of mixed dimensions (A1.4), bounded by A5.25.
 def _dot(a, b):
     """The dot product of two lists of floats."""
     return sum(x * y for x, y in zip(a, b))
