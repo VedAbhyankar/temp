@@ -264,9 +264,10 @@ def jpl_axis(moon):
 
 
 def jupiter_gm():
+    """JPL's G M of Jupiter, printed in km^3/s^2, in m^3/s^2 (a km^3 is 10^9 m^3)."""
     value, sigma = JUPITER_GM_KM3
-    return measured("JPL (JUP365): Jupiter's G M", value, sigma, Dimension(length=3, time=-2),
-                    JPL_SATELLITE_GM, note="in km^3/s^2 as printed")  # fmt: skip
+    return measured("JPL (JUP365): Jupiter's G M", f"{value}e9", f"{sigma}e9", GM,
+                    JPL_SATELLITE_GM, note="printed 126686531.9 +- 0.42 km^3 s^-2")  # fmt: skip
 
 
 def _km3(text):
