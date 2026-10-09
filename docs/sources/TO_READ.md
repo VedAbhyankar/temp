@@ -309,6 +309,8 @@ two rows were closed as below. Left:
 | Newton's guess of the Earth's density, "five or six times" water, Book III, Prop. X | the same | out |
 | Cavendish's 29 densities as a table, to estimate σ from their scatter; Baily's 5.448 | Phil. Trans. 88 (1798), p. 520, the table (the scan's OCR is unreadable there); Baily, Mem. R. Astron. Soc. 14 (1843) | out: the mean enters with Cavendish's own bound |
 | Newton's account of how he measured the arcs, as a precision for the ratios 5 to 9 and 15 to 16 | the same Scholium | the ratios in the datasets as statements |
+| Nichols and Hull's measured pressures, energies and their stated agreement (Tier 4 lesson) | *Phys. Rev.* 17, 26-50 (1903), the tables; M. Bell and S. E. Green, *Proc. Phys. Soc.* 45, 320 (1933), the text | out: the lesson states the authors' claim of agreement and Bell and Green's 10% from their abstract; no figure in the datasets |
+| Hipparchus's Spica, 6° from the autumn equinox, and Timocharis's 8° (Tier 6 lesson) | Ptolemy, *Almagest* VII.2, tr. G. J. Toomer (1998), the page | out: read through secondary accounts (Wikipedia, "Timocharis", and others, 2026-10-08) that agree on 6° and 8°; the translation unread |
 | The mass, size and make of Allen and Allen's basketball and tennis ball, and the room's air (temperature, pressure) | M. Allen and B. Allen, arXiv:2202.03034v2, section VII names none; the first author's IB Internal Assessment (their reference [1]) | out: the drag bound takes the largest, lightest ball the rules allow (`ball_limits.py`: FIBA 2026, ITF 2026, both read) and assumes regulation balls |
 | A measured drag coefficient of a basketball and of a tennis ball over Reynolds numbers 10⁴ to 10⁵, seams and felt included, and the scatter of Schlichting's data about Morrison's correlation | a wind-tunnel or free-fall study of the balls; Morrison (2013) states no scatter in the page read | out: the bound uses the smooth sphere's correlation (`bounce_drag.py`) |
 
@@ -410,6 +412,10 @@ figure left out of every comparison until it is read.
 | Maupertuis's flattening, about 1/178, from the Lapland degree and Picard's | P.-L. M. de Maupertuis, *La figure de la terre* (1738), and his memoir in the *Mémoires de l'Académie royale des sciences* for 1737; the latitudes of Picard's arc, J. Picard, *Mesure de la terre* (1671) | out: the 1738 book's pages read give the two degrees (57437.9 and 57060 toises) and the formula, with no flattening and no latitude for Picard's arc |
 | Huygens's "578 à 577" | the page image of p. 156 of the 1690 Leiden printing | in the code as printed, read from the text layer; the image to be checked |
 | Jupiter's J2 from Juno, about 14 696 × 10⁻⁶ | L. Iess et al., *Nature* 555, 220–222 (2018), the table of zonal harmonics | out: the PDF could not be fetched; the explainer of GALILEAN_MOONS names the bulge without its size |
+| Marius's periods and distances of the four moons (1614) | S. Marius, *Mundus Iovialis* (Nuremberg, 1614), the table of periods; A. O. Prickard's translation, *The Observatory* 39 (1916), 367–381, 403–412, 443–452, 498–503 | out: GALILEOS_MOONS_1610 sets Galileo's periods of 1612 alone beside today's |
+| Galileo's own distances of the moons, in semi-diameters of Jupiter (1611–1612) | his notes of the satellites, *Le opere di Galileo Galilei*, Edizione Nazionale, vol. III part 2 | out: the third law in GALILEOS_MOONS_1610 uses JPL's radii with his periods |
+| Kepler's check of the 3/2 power on the Jovian moons, with Marius's figures | J. Kepler, *Epitome astronomiae Copernicanae*, Book IV, part 2 (1621) | out |
+| The dates between which Galileo counted the turns (the baseline of his periods) | his notes of 1610–1611 (Opere III) | estimated as 449 days, 7 January 1610 to 1 April 1611, in `galileo_moons.py`; it enters only the timing part of each period's sigma |
 
 ## The book, Chapter 19 (`docs/book/dossiers/19.md`)
 

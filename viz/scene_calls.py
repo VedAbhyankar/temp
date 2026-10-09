@@ -548,6 +548,11 @@ class SceneCalls:
 
         return self._attempt("The count of passes", put)
 
+    def set_error_frame(self, kind):
+        """How an island of bodies held at their centres by distance joints carries its error,
+        "lohner" or "axes"; chosen before a run (A8.22)."""
+        return self._attempt("The error frame", lambda: self.scene.set_error_frame(kind))
+
     def set_position_correction(self, kind, fraction="", slop=""):
         """How bodies are moved back onto their constraints: "none", "projection" or
         "baumgarte"; Baumgarte's fraction (a plain number) and a contact's slop (metres) typed,
