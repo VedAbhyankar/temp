@@ -185,7 +185,7 @@ def _earths_torquers():
 
 
 def precession_of_the_equinoxes(scene):
-    scene.set_step_size(DAY)
+    scene.set_step_size(DAY * 0.25)  # 1461 steps land on the Julian year, 365.25 days
     j2, h = DATA["The Earth's J2"].value, DATA["The Earth's dynamical flattening H"].value
     tilt = DATA["The obliquity of the ecliptic at J2000.0"].value
     mass = Quantity(EARTH_GM.value / G.value, KILOGRAM)
