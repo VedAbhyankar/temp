@@ -129,3 +129,28 @@ def test_a_ring_set_touching_a_ramp_stays_in_contact_across_a_rounding_gap():
     across = v[0] * ACROSS[0] + v[1] * ACROSS[1]  # the speed off the face
     assert abs(across.value) <= across.radius + 1e-12
     assert (v[0] * DOWN[0] + v[1] * DOWN[1]).value > 0.0  # rolling down the slope
+
+
+@pytest.mark.slow
+def test_the_ball_disc_and_ring_race_for_5_s_at_g_sin_theta_over_1_plus_k():
+    """A8.23, A8.8: ROLLING_RACE for 5 s. Each roller's speed grows at g sin 30 / (1 + k), the
+    pull at its own place: the ball (k = 2/5) 3.50722 m/s^2, the disc (1/2) 3.27341, the ring
+    (1) 2.45506; every speed's range stays below 1e-6 m/s and holds the closed form's speed,
+    and every place's range holds the calculator's."""
+    from simulation.presets.tier8 import rolling_race
+
+    scene = Scene()
+    rolling_race(scene)
+    rollers = {o.name: o for o in scene.objects() if o.name in ("Ball", "Disc", "Ring")}
+    starts = {name: tuple(c.value for c in o.particle.x) for name, o in rollers.items()}
+    assert scene.run()
+    for name, k in (("Ball", 0.4), ("Disc", 0.5), ("Ring", 1.0)):
+        body = rollers[name].particle
+        [truth] = _true_roll(starts[name], k, 5000)[-1:]
+        v = body.v
+        assert max(c.radius for c in v) < 1e-6
+        for q, e in zip(list(v), truth[2:4]):
+            assert abs(q.value - e) <= q.radius + 1e-9 * abs(e), name
+        for q, e in zip(list(body.x), truth[:2]):
+            assert abs(q.value - e) <= q.radius, name
+        assert body.omega.value == pytest.approx(math.hypot(v[0].value, v[1].value) / RADIUS)

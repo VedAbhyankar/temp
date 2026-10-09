@@ -169,8 +169,8 @@ ASSUMPTIONS = (
         "A disc's, a ball's or a ring's contact point lies on the normal through its centre at "
         "its radius (A7.5): from body a at +R n, from body b at -R n, whatever the centre's place. "
         "The rows' ranges take the offset as that one Vector relation, its range R's and the "
-        "normal's, widened by the half depth the row's midpoint lies off the rim; not as the "
-        "point less the centre, which carries the centre's range twice.",
+        "normal's, widened by the half depth the row's midpoint lies off the rim. The point less "
+        "the centre would carry the centre's range twice.",
         [f"{_PKG}.declared._rim", f"{_PKG}.declared.wide", f"{_PKG}.declared.geometric"],
         ["tests/test_tier8_rolling.py::"
          "test_a_disc_rolls_down_30_degrees_at_two_thirds_g_sin_theta_within_its_ranges"],
