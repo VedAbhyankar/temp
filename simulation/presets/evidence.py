@@ -81,17 +81,6 @@ def restitution(scene, first, second):
     return decimal("1" if scene.collision_kind == "elastic" else "0", DIMENSIONLESS)
 
 
-def parting_ratio(scene, first, second):
-    """The speed two bodies part with over the speed they met with, read from the run once
-    either has changed its motion; before, the restitution the pair meets with (A7.14)."""
-    a, b = named(scene, first), named(scene, second)
-    if scene.time.value == 0.0 or change_of_motion(scene, a).magnitude().upper == 0.0:
-        return scene.pair_restitution(a.id, b.id)
-    before = (start_velocity(scene, b) - start_velocity(scene, a)).magnitude()
-    after = (scene.reading(b.id).v - scene.reading(a.id).v).magnitude()
-    return after / before
-
-
 def seconds_pendulum_length(g):
     """The length of the simple pendulum that swings once a second, half a period of two
     seconds: T = 2 pi sqrt(L / g) gives L = g / pi^2, small arcs; the length a reversible

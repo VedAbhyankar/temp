@@ -21,10 +21,7 @@ from simulation.presets.tier4 import TIER4_PRESETS
 from simulation.presets.tier4_thought import TIER4_THOUGHT_PRESETS
 from simulation.presets.tier5 import TIER5_PRESETS
 from simulation.presets.tier5_newton import TIER5_NEWTON_PRESETS
-from simulation.presets.tier5_newton_2 import TIER5_NEWTON_2_PRESETS
 from simulation.presets.tier5_surface import TIER5_SURFACE_PRESETS
-from simulation.presets.tier5_predictions import PREDICTION_PRESETS
-from simulation.presets.tier5_neptune import NEPTUNE_PRESETS
 from simulation.presets.tier5_thought import TIER5_THOUGHT_PRESETS
 from simulation.presets.tier5_tides import TIER5_TIDE_PRESETS
 from simulation.presets.tier6 import TIER6_PRESETS
@@ -53,7 +50,6 @@ from simulation.presets.tier12_ising import TIER12_ISING_PRESETS
 from simulation.presets.tier12_gas import TIER12_GAS_PRESETS
 from simulation.presets.tier12_piston import TIER12_PISTON_PRESETS
 from simulation.presets.tier9 import TIER9_PRESETS
-from simulation.presets.tier9_collisions import TIER9_COLLISION_PRESETS
 from simulation.presets.universes import UNIVERSE_PRESETS
 from simulation.presets.tier13b import TIER13B_PRESETS
 from simulation.scene import Scene
@@ -73,10 +69,7 @@ ALL = (
     + TIER4_THOUGHT_PRESETS
     + TIER5_PRESETS
     + TIER5_SURFACE_PRESETS
-    + PREDICTION_PRESETS
-    + NEPTUNE_PRESETS
     + TIER5_NEWTON_PRESETS
-    + TIER5_NEWTON_2_PRESETS
     + TIER5_THOUGHT_PRESETS
     + TIER5_TIDE_PRESETS
     + TIER6_PRESETS
@@ -87,7 +80,6 @@ ALL = (
     + TIER11A_PRESETS
     + TIER11A_HISTORY_PRESETS
     + TIER9_PRESETS
-    + TIER9_COLLISION_PRESETS
     + TIER11C_PRESETS
     + TIER11C_LOOK_BACK_PRESETS
     + TIER11D_PRESETS
