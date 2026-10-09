@@ -12,6 +12,6 @@ computed on 2026-10-06 by `tools/book_figures/ch08.py` and the applets in `docs/
 | Global error and the variational equation | `hairer1993solving` | sec. I.14 and II.3, as Tier 5's notes cite them; not reread |
 | Mean value form and interval methods for differential equations | `moore2009introduction` | sec. 6.4, as Tier 5's notes cite it; not reread |
 | Higham's γ_n | `higham2002accuracy` | lemma 3.1, as Tier 5's notes cite it |
-| Richardson's deferred approach | `richardson1927deferred`; `richardson1911approximate` | The 1911 paper read 2026-10-07 (§1.2, pp. 310–311: extrapolation to h = 0 on the supposition that the error has the form h²f₂ + h⁴f₄ + …; see dossier 08); the 1927 paper: only the abstract, so the pages on the extrapolation stay **untraced**, in TO_READ |
+| Richardson's deferred approach | `richardson1927deferred`; `richardson1911approximate` | The 1911 paper read 2026-10-07 (§1.2, pp. 310–311: extrapolation to h = 0 on the supposition that the error has the form h²f₂ + h⁴f₄ + …; see dossier 08); the 1927 paper: only the abstract, so the pages on the extrapolation stay untraced, in TO_READ |
 | The applet: symplectic Euler's estimate 1.51 times the miss; forward Euler at 400 steps for 10 periods, energy change 0.477, estimate 1.283 times the miss | The applet | Run headless under Node with the ported arithmetic |
 | The satellite's ω h = 0.063 | Arithmetic | 2π × 60 s / 6000 s |

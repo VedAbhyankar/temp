@@ -20,13 +20,13 @@ A flat scene stepped every 5 ms by velocity Verlet, with no field: the string's 
 
 The Frame tab lists the bob as the turntable reads it. The view draws x' and y' across the floor and time up; the blue line is the bob's world line and its dotted shadow on the floor is the path the plane view draws. The red lines are the ground's x axis at about 18 moments, and the dotted red line is the ground's origin.
 
-*t = 0.* The bob is at x' = (0.1, 0) m and reads v' = (0, −0.03) m/s: at rest on the ground, it moves on the turntable at −ω k × x'. Its acceleration reads (−0.418143, 0) m/s², the string's pull (−2.864, 0) N over 7 kg, plus the centrifugal force (0.063, 0) N and the Coriolis force (−0.126, 0) N over the mass.
+At t = 0 s, the bob is at x' = (0.1, 0) m and reads v' = (0, −0.03) m/s: at rest on the ground, it moves on the turntable at −ω k × x'. Its acceleration reads (−0.418143, 0) m/s², the string's pull (−2.864, 0) N over 7 kg, plus the centrifugal force (0.063, 0) N and the Coriolis force (−0.126, 0) N over the mass.
 
-*t = 2.5.* On the ground the bob is at x = (0.0337681 ± 7 × 10⁻⁶, 0) m, the calculator's 0.0337661 m, moving at (0.190389, 0) m/s. The turntable has turned 0.75 rad. The bob reads x' = (0.0247078, −0.0230177) m and v' = (0.1324, −0.137189) m/s. The Coriolis force reads (−0.576193, −0.556081) N, 0.80 N in size, which is 2 × 7 × 0.3 × 0.1907, and across the velocity: its dot product with v' is zero.
+At t = 2.5 s, on the ground the bob is at x = (0.0337681 ± 7 × 10⁻⁶, 0) m, the calculator's 0.0337661 m, moving at (0.190389, 0) m/s. The turntable has turned 0.75 rad. The bob reads x' = (0.0247078, −0.0230177) m and v' = (0.1324, −0.137189) m/s. The Coriolis force reads (−0.576193, −0.556081) N, 0.80 N in size, which is 2 × 7 × 0.3 × 0.1907, and across the velocity: its dot product with v' is zero.
 
-*t = 5.* The bob is at x = (−0.0771942 ± 1.3 × 10⁻⁵, 0) m on the ground, against the calculator's −0.077197 m. On the turntable it reads x' = (−0.0054605, 0.0770009) m and v' = (0.0321958, −0.126621) m/s. Its bearing is 94.06°, which is 180° − 0.3 × 5 rad (85.94°), and x' × v' / |x'|² = −0.30001 rad/s.
+At t = 5 s, the bob is at x = (−0.0771942 ± 1.3 × 10⁻⁵, 0) m on the ground, against the calculator's −0.077197 m. On the turntable it reads x' = (−0.0054605, 0.0770009) m and v' = (0.0321958, −0.126621) m/s. Its bearing is 94.06°, which is 180° − 0.3 × 5 rad (85.94°), and x' × v' / |x'|² = −0.30001 rad/s.
 
-*t = 10.* On the ground the bob is at x = (0.019179 ± 2.7 × 10⁻⁵, 0) m, the calculator's 0.0191875 m. On the turntable it reads x' = (−0.0189871 ± 2.6 × 10⁻⁵, −0.00270655) m: its bearing is 188.11°, the ground's 0° turned back by 3 rad, and x' × v' / |x'|² reads −0.3 ± 0.0064 rad/s. What the counted forces leave unexplained holds zero at every moment printed, (2.8 × 10⁻¹⁷ ± 2.3 × 10⁻⁴, 1.4 × 10⁻¹⁷ ± 9.6 × 10⁻⁵) m/s² at the last: the laws hold.
+At t = 10 s, on the ground the bob is at x = (0.019179 ± 2.7 × 10⁻⁵, 0) m, the calculator's 0.0191875 m. On the turntable it reads x' = (−0.0189871 ± 2.6 × 10⁻⁵, −0.00270655) m: its bearing is 188.11°, the ground's 0° turned back by 3 rad, and x' × v' / |x'|² reads −0.3 ± 0.0064 rad/s. What the counted forces leave unexplained holds zero at every moment printed, (2.8 × 10⁻¹⁷ ± 2.3 × 10⁻⁴, 1.4 × 10⁻¹⁷ ± 9.6 × 10⁻⁵) m/s² at the last: the laws hold.
 
 ### In three axes
 

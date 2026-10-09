@@ -443,7 +443,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="232">            <span class="t-k">return</span> potential.force_from(<span class="t-k">lambda</span> place: self.potential_at(place, metric=metric), at)</span>
 <span class="ln" data-n="233">        d = self.centre - at</span>
 <span class="ln" data-n="234">        r = metric.length(d, potential.sqrt)</span>
-<span class="ln" data-n="235">        <span class="t-k">return</span> metric.direction(d, potential.sqrt) * (self.gm / (r * r))</span></code></pre></div></figure>
+<span class="ln" data-n="235">        <span class="t-k">return</span> d * (<span class="t-n">1.0</span> / r) * (self.gm / (r * r))  <span class="t-c"># metric.direction(d), r measured once</span></span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier0_kinematics_scalar.quantity import *</span>
 <span class="in">&gt;&gt;&gt; from engine.tier1_vectors.vector import Vector2</span>
 <span class="in">&gt;&gt;&gt; from engine.tier5_gravitation.fields import PlanetField</span>

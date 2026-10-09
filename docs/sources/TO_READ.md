@@ -19,10 +19,12 @@ to be checked; "out" marks one left out.
 | D9.9 | Tacoma Narrows: 12 cycles a minute, a period of 5 s, by stopwatch | F. B. Farquharson (1949), via D. W. Olson, S. F. Wolf and J. M. Hook, *Physics Today* 68(11), 64 (2015) | in the datasets, a statement; Farquharson's report unread |
 | D9.11 | The vertical waves before the twist, 36 to 38 cycles a minute | Olson et al. (2015) | out: one summary contradicts itself |
 | D9.12 | Vortices at about 1 Hz in a 42 mph wind | K. Y. Billah and R. H. Scanlan, *Am. J. Phys.* 59(2), 118–124 (1991) | out: an estimate, in the lesson as the paper's argument |
-| D9.13 | The Millennium Bridge's lateral frequencies, 0.49, 0.77 and 1.05 Hz | "Stabilising the London Millennium Bridge", *Ingenia* (authors and issue to read); P. Dallard et al., *The Structural Engineer* 79(22) (2001) | in the datasets, statements |
-| D9.13 | The spans' modal masses and damping ratios | P. Dallard et al. (2001) | out: the preset's are chosen |
-| — | The damping per walker, −300 N s/m | P. Dallard et al. (2001), as cited by I. Belykh et al., *Nature Communications* 12, 7223 (2021) | in the datasets, a statement |
-| D9.14 | The critical crowd, about 165 walkers (the plan's register gave 160 to 180 from a later paper's summary: unverified, and left out of the lesson) | S. H. Strogatz et al., *Nature* 438, 43–44 (2005); P. Dallard et al. (2001) for Arup's tests | in the datasets, a statement with no uncertainty printed in the summary; the print is to be read |
+| D9.13 | The Millennium Bridge's lateral frequencies | P. Dallard et al., *The Structural Engineer* 79(22), 17–33 (2001), Table 3, p. 33 | read in review 2026-10-08, corrected in the datasets to 0.48, 0.80 and 1.03 Hz (the *Ingenia* article's 0.49, 0.77 and 1.05 Hz were never read, and are dropped) |
+| D9.13 | The spans' modal masses | P. Dallard et al. (2001), Table 3, p. 33 | read 2026-10-08: SL1's 160 t measured is in the datasets; the others are left out (the preset's mass is chosen) |
+| D9.13 | The retrofit's dampers: 37 viscous; tuned mass dampers "over 50", 26 pairs of them vertical | Taylor Devices, "Millennium Bridge" (https://www.taylordevices.com/structural/millennium-bridge-london-england/): 37; D. E. Newland, "Vibration of the London Millennium Footbridge: Part 2, Cure", ICSV9 (2002): 37 and over 50; University of Manchester, Structural Concepts, "Vibration Reduction" (https://www.sites.se.manchester.ac.uk/structural-concepts/?p=579), citing Dallard et al.: 26 pairs vertical, 1 to 3 t | checked in review 2026-10-08: the 37 agrees in two sources; the tuned mass dampers are "over 50" and 26 pairs vertical, consistent; a lateral count (4 pairs, in an earlier draft) is in no source read and is dropped; Dallard's pp. 30–31 (paywalled at istructe.org) unread, and its synopsis gives "in excess of 20% of critical" |
+| D9.13 | The damping ratio, measured 0.6 to 0.8%, assumed in design 0.5% | P. Dallard et al. (2001), p. 21 | read in review 2026-10-08, in the datasets as three statements; the preset's 1% is chosen |
+| — | The damping per walker, −300 N s/m | P. Dallard et al. (2001), p. 27 (Belykh et al., *Nature Communications* 12, 7223 (2021), cite it) | read in review 2026-10-08, in the datasets with Dallard as the source |
+| D9.14 | The critical crowd, about 165 walkers (the plan's register gave 160 to 180 from a later paper's summary) | untraced: not in Dallard et al. (2001) text and tables, S. H. Strogatz et al., *Nature* 438, 43–44 (2005) with its Supplementary Information, or Belykh et al. (2021) | removed from the datasets (Ch. 13, below); no comparison used it. Dallard's own critical number is N_L = 8π f M ζ / k (pp. 27–28), for walkers spread over a sinusoidal mode |
 | D9.15 | Speeds of sound in metals; the handbook's edition and page | CRC Handbook of Chemistry and Physics, "Speed of sound in various media" | in the datasets, precision as printed; edition unread |
 | D9.16 | Wong's 331.29 m/s, 200 ppm at most | G. S. K. Wong, *J. Acoust. Soc. Am.* 79(5), 1359–1366 (1986) | in the datasets |
 | — | Hardy, Telfair and Pielemeier's 331.44 ± 0.05 m/s: is the ± a standard uncertainty, a probable error or a bound? | *J. Acoust. Soc. Am.* 13(3), 226–233 (1942) | in the datasets, read as a standard uncertainty until checked |
@@ -35,7 +37,7 @@ to be checked; "out" marks one left out.
 | D9.22 | Hooke's weights and extensions | R. Hooke, *De Potentia Restitutiva* (1678) | out |
 | D9.23 | A spring's own mass adding a third: the measured periods | Lord Rayleigh, *The Theory of Sound* I (1877), the section; *Am. J. Phys.* 47, 1076 (1979) | out |
 | D9.24 | The wine glass's frequency and the sound's level | W. Lewin, MIT 8.03 Fall 2004, Lecture 10 | out |
-| Ch. 13 | The critical crowd of 165 in `simulation/datasets/oscillators.py`: absent from Belykh et al. (2021), from Strogatz et al. (2005) with its Supplementary Information, and from the text and tables of Dallard et al. (2001), read 2026-10-08 (its figures unread). The −300 N s/m is traced: Dallard et al. (2001), p. 27, k ≈ 300 N s/m, with N_L = 8πcfM/k on p. 28; the dataset's source for it should be Dallard, with Belykh as the citing paper. Dallard's measured lateral frequencies (p. 33, table 3) are 0.48, 0.80 and 1.03 Hz against the dataset's 0.49, 0.77 and 1.05 Hz from Ingenia | Dallard et al. (2001), Fig. 4 and the *J. Bridge Eng.* 6(6), 412–417 (2001) paper, for the measured critical crowd | the chapter cites Dallard for 300 N s/m and 0.80 Hz; 165 stays a statement of the dataset (`docs/book/dossiers/13.md`) |
+| Ch. 13 | The critical crowd of 165 (removed from `simulation/datasets/oscillators.py`): absent from Belykh et al. (2021), from Strogatz et al. (2005) with its Supplementary Information, and from the text and tables of Dallard et al. (2001), read 2026-10-08 (its figures unread). The −300 N s/m is traced: Dallard et al. (2001), p. 27, k ≈ 300 N s/m, with N_L = 8πcfM/k on p. 28; the dataset's source for it should be Dallard, with Belykh as the citing paper. Dallard's measured lateral frequencies (p. 33, table 3) are 0.48, 0.80 and 1.03 Hz against the dataset's 0.49, 0.77 and 1.05 Hz from Ingenia | Dallard et al. (2001), Fig. 4 and the *J. Bridge Eng.* 6(6), 412–417 (2001) paper, for the measured critical crowd | the chapter cites Dallard for 300 N s/m and 0.80 Hz (`docs/book/dossiers/13.md`); the dataset carries Dallard's figures by page and no 165 |
 | Ch. 13 | Hooke's 1678 weights and extensions: the lecture prints a description with weights 1 to 8 and no table of readings (pp. [1]–[2]) | — | read; D9.22 closed as "no readings printed" |
 | Ch. 13 | Gauss's diary, entry 98, in the Latin | C. F. Gauss, *Werke* X.1, p. 542 | read through Cox (1984), pp. 280–281 |
 
@@ -372,6 +374,22 @@ Traced on 2026-10-07; Euler's chapter (in Bruce's translation), Hairer, Lubich a
 - The histories of the implicit midpoint rule, the trapezoid, midpoint and Gauss–Legendre rules, Cholesky's factorization, Newton's method, and ε-inflation (S. M. Rump, 1983, as `krawczyk.inflated_krawczyk` names it).
 - Euler's Latin text of §§650–654 (Opera Omnia I.11), read here only in Bruce's translation.
 
+## Collisions (`docs/plans/scenarios.md`, the collisions table)
+
+Traced on 2026-10-07. The session's network reached a web search and no source page: every fetch of Wikisource,
+Gutenberg, archive.org, arXiv and the publishers was refused by the proxy. Each figure below was seen only in a
+search summary, and each stays out of the datasets and out of every comparison until read in print.
+
+| Scenario | Figure | Source to read | State |
+| --- | --- | --- | --- |
+| Newton's pendulums | Steel "nearly the same" ratio as wool; cork "something less" | I. Newton, *Principia* (Motte, 1729), the Scholium after Corollary VI: the wording | out: named in the explainer |
+| Newton's pendulums | How Newton corrected his arcs for the air's resistance, the precision of his chords | the same Scholium | out |
+| Huygens and Wren | The pages of Wren's "Lex naturae de collisione corporum" and Huygens's rules in *Phil. Trans.* 3 and 4 (1669); Wallis's paper; whether Wren showed his rules to the Society with pendulums, and any figures he gave | *Phil. Trans. R. Soc.* 3 (1668) and 4 (1669), the pages; C. Huygens, *De motu corporum ex percussione* (1703), Propositions VIII and XI | out: rules, with no measured figure |
+| Newton's cradle | The balls' measured velocities after the first blow, and the spread over later swings | S. Hutzler, G. Delaney, D. Weaire and F. MacLeod, *Am. J. Phys.* 72, 1508–1516 (2004), the figures; F. Herrmann and M. Seitz, *Am. J. Phys.* 50, 977–981 (1982) | out |
+| The ball stack | Measured rebound heights and contact times of two balls dropped together | R. Cross, *Am. J. Phys.* 75, 1009–1016 (2007); W. G. Harter, *Am. J. Phys.* 39, 656 (1971) | out |
+| The crumple zone | Measured barrier-test decelerations and crush distances; the test protocols' speeds | NHTSA NCAP and Euro NCAP frontal test protocols and published test reports | out |
+| Robins's ballistic pendulum | His balls' and pendulum's masses, the chords, and the speeds he found (about 1700 ft/s in a search summary) | B. Robins, *New Principles of Gunnery* (London, 1742), the propositions on the pendulum | out: the preset's figures are chosen |
+
 ## Tier 12, Miller and Kusch's atomic beams (D12.14, `simulation/datasets/miller_kusch.py`)
 
 The paper (R. C. Miller and P. Kusch, "Velocity Distributions in Potassium and Thallium Atomic Beams", *Phys. Rev.* 99, 1314–1321 (1955)) could not be read on 2026-10-07: the APS page, its PDF and the Semantic Scholar record are closed to this tool, and no open copy was found. The figure in the dataset is a scan of it as reproduced in P. J. Llanos, J. K. Miller and G. R. Hintz, arXiv:1312.0166 (2013), Figure 6, top, digitised (51 points, runs 97 and 99). Out of the datasets until the paper is read:
@@ -477,3 +495,8 @@ Traced on 2026-10-07: Newton's figures in Props. 36–37 (the 1846 Motte text) a
 | The Moon's mean eccentricity 0.0549 and inclination 5.145°, the Earth's eccentricity 0.0167 | D. R. Williams, NASA NSSDCA Moon and Earth Fact Sheets | inputs to `tides.main_line`, each to its printed digit; the fact sheets name no uncertainty |
 | An uncertainty for NOAA's datums and harmonic constants | NOAA CO-OPS, *Tidal Datums and Their Applications*, Special Publication NOS CO-OPS 1 (2000) | each comparison undecided until read |
 
+## Billiards (`simulation/presets/tier7_billiards.py`)
+
+- G.-G. Coriolis, *Théorie mathématique des effets du jeu de billard* (Paris: Carilian-Goeury, 1835): the first mathematical account of sliding, rolling and spin, cited by its title alone.
+- The restitution between two phenolic resin balls, measured: the scenes take e = 0.95 as a choice. Candidates found by search and not fetched from this session (the hosts were blocked): Mathavan, Jackson and Parkin's papers on billiard ball impacts (Loughborough, 2010 and after); the measurements with Tracker reported at fyysika.ee.
+- The ball's size and weight under the World Pool-Billiard Association's equipment rules (2¼ inches; 5½ to 6 ounces), and the sliding and rolling friction of ball on cloth: the scenes take 0.028575 m, 0.17 kg and μ = 0.2 as choices.

@@ -50,8 +50,8 @@ def test_a_demon_runs_whole_turns_and_repeats_from_its_seed():
                                   decimal("1", METRE_PER_SECOND))  # fmt: skip
 
 
-SECTIONS = ("**The question.**", "**The calculator's answer.**", "**In the scene.**",
-            "**What it shows.**", "**Try.**", "**Build it yourself.**", "**Sources.**")  # fmt: skip
+SECTIONS = ("### The question", "### The calculator's answer", "### In the scene",
+            "### What it shows", "### Try", "### Build it yourself", "### Sources")  # fmt: skip
 
 
 @pytest.mark.parametrize("preset", TIER12_DEMON_PRESETS, ids=lambda p: p.key)
