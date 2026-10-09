@@ -287,3 +287,32 @@ def test_a_bar_pinned_at_one_end_keeps_its_pin():
     end = bar.particle.point(scene.joint("Hinge").local_first)
     assert all(abs(c.value) < 1e-6 for c in end)
     assert bar.particle.omega.value < -0.5  # it turned clockwise, falling
+
+
+def _drop_at_e_1(warm, stop):
+    """A 0.5 kg disc dropped from 1 m onto a floor at e = 1 under Tier 8's solver, warm
+    started or not, stepped to `stop` (s) at dt = 0.2 ms; the disc's velocity."""
+    scene = Scene(step_size=decimal("0.0002", SECOND), axes=2)
+    scene.set_planet("earth")
+    scene.set_collisions("contact")
+    scene.set_restitution(decimal("1", DIMENSIONLESS))
+    scene.add_static_body("Floor", Vector2(0.0 * METRE, decimal("-0.5", METRE)),
+                          shapes.Box(decimal("4", METRE), decimal("1", METRE)))  # fmt: skip
+    ball = scene.add_rigid_body("Ball", Vector2(0.0 * METRE, decimal("1.1", METRE)), ZERO_V,
+                                decimal("0.5", KILOGRAM), shapes.Disc(decimal("0.1", METRE)))
+    scene.set_solver("tier 8")
+    scene.set_warm_starting(warm)
+    while scene.time.value < stop:
+        scene.step()
+    return ball.particle.v
+
+
+def test_a_warm_started_bounce_carries_no_impact_into_the_next_step():
+    """A8.6: a contact that begins within the step is an impact; its impulse, restitution and
+    all, is carried neither as the next step's warm start nor as its force (A8.10). The disc
+    leaves the floor at e = 1 as it does without warm starting, within the declared range,
+    two steps after the bounce at 0.4514 s and 3 ms on."""
+    for stop in (0.4518, 0.455):
+        warm, cold = _drop_at_e_1(True, stop)[1], _drop_at_e_1(False, stop)[1]
+        assert warm.value > 0.0  # A7.6: rising after the bounce
+        assert abs(warm.value - cold.value) <= warm.radius + cold.radius
