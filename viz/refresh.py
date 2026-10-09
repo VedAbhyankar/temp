@@ -240,8 +240,15 @@ class Refresh:
         view = {1: self.track, 2: self.stack if self.stack_mode else self.plane, 3: self.solid,
                 4: self.plane}[axes]  # fmt: skip
         if self.scene.systems():  # a scene of statistical systems shows them (Tier 12)
-            view = self.systems_view
-            self.systems_view.show_state(system_readings.view_rows(self.scene))
+            rows = system_readings.view_rows(self.scene)
+            turning = [r for r in rows if r["kind"] == system_readings.BODY_IN_SPACE]
+            if turning and len(turning) == len(rows):  # bodies turning in space (Tier 6): solid
+                view = self.solid
+            else:
+                view = self.systems_view
+                self.systems_view.show_state(
+                    [r for r in rows if r["kind"] != system_readings.BODY_IN_SPACE]
+                )
         elif self.scene.lagrangian_systems():  # systems in generalized coordinates (Tier 10)
             view = self.phase_view
             focus = None if self.preset is None else self.preset.focus
