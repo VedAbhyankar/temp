@@ -472,7 +472,8 @@ ASSUMPTIONS = (
         "(turn 3.92, 2.9 radii) and on e = 0.9 at 50 (5.48), forward Euler on e = 0.95 at 100 "
         "(7.85). The bound is proven for one body about one point mass held still; a body "
         "pulled by other bodies of the World is read by the assumption that the nearest mass "
-        "sets the radius, and a pull that does not come from a point mass (a constant force, "
+        "sets the radius, each pair by its own crossing rate |J_ij (v_i - v_j)| / |a_ij|, so "
+        "pulls that cancel on a body do not raise the rate, and a pull that does not come from a point mass (a constant force, "
         "another exponent, another metric) by the same rate without a derived radius.",
         [
             "engine.tier5_gravitation.integrators.pull_rate",
@@ -488,6 +489,7 @@ ASSUMPTIONS = (
             f"{_ERROR}test_the_pull_rate_reads_the_frequency_and_the_crossing_rate_of_one"
             "_point_mass",
             f"{_ERROR}test_the_turn_flags_the_close_passes_the_remainder_does_not_see",
+            f"{_ERROR}test_pulls_that_cancel_on_a_body_leave_its_turn_to_its_pairs",
             f"{_ERROR}test_each_step_whose_turn_passes_the_limit_carries_its_own_flag",
             "tests/test_simulation_gravitation.py::test_a_close_pass_under_verlet_flags_its_first"
             "_step_by_the_turn_in_the_laws_table",

@@ -440,6 +440,25 @@ def test_the_pull_rate_reads_the_frequency_and_the_crossing_rate_of_one_point_ma
     assert along == pytest.approx(40.0, rel=1e-6)
 
 
+def test_pulls_that_cancel_on_a_body_leave_its_turn_to_its_pairs():
+    # A5.32: the Earth at rest between two 1000 kg probes 6371 km out on either side, one
+    # leaving at 11 186 m/s, the other at 10 000 m/s (Escape speed). The probes' pulls on the
+    # Earth cancel, so |(J v)_E| / |a_E| reads infinite. Each pair is read by its own crossing
+    # rate, sqrt(u^2 + 3 u_r^2) / r = 2 |u| / r on a radial pair, 2 x 11 186 / 6.371e6 =
+    # 3.51e-3 /s, and the Earth's own term by the sizes of its pulls' parts, which do not cancel.
+    earth, probe = decimal("5.972e24", KILOGRAM), decimal("1000", KILOGRAM)
+    r = 6.371e6
+    places = [ORIGIN, Vector2(0.0 * METRE, Quantity(r, METRE)),
+              Vector2(0.0 * METRE, Quantity(-r, METRE))]  # fmt: skip
+    speeds = [Vector2(0.0 * MS, 0.0 * MS), Vector2(0.0 * MS, Quantity(11185.978, MS)),
+              Vector2(0.0 * MS, Quantity(-10000.0, MS))]  # fmt: skip
+    law = integrators.mutual_gravitation()
+    kappa = integrators.pull_rate(law, [earth, probe, probe], places, speeds)
+    assert kappa == pytest.approx(2.0 * 11185.978 / r, rel=1e-9)
+    pair = integrators.pair_pull([[1.0, 0.0], [0.0, -2.0]], [0.0, -2.0])
+    assert pair == pytest.approx([0.0, 2.0])  # a_ij = -lambda_perp d, lambda_perp = 1
+
+
 @pytest.mark.parametrize(
     "method, eccentricity, steps, missed",
     [
