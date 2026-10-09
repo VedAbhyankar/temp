@@ -143,7 +143,7 @@ class UniformField(Field):
         """This field with a stand-in for any of g's components `values` names (A5.23)."""
         if not any(id(c) in values for c in self.g.components):
             return self
-        return self._with("g", self.g.map(lambda c: values.get(id(c), c)))
+        return self._with("g", Vector(*(values.get(id(c), c) for c in self.g.components)))
 
     def potential_energy(self, masses, positions, metric):
         """The sum of -m g . x over the members, in J."""

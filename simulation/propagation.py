@@ -19,7 +19,6 @@ Derivation: docs/tier_notes/tier11c.md, "Every force, looked back on".
 
 import math
 
-from engine.tier1_vectors.vector import Vector
 from engine.tier5_gravitation.units import G
 from engine.tier11c_fields_that_move.propagation import (
     crossing_ratio,
@@ -78,24 +77,8 @@ def _row(scene, interaction, assumption, bodies, measure, kept, speed=None, carr
     }
 
 
-def _speed(velocity):
-    """|v|, a velocity's length: a vector's magnitude, or a quantity's size on a line."""
-    if isinstance(velocity, Vector):
-        return velocity.magnitude().value
-    return abs(velocity.value)
-
-
-def _centre_velocity(bodies, mass):
-    """Σ m v / M, the velocity of the bodies' centre of mass: a vector, or a quantity on a line."""
-    total = None
-    for o in bodies:
-        share = o.particle.v * o.mass.value
-        total = share if total is None else total + share
-    return total * (1.0 / mass)
-
-
 def _fastest(bodies):
-    return max((_speed(o.particle.v) for o in bodies), default=0.0)
+    return max((math.hypot(*_floats(o.particle.v)) for o in bodies), default=0.0)
 
 
 def rows(scene):
@@ -181,8 +164,11 @@ def _chain_rows(scene, objects):
             chain["stiffness"].value / chain["mass"].value
         )  # A9.14: the continuum's wave speed, the chain's at long wavelengths
         mass = sum(o.mass.value for o in bodies)
-        # the chain's centre of mass moves as a rigid body of its mass would
-        jump = _speed(_centre_velocity(bodies, mass)) if bodies else 0.0
+        drift = [  # the chain's centre of mass moves as a rigid body of its mass would
+            sum(o.mass.value * c for o, c in zip(bodies, column)) / mass
+            for column in zip(*(_floats(o.particle.v) for o in bodies))
+        ]
+        jump = math.hypot(*drift)
         length = (len(bodies) - 1) * chain["spacing"].value
         measure = (
             f"sound at c_s = {speed:.4g} m/s, a rigid body's limit of infinite speed (A7.21); "
