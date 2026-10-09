@@ -267,7 +267,7 @@ class VectorArrows:
                         f"{figure_text(orbit['energy'], 6)}, {orbit['verdict']}")  # fmt: skip
         )
         if "value" not in orbit["h"]:
-            return  # in space h is drawn by the solid view's arrows, not here
+            return  # in space the solid view's arrows draw h
         place = projection.to_screen(*values_of(body["x"]))
         ring = 7.0
         painter.setPen(QPen(QColor(colour), 1.6))

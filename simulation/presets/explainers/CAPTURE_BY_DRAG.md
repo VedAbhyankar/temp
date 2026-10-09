@@ -4,7 +4,7 @@ The visitor of FLYBY_CANNOT_CAPTURE arrives again, from the same place at the sa
 
 ### The calculator's answer
 
-Yes. The drag −b v does work −b v·v dt in every step, never positive, so the energy per kilogram falls at the rate dε/dt = −(b/m) v·v. With b/m = 10⁻⁶ per second and the visitor moving at 2 to 4 km/s near the Earth for a few days, it loses of the order of (b/m) ∫ v·v dt ≈ 10⁻⁶ s⁻¹ × 1.5 × 10¹² m²/s = 1.5 × 10⁶ J/kg, twice the 747 720 J/kg it arrives with. Once ε is below zero the two-body conic is an ellipse; the drag keeps acting, so the ellipse shrinks on (A9.3). The Earth here is the planet of `set_planet("earth")`, its real pull G M/r² toward its centre 6371 km below the origin, held fixed (A5.27).
+Yes. The drag −b v does work −b v·v dt in every step, at most zero, so the energy per kilogram falls at the rate dε/dt = −(b/m) v·v. With b/m = 10⁻⁶ per second and the visitor moving at 2 to 4 km/s near the Earth for a few days, it loses of the order of (b/m) ∫ v·v dt ≈ 10⁻⁶ s⁻¹ × 1.5 × 10¹² m²/s = 1.5 × 10⁶ J/kg, twice the 747 720 J/kg it arrives with. Once ε is below zero the two-body conic is an ellipse; the drag keeps acting, so the ellipse shrinks on (A9.3). The Earth here is the planet of `set_planet("earth")`, its real pull G M/r² toward its centre 6371 km below the origin, held fixed (A5.27).
 
 ### In the scene
 
