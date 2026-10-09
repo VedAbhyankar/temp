@@ -146,6 +146,11 @@ tier.
 
 ## 8. Open work and known issues
 
+Status at 22:00 UTC, 2026-10-09. The owner moved the book to this session (owner notes 2026-10-09, item 41): an
+Opus agent at high effort writes `docs/book/SPEC.md` first, then reworks the chapters of stable tiers; the book
+session (session_014Z4Ea87WCGPedjh4JR8MVP) does not resume its rows. The plan for all lanes is `docs/plans/roadmap.md`;
+the owner's notes are items 1 to 24 of `owner_notes_2026-10-08.md` and 25 to 46 of `owner_notes_2026-10-09.md`.
+
 Status at 04:50 UTC, 2026-10-09 (session_01YRRJ5iJAMbo9JD1TUk77Rt holds every row below). Merged by this session since
 2026-10-08 10:00: vector norm, negative mass, B1, Tier 8's rework and sandbox, lessons 2 to 6, the tides (G M, A5.43),
 Halley, Neptune, B3 (Moon test, Schiehallion, Newton's mountain), the emphasis sweep, #4 collision scenarios,
