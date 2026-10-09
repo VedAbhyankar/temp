@@ -1106,33 +1106,6 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
             "refuses_a_body_of_the_world",
         ],
     ),
-    Assumption(
-        "A5.31",
-        "Halley's comet as Clairaut made it: one element chosen to meet the return before",
-        "The comet starts at Halley's perihelion of 1682 on his elements of 1705 (Synopsis, "
-        "p. 7), all but the semi-major axis. That axis is chosen so that the long run backward "
-        "among the planets passes perihelion within 0.01 days of Halley's perihelion of 1607 "
-        "(the same table): the planets' pull over the revolution before is counted once, as "
-        "Clairaut counted it. The run backward is the run with every velocity reversed, since "
-        "Newton's law and velocity Verlet are both symmetric in time. The shoot takes Kepler's "
-        "slope for its first correction and secant steps after; a shoot that has not met 1607 "
-        "after six runs is refused. Each step h and h/2 has its own shoot; the two returns' "
-        "difference is the estimate (A5.29). Halley printed no uncertainty for the other four "
-        "elements: the trace moves each by his error of 1682 (against SAO/1682) and by his "
-        "error of 1607 (against SAO/1607), shoots again, and takes the 1607 moves in "
-        "quadrature as the prediction's sigma, an estimate.",
-        [
-            "simulation.predictions.previous_perihelion",
-            "simulation.predictions.clairaut_shoot",
-            "simulation.predictions.compute_halley_trace",
-        ],
-        [
-            "tests/test_tier5_predictions.py::test_clairauts_orbit_meets_1607_and_its_return_"
-            "comes_nearer_than_the_76_year_ellipse",
-            "tests/test_tier5_predictions.py::test_halleys_errors_of_1682_carry_the_miss_and_"
-            "those_of_1607_give_its_sigma",
-        ],
-    ),
 )
 
 _CONTACT = "simulation.contacts"
