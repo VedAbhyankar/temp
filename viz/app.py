@@ -72,7 +72,7 @@ from viz.widgets import caption
 logger = logging.getLogger(__name__)
 
 REGION_MS = 90  # ms the view rests after a zoom or a pan before its field is read again
-AXES_WORDS = {1: "a line", 2: "a plane", 3: "space"}
+AXES_WORDS = {1: "a line", 2: "a plane", 3: "space", 4: "a space of four axes"}
 SIDE_TIPS = {
     "Guide": "The preset's walkthrough, the paragraph for the moment on the clock marked",
     "Body": "The bodies, and the one selected: its motion, mass, forces and changes",

@@ -138,7 +138,11 @@ class Refresh:
                 snapshot, watch_rows, self._strobe_marks(), self.selected, extents
             )
             return
-        view = {2: self.plane, 3: self.solid}[snapshot["axes"]]
+        view = {2: self.plane, 3: self.solid, 4: self.plane}[snapshot["axes"]]
+        if snapshot["axes"] == 4:  # A1.14: the plane of its first two axes, as a projection
+            snapshot = readings.projection(self.scene, snapshot)
+            samples = {each: [(t, x[:2], v[:2]) for t, x, v in found]
+                       for each, found in samples.items()}  # fmt: skip
         if snapshot["axes"] == 2 and self.stack_mode:  # a change of frame in three axes
             framed = self.framed(snapshot)
             beside = (
@@ -198,7 +202,8 @@ class Refresh:
                 if name not in seen:
                     seen.add(name)
                     forces.append((kind, name))
-        self.vector_bar.configure(axes if in_space else 1, forces)
+        drawn_axes = 2 if axes == 4 else axes  # a projection's vectors are their shadows (A1.14)
+        self.vector_bar.configure(drawn_axes if in_space else 1, forces)
         for action in (self.position_action, self.displacement_action, self.components_action,
                        self.time_graphs_action):  # fmt: skip
             action.setEnabled(drawn and axes > 1)
@@ -209,7 +214,7 @@ class Refresh:
             ):
                 for body in bodies:
                     found[body["id"]] = readings.displacement(
-                        self.scene, body["id"], self.displacement_start
+                        self.scene, body["id"], self.displacement_start, shadow=axes == 4
                     )
             self.scene_view().show_displacements(
                 {each: shown for each, shown in found.items() if shown is not None}
@@ -227,13 +232,13 @@ class Refresh:
         """Whether the plane or solid view draws the scene from the chosen frame: one is
         chosen in the Frame tab, and drawing in it is asked (draw_in_frame)."""
         chosen = self.scene.frame if snapshot is None else snapshot["frame"]
-        return chosen is not None and self.draw_in_frame and self.scene.axes > 1
+        # a space of four axes is drawn as its own projection: a frame in four axes is not drawn
+        return chosen is not None and self.draw_in_frame and 1 < self.scene.axes < 4
 
     def _show_views(self, axes):
         """The view, the graphs' component and the readings a scene of `axes` axes calls for."""
-        view = {1: self.track, 2: self.stack if self.stack_mode else self.plane, 3: self.solid}[
-            axes
-        ]
+        view = {1: self.track, 2: self.stack if self.stack_mode else self.plane, 3: self.solid,
+                4: self.plane}[axes]  # fmt: skip
         if self.scene.systems():  # a scene of statistical systems shows them (Tier 12)
             view = self.systems_view
             self.systems_view.show_state(system_readings.view_rows(self.scene))
@@ -257,13 +262,22 @@ class Refresh:
         self.readings_page.set_shown("relative", axes > 1)  # a line has no relative motion
         self.graphs.set_component(None if axes == 1 else AXIS_NAMES[self.graph_axis])
         if self.builds_scenes:  # the switch shows the scene's axes, whatever was pressed
-            self.axes_actions[axes].setChecked(True)
+            if axes in self.axes_actions:
+                self.axes_actions[axes].setChecked(True)
+            else:  # four axes have no button: none is checked
+                group = self.axes_actions[1].actionGroup()
+                group.setExclusive(False)
+                for action in self.axes_actions.values():
+                    action.setChecked(False)
+                group.setExclusive(True)
 
     # --- what the views draw ----------------------------------------------------------
 
     def _positions(self, trace):
-        """A trace's recorded positions: one column on a line, one per axis otherwise."""
-        return [trace.column("x", axis) for axis in range(self.scene.axes)]
+        """A trace's recorded positions: one column on a line, one per axis otherwise; a space of
+        four axes gives the two its plane is drawn on (readings.projection)."""
+        count = 2 if self.scene.axes == 4 else self.scene.axes
+        return [trace.column("x", axis) for axis in range(count)]
 
     def _strobe_marks(self, framed=False):
         """Each body's places at every strobe moment: the scene's, or read from the chosen
@@ -401,6 +415,10 @@ class Refresh:
         region changes, and while playing no more often than reading it allows."""
         view = self.scene_view()
         if view is self.systems_view or view is self.phase_view:  # no field to sample
+            return
+        if self.scene.axes == 4:  # a projection draws no field (A1.14): none is sampled
+            if view.field_samples is not None:
+                view.show_field_samples(None)
             return
         for other in (self.plane, self.solid):
             if other is not view and other.field_samples is not None:

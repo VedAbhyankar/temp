@@ -99,7 +99,7 @@ from simulation import relativity as relativistic
 from simulation.scene import ScheduledForce, Watch
 
 COMPARISON_LIMIT = 1000.0 * SECOND  # a compared run that never reaches its stop ends here
-AXIS_NAMES = ("x", "y", "z")  # along, up, across (A1.10)
+AXIS_NAMES = ("x", "y", "z", "w")  # along, up, across (A1.10), and the fourth of four (A1.14)
 RESTARTS = ("v", "collision", "contact")  # A4.11, A7.15: velocities set in an instant
 
 
@@ -230,6 +230,51 @@ def drawn_in_frame(scene, snapshot):
     drawn_in = {key: chosen[key] for key in ("rider", "turning", "counted")}
     drawn_in["origin"] = scene.frame["rider"]  # the id of the body at the frame's origin
     return dict(snapshot, objects=objects, drawn_in=drawn_in)
+
+
+PLANE_AXES = ("x", "y")  # the plane a space of four axes is drawn on: its first two (A1.14)
+LEFT_OUT_AXES = ("z", "w")  # the two axes a projection leaves out, read as numbers
+
+
+def _shadow(vector):
+    """A vector's shadow on the plane of the first two axes, as a figure: its x and y, and
+    its length in that plane, the magnitude of the two components (A1.18)."""
+    return figure(Vector(vector[0], vector[1]))
+
+
+def projection(scene, snapshot):
+    """The snapshot of a space of four axes as the plane view draws it, projected onto the plane
+    of its first two axes (A1.14). Each body's place, velocity and acceleration, its forces, pulls,
+    weight and net force are their shadows on that plane, and "projection" names the plane and,
+    for each body, its z and w (place and velocity) that the drawing leaves out, as numbers. A
+    projection is not the scene: a body whose orbit lies in the z-w plane is drawn at the origin.
+    The snapshot itself for a scene of any other number of axes."""
+    if snapshot["axes"] != 4:
+        return snapshot
+    objects, left_out = [], {}
+    for body in snapshot["objects"]:
+        reading = scene.reading(body["id"])
+        found = dict(body, x=_shadow(reading.x), v=_shadow(reading.v), a=_shadow(reading.a))
+        if reading.calculator_x is not None:
+            found["calculator_x"] = _shadow(reading.calculator_x)
+        if reading.calculator_v is not None:
+            found["calculator_v"] = _shadow(reading.calculator_v)
+        if "mass" in body:
+            found["forces"] = {name: _shadow(f) for name, f in scene.forces(body["id"]).items()}
+            found["pulls"] = {
+                scene.get_object(other).name: _shadow(pull)
+                for other, pull in scene.pulls(body["id"]).items()
+            }
+            weight = scene.weight(body["id"])
+            found["weight"] = None if weight is None else _shadow(weight)
+            found["net_force"] = _shadow(scene.net_force(body["id"]))
+        left_out[body["id"]] = {
+            "x": [figure(reading.x[axis]) for axis in (2, 3)],
+            "v": [figure(reading.v[axis]) for axis in (2, 3)],
+        }
+        objects.append(found)
+    named = {"plane": list(PLANE_AXES), "left_out": list(LEFT_OUT_AXES), "bodies": left_out}
+    return dict(snapshot, objects=objects, projection=named)
 
 
 def frame_path(scene, object_id, indices):
@@ -508,22 +553,25 @@ def history_csv(scene):
     return out.getvalue()
 
 
-def displacement(scene, object_id, since=0.0):
+def displacement(scene, object_id, since=0.0, shadow=False):
     """A body's displacement since a chosen start, for the vector views: the change of its
     place from the sample at `since` seconds (the first sample at or after it) to now,
     Δr = r - r_start, by the engine's vector subtraction (A1.1), so its ranges add. It needs
     no origin: it is the same from any. {"since": the moment of the start sample, "start":
-    the place then, "vector": Δr}, each a figure. None on a line, where Tier 0 has no vector."""
+    the place then, "vector": Δr}, each a figure. None on a line, where Tier 0 has no vector.
+    shadow: the start and Δr as their shadows on the plane of the first two axes, for a space of
+    four axes drawn by its projection (projection)."""
     trace = scene.trace(object_id)
     if trace.axes == 1 or not trace.time:
         return None
     first = bisect_left(trace.time, since - 1e-12)
     i = min(first, len(trace.time) - 1)
     start = _recorded(trace, "x", METRE, i)
+    show = _shadow if shadow else figure  # a projection draws the shadow of each (four axes)
     return {
         "since": figure(Quantity(trace.time[i], SECOND, trace.time_radius[i])),
-        "start": figure(start),
-        "vector": figure(scene.reading(object_id).x - start),
+        "start": show(start),
+        "vector": show(scene.reading(object_id).x - start),
     }
 
 

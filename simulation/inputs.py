@@ -203,6 +203,8 @@ def source_arguments(kind, axes):
     where the scene cannot hold one (a wire across a flat scene, A11.7)."""
     if kind not in SOURCE_ARGUMENTS:
         raise KeyError(f"no source {kind!r}; the kinds are {sorted(SOURCE_ARGUMENTS)}")
+    if axes == 4:  # A11.15: the field tables are of a plane and of space; none of four axes
+        return None
     return SOURCE_ARGUMENTS[kind][axes - 2]
 
 
