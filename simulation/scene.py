@@ -1280,7 +1280,9 @@ class Scene(
         total = Vector.zero(self._axes, NEWTON)
         for force in self._forces_on(obj, held=False):
             total = total + force
-        return dynamics.acceleration(total, obj.mass, self.rule("A2.2"))  # A2.2
+        return dynamics.acceleration(
+            total, obj.mass, self.rule("A2.2"), self.rule("A2.21")
+        )  # A2.2, A2.21
 
     def hold(self, obj, kind, acceleration=None, scale=1.0):
         """A8.19: a body whose closed form the scene knows keeps one stretch of its calculator
@@ -1791,7 +1793,8 @@ class Scene(
                     obj, planet=False, given=given
                 )  # the planet's comes in `pull`
                 force = own if pull is None else own + pull
-                found.append(dynamics.acceleration(force, m, self.rule("A2.2")))  # A2.2
+                a = dynamics.acceleration(force, m, self.rule("A2.2"), self.rule("A2.21"))
+                found.append(a)  # A2.2, A2.21, as the universe has them
             return found
 
         def potential_energy(masses, positions):
@@ -3077,8 +3080,11 @@ class Scene(
                 return self.world().applied_accelerations()[self._world_bodies().index(obj)]
             except IndeterminateError:  # A5.17: the pulls the law defines here, alone
                 signs = self.rule("A2.2")  # A2.2, as the universe has it
-                return dynamics.acceleration(self.net_force(obj.id), obj.mass, signs)
-        return dynamics.acceleration(self._net_force(obj), obj.mass, self.rule("A2.2"))  # A2.2
+                inertia = self.rule("A2.21")  # A2.21, as the universe has it
+                return dynamics.acceleration(self.net_force(obj.id), obj.mass, signs, inertia)
+        return dynamics.acceleration(
+            self._net_force(obj), obj.mass, self.rule("A2.2"), self.rule("A2.21")
+        )  # A2.2, A2.21
 
     def set_force(self, object_id, name, force):
         """A2.12: the body's force `name` is `force`, a vector of newtons, from now
@@ -3297,7 +3303,7 @@ class Scene(
         g = self._g_on(obj)
         weight = None if g is None else dynamics.weight(obj.mass, g, self.rule("A2.2"))  # A2.2
         a = dynamics.acceleration(
-            self._net_force(obj), obj.mass, self.rule("A2.2")
+            self._net_force(obj), obj.mass, self.rule("A2.2"), self.rule("A2.21")
         )  # A5.9: no pulls in a phase; A2.2, as the universe has it
         planet = self._fields["planet"] if self._acts_on("planet", obj) else None  # A5.28
         pulled_at = None if planet is None else obj.particle.x
@@ -3721,6 +3727,7 @@ class Scene(
                 and not self._relativity.on
                 and (
                     self._integrator != "explicit euler"
+                    or self._universe.is_bent("A2.21")  # A2.21: the particle's own step is F / m
                     or not all(self._calculated(o) for o in self._world_bodies())
                 )
             )

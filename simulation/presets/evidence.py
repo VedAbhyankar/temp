@@ -143,6 +143,19 @@ def aristotle_power(scene):
     ]
 
 
+def inertia_anisotropy(scene):
+    """Evidence: the anisotropy δ of inertia in the scene's universe and in ours, beside
+    Drever's bound (A2.21 bent). The run's δ is read from the body pushed at 45 degrees:
+
+        tan(angle of a) = 1 / (1 + δ),  so  δ = a_x / a_y - 1"""
+    bound = ALTERNATE_LAWS["Drever, the anisotropy of inertia Δm/m"]
+    a = scene.acceleration_now(named(scene, "At 45 degrees").id)
+    return [
+        ("This universe's inertia: the run's δ = a_x / a_y - 1", a[0] / a[1] - 1.0, bound),
+        ("Ours: one inertia in every direction", NO_CHANGE, bound),
+    ]
+
+
 def changing_g(scene):
     """Evidence: Ġ / G in the scene's universe, in Dirac's and in ours, beside lunar laser
     ranging (A5.2 bent).

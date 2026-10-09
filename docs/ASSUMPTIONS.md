@@ -105,6 +105,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A2.18 | 2 | simulation | The third law: every interaction is a pair | - |
 | A2.19 | 2 | simulation | The third law may be turned off | - |
 | A2.20 | 2 | simulation | A frame that accelerates is read from the scene's own | - |
+| A2.21 | 2 | simulation | Inertia is the same in every direction | - |
 | A3.1 | 3 | engine | The dot product | T3.1 |
 | A3.2 | 3 | engine | Work is force dot displacement | T3.2 |
 | A3.3 | 3 | engine | Kinetic energy is half m v dot v | T3.3 |

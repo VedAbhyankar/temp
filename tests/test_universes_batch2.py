@@ -9,11 +9,12 @@ from engine.tier0_kinematics_scalar.quantity import (
     METRE,
     METRE_PER_SECOND,
     SECOND,
+    DIMENSIONLESS,
     Dimension,
     decimal,
 )
 from engine.tier1_vectors.vector import Vector, Vector2
-from engine.tier2_dynamics.units import KILOGRAM
+from engine.tier2_dynamics.units import KILOGRAM, NEWTON
 from engine.tier5_gravitation.fields import PER_SECOND
 from simulation import presets, readings
 from simulation.scene import Scene
@@ -189,3 +190,39 @@ def test_galileos_folio_107v_refutes_aristotles_equal_distances_in_equal_times()
     assert rows[0]["prediction"]["value"] == pytest.approx(1.0, abs=1e-6)  # d as t, from the run
     assert rows[0]["verdict"] == "disagrees" and rows[0]["separation"] > 270
     assert rows[1]["verdict"] == "in tension"  # Newton's 2 at 3.9 sigma of the scatter's sigma
+
+
+def _directional(anisotropy):
+    """1 kg bodies pushed with 1 N along x, along y and at 45°, inertia m (1 + δ) along y."""
+    scene = Scene(axes=2)
+    scene.set_step_size(decimal("0.01", SECOND))
+    scene.bend("A2.21", decimal(anisotropy, DIMENSIONLESS))
+    half = decimal("0.70710678118654752", NEWTON)
+    pushes = {
+        "Along x": (decimal("1", NEWTON), 0.0 * NEWTON),
+        "Along y": (0.0 * NEWTON, decimal("1", NEWTON)),
+        "At 45 degrees": (half, half),
+    }
+    for row, (name, push) in enumerate(pushes.items()):
+        body = scene.add_body(name, x=Vector2(0.0 * METRE, decimal(str(row), METRE)),
+                              v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+                              mass=decimal("1", KILOGRAM))  # fmt: skip
+        scene.set_force(body.id, "push", Vector2(*push))
+    return scene
+
+
+def test_with_inertia_heavier_along_y_a_push_at_45_degrees_accelerates_at_33_7_degrees():
+    # a = M⁻¹ F, M = m (1 + δ ŷŷ): along y the push gives 1 N / 1.5 kg = 0.66667 m/s²; at
+    # 45° a = (0.70711, 0.47140) m/s², at atan(1 / 1.5) = 33.69° (A2.21 bent)
+    scene = _directional("0.5")
+    rows = {row["law"]: row for row in readings.laws(scene)}
+    assert rows["energy"]["bent"] == ["A2.21"]
+    for _ in range(100):
+        scene.step()
+    v = {o.name: o.particle.v for o in scene.objects()}
+    assert v["Along x"][0].value == pytest.approx(1.0, rel=1e-9)
+    assert v["Along y"][1].value == pytest.approx(1 / 1.5, rel=1e-9)
+    found = math.degrees(math.atan2(v["At 45 degrees"][1].value, v["At 45 degrees"][0].value))
+    assert found == pytest.approx(math.degrees(math.atan(1 / 1.5)), abs=1e-6)  # 33.69°
+    with pytest.raises(ValueError, match="A2.21"):
+        scene.bend("A2.21", decimal("2", DIMENSIONLESS))

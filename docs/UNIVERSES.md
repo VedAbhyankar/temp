@@ -88,6 +88,7 @@ notes log it in their re-openings.
 | A1.26 | 1 | the norm of a vector's length | Euclidean | euclidean, manhattan or chebyshev (the max norm), at any moment | a speed, a force's size and ½ m \|v\|² change as a vector turns while distances keep A1.3's metric; the work F · v dt no longer adds up to the kinetic energy, and energy is withdrawn where a velocity turns ([MANHATTAN_SPEEDS](preset:MANHATTAN_SPEEDS)); `scene.set_norm(name)` is the same call; rigid and static bodies, charges, Einstein's mechanics and the systems refuse it |
 | A2.2 | 2 | the signs a mass may take | positive | positive, or either sign and surely nonzero | nothing conserved: a positive and a negative mass run away together without bound, momentum and energy kept at zero ([NEGATIVE_MASS_RUNAWAY](preset:NEGATIVE_MASS_RUNAWAY)); it collides and rides springs ([NEGATIVE_MASS_COLLISION](preset:NEGATIVE_MASS_COLLISION), [NEGATIVE_MASS_ON_A_SPRING](preset:NEGATIVE_MASS_ON_A_SPRING)); a collision whose masses may sum to zero, a circular orbit about a negative mass, a gas or a rigid body of one is refused with its reason, and a negative mass with charges, joints, a frame or relativity is refused |
 | A2.3 | 2 | the medium's resistance R | 0 kg/s: F = m a | 0, or surely above 0 and at most 10⁶ kg/s: Aristotle's v = F / R | energy, momentum and angular momentum: a body stops the moment its force does; a thrown stone falls straight down, the heavier faster in proportion ([ARISTOTLES_WORLD](preset:ARISTOTLES_WORLD)); rigid bodies, springs, charges, collisions and gravitation between bodies refuse it |
+| A2.21 | 2 | the anisotropy δ of inertia | 0 | a plain number above −0.5 and at most 1 | energy, momentum and angular momentum as read: the kept quantities are M v and ½ v · M v; a push at 45° accelerates at 33.7° for δ = 0.5 ([DIRECTIONAL_INERTIA](preset:DIRECTIONAL_INERTIA)); a line, rigid bodies, springs, charges, collisions, relativity and A2.3 bent refuse it |
 | A2.19 | 2 | the third law for pushes between two bodies | on | on or off | a push set as a pair acts on its first body alone; the pair's momentum changes by its impulse ([SKATERS_WITHOUT_THE_THIRD_LAW](preset:SKATERS_WITHOUT_THE_THIRD_LAW)); `scene.set_third_law(on)` is the same call |
 | A4.3 | 4 | the reaction λ at a collision and at a contact point between two moving shapes | 1 | a plain number within 0 and 2 | momentum changes by (1 - λ) J at each collision and contact point, and the energy one gives depends on the frame ([MOMENTUM_FROM_NOWHERE](preset:MOMENTUM_FROM_NOWHERE), [GLANCING_HIT_WITHOUT_THE_THIRD_LAW](preset:GLANCING_HIT_WITHOUT_THE_THIRD_LAW)); a static body's contacts keep λ = 1, and Tier 8's friction and joints refuse the bend |
 | A5.2 | 5 | the rate Ġ / G of Newton's constant | 0 | a plain rate within −1 and 1 per second | energy: G(t) at fixed places changes the potential energy; momentum and angular momentum kept; a round orbit keeps r G, drawn in as G grows ([GROWING_G](preset:GROWING_G)); a planet's and a catalogue system's G M refuse the bend |
@@ -124,6 +125,7 @@ Each is a preset in `simulation/presets/universes.py`, or in its tier's presets 
 | GROWING_G | A5.2, λ = 0.02 per second | a 1 m circular orbit draws in to 0.669 m by 20 s, within 0.2% of exp(−λ t) m, its angular momentum 0.81696 kg m²/s kept, its period 7.69 s down to 3.46 s; lunar laser ranging's Ġ/G = (4 ± 9) × 10⁻¹³ per year excludes Dirac's G ∝ 1 / t by 81 σ |
 | ARISTOTLES_WORLD | A2.3, R = 10 kg/s | stones of 1 kg and 2 kg thrown at 10 m/s across and up fall straight down at 0.982 and 1.964 m/s, equal distances in equal times; folio 107v's power 2.01414 ± 0.00365 excludes Aristotle's 1 by 278 σ |
 | FOUR_AXES_ORBITS | A1.14, four axes | launches at 99% and 101% of the circular speed, in the x-y and z-w planes, reach 0.723 m and 1.217 m by 6 s, every law kept; Eöt-Wash finds 1 / r² down to 52 μm, so no extra axis larger than about 30 μm |
+| DIRECTIONAL_INERTIA | A2.21, δ = 0.5 | 1 N pushes give 1 m/s² along x, 0.667 m/s² along y and 33.7° for a push at 45°; ½ v · M v = 1.667 J matches the work where ½ m v² reads 1.444 J; Drever's Δm/m < 5 × 10⁻²³ excludes δ = 0.5 by 10²² times |
 | NEGATIVE_STIFFNESS | A9.1, either sign | a block on −100 N/m nudged 1 mm runs away as 1 mm cosh 10t, 74.2 mm by 0.5 s, its energy kept at −5 × 10⁻⁵ J; matter rests only at a minimum of its energy, where the stiffness is positive |
 | SOUND_FASTER_THAN_LIGHT | A9.26, any speed | a rod to the Moon carrying sound at 10 c moves its far end at 0.1235 ± 0.0005 s, before light's 1.28 s; a traveller faster than 0.1 c sees the far end move before the strike, and a reply could arrive before its question |
 | COULOMB_EXPONENT_BENT | A11.3, δ = 0.02 | a test charge at half a shell's radius is pushed toward the centre by 3.72 μN; Maxwell's bound of 1873 and every later one exclude δ = 1/50, and Gauss's law gives zero inside only for the inverse square |
@@ -223,3 +225,27 @@ What our universe's measurement says. The planets' orbits close to within the pr
 accounts for, which among power laws only the inverse square and the spring allow (Bertrand 1873). At short range, Lee, Adelberger, Cook, Fleischer and
 Heckel (Phys. Rev. Lett. 124, 101101, 2020) found the pull between test masses follows 1 / r² down to 52 μm, which
 bounds any extra axis gravity spreads into to below about 30 μm at 95% confidence.
+
+### Inertia that depends on direction (A2.21, Tier 2)
+
+Our rule: a body's inertia is one number, so a net force gives an acceleration along itself. The bend: δ, a plain
+number above −0.5 and at most 1, and the mass is the tensor M = m (1 + δ ŷŷ). `closed_form.acceleration` takes δ beside
+the signs of A2.2 and gives a = M⁻¹ F; every call of it in the scene reads the bend, and the scene steps every body
+with a mass by the World, since a particle's own step divides by one mass. The inverse follows from ŷŷ ŷŷ = ŷŷ:
+
+(1 + δ ŷŷ)(1 − δ / (1 + δ) ŷŷ) = 1 + (δ − δ / (1 + δ) − δ² / (1 + δ)) ŷŷ = 1,
+
+so a = (F − ŷ (F · ŷ) δ / (1 + δ)) / m, in vector operations alone.
+
+What the universe does. DIRECTIONAL_INERTIA pushes three 1 kg bodies with 1 N, δ = 0.5: along x they reach 1 m/s²,
+along y 0.66667 m/s², and at 45° the acceleration (0.70711, 0.47140) m/s² points 33.69° from x. By 2 s the 45° body
+has taken 1.66667 J of work, which ½ v · M v matches and ½ m v², 1.44444 J, does not: the quantities a mass tensor keeps
+are M v and ½ v · M v. A body's weight stays m g, so in a field along y it falls at g / (1 + δ), and bodies no longer
+fall alike in every direction. Space gains a preferred direction, so turning an experiment changes its result, and
+angular momentum, which comes from the freedom to turn, is no longer kept.
+
+What our universe's measurement says. Cocconi and Salpeter (1958) proposed that inertia drawn from the Galaxy's matter
+would differ toward its centre. Hughes, Robinson and Beltran-Lopez (Phys. Rev. Lett. 4, 342, 1960) and Drever (Phil.
+Mag. 6, 683, 1961) watched lithium-7 nuclei precess in a field the Earth's turning swung against the Galaxy, and saw no
+splitting: the reviews quote Δm / m below 5 × 10⁻²³ for Drever. The preset's evidence rows read δ = 0.5 from the run,
+excluded by 10²² times, and ours, 0, allowed.

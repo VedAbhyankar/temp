@@ -58,15 +58,37 @@ def checked_signs(signs):
     return signs
 
 
-def acceleration(net_force, mass, signs=POSITIVE):
+ISOTROPIC = Quantity(0.0, Dimension())  # ours: inertia the same in every direction (A2.21)
+MOST_ANISOTROPY = 1.0  # the largest share δ a universe may bend A2.21 to
+
+
+def checked_anisotropy(share):
+    """δ, the share by which a body's inertia along y exceeds its inertia along the other
+    axes: 0 in our universe, else a plain number within -0.5 and 1 (A2.21)."""
+    require(share, Dimension(), "the anisotropy of inertia")
+    if share.lower <= -0.5 or share.upper > MOST_ANISOTROPY:  # A2.21: a mass tensor kept positive
+        raise ValueError(f"the anisotropy δ lies above -0.5 and at most 1, not {share!r}")
+    return share
+
+
+def acceleration(net_force, mass, signs=POSITIVE, anisotropy=ISOTROPIC):
     """The acceleration a net force, a vector of newtons, gives a mass (A2.3).
 
     a = F * (1/m)
 
     signs: the signs a mass may take, as the universe has A2.2
+    anisotropy: δ, 0 in our universe (A2.21). Bent, the mass is a tensor,
+    M = m (1 + δ ŷŷ), and a = M⁻¹ F. Since ŷŷ projects onto y, M⁻¹ = (1/m)(1 − δ/(1 + δ) ŷŷ):
+
+        a = (F − F_y ŷ δ / (1 + δ)) * (1/m),  F_y the push's part along ŷ
     """
     checked_vector(net_force, NEWTON, "a net force")
-    return net_force * (1 / checked_mass(mass, signs))
+    inverse = 1 / checked_mass(mass, signs)
+    if anisotropy.value == 0.0 and anisotropy.radius == 0.0:  # A2.21: ours, one inertia
+        return net_force * inverse
+    up = Vector(*(Quantity(float(i == 1), Dimension()) for i in range(net_force.axes)))  # ŷ
+    along = net_force[1] * (anisotropy / (1.0 + anisotropy))  # A2.21: M⁻¹'s part along ŷ
+    return (net_force - up * along) * inverse
 
 
 def weight(mass, field, signs=POSITIVE):

@@ -308,6 +308,63 @@ universe.register_bend(
 )
 
 
+# --- Tier 2: inertia the same in every direction (A2.21) -----------------------------------
+
+
+def _anisotropy_rule(share):
+    if share.value == 0.0:
+        return "a body's inertia is one number, the same in every direction"
+    return (
+        f"a body's inertia is the tensor m (1 + δ ŷŷ), δ = {share.value:g}: "
+        f"{1 + share.value:g} m along y, m along the other axes"
+    )
+
+
+def _anisotropy_withholds(scene, share):
+    """Energy and momentum as the scene reads them, ½ m v² and m v (A2.21 bent)."""
+    if share.value == 0.0:
+        return {}
+    found = "the kept quantities are ½ v · M v and M v, which the readings, ½ m v² and m v, are not"
+    return {"energy": found, "momentum": found, "angular momentum": found}
+
+
+def _anisotropy_admits(scene, share):
+    """A mass tensor moves points by the World's step: no line, rigid body, spring, charge,
+    collision, relativity or Aristotle's law (A2.21)."""
+    if share.value == 0.0:
+        return
+    found = ["one axis"] * (scene.axes == 1)
+    found += [o.name for o in scene.objects() if o.shape is not None]
+    found += ["springs"] * any(scene._oscillation.holds(o.id) for o in scene.objects())
+    found += ["charges"] * any(scene._charges.holds(o.id) for o in scene.objects())
+    found += ["collisions"] * (scene._collisions is not None)
+    found += ["relativity"] * scene._relativity.on
+    found += ["Aristotle's law (A2.3)"] * scene.universe.is_bent("A2.3")
+    if found:  # A2.21: what the mass tensor's step cannot move
+        raise ValueError(f"a mass tensor moves points under forces alone; the scene has "
+                         f"{', '.join(found)} (A2.21)")  # fmt: skip
+
+
+universe.register_bend(
+    "A2.21",
+    "Inertia the same in every direction",
+    tier=2,
+    ours="a body's inertia is one number, the same in every direction",
+    parameter="the anisotropy δ",
+    kind="number",
+    ours_value=closed_form.ISOTROPIC,
+    allowed="a plain number above -0.5 and at most 1",
+    meaning="A body's inertia along y is (1 + δ) times its inertia along the other axes: the "
+    "mass is the tensor M = m (1 + δ ŷŷ) and a = M⁻¹ F. A push at an angle accelerates the "
+    "body at another angle. Its weight stays m g, so it falls at g / (1 + δ) along y. "
+    "The kept quantities are M v and ½ v · M v.",
+    checked=closed_form.checked_anisotropy,
+    rule=_anisotropy_rule,
+    withholds=_anisotropy_withholds,
+    admits=_anisotropy_admits,
+)
+
+
 # --- Tier 2: Newton's third law for pushes between two bodies (A2.19) ----------------------
 
 

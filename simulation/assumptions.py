@@ -640,6 +640,25 @@ TIER2_ASSUMPTIONS = (
             f"{_DYNAMICS}test_a_frame_force_left_out_of_the_count_fails_the_step",
         ],
     ),
+    Assumption(
+        "A2.21",
+        "Inertia is the same in every direction",
+        "A body's inertia is one number, its mass, whichever way it is pushed, so a net force "
+        "gives an acceleration along itself. A scene's universe may bend that (A0.43): the "
+        "mass is then the tensor m (1 + δ ŷŷ), δ above -0.5 and at most 1, and a = M⁻¹ F; the "
+        "World steps every body with a mass, and a line, rigid bodies, springs, charges, "
+        "collisions, relativity and Aristotle's law are refused. Drever's 1961 nuclear "
+        "precession bounds δ below 5e-23.",
+        [
+            "engine.tier2_dynamics.closed_form.acceleration",
+            "engine.tier2_dynamics.closed_form.checked_anisotropy",
+            f"{_SCENE}.step",
+        ],
+        [
+            "tests/test_universes_batch2.py::test_with_inertia_heavier_along_y_a_push_at_45"
+            "_degrees_accelerates_at_33_7_degrees",
+        ],
+    ),
 )
 
 _READ = "simulation.readings"
