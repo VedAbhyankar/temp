@@ -99,15 +99,15 @@ branches is in `HANDOVER.md`, section 8.
 15. No closing back-reference in any text, commit message or report: "and the explainer and lesson now say so", "and
     this now does it", "noted so", "does it so". State the content itself ("the explainer gives 3.13σ, in tension").
     A rule of `docs/STYLE.md`, checked by `tools/style.py scan`.
-16. A result that holds at a coarse step and changes at a finer one is a finding to explain, never a verdict to keep:
+16. A result that holds at a coarse step and changes at a finer one is a finding to explain; it decides nothing:
     the finer, converged result decides, and the text says what the coarse run got wrong and why.
 17. Where a figure that matters historically, scientifically or mathematically has no printed uncertainty, it is
-    used, with caution, and the text says how and why (a stated maximum, the printed digits, the spread of sources),
-    never left out for that reason alone.
+    used, with caution, and the text says how and why (a stated maximum, the printed digits, the spread of sources);
+    the lack of a printed σ alone keeps no figure out.
 18. The numerical methods in full: an exposition with proofs, worked examples and diagrams for every method the
     engine uses (each integrator, interval arithmetic and outward rounding, Richardson's estimate, the step bounds,
     the solvers), at the level of the book's treatment of error propagation and dimensions; a chapter of its own if
-    the material warrants it; self-contained, not pointing elsewhere.
+    the material warrants it; self-contained.
 19. Once the book has explained what a proven range and a validated calculation mean, the text speaks of results as
     ordinary calculations; "proven" and its kin return only where the numerical side is itself the point.
 20. A result quoted without its proof (Bruns's theorem on the integrals of the three-body problem, and every such
