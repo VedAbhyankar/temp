@@ -111,3 +111,21 @@ def test_a_disc_rolls_down_30_degrees_at_two_thirds_g_sin_theta_within_its_range
     speed = math.hypot(v[0].value, v[1].value)
     g = math.hypot(*_pull(*start))
     assert speed == pytest.approx(2.0 / 3.0 * g * math.sin(TILT) * 1.0, rel=2e-3)
+
+
+def test_a_ring_set_touching_a_ramp_stays_in_contact_across_a_rounding_gap():
+    """A8.6: the ring's lane leaves it 2.7e-15 m off the face by rounding at 45 m up the ramp.
+    A round body in contact the step before touches across a gap up to the slop, as a box
+    does; before, the ring fell free at the sixth step and the calculator refused at the
+    seventh."""
+    from simulation.presets.tier8 import rolling_race
+
+    scene = Scene()
+    rolling_race(scene)
+    ring = next(o for o in scene.objects() if o.name == "Ring")
+    for _ in range(20):
+        scene.step()
+    v = ring.particle.v
+    across = v[0] * ACROSS[0] + v[1] * ACROSS[1]  # the speed off the face
+    assert abs(across.value) <= across.radius + 1e-12
+    assert (v[0] * DOWN[0] + v[1] * DOWN[1]).value > 0.0  # rolling down the slope
