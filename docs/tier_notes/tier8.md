@@ -68,6 +68,11 @@ the contact's push then cancel inside the integrator, and the boxes do not fall 
 of the next solve the force already applied is taken out of the velocities and put back as the warm start along this
 step's rows, so that the solve sees each impulse once.
 
+Only a contact that persists carries anything. A contact that begins within the step is an impact: its impulse,
+(1 + e) m u for a ball on a floor, restitution included, turns the closing speed around inside that step, and the next
+step needs none of it. A point that persists but separates, its rate u₀ > 0 once the last step's force is taken out,
+needs no push either, and starts from none (A8.6).
+
 Bodies placed touching and at rest begin in contact: their contact began before the first step (A8.6). A contact that
 persists is kept across a gap of up to the slop, 1e-5 m, so that a block sliding along a face is not dropped when
 rounding lifts it 1e-17 m off the face; the gap is held as it is (the re-opening of Tier 7's narrow phase, A8.6).
@@ -571,7 +576,7 @@ atan μ_s rest, above it a slide at an acceleration of at least zero.
 | A8.3 | Coefficients are plain numbers, at least zero, μ_k ≤ μ_s; a scene may bend it (A0.43): friction that pushes, or static below kinetic | `friction.checked_friction`, `constraint._update` |
 | A8.4 | A constraint is kept on velocities, by an impulse along Jᵀ | `constraint.solve` |
 | A8.5 | An ideal joint does no work: its power agrees with zero within \|λ\| \|r\| | `joints.DistanceJoint.power` |
-| A8.6 | A persistent contact starts from its last impulse; bodies placed touching at rest begin in contact; a persistent pair is kept across a gap within the slop | `contact.ContactConstraint`, `simulation.constraints.capture`, `narrow.contact` |
+| A8.6 | A persistent contact starts from its last impulse; an impact's impulse is carried neither as a warm start nor as a force, and a separating point starts from none; bodies placed touching at rest begin in contact; a persistent pair is kept across a gap within the slop | `contact.ContactConstraint.warm`, `contact.ContactConstraint.impulses`, `simulation.constraints._carry`, `simulation.constraints.capture`, `narrow.contact` |
 | A8.7 | A position correction moves places along M⁻¹ Jᵀ, the distance and energy declared | `correction.project` |
 | A8.8 | A solve's ranges are estimated: carried, undone, spread, each row's turn within the step at its mean pull, coefficients | `declared.estimated`, `declared._with_turn`, `within.turned_coefficients` |
 | A8.10 | A constraint's force is its impulse over the step; it is known to what the passes left undone | `constraint.Constraint.force`, `simulation.constraints._carry` |
@@ -595,6 +600,24 @@ atan μ_s rest, above it a slide at an acceleration of at least zero.
 | On 40° steel it slides at 0.404872 m/s after 0.2 s, the law's 0.404874 m/s | `tests/test_tier8_constraints.py`, BLOCK_SLIDES_DOWN_A_SLOPE |
 | The period at 90°, 2.36661 s, and the small-angle bounds at 5° | `tests/test_tier8_constraints.py` |
 | A pin, a rope, a rim anchor, a rod per axis and a sliding block each held within their ranges at every step against the true motion | `tests/test_tier8_turn_within.py` |
+
+## Re-openings
+
+1. An impact is never carried (2026-10-09, A8.6). With warm starting on, every bounce went wrong on the step after it.
+   A 0.5 kg disc dropped from 1 m onto a floor at e = 1, at dt = 0.2 ms, leaves the floor at 4.43285 m/s in the step
+   ending at 0.4514 s, and stood at 13.30 m/s a step later; at e = 1.2 the speed went from 5.32 to 15.07 m/s, at
+   e = 0.8 from 3.55 to 11.52 m/s. The contact began within the bounce's step, and its impulse, (1 + e) m u =
+   4.43 N s at e = 1, was carried into the next step as a force, P / dt = 22 200 N (A8.10), and as a warm start. The
+   disc had left the floor's margin, so no solve of the next step took that force out, and it added P / m = 8.87 m/s
+   in 0.2 ms. The calculator's cross-check refused at 0.4518 s (15.07 against 24.82 m/s at e = 1.2); A8.6's check
+   did not, since it asked only whether the pair had touched the step before. The check now stands on the line of
+   the warm start, `ContactConstraint.warm`: a point that is fresh or separating (u₀ > 0) starts from none, and
+   `ContactConstraint.impulses` and `_carry` keep the impulses and forces of persisting rows alone. Warm started, the
+   disc now rises at 4.43088 m/s at 0.4516 s and 4.39749 m/s at 0.455 s, ±0.0039 m/s, the values without warm
+   starting to the last place (`tests/test_tier8_constraints.py`, the warm-started bounce). The first step of a
+   resting contact made by a fall now carries nothing into the next, as the first step of a run does. Left as it
+   was: a body whose persisting contact parts beyond the margin keeps one step of its carried force, about g dt,
+   2 mm/s at 0.2 ms for a resting body; no scene so far lifts a resting body off its support.
 
 ## Left out, and departures from the spec
 
