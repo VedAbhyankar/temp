@@ -117,6 +117,8 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A3.9 | 3 | simulation | Energy is read after each step, and nothing in a step uses it | S3.2 |
 | A3.10 | 3 | simulation | Work is counted stretch by stretch | S3.3 |
 | A3.11 | 3 | simulation | A velocity set by hand is no work | S3.4 |
+| A3.12 | 3 | engine | Heat warms a closed bath at its heat capacity | - |
+| A3.13 | 3 | simulation | A scene's dissipated heat warms its bath | - |
 | A4.1 | 4 | engine | Momentum is mass times velocity | T4.1 |
 | A4.2 | 4 | engine | An impulse is the change of momentum | T4.2 |
 | A4.3 | 4 | engine | An isolated system keeps its momentum | T4.3 |

@@ -147,10 +147,50 @@ in watts, joules per second (A3.6). By {{ref:eq:net-power}}, the net force's pow
 Two billiard balls, the trigger Tier 2 could not handle, show the limit. A 0.17 kg ball at 2 m/s strikes an identical ball at rest. If the collision keeps kinetic energy, ½ m (2 m/s)² = ½ m v₁² + ½ m v₂²: one equation for two unknown velocities, satisfied by the first ball stopping and the second leaving at 2 m/s, and equally by the first passing through at 2 m/s and the second staying put, which is what Tier 2 shows. Energy cannot pick between them. A second law is needed, the one Tier 4 earns from the symmetry of space: momentum.
 
 - Euler's drift. Forward Euler does not keep a falling ball's energy: the measured drift is the trigger to leave (*The trigger to leave*), cured by Tier 5's symplectic integrators.
-- Every surface is frictionless and no energy becomes heat: Tiers 8 and 12.
+- Every surface is frictionless: Tier 8. Heat enters only through the bath of the re-opening for Joule (section 6, A3.12); temperature as the motion of molecules is Tier 12's.
 - Interactions act at once. Energy passes between bodies instantly; the field that carries it at a finite speed is Tier 11c's.
 - Bodies are points. A body's turning carries energy from Tier 6 on; its internal energy, Tier 12's.
 - Speeds far below c. ½ m v² is the low-speed limit of Tier 13b's kinetic energy.
+
+## 6. Joule's paddle-wheel: work that becomes heat
+
+A sliding block stops and a pendulum dies down: mechanical energy is lost. Whether it is destroyed or turned into something else is a question of measurement, and James Prescott Joule answered it in the paper to the Royal Society he dated at Oak Field, Manchester, on 4 June 1849.
+
+### The experiment as Joule made it
+
+Two leaden weights of about 29 lb each hung from strings wound on wooden rollers. As they fell, about 63 inches, they turned a brass paddle-wheel with eight sets of arms revolving between four sets of fixed vanes in a copper vessel of water. The vanes kept the water from turning with the paddles, so the weights' work went into churning it, and the churning held the weights to a steady 2.42 inches a second. At the floor the weights were wound up again and let fall again: twenty falls made one experiment. Joule read the water's temperature before and after, and ran a trial of the same length with the weights at rest to measure what the vessel gained or lost to the room. From the fall he took away the work lost to the friction of the rollers and the energy the weights still had at the floor. In the mean of his experiments on water the corrected work was 6067.114 foot-pounds, and the water, with the vessel and paddle counted as the weight of water that takes the same heat, 97470.2 grains, rose 0.563209 °F (Phil. Trans. 140, 1850, pp. 64 to 70). Divided out, a pound of water warmed 1 °F by 773.640 foot-pounds, or 772.692 when the weighings in air are reduced to a vacuum. He repeated the measure with mercury, twice, and with two cast-iron rings rubbed together under mercury, twice; his Table IX gives the five in-vacuo values 772.692, 772.814, 775.352, 776.045 and 773.930, and he chose the first.
+
+He printed no uncertainty. The five values measure one equivalent, so their scatter about their mean, 1.4995 ft lb about 774.1666 with four degrees of freedom, is the σ of repeated determinations (`docs/DATA.md`, rule 2), 0.19 % of the value. It measures how well the method reproduced, and an error all five shared, in the thermometers' scale above all, passes through it unseen.
+
+### The law and its derivation
+
+A bath that is closed, takes in heat Q and does no work changes its internal energy by Q, the first law: dU = dQ. While its heat capacity C = Σ mᵢ cᵢ stays constant over the rise, U = C T up to a constant, and
+
+ΔT = Q / C.  (A3.12)
+
+The weights' heat follows from Tier 3's own law. The drag of the paddles is a force against the motion, −b v; once it balances the weight, b v = m g, the speed holds and the kinetic energy stops changing, so the work–energy theorem gives the drag's work as the negative of the weight's. Over a fall of h from rest to a steady speed v, the weight does m g h, the weights keep ½ m v², and the rest, m g h − ½ m v², is the heat the drag makes. It is Joule's corrected work, since he took the ½ m v² away. The drag's heat is Tier 9's account (A9.18); the bath and its rise are Tier 3's first re-opening (A3.12, A3.13).
+
+Joule's units come first. His foot-pound is a pound's weight at Oak Field, Manchester, raised a foot: 0.3048 m × 0.45359237 kg × 9.81374 m/s², the normal gravity of GRS80 at 53.45° N, 1.356798 J. Twenty falls' 6067.114 ft lb are 8231.85 J. The water's 97470.2 grains are 6.31596 kg as weighed in air, 6.32371 kg after Joule's own reduction to a vacuum (773.640/772.692 = 1.0012269). Water's specific heat at 59 °F is the British thermal unit over a pound and 5/9 K, 1054.80 J/(0.45359237 kg × 5/9 K) = 4185.78 J/(kg K) (NIST SP 811), so the bath's C is 26469.7 J/K, and the rise
+
+ΔT = 8231.85 J / 26469.7 J/K = 0.310993 K = 0.559787 °F,
+
+3.14σ below Joule's 0.563209 °F.
+
+Caloric's prediction follows from its own law. In the caloric theory heat is a substance, neither made nor destroyed, and a body's temperature measures the caloric it holds over its capacity for it: T = Q_c / C. Friction's heat was caloric pressed out of a body whose capacity for heat the rubbing had lowered, as a cannon's borings were held to hold less than the solid metal. Joule's vessel is closed, and he measured its exchange with the room and took it away, so no caloric enters: Q_c is constant. Stirring leaves the water the same water, at the same capacity C. With Q_c and C both unchanged, ΔT = Δ(Q_c / C) = 0: caloric has no source for the rise, whatever the work done.
+
+### The run
+
+[Joule's paddle-wheel, 1849](preset:JOULES_PADDLE) holds one body for the weights less the rollers' friction, the 26.1954 kg whose fall of 63 in in the Earth's pull at the floor, 9.82022 m/s², less ½ (0.061468 m/s)², does one fall's corrected 411.593 J; two weights of about 29 lb are 26.3 kg. The paddles are a drag of 4185.01 kg/s, m g over 2.42 in/s, which brings the weights to their steady speed in m/b = 6.26 ms, twelve steps of 0.5 ms. The weights reach the floor at 26.0392 ± 0.00025 s with 411.602 ± 0.081 J of heat made, the calculator's 411.593 J and 0.0030 J for the 11.6 µm they fall past the floor before the step that notices it; the ledger of heat and mechanical energy is kept. The bath rises 0.0155499 K a fall. Twenty falls give 0.559797 ± 0.00011 °F, 3.13σ below Joule's, and every value the run's range allows lies beyond 3.03σ: the verdict, statistical, is tension, the calculator's 3.14σ. The step sets how far past the floor the weights go before the watch stops the run. At 1 ms they go 42 µm, 0.011 J a fall, and the twenty falls' 0.559816 ± 0.00012 °F reach down to 2.996σ, across into agreement by 0.004σ; at 0.25 ms the twenty falls give 0.559793 ± 0.00010 °F, the low edge 3.04σ. From 0.5 ms down the verdict no longer depends on the step. Caloric predicts no rise, 516σ away: it disagrees.
+
+{{svg:tier3.joule_paddle}}
+
+The figure draws one fall's energy along its path: the potential energy above the floor falls in a straight line at m g v = 15.81 W, the heat in the water rises in its mirror image, the kinetic energy stays at 0.0495 J, and the right-hand scale reads the heat as the water's rise, 15.55 mK at the floor.
+
+### What it shows, and its limits
+
+The run reproduces Joule's rise to 0.60 %. The gap of three of his σ is his own: read as the modern foot pound-force, with standard gravity in place of Manchester's, his work would leave a gap of 3.48σ, the 3.5σ by which his 772.692 falls short of the modern 777.98 ft lb (the British thermal unit at 59 °F over the foot pound-force). A gap of three times the scatter says that his systematic error, most likely his thermometers', was larger than his scatter; the equivalent itself stands, and later measurements found it at the modern figure.
+
+The bath is closed: no heat leaves it, as Joule's correction for the room left none to account for. Its heat capacity is constant: water's specific heat changes by about 0.3 % between 10 and 30 °C (IAPWS-95, as NIST's Chemistry WebBook gives it, a figure not re-read here), some 5 × 10⁻⁵ of itself over a rise of 0.3 K. The paddles' drag is linear in the speed, which at a steady speed is no restriction, since only the balance b v = m g enters; a real paddle's drag grows faster than the speed, and changes only the 6 ms the weights take to reach it. Oak Field's latitude, 53.45° N, is read from a map and untraced to a printed source; 0.1° moves the rise by 10⁻⁵ of itself.
 
 The rest of these notes is reference: the scope, the mathematics, the physics worked in full, the simulation, the assumptions, the measured results, what was left out, the departures from the spec, the trigger to leave, the concepts and their code, and the literature.
 
@@ -281,6 +321,10 @@ The thought experiments (`simulation/presets/tier3_thought.py`), each a law bent
 20. [Work seen from a train](preset:WORK_SEEN_FROM_A_TRAIN): work and kinetic energy belong to a frame, the theorem to every inertial one
 21. [A crash as a fall](preset:CRASH_AS_A_FALL): twice the speed, four times the height
 
+The history of dissipation (`simulation/presets/tier3_history.py`), on Tier 3's re-opening:
+
+22. [Joule's paddle-wheel, 1849](preset:JOULES_PADDLE): twenty falls' 6067.114 ft lb warm 13.92 lb of water 0.5598 °F, against his 0.563209 °F
+
 At every stop of every preset the work done on each body agrees with the kinetic energy it gained, and wherever the weight alone acts its mechanical energy holds its start in range at every recorded step (`tests/test_tier3_presets.py`).
 
 #### Every scenario, and the preset that shows it
@@ -308,6 +352,7 @@ At every stop of every preset the work done on each body agrees with the kinetic
 | Work and kinetic energy in two frames; a pair's work the same in both | Galileo's ship; A2.15, A3.10 | [Work seen from a train](preset:WORK_SEEN_FROM_A_TRAIN) |
 | Kinetic energy grows as the square of the speed, in the Earth's real pull | A3.3, A5.27 | [A crash as a fall](preset:CRASH_AS_A_FALL) |
 | One pound fallen four feet beside four pounds fallen one foot: m v as 1 : 2, m v² equal | Leibniz, *Acta Eruditorum*, March 1686 | [Leibniz's living force](preset:LEIBNIZ_LIVING_FORCE) |
+| Work lost to drag warms water by W/(M c) | Joule, *Phil. Trans.* 140 (1850); A3.12, A3.13 | [Joule's paddle-wheel, 1849](preset:JOULES_PADDLE) |
 
 ### Assumptions
 
@@ -326,6 +371,8 @@ Every assumption is stated in code, beside the code that enforces it and the tes
 | A3.9 | Energy is read after each step, and nothing in a step uses it | The scene never consults an energy: the readings work energies out with Tier 3's functions from the scene's states after its steps, and reading them changes nothing in the run. | `simulation.readings.energy`, `simulation.readings.energy_history`, `simulation.readings.power` |
 | A3.10 | Work is counted stretch by stretch | Each named force and the weight do work F . d over every stretch of the calculator's motion in which they are constant, d the body's simulated displacement over the steps that stretch drove; a body moved by hand jumps at one moment, with no displacement and no work. | `simulation.readings.work_done`, `simulation.scene.Scene._phase`, `simulation.scene.Phase` |
 | A3.11 | A velocity set by hand is no work | Setting a body's velocity by hand changes its kinetic energy with no force: the work-energy account starts over from that moment. | `simulation.readings.work_done` |
+| A3.12 | Heat warms a closed bath at its heat capacity | Mechanical energy lost to a fluid is heat Q, and a closed bath of heat capacity C, surely positive and constant over the rise, that does no work warms by Q / C: the first law, dU = dQ, with U = C T. No heat leaves the bath. Added when Tier 3 was re-opened for Joule's paddle-wheel (re-opening 1). | `tier3_energy.heat.warming`, `tier3_energy.heat.heat_capacity` |
+| A3.13 | A scene's dissipated heat warms its bath | A scene may hold one closed bath of a given heat capacity: the heat its dashpots, drag and meetings make (A9.18) all goes into it, and its rise is that heat over the capacity (A3.12). A scene without a bath has no rise to read (re-opening 1). | `simulation.history.HistoryMixin.bath_warming`, `simulation.history.HistoryMixin.set_heat_bath` |
 
 ### Measured and logged
 
@@ -401,6 +448,12 @@ The folio prints no uncertainty. The power b of d = c h^b fitted in logarithms i
 - Richard P. Feynman, Robert B. Leighton and Matthew Sands, *The Feynman Lectures on Physics*, Vol. I (1963), Chapter 4, "Conservation of Energy": Section 4-2, the weight-lifting machines and the argument from perpetual motion to m g h; Section 4-4, other forms of energy. <https://www.feynmanlectures.caltech.edu/I_04.html>
 - Galileo Galilei, *Dialogue Concerning the Two Chief World Systems* (1632), Second Day: the ship, on which everything shares one motion; the frame of WORK_SEEN_FROM_A_TRAIN. <https://archive.org/details/dialogueconcerni00gali_0>
 - R. A. Hulse and J. H. Taylor, "Discovery of a pulsar in a binary system", *The Astrophysical Journal* 195, L51 (1975): PSR B1913+16, the pair of neutron stars whose orbit, measured since, shrinks as gravitational waves carry its energy away. <https://doi.org/10.1086/181708>
-- J. P. Joule, "On the mechanical equivalent of heat", *Philosophical Transactions of the Royal Society* 140, 61–82 (1850): the paddle-wheel, the water series' means, 773.640 foot-pounds in air and 772.692 in vacuo, and the conclusion <https://doi.org/10.1098/rstl.1850.0004>; the text read in the scan at <https://archive.org/details/philtrans00608634>.
+- J. P. Joule, "On the mechanical equivalent of heat", *Philosophical Transactions of the Royal Society* 140, 61–82 (1850): the paddle-wheel, the water series' means, 773.640 foot-pounds in air and 772.692 in vacuo, and the conclusion <https://doi.org/10.1098/rstl.1850.0004>; the text read in the scan at <https://archive.org/details/philtrans00608634>; pp. 64–70 and Table IX, p. 82, for the paddle-wheel preset, `JOULES_PADDLE`, `simulation/datasets/joule.py`.
 - É. du Châtelet, *Institutions de physique* (Paris, 1740), Chapter XXI, §584, pp. 441–442: 's Gravesande's copper balls in clay <https://archive.org/details/institutionsdeph00duch>.
 - S. Drake, *Galileo at Work* (Chicago, 1978), and D. A. Dickey and J. T. Arnold, "Teaching statistics with data of historic significance: Galileo's gravity and motion experiments", *Journal of Statistics Education* 3, no. 1 (1995), Table 1b: folio 116v <https://jse.amstat.org/v3n1/datasets.dickey.html>.
+- A. Thompson and B. N. Taylor, *Guide for the Use of the International System of Units (SI)*, NIST Special Publication 811 (2008), Appendix B.8: the British thermal unit and the foot pound-force <https://www.nist.gov/pml/special-publication-811>; H. Moritz, "Geodetic Reference System 1980", *Journal of Geodesy* 74, 128–133 (2000): normal gravity at Oak Field.
+- MIT 8.01 Fall 1999 (Lewin), Lecture 12, "Non-Conservative Forces - Resistive Forces - Air Drag - Terminal Velocity": the drag that holds Joule's weights to a steady speed. <https://archive.org/details/MIT8.01F99>
+
+### Re-openings
+
+1. Heat in a bath (2026-10-09, for the history presets). Joule's paddle-wheel turns a weight's work into the warming of water, and Tier 3 kept mechanical energy alone. `tier3_energy.heat` gives a bath's heat capacity, C = m c, and its rise, ΔT = Q/C, refused unless C is surely positive (A3.12); `tier3_energy.units` names the kelvin's J/K and J/(kg K) beside the joule. The Scene holds one closed bath that the heat of its dashpots, drag and meetings (Tier 9's account, A9.18) warms, `set_heat_bath` and `bath_warming`, refused without a bath (A3.13). Tier 3's module imports nothing of Tier 9: the Scene joins the two. Checked by `tests/test_tier3_heat.py`, written first.

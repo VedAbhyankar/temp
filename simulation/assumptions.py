@@ -718,6 +718,19 @@ TIER3_ASSUMPTIONS = (
             "_account_over"
         ],
     ),
+    Assumption(
+        "A3.13",
+        "A scene's dissipated heat warms its bath",
+        "A scene may hold one closed bath of a given heat capacity: the heat its dashpots, drag "
+        "and meetings make (A9.18) all goes into it, and its rise is that heat over the capacity "
+        "(A3.12). A scene without a bath has no rise to read (re-opening 1).",
+        ["simulation.history.HistoryMixin.bath_warming",
+         "simulation.history.HistoryMixin.set_heat_bath"],
+        [
+            "tests/test_tier3_heat.py::test_a_weight_falling_through_drag_warms_the_bath_by_the"
+            "_heat_the_drag_made"
+        ],
+    ),
 )
 
 _COLLIDE = "tests/test_simulation_collisions.py::"
@@ -1781,7 +1794,7 @@ TIER9_ASSUMPTIONS = (
         "finite swing beside a linear formula, it gives the amplitude's correction, exact by "
         "the arithmetic-geometric mean (A9.23). The planned widening of a harmonic stretch by "
         "its amplitude correction is not built, since no stretch needs it.",
-        ["simulation.oscillator._line"],
+        ["simulation.oscillator._find_line"],
         [f"{_SPRUNG}test_a_block_on_a_cubic_spring_has_no_harmonic_closed_form"],
     ),
     Assumption(
