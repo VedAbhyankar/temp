@@ -26,7 +26,7 @@ The evidence table:
 | The third law today, with J2 and the moons | each moon's G M, within its radius's 100 km | JPL's G M | agrees, all four |
 | The synodic period of Callisto | 16.75 d | the *Sidereus*'s "half a month" | undecided |
 
-His dots, east positive, the run's offset over his hour ± ½ h beside the minutes he printed (σ = 1.15′), all agreeing:
+His dots, east positive, the run's offset over his hour ± ½ h beside the minutes he printed (σ = 1.15′ on each interval he measured, √k × 1.15′ on a distance he gives as a sum of k), all agreeing:
 
 | January 1610, after sunset | Moon | The run | Galileo | Separation |
 |---|---|---|---|---|
@@ -34,22 +34,22 @@ His dots, east positive, the run's offset over his hour ± ½ h beside the minut
 | 12, +1 h | Europa | −3.43 ± 0.07′ | −2′ | 1.24σ |
 | 13, +1 h | Europa | 1.59 ± 0.23′ | 2′ | 0.36σ |
 | 13, +1 h | Ganymede | −1.14 ± 0.20′ | −1′ | 0.12σ |
-| 13, +1 h | Io | −1.71 ± 0.21′ | −2′ | 0.25σ |
-| 13, +1 h | Callisto | −2.23 ± 0.15′ | −3′ | 0.67σ |
+| 13, +1 h | Io | −1.71 ± 0.21′ | −2′ (two intervals) | 0.18σ |
+| 13, +1 h | Callisto | −2.23 ± 0.15′ | −3′ (three) | 0.39σ |
 | 15, +3 h | Io | −2.10 ± 0.11′ | −2′ | 0.09σ |
-| 15, +3 h | Europa | −2.98 ± 0.14′ | −4′ | 0.88σ |
-| 15, +3 h | Ganymede | −5.05 ± 0.09′ | −6′ | 0.82σ |
-| 15, +3 h | Callisto | −8.40 ± 0.08′ | −10′ | 1.39σ |
+| 15, +3 h | Europa | −2.98 ± 0.14′ | −4′ (two) | 0.62σ |
+| 15, +3 h | Ganymede | −5.05 ± 0.09′ | −6′ (three) | 0.47σ |
+| 15, +3 h | Callisto | −8.40 ± 0.08′ | −10′ (four) | 0.69σ |
 | 15, +7 h | Europa | −3.40 ± 0.07′ | −3′ | 0.35σ |
-| 15, +7 h | Ganymede | −4.63 ± 0.12′ | −4′ | 0.54σ |
-| 15, +7 h | Callisto | −8.71 ± 0.07′ | −8½′ | 0.18σ |
+| 15, +7 h | Ganymede | −4.63 ± 0.12′ | −4′ (two) | 0.38σ |
+| 15, +7 h | Callisto | −8.71 ± 0.07′ | −8½′ (three) | 0.10σ |
 | 16, +1 h | Io | 2.00 ± 0.14′ | 0′ 40″ | 1.15σ |
 | 16, +1 h | Europa and Ganymede | −1.75 ± 0.25′ | −0′ 40″ | 0.93σ |
 | 16, +1 h | Callisto | −9.67 ± 0.03′ | −8′ | 1.45σ |
 | 17, +½ h | Europa and Ganymede | 3.13 ± 0.27′ | 3′ | 0.12σ |
 | 17, +½ h | Callisto | −9.75 ± 0.02′ | −11′ | 1.08σ |
 
-**What it shows.** Four bodies moving about another, seen edge on, look like dots sliding along a line; the line hides the depth, and the dots cross, merge and vanish behind the planet. Galileo's minutes of arc, read with his own "one or two minutes", fit Newton's law run from one night's places for the ten nights after. His periods are those of the configurations, the synodic ones: Callisto's 16 d 18 h matches the synodic month to five minutes and lies 1 h 28 min from the sidereal one, 2.7σ. And the four periods weigh Jupiter within a third of a percent, seventy-seven years before Newton wrote the law that weighs it.
+**What it shows.** Four bodies moving about another, seen edge on, look like dots sliding along a line; the line hides the depth, and the dots cross, merge and vanish behind the planet. Galileo's minutes of arc, read with his own "one or two minutes", fit Newton's law run from one night's places for the ten nights after. His periods fit those of the configurations, the synodic ones, closest: Callisto's 16 d 18 h matches the synodic month to five minutes and lies 1 h 28 min from the sidereal one, 2.7σ. Within 3σ the sidereal periods agree too, so the figures alone do not exclude them; the reading as synodic rests on how he counted. Jupiter's parallax, which turns the Earth's line of sight 4.7° less than the Sun's over the count (an estimate), shortens the periods seen from the Earth by up to 12 min, Callisto's, a third of its σ. And the four periods weigh Jupiter within a third of a percent, seventy-seven years before Newton wrote the law that weighs it.
 
 **Try.** Start the run on 12 January and read the offsets on the 15th. Halve Jupiter's G M: the moons drift out, the dots spread past Galileo's within a night or two. Shorten the step to 600 s: the offsets move by under 0.1′.
 

@@ -25,7 +25,11 @@ The two terms join in quadrature.
 
 The configurations repeat as seen from the Earth, and over the months they are averaged across,
 the line of sight turns with Jupiter round the Sun once in Jupiter's year: the period between
-like configurations is the synodic one, 1/T_syn = 1/T_sid - 1/T_Jupiter.
+like configurations is the synodic one, 1/T_syn = 1/T_sid - 1/T_Jupiter. The Earth's line
+of sight turns besides by the change in Jupiter's parallax between the count's ends, about
+-6.2 and -10.9 degrees on 7 January 1610 and 1 April 1611 (JPL's approximate Keplerian
+elements; an estimate): the periods seen from the Earth are shorter than the synodic by
+(4.7/360) T^2 / B, 0.1 to 11.7 min (Callisto), a term left out of the comparison.
 
 Today's figures: NASA's Jovian Satellite Fact Sheet's sidereal periods (as `moons.py` holds
 them; JPL's mean-element table prints for Io and Europa the period of the mean anomaly, which
@@ -153,22 +157,24 @@ RESOLUTION_ARCMIN = "2"  # "within an error of one or two minutes", a maximum
 HALF_A_MONTH_DAYS = "15"  # "a periodic time of half a month", the outermost moon
 
 # The Sidereus nuncius's measured nights: (night of January 1610, hours after sunset, the
-# hour as printed, [(minutes east of Jupiter as worked from his figures, the moons it is)]).
-# East is positive. Where Galileo gives intervals between satellites, the distances from
-# Jupiter are their sums. Jan. 13 prints no hour; the first hour is taken, as on the nights
-# around it.
+# hour as printed, [(minutes east of Jupiter as worked from his figures, the moons it is, the
+# number of his measured intervals it sums)]). East is positive. Where Galileo gives intervals
+# between satellites, the distances from Jupiter are their sums, and each interval carries his
+# error: a sum of k of them has sigma sqrt k times one interval's. Jan. 13 prints no hour; the
+# first hour is taken, as on the nights around it.
 NIGHTS = (
-    (12, "1", "at the first hour", (("2", ("Ganymede",)), ("-2", ("Europa",)))),
-    (13, "1", "no hour printed", (("2", ("Europa",)), ("-1", ("Ganymede",)),
-                                  ("-2", ("Io",)), ("-3", ("Callisto",)))),
-    (15, "3", "at the third hour", (("-2", ("Io",)), ("-4", ("Europa",)),
-                                    ("-6", ("Ganymede",)), ("-10", ("Callisto",)))),
-    (15, "7", "at the seventh hour", (("-3", ("Europa",)), ("-4", ("Ganymede",)),
-                                      ("-8.5", ("Callisto",)))),
-    (16, "1", "at the first hour", (("0.6666666666666666", ("Io",)),
-                                    ("-0.6666666666666666", ("Europa", "Ganymede")),
-                                    ("-8", ("Callisto",)))),
-    (17, "0.5", "0 hours 30 minutes", (("3", ("Europa", "Ganymede")), ("-11", ("Callisto",)))),
+    (12, "1", "at the first hour", (("2", ("Ganymede",), 1), ("-2", ("Europa",), 1))),
+    (13, "1", "no hour printed", (("2", ("Europa",), 1), ("-1", ("Ganymede",), 1),
+                                  ("-2", ("Io",), 2), ("-3", ("Callisto",), 3))),
+    (15, "3", "at the third hour", (("-2", ("Io",), 1), ("-4", ("Europa",), 2),
+                                    ("-6", ("Ganymede",), 3), ("-10", ("Callisto",), 4))),
+    (15, "7", "at the seventh hour", (("-3", ("Europa",), 1), ("-4", ("Ganymede",), 2),
+                                      ("-8.5", ("Callisto",), 3))),
+    (16, "1", "at the first hour", (("0.6666666666666666", ("Io",), 1),
+                                    ("-0.6666666666666666", ("Europa", "Ganymede"), 1),
+                                    ("-8", ("Callisto",), 1))),
+    (17, "0.5", "0 hours 30 minutes", (("3", ("Europa", "Ganymede"), 1),
+                                       ("-11", ("Callisto",), 1))),
 )  # fmt: skip
 HOUR_GRAIN = 0.5  # hours: "at the first hour" read as within half an hour either side
 
@@ -350,15 +356,20 @@ def galileo_gm(moon):
 
 
 def elongations():
-    """The Sidereus nuncius's distances as measurements, minutes of arc east of Jupiter,
-    sigma 2' / sqrt 3 ('within an error of one or two minutes', a maximum)."""
+    """The Sidereus nuncius's distances as measurements, minutes of arc east of Jupiter: each
+    measured interval sigma 2' / sqrt 3 ('within an error of one or two minutes', a maximum),
+    a distance summed from k intervals sqrt k times that."""
     rows = []
     for day, hours, printed, dots in NIGHTS:
-        for minutes, moons in dots:
-            rows.append(measured(
+        for minutes, moons, intervals in dots:
+            one = measured(
                 f"Galileo, 1610 Jan. {day} +{hours} h: {' and '.join(moons)}",
                 minutes, RESOLUTION_ARCMIN, DIMENSIONLESS, SIDEREUS, kind="maximum",
-                note=f"{printed}; minutes of arc, east positive; which moon, from Horizons"))  # fmt: skip
+                note=f"{printed}; minutes of arc, east positive; which moon, from Horizons; "
+                f"the sum of {intervals} measured interval(s)")  # fmt: skip
+            spread = decimal(repr(math.sqrt(intervals)), DIMENSIONLESS)
+            rows.append(Measurement(one.label, one.value, one.sigma * spread, SIDEREUS,
+                                    one.note, "maximum"))  # fmt: skip
     return rows
 
 

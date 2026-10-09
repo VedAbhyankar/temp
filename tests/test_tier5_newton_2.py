@@ -96,7 +96,10 @@ def test_galileos_periods_as_printed_with_the_grain_and_the_timing():
     assert io.value.value == 42.5 * 3600 and abs(io.sigma.value / 60 - 8.77) < 0.01
     assert abs(galileo_period("Callisto").sigma.value / 60 - 33.03) < 0.01
     assert abs(hourly_period("Callisto").value / 3600 - 396.33) < 0.01
-    assert "one or two minutes" in data["Galileo, 1610 Jan. 15 +3 h: Callisto"].source.where
+    callisto = data["Galileo, 1610 Jan. 15 +3 h: Callisto"]
+    assert "one or two minutes" in callisto.source.where
+    assert abs(callisto.sigma.value - 2.0 * 2.0 / math.sqrt(3.0)) < 1e-9  # four intervals summed
+    assert abs(data["Galileo, 1610 Jan. 15 +3 h: Io"].sigma.value - 2.0 / math.sqrt(3.0)) < 1e-9
 
 
 @pytest.mark.slow
