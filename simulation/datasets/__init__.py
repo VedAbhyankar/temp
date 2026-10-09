@@ -43,6 +43,7 @@ from simulation.datasets.relativity import RELATIVITY
 from simulation.datasets.roemer import ROEMER
 from simulation.datasets.tycho import TYCHO_MARS
 from simulation.datasets.moons import GALILEAN_MOONS
+from simulation.datasets.galileo_moons import GALILEOS_MOONS
 from simulation.datasets.earth_shape import EARTH_SHAPE
 from simulation.datasets.seconds_pendulum import KATER
 from simulation.datasets.third_law import THIRD_LAW
@@ -76,6 +77,7 @@ DATASETS = (
     ROEMER,
     TYCHO_MARS,
     GALILEAN_MOONS,
+    GALILEOS_MOONS,
     EARTH_SHAPE,
     ROTATION_IN_SPACE,
     CHAOS,
