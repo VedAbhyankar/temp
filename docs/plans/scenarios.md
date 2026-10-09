@@ -29,7 +29,7 @@ the date, against what was then observed.
 | Newton's Moon test | the 1/3600 from the Moon's distance and period against the apple's g |
 | Rømer and the speed of light from Io | the 1676 delay of Io's eclipses (about 22 minutes across the orbit, Rømer's figure) against today's light time (about 16.6 minutes) |
 | Halley's comet returns | Halley's 1705 prediction of a 1758 return; Clairaut's 1759 correction for Jupiter and Saturn (perihelion within a month); the simulation run from the 1682 orbit with and without the giant planets |
-| Uranus wanders, Neptune predicted | Uranus's residuals by 1845 (about two arcminutes); Le Verrier's 1846 prediction of Neptune's place, found by Galle within one degree; Adams's; the simulation with and without Neptune, and the inverse problem solved; built: `UNSEEN_PLANET_FOUND`, `LE_VERRIERS_PLANET`, `ADAMS_PLANET`, `NEPTUNE_INVERSE_PROBLEM` (Tier 5) |
+| Uranus wanders, Neptune predicted | Uranus's residuals by 1845 (about two arcminutes); Le Verrier's 1846 prediction of Neptune's place, found by Galle within one degree; Adams's; the simulation with and without Neptune, and the inverse problem solved |
 | The precession of the equinoxes | Hipparchus's and modern rates (50.3 arcseconds a year) from the Sun's and Moon's torque on the Earth's bulge |
 | The tides | two bulges, spring and neap tides; Newton's estimate beside measured ranges |
 | The Earth's shape | Newton's 1/230 flattening beside Maupertuis's Lapland arc and the modern 1/298.257 |
