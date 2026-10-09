@@ -162,6 +162,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A5.41 | 5 | engine | The tide is the difference of two pulls, its leading term bounded | - |
 | A5.42 | 5 | engine | The equilibrium tide: the sea stands level on the tidal potential at every moment | - |
 | A5.43 | 5 | engine | A pull is given by its G M where G M is what is measured | - |
+| A5.44 | 5 | simulation | A phase patch is carried by its body's springs alone, along one axis | - |
 | A6.1 | 6 | engine | The units of turning | T6.1 |
 | A6.2 | 6 | engine | A shape gives a moment of inertia | T6.2 |
 | A6.3 | 6 | engine | A torque is r cross F | T6.3 |

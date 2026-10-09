@@ -2,7 +2,6 @@
 stage, beside the step's determinant derived in docs/tier_notes/tier5.md, "Phase space: a
 step as a map of the plane"."""
 
-import math
 import re
 
 import pytest
@@ -11,7 +10,7 @@ from engine.tier0_kinematics_scalar import quantity
 from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
 from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier9_oscillation.units import CUBIC_STIFFNESS, STIFFNESS
+from engine.tier9_oscillation.units import STIFFNESS
 from simulation import phase_patch, presets, readings
 from simulation.scene import Scene
 
@@ -94,14 +93,21 @@ def test_the_stages_shown_follow_the_scenes_clock():
     assert readings.phase_patch(scene) is None
 
 
-def test_a_cubic_spring_curves_the_edges_and_still_keeps_the_area_under_shears():
-    scene, body = glider("velocity verlet", steps=10)
-    scene.add_spring("Stiffening", body.id, decimal("1", STIFFNESS),
-                     anchor=Vector2(0.0 * METRE, 0.0 * METRE), cubic=decimal("20000", CUBIC_STIFFNESS))  # fmt: skip
+def test_a_stiffening_spring_curves_the_edges_and_the_chords_shortfall_falls_as_one_over_n_squared():
+    """The leapfrog keeps the area for any force; the polygon through the edge points falls
+    short of the curved patch by a strip that shrinks as the square of the spacing."""
+    scene = presets.load(presets.find_preset("PHASE_PATCH_STIFFENING_SPRING"))
     found = readings.phase_patch(scene)
     assert not found["linear"] and found["per_step"] is None
-    assert found["patches"][-1]["ratio"] == pytest.approx(1.0, abs=2e-3)
-    assert not math.isnan(found["patches"][-1]["area"])
+    coarse = 1.0 - found["patches"][12]["ratio"]
+    assert coarse == pytest.approx(1.1118e-4, rel=1e-3)
+    force = phase_patch.spring_force(scene, scene.phase_patch().body, 0)
+    points = phase_patch.square(0.1, 0.0, 0.02, 0.2, side=160)
+    start = phase_patch.area(points)
+    for _ in range(12):
+        points = phase_patch.stages("velocity verlet", points, force, 1.0, 0.025)[-1][1]
+    fine = 1.0 - phase_patch.area(points) / start
+    assert coarse / fine == pytest.approx(16.0, rel=0.05)
 
 
 SECTIONS = ("### The question", "### The calculator's answer", "### In the scene", "### Look",
