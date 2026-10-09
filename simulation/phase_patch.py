@@ -71,14 +71,20 @@ class Patch:
 class PhasePatchMixin:
     """The Scene's calls for a patch of starting states carried by an integrator (A5.44)."""
 
-    def show_phase_patch(self, body_id, half_place, half_momentum, method=None, step=None,
-                         steps=None, axis=0):  # fmt: skip
+    def show_phase_patch(self, body_id, half_place=None, half_momentum=None, method=None,
+                         step=None, steps=None, axis=0):  # fmt: skip
         """Carry a square of states about the body's start through `steps` steps of `method`
         ("explicit euler", "symplectic euler", "velocity verlet" or "rk4"; the scene's
         integrator if None), each of `step` (the scene's step if None): half_place in m and
-        half_momentum in kg m/s, its half widths along `axis`. The patch is a reading: the
+        half_momentum in kg m/s, its half widths along `axis` (None: default_widths). The patch is a reading: the
         run of the scene is stepped as before. Any moment."""
         obj = self._massive(body_id)
+        if not 0 <= axis < self.axes:
+            raise ValueError(f"the axis is one of the scene's {self.axes}")
+        if half_place is None or half_momentum is None:
+            chosen = default_widths(self, obj, axis)
+            half_place = chosen[0] if half_place is None else half_place
+            half_momentum = chosen[1] if half_momentum is None else half_momentum
         require(half_place, METRE, "a patch's half width in place")
         require(half_momentum, MOMENTUM, "a patch's half width in momentum")
         if half_place.value <= 0.0 or half_momentum.value <= 0.0:
@@ -93,8 +99,6 @@ class PhasePatchMixin:
         steps = STEPS if steps is None else int(steps)
         if not 1 <= steps <= 2000:
             raise ValueError("a patch is carried through 1 to 2000 steps")
-        if not 0 <= axis < self.axes:
-            raise ValueError(f"the axis is one of the scene's {self.axes}")
         self._phase_patch = Patch(obj.id, axis, half_place, half_momentum, method, step, steps)
         self._phase_patch_cache = None
 
@@ -105,6 +109,20 @@ class PhasePatchMixin:
     def phase_patch(self):
         """The patch the scene shows, a Patch, or None."""
         return getattr(self, "_phase_patch", None)
+
+
+def default_widths(scene, obj, axis):
+    """(half_place, half_momentum) a patch takes when not given: a fifth of the start's
+    distance from where the springs balance (0.01 m with none), and m w times that, w from the
+    springs' slope at the start, so that the patch is square to the orbit's ellipse."""
+    force = spring_force(scene, obj.id, axis)
+    x = obj.start[0].components[axis].value
+    mass = obj.mass.value
+    k = (force(x - 1e-3) - force(x + 1e-3)) / 2e-3
+    dx = 0.2 * abs(force(x) / k) if k > 0.0 else 0.0
+    dx = dx if dx > 0.0 else 0.01
+    dp = mass * math.sqrt(k / mass) * dx if k > 0.0 else 0.01
+    return Quantity(dx, METRE), Quantity(dp, MOMENTUM)
 
 
 def spring_force(scene, body_id, axis):
@@ -256,9 +274,10 @@ def reading(scene):
         scene._phase_patch_cache = cached
     found = dict(cached[1])
     h = found["step"]
-    now = min(patch.steps - 1, int(scene.time.value / h + 1e-9))
+    now = min(patch.steps, int(scene.time.value / h + 1e-9))  # whole steps of h by now
     found["now"] = now
-    found["stages"] = found["all_stages"][now]
+    found["stage_step"] = min(now, patch.steps - 1) + 1  # the step drawn stage by stage
+    found["stages"] = found["all_stages"][found["stage_step"] - 1]
     return found
 
 
