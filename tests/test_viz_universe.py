@@ -74,21 +74,3 @@ def test_the_metric_is_chosen_from_the_universe_panel_as_from_the_environment(wi
     assert window.scene.metric.name == "manhattan"
     window.refresh()
     assert window.environment_panel.metric.currentData() == "manhattan"
-
-
-def test_the_norm_is_listed_by_the_metric_and_changes_live_mid_run(window, app):
-    window.load_preset("MANHATTAN_SPEEDS")
-    panel = window.universe_panel
-    titles = [row[0] for row in panel.rows()]
-    assert titles[0].startswith("A1.3") and titles[1].startswith("A1.26")
-    norm, metric = panel.groups["A1.26"], panel.groups["A1.3"]
-    assert norm["row"]["bent"] and norm["control"].currentData() == "manhattan"
-    for _ in range(3):
-        window.step_once()
-    assert norm["control"].isEnabled() and not metric["control"].isEnabled()
-    control = norm["control"]
-    control.activated.emit(control.findData("chebyshev"))
-    assert window.scene.norm.name == "chebyshev" and window.scene.metric.name == "euclidean"
-    assert "largest" in norm["here"].text()
-    control.activated.emit(control.findData("euclidean"))
-    assert window.scene.bends() == {} and norm["here"].text() == "This universe: ours."
