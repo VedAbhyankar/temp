@@ -56,8 +56,8 @@ def test_a_weight_falling_through_drag_warms_the_bath_by_the_heat_the_drag_made(
     assert 0.2 < rise.value < 0.25  # m g h less 1/2 m v^2, about 0.98 J, over 4.186 J/K
 
 
-@pytest.mark.slow  # about 50 s: 26040 steps of the fall
-def test_joules_paddle_predicts_the_rise_he_measured_within_three_sigma_and_caloric_fails():
+@pytest.mark.slow  # about 90 s: 52079 steps of the fall
+def test_joules_paddle_stands_in_tension_with_the_rise_he_measured_and_caloric_fails():
     from simulation import presets
     from simulation.data import compare
     from simulation.presets import tier3_history
@@ -67,7 +67,7 @@ def test_joules_paddle_predicts_the_rise_he_measured_within_three_sigma_and_calo
     rows = tier3_history._joule_evidence(scene)
     verdicts = {theory: compare(theory, prediction, m).verdict for theory, prediction, m in rows}
     work, caloric = list(verdicts.values())
-    assert work in ("agrees", "in tension") and caloric == "disagrees"
+    assert work == "in tension" and caloric == "disagrees"  # the calculator: 3.14 sigma
 
 
 SECTIONS = ("### The question", "### The calculator's answer", "### In the scene",

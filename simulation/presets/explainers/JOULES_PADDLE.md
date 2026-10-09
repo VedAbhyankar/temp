@@ -14,11 +14,13 @@ against Joule's measured 0.563209 °F. He printed no uncertainty. His Table IX g
 
 ### In the scene
 
-A plane, the Earth's pull on (`set_planet("earth")`), 9.82022 m/s² at the weights, stepped every 1 ms. One body stands for the weights less the rollers' friction: the mass whose fall of 63 in, less its speed at the floor, does one fall's corrected work in the scene's pull, 411.593 J / (9.82022 m/s² × 1.6002 m − ½ (0.061468 m/s)²) = 26.1954 kg, against the 26.3 kg of two weights of about 29 lb. The paddles are a drag b = m g/v = 4185.01 kg/s (Tier 9, A9.3), which brings the weights to 2.42 in/s in a time m/b = v/g = 6.26 ms. The bath is the water, 26469.7 J/K (`set_heat_bath`, A3.13). A watch stops the run when the weights reach the floor.
+A plane, the Earth's pull on (`set_planet("earth")`), 9.82022 m/s² at the weights, stepped every 0.5 ms. One body stands for the weights less the rollers' friction: the mass whose fall of 63 in, less its speed at the floor, does one fall's corrected work in the scene's pull, 411.593 J / (9.82022 m/s² × 1.6002 m − ½ (0.061468 m/s)²) = 26.1954 kg, against the 26.3 kg of two weights of about 29 lb. The paddles are a drag b = m g/v = 4185.01 kg/s (Tier 9, A9.3), which brings the weights to 2.42 in/s in a time m/b = v/g = 6.26 ms, twelve steps. The bath is the water, 26469.7 J/K (`set_heat_bath`, A3.13). A watch stops the run when the weights reach the floor.
 
 ### Look
 
-At 0.05 s the weights fall at 0.0614578 m/s, 0.02 % short of their steady 0.061468 m/s; from 1 s on they read 0.061468 m/s, the drag's range ± 4 × 10⁻⁷ m/s. The heat grows at m g v = 15.81 W: 15.676 J at 1 s, 205.423 J at 13 s. They reach the floor in a window 26.0395 ± 0.0005 s, after 26040 steps. The heat is then 411.616 ± 0.091 J, the 411.593 J of the calculator and the 0.011 J of the 42 µm the weights fall past the floor before the step that notices it; the mechanical energy left is 0.0386 J, and the ledger of heat and mechanical energy is kept. The bath has risen 0.0155507 K. Twenty falls give 0.559816 °F, 3.11σ below Joule's 0.563209 °F; the run's range, ± 0.00012 °F, reaches 3.0σ, so the verdict is agreement at its very edge. Caloric's zero lies 516σ away: it disagrees. At 0.5 ms steps the twenty falls give 0.559797 ± 0.00011 °F, 0.02σ from the 1 ms run: the step does not touch the verdict.
+At 0.05 s the weights fall at 0.0614531 m/s, 0.02 % short of their steady 0.061468 m/s; from 1 s on they read 0.061468 m/s, the drag's range ± 4 × 10⁻⁷ m/s. The heat grows at m g v = 15.81 W: 15.6698 J at 1 s, 205.417 J at 13 s. They reach the floor in a window 26.0392 ± 0.00025 s, after 52079 steps. The heat is then 411.602 ± 0.081 J: the calculator's 411.593 J, and 0.0030 J for the 11.6 µm the weights fall past the floor before the step that notices it; the mechanical energy left is 0.0465 J, and the ledger of heat and mechanical energy is kept. The bath has risen 0.0155499 K. Twenty falls give 0.559797 ± 0.00011 °F, 3.13σ below Joule's 0.563209 °F, and every value the run's range allows lies beyond 3.03σ: in tension, as the calculator's 0.559787 °F, 3.14σ below, is. Caloric's zero lies 516σ away: it disagrees.
+
+The step decides how far past the floor the weights go before the watch stops the run, and so how much heat the run counts beyond the calculator's. At 1 ms they go 42 µm past, 0.011 J a fall, and twenty falls read 0.559816 ± 0.00012 °F, whose low edge, 2.996σ, crosses into agreement by 0.004σ: the 1 ms step would change the verdict. At 0.5 ms the overshoot is 11.6 µm and the low edge 3.03σ; at 0.25 ms the twenty falls give 0.559793 ± 0.00010 °F, the low edge 3.04σ. The preset steps at 0.5 ms, and from there down the verdict stays in tension.
 
 The figure in the tier's notes draws the path of one fall's energy: the potential energy above the floor falling in a straight line, the heat in the water rising in its mirror image, the kinetic energy a constant 0.0495 J, and the water's rise on the right-hand scale, 15.55 mK at the floor.
 
@@ -28,13 +30,13 @@ Mechanical energy that friction takes away is not destroyed: it reappears as hea
 
 ### Try
 
-Halve the drag: the weights fall at 4.84 in/s, reach the floor in half the time, and keep four times the kinetic energy, 0.198 J, which Joule took away from the work as he did the 0.0495 J; the heat of a fall barely changes. Take the bath away (`set_heat_bath(None)`): the heat is still counted, and the rise has nothing to read. Turn the planet off and set a uniform 9.80665 m/s²: the same 26.1954 kg in a pull 0.14 % weaker makes 0.14 % less heat, and the twenty falls' rise drops to 0.55904 °F, 3.8σ below Joule's.
+Halve the drag: the weights fall at 4.84 in/s, reach the floor in half the time, and keep four times the kinetic energy, 0.198 J, which Joule took away from the work as he did the 0.0495 J; the heat of a fall barely changes. Take the bath away (`set_heat_bath(None)`): the heat is still counted, and the rise has nothing to read. Turn the planet off and set a uniform 9.80665 m/s²: the same 26.1954 kg in a pull 0.14 % weaker makes 0.14 % less heat, and the twenty falls' rise drops to 0.55902 °F, 3.8σ below Joule's.
 
 ### Build it yourself
 
 ```python
 scene.set_axes(2)
-scene.set_step_size(decimal("0.001", SECOND))
+scene.set_step_size(decimal("0.0005", SECOND))
 scene.set_planet("earth")
 fall = decimal(FALL_INCHES, DIMENSIONLESS) * INCH
 speed = decimal(SPEED_INCHES_PER_SECOND, DIMENSIONLESS) * INCH / decimal("1", SECOND)

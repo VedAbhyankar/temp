@@ -48,7 +48,7 @@ WATER_SPECIFIC_HEAT = BTU_59F / (POUND * FAHRENHEIT_DEGREE * ONE_KELVIN)
 
 def joules_paddle(scene):
     scene.set_axes(2)
-    scene.set_step_size(decimal("0.001", SECOND))
+    scene.set_step_size(decimal("0.0005", SECOND))
     scene.set_planet("earth")
     fall = decimal(FALL_INCHES, DIMENSIONLESS) * INCH
     speed = decimal(SPEED_INCHES_PER_SECOND, DIMENSIONLESS) * INCH / decimal("1", SECOND)
@@ -69,7 +69,8 @@ def joules_paddle(scene):
 def _joule_evidence(scene):
     """Joule's rise in twenty falls beside the run's: each fall warms the bath alike, so the
     twenty warm it twenty times as much, read in degrees Fahrenheit (A3.12, A3.13). Caloric,
-    a heat that is a substance conserved, makes no heat by stirring."""
+    a heat that is a substance conserved, T = Q_c / C, has no source for a rise: the closed
+    vessel lets none in, and stirring leaves the water's capacity C unchanged."""
     if scene.heat_bath() is None or scene.spring_heat().value == 0.0:
         return []
     rise = scene.bath_warming() * FALLS / (FAHRENHEIT_DEGREE * ONE_KELVIN)
@@ -85,7 +86,7 @@ TIER3_HISTORY_PRESETS = [
         "JOULES_PADDLE",
         "Joule's paddle-wheel, 1849",
         "Joule's weights fall 63 inches at 2.42 in/s, held by the paddles' drag; their work, "
-        "6067.114 ft lb in twenty falls, warms 13.92 lb of water by 0.5602 °F against his "
+        "6067.114 ft lb in twenty falls, warms 13.92 lb of water by 0.5598 °F against his "
         "measured 0.563209 °F.",
         joules_paddle,
         focus="Weights",
