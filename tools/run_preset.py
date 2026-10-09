@@ -21,7 +21,6 @@ gives:
   sandbox's own text (viz.formatting.figure_text);
 - the system's momentum, energy and angular momentum, beside their start;
 - the conservation laws and their verdicts;
-- whether the World's truncation estimate still holds its premise (A5.6);
 - the events, their windows and whether each was validated;
 - the stop message.
 
@@ -86,10 +85,6 @@ def report(scene, label):
     for law in snapshot["laws"]:
         broken = f", from t = {figure_text(law['broken_at'])}" if law.get("broken_at") else ""
         print(f"  law {law['law']}: {law['verdict']}{broken} ({law['reason']})")
-    estimate = snapshot["world_estimate"]
-    if estimate is not None:  # A5.6: whether the World's truncation estimate holds its premise
-        flag = "" if estimate["trusted"] else "FLAGGED: "
-        print(f"  the World's error estimate (A5.6): {flag}{estimate['text']}")
     for line in gas_readings.report_lines(scene):
         print(line)
     for line in tide_readings.report_lines(scene):

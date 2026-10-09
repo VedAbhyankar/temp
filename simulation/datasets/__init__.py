@@ -5,7 +5,6 @@ How to add one, and the rules every figure follows: docs/DATA.md.
 
 from simulation.datasets.ball_limits import BALL_LIMITS
 from simulation.datasets.bounces import BOUNCES
-from simulation.datasets.alternate_laws import ALTERNATE_LAWS
 from simulation.datasets.antimatter import ANTIMATTER
 from simulation.datasets.brownian import BROWNIAN
 from simulation.datasets.carbon_dioxide import CARBON_DIOXIDE
@@ -20,7 +19,6 @@ from simulation.datasets.electron import ELECTRON
 from simulation.datasets.electrostatics import INVERSE_SQUARE
 from simulation.datasets.friction import FRICTION
 from simulation.datasets.galileo import GALILEO
-from simulation.datasets.joule import JOULE
 from simulation.datasets.patriot import PATRIOT
 from simulation.datasets.mars_climate_orbiter import MARS_CLIMATE_ORBITER
 from simulation.datasets.gravity_speed import GRAVITY_SPEED
@@ -62,7 +60,6 @@ DATASETS = (
     FALLING,
     COLLISIONS,
     GALILEO,
-    JOULE,
     PATRIOT,
     MARS_CLIMATE_ORBITER,
     ORBITS,
@@ -108,7 +105,6 @@ DATASETS = (
     ENGINES,
     CARBON_DIOXIDE,
     ANTIMATTER,
-    ALTERNATE_LAWS,
     TROJANS,
     BROWNIAN,
     TRANSPORT,
