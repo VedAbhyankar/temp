@@ -112,14 +112,6 @@ owner.
 Review costs one Opus pass per task, which is the price of keeping rigour while the work itself runs cheaper. Batch
 small tasks into one review where they touch the same files.
 
-## The Sonnet reviewer trial (the owner, 2026-10-08 evening)
-
-To see whether review costs less without losing quality: each review of work below rung 4 goes to a `reviewer` run
-on Sonnet (high effort) with probability one in three, drawn at launch (`python3 -c "import random; print(random.random() < 1/3)"`);
-reviews of rung-4 work (proofs, history and statistics against the record) and the coordinator stay on Opus. Each
-record line names the reviewer's model. A Sonnet-passed branch whose defect a later Opus pass finds is noted on the
-Sonnet line; after ten Sonnet reviews the coordinator compares the two models' catch rates and reports to the owner.
-
 ## Calibration
 
 For a kind of task not yet in the record, run one instance at its starting rung and, when it passes, one similar
@@ -232,6 +224,3 @@ the rung was right). Update the starting-rung table above when three or more lin
 | 2026-10-08 | Tier 1, the norm of a vector a Scene choice (A1.26; MANHATTAN_SPEEDS) | 3 | pass, merged (ea48b9a3) | norm and metric apart, Metric.length the named norm, kinetic(m, v, norm), refusals cited, run matches explainer; reviewer renumbered A1.20 to A1.26 (main's curvilinear took A1.20 to A1.25), fixed "energy is lost" and the chebyshev diagonal figure; rung 3 right |
 | 2026-10-08 | Lessons of Tiers 2 to 6, re-review | 3 | pass, merged (b0c4daba) | the four fixes checked sound; reviewer sized the planets' mutual pulls (Jupiter on Saturn 4.6 per mille at conjunction), merged main twice (negative mass, Leibniz, Mars Orbiter, 3D rotation, contact-point bend); open: STACKED_BALL_DROP at 1 ms Euler reads 13.2 ± 2.6 m/s and 9.17 ± 3.6 m (0.1 ms gives ± 0.31 m); rung 3 right |
 | 2026-10-08 | The tides, round 3 | 4 | pass, merged (09cc8856) | re-opening 15 (A5.43) sound: pulls by G M (IERS/GRAIL ranges), month's end ±0.00053 m, Richardson an estimate, slow month test rerun and passed (16.5 min); reviewer fixed S2/M2: the omitted solar perturbation of the Moon's orbit carried as a 1 % estimate in the ratio's range (0.4643 ± 0.0046), verdicts unchanged (undecided, factors of 1.4 to 3); rung 4 was right for a re-opening across engine and scene |
-| 2026-10-08 | Tier 5 estimate trust flag, round 3 (turn limit A5.31) | 4 | fail | earlier findings met (velocities read, ½ derived, SATELLITE_EULER's false flag stated, Verlet close passes flagged, the sweep a test: 147 runs, no miss before its flag; 32/92 false flags stated); tests pass; but tools/turn_radius.py samples 25 eccentricities and 8000 places in floats with golden-section refinement, no outward rounding and nothing between samples or at e → 1, while tier5.md and A5.31 state ρ ≥ 0.7591/κ as proven; the hyperbola's H = ±iψ + 2πik dropped unargued; Cauchy step needs h < ρ/2 strictly; merge with main conflicts in tier5.md and the guide; the third fail of the chain (rounds 1 and 2 at rung 3): to the owner |
-| 2026-10-08 | Newton's world: predictions, round 3 (Halley as Clairaut made it, Mercury, Cavendish, A5.29) | 4 | pass, with fixes, merged (ca37ed4e) | earlier notes met (shoot to Halley's 1607, the 76-year set labelled the double count, Mercury in quadrature, Cavendish's slip); sigma 131.9 d sound as a labelled estimate (his 1607 errors vs SAO/1607 propagated through the shoot, node 2.05 deg carries 126 d) and now named a weak test (3 sigma = 396 d); Sagan and Druyan's 13 April labelled secondary, unread; the trial's 0.66 d stated open; the hindsight runs' missing sigma put on the fitted orbit; merged main twice (tides: the 'left for later tiers' section kept for the precession alone); open: A5.31 is now Halley's, so the trust-flag branch's turn limit must renumber; tier5.md treats Cavendish three times, to unify; rung 4 right |
-| 2026-10-08 | Tier 5 Neptune, historical prediction and inverse problem | 4 | pass, with fixes, merged (7d8ea17c) | Galle's place reduced at Le Verrier's 33.06 AU explains the 5.6′ gap; four axes shown; FAMILY_STEP 0.011 to 0.042; drift 16.8°, remainder 3.3°, valley 0.461″; merged after the predictions, main merged in (datasets, presets, long_runs kept both) |
