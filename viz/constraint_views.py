@@ -4,11 +4,7 @@ Drawing and tables only. Every number is the simulation's, from readings.constra
 readings.friction as the snapshot carries them (A8.1, A8.2, A8.5, A8.10, A8.12). The overlay
 draws each joint as a line between its anchors, a fixed anchor as a ringed pin, and each
 contact point with friction as a dot coloured by its state, sticking green, sliding orange,
-undecided grey, with its friction cone: two lines at atan mu_s on each side of the normal,
-and the two forces the point puts on the second body it names, as arrows: the normal force
-N n blue and the friction f t red (the first body takes their opposites, the third law).
-Every arrow of a frame is scaled by the largest force drawn in it, so the arrows compare
-with one another; their sizes in newtons are the panel's.
+undecided grey, with its friction cone: two lines at atan mu_s on each side of the normal.
 """
 
 import math
@@ -29,10 +25,6 @@ JOINT_COLOUR = QColor(40, 40, 120)
 CONE_COLOUR = QColor(90, 90, 90)
 CONE = 30.0  # pixels: the length of a cone's sides
 PIN = 5.0  # pixels: the radius of a fixed anchor's ring
-NORMAL_COLOUR = QColor(30, 80, 190)
-FRICTION_COLOUR = QColor(200, 40, 40)
-ARROW = 60.0  # pixels: the length of the largest force's arrow in a frame
-HEAD = 7.0  # pixels: an arrowhead's sides
 
 
 def _values(figured):
@@ -44,45 +36,6 @@ def _unit(at, to_screen, start, vector):
     dx, dy = tip.x() - start.x(), tip.y() - start.y()
     size = math.hypot(dx, dy)
     return None if size == 0.0 else (dx / size, dy / size)
-
-
-def _scalar(figured):
-    return figured["value"] if isinstance(figured, dict) else figured
-
-
-def _arrow(painter, start, unit, length, colour):
-    """An arrow from `start` along the screen direction `unit`, `length` pixels long."""
-    if unit is None or length < 1.0:
-        return
-    tip = start + QPointF(unit[0] * length, unit[1] * length)
-    painter.setPen(QPen(colour, 2.2))
-    painter.drawLine(start, tip)
-    for side in (-1.0, 1.0):  # two sides at 25 degrees off the shaft, back from the tip
-        c, s = math.cos(side * 0.436), math.sin(side * 0.436)
-        bx, by = -(unit[0] * c - unit[1] * s), -(unit[0] * s + unit[1] * c)
-        painter.drawLine(tip, tip + QPointF(bx * HEAD, by * HEAD))
-
-
-def draw_forces(painter, to_screen, points):
-    """Each point's normal force N n and friction f t on the second body it names, scaled
-    by the largest of them in the frame. The readings give N along n and f along t, each
-    a signed size (readings.friction); a negative size turns its arrow round."""
-    sizes = [abs(_scalar(p[key])) for p in points for key in ("normal_force", "friction_force")]
-    largest = max(sizes, default=0.0)
-    if largest == 0.0:
-        return
-    for point in points:
-        at = _values(point["position"])
-        tangent = _values(point["tangent"])
-        normal = (-tangent[1], tangent[0])  # A8.1's n, from the first body to the second
-        start = to_screen(at)
-        for direction, key, colour in ((normal, "normal_force", NORMAL_COLOUR),
-                                       (tangent, "friction_force", FRICTION_COLOUR)):  # fmt: skip
-            size = _scalar(point[key])
-            unit = _unit(at, to_screen, start, direction)
-            if unit is not None and size < 0.0:
-                unit = (-unit[0], -unit[1])
-            _arrow(painter, start, unit, ARROW * abs(size) / largest, colour)
 
 
 def draw(painter, to_screen, joints, points):
@@ -137,7 +90,6 @@ class ConstraintOverlay:
     def paint(self, painter, projection, view):
         to_screen = lambda values: view._point(projection, values)  # noqa: E731
         draw(painter, to_screen, self.joints, self.friction_points)
-        draw_forces(painter, to_screen, self.friction_points)
 
 
 class ConstraintsPanel(QWidget):
