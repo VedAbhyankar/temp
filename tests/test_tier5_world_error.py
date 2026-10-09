@@ -591,7 +591,8 @@ def test_an_orbit_outside_the_proof_is_flagged_from_its_first_step_and_runs_on(s
         assert flagged in world.unproven and world.turn_passed and world.left_by == "turn"
         before = moon.x.nominal()
         world.step(decimal("0.01", SECOND))
-        assert world.steps == 2 and moon.x.nominal() != before and world.estimate_left == 1
+        moved = (moon.x.nominal() - before).magnitude().value
+        assert world.steps == 2 and moved > 0.0 and world.estimate_left == 1
 
 
 def test_a_near_radial_orbit_near_its_collision_is_flagged():
