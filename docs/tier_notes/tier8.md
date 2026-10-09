@@ -70,8 +70,10 @@ step's rows, so that the solve sees each impulse once.
 
 Only a contact that persists carries anything. A contact that begins within the step is an impact: its impulse,
 (1 + e) m u for a ball on a floor, restitution included, turns the closing speed around inside that step, and the next
-step needs none of it. A point that persists but separates, its rate u₀ > 0 once the last step's force is taken out,
-needs no push either, and starts from none (A8.6).
+step needs none of it. A point that persists but separates needs no push either, and starts from none (A8.6). It
+separates when its rate u₀, once the last step's force is taken out, exceeds the range its bodies' declared velocities
+give the rate, |n_x| r(v_x) + |n_y| r(v_y) + |r × n| r(ω) for each body. A resting point's u₀ is a few 1e-10 m/s
+either way, what the passes left undone, and lies within that range from the third step on; its sign means nothing.
 
 Bodies placed touching and at rest begin in contact: their contact began before the first step (A8.6). A contact that
 persists is kept across a gap of up to the slop, 1e-5 m, so that a block sliding along a face is not dropped when
@@ -615,7 +617,11 @@ atan μ_s rest, above it a slide at an acceleration of at least zero.
    `ContactConstraint.impulses` and `_carry` keep the impulses and forces of persisting rows alone. Warm started, the
    disc now rises at 4.43088 m/s at 0.4516 s and 4.39749 m/s at 0.455 s, ±0.0039 m/s, the values without warm
    starting to the last place (`tests/test_tier8_constraints.py`, the warm-started bounce). The first step of a
-   resting contact made by a fall now carries nothing into the next, as the first step of a run does. Left as it
+   resting contact made by a fall now carries nothing into the next, as the first step of a run does. A first form of
+   the fix skipped every point with u₀ > 0; a resting point's u₀ is a few 1e-10 m/s of either sign, so a resting
+   stack lost its memory at about one point in six and sank, its top box 0.4995054 m after 1 s where the memory
+   holds 0.4999939 m. The bound is now the rate's declared range, and the stack stands at 0.0999970, 0.2999946 and
+   0.4999939 m after 1 s, as before the re-opening (`tests/test_tier8_constraints.py`, the resting stack). Left as it
    was: a body whose persisting contact parts beyond the margin keeps one step of its carried force, about g dt,
    2 mm/s at 0.2 ms for a resting body; no scene so far lifts a resting body off its support.
 

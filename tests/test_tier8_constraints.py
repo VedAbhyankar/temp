@@ -326,3 +326,40 @@ def test_a_warm_started_bounce_carries_no_impact_into_the_next_step():
     for (w, _, _), (c, _, _) in zip(warm[1:], cold[1:]):
         assert w.value > 0.0
         assert abs(w.value - c.value) <= w.radius + c.radius
+
+
+def _stack_of_three(warm, steps):
+    """Three 1 kg boxes, 0.4 m by 0.2 m, placed touching at rest on a floor at e = 0, under
+    Tier 8's solver at dt = 1 ms, warm started or not, for `steps` steps; the boxes' heights
+    and each step's largest residual after its last pass, in m/s."""
+    scene = Scene(step_size=decimal("0.001", SECOND), axes=2)
+    scene.set_planet("earth")
+    scene.set_collisions("contact")
+    scene.set_restitution(0.0 * DIMENSIONLESS)
+    scene.add_static_body("Floor", Vector2(0.0 * METRE, decimal("-0.5", METRE)),
+                          shapes.Box(decimal("4", METRE), decimal("1", METRE)))  # fmt: skip
+    boxes = [
+        scene.add_rigid_body(f"Box {k}", Vector2(0.0 * METRE, decimal(y, METRE)), ZERO_V,
+                             decimal("1", KILOGRAM),
+                             shapes.Box(decimal("0.4", METRE), decimal("0.2", METRE)))
+        for k, y in ((1, "0.1"), (2, "0.3"), (3, "0.5"))
+    ]  # fmt: skip
+    scene.set_solver("tier 8")
+    scene.set_warm_starting(warm)
+    for _ in range(steps):
+        scene.step()
+    left = [island.passes[-1] for island in scene.constraint_log()]
+    return [box.particle.x[1] for box in boxes], left
+
+
+def test_a_resting_stack_keeps_its_warm_start():
+    """A8.6: a resting contact persists and does not separate, its rate within the range its
+    bodies' velocities declare, and carries its impulse from step to step. Warm started, the
+    stack holds each box at its start within 1e-5 m for 0.1 s, and each step's passes leave no more than the same passes from zero; without the memory
+    the top box sinks (Tier 7's half a millimetre in 0.2 s)."""
+    warm, warm_left = _stack_of_three(True, 100)
+    cold, cold_left = _stack_of_three(False, 100)
+    for y, start in zip(warm, (0.1, 0.3, 0.5)):
+        assert abs(y.value - start) < 1e-5
+    assert cold[2].value < warm[2].value - 1e-5  # no memory: the top box sinks
+    assert all(w <= c for w, c in zip(warm_left[2:], cold_left[2:]))

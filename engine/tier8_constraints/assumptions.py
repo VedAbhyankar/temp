@@ -73,10 +73,12 @@ ASSUMPTIONS = (
         "the part the step already applied taken out first; a joint persists, and a contact "
         "persists when its features match. A contact that begins within the step is an impact: "
         "its impulse, restitution included, is carried neither as a warm start nor as a force; "
-        "a persisting point that separates is warm started with none.",
+        "a persisting point that separates, its rate above the range its bodies' declared "
+        "velocities give it, is warm started with none.",
         [f"{_PKG}.constraint._solve_island", f"{_PKG}.constraint._remove_applied",
          f"{_PKG}.contact.ContactConstraint.warm", f"{_PKG}.contact.ContactConstraint.impulses"],
-        [_STACK, f"{_T}a_warm_started_bounce_carries_no_impact_into_the_next_step"],
+        [_STACK, f"{_T}a_warm_started_bounce_carries_no_impact_into_the_next_step",
+         f"{_T}a_resting_stack_keeps_its_warm_start"],
     ),
     Assumption(
         "A8.7",
