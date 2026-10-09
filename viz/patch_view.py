@@ -131,12 +131,13 @@ class PatchCanvas(QWidget):
             )
             return
         w, h = self.width(), self.height()
-        plane = QRectF(MARGIN, TITLE + 26, 0.56 * w - MARGIN - GAP, h - TITLE - 26 - 40 - 40)
+        top = self._headline(painter, ink, found) + TITLE
+        plane = QRectF(MARGIN, top, 0.5 * w - MARGIN - GAP, h - top - 36)
         right = plane.right() + GAP + MARGIN
-        half = (h - TITLE - 26 - 3 * 40) / 2
-        stages = QRectF(right, TITLE + 26, w - right - 10, half)
-        areas = QRectF(right, stages.bottom() + 40 + TITLE, w - right - 10, half)
-        self._headline(painter, ink, found)
+        legend = 15 * len(found["stages"]) + 4
+        tall = h - top - legend - 2 * 36 - TITLE
+        stages = QRectF(right, top + legend, w - right - 10, 0.55 * tall)
+        areas = QRectF(right, stages.bottom() + 36 + TITLE, w - right - 10, 0.45 * tall)
         self._plane(painter, ink, plane, found)
         self._stages(painter, ink, stages, found)
         self._areas(painter, ink, areas, found)
@@ -149,15 +150,18 @@ class PatchCanvas(QWidget):
             + (f", h ω = {number(found['theta'], 4)}" if found["theta"] is not None else "")
             + f": after {now['n']} steps the area is {number(now['ratio'], 10)} of the start's"
         )
-        painter.drawText(QRectF(8, 2, self.width() - 16, 18), Qt.AlignmentFlag.AlignLeft, text)
+        wrap = Qt.AlignmentFlag.AlignLeft | Qt.TextFlag.TextWordWrap
+        box = painter.boundingRect(QRectF(8, 2, self.width() - 16, 60), wrap, text)
+        painter.drawText(box, wrap, text)
+        bottom = box.bottom() + 4
         flags = found["flags"]
         if flags:
             painter.setPen(QColor("#b3261e"))
-            painter.drawText(
-                QRectF(8, 20, self.width() - 16, 18),
-                Qt.AlignmentFlag.AlignLeft,
-                "Outside A5.44: " + "; ".join(flags),
-            )
+            note = "Outside A5.44, drawn still: " + "; ".join(flags)
+            box = painter.boundingRect(QRectF(8, bottom, self.width() - 16, 60), wrap, note)
+            painter.drawText(box, wrap, note)
+            bottom = box.bottom() + 4
+        return bottom
 
     def _plane(self, painter, ink, rect, found):
         upto = found["patches"][: found["now"] + 1]
@@ -187,8 +191,9 @@ class PatchCanvas(QWidget):
         stages = found["stages"]
         points = [p for stage in stages for p in stage["points"]]
         to = _frame(painter, ink, rect, points, "x (m)", "p (kg m/s)")
-        _title(painter, ink, rect, f"step {found['stage_step']}, stage by stage")
-        line = rect.top() + 4
+        line = rect.top() - 15 * len(stages) - 4
+        _title(painter, ink, QRectF(rect.left(), line, rect.width(), 1),
+               f"step {found['stage_step']}, stage by stage")  # fmt: skip
         for k, stage in enumerate(stages):
             colour = QColor(STAGE_COLOURS.get(stage["label"], "#1c1c1c"))
             dashed = stage["label"].endswith("alone")
@@ -201,8 +206,8 @@ class PatchCanvas(QWidget):
             painter.setBrush(QBrush(fill))
             painter.drawPolygon(QPolygonF([to(p) for p in stage["points"]]))
             painter.setPen(colour)
-            label = f"{k}. {stage['label']}: area {number(stage['area'], 10)}"
-            painter.drawText(QRectF(rect.left() + 6, line, rect.width() - 12, 16),
+            label = f"{k}. {stage['label']}: area {number(stage['area'], 10)} J s"
+            painter.drawText(QRectF(rect.left(), line, rect.width(), 16),
                              Qt.AlignmentFlag.AlignLeft, label)  # fmt: skip
             line += 15
         painter.setBrush(Qt.BrushStyle.NoBrush)
@@ -210,15 +215,15 @@ class PatchCanvas(QWidget):
     def _areas(self, painter, ink, rect, found):
         patches = found["patches"]
         n_max = max(1, patches[-1]["n"])
-        values = [p["ratio"] for p in patches] + [
-            p["predicted"] for p in patches if p["predicted"] is not None
+        values = [p["ratio"] - 1.0 for p in patches] + [
+            p["predicted"] - 1.0 for p in patches if p["predicted"] is not None
         ]
-        low, high = min(values + [1.0]), max(values + [1.0])
-        if high - low < 1e-12:
-            low, high = 1.0 - 1e-6, 1.0 + 1e-6
+        low, high = min(values + [0.0]), max(values + [0.0])
+        if high - low < 1e-13:
+            low, high = -1e-13, 1e-13
         pad = 0.08 * (high - low)
         low, high = low - pad, high + pad
-        _title(painter, ink, rect, "area over the start's against the step count")
+        _title(painter, ink, rect, "area over the start's, less 1, against the step count")
         painter.setPen(QPen(ink, 1.0))
         painter.drawRect(rect)
 
@@ -231,26 +236,28 @@ class PatchCanvas(QWidget):
         for value in ticks(low, high, 4):
             y = to(0, value).y()
             painter.drawText(QRectF(rect.left() - MARGIN, y - 8, MARGIN - 4, 16),
-                             Qt.AlignmentFlag.AlignRight, number(value, 7))  # fmt: skip
+                             Qt.AlignmentFlag.AlignRight, number(value, 3))  # fmt: skip
         for n in ticks(0, n_max, 5):
             x = to(n, low).x()
             painter.drawText(QRectF(x - 20, rect.bottom() + 2, 40, 14),
                              Qt.AlignmentFlag.AlignHCenter, number(n, 4))  # fmt: skip
-        predicted = [to(p["n"], p["predicted"]) for p in patches if p["predicted"] is not None]
+        predicted = [
+            to(p["n"], p["predicted"] - 1.0) for p in patches if p["predicted"] is not None
+        ]
         if predicted:
             painter.setPen(QPen(ORBIT, 1.6))
             painter.drawPolyline(QPolygonF(predicted))
         painter.setPen(Qt.PenStyle.NoPen)
         for p in patches:
             painter.setBrush(QBrush(PATCH if p["n"] <= found["now"] else ORBIT))
-            painter.drawEllipse(to(p["n"], p["ratio"]), 2.6, 2.6)
+            painter.drawEllipse(to(p["n"], p["ratio"] - 1.0), 2.6, 2.6)
         painter.setBrush(Qt.BrushStyle.NoBrush)
         painter.setPen(ink)
         det = found["per_step"]
         note = (
-            f"line: det^n, det = {number(det, 10)} a step (linear force)"
+            f"dots: measured; line: det^n - 1, det = {number(det, 10)} a step"
             if det is not None
-            else "force not linear across the patch: no det to draw"
+            else "dots: measured; the force is not linear across the patch: no det"
         )
         painter.drawText(QRectF(rect.left(), rect.bottom() + 16, rect.width(), 16),
                          Qt.AlignmentFlag.AlignLeft, note)  # fmt: skip
@@ -296,8 +303,8 @@ def _frame(painter, ink, rect, points, x_name, p_name):
     painter.drawText(QRectF(rect.left(), rect.bottom() + 14, rect.width(), 14),
                      Qt.AlignmentFlag.AlignHCenter, x_name)  # fmt: skip
     painter.save()
-    painter.translate(rect.left() - MARGIN + 6, rect.center().y())
+    painter.translate(rect.left() - MARGIN + 2, rect.center().y())
     painter.rotate(-90)
-    painter.drawText(QRectF(-60, -12, 120, 14), Qt.AlignmentFlag.AlignHCenter, p_name)
+    painter.drawText(QRectF(-60, 0, 120, 14), Qt.AlignmentFlag.AlignHCenter, p_name)
     painter.restore()
     return to

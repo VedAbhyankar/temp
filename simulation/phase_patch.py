@@ -51,7 +51,7 @@ NAMES = {
     "velocity verlet": "velocity Verlet (the leapfrog)",
     "rk4": "classical Runge-Kutta (RK4)",
 }
-SIDE = 12  # points along each edge of the patch: straight edges stay straight under a linear
+SIDE = 40  # points along each edge of the patch: straight edges stay straight under a linear
 # force, and a curved edge is drawn and measured by its chord polygon
 STEPS = 24  # steps carried when a patch does not say
 

@@ -250,7 +250,7 @@ class SandboxWindow(
         components' graphs beside it, and the run bar, down `column`."""
         self.vector_bar = VectorBar(self)
         column.addWidget(self.vector_bar)
-        beside = QSplitter(Qt.Orientation.Horizontal)
+        beside = self.beside_split = QSplitter(Qt.Orientation.Horizontal)
         beside.addWidget(self.views)
         beside.addWidget(self.component_graphs)
         beside.addWidget(self.patch_view)

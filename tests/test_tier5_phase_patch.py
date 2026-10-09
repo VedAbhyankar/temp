@@ -3,14 +3,16 @@ stage, beside the step's determinant derived in docs/tier_notes/tier5.md, "Phase
 step as a map of the plane"."""
 
 import math
+import re
 
 import pytest
 
+from engine.tier0_kinematics_scalar import quantity
 from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
 from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
 from engine.tier9_oscillation.units import CUBIC_STIFFNESS, STIFFNESS
-from simulation import phase_patch, readings
+from simulation import phase_patch, presets, readings
 from simulation.scene import Scene
 
 MOMENTUM = KILOGRAM * METRE_PER_SECOND
@@ -100,3 +102,29 @@ def test_a_cubic_spring_curves_the_edges_and_still_keeps_the_area_under_shears()
     assert not found["linear"] and found["per_step"] is None
     assert found["patches"][-1]["ratio"] == pytest.approx(1.0, abs=2e-3)
     assert not math.isnan(found["patches"][-1]["area"])
+
+
+SECTIONS = ("### The question", "### The calculator's answer", "### In the scene", "### Look",
+            "### What it shows", "### Try", "### Build it yourself", "### Sources")  # fmt: skip
+PHASE = [p for p in presets.ALL if p.key.startswith("PHASE_PATCH_")]
+
+
+@pytest.mark.parametrize("preset", PHASE, ids=lambda preset: preset.key)
+def test_every_phase_explainer_builds_the_same_patch(preset):
+    text = preset.explainer
+    positions = [text.find(section + "\n") for section in SECTIONS]
+    assert all(p >= 0 for p in positions) and positions == sorted(positions)
+    assert re.search(r"^At t = [0-9.]+", text, re.MULTILINE)
+    [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
+    by_hand = Scene()
+    exec(code, {"scene": by_hand, **{n: getattr(quantity, n) for n in quantity.__all__}})
+    a, b = readings.phase_patch(by_hand), readings.phase_patch(presets.load(preset))
+    assert a["method"] == b["method"] and a["patches"][-1]["area"] == b["patches"][-1]["area"]
+
+
+def test_the_presets_read_the_areas_their_explainers_quote():
+    quoted = {"PHASE_PATCH_EULER": 4.5522223642, "PHASE_PATCH_RK4": 0.999915895,
+              "PHASE_PATCH_LEAPFROG": 1.0, "PHASE_PATCH_STIFFENING_SPRING": 0.99988217}  # fmt: skip
+    for key, ratio in quoted.items():
+        found = readings.phase_patch(presets.load(presets.find_preset(key)))
+        assert found["patches"][25]["ratio"] == pytest.approx(ratio, abs=1e-8)
