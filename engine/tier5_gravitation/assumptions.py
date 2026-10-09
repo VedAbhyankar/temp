@@ -583,4 +583,63 @@ ASSUMPTIONS = (
             "_the_moons_distance_to_tens_of_metres",
         ],
     ),
+    Assumption(
+        "A5.45",
+        "A centred planet may turn, and its frame is read by the change of frame",
+        "A scene centred on its planet (A5.27, centred) is inertial, its origin the planet's "
+        "centre, z toward the north pole. Asked to, the planet turns about z at its sidereal "
+        "rate, the Earth's 7.292115e-5 rad/s (IERS 2010, GRS80's nominal rate, 1e-11 rad/s "
+        "taken as its range), its rotation angle Omega t from t = 0; its angle on a date (UT1, "
+        "the Earth rotation angle) is not yet held. Bodies need neither a Coriolis nor a "
+        "centrifugal term, the frame being inertial; the ground and every place on it are "
+        "carried at Omega k x x. The turning frame reads a body at x' = R(-theta) x, "
+        "v' = R(-theta)(v - Omega k x x), and adds -Omega k x (Omega k x x') and -2 Omega k x v', "
+        "each a Vector operation by Rodrigues's turn. Left out: the precession and nutation of "
+        "the pole (50.3 arcseconds a year), polar motion (about 0.3 arcseconds) and the change "
+        "of the day's length (milliseconds a day).",
+        [
+            "engine.tier5_gravitation.planet_frame.turned",
+            "engine.tier5_gravitation.planet_frame.ground_place",
+            "engine.tier5_gravitation.planet_frame.seen",
+            "simulation.scene.Scene.set_planet",
+            "simulation.scene.Scene.planet_fixed",
+        ],
+        [
+            "tests/test_tier5_oblate.py::test_cape_canaverals_ground_is_carried_east_at_408"
+            "_metres_a_second",
+            "tests/test_tier5_oblate.py::test_the_turning_frame_reads_a_body_at_rest_on_the_ground"
+            "_at_rest_with_its_centrifugal_pull",
+            "tests/test_tier5_oblate.py::test_a_body_in_orbit_of_a_turning_centred_earth_runs",
+        ],
+    ),
+    Assumption(
+        "A5.46",
+        "A centred planet's field may hold its oblateness to degree 2",
+        "The Earth's potential to degree 2 is phi = -(G M/r)[1 - J2 (a_E/r)^2 P2(sin lat)], "
+        "P2(s) = (3 s^2 - 1)/2, the latitude geocentric, the pole the scene's last axis; "
+        "J2 = 1.0826359e-3 (sigma 1e-10) and a_E = 6378136.6 m (sigma 0.1 m), IERS Conventions "
+        "2010, Table 1.1, zero-tide; EGM2008's tide-free J2 lies 6e-9 away. The pull is "
+        "-grad phi by the calculus's gradient in the potential formulation, and the same "
+        "gradient worked by hand in the force formulation; the two agree within their ranges. "
+        "Only a centred planet, in Euclidean space, holds it; in a plane of two axes the plane "
+        "is the equator. Left out: the terms above degree 2, the largest J3 = -2.53e-6 and "
+        "J4 = -1.62e-6 (EGM2008), whose pull is at most |J3| (a_E/r)^3 of the central pull "
+        "(2.3e-6 in Apollo 11's parking orbit), and the Moon's J2, which waits for GRAIL's "
+        "coefficients. The node of an orbit turns at -(3/2) n J2 (a_E/p)^2 cos i, first order "
+        "in J2, its range 8 J2 (a_E/p)^2 of itself (engine.tier5_gravitation.oblate).",
+        [
+            "engine.tier5_gravitation.fields.PlanetField",
+            "engine.tier5_gravitation.fields.PlanetField.potential_at",
+            "engine.tier5_gravitation.fields.PlanetField.field_at",
+            "engine.tier5_gravitation.oblate.nodal_rate",
+            "engine.tier5_gravitation.oblate.read_turn",
+            "simulation.scene.Scene.set_oblateness",
+        ],
+        [
+            "tests/test_tier5_oblate.py::test_the_oblate_pull_is_minus_the_gradient_of_the_degree"
+            "_2_potential_in_both_formulations",
+            "tests/test_tier5_oblate.py::test_a_parking_orbit_node_drifts_7_6_degrees_a_day",
+            "tests/test_tier5_oblate.py::test_an_oblate_field_needs_a_centred_planet",
+        ],
+    ),
 )

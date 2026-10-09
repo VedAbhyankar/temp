@@ -88,6 +88,7 @@ from engine.tier4_momentum import momentum as momenta
 from engine.tier5_gravitation import gravity
 from engine.tier5_gravitation import fields as environment
 from engine.tier5_gravitation import integrators as stepping
+from engine.tier5_gravitation import planet_frame
 from engine.tier5_gravitation.units import GM, PLANETS, SIDEREAL_RATES, G
 from engine.tier1_vectors.metric import EUCLIDEAN, METRICS
 from engine.tier6_rotation import closed_form as turning
@@ -600,6 +601,7 @@ class Scene(
         self._oscillation = oscillation.Oscillation()  # Tier 9: springs, dashpots, drives
         self._lagrangian = generalized.Systems()  # Tier 10: systems in generalized coordinates
         self._planet_latitude = None  # A5.30: the planet does not turn unless the scene asks
+        self._planet_spins = False  # A5.45: a centred planet turns only when the scene asks
         self._universe = universes.Universe()  # A0.43: the assumptions this scene bends
         self._relativity = relativity.Relativity()  # Tier 13b: Einstein's mechanics, clocks
         self._pairs = interactions.Pairs()  # A2.18: the pushes set as pairs
@@ -707,7 +709,7 @@ class Scene(
                 registry.pop("planet")
             return
         self._fields["planet"] = environment.PlanetField(
-            planet.planet, self._axes, planet.formulation
+            planet.planet, self._axes, planet.formulation, planet.centred, planet.degree
         )
 
     def _change_dimension(self, axes):
@@ -1523,7 +1525,11 @@ class Scene(
             info["g"] = found.g
         if isinstance(found, environment.PlanetField):  # A5.27: its pull at the ground
             info["planet"] = found.planet
-            info["g"] = found.field_at(Vector.zero(self._axes, METRE), metric=self.metric)
+            ground = Vector.zero(self._axes, METRE)  # below the origin, or on the equator
+            if found.centred:  # A5.27, centred: the ground along the first axis
+                ground = Vector(found.radius, *([0.0 * METRE] * (self._axes - 1)))
+            info["g"] = found.field_at(ground, metric=self.metric)
+            info["centred"], info["degree"] = found.centred, found.degree  # A5.46
         return info
 
     def _add_field(self, name, made):
@@ -2567,7 +2573,7 @@ class Scene(
         if not self._acts_on("planet", obj):
             return None
         planet, metric, mass = self._fields["planet"], self.metric, obj.mass
-        if metric.name != "euclidean":
+        if metric.name != "euclidean" or planet.degree == 2:  # A5.46: J2's pull is -grad phi
             return lambda place: planet.field_at(place, metric=metric) * mass
         reach = planet.gm * mass
 
@@ -2932,7 +2938,7 @@ class Scene(
             return None
         return SIDEREAL_RATES[self.planet], self._planet_latitude
 
-    def set_planet(self, planet, turning=False, latitude=None):
+    def set_planet(self, planet, turning=False, latitude=None, centred=False):
         """A5.27: the scene stands on a planet, "earth" or "moon", or on none (None):
         its real pull, G M / r^2 toward its centre, the planet the scene's fixed
         background, its centre straight below the origin, so that y is the height
@@ -2940,14 +2946,30 @@ class Scene(
         registered to it; set or taken away at any moment. A closed form follows its
         members, its error bounded by the pull's variation (A5.28).
 
+        A5.27, centred (`centred=True`): the planet's centre is the origin, for a scene of
+        orbits about it; its potential is zero far away, and no closed form follows its
+        members, whose pull turns through a whole turn round an orbit (A5.28). Its degree-2
+        field is set_oblateness (A5.46).
+
         A5.30: `turning=True` turns the planet at its sidereal rate, the origin at `latitude`
         (an angle in radians, from -pi/2 to pi/2, the plumb line's latitude, as a place is
         stated; the sphere's origin stands where its plumb line points there, A10.12). The
         scene's frame stays inertial (A2.10): the turning reaches the systems named in its
         ground's turning coordinates (Tier 10's "foucault pendulum" and "eastward fall"),
         whose Coriolis and centrifugal terms come from L (A10.12); a body of the World under a
-        turning planet's pull is refused at the step, since its step holds neither term."""
-        if turning:
+        turning planet's pull is refused at the step, since its step holds neither term.
+
+        A5.45: a centred planet turning (`centred=True, turning=True`) turns about the scene's
+        last axis at its sidereal rate, its rotation angle Omega t from t = 0; the scene's frame
+        is inertial and centred on it, so its bodies need neither term and the World steps
+        them. The ground and every place on it are carried round (ground_place), and the
+        planet-fixed frame reads every body by the change of frame (planet_fixed)."""
+        if centred and latitude is not None:  # A5.27, centred: the origin is the centre
+            raise ValueError(
+                "a centred planet's origin is its centre: a place on it is given by "
+                "ground_place, not a latitude of the origin (A5.27)"
+            )
+        if turning and not centred:
             if planet is None or latitude is None:  # A5.30: a turning planet, at a latitude
                 raise ValueError(
                     "a turning planet needs a planet and the origin's latitude (A5.30)"
@@ -2955,7 +2977,10 @@ class Scene(
             require(latitude, DIMENSIONLESS, "a latitude")
             if abs(latitude.value) + latitude.radius > QUARTER_TURN:  # A5.30: pole to pole
                 raise ValueError(f"a latitude lies from -pi/2 to pi/2, not {latitude!r} (A5.30)")
-        self._planet_latitude = latitude if turning else None  # A5.30: still unless asked
+        if turning and centred and planet is None:  # A5.45: a turning planet
+            raise ValueError("a turning planet needs a planet (A5.45)")
+        self._planet_latitude = latitude if turning and not centred else None  # A5.30
+        self._planet_spins = bool(turning and centred)  # A5.45: still unless asked
         if self._axes == 1:  # A2.17
             raise ValueError("a planet's pull needs a scene of two or three axes")
         if planet is not None and self._universe.is_bent("A5.2"):  # A5.2: a planet's G M is ours
@@ -2968,20 +2993,79 @@ class Scene(
                 f"a planet pulls by the inverse square, and this universe bends A5.3: "
                 f"{self._universe.rule('A5.3')}; unbend it first (A5.3)"
             )
+        held = self._fields.get("planet")
         if planet is None:
             for registry in (self._fields, self._members, self._on):
                 registry.pop("planet", None)
-        elif "planet" in self._fields and self._fields["planet"].planet == planet:
+        elif held is not None and held.planet == planet and held.centred == bool(centred):
             self._on["planet"] = True
         else:
-            formulation = self._fields["planet"].formulation if "planet" in self._fields else None
-            made = environment.PlanetField(planet, self._axes, formulation or "potential")
-            members = self._members.get("planet")
-            self._add_field("planet", made)
-            if members is not None:
-                self._members["planet"] = members
+            self._remake_planet(planet, bool(centred), 0)
         self._fields_changed()
         logger.info("set_planet: %s", planet)
+
+    def _remake_planet(self, planet, centred, degree):
+        """The planet's field made anew, its formulation and members kept (A5.27, A5.46)."""
+        held = self._fields.get("planet")
+        formulation = held.formulation if held is not None else "potential"
+        made = environment.PlanetField(planet, self._axes, formulation, centred, degree)
+        members = self._members.get("planet")
+        self._add_field("planet", made)
+        if members is not None:
+            self._members["planet"] = members
+
+    def set_oblateness(self, degree):
+        """A5.46: the centred planet's field to degree 0, a sphere, or 2, its J2: the Earth's
+        J2 = 1.0826359e-3 (IERS 2010) referred to its equatorial radius, the pole along the
+        scene's last axis, the pull -grad phi by the calculus's gradient (A5.18)."""
+        held = self._fields.get("planet")
+        if held is None or not held.centred:  # A5.46: J2 is read from the planet's centre
+            raise ValueError("an oblate planet's field needs a centred planet: "
+                             "set_planet(..., centred=True) first (A5.46)")  # fmt: skip
+        self._remake_planet(held.planet, True, degree)
+        self._fields_changed()
+        logger.info("set_oblateness: %s", degree)
+
+    @property
+    def planet_spin(self):
+        """A5.45: the centred planet's sidereal rate while it turns; else None."""
+        if self.planet is None or not self._planet_spins:
+            return None
+        return SIDEREAL_RATES[self.planet]
+
+    def planet_angle(self, t=None):
+        """A5.45: the turning planet's rotation angle at moment t (now if None), Omega t from
+        t = 0: its angle on a date waits for the Earth's rotation angle (docs/plans/mission.md,
+        R6). None while it does not turn."""
+        rate = self.planet_spin
+        if rate is None:
+            return None
+        return rate * (self._time if t is None else t)
+
+    def ground_place(self, latitude, longitude, height=None):
+        """A5.45: a place on the centred planet's ground and its velocity now, carried round
+        by the planet's turning: (x, v) in the scene's inertial frame, x on the sphere of the
+        planet's mean radius plus `height`, at geocentric `latitude` and at `longitude` east
+        of the planet's first axis at t = 0, v = Omega x x (turning.carried)."""
+        held = self._fields.get("planet")
+        if held is None or not held.centred or self._axes != 3:  # A5.45: in three axes
+            raise ValueError("a place on the ground needs a centred planet in three axes (A5.45)")
+        rate = self.planet_spin  # A5.45: a still planet carries its ground at no speed
+        rate = 0.0 * SIDEREAL_RATES[held.planet] if rate is None else rate
+        angle = self.planet_angle() or Quantity(0.0, DIMENSIONLESS)
+        reach = held.radius if height is None else held.radius + height
+        return planet_frame.ground_place(reach, latitude, longitude, angle, rate)
+
+    def planet_fixed(self, object_id):
+        """A5.45: the body as the turning planet's frame reads it: its place x', velocity v',
+        and the centrifugal and Coriolis accelerations that frame adds, by the change of
+        frame, every one a Vector operation (planet_frame.seen)."""
+        rate = self.planet_spin
+        if rate is None or self._axes != 3:  # A5.45: a centred planet turning, in three axes
+            raise ValueError("the planet's own frame needs a centred planet turning, in three "
+                             "axes (A5.45)")  # fmt: skip
+        obj = self._objects[object_id]
+        return planet_frame.seen(obj.particle.x, obj.particle.v, self.planet_angle(), rate)
 
     def turning_left_out(self, object_id):
         """A5.27: the planet does not turn unless A5.30 turns it. What its turning would add
@@ -2994,6 +3078,8 @@ class Scene(
         if obj.mass is None or not self._acts_on("planet", obj):  # A5.27: off the planet
             return None
         planet = self._fields["planet"]
+        if planet.centred:  # A5.45: a centred scene is inertial, its bodies need neither term
+            return Quantity(0.0, METRE_PER_SECOND_SQUARED)
         rate = SIDEREAL_RATES[planet.planet]
         r = (obj.particle.x - planet.centre).magnitude()
         bound = (
@@ -3782,7 +3868,9 @@ class Scene(
         if self._at_start() and not self._lookahead:  # A5.16: the laws are checked from here
             self._laws_start, self._law_breaks = self._system_totals(), {}
         planet_bodies = [o for o in self._world_bodies() if self._acts_on("planet", o)]
-        if planet_bodies and self.planet_turning is not None:  # A5.30: no Coriolis in the World
+        ground_turns = self.planet_turning is not None and not self._fields["planet"].centred
+        if planet_bodies and ground_turns:  # A5.30, A5.45: a centred planet's scene is
+            # inertial about its centre and its bodies need no term; the ground's refuses
             raise ValueError(
                 f"{planet_bodies[0].id} feels a turning planet's pull, and the World's step holds "
                 "no Coriolis or centrifugal term: on a turning planet, use a system in its "
