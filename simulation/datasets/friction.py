@@ -59,7 +59,7 @@ PITENIS_2014 = Source(
     url="https://doi.org/10.1007/s11249-014-0428-7",
 )
 
-PITENIS_ROWS = (
+PITENIS_ROWS = (  # the last two: slopes of hanging mass over block mass, kind of +- not printed
     ("Padauk on maple, sanded and cleaned, flat (about 420 cm2)", "0.72", "0.04"),
     ("Padauk on maple, sanded and cleaned, on end (about 150 cm2)", "0.68", "0.04"),
     ("Padauk on maple, clean, as machined", "0.43", "0.03"),
@@ -71,15 +71,20 @@ PITENIS_ROWS = (
 
 
 def _pitenis_rows():
-    """Pitenis, Dowson and Sawyer's static coefficients on Leonardo's apparatus rebuilt. Each
-    +- is the standard deviation of the last ten readings, the spread of one breakloose
-    reading about the mean; the mean's own standard error is smaller by sqrt 10. A coefficient
-    belongs to an interface whose single readings scatter, so the spread is the sigma kept."""
+    """Pitenis, Dowson and Sawyer's static coefficients on Leonardo's apparatus rebuilt. The
+    first five +- are the standard deviation of the last ten readings, the spread of one
+    breakloose reading about the mean; the mean's own standard error is smaller by sqrt 10. A
+    coefficient belongs to an interface whose single readings scatter, so the spread is the
+    sigma kept. The last two are slopes through zero of hanging mass over block mass (Fig. 4b),
+    their +- printed without its kind, taken here as a standard uncertainty."""
+    notes = ["sigma: the standard deviation of ten readings, as printed"] * 5 + [
+        "sigma: the slope's +- as printed, its kind not stated, taken as standard"
+    ] * 2
     return [
-        measured(label, value, spread, DIMENSIONLESS, PITENIS_2014,
-                 note="sigma: the standard deviation of ten readings, as printed")
-        for label, value, spread in PITENIS_ROWS
-    ]  # fmt: skip
+        measured(label, value, spread, DIMENSIONLESS, PITENIS_2014, note=note)
+        for (label, value, spread), note in zip(PITENIS_ROWS, notes)
+    ]
+
 
 SATHRE_GORMAN = Source(
     "R. Sathre and T. Gorman, maple wood bearings on steel shafts, as cited by Hutchings (2016), "

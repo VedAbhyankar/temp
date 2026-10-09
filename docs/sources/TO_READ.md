@@ -500,3 +500,17 @@ Traced on 2026-10-07: Newton's figures in Props. 36–37 (the 1846 Motte text) a
 - G.-G. Coriolis, *Théorie mathématique des effets du jeu de billard* (Paris: Carilian-Goeury, 1835): the first mathematical account of sliding, rolling and spin, cited by its title alone.
 - The restitution between two phenolic resin balls, measured: the scenes take e = 0.95 as a choice. Candidates found by search and not fetched from this session (the hosts were blocked): Mathavan, Jackson and Parkin's papers on billiard ball impacts (Loughborough, 2010 and after); the measurements with Tracker reported at fyysika.ee.
 - The ball's size and weight under the World Pool-Billiard Association's equipment rules (2¼ inches; 5½ to 6 ounces), and the sliding and rolling friction of ball on cloth: the scenes take 0.028575 m, 0.17 kg and μ = 0.2 as choices.
+
+## Tier 8, contact and friction history (`simulation/presets/tier8_history.py`)
+
+Traced on 2026-10-09. Still to read:
+
+- L. Euler, "Sur le frottement des corps solides", Mém. Acad. Sci. Berlin 4 (1748, printed 1750), 122-132 (E143): the
+  memoir's own pages (the Euler Archive's PDF stood behind a browser check); EULERS_SLOWLY_TILTED_PLANE rests on the
+  Archive's record of its content, and on the handbook's steel.
+- Leonardo's codices (Forster II 124v, Codex Atlanticus, Arundel 187r): read through Hutchings (2016) only.
+- R. Sathre and T. Gorman on maple bearings greased with tallow (Hutchings's reference 58): through Hutchings only.
+- Pitenis, Dowson and Sawyer (2014), Online Resources 2 to 5: the single readings, and the kind of the ± on the two
+  slopes of Fig. 4b (0.28 ± 0.01, 0.26 ± 0.01).
+- Coulomb's woods after long repose (Théorie des machines simples, 1785; pine on pine 0.56, oak on pine 0.66, elm on
+  elm 0.46, oak on oak 0.43, as Pitenis and others cite them): for COULOMBS_REPOSE.
