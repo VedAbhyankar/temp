@@ -355,19 +355,74 @@ A body that sends out two equal flashes of light, 0.05 c² J each, in opposite d
 at rest and its rest mass falls from 1 kg to 0.9 kg (`collisions.emit`): Einstein's 1905
 argument for E = m c².
 
-## No rigid bodies: a push travels at most at c
+## No force at once: rigid bodies, springs and gravity
 
-Tier 7's rigid body moves its far side in the same step the near side is pushed. A rigid body is
-the limit of an elastic one whose speed of sound is infinite, and no signal outruns light: a
-rod 1 light-second long, pushed at one end, cannot move its far end within the second. A steel
-rod's push travels at its bar speed of sound, 5200 m/s for mild steel with a standard
-uncertainty of 29 m/s (the CRC Handbook's printed figure, read as a bound of 50 m/s; the SOUND
-dataset), about 57 700 times slower than light. In a
-relativistic scene the engine refuses a rigid body until its contraction, its lag and its rim
-speed are declared (A13.14). The same holds for every force that acts at once across a
-distance, a massless spring along its length (A13.15) and Newton's gravitation (A13.16):
-gravity travels at c, as GW170817 and the light of its merger showed in 2017 (they arrived
-1.74 ± 0.05 s apart after 130 million years).
+Every force of Tiers 2 to 9 that acts between separated places acts at once (spec A5): a rigid
+body moves its far side in the step its near side is pushed, a massless spring pushes both its
+ends in the same instant, and Newton's pull turns the moment its source moves. Each is a signal
+at infinite speed. Relativity forbids it: a signal from event A to event B faster than light
+joins a spacelike pair, and a frame moving at v = c²Δt/Δx along the signal sees B before A
+(the section on simultaneity). A relativistic scene therefore refuses each, and names what it
+stands for.
+
+**A rigid body is the limit of infinite sound speed (A7.21, A13.14).** A push crosses a thin rod
+at its bar speed of sound c_s = √(E/ρ): 5200 m/s for mild steel, read as 5200 ± 50 m/s from the
+CRC Handbook's printed digits (the SOUND dataset). Born (1909) asked what rigid could mean in
+relativity; Herglotz and Noether (1910) showed that a body keeping each element's proper
+distance to its neighbours has, a uniform rotation aside, the freedom of one point's world
+line. A rigid body in a relativistic scene raises, naming A7.21 and Tier 9's chain
+(`scene.add_chain`), whose push crosses at a√(k/m). [A kilometre of steel pushed at one
+end](preset:PUSHED_STEEL_ROD) is that chain in a Newtonian scene, 20 masses 52.6 m apart
+with a√(k/m) = 5200 m/s, beside a rigid rod of the same mass: the far end moves at
+L/c_s = 0.1923 s, where light would have taken 3.336 μs and the rigid rod took no time.
+Relativity asks c_s < c of every material, E/ρ < c²; steel's c_s/c is 1.73 × 10⁻⁵.
+
+**A spring is a body (A13.15).** Tier 9's massless spring is the limit of a spring whose own
+mass is zero, and with no mass its sound speed is infinite. A relativistic scene refuses a
+spring, a dashpot, a chain and a slinky, and names the chain at a√(k/m), where a is the spacing,
+k each link's stiffness and m each mass. The chain still holds massless links, so it runs in a
+Newtonian scene, where Newton's model error goes as (c_s/c)², 3 × 10⁻¹⁰ for steel. Its trace
+shows the instantaneous links: at 0.1 s, with the pulse 480 m from the far end, the far end of
+the steel rod already moves at 9.1 × 10⁻⁹ m/s.
+
+**Gravity's change travels at c (A13.16, A13.30).** A relativistic scene refuses Newton's
+gravitation between bodies, a planet's pull and a uniform field, and offers
+`scene.set_gravity_at_light_speed(True)`: each body with a mass is pulled by each other with
+G M m/r², toward the place the other had at its retarded moment t_r,
+
+    c (t − t_r) = |x(t) − x_s(t_r)|.
+
+The gap g(t_r) = c (t − t_r) − |x − x_s(t_r)| falls as t_r rises, with slope at most
+−(c − |v_s|), since by the triangle inequality the distance changes no faster than the source
+moves; a source slower than light (A13.4) gives one root. At t_r = t the gap is −|x − x_s(t)|,
+surely negative; far enough back it is surely positive. Bisection keeps one moment of each
+sign, so the root lies between them, a proven range
+(`engine/tier13b_relativity/gravity.py`). Before the start each body is taken to have moved
+uniformly at its start velocity.
+
+[The Sun moved: the Earth hears it 499 s later](preset:SUNS_MOVE_REACHES_THE_EARTH) pushes the
+Sun 2.5 × 10⁷ m sideways in 100 s, a what if, with the Earth at rest one astronomical unit away
+(149 597 870 700 m, exact). The news takes d/c = 499.004784 s. Until then the Earth's sideways
+velocity is exactly zero; after the news of the whole move has passed the pull leans by
+2.5 × 10⁷/1.496 × 10¹¹ = 1.671 × 10⁻⁴ rad, a sideways pull of 9.910 × 10⁻⁷ m/s². At 1500 s the
+Earth moves sideways at 9.400 × 10⁻⁴ m/s. Its twin, [Newton's Earth hears it at
+once](preset:SUNS_MOVE_FELT_AT_ONCE), already moves sideways at 4.46 × 10⁻⁵ m/s at 100 s and
+at 1.432 × 10⁻³ m/s at 1500 s: the difference, 4.92 × 10⁻⁴ m/s, is 499 s of the sideways pull.
+
+The pull toward the retarded place is a model, and its limits are named with it. For a source
+at rest before and after a move, both the pull before the news and the pull after it are
+Newton's, toward the old place and the new, and general relativity's weak field agrees with
+both. For a source in steady motion the retarded place lags the present one by v d/c, and a pull
+aimed there brakes an orbit: Laplace's argument of 1805 bounds such a pull's speed above 7 × 10⁶
+c. General relativity aims a steadily moving source's pull at its present place, extrapolated
+from the retarded state, and the aberration cancels to high order (Carlip, 2000), as Heaviside's
+field of a steadily moving charge points at its present place. The speed of gravity's changes
+was measured in 2017: the waves of GW170817 and the gamma rays of its merger arrived 1.74 ±
+0.05 s apart after 130 million years, so the two speeds differ by at most 3 × 10⁻¹⁵ of c.
+
+Electromagnetism already travels at c in Tier 11c's retarded fields and grid. The three
+refusals complete the table of every force the engine has: contact at the speed of sound,
+gravity at the speed of light, the electric and magnetic forces by retarded fields.
 
 ## Newton as the slow limit
 
@@ -469,9 +524,9 @@ order in every frame (A13.21, A13.22). `readings.relativity`, `readings.newtonia
 | A13.10 | Each body carries a proper time | `ConstantForce.proper_time`, `RelativisticParticle.step` |
 | A13.11 | Velocities compose by Lorentz's rule | `lorentz.relative_velocity`, `add_proper_velocities` |
 | A13.13 | Newton's mechanics is the slow limit | `limits.speed_error` |
-| A13.14 | No rigid body in a relativistic scene yet | `Relativity.refusals`, `Scene.add_rigid_body` |
-| A13.15 | No force at a distance in a relativistic scene yet | `Relativity.refusals` |
-| A13.16 | Gravitation stays Newton's, outside a relativistic scene | `Relativity.refusals` |
+| A13.14 | No rigid body in a relativistic scene: it is the limit of infinite sound speed | `Relativity.refusals`, `Scene.add_rigid_body` |
+| A13.15 | No spring at once in a relativistic scene | `Scene._refuse_at_once`, `add_spring`, `add_chain` |
+| A13.16 | No gravitation at once in a relativistic scene | `Scene.set_gravitation`, `set_planet`, `set_gravity` |
 | A13.18 | A flash of light moves at c | `dynamics.Flash` |
 | A13.19 | Newton's or Einstein's mechanics, chosen before a run | `Scene.set_relativity`, `newtonian_domain` |
 | A13.20 | The scene's clock is its frame's; each body keeps its own | `Scene.proper_time`, `watch_proper_time` |
@@ -481,6 +536,7 @@ order in every frame (A13.21, A13.22). `readings.relativity`, `readings.newtonia
 | A13.27 | A body without a mass keeps a given proper acceleration | `Scene.add_object` |
 | A13.28 | A light clock's mirrors move together, at any angle to the motion (re-opened for Michelson and Morley's arm along it) | `LightClock`, `Scene.light_clock` |
 | A13.29 | A clock's rate is set by its speed alone; its height in a planet's potential is named as left out | `relativity.gravity_left_out` |
+| A13.30 | Gravity's change travels at c, a what if of its direction | `gravity.retarded_moment`, `retarded_pull`, `Scene.set_gravity_at_light_speed` |
 
 ### Left out
 
@@ -495,9 +551,12 @@ sea-level count and Kennedy and Thorndike's arms are still to be read from the p
 
 The spec builds the 4-vector by generalising Tier 1's `Vector`. `FourVector` is a subclass of
 `Vector` that keeps its addition and scaling and refuses its Euclidean length (A13.2); Tier 1's
-re-opening made every vector operation return its operand's kind. Rigid bodies, springs and
-gravitation are refused in a relativistic scene; the plan flags them, and the flags are the next
-commits' work.
+re-opening made every vector operation return its operand's kind. The plan flags rigid
+bodies, springs and Newton's gravitation in a relativistic scene; the engine refuses them
+instead, each refusal naming what stands for it, since a flag would let a signal faster than
+light run. Gravity at light's speed (A13.30) is Newton's pull aimed at the retarded place, a what
+if beside the plan's RETARDED_NEWTON_ORBIT; general relativity is outside the spec. A chain
+carried by the relativistic pusher, springs and all, is left out.
 
 ### The trigger to leave
 
@@ -519,6 +578,7 @@ expected failure. Mercury's perihelion, 43″ a century beyond Newton's planets,
 | A body at any speed, a flash | `engine/tier13b_relativity/dynamics.py` |
 | Sticking, bouncing, emitting | `engine/tier13b_relativity/collisions.py` |
 | Newton's model error | `engine/tier13b_relativity/limits.py` |
+| Gravity's change at c, the retarded moment | `engine/tier13b_relativity/gravity.py`, `Scene.set_gravity_at_light_speed` |
 | The light clock | `engine/tier13b_relativity/light_clock.py`, `Scene.add_light_clock` |
 | Lines of simultaneity, signals between world lines | `simulation/relativity.py`: `simultaneous_reading`, `signals` |
 | The scene's support | `simulation/relativity.py` |
