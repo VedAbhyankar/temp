@@ -18,7 +18,7 @@ At t = 0.0781 s, six collisions in 3 ms pass the two velocities down the row: 2 
 
 At t = 0.2251 s, Ball 5 reaches x = 0.2 m, the window 0.2250 to 0.2252 s holding the calculator's moment, validated. Ball 4 follows it at 0.251 s, validated too.
 
-At t = 0.3 s, Balls 1, 2 and 3 are at rest within 10⁻¹¹ m/s; Balls 4 and 5 move at (1, 0) m/s, with ranges under 10⁻¹¹ m/s. The system line reads the momentum (0.2, 0) kg m/s, kept, and the kinetic energy 0.1 J, kept.
+At t = 0.3 s, Balls 1, 2 and 3 are at rest within 2 × 10⁻¹⁴ m/s; Balls 4 and 5 move at (1, 0) m/s, with ranges under 2 × 10⁻¹⁴ m/s. The system line reads the momentum (0.2, 0) kg m/s, kept, and the kinetic energy 0.1 J, kept.
 
 ### What it shows
 

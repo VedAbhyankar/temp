@@ -34,7 +34,7 @@ For a system of bodies the {{define:total momentum}} is the vector sum P = Σ m�
 
 dP/dt = Σ F_ext.  {#eq:total-momentum}
 
-With no force from outside, the total momentum is constant, whatever the forces inside the system are and however violently they act. [Four pucks on an air table](preset:AIR_TABLE) collide four times in 2 s and keep their total momentum, (0.2, 0.25) kg m/s, with a range of 1.3 × 10⁻¹⁰ kg m/s, through all four. A force from outside changes the total by its impulse and no more: in [Balls thrown at each other](preset:THROWN_AT_EACH_OTHER) two balls of 0.8 kg together collide in the Earth's field, the collision passes momentum between them and leaves the total as it was, and the field takes 7.84 N s of upward momentum from the pair every second, before the collision and after.
+With no force from outside, the total momentum is constant, whatever the forces inside the system are and however violently they act. [Four pucks on an air table](preset:AIR_TABLE) collide four times in 2 s and keep their total momentum, (0.2, 0.25) kg m/s, with a range of 2.9 × 10⁻¹¹ kg m/s, through all four. A force from outside changes the total by its impulse and no more: in [Balls thrown at each other](preset:THROWN_AT_EACH_OTHER) two balls of 0.8 kg together collide in the Earth's field, the collision passes momentum between them and leaves the total as it was, and the field takes 7.84 N s of upward momentum from the pair every second, before the collision and after.
 
 Divide the total momentum by the total mass M = Σ mᵢ. The result is the velocity of the point
 
@@ -220,7 +220,7 @@ Load [Glancing pucks of unequal mass](preset:GLANCING_PUCKS) and compare the lig
 ::: problem air-table computational
 Load [Four pucks on an air table](preset:AIR_TABLE), read the total momentum and the total kinetic energy before the first collision and after the last, and state for each whether the run keeps it and why the ranges grow.
 ::: shows
-Momentum (0.2, 0.25) kg m/s kept, range about 10⁻¹⁰; kinetic energy kept in elastic collisions; each collision's formula adds the rounding of its arithmetic, so the ranges grow with the number of collisions.
+Momentum (0.2, 0.25) kg m/s kept, range about 3 × 10⁻¹¹; kinetic energy kept in elastic collisions; each collision's formula adds the rounding of its arithmetic, so the ranges grow with the number of collisions.
 :::
 
 ## Further reading
