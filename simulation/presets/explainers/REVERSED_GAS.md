@@ -25,6 +25,8 @@ Read by `tools/run_preset.py REVERSED_GAS`:
 | 60 ps | 3.58 | 21 % | 2.1 × 10⁻³ σ | 1.4 × 10⁻² σ | 10 |
 | 80 ps | 4.82 | 5 % | 2.78 σ | 11.9 σ | 1 |
 
+At t = 160 ps, the gas turned at 80 ps is read back at its start: after 4.82 meetings per disc, its rms miss is 2.78 σ, its largest 11.9 σ, and one disc is still proven back at its start.
+
 Every disc still proven at the return holds its start inside its range: the engine proves that disc came back. Half the places are lost by about 2.4 meetings per disc on the way out. A disc's proof ends after 0 to 5 meetings of the round trip, 2 or 3 in the median. The discs no longer proven run on in binary64, and they miss by as much as the same gas run wholly in binary64: 1.86 × 10⁻¹¹ σ against 1.84 × 10⁻¹¹ σ for the turn at 20 ps.
 
 The miss grows by a factor e^(6.99 ± 0.32) = 1081 (784 to 1490) for each collision per disc, the slope of ln(rms) against the meetings in the binary64 reversals of the book's figure (12 turns, the 8 short of a hundredth of a diameter fitted). The estimate (2λ/σ)² = 770, ln 6.65, lies 1.05 standard errors below it. The estimate leaves out factors of order one (the relative speed √2 times the mean, the angle of impact, the spread of free paths). The miss reaches a diameter at 32.38/6.99 = 4.6 meetings per disc, and the gas turned at 80 ps, 4.82 meetings per disc, misses by 2.78 diameters.

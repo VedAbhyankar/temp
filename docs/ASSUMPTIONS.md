@@ -105,6 +105,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A2.18 | 2 | simulation | The third law: every interaction is a pair | - |
 | A2.19 | 2 | simulation | The third law may be turned off | - |
 | A2.20 | 2 | simulation | A frame that accelerates is read from the scene's own | - |
+| A2.21 | 2 | simulation | Inertia is the same in every direction | - |
 | A3.1 | 3 | engine | The dot product | T3.1 |
 | A3.2 | 3 | engine | Work is force dot displacement | T3.2 |
 | A3.3 | 3 | engine | Kinetic energy is half m v dot v | T3.3 |
@@ -116,6 +117,8 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A3.9 | 3 | simulation | Energy is read after each step, and nothing in a step uses it | S3.2 |
 | A3.10 | 3 | simulation | Work is counted stretch by stretch | S3.3 |
 | A3.11 | 3 | simulation | A velocity set by hand is no work | S3.4 |
+| A3.12 | 3 | engine | Heat warms a closed bath at its heat capacity | - |
+| A3.13 | 3 | simulation | A scene's dissipated heat warms its bath | - |
 | A4.1 | 4 | engine | Momentum is mass times velocity | T4.1 |
 | A4.2 | 4 | engine | An impulse is the change of momentum | T4.2 |
 | A4.3 | 4 | engine | An isolated system keeps its momentum | T4.3 |
@@ -159,6 +162,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A5.29 | 5 | engine | A long run is one nominal run in floats, its truncation estimated by halving the step | - |
 | A5.30 | 5 | simulation | A planet may turn, when the scene says so | - |
 | A5.31 | 5 | simulation | Halley's comet as Clairaut made it: one element chosen to meet the return before | - |
+| A5.32 | 5 | engine | A step turns the motion by strictly less than half the radius of its expansion in h | - |
 | A5.41 | 5 | engine | The tide is the difference of two pulls, its leading term bounded | - |
 | A5.42 | 5 | engine | The equilibrium tide: the sea stands level on the tidal potential at every moment | - |
 | A5.43 | 5 | engine | A pull is given by its G M where G M is what is measured | - |

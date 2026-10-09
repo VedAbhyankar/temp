@@ -78,3 +78,45 @@ branches is in `HANDOVER.md`, section 8.
     sandbox's shared parts) continue beside it. A later tier's task starts only when the earlier frontier has no
     task left to start.
 11. More diagrams means more relevant ones: 2D and 3D views of the system wherever they show something about it.
+
+## The owner's notes of 2026-10-09
+
+12. Show it geometrically wherever it can be shown: the Jacobian, the kick-drift-kick splitting K(½) D K(½) of the
+    leapfrog (a kick a vertical shear of phase space, a drift a horizontal one, each keeping area; their product
+    keeping it too, which is what a Jacobian determinant of 1 says), and every other piece of mathematics with a
+    picture. Drawn from the sandbox wherever it can be (a phase-space view of a run, a cell of starting states carried
+    by the map), with the engine extended where a small addition makes the picture possible. Where no picture
+    serves, a full derivation, every step written. Not miserly with the mathematics: in the text, or in an appendix
+    when it would break the line of the argument. Across the lessons, the guide and the book.
+13. Every simulation runs. Where a proof of a bound does not reach a case (the step bound of A5.32 on a hyperbola, a
+    near-radial fall), the run goes on, flagged as outside the proof, with the reason shown; a proof is extended to
+    the cases it can be extended to.
+14. Complex presets, fully accurate with the system's real responses: a mission end to end, from the launch at the
+    Earth's surface through the parking orbit, translunar injection, lunar orbit and the return to the Earth, in
+    whatever combination and length is chosen; Apollo 11 against its mission report by preference. Planned in
+    `docs/plans/mission.md` (the capabilities it needs: thrust with a burning mass, the atmosphere's drag, the
+    Earth's turning, the Sun and the Moon pulling, guidance), built stage by stage.
+15. No closing back-reference in any text, commit message or report: "and the explainer and lesson now say so", "and
+    this now does it", "noted so", "does it so". State the content itself ("the explainer gives 3.13σ, in tension").
+    A rule of `docs/STYLE.md`, checked by `tools/style.py scan`.
+16. A result that holds at a coarse step and changes at a finer one is a finding to explain; it decides nothing:
+    the finer, converged result decides, and the text says what the coarse run got wrong and why.
+17. Where a figure that matters historically, scientifically or mathematically has no printed uncertainty, it is
+    used, with caution, and the text says how and why (a stated maximum, the printed digits, the spread of sources);
+    the lack of a printed σ alone keeps no figure out.
+18. The numerical methods in full: an exposition with proofs, worked examples and diagrams for every method the
+    engine uses (each integrator, interval arithmetic and outward rounding, Richardson's estimate, the step bounds,
+    the solvers), at the level of the book's treatment of error propagation and dimensions; a chapter of its own if
+    the material warrants it; self-contained.
+19. Once the book has explained what a proven range and a validated calculation mean, the text speaks of results as
+    ordinary calculations; "proven" and its kin return only where the numerical side is itself the point.
+20. A result quoted without its proof (Bruns's theorem on the integrals of the three-body problem, and every such
+    "proof quote") gets the proof: an outline in place, or a full, cleaned-up modern proof in an appendix.
+21. At the end of the project (with the restructuring and the scene language): idealized mathematical objects placed
+    in a scene with ease (a curve given by a formula with its end points, a frictionless track, a massless string,
+    a point mass, an ideal pulley), as in school and college problems with their free-body diagrams, living in the
+    same space, laws and environment as every other body; and a way to assign properties, effects and values to
+    objects and to the environment while a scene runs, and to queue events before or during a run.
+22. A preset over two minutes is no fault in itself: when the raw computation is slow, it is profiled and fixed; when
+    the simulated span is long, it stands. The full test suite is never run by an agent: the owner runs it locally
+    on the branch named to him.

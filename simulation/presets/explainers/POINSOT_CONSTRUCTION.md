@@ -4,7 +4,7 @@ In 1834 Louis Poinsot read to the Académie des sciences a picture of a free bod
 
 ### The calculator's answer
 
-Three bodies of moments 1, 2 and 3 kg m², each with |L| = 1 kg m²/s. With no torque, L is fixed in space and the energy E is kept (A6.16). Seen from the body, L's tip lies on the sphere L₁² + L₂² + L₃² = 1 and on the ellipsoid L₁²/I₁ + L₂²/I₂ + L₃²/I₃ = 2E, so it runs along their meeting, a polhode. For L²/(2E) between I₁ and I₂ the polhode loops round axis 1; between I₂ and I₃, round axis 3; at I₂ exactly it is the separatrix, through the middle axis. The period of each loop is 4 K(k)/p (A6.20):
+Three bodies of moments 1, 2 and 3 kg m², with |L| = 1, 0.99945 and 1 kg m²/s: the middle body's start, L = (0.03, 0.999, 0) kg m²/s, sets its size at √(0.03² + 0.999²) = 0.99945. With no torque, L is fixed in space and the energy E is kept (A6.16). Seen from the body, L's tip lies on the sphere L₁² + L₂² + L₃² = |L|² and on the ellipsoid L₁²/I₁ + L₂²/I₂ + L₃²/I₃ = 2E, so it runs along their meeting, a polhode. For L²/(2E) between I₁ and I₂ the polhode loops round axis 1; between I₂ and I₃, round axis 3; at I₂ exactly it is the separatrix, through the middle axis. The period of each loop is 4 K(k)/p (A6.20):
 
 - near the least axis, ω = (0.95, 0, 0.104083) rad/s: T = 11.5608496 ± 3.9 × 10⁻⁸ s;
 - near the middle axis, ω = (0.03, 0.4995, 0) rad/s: T = 58.197261 ± 2 × 10⁻⁷ s;
@@ -14,7 +14,7 @@ Three bodies of moments 1, 2 and 3 kg m², each with |L| = 1 kg m²/s. With no t
 
 Three bodies in space, each stepped every 50 ms and sampled every 50 ms for 70 s, each checked after every step to keep its L and its energy (A6.21).
 
-At t = 70 s, each period read from the sign changes of ω₂ in the run: 11.5608498 ± 0.018 s, 58.1972608 ± 0.2 s and 19.4078239 ± 0.033 s, each beside the calculator's. The body near the greatest axis keeps L = (−5.3 × 10⁻¹⁰, 0.3, 0.953939201) kg m²/s against (0, 0.3, 0.953939201) at the start.
+At t = 70 s, each period read from the sign changes of ω₂ in the run: 11.5608498 ± 0.018 s, 58.1972608 ± 0.2 s and 19.4078238 ± 0.033 s, each beside the calculator's. The body near the middle axis keeps L = (0.030000004, 0.999, 3.2 × 10⁻⁹) kg m²/s against (0.03, 0.999, 0) at the start: its size stays 0.99945 to 4 × 10⁻⁹, the size its start gave it. The body near the greatest axis keeps L = (−9.2 × 10⁻¹⁰, 0.3, 0.953939202) kg m²/s against (0, 0.3, 0.953939201).
 
 ### What it shows
 
@@ -30,7 +30,7 @@ Move the middle body's start closer to its axis, ω₁ from 0.03 to 0.003 rad/s:
 def poinsot_construction(scene):
     scene.set_step_size(decimal("0.05", SECOND))
     moments = tuple(decimal(k, KILOGRAM_METRE_SQUARED) for k in ("1", "2", "3"))
-    starts = {...}  # three spins of |L| = 1 kg m^2/s, as listed above
+    starts = {...}  # the three spins listed above
     for name, (w1, w2, w3) in starts.items():
         scene.add_body_in_space(name, decimal("1", KILOGRAM), moments,
                                 _spin(Quantity(w1), Quantity(w2), Quantity(w3)),

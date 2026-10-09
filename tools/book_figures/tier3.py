@@ -265,3 +265,45 @@ def energy_drift():
     parts.append(label(frame.x(0.3), frame.y(-30), "the start, which every range holds",
                        ink="ink-2", size=10))  # fmt: skip
     return svg(680, 310, "Forward Euler's energy drift for a falling ball", "".join(parts))
+
+
+# --- Joule's paddle-wheel: the energy's path -----------------------------------------------------
+
+
+def joule_paddle():
+    """JOULES_PADDLE run to the floor: the weights' potential and kinetic energy, the heat the
+    paddles' drag has made, the start less the mechanical energy (A9.18), and on the right the
+    water's rise, that heat over the bath's capacity (A3.13), at 60 moments of the 26 s fall."""
+    from simulation import readings
+
+    scene = _run("JOULES_PADDLE")
+    history = readings.system_history(scene, nominal=True, most=60)
+    start = history[0]["mechanical"]["value"]
+    capacity = scene.heat_bath().value
+    rows = history
+    times = [row["time"] for row in rows]
+    potential = [row["potential"]["value"] - history[-1]["potential"]["value"] for row in rows]
+    heat = [start - row["mechanical"]["value"] for row in rows]
+    kinetic = [row["kinetic"]["value"] for row in rows]
+    frame = Frame(70, 26, 520, 240, (0, 27), (0, 450))
+    parts = [frame.axes(ticks(0, 27, 5, " s"), ticks(0, 450, 100), "time",
+                        "energy of one fall, J")]  # fmt: skip
+    marks = [line(frame, list(zip(times, potential)), "truth", 2.2),
+             line(frame, list(zip(times, heat)), "range", 2.8),
+             line(frame, list(zip(times, kinetic)), AMBER, 1.6, "5 4")]  # fmt: skip
+    parts.append(clipped(frame, "joule", "".join(marks)))
+    for joules in (0, 100, 200, 300, 400):  # the right-hand scale: the water's rise, mK
+        parts.append(label(frame.x(27) + 8, frame.y(joules) + 4,
+                           f"{nice(joules / capacity * 1000, 3)} mK", ink="range", size=10))  # fmt: skip
+    parts.append(label(frame.x(27) + 8, frame.y(450) - 8, "water's rise", ink="range", size=10))
+    end = heat[-1]
+    parts.append(label(frame.x(26.5), frame.y(end) - 10,
+                       f"{nice(end, 6)} J, {nice(end / capacity * 1000, 4)} mK", "end",
+                       ink="range", size=11, weight=600))  # fmt: skip
+    parts.append(legend(frame.x(6.5), frame.y(80), [
+        ("truth", "potential energy above the floor"),
+        ("range", "heat in the water, start less mechanical"),
+        (AMBER, "kinetic energy, 0.0495 J"),
+    ]))  # fmt: skip
+    return svg(680, 310, "Joule's paddle-wheel: one fall's energy goes to the water",
+               "".join(parts))  # fmt: skip

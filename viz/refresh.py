@@ -25,6 +25,41 @@ CALCULATOR_SAMPLES = 160
 STACK_AXES = 120  # the most moments at which the stacked view reads the other frame's axes
 
 
+NO_ERROR = "has no closed-form motion to measure an error from."
+
+
+def error_words(name, gap):
+    """(note, footnote) for the Error tab from readings.closed_form_gap: the note says why no
+    error is drawn; the footnote says why a drawn error stops. The cause is read from the
+    state (the gap), with the assumption id that holds it."""
+    kind, cause, ended = gap
+    when = "" if ended is None else f" at t = {ended:.4g} s"
+    if kind == "gravitation":
+        return (
+            f"{name} is pulled by the others' gravitation (A5.9), and {NO_ERROR} The Readings "
+            "give the system's momentum and energy, which are what is checked.",
+            None,
+        )
+    if kind == "charge":
+        return f"{name} is a charge, stepped by the Boris rule (A11.12), and {NO_ERROR}", None
+    if kind == "never":
+        return f"{name} {cause[1]} ({cause[0]}), and {NO_ERROR}", None
+    if kind == "ended":
+        return None, f"{name}'s closed form ended{when}: it {cause[1]} ({cause[0]})."
+    if kind == "anchor":
+        return (
+            f"{name} reached a spring's anchor{when}, where the line's law turns (A9.25), and "
+            "its closed form ended.",
+            f"{name}'s closed form ended{when}: it reached a spring's anchor (A9.25).",
+        )
+    if kind == "unstepped":
+        return f"{name} has not been stepped: its closed form begins at the first step (A9.25).", None
+    return (  # between: a new stretch begins at the next step
+        f"{name}'s closed form begins a new stretch at the next step (A9.25).",
+        f"A new stretch of {name}'s closed form begins at the next step (A9.25).",
+    )
+
+
 class Refresh:
     """The window's reading of the scene, and the drawing of it everywhere."""
 
@@ -65,6 +100,7 @@ class Refresh:
         self.assumptions_panel.mark_bent(universe)
         self._warn_laws(snapshot)
         self._flag_broken_laws(snapshot)
+        self._flag_untrusted_estimate(snapshot)
         self.watches_panel.refresh(watch_rows, snapshot["objects"], axes)
         self.readings_panel.refresh(snapshot)
         self._show_relative(snapshot)
@@ -521,17 +557,18 @@ class Refresh:
         if body is None:
             self.error_graph.show_state([], "", 0, ("x", "v"), now, horizon)
             return
-        if body["calculator_x"] is None:  # A5.9
-            note = (
-                f"{body['name']} is pulled by the others' gravitation, and has no closed-form "
-                "motion to measure an error from. The Readings give the system's momentum and "
-                "energy, which are what is checked."
-            )
-            self.error_graph.show_state([], body_label(body), 0, ("x", "v"), now, horizon, note)
-            return
+        gap = readings.closed_form_gap(self.scene, body["id"])
+        footnote = None
+        if gap is not None:
+            note, footnote = error_words(body["name"], gap)
+            if gap[2] is None:  # no stretch ended: nothing to draw
+                self.error_graph.show_state([], body_label(body), 0, ("x", "v"), now, horizon, note)
+                return
         if not self._due("_error_due"):
             return
         axis = self.graph_axis
         labels = ("x", "v") if self.scene.axes == 1 else (AXIS_NAMES[axis], f"v_{AXIS_NAMES[axis]}")
         history = self._read("_error_due", lambda: readings.error_history(self.scene, body["id"]))
-        self.error_graph.show_state(history, body_label(body), axis, labels, now, horizon)
+        self.error_graph.show_state(
+            history, body_label(body), axis, labels, now, horizon, footnote=footnote
+        )
