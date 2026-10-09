@@ -116,6 +116,7 @@ from simulation.engines import EnginesMixin
 from simulation.fluids import FluidsMixin
 from simulation.induction import InductionMixin
 from simulation.optics import OpticsMixin
+from simulation.phase_patch import PhasePatchMixin
 from simulation.prescribed import PrescribedMixin
 from simulation.wave_bench import WaveBenchMixin
 from simulation.fields_that_move import MovingFieldsMixin
@@ -556,6 +557,7 @@ class Scene(
     BrownianMixin,
     EinsteinMixin,
     GasesMixin,
+    PhasePatchMixin,
 ):
     """Bodies on a line, in a plane or in space, moved together on one clock."""
 

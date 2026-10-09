@@ -1,0 +1,102 @@
+"""A patch of starting states carried by each integrator's map (A5.44): its area at every
+stage, beside the step's determinant derived in docs/tier_notes/tier5.md, "Phase space: a
+step as a map of the plane"."""
+
+import math
+
+import pytest
+
+from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
+from engine.tier1_vectors.vector import Vector2
+from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+from engine.tier9_oscillation.units import CUBIC_STIFFNESS, STIFFNESS
+from simulation import phase_patch, readings
+from simulation.scene import Scene
+
+MOMENTUM = KILOGRAM * METRE_PER_SECOND
+
+
+def glider(method, steps=25, step="0.025"):
+    """1 kg on a 100 N/m spring of zero rest length to the origin, 0.1 m out at rest: w = 10
+    rad/s; the patch 0.04 m by 0.4 kg m/s, h = 0.025 s, h w = 0.25."""
+    scene = Scene(step_size=decimal("0.001", SECOND), axes=2)
+    scene.set_integrator("velocity verlet")
+    body = scene.add_body(
+        "Glider", x=Vector2(decimal("0.1", METRE), 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND), mass=decimal("1", KILOGRAM),
+    )  # fmt: skip
+    scene.add_spring("Spring", body.id, decimal("100", STIFFNESS),
+                     anchor=Vector2(0.0 * METRE, 0.0 * METRE), rest_length=0.0 * METRE)  # fmt: skip
+    scene.show_phase_patch(body.id, decimal("0.02", METRE), decimal("0.2", MOMENTUM),
+                           method=method, step=decimal(step, SECOND), steps=steps)  # fmt: skip
+    return scene, body
+
+
+def test_euler_grows_the_area_by_one_plus_h_squared_omega_squared_a_step():
+    found = readings.phase_patch(glider("explicit euler")[0])
+    assert found["linear"] and found["flags"] == []
+    assert found["per_step"] == pytest.approx(1.0625, rel=1e-15)
+    last = found["patches"][-1]
+    assert last["ratio"] == pytest.approx(1.0625**25, rel=1e-13)  # 4.5522
+    start, drift, kick, step = (s["area"] for s in found["stages"])
+    assert drift == pytest.approx(start, rel=1e-13) and kick == pytest.approx(start, rel=1e-13)
+    assert step == pytest.approx(1.0625 * start, rel=1e-13)
+
+
+@pytest.mark.parametrize("method", ["symplectic euler", "velocity verlet"])
+def test_every_shear_and_the_whole_step_keep_the_area(method):
+    found = readings.phase_patch(glider(method)[0])
+    start = found["patches"][0]["area"]
+    for stage in found["stages"]:
+        assert stage["area"] == pytest.approx(start, rel=1e-13)
+    assert found["patches"][-1]["ratio"] == pytest.approx(1.0, abs=1e-13)
+
+
+def test_rk4_shrinks_the_area_by_its_determinant():
+    found = readings.phase_patch(glider("rk4")[0])
+    theta = 0.25
+    assert found["per_step"] == pytest.approx(1 - theta**6 / 72 + theta**8 / 576, rel=1e-15)
+    assert 1.0 - found["patches"][-1]["ratio"] == pytest.approx(8.41054e-5, rel=1e-4)
+
+
+def test_the_leapfrog_is_the_worlds_velocity_verlet_and_keeps_the_modified_energy():
+    """K(1/2) D(1) K(1/2) gives x' = x + h v + h^2 a / 2 and v' = v + h (a + a') / 2, and keeps
+    p^2 / 2m + k x^2 (1 - (h w)^2 / 4) / 2 exactly."""
+    force = lambda x: -100.0 * x  # noqa: E731
+    x, p, h = 0.1, 0.3, 0.025
+    label, moved = phase_patch.stages("velocity verlet", [(x, p)], force, 1.0, h)[-1]
+    assert label == "half kick"
+    ((x1, p1),) = moved
+    a, a1 = force(x), force(x + h * p + 0.5 * h * h * force(x))
+    assert x1 == pytest.approx(x + h * p + 0.5 * h * h * a, rel=1e-15)
+    assert p1 == pytest.approx(p + 0.5 * h * (a + a1), rel=1e-15)
+    modified = lambda x, p: 0.5 * p * p + 50.0 * x * x * (1 - 0.0625 / 4)  # noqa: E731
+    assert modified(x1, p1) == pytest.approx(modified(x, p), rel=1e-14)
+
+
+def test_a_force_besides_the_springs_flags_the_patch_and_it_is_drawn_still():
+    scene, body = glider("velocity verlet")
+    scene.set_force(body.id, "push", Vector2(decimal("1", NEWTON), 0.0 * NEWTON))
+    found = readings.phase_patch(scene)
+    assert any("left out" in flag for flag in found["flags"])
+    assert len(found["patches"]) == 26
+
+
+def test_the_stages_shown_follow_the_scenes_clock():
+    scene, _ = glider("velocity verlet")
+    assert readings.phase_patch(scene)["now"] == 0
+    for _ in range(60):  # 0.06 s, past two steps of 0.025 s
+        scene.step()
+    assert readings.phase_patch(scene)["now"] == 2
+    scene.hide_phase_patch()
+    assert readings.phase_patch(scene) is None
+
+
+def test_a_cubic_spring_curves_the_edges_and_still_keeps_the_area_under_shears():
+    scene, body = glider("velocity verlet", steps=10)
+    scene.add_spring("Stiffening", body.id, decimal("1", STIFFNESS),
+                     anchor=Vector2(0.0 * METRE, 0.0 * METRE), cubic=decimal("20000", CUBIC_STIFFNESS))  # fmt: skip
+    found = readings.phase_patch(scene)
+    assert not found["linear"] and found["per_step"] is None
+    assert found["patches"][-1]["ratio"] == pytest.approx(1.0, abs=2e-3)
+    assert not math.isnan(found["patches"][-1]["area"])
