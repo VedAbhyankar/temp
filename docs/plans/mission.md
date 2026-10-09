@@ -3,8 +3,8 @@
 The owner's notes of 2026-10-09, item 14 (`docs/plans/owner_notes_2026-10-08.md`): a mission end to end, fully accurate
 with the system's real responses, from the launch at the Earth's surface through the parking orbit, translunar
 injection, lunar orbit and the return to the Earth, in whatever combination and length is chosen; Apollo 11 against
-its records by preference. Written on 2026-10-09 against `main` at a84fbafc (Tiers 0 to 13b in code, the Euler
-escape flag A5.32 recorded as merged on `wip/euler-escape-flag` and still outside `main`). The sections follow
+its records by preference. Written on 2026-10-09 against `main` at a84fbafc (Tiers 0 to 13b in code), and read again against `main` with the Euler
+escape flag A5.32 merged. The sections follow
 `docs/plans/tier13b.md`: the stages against what was measured, a register of measured data, the physics each stage
 needs and the tier that owns it, the numerical methods, the re-openings, the assumptions, the Scene and its views,
 the presets, the commits, risks and decisions. No code is written by this plan.
@@ -82,7 +82,7 @@ atmosphere, the Earth's turning, J2, N-body, patched conics and guidance).
 | N bodies | `scene.set_gravitation` (A5.8); `engine/tier5_gravitation/integrators.py` (`World`); `engine/tier5_gravitation/long_run.py` (`LongRun`, binary64 floats, A5.29) | Halley's comet among the planets, Neptune, the Trojans | geocentric bodies; a spacecraft among them |
 | An ephemeris | `simulation/datasets/horizons.py`; `simulation/datasets/files/horizons/` | DE441 barycentric states of the Sun and the planets, the Earth and the Moon as one barycentre (Horizons 3), for 1682 to 1850 | the Moon (301) and the Earth (399) apart, in 1969; the S-IVB (-399110) |
 | The gradient | `engine/tier5_gravitation/calculus.py`, `gradient`, `partial` (dual numbers) | ∇ of a scalar field | used on the oblate potential |
-| A step's turn | `engine/tier5_gravitation/integrators.py`, `pull_rate`, `unproven_orbit`, `TURN_LIMIT = 0.379` (A5.32), on `wip/euler-escape-flag` | bounds the step of a body about one point mass, flags an unbound or near-radial orbit | a reading for a thrusting body and for a pull that is no point mass |
+| A step's turn | `engine/tier5_gravitation/integrators.py`, `pull_rate`, `unproven_orbit`, `TURN_LIMIT = 0.379` (A5.32) | bounds the step of a body about one point mass, flags an unbound or near-radial orbit | a reading for a thrusting body and for a pull that is no point mass |
 | Higher-order steps | `engine/tier10_analytical/integrators.py`, `rk4`, `stormer_verlet`, `implicit_midpoint` | step a Lagrangian system | the mission's bodies, if Tier 10's RK4 is chosen (see the numerical methods) |
 | A shoot for one element | A5.31 (Halley's semi-major axis chosen to meet 1607, secant steps) | one unknown met by runs | aiming a burn at a target |
 | exp and log with proven ranges | `engine/tier9_oscillation/functions.py`; `engine/tier0_kinematics_scalar/rate_law.py`, `exp` | e^u and ln x as ranges | the barometric law and Tsiolkovsky's logarithm |
@@ -173,7 +173,7 @@ the run's number replaces it.
 5. The entry speed against the speed of escape. At 400 000 ft above the equatorial radius, r = 6 500.06 km, escape
    needs √(2 G M/r) = 11 074.5 m/s. Columbia entered at 11 032.1 m/s, 42 m/s under it: a body falling from the
    Moon's distance arrives with almost the energy of a body falling from infinity. Its specific energy,
-   v²/2 − G M/r = −0.4695 MJ/kg, is that of an ellipse with an apogee near 849 000 km about a lone Earth; the
+   v²/2 − G M/r = −0.4690 MJ/kg, is that of an ellipse with a major axis of 849 900 km and an apogee near 843 400 km about a lone Earth; the
    transearth path took its energy from the Moon's pull during the 59.6 h coast, and the run shows the energy's
    change as the Moon's work.
 6. Eagle's descent orbit as half a Hohmann transfer. A body at 56.4 nmi above a point-mass Moon of radius 1 737.4 km,
@@ -450,7 +450,7 @@ Each its own commit, prefixed with the reopened tier, logged in that tier's note
 
 ## Assumptions to register
 
-Ids are provisional, the next free in each tier (A2.20, A3.11, A4.12, A5.43 and A6.21 are the last used on `main`).
+Ids are provisional, the next free in each tier (A2.21, A3.13, A4.12, A5.43 and A6.21 are the last used on `main` at the review of 2026-10-09).
 
 | Id | Statement | Enforced at | Test |
 |---|---|---|---|

@@ -4,7 +4,7 @@ Each Assumption holds its id, a title, its statement, the code that enforces it 
 names) and the tests that check it. A5.1 is the spec's foundational A5, which first holds
 here. The assumptions of Tiers 0 to 4 still hold. A5.11 to A5.13 describe the environment
 and its fields, A5.18 to A5.20 the dual-number calculus and the plane, A5.21 the planet's
-surface, and A5.23 to A5.25 the World's declared error.
+surface, A5.23 to A5.25 the World's declared error, and A5.32 the step's turn.
 """
 
 from engine.tier0_kinematics_scalar.assumptions import Assumption
@@ -39,11 +39,21 @@ ASSUMPTIONS = (
         "G is a measured constant",
         "Newton's constant is CODATA 2018's 6.67430e-11 m^3 kg^-1 s^-2, its range three of "
         "CODATA's standard uncertainties, the convention for a measurement (A0.40), and so for "
-        "the planets' G M; the range is carried into every gravitational force and energy.",
-        ["engine.tier5_gravitation.units"],
+        "the planets' G M; the range is carried into every gravitational force and energy. "
+        "It is the same at every moment. A scene's universe may bend that (A0.43): G is then "
+        "G0 exp(λ t), λ = Ġ / G within -1 and 1 per second, taken at each step's middle; a "
+        "planet's measured G M and a catalogue system's refuse the bend.",
+        [
+            "engine.tier5_gravitation.units",
+            "engine.tier5_gravitation.fields.checked_rate",
+            "engine.tier5_gravitation.fields.Gravitation.at",
+        ],
         [
             f"{_TESTS}test_gravitation_is_g_m1_m2_over_r_squared_equal_and_opposite_along_the_line"
-            "_between"
+            "_between",
+            "tests/test_universes_batch2.py::test_a_growing_g_shrinks_an_orbit_as_1_over_g_keeping"
+            "_angular_momentum_not_energy",
+            "tests/test_universes_batch2.py::test_g_bends_only_within_its_range_and_refuses_a_planet",
         ],
     ),
     Assumption(
@@ -102,17 +112,52 @@ ASSUMPTIONS = (
         "any step size given time. On an ellipse of eccentricity 0.8 at 200 steps a period "
         "(0.47 rad a step at periapsis) it is 91 m from the truth with a range of 74 m after "
         "183 steps; on the 10 m circle at 50 steps a period (0.13 rad a step) it is 35 m from "
-        "the truth on y with a range of 33 m at the start of the ninth period. "
-        "Beside it the World declares how far the run its inputs' true values make can be "
-        "from its own, proven (A5.23 to A5.25).",
+        "the truth on y with a range of 33 m at the start of the ninth period. The World "
+        "checks the premise the estimate rests on: a fourth run, at an eighth of the step, "
+        "takes the table to its third column, whose difference from the second estimates the "
+        "remainder the margin is to cover. Once that remainder passes half the margin on any "
+        "body's place or velocity, the World says its ranges are no longer trustworthy from "
+        "that step until the estimate starts again, and the sandbox flags A5.6 at that "
+        "moment. The check is an estimate too: it rose before each escape above, on the "
+        "velocity, whose range escapes first (at step 40 of the circle's 402, 189 before the "
+        "velocity's miss at 226 on e = 0.8 at 300 steps, 585 before 698 on e = 0.9 at 1000 "
+        "steps); it stays down on the circle at 100 steps under each integrator and on e = "
+        "0.5 at 400 under symplectic Euler and Verlet; it rises on forward-Euler runs whose "
+        "range holds (e = 0.5 at 400 steps at step 372, the circle at 200 steps at 389, the "
+        "satellite of SATELLITE_EULER at 8820 s); and a limit of a half covers the third "
+        "column falling short by a factor of 2, where the escapes reach 2.07. It is blind where "
+        "all four runs fail in one step, as on a close pass; the step's turn flags those steps "
+        "(A5.32). Beside it the "
+        "World declares how far the run its inputs' true values "
+        "make can be from its own, proven (A5.23 to A5.25).",
         [
             f"{_WORLD}._proven_truncation",
             f"{_WORLD}._estimated_step",
             f"{_WORLD}._declared",
+            f"{_WORLD}._remainder_share",
+            f"{_WORLD}.step",
             f"{_WORLD}.restart",
             f"{_WORLD}.applied_accelerations",
+            "simulation.scene.Scene.estimate_trust",
+            "simulation.scene.Scene.step",
+            "simulation.readings.world_estimate",
         ],
         [
+            f"{_ERROR}test_the_flag_rises_on_forward_eulers_escapes_before_the_range_misses",
+            f"{_ERROR}test_the_flag_stays_down_on_the_circle_where_the_range_holds",
+            f"{_ERROR}test_the_flag_stays_down_on_the_ellipse_of_eccentricity_half_where_the"
+            "_range_holds",
+            f"{_ERROR}test_the_flag_rises_falsely_on_two_forward_euler_runs_whose_range_holds",
+            f"{_ERROR}test_a_restart_trusts_the_estimate_again_and_a_uniform_field_needs_no"
+            "_trust",
+            "tests/test_simulation_gravitation.py::test_the_worlds_estimate_is_read_trusted"
+            "_until_the_step_its_premise_fails",
+            "tests/test_viz_momentum_and_gravitation.py::test_the_assumptions_panel_flags_the"
+            "_step_from_which_the_worlds_estimate_is_untrusted",
+            "tests/test_simulation_gravitation.py::test_the_laws_table_says_from_when_its_verdicts"
+            "_rest_on_untrusted_ranges",
+            "tests/test_viz_momentum_and_gravitation.py::test_the_laws_table_reads_its_verdicts"
+            "_on_untrusted_ranges_from_the_step_the_check_rose",
             f"{_TESTS}test_every_step_encloses_the_true_circular_orbit",
             f"{_TESTS}test_explicit_eulers_declared_error_grows_until_it_cannot_say_where_the"
             "_body_is",
@@ -402,6 +447,57 @@ ASSUMPTIONS = (
             "tests/test_tier5_long_run.py::test_a_long_run_refuses_what_a5_29_rules_out",
             "tests/test_tier5_predictions.py::test_the_float_run_lies_inside_the_worlds_range_on"
             "_the_mercury_window",
+        ],
+    ),
+    Assumption(
+        "A5.32",
+        "A step turns the motion by strictly less than half the radius of its expansion in h",
+        "The error's expansion in powers of the step, which Richardson's table rests on (A5.6), "
+        "is assumed to converge as the motion's Taylor series in time does, out to the radius "
+        "rho: the distance to the nearest critical value of Kepler's equation, where a body "
+        "meets the mass that pulls it. Proven: on every ellipse of eccentricity 0 to 1 and at "
+        "every place, less near-radial orbits (e > 1 - 1e-8) within E = 0.001 of their "
+        "collision, kappa rho >= 0.7591, kappa the pull rate, the larger of sqrt(|J|_F / 2) and "
+        "|J v| / |a|, J the slopes of the accelerations: tools/turn_radius.py covers the domain "
+        "with 70 795 boxes in outward-rounded interval arithmetic, each clearing 0.7591 (the "
+        "infimum is 0.75913). Within half of rho each power's term is bounded by half the "
+        "bound of the one before. The World reads the step's turn h kappa at the start of every "
+        "step and allows it only strictly under 0.379, 0.00055 under half the proven bound "
+        "(0.37955), so h < rho / 2 strictly; it flags an unbound orbit and a near-radial one "
+        "within E = 0.002 of its collision (e > 1 - 2e-8), which the proof does not cover. "
+        "From the first step either fails it says its ranges are no longer trustworthy, as "
+        "A5.6's remainder check does; each step carries its own flag, and the Laws table reads "
+        "its verdicts on untrusted ranges from that step. It rises at the first step of the "
+        "close passes the remainder check misses: Verlet on e = 0.95 at 200 steps a period "
+        "(turn 3.92, 2.9 radii) and on e = 0.9 at 50 (5.48), forward Euler on e = 0.95 at 100 "
+        "(7.85). The bound is proven for one body about one point mass held still; a body "
+        "pulled by other bodies of the World is read by the assumption that the nearest mass "
+        "sets the radius, and a pull that does not come from a point mass (a constant force, "
+        "another exponent, another metric) by the same rate without a derived radius.",
+        [
+            "engine.tier5_gravitation.integrators.pull_rate",
+            "engine.tier5_gravitation.integrators.unproven_orbit",
+            f"{_WORLD}._estimated_step",
+            f"{_WORLD}.step",
+            f"{_WORLD}.restart",
+            "simulation.scene.Scene.estimate_trust",
+            "simulation.readings.world_estimate",
+            "simulation.readings._untrusted_ranges",
+        ],
+        [
+            f"{_ERROR}test_the_pull_rate_reads_the_frequency_and_the_crossing_rate_of_one"
+            "_point_mass",
+            f"{_ERROR}test_the_turn_flags_the_close_passes_the_remainder_does_not_see",
+            f"{_ERROR}test_each_step_whose_turn_passes_the_limit_carries_its_own_flag",
+            "tests/test_simulation_gravitation.py::test_a_close_pass_under_verlet_flags_its_first"
+            "_step_by_the_turn_in_the_laws_table",
+            f"{_ERROR}test_the_flag_rises_at_or_before_every_miss_on_the_ellipses",
+            f"{_ERROR}test_the_turn_bound_is_proven_on_every_served_ellipse_and_the_limit_sits"
+            "_under_half_of_it",
+            f"{_ERROR}test_the_box_bound_lies_under_every_place_of_its_box",
+            f"{_ERROR}test_a_step_is_flagged_at_the_limit_itself",
+            f"{_ERROR}test_an_orbit_outside_the_proof_is_flagged_from_its_first_step_and_runs_on",
+            f"{_ERROR}test_a_near_radial_orbit_near_its_collision_is_flagged",
         ],
     ),
     Assumption(

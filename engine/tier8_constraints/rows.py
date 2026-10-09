@@ -25,17 +25,19 @@ class Row(Point):
     (A8.7); place: where a joint's row acts; friction: a friction row's coefficients;
     wide: a joint row's direction, lever arms and K over its bodies' ranges; span: a
     distance joint's or a rope's length between its anchors, None for a pin's rows (A8.8).
+    spread: a contact normal row's rate's range from its bodies' declared velocities (A8.6).
     """
 
     __slots__ = (
         "kind", "key", "partner", "mu", "state", "persistent", "bias", "place", "start",
-        "friction", "wide", "span",
+        "friction", "wide", "span", "spread",
     )  # fmt: skip
 
     def __init__(self, kind, a, b):
         self.kind, self.a, self.b = kind, a, b
         self.manifold = self.index = self.partner = self.mu = self.state = self.place = None
         self.friction = self.wide = self.span = None
+        self.spread = 0.0  # m/s: a normal row's rate's declared range (A8.6)
         self.key, self.persistent, self.bias, self.start = None, False, None, None
         self.e = None
         self.within = OURS  # A7.6: our universe's range for e, unless a contact sets it

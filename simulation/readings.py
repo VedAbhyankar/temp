@@ -58,6 +58,7 @@ from engine.tier12_thermodynamics.statistical_assumptions import (
     ASSUMPTIONS as TIER12_STATISTICAL_ENGINE,
 )
 from engine.tier11c_fields_that_move.assumptions import ASSUMPTIONS as TIER11C_ENGINE
+from simulation import oscillator
 from simulation.gas_assumptions import TIER12_GAS_ASSUMPTIONS as TIER12_GAS_SIMULATION
 from simulation import prescribed
 from simulation.assumptions import ASSUMPTIONS as TIER0_SIMULATION
@@ -349,6 +350,7 @@ def snapshot(scene):
         "frame": frame(scene),  # A2.20
         "fictitious_forces": scene.fictitious_forces,  # A2.20
         "law_warnings": law_warnings(scene),
+        "world_estimate": world_estimate(scene),  # A5.6
         "universe": {row["id"]: row["value"] for row in universe(scene) if row["bent"]},
         "time": figure(scene.time),
         "step_size": figure(scene.step_size),
@@ -749,6 +751,39 @@ def _has_closed_form(scene, object_id):
     return bool(scene._oscillation.past.get(object_id))  # A9.25: a stretch that ended
 
 
+def closed_form_gap(scene, object_id):
+    """Why the body has no closed form now: None while it has one, else (kind, detail, ended):
+
+    - "gravitation": a force that depends on where the bodies are (A5.9);
+    - "charge": stepped by Boris (A11.12);
+    - "never": a held body that cannot have a form; detail is (assumption id, cause), from
+      oscillator.why_no_form (A2.2, A9.1, A9.12, A9.24, A9.25);
+    - "ended": a held body whose form cannot continue; detail is the same pair, `ended` the
+      time the last stretch ended in seconds;
+    - "anchor": a held body that reached a spring's anchor, where the line's law turns (A9.25);
+    - "between": a held body that can have a form, whose next stretch begins at the next step
+      (a force changed, a meeting, a hand edit; A9.25); `ended` is the last stretch's end, if any;
+    - "unstepped": a held body that can have a form, before its first step (A9.25).
+    `ended` is None where no stretch ended."""
+    if scene.reading(object_id).calculator_x is not None:
+        return None
+    component = scene._oscillation
+    if not component.holds(object_id):
+        if scene._charges.holds(object_id):  # A11.12
+            return "charge", None, None
+        return "gravitation", None, None  # A5.9
+    stretches = component.past.get(object_id)
+    ended = stretches[-1][1].value if stretches else None
+    cause = oscillator.why_no_form(scene, component, scene._objects[object_id])
+    if cause is not None:
+        return ("ended" if stretches else "never"), cause, ended
+    if component.calculators:  # others have a form; this body's was ended by an anchor
+        return "anchor", None, ended
+    if component.reached is None and not stretches:
+        return "unstepped", None, None
+    return "between", None, ended
+
+
 def calculator_samples(scene, object_id, count=200):
     """The calculator's (t, x, v) for a body at `count` evenly spaced moments
     from its first recorded moment to now, as plain numbers for a graph: each
@@ -994,18 +1029,18 @@ def system_energy(scene, nominal=False):
     return figure(energy_now)
 
 
-def _system_energies(scene, masses, positions, velocities):
+def _system_energies(scene, masses, positions, velocities, at=None):
     """Kinetic, potential (None where no field acts) and mechanical energy of the
     bodies with a mass together: their kinetic energy and the potential energy of
     every acting field of the environment, each counting its members, by the
-    scene's metric (A5.10, A5.15)."""
+    scene's metric (A5.10, A5.15); `at`, the moment whose laws apply (A5.2), now if None."""
     kinetic = None
     for mass, v in zip(masses, velocities):
         k = energies.kinetic(mass, v, scene.rule("A2.2"), scene.norm)  # A2.2, A1.26, as bent
         kinetic = k if kinetic is None else kinetic + k
     if not (scene.acting_fields() or scene.springs() or scene.contact_springs() or scene.charges()):
         return kinetic, None, kinetic  # A9.18, A11.3: springs and charges hold energy too
-    potential = scene.potential_energy(masses, positions)
+    potential = scene.potential_energy(masses, positions, at)
     return kinetic, potential, kinetic + potential
 
 
@@ -1103,9 +1138,11 @@ def system(scene):
             for when, omega in (("", obj.particle.omega), ("_start", start_omega[obj.id])):
                 k = inertia * omega * omega * 0.5
                 spinning[when] = k if spinning[when] is None else spinning[when] + k
+    began = since["time"] if since else 0.0 * SECOND  # A5.2: the start's G, where it changes
     for when, xs, vs in (("", now_x, now_v), ("_start", start_x, start_v)):
+        at = began if when else None
         try:
-            kinetic, potential, mechanical = _system_energies(scene, masses, xs, vs)
+            kinetic, potential, mechanical = _system_energies(scene, masses, xs, vs, at)
             if spinning[when] is not None:
                 kinetic, mechanical = kinetic + spinning[when], mechanical + spinning[when]
             decided[when] = mechanical
@@ -1120,7 +1157,7 @@ def system(scene):
             else:
                 found["mechanical_start"] = None
         _, _, nominal = _system_energies(
-            scene, masses, [x.nominal() for x in xs], [v.nominal() for v in vs]
+            scene, masses, [x.nominal() for x in xs], [v.nominal() for v in vs], at
         )
         if spinning[when] is not None:
             nominal = nominal + Quantity(spinning[when].value, spinning[when].dimension)
@@ -1359,12 +1396,15 @@ def laws(scene):
     "changes, as the environment allows", or, where a
     promised law is broken, "BROKEN": a flag that the simulation and the
     environment disagree, the integrator's error or a mistake. "bent": the ids of
-    the assumptions the scene's universe bends that withdraw the law (A0.43)."""
+    the assumptions the scene's universe bends that withdraw the law (A0.43).
+    "untrusted": None, or from when the ranges the verdict is read from rest on an
+    estimate whose check rose, and which (A5.6, A5.32)."""
     systems = scene.lagrangian_component().law_rows()  # A10.18: the systems' own laws
     system_now = system(scene)
     if system_now is None:
         return systems
     promised, bent = scene.laws(), scene.law_bends()
+    untrusted = _untrusted_ranges(scene)
     observed = {
         "energy": system_now["energy_kept"],
         "momentum": system_now["momentum_kept"],
@@ -1392,9 +1432,21 @@ def laws(scene):
                 "broken_at": broken_at,
                 "verdict": verdict,
                 "bent": bent.get(law, []),
+                "untrusted": untrusted,
             }
         )
     return rows + systems
+
+
+def _untrusted_ranges(scene):
+    """A5.6, A5.32: None while the World's ranges, which every law's verdict is read from,
+    rest on a trusted estimate (or a proven one); else {"at": the moment its check rose, a
+    figure or None, "ids": the assumptions whose check rose, "step": the World's step}."""
+    found = world_estimate(scene)
+    if found is None or found["trusted"]:
+        return None
+    ids = ["A5.6", "A5.32"] if found["left_by"] == "turn" else ["A5.6"]  # A5.32: the turn rose
+    return {"at": found["left_at"], "ids": ids, "step": found["left_step"]}
 
 
 def universe(scene):
@@ -1433,6 +1485,51 @@ def law_warnings(scene):
                  "promised": expected}
             )  # fmt: skip
     return rows
+
+
+def world_estimate(scene):
+    """A5.6, A5.32: whether the World's estimated truncation still holds its premise, or None
+    where the World estimates none. {"share", "worst", "limit", "turn", "worst_turn",
+    "turn_limit", "turn_passed", "steps_past_turn", "unproven", "left_by", "steps_since", "left_step",
+    "left_at" (a figure or None), "trusted", "text"}: the third column's remainder over the
+    margin meant to cover it, and the step's turn, now and at their largest, against their
+    limits, with the latest step's own flag and the count of steps past the turn's limit;
+    from the step either
+    first passed its limit the ranges are no longer trustworthy, and stay so until the
+    estimate starts again. The remainder's reading is itself an estimate."""
+    found = scene.estimate_trust()
+    if found is None:
+        return None
+    left = found["left_at"]
+    trusted = found["left_step"] is None
+    if trusted:
+        text = (
+            f"the estimate holds its premise: the remainder is {found['share']:.3g} of the "
+            f"margin (largest {found['worst']:.3g}, limit {found['limit']:g}), the step's turn "
+            f"{found['turn']:.3g} (largest {found['worst_turn']:.3g}, limit "
+            f"{found['turn_limit']:g})"
+        )
+    elif found["left_by"] == "turn":  # A5.32: the step reached past the expansion's radius
+        when = f"t = {left.value:.6g} s, " if left is not None else ""
+        text = (
+            f"the ranges are no longer trustworthy from {when}step {found['left_step']} of the "
+            f"estimate on: the step's turn h kappa reached {found['turn_limit']:g} (largest "
+            f"{found['worst_turn']:.3g}, now {found['turn']:.3g}; {found['steps_past_turn']} "
+            "steps flagged), or its orbit left those the turn's bound is proven on; the step "
+            "reaches past half the time within which the error's expansion in powers of the "
+            "step converges, or no bound says it does not"
+        )
+        if found["unproven"]:  # A5.32: the orbit lies outside the proof
+            text += f" (now {found['unproven']})"
+    else:
+        when = f"t = {left.value:.6g} s, " if left is not None else ""
+        text = (
+            f"the ranges are no longer trustworthy from {when}step {found['left_step']} of the "
+            f"estimate on: its remainder passed {found['limit']:g} of the margin (largest "
+            f"{found['worst']:.3g}, now {found['share']:.3g}); the run has left the region "
+            "where the error's expansion in powers of the step holds"
+        )
+    return found | {"left_at": _figure_or_none(left), "trusted": trusted, "text": text}
 
 
 def environment(scene):

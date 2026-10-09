@@ -68,6 +68,13 @@ the contact's push then cancel inside the integrator, and the boxes do not fall 
 of the next solve the force already applied is taken out of the velocities and put back as the warm start along this
 step's rows, so that the solve sees each impulse once.
 
+Only a contact that persists carries anything. A contact that begins within the step is an impact: its impulse,
+(1 + e) m u for a ball on a floor, restitution included, turns the closing speed around inside that step, and the next
+step needs none of it. A point that persists but separates needs no push either, and starts from none (A8.6). It
+separates when its rate u₀, once the last step's force is taken out, exceeds the range its bodies' declared velocities
+give the rate, |n_x| r(v_x) + |n_y| r(v_y) + |r × n| r(ω) for each body. A resting point's u₀ is a few 1e-10 m/s
+either way, what the passes left undone, and lies within that range from the third step on; its sign means nothing.
+
 Bodies placed touching and at rest begin in contact: their contact began before the first step (A8.6). A contact that
 persists is kept across a gap of up to the slop, 1e-5 m, so that a block sliding along a face is not dropped when
 rounding lifts it 1e-17 m off the face; the gap is held as it is (the re-opening of Tier 7's narrow phase, A8.6).
@@ -546,6 +553,72 @@ for a ladder whose foot keeps to the floor and top to the wall, within the step'
 micrometres down, and the declared ranges double every few steps until the step refuses near 0.035 s with thirty passes,
 0.017 s with ten. A bound on the whole island, the plan's question 5, is what a tall stack needs.
 
+## Leonardo's quarter
+
+About 1497, in Forster II 124v, Leonardo drew a block marked "4" drawn along a level plane by a string marked "1" and
+wrote that "for every sliding weight the quarter part of its gravity is that which gives effort to its movement". He
+stated or used the quarter at least sixteen times between 1500 and 1515, with two further rules: the friction doubles
+when the weight doubles, and it does not change with the breadth or length of the contact (Hutchings 2016, sections 4
+and 6). His notebooks give no reading, no material and no uncertainty, and the quarter enters the data as a statement
+(`FRICTION`, "Leonardo c. 1497-1515").
+
+The test is a rebuilt table. Pitenis, Dowson and Sawyer (2014) made Leonardo's apparatus in wood: a maple deck, a
+pulley on hidden bearings, a rope through each block's centre of mass to within 1°, and ebony masses, each within
+100 mg, added to a hanger until the block slipped. The ratio of hanging mass to block mass at the slip is μ_s, since the
+hanger at rest pulls with its weight, T = m g, and the block holds while m g < μ_s M g. Their means, each over the last
+ten readings with its standard deviation, are rows of `FRICTION` with that σ; their slopes from doubled loads carry
+a ± printed without its kind, taken as standard.
+
+Set beside the quarter, clean sanded padauk at 0.72 ± 0.04 disagrees by 11.75σ, the same face on end at 0.68 ± 0.04 by
+10.75σ, the clean machined face at 0.43 ± 0.03 by 6.00σ; sawdust between the faces, 0.35 ± 0.03, is in tension at 3.33σ.
+Rough bubinga smeared by hand, 0.25 ± 0.03, agrees at 0σ, and its slopes with the load doubled, 0.28 ± 0.01 and 0.26 ±
+0.01, agree at 3.00σ and 1.00σ; the first is 3 exactly, at the edge, a verdict no run or rounding moves (the quarter is
+exact, both figures are the data's, and the outward-rounded ratio spans 3) but one a smaller σ would turn to tension.
+Maple greased with tallow, a span of 0.18 to 0.24 read as a bound, agrees at 2.31σ. The quarter is no constant of wood:
+it is the friction of wood greased or soiled, the state of the axles and bearings Leonardo studied beside his blocks,
+and Hutchings reads it so. The other two rules hold in every row: the doubled load doubled the hanging mass, and the
+padauk's 420 and 150 cm² faces differ by 0.7σ.
+
+[Leonardo's quarter, on his table](preset:LEONARDOS_QUARTER) runs the rule. Three 2.075 kg blocks (Pitenis's sullied
+bubinga) on a table with the quarter for both coefficients, each pulled by a hanger's weight m |g|: 0.50 kg holds the
+flat block (friction 4.910 N under a ceiling of 5.094 N), 0.60 kg drags it at 0.38453 m/s², and 0.60 kg drags the
+block on end at the same 0.38453 m/s², to six digits. The pull is a stand-in for the string: a pulley is not a joint of
+the engine yet. It is exact while the block holds; sliding, the string and hanger share the acceleration, a = (m − μ M)
+g / (M + m) = 0.2983 m/s², and the constant pull overstates the tension by m a. The quarter printed as one figure
+enters as 0.25 ± 0.005, so the sliding acceleration carries ± 0.049 m/s², and the run stops at 0.6 s, before the
+ranges grow past what the solve settles.
+
+## Euler's slowly tilted plane
+
+Euler's memoir of 1748 ("Sur le frottement des corps solides", E143) argued from a plane tilted slowly under a block.
+At the angle of slip, tan α_s = μ_s, the plane stops holding it. Were sliding friction equal to the friction at rest,
+the block would leave with no net push along the plane, a = g (sin α_s − μ_s cos α_s) = 0, and creep. A block does not
+leave a plane so: it breaks loose and runs. Euler concluded that μ_k < μ_s, and proposed reading μ_k from the time t a
+block takes to run a length s from rest:
+
+a = g (sin α − μ_k cos α),   s = a t² / 2,   so   μ_k = tan α − 2 s / (g t² cos α).
+
+[Euler's slowly tilted plane](preset:EULERS_SLOWLY_TILTED_PLANE) sets two 1 kg steel blocks at rest on planes at 37°,
+past atan 0.74 = 36.50° and past 36.69°, the top of 0.74 as printed. The slow tilt is a stand-in, since a turning
+static body is not yet a capability: a slow tilt leaves the block at rest at the first angle past slip, where the run
+starts. With the handbook's μ_k = 0.57 the block runs at 1.43957 m/s², 0.582380 ± 0.035 m in 0.9 s, and Euler's
+formula gives back μ_k = 0.570204 ± 0.011. With μ_k = μ_s = 0.74 it creeps at 0.106301 m/s², 4.3 cm in the same time;
+closer to the angle of slip it would creep slower still. Both planes press their blocks with N = 7.84278 N, and the
+friction is 4.47038 N against 5.80365 N, drawn as red arrows beside the blue normal forces. The handbook prints no
+uncertainty, so the evidence row (one coefficient, 0.74, beside the sliding 0.57) is undecided in σ; the memoir's own
+pages are unread (`docs/sources/TO_READ.md`).
+
+## Contact and friction history, left
+
+- `AMONTONS_STRING_AND_WEIGHT` needs a string over a pulley as a joint, so that the hanger and the block share the
+  sliding acceleration.
+- `COULOMBS_REPOSE` needs a static coefficient that grows with the time at rest (a Tier 8 re-opening of A8.3), and
+  Coulomb's woods read in his memoir.
+- `BOWDEN_AND_TABOR_ASPERITIES` needs a contact of many asperities with a real area of contact and a shear strength,
+  which the engine's points do not carry.
+- `ICE_SPHERES_AND_SATURNS_RINGS` needs a restitution that falls with the speed of impact (a Tier 7 re-opening of A7.6).
+- `DESCARTES_RULES_OF_IMPACT` needs Descartes's collision rules as a `scene.bend` of Tier 4's law of impact.
+
 ## Alternate universes
 
 A scene may bend A8.3, Coulomb's rule for the coefficients, with `scene.bend("A8.3", rule)` (A0.43,
@@ -571,7 +644,7 @@ atan μ_s rest, above it a slide at an acceleration of at least zero.
 | A8.3 | Coefficients are plain numbers, at least zero, μ_k ≤ μ_s; a scene may bend it (A0.43): friction that pushes, or static below kinetic | `friction.checked_friction`, `constraint._update` |
 | A8.4 | A constraint is kept on velocities, by an impulse along Jᵀ | `constraint.solve` |
 | A8.5 | An ideal joint does no work: its power agrees with zero within \|λ\| \|r\| | `joints.DistanceJoint.power` |
-| A8.6 | A persistent contact starts from its last impulse; bodies placed touching at rest begin in contact; a persistent pair is kept across a gap within the slop | `contact.ContactConstraint`, `simulation.constraints.capture`, `narrow.contact` |
+| A8.6 | A persistent contact starts from its last impulse; an impact's impulse is carried neither as a warm start nor as a force, and a separating point starts from none; bodies placed touching at rest begin in contact; a persistent pair is kept across a gap within the slop | `contact.ContactConstraint.warm`, `contact.ContactConstraint.impulses`, `simulation.constraints._carry`, `simulation.constraints.capture`, `narrow.contact` |
 | A8.7 | A position correction moves places along M⁻¹ Jᵀ, the distance and energy declared | `correction.project` |
 | A8.8 | A solve's ranges are estimated: carried, undone, spread, each row's turn within the step at its mean pull, coefficients | `declared.estimated`, `declared._with_turn`, `within.turned_coefficients` |
 | A8.10 | A constraint's force is its impulse over the step; it is known to what the passes left undone | `constraint.Constraint.force`, `simulation.constraints._carry` |
@@ -595,6 +668,28 @@ atan μ_s rest, above it a slide at an acceleration of at least zero.
 | On 40° steel it slides at 0.404872 m/s after 0.2 s, the law's 0.404874 m/s | `tests/test_tier8_constraints.py`, BLOCK_SLIDES_DOWN_A_SLOPE |
 | The period at 90°, 2.36661 s, and the small-angle bounds at 5° | `tests/test_tier8_constraints.py` |
 | A pin, a rope, a rim anchor, a rod per axis and a sliding block each held within their ranges at every step against the true motion | `tests/test_tier8_turn_within.py` |
+
+## Re-openings
+
+1. An impact is never carried (2026-10-09, A8.6). With warm starting on, every bounce went wrong on the step after it.
+   A 0.5 kg disc dropped from 1 m onto a floor at e = 1, at dt = 0.2 ms, leaves the floor at 4.43285 m/s in the step
+   ending at 0.4514 s, and stood at 13.30 m/s a step later; at e = 1.2 the speed went from 5.32 to 15.07 m/s, at
+   e = 0.8 from 3.55 to 11.52 m/s. The contact began within the bounce's step, and its impulse, (1 + e) m u =
+   4.43 N s at e = 1, was carried into the next step as a force, P / dt = 22 200 N (A8.10), and as a warm start. The
+   disc had left the floor's margin, so no solve of the next step took that force out, and it added P / m = 8.87 m/s
+   in 0.2 ms. The calculator's cross-check refused at 0.4518 s (15.07 against 24.82 m/s at e = 1.2); A8.6's check
+   did not, since it asked only whether the pair had touched the step before. The check now stands on the line of
+   the warm start, `ContactConstraint.warm`: a point that is fresh or separating (u₀ > 0) starts from none, and
+   `ContactConstraint.impulses` and `_carry` keep the impulses and forces of persisting rows alone. Warm started, the
+   disc now rises at 4.43088 m/s at 0.4516 s and 4.39749 m/s at 0.455 s, ±0.0039 m/s, the values without warm
+   starting to the last place (`tests/test_tier8_constraints.py`, the warm-started bounce). The first step of a
+   resting contact made by a fall now carries nothing into the next, as the first step of a run does. A first form of
+   the fix skipped every point with u₀ > 0; a resting point's u₀ is a few 1e-10 m/s of either sign, so a resting
+   stack lost its memory at about one point in six and sank, its top box 0.4995054 m after 1 s where the memory
+   holds 0.4999939 m. The bound is now the rate's declared range, and the stack stands at 0.0999970, 0.2999946 and
+   0.4999939 m after 1 s, as before the re-opening (`tests/test_tier8_constraints.py`, the resting stack). Left as it
+   was: a body whose persisting contact parts beyond the margin keeps one step of its carried force, about g dt,
+   2 mm/s at 0.2 ms for a resting body; no scene so far lifts a resting body off its support.
 
 ## Left out, and departures from the spec
 
@@ -652,4 +747,9 @@ step, where a real slinky's bottom waits about 0.3 s for the news of the release
   simples*, 1781 (1785); L. Euler, "Sur le frottement des corps solides", 1748 (1750); F. P. Bowden and D. Tabor,
   *The Friction and Lubrication of Solids* (1950); I. M. Hutchings, "A note on Guillaume Amontons and the laws of
   friction", Proc. IMechE Part J (2021).
+- I. M. Hutchings, "Leonardo da Vinci's studies of friction", Wear 360-361, 51-66 (2016),
+  [manuscript](https://www.ifm.eng.cam.ac.uk/uploads/Hutchings_Leonardo_Friction_2016_v2.pdf); A. A. Pitenis,
+  D. Dowson and W. G. Sawyer, "Leonardo da Vinci's friction experiments: an old story acknowledged and repeated",
+  Tribology Letters 56, 509-515 (2014), [doi:10.1007/s11249-014-0428-7](https://doi.org/10.1007/s11249-014-0428-7);
+  L. Euler, E143, [Euler Archive record](https://scholarlycommons.pacific.edu/euler-works/143).
 - C. F. Gauss, the arithmetic-geometric mean and its link to the elliptic integral (1799).
