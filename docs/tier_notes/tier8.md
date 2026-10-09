@@ -103,8 +103,92 @@ Two lessons came from the stack. A range of 1e-16 carried through the passes as 
 updates, the dependency of interval arithmetic, and reached ±1800 N s in two steps; so the passes run on nominal values
 and the ranges come from the derivative. And the spread of the rows' directions, declared whole, fed the place's range
 back into the next step's spread: the stack's ranges grew until the step refused at 0.295 s. Projected, they stay: the
-top box declares ±3.8e-5 m after one second, all of it from the first ten steps, while the passes started from zero
-have not yet converged and each carried force is known only to what they left undone (A8.10).
+top box declares ±2.876e-5 m after one second, most of it from the first ten steps, while the passes started from
+zero have not yet converged and each carried force is known only to what they left undone (A8.10).
+
+### Why the stack's range stays near 3e-5 m
+
+Decision Q2 kept the stack's nominal demand, the top box within 0.01 mm of 0.5 m for a second. Its range was first held
+to caps set on measured values, 3e-5, 4e-5 and 4.2e-5 m, each raised when a run moved past the last. A limit raised
+to fit a result checks nothing. The range is now derived from its terms, step by step, and the test checks the run
+against the derived value (`engine/tier8_constraints/budget.py`, `tests/test_tier7_stacking.py`).
+
+Follow the top box's height through one step of length dt. Forward Euler moves it by v dt with the velocity of the
+step's start, so the velocity's width w_(n−1), declared by the last solve, enters the place as dt w_(n−1). Euler leaves
+out the curve of the path and declares ½ |a| dt² for it (A1.7), at the upper end of a's range, since that is how
+`widened_by` grows a range. The acceleration a_n is the pull less the carried contact force over the mass. The pull is
+known to g_r = 5.9e-8 m/s², the range of the Earth's G M and radius. The carried force is the last impulse over dt,
+and it is known to m (e_(n−1) + e_(n−2)) / dt, the residual the passes left in the last two solves (A8.10). So a_n
+carries the range g_r + ε_n / dt, with ε_n = e_(n−1) + e_(n−2). The planet's pull also varies over the region the
+step covers, by dg_n, and the step adds ½ dg_n dt² (A5.28); dg_n holds the pull's own range twice, once at each end,
+2 g_r, and the pull's gradient, at most 2 g / R = 3.1e-6 s⁻² on the Earth, over the region's reach, which the
+test checks stays under 1 cm at every step: dg_n ≤ 2 g_r + 3.1e-8 m/s². The solve then
+declares the step's whole error, half the step's change of velocity times dt, and adds what Euler did not already
+declare (A8.8). The change of velocity runs from the start's range, w_(n−1), to the solve's, w_n. Summed over N steps:
+
+R_N = R_0 + Σ_(n=1..N) [ dt w_(n−1) + ½ (|a_n| + g_r + ε_n / dt) dt² + ½ dg_n dt²
+                        + max(½ (|Δv_n| + w_n + w_(n−1)) dt − ½ (|a_n| + g_r + ε_n / dt) dt², 0) ] + N ρ,
+
+with Δv_n the step's nominal change of velocity and ρ = 16 ulp(|y| + 1), 3.6e-15 m, the roundings of a step's place,
+each at most one unit in the last place. The contact margin, the 1e-5 m a contact may open and still persist, has no
+term: it decides which contacts carry their impulse to the next step, and so where the settlings fall, and nothing in
+the range depends on it otherwise.
+
+The run gives each term at each step. Over the second, with dt = 1 ms and N = 1000:
+
+| Term | Sum over the second |
+|---|---|
+| dt w_(n−1), the velocity's width carried | 9.606e-6 m |
+| ½ \|a_n\| dt², Euler's error on the nominal acceleration | 9.124e-6 m |
+| ½ ε_n dt, the carried force's residual of two steps | 7.374e-6 m |
+| ½ g_r dt², the pull's own range | 2.98e-11 m |
+| ½ dg_n dt², the pull's variation | 7.52e-11 m |
+| the solve's widening beyond Euler's | 2.656e-6 m |
+| N ρ, the roundings | 3.6e-12 m |
+| R_1000, derived | 2.875989e-5 m |
+| the run's range | 2.875987e-5 m |
+
+The derived bound lies above the run by 1.9e-11 m, a ratio of 1.0000007: the run's range is these terms and nothing
+else, step by step (the bound holds at each of the 1000 steps).
+
+The first derivation came out below the run, 3.80e-5 m against 4.12e-5 m, and the difference lay in the steps where
+the force's range was large. There the engine was wrong. The solve subtracted what Euler had declared as the lower end
+of |a|'s range, |a| − a_r, and where a's range holds zero that lower end is below zero: at step 3, a = 0.17 ± 4.0 m/s²,
+and the subtraction added 1.9e-6 m. Euler's step widens the place by the upper end, (|a| + a_r) dt² / 2; the solve now
+subtracts exactly that (`declared._declared`, A8.8), and the run's range fell from 4.12e-5 m to 2.876e-5 m.
+
+The terms fall into three phases, read from STACK_RESTS:
+
+| Steps | What happens | Top box's range after |
+|---|---|---|
+| 1 | no impulse remembered; the pull acts alone, and Euler's ½ g dt² = 4.91 micrometres is declared | 4.910e-6 m |
+| 2 to 10 | the passes, started from zero, leave a remainder each step; the velocity's width, ±2.1e-3 m/s at step 2, halves each step or two as the memory takes hold; the carried force's residual, 2 to 4 m/s² over the mass, enters through Euler's ½ \|a\| dt² | 1.868e-5 m |
+| 11 to 186 | at rest: the rows take back every vertical part of the velocity's width, and the place gains 6.9e-9 m in all | 1.869e-5 m |
+| 187 to 200 | Box 2 has crept sideways, as every box does in a frictionless stack; the corner of Box 2 that lies on Box 1's face changes, the contact's features change, and the memory finds no impulse under the new keys (A8.6). The pair's passes start from zero for one step, a second settling | 2.580e-5 m |
+| 202 to 215 | the same for Box 3 on Box 2 | 2.860e-5 m |
+| 216 to 1000 | at rest again, the place gaining 7.9e-11 to 3.4e-10 m a step | 2.876e-5 m |
+
+After each settling the rows hold every vertical part of the error, and the place grows by tenths of a nanometre a
+step, 1.55e-7 m from step 260 to step 1000. Only two settlings happen in the second, one for each pair of boxes of the
+same width, where a creep of micrometres moves which corner lies inside. A stack whose boxes were narrower toward the
+top, or with friction to stop the creep, would have the first settling alone.
+
+### The force a step carries, and the range it needs
+
+The force a constraint gives a body acts on it through the next step, F_n = P_n / dt (A8.10). At rest the exact force
+holds the weight, m g. The solve at step n starts from the velocity the last solve left, whose error from the exact one
+is e_(n−1), and its impulse takes that error back as it holds the weight: P_n = −m g dt + m (e_n − e_(n−1)). So F_n is
+known to m (|e_n| + |e_(n−1)|) / dt, the passes' residual of two steps; each |e| is at most what the passes left undone,
+closed by the Newton step above. The force was first declared to |e_n| alone. The held stretches (A8.19) showed it: on a
+60° slope with μ_s = 2 the residual swings between +1.78e-11 and −1.78e-11 m/s from one step to the next, the velocity in
+the middle of the next step reads −5.35e-11 ± 3.57e-11 m/s, and the rest stretch's exact zero lay outside it. Declared to
+both steps, the force's range holds it.
+
+The solve takes the carried force's value out of the velocity before it starts (`constraint._remove_applied`), exactly,
+so the force's range has no part in the error of what is left. The solve's own input is narrowed by it
+(`constraint._without_applied`): the integrator added at least F's range times dt over m to the velocity's range, and
+that part is taken out, less dt's own range. The stack's top box then read ±4.12e-5 m after one second, where ±3.8e-5 m
+was read with the force declared to one step; with the widening corrected (the section above) it reads ±2.876e-5 m.
 
 ## Friction, an empirical law
 
@@ -191,6 +275,22 @@ register holds as untraced stay out: Leonardo's quarter of the weight, Coulomb's
 0.43), Morin's oak (0.62 and 0.48). They disagree with one another, and that disagreement is the first fact of the
 subject: μ belongs to a pair of surfaces in a condition.
 
+## A cue ball slides, then rolls
+
+A pool ball struck level with its centre leaves the cue without spin and slides. Its lowest point moves over the cloth at v − ω R, ω positive for a forward roll, and the cloth's sliding friction μ m g acts backward there. It slows the centre and spins the ball up, by Newton's second law and Tier 6's torque law:
+
+  m dv/dt = −μ m g,   I dω/dt = μ m g R.
+
+For a solid ball, I = (2/5) m R² (Tier 6, Re-openings, item 4), the sliding speed falls at (7/2) μ g and is gone at t₁ = 2 v₀ / (7 μ g). The ball then rolls at (5/7) v₀ and the friction stops acting. The 5/7 does not depend on μ. Friction acts at the contact, and the pull and the cloth's push are equal and opposite on one vertical line, so the ball's angular momentum about any point of the cloth is kept: m v₀ R + I ω₀ = (m R + I/R) v at the end, which gives
+
+  v_roll = (5 v₀ + 2 R ω₀) / 7.
+
+Friction turns 2/7 of the energy of a ball struck without spin into heat. In [A cue ball slides, then rolls](preset:CUE_BALL_SLIDES_THEN_ROLLS) a 0.17 kg ball at 2 m/s on cloth at μ = 0.2 rolls from 0.290945 s at 1.42857 ± 0.01 m/s, after 0.4988 m, its angular momentum about the origin kept at −0.0097155 kg m²/s and 0.097142 J of its 0.34 J gone to heat. A flat disc, I = ½ m R², would keep 2/3.
+
+The same law runs the player's spin shots. A blow between two balls passes through both centres and leaves the spins alone; the cue ball stops at it, nearly, and its spin, turned into motion by the cloth, decides where it goes. In [Follow, stun and draw](preset:FOLLOW_STUN_DRAW) three cue balls meet object balls at 1.5 m/s with e = 0.95: rolling, the cue ball follows at 0.452581 ± 0.22 m/s (the formula's 0.455357); sliding without spin, it stays at 0.0281535 ± 0.17 m/s (0.0267857); with backspin, it draws back at −0.400418 ± 0.16 m/s (−0.401786). The ranges are Tier 8's estimates for lasting contacts, wide enough at 1 ms steps to hold the stun ball's either sign; the nominal values carry the comparison. They differ from the formula by the cloth's friction before the blow and by the step, which solves the blow with the friction rows and keeps the friction's turn without its push: at 0.2 ms the follow cue ball reads 0.455077 ± 0.026 m/s. Each object ball rolls on at 5/7 of 1.4625 m/s, 1.04464 m/s.
+
+What the engine leaves out here: rolling resistance, so a rolling ball never stops; friction between two balls, which throws an object ball off its line; side spin and the massé, which need rotation in three axes (A6.5).
+
 ## Joints
 
 A distance joint holds an anchor on one body at a length from an anchor on another body, or from a fixed place
@@ -200,10 +300,194 @@ at least (1/m_a + 1/m_b)² (`scene.add_revolute_joint`, A8.14). Bodies held by a
 swung on a 1 m joint from level keeps its length within 1e-6 m over 0.2 s with projection on
 (`tests/test_tier8_constraints.py`).
 
-The ranges a joint's rows carry grow faster than a contact's: a disc swung from level on a 1 m joint declares ±0.0048 m
-at 0.2 s, and at 0.268 s the anchors' ranges can no longer give the joint a direction and the step refuses. The
-tension's direction is uncertain by the place's range over the length, and that uncertainty moves the bob along its
-swing, which widens the place again. Until the joints' ranges are held, the pendulum is shown by its formula.
+## Why the joints' ranges grew
+
+A disc swung from level on a 1 m joint declared ±0.0048 m at 0.2 s, and at 0.268 s its place's range reached 3.9 m,
+the anchors could no longer give the joint a direction, and the step refused. The constraint was kept all along: the
+nominal length stayed within 1e-6 m of 1 m. The estimate widened, and it widened by two faults of bookkeeping.
+
+The solve's velocity after, w' = w + M⁻¹ Jᵀ A⁻¹ (t − J w), moves with the geometry by −M⁻¹ Jᵀ A⁻¹ dJ w' (declared.py,
+`geometric`). For a bob at speed v on a joint of length L whose place is known to a, the line's turn is a / L and the
+term is v a / L, along the joint: the velocity's direction turns with the bob's. That part is real, and it does not
+add up from step to step. The next solve projects the velocity onto the joint's tangent, S = I − P, and a vector along
+the joint goes to zero under S. The ranges are kept per axis, and the carry used Σⱼ |Sᵢⱼ| rⱼ: a radial part r d,
+written per axis as r (|d_x|, |d_y|), comes out of |S| as 2 |d_x d_y| r across the joint. So each step added
+(v / L) a sin 2φ to the velocity's range across the joint, with no factor dt, and the place gained dt times that. The
+two ranges then grew as exp(t √(v sin 2φ / (L dt))): at v = 2 m/s, 45 a second, the run's own 58.
+
+The fix carries that part as the vector it is (A8.8). The solve keeps each joint row's part, u_p = M⁻¹ Jᵀ A⁻¹ eₚ times
+the row's reach, signed, beside the widths it declares; the next solve takes the parts out of each range and carries
+them by S as vectors, |S u_p|, the rest by |S| as before. The proof that this holds every error the box held: the
+error the term makes is σ u_p for some σ in [−1, 1], since |dJ_p w'| is at most the reach; between two solves an error
+is carried unchanged (the step adds widths, and the solve's own changes are nominal), so the error at the next solve is
+a part of width at most r − Σ |u_p| plus Σ σ_p u_p, and S maps it to S(part) + Σ σ_p S u_p. A range narrower than the
+width declared has been set since by an edit or another law, and the parts are dropped (`declared._within`); an edit
+by hand drops them too (`Scene._edit`).
+
+The second fault was the joint's direction. The interval quotient g / |g| counted a reach along the line in each
+component, as large as one across it. The line's turn depends on the reach across it alone: with g = g₀ + D, d₀ = g₀ /
+|g₀| and t₀ at a right angle, g · d₀ ≥ |g₀| − R and |g · t₀| ≤ T, R = Σ |d₀ᵢ| rᵢ and T = Σ |t₀ᵢ| rᵢ. The line turns by
+an angle α with sin α ≤ tan α ≤ s = T / (|g₀| − R), so |dᵢ − d₀ᵢ| ≤ s² |d₀ᵢ| + s |t₀ᵢ| (`joints.direction_range`,
+tested against 25 corner and edge gaps of each of 200 random ranges).
+
+With both, the same disc swung past the bottom ([A pendulum on a joint, released from level](preset:PENDULUM_FROM_LEVEL)), its
+ranges per axis ±0.0018 m at 0.3 s and ±0.021 m at 0.5 s, and a 5° swing ran to 2.114 s, one period, and refused.
+
+### Why the ranges per axis still grew
+
+The growth was first put down to Moore's wrapping effect: a box per axis around an error that turns with the bob at ω =
+v / L grows by about 1 + ω dt a step, as e to the angle swept. The runs rule it out. The 5° swing sweeps about 0.35 rad
+in the period it lasts, yet its x range grew from 3.42e-4 m at 0.5 s to 0.295 m at 2.0 s, a factor of 9.4 every half
+second, 4.48 a second; and the swing from level grew twelvefold from 0.3 s to 0.5 s, sweeping 0.73 rad. Printed step by
+step, the swing from level's terms at step 300 (θ = 65° from the vertical, v = 2.89 m/s) show where it comes from:
+
+| Term at step 300 | Size | What it is |
+|---|---|---|
+| the velocity's width w carried by Euler, dt w | 7.75e-6 m a step | the place's range |
+| Euler's ½ \|a\| dt² | 5.6e-6 m a step | the place's range |
+| the solve's widening, ½ (\|Δv\| + w_n + w_(n−1)) dt − ½ \|a\| dt² | 7.8e-6 m a step | the place's range: the velocity's width counted again, at both ends |
+| the push across the rod, \|z\| (a / L) / m, z = m (v² / L + g cos θ) dt | 3.1e-5 m/s a step | the velocity's range across the rod |
+| the last step's part along the rod, v a / L, carried by the new I − P onto the turned tangent | 2.05e-5 m/s a step | the velocity's range across the rod |
+
+The last two are one error. Write the bob's true place a distance a along the tangent t from the nominal one, so the
+true rod's outward direction is d + ε t, ε = a / L. Linearised, the solve's velocity after, (I − d dᵀ) w⁺, changes by
+δw′ = (I − d dᵀ) δw⁺ − ε (w⁺ · t) d − ε (w⁺ · d) t. The part along the rod, −ε v d, is the table's last line: the next
+step's I − P, about a rod turned by ω dt, carries it onto the tangent as +ε v ω dt t = +(v² / L)(a / L) dt t. The part
+across, −ε (w⁺ · d) t, is the push across the rod; w⁺ · d = (v² / L + g cos θ) dt is the outward speed the drift and
+the pull gave the bob before the solve, so the push is −(v² / L + g cos θ)(a / L) dt t. Added, the v² parts cancel, and the tangential error obeys δu' = δu − (g cos θ / L) a dt: the pendulum's own
+variational equation, a'' = −(g / L) cos θ a, whose solutions oscillate at √(g / L) = 3.13 a second. Declared as widths,
+each by its size, the two add, δu' = δu + (2 v² / L + g cos θ)(a / L) dt, and the place gains 2 dt w a step, once by
+Euler and once by the widening. The ranges then grow as e to the λ t, λ = √(2 (2 v² / L² + g cos θ / L)), with
+the wrapping on top. At 5°, where v is small, λ = √(2 g / L) = 4.43 a second against the run's 4.48. The cause is the
+range kept per axis: it forgets that the place's error and the velocity's are one error, so a restoring term turns into
+an exponential one.
+
+### Lohner's frame
+
+The fix at that root is to carry the error as one set, the place's and the velocity's together, through the step's
+Jacobian (A8.21, `engine/tier8_constraints/lohner.py`). The set is {L Q u + Σ sₖ nₖ : |uⱼ| ≤ rⱼ, |sₖ| ≤ cₖ}. Q is a
+square frame, orthogonal, and r a box in it; it holds the error's part along the joints, which the true bodies and the
+nominal ones both move on. L restores the velocity's part across the joints, which follows the places: a true body on
+its joint moves along it, J(q*) w* = 0, so J δw = −J ŵ − H δq − (second order), H δq = (dJ δq) ŵ. The nₖ are the parts
+across the joints that follow no error: the joint's gap C, the curvature beyond first order, a gap g + D having |g + D|
+− |g| − d · D between 0 and |D|² / (2 (|g| − |D|)), and the second-order rate, d = g / |g| having second derivatives
+below 3 / |g|².
+
+One step maps the error, to first order, by D = Π [[I, dt I], [G, (I − P) + dt G]]: the drift, the solve at the
+drifted places with its derivative G in them (checked against central differences of the solve, to 1e-9), and Π, the
+projection onto the joints at the step's end. The step's own error adds generators, each a direction times a number in
+[−1, 1]: Euler's error and the widening on the places, projected; the pull's range, carried by I − P; the passes'
+residual; the projection's own move; and one term the ranges per axis never declared, the pull's turn within the step.
+The true pull acts along the rod as it turns, the solve's along the rod at the drifted places. For each body x(s) − x⁺
+= ∫ (v − v(t)) − v(t)(t + dt − s), so ∫ |g(s) − g⁺| ds ≤ Σ (|v| + |Δv|) dt² / 2, and Dunkl and Williams's inequality
+|g / |g| − h / |h|| ≤ 2 |g − h| / (|g| + |h|) (C. F. Dunkl and K. S. Williams, American Mathematical Monthly 71, 1964,
+53) bounds the pull's part across the rod by |E| ≤ |z| Σ (|v| + |Δv|) dt / (2 L − δ), |z| / dt the pull at its mean over
+the step. At the bottom of the swing from level that is 6.5e-5 m/s a step, and the run shows it is real: with it left
+out, the range at 0.6 s is 2.7 mm, and the true bob lies 3.66 mm from the nominal one.
+
+With B = [D L Q, the generators], a Householder factorisation B = Q′ R, B's columns ordered by their reach |Bⱼ| rⱼ, turns
+the frame: Q′'s first column follows the longest direction of the set, and r′ = |Q′ᵀ B| r. The frame is kept in
+(places, τ velocities), τ = √(L / g) = 0.32 s for a 1 m pendulum, where the swing's error turns as a rotation; in metres
+and metres per second it turns along an ellipse, and a square frame wraps it. Every float is rounded up, the frame's
+departure from a right angle ‖Q′ᵀ Q′ − I‖ is added to r′, and each axis's range is the smaller of |L Q′| r′ + Σ |nₖ| cₖ
+and the box around B. The ranges are first-order estimates. The true error after the step is D e + the
+step's own error + terms beyond first order, and each term lies in the set, with two approximations. D is taken at the
+nominal state; Lohner (1987) and Nedialkov and Jackson enclose it over the whole set by interval evaluation, and the
+enclosure is left out here. The pull's turn takes the pull at its mean over the step, |z| / dt, where the true pull
+varies within it. Q′ u = B v has the one solution u = Q′⁻¹ B v, so the frame itself loses nothing.
+
+The calculator needed the same care. A body's calculator keeps, across each constraint step, the force the step carried,
+and the impulse the step gave beyond it was left out of its place: at the first step of the 5° swing it fell freely,
+½ g dt² = 4.9 micrometres, while the bob moved 0.4 micrometres. Each new stretch now begins widened by
+|Pₙ − Pₙ₋₁| dt / (2 m) on each axis (A8.19, `constraints._unforeseen`).
+
+The test (`tests/test_tier8_lohner.py`) integrates the true swing beside the run, θ'' = (a(x) · t) / L in the Earth's
+own pull, by RK4 at a tenth of the step, and checks every step's place and velocity within their ranges. From level the
+estimated range holds the truth at all 620 steps: ±0.0015 m at 0.3 s, ±0.0055 m at 0.5 s, ±0.0094 m at 0.6 s against a true
+error of 3.66e-3 m, a ratio of 2.6. Its x range holds zero from 0.591 s to 0.594 s, the AGM's 0.591652 s inside. The 5°
+swing holds the truth at every one of 20000 steps, ten periods.
+
+### What remains
+
+Lohner's frame follows the error's turn, and what remains is each step's own error, added by its size. Euler's ½ |a| dt²
+and the pull's turn have a sign the bound does not use: along a swing they partly cancel, and the true error stays near
+1e-4 m over ten periods of the 5° swing while the range grows by about 0.7 mm a second. The remedy is a smaller step, the
+bound shrinking with dt, or an error estimated from a shadow run at half the step, as Tier 9's springs do (A9.6). The
+scene keeps the ranges per axis as a what-if, `scene.set_error_frame("axes")`, where the 5° swing refuses at 1.944 s
+with each row's turn within the step declared, and at 2.114 s without it (A8.22).
+
+### The impulse's turn within the step
+
+The ranges per axis left out a term that Lohner's frame carried: the row turns while its impulse acts. The solve applies
+each row's impulse along the row at the drifted places q⁺ = q + dt w, and keeps its rate there. The true force acts along
+the row as it turns through the step, and the true velocity after keeps the row at the step's true end. A pinned bar
+1 m long, released level, shows both at its first step. The pin's lever arm turns by ½ α dt² = 7.35e-6 rad within the
+step (α = m g (L / 2) / I_pin = 14.7 rad/s²), and the true centre moves inward at ω |r| times that angle, 5.4e-8 m/s.
+The range per axis on v_x was 0. A 1 kg disc of radius 0.2 m hung by its rim on a 1 m rod spins at 1.4e-12 rad/s after
+one step, where its range was 1.8e-13 rad/s.
+
+The bound follows each body through the step (`engine/tier8_constraints/within.py`). For each body,
+
+    x(s) − x⁺ = ∫ₜˢ (v(u) − v₀) du − (t + dt − s) v₀,
+
+so |x(s) − x⁺| ≤ |Δv| (s − t) + |v₀| (t + dt − s), with |Δv| the largest change of velocity within the step. Its mean
+over the step is at most (|v₀| + |Δv|) dt / 2, and its largest value max(|v₀|, |Δv|) dt. At the end, x_end − x⁺ = ∫ (v −
+v₀) du = Δv dt / 2 for a force steady through the step, the widening A8.8 declares on the place. The orientation follows
+the same three bounds with ω. A point at an offset r moves by at most |Δx| + |r| |Δθ|, since a turn by φ moves r by at
+most |r| |φ|.
+
+Each kind of row turns in its own way:
+
+- A distance joint's or a rope's line, d = g / |g|, turns by |d(s) − d⁺| ≤ 2 |g(s) − g⁺| / (|g(s)| + |g⁺|) ≤
+  2 |g(s) − g⁺| / (2 L − δ) by Dunkl and Williams's inequality, with L the line's least length over the ranges and δ
+  the largest |g(s) − g⁺|. Anchors that may meet within the step, 2 L ≤ δ, are refused (A0.11).
+- A pin's two rows lie along the scene's axes, and their direction does not turn. Only the lever arm turns.
+- A contact's normal turns with its body where it is a face's; along a line between centres, or from a corner to a
+  disc's centre, it turns by twice its ends' motion over the line's least length. The point moves as Tier 7's drift
+  has it (A7.10). A fresh contact's rows are already widened by the drift, over every state the step passes through.
+- A lever arm r × d changes by at most |Δr| + |r| |Δd|.
+
+The two effects enter `declared.geometric` beside the spread over the ranges. The impulse's error is E = ∫ M⁻¹ (J(s) −
+J⁺)ᵀ λ(s) ds. Taken at its mean pull, λ = P / dt, it is at most (|P| + |δP|) times the mean of |J(s) − J⁺|, with
+|δP| = |ΔJ w′| / K the change the rate's reach makes in the impulse. A body that starts from rest on a level rod has
+P = 0 at its first step, and δP carries the whole term there. The rows that act take back the part of E along
+themselves, I − M⁻¹ Jᵀ A⁻¹ J, as they take back the spread. The rate at the end adds −M⁻¹ Jᵀ A⁻¹ ΔJ_end w′, with ΔJ_end
+the row's turn over the place's own error, Δv dt / 2. The turn needs |Δv|, which the term itself widens: a width is
+assumed for that part and kept when the part found lies within it (`declared._with_turn`).
+
+The term is a first-order estimate (A8.8), in two ways. The pull is taken at its mean over the step. The velocity within
+the step is taken to stay within the step's whole change of it, as for a force steady through the step. Both are exact
+to first order in dt.
+
+The test (`tests/test_tier8_turn_within.py`) integrates each kind's true motion beside the run, by RK4 at a tenth of the
+step in the Earth's own pull. The true body is held by its joint's force, the Lagrange multiplier that keeps the
+anchor's acceleration on the joint: p″ = a + α k × r − ω² r = 0 for a pin, and d · p″ + (|p′|² − (d · p′)²) / |g| = 0
+for a rod or a taut rope. Every range of place, orientation, velocity and spin holds the truth at every step:
+
+| Scene | Steps held | Range of the place at the end | True error |
+|---|---|---|---|
+| A 1 m bar pinned at its end, released level | all 300 | 3.9 mm | 0.89 mm |
+| A disc on a 1 m rope, let go at 60°, taut throughout | all 300 | 2.3 mm | 0.93 mm |
+| A disc of radius 0.2 m hung by its rim on a 1 m rod, released level | all 249, to the refusal at 0.250 s | — | — |
+| A disc on a 1 m rod from level, kept per axis | all 642, to the refusal at 0.643 s | 2.2 mm at 0.3 s | — |
+| A steel block sliding down a 40° steel slope | all 200 | — | — |
+
+The rod per axis refused at 0.691 s before the term, and at 0.643 s with it. The rim-hung disc's ranges per axis grow
+fast, as the 5° swing's did, and refuse at 0.250 s. Without the term they refused at 0.259 s, and missed the true spin
+at the first step.
+
+## What the sandbox shows
+
+The Constraints page (Readings) lists each joint with its kind, bodies, length, violation and force, and its power
+beside the bound A8.5 sets on it, |P| |r| / dt: the pendulum from level at 0.05 s reads its power 0 within that bound
+and its violation below 1e-6 m. Beneath it each contact point with friction: its normal force, its friction force, its
+ceiling μ_s N, its cone's half-angle atan μ_s, and its state. The steel block on 30° steel reads two points sticking,
+their friction 4.91011 N together, the weight's pull along the slope, and the split between the two points marked one
+solution of many (A8.12): the rigid model fixes the sum and leaves the split open.
+
+The Show menu's Constraints overlay draws each joint as a line between its anchors, a fixed anchor ringed, and each
+friction point as a dot, green while it sticks, orange while it slides, grey where the ranges leave it open, with its
+cone about the normal. Both read `readings.constraints` and `readings.friction` alone, as the snapshot carries them.
 
 ## Position correction
 
@@ -245,36 +529,72 @@ c_1² = 1/4 and every c_n² ≤ 1/4, so
 
 At 5° the small-angle formula is short by 0.95 ms a period, and ten crossings miss by 9.5 ms. At 90° it misses by 18%.
 
+## More scenes
+
+[A chain of five links on joints](preset:CHAIN_OF_JOINTS) hangs five 0.2 kg discs on 0.2 m joints from a pin. Each
+joint carries the weight below it, n m g: 9.82023, 7.85618, 5.89214, 3.92809 and 1.96405 N from the top, read from the
+second step on, its violation 0.
+
+[A ladder stands at 40°](preset:LADDER_STANDS): a 3 m, 10 kg ladder 0.05 m thick on the handbook's mild steel floor
+against a frictionless wall. Moments about the foot give the friction it needs, F / N = 1 / (2 tan θ) − w / (2h), with
+h the half-length and w the half-thickness: 0.58753 at 40°, F = 57.6980 N, and the run reads 57.6981 N. The measured
+0.74 sets the slip angle, tan θ = 1 / (2 (0.74 + w / (2h))), θ = 33.75°. [At 30° it slips](preset:LADDER_SLIPS): its
+centre starts at (1.68295, −2.96279) m/s² over the first step, against the (1.68125, −2.96973) m/s² Newton's laws give
+for a ladder whose foot keeps to the floor and top to the wall, within the step's ranges of ±0.036 and ±0.007 m/s².
+
+[A stack of ten boxes](preset:STACK_OF_TEN) shows where the memory's ranges give out. The ten boxes rest, the top one 30
+micrometres down, and the declared ranges double every few steps until the step refuses near 0.035 s with thirty passes,
+0.017 s with ten. A bound on the whole island, the plan's question 5, is what a tall stack needs.
+
+## Alternate universes
+
+A scene may bend A8.3, Coulomb's rule for the coefficients, with `scene.bend("A8.3", rule)` (A0.43,
+docs/UNIVERSES.md).
+
+[A universe whose sliding friction pushes](preset:FRICTION_THAT_PUSHES) admits μ_k = −0.2. A block shoved at 1 m/s on
+a flat floor speeds up at 0.2 g = 1.96404 m/s², to 2.96405 ± 0.0039 m/s after a second, and the ledger books
+−3.89278 J of heat, the block's gain in kinetic energy, ½ (2.96404² − 1²) = 3.89277 J, from nowhere. Friction against
+the sliding is what makes a rubbing contact a one-way door, motion into heat: the second law at a contact.
+
+[A universe whose sliding grips harder than rest](preset:STATIC_BELOW_KINETIC) admits μ_s = 0.7 below μ_k = 0.9. On a
+40° slope rest cannot hold the block (it needs 6.31232 N, rest gives 5.26591 N), and sliding would stop it at once
+(sliding friction 6.77046 N): Coulomb's law gives it no motion it can keep. The engine stops it each step, and the
+block stays with 6.31232 N of friction, above its static ceiling. With μ_k ≤ μ_s every slope has an answer: below
+atan μ_s rest, above it a slide at an acceleration of at least zero.
+
 ## Assumptions
 
 | Id | Statement | Enforced at |
 |---|---|---|
 | A8.1 | A sliding point's friction is μ_k times its push, against the sliding; a sticking point's at most μ_s times it | `constraint._update` |
 | A8.2 | A point sticks while its sliding speed's range holds zero; a sticking point still moving at its ceiling slides with μ_k from the step's start | `friction.sliding_state`, `constraint._broke_loose` |
-| A8.3 | Coefficients are plain numbers, at least zero, μ_k ≤ μ_s | `friction.checked_friction` |
+| A8.3 | Coefficients are plain numbers, at least zero, μ_k ≤ μ_s; a scene may bend it (A0.43): friction that pushes, or static below kinetic | `friction.checked_friction`, `constraint._update` |
 | A8.4 | A constraint is kept on velocities, by an impulse along Jᵀ | `constraint.solve` |
 | A8.5 | An ideal joint does no work: its power agrees with zero within \|λ\| \|r\| | `joints.DistanceJoint.power` |
 | A8.6 | A persistent contact starts from its last impulse; bodies placed touching at rest begin in contact; a persistent pair is kept across a gap within the slop | `contact.ContactConstraint`, `simulation.constraints.capture`, `narrow.contact` |
 | A8.7 | A position correction moves places along M⁻¹ Jᵀ, the distance and energy declared | `correction.project` |
-| A8.8 | A solve's ranges are estimated: carried, undone, spread, coefficients | `declared.estimated` |
+| A8.8 | A solve's ranges are estimated: carried, undone, spread, each row's turn within the step at its mean pull, coefficients | `declared.estimated`, `declared._with_turn`, `within.turned_coefficients` |
 | A8.10 | A constraint's force is its impulse over the step; it is known to what the passes left undone | `constraint.Constraint.force`, `simulation.constraints._carry` |
 | A8.11 | A pendulum's period by the AGM, its range the bracket; the small-angle period within k²/4 to k²/(4(1 − k²)) | `elliptic.arithmetic_geometric_mean`, `pendulum.small_angle_error` |
 | A8.13 | A rope pulls and cannot push | `joints.RopeJoint` |
 | A8.14 | The revolute block's determinant is at least (1/m_a + 1/m_b)² | `joints.RevoluteJoint.prepare` |
 | A8.16 | Each body has a surface; a pair with no row is frictionless | `simulation.surfaces.Surfaces.pair` |
 | A8.17 | Friction's work is heat | `simulation.constraints._heat` |
-| A8.19 | A held stretch of the calculator, at rest or sliding: switched off until it meets the passes' residual | `simulation.constraints.HOLDING` |
+| A8.19 | A held stretch of the calculator, at rest or sliding, kept across steps and checked at each | `simulation.constraints.HOLDING`, `Scene.hold` |
 | A8.20 | The constraints are solved after each step at the new places | `simulation.constraints.resolve` |
+| A8.21 | A joint island's error is carried in Lohner's turned frame, with the step's own error, the pull's turn within the step among it; its ranges are first-order estimates, D taken at the nominal state and the pull at its mean | `lohner.advance`, `lohner._turning` |
+| A8.22 | The scene's choice of error frame, Lohner's or per axis, before a run | `Scene.set_error_frame`, `simulation.constraints._carry_frames` |
 
 ## Measured results
 
 | Result | Read from |
 |---|---|
-| The top box of the stack rests 6 micrometres below its start for a second, ±3.8e-5 m | `tests/test_tier7_stacking.py`, STACK_RESTS |
+| The top box of the stack rests 6 micrometres below its start for a second, ±2.876e-5 m, within the 2.875989e-5 m derived from its terms | `tests/test_tier7_stacking.py`, STACK_RESTS |
 | Without memory it sinks 0.506 mm in 0.2 s | STACK_WITHOUT_MEMORY |
 | A steel block holds on 30° steel within 1e-5 m for a second | `tests/test_tier7_block_on_a_slope.py`, BLOCK_HOLDS_ON_A_SLOPE |
 | On 40° steel it slides at 0.404872 m/s after 0.2 s, the law's 0.404874 m/s | `tests/test_tier8_constraints.py`, BLOCK_SLIDES_DOWN_A_SLOPE |
 | The period at 90°, 2.36661 s, and the small-angle bounds at 5° | `tests/test_tier8_constraints.py` |
+| A pin, a rope, a rim anchor, a rod per axis and a sliding block each held within their ranges at every step against the true motion | `tests/test_tier8_turn_within.py` |
 
 ## Left out, and departures from the spec
 
@@ -282,8 +602,13 @@ At 5° the small-angle formula is short by 0.95 ms a period, and ten crossings m
 - A weld joint: the spec's scope names it, and no scenario needs one; it waits for a scenario.
 - Joint motors, angle limits, 3D joints; a direct solver for the complementarity problem; friction that varies with
   speed or with the time at rest (Coulomb's own repose, Dieterich); rolling resistance.
-- The held calculator stretches (A8.19) are switched off: the rest closed form met the passes' residual of 5e-11 m/s.
-- A pendulum preset waits for the joints' ranges to be held past 0.268 s.
+- The ranges are first-order estimates, in Lohner's frame and per axis: the step's Jacobian is taken at the nominal
+  state, and its enclosure over the set by interval evaluation (Lohner 1987; Nedialkov and Jackson) waits; each row's turn
+  within the step takes the pull at its mean.
+- Lohner's frame carries islands of distance joints at bodies' centres; a revolute joint, a rope, an anchor off a
+  body's centre and an island with contacts keep their ranges per axis. A swing's range in the frame grows by each
+  step's own error, added by its size; a smaller step or a shadow run at half the step is the remedy (see "What
+  remains").
 
 ## The trigger to leave
 
@@ -310,6 +635,12 @@ step, where a real slinky's bottom waits about 0.3 s for the news of the release
 
 ## Literature
 
+- R. E. Moore, *Interval Analysis*, Prentice-Hall, 1966: the wrapping effect of a box per axis around a turning set.
+- R. J. Lohner, "Enclosing the solutions of ordinary initial and boundary value problems", in E. Kaucher, U. Kulisch
+  and C. Ullrich (eds.), *Computer Arithmetic*, Teubner, 1987, 255 to 286; and his Karlsruhe dissertation, 1988: the
+  error carried as a box in a frame the step's Jacobian turns, kept square by a QR factorisation.
+- C. F. Dunkl and K. S. Williams, "A simple norm inequality", *American Mathematical Monthly* 71 (1964), 53 to 54:
+  |g / |g| − h / |h|| ≤ 2 |g − h| / (|g| + |h|) in an inner product space.
 - Erin Catto, "Fast and Simple Physics using Sequential Impulses", GDC 2006: the passes, the clamp of the total
   impulse, warm starting; "Understanding Constraints", GDC 2014: the row J, the impulse along Jᵀ, K = J M⁻¹ Jᵀ.
 - box2d-lite (Erin Catto, `erincatto/box2d-lite`), `Arbiter.cpp` (the feature pairs, warm starting, friction clamped

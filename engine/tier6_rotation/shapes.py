@@ -3,6 +3,7 @@
 Each gives its moment of inertia about its centre of mass, the mass spread evenly:
 
 - a Disc of radius r: I = ½ m r²
+- a Ball of radius r, a solid sphere moving in a plane through its centre: I = 2/5 m r²
 - a Box of width w and height h: I = m (w² + h²) / 12, a thin rod when h is zero
 - a Dumbbell of length L, two equal lumps at the ends of a massless rod: I = m L² / 4
 
@@ -14,7 +15,7 @@ Derivation: docs/tier_notes/tier6.md, "The moment of inertia".
 
 from engine.tier0_kinematics_scalar.quantity import METRE, require
 from engine.tier1_vectors.vector import Vector, Vector2
-from engine.tier2_dynamics.closed_form import checked_mass
+from engine.tier2_dynamics.closed_form import POSITIVE, checked_mass
 
 
 def _length(value, role, zero_allowed=False):
@@ -35,19 +36,39 @@ class Disc:
     def __init__(self, radius):
         self.radius = _length(radius, "a disc's radius")
 
-    def inertia(self, mass):
+    def inertia(self, mass, signs=POSITIVE):
         """Its moment of inertia about its centre (A6.2).
 
         I = ½ m r²
         """
-        return checked_mass(mass) * self.radius * self.radius * 0.5
+        return checked_mass(mass, signs) * self.radius * self.radius * 0.5  # A2.2, as the universe has it
 
-    def lumps(self, mass):
+    def lumps(self, mass, signs=POSITIVE):
         """Where its mass sits for a pull from far away: all at its centre (A6.6)."""
-        return [(checked_mass(mass), Vector.zero(2, METRE))]
+        return [(checked_mass(mass, signs), Vector.zero(2, METRE))]  # A2.2, as the universe has it
 
     def __repr__(self):
         return f"Disc(radius={self.radius})"
+
+
+class Ball(Disc):
+    """A solid ball of radius r moving in a plane through its centre, its mass spread evenly.
+
+    Its outline in the plane is a disc of radius r, so it touches as a Disc does (Tier 6
+    re-opened for the cue ball: docs/tier_notes/tier6.md, "Re-openings").
+    """
+
+    __slots__ = ()
+
+    def inertia(self, mass):
+        """Its moment of inertia about a diameter at right angles to the plane (A6.2).
+
+        I = 2/5 m r²
+        """
+        return checked_mass(mass) * self.radius * self.radius * 0.4
+
+    def __repr__(self):
+        return f"Ball(radius={self.radius})"
 
 
 class Box:
@@ -59,17 +80,17 @@ class Box:
         self.width = _length(width, "a box's width")
         self.height = _length(height, "a box's height", zero_allowed=True)
 
-    def inertia(self, mass):
+    def inertia(self, mass, signs=POSITIVE):
         """Its moment of inertia about its centre (A6.2).
 
         I = m (w² + h²) / 12
         """
         w, h = self.width, self.height
-        return checked_mass(mass) * (w * w + h * h) / 12.0
+        return checked_mass(mass, signs) * (w * w + h * h) / 12.0  # A2.2, as the universe has it
 
-    def lumps(self, mass):
+    def lumps(self, mass, signs=POSITIVE):
         """Where its mass sits for a pull from far away: all at its centre (A6.6)."""
-        return [(checked_mass(mass), Vector.zero(2, METRE))]
+        return [(checked_mass(mass, signs), Vector.zero(2, METRE))]  # A2.2, as the universe has it
 
     def __repr__(self):
         return f"Box(width={self.width}, height={self.height})"
@@ -83,16 +104,16 @@ class Dumbbell:
     def __init__(self, length):
         self.length = _length(length, "a dumbbell's length")
 
-    def inertia(self, mass):
+    def inertia(self, mass, signs=POSITIVE):
         """Its moment of inertia about its centre, two lumps of m/2 at L/2 (A6.2).
 
         I = m L² / 4
         """
-        return checked_mass(mass) * self.length * self.length * 0.25
+        return checked_mass(mass, signs) * self.length * self.length * 0.25  # A2.2, as the universe has it
 
-    def lumps(self, mass):
+    def lumps(self, mass, signs=POSITIVE):
         """Half the mass at each end, (+L/2, 0) and (-L/2, 0) in the body's own frame (A6.6)."""
-        half = checked_mass(mass) * 0.5
+        half = checked_mass(mass, signs) * 0.5  # A2.2, as the universe has it
         end = Vector2(self.length * 0.5, 0.0 * METRE)
         return [(half, end), (half, -end)]
 

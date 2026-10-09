@@ -19,7 +19,7 @@ from engine.tier1_vectors.vector import Vector
 from engine.tier2_dynamics.closed_form import checked_mass, checked_vector
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier12_thermodynamics import diagnostics, walls
-from engine.tier12_thermodynamics.gas import Disc, HardDiscGas
+from engine.tier12_thermodynamics.gas import NO_GAS, Disc, HardDiscGas
 from engine.tier12_thermodynamics.moving_wall import MovingWall
 from engine.tier12_thermodynamics.units import BOLTZMANN, KELVIN
 
@@ -50,6 +50,9 @@ class SceneGas:
         self.heat_log = []  # (time, {wall: heat it has given so far, J}), with each snapshot
         self.wall_settings = {}  # wall name -> (kind, kelvin): a wall set apart from the rest
         self.middles = []  # the centres per unit area in the box's middle, at each snapshot
+        self.reversals = []  # moments on the gas's clock (s) at which every velocity is reversed
+        self.turns = []  # one record per reversal taken: the gas at the turn and at its return
+        self.start_places = []  # every disc's place at the start, as lists of metres
         self.engine = None
         self.build()
 
@@ -89,6 +92,7 @@ class SceneGas:
         for wall, stretches in self.pistons:  # A12.94: a box wall made a piston
             self.engine.add_moving_wall(piston_of(self.engine, wall, stretches))
         self.snapshots, self.columns, self.heat_log, self.middles = [], [], [], []
+        self.turns, self.start_places = [], self.engine.places(0.0)
 
     def _snapshot(self, moment):
         """The velocities, the places along the first axis, each wall's heat and the middle's
@@ -100,8 +104,50 @@ class SceneGas:
         self.middles.append(self.middle_density())
 
     def advance_to(self, time):
-        """Every event up to the scene's `time` (seconds), and every snapshot due by then."""
+        """Every event up to the scene's `time` (seconds), every snapshot due by then, and
+        every reversal and return due by then, each taken at its own moment."""
         end = time - self.origin
+        marks = [(at, "turn") for at in self.reversals if self.engine.now < at <= end]
+        marks += [(t["returns at"], "return") for t in self.turns
+                  if "return" not in t and t["returns at"] <= end]  # fmt: skip
+        for moment, kind in sorted(marks):
+            self._advance(moment)
+            if kind == "turn":
+                self._turn()
+            else:
+                self._returned(moment)
+        self._advance(end)
+
+    def _turn(self):
+        """Every velocity reversed now (A12.3): the gas at the turn recorded, its return due
+        as long after the turn as the turn came after the start."""
+        engine = self.engine
+        self.turns.append({"at": engine.now, "returns at": 2.0 * engine.now,
+                           "collisions": engine.collisions_per_disc(),
+                           "proven": engine.proven_fraction()})  # fmt: skip
+        engine.reverse()
+
+    def _returned(self, moment):
+        """The gas when a reversal should have brought it back to its start: each disc's
+        distance from its start in diameters, and how many discs are proven back."""
+        engine = self.engine
+        turn = next(t for t in self.turns if t["returns at"] == moment and "return" not in t)
+        diameter = self.diameter.value
+        gaps = [math.dist(a, b) / diameter for a, b in zip(self.start_places, engine.places())]
+        held = 0
+        for disc, start in zip(engine.discs, self.start_places):
+            if disc.proven:  # A12.5: a proven range that holds the start proves the return
+                place = disc.place_at(engine.now)
+                held += all(abs(q.value - x) <= q.radius for q, x in zip(place, start))
+        turn["return"] = {
+            "rms": math.sqrt(math.fsum(g * g for g in gaps) / len(gaps)),
+            "largest": max(gaps), "proven": engine.proven_fraction(), "held": held,
+            "lost after": sorted(d.lost_after for d in engine.discs if not d.proven),
+            "collisions": engine.collisions_per_disc(),
+        }  # fmt: skip
+
+    def _advance(self, end):
+        """Every event up to `end` on the gas's clock, with the snapshots due by then."""
         if self.snapshot_spacing is None:
             self.engine.advance_to(end)
             return
@@ -243,7 +289,7 @@ class GasesMixin:
         require(temperature, KELVIN, "a gas's temperature")
         if temperature.lower <= 0.0:  # A12.1: a temperature is surely above zero kelvin
             raise ValueError(f"a gas's temperature is surely above zero, not {temperature!r}")
-        checked_mass(mass)
+        checked_mass(mass, self.rule("A2.2"), NO_GAS)  # A2.2, as the universe has it
         require(diameter, METRE, "a disc's diameter")
         if diameter.lower <= 0.0:  # A12.3: a hard disc takes room
             raise ValueError(f"a disc's diameter is surely above zero, not {diameter!r}")
@@ -331,6 +377,21 @@ class GasesMixin:
         probe = walls.Plane("probe", 0, 0.0, kind=kind, temperature=kelvin)  # A12.17: checked
         gas.wall_settings[plane.name] = (probe.kind, kelvin)
         plane.kind, plane.temperature = probe.kind, kelvin
+
+    def reverse_gas(self, name, at=None):
+        """Reverse every velocity of the gas, now or at the scene's time `at`, and read it again
+        when it should be back at its start: as long after the turn as the turn came after
+        the start (A12.3: each straight flight and each elastic meeting is its own reverse).
+        The engine's ranges show which discs are proven back (A12.5). Kept through a reset."""
+        gas = self.gas(name)
+        moment = self.time.value if at is None else require(at, SECOND, "a moment").value
+        if moment < self.time.value:  # A0.1: one clock; a turn is taken now or later
+            raise ValueError(f"a gas is reversed now or later; {at!r} is past (A0.1)")
+        gas.reversals.append(moment - gas.origin)
+        gas.reversals.sort()
+        if at is None:
+            gas.advance_to(moment)
+            gas._turn()
 
     def remove_gas(self, name):
         del self._gas_table()[self.gas(name).name]

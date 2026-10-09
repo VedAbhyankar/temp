@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from engine.tier0_kinematics_scalar.quantity import SECOND, decimal  # noqa: E402
-from simulation import gas_readings, presets, readings, system_readings  # noqa: E402
+from simulation import gas_readings, presets, readings, system_readings, tide_readings  # noqa: E402
 from viz.formatting import figure_text  # noqa: E402
 
 
@@ -48,6 +48,15 @@ def report(scene, label):
         calc = readings.figure(reading.calculator_x) if reading.calculator_x is not None else None
         print(f"  {body['name']}: x = {figure_text(body['x'])}, v = {figure_text(body['v'])}")
         print(f"    calculator x = {figure_text(calc) if calc else 'none: no closed form'}")
+        turning = body.get("turning")
+        if turning and turning.get("orientation") is not None:
+            print(
+                f"    angle = {figure_text(turning['orientation'])} rad, spin = "
+                f"{figure_text(turning['omega'])}, angular momentum = "
+                f"{figure_text(turning['angular_momentum'])}"
+            )
+        elif turning is not None:  # a rigid body: its spin, as the Inspector shows it
+            print(f"    omega = {figure_text(turning['omega'], unit='rad/s')}")
         if body.get("turning_left_out") is not None:
             left = figure_text(body["turning_left_out"])
             print(f"    the planet's turning, left out: at most {left}")
@@ -74,6 +83,8 @@ def report(scene, label):
         broken = f", from t = {figure_text(law['broken_at'])}" if law.get("broken_at") else ""
         print(f"  law {law['law']}: {law['verdict']}{broken} ({law['reason']})")
     for line in gas_readings.report_lines(scene):
+        print(line)
+    for line in tide_readings.report_lines(scene):
         print(line)
     relativity_report(scene)
     for row in readings.propagation(scene):
@@ -165,6 +176,34 @@ def report(scene, label):
         print(line)
     frame_report(snapshot["frame"])
     lagrangian_report(scene)
+    path_report(snapshot)
+
+
+def path_report(snapshot):
+    """Each prescribed path's place, velocity and acceleration, split along T and N and about
+    its pole (A1.20 to A1.25)."""
+    for row in snapshot.get("paths", []):
+        print(f"  path {row['name']} ({row['kind']}): r = {figure_text(row['r'])}, "
+              f"v = {figure_text(row['v'])}, a = {figure_text(row['a'])}")  # fmt: skip
+        if row["refused"]:
+            print(f"    |a| = {figure_text(row['a']['magnitude'])}; split refused: {row['refused']}")
+        else:
+            print(f"    speed {figure_text(row['speed'])}, T = {figure_text(row['tangent'])}")
+            print(f"    tangential dv/dt = {figure_text(row['tangential'])}, normal v^2/rho = "
+                  f"{figure_text(row['normal'])}")  # fmt: skip
+            signed = f" (signed {figure_text(row['signed'])})" if row["signed"] else ""
+            print(f"    curvature {figure_text(row['curvature'])}{signed}")
+            if row["radius"]:
+                print(f"    rho = {figure_text(row['radius'])}, N = {figure_text(row['unit_normal'])}, "
+                      f"centre {figure_text(row['centre'])}")  # fmt: skip
+            else:
+                print("    N: none, rho unbounded (infinite at an inflection); the curvature's range holds zero (A1.22)")
+        polar = row["polar"]
+        if polar:
+            print(f"    about the pole: r = {figure_text(polar['r'])}, r' = "
+                  f"{figure_text(polar['r_rate'])}, theta' = {figure_text(polar['theta_rate'])}")  # fmt: skip
+            print(f"    a_r = r'' - r theta'^2 = {figure_text(polar['radial'])}, a_theta = "
+                  f"r theta'' + 2 r' theta' = {figure_text(polar['transverse'])}")  # fmt: skip
 
 
 def layer_report(scene):

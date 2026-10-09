@@ -215,6 +215,8 @@ def _calculator(scene, component, obj, made, x, v):
             damping = r.element.damping if damping is None else damping + r.element.damping
     if _too_soft(links):  # A9.1 bent: no swing, so no harmonic form
         return None
+    if mass.lower < 0.0:  # A2.2 bent: k / m < 0, so ω₀ = √(k / m) is no real rate; it runs away
+        return None
     if pulled:
         balance, centre, stiffness, planet = _balance_in_pull(scene, mass, stiffness, pull)
     else:
