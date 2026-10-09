@@ -1,11 +1,11 @@
 """The sandbox at Tier 8: the Constraints section, a control for every Tier 8 Scene setting.
 
 The section sits in the Environment, offered in a plane. Its controls each make one of the
-Scene's own calls through the window: the solver (A8.20), warm starting (A8.6), the passes a
-step (A7.7), the position correction with Baumgarte's fraction and the slop (A8.7), a body's
-surface, a pair of surfaces' friction chosen or measured (A8.3, A8.16), and a joint added or
-taken away (A8.15). A refusal changes nothing and names its assumption. Each value shown is
-the simulation's, from readings.constraint_settings.
+Scene's own calls through the window: the solver (A8.20), the error frame (A8.22), warm starting
+(A8.6), the passes a step (A7.7), the position correction with Baumgarte's fraction and the slop
+(A8.7), a body's surface, a pair of surfaces' friction chosen or measured (A8.3, A8.16), and a
+joint added or taken away (A8.15). A refusal changes nothing and names its assumption. Each value
+shown is the simulation's, from readings.constraint_settings.
 
 Run offscreen (QT_QPA_PLATFORM=offscreen); skipped where PySide6 is absent.
 """
@@ -110,6 +110,24 @@ def test_the_solver_drop_down_calls_set_solver_and_a_refusal_changes_nothing(
     assert window.scene.warm_starting  # A8.6: warm started by default
     choose(section.choices["set_solver"], "tier 7")  # its memory is on: Tier 7 has none
     assert window.scene.solver == "tier 8" and "no memory" in window.last_error
+
+
+def test_the_error_frame_drop_down_calls_set_error_frame_and_a_refusal_changes_nothing(
+    section, window, monkeypatch
+):
+    calls = spy(window.scene, monkeypatch, "set_error_frame")
+    drop_down = section.choices["set_error_frame"]
+    assert drop_down.currentData() == "lohner"  # A8.22: Lohner's turned frame is the default
+    choose(drop_down, "axes")
+    assert calls == [("axes",)] and window.scene.error_frame() == "axes"
+    assert drop_down.currentData() == "axes"
+    assert readings.constraint_settings(window.scene)["error_frame"] == "axes"
+    window.scene.step()
+    window.refresh()
+    assert not drop_down.isEnabled() and "Reset" in drop_down.toolTip()
+    choose(drop_down, "lohner")  # a refusal: the run has begun
+    assert window.scene.error_frame() == "axes"
+    assert "chosen before a run (A8.22)" in window.last_error
 
 
 def test_warm_starting_calls_the_scene_and_is_chosen_before_a_run(section, window, monkeypatch):
