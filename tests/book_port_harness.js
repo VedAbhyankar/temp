@@ -44,8 +44,8 @@ function contact(c) {
   const normal = vector(c.n);
   const rnA = C.leverArm(false, vector(c.ra), normal);
   const rnB = C.leverArm(c.disc, vector(c.rb), normal);
-  const point = { a: "a", b: "b", normal, rnA, rnB, reaction: c.reaction };  // λ, as _points gives it (A4.3)
-  const k = C.inverseEffectiveMass(a, b, rnA, rnB, point.reaction);
+  const point = { a: "a", b: "b", normal, rnA, rnB };
+  const k = C.inverseEffectiveMass(a, b, rnA, rnB);
   const before = C.closingSpeed(state, point);
   const j = C.impulse(before, k, quantity(c.e));
   C.applyImpulse(state, point, j);
