@@ -14,7 +14,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     SECOND,
     decimal,
 )
-from engine.tier1_vectors.vector import Vector2
+from engine.tier1_vectors.vector import Vector, Vector2
 from engine.tier2_dynamics.closed_form import RESISTANCE
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier5_gravitation.fields import PER_SECOND
@@ -138,6 +138,34 @@ def aristotles_world(scene):
             mass=decimal(mass, KILOGRAM),
         )
     scene.stop_at_time(decimal("4", SECOND))
+
+
+def four_axes_orbits(scene):
+    scene.bend("A1.14", 4)
+    scene.set_axes(4)
+    scene.set_step_size(decimal("0.01", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_gravitation(True)
+    zero, still = 0.0 * METRE, 0.0 * METRE_PER_SECOND
+    scene.add_body(
+        "Heavy body",
+        x=Vector(zero, zero, zero, zero),
+        v=Vector(still, still, still, still),
+        mass=decimal("1e10", KILOGRAM),
+    )
+    scene.add_body(
+        "Slow body, x-y plane",
+        x=Vector(decimal("1", METRE), zero, zero, zero),
+        v=Vector(still, decimal("0.8088", METRE_PER_SECOND), still, still),
+        mass=decimal("1", KILOGRAM),
+    )
+    scene.add_body(
+        "Fast body, z-w plane",
+        x=Vector(zero, zero, decimal("1", METRE), zero),
+        v=Vector(still, still, still, decimal("0.8251", METRE_PER_SECOND)),
+        mass=decimal("1", KILOGRAM),
+    )
+    scene.stop_at_time(decimal("6", SECOND))
 
 
 def negative_stiffness(scene):
@@ -394,6 +422,19 @@ UNIVERSE_PRESETS = [
         view="plane",
         strobe=decimal("0.5", SECOND),
         tier=2,
+    ),
+    Preset(
+        "FOUR_AXES_ORBITS",
+        "A space of four axes: no orbit holds",
+        "In a universe of four axes Gauss's law makes gravitation fall as 1 / r³. Two bodies "
+        "launched 1 m from 10¹⁰ kg at 99% and 101% of the circular speed, in the x-y and z-w "
+        "planes, part for good: by 6 s one has spiralled in to 0.723 m and the other out to "
+        "1.217 m. No bound orbit is stable, as Ehrenfest showed in 1917.",
+        four_axes_orbits,
+        focus="Slow body, x-y plane",
+        view="plane",
+        strobe=decimal("0.25", SECOND),
+        tier=5,
     ),
     Preset(
         "NEGATIVE_STIFFNESS",

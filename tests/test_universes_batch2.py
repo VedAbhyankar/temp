@@ -12,7 +12,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     Dimension,
     decimal,
 )
-from engine.tier1_vectors.vector import Vector2
+from engine.tier1_vectors.vector import Vector, Vector2
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier5_gravitation.fields import PER_SECOND
 from simulation import presets, readings
@@ -83,6 +83,57 @@ def test_lunar_laser_ranging_excludes_dirac_and_the_growing_g_and_keeps_ours():
     rows = readings.evidence(scene, preset)
     assert [row["verdict"] for row in rows] == ["disagrees", "disagrees", "agrees"]
     assert rows[1]["separation"] == pytest.approx(81.04, abs=0.01)  # (7.253e-11 + 4e-13) / 9e-13
+
+
+def _four_axes(speed):
+    """A 1 kg body 1 m from 10¹⁰ kg along x, launched along w, in a space of four axes."""
+    scene = Scene(axes=2)
+    scene.bend("A1.14", 4)
+    scene.set_axes(4)
+    scene.set_step_size(decimal("0.01", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_gravitation(True)
+    zero, still = 0.0 * METRE, 0.0 * METRE_PER_SECOND
+    scene.add_body("Heavy body", x=Vector(zero, zero, zero, zero),
+                   v=Vector(still, still, still, still), mass=decimal("1e10", KILOGRAM))  # fmt: skip
+    scene.add_body("Light body", x=Vector(decimal("1", METRE), zero, zero, zero),
+                   v=Vector(still, still, still, decimal(speed, METRE_PER_SECOND)),
+                   mass=decimal("1", KILOGRAM))  # fmt: skip
+    return scene
+
+
+def test_in_four_axes_gravitation_falls_as_1_over_r_cubed_and_a_slow_orbit_spirals_in():
+    # Gauss in four axes: the pull spreads over 2π² r³, so G M m (1 m) / r³; then
+    # r̈ = (L² - K) / r³ and r² = 1 - (K - L²) t² / r0², K = 0.66743, L = 0.8088 m²/s
+    scene = _four_axes("0.8088")
+    assert scene.axes == 4 and scene.bends() == {"A1.14": 4}
+    rows = {row["law"]: row for row in readings.laws(scene)}
+    assert all(row["expected"] for row in rows.values())
+    for _ in range(200):
+        scene.step()
+    assert _gap(scene) ** 2 == pytest.approx(1 - 0.0132726 * 4, abs=1e-4)  # 0.97309 m at 2 s
+    x = {o.name: o.particle.x for o in scene.objects()}["Light body"]
+    assert x[1].value == 0.0 and x[2].value == 0.0  # the orbit keeps the x-w plane
+    verdicts = {row["law"]: row["verdict"] for row in readings.laws(scene)}
+    assert verdicts["energy"] == verdicts["momentum"] == "kept"  # read in a plane alone: L
+    assert verdicts["angular momentum"] == "undecided"
+
+
+def test_four_axes_are_refused_in_ours_and_keep_gausss_power():
+    scene = Scene(axes=2)
+    with pytest.raises(ValueError, match="A1.14"):
+        scene.set_axes(4)
+    scene = _four_axes("0.81696")
+    with pytest.raises(ValueError, match="Gauss"):
+        scene.bend("A5.3", 2)
+    with pytest.raises(ValueError, match="A1.14"):
+        scene.unbend("A1.14")
+    zero, still = 0.0 * METRE, 0.0 * METRE_PER_SECOND
+    scene.add_object("Marker", x=Vector(zero, zero, zero, zero),
+                     v=Vector(still, still, still, still),
+                     a=Vector(*[0.0 * METRE / SECOND / SECOND] * 4))  # fmt: skip
+    with pytest.raises(ValueError, match="A1.14"):
+        scene.step()  # four axes step bodies with a mass under pushes and gravitation alone
 
 
 RESISTANCE = Dimension(mass=1, time=-1)  # kg/s: Aristotle's medium, a force over a speed

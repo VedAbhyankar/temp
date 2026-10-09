@@ -308,9 +308,13 @@ TIER1_ASSUMPTIONS = (
         "is refused, naming what lies out of the plane. A line's bodies keep their one axis, "
         "and a rigid body its two. On a line the values are quantities and the bodies Tier "
         "0's Particle1D; in two or three axes the values are vectors of exactly that many "
-        "axes and the bodies Tier 1's Particle.",
+        "axes and the bodies Tier 1's Particle. A scene's universe may bend the most axes to "
+        "four (A0.43), chosen while the scene holds no body and no field: gravitation there "
+        "falls as 1 / r^3 by Gauss's law, and the laws' check takes the exterior derivative's "
+        "parts in place of the curl.",
         [
             f"{_SCENE}._checked_axes",
+            "engine.tier5_gravitation.calculus.curl",
             f"{_SCENE}.set_axes",
             f"{_SCENE}._change_dimension",
             "simulation.scene._with_axes",
@@ -319,6 +323,9 @@ TIER1_ASSUMPTIONS = (
         ],
         [
             f"{_PLANE}test_a_scene_states_its_number_of_axes_and_refuses_any_other",
+            "tests/test_universes_batch2.py::test_in_four_axes_gravitation_falls_as_1_over_r_cubed"
+            "_and_a_slow_orbit_spirals_in",
+            "tests/test_universes_batch2.py::test_four_axes_are_refused_in_ours_and_keep_gausss_power",
             f"{_PLANE}test_an_empty_scene_takes_its_number_of_axes_and_a_line_keeps_its_own",
             f"{_PLANE}test_a_plane_becomes_space_with_every_body_in_z_0_and_back_only_when"
             "_all_stay_there",

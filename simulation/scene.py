@@ -143,6 +143,7 @@ DEFAULT_STEP_SIZE = decimal("0.01", SECOND)
 RUN_STEP_LIMIT = 2_000_000  # run() stops here whatever it waits for (A0.33)
 LOOKAHEAD_STEP_LIMIT = 200_000  # how far a copy may run ahead to close an event's window
 AXES = (1, 2, 3)  # a line, a flat scene, a solid one
+MOST_AXES = 3  # our universe's space: three axes at most (A1.14); a universe may bend it to 4
 COLLISIONS = (None, "elastic", "stick", "contact")  # what touching bodies do (A4.8, A7.13)
 STATIC_COLOR = "#8c8c8c"  # a static body's colour unless chosen: a floor reads as grey
 LAWS = ("energy", "momentum", "angular momentum")  # the conservation laws checked (A5.16)
@@ -683,6 +684,9 @@ class Scene(
         line's bodies are Tier 0's and keep their one axis; a rigid body turns in a
         plane (A6.9) and keeps its two."""
         axes = self._checked_axes(axes)
+        if max(axes, self._axes) > 3 and axes != self._axes and (self._objects or self._fields):
+            raise ValueError("a space of four axes is chosen while the scene holds no body and "
+                             "no field (A1.14)")  # fmt: skip
         if axes != self._axes and self._objects:
             self._change_dimension(axes)
         self._axes = axes
@@ -773,10 +777,10 @@ class Scene(
                 found.append((f"the {name}'s g", field.g))
         return found
 
-    @staticmethod
-    def _checked_axes(axes):
-        if axes not in AXES:  # A1.14
-            raise ValueError(f"a scene has 1, 2 or 3 axes, not {axes!r}")
+    def _checked_axes(self, axes):
+        most = self._universe.value("A1.14") if hasattr(self, "_universe") else MOST_AXES
+        if axes not in AXES and not (isinstance(axes, int) and 4 <= axes <= most):  # A1.14
+            raise ValueError(f"a scene has 1, 2 or 3 axes, not {axes!r} (A1.14)")
         return axes
 
     def _checked(self, value, dimension, role):
@@ -1698,6 +1702,8 @@ class Scene(
                              "step moves bodies by their own weight and pushes alone (A2.3)")  # fmt: skip
         if on and "gravitation" not in self._fields:
             power = self.rule("A5.3")  # A5.3, the power of distance as the universe has it
+            if self._axes > 3:  # A1.14, A5.3: Gauss's law in d axes, the pull as 1 / r^(d - 1)
+                power = self._axes - 1
             rate = self.rule("A5.2")  # A5.2, G's rate of change as the universe has it
             self._add_field("gravitation", environment.Gravitation("force", power, rate))
             self._fields["gravitation"].at(self._time)  # A5.2: G as it is now
@@ -3686,6 +3692,14 @@ class Scene(
         noticed in this step.
         A law the environment leaves undefined refuses the step (A5.17)."""
         before = self._time
+        if self._axes > 3:  # A1.14 bent: four axes hold bodies, their pushes and gravitation
+            held = [o.name for o in self._objects.values() if o.mass is None or o.shape is not None]
+            held += [o.name for o in self._objects.values() if o.mass is not None and (
+                self._oscillation.holds(o.id) or self._charges.holds(o.id))]  # fmt: skip
+            held += [name for name in self._fields if name != "gravitation"]
+            if held:
+                raise ValueError(f"a scene of {self._axes} axes steps bodies with a mass under "
+                                 f"pushes and gravitation alone, not {', '.join(held)} (A1.14)")  # fmt: skip
         bends.negative_mass_reach(self)  # A2.2: where a negative mass is taken, and where refused
         if self._at_start() and not self._lookahead:  # A5.16: the laws are checked from here
             self._laws_start, self._law_breaks = self._system_totals(), {}

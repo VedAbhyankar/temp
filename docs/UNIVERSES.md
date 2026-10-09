@@ -84,6 +84,7 @@ notes log it in their re-openings.
 | Id | Tier | Parameter | Ours | Allowed | What breaks |
 |---|---|---|---|---|---|
 | A1.3 | 1 | the metric of distances between places | Euclidean | Euclidean, manhattan or chebyshev | a distance depends on its direction (a vector's length is A1.26's); turning a scene changes it, and angular momentum or energy is lost (A5.13) |
+| A1.14 | 1 | the most axes a scene may have | 3 | 3 or 4 | nothing conserved breaks; gravitation falls as 1 / r³ by Gauss's law and no bound orbit is stable ([FOUR_AXES_ORBITS](preset:FOUR_AXES_ORBITS)); chosen with no body and no field; A5.3 keeps the power d − 1 there |
 | A1.26 | 1 | the norm of a vector's length | Euclidean | euclidean, manhattan or chebyshev (the max norm), at any moment | a speed, a force's size and ½ m \|v\|² change as a vector turns while distances keep A1.3's metric; the work F · v dt no longer adds up to the kinetic energy, and energy is withdrawn where a velocity turns ([MANHATTAN_SPEEDS](preset:MANHATTAN_SPEEDS)); `scene.set_norm(name)` is the same call; rigid and static bodies, charges, Einstein's mechanics and the systems refuse it |
 | A2.2 | 2 | the signs a mass may take | positive | positive, or either sign and surely nonzero | nothing conserved: a positive and a negative mass run away together without bound, momentum and energy kept at zero ([NEGATIVE_MASS_RUNAWAY](preset:NEGATIVE_MASS_RUNAWAY)); it collides and rides springs ([NEGATIVE_MASS_COLLISION](preset:NEGATIVE_MASS_COLLISION), [NEGATIVE_MASS_ON_A_SPRING](preset:NEGATIVE_MASS_ON_A_SPRING)); a collision whose masses may sum to zero, a circular orbit about a negative mass, a gas or a rigid body of one is refused with its reason, and a negative mass with charges, joints, a frame or relativity is refused |
 | A2.3 | 2 | the medium's resistance R | 0 kg/s: F = m a | 0, or surely above 0 and at most 10⁶ kg/s: Aristotle's v = F / R | energy, momentum and angular momentum: a body stops the moment its force does; a thrown stone falls straight down, the heavier faster in proportion ([ARISTOTLES_WORLD](preset:ARISTOTLES_WORLD)); rigid bodies, springs, charges, collisions and gravitation between bodies refuse it |
@@ -122,6 +123,7 @@ Each is a preset in `simulation/presets/universes.py`, or in its tier's presets 
 | STATIC_BELOW_KINETIC | A8.3, μ_s = 0.7, μ_k = 0.9 | a block on a 40° slope can neither rest nor slide; the engine stops it each step, its friction 6.31 N above its static ceiling 5.27 N; μ_k ≤ μ_s leaves every slope an answer |
 | GROWING_G | A5.2, λ = 0.02 per second | a 1 m circular orbit draws in to 0.669 m by 20 s, within 0.2% of exp(−λ t) m, its angular momentum 0.81696 kg m²/s kept, its period 7.69 s down to 3.46 s; lunar laser ranging's Ġ/G = (4 ± 9) × 10⁻¹³ per year excludes Dirac's G ∝ 1 / t by 81 σ |
 | ARISTOTLES_WORLD | A2.3, R = 10 kg/s | stones of 1 kg and 2 kg thrown at 10 m/s across and up fall straight down at 0.982 and 1.964 m/s, equal distances in equal times; folio 107v's power 2.01414 ± 0.00365 excludes Aristotle's 1 by 278 σ |
+| FOUR_AXES_ORBITS | A1.14, four axes | launches at 99% and 101% of the circular speed, in the x-y and z-w planes, reach 0.723 m and 1.217 m by 6 s, every law kept; Eöt-Wash finds 1 / r² down to 52 μm, so no extra axis larger than about 30 μm |
 | NEGATIVE_STIFFNESS | A9.1, either sign | a block on −100 N/m nudged 1 mm runs away as 1 mm cosh 10t, 74.2 mm by 0.5 s, its energy kept at −5 × 10⁻⁵ J; matter rests only at a minimum of its energy, where the stiffness is positive |
 | SOUND_FASTER_THAN_LIGHT | A9.26, any speed | a rod to the Moon carrying sound at 10 c moves its far end at 0.1235 ± 0.0005 s, before light's 1.28 s; a traveller faster than 0.1 c sees the far end move before the strike, and a reply could arrive before its question |
 | COULOMB_EXPONENT_BENT | A11.3, δ = 0.02 | a test charge at half a shell's radius is pushed toward the centre by 3.72 μN; Maxwell's bound of 1873 and every later one exclude δ = 1/50, and Gauss's law gives zero inside only for the inverse square |
@@ -192,3 +194,32 @@ law. Aristotle's b = 1, read from the run's fall, lies 278 σ from it, disagreem
 in tension, within what the folio's reading and the ball's start may hold. Galileo's plane dilutes the weight to a
 constant force along it, so it tests the same law the falling stones do. The thrown stone's parabola in ours, 15.092 m
 high and 27.715 m long, is Two New Sciences' Fourth Day.
+
+### A space of four axes (A1.14, Tier 1, run at Tier 5)
+
+Our rule: a scene has one axis, two or three. The bend: the most axes a scene may have, 3 or 4. Tier 1's `Vector`
+holds any number of quantities from the start (spec Rule 8), so the bend opens `Scene._checked_axes` and nothing in
+the vector code: a four-axis scene is chosen while it holds no body and no field, and holds bodies with a mass and
+gravitation between them. Two checks change with it. The scene's gravitation takes the power d − 1 from the number of
+axes, and a bend of A5.3 to another power is refused there. The laws' check that a pull is the gradient of an energy
+took its curl, defined in two or three axes; in d axes it takes the d(d − 1)/2 parts ∂F_j/∂x_i − ∂F_i/∂x_j of the
+exterior derivative, all zero for a gradient since second partial derivatives commute, of which the curl in three
+axes is the dual.
+
+Why 1 / r³. Gauss's law fixes the flux of a mass's field through any closed surface about it. A point mass's field
+points inward with one size at a distance r, so that size times the area of the sphere of radius r is the same for
+every r. The sphere's area grows as r² in three axes (4π r²) and as r³ in four (2π² r³), so the pull falls as 1 / r²
+in ours and as 1 / r³ there. The scene keeps Newton's pull at 1 m: G M m (1 m) / r³.
+
+What the universe does. The radial equation r̈ = (h² − K) / r³ has the turning and the pull falling off alike, so
+r² = r₀² + (h² − K) t² / r₀² exactly, and only the exact circle is bound for long: a body a little slow falls
+to the centre, winding round infinitely often (Cotes's spiral), a body a little fast leaves along a straight line.
+FOUR_AXES_ORBITS launches two 1 kg bodies 1 m from 10¹⁰ kg, in the x-y and z-w planes, which meet only at the origin,
+at 99% and 101% of the circular speed 0.81696 m/s. By 6 s the slow one is at 0.723 m and the fast one at 1.217 m,
+each within its ranges of the hand's place, with energy and momentum kept. Ehrenfest drew the conclusion in 1917
+(Proc. KNAW Amsterdam 20, 200, 1918): in more than three axes neither planets nor atoms bound by such a law are stable.
+
+What our universe's measurement says. The planets' orbits close to within the precessions general relativity
+accounts for, which among power laws only the inverse square and the spring allow (Bertrand 1873). At short range, Lee, Adelberger, Cook, Fleischer and
+Heckel (Phys. Rev. Lett. 124, 101101, 2020) found the pull between test masses follows 1 / r² down to 52 μm, which
+bounds any extra axis gravity spreads into to below about 30 μm at 95% confidence.
