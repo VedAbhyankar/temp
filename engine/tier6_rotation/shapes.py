@@ -61,12 +61,12 @@ class Ball(Disc):
 
     __slots__ = ()
 
-    def inertia(self, mass):
+    def inertia(self, mass, signs=POSITIVE):
         """Its moment of inertia about a diameter at right angles to the plane (A6.2).
 
         I = 2/5 m r²
         """
-        return checked_mass(mass) * self.radius * self.radius * 0.4
+        return checked_mass(mass, signs) * self.radius * self.radius * 0.4  # A2.2
 
     def __repr__(self):
         return f"Ball(radius={self.radius})"
