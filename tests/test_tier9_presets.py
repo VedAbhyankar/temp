@@ -104,3 +104,43 @@ def test_galileos_wide_pendulum_swings_with_the_agms_period_and_falls_behind():
         # The cord's stretch lengthens the period by at most 0.26 mm / 2 m of itself (0.0003 s).
         reach = first["radius"] + third["radius"] + 0.0003
         assert abs(third["value"] - first["value"] - exact) <= reach, name
+
+
+def test_the_millennium_bridges_evidence_sets_the_mode_beside_dallards_measured_0_80_hz_and_no_crowd():
+    from simulation import data
+
+    preset = presets.find_preset("MILLENNIUM_BRIDGE_CROWD")
+    scene = presets.load(preset)
+    [(theory, predicted, measured)] = preset.evidence(scene)  # no row for the untraced 165
+    assert measured.label == "Millennium Bridge, south span, lateral"
+    assert measured.value.value == 0.80 and abs(predicted.value - 0.770001) < 1e-6
+    assert data.compare(theory, predicted, measured).verdict == "undecided"
+
+
+def test_dallards_limiting_number_for_the_measured_south_span_is_8_pi_f_m_zeta_over_k():
+    import math
+
+    from simulation.datasets import find
+    from simulation.presets.tier9 import dallard_limiting_number
+
+    rows = find("OSCILLATORS").measurements
+    frequency = rows["Millennium Bridge, south span, lateral"].value
+    mass = rows["Millennium Bridge, south span, modal mass, measured"].value
+    walker = rows["Millennium Bridge, damping per walker"].value
+    omega = 2 * math.pi * frequency.value
+    for end, expected in (("low end", 64.34), ("high end", 85.79)):
+        zeta = rows[f"Millennium Bridge, damping ratio measured, {end}"].value
+        limit = dallard_limiting_number(frequency, mass, zeta, walker).value
+        assert limit == pytest.approx(expected, abs=0.005)
+        closed = 8 * math.pi * frequency.value * mass.value * zeta.value / walker.value
+        assert limit == pytest.approx(closed, rel=1e-12)
+        # at the limit the walkers' negative damping k N / 2 equals the damping 2 zeta M omega
+        assert limit * walker.value / 2 == pytest.approx(2 * zeta.value * mass.value * omega, rel=1e-12)
+
+
+@pytest.mark.slow
+def test_the_measured_south_span_keeps_to_its_closed_forms_under_the_empty_deck_and_both_crowds():
+    scene = presets.load(presets.find_preset("MILLENNIUM_BRIDGE_AS_MEASURED"))
+    assert scene.run()
+    for obj in scene.objects():
+        assert scene.agrees_with_calculator(obj.id), obj.name

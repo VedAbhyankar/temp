@@ -63,10 +63,11 @@ REMAINDER_SHARE = 0.5
 TURN_LIMIT = 0.379
 
 # A5.32: the corner of near-radial orbits near their collision that the proof leaves out
-# (e > 1 - 1e-8, E < 0.001) lies inside the corner the World refuses, with margins of 1e-8 in e
-# and 0.001 in E, far above the rounding of either; unbound orbits (a <= 0) are refused too.
-REFUSED_ECCENTRICITY = 1.0 - 2e-8
-REFUSED_ANOMALY = 0.002
+# (e > 1 - 1e-8, E < 0.001) lies inside the corner the World flags, with margins of 1e-8 in e
+# and 0.001 in E, far above the rounding of either; unbound orbits (a <= 0) are flagged too.
+# A flagged orbit runs on, its ranges declared untrusted from that step (World.left_by).
+UNPROVEN_ECCENTRICITY = 1.0 - 2e-8
+UNPROVEN_ANOMALY = 0.002
 
 # A5.6: a third column under 2^-40 of a place's or velocity's length is the runs' rounding alone
 # (the share below which a range rides in the rounding, A5.23).
@@ -231,8 +232,8 @@ def unproven_orbit(law, masses, places, velocities, given=None):
     Frobenius norm is sqrt(d + 3) G M / r^3 in d axes, the distance r = sqrt(d + 3) |a| / |J_ii|_F,
     G M = |a| r^2 and the place r_hat r, r_hat = -a / |a|. With 1 / a = 2 / r - v^2 / (G M)
     (vis-viva), e^2 = 1 - (|x|^2 |v|^2 - (x . v)^2) / (G M a) and cos E = (1 - r / a) / e, an
-    unbound orbit (1 / a <= 0) and a near-radial one near its collision (e > REFUSED_ECCENTRICITY,
-    E < REFUSED_ANOMALY) are refused. A body pulled by other bodies of the World is read by the
+    unbound orbit (1 / a <= 0) and a near-radial one near its collision (e > UNPROVEN_ECCENTRICITY,
+    E < UNPROVEN_ANOMALY) are named, and the World flags them; the run goes on. A body pulled by other bodies of the World is read by the
     assumption alone: the nearest mass sets the radius.
     Derivation: docs/tier_notes/tier5.md, "The step's turn".
     """
@@ -257,8 +258,8 @@ def unproven_orbit(law, masses, places, velocities, given=None):
         if inverse_a <= 0.0:  # A5.32: an unbound orbit, outside the proof
             return f"body {i}: an unbound orbit (1/a = {inverse_a:.3g} /m), outside the proof"
         e = math.sqrt(max(0.0, 1.0 - (r * r * vv - xv * xv) * inverse_a / gm))
-        if e > REFUSED_ECCENTRICITY and (1.0 - r * inverse_a) / e > math.cos(REFUSED_ANOMALY):
-            return f"body {i}: e = {e:.10g} within {REFUSED_ANOMALY} rad of its collision"  # A5.32
+        if e > UNPROVEN_ECCENTRICITY and (1.0 - r * inverse_a) / e > math.cos(UNPROVEN_ANOMALY):
+            return f"body {i}: e = {e:.10g} within {UNPROVEN_ANOMALY} rad of its collision"  # A5.32
     return None
 
 

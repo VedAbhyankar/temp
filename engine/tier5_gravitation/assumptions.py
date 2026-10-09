@@ -453,7 +453,7 @@ ASSUMPTIONS = (
         "infimum is 0.75913). Within half of rho each power's term is bounded by half the "
         "bound of the one before. The World reads the step's turn h kappa at the start of every "
         "step and allows it only strictly under 0.379, 0.00055 under half the proven bound "
-        "(0.37955), so h < rho / 2 strictly; it refuses an unbound orbit and a near-radial one "
+        "(0.37955), so h < rho / 2 strictly; it flags an unbound orbit and a near-radial one "
         "within E = 0.002 of its collision (e > 1 - 2e-8), which the proof does not cover. "
         "From the first step either fails it says its ranges are no longer trustworthy, as "
         "A5.6's remainder check does; each step carries its own flag, and the Laws table reads "
@@ -486,8 +486,8 @@ ASSUMPTIONS = (
             "_under_half_of_it",
             f"{_ERROR}test_the_box_bound_lies_under_every_place_of_its_box",
             f"{_ERROR}test_a_step_is_flagged_at_the_limit_itself",
-            f"{_ERROR}test_an_orbit_outside_the_proof_is_refused_from_its_first_step",
-            f"{_ERROR}test_a_near_radial_orbit_near_its_collision_is_refused",
+            f"{_ERROR}test_an_orbit_outside_the_proof_is_flagged_from_its_first_step_and_runs_on",
+            f"{_ERROR}test_a_near_radial_orbit_near_its_collision_is_flagged",
         ],
     ),
     Assumption(

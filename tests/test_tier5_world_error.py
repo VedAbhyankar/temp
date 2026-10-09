@@ -517,14 +517,14 @@ def test_the_turn_bound_is_proven_on_every_served_ellipse_and_the_limit_sits_und
     # A5.32: tools/turn_radius.py covers e in [0, 1] and E in [0, pi], less the corner
     # e > 1 - 1e-8, E < 0.001, with boxes worked in outward-rounded interval arithmetic: every
     # box clears kappa rho >= 0.7591, 70 795 of them. TURN_LIMIT = 0.379 sits 0.00055 under half
-    # of it, 0.37955; the corner the World refuses holds the one the proof leaves out. 0.7592
+    # of it, 0.37955; the corner the World flags holds the one the proof leaves out. 0.7592
     # cannot be proven: kappa rho falls to 0.75913 as e -> 1 at E = 2.419.
     tool = turn_radius_tool()
     boxes, _, least = tool.prove()
     assert boxes == tool.RUN_RECORD["boxes"] == 70795 and least >= tool.BOUND == 0.7591
     assert integrators.TURN_LIMIT < tool.BOUND / 2.0
-    assert integrators.REFUSED_ECCENTRICITY <= tool.E_MAX
-    assert integrators.REFUSED_ANOMALY >= tool.E_CUT
+    assert integrators.UNPROVEN_ECCENTRICITY <= tool.E_MAX
+    assert integrators.UNPROVEN_ANOMALY >= tool.E_CUT
     with pytest.raises(ArithmeticError):
         tool.prove(bound=0.7592)
 
@@ -569,14 +569,15 @@ def test_a_step_is_flagged_at_the_limit_itself():
 
 
 @pytest.mark.parametrize(
-    "speed_factor, refused",
+    "speed_factor, flagged",
     [(1.5, "unbound"), (1.0, None), (0.0, None)],
     ids=["hyperbola", "circle", "radial fall from rest"],
 )
-def test_an_orbit_outside_the_proof_is_refused_from_its_first_step(speed_factor, refused):
+def test_an_orbit_outside_the_proof_is_flagged_from_its_first_step_and_runs_on(speed_factor, flagged):
     # A5.32: a body 10 m from 1e12 kg held still, across the line at 1.5 times the circular
     # speed (e = 1.25, unbound), at the circular speed, and at rest (a radial fall, e = 1, at
-    # its apoapsis, E = pi, inside the proof). Only the hyperbola is refused.
+    # its apoapsis, E = pi, inside the proof). Only the hyperbola is flagged, and it runs on: a flyby or an
+    # escape is stepped, its ranges declared untrusted from the first step.
     start = decimal("10", METRE)
     speed = gravity.circular_speed(CENTRE_MASS, start) * speed_factor
     moon = Particle(x=Vector2(start, 0.0 * METRE), v=Vector2(0.0 * MS, speed),
@@ -584,17 +585,20 @@ def test_an_orbit_outside_the_proof_is_refused_from_its_first_step(speed_factor,
     world = integrators.World([moon], integrators.fixed_masses([(CENTRE_MASS, ORIGIN)]),
                               "velocity verlet")  # fmt: skip
     world.step(decimal("0.01", SECOND))
-    if refused is None:
+    if flagged is None:
         assert world.unproven is None and not world.turn_passed
     else:
-        assert refused in world.unproven and world.turn_passed and world.left_by == "turn"
+        assert flagged in world.unproven and world.turn_passed and world.left_by == "turn"
+        before = moon.x.nominal()
+        world.step(decimal("0.01", SECOND))
+        assert world.steps == 2 and moon.x.nominal() != before and world.estimate_left == 1
 
 
-def test_a_near_radial_orbit_near_its_collision_is_refused():
+def test_a_near_radial_orbit_near_its_collision_is_flagged():
     # A5.32: a radial orbit (e = 1) of semi-major axis 5 m about 1e12 kg held still. At rest
     # 10 m out it is at its apoapsis, E = pi, inside the proof. Falling inward 5e-6 m from the
     # centre at sqrt(G M (2 / r - 1 / a)), 1 - cos E = r / a = 1e-6 and E = 0.0014 rad, under
-    # REFUSED_ANOMALY = 0.002: refused.
+    # UNPROVEN_ANOMALY = 0.002: flagged.
     law, one = integrators.fixed_masses([(CENTRE_MASS, ORIGIN)]), [decimal("1", KILOGRAM)]
     still = [Vector2(0.0 * MS, 0.0 * MS)]
     assert integrators.unproven_orbit(law, one, [Vector2(10.0 * METRE, 0.0 * METRE)], still) is None

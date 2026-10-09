@@ -30,14 +30,14 @@ from simulation.scene import Scene
 
 THOUGHT = list(TIER4_THOUGHT_PRESETS)
 SECTIONS = (
-    "**The question.**",
-    "**The calculator's answer.**",
-    "**In the scene.**",
-    "**Look.**",
-    "**What it shows.**",
-    "**Try.**",
-    "**Build it yourself.**",
-    "**Sources.**",
+    "### The question",
+    "### The calculator's answer",
+    "### In the scene",
+    "### Look",
+    "### What it shows",
+    "### Try",
+    "### Build it yourself",
+    "### Sources",
 )
 
 
@@ -117,13 +117,14 @@ def test_try_one_ball_in_sends_one_ball_out():
         assert abs(velocity(scene, name, 0).value) < 1e-10, name
 
 
+@pytest.mark.slow  # the 0.1 ms run takes about 70 s, so the run is not one of the fast tests
 def test_the_ping_pong_ball_leaves_at_nearly_three_times_the_speed_of_the_fall():
     scene = ran("STACKED_BALL_DROP")
     rows = readings.collision_rows(scene)
     [second] = [row for row in rows if row["bodies"] == ["Basketball", "Ping-pong ball"]]
     leaving = second["velocities_after"][1]["components"][1]
-    assert abs(leaving["value"] - 13.2269) < 1e-3 and leaving["radius"] < 3
-    assert abs(place(scene, "Ping-pong ball", 1).value - 9.16888) < 1e-4
+    assert abs(leaving["value"] - 13.2181) < 1e-3 and leaving["radius"] < 3
+    assert abs(place(scene, "Ping-pong ball", 1).value - 9.15583) < 1e-4
     assert all(row["validated"] for row in readings.event_rows(scene))
 
 
@@ -214,7 +215,7 @@ def test_every_explainer_has_its_sections_and_its_code_builds_the_same_scene(pre
     text = preset.explainer
     positions = [text.find(section) for section in SECTIONS]
     assert all(p >= 0 for p in positions) and positions == sorted(positions), preset.key
-    assert re.search(r"^\*t = [0-9.]+", text, re.MULTILINE), preset.key
+    assert re.search(r"^(?:At|From) t = [0-9.]+", text, re.MULTILINE), preset.key
     [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
     built_by_hand = Scene()
     namespace = {

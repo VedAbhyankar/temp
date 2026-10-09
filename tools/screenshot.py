@@ -1,6 +1,7 @@
 """Pictures of the sandbox and of the guide pages, to look at what they draw.
 
-    python tools/screenshot.py sandbox KEY [STEPS] [OUT.png]   the window with a preset, after STEPS
+    python tools/screenshot.py sandbox KEY [STEPS|stop] [OUT.png]   the window with a preset, after STEPS
+                                                                     (stop: run to the preset's stop)
     python tools/screenshot.py guide NAME [OUT.png]            a guide page (docs/guide/NAME.html)
     python tools/screenshot.py book NAME [OUT.png]             a page of the book (docs/book/NAME.html)
 
@@ -24,7 +25,8 @@ CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacO
 
 
 def sandbox(key, steps=0, out=None):
-    """Save a picture of the sandbox with the preset `key` loaded, after `steps` steps."""
+    """Save a picture of the sandbox with the preset `key` loaded, after `steps` steps, or at the
+    preset's stop when `steps` is "stop" (run in the window's chunks, which redraws far less)."""
     from PySide6 import QtWidgets
 
     app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
@@ -34,8 +36,11 @@ def sandbox(key, steps=0, out=None):
     window.resize(1600, 980)
     window.show()
     window.load_preset(key)
-    for _ in range(int(steps)):
-        window.step_once()
+    if str(steps) == "stop":
+        window.run_to_stop()
+    else:
+        for _ in range(int(steps)):
+            window.step_once()
     if window.scene.gases():  # Tier 12: the drawer opens on the Gas page, with its views
         window.drawer.setCurrentWidget(window.readings_page)
         window.readings_tabs.setCurrentWidget(window.gas_panel)

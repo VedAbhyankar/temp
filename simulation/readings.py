@@ -46,7 +46,7 @@ from engine.tier5_gravitation import gravity as gravitation
 from engine.tier5_gravitation.assumptions import ASSUMPTIONS as TIER5_ENGINE
 from engine.tier6_rotation.assumptions import ASSUMPTIONS as TIER6_ENGINE
 from engine.tier9_oscillation.assumptions import ASSUMPTIONS as TIER9_ENGINE
-from engine.tier6_rotation.shapes import Box, Disc, Dumbbell
+from engine.tier6_rotation.shapes import Ball, Box, Disc, Dumbbell
 from engine.tier7_collision.assumptions import ASSUMPTIONS as TIER7_ENGINE
 from engine.tier8_constraints.assumptions import ASSUMPTIONS as TIER8_ENGINE
 from engine.tier10_analytical.assumptions import ASSUMPTIONS as TIER10_ENGINE
@@ -238,6 +238,24 @@ def frame_path(scene, object_id, indices):
         tuple(c["value"] for c in figure(place)["components"])
         for place in chosen_frames.path(scene, object_id, indices)
     ]
+
+
+def sample_times(scene, object_id, indices):
+    """The moments, in s, of a body's recorded samples at `indices`: the third axis of a view
+    that stacks the plane through time."""
+    trace = scene.trace(object_id)
+    return [trace.time[i] for i in indices]
+
+
+def frame_axes(scene, indices, from_frame):
+    """The axes of the frame a drawing is not made from, at the chosen frame's rider's samples
+    `indices` (simulation.frames.stack_axes), as plain numbers: [(t, (x, y[, z]), angle)],
+    the origin in m and the angle in rad of the other frame's x axis from the drawing's."""
+    return [
+        (t, tuple(c["value"] for c in figure(origin)["components"]),
+         0.0 if angle is None else angle.value)
+        for t, origin, angle in chosen_frames.stack_axes(scene, indices, from_frame)
+    ]  # fmt: skip
 
 
 def snapshot(scene):
@@ -1271,6 +1289,8 @@ def system_history(scene, nominal=True, most=2000):
 
 def shape_text(shape):
     """A shape in words: "a disc of radius 0.5 m", "a box 3 m by 4 m", "a dumbbell 100 m long"."""
+    if isinstance(shape, Ball):
+        return f"a ball of radius {shape.radius.value:g} m"
     if isinstance(shape, Disc):
         return f"a disc of radius {shape.radius.value:g} m"
     if isinstance(shape, Box):
@@ -1842,6 +1862,56 @@ def pair_restitution_rows(scene):
         }
         for a, b, e in scene.pair_restitutions()
     ]
+
+
+def constraint_settings(scene):
+    """Tier 8's settings as plain data, for the sandbox's controls (A8.6, A8.7, A8.15, A8.16,
+    A8.20, A8.22): the solver, its memory, passes and error frame, the position correction with
+    its fraction and slop, each body's surface, each pair of surfaces' coefficients (with where
+    each came from), each joint."""
+    kind, fraction, slop = scene.position_correction
+
+    def names(object_id):
+        return None if object_id is None else scene.get_object(object_id).name
+
+    table = [
+        {
+            "surfaces": [first, second],
+            "static": figure(pair.static.value),
+            "kinetic": figure(pair.kinetic.value),
+            "static_origin": pair.static.origin,
+            "kinetic_origin": pair.kinetic.origin,
+        }
+        for first, second, pair in scene.friction_table()
+    ]
+    surfaces = {
+        obj.id: scene.surface(obj.id)
+        for obj in scene.objects()
+        if obj.shape is not None or obj.static
+    }
+    known = {s for s in surfaces.values() if s} | {s for row in table for s in row["surfaces"]}
+    return {
+        "solver": scene.solver,
+        "error_frame": scene.error_frame(),
+        "warm_starting": scene.warm_starting,
+        "iterations": scene.iterations,
+        "correction": kind,
+        "fraction": figure(fraction),
+        "slop": figure(slop),
+        "bodies": [{"id": i, "name": names(i), "surface": s} for i, s in surfaces.items()],
+        "surface_names": sorted(known),
+        "friction": table,
+        "joints": [
+            {
+                "name": name,
+                "kind": joint.kind,
+                "first": names(joint.first_id),
+                "second": names(joint.second_id),
+                "length": None if joint.length is None else figure(joint.length),
+            }
+            for name, joint in scene.joints().items()
+        ],
+    }
 
 
 # --- measured data beside the theories (A0.40) --------------------------------------------

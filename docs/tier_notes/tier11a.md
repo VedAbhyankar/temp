@@ -56,7 +56,7 @@ so the field is E_r = −dφ/dr = (k Q/R²) δ f′(x), f(x) = g(x)/(2x). Since 
 
     f′(x) = (x g′(x) − g(x)) / (2x²).
 
-At x = ½: g = 1.5 ln 1.5 − 0.5 ln 0.5 = 0.954771, g′ = 2 + ln 0.75 = 1.712318, and f′(½) = (0.856159 − 0.954771)/0.5 = −0.197225. The field at R/2 points inward for δ > 0, of size **0.197225 δ k Q/R²**. Each bound on δ bounds the field:
+At x = ½: g = 1.5 ln 1.5 − 0.5 ln 0.5 = 0.954771, g′ = 2 + ln 0.75 = 1.712318, and f′(½) = (0.856159 − 0.954771)/0.5 = −0.197225. The field at R/2 points inward for δ > 0, of size 0.197225 δ k Q/R². Each bound on δ bounds the field:
 
 | Experiment | Bound on \|δ\| | Field at R/2, in k Q/R² |
 |---|---|---|
@@ -156,17 +156,29 @@ Tier 10 holds U(q, t) of the places alone (A10.15). `engine/tier11a_charge/lagra
 
 ## Four motions in fields
 
-**The drift in crossed fields is blind to the charge and the mass.** In E across B a frame moving at u = E × B/B² sees the electric field E + u × B = 0 and a pure B, in which every charge circles. So every charge drifts with the frame (Galileo's change of frame, valid while u ≪ c). [E across B: a drift blind to charge and mass](preset:DRIFT_IN_CROSSED_FIELDS) releases an electron from rest in 1000 V/m across 0.01 T. It runs cycloids 2 m E/(|q| B²) = 0.1137 mm high, 3.5724 ns apart, and after three it is at 1.07194 mm, at rest within its range at the cusp: u t = 10⁵ m/s × 10.7174 ns = 1.07174 mm, the 0.2 μm beyond it Boris's phase lag at Ω dt = 0.05.
+### The drift in crossed fields is blind to the charge and the mass
 
-**The radius is the mass.** [Neon's two isotopes, sorted by a magnet](preset:MASS_SPECTROMETER) sends ions of 20 u and 22 u at 10⁵ m/s into 0.1 T. They run circles of 20.729 cm and 22.802 cm, and neon 22 lands at 45.6031 cm after half a turn, a diameter from the start.
+In E across B a frame moving at u = E × B/B² sees the electric field E + u × B = 0 and a pure B, in which every charge circles. So every charge drifts with the frame (Galileo's change of frame, valid while u ≪ c). [E across B: a drift blind to charge and mass](preset:DRIFT_IN_CROSSED_FIELDS) releases an electron from rest in 1000 V/m across 0.01 T. It runs cycloids 2 m E/(|q| B²) = 0.1137 mm high, 3.5724 ns apart, and after three it is at 1.07194 mm, at rest within its range at the cusp: u t = 10⁵ m/s × 10.7174 ns = 1.07174 mm, the 0.2 μm beyond it Boris's phase lag at Ω dt = 0.05.
 
-**A balance of two forces measures a speed.** [Thomson's balance of E and B](preset:THOMSONS_TUBE) sets plates of 10⁴ V/m and coils of 1 mT across an electron at 10⁷ m/s. The forces read 1.60218 × 10⁻¹⁵ N each way, and the electron goes straight for 5 cm: v = E/B. With the speed known, the deflection by E alone gives e/m. Thomson found m/e the same for every gas and every cathode metal, about a thousandth of the hydrogen ion's (D11a.10); his tables are to be read in the source, and CODATA's e/m_e = 1.75882001076 × 10¹¹ C/kg stands in their place. The charges panel flags this electron: β = 0.0334 is past the scene's Newtonian limit of 0.01, and the bound 1 − 1/γ = 5.56 × 10⁻⁴ is printed beside it (A11.14).
+### The radius is the mass
 
-**A balance of the weight weighs a charge.** [Millikan's drop held still](preset:MILLIKANS_DROP) holds a drop of 3.7699 × 10⁻¹⁵ kg carrying 3 e in the Earth's pull, g = 9.82022 m/s² below the origin, by plates of m g/(3 e) = 7.70226 × 10⁴ V/m. The electric force reads 3.70213 × 10⁻¹⁴ N, and the drop stays at the origin, its velocity (0 ± 5.3 × 10⁻⁹) m/s. Millikan's e of 1913, (4.774 ± 0.009) × 10⁻¹⁰ esu, converted at 1 C = 2 997 924 580 esu, is (1.592435 ± 0.003002) × 10⁻¹⁹ C: 0.61% below the SI's exact e. Millikan calls the ± an estimated limit of uncertainty (p. 143), so its σ is a/√3 = 0.001733 × 10⁻¹⁹ C, and his e lies 5.621σ from the SI's: it disagrees (D11a.11). His drops fell at Stokes's terminal speed, and the viscosity of air he took was too low; the X-ray measurements of the 1930s raised e. The viscosity he used (D11a.15) is to be read in the source.
+[Neon's two isotopes, sorted by a magnet](preset:MASS_SPECTROMETER) sends ions of 20 u and 22 u at 10⁵ m/s into 0.1 T. They run circles of 20.729 cm and 22.802 cm, and neon 22 lands at 45.6031 cm after half a turn, a diameter from the start.
 
-**A field that grows holds a charge.** [A magnetic bottle: one proton held, one let out](preset:MAGNETIC_BOTTLE) puts two coils of radius 0.5 m and 150 kA, 2 × 1.7154 a apart, on one axis: B₀ = 0.0481568 T at the middle and 0.192626 T in a coil's plane; the axis's greatest field, 0.192636 T, lies 3 mm inside that plane, a mirror ratio of 4.00018. A charge whose gyroradius is small beside the length over which B changes keeps μ = m v⊥²/(2B) (Jackson ch. 12), and the speed is kept, so it turns back where B = B₀/sin²α₀ (closed_form.mirror_turning_field) and escapes only inside the loss cone, asin √(B₀/B_max) = 29.9993°. The proton launched at 45° turns at z = 0.4497 m (the axis value for 2 B₀ is 0.44992 m), its μ within 2.4 × 10⁻⁴ of 8.6875 × 10⁻¹⁷ J/T through 19 μs, and is back at the middle moving the other way. The one launched at 25° passes the coil's plane near 11.5 μs, 1.369 m from the middle at 19 μs. The run needed one logged re-opening of this tier: the loop's field at a place carrying a step's range (10⁻⁷ m) was refused by the AGM, and K and E are now bounded by their values at the two ends of m's range (A11.10).
+### A balance of two forces measures a speed
 
-**Three motions in one run.** [A proton in a dipole's field: gyration, bounce and drift](preset:AURORA) puts a dipole of 2.2 × 10⁵ A m² at the origin (B₀ = 0.022 T on its equator at 1 m, pointing along −z) and a proton of 5 × 10⁴ m/s at 40° to the line through (1, 0, 0), a gyroradius of 1.5251 cm. To first order in that radius over the scale of B the proton circles its line in 2.9816 μs, bounces to the latitude where B = B₀/sin² 40° = 2.4203 B₀, 26.249°, z = 0.35576 m, in 73.68 μs a bounce, and drifts round the dipole. The run, 2567 steps and 77 μs, crosses the equator at 37.845 μs and 75.664 μs, a bounce 2.69% longer than the guiding centre's 73.683 μs, turns at z = ±0.3760 m, 0.0202 m beyond the calculator's mirror, and drifts 3.1° east each half bounce, 1.4 km/s against 2.82 km/s at the equator. The gap is the gyroradius. The theory wants the guiding centre's pitch angle, and the preset sets the proton's, at the outermost point of its circle, moving with the curvature drift v_c = 3 (ρ/L) v∥²/v⊥ = 2088.5 m/s. In the frame of that drift the gyration speed is v⊥ − v_c, so the guiding centre's pitch angle is 36.94°, whose bounce is 75.491 μs: to first order a gap of 1.597 ρ/L = 2.44%, and the rest, 0.23%, of second order. Halving the step moves the crossing by 0.006 μs, as dt²; a field 16 times stronger, ρ/L = 0.095%, brings the gap to 0.153%. The explainer derives the term and runs each check. Its numbers are chosen, scaled down: the Earth's moment and distance are not in the register.
+[Thomson's balance of E and B](preset:THOMSONS_TUBE) sets plates of 10⁴ V/m and coils of 1 mT across an electron at 10⁷ m/s. The forces read 1.60218 × 10⁻¹⁵ N each way, and the electron goes straight for 5 cm: v = E/B. With the speed known, the deflection by E alone gives e/m. Thomson found m/e the same for every gas and every cathode metal, about a thousandth of the hydrogen ion's (D11a.10); his tables are to be read in the source, and CODATA's e/m_e = 1.75882001076 × 10¹¹ C/kg stands in their place. The charges panel flags this electron: β = 0.0334 is past the scene's Newtonian limit of 0.01, and the bound 1 − 1/γ = 5.56 × 10⁻⁴ is printed beside it (A11.14).
+
+### A balance of the weight weighs a charge
+
+[Millikan's drop held still](preset:MILLIKANS_DROP) holds a drop of 3.7699 × 10⁻¹⁵ kg carrying 3 e in the Earth's pull, g = 9.82022 m/s² below the origin, by plates of m g/(3 e) = 7.70226 × 10⁴ V/m. The electric force reads 3.70213 × 10⁻¹⁴ N, and the drop stays at the origin, its velocity (0 ± 5.3 × 10⁻⁹) m/s. Millikan's e of 1913, (4.774 ± 0.009) × 10⁻¹⁰ esu, converted at 1 C = 2 997 924 580 esu, is (1.592435 ± 0.003002) × 10⁻¹⁹ C: 0.61% below the SI's exact e. Millikan calls the ± an estimated limit of uncertainty (p. 143), so its σ is a/√3 = 0.001733 × 10⁻¹⁹ C, and his e lies 5.621σ from the SI's: it disagrees (D11a.11). His drops fell at Stokes's terminal speed, and the viscosity of air he took was too low; the X-ray measurements of the 1930s raised e. The viscosity he used (D11a.15) is to be read in the source.
+
+### A field that grows holds a charge
+
+[A magnetic bottle: one proton held, one let out](preset:MAGNETIC_BOTTLE) puts two coils of radius 0.5 m and 150 kA, 2 × 1.7154 a apart, on one axis: B₀ = 0.0481568 T at the middle and 0.192626 T in a coil's plane; the axis's greatest field, 0.192636 T, lies 3 mm inside that plane, a mirror ratio of 4.00018. A charge whose gyroradius is small beside the length over which B changes keeps μ = m v⊥²/(2B) (Jackson ch. 12), and the speed is kept, so it turns back where B = B₀/sin²α₀ (closed_form.mirror_turning_field) and escapes only inside the loss cone, asin √(B₀/B_max) = 29.9993°. The proton launched at 45° turns at z = 0.4497 m (the axis value for 2 B₀ is 0.44992 m), its μ within 2.4 × 10⁻⁴ of 8.6875 × 10⁻¹⁷ J/T through 19 μs, and is back at the middle moving the other way. The one launched at 25° passes the coil's plane near 11.5 μs, 1.369 m from the middle at 19 μs. The run needed one logged re-opening of this tier: the loop's field at a place carrying a step's range (10⁻⁷ m) was refused by the AGM, and K and E are now bounded by their values at the two ends of m's range (A11.10).
+
+### Three motions in one run
+
+[A proton in a dipole's field: gyration, bounce and drift](preset:AURORA) puts a dipole of 2.2 × 10⁵ A m² at the origin (B₀ = 0.022 T on its equator at 1 m, pointing along −z) and a proton of 5 × 10⁴ m/s at 40° to the line through (1, 0, 0), a gyroradius of 1.5251 cm. To first order in that radius over the scale of B the proton circles its line in 2.9816 μs, bounces to the latitude where B = B₀/sin² 40° = 2.4203 B₀, 26.249°, z = 0.35576 m, in 73.68 μs a bounce, and drifts round the dipole. The run, 2567 steps and 77 μs, crosses the equator at 37.845 μs and 75.664 μs, a bounce 2.69% longer than the guiding centre's 73.683 μs, turns at z = ±0.3760 m, 0.0202 m beyond the calculator's mirror, and drifts 3.1° east each half bounce, 1.4 km/s against 2.82 km/s at the equator. The gap is the gyroradius. The theory wants the guiding centre's pitch angle, and the preset sets the proton's, at the outermost point of its circle, moving with the curvature drift v_c = 3 (ρ/L) v∥²/v⊥ = 2088.5 m/s. In the frame of that drift the gyration speed is v⊥ − v_c, so the guiding centre's pitch angle is 36.94°, whose bounce is 75.491 μs: to first order a gap of 1.597 ρ/L = 2.44%, and the rest, 0.23%, of second order. Halving the step moves the crossing by 0.006 μs, as dt²; a field 16 times stronger, ρ/L = 0.095%, brings the gap to 0.153%. The explainer derives the term and runs each check. Its numbers are chosen, scaled down: the Earth's moment and distance are not in the register.
 
 ## The step that turns a velocity
 
@@ -218,26 +230,26 @@ Geiger and Marsden's Table II is now traced (`GEIGER_MARSDEN`). For gold, N sin�
 
 | Id | Title |
 |---|---|
-| **A11.1** | Charge is a property of a body |
-| **A11.2** | The constants of electromagnetism are written once |
-| **A11.3** | Coulomb's law |
-| **A11.4** | Fields superpose |
-| **A11.5** | A static E is the negative gradient of a potential |
-| **A11.6** | The Lorentz force |
-| **A11.7** | In a flat scene B lies across the plane |
-| **A11.8** | Fields are those of the sources where they are now |
-| **A11.9** | B from currents by Biot-Savart |
-| **A11.10** | Functions with proven ranges |
-| **A11.11** | A magnet is a point dipole |
-| **A11.12** | Charges are stepped by Boris |
-| **A11.13** | Magnetic forces between moving charges are no equal and opposite pair |
-| **A11.14** | Charges are slow |
-| **A11.15** | Charges and sources are named and changed at any moment |
-| **A11.16** | The field layers are readings, and field lines are drawing |
-| **A11.17** | The laws the charges promise |
-| **A11.18** | A what if is flagged in every reading |
-| **A11.88** | A drop in a gas feels Stokes's drag with Cunningham's slip |
-| **A11.89** | Two equal balls that touch share their charge equally |
+| A11.1 | Charge is a property of a body |
+| A11.2 | The constants of electromagnetism are written once |
+| A11.3 | Coulomb's law |
+| A11.4 | Fields superpose |
+| A11.5 | A static E is the negative gradient of a potential |
+| A11.6 | The Lorentz force |
+| A11.7 | In a flat scene B lies across the plane |
+| A11.8 | Fields are those of the sources where they are now |
+| A11.9 | B from currents by Biot-Savart |
+| A11.10 | Functions with proven ranges |
+| A11.11 | A magnet is a point dipole |
+| A11.12 | Charges are stepped by Boris |
+| A11.13 | Magnetic forces between moving charges are no equal and opposite pair |
+| A11.14 | Charges are slow |
+| A11.15 | Charges and sources are named and changed at any moment |
+| A11.16 | The field layers are readings, and field lines are drawing |
+| A11.17 | The laws the charges promise |
+| A11.18 | A what if is flagged in every reading |
+| A11.88 | A drop in a gas feels Stokes's drag with Cunningham's slip |
+| A11.89 | Two equal balls that touch share their charge equally |
 
 Each is stated in full in `engine/tier11a_charge/assumptions.py` and `simulation/assumptions.py` (TIER11A_ASSUMPTIONS), with the code that enforces it, citing its id on the line of the check, and the tests that check it.
 

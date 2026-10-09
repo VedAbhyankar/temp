@@ -141,9 +141,9 @@ def test_a_gas_whose_molecules_never_meet_keeps_one_speed():
     assert gas.pair_events == 0 and gas.events > 0 and len(speeds) == 1
 
 
-SECTIONS = ("**The question.**", "**The calculator's answer.**", "**In the scene.**",
-            "**Look.**", "**What it shows.**", "**Try.**", "**Build it yourself.**",
-            "**Sources.**")  # fmt: skip
+SECTIONS = ("### The question", "### The calculator's answer", "### In the scene",
+            "### Look", "### What it shows", "### Try", "### Build it yourself",
+            "### Sources")  # fmt: skip
 
 
 EXPLAINED = [
@@ -159,7 +159,7 @@ def test_each_explainer_has_its_sections_and_its_code_builds_the_same_scene(pres
     text = preset.explainer
     positions = [text.find(section) for section in SECTIONS]
     assert all(p >= 0 for p in positions) and positions == sorted(positions), preset.key
-    assert re.search(r"^\*t = [0-9.]+", text, re.MULTILINE)
+    assert re.search(r"^(?:At|From) t = [0-9.]+", text, re.MULTILINE)
     [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
     by_hand = Scene()
     names = {"KELVIN": KELVIN, "ELECTRON_MASS": ELECTRON_MASS, "PASCAL_SECOND": PASCAL_SECOND,

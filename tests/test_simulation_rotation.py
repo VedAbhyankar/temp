@@ -6,6 +6,8 @@ declared 0.1 rad it may lag by; under velocity Verlet it is exact. Every step is
 checked against the turning's own calculator, and a reset brings back the start.
 """
 
+import math
+
 import pytest
 
 from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
@@ -301,3 +303,99 @@ def test_foucaults_sine_law_at_the_observatoire_stands_below_his_one_bound_of_18
     scene.set_fictitious_forces(False)
     _, bob = scene.frame_view()
     assert not bob["holds"] and bob["unexplained"][1].value == pytest.approx(4.72199e-6, 1e-5)
+
+
+def test_the_other_frames_axes_through_time_turn_by_the_rides_angle_either_way_round():
+    """A6.13: drawn from the ground the ride's axes stand at theta(t) and its origin at X(t);
+    drawn from the ride the ground's axes stand at -theta(t), and its origin at R^T (0 - X)."""
+    scene, ride, ball = merry_go_round(torque="400")
+    scene.set_force(ride.id, "push", Vector2(decimal("300", NEWTON), decimal("-100", NEWTON)))
+    scene.set_frame(ride.id, turning=True)
+    for _ in range(50):
+        scene.step()
+    last = len(scene.trace(ride.id).time) - 1
+    indices = [0, last // 2, last]
+    ground = readings.frame_axes(scene, indices, from_frame=False)
+    ride_s = readings.frame_axes(scene, indices, from_frame=True)
+    assert [row[0] for row in ground] == readings.sample_times(scene, ride.id, indices)
+    assert ground[0][2] == pytest.approx(0.0) and ground[-1][2] > 0.1  # turning up
+    track = scene.trace(ride.id)
+    for (t, origin, angle), (_, there, minus) in zip(ground, ride_s):
+        assert minus == pytest.approx(-angle)
+        i = readings.sample_times(scene, ride.id, range(last + 1)).index(t)
+        assert origin == pytest.approx((track.column("x", 0)[i], track.column("x", 1)[i]))
+        c, s = math.cos(angle), math.sin(angle)  # R^T (-X) = (c, -s; s, c) applied to -X
+        assert there == pytest.approx(
+            (-(c * origin[0] + s * origin[1]), -(-s * origin[0] + c * origin[1])), abs=1e-9
+        )
+    scene.set_frame(ride.id, turning=False)  # axes parallel to the scene's: no angle
+    flat = readings.frame_axes(scene, indices, from_frame=True)
+    assert {row[2] for row in flat} == {0.0}
+    assert flat[-1][1] == pytest.approx((-ground[-1][1][0], -ground[-1][1][1]))
+
+
+def test_foucaults_plane_on_a_turntable_turns_at_minus_the_spin_and_its_explainer_builds_the_scene():
+    import re
+
+    from engine.tier0_kinematics_scalar import quantity
+    from engine.tier6_rotation import units
+    from simulation import presets
+    from simulation.presets.tier6 import plane_turning
+
+    preset = presets.find_preset("FOUCAULT_PENDULUM_ON_A_TURNTABLE")
+    assert preset.stacked and preset.view == "plane"
+    scene = presets.load(preset)
+    assert scene.run()
+    rate = plane_turning(scene)  # the bearing's turning in the turntable's frame
+    assert rate.value == pytest.approx(-0.3, abs=1e-9) and rate.radius < 0.01
+    _, bob = scene.frame_view()
+    assert bob["holds"] and bob["x"][0].value == pytest.approx(-0.0189871, abs=1e-6)
+    [code] = re.findall(r"```python\n(.*?)```", preset.explainer, re.DOTALL)
+    names = {n: getattr(quantity, n) for n in quantity.__all__}
+    names.update(Vector2=Vector2, shapes=shapes, NEWTON=NEWTON, KILOGRAM=KILOGRAM, METRE=METRE)
+    names.update(RADIAN_PER_SECOND=units.RADIAN_PER_SECOND)
+    by_hand = Scene()
+    exec(code, {"scene": by_hand, **names})
+    assert readings.snapshot(by_hand) == readings.snapshot(presets.load(preset))
+
+
+def test_the_merry_go_round_explainer_numbers_are_read_in_the_ride_at_half_and_1_5_s():
+    """The three-axes explainer's numbers, read from the frame at the moments it names (A6.13)."""
+    from simulation import presets
+
+    preset = presets.find_preset("BALL_ACROSS_A_MERRY_GO_ROUND")
+    assert preset.stacked and preset.shows == ("velocity", "acceleration", "forces")
+    scene = presets.load(preset)
+    for moment, place, velocity in (
+        (0.5, (-0.877583, 0.479426), (2.23459, -0.0812685)),
+        (1.5, (0.0707372, -0.997495), (-0.856021, -2.06573)),
+    ):
+        assert not scene.run(limit=decimal(str(moment), SECOND))  # stops at the moment named
+        assert readings.snapshot(scene)["time"]["value"] == pytest.approx(moment, abs=1e-9)
+        _, row = scene.frame_view()
+        assert [c.value for c in row["x"]] == pytest.approx(place, abs=1e-5)
+        assert [c.value for c in row["v"]] == pytest.approx(velocity, abs=1e-5)
+
+
+def test_the_turntable_stack_reads_each_place_turned_back_by_the_turntables_angle():
+    """A6.13: read from the turntable, a place is R^T(theta) x, with theta the turntable's angle
+    then, which is omega t; drawn from the ground, the turntable's axes stand at that theta."""
+    from simulation import presets
+
+    scene = presets.load(presets.find_preset("FOUCAULT_PENDULUM_ON_A_TURNTABLE"))
+    assert scene.run()
+    bob = next(b for b in scene.objects() if b.name == "Bob")
+    floor = next(b for b in scene.objects() if b.name == "Turntable")
+    trace, turns = scene.trace(bob.id), scene.trace(floor.id)
+    assert len(trace.time) == len(turns.time)  # one index names one moment in both traces
+    last = len(trace.time) - 1
+    indices = [0, last // 3, last]
+    ground = readings.frame_axes(scene, indices, from_frame=False)
+    places = readings.frame_path(scene, bob.id, indices)
+    for (t, _, angle), (x, y), i in zip(ground, places, indices):
+        assert t == pytest.approx(trace.time[i], abs=1e-12)
+        assert angle == pytest.approx(0.3 * t, abs=1e-6)  # omega t, from the turning calculator
+        gx, gy = trace.column("x", 0)[i], trace.column("x", 1)[i]
+        c, s = math.cos(angle), math.sin(angle)
+        assert (x, y) == pytest.approx((c * gx + s * gy, -s * gx + c * gy), abs=1e-9)
+    assert places[-1][0] != pytest.approx(trace.column("x", 0)[last], abs=1e-6)  # turned by 3 rad
