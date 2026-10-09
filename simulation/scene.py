@@ -3220,8 +3220,7 @@ class Scene(
 
     def set_fictitious_forces(self, on):
         """A2.20: whether the frame's own forces, -m A, are counted on every body there.
-        Uncounted, the first two laws fail in a frame that accelerates, and the
-        readings say so; counted, they hold, and every step checks it."""
+        Uncounted, the first two laws fail in a frame that accelerates, and the readings show them failing; counted, they hold, and every step checks it."""
         self._fictitious = bool(on)
         self._check_frame()
         logger.info("set_fictitious_forces: %s", on)

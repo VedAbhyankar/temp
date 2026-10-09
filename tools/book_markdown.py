@@ -150,7 +150,7 @@ def _closing(lines, start, closes):
 
 def _no_inner_fence(lines, start, end):
     """Fences do not nest: the first ::: closes a fence, so a fence opened inside one would
-    close it early. Say so, naming the lines, and build no wrong page."""
+    close it early. Raise an error naming the lines, and build no wrong page."""
     for k in range(start + 1, end):
         if FIGURE.match(lines[k]) or BOX.match(lines[k]):
             raise ValueError(
