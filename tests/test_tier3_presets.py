@@ -66,6 +66,7 @@ from engine.tier3_energy import energy as energies
 from engine.tier3_energy.units import JOULE, WATT
 from simulation import presets, readings
 from simulation.presets.tier3 import TIER3_PRESETS
+from simulation.presets.tier3_history import TIER3_HISTORY_PRESETS
 from simulation.presets.tier3_thought import TIER3_THOUGHT_PRESETS
 from simulation.scene import Scene
 
@@ -313,6 +314,7 @@ def scenarios(preset):
 
 def test_every_tier_3_preset_is_the_tiers_presets_or_its_thought_experiments():
     history = set(TIER0_HISTORY_PRESETS)  # the history presets: tests/test_tier0_history_presets.py
+    history |= set(TIER3_HISTORY_PRESETS)  # B2's: tests/test_tier3_heat.py
     found = [p.key for p in presets.ALL if p.tier == 3 and p not in history]
     assert sorted(found) == sorted(p.key for p in EVERY)
 

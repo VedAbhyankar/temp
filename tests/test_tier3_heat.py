@@ -20,7 +20,9 @@ KG_PER_SECOND = Dimension(0, -1, mass=1)
 
 
 def test_a_kilojoule_into_a_kilogram_of_water_warms_it_by_heat_over_m_c():
-    capacity = heat.heat_capacity(decimal("1", KILOGRAM), decimal("4186", JOULE_PER_KILOGRAM_KELVIN))
+    capacity = heat.heat_capacity(
+        decimal("1", KILOGRAM), decimal("4186", JOULE_PER_KILOGRAM_KELVIN)
+    )
     rise = heat.warming(decimal("4186", JOULE), capacity)
     assert rise.dimension == KELVIN
     assert rise.lower <= 1.0 <= rise.upper and rise.radius < 1e-12
@@ -54,6 +56,7 @@ def test_a_weight_falling_through_drag_warms_the_bath_by_the_heat_the_drag_made(
     assert 0.2 < rise.value < 0.25  # m g h less 1/2 m v^2, about 0.98 J, over 4.186 J/K
 
 
+@pytest.mark.slow  # about 50 s: 26040 steps of the fall
 def test_joules_paddle_predicts_the_rise_he_measured_within_three_sigma_and_caloric_fails():
     from simulation import presets
     from simulation.data import compare
@@ -65,3 +68,27 @@ def test_joules_paddle_predicts_the_rise_he_measured_within_three_sigma_and_calo
     verdicts = {theory: compare(theory, prediction, m).verdict for theory, prediction, m in rows}
     work, caloric = list(verdicts.values())
     assert work in ("agrees", "in tension") and caloric == "disagrees"
+
+
+SECTIONS = ("### The question", "### The calculator's answer", "### In the scene",
+            "### Look", "### What it shows", "### Try", "### Build it yourself",
+            "### Sources")  # fmt: skip
+
+
+def test_each_history_explainer_has_its_sections_and_its_code_builds_the_same_scene():
+    import re
+
+    from engine.tier0_kinematics_scalar import quantity
+    from simulation import presets, readings
+    from simulation.presets import tier3_history
+
+    for preset in tier3_history.TIER3_HISTORY_PRESETS:
+        text = preset.explainer
+        positions = [text.find(section) for section in SECTIONS]
+        assert all(p >= 0 for p in positions) and positions == sorted(positions), preset.key
+        [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
+        by_hand = Scene()
+        namespace = {name: getattr(quantity, name) for name in quantity.__all__}
+        namespace.update(vars(tier3_history), scene=by_hand)
+        exec(code, namespace)
+        assert readings.snapshot(by_hand) == readings.snapshot(presets.load(preset))

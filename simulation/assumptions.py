@@ -692,6 +692,19 @@ TIER3_ASSUMPTIONS = (
             "_account_over"
         ],
     ),
+    Assumption(
+        "A3.13",
+        "A scene's dissipated heat warms its bath",
+        "A scene may hold one closed bath of a given heat capacity: the heat its dashpots, drag "
+        "and meetings make (A9.18) all goes into it, and its rise is that heat over the capacity "
+        "(A3.12). A scene without a bath has no rise to read (re-opening 1).",
+        ["simulation.history.HistoryMixin.bath_warming",
+         "simulation.history.HistoryMixin.set_heat_bath"],
+        [
+            "tests/test_tier3_heat.py::test_a_weight_falling_through_drag_warms_the_bath_by_the"
+            "_heat_the_drag_made"
+        ],
+    ),
 )
 
 _COLLIDE = "tests/test_simulation_collisions.py::"
