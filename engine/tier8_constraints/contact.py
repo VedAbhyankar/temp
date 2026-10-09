@@ -26,19 +26,14 @@ class ContactConstraint(Constraint):
     friction: the pair's Friction, or None for a frictionless pair; keys: one per point,
     what matches it to the same point a step later; carried: key -> (normal, friction)
     impulses of the step before, for the warm start; began: whether the pair touched at
-    the step before, so that its contact began before this step; within: (lowest, highest),
-    the range e may take in the scene's universe, our 0 to 1 unless a bend of A7.6 widens it;
-    bent: the words naming that bend, for a refusal.
+    the step before, so that its contact began before this step.
     """
 
-    def __init__(
-        self, a, b, manifold, e, friction=None, keys=None, began=False, fresh=False,
-        within=OURS, bent="",
-    ):  # fmt: skip
+    def __init__(self, a, b, manifold, e, friction=None, keys=None, began=False, fresh=False):
         super().__init__()
         self.a, self.b, self.manifold = a, b, manifold
-        self.within = within  # A7.6: the universe's range for e, ours unless a bend widens it
-        self.e = checked_restitution(e, self.within, bent)  # A7.6
+        self.within = OURS  # A7.6: Tier 8 holds e to our universe's range; no bend reaches it
+        self.e = checked_restitution(e, self.within)  # A7.6
         self.friction = friction
         self.keys = list(keys) if keys is not None else [None] * len(manifold.points)
         self.began, self.fresh = began, fresh

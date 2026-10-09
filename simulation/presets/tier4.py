@@ -404,57 +404,6 @@ def thrown_at_each_other(scene):
     scene.stop_when(scene.watch_position(basketball.id, 0.0 * METRE, axis=1))
 
 
-def huygens_and_wren(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.0001", SECOND))
-    scene.set_collisions("elastic")
-    for row, y, first, second in (
-        ("Equal", "0.6", ("1", "-0.5", "2"), ("1", "0", "0")),
-        ("Boat", "0.2", ("1", "-0.5", "3"), ("1", "0", "1")),
-        ("Inverse", "-0.2", ("1", "-0.5", "3"), ("3", "0.5", "-1")),
-        ("Heavy at rest", "-0.6", ("1", "-0.5", "4"), ("3", "0.5", "0")),
-    ):
-        for side, (mass, x, v) in (("A", first), ("B", second)):
-            scene.add_body(
-                f"{row} {side}",
-                x=Vector2(decimal(x, METRE), decimal(y, METRE)),
-                v=Vector2(decimal(v, METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-                mass=decimal(mass, KILOGRAM),
-                radius=decimal("0.05", METRE),
-            )
-    scene.stop_at_time(decimal("0.5", SECOND))
-
-
-def _huygens_evidence(scene):
-    """Each pair's changes of motion beside Newton's pendulums, the law of Huygens and Wren
-    keeping them equal and opposite (A0.40)."""
-    rows = []
-    for row in ("Equal", "Boat", "Inverse", "Heavy at rest"):
-        kept = third_law_evidence(f"{row} A", f"{row} B", f"Huygens and Wren, {row.lower()}")
-        rows += kept(scene)
-    return rows
-
-
-def robins_pendulum(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.00001", SECOND))
-    scene.set_collisions("stick")
-    scene.add_body(
-        "Ball",
-        x=Vector2(decimal("-0.206", METRE), 0.0 * METRE),
-        v=Vector2(decimal("500", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-        mass=decimal("0.03", KILOGRAM),
-        radius=decimal("0.006", METRE),
-    )
-    scene.add_body(
-        "Pendulum block",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("20", KILOGRAM),
-        radius=decimal("0.15", METRE),
-    )
-    scene.stop_at_time(decimal("0.001", SECOND))
-
 
 # --- evidence: what was measured (simulation.data, A0.40) ---------------------------------
 
@@ -657,31 +606,5 @@ TIER4_PRESETS = [
         view="plane",
         strobe=decimal("0.1", SECOND),
         tier=4,
-    ),
-    Preset(
-        "HUYGENS_AND_WREN",
-        "Huygens and Wren's hard bodies",
-        "The rules Huygens and Wren sent the Royal Society in 1668, run: equal bodies "
-        "exchange speeds, on the shore and on a moving boat; bodies with speeds inverse to "
-        "their sizes rebound with their own speeds; and every pair keeps its momentum, its "
-        "relative speed reversed and its sum of m v².",
-        huygens_and_wren,
-        focus="Inverse A",
-        view="plane",
-        strobe=decimal("0.05", SECOND),
-        tier=4,
-        evidence=_huygens_evidence,
-    ),
-    Preset(
-        "ROBINS_PENDULUM",
-        "Robins's ballistic pendulum",
-        "A 30 g ball at 500 m/s buries itself in a 20 kg block: the pair moves off at "
-        "0.748877 m/s, 99.85% of the ball's energy lost, and the block's swing on a 2 m "
-        "suspension, a chord of 0.338 m, gives back the ball's speed through momentum alone.",
-        robins_pendulum,
-        focus="Pendulum block",
-        view="plane",
-        tier=4,
-        evidence=third_law_evidence("Ball", "Pendulum block", "Momentum kept in the collision"),
     ),
 ]

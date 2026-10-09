@@ -530,7 +530,6 @@ def test_the_plane_is_drawn_from_the_chosen_frame(window):
     """A2.20, A6.13: the merry-go-round's ball runs straight on the ground and curves on the
     ride; the elevator's apple floats where it was let go. The view only reads the frame."""
     window.load_preset("BALL_ACROSS_A_MERRY_GO_ROUND")
-    window.set_stack_mode(False)  # the plane view; the preset opens in the stack
     assert window.run_to_stop()
     plane = window.plane
     ball = next(b.id for b in window.scene.objects() if b.name == "Ball")
@@ -574,10 +573,8 @@ def drag_in(view, start, end):
 
 
 def turned_ride(window, steps=50):
-    """The merry-go-round preset, stepped until its axes stand at a quarter radian or more. The
-    preset opens in the stack; these tests read the plane view, so it is drawn instead."""
+    """The merry-go-round preset, stepped until its axes stand at a quarter radian or more."""
     window.load_preset("BALL_ACROSS_A_MERRY_GO_ROUND")
-    window.set_stack_mode(False)
     for _ in range(steps):
         window.step_once()
     QtWidgets.QApplication.processEvents()

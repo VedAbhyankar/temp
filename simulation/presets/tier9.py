@@ -15,7 +15,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     Quantity,
     decimal,
 )
-from engine.tier1_vectors.angles import PI, degrees, polar
+from engine.tier1_vectors.angles import degrees, polar
 from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
 from engine.tier9_oscillation.units import DAMPING, PER_SECOND, STIFFNESS
@@ -152,15 +152,13 @@ def falling_slinky(scene):
 def steel_rod_pushed(scene):
     scene.set_axes(2)
     scene.set_integrator("velocity verlet")
-    # each of the 20 masses stands for a 5 cm cell of the 1 m bar, at the cell's centre, so
-    # the spacing is L/N and k = E A / spacing = m c^2 / spacing^2 (A9.13)
-    spacing = decimal("0.05", METRE)
+    spacing = decimal("1", METRE) * (1.0 / 19)
     scene.set_step_size(spacing / decimal("5200", METRE_PER_SECOND) * 0.2)
     ids = scene.add_chain(
         "Bar",
         20,
-        Vector2(decimal("0.025", METRE), 0.0 * METRE),
-        Vector2(decimal("0.975", METRE), 0.0 * METRE),
+        Vector2(0.0 * METRE, 0.0 * METRE),
+        Vector2(decimal("1", METRE), 0.0 * METRE),
         decimal("0.05", KILOGRAM),
         decimal("0.05", KILOGRAM) * decimal("5200", METRE_PER_SECOND) ** 2 / (spacing * spacing),
         ends="free",
@@ -284,58 +282,16 @@ def millennium_bridge_crowd(scene):
 
 
 def millennium_evidence(scene):
-    """The model's mode beside Dallard et al.'s measured 0.80 Hz (p. 33). No threshold row:
-    the critical crowd of 165 is untraced, and a comparison of the model's threshold with
-    the bridge's would need the measured modal mass and damping, which the model replaces
-    with its chosen 500 t and 1%."""
     rows = find("OSCILLATORS").measurements
     mass, stiffness = decimal("500000", KILOGRAM), decimal("11703400", STIFFNESS)
     omega = sqrt(stiffness / mass)
     frequency = omega * (1.0 / (2.0 * 3.141592653589793))
+    threshold = decimal("48381", DAMPING) / decimal("300", DAMPING)
     return [
         ("the mode's spring and mass", frequency, rows["Millennium Bridge, south span, lateral"]),
-    ]
-
-
-def dallard_limiting_number(frequency, modal_mass, damping, walker_force):
-    """Dallard et al.'s limiting number of people, N_L = 8 pi f M zeta / k (2001, p. 28, from
-    their equation 9 on p. 27).
-
-    It assumes the walkers are spread uniformly over the whole span and the mode is sinusoidal
-    and normalised to unity, so that the sum of the walkers' squared mode shapes is N / 2 (p.
-    28). The walkers' negative damping is then k N / 2, and N_L is the number at which it equals
-    the damping c = 2 zeta M omega. Dallard et al. say the numerical coefficient alters where the
-    walkers are confined to part of the span.
-    """
-    return 8 * PI * frequency * modal_mass * damping / walker_force
-
-
-def millennium_as_measured(scene):
-    """Dallard et al.'s south span, every figure read from the dataset by its page: 0.80 Hz
-    (p. 33), 160 t (p. 33), 0.6 and 0.8% (p. 21), 300 N s/m (p. 27), and the opening day's density
-    of 1.3 and 1.5 people per square metre (p. 20) over the south span's 108 m by 4 m (p. 17)."""
-    rows = find("OSCILLATORS").measurements
-    frequency = rows["Millennium Bridge, south span, lateral"].value
-    mass = rows["Millennium Bridge, south span, modal mass, measured"].value
-    walker = rows["Millennium Bridge, damping per walker"].value
-    low = rows["Millennium Bridge, damping ratio measured, low end"].value
-    high = rows["Millennium Bridge, damping ratio measured, high end"].value
-    lower = rows["Millennium Bridge, opening day, lower density"].value
-    upper = rows["Millennium Bridge, opening day, upper density"].value
-    length = rows["Millennium Bridge, south span, length"].value
-    width = rows["Millennium Bridge, deck width"].value
-    omega = 2 * PI * frequency
-    stiffness = mass * omega * omega
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.01", SECOND))
-    scene.set_integrator("velocity verlet")
-    sway = decimal("0.01", METRE)
-    _deck(scene, "Empty deck", "0.6", mass, stiffness, 2 * low * mass * omega, None, None, sway)
-    _deck(scene, "Low crowd", "0", mass, stiffness, 2 * low * mass * omega,
-          lower * length * width / 2 * walker, "walkers", sway)  # fmt: skip
-    _deck(scene, "High crowd", "-0.6", mass, stiffness, 2 * high * mass * omega,
-          upper * length * width / 2 * walker, "walkers", sway)  # fmt: skip
-    scene.stop_at_time(decimal("10", SECOND))
+        ("2 zeta omega M / c_w", Quantity(threshold.value, DIMENSIONLESS, threshold.radius),
+         rows["Millennium Bridge, critical crowd"]),
+    ]  # fmt: skip
 
 
 def tacoma_twist(scene):
@@ -491,8 +447,8 @@ TIER9_PRESETS = [
     Preset(
         "STEEL_ROD_PUSHED",
         "A steel bar pushed at one end",
-        "A 1 m, 1 kg bar of mild steel as 20 cells of 5 cm, pushed with 1000 N: its far mass "
-        "waits about 188 us for the push, then keeps within 24.65 um of a rigid bar.",
+        "A 1 m, 1 kg bar of mild steel as 20 masses, pushed with 1000 N: its far end waits "
+        "about 192 us for the push, then keeps within 24.65 um of a rigid bar.",
         steel_rod_pushed,
         focus="Bar 20",
         view="horizontal",
@@ -533,24 +489,13 @@ TIER9_PRESETS = [
     Preset(
         "MILLENNIUM_BRIDGE_CROWD",
         "The Millennium Bridge sways",
-        "A span's sideways mode at 0.77 Hz (the south span's measured 0.80 Hz) with walkers who "
-        "each feed it like a damping of -300 N s/m: 120 walkers and the sway dies, 200 and it "
-        "grows, the threshold near 161.",
+        "A span's sideways mode at 0.77 Hz with walkers who each feed it like a damping of "
+        "-300 N s/m: 120 walkers and the sway dies, 200 and it grows, the threshold near 161.",
         millennium_bridge_crowd,
         focus="200 walkers",
         view="plane",
         tier=9,
         evidence=millennium_evidence,
-    ),
-    Preset(
-        "MILLENNIUM_BRIDGE_AS_MEASURED",
-        "The Millennium Bridge as measured",
-        "Dallard et al.'s south span, 0.80 Hz and 160 t, with 0.6 to 0.8% damping. Empty, it "
-        "dies away; with the opening day's 1.3 to 1.5 walkers per m2 on the span, it grows.",
-        millennium_as_measured,
-        focus="High crowd",
-        view="plane",
-        tier=9,
     ),
     Preset(
         "TACOMA_TWIST",
