@@ -77,7 +77,7 @@
 
 <section id="gradient">
   <h2><span class="sec">§5</span>The gradient: potential to field</h2>
-  <p>The potential φ is a scalar field: one number at each place, in J/kg. The gradient is the vector of its partial derivatives, ∇φ = (∂φ/∂<var>x</var>, ∂φ/∂<var>y</var>), and points the way φ rises fastest. The field g, the force per kilogram, is its negative, g = −∇φ: a body is pulled downhill in potential. A body's potential energy is U = <var>m</var>φ and the force on it F = <var>m</var>g = −∇U.</p>
+  <p>The potential φ is a scalar field: one number at each place, in J/kg. The gradient is the vector of its partial derivatives, ∇φ = (∂φ/∂<var>x</var>, ∂φ/∂<var>y</var>), and points the way φ rises fastest. The field g, the force per kilogram, is its negative, <strong>g = −∇φ</strong>: a body is pulled downhill in potential. A body's potential energy is U = <var>m</var>φ and the force on it F = <var>m</var>g = −∇U.</p>
   {{code:engine/tier5_gravitation/calculus.py:gradient}}
   <p>Newton's potential of a 10¹² kg mass, φ = −G<var>M</var>/<var>r</var>, at (3, 4) m, 5 m away:</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
@@ -97,7 +97,7 @@
 
 <section id="divcurl">
   <h2><span class="sec">§6</span>Divergence and curl</h2>
-  <p>A vector field has two slopes that mean something on their own. The <em>divergence</em>, ∇·F = ∂F<sub><var>x</var></sub>/∂<var>x</var> + ∂F<sub><var>y</var></sub>/∂<var>y</var>, is how much a small box at the place lets out per unit of its volume: positive where the field spreads from a source. The <em>curl</em>, in a plane the number ∂F<sub><var>y</var></sub>/∂<var>x</var> − ∂F<sub><var>x</var></sub>/∂<var>y</var>, is how much the field turns round the place: by Stokes's theorem, a small loop's circulation ∮F·d<var>l</var> is the curl times the loop's area. For a force that circulation is the work it does round the loop.</p>
+  <p>A vector field has two slopes that mean something on their own. The <strong>divergence</strong>, ∇·F = ∂F<sub><var>x</var></sub>/∂<var>x</var> + ∂F<sub><var>y</var></sub>/∂<var>y</var>, is how much a small box at the place lets out per unit of its volume: positive where the field spreads from a source. The <strong>curl</strong>, in a plane the number ∂F<sub><var>y</var></sub>/∂<var>x</var> − ∂F<sub><var>x</var></sub>/∂<var>y</var>, is how much the field turns round the place: by Stokes's theorem, a small loop's circulation ∮F·d<var>l</var> is the curl times the loop's area. For a force that circulation is the work it does round the loop.</p>
   {{code:engine/tier5_gravitation/calculus.py:divergence}}
   {{code:engine/tier5_gravitation/calculus.py:curl}}
   <p>Two fields show the difference: one that spreads straight out, F = (<var>x</var>, <var>y</var>), and one that turns, F = (−<var>y</var>, <var>x</var>), each per second squared.</p>
