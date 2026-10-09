@@ -146,14 +146,17 @@ tier.
 
 ## 8. Open work and known issues
 
-Status at 16:15 UTC, 2026-10-08 (session_01YRRJ5iJAMbo9JD1TUk77Rt, which holds every row below). Merged today by this
-session: vector norm (ea48b9a3), negative mass (1b7505fa), B1 (08c2c0d1), Tier 8's rework (d6e94e0b). Passed, waiting
-in order: wip/neptune at dfdc72ff (after Halley), wip/collisions-2 at 5c7c4013 (after #4). In review when a usage
-limit stopped every agent at 16:10 (it lifts 20:30): Halley, tides round 3, the Euler flag (round 3), the emphasis
-sweep (wip/no-emphasis-r3) then #4, lessons 2 to 6, Tier 8's sandbox, 11b/11c/B11, the port, steel rod and bridge.
-Built, unreviewed: wip/tier13b-batch3 (lesson left), wip/plan-tier14a (begun). Saves: wip/saved/*-1008s and *-1008t.
-Breadth first from now (the owner): the earliest tiers' tasks first (Tiers 2 to 5), later tiers paused. CI: every
-job since this morning fails in 3 s with no log (not started: GitHub Actions blocked on the account; the owner to check).
+Status at 04:50 UTC, 2026-10-09 (session_01YRRJ5iJAMbo9JD1TUk77Rt holds every row below). Merged by this session since
+2026-10-08 10:00: vector norm, negative mass, B1, Tier 8's rework and sandbox, lessons 2 to 6, the tides (G M, A5.43),
+Halley, Neptune, B3 (Moon test, Schiehallion, Newton's mountain), the emphasis sweep, #4 collision scenarios,
+collisions-2, the Tier 7 port, steel rod, Millennium Bridge, the stacked ball drop at 0.1 ms, 3D frame views, the
+vector audit (docs/plans/vector_audit.md) and its first fixes. Passed, held: wip/lessons-2-6-notes at 63638de3 (after
+universes batch 2). Running: universes batch 2, the Euler flag's round-4 review (proof by boxes, A5.32), B2, B3b
+(Galileo's moons, Maupertuis), #15 preset fixes, the Tier 4 line-of-centres re-opening, Tier 6 B4 docs,
+set_error_frame, two small main fixes, a full-suite verifier. Paused until the frontier reaches them: 11b/11c/B11
+reviews, 13b batch 3, the 14a plan, B6/B7, the error-tab review. Rules added: breadth first along the merge order;
+tests at the lower rungs; one review in three below rung 4 on Sonnet (a trial). CI: GitHub jobs do not start (the
+owner to check billing); a Haiku verifier runs the suite instead.
 
 Updated 2026-10-08, 09:00 UTC, by the coordinating session (session_01VY74ta6zghaePx228pSmQu). `main` is the
 integration branch the owner pulls. The account's weekly limit stopped every agent at about 08:40 UTC on 2026-10-08
