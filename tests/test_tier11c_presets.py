@@ -7,8 +7,8 @@ from simulation.presets.tier11c import TIER11C_PRESETS
 from simulation.presets.tier11c_look_back import TIER11C_LOOK_BACK_PRESETS
 from simulation.scene import Scene
 
-SECTIONS = ("### The question", "### The calculator's answer", "### In the scene",
-            "### Look", "### What it shows", "### Try", "### Build it yourself")  # fmt: skip
+SECTIONS = ("**The question.**", "**The calculator's answer.**", "**In the scene.**",
+            "**Look.**", "**What it shows.**", "**Try.**", "**Build it yourself.**")  # fmt: skip
 
 
 @pytest.mark.parametrize("preset", TIER11C_PRESETS + TIER11C_LOOK_BACK_PRESETS, ids=lambda p: p.key)

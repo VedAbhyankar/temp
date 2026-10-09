@@ -1,30 +1,20 @@
-### The question
+**The question.** Two balls are thrown from the same spot with the same upward speed, 14.7 m/s, one moving along at 5 m/s and the other at 25 m/s. Which lands first?
 
-Two balls are thrown from the same spot with the same upward speed, 14.7 m/s, one moving along at 5 m/s and the other at 25 m/s. Which lands first?
+**The calculator's answer.** Neither ball lands first. Up, both are the same thrown ball: y = 14.7t − 4.9t², at the top 11.025 m up at 1.5 s, back at y = 0 at **t = 3 s**. What happens along decides where they land and has no say in when: the slow ball at 5 × 3 = **15 m**, the fast one at 25 × 3 = **75 m**.
 
-### The calculator's answer
+**In the scene.** A flat scene. The **Slow ball** and the **Fast ball** start at (0, 0) m, launched at (5, 14.7) and (25, 14.7) m/s, both with a = (0, −9.8) m/s², and are stepped every 1 ms. Each has a watch for its landing; the scene stops at the fast ball's.
 
-Neither ball lands first. Up, both are the same thrown ball: y = 14.7t − 4.9t², at the top 11.025 m up at 1.5 s, back at y = 0 at t = 3 s. What happens along decides where they land and has no say in when: the slow ball at 5 × 3 = 15 m, the fast one at 25 × 3 = 75 m.
+**Look.**
 
-### In the scene
+*t = 1.5.* Both are 11.03235 ± 0.0074 m up, its range (the calculator: 11.025 m). Both v_y ranges hold 0: both at the top together. The slow ball is 7.5 m along, the fast one 37.5 m.
 
-A flat scene. The Slow ball and the Fast ball start at (0, 0) m, launched at (5, 14.7) and (25, 14.7) m/s, both with a = (0, −9.8) m/s², and are stepped every 1 ms. Each has a watch for its landing; the scene stops at the fast ball's.
+*t = 3.001.* Both landings are noticed in the same step. Each landing is an event, and the window of each runs from 2.999 s to 3.003 s. The window holds the calculator's 3 s for each, so both events are **validated**. Over it the slow ball is between 14.995 and 15.015 m along and the fast one between 74.975 and 75.075 m: each holds its calculator's place. The scene stops.
 
-### Look
+**What it shows.** The independence of the axes (spec, Tier 1). The two balls' heights are the same numbers at every step, bit for bit, because each axis is stepped by itself and the y axis never reads the x axis (A1.5). A ball's motion along does not hurry or delay its fall.
 
-At t = 1.5 s, both are 11.03235 ± 0.0074 m up, its range (the calculator: 11.025 m). Both v_y ranges hold 0: both at the top together. The slow ball is 7.5 m along, the fast one 37.5 m.
+**Try.** Give the slow ball no speed along: it goes straight up and down, Tier 0's thrown ball, and still lands at 3 s, now at x = 0.
 
-At t = 3.001 s, both landings are noticed in the same step. Each landing is an event, and the window of each runs from 2.999 s to 3.003 s. The window holds the calculator's 3 s for each, so both events are validated. Over it the slow ball is between 14.995 and 15.015 m along and the fast one between 74.975 and 75.075 m: each holds its calculator's place. The scene stops.
-
-### What it shows
-
-The independence of the axes (spec, Tier 1). The two balls' heights are the same numbers at every step, bit for bit, because each axis is stepped by itself and the y axis never reads the x axis (A1.5). A ball's motion along does not hurry or delay its fall.
-
-### Try
-
-Give the slow ball no speed along: it goes straight up and down, Tier 0's thrown ball, and still lands at 3 s, now at x = 0.
-
-### Build it yourself
+**Build it yourself.**
 
 ```python
 scene.set_axes(2)
@@ -40,6 +30,4 @@ for name, along in (("Slow ball", "5"), ("Fast ball", "25")):
 scene.stop_when(landing)
 ```
 
-### Sources
-
-MIT 8.01 Fall 1999 (Lewin), Lec. 3–4 (the horizontal and vertical motions of a projectile are independent); Galileo, *Two New Sciences*, Fourth Day.
+**Sources.** MIT 8.01 Fall 1999 (Lewin), Lec. 3–4 (the horizontal and vertical motions of a projectile are independent); Galileo, *Two New Sciences*, Fourth Day.

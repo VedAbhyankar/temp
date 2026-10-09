@@ -4,7 +4,7 @@ Every assumption the engine and the simulation make is written down in a registr
 
 ## How an assumption is named
 
-Each assumption is A&lt;tier&gt;.&lt;n&gt;: *A* for assumption, the tier that first makes it, and its number within that tier. A tier's assumptions are numbered in one sequence, in the order they were made: the first numbers went to the engine's and then the simulation's, and later ones are appended, so a number, once given, stays with its assumption. A2.12 is the twelfth assumption Tier 2 makes, a simulation one. Where the spec's Foundational Assumptions Registry names an assumption (A1 to A9), its title says so: A0.1, *One clock for everything (spec A4)*.
+Each assumption is **A&lt;tier&gt;.&lt;n&gt;**: *A* for assumption, the tier that first makes it, and its number within that tier. A tier's assumptions are numbered in one sequence, in the order they were made: the first numbers went to the engine's and then the simulation's, and later ones are appended, so a number, once given, stays with its assumption. A2.12 is the twelfth assumption Tier 2 makes, a simulation one. Where the spec's Foundational Assumptions Registry names an assumption (A1 to A9), its title says so: A0.1, *One clock for everything (spec A4)*.
 
 Code cites an assumption by its id where it enforces it, as a whole word: `# A1.2`, `(A0.12)`. The registry checks fail the build if an entry names code that does not cite it, or a test that does not exist. The ids before 2026-10-06 were A1–A9, T&lt;tier&gt;.&lt;n&gt; for the engine and S&lt;tier&gt;.&lt;n&gt; for the simulation; the last column gives each one's former id, for reading older commits.
 
@@ -156,9 +156,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A5.26 | 5 | simulation | The scene's measured numbers are the World's inputs | - |
 | A5.27 | 5 | simulation | A scene may stand on a planet, its real pull the background | - |
 | A5.28 | 5 | simulation | A closed form follows a body in a planet's pull, its error bounded | - |
-| A5.29 | 5 | engine | A long run is one nominal run in floats, its truncation estimated by halving the step | - |
 | A5.30 | 5 | simulation | A planet may turn, when the scene says so | - |
-| A5.31 | 5 | simulation | Halley's comet as Clairaut made it: one element chosen to meet the return before | - |
 | A5.41 | 5 | engine | The tide is the difference of two pulls, its leading term bounded | - |
 | A5.42 | 5 | engine | The equilibrium tide: the sea stands level on the tidal potential at every moment | - |
 | A5.43 | 5 | engine | A pull is given by its G M where G M is what is measured | - |

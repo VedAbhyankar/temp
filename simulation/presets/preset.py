@@ -26,8 +26,6 @@ class Preset:
     Hints for the sandbox, which change nothing in the scene: focus, the body
     the explainer follows; view, the way the scene is drawn: a line
     "vertical" or "horizontal", two axes as a "plane", three as a "solid";
-    stacked, whether a plane is drawn in three axes at first, x, y and time up, the stack of
-    its places through time that shows a change of frame as a shear or a twist;
     strobe, the time between strobe marks, or None; shows, the vectors the views draw (any of
     SHOWS: the place r from the origin, the displacement from the start, the velocity, the
     acceleration, the forces, each arrow's components along the axes, and the x-t and y-t
@@ -50,7 +48,6 @@ class Preset:
         "compare",
         "tier",
         "evidence",
-        "stacked",
         "shows",
     )
 
@@ -67,7 +64,6 @@ class Preset:
         compare=(),
         tier=0,
         evidence=None,
-        stacked=False,
         shows=(),
     ):
         if view not in VIEWS:
@@ -76,7 +72,6 @@ class Preset:
         self.explainer = (EXPLAINERS / f"{key}.md").read_text(encoding="utf-8")
         self.focus, self.view, self.strobe = focus, view, strobe
         self.compare, self.tier, self.evidence = compare, tier, evidence
-        self.stacked = stacked
         unknown = [name for name in shows if name not in SHOWS]
         if unknown:
             raise ValueError(f"a preset shows any of {', '.join(SHOWS)}, not {unknown}")
