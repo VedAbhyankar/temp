@@ -20,8 +20,8 @@ from simulation.presets.tier12_gas import TIER12_GAS_PRESETS
 from simulation.scene import Scene
 
 SECTIONS = (
-    "### The question", "### The calculator's answer", "### In the scene", "### Look",
-    "### What it shows", "### Try", "### Build it yourself", "### Sources",
+    "**The question.**", "**The calculator's answer.**", "**In the scene.**", "**Look.**",
+    "**What it shows.**", "**Try.**", "**Build it yourself.**", "**Sources.**",
 )  # fmt: skip
 
 
@@ -40,9 +40,13 @@ def test_each_gas_preset_is_built_by_public_calls_and_its_explainer_builds_the_s
         if isinstance(node, ast.Attribute) and getattr(node.value, "id", None) == "scene":
             assert not node.attr.startswith("_"), f"{preset.key} reaches into scene.{node.attr}"
     text = preset.explainer
-    positions = [text.find(section) for section in SECTIONS]  # sections as ### headings
-    assert re.search(r"^(?:At|From) t = [0-9.]+", text, re.MULTILINE)  # moments as "At t = ..." lines
-    assert "**" not in text.split("```python")[0], preset.key  # no emphasis markers
+    if "### The question" in text:  # sections as ### headings, moments as "At t = ..." lines
+        positions = [text.find("### " + section.strip("*.")) for section in SECTIONS]
+        assert re.search(r"^At t = [0-9.]+", text, re.MULTILINE)
+        assert "**" not in text.split("```python")[0], preset.key  # no emphasis markers
+    else:
+        positions = [text.find(section) for section in SECTIONS]
+        assert re.search(r"^\*t = [0-9.]+", text, re.MULTILINE)
     assert all(p >= 0 for p in positions) and positions == sorted(positions), preset.key
     [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
     by_hand = Scene()

@@ -8,7 +8,7 @@ d at a point, with each body's lever arm r x d. Derivation: docs/tier_notes/tier
 """
 
 from engine.tier4_momentum.units import NEWTON_SECOND
-from engine.tier7_collision.impulse import ONE_LINE, OURS, inverse_inertia, inverse_mass, square
+from engine.tier7_collision.impulse import OURS, inverse_inertia, inverse_mass, square
 from engine.tier7_collision.solver import Point
 
 NORMAL, FRICTION, JOINT, ROPE = "normal", "friction", "joint", "rope"
@@ -39,7 +39,6 @@ class Row(Point):
         self.key, self.persistent, self.bias, self.start = None, False, None, None
         self.e = None
         self.within = OURS  # A7.6: our universe's range for e, unless a contact sets it
-        self.line = ONE_LINE  # A7.5: Tier 8's rows keep one line for both pushes
         self.reaction = 1.0  # A4.3: a row keeps the pair; the scene refuses Tier 8 where it is bent
         self.impulse = 0.0 * NEWTON_SECOND
 

@@ -33,10 +33,8 @@ DREVER_1961 = Source(
     "technique', Phil. Mag. 6, 683-687 (1961), doi 10.1080/14786436108238361; with V. W. "
     "Hughes, H. G. Robinson and V. Beltran-Lopez, 'Upper Limit for the Anisotropy of "
     "Inertial Mass from Nuclear Resonance Experiments', Phys. Rev. Lett. 4, 342 (1960)",
-    where="Δm/m < 5 × 10⁻²³ for Drever, < 10⁻²⁰ for Hughes et al., as quoted by A. F. "
-    "Rañada, 'Pioneer acceleration and variation of light speed: experimental situation', "
-    "arXiv:gr-qc/0402120 (2004); Drever's full text not read here; lithium-7's line, no shift "
-    "above 0.04 Hz",
+    where="Δm/m < 5 × 10⁻²³ for Drever, < 10⁻²⁰ for Hughes et al., as the reviews quote "
+    "them (Drever's full text not read here); lithium-7's line, no shift above 0.04 Hz",
     url="https://doi.org/10.1080/14786436108238361",
 )
 
@@ -66,7 +64,7 @@ ALTERNATE_LAWS = Dataset(
             DIMENSIONLESS,
             DREVER_1961,
             note="The largest share by which a nucleon's inertia may differ between directions; "
-            "a bound as Rañada (2004) quotes it, no confidence printed with it.",
+            "a bound as the reviews quote it, no confidence printed with it.",
         ),
     ],
     note="Lunar laser ranging gives a standard uncertainty; Drever's figure is a bound.",

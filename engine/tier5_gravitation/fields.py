@@ -30,7 +30,7 @@ from engine.tier1_vectors.vector import Vector, Vector2, Vector3
 from engine.tier2_dynamics.units import NEWTON
 from engine.tier3_energy import energy
 from engine.tier5_gravitation import calculus, potential
-from engine.tier5_gravitation.units import GM, G, PLANETS
+from engine.tier5_gravitation.units import G, PLANETS
 
 FORMULATIONS = ("potential", "force")
 INVERSE_SQUARE = 2  # our universe's power of distance in gravitation's law (A5.3)
@@ -166,7 +166,7 @@ class UniformField(Field):
         """This field with a stand-in for any of g's components `values` names (A5.23)."""
         if not any(id(c) in values for c in self.g.components):
             return self
-        return self._with("g", self.g.map(lambda c: values.get(id(c), c)))
+        return self._with("g", Vector(*(values.get(id(c), c) for c in self.g.components)))
 
     def potential_energy(self, masses, positions, metric):
         """The sum of -m g . x over the members, in J."""
@@ -255,7 +255,7 @@ class PlanetField(Field):
             return potential.force_from(lambda place: self.potential_at(place, metric=metric), at)
         d = self.centre - at
         r = metric.length(d, potential.sqrt)
-        return d * (1.0 / r) * (self.gm / (r * r))  # metric.direction(d), r measured once
+        return metric.direction(d, potential.sqrt) * (self.gm / (r * r))
 
     def forces(self, masses, positions, metric):
         """m g at each member's place."""
@@ -288,7 +288,7 @@ class PlanetField(Field):
             return self.field_at(at, metric=metric)
         d = self.centre - at
         r = metric.length(d)
-        return d * (1.0 / r) * (self.gm / (r * r))  # metric.direction(d), r measured once
+        return metric.direction(d) * (self.gm / (r * r))
 
     def conservative(self, metric):
         """True in the potential formulation, and for the force law in Euclidean space (A5.13)."""
@@ -316,7 +316,6 @@ class Gravitation(Field):
         self.power = checked_power(power)  # A5.3: 2, or the power a universe bends it to
         self.rate = checked_rate(rate)  # A5.2: zero, or the rate a universe bends it to
         self.scale = 1.0  # G(t) / G0, exp(rate t): 1 in our universe at every moment
-        self.gms = None  # each member's G M where its pull is given by it, else None (A5.43)
 
     def at(self, time, dt=None):
         """Set G to its value at `time`: G0 exp(rate t), G0 itself while the rate is ours.
@@ -346,31 +345,6 @@ class Gravitation(Field):
         """G now: G0 times exp(rate t), G0 itself in our universe (A5.2)."""
         return self.G if self.scale == 1.0 else self.G * self.scale
 
-    def _gm(self, gm):
-        """A member's G M now: as measured, times exp(rate t) where G changes, M fixed (A5.2)."""
-        return gm if self.scale == 1.0 else gm * self.scale
-
-    def by_gm(self, gms):
-        """This field with each member's pull given by its G M, None for a member's G m (A5.43).
-
-        gms: one entry for each member, in the order of the masses its methods are given.
-        A pull given by G M carries G M's range alone: the Sun's is known to 2 parts in 10^10,
-        G to 2.2 parts in 10^5.
-        """
-        gms = tuple(gms)
-        for gm in gms:
-            if gm is not None:
-                require(gm, GM, "a pull's G M")  # A5.43: a G M, m^3/s^2
-        if all(gm is None for gm in gms):
-            return self
-        return self._with("gms", gms)
-
-    def _strength(self, j, m):
-        """k_j, member j's pull at 1 m: its G M where given, else G m (A5.43)."""
-        if self.gms is not None and self.gms[j] is not None:
-            return self._gm(self.gms[j])  # A5.43: G M as measured, without G's range
-        return self._g() * m
-
     def _beyond(self, value, r):
         """`value` times (REACH / r)^(n - 2): itself for the inverse square (A5.3).
 
@@ -387,62 +361,35 @@ class Gravitation(Field):
         return self._beyond(energy, r) * (1.0 / (self.power - 1))
 
     def parameters(self):
-        """G where a member's pull is G m, and each G M a member's pull is given by (A5.23).
-
-        A field whose every member is given by its G M has no G among its parameters (A5.43).
-        """
-        gms = self.gms or ()
-        found = [gm for gm in gms if gm is not None]
-        return found if gms and len(found) == len(gms) else [self.G, *found]
+        """G (A5.23)."""
+        return [self.G]
 
     def given(self, values):
-        """This field with a stand-in for G and for each G M that `values` names (A5.23)."""
-        twin = self._with("G", values[id(self.G)]) if id(self.G) in values else self
-        if self.gms is not None and any(id(gm) in values for gm in self.gms if gm is not None):
-            swapped = tuple(values.get(id(gm), gm) if gm is not None else None for gm in self.gms)
-            twin = twin._with("gms", swapped)
-        return twin
+        """This field with a stand-in for G, if `values` names it (A5.23)."""
+        return self._with("G", values[id(self.G)]) if id(self.G) in values else self
 
-    def pair_energy(self, m1, x1, m2, x2, metric, gm2=None):
-        """One pair's potential energy, -G m1 m2 / r for n = 2, in J (A5.4).
-
-        gm2: body 2's G M where its pull is given by it: -m1 G M2 / r (A5.43).
-        """
+    def pair_energy(self, m1, x1, m2, x2, metric):
+        """One pair's potential energy, -G m1 m2 / r for n = 2, in J (A5.4)."""
         r = metric.distance(x1, x2, potential.sqrt)
-        if gm2 is None:
-            return self._per_power(-(self._g() * m1 * m2) / r, r)
-        return self._per_power(-(m1 * self._gm(gm2)) / r, r)  # A5.43: G M as measured, without G
+        return self._per_power(-(self._g() * m1 * m2) / r, r)
 
     def potential_energy(self, masses, positions, metric):
         """The sum of the pair energies over every pair once."""
         total = None
         for i in range(len(positions)):
             for j in range(i + 1, len(positions)):
-                # A5.43: the pair's energy by whichever end is given by its G M
-                one, two = (i, j) if self._given_gm(i) is None else (j, i)
-                u = self.pair_energy(masses[one], positions[one], masses[two], positions[two],
-                                     metric, self._given_gm(two))  # fmt: skip
+                u = self.pair_energy(masses[i], positions[i], masses[j], positions[j], metric)
                 total = u if total is None else total + u
         return total
 
-    def _given_gm(self, j):
-        """Member j's G M where its pull is given by it, else None (A5.43)."""
-        return None if self.gms is None else self.gms[j]
-
-    def pair_force(self, m1, x1, m2, x2, metric, gm2=None):
-        """The force on body 1 from body 2, in this field's formulation (A5.12, A2.18).
-
-        F = m1 k2 / r^2 along the line,   k2 = G m2, or body 2's G M where given (A5.43)
-        """
+    def pair_force(self, m1, x1, m2, x2, metric):
+        """The force on body 1 from body 2, in this field's formulation (A5.12, A2.18)."""
         if self.formulation == "force":
             d = x2 - x1
             r = metric.length(d, potential.sqrt)
-            if gm2 is None:
-                pull = self._beyond(self._g() * m1 * m2 / (r * r), r)  # A5.3, the field's power
-            else:  # A5.43: G M as measured, without G's range
-                pull = self._beyond(m1 * self._gm(gm2) / (r * r), r)
-            return d * (1.0 / r) * pull  # metric.direction(d), its length r measured once
-        return _gradient_force(lambda at: self.pair_energy(m1, at, m2, x2, metric, gm2), x1)
+            pull = self._beyond(self._g() * m1 * m2 / (r * r), r)  # A5.3, as the field's power
+            return metric.direction(d, potential.sqrt) * pull
+        return _gradient_force(lambda at: self.pair_energy(m1, at, m2, x2, metric), x1)
 
     def forces(self, masses, positions, metric):
         """The sum of the pair forces on each member from every other (A2.18)."""
@@ -451,7 +398,7 @@ class Gravitation(Field):
             total = None
             for j, (other, at) in enumerate(zip(masses, positions)):
                 if j != i:
-                    pull = self.pair_force(m, x, other, at, metric, self._given_gm(j))  # A2.18
+                    pull = self.pair_force(m, x, other, at, metric)  # A2.18: one end each
                     total = pull if total is None else total + pull
             found.append(total if total is not None else _no_force(x))
         return found
@@ -459,9 +406,9 @@ class Gravitation(Field):
     def potential_at(self, at, masses, positions, metric):
         """phi = -G M / r summed over the members, in J/kg (n = 2)."""
         total = None
-        for j, (m, x) in enumerate(zip(masses, positions)):
+        for m, x in zip(masses, positions):
             r = metric.distance(at, x, potential.sqrt)
-            phi = self._per_power(-self._strength(j, m) / r, r)  # A5.43: G M or G m
+            phi = self._per_power(-(self._g() * m) / r, r)
             total = phi if total is None else total + phi
         return total
 
@@ -472,11 +419,10 @@ class Gravitation(Field):
                 lambda place: self.potential_at(place, masses, positions, metric), at
             )
         total = None
-        for j, (m, x) in enumerate(zip(masses, positions)):
+        for m, x in zip(masses, positions):
             d = x - at
             r = metric.length(d, potential.sqrt)
-            k = self._strength(j, m)  # A5.43: G M where given, else G m
-            pull = d * (1.0 / r) * self._beyond(k / (r * r), r)  # metric.direction(d)
+            pull = metric.direction(d, potential.sqrt) * self._beyond(self._g() * m / (r * r), r)
             total = pull if total is None else total + pull
         return total if total is not None else _still(at)
 
