@@ -15,6 +15,7 @@ import math
 from engine.tier0_kinematics_scalar.quantity import Quantity
 from engine.tier1_vectors.vector import Vector
 from engine.tier6_rotation.body import perpendicular
+from engine.tier6_rotation.shapes import Disc
 from engine.tier6_rotation.units import RADIAN_PER_SECOND
 from engine.tier7_collision import declared as tier7
 from engine.tier7_collision.impulse import inverse_effective_mass as point_inverse_mass
@@ -302,7 +303,7 @@ def geometric(rows, bodies, entries, state, rates, dt, lagged, turns=None):
                       for i in range(size)]  # fmt: skip
             for i in range(size):
                 found[i] += abs(shares[i]) * reach[id(p)]
-            if p.kind in (JOINT, ROPE):
+            if p.kind in (JOINT, ROPE) or p.persistent:  # A8.8, A8.23: a held contact's too
                 turned.append([share * reach[id(p)] for share in shares])
     growth = 1.0 + 64.0 * (len(active) + size + 1) ** 3 * ROUNDING  # the floats' own rounding
     turned = [[value * (1.0 + 2.0**-45) for value in part] for part in turned]  # within found
@@ -369,13 +370,32 @@ def wide(row, bodies, rates, dt, lagged):
         r_b = (normal.position - bodies[j].x).widened_by(Vector(shift_b, shift_b))
     else:
         n = normal.manifold.normal
-        r_a, r_b = normal.position - bodies[i].x, normal.position - bodies[j].x
+        r_a = _rim(bodies[i], n, 1.0, normal.r_a, normal.position - bodies[i].x)  # A8.23
+        r_b = _rim(bodies[j], n, -1.0, normal.r_b, normal.position - bodies[j].x)  # A8.23
     if row.kind == NORMAL:
         rn_a, rn_b = lever_arm(bodies[i], r_a, n), lever_arm(bodies[j], r_b, n)
         return n, rn_a, rn_b, point_inverse_mass(bodies[i], bodies[j], rn_a, rn_b)
     t = -perpendicular(n)
     return t, arm(r_a, t), arm(r_b, t), point_inverse_mass(bodies[i], bodies[j], arm(r_a, t),
                                                            arm(r_b, t))  # fmt: skip
+
+
+def _rim(body, n, side, used, offset):
+    """The offset from a body's centre to its contact point, over every geometry its ranges
+    allow (A8.23).
+
+    A round body touches at its rim, on the normal through its centre (A7.5): from body a the
+    point lies at +R n, from body b at -R n, whatever the centre's place. The offset is that
+    one Vector relation, side R n, its range R's and the normal's alone. The point the row
+    used nominally, the midpoint of the overlap, lies off the rim by half the depth along n;
+    the range is widened by that gap, so that it holds the row's own arm. Any other shape's
+    offset is the point less the centre, `offset`, each with its own range."""
+    if not isinstance(getattr(body, "shape", None), Disc):
+        return offset
+    rim = (side * body.shape.radius) * n  # A8.23: the rim on the normal, a Vector relation
+    gap = Vector(*(Quantity(up(abs(u.value - c.value) * (1.0 + 2.0**-50)), c.dimension)
+                   for u, c in zip(used, rim)))  # fmt: skip
+    return rim.widened_by(gap)
 
 
 def _spread(row, bodies, entries, rates, dt, lagged):
