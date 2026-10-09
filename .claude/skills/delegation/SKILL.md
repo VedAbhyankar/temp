@@ -122,7 +122,7 @@ failures, which go back to the cheapest rung that can fix them.
 ## The Sonnet reviewer trial (the owner, 2026-10-08 evening)
 
 To see whether review costs less without losing quality: each review of work below rung 4 goes to a `reviewer` run
-on Sonnet (high effort) with probability one in three, drawn at launch (`python3 -c "import random; print(random.random() < 1/3)"`);
+on Sonnet (high effort) with probability one in two (raised from one in three, 2026-10-09, after five sound Sonnet reviews), drawn at launch (`python3 -c "import random; print(random.random() < 1/2)"`);
 reviews of rung-4 work (proofs, history and statistics against the record) and the coordinator stay on Opus. Each
 record line names the reviewer's model. A Sonnet-passed branch whose defect a later Opus pass finds is noted on the
 Sonnet line; after ten Sonnet reviews the coordinator compares the two models' catch rates and reports to the owner.
