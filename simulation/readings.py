@@ -1566,7 +1566,7 @@ def field_samples(scene, bounds, count, across=0.0, potential=True, field=True, 
             coordinates[first], coordinates[second] = x, y
             if held is not None:
                 coordinates[held] = across
-            place = Vector(*(c * METRE for c in coordinates))
+            place = Vector(*(Quantity(c) for c in coordinates)) * METRE
             phi = _read_at(scene.potential_at, place, reasons) if potential else None
             g = _read_at(scene.field_at, place, reasons) if field else None
             size = None if g is None else _read_at(lambda _: g.magnitude(), place, reasons)

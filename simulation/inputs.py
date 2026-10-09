@@ -122,6 +122,7 @@ def entered_component(role, vector, axis, text):
         raise TypeError(f"a component is typed into a vector, and {vector!r} is none")
     if not isinstance(axis, int) or not 0 <= axis < vector.axes:
         raise ValueError(f"a vector of {vector.axes} axes has no axis {axis!r}")
+    # Exception: the axis is named by index, and no Vector operation replaces one component.
     components = list(vector.components)
     components[axis] = entered(role, text)
     return Vector(*components)  # a component of another unit is refused here (A1.4)

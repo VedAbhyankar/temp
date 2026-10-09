@@ -14,7 +14,10 @@ figure is a statement, and a comparison with it is undecided (A0.40). The Paris 
 4500/13853 m. Figures are copied as printed and converted in code.
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, decimal
+import math
+
+from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, SECOND, decimal
+from engine.tier1_vectors.angles import PI
 from simulation.data import Dataset, Measurement, Source, stated
 
 PRINCIPIA_1729 = Source(
@@ -98,4 +101,125 @@ NEWTON_MOON = Dataset(
     note="Newton prints no uncertainty; each figure is a historical statement. The test's "
     "force is the agreement of his two falls, the Moon's and the surface's, which differ by "
     "3/9 of a line, and the dataset holds side by side.",
+)
+
+
+# --- Book III, Proposition IV in full: the distances it lists, the period, the circumference,
+# and the Sun's share of the Moon's pull from Proposition III (the 1846 edition, pp. 391-392).
+
+PRINCIPIA_PROP_IV = Source(
+    "I. Newton, The Mathematical Principles of Natural Philosophy, tr. A. Motte (New York: "
+    "D. Adee, 1846), Book III, Prop. III and its Corollary, and Prop. IV, pp. 391-392",
+    where="p. 391: 'The mean distance of the moon from the earth in the syzygies in "
+    "semi-diameters of the earth, is, according to Ptolemy and most astronomers, 59; according "
+    "to Vendelin and Huygens, 60; to Copernicus, 60 1/3; to Street, 60 2/5; and to Tycho, "
+    "56 1/2'; Tycho's refractions 'increase the moon's horizontal parallax ... by a twelfth or "
+    "fifteenth part of the whole parallax. Correct this error, and the distance will become "
+    "about 60 1/2 semi-diameters'; 'one revolution of the moon, in respect of the fixed stars, "
+    "to be completed in 27d.7h.43''; 'the circumference of the earth to amount to 123249600 "
+    "Paris feet, as the French have found by mensuration'; Prop. III: the Sun's action 'is to "
+    "the centripetal force of the moon as 2 to 357,45, or nearly so; that is, as 1 to "
+    "178 29/40'; its Corollary: 'augment the mean centripetal force ... first in the proportion "
+    "of 177 29/40 to 178 29/40'; p. 392: on two bodies about their common centre 'the distance "
+    "of the centres of the moon and earth from one another will be 60 1/2 semi-diameters'. Read "
+    "from Wikisource's validated transcription, pages 397 and 398 of its scan",
+    url="https://en.wikisource.org/wiki/Page:Newton's_Principia_(1846).djvu/397",
+)
+
+# The five astronomers' distances as Newton lists them, a whole and a fraction of a line.
+ASTRONOMERS = (
+    ("Ptolemy and most astronomers", "59", None),
+    ("Vendelin and Huygens", "60", None),
+    ("Copernicus", "60", ("1", "3")),
+    ("Street", "60", ("2", "5")),
+    ("Tycho", "56", ("1", "2")),
+)
+TYCHO_CORRECTED = ("60", ("1", "2"))  # Newton's "about 60 1/2" once the refractions are right
+NEWTON_PERIOD = ("27", "7", "43")  # days, hours, minutes: the Moon's sidereal revolution
+NEWTON_CIRCUMFERENCE_FEET = "123249600"  # Paris feet, Picard's 57 060 toises a degree, times 360 x 6
+SUN_SHARE = ("178", ("29", "40"))  # the Moon's pull is 178 29/40 times the Sun's disturbing force
+
+
+def _whole_and_fraction(whole, fraction):
+    value = decimal(whole, DIMENSIONLESS)
+    if fraction is not None:
+        value = value + decimal(fraction[0], DIMENSIONLESS) / decimal(fraction[1], DIMENSIONLESS)
+    return value
+
+
+def astronomers_distances(tycho_corrected=False):
+    """The five distances of Prop. IV in the Earth's semi-diameters, Tycho's as printed or as
+    Newton corrects it."""
+    values = [_whole_and_fraction(whole, fraction) for _, whole, fraction in ASTRONOMERS]
+    if tycho_corrected:
+        values[-1] = _whole_and_fraction(*TYCHO_CORRECTED)
+    return values
+
+
+def _astronomers_mean(tycho_corrected):
+    """The mean of the five distances, sigma the standard deviation of their mean, s / sqrt 5:
+    five astronomers' readings of one quantity (A0.40, DATA.md rule 2), as Newton's table of
+    Jupiter's moons is read (datasets/moons.py)."""
+    readings = astronomers_distances(tycho_corrected)
+    count = len(readings)
+    mean = sum(readings[1:], readings[0]) / decimal(str(count), DIMENSIONLESS)
+    values = [r.value for r in readings]
+    centre = sum(values) / count
+    spread = math.sqrt(sum((v - centre) ** 2 for v in values) / (count - 1) / count)
+    which = "Tycho's corrected to 60 1/2" if tycho_corrected else "Tycho's 56 1/2 as printed"
+    return Measurement(
+        f"Prop. IV: the Moon's distance, five astronomers, {which}",
+        mean,
+        decimal(repr(spread), DIMENSIONLESS),
+        PRINCIPIA_PROP_IV,
+        note="in the Earth's semi-diameters; the mean of Ptolemy's, Vendelin and Huygens's, "
+        "Copernicus's, Street's and Tycho's distances, sigma the standard deviation of the mean",
+        basis="the scatter of five astronomers' readings",
+    )
+
+
+def newton_period():
+    days, hours, minutes = (decimal(text, DIMENSIONLESS) for text in NEWTON_PERIOD)
+    return (days * decimal("86400", SECOND) + hours * decimal("3600", SECOND)
+            + minutes * decimal("60", SECOND))  # fmt: skip
+
+
+def picard_radius():
+    """The Earth's semi-diameter from Newton's circumference, in metres: 123 249 600 Paris
+    feet over 2 pi. The Paris foot is the royal foot of 1799 (PARIS_FOOT)."""
+    return decimal(NEWTON_CIRCUMFERENCE_FEET, DIMENSIONLESS) * PARIS_FOOT / (2.0 * PI)
+
+
+def sun_augmentation():
+    """Newton's factor 178 29/40 over 177 29/40, the Moon's mean pull restored by the Sun's
+    disturbing share (Prop. III, Cor.)."""
+    share = _whole_and_fraction(*SUN_SHARE)
+    return share / (share - decimal("1", DIMENSIONLESS))
+
+
+MOON_FACT_SHEET = Source(
+    "D. R. Williams, 'Moon Fact Sheet', NASA Space Science Data Coordinated Archive (last "
+    "updated 11 January 2024)",
+    where="Orbital parameters (for orbit about the Earth): 'Semimajor axis (10^6 km) 0.3844'; "
+    "'Revolution period (days) 27.3217'. Retrieved 2026-10-08; no uncertainty printed",
+    url="https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html",
+)
+
+PROP_IV = Dataset(
+    "PROP_IV",
+    "The Principia's Book III, Prop. IV in full: the Moon's distance by five astronomers, its "
+    "period, the Earth's circumference and the Sun's share; and the Moon today",
+    PRINCIPIA_PROP_IV,
+    [
+        _astronomers_mean(False),
+        _astronomers_mean(True),
+        stated("Prop. IV: the Moon's sidereal revolution, 27 d 7 h 43 min", "2360580", SECOND,
+               PRINCIPIA_PROP_IV, "27 d 7 h 43 min as printed, converted to seconds"),
+        stated("NASA: the Moon's semimajor axis", "384400000", METRE, MOON_FACT_SHEET,
+               "printed 0.3844 x 10^6 km"),
+        stated("NASA: the Moon's revolution period", "27.3217", DIMENSIONLESS, MOON_FACT_SHEET,
+               "in days"),
+    ],
+    note="Newton's figures are statements but for the five distances, read as repeated "
+    "readings of one quantity; the fact sheet prints no uncertainty.",
 )
