@@ -294,7 +294,7 @@ def geometric(rows, bodies, entries, state, rates, dt, lagged, turns=None):
         found.append(total)
     reach = {id(row): r for row, r in rates_wide}
     units = _solve_many(matrix, [[1.0 if q is p else 0.0 for q in active] for p in active])
-    turned = []  # each joint row's part: M^-1 J^T A^-1 e_p times its reach, a vector (A8.8)
+    turned = []  # each joint's or held contact's row: M^-1 J^T A^-1 e_p times its reach (A8.8)
     if units is not None:  # |M^-1 J^T A^-1| times each acting row's reach
         for p, column in zip(active, units):
             if reach[id(p)] == 0.0:
