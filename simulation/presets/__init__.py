@@ -17,6 +17,7 @@ from simulation.presets.tier2 import TIER2_PRESETS
 from simulation.presets.tier2_thought import TIER2_THOUGHT_PRESETS
 from simulation.presets.tier3 import TIER3_PRESETS
 from simulation.presets.tier3_thought import TIER3_THOUGHT_PRESETS
+from simulation.presets.tier3_history import TIER3_HISTORY_PRESETS
 from simulation.presets.tier4 import TIER4_PRESETS
 from simulation.presets.tier4_thought import TIER4_THOUGHT_PRESETS
 from simulation.presets.tier5 import TIER5_PRESETS
@@ -33,6 +34,7 @@ from simulation.presets.tier6_thought import TIER6_THOUGHT_PRESETS
 from simulation.presets.tier7 import TIER7_PRESETS
 from simulation.presets.tier10 import TIER10_PRESETS
 from simulation.presets.tier8 import TIER8_PRESETS
+from simulation.presets.tier8_history import TIER8_HISTORY_PRESETS
 from simulation.presets.tier11a import TIER11A_PRESETS
 from simulation.presets.tier11a_history import TIER11A_HISTORY_PRESETS
 from simulation.presets.tier12_bent import TIER12_BENT_PRESETS
@@ -71,6 +73,7 @@ ALL = (
     + TIER2_THOUGHT_PRESETS
     + TIER3_PRESETS
     + TIER3_THOUGHT_PRESETS
+    + TIER3_HISTORY_PRESETS
     + TIER4_PRESETS
     + TIER4_THOUGHT_PRESETS
     + TIER5_PRESETS
@@ -86,6 +89,7 @@ ALL = (
     + TIER6_THOUGHT_PRESETS
     + TIER7_PRESETS
     + TIER8_PRESETS
+    + TIER8_HISTORY_PRESETS
     + TIER11A_PRESETS
     + TIER11A_HISTORY_PRESETS
     + TIER9_PRESETS
