@@ -37,17 +37,15 @@ class ErrorGraph(QWidget):
         self._labels = ("x", "v")
         self._axis = 0
         self._note = NO_HISTORY
-        self._footnote = None
         self._now = 0.0
         self._horizon = 1.0
 
-    def show_state(self, history, name, axis, labels, now, horizon, note=NO_HISTORY, footnote=None):
+    def show_state(self, history, name, axis, labels, now, horizon, note=NO_HISTORY):
         """history: readings.error_history's rows for one body, [] for none;
         axis: the component drawn; labels: the position's and the velocity's
         component names, ("x", "v") on a line, ("y", "v_y") in a plane; now
         and horizon in seconds, as the motion graphs have them."""
         self._history, self._name, self._note = list(history), name, note
-        self._footnote = footnote  # drawn under the graphs: why the form stops (A9.25)
         self._axis, self._labels = axis, labels
         self._now = now
         self._horizon = 1.04 * horizon if now <= horizon else nice_ceiling(1.25 * now)
@@ -109,13 +107,6 @@ class ErrorGraph(QWidget):
                 Qt.AlignmentFlag.AlignLeft,
                 f"now {number(last[1], 6)} ± {number(last[2], 2)} {units[role]}; "
                 "the dashed line at 0 is the calculator",
-            )
-        if self._footnote:
-            painter.setPen(ink)
-            painter.drawText(
-                QRectF(LEFT, self.height() - BOTTOM, width, BOTTOM),
-                Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter,
-                self._footnote,
             )
         painter.end()
 

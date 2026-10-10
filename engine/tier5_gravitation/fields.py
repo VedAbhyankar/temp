@@ -15,12 +15,9 @@ The module holds the Field base class and its three fields (UniformField, Planet
 Gravitation), then the Environment that sums them over the bodies each one holds.
 """
 
-import math
-
 from engine.tier0_kinematics_scalar.quantity import (
     METRE,
     SECOND,
-    Dimension,
     IndeterminateError,
     Quantity,
     require,
@@ -36,26 +33,6 @@ FORMULATIONS = ("potential", "force")
 INVERSE_SQUARE = 2  # our universe's power of distance in gravitation's law (A5.3)
 POWERS = (2, 3, 4)  # the powers a universe may bend it to (A5.3)
 REACH = Quantity(1.0, METRE)  # where a bent law's pull equals Newton's (A5.3)
-PER_SECOND = Dimension(time=-1)
-STEADY = Quantity(0.0, PER_SECOND)  # our universe's rate Gdot / G: G does not change (A5.2)
-FASTEST = 1.0  # the largest |Gdot / G| a universe may bend it to, per second (A5.2)
-MIDPOINT_SHARE = 1e-3  # a step's G at its middle leaves out at most this share of G's range
-
-
-def checked_rate(rate):
-    """The rate Gdot / G, per second: 0 in our universe, else a plain number within
-    -1 and 1 per second, G growing as G0 exp(rate t) (A5.2).
-
-    A plain number is exact but for a decimal's rounding, a radius within one unit in the
-    last place: taken as its nearest double, the rate shifts exp(rate t) by at most
-    2.3e-16 |rate t|, below 1e-14 of G for |rate t| up to 40, where G's own measured range
-    is 6.6e-5 of it."""
-    require(rate, PER_SECOND, "the rate Gdot / G")
-    rounding = 2.3e-16 * max(abs(rate.value), 1e-300)  # one unit in the last place, and a bit
-    if rate.radius > rounding or abs(rate.value) > FASTEST:  # A5.2: a plain rate within +-1 /s
-        raise ValueError(f"Gdot / G is a plain number within -{FASTEST:g} and {FASTEST:g} per "
-                         f"second, not {rate!r}")  # fmt: skip
-    return rate
 
 
 def checked_power(power):
@@ -308,47 +285,12 @@ class Gravitation(Field):
 
     kind = "gravitation"
 
-    def __init__(self, formulation="potential", power=INVERSE_SQUARE, rate=STEADY):
-        """power: n in a pull G m1 m2 / r^n, 2 in our universe; 3 or 4 in a bent one (A5.3).
-        rate: Gdot / G, zero in our universe; else G is G0 exp(rate t) at time t (A5.2)."""
+    def __init__(self, formulation="potential", power=INVERSE_SQUARE):
+        """power: n in a pull G m1 m2 / r^n, 2 in our universe; 3 or 4 in a bent one (A5.3)."""
         super().__init__(formulation)
         self.G = G  # CODATA's, with its range (A5.2); a World may seed it (A5.23)
         self.power = checked_power(power)  # A5.3: 2, or the power a universe bends it to
-        self.rate = checked_rate(rate)  # A5.2: zero, or the rate a universe bends it to
-        self.scale = 1.0  # G(t) / G0, exp(rate t): 1 in our universe at every moment
         self.gms = None  # each member's G M where its pull is given by it, else None (A5.43)
-
-    def at(self, time, dt=None):
-        """Set G to its value at `time`: G0 exp(rate t), G0 itself while the rate is ours.
-
-        A step takes G at its middle, t + dt / 2, constant through the step: the midpoint
-        rule, whose share left out of the step's impulse is (rate dt)^2 / 24 (the integral of
-        exp(rate s) over the step against exp at its middle times dt, to the first term). The
-        step is refused where that share passes MIDPOINT_SHARE of G's own relative range."""
-        if self.rate.value == 0.0:  # A5.2: ours, G constant
-            self.scale = 1.0
-            return
-        if dt is not None:
-            left_out = (abs(self.rate.value) * dt.value) ** 2 / 24.0
-            if left_out > MIDPOINT_SHARE * self.G.radius / self.G.value:  # A5.2: G's middle
-                raise ValueError(
-                    f"a step of {dt.value:g} s with Gdot / G = {self.rate.value:g} per second "
-                    f"leaves out {left_out:.2g} of G's change, more than {MIDPOINT_SHARE:g} of "
-                    "G's measured range: take a smaller step (A5.2)"
-                )
-        if abs(self.rate.value * time.value) > 40.0:  # A5.2: the rate's rounding, as checked
-            raise ValueError(f"G has changed by exp({self.rate.value * time.value:.3g}); a run "
-                             "keeps |rate t| within 40, where the rate's rounding stays below "
-                             "1e-14 of G (A5.2)")  # fmt: skip
-        self.scale = math.exp(self.rate.value * time.value)  # A5.2: G0 exp(rate t)
-
-    def _g(self):
-        """G now: G0 times exp(rate t), G0 itself in our universe (A5.2)."""
-        return self.G if self.scale == 1.0 else self.G * self.scale
-
-    def _gm(self, gm):
-        """A member's G M now: as measured, times exp(rate t) where G changes, M fixed (A5.2)."""
-        return gm if self.scale == 1.0 else gm * self.scale
 
     def by_gm(self, gms):
         """This field with each member's pull given by its G M, None for a member's G m (A5.43).
@@ -368,8 +310,8 @@ class Gravitation(Field):
     def _strength(self, j, m):
         """k_j, member j's pull at 1 m: its G M where given, else G m (A5.43)."""
         if self.gms is not None and self.gms[j] is not None:
-            return self._gm(self.gms[j])  # A5.43: G M as measured, without G's range
-        return self._g() * m
+            return self.gms[j]  # A5.43: G M as measured, without G's range
+        return self.G * m
 
     def _beyond(self, value, r):
         """`value` times (REACH / r)^(n - 2): itself for the inverse square (A5.3).
@@ -410,8 +352,8 @@ class Gravitation(Field):
         """
         r = metric.distance(x1, x2, potential.sqrt)
         if gm2 is None:
-            return self._per_power(-(self._g() * m1 * m2) / r, r)
-        return self._per_power(-(m1 * self._gm(gm2)) / r, r)  # A5.43: G M as measured, without G
+            return self._per_power(-(self.G * m1 * m2) / r, r)
+        return self._per_power(-(m1 * gm2) / r, r)  # A5.43: G M as measured, without G
 
     def potential_energy(self, masses, positions, metric):
         """The sum of the pair energies over every pair once."""
@@ -438,9 +380,9 @@ class Gravitation(Field):
             d = x2 - x1
             r = metric.length(d, potential.sqrt)
             if gm2 is None:
-                pull = self._beyond(self._g() * m1 * m2 / (r * r), r)  # A5.3, the field's power
+                pull = self._beyond(self.G * m1 * m2 / (r * r), r)  # A5.3, the field's power
             else:  # A5.43: G M as measured, without G's range
-                pull = self._beyond(m1 * self._gm(gm2) / (r * r), r)
+                pull = self._beyond(m1 * gm2 / (r * r), r)
             return d * (1.0 / r) * pull  # metric.direction(d), its length r measured once
         return _gradient_force(lambda at: self.pair_energy(m1, at, m2, x2, metric, gm2), x1)
 
