@@ -143,7 +143,45 @@ The trigger to leave is a glancing blow on a billiard table. A cue ball strikes 
 - Forces act at once. Momentum carried by fields waits for Tier 11c; the momentum of light, E/c, for Tier 13b.
 - Speeds far below c. p = m v is the low-speed limit of Tier 13b's γ m v.
 
-The rest of these notes is reference: the scope, the mathematics, the physics worked in full, the simulation, the assumptions, the measured results, what was left out, the departures from the spec, the trigger to leave, the concepts and their code, and the literature.
+## 5. A body that sheds mass
+
+Every body so far has kept its mass (A2.1). A rocket gains its speed by throwing part of itself away: its mass falls while it moves, F = m a with one m cannot hold it, and the rocket's own momentum is not kept. The momentum of the rocket and its exhaust together is, and the rocket's law follows from it.
+
+### Why it must be so
+
+A body of mass m moving at v throws out a parcel Δm. Say the parcel leaves at the velocity u relative to what remains, so at v′ + u, where v′ is the remainder's velocity after. With no outside force over the instant, body and parcel are an isolated pair, and their momentum is kept (A4.3):
+
+  m v = (m − Δm) v′ + Δm (v′ + u) = m v′ + Δm u,  so  v′ = v − (Δm/m) u.
+
+This holds exactly for a parcel of any size: it is the rocket of separate pulses. An outside force F acting while the parcel leaves, over a time Δt, adds its impulse F Δt to the pair (A4.2), and to first order in Δt the change is v′ − v = −(Δm/m) u + (F/m) Δt.
+
+The continuous rocket is the limit. Let the parcels leave at a steady flow ṁ, so Δm = ṁ Δt, and divide by Δt: (v′ − v)/Δt = −(ṁ/m) u + F/m. As Δt → 0, with ṁ, u and F continuous in time and m surely positive, the left side tends to dv/dt and the difference between u measured against the body before or after the parcel leaves vanishes: had u been measured against the body before, the step would read v′ = v − (Δm/(m − Δm)) u, which differs from the first by Δm² |u|/(m (m − Δm)), second order in Δt. Writing dm/dt = −ṁ for the rate at which the rocket's own mass changes,
+
+  m dv/dt = u dm/dt + F.
+
+Both terms on the right are forces. The first, −ṁ u, is the thrust: ṁ |u| newtons, pointing against the exhaust. (The law is also often printed m dv/dt = −u dm/dt + F: that form reads dm/dt as the rate mass is thrown out, ṁ, and gives the same thrust. With dm/dt the rocket's own rate of change, the sign is +.)
+
+With no outside force and u fixed, u = −c d with c the exhaust speed and d the thrust's direction, dv = (dm/m) u. The logarithm is defined as ln x = ∫₁ˣ ds/s, and summing dv from m₀ to m₁,
+
+  Δv = u ln(m₁/m₀) = c ln(m₀/m₁) d,
+
+Tsiolkovsky's equation of 1903. He wrote it V = V₁ ln(1 + M₁/M), M the rocket without propellant, M₁ the propellant, V₁ the jet's speed: m₀ = M + M₁ and m₁ = M give the modern form. [Tsiolkovsky's rockets of 1903](preset:TSIOLKOVSKY_1903) flies his four mass ratios.
+
+The error of stopping short. The engine steps the rocket by parcels, one each step, so its speed gain is the sum c Σ Δm_k/m_k, and the continuous rocket's is c ln(m₀/m_N). The two are held together by a bracket, proved here. On an interval [m_(k+1), m_k] with 0 < m_(k+1) < m_k, 1/m falls as m grows, so 1/m_k ≤ 1/m ≤ 1/m_(k+1). Integrating over the interval,
+
+  (m_k − m_(k+1))/m_k ≤ ln(m_k/m_(k+1)) ≤ (m_k − m_(k+1))/m_(k+1),
+
+and summing over the parcels, L = Σ Δm_k/m_k ≤ ln(m₀/m_N) ≤ Σ Δm_k/m_(k+1) = R. The gap R − L = Σ Δm_k²/(m_k m_(k+1)); for equal parcels it telescopes, Δm Σ (1/m_(k+1) − 1/m_k) = Δm (1/m_N − 1/m₀). The stepped rocket falls short of the continuous one by at most c Δm (1/m₁ − 1/m₀), first order in the step: halving the step halves it. The run carries L and R (`rocket.log_bracket`), so this bound is read from every run.
+
+### What breaks without it
+
+A rocket of fixed mass, as [The model rocket](preset:MODEL_ROCKET) of Tier 2 flies, accelerates uniformly while its thrust lasts; a real one accelerates harder as it lightens, and the difference grows with the mass ratio. In [Tsiolkovsky's rockets of 1903](preset:TSIOLKOVSKY_1903) the rocket with ten times its own mass of propellant ends at 13 668 m/s; at a fixed mass of 11 kg the same thrust, 28 500 N, for 2 s gives 5 182 m/s. And without the exhaust's momentum booked, the system's momentum is not kept: the Laws table counts the parcels and the dropped stages (A4.13, A4.14), and only then holds the momentum of [Two stages against one](preset:TWO_STAGES) at every step.
+
+### Where it holds
+
+The exhaust leaves at a fixed speed relative to the rocket, along a direction the scene sets or turns at a fixed rate. A real nozzle adds a pressure term, (p_e − p_a) A_e, the gas's pressure at the exit plane against the air's over the exit's area; it grows as the rocket leaves the air, by about 15% for the Saturn V's first-stage engines, and it is left out (A4.13). The rocket is a point: its turning, the slosh of its propellant and the bending of its frame are left out. The outside force F is constant over each step; [Gravity loss](preset:GRAVITY_LOSS) sets the Earth's real pull beside free space and derives the loss, between g₀ t_b − (2 g₀/R)∫y dt and g₀ t_b. A stage drops at one velocity (A4.14), with no push of its own; [Two stages against one](preset:TWO_STAGES) derives what dropping it gains. Speeds stay far below the speed of light: Ackeret's relativistic rocket (1946) keeps Δv below c whatever the mass ratio, a matter for Tier 13b. The air's drag is left out: [Goddard's first liquid-fuelled flight](preset:GODDARD_1926) estimates it at about 10% of the thrust that the record of 16 March 1926 asks for.
+
+The rest of these notes is reference: the scope, the mathematics (a body that sheds mass among it), the physics worked in full, the simulation, the assumptions, the measured results, what was left out, the departures from the spec, the trigger to leave, the concepts and their code, and the literature.
 
 ## Reference
 
@@ -192,6 +230,32 @@ The engine writes it as one vector formula, v₁' = v₁ − (2m₂/(m₁ + m₂
 Bodies that stick share one velocity, which momentum fixes: v' = (m₁v₁ + m₂v₂)/(m₁ + m₂) (A4.7). The kinetic energy lost is ½ μ |v₁ − v₂|², with μ = m₁m₂/(m₁ + m₂), the reduced mass: it depends only on the speed of closing. 2 kg at 3 m/s sticking to 1 kg at rest go on at 2 m/s, and 9 J of kinetic energy becomes 6 J ([Gliders that stick](preset:GLIDERS_STICK)). A runner and a tackler with equal and opposite momenta stop dead, all 1050 J lost ([A head-on tackle](preset:TACKLE)). Momentum is a vector, so a crash at a crossroads slides off at the angle the two momenta set ([A crash at a crossroads](preset:CROSSROADS)).
 
 Every formula is the engine's arithmetic on quantities with ranges, so every velocity after a collision carries its range, and every check of what was kept is an agreement of ranges.
+
+#### A body that sheds mass
+
+The lesson's section 5 derives the parcel's step, v′ = v − (Δm/m) u, its limit m dv/dt = u dm/dt + F, and the bracket L ≤ ln(m₀/m_N) ≤ R. Here are the step as the engine takes it, the error of the motion between parcels, the continuous rocket's place, and staging.
+
+The engine's step. In a step of length h the burning stage plans a parcel Δm = ṁ h, or the propellant left if that is less, so a burn ends on a step (A4.15). For that step the body carries the force T = (Δm/h) c d beside its weight, and forward Euler gives it v_(k+1) = v_k + (T + m_k g) h/m_k = v_k + (Δm/m_k) c d + g h: the parcel's exact momentum balance with u = −c d, and the field's impulse. After the step the body is lighter by Δm (`rocket.lightened`), and the calculator starts a new stretch of constant acceleration from its own state (A0.32). Over a run the engine's speed gain is c L exactly, L the left sum.
+
+The motion between parcels. The calculator follows the stepped body with a constant acceleration a_k = (T + m_k g)/m_k through each step; the continuous rocket's acceleration along d is ṁ c/m(t), with m(t) falling through the step. At a time t in step k, the stepped gain since the start is c (L_(k−1) + ṁ (t − t_k)/m_k) and the continuous one is c (ln(m₀/m_k) + ln(m_k/m(t))). Each step's piece obeys ṁ(t − t_k)/m_k ≤ ln(m_k/m(t)) ≤ ṁ(t − t_k)/m(t) ≤ ṁ(t − t_k)/m_(k+1), the bracket's inequality on the part of the interval swept, so
+
+  0 ≤ (v_c(t) − v_k(t)) · d ≤ c (R_k − L_k),
+
+R_k and L_k the sums through step k, and the gap only grows. Integrating over the burn, the places differ along d by at most c t (R − L). The field's part is the same in both under a uniform field, so these bounds are the whole error. In [Tsiolkovsky's rockets of 1903](preset:TSIOLKOVSKY_1903), for M₁/M = 1, R − L = 1.25 × 10⁻⁴ at the end and c (R − L) = 0.71 m/s.
+
+The continuous rocket's place. For a constant flow, write μ = m(t)/m₀ = 1 − ṁ t/m₀. In a uniform field g,
+
+  v(t) = v₀ + g t + u ln μ,  x(t) = x₀ + v₀ t + g t²/2 + (m₀/ṁ)(μ − 1 − μ ln μ) u.
+
+The place integrates ln μ: with w = 1 − k s and k = ṁ/m₀, ∫₀ᵗ ln(1 − k s) ds = (1/k) ∫_μ¹ ln w dw = (1/k) [w ln w − w]_μ¹ = (1/k)(μ − 1 − μ ln μ). For a short time, μ ≈ 1 − k t and μ − 1 − μ ln μ ≈ −k² t²/2, so the term is −(ṁ/m₀) u t²/2 = (T/m₀) t²/2: the fixed-mass rocket's start. `rockets.burn_state` gives both, by Tier 9's log as a range.
+
+Staging. A stage of dry mass m_s let go at the velocity v leaves the rest of mass m − m_s at v too (`rocket.dropped`, A4.14): m v = (m − m_s) v + m_s v, and the centre of mass, both at one place, stays there; no kinetic energy changes. It is Tier 4's sticking collision run backward. With the full mass m₀, the first stage's propellant P₁ and structure S₁, and P the whole propellant, two stages and one differ by
+
+  Δv₂ − Δv₁ = c ln[(m₀ − P)(m₀ − P₁ − S₁) / ((m₀ − P₁)(m₀ − P − S₁))],
+
+and with a = m₀ − P, b = m₀ − P₁ the ratio a(b − S₁)/(b(a − S₁)) exceeds 1 exactly when P₁ < P: whenever the upper stage carries any propellant, dropping the lower stage's structure gains speed.
+
+The gravity loss. With u fixed, integrating m dv/dt = u dm/dt + m g(r) gives v(t_b) = v₀ + c ln(m₀/m₁) d + ∫₀^t_b g dt. Above a planet of radius R, g(y) = g₀ R²/(R + y)², and since 1/(1 + x)² ≥ 1 − 2x for x ≥ 0, g₀ (1 − 2y/R) ≤ g(y) ≤ g₀: the loss lies between g₀ t_b − (2 g₀/R) ∫₀^t_b y dt and g₀ t_b.
 
 ### The physics
 
@@ -327,6 +391,10 @@ The alternate universe (`simulation/presets/universes.py`, `docs/UNIVERSES.md`):
 | Two rules of collision against a measurement: Newton's and Descartes's | Principia, Scholium; Descartes (1644); A0.40 | [Newton's pendulum collisions](preset:NEWTONS_PENDULUM_COLLISIONS) |
 | The 1668 rules of Huygens and Wren: equal bodies exchange, on the shore and on a boat; speeds inverse to the bodies rebound reversed; a body at rest three times the striker's mass is moved, against Descartes; momentum and vis viva Σ m v² kept, Descartes's Σ m \|v\| changed | the history: the Royal Society's papers of 1668 and 1669 | [Huygens and Wren's hard bodies](preset:HUYGENS_AND_WREN) |
 | A 30 g ball at 500 m/s sticks in a 20 kg block: V = m v / (m + M) = 0.748877 m/s, 99.85% of the energy lost, the swing's chord on 2 m giving v back through momentum alone | the history: Robins's New Principles of Gunnery (1742) | [Robins's ballistic pendulum](preset:ROBINS_PENDULUM) |
+| A rocket's speed against its mass ratio: Tsiolkovsky's four rockets of 1903, each run's bracket holding c ln(1 + M₁/M) | the history: Tsiolkovsky (1903); A4.13 | [Tsiolkovsky's rockets of 1903](preset:TSIOLKOVSKY_1903) |
+| Staging: the same propellant and structure in one stage and in two, 779.8 m/s gained by dropping the lower stage | A4.14, A4.15 | [Two stages against one](preset:TWO_STAGES) |
+| The same burn in free space and against the Earth's real pull: the gravity loss, a little below g₀ t_b | A4.13; A5.27 | [Gravity loss](preset:GRAVITY_LOSS) |
+| Goddard's flight of 16 March 1926 set against its thrust estimate: 40 N cannot fly it, 117 N turning over can, drag estimated | the history: Goddard's diary; A4.15 | [Goddard's first liquid-fuelled flight](preset:GODDARD_1926) |
 
 ### Assumptions
 
@@ -346,6 +414,9 @@ Every assumption is stated in code, with the code that enforces it, which cites 
 | A4.10 | Every contact is checked | Each contact is logged with its bodies' velocities, total momentum and total kinetic energy before and after; the momentum must be kept, and the kinetic energy too if the collision is elastic, or the step fails. Where a bend of A4.3 sets the reaction, the first body's impulse must be minus the reaction times the second's, and an elastic collision's closing speed must reverse whole (A0.43). | `simulation.scene.Scene._collide`, `simulation.scene.Collision`, `simulation.scene._reverses`, `simulation.readings.collision_rows` |
 | A4.11 | A collision's velocity is no motion for a watch | The velocity a collision sets is set in an instant: a watch starts over from it, as from an edit by hand, and the work account starts over too. | `simulation.scene.Scene._collide`, `simulation.readings.work_done` |
 | A4.12 | A scene that does not collide lets bodies pass | Unless the scene collides its bodies, they pass through each other as at the tiers before, whatever their radii. | `simulation.scene.Scene.set_collisions`, `simulation.scene.Scene._collide` |
+| A4.13 | A body sheds mass in parcels, each leaving at the exhaust velocity | A body with an engine throws out its propellant in parcels, one a step, each at the velocity u relative to what remains, and the momentum of body and parcel is kept: v' = v - (dm / m) u, dm at least 0 and below m. The continuous law m dv/dt = u dm/dt + F is the limit of small parcels, and over a run the left and right sums of dm / m hold ln(m_0 / m_1) between them, their gap the error of the parcels' size. The flow is thrown out (mdot at least 0); the thrust is -mdot u, with no pressure term at the nozzle. | `tier4_momentum.rocket.thrust`, `tier4_momentum.rocket.shed`, `tier4_momentum.rocket.lightened`, `tier4_momentum.rocket.log_bracket` |
+| A4.14 | A stage drops at one place and one velocity | A stage let go keeps the velocity of the moment, at the body's place: momentum and the centre of mass are kept, and no kinetic energy changes; the push of the separation itself is left out. | `tier4_momentum.rocket.dropped` |
+| A4.15 | A rocket's mass changes during a run, by its engine alone | A rocket is a body with stages chosen before a run, each a dry mass, a propellant, a mass flow and an exhaust speed, burning in turn along a thrust direction of length 1. The stage burning throws out one parcel a step, mdot h, the last the propellant left, so a burn ends on a step; the body carries T = (dm / h) c d for that step and is lighter by dm after it, and a spent stage drops its dry mass. No other mass changes during a run (A2.1). The momentum of the exhaust and the dropped stages is booked with the system's; their energy and angular momentum are not, and the laws withdraw those two while a rocket has stages. | `simulation.scene.Scene.set_mass`, `simulation.scene.Scene.add_stage`, `simulation.scene.Scene._burn_rockets`, `simulation.scene.Scene._reset_rockets`, `simulation.scene.Scene.rockets_withheld`, `simulation.rockets._unit` |
 
 ### Measured and logged
 
@@ -390,6 +461,7 @@ The same Scholium gives the ratio of the speed two balls part with to the one th
 - Collisions with walls or the ground. Nothing stops a body at a place yet (A0.31).
 - More than two bodies touching at once: pairs collide one after another within a step, in a fixed order.
 - Friction at the contact.
+- For a rocket: the nozzle's pressure term (p_e − p_a) A_e, a flow that varies within a stage, a steering law beyond a fixed turning rate, the push of a stage's separation, the air's drag, and the exhaust's energy and angular momentum in the ledger (mission plan R4).
 
 ### Departures from the spec
 
@@ -426,6 +498,9 @@ The same Scholium gives the ratio of the speed two balls part with to the one th
 - E. F. Nichols and G. F. Hull, "The pressure due to radiation", *Phys. Rev.* 17 (1903), 26–50: light's momentum measured. <https://doi.org/10.1103/PhysRevSeriesI.17.26>; M. Bell and S. E. Green, "On radiometer action and the pressure of radiation", *Proc. Phys. Soc.* 45, 320 (1933), read through its abstract <https://doi.org/10.1088/0959-5309/45/2/315>
 - W. G. Harter, "Velocity amplification in collision experiments involving superballs", *Am. J. Phys.* 39 (1971), 656–663; F. Herrmann and P. Schmälzle, "Simple explanation of a well-known collision experiment", *Am. J. Phys.* 49 (1981), 761–764. <https://doi.org/10.1119/1.1986253>; Herrmann and Schmälzle <https://doi.org/10.1119/1.12407>
 - R. E. Raspe, *Baron Munchausen's Narrative of his Marvellous Travels and Campaigns in Russia* (1785). <https://www.gutenberg.org/ebooks/3154>
+- K. E. Tsiolkovsky, "Issledovanie mirovykh prostranstv reaktivnymi priborami" (Exploration of world spaces by reactive devices), *Nauchnoe Obozrenie* (1903), no. 5, 45–75: the rocket equation and its table of speeds. The 1903 scan is to be read for the table's digits (TO_READ).
+- R. H. Goddard, diary for 16 March 1926, Clark University Archives and Special Collections; E. C. Goddard and G. E. Pendray (eds.), *The Papers of Robert H. Goddard*, McGraw-Hill (1970), vol. 2 (page TO_READ). The diary entry as quoted by This Day in Aviation, "16 March 1926". <https://www.thisdayinaviation.com/16-march-1926/>
+- MIT 8.01, Fall 1999, Walter Lewin, Lecture 17, "Impulse - Rockets": the rocket equation from momentum, in the course's own derivation.
 
 ### Re-openings
 
@@ -467,3 +542,6 @@ Tier 4 is closed. Each change made to it since is logged here, in a commit of it
    On a line, or where d is exact, n carries only its rounding, and the ranges after a collision are the velocities' own and the arithmetic's: the row of balls no longer multiplies its range by 13 to 17 at each collision. Where the places' ranges lie across the line, as for the balls thrown at each other under the pull, the line turns within them and the ranges stay. The Tier 7 presets do not change: their collisions are the impulse solver's. The figures quoted for these presets in this file, the walkthrough, the explainers and the book are those of the run after.
 
    Tier 7's impulse solver makes its own normal and is not changed here; what would follow there is listed in `tier7.md`, "Deliberately left out".
+5. A body that sheds mass (2026-10-10; branch wip/tier4-rocket). A2.1 held every mass fixed, enforced on `scene.set_mass`'s line ("a mass is chosen before a run and never changes during it (A2.1)"), and a rocket's mass falls as it burns: [The model rocket](preset:MODEL_ROCKET) of Tier 2 burned at a fixed mass. A2.1 now reads that a body with an engine loses the parcels it sheds (A4.13) and the stages it drops (A4.14), the mass of body and exhaust together kept; A2.16's statement and `set_mass`'s refusal cite A4.15 on the line of the check, which refuses a change of mass during a run by anything but an engine. The engine gains `rocket.thrust`, `shed`, `lightened`, `log_bracket` and `dropped`; the scene gains `add_rocket`, `add_stage`, `set_thrust_direction` and `set_thrust_turning` (`simulation/rockets.py`, A4.15), the parcels and stages' momentum booked in the system's total and in the Laws table, which withdraws energy and angular momentum while a rocket has stages. Tests: `tests/test_tier4_rocket.py`, `tests/test_tier4_rocket_presets.py`. Presets: [Tsiolkovsky's rockets of 1903](preset:TSIOLKOVSKY_1903), [Two stages against one](preset:TWO_STAGES), [Gravity loss](preset:GRAVITY_LOSS), [Goddard's first liquid-fuelled flight](preset:GODDARD_1926). The sandbox draws each rocket's mass against time in a Mass graph beside Energy.
+
+   The boundary. Tsiolkovsky's logarithm as a range is Tier 9's `log`, and Tier 4's engine may not import a later tier: the engine's rocket needs no logarithm, since its step is the parcel's momentum balance and its bracket is two sums of quotients, and the simulation layer, which may read Tier 9, gives the logarithm beside them.
