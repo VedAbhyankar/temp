@@ -49,8 +49,9 @@ def hyperbola_values(e, reach):
     return c, found
 
 
-def panel(x0, title, reach, values, now, rho, slit=None, notes=()):
-    """One panel's SVG elements: the plane of n t from -reach to reach on each axis."""
+def panel(x0, title, reach, values, now, rho, slit=None, notes=(), axis_note=None):
+    """One panel's SVG elements: the plane of n t from -reach to reach on each axis; axis_note,
+    (re, im, anchor), places the real axis's name clear of the disc."""
     scale = (SIZE - 2 * PAD) / (2.0 * reach)
     cx, cy = x0 + SIZE / 2.0, SIZE / 2.0 + 20
 
@@ -69,10 +70,15 @@ def panel(x0, title, reach, values, now, rho, slit=None, notes=()):
                  f'stroke="{INK}" stroke-width="1.5"/>')  # fmt: skip
     parts.append(f'<line x1="{cx:.1f}" y1="{top:.1f}" x2="{cx:.1f}" y2="{bottom:.1f}" '
                  f'stroke="{GREY}" stroke-width="0.8"/>')  # fmt: skip
-    parts.append(f'<text x="{right - 4:.1f}" y="{cy + 36:.1f}" font-size="12" fill="{INK}" '
-                 f'text-anchor="end">real time, n t</text>')  # fmt: skip
-    parts.append(f'<text x="{cx - 4:.1f}" y="{top + 10:.1f}" font-size="12" fill="{GREY}" text-anchor="end">'
-                 "imaginary</text>")
+    ax, ay, anchor = (
+        (right - 4, cy + 36, "end") if axis_note is None else (*at(*axis_note[:2]), axis_note[2])
+    )
+    parts.append(f'<text x="{ax:.1f}" y="{ay:.1f}" font-size="12" fill="{INK}" '
+                 f'text-anchor="{anchor}">real time, n t</text>')  # fmt: skip
+    parts.append(
+        f'<text x="{cx - 4:.1f}" y="{top + 10:.1f}" font-size="12" fill="{GREY}" text-anchor="end">'
+        "imaginary</text>"
+    )
     if slit is not None:
         for sign in (1.0, -1.0):
             _, y1 = at(0.0, sign * slit)
@@ -114,22 +120,29 @@ def figure():
                          (-2.0 * math.pi, -s - 0.9, "−2π − i s", "middle")])  # fmt: skip
     parts += panel(SIZE, f"hyperbola e = 10: ρ = √(M² + c²) = {rho_h:.2f}", 12.0, hyperbola,
                    now_h, rho_h, slit=c,
-                   notes=[(0.6, c - 0.3, f"i c, c = {c:.3f}", "start"),
-                          (-0.6, c - 2.0 * math.pi - 0.3, "i(c − 2π): another branch", "end"),
-                          (0.6, -c - 0.1, "−i c", "start"),
-                          (0.6, c + 1.6, "slit to +i∞", "start")])  # fmt: skip
+                   notes=[(-0.8, c - 0.15, f"i c, c = {c:.3f}", "end"),
+                          (0.6, c - 2.0 * math.pi - 0.3, "i(c − 2π)", "start"),
+                          (-0.8, -c - 0.3, "−i c", "end"),
+                          (0.6, c + 2.6, "slit to +i∞", "start")],
+                   axis_note=(-11.7, 0.35, "start"))  # fmt: skip
     legend_y = SIZE + 40
     parts.append(f'<circle cx="{PAD}" cy="{legend_y - 4}" r="4.5" fill="{MARK}"/>')
-    parts.append(f'<text x="{PAD + 10}" y="{legend_y}" font-size="12" fill="{INK}">collision on '
-                 "the motion's branch</text>")
+    parts.append(
+        f'<text x="{PAD + 10}" y="{legend_y}" font-size="12" fill="{INK}">collision on '
+        "the motion's branch</text>"
+    )
     parts.append(f'<circle cx="{PAD + 250}" cy="{legend_y - 4}" r="4.5" fill="white" '
                  f'stroke="{GREY}" stroke-width="1.5"/>')  # fmt: skip
-    parts.append(f'<text x="{PAD + 260}" y="{legend_y}" font-size="12" fill="{INK}">collision on '
-                 "another branch</text>")
+    parts.append(
+        f'<text x="{PAD + 260}" y="{legend_y}" font-size="12" fill="{INK}">collision on '
+        "another branch</text>"
+    )
     parts.append(f'<rect x="{PAD + 480}" y="{legend_y - 10}" width="14" height="10" '
                  f'fill="{DISC}" stroke="{EDGE}"/>')  # fmt: skip
-    parts.append(f'<text x="{PAD + 500}" y="{legend_y}" font-size="12" fill="{INK}">disc where '
-                 "the series in time converges</text>")
+    parts.append(
+        f'<text x="{PAD + 500}" y="{legend_y}" font-size="12" fill="{INK}">disc where '
+        "the series in time converges</text>"
+    )
     width, height = 2 * SIZE, SIZE + 56
     body = "\n  ".join(parts)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
