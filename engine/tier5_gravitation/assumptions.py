@@ -463,8 +463,10 @@ ASSUMPTIONS = (
         "infimum is 0.75913). Within half of rho each power's term is bounded by half the "
         "bound of the one before. The World reads the step's turn h kappa at the start of every "
         "step and allows it only strictly under 0.379, 0.00055 under half the proven bound "
-        "(0.37955), so h < rho / 2 strictly; it flags an unbound orbit and a near-radial one "
-        "within E = 0.002 of its collision (e > 1 - 2e-8), which the proof does not cover. "
+        "(0.37955), so h < rho / 2 strictly. Every hyperbola, radial escapes included, is "
+        "proven too (rho = sqrt(M^2 + c^2), only the nearest collision pair on the motion's "
+        "branch; 479 boxes and three lemmas); it flags a parabola (1/a = 0) and a near-radial "
+        "ellipse within E = 0.002 of its collision (e > 1 - 2e-8), which the proof does not cover. "
         "From the first step either fails it says its ranges are no longer trustworthy, as "
         "A5.6's remainder check does; each step carries its own flag, and the Laws table reads "
         "its verdicts on untrusted ranges from that step. It rises at the first step of the "
@@ -497,6 +499,9 @@ ASSUMPTIONS = (
             f"{_ERROR}test_the_turn_bound_is_proven_on_every_served_ellipse_and_the_limit_sits"
             "_under_half_of_it",
             f"{_ERROR}test_the_box_bound_lies_under_every_place_of_its_box",
+            f"{_ERROR}test_the_turn_bound_is_proven_on_every_hyperbola",
+            f"{_ERROR}test_the_hyperbola_box_and_corner_bounds_lie_under_every_place_they_cover",
+            f"{_ERROR}test_only_the_nearest_collision_pair_lies_on_the_hyperbola_s_branch",
             f"{_ERROR}test_a_step_is_flagged_at_the_limit_itself",
             f"{_ERROR}test_an_orbit_outside_the_proof_is_flagged_from_its_first_step_and_runs_on",
             f"{_ERROR}test_a_near_radial_orbit_near_its_collision_is_flagged",
