@@ -92,3 +92,33 @@ Read with `owner_notes_2026-10-08.md` (items 1 to 24). Numbered on from there. T
     request.
 48. A handover asset for a fresh cloud session on another account: `HANDOVER.md` section 8 current and the prompt in
     `docs/plans/next_session.md`.
+
+## The book and the guide (2026-10-10)
+
+49. The chapters are too dense, the later ones above all (waves, oscillators, harmonics): short paragraphs of related
+    concepts set side by side, without clear diagrams or derivations. A chapter is an argument: each idea is built
+    on what came before it, in order, and nothing is placed beside its neighbours without the link that joins them.
+50. No forward reference and no appeal to outside knowledge without its content somewhere in the book: a result used
+    before its chapter is either moved earlier or stated and derived where it is used, and every use outside the
+    book's own text (a theorem, a method, a constant's measurement) has its content in the book.
+51. Every use of mathematics is defined rigorously and derived somewhere in the book (the chapter's mathematics
+    section or an appendix), and the place it is derived is one click away.
+52. Charge and electrostatics with the same rigour and thoroughness as mass and gravity: the experiments (Coulomb's
+    balance, Cavendish's and Maxwell's null tests of the inverse square), what charge is and how it is measured, the
+    passage from force to field and from field to potential worked out at length, with the same care given to
+    gravity, and better. Each scenario shows what is particular to it and also the concepts that recur (inverse-square
+    laws, superposition, fields, potentials, flux, conservation), so the later generalizations and abstractions rest
+    on them.
+53. A topic may take several chapters: chapters are divided where the logic divides, and the count follows.
+54. Figures explain. Figure 19.3 is the example of the failure: almost every diagram is unreadable against its
+    caption and the text around it. A figure shows one idea, its caption says what to look at and what it shows,
+    the text refers to it at the point where the reader needs it, and every mark on it is named.
+55. Tests, presets and exercises are no substitute for teaching: the book alone is clear. Each concept is motivated
+    from experiment, observation, metaphysics, theory or modelling, then formalized, then tried in different
+    scenarios. Exercises sit at the end of a chapter and test what it taught.
+56. The guide follows the same rules, with figures, animations and videos from the project's own sandbox even more
+    so than the book. The guide's layout is fixed: the index and each page sit to the left with empty space on the
+    right; the content is centred at a readable width.
+57. End of the project: a scripting language in which a whole scene is programmed (create a body, give it a
+    position and a velocity, set a time range and a sampling frequency, read back the motion's parameters), beside
+    the scene-rendering language.

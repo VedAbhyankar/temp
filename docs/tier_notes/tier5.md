@@ -723,6 +723,60 @@ Jupiter's G M. Kepler's third law in Newton's form for a moon on a circle of rad
 
 Left out: Marius's periods of 1614 (*Mundus Iovialis*), Galileo's own distances of the moons, and Kepler's test of the 3/2 power on Marius's figures (1621) are unread (`docs/sources/TO_READ.md`); the third law here takes JPL's radii with Galileo's periods.
 
+## Capture into orbit
+
+A comet that falls toward the Sun from far away, a moon that orbits backward round its planet (Triton round Neptune), a rock that circled the Earth for a year and left (2020 CD3): each asks whether one body can catch another. The answer with two bodies alone is no, and the reason is three conserved readings of the pair, derived here from Newton's law. Capture needs a third body or a loss to heat, and the presets show each.
+
+### Three readings of a pair, and why they stay fixed
+
+Take the visitor's place r and velocity v relative to the primary, and μ = G (M + m). The relative motion of two bodies alone obeys a = −μ r/|r|³ (the reduced-mass reduction: the pair's centre moves uniformly, and the relative place moves as one body of the reduced mass about a fixed centre of mass M + m). In a plane, a cross product of two vectors of the plane is the third-axis component of a vector at right angles to the plane; the readings lift r and v into space with a zero third component and take the cross product there (`simulation/orbit_readings.py`, A5.45).
+
+The angular momentum per unit reduced mass, h = r × v. Its rate is dh/dt = v × v + r × a. The first term is zero, and a lies along r, so the second is zero too: h is constant. The motion stays in the plane at right angles to h.
+
+The energy per unit reduced mass, ε = v·v/2 − μ/|r|. Its rate is v·a + μ (r·v)/|r|³ = −μ (r·v)/|r|³ + μ (r·v)/|r|³ = 0: ε is constant.
+
+The eccentricity vector, e = (v × h)/μ − r/|r|, the Laplace–Runge–Lenz vector divided by μ. Its rate needs two pieces. First, d(v × h)/dt = a × h, since h is constant, and with the identity a × (b × c) = b (a·c) − c (a·b), proved by writing both sides in components once:
+
+a × h = −(μ/|r|³) r × (r × v) = −(μ/|r|³) [r (r·v) − v (r·r)] = μ [v/|r| − r (r·v)/|r|³].
+
+Second, the rate of the unit vector r/|r| is v/|r| − r (d|r|/dt)/|r|², and d|r|/dt = (r·v)/|r| (differentiate |r|² = r·r). So d(r/|r|)/dt = v/|r| − r (r·v)/|r|³, the bracket above. Then de/dt = (a × h)/μ − d(r/|r|)/dt = 0: e is constant.
+
+The orbit follows from e. Dot e with r: (v × h)·r = h·(r × v) = h·h by the cyclic rule of the triple product, so e·r = |h|²/μ − |r|. With θ the angle from e to r, e·r = |e| |r| cos θ, and
+
+|r| = p / (1 + |e| cos θ),  p = |h|²/μ,
+
+a conic with the primary at its focus, its near point along e, of eccentricity |e|: a circle for |e| = 0, an ellipse below 1, a parabola at 1, a hyperbola above.
+
+The eccentricity is fixed by ε and h. Since v is at right angles to h, |v × h|² = |v|² |h|², and (v × h)·r = |h|² as above, so
+
+|e|² = |v|²|h|²/μ² − 2|h|²/(μ|r|) + 1 = 1 + (2|h|²/μ²)(|v|²/2 − μ/|r|) = 1 + 2 ε |h|²/μ².
+
+The sign of ε decides whether the pair is bound. If ε < 0, then μ/|r| = |v|²/2 − ε ≥ −ε, so |r| ≤ μ/|ε| for all time: bound, |e| < 1, an ellipse of semi-major axis a = −μ/(2ε). If ε ≥ 0, then |e| ≥ 1 and the denominator 1 + |e| cos θ reaches zero at cos θ = −1/|e|: |r| grows without bound and the speed never falls below √(2ε). A body that arrives from far away had |r| → ∞ in the past, so ε = |v|²/2 − μ/|r| ≥ −μ/|r| → 0: its ε is at least zero, it keeps that ε, and it leaves. The two-body problem cannot capture. A bound orbit is an ellipse from its first instant, and a circle is the single value |e| = 0 of a continuous family: among starting states chosen at random it has probability zero, and only exact tuning reaches it.
+
+In the simulation every reading is a Quantity with its range, and the verdict is "bound" only where the whole range of ε lies below zero, "unbound" where it lies at or above zero, and "undecided" where the range straddles zero (A5.45). With a third body, a drag or a tide the readings are osculating: the conic the pair alone would follow from that instant, which changes as the other forces act.
+
+### A flyby that leaves
+
+[A flyby cannot capture](preset:FLYBY_CANNOT_CAPTURE). The Earth, given by its G M, and a 1000 kg visitor 3 × 10⁸ m to the left and 10⁸ m up, moving right at 2000 m/s; velocity Verlet every 240 s. At the start ε = 739 515 J/kg, h = −2 × 10¹¹ m²/s and |e| = 1.171477, so the visitor is on a hyperbola whose near point is p/(1 + |e|) = 46 213 km from the Earth's centre and whose path turns through 2 arcsin(1/|e|) = 117.2°. At the stop, 320 000 s, 414 432 km out and leaving: ε = 739 514 ± 120 J/kg, |e| = 1.17148 ± 0.0008, e = (0.94865, 0.68733) ± 0.00037. Each reading holds its start within the range the World's estimate gives (A5.6), and the arrow of e drawn by the sandbox's Orbit item stands still while the visitor swings round the Earth.
+
+### A third body takes up the energy
+
+[A third body captures](preset:THREE_BODY_CAPTURE). The Earth and the Moon, given by their G M, and a visitor of 10²⁰ kg, about two fifths of Vesta's mass, with the centre of mass at rest; velocity Verlet every 600 s for 45 days (a saved run, decision 6). The meeting is planned by time reversal: the visitor's state was chosen 4000 km from the Moon's centre, moving at 1600 m/s relative to it, and the three were run backward 20 days at the same step; velocity Verlet is symmetric in time, so the run forward from where that run ended retraces it. At the start, 1 541 090 km out, the visitor's two-body energy about the Earth is ε = 9968.05 J/kg and |e| = 1.01883: unbound. The Moon's pull moves ε between 7683 and 85 804 J/kg over the next 18 days, so the conic is osculating and the arrow of e turns. At day 20 the visitor passes 4000.08 km from the Moon's centre; at day 21.67 ε = −899 015 ± 7100 J/kg, |e| = 0.702 ± 0.015, bound, and e has swung to the far side of the Earth; at day 45 ε = −932 523 ± 23 000 J/kg and a = 213 700 km.
+
+The energy goes to the Earth–Moon pair. Let V be the velocity of the pair's centre of mass and u = V − v_E, the Earth's motion about that centre reversed, |u| = (M_M/(M_E + M_M)) |v_M − v_E| ≈ 12.4 m/s. In the frame of the three bodies' centre the kinetic energy splits exactly into the pair's relative motion, ½ μ_EM |v_M − v_E|² (μ_EM = M_E M_M/(M_E + M_M) = 7.2565 × 10²² kg), and the visitor's motion about the pair's centre, ½ m |v − V|² to order m/M_E. The visitor's two-body energy about the Earth uses v − v_E = (v − V) + u instead, and ½ m |v − v_E|² = ½ m |v − V|² + m (v − V)·u + ½ m |u|². So the total energy is m ε + μ_EM ε_EM − G M_M m/d − m (v − V)·u − ½ m |u|²: the visitor's two-body energy, the pair's, the visitor's energy of interaction with the Moon, and a term from the Earth's own motion about the pair's centre, each read from the saved run. From start to stop the visitor's share changed by −9.4249 × 10²⁵ J and the pair's by +9.6610 × 10²⁵ J (ε_EM from −525 510 to −524 178 J/kg); the interaction term changed by −1.5466 × 10²⁴ J (d from 1 909 720 km to 271 885 km) and the Earth's-motion term by −8.16 × 10²³ J; the four sum to −1 × 10²¹ J, the size of the terms of order m/M_E left out (at most 1.7 × 10²¹ J over the run), and well inside the pair's range of ±2.1 × 10²⁴ J. The system's mechanical energy holds its start within its range throughout.
+
+{{svg:tier5.energy_exchange}}
+
+A capture from far away in the three-body problem is in general temporary: reverse every velocity after the capture and the visitor retraces its path out. Chazy's classification of the final motions (1922) allows it, and the Earth's temporary satellites, 2020 CD3 among them (Fedorets et al. 2020), show it.
+
+### A drag takes the energy to heat
+
+[Capture by drag](preset:CAPTURE_BY_DRAG). The flyby's visitor, from the same start, through a medium that drags it back by −b v with b = 0.001 kg/s (Tier 9's linear drag, A9.3), round the planet Earth of `set_planet("earth")` (its real pull toward its centre, held fixed, A5.27). The drag's power is −b v·v, at most zero, so dε/dt = −(b/m) v·v. The engine adds the heat step by step, b v·v dt for each step of length dt; the sum approaches the integral ∫ b v·v dt as dt shrinks, its difference from the integral falling with the step as the integrator's own error does, and the ledger checks it against the mechanical energy lost at every step. The visitor arrives with ε = 747 720 J/kg (its start is 318 300 km from the centre, 6371 km farther than in the flyby, since the planet's centre lies below the origin). At t = 120 000 s, near its closest, 77 638 km out, ε = 85 521 J/kg; at 180 000 s, 102 624 km out, ε = −669 377 J/kg: bound. At the stop, 600 000 s, ε = −1 100 600 J/kg, and the heat, 1.84829 × 10⁹ ± 4.4 × 10⁴ J, equals the mechanical energy lost, 1848 J for each of the visitor's grams. The medium fills the plane, so the orbit keeps losing energy after the capture and decays; a medium that thins with distance, the circumplanetary gas of Pollack, Burns and Tauber (1979), leaves the captured body on a lasting orbit once the gas clears.
+
+### Left for later
+
+Tidal circularization: a bound orbit's |e| driven toward 0 by the tide it raises, in the constant-time-lag model of Hut (1981), with its time scale, and Triton's |e| = 0.000016 as the measured point. It needs a force that depends on the place and the velocity together inside the World (a tidal force with a lag), which the World's law of places alone does not hold. Triton's capture by the exchange of a binary (Agnor and Hamilton 2006) and the eccentricity vector turning under the Sun's pull on the Moon's orbit (its perigee advancing once in 8.85 years) are planned as presets of their own.
+
 ## Force or potential: what the choice changes
 
 Tier 2 took the force as the cause: a law gives it, and the acceleration follows. Tier 5 can also take the potential energy as the fundamental thing, a number at each arrangement of the bodies, and derive the force from it as its negative gradient, F = −∇U. Each field of the environment is written one way or the other (A5.12), and the choice shows only when the metric is not Euclidean (A5.14).
