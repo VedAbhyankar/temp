@@ -23,3 +23,12 @@ The planets' states are DE441's (the header of each file names its source). `sim
 them.
 | b10, b199, b299, b3, b4, b5, b6, b7, b8 `_halley1705.txt` | the Sun and the planets | JD2335655.31875, JD2335656.31875, 1d (Halley's perihelion of 1682, Sept. 4, 7 h 39 m, Julian, hours from noon: Sept. 14, 19 h 39 m Gregorian; retrieved 2026-10-08) |
 | b10, b199, b299, b3, b4, b5, b6, b7, b8 `_1682noon.txt` | the Sun and the planets | JD2335641.0, JD2335642.0, 1d (the SAO/1682 epoch read as 12 h) |
+
+**Observer tables (retrieved 2026-10-08, for `simulation/datasets/galileo_moons.py`).** EPHEM_TYPE OBSERVER,
+QUANTITIES 6,20 (the satellite's offset from Jupiter in arcseconds, X toward the east and Y toward the north, its
+position angle, and the range), source jup365_merged:
+
+| file | COMMAND, CENTER | START, STOP, STEP |
+|---|---|---|
+| `galilean_offsets_1610_501.txt` ... `_504.txt` | 501, 502, 503, 504 (Io, Europa, Ganymede, Callisto); 500@399 (geocentric) | 1610-01-07 15:00, 1610-01-18 01:00, 1h |
+| `sunset_padua_1610.txt` | 10 (the Sun); coord@399, SITE_COORD 11.8768, 45.4064, 0.012 (Padua), R_T_S_ONLY YES, QUANTITIES 4 | 1610-01-07 15:00, 1610-01-18 01:00, 1m |

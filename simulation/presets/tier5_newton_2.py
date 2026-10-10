@@ -4,6 +4,10 @@
   reduction of 1778 to the Earth's mean density.
 - NEWTONS_MOUNTAIN: Newton's hemisphere three miles high, the plumb line at its foot tilted
   by G M a / 2R^3 over g: 78.2 seconds, against his "not two minutes".
+- GALILEOS_MOONS_1610: Jupiter's four moons from the places JPL's Horizons gives them at the
+  first hour of 7 January 1610, the Earth straight down the page; the run's offsets east of
+  Jupiter set beside the minutes of arc Galileo printed in the Sidereus nuncius, and his
+  periods of 1612 and the G M they weigh Jupiter at beside today's.
 - NEWTONS_MOON_TEST: Book III, Proposition IV of the Principia. The Moon at 60 of Picard's
   semi-diameters, moving at the speed Newton's sidereal month gives it, beside a Moon at
   NASA's 384 400 km moving at the speed of today's month; each under the Earth's pull alone.
@@ -37,6 +41,20 @@ from simulation.datasets.schiehallion import (
     HUTTON_PRECISION,
     SCHIEHALLION,
 )
+from simulation.datasets.galileo_moons import (
+    GALILEOS_MOONS,
+    NIGHTS,
+    earth_jupiter_au,
+    galileo_gm,
+    galileo_period,
+    gm_from_orbit,
+    jpl_axis,
+    jupiter_gm,
+    sidereal_period,
+    sunsets,
+    synodic_period,
+)
+from simulation.datasets.moons import MOONS
 from simulation.datasets.moon_test import (
     NEWTON_MOON,
     PROP_IV,
@@ -283,8 +301,11 @@ def hemisphere_pulls():
     side, the difference of the two taken as its range (an estimate)."""
     across = EARTH_GM * HEMISPHERE_RADIUS / (TWO * EARTH_RADIUS * EARTH_RADIUS * EARTH_RADIUS)
     coarse, fine = _vertical_integral(200), _vertical_integral(400)
-    density_g = decimal("3", DIMENSIONLESS) * EARTH_GM / (
-        decimal("4", DIMENSIONLESS) * PI * EARTH_RADIUS * EARTH_RADIUS * EARTH_RADIUS)
+    density_g = (
+        decimal("3", DIMENSIONLESS)
+        * EARTH_GM
+        / (decimal("4", DIMENSIONLESS) * PI * EARTH_RADIUS * EARTH_RADIUS * EARTH_RADIUS)
+    )
     up = density_g * Quantity(fine, METRE, radius=abs(fine - coarse))
     return across, up
 
@@ -327,7 +348,159 @@ def _mountain_evidence(scene):
     ]  # fmt: skip
 
 
+ARCMINUTES_PER_RADIAN = 180.0 * 60.0 / math.pi
+AU_METRES = 149597870700.0  # exact (IAU 2012 Resolution B2)
+FIRST_NIGHT = 7  # 7 January 1610
+START_HOURS = 1.0  # the run starts at the first hour of the night, sunset + 1 h
+
+
+def _start_ut():
+    """The run's start, UT hours on 7 January 1610: the Sun's setting at Padua plus an hour."""
+    return sunsets()[FIRST_NIGHT] + START_HOURS
+
+
+def _horizons_offset(moon, day, ut):
+    """Horizons's offset east of Jupiter, minutes of arc, at a UT hour, linear between the
+    hourly rows; and its rate, minutes per hour."""
+    from simulation.datasets.galileo_moons import _minutes_from_horizons
+
+    offsets, _ = _minutes_from_horizons(moon)
+    hour = int(ut)
+    low, high = offsets[day, hour], offsets[day, hour + 1]
+    return low + (high - low) * (ut - hour), high - low
+
+
+def galileos_moons_1610(scene):
+    """Jupiter with JPL's G M at the centre; each moon on a circle of JPL's radius a at the
+    speed 2 pi a / T of NASA's sidereal period, prograde (anticlockwise seen from the north,
+    the page). The Earth lies toward -y, so a moon at x is seen at x / Delta radians from
+    Jupiter, and east on the sky is -x (the observer at -y faces +y with north up, and +x
+    is on his right, where the sky's west is). Each moon's angle on its circle: cos theta =
+    -E Delta / a from Horizons's offset E east of Jupiter at the first hour of 7 January,
+    clamped to 1 (the orbits' tilt of under a degree and their eccentricities of under 0.01
+    leave E Delta short of a by up to 1 %); on the near side (y < 0) a moon moves toward +x,
+    west, so sin theta < 0 where Horizons's offset is falling. The step, an hour, turns Io by
+    n dt = 0.148 rad; velocity Verlet's phase error over the run's 5.8 turns, 36 rad, is about
+    theta (n dt)^2 / 24 = 0.033 rad, 0.08' at Io's 2.3', a fifteenth of Galileo's 1.15', and
+    the engine widens every place by its declared error besides."""
+    day, ut = FIRST_NIGHT, _start_ut()
+    delta = earth_jupiter_au(day, ut) * AU_METRES
+    scene.set_axes(2)
+    scene.set_step_size(decimal("3600", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_gravitation(True)
+    scene.add_body(
+        "Jupiter",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        gm=jupiter_gm().value,
+        radius=decimal("71492000", METRE),
+    )
+    for moon in MOONS:
+        a = Quantity(jpl_axis(moon).value, METRE)  # the table's centre, the run's start
+        east, rate = _horizons_offset(moon, day, ut)
+        cosine = max(-1.0, min(1.0, -east / ARCMINUTES_PER_RADIAN * delta / a.value))
+        sine = math.sqrt(1.0 - cosine * cosine) * (-1.0 if rate < 0.0 else 1.0)
+        c, s = decimal(repr(cosine), DIMENSIONLESS), decimal(repr(sine), DIMENSIONLESS)
+        speed = TWO * PI * a / Quantity(sidereal_period(moon).value, SECOND)
+        scene.add_body(
+            moon,
+            x=Vector2(c * a, s * a),
+            v=Vector2(-s * speed, c * speed),
+            mass=decimal("1", KILOGRAM),
+        )
+    last_day, last_hours = NIGHTS[-1][0], float(NIGHTS[-1][1])
+    end = (last_day - day) * 24.0 + sunsets()[last_day] + last_hours + 0.5 - ut
+    scene.stop_at_time(decimal(repr(round(end + 1.0) * 3600), SECOND))
+
+
+def run_minutes(scene, day, hours, moons):
+    """The run's offset east of Jupiter, minutes of arc, of the moon (or the pair seen as one
+    dot) over Galileo's hour read to half an hour either side: every sample from the last at
+    or before the window's start to the first at or after its end, so that the samples
+    bracket it, -x / Delta with Delta Horizons's range for that hour. None if the run has not
+    reached it."""
+    jupiter = named(scene, "Jupiter")
+    start = ((day - FIRST_NIGHT) * 24.0 + sunsets()[day] + float(hours) - _start_ut()) * 3600.0
+    window = (start - 1800.0, start + 1800.0)
+    jupiter_trace = scene.trace(jupiter.id)
+    times = jupiter_trace.time
+    if not times or times[-1] < window[1]:
+        return None
+    centre_x = jupiter_trace.column("x", 0)
+    delta = earth_jupiter_au(day, sunsets()[day] + float(hours)) * AU_METRES
+    first = max(k for k, t in enumerate(times) if t <= window[0])
+    last = min(k for k, t in enumerate(times) if t >= window[1])
+    values = []
+    for moon in moons:
+        xs = scene.trace(named(scene, moon).id).column("x", 0)
+        values += [-(xs[k] - centre_x[k]) / delta * ARCMINUTES_PER_RADIAN
+                   for k in range(first, last + 1)]  # fmt: skip
+    low, high = min(values), max(values)
+    return Quantity((low + high) / 2.0, DIMENSIONLESS, radius=(high - low) / 2.0)
+
+
+def _galileos_moons_evidence(scene):
+    rows = []
+    for moon in MOONS:
+        rows.append(
+            (
+                "Today's synodic period: 1/T_sid - 1/T_Jupiter",
+                synodic_period(moon),
+                galileo_period(moon),
+            )
+        )
+        rows.append(("Today's sidereal period (NASA)", sidereal_period(moon), galileo_period(moon)))
+    for moon in MOONS:
+        rows.append(("JPL (JUP365): Jupiter's G M", jupiter_gm().range, galileo_gm(moon)))
+    for moon in MOONS:
+        rows.append(
+            (
+                f"Kepler's third law today: {moon}'s period and radius, J2, the moons",
+                gm_from_orbit(moon, sidereal_period(moon)),
+                jupiter_gm(),
+            )
+        )
+    callisto_days = synodic_period("Callisto") / decimal("86400", SECOND)
+    rows.append(
+        (
+            "Today's synodic period of Callisto, days",
+            callisto_days,
+            GALILEOS_MOONS["Galileo 1610: the outermost moon's period, days"],
+        )
+    )
+    for day, hours, _, dots in NIGHTS:
+        for _, moons, _ in dots:
+            seen = run_minutes(scene, day, hours, moons)
+            if seen is None:
+                continue
+            label = f"Galileo, 1610 Jan. {day} +{hours} h: {' and '.join(moons)}"
+            rows.append(
+                (
+                    "Newton's law in the scene, from Horizons's places on 7 January",
+                    seen,
+                    GALILEOS_MOONS[label],
+                )
+            )
+    return rows  # fmt: skip
+
+
 TIER5_NEWTON_2_PRESETS = [
+    Preset(
+        "GALILEOS_MOONS_1610",
+        "Galileo's moons of Jupiter, January 1610",
+        "Jupiter's four moons as Galileo saw them from Padua, the Earth straight down the page: "
+        "the run's offsets east of Jupiter beside the minutes he printed, within his 'one or "
+        "two minutes'. His periods of 1612 fit the synodic ones best, Callisto's 16 d 18 h "
+        "0.15σ from today's 16 d 18.09 h and 2.7σ from the sidereal, which his grain does not "
+        "exclude; each weighs Jupiter within 0.3σ of JPL's G M.",
+        galileos_moons_1610,
+        focus="Jupiter",
+        view="plane",
+        tier=5,
+        evidence=_galileos_moons_evidence,
+        shows=("position", "velocity"),
+    ),
     Preset(
         "NEWTONS_MOON_TEST",
         "Newton's moon test, Book III Prop. IV",

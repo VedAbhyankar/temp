@@ -308,9 +308,13 @@ TIER1_ASSUMPTIONS = (
         "is refused, naming what lies out of the plane. A line's bodies keep their one axis, "
         "and a rigid body its two. On a line the values are quantities and the bodies Tier "
         "0's Particle1D; in two or three axes the values are vectors of exactly that many "
-        "axes and the bodies Tier 1's Particle.",
+        "axes and the bodies Tier 1's Particle. A scene's universe may bend the most axes to "
+        "four (A0.43), chosen while the scene holds no body and no field: gravitation there "
+        "falls as 1 / r^3 by Gauss's law, and the laws' check takes the exterior derivative's "
+        "parts in place of the curl.",
         [
             f"{_SCENE}._checked_axes",
+            "engine.tier5_gravitation.calculus.curl",
             f"{_SCENE}.set_axes",
             f"{_SCENE}._change_dimension",
             "simulation.scene._with_axes",
@@ -319,6 +323,9 @@ TIER1_ASSUMPTIONS = (
         ],
         [
             f"{_PLANE}test_a_scene_states_its_number_of_axes_and_refuses_any_other",
+            "tests/test_universes_batch2.py::test_in_four_axes_gravitation_falls_as_1_over_r_cubed"
+            "_and_a_slow_orbit_spirals_in",
+            "tests/test_universes_batch2.py::test_four_axes_are_refused_in_ours_and_keep_gausss_power",
             f"{_PLANE}test_an_empty_scene_takes_its_number_of_axes_and_a_line_keeps_its_own",
             f"{_PLANE}test_a_plane_becomes_space_with_every_body_in_z_0_and_back_only_when"
             "_all_stay_there",
@@ -633,6 +640,25 @@ TIER2_ASSUMPTIONS = (
             f"{_DYNAMICS}test_a_frame_force_left_out_of_the_count_fails_the_step",
         ],
     ),
+    Assumption(
+        "A2.21",
+        "Inertia is the same in every direction",
+        "A body's inertia is one number, its mass, whichever way it is pushed, so a net force "
+        "gives an acceleration along itself. A scene's universe may bend that (A0.43): the "
+        "mass is then the tensor m (1 + δ ŷŷ), δ above -0.5 and at most 1, and a = M⁻¹ F; the "
+        "World steps every body with a mass, and a line, rigid bodies, springs, charges, "
+        "collisions, relativity and Aristotle's law are refused. Drever's 1961 nuclear "
+        "precession bounds δ below 5e-23.",
+        [
+            "engine.tier2_dynamics.closed_form.acceleration",
+            "engine.tier2_dynamics.closed_form.checked_anisotropy",
+            f"{_SCENE}.step",
+        ],
+        [
+            "tests/test_universes_batch2.py::test_with_inertia_heavier_along_y_a_push_at_45"
+            "_degrees_accelerates_at_33_7_degrees",
+        ],
+    ),
 )
 
 _READ = "simulation.readings"
@@ -690,6 +716,19 @@ TIER3_ASSUMPTIONS = (
         [
             f"{_ENERGY}test_a_jump_by_hand_does_no_work_and_a_velocity_set_by_hand_starts_the"
             "_account_over"
+        ],
+    ),
+    Assumption(
+        "A3.13",
+        "A scene's dissipated heat warms its bath",
+        "A scene may hold one closed bath of a given heat capacity: the heat its dashpots, drag "
+        "and meetings make (A9.18) all goes into it, and its rise is that heat over the capacity "
+        "(A3.12). A scene without a bath has no rise to read (re-opening 1).",
+        ["simulation.history.HistoryMixin.bath_warming",
+         "simulation.history.HistoryMixin.set_heat_bath"],
+        [
+            "tests/test_tier3_heat.py::test_a_weight_falling_through_drag_warms_the_bath_by_the"
+            "_heat_the_drag_made"
         ],
     ),
 )
@@ -1774,7 +1813,7 @@ TIER9_ASSUMPTIONS = (
         "finite swing beside a linear formula, it gives the amplitude's correction, exact by "
         "the arithmetic-geometric mean (A9.23). The planned widening of a harmonic stretch by "
         "its amplitude correction is not built, since no stretch needs it.",
-        ["simulation.oscillator._line"],
+        ["simulation.oscillator._find_line"],
         [f"{_SPRUNG}test_a_block_on_a_cubic_spring_has_no_harmonic_closed_form"],
     ),
     Assumption(

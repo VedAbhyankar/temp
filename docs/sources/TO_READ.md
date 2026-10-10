@@ -309,6 +309,8 @@ two rows were closed as below. Left:
 | Newton's guess of the Earth's density, "five or six times" water, Book III, Prop. X | the same | out |
 | Cavendish's 29 densities as a table, to estimate σ from their scatter; Baily's 5.448 | Phil. Trans. 88 (1798), p. 520, the table (the scan's OCR is unreadable there); Baily, Mem. R. Astron. Soc. 14 (1843) | out: the mean enters with Cavendish's own bound |
 | Newton's account of how he measured the arcs, as a precision for the ratios 5 to 9 and 15 to 16 | the same Scholium | the ratios in the datasets as statements |
+| Nichols and Hull's measured pressures, energies and their stated agreement (Tier 4 lesson) | *Phys. Rev.* 17, 26-50 (1903), the tables; M. Bell and S. E. Green, *Proc. Phys. Soc.* 45, 320 (1933), the text | out: the lesson states the authors' claim of agreement and Bell and Green's 10% from their abstract; no figure in the datasets |
+| Hipparchus's Spica, 6° from the autumn equinox, and Timocharis's 8° (Tier 6 lesson) | Ptolemy, *Almagest* VII.2, tr. G. J. Toomer (1998), the page | out: read through secondary accounts (Wikipedia, "Timocharis", and others, 2026-10-08) that agree on 6° and 8°; the translation unread |
 | The mass, size and make of Allen and Allen's basketball and tennis ball, and the room's air (temperature, pressure) | M. Allen and B. Allen, arXiv:2202.03034v2, section VII names none; the first author's IB Internal Assessment (their reference [1]) | out: the drag bound takes the largest, lightest ball the rules allow (`ball_limits.py`: FIBA 2026, ITF 2026, both read) and assumes regulation balls |
 | A measured drag coefficient of a basketball and of a tennis ball over Reynolds numbers 10⁴ to 10⁵, seams and felt included, and the scatter of Schlichting's data about Morrison's correlation | a wind-tunnel or free-fall study of the balls; Morrison (2013) states no scatter in the page read | out: the bound uses the smooth sphere's correlation (`bounce_drag.py`) |
 
@@ -410,6 +412,10 @@ figure left out of every comparison until it is read.
 | Maupertuis's flattening, about 1/178, from the Lapland degree and Picard's | P.-L. M. de Maupertuis, *La figure de la terre* (1738), and his memoir in the *Mémoires de l'Académie royale des sciences* for 1737; the latitudes of Picard's arc, J. Picard, *Mesure de la terre* (1671) | out: the 1738 book's pages read give the two degrees (57437.9 and 57060 toises) and the formula, with no flattening and no latitude for Picard's arc |
 | Huygens's "578 à 577" | the page image of p. 156 of the 1690 Leiden printing | in the code as printed, read from the text layer; the image to be checked |
 | Jupiter's J2 from Juno, about 14 696 × 10⁻⁶ | L. Iess et al., *Nature* 555, 220–222 (2018), the table of zonal harmonics | out: the PDF could not be fetched; the explainer of GALILEAN_MOONS names the bulge without its size |
+| Marius's periods and distances of the four moons (1614) | S. Marius, *Mundus Iovialis* (Nuremberg, 1614), the table of periods; A. O. Prickard's translation, *The Observatory* 39 (1916), 367–381, 403–412, 443–452, 498–503 | out: GALILEOS_MOONS_1610 sets Galileo's periods of 1612 alone beside today's |
+| Galileo's own distances of the moons, in semi-diameters of Jupiter (1611–1612) | his notes of the satellites, *Le opere di Galileo Galilei*, Edizione Nazionale, vol. III part 2 | out: the third law in GALILEOS_MOONS_1610 uses JPL's radii with his periods |
+| Kepler's check of the 3/2 power on the Jovian moons, with Marius's figures | J. Kepler, *Epitome astronomiae Copernicanae*, Book IV, part 2 (1621) | out |
+| The dates between which Galileo counted the turns (the baseline of his periods) | his notes of 1610–1611 (Opere III) | estimated as 449 days, 7 January 1610 to 1 April 1611, in `galileo_moons.py`; it enters only the timing part of each period's sigma |
 
 ## The book, Chapter 19 (`docs/book/dossiers/19.md`)
 
@@ -500,3 +506,41 @@ Traced on 2026-10-07: Newton's figures in Props. 36–37 (the 1846 Motte text) a
 - G.-G. Coriolis, *Théorie mathématique des effets du jeu de billard* (Paris: Carilian-Goeury, 1835): the first mathematical account of sliding, rolling and spin, cited by its title alone.
 - The restitution between two phenolic resin balls, measured: the scenes take e = 0.95 as a choice. Candidates found by search and not fetched from this session (the hosts were blocked): Mathavan, Jackson and Parkin's papers on billiard ball impacts (Loughborough, 2010 and after); the measurements with Tracker reported at fyysika.ee.
 - The ball's size and weight under the World Pool-Billiard Association's equipment rules (2¼ inches; 5½ to 6 ounces), and the sliding and rolling friction of ball on cloth: the scenes take 0.028575 m, 0.17 kg and μ = 0.2 as choices.
+
+## The mission (`docs/plans/mission.md`, the register DM.1 to DM.36)
+
+Traced on 2026-10-09 in S1 (MPR-SAT-FE-69-9, the OCR of its scan), S2 (MSC-00171) and S3 (NASA SP-2000-4029), and in
+JPL Horizons. Each row is a figure a preset needs that these reads did not settle.
+
+| Register | Figure | Source to read | State |
+|---|---|---|---|
+| DM.21 | The mass at each event, every digit: S-IVB first mainstage (166 39x kg), S-II/S-IVB separation, S-IC outboard cutoff (827 29x kg), S-IVB second cutoff (63 18x kg) | S1 Table 20-9, pp. 20-11 to 20-12, the page image | the OCR garbles digits; the kg and lbm columns agree where both read |
+| DM.18, DM.19 | The S-IC's thrust, flow and specific impulse against time | S1 Figure 5-3 (a plot; owner's question QM1) | out until read from the plot |
+| DM.5 | The pitch program, attitude against time | S1 Figures 10-2, 10-3 | out |
+| DM.36 | The day's density, temperature and pressure deviation from PRA-63 against height; PRA-63's own tables | S1 Figures A-6, A-7; *Patrick AFB Reference Atmosphere, 1963* | the summary figures (5%, 10.3% at 46.0 km, −2.1% at the surface) in hand |
+| DM.7 | The Saturn V's axial force coefficient against Mach number, and its reference area | MSFC's Saturn V aerodynamic data for AS-506 (to identify) | out |
+| DM.34 | The command module's hypersonic C_D, reference area and mass at entry | S2 section 8 and its mass properties table; NASA TN D-6725 | L/D 0.300 in hand (S3) |
+| DM.9 to DM.12 | The record's σ on the ascent's speeds: trajectory minus platform velocity | S1 Figure 10-1 | out; the spread of two estimates used at insertion and TLI (Tables 10-5, 10-6) |
+| DM.24 | The σ of Adamo's 2012 reconstruction of the S-IVB (Horizons -399110) | D. R. Adamo's report to NASA (to identify) | the state in hand, its σ out |
+| DM.25, DM.31 | The SPS thrust and flow on each burn | S2 section 8.8 | out |
+| DM.28 | The lunar altitudes' reference radius (the landing site's, near 1 735.5 km); S2 Table 7-V's row for descent orbit insertion, whose 64.3 × 55.6 nmi disagrees with S3's 58.5 × 7.8 | S2 sections 5.1 and 7.7, the page images | S3's narrative used |
+| — | The F-1's sea-level and vacuum thrust and nozzle exit area; the J-2's exit area | Rocketdyne F-1 and J-2 engine data (to identify) | out |
+| — | UT1 − UTC for 16 to 24 July 1969 | IERS EOP C04 series | out |
+| — | The reference ellipsoid of the Apollo records (Fischer 1960) and its constants | S1 and S2's trajectory definitions | out |
+| — | The Moon's J₂, C₂₂ and their σ; the Earth's J₃ | F. G. Lemoine et al., *Geophys. Res. Lett.* 41, 3382 (2014); IERS 2010 or EGM2008 | out |
+| — | The US Standard Atmosphere 1976's layer constants, Table 4 | NOAA-S/T 76-1562 (1976) | the constants in the plan from the standard's definitions; the page to cite |
+| — | The Saturn V's iterative guidance mode and its cycle time; the Apollo entry guidance | Chandler and Smith, *J. Spacecraft Rockets* 4, 898 (1967); Graves and Harpold, NASA TN D-6725 (1972) | out |
+
+## Tier 8, contact and friction history (`simulation/presets/tier8_history.py`)
+
+Traced on 2026-10-09. Still to read:
+
+- L. Euler, "Sur le frottement des corps solides", Mém. Acad. Sci. Berlin 4 (1748, printed 1750), 122-132 (E143): the
+  memoir's own pages (the Euler Archive's PDF stood behind a browser check); EULERS_SLOWLY_TILTED_PLANE rests on the
+  Archive's record of its content, and on the handbook's steel.
+- Leonardo's codices (Forster II 124v, Codex Atlanticus, Arundel 187r): read through Hutchings (2016) only.
+- R. Sathre and T. Gorman on maple bearings greased with tallow (Hutchings's reference 58): through Hutchings only.
+- Pitenis, Dowson and Sawyer (2014), Online Resources 2 to 5: the single readings, and the kind of the ± on the two
+  slopes of Fig. 4b (0.28 ± 0.01, 0.26 ± 0.01).
+- Coulomb's woods after long repose (Théorie des machines simples, 1785; pine on pine 0.56, oak on pine 0.66, elm on
+  elm 0.46, oak on oak 0.43, as Pitenis and others cite them): for COULOMBS_REPOSE.
