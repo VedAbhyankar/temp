@@ -539,6 +539,102 @@ Jupiter's G M. Kepler's third law in Newton's form for a moon on a circle of rad
 
 Left out: Marius's periods of 1614 (*Mundus Iovialis*), Galileo's own distances of the moons, and Kepler's test of the 3/2 power on Marius's figures (1621) are unread (`docs/sources/TO_READ.md`); the third law here takes JPL's radii with Galileo's periods.
 
+### The oblate Earth: J2
+
+Apollo 11 coasted for 2.64 hours in a parking orbit 6 562.8 km from the Earth's centre, tilted 32.52° to the equator, before the burn that sent it to the Moon. About a sphere that orbit's plane would stay where it was set: the pull points at the centre, so the torque about the centre is zero and the angular momentum h = x × v keeps its direction. The Earth is no sphere. Its equator stands 21 km farther from the centre than its poles, and the extra mass round the equator pulls an inclined orbit toward the equator's plane. The pull acts across the orbit's plane, so the plane does not fall to the equator: it turns about the pole, as a top's axis turns under gravity's torque, and the line where the orbit crosses the equator, the line of nodes, swings round. A centred scene of a still or turning planet (re-opening 19) holds that field and measures the swing.
+
+#### The potential to degree 2
+
+Outside a body of any shape the potential obeys Laplace's equation, and its expansion in spherical harmonics about the centre has, for a body symmetric about its axis and about its equator, only even zonal terms. Kept to degree 2 (Heiskanen and Moritz, *Physical Geodesy*, 1967, §2-9),
+
+Φ(x) = −(G M / r) [1 − J₂ (a_E / r)² P₂(sin φ)],   P₂(s) = (3 s² − 1)/2,   sin φ = (x · k)/r,
+
+φ the geocentric latitude, k the unit vector along the pole, a_E the equatorial radius the coefficient is referred to. The IERS Conventions (2010), Table 1.1, give J₂ = 1.0826359 × 10⁻³ with a standard uncertainty of 10⁻¹⁰ and a_E = 6 378 136.6 m with 0.1 m (zero-tide values). EGM2008's C̄₂₀ = −4.84165143790815 × 10⁻⁴ (Pavlis et al., *J. Geophys. Res.* 117, B04406, 2012) gives the tide-free J₂ = −√5 C̄₂₀ = 1.08262982 × 10⁻³, 6 × 10⁻⁹ from IERS's: the two conventions on the permanent tide, six parts in a million of J₂ and far below any effect read here. MacCullagh's formula ties the same J₂ to the moments of inertia, J₂ = (C − A)/(M a_E²), which Tier 6's `InertiaTensor.oblate` holds (A6.19).
+
+The pull is g = −∇Φ. In the potential formulation the scene takes it with the calculus's `gradient` (A5.18), one dual number seeded along each axis. In the force formulation it is the same gradient worked by hand. With r = |x| and s = (x · k)/r, ∇r = x/r and ∇s = k/r − (x · k) x/r³. The degree-2 part, Φ₂ = (G M J₂ a_E²/(2 r³))(3 s² − 1), has
+
+∇Φ₂ = −(3 G M J₂ a_E² / (2 r⁴))(3 s² − 1) x/r + (3 G M J₂ a_E² s / r³)(k/r − s x/r),
+
+and with the central part, −∇(−G M/r) = −G M x/r³,
+
+g = −(G M / r³) [1 + (3/2) J₂ (a_E/r)² (1 − 5 s²)] x − 3 G M J₂ a_E² (x · k) k / r⁵.
+
+Both formulations give, at (4, 3, 4.5) × 10⁶ m, g = (−5.22859, −3.92144, −5.89937) m/s², agreeing within ranges of 4 × 10⁻⁸ m/s² (`test_the_oblate_pull_is_minus_the_gradient_of_the_degree_2_potential_in_both_formulations`). The hand-worked form takes an eighth of the time (0.11 s a step against 0.87 s in the parking orbit): under the World's sensitivity every pull is evaluated on nested dual numbers, and the generic gradient differentiates the potential's whole expression again for each axis. The presets use it.
+
+Truncation. The next zonal terms are J₃ = −2.53 × 10⁻⁶ and J₄ = −1.62 × 10⁻⁶ (EGM2008, from C̄₃₀ and C̄₄₀). Relative to the central pull the J₃ term is at most |J₃|(a_E/r)³ times a factor of order one: 2.3 × 10⁻⁶ in the parking orbit, where J₂'s own share is (3/2) J₂ (a_E/r)² = 1.53 × 10⁻³. The model is degree 2 (A5.46), and its comparison with the formula below is a comparison within the model.
+
+#### The node's turn, derived
+
+Write the pull as the central part and a disturbance f, and resolve f along the orbit's normal ĥ = h/|h|: W = f · ĥ. The angular momentum changes by the torque, dh/dt = x × f. Its part along the node line moves h out of its plane about the radius, and the node line n = k × h turns. Gauss's form of Lagrange's planetary equations (Battin, *An Introduction to the Mathematics and Methods of Astrodynamics*, 1999, §10.3) collects that turn as
+
+dΩ/dt = r sin u W / (h sin i),
+
+u the argument of latitude, the angle in the plane from the ascending node to the body, i the inclination. For the degree-2 term, ∇Φ₂ has a radial part, at right angles to ĥ since x lies in the plane, and the part (3 G M J₂ a_E² s/r⁴)(k − s x/r); with k · ĥ = cos i and s = sin i sin u,
+
+W = −3 G M J₂ a_E² sin i cos i sin u / r⁴,
+
+dΩ/dt = −(3 G M J₂ a_E² cos i / (h r³)) sin² u.
+
+This is the instantaneous rate: it swings with sin² u through every orbit, and is zero at the nodes. Averaged over one revolution of a circular orbit, r = a, h = √(G M a), ⟨sin² u⟩ = 1/2:
+
+dΩ/dt = −(3/2) n J₂ (a_E / a)² cos i,   n = √(G M / a³),
+
+since G M/(√(G M a) a³) = n/a². For an ellipse the average of sin² u / r³ over the orbit, weighted by time, gives a_E²/p² in place of a_E²/a², p = a(1 − e²) (Kozai, *Astron. J.* 64, 367, 1959, eq. 8).
+
+#### From the step map to the averaged flow
+
+The formula is a rate of a flow, averaged over an orbit; the run is a step map, Verlet's, evaluated at discrete moments. The passage between them has three conditions, each with its error stated.
+
+1. The step map against the flow. Verlet's map differs from the flow by a term of order (n h)² in phase per orbit; the World's Richardson estimate (A5.6) bounds it, and the declared range of the node's rate falls as h²: 0.47°/day at h = 10 s, 0.118°/day at 5 s, and the preset's 2.5 s gives the figure below. At 2.5 s the step's turn n h = 3.0 × 10⁻³ rad, far under A5.32's 0.379.
+2. The instantaneous rate against its average. The average is first-order averaging (Krylov and Bogoliubov): the true node equals the averaged node plus a short-period part bounded by J₂ times a function of the phase. Read at two crossings of the equator, the short-period part is the same at both to within (3/2) J₂ (a_E/r)² |cos i| (4e + |u|), e the osculating eccentricity and u the end's angle past its node (Kozai 1959, eq. 11): `oblate.read_turn` widens the run's turn by it.
+3. The first-order formula against the motion. Brouwer's second-order secular term (Brouwer, *Astron. J.* 64, 378, 1959), the mean motion's own first-order change and the difference between the run's osculating a and the formula's mean a sum to at most 8 J₂ (a_E/p)² of the rate (`oblate.TRUNCATION`, its terms listed in the module's docstring). The formula's range is that.
+
+#### The parking orbit
+
+For a = 6 562.8 km and i = 32.52°: n = 1.18753 × 10⁻³ rad/s, (a_E/a)² = 0.94452, and dΩ/dt = −1.53586 × 10⁻⁶ rad/s = −7.603 ± 0.062 °/day, the plan's 7.60 (`docs/plans/mission.md`, item 9). Over the 2.64 h from insertion to the end of the burn to the Moon, 0.84°. [The parking orbit's node](preset:PARKING_ORBIT_NODE_DRIFT) starts a 1000 kg body at the ascending node, on the x axis, moving at the speed of a circle there, v² = r |g(r)| with J₂'s pull at the equator, and runs to the descending node at a step of 2.5 s. It reaches it after 2 642.5 s, the node turned by −7.594 ± 0.045 °/day, against the formula's −7.603 ± 0.062: they agree, 0.009 °/day apart, within both ranges. About a sphere (`set_oblateness(0)`) the node stays where it was, to rounding (`test_a_sphere_leaves_the_node_where_it_was`).
+
+#### A sun-synchronous orbit
+
+The node may be made to turn east, against a prograde orbit's westward drift, by tilting the orbit past 90°: cos i < 0. Choose the rate equal to the mean Sun's, 360° per tropical year of 365.24219 days (Explanatory Supplement to the Astronomical Almanac, 3rd ed., 2013), 0.98565°/day, and the orbit's plane keeps one angle to the Sun all year: every pass over a latitude comes at the same local time. For a circle 700 km above a_E, a = 7 078.1366 km,
+
+cos i = −(dΩ/dt) / ((3/2) n J₂ (a_E/a)²),
+
+and i = 98.19°. [A sun-synchronous orbit](preset:SUN_SYNCHRONOUS_ORBIT) runs it to its descending node at 2.5 s a step, 2 967.5 s: the node turns east at 0.9852 ± 0.0089 °/day against the formula's 0.9857 ± 0.0069 and the Sun's 0.98565. They agree.
+
+### The turning Earth: a frame centred on the planet
+
+A scene centred on its planet (re-opening 19) is inertial, its origin the planet's centre, z toward the north pole, x toward the first meridian at t = 0. The planet turns about z at Ω = 7.292115 × 10⁻⁵ rad/s (IERS 2010, Table 1.2, GRS80's nominal rate), its rotation angle θ = Ω t from t = 0 (A5.45); its angle on a date waits for UT1 and the Earth rotation angle.
+
+#### The change of frame, as vectors
+
+A vector u read along axes turned by θ about k is turned back by Rodrigues's formula,
+
+R(a) u = cos a u + sin a (k × u) + (1 − cos a)(k · u) k,   u′ = R(−θ) u.
+
+A place the planet carries, x = R(θ) x′ with x′ fixed, moves at dx/dt = Ω k × x, since d/dθ of R(θ) x′ is k × R(θ) x′. A body at x, moving at v, is read in the turning frame at x′ = R(−θ) x and, by the product rule, at
+
+v′ = R(−θ) (v − Ω k × x).
+
+Differentiating once more, with dR(−θ)u/dt = R(−θ)(du/dt − Ω k × u), the acceleration the turning frame reads is
+
+a′ = R(−θ) a − 2 Ω k × v′ − Ω k × (Ω k × x′),
+
+the Coriolis and centrifugal terms; the frame turns steadily, so no Euler term. Each is a Vector operation, a scalar times a vector or a cross product (`engine/tier5_gravitation/planet_frame.py`). The bodies of the scene need neither term: the scene steps them in the inertial frame. The turning frame is a reading.
+
+#### The pad's eastward gift
+
+Pad 39A stood at geocentric latitude ψ = 28.4470° N, longitude −80.6041° E (Orloff, *Apollo by the Numbers*, NASA SP-2000-4029, Ascent table). The ground there moves at |Ω k × x| = Ω |x| sin(angle from k to x) = Ω r cos ψ. The pad's distance from the centre is the ellipsoid's at that latitude: on WGS 84 (a = 6 378 137 m, 1/f = 298.257223563, NIMA TR8350.2), r = a b / √(b² cos² ψ + a² sin² ψ), b = a(1 − f), 6 373 265.8 m. Then
+
+v = 7.292115 × 10⁻⁵ × 6 373 265.8 × cos 28.4470° = 408.632 m/s
+
+eastward, the speed a rocket has before it lights an engine. [The pad's eastward speed](preset:LAUNCH_SITE_SPEED) places the pad by `Scene.ground_place` and reads it both ways: in the inertial frame 408.6316 ± 0.0001 m/s; in the Earth's frame at rest, with the centrifugal pull Ω² r cos ψ = 0.0298 m/s² outward from the axis and no Coriolis pull. Orloff's liftoff row prints 1 340.7 ft/s, 408.645 m/s, its last digit's half unit 0.015 m/s, σ = 0.0088 m/s by printed digits (a lower bound on the true σ). The difference, 0.013 m/s, is 1.5σ of that lower bound: they agree. The pad's height above the ellipsoid, about 14 m (TO_READ), would add 2 mm/s; the vehicle's 1.5 ft/s of rise at the row's moment adds 0.0003 m/s in quadrature.
+
+An Earth that does not turn (`set_planet("earth", centred=True)`, turning off) gives the pad no speed: the launch needs 409 m/s more.
+
+#### Eagle's descent orbit: half a Hohmann ellipse
+
+At GET 101:36:14.0 Eagle, 56.4 nmi above the Moon at 5 364.9 ft/s, fired its descent engine retrograde for 30.0 s, 76.4 ft/s (23.29 m/s), and fell half an orbit to a pericynthion near 50 000 ft (Orloff; Apollo 11 Mission Report §5.1, Table 5-II). An impulse at one apsis of a near-circular orbit makes it the far apsis of an ellipse; the near apsis comes half an orbit later. That is half of Hohmann's transfer (W. Hohmann, *Die Erreichbarkeit der Himmelskörper*, 1925). [Eagle's descent orbit](preset:EAGLES_DESCENT_ORBIT) runs it about a point-mass Moon of mean radius 1 737.4 km, centred, the burn a force of 23.29/30 N on a 1 kg body standing for Eagle, fixed along −v at ignition. The burn is spread over 30 s, not an impulse: the step map integrates a constant force exactly in velocity, and over the 0.027 rad the orbit turns during the burn the direction's cosine loss is 10⁻⁴ of the Δv, 2 mm/s. Eagle's mass fell by about 1 % in the burn; A2.1 holds within that bound, since the record gives the burn by its Δv. The run (step 2 s) reaches the far side after 3 424 s and its pericynthion at 18.572 ± 0.013 km above the mean sphere, 10.03 nmi. An impulse's closed form, r₂ = r₁ / (2 G M/(r₁ v₁²) − 1) from the energy and the angular momentum, gives 18.557 km after π √(a³/G M) = 3 423.3 s; spread over 30 s, the burn spends part of its Δv before the far apsis is set, and the run's pericynthion stands 15 m higher. The record's three readings, 47 400, 50 000 and 52 000 ft, give 15.24 ± 0.41 km. The heights disagree by 8σ. Three causes stand outside the point-mass Moon: the Apollo lunar altitudes are measured from the landing site's radius (near 1 735.5 km, TO_READ), not the mean radius, which moves the prediction by about 2 km; the ignition's flight-path angle, which the record does not print; and the Moon's mass concentrations, which moved Columbia's orbit by 2.5 nmi in two days (DM.27). The time to the far apsis, 3 424 s, sits 13 s after the powered descent's ignition at 3 411.01 s, which began before the pericynthion by design.
+
 ## Force or potential: what the choice changes
 
 Tier 2 took the force as the cause: a law gives it, and the acceleration follows. Tier 5 can also take the potential energy as the fundamental thing, a number at each arrangement of the bodies, and derive the force from it as its negative gradient, F = −∇U. Each field of the environment is written one way or the other (A5.12), and the choice shows only when the metric is not Euclidean (A5.14).
@@ -909,6 +1005,14 @@ Newton's moon test. [A fall from the Moon's distance](preset:FALL_FROM_THE_MOONS
 - D. E. Cartwright, *Tides: A Scientific History* (Cambridge, 1999): the history of the equilibrium and dynamic theories (the chapters to read are listed in `docs/sources/TO_READ.md`).
 - MIT 18.01 *Single Variable Calculus*, Fall 2006, David Jerison, Lecture 38 (Taylor's series): the tidal expansion in r / d and its remainder.
 
+- Y. Kozai, "The motion of a close earth satellite", *Astron. J.* 64, 367 (1959): the secular and short-period effects of J₂, eqs. 8 and 11.
+- D. Brouwer, "Solution of the problem of artificial satellite theory without drag", *Astron. J.* 64, 378 (1959): the second-order secular terms.
+- R. H. Battin, *An Introduction to the Mathematics and Methods of Astrodynamics*, rev. ed. (AIAA, 1999), §10.3: Gauss's form of the planetary equations.
+- W. A. Heiskanen and H. Moritz, *Physical Geodesy* (Freeman, 1967), §2-9: the zonal harmonics of the external potential.
+- G. Petit and B. Luzum (eds.), *IERS Conventions (2010)*, IERS Technical Note 36, Table 1.1 (J₂, a_E, G M) and Table 1.2 (Ω). N. K. Pavlis et al., *J. Geophys. Res.* 117, B04406 (2012): EGM2008.
+- R. W. Orloff, *Apollo by the Numbers*, NASA SP-2000-4029 (2000), and the *Apollo 11 Mission Report*, MSC-00171 (1969): the pad and the descent orbit, as `docs/plans/mission.md` lists them.
+- MIT 16.346 *Astrodynamics*, Fall 2008, Richard Battin, the lectures on perturbations (variation of parameters): the node's turn.
+
 ## Re-openings
 
 1. The environment: fields with members, each a force or a potential (2026-10-06, the user's environment). The user asked that potentials become properties of the environment, each with the bodies registered to it, and that a scene show how taking the force as the cause, or the potential as the fundamental thing, changes what the simulation does. `engine/tier5_gravitation/fields.py` adds `Field` with two formulations (A5.12), `UniformField` and `Gravitation`, and `Environment`: space with its metric and the fields acting in it, each with its set of members, giving each body the sum of the forces of the fields that are on and hold it, and a law of motion for a World (A5.11). Gravitation's force law points along the line between two bodies, its length and direction by the metric; its potential energy is U = −G m₁ m₂ / r, r by the metric, and its force the negative gradient, −∇U, by dual numbers. In Euclidean space they agree. In taxicab space the force −∇U of U = −G M m / (|dx| + |dy|) points along (±1, ±1), off the line between the bodies: an orbit in the potential formulation keeps its energy to 0.2% and loses 1.9% of its angular momentum in 20 s; the same orbit in the force formulation keeps its angular momentum to rounding and loses half its energy. `Environment.laws` says which laws an environment promises from its fields and metric (A5.13), and the simulation checks them against the run.
@@ -945,3 +1049,6 @@ Newton's moon test. [A fall from the Moon's distance](preset:FALL_FROM_THE_MOONS
 17. The estimate's own check (2026-10-07). The World's estimate (A5.6) was known to miss once forward Euler's run had left the orbit, and nothing said so while a run went on: on the 10 m circle at 50 steps a period the declared place missed at step 402, on the ellipse of eccentricity 0.8 at 300 steps at 296, and on one of 0.9 at 1000 steps at 964. The World now carries a shadow at an eighth of the step, takes Richardson's table to its third column, and reads the remainder the margin is to cover as a share of that margin; from the first step at which it passes ½ on any body's place or velocity, the World's ranges are no longer trustworthy until the estimate starts again (When the estimate fails, derived there). The flag rises at steps 40, 189 and 585 of those runs, before the velocity's range misses (at 226 and 698 on the ellipses) and the place's. It stays down on the circle at 100 steps a period under every integrator and on the ellipse of eccentricity 0.5 at 400 under symplectic Euler and Verlet, and rises on two forward-Euler runs whose range holds, named there (corrected at review: the first statement read the places alone, and the velocity's range missed at steps 130 and 226 before that flag). The Scene keeps the moment (`Scene.estimate_trust`), `readings.world_estimate` reads it, the Assumptions panel flags A5.6 there and `tools/run_preset.py` prints it: `SATELLITE_EULER` is flagged from t = 8820 s, its ranges holding. The tests written first: `test_the_flag_rises_on_forward_eulers_escapes_before_the_range_misses` and `test_the_flag_stays_down_on_the_circle_where_the_range_holds`. The declared ranges are unchanged. The same check is open for the later tiers' estimates (`simulation/charges.py`, `simulation/lagrangian_systems.py`).
 
 18. The step's turn (2026-10-08, the flag's second review). The reviewer's sweep found the share σ (re-opening 17) blind on close passes: under Verlet the ellipse of eccentricity 0.95 at 200 steps a period missed at step 196 with σ at most 0.34, and the ellipse of 0.9 at 50 steps at step 49 with σ at most 0.38; in both the first step turned the body 3.9 and 5.5 rad, and all four runs were thrown out together. The World now reads the step's turn h κ at the start of every step, κ the pull rate from the slopes of the accelerations, and flags the step once it passes 0.38, half the least radius of Kepler's motion in units of κ (The step's turn, derived there; A5.32). Lowering σ's limit to 0.3, the other course, leaves the series' divergence unread. The tests written first: `test_the_turn_flags_the_close_passes_the_remainder_does_not_see` (the flag stayed down on both Verlet runs) and the slow sweep `test_the_flag_rises_at_or_before_every_miss_on_the_ellipses`. The declared ranges are unchanged; the flag now rises on 23 more runs that hold, all named by their turn. At the third review (2026-10-08) the least κ ρ was refined to 0.7591 (the places alone had read 0.7593), the limit set to 0.379, below half of it (0.38 sat above 0.37957), each step given its own flag (`World.turn_passed`, `World.steps_past_turn`), and the Laws table made to say from when its verdicts rest on untrusted ranges; Verlet's own step was shown to meet the mass at |ω h| = √2 at periapsis, beyond the motion's radius. The tests written first: `test_each_step_whose_turn_passes_the_limit_carries_its_own_flag` and the two Laws-table tests. At the fourth (2026-10-08, the owner's approval) the bound, sampled before, was proven: `tools/turn_radius.py` covers every ellipse and place with 70 795 boxes in outward-rounded interval arithmetic, κ ρ ≥ 0.7591, ρ bounded below by every critical value of Kepler's equation, k ≠ 0 included; hyperbolas, whose critical values on other branches come arbitrarily near, are flagged with near-radial orbits a moment from collision, and run on (`integrators.unproven_orbit`); the check is strict, h κ < 0.379. The tests written first: `test_the_turn_bound_is_proven_on_every_served_ellipse_and_the_limit_sits_under_half_of_it`, `test_a_step_is_flagged_at_the_limit_itself` and `test_an_orbit_outside_the_proof_is_flagged_from_its_first_step_and_runs_on`.
+
+19. A planet centred, oblate and turning (2026-10-10, the mission plan's R5 and R7). A5.27 put the planet's centre straight below the origin, a sphere, and A5.30 refused a body of the World under a turning planet. An orbit about the whole planet, its node turned by the Earth's bulge, and a pad carried east by the turning needed neither restriction. `Scene.set_planet(planet, centred=True)` puts the planet's centre at the origin (A5.27 restated; its potential −G M/r, zero far away), with no closed form following its members, whose pull turns through a whole turn round an orbit (A5.28, `PlanetField.approximable` false on the line where it is set). `Scene.set_oblateness(2)` gives a centred Earth its J₂ (A5.46): `PlanetField(..., centred=True, degree=2)`, the pull −∇Φ by the calculus's gradient or by the same gradient worked by hand, refused on a planet below the origin or one whose J₂ is not held. `set_planet(..., turning=True, centred=True)` turns it about z at its sidereal rate (A5.45); A5.30's refusal now reads the frame on the line of its check and lets a centred scene's bodies run, since that frame is inertial. `Scene.ground_place`, `planet_angle` and `planet_fixed` give a place on the ground with its velocity and the turning frame's reading of a body (`planet_frame.py`); `oblate.py` holds the node's rate and its reading from a run. The tests written first: `test_a_parking_orbit_node_drifts_7_6_degrees_a_day`, `test_a_body_in_orbit_of_a_turning_centred_earth_runs` (refused before by A5.30) and `test_cape_canaverals_ground_is_carried_east_at_408_metres_a_second` (`tests/test_tier5_oblate.py`). Left: the Earth's rotation angle on a date (R6), the Moon's J₂ and C₂₂, the ephemeris bodies.
+
