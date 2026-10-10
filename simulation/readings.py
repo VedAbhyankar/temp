@@ -530,6 +530,43 @@ def displacement(scene, object_id, since=0.0):
     }
 
 
+def orbit(scene, object_id):
+    """A body's orbit about its primary, for the vector views (A5.45): the primary is the body
+    of the greatest G M besides it, read as the two bodies alone. {"primary": its id,
+    "centre": the primary's place, "e_vector": the eccentricity vector e, "drawn": e p, a
+    length along e from the primary (p = h.h / mu, the conic's semi-latus rectum, so the arrow
+    lies on the conic's axis toward the near point, p / (1 + e) from the primary), "e": |e|, "h": h along z
+    (a plane) or h (space), "energy": eps, "verdict": "bound", "unbound" or "undecided"},
+    each a figure; None for a body with no mass, the primary itself, or a scene without
+    gravitation between bodies."""
+    from engine.tier5_gravitation.units import G
+    from simulation.orbit_readings import kepler_state  # A5.45
+
+    if not scene.gravitation or scene.axes == 1:
+        return None
+    pulling = [o for o in scene.objects() if o.mass is not None]
+    body = scene.get_object(object_id)
+    if body not in pulling or len(pulling) < 2:
+        return None
+    strength = {o.id: o.gm if o.gm is not None else G * o.mass for o in pulling}  # A5.43
+    primary = max((o for o in pulling if o.id != object_id), key=lambda o: strength[o.id].value)
+    if strength[primary.id].value < strength[object_id].value:
+        return None
+    state = kepler_state(scene, primary.id, object_id)
+    p = state["h"].dot(state["h"]) * (1.0 / state["mu"])
+    h = state["h"] if scene.axes == 3 else state["h"][2]
+    return {
+        "primary": primary.id,
+        "centre": figure(scene.reading(primary.id).x),
+        "e_vector": figure(state["e_vector"]),
+        "drawn": figure(state["e_vector"] * p),
+        "e": figure(state["e"]),
+        "h": figure(h),
+        "energy": figure(state["energy"]),
+        "verdict": state["verdict"],
+    }
+
+
 def track(scene, object_id, most=1500):
     """A body's recorded track as plain data, for the graphs beside the path: {"id",
     "name", "color", "axes", "time": [s], "places": [[m per sample] per axis], "radii":
