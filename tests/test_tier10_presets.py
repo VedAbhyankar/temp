@@ -14,8 +14,8 @@ from simulation import presets, readings
 from simulation.scene import Scene
 
 TIER10 = [preset for preset in presets.ALL if preset.tier == 10]
-SECTIONS = ("### The question", "### The calculator's answer", "### In the scene", "### Look",
-            "### What it shows", "### Try", "### Build it yourself", "### Sources")  # fmt: skip
+SECTIONS = ("**The question.**", "**The calculator's answer.**", "**In the scene.**", "**Look.**",
+            "**What it shows.**", "**Try.**", "**Build it yourself.**", "**Sources.**")  # fmt: skip
 
 
 @pytest.mark.parametrize("preset", TIER10, ids=lambda preset: preset.key)

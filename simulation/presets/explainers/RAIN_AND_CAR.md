@@ -1,32 +1,22 @@
-### The question
+**The question.** Rain falls straight down at 8 m/s. A car drives through it at 6 m/s. How does the rain look from the car?
 
-Rain falls straight down at 8 m/s. A car drives through it at 6 m/s. How does the rain look from the car?
+**The calculator's answer.** Seen from the car, the rain's velocity is its own minus the car's: (0, −8) − (6, 0) = **(−6, −8) m/s**, a speed of √(36 + 64) = **10 m/s**, slanting back toward the car's rear by 6 m for every 8 m it falls. One drop starts at (37.5, 50) m, which is 6.25 × (6, 8): seen from the car it comes straight at it along that slant, and it reaches y = 0 at 50 / 8 = **6.25 s**, when the car has driven 6 × 6.25 = 37.5 m and is just beneath it.
 
-### The calculator's answer
+**In the scene.** A flat scene. The **Car** starts at (0, 0) m, moving at (6, 0) m/s, and a **Raindrop** at (37.5, 50) m, falling at (0, −8) m/s; neither accelerates. The scene is stepped every 10 ms. A watch asks when the drop reaches y = 0, and the scene stops there.
 
-Seen from the car, the rain's velocity is its own minus the car's: (0, −8) − (6, 0) = (−6, −8) m/s, a speed of √(36 + 64) = 10 m/s, slanting back toward the car's rear by 6 m for every 8 m it falls. One drop starts at (37.5, 50) m, which is 6.25 × (6, 8): seen from the car it comes straight at it along that slant, and it reaches y = 0 at 50 / 8 = 6.25 s, when the car has driven 6 × 6.25 = 37.5 m and is just beneath it.
+**Look.**
 
-### In the scene
+*t = 0.* Seen from the car the drop moves at (−6, −8) m/s, 10 m/s, and is (37.5, 50) m away, 62.5 m.
 
-A flat scene. The Car starts at (0, 0) m, moving at (6, 0) m/s, and a Raindrop at (37.5, 50) m, falling at (0, −8) m/s; neither accelerates. The scene is stepped every 10 ms. A watch asks when the drop reaches y = 0, and the scene stops there.
+*t = 3.* The car is at (18, 0) m and the drop at (37.5, 26) m. Seen from the car the drop is at (19.5, 26) m, which is 3.25 × (6, 8): on the same slanting line, coming in.
 
-### Look
+*t = 6.26.* The drop's landing is noticed, an event. Its window runs from 6.24 s to 6.26 s and holds 6.25 s, so the event is **validated**: its window holds the calculator's moment for it. The drop came down at exactly 37.5 m along, where the car was at 6.25 s. The scene stops with the car 0.06 m past it.
 
-At t = 0 s, seen from the car the drop moves at (−6, −8) m/s, 10 m/s, and is (37.5, 50) m away, 62.5 m.
+**What it shows.** The slant of rain on a side window is the car's own velocity, subtracted (A1.13). Nothing about the rain changes; only the body it is seen from does.
 
-At t = 3 s, the car is at (18, 0) m and the drop at (37.5, 26) m. Seen from the car the drop is at (19.5, 26) m, which is 3.25 × (6, 8): on the same slanting line, coming in.
+**Try.** Drive at 8 m/s: the rain comes at (−8, −8) m/s, 11.314 m/s, at 45°. Stop the car: it falls straight down at 8 m/s.
 
-At t = 6.26 s, the drop's landing is noticed, an event. Its window runs from 6.24 s to 6.26 s and holds 6.25 s, so the event is validated: its window holds the calculator's moment for it. The drop came down at exactly 37.5 m along, where the car was at 6.25 s. The scene stops with the car 0.06 m past it.
-
-### What it shows
-
-The slant of rain on a side window is the car's own velocity, subtracted (A1.13). Nothing about the rain changes; only the body it is seen from does.
-
-### Try
-
-Drive at 8 m/s: the rain comes at (−8, −8) m/s, 11.314 m/s, at 45°. Stop the car: it falls straight down at 8 m/s.
-
-### Build it yourself
+**Build it yourself.**
 
 ```python
 scene.set_axes(2)
@@ -46,6 +36,4 @@ drop = scene.add_object(
 scene.stop_when(scene.watch_position(drop.id, 0.0 * METRE, axis=1))
 ```
 
-### Sources
-
-MIT 8.01 Fall 1999 (Lewin), Lec. 3–4 (relative velocity by vector subtraction).
+**Sources.** MIT 8.01 Fall 1999 (Lewin), Lec. 3–4 (relative velocity by vector subtraction).

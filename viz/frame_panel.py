@@ -1,8 +1,7 @@
 """The Frame tab: the scene read from a frame riding one of its bodies (readings.frame).
 
 The panel picks the rider, whether the frame's forces are counted, and whether the plane
-is drawn from the frame (viz.plane_view), and whether a flat scene is stacked through time
-in three axes (viz.frame_stack); the scene reads every body's motion there and
+is drawn from the frame (viz.plane_view); the scene reads every body's motion there and
 the first law's verdict (A2.20, A6.13). It computes no physics.
 """
 
@@ -42,24 +41,11 @@ class FramePanel(QWidget):
             "The plane draws every body's place, path and arrows as this frame reads them"
         )
         self.drawn.clicked.connect(self._drawn)
-        self.stacked = QCheckBox("stack through time (3D)")
-        self.stacked.setToolTip(
-            "Draw the plane in three axes, x', y' and time up, from the frame chosen above: "
-            "drag to turn it. A flat scene only; a scene of three axes is drawn in space already."
-        )
-        self.stacked.clicked.connect(self.sandbox.set_stack_mode)
-        self.beside = QCheckBox("beside the scene's own frame")
-        self.beside.setToolTip(
-            "In the stack, drawn from the frame chosen above: the scene's own frame beside it, on "
-            "one scale, so the same motion reads from both frames at once"
-        )
-        self.beside.clicked.connect(self.sandbox.set_stack_beside)
         self.heading = QLabel()
         self.heading.setWordWrap(True)
         self.table = _table(self.HEADINGS)
         row = QHBoxLayout()
-        for widget in (QLabel("Frame:"), self.rider, self.turning, self.counted, self.drawn,
-                       self.stacked, self.beside):  # fmt: skip
+        for widget in (QLabel("Frame:"), self.rider, self.turning, self.counted, self.drawn):
             row.addWidget(widget)
         row.addStretch(1)
         layout = QVBoxLayout(self)
@@ -90,15 +76,6 @@ class FramePanel(QWidget):
         self.counted.setChecked(snapshot["fictitious_forces"])
         self.drawn.setChecked(self.sandbox.draw_in_frame)
         self.drawn.setEnabled(frame is not None)
-        self.stacked.setChecked(self.sandbox.stack_mode)
-        self.stacked.setEnabled(snapshot["axes"] == 2)
-        self.beside.setChecked(self.sandbox.stack_beside)
-        self.beside.setEnabled(
-            snapshot["axes"] == 2
-            and frame is not None
-            and self.sandbox.draw_in_frame
-            and self.sandbox.stack_mode
-        )  # the stack beside: only while the stack is drawn from the chosen frame
         rows = [] if frame is None else frame["bodies"]
         if frame is None:
             self.heading.setText("The scene is read in its own frame, which is inertial (A2.10).")

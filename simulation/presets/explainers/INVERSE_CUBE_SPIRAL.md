@@ -27,17 +27,17 @@ In our universe the same launch gives an ellipse. Its semi-major axis is a = 1 /
 
 ### In the scene
 
-Two bodies with a mass and gravitation between them, in a plane with no other field, stepped by velocity Verlet at 2 ms. The scene bends A5.3 to the power 3 before the run, and stops at 6 s. The step is small enough that velocity Verlet's error moves no reading: run at 1 ms, the body ends at (0.687398, −0.222884) m, 3.5 × 10⁻⁵ m from the 2 ms run's place. Verlet's error grows as dt², so the 2 ms run's own error is 4/3 of that difference, 4.7 × 10⁻⁵ m, about 1% of the 0.0043 m range on the place, and the 2 ms step halves the run's computing to about a minute.
+Two bodies with a mass and gravitation between them, in a plane with no other field, stepped by velocity Verlet at 1 ms. The scene bends A5.3 to the power 3 before the run, and stops at 6 s.
 
 ### Look
 
 At t = 0. The Universe panel shows A5.3 in purple: the pull between two bodies falls as 1 / r³. The Laws table still promises energy, momentum and angular momentum: the bent law is central and comes from a potential energy, U = −G m₁ m₂ (1 m) / (2 r²).
 
-At t = 2 s. The light body is at (−0.0742503, 0.970257) m, each part within 0.0001 m, and the hand's place is (−0.07425, 0.97026) m. It has come in 2.7 cm and turned a quarter of the way round. Its momentum, energy and angular momentum are all kept: the system's angular momentum reads 0.8088 ± 0.00017 kg m²/s, its start.
+At t = 2 s. The light body is at (−0.0742505, 0.970256) m, each part within 0.0001 m, and the hand's place is (−0.07425, 0.97026) m. It has come in 2.7 cm and turned a quarter of the way round. Its momentum, energy and angular momentum are all kept: the system's angular momentum reads 0.8088 ± 0.00017 kg m²/s, its start.
 
-At t = 4 s. The light body is at (−0.831506, −0.310232) m, within 0.0007 m of the hand's (−0.83150, −0.31024) m, 0.887 m from the heavy body. In our universe it would by now be swinging back out towards 1 m.
+At t = 4 s. The light body is at (−0.831501, −0.310236) m, within 0.0007 m of the hand's (−0.83150, −0.31024) m, 0.887 m from the heavy body. In our universe it would by now be swinging back out towards 1 m.
 
-At t = 6 s. The light body is at (0.687398 ± 0.00021, −0.222919 ± 0.0043) m, and the hand's place (0.68740, −0.22287) m lies within it: 0.723 m from the heavy body, nearly one turn done, and falling faster at every turn. The system's energy is −0.00663668 ± 0.011 J beside its start of −0.00663628 J, and the Laws table reads kept for all three laws. The ranges have grown from 0.0001 m at 2 s to 0.0043 m: in this universe a small change in the start grows as the body spirals in, and the ranges carry the growth.
+At t = 6 s. The light body is at (0.687398 ± 0.00021, −0.222884 ± 0.0042) m, and the hand's place (0.68740, −0.22287) m lies within it: 0.723 m from the heavy body, nearly one turn done, and falling faster at every turn. The system's energy is −0.00663638 ± 0.011 J beside its start of −0.00663628 J, and the Laws table reads kept for all three laws. The ranges have grown from 0.0001 m at 2 s to 0.0042 m: in this universe a small change in the start grows as the body spirals in, and the ranges carry the growth.
 
 ### What it shows
 
@@ -55,7 +55,7 @@ Launch the light body at 0.8250 m/s, a little above the circular speed 0.81696 m
 
 ```python
 scene.set_axes(2)
-scene.set_step_size(decimal("0.002", SECOND))
+scene.set_step_size(decimal("0.001", SECOND))
 scene.set_integrator("velocity verlet")
 scene.set_gravitation(True)
 scene.bend("A5.3", 3)

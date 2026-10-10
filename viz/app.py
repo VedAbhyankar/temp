@@ -39,7 +39,6 @@ from viz.comparisons import REFUSED, Comparisons
 from viz.drawer import Drawer, SwitchedPage
 from viz.energy_panel import EnergyPanel
 from viz.energy_view import EnergyGraph
-from viz.frame_stack import FrameStackView
 from viz.spacetime_view import SpacetimeView
 from viz.environment_panel import EnvironmentPanel
 from viz.universe_panel import UniversePanel
@@ -146,7 +145,6 @@ class SandboxWindow(
     def _build_views(self):
         """The three views of the scene, one shown at a time, and the graphs."""
         self.track, self.plane, self.solid = TrackView(), PlaneView(), SolidView()
-        self.stack = FrameStackView()  # the plane stacked through time, for a frame's change
         self.views = QStackedWidget()
         for view in (self.track, self.plane, self.solid):
             self.views.addWidget(view)
@@ -157,8 +155,6 @@ class SandboxWindow(
             view.add_requested.connect(self._add_here)
             view.rest_requested.connect(self.set_at_rest)
             view.remove_requested.connect(self.remove_object)
-        self.views.addWidget(self.stack)
-        self.stack.region_changed.connect(self._region_changed)
         self.systems_view = SystemsView()  # a scene's lattices and engines (Tier 12)
         self.views.addWidget(self.systems_view)
         self.systems_view.optics_dragged.connect(self.drag_optics)
@@ -468,7 +464,6 @@ class SandboxWindow(
         watches are watched in it too (A5.22)."""
         self.pause()
         self.scene, self.preset = scene, preset
-        self.saved_run_panel.show_run(preset)  # decision 6: a long run, saved, played there
         for law in self.law_checks:
             scene.set_law_check(law, True)
         self._warned = set()
@@ -480,7 +475,7 @@ class SandboxWindow(
         self.compare_panel.show_errors([])
         self.preview_extents = {}
         self._component_axes = None
-        for view in (self.plane, self.solid, self.stack):
+        for view in (self.plane, self.solid):
             view.reset_scales()
         self.gallery.select(None if preset is None else preset.key)
         self.fit_view()
@@ -531,7 +526,7 @@ class SandboxWindow(
 
     def fit_view(self):
         """Forget any zoom or pan of every view: show the whole scene again."""
-        for view in (self.track, self.plane, self.solid, self.stack):
+        for view in (self.track, self.plane, self.solid):
             view.fit()
 
     def _add_here(self, place, with_mass):
@@ -563,17 +558,13 @@ class SandboxWindow(
         if preset.view in ("vertical", "horizontal"):  # a line's; a plane or a solid has its own
             self.track.set_vertical(preset.view == "vertical")
             self.vertical_action.setChecked(preset.view == "vertical")
-        self.stack_mode = (
-            preset.stacked
-        )  # a plane drawn in three axes, x, y and time (viz.frame_stack)
-        self.stack.reset()
         if preset.shows:
             self.apply_shows(preset.shows)
         self.explainer.show_preset(preset)
         self._raise_panel("Guide")
         self.show_gallery(False)
         self._retitle()
-        self._preview(saved=self.saved_run_panel.found)  # decision 6: no long run on loading
+        self._preview()
         self._say(f"Loaded {preset.name}.")
         self.refresh()
         return True
