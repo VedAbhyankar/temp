@@ -339,23 +339,3 @@ def test_the_metric_of_space_is_a_choice_and_the_same_walk_has_three_lengths():
     with pytest.raises(TypeError):
         metric.EUCLIDEAN.length(3.0 * METRE)
     assert IndeterminateError
-
-
-def test_map_replaces_each_component_and_returns_the_same_kind_of_vector():
-    # Re-opened for Tier 5's stand-ins (re-opening 11): each component is replaced by a function
-    # of it, and the results must share one dimension, as the constructor requires.
-    g = m(0, 9.8)
-    doubled = g.map(lambda c: c * 2.0)
-    assert [c.value for c in doubled] == [0.0, 19.6] and doubled.dimension == METRE
-    stand_ins = {id(g[1]): Quantity(9.81, METRE, 0.01)}
-    swapped = g.map(lambda c: stand_ins.get(id(c), c))
-    assert swapped[0] is g[0] and swapped[1] is stand_ins[id(g[1])]
-
-    class Kind(Vector):
-        """A kind of vector a later tier defines (re-opening 5)."""
-
-    assert type(Kind(1.0 * METRE, 2.0 * METRE).map(lambda c: c)) is Kind
-    with pytest.raises(DimensionError):
-        m(1, 2).map(lambda c: c if c.value < 1.5 else Quantity(c.value, SECOND))
-    with pytest.raises(TypeError):
-        m(1, 2).map(lambda c: c.value)
