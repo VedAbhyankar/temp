@@ -1840,4 +1840,21 @@ TIER9_ASSUMPTIONS = (
             "_in_our_universe_and_runs_in_one_that_bends_a9_26"
         ],
     ),
+    Assumption(
+        "A9.28",
+        "A drag outside its regime is flagged, and the run goes on",
+        "Each step, a body under quadratic air drag whose Reynolds number lies outside its "
+        "drag's regime (A9.27) is flagged, the span from the step's start to the last step "
+        "outside it kept with the Reynolds numbers met and the reason; the run keeps the "
+        "constant C_d it was given and goes on. The Scene's reading gives the drag, the "
+        "Reynolds number, the terminal speed sqrt(W / kappa) in the pull acting now and, for a "
+        "body that started at rest, the closed form of its fall over every value the pull took.",
+        [f"{_OSC}.Oscillation.note_regimes", "simulation.scene.Scene.air_drag_reading"],
+        [
+            "tests/test_tier9_air_drag.py::test_a_drop_from_rest_is_flagged_below_re_ten_cubed"
+            "_and_keeps_running",
+            "tests/test_tier9_air_drag.py::test_a_globe_dropped_in_still_air_reaches_root_two_m"
+            "_g_over_rho_c_d_a",
+        ],
+    ),
 )

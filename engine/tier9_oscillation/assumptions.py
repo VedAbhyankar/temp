@@ -14,6 +14,7 @@ _CHAIN = "tests/test_tier9_chain.py::"
 _CONTACTS = "tests/test_tier9_contacts.py::"
 _RIGID = "tests/test_tier9_rigid_limit.py::"
 _STRING = "tests/test_tier9_string.py::"
+_AIR = "tests/test_tier9_air_drag.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -248,6 +249,30 @@ ASSUMPTIONS = (
             f"{_MATHS}test_a_pendulums_period_grows_with_its_swing_as_the_arithmetic_geometric"
             "_mean_gives_it",
             f"{_MATHS}test_a_cubic_clock_ticks_twice_as_fast_wound_twice_as_far",
+        ],
+    ),
+    Assumption(
+        "A9.27",
+        "Air drag grows as the square of the speed",
+        "A body in still air feels -(1/2) rho C_d A |v| v, a scalar times its velocity, with "
+        "C_d and rho at least zero and A, the length across the flow L and the viscosity mu "
+        "surely above zero. C_d is held constant, which for a smooth sphere holds between "
+        "Re = rho |v| L / mu of 10^3 and 2 x 10^5; outside that span the run flags the span and "
+        "keeps running. The air is still and of one density; its lift, a named force where a "
+        "scene gives it; the added mass of the air the body drags along is left out.",
+        [
+            f"{_PKG}.air_drag.AirDrag.__init__",
+            f"{_PKG}.air_drag.AirDrag.force",
+            f"{_PKG}.air_drag.AirDrag.inside",
+            f"{_PKG}.air_drag.AirDrag.terminal_speed",
+            f"{_PKG}.system.SpringSystem.forces",
+        ],
+        [
+            f"{_AIR}test_the_drag_is_a_scalar_times_the_velocity_against_it_growing_as_its"
+            "_square",
+            f"{_AIR}test_the_reynolds_number_says_whether_a_sphere_is_in_the_constant_drag"
+            "_regime",
+            f"{_AIR}test_a_globe_dropped_in_still_air_reaches_root_two_m_g_over_rho_c_d_a",
         ],
     ),
 )

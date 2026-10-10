@@ -544,3 +544,14 @@ Traced on 2026-10-09. Still to read:
   slopes of Fig. 4b (0.28 ± 0.01, 0.26 ± 0.01).
 - Coulomb's woods after long repose (Théorie des machines simples, 1785; pine on pine 0.56, oak on pine 0.66, elm on
   elm 0.46, oak on oak 0.43, as Pitenis and others cite them): for COULOMBS_REPOSE.
+
+## Tier 9, air drag as the square of the speed (`simulation/datasets/st_pauls.py`, `simulation/presets/tier9_drag.py`)
+
+| Figure | Source to read | State |
+|---|---|---|
+| The fractions of Desaguliers's bladders' weights, 137½, 97½ and 99⅛ grains, and the third bladder's 18″ in the table against 18⅞″ in the text | the page image of Motte (1729) vol. II or the 3rd Latin edition (1726), Book II, Scholium to Prop. 40 | in the datasets as read from three OCR scans; the glyphs unclear |
+| The scatter of measured C_d of smooth spheres between Re = 10⁴ and 2 × 10⁵ (about 0.4 to 0.5 across experiments, from memory) | E. Achenbach, *J. Fluid Mech.* 54, 565 (1972); H. Schlichting, *Boundary-Layer Theory*, the sphere's curve | out: the explainers use Morrison's correlation and say its scatter is unstated |
+| The viscosity of air near 20 °C, 18.2 μPa s | CRC Handbook, "Viscosity of gases" | in the presets as a chosen figure; it sets the Reynolds number alone |
+| Lead's density, 11340 kg/m³ near 20 °C | CRC Handbook, "Density of metals" | chosen, for the leaden globe's unrecorded size |
+| The standard atmosphere's density at 4000 m, about 0.82 kg/m³ | U.S. Standard Atmosphere (1976), Table I | in the skydiver's explainer, from memory |
+| Tipler (1987) p. 105, Ardley (1994) p. 57 and the Exploratorium on a skydiver's terminal speed | the books themselves | read through the Physics Factbook's quotations |
