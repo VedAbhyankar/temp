@@ -83,6 +83,19 @@ class Refresh:
         self._show_scene_view(snapshot, watch_rows, samples)
         self._show_vector_views(snapshot, now)
         self._show_overlay()
+        shown = self.scene.phase_patch() is not None  # A5.44: the patch beside the scene
+        if shown and self.patch_view.isHidden():  # the patch takes half the width when it opens
+            total = sum(self.beside_split.sizes())
+            self.patch_view.setVisible(True)
+            sizes = self.beside_split.sizes()
+            sizes[0], sizes[-1] = total // 2, total - total // 2
+            self.beside_split.setSizes(sizes)
+        self.patch_view.setVisible(shown)
+        self.patch_action.blockSignals(True)
+        self.patch_action.setChecked(shown)
+        self.patch_action.blockSignals(False)
+        if shown:
+            self.patch_view.refresh()
         if self.graph_tabs.currentWidget() is self.spacetime:  # Tier 13b's world lines
             self.spacetime.refresh()
         traces, calculator, overlays = self._graph_data(samples)

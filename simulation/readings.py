@@ -46,7 +46,7 @@ from engine.tier5_gravitation import gravity as gravitation
 from engine.tier5_gravitation.assumptions import ASSUMPTIONS as TIER5_ENGINE
 from engine.tier6_rotation.assumptions import ASSUMPTIONS as TIER6_ENGINE
 from engine.tier9_oscillation.assumptions import ASSUMPTIONS as TIER9_ENGINE
-from engine.tier6_rotation.shapes import Ball, Box, Disc, Dumbbell
+from engine.tier6_rotation.shapes import Ball, Box, Disc, Dumbbell, Ring
 from engine.tier7_collision.assumptions import ASSUMPTIONS as TIER7_ENGINE
 from engine.tier8_constraints.assumptions import ASSUMPTIONS as TIER8_ENGINE
 from engine.tier10_analytical.assumptions import ASSUMPTIONS as TIER10_ENGINE
@@ -60,6 +60,7 @@ from engine.tier12_thermodynamics.statistical_assumptions import (
 from engine.tier11c_fields_that_move.assumptions import ASSUMPTIONS as TIER11C_ENGINE
 from simulation import oscillator
 from simulation.gas_assumptions import TIER12_GAS_ASSUMPTIONS as TIER12_GAS_SIMULATION
+from simulation import phase_patch as patches
 from simulation import prescribed
 from simulation.assumptions import ASSUMPTIONS as TIER0_SIMULATION
 from simulation.assumptions import TIER1_ASSUMPTIONS as TIER1_SIMULATION
@@ -284,7 +285,8 @@ def snapshot(scene):
             weight = scene.weight(obj.id)
             body = {
                 "mass": figure(obj.mass),
-                "forces": {name: figure(f, norm) for name, f in scene.forces(obj.id).items()},
+                "forces": {**{name: figure(f, norm) for name, f in scene.forces(obj.id).items()},
+                           **_air_drag_arrow(scene, obj, norm)},  # fmt: skip
                 "weight": None if weight is None else figure(weight, norm),
                 "net_force": figure(scene.net_force(obj.id), norm),
                 "pulls": {
@@ -835,6 +837,35 @@ def error_history(scene, object_id):
 # --- energy and work (Tier 3) ---------------------------------------------------------
 
 
+def _air_drag_arrow(scene, obj, norm):
+    """{"Air drag": figure} for a body under quadratic drag, -kappa |v| v now (A9.27); {}."""
+    if obj.id not in scene.air_drags() or obj.shape is not None:
+        return {}
+    return {"Air drag": figure(scene.air_drag_reading(obj.id)["force"], norm)}
+
+
+def air_drag_rows(scene):
+    """A row for each body under quadratic drag: its name, C_d, the air's density, kappa,
+    the Reynolds number now, whether it lies in the regime, the terminal speed in the pull
+    acting now, and the spans flagged outside the regime (A9.27, A9.28)."""
+    rows, flags = [], scene.air_drag_flags()
+    for object_id, drag in scene.air_drags().items():
+        read = scene.air_drag_reading(object_id)
+        rows.append({
+            "name": scene.get_object(object_id).name,
+            "drag_coefficient": figure(drag.drag_coefficient),
+            "density": figure(drag.density),
+            "kappa": figure(read["kappa"]),
+            "reynolds": read["reynolds"].value,
+            "inside": read["inside"],
+            "terminal_speed": None if read["terminal speed"] is None
+            else figure(read["terminal speed"]),
+            "flagged": [(span["start"].value, span["end"].value, span["reason"])
+                        for span in flags.get(object_id, [])],
+        })  # fmt: skip
+    return rows
+
+
 def energy(scene, object_id):
     """A body's energies now, worked out from its state after the step, and
     nothing in the scene uses it (A3.9): {"kinetic", "potential", "mechanical"} as
@@ -1327,6 +1358,8 @@ def shape_text(shape):
     """A shape in words: "a disc of radius 0.5 m", "a box 3 m by 4 m", "a dumbbell 100 m long"."""
     if isinstance(shape, Ball):
         return f"a ball of radius {shape.radius.value:g} m"
+    if isinstance(shape, Ring):
+        return f"a ring of radius {shape.radius.value:g} m"
     if isinstance(shape, Disc):
         return f"a disc of radius {shape.radius.value:g} m"
     if isinstance(shape, Box):
@@ -2196,3 +2229,9 @@ def momentum_account(scene):
     if len(space.charges) < 2:
         return None
     return space.momentum_account(scene.time.value)
+
+
+def phase_patch(scene):
+    """The patch of starting states the scene shows, carried by its map step by step, each
+    stage's area read (A5.44; simulation.phase_patch.reading); None with none."""
+    return patches.reading(scene)

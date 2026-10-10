@@ -38,11 +38,11 @@ The ball is a `shapes.Ball`: in the plane of the view it is the disc through its
 
 At t = 0. The ball moves at 2 m/s with ω = 0. Its angular momentum about the origin, a point on the cloth's surface, is −m v R = −0.0097155 kg m²/s.
 
-At t = 0.29 s. Still sliding: v = 1.43043 ± 0.0039 m/s and ω = −49.8314 ± 0.51 rad/s. By the formulas, v = 2 − 0.2 × 9.82022 × 0.29 = 1.43043 m/s and ω R = (5/2) × 0.2 × 9.82022 × 0.29, ω = −49.8314 rad/s.
+At t = 0.29 s. Still sliding: v = 1.43043 ± 0.0039 m/s and ω = −49.8314 ± 0.34 rad/s. By the formulas, v = 2 − 0.2 × 9.82022 × 0.29 = 1.43043 m/s and ω R = (5/2) × 0.2 × 9.82022 × 0.29, ω = −49.8314 rad/s.
 
-At t = 0.292 s. Rolling: v = 1.42857 ± 0.01 m/s, ω = −49.9938 ± 0.44 rad/s, the 5/7 of 2 m/s and the ω = v/R of the calculator. The ball's centre is at x = −0.999444 ± 0.0026 m: it slid 0.498763 m to t₁ and has rolled 1.42857 × (0.292 − 0.290945) = 0.0015 m since, which puts it at −0.99973 m, within the range. The angular momentum about the origin reads −0.0097155 ± 8.5e-5 kg m²/s, kept, as the moment of the friction about a point on the cloth is zero. The momentum has fallen from 0.34 to 0.242857 ± 0.0018 kg m/s: the cloth took it.
+At t = 0.292 s. Rolling: v = 1.42857 ± 0.0056 m/s, ω = −49.9938 ± 0.2 rad/s, the 5/7 of 2 m/s and the ω = v/R of the calculator. The ball's centre is at x = −0.999444 ± 0.0026 m: it slid 0.498763 m to t₁ and has rolled 1.42857 × (0.292 − 0.290945) = 0.0015 m since, which puts it at −0.99973 m, within the range. The angular momentum about the origin reads −0.0097155 ± 4.8e-5 kg m²/s, kept, as the moment of the friction about a point on the cloth is zero. The momentum has fallen from 0.34 to 0.242857 ± 0.00095 kg m/s: the cloth took it.
 
-At t = 0.4 s. The ball still rolls at 1.42857 m/s; the ranges have widened to ± 0.25 m/s, since a rolling contact is solved each step with friction whose state the range cannot decide. The mechanical energy reads 0.290562 ± 0.091 J against 0.387704 J at the start, 0.097142 J less: the 2/7 of the 0.34 J of motion.
+At t = 0.4 s. The ball still rolls at 1.42857 ± 0.0056 m/s, its range the one it had at 0.292 s: each step's solve takes back the error its rows' geometry adds, along the direction the rows push (Tier 8, A8.8 and A8.23). The mechanical energy reads 0.290562 ± 0.002 J against 0.387704 J at the start, 0.097142 J less: the 2/7 of the 0.34 J of motion.
 
 ### What it shows
 

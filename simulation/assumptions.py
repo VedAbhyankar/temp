@@ -1172,6 +1172,25 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
             "those_of_1607_give_its_sigma",
         ],
     ),
+    Assumption(
+        "A5.44",
+        "A phase patch is carried by its body's springs alone, along one axis",
+        "A patch of starting states differs from its body's start along one axis only, place "
+        "and momentum; each state is carried by the springs' force on the body there, the "
+        "other end of each spring its anchor or the other body held at its start. Every other "
+        "force, a named force, a field's pull, another body's, a dashpot's, a drag, a drive, "
+        "a contact spring, is left out of the patch's map. Where the scene has one at the "
+        "start, or the body starts moving off the axis, the patch is flagged as outside A5.44 "
+        "with what is left out, and drawn still. The patch is a reading: the scene's run is "
+        "stepped as before.",
+        ["simulation.phase_patch.spring_force", "simulation.phase_patch.left_out"],
+        [
+            "tests/test_tier5_phase_patch.py::test_a_force_besides_the_springs_flags_the_patch_"
+            "and_it_is_drawn_still",
+            "tests/test_tier5_phase_patch.py::test_euler_grows_the_area_by_one_plus_h_squared_"
+            "omega_squared_a_step",
+        ],
+    ),
 )
 
 _CONTACT = "simulation.contacts"
@@ -1819,6 +1838,23 @@ TIER9_ASSUMPTIONS = (
         [
             "tests/test_tier9_universes.py::test_a_chain_whose_sound_outruns_light_is_refused"
             "_in_our_universe_and_runs_in_one_that_bends_a9_26"
+        ],
+    ),
+    Assumption(
+        "A9.28",
+        "A drag outside its regime is flagged, and the run goes on",
+        "Each step, a body under quadratic air drag whose Reynolds number lies outside its "
+        "drag's regime (A9.27) is flagged, the span from the step's start to the last step "
+        "outside it kept with the Reynolds numbers met and the reason; the run keeps the "
+        "constant C_d it was given and goes on. The Scene's reading gives the drag, the "
+        "Reynolds number, the terminal speed sqrt(W / kappa) in the pull acting now and, for a "
+        "body that started at rest, the closed form of its fall over every value the pull took.",
+        [f"{_OSC}.Oscillation.note_regimes", "simulation.scene.Scene.air_drag_reading"],
+        [
+            "tests/test_tier9_air_drag.py::test_a_drop_from_rest_is_flagged_below_re_ten_cubed"
+            "_and_keeps_running",
+            "tests/test_tier9_air_drag.py::test_a_globe_dropped_in_still_air_reaches_root_two_m"
+            "_g_over_rho_c_d_a",
         ],
     ),
 )
