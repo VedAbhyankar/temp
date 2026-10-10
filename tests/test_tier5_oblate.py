@@ -18,6 +18,7 @@ from engine.tier1_vectors import angles
 from engine.tier1_vectors.vector import Vector3, agrees
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier5_gravitation import calculus, oblate
+from engine.tier6_rotation import nodes
 from engine.tier5_gravitation.fields import PlanetField
 from engine.tier5_gravitation.units import EARTH_EQUATORIAL_RADIUS, EARTH_GM, EARTH_J2
 from simulation.scene import Scene
@@ -93,7 +94,7 @@ def test_a_parking_orbit_node_drifts_7_6_degrees_a_day():
     scene.stop_when(scene.watch_position(body.id, 0.0 * METRE, axis=2))
     assert scene.run()
     obj = scene.get_object(body.id)
-    turn = oblate.read_turn(
+    turn = nodes.read_turn(
         start, (obj.particle.x, obj.particle.v), EARTH_GM, EARTH_J2, EARTH_EQUATORIAL_RADIUS, tilt
     )
     ran = turn / scene.time
@@ -108,7 +109,7 @@ def test_a_sphere_leaves_the_node_where_it_was():
     for _ in range(20):
         scene.step()
     obj = scene.get_object(body.id)
-    turn = oblate.node_turn(oblate.node_line(*start), oblate.node_line(obj.particle.x,
+    turn = nodes.node_turn(nodes.node_line(*start), nodes.node_line(obj.particle.x,
                                                                          obj.particle.v))  # fmt: skip
     assert abs(turn.value) <= turn.radius + 1e-12
 

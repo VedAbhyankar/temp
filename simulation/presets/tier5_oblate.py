@@ -28,6 +28,7 @@ from engine.tier1_vectors import angles
 from engine.tier1_vectors.vector import Vector2, Vector3
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
 from engine.tier5_gravitation import calculus, oblate
+from engine.tier6_rotation import nodes
 from engine.tier5_gravitation.fields import PlanetField
 from engine.tier5_gravitation.units import (
     EARTH_EQUATORIAL_RADIUS,
@@ -103,14 +104,14 @@ def sun_synchronous_orbit(scene):
 
 
 def _node_rate_read(scene, a, tilt):
-    """The run's node rate, from its start to the node it stopped at (oblate.read_turn)."""
+    """The run's node rate, from its start to the node it stopped at (nodes.read_turn)."""
     body = named(scene, "Satellite")
     trace = scene.trace(body.id)
     start = (
         Vector3(*(Quantity(trace.column("x", k)[0], METRE) for k in range(3))),
         Vector3(*(Quantity(trace.column("v", k)[0], METRE_PER_SECOND) for k in range(3))),
     )
-    turn = oblate.read_turn(
+    turn = nodes.read_turn(
         start, (body.particle.x, body.particle.v), EARTH_GM, EARTH_J2, EARTH_EQUATORIAL_RADIUS,
         tilt,
     )  # fmt: skip

@@ -88,7 +88,7 @@ from engine.tier4_momentum import momentum as momenta
 from engine.tier5_gravitation import gravity
 from engine.tier5_gravitation import fields as environment
 from engine.tier5_gravitation import integrators as stepping
-from engine.tier5_gravitation import planet_frame
+from engine.tier6_rotation import planet_frame
 from engine.tier5_gravitation.units import GM, PLANETS, SIDEREAL_RATES, G
 from engine.tier1_vectors.metric import EUCLIDEAN, METRICS
 from engine.tier6_rotation import closed_form as turning
@@ -2967,7 +2967,7 @@ class Scene(
         if centred and latitude is not None:  # A5.27, centred: the origin is the centre
             raise ValueError(
                 "a centred planet's origin is its centre: a place on it is given by "
-                "ground_place, not a latitude of the origin (A5.27)"
+                "ground_place; a latitude of the origin is refused (A5.27)"
             )
         if turning and not centred:
             if planet is None or latitude is None:  # A5.30: a turning planet, at a latitude

@@ -598,9 +598,9 @@ ASSUMPTIONS = (
         "the pole (50.3 arcseconds a year), polar motion (about 0.3 arcseconds) and the change "
         "of the day's length (milliseconds a day).",
         [
-            "engine.tier5_gravitation.planet_frame.turned",
-            "engine.tier5_gravitation.planet_frame.ground_place",
-            "engine.tier5_gravitation.planet_frame.seen",
+            "engine.tier6_rotation.planet_frame.turned",
+            "engine.tier6_rotation.planet_frame.ground_place",
+            "engine.tier6_rotation.planet_frame.seen",
             "simulation.scene.Scene.set_planet",
             "simulation.scene.Scene.planet_fixed",
         ],
@@ -632,7 +632,7 @@ ASSUMPTIONS = (
             "engine.tier5_gravitation.fields.PlanetField.potential_at",
             "engine.tier5_gravitation.fields.PlanetField.field_at",
             "engine.tier5_gravitation.oblate.nodal_rate",
-            "engine.tier5_gravitation.oblate.read_turn",
+            "engine.tier6_rotation.nodes.read_turn",
             "simulation.scene.Scene.set_oblateness",
         ],
         [

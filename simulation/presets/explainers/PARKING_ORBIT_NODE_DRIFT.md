@@ -18,7 +18,7 @@ Three axes, the Earth centred at the origin with its J₂ (`set_planet("earth", 
 
 At t = 0 s, the node line, k × (x × v), points along x.
 
-At t = 2 642.5 s, the body crosses the equator going south. The node line has turned west: read between the two nodes and widened by the node's short-period swing (`oblate.read_turn`), the node's rate is −7.594 ± 0.045 °/day.
+At t = 2 642.5 s, the body crosses the equator going south. The node line has turned west: read between the two nodes and widened by the node's short-period swing (`nodes.read_turn`), the node's rate is −7.594 ± 0.045 °/day.
 
 The evidence row sets it beside the formula's −7.603 ± 0.062 °/day: 0.009 °/day apart, they agree.
 

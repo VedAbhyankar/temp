@@ -22,7 +22,7 @@ The evidence row sets 18.572 km beside the record's three readings, 47 400, 50 0
 
 ### What it shows
 
-The burn and the half orbit are Kepler's, and the time agrees with the record's: 3 424 s against 3 411.01 s from the burn's ignition to the powered descent's, which began a little before the low point by design. The height does not. Three causes stand outside a point-mass Moon of mean radius: the Apollo lunar heights are measured from the landing site's radius, near 1 735.5 km (TO_READ), not the mean radius, about 2 km; the flight-path angle at ignition, which the record does not print; and the Moon's mass concentrations, which moved Columbia's orbit by 2.5 nmi in two days (S2 §7.4.4).
+The burn and the half orbit are Kepler's, and the time agrees with the record's: 3 424 s against 3 411.01 s from the burn's ignition to the powered descent's, which began a little before the low point by design. The height does not. Three causes stand outside a point-mass Moon of mean radius: the Apollo lunar heights are measured from the landing site's radius, near 1 735.5 km (TO_READ), where the scene takes the mean radius, about 2 km; the flight-path angle at ignition, which the record does not print; and the Moon's mass concentrations, which moved Columbia's orbit by 2.5 nmi in two days (S2 §7.4.4).
 
 ### Try
 

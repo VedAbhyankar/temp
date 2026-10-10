@@ -44,7 +44,7 @@ SIDEREAL_RATES = {
 # C20 = -4.84165143790815e-4 (tide-free; Pavlis et al., J. Geophys. Res. 117, B04406, 2012)
 # gives J2 = -sqrt(5) C20 = 1.08262982e-3, 6e-9 from IERS's: the permanent tide's convention,
 # 60 of IERS's sigmas and 6 parts in a million of J2, far below any effect a run reads. J2 is
-# referred to a_E, not to the mean radius the planet's sphere is drawn with: the series
+# referred to a_E, and the planet's sphere is drawn with the mean radius: the series
 # Phi = -(G M/r)[1 - J2 (a_E/r)^2 P2(sin phi)] is defined with a_E (Heiskanen and Moritz,
 # Physical Geodesy, 1967, section 2-9). The Moon's J2 waits for GRAIL's coefficients
 # (docs/sources/TO_READ.md).
