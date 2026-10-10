@@ -143,12 +143,15 @@ def scale_bar(canvas, left, pixels, label, ink=style.INK):
 
 def exaggeration(canvas, at, factor, what, prefer=((1, -1),)):
     """The exaggeration mark, on the figure beside what it enlarges: a red ring at `at` and a
-    boxed note naming the factor and the true value, so no reader takes the page as scale."""
+    boxed note naming the factor and the true value, so no reader takes the page as scale.
+
+    what: lines of the note, the first headed by "× factor" when a factor is given."""
     canvas.add(
         f'<circle cx="{at.x:.1f}" cy="{at.y:.1f}" r="5" fill="none" stroke="{style.EXAGGERATED}" '
         f'stroke-width="1.4"/>'
     )
-    lines = [f"× {factor:g}  drawn exaggerated"] + list(what)
+    what = list(what)
+    lines = ([f"× {factor:g}: {what[0]}"] if factor else [what[0]]) + what[1:]
     box = canvas.label(at, lines, ink=style.EXAGGERATED, size=style.SMALL, prefer=prefer)
     framed = box.grown(3.0)
     canvas.add(
