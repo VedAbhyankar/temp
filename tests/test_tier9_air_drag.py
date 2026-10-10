@@ -16,6 +16,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     METRE,
     METRE_PER_SECOND,
     SECOND,
+    agrees,
     decimal,
 )
 from engine.tier1_vectors.vector import Vector2
@@ -106,3 +107,65 @@ def test_the_quadratic_drag_law_is_registered_cited_and_tested():
     [law] = [a for a in ASSUMPTIONS if a.id == "A9.27"]
     assert uncited_enforcers([law]) == [] and missing_tests([law]) == []
     assert numbered([a.id for a in ASSUMPTIONS], 9)
+
+
+def test_newtons_reduction_gives_his_printed_spaces_for_the_globes_of_1710():
+    from simulation.datasets.st_pauls import AIR_GLOBES, NEWTON_CORRECTED, NEWTON_SPACES_FEET
+    from simulation.presets import tier9_drag as drops
+
+    for (grains, inches, _, _), seconds, feet in zip(
+        AIR_GLOBES, NEWTON_CORRECTED, NEWTON_SPACES_FEET
+    ):
+        globe = drops.Globe(grains, inches)
+        drag = globe.drag(drops.NEWTON_C_D, drops.NEWTON_AIR)
+        mass = globe.mass(drops.NEWTON_AIR)
+        _, fallen = drag.fall_from_rest(
+            mass, globe.weighed * drops.NEWTON_G, decimal(seconds, SECOND)
+        )
+        assert abs(fallen.value / drops.FOOT.value - float(feet)) < 0.3  # his inch, rounded
+
+
+def test_the_st_pauls_verdicts_no_drag_disagrees_and_newtons_half_mostly_agrees():
+    from simulation.data import compare
+    from simulation.presets import tier9_drag as drops
+
+    rows = [compare(*row) for row in drops.st_pauls_evidence(Scene())]
+    by = {}
+    for row in rows:
+        by.setdefault(row.theory, []).append(row.verdict)
+    assert by[drops.GALILEO] == ["disagrees"] * 6
+    assert by[drops.NEWTONS].count("agrees") == 5
+    assert "agrees" not in by[drops.QUADRATIC]  # Morrison's smooth sphere falls short
+
+
+def test_the_skydiver_nears_55_metres_a_second_and_is_flagged_above_the_spheres_span():
+    from simulation.presets import tier9_drag as drops
+
+    scene = Scene()
+    drops.skydiver_and_free_fall(scene)
+    scene.stop_at_time(decimal("6", SECOND))
+    scene.run()
+    jumper, free = scene.objects()
+    read = scene.air_drag_reading(jumper.id)
+    assert abs(read["terminal speed"].value - 54.97) < 0.01
+    assert agrees(jumper.particle.v.magnitude(), read["closed form speed"])
+    assert free.particle.v.magnitude().value > jumper.particle.v.magnitude().value + 10.0
+    [span] = scene.air_drag_flags()[jumper.id]
+    assert "above" in span["reason"]
+
+
+def test_the_sandbox_sets_and_takes_away_a_spheres_air_drag():
+    from simulation import inputs, readings
+
+    scene = Scene()
+    scene.set_axes(2)
+    body = scene.add_body("Ball", Vector2(0.0 * METRE, decimal("10", METRE)),
+                          Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+                          decimal("0.03", KILOGRAM))  # fmt: skip
+    inputs.set_sphere_air_drag(scene, body.id, "0.47", "1.2", "0.127")
+    [row] = readings.air_drag_rows(scene)
+    assert (
+        row["name"] == "Ball" and abs(row["kappa"]["value"] - 0.5 * 1.2 * 0.47 * AREA.value) < 1e-9
+    )
+    inputs.set_sphere_air_drag(scene, body.id, None, None, None)
+    assert scene.air_drags() == {}

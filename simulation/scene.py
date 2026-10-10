@@ -2376,10 +2376,12 @@ class Scene(
         here = constant if pull_at is None else constant + pull_at(obj.particle.x.nominal())
         found = {"force": drag.force(v), "kappa": drag.coefficient(),
                  "reynolds": drag.reynolds(speed), "inside": drag.inside(speed), "pull": here,
-                 "terminal speed": drag.terminal_speed(here.magnitude()),
+                 "terminal speed": None if here.magnitude().upper <= 0.0
+                 else drag.terminal_speed(here.magnitude()),
                  "closed form speed": None, "closed form distance": None}  # fmt: skip
         x0, v0 = obj.start[0], obj.start[1]
-        if v0 is not None and all(c.value == 0.0 for c in v0.components):
+        still = v0 is not None and all(c.value == 0.0 for c in v0.components)
+        if still and found["terminal speed"] is not None:  # A9.28: a fall from rest, pulled
             first = constant if pull_at is None else constant + pull_at(x0.nominal())
             weight = between(first.magnitude(), here.magnitude())
             speed, distance = drag.fall_from_rest(obj.mass, weight, self._time)
