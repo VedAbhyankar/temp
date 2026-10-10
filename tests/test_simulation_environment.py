@@ -139,7 +139,6 @@ def test_a_taxicab_potential_on_an_axis_is_flagged_and_the_step_refused():
 def test_every_environment_assumption_names_code_that_cites_it_and_a_test_that_exists():
     assert [a.id for a in TIER5_ENVIRONMENT_ASSUMPTIONS] == [
         "A5.14", "A5.15", "A5.16", "A5.17", "A5.22", "A5.26", "A5.27", "A5.28", "A5.30", "A5.31",
-        "A5.44",
     ]  # fmt: skip
     assert uncited_enforcers(TIER5_ENVIRONMENT_ASSUMPTIONS) == []
     assert missing_tests(TIER5_ENVIRONMENT_ASSUMPTIONS) == []

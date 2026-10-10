@@ -95,7 +95,7 @@ from engine.tier6_rotation.body import RigidBody
 from engine.tier6_rotation.units import NEWTON_METRE, RADIAN_PER_SECOND
 from engine.tier7_collision.static import StaticBody
 from simulation import constraints as holding
-from engine.tier9_oscillation import air_drag, driving
+from engine.tier9_oscillation import driving
 from engine.tier9_oscillation import spring as elements
 from engine.tier11a_charge import coulomb, electrostatics, magnetic
 from engine.tier11a_charge import lorentz as lorentz_force
@@ -116,7 +116,6 @@ from simulation.engines import EnginesMixin
 from simulation.fluids import FluidsMixin
 from simulation.induction import InductionMixin
 from simulation.optics import OpticsMixin
-from simulation.phase_patch import PhasePatchMixin
 from simulation.prescribed import PrescribedMixin
 from simulation.wave_bench import WaveBenchMixin
 from simulation.fields_that_move import MovingFieldsMixin
@@ -558,7 +557,6 @@ class Scene(
     BrownianMixin,
     EinsteinMixin,
     GasesMixin,
-    PhasePatchMixin,
 ):
     """Bodies on a line, in a plane or in space, moved together on one clock."""
 
@@ -2368,65 +2366,6 @@ class Scene(
     def drags(self):
         return dict(self._oscillation.drags)
 
-    def set_air_drag(self, object_id, drag_coefficient, area=None, length=None, density=None,
-                     viscosity=None, regime=None):  # fmt: skip
-        """A9.27: air drag that grows as the square of the speed on the body,
-        -(1/2) rho C_d A |v| v: `drag_coefficient` C_d (a pure number), `area` A in m^2 (the
-        cross-section facing the flow), `length` L in m across the flow (a sphere's diameter,
-        for Re = rho |v| L / mu), the still air's `density` rho in kg/m^3 and `viscosity` mu
-        in Pa s; `regime` the (lowest, highest) Re in which C_d is held, the sphere's 10^3 to
-        2 x 10^5 if None. A drag coefficient of None takes it away. Outside the regime the run
-        flags the span (air_drag_flags) and keeps running."""
-        self._held_body(object_id)
-        drag = None
-        if drag_coefficient is not None:
-            drag = air_drag.AirDrag(drag_coefficient, area, length, density, viscosity,
-                                    air_drag.SPHERE_REGIME if regime is None else regime)  # fmt: skip
-        self._oscillation.set_air_drag(object_id, drag)
-        self._springs_changed("an air drag was set")
-        logger.info("set_air_drag: %s %s %s %s", object_id, drag_coefficient, area, density)
-
-    def air_drags(self):
-        """{body id: AirDrag} of every quadratic drag (A9.27)."""
-        return dict(self._oscillation.airs)
-
-    def air_drag_flags(self):
-        """{body id: [span]}: each span of the run in which the body's Reynolds number lay
-        outside its drag's regime, a dict of "start" and "end" (moments), "low" and "high"
-        (the Reynolds numbers met) and "reason" (A9.27)."""
-        return {i: [dict(span) for span in spans]
-                for i, spans in self._oscillation.flags.items() if spans}  # fmt: skip
-
-    def air_drag_reading(self, object_id):
-        """A9.28: the body's drag now: "force" (a vector), "kappa" (1/2 rho C_d A),
-        "reynolds", "inside" the regime, "pull" (every other force on it now, a vector),
-        "terminal speed" sqrt(W / kappa) for W the size of that pull, and for a body that
-        started at rest at t = 0, "closed form speed" and "closed form distance", v_t tanh(s)
-        and (v_t^2 / a_0) ln cosh(s), W taken over every value the pull took between its
-        start and now, so that the planet's pull, which weakens with height, lies in range."""
-        obj = self._held_body(object_id)
-        drag = self._oscillation.airs.get(object_id)
-        if drag is None:
-            return None
-        v = obj.particle.v
-        speed = v.magnitude()
-        pull_at = self._planet_pull(obj)
-        constant = self._constant_force(obj)
-        here = constant if pull_at is None else constant + pull_at(obj.particle.x.nominal())
-        found = {"force": drag.force(v), "kappa": drag.coefficient(),
-                 "reynolds": drag.reynolds(speed), "inside": drag.inside(speed), "pull": here,
-                 "terminal speed": None if here.magnitude().upper <= 0.0
-                 else drag.terminal_speed(here.magnitude()),
-                 "closed form speed": None, "closed form distance": None}  # fmt: skip
-        x0, v0 = obj.start[0], obj.start[1]
-        still = v0 is not None and all(c.value == 0.0 for c in v0.components)
-        if still and found["terminal speed"] is not None:  # A9.28: a fall from rest, pulled
-            first = constant if pull_at is None else constant + pull_at(x0.nominal())
-            weight = between(first.magnitude(), here.magnitude())
-            speed, distance = drag.fall_from_rest(obj.mass, weight, self._time)
-            found["closed form speed"], found["closed form distance"] = speed, distance
-        return found
-
     def drives(self):
         """{(body id, name): DrivingForce} of every drive (A9.4)."""
         return dict(self._oscillation.drives)
@@ -4095,11 +4034,6 @@ class Scene(
                 occurrence.reason = (
                     "no closed-form moment for a body on springs; a body alone on its line is "
                     "held to the oscillator's closed form at every step (A9.25)"
-                )
-            if any(i in self._oscillation.airs for i in occurrence.watch.object_ids):  # A9.28
-                occurrence.reason = (
-                    "no closed-form moment is checked here for a body under air drag; its fall "
-                    "from rest is set beside v_t tanh(s) in air_drag_reading (A9.28)"
                 )
         logger.info(
             "%s #%d noticed at t = %s; window %s; calculator %s; validated %s%s",
