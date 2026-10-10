@@ -21,7 +21,6 @@ DOUBLING = 64  # after every 64 blocks the block's length doubles, so few column
 _PARALLEL = 2.0**-26  # a column this much shorter after projection lies in the others' span
 
 
-# Lists of floats: the numbers mix dimensions (A1.4), and A5.25's margins count the rounding.
 def _dot(a, b):
     """The dot product of two lists of floats."""
     return sum(x * y for x, y in zip(a, b))

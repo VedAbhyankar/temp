@@ -180,33 +180,6 @@ def foucault_pendulum_at_the_observatoire(scene):
     scene.stop_at_time(decimal("0.5", SECOND))
 
 
-def foucault_pendulum_on_a_turntable(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.005", SECOND))
-    scene.set_integrator("velocity verlet")
-    floor = scene.add_rigid_body(
-        "Turntable",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("1000", KILOGRAM),
-        shape=shapes.Disc(decimal("1", METRE)),
-        omega=decimal(
-            "0.3", RADIAN_PER_SECOND
-        ),  # thousands of times the Earth's spin share, Omega sin(lat)
-    )
-    bob = scene.add_body(
-        "Bob",
-        x=Vector2(decimal("0.1", METRE), 0.0 * METRE),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("7", KILOGRAM),
-    )
-    pull = decimal("28.64", NEWTON / METRE)  # m g / L: 7 kg x 9.8202 m/s^2 / 2.4 m
-    scene.add_spring("String's pull", bob.id, pull, anchor=Vector2(0.0 * METRE, 0.0 * METRE),
-                     rest_length=0.0 * METRE)  # fmt: skip
-    scene.set_frame(floor.id, turning=True)
-    scene.stop_at_time(decimal("10", SECOND))
-
-
 def plane_turning(scene):
     """The rate the bob's bearing turns in the floor's frame, x' × v' / |x'|², in rad/s."""
     _, bob = scene.frame_view()
@@ -226,9 +199,7 @@ def foucault_evidence(scene):
 
 def foucault_observatoire_evidence(scene):
     """The bob's bearing turning in the floor's frame beside Foucault's 1851 bound."""
-    limit = find("FOUCAULT_1851")[
-        "Foucault's cave: the plane's turning, below a full turn in 24 hours"
-    ]
+    limit = find("FOUCAULT_1851")["Foucault's cave: the plane's turning, below a full turn in 24 hours"]
     return [("Foucault's sine law on the turning Earth", plane_turning(scene), limit)]
 
 
@@ -243,8 +214,6 @@ TIER6_PRESETS = [
         focus="Ball",
         view="plane",
         strobe=decimal("0.5", SECOND),
-        stacked=True,
-        shows=("velocity", "acceleration", "forces"),
         tier=6,
     ),
     Preset(
@@ -258,19 +227,6 @@ TIER6_PRESETS = [
         view="plane",
         tier=6,
         evidence=foucault_evidence,
-    ),
-    Preset(
-        "FOUCAULT_PENDULUM_ON_A_TURNTABLE",
-        "Foucault's pendulum on a turntable, in three axes",
-        "A 2.4 m pendulum over a turntable spinning at 0.3 rad/s: its plane stays fixed on the "
-        "ground and turns at -0.3 rad/s on the turntable, a straight swing there and a twisting "
-        "plane here, drawn with time up so the twist can be turned in the hand.",
-        foucault_pendulum_on_a_turntable,
-        focus="Bob",
-        view="plane",
-        stacked=True,
-        shows=("velocity", "acceleration", "forces"),
-        tier=6,
     ),
     Preset(
         "FOUCAULT_PENDULUM_AT_THE_OBSERVATOIRE",
