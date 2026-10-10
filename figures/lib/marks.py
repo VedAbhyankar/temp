@@ -44,28 +44,30 @@ def origin_dot(canvas, at, ink):
     )
 
 
-def arrow(canvas, tail, tip, ink=style.INK, label=None, width=style.ARROW_WIDTH, dash=None, dot=True):
-    """An arrow from `tail` to `tip` (page points), its origin dot at the tail, its label placed
-    beyond the head where that is free; returns the label's Box or None."""
+def arrow(canvas, tail, tip, label, ink=style.INK, width=style.ARROW_WIDTH, dash=None, prefer=None):
+    """An arrow from `tail` to `tip` (page points), always anchored by its origin dot at the
+    tail, its label placed beyond the head where that is free; returns the label's Box.
+
+    label: a line or lines naming it; an arrow without a name is refused (docs/figures.md)."""
+    if not label:
+        raise ValueError("every arrow is named on the page (docs/figures.md, rule 4)")
     d = tip - tail
     shaft_end = tip - (style.HEAD_LENGTH * 0.8) * d.unit() if d.norm() > style.HEAD_LENGTH else tail
     canvas.add(_line(tail, shaft_end, ink, width, dash))
     canvas.add(_head(tip, d, ink))
-    if dot:
-        origin_dot(canvas, tail, ink)
+    origin_dot(canvas, tail, ink)
     canvas.avoid_segment(tail, tip)
-    if label is None:
-        return None
     u = d.unit()
     beyond = (_sign(u.x), _sign(u.y))
-    return canvas.label(tip, label, ink=ink, prefer=(beyond, (beyond[0], 0), (0, beyond[1])))
+    order = prefer or (beyond, (beyond[0], 0), (0, beyond[1]))
+    return canvas.label(tip, label, ink=ink, prefer=order)
 
 
 def _sign(a, dead=0.38):
     return 0 if abs(a) < dead else (1 if a > 0 else -1)
 
 
-def vector(canvas, at, vec, scale, magnitudes, label=None, factor=1.0):
+def vector(canvas, at, vec, scale, magnitudes, label, factor=1.0, prefer=None):
     """A vector drawn from page point `at`: length `scale` pixels per unit times `factor`, colour
     its true magnitude on `magnitudes` (style.Magnitudes). Returns (tip, colour).
 
@@ -75,7 +77,7 @@ def vector(canvas, at, vec, scale, magnitudes, label=None, factor=1.0):
     magnitude = math.hypot(*v)
     tip = at + (scale * factor) * P(v[0], -v[1])
     ink = magnitudes.colour(magnitude)
-    arrow(canvas, at, tip, ink, label)
+    arrow(canvas, at, tip, label, ink, prefer=prefer)
     return tip, ink
 
 
@@ -143,12 +145,15 @@ def scale_bar(canvas, left, pixels, label, ink=style.INK):
 
 def exaggeration(canvas, at, factor, what, prefer=((1, -1),)):
     """The exaggeration mark, on the figure beside what it enlarges: a red ring at `at` and a
-    boxed note naming the factor and the true value, so no reader takes the page as scale."""
+    boxed note naming the factor and the true value, so no reader takes the page as scale.
+
+    what: lines of the note, the first headed by "× factor" when a factor is given."""
     canvas.add(
         f'<circle cx="{at.x:.1f}" cy="{at.y:.1f}" r="5" fill="none" stroke="{style.EXAGGERATED}" '
         f'stroke-width="1.4"/>'
     )
-    lines = [f"× {factor:g}  drawn exaggerated"] + list(what)
+    what = list(what)
+    lines = ([f"× {factor:g}: {what[0]}"] if factor else [what[0]]) + what[1:]
     box = canvas.label(at, lines, ink=style.EXAGGERATED, size=style.SMALL, prefer=prefer)
     framed = box.grown(3.0)
     canvas.add(

@@ -36,6 +36,17 @@ class Canvas:
         self.texts = []  # (Box, words) of every line of text drawn
         self.marks = []  # Boxes of shapes labels must avoid
         self.lines = []  # (P, P) segments labels must not cross
+        self.unlabelled = []  # names of marks named in the caption's key, not on the page
+
+    def name_mark(self, name, anchor=None, label=False, ink=style.INK, prefer=()):
+        """Every mark is named: on the page beside `anchor` when `label`, else in the caption's
+        key (Caption.key), which Canvas.write checks."""
+        if not name:
+            raise ValueError("every mark on a teaching figure is named (docs/figures.md, rule 4)")
+        if label:
+            return self.label(anchor, name, ink=ink, size=style.SMALL, prefer=prefer)
+        self.unlabelled.append(name)
+        return None
 
     # --- what the marks register -------------------------------------------------------
 
@@ -117,23 +128,29 @@ class Canvas:
                     found.append((wa, wb))
         return found
 
-    def svg(self, extra=""):
+    def svg(self, extra="", caption=None):
+        desc = f"<desc>{html.escape(caption.text())}</desc>" if caption else ""
         return (
             f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {self.width} {self.height}" '
             f'width="{self.width}" height="{self.height}" role="img" '
             f'aria-label="{html.escape(self.title)}" font-family="{style.FONT}">'
+            f"<title>{html.escape(self.title)}</title>{desc}"
             f'<rect width="{self.width}" height="{self.height}" fill="{style.PAPER}"/>'
             f"{''.join(self.parts)}{extra}</svg>\n"
         )
 
-    def write(self, path, extra=""):
-        """Write the SVG to `path`, refusing a figure whose labels overlap."""
+    def write(self, path, caption, extra=""):
+        """Write the SVG to `path` and the figure with its caption beside it (.html), refusing a
+        figure whose labels overlap, or whose caption lacks what to look at or a mark's name."""
         clashes = self.overlaps()
         if clashes:
             raise ValueError(f"{self.title}: overlapping text {clashes}")
+        caption.check(self)
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(self.svg(extra), encoding="utf-8")
+        drawing = self.svg(extra, caption)
+        path.write_text(drawing, encoding="utf-8")
+        path.with_suffix(".html").write_text(caption.figure_html(drawing), encoding="utf-8")
         return path
 
 

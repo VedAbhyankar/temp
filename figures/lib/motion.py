@@ -24,7 +24,8 @@ def moving_dot(points, seconds, ink=style.INK, radius=5.0):
     )
 
 
-def frames(draw, count, directory, stem):
-    """A frame sequence: draw(k) returns frame k's Canvas; each is written as stem_000k.svg."""
+def frames(draw, count, directory, stem, caption):
+    """A frame sequence: draw(k) returns frame k's Canvas; each is written as stem_000k.svg
+    under the sequence's one caption."""
     directory = Path(directory)
-    return [draw(k).write(directory / f"{stem}_{k:04d}.svg") for k in range(count)]
+    return [draw(k).write(directory / f"{stem}_{k:04d}.svg", caption) for k in range(count)]
