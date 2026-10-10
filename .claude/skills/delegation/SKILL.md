@@ -119,13 +119,12 @@ tests once at the end; a reviewer runs only the architecture and style tests aft
 agents run the suite (touched, slow and full) on branches before merge and on main after merges, and report
 failures, which go back to the cheapest rung that can fix them.
 
-## The Sonnet reviewer trial (the owner, 2026-10-08 evening)
+## Models (the owner, 2026-10-09, final)
 
-To see whether review costs less without losing quality: each review of work below rung 4 goes to a `reviewer` run
-on Sonnet (high effort) with probability one in three, drawn at launch (`python3 -c "import random; print(random.random() < 1/3)"`);
-reviews of rung-4 work (proofs, history and statistics against the record) and the coordinator stay on Opus. Each
-record line names the reviewer's model. A Sonnet-passed branch whose defect a later Opus pass finds is noted on the
-Sonnet line; after ten Sonnet reviews the coordinator compares the two models' catch rates and reports to the owner.
+Only Opus 5.5 and Haiku 5.5. Haiku at the effort the task needs (low, medium, high, max) for the lower rungs; Opus
+for engine physics, history, the book and every review. No Sonnet, no random draw: the trial of 2026-10-08 and 09
+(five Sonnet reviews, four passes and one real defect caught) is closed. Each sub-agent's output stays under about
+300k tokens per request: a brief sized to finish within that, or split.
 
 ## Calibration
 
@@ -270,3 +269,4 @@ the rung was right). Update the starting-rung table above when three or more lin
 | 2026-10-09 | Euler escape flag, round 4 (A5.32 proven by tools/turn_radius.py, f5d3196f) | 4 (Opus, owner-approved after three fails), reviewed by Opus | pass, merged with fixes | the proof checked (outward rounding at each operation, boxes without gaps, the corner inside the flagged one); the merge b2d3cfef had dropped main's hist-b3 and vector-audit-1, restored; "refuses" made "flags" (the code already stepped on), the hyperbola's test steps on after its flag; open: ESCAPE_SPEED reads an infinite turn where the probes' pulls on the Earth cancel, a false flag; hyperbolas with e bounded away from 1 left for a later proof |
 | 2026-10-09 | Tier 8 re-opening 1: an impact is never carried (A8.6, 8d8dae2c) | 3 (Opus builder), reviewed by Sonnet (rung 3) | fail on the first form (resting stack sank, STACK_OF_TEN failed at step 24: u0 > 0 dropped one resting point in six), pass on the second, merged | separation now beyond the rate's declared range; bounce 4.43088 m/s warm on and off, STACK_RESTS 0.0999970/0.2999946/0.4999939 as main; rung 3 right, the reviewer's resting-stack run caught the miss |
 | 2026-10-09 | Tier 4 re-opening 4: the line of centres made once (095499a9) | 4 (Opus builder), reviewed by Opus | pass, merged with one fix | turning-angle bound on n checked step by step and against 8,400 random boxes in 1 to 4 axes, 2.5 million sampled d, no miss; impulse form equal to the old for exact d; 0 ± 1 where the centres may coincide encloses every unit vector; STACKED_BALL_DROP 9.15583 ± 0.00088 m read from a run; fix: Ball.inertia passes signs to checked_mass, THE_BREAK loads; rung 4 right |
+| 2026-10-09 | Mission plan (docs/plans/mission.md, 36 figures DM.1 to DM.36) | 4 (plan), reviewed by Sonnet (Sonnet reviewer trial) | pass, merged with fixes | rocket equation, Hohmann, Max Q (30.97 kPa, 12.0% under), TLI and entry energies recomputed and agree; five figure groups traced in S2, S3 and Horizons (-399110 5 119 km); fixes: entry orbit apogee 843 400 km (major axis 849 900), energy -0.4690 MJ/kg, A5.32 now on main, free assumption ids; Sonnet at rung 4 plan was adequate |

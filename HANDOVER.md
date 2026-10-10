@@ -146,17 +146,48 @@ tier.
 
 ## 8. Open work and known issues
 
-Status at 04:50 UTC, 2026-10-09 (session_01YRRJ5iJAMbo9JD1TUk77Rt holds every row below). Merged by this session since
-2026-10-08 10:00: vector norm, negative mass, B1, Tier 8's rework and sandbox, lessons 2 to 6, the tides (G M, A5.43),
-Halley, Neptune, B3 (Moon test, Schiehallion, Newton's mountain), the emphasis sweep, #4 collision scenarios,
-collisions-2, the Tier 7 port, steel rod, Millennium Bridge, the stacked ball drop at 0.1 ms, 3D frame views, the
-vector audit (docs/plans/vector_audit.md) and its first fixes. Passed, held: wip/lessons-2-6-notes at 63638de3 (after
-universes batch 2). Running: universes batch 2, the Euler flag's round-4 review (proof by boxes, A5.32), B2, B3b
-(Galileo's moons, Maupertuis), #15 preset fixes, the Tier 4 line-of-centres re-opening, Tier 6 B4 docs,
-set_error_frame, two small main fixes, a full-suite verifier. Paused until the frontier reaches them: 11b/11c/B11
-reviews, 13b batch 3, the 14a plan, B6/B7, the error-tab review. Rules added: breadth first along the merge order;
-tests at the lower rungs; one review in three below rung 4 on Sonnet (a trial). CI: GitHub jobs do not start (the
-owner to check billing); a Haiku verifier runs the suite instead.
+Status at 02:45 UTC, 2026-10-10 (session_01YRRJ5iJAMbo9JD1TUk77Rt; the owner moves to a fresh session on another
+account: every row below is free for that session to claim). Read first: `docs/plans/roadmap.md` (lanes, order,
+feasibility, estimates), the owner's notes (`owner_notes_2026-10-08.md` items 1 to 24, `owner_notes_2026-10-09.md`
+items 25 to 48), `.claude/skills/delegation/SKILL.md` (Opus and Haiku only; reviews on Opus; no agent runs the full
+suite: the owner runs it locally on the branch named to him).
+
+Merged into `main` by this session (2026-10-08 10:00 to 2026-10-10 02:45): vector norm; negative mass; B1 (Tier 0
+history); Tier 8 rework, sandbox, error-frame control, #15 preset fixes, warm start fixed; lessons 2 to 6 and their
+rework to the owner's notes; universes batch 2; the tides (G M, A5.43); Halley; Neptune; B3 (Moon test,
+Schiehallion, Newton's mountain); Galileo's moons; the Euler/Verlet step bound proven by boxes (A5.32); B2 (Joule's
+paddle); B5 (Leonardo, Euler's plane); B4 docs (walkthrough, guide page); the emphasis sweep; #4 collision
+scenarios; collisions-2; Tier 7 port; steel rod; Millennium Bridge; stacked ball drop; Tier 4 line of centres (ranges
+counted once); 3D frame views; the error tab; the vector audit (`docs/plans/vector_audit.md`) and its first fixes;
+the mission plan (`docs/plans/mission.md`).
+
+In flight (the newest state is the branch, or `wip/saved/<branch>-1010a` where it exists; take whichever is ahead):
+
+| Lane | Branch | State | Next |
+| --- | --- | --- | --- |
+| A, Tier 5 | `wip/integrators-geometric` (c9b4909e) | built: phase-space patch view, five presets, Tier 5 section, guide page; the review was making edits | finish the review (Opus), merge |
+| A, Tier 8 | `wip/rolling-disc-ranges` (6105af6b) | built: a round body's arm −R n (A8.23), Ring, ROLLING_RACE matches the closed forms; FOLIO_116V still refused at the shelf edge | review (Opus), merge; then the shelf transition |
+| A, Tier 5 | `wip/a532-hyperbolas` (4f049ce6) | the hyperbolic step bound and the ESCAPE_SPEED false flag; was writing the notes | finish (Opus high), review |
+| A, Tier 5 | `wip/capture` (8d1771df) | flyby, three-body capture, drag capture, tidal circularization, the eccentricity vector; in progress | finish, review |
+| A, Tiers 3/9 | `wip/quadratic-drag` (9dbde333) | quadratic drag, St Paul's drops, the skydiver; was writing the lesson | finish, review |
+| B, Tier 4 | `wip/tier4-rocket` (c26cfab4) | burning mass, Tsiolkovsky, staging, Goddard; the scene component in progress | finish, review |
+| B, Tier 5 | `wip/tier5-j2` (b0ef6892) | J2, the turning Earth, SUN_SYNCHRONOUS_ORBIT, EAGLES_DESCENT_ORBIT; begun | finish, review |
+| C, viz | `wip/sandbox-views` (save -1010a) | the four-axis projection view, the three-axis body view | finish (Haiku max), review |
+| F | `wip/style-backref` (save -1010a) | the back-reference rule in STYLE.md and style.py, about 70 rewrites | finish (Haiku), review |
+| F | `wip/profile-presets`, `wip/profile-fix` | profiling slow presets (Galileo's moons 129 s) | finish (Haiku), review |
+
+Next to start, in roadmap order: `docs/book/SPEC.md` (Opus high; the book is this lane's now, item 41); the shapes
+library and figures directory (item 32); ranges printed as |x| ≤ r (item 42); the Pyodide spike (43); the right-hand
+rule in Tier 1 (29); `tools/save_worktrees.sh`; B3b Maupertuis; the FOLIO_116V shelf; a pulley, friction that grows
+with rest, restitution that falls with speed, a free surface; B6 and B7 (saves `-1008c`); the 11b, 11c and B11
+reviews (saves `-1008b/c`, `-1009a`); Tier 13b batch 3 (`wip/tier13b-batch3`, lesson left); the 14a plan
+(`wip/plan-tier14a`, begun); B10, B12, B13, grid optics; the sandbox redesign (`wip/saved/sandbox-w2-1008c`).
+
+For the owner's local full-suite run: `main` at its head; the tests reviewers named since 2026-10-08 are in the record
+lines of `.claude/skills/delegation/SKILL.md`.
+
+The history below (the state of 2026-10-08 and the rows as then listed) is superseded by the status above where they
+differ.
 
 Updated 2026-10-08, 09:00 UTC, by the coordinating session (session_01VY74ta6zghaePx228pSmQu). `main` is the
 integration branch the owner pulls. The account's weekly limit stopped every agent at about 08:40 UTC on 2026-10-08
