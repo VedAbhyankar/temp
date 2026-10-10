@@ -61,7 +61,7 @@ def test_the_notes_state_every_tier_7_assumption_by_its_id():
     missing = [
         entry["id"]
         for entry in readings.assumptions_held()
-        if entry["tier"] == 7 and f"| {entry['id']} |" not in text()
+        if entry["tier"] == 7 and f"**{entry['id']}**" not in text()
     ]
     assert missing == []
 
