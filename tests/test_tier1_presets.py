@@ -206,13 +206,13 @@ EXPECTED_POSITIONS = {
 }
 
 SECTIONS = (
-    "### The question",
-    "### The calculator's answer",
-    "### In the scene",
-    "### Look",
-    "### What it shows",
-    "### Try",
-    "### Build it yourself",
+    "**The question.**",
+    "**The calculator's answer.**",
+    "**In the scene.**",
+    "**Look.**",
+    "**What it shows.**",
+    "**Try.**",
+    "**Build it yourself.**",
 )
 
 
@@ -607,10 +607,13 @@ def test_every_preset_is_built_by_the_scenes_public_calls_alone(preset):
 @pytest.mark.parametrize("preset", TIER1, ids=lambda preset: preset.key)
 def test_every_explainer_has_its_sections_and_its_code_builds_the_same_scene(preset):
     text = preset.explainer
-    positions = [text.find(section) for section in SECTIONS]  # the "### " headings, in order
+    # An explainer's sections are bold labels, or "### " headings as the newer explainers have.
+    headed = tuple("### " + section.strip("*.") for section in SECTIONS)
+    sections = headed if headed[0] in text else SECTIONS
+    positions = [text.find(section) for section in sections]
     assert all(p >= 0 for p in positions) and positions == sorted(positions), preset.key
     assert re.search(
-        r"^(?:At|From) t = [0-9.]+", text, re.MULTILINE
+        r"^(\*t = |At t = )[0-9.]+", text, re.MULTILINE
     ), f"{preset.key} has no moment-by-moment paragraph"
     [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
 

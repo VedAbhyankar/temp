@@ -94,27 +94,6 @@ def restitution(text):
     return decimal(_cleaned(text), DIMENSIONLESS)
 
 
-def coefficient(text):
-    """A plain number typed as `text`: a coefficient of friction (A8.3) or Baumgarte's
-    fraction (A8.7)."""
-    return decimal(_cleaned(text), DIMENSIONLESS)
-
-
-def friction_rows():
-    """The labels of the coefficients of friction the datasets print, in order (A8.16)."""
-    from simulation.datasets.friction import FRICTION
-
-    return list(FRICTION.measurements)
-
-
-def friction_row(label):
-    """The dataset's Measurement for `label`, so that a pair's coefficient is measured, with
-    its source, and not chosen (A8.16)."""
-    from simulation.datasets.friction import FRICTION
-
-    return FRICTION[label]
-
-
 def charge(text):
     """A charge typed as `text`, in coulombs (A11.1); "" takes a body's charge away (None)."""
     return decimal(_cleaned(text), COULOMB) if text.strip() else None
@@ -143,7 +122,6 @@ def entered_component(role, vector, axis, text):
         raise TypeError(f"a component is typed into a vector, and {vector!r} is none")
     if not isinstance(axis, int) or not 0 <= axis < vector.axes:
         raise ValueError(f"a vector of {vector.axes} axes has no axis {axis!r}")
-    # Exception: the axis is named by index, and no Vector operation replaces one component.
     components = list(vector.components)
     components[axis] = entered(role, text)
     return Vector(*components)  # a component of another unit is refused here (A1.4)
