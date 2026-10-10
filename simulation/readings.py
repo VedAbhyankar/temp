@@ -46,7 +46,7 @@ from engine.tier5_gravitation import gravity as gravitation
 from engine.tier5_gravitation.assumptions import ASSUMPTIONS as TIER5_ENGINE
 from engine.tier6_rotation.assumptions import ASSUMPTIONS as TIER6_ENGINE
 from engine.tier9_oscillation.assumptions import ASSUMPTIONS as TIER9_ENGINE
-from engine.tier6_rotation.shapes import Ball, Box, Disc, Dumbbell
+from engine.tier6_rotation.shapes import Ball, Box, Disc, Dumbbell, Ring
 from engine.tier7_collision.assumptions import ASSUMPTIONS as TIER7_ENGINE
 from engine.tier8_constraints.assumptions import ASSUMPTIONS as TIER8_ENGINE
 from engine.tier10_analytical.assumptions import ASSUMPTIONS as TIER10_ENGINE
@@ -1327,6 +1327,8 @@ def shape_text(shape):
     """A shape in words: "a disc of radius 0.5 m", "a box 3 m by 4 m", "a dumbbell 100 m long"."""
     if isinstance(shape, Ball):
         return f"a ball of radius {shape.radius.value:g} m"
+    if isinstance(shape, Ring):
+        return f"a ring of radius {shape.radius.value:g} m"
     if isinstance(shape, Disc):
         return f"a disc of radius {shape.radius.value:g} m"
     if isinstance(shape, Box):
