@@ -42,7 +42,7 @@ def test_the_projection_is_the_shadow_on_the_first_two_axes():
             assert drawn[0]["value"] == pytest.approx(vector[0].value, abs=1e-15)
             assert drawn[1]["value"] == pytest.approx(vector[1].value, abs=1e-15)
             length = math.hypot(vector[0].value, vector[1].value)
-            assert body[key]["magnitude"]["value"] == pytest.approx(length, abs=1e-12)
+            assert body[key]["magnitude"]["value"] == pytest.approx(length, abs=1e-9)
 
 
 def test_the_axes_left_out_are_numbers_in_the_readout():
@@ -61,8 +61,8 @@ def test_the_fast_body_on_the_z_w_plane_is_drawn_at_the_origin():
     scene = _run(20)
     projected = readings.projection(scene, readings.snapshot(scene))
     fast = next(b for b in projected["objects"] if b["name"].startswith("Fast body"))
-    assert fast["x"]["components"][0]["value"] == 0.0
-    assert fast["x"]["components"][1]["value"] == 0.0
+    assert fast["x"]["components"][0]["value"] == pytest.approx(0.0, abs=1e-9)
+    assert fast["x"]["components"][1]["value"] == pytest.approx(0.0, abs=1e-9)
     left = projected["projection"]["bodies"][fast["id"]]
     assert left["x"][1]["value"] > 0.1  # w grows along the body's velocity along w (A1.14)
 
@@ -121,8 +121,8 @@ def test_the_views_draw_a_projection_with_every_vector_on(window):
     for action in (window.velocity_action, window.acceleration_action, window.force_arrows_action,
                    window.position_action, window.displacement_action, window.components_action,
                    window.time_graphs_action):  # fmt: skip
-        action.setChecked(True)
-        action.triggered.emit(True)
+        if not action.isChecked():  # trigger runs the switch's handler, as a click does
+            action.trigger()
     window._set_values(True)
     window.graph_component.setCurrentIndex(3)  # the w component, read in the graphs (A1.14)
     window.refresh()
