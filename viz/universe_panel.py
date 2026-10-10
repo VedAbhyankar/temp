@@ -23,13 +23,6 @@ from PySide6.QtWidgets import (
 from viz.widgets import BENT_COLOUR
 
 
-def _by_tier(row):
-    """A row's place in the panel: its tier's number, then its letter (11a before 11b)."""
-    tier = str(row["tier"])
-    digits = "".join(c for c in tier if c.isdigit())
-    return int(digits or 0), tier[len(digits):]
-
-
 class UniversePanel(QWidget):
     """A group per bendable assumption: our rule, its control, this universe's rule."""
 
@@ -94,9 +87,8 @@ class UniversePanel(QWidget):
             self.sandbox.bend(assumption_id, text)
 
     def refresh(self, rows, at_start):
-        """Show every bendable assumption as the scene's universe has it, by tier: Tier 1's
-        metric of distances and norm of lengths first."""
-        for row in sorted(rows, key=_by_tier):
+        """Show every bendable assumption as the scene's universe has it."""
+        for row in rows:
             found = self.groups.get(row["id"]) or self._group(row)
             self.groups[row["id"]] = found
             found["row"] = row

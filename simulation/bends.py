@@ -23,15 +23,15 @@ def _metric(name):
 
 
 def _metric_rule(name):
-    return f"distances between places are {METRICS[name].description}"
+    return f"lengths are {METRICS[name].description}"
 
 
 universe.register_bend(
     "A1.3",
     "The metric of space",
     tier=1,
-    ours="distances between places are Euclidean: the square root of the sum of the squares, "
-    "the same in every direction",
+    ours="lengths are Euclidean: the square root of the sum of the squares, the same in every "
+    "direction",
     parameter="the metric",
     kind="choice",
     choices=tuple(METRICS),
@@ -42,90 +42,6 @@ universe.register_bend(
     "does, and angular momentum or energy is lost (A5.13).",
     checked=_metric,
     rule=_metric_rule,
-)
-
-
-# --- Tier 1: the norm of a vector's length (A1.26) -----------------------------------------
-
-
-def _norm(name):
-    if name not in METRICS:
-        raise ValueError(f"a norm is one of {sorted(METRICS)}, not {name!r}")
-    return name
-
-
-def _norm_rule(name):
-    if name == "euclidean":
-        return "a vector's length is Euclid's, √(v · v), the same in every direction"
-    return (
-        f"a vector's length is {METRICS[name].description}, while distances keep the metric "
-        "and the dot product stays Euclid's: a speed, a force's size and ½ m |v|² change as a "
-        "vector turns"
-    )
-
-
-def _norm_withholds(scene, name):
-    """Energy, where a velocity can turn: ½ m |v|² by another norm is not the integral of the
-    work F · v dt, which the dot product makes ½ m v · v (A1.26 bent)."""
-    if name == "euclidean" or scene.axes == 1:  # on one axis every norm is |v|
-        return {}
-    massive = [o for o in scene.objects() if o.mass is not None]
-    colliding = [o for o in massive if o.radius is not None]
-    turned = (
-        scene.acting_fields()
-        or scene.gravitation
-        or scene.springs()
-        or any(scene.forces(o.id) for o in massive)
-        or (scene.collision_kind in ("elastic", "stick") and len(colliding) > 1)
-    )
-    if not massive or not turned:
-        return {}
-    return {
-        "energy": f"½ m |v|² by the {name} norm changes as a velocity turns at a steady "
-        "speed, and the work F · v dt changes ½ m v · v, Euclid's, alone"
-    }
-
-
-def _norm_admits(scene, name):
-    """The parts of a scene whose speeds are Euclid's alone refuse a bent norm (A1.26)."""
-    if name == "euclidean":
-        return
-    held = [o.name for o in scene.objects() if o.shape is not None or o.static]
-    if held:  # A1.26: a contact's energies are read by Euclid's norm alone
-        raise ValueError(f"the rigid and static bodies {', '.join(held)} read Euclid's norm alone")
-    if scene.charges():  # A1.26: a charge's speed over c is Euclid's
-        raise ValueError("the scene's charges read their speed over c by Euclid's norm alone")
-    if scene._relativity.on:  # A1.26: the speed of light bounds a Euclidean speed
-        raise ValueError("Einstein's mechanics bounds a speed by Euclid's norm alone")
-    if scene.lagrangian_systems() or scene.systems():  # A1.26: their energies are Euclid's
-        raise ValueError("the scene's systems read their energies by Euclid's norm alone")
-
-
-def _norm_changed(scene):
-    """The energy is read by the new norm from now: the laws begin a new stretch (A1.26)."""
-    scene._laws_restart("the norm changed (A1.26)")  # the scene's own restart (A5.16)
-
-
-universe.register_bend(
-    "A1.26",
-    "The norm of a vector's length",
-    tier=1,
-    ours="a vector's length is Euclid's, √(v · v), the same in every direction",
-    parameter="the norm",
-    kind="choice",
-    choices=tuple(METRICS),
-    ours_value="euclidean",
-    allowed="euclidean, manhattan or chebyshev (the max norm)",
-    meaning="Every length the scene reads of a vector, a speed, a force's size, the kinetic "
-    "energy ½ m |v|², is measured by the norm; distances between bodies keep A1.3's metric, "
-    "and the dot product, and with it every force and every motion, stays as it is. Off "
-    "Euclid's norm a velocity turning at a steady speed changes its length, and energy is no longer kept.",
-    checked=_norm,
-    rule=_norm_rule,
-    when=universe.AT_ANY_MOMENT,
-    withholds=_norm_withholds,
-    admits=_norm_admits,
-    changed=_norm_changed,
 )
 
 
