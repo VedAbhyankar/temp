@@ -429,10 +429,8 @@ def _correct(scene, state, members, bodies, constraints):
 
 
 def _carry(scene, state, members, constraints, solution):
-    """The memory for the next step: each persisting row's impulse, and each body's force by
-    constraint, impulse over dt, which acts on it through the next step (A8.6, A8.10). A row
-    whose contact began within the step took an impact, restitution included: it acts within
-    its step and is carried by neither."""
+    """The memory for the next step: each row's impulse, and each body's force by constraint,
+    impulse over dt, which acts on it through the next step (A8.6, A8.10)."""
     state.carried = {}
     for constraint in constraints:
         state.carried.update(constraint.impulses())
@@ -447,8 +445,6 @@ def _carry(scene, state, members, constraints, solution):
                 continue
             linear = angular = None
             for row in constraint.rows():
-                if not row.persistent:  # A8.6: an impact acts within its step, carried by none
-                    continue
                 for body, sign, rn in ((row.b, 1.0, row.rn_b), (row.a, -1.0, row.rn_a)):
                     if body == k:
                         part, turn = (sign * row.impulse) * row.normal, sign * rn * row.impulse

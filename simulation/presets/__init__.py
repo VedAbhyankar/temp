@@ -28,7 +28,6 @@ from simulation.presets.tier5_predictions import PREDICTION_PRESETS
 from simulation.presets.tier5_neptune import NEPTUNE_PRESETS
 from simulation.presets.tier5_thought import TIER5_THOUGHT_PRESETS
 from simulation.presets.tier5_tides import TIER5_TIDE_PRESETS
-from simulation.presets.tier5_phase import TIER5_PHASE_PRESETS
 from simulation.presets.tier5_capture import TIER5_CAPTURE_PRESETS
 from simulation.presets.tier6 import TIER6_PRESETS
 from simulation.presets.tier6_3d import TIER6_3D_PRESETS
@@ -58,7 +57,6 @@ from simulation.presets.tier12_gas import TIER12_GAS_PRESETS
 from simulation.presets.tier12_piston import TIER12_PISTON_PRESETS
 from simulation.presets.tier9 import TIER9_PRESETS
 from simulation.presets.tier9_collisions import TIER9_COLLISION_PRESETS
-from simulation.presets.tier9_drag import TIER9_DRAG_PRESETS
 from simulation.presets.tier7_billiards import TIER7_BILLIARDS_PRESETS, TIER8_BILLIARDS_PRESETS
 from simulation.presets.tier7_universes import TIER7_UNIVERSE_PRESETS
 from simulation.presets.universes import UNIVERSE_PRESETS
@@ -87,7 +85,6 @@ ALL = (
     + TIER5_NEWTON_2_PRESETS
     + TIER5_THOUGHT_PRESETS
     + TIER5_TIDE_PRESETS
-    + TIER5_PHASE_PRESETS
     + TIER5_CAPTURE_PRESETS
     + TIER6_PRESETS
     + TIER6_3D_PRESETS
@@ -99,7 +96,6 @@ ALL = (
     + TIER11A_HISTORY_PRESETS
     + TIER9_PRESETS
     + TIER9_COLLISION_PRESETS
-    + TIER9_DRAG_PRESETS
     + TIER7_BILLIARDS_PRESETS
     + TIER8_BILLIARDS_PRESETS
     + TIER7_UNIVERSE_PRESETS

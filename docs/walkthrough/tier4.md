@@ -48,13 +48,13 @@ At t = 0.2216 s, the Readings' tab bar now offers Collisions, with one row:
 
 | t | bodies | kind | velocities before | velocities after | momentum kept | kinetic energy kept |
 |---|---|---|---|---|---|---|
-| `0.2216 ± 2.4e-17 s` | `Cue ball and Object ball` | `elastic` | `(2, 0) m/s; (0, 0) m/s` | `(0 ± 1.5e-15, 0) m/s; (2 ± 1.5e-15, 0) m/s` | `yes` | `yes` |
+| `0.2216 ± 2.4e-17 s` | `Cue ball and Object ball` | `elastic` | `(2, 0) m/s; (0, 0) m/s` | `(2.2204e-16 ± 3.8e-12, 0) m/s; (2 ± 3.8e-12, 0) m/s` | `yes` | `yes` |
 
-The table also gives the pair's momentum, `(0.34 ± 2.8e-17, 0) kg m/s` before and `(0.34 ± 5.2e-16, 0) kg m/s` after, and its kinetic energy, `0.34 ± 2.8e-17 J` and `0.34 ± 5.2e-16 J`. By hand, the elastic collision of equal masses exchanges their velocities: the cue ball stops, 0 m/s, and the object ball leaves at 2 m/s. The cue ball's range, `± 1.5e-15`, is the rounding of the arithmetic, and holds zero. The scene found the collision at the end of the step in which the balls first touched: in 0.1 ms they closed by 0.2 mm, the whole of the error in the moment of contact.
+The table also gives the pair's momentum, `(0.34 ± 2.8e-17, 0) kg m/s` before and `(0.34 ± 1.3e-12, 0) kg m/s` after, and its kinetic energy, `0.34 ± 2.8e-17 J` and `0.34 ± 1.3e-12 J`. By hand, the elastic collision of equal masses exchanges their velocities: the cue ball stops, 0 m/s, and the object ball leaves at 2 m/s. The cue ball's `2.2204e-16` is rounding, and its range, `± 3.8e-12`, holds zero. The scene found the collision at the end of the step in which the balls first touched: in 0.1 ms they closed by 0.2 mm, the whole of the error in the moment of contact.
 
 At t = 0.4717 s, the object ball reaches x = 1 m. The Events row reads `Object ball reaches x = 1 m`, noticed `0.4717 ± 4.6e-17 s`, window `0.4715 to 0.4717 s`, calculator `0.4716 ± 4.8e-13 s`, `validated`. After the collision each ball's calculator began a new stretch from its new velocity, so the check every step continued: the object ball, at 0.5 m at 0.2216 s and moving at 2 m/s, reaches 1 m at 0.4716 s.
 
-At t = 0.5 s, the scene stops: `Stopped at t = 0.5 s; the clock reads 0.5 ± 5.8e-17 s.` The cue ball sits at `(0.4432 ± 2.7e-14, 0) m`, where it was struck, and the object ball is at `(1.0568 ± 6.2e-14, 0) m`.
+At t = 0.5 s, the scene stops: `Stopped at t = 0.5 s; the clock reads 0.5 ± 5.8e-17 s.` The cue ball sits at `(0.4432 ± 1.1e-12, 0) m`, where it was struck, and the object ball is at `(1.0568 ± 1.1e-12, 0) m`.
 
 ### What it shows
 
@@ -68,11 +68,11 @@ Load it and run it to its stop. The toolbar reads *Bodies pass through*. The bal
 
 Two 1 kg gliders on an air track, radius 0.05 m, the left at 3 m/s and the right at −1 m/s, 0.5 m apart. They close at 4 m/s and touch when 0.1 m apart, at 0.4/4 = 0.1 s.
 
-At t = 0.1001 s, the collision: `(3, 0) m/s; (-1, 0) m/s` before, `(-1 ± 2.1e-15, 0) m/s; (3 ± 2.1e-15, 0) m/s` after. The momentum is 1 × 3 + 1 × (−1) = 2 kg m/s, `(2, 0) kg m/s` before and `(2 ± 4.3e-15, 0) kg m/s` after; the kinetic energy ½ × 9 + ½ × 1 = 5 J, `5 J` and `5 ± 8.6e-15 J`. Neither glider was at rest, and still the velocities are exchanged.
+At t = 0.1001 s, the collision: `(3, 0) m/s; (-1, 0) m/s` before, `(-1 ± 3e-12, 0) m/s; (3 ± 3e-12, 0) m/s` after. The momentum is 1 × 3 + 1 × (−1) = 2 kg m/s, `(2, 0) kg m/s` before and `(2 ± 5.9e-12, 0) kg m/s` after; the kinetic energy ½ × 9 + ½ × 1 = 5 J, `5 J` and `5 ± 1.2e-11 J`. Neither glider was at rest, and still the velocities are exchanged.
 
 At t = 0.4005 s, the left glider is back at x = 0: it was at 0.3 m when struck, and moving back at 1 m/s takes 0.3 s. The event is `validated` against the calculator's `0.4004 ± 8.9e-13 s`.
 
-At the stop the system's line reads `momentum (2 ± 4.3e-15, 0) kg m/s, at the start (2, 0) kg m/s: kept. Mechanical energy 5 ± 8.6e-15 J, at the start 5 J: kept.`
+At the stop the system's line reads `momentum (2 ± 5.9e-12, 0) kg m/s, at the start (2, 0) kg m/s: kept. Mechanical energy 5 ± 1.2e-11 J, at the start 5 J: kept.`
 
 ## 4. Unequal masses, head on: [A bowling ball and a pin](preset:BOWLING), [A tennis ball bounces off a basketball](preset:TENNIS_AND_BASKETBALL)
 
@@ -80,11 +80,11 @@ For an elastic collision with the second body at rest, the two velocities after 
 
 ### The bowling ball
 
-6 kg at 5 m/s strikes a 1.5 kg pin at rest: v₁' = 4.5/7.5 × 5 = 3 m/s, v₂' = 12/7.5 × 5 = 8 m/s. The Collisions row at `0.1661 ± 2.2e-17 s` reads `(3 ± 1.1e-15, 0) m/s; (8 ± 4.3e-15, 0) m/s` after, momentum `(30, 0) kg m/s` before and `(30 ± 1.3e-14, 0) kg m/s` after, kinetic energy `75 J` before and `75 ± 7.2e-14 J` after. The pin leaves faster than the ball ever went. In the Readings the momentum column shows how the 30 kg m/s is shared: `(18 ± 6.5e-15, 0) kg m/s` for the ball and `(12 ± 6.5e-15, 0) kg m/s` for the pin.
+6 kg at 5 m/s strikes a 1.5 kg pin at rest: v₁' = 4.5/7.5 × 5 = 3 m/s, v₂' = 12/7.5 × 5 = 8 m/s. The Collisions row at `0.1661 ± 2.2e-17 s` reads `(3 ± 1.7e-12, 0) m/s; (8 ± 7e-12, 0) m/s` after, momentum `(30, 0) kg m/s` before and after, kinetic energy `75 J` before and `75 ± 1.2e-10 J` after. The pin leaves faster than the ball ever went. In the Readings the momentum column shows how the 30 kg m/s is shared: `(18 ± 1e-11, 0) kg m/s` for the ball and `(12 ± 1e-11, 0) kg m/s` for the pin.
 
 ### The tennis ball
 
-0.06 kg at 10 m/s strikes a 0.54 kg basketball at rest: v₁' = −0.48/0.6 × 10 = −8 m/s, v₂' = 0.12/0.6 × 10 = 2 m/s. The row at `0.0851 ± 1.1e-17 s` reads `(-8 ± 1.6e-14, 0) m/s; (2 ± 1.5e-15, 0) m/s`. The basketball carries `(1.08 ± 9.4e-16, 0) kg m/s` away, more than the tennis ball brought, 0.6 kg m/s, because the tennis ball's momentum changed sign: it now carries `(-0.48 ± 9.9e-16, 0) kg m/s`. The tennis ball is back at x = 0 at `0.1915 ± 1.9e-17 s`, its window holding the calculator's `0.191475 ± 6e-15 s`.
+0.06 kg at 10 m/s strikes a 0.54 kg basketball at rest: v₁' = −0.48/0.6 × 10 = −8 m/s, v₂' = 0.12/0.6 × 10 = 2 m/s. The row at `0.0851 ± 1.1e-17 s` reads `(-8 ± 4.5e-13, 0) m/s; (2 ± 5e-14, 0) m/s`. The basketball carries `(1.08 ± 2.7e-14, 0) kg m/s` away, more than the tennis ball brought, 0.6 kg m/s, because the tennis ball's momentum changed sign: it now carries `(-0.48 ± 2.7e-14, 0) kg m/s`. The tennis ball is back at x = 0 at `0.1915 ± 1.9e-17 s`, its window holding the calculator's `0.191475 ± 6e-15 s`.
 
 A heavy striker goes on and a light one comes back. Change a mass in the Inspector after Reset to see the rule turn over at equal masses.
 
@@ -116,9 +116,9 @@ Momentum is kept component by component: the east momentum was all the car's, th
 
 Two points can push on each other only along the line through their centres, so an off-centre collision is a one-dimensional collision along that line, and the velocity across it is untouched.
 
-The cut shot, the spec's scenario in a plane, stepped every 10 µs. At contact, at 0.05 s, the line of centres points along (0.8, 0.6). The object ball takes the cue ball's velocity along it, 2 × 0.8 = 1.6 m/s, so (1.28, 0.96) m/s; the cue ball keeps the rest, (0.72, −0.96) m/s. The row reads exactly that: `(0.72 ± 2.8e-13, -0.96 ± 2.9e-13) m/s; (1.28 ± 2.8e-13, 0.96 ± 2.9e-13) m/s`. Their dot product is 0.9216 − 0.9216 = 0: the balls leave at right angles, the classic result for equal masses. At 0.15 s the Readings give speeds `1.2 ± 8e-13 m/s` and `1.6 ± 8e-13 m/s`.
+The cut shot, the spec's scenario in a plane, stepped every 10 µs. At contact, at 0.05 s, the line of centres points along (0.8, 0.6). The object ball takes the cue ball's velocity along it, 2 × 0.8 = 1.6 m/s, so (1.28, 0.96) m/s; the cue ball keeps the rest, (0.72, −0.96) m/s. The row reads exactly that: `(0.72 ± 1.3e-12, -0.96 ± 6.6e-13) m/s; (1.28 ± 1.3e-12, 0.96 ± 6.6e-13) m/s`. Their dot product is 0.9216 − 0.9216 = 0: the balls leave at right angles, the classic result for equal masses. At 0.15 s the Readings give speeds `1.2 ± 2.6e-12 m/s` and `1.6 ± 2.8e-12 m/s`.
 
-The glancing pucks, 0.3 kg striking 0.1 kg at 5 m/s. Along the line (0.8, 0.6) the heavy puck brings 4 m/s, and the light one leaves at 2m₁/(m₁ + m₂) × 4 = 6 m/s, (4.8, 3.6) m/s, while the heavy one keeps (3.4, −1.2) m/s. The row reads `(3.4007 ± 3.2e-13, -1.2002 ± 3.3e-13) m/s; (4.7978 ± 9.6e-13, 3.6006 ± 1e-12) m/s`: within 0.003 m/s of the first-touch answer, and the gap is the contact lag. The pucks were found touching one step late, 0.05 mm nearer than at first touch, which turned the line of centres by about 0.03°. Tier 4 resolves a collision where the step finds it (A4.9); finding the moment of first touch is Tier 7's. Momentum and energy are kept to their ranges either way.
+The glancing pucks, 0.3 kg striking 0.1 kg at 5 m/s. Along the line (0.8, 0.6) the heavy puck brings 4 m/s, and the light one leaves at 2m₁/(m₁ + m₂) × 4 = 6 m/s, (4.8, 3.6) m/s, while the heavy one keeps (3.4, −1.2) m/s. The row reads `(3.4007 ± 1.5e-12, -1.2002 ± 7.6e-13) m/s; (4.7978 ± 4.4e-12, 3.6006 ± 2.3e-12) m/s`: within 0.003 m/s of the first-touch answer, and the gap is the contact lag. The pucks were found touching one step late, 0.05 mm nearer than at first touch, which turned the line of centres by about 0.03°. Tier 4 resolves a collision where the step finds it (A4.9); finding the moment of first touch is Tier 7's. Momentum and energy are kept to their ranges either way.
 
 The collision in space is the solid view's: turn it by dragging empty space. At 0.03 s the line of centres is (2/3, 1/3, 2/3); the floating ball leaves along it at 3 m/s, (2, 1, 2) m/s, and the thrown ball keeps (2.5, −1, −2) m/s. The two directions are at right angles in three axes as in two.
 
@@ -126,11 +126,11 @@ The collision in space is the solid view's: turn it by dragging empty space. At 
 
 ### The row
 
-Five 0.1 kg balls, 0.1 m apart, the first moving at 1 m/s. Each gap closes in 0.075 s, so the four collisions come at 0.075, 0.15, 0.225 and 0.3 s. The Collisions tab fills row by row, at `0.075`, `0.1501`, `0.2252` and `0.3003 s`, each handing on `(1, 0) m/s` and `(0.1, 0) kg m/s`; each was found up to a step late, and the delays add. The ranges of the velocities after each collision grow, `± 6.6e-16`, `± 1.4e-15`, `± 2.1e-15`, `± 2.7e-15 m/s`: each collision's rounding is counted and carried into the next. Ball 5 reaches 0.5 m at `0.4004 ± 4.2e-17 s`, `validated`.
+Five 0.1 kg balls, 0.1 m apart, the first moving at 1 m/s. Each gap closes in 0.075 s, so the four collisions come at 0.075, 0.15, 0.225 and 0.3 s. The Collisions tab fills row by row, at `0.075`, `0.1501`, `0.2252` and `0.3003 s`, each handing on `(1, 0) m/s` and `(0.1, 0) kg m/s`; each was found up to a step late, and the delays add. The ranges of the velocities after each collision grow, `± 2.3e-13`, `± 4e-12`, `± 5.3e-11`, `± 7e-10 m/s`: each collision's rounding is counted and carried into the next. Ball 5 reaches 0.5 m at `0.4004 ± 4.2e-17 s`, `validated`.
 
 ### The air table
 
-Four pucks of 0.2, 0.1, 0.1 and 0.3 kg collide four times in the first half second, at `0.1765`, `0.3218`, `0.3986` and `0.4846 s`. By hand, the total momentum at the start is 0.2 × (1, 0.5) + 0.1 × (−1, 0.5) + 0.1 × (1, 1) = (0.2, 0.25) kg m/s, and the kinetic energy 0.2875 J. At 2 s the system's line reads `momentum (0.2 ± 2.6e-11, 0.25 ± 2.9e-11) kg m/s, at the start (0.2 ± 2.8e-17, 0.25 ± 5.9e-17) kg m/s: kept. Mechanical energy 0.2875 ± 3e-11 J, at the start 0.2875 ± 5.8e-17 J: kept.` Which pucks met, and when, had no simple formula; what they kept does.
+Four pucks of 0.2, 0.1, 0.1 and 0.3 kg collide four times in the first half second, at `0.1765`, `0.3218`, `0.3986` and `0.4846 s`. By hand, the total momentum at the start is 0.2 × (1, 0.5) + 0.1 × (−1, 0.5) + 0.1 × (1, 1) = (0.2, 0.25) kg m/s, and the kinetic energy 0.2875 J. At 2 s the system's line reads `momentum (0.2 ± 1.2e-10, 0.25 ± 1.3e-10) kg m/s, at the start (0.2 ± 2.8e-17, 0.25 ± 5.9e-17) kg m/s: kept. Mechanical energy 0.2875 ± 1.5e-10 J, at the start 0.2875 ± 5.8e-17 J: kept.` Which pucks met, and when, had no simple formula; what they kept does.
 
 ## 9. Impulse: [An impulse moves a sled](preset:SLED_PUSH), [A puck struck sideways](preset:PUCK_STRUCK_SIDEWAYS), [Gliders pushed apart from rest](preset:GLIDERS_PUSHED_APART)
 
@@ -168,7 +168,7 @@ Play it and open the Collisions tab. Six collisions in 3 ms, from 0.075 s to 0.0
 
 ### [A ping-pong ball on a basketball](preset:STACKED_BALL_DROP)
 
-Play it in the plane view. The basketball strikes the floor at 0.4514 s at 4.43285 m/s and comes back; a tenth of a millisecond later it meets the ping-pong ball, which the Collisions tab shows leaving at 13.2181 ± 7.4 × 10⁻⁷ m/s. The ping-pong ball climbs to 9.15583 ± 0.00088 m at 1.7976 s, where the scene stops. The positions reach the collision with Euler's declared error of 0.22 mm, and the speeds after it do not widen with it: the collision acts along the unit normal of the line of centres, whose direction, straight up, does not change with its length (tier4.md, re-opening 4). A run at 0.05 ms moves the speed by 0.0009 m/s, about g × 0.1 ms, since the contact is noticed at a step's end.
+Play it in the plane view. The basketball strikes the floor at 0.4514 s at 4.43285 m/s and comes back; a tenth of a millisecond later it meets the ping-pong ball, which the Collisions tab shows leaving at 13.2181 ± 0.23 m/s. The ping-pong ball climbs to 9.16 ± 0.31 m at 1.798 s, where the scene stops. The wide ranges are the place: the line of centres carries the positions' ranges, Euler's declared error of 0.22 mm, into the collision, and the range arithmetic counts them at each of its four places in the formula. A run at 0.05 ms halves the ranges and moves the speed by 0.0009 m/s.
 
 ### [An astronaut throws her wrench](preset:ASTRONAUT_THROWS_A_WRENCH)
 

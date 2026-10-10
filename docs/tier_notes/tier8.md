@@ -68,13 +68,6 @@ the contact's push then cancel inside the integrator, and the boxes do not fall 
 of the next solve the force already applied is taken out of the velocities and put back as the warm start along this
 step's rows, so that the solve sees each impulse once.
 
-Only a contact that persists carries anything. A contact that begins within the step is an impact: its impulse,
-(1 + e) m u for a ball on a floor, restitution included, turns the closing speed around inside that step, and the next
-step needs none of it. A point that persists but separates needs no push either, and starts from none (A8.6). It
-separates when its rate u₀, once the last step's force is taken out, exceeds the range its bodies' declared velocities
-give the rate, |n_x| r(v_x) + |n_y| r(v_y) + |r × n| r(ω) for each body. A resting point's u₀ is a few 1e-10 m/s
-either way, what the passes left undone, and lies within that range from the third step on; its sign means nothing.
-
 Bodies placed touching and at rest begin in contact: their contact began before the first step (A8.6). A contact that
 persists is kept across a gap of up to the slop, 1e-5 m, so that a block sliding along a face is not dropped when
 rounding lifts it 1e-17 m off the face; the gap is held as it is (the re-opening of Tier 7's narrow phase, A8.6).
@@ -282,62 +275,6 @@ register holds as untraced stay out: Leonardo's quarter of the weight, Coulomb's
 0.43), Morin's oak (0.62 and 0.48). They disagree with one another, and that disagreement is the first fact of the
 subject: μ belongs to a pair of surfaces in a condition.
 
-## Rolling down a slope
-
-A round body of mass m, radius R and moment of inertia I = k m R² rests on a slope tilted θ. Along the slope the
-weight's part m g sin θ pulls it down and the friction F at the contact holds it back. The push across the slope
-passes through the centre (A7.5), so only the friction turns the body, with the arm R. Newton's second law along the
-slope and Tier 6's torque law about the centre give
-
-  m a = m g sin θ − F,   I α = F R.
-
-Rolling without slipping, the contact point is at rest: v = ω R, and so a = α R. Then F = I a / R² = k m a, and
-
-  a = g sin θ / (1 + k),   F = m g sin θ k / (1 + k).
-
-The friction must lie in Coulomb's wedge, F ≤ μ_s m g cos θ, so rolling needs μ_s ≥ tan θ k / (1 + k): on 30°, 0.165
-for a ball (k = 2/5), 0.192 for a disc (k = 1/2) and 0.289 for a ring (k = 1). Below that the body skids. The contact
-point does not move, so static friction does no work, and energy gives the same law: a fall h = s sin θ feeds the
-motion and the spin, m g h = ½ m v² (1 + k), so v² = 2 (g sin θ / (1 + k)) s, the speed of a body at the constant
-acceleration above. The mass and the radius cancel. In [A ball, a disc and a ring race down a 30° ramp](preset:ROLLING_RACE)
-three 1 kg steel rollers of radius 0.1 m reach 17.5361, 16.3671 and 12.2753 m/s after 5 s; the closed forms at g =
-9.82022 m/s² give 17.5361, 16.3670 and 12.2753 m/s, and the disc's last 2.3e-5 m/s is the planet's pull at each place
-on the slope, its direction and size, which the run follows and the closed forms leave out. Each speed carries a range
-of 5e-7 m/s or less; each spin is its speed over R. Their places lie 8 to 9 mm up the slope from the closed forms',
-which is the step's own lag: each step moves a place by v dt with the velocity of its start, so a body at constant
-acceleration falls behind by ½ a dt t, 8.8 mm for the ball at 5 s, of first order in the step; the place's range,
-0.0076 m on x, holds it.
-
-### Why a rolling disc's ranges grew
-
-Before Tier 8's re-opening 2, a disc rolling down 30° on rubber-like surfaces (μ_s = 0.6) ran with sound midpoints and
-ranges that grew until the step refused at 0.098 s: its speed's range was 0.03 m/s at 0.05 s, 0.5 m/s at 0.08 s and
-5.4 m/s at 0.09 s, against a speed of 0.30 m/s. A trace of each term of the declared width (A8.8) found the solve's
-derivative carrying the ranges at a factor near 1; the growth came from the rows' spread over the geometries the
-ranges allow. The friction row's arm is the offset from the centre to the contact point crossed with the tangent. That
-offset was computed as the contact point less the centre, p − x, and the point is itself computed from the centre,
-p = x − (R + ½ s) n. Subtracting two ranges that share a source adds their radii (the dependency problem, Moore
-1966), so the arm's range was 2.2 times the place's: 0.1 m ± 0.0028 m at 0.05 s, ± 0.025 m at 0.08 s. That spread,
-times the spin and its range, |ω| + r(ω), is how far the row's rate can reach; it widened the velocities, which
-widened the places, which widened the arm. A range that feeds its own growth through a product grows faster than any
-exponential, and the run refused.
-
-The arm of a round body is one vector relation, r = −R n from body b (+R n from body a), whatever the centre's place:
-the contact lies on the normal through the centre (A7.5). Taken that way its range is R's and the normal's alone
-(A8.23). The row itself acts at the midpoint of the overlap, R + ½ s from the centre, 4.3e-6 m inside the rim here, so
-the range is widened by that gap and holds the row's own arm. With that alone the disc ran past 1 s, and its speed's
-range still grew, to 0.049 m/s at 0.9 s: the gap of 4.3e-6 m times a spin of 29.5 rad/s added 1.7e-3 rad/s to the
-spin's range each step. That error lies along M⁻¹ Jᵀ, the direction the rows push, and the next step's solve takes
-it back; a box per axis forgets the direction and keeps it (the wrapping effect, Moore 1966). The joints already kept
-such a part as a vector (A8.8, "Why the joints' ranges grew"); a held contact's row now keeps it too. With both, the
-disc's speed's range stays at 0.0049 m/s through 1 s, the range its first step left.
-
-The first step left that range because the disc fell free for it. Placed touching the slope at rest, its centre sat
-2.7e-15 m off the face by rounding, and the persistence margin of A8.6 reached two polygons alone, so the disc's
-contact was dropped and found again as a fresh one at the second step, with Tier 7's lag. A round body in contact the
-step before now touches across the same margin (re-opening 3), and the race's rollers carry ranges of 5e-11 m/s after
-their first step.
-
 ## A cue ball slides, then rolls
 
 A pool ball struck level with its centre leaves the cue without spin and slides. Its lowest point moves over the cloth at v − ω R, ω positive for a forward roll, and the cloth's sliding friction μ m g acts backward there. It slows the centre and spins the ball up, by Newton's second law and Tier 6's torque law:
@@ -348,9 +285,9 @@ For a solid ball, I = (2/5) m R² (Tier 6, Re-openings, item 4), the sliding spe
 
   v_roll = (5 v₀ + 2 R ω₀) / 7.
 
-Friction turns 2/7 of the energy of a ball struck without spin into heat. In [A cue ball slides, then rolls](preset:CUE_BALL_SLIDES_THEN_ROLLS) a 0.17 kg ball at 2 m/s on cloth at μ = 0.2 rolls from 0.290945 s at 1.42857 ± 0.0056 m/s, after 0.4988 m, its angular momentum about the origin kept at −0.0097155 kg m²/s and 0.097142 J of its 0.34 J gone to heat. A flat disc, I = ½ m R², would keep 2/3.
+Friction turns 2/7 of the energy of a ball struck without spin into heat. In [A cue ball slides, then rolls](preset:CUE_BALL_SLIDES_THEN_ROLLS) a 0.17 kg ball at 2 m/s on cloth at μ = 0.2 rolls from 0.290945 s at 1.42857 ± 0.01 m/s, after 0.4988 m, its angular momentum about the origin kept at −0.0097155 kg m²/s and 0.097142 J of its 0.34 J gone to heat. A flat disc, I = ½ m R², would keep 2/3.
 
-The same law runs the player's spin shots. A blow between two balls passes through both centres and leaves the spins alone; the cue ball stops at it, nearly, and its spin, turned into motion by the cloth, decides where it goes. In [Follow, stun and draw](preset:FOLLOW_STUN_DRAW) three cue balls meet object balls at 1.5 m/s with e = 0.95: rolling, the cue ball follows at 0.453283 ± 0.11 m/s (the formula's 0.455357); sliding without spin, it stays at 0.0281535 ± 0.11 m/s (0.0267857); with backspin, it draws back at −0.400418 ± 0.11 m/s (−0.401786). The ranges are Tier 8's estimates for lasting contacts, wide enough at 1 ms steps to hold the stun ball's either sign; the nominal values carry the comparison. They differ from the formula by the cloth's friction before the blow and by the step, which solves the blow with the friction rows and keeps the friction's turn without its push: at 0.2 ms the follow cue ball reads 0.45508 ± 0.021 m/s. Each object ball rolls on at 5/7 of 1.4625 m/s, 1.04464 m/s.
+The same law runs the player's spin shots. A blow between two balls passes through both centres and leaves the spins alone; the cue ball stops at it, nearly, and its spin, turned into motion by the cloth, decides where it goes. In [Follow, stun and draw](preset:FOLLOW_STUN_DRAW) three cue balls meet object balls at 1.5 m/s with e = 0.95: rolling, the cue ball follows at 0.452581 ± 0.22 m/s (the formula's 0.455357); sliding without spin, it stays at 0.0281535 ± 0.17 m/s (0.0267857); with backspin, it draws back at −0.400418 ± 0.16 m/s (−0.401786). The ranges are Tier 8's estimates for lasting contacts, wide enough at 1 ms steps to hold the stun ball's either sign; the nominal values carry the comparison. They differ from the formula by the cloth's friction before the blow and by the step, which solves the blow with the friction rows and keeps the friction's turn without its push: at 0.2 ms the follow cue ball reads 0.455077 ± 0.026 m/s. Each object ball rolls on at 5/7 of 1.4625 m/s, 1.04464 m/s.
 
 What the engine leaves out here: rolling resistance, so a rolling ball never stops; friction between two balls, which throws an object ball off its line; side spin and the massé, which need rotation in three axes (A6.5).
 
@@ -700,9 +637,9 @@ atan μ_s rest, above it a slide at an acceleration of at least zero.
 | A8.3 | Coefficients are plain numbers, at least zero, μ_k ≤ μ_s; a scene may bend it (A0.43): friction that pushes, or static below kinetic | `friction.checked_friction`, `constraint._update` |
 | A8.4 | A constraint is kept on velocities, by an impulse along Jᵀ | `constraint.solve` |
 | A8.5 | An ideal joint does no work: its power agrees with zero within \|λ\| \|r\| | `joints.DistanceJoint.power` |
-| A8.6 | A persistent contact starts from its last impulse; an impact's impulse is carried neither as a warm start nor as a force, and a separating point starts from none; bodies placed touching at rest begin in contact; a persistent pair is kept across a gap within the slop | `contact.ContactConstraint.warm`, `contact.ContactConstraint.impulses`, `simulation.constraints._carry`, `simulation.constraints.capture`, `narrow.contact` |
+| A8.6 | A persistent contact starts from its last impulse; bodies placed touching at rest begin in contact; a persistent pair is kept across a gap within the slop | `contact.ContactConstraint`, `simulation.constraints.capture`, `narrow.contact` |
 | A8.7 | A position correction moves places along M⁻¹ Jᵀ, the distance and energy declared | `correction.project` |
-| A8.8 | A solve's ranges are estimated: carried, undone, spread, each row's turn within the step at its mean pull, coefficients; each joint row's and each held contact row's spread kept as a vector part | `declared.estimated`, `declared._with_turn`, `within.turned_coefficients` |
+| A8.8 | A solve's ranges are estimated: carried, undone, spread, each row's turn within the step at its mean pull, coefficients | `declared.estimated`, `declared._with_turn`, `within.turned_coefficients` |
 | A8.10 | A constraint's force is its impulse over the step; it is known to what the passes left undone | `constraint.Constraint.force`, `simulation.constraints._carry` |
 | A8.11 | A pendulum's period by the AGM, its range the bracket; the small-angle period within k²/4 to k²/(4(1 − k²)) | `elliptic.arithmetic_geometric_mean`, `pendulum.small_angle_error` |
 | A8.13 | A rope pulls and cannot push | `joints.RopeJoint` |
@@ -713,7 +650,6 @@ atan μ_s rest, above it a slide at an acceleration of at least zero.
 | A8.20 | The constraints are solved after each step at the new places | `simulation.constraints.resolve` |
 | A8.21 | A joint island's error is carried in Lohner's turned frame, with the step's own error, the pull's turn within the step among it; its ranges are first-order estimates, D taken at the nominal state and the pull at its mean | `lohner.advance`, `lohner._turning` |
 | A8.22 | The scene's choice of error frame, Lohner's or per axis, before a run | `Scene.set_error_frame`, `simulation.constraints._carry_frames` |
-| A8.23 | A round body touches at its rim: its offset to the contact is −R n from body b, +R n from body a, its range R's and the normal's, widened by the half depth the row's midpoint lies off the rim | `declared._rim`, `declared.wide` |
 
 ## Measured results
 
@@ -725,45 +661,6 @@ atan μ_s rest, above it a slide at an acceleration of at least zero.
 | On 40° steel it slides at 0.404872 m/s after 0.2 s, the law's 0.404874 m/s | `tests/test_tier8_constraints.py`, BLOCK_SLIDES_DOWN_A_SLOPE |
 | The period at 90°, 2.36661 s, and the small-angle bounds at 5° | `tests/test_tier8_constraints.py` |
 | A pin, a rope, a rim anchor, a rod per axis and a sliding block each held within their ranges at every step against the true motion | `tests/test_tier8_turn_within.py` |
-
-## Re-openings
-
-1. An impact is never carried (2026-10-09, A8.6). With warm starting on, every bounce went wrong on the step after it.
-   A 0.5 kg disc dropped from 1 m onto a floor at e = 1, at dt = 0.2 ms, leaves the floor at 4.43285 m/s in the step
-   ending at 0.4514 s, and stood at 13.30 m/s a step later; at e = 1.2 the speed went from 5.32 to 15.07 m/s, at
-   e = 0.8 from 3.55 to 11.52 m/s. The contact began within the bounce's step, and its impulse, (1 + e) m u =
-   4.43 N s at e = 1, was carried into the next step as a force, P / dt = 22 200 N (A8.10), and as a warm start. The
-   disc had left the floor's margin, so no solve of the next step took that force out, and it added P / m = 8.87 m/s
-   in 0.2 ms. The calculator's cross-check refused at 0.4518 s (15.07 against 24.82 m/s at e = 1.2); A8.6's check
-   did not, since it asked only whether the pair had touched the step before. The check now stands on the line of
-   the warm start, `ContactConstraint.warm`: a point that is fresh or separating (u₀ > 0) starts from none, and
-   `ContactConstraint.impulses` and `_carry` keep the impulses and forces of persisting rows alone. Warm started, the
-   disc now rises at 4.43088 m/s at 0.4516 s and 4.39749 m/s at 0.455 s, ±0.0039 m/s, the values without warm
-   starting to the last place (`tests/test_tier8_constraints.py`, the warm-started bounce). The first step of a
-   resting contact made by a fall now carries nothing into the next, as the first step of a run does. A first form of
-   the fix skipped every point with u₀ > 0; a resting point's u₀ is a few 1e-10 m/s of either sign, so a resting
-   stack lost its memory at about one point in six and sank, its top box 0.4995054 m after 1 s where the memory
-   holds 0.4999939 m. The bound is now the rate's declared range, and the stack stands at 0.0999970, 0.2999946 and
-   0.4999939 m after 1 s, as before the re-opening (`tests/test_tier8_constraints.py`, the resting stack). Left as it
-   was: a body whose persisting contact parts beyond the margin keeps one step of its carried force, about g dt,
-   2 mm/s at 0.2 ms for a resting body; no scene so far lifts a resting body off its support.
-
-2. A rolling body's ranges (2026-10-09, A8.8 and A8.23). A disc rolling down 30° was refused at 0.098 s, which blocked
-   Galileo's folio 116v and the brachistochrone on a bench. Two causes, each traced in *Why a rolling disc's ranges
-   grew*: the friction row's arm, p − x, carried the centre's range twice, and the part of the error its spread adds,
-   which lies along the direction the rows push, was kept as a box per axis. `declared._rim` takes a round body's arm
-   as −R n (A8.23, new), and `declared.geometric` keeps each held contact row's part as a vector, as it kept a joint's
-   (A8.8). The nominal rows are unchanged, so no midpoint moved. A rolling disc now holds its ranges for 5 s, the
-   speed's range 5e-7 m/s ([the race](preset:ROLLING_RACE), `tests/test_tier8_rolling.py`). The billiard presets'
-   rolling ranges fell with it: the cue ball's 1.42857 m/s carries ± 0.0056 m/s from 0.292 s to 0.4 s, where it grew to
-   ± 0.25 m/s, and the follow, stun and draw balls carry ± 0.11 m/s, where they grew to ± 0.53 m/s by 0.5 s. The
-   ranges stay A8.8's first-order estimates; the rim relation itself is exact geometry, given A7.5.
-3. A round body keeps its contact across a rounding gap (2026-10-09, A8.6, in Tier 7's narrow phase). The margin, the
-   slop of 1e-5 m, now reaches a disc's contact with a face, a corner or another disc, as it reached two polygons: a
-   gap within it is a point of negative depth. A ring set touching a 100 m ramp 45 m up it, 2.7e-15 m off the face by
-   rounding, was dropped at its sixth step and fell free (`tests/test_tier8_rolling.py`, the ring across a rounding
-   gap). The follow shot's numbers moved with it: the object ball resting on the cloth now begins in contact, and the
-   follow cue ball rolls at 0.453283 m/s where it read 0.452581.
 
 ## Left out, and departures from the spec
 

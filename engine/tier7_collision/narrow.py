@@ -110,16 +110,16 @@ def contact(first, second, margin=0.0):
 
     The outlines are a Round (a disc) or a Polygon (a box), in either order.
     Outlines apart on the values the step reached, whose ranges leave it open, give a
-    Manifold with no points and `touching` False. margin, in metres: two outlines apart by
+    Manifold with no points and `touching` False. margin, in metres: two polygons apart by
     no more than it still give their points, each gap a negative depth (Tier 8's contact
     that persists, A8.6); zero for Tier 7.
     """
     if isinstance(first, Round) and isinstance(second, Round):
-        return _discs(first, second, margin)
+        return _discs(first, second)
     if isinstance(first, Polygon) and isinstance(second, Round):
-        return _polygon_disc(first, second, margin)
+        return _polygon_disc(first, second)
     if isinstance(first, Round) and isinstance(second, Polygon):
-        found = _polygon_disc(second, first, margin)
+        found = _polygon_disc(second, first)
         return None if found is None else found.swapped()
     return _polygons(first, second, margin)
 
@@ -140,9 +140,8 @@ def _undecided_touch(separation):
     return [TOUCHING] if separation.upper > 0.0 else []
 
 
-def _discs(a, b, margin=0.0):
-    """Two discs touch when their centres are at most r_a + r_b apart; a pair in contact
-    the step before, at most r_a + r_b + margin (A8.6).
+def _discs(a, b):
+    """Two discs touch when their centres are at most r_a + r_b apart.
 
         n = (c_b - c_a) / |c_b - c_a|
 
@@ -151,7 +150,7 @@ def _discs(a, b, margin=0.0):
     gap = b.centre - a.centre
     distance = length(gap)
     separation = distance - (a.radius + b.radius)
-    if separation.value > margin:  # A7.3: apart on the values reached (A8.6: by the margin)
+    if separation.value > 0.0:  # A7.3: apart on the values reached
         return _apart(separation, ("centres",))
     if distance.lower <= 0.0:  # A7.3
         raise IndeterminateError(
@@ -159,14 +158,13 @@ def _discs(a, b, margin=0.0):
         )
     normal = (1.0 / distance) * gap
     position = 0.5 * (a.centre + a.radius * normal + b.centre - b.radius * normal)
-    point = ContactPoint(position, _depth(separation), None, feature=("centres",))
+    point = ContactPoint(position, abs(separation), None, feature=("centres",))
     return Manifold(normal, [point], separation, ("centres",), True, _undecided_touch(separation))
 
 
-def _polygon_disc(polygon, disc, margin=0.0):
+def _polygon_disc(polygon, disc):
     """A polygon (body 0) and a disc (body 1): the face the centre lies farthest beyond
-    decides (A7.3); a pair in contact the step before touches across a gap up to the margin
-    (A8.6).
+    decides (A7.3).
 
         s_i = n_i . (c - v_i)
 
@@ -178,14 +176,14 @@ def _polygon_disc(polygon, disc, margin=0.0):
     i = max(range(len(beyond)), key=lambda k: beyond[k].value)
     s = beyond[i]
     v1, v2, n = polygon.face(i)
-    if s.value > r.value + margin:  # A7.3: beyond a face's line by more than the radius (A8.6)
+    if s.value > r.value:  # A7.3: beyond a face's line by more than the radius
         return _apart(s - r, ("face", 0))
     normal_from, feature = ("face", 0), ("face", i)
     corner = _nearer_corner(v1, v2, c) if s.value >= 0.0 else None  # the centre outside
     if corner is not None:
         gap = c - corner
         distance = length(gap)
-        if distance.value > r.value + margin:  # A7.3: the corner farther than the radius (A8.6)
+        if distance.value > r.value:  # A7.3: the corner farther than the radius
             return _apart(distance - r, ("corner", 0))
         if distance.lower <= 0.0:  # A7.3
             raise IndeterminateError(
@@ -196,14 +194,8 @@ def _polygon_disc(polygon, disc, margin=0.0):
         feature = ("corner", i if corner is v1 else (i + 1) % len(polygon.corners))
     separation = s - r
     position = c - (r + 0.5 * separation) * n
-    point = ContactPoint(position, _depth(separation), 1, feature=feature)
+    point = ContactPoint(position, abs(separation), 1, feature=feature)
     return Manifold(n, [point], separation, normal_from, True, _undecided_touch(separation))
-
-
-def _depth(separation):
-    """A point's depth: |s| where the outlines overlap; a gap within the margin, -s, a negative
-    depth (A8.6)."""
-    return abs(separation) if separation.value <= 0.0 else -separation
 
 
 def _nearer_corner(v1, v2, c):

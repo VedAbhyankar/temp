@@ -35,9 +35,9 @@ A flat scene with no pull, stepped every 0.1 ms, collisions elastic. The pairs r
 
 At t = 0. The system's momentum is 10 kg m/s, the sum of 2, 4, 0 and 4. Its kinetic energy is 21 J: 2 J, 5 J, 6 J and 8 J for the four pairs.
 
-At t = 0.21 s. The equal and boat pairs have met. Equal A stands at −0.0998 m with 0 ± 8.3 × 10⁻¹⁶ m/s, and Equal B moves at 2 m/s. Boat A moves at 1 m/s and Boat B at 3 m/s: from the boat, as on the shore, the striker stops and the other takes its speed. The inverse and heavy-at-rest pairs are still closing, 0.06 m and 0.06 m short of touching.
+At t = 0.21 s. The equal and boat pairs have met. Equal A stands at −0.0998 m with 0 ± 2.6 × 10⁻¹² m/s, and Equal B moves at 2 m/s. Boat A moves at 1 m/s and Boat B at 3 m/s: from the boat, as on the shore, the striker stops and the other takes its speed. The inverse and heavy-at-rest pairs are still closing, 0.06 m and 0.06 m short of touching.
 
-At t = 0.5 s. Every pair has met once. Inverse A moves at −3 ± 2.5 × 10⁻¹⁵ m/s and Inverse B at 1 ± 8.2 × 10⁻¹⁶ m/s: each has its own speed back, reversed. Heavy at rest A comes back at −2 m/s, and B leaves at 2 m/s. The momentum reads 10 ± 1.5 × 10⁻¹⁴ kg m/s and the energy 21 ± 2.8 × 10⁻¹⁴ J, as at the start. Each pair parts at the speed it met with: 2, 2, 4 and 4 m/s.
+At t = 0.5 s. Every pair has met once. Inverse A moves at −3 ± 1.2 × 10⁻¹¹ m/s and Inverse B at 1 ± 4 × 10⁻¹² m/s: each has its own speed back, reversed. Heavy at rest A comes back at −2 m/s, and B leaves at 2 m/s. The momentum reads 10 ± 4.4 × 10⁻¹¹ kg m/s and the energy 21 ± 8.3 × 10⁻¹¹ J, as at the start. Each pair parts at the speed it met with: 2, 2, 4 and 4 m/s.
 
 ### The evidence
 
