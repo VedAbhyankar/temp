@@ -44,23 +44,21 @@ ran out before the items marked unverified (the index, *The data*).
 | Id | Figure, as the source gives it | Source | Uncertainty stated | Verified | Used by |
 |---|---|---|---|---|---|
 | D11c.1 | The eclipse of Io expected on 9 November 1676 would come ten minutes late, and did; light takes about 22 minutes to cross the diameter of the Earth's orbit | O. Rømer, announced to the Académie in September and 21 November 1676; "Démonstration touchant le mouvement de la lumière", *Journal des sçavans*, December 1676 | none | the prediction, its confirmation, the 22 minutes and the Journal's printing, from search summaries; the article's day and pages from memory | ROMERS_IO |
-| D11c.2 | A toothed wheel of 720 teeth chopping a beam sent 8633 m from Suresnes to Montmartre and back: 315 300 km/s, as summaries convert it | H. Fizeau, "Sur une expérience relative à la vitesse de propagation de la lumière", *C. R. Acad. Sci.* 29, 90–92 (1849) | none | the wheel, the distance, the printing and the converted figure, from search summaries; Fizeau's own figure (in leagues) and the rate of the first eclipse to read | FIZEAUS_WHEEL |
+| D11c.2 | A toothed wheel of 720 teeth chopping a beam sent 8633 m from Suresnes to Montmartre and back: 315 300 km/s, as summaries convert it | H. Fizeau, "Sur une expérience relative à la vitesse de propagation de la lumière", *C. R. Acad. Sci.* 29, 90–92 (1849) | none | the wheel, the distance, the printing and the converted figure, from search summaries; Fizeau's own figure (in leagues) and the rate of the first eclipse **to read** | FIZEAUS_WHEEL |
 | D11c.3 | 298 000 km/s, accurate to about 500 km/s, by a rotating mirror | L. Foucault, *C. R. Acad. Sci.* 55, 501–503 and 792–796 (1862) | ± 500 km/s (its kind, a standard uncertainty or a limit, to read) | the figure, its uncertainty and the pages, from search summaries | the lesson's table |
 | D11c.4 | Weber and Kohlrausch's ratio of units, 310 740 000 m/s (D11b.5) | as D11b.5 | as D11b.5 | as D11b.5 | the lesson's table |
 | D11c.5 | Maxwell set the velocity of transverse undulations from Weber and Kohlrausch, 310 740 000 m/s, beside Fizeau's 314 858 000 and Foucault's 298 000 000 m/s, and wrote that they agree so exactly that light must be the same medium's undulations | J. C. Maxwell, "A dynamical theory of the electromagnetic field", *Phil. Trans. R. Soc.* 155, 459–512 (1865), Part VI | none | the three figures and the inference, from search summaries (M. Longair's commentary, *Phil. Trans. R. Soc. A* 373, 20140473 (2015)) | the lesson |
-| D11c.6 | Electric waves in air, their length measured from the sparks of a detector moved through a hall and their frequency calculated from the oscillator's capacitance and inductance: a speed comparable to light's (about 2.8 × 10⁸ m/s, as one secondary summary gives it); along wires, about 1.6 times slower, a conflict with Maxwell's theory; repeated in a larger hall by É. Sarasin and L. de la Rive (1890–91), the two speeds equal, the conflict traced to reflections in Hertz's room | H. Hertz, "Über die Ausbreitungsgeschwindigkeit der electrodynamischen Wirkungen", *Sitzungsber. Preuss. Akad. Wiss.*, 10 February 1888, pp. 197–210; J. Z. Buchwald, C.-P. Yeang, N. Stemeroff, J. Barton and Q. Harrington, "What Heinrich Hertz discovered about electric waves in 1887–1888", *Arch. Hist. Exact Sci.* 75, 125–171 (2021) | to read | the papers and the story, from search summaries; the figures 2.8 × 10⁸ m/s and 1.6 unverified in a primary source | HERTZS_STANDING_WAVES |
-| D11c.7 | c = 299 792 458 m/s exactly, by the definition of the metre of 1983; the last measurement before it, 299 792 456.2 ± 1.1 m/s | the 17th CGPM (1983); K. M. Evenson et al., *Phys. Rev. Lett.* 29, 1346 (1972) | ± 1.1 m/s | unverified (from memory) | the lesson's table |
+| D11c.6 | Electric waves in air, their length measured from the sparks of a detector moved through a hall and their frequency calculated from the oscillator's capacitance and inductance: a speed comparable to light's (about 2.8 × 10⁸ m/s, as one secondary summary gives it); along wires, about 1.6 times slower, a conflict with Maxwell's theory; repeated in a larger hall by É. Sarasin and L. de la Rive (1890–91), the two speeds equal, the conflict traced to reflections in Hertz's room | H. Hertz, "Über die Ausbreitungsgeschwindigkeit der electrodynamischen Wirkungen", *Sitzungsber. Preuss. Akad. Wiss.*, 10 February 1888, pp. 197–210; J. Z. Buchwald, C.-P. Yeang, N. Stemeroff, J. Barton and Q. Harrington, "What Heinrich Hertz discovered about electric waves in 1887–1888", *Arch. Hist. Exact Sci.* 75, 125–171 (2021) | to read | the papers and the story, from search summaries; the figures 2.8 × 10⁸ m/s and 1.6 **unverified** in a primary source | HERTZS_STANDING_WAVES |
+| D11c.7 | c = 299 792 458 m/s exactly, by the definition of the metre of 1983; the last measurement before it, 299 792 456.2 ± 1.1 m/s | the 17th CGPM (1983); K. M. Evenson et al., *Phys. Rev. Lett.* 29, 1346 (1972) | ± 1.1 m/s | **unverified** (from memory) | the lesson's table |
 | D11c.8 | The speed of gravity at least 7 × 10⁶ times light's, from the Moon's motion, if gravity were carried by a stream of finite speed | P.-S. Laplace, *Traité de mécanique céleste*, Vol. IV (1805), Book X, ch. VII | the bound | the bound, the volume, book and chapter, from search summaries (S. Carlip, "Aberration and the speed of gravity", *Phys. Lett. A* 267, 81 (2000), arXiv gr-qc/9909087) | LAPLACES_DELAYED_PULL |
 | D11c.9 | GW170817 and GRB 170817A arrived 1.74 ± 0.05 s apart; the speed of gravitational waves equals c within −3 × 10⁻¹⁵ and +7 × 10⁻¹⁶ of it | B. P. Abbott et al. (LIGO, Virgo, Fermi GBM, INTEGRAL), "Gravitational waves and gamma-rays from a binary neutron star merger: GW170817 and GRB 170817A", *Astrophys. J. Lett.* 848, L13 (2017) | as given | the delay, its uncertainty and the bound, from search summaries | the look-back |
-| D11c.10 | The speed of sound in mild steel: shear waves 3235 m/s; compression waves 5890 to 5960 m/s, depending on the table | engineering tables compiled from the *American Institute of Physics Handbook* and others | none printed | the shear figure, and the disagreement between tables, from a search summary; unverified in a primary table (Kaye and Laby to read) | PUSH_A_LONG_ROD's real-material note |
-| D11c.11 | The aberration of starlight, about 20″, explained by the Earth's speed over light's | J. Bradley, *Phil. Trans. R. Soc.* 35, 637 (1729) | to read | unverified (from memory) | the look-back: the analogy Laplace used |
-| D11c.12 | The pressure of light on a mirror, measured | P. Lebedew, *Ann. Phys.* 6, 433 (1901); E. F. Nichols and G. F. Hull, *Phys. Rev.* 13, 307 (1901) | to read | unverified (from memory) | the lesson: the field's momentum measured |
+| D11c.10 | The speed of sound in mild steel: shear waves 3235 m/s; compression waves 5890 to 5960 m/s, depending on the table | engineering tables compiled from the *American Institute of Physics Handbook* and others | none printed | the shear figure, and the disagreement between tables, from a search summary; **unverified** in a primary table (Kaye and Laby to read) | PUSH_A_LONG_ROD's real-material note |
+| D11c.11 | The aberration of starlight, about 20″, explained by the Earth's speed over light's | J. Bradley, *Phil. Trans. R. Soc.* 35, 637 (1729) | to read | **unverified** (from memory) | the look-back: the analogy Laplace used |
+| D11c.12 | The pressure of light on a mirror, measured | P. Lebedew, *Ann. Phys.* 6, 433 (1901); E. F. Nichols and G. F. Hull, *Phys. Rev.* 13, 307 (1901) | to read | **unverified** (from memory) | the lesson: the field's momentum measured |
 
 ### What each model predicts beside the data
 
-#### The speed of light
-
-Maxwell's theory predicts 1/√(μ₀ ε₀), exactly c since the SI defines ε₀ through it; in air,
+**The speed of light.** Maxwell's theory predicts 1/√(μ₀ ε₀), exactly c since the SI defines ε₀ through it; in air,
 c/n with n = 1.000293 for yellow light (Edlén's formula for standard air, to source in 11d's register),
 299 704.6 km/s.
 
@@ -78,27 +76,21 @@ readings, labelled so; half a unit of the last printed digit is used for none of
 inference in 1865 rested on the first rows: three figures from two kinds of experiment, light's and the
 bench's, within 5% of one another (D11c.5).
 
-#### Gravitation's speed
-
-Newton's instantaneous pull (Tier 5, A5.1) predicts that a gravitational signal from a
+**Gravitation's speed.** Newton's instantaneous pull (Tier 5, A5.1) predicts that a gravitational signal from a
 source 40 Mpc away (the distance of GW170817's galaxy, to read) arrives with no delay at all, about 1.3 × 10⁸ years
 before the gamma rays that left with it. The two arrived 1.74 ± 0.05 s apart (D11c.9): the speed of gravity equals c
 within a few parts in 10¹⁵. Laplace's model of a finite-speed pull needed at least 7 × 10⁶ c to keep the Moon's orbit
 as observed (D11c.8). General relativity predicts c exactly, with the aberration Laplace feared cancelled by the
 field's velocity-dependent terms (below).
 
-#### Hertz's two speeds
-
-Maxwell's theory predicts the same speed for waves in air and along a wire in air; Hertz's
+**Hertz's two speeds.** Maxwell's theory predicts the same speed for waves in air and along a wire in air; Hertz's
 room gave 1.6 times slower along the wire, Sarasin and de la Rive's larger hall gave equal speeds, and Buchwald and his
 colleagues' replication (2021) traces the difference. The preset shows the method: standing waves against a
 conducting wall, nodes λ/2 apart, c = 2 × (node spacing) × f, and what a wall's reflection does to a small room.
 
 ## The physics, and why each law must be so
 
-### The displacement current is forced by charge conservation
-
-The divergence of a curl is zero. So Ampère's law,
+**The displacement current is forced by charge conservation.** The divergence of a curl is zero. So Ampère's law,
 curl B = μ₀ J, demands div J = 0 everywhere and always: charge could never pile up, and a capacitor could never charge.
 Charge conservation says ∂ρ/∂t + div J = 0, and Gauss's law says ρ = ε₀ div E. Together they make J + ε₀ ∂E/∂t
 divergence-free, and
@@ -108,17 +100,13 @@ divergence-free, and
 is the one law consistent with both (Maxwell, 1865). 11b's capacitor paradox resolves: between the plates the
 current is ε₀ ∂E/∂t, and ∮ B · dl round the wire gives one answer whatever surface it bounds.
 
-### Each field's change makes the other, and the pair travels at c
-
-In empty space, Faraday: curl E = −∂B/∂t;
+**Each field's change makes the other, and the pair travels at c.** In empty space, Faraday: curl E = −∂B/∂t;
 Ampère–Maxwell: curl B = μ₀ ε₀ ∂E/∂t. Take the curl of the first and use the second:
 curl curl E = −μ₀ ε₀ ∂²E/∂t², and with div E = 0, ∂²E/∂t² = (1/μ₀ ε₀) ∇²E. A wave, at 1/√(μ₀ ε₀) = 299 792 458 m/s,
 from two constants measured on a bench with capacitors and coils: Weber and Kohlrausch's ratio of units, now
 explained. Light is this wave (Maxwell, 1865); Hertz made it with sparks (1888).
 
-### The field at a place is the source's past
-
-If the field's news travels at c, the field here and now depends on the
+**The field at a place is the source's past.** If the field's news travels at c, the field here and now depends on the
 source where it was when the news left: at the retarded time t_r, the root of c (t − t_r) = |x − r(t_r)|. For a
 source slower than light the root is unique, since g(t_r) = c (t − t_r) − |x − r(t_r)| falls strictly as t_r grows
 (its slope is −c plus at most |v| < c). The potentials are the retarded integrals of charge and current (Lorenz
@@ -130,9 +118,7 @@ evaluated at t_r, with n the unit vector from the retarded place, R the distance
 κ counts the charge's own motion during the light's flight. The first term falls as 1/R²: Coulomb's field, squashed
 for a fast source. The second falls as 1/R and is proportional to the acceleration: radiation.
 
-### A uniformly moving charge's field points to where it is now
-
-For constant velocity the first term, written in the
+**A uniformly moving charge's field points to where it is now.** For constant velocity the first term, written in the
 charge's present place, is Heaviside's field (1888–89):
 
     E = (q/4π ε₀) (1 − β²) R_p/(R_p³ (1 − β² sin² ψ)^(3/2)),
@@ -143,9 +129,7 @@ lies between (1 − β²) and γ times Coulomb's, so the instantaneous field err
 the side and β² along the motion: within β²/(1 − β²), a proven bound (A11.48). This cancellation is the key to
 gravitation's case below.
 
-### Why radiation falls as 1/R (J. J. Thomson's kink)
-
-A charge moving steadily and then stopped within a short time
+**Why radiation falls as 1/R (J. J. Thomson's kink).** A charge moving steadily and then stopped within a short time
 τ: outside the sphere that light has reached since it stopped, the field lines still point to where the charge would
 be had it gone on; inside, to where it is. The lines join across a shell of thickness c τ running outward at c, and
 the kink in them is a field across the line of sight whose size, from the geometry alone, grows in proportion to R
@@ -154,9 +138,7 @@ the same at every R: the energy leaves for good. Summed over directions, Larmor'
 dipole p₀ cos ωt, ⟨P⟩ = p₀² ω⁴/(12π ε₀ c³), strongest across the dipole and zero along it (sin² θ). The ω⁴ is why the
 sky is blue: air's molecules, driven by sunlight, radiate (700/450)⁴ = 5.855 times more at 450 nm than at 700 nm.
 
-### Energy and momentum in the field
-
-Dot Faraday's law with B/μ₀ and Ampère–Maxwell's with E, subtract, and use
+**Energy and momentum in the field.** Dot Faraday's law with B/μ₀ and Ampère–Maxwell's with E, subtract, and use
 div(E × B) = B · curl E − E · curl B:
 
     ∂u/∂t + div S = −J · E,  u = ½ (ε₀ E² + B²/μ₀),  S = E × B/μ₀:
@@ -165,9 +147,7 @@ the field's energy changes by what flows out through its surface and what it giv
 the same way the field holds momentum, g = ε₀ E × B = S/c² per unit volume, and the force on charges is balanced by
 the change of the field's momentum and the stress across a surface. Light pushes a mirror (D11c.12).
 
-### The third law between moving charges, settled
-
-11a found the magnetic forces between two moving charges unequal
+**The third law between moving charges, settled.** 11a found the magnetic forces between two moving charges unequal
 (A11.13). With the exact fields of 11c the account closes. Let q₁ = q₂ = 1 μC move at β = 0.5 at right angles, driven
 at constant velocity (Tier 8's driven bodies): q₂ at the origin moving along y, q₁ at (−1 m, 0) moving along x,
 toward q₂. Heaviside's field gives, with F₀ = k q²/d² = 8.98755 mN:
@@ -186,30 +166,22 @@ closed form, the integrand falling as |x|⁻⁴; and two small balls round the c
 singular field's average over each ball's directions being finite (THIRD_LAW_FAILS_AND_THE_FIELD_PAYS; Feynman,
 *Lectures* Vol. II, ch. 26 and 27).
 
-### Radiation reaction is left out, with its size
-
-An accelerated charge radiates energy that its own field should take
+**Radiation reaction is left out, with its size.** An accelerated charge radiates energy that its own field should take
 from it. The engine shows the radiated energy in the ledger as "radiated" and does not take it from the charge
 (A11.46); the fraction it would lose per radian of its motion is τ₀ ω, τ₀ = 2 k q²/(3 m c³) = 6.2664 × 10⁻²⁴ s for an
 electron, 1.10 × 10⁻¹² for an electron circling in 1 T.
 
-### In two dimensions a flash never ends
-
-A two-axis grid holds fields constant along z, so each charge on it is a line
+**In two dimensions a flash never ends.** A two-axis grid holds fields constant along z, so each charge on it is a line
 of charge, its field falling as 1/r, its radiation as 1/√r. The wave equation's response to a flash in two
 dimensions is proportional to H(t − r/c)/√(t² − r²/c²): nonzero at every time after the front arrives, a fading
 wake. Huygens's principle, a sharp front with nothing behind it, holds in three dimensions and fails in two
 (FLASH_IN_FLATLAND).
 
-### Maxwell's equations fail under Galileo
-
-A plane wave E_y = E₀ f(x − c t), B_z = E₀ f(x − c t)/c, carried to a
+**Maxwell's equations fail under Galileo.** A plane wave E_y = E₀ f(x − c t), B_z = E₀ f(x − c t)/c, carried to a
 frame moving at v along x by Galileo's rules (x′ = x − v t, t′ = t, E′ = E + v × B, B′ = B), satisfies Faraday's law
 and fails Ampère–Maxwell's by (c² − (c − v)²) ∂B′/∂x′: 0.75 c² ∂B′/∂x′ at v = c/2. 13b's trigger.
 
-### What breaks without each law
-
-No displacement current: Ampère's law fixes B by the currents at every instant, an
+**What breaks without each law.** No displacement current: Ampère's law fixes B by the currents at every instant, an
 elliptic equation with no time in it, and nothing travels: 11b's quasi-static world returns (WITHOUT_DISPLACEMENT_CURRENT).
 Faraday's law off: E grows steadily under the curl of a fixed B and no wave forms. Light slowed to 10 m/s: the delay
 seen at human scale (SLOW_LIGHT_UNIVERSE).
@@ -233,9 +205,7 @@ sources' shortest time scale and the ratio, flagged past the scene's tolerance w
 | Induction (11b) | −∂A/∂t of the present currents (A11.26) | c | the retarded potentials | ℓ/(c T) | its leading term; the rest estimated | WIGGLE_AND_WAIT |
 | A circuit as one current (11b) | the ring's current the same all round at once | c along the wire | the grid's antenna | ℓ ω/c | a radiation resistance of 20 π² (C/λ)⁴ Ω for a small loop of circumference C: 2.4 × 10⁻³⁰ Ω for the trigger's ring at 10 Hz | — |
 
-### Contact at the speed of sound
-
-Tier 7's impulse moves every point of a rigid body at once. A real body is a lattice
+**Contact at the speed of sound.** Tier 7's impulse moves every point of a rigid body at once. A real body is a lattice
 whose push travels as a compression wave, and Tier 9's chain is the engine's model of it: masses m at spacing a joined
 by springs k carry long waves at a √(k/m). Push one end of a chain of length L with a sudden velocity Δv: the push
 reaches the far end after L/c_s, and until then the near end has moved Δv t while the far end has not; the rigid body
@@ -248,9 +218,7 @@ pulse, and what leaves depends on the contact's force law (NEWTONS_CRADLE_AS_A_C
 springs: linear springs scatter the pulse into several balls; Hertz's contact law, F ∝ δ^(3/2) (1882, to source),
 keeps it nearly whole).
 
-### Gravity at the speed of light
-
-Laplace (1805) asked what a pull of finite speed would do to an orbit (D11c.8). In
+**Gravity at the speed of light.** Laplace (1805) asked what a pull of finite speed would do to an orbit (D11c.8). In
 his model gravity is a stream flowing toward the Sun; a planet moving at v meets it at an angle v/c_g, as a runner meets
 rain, and feels a part (v/c_g) F of the pull against its motion. The orbit shrinks and its mean motion grows: a secular
 acceleration. Comparing it with the Moon's observed secular acceleration bounded c_g above 7 × 10⁶ c. Set c_g = c: the
@@ -273,18 +241,14 @@ orbit (4π v/c_g); a pull toward the retarded place carried forward by the retar
 field, circular to first order with a drift the run measures at second order. The scene borrows 11c's retarded-time
 machinery for a field that keeps A5.1 by default, and is flagged in every reading as a "what if" (A11.51).
 
-### What stays
-
-Every earlier preset keeps its numbers. The readings' propagation table shows, for a ball bouncing in
+**What stays.** Every earlier preset keeps its numbers. The readings' propagation table shows, for a ball bouncing in
 the Earth's pull, a light-crossing time of 3.3 × 10⁻⁷ s across a 100 m scene against a flight of seconds; for a stack
 of steel boxes, a sound-crossing time of tens of microseconds against a step of 1 ms; each ratio far below the
 tolerance, each model inside its domain, and the domain said.
 
 ## The mathematics
 
-### The Yee grid
-
-In one axis: E_y at whole nodes i, B_z at half nodes i + ½; E at whole steps, B at half steps. In two
+**The Yee grid.** In one axis: E_y at whole nodes i, B_z at half nodes i + ½; E at whole steps, B at half steps. In two
 axes, the polarization that charges in the plane couple to: E_x at (i + ½, j), E_y at (i, j + ½), B_z at (i + ½, j + ½).
 Faraday's half-step: B_z ← B_z − (dt/ds)(ΔE_y − ΔE_x) on each cell's edges. Ampère–Maxwell's half-step:
 E ← E + c² (dt/ds) (curl B)_discrete − (dt/ε₀) J. The other polarization (E_z, B_x, B_y) is stepped the same way and
@@ -292,9 +256,7 @@ used for Brewster's angle at 11d. On the staggered grid the discrete divergence 
 zero (each B_z enters the divergence at a node twice with opposite signs), so with charge-conserving deposition
 div E − ρ/ε₀ stays at its starting value exactly in exact arithmetic (A11.40).
 
-### Stability and the exact dispersion of each plane wave
-
-A plane wave e^(i(k · x − ω t)) on the grid obeys
+**Stability and the exact dispersion of each plane wave.** A plane wave e^(i(k · x − ω t)) on the grid obeys
 
     (sin(ω dt/2)/(c dt))² = Σ_i (sin(k_i ds/2)/ds)²,
 
@@ -311,9 +273,7 @@ k requires the Courant number S = c dt/ds ≤ 1/√d (A11.36). The phase speed's
 In one axis at S = 1 the relation reads ω = c k for every k: the scheme is exact on its nodes, the discrete d'Alembert
 solution (the "magic time step", as at Tier 9's string; A11.37).
 
-### What the dispersion relation proves, and what it does not
-
-For a single plane wave on an unbounded (or periodic)
+**What the dispersion relation proves, and what it does not.** For a single plane wave on an unbounded (or periodic)
 uniform grid, the relation gives the grid's phase error exactly, a proven fact about the scheme. For a field that is a
 sum of such waves with a known spectrum (a Gaussian pulse in vacuum, its spectrum's tail below a stated level), a
 bound on the field's error at time t follows by summing each mode's |e^(i(ω_grid − ω) t) − 1| over the spectrum plus
@@ -325,52 +285,40 @@ the gap scaled by 4/3 (Richardson for a second-order scheme); where the scene al
 that the observed order is near 2, and the estimate is flagged when it is not. Beside it the panel reads the exact
 phase error of the scene's dominant wavenumber.
 
-### The discrete energy
-
-In vacuum without sources the Yee scheme keeps W = ½ Σ (ε₀ |Eⁿ|² + B^(n−½) · B^(n+½)/μ₀) ds^d
+**The discrete energy.** In vacuum without sources the Yee scheme keeps W = ½ Σ (ε₀ |Eⁿ|² + B^(n−½) · B^(n+½)/μ₀) ds^d
 exactly. For S < 1/√d, W is positive and equivalent to the plain energy, (1 − S√d) E_plain ≤ W ≤ (1 + S√d) E_plain
 (the factors derived in the notes before commit 4, from the bound on the discrete curl's norm, 2√d/ds).
 
-The grid's rounding, bounded by its energy (decision D11). The grid holds plain floats in lists. Each half-step
+**The grid's rounding, bounded by its energy** (decision D11). The grid holds plain floats in lists. Each half-step
 adds rounding at most a few units of the last place times the largest field values, computed each step; the update
 is a linear map that does not increase W, so an error injected at one step is carried without growth; the
 accumulated rounding error in W's norm is at most the sum of the steps' injections, and turns into a bound on every
 component through the equivalence above. One proven radius for the whole grid, added to every value read as a
 Quantity (A11.39).
 
-### Charge-conserving deposition
-
-A charge moving from one place to another within a step deposits the current whose
+**Charge-conserving deposition.** A charge moving from one place to another within a step deposits the current whose
 discrete divergence is exactly minus the change of the grid's charge density: J. Villasenor and O. Buneman, *Comput.
 Phys. Commun.* 69, 306 (1992), for linear weights in two axes; T. Zh. Esirkepov, *Comput. Phys. Commun.* 135, 144
 (2001), for any shape. The grid's field is interpolated to the charge with the same weights.
 
-### The absorbing boundary
-
-A perfectly matched layer in its convolutional form (J. A. Roden and S. D. Gedney,
+**The absorbing boundary.** A perfectly matched layer in its convolutional form (J. A. Roden and S. D. Gedney,
 *Microw. Opt. Technol. Lett.* 27, 334 (2000); after J.-P. Berenger, *J. Comput. Phys.* 114, 185 (1994)): a layer of
 cells whose coordinate is stretched into the complex plane, graded so that a wave entering is absorbed with little
 reflection. Its reflection is measured by sending a test pulse into it and reading the energy that returns, declared
 as the boundary's (A11.41).
 
-### The retarded time and the recorded trajectory
-
-Each charge's trajectory is recorded step by step; between two
+**The retarded time and the recorded trajectory.** Each charge's trajectory is recorded step by step; between two
 steps the place is the integrator's own polynomial (Boris's straight segment at the half-step velocity), so the
 retarded time is the root of the run's own path. g(t_r) falls strictly, so a bracket of recorded steps holds one root,
 and bisection on it with ranges proves its range (A11.43). For a charge whose recorded history is shorter than the
 light time (the scene's start), the field is that of the charge resting at its first place for all earlier time,
 and the reading says so.
 
-### Fields of a point charge
-
-Liénard–Wiechert's E and B at t_r; Heaviside's field for uniform motion; the dipole's
+**Fields of a point charge.** Liénard–Wiechert's E and B at t_r; Heaviside's field for uniform motion; the dipole's
 fields for an oscillating pair; Larmor's power; ⟨S⟩ = μ₀ p₀² ω⁴ sin² θ/(32 π² c R²) at distance R in the far zone,
 which begins beyond about λ/(2π).
 
-### Field momentum enclosed
-
-For two charges driven at constant velocities, the interaction momentum
+**Field momentum enclosed.** For two charges driven at constant velocities, the interaction momentum
 ε₀ ∫ (E₁ × B₂ + E₂ × B₁) dV over all space is enclosed by: boxes with ranges over a ball of radius R_out; the tail
 beyond R_out, where the integrand is at most C/|x|⁴, bounded by 4π C/R_out; and balls of radius ε round each charge,
 bounded by the other charge's field's largest size there times k q times 4π ε (the details in the notes before commit
@@ -416,9 +364,7 @@ look-back (E2).
 | `galilean.py` | `galilean_fields`, `ampere_maxwell_residual` | 13b's trigger (commit 15) |
 | `assumptions.py` | A11.33 to A11.48 | commit 16 |
 
-### Excluded, though tempting
-
-three-axis grids beyond tests (a 100³ grid has 25 times the cells of a 200² one and
+**Excluded, though tempting:** three-axis grids beyond tests (a 100³ grid has 25 times the cells of a 200² one and
 twice the components, about a second a step in floats); matter on the grid (11d); radiation reaction (A11.46, its
 bound shown); dispersive media; relativistic charges and the relativistic Boris step (13b; 11c flags a charge past
 the Newtonian bound); the Darwin Lagrangian of slow charges (the retarded formulation covers its domain); general
@@ -438,19 +384,19 @@ relativity and gravitational waves (beyond Tier 13).
 
 ## Older models kept as limits
 
-- Coulomb's and Biot–Savart's instantaneous fields (11a): within β²/(1 − β²) of the retarded field for a source in
+- **Coulomb's and Biot–Savart's instantaneous fields** (11a): within β²/(1 − β²) of the retarded field for a source in
   uniform motion, proven; the acceleration's share, of relative size a r/c², estimated. The instantaneous formulation
   adds the bound to its ranges each step (the overview's `model_bound` mechanism), so beside RADIO_ANTENNA_RADIATES its
   range grows past the field itself beyond r ≈ λ/(2π), where radiation dominates: the instantaneous model fails, shown
   as a range wider than the value. In WIGGLE_AND_WAIT the switch has no time scale, and the model is flagged outside
   its domain from the first step.
-- The quasi-static ring (11b): the same bound's leading term is its ratio ℓ/(c T).
-- The lumped circuit: one current round a ring, with a radiation resistance of 20 π² (C/λ)⁴ Ω declared.
-- Tier 5's gravitation: A5.1 kept, the post-Newtonian estimate (v/c)² shown and labelled.
-- Rigid contacts and joints: the chain's bound Δv L/c_s.
-- The one-axis grid is the continuum's limit as ds → 0 at S = 1 in vacuum, exactly; the two-axis grid's, with its
+- **The quasi-static ring** (11b): the same bound's leading term is its ratio ℓ/(c T).
+- **The lumped circuit**: one current round a ring, with a radiation resistance of 20 π² (C/λ)⁴ Ω declared.
+- **Tier 5's gravitation**: A5.1 kept, the post-Newtonian estimate (v/c)² shown and labelled.
+- **Rigid contacts and joints**: the chain's bound Δv L/c_s.
+- **The one-axis grid** is the continuum's limit as ds → 0 at S = 1 in vacuum, exactly; the two-axis grid's, with its
   estimated truncation.
-- A line charge on the two-axis grid stands for a point charge only qualitatively; the two pictures are labelled,
+- **A line charge on the two-axis grid** stands for a point charge only qualitatively; the two pictures are labelled,
   and the retarded formulation holds the point charge.
 
 ## Assumptions to register
@@ -501,29 +447,23 @@ Simulation:
 | `set_gauge("coulomb" or "lorenz")` | the potential layers' gauge | |
 | `set_refinement_check(on)` | Run menu: a half-cell, half-step run beside the grid's, its estimate shown | A11.38 |
 
-### Readings
-
-`readings.field_layers` gains u, S, ρ, J and the Gauss residual; `readings.grid(scene)`: the Courant
+**Readings.** `readings.field_layers` gains u, S, ρ, J and the Gauss residual; `readings.grid(scene)`: the Courant
 number, the cells a wavelength, the dominant wavenumber's phase error, the refinement estimate, the rounding radius,
 the boundary's measured reflection; `readings.radiation(scene)`: power through a circle, the pattern, the radiated
 energy so far; `readings.propagation(scene)`: the look-back's table for the scene; the energy and momentum ledgers with
 the field's rows.
 
-### Views
-
-The layers of the index, each toggled; the split view, E beside B on one clock, or the instantaneous
+**Views.** The layers of the index, each toggled; the split view, E beside B on one clock, or the instantaneous
 formulation beside the retarded one; the light cone of a chosen event drawn as a faint circle of radius c (t − t₀),
 "the horizon of influence", so the user sees the far charge stir when the circle reaches it; field lines bent across
-Thomson's kink; probes' graphs; the Poynting vector's streamlines. Disturbing a field: paint a bump of B_z; press
+Thomson's kink; probes' graphs; the Poynting vector's streamlines. **Disturbing a field:** paint a bump of B_z; press
 "Ampère–Maxwell" and a ring of E appears round it (the curl about to be applied drawn first, as its own layer); press
 "Faraday" and a ring of B forms outside the first; run, and the rings spread at c. Drag a charge and the ripple leaves
 it at c. Dark text on white.
 
 ## Presets
 
-### The regime of each scene
-
-11c's charges are driven (Tier 8's driven bodies) wherever a scene's claim is about the
+**The regime of each scene.** 11c's charges are driven (Tier 8's driven bodies) wherever a scene's claim is about the
 fields: the antenna, the kink, the third law's account, Heaviside's field. Their motion is then the scene's choice,
 the Coulomb push between them cannot change it, and the drivers' work and momentum are booked (A11.53). The test
 charge of WIGGLE_AND_WAIT is held at rest and its force read. Free charges appear on the grid alone, where a scene
@@ -560,35 +500,33 @@ states its charges' Coulomb energy against their kinetic energy, as 11a's preset
 
 ## The lesson: a chapter of the book
 
-### Chapter: Fields that move
+**Chapter: Fields that move.** Figures drawn from runs into `docs/guide/assets/tier11c/`.
 
-Figures drawn from runs into `docs/guide/assets/tier11c/`.
-
-1. When does the far charge feel it? The trigger; 11b's answer, "at once"; the question.
-2. A speed from the bench, again. Weber and Kohlrausch's ratio; Maxwell's table of 1865. Figure: the measurements of
+1. *When does the far charge feel it?* The trigger; 11b's answer, "at once"; the question.
+2. *A speed from the bench, again.* Weber and Kohlrausch's ratio; Maxwell's table of 1865. Figure: the measurements of
    c from Rømer to Evenson on one axis, each with its uncertainty where it has one.
-3. The current that charge conservation demands. The displacement current derived; the capacitor's paradox closed.
-4. Two curls that make a wave. The wave equation; c from μ₀ and ε₀. Interactive: PAINT_B_WATCH_E, one half-step at a
+3. *The current that charge conservation demands.* The displacement current derived; the capacitor's paradox closed.
+4. *Two curls that make a wave.* The wave equation; c from μ₀ and ε₀. Interactive: PAINT_B_WATCH_E, one half-step at a
    time.
-5. The field is the source's past. The retarded time; its uniqueness; the light cone drawn. Interactive:
+5. *The field is the source's past.* The retarded time; its uniqueness; the light cone drawn. Interactive:
    WIGGLE_AND_WAIT, three formulations.
-6. Where a moving charge's field points. Heaviside's field; the cancellation; the instantaneous model's bound.
+6. *Where a moving charge's field points.* Heaviside's field; the cancellation; the instantaneous model's bound.
    Interactive: HEAVISIDES_FIELD_POINTS_TO_NOW.
-7. A kink that runs away. Thomson's argument; 1/R; Larmor; the antenna; the blue sky. Interactive:
+7. *A kink that runs away.* Thomson's argument; 1/R; Larmor; the antenna; the blue sky. Interactive:
    RADIO_ANTENNA_RADIATES, KINKED_FIELD_LINES.
-8. Energy and momentum in empty space. Poynting's theorem in two lines; light's pressure; the third law settled.
+8. *Energy and momentum in empty space.* Poynting's theorem in two lines; light's pressure; the third law settled.
    Interactive: THIRD_LAW_FAILS_AND_THE_FIELD_PAYS.
-9. Hertz's room. Standing waves, the wall, the conflict and its resolution. Interactive: HERTZS_STANDING_WAVES,
+9. *Hertz's room.* Standing waves, the wall, the conflict and its resolution. Interactive: HERTZS_STANDING_WAVES,
    CHOCOLATE_IN_A_MICROWAVE.
-10. Flatland's wake. Two dimensions against three.
-11. The grid and its honest limits. The Yee cell; the exact dispersion of each plane wave; why no proven bound for
+10. *Flatland's wake.* Two dimensions against three.
+11. *The grid and its honest limits.* The Yee cell; the exact dispersion of each plane wave; why no proven bound for
     a scene with walls and sources; the refinement estimate. Figure: the dispersion relation's phase speed against
     direction at N = 10, 20, 40.
-12. Every force, looked back on. The table of crossing ratios; the push down a rod; Laplace's fear and its
+12. *Every force, looked back on.* The table of crossing ratios; the push down a rod; Laplace's fear and its
     resolution; GW170817. Interactive: PUSH_A_LONG_ROD, LAPLACES_DELAYED_PULL.
-13. What the model leaves out. Matter (11d); radiation reaction; the frame of reference (13b's trigger).
+13. *What the model leaves out.* Matter (11d); radiation reaction; the frame of reference (13b's trigger).
 
-### Guide pages
+**Guide pages.**
 
 - `tier11c_fields_that_move.html`, "Two curls that make a wave": the Yee cell; a half-step at a time on a 5 × 5 grid
   with every number shown; why div curl = 0 on the staggered grid; the dispersion relation's curve against
@@ -596,13 +534,9 @@ Figures drawn from runs into `docs/guide/assets/tier11c/`.
 - `tier11c_every_force_travels.html`, "How fast does a push travel?": the look-back's table; the chain's front and
   the rigid rod's bound; Laplace's three binaries; Heaviside's field and the cancellation that keeps orbits stable.
 
-### Notes and walkthrough
+**Notes and walkthrough.** `docs/tier_notes/tier11c.md`; `docs/walkthrough/tier11c.md`.
 
-`docs/tier_notes/tier11c.md`; `docs/walkthrough/tier11c.md`.
-
-### Literature
-
-† confirmed while this plan was written.
+**Literature.** † confirmed while this plan was written.
 
 - MIT 8.02 Spring 2002 (W. Lewin): Lecture 18, displacement current †; Lecture 22, Maxwell's equations †; Lecture 26,
   travelling waves and standing waves †; Lecture 27, resonance and destructive resonance †; Lecture 28, index of
@@ -662,19 +596,19 @@ parallel after commit 1.
 
 ## Risks
 
-1. Speed. 22.8 ms a step for a 200 × 200 grid in floats on this machine (the overview's P10); a refinement run
+1. **Speed.** 22.8 ms a step for a 200 × 200 grid in floats on this machine (the overview's P10); a refinement run
    costs eight times a run (four times the cells, twice the steps). The acceptance presets are sized to stay under
    two minutes; the refinement check is a Run-menu choice.
-2. The dispersion bound. The proven bound for vacuum pulses needs the pulse's spectrum and its tail bounded with
+2. **The dispersion bound.** The proven bound for vacuum pulses needs the pulse's spectrum and its tail bounded with
    ranges; if that proves costly, the presets fall back to the registered estimate, said so.
-3. The field-momentum enclosure. Boxes with ranges over a ball of radius tens of metres round two charges is a
+3. **The field-momentum enclosure.** Boxes with ranges over a ball of radius tens of metres round two charges is a
    heavy computation; done at a few moments only, its cost measured at commit 11.
-4. Two pictures of a charge. A line on the grid, a point in the retarded formulation; every view labels which.
-5. Grid artefacts for fast charges: self-force and numerical Cherenkov radiation are measured and flagged; charges
+4. **Two pictures of a charge.** A line on the grid, a point in the retarded formulation; every view labels which.
+5. **Grid artefacts for fast charges**: self-force and numerical Cherenkov radiation are measured and flagged; charges
    faster than 0.3 c on the grid are flagged by default (question Q3).
-6. The gravitational "what if" could be read as physics; every reading flags it, and the explainer says which
+6. **The gravitational "what if"** could be read as physics; every reading flags it, and the explainer says which
    pull is nature's.
-7. Unverified data. Fizeau's own figure, Hertz's figures, Evenson's, Bradley's, Lebedew's and the steel's sound
+7. **Unverified data.** Fizeau's own figure, Hertz's figures, Evenson's, Bradley's, Lebedew's and the steel's sound
    speed wait for a reader.
 
 ## Decisions for the owner
@@ -693,8 +627,8 @@ parallel after commit 1.
 
 ## The triggers to leave
 
-- To 11d. `tests/test_tier11c_glass_slab.py::test_a_plane_wave_meets_glass_and_four_percent_reflects`: a plane
+- **To 11d.** `tests/test_tier11c_glass_slab.py::test_a_plane_wave_meets_glass_and_four_percent_reflects`: a plane
   wave at normal incidence on a slab of refractive index 1.5; (n − 1)²/(n + 1)² = 0.04 of its energy should reflect.
   The grid holds vacuum alone: `grid.set_permittivity(region, 2.25)` raises `AttributeError`.
-- To 13b. `tests/test_tier11c_maxwell_under_galileo.py::test_maxwells_equations_hold_in_a_frame_moving_at_half_the_speed_of_light`:
+- **To 13b.** `tests/test_tier11c_maxwell_under_galileo.py::test_maxwells_equations_hold_in_a_frame_moving_at_half_the_speed_of_light`:
   the Ampère–Maxwell residual of the Galilean-transformed wave, 0.75 c² ∂B′/∂x′ at 0.5 c, where the test asserts zero.

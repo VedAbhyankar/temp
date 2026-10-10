@@ -12,9 +12,9 @@ from simulation.presets import tier0_history
 from simulation.presets.tier0_history import TIER0_HISTORY_PRESETS
 from simulation.scene import Scene
 
-SECTIONS = ("### The question", "### The calculator's answer", "### In the scene",
-            "### Look", "### What it shows", "### Try", "### Build it yourself",
-            "### Sources")  # fmt: skip
+SECTIONS = ("**The question.**", "**The calculator's answer.**", "**In the scene.**",
+            "**Look.**", "**What it shows.**", "**Try.**", "**Build it yourself.**",
+            "**Sources.**")  # fmt: skip
 
 
 @pytest.mark.parametrize("preset", TIER0_HISTORY_PRESETS, ids=lambda p: p.key)

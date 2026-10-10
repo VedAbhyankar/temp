@@ -1,34 +1,24 @@
-### The question
+**The question.** Tier 7 could not keep three boxes stacked; Tier 8's memory keeps them for a second. Does it keep ten?
 
-Tier 7 could not keep three boxes stacked; Tier 8's memory keeps them for a second. Does it keep ten?
+**The calculator's answer.** Ten 1 kg boxes 0.2 m tall rest on a floor: the bottom contact carries 98.2022 N, each one above 9.82022 N less, the top 9.82022 N. With a memory each step starts from the step before's impulses, and the passes need only take up the change.
 
-### The calculator's answer
+**In the scene.** A flat scene on the Earth, stepped every 1 ms, e = 0, warm starting on, 30 passes a step. The Floor, a static box whose top is y = 0; Box 1 to Box 10, 1 kg, 0.4 m by 0.2 m, at heights 0.1, 0.3, ... 1.9 m, at rest. The scene stops at 0.03 s.
 
-Ten 1 kg boxes 0.2 m tall rest on a floor: the bottom contact carries 98.2022 N, each one above 9.82022 N less, the top 9.82022 N. With a memory each step starts from the step before's impulses, and the passes need only take up the change.
+**Look.**
 
-### In the scene
+*t = 0.001.* The first step has no memory, and the pull acts before any contact force is found: Box 10 moves at −0.0078 ± 0.0078 m/s, Box 1 at −0.00105 ± 0.001 m/s.
 
-A flat scene on the Earth, stepped every 1 ms, e = 0, warm starting on, 30 passes a step. The Floor, a static box whose top is y = 0; Box 1 to Box 10, 1 kg, 0.4 m by 0.2 m, at heights 0.1, 0.3, ... 1.9 m, at rest. The scene stops at 0.03 s.
+*t = 0.01.* Box 10 at 1.89998 ± 0.00047 m, Box 1 at 0.0999968 ± 5.9e-5 m: the boxes rest within a few micrometres, and the ranges have grown from the first steps.
 
-### Look
+*t = 0.02.* Box 10 at 1.89997 ± 0.00089 m, its velocity −0.00016 ± 0.022 m/s.
 
-At t = 0.001 s, the first step has no memory, and the pull acts before any contact force is found: Box 10 moves at −0.0078 ± 0.0078 m/s, Box 1 at −0.00105 ± 0.001 m/s.
+*t = 0.03.* Box 10 at 1.89997 ± 0.0017 m, its velocity ± 0.093 m/s. A few steps later, near 0.035 s, the ranges stop placing the boxes' outlines and the step refuses (A7.19).
 
-At t = 0.01 s, Box 10 at 1.89998 ± 0.00047 m, Box 1 at 0.0999968 ± 5.9e-5 m: the boxes rest within a few micrometres, and the ranges have grown from the first steps.
+**What it shows.** The nominal stack rests: ten boxes sink 30 micrometres at the top. The declared ranges give out. In the first steps the passes, started from zero, leave a remainder each step, and the force each step carries is known only to that remainder of two steps (A8.10); through ten boxes the remainders feed one another, and the ranges double every few steps. Thirty passes put the refusal off from 0.017 s, with ten passes, to 0.035 s. A stack of ten needs the ranges proven by a bound on the whole island (the plan's question 5, the Mathias and Pang bound) before it can rest for a second with its ranges held.
 
-At t = 0.02 s, Box 10 at 1.89997 ± 0.00089 m, its velocity −0.00016 ± 0.022 m/s.
+**Try.** Set the passes to 10, the default: the step refuses at 0.017 s. Take away Box 4 to Box 10: the three-box stack of STACK_RESTS rests for a second.
 
-At t = 0.03 s, Box 10 at 1.89997 ± 0.0017 m, its velocity ± 0.093 m/s. A few steps later, near 0.035 s, the ranges stop placing the boxes' outlines and the step refuses (A7.19).
-
-### What it shows
-
-The nominal stack rests: ten boxes sink 30 micrometres at the top. The declared ranges give out. In the first steps the passes, started from zero, leave a remainder each step, and the force each step carries is known only to that remainder of two steps (A8.10); through ten boxes the remainders feed one another, and the ranges double every few steps. Thirty passes put the refusal off from 0.017 s, with ten passes, to 0.035 s. A stack of ten needs the ranges proven by a bound on the whole island (the plan's question 5, the Mathias and Pang bound) before it can rest for a second with its ranges held.
-
-### Try
-
-Set the passes to 10, the default: the step refuses at 0.017 s. Take away Box 4 to Box 10: the three-box stack of STACK_RESTS rests for a second.
-
-### Build it yourself
+**Build it yourself.**
 
 ```python
 scene.set_axes(2)
