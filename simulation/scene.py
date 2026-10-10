@@ -2639,9 +2639,14 @@ class Scene(
 
     def total_momentum(self):
         """The total momentum of the bodies with a mass now, or None if none has one;
-        under gravitation, read in place of each body's check (A5.10)."""
+        under gravitation, read in place of each body's check (A5.10). A rocket's exhaust and
+        dropped stages keep the momentum they took, and it is counted (A4.13, A4.14)."""
         bodies = [(o.mass, o.particle.v) for o in self._objects.values() if o.mass is not None]
-        return momenta.total_momentum(bodies, self.rule("A2.2")) if bodies else None  # A2.2
+        if not bodies:
+            return None
+        total = momenta.total_momentum(bodies, self.rule("A2.2"))  # A2.2
+        shed = self.shed_momentum()
+        return total if shed is None else total + shed  # A4.13, A4.14
 
     def _touching(self, x1, r1, x2, r2):
         """A4.4 with the scene's metric (A1.3, A5.14): the centres no farther apart

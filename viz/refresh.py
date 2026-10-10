@@ -10,7 +10,7 @@ from bisect import bisect_left
 
 from PySide6.QtGui import QIcon
 
-from simulation import readings, system_readings
+from simulation import readings, rockets, system_readings
 from simulation.readings import AXIS_NAMES
 from simulation.scene import ValidationError
 from viz.formatting import body_label, figure_text
@@ -53,7 +53,10 @@ def error_words(name, gap):
             f"{name}'s closed form ended{when}: it reached a spring's anchor (A9.25).",
         )
     if kind == "unstepped":
-        return f"{name} has not been stepped: its closed form begins at the first step (A9.25).", None
+        return (
+            f"{name} has not been stepped: its closed form begins at the first step (A9.25).",
+            None,
+        )
     return (  # between: a new stretch begins at the next step
         f"{name}'s closed form begins a new stretch at the next step (A9.25).",
         f"A new stretch of {name}'s closed form begins at the next step (A9.25).",
@@ -105,6 +108,7 @@ class Refresh:
         self.readings_panel.refresh(snapshot)
         self._show_relative(snapshot)
         self._show_energy(snapshot, body, now)
+        self._show_masses(now)
         self._show_error(body, now)
         colours = {body["id"]: body["color"] for body in snapshot["objects"]}
         self.events_panel.refresh(snapshot["events"], colours)
@@ -491,6 +495,15 @@ class Refresh:
         found = read()
         setattr(self, attribute, time.monotonic() + max(0.25, 4.0 * (time.monotonic() - started)))
         return found
+
+    def _show_masses(self, now):
+        """Tier 4: each rocket's mass against time, while the Mass graph is shown (A4.15)."""
+        held = self.scene.rockets()
+        self.graphs_page.set_shown("mass", bool(held))
+        if not held or self.graph_tabs.currentWidget() is not self.mass_graph:
+            return
+        colors = {o.id: o.color for o in self.scene.objects()}
+        self.mass_graph.show_state(rockets.rows(self.scene), colors, now, max(self.horizon, now))
 
     def _show_energy(self, snapshot, body, now):
         """Tier 3's energy, shown once a body has a mass: the selected body's energies now and

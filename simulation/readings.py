@@ -1113,8 +1113,9 @@ def system(scene):
         start_v = [since["v"].get(o.id, v) for o, v in zip(bodies, start_v)]
         start_omega |= since["omega"]
     momentum_now = scene.total_momentum()
+    start_masses = [scene.start_mass(o.id) for o in bodies]  # A4.15: a rocket's, full
     momentum_start = momenta.total_momentum(
-        list(zip(masses, start_v)), scene.rule("A2.2")
+        list(zip(start_masses, start_v)), scene.rule("A2.2")
     )  # A2.2, as the universe has it
     found = {
         "since": figure(since["time"] if since else 0.0 * SECOND),

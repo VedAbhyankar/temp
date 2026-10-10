@@ -146,6 +146,11 @@ class RocketsMixin:
                 if held.stages:
                     self._plan(held)
 
+    def start_mass(self, object_id):
+        """A body's mass at the start: a rocket's full, any other body's as it is (A4.15)."""
+        held = self._rocket_table().get(object_id)
+        return self.get_object(object_id).mass if held is None else held.start_mass
+
     def rockets(self):
         """Every rocket, by its body's id."""
         return dict(self._rocket_table())
