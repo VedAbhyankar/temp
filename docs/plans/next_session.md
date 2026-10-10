@@ -43,65 +43,57 @@ sandbox, presets, per-tier lessons, a guide and a book, "Motion, Measured". You 
 coordinate and review, and sub-agents build. Get the most finished, reviewed work onto main per unit of usage, with
 no loss of rigour.
 
-Read first, in slices: CLAUDE.md; HANDOVER.md sections 1, 3, 6 and 8 (section 8 lists every workstream, its branch
-and what is left); .claude/skills/delegation/SKILL.md (the ladder, the review gate, the record); docs/plans/
-decisions.md. Read a tier's plan (docs/plans/tierN.md) when briefing its agent. Set up per HANDOVER section 3. Do not
-run the full suite yourself: CI runs it on every push; read its results.
+Read first, in slices: CLAUDE.md; HANDOVER.md sections 1, 3, 6 and 8 (section 8's status block of 2026-10-10 lists
+everything merged, every branch in flight with its newest save, and what starts next); docs/plans/roadmap.md (the
+lanes, their order, feasibility, estimates); the owner's notes, docs/plans/owner_notes_2026-10-08.md (items 1 to 24)
+and owner_notes_2026-10-09.md (items 25 to 48), which bind every task; .claude/skills/delegation/SKILL.md (the
+ladder, the review gate, the record); docs/plans/decisions.md. Read a tier's plan (docs/plans/tierN.md, mission.md)
+when briefing its agent. Set up per HANDOVER section 3 (venv at /home/user/venv with pyside6, pytest, black, deno).
 
-Sessions on another account may still hold rows in HANDOVER section 8. Take a row only when it is marked free (or
-the owner says so), and claim it by committing your session id in the row and pushing to main before an agent starts.
+Claim the rows of HANDOVER section 8 by committing your session id in its status block and pushing to main before an
+agent starts (the previous session, session_01YRRJ5iJAMbo9JD1TUk77Rt, has released them).
 
-Priorities, most value per unit of usage first:
-1. Land what is in flight: each of the coordinator's rows in HANDOVER section 8, in its merge order, resumed from its
-   branch or its newest wip/saved/ branch (a reviewer's partial review is on wip/saved/review-<name>-1008b),
-   finished, reviewed, merged.
-2. Every tier through 13b complete on main, rich, by docs/plans/tierN.md: engine, Scene module, readings, sandbox
-   panels, many presets (historical with real data, everyday, wacky, alternate universes through scene.bend),
-   explainers read from runs, lesson, walkthrough, guide page, the trigger to the next tier.
-3. The book complete, by docs/book/STYLE.md, OUTLINE.md and REWORK.md, to the owner's notes
-   (docs/plans/owner_notes_2026-10-07.md and owner_notes_2026-10-08.md): a physics book, self-contained, every
-   historical experiment told in full (setup drawn, numbers as recorded, reduction, uncertainty) before its modern
-   form, no quantity without how it was measured, every leap of perspective worked out, screenshots of the
-   simulation, a citation one click from its source; each chapter once its tier is on main.
-4. Tier 14a to 14c (quantum mechanics), with 15a to 15c beside them, by docs/plans/beyond_tier_13.md.
-5. At the end, on the finished project: the plans and then the restructuring into three engines, the scene language
-   with its compiler and parameter search, and the platforms (docs/plans/next_session.md).
+Rules of delegation (the owner):
+* Only Opus 5.5 and Haiku 5.5. Haiku at the effort the task needs (low, medium, high, max) for lookups, mechanical
+  edits, sandbox views, figure scripts, test registration, exact-spec fixes; Opus (builder at medium, builder-high at
+  high) for engine physics, history against the record, the book; every review on Opus at high. No Sonnet. Pass the
+  model and effort explicitly on every Haiku launch.
+* At most ten agents at once. Each sub-agent's output under about 300k tokens per request: briefs of two or three
+  presets or one capability each. Every brief: goal as checkable deliverables, done-when, budget, out of scope, stop
+  conditions, and a pointer to a shared rules file you write first (worktree under .claude/worktrees, push the
+  branch; `main` is never checked out in a worktree: merge from a detached worktree and `git push origin HEAD:main`).
+* Breadth first along the merge order (tier order 0 to 13b, within a tier by dependency): the earliest tier's work
+  first; tasks spanning tiers beside it; later tiers wait.
+* Testing at the lower rungs: a builder runs its own new tests once; a reviewer runs only tests/test_architecture.py
+  and tests/test_style.py after merging main and names the rest; no agent runs the full suite (the owner runs it
+  locally on the branch you name). CI on GitHub was not starting jobs (account billing): check, and tell the owner.
+* Every finished task goes to an Opus reviewer with its brief and report; pass merges into main; a fail goes back to
+  the same builder (resumed) with the notes, one rung up after a second fail, to the owner after a fail at the top.
+* At a usage limit: push every worktree's state to wip/saved/<branch>-<date> before anything else; resume each agent
+  from where it stopped when the limit lifts.
 
-How to delegate (.claude/skills/delegation/SKILL.md in full):
-- Launch each task by subagent_type at its starting rung: scout (Haiku low, read-only), clerk (Haiku medium),
-  clerk-high (Haiku high), worker (Haiku high; the default), worker-high (Haiku max), builder (Opus medium),
-  builder-high (Opus high); worker-sonnet (Sonnet high) only after two Haiku fails; a verifier (Haiku medium) merges
-  main and runs the checks before each review. The starting rung comes from the skill's table by kind of task;
-  engine physics, lessons and book chapters start on Opus, history and statistics against the record at rung 4.
-- Every brief: the goal as checkable deliverables, done-when, a budget (about 8 commits or 90 minutes), out of scope,
-  stop conditions (the skill's "The brief").
-- Merge in tier order (0 to 13b), within a tier by dependency (HANDOVER section 8 lists the order).
-- Only Opus and Haiku (the owner, 2026-10-08): pass model "haiku" with the rung's effort explicitly on every
-  non-Opus launch; Sonnet only where a task needs an intermediate layer.
-- Each task bounded: at most about 8 commits, its own worktree and wip/ branch, a brief naming the exact files to
-  read in slices, ending with a report under 120 words. Sub-agents push their branch; only the reviewer pushes to main.
-- Every finished task goes to a reviewer (Opus, high) with its brief and report. Pass: the reviewer merges into main.
-  Fail: relaunch with the reviewer's notes, at the same rung for small specific notes, one rung up otherwise or after
-  a second failure; a failure at the top rung goes to the owner.
-- Calibrate: for a kind of task not yet in the skill's record, try the next rung down on a similar task after a pass.
-  Write every review's outcome into the record, and move a kind's starting rung when three outcomes agree.
-- Every tool call under 5 minutes (the prompt cache expires after 5 minutes and the next turn re-writes the whole
-  context at 25 times the read price); only the touched tests; batch independent commands; no agent spawns agents;
-  no two agents on overlapping files; at most ten agents at once (the owner's rule), small tasks and small reviews batched into one
-  agent each, and stop an agent whose report is in but whose background runs still hold a slot (TaskStop). Keep your own context small: agents read, you decide.
+Priorities: the working system first (capabilities, presets, the physics and mathematics, the architecture), the
+book after, chapter by chapter for tiers that are stable.
+1. Land what is in flight (HANDOVER section 8 table): finish, review, merge.
+2. Lanes of docs/plans/roadmap.md: A, Tiers 3 to 10 breadth first, then 11a to 13b; B, the mission's capabilities
+   under their own tiers; C, the shapes library and figures, height views, colour as magnitude; D, docs/book/SPEC.md
+   then the rework of stable chapters; E, review; F, small fixes batched on Haiku.
+3. Tiers 14a to 14c with 15a to 15c (docs/plans/beyond_tier_13.md, after_tier_13.md).
+4. The end phase (roadmap): Python in the browser, causes set live, the dependency map, separated engines and the
+   mathematics library, idealized objects, the history's commit messages, the restructuring, the scene language, the
+   platforms.
 
-The rules everywhere: the code follows the theory's abstractions (vectors as Vectors with vector operations,
-operators as named functions); rigour first (proven ranges; every assumption registered, cited by id on the line of its
-check, tested; formulas derived from the general law); real data with source and uncertainty (docs/DATA.md; 3 sigma
-agree, 5 disagree); standard library only in engine/; no tier imports a later tier; vector notation; alternate
-universes through scene.bend, each bend changing the code that enforces the assumption; finite propagation of every
-force shown where A5 is relaxed; 2D and 3D; the word style of docs/STYLE.md with no emphasis markers (tools/style.py
-scan 0 hits); dark text on white; assets as local files built by scripts; substance first, tests after. Commits in
-CLAUDE.md rule 6 format with the attribution lines your session gives.
+The rules everywhere (CLAUDE.md, docs/STYLE.md, the owner's notes): the code follows the theory's abstractions
+(vectors as Vectors, operators as named functions); rigour first (ranges, every assumption registered, cited on the
+line of its check, tested); real data with source and uncertainty, no Wikipedia; standard library only in engine/;
+no tier imports a later tier; every bent assumption changes its enforcing code; every simulation runs, a case outside
+a proof flagged and kept running; the discrete and the continuous never confused; figures that teach; geometry
+first, every named result proved before use; the word style (python tools/style.py scan, 0 hits), no back-references;
+dark text on white; assets as local files built by scripts. Commits in CLAUDE.md rule 6 format with your session's
+attribution lines.
 
 Report to the owner at each milestone in a few lines: what landed on main, what to pull and try, what is next. Keep
-HANDOVER sections 4 and 8 current on main. Ask the owner before any decision that stops, discards or redirects work.
-When a usage limit stops agents, commit their uncommitted work to wip/saved/<name> and resume them when it lifts.
+HANDOVER section 8 current on main.
 ```
 
 ## The estimate

@@ -123,7 +123,8 @@ def test_the_ping_pong_ball_leaves_at_nearly_three_times_the_speed_of_the_fall()
     rows = readings.collision_rows(scene)
     [second] = [row for row in rows if row["bodies"] == ["Basketball", "Ping-pong ball"]]
     leaving = second["velocities_after"][1]["components"][1]
-    assert abs(leaving["value"] - 13.2181) < 1e-3 and leaving["radius"] < 3
+    # re-opening 4: the line of centres made once, the places' 0.22 mm no longer widen it
+    assert abs(leaving["value"] - 13.2181) < 1e-3 and leaving["radius"] < 1e-5
     assert abs(place(scene, "Ping-pong ball", 1).value - 9.15583) < 1e-4
     assert all(row["validated"] for row in readings.event_rows(scene))
 

@@ -672,7 +672,7 @@ domain fails the check in the sandbox.
 - Tier 8's joint pendulum beside the Lagrangian pendulum (PENDULUM_LAGRANGE_AND_JOINT). At 5° both give 2.0059769 s.
   At 90° the joint pendulum's period also agrees with the AGM's 2.3666091 s within its declared range (Tier 8's plan,
   PENDULUM_SWINGS_WIDE). The spec's first acceptance scenario says the constraint solver "starts to break down" at large
-  angles; for one link, Tier 8's plan validates the joint pendulum at 90° (PENDULUM_SWINGS_WIDE), and this plan records that validation as rule 8 asks. What differs is the error's form: the joint pendulum carries a violation, measured each step,
+  angles; for one link, Tier 8's plan validates the joint pendulum at 90° (PENDULUM_SWINGS_WIDE), and this plan states, as rule 8 asks, that the breakdown does not hold for one link at 90°. What differs is the error's form: the joint pendulum carries a violation, measured each step,
   and an energy moved by each position correction; the Lagrangian pendulum has neither, its accelerations proven and its H in a band that does not grow. For
   two links (the trigger) the difference is the one the test measures.
 - The small-angle normal modes are the linear limit of the full Lagrangian. Their error at amplitude A is of order
