@@ -38,7 +38,7 @@ A change to a frame that turns is a twist of the whole stack about the rider's w
 
 ### What it shows
 
-Foucault's turning plane is a twist in spacetime. Nothing turns the plane among the stars. The floor's axes turn about the rider's world line, and every world line read in them twists with them, with the Coriolis force as the name of that twist in the forces. On the Earth the twist is Ω sin λ, 3.3 × 10⁻⁵ rad/s at Blumenau, and a run of 0.5 s shows a floor turned by 1.65 × 10⁻⁵ rad, too little to see; a turntable's twist is 9000 times larger, and the sheet's turning is visible in the run's ten seconds. The Earth's rate is only a smaller one of the same law.
+Foucault's turning plane is a twist in spacetime. Nothing turns the plane among the stars. The floor's axes turn about the rider's world line, and every world line read in them twists with them, with the Coriolis force as the name of that twist in the forces. On the Earth the twist is Ω sin λ per second, 3.3 × 10⁻⁵ rad/s at Blumenau, and a run of 0.5 s shows a floor turned by 1.65 × 10⁻⁵ rad, too little to see; a turntable's twist is 9000 times larger, and the sheet's turning is visible in the run's ten seconds. The Earth's rate is only a smaller one of the same law.
 
 ### Try
 
