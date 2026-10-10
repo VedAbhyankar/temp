@@ -51,3 +51,11 @@ def test_eagles_half_orbit_reaches_10_nmi_above_the_mean_sphere_and_disagrees_wi
     assert abs(height.value - 18572.0) < 30.0  # the impulse's 18 557 m, 15 m lower
     record = tier5_oblate.MISSION_ORBITS["DM.28 pericynthion altitude, three readings"]
     assert abs(height.value - record.value.value) > 5.0 * record.sigma.value  # disagree
+
+
+def test_the_readings_carry_the_earths_view_beside_the_inertial_one():
+    scene = presets.load(presets.find_preset("LAUNCH_SITE_SPEED"))
+    [pad] = readings.snapshot(scene)["objects"]
+    seen = pad["planet_fixed"]
+    assert seen["v"]["magnitude"]["value"] < 1e-3  # at rest on the turning ground
+    assert abs(seen["centrifugal"]["magnitude"]["value"] - 0.0298) < 1e-4
