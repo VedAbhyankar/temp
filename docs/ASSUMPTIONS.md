@@ -156,9 +156,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A5.26 | 5 | simulation | The scene's measured numbers are the World's inputs | - |
 | A5.27 | 5 | simulation | A scene may stand on a planet, its real pull the background | - |
 | A5.28 | 5 | simulation | A closed form follows a body in a planet's pull, its error bounded | - |
-| A5.29 | 5 | engine | A long run is one nominal run in floats, its truncation estimated by halving the step | - |
 | A5.30 | 5 | simulation | A planet may turn, when the scene says so | - |
-| A5.31 | 5 | simulation | Halley's comet as Clairaut made it: one element chosen to meet the return before | - |
 | A5.41 | 5 | engine | The tide is the difference of two pulls, its leading term bounded | - |
 | A5.42 | 5 | engine | The equilibrium tide: the sea stands level on the tidal potential at every moment | - |
 | A5.43 | 5 | engine | A pull is given by its G M where G M is what is measured | - |
