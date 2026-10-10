@@ -249,18 +249,12 @@ def curl(F, x):
 
     2 axes: dF_y/dx - dF_x/dy
     3 axes: (dF_z/dy - dF_y/dz, dF_x/dz - dF_z/dx, dF_y/dx - dF_x/dy)
-    d axes above 3, where a universe bends A1.14: the d(d - 1)/2 parts dF_j/dx_i - dF_i/dx_j,
-    i < j, of the exterior derivative of F, of which the curl in three axes is the dual; all
-    zero where F is a gradient, since second partial derivatives commute.
     """
     if not isinstance(x, Vector):
         raise TypeError(f"a curl is taken at a place, a vector, not {x!r}")
-    if x.axes < 2:  # A1.14: a curl needs two axes at least
-        raise ValueError(f"a curl is taken in two axes or more, not {x.axes}")
+    if x.axes not in (2, 3):
+        raise ValueError(f"a curl is taken in two axes or three, not {x.axes}")
     by_axis = [partial(F, x, axis) for axis in range(x.axes)]  # by_axis[j][i] = dF_i/dx_j
-    if x.axes > 3:  # A1.14 bent: the exterior derivative's parts, one per pair of axes
-        pairs = [(i, j) for i in range(x.axes) for j in range(i + 1, x.axes)]
-        return Vector(*(by_axis[i][j] - by_axis[j][i] for i, j in pairs))
     if x.axes == 2:
         return by_axis[0][1] - by_axis[1][0]
     return Vector(

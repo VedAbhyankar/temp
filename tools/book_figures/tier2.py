@@ -172,11 +172,10 @@ def _power(value):
 
 
 def equal_falls():
-    """The largest size of the Eötvös ratio each test allows, on a log scale, from the
-    FALLING dataset: Newton's and Bessel's pendulums (their bounds, printed with no
-    confidence); Eötvös, Pekár and Fekete's mean, Eöt-Wash and MICROSCOPE (each measured
-    value with three standard uncertainties either side); and the engine's eta for the
-    hammer and the feather, the range of its rounding."""
+    """The largest size of the Eötvös ratio each test allows, on a log scale: Newton's
+    pendulums (his bound, a thousandth, printed with no confidence), MICROSCOPE (its
+    measured value and three standard uncertainties either side), from the FALLING dataset;
+    and the engine's eta for the hammer and the feather, the range of its rounding."""
     from simulation.datasets import find
     from simulation.presets import find_preset, load
 
@@ -184,30 +183,18 @@ def equal_falls():
     scene = load(preset)
     (_, predicted, _), _ = preset.evidence(scene)
     tests = find("FALLING")
-
-    def widest(label):
-        reach = tests[label].range
-        return max(abs(reach.lower), abs(reach.upper))
-
-    rows = [
-        ("1687", "Newton's pendulums, gold and wood: his bound",
-         tests["Newton's pendulums, eta"].value.value, "range"),
-        ("1832", "Bessel's pendulums, twelve substances: his bound",
-         tests["Bessel's pendulums, eta"].value.value, "range"),
-        ("1922", "Eötvös, Pekár and Fekete's torsion balance, the mean",
-         widest("Eotvos, Pekar and Fekete, mean Delta kappa"), "range"),
-        ("2008", "Eöt-Wash torsion balance, beryllium and titanium",
-         widest("Eot-Wash, eta(Be, Ti)"), "range"),
-        ("2022", "MICROSCOPE, titanium and platinum", widest("MICROSCOPE, eta(Ti, Pt)"), "range"),
-        ("engine", "η of the hammer and the feather, its rounding",
-         max(abs(predicted.lower), abs(predicted.upper)), "truth"),
-    ]  # fmt: skip
-    count = len(rows)
-    frame = Frame(60, 20, 560, 34 * count + 20, (1e-17, 1e-1), (0.4, count + 0.7), xlog=True)
+    bound = tests["Newton's pendulums, eta"].value
+    rows = [("1687", "Newton's pendulums, gold and wood: his bound", bound.value, "range")]
+    reach = tests["MICROSCOPE, eta(Ti, Pt)"].range
+    rows.append(("2022", "MICROSCOPE, titanium and platinum",
+                 max(abs(reach.lower), abs(reach.upper)), "range"))  # fmt: skip
+    rows.append(("engine", "η of the hammer and the feather, its rounding",
+                 max(abs(predicted.lower), abs(predicted.upper)), "truth"))  # fmt: skip
+    frame = Frame(60, 20, 560, 190, (1e-17, 1e-1), (0.4, 3.7), xlog=True)
     decades = [(10.0**k, f"10{superscript(k)}") for k in range(-17, 0, 2)]
     parts = [frame.axes(decades, [], "largest |η| allowed", "")]
     for k, (when, words, reach, ink) in enumerate(rows, start=1):
-        y = count + 1 - k
+        y = 4 - k
         parts.append(f'<rect x="{frame.x(1e-17):.1f}" y="{frame.y(y + 0.28):.1f}" '
                      f'width="{frame.x(reach) - frame.x(1e-17):.1f}" '
                      f'height="{frame.y(y - 0.28) - frame.y(y + 0.28):.1f}" '
@@ -215,8 +202,7 @@ def equal_falls():
         parts.append(label(frame.x(reach) + 6, frame.y(y) + 4, f"{when}: {_power(reach)}", ink=ink,
                            size=11, weight=600))  # fmt: skip
         parts.append(label(frame.x(1e-17) + 2, frame.y(y + 0.36), words, size=10))
-    return svg(700, 34 * count + 80,
-               "The Eötvös ratio allowed by five tests of three centuries, and by the engine",
+    return svg(700, 250, "The Eötvös ratio allowed by Newton's pendulums, by MICROSCOPE, and by the engine",
                "".join(parts))  # fmt: skip
 
 

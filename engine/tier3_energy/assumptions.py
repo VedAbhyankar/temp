@@ -91,18 +91,4 @@ ASSUMPTIONS = (
         ["engine.tier3_energy.units"],
         [f"{_TESTS}test_a_joule_is_a_newton_metre_and_a_watt_a_joule_per_second"],
     ),
-    Assumption(
-        "A3.12",
-        "Heat warms a closed bath at its heat capacity",
-        "Mechanical energy lost to a fluid is heat Q, and a closed bath of heat capacity C, "
-        "surely positive and constant over the rise, that does no work warms by Q / C: the first "
-        "law, dU = dQ, with U = C T. No heat leaves the bath. Added when Tier 3 was re-opened "
-        "for Joule's paddle-wheel (re-opening 1).",
-        ["engine.tier3_energy.heat.warming", "engine.tier3_energy.heat.heat_capacity"],
-        [
-            "tests/test_tier3_heat.py::test_a_kilojoule_into_a_kilogram_of_water_warms_it_by_heat"
-            "_over_m_c",
-            "tests/test_tier3_heat.py::test_a_bath_refuses_a_capacity_that_is_not_surely_positive",
-        ],
-    ),
 )

@@ -309,8 +309,6 @@ two rows were closed as below. Left:
 | Newton's guess of the Earth's density, "five or six times" water, Book III, Prop. X | the same | out |
 | Cavendish's 29 densities as a table, to estimate σ from their scatter; Baily's 5.448 | Phil. Trans. 88 (1798), p. 520, the table (the scan's OCR is unreadable there); Baily, Mem. R. Astron. Soc. 14 (1843) | out: the mean enters with Cavendish's own bound |
 | Newton's account of how he measured the arcs, as a precision for the ratios 5 to 9 and 15 to 16 | the same Scholium | the ratios in the datasets as statements |
-| Nichols and Hull's measured pressures, energies and their stated agreement (Tier 4 lesson) | *Phys. Rev.* 17, 26-50 (1903), the tables; M. Bell and S. E. Green, *Proc. Phys. Soc.* 45, 320 (1933), the text | out: the lesson states the authors' claim of agreement and Bell and Green's 10% from their abstract; no figure in the datasets |
-| Hipparchus's Spica, 6° from the autumn equinox, and Timocharis's 8° (Tier 6 lesson) | Ptolemy, *Almagest* VII.2, tr. G. J. Toomer (1998), the page | out: read through secondary accounts (Wikipedia, "Timocharis", and others, 2026-10-08) that agree on 6° and 8°; the translation unread |
 | The mass, size and make of Allen and Allen's basketball and tennis ball, and the room's air (temperature, pressure) | M. Allen and B. Allen, arXiv:2202.03034v2, section VII names none; the first author's IB Internal Assessment (their reference [1]) | out: the drag bound takes the largest, lightest ball the rules allow (`ball_limits.py`: FIBA 2026, ITF 2026, both read) and assumes regulation balls |
 | A measured drag coefficient of a basketball and of a tennis ball over Reynolds numbers 10⁴ to 10⁵, seams and felt included, and the scatter of Schlichting's data about Morrison's correlation | a wind-tunnel or free-fall study of the balls; Morrison (2013) states no scatter in the page read | out: the bound uses the smooth sphere's correlation (`bounce_drag.py`) |
 
@@ -530,17 +528,3 @@ JPL Horizons. Each row is a figure a preset needs that these reads did not settl
 | — | The Moon's J₂, C₂₂ and their σ; the Earth's J₃ | F. G. Lemoine et al., *Geophys. Res. Lett.* 41, 3382 (2014); IERS 2010 or EGM2008 | out |
 | — | The US Standard Atmosphere 1976's layer constants, Table 4 | NOAA-S/T 76-1562 (1976) | the constants in the plan from the standard's definitions; the page to cite |
 | — | The Saturn V's iterative guidance mode and its cycle time; the Apollo entry guidance | Chandler and Smith, *J. Spacecraft Rockets* 4, 898 (1967); Graves and Harpold, NASA TN D-6725 (1972) | out |
-
-## Tier 8, contact and friction history (`simulation/presets/tier8_history.py`)
-
-Traced on 2026-10-09. Still to read:
-
-- L. Euler, "Sur le frottement des corps solides", Mém. Acad. Sci. Berlin 4 (1748, printed 1750), 122-132 (E143): the
-  memoir's own pages (the Euler Archive's PDF stood behind a browser check); EULERS_SLOWLY_TILTED_PLANE rests on the
-  Archive's record of its content, and on the handbook's steel.
-- Leonardo's codices (Forster II 124v, Codex Atlanticus, Arundel 187r): read through Hutchings (2016) only.
-- R. Sathre and T. Gorman on maple bearings greased with tallow (Hutchings's reference 58): through Hutchings only.
-- Pitenis, Dowson and Sawyer (2014), Online Resources 2 to 5: the single readings, and the kind of the ± on the two
-  slopes of Fig. 4b (0.28 ± 0.01, 0.26 ± 0.01).
-- Coulomb's woods after long repose (Théorie des machines simples, 1785; pine on pine 0.56, oak on pine 0.66, elm on
-  elm 0.46, oak on oak 0.43, as Pitenis and others cite them): for COULOMBS_REPOSE.

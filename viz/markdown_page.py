@@ -29,7 +29,6 @@ a {{ color: {ACCENT}; text-decoration: none; }}
 th {{ background-color: {CHROME}; color: {QUIET}; font-weight: 600; }}
 """
 _CODE = re.compile(r"`([^`]+)`")
-_SPAN = re.compile(r"`([^`]+)`|<(https?://[^\s>]+)>")
 _LINK = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 _BOLD = re.compile(r"\*\*(.+?)\*\*")
 _ITALIC = re.compile(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])")
@@ -58,16 +57,11 @@ def _link(found):
 
 
 def inline(text):
-    """A line of Markdown as HTML: code spans and <https://...> addresses kept as typed, the
-    addresses as links; the rest marked up."""
+    """A line of Markdown as HTML: code spans kept as typed, the rest marked up."""
     parts, last = [], 0
-    for found in _SPAN.finditer(text):
+    for found in _CODE.finditer(text):
         parts.append(_inline_text(text[last : found.start()]))
-        if found.group(1) is not None:
-            parts.append(f"<code>&nbsp;{html.escape(found.group(1), quote=False)}&nbsp;</code>")
-        else:
-            address = html.escape(found.group(2))
-            parts.append(f'<a href="{address}">{address}</a>')
+        parts.append(f"<code>&nbsp;{html.escape(found.group(1), quote=False)}&nbsp;</code>")
         last = found.end()
     parts.append(_inline_text(text[last:]))
     return "".join(parts)

@@ -85,21 +85,9 @@ ASSUMPTIONS = (
         "A2.3",
         "The second law, F = ma",
         "A body's acceleration in a step is the net force on it then times one over its mass, "
-        "and the step is Tier 1's forward Euler on that acceleration, axis by axis. A scene's "
-        "universe may bend that to Aristotle's law (A0.43): the net force gives a body the "
-        "velocity F / R, R the medium's resistance in kg/s, stepped by forward Euler on "
-        "x' = F(x) / R; a rigid body, a spring, a charge, a collision and gravitation between "
-        "bodies are refused there.",
+        "and the step is Tier 1's forward Euler on that acceleration, axis by axis.",
+        [f"{_CALCULATOR}.acceleration", f"{_PARTICLE}.step"],
         [
-            f"{_CALCULATOR}.acceleration",
-            f"{_PARTICLE}.step",
-            f"{_CALCULATOR}.checked_resistance",
-            f"{_CALCULATOR}.aristotle_velocity",
-        ],
-        [
-            "tests/test_universes_batch2.py::test_in_aristotles_world_a_thrown_stone_falls"
-            "_straight_down_the_heavier_twice_as_fast",
-            "tests/test_universes_batch2.py::test_aristotles_law_refuses_what_it_cannot_step",
             f"{_TESTS}test_the_same_200N_push_for_2s_speeds_a_20kg_cart_to_20m_per_s_and_a"
             "_1000kg_car_to_0_4",
             f"{_TESTS}test_a_1kg_block_under_5N_for_2s_reaches_10m_per_s_and_10m",
