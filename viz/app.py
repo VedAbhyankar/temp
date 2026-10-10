@@ -35,7 +35,6 @@ from viz.assumptions_panel import AssumptionsPanel
 from viz.bodies_panel import BodiesPanel
 from viz.clock import FRAME_MS, Clock
 from viz.component_graphs import ComponentGraphs
-from viz.patch_view import PatchView
 from viz.comparisons import REFUSED, Comparisons
 from viz.drawer import Drawer, SwitchedPage
 from viz.energy_panel import EnergyPanel
@@ -170,8 +169,6 @@ class SandboxWindow(
         self.views.addWidget(self.phase_view)
         self.component_graphs = ComponentGraphs()  # x-t and y-t beside the path
         self.component_graphs.hide()
-        self.patch_view = PatchView(self)  # a patch of states carried by the map (A5.44)
-        self.patch_view.hide()
         self.plane.region_changed.connect(self._region_changed)
         self.solid.region_changed.connect(self._region_changed)
         self.graphs, self.energy_graph, self.error_graph = GraphView(), EnergyGraph(), ErrorGraph()
@@ -250,10 +247,9 @@ class SandboxWindow(
         components' graphs beside it, and the run bar, down `column`."""
         self.vector_bar = VectorBar(self)
         column.addWidget(self.vector_bar)
-        beside = self.beside_split = QSplitter(Qt.Orientation.Horizontal)
+        beside = QSplitter(Qt.Orientation.Horizontal)
         beside.addWidget(self.views)
         beside.addWidget(self.component_graphs)
-        beside.addWidget(self.patch_view)
         beside.setStretchFactor(0, 3)
         beside.setStretchFactor(1, 2)
         beside.setChildrenCollapsible(False)

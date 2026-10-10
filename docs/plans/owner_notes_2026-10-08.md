@@ -120,11 +120,3 @@ branches is in `HANDOVER.md`, section 8.
 22. A preset over two minutes is no fault in itself: when the raw computation is slow, it is profiled and fixed; when
     the simulated span is long, it stands. The full test suite is never run by an agent: the owner runs it locally
     on the branch named to him.
-23. No silent passage between the discrete and the continuous: a sum becoming an integral, a difference becoming a
-    derivative, a chain of masses becoming a rod, a step map becoming a flow, a lattice becoming a field. Each
-    passage is justified rigorously (the limit taken, its conditions stated, the error of stopping short bounded),
-    in place or in an appendix, across the lessons, the guide and the book.
-24. Priorities: the working system first (capabilities, examples, simulations and presets, the physics and the
-    mathematics, and the code's architecture under the principles of abstraction and fundamentals); fixes to the
-    book come after. The owner reviews the whole project at the end, tier by tier, chapter by chapter, file by
-    file, and iterates.

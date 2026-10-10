@@ -1,7 +1,7 @@
 """Every assumption Tier 8's engine adds, with where it is enforced and checked.
 
 The assumptions of Tiers 0 to 7 still hold. Engine and simulation share the tier's numbers:
-the engine's run A8.1 to A8.14, A8.21 and A8.23, the simulation's A8.12, A8.15 to A8.20 and A8.22
+the engine's run A8.1 to A8.14 and A8.21, the simulation's A8.12, A8.15 to A8.20 and A8.22
 (simulation/constraint_assumptions.py). A8.9, the driven body, waits for its scene.
 """
 
@@ -92,10 +92,9 @@ ASSUMPTIONS = (
         "A8.8",
         "The ranges a solve declares, estimated",
         "A velocity after the solve is widened by the ranges it had, carried by the solve's "
-        "derivative (each turned part carried as a vector), by what the passes left "
+        "derivative (each joint row's turned part carried as a vector), by what the passes left "
         "undone, by the rows' spread over the geometries the ranges allow (a joint's line turned "
-        "by its reach across it alone; each joint row's and each held contact row's part carried "
-        "as a vector), by each row's turn within the step, and by a "
+        "by its reach across it alone), by each row's turn within the step, and by a "
         "coefficient's range. The turn within the step is a first-order estimate: the row's "
         "impulse acts at its mean pull over the step, and each body's velocity within the step "
         "stays within the step's whole change of it; a fresh contact's turn is Tier 7's drift "
@@ -162,17 +161,5 @@ ASSUMPTIONS = (
          f"{_PKG}.lohner._kick"],  # fmt: skip
         ["tests/test_tier8_lohner.py::test_the_bob_from_level_keeps_the_true_swing_in_its_range",
          "tests/test_tier8_lohner.py::test_a_5_degree_swing_keeps_the_true_swing_past_one_period"],
-    ),
-    Assumption(
-        "A8.23",
-        "A round body touches at its rim",
-        "A disc's, a ball's or a ring's contact point lies on the normal through its centre at "
-        "its radius (A7.5): from body a at +R n, from body b at -R n, whatever the centre's place. "
-        "The rows' ranges take the offset as that one Vector relation, its range R's and the "
-        "normal's, widened by the half depth the row's midpoint lies off the rim. The point less "
-        "the centre would carry the centre's range twice.",
-        [f"{_PKG}.declared._rim", f"{_PKG}.declared.wide", f"{_PKG}.declared.geometric"],
-        ["tests/test_tier8_rolling.py::"
-         "test_a_disc_rolls_down_30_degrees_at_two_thirds_g_sin_theta_within_its_ranges"],
     ),
 )

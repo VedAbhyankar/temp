@@ -215,41 +215,6 @@ def stack_of_ten(scene):
     scene.stop_at_time(decimal("0.03", SECOND))
 
 
-def rolling_race(scene):
-    """A steel ball, disc and ring, 1 kg and 0.1 m each, set at rest side by side on three
-    lanes of one 30 degree steel ramp, 100 m long; each rolls at g sin 30 / (1 + k)."""
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_planet("earth")
-    scene.set_collisions("contact")
-    scene.set_restitution(decimal("0", DIMENSIONLESS))
-    tilt = angles.degrees(decimal("30", DIMENSIONLESS))
-    across = Vector2(-angles.sin(tilt), angles.cos(tilt))  # the ramp's outward normal
-    up = Vector2(angles.cos(tilt), angles.sin(tilt))  # up the ramp
-    steel = "mild steel"
-    scene.set_friction(steel, steel, FRICTION["Mild steel on mild steel, dry, static"],
-                       FRICTION["Mild steel on mild steel, dry, sliding"])  # fmt: skip
-    lanes = (("Ball", shapes.Ball, "0"), ("Disc", shapes.Disc, "2"), ("Ring", shapes.Ring, "4"))
-    for name, shape, lane in lanes:
-        offset = decimal(lane, METRE) * across
-        ramp = scene.add_static_body(
-            f"Lane of the {name.lower()}",
-            x=offset,
-            shape=shapes.Box(decimal("100", METRE), decimal("1", METRE)),
-            orientation=tilt,
-        )
-        roller = scene.add_rigid_body(
-            name,
-            x=offset + decimal("0.6", METRE) * across + decimal("45", METRE) * up,
-            v=STILL,
-            mass=decimal("1", KILOGRAM),
-            shape=shape(decimal("0.1", METRE)),
-        )
-        scene.set_surface(ramp.id, steel)
-        scene.set_surface(roller.id, steel)
-    scene.stop_at_time(decimal("5", SECOND))
-
-
 def _ladder(scene, degrees, stop):
     """A 10 kg ladder 3 m long and 0.05 m thick, its foot on a mild steel floor (D8.8), its top
     on a frictionless wall, leaning at `degrees` to the floor."""
@@ -452,17 +417,6 @@ TIER8_PRESETS = [
         "top slides down the wall.",
         ladder_slips,
         focus="Ladder",
-        view="plane",
-        tier=8,
-    ),
-    Preset(
-        "ROLLING_RACE",
-        "A ball, a disc and a ring race down a 30° ramp",
-        "Three steel rollers of one mass and one radius, let go together, roll at "
-        "g sin θ / (1 + I/(m r²)): the ball (2/5) at 3.50 m/s², the disc (1/2) at 3.27 m/s², the "
-        "ring (1) at 2.45 m/s². The mass and the radius cancel; the spread of the mass decides.",
-        rolling_race,
-        focus="Disc",
         view="plane",
         tier=8,
     ),

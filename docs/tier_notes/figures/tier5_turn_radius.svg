@@ -23,7 +23,7 @@
   <circle cx="642.5" cy="220.0" r="127.4" fill="#dbe7f5" stroke="#2f62b3" stroke-width="1.5"/>
   <line x1="430.0" y1="220.0" x2="770.0" y2="220.0" stroke="#1a1a1a" stroke-width="1.5"/>
   <line x1="600.0" y1="50.0" x2="600.0" y2="390.0" stroke="#8a8a8a" stroke-width="0.8"/>
-  <text x="434.2" y="215.0" font-size="12" fill="#1a1a1a" text-anchor="start">real time, n t</text>
+  <text x="766.0" y="256.0" font-size="12" fill="#1a1a1a" text-anchor="end">real time, n t</text>
   <text x="596.0" y="60.0" font-size="12" fill="#8a8a8a" text-anchor="end">imaginary</text>
   <line x1="600.0" y1="99.9" x2="600.0" y2="50.0" stroke="#b0306a" stroke-width="3" stroke-dasharray="5 3"/>
   <line x1="600.0" y1="340.1" x2="600.0" y2="390.0" stroke="#b0306a" stroke-width="3" stroke-dasharray="5 3"/>
@@ -39,10 +39,10 @@
   <circle cx="642.5" cy="220.0" r="3.5" fill="#2f62b3"/>
   <text x="699.1" y="180.0" font-size="13" fill="#2f62b3">ρ</text>
   <text x="642.5" y="236.0" font-size="12" fill="#2f62b3" text-anchor="middle">now</text>
-  <text x="588.7" y="102.0" font-size="12" fill="#1a1a1a" text-anchor="end">i c, c = 8.479</text>
-  <text x="608.5" y="193.1" font-size="12" fill="#1a1a1a" text-anchor="start">i(c − 2π)</text>
-  <text x="588.7" y="344.4" font-size="12" fill="#1a1a1a" text-anchor="end">−i c</text>
-  <text x="608.5" y="63.0" font-size="12" fill="#1a1a1a" text-anchor="start">slit to +i∞</text>
+  <text x="608.5" y="104.1" font-size="12" fill="#1a1a1a" text-anchor="start">i c, c = 8.479</text>
+  <text x="591.5" y="193.1" font-size="12" fill="#1a1a1a" text-anchor="end">i(c − 2π): another branch</text>
+  <text x="608.5" y="341.5" font-size="12" fill="#1a1a1a" text-anchor="start">−i c</text>
+  <text x="608.5" y="77.2" font-size="12" fill="#1a1a1a" text-anchor="start">slit to +i∞</text>
   <circle cx="30" cy="436" r="4.5" fill="#b0306a"/>
   <text x="40" y="440" font-size="12" fill="#1a1a1a">collision on the motion's branch</text>
   <circle cx="280" cy="436" r="4.5" fill="white" stroke="#8a8a8a" stroke-width="1.5"/>
