@@ -60,6 +60,7 @@ from engine.tier12_thermodynamics.statistical_assumptions import (
 from engine.tier11c_fields_that_move.assumptions import ASSUMPTIONS as TIER11C_ENGINE
 from simulation import oscillator
 from simulation.gas_assumptions import TIER12_GAS_ASSUMPTIONS as TIER12_GAS_SIMULATION
+from simulation import phase_patch as patches
 from simulation import prescribed
 from simulation.assumptions import ASSUMPTIONS as TIER0_SIMULATION
 from simulation.assumptions import TIER1_ASSUMPTIONS as TIER1_SIMULATION
@@ -2198,3 +2199,9 @@ def momentum_account(scene):
     if len(space.charges) < 2:
         return None
     return space.momentum_account(scene.time.value)
+
+
+def phase_patch(scene):
+    """The patch of starting states the scene shows, carried by its map step by step, each
+    stage's area read (A5.44; simulation.phase_patch.reading); None with none."""
+    return patches.reading(scene)

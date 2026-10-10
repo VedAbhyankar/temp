@@ -1,0 +1,139 @@
+<title>A Step as a Map of the Plane</title>
+<style>
+{{style}}
+</style>
+
+<div class="page">
+<header class="masthead">
+  <p class="kicker">Physics engine · Tier 5 · Kicks, drifts and the Jacobian, drawn in phase space</p>
+  <h1>A Step as a Map of the Plane</h1>
+  <p class="lede">A square of a glider's starting states, 0.016 J s of phase space, carried 25 steps: forward Euler leaves it 4.5522 times larger, the leapfrog leaves it the same to 1.3 parts in 10¹⁵, and RK4 leaves it 8.41 parts in 10⁵ smaller. A kick is a vertical shear of the plane and a drift a horizontal one; each keeps area, and so does any product of them. This page draws the shears from the sandbox and derives every determinant.</p>
+  <p class="muted" style="max-width: 62ch">The code is cut from the project's files as the page is built, with its line numbers. Every <code>&gt;&gt;&gt;</code> line was run at that moment, and what follows is what it returned. The pictures are the sandbox's own patch view, drawn by <code>tools/phase_patch_shots.py</code>.</p>
+</header>
+
+<nav class="contents" aria-label="Contents">
+  <p>Contents</p>
+  <ol>
+    <li><a href="#plane"><span>1</span>The phase plane and its areas</a></li>
+    <li><a href="#results"><span>2</span>Six results, proved</a></li>
+    <li><a href="#kick"><span>3</span>A kick is a vertical shear</a></li>
+    <li><a href="#drift"><span>4</span>A drift is a horizontal shear</a></li>
+    <li><a href="#leapfrog"><span>5</span>K(½) D K(½): three shears</a></li>
+    <li><a href="#euler"><span>6</span>Forward Euler: two moves added</a></li>
+    <li><a href="#energy"><span>7</span>Why a kept area keeps the energy bounded</a></li>
+    <li><a href="#rk4"><span>8</span>RK4: no shear, a slow loss</a></li>
+    <li><a href="#sources"><span>9</span>Assumptions and sources</a></li>
+  </ol>
+</nav>
+
+<main>
+<section id="plane">
+  <h2><span class="sec">§1</span>The phase plane and its areas</h2>
+  <p>A glider of <var>m</var> = 1 kg on a level air track is tied to the origin by a spring of <var>k</var> = 100 N/m and zero rest length, so the force along the track is <var>F</var>(<var>x</var>) = −<var>k</var> <var>x</var> and <var>ω</var> = √(<var>k</var>/<var>m</var>) = 10 rad/s. Its state is a point (<var>x</var>, <var>p</var>) of the phase plane, <var>p</var> = <var>m</var> <var>v</var>; an area there is in m · kg m/s = J s. The exact motion runs round the ellipse <var>p</var>²/2<var>m</var> + ½ <var>k</var> <var>x</var>² = <var>E</var>, of semi-axes √(2<var>E</var>/<var>k</var>) and √(2<var>m</var><var>E</var>), whose area is π √(2<var>E</var>/<var>k</var>) √(2<var>m</var><var>E</var>) = 2π<var>E</var>/<var>ω</var>. An oscillator's energy is the area of its orbit times <var>ω</var>/2π, so a map that swells areas swells this energy.</p>
+  <p>A step of size <var>h</var> is a map (<var>x</var>, <var>p</var>) → (<var>x</var>′, <var>p</var>′) of the whole plane. The sandbox carries a square of starting states by it (<code>Scene.show_phase_patch</code>, Show › Phase-space patch), its edge sampled at 40 points a side, and reads each stage's area by the shoelace formula, <var>A</var> = ½ |Σ (<var>x</var><sub>i</sub> <var>p</var><sub>i+1</sub> − <var>x</var><sub>i+1</sub> <var>p</var><sub>i</sub>)|. {{code:simulation/phase_patch.py:area}}</p>
+  <figure><img src="phase_patch/leapfrog_sandbox.png" alt="The sandbox with the glider and its patch beside it" style="max-width: 100%"><figcaption>The sandbox at t = 0.13 s: the glider, and beside it its patch under the leapfrog, the step in progress stage by stage, and the area against the step count.</figcaption></figure>
+</section>
+
+<section id="results">
+  <h2><span class="sec">§2</span>Six results, proved</h2>
+  <p>The argument below measures areas, multiplies matrices and composes maps. Six facts carry it, each proved here before it is used.</p>
+  <p>1. The signed area of a triangle. For the triangle with corners O = (0, 0), A = (x₁, p₁) and B = (x₂, p₂), write A and B as vectors with a third component 0. Their cross product A × B has the third-axis component x₁ p₂ − x₂ p₁ and no other, and its size is |A| |B| sin φ, φ the angle from A to B: the base |A| times the height |B| sin φ, twice the triangle's area. So the triangle's signed area is ½ (x₁ p₂ − x₂ p₁), positive when B lies counterclockwise from A and negative otherwise.</p>
+  <p>2. The shoelace formula. For three corners P₁, P₂, P₃ the three signed triangles from O add to</p>
+  <p class="formula">½ [(x₁ p₂ − x₂ p₁) + (x₂ p₃ − x₃ p₂) + (x₃ p₁ − x₁ p₃)] = ½ [(x₂ − x₁)(p₃ − p₁) − (x₃ − x₁)(p₂ − p₁)],</p>
+  <p>as multiplying out the right side shows, and the right side is fact 1 applied to the edges P₁P₂ and P₁P₃ from P₁: the signed area of the triangle P₁P₂P₃, wherever O lies. A polygon with corners P₁, ..., P_n taken counterclockwise is cut by diagonals into triangles. Each diagonal is an edge of two of them, walked in opposite directions, so its two terms cancel, and what remains is a sum over the polygon's own edges: A = ½ Σᵢ (xᵢ pᵢ₊₁ − xᵢ₊₁ pᵢ), with P_(n+1) = P₁. The patch reading uses it at every stage (<code>phase_patch.area</code>).</p>
+  <p>3. A linear map multiplies every area by |det M|. Let M = [[a, b], [c, d]] act on A and B. The third-axis component of (M A) × (M B) is (a x₁ + b p₁)(c x₂ + d p₂) − (a x₂ + b p₂)(c x₁ + d p₁). Its terms a c x₁ x₂ and b d p₁ p₂ appear with both signs and cancel, leaving a d (x₁ p₂ − x₂ p₁) − b c (x₁ p₂ − x₂ p₁) = (a d − b c)(x₁ p₂ − x₂ p₁). Every triangle O A B goes to a triangle of det M times its signed area; by fact 2 every polygon does too. The unit square goes to the parallelogram spanned by M's columns, of area |a d − b c|.</p>
+  <p>4. det (M N) = det M det N. With M = [[a, b], [c, d]] and N = [[e, f], [g, h]], M N = [[a e + b g, a f + b h], [c e + d g, c f + d h]], and</p>
+  <p class="formula">det (M N) = (a e + b g)(c f + d h) − (a f + b h)(c e + d g).</p>
+  <p>Of the eight products, a e c f and a f c e cancel, as do b g d h and b h d g. The four left are a d e h − a d f g + b c f g − b c e h = a d (e h − f g) − b c (e h − f g) = (a d − b c)(e h − f g). Fact 3 says the same in pictures: N scales areas by det N, then M by det M.</p>
+  <p>5. The Jacobian of a map that is not linear, and the limit that makes it an area. A map Φ with continuous second derivatives satisfies Φ(z + δ) = Φ(z) + J(z) δ + R, with |R| ≤ ½ C |δ|², C the largest second derivative over the region (Taylor's theorem with remainder). Cover a region by squares of side s. The image of the square at z lies within ½ C s² (twice, for its far corner at distance √2 s) of the parallelogram Φ(z) + J(z)(square − z), whose area is |det J(z)| s² by fact 3. The two differ in area by at most the strip of width C s² along a perimeter of about 4 s |J|, of order C |J| s³; with about A / s² squares the whole differs by order C |J| A s, which falls to zero with s. In the limit, the area of Φ(R) is ∬_R |det J| dx dp, for a Φ that is one to one on R. Composing two maps, Φ₂(Φ₁(z + δ)) = Φ₂(Φ₁(z) + J₁ δ + O(δ²)) = Φ₂(Φ₁(z)) + J₂ J₁ δ + O(δ²): the Jacobian of a composition is the product of the Jacobians (the chain rule), and with fact 4 its determinant is the product of theirs.</p>
+  <p>6. Cavalieri's principle. The area of a region R is ∬_R dx dp, and taken slice by slice it is ∫ L(x) dx, L(x) the length of R's slice at x (the double integral as an iterated one, Fubini's theorem for a bounded region). Two regions whose slices at every x have the same length have the same area, wherever along its line each slice sits.</p>
+  <p>The reading measures the polygon through the patch's edge points, and fact 2 gives that polygon's area exactly. Where the map is linear the image of a polygon is a polygon (fact 3) and the reading is the image's area to rounding. Where it is not, the edges curve between the points, and the polygon's chords cut off a strip of order the curvature times the square of the spacing along each edge, the error of stopping short of the limit in fact 5; the stiffening spring below measures it.</p>
+</section>
+
+<section id="kick">
+  <h2><span class="sec">§3</span>A kick is a vertical shear</h2>
+  <p>A kick of weight <var>c</var> changes the momentum and leaves the place: <var>x</var>′ = <var>x</var>, <var>p</var>′ = <var>p</var> + <var>c</var> <var>h</var> <var>F</var>(<var>x</var>). {{code:simulation/phase_patch.py:kick}}</p>
+  <p>Every point of the vertical line <var>x</var> = <var>x</var>₀ moves by the same <var>c</var> <var>h</var> <var>F</var>(<var>x</var>₀): the line slides along itself. Take a square of width <var>a</var> and height <var>b</var> with its lower left corner at (<var>x</var>₀, <var>p</var>₀), and <var>F</var> = −<var>k</var> <var>x</var>. Its corners go to (<var>x</var>₀, <var>p</var>₀ − <var>c h k x</var>₀), (<var>x</var>₀ + <var>a</var>, <var>p</var>₀ − <var>c h k</var> (<var>x</var>₀ + <var>a</var>)), (<var>x</var>₀ + <var>a</var>, <var>p</var>₀ + <var>b</var> − <var>c h k</var> (<var>x</var>₀ + <var>a</var>)) and (<var>x</var>₀, <var>p</var>₀ + <var>b</var> − <var>c h k x</var>₀). The vertical sides keep their length <var>b</var> and stay <var>a</var> apart: a parallelogram of base <var>b</var> and height <var>a</var>, area <var>a b</var>. For any <var>F</var>, each vertical slice of a region slides along itself and keeps its length <var>L</var>(<var>x</var>), and the area ∫ <var>L</var>(<var>x</var>) d<var>x</var> is unchanged (Cavalieri's principle).</p>
+  <p>The Jacobian says the same. The kick's matrix of derivatives is</p>
+  <p class="formula"><var>J</var><sub>K</sub> = [[∂<var>x</var>′/∂<var>x</var>, ∂<var>x</var>′/∂<var>p</var>], [∂<var>p</var>′/∂<var>x</var>, ∂<var>p</var>′/∂<var>p</var>]] = [[1, 0], [<var>c h F</var>′(<var>x</var>), 1]],  det <var>J</var><sub>K</sub> = 1 · 1 − 0 = 1.</p>
+  <p>By the change of variables in a double integral, the image of a region <var>R</var> has area ∬<sub>R</sub> |det <var>J</var>| d<var>x</var> d<var>p</var>. With det <var>J</var> = 1 everywhere that is the area of <var>R</var>. A Jacobian determinant of 1 is this statement: every region goes to one of the same area. The glider's square, kicked by half a step of the leapfrog:</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> from simulation import phase_patch
+>>> square = phase_patch.square(0.1, 0.0, 0.02, 0.2)
+>>> phase_patch.area(square)
+>>> force = lambda x: -100.0 * x
+>>> half = phase_patch.kick(square, force, 0.5, 0.025)
+>>> phase_patch.area(half)
+>>> half[0], half[40]
+{{/session}}</code></pre></div></div>
+  <p class="note">The lower left corner (0.08, −0.2) moves down by 0.1 kg m/s, the lower right (0.12, −0.2) down by 0.15: the bottom edge tilts, and the vertical edges keep their 0.4 kg m/s.</p>
+</section>
+
+<section id="drift">
+  <h2><span class="sec">§4</span>A drift is a horizontal shear</h2>
+  <p>A drift of weight <var>c</var> moves the place by the velocity and leaves the momentum: <var>x</var>′ = <var>x</var> + <var>c h p</var>/<var>m</var>, <var>p</var>′ = <var>p</var>. Every horizontal line slides along itself; <var>J</var><sub>D</sub> = [[1, <var>c h</var>/<var>m</var>], [0, 1]], det <var>J</var><sub>D</sub> = 1. {{code:simulation/phase_patch.py:drift}}</p>
+</section>
+
+<section id="leapfrog">
+  <h2><span class="sec">§5</span>K(½) D K(½): three shears</h2>
+  <p>Velocity Verlet is half a kick, a drift and half a kick: <var>p</var><sub>½</sub> = <var>p</var> + ½ <var>h F</var>(<var>x</var>), <var>x</var>′ = <var>x</var> + <var>h p</var><sub>½</sub>/<var>m</var>, <var>p</var>′ = <var>p</var><sub>½</sub> + ½ <var>h F</var>(<var>x</var>′). The first two give <var>x</var>′ = <var>x</var> + <var>h v</var> + ½ <var>h</var>² <var>a</var>, the third <var>v</var>′ = <var>v</var> + ½ <var>h</var> (<var>a</var> + <var>a</var>′): the World's step (<a class="aid" href="correctness.html#assumption-A5.5">A5.5</a>). {{code:simulation/phase_patch.py:stages}}</p>
+  <p>The chain rule makes the step's Jacobian the product of the stages', and det (<var>A B</var>) = det <var>A</var> det <var>B</var>, so the step's determinant is 1 · 1 · 1 = 1 for any force. For <var>F</var> = −<var>k x</var>, with <var>θ</var> = <var>h ω</var>, the product of [[1, 0], [−½ <var>h k</var>, 1]], [[1, <var>h</var>/<var>m</var>], [0, 1]] and [[1, 0], [−½ <var>h k</var>, 1]] is, the right two first, [[1 − <var>θ</var>²/2, <var>h</var>/<var>m</var>], [−½ <var>h k</var>, 1]], and then</p>
+  <p class="formula"><var>M</var><sub>V</sub> = [[1 − <var>θ</var>²/2, <var>h</var>/<var>m</var>], [−<var>h k</var> (1 − <var>θ</var>²/4), 1 − <var>θ</var>²/2]],  det <var>M</var><sub>V</sub> = (1 − <var>θ</var>²/2)² + <var>θ</var>² (1 − <var>θ</var>²/4) = 1 − <var>θ</var>² + <var>θ</var>⁴/4 + <var>θ</var>² − <var>θ</var>⁴/4 = 1.</p>
+  <figure><img src="phase_patch/leapfrog_step_1.png" alt="The leapfrog's first step, stage by stage" style="max-width: 100%"><figcaption>The leapfrog's first step at <var>θ</var> = 0.25: the square (grey), the half kick (blue, vertical sides kept), the drift (orange, horizontal sides kept), the half kick; 0.016 J s at each stage.</figcaption></figure>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> [(label, phase_patch.area(points)) for label, points in phase_patch.stages("velocity verlet", square, force, 1.0, 0.025)]
+{{/session}}</code></pre></div></div>
+  <figure><img src="phase_patch/leapfrog_25_steps.png" alt="The leapfrog's patch after 25 steps" style="max-width: 100%"><figcaption>After 25 steps, one turn: the patch sheared and turned, its area the start's to 1.3 parts in 10¹⁵.</figcaption></figure>
+  <p>Symplectic Euler is the kick and then the drift, <var>M</var><sub>SE</sub> = <var>J</var><sub>D</sub> <var>J</var><sub>K</sub> = [[1 − <var>θ</var>², <var>h</var>/<var>m</var>], [−<var>h k</var>, 1]], det = 1 − <var>θ</var>² + <var>θ</var>² = 1.</p>
+  <figure><img src="phase_patch/symplectic_euler_step_1.png" alt="Symplectic Euler's first step" style="max-width: 100%"><figcaption>Symplectic Euler's first step: a kick, then a drift.</figcaption></figure>
+</section>
+
+<section id="euler">
+  <h2><span class="sec">§6</span>Forward Euler: two moves added</h2>
+  <p>Forward Euler makes both moves from the step's start, <var>x</var>′ = <var>x</var> + <var>h p</var>/<var>m</var>, <var>p</var>′ = <var>p</var> + <var>h F</var>(<var>x</var>): <var>M</var><sub>E</sub> = [[1, <var>h</var>/<var>m</var>], [−<var>h k</var>, 1]] = <var>I</var> + (<var>J</var><sub>D</sub> − <var>I</var>) + (<var>J</var><sub>K</sub> − <var>I</var>), with det <var>M</var><sub>E</sub> = 1 + <var>h</var>² <var>k</var>/<var>m</var> = 1 + <var>θ</var>². Beside <var>M</var><sub>SE</sub> it lacks the −<var>θ</var>² in the corner, the cross term of making one move after the other. The energy grows by the same factor: <var>p</var>′²/<var>m</var> + <var>k x</var>′² = (<var>p</var>² − 2<var>h k x p</var> + <var>h</var>²<var>k</var>²<var>x</var>²)/<var>m</var> + <var>k</var> (<var>x</var>² + 2<var>h x p</var>/<var>m</var> + <var>h</var>²<var>p</var>²/<var>m</var>²) = (1 + <var>θ</var>²)(<var>p</var>²/<var>m</var> + <var>k x</var>²).</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> [(label, phase_patch.area(points)) for label, points in phase_patch.stages("explicit euler", square, force, 1.0, 0.025)]
+>>> phase_patch.per_step("explicit euler", 0.25) ** 25
+{{/session}}</code></pre></div></div>
+  <figure><img src="phase_patch/euler_step_1.png" alt="Forward Euler's first step" style="max-width: 100%"><figcaption>Forward Euler's first step: the drift alone and the kick alone (dashed), each 0.016 J s; both moves added, 0.017 J s.</figcaption></figure>
+  <figure><img src="phase_patch/euler_25_steps.png" alt="Forward Euler after 25 steps" style="max-width: 100%"><figcaption>After 25 steps the patch has spiralled outward and its area is 4.5522223642 times the start's, as 1.0625²⁵.</figcaption></figure>
+</section>
+
+<section id="energy">
+  <h2><span class="sec">§7</span>Why a kept area keeps the energy bounded</h2>
+  <p>An area-keeping map cannot carry the orbit onto a larger ellipse, which would enclose more area. What it keeps is a nearby energy. For the leapfrog on the glider it is <var>H̃</var> = <var>p</var>²/2<var>m</var> + ½ <var>k x</var>² (1 − <var>θ</var>²/4). With <var>m</var> = 1 and <var>c</var> = 1 − <var>θ</var>²/4, <var>M</var><sub>V</sub> gives <var>x</var>′ = (1 − <var>θ</var>²/2) <var>x</var> + <var>h p</var> and <var>p</var>′ = (1 − <var>θ</var>²/2) <var>p</var> − <var>h k c x</var>, and</p>
+  <p class="formula"><var>p</var>′² = (1 − <var>θ</var>²/2)² <var>p</var>² − 2(1 − <var>θ</var>²/2) <var>h k c x p</var> + <var>h</var>² <var>k</var>² <var>c</var>² <var>x</var>²,<br><var>k c x</var>′² = <var>k c</var> (1 − <var>θ</var>²/2)² <var>x</var>² + 2 <var>k c</var> (1 − <var>θ</var>²/2) <var>h x p</var> + <var>k c h</var>² <var>p</var>².</p>
+  <p>The cross terms cancel; the <var>p</var>² coefficient is (1 − <var>θ</var>²/2)² + <var>θ</var>² <var>c</var> = 1 and the <var>x</var>² coefficient <var>k c</var> [<var>θ</var>² <var>c</var> + (1 − <var>θ</var>²/2)²] = <var>k c</var>. So <var>p</var>′² + <var>k c x</var>′² = <var>p</var>² + <var>k c x</var>², every step. The energy <var>H</var> = <var>H̃</var> + (<var>θ</var>²/8) <var>k x</var>² lies between <var>H̃</var> and <var>H̃</var>/<var>c</var>: for the glider between 0.49219 J and 0.5 J, for any number of steps.</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> modified = lambda x, p: 0.5 * p * p + 50.0 * x * x * (1 - 0.25 ** 2 / 4)
+>>> state = [(0.1, 0.0)]
+>>> for _ in range(1000): state = phase_patch.stages("velocity verlet", state, force, 1.0, 0.025)[-1][1]
+>>> modified(*state[0]), modified(0.1, 0.0)
+{{/session}}</code></pre></div></div>
+  <p>For a force that is not linear the same holds within an exponentially small error: a symplectic method of order <var>r</var> applied to a Hamiltonian <var>H</var> that is real-analytic, with a step <var>h</var> below a threshold set by <var>H</var>'s region of analyticity and a numerical solution that stays in a compact set, keeps a modified <var>H̃</var> = <var>H</var> + O(<var>h</var><sup>r</sup>) to within O(e<sup>−c/h</sup>) over times up to e<sup>c/h</sup> (Hairer, Lubich and Wanner, Theorem IX.8.1), stated here without its proof; the glider's case is proved in full above, and no number on this page rests on the theorem. With one degree of freedom, keeping area is the same as being symplectic; with more, symplectic is the stronger condition Φ<sup>T</sup> Ω Φ = Ω that Tier 10 checks.</p>
+  <figure><img src="phase_patch/stiffening_12_steps.png" alt="A stiffening spring's patch after 12 steps" style="max-width: 100%"><figcaption>A spring of 100 N/m and 10⁴ N/m³ under the leapfrog: the kicks bend the vertical edges, and the area is kept slice by slice. The polygon of 40 points an edge reads 0.99988882 of the start's after 12 steps, 160 points 0.99999305: the chords' shortfall, falling as the square of the points.</figcaption></figure>
+</section>
+
+<section id="rk4">
+  <h2><span class="sec">§8</span>RK4: no shear, a slow loss</h2>
+  <p>For <var>F</var> = −<var>k x</var>, RK4's step is <var>R</var> = <var>I</var> + <var>hA</var> + (<var>hA</var>)²/2 + (<var>hA</var>)³/6 + (<var>hA</var>)⁴/24 with <var>A</var> = [[0, 1/<var>m</var>], [−<var>k</var>, 0]]. Since (<var>hA</var>)² = −<var>θ</var>² <var>I</var>, <var>R</var> = <var>α I</var> + <var>β hA</var> with <var>α</var> = 1 − <var>θ</var>²/2 + <var>θ</var>⁴/24 and <var>β</var> = 1 − <var>θ</var>²/6, and det <var>R</var> = <var>α</var>² + <var>β</var>² <var>θ</var>². Expanding, <var>α</var>² = 1 − <var>θ</var>² + <var>θ</var>⁴/3 − <var>θ</var>⁶/24 + <var>θ</var>⁸/576 and <var>β</var>² <var>θ</var>² = <var>θ</var>² − <var>θ</var>⁴/3 + <var>θ</var>⁶/36, so det <var>R</var> = 1 − <var>θ</var>⁶/72 + <var>θ</var>⁸/576. The energy takes the same factor each step.</p>
+  <div class="session"><div class="session-scroll"><pre><code>{{session}}
+>>> phase_patch.per_step("rk4", 0.25)
+>>> phase_patch.area(phase_patch.stages("rk4", square, force, 1.0, 0.025)[-1][1]) / phase_patch.area(square)
+>>> phase_patch.per_step("rk4", 0.25) ** 100000
+{{/session}}</code></pre></div></div>
+  <figure><img src="phase_patch/rk4_25_steps.png" alt="RK4's patch after 25 steps" style="max-width: 100%"><figcaption>RK4 after 25 steps: 0.999915895 of the start's area, beside the derived 0.99999663565²⁵.</figcaption></figure>
+</section>
+
+<section id="sources">
+  <h2><span class="sec">§9</span>Assumptions and sources</h2>
+  <p><a class="aid" href="correctness.html#assumption-A5.44">A5.44</a> {{assumption:A5.44}}</p>
+  <p><a class="aid" href="correctness.html#assumption-A5.5">A5.5</a> {{assumption:A5.5}}</p>
+  <ul>
+    <li>E. Hairer, C. Lubich and G. Wanner, Geometric Numerical Integration, 2nd ed. (Springer, 2006): §I.1 (symplectic Euler and Störmer–Verlet), §VI.2 (area preservation), Theorem IX.8.1 (the modified Hamiltonian over long times).</li>
+    <li>V. I. Arnold, Mathematical Methods of Classical Mechanics, 2nd ed. (Springer, 1989), §16: Liouville's theorem.</li>
+    <li>MIT 8.01 Fall 1999 (W. Lewin), Lecture 10: simple harmonic motion.</li>
+  </ul>
+</section>
+</main>
+</div>
