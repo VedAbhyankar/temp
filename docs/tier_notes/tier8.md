@@ -300,11 +300,13 @@ for a ball (k = 2/5), 0.192 for a disc (k = 1/2) and 0.289 for a ring (k = 1). B
 point does not move, so static friction does no work, and energy gives the same law: a fall h = s sin θ feeds the
 motion and the spin, m g h = ½ m v² (1 + k), so v² = 2 (g sin θ / (1 + k)) s, the speed of a body at the constant
 acceleration above. The mass and the radius cancel. In [A ball, a disc and a ring race down a 30° ramp](preset:ROLLING_RACE)
-three 1 kg steel rollers of radius 0.1 m reach 17.5361, 16.3671 and 12.2753 m/s after 5 s, the closed forms' speeds at
-g = 9.82022 m/s² to the last digit shown, each with a range of 5e-7 m/s or less; each spin is its speed over R. Their
-places lie 8 to 9 mm up the slope from the closed forms', which is the step's own lag: each step moves a place by
-v dt with the velocity of its start, so a body at constant acceleration falls behind by ½ a dt t, 8.8 mm for the ball
-at 5 s, of first order in the step; the place's range, 0.0076 m on x, holds it.
+three 1 kg steel rollers of radius 0.1 m reach 17.5361, 16.3671 and 12.2753 m/s after 5 s; the closed forms at g =
+9.82022 m/s² give 17.5361, 16.3670 and 12.2753 m/s, and the disc's last 2.3e-5 m/s is the planet's pull at each place
+on the slope, its direction and size, which the run follows and the closed forms leave out. Each speed carries a range
+of 5e-7 m/s or less; each spin is its speed over R. Their places lie 8 to 9 mm up the slope from the closed forms',
+which is the step's own lag: each step moves a place by v dt with the velocity of its start, so a body at constant
+acceleration falls behind by ½ a dt t, 8.8 mm for the ball at 5 s, of first order in the step; the place's range,
+0.0076 m on x, holds it.
 
 ### Why a rolling disc's ranges grew
 

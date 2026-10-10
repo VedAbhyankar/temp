@@ -21,7 +21,7 @@ feeds both motions: m g h = ½ m v² + ½ I ω² = ½ m v² (1 + k), so v² = 2 
 cancel; the spread of the mass, k, decides. With the planet's pull at its surface, 9.82022 m/s², and sin 30° = ½:
 
 - the ball, k = 2/5: a = 3.50722 m/s², 17.5361 m/s and 43.8403 m after 5 s;
-- the disc, k = 1/2: a = 3.27341 m/s², 16.3671 m/s and 40.9176 m;
+- the disc, k = 1/2: a = 3.27341 m/s², 16.3670 m/s and 40.9176 m;
 - the ring, k = 1: a = 2.45506 m/s², 12.2753 m/s and 30.6882 m.
 
 Each needs F = m g sin θ k / (1 + k) of friction, 1.40289 N, 1.63670 N and 2.45506 N, and the steel can give up to
