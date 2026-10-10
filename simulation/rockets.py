@@ -25,6 +25,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     Quantity,
     require,
 )
+from engine.tier1_vectors import angles
 from engine.tier1_vectors.vector import Vector
 from engine.tier2_dynamics.particle import Particle
 from engine.tier2_dynamics.units import KILOGRAM
@@ -50,7 +51,7 @@ class Rocket:
     """A body's engine: its stages in firing order, its thrust direction, and its record."""
 
     __slots__ = ("object_id", "direction", "start_direction", "stages", "start_mass", "burning",
-                 "parcel", "masses", "gains", "drops", "history", "shed")  # fmt: skip
+                 "parcel", "masses", "gains", "drops", "history", "shed", "turning")  # fmt: skip
 
     def __init__(self, object_id, direction, mass):
         self.object_id = object_id
@@ -62,6 +63,7 @@ class Rocket:
         self.drops = []  # (t, the stage's dry mass, place, velocity) for each stage let go
         self.history = [(0.0, mass.value)]  # (t, m) for the mass graph
         self.shed = None  # the momentum carried off by the exhaust and the dropped stages
+        self.turning = None  # (angle at t = 0, rate): a direction turning in a plane
 
 
 def _unit(direction, axes):
@@ -121,6 +123,22 @@ class RocketsMixin:
             held.start_direction = held.direction
         self._plan(held)
 
+    def set_thrust_turning(self, rocket_id, angle, rate):
+        """In a plane: the thrust's direction at `angle` above the x axis at t = 0, turning at
+        `rate` (rad/s), so at angle + rate t; None for `rate` ends the turning (A4.15). Each
+        step holds the direction of its middle, so a step of h misses the turn within it by
+        at most |rate| h / 2 either side."""
+        held = self._rocket(rocket_id)
+        if self.axes != 2:  # A4.15: a turn of the thrust is in a plane
+            raise ValueError("a thrust turns at a rate in a plane, a scene of two axes (A4.15)")
+        if rate is None:
+            held.turning = None
+        else:
+            require(angle, DIMENSIONLESS, "an angle in radians")
+            require(rate, DIMENSIONLESS / SECOND, "a turning rate in rad/s")
+            held.turning = (angle, rate)
+        self._plan(held)
+
     def _replan_rockets(self):
         """At the start, each first parcel planned again for a new step size (A4.15)."""
         if self._at_start():
@@ -148,6 +166,11 @@ class RocketsMixin:
         obj = self.get_object(held.object_id)
         stage = held.stages[held.burning] if held.burning < len(held.stages) else None
         h = self.step_size
+        if held.turning is not None:  # A4.15: the direction at the step's middle
+            angle, rate = held.turning
+            held.direction = angles.polar(1.0, angle + rate * (self.time + 0.5 * h))
+            if self._at_start():
+                held.start_direction = held.direction
         if stage is None:
             held.parcel, force = None, None
         else:
