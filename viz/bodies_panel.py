@@ -112,11 +112,6 @@ class BodiesPanel(QWidget):
         self.new_name = field("name")
         self.new_mass = field("mass")
         self.new_mass.setText("1")
-        self.new_gm = field("G M, in place of the mass")
-        self.new_gm.setToolTip(
-            "A body given by its G M, as the Sun, the planets and the Moon are measured: its "
-            "pull is G M without G's range, its mass G M / G (A5.43). Empty: the mass is given"
-        )
         position_row, third_x, self.new_position = components_row("x", "position")
         velocity_row, third_v, self.new_velocity = components_row("v", "velocity")
         for line in self.new_position + self.new_velocity:
@@ -145,7 +140,6 @@ class BodiesPanel(QWidget):
         form.setContentsMargins(0, 0, 0, 0)
         form.addRow("Name", self.new_name)
         form.addRow("Mass", with_unit(self.new_mass, "mass"))
-        form.addRow("Or G M", with_unit(self.new_gm, "gm"))
         form.addRow("Position", position_row)
         form.addRow("Velocity", velocity_row)
         form.addRow("Shape", shape_row)
@@ -261,7 +255,7 @@ class BodiesPanel(QWidget):
         v = [line.text() for line in self.new_velocity[:axes]]
         kind = self.new_shape.currentData()
         if kind is None:
-            self.sandbox.add_body(name, self.new_mass.text(), x, v, self.new_gm.text())
+            self.sandbox.add_body(name, self.new_mass.text(), x, v)
         else:
             self.sandbox.add_rigid_body(
                 name, self.new_mass.text(), x, v, kind, self.new_size.text(), self.new_height.text()

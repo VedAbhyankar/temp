@@ -501,25 +501,25 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p>A body resists a change of spin as it resists a change of velocity. The measure is its moment of inertia about the axis, each bit of mass weighted by the square of its distance from it:</p>
   <p class="formula"><var>I</var> = Σ <var>m</var><sub><var>i</var></sub> <var>r</var><sub><var>i</var></sub>² = ∫ <var>r</var>² d<var>m</var></p>
   <p>For mass spread evenly over a shape the integral has a closed form <a class="aid" href="correctness.html#assumption-A6.2">A6.2</a>. A thin rod of length <var>L</var> has d<var>m</var> = (<var>m</var>/<var>L</var>) d<var>x</var> from −<var>L</var>/2 to <var>L</var>/2, so <var>I</var> = (<var>m</var>/<var>L</var>) · <var>L</var>³/12 = <var>m</var><var>L</var>²/12. A box of width <var>w</var> and height <var>h</var> adds a rod's share for each direction, <var>r</var>² = <var>x</var>² + <var>y</var>²: <var>m</var>(<var>w</var>² + <var>h</var>²)/12. A disc of radius <var>R</var> has rings of mass (<var>m</var>/π<var>R</var>²) 2π<var>r</var> d<var>r</var>, so <var>I</var> = ½ <var>m</var><var>R</var>². A dumbbell has two lumps of <var>m</var>/2 at <var>L</var>/2: <var>m</var><var>L</var>²/4.</p>
-  <figure class="code"><figcaption><span class="code-name">Disc.inertia</span><span class="code-where">engine/tier6_rotation/shapes.py · lines 38–43</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier6_rotation/shapes.py" data-first="38" data-last="43"><span class="ln" data-n="38">    <span class="t-k">def</span> <span class="t-f">inertia</span>(self, mass, signs=POSITIVE):</span>
+  <figure class="code"><figcaption><span class="code-name">Disc.inertia</span><span class="code-where">engine/tier6_rotation/shapes.py · lines 38–43</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier6_rotation/shapes.py" data-first="38" data-last="43"><span class="ln" data-n="38">    <span class="t-k">def</span> <span class="t-f">inertia</span>(self, mass):</span>
 <span class="ln" data-n="39">        <span class="t-d">"""Its moment of inertia about its centre (A6.2).</span></span>
 <span class="ln" data-n="40"></span>
 <span class="ln" data-n="41"><span class="t-d">        I = ½ m r²</span></span>
 <span class="ln" data-n="42"><span class="t-d">        """</span></span>
-<span class="ln" data-n="43">        <span class="t-k">return</span> checked_mass(mass, signs) * self.radius * self.radius * <span class="t-n">0.5</span>  <span class="t-c"># A2.2, as the universe has it</span></span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">Box.inertia</span><span class="code-where">engine/tier6_rotation/shapes.py · lines 62–68</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier6_rotation/shapes.py" data-first="62" data-last="68"><span class="ln" data-n="62">    <span class="t-k">def</span> <span class="t-f">inertia</span>(self, mass, signs=POSITIVE):</span>
+<span class="ln" data-n="43">        <span class="t-k">return</span> checked_mass(mass) * self.radius * self.radius * <span class="t-n">0.5</span></span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Box.inertia</span><span class="code-where">engine/tier6_rotation/shapes.py · lines 62–68</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier6_rotation/shapes.py" data-first="62" data-last="68"><span class="ln" data-n="62">    <span class="t-k">def</span> <span class="t-f">inertia</span>(self, mass):</span>
 <span class="ln" data-n="63">        <span class="t-d">"""Its moment of inertia about its centre (A6.2).</span></span>
 <span class="ln" data-n="64"></span>
 <span class="ln" data-n="65"><span class="t-d">        I = m (w² + h²) / 12</span></span>
 <span class="ln" data-n="66"><span class="t-d">        """</span></span>
 <span class="ln" data-n="67">        w, h = self.width, self.height</span>
-<span class="ln" data-n="68">        <span class="t-k">return</span> checked_mass(mass, signs) * (w * w + h * h) / <span class="t-n">12.0</span>  <span class="t-c"># A2.2, as the universe has it</span></span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">Dumbbell.inertia</span><span class="code-where">engine/tier6_rotation/shapes.py · lines 86–91</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier6_rotation/shapes.py" data-first="86" data-last="91"><span class="ln" data-n="86">    <span class="t-k">def</span> <span class="t-f">inertia</span>(self, mass, signs=POSITIVE):</span>
+<span class="ln" data-n="68">        <span class="t-k">return</span> checked_mass(mass) * (w * w + h * h) / <span class="t-n">12.0</span></span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Dumbbell.inertia</span><span class="code-where">engine/tier6_rotation/shapes.py · lines 86–91</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier6_rotation/shapes.py" data-first="86" data-last="91"><span class="ln" data-n="86">    <span class="t-k">def</span> <span class="t-f">inertia</span>(self, mass):</span>
 <span class="ln" data-n="87">        <span class="t-d">"""Its moment of inertia about its centre, two lumps of m/2 at L/2 (A6.2).</span></span>
 <span class="ln" data-n="88"></span>
 <span class="ln" data-n="89"><span class="t-d">        I = m L² / 4</span></span>
 <span class="ln" data-n="90"><span class="t-d">        """</span></span>
-<span class="ln" data-n="91">        <span class="t-k">return</span> checked_mass(mass, signs) * self.length * self.length * <span class="t-n">0.25</span>  <span class="t-c"># A2.2, as the universe has it</span></span></code></pre></div></figure>
+<span class="ln" data-n="91">        <span class="t-k">return</span> checked_mass(mass) * self.length * self.length * <span class="t-n">0.25</span></span></code></pre></div></figure>
   <p>One mass of 6 kg in four shapes, each 1 m across, and the angular acceleration one torque of 1 N m gives each, α = τ/<var>I</var> <a class="aid" href="correctness.html#assumption-A6.4">A6.4</a>:</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; mass, one = decimal("6", KILOGRAM), decimal("1", METRE)</span>
 <span class="in">&gt;&gt;&gt; forms = [shapes.Disc(decimal("0.5", METRE)), shapes.Box(one, one), shapes.Box(one, 0.0 * METRE), shapes.Dumbbell(one)]</span>
@@ -536,7 +536,7 @@ Dumbbell(length=1 m) | I = 1.5 kg m^2 | alpha = 0.666667 ± 5.6e-17 1/s^2</span>
   <p>About an axis a distance <var>d</var> from the centre of mass, each bit's offset is <var>r</var><sub><var>i</var></sub> + <var>d</var>, and</p>
   <p class="formula">Σ <var>m</var><sub><var>i</var></sub> |<var>r</var><sub><var>i</var></sub> + <var>d</var>|² = Σ <var>m</var><sub><var>i</var></sub> <var>r</var><sub><var>i</var></sub>² + 2 <var>d</var> · Σ <var>m</var><sub><var>i</var></sub> <var>r</var><sub><var>i</var></sub> + <var>m</var> <var>d</var>² = <var>I</var> + <var>m</var> <var>d</var>²</p>
   <p>The middle sum vanishes: about the centre of mass the offsets, weighted by mass, sum to zero. That is the parallel-axis theorem <a class="aid" href="correctness.html#assumption-A6.2">A6.2</a>.</p>
-  <figure class="code"><figcaption><span class="code-name">parallel_axis</span><span class="code-where">engine/tier6_rotation/closed_form.py · lines 47–56</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier6_rotation/closed_form.py" data-first="47" data-last="56"><span class="ln" data-n="47"><span class="t-k">def</span> <span class="t-f">parallel_axis</span>(inertia_about_centre, mass, distance, signs=POSITIVE):</span>
+  <figure class="code"><figcaption><span class="code-name">parallel_axis</span><span class="code-where">engine/tier6_rotation/closed_form.py · lines 47–55</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier6_rotation/closed_form.py" data-first="47" data-last="55"><span class="ln" data-n="47"><span class="t-k">def</span> <span class="t-f">parallel_axis</span>(inertia_about_centre, mass, distance):</span>
 <span class="ln" data-n="48">    <span class="t-d">"""The moment of inertia about an axis parallel to one through the centre of mass (A6.2).</span></span>
 <span class="ln" data-n="49"></span>
 <span class="ln" data-n="50"><span class="t-d">        I_d = I + m d²</span></span>
@@ -544,8 +544,7 @@ Dumbbell(length=1 m) | I = 1.5 kg m^2 | alpha = 0.666667 ± 5.6e-17 1/s^2</span>
 <span class="ln" data-n="52"><span class="t-d">    distance: d, between the two axes</span></span>
 <span class="ln" data-n="53"><span class="t-d">    """</span></span>
 <span class="ln" data-n="54">    require(distance, METRE, <span class="t-s">"a distance between axes"</span>)</span>
-<span class="ln" data-n="55">    mass = checked_mass(mass, signs)  <span class="t-c"># A2.2, as the universe has it</span></span>
-<span class="ln" data-n="56">    <span class="t-k">return</span> checked_inertia(inertia_about_centre) + mass * distance * distance</span></code></pre></div></figure>
+<span class="ln" data-n="55">    <span class="t-k">return</span> checked_inertia(inertia_about_centre) + checked_mass(mass) * distance * distance</span></code></pre></div></figure>
   <p>A 2 kg rod 1.2 m long, held level at one end and let go: about that end <var>I</var> = <var>m</var><var>L</var>²/12 + <var>m</var>(<var>L</var>/2)² = <var>m</var><var>L</var>²/3. Its weight acts at the centre, <var>L</var>/2 out, with the torque <var>m</var><var>g</var><var>L</var>/2, so at the moment of release α = (<var>m</var><var>g</var><var>L</var>/2)/(<var>m</var><var>L</var>²/3) = 3<var>g</var>/2<var>L</var>:</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; rod_mass, length = decimal("2", KILOGRAM), decimal("1.2", METRE)</span>
 <span class="in">&gt;&gt;&gt; about_end = closed_form.parallel_axis(shapes.Box(length, 0.0 * METRE).inertia(rod_mass), rod_mass, length * 0.5)</span>
@@ -560,27 +559,27 @@ Dumbbell(length=1 m) | I = 1.5 kg m^2 | alpha = 0.666667 ± 5.6e-17 1/s^2</span>
   <p>A body's parts sit at fixed places in its own frame. Its angle θ turns each one, <var>r</var>, to <var>R</var>(θ) <var>r</var> in the scene. The rotation matrix gives</p>
   <p class="formula"><var>R</var>(θ) <var>r</var> = (<var>r</var><sub><var>x</var></sub> cos θ − <var>r</var><sub><var>y</var></sub> sin θ, <var>r</var><sub><var>x</var></sub> sin θ + <var>r</var><sub><var>y</var></sub> cos θ) = <var>r</var> cos θ + <var>r</var><sup>⊥</sup> sin θ</p>
   <p>where <var>r</var><sup>⊥</sup> = (−<var>r</var><sub><var>y</var></sub>, <var>r</var><sub><var>x</var></sub>) is <var>r</var> turned a quarter turn counterclockwise, the direction a point at <var>r</var> moves as the body turns about its centre. The quarter turn swaps two components and negates one, so it adds no rounding. The engine writes the turn in vector notation, a vector times a number plus a vector times a number:</p>
-  <figure class="code"><figcaption><span class="code-name">perpendicular</span><span class="code-where">engine/tier6_rotation/body.py · lines 23–36</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier6_rotation/body.py" data-first="23" data-last="36"><span class="ln" data-n="23"><span class="t-k">def</span> <span class="t-f">perpendicular</span>(vector):</span>
-<span class="ln" data-n="24">    <span class="t-d">"""The flat vector turned a quarter turn counterclockwise.</span></span>
-<span class="ln" data-n="25"></span>
-<span class="ln" data-n="26"><span class="t-d">        (x, y) -&gt; (-y, x)</span></span>
-<span class="ln" data-n="27"></span>
-<span class="ln" data-n="28"><span class="t-d">    A point at `vector` from a centre moves this way as the body turns about it. The</span></span>
-<span class="ln" data-n="29"><span class="t-d">    components are swapped and one negated, so no rounding enters.</span></span>
-<span class="ln" data-n="30"><span class="t-d">    """</span></span>
-<span class="ln" data-n="31">    <span class="t-k">if</span> vector.axes != <span class="t-n">2</span>:</span>
-<span class="ln" data-n="32">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(</span>
-<span class="ln" data-n="33">            <span class="t-s">"a quarter turn is made in a plane, on a vector of two axes; this one has "</span></span>
-<span class="ln" data-n="34">            <span class="t-s">f"{vector.axes} (A6.5)"</span></span>
-<span class="ln" data-n="35">        )</span>
-<span class="ln" data-n="36">    <span class="t-k">return</span> Vector(-vector[<span class="t-n">1</span>], vector[<span class="t-n">0</span>])</span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">turned</span><span class="code-where">engine/tier6_rotation/body.py · lines 39–45</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier6_rotation/body.py" data-first="39" data-last="45"><span class="ln" data-n="39"><span class="t-k">def</span> <span class="t-f">turned</span>(local, theta):</span>
-<span class="ln" data-n="40">    <span class="t-d">"""The flat vector `local` turned counterclockwise by the angle theta.</span></span>
-<span class="ln" data-n="41"></span>
-<span class="ln" data-n="42"><span class="t-d">    R(θ) local = local cos θ + perpendicular(local) sin θ</span></span>
-<span class="ln" data-n="43"><span class="t-d">    """</span></span>
-<span class="ln" data-n="44">    angle = reduced(theta)</span>
-<span class="ln" data-n="45">    <span class="t-k">return</span> local * angles.cos(angle) + perpendicular(local) * angles.sin(angle)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">perpendicular</span><span class="code-where">engine/tier6_rotation/body.py · lines 22–35</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier6_rotation/body.py" data-first="22" data-last="35"><span class="ln" data-n="22"><span class="t-k">def</span> <span class="t-f">perpendicular</span>(vector):</span>
+<span class="ln" data-n="23">    <span class="t-d">"""The flat vector turned a quarter turn counterclockwise.</span></span>
+<span class="ln" data-n="24"></span>
+<span class="ln" data-n="25"><span class="t-d">        (x, y) -&gt; (-y, x)</span></span>
+<span class="ln" data-n="26"></span>
+<span class="ln" data-n="27"><span class="t-d">    A point at `vector` from a centre moves this way as the body turns about it. The</span></span>
+<span class="ln" data-n="28"><span class="t-d">    components are swapped and one negated, so no rounding enters.</span></span>
+<span class="ln" data-n="29"><span class="t-d">    """</span></span>
+<span class="ln" data-n="30">    <span class="t-k">if</span> vector.axes != <span class="t-n">2</span>:</span>
+<span class="ln" data-n="31">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(</span>
+<span class="ln" data-n="32">            <span class="t-s">"a quarter turn is made in a plane, on a vector of two axes; this one has "</span></span>
+<span class="ln" data-n="33">            <span class="t-s">f"{vector.axes} (A6.5)"</span></span>
+<span class="ln" data-n="34">        )</span>
+<span class="ln" data-n="35">    <span class="t-k">return</span> Vector(-vector[<span class="t-n">1</span>], vector[<span class="t-n">0</span>])</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">turned</span><span class="code-where">engine/tier6_rotation/body.py · lines 38–44</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier6_rotation/body.py" data-first="38" data-last="44"><span class="ln" data-n="38"><span class="t-k">def</span> <span class="t-f">turned</span>(local, theta):</span>
+<span class="ln" data-n="39">    <span class="t-d">"""The flat vector `local` turned counterclockwise by the angle theta.</span></span>
+<span class="ln" data-n="40"></span>
+<span class="ln" data-n="41"><span class="t-d">    R(θ) local = local cos θ + perpendicular(local) sin θ</span></span>
+<span class="ln" data-n="42"><span class="t-d">    """</span></span>
+<span class="ln" data-n="43">    angle = reduced(theta)</span>
+<span class="ln" data-n="44">    <span class="t-k">return</span> local * angles.cos(angle) + perpendicular(local) * angles.sin(angle)</span></code></pre></div></figure>
   <p>Tier 1's sines refuse an angle beyond 8 rad, and a spinning body passes that in a few turns. So the angle is first brought back into (−π, π] by whole turns, θ − 2π<var>k</var>, with π's own range counted 2<var>k</var> times, by Tier 1's <code>reduced</code>, which Tier 6 wrote for an orientation and Tier 1 took over when a spring's phase passed 8 rad:</p>
   <figure class="code"><figcaption><span class="code-name">reduced</span><span class="code-where">engine/tier1_vectors/angles.py · lines 27–36</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/angles.py" data-first="27" data-last="36"><span class="ln" data-n="27"><span class="t-k">def</span> <span class="t-f">reduced</span>(angle):</span>
 <span class="ln" data-n="28">    <span class="t-d">"""The angle brought into (-π, π] by whole turns, so that its sine and cosine can be summed.</span></span>
@@ -608,64 +607,64 @@ Dumbbell(length=1 m) | I = 1.5 kg m^2 | alpha = 0.666667 ± 5.6e-17 1/s^2</span>
 <section id="step">
   <h2><span class="sec">§6</span>A step of turning, and what it leaves out</h2>
   <p>Turning under a constant torque is Tier 0's motion with new names: θ for <var>x</var>, ω for <var>v</var>, α = τ/<var>I</var> for <var>a</var>. Over one step the exact turn is θ + ω <var>dt</var> + ½ α <var>dt</var>². Forward Euler turns at the spin the step began with, θ ← θ + ω <var>dt</var>, then ω ← ω + α <var>dt</var>, and leaves out ½ α <var>dt</var>², which it declares in the angle's range; symplectic Euler updates ω first and declares as much; velocity Verlet turns by ω <var>dt</var> + ½ α <var>dt</var>², exact under a torque constant through the step <a class="aid" href="correctness.html#assumption-A6.4">A6.4</a>:</p>
-  <figure class="code"><figcaption><span class="code-name">RigidBody.turn</span><span class="code-where">engine/tier6_rotation/body.py · lines 167–189</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier6_rotation/body.py" data-first="167" data-last="189"><span class="ln" data-n="167">    <span class="t-k">def</span> <span class="t-f">turn</span>(self, dt, method=<span class="t-s">"explicit euler"</span>):</span>
-<span class="ln" data-n="168">        <span class="t-d">"""Turn for one step under α = τ / I, then clear the torques (A6.4).</span></span>
-<span class="ln" data-n="169"></span>
-<span class="ln" data-n="170"><span class="t-d">        method: one of</span></span>
-<span class="ln" data-n="171"><span class="t-d">        - "explicit euler": θ += ω dt, then ω += α dt, declaring the ½ |α| dt² left out</span></span>
-<span class="ln" data-n="172"><span class="t-d">        - "symplectic euler": ω first, then θ with the new ω, declaring as much</span></span>
-<span class="ln" data-n="173"><span class="t-d">        - "velocity verlet": θ += ω dt + ½ α dt², exact under a torque constant in the step</span></span>
-<span class="ln" data-n="174"><span class="t-d">        """</span></span>
-<span class="ln" data-n="175">        require(dt, SECOND, <span class="t-s">"a time step dt"</span>)</span>
-<span class="ln" data-n="176">        self._alpha = closed_form.angular_acceleration(self._torque, self._inertia)</span>
-<span class="ln" data-n="177">        truncation = <span class="t-b">abs</span>(self._alpha) * dt * dt * <span class="t-n">0.5</span></span>
-<span class="ln" data-n="178">        <span class="t-k">if</span> method == <span class="t-s">"velocity verlet"</span>:</span>
-<span class="ln" data-n="179">            self._theta = self._theta + self._omega * dt + self._alpha * dt * dt * <span class="t-n">0.5</span></span>
-<span class="ln" data-n="180">            self._omega = self._omega + self._alpha * dt</span>
-<span class="ln" data-n="181">        <span class="t-k">elif</span> method == <span class="t-s">"symplectic euler"</span>:</span>
-<span class="ln" data-n="182">            self._omega = self._omega + self._alpha * dt</span>
-<span class="ln" data-n="183">            self._theta = (self._theta + self._omega * dt).widened_by(truncation)</span>
-<span class="ln" data-n="184">        <span class="t-k">elif</span> method == <span class="t-s">"explicit euler"</span>:</span>
-<span class="ln" data-n="185">            self._theta = (self._theta + self._omega * dt).widened_by(truncation)</span>
-<span class="ln" data-n="186">            self._omega = self._omega + self._alpha * dt</span>
-<span class="ln" data-n="187">        <span class="t-k">else</span>:</span>
-<span class="ln" data-n="188">            <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"no integrator {method!r}"</span>)</span>
-<span class="ln" data-n="189">        self._torque = <span class="t-n">0.0</span> * NEWTON_METRE</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">RigidBody.turn</span><span class="code-where">engine/tier6_rotation/body.py · lines 154–176</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier6_rotation/body.py" data-first="154" data-last="176"><span class="ln" data-n="154">    <span class="t-k">def</span> <span class="t-f">turn</span>(self, dt, method=<span class="t-s">"explicit euler"</span>):</span>
+<span class="ln" data-n="155">        <span class="t-d">"""Turn for one step under α = τ / I, then clear the torques (A6.4).</span></span>
+<span class="ln" data-n="156"></span>
+<span class="ln" data-n="157"><span class="t-d">        method: one of</span></span>
+<span class="ln" data-n="158"><span class="t-d">        - "explicit euler": θ += ω dt, then ω += α dt, declaring the ½ |α| dt² left out</span></span>
+<span class="ln" data-n="159"><span class="t-d">        - "symplectic euler": ω first, then θ with the new ω, declaring as much</span></span>
+<span class="ln" data-n="160"><span class="t-d">        - "velocity verlet": θ += ω dt + ½ α dt², exact under a torque constant in the step</span></span>
+<span class="ln" data-n="161"><span class="t-d">        """</span></span>
+<span class="ln" data-n="162">        require(dt, SECOND, <span class="t-s">"a time step dt"</span>)</span>
+<span class="ln" data-n="163">        self._alpha = closed_form.angular_acceleration(self._torque, self._inertia)</span>
+<span class="ln" data-n="164">        truncation = <span class="t-b">abs</span>(self._alpha) * dt * dt * <span class="t-n">0.5</span></span>
+<span class="ln" data-n="165">        <span class="t-k">if</span> method == <span class="t-s">"velocity verlet"</span>:</span>
+<span class="ln" data-n="166">            self._theta = self._theta + self._omega * dt + self._alpha * dt * dt * <span class="t-n">0.5</span></span>
+<span class="ln" data-n="167">            self._omega = self._omega + self._alpha * dt</span>
+<span class="ln" data-n="168">        <span class="t-k">elif</span> method == <span class="t-s">"symplectic euler"</span>:</span>
+<span class="ln" data-n="169">            self._omega = self._omega + self._alpha * dt</span>
+<span class="ln" data-n="170">            self._theta = (self._theta + self._omega * dt).widened_by(truncation)</span>
+<span class="ln" data-n="171">        <span class="t-k">elif</span> method == <span class="t-s">"explicit euler"</span>:</span>
+<span class="ln" data-n="172">            self._theta = (self._theta + self._omega * dt).widened_by(truncation)</span>
+<span class="ln" data-n="173">            self._omega = self._omega + self._alpha * dt</span>
+<span class="ln" data-n="174">        <span class="t-k">else</span>:</span>
+<span class="ln" data-n="175">            <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"no integrator {method!r}"</span>)</span>
+<span class="ln" data-n="176">        self._torque = <span class="t-n">0.0</span> * NEWTON_METRE</span></code></pre></div></figure>
 </section>
 
 <section id="calculator">
   <h2><span class="sec">§7</span>The turning calculator, every step</h2>
   <p>As a body's motion has its calculator, so does its turning: <code>Spin</code>, a stretch of constant torque in closed form, θ(<var>t</var>) = θ<sub>0</sub> + ω<sub>0</sub>(<var>t</var> − <var>t</var><sub>0</sub>) + ½ α (<var>t</var> − <var>t</var><sub>0</sub>)², begun again at every change of torque, from its own angle and spin, and at every edit by hand. After every step the simulated angle and spin must agree with it, or the step fails <a class="aid" href="correctness.html#assumption-A6.11">A6.11</a>:</p>
-  <figure class="code"><figcaption><span class="code-name">Spin</span><span class="code-where">simulation/scene.py · lines 210–229</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="210" data-last="229"><span class="ln" data-n="210"><span class="t-k">class</span> <span class="t-f">Spin</span>:</span>
-<span class="ln" data-n="211">    <span class="t-d">"""A stretch of the calculator's turning for one rigid body (Tier 6): from</span></span>
-<span class="ln" data-n="212"><span class="t-d">    moment t0 at angle theta0, turning at omega0, with constant angular</span></span>
-<span class="ln" data-n="213"><span class="t-d">    acceleration alpha, the torques in force through it kept, and what began it:</span></span>
-<span class="ln" data-n="214"><span class="t-d">    "start", an edit of "orientation" or "omega", or None for a change of torque</span></span>
-<span class="ln" data-n="215"><span class="t-d">    (A6.11)."""</span></span>
+  <figure class="code"><figcaption><span class="code-name">Spin</span><span class="code-where">simulation/scene.py · lines 208–227</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="208" data-last="227"><span class="ln" data-n="208"><span class="t-k">class</span> <span class="t-f">Spin</span>:</span>
+<span class="ln" data-n="209">    <span class="t-d">"""A stretch of the calculator's turning for one rigid body (Tier 6): from</span></span>
+<span class="ln" data-n="210"><span class="t-d">    moment t0 at angle theta0, turning at omega0, with constant angular</span></span>
+<span class="ln" data-n="211"><span class="t-d">    acceleration alpha, the torques in force through it kept, and what began it:</span></span>
+<span class="ln" data-n="212"><span class="t-d">    "start", an edit of "orientation" or "omega", or None for a change of torque</span></span>
+<span class="ln" data-n="213"><span class="t-d">    (A6.11)."""</span></span>
+<span class="ln" data-n="214"></span>
+<span class="ln" data-n="215">    __slots__ = (<span class="t-s">"t0"</span>, <span class="t-s">"theta0"</span>, <span class="t-s">"omega0"</span>, <span class="t-s">"alpha"</span>, <span class="t-s">"cause"</span>, <span class="t-s">"torques"</span>)</span>
 <span class="ln" data-n="216"></span>
-<span class="ln" data-n="217">    __slots__ = (<span class="t-s">"t0"</span>, <span class="t-s">"theta0"</span>, <span class="t-s">"omega0"</span>, <span class="t-s">"alpha"</span>, <span class="t-s">"cause"</span>, <span class="t-s">"torques"</span>)</span>
-<span class="ln" data-n="218"></span>
-<span class="ln" data-n="219">    <span class="t-k">def</span> <span class="t-f">__init__</span>(self, t0, theta0, omega0, alpha, cause=<span class="t-s">"start"</span>, torques=<span class="t-k">None</span>):</span>
-<span class="ln" data-n="220">        self.t0, self.theta0, self.omega0, self.alpha = t0, theta0, omega0, alpha</span>
-<span class="ln" data-n="221">        self.cause, self.torques = cause, torques <span class="t-k">or</span> {}</span>
-<span class="ln" data-n="222"></span>
-<span class="ln" data-n="223">    <span class="t-k">def</span> <span class="t-f">state</span>(self, t):</span>
-<span class="ln" data-n="224">        <span class="t-d">"""(theta, omega) at moment t, in closed form (A6.4)."""</span></span>
-<span class="ln" data-n="225">        elapsed = t - self.t0</span>
-<span class="ln" data-n="226">        <span class="t-k">return</span> (</span>
-<span class="ln" data-n="227">            turning.orientation_at(self.theta0, self.omega0, self.alpha, elapsed),</span>
-<span class="ln" data-n="228">            turning.angular_velocity_at(self.omega0, self.alpha, elapsed),</span>
-<span class="ln" data-n="229">        )</span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">Scene._spin</span><span class="code-where">simulation/scene.py · lines 892–901</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="892" data-last="901"><span class="ln" data-n="892">    <span class="t-k">def</span> <span class="t-f">_spin</span>(self, obj, theta0, omega0, cause):</span>
-<span class="ln" data-n="893">        <span class="t-d">"""A new stretch of turning from now, under the torques in force (A6.11)."""</span></span>
-<span class="ln" data-n="894">        total = <span class="t-n">0.0</span> * NEWTON_METRE</span>
-<span class="ln" data-n="895">        <span class="t-k">for</span> tau <span class="t-k">in</span> obj.torques.values():</span>
-<span class="ln" data-n="896">            total = total + tau</span>
-<span class="ln" data-n="897">        held = self._constraints.torque_on(obj.<span class="t-b">id</span>)</span>
-<span class="ln" data-n="898">        <span class="t-k">if</span> held <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span>:  <span class="t-c"># A8.10: the constraints' torque acts through the next step</span></span>
-<span class="ln" data-n="899">            total = total + held</span>
-<span class="ln" data-n="900">        alpha = turning.angular_acceleration(total, obj.particle.inertia)</span>
-<span class="ln" data-n="901">        <span class="t-k">return</span> Spin(self._time, theta0, omega0, alpha, cause, <span class="t-b">dict</span>(obj.torques))</span></code></pre></div></figure>
+<span class="ln" data-n="217">    <span class="t-k">def</span> <span class="t-f">__init__</span>(self, t0, theta0, omega0, alpha, cause=<span class="t-s">"start"</span>, torques=<span class="t-k">None</span>):</span>
+<span class="ln" data-n="218">        self.t0, self.theta0, self.omega0, self.alpha = t0, theta0, omega0, alpha</span>
+<span class="ln" data-n="219">        self.cause, self.torques = cause, torques <span class="t-k">or</span> {}</span>
+<span class="ln" data-n="220"></span>
+<span class="ln" data-n="221">    <span class="t-k">def</span> <span class="t-f">state</span>(self, t):</span>
+<span class="ln" data-n="222">        <span class="t-d">"""(theta, omega) at moment t, in closed form (A6.4)."""</span></span>
+<span class="ln" data-n="223">        elapsed = t - self.t0</span>
+<span class="ln" data-n="224">        <span class="t-k">return</span> (</span>
+<span class="ln" data-n="225">            turning.orientation_at(self.theta0, self.omega0, self.alpha, elapsed),</span>
+<span class="ln" data-n="226">            turning.angular_velocity_at(self.omega0, self.alpha, elapsed),</span>
+<span class="ln" data-n="227">        )</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Scene._spin</span><span class="code-where">simulation/scene.py · lines 867–876</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="867" data-last="876"><span class="ln" data-n="867">    <span class="t-k">def</span> <span class="t-f">_spin</span>(self, obj, theta0, omega0, cause):</span>
+<span class="ln" data-n="868">        <span class="t-d">"""A new stretch of turning from now, under the torques in force (A6.11)."""</span></span>
+<span class="ln" data-n="869">        total = <span class="t-n">0.0</span> * NEWTON_METRE</span>
+<span class="ln" data-n="870">        <span class="t-k">for</span> tau <span class="t-k">in</span> obj.torques.values():</span>
+<span class="ln" data-n="871">            total = total + tau</span>
+<span class="ln" data-n="872">        held = self._constraints.torque_on(obj.<span class="t-b">id</span>)</span>
+<span class="ln" data-n="873">        <span class="t-k">if</span> held <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span>:  <span class="t-c"># A8.10: the constraints' torque acts through the next step</span></span>
+<span class="ln" data-n="874">            total = total + held</span>
+<span class="ln" data-n="875">        alpha = turning.angular_acceleration(total, obj.particle.inertia)</span>
+<span class="ln" data-n="876">        <span class="t-k">return</span> Spin(self._time, theta0, omega0, alpha, cause, <span class="t-b">dict</span>(obj.torques))</span></code></pre></div></figure>
   <p>The preset <code>MOTOR_SPINS_A_WHEEL</code>: a 4 kg disc of radius 0.5 m, <var>I</var> = 0.5 kg m², driven by 5 N m for 2 s, stepped every millisecond. Then the same wheel under velocity Verlet:</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from simulation.presets import find_preset, load</span>
 <span class="in">&gt;&gt;&gt; motor = load(find_preset("MOTOR_SPINS_A_WHEEL"))</span>

@@ -67,10 +67,9 @@ class SceneCalls:
 
         return self._attempt("Adding a body", add)
 
-    def add_body(self, name=None, mass="1", x=None, v=None, gm=None):
+    def add_body(self, name=None, mass="1", x=None, v=None):
         """Add a body with a mass (Tier 2): `mass` typed in kg, `x` and `v` a text per
-        component (zero where not given). A line refuses one (A2.17). `gm`, typed in m^3/s^2,
-        gives the body by its G M instead, its pull without G's range (A5.43)."""
+        component (zero where not given). A line refuses one (A2.17)."""
         name = name or f"Body {len(self.scene.objects()) + 1}"
 
         def add():
@@ -81,9 +80,6 @@ class SceneCalls:
                 zero = ["0"] * self.scene.axes
                 position = self._place(zero if x is None else x)
                 velocity = inputs.entered_vector("velocity", v or zero)
-            if gm is not None and gm.strip():
-                by_gm = inputs.entered("gm", gm)  # A5.43: the body's G M
-                return self._added(self.scene.add_body(name, x=position, v=velocity, gm=by_gm))
             mass_typed = inputs.entered("mass", mass)
             return self._added(self.scene.add_body(name, x=position, v=velocity, mass=mass_typed))
 

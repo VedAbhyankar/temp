@@ -602,42 +602,42 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="truncation">
   <h2><span class="sec">§8</span>The truncation, estimated</h2>
   <p>Beside the proven parts the World declares the integrator's truncation, which it estimates <a class="aid" href="correctness.html#assumption-A5.6">A5.6</a>. It carries two shadows from the same start, stepped at half and at a quarter of the step. Richardson's table takes the error's first two powers of the step out of the three runs: <var>h</var><sup><var>p</var></sup> and <var>h</var><sup><var>q</var></sup>, 1 and 2 for either Euler, 2 and 4 for Verlet. Its estimate of the run's error goes on each axis, and the length of its second column, the term a two-run estimate leaves out, goes on every axis as the margin for the rest.</p>
-  <figure class="code"><figcaption><span class="code-name">World._declared</span><span class="code-where">engine/tier5_gravitation/integrators.py · lines 293–328</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/integrators.py" data-first="293" data-last="328"><span class="ln" data-n="293">    <span class="t-k">def</span> <span class="t-f">_declared</span>(self, run, half, quarter):</span>
-<span class="ln" data-n="294">        <span class="t-d">"""Each body's declared error on its place and velocity (A5.6, A5.23 to A5.25).</span></span>
-<span class="ln" data-n="295"></span>
-<span class="ln" data-n="296"><span class="t-d">        run, half, quarter: (places, velocities) stepped at h, h/2 and h/4; a, b and c a</span></span>
-<span class="ln" data-n="297"><span class="t-d">        body's place, or velocity, in each. With (p, q) the integrator's EXPANSION,</span></span>
-<span class="ln" data-n="298"><span class="t-d">        Richardson's table gives</span></span>
-<span class="ln" data-n="299"></span>
-<span class="ln" data-n="300"><span class="t-d">            T1(h)   = b + (b - a) / (2^p - 1)                    C h^p taken out</span></span>
-<span class="ln" data-n="301"><span class="t-d">            T1(h/2) = c + (c - b) / (2^p - 1)</span></span>
-<span class="ln" data-n="302"><span class="t-d">            T2      = T1(h/2) + (T1(h/2) - T1(h)) / (2^q - 1)    D h^q taken out</span></span>
-<span class="ln" data-n="303"></span>
-<span class="ln" data-n="304"><span class="t-d">            error = |a - T2| on each axis + |T1(h) - T2| on every axis + the sensitivity's</span></span>
-<span class="ln" data-n="305"></span>
-<span class="ln" data-n="306"><span class="t-d">        a - T2 is the run's error to the next power of h; T1(h) - T2 is the D h^q term,</span></span>
-<span class="ln" data-n="307"><span class="t-d">        and its length, on every axis, is the margin for what the table leaves out, whose</span></span>
-<span class="ln" data-n="308"><span class="t-d">        direction is unknown. Derivation: docs/tier_notes/tier5.md, "What each step</span></span>
-<span class="ln" data-n="309"><span class="t-d">        leaves out".</span></span>
-<span class="ln" data-n="310"><span class="t-d">        """</span></span>
-<span class="ln" data-n="311">        p, q = EXPANSION[self.method]</span>
-<span class="ln" data-n="312">        low, high = <span class="t-n">1.0</span> / (<span class="t-n">2</span>**p - <span class="t-n">1</span>), <span class="t-n">1.0</span> / (<span class="t-n">2</span>**q - <span class="t-n">1</span>)</span>
-<span class="ln" data-n="313">        bound = self.sensitivity.declared()</span>
-<span class="ln" data-n="314">        d, nd = run[<span class="t-n">0</span>][<span class="t-n">0</span>].axes, <span class="t-b">len</span>(run[<span class="t-n">0</span>]) * run[<span class="t-n">0</span>][<span class="t-n">0</span>].axes</span>
-<span class="ln" data-n="315">        every_axis = Vector(*(Quantity(<span class="t-n">1.0</span>, DIMENSIONLESS) <span class="t-k">for</span> _ <span class="t-k">in</span> <span class="t-b">range</span>(d)))</span>
-<span class="ln" data-n="316">        x_error, v_error = [], []</span>
-<span class="ln" data-n="317">        <span class="t-k">for</span> i <span class="t-k">in</span> <span class="t-b">range</span>(<span class="t-b">len</span>(run[<span class="t-n">0</span>])):</span>
-<span class="ln" data-n="318">            beside_x = Vector(*(Quantity(bound[i * d + k], METRE) <span class="t-k">for</span> k <span class="t-k">in</span> <span class="t-b">range</span>(d)))</span>
-<span class="ln" data-n="319">            beside_v = Vector(</span>
-<span class="ln" data-n="320">                *(Quantity(bound[nd + i * d + k], METRE_PER_SECOND) <span class="t-k">for</span> k <span class="t-k">in</span> <span class="t-b">range</span>(d))</span>
-<span class="ln" data-n="321">            )</span>
-<span class="ln" data-n="322">            <span class="t-k">for</span> j, (errors, beside) <span class="t-k">in</span> <span class="t-b">enumerate</span>(((x_error, beside_x), (v_error, beside_v))):</span>
-<span class="ln" data-n="323">                a, b, c = run[j][i], half[j][i], quarter[j][i]</span>
-<span class="ln" data-n="324">                first, first_half = b + (b - a) * low, c + (c - b) * low</span>
-<span class="ln" data-n="325">                second = first_half + (first_half - first) * high</span>
-<span class="ln" data-n="326">                margin = (first - second).magnitude()  <span class="t-c"># A5.6: the rest, its direction unknown</span></span>
-<span class="ln" data-n="327">                errors.append((a - second).axis_sizes() + every_axis * margin + beside)</span>
-<span class="ln" data-n="328">        <span class="t-k">return</span> x_error, v_error</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">World._declared</span><span class="code-where">engine/tier5_gravitation/integrators.py · lines 277–312</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/integrators.py" data-first="277" data-last="312"><span class="ln" data-n="277">    <span class="t-k">def</span> <span class="t-f">_declared</span>(self, run, half, quarter):</span>
+<span class="ln" data-n="278">        <span class="t-d">"""Each body's declared error on its place and velocity (A5.6, A5.23 to A5.25).</span></span>
+<span class="ln" data-n="279"></span>
+<span class="ln" data-n="280"><span class="t-d">        run, half, quarter: (places, velocities) stepped at h, h/2 and h/4; a, b and c a</span></span>
+<span class="ln" data-n="281"><span class="t-d">        body's place, or velocity, in each. With (p, q) the integrator's EXPANSION,</span></span>
+<span class="ln" data-n="282"><span class="t-d">        Richardson's table gives</span></span>
+<span class="ln" data-n="283"></span>
+<span class="ln" data-n="284"><span class="t-d">            T1(h)   = b + (b - a) / (2^p - 1)                    C h^p taken out</span></span>
+<span class="ln" data-n="285"><span class="t-d">            T1(h/2) = c + (c - b) / (2^p - 1)</span></span>
+<span class="ln" data-n="286"><span class="t-d">            T2      = T1(h/2) + (T1(h/2) - T1(h)) / (2^q - 1)    D h^q taken out</span></span>
+<span class="ln" data-n="287"></span>
+<span class="ln" data-n="288"><span class="t-d">            error = |a - T2| on each axis + |T1(h) - T2| on every axis + the sensitivity's</span></span>
+<span class="ln" data-n="289"></span>
+<span class="ln" data-n="290"><span class="t-d">        a - T2 is the run's error to the next power of h; T1(h) - T2 is the D h^q term,</span></span>
+<span class="ln" data-n="291"><span class="t-d">        and its length, on every axis, is the margin for what the table leaves out, whose</span></span>
+<span class="ln" data-n="292"><span class="t-d">        direction is unknown. Derivation: docs/tier_notes/tier5.md, "What each step</span></span>
+<span class="ln" data-n="293"><span class="t-d">        leaves out".</span></span>
+<span class="ln" data-n="294"><span class="t-d">        """</span></span>
+<span class="ln" data-n="295">        p, q = EXPANSION[self.method]</span>
+<span class="ln" data-n="296">        low, high = <span class="t-n">1.0</span> / (<span class="t-n">2</span>**p - <span class="t-n">1</span>), <span class="t-n">1.0</span> / (<span class="t-n">2</span>**q - <span class="t-n">1</span>)</span>
+<span class="ln" data-n="297">        bound = self.sensitivity.declared()</span>
+<span class="ln" data-n="298">        d, nd = run[<span class="t-n">0</span>][<span class="t-n">0</span>].axes, <span class="t-b">len</span>(run[<span class="t-n">0</span>]) * run[<span class="t-n">0</span>][<span class="t-n">0</span>].axes</span>
+<span class="ln" data-n="299">        every_axis = Vector(*(Quantity(<span class="t-n">1.0</span>, DIMENSIONLESS) <span class="t-k">for</span> _ <span class="t-k">in</span> <span class="t-b">range</span>(d)))</span>
+<span class="ln" data-n="300">        x_error, v_error = [], []</span>
+<span class="ln" data-n="301">        <span class="t-k">for</span> i <span class="t-k">in</span> <span class="t-b">range</span>(<span class="t-b">len</span>(run[<span class="t-n">0</span>])):</span>
+<span class="ln" data-n="302">            beside_x = Vector(*(Quantity(bound[i * d + k], METRE) <span class="t-k">for</span> k <span class="t-k">in</span> <span class="t-b">range</span>(d)))</span>
+<span class="ln" data-n="303">            beside_v = Vector(</span>
+<span class="ln" data-n="304">                *(Quantity(bound[nd + i * d + k], METRE_PER_SECOND) <span class="t-k">for</span> k <span class="t-k">in</span> <span class="t-b">range</span>(d))</span>
+<span class="ln" data-n="305">            )</span>
+<span class="ln" data-n="306">            <span class="t-k">for</span> j, (errors, beside) <span class="t-k">in</span> <span class="t-b">enumerate</span>(((x_error, beside_x), (v_error, beside_v))):</span>
+<span class="ln" data-n="307">                a, b, c = run[j][i], half[j][i], quarter[j][i]</span>
+<span class="ln" data-n="308">                first, first_half = b + (b - a) * low, c + (c - b) * low</span>
+<span class="ln" data-n="309">                second = first_half + (first_half - first) * high</span>
+<span class="ln" data-n="310">                margin = (first - second).magnitude()  <span class="t-c"># A5.6: the rest, its direction unknown</span></span>
+<span class="ln" data-n="311">                errors.append((a - second).axis_sizes() + every_axis * margin + beside)</span>
+<span class="ln" data-n="312">        <span class="t-k">return</span> x_error, v_error</span></code></pre></div></figure>
   <p>Take G as its middle, exact, so that nothing is seeded and the range is the estimate and the rounding alone, and step the circle at a hundred steps an orbit:</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; import math</span>
 <span class="in">&gt;&gt;&gt; exact_G, gm = Quantity(G.value, G.dimension), G.value * 1e12</span>
