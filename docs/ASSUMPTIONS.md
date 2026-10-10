@@ -259,6 +259,8 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A9.24 | 9 | simulation | A harmonic closed form only where the law is linear | - |
 | A9.25 | 9 | simulation | A body on springs alone on a line keeps to the oscillator's closed form | - |
 | A9.26 | 9 | simulation | A speed of sound below the speed of light | - |
+| A9.27 | 9 | engine | Air drag grows as the square of the speed | - |
+| A9.28 | 9 | simulation | A drag outside its regime is flagged, and the run goes on | - |
 | A10.1 | 10 | engine | A system is its coordinates and L = T - U | - |
 | A10.2 | 10 | engine | The Euler-Lagrange equations by nested dual numbers | - |
 | A10.3 | 10 | engine | The mass matrix is surely positive definite | - |
