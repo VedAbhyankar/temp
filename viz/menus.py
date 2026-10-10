@@ -73,6 +73,13 @@ class Menus:
             "The change of place since the start chosen (the start time in the vector bar): "
             "the same from any origin",
         )  # fmt: skip
+        self.orbit_action = a(
+            "Orbit: eccentricity vector and angular momentum", self._set_orbit, None, True,
+            False,
+            "Each body's orbit about the body of greatest G M besides it, read as the two alone "
+            "(A5.45): the eccentricity vector e from that body, drawn as e p (p = h.h / mu), "
+            "and h = r x v at the body, out of the page or into it",
+        )  # fmt: skip
         self.components_action = a(
             "Components along the axes", self._set_components, None, True, False,
             "Each arrow shown resolved into arrows along x and y (and z), from its tail",
@@ -81,6 +88,11 @@ class Menus:
             "x-t and y-t beside the path", self._set_time_graphs, None, True, False,
             "The place's components against time beside the path: the path hides its time, "
             "the graphs put it on an axis",
+        )  # fmt: skip
+        self.patch_action = a(
+            "Phase-space patch", self._set_phase_patch, None, True, False,
+            "A square of starting states about the selected body's start, carried by the "
+            "integrator's map step by step beside the scene, its area read at every stage (A5.44)",
         )  # fmt: skip
         self.equal_arrows_action = a("Arrows of one length, size by shade", self.set_equal_arrows,
                                      None, True, False)  # fmt: skip
@@ -119,8 +131,9 @@ class Menus:
         """The Show menu's items: what the views draw over the scene."""
         return [
             self.position_action, self.displacement_action, self.velocity_action,
-            self.acceleration_action, self.force_arrows_action, self.components_action,
-            self.time_graphs_action, self.equal_arrows_action, None, self.calculator_action, self.ranges_action,
+            self.acceleration_action, self.force_arrows_action, self.orbit_action,
+            self.components_action,
+            self.time_graphs_action, self.patch_action, self.equal_arrows_action, None, self.calculator_action, self.ranges_action,
             self.values_action, None, self.vector_field_action, self.potential_field_action,
             None, self.strobe_action, self.vertical_action, self.side_views_action,
         ]  # fmt: skip
@@ -248,12 +261,25 @@ class Menus:
         self.plane.show_displacement = self.solid.show_displacement = bool(on)
         self.refresh()
 
+    def _set_orbit(self, on):
+        self.plane.show_orbit = self.solid.show_orbit = bool(on)
+        self.refresh()
+
     def _set_components(self, on):
         self.plane.show_components = self.solid.show_components = bool(on)
         self.refresh()
 
     def _set_time_graphs(self, on):
         self.component_graphs.setVisible(bool(on) and self.scene.axes > 1)
+        self.refresh()
+
+    def _set_phase_patch(self, on):
+        """Carry a patch from the selected body by the scene's integrator, or hide it."""
+        scene = self.scene
+        if on and scene.phase_patch() is None and self.selected is not None:
+            self._attempt("A patch", lambda: scene.show_phase_patch(self.selected))
+        elif not on and scene.phase_patch() is not None:
+            self._attempt("Hiding the patch", scene.hide_phase_patch)
         self.refresh()
 
     def apply_shows(self, shows):
@@ -268,6 +294,7 @@ class Menus:
             view.show_position = "position" in chosen
             view.show_displacement = "displacement" in chosen
             view.show_components = "components" in chosen
+            view.show_orbit = "orbit" in chosen
         self.displacement_start = 0.0
         self.vector_bar.start.setText("0")
         for action, name in ((self.position_action, "position"),
@@ -276,6 +303,7 @@ class Menus:
                              (self.acceleration_action, "acceleration"),
                              (self.force_arrows_action, "forces"),
                              (self.components_action, "components"),
+                             (self.orbit_action, "orbit"),
                              (self.time_graphs_action, "time graphs")):  # fmt: skip
             action.setChecked(name in chosen)
 

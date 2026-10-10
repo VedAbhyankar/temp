@@ -52,8 +52,7 @@ finishing a third to a half of a large brief (B3 1 of 4, B5 2 of 7, B2 1 of 6).
 
 1. Smaller briefs: two or three presets per history task, one capability per engine task, so a task finishes
    inside its budget and the reviewer judges a whole (saves the restarts and the context each restart rebuilds).
-2. The Sonnet reviewer share for work below rung 4 rises from one in three to one in two: of five Sonnet reviews,
-   four sound passes and one real defect caught, the same as the Opus record.
+2. Reviews on Opus only; Haiku at graded efforts for the lower rungs; no Sonnet (the owner, 2026-10-09).
 3. Haiku at rung 2 for sandbox views, figure scripts, test registration, stale numbers and exact-spec fixes: eight
    of eight such tasks passed review. Physics, history and the book stay on Opus.
 4. Re-reviews by the same reviewer, resumed with the builder's answer (it keeps its context); fixes by the same

@@ -1,9 +1,11 @@
 """The Springs page: each spring's stiffness, rest length, length, stretch, tension, stored
 energy and where its parameters come from (A9.21); the heat the dashpots and meetings have
 made and the work the drives have done (A9.18); each chain's lowest normal modes (A9.16);
-each string's Courant number, rounding radius and energy (A9.19). Its controls add a spring
-between two bodies or take one away, each a Scene call made through the window's one place
-for edits. Every number is the simulation's, from simulation.readings.
+each string's Courant number, rounding radius and energy (A9.19); each air drag's C_d, the
+air's density, the Reynolds number and the terminal speed, with the spans flagged outside the
+drag's regime (A9.27, A9.28). Its controls add a spring between two bodies or take one away,
+and set or take away a body's air drag (a sphere's: C_d, the air's density, the diameter),
+each a Scene call made through the window's one place for edits. Every number is the simulation's, from simulation.readings.
 """
 
 from PySide6.QtWidgets import (
@@ -49,7 +51,7 @@ class SpringsPanel(QWidget):
     """Every spring of the scene, a row each, its chains' modes and its strings, and the
     controls that add or remove a spring."""
 
-    def __init__(self, on_add, on_remove):
+    def __init__(self, on_add, on_remove, on_air=None):
         super().__init__()
         self.account = QLabel("")
         self.account.setWordWrap(True)
@@ -79,6 +81,32 @@ class SpringsPanel(QWidget):
                        self.strings):  # fmt: skip
             layout.addWidget(widget)
         layout.addLayout(controls)
+        self.airs = QLabel("")
+        self.airs.setWordWrap(True)
+        layout.addWidget(self.airs)
+        self.air_body = QComboBox()
+        self.air_body.setToolTip("The body the air drag acts on")
+        self.drag_coefficient = QLineEdit("0.47")
+        self.drag_coefficient.setToolTip("The drag coefficient C_d, a pure number (A9.27)")
+        self.density = QLineEdit("1.2")
+        self.density.setToolTip("The still air's density rho in kg/m^3 (A9.27)")
+        self.diameter = QLineEdit("0.127")
+        self.diameter.setToolTip("The sphere's diameter in m: A = pi d^2 / 4, and L = d in Re")
+        self.set_air = QPushButton("Set air drag")
+        self.clear_air = QPushButton("No air drag")
+        if on_air is not None:
+            self.set_air.clicked.connect(lambda: on_air(
+                self.air_body.currentData(), self.drag_coefficient.text(), self.density.text(),
+                self.diameter.text()))  # fmt: skip
+            self.clear_air.clicked.connect(
+                lambda: on_air(self.air_body.currentData(), None, None, None)
+            )
+        air = QHBoxLayout()
+        for widget in (QLabel("air drag on"), self.air_body, QLabel("C_d"), self.drag_coefficient,
+                       QLabel("rho, kg/m^3"), self.density, QLabel("d, m"), self.diameter,
+                       self.set_air, self.clear_air):  # fmt: skip
+            air.addWidget(widget)
+        layout.addLayout(air)
 
     def _chosen(self):
         row = self.table.currentRow()
@@ -99,11 +127,12 @@ class SpringsPanel(QWidget):
         )
         _fill(self.modes, mode_rows(scene))
         self.strings.setText(string_text(scene))
+        self.airs.setText(air_text(scene))
         self._offer(scene)
 
     def _offer(self, scene):
         bodies = [(o.name, o.id) for o in scene.objects() if getattr(o, "mass", None) is not None]
-        for box in (self.first, self.second):
+        for box in (self.first, self.second, self.air_body):
             chosen = box.currentData()
             box.blockSignals(True)
             box.clear()
@@ -145,4 +174,19 @@ def string_text(scene):
         )
         lines.append(f"String {row['name']}: r = {row['courant']:g}, rounding radius "
                      f"{row['radius']:.2g} m, energy {row['energy']:.6g} J, {domain}.")  # fmt: skip
+    return "\n".join(lines)
+
+
+def air_text(scene):
+    """One line for each body under air drag: C_d, rho, kappa, Re now, the terminal speed and
+    the spans flagged outside the drag's regime (A9.27, A9.28)."""
+    lines = []
+    for row in readings.air_drag_rows(scene):
+        terminal = "none" if row["terminal_speed"] is None else figure_text(row["terminal_speed"])
+        regime = "inside the regime" if row["inside"] else "outside the regime"
+        flagged = "; ".join(f"t = {a:.3g} to {b:.3g} s: {why}" for a, b, why in row["flagged"])
+        lines.append(f"Air drag on {row['name']}: C_d {figure_text(row['drag_coefficient'])}, "
+                     f"rho {figure_text(row['density'])}, kappa {figure_text(row['kappa'])}, "
+                     f"Re {row['reynolds']:.3g} ({regime}), terminal speed {terminal}"
+                     + (f". Flagged: {flagged}" if flagged else "") + ".")  # fmt: skip
     return "\n".join(lines)
