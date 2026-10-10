@@ -261,8 +261,8 @@ def reading(scene):
     """The patch the scene shows, carried; None with none. Each patch after n whole steps
     (`patches`, its points, its area and its area over the start's), the stages of the step
     in progress at the scene's time (`stages`), the step's det for a linear force beside the
-    areas measured, the energy's level through the start (`orbit`) and why the patch is
-    outside A5.44 (`flags`)."""
+    areas measured, the energy's level through the start for a linear force (`orbit`, None
+    otherwise) and why the patch is outside A5.44 (`flags`)."""
     patch = scene.phase_patch()
     if patch is None:
         return None
@@ -329,7 +329,9 @@ def _carried(scene, patch):
         "half": (dx, dp),
         "patches": patches,
         "all_stages": all_stages,
-        "orbit": _orbit(cx, cp, k, mass, middle),
+        "orbit": (
+            _orbit(cx, cp, k, mass, middle) if linear else None
+        ),  # a tangent ellipse is no orbit
         "flags": left_out(scene, patch.body, patch.axis),
     }
 

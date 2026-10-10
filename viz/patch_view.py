@@ -40,6 +40,14 @@ STAGE_COLOURS = {
     "step: both moves added": "#a23b2a",
     "step": "#6b3fa0",
 }
+SECOND_KICK = "#2e7d4f"  # the leapfrog's second half kick, apart from its first
+SHEARS = {
+    "half kick": "vertical shear",
+    "kick": "vertical shear",
+    "kick alone": "vertical shear",
+    "drift": "horizontal shear",
+    "drift alone": "horizontal shear",
+}
 PATCH = QColor("#1f4e9a")
 ORBIT = QColor("#9aa4b1")
 
@@ -172,6 +180,14 @@ class PatchCanvas(QWidget):
         if found["orbit"]:
             painter.setPen(QPen(ORBIT, 1.2, Qt.PenStyle.DashLine))
             painter.drawPolyline(QPolygonF([to(p) for p in found["orbit"]]))
+        painter.setPen(ink)
+        key = (
+            "dashed: the exact motion's ellipse through the patch's centre"
+            if found["orbit"]
+            else "no exact orbit drawn: the force is not linear across the patch"
+        )
+        painter.drawText(QRectF(rect.left() + 6, rect.top() + 4, rect.width() - 12, 16),
+                         Qt.AlignmentFlag.AlignLeft, key)  # fmt: skip
         current = upto[-1]
         count = len(upto)
         for k, patch in enumerate(upto):
@@ -195,7 +211,8 @@ class PatchCanvas(QWidget):
         _title(painter, ink, QRectF(rect.left(), line, rect.width(), 1),
                f"step {found['stage_step']}, stage by stage")  # fmt: skip
         for k, stage in enumerate(stages):
-            colour = QColor(STAGE_COLOURS.get(stage["label"], "#1c1c1c"))
+            second = stage["label"] == "half kick" and k > 1  # the leapfrog's closing half kick
+            colour = QColor(SECOND_KICK if second else STAGE_COLOURS.get(stage["label"], "#1c1c1c"))
             dashed = stage["label"].endswith("alone")
             pen = QPen(colour, 1.6 if k else 1.2)
             if dashed:
@@ -206,10 +223,26 @@ class PatchCanvas(QWidget):
             painter.setBrush(QBrush(fill))
             painter.drawPolygon(QPolygonF([to(p) for p in stage["points"]]))
             painter.setPen(colour)
-            label = f"{k}. {stage['label']}: area {number(stage['area'], 10)} J s"
+            shear = SHEARS.get(stage["label"])
+            name = stage["label"] + (f" ({shear})" if shear else "")
+            label = f"{k}. {name}: area {number(stage['area'], 10)} J s"
             painter.drawText(QRectF(rect.left(), line, rect.width(), 16),
                              Qt.AlignmentFlag.AlignLeft, label)  # fmt: skip
             line += 15
+        # One state followed through the step: the square's lower left corner, an arrow from
+        # where each stage takes it from (the stage before for a composition of shears, the
+        # step's start for forward Euler's moves and RK4) to where it puts it.
+        chained = found["method"] in ("velocity verlet", "symplectic euler")
+        corner = to(stages[0]["points"][0])
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QBrush(QColor(STAGE_COLOURS["start"])))
+        painter.drawEllipse(corner, 3.0, 3.0)
+        for k in range(1, len(stages)):
+            stage = stages[k]
+            second = stage["label"] == "half kick" and k > 1
+            colour = QColor(SECOND_KICK if second else STAGE_COLOURS.get(stage["label"], "#1c1c1c"))
+            tail = to(stages[k - 1 if chained else 0]["points"][0])
+            _arrow(painter, tail, to(stage["points"][0]), colour)
         painter.setBrush(Qt.BrushStyle.NoBrush)
 
     def _areas(self, painter, ink, rect, found):
@@ -261,6 +294,25 @@ class PatchCanvas(QWidget):
         )
         painter.drawText(QRectF(rect.left(), rect.bottom() + 16, rect.width(), 16),
                          Qt.AlignmentFlag.AlignLeft, note)  # fmt: skip
+
+
+def _arrow(painter, tail, head, colour):
+    """A straight arrow from `tail` to `head` in pixels, its head a filled triangle."""
+    dx, dy = head.x() - tail.x(), head.y() - tail.y()
+    length = (dx * dx + dy * dy) ** 0.5  # pixels: where to draw, no physics
+    if length < 4.0:
+        return
+    ux, uy = dx / length, dy / length
+    painter.setPen(QPen(colour, 1.6))
+    painter.drawLine(tail, head)
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(QBrush(colour))
+    back = QPointF(head.x() - 9.0 * ux, head.y() - 9.0 * uy)
+    painter.drawPolygon(QPolygonF([
+        head,
+        QPointF(back.x() - 4.0 * uy, back.y() + 4.0 * ux),
+        QPointF(back.x() + 4.0 * uy, back.y() - 4.0 * ux),
+    ]))  # fmt: skip
 
 
 def _title(painter, ink, rect, text):
