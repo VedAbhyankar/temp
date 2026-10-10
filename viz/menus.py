@@ -82,6 +82,11 @@ class Menus:
             "The place's components against time beside the path: the path hides its time, "
             "the graphs put it on an axis",
         )  # fmt: skip
+        self.patch_action = a(
+            "Phase-space patch", self._set_phase_patch, None, True, False,
+            "A square of starting states about the selected body's start, carried by the "
+            "integrator's map step by step beside the scene, its area read at every stage (A5.44)",
+        )  # fmt: skip
         self.equal_arrows_action = a("Arrows of one length, size by shade", self.set_equal_arrows,
                                      None, True, False)  # fmt: skip
         self.vector_field_action = a(
@@ -120,7 +125,7 @@ class Menus:
         return [
             self.position_action, self.displacement_action, self.velocity_action,
             self.acceleration_action, self.force_arrows_action, self.components_action,
-            self.time_graphs_action, self.equal_arrows_action, None, self.calculator_action, self.ranges_action,
+            self.time_graphs_action, self.patch_action, self.equal_arrows_action, None, self.calculator_action, self.ranges_action,
             self.values_action, None, self.vector_field_action, self.potential_field_action,
             None, self.strobe_action, self.vertical_action, self.side_views_action,
         ]  # fmt: skip
@@ -254,6 +259,15 @@ class Menus:
 
     def _set_time_graphs(self, on):
         self.component_graphs.setVisible(bool(on) and self.scene.axes > 1)
+        self.refresh()
+
+    def _set_phase_patch(self, on):
+        """Carry a patch from the selected body by the scene's integrator, or hide it."""
+        scene = self.scene
+        if on and scene.phase_patch() is None and self.selected is not None:
+            self._attempt("A patch", lambda: scene.show_phase_patch(self.selected))
+        elif not on and scene.phase_patch() is not None:
+            self._attempt("Hiding the patch", scene.hide_phase_patch)
         self.refresh()
 
     def apply_shows(self, shows):

@@ -1,6 +1,6 @@
 """A SpringSystem's bodies stepped together by one of Tier 5's three integrators.
 
-The forces depend on where the bodies are, how fast they move (dashpots, drag) and when
+The forces depend on where the bodies are, how fast they move (dashpots, drag, air drag) and when
 (drives). The run keeps its own nominal state, as Tier 5's World does, and declares its
 error from a shadow run at half the step: the gap between the two, times 2^p / (2^p - 1)
 for an integrator of order p and one gap more, and each step's rounding added (A9.6,
@@ -118,7 +118,7 @@ class SpringWorld:
         return places, speeds, meetings
 
     def _drags(self):
-        return bool(self.system.dashpots or self.system.drags)
+        return bool(self.system.dashpots or self.system.drags or self.system.airs)
 
     def _meet(self, x1, v1, xs, vs, h, later):
         """Bodies whose spring closed past its start's direction meet and stick (A9.13): each
