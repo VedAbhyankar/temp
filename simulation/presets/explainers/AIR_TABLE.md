@@ -14,7 +14,7 @@ An air table seen from above, stepped every 0.1 ms, collisions elastic. Puck A, 
 
 At t = 0.1765 s, B and C collide. t = 0.3218. A and C. *t = 0.3986.* C strikes D, which starts to move at (0.610, −0.192) m/s. t = 0.4846. A and C again. Each row in the Collisions tab keeps its pair's momentum and kinetic energy.
 
-At t = 2 s, the system's momentum reads (0.2, 0.25) kg m/s, kept, its range about 10⁻¹⁰ kg m/s after four collisions.
+At t = 2 s, the system's momentum reads (0.2, 0.25) kg m/s, kept, its range about 3 × 10⁻¹¹ kg m/s after four collisions.
 
 ### What it shows
 

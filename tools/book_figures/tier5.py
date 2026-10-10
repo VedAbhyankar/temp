@@ -25,8 +25,10 @@ def _pair_energy(frame, first, second, gm_first, gm_second):
 def energy_exchange():
     """The visitor's two-body energy about the Earth, m eps, and the Earth-Moon pair's, mu_EM
     eps_EM (mu_EM the pair's reduced mass), each as its change from the start, in units of
-    10^25 J, against time in days; and their sum, which differs from zero by the visitor's
-    energy of interaction with the Moon, large only at the meeting."""
+    10^25 J, against time in days; and their sum, which differs from zero by the change of the
+    visitor's energy of interaction with the Moon, large only at the meeting, and of the term
+    from the Earth's motion about the pair's centre, -m (v - V).u - m u.u/2 (the lesson's
+    derivation)."""
     from engine.tier5_gravitation.units import EARTH_GM, G, MOON_GM
     from simulation.presets import saved_runs
 

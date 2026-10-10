@@ -116,6 +116,7 @@ from simulation.engines import EnginesMixin
 from simulation.fluids import FluidsMixin
 from simulation.induction import InductionMixin
 from simulation.optics import OpticsMixin
+from simulation.phase_patch import PhasePatchMixin
 from simulation.prescribed import PrescribedMixin
 from simulation.wave_bench import WaveBenchMixin
 from simulation.fields_that_move import MovingFieldsMixin
@@ -557,6 +558,7 @@ class Scene(
     BrownianMixin,
     EinsteinMixin,
     GasesMixin,
+    PhasePatchMixin,
 ):
     """Bodies on a line, in a plane or in space, moved together on one clock."""
 
@@ -592,6 +594,7 @@ class Scene(
         self._law_breaks = {}  # law -> the first moment in the stretch it was not kept
         self._law_checks = set()  # A5.22: the laws watched, each a warning when not kept
         self._world = None
+        self._estimate_left_at = None  # A5.6: (the World, the moment its estimate stopped)
         self._contacts = touching.Contacts()  # Tier 7: restitution, pairs apart, the log
         self._charges = charging.Charges()  # Tier 11a: charges, sources, the Boris step
         self._constraints = holding.Constraints()  # Tier 8: friction, joints, the solver
@@ -878,8 +881,9 @@ class Scene(
                 "a relativistic scene builds a long body from separate pieces (A13.14)"
             )
         obj = self.add_body(name, x, v, mass, color=color)
-        obj.particle = RigidBody(x, v, mass, shape, orientation, omega,
-                                 self.rule("A2.2"))  # A2.2, as the universe has it
+        obj.particle = RigidBody(
+            x, v, mass, shape, orientation, omega, self.rule("A2.2")
+        )  # A2.2, as the universe has it
         obj.shape = shape
         obj.start_spin = (obj.particle.orientation, obj.particle.omega)
         obj.spins = [self._spin(obj, *obj.start_spin, "start")]
@@ -2011,6 +2015,42 @@ class Scene(
         if self._world is not None:
             self._world.restart()
 
+    def estimate_trust(self):
+        """A5.6: whether the World's estimated truncation can still be trusted, or None where
+        no World estimates one (no World stepping, or a uniform field, whose is proven).
+
+        {"share": the latest step's remainder over its margin, "worst": the largest since the
+        estimate began, "limit": REMAINDER_SHARE; "turn", "worst_turn", "turn_limit": the
+        step's turn h kappa read the same way against TURN_LIMIT (A5.32), "turn_passed" the
+        latest step's own flag, "steps_past_turn" the steps so flagged and "unproven" why the
+        latest step's orbit lies outside the turn's proof, or None; "left_at": the moment
+        either first passed its limit, from which the ranges are no longer trustworthy, or
+        None; "left_by": "turn" or "remainder"; "steps_since": the World's steps since its
+        estimate began, and "left_step": the step it passed at}.
+        """
+        world = self._world
+        if world is None or world.remainder_share is None:
+            return None
+        left_at = None
+        if world.estimate_left is not None and self._estimate_left_at is not None:
+            if self._estimate_left_at[0] is world:
+                left_at = self._estimate_left_at[1]
+        return {
+            "share": world.remainder_share,
+            "worst": world.worst_remainder_share,
+            "limit": stepping.REMAINDER_SHARE,
+            "turn": world.turn,
+            "worst_turn": world.worst_turn,
+            "turn_limit": stepping.TURN_LIMIT,
+            "turn_passed": world.turn_passed,
+            "steps_past_turn": world.steps_past_turn,
+            "unproven": world.unproven,
+            "left_by": world.left_by,
+            "left_at": left_at,
+            "steps_since": world.steps,
+            "left_step": world.estimate_left,
+        }
+
     # --- charges, fields and currents (Tier 11a) -------------------------------------------
 
     def set_charge(self, object_id, charge):
@@ -3031,7 +3071,11 @@ class Scene(
             if other is not obj and self._acts_on("gravitation", other):
                 try:
                     found[other.id] = field.pair_force(
-                        obj.mass, here, other.mass, other.particle.x.nominal(), self.metric,
+                        obj.mass,
+                        here,
+                        other.mass,
+                        other.particle.x.nominal(),
+                        self.metric,
                         other.gm,
                     )  # A5.43: the other's G M where given
                 except IndeterminateError:  # A5.17: no force where the law has no slope
@@ -3052,7 +3096,11 @@ class Scene(
             if other is not obj and self._acts_on("gravitation", other):
                 try:
                     field.pair_force(
-                        obj.mass, here, other.mass, other.particle.x.nominal(), self.metric,
+                        obj.mass,
+                        here,
+                        other.mass,
+                        other.particle.x.nominal(),
+                        self.metric,
                         other.gm,
                     )  # A5.43: the other's G M where given
                 except IndeterminateError as reason:
@@ -3787,6 +3835,9 @@ class Scene(
             self._steps += 1
             self._steps_in_epoch += 1
             self._time = self._epoch + self._steps_in_epoch * self._step_size
+            stepped = self._world if world else None
+            if stepped is not None and stepped.estimate_left == stepped.steps:
+                self._estimate_left_at = (stepped, self._time)  # A5.6: the moment it rose
             if growing is not None:  # A5.2: G as it is at the step's end, for the readings
                 growing.at(self._time)
             if self._em is not None:  # A11.49: the grids catch up with the scene's clock

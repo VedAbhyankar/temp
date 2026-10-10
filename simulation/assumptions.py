@@ -1173,6 +1173,25 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
         ],
     ),
     Assumption(
+        "A5.44",
+        "A phase patch is carried by its body's springs alone, along one axis",
+        "A patch of starting states differs from its body's start along one axis only, place "
+        "and momentum; each state is carried by the springs' force on the body there, the "
+        "other end of each spring its anchor or the other body held at its start. Every other "
+        "force, a named force, a field's pull, another body's, a dashpot's, a drag, a drive, "
+        "a contact spring, is left out of the patch's map. Where the scene has one at the "
+        "start, or the body starts moving off the axis, the patch is flagged as outside A5.44 "
+        "with what is left out, and drawn still. The patch is a reading: the scene's run is "
+        "stepped as before.",
+        ["simulation.phase_patch.spring_force", "simulation.phase_patch.left_out"],
+        [
+            "tests/test_tier5_phase_patch.py::test_a_force_besides_the_springs_flags_the_patch_"
+            "and_it_is_drawn_still",
+            "tests/test_tier5_phase_patch.py::test_euler_grows_the_area_by_one_plus_h_squared_"
+            "omega_squared_a_step",
+        ],
+    ),
+    Assumption(
         "A5.45",
         "A body's orbit about another is read as the two bodies alone, bound by its energy's sign",
         "The orbit of a body about a primary is read from their relative place r and velocity "
