@@ -119,13 +119,12 @@ tests once at the end; a reviewer runs only the architecture and style tests aft
 agents run the suite (touched, slow and full) on branches before merge and on main after merges, and report
 failures, which go back to the cheapest rung that can fix them.
 
-## The Sonnet reviewer trial (the owner, 2026-10-08 evening)
+## Models (the owner, 2026-10-09, final)
 
-To see whether review costs less without losing quality: each review of work below rung 4 goes to a `reviewer` run
-on Sonnet (high effort) with probability one in two (raised from one in three, 2026-10-09, after five sound Sonnet reviews), drawn at launch (`python3 -c "import random; print(random.random() < 1/2)"`);
-reviews of rung-4 work (proofs, history and statistics against the record) and the coordinator stay on Opus. Each
-record line names the reviewer's model. A Sonnet-passed branch whose defect a later Opus pass finds is noted on the
-Sonnet line; after ten Sonnet reviews the coordinator compares the two models' catch rates and reports to the owner.
+Only Opus 5.5 and Haiku 5.5. Haiku at the effort the task needs (low, medium, high, max) for the lower rungs; Opus
+for engine physics, history, the book and every review. No Sonnet, no random draw: the trial of 2026-10-08 and 09
+(five Sonnet reviews, four passes and one real defect caught) is closed. Each sub-agent's output stays under about
+300k tokens per request: a brief sized to finish within that, or split.
 
 ## Calibration
 

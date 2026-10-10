@@ -54,8 +54,10 @@ Read with `owner_notes_2026-10-08.md` (items 1 to 24). Numbered on from there. T
 37. Figures of physical phenomena come from the sandbox by preference, built by scripts per preset into a directory
     of their own (stills, animations, sound), embedded in the book.
 38. A review of every source: additions, corrections, and no Wikipedia or Wikipedia-derived sources.
-39. A radical option: a word, line or entity in the book's text linked to a small inline box showing the code that
-    implements it (the function and its few lines), opened on click.
+39. Inline code in the book: the first time a term with a code representation appears (velocity, a quantity, a
+    field, an integrator), the word itself opens a small inline box showing how the code represents it (the class
+    or function and its few lines); the box recurs only where the context or the representation changes. The same
+    for larger entities (a constraint row, a scene component).
 40. The book is the proxy for the engine's quality: the codebase (architecture, physics engine, mathematics library,
     simulations, presets) is to an AI what a reference book is to a human; written so that any AI could build its
     own universe from it alone. The aim beyond the project: natural language to a scene, rendered by a small local
@@ -85,3 +87,8 @@ Read with `owner_notes_2026-10-08.md` (items 1 to 24). Numbered on from there. T
     charged body falling onto an oppositely charged one, its mass set to zero mid-fall.
 46. The engines separated (physics, mathematics, simulation), the mathematics library standing alone with presets of
     its own (matrices, eigenvalues and eigenvectors in 3D, vector spaces).
+47. Models: Opus 5.5 and Haiku 5.5 only, Haiku at graded efforts for the lower rungs, Opus for building physics,
+    the book and all reviews; no Sonnet and no random draw. A sub-agent's output stays under about 300k tokens per
+    request.
+48. A handover asset for a fresh cloud session on another account: `HANDOVER.md` section 8 current and the prompt in
+    `docs/plans/next_session.md`.
