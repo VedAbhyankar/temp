@@ -28,6 +28,7 @@ from simulation.presets.tier5_predictions import PREDICTION_PRESETS
 from simulation.presets.tier5_neptune import NEPTUNE_PRESETS
 from simulation.presets.tier5_thought import TIER5_THOUGHT_PRESETS
 from simulation.presets.tier5_tides import TIER5_TIDE_PRESETS
+from simulation.presets.tier5_phase import TIER5_PHASE_PRESETS
 from simulation.presets.tier6 import TIER6_PRESETS
 from simulation.presets.tier6_3d import TIER6_3D_PRESETS
 from simulation.presets.tier6_thought import TIER6_THOUGHT_PRESETS
@@ -84,6 +85,7 @@ ALL = (
     + TIER5_NEWTON_2_PRESETS
     + TIER5_THOUGHT_PRESETS
     + TIER5_TIDE_PRESETS
+    + TIER5_PHASE_PRESETS
     + TIER6_PRESETS
     + TIER6_3D_PRESETS
     + TIER6_THOUGHT_PRESETS
