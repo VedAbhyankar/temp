@@ -1,0 +1,154 @@
+"""A figure's page: the SVG it accumulates, the space its marks take, and the label placer.
+
+Every label goes through Canvas.label, which tries places around its anchor, nearest first, and
+takes the first whose box overlaps no text, no registered mark and stays on the page. A label
+moved off its first place gets a thin leader line to its anchor. Canvas.overlaps() lists any
+text boxes that still overlap; the tests require it empty for every figure.
+"""
+
+import html
+from pathlib import Path
+
+from figures.lib import style
+from figures.lib.geometry import Box, P
+
+# The places tried around an anchor, in order: (dx, dy) on the page, y down. A caller may
+# put its preferred directions first with `prefer`.
+AROUND = ((1, 0), (1, -1), (0, -1), (-1, -1), (-1, 0), (-1, 1), (0, 1), (1, 1))
+RADII = (1.0, 2.0, 3.5, 5.5, 8.0, 11.0, 15.0)  # in units of style.LABEL_GAP
+
+
+def text_box(at, words, size, anchor="start"):
+    """The page Box a line of monospace text occupies, its baseline starting at `at`."""
+    width = len(words) * size * style.CHAR_WIDTH
+    left = at.x - {"start": 0.0, "middle": width / 2.0, "end": width}[anchor]
+    top = at.y - size * style.ASCENT
+    return Box(left, top, left + width, top + size * style.LINE_HEIGHT)
+
+
+class Canvas:
+    """One figure: width and height in pixels, a title for its aria label."""
+
+    def __init__(self, width, height, title, margin=8.0):
+        self.width, self.height, self.title = width, height, title
+        self.page = Box(margin, margin, width - margin, height - margin)
+        self.parts = []
+        self.texts = []  # (Box, words) of every line of text drawn
+        self.marks = []  # Boxes of shapes labels must avoid
+        self.lines = []  # (P, P) segments labels must not cross
+
+    # --- what the marks register -------------------------------------------------------
+
+    def add(self, svg):
+        self.parts.append(svg)
+
+    def avoid_box(self, box):
+        self.marks.append(box)
+
+    def avoid_segment(self, a, b):
+        self.lines.append((a, b))
+
+    def free(self, box, margin=2.0):
+        """Whether a box is on the page and clear of text, marks and lines."""
+        if not box.inside(self.page):
+            return False
+        if any(box.overlaps(other, margin) for other, _ in self.texts):
+            return False
+        if any(box.overlaps(other) for other in self.marks):
+            return False
+        grown = box.grown(margin)
+        return not any(grown.crosses(a, b) for a, b in self.lines)
+
+    # --- text --------------------------------------------------------------------------
+
+    def text(self, at, words, size=style.TEXT, ink=style.INK, anchor="start", weight=None):
+        """A line of text at a fixed place; registered so labels avoid it. Returns its Box."""
+        box = text_box(at, words, size, anchor)
+        self.texts.append((box, words))
+        bold = f' font-weight="{weight}"' if weight else ""
+        self.add(
+            f'<text x="{at.x:.1f}" y="{at.y:.1f}" font-size="{size}" text-anchor="{anchor}" '
+            f'fill="{ink}"{bold}>{html.escape(words)}</text>'
+        )
+        return box
+
+    def lines_of_text(self, at, lines, size=style.SMALL, ink=style.INK_2, anchor="start"):
+        """Several lines at a fixed place, one under the other."""
+        step = size * style.LINE_HEIGHT
+        return [self.text(at + P(0, k * step), words, size, ink, anchor) for k, words in enumerate(lines)]
+
+    def label(self, anchor, lines, ink=style.INK, size=style.TEXT, prefer=(), leader=True):
+        """Lines of text placed near `anchor` where they overlap nothing; returns their Box.
+
+        prefer: directions (dx, dy) tried first, e.g. along an arrow beyond its head."""
+        lines = [lines] if isinstance(lines, str) else list(lines)
+        width = max(len(w) for w in lines) * size * style.CHAR_WIDTH
+        height = len(lines) * size * style.LINE_HEIGHT
+        order = list(prefer) + [d for d in AROUND if d not in prefer]
+        for radius in RADII:
+            r = radius * style.LABEL_GAP
+            for dx, dy in order:
+                box = _placed(anchor, dx, dy, r, width, height)
+                if self.free(box):
+                    return self._draw_label(anchor, box, lines, ink, size, leader and radius > 2.0)
+        raise ValueError(f"no free place for the label {lines[0]!r} near {anchor}")
+
+    def _draw_label(self, anchor, box, lines, ink, size, leader):
+        if leader:
+            end = box.nearest(anchor)
+            start = anchor + style.LABEL_GAP * 0.5 * (end - anchor).unit()
+            self.add(
+                f'<line x1="{start.x:.1f}" y1="{start.y:.1f}" x2="{end.x:.1f}" y2="{end.y:.1f}" '
+                f'stroke="{style.INK_3}" stroke-width="0.8"/>'
+            )
+        step = size * style.LINE_HEIGHT
+        for k, words in enumerate(lines):
+            self.text(P(box.left, box.top + size * style.ASCENT + k * step), words, size, ink)
+        return box
+
+    # --- output -------------------------------------------------------------------------
+
+    def overlaps(self):
+        """Pairs of text lines whose boxes overlap: none in a figure that teaches."""
+        found = []
+        for i, (a, wa) in enumerate(self.texts):
+            for b, wb in self.texts[i + 1 :]:
+                if a.overlaps(b):
+                    found.append((wa, wb))
+        return found
+
+    def svg(self, extra=""):
+        return (
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {self.width} {self.height}" '
+            f'width="{self.width}" height="{self.height}" role="img" '
+            f'aria-label="{html.escape(self.title)}" font-family="{style.FONT}">'
+            f'<rect width="{self.width}" height="{self.height}" fill="{style.PAPER}"/>'
+            f"{''.join(self.parts)}{extra}</svg>\n"
+        )
+
+    def write(self, path, extra=""):
+        """Write the SVG to `path`, refusing a figure whose labels overlap."""
+        clashes = self.overlaps()
+        if clashes:
+            raise ValueError(f"{self.title}: overlapping text {clashes}")
+        path = Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(self.svg(extra), encoding="utf-8")
+        return path
+
+
+def _placed(anchor, dx, dy, r, width, height):
+    """The label's box when it sits r pixels from the anchor in the direction (dx, dy)."""
+    if dx > 0:
+        left = anchor.x + r
+    elif dx < 0:
+        left = anchor.x - r - width
+    else:
+        left = anchor.x - width / 2.0
+    if dy > 0:
+        top = anchor.y + r
+    elif dy < 0:
+        top = anchor.y - r - height
+    else:
+        top = anchor.y - height / 2.0
+    return Box(left, top, left + width, top + height)
