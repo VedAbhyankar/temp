@@ -12,7 +12,7 @@ A glider of 1 kg on a level air track, seen from above, tied to the origin by a 
 
 ### Look
 
-At t = 0, the stage panel draws the square (grey), the half kick (blue, vertical sides), the drift (orange, horizontal sides) and the second half kick (blue): four shapes, each of area 0.016 J s.
+At t = 0, the stage panel draws the square (grey), the half kick (blue, vertical sides), the drift (orange, horizontal sides) and the second half kick (green, vertical sides again), an arrow carrying the lower left corner through each stage: four shapes, each of area 0.016 J s.
 
 At t = 0.125 s, the patch's area is the start's; its centre's energy is 0.4929 J.
 
@@ -26,7 +26,7 @@ A Jacobian determinant of 1 is a statement about areas: the step moves every reg
 
 ### Try
 
-Choose *RK4* in the view's chooser: fourth order, more accurate in a step, and yet the area shrinks a little every step. Choose *Symplectic Euler*: area kept as well, with the energy between 0.4444 J and 0.5714 J, a band eight times wider.
+Choose *RK4* in the view's chooser: fourth order, more accurate in a step, and yet the area shrinks a little every step. Choose *Symplectic Euler*: area kept as well, with the energy between 0.4444 J and 0.5714 J, a band 0.127 J wide, sixteen times the leapfrog's 0.0078 J.
 
 ### Build it yourself
 
