@@ -248,7 +248,7 @@ On a hyperbola. A flyby and an escape follow hyperbolas, and their collisions in
 
 ![The complex plane of time: the ellipse e = 0.3 and the hyperbola e = 10, their collision values, the hyperbola's two slits and each disc of convergence about the current time](figures/tier5_turn_radius.svg)
 
-(`tools/turn_figure.py` draws it from the formulas below.)
+Look at what stops each disc. On the ellipse every collision value lies on the motion's branch, and the disc ends at the nearest of them, i s. On the hyperbola the hollow values, i(c − 2π) among them, lie nearer the real axis than ±i c, yet the disc passes over them: they belong to other branches, reached only by a path across a slit, and the disc ends at ±i c, where the slits begin. (`tools/turn_figure.py` draws it from the formulas below.)
 
 Step 1, the collisions. r = 0 where cosh F = 1/e. With F = x + iy, cosh F = cosh x cos y + i sinh x sin y, real and under 1 only at x = 0 with cos y = 1/e: F = i(±ψ + 2πk), cos ψ = 1/e, 0 ≤ ψ < π/2. There sinh F = i sin(±ψ + 2πk) = ±i sin ψ, and e sin ψ = tan ψ, so
 

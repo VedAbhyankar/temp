@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="456" viewBox="0 0 800 456" font-family="sans-serif">
-  <rect width="800" height="456" fill="white"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="478" viewBox="0 0 800 478" font-family="sans-serif">
+  <rect width="800" height="478" fill="white"/>
   <text x="30" y="18" font-size="14" fill="#1a1a1a">ellipse e = 0.3: ρ = √(M² + s²) = 1.760</text>
   <circle cx="234.0" cy="220.0" r="39.9" fill="#dbe7f5" stroke="#2f62b3" stroke-width="1.5"/>
   <line x1="30.0" y1="220.0" x2="370.0" y2="220.0" stroke="#1a1a1a" stroke-width="1.5"/>
@@ -49,4 +49,8 @@
   <text x="290" y="440" font-size="12" fill="#1a1a1a">collision on another branch</text>
   <rect x="510" y="430" width="14" height="10" fill="#dbe7f5" stroke="#2f62b3"/>
   <text x="530" y="440" font-size="12" fill="#1a1a1a">disc where the series in time converges</text>
+  <line x1="24" y1="458" x2="36" y2="458" stroke="#b0306a" stroke-width="3" stroke-dasharray="5 3"/>
+  <text x="40" y="462" font-size="12" fill="#1a1a1a">slit: a path across it leaves the motion's branch</text>
+  <circle cx="510" cy="458" r="3.5" fill="#2f62b3"/>
+  <text x="520" y="462" font-size="12" fill="#1a1a1a">now: the current time, the disc's centre</text>
 </svg>

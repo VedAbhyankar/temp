@@ -143,7 +143,19 @@ def figure():
         f'<text x="{PAD + 500}" y="{legend_y}" font-size="12" fill="{INK}">disc where '
         "the series in time converges</text>"
     )
-    width, height = 2 * SIZE, SIZE + 56
+    slit_y, now_y = legend_y + 22, legend_y + 22
+    parts.append(f'<line x1="{PAD - 6}" y1="{slit_y - 4}" x2="{PAD + 6}" y2="{slit_y - 4}" '
+                 f'stroke="{MARK}" stroke-width="3" stroke-dasharray="5 3"/>')  # fmt: skip
+    parts.append(
+        f'<text x="{PAD + 10}" y="{slit_y}" font-size="12" fill="{INK}">slit: a path across '
+        "it leaves the motion's branch</text>"
+    )
+    parts.append(f'<circle cx="{PAD + 480}" cy="{now_y - 4}" r="3.5" fill="{EDGE}"/>')
+    parts.append(
+        f'<text x="{PAD + 490}" y="{now_y}" font-size="12" fill="{INK}">now: the current time, '
+        "the disc's centre</text>"
+    )
+    width, height = 2 * SIZE, SIZE + 78
     body = "\n  ".join(parts)
     return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
             f'viewBox="0 0 {width} {height}" font-family="sans-serif">\n'
