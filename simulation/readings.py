@@ -302,6 +302,11 @@ def snapshot(scene):
                 ),  # A2.2; A1.26: its length by the universe's norm
                 "turning_left_out": _figure_or_none(scene.turning_left_out(obj.id)),  # A5.27
             }
+            if scene.planet_spin is not None and scene.axes == 3:  # A5.45: the Earth's view
+                body["planet_fixed"] = {
+                    key: figure(value, norm)
+                    for key, value in scene.planet_fixed(obj.id).items()
+                }  # x', v', centrifugal and Coriolis, beside the inertial x and v
             if obj.radius is not None:
                 body["radius"] = figure(obj.radius)
             if obj.shape is not None:
