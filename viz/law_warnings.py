@@ -2,7 +2,8 @@
 
 A setting under which the environment does not promise a watched law pops up a warning, once;
 so does the first step that breaks it, and the run pauses at that step. A broken promise is
-flagged in the Assumptions panel with its moment (A5.16).
+flagged in the Assumptions panel with its moment (A5.16), and so is the step from which the
+World's truncation estimate is no longer trustworthy (A5.6).
 """
 
 from PySide6.QtCore import Qt
@@ -85,3 +86,14 @@ class LawWarnings:
                 f"The environment promises {', '.join(broken)} kept, and the run breaks it: "
                 "see Environment, Laws."
             )
+
+    def _flag_untrusted_estimate(self, snapshot):
+        """A5.6: once the World's truncation estimate loses its premise, the Assumptions panel
+        flags A5.6 with the moment, once, and says from when its ranges are not trustworthy;
+        a step whose turn passed its limit flags A5.32 beside it."""
+        found = snapshot.get("world_estimate")
+        if found is None or found["trusted"]:
+            return
+        when = figure_text(found["left_at"]) if found["left_at"] else ""
+        named = ["A5.6", "A5.32"] if found["left_by"] == "turn" else ["A5.6"]  # A5.32
+        self.assumptions_panel.flag(named, when, f"The World's error estimate: {found['text']}")
