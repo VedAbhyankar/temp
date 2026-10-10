@@ -44,7 +44,6 @@ class SpringSystem:
         self.signs = checked_signs(signs)  # A2.2: the signs its masses may take, as bent
         self.springs, self.dashpots, self.drags, self.drives = {}, {}, {}, {}
         self.contacts = {}  # name -> Link of a ContactSpring (A9.12)
-        self.airs = {}  # index -> AirDrag: drag as the square of the speed (A9.27)
         self.lump = list(range(len(self.masses)))  # each body's lump: masses that met (A9.13)
 
     def add_spring(self, name, spring, first, second=None, anchor=None, reference=None):
@@ -65,13 +64,6 @@ class SpringSystem:
         else:
             self.drags[index] = elements.checked_damping(damping)
 
-    def set_air_drag(self, index, drag):
-        """Quadratic air drag on one body, -kappa |v| v (A9.27); None takes it away."""
-        if drag is None:
-            self.airs.pop(index, None)
-        else:
-            self.airs[index] = drag
-
     def set_drive(self, index, name, drive):
         """A driving force on one body (A9.4); None takes it away."""
         if drive is None:
@@ -85,7 +77,6 @@ class SpringSystem:
         return (
             any(index in (link.first, link.second) for link in links)
             or index in self.drags
-            or index in self.airs
             or any(i == index for i, _ in self.drives)
         )
 
@@ -117,8 +108,6 @@ class SpringSystem:
                 found[link.second] = found[link.second] - push
         for index, damping in self.drags.items():
             found[index] = found[index] + elements.drag(damping, velocities[index])
-        for index, air in self.airs.items():  # A9.27: -kappa |v| v, a scalar times v
-            found[index] = found[index] + air.force(velocities[index])
         for (index, _), drive in self.drives.items():
             found[index] = found[index] + drive.at(time)
         return found

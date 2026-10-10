@@ -74,7 +74,6 @@ class ContactConstraint(Constraint):
         row.rn_b = lever_arm(bodies[j], row.r_b, n)
         row.k = point_inverse_mass(bodies[i], bodies[j], row.rn_a, row.rn_b)
         row.u0 = rate(state, row)
-        row.spread = spread(bodies[i], row.rn_a, n) + spread(bodies[j], row.rn_b, n)  # A8.6
         row.persistent = settings.memory and self.began  # A8.6: no impact, no lag
         approaching = row.u0.value < 0.0
         if row.persistent:  # A8.6: no impact; a gap within the margin is held as it is
@@ -106,13 +105,9 @@ class ContactConstraint(Constraint):
         return row
 
     def impulses(self):
-        """key -> (normal impulse, friction impulse) after the solve, for the next step: a point
-        whose contact persisted alone. A point whose contact began within the step took an
-        impact, its restitution part included, which the next step does not need (A8.6)."""
+        """key -> (normal impulse, friction impulse) after the solve, for the next step."""
         found = {}
         for unit in self.units:
-            if not unit.persistent:  # A8.6: an impact's impulse is never carried
-                continue
             if unit.kind == NORMAL:
                 found[unit.key] = [unit.impulse, None]
             else:
@@ -120,32 +115,16 @@ class ContactConstraint(Constraint):
         return {key: tuple(value) for key, value in found.items() if key is not None}
 
     def warm(self):
-        """The rows with an impulse carried from the step before, and that impulse (A8.6): a
-        point whose contact persists and does not separate. A fresh point's impact is no
-        carried impulse. A point separating, u0 above the range its bodies' velocities declare
-        along the row once the last step's force is taken out, needs no push, and a warm start
-        would give it one the passes must take back; a resting point's u0 lies within that
-        range, its sign set by rounding, and keeps its impulse."""
+        """The rows with an impulse carried from the step before, and that impulse (A8.6)."""
         found = []
         for unit in self.units:
-            normal = unit if unit.kind == NORMAL else unit.partner
-            separating = normal.u0.value > normal.spread  # A8.6: beyond the declared range
-            if not unit.persistent or separating:  # A8.6: fresh or separating
-                continue
-            carried = self.carried.get(unit.key)
+            carried = self.carried.get(unit.key) if unit.persistent else None
             if carried is None:
                 continue
             impulse = carried[0] if unit.kind == NORMAL else carried[1]
             if impulse is not None:
                 found.append((unit, impulse))
         return found
-
-
-def spread(body, rn, n):
-    """The range a body's declared velocity and spin give a row's rate along n at the point,
-    |n_x| r(v_x) + |n_y| r(v_y) + |r x n| r(omega), in m/s; a fixed body's is zero (A8.6)."""
-    total = sum(abs(c.value) * q.radius for c, q in zip(n.components, body.v.components))
-    return total + abs(rn.value) * body.omega.radius
 
 
 def sticking(units):

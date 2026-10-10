@@ -16,13 +16,13 @@ A flat scene in the Earth's real pull, stepped every tenth of a millisecond, its
 
 ### Look
 
-At t = 0.4514 s, the basketball strikes the floor one step after the 0.4513 s worked by hand, moving at −4.43285 m/s: forward Euler finds the contact where the step ends, 0.1 ms after first touch, at g × 0.4514 s. It leaves at +4.43285 ± 2.5 × 10⁻⁷ m/s. The Collisions tab reads momentum and kinetic energy kept.
+At t = 0.4514 s, the basketball strikes the floor one step after the 0.4513 s worked by hand, moving at −4.43285 m/s: forward Euler finds the contact where the step ends, 0.1 ms after first touch, at g × 0.4514 s. It leaves at +4.43285 ± 0.00078 m/s. The Collisions tab reads momentum and kinetic energy kept.
 
-At t = 0.4515 s, the basketball, at 4.43187 ± 2.5 × 10⁻⁷ m/s, meets the ping-pong ball falling at 4.43383 m/s. The ping-pong ball leaves at 13.2181 ± 7.4 × 10⁻⁷ m/s, as the formula gives for these two speeds: ((0.0027 − 0.6) × (−4.43383) + 2 × 0.6 × 4.43187)/0.6027 = 13.2181. The basketball goes on at 4.35243 ± 2.5 × 10⁻⁷ m/s. The positions reach the collision with 0.22 mm of Euler's declared error (A1.7), and the speeds do not widen with it: the collision acts along n, the unit vector of the line of centres, ((v₁ − v₂) · n) n, and n is straight up whatever the line's length (A4.5). At a step of 0.05 ms the speed moves by 0.0009 m/s, to 13.2172 m/s, about g × 0.1 ms: forward Euler notices the contact at the end of a step, so the speeds at contact change with the step. The range holds the collision as the run found it.
+At t = 0.4515 s, the basketball, at 4.43187 ± 0.00078 m/s, meets the ping-pong ball falling at 4.43383 m/s. The ping-pong ball leaves at 13.2181 ± 0.23 m/s, as the formula gives for these two speeds: ((0.0027 − 0.6) × (−4.43383) + 2 × 0.6 × 4.43187)/0.6027 = 13.2181. The basketball goes on at 4.35243 ± 0.0018 m/s. The ranges widen at the collision: the line of centres d enters the formula with the positions' ranges, 0.22 mm of Euler's declared error (A1.7), and the range arithmetic counts that range at each of d's four places in ((v₁ − v₂) · d/(d · d)) d, though the direction of d, straight up, does not change with its length. The 0.23 m/s is a safe bound far wider than the integrator's effect: at a step of 0.05 ms the ranges halve and the speed moves by 0.0009 m/s, to 13.2172 m/s.
 
-At t = 0.8948 s, the basketball tops out, the event's window 0.8947 to 0.8948 s holding the calculator's 0.89471 s, validated. It falls back and strikes the floor again at 1.3381 s.
+At t = 0.8947 s, the basketball tops out, the event's window 0.8945 to 0.8949 s holding the calculator's 0.8947 s, validated. It falls back and strikes the floor again at 1.3381 s.
 
-At t = 1.7976 s, the scene stops: the ping-pong ball reaches the top of its climb at (0, 9.15583 ± 0.00088) m, the window 1.7975 to 1.7976 s holding the calculator's 1.79751 s, validated. By hand the ball left from about 0.26 m and climbed 13.2181²/(2 × 9.82) = 8.90 m, to 9.16 m.
+At t = 1.798 s, the scene stops: the ping-pong ball reaches the top of its climb at (0, 9.15583 ± 0.31) m, the window 1.77 to 1.82 s holding the calculator's 1.7975 s, validated. By hand the ball left from about 0.26 m and climbed 13.2181²/(2 × 9.82) = 8.90 m, to 9.16 m.
 
 ### What it shows
 
