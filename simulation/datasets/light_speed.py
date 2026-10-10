@@ -195,7 +195,8 @@ LIGHT_SPEED = Dataset(
     note="Speeds only, each one evidence beside a prediction of light's speed. Foucault's "
     "figure is the speed in vacuum, set beside the exact c of the metre's definition (CODATA "
     "2018, docs/plans/decisions.md, decision 10): his bound of 500 000 m/s is narrower than the "
-    "1.79e6 m/s by which his figure lies below c, so the bound was too small. The rows printed without an uncertainty are history: every "
+    "1.79e6 m/s by which his figure lies below c, so the bound was too small. "
+    "The rows printed without an uncertainty are history: every "
     "comparison with them is undecided until their separate readings are read "
     "(docs/sources/TO_READ.md).",
 )
