@@ -64,10 +64,53 @@ class ReposeLaw:
         return f"ReposeLaw(mu0={self.mu0}, b={self.b}, c={self.c})"
 
 
+class SaturatingRepose:
+    """The single-timescale saturating law of static friction at rest (A8.24):
+    mu_s(t) = mu_inf - (mu_inf - mu0) exp(-t / tau).
+
+    mu0: the coefficient at zero rest, mu_inf: the level it approaches, tau: the time scale in
+    seconds. Fitted to Coulomb's oak on oak (1785): the fit is rejected there beyond 5 sigma, since
+    the rise over the first seconds and the slow creep after two need two time scales (A8.24).
+    """
+
+    __slots__ = ("mu0", "mu_inf", "tau")
+
+    def __init__(self, mu0, mu_inf, tau):
+        for name, value in (("mu0", mu0), ("mu_inf", mu_inf), ("tau", tau)):
+            if not _is_number(value):
+                raise ValueError(
+                    f"the saturating law's {name} is a plain number, not {value!r} (A8.24)"
+                )
+        if mu0 < 0.0 or mu_inf < mu0 or tau <= 0.0:  # A8.24: rising from at least zero, a scale
+            raise ValueError(
+                f"the saturating law needs 0 <= mu0 <= mu_inf and tau > 0, not {mu0!r}, "
+                f"{mu_inf!r}, {tau!r} (A8.24)"
+            )
+        self.mu0, self.mu_inf, self.tau = float(mu0), float(mu_inf), float(tau)
+
+    def static_at(self, rest):
+        """The static coefficient after `rest` seconds at rest, a range (A8.24): the law rises
+        with the time, so each end is the law at the rest time, moved outward by two units in the
+        last place."""
+        if not _is_number(rest):
+            raise ValueError(f"a rest time is a number of seconds, not {rest!r} (A8.24)")
+        if rest < 0.0:
+            raise ValueError(f"a rest time is at least zero, not {rest!r} s (A8.24)")
+        value = self.mu_inf - (self.mu_inf - self.mu0) * math.exp(-rest / self.tau)  # A8.24
+        low, high = value, value
+        for _ in range(2):
+            low, high = math.nextafter(low, -math.inf), math.nextafter(high, math.inf)
+        return between(Quantity(low, DIMENSIONLESS), Quantity(high, DIMENSIONLESS))
+
+    def __repr__(self):
+        return f"SaturatingRepose(mu0={self.mu0}, mu_inf={self.mu_inf}, tau={self.tau})"
+
+
 class Friction:
     """A pair of surfaces' coefficients: static, at rest, and kinetic, sliding (A8.1, A8.3).
 
-    repose: a ReposeLaw for the static coefficient, or None for a constant one (A8.24).
+    repose: a ReposeLaw or a SaturatingRepose for the static coefficient, or None for a
+    constant one (A8.24).
     """
 
     __slots__ = ("static", "kinetic", "rule", "repose")

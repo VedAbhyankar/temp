@@ -62,3 +62,41 @@ def test_a_repose_law_refuses_a_bad_coefficient_or_rest_time():
             decimal("0.5", DIMENSIONLESS), decimal("0.6", DIMENSIONLESS),
             repose=ReposeLaw(0.3, B, C),
         )  # fmt: skip
+
+
+MU0_FIT, MU_INF_FIT, TAU_FIT = 0.0, 0.4596, 0.67  # the single-timescale fit to Coulomb (A8.24)
+
+
+def test_a_saturating_repose_law_rises_and_levels_off():
+    from engine.tier8_constraints.friction import SaturatingRepose
+
+    law = SaturatingRepose(MU0_FIT, MU_INF_FIT, TAU_FIT)
+    nominal = [law.static_at(t) for t in (0.5, 2.0, 10.0, 60.0)]
+    mids = [q.lower / 2 + q.upper / 2 for q in nominal]
+    assert all(later > earlier for earlier, later in zip(mids, mids[1:]))  # it rises
+    far = law.static_at(100.0)
+    assert abs(far.lower / 2 + far.upper / 2 - MU_INF_FIT) < 1e-9  # and levels off at mu_inf
+    with pytest.raises(ValueError):
+        SaturatingRepose(0.5, 0.4, 1.0)  # A8.24: mu_inf at least mu0
+
+
+def test_coulombs_oak_rejects_the_single_timescale_fit():
+    from simulation.datasets.coulomb_repose import COULOMB_REPOSE
+
+    # Coulomb's starts after rest (arts. 9 and 10), each with the time its rest was printed as
+    starts = [
+        ("III: 586 of 2474 livres, after 1/2 s", 0.5),
+        ("III: 1106 of 2474 livres, after 2 s", 2.0),
+        ("III: 1116 of 2474 livres, after 1 min and after 2 h", 60.0),
+        ("II: 406 of 874 livres, after 1 min and after 1 h", 60.0),
+        ("I: 30 of 74 livres, after 1 min and after 10 min", 60.0),
+    ]
+    residuals = []
+    for label, t in starts:
+        m = COULOMB_REPOSE[label]
+        model = MU_INF_FIT - (MU_INF_FIT - MU0_FIT) * math.exp(-t / TAU_FIT)
+        residuals.append((m.value.value - model) / m.sigma.value)
+    chi2 = sum(r * r for r in residuals)
+    assert abs(chi2 - 1111) < 15  # the recorded fit's chi-squared, on 2 degrees of freedom
+    assert max(abs(r) for r in residuals) > 5  # beyond 5 sigma: the single timescale is rejected
+    assert residuals[0] < -5 and residuals[1] > 5  # the 1/2 s and 2 s starts pull it both ways
