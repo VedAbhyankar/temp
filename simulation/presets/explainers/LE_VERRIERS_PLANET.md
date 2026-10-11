@@ -34,7 +34,7 @@ The long run, in three lines, each fitted to the places through 1845:
 |---|---|---|---|
 | Jupiter and Saturn only | 16.88″ | 23.87″ | 73.7″ |
 | Le Verrier's planet, as printed | 9.82″ | 13.87″ | 38.8″ |
-| Neptune, as DE441 gives it, nothing fitted | 0.104 (0.365 at five days)″ | | |
+| Neptune, as DE441 gives it, nothing fitted | 0.104″ at a step of 2.5 days (0.365″ at five days) | | |
 
 Halving the step moves each rms by less than 0.003″. Le Verrier's own table of his theory against the observations from 1781 to 1845 (p. 437) leaves 26 residuals of rms 1.76″, the largest 5.4″; the old sightings he matched to 19.9″ (Flamsteed, 1690), 7.4″ (Lemonnier, 1750) and less.
 
