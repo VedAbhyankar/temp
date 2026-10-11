@@ -45,7 +45,7 @@ def turning(scene, name):
     r = state.r - entry.pole  # the place seen from the pole, the wheel's centre
     cross = scene.cross(r, state.v)  # A1.27: the scene's cross product, its sign by the bend
     squared = r.dot(r)
-    omega = cross * (Quantity(1.0) / squared)  # 1 / r², a dimension of 1 / m²: ω is in 1/s
+    omega = cross * (Quantity(1.0, squared.dimension) / squared)
     return {"r": r, "v": state.v, "cross": cross, "omega": omega, "pole": entry.pole,
             "handedness": NAMES[scene.handedness]}  # fmt: skip
 
@@ -78,34 +78,3 @@ def triad(scene, name):
     v, a, j = helix.helix_triad(parts["radius"], parts["rate"], parts["climb"], scene.time)
     triple = chirality.triple_product(v, a, j, handed=scene.handedness)  # A1.27
     return {"v": v, "a": a, "j": j, "triple": triple, "handedness": NAMES[scene.handedness]}
-
-
-ORIGIN = Vector3(Quantity(0.0), Quantity(0.0), Quantity(0.0))
-
-
-def snapshot(scene, figure):
-    """The sandbox's reading of the frame and its cross products (A1.27), as plain data, each
-    figure made by `figure` (the readings' own): the handedness and the triple product of the
-    scene's axes, the axes as vectors, and each cross product the view draws with the point it
-    is taken about. A prescribed path's ω = r × v / r² is taken about its pole; a body's r × v
-    about the origin. A line has no frame to read: None.
-
-    {"handedness", "triple", "axes": [vector, ...], "vectors": [{"name", "symbol", "at", "vector"}]}
-    """
-    if scene.axes < 2:  # A1.10: a line has no cross product
-        return None
-    here = frame(scene)
-    vectors = []
-    for name, entry in scene.prescribed_paths().items():
-        try:
-            turned = turning(scene, name)
-        except ArithmeticError:  # a body at its pole has no r² to divide by: nothing to read
-            continue
-        vectors.append({"name": name, "symbol": "ω", "at": figure(entry.pole),
-                        "vector": figure(turned["omega"])})  # fmt: skip
-    for obj in scene.objects():
-        read = about_origin(scene, obj.id)
-        vectors.append({"name": obj.name, "symbol": "r × v", "at": figure(ORIGIN),
-                        "vector": figure(read["vector"])})  # fmt: skip
-    return {"handedness": here["handedness"], "triple": figure(here["triple"]),
-            "axes": [figure(axis) for axis in AXES], "vectors": vectors}  # fmt: skip

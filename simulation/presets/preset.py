@@ -13,7 +13,6 @@ SHOWS = (
     "components",
     "time graphs",
     "orbit",
-    "handedness",
 )  # fmt: skip  what the vector views can be told to draw
 
 
@@ -34,9 +33,8 @@ class Preset:
     SHOWS: the place r from the origin, the displacement from the start, the velocity, the
     acceleration, the forces, each arrow's components along the axes, and the x-t and y-t
     graphs beside the path, the orbit's eccentricity vector and angular momentum about the
-    body of greatest G M), the frame's axes and the cross products it reads (A1.27), or () to
-    leave the sandbox's settings as they are; compare, step sizes to run the scene at side by
-    side; tier, the tier it belongs to;
+    body of greatest G M), or () to leave the sandbox's settings as they are; compare, step
+    sizes to run the scene at side by side; tier, the tier it belongs to;
     evidence, a function of the scene, run or not, giving the measurements the
     preset sets beside its theories, (theory, prediction, Measurement) each
     (simulation.data, A0.40), or None; saved, its full run where that takes
