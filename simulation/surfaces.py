@@ -2,7 +2,7 @@
 
 A body has a surface, named ("mild steel", "ice"); a pair of surfaces has a static and a
 kinetic coefficient, each measured (a dataset's figure, with its source) or chosen. A pair
-with no row in the table is frictionless, and said so (A8.16). Derivation:
+with no row in the table is frictionless (A8.16). Derivation:
 docs/tier_notes/tier8.md, "Friction in the scene".
 """
 
@@ -18,7 +18,7 @@ class Coefficient:
 
     origin: CHOSEN, or MEASURED with `measurement` the dataset's figure; a figure with a
     stated sigma enters with its 3 sigma range (A0.40), one printed without enters with its
-    precision as printed, half a unit of its last digit, and says so.
+    precision as printed, half a unit of its last digit.
     """
 
     __slots__ = ("value", "origin", "measurement", "note")

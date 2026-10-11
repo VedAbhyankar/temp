@@ -20,7 +20,7 @@ explainers, the datasets in `simulation/datasets/`, and the presets of the open 
 - missing: no preset shows the example.
 
 A source that gives no figures (Zeno's argument, Mach's definition of mass) has no numbers to match. Its preset is
-approximate by nature and needs nothing further; the row says so.
+approximate by nature and needs nothing further; the row records it as approximate.
 
 ### Branch tags
 

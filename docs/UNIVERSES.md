@@ -63,7 +63,7 @@ Five parts, all in one logged re-opening of the tier that owns the assumption.
    in the code may still enforce the old rule: every check of the assumption reads the bend, or the bend is refused
    where one does not.
 
-3. The laws. A bend that breaks a conservation law says so in `withholds`. `Scene.laws()` then no longer promises
+3. The laws. A bend that breaks a conservation law is recorded in `withholds`. `Scene.laws()` then no longer promises
    that law, its reason ends with "(A7.6 bent)", and the row of `readings.laws` lists the bend under `"bent"`. A law
    the bend leaves kept stays promised and checked: a broken promise is still flagged (A5.16).
 

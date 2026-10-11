@@ -197,7 +197,7 @@ def test_the_laws_table_reads_its_verdicts_on_untrusted_ranges_from_the_step_the
 ):
     # A5.6, A5.32: the satellite under forward Euler. Through step 146 the Laws table's
     # "kept" column reads the verdict alone; from step 147, t = 8820 s, each row says its
-    # ranges are untrusted from that moment and names A5.6, and the section's summary says so.
+    # ranges are untrusted from that moment and names A5.6, and the section's summary states it.
     window.load_preset("SATELLITE_EULER")
     for _ in range(146):
         window.scene.step()

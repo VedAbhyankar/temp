@@ -185,7 +185,7 @@ generalized coordinates, so the cycloid's clock is a preset for Tier 10's plan (
 Each frequency the linear model gives is the limit
 of a finite swing's frequency as the amplitude goes to zero. A check that sets a run at a finite amplitude beside a
 linear formula (T = 2π√(L/g), ω = √(k/m), a coupled mode) carries the difference in its range, or uses an amplitude
-whose difference is bounded below the declared error and says so (A9.23, A9.24). Three cases arise:
+whose difference is bounded below the declared error, and the check reports that bound (A9.23, A9.24). Three cases arise:
 
 1. The law is exactly linear: a spring along its own line (SPRING_AND_MASS, a chain's or a bar's longitudinal
    waves), a dashpot, a drive. No correction; in the planet's pull the pull's own variation is bounded by A5.28.
@@ -715,8 +715,7 @@ infinite", enforced where `RigidBody` moves the whole body in a step, relaxed wh
 
 ## The Scene, the sandbox's controls and views
 
-Every choice is a Scene call and a sandbox control (the owner's directive). Calls a scene must make before a run say
-so; the rest work at any moment.
+Every choice is a Scene call and a sandbox control (the owner's directive). Calls a scene must make before a run are labelled in the sandbox; the rest work at any moment.
 
 | Scene call | Sandbox control | Assumption |
 |---|---|---|
@@ -957,7 +956,7 @@ and a data role (R). A re-opening of an earlier tier is its own commit, before t
 7. Kater's scale. The comparison's verdict depends on the inch of Shuckburgh's scale; until it is traced the preset
    shows the figure and names the conversion as unverified.
 8. Chosen coefficients for self-excitation. TACOMA_TWIST's wind and MILLENNIUM_BRIDGE_CROWD's walkers use chosen
-   coefficients; the comparison with the data is about the frequency and the kind of growth, and the explainers say so.
+   coefficients; the comparison with the data is about the frequency and the kind of growth, and the explainers limit it to those two.
 9. `LinearWorld` and Tier 5's private methods. The subclass needs the step's matrix, which Tier 5's `World`
    computes inside `_advance`. If a public hook is needed, that is a logged Tier 5 re-opening of its own.
 10. Tier 8 unbuilt. The pendulum presets (Galileo, Huygens, Kater, Tacoma's pinned deck, the rigid rod) use Tier 8's

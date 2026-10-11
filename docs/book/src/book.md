@@ -8,7 +8,7 @@ Five threads run through every part: what we can know, and how well; invariance 
 
 ## Part I. Describing motion
 
-Where a body is, and how a computer can say so with a proof of how wrong it may be. Tiers 0 and 1 of the engine.
+Where a body is, and how a computer can give its position with a proof of how wrong the position may be. Tiers 0 and 1 of the engine.
 
 - Chapter 1. Numbers that know their own error
 - Chapter 2. Falling

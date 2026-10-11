@@ -5,8 +5,8 @@ loads that preset into the scene beside it; the page stays where it is. The book
 by a link to its card, #preset-KEY, and gives the card the sandbox's command; in the window a
 script run as each page loads turns both into ways to load the preset beside it. A web address
 opens in the system's browser. Where QtWebEngine cannot run (it is not installed, or the
-process runs as root without its sandbox switched off, which Chromium refuses), `available`
-says so and the window offers the book in the browser alone.
+process runs as root without its sandbox switched off, which Chromium refuses), `available()`
+returns False and the window offers the book in the browser alone.
 """
 
 import os
