@@ -4,8 +4,8 @@ Coulomb's printed forces are in livres (the poids de marc). A coefficient is a r
 forces in the same unit, so the unit cancels: mu = F / N for each start. Each printed force
 carries one livre, its last digit, so sigma(mu) = mu sqrt((1/F)^2 + (1/N)^2) in units of mu. The
 three one-minute limits (0.405, 0.465, 0.451) differ by more than their sigma: the spread is
-either a load effect the single-timescale law leaves out (Coulomb: friction is not exactly
-proportional to the load), or an error of reading the sled that the printed figures do not
+either a load effect the single-timescale law leaves out (Coulomb: the limit is
+proportional to the pressure, art. 19, but large surfaces under small pressures vary, p. 11), or an error of reading the sled that the printed figures do not
 show. Derivation: docs/tier_notes/tier8.md, "Coulomb's repose".
 """
 

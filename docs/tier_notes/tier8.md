@@ -257,6 +257,45 @@ twice as hard as they press, μ_s = 2 and μ_k = 1.5, holds a block on a 60° sl
 give 9.82022 N ([A world that grips twice](preset:A_WORLD_THAT_GRIPS_TWICE)). Such a world has walls a cat could stand
 on and no slides; its angle of slip is atan 2 = 63.4°.
 
+## Coulomb's repose
+
+Coulomb's memoir gives the first measurement of friction against the time at rest. Dry wood on wood, after a
+sufficient rest, resists in proportion to the pressure, and the resistance rises in the first seconds of rest; "after a
+few minutes" it reaches its maximum (art. 95). For oak on oak, the force that starts
+the sled is 1 : 2,34 of the pressure after several minutes (art. 19, printed p. 16): μ = 0.427. Metals on metals,
+without grease, show no rest effect: the friction is the same whenever the surfaces are parted. Dieterich's time-dependent
+friction (1972) is the modern form for rock, a logarithm in time with no ceiling; Coulomb's wood levels off.
+
+The starts, read from the page images (not the OCR), oak on oak, dry, along the grain, in livres (the unit cancels in
+μ = F / N, each figure with σ = its last printed livre; `simulation/datasets/coulomb_repose.py`):
+
+| Load N (livres) | Rest | Start F (livres) | μ | σ |
+|---|---|---|---|---|
+| 74 | 1 min, 10 min | 30 | 0.4054 | 0.0146 |
+| 874 | 1 min, 1 h | 406 | 0.4645 | 0.0013 |
+| 2474 | 1/2 s | 586 | 0.2369 | 0.0004 |
+| 2474 | 2 s | 1106 | 0.4470 | 0.0004 |
+| 2474 | 1 min, 2 h | 1116 | 0.4511 | 0.0004 |
+
+The three one-minute limits differ by more than their σ (0.405, 0.465, 0.451): Coulomb states the limit is proportional
+to the pressure (art. 19), yet for large surfaces under small pressures the friction varied irregularly with the
+sled's position (p. 11); the spread may be a load effect that a single law leaves out.
+
+The saturating law μ_s(t) = μ_∞ − (μ_∞ − μ_0) e^(−t/τ) fitted to these five starts gives μ_0 = 0, μ_∞ = 0.4596,
+τ = 0.67 s, with residuals −10, +25, −19, +4, −4 σ and χ² = 1111 on 2 degrees of freedom. It is rejected beyond 5σ. The
+reason is in the data: the rise from 0.237 at 1/2 s to 0.447 at 2 s is fast, and the creep from 2 s to a minute is
+slow; a single time scale cannot give both. A law with two time scales is a re-opening of A8.24 that the data would
+call for; this section leaves it to a later commit.
+
+Why the time dependence: Bowden and Tabor attributed the rise to the creep of the junctions where asperities touch, which
+grow with the time under load. The area of the asperity junctions grows under load at the contacts while they stand; the
+cause is named by the theory, and no measurement in this section isolates it. The source for their statement is not yet traced to a page.
+
+What is not done: the `COULOMBS_REPOSE` preset. Its runs need a kinetic coefficient for oak, which the dataset does not
+hold (the memoir's sliding figures, arts. 40 and after, are not yet read), and A8.3 requires the kinetic coefficient to
+lie at or below the static one at every rest time, where this fit has μ_0 = 0. That conflict is a decision for the
+owner; this section records it and takes no side.
+
 ## Friction in the scene
 
 Each body has a surface, `scene.set_surface(object_id, "mild steel")`. Each pair of surfaces has a row in the scene's
@@ -668,8 +707,8 @@ pages are unread (`docs/sources/TO_READ.md`).
 
 - `AMONTONS_STRING_AND_WEIGHT` needs a string over a pulley as a joint, so that the hanger and the block share the
   sliding acceleration.
-- `COULOMBS_REPOSE` needs a static coefficient that grows with the time at rest (a Tier 8 re-opening of A8.3), and
-  Coulomb's woods read in his memoir.
+- `COULOMBS_REPOSE` needs the oak's kinetic coefficient and a decision on A8.3 at mu_0 = 0 (see "Coulomb's repose").
+  The static law and its five starts exist.
 - `BOWDEN_AND_TABOR_ASPERITIES` needs a contact of many asperities with a real area of contact and a shear strength,
   which the engine's points do not carry.
 - `ICE_SPHERES_AND_SATURNS_RINGS` needs a restitution that falls with the speed of impact (a Tier 7 re-opening of A7.6).
