@@ -6,7 +6,7 @@ each step's error in the ranges:
 
 - the truncation, proven under a uniform field and estimated elsewhere from runs at half and
   a quarter of the step, Richardson's table to its second column;
-- whether that estimate can still be trusted, read two ways, and the World flags it from the
+- whether that estimate can still be trusted, read two ways, and the World says so from the
   first step either fails (estimate_left): the step's turn h kappa, the step against the time
   over which the motion's expansion in powers of h converges (A5.32); and a run at an eighth
   of the step, which takes the table to its third column, whose remainder may not pass half
