@@ -1,0 +1,47 @@
+### The question
+
+In a plane, a cross product has no direction of its own: the vector at right angles to two vectors lies out of the plane. What does the flat cross product r × v measure, and how is its single number related to the vector?
+
+### The calculator's answer
+
+In a plane, r × v = (0, 0, r_x v_y − r_y v_x), a vector along z. Its single component r_x v_y − r_y v_x is the scalar the plane keeps: the signed area of the parallelogram that r and v span, positive when v lies counterclockwise of r. The two are one quantity, and the scene reads the scalar and draws the vector out of the plane beside it. Its sign follows the handedness of the plane's frame, so under a left-handed world it reverses (A1.27), as every cross product does.
+
+### In the scene
+
+A two-axis scene, a Ball thrown from (4, 3) m at (−2, 6) m/s, under gravity at 9.8 m/s² (a constant acceleration, A1.5). The scene stops when the ball lands, on the ground y = 0.
+
+### Look
+
+Show the position and the velocity, the plane's axes, and the sandbox's frame view with r × v drawn out of the plane.
+
+At t = 0 s, r = (4, 3) m and v = (−2, 6) m/s. The scalar r_x v_y − r_y v_x = 4 × 6 − 3 × (−2) = 30 m²/s, and the vector is (0, 0, 30) m²/s, out of the page toward the viewer.
+
+Its rate of change is d(r × v)/dt = r × a = r_x a_y − r_y a_x = 4 × (−9.8) = −39.2 m²/s² at the start: gravity turns the scalar down, as it turns the ball's path.
+
+At t = 1.607 s, the ball lands at x = 0.786 m, moving at (−2.00, −9.75) m/s. The scalar is 0.786 × (−9.75) = −7.67 m²/s (±0.02): it has fallen through zero and is now negative, the ball's path having turned clockwise about the origin.
+
+### What it shows
+
+A flat cross product is a number, and the vector it stands for is that number along the axis at right angles to the plane. The vector form is the one that obeys the right-hand rule and changes sign under a change of handedness. The number is the same quantity seen as an area. It changes sign when r and v line up and the parallelogram of the two collapses, as it does between the throw and the landing, when the scalar passes through zero.
+
+### Try
+
+Throw the ball from (0, 3) m at (6, 0) m/s. Then r = (0, 3) m and v = (6, 0) m/s, and the scalar is 0 × 0 − 3 × 6 = −18 m²/s at the start: the ball's path turns the way a clock's hand does, and the vector points into the page.
+
+### Build it yourself
+
+```python
+scene.set_axes(2)
+scene.set_step_size(decimal("0.001", SECOND))
+ball = scene.add_object(
+    "Ball",
+    x=Vector2(decimal("4", METRE), decimal("3", METRE)),
+    v=Vector2(decimal("-2", METRE_PER_SECOND), decimal("6", METRE_PER_SECOND)),
+    a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED)),
+)
+scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))
+```
+
+### Sources
+
+Maxwell, A Treatise on Electricity and Magnetism (1873), vol. 1, art. 23, on right-handed and left-handed systems of axes. Gibbs, Elements of Vector Analysis (1881–84), on the product of two vectors in a plane. MIT 8.01 Fall 1999 (Lewin), Lecture 3, on projectile motion in two dimensions. The launch is chosen for the scene; the landing time and velocity are the run's.
