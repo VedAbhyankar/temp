@@ -224,7 +224,7 @@ class PulleyJoint(Constraint):
         u_2 = ((1.0 / d_2) * leg_2).nominal()
         row = Row(self.kind, self.first.body, self.second.body)
         row.key, row.persistent = (self.key, 0), True  # A8.6: a joint began before the step
-        row.normal = u_2
+        row.normal = u_2  # A8.28: the string has no mass, its row's K is the bodies' alone
         row.dir_a, row.dir_b = -u_1, u_2  # body a's sign -1 makes its term u_1 . v_1
         row.place = self.first.point(bodies)
         row.r_a, row.r_b = self.first.offset(bodies), self.second.offset(bodies)
@@ -269,7 +269,7 @@ class PulleyJoint(Constraint):
         rim_2 = Vector2(self.radius, Quantity(0.0, METRE))  # t_2 - centre
         row_1.r_a, row_1.r_b = r_1, rim_1
         row_2.r_a, row_2.r_b = rim_2, r_2
-        rows = [row_1, row_2]
+        rows = [row_1, row_2]  # A8.27: no slip, n_1 . v_1 - R w = 0 and n_2 . v_2 + R w = 0
         for row in rows:
             row.place = self.first.point(bodies)
             row.k = self._wheel_k(bodies, row)
@@ -291,7 +291,7 @@ class PulleyJoint(Constraint):
             if k is None:
                 continue
             body = bodies[k]
-            part = inverse_inertia(body) * square(rn)
+            part = inverse_inertia(body) * square(rn)  # A8.29: the axle adds no friction torque
             if k != self.wheel:
                 part = inverse_mass(body) + part
             total = part if total is None else total + part
@@ -350,7 +350,7 @@ class PulleyJoint(Constraint):
     def violation(self, bodies, moved=None):
         """C = |p_1 - t_1| + |p_2 - t_2| - L, nominal: how far the string is from its length."""
         leg_1, leg_2 = self._legs(bodies, moved=moved)
-        return length(leg_1) + length(leg_2) - self.length
+        return length(leg_1) + length(leg_2) - self.length  # A8.26: the string's length, held
 
     def power(self):
         """Its power over the step, its impulse times its residual, per row (A8.5)."""

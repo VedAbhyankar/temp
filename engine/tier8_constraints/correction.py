@@ -86,7 +86,7 @@ def _distance(bodies, joint, moved):
 def _pulley(bodies, joint, moved):
     """A pulley's C = |p_1 - axle| + |p_2 - axle| - L, removed along both legs' directions,
     each body's own, by the row's K (A8.7)."""
-    error = nominal(joint.violation(bodies, moved))
+    error = nominal(joint.violation(bodies, moved))  # A8.26: the string's length, removed
     if error.value == 0.0:
         return
     leg_1, leg_2 = joint._legs(bodies, moved=moved)

@@ -2,7 +2,7 @@
 has a range that contains zero at every step, and Atwood's machine falls at the closed form.
 
 Each test runs the scene's own steps (scene.step) and reads the bodies' ranges; the legs and
-rates are computed here from the ranged positions and velocities, not from the solver's rows.
+rates are computed here over the ranged positions and velocities, apart from the solver's rows.
 """
 
 import math

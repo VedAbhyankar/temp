@@ -1246,7 +1246,7 @@ class Scene(
         string leaves the wheel at the tangent points axle -/+ radius x, and is held taut at
         its legs' length now if `length` is None. The wheel is ideal (no inertia; A8.26)."""
         if second_id is None:
-            raise ValueError("a pulley's string runs between two bodies, not to a fixed place")
+            raise ValueError("a pulley's string runs between two bodies; a fixed place is refused")
         self._checked(axle, METRE, "a pulley's axle")
         require(radius, METRE, "a pulley's radius")
         if radius.lower <= 0.0:
