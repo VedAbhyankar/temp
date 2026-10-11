@@ -2,7 +2,7 @@
 
 **The calculator's answer.** The ball falls ½ g t² = 490 m in **10 s**, landing at 98 m/s. Its mechanical energy, m g h = 1 × 9.8 × 490 = **4802 J**, is constant: potential energy at the start, kinetic at the end. Velocity Verlet moves the body by x + v dt + ½ a dt² and then updates the velocity with the average of the old and new accelerations. Under a constant acceleration both formulas are the exact motion, so Verlet leaves nothing out and declares no truncation (A5.6). Forward Euler, by contrast, leaves out ½ a dt² every step.
 
-**In the scene.** A flat scene, x along and y up, in Earth's field (0, −9.8) m/s², stepped every 0.1 s, as in Tier 3's *Euler's energy drift*, with the integrator chosen in the toolbar as *Velocity Verlet* (`set_integrator("velocity verlet")`). The **Ball**, 1 kg, starts at rest at (0, 490) m. The scene stops at 10 s. Under a uniform field the calculator still follows the ball, and every step is checked against it.
+**In the scene.** A flat scene, x along and y up, in a uniform field, (0, −9.8) m/s², stepped every 0.1 s, as in Tier 3's *Euler's energy drift*, with the integrator chosen in the toolbar as *Velocity Verlet* (`set_integrator("velocity verlet")`). The **Ball**, 1 kg, starts at rest at (0, 490) m. The scene stops at 10 s. Under a uniform field the calculator still follows the ball, and every step is checked against it.
 
 **Look.**
 
