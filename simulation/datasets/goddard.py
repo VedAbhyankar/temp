@@ -4,7 +4,7 @@ the range and the time of his diary entry.
 The diary gives the three figures in feet and seconds, read by eye and by hand, with no
 uncertainty and no word on how they were taken: statements, each comparison undecided
 (DATA.md). The rocket's fuelled weight and its thrust are not here: the account that prints
-them names no source for them, and they enter the preset as assumptions, said so in its
+them names no source for them, and they enter the preset as assumptions, labelled as such in its
 explainer.
 """
 
