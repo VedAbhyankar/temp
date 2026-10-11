@@ -22,7 +22,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 RULE = re.compile(
-    r"\b(honestly|genuinely|genuine|actually|truly|really|simply(?! connected)|merely)\b"  # "simply connected" is topology
+    r"\b(honestly|genuinely|genuine|actually|truly|really|simply|merely)\b"
     r"|, not [a-z]+[ ,.;:)]|\bnot [a-z]+, but\b|\brather than\b|\binstead of\b"
     r"|\bnot (?:just|only|merely)\b|\bno [a-z]+ but\b|(?:,|;|—| -) never\b|\band never\b"
     r"|\bfor (?:exactly|precisely) (?:this|that) reason\b|\banswers (?:exactly )?(?:this|that|one|the) question\b"

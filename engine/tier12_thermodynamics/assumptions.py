@@ -222,15 +222,4 @@ ASSUMPTIONS = (
             f"{_T}the_walls_excess_is_the_first_moment_of_a_half_disc_or_half_ball",
         ],
     ),
-    Assumption(
-        "A12.39",
-        "An opening narrower than the free path samples the flux",
-        "Atoms leaving an oven through an opening narrower than their free path carry the "
-        "flux, the density of speeds weighted by v: v^N e^(-m v^2/2kT) in N axes; behind a "
-        "selector whose window grows as v, by one more factor of v. An opening as wide as "
-        "the free path or wider is refused, its atoms having met on the way out.",
-        [f"{_DIST}.effusion_density", f"{_DIST}.knudsen"],
-        [f"{_T}the_density_of_an_oven_beam_is_the_derivative_of_its_cumulative",
-         f"{_T}an_opening_as_wide_as_the_free_path_is_no_effusion"],  # fmt: skip
-    ),
 )

@@ -238,15 +238,6 @@ def test_a_watch_never_answered_runs_to_the_limit_and_says_so():
     assert scene.time >= 10.0 * SECOND
 
 
-def test_a_stop_at_or_before_now_is_never_reached_and_run_takes_no_step():
-    scene = Scene(step_size=decimal("0.01", SECOND))
-    scene.add_object("Ball", x=0.0 * METRE, v=5.0 * MS, a=G)
-    scene.stop_at_time(0.0 * SECOND)  # A0.33: at t = 0, no step crosses it
-
-    assert not scene.run()
-    assert scene.time.value == 0.0
-
-
 def test_removing_a_body_removes_what_depends_on_it():
     scene, ball, landing = dropped_ball()
     other = scene.add_object("Other", x=0.0 * METRE, v=0.0 * MS, a=0.0 * MS2)

@@ -1,5 +1,5 @@
 """The measurements Tier 12's gas is set against: Boyle's table of the condensation of the air,
-each with its provenance (docs/DATA.md).
+and the source of Miller and Kusch's atomic beams, each with its provenance (docs/DATA.md).
 
 Boyle printed no uncertainty. His column D, the mercury the shut air bears, is read here with
 a sigma estimated from the table's own scatter about his hypothesis, D A constant (DATA.md,
@@ -23,6 +23,14 @@ BOYLE = Source(
     "Classic Chemistry, 'Boyle's Law: Formulation'. The rows were matched through a web "
     "search of that page on 2026-10-06; the page itself could not be fetched",
     url="https://web.lemoyne.edu/giunta/classicalcs/boyleform.html",
+)
+MILLER_KUSCH = Source(
+    "R. C. Miller and P. Kusch, 'Velocity distributions in potassium and thallium atomic "
+    "beams', Physical Review 99, 1314-1321 (1955)",
+    where="the abstract: the observed distribution agrees 'very good' with the one deduced "
+    "from a Maxwellian oven and an ideal aperture; the data points, in the paper's figures, "
+    "are unread",
+    url="https://doi.org/10.1103/PhysRev.99.1314",
 )
 
 # Column A, the spaces, and column D, the inches of mercury the air bore, as Boyle printed
@@ -70,7 +78,8 @@ THERMAL = Dataset(
     "Boyle's condensation of the air (1662)",
     BOYLE,
     _boyle_measurements(),
-    note="Boyle's table only; Miller and Kusch's beam (1955) has its own dataset, MILLER_KUSCH.",
+    note="Miller and Kusch's beam (1955) is cited by its abstract; its points are unread and "
+    "enter no comparison until they are read from the paper (DATA.md).",
 )
 
 
