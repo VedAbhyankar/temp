@@ -169,6 +169,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A5.44 | 5 | simulation | A phase patch is carried by its body's springs alone, along one axis | - |
 | A5.45 | 5 | engine | A centred planet may turn, and its frame is read by the change of frame | - |
 | A5.46 | 5 | engine | A centred planet's field may hold its oblateness to degree 2 | - |
+| A5.51 | 5 | simulation | A body's orbit about another is read as the two bodies alone, bound by its energy's sign | - |
 | A6.1 | 6 | engine | The units of turning | T6.1 |
 | A6.2 | 6 | engine | A shape gives a moment of inertia | T6.2 |
 | A6.3 | 6 | engine | A torque is r cross F | T6.3 |

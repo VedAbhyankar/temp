@@ -86,6 +86,8 @@ class SpaceView(PointerHandling, VectorArrows, BodyDrawing, FieldDrawing, QWidge
         self.show_components = False  # each arrow's components drawn along the axes
         self.hidden_forces = set()  # names of forces left out ("net force" for the net force)
         self.displacements = {}  # {id: readings.displacement}, for the arrow from the start
+        self.show_orbit = False  # the eccentricity vector and the angular momentum (A5.51)
+        self.orbits = {}  # {id: readings.orbit}, each body's orbit about its primary
         self.force_arrows = {}  # {id: [(kind, name, figure)]}, as force_arrows_of reads them
         self._force_reference = 0.0
         self._bodies = []
@@ -157,6 +159,12 @@ class SpaceView(PointerHandling, VectorArrows, BodyDrawing, FieldDrawing, QWidge
                 self._force_reference = self._reference(
                     self._force_reference, figure["magnitude"]["value"]
                 )
+        self.update()
+
+    def show_orbits(self, found):
+        """Each body's orbit about its primary, {id: readings.orbit}, for the eccentricity
+        vector and the angular momentum (A5.51)."""
+        self.orbits = found or {}
         self.update()
 
     def show_displacements(self, found):

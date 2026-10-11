@@ -1195,6 +1195,24 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
             "omega_squared_a_step",
         ],
     ),
+    Assumption(
+        "A5.51",
+        "A body's orbit about another is read as the two bodies alone, bound by its energy's sign",
+        "The orbit of a body about a primary is read from their relative place r and velocity "
+        "v as if the two were alone: mu = G (M + m), the angular momentum per unit reduced mass "
+        "h = r x v, the eccentricity vector e = (v x h) / mu - r / |r| and the energy per unit "
+        "reduced mass eps = v.v / 2 - mu / |r|, each a Quantity with its range. The orbit is "
+        "bound where the whole range of eps lies below zero, unbound where it lies at or above "
+        "zero, and undecided where it straddles zero: no verdict is given that the range does "
+        "not prove. Where a third body pulls or a drag or a tide acts, these are the osculating "
+        "readings, the conic the two bodies alone would follow from that instant, and they "
+        "change; with the two bodies alone they are constant, which the run's readings test.",
+        ["simulation.orbit_readings.kepler_state"],
+        [
+            "tests/test_tier5_capture.py::test_a_flyby_keeps_its_energy_and_its_conic_and_leaves",
+            "tests/test_tier5_capture.py::test_the_verdict_is_given_only_where_the_range_proves_it",
+        ],
+    ),
 )
 
 _CONTACT = "simulation.contacts"

@@ -214,7 +214,7 @@ class Refresh:
                     forces.append((kind, name))
         self.vector_bar.configure(axes if in_space else 1, forces)
         for action in (self.position_action, self.displacement_action, self.components_action,
-                       self.time_graphs_action):  # fmt: skip
+                       self.time_graphs_action, self.orbit_action):  # fmt: skip
             action.setEnabled(drawn and axes > 1)
         if drawn and axes > 1:
             found = {}
@@ -225,6 +225,13 @@ class Refresh:
                     found[body["id"]] = readings.displacement(
                         self.scene, body["id"], self.displacement_start
                     )
+            orbits = {}
+            if (self.plane.show_orbit or self.solid.show_orbit) and not self.framed(snapshot):
+                for body in bodies:
+                    orbits[body["id"]] = readings.orbit(self.scene, body["id"])  # A5.51
+            self.scene_view().show_orbits(
+                {each: shown for each, shown in orbits.items() if shown is not None}
+            )
             self.scene_view().show_displacements(
                 {each: shown for each, shown in found.items() if shown is not None}
             )
