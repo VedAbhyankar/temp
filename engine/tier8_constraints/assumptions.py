@@ -184,7 +184,8 @@ ASSUMPTIONS = (
         "temperature or the "
         "sliding before. A scene chooses one of two forms. The saturating form mu_s(t) = mu_inf - "
         "(mu_inf - mu0) exp(-t / tau) is fitted to Coulomb's oak on oak (1785), and rejected there "
-        "beyond 5 sigma (chi-squared 1111 on 2 degrees of freedom): the oak needs two time scales. "
+        "beyond 5 sigma (mu_0 = mu_k = 0.108, chi-squared 6042 on 3 degrees of freedom): the oak "
+        "needs two time scales. "
         "Dieterich's form mu0 + b ln(1 + t / c) is the form for rock (1972); its parameters are "
         "untraced and no preset uses them. A pair with no repose law keeps a constant mu_s, the "
         "default; kinetic friction is unchanged.",
