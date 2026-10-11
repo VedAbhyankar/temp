@@ -1,7 +1,7 @@
 # Plan: Tier 11a, charge, static fields and the Lorentz force
 
-Part of `docs/plans/tier11.md`, the index of Tier 11's four sub-tiers. Package `engine/tier11a_charge/`. Written on
-2026-10-06 from the 11a section of the draft (`docs/plans/tier11.md` on `wip/plans-tiers-8-13`), in the form of the
+Part of `docs/plans/archive/tier11.md`, the index of Tier 11's four sub-tiers. Package `engine/tier11a_charge/`. Written on
+2026-10-06 from the 11a section of the draft (`docs/plans/archive/tier11.md` on `wip/plans-tiers-8-13`), in the form of the
 finished Tier 8 plan, against Tier 5's environment (`engine/tier5_gravitation/fields.py`, `calculus.py`), Tier 10's
 plan (its trigger, `docs/plans/tier10.md`) and the measured-data convention of `docs/DATA.md` (A0.40, on branch
 `wip/tier7-contacts`). Assumption ids A11.1 to A11.18 (the index fixes the ranges); data ids D11a.n.

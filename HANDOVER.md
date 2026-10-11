@@ -198,7 +198,7 @@ work, committed or not, is pushed: a builder's branch is `wip/<name>` with its n
 
 The goal (the owner). Every tier through 13b built in code, rich, and the book complete to the owner's notes
 (`docs/plans/owner_notes_2026-10-07.md`, `owner_notes_2026-10-08.md`); then the post-13 line
-(`docs/plans/after_tier_13.md`); at the end the restructuring, the scene language and the platforms. The prompt for
+(`docs/plans/archive/after_tier_13.md`); at the end the restructuring, the scene language and the platforms. The prompt for
 the next coordinating session is in `docs/plans/next_session.md`.
 
 Delegation (the owner, 2026-10-08). The coordinator and the reviewer are Opus at high effort. Sub-agents run on Haiku
