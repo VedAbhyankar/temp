@@ -12,53 +12,37 @@ Opus reviewer passes it.
 
 ## The ladder
 
-The owner's rules (2026-10-08): three models at the efforts that suit the work, to raise throughput; Haiku replaces
-Sonnet wherever an effort level of Haiku does the work; Opus does the heavy work (corrections a lower rung failed,
-engine upgrades, the book, the hardest physics) and the orchestration; the judge stays Opus at high effort.
+The owner's rule (2026-10-11, final): two models only, Opus 5.5 and Haiku 5.5. Haiku runs at high effort at most
+(never max) and does the building, engine physics included. Opus runs at high effort only (never medium) and is
+kept for the key reviews and the book. No Sonnet.
 
 | Rung | Agent type (`.claude/agents/`) | Model, effort | For |
 | --- | --- | --- | --- |
 | 0r | `scout` | Haiku, low | read-only lookups: where a thing is, what a branch changed, what a run printed |
 | 0 | `clerk` | Haiku, medium | exact mechanical edits the brief spells out; regenerating pages with the repo's scripts |
 | 0+ | `clerk-high` | Haiku, high | mechanical work across many files: scripted sweeps, generated-file conflicts, tests to a template |
-| 1 | `worker` (the default) | Haiku, high | bounded, well-specified work with some judgement |
-| 2 | `worker-high` | Haiku, max | presets and explainers, sandbox, datasets, Scene modules, QA |
-| 2s | `worker-sonnet` | Sonnet, high | not used, save where an intermediate layer is needed: a task Haiku failed twice that does not need Opus (the owner, 2026-10-08: only Opus and Haiku otherwise) |
-| 3 | `builder` | Opus, medium | engine physics, lessons, book chapters |
-| 4 | `builder-high` | Opus, high | proven bounds, field solvers, relativity, quantum; a defect a lower rung failed twice |
+| 1 | `worker` (the default) | Haiku, high | every building task outside the book: engine physics, presets, explainers, lessons, sandbox, datasets |
 | pre | `verifier` | Haiku, medium | before review: merge main into a copy, run the checks, rebuild generated pages, report failures |
-| judge | `reviewer` | Opus, high | judges against the brief and the project's rigour; merges to `main` on pass |
+| book | `builder-high` | Opus, high | the book (`docs/book/`), and a key defect the coordinator names after Haiku failed it twice |
+| judge | `reviewer` | Opus, high | the key reviews: engine physics, proofs, history and data, lessons, the book; merges to `main` on pass |
 
-Launch by `subagent_type`; a sub-agent's model and effort come from its type. Pass `model: haiku` (and the rung's effort) explicitly on every non-Opus launch, so no agent falls back to Sonnet. A new type loads when a session starts;
-until then, launch the nearest existing type with the Agent tool's `model` and `effort` set to the rung's (a `scout` is
-`Explore` with `model: haiku, effort: low`; a `clerk` or `verifier` is `worker` with `model: haiku`, its effort as the
-table gives). A `verifier` pass runs before each
-review of a branch over about 5 commits, so the Opus reviewer starts from a merged, green branch and spends its pass
-on judgement. Haiku rungs change no physics, no number read from a run and no prose beyond what the brief spells out;
-a Haiku agent that meets such a choice stops and reports.
+Launch by `subagent_type`, and pass `model: haiku` explicitly on every Haiku launch. A mechanical branch (a sweep,
+regenerated pages, a viz-only change, a tool script) needs no Opus review: a `verifier` runs its checks and the
+coordinator reads the diff and merges. A branch that changes physics, a number read from a run, a historical claim
+or the book goes to the Opus `reviewer`. Since Haiku now builds the physics, its briefs spell out the derivation to
+follow, the assumption ids to register, the sources and the numbers to check, and the reviewer's notes on a fail are
+written as exact instructions for the next Haiku attempt.
 
 ## The starting rung by kind of task
-
-The coordinator picks the starting rung from this table and may start higher for a task with a known trap. These are
-the defaults until the record below shows otherwise.
 
 | Kind of task | Start |
 | --- | --- |
 | A lookup: callers, definitions, a branch's diff, a run's output | 0r |
-| Saving worktrees, regenerating guide and book pages, re-running a named script, link and citation fixes | 0 |
-| A scripted sweep across files; conflicts in generated files; tests for existing behaviour to a given template | 0+ |
-| Style and emphasis fixes that change wording; renames across code | 1 |
-| Tests for existing behaviour (designed); walkthrough text from a written lesson | 1 |
-| Presets and explainers on an existing engine, numbers read from `tools/run_preset.py` | 2 (moved from 1, 2026-10-07: rung-1 explainers misread the physics of their runs) |
-| Sandbox panels and layout (viz reads `simulation.readings` only) | 2 |
-| Datasets traced to their sources (`docs/DATA.md`) | 2 |
-| A Scene module for an engine that exists; readings | 2 |
-| The QA pass on main | 2 |
-| A tier's lesson (rich, rigorous, history beside data) | 3 |
-| A book chapter (`docs/book/STYLE.md`) | 3 |
-| Engine physics: a new law, integrator, solver or Scene component with proven ranges | 3 |
-| History and statistics judgements against the record (historical presets, fits, tests of significance) | 4 (2026-10-07: rung 3 failed Kepler's Mars) |
-| Proven error bounds, interval methods, field grids, relativity, quantum; a defect a lower rung failed twice | 4 |
+| Saving worktrees, regenerating pages, re-running a named script, link and citation fixes | 0 |
+| A scripted sweep across files; conflicts in generated files; tests to a given template | 0+ |
+| Engine physics, presets, explainers, lessons, sandbox, datasets, history batches | 1, with an Opus review |
+| A book chapter, SPEC.md, the book's figures in their text | book |
+| A defect Haiku failed twice that the coordinator judges key | book rung (Opus high), named in the record |
 
 ## The brief: a finish line for every agent
 
@@ -98,8 +82,9 @@ task left to start; tasks spanning tiers or touching merged work run beside the 
 
 ## Escalation from the Haiku rungs
 
-A task that fails review at rung 1 or 2 is relaunched at the same rung with the notes; a second fail goes to rung 2s
-(Sonnet) for small, specific notes, or to rung 3 (Opus) where the notes call for physics, derivation or judgement.
+A task that fails review is relaunched on Haiku high with the reviewer's notes as exact instructions (the same agent
+resumed where it still holds its context). After a second fail the coordinator either splits the task smaller for
+Haiku or, for a key defect, gives it to `builder-high` (Opus high) and says so in the record.
 
 ## The review gate
 
@@ -114,16 +99,15 @@ small tasks into one review where they touch the same files.
 
 ## Tests at the lower rungs (the owner, 2026-10-08 evening)
 
-Opus builders and reviewers spend their time on physics, data and text, and test runs go to the lower rungs: a builder runs its new
+Opus reviewers spend their time on physics, data and text, and test runs go to the lower rungs: a builder runs its new
 tests once at the end; a reviewer runs only the architecture and style tests after merging main; Haiku `verifier`
 agents run the suite (touched, slow and full) on branches before merge and on main after merges, and report
 failures, which go back to the cheapest rung that can fix them.
 
-## Models (the owner, 2026-10-09, final)
+## Models (the owner, 2026-10-11, final)
 
-Only Opus 5.5 and Haiku 5.5. Haiku at the effort the task needs (low, medium, high, max) for the lower rungs; Opus
-for engine physics, history, the book and every review. No Sonnet, no random draw: the trial of 2026-10-08 and 09
-(five Sonnet reviews, four passes and one real defect caught) is closed. Each sub-agent's output stays under about
+Only Opus 5.5 and Haiku 5.5. Haiku at low, medium or high (never max) for every building rung; Opus at high (never
+medium) for the key reviews and the book. No Sonnet. Each sub-agent's output stays under about
 300k tokens per request: a brief sized to finish within that, or split.
 
 ## Calibration
