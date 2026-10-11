@@ -201,7 +201,7 @@ def test_the_scene_keeps_the_quantity_of_motion_and_loses_the_vector_momentum():
     scene.stop_at_time(decimal("0.1", SECOND))
     assert scene.run()
     assert scene.bends() == {"A4.13": "descartes"}
-    assert "momentum" in scene.law_bends()  # A4.13 withdraws it, and the Laws table says so
+    assert "momentum" in scene.law_bends()  # A4.13 withdraws it, and the Laws table names it
     [collision] = readings.collision_rows(scene)
     assert collision["momentum_kept"] is False
 

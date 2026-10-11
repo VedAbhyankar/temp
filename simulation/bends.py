@@ -501,8 +501,8 @@ def _law_admits(scene, value):
     the line of centres, and only where no shape or Einstein's collision takes the collision (A4.13)."""
     if value != DESCARTES_LAW:
         return
-    if scene.collision_kind == "contact":  # A4.13: shapes meet at Tier 7's points, not at a centre
-        raise ValueError("Descartes's rules do not take shapes' contacts (A4.13)")
+    if scene.collision_kind == "contact":  # A4.13: shapes meet at Tier 7's points, each at its own outline
+        raise ValueError("Descartes's rules take no shapes' contacts (A4.13)")
     if scene._relativity.on:  # A4.13: Einstein's collisions keep their own 4-momentum (A13.9)
         raise ValueError("Descartes's rules are not Einstein's collisions (A4.13)")
 

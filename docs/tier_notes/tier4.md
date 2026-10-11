@@ -145,6 +145,55 @@ The trigger to leave is a glancing blow on a billiard table. A cue ball strikes 
 
 The rest of these notes is reference: the scope, the mathematics, the physics worked in full, the simulation, the assumptions, the measured results, what was left out, the departures from the spec, the trigger to leave, the concepts and their code, and the literature.
 
+## Descartes's rules of impact (A4.13, the bend)
+
+Descartes's law of collision, of 1644, is the other law a collision of two bodies on a line may follow. It keeps a scalar, the quantity of motion (size times speed, with no direction, art. 40), and says nothing of direction beyond what the rules themselves give. Our universe keeps the vector momentum instead (A4.3). The bend A4.13 (`scene.bend("A4.13", "descartes")`) gives the Scene Descartes's law on the line of centres. The engine's rules are in `engine/tier4_momentum/descartes.py`; the scene's branch is `Scene._collide`, with `_descartes_after`.
+
+#### The rules
+
+Each opening clause is quoted from Adam and Tannery, *Œuvres de Descartes*, VIII-1 (1905), pp. 68 to 70, checked against the 1656 Elzevier edition; the English is translated here. The standard English translation is Miller and Miller (Reidel, 1983), which is not quoted. B is the body that strikes or overtakes; C is the other.
+
+- Rule 1, art. 46: "Primo, si duo illa corpora, puta B & C, essent planè æqualia, & æquè velociter moverentur..." Equal bodies at equal speeds, meeting: both rebound, each with its own speed.
+- Rule 2, art. 47: "Secundo, si B esset tantillo majus quàm C..." B a little larger than C, at equal speeds: C alone rebounds, and both go on at B's speed in B's direction.
+- Rule 3, art. 48: "Tertio, si mole essent æqualia, sed B tantillo celerius moveretur quàm C..." Equal bodies, the faster B behind C and moving the same way: both go on at a common speed, B giving C half the difference of their speeds. Descartes's own rule 3 is a case of overtaking; the head-on reading is not his.
+- Rule 4, art. 49: "Quarto, si corpus C planè quiesceret, esset paulò majus quàm B..." C at rest and larger: B rebounds with its own speed, whatever it is, and C does not move.
+- Rule 5, art. 50: "Quinto, si corpus quiescens C esset minus quàm B..." C at rest and smaller: both go on together, sharing the quantity of motion, so that the common speed is B's size times its speed over the total size.
+- Rule 6, art. 51: "Sexto, si corpus C quiescens esset accuratissimè æquale corpori B..." C at rest and equal: B rebounds with three quarters of its speed, and C takes one quarter.
+- Rule 7, art. 52: "Denique, si B & C versus eandem partem moverentur..." B behind a larger C, catching it. If the excess of B's speed over C's is greater than the excess of C's size over B's, B gives C as much motion as makes both move on together at one speed (7i). If it is less, B rebounds with all its motion and C goes on (7ii). Descartes's example at art. 52 has C of twice B's size, B at 5 degrees of speed and C at 2: B gives 2 degrees of its motion, which is 1 degree in C, and both go on at 3. The test is a ratio: B's speed to C's against C's size to B's, which the example makes plain ("non duplo celerius").
+
+#### Where the text stops
+
+Art. 52 states case 7 for C larger than B; the case with C smaller is not in the text, and the scene applies the same ratio test there, which gives 7i (B always gives motion, since its speed ratio exceeds C's size ratio). At the exact equal ratio, the text's example reads "B non moveretur duplo celerius quàm C, ipsum non pelleret, sed in contrariam partem reflecteretur", so at a ratio of exactly two Descartes has B rebound with all its motion (7ii), with no split; the scene's 7iii, a split that keeps the quantity of motion, is therefore a number of its own, and it is not in the preset. Rules 1 and 2 and the rest-cases hold only for equal speeds or a body at rest: two bodies meeting head on at unequal speeds have no outcome in the seven rules, and the scene refuses them.
+
+#### The check
+
+A4.13 withdraws the vector momentum and the energy, and `Scene.laws()` names each one. Its check is on Descartes's quantity of motion, Σ m |u| (A4.13, on the line of `Scene._collide`), on the quantity of motion, and not on the vector momentum. The interactions check skips a Descartes collision's impulses, which are no pair (`simulation/interactions.py`).
+
+#### Huygens's critique
+
+Christiaan Huygens's *De motu corporum ex percussione* (written 1656, published 1703) reached the laws of hard bodies by the centre of gravity of the two bodies, which moves on at a constant speed through a collision, and by reversal of the closing speed in an elastic one. The quantity Huygens keeps is the sum of masses times velocities with their directions, and in elastic collisions also the sum of masses times speeds squared. Descartes's quantity of motion, with no direction, keeps none of these in rule 4, where a body at rest is not moved by any blow. In the standard account Huygens's laws give the Newton column's outcome for rule 4: the larger body moves. The De motu text itself is not checked against this note. The Royal Society's papers of 1668, by Wallis, Wren and Huygens, each reject Descartes's rule 4.
+
+#### The runs
+
+The preset `DESCARTES_RULES_OF_IMPACT` (`simulation/presets/universes.py`) has eight pairs on separate lines; the table gives each pair's velocities after the collision under Descartes's law and under our pair law (the same bodies, bend off), with the vector momentum Σ m u and the quantity of motion Σ m |u| before and after, from the runs at 0.3 s:
+
+| Rule | Descartes after (m/s) | Newton after (m/s) | Σ m u, Descartes | Σ m u, Newton | Σ m \|u\|, Descartes | Σ m \|u\|, Newton |
+|---|---|---|---|---|---|---|
+| 1 | −2, +2 | −2, +2 | 0 → 0 | 0 → 0 | 4 → 4 | 4 → 4 |
+| 2 | +2, +2 | −0.667, +3.333 | +2 → +6 | +2 → +2 | 6 → 6 | 6 → 4.667 |
+| 3 | +5, +5 | +4, +6 | +10 → +10 | +10 → +10 | 10 → 10 | 10 → 10 |
+| 4 | −3, 0 | −1, +2 | +3 → −3 | +3 → +3 | 3 → 3 | 3 → 5 |
+| 5 | +2, +2 | +1, +4 | +6 → +6 | +6 → +6 | 6 → 6 | 6 → 6 |
+| 6 | −3, +1 | 0, +4 | +4 → −2 | +4 → +4 | 4 → 4 | 4 → 4 |
+| 7i | +3, +3 | +1, +4 | +9 → +9 | +9 → +9 | 9 → 9 | 9 → 9 |
+| 7ii | −3, +2 | +1.667, +2.667 | +7 → +1 | +7 → +7 | 7 → 7 | 7 → 7 |
+
+The quantity of motion is kept in every Descartes row, to the step's precision; the vector momentum in rules 1, 3, 5 and 7i only, and it changes sign in rule 4. Our law keeps the momentum in every row but loses the quantity of motion in rules 2 and 4, where a rebound's sum falls. Rule 4 is the decisive row: the moving body rebounds and the struck body is not moved, against what Huygens and the 1668 papers found.
+
+#### Left out
+
+The tie of rule 7 with its split (7iii), which the scene computes but Descartes does not number; a head-on meeting at unequal speeds; collisions of shapes at Tier 7's contact points (refused with A4.13); and Einstein's collisions (refused).
+
 ## Reference
 
 ### Scope
@@ -467,3 +516,5 @@ Tier 4 is closed. Each change made to it since is logged here, in a commit of it
    On a line, or where d is exact, n carries only its rounding, and the ranges after a collision are the velocities' own and the arithmetic's: the row of balls no longer multiplies its range by 13 to 17 at each collision. Where the places' ranges lie across the line, as for the balls thrown at each other under the pull, the line turns within them and the ranges stay. The Tier 7 presets do not change: their collisions are the impulse solver's. The figures quoted for these presets in this file, the walkthrough, the explainers and the book are those of the run after.
 
    Tier 7's impulse solver makes its own normal and is not changed here; what would follow there is listed in `tier7.md`, "Deliberately left out".
+
+5. The collision law bendable: Descartes's rules of impact (2026-10-11, the alternate universes, the batch B5 of `docs/plans/historical_presets.md`). `A4.13`, a choice of `newton` or `descartes`, in `simulation/bends.py`. The check on the pair's impulses (`simulation/interactions.py`) skips a Descartes collision, which checks its quantity of motion instead; `Scene._collide` takes the rules' outcome on the line of centres and checks the quantity of motion (A4.13). The engine's rules are `engine/tier4_momentum/descartes.py`. Tier 4's closed form for the pair law is unchanged.

@@ -629,7 +629,7 @@ UNIVERSE_PRESETS = [
     ),
     Preset(
         "DESCARTES_RULES_OF_IMPACT",
-        "Descartes's rules of impact: the quantity of motion, not the momentum",
+        "Descartes's rules of impact: the quantity of motion kept, the momentum lost",
         "In a universe that collides bodies by Descartes's seven rules (Principia philosophiae, "
         "1644, Part II, arts. 46 to 52), eight pairs of bodies on a line meet: rule 4 has a "
         "moving 1 kg body at 3 m/s rebound from a 2 kg body at rest, which does not move; the "
