@@ -49,6 +49,7 @@ for place in (ROOT, TOOLS):
     if str(place) not in sys.path:
         sys.path.insert(0, str(place))
 
+import book_apparatus  # noqa: E402
 import book_markdown  # noqa: E402
 import book_math  # noqa: E402
 import build_guide  # noqa: E402
@@ -60,13 +61,14 @@ APPLETS = BOOK / "applets"
 PORTS = BOOK / "port"
 INDEX = BOOK / "index.html"
 FIGURES = BOOK / "figures.html"
+BIBLIOGRAPHY = BOOK / "bibliography.html"
 NUMBERS = BOOK / "numbers.json"
 NOTES = ROOT / "docs" / "tier_notes"
 LESSON_NUMBERS = NOTES / "numbers.json"
 COMMAND = "python -m viz --preset {key}"
 AID = re.compile(r"\bA(\d+)\.(\d+)\b")
 REF = re.compile(
-    "\x01ref:(fig|eq|sec|ex|prob|ch|part):(?:([0-9]+|[A-Z][A-Za-z]?)/)?([A-Za-z0-9_-]+)\x01"
+    "\x01(ref|num):(fig|eq|sec|ex|prob|ch|part):(?:([0-9]+|[A-Z][A-Za-z]?)/)?([A-Za-z0-9_-]+)\x01"
 )
 MODULES = r"ch\d\d|int[a-e]|app[a-e]|epilogue|preface|tier\d+"
 APPLET_DEFINED = re.compile(rf"""\.define\(\s*["']((?:{MODULES})\.\w+)["']""")
@@ -247,23 +249,42 @@ def assumption_rows():
 # --- one document ---------------------------------------------------------------------------------
 
 
+class Apparatus:
+    """The book's apparatus, read once a build: the works cited (references.json)."""
+
+    def __init__(self, references=None):
+        self.references = references or book_apparatus.References()
+
+
 class Document:
     """One document as it is rendered: the numbers given out so far, the headings for its
-    contents, the presets carded, the applet files it needs. Its methods are what
-    tools/book_markdown.py calls for each block. With `drawn` False it only numbers:
-    no figure is drawn and no session run (the lessons' numbers)."""
+    contents, its notes, the presets carded, the applet files it needs. Its methods are
+    what tools/book_markdown.py calls for each block. With `drawn` False it only numbers:
+    no figure is drawn, no session run and no note made (the lessons' numbers).
 
-    def __init__(self, key, rows, drawn=True, page=""):
+    A document of the book (`apparatus` given) keeps the book's style sheet as it is
+    rendered: no bold, every caption a full sentence, every citation a work in
+    docs/book/references.json, every note mark with its note."""
+
+    def __init__(self, key, rows, drawn=True, page="", apparatus=None):
         self.key, self.rows, self.drawn, self.page = key, rows, drawn, page
+        self.apparatus = apparatus
         self.python = build_guide.Session() if drawn else None
         self.title = ""
         self.labels = {}  # "fig:spacetime" -> "3.1"
-        self.counts = {"fig": 0, "eq": 0, "sec": 0, "ex": 0, "prob": 0}
+        self.counts = {"fig": 0, "eq": 0, "sec": 0, "ex": 0, "prob": 0, "note": 0}
         self.headings = []  # (level, id, number, words)
         self.ids = set()
         self.pending, self.carded = [], set()
         self.modules = set()  # the applet files the page loads
         self.figures = []  # (number, label, interactive, caption html)
+        self.notes = {}  # note number -> its words, HTML
+        self.marks = {}  # a written note's label -> its number
+        self.written = {}  # a written note's label -> its words, HTML
+        self.uses = {}  # note number -> how many marks point to it
+        self.cited = []  # (key, note number, or a written note's label, or None in a list)
+        self.section = ""  # the words of the ## heading the text is under
+        self.in_note = None  # the label of the written note being rendered
 
     # --- numbering
 
@@ -287,6 +308,8 @@ class Document:
     # --- blocks
 
     def heading(self, level, words):
+        if book_markdown.CITATION.search(words) or "[^" in words:
+            raise ValueError(f"{self.key}: a heading carries no note: {words!r}")
         labelled = LABEL.search(words)
         unnumbered = words.rstrip().endswith("{-}")
         words = LABEL.sub("", words).removesuffix("{-}").rstrip()
@@ -294,6 +317,8 @@ class Document:
         if level == 1:
             self.title = shown
             return ""
+        if level == 2:
+            self.section = words
         number = ""
         if level == 2 and not unnumbered and words not in UNNUMBERED:
             number = self._number("sec", labelled.group(2) if labelled else None)
@@ -303,9 +328,7 @@ class Document:
         return f'<h{level} id="{anchor}">{mark}{shown}</h{level}>'
 
     def paragraph(self, raw, words):
-        lead = re.match(r"\*\*([^*]+)\*\*", raw)
-        css = ' class="lead-in"' if lead and lead.group(1).endswith(".") else ""
-        return f"<p{css}>{words}</p>"
+        return f"<p>{words}</p>"
 
     def equation(self, text, label):
         number = self._number("eq", label)
@@ -330,6 +353,12 @@ class Document:
         panels = "".join(self._panel(directive) for directive in directives)
         interactive = any("{{applet:" in d for d in directives)
         words = book_markdown.inline(caption, self)
+        ending = plain(re.sub(r'(?:<sup class="fn"[^>]*>.*?</sup>)+$', "", words)).rstrip()
+        if self.apparatus and not re.search(r"[.?!][”’)]*$", ending):
+            raise ValueError(
+                f"{self.key}: figure {label}'s caption is a full sentence (docs/book/STYLE.md): "
+                f"end it with a period: {ending[-60:]!r}"
+            )
         self.figures.append((number, label, interactive, words))
         tag = '<span class="fig-tag">Interactive</span>' if interactive else ""
         css = "figure interactive" if interactive else "figure"
@@ -405,12 +434,6 @@ class Document:
             '<div class="session"><pre><code>' f"{self.python.transcript(text)}</code></pre></div>"
         )
 
-    def footnote(self, mark, words):
-        return (
-            f'<p class="footnote" id="fn-{html.escape(mark)}"><sup>{html.escape(mark)}</sup> '
-            f'{words} <a href="#fnref-{html.escape(mark)}" aria-label="back">↩</a></p>'
-        )
-
     def row_anchor(self, cells):
         return None
 
@@ -435,6 +458,112 @@ class Document:
             f'<p class="preset-run"><code>{html.escape(COMMAND.format(key=key))}</code></p></aside>'
         )
 
+    # --- notes: citations and the notes an author writes, one series per document
+
+    def _next_note(self):
+        self.counts["note"] += 1
+        return self.counts["note"]
+
+    def _mark(self, number, tip):
+        self.uses[number] = self.uses.get(number, 0) + 1
+        anchor = f"fnref-{number}" + (f"-{self.uses[number]}" if self.uses[number] > 1 else "")
+        return (
+            f'<sup class="fn" id="{anchor}"><a href="#fn-{number}" title="{tip}">{number}</a></sup>'
+        )
+
+    def citation(self, raw):
+        """A citation [@key, locus; …]: a note at the foot of the page in the shortened
+        form; set in the line, shortened, inside a note, and in full in Further reading."""
+        if not self.drawn:
+            return ""
+        if not self.apparatus:
+            raise ValueError(f"{self.key}: a citation [{raw}] belongs in a document of the book")
+        references = self.apparatus.references
+        forms = []
+        reading = self.section == "Further reading" and self.in_note is None
+        for prefix, key, locus in book_apparatus.citations(raw):
+            work = references.entry(key)
+            if reading:
+                words = book_apparatus.full_note(work, locus)
+            else:
+                short = book_apparatus.short_note(work, locus)
+                words = f'<a class="cite" href="bibliography.html#ref-{key}">{short}</a>'
+            forms.append(f"{html.escape(prefix)} {words}" if prefix else words)
+        text = "; ".join(forms)
+        if reading or self.in_note is not None:
+            where = self.in_note if self.in_note is not None else None
+            self.cited += [(key, where) for _, key, _ in book_apparatus.citations(raw)]
+            return text
+        number = self._next_note()
+        self.cited += [(key, number) for _, key, _ in book_apparatus.citations(raw)]
+        text = book_apparatus.sentence_case(book_apparatus.closed(text))
+        self.notes[number] = text
+        return self._mark(number, html.escape(plain(text), quote=True))
+
+    def footnote_mark(self, label):
+        """A mark [^label] for a note the author writes: numbered in one series with the
+        citations, its words given by the line [^label]: … anywhere in the document."""
+        if not self.drawn:
+            return ""
+        if label not in self.marks:
+            self.marks[label] = self._next_note()
+        number = self.marks[label]
+        return self._mark(number, f"\x02{number}\x02")
+
+    def footnote(self, label, raw):
+        if not self.drawn:
+            return ""
+        if label in self.written:
+            raise ValueError(f"{self.key}: the note [^{label}] is written twice")
+        self.in_note = label
+        try:
+            self.written[label] = book_markdown.inline(raw, self)
+        finally:
+            self.in_note = None
+        return ""
+
+    def finish(self):
+        """Every written note given its number; ValueError for a mark with no note, or a
+        note with no mark."""
+        if not self.drawn:
+            return
+        missing = sorted(set(self.marks) - set(self.written))
+        unused = sorted(set(self.written) - set(self.marks))
+        if missing or unused:
+            raise ValueError(
+                f"{self.key}: notes marked and never written: {missing}; written and never "
+                f"marked: {unused}"
+            )
+        for label, number in self.marks.items():
+            self.notes[number] = self.written[label]
+        self.cited = [
+            (key, self.marks[where] if isinstance(where, str) else where)
+            for key, where in self.cited
+        ]
+
+    def tips(self, body):
+        """The body with each written note's words, plain, as its mark's tooltip; called
+        once its cross-references are resolved."""
+        return re.sub(
+            "\x02(\\d+)\x02",
+            lambda m: html.escape(plain(self.notes[int(m.group(1))]), quote=True),
+            body,
+        )
+
+    def notes_html(self):
+        """The notes at the foot of the page, in the order of their marks."""
+        if not self.notes:
+            return ""
+        items = "".join(
+            f'<li id="fn-{n}" value="{n}"><p>{self.notes[n]} <a class="fn-back" '
+            f'href="#fnref-{n}" aria-label="Back to the text">↩</a></p></li>'
+            for n in sorted(self.notes)
+        )
+        return (
+            '<section class="notes" id="notes"><h2>Notes</h2>'
+            f'<ol class="notes-list">{items}</ol></section>'
+        )
+
     # --- inline
 
     def inline(self, kind, arg):
@@ -442,9 +571,17 @@ class Document:
             return self.python.text(arg, kind) if self.drawn else ""
         if kind == "assumption":
             return build_guide.assumption_statement(arg) if self.drawn else ""
-        return f"\x01ref:{arg}\x01"  # resolved when every document is numbered
+        return f"\x01{kind}:{arg}\x01"  # resolved when every document is numbered
+
+    def _plain_style(self, words):
+        if self.apparatus and "<strong>" in words:
+            raise ValueError(
+                f"{self.key}: bold is no part of the book (docs/book/STYLE.md, no emphasis "
+                f"markers): {plain(words)[:80]!r}"
+            )
 
     def link(self, words, url):
+        self._plain_style(words)
         if url.startswith("preset:"):
             from simulation import presets
 
@@ -458,12 +595,9 @@ class Document:
             url = f"{written.group(1)}.html{written.group(2) or ''}"
         return f'<a href="{html.escape(url)}">{words}</a>'
 
-    def footnote_mark(self, mark):
-        mark = html.escape(mark)
-        return f'<sup class="fn" id="fnref-{mark}"><a href="#fn-{mark}">{mark}</a></sup>'
-
     def text(self, words):
-        """Assumption ids in running text, each with its statement as a tooltip."""
+        """Running text: assumption ids, each with its statement as a tooltip."""
+        self._plain_style(words)
         pieces = re.split(r"(<[^>]+>)", words)
         for i, piece in enumerate(pieces):
             if not piece.startswith("<"):
@@ -491,6 +625,18 @@ def _head(title, description):
     )
 
 
+BACK_MATTER = (("figures.html", "List of figures"), ("bibliography.html", "Bibliography"))
+
+
+def _back_matter(current=None):
+    """Links to the pages the build makes from the apparatus, after the documents."""
+    items = []
+    for page, name in BACK_MATTER:
+        here = ' aria-current="page"' if page == current else ""
+        items.append(f'<li><a href="{page}"{here}>{name}</a></li>')
+    return "".join(items)
+
+
 def _whole_book(plan, current=None):
     """The sidebar's list of the whole book: parts, and their documents, written or not."""
     rows = []
@@ -509,6 +655,10 @@ def _whole_book(plan, current=None):
                 )
         rows.append(f'<li class="toc-part"><a href="index.html#{part.anchor}">{html.escape(part.name)}</a>'
                     f'<ol class="chapters">{"".join(items)}</ol></li>')  # fmt: skip
+    rows.append(
+        '<li class="toc-part"><a href="index.html#back-matter">The apparatus</a>'
+        f'<ol class="chapters">{_back_matter()}</ol></li>'
+    )
     return '<ol class="book-toc">' + "".join(rows) + "</ol>"
 
 
@@ -518,6 +668,8 @@ def _contents(document):
         if level in (2, 3):
             mark = f'<span class="secno">{number}</span>' if number else ""
             rows.append(f'<li class="toc-{level}"><a href="#{anchor}">{mark}{words}</a></li>')
+    if document.notes:
+        rows.append('<li class="toc-2"><a href="#notes">Notes</a></li>')
     return '<ol class="toc">' + "".join(rows) + "</ol>"
 
 
@@ -555,7 +707,7 @@ def document_page(plan, entry, document, body):
         f'<details class="toc-box"><summary>The book</summary>{_whole_book(plan, entry)}</details>\n'
         f'</nav>\n<main class="chapter" id="{html.escape(entry.key)}">\n<header class="chapter-head">'
         f'<p class="kicker">{kicker}</p><h1><span class="chapter-no">{entry.name}</span>'
-        f"{document.title}</h1></header>\n{body}\n"
+        f"{document.title}</h1></header>\n{body}\n{document.notes_html()}\n"
         f'<nav class="turn">{"".join(turn)}</nav>\n</main>\n</div>\n'
         + _scripts(document)
         + "</body>\n</html>\n"
@@ -597,10 +749,52 @@ def index_page(plan, documents, opening, intros):
         + '<body>\n<div class="book index">\n<main class="chapter">\n'
         f'<header class="chapter-head title-page"><h1>{html.escape(plan.title)}</h1></header>\n'
         f"{opening}\n"
-        '<nav class="book-links"><a href="figures.html">List of figures</a></nav>\n'
-        f'<h2 id="contents" class="contents-head">Contents</h2>\n{"".join(parts)}\n</main>\n</div>\n'
+        f'<h2 id="contents" class="contents-head">Contents</h2>\n{"".join(parts)}\n'
+        '<section class="part back-matter" id="back-matter"><h2>The apparatus</h2>'
+        f'<ol class="entries back">{_back_matter()}</ol></section>\n</main>\n</div>\n'
         "</body>\n</html>\n"
     )
+
+
+def back_page(plan, title, description, body):
+    """A page of the apparatus: the list of figures, the bibliography."""
+    return (
+        _head(f"{title} · {plan.title}", f"{plan.title}: {description}")
+        + '<body>\n<div class="book index">\n<main class="chapter">\n'
+        f'<header class="chapter-head"><p class="kicker"><a href="index.html">{html.escape(plan.title)}'
+        f"</a></p><h1>{title}</h1></header>\n{body}\n"
+        '<nav class="turn"><a class="prev" href="index.html">← Contents</a></nav>\n'
+        "</main>\n</div>\n</body>\n</html>\n"
+    )
+
+
+def bibliography_page(plan, documents, apparatus):
+    """Every work in references.json in full, in Chicago's order, each with the notes that
+    cite it."""
+    by_key = {entry.key: entry for entry in plan.written()}
+    citing = {}
+    for key, document in documents.items():
+        for work, where in document.cited:
+            notes = citing.setdefault(work, {}).setdefault(key, [])
+            if where is not None and where not in notes:
+                notes.append(where)
+    rows = []
+    for work, made in apparatus.references.bibliography():
+        back = []
+        for key, notes in citing.get(work["id"], {}).items():
+            entry = by_key[key]
+            links = ", ".join(f'<a href="{entry.page}#fn-{n}">{n}</a>' for n in sorted(notes))
+            words = f"{'n.' if len(notes) == 1 else 'nn.'} {links}" if notes else "further reading"
+            back.append(f'<a href="{entry.page}">{entry.name}</a> ({words})')
+        cited = f'<p class="cited-in">Cited in {"; ".join(back)}.</p>' if back else ""
+        rows.append(f'<li class="work" id="ref-{work["id"]}"><p>{made}</p>{cited}</li>')
+    body = (
+        '<p class="back-lead">Every work the book cites, given in full in the form of '
+        "<i>The Chicago Manual of Style</i>. A note in the text gives the author, a short title "
+        "and the place cited; each entry here names the notes that cite it.</p>"
+        f'<ol class="bibliography">{"".join(rows)}</ol>'
+    )
+    return back_page(plan, "Bibliography", "every work cited, in full", body)
 
 
 def figures_page(plan, documents):
@@ -638,28 +832,36 @@ def _resolver(plan, numbers, documents, here):
     """A function that writes one cross-reference, numbered and linked."""
     by_key = {entry.key: entry for entry in plan.entries()}
     parts = {part.numeral: part for part in plan.parts if part.numeral}
-    words = {"fig": "Figure {}", "eq": "({})", "sec": "Section {}", "ex": "Example {}",
-             "prob": "Problem {}"}  # fmt: skip
+    words = {"fig": "Figure {}", "eq": "equation {}", "ex": "Example {}", "prob": "Problem {}"}
 
     def number(match):
-        kind, other, label = match.groups()
+        form, kind, other, label = match.groups()
         if kind == "part":
             if label not in parts:
                 raise ValueError(f"{here}: no Part {label} in the plan")
-            return f'<a class="ref" href="index.html#{parts[label].anchor}">Part {label}</a>'
+            shown = f"Part {label}" if form == "ref" else label
+            return f'<a class="ref" href="index.html#{parts[label].anchor}">{shown}</a>'
         if kind == "ch":
             entry = by_key.get(label)
             if entry is None:
                 raise ValueError(f"{here}: no document {label} in the plan")
+            shown = entry.name if form == "ref" else entry.mark or entry.name
             if not entry.source:
-                return f'<span class="ref planned" title="in preparation">{entry.name}</span>'
-            return f'<a class="ref" href="{entry.page}">{entry.name}</a>'
+                return f'<span class="ref planned" title="in preparation">{shown}</span>'
+            return f'<a class="ref" href="{entry.page}">{shown}</a>'
         where = other or here
         found = numbers.get(where, {}).get(f"{kind}:{label}")
         if found is None:
             raise ValueError(f"{here}: no {kind}:{label} in {by_key.get(where, where)}")
         page = "" if where == here else by_key[where].page
-        return f'<a class="ref" href="{page}#{kind}-{label}">{words[kind].format(found)}</a>'
+        if kind == "sec":  # §2 in its own document, Chapter 8, §3 from another (STYLE.md)
+            local = found.rpartition(".")[2]
+            shown = local if form == "num" else f"§{local}"
+            if form == "ref" and where != here:
+                shown = f"{by_key[where].name}, {shown}"
+        else:
+            shown = found if form == "num" else words[kind].format(found)
+        return f'<a class="ref" href="{page}#{kind}-{label}">{shown}</a>'
 
     return number
 
@@ -681,10 +883,13 @@ def render_all():
     """{path: text} for every page of the book, its numbers and the lessons' numbers."""
     plan = Plan()
     rows = assumption_rows()
+    apparatus = Apparatus()
     documents, bodies = {}, {}
     for entry in plan.written():
-        document = Document(entry.key, rows, page=entry.page)
-        bodies[entry.key] = book_markdown.render(entry.source.read_text(encoding="utf-8"), document)
+        document = Document(entry.key, rows, page=entry.page, apparatus=apparatus)
+        made = book_markdown.render(entry.source.read_text(encoding="utf-8"), document)
+        document.finish()
+        bodies[entry.key] = made
         if not document.title:
             raise ValueError(f"{entry.source.name} has no title: open it with '# Title'")
         documents[entry.key] = document
@@ -701,6 +906,7 @@ def render_all():
         document.figures = [
             (n, lb, i, resolved(c, document.key)) for n, lb, i, c in document.figures
         ]
+        document.notes = {n: resolved(words, document.key) for n, words in document.notes.items()}
     front = Document("P", rows)
     opening = resolved(book_markdown.render("\n".join(plan.opening), front), "P")
     intros = {}
@@ -709,14 +915,15 @@ def render_all():
     built = {}
     for entry in plan.written():
         document = documents[entry.key]
-        body = resolved(bodies[entry.key], entry.key)
+        body = document.tips(resolved(bodies[entry.key], entry.key))
         built[BOOK / entry.page] = document_page(plan, entry, document, body)
     built[INDEX] = index_page(plan, documents, opening, intros)
     built[FIGURES] = figures_page(plan, documents)
+    built[BIBLIOGRAPHY] = bibliography_page(plan, documents, apparatus)
     built[NUMBERS] = json.dumps(numbers, indent=1, ensure_ascii=False) + "\n"
     built[LESSON_NUMBERS] = json.dumps(lesson_numbers(), indent=1, ensure_ascii=False) + "\n"
     for path, text in built.items():
-        left = re.search(r"\{\{[a-z/]|\x01", text)
+        left = re.search(r"\{\{[a-z/]|[\x01\x02]", text)
         if left:
             raise ValueError(
                 f"{path.name}: an unfilled directive {text[left.start():left.start() + 60]!r}"

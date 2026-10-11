@@ -1,0 +1,119 @@
+{
+ "$schema": "schemas/references.schema.json",
+ "references": [
+  {
+   "id": "cavendish1798",
+   "type": "article-journal",
+   "author": [{"family": "Cavendish", "given": "Henry"}],
+   "title": "Experiments to Determine the Density of the Earth",
+   "title-short": "Density of the Earth",
+   "container-title": "Philosophical Transactions of the Royal Society of London",
+   "volume": "88",
+   "page": "469-526",
+   "issued": {"date-parts": [[1798]]},
+   "DOI": "10.1098/rstl.1798.0022"
+  },
+  {
+   "id": "dekker1971",
+   "type": "article-journal",
+   "author": [{"family": "Dekker", "given": "T. J."}],
+   "title": "A Floating-Point Technique for Extending the Available Precision",
+   "title-short": "Floating-Point Technique",
+   "container-title": "Numerische Mathematik",
+   "volume": "18",
+   "issue": "3",
+   "page": "224-242",
+   "issued": {"date-parts": [[1971]]},
+   "DOI": "10.1007/BF01397083"
+  },
+  {
+   "id": "goldberg1991",
+   "type": "article-journal",
+   "author": [{"family": "Goldberg", "given": "David"}],
+   "title": "What Every Computer Scientist Should Know About Floating-Point Arithmetic",
+   "title-short": "Floating-Point Arithmetic",
+   "container-title": "ACM Computing Surveys",
+   "volume": "23",
+   "issue": "1",
+   "page": "5-48",
+   "issued": {"date-parts": [[1991]]},
+   "DOI": "10.1145/103162.103163"
+  },
+  {
+   "id": "higham2002",
+   "type": "book",
+   "author": [{"family": "Higham", "given": "Nicholas J."}],
+   "title": "Accuracy and Stability of Numerical Algorithms",
+   "title-short": "Accuracy and Stability",
+   "edition": "2",
+   "publisher": "Society for Industrial and Applied Mathematics",
+   "publisher-place": "Philadelphia",
+   "issued": {"date-parts": [[2002]]},
+   "DOI": "10.1137/1.9780898718027"
+  },
+  {
+   "id": "ieee2019",
+   "type": "standard",
+   "author": [{"literal": "IEEE Computer Society"}],
+   "title": "IEEE Standard for Floating-Point Arithmetic",
+   "title-short": "Floating-Point Arithmetic",
+   "number": "IEEE Std 754-2019",
+   "publisher": "IEEE",
+   "publisher-place": "New York",
+   "issued": {"date-parts": [[2019]]},
+   "DOI": "10.1109/IEEESTD.2019.8766229"
+  },
+  {
+   "id": "knuth1997",
+   "type": "book",
+   "author": [{"family": "Knuth", "given": "Donald E."}],
+   "title": "The Art of Computer Programming",
+   "volume": "2",
+   "volume-title": "Seminumerical Algorithms",
+   "edition": "3",
+   "publisher": "Addison-Wesley",
+   "publisher-place": "Reading, MA",
+   "issued": {"date-parts": [[1997]]}
+  },
+  {
+   "id": "moller1965",
+   "type": "article-journal",
+   "author": [{"family": "Møller", "given": "Ole"}],
+   "title": "Quasi Double-Precision in Floating Point Addition",
+   "title-short": "Quasi Double-Precision",
+   "container-title": "BIT",
+   "volume": "5",
+   "issue": "1",
+   "page": "37-50",
+   "issued": {"date-parts": [[1965]]},
+   "DOI": "10.1007/BF01975722"
+  },
+  {
+   "id": "moore1966",
+   "type": "book",
+   "author": [{"family": "Moore", "given": "Ramon E."}],
+   "title": "Interval Analysis",
+   "publisher": "Prentice-Hall",
+   "publisher-place": "Englewood Cliffs, NJ",
+   "issued": {"date-parts": [[1966]]}
+  },
+  {
+   "id": "tiesinga2021",
+   "type": "article-journal",
+   "author": [
+    {"family": "Tiesinga", "given": "Eite"},
+    {"family": "Mohr", "given": "Peter J."},
+    {"family": "Newell", "given": "David B."},
+    {"family": "Taylor", "given": "Barry N."}
+   ],
+   "title": "CODATA Recommended Values of the Fundamental Physical Constants: 2018",
+   "title-short": "CODATA Recommended Values",
+   "container-title": "Reviews of Modern Physics",
+   "volume": "93",
+   "issue": "2",
+   "page": "025010",
+   "issued": {"date-parts": [[2021]]},
+   "DOI": "10.1103/RevModPhys.93.025010"
+  }
+ ]
+}

@@ -21,12 +21,14 @@ definitions ([^1]: …), and the book's own fences, closed by a line ::: alone:
 A paragraph that is one line set apart and holds an equation is a display equation
 (tools/book_math.py's display_equation). Inline: $v_a + r_a$ set as mathematics (a
 backslash before $ for a dollar sign), **bold**, *italic*, `code`, links [text](url),
-footnote marks [^1], backslash escapes, and the directives {{ref:…}},
-{{eval:…}}, {{repr:…}}, {{assumption:…}}.
+note marks [^1] and citations [@key, locus], each set after the punctuation that follows
+it, backslash escapes, and the directives {{ref:…}}, {{num:…}}, {{eval:…}}, {{repr:…}},
+{{assumption:…}}.
 
 What a block becomes is the chapter's to say: render() calls the chapter's methods
-(heading, equation, figure, directive, session, inline, link, text, after) and joins
-what they return.
+(heading, equation, figure, directive, session, inline, link, citation, footnote_mark,
+footnote, text, after) and joins what they return. A footnote block, [^1]: words, is
+passed to footnote() as written.
 """
 
 import html
@@ -194,9 +196,12 @@ def _list(lines, i):
 ESCAPE = re.compile(r"\\([\\`*_{}\[\]()#+\-.!|<>$])")
 CODE = re.compile(r"(`+)(.+?)\1")
 MATH = re.compile(r"(?<![\\\w$])\$(?=\S)(.+?)(?<=\S)\$(?![\w$])")
-INLINE_DIRECTIVE = re.compile(r"\{\{(eval|repr|ref|assumption):(.+?)\}\}")
+INLINE_DIRECTIVE = re.compile(r"\{\{(eval|repr|ref|num|assumption):(.+?)\}\}")
 LINK = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
-FOOTNOTE_MARK = re.compile(r"\[\^([^\]]+)\]")
+CITATION = re.compile(r"\[([^\[\]^]*@[A-Za-z0-9_][^\[\]]*)\](?!\()")
+NOTE = re.compile(r"\[\^([^\]]+)\]|" + CITATION.pattern)
+# A note's mark follows the punctuation after it (CMOS 14.26): "1798 [@key]." is set "1798.¹".
+NOTE_BEFORE_MARK = re.compile(r"[ \t]*(\[\^[^\]]+\]|" + CITATION.pattern + r")([.,;:?!])")
 BOLD = re.compile(r"\*\*(?=\S)(.+?)(?<=\S)\*\*")
 ITALIC = re.compile(r"(?<![\w*\\])\*(?=[^\s*])(.+?)(?<=[^\s*])\*(?![\w*])")
 SLOT = re.compile("\x00(\\d+)\x00")
@@ -216,15 +221,23 @@ def inline(text, chapter):
     text = MATH.sub(lambda m: keep(book_math.mathml(m.group(1), display=False)), text)
     text = INLINE_DIRECTIVE.sub(lambda m: keep(chapter.inline(m.group(1), m.group(2))), text)
     text = ESCAPE.sub(lambda m: keep(html.escape(m.group(1), quote=False)), text)
+    text = NOTE_BEFORE_MARK.sub(lambda m: m.group(3) + m.group(1), text)
     text = html.escape(text, quote=False)
     text = LINK.sub(
         lambda m: keep(chapter.link(_emphasis(m.group(1)), html.unescape(m.group(2)))), text
     )
-    text = FOOTNOTE_MARK.sub(lambda m: keep(chapter.footnote_mark(m.group(1))), text)
+    text = NOTE.sub(lambda m: keep(_note(m, chapter)), text)
     text = chapter.text(_emphasis(text))
     while SLOT.search(text):
         text = SLOT.sub(lambda m: kept[int(m.group(1))], text)
     return text
+
+
+def _note(match, chapter):
+    """A note's mark: one the author writes, [^label], or a citation, [@key, locus]."""
+    if match.group(1) is not None:
+        return chapter.footnote_mark(match.group(1))
+    return chapter.citation(html.unescape(match.group(2)))
 
 
 def _emphasis(text):
@@ -290,7 +303,7 @@ def _block(block, chapter, tight):
     if kind == "rule":
         return "<hr>"
     if kind == "footnote":
-        return chapter.footnote(block[1], inline(block[2], chapter))
+        return chapter.footnote(block[1], block[2])
     raise ValueError(f"no HTML for a {kind} block")
 
 
