@@ -288,12 +288,14 @@ def test_a_close_pass_under_verlet_flags_its_first_step_by_the_turn_in_the_laws_
 
 
 def test_escape_speed_raises_no_step_flag_on_its_hyperbolic_run():
-    # A5.32: ESCAPE_SPEED's probes leave the Earth straight up and straight down. The fast one
-    # at 11 186 m/s is a radial escape, e = 1 with no angular momentum, its orbit a hyperbola
-    # of |a| about 1.6e14 m: proven at every place. Its turn is the crossing rate alone,
-    # 2 v / r = 3.5e-3 /s, so 0.0351 at the first 10 s step, and no step of the first 30 raises
-    # a flag (the full run, 954 steps, is read by tools/run_preset.py; docs/tier_notes/tier5.md,
-    # "The angular bound").
+    # A5.32: ESCAPE_SPEED's probes leave the Earth straight up and straight down, so their pulls
+    # on the Earth cancel at the start. Before the pull rate read each pair by its own crossing
+    # rate (re-opening 19, commit 9a68d016) the Earth's term |(J v)_E| / |a_E| read infinite and
+    # three of the first 60 steps were flagged. The fast probe's pair with the Earth is, on the
+    # middle values, a radial hyperbola of |a| = 1.65e14 m, read under the nearest-mass
+    # assumption; its turn is the pair's crossing rate 2 v / r = 3.5e-3 /s, 0.0351 at the first
+    # 10 s step, and no step of the first 30 raises a flag (the full run, 954 steps, is read by
+    # tools/run_preset.py; docs/tier_notes/tier5.md, "The angular bound, and the radial escape").
     from simulation import presets
 
     scene = presets.load(presets.find_preset("ESCAPE_SPEED"))
