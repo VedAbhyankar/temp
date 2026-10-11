@@ -408,7 +408,7 @@ def descartes_rules_of_impact(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.0001", SECOND))
     scene.set_collisions("elastic")
-    scene.bend("A4.13", "descartes")
+    scene.bend("A4.16", "descartes")
     for row, (name, (ma, ua), (mb, ub)) in enumerate(DESCARTES_PAIRS):
         y = decimal(str(2.0 * row), METRE)  # each pair on its own line, 2 m apart
         for label, x, mass, v, side in (

@@ -131,7 +131,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A4.10 | 4 | simulation | Every contact is checked | S4.3 |
 | A4.11 | 4 | simulation | A collision's velocity is no motion for a watch | S4.4 |
 | A4.12 | 4 | simulation | A scene that does not collide lets bodies pass | S4.5 |
-| A4.13 | 4 | simulation | The collision law: the vector momentum is kept | - |
+| A4.16 | 4 | simulation | The collision law: the vector momentum is kept | - |
 | A5.1 | 5 | engine | Gravitation acts instantly at a distance (spec A5) | A5 |
 | A5.2 | 5 | engine | G is a measured constant | T5.1 |
 | A5.3 | 5 | engine | Gravitation is G m1 m2 over r squared | T5.2 |

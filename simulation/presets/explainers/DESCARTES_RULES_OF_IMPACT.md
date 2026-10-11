@@ -1,6 +1,6 @@
 ### The question
 
-In our universe two bodies that collide keep their vector momentum: what one loses the other gains, in direction as well as size (A4.3). Descartes set out a different law in the *Principia philosophiae* of 1644 (Part II, arts. 46 to 52). Each body's quantity of motion is its size times its speed, a scalar with no direction, and his seven rules say what two bodies on a line do after they meet. This universe collides bodies by those rules (A4.13). What do they do, and which of the two quantities does each rule keep?
+In our universe two bodies that collide keep their vector momentum: what one loses the other gains, in direction as well as size (A4.3). Descartes set out a different law in the *Principia philosophiae* of 1644 (Part II, arts. 46 to 52). Each body's quantity of motion is its size times its speed, a scalar with no direction, and his seven rules say what two bodies on a line do after they meet. This universe collides bodies by those rules (A4.16). What do they do, and which of the two quantities does each rule keep?
 
 ### The calculator's answers
 
@@ -16,11 +16,11 @@ The same eight pairs, the same places and speeds, under our universe's law (A4.3
 
 ### In the scene
 
-Eight pairs of bodies, each pair on its own horizontal line 2 m above the last, so that no two pairs come within reach. Each body has a radius of 0.4 m, so a pair's bodies, 1 m apart, touch and collide when their centres are 0.8 m apart. The scene is in two axes, a body with a mass needing two (A2.17); the bend A4.13 acts along the line of centres, and each pair's motion is along that line. The scene stops at 0.3 s, after the last collision, at 0.2 s.
+Eight pairs of bodies, each pair on its own horizontal line 2 m above the last, so that no two pairs come within reach. Each body has a radius of 0.4 m, so a pair's bodies, 1 m apart, touch and collide when their centres are 0.8 m apart. The scene is in two axes, a body with a mass needing two (A2.17); the bend A4.16 acts along the line of centres, and each pair's motion is along that line. The scene stops at 0.3 s, after the last collision, at 0.2 s.
 
 ### Look
 
-At t = 0. The Universe panel shows A4.13 in purple: the collision law is Descartes's rules, and the pair law is withdrawn. The Laws table no longer promises the momentum or the energy, and names A4.13 beside each.
+At t = 0. The Universe panel shows A4.16 in purple: the collision law is Descartes's rules, and the pair law is withdrawn. The Laws table no longer promises the momentum or the energy, and names A4.16 beside each.
 
 Each pair's collision is at the end of the step in which its centres come within 0.8 m: about 0.05 s for rules 1, 2 and 6, about 0.067 s for rules 4, 5 and 7i, 0.1 s for rule 3, and 0.2 s for rule 7ii. Each collision's check passes on the quantity of motion: the scalar total is kept to 10⁻⁹ in every pair.
 
@@ -49,14 +49,14 @@ Our universe keeps the vector momentum at every collision, and its impulses are 
 
 ### Try
 
-Bend A4.13 back to "newton" before the run: the eight pairs collide by the pair law, and the Laws table promises the momentum again. Bend it to "newton" and read the Laws table's momentum row for each pair: the same eight collisions, with their sums kept.
+Bend A4.16 back to "newton" before the run: the eight pairs collide by the pair law, and the Laws table promises the momentum again. Bend it to "newton" and read the Laws table's momentum row for each pair: the same eight collisions, with their sums kept.
 
 ### Build it yourself
 
 ```python
 scene = Scene(step_size=decimal("0.0001", SECOND), axes=2)
 scene.set_collisions("elastic")
-scene.bend("A4.13", "descartes")
+scene.bend("A4.16", "descartes")
 for row, (name, (ma, ua), (mb, ub)) in enumerate(DESCARTES_PAIRS):
     y = decimal(str(2.0 * row), METRE)
     for label, x, mass, v, side in (("a", "-0.5", ma, ua, "left"), ("b", "0.5", mb, ub, "right")):

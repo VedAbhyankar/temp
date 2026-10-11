@@ -473,7 +473,7 @@ universe.register_bend(
 )
 
 
-# --- Tier 4: the collision law (A4.13) ------------------------------------------------------
+# --- Tier 4: the collision law (A4.16) ------------------------------------------------------
 
 NEWTON_LAW = "newton"  # our universe's law: the pair's impulses are equal and opposite (A4.3)
 DESCARTES_LAW = "descartes"  # Descartes's seven rules of impact, for bodies on a line
@@ -482,7 +482,7 @@ DESCARTES_LAW = "descartes"  # Descartes's seven rules of impact, for bodies on 
 def _law_checked(value):
     if value not in (NEWTON_LAW, DESCARTES_LAW):
         raise ValueError(
-            f"a collision's law is {NEWTON_LAW} or {DESCARTES_LAW}, not {value!r} (A4.13)"
+            f"a collision's law is {NEWTON_LAW} or {DESCARTES_LAW}, not {value!r} (A4.16)"
         )
     return value
 
@@ -498,17 +498,17 @@ def _law_rule(value):
 
 def _law_admits(scene, value):
     """Descartes's rules are for two bodies meeting along a line; in more axes they act along
-    the line of centres, and only where no shape or Einstein's collision takes the collision (A4.13)."""
+    the line of centres, and only where no shape or Einstein's collision takes the collision (A4.16)."""
     if value != DESCARTES_LAW:
         return
-    if scene.collision_kind == "contact":  # A4.13: shapes meet at Tier 7's points, each at its own outline
-        raise ValueError("Descartes's rules take no shapes' contacts (A4.13)")
-    if scene._relativity.on:  # A4.13: Einstein's collisions keep their own 4-momentum (A13.9)
-        raise ValueError("Descartes's rules are not Einstein's collisions (A4.13)")
+    if scene.collision_kind == "contact":  # A4.16: shapes meet at Tier 7's points, each at its own outline
+        raise ValueError("Descartes's rules take no shapes' contacts (A4.16)")
+    if scene._relativity.on:  # A4.16: Einstein's collisions keep their own 4-momentum (A13.9)
+        raise ValueError("Descartes's rules are not Einstein's collisions (A4.16)")
 
 
 def _law_withholds(scene, value):
-    """The momentum and the energy a collision gives, where Descartes's rules decide it (A4.13)."""
+    """The momentum and the energy a collision gives, where Descartes's rules decide it (A4.16)."""
     if value != DESCARTES_LAW or scene.collision_kind not in ("elastic", "stick"):
         return {}
     colliding = [o for o in scene.objects() if o.mass is not None and o.radius is not None]
@@ -516,13 +516,13 @@ def _law_withholds(scene, value):
         return {}
     found = (
         "Descartes's rules keep the quantity of motion, size times speed, and not the vector "
-        "momentum, which changes where a body rebounds or stands still (A4.13)"
+        "momentum, which changes where a body rebounds or stands still (A4.16)"
     )
-    return {"momentum": found, "energy": "Descartes's rules keep no energy either (A4.13)"}
+    return {"momentum": found, "energy": "Descartes's rules keep no energy either (A4.16)"}
 
 
 universe.register_bend(
-    "A4.13",
+    "A4.16",
     "The collision law",
     tier=4,
     ours="a collision's impulses are a pair, so the vector momentum is kept",

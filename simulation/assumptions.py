@@ -797,7 +797,7 @@ TIER4_ASSUMPTIONS = (
         [f"{_COLLIDE}test_a_scene_that_does_not_collide_lets_bodies_pass_through_each_other"],
     ),
     Assumption(
-        "A4.13",
+        "A4.16",
         "The collision law: the vector momentum is kept",
         "A collision's impulses are a pair, equal and opposite, so the vector momentum is kept "
         "(A4.3, A4.10). A scene may bend the law (A0.43): Descartes's seven rules of impact "

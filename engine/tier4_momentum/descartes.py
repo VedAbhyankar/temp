@@ -2,7 +2,7 @@
 
 Descartes's bodies are size and speed: the quantity of motion of a body is its size times its
 speed, a scalar, and its direction is kept apart from it. The scene's mass stands for his size
-(A4.13, docs/tier_notes/tier4.md). The rules are stated for two bodies on a line; here a is the
+(A4.16, docs/tier_notes/tier4.md). The rules are stated for two bodies on a line; here a is the
 body on the left and b the one on the right, their velocities u_a and u_b signed along the line,
 positive to the right, and the pair closing: u_a > u_b. Every rule returns the two velocities
 after the collision and the rule's name: "1" to "6", or "7i", "7ii", "7iii" (art. 52's cases).
@@ -48,7 +48,7 @@ def case(ma, ua, mb, ub):
 
 def collide(ma, ua, mb, ub):
     """The two velocities after a collision of a (left) and b (right): (u_a', u_b', rule), the
-    outcome Descartes's rules give (A4.13): the bend's law, on the line of centres."""
+    outcome Descartes's rules give (A4.16): the bend's law, on the line of centres."""
     return _outcome(ma, ua, mb, ub)
 
 

@@ -354,7 +354,7 @@ def _sum_of(quantities):
 
 
 def _descartes_after(first, second):
-    """A4.13 bent: Descartes's rules on the line of centres (art. 46 to 52), from the nominal
+    """A4.16 bent: Descartes's rules on the line of centres (art. 46 to 52), from the nominal
     values a touch is decided by (A4.9). The velocities along the line of centres n = (x1 - x2)
     / |x1 - x2| are the rules' one-dimensional motions: the body at the smaller place along n is
     a, the other b, each body's size its mass. Each velocity's part across n is kept, as
@@ -362,21 +362,21 @@ def _descartes_after(first, second):
     velocities, first's then second's, and whether the scalar quantity of motion is kept."""
     gap = (first.particle.x - second.particle.x).nominal()
     size = gap.magnitude()
-    if size.value <= 0.0:  # A4.13: two centres at one place have no line between them
+    if size.value <= 0.0:  # A4.16: two centres at one place have no line between them
         raise ValueError("Descartes's rules need a line between two bodies: their centres coincide")
     n = gap * (1 / size)
     left, right = second, first  # n runs from second to first: first lies farther along it
     ua = left.particle.v.dot(n).value
     ub = right.particle.v.dot(n).value
     ma, mb = left.mass.value, right.mass.value
-    ua2, ub2, _ = descartes.collide(ma, ua, mb, ub)  # A4.13: arts. 46 to 52, a's and b's motions
+    ua2, ub2, _ = descartes.collide(ma, ua, mb, ub)  # A4.16: arts. 46 to 52, a's and b's motions
     left_after = left.particle.v + n * Quantity(ua2 - ua, METRE_PER_SECOND)
     right_after = right.particle.v + n * Quantity(ub2 - ub, METRE_PER_SECOND)
     kept = math.isclose(
         descartes.quantity_of_motion([ma, mb], [ua, ub]),
         descartes.quantity_of_motion([ma, mb], [ua2, ub2]),
         rel_tol=1e-9, abs_tol=1e-12,
-    )  # A4.13, art. 40: the scalar quantity of motion, size times speed
+    )  # A4.16, art. 40: the scalar quantity of motion, size times speed
     if left is first:
         return (left_after, right_after), kept
     return (right_after, left_after), kept
@@ -2931,7 +2931,7 @@ class Scene(
         bodies = [o for o in self._objects.values() if o.mass is not None and o.radius is not None]
         reaction = self.rule("A4.3")  # A4.3, the reaction as the scene's universe has it (A0.43)
         signs = self.rule("A2.2")  # A2.2, the signs of mass as the scene's universe has them
-        law = self.rule("A4.13")  # A4.13, Newton's pair or Descartes's rules, as the universe has it
+        law = self.rule("A4.16")  # A4.16, Newton's pair or Descartes's rules, as the universe has it
         for i, first in enumerate(bodies):
             for second in bodies[i + 1 :]:
                 p, q = first.particle, second.particle
@@ -2946,7 +2946,7 @@ class Scene(
                     continue
                 before = (p.v, q.v)
                 quantity_kept = None
-                if law == bends.DESCARTES_LAW:  # A4.13 bent: Descartes's rules on the line of centres
+                if law == bends.DESCARTES_LAW:  # A4.16 bent: Descartes's rules on the line of centres
                     after, quantity_kept = _descartes_after(first, second)
                 elif self._collisions == "elastic":
                     after = two_bodies.elastic(
@@ -2963,7 +2963,7 @@ class Scene(
                     reaction, signs,  # A2.2, the signs of mass as the universe has them
                     self.norm,  # A1.26: the kinetic energies by the universe's norm
                 )  # fmt: skip
-                if law == bends.DESCARTES_LAW:  # A4.13 bent: the quantity of motion is kept
+                if law == bends.DESCARTES_LAW:  # A4.16 bent: the quantity of motion is kept
                     broken = not quantity_kept
                 elif self._universe.is_bent("A1.26") and not self._universe.is_bent("A4.3"):
                     # A1.26 bent: ½ m |v|² by another norm is no longer kept, so e = 1 is the

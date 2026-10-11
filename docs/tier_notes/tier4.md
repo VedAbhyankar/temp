@@ -145,9 +145,9 @@ The trigger to leave is a glancing blow on a billiard table. A cue ball strikes 
 
 The rest of these notes is reference: the scope, the mathematics, the physics worked in full, the simulation, the assumptions, the measured results, what was left out, the departures from the spec, the trigger to leave, the concepts and their code, and the literature.
 
-## Descartes's rules of impact (A4.13, the bend)
+## Descartes's rules of impact (A4.16, the bend)
 
-Descartes's law of collision, of 1644, is the other law a collision of two bodies on a line may follow. It keeps a scalar, the quantity of motion (size times speed, with no direction, art. 40), and says nothing of direction beyond what the rules themselves give. Our universe keeps the vector momentum instead (A4.3). The bend A4.13 (`scene.bend("A4.13", "descartes")`) gives the Scene Descartes's law on the line of centres. The engine's rules are in `engine/tier4_momentum/descartes.py`; the scene's branch is `Scene._collide`, with `_descartes_after`.
+Descartes's law of collision, of 1644, is the other law a collision of two bodies on a line may follow. It keeps a scalar, the quantity of motion (size times speed, with no direction, art. 40), and says nothing of direction beyond what the rules themselves give. Our universe keeps the vector momentum instead (A4.3). The bend A4.16 (`scene.bend("A4.16", "descartes")`) gives the Scene Descartes's law on the line of centres. The engine's rules are in `engine/tier4_momentum/descartes.py`; the scene's branch is `Scene._collide`, with `_descartes_after`.
 
 #### The rules
 
@@ -167,7 +167,7 @@ Art. 52 states case 7 for C larger than B; the case with C smaller is not in the
 
 #### The check
 
-A4.13 withdraws the vector momentum and the energy, and `Scene.laws()` names each one. Its check is on Descartes's quantity of motion, Σ m |u| (A4.13, on the line of `Scene._collide`), on the quantity of motion, and not on the vector momentum. The interactions check skips a Descartes collision's impulses, which are no pair (`simulation/interactions.py`).
+A4.16 withdraws the vector momentum and the energy, and `Scene.laws()` names each one. Its check is on Descartes's quantity of motion, Σ m |u| (A4.16, on the line of `Scene._collide`), on the quantity of motion, and not on the vector momentum. The interactions check skips a Descartes collision's impulses, which are no pair (`simulation/interactions.py`).
 
 #### Huygens's critique
 
@@ -192,7 +192,7 @@ The quantity of motion is kept in every Descartes row, to the step's precision; 
 
 #### Left out
 
-The tie of rule 7 with its split (7iii), which the scene computes but Descartes does not number; a head-on meeting at unequal speeds; collisions of shapes at Tier 7's contact points (refused with A4.13); and Einstein's collisions (refused).
+The tie of rule 7 with its split (7iii), which the scene computes but Descartes does not number; a head-on meeting at unequal speeds; collisions of shapes at Tier 7's contact points (refused with A4.16); and Einstein's collisions (refused).
 
 ## Reference
 
@@ -517,4 +517,4 @@ Tier 4 is closed. Each change made to it since is logged here, in a commit of it
 
    Tier 7's impulse solver makes its own normal and is not changed here; what would follow there is listed in `tier7.md`, "Deliberately left out".
 
-5. The collision law bendable: Descartes's rules of impact (2026-10-11, the alternate universes, the batch B5 of `docs/plans/historical_presets.md`). `A4.13`, a choice of `newton` or `descartes`, in `simulation/bends.py`. The check on the pair's impulses (`simulation/interactions.py`) skips a Descartes collision, which checks its quantity of motion instead; `Scene._collide` takes the rules' outcome on the line of centres and checks the quantity of motion (A4.13). The engine's rules are `engine/tier4_momentum/descartes.py`. Tier 4's closed form for the pair law is unchanged.
+5. The collision law bendable: Descartes's rules of impact (2026-10-11, the alternate universes, the batch B5 of `docs/plans/historical_presets.md`). `A4.16`, a choice of `newton` or `descartes`, in `simulation/bends.py`. The check on the pair's impulses (`simulation/interactions.py`) skips a Descartes collision, which checks its quantity of motion instead; `Scene._collide` takes the rules' outcome on the line of centres and checks the quantity of motion (A4.16). The engine's rules are `engine/tier4_momentum/descartes.py`. Tier 4's closed form for the pair law is unchanged.

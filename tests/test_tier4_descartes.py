@@ -107,7 +107,7 @@ def test_the_case_names_the_rule_it_applies():
     assert descartes.case(1.0, 3.0, 2.0, 2.0) == "7ii"
 
 
-# --- the scene: the bend A4.13 on a line -----------------------------------------------------
+# --- the scene: the bend A4.16 on a line -----------------------------------------------------
 
 import pytest  # noqa: E402  (the scene tests follow the law's tests)
 
@@ -122,7 +122,7 @@ def _line(law="descartes", step="0.0001"):
     scene = Scene(step_size=decimal(step, SECOND), axes=2)  # a body with a mass needs two axes (A2.17)
     scene.set_collisions("elastic")
     if law != "newton":
-        scene.bend("A4.13", law)
+        scene.bend("A4.16", law)
     return scene
 
 
@@ -168,8 +168,8 @@ def test_each_rule_is_the_collision_a_scene_gives_on_a_line(ma, ua, mb, ub, expe
 def test_the_bend_is_admitted_in_two_axes_and_refused_with_shapes():
     scene = Scene(step_size=decimal("0.0001", SECOND), axes=2)
     scene.set_collisions("contact")
-    with pytest.raises(ValueError, match="A4.13"):
-        scene.bend("A4.13", "descartes")
+    with pytest.raises(ValueError, match="A4.16"):
+        scene.bend("A4.16", "descartes")
 
 
 def test_an_oblique_head_on_collision_acts_along_the_line_of_centres_and_keeps_the_transverse():
@@ -200,8 +200,8 @@ def test_the_scene_keeps_the_quantity_of_motion_and_loses_the_vector_momentum():
     _body(scene, "C", 0.5, 0.0, 2.0)  # rule 4: C does not move, B rebounds
     scene.stop_at_time(decimal("0.1", SECOND))
     assert scene.run()
-    assert scene.bends() == {"A4.13": "descartes"}
-    assert "momentum" in scene.law_bends()  # A4.13 withdraws it, and the Laws table names it
+    assert scene.bends() == {"A4.16": "descartes"}
+    assert "momentum" in scene.law_bends()  # A4.16 withdraws it, and the Laws table names it
     [collision] = readings.collision_rows(scene)
     assert collision["momentum_kept"] is False
 
