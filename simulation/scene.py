@@ -94,6 +94,7 @@ from engine.tier6_rotation import closed_form as turning
 from engine.tier6_rotation.body import RigidBody
 from engine.tier6_rotation.units import NEWTON_METRE, RADIAN_PER_SECOND
 from engine.tier7_collision.static import StaticBody
+from engine.tier8_constraints.friction import ReposeLaw
 from simulation import constraints as holding
 from engine.tier9_oscillation import air_drag, driving
 from engine.tier9_oscillation import spring as elements
@@ -1202,16 +1203,20 @@ class Scene(
         self._constraints.surfaces.set_surface(object_id, surface)
         logger.info("set_surface: %s %r", object_id, surface)
 
-    def set_friction(self, first, second, static, kinetic):
+    def set_friction(self, first, second, static, kinetic, repose=None):
         """A8.3, A8.16: a pair of surfaces' coefficients of static and kinetic friction, each a
         plain number (chosen) or a dataset's Measurement (measured); both None take the row
-        away. Chosen before a run."""
+        away. repose: None for a constant static coefficient, or (mu0, b, c) for Dieterich's
+        law mu_s(t) = mu0 + b ln(1 + t / c) of the time at rest, plain numbers (A8.24). Chosen
+        before a run."""
         if not self._at_start():
             raise ValueError("friction is chosen before a run (A8.16)")
         self._tier8("friction")
-        self._constraints.surfaces.set_friction(first, second, static, kinetic,
-                                                self.rule("A8.3"))  # A8.3, as bent  # fmt: skip
-        logger.info("set_friction: %r %r %s %s", first, second, static, kinetic)
+        law = None if repose is None else ReposeLaw(*repose)  # A8.24
+        self._constraints.surfaces.set_friction(
+            first, second, static, kinetic, self.rule("A8.3"), law
+        )  # A8.3, as bent; A8.24 the law
+        logger.info("set_friction: %r %r %s %s repose %s", first, second, static, kinetic, repose)
 
     def friction_of(self, first, second):
         """The pair of surfaces' row, a simulation.surfaces.Pair, or None: frictionless."""
