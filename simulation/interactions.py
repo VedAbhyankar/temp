@@ -163,6 +163,8 @@ def _collisions(scene):
             found.append(_pair("collision", c.object_ids, c.kind, *c.impulses))
             if scene.universe.is_bent("A4.3"):  # A4.3 bent: the first's impulse is λ to 1
                 found[-1]["reaction"] = c.reaction
+            if scene.universe.is_bent("A4.13"):  # A4.13 bent: Descartes's impulses are no pair
+                found[-1]["law"] = "descartes"
     return found
 
 
@@ -189,6 +191,8 @@ def check(scene):
     """A2.18: each interaction's pair sums to zero within its ranges, or PairError names it.
     With the third law off a push carries no reaction on its second body (A2.19)."""
     for pair in interactions(scene):
+        if pair.get("law") == "descartes":  # A4.13 bent: no pair; the scene checks the quantity of motion
+            continue
         if pair["kind"] == "push" and not scene.third_law:  # A2.19: the bent law
             if any(part.value != 0.0 or part.radius != 0.0 for part in pair["on_second"]):
                 first, second = (scene.get_object(i).name for i in pair["ids"])

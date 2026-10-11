@@ -22,9 +22,13 @@ class NotInTheRules(ValueError):
     """A collision the seven rules do not decide: they give no outcome for it."""
 
 
+SAME = 1e-3  # two speeds or sizes are equal within a thousandth: the scene's nominal values carry
+# the error of its step (A4.9), far larger than rounding; a difference beyond it is a difference
+
+
 def _same(x, y):
-    """Whether two nominal numbers are equal to rounding (the rules' 'equal')."""
-    return math.isclose(x, y, rel_tol=1e-12, abs_tol=0.0)
+    """Whether two nominal numbers are the rules' 'equal', within SAME of each other."""
+    return math.isclose(x, y, rel_tol=SAME, abs_tol=0.0)
 
 
 def quantity_of_motion(masses, velocities):
@@ -43,7 +47,8 @@ def case(ma, ua, mb, ub):
 
 
 def collide(ma, ua, mb, ub):
-    """The two velocities after a collision of a (left) and b (right): (u_a', u_b', rule)."""
+    """The two velocities after a collision of a (left) and b (right): (u_a', u_b', rule), the
+    outcome Descartes's rules give (A4.13): the bend's law, on the line of centres."""
     return _outcome(ma, ua, mb, ub)
 
 
@@ -61,8 +66,8 @@ def _outcome(ma, ua, mb, ub):
     if ub == 0.0 and ua > 0.0:  # b at rest, a moving toward it: B = a, C = b
         return _at_rest(ma, ua, mb)
     if ua == 0.0 and ub < 0.0:  # a at rest, b moving toward it: B = b, C = a
-        uc, ub2, rule = _at_rest(mb, ub, ma)
-        return uc, ub2, rule
+        u_b, u_c, rule = _at_rest(mb, ub, ma)  # B is b, C is a
+        return u_c, u_b, rule
     if ua > 0.0 and ub > 0.0 or ua < 0.0 and ub < 0.0:  # both one way: a faster behind b
         return _same_way(ma, ua, mb, ub)
     raise NotInTheRules(f"no rule for u_a = {ua} and u_b = {ub}")

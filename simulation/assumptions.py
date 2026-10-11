@@ -796,6 +796,30 @@ TIER4_ASSUMPTIONS = (
         [f"{_SCENE}.set_collisions", f"{_SCENE}._collide"],
         [f"{_COLLIDE}test_a_scene_that_does_not_collide_lets_bodies_pass_through_each_other"],
     ),
+    Assumption(
+        "A4.13",
+        "The collision law: the vector momentum is kept",
+        "A collision's impulses are a pair, equal and opposite, so the vector momentum is kept "
+        "(A4.3, A4.10). A scene may bend the law (A0.43): Descartes's seven rules of impact "
+        "(Principia philosophiae, 1644, Part II, arts. 46 to 52) decide a collision along the "
+        "line of centres, with the quantity of motion, size times speed, kept and the vector "
+        "momentum not; a body's motion across that line is kept. Our universe keeps the pair.",
+        [
+            f"{_SCENE}._collide",
+            "simulation.scene._descartes_after",
+            "simulation.bends._law_admits",
+            "simulation.bends._law_withholds",
+            "simulation.interactions._collisions",
+            "simulation.interactions.check",
+            "engine.tier4_momentum.descartes.collide",
+        ],
+        [
+            "tests/test_tier4_descartes.py::test_each_rule_is_the_collision_a_scene_gives_on_a_line",
+            "tests/test_tier4_descartes.py::test_the_scene_keeps_the_quantity_of_motion_and_loses_the_vector_momentum",
+            "tests/test_tier4_descartes.py::test_an_oblique_head_on_collision_acts_along_the_line_of_centres_and_keeps_the_transverse",
+            "tests/test_tier4_descartes.py::test_the_bend_is_admitted_in_two_axes_and_refused_with_shapes",
+        ],
+    ),
 )
 
 _ORBIT = "tests/test_simulation_gravitation.py::"

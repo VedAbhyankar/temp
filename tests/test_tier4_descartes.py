@@ -95,6 +95,131 @@ def test_bodies_that_are_not_closing_are_refused():
         descartes.collide(1.0, -1.0, 1.0, 1.0)
 
 
+def test_the_mirror_image_of_each_rule_is_the_same_collision_seen_from_the_right():
+    # a at rest and b moving left: the same rules, with the bodies' places exchanged
+    assert _outcome(2.0, 0.0, 1.0, -3.0) == (0.0, 3.0, "4")  # C = a larger: B rebounds
+    assert _outcome(1.0, 0.0, 2.0, -3.0) == (-2.0, -2.0, "5")  # C = a smaller: both on at 2
+    assert _outcome(1.0, 0.0, 1.0, -4.0) == (-1.0, 3.0, "6")  # C = a equal: a takes a quarter
+
+
 def test_the_case_names_the_rule_it_applies():
     assert descartes.case(1.0, 6.0, 1.0, 4.0) == "3"
     assert descartes.case(1.0, 3.0, 2.0, 2.0) == "7ii"
+
+
+# --- the scene: the bend A4.13 on a line -----------------------------------------------------
+
+import pytest  # noqa: E402  (the scene tests follow the law's tests)
+
+from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, decimal  # noqa: E402
+from engine.tier1_vectors.vector import Vector2  # noqa: E402
+from engine.tier2_dynamics.units import KILOGRAM  # noqa: E402
+from simulation import readings  # noqa: E402
+from simulation.scene import Scene  # noqa: E402
+
+
+def _line(law="descartes", step="0.0001"):
+    scene = Scene(step_size=decimal(step, SECOND), axes=2)  # a body with a mass needs two axes (A2.17)
+    scene.set_collisions("elastic")
+    if law != "newton":
+        scene.bend("A4.13", law)
+    return scene
+
+
+def _body(scene, name, x, v, mass, radius="0.6"):
+    return scene.add_body(
+        name,
+        x=Vector2(decimal(str(x), METRE), 0 * METRE),
+        v=Vector2(decimal(str(v), METRE_PER_SECOND), 0 * METRE_PER_SECOND),
+        mass=decimal(str(mass), KILOGRAM),
+        radius=decimal(radius, METRE),
+    )
+
+
+def _velocity(scene, body):
+    return scene.reading(body.id).v[0].value
+
+
+@pytest.mark.parametrize(
+    "ma, ua, mb, ub, expected",
+    [
+        (1.0, 2.0, 1.0, -2.0, (-2.0, 2.0)),  # rule 1
+        (2.0, 2.0, 1.0, -2.0, (2.0, 2.0)),  # rule 2, B larger on the left
+        (1.0, 6.0, 1.0, 4.0, (5.0, 5.0)),  # rule 3, equal bodies, the faster behind
+        (1.0, 3.0, 2.0, 0.0, (-3.0, 0.0)),  # rule 4, C at rest and larger
+        (2.0, 3.0, 1.0, 0.0, (2.0, 2.0)),  # rule 5, C at rest and smaller
+        (1.0, 4.0, 1.0, 0.0, (-3.0, 1.0)),  # rule 6, C at rest and equal
+        (2.0, 5.0, 1.0, 2.0, (4.0, 4.0)),  # rule 7i, both on at one speed
+        (1.0, 3.0, 2.0, 2.0, (-3.0, 2.0)),  # rule 7ii, B rebounds with all its motion
+    ],
+)
+def test_each_rule_is_the_collision_a_scene_gives_on_a_line(ma, ua, mb, ub, expected):
+    scene = _line()
+    left = _body(scene, "B or left", -0.5, ua, ma)
+    right = _body(scene, "C or right", 0.5, ub, mb)
+    scene.stop_at_time(decimal("0.1", SECOND))
+    assert scene.run()
+    assert _velocity(scene, left) == pytest.approx(expected[0], abs=1e-9)
+    assert _velocity(scene, right) == pytest.approx(expected[1], abs=1e-9)
+    [collision] = readings.collision_rows(scene)
+    assert collision["bodies"] == ["B or left", "C or right"]
+
+
+def test_the_bend_is_admitted_in_two_axes_and_refused_with_shapes():
+    scene = Scene(step_size=decimal("0.0001", SECOND), axes=2)
+    scene.set_collisions("contact")
+    with pytest.raises(ValueError, match="A4.13"):
+        scene.bend("A4.13", "descartes")
+
+
+def test_an_oblique_head_on_collision_acts_along_the_line_of_centres_and_keeps_the_transverse():
+    # centres 1 m apart on the diagonal, radii 0.6 m each: the line n = (0.6, 0.8)
+    scene = _line()
+    left = scene.add_body(
+        "a", x=Vector2(decimal("-0.3", METRE), decimal("-0.4", METRE)),
+        v=Vector2(decimal("0.8", METRE_PER_SECOND), decimal("1.9", METRE_PER_SECOND)),
+        mass=decimal("1", KILOGRAM), radius=decimal("0.6", METRE),
+    )  # fmt: skip
+    right = scene.add_body(
+        "b", x=Vector2(decimal("0.3", METRE), decimal("0.4", METRE)),
+        v=Vector2(decimal("-1.2", METRE_PER_SECOND), decimal("-1.6", METRE_PER_SECOND)),
+        mass=decimal("1", KILOGRAM), radius=decimal("0.6", METRE),
+    )  # fmt: skip
+    scene.stop_at_time(decimal("0.1", SECOND))
+    assert scene.run()
+    # equal bodies at 2 m/s head on along n: both reverse along n; the transverse 0.5 m/s is kept
+    assert _velocity(scene, left) == pytest.approx(-1.6, abs=2e-3)  # the line is taken at the step's end (A4.9)
+    assert scene.reading(left.id).v[1].value == pytest.approx(-1.3, abs=2e-3)
+    assert scene.reading(right.id).v[0].value == pytest.approx(1.2, abs=2e-3)  # b's transverse is 0
+    assert scene.reading(right.id).v[1].value == pytest.approx(1.6, abs=2e-3)
+
+
+def test_the_scene_keeps_the_quantity_of_motion_and_loses_the_vector_momentum():
+    scene = _line()
+    _body(scene, "B", -0.5, 3.0, 1.0)
+    _body(scene, "C", 0.5, 0.0, 2.0)  # rule 4: C does not move, B rebounds
+    scene.stop_at_time(decimal("0.1", SECOND))
+    assert scene.run()
+    assert scene.bends() == {"A4.13": "descartes"}
+    assert "momentum" in scene.law_bends()  # A4.13 withdraws it, and the Laws table says so
+    [collision] = readings.collision_rows(scene)
+    assert collision["momentum_kept"] is False
+
+
+def test_newtons_law_on_the_same_bodies_keeps_the_momentum():
+    scene = _line("newton")
+    left = _body(scene, "B", -0.5, 3.0, 1.0)
+    right = _body(scene, "C", 0.5, 0.0, 2.0)
+    scene.stop_at_time(decimal("0.1", SECOND))
+    assert scene.run()
+    assert _velocity(scene, left) + 2.0 * _velocity(scene, right) == pytest.approx(3.0, abs=1e-6)
+    assert _velocity(scene, right) != pytest.approx(0.0, abs=1e-3)
+
+
+def test_two_bodies_meeting_at_unequal_speeds_head_on_are_refused_by_the_run():
+    scene = _line()
+    _body(scene, "B", -0.5, 3.0, 1.0)
+    _body(scene, "C", 0.5, -1.0, 1.0)
+    scene.stop_at_time(decimal("0.1", SECOND))
+    with pytest.raises(ValueError, match="no outcome"):
+        scene.run()
