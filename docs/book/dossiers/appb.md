@@ -79,7 +79,7 @@ All computed by `tools/book_figures/appb.py` as the book is built.
 | Box2d-lite's ten passes | `catto-box2dlite` | src/World.cpp | As Chapter 11's dossier: Tier 7's notes, which read the source; the engine's `ITERATIONS = 10` comment |
 | Lohner's QR method; interval methods for ODEs | `moore2009introduction` | sec. 6.4 | As Interlude B cites it; not reread |
 
-## Left untraced, and said so in the text
+## Left untraced, and marked as untraced in the text
 
 - Kutta's paper of 1901 on Runge–Kutta methods.
 - The histories of the implicit midpoint rule, the trapezoid, midpoint and Gauss–Legendre rules, Cholesky's factorization, Newton's method and ε-inflation (the docstring of `krawczyk.inflated_krawczyk` names S. M. Rump, 1983, unread here; the text names no author).

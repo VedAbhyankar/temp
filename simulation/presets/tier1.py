@@ -199,11 +199,7 @@ def sideways_burn(scene):
         probe.id,
         decimal("2", SECOND),
         Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("2", METRE_PER_SECOND_SQUARED)),
-    )
-    scene.schedule_acceleration(
-        probe.id,
-        decimal("7", SECOND),
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED),
+        until=decimal("7", SECOND),
     )
     scene.watch_velocity(probe.id, decimal("5", METRE_PER_SECOND), axis=1)
     scene.stop_at_time(decimal("12", SECOND))

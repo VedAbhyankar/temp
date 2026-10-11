@@ -546,8 +546,7 @@ Simulation:
 
 ## The Scene, the sandbox's controls and views
 
-Every choice is a Scene call and a sandbox control (the owner's directive). Calls a scene must make before a run say
-so; the rest work at any moment.
+Every choice is a Scene call and a sandbox control (the owner's directive). Calls a scene must make before a run are labelled in the sandbox; the rest work at any moment.
 
 | Scene call | Sandbox control | Assumption |
 |---|---|---|
@@ -761,7 +760,7 @@ and here a data role (R). A re-opening of an earlier tier is its own commit, bef
 3. Unverified data. This environment blocked fetches of the primary sources. Until D8.2, D8.5, D8.7, D8.13 and
    D8.14 are traced, the presets that would use them run on chosen coefficients, labelled so.
 4. Friction's convergence. No proof covers projected Gauss–Seidel with friction. The residual readings show it
-   per pass; a preset whose residual stays large is flagged in the Laws table, and its explainer says so.
+   per pass; a preset whose residual stays large is flagged in the Laws table, and its explainer gives the same flag.
 5. Stick or slip near the edge. A point at its friction ceiling may be undecided step after step, and solving
    both ways doubles the island's cost. Measured on the steel slope tilted to 36°, half a degree below its angle of
    slip.

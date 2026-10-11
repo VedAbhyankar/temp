@@ -1,6 +1,6 @@
 # Plan: Tier 11d, optics, the field in matter
 
-Part of `docs/plans/tier11.md`, the index of Tier 11's four sub-tiers. Package `engine/tier11d_optics/`. Written on
+Part of `docs/plans/archive/tier11.md`, the index of Tier 11's four sub-tiers. Package `engine/tier11d_optics/`. Written on
 2026-10-06 from the 11d section of the draft, in the form of the finished Tier 8 plan, against 11c's plan (its grid,
 `docs/plans/tier11c.md`) and the measured-data convention of `docs/DATA.md` (A0.40). Assumption ids A11.54 to A11.66;
 data ids D11d.n.
@@ -112,7 +112,7 @@ A ray through a spherical drop with one internal reflection is turned through D(
 least where cos² i = (n² − 1)/3. Many rays bunch at that least deviation: the bow, 180° − D_min from the antisolar
 point. With n = 1.3330 (D11d.7, water against air) the primary bow lies at 42.08° and the secondary (two reflections) at
 50.89°. Descartes's 41°47′ is the bow of n = 1.3350 by the same formula: his figure is a computation from his index,
-and the dataset says so once his index is read. The ray model also predicts a sharp outer edge; nature adds faint
+and the dataset records the figure as a computation once his index is read. The ray model also predicts a sharp outer edge; nature adds faint
 supernumerary bows inside the primary, which waves alone explain (G. B. Airy, 1838, to source).
 
 #### Light in water

@@ -12,53 +12,37 @@ Opus reviewer passes it.
 
 ## The ladder
 
-The owner's rules (2026-10-08): three models at the efforts that suit the work, to raise throughput; Haiku replaces
-Sonnet wherever an effort level of Haiku does the work; Opus does the heavy work (corrections a lower rung failed,
-engine upgrades, the book, the hardest physics) and the orchestration; the judge stays Opus at high effort.
+The owner's rule (2026-10-11, final): two models only, Opus 5.5 and Haiku 5.5. Haiku runs at high effort at most
+(never max) and does the building, engine physics included. Opus runs at high effort only (never medium) and is
+kept for the key reviews and the book. No Sonnet.
 
 | Rung | Agent type (`.claude/agents/`) | Model, effort | For |
 | --- | --- | --- | --- |
 | 0r | `scout` | Haiku, low | read-only lookups: where a thing is, what a branch changed, what a run printed |
 | 0 | `clerk` | Haiku, medium | exact mechanical edits the brief spells out; regenerating pages with the repo's scripts |
 | 0+ | `clerk-high` | Haiku, high | mechanical work across many files: scripted sweeps, generated-file conflicts, tests to a template |
-| 1 | `worker` (the default) | Haiku, high | bounded, well-specified work with some judgement |
-| 2 | `worker-high` | Haiku, max | presets and explainers, sandbox, datasets, Scene modules, QA |
-| 2s | `worker-sonnet` | Sonnet, high | not used, save where an intermediate layer is needed: a task Haiku failed twice that does not need Opus (the owner, 2026-10-08: only Opus and Haiku otherwise) |
-| 3 | `builder` | Opus, medium | engine physics, lessons, book chapters |
-| 4 | `builder-high` | Opus, high | proven bounds, field solvers, relativity, quantum; a defect a lower rung failed twice |
+| 1 | `worker` (the default) | Haiku, high | every building task outside the book: engine physics, presets, explainers, lessons, sandbox, datasets |
 | pre | `verifier` | Haiku, medium | before review: merge main into a copy, run the checks, rebuild generated pages, report failures |
-| judge | `reviewer` | Opus, high | judges against the brief and the project's rigour; merges to `main` on pass |
+| book | `builder-high` | Opus, high | the book (`docs/book/`), and a key defect the coordinator names after Haiku failed it twice |
+| judge | `reviewer` | Opus, high | the key reviews: engine physics, proofs, history and data, lessons, the book; merges to `main` on pass |
 
-Launch by `subagent_type`; a sub-agent's model and effort come from its type. Pass `model: haiku` (and the rung's effort) explicitly on every non-Opus launch, so no agent falls back to Sonnet. A new type loads when a session starts;
-until then, launch the nearest existing type with the Agent tool's `model` and `effort` set to the rung's (a `scout` is
-`Explore` with `model: haiku, effort: low`; a `clerk` or `verifier` is `worker` with `model: haiku`, its effort as the
-table gives). A `verifier` pass runs before each
-review of a branch over about 5 commits, so the Opus reviewer starts from a merged, green branch and spends its pass
-on judgement. Haiku rungs change no physics, no number read from a run and no prose beyond what the brief spells out;
-a Haiku agent that meets such a choice stops and reports.
+Launch by `subagent_type`, and pass `model: haiku` explicitly on every Haiku launch. A mechanical branch (a sweep,
+regenerated pages, a viz-only change, a tool script) needs no Opus review: a `verifier` runs its checks and the
+coordinator reads the diff and merges. A branch that changes physics, a number read from a run, a historical claim
+or the book goes to the Opus `reviewer`. Since Haiku now builds the physics, its briefs spell out the derivation to
+follow, the assumption ids to register, the sources and the numbers to check, and the reviewer's notes on a fail are
+written as exact instructions for the next Haiku attempt.
 
 ## The starting rung by kind of task
-
-The coordinator picks the starting rung from this table and may start higher for a task with a known trap. These are
-the defaults until the record below shows otherwise.
 
 | Kind of task | Start |
 | --- | --- |
 | A lookup: callers, definitions, a branch's diff, a run's output | 0r |
-| Saving worktrees, regenerating guide and book pages, re-running a named script, link and citation fixes | 0 |
-| A scripted sweep across files; conflicts in generated files; tests for existing behaviour to a given template | 0+ |
-| Style and emphasis fixes that change wording; renames across code | 1 |
-| Tests for existing behaviour (designed); walkthrough text from a written lesson | 1 |
-| Presets and explainers on an existing engine, numbers read from `tools/run_preset.py` | 2 (moved from 1, 2026-10-07: rung-1 explainers misread the physics of their runs) |
-| Sandbox panels and layout (viz reads `simulation.readings` only) | 2 |
-| Datasets traced to their sources (`docs/DATA.md`) | 2 |
-| A Scene module for an engine that exists; readings | 2 |
-| The QA pass on main | 2 |
-| A tier's lesson (rich, rigorous, history beside data) | 3 |
-| A book chapter (`docs/book/STYLE.md`) | 3 |
-| Engine physics: a new law, integrator, solver or Scene component with proven ranges | 3 |
-| History and statistics judgements against the record (historical presets, fits, tests of significance) | 4 (2026-10-07: rung 3 failed Kepler's Mars) |
-| Proven error bounds, interval methods, field grids, relativity, quantum; a defect a lower rung failed twice | 4 |
+| Saving worktrees, regenerating pages, re-running a named script, link and citation fixes | 0 |
+| A scripted sweep across files; conflicts in generated files; tests to a given template | 0+ |
+| Engine physics, presets, explainers, lessons, sandbox, datasets, history batches | 1, with an Opus review |
+| A book chapter, SPEC.md, the book's figures in their text | book |
+| A defect Haiku failed twice that the coordinator judges key | book rung (Opus high), named in the record |
 
 ## The brief: a finish line for every agent
 
@@ -98,15 +82,15 @@ task left to start; tasks spanning tiers or touching merged work run beside the 
 
 ## Escalation from the Haiku rungs
 
-A task that fails review at rung 1 or 2 is relaunched at the same rung with the notes; a second fail goes to rung 2s
-(Sonnet) for small, specific notes, or to rung 3 (Opus) where the notes call for physics, derivation or judgement.
+A task that fails review is relaunched on Haiku high with the reviewer's notes as exact instructions (the same agent
+resumed where it still holds its context). After a second fail the coordinator either splits the task smaller for
+Haiku or, for a key defect, gives it to `builder-high` (Opus high) and records the reason in the record table.
 
 ## The review gate
 
 Sub-agents push their `wip/` branch; only the reviewer pushes to `main`. When a sub-agent reports, the coordinator launches a `reviewer`
 on the branch with the brief and the report. On "pass" the reviewer merges into main. On "fail", the coordinator
-relaunches the task with the reviewer's notes: at the same rung when the notes are small and specific, one rung up
-when the reviewer says so or when the same rung has failed once already. A task that fails at rung 4 goes to the
+relaunches the task with the reviewer's notes: at the same rung when the notes are small and specific, one rung up when the reviewer's notes ask for a higher rung, or when the same rung has failed once already. A task that fails at rung 4 goes to the
 owner.
 
 Review costs one Opus pass per task, which is the price of keeping rigour while the work itself runs cheaper. Batch
@@ -114,16 +98,15 @@ small tasks into one review where they touch the same files.
 
 ## Tests at the lower rungs (the owner, 2026-10-08 evening)
 
-Opus builders and reviewers spend their time on physics, data and text, and test runs go to the lower rungs: a builder runs its new
+Opus reviewers spend their time on physics, data and text, and test runs go to the lower rungs: a builder runs its new
 tests once at the end; a reviewer runs only the architecture and style tests after merging main; Haiku `verifier`
 agents run the suite (touched, slow and full) on branches before merge and on main after merges, and report
 failures, which go back to the cheapest rung that can fix them.
 
-## Models (the owner, 2026-10-09, final)
+## Models (the owner, 2026-10-11, final)
 
-Only Opus 5.5 and Haiku 5.5. Haiku at the effort the task needs (low, medium, high, max) for the lower rungs; Opus
-for engine physics, history, the book and every review. No Sonnet, no random draw: the trial of 2026-10-08 and 09
-(five Sonnet reviews, four passes and one real defect caught) is closed. Each sub-agent's output stays under about
+Only Opus 5.5 and Haiku 5.5. Haiku at low, medium or high (never max) for every building rung; Opus at high (never
+medium) for the key reviews and the book. No Sonnet. Each sub-agent's output stays under about
 300k tokens per request: a brief sized to finish within that, or split.
 
 ## Calibration
@@ -253,7 +236,7 @@ the rung was right). Update the starting-rung table above when three or more lin
 | 2026-10-08 | Book port fix, Tier 7 reaction λ (row #12) | 2 (Haiku max), reviewed by Opus | pass, merged (36b67b7b) | port mirrors impulse.py's inverse_effective_mass and solver.py's apply_impulse term by term, λ over 0 to 2 in the Deno cases; test_book passes |
 | 2026-10-08 | Preset correction, STEEL_ROD_PUSHED (row #17) | 2 (Haiku max), reviewed by Opus | pass after a reviewer rework, merged (73f81048) | the 1/19 m chain is a 1.053 m bar (departure 19.48 µm above the 1 m bar's ½aτ² = 18.49 µm), so the book was right and the brief's premise wrong; reviewer rebuilt the bar as 20 cells of 5 cm, k = EA/a exactly (far mass 188.46 ± 1.9 µs, departure 17.68 µm); for the book session: Ch. 14 l. 274 and dossier 14 and Ch. 19's aside (watch, crossing ratio 0.000202) now quote this run; a physics call like this needs rung 3 |
 | 2026-10-08 | Data correction, Millennium Bridge on Dallard 2001 (row #18) | 2 (Haiku max), reviewed by Opus | pass, with fixes, merged (5aef8fee) | fixed: retrofit counts from sources read (37 viscous: Taylor Devices, Newland; TMDs "over 50", 26 pairs vertical: Manchester citing Dallard; lateral count dropped as untraced; "in excess of 20%" from the synopsis); crossing times named as the envelope's; a bold marker in DATA.md |
-| 2026-10-08 | Preset correction, STACKED_BALL_DROP step to 0.1 ms | 2 (Haiku max), reviewed by Opus | pass, with fixes, merged (0772025b) | numbers checked by reruns (0.1 ms: 13.2181 ± 0.23 m/s, 9.15583 ± 0.31 m; 0.05 ms: 13.2172 ± 0.11, 9.15452 ± 0.15); the ± 0.31 m is Euler's 0.22 mm position range (not 0.3 mm) inflated by the range arithmetic counting d four times in the elastic formula, while the point value is converged to 1.3 mm; texts fixed to say so; open: a dependency-aware range for the line of centres (Tier 4 re-opening) would tighten the bound; reconciled with main's emphasis sweep; rung 2 right |
+| 2026-10-08 | Preset correction, STACKED_BALL_DROP step to 0.1 ms | 2 (Haiku max), reviewed by Opus | pass, with fixes, merged (0772025b) | numbers checked by reruns (0.1 ms: 13.2181 ± 0.23 m/s, 9.15583 ± 0.31 m; 0.05 ms: 13.2172 ± 0.11, 9.15452 ± 0.15); the ± 0.31 m is Euler's 0.22 mm position range (not 0.3 mm) inflated by the range arithmetic counting d four times in the elastic formula, while the point value is converged to 1.3 mm; texts fixed to state the inflation; open: a dependency-aware range for the line of centres (Tier 4 re-opening) would tighten the bound; reconciled with main's emphasis sweep; rung 2 right |
 | 2026-10-08 | Tier 7 billiards and PUSHES_ON_TWO_LINES, merge (reviewed at 5c7c4013) | 3 | merged (e96b1b92) | A7.5 and A4.3 kept together in solver, declared, rows, contacts (each check cites its own id; k from the line's lever arms times λ); both bends' tests pass; Tier 6 and 7 re-openings renumbered (4) with their references; stale "negative mass colliding left for later" now points to NEGATIVE_MASS_COLLISION |
 | 2026-10-09 | Small fixes on main: REVERSED_GAS moment, A7.22 row in tier7 notes (5397b826) | Haiku, reviewed by Opus | pass, merged (1d11e13b) | the 160 ps sentence restates the 80 ps row (4.82 meetings, 2.78 σ rms, 11.9 σ largest, 1 disc proven back), true of the run; the A7.22 row matches the registry word for word; rung right |
 | 2026-10-09 | Tier 8 sandbox, set_error_frame drop-down (5032abf1) | Haiku, reviewed by Opus | pass, merged (33f3aea1) | viz makes the Scene call only, imports no engine; tooltip and labels say what Scene.set_error_frame's docstring says; the test checks the call, the reading, and the refusal after a run begins (A8.22); rung right |
@@ -273,4 +256,11 @@ the rung was right). Update the starting-rung table above when three or more lin
 | 2026-10-10 | Tier 8 re-openings 2-3 and Tier 6 Ring: a rolling disc keeps its ranges (A8.23, 6105af6b) | 4 (Opus high), reviewed by Opus | pass, merged with one fix (1a3f516a) | refusal reproduced on main (a disc on 30 degrees, sqrt of a range holding zero); arm -R n exact given A7.5, range counted once, held contact's part as a vector; A8.6 margin for round bodies only on pairs kept from the step before, 1e-5 m, pushes only; ROLLING_RACE speeds 17.5361/16.3671/12.2753 m/s at 5.3e-7; fix: the disc's closed form is 16.3670, the run's 2.3e-5 more is the pull at each place; rung 4 right |
 | 2026-10-10 | Tier 5: the phase-space patch, kicks and drifts as shears (owner note 12, c9b4909e) | 3 (Opus builder), reviewed by Opus | pass, merged with fixes | Euler det 1 + theta^2 (1.0625^25 = 4.55222), leapfrog det 1 and H-tilde kept, RK4 det 1 - theta^6/72 + theta^8/576 (0.999915895 at 25) checked by hand; viz draws only; fixes: arrows following one corner and shear names in the stage panel, the second half kick its own colour, no tangent ellipse for a nonlinear force, symplectic Euler band sixteen times the leapfrog (not eight), Theorem IX.8.1 with its conditions, pictures redrawn; rung 3 right |
 | 2026-10-10 | Tier 9 re-opening: quadratic air drag, Newton's St Paul's drops and Desaguliers's bladders, a skydiver (A9.27, A9.28, 1fb7f058) | Opus builder, reviewed by Opus | pass, merged with one fix (934f35cc) | Exp. 13 and 14 checked against the Chittenden 1846 scan (weights, diameters, times, corrected times, spaces); Newton's C_d = 1/2 from Prop. 38 and his reduction of globe 5 (502.3 grains, 2F = 28 ft 11 in, subduct 1.3863 F = 2 F ln 2) reproduced; v_t = sqrt(W/kappa), tanh and ln cosh derived; drag velocity * (-kappa abs v), a Vector operation; pair 3 least 3.000112 sigma from a closed form 5e-14 s wide (no step); bladder 5 at 6.24 sigma; fix: the tension is pair 3 (text said the sixth) at 3.0001 sigma, on the line, sigma convention decides it; rung right |
-| 2026-10-10 | Tier 5: capture into orbit, eccentricity vector, flyby, three-body and drag capture (owner notes 3 and 7, A5.45, b79da118) | 3 (Opus builder), reviewed by Opus | pass, merged with fixes (6a8ec655) | e = (v x h)/mu - r/|r| derived and computed as Vector operations (2D h the third-axis component, said so); flyby eps 739 515 J/kg, e 1.171477, p/(1+e) 46 213 km and 117.2 deg recomputed; energy-sign proof right; drag heat 1.848e9 J equals the loss. Fixed: the three-body energy split left out the Earth's-motion term -m (v - V).u - m u.u/2 (up to 3.2e24 J), now derived and the four changes sum to -1e21 J; the e-arrow tip claim and a false 3D h comment; A5.44/A5.45 merged side by side. Verifier: tests/test_tier5_capture.py, tests/test_universes_presets.py, pytest -m slow tests/test_saved_runs.py; rung 3 right for a Tier 5 capability with lesson |
+| 2026-10-10 | Tier 5: capture into orbit, eccentricity vector, flyby, three-body and drag capture (owner notes 3 and 7, A5.45, b79da118) | 3 (Opus builder), reviewed by Opus | pass, merged with fixes (6a8ec655) | e = (v x h)/mu - r/|r| derived and computed as Vector operations (2D h the third-axis component, named as such); flyby eps 739 515 J/kg, e 1.171477, p/(1+e) 46 213 km and 117.2 deg recomputed; energy-sign proof right; drag heat 1.848e9 J equals the loss. Fixed: the three-body energy split left out the Earth's-motion term -m (v - V).u - m u.u/2 (up to 3.2e24 J), now derived and the four changes sum to -1e21 J; the e-arrow tip claim and a false 3D h comment; A5.44/A5.45 merged side by side. Verifier: tests/test_tier5_capture.py, tests/test_universes_presets.py, pytest -m slow tests/test_saved_runs.py; rung 3 right for a Tier 5 capability with lesson |
+| 2026-10-11 | Tier 4 re-opening: a body that sheds mass, Tsiolkovsky, staging, Goddard 1926 (wip/tier4-rocket) | 1 (Haiku high), reviewed by Opus | pass with fixes (24e3b0eb), held for the merge order | parcel balance exact, ln(m0/mN) bracket proven; fixed one explainer misreading (apex 1.664 s), the diary's figures as a dataset on the Evidence page, a Rockets sandbox page added |
+| 2026-10-11 | Tier 5: A5.32 on hyperbolic and radial orbits, ESCAPE_SPEED's false flag (wip/a532-hyperbolas) | 1 (Haiku high) over several sessions, reviewed by Opus | pass with fixes (79711be5), held for the merge order | every hyperbola inside the proven set; the flag's end traced to 9a68d016 (the builder had credited the radial orbit); the pair's frequency step re-derived from all four blocks |
+| 2026-10-11 | Profile fix: whole-system accelerations and the step's slopes read once per step (wip/profile-fix) | verifier (Haiku medium), coordinator's merge | merged (e5c54629) | readings identical on GALILEOS_MOONS_1610, SPRING_AND_NEAP_TIDES, MILLIKANS_DROP_FALLING_AND_RISING |
+| 2026-10-11 | Figures library and two figures (wip/figures-lib) | 1 (Haiku high), coordinator's rendered check | merged after one round of four fixes (a825f22b) | canvas fitted, units typeset, an unnamed mark named, a label moved |
+| 2026-10-11 | Back-reference rule and its rewrites (wip/style-backref) | verifier (Haiku medium), coordinator's merge | merged (29bc4805) | the review save of 1010b was a stale merge and was dropped; six closers from main restated by the coordinator |
+| 2026-10-11 | Cleanup: plans indexed and archived, precompute scripts merged (wip/cleanup-1011) | clerk-high (Haiku high), coordinator's merge | merged (3b08f7b9) | |
+| 2026-10-11 | Tier 5: J2 field, the turning Earth's frame, the node presets (wip/tier5-j2) | 1 (Haiku high), reviewed by Opus | pass with fixes (0a317bc7), held for the merge order | the capture's A5.45 renumbered A5.51 throughout (the row of 2026-10-10 above names it by its old id); the hand-worked gradient replaced by `calculus.gradient` (the builder's timing claim did not hold); an evidence crash, Kozai's (22/3)e swing, a truncation term; "σ" said of a proven range reworded |

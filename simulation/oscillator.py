@@ -71,7 +71,7 @@ class Calculator:
         """The planet's pull beyond its first two terms over the step just taken (A9.25):
         |g - g(c) - g'(c) (s - c)| <= 3 G M (s - c)^2 / r^4 at the nearest r the body reached;
         zero without a planet. A body that reaches the anchor of a spring with a rest length
-        leaves the line's law, which holds on one side of it, and a ValueError says so."""
+        leaves the line's law, which holds on one side of it, and a ValueError is raised."""
         s = obj.particle.x.dot(self.along)
         for anchor in self.anchors:  # A9.25: Hooke's pull along the line flips at the anchor
             if s.lower <= anchor.upper and anchor.lower <= s.upper:

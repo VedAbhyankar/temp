@@ -4,10 +4,13 @@ Presentation only: nothing here changes a value, it only writes it down.
 A figure is a quantity's {"value", "radius", "unit"}; a vector's figure is
 {"unit", "axes", "components", "magnitude"}, each component a {"value",
 "radius"} in the one unit. Each is written component by component, every
-component with its own range. A force's unit, kg m/s^2, is written N; an
+component with its own range; a range that holds zero and is wider than its
+midpoint is written as the bound it proves, |x| ≤ r (owner note 42). A force's unit, kg m/s^2, is written N; an
 energy's, kg m^2/s^2, J; a power's, kg m^2/s^3, W."""
 
 import math
+
+from simulation.readings import rounded_up
 
 from simulation.readings import AXIS_NAMES
 
@@ -29,7 +32,11 @@ def is_vector(figure):
 def _value_text(part, digits, ranges=True):
     if part["radius"] == 0.0 or not ranges:
         return number(part["value"], digits)
-    return f"{number(part['value'], digits)} ± {number(part['radius'], 2)}"
+    value, radius = part["value"], part["radius"]
+    if radius > abs(value):  # the range holds zero and outweighs the midpoint (owner note 42)
+        bound = max(abs(value - radius), abs(value + radius))
+        return f"|x| ≤ {number(rounded_up(bound), 2)}"
+    return f"{number(value, digits)} ± {number(rounded_up(radius), 2)}"
 
 
 NAMED_UNITS = {

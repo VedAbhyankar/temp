@@ -17,7 +17,7 @@ one place and enormous in another. Each node's arrow is drawn the same length, s
 the field's direction, and coloured by |g| on the inferno colour map (near-black for a
 weak field, through crimson, to orange for a strong one), each arrow on a thin white
 halo so it reads on the wash beneath it. Where |g| spans more than a factor of
-LOG_SPAN the colours follow log |g|, and the colour bar says so; the few greatest sizes
+LOG_SPAN the colours follow log |g|, and the colour bar labels the log scale; the few greatest sizes
 beside a point mass are clipped as phi's lowest are. A node where the law has no
 slope, on a body or on a kink of the taxicab metric (A5.17), has no arrow: a small grey
 cross marks it.

@@ -28,6 +28,8 @@ from simulation import presets, readings
 from simulation.presets.tier4_thought import TIER4_THOUGHT_PRESETS
 from simulation.scene import Scene
 
+from range_checks import assert_zero_within
+
 THOUGHT = list(TIER4_THOUGHT_PRESETS)
 SECTIONS = (
     "### The question",
@@ -114,7 +116,8 @@ def test_try_one_ball_in_sends_one_ball_out():
     run(scene)
     assert abs(velocity(scene, "Ball 5", 0).value - 1) < 1e-10
     for name in ("Ball 1", "Ball 2", "Ball 3", "Ball 4"):
-        assert abs(velocity(scene, name, 0).value) < 1e-10, name
+        # the ball that goes out leaves at 1 m/s, the speed the problem sets
+        assert_zero_within(velocity(scene, name, 0).value, 1e-10, 1.0, 1e-6)
 
 
 @pytest.mark.slow  # the 0.1 ms run takes about 70 s, so the run is not one of the fast tests

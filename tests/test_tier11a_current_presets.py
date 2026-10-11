@@ -8,6 +8,8 @@ from engine.tier1_vectors.vector import Vector3
 from engine.tier11a_charge.units import AMPERE, MU0, PROTON_MASS
 from simulation import presets, readings
 
+from range_checks import assert_zero_within
+
 
 def _at(x, y, z):
     return Vector3(*(Quantity(v, METRE) for v in (x, y, z)))
@@ -109,7 +111,8 @@ def test_a_proton_in_a_dipoles_field_gyrates_and_climbs_toward_its_mirror():
     scene = _load("AURORA")
     [proton] = scene.objects()
     equator = scene.magnetic_field_at(_at(1.0, 0.0, 0.0))
-    assert abs(equator[2].value + 0.022) < 1e-6 and abs(equator[0].value) < 1e-12  # B0 = 0.022 T
+    assert abs(equator[2].value + 0.022) < 1e-6  # B0 = 0.022 T
+    assert_zero_within(equator[0].value, 1e-12, 0.022, 1e-6)  # the bound against the field's B0
     for _ in range(300):  # 9 microseconds, half way to the mirror in time
         scene.step()
     place = proton.particle.x

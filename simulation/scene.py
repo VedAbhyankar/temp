@@ -17,8 +17,9 @@ must lie inside the window for the event to be validated (A0.30).
 
 A scene starts at t = 0 (A0.24). Edits at the start set the start; edits later
 change the motion from that moment, and Reset discards them (A0.25). A
-scheduled change of acceleration takes effect at the first step whose time
-reaches its moment (A0.26). Nothing stops a body at a place or at another body
+scheduled change adds to a body's acceleration from its moment, until its end if it has
+one, and takes effect at the first step whose time reaches that moment (A0.26). Nothing
+stops a body at a place or at another body
 (A0.31). run() steps to the scene's stop, a finite one (A0.33).
 
 A scene states its number of axes (A1.14): one, Tier 0's line, whose bodies are
@@ -89,6 +90,7 @@ from engine.tier5_gravitation import gravity
 from engine.tier5_gravitation import fields as environment
 from engine.tier5_gravitation import integrators as stepping
 from engine.tier5_gravitation.units import GM, PLANETS, SIDEREAL_RATES, G
+from engine.tier1_vectors import handedness as chirality
 from engine.tier1_vectors.metric import EUCLIDEAN, METRICS
 from engine.tier6_rotation import closed_form as turning
 from engine.tier6_rotation.body import RigidBody
@@ -102,6 +104,7 @@ from engine.tier11a_charge import lorentz as lorentz_force
 from engine.tier11a_charge.units import TESLA, VOLT_PER_METRE
 from simulation import charges as charging
 from simulation import bends  # noqa: F401  registers Tiers 0 to 6's bends (A0.43)
+from simulation import handedness as frame_sense  # A1.27: the frames' handedness, read
 from simulation import thermal_bends  # noqa: F401  registers Tier 12's bends (A0.43)
 from engine.tier13b_relativity import dynamics as dynamics_light
 from engine.tier13b_relativity import light_clock, lorentz
@@ -243,12 +246,16 @@ class SceneObject:
     __slots__ = (
         "id", "name", "color", "particle", "start", "phases", "mass", "forces", "start_forces",
         "radius", "shape", "torques", "start_torques", "spins", "start_spin", "static", "gm",
+        "given_a",
     )  # fmt: skip
 
     def __init__(self, object_id, name, color, particle, start, phases, mass=None):
         self.id, self.name, self.color = object_id, name, color
         self.particle, self.start, self.phases = particle, start, phases
         self.mass, self.forces, self.start_forces = mass, {}, {}
+        # the acceleration the body is given (A0.26): its particle's acceleration is this plus
+        # every scheduled change in force; a body with a mass has none, its forces act instead
+        self.given_a = start[2] if mass is None else None
         self.radius = None  # a length, for collisions (Tier 4), or None: a point
         self.shape = None  # a rigid body's shape (Tier 6), or None: no orientation
         self.torques, self.start_torques, self.spins, self.start_spin = {}, {}, [], None
@@ -260,15 +267,21 @@ class SceneObject:
 
 
 class ScheduledAcceleration:
-    """At `time`, the body `object_id` takes acceleration `acceleration`."""
+    """From `time` the body `object_id` adds `acceleration` to its given acceleration, until
+    `until` if one is given: a contribution to the sum that is the body's acceleration (A0.26)."""
 
-    __slots__ = ("time", "object_id", "acceleration")
+    __slots__ = ("time", "object_id", "acceleration", "until")
 
-    def __init__(self, time, object_id, acceleration):
+    def __init__(self, time, object_id, acceleration, until=None):
         self.time, self.object_id, self.acceleration = time, object_id, acceleration
+        self.until = until
 
     def __repr__(self):
-        return f"ScheduledAcceleration({self.object_id!r}, at {self.time}, a = {self.acceleration})"
+        ends = "" if self.until is None else f", until {self.until}"
+        return (
+            f"ScheduledAcceleration({self.object_id!r}, at {self.time}, "
+            f"adds {self.acceleration}{ends})"
+        )
 
 
 class ScheduledForce:
@@ -574,7 +587,8 @@ class Scene(
         self._time = 0.0 * SECOND
         self._schedule = []
         self._field_schedule = []  # A5.15: fields turned on or off at a moment
-        self._applied = set()
+        self._applied = set()  # the scheduled changes made so far in this run
+        self._ended = set()  # the scheduled contributions whose end has been made (A0.26)
         self._watches = []
         self._trackers = {}
         self._occurrences = {}
@@ -743,6 +757,8 @@ class Scene(
         made = {id(vector): _with_axes(vector, axes) for _, vector in held}
         for obj in self._objects.values():
             obj.start = tuple(None if v is None else made[id(v)] for v in obj.start)
+            if obj.given_a is not None:
+                obj.given_a = made[id(obj.given_a)]
             obj.start_forces = {k: made[id(f)] for k, f in obj.start_forces.items()}
             obj.forces = {k: made[id(f)] for k, f in obj.forces.items()}
             if obj.mass is None:  # every particle made anew before any is read again
@@ -771,6 +787,8 @@ class Scene(
             for role, value in zip(("position", "velocity", "acceleration"), obj.start):
                 if value is not None:
                     found.append((f"{obj.name}'s {role}", value))
+            if obj.given_a is not None:
+                found.append((f"{obj.name}'s given acceleration", obj.given_a))
             for forces in (obj.start_forces, obj.forces):
                 found += [(f"{obj.name}'s force {k!r}", f) for k, f in forces.items()]
         for change in self._schedule:
@@ -874,6 +892,7 @@ class Scene(
         if self._axes != 2:
             raise ValueError("a rigid body turns in a plane: its scene has two axes (A6.9)")
         self._norm_refuses("a rigid body, its contacts' energies")  # A1.26
+        self._hand_refuses("a rigid body, its torques and contacts")  # A1.27
         if self._relativity.on:  # A13.14: no rigid body in a relativistic scene
             raise relativity.RelativityError(
                 "a rigid body moves its far side in the step its near side is pushed: a signal "
@@ -990,6 +1009,7 @@ class Scene(
         if self._axes != 2:  # A7.12
             raise ValueError("a static body lies in a plane: its scene has two axes (A7.12)")
         self._norm_refuses("a static body, its contacts' energies")  # A1.26
+        self._hand_refuses("a static body, its contacts")  # A1.27
         particle = StaticBody(x, shape, orientation)
         object_id = f"obj{self._next_id}"
         self._next_id += 1
@@ -1504,6 +1524,33 @@ class Scene(
                 f"{self._universe.named('A1.26')}"
             )
 
+    # --- the handedness of frames (A1.27) ---------------------------------------------------
+
+    def _hand_refuses(self, what):
+        """A1.27: a part whose forces or fields take the engine's right-handed cross product is
+        refused while the universe bends the frames to left-handed."""
+        if self._universe.is_bent("A1.27"):  # A1.27: the engine's products stay right-handed
+            raise ValueError(
+                f"{what} takes the engine's right-handed cross product, which a left-handed "
+                f"world does not reach, and is refused{self._universe.named('A1.27')}"
+            )
+
+    @property
+    def handedness(self):
+        """The sign of the scene's frames: +1 right-handed (our universe), -1 left-handed where
+        the universe bends A1.27 (A1.27)."""
+        return chirality.RIGHT if self._universe.value("A1.27") == "right" else chirality.LEFT
+
+    def cross(self, a, b):
+        """a × b in the scene's frames (A1.27): Vector.cross, its sign reversed where the universe
+        bends A1.27 to a left-handed world. Every reading of a cross product goes through it."""
+        return chirality.product(self.handedness, a, b)  # A1.27: the bend reverses the sign
+
+    def frame_handedness(self):
+        """The scene's own frame x, y, z, read by its cross product: right-handed or left, and
+        the triple product whose sign gives it (A1.27)."""
+        return frame_sense.frame(self)
+
     def fields(self):
         """The names of the scene's fields, in the order they were made (A5.15)."""
         return list(self._fields)
@@ -1665,7 +1712,7 @@ class Scene(
         if self._axes == 2:
             spin = None
             for obj, x, v in zip(bodies, xs, vs):
-                part = x.cross(v * obj.mass)
+                part = self.cross(x, v * obj.mass)  # A1.27: L flips in a left-handed world
                 if obj.shape is not None:
                     part = part + obj.particle.inertia * obj.particle.omega
                 spin = part if spin is None else spin + part
@@ -2058,6 +2105,7 @@ class Scene(
         A charged body is stepped by Boris (A11.12)."""
         if charge is not None:
             self._norm_refuses("a charge, its speed over c")  # A1.26
+            self._hand_refuses("a charge, its Lorentz force")  # A1.27
         self._charges.set_charge(self, object_id, charge)
         self._fields_changed()
         logger.info("set_charge: %s %s at t=%s", object_id, charge, self._time)
@@ -2120,6 +2168,8 @@ class Scene(
         return self._charges.between
 
     def _source(self, name, made, table):
+        if table is self._charges.magnetic:
+            self._hand_refuses(f"the magnetic source {name}, its B")  # A1.27
         self._charges.add_source(name, made, table)  # A11.15: named, at any moment
         self._fields_changed()
         logger.info("add source: %s %r at t=%s", name, made, self._time)
@@ -2722,8 +2772,8 @@ class Scene(
             if on:
                 self._relativity.adopt(obj, self)
             elif obj.mass is None:
-                x, v, a = obj.start
-                obj.particle = Particle(x=x, v=v, a=a)
+                x, v, _ = obj.start
+                obj.particle = Particle(x=x, v=v, a=self._total_acceleration(obj))
             else:
                 x, v, _ = obj.start
                 obj.mass = self._relativity.start_masses.get(obj.id, obj.mass)
@@ -3192,10 +3242,11 @@ class Scene(
         others' pulls included (A2.13, A9.17)."""
         return self._acceleration(self._objects[object_id])
 
-    def _acceleration(self, obj):
+    def _acceleration(self, obj, shared=None):
         """The acceleration in force for the step ahead: given, for a body
         without a mass; F / m for one with (A2.13), and the others' pulls under
-        gravitation (A5.8)."""
+        gravitation (A5.8). `shared`: a recording loop's dict, which keeps the whole
+        system's accelerations once read (_world_accelerations, charges.acceleration)."""
         if self._relativity.on:  # A13.7: dv/dt of F = dp/dt
             force = None if obj.mass is None else self._net_force(obj)
             return self._relativity.acceleration(obj, force)
@@ -3209,8 +3260,8 @@ class Scene(
                 if self._oscillation.holds(obj.id):  # A9.17: stepped with the springs
                     return self._oscillation.acceleration(self, obj)
                 if self._charges.holds(obj.id):  # A11.6: the Lorentz force and the rest
-                    return self._charges.acceleration(self, obj)
-                return self.world().applied_accelerations()[self._world_bodies().index(obj)]
+                    return self._charges.acceleration(self, obj, shared)
+                return self._world_accelerations(shared)[self._world_bodies().index(obj)]
             except IndeterminateError:  # A5.17: the pulls the law defines here, alone
                 signs = self.rule("A2.2")  # A2.2, as the universe has it
                 inertia = self.rule("A2.21")  # A2.21, as the universe has it
@@ -3218,6 +3269,16 @@ class Scene(
         return dynamics.acceleration(
             self._net_force(obj), obj.mass, self.rule("A2.2"), self.rule("A2.21")
         )  # A2.2, A2.21
+
+    def _world_accelerations(self, shared):
+        """The World's applied accelerations (A5.6). Within a recording loop (`shared`), they
+        are read once: the loop holds the state fixed, so every body reads the same list."""
+        if shared is not None and "world" in shared:
+            return shared["world"]
+        found = self.world().applied_accelerations()
+        if shared is not None:
+            shared["world"] = found  # not reached when the call raises: each body meets the error
+        return found
 
     def set_force(self, object_id, name, force):
         """A2.12: the body's force `name` is `force`, a vector of newtons, from now
@@ -3328,7 +3389,7 @@ class Scene(
     def set_fictitious_forces(self, on):
         """A2.20: whether the frame's own forces, -m A, are counted on every body there.
         Uncounted, the first two laws fail in a frame that accelerates, and the
-        readings say so; counted, they hold, and every step checks it."""
+        readings show them failing; counted, they hold, and every step checks it."""
         self._fictitious = bool(on)
         self._check_frame()
         logger.info("set_fictitious_forces: %s", on)
@@ -3395,13 +3456,17 @@ class Scene(
         """A0.25: at the start an edit sets the start; later it changes the motion
         from now on, and the calculator follows it (A0.32)."""
         obj = self._objects[object_id]
+        if name == "a":  # A0.26: the given acceleration; the changes in force stay on top of it
+            obj.given_a = value
+            value = self._total_acceleration(obj)
         setattr(obj.particle, name, value)
         self._contacts.forget(object_id)  # A7.16: moved by hand, no longer known apart
         self._constraints.forget(object_id)  # A8.8: its error is no longer the solve's
         self._oscillation.restart(self)  # A9.17: the springs' estimate begins again
         self._charges.changed()  # A11.15: Boris begins again from the edited state
         if self._at_start():
-            obj.start = (obj.particle.x, obj.particle.v, obj.particle.a)
+            given = obj.particle.a if obj.mass is not None else obj.given_a
+            obj.start = (obj.particle.x, obj.particle.v, given)
             self._restart(obj)
         else:
             self._begin_phase(obj, edited=name)
@@ -3450,20 +3515,23 @@ class Scene(
         self._traces[obj.id].drop_last()
         self._record(obj)
 
-    def _record(self, obj):
-        """The body's sample now, on the calculator's phase in force."""
+    def _record(self, obj, shared=None):
+        """The body's sample now, on the calculator's phase in force. `shared`: the recording
+        loop's dict of whole-system accelerations, read once for all its bodies (_acceleration)."""
         particle = obj.particle
         self._traces[obj.id].append(
-            self._time, particle.x, particle.v, self._acceleration(obj), len(obj.phases) - 1
+            self._time, particle.x, particle.v, self._acceleration(obj, shared), len(obj.phases) - 1
         )
         if self._relativity.on:  # A13.20: each body's clock, beside the scene's
             self._relativity.record(obj, self._time)
 
     # --- scheduled changes ----------------------------------------------------------------
 
-    def schedule_acceleration(self, object_id, time, a):
-        """From `time` on, body `object_id` has acceleration a: it takes effect
-        at the first step whose time reaches `time` (A0.26)."""
+    def schedule_acceleration(self, object_id, time, a, until=None):
+        """From `time` on, body `object_id` adds a to its acceleration, until `until` if
+        one is given: the sum of its given acceleration and every change in force is its
+        acceleration (A0.26). Each change takes effect at the first step whose time reaches
+        its moment."""
         require(time, SECOND, "a moment")
         self._checked(a, METRE_PER_SECOND_SQUARED, "an acceleration")
         self._refuse_rate_body([object_id], "scheduled acceleration")  # A0.47
@@ -3473,7 +3541,13 @@ class Scene(
             raise ValueError("a static body never moves: it takes no acceleration (A7.12)")
         if time.upper < self._time.lower:
             raise ValueError(f"{time} has passed (t = {self._time}); edit the acceleration instead")
-        change = ScheduledAcceleration(time, object_id, a)
+        if until is not None:
+            require(until, SECOND, "a moment")
+            if until.lower <= time.upper:  # A0.26: a change ends after it begins
+                raise ValueError(f"the change ends at {until}, before it begins at {time}")
+            if until.upper < self._time.lower:
+                raise ValueError(f"{until} has passed (t = {self._time}); the change is over")
+        change = ScheduledAcceleration(time, object_id, a, until)
         self._schedule.append(change)
         logger.info("schedule_acceleration: %s", change)
         self._apply_due_changes()
@@ -3536,8 +3610,14 @@ class Scene(
         if isinstance(change, ScheduledField):
             self._field_schedule.remove(change)
         else:
+            if isinstance(change, ScheduledAcceleration) and change in self._applied:  # A0.26
+                raise ValueError(
+                    f"{change} has taken effect in this run: reset the scene to remove it, or "
+                    "schedule a change with its end (until) in advance"
+                )
             self._schedule.remove(change)
         self._applied.discard(change)
+        self._ended.discard(change)
         logger.info("unschedule: %s", change)
 
     def scheduled_changes(self, object_id=None):
@@ -3554,20 +3634,69 @@ class Scene(
                 self._fields_changed(record=False)
                 logger.info("field %s turned %s at t=%s", change.name, change.on, self._time)
         for change in self.scheduled_changes():
+            if isinstance(change, ScheduledAcceleration):
+                self._apply_acceleration(change)
+                continue
             if change not in self._applied and self._time.upper >= change.time.lower:
                 self._applied.add(change)
                 obj = self._objects[change.object_id]
-                if isinstance(change, ScheduledForce):  # A2.12
-                    if change.reaction and not self.third_law:  # A2.19 as bent: no reaction is made
-                        continue
-                    self._put_force(obj, change.name, change.force)
-                else:
-                    obj.particle.a = change.acceleration
+                if change.reaction and not self.third_law:  # A2.19 as bent: no reaction is made
+                    continue
+                self._put_force(obj, change.name, change.force)  # A2.12
                 if self._at_start():
                     self._restart(obj)  # the start's sample shows the acceleration in force
                 else:
                     self._begin_phase(obj)
                 self._refresh_watches(change.object_id, teleported=False)
+
+    def _apply_acceleration(self, change):
+        """A0.26: a contribution to a body's acceleration begins at its moment and ends at its
+        `until`, each at the first step whose time reaches it. The body's acceleration is then
+        its given one plus each contribution in force."""
+        obj = self._objects[change.object_id]
+        began = change not in self._applied and self._time.upper >= change.time.lower
+        if began:
+            self._applied.add(change)
+        ended = (
+            change in self._applied
+            and change not in self._ended
+            and change.until is not None
+            and self._time.upper >= change.until.lower
+        )
+        if ended:
+            self._ended.add(change)
+        if not (began or ended):
+            return
+        obj.particle.a = self._total_acceleration(obj)  # A0.26: the sum in force, at this step
+        if self._at_start():
+            self._restart(obj)  # the start's sample shows the acceleration in force
+        else:
+            self._begin_phase(obj)
+        self._refresh_watches(change.object_id, teleported=False)
+
+    def _total_acceleration(self, obj):
+        """A0.26: the given acceleration plus each scheduled contribution in force on the body
+        now, added in the order of their moments."""
+        total = obj.given_a
+        for change in self.scheduled_changes(obj.id):
+            if isinstance(change, ScheduledAcceleration) and change in self._applied:
+                if change not in self._ended:  # A0.26: a contribution in force adds to it
+                    total = total + change.acceleration
+        return total
+
+    def acceleration_from_change(self, change):
+        """The body's acceleration from a scheduled contribution's moment on: its given
+        acceleration and every contribution in force at that moment."""
+        obj = self._objects[change.object_id]
+        total = obj.given_a
+        for other in self.scheduled_changes(obj.id):
+            if not isinstance(other, ScheduledAcceleration):
+                continue
+            starts = other.time.lower <= change.time.lower
+            ends = other.until is None or change.time.lower < other.until.lower
+            if starts and ends:
+                total = total + other.acceleration
+        return total
 
     # --- watches ----------------------------------------------------------------------------
 
@@ -3785,6 +3914,7 @@ class Scene(
             if change in self._applied:
                 self._on[change.name] = change.before
         self._applied.clear()
+        self._ended.clear()
         self._laws_since, self._laws_start, self._law_breaks = None, None, {}
         self._log = []
         self._contacts.reset()
@@ -3799,6 +3929,8 @@ class Scene(
         self._reset_gases()  # A12.23: each gas rebuilt from its seed
         for obj in self._objects.values():
             x, v, a = obj.start
+            if obj.given_a is not None:  # A0.26: the start's given acceleration, edits undone
+                obj.given_a = a
             if self._relativity.on:  # A13.20: each body at its start, its clock at zero
                 self._relativity.adopt(obj, self)
             elif self.on_rate_law(obj):  # A0.47: back at its start, its velocity k x
@@ -3917,8 +4049,9 @@ class Scene(
                 self._check_pairs()  # A2.18: every interaction a pair
                 self._check_frame()  # A2.20: the first law's verdict in the frame
                 self._check_laws()
+                shared = {}  # the whole system's accelerations, read once for every body's sample
                 for obj in self._objects.values():
-                    self._record(obj)
+                    self._record(obj, shared)
                 for occurrence in noticed:
                     self._finish(occurrence)
             self._stopped = self._stop_reached(before, noticed)

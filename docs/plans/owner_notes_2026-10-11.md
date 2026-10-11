@@ -1,0 +1,55 @@
+# The owner's notes of 2026-10-11
+
+Read with `owner_notes_2026-10-09.md` (items 25 to 57). Numbered on from there.
+
+## The simulation
+
+58. A scheduled change adds to what the preset set; it does not replace it. A preset that gives a body −9.8 m/s² from
+    t = 0, with 6 m/s² added at t = 3 s, gives the body −3.8 m/s² from t = 3 s: the added change acts on top of the
+    preset's setting. The same for every scheduled cause (an acceleration, a force, a field) set in a preset or the
+    sandbox: a change is a contribution that superposes on the others, with its own start and, where given, its own
+    end. A logged re-opening of Tier 0 (A0.26, "from `time` on, body has acceleration a"), and of each later
+    schedule that replaces; the presets that relied on replacement keep their motion through explicit ends.
+
+## The book
+
+59. The book knows its common themes without a fixed per-chapter form. The threads of `OUTLINE.md` are the book's
+    underlying unity and are not a template: no chapter carries a set paragraph per thread, a "what we gain"
+    closing, or any other formula repeated chapter by chapter; a theme is taken up where the argument reaches it,
+    at the length it needs there, and the reader sees it recur because the physics recurs.
+    The themes that need the most care:
+    - conserved quantities and invariants: what is conserved, under what conditions, why (symmetry, Noether), and
+      how each was found and argued for in its time;
+    - the philosophy of physics in its treatment of them: whether a conserved quantity is discovered or defined,
+      what makes a quantity physical and not bookkeeping, what an invariant tells us that a component does not;
+    - the historical decisions in which a mathematical quantity was given physical standing on theoretical grounds
+      (a heuristic, a pattern, beauty, an analogy with an earlier theory) before or beyond the evidence, each told
+      with what was argued then and what the evidence later showed. Examples: discreteness from a mathematical
+      device to physical reality (Planck's energy elements of 1900, Einstein's light quanta of 1905); relativistic
+      momentum and energy defined so that conservation survives the Lorentz transformation; spin, from an
+      analogy with a turning body (Uhlenbeck and Goudsmit 1925) to an intrinsic quantity with no such picture
+      (Pauli, Dirac 1928); Dirac's delta function, a physicist's object before Schwartz's distributions (1945)
+      made it mathematics; Maxwell's displacement current, added for consistency and symmetry; vis viva and the
+      quantity of motion, each argued for as the true measure of force.
+
+## The history of physics, the book's new form, the direction (evening)
+
+60. A road-tree of the history of physics: a graph flowing top to bottom in time, granular and detailed and also
+    organised by category, from a definite and reliable beginning to the present. Every node a paradigm, viewpoint or
+    worldview with enough established, coherent literature to stand as one. Coverage: the physics before the classical
+    period around the world, from antiquity to the eve of the Newtonian era; the pre-Newtonian; the Newtonian with
+    kinematics; classical physics in all its branches (gravitation, forces, Lagrange, Hamilton, electrostatics,
+    magnetism, Maxwell and the rest); relativity; quantum mechanics; quantum field theory; the standard model and what
+    lies beyond it; the surrounding sciences (thermodynamics, statistical mechanics); cosmology (ΛCDM and its
+    precursors). Each node with a detailed literature survey covering every aspect. Comprehensive and worldwide, with
+    attention to definitive contributions less often mentioned because of bias: India (ancient and twentieth-century),
+    China, and every other region that contributed.
+61. The book becomes this whole history, told as a university physics book with its proofs, mathematics and physics.
+    The project mutates into that. The engine was built from plain kinematics; the book is presented as a history of
+    physics, which today begins only at Galileo's time and will begin at the reliable beginning of item 60 and run to
+    modern physics.
+62. Long term: an advanced engine for realistic live simulations ("like the keplar project", the owner's words),
+    after the restructuring that separates the physics and the mathematics engines.
+63. More and more advanced: general relativity, quantum mechanics and what follows them are the direction now.
+64. Every instruction is thought through before it is characterised, divided, delegated, scheduled and executed.
+65. Reports to the owner stay at the level of capabilities, tiers and plans, without the individual fixes.
