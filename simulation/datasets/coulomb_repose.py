@@ -56,11 +56,33 @@ _MEASUREMENTS = [
     ),  # fmt: skip
 ]
 
+# The sliding (kinetic) coefficient, from the memoir's remarks after the table of art. 44.
+# art. 45 (printed p. 45, scan 60): between 188 and 1788 livres per square foot the friction
+# "se trouve constamment un peu plus du neuvieme de la pression", and "l'on pourra prendre
+# 9 1/2 a 1" for the ratio. 2474 livres over 3 square feet is 825 per square foot. The printed
+# bounds 1/9.5 and "a little more than 1/9" give 0.105 to 0.114: a rectangular spread of
+# half-width 0.006, sigma = 0.006 / sqrt 3. art. 46 (printed p. 46, scan 61), first experiment:
+# 74 livres sliding at 13 livres, 25 per square foot.
+KINETIC_MU_K = 0.108
+_KINETIC = [
+    measured(
+        "sliding, oak on oak, 188 to 1788 livres per square foot (art. 45, second remark)",
+        f"{KINETIC_MU_K}", f"{0.006 / 3 ** 0.5:.3g}", DIMENSIONLESS, COULOMB_1785,
+        note="a little more than 1/9, and 9 1/2 to 1 printed; rectangular, half-width 0.006",
+    ),  # fmt: skip
+    measured(
+        "sliding, oak on oak, 25 livres per square foot (art. 46, first experiment: 13 of 74)",
+        f"{13 / 74:.6g}", f"{(13 / 74) * math.sqrt((1 / 13) ** 2 + (1 / 74) ** 2):.3g}",
+        DIMENSIONLESS, COULOMB_1785,
+        note="the same ratio as art. 45's third remark, 5,7 to 1, at the lower pressure",
+    ),  # fmt: skip
+]
+
 COULOMB_REPOSE = Dataset(
     "coulomb_repose",
     "Coulomb's oak on oak, dry: the force that starts the sled after rest, 1785",
     COULOMB_1785,
-    _MEASUREMENTS,
+    _MEASUREMENTS + _KINETIC,
     note="Art. 10 prints the same ratios as the forces above: 2.46, 2.16 and 2.21 (the "
     "first three sleds' loads over their limits). Coulomb's own statement (art. 19): the "
     "friction grows for some seconds and reaches its limit within one or two minutes; "

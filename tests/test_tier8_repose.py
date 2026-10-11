@@ -64,7 +64,7 @@ def test_a_repose_law_refuses_a_bad_coefficient_or_rest_time():
         )  # fmt: skip
 
 
-MU0_FIT, MU_INF_FIT, TAU_FIT = 0.0, 0.4596, 0.67  # the single-timescale fit to Coulomb (A8.24)
+MU0_FIT, MU_INF_FIT, TAU_FIT = 0.108, 0.4647, 0.943  # the refit with mu0 = mu_k (A8.24)
 
 
 def test_a_saturating_repose_law_rises_and_levels_off():
@@ -97,6 +97,18 @@ def test_coulombs_oak_rejects_the_single_timescale_fit():
         model = MU_INF_FIT - (MU_INF_FIT - MU0_FIT) * math.exp(-t / TAU_FIT)
         residuals.append((m.value.value - model) / m.sigma.value)
     chi2 = sum(r * r for r in residuals)
-    assert abs(chi2 - 1111) < 15  # the recorded fit's chi-squared, on 2 degrees of freedom
+    assert abs(chi2 - 6042) < 30  # the refit's chi-squared, on 3 degrees of freedom
     assert max(abs(r) for r in residuals) > 5  # beyond 5 sigma: the single timescale is rejected
     assert residuals[0] < -5 and residuals[1] > 5  # the 1/2 s and 2 s starts pull it both ways
+
+
+def test_mu_s_stays_at_least_mu_k_for_every_rest_time():
+    """A8.3: kinetic friction is at most static at every rest time, so the law starts at mu_k."""
+    from engine.tier8_constraints.friction import SaturatingRepose
+    from simulation.datasets.coulomb_repose import KINETIC_MU_K
+
+    law = SaturatingRepose(KINETIC_MU_K, MU_INF_FIT, TAU_FIT)
+    for t in (0.0, 1e-6, 0.1, 1.0, 60.0, 1e4):
+        q = law.static_at(t)
+        assert q.lower / 2 + q.upper / 2 >= KINETIC_MU_K - 1e-15  # A8.3 at this rest time
+
