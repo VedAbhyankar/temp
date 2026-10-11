@@ -42,7 +42,9 @@ def _mountain_panel(canvas, radius):
     centre, rim = frame(-radius, 0), frame(0, 0)
     hemisphere(canvas, centre, frame.length(radius), "Newton's mountain", label=True)
     marks.dimension_line(canvas, rim, centre, f"a = {radius / 1000:.2f} km (3 miles)", offset=16.0)
-    ground(canvas, frame(-2 * radius - 800, 0), frame(800, 0), name="ground", label=True)
+    left_end = frame(-2 * radius - 800, 0)  # the name sits under the line's left end, away from the bob
+    ground(canvas, left_end, frame(800, 0), name="ground", label=True, anchor=left_end + P(40, 0),
+           prefer=((0, 1),))  # fmt: skip
     point(canvas, rim, "bob", label=True)
     marks.scale_bar(canvas, P(60, 412), frame.length(2000.0), "2 km")
     return rim

@@ -180,14 +180,14 @@ def exaggeration(canvas, at, factor, what, prefer=((1, -1),)):
     """The exaggeration mark, on the figure beside what it enlarges: a red ring at `at` and a
     boxed note naming the factor and the true value, so no reader takes the page as scale.
 
-    what: lines of the note, the first headed by "× factor" when a factor is given."""
+    what: lines of the note under its heading, which names the factor and the red ring."""
     canvas.add(
         f'<circle cx="{at.x:.1f}" cy="{at.y:.1f}" r="5" fill="none" stroke="{style.EXAGGERATED}" '
         f'stroke-width="1.4"/>'
     )
     canvas.avoid_box(Box(at.x - 5, at.y - 5, at.x + 5, at.y + 5))
     what = list(what)
-    lines = ([f"× {factor:g}: {what[0]}"] if factor else [what[0]]) + what[1:]
+    lines = [f"× {factor:g}, red ring:" if factor else "red ring:"] + what
     box = canvas.label(at, lines, ink=style.EXAGGERATED, size=style.SMALL, prefer=prefer)
     framed = box.grown(3.0)
     canvas.add(

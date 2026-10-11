@@ -4,6 +4,7 @@ Every mark in figures/lib/ reads its size and colour here, so a change of style 
 """
 
 import math
+import re
 
 PAPER = "#ffffff"
 INK = "#1b1f24"  # text and outlines
@@ -36,6 +37,15 @@ LABEL_GAP = 6.0  # the least space between a label and what it names
 # Stops from the magma map's middle (low: orange; high: deep violet); the near-white and
 # near-black ends are left out so that the smallest and largest values both show on paper.
 RAMP = ("#f28b39", "#e0533f", "#b8336a", "#8a2381", "#5c1a8c", "#2e1170")
+
+
+_SUPERSCRIPT = str.maketrans("0123456789-", "⁰¹²³⁴⁵⁶⁷⁸⁹⁻")
+_EXPONENT = re.compile(r"\^(-?\d+)")
+
+
+def typeset(words):
+    """Text as it is set on the page: an exponent written "^2" is drawn as a superscript, "m/s²"."""
+    return _EXPONENT.sub(lambda m: m.group(1).translate(_SUPERSCRIPT), words)
 
 
 def _rgb(hex_colour):

@@ -6,6 +6,8 @@ The rules are figures/README.md's (owner notes 2026-10-09, items 32, 54 and 56).
 
 import html
 
+from figures.lib import style
+
 
 class Caption:
     """idea: the figure's one idea, a short phrase; look_at: a sentence beginning "Look at";
@@ -29,7 +31,8 @@ class Caption:
 
     def text(self):
         key = " ".join(f"{name}: {what}." for name, what in self.key.items())
-        return " ".join(part for part in (self.look_at, self.shows, key, self.source) if part)
+        parts = (self.look_at, self.shows, key, self.source)
+        return style.typeset(" ".join(part for part in parts if part))
 
     def figure_html(self, drawing):
         """The figure as the book and the guide embed it: the SVG and its caption."""
@@ -40,7 +43,7 @@ class Caption:
         return (
             f'<figure class="figure">{drawing}<figcaption>'
             f'<span class="figure-idea">{html.escape(self.idea)}.</span> '
-            f"{html.escape(self.look_at)} {html.escape(self.shows)}{listed}"
-            f'<span class="figure-source">{html.escape(self.source)}</span>'
+            f"{html.escape(style.typeset(self.look_at))} {html.escape(style.typeset(self.shows))}{listed}"
+            f'<span class="figure-source">{html.escape(style.typeset(self.source))}</span>'
             f"</figcaption></figure>\n"
         )

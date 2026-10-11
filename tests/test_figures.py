@@ -96,9 +96,28 @@ def test_each_shape_renders_valid_svg(draw):
     draw(c)
     root = ET.fromstring(c.svg())
     assert root.tag == SVG + "svg"
-    assert root.get("viewBox") == "0 0 400 300"
+    left, top, width, height = (float(v) for v in root.get("viewBox").split())
+    assert width > 0 and height > 0
     assert len(list(root.iter())) > 3, "the shape drew something"
     assert c.overlaps() == [], "its labels overlap nothing"
+    for box, _ in c.texts:  # the frame holds every label, with the margin around it
+        assert box.left >= left and box.top >= top and box.right <= left + width and box.bottom <= top + height
+
+
+def test_the_frame_fits_the_drawing_with_a_margin():
+    c = _canvas()
+    _arrow(c)
+    left, top, width, height = (float(v) for v in ET.fromstring(c.svg()).get("viewBox").split())
+    assert width < 400 and height < 300, "a small shape does not fill the page"
+    assert width > 100 and height > 50
+
+
+def test_units_are_set_with_superscripts():
+    assert style.typeset("m/s^2") == "m/s²"
+    assert style.typeset("kg m^-1") == "kg m⁻¹"
+    c = _canvas()
+    c.text(P(20, 40), "9.8 m/s^2")
+    assert c.texts[0][1] == "9.8 m/s²"
 
 
 def test_a_moving_dot_animates_along_its_points():
@@ -167,4 +186,4 @@ def test_a_figure_has_no_overlapping_labels_and_all_labels_on_the_page(module):
 def test_the_stored_svg_is_the_scripts_current_output(module):
     canvas, caption = module.build()
     stored = module.OUT.read_text(encoding="utf-8")
-    assert stored == canvas.svg("", caption), f"run: python3 -m {module.__name__}.make"
+    assert stored == canvas.svg("", caption), f"run: python3 -m {module.__name__}"

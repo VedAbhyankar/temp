@@ -81,12 +81,13 @@ def rope(canvas, a, b, name, ink=style.INK_2, width=1.6, label=False):
     canvas.name_mark(name, 0.5 * (a + b), label)
 
 
-def ground(canvas, left, right, name="ground", ink=style.INK_3, label=False):
-    """The ground: a line with hatching beneath."""
+def ground(canvas, left, right, name="ground", ink=style.INK_3, label=False, anchor=None, prefer=()):
+    """The ground: a line with hatching beneath. Its name, when labelled, sits beside `anchor`
+    (default: near the right end, above the line); `prefer` gives the label's directions first."""
     canvas.add(f'<line x1="{left.x:.1f}" y1="{left.y:.1f}" x2="{right.x:.1f}" y2="{right.y:.1f}" stroke="{ink}" stroke-width="1.4"/>')
     x = left.x
     while x < right.x - 6:
         canvas.add(f'<line x1="{x + 6:.1f}" y1="{left.y:.1f}" x2="{x:.1f}" y2="{left.y + 6:.1f}" stroke="{ink}" stroke-width="0.8"/>')
         x += 9
     canvas.avoid_box(Box(left.x, left.y - 1, right.x, left.y + 6))
-    canvas.name_mark(name, right + P(-30, 0), label)
+    canvas.name_mark(name, anchor if anchor is not None else right + P(-30, 0), label, prefer=prefer)

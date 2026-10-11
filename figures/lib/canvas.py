@@ -16,6 +16,7 @@ from figures.lib.geometry import Box, P
 # put its preferred directions first with `prefer`.
 AROUND = ((1, 0), (1, -1), (0, -1), (-1, -1), (-1, 0), (-1, 1), (0, 1), (1, 1))
 RADII = (1.0, 2.0, 3.5, 5.5, 8.0, 11.0, 15.0)  # in units of style.LABEL_GAP
+EXTENT_MARGIN = 24.0  # page points of empty frame around the drawing
 
 
 def text_box(at, words, size, anchor="start"):
@@ -73,7 +74,9 @@ class Canvas:
     # --- text --------------------------------------------------------------------------
 
     def text(self, at, words, size=style.TEXT, ink=style.INK, anchor="start", weight=None):
-        """A line of text at a fixed place; registered so labels avoid it. Returns its Box."""
+        """A line of text at a fixed place; registered so labels avoid it. Returns its Box.
+        Units are typeset (style.typeset): "m/s^2" is drawn "m/s²"."""
+        words = style.typeset(words)
         box = text_box(at, words, size, anchor)
         self.texts.append((box, words))
         bold = f' font-weight="{weight}"' if weight else ""
@@ -93,6 +96,7 @@ class Canvas:
 
         prefer: directions (dx, dy) tried first, e.g. along an arrow beyond its head."""
         lines = [lines] if isinstance(lines, str) else list(lines)
+        lines = [style.typeset(w) for w in lines]
         width = max(len(w) for w in lines) * size * style.CHAR_WIDTH
         height = len(lines) * size * style.LINE_HEIGHT
         order = list(prefer) + [d for d in AROUND if d not in prefer]
@@ -144,14 +148,31 @@ class Canvas:
             found.extend((wa, "a line") for p, q in self.lines if a.grown(-0.5).crosses(p, q))
         return found
 
+    def extent(self):
+        """The Box the drawing takes: every text, mark and line, with EXTENT_MARGIN around.
+        The page's own Box when nothing is drawn."""
+        boxes = [box for box, _ in self.texts] + list(self.marks)
+        boxes += [Box(p.x, p.y, q.x, q.y) for p, q in self.lines]
+        if not boxes:
+            return self.page
+        left = min(b.left for b in boxes) - EXTENT_MARGIN
+        top = min(b.top for b in boxes) - EXTENT_MARGIN
+        right = max(b.right for b in boxes) + EXTENT_MARGIN
+        bottom = max(b.bottom for b in boxes) + EXTENT_MARGIN
+        return Box(left, top, right, bottom)
+
     def svg(self, extra="", caption=None):
+        """The SVG: its viewBox is the drawing's extent, so the figure fills its frame."""
         desc = f"<desc>{html.escape(caption.text())}</desc>" if caption else ""
+        view = self.extent()
+        w, h = view.right - view.left, view.bottom - view.top
         return (
-            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {self.width} {self.height}" '
-            f'width="{self.width}" height="{self.height}" role="img" '
+            f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{view.left:.1f} {view.top:.1f} '
+            f'{w:.1f} {h:.1f}" width="{w:.0f}" height="{h:.0f}" role="img" '
             f'aria-label="{html.escape(self.title)}" font-family="{style.FONT}">'
             f"<title>{html.escape(self.title)}</title>{desc}"
-            f'<rect width="{self.width}" height="{self.height}" fill="{style.PAPER}"/>'
+            f'<rect x="{view.left:.1f}" y="{view.top:.1f}" width="{w:.1f}" height="{h:.1f}" '
+            f'fill="{style.PAPER}"/>'
             f"{''.join(self.parts)}{extra}</svg>\n"
         )
 
