@@ -3,9 +3,9 @@
 Python's sum() of ten 0.1s is 1.0 on CPython 3.13, which compensates the rounding of each
 addition, and 0.9999999999999999 on PyPy 3.11, which adds plainly; the spinning baton's
 sideways velocity, a rounding residue near 5e-14 m/s, parts by one unit in its last place
-from step 750 on. compensated_sum is CPython 3.13's sum on both (A0.44). math.fma, a * b + c
+from step 750 on. compensated_sum is CPython 3.13's sum on both (A0.48). math.fma, a * b + c
 rounded once, exists from Python 3.13 alone; fma is math.fma there and a proven fallback
-elsewhere, which refuses the inputs it is not proven for (A0.45).
+elsewhere, which refuses the inputs it is not proven for (A0.49).
 
 The sums are compared with the builtin on CPython, where it is the reference, over random
 and adversarial inputs, through float.hex; a digest of every result, recorded from CPython,
@@ -130,7 +130,7 @@ def test_a_string_start_is_refused_as_the_builtin_refuses_it():
 
 def test_the_builtin_is_used_where_it_is_the_same_sum():
     # CPython from 3.12 sums floats with Neumaier's compensation in C, and its probes pass;
-    # PyPy 3.11 adds plainly, and the sum written out in Python is used there (A0.44).
+    # PyPy 3.11 adds plainly, and the sum written out in Python is used there (A0.48).
     assert (portable.compensated_sum is sum) == CPYTHON_SUM_IS_NEUMAIERS
     assert portable.compensated_sum([0.1] * 10) == 1.0
 
@@ -263,7 +263,7 @@ def test_infinities_and_nans_follow_ieee_as_math_fma_does():
 
 def test_a_factor_outside_the_proven_range_is_refused():
     # Outside 2**-450 to 2**450 Dekker's split may overflow, or the product's error fall
-    # below the normal range; the fallback refuses, naming A0.45, and returns no number.
+    # below the normal range; the fallback refuses, naming A0.49, and returns no number.
     for a, b in ((2.0**450, 1.0), (1.0, 2.0**-450), (1e-310, 3.0), (1e300, 1e10)):
-        with pytest.raises(ArithmeticError, match="A0.45"):
+        with pytest.raises(ArithmeticError, match="A0.49"):
             _fma_fallback(a, b, 1.0)

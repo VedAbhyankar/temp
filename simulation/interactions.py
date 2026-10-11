@@ -9,6 +9,7 @@ explicit".
 from engine.tier0_kinematics_scalar.quantity import IndeterminateError
 from engine.tier1_vectors.vector import Vector
 from engine.tier2_dynamics import pairs
+from engine.tier4_momentum import collisions
 from engine.tier2_dynamics.units import NEWTON
 
 
@@ -142,8 +143,10 @@ def _pulls(scene):
             second = scene.get_object(second_id)
             there = second.particle.x.nominal()
             try:
-                on_first = field.pair_force(first.mass, here, second.mass, there, scene.metric)
-                on_second = field.pair_force(second.mass, there, first.mass, here, scene.metric)
+                on_first = field.pair_force(first.mass, here, second.mass, there, scene.metric,
+                                            second.gm)  # A5.43: G M where given  # fmt: skip
+                on_second = field.pair_force(second.mass, there, first.mass, here, scene.metric,
+                                             first.gm)  # A5.43: G M where given  # fmt: skip
             except IndeterminateError:  # A5.17
                 continue
             found.append(_pair("gravitation", (first_id, second_id), "gravitation", on_first,
@@ -164,14 +167,21 @@ def _collisions(scene):
 
 
 def _contacts(scene):
-    """Each contact point's impulses at this moment: + on b, its reaction on a (A7.17)."""
+    """Each contact point's impulses at this moment: + on b, its reaction on a (A7.17),
+    λ times it between two moving bodies where a bend of A4.3 sets λ."""
     found = []
     for contact in scene.contacts():
         if contact.time is scene.time:
             for point in contact.points:
                 on_b = point.normal * point.impulse
-                found.append(_pair("contact", point.ids, "a contact point",
-                                   pairs.reaction(on_b), on_b))  # fmt: skip
+                on_a = pairs.reaction(on_b)
+                reaction = getattr(point, "reaction", collisions.PAIR)
+                bent = reaction is not collisions.PAIR
+                if bent:  # A4.3 bent: a takes λ times b's impulse
+                    on_a = on_a * point.reaction
+                found.append(_pair("contact", point.ids, "a contact point", on_a, on_b))
+                if bent:
+                    found[-1]["reaction"] = point.reaction
     return found
 
 

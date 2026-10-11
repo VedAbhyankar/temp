@@ -6,7 +6,9 @@ electron past c, then Einstein's below it, then Bertozzi's measured electrons, t
 muons and their clocks, two collisions that weigh their heat, a year at one g, a GPS clock, and
 Mr Tompkins's town, and ends with the clock Tier 13b cannot get right.
 
-**Terms.** The walkthroughs' fixed terms are defined in `docs/walkthrough/tier0.md`. Tier 13b
+## Terms
+
+The walkthroughs' fixed terms are defined in `docs/walkthrough/tier0.md`. Tier 13b
 adds these. *A relativistic scene* is one whose mechanics is Einstein's, chosen before a run.
 *γ* is 1/√(1 − v²/c²) and *β* is v/c. *A body's own clock*, its proper time τ, advances by
 dt/γ. *The proper velocity* u = γ v is the distance a body covers per second of its own clock.
@@ -14,13 +16,15 @@ dt/γ. *The proper velocity* u = γ v is the distance a body covers per second o
 *Newton's model error* is the share by which Newton's speed exceeds relativity's for the same
 momentum, γ − 1.
 
-**Where relativity is shown.** The numbers below are the sandbox's readings, printed by
+## Where relativity is shown
+
+The numbers below are the sandbox's readings, printed by
 `python tools/run_preset.py KEY` from `readings.relativity`, `readings.newtonian_domain` and
 `readings.evidence`. Each body's line gives β, γ, its own clock, how far it lags the scene's
 clock, its rest mass, and a population's surviving share. The Evidence rows set each theory's
 prediction beside a measurement with its verdict.
 
-**The path.**
+## The path
 
 1. Newton's electron passes c: [Galileo's universe](preset:GALILEOS_UNIVERSE)
 2. Einstein's stays below: [An electron through a megavolt stays below c](preset:ELECTRON_THROUGH_A_MEGAVOLT)

@@ -184,7 +184,8 @@ def bump_divergence():
 
 
 def interior_energy(grid):
-    """The sum of E_y² and c B_z² over the places inside a line's absorbing layers, (V/m)²."""
+    """The sum of E_y² and c B_z² over the places between a line's absorbing layers, its
+    interior, (V/m)²."""
     total = 0.0
     for field, axis, array in (("E", 1, grid.E[1]), ("B", 2, grid.cB[2])):
         for index in range(grid.size):
@@ -194,11 +195,17 @@ def interior_energy(grid):
 
 
 @functools.lru_cache(maxsize=None)
-def layer_return(layer=12, loss=0.5):
+def layer_return(layer=12, loss=0.5, matched=False):
     """The share of the pulse's energy back inside a line of 400 cells with absorbing ends,
-    `layer` cells of graded electric loss up to `loss`, after 600 steps at S = 0.5: the pulse has
-    met the layers and what they return has come back in, and none has met them again."""
-    grid = YeeGrid((400,), 1.0, 0.5, boundary="absorbing", layer=layer, loss=loss)
+    `layer` cells of graded loss up to `loss`, electric alone unless `matched` adds the matched
+    magnetic loss, after 600 steps at S = 0.5: the pulse has met the layers and what they return
+    has come back in, and none has met them again. At those steps the layers hold under 3e-5 of
+    the energy at the start, so the share is the reflection; layer_reflection.measure_reflection
+    reads it as an energy flowing back in, 35.32% of the conserved energy against this plain
+    sum's 35.20%."""
+    grid = YeeGrid(
+        (400,), 1.0, 0.5, boundary="absorbing", layer=layer, loss=loss, matched=matched
+    )
     grid.paint("E", 1, lambda place: gaussian(place[0] - 100.0))
     grid.start_at_rest()
     start = interior_energy(grid)

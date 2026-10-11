@@ -41,7 +41,7 @@ Load RESONANCE. Two blocks on 100 N/m, each driven by 1 N along its spring, at 1
 
 ## 4. and 5. A crowd and a wind
 
-Load MILLENNIUM_BRIDGE_CROWD. Two decks of the south span's lateral mode, 0.77 Hz, each with a dashpot below zero for its walkers, −300 N s/m each. By hand: the deck's own damping 48,381 kg/s over 300 kg/s per walker gives a threshold of 161.3 walkers. At 60 s the 120-walker deck sways within 4.76 mm = e^(−0.01238 × 60) × 10 mm, and the 200-walker deck within 20.1 mm = e^(0.01162 × 60) × 10 mm. The Laws table names the walkers as the energy's outside source. The Evidence panel sets 0.770001 Hz beside Arup's 0.77 Hz and 161.3 beside Strogatz's 165: undecided, since neither is printed with an uncertainty.
+Load MILLENNIUM_BRIDGE_CROWD. Two decks of a lateral mode near the south span's, 0.77 Hz against the 0.80 Hz Dallard et al. measured, each with a dashpot below zero for its walkers, −300 N s/m each. By hand: the deck's own damping 48,381 kg/s (a ratio of 1%, chosen; the bridge's was measured at 0.6 to 0.8%) over 300 kg/s per walker gives a threshold of 161.3 walkers, with every walker at the antinode; Dallard's N_L = 8πfMζ/k, for walkers spread over a sinusoidal mode, gives twice that, 322.5. At 60 s the 120-walker deck sways within 4.76 mm = e^(−0.01238 × 60) × 10 mm, and the 200-walker deck within 20.1 mm = e^(0.01162 × 60) × 10 mm. The Laws table names the walkers as the energy's outside source. The Evidence panel sets 0.770001 Hz beside Dallard's measured 0.80 Hz: undecided, since the figure is printed without an uncertainty. No row sets the threshold beside a measured crowd; the 165 is untraced.
 
 Load TACOMA_TWIST. A twisting mode at 0.2 Hz, three ways. The deck driven at 1 Hz by vortices stays within 1/24 of its static twist plus a transient: 4.760 mm at 0.5 s against the closed form's 4.758 mm. The wind-fed deck grows by e^(0.0187 t): 14.54 mm at 20 s, 21.14 mm at 40 s. The damped one falls to 3.64 mm by 40 s.
 
@@ -63,7 +63,7 @@ Load SLINKY_ON_THE_MOON. Cross and Wheatland's plastic slinky, M = 48.7 g and T�
 
 ## 11. The rigid limit
 
-Load STEEL_ROD_PUSHED. A 1 m, 1 kg bar of mild steel as 20 masses, pushed at one end with 1000 N, beside a rigid bar pushed the same way. By hand: τ = 1 m / 5200 m/s = 192.31 µs, and the proven band (2/3) a τ² = (2/3) × 1000 × (192.31 × 10⁻⁶)² = 24.65 µm. The far end's watch fires at 197.4 ± 1 µs. At 0.6 ms the rigid bar has moved 181 µm, the pushed end 200 µm and the far end 160 µm, each within about 20 µm of the rigid motion.
+Load STEEL_ROD_PUSHED. A 1 m, 1 kg bar of mild steel as 20 cells of 5 cm, a 50 g mass at each cell's centre, pushed at one end with 1000 N, beside a rigid bar pushed the same way. By hand: τ = 1 m / 5200 m/s = 192.31 µs, and the proven band (2/3) a τ² = (2/3) × 1000 × (192.31 × 10⁻⁶)² = 24.65 µm. The far mass, at 0.975 m, is reached by sound at 187.5 µs, and its watch fires at 188.5 ± 1.9 µs. At 0.6 ms the rigid bar has moved 180.0 µm, the pushed mass 197.2 µm and the far mass 164.2 µm; read at every step, no mass strays more than 17.68 µm from the rigid motion.
 
 ## 12. and 13. Contacts that take time
 

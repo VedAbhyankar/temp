@@ -1,20 +1,30 @@
-**The question.** A ball rolls off a table 1.225 m high at 3 m/s; at the same moment another is let go from the table's edge. Which reaches the floor first?
+### The question
 
-**The calculator's answer.** Both leave with no upward speed, so both fall as y = 1.225 − 4.9t², and both reach y = 0 at **t = 0.5 s**, falling at 4.9 m/s. The rolled ball lands 3 × 0.5 = **1.5 m** out; the dropped one directly below the edge.
+A ball rolls off a table 1.225 m high at 3 m/s; at the same moment another is let go from the table's edge. Which reaches the floor first?
 
-**In the scene.** A flat scene, the floor at y = 0. The **Rolled ball** and the **Dropped ball** at (0, 1.225) m, moving at (3, 0) and (0, 0) m/s, both with a = (0, −9.8) m/s², and are stepped every 0.1 ms. Each has a watch for the floor; the scene stops at the dropped ball's.
+### The calculator's answer
 
-**Look.**
+Both leave with no upward speed, so both fall as y = 1.225 − 4.9t², and both reach y = 0 at t = 0.5 s, falling at 4.9 m/s. The rolled ball lands 3 × 0.5 = 1.5 m out; the dropped one directly below the edge.
 
-*t = 0.25.* Both are 0.9188725 ± 0.00012 m up, its range (the calculator: 0.91875 m). The rolled ball is 0.75 m out.
+### In the scene
 
-*t = 0.5001.* Both landings are noticed in the same step. Each landing is an event, and the window of each runs from 0.4999 s to 0.5002 s. The window holds 0.5 s for each, so both events are **validated**. Over it the rolled ball is between 1.4997 and 1.5006 m along, which holds 1.5 m; the dropped ball is at exactly 0. The scene stops.
+A flat scene, the floor at y = 0. The Rolled ball and the Dropped ball at (0, 1.225) m, moving at (3, 0) and (0, 0) m/s, both with a = (0, −9.8) m/s², and are stepped every 0.1 ms. Each has a watch for the floor; the scene stops at the dropped ball's.
 
-**What it shows.** The classic demonstration of the independence of the axes: moving along does not keep a ball up. Seen from the side, the two balls are level at every moment, and their heights are the same numbers at every step.
+### Look
 
-**Try.** Roll the ball at 6 m/s: it lands 3 m out, still at 0.5 s.
+At t = 0.25 s, both are 0.9188725 ± 0.00012 m up, its range (the calculator: 0.91875 m). The rolled ball is 0.75 m out.
 
-**Build it yourself.**
+At t = 0.5001 s, both landings are noticed in the same step. Each landing is an event, and the window of each runs from 0.4999 s to 0.5002 s. The window holds 0.5 s for each, so both events are validated. Over it the rolled ball is between 1.4997 and 1.5006 m along, which holds 1.5 m; the dropped ball is at exactly 0. The scene stops.
+
+### What it shows
+
+The classic demonstration of the independence of the axes: moving along does not keep a ball up. Seen from the side, the two balls are level at every moment, and their heights are the same numbers at every step.
+
+### Try
+
+Roll the ball at 6 m/s: it lands 3 m out, still at 0.5 s.
+
+### Build it yourself
 
 ```python
 scene.set_axes(2)
@@ -30,4 +40,6 @@ for name, along in (("Rolled ball", "3"), ("Dropped ball", "0")):
 scene.stop_when(landing)
 ```
 
-**Sources.** MIT 8.01 Fall 1999 (Lewin), Lec. 3–4 (the horizontal and vertical motions of a projectile are independent).
+### Sources
+
+MIT 8.01 Fall 1999 (Lewin), Lec. 3–4 (the horizontal and vertical motions of a projectile are independent).

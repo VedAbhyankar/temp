@@ -1,78 +1,267 @@
 # Tier 4: momentum, impulse, and two point masses colliding
 
-A 0.17 kg billiard ball rolls at 2 m/s into an identical ball at rest. At the end of Tier 3 the two balls pass through each other: nothing in the engine knows that two bodies cannot be in one place, and Tier 2's forces cannot say what happens in the instant they meet. Tier 4 answers with a quantity that two colliding bodies share and keep, momentum, and with the closed form that follows from keeping it. The cue ball stops dead and the object ball leaves at 2 m/s.
+A 0.17 kg billiard ball rolls at 2 m/s into an identical ball at rest. At the end of Tier 3 the two balls pass through each other: nothing in the engine knows that two bodies cannot be in one place, and Tier 2's forces cannot say what happens in the instant they meet. The force between the balls lasts a fraction of a millisecond and is too large and too brief to follow. Yet the outcome is certain: on a real table the cue ball stops dead and the object ball leaves at 2 m/s. Something about the two balls must be the same before and after, whatever happens in between. Tier 4 finds it, momentum, and says why it is kept, what keeping it decides, and what it leaves to energy.
 
-The tier has the project's three cornerstones. The mathematics is the newton second, the line of centres along which two points can push on each other, and the algebra of an elastic and of a sticking collision, each formula worked in the engine's interval arithmetic (`engine/tier4_momentum/units.py`, `collisions.py`). The physics is momentum, impulse and the conservation of momentum in an isolated system (`engine/tier4_momentum/momentum.py`). The simulation gives bodies with a mass a radius, collides them after each step when they touch while closing, logs every collision with what it kept, and reads each body's momentum and the system's (`simulation/scene.py`, `simulation/readings.py`, the sandbox's Collisions tab).
+## Terms
 
-## Scope
+The terms of Tiers 0 to 3 hold unchanged: *the simulation*, a step of length *dt*, *the calculator*, a range and two ranges that *agree*, *the declared error*, *a watch*, its event and *its window*, *validated*, *a body with a mass*, *a named force*, *a pair*, *work*, kinetic energy and the Laws table. A body's *momentum* is its mass times its velocity, p = m v, in kilogram metres per second. A *system* is a set of bodies counted together; its momentum is the sum of theirs. An internal force acts between two bodies of the system, an external one from outside it. The *impulse* of a force is the force summed over the time it acts, in newton seconds. The *centre of mass* of a system is the average of its bodies' places, each weighted by its mass. Two bodies *touch* when their centres are no farther apart than the sum of their radii, and are *closing* when the distance between them shrinks. A *collision* is *elastic* when it keeps kinetic energy and *sticking* when the bodies leave together.
 
-**In.** A body's momentum, p = m v, a vector in kg m/s. The impulse of a constant force acting for a time, J = F Δt, which is the momentum it adds. The conservation of momentum in an isolated system. Two bodies with a radius that touch while closing collide in an instant: elastically, keeping momentum and kinetic energy, or sticking, keeping momentum and losing kinetic energy. Collisions in one, two and three axes, and one after another.
+## 1. Momentum: what a pair of forces hands from one body to the other
 
-**Forbidden at this tier** (spec, Tier 4). Rotation, angular momentum and torque: a collision changes only linear velocities. A body's shape: the radius is a placeholder that says only whether two bodies touch. Friction at the contact.
+A system of bodies with masses m_k and velocities v_k has the momentum P = Σ m_k v_k. Whatever happens among the bodies, P changes only by the forces from outside:
 
-**Trigger to leave.** Two discs colliding off centre with the cloth gripping at the contact: the struck ball spins, and momentum alone cannot say how fast (`tests/test_tier4_spinning_disc.py`, see *The trigger to leave*).
+dP/dt = Σ F_external.  {#eq:momentum-rate}
 
-## The mathematics
+With no force from outside, P is kept: an isolated system keeps its momentum (A4.3).
 
-### Momentum and the newton second
+### Why it must be so
+
+The first reason is the third law (A2.18). The second law for each body reads m_k a_k = F_k, its net force. Add the equations over the system: the left side is dP/dt, and on the right every force between two members appears twice, once on each, equal and opposite, and cancels. Only the forces from outside are left. A collision is such a pair of forces, brief and strong, so it moves momentum between two bodies and changes their sum not at all.
+
+The second reason lies beneath the first. Space is the same everywhere: an experiment moved 1 km to the east runs as it did. Write the system's potential energy U, which holds every force among its bodies. Moving every body by the same displacement a leaves U as it was, U(x₁ + a, …, x_n + a) = U(x₁, …, x_n), for every a. Differentiate with respect to a at a = 0: the sum of the gradients of U with respect to each body's place is zero, and each gradient is minus that body's force, so the forces sum to zero and dP/dt = 0. Emmy Noether proved in 1918 that each symmetry of the laws keeps a quantity: the sameness of the laws in time keeps energy (Tier 3), and their sameness in space keeps momentum. The third law is what the sameness of space requires of forces that act at once (*The physics*, "Momentum from the sameness of space").
+
+[The Earth rises to meet a falling ball](preset:THE_EARTH_RECOILS) makes the Earth a body of the scene, 5.9722 × 10²⁴ kg, with gravitation between bodies switched on, and drops a 1 kg ball onto it from 10 m. The ball reaches the ground at 1.428 s, one step after the 1.42710 s worked by hand, moving at −14.0233 ± 0.00095 m/s. The Earth moves at 2.3481 × 10⁻²⁴ ± 1.6 × 10⁻²⁸ m/s upward, and 5.9722 × 10²⁴ kg × 2.3481 × 10⁻²⁴ m/s = 14.0233 kg m/s: the system's momentum reads (0, −7 × 10⁻¹⁵ ± 0.0019) kg m/s, and the Laws table reads it *kept*, "every acting field pulls in equal and opposite pairs".
+
+### What breaks without it
+
+Take away the sameness of space and momentum goes with it. In the same scene, delete the Earth and call `scene.set_planet("earth")`: the pull now comes from a fixed centre, a place in space that pulls and is no body. The ball lands at the same 1.43 s with the same 14.02 kg m/s, and nothing gains the opposite. The Laws table reads momentum *changes, as the environment allows*, its reason "the planet's pull pulls from outside the bodies". Take away the third law and a system pushes itself along. Tier 2's switch, `set_third_law(False)` (A2.19), makes [A pair that pushes itself along](preset:PAIR_PUSHES_ITSELF): two 50 kg carts each push the other forward with 100 N and gain 200 kg m/s every second, with nothing outside to push on. Every engine we know, from the rocket to the walking foot, works by pushing something else the other way, and no machine that pushes on itself has ever moved.
+
+### A universe whose collisions break momentum
+
+The scene can bend the collision's own pair: `scene.bend("A4.3", decimal("0.5", DIMENSIONLESS))` makes the first body of every colliding pair take back λ = 0.5 times the impulse it gives, while the closing speed still reverses whole (A4.3, A0.43). The check on A4.10's line applies the bent rule: the first body's impulse must be −λ times the second's. [Collisions that break momentum](preset:MOMENTUM_FROM_NOWHERE) runs the stop shot there. With J/m₂ + λ J/m₁ = 2u, the object ball takes J = 2u m₁ m₂/(m₁ + λ m₂) = 0.453333 kg m/s and leaves at 2.66667 m/s; the cue ball rolls on at 0.666667 m/s. The pair gains (1 − λ) J = 0.226667 kg m/s at the collision, from nowhere. Its kinetic energy goes from 0.34 J to 0.642222 J, a gain of 0.302222 J. A second pair runs the same collision as a frame riding with the cue ball at w = 2 m/s sees it, and there the energy falls by 0.151111 J: the two frames differ by w · ΔP = 2 m/s × 0.226667 kg m/s, as Tier 3's ΔK′ = ΔK − w · ΔP says. Where a collision makes momentum, whether it keeps energy depends on who watches. Energy kept in every frame, which Galileo's relativity asks, requires ΔP = 0: momentum's conservation, from energy's and relativity's together. Huygens ran this argument in the 1650s, below. The same bend reaches Tier 7's contact points: in [A glancing hit whose impulses are no pair](preset:GLANCING_HIT_WITHOUT_THE_THIRD_LAW) a cue ball strikes an object ball half a ball off centre, and the two part at 60°. The pool player's 90° rule is the third law's fingerprint: momentum kept closes the triangle m v = m v₁ + m v₂, and energy kept makes it a right triangle.
+
+### The numbers
+
+[An astronaut throws her wrench](preset:ASTRONAUT_THROWS_A_WRENCH) shows the law put to use. Adrift 20 m from her station, a 100 kg astronaut throws a 2 kg wrench away with 100 N for 0.2 s. The wrench leaves at 10 m/s and she drifts home at 0.2 m/s: 2 × 10 − 100 × 0.2 = 0, the momentum before. She meets the station at 100.12 s, the event's window, 100.08 to 100.14 s, holding the calculator's 100.1 s. [Four pucks on an air table](preset:AIR_TABLE) collide four times in 2 s and keep their total momentum, (0.2, 0.25) kg m/s, through all of them, its range 1.3 × 10⁻¹⁰ kg m/s. [Gliders pushed apart from rest](preset:GLIDERS_PUSHED_APART) leave with equal and opposite momenta, their total zero.
+
+### Where it holds
+
+In an inertial frame. In a frame that accelerates at A every body feels the frame force −m A, an outside force on the whole system, and the momentum read there changes at −M A (Tier 2, A2.20). With forces that act at once. The engine's do (the spec's A5): a pair's two forces in one step (A2.15), gravitation between bodies at once (Tier 5). In nature an interaction crosses the distance at a finite speed, and while it travels the momentum is in the field between the bodies. Light carries momentum E/c: E. F. Nichols and G. F. Hull measured its pressure on a mirror in 1903, and the solar sail IKAROS was pushed by it in 2010. Two moving charges push each other with forces that are not equal and opposite, and the field carries the difference (Tier 11c). The bodies' momentum and the field's together are kept. At speeds far below c: the momentum of Tier 13b is γ m v, with γ = 1/√(1 − v²/c²), which is m v to 5 parts in 10⁹ at the Earth's orbital speed of 30 km/s.
+
+::: figure centre
+{{svg:tier4.centre_of_mass_falls}}
+The centre of mass falls as a stone, from a run of MUNCHHAUSEN in the Earth's real pull. The heights of the horse (500 kg) and the Baron (80 kg) against time, every 0.02 s, and the stone beside them, dashed. The heave, 6000 N for 0.2 s, shaded, sends the horse up and the Baron down. The rings are the pair's centre of mass, worked from the engine's places with their ranges: they lie on the stone's curve from 2.8 m at the start to 1.03531 m at 0.6 s.
+:::
+
+## 2. Impulse, and the centre of mass
+
+A force F acting from t₀ to t₁ gives the body it acts on an impulse, the force summed over the time, and that is the momentum the body gains:
+
+J = ∫ F dt = Δp.  {#eq:impulse}
+
+Summed over a system, the internal impulses cancel in pairs, and the centre of mass, X = Σ m_k x_k / M with M = Σ m_k, moves as one body of mass M acted on by the outside forces alone:
+
+M d²X/dt² = Σ F_external.  {#eq:centre-of-mass}
+
+### Why it must be so
+
+{{ref:eq:impulse}} is the second law, F = dp/dt for a body of fixed mass (A2.1), added up over the time the force acts. A constant force gives J = F Δt (A4.2). {{ref:eq:centre-of-mass}} is {{ref:eq:momentum-rate}} written for X: P = Σ m_k v_k = M dX/dt. A push between two bodies of a system can move each of them, and cannot move their centre of mass, since it gives the two equal and opposite impulses.
+
+### What breaks without it
+
+Baron Munchhausen, in R. E. Raspe's tale of 1785, sank into a swamp on his horse and pulled himself and the horse out by his own pigtail. [Baron Munchhausen heaves his horse up](preset:MUNCHHAUSEN) tries it in the Earth's real pull. The Baron, 80 kg, beneath his horse, 500 kg, heaves it up with 6000 N for 0.2 s while both fall; a 10 kg stone falls beside them, level with their centre of mass at 2.8 m. During the heave the horse accelerates upward at 6000/500 − 9.82 = 2.18 m/s², and the Baron downward at 6000/80 + 9.82 = 84.82 m/s². At 0.6 s the horse is at 2.43411 ± 0.0022 m, the Baron at −7.70719 ± 0.01 m, hurled into the swamp, and their centre of mass at (500 × 2.43411 − 80 × 7.70719)/580 = 1.03531 m, falling at 5.89213 m/s: the stone's place and speed to the last digit, {{ref:fig:centre}}. The tale needs a universe where internal forces do not come in pairs. Tier 2 builds it: in [Skaters push apart with the third law off](preset:SKATERS_WITHOUT_THE_THIRD_LAW) a push acts on one body alone, and the pair's centre of mass accelerates from rest to 0.67 m/s, the pair gaining 100 kg m/s from nothing.
+
+### The numbers
+
+[An impulse moves a sled](preset:SLED_PUSH): 200 N for 2 s gives a 20 kg sled 400 N s, and it goes on at 20 m/s. [A puck struck sideways](preset:PUCK_STRUCK_SIDEWAYS): 340 N for 5 ms gives 1.7 N s across the puck's motion; it turns through 45° and its forward motion is untouched. The same impulse can come from a large force briefly or a small one for longer. A 75 kg passenger stopped from 15 m/s receives 1125 N s whatever stops her: a dashboard in 5 ms pushes with 225 kN, an airbag that takes 0.1 s with 11.25 kN.
+
+### Where it holds
+
+For bodies of fixed mass (A2.1). A rocket's mass changes as it burns, and {{ref:eq:impulse}} then holds for the rocket and its exhaust together, which gives Tsiolkovsky's equation (Tier 13b counts mass and energy together). {{ref:eq:centre-of-mass}} holds for any system whose internal forces come in pairs, a rigid body included: Tier 6 moves a rigid body's centre of mass by it, and turns the body about it.
+
+## 3. Collisions: what momentum fixes, and what it leaves to energy
+
+Two bodies that touch while closing collide in an instant, the velocities changing along the line through their centres, the only direction two points have (A4.4, A4.5). Momentum along the line gives one equation for the two velocities after. A second must come from what the bodies are made of. Perfectly elastic bodies keep their kinetic energy (A4.6), and the components along the line after are
+
+u₁′ = ((m₁ − m₂) u₁ + 2 m₂ u₂)/(m₁ + m₂),  u₂′ = ((m₂ − m₁) u₂ + 2 m₁ u₁)/(m₁ + m₂).  {#eq:elastic}
+
+Bodies that stick share one velocity, v′ = (m₁ v₁ + m₂ v₂)/(m₁ + m₂), and lose the kinetic energy ½ μ |v₁ − v₂|², with μ = m₁ m₂/(m₁ + m₂) (A4.7).
+
+### Why it must be so
+
+Christiaan Huygens found the elastic rule in 1656 from two principles, in *De motu corporum ex percussione*, published after his death in 1703. Two equal bodies meeting head on with equal and opposite speeds leave with their speeds exchanged, by symmetry: nothing tells one from the other. And a collision seen from a boat moving steadily along the shore obeys the same rules as one seen from the shore, the relativity of Galileo's ship (Tier 2). Two equal balls meeting at u₁ and u₂ are seen from a boat moving at (u₁ + u₂)/2 as meeting at ±(u₁ − u₂)/2; there they exchange their speeds, and back on the shore they have exchanged their velocities. That is {{ref:eq:elastic}} for m₁ = m₂, and the stop shot of the opening: [The stop shot](preset:STOP_SHOT) collides at 0.2216 s and leaves the cue ball at (0 ± 1.5 × 10⁻¹⁵, 0) m/s and the object ball at (2 ± 1.5 × 10⁻¹⁵, 0) m/s. For unequal masses the same two principles, momentum and kinetic energy kept, give {{ref:eq:elastic}} in full (*The physics*, "The elastic collision, solved").
+
+Momentum and kinetic energy together decide even how many bodies move. [Two balls in, two balls out](preset:CRADLE_TWO_IN_TWO_OUT) lays Newton's cradle flat: two 0.1 kg balls at 1 m/s strike three at rest. They bring 0.2 kg m/s and 0.1 J. If n balls leave together at u, momentum asks n × 0.1 × u = 0.2 and their energy is then 0.2/n J, which is 0.1 J only for n = 2. In the run six collisions in 3 ms hand the two velocities down the row, and Balls 4 and 5 leave at 1 m/s, the other three at rest within 2 × 10⁻¹⁴ m/s, {{ref:fig:cradle}}. [A ping-pong ball on a basketball](preset:STACKED_BALL_DROP) shows what a heavy body does to a light one coming the other way: dropped 1 m together in the Earth's real pull, the basketball rebounds from the floor at 4.43 m/s into the ping-pong ball, still falling at 4.43 m/s, and {{ref:eq:elastic}} sends the light ball up at v (3M − m)/(M + m), almost three times the speed. The run reads 13.2181 ± 7.4 × 10⁻⁷ m/s, and the ping-pong ball tops out at 9.15583 ± 0.00088 m, nearly nine times the height it fell from. The positions carry 0.22 mm of Euler's declared error into the collision, and none of it reaches the speeds: the collision acts along the direction of the line of centres, straight up whatever its length (re-opening 4). At a step of 0.05 ms the speed moves by 0.0009 m/s, about g × 0.1 ms: forward Euler notices the contact at the end of a step, and the speeds at contact change with the step's length. The range holds the collision as the run found it.
+
+::: figure cradle
+{{svg:tier4.two_in_two_out}}
+Two balls in, two balls out, from a run of CRADLE_TWO_IN_TWO_OUT. Each ball's place along the row against time, every 2 ms. Balls 1 and 2 come in at 1 m/s; between 0.075 s and 0.0781 s six collisions between equal balls exchange velocities down the row; Balls 4 and 5 leave at 1 m/s and Balls 1 to 3 stay at rest.
+:::
+
+::: figure cradle-applet
+{{applet:tier4.balls_out}}
+How many balls may leave. Choose how many balls of 0.1 kg come in at 1 m/s. For each number n that might leave, momentum fixes their speed, and the kinetic energy they would carry is worked out with its range beside the energy that came in: only n equal to the number that came in keeps both.
+:::
+
+### What breaks without it
+
+The rule of collision was once Descartes's. In his *Principia Philosophiae* of 1644 he took the quantity of motion to be each body's size times its speed, added up without regard to direction, and gave seven rules that keep it. For two equal bodies, one at rest, his sixth rule sends the striker back with ¾ of its speed and the other off with ¼; for equal bodies head on at unequal speeds his third sends both the faster's way at the mean speed. Newton tested the question with pendulums of ten feet, in the Scholium after his Laws of Motion (1687), and found "always, without an error of 3 inches" in chords of at least 8 feet, that the two changes of motion were equal and opposite: an imbalance of 0, with a stated maximum of 1/32 of the motion, a standard uncertainty of 0.018 (A0.40). [Newton's pendulum collisions](preset:NEWTONS_PENDULUM_COLLISIONS) runs his three worked cases, equal balls with 9 and 0, 12 and −6, 14 and 5 parts of motion, the first two as balls of wool with his measured restitution of 5 to 9. They leave with 2 and 7, −2 and 8, 5 and 14 parts, the run's velocities (0.2 ± 0.0025, 0.7 ± 0.0025), (−0.2 ± 0.01, 0.8 ± 0.01) and (0.5 ± 0.011, 1.4 ± 0.011) m/s. Set beside the measurement, Newton's rule agrees in all three cases. Descartes's rules give imbalances of −1.5 and +1 in the first two, and disagree at 83.1σ and 55.4σ; in the third, both bodies moving one way, speed and velocity coincide and his rule agrees. {{ref:fig:rules}} sets the six predictions beside the measurement. Wallis, Wren and Huygens, answering the Royal Society's call of 1668 for the laws of collision, each gave rules that keep momentum with its direction.
+
+::: figure rules
+{{svg:tier4.newton_and_descartes}}
+Newton's pendulums against two rules of collision, from NEWTONS_PENDULUM_COLLISIONS's evidence. For each of Newton's three cases, the imbalance of the two changes of motion, (Δp_A + Δp_B)/p_A, by Newton's rule (equal and opposite changes) and by Descartes's (size times speed kept), beside Newton's measurement, 0 with a standard uncertainty of 0.018, its 3σ and 5σ bands shaded. Newton's rule agrees in all three; Descartes's disagrees at 83.1σ and 55.4σ where one ball comes back, and agrees where both move one way.
+:::
+
+::: figure rules-applet
+{{applet:tier4.collision_rules}}
+Newton's rule and Descartes's, case by case. Choose one of Newton's three cases and what the balls are made of. Newton's rule, equal and opposite changes with the chosen restitution, and Descartes's rules, size times speed kept, give the velocities after, worked out with their ranges; the momentum, the sum of sizes times speeds and the kinetic energy are set out before and after. Newton's keeps the momentum whatever the restitution; Descartes's keeps its own sum and breaks the momentum whenever a ball comes back.
+:::
+
+### Where it holds
+
+Real bodies are neither perfectly elastic nor sticking. Newton measured the share of the speed of approach his balls parted with: about 5 to 9 for balls of wool, and 15 to 16 for glass. That share, the coefficient of restitution, is Tier 7's; Tier 4 has its two ends, 1 and 0. A collision here is instant and acts along the line of centres between points (A4.5): a real contact lasts a fraction of a millisecond, and a glancing blow with friction at the contact sets the struck ball spinning, which Tier 4's points cannot do. A row of touching balls passes a blow on as a wave in the steel, at the speed of sound, and a real cradle's end balls drift a little from the ideal (Tier 9). Momentum is kept through all of it; what changes is how the kinetic energy is shared.
+
+### Newton's pendulums, in full
+
+The rules of collision reached the Royal Society from three men within weeks of one another: John Wallis on 26 November 1668, Christopher Wren on 17 December, and Christiaan Huygens early in 1669 ([*Philosophical Transactions* 3, 864–868](https://doi.org/10.1098/rstl.1668.0064) and [4, 925–928](https://doi.org/10.1098/rstl.1669.0010)). Wren's paper says his theory was "verified by many experiments, made by himself and that other excellent mathematician M. Rook before the said Society", with balls hung as pendulums. Newton repeated the test with more care, and the Scholium after the Laws of Motion tells it step by step (Motte's translation of 1729, pp. 32–36, read in the scan at <https://archive.org/details/bim_eighteenth-century_principia-english-th_newton-sir-isaac_1729_1>).
+
+The setup: two bodies A and B hung "by the parallel and equal strings", ten feet long, touching at the bottom of their swings. A body let go from a place on its arc reaches the bottom with a speed fixed by the arc. Newton measured each speed by the chord of the arc it fell or rose through, "for it is a proposition well known to Geometers, that the velocity of a pendulous body in the lowest point is as the chord of the arc which it has described in its descent". The proposition, in modern form: a bob on a string of length L let go at an angle θ from the vertical falls a height L (1 − cos θ) = 2 L sin²(θ/2), so by Tier 3's energy kept its speed at the bottom is
+
+v = √(2 g L (1 − cos θ)) = 2 √(g L) sin(θ/2) = c √(g/L),  {#eq:chord-speed}
+
+with c = 2 L sin(θ/2) the chord. Every speed is a length on the frame, read with a scale, and g and L cancel from every ratio of speeds.
+
+The procedure corrects for the air. Let A go from a place R with B taken away, and mark the place V it returns to after one full swing: RV is what the air took in two descents and two ascents. Newton takes ST, a quarter of RV, set in the middle of it, as the loss in one descent, and so lets A go from S and counts its speed at the bottom as the chord from T, the place it would have fallen from in a vacuum. The places the bodies rise to after the collision are corrected the same way. Each motion is then the body's weight times its corrected chord.
+
+The numbers as recorded: "Thus trying the thing with pendulums of ten feet, in unequal as well as equal bodies, and making the bodies to concur after a descent through large spaces, as of 8, 12, or 16 feet, I found always, without an errour of 3 inches, that when the bodies concurr'd together directly, equal changes toward the contrary parts were produced in their motions." He gives three cases in parts of motion: A with 9 strikes B at rest and goes on with 2, B taking 7; A with 12 meets B with 6 coming the other way, A recedes with 2 and B with 8, "a deduction of 14 parts of motion on each side"; A with 14 overtakes B with 5, and after the blow A goes on with 5 and B with 14. In each the sum of the motions, counted with their directions, is unchanged.
+
+The reduction. With L = 10 feet, 3.048 m, a chord of 8 feet, 2.438 m, gives by {{ref:eq:chord-speed}} a speed of 2.438 m × √(9.81 m/s² / 3.048 m) = 4.37 m/s at the bottom. An error of 3 inches, 0.0762 m, in such a chord is 0.137 m/s, 1/32 of the speed: that is the bound the COLLISIONS dataset reads, |Δp₁ + Δp₂|/|Δp₁| < 1/32, a stated maximum, σ = (1/32)/√3 = 0.018 (`docs/DATA.md`). Newton names the sources himself: letting the two pendulums go "so exactly together, that the bodies should impinge one upon the other in the lowermost place", marking the places they rose to, and "the unequal density of the parts of the pendulous bodies".
+
+He then answered the objection that the rule holds only for perfectly hard bodies. With balls of wool "made up tightly and strongly compress'd" he first measured how much they rebounded, then predicted other collisions from that figure, and "other experiments made afterwards did accordingly agree; the balls always receding one from the other with a relative velocity, which was to the relative velocity with which they met, as about 5 to 9. Balls of steel return'd with almost the same velocity: those of cork with a velocity something less: but in balls of glass the proportion was as about 15 to 16." That ratio is Tier 7's coefficient of restitution, and the experiment shows momentum kept whatever its value. In modern form: Δp_A = −Δp_B to within 1/32 for wool, steel, cork and glass, a test of the third law's equal and opposite impulses, and of the momentum they keep, {{ref:eq:momentum-rate}}.
+
+### Light carries momentum
+
+Tier 4's momentum, m v, belongs to bodies with a mass. E. F. Nichols and G. F. Hull ([*Physical Review* 17, 26–50, 1903](https://doi.org/10.1103/PhysRevSeriesI.17.26)) hung two small silvered glass vanes from a fine quartz fibre in a partial vacuum and shone a beam of light on one. The light pushed the vane and twisted the fibre by an amount they read with a mirror and a scale, and they measured the beam's energy with a blackened silver disc whose warming they timed. The authors found the push equal to the beam's power over the speed of light, the momentum Maxwell's theory gives light, within their experimental errors; M. Bell and S. E. Green ([*Proceedings of the Physical Society* 45, 320, 1933](https://doi.org/10.1088/0959-5309/45/2/315)) found errors in the 1903 calculations, which corrected leave the two about 10% apart; their own vanes in a high vacuum agreed to within +4 and −3 per cent. The paper's own figures are unread here (`docs/sources/TO_READ.md`). Light has no mass, so momentum outlives m v: Tier 11c counts the momentum of fields, and Tier 13b gives every body its momentum in the form γ m v.
+
+## 4. Where momentum runs out at this tier
+
+The trigger to leave is a glancing blow on a billiard table. A cue ball strikes an object ball off centre, and the cloth grips the ball at the contact: the struck ball leaves spinning. How fast it spins depends on how its mass is spread about its centre, and momentum alone cannot say. Each idealisation of the tier has its limit, and the tier that lifts it.
+
+- Bodies are points with a radius. The radius says only whether two bodies touch (A4.4). A shape, a moment of inertia and a spin are Tier 6's; contact between shapes is Tier 7's.
+- Collisions are elastic or sticking. Everything between, the coefficient of restitution Newton measured, is Tier 7's.
+- A collision is instant, between two bodies at once. Pairs in one step collide one after another, in a fixed order (A4.9); simultaneous contacts are Tier 7's, and a contact that takes time, a spring in the material, Tier 9's.
+- Forces act at once. Momentum carried by fields waits for Tier 11c; the momentum of light, E/c, for Tier 13b.
+- Speeds far below c. p = m v is the low-speed limit of Tier 13b's γ m v.
+
+The rest of these notes is reference: the scope, the mathematics, the physics worked in full, the simulation, the assumptions, the measured results, what was left out, the departures from the spec, the trigger to leave, the concepts and their code, and the literature.
+
+## Reference
+
+### Scope
+
+#### In
+
+A body's momentum, p = m v, a vector in kg m/s. The impulse of a constant force acting for a time, J = F Δt, which is the momentum it adds. The conservation of momentum in an isolated system. Two bodies with a radius that touch while closing collide in an instant: elastically, keeping momentum and kinetic energy, or sticking, keeping momentum and losing kinetic energy. Collisions in one, two and three axes, and one after another.
+
+Forbidden at this tier (spec, Tier 4). Rotation, angular momentum and torque: a collision changes only linear velocities. A body's shape: the radius is a placeholder that says only whether two bodies touch. Friction at the contact.
+
+#### Trigger to leave
+
+Two discs colliding off centre with the cloth gripping at the contact: the struck ball spins, and momentum alone cannot say how fast (`tests/test_tier4_spinning_disc.py`, see *The trigger to leave*).
+
+### The mathematics
+
+#### Momentum and the newton second
 
 A body's momentum is its mass times its velocity, p = m v (A4.1). It is a vector with the velocity's direction, and its unit is the kilogram metre per second, which is also the newton second: a newton is a kg m/s², so N s = kg m/s (`NEWTON_SECOND`). A 20 kg cart at 3 m/s carries (60, 0) kg m/s. The total momentum of several bodies is the vector sum of theirs.
 
-### Impulse
+#### Impulse
 
 A force F acting for a time Δt gives an impulse J = F Δt (A4.2). Newton's second law, F = m a = m Δv/Δt for a constant force, says that the impulse is the change of momentum: J = m Δv = Δp. A sled of 20 kg pushed with 200 N for 2 s receives 400 N s and goes on at 20 m/s ([An impulse moves a sled](preset:SLED_PUSH)). A puck struck sideways with 340 N for 5 ms receives 1.7 N s sideways and changes direction by 45°, its forward motion untouched ([A puck struck sideways](preset:PUCK_STRUCK_SIDEWAYS)).
 
-### When two bodies collide
+#### When two bodies collide
 
-Two bodies with radii r₁ and r₂ **touch** when the distance between their centres is no more than r₁ + r₂ (A4.4). The engine compares squares, |x₁ − x₂|² ≤ (r₁ + r₂)², and needs no square root. They are **closing** when the distance between them is shrinking: (v₁ − v₂) · (x₁ − x₂) < 0 (A4.5). Bodies that touch while parting do not collide, so two gliders pushed apart from touching leave freely ([Gliders pushed apart from rest](preset:GLIDERS_PUSHED_APART)).
+Two bodies with radii r₁ and r₂ touch when the distance between their centres is no more than r₁ + r₂ (A4.4). The engine compares squares, |x₁ − x₂|² ≤ (r₁ + r₂)², and needs no square root. They are closing when the distance between them is shrinking: (v₁ − v₂) · (x₁ − x₂) < 0 (A4.5). Bodies that touch while parting do not collide, so two gliders pushed apart from touching leave freely ([Gliders pushed apart from rest](preset:GLIDERS_PUSHED_APART)).
 
 Two points can push on each other only along the line through them. So a collision changes each velocity only along the unit vector n = (x₂ − x₁)/|x₂ − x₁|, and the components across it are untouched (A4.5).
 
-### The elastic collision
+#### The elastic collision
 
 In an elastic collision both the momentum and the kinetic energy are kept (A4.6). Along n the collision is one-dimensional. Write u₁ and u₂ for the two velocities' components along n. Keeping m₁u₁ + m₂u₂ and ½m₁u₁² + ½m₂u₂² gives two equations in the two components after the collision. Besides the trivial solution, nothing happening, they have one other:
 
 u₁' = ((m₁ − m₂)u₁ + 2m₂u₂)/(m₁ + m₂),  u₂' = ((m₂ − m₁)u₂ + 2m₁u₁)/(m₁ + m₂).
 
-The engine writes it as one vector formula, v₁' = v₁ − (2m₂/(m₁ + m₂)) ((v₁ − v₂) · d / d · d) d with d = x₁ − x₂, and its mirror for the second body, so that no square root and no unit vector enter (`collisions.elastic`). Three cases follow:
+The engine writes it as one vector formula, v₁' = v₁ − (2m₂/(m₁ + m₂)) ((v₁ − v₂) · n) n, and its mirror v₂' = v₂ + (2m₁/(m₁ + m₂)) ((v₁ − v₂) · n) n for the second body, with n = d/|d| and d = x₁ − x₂ made once, with its range (`collisions.line_of_centres`, `collisions.elastic`; re-opening 4). Three cases follow:
 
-- **Equal masses exchange their velocity components along the line.** Head on, the striker stops and the struck body takes its velocity ([The stop shot](preset:STOP_SHOT), [Equal gliders exchange velocities](preset:GLIDERS_EXCHANGE), [Momentum handed down a row](preset:ROW_OF_BALLS)).
-- **A heavy striker goes on; a light one comes back.** A 6 kg ball at 5 m/s leaves a 1.5 kg pin at 8 m/s and goes on at 3 m/s ([A bowling ball and a pin](preset:BOWLING)). A 0.06 kg tennis ball at 10 m/s comes back from a 0.54 kg basketball at 8 m/s ([A tennis ball bounces off a basketball](preset:TENNIS_AND_BASKETBALL)).
-- **Equal masses meeting off centre, one at rest, leave at right angles.** With p₁ = p₁' + p₂' and |p₁|² = |p₁'|² + |p₂'|² for equal masses, the cross term 2 p₁' · p₂' must vanish ([A cut shot](preset:CUT_SHOT), and in three axes [A collision in space](preset:COLLISION_IN_SPACE)). With unequal masses the angle is less than a right angle when the striker is heavier ([Glancing pucks of unequal mass](preset:GLANCING_PUCKS)).
+- Equal masses exchange their velocity components along the line. Head on, the striker stops and the struck body takes its velocity ([The stop shot](preset:STOP_SHOT), [Equal gliders exchange velocities](preset:GLIDERS_EXCHANGE), [Momentum handed down a row](preset:ROW_OF_BALLS)).
+- A heavy striker goes on; a light one comes back. A 6 kg ball at 5 m/s leaves a 1.5 kg pin at 8 m/s and goes on at 3 m/s ([A bowling ball and a pin](preset:BOWLING)). A 0.06 kg tennis ball at 10 m/s comes back from a 0.54 kg basketball at 8 m/s ([A tennis ball bounces off a basketball](preset:TENNIS_AND_BASKETBALL)).
+- Equal masses meeting off centre, one at rest, leave at right angles. With p₁ = p₁' + p₂' and |p₁|² = |p₁'|² + |p₂'|² for equal masses, the cross term 2 p₁' · p₂' must vanish ([A cut shot](preset:CUT_SHOT), and in three axes [A collision in space](preset:COLLISION_IN_SPACE)). With unequal masses the angle is less than a right angle when the striker is heavier ([Glancing pucks of unequal mass](preset:GLANCING_PUCKS)).
 
-### The sticking collision
+#### The sticking collision
 
 Bodies that stick share one velocity, which momentum fixes: v' = (m₁v₁ + m₂v₂)/(m₁ + m₂) (A4.7). The kinetic energy lost is ½ μ |v₁ − v₂|², with μ = m₁m₂/(m₁ + m₂), the reduced mass: it depends only on the speed of closing. 2 kg at 3 m/s sticking to 1 kg at rest go on at 2 m/s, and 9 J of kinetic energy becomes 6 J ([Gliders that stick](preset:GLIDERS_STICK)). A runner and a tackler with equal and opposite momenta stop dead, all 1050 J lost ([A head-on tackle](preset:TACKLE)). Momentum is a vector, so a crash at a crossroads slides off at the angle the two momenta set ([A crash at a crossroads](preset:CROSSROADS)).
 
 Every formula is the engine's arithmetic on quantities with ranges, so every velocity after a collision carries its range, and every check of what was kept is an agreement of ranges.
 
-## The physics
+### The physics
 
-**Momentum is conserved in an isolated system.** Every force between two bodies comes as an equal and opposite pair (Tier 2's third law), so it changes their two momenta by equal and opposite amounts in every instant, and their sum not at all (A4.3). A collision is such a pair of forces, brief and strong, so it only moves momentum between the two bodies. Four pucks on an air table collide four times and keep their total momentum, (0.2, 0.25) kg m/s, through all of them ([Four pucks on an air table](preset:AIR_TABLE)).
+#### What the tier adds
 
-**A force from outside changes the total by its impulse.** Two balls thrown at each other on the Earth keep their momentum in the collision, and the Earth's pull takes 7.856 N s of upward momentum from the pair every second, before and after ([Balls thrown at each other](preset:THROWN_AT_EACH_OTHER)).
+##### Momentum is conserved in an isolated system
 
-**Kinetic energy is kept only in an elastic collision.** Momentum alone fixes the outcome of a sticking collision and leaves an elastic one with a free choice, which the kinetic energy then fixes. Real collisions lie between the two, and the share they keep (the coefficient of restitution) is Tier 7's. Tier 3's energy diagnostic sees the loss in a sticking collision: the kinetic energy before and after do not overlap.
+Every force between two bodies comes as an equal and opposite pair (Tier 2's third law), so it changes their two momenta by equal and opposite amounts in every instant, and their sum not at all (A4.3). A collision is such a pair of forces, brief and strong, so it only moves momentum between the two bodies. Four pucks on an air table collide four times and keep their total momentum, (0.2, 0.25) kg m/s, through all of them ([Four pucks on an air table](preset:AIR_TABLE)).
 
-**The centre of mass moves steadily.** The total momentum over the total mass is the velocity of the centre of mass. In an isolated system it never changes: seen from a frame moving with it, two equal gliders approach at ±2 m/s and leave at ∓2 m/s, each bouncing straight back.
+##### A force from outside changes the total by its impulse
 
-**A universe where collisions break momentum.** Momentum is kept because the two pushes of a collision are a pair, equal and opposite. Bend that, and the sum moves: in [Collisions that break momentum](preset:MOMENTUM_FROM_NOWHERE) the cue ball takes back half the impulse it gives, and the pair gains 0.227 kg m/s at each collision. Its energy gain is no longer one number either: 0.302 J seen from the table and −0.151 J seen riding with the cue ball. In our universe the kinetic energy a collision gains or loses is the same in every frame moving steadily, because momentum is kept; here it differs from frame to frame.
+Two balls thrown at each other on the Earth keep their momentum in the collision, and the Earth's pull takes 7.856 N s of upward momentum from the pair every second, before and after ([Balls thrown at each other](preset:THROWN_AT_EACH_OTHER)).
 
-## The simulation
+##### Kinetic energy is kept only in an elastic collision
 
-**Bodies with a radius.** A body with a mass may be given a radius, a length, chosen before a run (A4.8): in code `add_body(..., radius=)` or `set_radius`, in the sandbox the Inspector's **Radius** field, blank for a point. The views draw it at its true size.
+Momentum alone fixes the outcome of a sticking collision and leaves an elastic one with a free choice, which the kinetic energy then fixes. Real collisions lie between the two, and the share they keep (the coefficient of restitution) is Tier 7's. Tier 3's energy diagnostic sees the loss in a sticking collision: the kinetic energy before and after do not overlap.
 
-**How bodies collide** is the scene's choice before a run (A4.8): `set_collisions(None)`, they pass through each other as at the tiers before (A4.12); `"elastic"`; or `"stick"`. In the sandbox it is the scene toolbar's *Bodies pass through*, *Collide elastically* or *Collide and stick*.
+##### The centre of mass moves steadily
 
-**After each step** the scene checks every pair of bodies with a radius. A pair that touches while closing collides there and then by the closed form, pair after pair (A4.9). The true moment of first contact lies within the step: in the stop shot, stepped every 0.1 ms, the balls first touch at 0.2215 s and the scene finds them touching at 0.2216 s, 0.2 mm nearer than at first touch. Where the line of centres matters, that lag turns it slightly: in the glancing pucks, stepped every 10 µs, the light puck leaves at (4.7978, 3.6006) m/s against the first-touch answer of (4.8, 3.6). The step sizes of the presets are chosen so the lag is a fraction of a millimetre. Each body's calculator starts a new stretch from its new velocity, and every later step is checked against it as before.
+The total momentum over the total mass is the velocity of the centre of mass. In an isolated system it never changes: seen from a frame moving with it, two equal gliders approach at ±2 m/s and leave at ∓2 m/s, each bouncing straight back.
 
-**Every collision is checked and logged** (A4.10): when, which two bodies, how, both velocities before and after, the pair's momentum and kinetic energy before and after, and whether each was kept. Momentum must be kept, and kinetic energy too in an elastic collision, or the step fails. The velocity a collision sets is set in an instant, as by an edit by hand, so a watch starts over from it and the work account starts over too (A4.11).
+#### Momentum from the third law, for any number of bodies
 
-**The readings** (`simulation/readings.py`): `collision_rows(scene)`, the log as plain data; each body's `momentum` in the snapshot; `system(scene)`, the bodies with a mass as one system, their total momentum and energy beside their start and whether each is kept.
+For bodies k = 1, …, n of fixed masses, write the net force on body k as its external force plus the pushes of the others, F_k = F_k^ext + Σ_{j≠k} F_{jk}, where F_{jk} is the push of j on k. Summing the second laws m_k dv_k/dt = F_k over k gives dP/dt = Σ_k F_k^ext + Σ_k Σ_{j≠k} F_{jk}. The double sum holds each unordered pair {j, k} twice, as F_{jk} + F_{kj}, which is zero by the third law (A2.18). So dP/dt = Σ_k F_k^ext, {{ref:eq:momentum-rate}}. Integrating over a collision, which lasts too short a time for any external force of finite size to give an impulse, the momentum just before equals the momentum just after.
 
-**The sandbox** gains the toolbar's collision choice, the Inspector's **Radius** and **Momentum**, a momentum column in the Readings, the system's line beneath the clock, and the **Collisions** tab, which lists every collision with its verdicts. Help > About Tier 4 says how to use them.
+#### Momentum from the sameness of space
 
-**The presets** (`simulation/presets/tier4.py`), each built by the Scene's public calls alone, each with an explainer whose code builds the very same scene:
+Let U(x₁, …, x_n) be the potential energy of every force among the bodies, so that F_k = −∇_k U. If the laws are the same everywhere, moving every body by one displacement a leaves U unchanged: U(x₁ + a, …, x_n + a) = U(x₁, …, x_n) for all a. Differentiating with respect to a at a = 0 by the chain rule gives Σ_k ∇_k U = 0, so Σ_k F_k = 0 and dP/dt = 0. For two bodies U depends on x₁ − x₂ alone, so ∇₁U = −∇₂U: the third law follows. A field fixed in space, the planet's pull from a centre that is no body, depends on the bodies' places themselves, and moving them changes it; the bodies' momentum is then not kept (THE_EARTH_RECOILS, Try). This is the spatial half of Noether's theorem (Noether, 1918); the temporal half, energy, is Tier 3's.
+
+#### The centre of mass
+
+With X = Σ m_k x_k / M, dX/dt = Σ m_k v_k / M = P/M, and {{ref:eq:momentum-rate}} gives M d²X/dt² = Σ F_external, {{ref:eq:centre-of-mass}}. In MUNCHHAUSEN the only external forces are the weights, m_k g(x_k), and with g the same at both bodies to a part in 10⁶ the centre falls as one body does, at g. The place is 2.8 m at the start, (500 × 3 + 80 × 1.55)/580, and the stone's.
+
+#### The elastic collision, solved
+
+Along the line of centres write u₁, u₂ before and u₁′, u₂′ after. Momentum: m₁ (u₁ − u₁′) = m₂ (u₂′ − u₂). Kinetic energy: m₁ (u₁² − u₁′²) = m₂ (u₂′² − u₂²), which factors as m₁ (u₁ − u₁′)(u₁ + u₁′) = m₂ (u₂′ − u₂)(u₂′ + u₂). Dividing the second by the first, where a collision happens and so u₁ ≠ u₁′, gives u₁ + u₁′ = u₂ + u₂′, that is u₂′ − u₁′ = −(u₂ − u₁): the bodies part at the speed they met. With the momentum equation this gives {{ref:eq:elastic}}. The engine writes it as one vector formula, v₁′ = v₁ − (2 m₂/(m₁ + m₂)) ((v₁ − v₂) · n) n with n = d/|d| and d = x₁ − x₂, and its mirror for the second body: (v₁ − v₂) · n is u₁ − u₂, and 2 m₂ (u₁ − u₂)/(m₁ + m₂) is u₁ − u₁′ by {{ref:eq:elastic}} (`collisions.elastic`).
+
+#### Two balls stacked
+
+With M = 0.6 kg moving up at v and m = 0.0027 kg moving down at v, {{ref:eq:elastic}} gives the light ball u′ = ((m − M)(−v) + 2 M v)/(M + m) = v (3M − m)/(M + m) = 2.98208 v and the heavy one v (M − 3m)/(M + m) = 0.98208 v. As m/M → 0 the factor tends to 3: in the heavy ball's frame the light one arrives at 2v and leaves at 2v, and the heavy ball moves at v. The light ball climbs u′²/2g, 2.98208² = 8.89 times as high as it fell. With the speeds the run reached, 4.43187 m/s up and 4.43383 m/s down, the formula gives 13.2181 m/s.
+
+#### Descartes's rules, computed
+
+Descartes's rules for two equal bodies B and C (*Principia Philosophiae*, Part II): rule 1, equal speeds head on, both rebound; rule 3, unequal speeds head on, both go the faster's way, the faster handing on half the difference, so both move at the mean speed; rule 6, C at rest, B rebounds with ¾ of its speed and C leaves with ¼; rule 7, C ahead and slower, B hands on enough for both to move at the mean. Each keeps the sum of sizes times speeds. With equal masses and the striker's momentum p, Newton's first case, B at rest, gives under rule 6 the changes −¾p − p = −1.75 p and +0.25 p: an imbalance of −1.5. The second, 12 against 6 parts, gives under rule 3 both at 9 parts the striker's way: changes −3 and +15, an imbalance of +12/12 = 1. The third, 14 overtaking 5, gives under rule 7 both at 9.5: changes −4.5 and +4.5, an imbalance of 0. Against Newton's 0 ± 0.018 these lie (1.5 − 0)/0.018042 = 83.1σ, 55.4σ and 0σ away (A0.40, `simulation.data.compare`).
+
+#### The ball and the Earth
+
+The ball and the Earth pull each other with G M m/r² along the line between them, equal and opposite (A2.18). With G = 6.67430 × 10⁻¹¹ m³ kg⁻¹ s⁻² (CODATA 2018), M = 5.9722 × 10²⁴ kg and r = 6 371 018.8 m at the start, the ball's acceleration is 9.82024 m/s² and the Earth's m/M of it, 1.644 × 10⁻²⁴ m/s². The ball falls 10 m in √(20/9.82024) = 1.42710 s; the Earth rises by 10 m × m/M = 1.67 × 10⁻²⁴ m in the same time, its centre of mass and the ball's together staying put.
+
+##### A collision with a negative mass
+
+Bend A2.2 so that a mass may be negative, and the elastic formulas still follow from momentum and energy, with the total mass m₁ + m₂ in their denominator. In [A negative mass strikes a positive one](preset:NEGATIVE_MASS_COLLISION) a −1 kg body at 1 m/s strikes 2 kg at rest; both move off along −x, at 3 m/s and 2 m/s, the momentum −1 kg m/s and the energy −0.5 J kept, and the contact's impulse pulls the two together. Masses that sum to zero have no outcome: the momentum gives v₁ − v₂ = u₁ − u₂ and the energy v₁ − v₂ = −(u₁ − u₂), and the closed form refuses the pair (A2.2).
+
+### The simulation
+
+#### Bodies with a radius
+
+A body with a mass may be given a radius, a length, chosen before a run (A4.8): in code `add_body(..., radius=)` or `set_radius`, in the sandbox the Inspector's Radius field, blank for a point. The views draw it at its true size.
+
+How bodies collide is the scene's choice before a run (A4.8): `set_collisions(None)`, they pass through each other as at the tiers before (A4.12); `"elastic"`; or `"stick"`. In the sandbox it is the scene toolbar's *Bodies pass through*, *Collide elastically* or *Collide and stick*.
+
+After each step the scene checks every pair of bodies with a radius. A pair that touches while closing collides there and then by the closed form, pair after pair (A4.9). The true moment of first contact lies within the step: in the stop shot, stepped every 0.1 ms, the balls first touch at 0.2215 s and the scene finds them touching at 0.2216 s, 0.2 mm nearer than at first touch. Where the line of centres matters, that lag turns it slightly: in the glancing pucks, stepped every 10 µs, the light puck leaves at (4.7978, 3.6006) m/s against the first-touch answer of (4.8, 3.6). The step sizes of the presets are chosen so the lag is a fraction of a millimetre. Each body's calculator starts a new stretch from its new velocity, and every later step is checked against it as before.
+
+Every collision is checked and logged (A4.10): when, which two bodies, how, both velocities before and after, the pair's momentum and kinetic energy before and after, and whether each was kept. Momentum must be kept, and kinetic energy too in an elastic collision, or the step fails. The velocity a collision sets is set in an instant, as by an edit by hand, so a watch starts over from it and the work account starts over too (A4.11).
+
+The readings (`simulation/readings.py`): `collision_rows(scene)`, the log as plain data; each body's `momentum` in the snapshot; `system(scene)`, the bodies with a mass as one system, their total momentum and energy beside their start and whether each is kept.
+
+The sandbox gains the toolbar's collision choice, the Inspector's Radius and Momentum, a momentum column in the Readings, the system's line beneath the clock, and the Collisions tab, which lists every collision with its verdicts. Help > About Tier 4 says how to use them.
+
+The presets (`simulation/presets/tier4.py`), each built by the Scene's public calls alone, each with an explainer whose code builds the very same scene:
 
 1. [The stop shot](preset:STOP_SHOT): the spec's first scenario, equal masses exchanging velocities
 2. [Balls that pass through](preset:PASSING_THROUGH): the stop shot with collisions off
@@ -93,73 +282,107 @@ Every formula is the engine's arithmetic on quantities with ranges, so every vel
 17. [Gliders pushed apart from rest](preset:GLIDERS_PUSHED_APART)
 18. [Balls thrown at each other](preset:THROWN_AT_EACH_OTHER)
 
-### Every scenario, and the preset that shows it
+The thought experiments (`simulation/presets/tier4_thought.py`), each a law tested, bent or set against a measurement:
+
+19. [The Earth rises to meet a falling ball](preset:THE_EARTH_RECOILS): momentum kept by a pair, the Earth a body of the scene
+20. [Two balls in, two balls out](preset:CRADLE_TWO_IN_TWO_OUT): Newton's cradle laid flat, momentum and energy deciding how many leave
+21. [A ping-pong ball on a basketball](preset:STACKED_BALL_DROP): a light ball struck by a heavy one leaves at nearly three times the speed
+22. [An astronaut throws her wrench](preset:ASTRONAUT_THROWS_A_WRENCH): momentum bought by throwing some away
+23. [Baron Munchhausen heaves his horse up](preset:MUNCHHAUSEN): no internal push moves the centre of mass
+24. [Newton's pendulum collisions](preset:NEWTONS_PENDULUM_COLLISIONS): the Principia's three cases, Newton's rule and Descartes's beside Newton's measurement
+
+The alternate universe (`simulation/presets/universes.py`, `docs/UNIVERSES.md`):
+
+25. [Collisions that break momentum](preset:MOMENTUM_FROM_NOWHERE): A4.3 bent, the cue ball taking back half the impulse it gives
+
+#### Every scenario, and the preset that shows it
 
 | Scenario | Where it comes from | Preset |
 |---|---|---|
-| Equal masses head on, one at rest: velocities exchanged | the spec's first Tier 4 scenario; A4.6 | `STOP_SHOT` |
-| Bodies with a radius that do not collide | A4.12 | `PASSING_THROUGH` |
-| Equal masses, both moving, exchange velocities | A4.6 | `GLIDERS_EXCHANGE` |
-| A heavy body strikes a light one at rest | A4.6 | `BOWLING` |
-| A light body strikes a heavy one and comes back | A4.6 | `TENNIS_AND_BASKETBALL` |
-| Bodies that stick; kinetic energy lost and seen to be lost | the spec's second; A4.7 | `GLIDERS_STICK` |
-| Both moving the same way, sticking | A4.7 | `REAR_END` |
-| Zero total momentum: everything lost | A4.7 | `TACKLE` |
-| Momentum kept as a vector in a sticking collision | A4.3, A4.7 | `CROSSROADS` |
-| Equal masses off centre leave at right angles | the spec's third; A4.5, A4.6 | `CUT_SHOT`, `COLLISION_IN_SPACE` |
-| Unequal masses off centre | A4.5 | `GLANCING_PUCKS` |
-| A collision in three axes | A4.5 | `COLLISION_IN_SPACE` |
-| Collisions one after another | A4.9 | `ROW_OF_BALLS`, `AIR_TABLE` |
-| The total momentum of several bodies kept through several collisions | A4.3 | `AIR_TABLE` |
-| A force's impulse is the change of momentum | A4.2 | `SLED_PUSH`, `PUCK_STRUCK_SIDEWAYS` |
-| An internal push keeps the total momentum zero | A4.3 | `GLIDERS_PUSHED_APART` |
-| Touching bodies that are parting do not collide | A4.5 | `GLIDERS_PUSHED_APART` |
-| A collision in a field: kept in the collision, changed by the field between | A4.2, A4.3 | `THROWN_AT_EACH_OTHER` |
+| Equal masses head on, one at rest: velocities exchanged | the spec's first Tier 4 scenario; A4.6 | [The stop shot](preset:STOP_SHOT) |
+| Bodies with a radius that do not collide | A4.12 | [Balls that pass through](preset:PASSING_THROUGH) |
+| Equal masses, both moving, exchange velocities | A4.6 | [Equal gliders exchange velocities](preset:GLIDERS_EXCHANGE) |
+| A heavy body strikes a light one at rest | A4.6 | [A bowling ball and a pin](preset:BOWLING) |
+| A light body strikes a heavy one and comes back | A4.6 | [A tennis ball bounces off a basketball](preset:TENNIS_AND_BASKETBALL) |
+| Bodies that stick; kinetic energy lost and seen to be lost | the spec's second; A4.7 | [Gliders that stick](preset:GLIDERS_STICK) |
+| Both moving the same way, sticking | A4.7 | [A rear-end collision](preset:REAR_END) |
+| Zero total momentum: everything lost | A4.7 | [A head-on tackle](preset:TACKLE) |
+| Momentum kept as a vector in a sticking collision | A4.3, A4.7 | [A crash at a crossroads](preset:CROSSROADS) |
+| Equal masses off centre leave at right angles | the spec's third; A4.5, A4.6 | [A cut shot](preset:CUT_SHOT), [A collision in space](preset:COLLISION_IN_SPACE) |
+| Unequal masses off centre | A4.5 | [Glancing pucks of unequal mass](preset:GLANCING_PUCKS) |
+| A collision in three axes | A4.5 | [A collision in space](preset:COLLISION_IN_SPACE) |
+| Collisions one after another | A4.9 | [Momentum handed down a row](preset:ROW_OF_BALLS), [Four pucks on an air table](preset:AIR_TABLE) |
+| The total momentum of several bodies kept through several collisions | A4.3 | [Four pucks on an air table](preset:AIR_TABLE) |
+| A force's impulse is the change of momentum | A4.2 | [An impulse moves a sled](preset:SLED_PUSH), [A puck struck sideways](preset:PUCK_STRUCK_SIDEWAYS) |
+| An internal push keeps the total momentum zero | A4.3 | [Gliders pushed apart from rest](preset:GLIDERS_PUSHED_APART) |
+| Touching bodies that are parting do not collide | A4.5 | [Gliders pushed apart from rest](preset:GLIDERS_PUSHED_APART) |
+| A collision in a field: kept in the collision, changed by the field between | A4.2, A4.3 | [Balls thrown at each other](preset:THROWN_AT_EACH_OTHER) |
+| A falling ball and the Earth as one isolated system; the same fall in a fixed pull keeps no momentum | Noether (1918); A2.18, A4.3 | [The Earth rises to meet a falling ball](preset:THE_EARTH_RECOILS) |
+| Momentum and kinetic energy together fix how many balls leave a row | A4.6, A4.9 | [Two balls in, two balls out](preset:CRADLE_TWO_IN_TWO_OUT) |
+| A light body struck head on by a heavy one, in the Earth's real pull | A4.6; Harter (1971) | [A ping-pong ball on a basketball](preset:STACKED_BALL_DROP) |
+| Momentum gained by throwing mass away, from rest | A2.15, A4.2, A4.3 | [An astronaut throws her wrench](preset:ASTRONAUT_THROWS_A_WRENCH) |
+| An internal push moves the bodies and leaves the centre of mass falling as a stone | A2.18; Raspe (1785) | [Baron Munchhausen heaves his horse up](preset:MUNCHHAUSEN) |
+| Collisions whose impulses are no pair: momentum made at each collision, and an energy budget that depends on the frame | A4.3 bent; A0.43; Huygens | [Collisions that break momentum](preset:MOMENTUM_FROM_NOWHERE) |
+| A −1 kg body strikes a 2 kg body at rest, elastically: both leave along −x, at 3 and 2 m/s, momentum −1 kg m/s and kinetic energy −0.5 J kept | A2.2 bent; Bondi (1957) | [A negative mass strikes a positive one](preset:NEGATIVE_MASS_COLLISION) |
+| Two rules of collision against a measurement: Newton's and Descartes's | Principia, Scholium; Descartes (1644); A0.40 | [Newton's pendulum collisions](preset:NEWTONS_PENDULUM_COLLISIONS) |
+| The 1668 rules of Huygens and Wren: equal bodies exchange, on the shore and on a boat; speeds inverse to the bodies rebound reversed; a body at rest three times the striker's mass is moved, against Descartes; momentum and vis viva Σ m v² kept, Descartes's Σ m \|v\| changed | the history: the Royal Society's papers of 1668 and 1669 | [Huygens and Wren's hard bodies](preset:HUYGENS_AND_WREN) |
+| A 30 g ball at 500 m/s sticks in a 20 kg block: V = m v / (m + M) = 0.748877 m/s, 99.85% of the energy lost, the swing's chord on 2 m giving v back through momentum alone | the history: Robins's New Principles of Gunnery (1742) | [Robins's ballistic pendulum](preset:ROBINS_PENDULUM) |
 
-## Assumptions
+### Assumptions
 
 Every assumption is stated in code, with the code that enforces it, which cites it back by id, and the tests that check it. The registries in `engine/tier4_momentum/assumptions.py` and `simulation/assumptions.py` (`TIER4_ASSUMPTIONS`) are authoritative. The assumptions of Tiers 0 to 3 all still hold.
 
 | Id | Title | Statement | Enforced by |
 |---|---|---|---|
-| **A4.1** | Momentum is mass times velocity | A body's momentum is m v, a vector in N s = kg m/s; it is read from the body after a step, and nothing in a step uses it. | `tier4_momentum.momentum.of`, `tier4_momentum.units` |
-| **A4.2** | An impulse is the change of momentum | A constant force acting for a time gives an impulse F dt, and that is the momentum it adds to the body. | `tier4_momentum.momentum.impulse` |
-| **A4.3** | An isolated system keeps its momentum | With no force from outside, the total momentum of the bodies never changes: a collision, and every pair of equal and opposite forces, only moves momentum between them. | `tier4_momentum.momentum.total_momentum`, `tier4_momentum.collisions.elastic`, `tier4_momentum.collisions.stuck` |
-| **A4.4** | A radius says only whether two bodies touch | A body is still a point; its radius is a placeholder for a size, used only to say that two bodies touch when their centres are no farther apart than the sum of their radii, decided on the values the steps reached, as an event is noticed. | `tier4_momentum.collisions.touching` |
-| **A4.5** | A collision is instant, along the line of centres | Two bodies that touch while closing collide in an instant, the velocities changing along the line through their centres, the only direction two points have; touching bodies that are parting do not collide, and nothing spins. | `tier4_momentum.collisions.closing`, `tier4_momentum.collisions.elastic` |
-| **A4.6** | An elastic collision keeps kinetic energy | In an elastic collision both the momentum and the kinetic energy of the two bodies are kept: equal masses meeting head on exchange velocities, and meeting off centre leave at right angles. | `tier4_momentum.collisions.elastic` |
-| **A4.7** | Bodies that stick lose kinetic energy | Bodies that stick together share one velocity, the total momentum over the total mass; momentum is kept and kinetic energy is lost, as Tier 3's diagnostic shows. | `tier4_momentum.collisions.stuck` |
-| **A4.8** | Radii and collisions are chosen before a run | A body with a mass may have a radius, a length; the scene's bodies pass through each other, collide elastically or stick, as chosen; both are chosen before a run. | `simulation.scene.Scene.set_collisions`, `simulation.scene.Scene.set_radius`, `simulation.scene.Scene.add_body` |
-| **A4.9** | Contacts are resolved at the end of a step | After each step every pair of bodies with a radius that touch while closing collides there and then, pair after pair, by Tier 4's closed form; the true moment of contact lies within that step. The calculator starts a new stretch for each body from its new velocity, and every step is still checked against it. | `simulation.scene.Scene._collide`, `simulation.scene.Scene._begin_phase` |
-| **A4.10** | Every contact is checked | Each contact is logged with its bodies' velocities, total momentum and total kinetic energy before and after; the momentum must be kept, and the kinetic energy too if the collision is elastic, or the step fails. | `simulation.scene.Scene._collide`, `simulation.scene.Collision`, `simulation.readings.collision_rows` |
-| **A4.11** | A collision's velocity is no motion for a watch | The velocity a collision sets is set in an instant: a watch starts over from it, as from an edit by hand, and the work account starts over too. | `simulation.scene.Scene._collide`, `simulation.readings.work_done` |
-| **A4.12** | A scene that does not collide lets bodies pass | Unless the scene collides its bodies, they pass through each other as at the tiers before, whatever their radii. | `simulation.scene.Scene.set_collisions`, `simulation.scene.Scene._collide` |
+| A4.1 | Momentum is mass times velocity | A body's momentum is m v, a vector in N s = kg m/s; it is read from the body after a step, and nothing in a step uses it. | `tier4_momentum.momentum.of`, `tier4_momentum.units` |
+| A4.2 | An impulse is the change of momentum | A constant force acting for a time gives an impulse F dt, and that is the momentum it adds to the body. | `tier4_momentum.momentum.impulse` |
+| A4.3 | An isolated system keeps its momentum | With no force from outside, the total momentum of the bodies never changes: a collision, and every pair of equal and opposite forces, only moves momentum between them. A collision's reaction, the impulse the first body takes as a multiple of the one it gives, is 1; a scene's universe may bend it to a plain number within 0 and 2 (A0.43), and momentum then changes at each collision, and at each contact point between two moving shapes, where Tier 7's solver gives body a λ times the impulse it gives b. A static body takes no impulse, so its contacts keep λ = 1. Tier 8's friction and joints solve their rows as pairs and refuse a bent λ. | `tier4_momentum.momentum.total_momentum`, `tier4_momentum.collisions.elastic`, `tier4_momentum.collisions.stuck`, `tier4_momentum.collisions.checked_reaction`, `tier7_collision.solver.apply_impulse`, `tier7_collision.impulse.inverse_effective_mass`, `tier7_collision.declared.row`, `tier7_collision.declared.reaction_spread`, `simulation.contacts._checked`, `simulation.scene.Scene._refuse_bent_reaction` |
+| A4.4 | A radius says only whether two bodies touch | A body is still a point; its radius is a placeholder for a size, used only to say that two bodies touch when their centres are no farther apart than the sum of their radii, decided on the values the steps reached, as an event is noticed. | `tier4_momentum.collisions.touching` |
+| A4.5 | A collision is instant, along the line of centres | Two bodies that touch while closing collide in an instant, the velocities changing along the line through their centres, the only direction two points have; touching bodies that are parting do not collide, and nothing spins. | `tier4_momentum.collisions.closing`, `tier4_momentum.collisions.elastic` |
+| A4.6 | An elastic collision keeps kinetic energy | In an elastic collision both the momentum and the kinetic energy of the two bodies are kept: equal masses meeting head on exchange velocities, and meeting off centre leave at right angles. | `tier4_momentum.collisions.elastic` |
+| A4.7 | Bodies that stick lose kinetic energy | Bodies that stick together share one velocity, the total momentum over the total mass; momentum is kept and kinetic energy is lost, as Tier 3's diagnostic shows. | `tier4_momentum.collisions.stuck` |
+| A4.8 | Radii and collisions are chosen before a run | A body with a mass may have a radius, a length; the scene's bodies pass through each other, collide elastically or stick, as chosen; both are chosen before a run. | `simulation.scene.Scene.set_collisions`, `simulation.scene.Scene.set_radius`, `simulation.scene.Scene.add_body` |
+| A4.9 | Contacts are resolved at the end of a step | After each step every pair of bodies with a radius that touch while closing collides there and then, pair after pair, by Tier 4's closed form; the true moment of contact lies within that step. The calculator starts a new stretch for each body from its new velocity, and every step is still checked against it. | `simulation.scene.Scene._collide`, `simulation.scene.Scene._begin_phase` |
+| A4.10 | Every contact is checked | Each contact is logged with its bodies' velocities, total momentum and total kinetic energy before and after; the momentum must be kept, and the kinetic energy too if the collision is elastic, or the step fails. Where a bend of A4.3 sets the reaction, the first body's impulse must be minus the reaction times the second's, and an elastic collision's closing speed must reverse whole (A0.43). | `simulation.scene.Scene._collide`, `simulation.scene.Collision`, `simulation.scene._reverses`, `simulation.readings.collision_rows` |
+| A4.11 | A collision's velocity is no motion for a watch | The velocity a collision sets is set in an instant: a watch starts over from it, as from an edit by hand, and the work account starts over too. | `simulation.scene.Scene._collide`, `simulation.readings.work_done` |
+| A4.12 | A scene that does not collide lets bodies pass | Unless the scene collides its bodies, they pass through each other as at the tiers before, whatever their radii. | `simulation.scene.Scene.set_collisions`, `simulation.scene.Scene._collide` |
 
-## Measured and logged
+### Measured and logged
 
 Each figure was read from a run of its preset.
 
 | Run | Measured | Exact |
 |---|---|---|
-| Stop shot, dt = 0.1 ms | collision at 0.2216 s; after, (2.2e-16 ± 3.8e-12, 0) and (2 ± 3.8e-12, 0) m/s; momentum and kinetic energy 0.34 kg m/s and 0.34 J, kept | first touch at 0.2215 s; 0 and 2 m/s |
-| Bowling, dt = 0.1 ms | after, 3 and 8 m/s; kinetic energy 75 J kept within ± 1.2e-10 J | 3 and 8 m/s |
+| Stop shot, dt = 0.1 ms | collision at 0.2216 s; after, (0 ± 1.5e-15, 0) and (2 ± 1.5e-15, 0) m/s; momentum and kinetic energy 0.34 kg m/s and 0.34 J, kept | first touch at 0.2215 s; 0 and 2 m/s |
+| Bowling, dt = 0.1 ms | after, 3 and 8 m/s; kinetic energy 75 J kept within ± 7.2e-14 J | 3 and 8 m/s |
 | Gliders that stick | 2 m/s each; kinetic energy 9 J before, 6 J ± 1.7e-15 J after | 2 m/s; 9 J to 6 J |
 | Crossroads, dt = 1 ms | (8, 6) m/s at 1.799 s; kinetic energy 275 kJ to 125 kJ | (8, 6) m/s; first touch at 1.7988 s |
-| Cut shot, dt = 10 µs | (0.72, −0.96) and (1.28, 0.96) m/s, ranges ~1e-12 | the same; at right angles |
+| Cut shot, dt = 10 µs | (0.72, −0.96) and (1.28, 0.96) m/s, ranges 2.9e-13 | the same; at right angles |
 | Glancing pucks, dt = 10 µs | (3.4007, −1.2002) and (4.7978, 3.6006) m/s | (3.4, −1.2) and (4.8, 3.6): the step's contact lag |
-| Row of five balls | four collisions at 0.075, 0.1501, 0.2252, 0.3003 s; the velocity ranges grow from 2.3e-13 to 7.5e-10 m/s | 0.075, 0.15, 0.225, 0.3 s |
-| Air table, four collisions in 2 s | total momentum (0.2, 0.25) kg m/s, range 1.3e-10 | (0.2, 0.25) kg m/s |
+| Row of five balls | four collisions at 0.075, 0.1501, 0.2252, 0.3003 s; the struck balls' velocity ranges grow from 6.6e-16 to 2.7e-15 m/s | 0.075, 0.15, 0.225, 0.3 s |
+| Air table, four collisions in 2 s | total momentum (0.2, 0.25) kg m/s, range 2.9e-11 | (0.2, 0.25) kg m/s |
 | Balls thrown at each other on the Earth, dt = 0.1 ms | at 0.9832 s, after, (0 ± 0.00017, −4.6552 ± 0.029) and (10 ± 0.0005, −4.6552 ± 0.086) m/s; both land at 1.3257 s, the system's momentum (2.000001 ± 0.0002, −6.41493 ± 0.034) kg m/s | (0, −4.6552) and (10, −4.6552) m/s; 1.32559 s; (2, 4 − 7.856 × 1.32559) = (2, −6.414) kg m/s |
+
+The thought experiments, each read from a run of its preset:
+
+| Run | Measured | Exact or measured |
+|---|---|---|
+| The Earth recoils, dt = 1 ms, velocity Verlet | at 1.428 s the ball at −14.0233 ± 0.00095 m/s, the Earth at 2.3481 × 10⁻²⁴ ± 1.6 × 10⁻²⁸ m/s; the pair's momentum (0, −7 × 10⁻¹⁵ ± 0.0019) kg m/s | landing at 1.42710 s; total momentum 0 |
+| Two in, two out, dt = 0.1 ms | six collisions from 0.075 to 0.0781 s; Balls 4 and 5 at 1 m/s, Balls 1 to 3 at rest within 2 × 10⁻¹⁴ m/s | 1 m/s and rest |
+| Stacked balls, dt = 0.1 ms | the ping-pong ball leaves at 13.2181 ± 7.4 × 10⁻⁷ m/s, tops out at 9.15583 ± 0.00088 m at 1.7976 s | 13.2181 m/s from the speeds at contact; 9.16 m |
+| Astronaut and wrench, dt = 0.02 s | wrench 10 m/s, astronaut −0.2 m/s; meets the station at 100.12 s, window 100.08 to 100.14 s | 100.1 s |
+| Munchhausen, dt = 1 ms | at 0.6 s horse 2.43411 ± 0.0022 m, Baron −7.70719 ± 0.01 m, stone 1.03531 ± 0.0029 m; the pair's centre 1.03531 m, falling at 5.89213 m/s | the stone's place and speed |
+| Newton's cases, dt = 0.2 ms | (0.2, 0.7), (−0.2, 0.8), (0.5, 1.4) m/s, ranges 0.0025 to 0.011 m/s; Newton's imbalance 0 in each, agrees; Descartes's −1.5, +1, 0: 83.1σ, 55.4σ, agrees | Newton's pendulums: 0 ± 0.018 (Principia, Scholium) |
 
 The last row's wider ranges come from Euler's declared error on the positions under the field, about 0.5 mm, which leaves the line of centres uncertain by a few thousandths of a radian; the ranges still hold the exact answer.
 
 ### Measured data
 
-Three presets set Tier 4's collisions beside Newton's pendulums (`simulation/datasets/collisions.py`; A0.40). Newton let pendulums of ten feet swing into one another after descents of 8, 12 and 16 feet, read each body's motion from the chord of its arc, and found the changes of motion equal and opposite "without an error of 3 inches" (Principia, 1729, the Scholium after the Laws). Read as a share of the least descent, it bounds |Δp₁ + Δp₂| / |Δp₁| below 3/96 = 1/32, with no stated confidence. [The stop shot](preset:STOP_SHOT), [gliders that exchange speeds](preset:GLIDERS_EXCHANGE) and [gliders that stick](preset:GLIDERS_STICK) each give an imbalance of 10⁻¹² or less after their collision, and 0 before it: allowed.
+Three presets set Tier 4's collisions beside Newton's pendulums (`simulation/datasets/collisions.py`; A0.40). Newton let pendulums of ten feet swing into one another after descents of 8, 12 and 16 feet, read each body's motion from the chord of its arc, and found the changes of motion equal and opposite "without an error of 3 inches" (Principia, 1729, the Scholium after the Laws). Read as a share of the least descent, it bounds |Δp₁ + Δp₂| / |Δp₁| below 3/96 = 1/32, with no stated confidence. [The stop shot](preset:STOP_SHOT), [gliders that exchange speeds](preset:GLIDERS_EXCHANGE) and [gliders that stick](preset:GLIDERS_STICK) each give an imbalance of 10⁻¹² or less after their collision, and 0 before it: allowed. [Huygens and Wren's hard bodies](preset:HUYGENS_AND_WREN) gives the same for each of its four pairs, 2 × 10⁻¹² or less.
 
 The same Scholium gives the ratio of the speed two balls part with to the one they met with: "about 5 to 9" for wool, "almost the same" for steel, "about 15 to 16" for glass. Tier 4's two collision laws give 1 (hard bodies, the rule of Huygens and Wren, 1669 and 1668) and 0 (bodies that stick), each read from the run after the collision; each preset sets its law beside the nearer of Newton's ratios, glass or wool. Both of Newton's ratios lie between the two laws, so neither law describes a real ball, and Tier 7's coefficient of restitution takes their place. The verdicts are undecided: Newton printed his ratios as "about", with no account of their precision (docs/sources/TO_READ.md).
 
-## Deliberately left out
+### Deliberately left out
 
 - Rotation, angular momentum, torque, and the spin a glancing blow gives: Tier 6.
 - A body's shape: a radius is a placeholder. Discs, boxes and their moments of inertia are Tier 6's; contact between shapes is Tier 7's.
@@ -168,17 +391,17 @@ The same Scholium gives the ratio of the speed two balls part with to the one th
 - More than two bodies touching at once: pairs collide one after another within a step, in a fixed order.
 - Friction at the contact.
 
-## Departures from the spec
+### Departures from the spec
 
-1. **No separate `World` container.** The spec introduces a `World` holding a list of particles at this tier. The Scene already held several bodies on one clock from Tier 0, and it steps and collides them; Tier 5's `World` arrived when an integrator had to step every body together.
-2. **Collisions in the scene.** The spec's collision response sets velocities directly from the closed form. The scene does exactly that, and also logs and checks every collision (A4.10), so a collision is validated as an event is.
-3. **The lecture numbers.** The spec cites MIT 8.01 Lec. 9–12 for momentum and collisions. The recordings of the Fall 1999 course put momentum in Lecture 15, collisions in Lecture 16 and impulse in Lecture 17; these notes cite those.
+1. No separate `World` container. The spec introduces a `World` holding a list of particles at this tier. The Scene already held several bodies on one clock from Tier 0, and it steps and collides them; Tier 5's `World` arrived when an integrator had to step every body together.
+2. Collisions in the scene. The spec's collision response sets velocities directly from the closed form. The scene does exactly that, and also logs and checks every collision (A4.10), so a collision is validated as an event is.
+3. The lecture numbers. The spec cites MIT 8.01 Lec. 9–12 for momentum and collisions. The recordings of the Fall 1999 course put momentum in Lecture 15, collisions in Lecture 16 and impulse in Lecture 17; these notes cite those.
 
-## The trigger to leave
+### The trigger to leave
 
 `tests/test_tier4_spinning_disc.py` asks Tier 4 for what it cannot do. A billiard ball strikes an identical ball a glancing blow, and the grip at the contact sets the struck ball spinning. How fast it spins depends on how its mass is spread about its centre, and Tier 4's bodies are points: a radius only says whether two of them touch, a collision acts along the line of centres, and nothing has an orientation, an angular velocity or a moment of inertia. The test asks for the struck ball's angular velocity and fails, marked as an expected failure, strictly: the lasting record of the limit. Rotation is Tier 6's.
 
-## Concepts and code
+### Concepts and code
 
 | Concept | Formal role | Code (layer) |
 |---|---|---|
@@ -192,6 +415,55 @@ The same Scholium gives the ratio of the speed two balls part with to the one th
 | Collisions in a scene | resolved after each step, logged, checked | `Scene._collide`, `Collision` (simulation); the Collisions tab (sandbox) |
 | A radius | a placeholder for a size | `Scene.set_radius` (simulation); the Inspector's Radius (sandbox) |
 
-## Literature
+### Literature
 
-- MIT 8.01 *Physics I: Classical Mechanics*, Fall 1999, Walter Lewin. Lecture 15, "Momentum - Conservation of Momentum - Center of Mass"; Lecture 16, "Collisions - Elastic and Inelastic - Center of Mass Frame of Reference"; Lecture 17, "Impulse - Rockets". The recordings are at archive.org/details/MIT8.01F99, and their titles are quoted from that listing.
+- MIT 8.01 *Physics I: Classical Mechanics*, Fall 1999, Walter Lewin. Lecture 15, "Momentum - Conservation of Momentum - Center of Mass"; Lecture 16, "Collisions - Elastic and Inelastic - Center of Mass Frame of Reference"; Lecture 17, "Impulse - Rockets". The recordings are at archive.org/details/MIT8.01F99, and their titles are quoted from that listing. <https://archive.org/details/MIT8.01F99>
+- R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Vol. I (1963), Chapter 10, "Conservation of Momentum": the third law summed, and Huygens's argument from a moving frame. <https://www.feynmanlectures.caltech.edu/I_10.html>
+- E. Noether, "Invariante Variationsprobleme", *Nachr. Ges. Wiss. Göttingen, Math.-Phys. Kl.* (1918), 235–257: each symmetry of the laws keeps a quantity, the sameness of space keeping momentum. <https://de.wikisource.org/wiki/Invariante_Variationsprobleme>
+- R. Descartes, *Principia Philosophiae* (1644), Part II, articles 46–52: the seven rules of collision. <https://archive.org/details/ita-bnc-mag-00001403-001>
+- C. Huygens, *De motu corporum ex percussione* (written 1656, published 1703): the elastic collision from symmetry and the relativity of a moving boat. J. Wallis, C. Wren and C. Huygens, papers on the laws of collision, *Phil. Trans. R. Soc.* 3 (1668), 864–868, and 4 (1669), 925–928. <https://doi.org/10.1098/rstl.1669.0010>; Wallis and Wren <https://doi.org/10.1098/rstl.1668.0064>
+- I. Newton, *Philosophiae Naturalis Principia Mathematica* (1687), the Scholium after the Laws of Motion, translated by A. Motte (1729): the pendulum collisions and the restitution of wool and glass (the COLLISIONS dataset). <https://archive.org/details/bim_eighteenth-century_principia-english-th_newton-sir-isaac_1729_1>
+- E. F. Nichols and G. F. Hull, "The pressure due to radiation", *Phys. Rev.* 17 (1903), 26–50: light's momentum measured. <https://doi.org/10.1103/PhysRevSeriesI.17.26>; M. Bell and S. E. Green, "On radiometer action and the pressure of radiation", *Proc. Phys. Soc.* 45, 320 (1933), read through its abstract <https://doi.org/10.1088/0959-5309/45/2/315>
+- W. G. Harter, "Velocity amplification in collision experiments involving superballs", *Am. J. Phys.* 39 (1971), 656–663; F. Herrmann and P. Schmälzle, "Simple explanation of a well-known collision experiment", *Am. J. Phys.* 49 (1981), 761–764. <https://doi.org/10.1119/1.1986253>; Herrmann and Schmälzle <https://doi.org/10.1119/1.12407>
+- R. E. Raspe, *Baron Munchausen's Narrative of his Marvellous Travels and Campaigns in Russia* (1785). <https://www.gutenberg.org/ebooks/3154>
+
+### Re-openings
+
+Tier 4 is closed. Each change made to it since is logged here, in a commit of its own.
+
+1. A collision's pair, a bend of the universe (2026-10-06, the alternate universes; commit 546943f). The rule that a collision's two impulses are equal and opposite (A4.3) was fixed in the closed forms, in the scene's check (A4.10) and in the pair check (A2.18), with no way to bend it. `collisions.elastic` and `collisions.stuck` now take the reaction λ, the share of its impulse the first body takes back, checked by `collisions.checked_reaction`; λ = 1 leaves every number of our universe unchanged. `Collision.reaction` and `reaction_kept` record it, and the check on A4.10's line applies the bent rule: the first body's impulse must be −λ times the second's. `scene.bend("A4.3", λ)` sets it, withdrawing momentum, angular momentum and energy from the laws the scene promises (A0.43). Preset: [Collisions that break momentum](preset:MOMENTUM_FROM_NOWHERE). Tier 7's contact points kept the pair until re-opening 3.
+2. The third law cited at the collisions (2026-10-06; commit 4f23c86). The Tier 2 registry names `collisions.elastic` and `collisions.stuck` as enforcing A2.18, the third law, and their lines no longer cited it. Each now cites A2.18 and A4.3 on the line where the second body's impulse is made the negative of the first's.
+3. The reaction reaches Tier 7's contact points (2026-10-07, the alternate universes). The bend of A4.3 reached only Tier 4's closed-form collisions: two moving shapes in contact mode still met as a pair, so the universe's rule was kept as ours there without a word. Tier 7's solver now takes λ (`solver.resolve(..., reaction=...)`), and each point between two moving bodies gives body a λ times the impulse it gives body b (`apply_impulse`), with K = 1/m_b + (r_b × n)²/I_b + λ (1/m_a + (r_a × n)²/I_a) (`inverse_effective_mass`). A static body takes no impulse, so a point with one keeps λ = 1. An uncertain λ widens both bodies' velocities to the ends of its range (`declared.reaction_spread`): j = (1 + e) max(−u, 0)/K falls as λ grows and λ j rises, so each share's range is reached at λ's ends. The contact's check reads the bend: no law is promised, and an island of moving bodies must change its momentum by (1 − λ) Σ j n, or the step fails (A7.17). Tier 8's friction and joints solve their rows as pairs, and refuse a bent λ. Preset: [A glancing hit whose impulses are no pair](preset:GLANCING_HIT_WITHOUT_THE_THIRD_LAW).
+4. The line of centres made once (2026-10-09; the review of [A ping-pong ball on a basketball](preset:STACKED_BALL_DROP), merged at 0772025b). `collisions.elastic` wrote v₁′ = v₁ − (2m₂/(m₁ + m₂)) ((v₁ − v₂) · d/d · d) d, with d = x₁ − x₂ in four places. Range arithmetic bounds each operation for every value its operands allow, each operand on its own, so a quantity used four times is counted four times as if it were four independent quantities: the dependency problem of interval arithmetic (R. E. Moore, R. B. Kearfott and M. J. Cloud, *Introduction to Interval Analysis*, SIAM 2009). In the stacked balls d is vertical and 0.14 m long, each place known to 0.22 mm of Euler's declared error, and the ping-pong ball left at 13.2181 ± 0.23 m/s and rose to 9.15583 ± 0.31 m, though the direction of d, straight up, is the same for every length the range allows.
+
+   The formula now reads as the theory: n = d/|d| is made once, with its range (`collisions.line_of_centres`), and v₁′ = v₁ − (2λm₂/(m₁ + λm₂)) ((v₁ − v₂) · n) n, v₂′ = v₂ + (2m₁/(m₁ + λm₂)) ((v₁ − v₂) · n) n, in Vector operations. The two forms agree for every exact d: (v₁ − v₂) · d/(d · d) d = ((v₁ − v₂) · d/|d|) d/|d|.
+
+   The bound on n. Let d₀ be the nominal line, the components' midpoints, n₀ = d₀/|d₀|, and rᵢ each component's radius, so every d the ranges allow is d₀ + D with |Dᵢ| ≤ rᵢ. Split D along n₀ and across it: a = D · n₀ and D⊥ = D − a n₀. Then |a| ≤ Σ |n₀ᵢ| rᵢ = R, and the j-th component of D⊥ = Σᵢ (δᵢⱼ − n₀ᵢ n₀ⱼ) Dᵢ has |D⊥ⱼ| ≤ (1 − n₀ⱼ²) rⱼ + |n₀ⱼ| Σᵢ≠ⱼ |n₀ᵢ| rᵢ = Pⱼ, since 0 ≤ 1 − n₀ⱼ² for a unit vector. So d = (|d₀| + a) n₀ + D⊥, with D⊥ at right angles to n₀ and |d₀| + a ≥ |d₀| − R. Where |d₀| − R > 0 the line keeps to the side of n₀ and turns by an angle θ < 90° with tan θ = |D⊥|/(|d₀| + a) ≤ s = |P|/(|d₀| − R), |P| the length of the vector of the Pⱼ. Its unit vector is n = cos θ n₀ + D⊥/|d|, so
+
+   nᵢ − n₀ᵢ = −(1 − cos θ) n₀ᵢ + D⊥ᵢ/|d|,  |nᵢ − n₀ᵢ| ≤ (s²/2) |n₀ᵢ| + Pᵢ/(|d₀| − R),
+
+   using 1 − cos θ = 1 − 1/√(1 + tan² θ) ≤ tan² θ/2 (as 1/√(1 + x) ≥ 1 − x/2 for x ≥ 0) and |d| ≥ |d₀| − R. Each n₀ᵢ is d₀ᵢ/|d₀| worked with its rounding's range, and the bound is worked in the same arithmetic, every step rounded outward, its upper end added to n₀ᵢ's radius (`Vector.widened_by`). So n's range holds d/|d| for every d the ranges allow. A radius along the line enters only through |d₀| − R, which only scales the turn; a radius across it turns the line, at first order. Where |d₀| − R may be zero or less the centres may coincide and the line may point anywhere: each component of n is then 0 ± 1, which holds every unit vector, and the run goes on, the width of the velocities after the collision showing that the line was not known (A4.5, amended). Then (v₁ − v₂) · n and the products with n are each one operation of the range arithmetic on enclosures, so the velocities' ranges hold the exact velocities for every v₁, v₂, x₁, x₂ the ranges allow. The test `test_the_line_of_centres_holds_every_direction_its_places_allow` checks it at nine points of a box of d in a plane: its corners, the middles of its sides and its centre.
+
+   In the stacked balls d is (0 exactly, −0.14 m ± 0.22 mm): R = 0.22 mm, every Pⱼ is zero, s = 0, and n is (0, −1) within its rounding. The ping-pong ball now leaves at 13.2181 ± 7.4 × 10⁻⁷ m/s, the velocities' own ranges carried through, and tops out at 9.15583 ± 0.00088 m, Euler's declared error of the climb; the event's window narrows from 1.77 to 1.82 s to 1.7975 to 1.7976 s and holds the calculator's 1.79751 s. Every preset of Tiers 4 and 7 was run to its stop before and after: 47 of the 48 loaded (The break, a Tier 7 preset, fails to load on `main` at this commit, in `shapes.inertia`, before any collision). Every midpoint after lies within its range before, the step counts are the same, and no radius is wider. Fifteen presets' radii narrow, the widest radius of any body's velocity and place at the stop:
+
+   | Preset | velocity, m/s | place, m |
+   |---|---|---|
+   | Stop shot | 3.8e-12 → 1.5e-15 | 1.1e-12 → 6.2e-14 |
+   | Equal gliders exchange velocities | 3e-12 → 2.1e-15 | 1.3e-12 → 1.4e-13 |
+   | A bowling ball and a pin | 7e-12 → 4.3e-15 | 2.6e-12 → 3e-13 |
+   | A tennis ball bounces off a basketball | 4.5e-13 → 1.6e-14 | 1.4e-13 → 4.8e-14 |
+   | A cut shot | 1.3e-12 → 2.9e-13 | 2.4e-13 → 1.4e-13 |
+   | Glancing pucks of unequal mass | 4.4e-12 → 1e-12 | 7.3e-13 → 3.9e-13 |
+   | A collision in space | 6.8e-13 → 2.6e-13 | 3.1e-13 → 2.6e-13 |
+   | Momentum handed down a row | 7.5e-10 → 4.8e-15 | 1.5e-10 → 2.3e-14 |
+   | Four pucks on an air table | 6.7e-10 → 1.5e-10 | 1e-9 → 2.2e-10 |
+   | Balls thrown at each other | 0.086 → 0.086, narrower in the fourth figure | 0.03 → 0.03 |
+   | Huygens and Wren's hard bodies | 1.2e-11 → 6.7e-15 | 3.3e-12 → 9.7e-14 |
+   | Two balls in, two balls out | 8.9e-12 → 1.7e-14 | 2e-12 → 1.9e-14 |
+   | A ping-pong ball on a basketball | 0.23 → 1.4e-6 | 0.31 → 0.00088 |
+   | Collisions that break momentum | 6.2e-12 → 2.3e-15 | 1.8e-12 → 5.3e-14 |
+   | A negative mass strikes a positive one | 2.4e-14 → 2.6e-15 | 6.6e-14 → 5.1e-14 |
+
+   On a line, or where d is exact, n carries only its rounding, and the ranges after a collision are the velocities' own and the arithmetic's: the row of balls no longer multiplies its range by 13 to 17 at each collision. Where the places' ranges lie across the line, as for the balls thrown at each other under the pull, the line turns within them and the ranges stay. The Tier 7 presets do not change: their collisions are the impulse solver's. The figures quoted for these presets in this file, the walkthrough, the explainers and the book are those of the run after.
+
+   Tier 7's impulse solver makes its own normal and is not changed here; what would follow there is listed in `tier7.md`, "Deliberately left out".

@@ -14,7 +14,7 @@ They meet only if they close (b < 0) and the discriminant D = b² − |Δv|² c 
 
 a sum of two positive numbers, which keeps its digits (A12.3). The engine computes every such moment with Tier 0's ranges, and decides "meets" or "misses" only where the ranges decide it (A12.4). Two argon-like discs 10 nm apart, closing head on at 600 m/s, meet when 9.66 nm has closed: at 16.1 ps, inside the range the gas proves.
 
-At each meeting the discs leave by Tier 4's elastic collision along their line of centres, the very function (A12.3). The gas keeps every disc's next event in a heap, earliest first, and finds neighbours in a grid of cells at least a diameter wide, each crossing of a cell's edge an event of its own (A12.14). The ranges grow at each meeting, by a factor near twice the free path over the diameter, about 28 at a packing of 0.02, so a disc's place stays proven for some ten meetings; from its first undecided event the disc runs on in binary64, counted as lost (A12.5, A12.27). The energy is kept by every event, so the temperature stays proven when every place is lost.
+At each meeting the discs leave by Tier 4's elastic collision along their line of centres, the very function (A12.3). The gas keeps every disc's next event in a heap, earliest first, and finds neighbours in a grid of cells at least a diameter wide, each crossing of a cell's edge an event of its own (A12.14). Every number the gas carries has a range, and a meeting magnifies it. An error δ in a disc's place shifts the point where it strikes its partner, and turns the line of centres by about δ/σ, σ the sum of the two radii. The relative velocity is reflected in the line of centres, so it turns by twice that, 2δ/σ, and over the next free flight ℓ the pair's relative place moves by about 2ℓ δ/σ. With ℓ at the mean free path λ = 1/(2√2 n σ), a meeting multiplies the error by about 2λ/σ, the free path over the radius, 27.8 at a packing of 0.02 (λ = 4.72 nm, σ = 0.34 nm). This is the defocusing of Sinai's billiards, where a beam reflected from a disc of radius R spreads by 1 + 2ℓ/(R cos φ), and Krylov's estimate of 1950 for a gas. In a gas the error, once in two discs, goes on with whichever of them meets first, at twice one disc's rate, so the leading error grows by about (2λ/σ)² = 770 for each collision per disc. The reversals of [Loschmidt's gas run backwards](preset:REVERSED_GAS) measure e^(6.99 ± 0.32) = 1081 for each collision per disc, the estimate 1.05 standard errors below. The fitted line starts at e^−32.4 = 9 × 10⁻¹⁵ of a diameter, a few roundings, and reaches a diameter after 32.4/6.99 = 4.6 collisions per disc, the horizon of the gas. The ranges grow faster than the error they bound: half the places are lost by 2.4 collisions per disc, and 5 in 100 remain at 4.8. A range is also given up when it grows past the cells' margin, half a cell less a diameter: 0.895 nm, 2.6 diameters, in the core's gas of cells 2.13 nm wide. Within it, two discs whose cells are not neighbours stay at least a diameter apart for every place their ranges hold, so the neighbours searched are every disc the range could meet (A12.14). From its first undecided event a disc runs on in binary64, counted as lost with its reason, and every event chosen on its range is chosen again (A12.5, A12.27). The energy is kept by every event, so the temperature stays proven when every place is lost.
 
 ## Temperature is shared energy
 
@@ -225,7 +225,7 @@ Loschmidt (1876) pointed out that the laws of motion run backwards: reverse ever
 
 The count fails because it forgets. After a few ticks a ball's colour depends on the marks it has crossed, and the marks it will cross next are the same marks the balls ahead of it crossed: colour and mark are correlated. Boltzmann's count throws the correlations away and gives the arrow; the exact motion keeps them and returns. For times short beside the recurrence the two agree, and the arrow is what we see. Its source is the start: all white is one arrangement in 2²⁰⁰⁰.
 
-A ring of whole numbers can be reversed exactly. A gas of discs cannot. Each collision multiplies the uncertainty of a disc's direction by a factor near 28 in the core's dilute gas, so after about ten collisions a disc's place is no longer proven, and a reversal applied then does not return. The arrow of a real gas is the arrow of a special start, guarded by the impossibility of reversing every molecule to every digit.
+A ring of whole numbers can be reversed exactly. A gas of discs cannot. Each meeting multiplies the error of a disc's direction by about 2λ/σ = 28 in the core's dilute gas, and the error of the whole gas by 1081 for each collision per disc. [Loschmidt's gas run backwards](preset:REVERSED_GAS) turns six copies of one gas of 100 discs round, in proven ranges, after 0.58 to 4.82 collisions per disc. Turned after 0.58, 93 discs are proven back at their start and the rest miss by 8 × 10⁻¹³ of a diameter; after 2.34, 21 are proven back and the miss is 4 × 10⁻⁷; after 4.82, one is proven back and the miss is 2.78 diameters. Every disc still proven holds its start inside its range: in exact arithmetic the gas returns. Boltzmann's reply (1877) was that a start which gathers the gas is one of very few: the reversed state is specially arranged to sixteen digits, and each collision per disc spends three of them. The arrow of a real gas is the arrow of a special start, guarded by the impossibility of reversing every molecule to every digit.
 
 ## Liquid and vapour
 
@@ -348,6 +348,56 @@ The count. Perrin's own N from 1500 displacements of his most uniform grains, se
 ### A universe whose liquid does not kick
 
 [Grains no molecule kicks](preset:GRAINS_NO_MOLECULE_KICKS) bends A12.90: the liquid's molecules pass through each grain, so no kick and no drag. Each grain keeps the velocity it was drawn with at 293.15 K, √(kT/m) = 4.04 mm/s an axis for m = 2.485 × 10⁻¹⁶ kg, and flies 12 cm an axis in 30 s; the mean square grows as t², nine times over in three intervals. Read by Einstein's relation, the run's ⟨x²⟩ of 1.58 × 10¹⁰ µm² counts 1.3 × 10¹⁵ atoms in a mole. Perrin's slow wandering of a few micrometres is the signature of a liquid made of molecules.
+
+### Einstein's relation in the gas
+
+Perrin's grains walk in the scene by a drawn Gaussian step, with D = k T/(6π η a) put in. That tests the walk, and Perrin's numbers test the formula, but nothing in those runs measures the wandering and the drag apart. The hard-disc gas can. A heavy disc among light ones is kicked by every light disc that meets it, and the same meetings drag it when it moves. Einstein's relation says the two are one:
+
+  D = μ k T,
+
+with D the diffusion constant of the disc's wandering and μ = v_drift/F its mobility, the steady drift a small force F gives it. In the language above, μ = 1/ζ.
+
+Einstein's argument, put above for a grain in a liquid, holds for any body in any medium in equilibrium: a field's drift μ F n must cancel the diffusion −D dn/dx where n ∝ e^(F x/kT), so D = μ k T. A stronger form follows from Newton's laws for the whole gas, without a field. Write v(t) for the heavy disc's velocity along one axis and C(s) = ⟨v(t) v(t + s)⟩ for its correlation in equilibrium. The displacement Δx(t) = ∫₀ᵗ v dt′ has
+
+  ⟨Δx²(t)⟩ = ∫₀ᵗ∫₀ᵗ C(t₂ − t₁) dt₁ dt₂ = 2 ∫₀ᵗ (t − s) C(s) ds.
+
+Switch on a small force F along x at t = 0. To first order in F the change in any average is set by the correlation of the quantity with the work F Δx the force does (Kubo's linear response): the mean velocity is ⟨v(t)⟩_F = (F/kT) ∫₀ᵗ C(s) ds, and once more integrated,
+
+  ⟨Δx(t)⟩_F = (F/kT) ∫₀ᵗ (t − s) C(s) ds = F ⟨Δx²(t)⟩/(2 k T).
+
+The mean drift under the force is the mean squared wandering without it, times F/(2kT), at every moment, in a box with walls as well as in an open gas. Once t is long beside the disc's memory, C has died away, ⟨Δx²⟩ grows as 2 D t with D = ∫₀^∞ C(s) ds, and ⟨Δx⟩_F as μ F t with μ = D/kT. The run reads both as slopes over one window, so their ratio is k T over any window; the window from 20 ps to 60 ps lies past the disc's memory, so the slopes are D and μ themselves (A12.102). The relation is exact for a small force; the force's own share is of second order, and the drag's rise below gives its size here.
+
+#### A steady force in an event-driven gas
+
+Between events every disc flies straight; a steady force would bend the heavy disc's path into a parabola, and the meeting times would need a quartic's roots. The scene gives the force instead as an impulse F Δ at the middle of each step Δ, a velocity change F Δ/M at once (A12.101). For a free flight from rest the train gives, after k steps, the impulses at (j − ½) Δ for j = 1 … k,
+
+  x(kΔ) = Σⱼ (F Δ/M)(k − j + ½) Δ = (F Δ²/M)(k²/2) = F t²/(2M),  t = kΔ,
+
+the steady force's displacement exactly at every whole step (the test checks it to 10⁻¹², in ranges and in binary64). Among collisions the train is the midpoint rule applied to the response ∫ χ(t − s) F ds, whose error is of order (Δ/τ)²/24 of the drift, τ the disc's memory: with Δ = 1 ps and τ ≈ 7 ps, below 10⁻³.
+
+#### Epstein's drag in a plane
+
+In a dilute gas each light molecule meets the slow heavy disc once and leaves as from a mirror. In the disc's frame the gas streams past at −V, its velocities a Maxwellian of spread s = √(kT/m) along each axis. A molecule arriving at the rim, where the outward normal is n̂, with normal speed w = u·n̂ < 0, gives the disc 2 m w n̂, and such molecules arrive at n |w| g(w) dw per unit of rim, g the Maxwellian along n̂ shifted by −V·n̂. The force on the disc of contact radius a = R + r is
+
+  F = −2 m n ∮ n̂ I(V·n̂) a dθ,  I(c) = ∫ over w < 0 of w² g(w; −c) dw.
+
+With u = w + c a standard Gaussian (s = 1), I(c) = ∫ over u < c of (u − c)² φ(u) du, so I′ = 2φ(c) + 2cΦ(c), I″ = 2Φ(c), I‴ = 2φ(c), and at c = 0
+
+  I(c) = ½ + 2φ(0) c + ½ c² + ⅓ φ(0) c³ − (1/60) φ(0) c⁵ + …,  φ(0) = 1/√(2π).
+
+The even terms give a force even in n̂, which the rim's integral cancels. The linear term, 2φ(0) s V·n̂ in units of s, with ∮ n̂ (V·n̂) dθ = π V, gives F = −2 m n a · 2φ(0) s · π V = −2√(2π) m n a s V, that is
+
+  ζ = 2 √(2π) n a √(m k T)  (a plane; A12.104).
+
+In space the same count gives Epstein's (4π/3) n m ⟨v⟩ a² (Epstein 1924). The cubic term, with ∮ cos⁴θ dθ = 3π/4, adds a share V²/(8 s²) to the drag at speed V, and the next −V⁴/(192 s⁴): the mobility read at a drift V is low by that share (`kinetic.drag_rise`, checked against the rim's integral by quadrature). The formula assumes each meeting is the molecule's first with the disc, uncorrelated with the gas's other molecules: a free path long beside a (the Knudsen number λ/a large), a thin gas, and a disc much heavier than a molecule. None holds exactly here, so Epstein's ζ is an estimate, and the run reads how far off it is.
+
+#### In the run
+
+[Einstein's relation: the wandering and the drift](preset:EINSTEINS_RELATION) puts a disc of ten argon masses and radius 0.85 nm among 521 argon-like discs of radius 0.17 nm in a box 24 nm by 19.7 nm (packing 0.100) at 273.15 K, k T = 3.7712 × 10⁻²¹ J. By hand, with a = 1.02 nm and n = 1.10195 × 10¹⁸ m⁻², Epstein's ζ = 8.912 × 10⁻¹⁴ kg/s, D = 4.231 × 10⁻⁸ m²/s and a memory M/ζ = 7.44 ps; at 6 pN the drift is 67.3 m/s, and the drag's rise there V²/(8s²) = 0.0099. In 120 pairs of runs, each sampled every picosecond for 60 ps after 10 ps of settling, the run reads D = 5.189 ± 0.39 × 10⁻⁸ m²/s and μ = 1.2997 ± 0.078 × 10¹³ s/kg over the window from 20 ps to 60 ps, so
+
+  D/(μ k T) = 1.059 ± 0.099,
+
+0.59 standard errors from 1: agrees. The sigma is statistical, the jackknife over the pairs. The drag, 1/μ = 7.69 ± 0.46 × 10⁻¹⁴ kg/s, is 0.863 of Epstein's, 2.6 standard errors below it: the light discs' free path, 0.944 nm, is no longer than a, a light disc that has met the heavy one meets it again, and the heavy disc is ten masses, so the estimate misses by about 14 percent, while the relation holds within its 10 percent. Of the three, the mass ratio alone has a closed form: in the first Chapman–Enskog approximation the reduced mass mM/(m + M) takes the place of m, which lowers ζ by √(M/(M + m)) = 0.953; the rest, a measured drag 0.905 of that, 1.7 standard errors below it, is left to the recollisions and the gas's density, an open finding (A12.104). The heavy disc started about 3.6 of its 60 ps spreads from every wall, and met none in any run (A12.102). Einstein's own comparison, with Stokes's drag in water, is the subject of the presets above, against Perrin's measurements; here the relation is tested by itself, with nothing put in but Newton's laws and the meetings of hard discs.
 
 ## Transport: what molecules carry
 
@@ -619,7 +669,7 @@ Maxwell and Boltzmann's distribution is Newton's mechanics read statistically, a
 | a gas of hard discs or spheres, stepped event by event | `engine/tier12_thermodynamics/gas.py`: `Disc`, `HardDiscGas`; `meeting.py`, `heap.py`, `cells.py`, `walls.py` |
 | temperature and pressure | `engine/tier12_thermodynamics/diagnostics.py`: `temperature`, `pressure`, `virial_pressure`; `HardDiscGas.pressure`, `volume` |
 | the spread of speeds and the chi-squared test | `distributions.py`: `maxwell_boltzmann`, `shell_marginal`, `effusion`, `effusion_density`, `knudsen`, `speed_test`; `statistics.py` |
-| a gas in the scene, its readings | `simulation/gases.py`: `Scene.add_gas`, `set_gas_hole`; `simulation/gas_readings.py` |
+| a gas in the scene, its readings | `simulation/gases.py`: `Scene.add_gas`, `set_gas_hole`, `reverse_gas`; `simulation/gas_readings.py` |
 | Boyle's table | `simulation/datasets/thermal.py`: `THERMAL` |
 | a quasi-static leg | `engine/tier12_thermodynamics/cycles.py`: `isothermal`, `adiabatic`, `isochoric`, `isobaric` |
 | a cycle, its efficiency | `cycles.Cycle`, `carnot`, `otto`, `stirling`, `diesel`, `carnot_efficiency`, `curzon_ahlborn` |
@@ -674,4 +724,4 @@ Maxwell and Boltzmann's distribution is Newton's mechanics read statistically, a
 
 Tier 12 is closed. Each change made to it since is logged here.
 
-1. **One result on every interpreter (2026-10-07, with Tier 0's re-opening 11).** Python's builtin `sum()` of floats is compensated on CPython from 3.12 and plain on PyPy 3.11, so a run gave different last bits on the two. Every float sum in this tier now goes through Tier 0's `compensated_sum`: the kinetic energy in `diagnostics.py`, the wall excess in `equations_of_state.py`, the brackets' midpoints in `van_der_waals.py` (5 calls), a wall's normal in `walls.py`, and in the simulation the grains' squares in `brownian.py`, the speeds in `gas_readings.py` (3), the energy, spacing and normal in `gases.py` (3), an engine's power in `system_readings.py` and the energy of `transport_readings.py`; and, merged after the re-opening from main's newer code, the speeds of `gas_readings.py`'s distribution curve and the fit's three sums in `simulation/datasets/miller_kusch.py`. The sums of ints keep the builtin, which gives the same int on every interpreter: the counts `sum(1 for …)` in `diagnostics.py`, `gas.py`, `gas_readings.py` and `system_readings.py`; the spins, the neighbours' spins and the Wolff clusters' sizes in `ising.py`; the exact counts and the ring's colours in `counting.py` and `simulation/counted.py`; the marked edges and the counts weighted by their quanta in `system_readings.py`; and the cell indices of `cells.py` and `simulation/spins.py`. On CPython `compensated_sum` is the builtin itself, so no CPython result changed; on PyPy it is CPython 3.13's sum written out, and the two interpreters give the same bits (A0.44).
+1. One result on every interpreter (2026-10-07, with Tier 0's re-opening 12). Python's builtin `sum()` of floats is compensated on CPython from 3.12 and plain on PyPy 3.11, so a run gave different last bits on the two. Every float sum in this tier now goes through Tier 0's `compensated_sum`: the kinetic energy in `diagnostics.py`, the wall excess in `equations_of_state.py`, the brackets' midpoints in `van_der_waals.py` (5 calls), a wall's normal in `walls.py`, and in the simulation the grains' squares in `brownian.py`, the speeds in `gas_readings.py` (3), the energy, spacing and normal in `gases.py` (3), an engine's power in `system_readings.py` and the energy of `transport_readings.py`; and, merged after the re-opening from main's newer code, the speeds of `gas_readings.py`'s distribution curve and the fit's three sums in `simulation/datasets/miller_kusch.py`. The sums of ints keep the builtin, which gives the same int on every interpreter: the counts `sum(1 for …)` in `diagnostics.py`, `gas.py`, `gas_readings.py` and `system_readings.py`; the spins, the neighbours' spins and the Wolff clusters' sizes in `ising.py`; the exact counts and the ring's colours in `counting.py` and `simulation/counted.py`; the marked edges and the counts weighted by their quanta in `system_readings.py`; and the cell indices of `cells.py` and `simulation/spins.py`. On CPython `compensated_sum` is the builtin itself, so no CPython result changed; on PyPy it is CPython 3.13's sum written out, and the two interpreters give the same bits (A0.44).

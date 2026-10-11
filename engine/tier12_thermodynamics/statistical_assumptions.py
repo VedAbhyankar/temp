@@ -22,6 +22,7 @@ _VAPOUR_TESTS = "tests/test_tier12_fluids.py::"
 _P = "tests/test_tier12_piston_gas.py::test_"
 _WALK = f"{_PKG}.brownian"
 _WALK_TESTS = "tests/test_tier12_brownian.py::"
+_EINSTEIN_TESTS = "tests/test_tier12_einstein.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -405,5 +406,66 @@ ASSUMPTIONS = (
          "simulation.presets.tier12_piston.air_evidence",
          "simulation.presets.tier12_piston.argon_evidence"],  # fmt: skip
         [f"{_P}newton_from_his_own_figures_finds_his_979_feet_and_laplace_corrects_it"],
+    ),
+    Assumption(
+        "A12.101",
+        "A steady force on one disc of the gas, as a train of impulses",
+        "A force F on one disc is given as an impulse F dt at the middle of each step dt, its "
+        "velocity changed by J / m at once and its place kept; between impulses it flies "
+        "straight, so the gas stays event by event, and the work of each push is counted in the "
+        "gas's books. For a free flight the train gives "
+        "x = F t^2 / (2m) at every whole step exactly; among collisions the train and the "
+        "steady force differ by the midpoint rule's error, of order (dt / tau)^2 / 24 of the "
+        "drift, tau the disc's memory, and a step is a tenth of tau or less.",
+        [f"{_PKG}.gas.HardDiscGas.push", "simulation.einstein.EinsteinSystem.run",
+         "simulation.einstein.EinsteinMixin.add_einstein_pairs"],  # fmt: skip
+        [f"{_EINSTEIN_TESTS}test_a_train_of_impulses_at_the_steps_middles_is_a_steady_force_"
+         "at_every_step",
+         f"{_EINSTEIN_TESTS}test_a_pushed_disc_chooses_its_next_meeting_again",
+         f"{_EINSTEIN_TESTS}test_a_push_counts_its_work_so_the_gas_energy_books_close"],  # fmt: skip
+    ),
+    Assumption(
+        "A12.102",
+        "Einstein's relation read from the slopes of one window",
+        "D is the slope of the mean squared displacement over a window, over 2d, from every "
+        "axis of the free runs and the driven runs' axes across the force (which a small "
+        "force changes at second order); the mobility the slope of the mean drift along the "
+        "force over the same window, over F. In equilibrium and for a "
+        "small force both are one integral of the velocity's correlation, so their ratio is "
+        "k T at any window; the window is set past the disc's memory, from a third of the "
+        "run's duration to its end. Errors by the jackknife over pairs of runs, three at "
+        "least. A run whose heavy disc meets a wall while sampled is refused: D and the "
+        "mobility are those of a disc in an open gas.",
+        [f"{_PKG}.einstein.relation", f"{_PKG}.einstein.diffusion", f"{_PKG}.einstein.mobility",
+         "simulation.einstein.EinsteinSystem.run", "simulation.system_readings.einstein_relation"],
+        [f"{_EINSTEIN_TESTS}test_the_relation_reads_d_and_mu_from_walks_made_to_obey_it",
+         f"{_EINSTEIN_TESTS}test_einsteins_relation_holds_in_the_saved_pairs_of_runs"],  # fmt: skip
+    ),
+    Assumption(
+        "A12.103",
+        "A heavy disc among light ones, from a canonical start",
+        "A plane holds one heavy disc, heavier and wider than the light, at its start, and 1 "
+        "to 4000 light discs placed around it by random sequential addition; every velocity "
+        "is a Gaussian draw at T, unscaled, so the runs together are the canonical ensemble "
+        "at T. Each run settles before it is sampled; 3 to 400 pairs of runs, each run from "
+        "its own seed.",
+        ["simulation.einstein.EinsteinSystem.build", "simulation.einstein._placed",
+         "simulation.einstein.EinsteinMixin.add_einstein_pairs"],  # fmt: skip
+        [f"{_EINSTEIN_TESTS}test_a_pair_of_runs_repeats_from_its_seed_and_the_settings_are_"
+         "checked"],  # fmt: skip
+    ),
+    Assumption(
+        "A12.104",
+        "Epstein's drag, an estimate",
+        "A slow heavy disc of contact radius a = R + r in a dilute gas that bounces off it as "
+        "off a mirror feels zeta = 2 sqrt(2 pi) n a sqrt(m k T) in a plane, (4 pi / 3) n m "
+        "<v> a^2 in space (Epstein 1924). Each molecule meets the disc once, uncorrelated "
+        "with the last: an estimate for a free path long beside a, a disc much heavier than "
+        "a molecule and a thin gas, its model error read from the run. The drag rises by "
+        "V^2 / (8 s^2) at a speed V, s^2 = k T / m.",
+        [f"{_PKG}.kinetic.epstein_drag", f"{_PKG}.kinetic.drag_rise",
+         "simulation.einstein.EinsteinSystem.kinetic"],  # fmt: skip
+        [f"{_EINSTEIN_TESTS}test_epsteins_drag_in_a_plane_is_the_rims_integral_and_rises_as_"
+         "v_squared_over_8"],  # fmt: skip
     ),
 )

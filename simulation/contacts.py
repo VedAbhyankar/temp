@@ -15,6 +15,7 @@ import itertools
 
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
+    METRE,
     METRE_PER_SECOND_SQUARED,
     IndeterminateError,
     between,
@@ -24,9 +25,16 @@ from engine.tier0_kinematics_scalar.quantity import agrees as quantities_agree
 from engine.tier1_vectors.vector import Vector, agrees
 from engine.tier3_energy import energy
 from engine.tier4_momentum import momentum
+from engine.tier4_momentum.collisions import PAIR
 from engine.tier6_rotation.units import RADIAN_PER_SECOND_SQUARED
 from engine.tier7_collision import broad, narrow, outline, solver
-from engine.tier7_collision.impulse import OURS, checked_range, checked_restitution
+from engine.tier7_collision.impulse import (
+    ONE_LINE,
+    OURS,
+    checked_line,
+    checked_range,
+    checked_restitution,
+)
 from simulation import rigidity, universe
 
 ELASTIC = decimal("1", DIMENSIONLESS)  # the scene's restitution until one is chosen (A7.14)
@@ -40,14 +48,16 @@ class ContactError(ValueError):
 
 class PointRecord:
     """One contact point as logged: its place, the unit normal from body a toward body b,
-    its depth, the impulse the solve gave it, and the two bodies' ids."""
+    its depth, the impulse the solve gave it, and the two bodies' ids. reaction: λ, the
+    impulse body a took as a multiple of b's, as the universe has A4.3; PAIR, 1, in ours and
+    at a static body."""
 
-    __slots__ = ("position", "normal", "depth", "impulse", "ids")
+    __slots__ = ("position", "normal", "depth", "impulse", "ids", "reaction")
 
-    def __init__(self, position, normal, depth, impulse, ids):
+    def __init__(self, position, normal, depth, impulse, ids, reaction=PAIR):
         """A point's record, with the attributes the class describes."""
         self.position, self.normal, self.depth = position, normal, depth
-        self.impulse, self.ids = impulse, ids
+        self.impulse, self.ids, self.reaction = impulse, ids, reaction
 
     def __repr__(self):
         """The two ids, the place and the impulse."""
@@ -61,20 +71,27 @@ class Contact:
     velocities_before, velocities_after: id -> (v, omega)
     before, after: the moving bodies' momentum, angular momentum and kinetic energy
     expected, kept: law -> whether the contact must keep it, and whether it did
+    reaction: λ where the universe bends A4.3 and two moving bodies touch, else None;
+    reaction_kept: whether the moving bodies' momentum changed by (1 - λ) Σ j n, as it must
+    where no static body pushes (A4.3)
     """
 
     __slots__ = (
         "time", "moving_ids", "static_ids", "pairs", "points", "proven", "reasons",
         "velocities_before", "velocities_after", "before", "after", "expected", "kept",
-        "crossings",
+        "crossings", "reaction", "reaction_kept",
     )  # fmt: skip
 
-    def __init__(self, time, moving, static_ids, pairs, points, island, before, after):
+    def __init__(self, time, moving, static_ids, pairs, points, island, before, after,
+                 lines=ONE_LINE, reaction=None):  # fmt: skip
         """Log one island at `time`, and check the laws it must keep (A7.17).
 
         moving: the island's moving bodies, as the scene's objects.
         island: the engine's record of it, with its `proven` and `reasons`.
         before, after: id -> (v, omega), as the solve took and left them.
+        lines: the offset s of the pushes' lines where the universe bends A7.5, or None.
+        reaction: λ where the universe bends A4.3, None in ours; when bent no law is promised,
+        and the momentum's change is checked against (1 - λ) Σ j n.
         Momentum and angular momentum are expected kept where no static body pushes; energy
         where every restitution is exactly 1. "kept" is whether the ranges before and after agree.
         """
@@ -86,7 +103,10 @@ class Contact:
         self.before, self.after = _totals(moving, before), _totals(moving, after)
         alone = not static_ids  # A7.17: a static body is outside the system
         elastic = all(e.value == 1.0 and e.radius == 0.0 for _, _, e in pairs)
-        self.expected = {"momentum": alone, "angular momentum": alone, "energy": elastic}
+        one_line = lines is ONE_LINE  # A7.5: two lines apart make a couple, and turn the pair
+        self.expected = {
+            "momentum": alone, "angular momentum": alone and one_line, "energy": elastic
+        }  # fmt: skip
         self.kept = {
             "momentum": agrees(self.before["momentum"], self.after["momentum"]),
             "angular momentum": quantities_agree(
@@ -94,6 +114,16 @@ class Contact:
             ),
             "energy": quantities_agree(self.before["energy"], self.after["energy"]),
         }
+        self.reaction, self.reaction_kept = reaction, True
+        if reaction is not None:  # A4.3 bent: a's impulse λ times b's, so no law is promised
+            self.expected = {law: False for law in LAWS}
+            if alone:  # A4.3: the momentum changes by (1 - λ) Σ j n, and by nothing else
+                made = None
+                for point in points:
+                    part = point.normal * (point.impulse * (PAIR - point.reaction))
+                    made = part if made is None else made + part
+                change = self.after["momentum"] - self.before["momentum"]
+                self.reaction_kept = agrees(change, made)
 
     @property
     def object_ids(self):
@@ -180,9 +210,11 @@ def resolve(scene, was):
     rates = [_rates(scene, obj, was) for obj in candidates]
     before = {k: (bodies[k].v, bodies[k].omega) for k, o in enumerate(candidates) if not o.static}
     within, bent = restitution_rule(scene)
+    reaction = scene.rule("A4.3")  # A4.3: λ between two moving bodies, as the universe has it
     resolution = solver.resolve(
-        bodies, touching, scene.step_size, rates, fresh, within=within, bent=bent
-    )  # A7.6: the restitution's range is the universe's
+        bodies, touching, scene.step_size, rates, fresh, within=within, bent=bent,
+        line=line_rule(scene), reaction=reaction,
+    )  # fmt: skip  # A7.6, A7.5, A4.3: e's range, the pushes' lines and λ, as the universe has them
     resolution.apply(bodies)  # A7.21: each impulse moves the whole body at once, the rigid limit
     records = [
         _record(scene, candidates, island, resolution, before, touching)
@@ -286,17 +318,21 @@ def _record(scene, candidates, island, resolution, before, touching):
     restitutions = [
         (candidates[i].id, candidates[j].id, e) for i, j, _, e in touching if (i, j) in pairs
     ]
+    reaction = scene.rule("A4.3")  # A4.3, as the universe has it
     points = [
         PointRecord(p.position, p.manifold.normal, p.depth, p.impulse,
-                    (candidates[p.a].id, candidates[p.b].id))
+                    (candidates[p.a].id, candidates[p.b].id),
+                    PAIR if candidates[p.a].static or candidates[p.b].static else reaction)
         for p in resolution.points
         if (p.a, p.b) in pairs
     ]  # fmt: skip
+    between_moving = any(point.reaction is not PAIR for point in points)
     velocities_before = {candidates[k].id: before[k] for k in island["bodies"]}
     velocities_after = {candidates[k].id: resolution.velocities[k] for k in island["bodies"]}
     return Contact(
         scene.time, moving, static_ids, restitutions, points, island, velocities_before,
-        velocities_after,
+        velocities_after, line_rule(scene),
+        reaction if scene.universe.is_bent("A4.3") and between_moving else None,
     )  # fmt: skip
 
 
@@ -320,7 +356,14 @@ def _totals(bodies, velocities):
 
 
 def _checked(record):
-    """A7.17: a law the contact must keep, and did not, fails the step."""
+    """A7.17: a law the contact must keep, and did not, fails the step. Where the universe
+    bends A4.3, the moving bodies' momentum must change by (1 - λ) Σ j n (A4.3)."""
+    if not record.reaction_kept:  # A4.3: the impulses λ to 1, and nothing else
+        raise ContactError(
+            f"the contact of {', '.join(record.object_ids)} at t = {record.time} changed the "
+            f"momentum by {record.after['momentum'] - record.before['momentum']}; the bent "
+            f"rule asks for (1 - λ) Σ j n with λ = {record.reaction.value:g} (A4.3)"
+        )
     for law in LAWS:
         if record.expected[law] and not record.kept[law]:  # A7.17
             raise ContactError(
@@ -476,3 +519,60 @@ def _crossings(scene, record):
         obj = scene.get_object(object_id)
         found[object_id] = rigidity.blow(obj, material, change, scene.step_size)
     return found
+
+
+def line_rule(scene):
+    """The offset s of a's push's line in the scene's universe, b's at -s; None for ours (A7.5)."""
+    shift = scene.rule("A7.5")
+    return ONE_LINE if shift.value == 0.0 and shift.radius == 0.0 else shift  # A7.5
+
+
+def _line_rule(shift):
+    """This universe's rule for the pushes' lines, in words."""
+    if shift.value == 0.0:
+        return "the two pushes of a contact act on one line, through the contact point"
+    return (
+        f"the two pushes of a contact act on parallel lines {2.0 * abs(shift.value):g} m apart, "
+        "equal and opposite: momentum is kept and angular momentum is not"
+    )
+
+
+def _line_withholds(scene, shift):
+    """Angular momentum, where two moving bodies can meet (A7.5 bent)."""
+    if scene.collision_kind != "contact" or shift.value == 0.0:
+        return {}
+    moving = [o for o in scene.objects() if takes_part(o) and not o.static]
+    if len(moving) < 2:
+        return {}
+    return {
+        "angular momentum": f"a contact's pushes act on lines {2.0 * abs(shift.value):g} m "
+        "apart: each is a couple, and turns the pair"
+    }
+
+
+def _line_admits(scene, shift):
+    """Tier 8's solver keeps one line for both pushes: a scene on it keeps A7.5."""
+    if shift.value != 0.0 and scene.solver == "tier 8":  # A7.5: Tier 8's rows read no bend
+        raise ValueError("the scene's contacts are solved by Tier 8's solver, whose pushes act "
+                         "on one line: choose Tier 7's (A7.5)")  # fmt: skip
+
+
+universe.register_bend(
+    "A7.5",
+    "The line of a contact's pushes",
+    tier=7,
+    ours="the two pushes of a contact act on one line, through the contact point",
+    parameter="the offset s of each push's line",
+    kind="number",
+    unit=METRE,
+    ours_value=0.0 * METRE,
+    allowed="a length within -0.1 m and 0.1 m",
+    meaning="The push on the first body acts on a line moved sideways by s, the push on the "
+    "second on a line moved by -s. They stay equal and opposite, so momentum is kept, and the "
+    "energy at e = 1; they make a couple of moment 2 s j, so each contact changes the pair's "
+    "angular momentum, the third law's strong form broken and its weak form kept.",
+    checked=checked_line,
+    rule=_line_rule,
+    withholds=_line_withholds,
+    admits=_line_admits,
+)

@@ -25,6 +25,8 @@ import re
 
 import pytest
 
+from simulation.presets.tier0_history import TIER0_HISTORY_PRESETS
+
 from engine.tier0_kinematics_scalar import quantity
 from engine.tier0_kinematics_scalar.quantity import (
     METRE,
@@ -38,7 +40,9 @@ from engine.tier0_kinematics_scalar.quantity import (
 from simulation import presets, readings
 from simulation.scene import Scene
 
-TIER0 = [preset for preset in presets.ALL if preset.tier == 0]
+TIER0 = [
+    preset for preset in presets.ALL if preset.tier == 0 and preset not in TIER0_HISTORY_PRESETS
+]  # the history presets: tests/test_tier0_history_presets.py
 
 # The calculator's moment for each event, as an exact decimal or a quoted figure.
 EXPECTED_EVENTS = {
@@ -114,13 +118,13 @@ EXPECTED_POSITIONS = {
 }
 
 SECTIONS = (
-    "**The question.**",
-    "**The calculator's answer.**",
-    "**In the scene.**",
-    "**Look.**",
-    "**What it shows.**",
-    "**Try.**",
-    "**Build it yourself.**",
+    "### The question",
+    "### The calculator's answer",
+    "### In the scene",
+    "### Look",
+    "### What it shows",
+    "### Try",
+    "### Build it yourself",
 )
 
 
@@ -225,7 +229,7 @@ def test_every_explainer_has_its_sections_and_its_code_builds_the_same_scene(pre
     positions = [text.find(section) for section in SECTIONS]
     assert all(p >= 0 for p in positions) and positions == sorted(positions), preset.key
     assert re.search(
-        r"^\*t = [0-9.]+", text, re.MULTILINE
+        r"^(?:At|From) t = [0-9.]+", text, re.MULTILINE
     ), f"{preset.key} has no moment-by-moment paragraph"
     [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
 

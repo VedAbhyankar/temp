@@ -30,6 +30,7 @@ from simulation.datasets.moon_test import NEWTON_MOON
 from simulation.datasets.planets import ORBITS
 from simulation.presets.evidence import named
 from simulation.presets.preset import Preset
+from simulation.presets.saved_runs import SavedRun
 
 
 def verlet_energy_kept(scene):
@@ -84,6 +85,27 @@ def satellite_verlet(scene):
         mass=decimal("1000", KILOGRAM),
     )
     scene.stop_at_time(decimal("18000", SECOND))
+
+
+def orbit_in_components(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("10", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_gravitation(True)
+    scene.add_body(
+        "Earth",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("5.972e24", KILOGRAM),
+        radius=decimal("6371000", METRE),
+    )
+    scene.add_body(
+        "Satellite",
+        x=Vector2(decimal("7136570", METRE), 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, decimal("7473.4", METRE_PER_SECOND)),
+        mass=decimal("1000", KILOGRAM),
+    )
+    scene.stop_at_time(decimal("6000", SECOND))
 
 
 def satellite_symplectic(scene):
@@ -313,7 +335,7 @@ def taxicab_orbit_by_potential(scene):
         v=Vector2(decimal("-2.06677", METRE_PER_SECOND), decimal("1.55008", METRE_PER_SECOND)),
         mass=decimal("1", KILOGRAM),
     )
-    scene.stop_at_time(decimal("73", SECOND))
+    scene.stop_at_time(decimal("16", SECOND))
 
 
 def taxicab_orbit_by_force(scene):
@@ -335,7 +357,7 @@ def taxicab_orbit_by_force(scene):
         v=Vector2(decimal("-2.06677", METRE_PER_SECOND), decimal("1.55008", METRE_PER_SECOND)),
         mass=decimal("1", KILOGRAM),
     )
-    scene.stop_at_time(decimal("73", SECOND))
+    scene.stop_at_time(decimal("16", SECOND))
 
 
 def euclidean_orbit_by_potential(scene):
@@ -356,7 +378,7 @@ def euclidean_orbit_by_potential(scene):
         v=Vector2(decimal("-2.06677", METRE_PER_SECOND), decimal("1.55008", METRE_PER_SECOND)),
         mass=decimal("1", KILOGRAM),
     )
-    scene.stop_at_time(decimal("73", SECOND))
+    scene.stop_at_time(decimal("12.16", SECOND))
 
 
 def field_with_members(scene):
@@ -391,6 +413,15 @@ def field_turned_off(scene):
     )
     scene.schedule_field("planet", decimal("0.5", SECOND), False)
     scene.stop_at_time(decimal("2", SECOND))
+
+
+# The three orbits' full runs, 73 s, three turns of the Euclidean circle, take eight to thirteen
+# minutes with the World's estimate at every step: saved, played from their files (decision 6),
+# their readings kept every 0.1 s and at the moments the explainers, the notes and the book quote.
+ORBIT_RUN = SavedRun(
+    "73",
+    moments=("0.005", "2", "6.6", "12.16", "14", "14.5", "16", "24.32", "33", "48.64", "50", "66"),
+)
 
 
 # --- evidence: what was measured (simulation.data, A0.40) ---------------------------------
@@ -491,6 +522,17 @@ TIER5_PRESETS = [
         tier=5,
     ),
     Preset(
+        "ORBIT_IN_COMPONENTS",
+        "A circular orbit in components",
+        "A 1000 kg satellite 765 km up on a circle round the Earth: its position, velocity and acceleration turn once every 6000 s while x(t) and y(t) oscillate as a cosine and a sine, at a constant speed of 7473.4 m/s and a pull of 7.826 m/s^2.",
+        orbit_in_components,
+        focus="Satellite",
+        view="plane",
+        strobe=decimal("500", SECOND),
+        tier=5,
+        shows=("position", "velocity", "acceleration", "components", "time graphs"),
+    ),
+    Preset(
         "SATELLITE_SYMPLECTIC",
         "A satellite under symplectic Euler",
         "The same satellite under symplectic Euler: its orbit wobbles 3% in and out and its energy oscillates within each turn, with no drift from turn to turn.",
@@ -503,7 +545,7 @@ TIER5_PRESETS = [
     Preset(
         "SATELLITE_EULER",
         "A satellite under forward Euler",
-        "The same satellite under forward Euler, the known-bad baseline: every step adds energy, and in three turns it spirals out to 15 800 km.",
+        "The same satellite under forward Euler, the known-bad baseline: every step adds energy, and in three turns it spirals out to 15 800 km. At 8820 s the Assumptions panel flags the World's error estimate as untrusted, its premise failed, while the ranges, by then 40 000 km wide, still hold the true circle.",
         satellite_euler,
         focus="Satellite",
         view="plane",
@@ -596,32 +638,35 @@ TIER5_PRESETS = [
     Preset(
         "EUCLIDEAN_ORBIT",
         "A circular orbit in Euclidean space",
-        "A 1 kg moon set circling a 1e12 kg planet 10 m out at 2.58347 m/s goes round once every 24.32 s, keeping its energy and its angular momentum: force law and potential agree.",
+        "A 1 kg moon set circling a 1e12 kg planet 10 m out at 2.58347 m/s goes round once every 24.32 s, three times in its saved 73 s run, keeping its energy and its angular momentum: force law and potential agree.",
         euclidean_orbit_by_potential,
         focus="Moon",
         view="plane",
         strobe=None,
         tier=5,
+        saved=ORBIT_RUN,
     ),
     Preset(
         "TAXICAB_ORBIT_BY_POTENTIAL",
         "A taxicab orbit, its force a potential's gradient",
-        "The same moon in taxicab space, its force -grad of -G M m / (|dx| + |dy|): energy is kept, but the force leaves the line to the planet and the angular momentum swings from 21.5 to 35.0 kg m^2/s.",
+        "The same moon in taxicab space, its force -grad of -G M m / (|dx| + |dy|): energy is kept, but the force leaves the line to the planet and the angular momentum swings between 21.5 and 36.7 kg m^2/s over its saved 73 s run.",
         taxicab_orbit_by_potential,
         focus="Moon",
         view="plane",
         strobe=None,
         tier=5,
+        saved=ORBIT_RUN,
     ),
     Preset(
         "TAXICAB_ORBIT_BY_FORCE",
         "A taxicab orbit, its force a law",
-        "The same moon in taxicab space, its force G M m / r^2 along the line: angular momentum is kept exactly, but the force has no potential, the energy reading moves, and the moon climbs out to 74 m.",
+        "The same moon in taxicab space, its force G M m / r^2 along the line: angular momentum is kept exactly, but the force has no potential, the energy reading moves, and over its saved 73 s run the moon climbs out to 74 m.",
         taxicab_orbit_by_force,
         focus="Moon",
         view="plane",
         strobe=None,
         tier=5,
+        saved=ORBIT_RUN,
     ),
     Preset(
         "FIELD_WITH_MEMBERS",

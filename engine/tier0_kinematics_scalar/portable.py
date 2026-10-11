@@ -9,8 +9,8 @@ Python's own tools:
 - math.fma, the product a * b + c rounded once, which exists from Python 3.13 alone.
 
 compensated_sum(iterable, start=0) gives CPython 3.13's sum, bit for bit, on every
-interpreter (A0.44), and fma(a, b, c) gives a * b + c correctly rounded, or refuses an
-input it is not proven for (A0.45).
+interpreter (A0.48), and fma(a, b, c) gives a * b + c correctly rounded, or refuses an
+input it is not proven for (A0.49).
 
 Derivation: docs/tier_notes/tier0.md, "One result on every interpreter".
 """
@@ -21,13 +21,13 @@ from engine.tier0_kinematics_scalar.quantity import _two_product
 
 __all__ = ["compensated_sum", "fma"]
 
-# --- sums: CPython 3.13's builtin sum, written out (A0.44) --------------------------------
+# --- sums: CPython 3.13's builtin sum, written out (A0.48) --------------------------------
 
 _LONG_MIN, _LONG_MAX = -(2**63), 2**63 - 1  # C's long and Py_ssize_t on a 64-bit Linux or macOS
 
 
 def _neumaier_sum(iterable, start=0):
-    """CPython 3.13's builtin sum(iterable, start), step for step (A0.44).
+    """CPython 3.13's builtin sum(iterable, start), step for step (A0.48).
 
     Python/bltinmodule.c, builtin_sum_impl, of CPython 3.13.16 on a 64-bit Linux or macOS,
     where C's long and Py_ssize_t hold -2**63 to 2**63 - 1, has three loops, and this is each
@@ -57,7 +57,7 @@ def _neumaier_sum(iterable, start=0):
         raise TypeError("sum() can't sum bytearray [use b''.join(seq) instead]")
     items = iter(iterable)
     result = start
-    if type(result) is int and _LONG_MIN <= result <= _LONG_MAX:  # loop 1, A0.44
+    if type(result) is int and _LONG_MIN <= result <= _LONG_MAX:  # loop 1, A0.48
         total = result
         for item in items:
             kind = type(item)
@@ -70,7 +70,7 @@ def _neumaier_sum(iterable, start=0):
             break
         else:
             return total
-    if type(result) is float:  # loop 2, A0.44: Neumaier's compensation
+    if type(result) is float:  # loop 2, A0.48: Neumaier's compensation
         s, c = result, 0.0
         for item in items:
             if type(item) is float:
@@ -84,17 +84,17 @@ def _neumaier_sum(iterable, start=0):
             if isinstance(item, int):
                 value = int.__index__(item)
                 if _LONG_MIN <= value <= _LONG_MAX:
-                    s += float(value)  # A0.44: an int is added uncompensated
+                    s += float(value)  # A0.48: an int is added uncompensated
                     continue
             if c and math.isfinite(c):
                 s += c
             result = s + item
             break
         else:
-            if c and math.isfinite(c):  # A0.44: a zero, infinite or NaN c is left out
+            if c and math.isfinite(c):  # A0.48: a zero, infinite or NaN c is left out
                 s += c
             return s
-    for item in items:  # loop 3, A0.44: plain addition
+    for item in items:  # loop 3, A0.48: plain addition
         result = result + item
     return result
 
@@ -116,7 +116,7 @@ _PROBES = (
 
 
 def _builtin_is_neumaiers():
-    """Whether the builtin sum gives _neumaier_sum's bits on every probe (A0.44)."""
+    """Whether the builtin sum gives _neumaier_sum's bits on every probe (A0.48)."""
     for items, start in _PROBES:
         found, wanted = sum(items, start), _neumaier_sum(items, start)
         if type(found) is not type(wanted) or repr(found) != repr(wanted):
@@ -127,16 +127,16 @@ def _builtin_is_neumaiers():
 
 
 # The builtin, in C, where it is the same Neumaier sum (CPython 3.12 on), checked by the
-# probes; the same steps in Python elsewhere (PyPy, CPython before 3.12). A0.44
+# probes; the same steps in Python elsewhere (PyPy, CPython before 3.12). A0.48
 compensated_sum = sum if _builtin_is_neumaiers() else _neumaier_sum
 
 
-# --- the fused product: a * b + c rounded once (A0.45) ---------------------------------------
+# --- the fused product: a * b + c rounded once (A0.49) ---------------------------------------
 
 
 def _fma_fallback(a, b, c):
     """a * b + c, rounded once to the nearest binary64, ties to even, for the inputs below;
-    an ArithmeticError for the rest (A0.45).
+    an ArithmeticError for the rest (A0.49).
 
     Covered, with the proof:
 
@@ -166,7 +166,7 @@ def _fma_fallback(a, b, c):
       +0.0, as fma gives for a nonzero product cancelled by c.
 
     Not covered, and refused: a nonzero a or b outside 2**-450 to 2**450, where Dekker's
-    split may overflow or its error fall below the normal range (A0.45)."""
+    split may overflow or its error fall below the normal range (A0.49)."""
     a, b, c = float(a), float(b), float(c)
     if not (math.isfinite(a) and math.isfinite(b) and math.isfinite(c)):
         if math.isinf(c) and math.isfinite(a) and math.isfinite(b):
@@ -178,13 +178,13 @@ def _fma_fallback(a, b, c):
     if a == 0.0 or b == 0.0:
         return a * b + c
     p, e = _two_product(a, b)
-    if e is None:  # A0.45: Dekker's product is exact only for 2**-450 < |a|, |b| < 2**450
+    if e is None:  # A0.49: Dekker's product is exact only for 2**-450 < |a|, |b| < 2**450
         raise ArithmeticError(
-            f"A0.45: fma({a!r}, {b!r}, {c!r}) has a factor outside 2**-450 to 2**450, where "
+            f"A0.49: fma({a!r}, {b!r}, {c!r}) has a factor outside 2**-450 to 2**450, where "
             "the fallback for math.fma (Python 3.13) is not proven correctly rounded"
         )
     return math.fsum((p, e, c))
 
 
-# math.fma where the interpreter has it (Python 3.13 on); the proven fallback elsewhere. A0.45
+# math.fma where the interpreter has it (Python 3.13 on); the proven fallback elsewhere. A0.49
 fma = getattr(math, "fma", _fma_fallback)

@@ -259,8 +259,16 @@ def predictability(scene, name):
     """The share of discs whose place is proven, the meetings per disc, and why the others
     were lost (A12.5)."""
     engine = scene.gas(name).engine
+    lost = dict(engine.lost)
     return {"proven": engine.proven_fraction(), "collisions_per_disc": engine.collisions_per_disc(),
-            "lost": dict(engine.lost), "events": engine.events}  # fmt: skip
+            "lost": lost, "lost_count": sum(lost.values()), "events": engine.events}  # fmt: skip
+
+
+def reversals(scene, name):
+    """Each reversal of the gas: the moment, meetings per disc and share proven at the turn,
+    and at its return the miss from the start in diameters, the discs proven back, and the
+    meetings after which each lost disc's proof ended (A12.3, A12.5)."""
+    return [dict(turn) for turn in scene.gas(name).turns]
 
 
 def drawing(scene):
@@ -293,6 +301,23 @@ def report_lines(scene):
         p = predictability(scene, gas.name)
         lines.append(f"    {p['events']} events, {p['collisions_per_disc']:.2f} meetings per disc, "
                      f"{100 * p['proven']:.1f}% of places proven")  # fmt: skip
+        if p["lost_count"]:
+            why = ", ".join(f"{n} by {reason}" for reason, n in p["lost"].items() if n)
+            lines.append(f"    {p['lost_count']} places lost (A12.5): {why}")
+        for turn in reversals(scene, gas.name):
+            lines.append(f"    reversed at {turn['at'] * 1e12:.6g} ps after "
+                         f"{turn['collisions']:.2f} meetings per disc, "
+                         f"{100 * turn['proven']:.0f}% proven")  # fmt: skip
+            back = turn.get("return")
+            if back is None:
+                continue
+            lost = back["lost after"]
+            after = (f"; proofs lost after {lost[len(lost) // 2]} meetings (median), "
+                     f"{lost[0]} to {lost[-1]}") if lost else ""  # fmt: skip
+            lines.append(f"    back at {turn['returns at'] * 1e12:.6g} ps: miss {back['rms']:.3g} "
+                         f"diameters rms, {back['largest']:.3g} largest; {back['held']} disc{'' if back['held'] == 1 else 's'} "
+                         f"proven back at their start, {100 * back['proven']:.0f}% proven"
+                         f"{after}")  # fmt: skip
         found = pressure(scene, gas.name)
         if found:
             lines.append(

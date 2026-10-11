@@ -734,7 +734,7 @@ The plan's A11.54 to A11.56 and A11.63, the grid's materials and its reading of 
 
 ## Re-openings
 
-1. One result on every interpreter (2026-10-07, with Tier 0's re-opening 11). The trapezoid sum of `simulation/wave_bench_sheets.py`, the slit's share of power, now goes through Tier 0's `compensated_sum`, as every float sum does (A0.44). On CPython `compensated_sum` is the builtin itself, so no CPython result changed; on PyPy it is CPython 3.13's sum written out, and the two interpreters give the same bits.
+1. One result on every interpreter (2026-10-07, with Tier 0's re-opening 12). The trapezoid sum of `simulation/wave_bench_sheets.py`, the slit's share of power, now goes through Tier 0's `compensated_sum`, as every float sum does (A0.44). On CPython `compensated_sum` is the builtin itself, so no CPython result changed; on PyPy it is CPython 3.13's sum written out, and the two interpreters give the same bits.
 
 ## Concept to code
 

@@ -1,0 +1,92 @@
+{
+ "seed": {
+  "start": "Horizons, 1682 Aug 31.0 TDB: record 90000026 (SAO/1682) and DE441",
+  "epoch_jd": "2335640.500000000",
+  "steps_days": [
+   0.0625,
+   0.03125
+  ],
+  "duration_days": 29000,
+  "integrator": "velocity verlet, binary64 (A5.29)"
+ },
+ "kepler_period_days": 28287.211043130545,
+ "kepler_semi_major_axis_m": 2718023545236.012,
+ "runs": {
+  "the Sun alone": {
+   "pullers": [
+    "Sun"
+   ],
+   "perihelia_h": [
+    2335655.7793711578,
+    2363943.4971865625
+   ],
+   "perihelia_half": [
+    2335655.77939277,
+    2363943.1171274674
+   ],
+   "return_jd": 2363943.1171274674,
+   "truncation_days": 0.12668636503318945
+  },
+  "the Sun, Jupiter and Saturn": {
+   "pullers": [
+    "Sun",
+    "Jupiter",
+    "Saturn"
+   ],
+   "perihelia_h": [
+    2335655.779334293,
+    2363603.50436417
+   ],
+   "perihelia_half": [
+    2335655.779355906,
+    2363603.13520466
+   ],
+   "return_jd": 2363603.13520466,
+   "truncation_days": 0.12305317011972268
+  },
+  "the planets known in 1759": {
+   "pullers": [
+    "Sun",
+    "Mercury",
+    "Venus",
+    "Earth and Moon",
+    "Mars",
+    "Jupiter",
+    "Saturn"
+   ],
+   "perihelia_h": [
+    2335655.7793463203,
+    2363596.0622797185
+   ],
+   "perihelia_half": [
+    2335655.779367933,
+    2363595.6932537756
+   ],
+   "return_jd": 2363595.6932537756,
+   "truncation_days": 0.12300864762316148
+  },
+  "every planet": {
+   "pullers": [
+    "Sun",
+    "Mercury",
+    "Venus",
+    "Earth and Moon",
+    "Mars",
+    "Jupiter",
+    "Saturn",
+    "Uranus",
+    "Neptune"
+   ],
+   "perihelia_h": [
+    2335655.779346335,
+    2363590.2796579595
+   ],
+   "perihelia_half": [
+    2335655.779367948,
+    2363589.9107798547
+   ],
+   "return_jd": 2363589.9107798547,
+   "truncation_days": 0.12295936824132998
+  }
+ }
+}

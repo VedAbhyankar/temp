@@ -8,11 +8,15 @@ The question this tier answers: is there one rule from which every motion follow
 
 ## Scope
 
-**In.** Generalized coordinates, each with its dimension (`coordinates.py`). A system given by the places of its masses, or by T written by hand, and its potential U(q, t) (`lagrangian.py`). The Euler–Lagrange equations by nested dual numbers, solved through a mass matrix factored with interval pivots (`linear.py`). The Hamiltonian by the Legendre transform (`hamiltonian.py`). Forward Euler and RK4 as baselines; Störmer–Verlet for a separable H; the implicit midpoint rule for any H, each step proven by Krawczyk's test (`integrators.py`, `krawczyk.py`); a step's Jacobian and its symplectic defect; H's proven band under Verlet for a linear system (`bands.py`). Noether's kept quantities, found from L's symmetries (`noether.py`). Equilibria and normal modes, each root proven (`modes.py`). Pulls as r⁻ⁿ, the eccentricity vector and Poisson brackets (`central.py`, `brackets.py`). Twins and Benettin's Lyapunov estimate (`chaos.py`). Clouds of states and their area (`cloud.py`). A catalogue of named systems (`catalog.py`). In the scene: systems, twins, clouds and the Noether table (`simulation/systems.py`).
+### In
 
-**Forbidden at this tier** (spec, Tier 10). Symbolic differentiation, a computer-algebra system. Nonholonomic constraints. Dissipation written into L. Velocity-dependent potentials beyond turning coordinates. Fields as coordinates.
+Generalized coordinates, each with its dimension (`coordinates.py`). A system given by the places of its masses, or by T written by hand, and its potential U(q, t) (`lagrangian.py`). The Euler–Lagrange equations by nested dual numbers, solved through a mass matrix factored with interval pivots (`linear.py`). The Hamiltonian by the Legendre transform (`hamiltonian.py`). Forward Euler and RK4 as baselines; Störmer–Verlet for a separable H; the implicit midpoint rule for any H, each step proven by Krawczyk's test (`integrators.py`, `krawczyk.py`); a step's Jacobian and its symplectic defect; H's proven band under Verlet for a linear system (`bands.py`). Noether's kept quantities, found from L's symmetries (`noether.py`). Equilibria and normal modes, each root proven (`modes.py`). Pulls as r⁻ⁿ, the eccentricity vector and Poisson brackets (`central.py`, `brackets.py`). Twins and Benettin's Lyapunov estimate (`chaos.py`). Clouds of states and their area (`cloud.py`). A catalogue of named systems (`catalog.py`). In the scene: systems, twins, clouds and the Noether table (`simulation/systems.py`).
 
-**Trigger to leave.** Two charged pith balls on threads hang straight down in every Tier 10 Lagrangian, where Coulomb's law spreads them 0.13139 m apart (`tests/test_tier10_charged_pith_balls.py`, see *The trigger to leave*).
+Forbidden at this tier (spec, Tier 10). Symbolic differentiation, a computer-algebra system. Nonholonomic constraints. Dissipation written into L. Velocity-dependent potentials beyond turning coordinates. Fields as coordinates.
+
+### Trigger to leave
+
+Two charged pith balls on threads hang straight down in every Tier 10 Lagrangian, where Coulomb's law spreads them 0.13139 m apart (`tests/test_tier10_charged_pith_balls.py`, see *The trigger to leave*).
 
 ## The lesson
 
@@ -114,27 +118,27 @@ A system lives in the scene by name (A10.17): `scene.add_lagrangian_system(name,
 
 | Id | Statement |
 |---|---|
-| **A10.1** | A system is its coordinates and L = T − U; the what-if L = T + U is flagged |
-| **A10.2** | Every derivative of L by nested dual numbers, exact within its range |
-| **A10.3** | The mass matrix is surely positive definite, or the state is refused |
-| **A10.4** | L is quadratic in the velocities; constraints are holonomic |
-| **A10.5** | H is the Legendre transform of L; T + U for fixed places; Jacobi's integral in turning ones |
-| **A10.6** | A symmetry is promised by L's form, evidence at the states checked, or broken |
-| **A10.7** | A symplectic step's Jacobian is checked |
-| **A10.8** | An implicit step, and an equilibrium, are proven by Krawczyk's test |
-| **A10.9** | Störmer–Verlet only for a separable H with a constant mass matrix and no kinetic energy at rest |
-| **A10.10** | Truncation is estimated by Richardson's rule, and proven for a linear system |
-| **A10.11** | Twins and the horizon are read from runs |
-| **A10.12** | Turning coordinates are a choice of coordinates; the scene's frame stays inertial |
-| **A10.13** | A bracket that holds zero is evidence at the state; one that excludes it proves change |
-| **A10.14** | A section's crossing lies within its window, the cubic's distance from the quintic's root |
-| **A10.15** | Interactions in a Lagrangian act at once |
-| **A10.16** | A pull as r⁻ⁿ with n other than 2 is a what-if |
-| **A10.17** | A system lives in a scene by name, on the scene's clock |
-| **A10.18** | A system's laws come from its Lagrangian's symmetries |
-| **A10.19** | A cloud of states is stepped together and its area read with its estimate |
-| **A10.20** | A twin starts a set offset away, and the pair's separation is read every step |
-| **A10.21** | A system's start is typed or dragged, and the run begins again from it |
+| A10.1 | A system is its coordinates and L = T − U; the what-if L = T + U is flagged |
+| A10.2 | Every derivative of L by nested dual numbers, exact within its range |
+| A10.3 | The mass matrix is surely positive definite, or the state is refused |
+| A10.4 | L is quadratic in the velocities; constraints are holonomic |
+| A10.5 | H is the Legendre transform of L; T + U for fixed places; Jacobi's integral in turning ones |
+| A10.6 | A symmetry is promised by L's form, evidence at the states checked, or broken |
+| A10.7 | A symplectic step's Jacobian is checked |
+| A10.8 | An implicit step, and an equilibrium, are proven by Krawczyk's test |
+| A10.9 | Störmer–Verlet only for a separable H with a constant mass matrix and no kinetic energy at rest |
+| A10.10 | Truncation is estimated by Richardson's rule, and proven for a linear system |
+| A10.11 | Twins and the horizon are read from runs |
+| A10.12 | Turning coordinates are a choice of coordinates; the scene's frame stays inertial |
+| A10.13 | A bracket that holds zero is evidence at the state; one that excludes it proves change |
+| A10.14 | A section's crossing lies within its window, the cubic's distance from the quintic's root |
+| A10.15 | Interactions in a Lagrangian act at once |
+| A10.16 | A pull as r⁻ⁿ with n other than 2 is a what-if |
+| A10.17 | A system lives in a scene by name, on the scene's clock |
+| A10.18 | A system's laws come from its Lagrangian's symmetries |
+| A10.19 | A cloud of states is stepped together and its area read with its estimate |
+| A10.20 | A twin starts a set offset away, and the pair's separation is read every step |
+| A10.21 | A system's start is typed or dragged, and the run begins again from it |
 
 Tier 10 also restates A2.10 (the scene's frame is inertial; turning coordinates are a choice of coordinates) and adds A5.30 (a planet turns only when the scene asks), each a logged re-opening in its tier's notes.
 
@@ -211,4 +215,4 @@ The spec takes derivatives of L by finite differences; the engine takes them by 
 
 Tier 10 is closed. Each change made to it since is logged here.
 
-1. **One result on every interpreter (2026-10-07, with Tier 0's re-opening 11).** Python's builtin `sum()` of floats is compensated on CPython from 3.12 and plain on PyPy 3.11, so a run gave different last bits on the two. Every float sum in this tier now goes through Tier 0's `compensated_sum`: the Lyapunov estimate's mean, windows and spread and the scaled distance of `chaos.py` (5 calls), the cloud's gap in `cloud.py` (1), the modes' matrix product and bound in `modes.py` (2) and Simpson's inner sum in `action.py` (1); and in the simulation the tadpole's mean lead in `simulation/presets/tier10.py` (1) and the Trojans' mean and spread in `simulation/datasets/trojans.py` (2). On CPython `compensated_sum` is the builtin itself, so no CPython result changed; on PyPy it is CPython 3.13's sum written out, and the two interpreters give the same bits (A0.44).
+1. One result on every interpreter (2026-10-07, with Tier 0's re-opening 12). Python's builtin `sum()` of floats is compensated on CPython from 3.12 and plain on PyPy 3.11, so a run gave different last bits on the two. Every float sum in this tier now goes through Tier 0's `compensated_sum`: the Lyapunov estimate's mean, windows and spread and the scaled distance of `chaos.py` (5 calls), the cloud's gap in `cloud.py` (1), the modes' matrix product and bound in `modes.py` (2) and Simpson's inner sum in `action.py` (1); and in the simulation the tadpole's mean lead in `simulation/presets/tier10.py` (1) and the Trojans' mean and spread in `simulation/datasets/trojans.py` (2). On CPython `compensated_sum` is the builtin itself, so no CPython result changed; on PyPy it is CPython 3.13's sum written out, and the two interpreters give the same bits (A0.44).

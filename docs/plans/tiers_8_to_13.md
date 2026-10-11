@@ -30,18 +30,18 @@ rigour and accuracy are paramount."
 
 The plan answers in five ways.
 
-1. **Every law is earned before it is used.** Each tier's lesson outline names the thought experiment or the symmetry
+1. Every law is earned before it is used. Each tier's lesson outline names the thought experiment or the symmetry
    that forces each law (Galileo's ship, Noether's theorem, Faraday's moving magnet, Einstein's light clock), the
    "what if" the sandbox runs with the law switched off or bent, and the numbers.
-2. **Every tier has at least five wacky presets**, each a scene the sandbox runs, with an explainer whose numbers are
+2. Every tier has at least five wacky presets, each a scene the sandbox runs, with an explainer whose numbers are
    read from runs. Across the six tier files there are 74 of them.
-3. **Fields become first-class.** Tier 11 is split so that a changing magnetic field visibly makes an electric
+3. Fields become first-class. Tier 11 is split so that a changing magnetic field visibly makes an electric
    field, a changing electric field makes a magnetic one, and the two together travel at c. The fields are drawn as
    layers the user toggles, and the user disturbs one field and watches the other answer (section 4).
-4. **Older models stay, as limits with a bounded error.** A deeper law does not delete the older one: the older one
+4. Older models stay, as limits with a bounded error. A deeper law does not delete the older one: the older one
    is derived from it, its error is bounded and declared in the ranges, and a preset outside its domain fails the
    check in the sandbox. That failure is the next tier's trigger (section 7).
-5. **Every assumption is mapped to the code**, the spec's A1 to A9 and the ones the code leaves implicit, with the
+5. Every assumption is mapped to the code, the spec's A1 to A9 and the ones the code leaves implicit, with the
    tier and the commit that relaxes each (section 5).
 
 ## 2. The sequence and the dependency graph
@@ -64,7 +64,9 @@ The plan answers in five ways.
                                                               relativity
 ```
 
-**Why this order.** Each arrow is a failing test written in the earlier tier's vocabulary:
+### Why this order
+
+Each arrow is a failing test written in the earlier tier's vocabulary:
 
 | From | To | The failing scenario |
 |---|---|---|
@@ -79,15 +81,17 @@ The plan answers in five ways.
 | 11c | 13b | Maxwell's equations, Galilean-transformed to a frame moving at 0.5 c, fail Ampère–Maxwell's law by a residual of 0.75 c² times the field's slope. |
 | 12 | 13b | An electron gas at 10⁹ K has 5.16% of its electrons faster than light under Maxwell–Boltzmann. |
 
-**Parallel work.** The spec says to work tier by tier, in order (Operating Instructions, item 1); the plan
+### Parallel work
+
+The spec says to work tier by tier, in order (Operating Instructions, item 1); the plan
 keeps that rule for the order in which tiers close. Three kinds of work run in parallel without breaking it:
 
-- **Within a tier**, five roles: the engine (E), the simulation (S), the sandbox (V), the presets and explainers (P),
+- Within a tier, five roles: the engine (E), the simulation (S), the sandbox (V), the presets and explainers (P),
   and the notes, walkthrough and guide page (D). E goes first, from the failing test; S and V start when E's first
   interfaces are committed; P starts when S's Scene calls exist; D starts when P's runs give numbers.
-- **Two tracks after 11a.** The spec's own Tier 11 trigger to Tier 12 (a charged gas) is written in 11a's vocabulary,
+- Two tracks after 11a. The spec's own Tier 11 trigger to Tier 12 (a charged gas) is written in 11a's vocabulary,
   so Tier 12 can open when 11a closes and run beside 11b, 11c and 11d. This is a proposal for the owner (decision D2).
-- **The thread and the prerequisites** touch closed tiers as logged re-openings, each its own commit, and run beside
+- The thread and the prerequisites touch closed tiers as logged re-openings, each its own commit, and run beside
   everything.
 
 | Stage | Agents at once | Roles |
@@ -108,7 +112,7 @@ E, S, V, P, D, and runs the tier's tests and `tools/style.py scan` before each m
 
 ## 3. The tiers in one paragraph each
 
-**Tier 8: constraints, joints and friction** (`tier8.md`). Tier 7's three-box stack sinks because each contact is
+Tier 8: constraints, joints and friction (`tier8.md`). Tier 7's three-box stack sinks because each contact is
 solved alone with no memory and no friction. Tier 8 names the pattern Tier 7 used, a `Constraint`, and gives it a
 memory: warm starting from last step's impulse, matched to the same contact by its features. It adds Coulomb friction
 with a static and a kinetic coefficient, a contact that sticks while its sliding speed's range holds zero, a distance
@@ -118,20 +122,20 @@ Gauss's arithmetic-geometric mean, whose two sequences bracket the limit and so 
 formula becomes a limit with a proven error. The lesson earns the constraint force as the force with no formula,
 d'Alembert's workless constraint and Gauss's least constraint, and friction from Bowden and Tabor's asperities.
 
-**Tier 9: oscillation and waves** (`tier9.md`). A joint cannot bounce. Tier 9 adds the spring, Hooke's law earned as
+Tier 9: oscillation and waves (`tier9.md`). A joint cannot bounce. Tier 9 adds the spring, Hooke's law earned as
 the first term of any smooth potential near its minimum, damping, driving and resonance, coupled oscillators and
 their normal modes, a chain of masses, and the first field with a state of its own, a string on a grid. For linear
 systems the integrator's error is proven: the exact motion keeps the energy norm, so the global error is at most the
 sum of the steps' local bounds. At a Courant number of exactly 1 the string's leapfrog scheme is exact on its nodes.
 
-**Tier 10: analytical mechanics** (`tier10.md`). Joints solved one impulse at a time leak energy from a double
+Tier 10: analytical mechanics (`tier10.md`). Joints solved one impulse at a time leak energy from a double
 pendulum. Tier 10 derives equations of motion from L = T − U by nested dual numbers, exact within their ranges, and
 integrates them with methods whose every step the engine proves symplectic by computing its Jacobian. Noether's
 theorem becomes code: a coordinate on which L does not depend is found, and its momentum is promised. Phase-space
 area, chaos and the prediction horizon, Bertrand's theorem (the inverse-cube universe), the brachistochrone and the
 bead on a spinning hoop are its scenes.
 
-**Tier 11: electromagnetism in four sub-tiers** (`tier11.md`, and section 4 below). 11a adds charge, the ampere,
+Tier 11: electromagnetism in four sub-tiers (`tier11.md`, and section 4 below). 11a adds charge, the ampere,
 Coulomb's law, the magnetic field, the Lorentz force stepped by the Boris pusher (whose phase error per step is known
 in closed form) and the three-axis cross product. 11b adds Faraday's law, Lenz's law as energy conservation, and
 circuits with resistance and inductance, in the quasi-static limit. 11c relaxes A5 for electromagnetism: fields with a
@@ -140,12 +144,12 @@ disturbance into one field and watches the other answer. 11d adds matter: permit
 refraction, interference, diffraction, thin films, and ray optics as the short-wavelength limit, checked against the
 waves.
 
-**Tier 12: thermodynamics and statistical mechanics** (`tier12.md`). A gas of hard discs, stepped from collision to
+Tier 12: thermodynamics and statistical mechanics (`tier12.md`). A gas of hard discs, stepped from collision to
 collision at the exact moments, gives temperature, pressure, the Maxwell–Boltzmann distribution, the ideal gas law
 as a dilute limit, and entropy by counting. Run backwards, it does not return to its corner: the engine's own ranges
 grow by a factor at every collision and cover the box before the reversal, which shows why.
 
-**Tier 13b: special relativity** (`tier13b.md`). Forced twice: a hot gas with electrons faster than light, and
+Tier 13b: special relativity (`tier13b.md`). Forced twice: a hot gas with electrons faster than light, and
 Maxwell's equations failing under a Galilean change of frame. 4-vectors on Tier 1's `Vector` with the Minkowski
 metric, a proper time for every body, the Lorentz transformation, energy and momentum as one 4-vector, mass and
 energy as one quantity. Newtonian mechanics stays, as the limit β → 0 with a proven bound declared in the ranges.
@@ -163,16 +167,16 @@ instantaneously at a distance) is "not relaxed anywhere in this spec". The owner
 disturbance generate a disturbance in another field, and optics. Three code-level reasons put that outside the
 spec's Tier 11:
 
-1. **An induced field has no source charge.** Faraday's law, curl E = −∂B/∂t, gives an electric field whose curl is
+1. An induced field has no source charge. Faraday's law, curl E = −∂B/∂t, gives an electric field whose curl is
    nonzero. The spec's Tier 11 builds E as a sum of Coulomb fields, each the gradient of a potential, and Tier 5's
    `calculus.curl` proves such a field curl-free wherever its potential is twice differentiable (A5.19). No sum of
    Coulomb fields can hold Faraday's E: the class that holds it is a new one.
-2. **A field that travels needs a state.** Under A5 a field is a function of the sources' present positions:
+2. A field that travels needs a state. Under A5 a field is a function of the sources' present positions:
    `Field.field_at(at, masses, positions, metric)` in `engine/tier5_gravitation/fields.py`. A wave between two
    charges is a field that exists where no source is and remembers what the sources did a while ago. It needs a state
    that the scene's clock steps, beside the bodies: a grid of values, or a history of each source's trajectory. No
    class in the engine holds either.
-3. **Optics is the behaviour of that state in matter.** Reflection and refraction are boundary conditions on a
+3. Optics is the behaviour of that state in matter. Reflection and refraction are boundary conditions on a
    travelling field at a change of permittivity; interference and diffraction are its superposition. Ray optics is
    its short-wavelength limit. None of it exists without point 2.
 
@@ -180,10 +184,10 @@ spec's Tier 11:
 
 | Sub-tier | Adds | Forced by (written in the sub-tier before's vocabulary) | Relaxes |
 |---|---|---|---|
-| **11a: charge, static fields, the Lorentz force** | charge, the ampere; Coulomb's law; E and its potential φ; B from wires and coils by Biot–Savart, and from the vector potential A as B = curl A by dual numbers; the Lorentz force; the Boris pusher; the three-axis cross product | `tests/test_tier10_charged_pith_balls.py`: the spec's own trigger | — |
-| **11b: induction** | magnetic flux; Faraday's law in a loop, EMF = −dΦ/dt; Lenz's law; rings with resistance and self-inductance; magnets as dipoles that move; the quasi-static limit, stated with its domain | `tests/test_tier11a_magnet_into_a_ring.py`: a magnet pushed into a copper ring at 1 m/s drives no current in 11a | — |
-| **11c: fields that move** | Maxwell's four equations stepped on a Yee grid, E and B each with its own state; the displacement current; charge-conserving current deposition; an absorbing boundary; Liénard–Wiechert retarded fields of point charges; field energy and momentum; the Poynting vector | `tests/test_tier11b_wiggle_and_wait.py`: a current switched on in a coil pushes a test charge 1 m away within the first nanosecond; causality forbids any push before 3.33564 ns | A5 for electromagnetism; the strong third law (momentum survives with the field's momentum counted) |
-| **11d: optics** | permittivity and conductivity per cell; perfect conductors; reflection and refraction checked against Fresnel's equations; interference, diffraction, thin films; complex numbers with ranges; ray optics by Fermat's principle, checked against the waves | `tests/test_tier11c_glass_slab.py`: a plane wave meets a slab of n = 1.5 and the grid has no glass to reflect 4% | — |
+| 11a: charge, static fields, the Lorentz force | charge, the ampere; Coulomb's law; E and its potential φ; B from wires and coils by Biot–Savart, and from the vector potential A as B = curl A by dual numbers; the Lorentz force; the Boris pusher; the three-axis cross product | `tests/test_tier10_charged_pith_balls.py`: the spec's own trigger | — |
+| 11b: induction | magnetic flux; Faraday's law in a loop, EMF = −dΦ/dt; Lenz's law; rings with resistance and self-inductance; magnets as dipoles that move; the quasi-static limit, stated with its domain | `tests/test_tier11a_magnet_into_a_ring.py`: a magnet pushed into a copper ring at 1 m/s drives no current in 11a | — |
+| 11c: fields that move | Maxwell's four equations stepped on a Yee grid, E and B each with its own state; the displacement current; charge-conserving current deposition; an absorbing boundary; Liénard–Wiechert retarded fields of point charges; field energy and momentum; the Poynting vector | `tests/test_tier11b_wiggle_and_wait.py`: a current switched on in a coil pushes a test charge 1 m away within the first nanosecond; causality forbids any push before 3.33564 ns | A5 for electromagnetism; the strong third law (momentum survives with the field's momentum counted) |
+| 11d: optics | permittivity and conductivity per cell; perfect conductors; reflection and refraction checked against Fresnel's equations; interference, diffraction, thin films; complex numbers with ranges; ray optics by Fermat's principle, checked against the waves | `tests/test_tier11c_glass_slab.py`: a plane wave meets a slab of n = 1.5 and the grid has no glass to reflect 4% | — |
 
 The spec's acceptance scenarios for Tier 11 (like and opposite charges with Coulomb's force exactly; cyclotron motion
 at r = mv/(qB); the dipole's field lines from + to −) all belong to 11a. The spec's trigger to Tier 12 (a charged gas)
@@ -207,19 +211,19 @@ A flat scene is a plane through space (A5.20): Coulomb's force between two point
 gravitation does. A two-dimensional Maxwell grid holds fields that do not change along z, so each charge on it is an
 infinite line of charge across the plane, whose field falls as 1/r. The plan keeps both and says which is which:
 
-- **11a and 11b** use point charges in a plane through space (A5.20 kept): 1/r².
-- **11c's retarded formulation** uses point charges, in two axes or three: 1/r² near, 1/r radiation far.
-- **11c's grid formulation in two axes** holds line charges and line currents: the field near a charge falls as 1/r,
+- 11a and 11b use point charges in a plane through space (A5.20 kept): 1/r².
+- 11c's retarded formulation uses point charges, in two axes or three: 1/r² near, 1/r radiation far.
+- 11c's grid formulation in two axes holds line charges and line currents: the field near a charge falls as 1/r,
   its radiation as 1/√r, and a pulse leaves a wake behind its front, since in two dimensions the wave equation's
   Green's function is proportional to H(t − r/c)/√(t² − r²/c²), nonzero for every t > r/c (Huygens's principle, a
   sharp front with nothing behind it, holds in three dimensions and fails in two). The wake is itself a preset
   (FLASH_IN_FLATLAND).
-- **The grid's two polarizations.** In two axes Maxwell's equations split into two independent sets: (E_x, E_y, B_z),
+- The grid's two polarizations. In two axes Maxwell's equations split into two independent sets: (E_x, E_y, B_z),
   E in the plane, for charges moving in the plane; and (E_z, B_x, B_y), E across the plane. A grid chooses one. A
   charge moving in the plane feels q(E + v × B) with E in the plane and v × (B_z ẑ) = B_z (v_y, −v_x) in the plane,
   so it stays in the plane: the first set is the one particles couple to. Brewster's angle appears for one set and
   not the other, as Fresnel's equations say (BREWSTER_TWO_WAYS).
-- **One-dimensional grids** hold sheets of charge. In one dimension the scheme at a Courant number of exactly 1 is
+- One-dimensional grids hold sheets of charge. In one dimension the scheme at a Courant number of exactly 1 is
   exact on its nodes, so the causality trigger is answered with a proven range: a sheet shaken in its own plane, the
   field of a surface current K = σ v(t), E = −K(t − |x|/c)/(2 ε₀ c) (Feynman, Lectures Vol. II, §18-4), arrives at a
   sheet 1 m away at 3.33564 ns, exactly.
@@ -235,17 +239,23 @@ is one field of the environment with three formulations, the user's choice at an
 | "retarded" (11c) | Liénard–Wiechert from each charge's own recorded trajectory, at its retarded time | relaxed | the far charge answers after r/c; a kink in the field lines runs outward at c |
 | "grid" (11c, 11d) | E and B on a Yee grid, each its own state, stepped by Faraday's and Ampère–Maxwell's laws | relaxed | waves, cavities, radiation patterns, optics |
 
-**Layers.** Each is a reading of the scene and a toggle in the view: E (arrows coloured by |E|, Tier 5's style); B
+#### Layers
+
+Each is a reading of the scene and a toggle in the view: E (arrows coloured by |E|, Tier 5's style); B
 (in two axes the across-plane B_z as a diverging wash, red out of the page, blue into it); φ and A (potentials, in
 the Coulomb gauge or the Lorenz gauge, the user's choice, with E and B unchanged by the choice); the energy density
 u = ½(ε₀ E² + B²/μ₀); the Poynting vector S = E × B/μ₀; the charge density ρ and the current density J; the Gauss
 residual div E − ρ/ε₀; field lines traced from the samples. A split view shows E and B side by side on one clock.
 
-**Disturbing a field.** The user can drag a charge and let go; paint a bump of B_z with a brush; paint a swirl of E
+#### Disturbing a field
+
+The user can drag a charge and let go; paint a bump of B_z with a brush; paint a swirl of E
 (a curl with no divergence, so Gauss's law still holds); switch on a current in a wire; or start a dipole source.
 Probes, placed by a click, graph E and B at a point against time.
 
-**One law at a time.** The Yee scheme alternates the two laws by half-steps: Faraday's, B ← B − dt curl E, then
+#### One law at a time
+
+The Yee scheme alternates the two laws by half-steps: Faraday's, B ← B − dt curl E, then
 Ampère–Maxwell's, E ← E + c² dt curl B − dt J/ε₀. In the lesson mode the sandbox steps one half at a time, with two
 buttons, "Faraday: B from the curl of E" and "Ampère–Maxwell: E from the curl of B", and draws the curl that is
 being applied as its own layer just before it is added. A bump of B_z painted in an empty grid has a curl; the first
@@ -352,7 +362,9 @@ seen. The engine does this once already: Tier 5 derived the uniform field from N
 g h leaves out by g h²/R (A5.21), and `Scene._bound_planet_model` grows each calculator stretch's model error by the
 pull's variation over the region the body visits (A5.28).
 
-**The mechanism, generalized.** A calculator's stretch already carries `phase.model`, a pair (dx, dv) added to its
+### The mechanism, generalized
+
+A calculator's stretch already carries `phase.model`, a pair (dx, dv) added to its
 ranges. Each older model below gets a function `model_bound(state, dt)` in the tier that brings the deeper law,
 returning how far one step of the older model can stray from the deeper one; the Scene adds it to `phase.model` each
 step, as `_bound_planet_model` does. When the accumulated bound passes the scene's stated tolerance, the readings
@@ -380,12 +392,12 @@ flag the older model as "outside its domain" in the Laws table and the Assumptio
 With β = v/c and γ = (1 − β²)^(−1/2) = Σ c_n β^(2n), c_n = binom(2n, n)/4ⁿ, every c_n positive and c_n ≤ c₂ = 3/8 for
 n ≥ 2:
 
-- **Kinetic energy.** (γ − 1) m c² − ½ m v² = m c² Σ_(n≥2) c_n β^(2n), so 0 ≤ (γ − 1) m c² − ½ m v² ≤ (3/8) m v⁴/c²
+- Kinetic energy. (γ − 1) m c² − ½ m v² = m c² Σ_(n≥2) c_n β^(2n), so 0 ≤ (γ − 1) m c² − ½ m v² ≤ (3/8) m v⁴/c²
   / (1 − β²). At 30 km/s (the Earth's orbital speed) the bound is 7.5 × 10⁻⁹ of ½ m v², since its ratio to ½ m v²
   is (3/4) β²/(1 − β²).
-- **Momentum.** 0 ≤ γ m v − m v ≤ ½ m v β²/(1 − β²), since c_n ≤ ½.
-- **Time.** β²/2 ≤ 1 − 1/γ ≤ β²/(2 − β²), since 1 − √(1 − β²) = β²/(1 + √(1 − β²)) and √(1 − β²) ≥ 1 − β².
-- **Acceleration along the velocity.** A force F along v gives dv/dt = F/(γ³ m); Newton's F/m is too large by
+- Momentum. 0 ≤ γ m v − m v ≤ ½ m v β²/(1 − β²), since c_n ≤ ½.
+- Time. β²/2 ≤ 1 − 1/γ ≤ β²/(2 − β²), since 1 − √(1 − β²) = β²/(1 + √(1 − β²)) and √(1 − β²) ≥ 1 − β².
+- Acceleration along the velocity. A force F along v gives dv/dt = F/(γ³ m); Newton's F/m is too large by
   F/m (1 − γ⁻³) ≤ (3/2) β² F/m, since γ⁻³ = (1 − β²)^(3/2) ≥ 1 − (3/2) β² (Bernoulli's inequality, exponent ≥ 1).
 
 In a scene with relativity off, `tier13b_relativity.limits.newtonian_bound(v, a, dt)` returns the step's (dx, dv) from
@@ -412,7 +424,9 @@ near 0.1 c, long before the Newtonian answer passes c (ELECTRON_THROUGH_A_MEGAVO
 | Gravitation | Newton's, instantaneous (A5.1) | kept with A5.1 and flagged: a scene with relativity on and gravitation on warns that gravitation is out of the relativistic model (general relativity is out of scope) |
 | Rigid bodies and contacts | a push crosses a body at once | declared by the body's size over c; refused where the declared lag exceeds the step |
 
-**What stays:** the Quantity arithmetic and its proven ranges (A0.5 to A0.12), SI with c exact, the dual-number
+### What stays
+
+the Quantity arithmetic and its proven ranges (A0.5 to A0.12), SI with c exact, the dual-number
 calculus, the environment's fields with members and formulations, the calculator idiom and validation by overlapping
 ranges, determinism (A8), continuity (A6), the vector space (A1), and conservation laws as consequences of symmetry,
 with energy and momentum now one law. Every Newtonian preset stays, validated within its derived domain.
@@ -422,7 +436,9 @@ with energy and momentum now one law. Every Newtonian preset stays, validated wi
 Noether's theorem says each continuous symmetry of the laws gives a conserved quantity. The thread makes that the
 spine of every lesson from Tier 2 on, and makes each symmetry a computed fact of the scene.
 
-**The Symmetries table.** Beside the Laws table, `readings.symmetries(scene)` lists each symmetry, whether the scene's
+### The Symmetries table
+
+Beside the Laws table, `readings.symmetries(scene)` lists each symmetry, whether the scene's
 laws have it, how the engine checked, and the quantity it keeps:
 
 | Symmetry | Checked by | Keeps | Broken in a preset by |
@@ -440,7 +456,7 @@ The quantity kept when a translation symmetry holds only up to a constant is sho
 Lagrangian changes by m g · a under a translation by a, a total time derivative, so P − M g t is kept
 (UNIFORM_FIELD_KEEPS_P_MINUS_MGT, a retrofit to Tier 5).
 
-**Retrofits to closed tiers** (each a logged re-opening, its own commit, a preset with an explainer and a "Why it
+Retrofits to closed tiers (each a logged re-opening, its own commit, a preset with an explainer and a "Why it
 must be so" section added to that tier's notes):
 
 | Tier | Preset | What it shows |

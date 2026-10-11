@@ -20,12 +20,13 @@ def seen(quantity, of_origin):
     return _vector(quantity) - _vector(of_origin)
 
 
-def frame_force(mass, origin_acceleration):
+def frame_force(mass, origin_acceleration, signs=closed_form.POSITIVE):
     """The force the frame adds to every body with a mass, its origin accelerating (A2.20).
 
     F_frame = -m A
     """
-    return -closed_form.checked_mass(mass) * _vector(origin_acceleration)
+    m = closed_form.checked_mass(mass, signs)  # A2.2, as the universe has it
+    return -m * _vector(origin_acceleration)
 
 
 def unexplained(seen_acceleration, counted_force, mass):

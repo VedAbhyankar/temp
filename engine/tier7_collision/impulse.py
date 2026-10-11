@@ -100,24 +100,45 @@ def square(q):
     return Quantity(middle, q.dimension * q.dimension, up(up(far * far) - middle))
 
 
-def lever_arm(body, offset, normal):
-    """r x n, the turning effect of a push along n at the offset r (A7.5).
+ONE_LINE = None  # the two pushes act on one line, through the contact point (A7.5)
+LINES = 0.1  # the largest offset s a universe may move each push's line by, in metres (A7.5)
+
+
+def checked_line(shift):
+    """`shift`, the offset s of a push's line in metres, within 0.1 m of zero (A7.5)."""
+    require(shift, METRE, "the offset of a push's line")
+    if abs(shift.value) + shift.radius > LINES:  # A7.5: a universe moves the lines this far
+        raise ValueError(f"a push's line moves by at most {LINES:g} m, not {shift!r} (A7.5)")
+    return shift
+
+
+def lever_arm(body, offset, normal, shift=ONE_LINE):
+    """r x n + s, the turning effect of a push along n at the offset r (A7.5).
 
     A disc's contact point lies on the normal through its centre, so its lever arm is
-    exactly zero.
+    exactly zero. shift: in a universe that bends A7.5, the push's line moved sideways by s.
     """
     if isinstance(body.shape, Disc):  # A7.5: a push between discs passes through the centre
-        return 0.0 * METRE
-    return offset.cross(normal)
+        arm = 0.0 * METRE
+    else:
+        arm = offset.cross(normal)
+    if shift is ONE_LINE:  # A7.5: one line for both pushes, ours
+        return arm
+    return arm + shift  # A7.5 bent: the line moved by s, a couple on the pair
 
 
-def inverse_effective_mass(a, b, rn_a, rn_b):
+def inverse_effective_mass(a, b, rn_a, rn_b, reaction=1.0):
     """K, how much the closing speed changes per unit of impulse.
 
         K = 1/m_a + 1/m_b + (r_a x n)^2 / I_a + (r_b x n)^2 / I_b
 
-    (A7.5)
+    (A7.5). reaction: λ, a plain number, the impulse body a takes as a multiple of the one
+    body b takes; 1 in our universe (A4.3). Where a scene's universe bends it, a's share is λ
+    times as large: K = 1/m_b + (r_b x n)^2 / I_b + λ (1/m_a + (r_a x n)^2 / I_a).
     """
+    if reaction != 1.0:  # A4.3 bent: body a takes λ times the impulse b takes
+        second = inverse_mass(b) + inverse_inertia(b) * square(rn_b)
+        return second + reaction * (inverse_mass(a) + inverse_inertia(a) * square(rn_a))
     return (
         inverse_mass(a) + inverse_mass(b)
         + inverse_inertia(a) * square(rn_a) + inverse_inertia(b) * square(rn_b)

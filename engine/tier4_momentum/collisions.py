@@ -18,8 +18,8 @@ from engine.tier0_kinematics_scalar.quantity import (
     Quantity,
     require,
 )
-from engine.tier1_vectors.vector import AxisCountError
-from engine.tier2_dynamics.closed_form import checked_mass, checked_vector
+from engine.tier1_vectors.vector import AxisCountError, Vector
+from engine.tier2_dynamics.closed_form import POSITIVE, checked_mass, checked_total, checked_vector
 
 PAIR = Quantity(1.0, DIMENSIONLESS)  # our universe's reaction: the impulses a pair (A4.3)
 REACTIONS = (0.0, 2.0)  # the reactions a universe may bend to, as plain numbers (A4.3)
@@ -62,27 +62,76 @@ def closing(x1, v1, x2, v2):
     return (v1 - v2).dot(x1 - x2).value < 0.0
 
 
-def elastic(m1, x1, v1, m2, x2, v2, reaction=PAIR):
-    """The two velocities after an elastic collision of two point masses (A4.5, A4.6).
+def line_of_centres(x1, x2):
+    """n = d / |d|, d = x1 - x2, with a range holding every direction the places allow (A4.5).
 
-        v1' = v1 - 2 λ m2 / (m1 + λ m2) * ((v1 - v2) · d / d · d) d
-        v2' = v2 + 2 m1 / (m1 + λ m2) * ((v1 - v2) · d / d · d) d
+    Re-opening 4: the range of d enters once, through the angle the line may turn.
+    With d0 the nominal line, n0 = d0 / |d0| and r_i each component's reach, every d the
+    ranges allow is d0 + D with |D_i| <= r_i. Split D along n0 and across it:
 
-    d = x1 - x2, the line of centres; λ, the reaction, is 1 in our universe, where
-    momentum and kinetic energy are kept and the impulses are a pair (A2.18, A4.3).
+        a = D · n0,            |a| <= R = Σ |n0_i| r_i
+        D⊥ = D - a n0,         |D⊥_j| <= P_j = (1 - n0_j²) r_j + |n0_j| Σ_{i≠j} |n0_i| r_i
+
+    so d = (|d0| + a) n0 + D⊥ with |d0| + a >= |d0| - R > 0, and the line turns by an angle
+    θ < 90° with tan θ = |D⊥| / (|d0| + a) <= s = √(Σ P_j²) / (|d0| - R). Then
+
+        n_i - n0_i = (cos θ - 1) n0_i + D⊥_i / |d|
+        |n_i - n0_i| <= (s² / 2) |n0_i| + P_i / (|d0| - R)
+
+    since 1 - cos θ = 1 - 1/√(1 + tan² θ) <= tan² θ / 2 and |d| >= |d0| - R. A reach along
+    the line enters only through |d0| - R; the bound's arithmetic is the quantities', each
+    step rounded outward (A0.8). Where |d0| - R may be zero or less the centres may
+    coincide, and n may be any unit vector: each component 0 ± 1, and the run goes on.
+    Derivation: docs/tier_notes/tier4.md, re-opening 4.
     """
-    m1, m2, reaction = checked_mass(m1), checked_mass(m2), checked_reaction(reaction)
     _positions(x1, x2)
     d = x1 - x2
-    along = (v1 - v2).dot(d) / d.dot(d)  # 1/s
-    share = d * along  # m/s
+    centre = d.nominal()
+    size = centre.magnitude()
+    if size.lower <= 0.0:  # A4.5: the centres may coincide, and the line may point anywhere
+        return _any_direction(d.axes)
+    n0 = centre * (1 / size)
+    reaches = [Quantity(c.radius, METRE) for c in d]
+    sizes = [abs(c) for c in n0]
+    along = _sum(a * r for a, r in zip(sizes, reaches))  # R
+    room = size - along  # |d0| - R
+    if room.lower <= 0.0:  # A4.5: the centres may coincide, and the line may point anywhere
+        return _any_direction(d.axes)
+    across = Vector(
+        *(
+            (1 - sizes[j] * sizes[j]) * reaches[j]
+            + sizes[j] * _sum(sizes[i] * reaches[i] for i in range(len(sizes)) if i != j)
+            for j in range(len(sizes))
+        )
+    )  # the P_j
+    turn = across.magnitude() / room  # s, a bound on tan θ
+    bounds = Vector(*(0.5 * turn * turn * a + p / room for a, p in zip(sizes, across)))
+    return n0.widened_by(bounds)
+
+
+def elastic(m1, x1, v1, m2, x2, v2, reaction=PAIR, signs=POSITIVE):
+    """The two velocities after an elastic collision of two point masses (A4.5, A4.6).
+
+        v1' = v1 - 2 λ m2 / (m1 + λ m2) ((v1 - v2) · n) n
+        v2' = v2 + 2 m1 / (m1 + λ m2) ((v1 - v2) · n) n
+
+    n = d / |d|, d = x1 - x2, the unit normal along the line of centres, made once with its
+    range (line_of_centres); λ, the reaction, is 1 in our universe, where momentum and
+    kinetic energy are kept and the impulses are a pair (A2.18, A4.3).
+    signs: the signs a mass may take, as the universe has A2.2; where they are "either",
+    m1 + λ m2 must be surely nonzero, since the formula divides by it.
+    """
+    m1, m2 = checked_mass(m1, signs), checked_mass(m2, signs)  # A2.2, as the universe has it
+    reaction = checked_reaction(reaction)
+    normal = line_of_centres(x1, x2)  # A4.5: the velocities change along it alone
+    share = (v1 - v2).dot(normal) * normal  # m/s, the closing velocity along the line
     weight = _weighed(m2, reaction)
-    total = m1 + weight
+    total = checked_total(m1 + weight, "an elastic collision")  # A2.2: m1 + λ m2 surely not 0
     # A2.18, A4.3: m1 (v1' - v1) = -2 λ m1 m2 / (m1 + λ m2) share = -λ m2 (v2' - v2)
-    return v1 - share * (2.0 * weight / total), v2 + share * (2.0 * m1 / total)
+    return v1 - (2.0 * weight / total) * share, v2 + (2.0 * m1 / total) * share
 
 
-def stuck(m1, v1, m2, v2, reaction=PAIR):
+def stuck(m1, v1, m2, v2, reaction=PAIR, signs=POSITIVE):
     """The one velocity two bodies share after sticking together (A4.7).
 
         v' = (m1 v1 + λ m2 v2) / (m1 + λ m2)
@@ -91,11 +140,13 @@ def stuck(m1, v1, m2, v2, reaction=PAIR):
     and the momentum is kept (A4.3).
     """
     # A2.18, A4.3: m1 (v' - v1) = -λ m2 (v' - v2), the first body's impulse λ times the reaction
-    m1, m2, reaction = checked_mass(m1), checked_mass(m2), checked_reaction(reaction)
+    m1, m2 = checked_mass(m1, signs), checked_mass(m2, signs)  # A2.2, as the universe has it
+    reaction = checked_reaction(reaction)
     checked_vector(v1, METRE_PER_SECOND, "a velocity")
     checked_vector(v2, METRE_PER_SECOND, "a velocity")
     weight = _weighed(m2, reaction)
-    return (v1 * m1 + v2 * weight) * (1 / (m1 + weight))
+    total = checked_total(m1 + weight, "two bodies that stick")  # A2.2: m1 + λ m2 surely not 0
+    return (v1 * m1 + v2 * weight) * (1 / total)
 
 
 def _weighed(m2, reaction):
@@ -103,6 +154,23 @@ def _weighed(m2, reaction):
     if reaction.value == 1.0 and reaction.radius == 0.0:
         return m2
     return m2 * reaction
+
+
+def _any_direction(axes):
+    """Every unit vector's components lie within -1 and 1: each component 0 ± 1 (A4.5).
+
+    It is the line of centres where the centres may coincide. The run goes on, and the
+    width of the velocities after the collision shows that the line was not known.
+    """
+    return Vector(*(Quantity(0.0, DIMENSIONLESS, 1.0) for _ in range(axes)))
+
+
+def _sum(terms):
+    """The sum of lengths, in order; exactly 0 m where there are none."""
+    total = Quantity(0.0, METRE)
+    for term in terms:
+        total = total + term
+    return total
 
 
 def _positions(x1, x2):

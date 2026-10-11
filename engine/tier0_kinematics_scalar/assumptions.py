@@ -33,6 +33,7 @@ _REGISTRY = "tests/test_tier0_assumptions.py::"
 _LAYERS = "tests/test_architecture.py::"
 _PORTABLE = f"{_ENGINE}.portable"
 _SAME_BITS = "tests/test_tier0_one_result_on_every_interpreter.py::"
+_HISTORY = "tests/test_tier0_history.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -308,6 +309,35 @@ ASSUMPTIONS = (
     ),
     Assumption(
         "A0.44",
+        "A register keeps a set count of binary places",
+        "A number held in a fixed-point register is cut after its binary places toward zero, "
+        "exactly: 1/10 s in the Patriot's 23 places is 838860/2^23 s, short by 0.1 x 2^-20 s. "
+        "A range that spans a tick of the register has two possible cuts and is refused. Added "
+        "when Tier 0 was re-opened for the history of numbers (GAO/IMTEC-92-26).",
+        [f"{_ENGINE}.register.chopped"],
+        [
+            f"{_HISTORY}test_a_tenth_chopped_to_23_binary_places_is_a_tenth_less_one_part_in_2_to_the_20",
+            f"{_HISTORY}test_a_chop_the_range_cannot_decide_is_refused",
+        ],
+    ),
+    Assumption(
+        "A0.45",
+        "A velocity may be given by place: the rate law v = k x",
+        "A RateParticle1D has its velocity given by its place, v = k x, with k in 1/s: Sagredo's "
+        "rule of a speed in proportion to the distance fallen. A0.14 holds for it in a new form: "
+        "nothing about the body derives its motion, which the law gives outright. Forward Euler "
+        "steps it, x += k x dt, and declares its error, |x| u^2 / (2 (1 - u)) with u = |k| dt, "
+        "refused unless u < 1/2. Its exact motion is x0 e^(k t). Added when Tier 0 was re-opened "
+        "for Galileo's refutation (Two New Sciences, Third Day).",
+        [f"{_ENGINE}.rate_law.RateParticle1D.step"],
+        [
+            f"{_HISTORY}test_sagredos_body_at_rest_at_the_start_never_leaves_it",
+            f"{_HISTORY}test_sagredos_body_from_one_metre_holds_the_exponential",
+            f"{_HISTORY}test_a_rate_step_too_long_for_its_bound_is_refused",
+        ],
+    ),
+    Assumption(
+        "A0.48",
         "A sum of floats is CPython 3.13's, on every interpreter",
         "Every sum of floats in the engine and the simulation is compensated_sum, the builtin "
         "sum of CPython 3.13 (Neumaier's compensation for floats, exact C arithmetic for ints "
@@ -323,7 +353,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "A0.45",
+        "A0.49",
         "A fused product is rounded once, or refused",
         "fma(a, b, c) is a * b + c rounded once to the nearest binary64, ties to even: "
         "math.fma where the interpreter has it (Python 3.13 on), elsewhere Dekker's exact "
