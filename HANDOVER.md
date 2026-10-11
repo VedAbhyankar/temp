@@ -146,97 +146,121 @@ tier.
 
 ## 8. Open work and known issues
 
-Updated 2026-10-07, 07:30 UTC. `main` is the integration branch the owner pulls to try the project. Every agent was
-stopped at 00:30 UTC on 2026-10-07 by the account's weekly limit, which resets on 2026-10-11 at 09:00 UTC. Work
-in progress lives on pushed `wip/` branches; a commit whose message says "work in progress" is unreviewed and
-untested. Uncommitted work found in stopped agents' worktrees was committed unreviewed to `wip/saved/<name>`; two of
-those commits hold unresolved merge conflicts (`wip/saved/sandbox-u`, one file; `wip/saved/tier11c-r`, four files).
+Updated 2026-10-08, 09:00 UTC, by the coordinating session (session_01VY74ta6zghaePx228pSmQu). `main` is the
+integration branch the owner pulls. The account's weekly limit stopped every agent at about 08:40 UTC on 2026-10-08
+(it resets 2026-10-11, 09:00 UTC); the owner continues in a fresh session on another account. Every stopped agent's
+work, committed or not, is pushed: a builder's branch is `wip/<name>` with its newest state on
+`wip/saved/<name>-1008b` (take whichever is ahead); a reviewer's partial review (its merge of main and its fixes) is on
+`wip/saved/review-<name>-1008b`. A commit whose message says "work in progress saved" is unreviewed.
 
-The goal (the owner, 2026-10-06). Every tier through 13b built in code, rich, and the book complete; then Tier 14
-(quantum mechanics); at the end, on the finished project, the restructuring into three engines, the scene language
-with its compiler and parameter search, and the platforms. `docs/plans/next_session.md` holds the prompt for the next
-coordinating session, the estimate, and the ideas.
+The goal (the owner). Every tier through 13b built in code, rich, and the book complete to the owner's notes
+(`docs/plans/owner_notes_2026-10-07.md`, `owner_notes_2026-10-08.md`); then the post-13 line
+(`docs/plans/after_tier_13.md`); at the end the restructuring, the scene language and the platforms. The prompt for
+the next coordinating session is in `docs/plans/next_session.md`.
 
-Delegation (the owner, 2026-10-07). The coordinating, reviewing and orchestrating agent is Opus at high effort.
-Sub-agents default to Sonnet at medium effort and climb a ladder (Sonnet high, Opus medium, Opus high) by kind of
-task and on a failed review; nothing reaches `main` before an Opus `reviewer` passes it. The ladder, the starting rung
-by kind of task, the review gate and the record of outcomes are in `.claude/skills/delegation/SKILL.md`; the agent
-types in `.claude/agents/`; `.claude/settings.json` sets Sonnet as the default sub-agent model.
+Delegation (the owner, 2026-10-08). The coordinator and the reviewer are Opus at high effort. Sub-agents run on Haiku
+wherever an effort level of Haiku does the work (scout, clerk, clerk-high, verifier, worker = Haiku high, worker-high =
+Haiku max), Sonnet only as a fallback after two Haiku fails, Opus (builder, builder-high) for engine physics, proofs,
+history and statistics, the book and heavy corrections. Every brief has a goal, a done-when, a budget (about 8 commits
+or 90 minutes), out-of-scope and stop conditions. Nothing reaches `main` before an Opus reviewer passes it. All of it:
+`.claude/skills/delegation/SKILL.md`, `.claude/agents/`, `.claude/settings.json`.
+
+Merge order (the owner, 2026-10-08). In tier order, 0 to 13b, within a tier by dependency; a reviewer that passes a
+branch ahead of its turn commits its fixes and reports, and the coordinator merges in turn.
 
 Integration. A sub-agent works on its own `wip/` branch in its own worktree and pushes it; the reviewer merges a
 passed branch into `main` (fetch main, merge, re-run the touched tests plus `tests/test_architecture.py` and
-`tests/test_style.py`, push; retry if main moved). `main` must always run. A tier's Scene support lives in its own
-module, held by the Scene as a component (the pattern of `simulation/contacts.py`). One QA pass on main per
-milestone.
+`tests/test_style.py`, push; retry if main moved). `main` must always run. CI splits the suite into 8 fast shards, 4
+slow-preview jobs and a slow-runs job; a slow preset goes in `PREVIEW_SECONDS` or `NOT_MEASURED` in
+`tests/test_lessons.py`; a preset over two minutes ships as a precomputed run with its seed (decision 6).
 
-Rich, with alternate universes (the owner, 2026-10-06). Every tier carries many scenarios and cases, and alternate
-universes through `scene.bend` (`docs/UNIVERSES.md`); relaxing an assumption changes the code that enforces it, in a
-logged re-opening. Statistical mechanics, thermodynamics, electromagnetism and optics are covered exhaustively, with
-2D and 3D scenes.
+What landed on `main` on 2026-10-07 and 08 (this session's rows): Tier 9; Tier 10's second pass; Tier 11c's absorbing
+layer (matched loss, reflection 35% to 2.2e-10) and citation fixes; AURORA's gap explained; the Kepler scenarios
+(Mars against Tycho, with the systematic named and the right test; Rømer's provenance); circular and curvilinear motion (Tier 1 re-opening 9);
+Tier 12's lost-disc fix and REVERSED_GAS; the main failures (Ising test, Blumenau, CSV export); the watched-law test
+hang; DIPOLE_FIELD_LINES; the audit of historical examples (`docs/plans/historical_presets.md`); the owner's notes and
+the style rules (no staged framing; a physics book; the code follows the theory's abstractions).
 
-What is on main (2026-10-07). Tiers 0 to 7 complete; Newton's laws explicit (the third law checked and switchable,
-accelerating and turning frames, Foucault's plane); the Earth's presets on its real pull with the turning's bound;
-alternate universes (`scene.bend`, three universes); the redesigned sandbox; Tier 8's triggers and friction; Tier 9's
-springs, chain and falling slinky; Tier 10's engine, Scene support and six presets; Tier 11a's engine, Scene support,
-lesson and fourteen presets; Tier 11b's engine and Scene support; Tier 11d's ray optics; Tier 12's gas core,
-cycles, entropy, van der Waals and Szilard; Tier 13b's engine, Scene, ten presets and lesson; the book's build and
-Parts I to III and Chapters 10 and 11.
+The coordinator's open rows (claimed by session_01VY74ta6zghaePx228pSmQu while it runs; free once it says so or the
+owner says so), in merge order (resume each from the branch named; the reviewer's notes are in the
+delegation record, `.claude/skills/delegation/SKILL.md`, and in the transcript-free summaries below):
 
-Work left, by branch (resume each from its branch; the report lines are the agents' own):
+| # | Tier | Branch (newest save) | State | Next |
+| --- | --- | --- | --- | --- |
+| 1 | 0 | `wip/hist-b1` (`wip/saved/wip-hist-b1-1008b`) | B1: PATRIOT_CLOCK, GALILEOS_FOLIO_107V, SPEED_PROPORTIONAL_TO_DISTANCE, LEIBNIZ_LIVING_FORCE built; MARS_CLIMATE_ORBITER in progress (decided: show the dimension check passing lbf·s for N·s, the 4.448 scale error, MIB 1999 figures traced or labelled; tier0.md says a unit scale catches it); EULERS_1768 skipped (no figures); audit row: the v ∝ x rule is Sagredo's | finish MCO (builder, Opus), then review |
+| 2 | 1 | none | merged | — |
+| 3 | 2 | `wip/negative-mass` (`wip/saved/wip-negative-mass-1008b`) | A2.2 made bendable from one helper across its 37 checks; Bondi's runaway pair, negative mass on a spring, a ± collision; tests were running | finish (builder), review |
+| 4 | 4, 7, 9 | `wip/collision-scenarios` | passed review (fixes bce8256); merge waits on wave 2's emphasis sweep (`tools/strip_emphasis.py`) touching tier9.md | merge after the sweep |
+| 5 | 6 | `wip/hist-b4` (`wip/saved/wip-hist-b4-1008b`) | B4: three-axis rotation engine (Tier 6 re-opening), tennis racket, Poinsot, Toutatis, Moon libration, precession of the equinoxes; was registering presets and running the racket | finish (builder-high), review |
+| 6 | 5 | `wip/euler-escape-flag` (`wip/saved/wip-euler-escape-flag-1008b`) | rung 4 after two fails: a registered turn-per-step limit (A5.31) so no Verlet range misses unflagged; the reviewer's sweep (e 0–0.95, 25–2000 steps) as a test | finish (builder-high), review |
+| 7 | 5 | `wip/newtons-world-predictions` (`wip/saved/wip-newtons-world-predictions-1008b`) | two fails; rung 4: Halley as Clairaut made it (osculating a at 1682 shot to the 1607 perihelion, traced; reviewer's trial 1758 Dec 21.18; script at the reviewer's note); Mercury 68σ, Cavendish (4.88 right, his averaging slipped), A5.29 check all sound | finish Halley (builder-high), review, merge before #8 |
+| 8 | 5 | `wip/neptune` (review save `wip/saved/review-neptune-1008b`) | built on #7: Le Verrier 0.89° behind Galle, Adams 1.84° and 2.56° ahead, the inverse problem's family; review in progress (like-with-like longitudes, the grid) | finish the review, merge after #7 |
+| 9 | 5 | `wip/tides` (`wip/saved/wip-tides-1008b`) | failed: stations against the equator's range (H cos²φ: Eastport 20.8 times its local range), two presets unmarked slow, the month run precomputed, its ±0.17 m error, 513.4 m, a comment; builder fixing | finish (builder), review; then B3 |
+| 10 | 5 | none | B3 (Newton's world, the rest: Moon test, Schiehallion, Newton's mountain, Galileo's moons 1610, Maupertuis) | after #9 |
+| 11 | 7 | `wip/collisions-2` (review save `wip/saved/review-collisions-2-1008b`) | billiards (5/7, follow/stun/draw with wide ranges to explain, the break), PUSHES_ON_TWO_LINES (A7.5 bent); review in progress | finish review; merge after #4 |
+| 12 | 7 | `wip/port-tier7` (`wip/saved/wip-port-tier7-1008b`) | the book's Deno port test fails on Tier 7 contact at solver.py:347; fix the port to the engine | finish (worker, Haiku max), review |
+| 13 | 8 | `wip/tier8` | rework done at rung 4 (a99fc21, 5cf3819, 944562b): the in-step turn for every joint kind (engine/tier8_constraints/within.py) tested against RK4 beside the run; Lohner's ranges labelled first-order estimates; second review running | merge in turn on pass |
+| 14 | 8 | `wip/tier8-sandbox` (review save `wip/saved/review-t8sandbox-1008b`) | Constraints section, 14 controls; review in progress | finish review; then add set_error_frame after #13 |
+| 15 | 8 | `wip/preset-fixes` (`wip/saved/preset-fixes-2-1008b`) | the 73 s orbits and TAXICAB_ORBIT_BY_POTENTIAL (~22 min) as precomputed runs; Tier 8 contact `within` | finish (builder), review |
+| 16 | 3, 8 | none | B2 (rolling and dissipation), B5 (friction history) | after #13 |
+| 17 | 9 | `wip/steel-rod` (`wip/saved/wip-steel-rod-1008b`) | STEEL_ROD_PUSHED models a 1.053 m bar while quoting 1 m: masses 1/20 m apart; was re-reading the peak at step 301 | finish (worker), review |
+| 18 | 9 | `wip/millennium-data` (`wip/saved/wip-millennium-data-1008b`) | Dallard 2001 corrections made; decided: the 165 row out of the dataset (DATA.md), MILLENNIUM_BRIDGE_AS_MEASURED added on Dallard's figures, the damper count checked | finish (worker), review |
+| 19 | 9, viz | `wip/error-tab-reason` (review save `wip/saved/review-error-tab-1008b`) | second review in progress | finish review |
+| 20 | 10 | `wip/hist-b6`, `wip/hist-b7` (saves `-1008b`) | B6 pendulums, B7 orbits (Hénon–Heiles, Newton's apsides, Kapitza, Hyperion, Laskar, Kirkwood) in progress | finish, review |
+| 21 | 11a | `wip/hist-b8` (review save `wip/saved/review-b8-1008b`) | Coulomb's balance and Millikan's drop built; review in progress (Coulomb's third trial, Millikan's ±0.009 as a maximum and the ELECTRON verdict) | finish review; merge before #22; the four presets left are a follow-up |
+| 22 | 11b | `wip/tier11b` (review save `wip/saved/review-tier11b-1008b`, its merge of main finished) | review in progress (the moving magnet's electric dipole v×m/c² registered in A11.25) | finish review, merge after #21; then B9 |
+| 23 | 11c | `wip/tier11c-reopen` (review save `wip/saved/review-11c-r2-1008b`) | rung 4 work: point magnet bound proven, off-axis ring an estimate, independent energy check; review in progress (renumbering A11.82 to A11.88, the guide) | finish review, merge after #22 |
+| 24 | 11c | `wip/hist-b11` (review save `wip/saved/review-b11-1008b`) | Fizeau's wheel, the charging capacitor, Courant blow-up (A11.36 bendable); review just started | review, merge after #23; three presets left |
+| 25 | all | none | the audit of vectors and operators in the code (the owner's rule; Explore on Haiku), then fix tasks | launch |
+| 26 | all | none | the book's Chapter 13, 14, 22 examples added to `docs/plans/historical_presets.md` (list in the book session's message of 2026-10-08 08:16: Hooke's anagram, d'Alembert, Euler and Bernoulli on the string, the Paris Academy's sound 1738, Hardy 1942, Clausius 1865, Boltzmann 1877, Bérut 2012) | launch (clerk) |
+| 27 | guide | `wip/guide-rebuild` (save `-1008b`) | the guide rebuilt from main (clerk) | finish, verify, merge |
+| 28 | sandbox | `wip/sandbox-redesign` (`wip/saved/sandbox-w2-1008b`) | the redesign merged onto main with the Charges page kept | finish, review |
+
+Rows other sessions own (they may resume at their check-ins of 2026-10-11 09:10 UTC on the first account):
 
 | Workstream | Branch | Left |
 | --- | --- | --- |
-| Tier 8 | `wip/tier8` | joint ranges refuse at 0.268 s (find the root cause); held stretches (A8.19); readings and panels; universe presets; the assumptions test; guide page; a lesson note on the Q2 range limit (raised from 1e-5 to 4e-5 m) |
-| Tier 9 | `wip/tier9` | contact springs; the string; the A9 registry; A6.13 and A6.14; the pendulum by the AGM; resonance against data; panels; presets; lesson, walkthrough, guide; trigger to 10 |
-| Tier 10 | `wip/tier10` | plan steps 15 to 17, 19, 22, 23, 25, 26, 30; panels; presets; lesson, walkthrough, guide |
-| Tier 11a | `wip/tier11a` | A0.41 is registered twice (renumber one); panels; seven presets; what-ifs onto `scene.bend`; walkthrough, guide |
-| Tier 11b | `wip/tier11b` | the lesson, then register its eight presets; more presets; panels; walkthrough, guide; Tier 3 and 5 re-openings |
-| Tier 11c | `wip/tier11c`, `wip/saved/tier11c-r` | resolve the saved merge; the plan's remaining commits |
-| Tier 11d | `wip/tier11d`, `wip/saved/tier11d-s` | trace the OPTICS dataset; Scene support; presets; lesson; grid optics once 11c lands |
-| Tier 12 core | `wip/tier12` | Miller and Kusch traced; piston; sound; Einstein's relation; histogram and gauge views |
-| Tier 12 in full | `wip/tier12-full`, `wip/saved/tier12-full-s` | Brownian motion against Perrin; transport; Ising explainers; lesson; guide; trigger to 13b |
-| Tier 13b | `wip/tier13b`, `wip/saved/tier13b-s` | light clock; twins; barn and pole; Bertozzi, Michelson-Morley, the muons with data; refusals of rigid bodies, springs, gravity |
-| Universes | `wip/universes`, `wip/saved/universes-s` | the third-law switch through `scene.bend`; negative mass, four axes, direction-dependent inertia, growing G, Aristotle's universe |
-| Newton's laws | `wip/newton-views`, `wip/newton-walkthroughs`, `wip/newton-foucault` | passed review with fixes; merged (079906f); left: the Tier 6 walkthrough's count of presets (eight) and a section for FOUCAULT_PENDULUM_AT_THE_OBSERVATOIRE; an added body at rest in a frame view |
-| Sandbox | `wip/sandbox-redesign`, `wip/saved/sandbox-u` | resolve the saved merge; the Universe section; the turning label; homes for Tiers 9 to 13b |
-| Emphasis markers | `wip/no-emphasis`, `wip/saved/no-emphasis-r` | finish the sweep; the style check that enforces it |
-| Lessons, Tiers 2 to 6 | `wip/lessons-2-6-final`, `wip/saved/lessons-2-6-r` (main merged, one tier6.md conflict resolved) | failed review, back to rung 3: drop the EQUIVALENCE dataset and use FALLING's upper limit (tier2_thought.py:129, book_figures/tier2.py:174-190, tier2.md:123 and 127, the HAMMER_AND_FEATHER explainer, test_tier2_presets.py:791-792); REACTION_WHEEL.md:13 (braking keeps it turning, to 180 degrees); tier5.md:381 ("under 0.4 per mille" does not follow); the Trojan's "some four minutes" (33 s of CPU) |
-| Evidence rows | `wip/evidence` | data for the Tier 2 to 7 presets in the Evidence panel |
-| QA | `wip/qa` | the Tier 6 guide page breaks `tools/build_guide.py`; about 15 presets unlinked from their lessons; `tests/test_lessons.py` too slow |
-| Euler's estimate | `wip/euler-estimate` | a bug, fixed in Tier 5's re-opening 12 (Richardson's table to its second column, its margin on every axis); left: the presets' explainers and the Tier 5 walkthrough quote the former ranges; the same axis-by-axis two-run estimate in `simulation/charges.py` and `simulation/lagrangian_systems.py` (A10.10); a flag in the readings for a forward-Euler run that has left its orbit, where the estimate may miss (A5.6) |
-| Small leftovers | none | a sentence on the planet's turning in each walkthrough; Part I's glossary, index and chronology marks |
-| Book | awaiting review: `wip/book-sim-block` (REWORK step 1, the "In the simulation" block; first), `wip/book-ch19-b` (Chapter 19's look-back, §19.7); in progress: `wip/saved/book-ch22` (Chapter 22's text, 430 lines, unreviewed); not started (stopped at once): Chapter 1 and Interlude A rebuilds | On main (2026-10-07): Chapters 17 (with the AURORA passage) and 19, Interlude E, Appendices B and C, the Part I to IV sources traced, the index of people, the doubled-markup fix. The rework after the owner's notes is planned in `docs/book/REWORK.md` (the sim block; Chapter 1 and Interlude A; every document Part by Part; Chapter 3's vectors and curvilinear motion; the guide as companion). A check-in at 2026-10-11 09:10 UTC resumes all of this. Later: Interlude E's layer text when `wip/tier11c-layer` lands; Chapter 21 after Tier 12's gas core; 12 and Interlude C after Tier 8; 13, 14 after 9; 15, 16, Interlude D after 10; 18 after 11b; 20 after 11d; 23, 24 after 13b; epilogue; Appendices D and E. Session session_014Z4Ea87WCGPedjh4JR8MVP |
-| Readability | `wip/readability` (cloud session "Readability of Tiers 5 and 7 (resumed)") | Tiers 5 and 7 docstrings |
-| Speed | `wip/speed-baseline`, `wip/speed-suite`, `wip/speed-sum-fma` (each with its last save on `wip/saved/speed-*`) | baseline: `tools/benchmark.py` and the gzipped bit-for-bit reference of 219 presets committed, the `check` runs and timings left; suite: sharding and eight CI shards committed, the per-preset slow mark in `tests/test_lessons.py` (PUSH_A_LONG_ROD 82 s) left; sum/fma (the owner chose both, 2026-10-07): helper, fallback and the call sites through Tier 11c done, the CPython and PyPy bit checks left; then the measurement row (the owner's notes 2026-10-07: checking against arithmetic, per tier, numbers to the book's Appendix A), the Quantity fast path, the other hot spots, the preset-run cache. PyPy option merged (`4e1bfcb`), about 2.3 times faster headless, its numbers not quoted until the sum lands. All three agents stopped on the usage limit (resets 2026-10-11 09:00 UTC); resume each from its branch |
+| Book | stopped by the limit (2026-10-08 ~08:45 UTC), saved unreviewed on `wip/saved/`: `book-ch20` (Chapter 20, near done), `book-ch21` (Chapter 21, in progress), `book-ch02-rework` (Chapter 2's rework, begun), `book-inte-review` (the review of `wip/book-inte-layer`, Interlude E's matched layer, mid-way); lost: Chapter 3's vector rework (no worktree survived; relaunch) | On main: Part V (Chapters 13, 14); Chapters 1 and Interlude A rebuilt; Chapters 17, 19 (sim blocks placed, §19.7 on the fixed data), 22 (rerun on Tier 12's fix, REVERSED_GAS opening); Interlude E; Appendices B and C; the sim block; the layout pass (shared CSS); the index of people. Plan: `docs/book/REWORK.md` steps 1 to 18 (14 to 18 from the owner's notes of 2026-10-08: self-contained, every experiment in full, no quantity without how it was found, every leap of perspective at length, references in one click, apparatus drawn); book branches merge in tier order. Next: resume the four saved tasks; relaunch Chapter 3 (vectors, then curvilinear on f242bc3); fix the italic unit in tools/book_math.py `_unit_at` (a build defect); the rework Part by Part; Chapter 12 and Interlude C after Tier 8, 15, 16 and Interlude D after Tier 10, 18 after 11b, 23 and 24 after 13b; epilogue; Appendices D and E. A check-in at 2026-10-11 09:10 UTC resumes. Session session_014Z4Ea87WCGPedjh4JR8MVP |
+| Speed | `wip/review-sum-fma` (13dbb507), `wip/speed-baseline` (its README merge and a partial re-record on `wip/saved/speed-baseline`) | Merged: PyPy option (`4e1bfcb`), the suite in 8 shards with slow jobs (`6749f6b`), the lessons' link-click slow mark (`c0baa7f`). Sum/fma: reviewed, every check passed but the long presets; TAXICAB_ORBIT_BY_FORCE, TAXICAB_ORBIT_BY_POTENTIAL and EUCLIDEAN_ORBIT are covered by an AST proof (33 of 35 changed files identical to main once `compensated_sum` reads `sum` and `math.fma` reads `fma`; the registry and one hoisted temporary in tier7 declared.py the rest; on CPython the helpers are the builtins). Left: a reviewer confirms the proof and merges 13dbb507 into main (the guide pages conflict: rebuild them). Baseline: merge main (README keeps both sections), re-record the reference on main, check once, push, review. Then the measurement row, the Quantity fast path (vector code stays Vector operations), the hot spots, the run cache |
 | End-phase plans | none | `docs/plans/architecture.md`, `language.md`, `platforms.md`, written before the end phase |
 
-Wave 2 rows (Tier 11d, Tier 12 core, Tier 13b, universes, Newton's laws, emphasis, lessons 2 to 6, evidence, leftovers, readability): session session_01FJHgC4uHzZd1Ef3ni2vaCc.
+Wave 2 rows (Tier 11d, Tier 12 core, Tier 13b, universes, Newton's laws, emphasis, lessons 2 to 6, evidence, leftovers, readability): session session_01FJHgC4uHzZd1Ef3ni2vaCc until 2026-10-08; free since (the table below).
 
-Wave 2 status (2026-10-07, 22:20 UTC). The limit struck at about 20:50 and 22:00 UTC; after each, the agents' work was saved to `wip/saved/<branch>-u` or `-v` and the agents resumed. Each one's latest work is on `wip/saved/<branch>-u` (pushed at the stop); resume each agent by SendMessage, or a fresh agent from that branch.
-Merged into main after review: the Tier 12 packing check (A12.35, CROWDED_WALLS), the Tier 11d light-speed data
-(Foucault 1862 against c, FOUCAULT_SPEED_OF_LIGHT_1862, a Tier 11c re-opening), the leftovers (walkthrough sentences,
-Part I marks). The coordinator merges a passed branch; the permissions refuse a reviewer's push to main. Left, by
-branch (a `wip/saved/` branch holds unreviewed work saved at the stop; resume from it):
+Wave 2 status (2026-10-08, 09:10 UTC). Every row below is free: the owner moves to a fresh session on another
+account, and session_01FJHgC4uHzZd1Ef3ni2vaCc resumes only at its 2026-10-11 09:10 UTC check-in if no other session has
+taken a row (a session that takes one writes its id on the row). The usage limit stopped every agent at about 23:10
+UTC on 2026-10-07 and again at 08:20 UTC on 2026-10-08.
 
-| Row | Branch | State |
-| --- | --- | --- |
-| Tier 11d lesson | `wip/tier11d-lesson`, `wip/saved/tier11d-lesson-r` | review stopped mid-way; the saved branch holds its fixes; left: link FOUCAULT_SPEED_OF_LIGHT_1862, remove main's strict xfail for the 13 presets |
-| Tier 11d Scene | `wip/tier11d-scene`, `wip/saved/tier11d-scene-s` | wave bench, Airy's sum, two descriptions fixed; unfinished, unreviewed |
-| Tier 12 Miller and Kusch | `wip/tier12-miller-kusch` | passed review (ids A12.39, A12.40; both scales from the figure, the oven temperature untested; hand-picked rows labelled); merged |
-| Tier 12 piston and sound | `wip/tier12-piston-sound`, `wip/saved/tier12-piston-sound-s` | piston, adiabat, argon's sound, Newton against Laplace; unfinished, unreviewed |
-| Tier 12 views | `wip/tier12-views` | passed review (the pressure σ's method shown); merged |
-| Tier 13b batch 1 | `wip/tier13b-batch1` | the four fixes made; merged |
-| Universes batch 1 | `wip/universes-batch1`, `wip/saved/universes-batch1-r` | review stopped; the saved branch holds the reviewer's fixes (ALPHA-g rows, Tier 7 explainer test); re-review |
-| Newton's laws | `wip/newton-views`, `wip/newton-walkthroughs`, `wip/newton-foucault` | done; one review stopped before its verdict |
-| Emphasis markers | `wip/no-emphasis-final`, `wip/saved/no-emphasis-final-s` | failed review: five tiers' explainer tests still parse bold labels; the saved branch is a merge of main with 18 files unresolved |
-| Lessons, Tiers 2 to 6 | `wip/lessons-2-6-final` | review stopped before its verdict; check test_tier2_notes (A2.18) and the Moon's 655.720 h (from memory) |
-| Evidence rows | `wip/evidence-2`, `wip/saved/evidence-2-s` | failed review; second round three of five fixes in (Apollo 17's site, Tanaka's water, Newton's fractions); left: Kater's σ, drag's bound on the bounces |
-| Readability | `wip/readability-5-7` | passed review with five docstring corrections; merged (ddfeac0) |
-| Tier 13b batch 2 | `wip/saved/tier13b-batch2-u` | Bertozzi, Michelson and Morley, the muons, GPS: begun (Bertozzi's explainer next) |
-| Vector views (new, 2026-10-07) | none | toggles for each vector (position from the origin, displacement, velocity, acceleration, force); a vector view beside a Cartesian-component view of one motion; x-t and y-t graphs beside the x-y path; presets that use them (rung 2) |
-| 3D frame views (new) | none | a 3D view for frame changes where it helps (Tier 3 frames, Tier 6 and 7 turning frames), beside the Newton's laws frame views (rung 2) |
-| The norm of a vector (new) | none | Euclidean, Manhattan or max norm for vector lengths as a live Scene choice, apart from the metric between bodies; registered, cited on its check, bent through `scene.bend` in a logged re-opening; the universe with Euclidean distances and Manhattan lengths run, shown live, explained (a turn changes a speed; kinetic energy depends on direction); every metric control in the sandbox (rung 3) |
-| Tiers 3 to 5, general then specific (new, after lessons 2 to 6 land) | none | owner_notes_2026-10-07.md, "The lessons and presets": work as the line integral of F along a path; the work-energy theorem for any force; conservative forces and potentials; weight one instance among springs, gravitation between bodies, a general potential; the calculus explicit (definite and indefinite integrals, v dv as the chain rule, vectors in integrals); presets past weight: work along a curved path, two paths under a conservative force and under friction, a spring, a general potential, a field with non-zero curl, the line integral from a run with its bound (rung 3) |
+Merged after review, all on `main`: Tier 12's packing check, Miller and Kusch, views, piston and sound, Einstein's
+relation; Tier 11d's light-speed data, Scene (the wave bench) and lesson; Tier 13b batches 1 and 2; universes batch 1;
+Newton's laws (frame views, walkthroughs, Foucault 1851); vector views; the evidence rows; the readability of Tiers 5
+and 7; the leftovers; the Tier 6 walkthrough's eighth preset.
+
+Open, in tier order (the merge order of `docs/plans/owner_notes_2026-10-08.md`). A branch's latest work is the newer of
+`wip/<branch>` and `wip/saved/<branch>-w` (or `-u`, `-v`); every one is unreviewed unless the row says otherwise.
+
+| Tier | Row | Branch | State | Rung |
+| --- | --- | --- | --- | --- |
+| 1 | The norm of a vector, a Scene choice (owner notes 2026-10-07) | `wip/vector-norm` (8 commits), `wip/saved/vector-norm-w` | built, unreviewed; check the code follows the theory's abstractions (STYLE.md, Code) | builder |
+| 1 to 7 | Emphasis markers | `wip/saved/no-emphasis-final-new-w` (the script `tools/strip_emphasis.py`, 2 commits); older `wip/no-emphasis-final` | round 3: rebuild from current main, run the script, carry the helper `tests/explainer_format.py`, the scan rule and the `tools/build_book.py` tooltip fix; a word diff shows only markers changed | clerk-high to run the script; reviewer |
+| 2 to 6 | Lessons of Tiers 2 to 6 | `wip/lessons-2-6-final` (bdfc20c6) | the four fixes of the first review made; the re-review stopped twice by the limit, unfinished; then the owner's notes of 2026-10-08 (every experiment in full; how each quantity was measured; the kinds of mass) as a further task | reviewer, then builder |
+| 2 to 5 | Universes batch 2: a growing G, direction-dependent inertia, Aristotle, four axes | `wip/saved/universes-batch2-w` (1 commit) | begun | builder |
+| 3, 5 | Tiers 3 to 5 general then specific; the nature of interactions (owner notes 2026-10-07) | none | after the lessons of 2 to 6 merge | builder |
+| 3, 6, 7 | 3D views for frame changes | `wip/frame-views-3d` (3 commits), `wip/saved/frame-views-3d-w` | begun | worker-high |
+| 11d | B10, the wave bench's historical presets (`docs/plans/historical_presets.md`) | none | not begun | builder-high |
+| 11d | Grid optics, six presets | none | after Tier 11c's grid | builder-high |
+| 12 | B12, many bodies' historical presets | none | not begun | builder |
+| 13b | Batch 3: the refusals of rigid bodies, springs, instant gravity (A5 relaxed) | none (`wip/saved/tier13b-batch3-w` holds nothing) | not begun | builder |
+| 13b | B13, special relativity's experiments | none | after batch 3 | worker-high |
+| all | Open findings | none | the SCHOTT index convention (air or vacuum); NTS-2's uncertainty; Newton's 968 against 979 ft/s; the sound front's 7 m/s bias; the drift at a second force in Einstein's relation; Tiers 3, 4 and 6 without evidence rows; the mass field's refusal not pointing to the Universe panel; a shaped negative mass refused only at the first step | worker |
+
+How this session ran its rows (for whoever picks them up): one brief per task with goal, done-when, a budget of about
+8 commits or 90 minutes, out of scope, and stop conditions (`.claude/skills/delegation/SKILL.md`); each finished
+branch to a `reviewer` with its brief and report; reviewers do not push to `main` (the permissions refuse it) but
+push fixes to the branch; the coordinator merges a pass after merging `main` into it and running the touched tests,
+`tests/test_architecture.py`, `tests/test_style.py` and `tools/style.py scan`, slow files in the background. At a usage
+limit, every agent's worktree is committed to `wip/saved/<branch>-<letter>` and pushed before anything else.
+
 The book's rows: session session_014Z4Ea87WCGPedjh4JR8MVP.
 Speed rows: session session_01Ejy1kYSwSnQj9oBX1i5Yt3.
 

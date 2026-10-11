@@ -37,7 +37,7 @@ job and ends when the job is done.
 A physics book. The book teaches physics, its mathematics and its history; the simulation is one of its instruments,
 the way a laboratory is. The main text never narrates the project: no "the engine", "the project", "the tier", "the
 code" in the body. Where a passage is implemented in the simulation, the implementation goes in a collapsed block
-beside the passage ({{sim:...}}, rendered as a closed `<details>` titled "In the simulation"): the module and
+beside the passage (a `::: sim` … `:::` block, rendered as a closed `<details>` titled "In the simulation"; `docs/book/README.md`): the module and
 function, the assumption ids it enforces, the preset that shows it, and the numbers a run gives. A reader who never
 opens one reads a complete physics book.
 
@@ -72,6 +72,17 @@ Once vectors are introduced, the terms follow the vector model throughout: a vec
 its component along a unit vector, the dot and cross products, scalar times vector. A quantity that is a vector is
 named and written as one (bold or arrowed, by the convention the chapter states), and a scalar equation stands only
 where it is the component of a vector one, said as such.
+
+The book is self-contained. Everything that can be learned about the physics is in it; the reader leaves it only
+to check a reference or read further. A historical result is told in full before its modern form: the question, the
+setup and apparatus drawn with dimensions, the procedure, the numbers as recorded (a table from the source), the
+reduction to the result, the result with its uncertainty, what limited it, then the modern form mapped term by term.
+No quantity is used without how it was found (the distance to the Moon with Aristarchus, Hipparchus, parallax and
+laser ranging; g, G, c, e, the astronomical unit, each with its measurements). A leap of perspective is worked out at
+length where it arises: the kinds of mass (inertial, gravitational, and why charge is the electric analogue while a
+spring has no "mass" of its own), forces against potentials, forces against fields, conservation laws derived from
+force laws against force laws derived from conservation (`docs/plans/owner_notes_2026-10-08.md`). A citation reaches
+its source in one click.
 
 Paradigms change with care. When the book moves between representations (a number line and an interval, a graph
 of x against t and a path in the x-y plane, components and a vector, one frame and another), it says what changes:
