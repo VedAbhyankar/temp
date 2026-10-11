@@ -16,7 +16,8 @@ class Particle(KinematicParticle):
 
     apply_force(f) adds a vector of newtons to the forces of the next step (A2.4).
     They act on that step alone and are then cleared (A2.5). The mass is a surely
-    positive number of kilograms (A2.2) that never changes (A2.1). Only the forces set
+    positive number of kilograms (A2.2) that never changes (A2.1): a body that sheds mass is
+    a new particle at the same place and velocity (Tier 4's rocket.lightened). Only the forces set
     its acceleration (A2.8).
     """
 
@@ -33,7 +34,7 @@ class Particle(KinematicParticle):
 
     @property
     def mass(self):
-        """Its inertia, in kilograms; it never changes (A2.1)."""
+        """Its inertia, in kilograms; this particle's never changes (A2.1, re-opened at A4.13)."""
         return self._mass
 
     @property

@@ -21,6 +21,7 @@ from simulation.presets.tier3_thought import TIER3_THOUGHT_PRESETS
 from simulation.presets.tier3_history import TIER3_HISTORY_PRESETS
 from simulation.presets.tier4 import TIER4_PRESETS
 from simulation.presets.tier4_thought import TIER4_THOUGHT_PRESETS
+from simulation.presets.tier4_rockets import TIER4_ROCKET_PRESETS
 from simulation.presets.tier5 import TIER5_PRESETS
 from simulation.presets.tier5_newton import TIER5_NEWTON_PRESETS
 from simulation.presets.tier5_newton_2 import TIER5_NEWTON_2_PRESETS
@@ -81,6 +82,7 @@ ALL = (
     + TIER3_HISTORY_PRESETS
     + TIER4_PRESETS
     + TIER4_THOUGHT_PRESETS
+    + TIER4_ROCKET_PRESETS
     + TIER5_PRESETS
     + TIER5_SURFACE_PRESETS
     + PREDICTION_PRESETS

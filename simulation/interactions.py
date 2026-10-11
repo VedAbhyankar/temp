@@ -73,7 +73,8 @@ def named_forces(scene, bodies):
     """Whether named forces act, now or scheduled, on one body alone (`lone`), and whether
     any is one end of a push set as a pair (`paired`) (A2.18)."""
     ends = {(o, n) for first, second, n in scene.force_pairs() for o in (first, second)}
-    named = [(o.id, name) for o in bodies for name in o.forces]
+    engines = scene.rockets()  # A4.13: an engine's thrust is a push between body and exhaust
+    named = [(o.id, n) for o in bodies for n in o.forces if not (n == "thrust" and o.id in engines)]
     named += [(c.object_id, c.name) for c in scene.scheduled_changes() if hasattr(c, "name")]
     return any(key not in ends for key in named), any(key in ends for key in named)
 

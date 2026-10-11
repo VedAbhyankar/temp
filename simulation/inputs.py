@@ -115,6 +115,23 @@ def friction_row(label):
     return FRICTION[label]
 
 
+def flow(text):
+    """A rocket stage's mass flow typed as `text`, in kg/s (A4.15)."""
+    return decimal(_cleaned(text), KILOGRAM / SECOND)
+
+
+def direction(angles):
+    """A direction typed as its angles in degrees, a dimensionless vector of length 1: one
+    angle above the x axis in two axes, an elevation and an azimuth in three (A1.10)."""
+    turns = [degrees(decimal(_cleaned(text), DIMENSIONLESS)) for text in angles]
+    one = decimal("1", DIMENSIONLESS)
+    if len(turns) == 1:
+        return polar(one, turns[0])
+    if len(turns) == 2:
+        return spherical(one, *turns)
+    raise ValueError(f"a direction is one angle in two axes, or two in three, not {len(turns)}")
+
+
 def charge(text):
     """A charge typed as `text`, in coulombs (A11.1); "" takes a body's charge away (None)."""
     return decimal(_cleaned(text), COULOMB) if text.strip() else None
