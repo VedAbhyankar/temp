@@ -124,7 +124,7 @@ def test_an_arrow_without_a_name_is_refused():
 
 def test_a_mark_named_nowhere_is_refused_at_write(tmp_path):
     c = _canvas()
-    marks.reference_line(c, P(10, 10), P(90, 90), "guide")  # not labelled, not in the key
+    marks.reference_line(c, P(10, 10), P(90, 90), "guide")  # unlabelled, and absent from the key
     caption = Caption("idea", "Look at the guide.", "shows", "source")
     with pytest.raises(ValueError, match="named nowhere"):
         c.write(tmp_path / "x.svg", caption)
