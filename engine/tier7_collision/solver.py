@@ -37,6 +37,7 @@ from engine.tier7_collision.impulse import (
     square,
 )
 from engine.tier7_collision.narrow import TOUCHING
+from engine.tier7_collision.restitution import restitution_at
 from engine.tier7_collision.rounding import mul_up, nominal, sum_up
 from engine.tier7_collision.static import StaticBody
 
@@ -235,7 +236,7 @@ def _points(bodies, manifolds, state, within=OURS, bent="", line=ONE_LINE, react
         n = manifold.normal.nominal()
         for index, contact_point in enumerate(manifold.points):
             point = Point()
-            point.a, point.b, point.manifold, point.index, point.e = i, j, manifold, index, e
+            point.a, point.b, point.manifold, point.index = i, j, manifold, index
             point.within, point.line = within, line
             static = isinstance(bodies[i], StaticBody) or isinstance(bodies[j], StaticBody)
             point.reaction = 1.0 if static else nominal(reaction).value  # A4.3, as bent
@@ -253,8 +254,10 @@ def _points(bodies, manifolds, state, within=OURS, bent="", line=ONE_LINE, react
                 else (inverse_mass(bodies[i]) + inverse_inertia(bodies[i]) * square(point.rn_a))
             )  # A4.3: a's part, for λ's range
             point.u0 = closing_speed(state, point)
+            point.e = restitution_at(e, point.u0)  # A7.23: e read at this impact's normal speed
             approaching = point.u0.value < 0.0  # A7.6: a separating point gets no impulse
-            point.target = -nominal(e) * point.u0 if approaching else 0.0 * point.u0.dimension
+            target = -nominal(point.e) * point.u0 if approaching else 0.0 * point.u0.dimension
+            point.target = target
             point.impulse = 0.0 * NEWTON_SECOND
             points.append(point)
             if CLOSING not in undecided and _closing_undecided(bodies, point):  # A7.6
