@@ -116,6 +116,35 @@ after it.
     (`docs/plans/historical_presets.md`) names the presets; each chapter's rework cites them in its sim blocks, and
     the book's session reports to the coordinating session each example the audit misses.
 
+14. Self-contained, every experiment in full (the owner's notes of 2026-10-08, items 1 and 2), in every chapter's
+    rework task: the physics wholly in the book (mathematics may be cited, physics may not); each historical result
+    told in full before its modern form: the question; the setup and apparatus drawn with dimensions; the procedure;
+    the numbers as recorded, in a table from the source; the reduction from the numbers to the result; the result
+    with its uncertainty as the author gave it and as we would give it; what was wrong or limited it; then the modern
+    form mapped term by term.
+15. No quantity without how it was found (item 3): each constant and datum the book uses (the distance to the Moon,
+    g, G, the astronomical unit, c, e, the planets' masses, Avogadro's number) told with its measurements in
+    sequence, each with its numbers and uncertainty, in the chapter where the quantity first matters (the Moon's
+    distance from Aristarchus and Hipparchus through Ptolemy's parallax to radar and lunar laser ranging in Chapter
+    7; c in Chapters 19 and 20; e in Chapter 17; G in Chapter 7; the AU in Chapters 7 and 8; Avogadro's number in
+    Chapters 21 and 22); a later chapter refers back to the account, it does not repeat it.
+16. Every leap of perspective worked out at length where it arises (item 4): the kinds of mass in Chapter 4 (inertial;
+    gravitational; why a spring has no mass of its own while charge is the electric analogue of gravitational mass,
+    with no equivalence to inertia; the equivalence measured, Newton's pendulums, Bessel, Eötvös, MICROSCOPE, and
+    taken as a principle); force against the gradient of a potential (step 11); forces against fields (Chapters 9
+    and 17); conservation from the force laws against force laws from conservation (Chapters 5, 6 and 16); absolute
+    against relative motion (Chapters 3, 4 and 23); instantaneous action against fields (Chapter 19); determinism
+    against statistics (Chapters 21 and 22).
+17. References in one click (item 5): a build task (rung 2) in `tools/build_book.py`, removing the two-step path from a
+    citation through the bibliography's list to the source's link; a citation's note links the source's own URL or
+    DOI, and the bibliography entry keeps it too; tested in `tests/test_book.py`. Runs beside the rework; it touches
+    the build only.
+18. More oomph (item 6): every apparatus drawn (inside each chapter task, with the dimensions the source gives);
+    snapshots of the simulation (step 12); worked numbers; the people and the stakes told.
+
+Merges go into `main` in tier order (the owner's notes of 2026-10-08): a book branch tied to a tier waits for every
+passed branch of an earlier tier that is ready (Chapter 2 before Chapter 3 before Chapter 4 …; the build tasks first).
+
 Every task's brief follows `.claude/skills/delegation/SKILL.md`, "The brief: a finish line for every agent": the goal
 as checkable deliverables, done-when, a budget of about 8 commits or 90 minutes, out of scope, and the
 stop-and-report conditions. A chapter whose rework is larger than one budget is split into successive tasks resumed in

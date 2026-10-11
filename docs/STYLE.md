@@ -130,6 +130,10 @@ tier notes and the guide pages; the code says what it does and points there.
   there are three or more parts.
 - **A comment says why**, in one line. The assumption id stays on the line of the check that enforces it, so a
   refusal can name it (A0.39).
+- **The code follows the theory's abstractions.** A quantity the theory treats as a vector is a `Vector` in the code,
+  and its operations are the vector's: scalar times vector, the dot product, the magnitude. Component arithmetic cast
+  back to a vector is a defect. When the theory needs an operator (a derivative, an integral, a gradient), the code
+  gives it one named function that every caller uses, so the code reads as the derivation does.
 - **Short functions, short modules.** A function that needs a paragraph to explain is split. A module past about
   600 lines is split by what its parts do.
 
