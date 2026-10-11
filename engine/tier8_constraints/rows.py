@@ -30,13 +30,17 @@ class Row(Point):
 
     __slots__ = (
         "kind", "key", "partner", "mu", "state", "persistent", "bias", "place", "start",
-        "friction", "wide", "span", "spread",
+        "friction", "wide", "span", "spread", "dir_a", "dir_b",
     )  # fmt: skip
 
     def __init__(self, kind, a, b):
         self.kind, self.a, self.b = kind, a, b
         self.manifold = self.index = self.partner = self.mu = self.state = self.place = None
         self.friction = self.wide = self.span = None
+        # A8.4 as bent: each body's own direction, a Vector, or None for the shared d (the
+        # sign of each body, -1 for a and +1 for b, stays in the formulas). A row whose
+        # bodies press along different lines, a pulley's, sets both.
+        self.dir_a = self.dir_b = None
         self.spread = 0.0  # m/s: a normal row's rate's declared range (A8.6)
         self.key, self.persistent, self.bias, self.start = None, False, None, None
         self.e = None
@@ -55,19 +59,27 @@ class Row(Point):
         return self.normal
 
 
+def along(row, side):
+    """The direction along which the body on `side` ("a" or "b") is pushed: its own, if the row
+    sets one, else the shared d (A8.4 as bent)."""
+    own = row.dir_b if side == "b" else row.dir_a
+    return row.normal if own is None else own
+
+
 def rate(state, row):
     """The row's rate, the speed along d at the point (A8.4).
 
         u = d . v_b + (r_b x d) omega_b - d . v_a - (r_a x d) omega_a
 
     Tier 7's closing speed, in its order of operations; a body outside the state adds nothing.
+    With each body's own direction, d is that body's.
     """
     total = None
-    for k, sign, rn in ((row.b, 1.0, row.rn_b), (row.a, -1.0, row.rn_a)):
+    for k, sign, rn, side in ((row.b, 1.0, row.rn_b, "b"), (row.a, -1.0, row.rn_a, "a")):
         if k not in state:
             continue
         v, omega = state[k][0], state[k][1]
-        part = sign * (row.normal.dot(v) + rn * omega)
+        part = sign * (along(row, side).dot(v) + rn * omega)
         total = part if total is None else total + part
     return total
 
@@ -77,10 +89,10 @@ def apply(state, row, change):
 
     Tier 7's apply_impulse, in its order of operations.
     """
-    for k, sign, rn in ((row.b, 1.0, row.rn_b), (row.a, -1.0, row.rn_a)):
+    for k, sign, rn, side in ((row.b, 1.0, row.rn_b, "b"), (row.a, -1.0, row.rn_a, "a")):
         if k in state:
             v, omega, im, ii = state[k]
-            state[k][0] = v + (sign * change * im) * row.normal
+            state[k][0] = v + (sign * change * im) * along(row, side)
             state[k][1] = omega + sign * rn * change * ii
 
 
@@ -110,13 +122,14 @@ def coupling(bodies, first, second):
 
     """
     total = None
-    for k1, sign1, rn1 in ((first.b, 1.0, first.rn_b), (first.a, -1.0, first.rn_a)):
-        for k2, sign2, rn2 in ((second.b, 1.0, second.rn_b), (second.a, -1.0, second.rn_a)):
+    for k1, sign1, rn1, s1 in ((first.b, 1.0, first.rn_b, "b"), (first.a, -1.0, first.rn_a, "a")):
+        for k2, sign2, rn2, s2 in ((second.b, 1.0, second.rn_b, "b"),
+                                   (second.a, -1.0, second.rn_a, "a")):
             if k1 is None or k1 != k2:
                 continue
             body = bodies[k1]
             part = (sign1 * sign2) * (
-                first.normal.dot(second.normal) * inverse_mass(body)
+                along(first, s1).dot(along(second, s2)) * inverse_mass(body)
                 + rn1 * rn2 * inverse_inertia(body)
             )
             total = part if total is None else total + part
@@ -129,9 +142,10 @@ def kicks(row, entries):
     found = []
     for k, axis, im, _ in entries:
         value = 0.0
-        for body, sign, rn in ((row.b, 1.0, row.rn_b), (row.a, -1.0, row.rn_a)):
+        for body, sign, rn, side in ((row.b, 1.0, row.rn_b, "b"), (row.a, -1.0, row.rn_a, "a")):
             if body == k:
-                value = sign * (rn.value if axis == 2 else row.normal[axis].value) * im.value
+                d = along(row, side)
+                value = sign * (rn.value if axis == 2 else d[axis].value) * im.value
         found.append(value)
     return found
 
@@ -141,8 +155,9 @@ def coefficients(row, entries):
     found = []
     for k, axis, _, _ in entries:
         value = 0.0
-        for body, sign, rn in ((row.b, 1.0, row.rn_b), (row.a, -1.0, row.rn_a)):
+        for body, sign, rn, side in ((row.b, 1.0, row.rn_b, "b"), (row.a, -1.0, row.rn_a, "a")):
             if body == k:
-                value = sign * (rn.value if axis == 2 else row.normal[axis].value)
+                d = along(row, side)
+                value = sign * (rn.value if axis == 2 else d[axis].value)
         found.append(value)
     return found

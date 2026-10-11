@@ -16,7 +16,8 @@ from engine.tier8_constraints.constraint import static
 from engine.tier8_constraints.contact import ContactConstraint
 from engine.tier8_constraints.joints import ALONG_X, ALONG_Y, DistanceJoint, RevoluteJoint
 from engine.tier8_constraints.joints import RopeJoint, block_inverse
-from engine.tier8_constraints.rows import JOINT, NORMAL, Row, arm, inverse_effective_mass
+from engine.tier8_constraints.rows import JOINT, NORMAL, Row, along, arm
+from engine.tier8_constraints.rows import inverse_effective_mass
 
 PASSES = 4  # projection's passes over the constraints a step
 
@@ -59,10 +60,10 @@ def _contact(bodies, constraint, slop, moved, depths):
 def _along(row, moved):
     """J dq: how far the moves so far have opened the row, in metres."""
     total = 0.0
-    for k, sign, rn in ((row.b, 1.0, row.rn_b), (row.a, -1.0, row.rn_a)):
+    for k, sign, rn, side in ((row.b, 1.0, row.rn_b, "b"), (row.a, -1.0, row.rn_a, "a")):
         if k in moved:
             dx, dtheta = moved[k]
-            total += sign * (row.normal.dot(dx).value + rn.value * dtheta.value)
+            total += sign * (along(row, side).dot(dx).value + rn.value * dtheta.value)
     return total
 
 
@@ -112,11 +113,11 @@ def _centre(bodies, k, moved):
 
 def _move(bodies, row, impulse, moved):
     """Move the row's bodies by M^-1 J^T `impulse`, a length times a mass (A8.7)."""
-    for k, sign, rn in ((row.b, 1.0, row.rn_b), (row.a, -1.0, row.rn_a)):
+    for k, sign, rn, side in ((row.b, 1.0, row.rn_b, "b"), (row.a, -1.0, row.rn_a, "a")):
         if k is None or static(bodies[k]):
             continue
         body = bodies[k]
-        dx = nominal(sign * impulse * inverse_mass(body)) * row.normal
+        dx = nominal(sign * impulse * inverse_mass(body)) * along(row, side)
         dtheta = nominal(sign * rn * impulse * inverse_inertia(body))
         if k in moved:
             old_x, old_theta = moved[k]
