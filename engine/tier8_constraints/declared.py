@@ -266,7 +266,7 @@ def geometric(rows, bodies, entries, state, rates, dt, lagged, turns=None):
                                                (row.a, -1.0, rn_a, row.rn_a, "a")):  # fmt: skip
                 if body != k:
                     continue
-                along = rn_w if axis == 2 else d[axis]
+                along = rn_w if axis == 2 else _ranged_along(d, side, axis)
                 nominal_along = rn if axis == 2 else direction_of(row, side)[axis]
                 reach = spread(along, nominal_along)  # |dc| on this velocity
                 rate_reach += reach * after[index]
@@ -345,6 +345,14 @@ def _solve_many(matrix, rights):
     return found
 
 
+def _ranged_along(d, side, axis):
+    """d[axis] of a row's direction over its ranges, for the body on `side`: a pair of the
+    bodies' own (a pulley's) or the shared direction (A8.8)."""
+    if isinstance(d, tuple):
+        d = d[0] if side == "a" else d[1]
+    return d[axis]
+
+
 def _acts(row):
     """Whether a row is free of its clamp after the solve: a pushing contact, a pulling rope,
     a friction row inside its bound, a joint."""
@@ -413,7 +421,7 @@ def _spread(row, bodies, entries, rates, dt, lagged):
         for body, sign, rn_w, rn, side in ((row.b, 1.0, rn_b, row.rn_b, "b"),
                                            (row.a, -1.0, rn_a, row.rn_a, "a")):
             if body == k:
-                along = rn_w if axis == 2 else d[axis]
+                along = rn_w if axis == 2 else _ranged_along(d, side, axis)
                 nominal_along = rn if axis == 2 else direction_of(row, side)[axis]
                 wide_part = sign * impulse * im * along
                 nominal_part = sign * row.impulse * im * nominal_along

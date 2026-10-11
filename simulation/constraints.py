@@ -22,7 +22,8 @@ from engine.tier8_constraints.contact import ContactConstraint
 from engine.tier8_constraints.correction import project
 from engine.tier8_constraints.friction import OURS, INVERTED, PUSHING, RULES, SLIDES
 from engine.tier8_constraints.friction import checked_friction
-from engine.tier8_constraints.joints import Anchor, DistanceJoint, RevoluteJoint, RopeJoint
+from engine.tier8_constraints.joints import Anchor, DistanceJoint, PulleyJoint, RevoluteJoint
+from engine.tier8_constraints.joints import RopeJoint
 from engine.tier8_constraints import lohner
 from engine.tier7_collision.impulse import inverse_mass
 from engine.tier7_collision.rounding import bound
@@ -43,11 +44,14 @@ class JointRecord:
     """A joint as the scene holds it: its name and kind, its bodies by id, each anchor in its
     body's own frame or as a fixed place, and its length (A8.15)."""
 
-    __slots__ = ("name", "kind", "first_id", "local_first", "second_id", "local_second", "length")
+    __slots__ = ("name", "kind", "first_id", "local_first", "second_id", "local_second", "length",
+                 "axle")  # fmt: skip
 
-    def __init__(self, name, kind, first_id, local_first, second_id, local_second, length):
+    def __init__(self, name, kind, first_id, local_first, second_id, local_second, length,
+                 axle=None):
         self.name, self.kind, self.first_id, self.local_first = name, kind, first_id, local_first
         self.second_id, self.local_second, self.length = second_id, local_second, length
+        self.axle = axle  # A8.24: a pulley's fixed axle, a place in the world
 
     def ids(self):
         return tuple(i for i in (self.first_id, self.second_id) if i is not None)
@@ -61,6 +65,8 @@ class JointRecord:
             second = Anchor(index[self.second_id], self.local_second)
         if self.kind == "revolute":
             return RevoluteJoint(first, second, key=self.name)
+        if self.kind == "pulley":
+            return PulleyJoint(first, second, self.axle, self.length, key=self.name)
         return JOINTS[self.kind](first, second, self.length, key=self.name)
 
     def __repr__(self):

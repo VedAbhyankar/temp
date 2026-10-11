@@ -15,7 +15,7 @@ from engine.tier7_collision.rounding import nominal
 from engine.tier8_constraints.constraint import static
 from engine.tier8_constraints.contact import ContactConstraint
 from engine.tier8_constraints.joints import ALONG_X, ALONG_Y, DistanceJoint, RevoluteJoint
-from engine.tier8_constraints.joints import RopeJoint, block_inverse
+from engine.tier8_constraints.joints import PulleyJoint, RopeJoint, block_inverse
 from engine.tier8_constraints.rows import JOINT, NORMAL, Row, along, arm
 from engine.tier8_constraints.rows import inverse_effective_mass
 
@@ -36,6 +36,8 @@ def project(bodies, constraints, slop, passes=PASSES):
                 _contact(bodies, constraint, slop, moved, depths)
             elif isinstance(constraint, RevoluteJoint):
                 _revolute(bodies, constraint, moved)
+            elif isinstance(constraint, PulleyJoint):
+                _pulley(bodies, constraint, moved)
             elif isinstance(constraint, RopeJoint):
                 if constraint.violation(bodies, moved).value > 0.0:
                     _distance(bodies, constraint, moved)
@@ -79,6 +81,23 @@ def _distance(bodies, joint, moved):
     row.rn_a = _arm(bodies, joint.first, row.normal, moved)
     row.rn_b = _arm(bodies, joint.second, row.normal, moved)
     _move(bodies, row, -error / inverse_effective_mass(bodies, row), moved)
+
+
+def _pulley(bodies, joint, moved):
+    """A pulley's C = |p_1 - axle| + |p_2 - axle| - L, removed along both legs' directions,
+    each body's own, by the row's K (A8.7)."""
+    error = nominal(joint.violation(bodies, moved))
+    if error.value == 0.0:
+        return
+    leg_1, leg_2 = joint._legs(bodies, moved=moved)
+    row = Row(JOINT, joint.first.body, joint.second.body)
+    row.dir_a = (-1.0) * ((1.0 / leg_1.magnitude()) * leg_1).nominal()
+    row.dir_b = ((1.0 / leg_2.magnitude()) * leg_2).nominal()
+    row.normal = row.dir_b
+    row.rn_a = _arm(bodies, joint.first, row.dir_a, moved)
+    row.rn_b = _arm(bodies, joint.second, row.dir_b, moved)
+    row.k = inverse_effective_mass(bodies, row)
+    _move(bodies, row, -error / row.k, moved)
 
 
 def _revolute(bodies, joint, moved):

@@ -169,6 +169,94 @@ class RopeJoint(DistanceJoint):
         return super().impulses() if self.units else {}
 
 
+class PulleyJoint(Constraint):
+    """A string over a fixed axle at `axle`, its ends on two bodies, held taut (A8.24).
+
+    The string's length is fixed: C = |p_1 - axle| + |p_2 - axle| - L, the two legs' lengths
+    over the wheel (the arc on it is constant). Its rate is u_1 . v_1 + u_2 . v_2, the unit
+    vectors from the axle to each end, one row with a direction for each body: body a's is
+    -u_1 with the sign -1 of a, body b's is u_2 (rows.py, the directions per body). An ideal
+    pulley (I = 0) adds no inertia; a massive one is a further change (docs/tier_notes/tier8.md).
+    Derivation: docs/tier_notes/tier8.md, "The pulley".
+    first, second: Anchors on the two bodies; axle: the fixed place of the wheel's axis.
+    """
+
+    kind = JOINT
+
+    def __init__(self, first, second, axle, length, key=None):
+        super().__init__()
+        require(length, METRE, "a pulley's string length")
+        if length.lower < 0.0:
+            raise ValueError(f"a string's length is at least zero, not {length!r}")
+        self.first, self.second, self.axle, self.length, self.key = first, second, axle, length, key
+
+    def joins(self):
+        return (self.first.body, self.second.body)
+
+    def _legs(self, bodies, ranged=False, moved=None):
+        """The two legs from the axle to each end, as Vectors."""
+        p_1 = self.first.point(bodies, ranged, moved)
+        p_2 = self.second.point(bodies, ranged, moved)
+        return p_1 - self.axle, p_2 - self.axle
+
+    def prepare(self, bodies, state, start, settings, dt):
+        """Its one row, with a direction for each body, and its ranges (A8.24)."""
+        leg_1, leg_2 = self._legs(bodies)
+        d_1, d_2 = length(leg_1), length(leg_2)
+        if d_1.lower <= 0.0 or d_2.lower <= 0.0:  # A0.11: an end on the axle has no direction
+            raise IndeterminateError("a pulley's end may lie on its axle: no direction to pull")
+        u_1 = ((1.0 / d_1) * leg_1).nominal()
+        u_2 = ((1.0 / d_2) * leg_2).nominal()
+        row = Row(self.kind, self.first.body, self.second.body)
+        row.key, row.persistent = (self.key, 0), True  # A8.6: a joint began before the step
+        row.normal = u_2
+        row.dir_a, row.dir_b = -u_1, u_2  # body a's sign -1 makes its term u_1 . v_1
+        row.place = self.first.point(bodies)
+        row.r_a, row.r_b = self.first.offset(bodies), self.second.offset(bodies)
+        row.rn_a = None if row.r_a is None else arm(row.r_a, row.dir_a)
+        row.rn_b = None if row.r_b is None else arm(row.r_b, row.dir_b)
+        row.k = inverse_effective_mass(bodies, row)
+        row.u0 = rate(state, row)
+        row.target = 0.0 * row.u0.dimension
+        if settings.correction == "baumgarte":  # A8.7: -beta C / dt
+            row.bias = -settings.fraction * self.violation(bodies) / dt
+            row.target = row.target + row.bias
+        row.wide = self._wide(bodies)
+        row.span = None
+        self.units = [row]
+        return self.units
+
+    def _wide(self, bodies):
+        """(directions, lever arms, K) over every geometry the ranges allow (A8.8). The
+        directions are a pair, each body's own; the two bodies' K is the sum of its terms."""
+        leg_1, leg_2 = self._legs(bodies, ranged=True)
+        d_1, d_2 = direction_range(leg_1), direction_range(leg_2)
+        d_a, d_b = (-1.0) * d_1, d_2
+        r_a, r_b = self.first.offset(bodies, True), self.second.offset(bodies, True)
+        probe = Row(self.kind, self.first.body, self.second.body)
+        probe.dir_a, probe.dir_b = d_a, d_b
+        probe.rn_a = None if r_a is None else arm(r_a, d_a)
+        probe.rn_b = None if r_b is None else arm(r_b, d_b)
+        return (d_a, d_b), probe.rn_a, probe.rn_b, inverse_effective_mass(bodies, probe)
+
+    def impulses(self):
+        return {(self.key, 0): self.units[0].impulse}
+
+    def warm(self):
+        impulse = self.carried.get((self.key, 0))
+        return [] if impulse is None else [(self.units[0], impulse)]
+
+    def violation(self, bodies, moved=None):
+        """C = |p_1 - axle| + |p_2 - axle| - L, nominal: how far the string is from its length."""
+        leg_1, leg_2 = self._legs(bodies, moved=moved)
+        return length(leg_1) + length(leg_2) - self.length
+
+    def power(self):
+        """Its power over the step, its impulse times its residual (A8.5)."""
+        row = self.units[0]
+        return row.impulse * row.residual
+
+
 class Block:
     """Two rows solved together: a revolute joint's, along the scene's x and y (A8.14).
 
@@ -317,6 +405,6 @@ def block_inverse(bodies, rows):
 
 
 __all__ = [
-    "ALONG_X", "ALONG_Y", "Anchor", "Block", "DistanceJoint", "NEWTON_SECOND", "RevoluteJoint",
-    "RopeJoint", "Vector", "block_inverse",
+    "ALONG_X", "ALONG_Y", "Anchor", "Block", "DistanceJoint", "NEWTON_SECOND", "PulleyJoint",
+    "RevoluteJoint", "RopeJoint", "Vector", "block_inverse",
 ]  # fmt: skip

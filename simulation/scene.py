@@ -1239,12 +1239,27 @@ class Scene(
         return self._add_joint("rope", name, first_id, anchor_first, second_id, anchor_second,
                                length)  # fmt: skip
 
+    def add_pulley(self, name, first_id, anchor_first, second_id, anchor_second, axle,
+                   length=None):  # fmt: skip
+        """A8.24: a string `name` over a fixed axle at `axle`, a place now, its ends at the
+        anchors of the first and second bodies. Its length is the two legs' sum now if None.
+        The string is held taut: its legs' sum stays at `length`. The axle's wheel is ideal
+        (no inertia; A8.24)."""
+        if second_id is None:
+            raise ValueError("a pulley's string runs between two bodies, not to a fixed place")
+        if length is None:
+            self._checked(axle, METRE, "a pulley's axle")
+            length = (anchor_first - axle).magnitude() + (anchor_second - axle).magnitude()
+        return self._add_joint("pulley", name, first_id, anchor_first, second_id, anchor_second,
+                               length, axle=axle)  # fmt: skip
+
     def add_revolute_joint(self, name, first_id, pivot, second_id=None):
         """A8.15: a revolute joint `name` pinning the first body to the second, or to a fixed
         place, at `pivot`, a place in the scene now, about which they turn freely."""
         return self._add_joint("revolute", name, first_id, pivot, second_id, pivot, None)
 
-    def _add_joint(self, kind, name, first_id, anchor_first, second_id, anchor_second, length):
+    def _add_joint(self, kind, name, first_id, anchor_first, second_id, anchor_second, length,
+                   axle=None):  # fmt: skip
         """A joint, its anchors kept in each body's own frame; at any moment (A8.15)."""
         state = self._constraints
         if name in state.joints:
@@ -1263,7 +1278,7 @@ class Scene(
         )
         self._tier8("a joint")
         record = holding.JointRecord(name, kind, first_id, local_first, second_id, local_second,
-                                     length)  # fmt: skip
+                                     length, axle)  # fmt: skip
         state.joints[name] = record
         self._laws_restart(f"the joint {name} was added")  # A8.15
         logger.info("add_%s_joint: %s %s %s", kind, name, first_id, second_id)
