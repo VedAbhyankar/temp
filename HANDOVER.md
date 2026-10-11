@@ -159,28 +159,32 @@ whole-system acceleration read once per step, readings unchanged); the figures l
 37, 54); the cleanup of plans and tools (`docs/plans/README.md`, `docs/plans/archive/`, `tools/long_runs.py tides`
 and `einstein`).
 
-Open, in merge order (a branch waits for every earlier tier's open branch):
+Open, in merge order (a branch waits for every earlier tier's open branch). Merged since the morning: Tier 0's
+scheduled changes that superpose and its ranges printed as |x| ≤ r rounded up; the style back-reference rule.
 
 | Tier | Branch | State | Next |
 | --- | --- | --- | --- |
-| 0 | `wip/schedule-superpose` | building (Haiku): scheduled changes superpose (note 58), A0.26 re-opened | Opus review, merge |
-| 0 | `wip/range-printing` | building (Haiku): |x| ≤ r printing (note 42), `assert_zero_within` | verifier, merge |
-| 1 | `wip/tier1-handedness` | built (Haiku): handedness, A1.27 bend, four presets, lesson; sandbox controls in progress | Opus review, merge |
-| 4 | `wip/tier4-rocket` (24e3b0eb) | passed Opus review; Goddard dataset, rockets page added | merge after Tiers 0 and 1 |
-| 5 | `wip/tier5-j2` | built (Haiku); Opus review (A5.45 renumbering, the named gradient) | merge after Tier 4 |
-| 5 | `wip/a532-hyperbolas` (f6396875) | built (Haiku); Opus review (is the turn bound proven on hyperbolic and radial orbits) | merge after J2 |
-| 6 | `wip/sandbox-views` (ae65c625) | done (Haiku), checks pass: four-axis projection, three-axis body view | merge after Tier 5 |
-| none | `wip/style-backref` | the back-reference rule; re-merging main from c2da2b9b (the save `review-backref-1010b` was a stale merge, dropped) | verifier, merge |
+| 1, 4, 5, 6 | `wip/tier1-handedness`, `wip/tier4-rocket`, `wip/tier4-descartes`, `wip/tier5-j2`, `wip/a532-hyperbolas`, `wip/sandbox-views` | all passed Opus review | a Haiku merge train merges them in this order |
+| 7 | `wip/tier7-restitution-speed` | built (Haiku): restitution as a law of impact speed, Saturn's ice | Opus review, merge |
+| 8 | `wip/tier8-pulley` | built (Haiku): rows with one direction per body, the pulley, Atwood, Amontons | Opus review, merge |
+| 8 | `wip/tier8-repose` | built (Haiku): static friction growing with rest (Coulomb 1785, the single-timescale law rejected beyond 5σ); COULOMBS_REPOSE in progress | finish, Opus review |
+| 8 | `wip/tier8-folio-shelf` | the leave-the-edge rule (A8.25) and the calculator's switch; the floor landing and the preset with Opus (`builder-high`, after two Haiku attempts) | finish, Opus review |
+| 14a | `wip/tier14a` | started (Haiku): the Schrödinger equation in 1D by Crank–Nicolson, the free packet, the box | Opus review |
+| 15a | `wip/tier15a` | started (Haiku): clocks in gravity, Pound–Rebka, GPS | Opus review |
+| history | `wip/history-roadtree-build`, `wip/history-exemplars` | the road-tree's builder and page (Haiku); six exemplar surveys (Opus) | Phase 1, the skeleton (`docs/plans/history_roadtree.md`) |
+
+The status tier by tier and the plans to the end are in `docs/plans/status.md`; the road-tree of physics and the
+book's new form (owner items 60 to 65) in `docs/plans/history_roadtree.md`, relayed to the book session.
 
 Next to start, in roadmap order: the Pyodide spike (item 43); B3b Maupertuis; the FOLIO_116V shelf; a pulley,
 friction that grows with rest, restitution that falls with speed, a free surface; B6 and B7 (saves `-1008c`); the
 11b, 11c and B11 reviews (saves `-1008b/c`, `-1009a`); Tier 13b batch 3; the 14a plan; B10, B12, B13, grid optics; the
 sandbox redesign (`wip/saved/sandbox-w2-1008c`); the right-hand rule's book passage (the book session).
 
-Cleanup (2026-10-11). Removed 149 clean worktrees. The 40 worktrees with uncommitted or unpushed work were saved to
-`wip/saved/<branch>-<id>-1011a` and left on disk: forced removal needs the owner's permission. 241 remote branches
-are fully merged into `main` and can be deleted (`git branch -r --merged origin/main`), which needs the owner's
-permission too. `simulation/datasets/files/jupiter_trojans_2026-10-07.txt` stays: it is the provenance note the
+Cleanup (2026-10-11). Removed 189 old worktrees (the 40 with unpushed work saved first to
+`wip/saved/<branch>-<id>-1011a`). About 246 remote branches are fully merged into `main`; this session's GitHub proxy
+refuses branch deletion (403), so they stay until the owner deletes them (the command is in the coordinator's
+message of 2026-10-11 evening). `simulation/datasets/files/jupiter_trojans_2026-10-07.txt` stays: it is the provenance note the
 dataset cites.
 
 For the owner's local full-suite run: `main` at its head; the tests reviewers named are in the record lines of
