@@ -130,7 +130,7 @@ ASSUMPTIONS = (
         "A run has a limit",
         "run() steps to the scene's stop, a finite one: at its time limit, or after "
         "RUN_STEP_LIMIT steps, it stops and says the stop was not reached. A stopping time "
-        "at or before now is never reached: run() takes no step and says so.",
+        "at or before now is never reached: run() takes no step and says the stop was not reached.",
         [f"{_SCENE}.run"],
         [
             f"{_TESTS}test_a_watch_never_answered_runs_to_the_limit_and_says_so",
@@ -1166,7 +1166,7 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
     ),
     Assumption(
         "A5.30",
-        "A planet may turn, when the scene says so",
+        "A planet may turn, when the scene makes it turn",
         "A scene's planet turns only when set_planet asks it to, at its sidereal rate (the "
         "Earth's 7.292115e-5 rad/s, IERS 2010), the origin at a chosen latitude, the plumb line's, "
         "as a place is stated (A10.12). The scene's frame "
@@ -1877,7 +1877,7 @@ TIER9_ASSUMPTIONS = (
         "A body held by springs, dashpots and drives to fixed points along one line carries "
         "the damped, driven oscillator's closed form (A9.15), begun afresh at every change; "
         "every step its place and velocity must overlap the closed form's within their "
-        "ranges, or the step fails and says so. Past an anchor the line's law ends, and the "
+        "ranges, or the step is reported as failed. Past an anchor the line's law ends, and the "
         "form with it.",
         [f"{_OSC}.Oscillation.check", f"{_SCENE}.reading"],
         [f"{_SPRUNG}test_a_block_on_a_spring_in_the_earths_pull_follows_its_closed_form"],

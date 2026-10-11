@@ -224,10 +224,26 @@ def test_the_sandbox_takes_every_number_from_the_simulation():
 
 
 def test_nothing_imports_numpy_or_scipy():
-    for package in ("engine", "simulation", "viz", "tests"):
+    for package in ("engine", "simulation", "viz", "figures", "tests"):
         for path in python_files(package):
             banned = sorted(name for name in imports_of(path) if top(name) in {"numpy", "scipy"})
             assert not banned, f"{path.relative_to(ROOT)} imports {banned}"
+
+
+def test_the_figures_draw_from_the_simulation_and_the_standard_library_alone():
+    for path in python_files("figures"):
+        outside = sorted(
+            name
+            for name in imports_of(path)
+            if top(name) not in sys.stdlib_module_names and top(name) not in {"figures", "simulation"}
+        )
+        assert not outside, f"{path.relative_to(ROOT)} imports {outside}"
+
+
+def test_the_figures_never_reach_into_the_engine_or_the_sandbox():
+    for path in python_files("figures"):
+        upward = sorted(name for name in imports_of(path) if top(name) in {"engine", "viz"})
+        assert not upward, f"{path.relative_to(ROOT)} imports {upward}"
 
 
 def test_no_tier_names_a_concept_from_a_later_tier():

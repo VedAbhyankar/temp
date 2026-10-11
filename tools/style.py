@@ -14,7 +14,9 @@ The scan finds:
 - italics around lowercase words outside a definition: a phrase in italics that starts lowercase,
   longer than a symbol, with no definition beside it ("a *range* is", "a *kick*, the", "called *x*");
 - a callout word at the start of a line: "Note:", "Important:", "Key point", "Warning:", "Tip:".
-- staged framing: "for exactly this reason", "answers this question", "one and only one", "this is exactly why".
+- staged framing: "for exactly this reason", "answers this question", "one and only one", "this is exactly why";
+- a closing back-reference: "says so", "does so", "does it so", "noted so", "now does it", in prose (code blocks
+  and code spans are not read).
 
 A never that is itself the fact (a rule, a refusal, a conserved quantity) stays, listed in
 ALLOW with its reason, and so does a quotation. Line breaks are folded, so a phrase split
@@ -36,6 +38,9 @@ RULE = re.compile(
     r"|\bis exactly what\b",
     re.IGNORECASE,
 )
+# A closing back-reference points back at a clause and leaves its content to the reader. Read in prose only:
+# _backrefs leaves out a Markdown file's code blocks and code spans, as the emphasis rules do.
+BACKREF = re.compile(r"\b(say|says|said|note|notes|noted|do|does|did) (it )?so\b|\bnow does it\b", re.IGNORECASE)
 TEXT = (".py", ".md", ".txt", ".toml")
 SKIP = (
     "CLAUDE.md",  # the user's own instructions
@@ -97,9 +102,15 @@ ALLOW = [
     ('"X, never Y", "its A, never B", "A and never B"', "the rule naming what it bans"),
     ('"it is for exactly this reason", "for precisely this reason", "it has one and only one purpose"', "the rule naming what it bans"),
     ('"this answers this question", "this answers exactly this question", "the range answers exactly one question", "this is exactly why"', "the rule naming what it bans"),
+    ('"says so", "does so", "does it so", "noted so" and "now does it"', "the rule naming what it bans"),
     ('"Estimated, not proven" becomes', "the style sheet's example of a rewrite"),
     ('"A force, not a field" becomes', "the style sheet's example of a rewrite"),
     ('"Rather than accumulate, it computes" becomes', "the style sheet's example of a rewrite"),
+    ('"The ball lands at 2.02 s, and the explainer says so"', "the style sheet's example of a closing back-reference"),
+    (
+        '"The step of 0.01 s keeps the error under 1 mm, and the lesson does it so for the drop too"',
+        "the style sheet's example of a closing back-reference",
+    ),
     ("once made, never changes", "a rule: a quantity and a vector are immutable"),
     ("and never replaced or removed", "a rule: the telemetry registry only grows (A1.12)"),
     ("chosen before a run and never changes", "a rule: a mass is fixed during a run (A2.1)"),
@@ -108,6 +119,12 @@ ALLOW = [
         "They are never the subject of a sentence and never stand in for the statement.",
         "the style sheet's own rule",
     ),
+    (
+        '"and the explainer and lesson now say so", "and this now does it", "noted so", "does it so"',
+        "the owner's rule quoting its own banned examples (owner's notes 2026-10-08, item 15)",
+    ),
+    ("refused to do so, and instead started precessing", "a quotation: the source's words keep their form"),
+    ("for some reason refused to do so", "a quotation: the source's words keep their form"),
 ]
 
 
@@ -157,22 +174,41 @@ def _folded(text):
 
 def hits():
     """Every phrase the rule finds that ALLOW does not keep, as (file, line, phrase, context)."""
-    allowed = [snippet for snippet, _ in ALLOW]
     found = []
     for name in _files():
         text = (ROOT / name).read_text(encoding="utf-8")
         folded, origin = _folded(text)
         for match in RULE.finditer(folded):
             start, end = match.span()
-            if any(
-                snippet.find(match.group(0)) >= 0
-                and folded.find(snippet, max(0, start - len(snippet)), end + len(snippet)) >= 0
-                for snippet in allowed
-            ):
+            if _kept(folded, start, end, match.group(0)):
                 continue
             context = folded[max(0, start - 50) : end + 30].replace("\n", " ")
             found.append((name, text.count("\n", 0, origin[start]) + 1, match.group(0), context))
         found += _emphasis(name, text)
+        found += _backrefs(name, text)
+    return found
+
+
+def _kept(folded, start, end, phrase):
+    """Whether ALLOW keeps the `phrase` found at folded[start:end]: a snippet that holds it lies beside it."""
+    return any(
+        snippet.find(phrase) >= 0 and folded.find(snippet, max(0, start - len(snippet)), end + len(snippet)) >= 0
+        for snippet, _ in ALLOW
+    )
+
+
+def _backrefs(name, text):
+    """Each closing back-reference in the prose, as (file, line, phrase, context): a Markdown file's code blocks
+    and code spans are left out, and its headings are read."""
+    prose = _prose(text, blank_headings=False) if name.endswith(".md") else text
+    folded, origin = _folded(prose)
+    found = []
+    for match in BACKREF.finditer(folded):
+        start, end = match.span()
+        if _kept(folded, start, end, match.group(0)):
+            continue
+        context = folded[max(0, start - 50) : end + 30].replace("\n", " ")
+        found.append((name, text.count("\n", 0, origin[start]) + 1, match.group(0), context))
     return found
 
 
@@ -211,8 +247,9 @@ def _emphasis(name, text):
     return found
 
 
-def _prose(text):
-    """`text` with its code blocks, code spans, escapes and headings blanked.
+def _prose(text, blank_headings=True):
+    """`text` with its code blocks, code spans and escapes blanked, and its headings too unless `blank_headings`
+    is false.
 
     Each blanked character becomes a space (an "x" in a code span), so a match keeps its place in `text`.
     """
@@ -225,7 +262,7 @@ def _prose(text):
             elif not fence:
                 fence = opened.group(1)
             out.append(" " * len(line))
-        elif line.lstrip().startswith("#"):
+        elif blank_headings and line.lstrip().startswith("#"):
             out.append(" " * len(line))
         else:
             out.append(line)
