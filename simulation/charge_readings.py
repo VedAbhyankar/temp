@@ -2,7 +2,7 @@
 and each charge's forces, beside Boris's closed form where one holds (A11.6, A11.12, A11.16).
 
 The layers sample E, phi, B and A on a grid. A coarse grid keeps each sample's range; a fine
-one keeps the middles alone, for drawing, and says so (A11.16). Field lines and equipotentials
+one keeps the middles alone, for drawing (A11.16). Field lines and equipotentials
 are drawing: traced from nominal samples by fixed steps, with no physics claimed of them.
 """
 

@@ -1,6 +1,6 @@
 # Plan: Tier 11c, fields that move, and the end of instantaneous action
 
-Part of `docs/plans/tier11.md`, the index of Tier 11's four sub-tiers. Package `engine/tier11c_fields_that_move/`.
+Part of `docs/plans/archive/tier11.md`, the index of Tier 11's four sub-tiers. Package `engine/tier11c_fields_that_move/`.
 Written on 2026-10-06 from the 11c section of the draft, in the form of the finished Tier 8 plan, against 11a's and
 11b's plans, Tier 5's environment (`engine/tier5_gravitation/fields.py`), Tier 9's chain and string
 (`docs/plans/tier9.md`), the overview's sections 4 and 7, and the gravitational thread of
@@ -359,8 +359,7 @@ Each charge's trajectory is recorded step by step; between two
 steps the place is the integrator's own polynomial (Boris's straight segment at the half-step velocity), so the
 retarded time is the root of the run's own path. g(t_r) falls strictly, so a bracket of recorded steps holds one root,
 and bisection on it with ranges proves its range (A11.43). For a charge whose recorded history is shorter than the
-light time (the scene's start), the field is that of the charge resting at its first place for all earlier time,
-and the reading says so.
+light time (the scene's start), the field is that of the charge resting at its first place for all earlier time.
 
 ### Fields of a point charge
 
@@ -666,7 +665,7 @@ parallel after commit 1.
    costs eight times a run (four times the cells, twice the steps). The acceptance presets are sized to stay under
    two minutes; the refinement check is a Run-menu choice.
 2. The dispersion bound. The proven bound for vacuum pulses needs the pulse's spectrum and its tail bounded with
-   ranges; if that proves costly, the presets fall back to the registered estimate, said so.
+   ranges; if that proves costly, the presets fall back to the registered estimate, and the text states the fallback.
 3. The field-momentum enclosure. Boxes with ranges over a ball of radius tens of metres round two charges is a
    heavy computation; done at a few moments only, its cost measured at commit 11.
 4. Two pictures of a charge. A line on the grid, a point in the retarded formulation; every view labels which.

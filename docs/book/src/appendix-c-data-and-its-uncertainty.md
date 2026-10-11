@@ -174,7 +174,7 @@ The engine keeps them apart in three places. A measurement proves no range, so a
 Cavendish's mean density as a measured range (blue): the normal distribution of his mean, σ = 0.041, its ±1σ marked, and the range at k = 3, 5.448 ± 0.123, shaded. The pink line is the density the engine computes from Newton's law with CODATA's G and the IERS's G M, 5.5134, whose proven radius of 0.0004 is narrower than the line. The proven range lies 1.6σ from the measured value: agreement, a statistical verdict.
 :::
 
-The difference matters most where it is easiest to forget. A theory's prediction computed with a measured constant inherits that constant's range at 3σ, which the engine then treats as proven. The proof holds for the arithmetic: every value the 3σ range allows gives a result inside the result's range. It does not make the constant's range certain, and the engine says so by citing A0.40 wherever a measured constant enters, as Tier 5's units of gravitation do (A5.2).
+The difference matters most where it is easiest to forget. A theory's prediction computed with a measured constant inherits that constant's range at 3σ, which the engine then treats as proven. The proof holds for the arithmetic: every value the 3σ range allows gives a result inside the result's range. It does not make the constant's range certain, and the engine states that the range is not certain, by citing A0.40 wherever a measured constant enters, as Tier 5's units of gravitation do (A5.2).
 
 ## A short history {#sec:history}
 

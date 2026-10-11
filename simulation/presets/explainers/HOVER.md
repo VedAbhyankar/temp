@@ -12,7 +12,7 @@ A flat scene, stepped every 1 ms, standing on the Earth: its real pull, G M / r�
 
 ### Look
 
-At t = 1 s, the drone is at (0, 10) m, within 1.2 × 10⁻⁷ m, at rest. Its net force reads (0, 0) ± 2.4 × 10⁻⁷ N: the rotors' push and the weight are one number with opposite signs, and the weight carries the range of the Earth's G M, six parts in a billion (three standard uncertainties), so the sum is zero with a range on both sides of it. The calculator will not say when the velocity reaches 2.5 m/s while the acceleration may be zero (A0.11), and says so in the log.
+At t = 1 s, the drone is at (0, 10) m, within 1.2 × 10⁻⁷ m, at rest. Its net force reads (0, 0) ± 2.4 × 10⁻⁷ N: the rotors' push and the weight are one number with opposite signs, and the weight carries the range of the Earth's G M, six parts in a billion (three standard uncertainties), so the sum is zero with a range on both sides of it. The calculator will not say when the velocity reaches 2.5 m/s while the acceleration may be zero (A0.11), and the log records the refusal.
 
 At t = 3 s, the 2.5 m/s is noticed, an event. Its window runs from 2.999 s to 3.000 s and holds the calculator's 3 s, so the event is validated: its window holds the calculator's moment for it. Over it the drone is between 11.245 and 11.25 m up, which holds 11.25 m.
 
