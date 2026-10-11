@@ -395,12 +395,13 @@ DESCARTES_PAIRS = (
     # (name, size and speed of a, size and speed of b): a on the left, closing; a's motion first
     ("Rule 1", (1.0, 2.0), (1.0, -2.0)),
     ("Rule 2", (2.0, 2.0), (1.0, -2.0)),
-    ("Rule 3", (1.0, 6.0), (1.0, 4.0)),
+    ("Rule 3", (1.0, 4.0), (1.0, -6.0)),  # art. 48's own numbers: C at 4, B at 6, head on
     ("Rule 4", (1.0, 3.0), (2.0, 0.0)),
     ("Rule 5", (2.0, 3.0), (1.0, 0.0)),
     ("Rule 6", (1.0, 4.0), (1.0, 0.0)),
     ("Rule 7, i", (1.0, 5.0), (2.0, 2.0)),
     ("Rule 7, ii", (1.0, 3.0), (2.0, 2.0)),
+    ("Rule 7, the tie", (1.0, 4.0), (2.0, 2.0)),  # exactly twice as fast: B rebounds (art. 52)
 )  # fmt: skip
 
 

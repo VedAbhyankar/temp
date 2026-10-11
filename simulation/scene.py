@@ -364,14 +364,14 @@ def _descartes_after(first, second):
     size = gap.magnitude()
     if size.value <= 0.0:  # A4.16: two centres at one place have no line between them
         raise ValueError("Descartes's rules need a line between two bodies: their centres coincide")
-    n = gap * (1 / size)
+    n = (1 / size) * gap
     left, right = second, first  # n runs from second to first: first lies farther along it
     ua = left.particle.v.dot(n).value
     ub = right.particle.v.dot(n).value
     ma, mb = left.mass.value, right.mass.value
     ua2, ub2, _ = descartes.collide(ma, ua, mb, ub)  # A4.16: arts. 46 to 52, a's and b's motions
-    left_after = left.particle.v + n * Quantity(ua2 - ua, METRE_PER_SECOND)
-    right_after = right.particle.v + n * Quantity(ub2 - ub, METRE_PER_SECOND)
+    left_after = left.particle.v + Quantity(ua2 - ua, METRE_PER_SECOND) * n
+    right_after = right.particle.v + Quantity(ub2 - ub, METRE_PER_SECOND) * n
     kept = math.isclose(
         descartes.quantity_of_motion([ma, mb], [ua, ub]),
         descartes.quantity_of_motion([ma, mb], [ua2, ub2]),
