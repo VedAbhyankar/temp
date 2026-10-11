@@ -706,3 +706,42 @@ def test_a_near_radial_orbit_near_its_collision_is_flagged():
     falling = [Vector2(Quantity(-math.sqrt(gm * (2.0 / r - 1.0 / 5.0)), MS), 0.0 * MS)]
     place = [Vector2(Quantity(r, METRE), 0.0 * METRE)]
     assert "collision" in integrators.unproven_orbit(law, one, place, falling)
+
+
+def test_a_coarse_step_on_a_hyperbola_is_flagged_by_the_turn_and_a_fine_one_is_not():
+    # A5.32: a body 10 m from 1e12 kg at 1.5 times the circular speed, a hyperbola of eccentricity
+    # 1.25, proven at every place, under Verlet. Its velocity is across the line to the mass, so
+    # the crossing rate v / r = 0.387 /s is the largest term of kappa (the frequency term is
+    # 0.273 /s): the first step's turn is 0.387 h. At h = 2 s it is 0.77, past 0.379, and the step
+    # is flagged by the turn, the orbit's flag down (unproven is None); at h = 0.01 s it is 0.0039.
+    speed = gravity.circular_speed(CENTRE_MASS, Quantity(10.0, METRE)) * 1.5
+
+    def moon_world():
+        moon = Particle(x=Vector2(10.0 * METRE, 0.0 * METRE), v=Vector2(0.0 * MS, speed),
+                        mass=decimal("1", KILOGRAM))  # fmt: skip
+        law = integrators.fixed_masses([(CENTRE_MASS, ORIGIN)])
+        return integrators.World([moon], law, "velocity verlet")
+
+    coarse = moon_world()
+    coarse.step(Quantity(2.0, SECOND))
+    assert coarse.unproven is None and coarse.turn >= integrators.TURN_LIMIT
+    assert coarse.turn_passed and coarse.estimate_left == 1 and coarse.left_by == "turn"
+    fine = moon_world()
+    fine.step(Quantity(0.01, SECOND))
+    assert fine.unproven is None and fine.turn < integrators.TURN_LIMIT
+    assert not fine.turn_passed and fine.estimate_left is None
+
+
+def test_the_angular_bound_on_a_hyperbola_lies_under_half_its_radius():
+    # A5.32: on a hyperbola of eccentricity e > 1 (|a| = G M = 1, n = 1) the angular momentum is
+    # l = sqrt(e^2 - 1), the least radius r_p = e - 1, and the bound T = dt l / r_p^2 =
+    # dt sqrt(e^2 - 1) / (e - 1)^2. The radius of convergence is at least c = sqrt(e^2 - 1) -
+    # arccos(1 / e) (docs/tier_notes/tier5.md, "The angular bound"), and 0.379 (e - 1)^2 /
+    # sqrt(e^2 - 1) lies under c / 2 for every e > 1: so T < 0.379 gives dt < c / 2 <= rho / 2.
+    # Checked here on a log grid from e = 1.001 to 1e4; the inequality is proved in the notes.
+    limit = integrators.TURN_LIMIT
+    for k in range(400):
+        e = 1.001 * (1e4 / 1.001) ** (k / 399)
+        c = math.sqrt(e * e - 1.0) - math.acos(1.0 / e)
+        bound = limit * (e - 1.0) ** 2 / math.sqrt(e * e - 1.0)
+        assert c > 0.0 and bound <= c / 2.0, e

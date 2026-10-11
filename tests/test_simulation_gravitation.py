@@ -285,3 +285,21 @@ def test_a_close_pass_under_verlet_flags_its_first_step_by_the_turn_in_the_laws_
     rows = readings.laws(scene)
     assert rows and all(row["untrusted"]["ids"] == ["A5.6", "A5.32"] for row in rows)
     assert all(row["untrusted"]["at"]["value"] == pytest.approx(dt.value) for row in rows)
+
+
+def test_escape_speed_raises_no_step_flag_on_its_hyperbolic_run():
+    # A5.32: ESCAPE_SPEED's probes leave the Earth straight up and straight down. The fast one
+    # at 11 186 m/s is a radial escape, e = 1 with no angular momentum, its orbit a hyperbola
+    # of |a| about 1.6e14 m: proven at every place. Its turn is the crossing rate alone,
+    # 2 v / r = 3.5e-3 /s, so 0.0351 at the first 10 s step, and no step of the first 30 raises
+    # a flag (the full run, 954 steps, is read by tools/run_preset.py; docs/tier_notes/tier5.md,
+    # "The angular bound").
+    from simulation import presets
+
+    scene = presets.load(presets.find_preset("ESCAPE_SPEED"))
+    for _ in range(30):
+        scene.step()
+    world = scene.world()
+    assert world.unproven is None and world.steps_past_turn == 0
+    assert world.estimate_left is None and world.worst_turn == pytest.approx(0.0351, abs=1e-4)
+    assert readings.world_estimate(scene)["trusted"]
