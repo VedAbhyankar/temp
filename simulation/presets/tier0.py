@@ -185,7 +185,13 @@ def rocket(scene):
         "Rocket",
         x=0.0 * METRE,
         v=0.0 * METRE_PER_SECOND,
-        a=decimal("20", METRE_PER_SECOND_SQUARED),
+        a=0.0 * METRE_PER_SECOND_SQUARED,
+    )
+    scene.schedule_acceleration(
+        rocket.id,
+        0.0 * SECOND,
+        decimal("20", METRE_PER_SECOND_SQUARED),
+        until=decimal("10", SECOND),
     )
     scene.schedule_acceleration(
         rocket.id, decimal("10", SECOND), decimal("-9.8", METRE_PER_SECOND_SQUARED)
@@ -202,7 +208,9 @@ def trip(scene):
         v=0.0 * METRE_PER_SECOND,
         a=decimal("2", METRE_PER_SECOND_SQUARED),
     )
-    scene.schedule_acceleration(car.id, decimal("10", SECOND), 0.0 * METRE_PER_SECOND_SQUARED)
+    scene.schedule_acceleration(
+        car.id, decimal("10", SECOND), decimal("-2", METRE_PER_SECOND_SQUARED)
+    )
     scene.schedule_acceleration(
         car.id, decimal("30", SECOND), decimal("-4", METRE_PER_SECOND_SQUARED)
     )
