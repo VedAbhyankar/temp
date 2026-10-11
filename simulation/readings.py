@@ -31,6 +31,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     require,
 )
 from engine.tier0_kinematics_scalar.quantity import agrees as quantities_agree
+from engine.tier0_kinematics_scalar.quantity import rounded_up  # noqa: F401  (the sandbox writes ranges rounded up)
 from engine.tier1_vectors import closed_form as vector_calculator
 from engine.tier1_vectors.assumptions import ASSUMPTIONS as TIER1_ENGINE
 from engine.tier1_vectors.telemetry import TELEMETRY

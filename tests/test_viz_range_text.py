@@ -9,7 +9,7 @@ def figure(value, radius, unit="m"):
 
 
 def test_the_owner_example_is_written_as_its_bound_with_its_unit():
-    assert figure_text(figure(1.38778e-17, 1.2e-5)) == "|x| ≤ 1.2e-5 m"
+    assert figure_text(figure(1.38778e-17, 1.2e-5)) == "|x| ≤ 1.3e-5 m"
 
 
 def test_a_range_without_zero_is_written_as_before():
@@ -36,5 +36,14 @@ def test_a_vector_writes_each_component_with_its_own_range():
         "components": [{"value": 40.8, "radius": 0.0}, {"value": 1.38778e-17, "radius": 1.2e-5}],
         "magnitude": None,
     }
-    assert figure_text(vector) == "(40.8, |x| ≤ 1.2e-5) m"
+    assert figure_text(vector) == "(40.8, |x| ≤ 1.3e-5) m"
 
+
+
+def test_a_written_bound_is_rounded_up_never_down():
+    # 1.2345e-05 to two digits is 1.3e-05: the written bound holds the true one.
+    from engine.tier0_kinematics_scalar.quantity import rounded_up, written_range
+
+    assert rounded_up(1.2345e-05) >= 1.2345e-05
+    assert written_range(1e-17, 1.2345e-05) == "|x| ≤ 1.3e-05"
+    assert written_range(5.0, 0.0123).endswith("± 0.013")

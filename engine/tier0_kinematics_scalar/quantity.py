@@ -28,6 +28,7 @@ __all__ = [
     "require",
     "sqrt",
     "written_range",
+    "rounded_up",
 ]
 
 # --- the arithmetic every bound below is proven for (A0.7) -------------------
@@ -475,9 +476,22 @@ def written_range(value, radius, spec=""):
     """
     if radius > abs(value):
         bound = max(abs(value - radius), abs(value + radius))
-        return f"|x| ≤ {bound:.2g}"
+        return f"|x| ≤ {rounded_up(bound):.2g}"
     text = format(value, spec or "g")
-    return f"{text} ± {radius:.2g}" if radius else text
+    return f"{text} ± {rounded_up(radius):.2g}" if radius else text
+
+
+def rounded_up(width, digits=2):
+    """A half-width or a bound written to `digits` significant digits, rounded up: the
+    returned float is the value of a decimal of `digits` digits, and that decimal read back
+    is at least `width`, so the written figure never stands for less than the true one."""
+    if width <= 0.0 or not math.isfinite(width):
+        return width
+    exponent = math.floor(math.log10(width)) - digits + 1
+    steps = math.floor(width / 10.0 ** exponent)
+    while float(f"{steps}e{exponent}") < width:  # the next decimal on the grid until it holds width
+        steps += 1
+    return float(f"{steps}e{exponent}")
 
 
 def _set(quantity, value, dimension, radius):

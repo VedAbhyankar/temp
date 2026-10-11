@@ -10,6 +10,8 @@ energy's, kg m^2/s^2, J; a power's, kg m^2/s^3, W."""
 
 import math
 
+from simulation.readings import rounded_up
+
 from simulation.readings import AXIS_NAMES
 
 
@@ -33,8 +35,8 @@ def _value_text(part, digits, ranges=True):
     value, radius = part["value"], part["radius"]
     if radius > abs(value):  # the range holds zero and outweighs the midpoint (owner note 42)
         bound = max(abs(value - radius), abs(value + radius))
-        return f"|x| ≤ {number(bound, 2)}"
-    return f"{number(value, digits)} ± {number(radius, 2)}"
+        return f"|x| ≤ {number(rounded_up(bound), 2)}"
+    return f"{number(value, digits)} ± {number(rounded_up(radius), 2)}"
 
 
 NAMED_UNITS = {
