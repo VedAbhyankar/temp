@@ -27,6 +27,7 @@ __all__ = [
     "quoted",
     "require",
     "sqrt",
+    "written_range",
 ]
 
 # --- the arithmetic every bound below is proven for (A0.7) -------------------
@@ -461,9 +462,22 @@ class Quantity:
         return self.__format__("")
 
     def __format__(self, spec):
-        value = format(self.value, spec or "g")
         unit = "" if self.dimension == DIMENSIONLESS else f" {self.dimension}"
-        return f"{value} ± {self.radius:.2g}{unit}" if self.radius else f"{value}{unit}"
+        return f"{written_range(self.value, self.radius, spec)}{unit}"
+
+
+def written_range(value, radius, spec=""):
+    """A midpoint and its half-width without a unit: 'v ± r', or 'v' where r is zero.
+
+    Where the range holds zero and its half-width exceeds the midpoint's size, the
+    midpoint is not written: the number is written as |x| ≤ r, with r the larger of
+    |lower| and |upper| (owner note 42), so a loose range cannot pass as a zero.
+    """
+    if radius > abs(value):
+        bound = max(abs(value - radius), abs(value + radius))
+        return f"|x| ≤ {bound:.2g}"
+    text = format(value, spec or "g")
+    return f"{text} ± {radius:.2g}" if radius else text
 
 
 def _set(quantity, value, dimension, radius):
