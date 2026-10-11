@@ -207,11 +207,13 @@ def resolve(scene, was):
     index = {obj.id: k for k, obj in enumerate(members)}
     bodies = [obj.particle for obj in members]
     constraints, apart, touching = _constraints(scene, state, contact_state, takers, index)
+    earlier = {i for pair in state.touching for i in pair}  # in contact the step before
     if not constraints:
-        was = {i for pair in state.touching for i in pair}
         contact_state.apart, state.forces, state.touching = apart, {}, set()
-        _released(scene, state, members, was)  # A8.25: a body whose contact ended flies on
+        _released(scene, state, members, earlier)  # A8.25: a body whose contact ended flies on
         return []
+    kept = {members[k].id for c in constraints for k in c.joins() if k is not None}
+    _released(scene, state, [o for o in members if o.id not in kept], earlier)  # A8.25
     rates = [contacts._rates(scene, obj, was) for obj in members]
     start = {index[i]: v for i, v in state.start.items() if i in index}
     applied = _applied(scene, state, index)
@@ -604,12 +606,14 @@ def _calculators(scene, state, members, bodies, solution, moved, applied):
 
 
 def _released(scene, state, members, was):
-    """Bodies in contact the step before and in no constraint now: their calculators begin
-    free flight at this step's boundary, from the velocity and spin they have, under the
-    pull the phase carries (A8.25)."""
+    """Bodies in contact the step before and in no constraint now, while other bodies may
+    still touch: their contact's force ends, and their calculators begin free flight at this
+    step's boundary, from the velocity and spin they have, under the pull the phase carries
+    (A8.25)."""
     for obj in members:
         state.held.pop(obj.id, None)
         if obj.id in was and not obj.static:
+            state.forces.pop(obj.id, None)  # A8.25: the contact's force ends with it
             scene.continue_after_constraint(obj)
 
 

@@ -167,11 +167,14 @@ ASSUMPTIONS = (
         "A8.23",
         "A round body touches at its rim",
         "A disc's, a ball's or a ring's contact point lies on the normal through its centre at "
-        "its radius (A7.5): from body a at +R n, from body b at -R n, whatever the centre's place. "
-        "The rows' ranges take the offset as that one Vector relation, its range R's and the "
-        "normal's, widened by the half depth the row's midpoint lies off the rim. The point less "
-        "the centre would carry the centre's range twice.",
-        [f"{_PKG}.declared._rim", f"{_PKG}.declared.wide", f"{_PKG}.declared.geometric"],
+        "its radius (A7.5): from body a at +R n, from body b at -R n, whatever the centre's place "
+        "and however deep the overlap. The rows act there, a contact that persists and one that "
+        "began within the step alike, and their ranges take the offset as that one Vector "
+        "relation, its range R's and the normal's. The point less the centre would carry the "
+        "centre's range twice, and the overlap's midpoint lies R - d/2 from the centre, which "
+        "reads a rolling ball as sliding at omega d/2.",
+        [f"{_PKG}.contact.offset", f"{_PKG}.declared._rim", f"{_PKG}.declared.wide",
+         f"{_PKG}.declared.geometric"],  # fmt: skip
         ["tests/test_tier8_rolling.py::"
          "test_a_disc_rolls_down_30_degrees_at_two_thirds_g_sin_theta_within_its_ranges"],
     ),

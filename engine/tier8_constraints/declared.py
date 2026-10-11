@@ -366,8 +366,10 @@ def wide(row, bodies, rates, dt, lagged):
     if lagged and not normal.persistent:
         n, _, _, _ = tier7.geometry(normal, bodies, rates, dt)
         turn, (shift_a, shift_b) = tier7.drift(normal, bodies, rates, dt)
-        r_a = (normal.position - bodies[i].x).widened_by(Vector(shift_a, shift_a))
-        r_b = (normal.position - bodies[j].x).widened_by(Vector(shift_b, shift_b))
+        r_a = _rim(bodies[i], n, 1.0, normal.r_a,
+                   (normal.position - bodies[i].x).widened_by(Vector(shift_a, shift_a)))  # A8.23
+        r_b = _rim(bodies[j], n, -1.0, normal.r_b,
+                   (normal.position - bodies[j].x).widened_by(Vector(shift_b, shift_b)))  # A8.23
     else:
         n = normal.manifold.normal
         r_a = _rim(bodies[i], n, 1.0, normal.r_a, normal.position - bodies[i].x)  # A8.23
