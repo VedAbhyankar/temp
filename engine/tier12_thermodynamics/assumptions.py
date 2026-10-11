@@ -80,14 +80,9 @@ ASSUMPTIONS = (
         "A place is proven until its first undecided event",
         "A disc carries Tier 0's ranges until its first undecided event, its range outgrowing "
         "the cells' margin, or a meeting with a lost disc; from there its place is nominal, it "
-        "runs on in binary64, and it is counted as lost with its reason. Every event chosen "
-        "on its range goes stale with the proof, its partners' too, and is chosen again in "
-        "binary64: no meeting is taken on a range the disc no longer has.",
-        [f"{_GAS}._lose", f"{_GAS}.proven_fraction", f"{_GAS}.set_arithmetic"],
-        [
-            f"{_T}the_proof_of_every_place_ends_within_ten_collisions_per_disc",
-            f"{_T}a_disc_that_loses_its_proof_is_met_only_at_contact_and_returns_as_in_binary64",
-        ],
+        "runs on in binary64, and it is counted as lost with its reason.",
+        [f"{_GAS}._lose", f"{_GAS}.proven_fraction"],
+        [f"{_T}the_proof_of_every_place_ends_within_ten_collisions_per_disc"],
     ),
     Assumption(
         "A12.6",

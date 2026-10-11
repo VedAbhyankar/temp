@@ -115,16 +115,3 @@ Gathered over the sessions that built Tiers 0-7 (details in HANDOVER.md, section
   vector a Scene choice apart from the distance between bodies, each with its wacky world, live in the sandbox.
 - Merge work as it passes review, in dependency order. The owner's notes come from whatever `main` they last pulled
   (`docs/plans/owner_notes_*.md`).
-- The code follows the architecture and the theory's abstractions: vectors in the theory are `Vector`s in the code,
-  with vector operations; operators the theory uses (differentiation, integration, the gradient) are named functions
-  used everywhere they apply, once added (`docs/STYLE.md`, Code).
-- Delegation (2026-10-08): Haiku at the effort that suits the task replaces Sonnet wherever it can; Opus does the
-  heavy corrections, upgrades, the book and the orchestration; the reviewer stays Opus at high effort
-  (`.claude/skills/delegation/SKILL.md`).
-- The book is self-contained: every historical experiment told in full (setup drawn, numbers as recorded, reduction,
-  uncertainty) before its modern form; no quantity without how it was measured; every leap of perspective (the kinds
-  of mass, forces and potentials, forces and fields, conservation and force laws) worked out at length; a citation
-  reaches its source in one click (`docs/plans/owner_notes_2026-10-08.md`).
-- Merges into `main` go in tier order (0, 1, 2, ... 11a, 11b, 11c, 11d, 12, 13b), within a tier in dependency order.
-- At most ten agents at once in a session, all kinds together; small tasks and small reviews batched into one agent
-  each (`.claude/skills/delegation/SKILL.md`).

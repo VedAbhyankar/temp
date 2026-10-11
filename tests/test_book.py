@@ -689,24 +689,7 @@ def book_port_cases():
     rng = random.Random(20261006)
     cases = vector_cases(rng) + motion_cases(rng) + angle_cases(rng) + contact_cases(rng)
     cases += [charge_inputs(c)[0] if c["kind"] == "boris" else c for c in charge_cases(rng)]
-    return cases + field_cases(rng) + count_cases(rng) + mean_cases(rng)
-
-
-def mean_cases(rng):
-    """Tier 9's arithmetic-geometric mean, K(k) and a pendulum's period ratio (port/tier9.js)."""
-    one = (0, 0, 0)
-    cases = []
-    for _ in range(40):
-        a, b = spec(rng.uniform(0.01, 3.0)), spec(rng.uniform(0.01, 3.0))
-        if rng.random() < 0.3:
-            b["r"] = b["v"] * 1e-6
-        cases.append({"kind": "agm", "a": a, "b": b})
-        cases.append({"kind": "elliptic_k", "k": spec(rng.uniform(0.0, 0.999), one)})
-        cases.append({"kind": "pendulum_ratio", "a": spec(rng.uniform(-3.1, 3.1), one)})
-    cases.append({"kind": "agm", "a": spec(1.0), "b": spec(-1.0)})  # refused (A9.23)
-    for degrees in (2, 30, 80, 700):  # the chapter's table, its preset, and one past a turn
-        cases.append({"kind": "pendulum_ratio", "a": spec(degrees * 0.017453292519943295, one)})
-    return cases
+    return cases + field_cases(rng) + count_cases(rng)
 
 
 def port_quantity(s):
@@ -983,22 +966,9 @@ def engine_port_answer(case):
         return engine_charge_answer(case)
     if kind in ("lienard_wiechert", "heaviside", "coulomb", "fsum"):
         return engine_field_answer(case)
-    if kind in ("agm", "elliptic_k", "pendulum_ratio"):
-        return engine_mean_answer(case)
     if kind in ("log_whole", "multiplicity", "pair_table", "hops", "urns", "kac", "brownian"):
         return engine_count_answer(case)
     raise ValueError(kind)
-
-
-def engine_mean_answer(case):
-    from engine.tier9_oscillation import closed_form, elliptic
-
-    if case["kind"] == "agm":
-        a, b = port_quantity(case["a"]), port_quantity(case["b"])
-        return port_figure(elliptic.arithmetic_geometric_mean(a, b))
-    if case["kind"] == "elliptic_k":
-        return port_figure(elliptic.complete_elliptic_k(port_quantity(case["k"])))
-    return port_figure(closed_form.pendulum_period_ratio(port_quantity(case["a"])))
 
 
 def engine_port_result(case):

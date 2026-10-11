@@ -19,9 +19,8 @@ def _noaa(station, name):
         f"NOAA Center for Operational Oceanographic Products and Services (CO-OPS), station "
         f"{station} ({name}): tidal datums, epoch 1983-2001, and harmonic constituents, "
         "metric; retrieved 2026-10-07",
-        where=f"files/noaa_tides/{station}_datums.json (MN, the mean range of tide), "
-        f"{station}_harcon.json (M2 and S2 amplitudes, vector averages of five years) and "
-        f"{station}_station.json (the latitude, in degrees)",
+        where=f"files/noaa_tides/{station}_datums.json (MN, the mean range of tide) and "
+        f"{station}_harcon.json (M2 and S2 amplitudes, vector averages of five years)",
         url=f"{_API}{station}/datums.json?units=metric",
     )
 
@@ -29,14 +28,6 @@ def _noaa(station, name):
 HONOLULU = _noaa("1612340", "Honolulu, Hawaii")
 MIDWAY = _noaa("1619910", "Sand Island, Midway Islands")
 EASTPORT = _noaa("8410140", "Eastport, Maine, at the mouth of the Bay of Fundy")
-
-# Each gauge's latitude in degrees north, as its station file prints it: an input to the
-# equilibrium range at that latitude, tides.local_range (A5.42).
-LATITUDES = {
-    "Honolulu": decimal("21.303333", DIMENSIONLESS),
-    "Midway": decimal("28.211666", DIMENSIONLESS),
-    "Eastport": decimal("44.90461", DIMENSIONLESS),
-}
 
 PRINCIPIA = Source(
     "I. Newton, The Mathematical Principles of Natural Philosophy, tr. A. Motte (1729), "

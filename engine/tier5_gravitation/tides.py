@@ -5,14 +5,7 @@ Every pull is gravity.acceleration's, scaled for a universe that bends the power
 (A5.3). Derivation: docs/tier_notes/tier5.md, "The tides".
 """
 
-from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
-    METRE,
-    Dimension,
-    Quantity,
-    require,
-)
-from engine.tier1_vectors import angles
+from engine.tier0_kinematics_scalar.quantity import METRE, Dimension, Quantity, require
 from engine.tier2_dynamics.closed_form import checked_vector
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier5_gravitation import gravity, potential
@@ -147,20 +140,6 @@ def combined_range(first, second, cosine):
     if square.lower < 0.0:  # a sum of a square and a nonnegative term: cut at zero
         square = Quantity(0.5 * square.upper, square.dimension, 0.5 * square.upper)
     return potential.sqrt(square)
-
-
-def local_range(height, latitude):
-    """The equilibrium range at `latitude` (radians) for sources in the equatorial plane, in m.
-
-        H_phi = H cos^2 phi
-
-    The height goes as 3 cos^2 phi cos^2 lambda - 1 over the day's longitudes lambda (A5.42).
-    """
-    require(latitude, DIMENSIONLESS, "a latitude in radians")
-    if abs(latitude).upper > angles.PI.lower / 2.0:  # A5.42: a latitude lies within 90 degrees
-        raise ValueError(f"a latitude lies from -pi/2 to pi/2 rad, not {latitude}")
-    c = angles.cos(latitude)
-    return height * c * c
 
 
 def orbital_speed(total_gm, distance):

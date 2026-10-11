@@ -34,9 +34,7 @@
     const shown = exponent === undefined ? mantissa : `${mantissa} × ${power(Number(exponent))}`;
     return shown.replace(/-/g, "−");
   }
-  /** A dimension as a book prints a unit: "kg m^2/s^2" as kg m²/s². */
-  const unit = (dimension) => String(dimension).replace(/\^(-?\d+)/g, (_, k) => k.split("").map((c) => SUPERSCRIPT[c]).join(""));
-  const unitOf = (q) => (q.dimension.equals(Q.DIMENSIONLESS) ? "" : ` ${unit(q.dimension)}`);
+  const unitOf = (q) => (q.dimension.equals(Q.DIMENSIONLESS) ? "" : ` ${q.dimension}`);
 
   /** "99.99 ± 0.01 m": a quantity's value and radius, to `digits` figures. */
   function range(q, digits = 6) {
@@ -318,7 +316,6 @@
     Q,
     define,
     short,
-    unit,
     range,
     ends,
     el,

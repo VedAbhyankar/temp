@@ -73,17 +73,6 @@ its component along a unit vector, the dot and cross products, scalar times vect
 named and written as one (bold or arrowed, by the convention the chapter states), and a scalar equation stands only
 where it is the component of a vector one, said as such.
 
-The book is self-contained. Everything that can be learned about the physics is in it; the reader leaves it only
-to check a reference or read further. A historical result is told in full before its modern form: the question, the
-setup and apparatus drawn with dimensions, the procedure, the numbers as recorded (a table from the source), the
-reduction to the result, the result with its uncertainty, what limited it, then the modern form mapped term by term.
-No quantity is used without how it was found (the distance to the Moon with Aristarchus, Hipparchus, parallax and
-laser ranging; g, G, c, e, the astronomical unit, each with its measurements). A leap of perspective is worked out at
-length where it arises: the kinds of mass (inertial, gravitational, and why charge is the electric analogue while a
-spring has no "mass" of its own), forces against potentials, forces against fields, conservation laws derived from
-force laws against force laws derived from conservation (`docs/plans/owner_notes_2026-10-08.md`). A citation reaches
-its source in one click.
-
 Paradigms change with care. When the book moves between representations (a number line and an interval, a graph
 of x against t and a path in the x-y plane, components and a vector, one frame and another), it says what changes:
 an x-y path hides its time parameter, which an x-t graph shows on an axis; a position vector needs an origin, and a

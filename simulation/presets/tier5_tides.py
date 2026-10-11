@@ -23,12 +23,12 @@ from engine.tier0_kinematics_scalar.quantity import (
     SECOND,
     decimal,
 )
-from engine.tier1_vectors.angles import PI, degrees, polar
+from engine.tier1_vectors.angles import PI, polar
 from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier5_gravitation import tides
 from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS, G, MOON_GM, SUN_GM
-from simulation.datasets.tides import LATITUDES, TIDES
+from simulation.datasets.tides import TIDES
 from simulation.presets.preset import Preset
 from simulation.tide_readings import tides_now
 
@@ -91,7 +91,7 @@ def _sun_earth_moon(scene, moon_distance, step):
 
 
 def spring_and_neap_tides(scene):
-    _sun_earth_moon(scene, MOON_DISTANCE, decimal("1800", SECOND))
+    _sun_earth_moon(scene, MOON_DISTANCE, decimal("3600", SECOND))
 
 
 def newtons_sun_to_moon(scene):
@@ -107,7 +107,7 @@ def tides_in_an_inverse_cube_universe(scene):
 
 def tides_with_the_moon_at_half_the_distance(scene):
     _sun_earth_moon(scene, decimal("192200000", METRE), decimal("1800", SECOND))
-    scene.stop_at_time(decimal("428400", SECOND))  # 4.96 days, half its synodic month of 9.9 days
+    scene.stop_at_time(decimal("428400", SECOND))  # half its synodic month, 9.9 days
 
 
 # --- the evidence: each prediction a proven range, beside the measured figure (A0.40) ---
@@ -121,15 +121,14 @@ def _ranges(scene):
 def _spring_and_neap_evidence(scene):
     ranges = _ranges(scene)
     moon, sun = ranges["Moon"], ranges["Sun"]
-    rows = []
-    for station in LATITUDES:
-        measured = TIDES[f"{station}: S2 over M2 amplitude"]
-        rows.append(("equilibrium tide, S2 over M2", sun / moon, measured))
-    for station, latitude in LATITUDES.items():
-        local = tides.local_range(moon, degrees(latitude))  # A5.42: H cos^2 phi
-        theory = f"equilibrium tide, the Moon's range at {latitude.value} deg N"
-        rows.append((theory, local, TIDES[f"{station}: mean range of tide"]))
-    return rows
+    return [
+        ("equilibrium tide, S2 over M2", sun / moon, TIDES["Honolulu: S2 over M2 amplitude"]),
+        ("equilibrium tide, S2 over M2", sun / moon, TIDES["Midway: S2 over M2 amplitude"]),
+        ("equilibrium tide, S2 over M2", sun / moon, TIDES["Eastport: S2 over M2 amplitude"]),
+        ("equilibrium tide, the Moon's range", moon, TIDES["Honolulu: mean range of tide"]),
+        ("equilibrium tide, the Moon's range", moon, TIDES["Midway: mean range of tide"]),
+        ("equilibrium tide, the Moon's range", moon, TIDES["Eastport: mean range of tide"]),
+    ]
 
 
 def _newton_evidence(scene):
@@ -164,7 +163,7 @@ TIER5_TIDE_PRESETS = [
     Preset(
         "SPRING_AND_NEAP_TIDES",
         "Spring and neap tides",
-        "The Sun, the Earth and the Moon over a synodic month: Newton's equilibrium range is 0.78 m at new and full Moon and 0.29 m at the quarters; beside the equilibrium range at each gauge's latitude, Honolulu reads 0.84 of it, Midway 0.63 and the Bay of Fundy's mouth 20.8 times.",
+        "The Sun, the Earth and the Moon over a synodic month: Newton's equilibrium range is 0.78 m at new and full Moon and 0.29 m at the quarters; tide gauges in the open Pacific read less, the Bay of Fundy's mouth ten times more.",
         spring_and_neap_tides,
         focus="Earth",
         view="plane",

@@ -74,12 +74,6 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A1.17 | 1 | simulation | An event's window holds every axis | S1.4 |
 | A1.18 | 1 | simulation | A vector reads axis by axis | S1.5 |
 | A1.19 | 1 | simulation | Relative motion is read from the engine | S1.6 |
-| A1.20 | 1 | engine | A path is prescribed in closed form | - |
-| A1.21 | 1 | engine | The tangent needs a moving body | - |
-| A1.22 | 1 | engine | The normal needs a turning path | - |
-| A1.23 | 1 | engine | The polar split is taken in a plane, away from the pole | - |
-| A1.24 | 1 | engine | Finite differences declare their truncation | - |
-| A1.25 | 1 | simulation | A prescribed path is read at the scene's clock | - |
 | A2.1 | 2 | engine | Mass is conserved (spec A9) | A9 |
 | A2.2 | 2 | engine | Mass is inertia, a surely positive number of kilograms | T2.1 |
 | A2.3 | 2 | engine | The second law, F = ma | T2.2 |

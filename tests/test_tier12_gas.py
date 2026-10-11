@@ -167,36 +167,6 @@ def test_the_proof_of_every_place_ends_within_ten_collisions_per_disc():
     assert gas.lost["an undecided meeting"] > 10 and gas.lost["a lost partner"] > 10
 
 
-def test_a_disc_that_loses_its_proof_is_met_only_at_contact_and_returns_as_in_binary64():
-    """A12.5: once a place is lost, no event chosen on its old range is taken. Every meeting
-    of a reversed gas in ranges comes at contact, the lost discs are counted by reason, and
-    the gas returns to its start as near as the same gas in binary64."""
-
-    def turned(arithmetic, gaps):
-        gas = random_gas(100, side_for(100), 337.198, seed=1, arithmetic=arithmetic)
-        start = gas.places()
-
-        def met(kind, record):
-            if kind == "meeting":
-                a, b = gas.discs[record[0]], gas.discs[record[1]]
-                gaps.append(math.dist(a.nominal_place(record[2]), b.nominal_place(record[2])))
-
-        gas.recorder = met
-        gas.advance_to(20e-12)
-        gas.reverse()
-        gas.advance_to(40e-12)
-        back = [math.dist(p, q) for p, q in zip(start, gas.places())]
-        return gas, math.sqrt(math.fsum(g * g for g in back) / len(back))
-
-    gaps = []
-    ranges, miss = turned("ranges", gaps)
-    _, floats_miss = turned("binary64", [])
-    lost = sum(1 for d in ranges.discs if not d.proven)
-    assert lost > 10 and sum(ranges.lost.values()) == lost  # A12.5: every lost disc counted
-    assert all(abs(g - 2 * RADIUS.value) < 1e-6 * RADIUS.value for g in gaps)  # at contact
-    assert miss < 1e-9 * RADIUS.value and miss < 100 * floats_miss
-
-
 def test_the_statistics_read_a_correlated_series_and_a_chi_squared_tail():
     rng = random.Random(2)
     series, x = [], 0.0

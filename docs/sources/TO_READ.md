@@ -35,9 +35,6 @@ to be checked; "out" marks one left out.
 | D9.22 | Hooke's weights and extensions | R. Hooke, *De Potentia Restitutiva* (1678) | out |
 | D9.23 | A spring's own mass adding a third: the measured periods | Lord Rayleigh, *The Theory of Sound* I (1877), the section; *Am. J. Phys.* 47, 1076 (1979) | out |
 | D9.24 | The wine glass's frequency and the sound's level | W. Lewin, MIT 8.03 Fall 2004, Lecture 10 | out |
-| Ch. 13 | The critical crowd of 165 in `simulation/datasets/oscillators.py`: absent from Belykh et al. (2021), from Strogatz et al. (2005) with its Supplementary Information, and from the text and tables of Dallard et al. (2001), read 2026-10-08 (its figures unread). The −300 N s/m is traced: Dallard et al. (2001), p. 27, k ≈ 300 N s/m, with N_L = 8πcfM/k on p. 28; the dataset's source for it should be Dallard, with Belykh as the citing paper. Dallard's measured lateral frequencies (p. 33, table 3) are 0.48, 0.80 and 1.03 Hz against the dataset's 0.49, 0.77 and 1.05 Hz from Ingenia | Dallard et al. (2001), Fig. 4 and the *J. Bridge Eng.* 6(6), 412–417 (2001) paper, for the measured critical crowd | the chapter cites Dallard for 300 N s/m and 0.80 Hz; 165 stays a statement of the dataset (`docs/book/dossiers/13.md`) |
-| Ch. 13 | Hooke's 1678 weights and extensions: the lecture prints a description with weights 1 to 8 and no table of readings (pp. [1]–[2]) | — | read; D9.22 closed as "no readings printed" |
-| Ch. 13 | Gauss's diary, entry 98, in the Latin | C. F. Gauss, *Werke* X.1, p. 542 | read through Cox (1984), pp. 280–281 |
 
 ## Tier 10 (`docs/plans/tier10.md`, the register D10.1 to D10.26)
 
@@ -379,17 +376,6 @@ The paper (R. C. Miller and P. Kusch, "Velocity Distributions in Potassium and T
 - What V is reduced by: the figure's axis puts the maximum at 1.0, and the abstract speaks of 0.3 to 2.5 times "the most probable velocity in the oven"; the paper's definition of V is unread.
 - The deviation from the deduced distribution, and its cause. The secondary quotes the paper: "It is seen that the largest discrepancies occur on the high velocity side of the maximum, where there is a small excess of atoms in the experimental distribution. It should be noted that the experimental points could be plotted with the high velocity side matched to the theoretical curve." The brief for this work spoke of a deviation at low speeds attributed to collisions near the slit; no source read says so, and the paper's wording on the low side, and on any collisions near the slit, is unread. The potassium data and the paper's other figures are unread too.
 
-## Tier 5, Newton's world (`docs/plans/scenarios.md`)
-
-Traced on 2026-10-07 by web search and fetch (the Internet Archive, Wikisource, JPL, NASA, IERS). "Out" marks a
-figure left out of every comparison until it is read.
-
-| Figure | Source to read | State |
-|---|---|---|
-| Maupertuis's flattening, about 1/178, from the Lapland degree and Picard's | P.-L. M. de Maupertuis, *La figure de la terre* (1738), and his memoir in the *Mémoires de l'Académie royale des sciences* for 1737; the latitudes of Picard's arc, J. Picard, *Mesure de la terre* (1671) | out: the 1738 book's pages read give the two degrees (57437.9 and 57060 toises) and the formula, with no flattening and no latitude for Picard's arc |
-| Huygens's "578 à 577" | the page image of p. 156 of the 1690 Leiden printing | in the code as printed, read from the text layer; the image to be checked |
-| Jupiter's J2 from Juno, about 14 696 × 10⁻⁶ | L. Iess et al., *Nature* 555, 220–222 (2018), the table of zonal harmonics | out: the PDF could not be fetched; the explainer of GALILEAN_MOONS names the bulge without its size |
-
 ## The book, Chapter 19 (`docs/book/dossiers/19.md`)
 
 Traced on 2026-10-07. Read at first hand: Kohlrausch and Weber's memoir of 1857 (pp. 219, 260, 264) and their report in
@@ -412,29 +398,6 @@ pp. 343-344; Carlip (2000), p. 1; the abstract of GW170817. Left untraced:
 - Jackson, *Classical Electrodynamics*, 3rd ed., §6.7 and chap. 14, and Feynman, *Lectures*, vol. 2, §18-4: cited in
   the further reading as Tier 11c's notes cite them; their sections unread in this session.
 
-## The book, Chapter 22 (`docs/book/dossiers/22.md`)
-
-- J. Loschmidt, Wiener Berichte 73 (1876) 128–142 (the second Abtheilung; the Internet Archive's `sitzungsberichte73kais` is the first): the reversal passage of p. 139, quoted in Uffink's translation.
-- L. Boltzmann, Wiener Berichte 75 (1877) 62–100 and 76 (1877) 373–435, and Nature 51 (1895) 413: quoted through Uffink's SEP entry.
-- E. Zermelo, Annalen der Physik 57 (1896) 485: read through Uffink.
-- R. Clausius, Annalen der Physik 125 (1865) 353–400: read in Hirst's translation of 1867.
-- J. C. Maxwell, *Theory of Heat*, first edition (London, 1871): the 1872 New York printing read; the first edition's date is untraced.
-- L. Szilard, Z. Phys. 53 (1929) 840: read in the English translation of 1964 (Behavioral Science 9, 301), the German unread. R. Landauer, IBM J. Res. Dev. 5 (1961) 183: read in the 2000 reprint. C. H. Bennett, Int. J. Theor. Phys. 21 (1982) 905: read through Maroney's SEP entry. A. Bérut et al., Nature 483 (2012) 187: the abstract only.
-- P. and T. Ehrenfest, Phys. Z. 8 (1907) 311; M. Kac, Bull. AMS 53 (1947) 1002, and *Probability and Related Topics in Physical Sciences* (1959), chap. III: the urns, the mean recurrence time and the ring, attributed as the tier's literature map gives them.
-- A. Einstein, Annalen der Physik 17 (1905) 549: read in Cowper's translation; Einstein's solid (Annalen 22, 1907) unread.
-- L. S. Ornstein on the grain's memory (Proc. Amsterdam, 1917–1919): unread.
-
-## The book, Chapter 14 (`docs/book/dossiers/14.md`)
-
-- D. Bernoulli, "Réflexions et éclaircissements sur les nouvelles vibrations des cordes", Mémoires de l'Académie de Berlin (1753, printed 1755): the claim that every motion of a string is a sum of its simple modes, stated in the chapter without a quotation and unread.
-- L. Euler, "Sur la vibration des cordes" (E140), Mém. Berlin 4 (1750) 69–85: only the Euler Archive's record read; the paper and Struik's partial translation (*A Source Book in Mathematics*, 1969, 357–359) to read.
-- J. le R. d'Alembert, the "Suite" of the Recherches, Histoire de l'Académie de Berlin, année 1747, pp. 220 and after (pp. 230–232 in Aubin's excerpt): unread; the printing year of the volume (1749 or 1750) to fix from the title page.
-- M. G. Calkin, "Motion of a falling spring", Am. J. Phys. 61, 261–264 (1993): read through Cross and Wheatland's account (Sec. III B).
-- H. C. Hardy, D. Telfair and W. H. Pielemeier, J. Acoust. Soc. Am. 13, 226 (1942): the abstract only; whether ± 0.05 m/s is a standard uncertainty (already D9-era note in `simulation/datasets/sound.py`).
-- The Paris Academy's 1738 measurement that Laplace cites (337.18 m/s at 6 °C, his figure): its own report unread.
-- The CRC Handbook's table of sound speeds: the edition and page (D9.15).
-- The 1846 American edition of Motte's Principia: its publisher, read from the title page of the scan.
-
 ## Tier 5, the tides (`simulation/datasets/tides.py`, `docs/tier_notes/tier5.md`, "The tides")
 
 Traced on 2026-10-07: Newton's figures in Props. 36–37 (the 1846 Motte text) and NOAA's datums and harmonic constants
@@ -450,3 +413,14 @@ Traced on 2026-10-07: Newton's figures in Props. 36–37 (the 1846 Motte text) a
 | The Bay of Fundy and Gulf of Maine's period near the semidiurnal forcing | C. Garrett, "Tidal resonance in the Bay of Fundy and Gulf of Maine", *Nature* 238, 441–443 (1972) | named in the lesson, untraced |
 | An uncertainty for NOAA's datums and harmonic constants | NOAA CO-OPS, *Tidal Datums and Their Applications*, Special Publication NOS CO-OPS 1 (2000) | each comparison undecided until read |
 
+## The book, Chapter 22 (`docs/book/dossiers/22.md`)
+
+- J. Loschmidt, Wiener Berichte 73 (1876) 128–142 (the second Abtheilung; the Internet Archive's `sitzungsberichte73kais` is the first): the reversal passage of p. 139, quoted in Uffink's translation.
+- L. Boltzmann, Wiener Berichte 75 (1877) 62–100 and 76 (1877) 373–435, and Nature 51 (1895) 413: quoted through Uffink's SEP entry.
+- E. Zermelo, Annalen der Physik 57 (1896) 485: read through Uffink.
+- R. Clausius, Annalen der Physik 125 (1865) 353–400: read in Hirst's translation of 1867.
+- J. C. Maxwell, *Theory of Heat*, first edition (London, 1871): the 1872 New York printing read; the first edition's date is untraced.
+- L. Szilard, Z. Phys. 53 (1929) 840: read in the English translation of 1964 (Behavioral Science 9, 301), the German unread. R. Landauer, IBM J. Res. Dev. 5 (1961) 183: read in the 2000 reprint. C. H. Bennett, Int. J. Theor. Phys. 21 (1982) 905: read through Maroney's SEP entry. A. Bérut et al., Nature 483 (2012) 187: the abstract only.
+- P. and T. Ehrenfest, Phys. Z. 8 (1907) 311; M. Kac, Bull. AMS 53 (1947) 1002, and *Probability and Related Topics in Physical Sciences* (1959), chap. III: the urns, the mean recurrence time and the ring, attributed as the tier's literature map gives them.
+- A. Einstein, Annalen der Physik 17 (1905) 549: read in Cowper's translation; Einstein's solid (Annalen 22, 1907) unread.
+- L. S. Ornstein on the grain's memory (Proc. Amsterdam, 1917–1919): unread.

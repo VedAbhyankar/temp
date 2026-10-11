@@ -33,12 +33,7 @@ from simulation.datasets.particles import PARTICLES
 from simulation.datasets.planets import ORBITS
 from simulation.datasets.pendulums import PENDULUMS
 from simulation.datasets.relativity import RELATIVITY
-from simulation.datasets.roemer import ROEMER
-from simulation.datasets.tycho import TYCHO_MARS
-from simulation.datasets.moons import GALILEAN_MOONS
-from simulation.datasets.earth_shape import EARTH_SHAPE
 from simulation.datasets.seconds_pendulum import KATER
-from simulation.datasets.third_law import THIRD_LAW
 from simulation.datasets.thermal import THERMAL
 from simulation.datasets.tides import TIDES
 from simulation.datasets.trojans import TROJANS
@@ -60,11 +55,6 @@ DATASETS = (
     BALL_LIMITS,
     PENDULUMS,
     FOUCAULT_1851,
-    THIRD_LAW,
-    ROEMER,
-    TYCHO_MARS,
-    GALILEAN_MOONS,
-    EARTH_SHAPE,
     CHAOS,
     DESCENTS,
     PARTICLES,

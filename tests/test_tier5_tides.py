@@ -6,7 +6,6 @@ proven remainder, and Newton's equilibrium tide, 0.535 m from the Moon and 0.246
 import pytest
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, agrees, decimal
-from engine.tier1_vectors.angles import degrees
 from engine.tier1_vectors.vector import Vector2
 from engine.tier5_gravitation import tides
 from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS, MOON_GM, SUN_GM
@@ -88,12 +87,3 @@ def test_spring_and_neap_ranges_are_the_sum_and_difference():
     neap = tides.combined_range(moon, sun, none)
     assert agrees(spring, moon + sun) and agrees(neap, moon - sun)
     assert 2.698 < (spring / neap).lower and (spring / neap).upper < 2.699
-
-
-def test_the_range_at_a_latitude_is_cos_squared_of_the_equators():
-    moon = tides.equilibrium_range(MOON_GM, MOON_D, EARTH_GM, EARTH_RADIUS)
-    eastport = tides.local_range(moon, degrees(decimal("44.90461", DIMENSIONLESS)))
-    assert 0.2684 < eastport.lower and eastport.upper < 0.2686
-    assert agrees(tides.local_range(moon, decimal("0", DIMENSIONLESS)), moon)
-    with pytest.raises(ValueError):
-        tides.local_range(moon, decimal("1.6", DIMENSIONLESS))
