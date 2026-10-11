@@ -162,9 +162,12 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A5.29 | 5 | engine | A long run is one nominal run in floats, its truncation estimated by halving the step | - |
 | A5.30 | 5 | simulation | A planet may turn, when the scene makes it turn | - |
 | A5.31 | 5 | simulation | Halley's comet as Clairaut made it: one element chosen to meet the return before | - |
+| A5.32 | 5 | engine | A step turns the motion by strictly less than half the radius of its expansion in h | - |
 | A5.41 | 5 | engine | The tide is the difference of two pulls, its leading term bounded | - |
 | A5.42 | 5 | engine | The equilibrium tide: the sea stands level on the tidal potential at every moment | - |
 | A5.43 | 5 | engine | A pull is given by its G M where G M is what is measured | - |
+| A5.44 | 5 | simulation | A phase patch is carried by its body's springs alone, along one axis | - |
+| A5.45 | 5 | simulation | A body's orbit about another is read as the two bodies alone, bound by its energy's sign | - |
 | A6.1 | 6 | engine | The units of turning | T6.1 |
 | A6.2 | 6 | engine | A shape gives a moment of inertia | T6.2 |
 | A6.3 | 6 | engine | A torque is r cross F | T6.3 |
@@ -229,6 +232,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A8.20 | 8 | simulation | The constraints are solved after each step | - |
 | A8.21 | 8 | engine | A joint island's error in Lohner's turned frame, estimated | - |
 | A8.22 | 8 | simulation | The scene's choice of error frame | - |
+| A8.23 | 8 | engine | A round body touches at its rim | - |
 | A9.1 | 9 | engine | Hooke's law | - |
 | A9.2 | 9 | engine | A spring has no mass | - |
 | A9.3 | 9 | engine | Damping is linear | - |
@@ -255,6 +259,8 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A9.24 | 9 | simulation | A harmonic closed form only where the law is linear | - |
 | A9.25 | 9 | simulation | A body on springs alone on a line keeps to the oscillator's closed form | - |
 | A9.26 | 9 | simulation | A speed of sound below the speed of light | - |
+| A9.27 | 9 | engine | Air drag grows as the square of the speed | - |
+| A9.28 | 9 | simulation | A drag outside its regime is flagged, and the run goes on | - |
 | A10.1 | 10 | engine | A system is its coordinates and L = T - U | - |
 | A10.2 | 10 | engine | The Euler-Lagrange equations by nested dual numbers | - |
 | A10.3 | 10 | engine | The mass matrix is surely positive definite | - |

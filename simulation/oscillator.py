@@ -183,6 +183,8 @@ def _find_line(scene, component, obj):
              if obj.id in (r.first, r.second)]  # fmt: skip
     if not links or any(r.second is not None for r in links):
         return None, ("A9.25", "is held to another body or by no spring, and a closed form needs one body alone on a spring")
+    if obj.id in component.airs:  # A9.27: a drag as the square of the speed is not linear
+        return None, ("A9.27", "feels air drag that grows as the square of its speed, which no linear law holds")
     if any(obj.id in (r.first, r.second) for r in component.contacts.values()):
         return None, ("A9.12", "is held by a contact, which pushes only while it touches and has no linear law")
     if any(isinstance(r.element, Spring) and r.element.cubic is not None for r in links):

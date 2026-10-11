@@ -95,7 +95,7 @@ from engine.tier6_rotation.body import RigidBody
 from engine.tier6_rotation.units import NEWTON_METRE, RADIAN_PER_SECOND
 from engine.tier7_collision.static import StaticBody
 from simulation import constraints as holding
-from engine.tier9_oscillation import driving
+from engine.tier9_oscillation import air_drag, driving
 from engine.tier9_oscillation import spring as elements
 from engine.tier11a_charge import coulomb, electrostatics, magnetic
 from engine.tier11a_charge import lorentz as lorentz_force
@@ -116,6 +116,7 @@ from simulation.engines import EnginesMixin
 from simulation.fluids import FluidsMixin
 from simulation.induction import InductionMixin
 from simulation.optics import OpticsMixin
+from simulation.phase_patch import PhasePatchMixin
 from simulation.prescribed import PrescribedMixin
 from simulation.wave_bench import WaveBenchMixin
 from simulation.fields_that_move import MovingFieldsMixin
@@ -557,6 +558,7 @@ class Scene(
     BrownianMixin,
     EinsteinMixin,
     GasesMixin,
+    PhasePatchMixin,
 ):
     """Bodies on a line, in a plane or in space, moved together on one clock."""
 
@@ -592,6 +594,7 @@ class Scene(
         self._law_breaks = {}  # law -> the first moment in the stretch it was not kept
         self._law_checks = set()  # A5.22: the laws watched, each a warning when not kept
         self._world = None
+        self._estimate_left_at = None  # A5.6: (the World, the moment its estimate stopped)
         self._contacts = touching.Contacts()  # Tier 7: restitution, pairs apart, the log
         self._charges = charging.Charges()  # Tier 11a: charges, sources, the Boris step
         self._constraints = holding.Constraints()  # Tier 8: friction, joints, the solver
@@ -878,8 +881,9 @@ class Scene(
                 "a relativistic scene builds a long body from separate pieces (A13.14)"
             )
         obj = self.add_body(name, x, v, mass, color=color)
-        obj.particle = RigidBody(x, v, mass, shape, orientation, omega,
-                                 self.rule("A2.2"))  # A2.2, as the universe has it
+        obj.particle = RigidBody(
+            x, v, mass, shape, orientation, omega, self.rule("A2.2")
+        )  # A2.2, as the universe has it
         obj.shape = shape
         obj.start_spin = (obj.particle.orientation, obj.particle.omega)
         obj.spins = [self._spin(obj, *obj.start_spin, "start")]
@@ -2011,6 +2015,42 @@ class Scene(
         if self._world is not None:
             self._world.restart()
 
+    def estimate_trust(self):
+        """A5.6: whether the World's estimated truncation can still be trusted, or None where
+        no World estimates one (no World stepping, or a uniform field, whose is proven).
+
+        {"share": the latest step's remainder over its margin, "worst": the largest since the
+        estimate began, "limit": REMAINDER_SHARE; "turn", "worst_turn", "turn_limit": the
+        step's turn h kappa read the same way against TURN_LIMIT (A5.32), "turn_passed" the
+        latest step's own flag, "steps_past_turn" the steps so flagged and "unproven" why the
+        latest step's orbit lies outside the turn's proof, or None; "left_at": the moment
+        either first passed its limit, from which the ranges are no longer trustworthy, or
+        None; "left_by": "turn" or "remainder"; "steps_since": the World's steps since its
+        estimate began, and "left_step": the step it passed at}.
+        """
+        world = self._world
+        if world is None or world.remainder_share is None:
+            return None
+        left_at = None
+        if world.estimate_left is not None and self._estimate_left_at is not None:
+            if self._estimate_left_at[0] is world:
+                left_at = self._estimate_left_at[1]
+        return {
+            "share": world.remainder_share,
+            "worst": world.worst_remainder_share,
+            "limit": stepping.REMAINDER_SHARE,
+            "turn": world.turn,
+            "worst_turn": world.worst_turn,
+            "turn_limit": stepping.TURN_LIMIT,
+            "turn_passed": world.turn_passed,
+            "steps_past_turn": world.steps_past_turn,
+            "unproven": world.unproven,
+            "left_by": world.left_by,
+            "left_at": left_at,
+            "steps_since": world.steps,
+            "left_step": world.estimate_left,
+        }
+
     # --- charges, fields and currents (Tier 11a) -------------------------------------------
 
     def set_charge(self, object_id, charge):
@@ -2327,6 +2367,65 @@ class Scene(
 
     def drags(self):
         return dict(self._oscillation.drags)
+
+    def set_air_drag(self, object_id, drag_coefficient, area=None, length=None, density=None,
+                     viscosity=None, regime=None):  # fmt: skip
+        """A9.27: air drag that grows as the square of the speed on the body,
+        -(1/2) rho C_d A |v| v: `drag_coefficient` C_d (a pure number), `area` A in m^2 (the
+        cross-section facing the flow), `length` L in m across the flow (a sphere's diameter,
+        for Re = rho |v| L / mu), the still air's `density` rho in kg/m^3 and `viscosity` mu
+        in Pa s; `regime` the (lowest, highest) Re in which C_d is held, the sphere's 10^3 to
+        2 x 10^5 if None. A drag coefficient of None takes it away. Outside the regime the run
+        flags the span (air_drag_flags) and keeps running."""
+        self._held_body(object_id)
+        drag = None
+        if drag_coefficient is not None:
+            drag = air_drag.AirDrag(drag_coefficient, area, length, density, viscosity,
+                                    air_drag.SPHERE_REGIME if regime is None else regime)  # fmt: skip
+        self._oscillation.set_air_drag(object_id, drag)
+        self._springs_changed("an air drag was set")
+        logger.info("set_air_drag: %s %s %s %s", object_id, drag_coefficient, area, density)
+
+    def air_drags(self):
+        """{body id: AirDrag} of every quadratic drag (A9.27)."""
+        return dict(self._oscillation.airs)
+
+    def air_drag_flags(self):
+        """{body id: [span]}: each span of the run in which the body's Reynolds number lay
+        outside its drag's regime, a dict of "start" and "end" (moments), "low" and "high"
+        (the Reynolds numbers met) and "reason" (A9.27)."""
+        return {i: [dict(span) for span in spans]
+                for i, spans in self._oscillation.flags.items() if spans}  # fmt: skip
+
+    def air_drag_reading(self, object_id):
+        """A9.28: the body's drag now: "force" (a vector), "kappa" (1/2 rho C_d A),
+        "reynolds", "inside" the regime, "pull" (every other force on it now, a vector),
+        "terminal speed" sqrt(W / kappa) for W the size of that pull, and for a body that
+        started at rest at t = 0, "closed form speed" and "closed form distance", v_t tanh(s)
+        and (v_t^2 / a_0) ln cosh(s), W taken over every value the pull took between its
+        start and now, so that the planet's pull, which weakens with height, lies in range."""
+        obj = self._held_body(object_id)
+        drag = self._oscillation.airs.get(object_id)
+        if drag is None:
+            return None
+        v = obj.particle.v
+        speed = v.magnitude()
+        pull_at = self._planet_pull(obj)
+        constant = self._constant_force(obj)
+        here = constant if pull_at is None else constant + pull_at(obj.particle.x.nominal())
+        found = {"force": drag.force(v), "kappa": drag.coefficient(),
+                 "reynolds": drag.reynolds(speed), "inside": drag.inside(speed), "pull": here,
+                 "terminal speed": None if here.magnitude().upper <= 0.0
+                 else drag.terminal_speed(here.magnitude()),
+                 "closed form speed": None, "closed form distance": None}  # fmt: skip
+        x0, v0 = obj.start[0], obj.start[1]
+        still = v0 is not None and all(c.value == 0.0 for c in v0.components)
+        if still and found["terminal speed"] is not None:  # A9.28: a fall from rest, pulled
+            first = constant if pull_at is None else constant + pull_at(x0.nominal())
+            weight = between(first.magnitude(), here.magnitude())
+            speed, distance = drag.fall_from_rest(obj.mass, weight, self._time)
+            found["closed form speed"], found["closed form distance"] = speed, distance
+        return found
 
     def drives(self):
         """{(body id, name): DrivingForce} of every drive (A9.4)."""
@@ -3031,7 +3130,11 @@ class Scene(
             if other is not obj and self._acts_on("gravitation", other):
                 try:
                     found[other.id] = field.pair_force(
-                        obj.mass, here, other.mass, other.particle.x.nominal(), self.metric,
+                        obj.mass,
+                        here,
+                        other.mass,
+                        other.particle.x.nominal(),
+                        self.metric,
                         other.gm,
                     )  # A5.43: the other's G M where given
                 except IndeterminateError:  # A5.17: no force where the law has no slope
@@ -3052,7 +3155,11 @@ class Scene(
             if other is not obj and self._acts_on("gravitation", other):
                 try:
                     field.pair_force(
-                        obj.mass, here, other.mass, other.particle.x.nominal(), self.metric,
+                        obj.mass,
+                        here,
+                        other.mass,
+                        other.particle.x.nominal(),
+                        self.metric,
                         other.gm,
                     )  # A5.43: the other's G M where given
                 except IndeterminateError as reason:
@@ -3085,10 +3192,11 @@ class Scene(
         others' pulls included (A2.13, A9.17)."""
         return self._acceleration(self._objects[object_id])
 
-    def _acceleration(self, obj):
+    def _acceleration(self, obj, shared=None):
         """The acceleration in force for the step ahead: given, for a body
         without a mass; F / m for one with (A2.13), and the others' pulls under
-        gravitation (A5.8)."""
+        gravitation (A5.8). `shared`: a recording loop's dict, which keeps the whole
+        system's accelerations once read (_world_accelerations, charges.acceleration)."""
         if self._relativity.on:  # A13.7: dv/dt of F = dp/dt
             force = None if obj.mass is None else self._net_force(obj)
             return self._relativity.acceleration(obj, force)
@@ -3102,8 +3210,8 @@ class Scene(
                 if self._oscillation.holds(obj.id):  # A9.17: stepped with the springs
                     return self._oscillation.acceleration(self, obj)
                 if self._charges.holds(obj.id):  # A11.6: the Lorentz force and the rest
-                    return self._charges.acceleration(self, obj)
-                return self.world().applied_accelerations()[self._world_bodies().index(obj)]
+                    return self._charges.acceleration(self, obj, shared)
+                return self._world_accelerations(shared)[self._world_bodies().index(obj)]
             except IndeterminateError:  # A5.17: the pulls the law defines here, alone
                 signs = self.rule("A2.2")  # A2.2, as the universe has it
                 inertia = self.rule("A2.21")  # A2.21, as the universe has it
@@ -3111,6 +3219,16 @@ class Scene(
         return dynamics.acceleration(
             self._net_force(obj), obj.mass, self.rule("A2.2"), self.rule("A2.21")
         )  # A2.2, A2.21
+
+    def _world_accelerations(self, shared):
+        """The World's applied accelerations (A5.6). Within a recording loop (`shared`), they
+        are read once: the loop holds the state fixed, so every body reads the same list."""
+        if shared is not None and "world" in shared:
+            return shared["world"]
+        found = self.world().applied_accelerations()
+        if shared is not None:
+            shared["world"] = found  # not reached when the call raises: each body meets the error
+        return found
 
     def set_force(self, object_id, name, force):
         """A2.12: the body's force `name` is `force`, a vector of newtons, from now
@@ -3343,11 +3461,12 @@ class Scene(
         self._traces[obj.id].drop_last()
         self._record(obj)
 
-    def _record(self, obj):
-        """The body's sample now, on the calculator's phase in force."""
+    def _record(self, obj, shared=None):
+        """The body's sample now, on the calculator's phase in force. `shared`: the recording
+        loop's dict of whole-system accelerations, read once for all its bodies (_acceleration)."""
         particle = obj.particle
         self._traces[obj.id].append(
-            self._time, particle.x, particle.v, self._acceleration(obj), len(obj.phases) - 1
+            self._time, particle.x, particle.v, self._acceleration(obj, shared), len(obj.phases) - 1
         )
         if self._relativity.on:  # A13.20: each body's clock, beside the scene's
             self._relativity.record(obj, self._time)
@@ -3787,6 +3906,9 @@ class Scene(
             self._steps += 1
             self._steps_in_epoch += 1
             self._time = self._epoch + self._steps_in_epoch * self._step_size
+            stepped = self._world if world else None
+            if stepped is not None and stepped.estimate_left == stepped.steps:
+                self._estimate_left_at = (stepped, self._time)  # A5.6: the moment it rose
             if growing is not None:  # A5.2: G as it is at the step's end, for the readings
                 growing.at(self._time)
             if self._em is not None:  # A11.49: the grids catch up with the scene's clock
@@ -3807,8 +3929,9 @@ class Scene(
                 self._check_pairs()  # A2.18: every interaction a pair
                 self._check_frame()  # A2.20: the first law's verdict in the frame
                 self._check_laws()
+                shared = {}  # the whole system's accelerations, read once for every body's sample
                 for obj in self._objects.values():
-                    self._record(obj)
+                    self._record(obj, shared)
                 for occurrence in noticed:
                     self._finish(occurrence)
             self._stopped = self._stop_reached(before, noticed)
@@ -3985,6 +4108,11 @@ class Scene(
                 occurrence.reason = (
                     "no closed-form moment for a body on springs; a body alone on its line is "
                     "held to the oscillator's closed form at every step (A9.25)"
+                )
+            if any(i in self._oscillation.airs for i in occurrence.watch.object_ids):  # A9.28
+                occurrence.reason = (
+                    "no closed-form moment is checked here for a body under air drag; its fall "
+                    "from rest is set beside v_t tanh(s) in air_drag_reading (A9.28)"
                 )
         logger.info(
             "%s #%d noticed at t = %s; window %s; calculator %s; validated %s%s",

@@ -25,11 +25,12 @@ ASSUMPTIONS = (
         "A6.2",
         "A shape gives a moment of inertia",
         "A body's shape spreads its mass evenly: a disc's moment of inertia about its centre is "
-        "1/2 m r^2, a solid ball's 2/5 m r^2, a box's m (w^2 + h^2) / 12, a thin rod's m L^2 / 12, a dumbbell's m L^2 / 4. "
+        "1/2 m r^2, a solid ball's 2/5 m r^2, a thin ring's m r^2, a box's m (w^2 + h^2) / 12, a thin rod's m L^2 / 12, a dumbbell's m L^2 / 4. "
         "About a parallel axis at distance d it is I + m d^2.",
         [
             f"{_PKG}.shapes.Disc.inertia",
             f"{_PKG}.shapes.Ball.inertia",
+            f"{_PKG}.shapes.Ring.inertia",
             f"{_PKG}.shapes.Box.inertia",
             f"{_PKG}.shapes.Dumbbell.inertia",
             f"{_PKG}.closed_form.parallel_axis",

@@ -525,17 +525,17 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§3</span>A part of the error that turns with the swing</h2>
   <p>The solve's velocity after, <var>w</var>′ = <var>w</var> + <var>M</var>⁻¹ <var>J</var>ᵀ <var>A</var>⁻¹ (<var>t</var> − <var>J</var> <var>w</var>), moves with the geometry by −<var>M</var>⁻¹ <var>J</var>ᵀ <var>A</var>⁻¹ d<var>J</var> <var>w</var>′. For a bob at speed <var>v</var> on a joint of length <var>L</var> whose place is known to <var>a</var>, that term is <var>v a</var> / <var>L</var>, along the joint: the velocity's direction turns with the bob's place. The next solve projects the velocity onto the joint's tangent, <var>S</var> = <var>I</var> − <var>P</var>, which sends a vector along the joint to zero. The ranges were carried per axis, Σⱼ |<var>S</var>ᵢⱼ| <var>r</var>ⱼ, and a radial part <var>r</var> (|<var>d</var>ₓ|, |<var>d</var>ᵧ|) came out of |<var>S</var>| as 2 |<var>d</var>ₓ <var>d</var>ᵧ| <var>r</var> across the joint. Each step added (<var>v</var> / <var>L</var>) <var>a</var> sin 2φ to the velocity's range with no factor <var>d</var>t, and the two ranges grew as exp(<var>t</var> √(<var>v</var> / (<var>L</var> d<var>t</var>))), 58 a second in the run that refused.</p>
   <p>The solve now keeps each joint row's part as the signed vector <var>u</var>ₚ = <var>M</var>⁻¹ <var>J</var>ᵀ <var>A</var>⁻¹ <var>e</var>ₚ times the row's reach, and the next solve carries it as |<var>S u</var>ₚ| <a class="aid" href="correctness.html#assumption-A8.8">A8.8</a>. The error that term makes is σ <var>u</var>ₚ for one σ in [−1, 1]; between two solves an error is carried unchanged, the step adding widths alone; so the next solve's error is a rest within <var>r</var> − Σ |<var>u</var>ₚ| plus Σ σₚ <var>u</var>ₚ, and <var>S</var> maps it to <var>S</var>(rest) + Σ σₚ <var>S u</var>ₚ. A range narrower than the width declared has been set since, by an edit or another law, and the parts are dropped:</p>
-  <figure class="code"><figcaption><span class="code-name">_within</span><span class="code-where">engine/tier8_constraints/declared.py · lines 108–118</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier8_constraints/declared.py" data-first="108" data-last="118"><span class="ln" data-n="108"><span class="t-k">def</span> <span class="t-f">_within</span>(turned, radii):</span>
-<span class="ln" data-n="109">    <span class="t-d">"""The turned parts the ranges still hold (A8.8). Between two solves a velocity's error is</span></span>
-<span class="ln" data-n="110"><span class="t-d">    carried unchanged and its range only widens, so each range is at least the width the last</span></span>
-<span class="ln" data-n="111"><span class="t-d">    solve declared. A range narrower than that has been set by an edit or another law since,</span></span>
-<span class="ln" data-n="112"><span class="t-d">    and the parts are not used."""</span></span>
-<span class="ln" data-n="113">    <span class="t-k">if</span> <span class="t-k">not</span> turned:</span>
-<span class="ln" data-n="114">        <span class="t-k">return</span> []</span>
-<span class="ln" data-n="115">    parts, floor = turned</span>
-<span class="ln" data-n="116">    <span class="t-k">if</span> <span class="t-b">len</span>(floor) != <span class="t-b">len</span>(radii) <span class="t-k">or</span> <span class="t-b">any</span>(r &lt; f <span class="t-k">for</span> r, f <span class="t-k">in</span> <span class="t-b">zip</span>(radii, floor)):</span>
-<span class="ln" data-n="117">        <span class="t-k">return</span> []</span>
-<span class="ln" data-n="118">    <span class="t-k">return</span> parts</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">_within</span><span class="code-where">engine/tier8_constraints/declared.py · lines 109–119</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier8_constraints/declared.py" data-first="109" data-last="119"><span class="ln" data-n="109"><span class="t-k">def</span> <span class="t-f">_within</span>(turned, radii):</span>
+<span class="ln" data-n="110">    <span class="t-d">"""The turned parts the ranges still hold (A8.8). Between two solves a velocity's error is</span></span>
+<span class="ln" data-n="111"><span class="t-d">    carried unchanged and its range only widens, so each range is at least the width the last</span></span>
+<span class="ln" data-n="112"><span class="t-d">    solve declared. A range narrower than that has been set by an edit or another law since,</span></span>
+<span class="ln" data-n="113"><span class="t-d">    and the parts are not used."""</span></span>
+<span class="ln" data-n="114">    <span class="t-k">if</span> <span class="t-k">not</span> turned:</span>
+<span class="ln" data-n="115">        <span class="t-k">return</span> []</span>
+<span class="ln" data-n="116">    parts, floor = turned</span>
+<span class="ln" data-n="117">    <span class="t-k">if</span> <span class="t-b">len</span>(floor) != <span class="t-b">len</span>(radii) <span class="t-k">or</span> <span class="t-b">any</span>(r &lt; f <span class="t-k">for</span> r, f <span class="t-k">in</span> <span class="t-b">zip</span>(radii, floor)):</span>
+<span class="ln" data-n="118">        <span class="t-k">return</span> []</span>
+<span class="ln" data-n="119">    <span class="t-k">return</span> parts</span></code></pre></div></figure>
   <p class="note">With both fixes the bob swung past the bottom, its place known per axis to ±0.0018 m at 0.3 s and ±0.021 m at 0.5 s, and a 5° swing refused at 2.114 s, one period. The cause was the box per axis itself: it forgot that the place's error and the velocity's are one error. The push across the rod and the last step's part along it, carried onto the turned tangent, cancel in their <var>v</var>² parts and leave the swing's own restoring term, −(<var>g</var> cos θ / <var>L</var>) <var>a</var>; declared each by its size they add, and the ranges grew as e<sup>λ<var>t</var></sup>, λ = √(2 <var>g</var> / <var>L</var>) = 4.43 a second at 5°, against the run's 4.48.</p>
   <p>The coordinator chose Lohner's QR method <a class="aid" href="correctness.html#assumption-A8.21">A8.21</a>. The error is carried as one set, a box in a frame <var>Q</var> that the step's Jacobian turns and a Householder factorisation keeps square, its part across the joints set by the joints themselves; each step adds its own error, the pull's turn within the step among it, |<var>z</var>| (|<var>v</var>| + |Δ<var>v</var>|) d<var>t</var> / (2 <var>L</var> − δ) by Dunkl and Williams's inequality. A test integrates the true swing beside the run and finds it within the ranges at every step: from level, ±0.0094 m at 0.6 s against a true error of 3.7 mm; at 5°, every step of ten periods. These ranges are first-order estimates. The Jacobian <var>D</var> is taken at the nominal state, where Lohner (1987) and Nedialkov and Jackson enclose it over the whole set by interval evaluation, and the pull's turn takes the pull at its mean over the step, |<var>z</var>| / d<var>t</var>.</p>
   <figure class="code"><figcaption><span class="code-name">_householder</span><span class="code-where">engine/tier8_constraints/lohner.py · lines 382–408</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier8_constraints/lohner.py" data-first="382" data-last="408"><span class="ln" data-n="382"><span class="t-k">def</span> <span class="t-f">_householder</span>(b, r):</span>
@@ -594,47 +594,51 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="force">
   <h2><span class="sec">§4</span>The force a step carries</h2>
   <p>A constraint's force acts on the body through the next step, <var>F</var>ₙ = <var>P</var>ₙ / d<var>t</var> <a class="aid" href="correctness.html#assumption-A8.10">A8.10</a>. At rest the exact force holds the weight. The solve at step <var>n</var> starts from the velocity the last solve left, off the exact one by <var>e</var>ₙ₋₁, and its impulse takes that back as it holds the weight: <var>P</var>ₙ = −<var>m g</var> d<var>t</var> + <var>m</var> (<var>e</var>ₙ − <var>e</var>ₙ₋₁). So <var>F</var>ₙ is known to <var>m</var> (|<var>e</var>ₙ| + |<var>e</var>ₙ₋₁|) / d<var>t</var>, the passes' remainder of two steps. On a 60° slope with μ<sub>s</sub> = 2 the remainder swings between +1.78e-11 and −1.78e-11 m/s from step to step; declared to one step, the force left the middle of the next step at −5.35e-11 ± 3.57e-11 m/s, and the block's rest, held in one stretch of its calculator <a class="aid" href="correctness.html#assumption-A8.19">A8.19</a>, lay outside.</p>
-  <figure class="code"><figcaption><span class="code-name">_carry</span><span class="code-where">simulation/constraints.py · lines 431–471</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/constraints.py" data-first="431" data-last="471"><span class="ln" data-n="431"><span class="t-k">def</span> <span class="t-f">_carry</span>(scene, state, members, constraints, solution):</span>
-<span class="ln" data-n="432">    <span class="t-d">"""The memory for the next step: each row's impulse, and each body's force by constraint,</span></span>
-<span class="ln" data-n="433"><span class="t-d">    impulse over dt, which acts on it through the next step (A8.6, A8.10)."""</span></span>
-<span class="ln" data-n="434">    state.carried = {}</span>
-<span class="ln" data-n="435">    <span class="t-k">for</span> constraint <span class="t-k">in</span> constraints:</span>
-<span class="ln" data-n="436">        state.carried.update(constraint.impulses())</span>
-<span class="ln" data-n="437">    state.forces = {}</span>
-<span class="ln" data-n="438">    <span class="t-k">if</span> <span class="t-k">not</span> state.memory:</span>
-<span class="ln" data-n="439">        <span class="t-k">return</span></span>
-<span class="ln" data-n="440">    dt = scene.step_size</span>
-<span class="ln" data-n="441">    <span class="t-k">for</span> constraint <span class="t-k">in</span> constraints:</span>
-<span class="ln" data-n="442">        name = _name(scene, members, constraint)</span>
-<span class="ln" data-n="443">        <span class="t-k">for</span> k <span class="t-k">in</span> constraint.joins():</span>
-<span class="ln" data-n="444">            <span class="t-k">if</span> k <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">or</span> members[k].static:</span>
-<span class="ln" data-n="445">                <span class="t-k">continue</span></span>
-<span class="ln" data-n="446">            linear = angular = <span class="t-k">None</span></span>
-<span class="ln" data-n="447">            <span class="t-k">for</span> row <span class="t-k">in</span> constraint.rows():</span>
-<span class="ln" data-n="448">                <span class="t-k">for</span> body, sign, rn <span class="t-k">in</span> ((row.b, <span class="t-n">1.0</span>, row.rn_b), (row.a, -<span class="t-n">1.0</span>, row.rn_a)):</span>
-<span class="ln" data-n="449">                    <span class="t-k">if</span> body == k:</span>
-<span class="ln" data-n="450">                        part, turn = (sign * row.impulse) * row.normal, sign * rn * row.impulse</span>
-<span class="ln" data-n="451">                        linear = part <span class="t-k">if</span> linear <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">else</span> linear + part</span>
-<span class="ln" data-n="452">                        angular = turn <span class="t-k">if</span> angular <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">else</span> angular + turn</span>
-<span class="ln" data-n="453">            <span class="t-k">if</span> linear <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span>:</span>
-<span class="ln" data-n="454">                forces = state.forces.setdefault(members[k].<span class="t-b">id</span>, {})</span>
-<span class="ln" data-n="455">                forces[name] = ((<span class="t-n">1.0</span> / dt) * linear, angular / dt)  <span class="t-c"># A8.10: force = P / dt</span></span>
-<span class="ln" data-n="456">    before, state.undone = state.undone, {}</span>
-<span class="ln" data-n="457">    <span class="t-k">for</span> k, now <span class="t-k">in</span> solution.undone.items():  <span class="t-c"># A8.8, A8.10: what the passes left</span></span>
-<span class="ln" data-n="458">        state.undone[members[k].<span class="t-b">id</span>] = now</span>
-<span class="ln" data-n="459">        <span class="t-k">if</span> members[k].static <span class="t-k">or</span> members[k].<span class="t-b">id</span> <span class="t-k">not</span> <span class="t-k">in</span> state.forces:</span>
-<span class="ln" data-n="460">            <span class="t-k">continue</span></span>
-<span class="ln" data-n="461">        <span class="t-c"># A8.10: P_n = P*_n + M (e_n - e_(n-1)): the impulse also took back the error the last</span></span>
-<span class="ln" data-n="462">        <span class="t-c"># solve left, so the force is known to the undone of this step and of the step before</span></span>
-<span class="ln" data-n="463">        last = before.get(members[k].<span class="t-b">id</span>, (<span class="t-n">0.0</span>, <span class="t-n">0.0</span>, <span class="t-n">0.0</span>))</span>
-<span class="ln" data-n="464">        dvx, dvy, domega = (up(a + b) <span class="t-k">for</span> a, b <span class="t-k">in</span> <span class="t-b">zip</span>(now, last))</span>
-<span class="ln" data-n="465">        body, forces = members[k].particle, state.forces[members[k].<span class="t-b">id</span>]</span>
-<span class="ln" data-n="466">        name = <span class="t-b">sorted</span>(forces)[<span class="t-n">0</span>]</span>
-<span class="ln" data-n="467">        force, torque = forces[name]</span>
-<span class="ln" data-n="468">        m, inertia = body.mass, body.inertia</span>
-<span class="ln" data-n="469">        reach = Vector(*(m * Quantity(d, METRE / SECOND) / dt <span class="t-k">for</span> d <span class="t-k">in</span> (dvx, dvy)))</span>
-<span class="ln" data-n="470">        turn = inertia * Quantity(domega, RADIAN_PER_SECOND) / dt</span>
-<span class="ln" data-n="471">        forces[name] = (force.widened_by(reach), torque.widened_by(turn))</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">_carry</span><span class="code-where">simulation/constraints.py · lines 431–475</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/constraints.py" data-first="431" data-last="475"><span class="ln" data-n="431"><span class="t-k">def</span> <span class="t-f">_carry</span>(scene, state, members, constraints, solution):</span>
+<span class="ln" data-n="432">    <span class="t-d">"""The memory for the next step: each persisting row's impulse, and each body's force by</span></span>
+<span class="ln" data-n="433"><span class="t-d">    constraint, impulse over dt, which acts on it through the next step (A8.6, A8.10). A row</span></span>
+<span class="ln" data-n="434"><span class="t-d">    whose contact began within the step took an impact, restitution included: it acts within</span></span>
+<span class="ln" data-n="435"><span class="t-d">    its step and is carried by neither."""</span></span>
+<span class="ln" data-n="436">    state.carried = {}</span>
+<span class="ln" data-n="437">    <span class="t-k">for</span> constraint <span class="t-k">in</span> constraints:</span>
+<span class="ln" data-n="438">        state.carried.update(constraint.impulses())</span>
+<span class="ln" data-n="439">    state.forces = {}</span>
+<span class="ln" data-n="440">    <span class="t-k">if</span> <span class="t-k">not</span> state.memory:</span>
+<span class="ln" data-n="441">        <span class="t-k">return</span></span>
+<span class="ln" data-n="442">    dt = scene.step_size</span>
+<span class="ln" data-n="443">    <span class="t-k">for</span> constraint <span class="t-k">in</span> constraints:</span>
+<span class="ln" data-n="444">        name = _name(scene, members, constraint)</span>
+<span class="ln" data-n="445">        <span class="t-k">for</span> k <span class="t-k">in</span> constraint.joins():</span>
+<span class="ln" data-n="446">            <span class="t-k">if</span> k <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">or</span> members[k].static:</span>
+<span class="ln" data-n="447">                <span class="t-k">continue</span></span>
+<span class="ln" data-n="448">            linear = angular = <span class="t-k">None</span></span>
+<span class="ln" data-n="449">            <span class="t-k">for</span> row <span class="t-k">in</span> constraint.rows():</span>
+<span class="ln" data-n="450">                <span class="t-k">if</span> <span class="t-k">not</span> row.persistent:  <span class="t-c"># A8.6: an impact acts within its step, carried by none</span></span>
+<span class="ln" data-n="451">                    <span class="t-k">continue</span></span>
+<span class="ln" data-n="452">                <span class="t-k">for</span> body, sign, rn <span class="t-k">in</span> ((row.b, <span class="t-n">1.0</span>, row.rn_b), (row.a, -<span class="t-n">1.0</span>, row.rn_a)):</span>
+<span class="ln" data-n="453">                    <span class="t-k">if</span> body == k:</span>
+<span class="ln" data-n="454">                        part, turn = (sign * row.impulse) * row.normal, sign * rn * row.impulse</span>
+<span class="ln" data-n="455">                        linear = part <span class="t-k">if</span> linear <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">else</span> linear + part</span>
+<span class="ln" data-n="456">                        angular = turn <span class="t-k">if</span> angular <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">else</span> angular + turn</span>
+<span class="ln" data-n="457">            <span class="t-k">if</span> linear <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span>:</span>
+<span class="ln" data-n="458">                forces = state.forces.setdefault(members[k].<span class="t-b">id</span>, {})</span>
+<span class="ln" data-n="459">                forces[name] = ((<span class="t-n">1.0</span> / dt) * linear, angular / dt)  <span class="t-c"># A8.10: force = P / dt</span></span>
+<span class="ln" data-n="460">    before, state.undone = state.undone, {}</span>
+<span class="ln" data-n="461">    <span class="t-k">for</span> k, now <span class="t-k">in</span> solution.undone.items():  <span class="t-c"># A8.8, A8.10: what the passes left</span></span>
+<span class="ln" data-n="462">        state.undone[members[k].<span class="t-b">id</span>] = now</span>
+<span class="ln" data-n="463">        <span class="t-k">if</span> members[k].static <span class="t-k">or</span> members[k].<span class="t-b">id</span> <span class="t-k">not</span> <span class="t-k">in</span> state.forces:</span>
+<span class="ln" data-n="464">            <span class="t-k">continue</span></span>
+<span class="ln" data-n="465">        <span class="t-c"># A8.10: P_n = P*_n + M (e_n - e_(n-1)): the impulse also took back the error the last</span></span>
+<span class="ln" data-n="466">        <span class="t-c"># solve left, so the force is known to the undone of this step and of the step before</span></span>
+<span class="ln" data-n="467">        last = before.get(members[k].<span class="t-b">id</span>, (<span class="t-n">0.0</span>, <span class="t-n">0.0</span>, <span class="t-n">0.0</span>))</span>
+<span class="ln" data-n="468">        dvx, dvy, domega = (up(a + b) <span class="t-k">for</span> a, b <span class="t-k">in</span> <span class="t-b">zip</span>(now, last))</span>
+<span class="ln" data-n="469">        body, forces = members[k].particle, state.forces[members[k].<span class="t-b">id</span>]</span>
+<span class="ln" data-n="470">        name = <span class="t-b">sorted</span>(forces)[<span class="t-n">0</span>]</span>
+<span class="ln" data-n="471">        force, torque = forces[name]</span>
+<span class="ln" data-n="472">        m, inertia = body.mass, body.inertia</span>
+<span class="ln" data-n="473">        reach = Vector(*(m * Quantity(d, METRE / SECOND) / dt <span class="t-k">for</span> d <span class="t-k">in</span> (dvx, dvy)))</span>
+<span class="ln" data-n="474">        turn = inertia * Quantity(domega, RADIAN_PER_SECOND) / dt</span>
+<span class="ln" data-n="475">        forces[name] = (force.widened_by(reach), torque.widened_by(turn))</span></code></pre></div></figure>
   <p class="note">The solve takes the carried force's value out of the velocity before it starts, exactly, so the force's range has no part in what the solve starts from; that part of the range is taken out of the solve's input. The three-box stack then declared ±4.12e-5 m after a second, where ±3.8e-5 m was declared with the force known to one step. With the widening fixed to subtract what Euler declared, at the upper end of |a|, it declares ±2.876e-5 m, within the 2.875989e-5 m derived from its terms step by step.</p>
 </section>
 
@@ -677,7 +681,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§6</span>Assumptions and sources</h2>
   <p><a class="aid" href="correctness.html#assumption-A8.1">A8.1</a> A sliding point's friction is mu_k times its normal force, against the sliding; a sticking point's is at most mu_s times it. In a flat scene the cone is a wedge of half-angle atan mu_s about the normal, two clamps on one number.</p>
   <p><a class="aid" href="correctness.html#assumption-A8.3">A8.3</a> Both coefficients are plain numbers, at least zero, the kinetic at most the static. A scene may bend it (A0.43): friction that pushes admits a kinetic coefficient below zero, pushing along the sliding; static below kinetic admits the kinetic above the static. The static coefficient is at least zero in every rule.</p>
-  <p><a class="aid" href="correctness.html#assumption-A8.8">A8.8</a> A velocity after the solve is widened by the ranges it had, carried by the solve's derivative (each joint row's turned part carried as a vector), by what the passes left undone, by the rows' spread over the geometries the ranges allow (a joint's line turned by its reach across it alone), by each row's turn within the step, and by a coefficient's range. The turn within the step is a first-order estimate: the row's impulse acts at its mean pull over the step, and each body's velocity within the step stays within the step's whole change of it; a fresh contact's turn is Tier 7's drift (A7.10).</p>
+  <p><a class="aid" href="correctness.html#assumption-A8.8">A8.8</a> A velocity after the solve is widened by the ranges it had, carried by the solve's derivative (each turned part carried as a vector), by what the passes left undone, by the rows' spread over the geometries the ranges allow (a joint's line turned by its reach across it alone; each joint row's and each held contact row's part carried as a vector), by each row's turn within the step, and by a coefficient's range. The turn within the step is a first-order estimate: the row's impulse acts at its mean pull over the step, and each body's velocity within the step stays within the step's whole change of it; a fresh contact's turn is Tier 7's drift (A7.10).</p>
   <p><a class="aid" href="correctness.html#assumption-A8.10">A8.10</a> A constraint's force is its impulse over the step, acting on the body through the next step; it is known to what the passes left undone, in its own step and the step before.</p>
   <p><a class="aid" href="correctness.html#assumption-A8.11">A8.11</a> A pendulum's period is 4 sqrt(L / g) K(sin(theta0 / 2)), K by Gauss's arithmetic-geometric mean, its range the mean's bracket; the small-angle period is its limit within k^2 / 4 to k^2 / (4 (1 - k^2)).</p>
   <p><a class="aid" href="correctness.html#assumption-A8.19">A8.19</a> A body held at rest by its constraints, or sliding on one fixed face with every point sliding one way, keeps one stretch of its calculator across steps, the constraints' forces in its closed form, checked at every step against the run.</p>

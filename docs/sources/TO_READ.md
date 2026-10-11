@@ -507,6 +507,30 @@ Traced on 2026-10-07: Newton's figures in Props. 36–37 (the 1846 Motte text) a
 - The restitution between two phenolic resin balls, measured: the scenes take e = 0.95 as a choice. Candidates found by search and not fetched from this session (the hosts were blocked): Mathavan, Jackson and Parkin's papers on billiard ball impacts (Loughborough, 2010 and after); the measurements with Tracker reported at fyysika.ee.
 - The ball's size and weight under the World Pool-Billiard Association's equipment rules (2¼ inches; 5½ to 6 ounces), and the sliding and rolling friction of ball on cloth: the scenes take 0.028575 m, 0.17 kg and μ = 0.2 as choices.
 
+## The mission (`docs/plans/mission.md`, the register DM.1 to DM.36)
+
+Traced on 2026-10-09 in S1 (MPR-SAT-FE-69-9, the OCR of its scan), S2 (MSC-00171) and S3 (NASA SP-2000-4029), and in
+JPL Horizons. Each row is a figure a preset needs that these reads did not settle.
+
+| Register | Figure | Source to read | State |
+|---|---|---|---|
+| DM.21 | The mass at each event, every digit: S-IVB first mainstage (166 39x kg), S-II/S-IVB separation, S-IC outboard cutoff (827 29x kg), S-IVB second cutoff (63 18x kg) | S1 Table 20-9, pp. 20-11 to 20-12, the page image | the OCR garbles digits; the kg and lbm columns agree where both read |
+| DM.18, DM.19 | The S-IC's thrust, flow and specific impulse against time | S1 Figure 5-3 (a plot; owner's question QM1) | out until read from the plot |
+| DM.5 | The pitch program, attitude against time | S1 Figures 10-2, 10-3 | out |
+| DM.36 | The day's density, temperature and pressure deviation from PRA-63 against height; PRA-63's own tables | S1 Figures A-6, A-7; *Patrick AFB Reference Atmosphere, 1963* | the summary figures (5%, 10.3% at 46.0 km, −2.1% at the surface) in hand |
+| DM.7 | The Saturn V's axial force coefficient against Mach number, and its reference area | MSFC's Saturn V aerodynamic data for AS-506 (to identify) | out |
+| DM.34 | The command module's hypersonic C_D, reference area and mass at entry | S2 section 8 and its mass properties table; NASA TN D-6725 | L/D 0.300 in hand (S3) |
+| DM.9 to DM.12 | The record's σ on the ascent's speeds: trajectory minus platform velocity | S1 Figure 10-1 | out; the spread of two estimates used at insertion and TLI (Tables 10-5, 10-6) |
+| DM.24 | The σ of Adamo's 2012 reconstruction of the S-IVB (Horizons -399110) | D. R. Adamo's report to NASA (to identify) | the state in hand, its σ out |
+| DM.25, DM.31 | The SPS thrust and flow on each burn | S2 section 8.8 | out |
+| DM.28 | The lunar altitudes' reference radius (the landing site's, near 1 735.5 km); S2 Table 7-V's row for descent orbit insertion, whose 64.3 × 55.6 nmi disagrees with S3's 58.5 × 7.8 | S2 sections 5.1 and 7.7, the page images | S3's narrative used |
+| — | The F-1's sea-level and vacuum thrust and nozzle exit area; the J-2's exit area | Rocketdyne F-1 and J-2 engine data (to identify) | out |
+| — | UT1 − UTC for 16 to 24 July 1969 | IERS EOP C04 series | out |
+| — | The reference ellipsoid of the Apollo records (Fischer 1960) and its constants | S1 and S2's trajectory definitions | out |
+| — | The Moon's J₂, C₂₂ and their σ; the Earth's J₃ | F. G. Lemoine et al., *Geophys. Res. Lett.* 41, 3382 (2014); IERS 2010 or EGM2008 | out |
+| — | The US Standard Atmosphere 1976's layer constants, Table 4 | NOAA-S/T 76-1562 (1976) | the constants in the plan from the standard's definitions; the page to cite |
+| — | The Saturn V's iterative guidance mode and its cycle time; the Apollo entry guidance | Chandler and Smith, *J. Spacecraft Rockets* 4, 898 (1967); Graves and Harpold, NASA TN D-6725 (1972) | out |
+
 ## Tier 8, contact and friction history (`simulation/presets/tier8_history.py`)
 
 Traced on 2026-10-09. Still to read:
@@ -520,3 +544,14 @@ Traced on 2026-10-09. Still to read:
   slopes of Fig. 4b (0.28 ± 0.01, 0.26 ± 0.01).
 - Coulomb's woods after long repose (Théorie des machines simples, 1785; pine on pine 0.56, oak on pine 0.66, elm on
   elm 0.46, oak on oak 0.43, as Pitenis and others cite them): for COULOMBS_REPOSE.
+
+## Tier 9, air drag as the square of the speed (`simulation/datasets/st_pauls.py`, `simulation/presets/tier9_drag.py`)
+
+| Figure | Source to read | State |
+|---|---|---|
+| The fractions of Desaguliers's bladders' weights, 137½, 97½ and 99⅛ grains, and the third bladder's 18″ in the table against 18⅞″ in the text | the page image of Motte (1729) vol. II or the 3rd Latin edition (1726), Book II, Scholium to Prop. 40 | in the datasets as read from three OCR scans; the glyphs unclear |
+| The scatter of measured C_d of smooth spheres between Re = 10⁴ and 2 × 10⁵ (about 0.4 to 0.5 across experiments, from memory) | E. Achenbach, *J. Fluid Mech.* 54, 565 (1972); H. Schlichting, *Boundary-Layer Theory*, the sphere's curve | out: the explainers use Morrison's correlation and say its scatter is unstated |
+| The viscosity of air near 20 °C, 18.2 μPa s | CRC Handbook, "Viscosity of gases" | in the presets as a chosen figure; it sets the Reynolds number alone |
+| Lead's density, 11340 kg/m³ near 20 °C | CRC Handbook, "Density of metals" | chosen, for the leaden globe's unrecorded size |
+| The standard atmosphere's density at 4000 m, about 0.82 kg/m³ | U.S. Standard Atmosphere (1976), Table I | in the skydiver's explainer, from memory |
+| Tipler (1987) p. 105, Ardley (1994) p. 57 and the Exploratorium on a skydiver's terminal speed | the books themselves | read through the Physics Factbook's quotations |
