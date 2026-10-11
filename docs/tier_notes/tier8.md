@@ -551,6 +551,11 @@ to first order, so the arc enters L and the legs enter the row. The row, one per
 
 An ideal wheel (I = 0) keeps this one row with K = 1/m_1 + 1/m_2 (plus the bodies' turns about their own centres).
 
+The model fixes its tangent points at the ends of the wheel's level diameter. The legs' directions are then exact while
+each leg hangs vertical; a leg at another angle, as Amontons's level leg is, turns at a fixed point, a frictionless peg,
+whose touching point differs from the true tangent point (A8.26). The derivation above shows that a moving tangent point
+would give the same gradient, so the fixed points change the string's geometry and not the form of the row.
+
 ### A massive wheel: two rows, one per leg (A8.27)
 
 The wheel is a disc, moment I about its centre, turning about the axle with angular velocity ω, counterclockwise
@@ -563,7 +568,8 @@ length changes by n_1 · (v_1 − v_t1); likewise the right leg's rate is n_2 ·
 each with its own tension. Their wheel parts carry R with opposite signs, so K_12 = −R²/I through the shared wheel, and
 the two rows solve as one block by Cramer's rule (`joints.block_inverse`). A single row with one tension would give the
 wheel no torque: the wheel would fall with the bodies as if massless. The wheel's translation is pinned (a revolute joint at the
-axle), so its K has no linear term; its turn enters as R²/I.
+axle), so its K has no linear term; its turn enters as R²/I. The rows do not push the wheel's centre, so the axle's
+joint reads the wheel's weight alone; a real axle bears the legs' pulls T_1 + T_2 as well (A8.27).
 
 ### Newton's second law and τ = Iα, for Atwood's machine
 
@@ -592,8 +598,9 @@ M/2 for a disc, which here is not zero: the falling bodies accelerate less than 
 
 ### Amontons's block and hanger
 
-A block of mass m on a table, pulled by a string over the wheel from its right face horizontally to the wheel's leftmost
-tangent point, and by a hanger of mass W below the wheel's rightmost point. Its friction is μ_s = μ_k = μ, Amontons's third.
+Amontons loaded his blocks and measured the pull with springs (D8.1); the hanger over a wheel is the later classroom form
+of his law. A block of mass m on a table, pulled by a string over the wheel from its right face horizontally to the
+wheel's leftmost point, and by a hanger of mass W below the wheel's rightmost point. Its friction is μ_s = μ_k = μ, Amontons's third.
 At rest the block holds while W g ≤ μ m g, so the threshold is W_th = μ m, whatever the contact's area, since the engine's
 law takes friction as μ times the normal force (A8.1). Sliding, the block and hanger share one tension T, with
 (m + W) a = W g − μ m g, so a = g (W − μ m) / (m + W).
@@ -608,14 +615,16 @@ Figures are illustrative where marked; Atwood's own apparatus is not yet traced.
 | same, 2 s | fall 0.146157 ± 0.013 m/s, spin 2.92314 rad/s | 0.146157 m/s | agree |
 | same, 1 s | spin 1.46157 rad/s: R ω = 0.0730785 m/s | the fall | no slip |
 | ideal wheel, 0.5 s (pulley test) | fall within the test's range of a t | g (m_1 − m_2)/(m_1 + m_2) t = 0.048615 m/s | agree |
-| AMONTONS_STRING_AND_WEIGHT, W = 0.34 kg, 1 s | 0.0488576 ± 0.0038 m/s | a = 0.048857 m/s² | agree |
+| AMONTONS_STRING_AND_WEIGHT, W = 0.34 kg, 1 s | 0.0488576 ± 0.000021 m/s | a t = 0.0488571 m/s | agree |
 | same, W = 0.332 kg, 0.5 s, widths 0.2 and 0.05 m | speed below 10⁻³ m/s | W_th = 1/3 kg | holds |
 | same, W = 0.335 kg, 0.5 s, widths 0.2 and 0.05 m | 0.0061303 m/s | 0.0061300 m/s | agree |
 
 Illustrative figures of ATWOODS_MACHINE: masses 0.51 kg and 0.50 kg; a brass wheel of 5 cm radius and 1 cm thickness, M =
 8500 kg/m³ × π R² × 0.01 m = 0.66759 kg, I / R² = M / 2 = 0.33380 kg; g = 9.82022 m/s² (A5.27). The constraint's
-length: over the 2 s run the string's length range is ±0.044 m, a width of 0.088 m, and contains L = 2 m; the
-solver's nominal length error is below 10⁻⁴ m. The range carries the bodies' position ranges through the legs; the
+length: at every step of the 2 s run the string's length range contains L = 2 m, and at 2 s it is ±0.033 m, a width of
+0.065 m; the projection holds the nominal length to 4.4 × 10⁻¹⁶ m. At 1 ms the forces the run reports are the closed
+form's: T_1 = 4.97105 N on the heavy weight and T_2 = 4.94665 N on the light one, upward, and the wheel's torque
+R (T_1 − T_2) = 0.00121966 N m against I a / R = 0.0012197 N m. The range carries the bodies' position ranges through the legs; the
 directions' ranges come from `direction_range` per leg (A8.8), so a tighter length range needs tighter positions.
 
 ### Sources and their status

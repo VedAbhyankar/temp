@@ -1,6 +1,6 @@
 ### The question
 
-In December 1699 Guillaume Amontons pulled a block along a table with a string over a wheel and a hanging weight, and found that the weight that just starts the block is about a third of the block's load, whatever the area of contact. What weight starts a 1 kg block on greased iron?
+In December 1699 Guillaume Amontons read to the Académie Royale des Sciences that the force that just starts a greased block is about a third of its load, whatever the area of contact. He loaded his blocks and measured the pull with springs. The scene sets his law in the later classroom form, a block on a table pulled by a string over a wheel to a hanging weight. What weight starts a 1 kg block on greased iron?
 
 ### The calculator's answer
 
@@ -14,7 +14,7 @@ The string's first leg leaves the block horizontally, and the model takes its di
 
 ### Look
 
-At t = 1 s, with W = 0.34 kg, the block moves at 0.0488576 ± 0.0038 m/s toward the wheel, the Hanger falls at the same speed; at 0.5 s the block's speed is 0.0244288 m/s and its slide 0.0061 m. The calculator's a = 0.048857 m/s² gives 0.0488571 m/s after 1 s, the run's figure to its printed digits.
+At t = 1 s, with W = 0.34 kg, the block moves at 0.0488576 ± 0.000021 m/s toward the wheel, the Hanger falls at the same speed; at 0.5 s the block's speed is 0.0244288 m/s and its slide 0.0061 m. The calculator's a = 0.048857 m/s² gives 0.0488571 m/s after 1 s, the run's figure to its printed digits.
 
 At t = 0.5 s, with W = 0.332 kg, the block holds: its speed stays below 10⁻³ m/s over 0.5 s. At t = 0.5 s, with W = 0.335 kg, a = 0.012259 m/s², and after 0.5 s the block moves at 0.0061303 m/s against the calculator's 0.0061300 m/s.
 

@@ -50,13 +50,12 @@ def test_atwood_with_massive_wheel_falls_at_the_closed_form_and_holds_its_string
     heavy, light, wheel = by_name["Heavy weight"], by_name["Light weight"], by_name["String wheel"]
     for _ in range(2000):  # 2 s at 1 ms
         scene.step()
-        _, rates = _leg_rates(heavy, light, wheel)
+        legs, rates = _leg_rates(heavy, light, wheel)
         for rate in rates:  # the rate's range contains 0 at every step
             assert rate.lower <= 0.0 <= rate.upper, (scene.time, rate)
-    legs, _ = _leg_rates(heavy, light, wheel)
-    total = length(legs[0]) + length(legs[1])  # the string's length, over the ranges
-    assert total.lower <= 2.0 <= total.upper, total  # L_0 = 1 m + 1 m
-    assert abs(total.value - 2.0) < 1e-4  # the solve holds the length nominally too
+        total = length(legs[0]) + length(legs[1])  # the string's length, over the ranges
+        assert total.lower <= 2.0 <= total.upper, (scene.time, total)  # L_0 = 1 m + 1 m (A8.26)
+        assert abs(total.value - 2.0) < 1e-12, (scene.time, total)  # projection holds it nominally
     fall = heavy.v[1]  # the heavy weight's downward velocity at 2 s
     assert fall.lower <= -2.0 * A_MASSIVE <= fall.upper, fall
 

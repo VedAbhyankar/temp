@@ -1,10 +1,12 @@
-"""Tier 8's history of contact and friction: Euler's slowly tilted plane and Leonardo's quarter.
+"""Tier 8's history of contact and friction: Euler's slowly tilted plane, Leonardo's quarter,
+Amontons's block and hanger, and Atwood's machine.
 
 Each scene is built from the Scene's public calls, and each historical figure comes from
-simulation/datasets/friction.py with its source. A string over a pulley to a hanging weight
-is not yet a joint of the engine, so a hanger's pull enters as a named force equal to its
-weight, m_w |g| at the block's place: the tension of a string whose hanger is at rest, exact
-while the block holds, and the sliding block's tension overstated by m_w a. A plane tilted
+simulation/datasets/friction.py with its source. A string over a pulley is a joint of the engine
+(scene.add_pulley, A8.26 to A8.29): Amontons's hanger and Atwood's weights hang on one. Leonardo's
+blocks keep their earlier form, a hanger's pull entered as a named force equal to its weight,
+m_w |g| at the block's place: the tension of a string whose hanger is at rest, exact while the
+block holds, and the sliding block's tension overstated by m_w a. A plane tilted
 slowly is not yet a turning body, so the block starts at rest on a plane already at the angle
 past slip that a slow tilt reaches first. Derivations: docs/tier_notes/tier8.md, "Euler's
 slowly tilted plane" and "Leonardo's quarter".
@@ -139,7 +141,7 @@ ATWOOD_WHEEL = BRASS * decimal("3.14159265", DIMENSIONLESS) * ATWOOD_R * ATWOOD_
 
 def atwoods_machine(scene):
     """Atwood's machine, illustrative figures, a massive wheel (A8.27): a 0.51 kg weight and a
-    0.50 kg weight on a string over a 5 cm brass wheel of 1 cm thickness, its mass 0.0668 kg, its
+    0.50 kg weight on a string over a 5 cm brass wheel of 1 cm thickness, its mass 0.668 kg, its
     moment of inertia M R^2 / 2 (a disc). Their legs hang straight below the tangent points at
     x = -R and +R, so the weights fall without swinging. Each weight is a rigid disc whose
     centre sits on the string's leg."""
@@ -233,8 +235,8 @@ TIER8_HISTORY_PRESETS = [
     Preset(
         "AMONTONS_STRING_AND_WEIGHT",
         "Amontons's block and hanger, his third",
-        "Amontons, 1699: a 1 kg block on a table, pulled by a string over a wheel by a hanging "
-        "weight. Greased iron, his one third: the hanger of 0.33333 kg starts the block, whatever "
+        "Amontons's law of 1699 (he pulled with springs) in the classroom form: a 1 kg block on "
+        "a table, pulled by a string over a wheel by a hanging weight. Greased iron, his one third: the hanger of 0.33333 kg starts the block, whatever "
         "the contact's width; 0.34 kg slides it at 0.0489 m/s² under the sliding pair's third.",
         amontons_string_and_weight,
         focus="Block",
@@ -247,7 +249,7 @@ TIER8_HISTORY_PRESETS = [
         "ATWOODS_MACHINE",
         "Atwood's machine, illustrative figures",
         "Atwood, 1784: a 0.51 kg weight and a 0.50 kg weight on a string over a 5 cm brass wheel "
-        "(0.0668 kg). Illustrative figures, not Atwood's, which are not yet traced: the run's "
+        "(0.668 kg). Illustrative figures, not Atwood's, which are not yet traced: the run's "
         "acceleration 0.0731 m/s² against a = g (m_1 - m_2) / (m_1 + m_2 + I/R²).",
         atwoods_machine,
         focus="Heavy weight",
