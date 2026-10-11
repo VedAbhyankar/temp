@@ -188,7 +188,7 @@ def test_a_trip_with_scheduled_changes_runs_from_the_inspector(window):
     car = window.add_object("Car")
     type_into(window.inspector.fields["a"], "2")
     editor = window.inspector.schedule_editor
-    for when, becomes in (("10", "0"), ("30", "-4")):
+    for when, becomes in (("10", "-2"), ("30", "-4")):  # each adds to the car's acceleration
         editor.when.setText(when)
         editor.becomes.setText(becomes)
         editor.add_change.click()

@@ -5,7 +5,7 @@ Each shows what the simulation reads out and passes every edit to the window, wh
 Scene's own call. A named force is typed by its components or as a length and its angles, on
 the body alone or as an equal and opposite pair with another body with a mass (A2.15), now or
 at a moment to come (A2.12). A rigid body's angle, spin and named torques are typed (Tier 6).
-A scheduled change sets an acceleration (a body without a mass) or a named force at a moment.
+A scheduled change adds to an acceleration (a body without a mass), or sets a named force, at a moment.
 """
 
 from PySide6.QtWidgets import (
@@ -282,7 +282,8 @@ class TurningEditor(QWidget):
 
 
 def change_text(change):
-    """What a scheduled change sets: an acceleration, or a named force (or its end)."""
+    """What a scheduled change does: an addition to a body's acceleration, with its end and the
+    total from its moment; or a named force (or its end)."""
     if change.get("kind") == "force":
         force = change["force"]
         return (
@@ -290,7 +291,9 @@ def change_text(change):
             if force is None
             else f"{change['name']} = {figure_text(force)}"
         )
-    return figure_text(change["acceleration"])
+    ends = "" if change.get("until") is None else f" until {figure_text(change['until'])}"
+    total = figure_text(change["total"])
+    return f"adds {figure_text(change['acceleration'])}{ends}; total {total}"
 
 
 class ScheduleEditor(QWidget):
@@ -301,20 +304,25 @@ class ScheduleEditor(QWidget):
         super().__init__()
         self.sandbox = sandbox
         self.axes = 1
-        self.schedule = table(["at t", "acceleration becomes"])
+        self.schedule = table(["at t", "acceleration added"])
         self.when = field("time")
+        self.until = field("optional")
         self.becomes = field("acceleration")
         self._becomes_row = with_unit(self.becomes, "acceleration")
         self.becomes_vector, self.third_axis, self.becomes_components = components_row(
             "a", "acceleration"
         )
-        self.add_change = QPushButton("Schedule")
+        self.add_change = QPushButton("Add change")
         self.remove_change = QPushButton("Remove change")
         self.adding = QWidget()
         adding = QHBoxLayout(self.adding)
         adding.setContentsMargins(0, 0, 0, 0)
-        adding.addWidget(with_unit(self.when, "time"))
+        adding.addWidget(QLabel("adds"))
         adding.addWidget(self._becomes_row)
+        adding.addWidget(QLabel("from t ="))
+        adding.addWidget(with_unit(self.when, "time"))
+        adding.addWidget(QLabel("until t ="))
+        adding.addWidget(with_unit(self.until, "time"))
         adding.addWidget(self.add_change)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
@@ -337,7 +345,7 @@ class ScheduleEditor(QWidget):
         for widget in self.third_axis:
             widget.setVisible(axes == 3)
         changed = "force" if massive else "acceleration"
-        set_headings(self.schedule, ["at t", f"{changed} becomes"])
+        set_headings(self.schedule, ["at t", f"{changed} added"])
 
     def refresh(self, schedule_rows):
         self._changes = [row["change"] for row in schedule_rows]
@@ -353,7 +361,7 @@ class ScheduleEditor(QWidget):
             becomes = self.becomes.text()
         else:
             becomes = [line.text() for line in self.becomes_components[: self.axes]]
-        self.sandbox.schedule(self.sandbox.selected, self.when.text(), becomes)
+        self.sandbox.schedule(self.sandbox.selected, self.when.text(), becomes, self.until.text())
 
     def _unschedule(self):
         row = self.schedule.currentRow()
