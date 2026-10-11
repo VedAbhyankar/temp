@@ -402,8 +402,8 @@ def test_a_joule_per_kelvin_times_300_kelvins_is_300_joules():
 
 
 def test_a_coulomb_passing_in_a_second_is_a_current_of_one_ampere():
-    # Re-opened at Tier 11a: the units algebra gains its fourth base dimension, current. A
-    # coulomb is an A s; a volt is a W/A, kg m^2/(s^3 A); a tesla a kg/(s^2 A).
+    # Re-opened at Tier 11: the units algebra gains current, in amperes (A0.41). A coulomb is
+    # an A s; a volt is a W/A, kg m^2/(s^3 A); a tesla a kg/(s^2 A).
     ampere = Dimension(current=1)
     coulomb = ampere * SECOND
     volt = Dimension(mass=1, length=2, time=-3, current=-1)
@@ -415,4 +415,5 @@ def test_a_coulomb_passing_in_a_second_is_a_current_of_one_ampere():
         decimal("1", coulomb) + decimal("1", SECOND)  # a charge and a time cannot be added
     assert (ampere * ampere).root() == ampere and str(DIMENSIONLESS / ampere) == "1/A"
     assert pickle.loads(pickle.dumps(volt)) == volt and copy.deepcopy(volt) is volt
-    assert Dimension(mass=1) != Dimension(current=1)
+    assert Dimension(mass=1) != Dimension(current=1) != Dimension(temperature=1)
+    assert "current=1" in repr(ampere)
