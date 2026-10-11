@@ -575,10 +575,13 @@ class SceneCalls:
 
         return self._attempt("A surface", put)
 
-    def set_friction(self, first, second, static, kinetic, static_from="", kinetic_from=""):
+    def set_friction(self, first, second, static, kinetic, static_from="", kinetic_from="",
+                     rest_law=False):  # fmt: skip
         """A pair of surfaces' coefficients of static and kinetic friction, each typed (chosen)
         or the label of a dataset's row (measured, with its source); both blank take the pair's
-        row away. Chosen before a run (A8.3, A8.16)."""
+        row away. rest_law: the static coefficient grows with the time at rest, Coulomb's oak
+        fit (A8.24): the typed kinetic is mu_0, the typed static is mu_inf, tau is 0.943 s.
+        Chosen before a run (A8.3, A8.16)."""
 
         def coefficient(text, label):
             if label:
@@ -591,7 +594,14 @@ class SceneCalls:
             mu_s, mu_k = coefficient(static, static_from), coefficient(kinetic, kinetic_from)
             if (mu_s is None) != (mu_k is None):
                 raise ValueError("a row has both coefficients, static and kinetic, or neither")
-            self.scene.set_friction(first.strip(), second.strip(), mu_s, mu_k)
+            repose = None
+            if rest_law:
+                if mu_s is None:
+                    raise ValueError("the rest law needs both coefficients typed (A8.24)")
+                if static_from or kinetic_from:
+                    raise ValueError("the rest law takes typed coefficients only")
+                repose = inputs.coulomb_oak_rest_law(mu_k, mu_s)  # A8.24
+            self.scene.set_friction(first.strip(), second.strip(), mu_s, mu_k, repose=repose)
 
         return self._attempt("Friction", put)
 

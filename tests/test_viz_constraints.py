@@ -52,6 +52,7 @@ def section(window, app):
         line.clear()  # what an earlier test typed into the shared window
     for combo in (section.static_data, section.kinetic_data):
         combo.setCurrentIndex(0)
+    section.rest_law.setChecked(False)  # what an earlier test ticked
     for combo in (section.first_surface, section.second_surface, section.surface):
         combo.setCurrentText("")
     window.refresh()
@@ -301,3 +302,31 @@ def test_the_controls_wait_for_a_reset_after_a_run_begins(section, window):
                    section.friction_button, section.choices["set_solver"]):  # fmt: skip
         assert not widget.isEnabled()
     assert section.add_button.isEnabled() and section.remove_button.isEnabled()  # at any moment
+
+
+def test_the_rest_law_is_set_with_both_typed_coefficients_and_shown(section, window):
+    """A8.24, the sandbox's control: the static coefficient grows with the time at rest; the
+    typed kinetic is mu_0, the typed static mu_inf, and the note says the law."""
+    from engine.tier8_constraints.friction import SaturatingRepose
+
+    section.first_surface.setCurrentText("oak")
+    section.second_surface.setCurrentText("oak")
+    section.static.setText("0.4647")
+    section.kinetic.setText("0.108")
+    section.rest_law.setChecked(True)
+    section.friction_button.click()
+    window.refresh()
+    pair = window.scene.friction_of("oak", "oak")
+    assert isinstance(pair.friction.repose, SaturatingRepose)
+    assert pair.friction.repose.mu0 == 0.108 and pair.friction.repose.mu_inf == 0.4647
+    assert "rests" in section.friction_note.text() and "τ 0.943" in section.friction_note.text()
+
+
+def test_the_rest_law_needs_both_coefficients_typed_and_changes_nothing_else(section, window):
+    section.first_surface.setCurrentText("oak")
+    section.second_surface.setCurrentText("oak")
+    section.static.setText("0.4647")
+    section.kinetic.clear()
+    section.rest_law.setChecked(True)
+    section.friction_button.click()
+    assert window.scene.friction_of("oak", "oak") is None  # refused: nothing set

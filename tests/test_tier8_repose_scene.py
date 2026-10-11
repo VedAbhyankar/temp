@@ -44,3 +44,25 @@ def test_the_saturating_law_reaches_the_pair_and_reads_mu_s_at_the_rest_time():
     expect = law.static_at(2.0)
     assert abs((at.lower + at.upper) / 2 - (expect.lower + expect.upper) / 2) < 1e-12
     assert at.lower / 2 + at.upper / 2 < 0.4647  # it has not reached mu_inf by 2 s
+
+
+def test_the_readings_show_the_rest_law_and_the_rest_time_of_a_resting_pair():
+    """A8.24, the sandbox's readout: a pair's law as its three numbers, and each touching pair's
+    seconds at rest (the block of the scene above, held for 0.2 s)."""
+    from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, decimal
+    from engine.tier8_constraints.friction import SaturatingRepose
+    from simulation import readings
+
+    scene = Scene()
+    tier8_presets._block_on_a_slope(scene, "5", "mild steel", STATIC, SLIDING, stop="0.2")
+    scene.set_friction(
+        "mild steel", "mild steel", decimal("0.4647", DIMENSIONLESS),
+        decimal("0.108", DIMENSIONLESS), repose=SaturatingRepose(0.108, 0.4647, 0.943),
+    )  # fmt: skip
+    scene.run()
+    found = readings.constraint_settings(scene)
+    law = found["friction"][0]["repose"]
+    assert law["form"] == "saturating" and law["tau"] == 0.943
+    [pair] = found["resting"]
+    assert pair["bodies"] == ["Block", "Slope"]
+    assert abs(pair["rest"] - 0.2) < 0.01  # seconds, to a step

@@ -229,6 +229,10 @@ class ConstraintsSection(Section):
         self.kinetic_data.activated.connect(
             lambda _: self._data_chosen(self.kinetic, self.kinetic_data)
         )
+        self.rest_law = QCheckBox("Static μ grows with the time at rest (Coulomb's oak, A8.24)")
+        self.rest_law.setToolTip(
+            "Typed kinetic μ is μ_0, typed static μ is μ_∞, the time scale 0.943 s; both typed"
+        )
         self.friction_button = QPushButton("Set")
         self.friction_button.setToolTip("Give this pair of surfaces these coefficients")
         self.friction_clear = QPushButton("Clear")
@@ -242,6 +246,7 @@ class ConstraintsSection(Section):
         )
         form.addRow("Static μ", _row(self.static, self.static_data))
         form.addRow("Kinetic μ", _row(self.kinetic, self.kinetic_data))
+        form.addRow("Rest", self.rest_law)
         form.addRow("", _row(self.friction_button, self.friction_clear))
         self.friction_note = caption()
         self.add(form)
@@ -302,6 +307,7 @@ class ConstraintsSection(Section):
             self.first_surface.currentText(), self.second_surface.currentText(),
             self.static.text(), self.kinetic.text(),
             self._label(self.static_data), self._label(self.kinetic_data),
+            rest_law=self.rest_law.isChecked(),
         )  # fmt: skip
 
     def _friction_cleared(self):
@@ -386,6 +392,19 @@ class ConstraintsSection(Section):
                 f"{first} on {second}: μ static {figure_text(row['static'], 4)} "
                 f"({row['static_origin']}), μ kinetic {figure_text(row['kinetic'], 4)} "
                 f"({row['kinetic_origin']})"
+            )
+        for row in found["friction"]:
+            law = row.get("repose")
+            if law and law["form"] == "saturating":
+                first, second = row["surfaces"]
+                rows.append(
+                    f"{first} on {second} rests: μ(t) = μ_∞ − (μ_∞ − μ_0) e^(−t/τ), μ_0 "
+                    f"{law['mu0']:.4g}, μ_∞ {law['mu_inf']:.4g}, τ {law['tau']:.4g} s"
+                )
+        for pair in found.get("resting", []):
+            first, second = pair["bodies"]
+            rows.append(
+                f"{first} and {second} have rested {pair['rest']:.4g} s (A8.24)"
             )
         self.friction_note.setText(
             "; ".join(rows) or "No pair has a row: every pair is frictionless (A8.16)."
