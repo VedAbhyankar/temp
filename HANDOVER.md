@@ -35,6 +35,7 @@ Every assumption is stated in a registry, enforced by code that cites its id, an
 | `docs/walkthrough/tierN.md` | Each tier walked through in the sandbox, moment by moment, quoting what the sandbox prints. |
 | `docs/book/` | The book: each tier's notes built into a chapter (`tools/build_book.py`), with numbered equations in MathML, figures drawn from the engine (`tools/book_figures/tierN.py`), applets on the port of the arithmetic (`docs/book/applets/tierN.js`) and a card for every preset. Start at `docs/book/index.html`; `docs/book/README.md` says how to write a chapter. |
 | `docs/guide/` | The guides: HTML pages built from the engine (`tools/build_guide.py`), one for dimensions and error ranges and one for each tier's hardest parts. Start at `docs/guide/index.html`. |
+| `docs/plans/README.md` | The index of the plans and the owner's notes (`owner_notes_2026-10-11.md` is the latest), each file with its state: live, record or archived. |
 | `docs/ASSUMPTIONS.md` | How assumptions are named (`A<tier>.<n>`, append-only), and the table of every one, written by `tools/assumptions_table.py`. |
 | `docs/STYLE.md` | The word style and voice, enforced by `tools/style.py scan`. |
 | `simulation/presets/tierN.py` | The presets, each built by the Scene's public calls alone; `explainers/<KEY>.md` is each one's explainer. |
@@ -149,7 +150,7 @@ tier.
 Status at 02:45 UTC, 2026-10-10 (session_01YRRJ5iJAMbo9JD1TUk77Rt; the owner moves to a fresh session on another
 account: every row below is free for that session to claim). Read first: `docs/plans/roadmap.md` (lanes, order,
 feasibility, estimates), the owner's notes (`owner_notes_2026-10-08.md` items 1 to 24, `owner_notes_2026-10-09.md`
-items 25 to 48), `.claude/skills/delegation/SKILL.md` (Opus and Haiku only; reviews on Opus; no agent runs the full
+items 25 to 48, `owner_notes_2026-10-11.md`), `.claude/skills/delegation/SKILL.md` (Opus and Haiku only; reviews on Opus; no agent runs the full
 suite: the owner runs it locally on the branch named to him).
 
 Merged into `main` by this session (2026-10-08 10:00 to 2026-10-10 02:45): vector norm; negative mass; B1 (Tier 0
@@ -197,7 +198,7 @@ work, committed or not, is pushed: a builder's branch is `wip/<name>` with its n
 `wip/saved/review-<name>-1008b`. A commit whose message says "work in progress saved" is unreviewed.
 
 The goal (the owner). Every tier through 13b built in code, rich, and the book complete to the owner's notes
-(`docs/plans/owner_notes_2026-10-07.md`, `owner_notes_2026-10-08.md`); then the post-13 line
+(`docs/plans/owner_notes_2026-10-07.md`, `owner_notes_2026-10-08.md`, `owner_notes_2026-10-11.md`); then the post-13 line
 (`docs/plans/archive/after_tier_13.md`); at the end the restructuring, the scene language and the platforms. The prompt for
 the next coordinating session is in `docs/plans/next_session.md`.
 
