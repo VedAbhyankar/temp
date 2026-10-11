@@ -63,21 +63,23 @@ class IndeterminateError(ArithmeticError):
 
 
 class Dimension:
-    """A product of powers of the base dimensions length, time and mass.
+    """A product of powers of the base dimensions length, time, mass and temperature.
 
-    It prints as its SI unit: m, s, kg, m/s, kg m/s^2, 1. Mass joined when Tier 2
-    opened, a re-opening of Tier 0. A value is held in the SI unit of its dimension
-    and in no other unit (A0.6)."""
+    It prints as its SI unit: m, s, kg, m/s, kg m/s^2, kg m^2/s^2 K, 1. Mass joined when
+    Tier 2 opened, and temperature, in kelvins, when Tier 12 did: each a re-opening of
+    Tier 0 (A0.42). A value is held in the SI unit of its dimension and in no other
+    unit (A0.6)."""
 
-    __slots__ = ("length", "time", "mass")
+    __slots__ = ("length", "time", "mass", "temperature")
 
-    def __init__(self, length=0, time=0, *, mass=0):
-        for exponent in (length, time, mass):
+    def __init__(self, length=0, time=0, *, mass=0, temperature=0):
+        for exponent in (length, time, mass, temperature):
             if isinstance(exponent, bool) or not isinstance(exponent, int):
                 raise TypeError(f"dimension exponents are whole numbers, not {exponent!r}")
         object.__setattr__(self, "length", length)
         object.__setattr__(self, "time", time)
         object.__setattr__(self, "mass", mass)
+        object.__setattr__(self, "temperature", temperature)  # A0.42: kelvins, a base dimension
 
     def __setattr__(self, name, value):
         raise AttributeError("a Dimension cannot be changed once made")
@@ -88,14 +90,16 @@ class Dimension:
     def __deepcopy__(self, memo):
         return self
 
+    def _exponents(self):
+        """(length, time, mass, temperature): the powers of the base dimensions, in order."""
+        return (self.length, self.time, self.mass, self.temperature)
+
     def __reduce__(self):
-        return _dimension, (self.length, self.time, self.mass)
+        return _dimension, self._exponents()
 
     def __mul__(self, other):
         if isinstance(other, Dimension):
-            return _dimension(
-                self.length + other.length, self.time + other.time, self.mass + other.mass
-            )
+            return _dimension(*(a + b for a, b in zip(self._exponents(), other._exponents())))
         return Quantity(other, self) if _is_number(other) else NotImplemented
 
     def __rmul__(self, other):
@@ -103,14 +107,12 @@ class Dimension:
 
     def __truediv__(self, other):
         if isinstance(other, Dimension):
-            return _dimension(
-                self.length - other.length, self.time - other.time, self.mass - other.mass
-            )
+            return _dimension(*(a - b for a, b in zip(self._exponents(), other._exponents())))
         return NotImplemented
 
     def __rtruediv__(self, other):
         return (
-            Quantity(other, _dimension(-self.length, -self.time, -self.mass))
+            Quantity(other, _dimension(*(-a for a in self._exponents())))
             if _is_number(other)
             else NotImplemented
         )
@@ -118,24 +120,24 @@ class Dimension:
     def __pow__(self, exponent):
         if isinstance(exponent, bool) or not isinstance(exponent, int):
             return NotImplemented
-        return _dimension(self.length * exponent, self.time * exponent, self.mass * exponent)
+        return _dimension(*(a * exponent for a in self._exponents()))
 
     def root(self):
         """The dimension whose square this is (DimensionError where none is)."""
-        if self.length % 2 or self.time % 2 or self.mass % 2:
+        if any(a % 2 for a in self._exponents()):
             raise DimensionError(f"{self} has no square root among dimensions")
-        return _dimension(self.length // 2, self.time // 2, self.mass // 2)
+        return _dimension(*(a // 2 for a in self._exponents()))
 
     def __eq__(self, other):
         if not isinstance(other, Dimension):
             return False
-        return self.length == other.length and self.time == other.time and self.mass == other.mass
+        return self._exponents() == other._exponents()
 
     def __hash__(self):
-        return hash((self.length, self.time, self.mass))
+        return hash(self._exponents())
 
     def __str__(self):
-        units = (("kg", self.mass), ("m", self.length), ("s", self.time))
+        units = (("kg", self.mass), ("m", self.length), ("s", self.time), ("K", self.temperature))
         above = [_power(symbol, exponent) for symbol, exponent in units]
         below = [_power(symbol, -exponent) for symbol, exponent in units]
         top = " ".join(p for p in above if p) or "1"
@@ -144,6 +146,7 @@ class Dimension:
 
     def __repr__(self):
         more = f", mass={self.mass}" if self.mass else ""
+        more += f", temperature={self.temperature}" if self.temperature else ""
         return f"Dimension(length={self.length}, time={self.time}{more})"
 
 
@@ -154,14 +157,14 @@ def _power(symbol, exponent):
     return symbol if exponent == 1 else f"{symbol}^{exponent}"
 
 
-_DIMENSIONS = {}  # (length, time, mass) -> the one Dimension a product or quotient gives
+_DIMENSIONS = {}  # (length, time, mass, temperature) -> the one Dimension a product gives
 
 
-def _dimension(length, time, mass=0):
+def _dimension(length, time, mass=0, temperature=0):
     """The one Dimension with these exponents, made once and shared by every product."""
-    key = (length, time, mass)
+    key = (length, time, mass, temperature)
     if key not in _DIMENSIONS:
-        _DIMENSIONS[key] = Dimension(length, time, mass=mass)
+        _DIMENSIONS[key] = Dimension(length, time, mass=mass, temperature=temperature)
     return _DIMENSIONS[key]
 
 

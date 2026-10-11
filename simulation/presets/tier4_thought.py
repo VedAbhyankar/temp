@@ -1,18 +1,22 @@
-"""Tier 4's thought experiments: what momentum allows, and what it forbids.
+"""Tier 4's thought experiments: what momentum allows, what it forbids, and why it is kept.
 
-Newton's cradle, laid flat: two balls in, two balls out, the one outcome that
-keeps both momentum and kinetic energy. A ping-pong ball riding on a basketball,
-both dropped onto a very heavy body, leaves at nearly three times their speed and
-climbs nearly nine times as high. An astronaut adrift 20 m from her station gets
-home only by throwing her wrench away. Baron Munchhausen, beneath his horse as
-both fall, heaves it up: the horse rises and the Baron is hurled down, and their
-centre of mass falls exactly as a stone does, since no force inside a system
-moves it.
-Each build function calls the Scene's public methods and nothing else, written
-out in full so its explainer can show the very same code.
+A ball falls to the Earth, and the Earth, a body of the scene, rises to meet it: their
+momentum is kept, as the symmetry of space promises, while the same fall in a pull fixed
+in space keeps none. Newton's cradle laid flat: two balls in, two balls out, the one
+outcome that keeps both momentum and kinetic energy. A ping-pong ball riding on a
+basketball, both dropped onto a very heavy body, leaves at nearly three times their
+speed. An astronaut adrift 20 m from her station gets home only by throwing her wrench
+away. Baron Munchhausen, beneath his horse as both fall, heaves it up: the horse rises,
+the Baron is hurled down, and their centre of mass falls exactly as a stone does. Newton's
+own pendulum collisions, his three worked cases, set beside the precision he states for
+them. Each build function calls the Scene's public methods and nothing else, written out
+in full so its explainer can show the very same code.
+
+Derivations: docs/tier_notes/tier4.md.
 """
 
 from engine.tier0_kinematics_scalar.quantity import (
+    DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
     SECOND,
@@ -20,10 +24,33 @@ from engine.tier0_kinematics_scalar.quantity import (
 )
 from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+from engine.tier6_rotation import shapes
+from engine.tier7_collision.impulse import impulse
+from simulation.datasets import find
 from simulation.presets.preset import Preset
 
 
-def newtons_cradle(scene):
+def the_earth_recoils(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.001", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_gravitation(True)
+    scene.add_body(
+        "Earth",
+        x=Vector2(0.0 * METRE, decimal("-6371008.8", METRE)),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("5.9722e24", KILOGRAM),
+    )
+    ball = scene.add_body(
+        "Ball",
+        x=Vector2(0.0 * METRE, decimal("10", METRE)),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("1", KILOGRAM),
+    )
+    scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))
+
+
+def cradle_two_in_two_out(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.0001", SECOND))
     scene.set_collisions("elastic")
@@ -49,7 +76,6 @@ def newtons_cradle(scene):
 def stacked_ball_drop(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_integrator("velocity verlet")
     scene.set_planet("earth")
     scene.set_collisions("elastic")
     at_rest = Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND)
@@ -136,14 +162,74 @@ def munchhausen(scene):
     scene.stop_at_time(decimal("0.6", SECOND))
 
 
+def newtons_pendulum_collisions(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.0002", SECOND))
+    scene.set_collisions("contact")
+    wool = decimal("5", DIMENSIONLESS) / decimal("9", DIMENSIONLESS)
+    for case, height, before_a, before_b, e in (
+        ("1", "1", "0.9", "0", wool),
+        ("2", "0", "1.2", "-0.6", wool),
+        ("3", "-1", "1.4", "0.5", decimal("1", DIMENSIONLESS)),
+    ):
+        a = scene.add_rigid_body(
+            f"A, case {case}",
+            x=Vector2(decimal("-0.3", METRE), decimal(height, METRE)),
+            v=Vector2(decimal(before_a, METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
+            mass=decimal("1", KILOGRAM),
+            shape=shapes.Disc(decimal("0.1", METRE)),
+        )
+        b = scene.add_rigid_body(
+            f"B, case {case}",
+            x=Vector2(decimal("0.3", METRE), decimal(height, METRE)),
+            v=Vector2(decimal(before_b, METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
+            mass=decimal("1", KILOGRAM),
+            shape=shapes.Disc(decimal("0.1", METRE)),
+        )
+        scene.set_pair_restitution(a.id, b.id, e)
+    scene.stop_at_time(decimal("0.6", SECOND))
+
+
+def kept_in_newtons_collisions(scene):
+    """The imbalance of each case's two changes of motion, (Δp_A + Δp_B) / p_A before, by
+    Tier 7's impulse on the scene's starting state, beside Newton's stated precision (A0.40).
+
+    The impulse j = (1 + e) max(-u, 0) / K changes A's momentum by -j and B's by +j, u the
+    closing speed and K = 1/m_A + 1/m_B (A2.18, A7.5). Exactly the two changes cancel; the
+    range is the rounding alone."""
+    bodies = scene.objects()
+    measurement = find("NEWTON_COLLISIONS")["momentum imbalance, pendulums"]
+    theory = "Newton: equal and opposite changes of motion (A2.18, A4.3)"
+    rows = []
+    for a, b in zip(bodies[0::2], bodies[1::2]):
+        va, vb = scene.reading(a.id).v[0], scene.reading(b.id).v[0]
+        k = 1.0 / a.mass + 1.0 / b.mass
+        j = impulse(vb - va, k, scene.pair_restitution(a.id, b.id))
+        imbalance = ((j * -1.0) + j) / (a.mass * va)
+        rows.append((theory, imbalance, measurement))
+    return rows
+
+
 TIER4_THOUGHT_PRESETS = [
     Preset(
-        "NEWTONS_CRADLE",
-        "Newton's cradle, laid flat",
-        "Two 0.1 kg balls at 1 m/s strike three at rest, a millimetre apart: two balls leave "
-        "at 1 m/s, the only outcome that keeps 0.2 kg m/s of momentum and 0.1 J of kinetic "
-        "energy at once.",
-        newtons_cradle,
+        "THE_EARTH_RECOILS",
+        "The Earth rises to meet a falling ball",
+        "A 1 kg ball falls 10 m to an Earth that is a body of the scene: in 1.43 s it gains "
+        "14 kg m/s downward and the Earth as much upward, at 2.3e-24 m/s; the pair keeps its "
+        "momentum, which the same fall in a pull fixed in space does not.",
+        the_earth_recoils,
+        focus="Ball",
+        view="plane",
+        strobe=decimal("0.25", SECOND),
+        tier=4,
+    ),
+    Preset(
+        "CRADLE_TWO_IN_TWO_OUT",
+        "Two balls in, two balls out",
+        "Newton's cradle laid flat: two 0.1 kg balls at 1 m/s strike three at rest, a "
+        "millimetre apart; two balls leave at 1 m/s, the only outcome that keeps 0.2 kg m/s of "
+        "momentum and 0.1 J of kinetic energy at once.",
+        cradle_two_in_two_out,
         focus="Ball 5",
         view="plane",
         tier=4,
@@ -151,9 +237,9 @@ TIER4_THOUGHT_PRESETS = [
     Preset(
         "STACKED_BALL_DROP",
         "A ping-pong ball on a basketball",
-        "A ping-pong ball riding on a basketball, both dropped 1 m onto a very heavy body: "
-        "the basketball's rebound meets the ping-pong ball head on and sends it up at three "
-        "times the speed, to nearly nine times the height.",
+        "A ping-pong ball riding on a basketball, both dropped 1 m onto a very heavy body in "
+        "the Earth's real pull: the basketball's rebound meets the ping-pong ball head on and "
+        "sends it up at nearly three times the speed, to nearly nine times the height.",
         stacked_ball_drop,
         focus="Ping-pong ball",
         view="plane",
@@ -173,12 +259,24 @@ TIER4_THOUGHT_PRESETS = [
     Preset(
         "MUNCHHAUSEN",
         "Baron Munchhausen heaves his horse up",
-        "Falling into a swamp, the Baron heaves his horse up with 6000 N: the horse rises, the "
+        "Falling, the Baron heaves his horse up with 6000 N for 0.2 s: the horse rises, the "
         "Baron is hurled down, and their centre of mass falls exactly as the stone beside them.",
         munchhausen,
         focus="Horse",
         view="plane",
         strobe=decimal("0.1", SECOND),
         tier=4,
+    ),
+    Preset(
+        "NEWTONS_PENDULUM_COLLISIONS",
+        "Newton's pendulum collisions",
+        "Newton's three worked cases from the Principia, equal balls meeting with 9 and 0, 12 "
+        "and -6, 14 and 5 parts of motion: they leave with 2 and 7, -2 and 8, 5 and 14, the "
+        "changes equal and opposite, as his pendulums showed without an error of 3 inches.",
+        newtons_pendulum_collisions,
+        focus="B, case 1",
+        view="plane",
+        tier=4,
+        evidence=kept_in_newtons_collisions,
     ),
 ]

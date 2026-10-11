@@ -66,6 +66,7 @@ def test_the_lesson_gives_each_law_its_reason_its_failure_and_its_domain_before_
 def test_the_lesson_says_the_third_law_is_made_by_construction_and_not_registered():
     told = lesson()
     assert "made by construction" in told and "not registered as a law" in told
+    assert "A2.18" in told and "Re-openings" in told  # registered since the re-opening
     for where in ("A2.15", "Tier 4's collisions", "Tier 5's gravitation", "Tier 7's contact"):
         assert where in told, where
 

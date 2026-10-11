@@ -10,9 +10,17 @@ half the measurements, 0.6745 standard deviations. Every verdict here is
 statistical, and is labelled so: no measurement proves a range.
 """
 
+import math
+
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import METRE, Dimension, decimal
+from engine.tier0_kinematics_scalar.quantity import (
+    DIMENSIONLESS,
+    METRE,
+    Dimension,
+    Quantity,
+    decimal,
+)
 from engine.tier5_gravitation.units import EARTH_GM, G
 from simulation import data, readings
 from simulation.datasets import DATASETS, find
@@ -54,7 +62,11 @@ def test_every_dataset_names_its_source_and_every_figure_its_uncertainty():
     for dataset in DATASETS:
         assert dataset.source.citation and dataset.title
         for measurement in dataset.measurements.values():
-            assert measurement.source.citation and measurement.sigma.lower > 0.0
+            assert measurement.source.citation
+            if measurement.basis == "upper limit":
+                assert measurement.value.lower > 0.0
+            elif measurement.basis != "unknown":  # a historical statement has no sigma
+                assert measurement.sigma.lower > 0.0
 
 
 def test_the_engines_constants_are_the_figures_their_sources_print():
@@ -78,3 +90,49 @@ def test_a_presets_evidence_reads_as_rows_with_statistical_verdicts():
     assert [row["verdict"] for row in rows] == ["agrees", "disagrees"]
     assert all(row["statistical"] and row["source"] for row in rows)
     assert readings.evidence(None, object()) == []
+
+
+def test_a_prediction_beside_an_upper_limit_is_allowed_or_excluded():
+    source = data.Source("J. C. Maxwell (ed.), The Electrical Researches of Henry Cavendish")
+    bound = data.upper_limit("|delta|, Maxwell", "4.63e-5", "", DIMENSIONLESS, source)
+    delta = decimal("0.02", DIMENSIONLESS)  # Cavendish's own bound, 1/50, taken as the law
+    assert data.compare("Cavendish's delta", delta, bound).verdict == "excluded"
+    assert data.compare("Coulomb's law", decimal("0", DIMENSIONLESS), bound).verdict == "allowed"
+
+    class Shown:
+        @staticmethod
+        def evidence(scene):
+            return [("Coulomb's law", decimal("0", DIMENSIONLESS), bound)]
+
+    rows = readings.evidence(None, Shown)
+    assert rows[0]["basis"] == "upper limit" and rows[0]["sigma"] is None
+    with pytest.raises(ValueError, match="above zero"):
+        data.upper_limit("no bound", "0", "", DIMENSIONLESS, source)
+
+
+def test_a_table_printed_without_uncertainties_takes_sigma_from_its_scatter_labelled():
+    # Coulomb's three trials of 1785: torsion against separation, beside the inverse square
+    # read with the chord between the balls and the arm, cos(t/2) / sin^2(t/2), scale fitted.
+    separations, torsions = (36.0, 18.0, 8.5), ("36", "144", "575.5")
+    shape = [
+        math.cos(math.radians(t / 2)) / math.sin(math.radians(t / 2)) ** 2 for t in separations
+    ]
+    scale = math.exp(sum(math.log(float(t) / f) for t, f in zip(torsions, shape)) / 3)
+    model = [Quantity(scale * f, DIMENSIONLESS) for f in shape]
+    source = data.Source("C.-A. Coulomb, Premier memoire (1785)")
+    trials = data.scatter_estimated(["1", "2", "3"], torsions, DIMENSIONLESS,
+                                    "the inverse square", model, 1, source)  # fmt: skip
+    share = trials[2].sigma.value / trials[2].value.value
+    assert 0.0724 < share < 0.0725 and trials[0].basis == "scatter about the inverse square"
+    assert -1.16 < math.log(575.5 / model[2].value) / share < -1.14
+    with pytest.raises(ValueError, match="no scatter"):
+        data.scatter_estimated(["1"], ["36"], DIMENSIONLESS, "a law", model[:1], 1, source)
+
+
+def test_a_figure_printed_without_an_uncertainty_decides_nothing():
+    source = data.Source("a historical table")
+    figure = data.stated("a reading", "45", DIMENSIONLESS, source)
+    found = data.compare("a theory", decimal("44", DIMENSIONLESS), figure)
+    assert found.verdict == "undecided" and found.separation is None
+    with pytest.raises(ValueError, match="without an uncertainty"):
+        figure.range

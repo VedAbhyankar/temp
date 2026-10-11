@@ -32,6 +32,7 @@ SKIP = (
     "Physics Engine From Scratch — Tiered Build Specification.md",  # the spec, quoted as written
     "docs/guide/",  # built from the code and the registries, which are scanned at their source
     "tools/style.py",  # the rule itself, which names every phrase it bans
+    "docs/reference/",  # the owner's reference style guides, quoted verbatim
 )
 
 # A phrase the rule finds that stays: (the snippet as it stands, folded to one line; why).
