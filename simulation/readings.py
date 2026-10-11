@@ -32,6 +32,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     require,
 )
 from engine.tier0_kinematics_scalar.quantity import agrees as quantities_agree
+from engine.tier0_kinematics_scalar.quantity import rounded_up  # noqa: F401  (the sandbox writes ranges rounded up)
 from engine.tier1_vectors import closed_form as vector_calculator
 from engine.tier1_vectors.assumptions import ASSUMPTIONS as TIER1_ENGINE
 from engine.tier1_vectors.telemetry import TELEMETRY
@@ -61,6 +62,7 @@ from engine.tier12_thermodynamics.statistical_assumptions import (
 from engine.tier11c_fields_that_move.assumptions import ASSUMPTIONS as TIER11C_ENGINE
 from simulation import oscillator
 from simulation.gas_assumptions import TIER12_GAS_ASSUMPTIONS as TIER12_GAS_SIMULATION
+from simulation import handedness as frame_sense
 from simulation import phase_patch as patches
 from simulation import prescribed
 from simulation.assumptions import ASSUMPTIONS as TIER0_SIMULATION
@@ -361,6 +363,7 @@ def snapshot(scene):
         "stopped": scene.stopped,
         "objects": objects,
         "paths": prescribed.rows(scene, figure),  # A1.25: each prescribed path, split
+        "handedness": frame_sense.snapshot(scene, figure),  # A1.27: the axes and cross products
         "events": event_rows(scene),
     }
 
@@ -769,7 +772,12 @@ def schedule_rows(scene, object_id=None):
             force = None if change.force is None else figure(change.force)
             row |= {"kind": "force", "name": change.name, "force": force}
         else:
-            row |= {"kind": "acceleration", "acceleration": figure(change.acceleration)}
+            row |= {
+                "kind": "acceleration",
+                "acceleration": figure(change.acceleration),
+                "until": None if change.until is None else figure(change.until),
+                "total": figure(scene.acceleration_from_change(change)),  # A0.26: the sum
+            }
         rows.append(row)
     return rows
 
@@ -1194,8 +1202,10 @@ def system(scene):
         "momentum_kept": vectors_agree(momentum_now, momentum_start),
     }
     if scene.axes == 2:  # A5.13: the system's angular momentum about the origin, in a plane
-        spin_now = _angular_momentum(bodies, now_x, now_v, lambda o: o.particle.omega)
-        spin_start = _angular_momentum(bodies, start_x, start_v, lambda o: start_omega.get(o.id))
+        spin_now = _angular_momentum(scene, bodies, now_x, now_v, lambda o: o.particle.omega)
+        spin_start = _angular_momentum(
+            scene, bodies, start_x, start_v, lambda o: start_omega.get(o.id)
+        )
         found["angular_momentum"] = figure(spin_now)
         found["angular_momentum_start"] = figure(spin_start)
         found["angular_momentum_kept"] = quantities_agree(spin_now, spin_start)
@@ -1440,12 +1450,13 @@ def turning(scene, object_id):
     }
 
 
-def _angular_momentum(bodies, positions, velocities, spin_of):
+def _angular_momentum(scene, bodies, positions, velocities, spin_of):
     """The bodies' angular momentum about the origin in a plane: each one's
-    orbit, x cross m v, and a rigid body's spin, I omega, besides (A6.7)."""
+    orbit, x cross m v by the scene's cross product (A1.27), and a rigid body's spin,
+    I omega, besides (A6.7)."""
     total = None
     for obj, x, v in zip(bodies, positions, velocities):
-        part = x.cross(v * obj.mass)
+        part = scene.cross(x, v * obj.mass)  # A1.27: L flips in a left-handed world
         if obj.shape is not None:
             omega = spin_of(obj)
             if omega is not None:

@@ -302,17 +302,18 @@ class SceneCalls:
                 return obj.id
         return None
 
-    def schedule(self, object_id, when, acceleration):
-        """Schedule a change of acceleration: the text typed on a line, or a text per
-        component."""
+    def schedule(self, object_id, when, acceleration, until=""):
+        """Add to a body's acceleration from the moment `when`, until the moment `until` if one
+        is typed (A0.26): the acceleration typed on a line, or a text per component."""
 
         def change():
             moment = inputs.entered("time", when)
+            ends = inputs.entered("time", until) if until.strip() else None
             if isinstance(acceleration, str):
-                becomes = inputs.entered("acceleration", acceleration)
+                added = inputs.entered("acceleration", acceleration)
             else:
-                becomes = inputs.entered_vector("acceleration", acceleration)
-            return self.scene.schedule_acceleration(object_id, moment, becomes)
+                added = inputs.entered_vector("acceleration", acceleration)
+            return self.scene.schedule_acceleration(object_id, moment, added, until=ends)
 
         return self._attempt("Scheduling a change", change)
 

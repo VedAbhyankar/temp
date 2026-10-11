@@ -559,7 +559,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; curvilinear.intrinsic(rim.state(decimal("0.314", SECOND))).radius</span>
 <span class="out">Quantity(0.0021405255196763743, m, radius=2.171423835409175e-12)</span>
 <span class="in">&gt;&gt;&gt; curvilinear.intrinsic(rim.state(2.0 * PI / decimal("20", SECOND**-1)))</span>
-<span class="out err">IndeterminateError: the speed 1.64222e-14 ± 1.6e-14 m/s may be zero: T is undefined there (A1.21)</span>
+<span class="out err">IndeterminateError: the speed 1.64222e-14 ± 1.7e-14 m/s may be zero: T is undefined there (A1.21)</span>
 <span class="in">&gt;&gt;&gt; road = curvilinear.sine(centre, decimal("15", METRE_PER_SECOND), decimal("20", METRE), PI / decimal("100", METRE))</span>
 <span class="in">&gt;&gt;&gt; crossing = curvilinear.intrinsic(road.state(0.0 * SECOND))</span>
 <span class="in">&gt;&gt;&gt; crossing.curvature, crossing.radius</span>

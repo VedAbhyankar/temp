@@ -13,51 +13,6 @@ from engine.tier5_gravitation import fields
 from engine.tier7_collision import outline
 from simulation import interactions, universe
 
-# --- Tier 1: the number of axes of space (A1.14) --------------------------------------------
-
-
-def _most_axes(value):
-    found = int(value) if isinstance(value, str) else value
-    if isinstance(found, bool) or found not in (3, 4):
-        raise ValueError(f"space has at most 3 axes, or 4 in a bent universe, not {value!r}")
-    return found
-
-
-def _axes_rule(most):
-    if most == 3:
-        return "a scene has one axis, two or three"
-    return "a scene may have four axes, and gravitation there falls as 1 / r³ by Gauss's law"
-
-
-def _axes_admits(scene, most):
-    """A scene of more axes than the bend allows keeps the bend (A1.14)."""
-    if scene.axes > most:  # A1.14
-        raise ValueError(f"the scene has {scene.axes} axes; set fewer first (A1.14)")
-
-
-universe.register_bend(
-    "A1.14",
-    "The number of axes of space",
-    tier=1,
-    ours="a scene has one axis, two or three",
-    parameter="the most axes a scene may have",
-    kind="choice",
-    choices=("3", "4"),
-    ours_value=3,
-    allowed="3, or 4",
-    meaning="Space has a fourth axis, w, at right angles to x, y and z. A vector has four "
-    "parts and the same operations (Tier 1's Vector holds any number). Gauss's law spreads a "
-    "mass's pull over the sphere about it, of area 2π² r³ in four axes, so gravitation falls as "
-    "1 / r³; no bound orbit is stable, as Ehrenfest showed in 1917. A four-axis scene holds "
-    "bodies with a mass, their pushes and gravitation between them, and refuses a planet, "
-    "shapes, springs and charges; the sandbox's views, drawn in two axes or three, do not open "
-    "one yet.",
-    checked=_most_axes,
-    rule=_axes_rule,
-    admits=_axes_admits,
-)
-
-
 # --- Tier 1: the metric of space (A1.3, A5.14) ---------------------------------------------
 
 
@@ -171,6 +126,115 @@ universe.register_bend(
     withholds=_norm_withholds,
     admits=_norm_admits,
     changed=_norm_changed,
+)
+
+
+# --- Tier 1: the number of axes of space (A1.14) --------------------------------------------
+
+
+def _most_axes(value):
+    found = int(value) if isinstance(value, str) else value
+    if isinstance(found, bool) or found not in (3, 4):
+        raise ValueError(f"space has at most 3 axes, or 4 in a bent universe, not {value!r}")
+    return found
+
+
+def _axes_rule(most):
+    if most == 3:
+        return "a scene has one axis, two or three"
+    return "a scene may have four axes, and gravitation there falls as 1 / r³ by Gauss's law"
+
+
+def _axes_admits(scene, most):
+    """A scene of more axes than the bend allows keeps the bend (A1.14)."""
+    if scene.axes > most:  # A1.14
+        raise ValueError(f"the scene has {scene.axes} axes; set fewer first (A1.14)")
+
+
+universe.register_bend(
+    "A1.14",
+    "The number of axes of space",
+    tier=1,
+    ours="a scene has one axis, two or three",
+    parameter="the most axes a scene may have",
+    kind="choice",
+    choices=("3", "4"),
+    ours_value=3,
+    allowed="3, or 4",
+    meaning="Space has a fourth axis, w, at right angles to x, y and z. A vector has four "
+    "parts and the same operations (Tier 1's Vector holds any number). Gauss's law spreads a "
+    "mass's pull over the sphere about it, of area 2π² r³ in four axes, so gravitation falls as "
+    "1 / r³; no bound orbit is stable, as Ehrenfest showed in 1917. A four-axis scene holds "
+    "bodies with a mass, their pushes and gravitation between them, and refuses a planet, "
+    "shapes, springs and charges; the sandbox's views, drawn in two axes or three, do not open "
+    "one yet.",
+    checked=_most_axes,
+    rule=_axes_rule,
+    admits=_axes_admits,
+)
+
+
+# --- Tier 1: the handedness of frames (A1.27) ----------------------------------------------
+
+_HANDS = ("right", "left")
+
+
+def _hand(name):
+    if name not in _HANDS:
+        raise ValueError(f"a frame is right-handed or left-handed, not {name!r}")
+    return name
+
+
+def _hand_rule(name):
+    if name == "right":
+        return "coordinate frames are right-handed: x × y = z, a cross product by the right hand"
+    return "coordinate frames are left-handed: x × y = -z, and every cross product changes sign"
+
+
+def _hand_admits(scene, name):
+    """A left-handed world reverses the cross products the scene reads through Scene.cross. The
+    parts whose forces and torques take the right-handed product of the engine itself refuse it,
+    naming what they are (A1.27): charges (the Lorentz force), fields that move, magnetic sources
+    (B by Biot and Savart) and rigid or static bodies (their torques and contacts). The same parts
+    added after the bend are refused by Scene._hand_refuses."""
+    if name == "right":
+        return
+    # a read of the grids makes an empty FieldSpace: only fields that hold something refuse
+    fields = scene._em is not None and not scene._em.holds_nothing()
+    if scene.charges() or fields:  # A1.27: the Lorentz force and fields that move
+        raise ValueError("charges and fields that move take the right-handed cross product of "
+                         "the engine, which a left-handed world does not reach (A1.27)")
+    if scene._charges.magnetic:  # A1.27: B, an axial vector, is the engine's right-handed product
+        raise ValueError(f"the magnetic sources {', '.join(scene._charges.magnetic)} give B by the "
+                         "right-handed cross product of the engine, which a left-handed world "
+                         "does not reach (A1.27)")
+    held = [o.name for o in scene.objects() if o.shape is not None or o.static]
+    if held:  # A1.27: a rigid body's torques and contacts take the engine's product
+        raise ValueError(f"the rigid and static bodies {', '.join(held)} take the right-handed "
+                         "cross product of the engine, which a left-handed world does not reach "
+                         "(A1.27)")
+
+
+universe.register_bend(
+    "A1.27",
+    "The handedness of coordinate frames",
+    tier=1,
+    ours="coordinate frames are right-handed: x × y = z, a cross product by the right hand",
+    parameter="the handedness of the frames",
+    kind="choice",
+    choices=_HANDS,
+    ours_value="right",
+    allowed="right or left",
+    meaning="A cross product a × b is the vector at right angles to a and b, turning a toward b "
+    "by the right hand. In a left-handed frame it is the same vector reversed: the angular "
+    "velocity ω = r × v / r² of a wheel points down its axle, the triple product of the axes "
+    "is -1, and a helix that climbs counterclockwise is left-handed. Every product of two cross "
+    "products, a × (b × c), and every measured length and angle stays as it is. The scene reads "
+    "the bent product through Scene.cross; the forces of the engine's charges, magnets and rigid "
+    "bodies do not, so a scene holding them refuses the bend.",
+    checked=_hand,
+    rule=_hand_rule,
+    admits=_hand_admits,
 )
 
 

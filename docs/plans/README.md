@@ -13,6 +13,8 @@ record keeps what the owner said or a decision taken, and an archived file is su
 
 ## Live plans
 
+- `status.md`: the status and plans tier by tier, from Tier 0 to the planned future. Live.
+- `history_roadtree.md`: the road-tree of the history of physics, the plan (owner items 60 and 61). Live.
 - `roadmap.md`: the roadmap from 2026-10-09: lanes, order, feasibility, estimates and delegation. Live plan.
 - `decisions.md`: the decisions on the plans, numbered, and cited by the code, the tests and the explainers. Record.
 - `mission.md`: a mission end to end, Apollo 11 from the pad to the Pacific (owner's notes item 14). Live plan.

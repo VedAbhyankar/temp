@@ -29,6 +29,8 @@ from viz.constraints_panel import ConstraintsSection
 from viz.contact_overlay import ContactOverlay
 from viz.frame_panel import FramePanel
 from viz.gas_overlay import GasOverlay
+from viz.handedness_overlay import TIP as HANDEDNESS_TIP
+from viz.handedness_overlay import HandednessOverlay
 from viz.gas_panel import GasPanel
 from viz.grid_layers import GridLayersOverlay, GridLayersPage
 from viz import path_overlay
@@ -142,6 +144,11 @@ def install(window):
         ("plane", "solid"),
     )  # fmt: skip
     path_overlay.install(window)  # Tier 1, re-opening 9: prescribed paths, T, N, ρ
+    window.handedness_overlay = HandednessOverlay()
+    window.handedness_action = window.add_overlay(
+        window.handedness_overlay, "Frame: axes x, y, z and the cross products", HANDEDNESS_TIP,
+        ("plane", "solid"), shown=False,
+    )  # fmt: skip
 
 
 SAVED_TIP = (

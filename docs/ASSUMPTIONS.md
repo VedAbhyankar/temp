@@ -37,7 +37,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A0.23 | 0 | simulation | Bodies never act on one another | S0.2 |
 | A0.24 | 0 | simulation | Every run starts at t = 0 | S0.3 |
 | A0.25 | 0 | simulation | Edits at the start set the start | S0.4 |
-| A0.26 | 0 | simulation | Scheduled changes land on a step | S0.5 |
+| A0.26 | 0 | simulation | Scheduled changes add to the acceleration and land on a step | S0.5 |
 | A0.27 | 0 | simulation | Events are noticed at a step's end | S0.6 |
 | A0.28 | 0 | simulation | Every event has a proven window | S0.7 |
 | A0.29 | 0 | simulation | Every step is checked | S0.8 |
@@ -85,6 +85,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A1.24 | 1 | engine | Finite differences declare their truncation | - |
 | A1.25 | 1 | simulation | A prescribed path is read at the scene's clock | - |
 | A1.26 | 1 | simulation | A vector's length is Euclid's norm | - |
+| A1.27 | 1 | simulation | Coordinate frames are right-handed | - |
 | A2.1 | 2 | engine | Mass is conserved (spec A9) | A9 |
 | A2.2 | 2 | engine | Mass is inertia, a surely positive number of kilograms | T2.1 |
 | A2.3 | 2 | engine | The second law, F = ma | T2.2 |
