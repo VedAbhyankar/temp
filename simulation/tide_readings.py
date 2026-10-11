@@ -6,35 +6,37 @@ Derivation: docs/tier_notes/tier5.md, "The tides".
 """
 
 from engine.tier5_gravitation import tides
-from engine.tier5_gravitation.units import G, EARTH_RADIUS
+from engine.tier5_gravitation.units import EARTH_RADIUS
 
 PLANET = "Earth"
 SOURCES = ("Moon", "Sun")
 
 
 def _found(scene, name):
+    """(reading, G M) of the body `name` with a mass, or None: the G M it pulls by (A5.27)."""
     for obj in scene.objects():
         if obj.name == name and obj.mass is not None:
-            return scene.reading(obj.id)
+            return scene.reading(obj.id), scene.gm_of(obj.id)
     return None
 
 
 def tides_now(scene):
     """{"sources": [(name, distance, range)], "combined": range or None, "cosine": cos psi}
     for a scene holding an Earth and a Moon, a Sun or both; None for any other scene."""
-    earth = _found(scene, PLANET)
-    if earth is None:
+    found = _found(scene, PLANET)
+    if found is None:
         return None
+    earth, planet_gm = found  # A5.27: the measured G M where the body is given by it
     power = scene.rule("A5.3")  # A5.3: the tide of the universe the scene bends to
-    planet_gm = G * earth.mass
     rows, lines = [], []
     for name in SOURCES:
-        source = _found(scene, name)
-        if source is None:
+        pulling = _found(scene, name)
+        if pulling is None:
             continue
+        source, source_gm = pulling
         line = source.x - earth.x
         distance = line.magnitude()
-        height = tides.equilibrium_range(G * source.mass, distance, planet_gm, EARTH_RADIUS, power)
+        height = tides.equilibrium_range(source_gm, distance, planet_gm, EARTH_RADIUS, power)
         rows.append((name, distance, height))
         lines.append(line)
     if not rows:

@@ -143,8 +143,10 @@ def _pulls(scene):
             second = scene.get_object(second_id)
             there = second.particle.x.nominal()
             try:
-                on_first = field.pair_force(first.mass, here, second.mass, there, scene.metric)
-                on_second = field.pair_force(second.mass, there, first.mass, here, scene.metric)
+                on_first = field.pair_force(first.mass, here, second.mass, there, scene.metric,
+                                            second.gm)  # A5.27  # fmt: skip
+                on_second = field.pair_force(second.mass, there, first.mass, here, scene.metric,
+                                             first.gm)  # A5.27  # fmt: skip
             except IndeterminateError:  # A5.17
                 continue
             found.append(_pair("gravitation", (first_id, second_id), "gravitation", on_first,

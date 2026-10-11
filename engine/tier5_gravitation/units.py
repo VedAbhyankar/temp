@@ -14,7 +14,7 @@ G = Quantity(
     6.67430e-11, Dimension(length=3, time=-2, mass=-1), radius=SIGMAS * 0.00015e-11
 )  # A5.2
 
-_GM = Dimension(length=3, time=-2)
+GM_DIMENSION = _GM = Dimension(length=3, time=-2)  # a G M, in m^3/s^2 (A5.27)
 EARTH_GM = Quantity(3.986004418e14, _GM, radius=SIGMAS * 8e5)  # A5.2
 EARTH_RADIUS = Quantity(6371008.8, Dimension(length=1))
 MOON_GM = Quantity(4.9028001e12, _GM, radius=SIGMAS * 1e5)  # A5.2

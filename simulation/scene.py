@@ -88,7 +88,7 @@ from engine.tier4_momentum import momentum as momenta
 from engine.tier5_gravitation import gravity
 from engine.tier5_gravitation import fields as environment
 from engine.tier5_gravitation import integrators as stepping
-from engine.tier5_gravitation.units import PLANETS, SIDEREAL_RATES
+from engine.tier5_gravitation.units import G, GM_DIMENSION, PLANETS, SIDEREAL_RATES
 from engine.tier1_vectors.metric import EUCLIDEAN, METRICS
 from engine.tier6_rotation import closed_form as turning
 from engine.tier6_rotation.body import RigidBody
@@ -237,7 +237,7 @@ class SceneObject:
 
     __slots__ = (
         "id", "name", "color", "particle", "start", "phases", "mass", "forces", "start_forces",
-        "radius", "shape", "torques", "start_torques", "spins", "start_spin", "static",
+        "radius", "shape", "torques", "start_torques", "spins", "start_spin", "static", "gm",
     )  # fmt: skip
 
     def __init__(self, object_id, name, color, particle, start, phases, mass=None):
@@ -248,6 +248,7 @@ class SceneObject:
         self.shape = None  # a rigid body's shape (Tier 6), or None: no orientation
         self.torques, self.start_torques, self.spins, self.start_spin = {}, {}, [], None
         self.static = False  # a static body (Tier 7): its particle a StaticBody
+        self.gm = None  # the G M the body pulls by, where it is given by it (A5.27)
 
     def __repr__(self):
         return f"SceneObject({self.id!r}, {self.name!r})"
@@ -806,12 +807,20 @@ class Scene(
         logger.info("add_object: %s %r x=%s v=%s a=%s", object_id, name, x, v, a)
         return obj
 
-    def add_body(self, name, x, v, mass, color=None, radius=None):
+    def add_body(self, name, x, v, mass=None, color=None, radius=None, gm=None):
         """A new body with a mass (Tier 2): at position x, moving at v, moved by
         the forces set on it and by the scene's field. Only in two or three
-        axes (A2.17). A radius, a length, lets it collide (Tier 4, A4.8)."""
+        axes (A2.17). A radius, a length, lets it collide (Tier 4, A4.8).
+
+        Given by its mass, in kilograms, or by its G M, in m^3/s^2, the measured figure for a
+        planet or a star (A5.27): then it pulls by that G M, and its mass is G M / G, known only
+        as well as G, for its inertia alone."""
         if self._axes == 1:  # A2.17
             raise ValueError("a body with a mass needs a scene of two or three axes")
+        if (mass is None) == (gm is None):  # A5.27: one of the two, the other follows
+            raise ValueError("a body is given by its mass or by its G M, one of the two")
+        if gm is not None:  # A5.27: its pull is its G M; its inertia G M / G
+            mass = require(gm, GM_DIMENSION, "a body's G M") / G
         particle = MassiveParticle(x=x, v=v, mass=mass, signs=self.rule("A2.2"))  # A2.2
         self._checked(particle.x, METRE, "a position x")
         object_id = f"obj{self._next_id}"
@@ -821,6 +830,7 @@ class Scene(
             self._next_color += 1
         obj = SceneObject(object_id, name, color, particle, (x, v, None), [], particle.mass)
         obj.radius = None if radius is None else self._checked_radius(radius)
+        obj.gm = gm  # A5.27: the measured G M it pulls by, or None: G times its mass
         for name in self._fields:  # A5.15: a new body is registered to every field
             self._members[name].add(object_id)
         if self._relativity.on:  # A13.6: a body at any speed below c
@@ -1379,10 +1389,17 @@ class Scene(
             obj.particle = RigidBody(old.x, old.v, mass, obj.shape, old.orientation, old.omega)
             obj.spins = [self._spin(obj, *obj.start_spin, "start")]
         obj.mass = obj.particle.mass
+        obj.gm = None  # A5.27: a body given its mass pulls by G times it
         self._world = None
         self._restart(obj)
         self._refresh_watches(object_id, teleported=False)
         logger.info("set_mass: %s %s", object_id, mass)
+
+    def gm_of(self, object_id):
+        """A5.27: the G M the body pulls by: its own, measured, where it was given one, else
+        G times its mass."""
+        obj = self._massive(object_id)
+        return obj.gm if obj.gm is not None else G * obj.mass
 
     # --- integrators and gravitation (Tier 5) ----------------------------------------------
 
@@ -1690,7 +1707,7 @@ class Scene(
         out: it acts through each member's weight, in the calculator and the World alike.
         """
         index = {obj.id: i for i, obj in enumerate(bodies)}
-        made = environment.Environment(self.metric)
+        made = environment.Environment(self.metric, [o.gm for o in bodies])  # A5.27
         for name, found in self._fields.items():
             if not found.uniform:
                 members = {index[i] for i in self._members[name] if i in index}
@@ -1779,7 +1796,7 @@ class Scene(
         """
         bodies = self._massive_bodies()
         index = {obj.id: i for i, obj in enumerate(bodies)}
-        made = environment.Environment(self.metric)
+        made = environment.Environment(self.metric, [o.gm for o in bodies])  # A5.27
         for name, found in self._fields.items():
             members = {index[i] for i in self._members[name] if i in index}
             made.add(name, found, members, self._on[name])
@@ -2872,7 +2889,8 @@ class Scene(
             if other is not obj and self._acts_on("gravitation", other):
                 try:
                     found[other.id] = field.pair_force(
-                        obj.mass, here, other.mass, other.particle.x.nominal(), self.metric
+                        obj.mass, here, other.mass, other.particle.x.nominal(), self.metric,
+                        other.gm,  # A5.27: its own G M where given
                     )
                 except IndeterminateError:  # A5.17: no force where the law has no slope
                     continue
@@ -2892,7 +2910,8 @@ class Scene(
             if other is not obj and self._acts_on("gravitation", other):
                 try:
                     field.pair_force(
-                        obj.mass, here, other.mass, other.particle.x.nominal(), self.metric
+                        obj.mass, here, other.mass, other.particle.x.nominal(), self.metric,
+                        other.gm,  # A5.27
                     )
                 except IndeterminateError as reason:
                     found[other.id] = str(reason)

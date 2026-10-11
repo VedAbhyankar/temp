@@ -27,7 +27,7 @@ from engine.tier1_vectors.angles import PI, degrees, polar
 from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier5_gravitation import tides
-from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS, G, MOON_GM, SUN_GM
+from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS, MOON_GM, SUN_GM
 from simulation.datasets.tides import LATITUDES, TIDES
 from simulation.presets.preset import Preset
 from simulation.tide_readings import tides_now
@@ -52,7 +52,7 @@ def tidal_field_round_the_earth(scene):
     # The frame of the Earth's centre falls toward the Moon; there its fall, reversed, is a
     # uniform field on every body the Moon pulls.
     scene.set_gravity(-tides.pull(MOON_GM, moon_at, centre))
-    moon = scene.add_body("Moon", x=moon_at, v=_zero_velocity(), mass=MOON_GM / G)
+    moon = scene.add_body("Moon", x=moon_at, v=_zero_velocity(), gm=MOON_GM)
     scene.unregister("uniform field", moon.id)
     scene.add_body("Earth's centre", x=centre, v=_zero_velocity(), mass=decimal("1", KILOGRAM))
     for k in range(4):
@@ -77,15 +77,15 @@ def _sun_earth_moon(scene, moon_distance, step):
     centre_v = Vector2(still, tides.orbital_speed(SUN_GM + pair_gm, SUN_DISTANCE))
     apart = Vector2(-moon_distance, zero)  # the Moon from the Earth, toward the Sun
     apart_v = Vector2(still, -tides.orbital_speed(pair_gm, moon_distance))
-    scene.add_body("Sun", x=Vector2(zero, zero), v=_zero_velocity(), mass=SUN_GM / G)
+    scene.add_body("Sun", x=Vector2(zero, zero), v=_zero_velocity(), gm=SUN_GM)
     scene.add_body(
-        "Earth", x=centre - share * apart, v=centre_v - share * apart_v, mass=EARTH_GM / G
+        "Earth", x=centre - share * apart, v=centre_v - share * apart_v, gm=EARTH_GM
     )
     scene.add_body(
         "Moon",
         x=centre + (1.0 - share) * apart,
         v=centre_v + (1.0 - share) * apart_v,
-        mass=MOON_GM / G,
+        gm=MOON_GM,
     )
     scene.stop_at_time(SYNODIC_MONTH)
 

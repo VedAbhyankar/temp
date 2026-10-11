@@ -4,8 +4,9 @@
     python tools/precompute_tides.py SPRING_AND_NEAP_TIDES --step 3600 --out PATH
 
 A run past the two-minute budget ships as this record: the preset's key, its seed (the step,
-the integrator, the stop and the bodies' starting places and velocities, the run's whole
-input, since the scene draws no random numbers) and the readings every `every` steps.
+the integrator, the stop and the bodies' starting places, velocities, masses and G M, the
+run's whole input, since the scene draws no random numbers) and the readings every `every`
+steps.
 tests/test_tier5_tide_presets.py re-runs it, marked slow. --step overrides the preset's step,
 for the run at another step that measures the integrator's error. It reads
 simulation.tide_readings and computes no physics.
@@ -40,6 +41,7 @@ def seed(scene):
                 "x": [_figure(c) for c in reading.x],
                 "v": [_figure(c) for c in reading.v],
                 "mass": _figure(reading.mass),
+                "gm": None if obj.gm is None else _figure(obj.gm),  # A5.27: what it pulls by
             }
         )
     return {

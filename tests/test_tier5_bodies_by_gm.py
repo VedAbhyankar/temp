@@ -48,8 +48,8 @@ def test_the_range_on_a_day_of_the_earths_orbit_is_g_ms_and_the_steps_not_gs():
         _, earth = _sun_and_earth(scene, by_gm)
         for _ in range(24):
             scene.step()
-        ranges[by_gm] = scene.reading(earth.id).x[1].radius
-    # G's 67 parts per million, twice, on the day's fall of 2.2e8 m toward the Sun: about 3e4 m
-    assert ranges[False] > 1e4
-    # G M's 2.3 parts in 10^10 on the same fall, and Verlet's error at an hour's step
-    assert ranges[True] < 1e-3 * ranges[False]
+        ranges[by_gm] = scene.reading(earth.id).x[0].radius  # along the line to the Sun
+    # G's 67 parts per million, twice, on the day's fall of 2.2e7 m toward the Sun: 2986 m
+    assert ranges[False] > 2.9e3
+    # G M's 2.3 parts in 10^10 on the same fall, and Verlet's error at an hour's step: 0.95 m
+    assert ranges[True] < 1.0

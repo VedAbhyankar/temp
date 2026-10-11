@@ -54,6 +54,7 @@ class Field:
     reads = "gravitational"  # what a test body reads of it: its per-kilogram or per-coulomb kin
     uniform = False  # whether the force on a body is the same wherever it is
     external = False  # whether it acts from outside the bodies, so that momentum is not kept
+    sourced = False  # whether a member may pull by its own G M (A5.27): its methods take gms
 
     def __init__(self, formulation="potential"):
         """A field written as a law ("force") or as an energy ("potential")."""
@@ -278,11 +279,15 @@ class PlanetField(Field):
 class Gravitation(Field):
     """Every pair of members pulls each other, r and the direction by the metric (A5.3, A5.12).
 
-    force formulation:      F = G m1 m2 / r^2 along the unit direction
-    potential formulation:  F = -grad (-G m1 m2 / r)
+    force formulation:      F = m1 mu2 / r^2 along the unit direction
+    potential formulation:  F = -grad (-m1 mu2 / r)
+
+    mu2 is the pulling body's G M: its own, measured, where it is given one, else G m2 (A5.27).
+    gms: each member's G M in the members' order, None for a body given by its mass alone.
     """
 
     kind = "gravitation"
+    sourced = True  # a member may be given by its G M (A5.27)
 
     def __init__(self, formulation="potential", power=INVERSE_SQUARE):
         """power: n in a pull G m1 m2 / r^n, 2 in our universe; 3 or 4 in a bent one (A5.3)."""
@@ -305,6 +310,14 @@ class Gravitation(Field):
             return energy
         return self._beyond(energy, r) * (1.0 / (self.power - 1))
 
+    def _pulled(self, m1, m2, gm2):
+        """m1 mu2: G m1 m2 for a body given by its mass, m1 times its G M where given (A5.27)."""
+        return self.G * m1 * m2 if gm2 is None else m1 * gm2  # A5.27: a measured G M acts
+
+    def _strength(self, m, gm):
+        """mu = G M per kilogram pulled: the body's G M where given, else G m (A5.27)."""
+        return self.G * m if gm is None else gm  # A5.27: a measured G M acts
+
     def parameters(self):
         """G (A5.23)."""
         return [self.G]
@@ -313,63 +326,80 @@ class Gravitation(Field):
         """This field with a stand-in for G, if `values` names it (A5.23)."""
         return self._with("G", values[id(self.G)]) if id(self.G) in values else self
 
-    def pair_energy(self, m1, x1, m2, x2, metric):
-        """One pair's potential energy, -G m1 m2 / r for n = 2, in J (A5.4)."""
+    def pair_energy(self, m1, x1, m2, x2, metric, gm2=None):
+        """One pair's potential energy, -m1 mu2 / r for n = 2, in J (A5.4, A5.27)."""
         r = metric.distance(x1, x2, potential.sqrt)
-        return self._per_power(-(self.G * m1 * m2) / r, r)
+        return self._per_power(-self._pulled(m1, m2, gm2) / r, r)
 
-    def potential_energy(self, masses, positions, metric):
+    def potential_energy(self, masses, positions, metric, gms=None):
         """The sum of the pair energies over every pair once."""
+        gms = gms or [None] * len(masses)
         total = None
         for i in range(len(positions)):
             for j in range(i + 1, len(positions)):
-                u = self.pair_energy(masses[i], positions[i], masses[j], positions[j], metric)
+                u = self.pair_energy(
+                    masses[i], positions[i], masses[j], positions[j], metric, gms[j]
+                )
                 total = u if total is None else total + u
         return total
 
-    def pair_force(self, m1, x1, m2, x2, metric):
-        """The force on body 1 from body 2, in this field's formulation (A5.12, A2.18)."""
+    def pair_force(self, m1, x1, m2, x2, metric, gm2=None):
+        """The force on body 1 from body 2, in this field's formulation (A5.12, A2.18).
+
+        gm2: body 2's G M where it is given by it (A5.27).
+        """
         if self.formulation == "force":
             d = x2 - x1
             r = metric.length(d, potential.sqrt)
-            pull = self._beyond(self.G * m1 * m2 / (r * r), r)  # A5.3, as the field's power
+            pull = self._beyond(self._pulled(m1, m2, gm2) / (r * r), r)  # A5.3, as its power
             return metric.direction(d, potential.sqrt) * pull
-        return _gradient_force(lambda at: self.pair_energy(m1, at, m2, x2, metric), x1)
+        return _gradient_force(lambda at: self.pair_energy(m1, at, m2, x2, metric, gm2), x1)
 
-    def forces(self, masses, positions, metric):
+    def forces(self, masses, positions, metric, gms=None):
         """The sum of the pair forces on each member from every other (A2.18)."""
+        gms = gms or [None] * len(masses)
         found = []
         for i, (m, x) in enumerate(zip(masses, positions)):
             total = None
             for j, (other, at) in enumerate(zip(masses, positions)):
                 if j != i:
-                    pull = self.pair_force(m, x, other, at, metric)  # A2.18: one end each
+                    pull = self.pair_force(m, x, other, at, metric, gms[j])  # A2.18: one end each
                     total = pull if total is None else total + pull
             found.append(total if total is not None else _no_force(x))
         return found
 
-    def potential_at(self, at, masses, positions, metric):
-        """phi = -G M / r summed over the members, in J/kg (n = 2)."""
+    def potential_at(self, at, masses, positions, metric, gms=None):
+        """phi = -mu / r summed over the members, in J/kg (n = 2)."""
+        gms = gms or [None] * len(masses)
         total = None
-        for m, x in zip(masses, positions):
+        for m, x, gm in zip(masses, positions, gms):
             r = metric.distance(at, x, potential.sqrt)
-            phi = self._per_power(-(self.G * m) / r, r)
+            phi = self._per_power(-self._strength(m, gm) / r, r)
             total = phi if total is None else total + phi
         return total
 
-    def field_at(self, at, masses, positions, metric):
-        """The sum of G M / r^2 toward each member, in two axes as in three (A5.20)."""
+    def field_at(self, at, masses, positions, metric, gms=None):
+        """The sum of mu / r^2 toward each member, in two axes as in three (A5.20)."""
         if self.formulation == "potential":
             return potential.force_from(
-                lambda place: self.potential_at(place, masses, positions, metric), at
+                lambda place: self.potential_at(place, masses, positions, metric, gms), at
             )
+        gms = gms or [None] * len(masses)
         total = None
-        for m, x in zip(masses, positions):
+        for m, x, gm in zip(masses, positions, gms):
             d = x - at
             r = metric.length(d, potential.sqrt)
-            pull = metric.direction(d, potential.sqrt) * self._beyond(self.G * m / (r * r), r)
+            pull = metric.direction(d, potential.sqrt) * self._beyond(
+                self._strength(m, gm) / (r * r), r
+            )
             total = pull if total is None else total + pull
         return total if total is not None else _still(at)
+
+    def curl_at(self, at, masses, positions, metric, gms=None):
+        """The curl of the field at the place `at`, in 1/s^2, by dual numbers (A5.19)."""
+        return calculus.curl(
+            lambda place: self.field_at(place, masses, positions, metric, gms), at
+        )
 
     def conservative(self, metric):
         """True in the potential formulation, and for the force law in Euclidean space.
@@ -404,11 +434,16 @@ class Environment:
     A body is named by its index in the lists of masses and positions.
     """
 
-    def __init__(self, metric=EUCLIDEAN):
-        """metric: how space measures a distance and a direction (A5.11)."""
+    def __init__(self, metric=EUCLIDEAN, gms=None):
+        """metric: how space measures a distance and a direction (A5.11).
+
+        gms: each body's G M by its index, None for a body given by its mass alone; a field
+        that is `sourced` takes a body's pull from its G M where it has one (A5.27).
+        """
         if not isinstance(metric, Metric):
             raise TypeError(f"an environment's space has a Metric, not {metric!r}")
         self.metric = metric
+        self.gms = list(gms or [])
         self.fields = {}  # name -> field
         self.members = {}  # name -> set of body indices
         self.active = {}  # name -> whether the field is on
@@ -438,7 +473,7 @@ class Environment:
                 continue
             field = field.given(given) if given else field
             pushes = field.forces([masses[i] for i in chosen], [positions[i] for i in chosen],
-                                  self.metric)  # fmt: skip
+                                  self.metric, **self._sources(field, chosen, given))  # fmt: skip
             for i, force in zip(chosen, pushes):
                 totals[i] = force if totals[i] is None else totals[i] + force
         return totals
@@ -451,7 +486,8 @@ class Environment:
             if not chosen:
                 continue
             u = field.potential_energy([masses[i] for i in chosen],
-                                       [positions[i] for i in chosen], self.metric)  # fmt: skip
+                                       [positions[i] for i in chosen], self.metric,
+                                       **self._sources(field, chosen))  # fmt: skip
             if u is not None:
                 total = u if total is None else total + u
         return total
@@ -478,13 +514,37 @@ class Environment:
                    parameters=self.parameters)  # fmt: skip
 
     def parameters(self):
-        """The parameters of every acting field that holds a body, each once (A5.23)."""
+        """The parameters of every acting field that holds a body, each once (A5.23).
+
+        A sourced field's members given by their G M bring that G M; its own G only where a
+        member is given by its mass alone, since a measured G M is no G times a mass (A5.27).
+        """
         found = {}
         for _, field, members in self.acting():
-            if members:
-                for number in field.parameters():
-                    found.setdefault(id(number), number)
+            if not members:
+                continue
+            own = field.parameters()
+            if field.sourced:
+                gms = [self._gm(i) for i in sorted(members)]
+                lone = any(g is None for g in gms)  # a member given by its mass alone
+                own = [g for g in gms if g is not None] + (own if lone else [])  # A5.27
+            for number in own:
+                found.setdefault(id(number), number)
         return list(found.values())
+
+    def _gm(self, index):
+        """The G M body `index` is given by, or None (A5.27)."""
+        return self.gms[index] if index < len(self.gms) else None
+
+    def _sources(self, field, chosen, given=None):
+        """{"gms": ...} for a sourced field, its members' G M in order, stand-ins taken
+        where `given` names them (A5.23, A5.27); {} for any other field."""
+        if not field.sourced:
+            return {}
+        gms = [self._gm(i) for i in chosen]
+        if given:
+            gms = [None if g is None else given.get(id(g), g) for g in gms]
+        return {"gms": gms}
 
     def potential_at(self, at, masses, positions, reads="gravitational"):
         """The potential at the place `at` of every acting field of the kind `reads` (A5.12).
@@ -496,7 +556,8 @@ class Environment:
         for _, field, members in self._reading(reads):
             chosen = sorted(i for i in members if i < len(positions))
             phi = field.potential_at(at, [masses[i] for i in chosen],
-                                     [positions[i] for i in chosen], self.metric)  # fmt: skip
+                                     [positions[i] for i in chosen], self.metric,
+                                     **self._sources(field, chosen))  # fmt: skip
             if phi is not None:
                 total = phi if total is None else total + phi
         return total
@@ -511,7 +572,8 @@ class Environment:
         for _, field, members in self._reading(reads):
             chosen = sorted(i for i in members if i < len(positions))
             found = field.field_at(at, [masses[i] for i in chosen],
-                                   [positions[i] for i in chosen], self.metric)  # fmt: skip
+                                   [positions[i] for i in chosen], self.metric,
+                                   **self._sources(field, chosen))  # fmt: skip
             total = found if total is None else total + found
         return total
 
@@ -593,7 +655,8 @@ class Environment:
                     continue
                 try:
                     curl = field.curl_at(positions[i], [masses[j] for j in others],
-                                         [positions[j] for j in others], self.metric)  # fmt: skip
+                                         [positions[j] for j in others], self.metric,
+                                         **self._sources(field, others))  # fmt: skip
                 except (IndeterminateError, ZeroDivisionError):
                     continue
                 if _clear_of_zero(curl) and (found is None or _size(curl) > _size(found[2])):
