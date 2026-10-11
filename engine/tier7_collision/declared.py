@@ -94,8 +94,8 @@ def estimated(points, pattern, entries, bodies, state, rates, dt):
         d = [im * ci / k for ci, (_, _, im, _) in zip(c, entries)]
         nominal_row = row(point, entries, point.normal, point.rn_a, point.rn_b)
         u_wide = _closing_on(c, w_nominal)
-        alone_wide = impulse(u_wide, k, point.e)
-        alone = impulse(_closing_on(nominal_row, w_nominal), point.k, point.e)
+        alone_wide = impulse(u_wide, k, point.e, point.within)
+        alone = impulse(_closing_on(nominal_row, w_nominal), point.k, point.e, point.within)
         total_wide = point.impulse + (alone_wide - alone)
         for i in range(size):
             im = entries[i][2]

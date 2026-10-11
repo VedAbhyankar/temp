@@ -219,6 +219,36 @@ ASSUMPTIONS = (
             "_nothing",
         ],
     ),
+    Assumption(
+        "A0.41",
+        "A scene's universe: an assumption bent is bent where it is enforced",
+        "A scene may bend an assumption its tier registers as bendable: our universe's rule, "
+        "the parameter that bends it and its allowed range are registered with it. The bend "
+        "is a value of that parameter within its allowed range, chosen before a run or at any "
+        "moment as its registration says, and refused otherwise, as is a bend that would leave "
+        "outside its rule something the scene already holds. The code that enforces the "
+        "assumption reads the scene's rule on the line of its check, and a refusal there names "
+        "the assumption and the bend. A conservation law a bend withdraws is no longer promised, "
+        "and the Laws table names the bend. Our universe's value unbends it.",
+        [
+            "simulation.universe.register_bend",
+            "simulation.universe.bend_of",
+            "simulation.universe.Universe.checked",
+            f"{_SCENE}.bend",
+            f"{_SCENE}.laws",
+            f"{_SCENE}.law_bends",
+        ],
+        [
+            "tests/test_simulation_universe.py::test_a_bend_is_registered_once_and_a_scene_bends"
+            "_only_what_is_registered",
+            "tests/test_simulation_universe.py::test_a_bend_lies_within_its_allowed_range_and_is"
+            "_chosen_before_a_run",
+            "tests/test_simulation_universe.py::test_a_bent_check_names_the_assumption_and_the"
+            "_bend_when_it_refuses",
+            "tests/test_simulation_universe.py::test_a_law_a_bend_withdraws_is_not_promised_and"
+            "_names_the_bend",
+        ],
+    ),
 )
 
 _READINGS = "simulation.readings"
@@ -656,8 +686,9 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
         "A5.14",
         "The metric is the scene's, chosen before a run",
         "A scene chooses the metric of its space before a run: Euclidean, manhattan or "
-        "chebyshev. Every distance a field or a collision measures is measured by it; vectors, "
-        "the dot product, kinetic energy and work stay as they are.",
+        "chebyshev, a metric other than Euclid's a bend of A1.3 (A0.41). Every distance a field "
+        "or a collision measures is measured by it; vectors, the dot product, kinetic energy and "
+        "work stay as they are.",
         [f"{_SCENE}.set_metric", f"{_SCENE}._touching"],
         [
             f"{_ENV}test_the_metric_is_chosen_before_a_run_and_measures_where_bodies_touch",
@@ -838,8 +869,8 @@ TIER7_ASSUMPTIONS = (
         "A7.14",
         "Restitution: the scene's, and a pair's own",
         "Every pair meets with the scene's coefficient of restitution, 1 until one is chosen, or "
-        "with its own; each is a plain number within 0 and 1, checked by the engine (A7.6), and "
-        "chosen before a run.",
+        "with its own; each is a plain number within 0 and 1, or within the range a bend of A7.6 "
+        "gives (A0.41), checked by the engine (A7.6), and chosen before a run.",
         [
             f"{_SCENE}.set_restitution",
             f"{_SCENE}.set_pair_restitution",
