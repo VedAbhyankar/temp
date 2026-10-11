@@ -29,6 +29,7 @@ Figures are copied as printed; the conversion from cm/s to m/s is done in code, 
 from decimal import Decimal
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE_PER_SECOND, decimal, quoted
+from engine.tier7_collision.restitution import SpeedLaw
 from simulation.data import Dataset, Source, stated
 
 BRIDGES_1984 = Source(
@@ -93,3 +94,12 @@ ICE_RESTITUTION = Dataset(
     note="The impact speeds and restitutions are read from the figures of Hatzes et al. (1988) "
     "and not entered as data; the constants are the fit of Paper I, as Paper II quotes it.",
 )
+
+
+def ice_law():
+    """The law of Bridges, Hatzes and Lin's fit as a restitution the Scene takes (A7.23).
+
+    Its constants are quoted to half a unit of their last digit; its speeds are the stated
+    range of the fit, 0.05 to 2 cm/s.
+    """
+    return SpeedLaw(C, P, SPEED_UNIT, LOWEST, HIGHEST)

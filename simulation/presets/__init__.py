@@ -36,6 +36,7 @@ from simulation.presets.tier6_thought import TIER6_THOUGHT_PRESETS
 from simulation.presets.tier7 import TIER7_PRESETS
 from simulation.presets.tier10 import TIER10_PRESETS
 from simulation.presets.tier8 import TIER8_PRESETS
+from simulation.presets.tier7_ice import TIER7_ICE_PRESETS
 from simulation.presets.tier8_history import TIER8_HISTORY_PRESETS
 from simulation.presets.tier11a import TIER11A_PRESETS
 from simulation.presets.tier11a_history import TIER11A_HISTORY_PRESETS
@@ -94,6 +95,7 @@ ALL = (
     + TIER6_THOUGHT_PRESETS
     + TIER7_PRESETS
     + TIER8_PRESETS
+    + TIER7_ICE_PRESETS
     + TIER8_HISTORY_PRESETS
     + TIER11A_PRESETS
     + TIER11A_HISTORY_PRESETS
