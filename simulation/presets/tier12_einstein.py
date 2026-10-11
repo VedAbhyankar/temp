@@ -3,7 +3,7 @@ one run of each pair and driven by a steady force in the other; D from its wande
 its drift, and D / μ against k T.
 
 The 120 pairs take about half an hour, so the preset replays them from a run saved with its
-seed (decision 6), made by tools/einstein_runs.py; tests/test_tier12_einstein.py re-runs pairs
+seed (decision 6), made by tools/long_runs.py einstein; tests/test_tier12_einstein.py re-runs pairs
 of it. The build function calls the Scene's public methods and nothing else, so its
 explainer can show the very same code.
 """

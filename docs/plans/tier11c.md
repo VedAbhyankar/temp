@@ -1,6 +1,6 @@
 # Plan: Tier 11c, fields that move, and the end of instantaneous action
 
-Part of `docs/plans/tier11.md`, the index of Tier 11's four sub-tiers. Package `engine/tier11c_fields_that_move/`.
+Part of `docs/plans/archive/tier11.md`, the index of Tier 11's four sub-tiers. Package `engine/tier11c_fields_that_move/`.
 Written on 2026-10-06 from the 11c section of the draft, in the form of the finished Tier 8 plan, against 11a's and
 11b's plans, Tier 5's environment (`engine/tier5_gravitation/fields.py`), Tier 9's chain and string
 (`docs/plans/tier9.md`), the overview's sections 4 and 7, and the gravitational thread of
