@@ -15,7 +15,6 @@ from engine.tier0_kinematics_scalar.quantity import (
     Quantity,
     decimal,
 )
-from engine.tier1_vectors.angles import degrees, polar
 from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
 from engine.tier9_oscillation.units import DAMPING, PER_SECOND, STIFFNESS
@@ -319,80 +318,6 @@ def tacoma_evidence(scene):
     ]
 
 
-def slinky_on_the_moon(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.0005", SECOND))
-    scene.set_integrator("velocity verlet")
-    scene.set_planet("moon")
-    rows = find("PENDULUMS").measurements
-    mass = rows["Slinky B's mass"].value
-    period = rows["Slinky B's observed fundamental period"].value
-    ids = scene.add_slinky(
-        "Slinky",
-        mass,
-        mass * 16.0 / (period * period),
-        20,
-        Vector2(0.0 * METRE, decimal("1", METRE)),
-    )
-    scene.remove_spring("Slinky top")
-    scene.add_body(
-        "Rigid bottom",
-        x=Vector2(decimal("0.1", METRE), scene.reading(ids[-1]).x[1]),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=mass * (1.0 / 20),
-    )
-    scene.watch_arrival(ids[-1], decimal("-0.0001", METRE), axis=1)
-    scene.stop_at_time(decimal("0.3", SECOND))
-
-
-def slinky_moon_evidence(scene):
-    rows = find("PENDULUMS").measurements
-    period = rows["Slinky B's observed fundamental period"].value
-    collapse = period * (1.0 / sqrt(Quantity(48.0, DIMENSIONLESS)))
-    return [("T_0 / sqrt 48, on any planet", collapse, rows["Slinky B's collapse time"])]
-
-
-def a_million_beads(scene):
-    scene.set_axes(2)
-    scene.set_integrator("velocity verlet")
-    speed, bar = decimal("5200", METRE_PER_SECOND), decimal("1", METRE)
-    scene.set_step_size(bar * (1.0 / 24) / speed * 0.2)
-    for count, height in ((6, "0.1"), (24, "-0.1")):
-        spacing = bar * (1.0 / count)
-        bead = decimal("1", KILOGRAM) * (1.0 / count)
-        ids = scene.add_chain(
-            f"{count} beads",
-            count,
-            Vector2(0.0 * METRE, decimal(height, METRE)),
-            Vector2(spacing * float(count - 1), decimal(height, METRE)),
-            bead,
-            bead * (speed / spacing) * (speed / spacing),
-            ends="free",
-        )
-        scene.set_velocity(ids[0], Vector2(decimal("1", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND))
-    scene.stop_at_time(decimal("0.0004", SECOND))
-
-
-def galileo_at_eighty_degrees(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.0005", SECOND))
-    scene.set_integrator("velocity verlet")
-    scene.set_planet("earth")
-    for name, across, swing in (("At 80 degrees", "1.5", "80"), ("At 2 degrees", "-1.5", "2")):
-        pivot = Vector2(decimal(across, METRE), decimal("2", METRE))
-        start = decimal(swing, DIMENSIONLESS) - decimal("90", DIMENSIONLESS)
-        bob = scene.add_body(
-            name,
-            x=pivot + polar(decimal("1", METRE), degrees(start)),
-            v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-            mass=decimal("1", KILOGRAM),
-        )
-        scene.add_spring(f"{name}, cord", bob.id, decimal("100000", STIFFNESS), anchor=pivot,
-                         rest_length=decimal("1", METRE))  # fmt: skip
-        scene.watch_position(bob.id, pivot[0], axis=0)
-    scene.stop_at_time(decimal("2.9", SECOND))
-
-
 TIER9_PRESETS = [
     Preset(
         "SPRING_AND_MASS",
@@ -507,39 +432,5 @@ TIER9_PRESETS = [
         view="plane",
         tier=9,
         evidence=tacoma_evidence,
-    ),
-    Preset(
-        "SLINKY_ON_THE_MOON",
-        "A slinky dropped on the Moon",
-        "Cross and Wheatland's plastic slinky, 48.7 g with a period of 1.77 s, let go on the "
-        "Moon: it hangs a sixth as long as on the Earth, and its bottom waits the same "
-        "T_0 / sqrt 48 = 0.2555 s, against the 0.27 +- 0.01 s they filmed on the Earth.",
-        slinky_on_the_moon,
-        focus="Slinky 20",
-        view="vertical",
-        tier=9,
-        evidence=slinky_moon_evidence,
-    ),
-    Preset(
-        "A_MILLION_BEADS",
-        "How many beads make a bar",
-        "A 1 m steel bar as 6 beads and as 24, struck at one end: the lowest mode rings at "
-        "2570.4 and 2598.1 Hz against the continuum's 2600 Hz. A million beads would miss it by "
-        "4.1e-13 of itself, and stepping them through one ring would take 1,300 years.",
-        a_million_beads,
-        focus="24 beads 24",
-        view="horizontal",
-        tier=9,
-    ),
-    Preset(
-        "GALILEO_AT_EIGHTY_DEGREES",
-        "Galileo's pendulums at 80 and 2 degrees",
-        "Two 1 m pendulums let go at 80 and at 2 degrees: Galileo held that they keep time. "
-        "The exact period, by the arithmetic-geometric mean, is 2.28070 s at 80 degrees and "
-        "2.00518 s at 2, and the run's crossings give 2.2810 +- 0.0005 s and 2.0055 +- 0.0005 s.",
-        galileo_at_eighty_degrees,
-        focus="At 80 degrees",
-        view="plane",
-        tier=9,
     ),
 ]

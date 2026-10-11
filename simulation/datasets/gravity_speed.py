@@ -22,13 +22,13 @@ LAPLACE_1805 = Source(
     " due to the fluid's finite speed; since it is due almost wholly to the change in the Earth's "
     "eccentricity (Livre VI), 'on doit supposer au fluide gravifique, une vitesse au moins cent "
     "millions de fois plus grande que celle de la lumière' (read in the scan; the preface, "
-    "p. xxvi, and the contents, p. xxxix, say the same)",
+    "p. xxvi, and the contents, p. xl, say the same)",
     url="https://archive.org/details/traitdemcaniquec04lapl",
 )
 GW170817 = Source(
     "B. P. Abbott et al. (LIGO Scientific Collaboration, Virgo Collaboration, Fermi GBM and "
     "INTEGRAL), 'Gravitational waves and gamma-rays from a binary neutron star merger: GW170817 "
-    "and GRB 170817A', Astrophys. J. Lett. 848, L13 (2017), section 4.1, eq. (1), p. 6",
+    "and GRB 170817A', Astrophys. J. Lett. 848, L13 (2017), section 4.1, eq. (2)",
     where="-3e-15 <= dv / v_EM <= +7e-16, dv = v_GW - v_EM, from the gamma rays' lag of "
     "(+1.74 +- 0.05) s over D = 26 Mpc, the lower end of the 90% credible interval of the "
     "distance; the upper side assumes the two left together, the lower side the gamma rays "

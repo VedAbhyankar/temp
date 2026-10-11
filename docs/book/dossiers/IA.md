@@ -1,25 +1,9 @@
 # Research dossier: Interlude A, How a computer adds
 
 Every attribution, date and figure in `docs/book/src/interlude-a-how-a-computer-adds.md`, with the source it rests on
-and how the source was read (retrieved 2026-10-06; the rework of 2026-10-07 added the rows marked "rework").
-Sources not read are in `docs/sources/TO_READ.md`. Its figures are `tools/book_figures/inta.py` (`float_fields`,
-`toy_addition`, `toy_product`, `b64_addition`, `two_sum_bits`, `interval_chain`, `spacing`, `summation`) and its applet
-`docs/book/applets/inta.js` (`inta.twosum`); Chapter 1's `ia_spacing`, `ia_summation` and `ch01.twosum` are no longer
-used by the interlude and are left to Chapter 1's rework.
-
-## Untraced (read at second hand, or not read)
-
-- Knuth, *Seminumerical Algorithms*, §4.2.2, Theorem B (TwoSum) and Theorem C (Fast2Sum): as Dekker and Goldberg cite
-  them; Ogita, Rump and Oishi cite the 1969 edition for TwoSum. The volume is unread.
-- Møller 1965 and Kahan 1965: as Dekker (and, for Kahan, Goldberg and Ogita et al.) cite them; unread.
-- Higham 2002, chap. 2 (the standard model): unread; the model is proved in the text.
-- IEEE 754-2019 (round to nearest, ties to even, as what the operations return): unread; Boldo, Graillat and Muller
-  (read) list the standard's rounding functions, which the interlude cites for the directed roundings.
-- Moore 1966: unread; cited for the date and title only, which the references entry carries.
-- "Python's floats and JavaScript's numbers offer no way to select them": a property of the languages' interfaces
-  (Python 3.13's `math` module and `float` have no rounding-mode control; ECMAScript's Number operations round to
-  nearest, ties to even). Not quoted from a source read for the book.
-- The name "Fast2Sum": in the title of Boldo, Graillat and Muller (read); who first used it is not traced.
+and how the source was read (retrieved 2026-10-06). Sources not read are in `docs/sources/TO_READ.md`. Its figures
+and its applet are in Chapter 1's modules, `tools/book_figures/ch01.py` (`ia_spacing`, `ia_summation`) and
+`docs/book/applets/ch01.js` (`ch01.twosum`).
 
 | Claim | Source | Locus | How read |
 |---|---|---|---|
@@ -40,18 +24,9 @@ used by the interlude and are left to Chapter 1's rework.
 | 10¹⁶ + 1 − 10¹⁶ = 0; TwoSum's e = 1; 0.1 + 0.2: e = −2.78 × 10⁻¹⁷; 0.1 × 0.1: e = −8.3 × 10⁻¹⁹; 3 ÷ 7's radius 2.78 × 10⁻¹⁷ | Engine | `_two_sum`, `_two_product`, `Quantity.__truediv__` | Computed |
 | Sums of 0.1: plain error 1.9 × 10⁻⁸ at 10⁵, Kahan's zero at every checkpoint, the engine's radius 2.4 × 10⁻⁸ holding n/10 | Engine | `ch01.ia_summation_rows` | Computed in exact fractions |
 
-| rework: TwoProductFMA, e = FMA(a, b, −p), two operations; FMA "as in the Intel Itanium and many other processors" | `ogita2005accurate` | §3, Algorithm 3.5, p. 8 | Read 2026-10-07 in the authors' preprint (tuhh.de/ti3/paper/rump/OgRuOi05.pdf; header: "published in SIAM Journal on Scientific Computing (SISC), 26(6):1955-1988, 2005"): "TwoProduct can be rewritten in a simple way if a Fused-Multiply-and-Add operation is available as in the Intel Itanium and many other processors (cf. [33]). This means that for a, b, c in F the result of FMA(a, b, c) is the rounded-to-nearest exact result a · b + c"; "function [x, y] = TwoProductFMA(a, b) x = fl(a · b) y = FMA(a, b, −x)"; "This reduces the computing time for the error-free transformation of the product to 2 flops." The underflow hypothesis of the text (the error above 2⁻¹⁰⁷⁴) is the third lemma's, derived in the text. |
-| rework: TwoSum by Knuth (1969), 6 operations without a branch; Dekker's with a comparison up to 50 % slower; branches hinder compiler optimization | `ogita2005accurate` | §1, p. 2 | Read: "Already in 1969, Knuth [23] presented a simple algorithm (that is Algorithm 3.1 (TwoSum) in this paper) to compute x and y satisfying (1.1) regardless of the magnitude of a and b. The algorithm requires 6 flops without branch. Counting absolute value and comparison as one flop, Dekker's Algorithm 1.1 with ensuring \|a\| >= \|b\| by comparison requires 6 flops as well; however, because of less optimized code, it is up to 50 % slower than Knuth's method"; and p. 1: "A major drawback of such approaches is that optimization of code by today's compilers is substantially jeopardized by branches." Reference [23] is Knuth, Seminumerical Algorithms, 1969. |
-| rework: the split gives two parts of at most 26 bits each, one sign bit used; Veltkamp's product | `ogita2005accurate`; `dekker1971` | Ogita et al. §3, Algorithms 3.2 and 3.3, p. 7 | Read: "The following algorithm by Dekker [10] splits a floating point number a in F into two parts x, y, where both parts have at most s − 1 nonzero bits" (s = 27 for binary64); "the trick is that Dekker uses one sign bit in the splitting"; "With this the following multiplication routine by G.W. Veltkamp (see [10]) can be formulated", Algorithm 3.3 with y = fl(a2 · b2 − (((x − a1 · b1) − a2 · b1) − a1 · b2)), the same order as the interlude's (IA.8), with the signs reversed. Agrees with the dossier's earlier reading of Dekker §5 (Veltkamp's product, p. 234). |
-| rework: the directed roundings of the IEEE standard (toward −∞, +∞, zero) | `boldo2017robustness` | §2 | Read earlier (row above on rounding modes): the paper lists the five rounding functions of the standard. |
-| rework: the proofs of Fast2Sum (every case), TwoSum (every case), the split and Dekker's product (in the scaled form, by quanta), the directed roundings from TwoSum, and the inclusion of outward-rounded intervals | the text | IA.5 to IA.10 | Derived for the book from the definition of rounding to nearest and Sterbenz's lemma; the case structure of TwoSum's proof is the book's own. The bound used for Dekker's third partial sum (a multiple of 2²⁷ no larger than 2⁵³ + 2⁵²) was checked by machine on 300 000 operand pairs chosen near the worst cases (|a_lo| = 2²⁶, ab near 2¹⁰⁶): every partial sum exact in exact fractions, the largest third partial sum 0.997 × 2⁵³. |
-| rework: 0.1 + 0.2 is a tie (cut bits 1 0 0), s − (0.1 + 0.2) = 2⁻⁵⁵, δ = 9.25 × 10⁻¹⁷; the stored 0.3 is s's predecessor; 0.1 × 0.1: m² of 106 bits, e = −8.326672684688674 × 10⁻¹⁹ by both the split and `math.fma`, 0.48 ulp; split of 0.1: a_hi = 0x1.9999998p−4, a_lo = 0x1.99999ap−32; Dekker's partial sums −7.45 × 10⁻¹¹, −3.73 × 10⁻¹¹, −9.71 × 10⁻¹⁹; Fast2Sum on (1, 10¹⁶) gives e = 0; the toy sums and product; the radius 0 + 1 + 2⁻⁶⁰ rounding to 1 and `_up` giving 1.000000000000001; the range chain 0.1, + 0.2, × 3, − 0.9 | Python 3.13 binary64, `fractions.Fraction`, the engine's `decimal` | `tools/book_figures/inta.py` (each figure asserts its exact identities) | Computed 2026-10-07 |
 
 ## Corrections made to the interlude on 2026-10-07
 
 - Section IA.1: "Zuse's relay computers of 1938 to 1941" became the mechanical Z1 of 1938 and the relay Z3 of 1941, with the leading bit of the Z1's normalized mantissas left out of storage, cited to Rojas's paper on the Z1.
 - Section IA.3: "The split, due to Veltkamp" became the split Dekker publishes naming no one for it, with Veltkamp cited by Dekker for a similar technique (wording narrowed in review); Problem IA's "Veltkamp's split" became "the split of equation {{ref:eq:split}}"; Appendix A, line 26, made to match; the chronology's entry for Dekker 1971 was reworded to match.
 - Section IA.3: "checked by machine" became what Boldo, Graillat and Muller prove, by hand: a close estimate of the error under directed rounding, and near immunity to overflow.
-- Rework (2026-10-07, REWORK.md step 2): the interlude rebuilt; the engine's narration moved into "In the simulation"
-  blocks; the history of interval arithmetic left to Chapter 1, with Sunaga and Moore cited once; Ogita, Rump and
-  Oishi (2005) added to the references.

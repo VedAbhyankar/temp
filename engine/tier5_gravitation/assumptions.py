@@ -380,9 +380,7 @@ ASSUMPTIONS = (
         "is given by its G M, zero or above, in three axes; it steps forward, a whole number of "
         "steps; two bodies at one place have no pull. Its truncation is estimated by the same run "
         "at half the step, |r_h - r_(h/2)| / 3; its inputs' ranges by runs from other inputs; "
-        "its rounding, far below the truncation, is not counted. Every figure is an estimate. "
-        "It is checked against a World: on the Mercury window, 88 days at half a day, the two "
-        "runs' Mercury lie 0.69 mm apart, inside the World's declared range.",
+        "its rounding, far below the truncation, is not counted. Every figure is an estimate.",
         [
             "engine.tier5_gravitation.long_run.LongRun.__init__",
             "engine.tier5_gravitation.long_run.LongRun.accelerations",
@@ -390,7 +388,6 @@ ASSUMPTIONS = (
             "engine.tier5_gravitation.long_run.LongRun.run",
             "engine.tier5_gravitation.long_run.closest_approaches",
             "engine.tier5_gravitation.long_run.richardson",
-            "simulation.presets.tier5_predictions.long_run_beside_the_world",
         ],
         [
             "tests/test_tier5_long_run.py::test_the_float_pull_is_gravity_accelerations_law_axis"
@@ -398,8 +395,6 @@ ASSUMPTIONS = (
             "tests/test_tier5_long_run.py::test_a_circle_returns_after_keplers_period_its_miss"
             "_falling_as_h_squared",
             "tests/test_tier5_long_run.py::test_a_long_run_refuses_what_a5_29_rules_out",
-            "tests/test_tier5_predictions.py::test_the_float_run_lies_inside_the_worlds_range_on"
-            "_the_mercury_window",
         ],
     ),
 )

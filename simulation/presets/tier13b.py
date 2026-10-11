@@ -12,7 +12,6 @@ from engine.tier0_kinematics_scalar.quantity import (
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
     SECOND,
-    between,
     decimal,
     sqrt,
 )
@@ -20,16 +19,10 @@ from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier5_gravitation.units import EARTH_GM
 from engine.tier11a_charge.units import ELECTRON_MASS, ELEMENTARY_CHARGE, VOLT, VOLT_PER_METRE
-from engine.tier13b_relativity import dynamics, functions, lorentz
+from engine.tier13b_relativity import dynamics, lorentz
 from engine.tier13b_relativity.spacetime import C
-from simulation import relativity as relativistic
 from simulation.datasets.particles import PARTICLES
-from simulation.datasets.relativity import (
-    BERTOZZI_CALORIMETER_RUNS_MEV,
-    BERTOZZI_ENERGIES_MEV,
-    BERTOZZI_FLIGHT_PATH,
-    RELATIVITY,
-)
+from simulation.datasets.relativity import BERTOZZI_ENERGIES_MEV, RELATIVITY
 from simulation.presets.preset import Preset
 
 ZERO = 0.0 * METRE
@@ -77,51 +70,14 @@ def electrons_at_the_ultimate_speed(scene):
     scene.stop_at_time(decimal("33e-9", SECOND))
 
 
-PATH = decimal(BERTOZZI_FLIGHT_PATH, METRE)
-LINAC_FIRST_SECTION = decimal("1", METRE)  # p. 554: "the first section of the Linac (about 1 m)"
-
-
-def newton_speed(energy):
-    """Newton's speed for kinetic energy K: v = √(2K/m)."""
-    return sqrt(2.0 * energy / ELECTRON_MASS)
-
-
-def flight_time_windows(speeds):
-    """The flight time over 8.4 m each run allows, given the speed at each run's energy.
-
-    Runs a to c coast at the energy the Van de Graaff gave (the Linac off, p. 553-554): 8.4/v.
-    Run d left the Van de Graaff at 1.5 MeV and gained 3 MeV in the Linac's first metre, so
-    the electron moved at least at v(1.5) there and at v(4.5) after: the time lies between
-    8.4/v(4.5) and 1/v(1.5) + 7.4/v(4.5). Run e gained energy over most of the path, from
-    1.5 to 15 MeV, so its speed lay between v(1.5) and v(15): between 8.4/v(15) and 8.4/v(1.5).
-    Speed grows with energy under both theories, so each window holds the run's time."""
-    coasting = [PATH / v for v in speeds[:3]]
-    rest_of_path = PATH - LINAC_FIRST_SECTION
-    run_d = between(PATH / speeds[3], LINAC_FIRST_SECTION / speeds[2] + rest_of_path / speeds[3])
-    run_e = between(PATH / speeds[4], PATH / speeds[2])
-    return coasting + [run_d, run_e]
-
-
 def bertozzi_evidence(scene):
-    """Each run's flight time, Einstein's from the scene's electrons and Newton's from
-    v = √(2K/m), beside Table I; then the calorimeter's energy per electron beside e V, the
-    work of the field whatever the speed, and beside Newton's ½ m v² at the timed speed."""
-    einstein = flight_time_windows([obj.particle.v.magnitude() for obj in scene.objects()])
-    newton = flight_time_windows(
-        [newton_speed(decimal(energy, DIMENSIONLESS) * MEV) for energy in BERTOZZI_ENERGIES_MEV]
-    )
     rows = []
-    for energy, mine, his in zip(BERTOZZI_ENERGIES_MEV, einstein, newton):
-        measured = RELATIVITY[f"Bertozzi flight time at {energy} MeV"]
-        rows.append(("Einstein: 8.4 m / v, γ = 1 + K/(m c^2)", mine, measured))
-        rows.append(("Newton: 8.4 m / v, v = √(2K/m)", his, measured))
-    for run in BERTOZZI_CALORIMETER_RUNS_MEV:
-        heat = RELATIVITY[f"Bertozzi calorimetric energy per electron in MeV, {run} MeV setting"]
-        work = decimal(run, DIMENSIONLESS)  # e V in MeV, the setting's
-        rows.append(("e V: the field's work, whatever the speed", work, heat))
-        timed = RELATIVITY[f"Bertozzi flight time at {run} MeV"].range  # A0.40: 3σ either side
-        v = PATH / timed
-        rows.append(("Newton: ½ m v^2 at the timed speed", 0.5 * ELECTRON_MASS * v * v / MEV, heat))
+    for obj, energy in zip(scene.objects(), BERTOZZI_ENERGIES_MEV):
+        measured = RELATIVITY[f"Bertozzi v^2/c^2 at {energy} MeV"]
+        beta = obj.particle.v.magnitude() / C
+        rows.append(("Einstein: (v/c)^2 = 1 - 1/γ^2", beta * beta, measured))
+        newton = 2.0 * decimal(energy, DIMENSIONLESS) * MEV / (ELECTRON_MASS * C * C)
+        rows.append(("Newton: (v/c)^2 = 2K/(m c^2)", newton, measured))
     return rows
 
 
@@ -168,52 +124,6 @@ def michelson_morley_evidence(scene):
     ]
 
 
-# --- Michelson and Morley's interferometer ----------------------------------------------------
-
-ARM = RELATIVITY["light path in each arm"].value  # D, "about eleven meters"
-WAVELENGTHS = decimal("2e7", DIMENSIONLESS)  # "or 2 x 10^7 wave-lengths of yellow light"
-ETHER_WIND = decimal("1e-4", DIMENSIONLESS)  # their v/V, the Earth's orbital speed over light's
-
-
-def michelson_and_morley(scene):
-    """The interferometer in the frame where light runs at c both ways, the ether's frame of
-    1887: the apparatus moves through it at 10^-4 c. Each arm is a light clock (A13.28). The
-    arm across is 11 m; one arm along is 11 m/γ in this frame, its rest length 11 m (Lorentz
-    and FitzGerald's contraction, Einstein's transformation); the other along is 11 m in this
-    frame, the rigid arm the ether theory of 1887 assumed."""
-    scene.set_axes(2)
-    scene.set_step_size(decimal("1e-9", SECOND))
-    scene.set_relativity(True)
-    wind = Vector2(ETHER_WIND * C, 0.0 * METRE_PER_SECOND)
-    gamma = lorentz.gamma_of_speed(ETHER_WIND * C)
-    scene.add_light_clock("Arm across", Vector2(ZERO, ZERO), Vector2(ZERO, ARM), wind)
-    scene.add_light_clock("Arm along, contracted", Vector2(ZERO, decimal("15", METRE)),
-                          Vector2(ARM / gamma, ZERO), wind)  # fmt: skip
-    scene.add_light_clock("Arm along, rigid", Vector2(ZERO, decimal("20", METRE)),
-                          Vector2(ARM, ZERO), wind)  # fmt: skip
-    scene.stop_at_time(decimal("250e-9", SECOND))
-
-
-def fringe_shift(scene, along):
-    """Turning the interferometer through a right angle swaps the arms, so the fringes move by
-    twice the path difference between them, in wavelengths: 2 c (T_along - T_across)/λ with
-    λ = D/(2 x 10^7)."""
-    across = scene.light_clock("Arm across").tick
-    return 2.0 * C * (scene.light_clock(along).tick - across) * WAVELENGTHS / ARM
-
-
-def interferometer_evidence(scene):
-    rows = []
-    for label in ("fringe shift on turning through a right angle",
-                  "fringe shift on turning through a right angle, probably"):  # fmt: skip
-        bound = RELATIVITY[label]
-        rigid = fringe_shift(scene, "Arm along, rigid")
-        rows.append(("The ether of 1887, rigid arms: 2 c ΔT/λ", rigid, bound))
-        rows.append(("Lorentz and Einstein, the arm contracted: 2 c ΔT/λ",
-                     fringe_shift(scene, "Arm along, contracted"), bound))  # fmt: skip
-    return rows
-
-
 # --- muons ------------------------------------------------------------------------------------
 
 
@@ -254,26 +164,11 @@ def mount_washington_muons(scene):
 
 
 def mount_washington_evidence(scene):
-    """The share of the summit's muons that reach the sea, and the dilation factor, beside
-    Frisch and Smith's. Einstein's share is the scene's muon's survival, e^(-τ/τ0) with τ its
-    own clock at the sea; Newton's is e^(-t/τ0) with t the ground's time; Frisch and Smith's
-    own prediction of 1963 is exp(-1907 m/(γ c τ)), their p. 355, at their effective γ = 8.4 ± 2
-    (a spread they call 'essentially only guessed at', taken as a range) and τ = 2.211 μs."""
-    share = RELATIVITY["share of the summit's muons reaching sea level"]
-    muon = scene.objects()[0]
-    height = RELATIVITY["height of the summit station above the sea-level one"].value
-    fall = height / (decimal("0.9952", DIMENSIONLESS) * C)  # the ground's time for the fall
-    their_tau = RELATIVITY["muon mean life at rest used by Frisch and Smith"].value
-    effective = between(decimal("6.4", DIMENSIONLESS), decimal("10.4", DIMENSIONLESS))
-    theirs = functions.exp(-height / (effective * C * their_tau))
-    factor = RELATIVITY["time dilation factor of muons from Mount Washington"]
+    measured = RELATIVITY["time dilation factor of muons from Mount Washington"]
     gamma = lorentz.gamma_of_speed(decimal("0.9952", DIMENSIONLESS) * C)
     return [
-        ("Einstein: e^(-τ/τ0), the muon's own clock", scene.survival(muon.id), share),
-        ("Frisch and Smith, 1963: exp(-h/(γ c τ)), γ = 8.4 ± 2", theirs, share),
-        ("Newton: e^(-t/τ0), one clock", functions.exp(-fall / MUON_LIFE), share),
-        ("Einstein: γ at 0.9952 c", gamma, factor),
-        ("Newton: one clock, a factor of 1", decimal("1", DIMENSIONLESS), factor),
+        ("Einstein: γ at 0.9952 c", gamma, measured),
+        ("Newton: one clock, a factor of 1", decimal("1", DIMENSIONLESS), measured),
     ]
 
 
@@ -375,13 +270,7 @@ def one_g_for_a_year(scene):
     scene.stop_at_time(YEAR)
 
 
-EARTH_RADIUS = RELATIVITY["Earth's equatorial radius in WGS-84"].value  # a1
-NTS2_RADII = decimal("4.2", DIMENSIONLESS)  # Ashby: NTS-2's clock "at 4.2 earth radii"
-
-
 def gps_clock(scene):
-    """A GPS satellite's clock and NTS-2's, each at its circular orbit's speed √(G M/a), and a
-    clock at rest; the clocks run at the rate their speed sets (A13.29)."""
     scene.set_axes(2)
     scene.set_step_size(decimal("60", SECOND))
     scene.set_relativity(True)
@@ -389,27 +278,7 @@ def gps_clock(scene):
     v = Vector2(sqrt(EARTH_GM / orbit), 0.0 * METRE_PER_SECOND)
     scene.add_object("Satellite clock", Vector2(ZERO, orbit), v, NO_ACCELERATION)
     scene.add_object("Ground clock", Vector2(ZERO, ZERO), STILL, NO_ACCELERATION)
-    nts2 = NTS2_RADII * EARTH_RADIUS
-    w = Vector2(sqrt(EARTH_GM / nts2), 0.0 * METRE_PER_SECOND)
-    scene.add_object("NTS-2 clock", Vector2(ZERO, -nts2), w, NO_ACCELERATION)
     scene.stop_at_time(DAY)
-
-
-def gps_evidence(scene):
-    """NTS-2's clock rate over the ground's, 1977, beside three predictions: the speed's part
-    alone, -G M/(2 a c^2), Tier 13b's; that part with the height's part the scene leaves out
-    (A13.29), G M (1/a1 - 1/a)/c^2; and general relativity's, as Ashby quotes it. "4.2 earth
-    radii" is read as 4.15 to 4.25, the range its last digit allows."""
-    measured = RELATIVITY["NTS-2 clock's rate over clocks on the ground"]
-    radius = between(decimal("4.15", DIMENSIONLESS), decimal("4.25", DIMENSIONLESS)) * EARTH_RADIUS
-    speed = -EARTH_GM / (2.0 * radius * C * C)
-    height = relativistic.gravity_left_out(EARTH_GM, radius, EARTH_RADIUS)
-    einstein = RELATIVITY["general relativity's predicted rate for NTS-2"].value
-    return [
-        ("Tier 13b, the speed alone: -G M/(2 a c^2)", speed, measured),
-        ("The speed and the height left out (A13.29)", speed + height, measured),
-        ("General relativity, as Ashby quotes it", einstein, measured),
-    ]
 
 
 def mr_tompkins_town(scene):
@@ -456,16 +325,6 @@ TIER13B_PRESETS = [
         galileos_universe,
         "Electron",
         michelson_morley_evidence,
-    ),
-    _preset(
-        "MICHELSON_AND_MORLEY",
-        "Michelson and Morley's interferometer",
-        "Two arms of 11 m moving at 10⁻⁴ c through the frame where light runs at c both ways: "
-        "rigid, the arms differ by 0.4 fringe on turning; contracted, by none. Michelson and "
-        "Morley saw under 0.02 in 1887.",
-        michelson_and_morley,
-        "Arm along, contracted: first mirror",
-        interferometer_evidence,
     ),
     _preset(
         "MUONS_AT_GAMMA_29",
@@ -537,10 +396,9 @@ TIER13B_PRESETS = [
         "GPS_CLOCK",
         "A GPS clock loses 7.2 μs a day to its speed",
         "A clock at a GPS satellite's 3874 m/s falls 7.21 μs a day behind one at rest; the "
-        "satellites' clocks gain 38 μs a day, the rest from gravity, Tier 15's.",
+        "satellites' clocks gain 38 μs a day, the rest from gravity, Tier 14's.",
         gps_clock,
         "Satellite clock",
-        gps_evidence,
     ),
     _preset(
         "MR_TOMPKINS_TOWN",

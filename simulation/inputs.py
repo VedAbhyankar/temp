@@ -41,7 +41,6 @@ from engine.tier1_vectors.vector import Vector, Vector2, Vector3
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
 from engine.tier6_rotation import shapes as shape_kinds
 from engine.tier6_rotation.units import NEWTON_METRE, RADIAN, RADIAN_PER_SECOND
-from engine.tier9_oscillation.units import STIFFNESS
 
 UNITS = {
     "position": METRE,
@@ -80,11 +79,6 @@ def entered(role, text):
 def temperature(text):
     """A temperature typed as `text`, in kelvins (A12.11)."""
     return decimal(_cleaned(text), KELVIN)
-
-
-def stiffness(text):
-    """A spring's stiffness typed as `text`, in N/m (A9.1)."""
-    return decimal(_cleaned(text), STIFFNESS)
 
 
 def restitution(text):

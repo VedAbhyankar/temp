@@ -156,8 +156,6 @@ class SandboxWindow(
         self.views.addWidget(self.systems_view)
         self.systems_view.optics_dragged.connect(self.drag_optics)
         self.systems_view.optics_what_if.connect(self.optics_what_if)
-        self.systems_view.bench_probed.connect(self.probe_bench)
-        self.systems_view.bench_what_if.connect(self.bench_what_if)
         self.phase_view = PhaseView()  # systems in generalized coordinates (Tier 10)
         self.views.addWidget(self.phase_view)
         self.plane.region_changed.connect(self._region_changed)

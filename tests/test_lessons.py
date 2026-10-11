@@ -42,7 +42,6 @@ from PySide6.QtTest import QTest  # noqa: E402
 
 from registry_checks import ROOT  # noqa: E402
 from simulation import presets, readings  # noqa: E402
-from viz import markdown_page  # noqa: E402
 from viz.tiers import tier_order  # noqa: E402
 
 PRESET_LINK = re.compile(r"\]\(preset:([^)\s]*)\)")
@@ -247,7 +246,20 @@ def shows_the_presets_scene(window, preset, built=None):
     )
 
 
-@pytest.mark.parametrize("preset", presets.ALL, ids=lambda p: p.key)
+# Tier 11d's lesson is rung-3 work, written on wip/tier11d; until it is merged, its presets'
+# link check is expected to fail, here and nowhere else. Strict: the mark must go when the
+# lesson arrives.
+LESSON_ON_ITS_OWN_BRANCH = {"11d"}
+
+
+def _link_case(preset):
+    mark = pytest.mark.xfail(
+        strict=True, reason="Tier 11d's lesson is being written on wip/tier11d"
+    )
+    return pytest.param(preset, marks=mark if preset.tier in LESSON_ON_ITS_OWN_BRANCH else ())
+
+
+@pytest.mark.parametrize("preset", [_link_case(p) for p in presets.ALL], ids=lambda p: p.key)
 def test_every_preset_is_linked_from_its_own_tiers_lesson(preset):
     assert NOTES and LINKED
     linked = {tier_of(note): set(links_in(note)) for note in NOTES}
@@ -311,16 +323,10 @@ def test_every_preset_a_lesson_links_to_builds_and_a_click_on_its_link_loads_tha
     ) and built.stop is not None  # builds a scene with something in it and a stop
     assert window.scene is not before and shows_the_presets_scene(window, preset, built)
     assert window.lesson_presets.currentItem().text() == preset.name
-    assert window.explainer.browser.toPlainText().startswith(as_read(preset.name))
+    assert window.explainer.browser.toPlainText().startswith(preset.name)
     assert window.lesson_text.source().isEmpty()  # the browser did not navigate
     assert window.lesson_text.toPlainText() == lesson
     assert window.lesson_text.verticalScrollBar().value() == scrolled  # the lesson keeps its place
-
-
-def as_read(name):
-    """A preset's name as the reader prints it: t_c is set as t with a lowered c, so its text
-    holds no underscore (the heading is `## name`, set by viz.markdown_page with this pattern)."""
-    return markdown_page._SUBSCRIPT.sub(r"\1\2", name)
 
 
 def _shard(keys):

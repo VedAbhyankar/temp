@@ -28,7 +28,7 @@ def test_each_explainer_has_its_sections_and_its_code_builds_the_same_scene(pres
     [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
     by_hand = Scene()
     namespace = {"scene": by_hand, "horizons": horizons, "G": G, "KILOGRAM": KILOGRAM,
-                 "Vector3": vector.Vector3, "Vector2": vector.Vector2, "cavendish": cavendish, "predictions": predictions, **{n: getattr(quantity, n) for n in quantity.__all__}}  # fmt: skip
+                 "Vector3": vector.Vector3, "Vector2": vector.Vector2, "cavendish": cavendish, **{n: getattr(quantity, n) for n in quantity.__all__}}  # fmt: skip
     exec(code, namespace)
     assert readings.snapshot(by_hand) == readings.snapshot(presets.load(preset))
 
@@ -51,19 +51,9 @@ def test_halleys_return_comes_nearer_the_observed_with_each_planet_added():
 def test_the_evidence_sets_each_run_beside_the_observed_perihelion():
     preset = presets.find_preset("HALLEYS_COMET_RETURNS")
     rows = readings.evidence(Scene(), preset)
-    assert [row["verdict"] for row in rows] == ["undecided"] * 7
-    assert rows[0]["theory"].startswith("Newton's law, Halley's 1705 orbit")
+    assert [row["verdict"] for row in rows] == ["undecided"] * 4
     days = [row["prediction"]["value"] / 86400 for row in rows]
-    assert 10.5 < days[4] - 12.0623 < 10.7  # hindsight, Jupiter and Saturn: Mar 23.64
-
-
-def test_halleys_own_orbit_returns_after_his_76_years_under_the_sun_alone():
-    run = predictions.precomputed("halley_1705")
-    alone = run["runs"]["the Sun alone"]
-    kepler = float(predictions.HALLEY_TP_JD) + 76 * 365.25
-    assert abs(alone["return_jd"] - kepler) < 2 * alone["truncation_days"]
-    epochs = list(run["sao_epochs"].values())
-    assert abs(epochs[0][-1] - epochs[1][-1]) < 0.12  # the 12h/0h epoch: inside the estimate
+    assert 10.5 < days[1] - 12.0623 < 10.7  # Jupiter and Saturn: Mar 23.64, against Mar 13.06
 
 
 @pytest.mark.slow
@@ -117,8 +107,7 @@ def test_cavendish_ball_is_drawn_at_g_m_over_d_squared_and_the_earth_agrees_with
     moved = scene.reading(ball.id).x[0].value
     assert 1.0 < moved / (0.5 * pull * 120.0**2) < 1.01  # the gap closes: the pull grows
     rows = readings.evidence(scene, preset)
-    assert [row["verdict"] for row in rows] == ["agrees", "agrees", "agrees", "undecided"]
-    assert abs(rows[1]["measured"]["value"] - 5.482) < 1e-3  # his averaging: 4.88 read as 5.88
+    assert [row["verdict"] for row in rows] == ["agrees", "agrees", "undecided"]
     assert abs(rows[0]["prediction"]["value"] - 5.5134) < 1e-3
 
 
@@ -132,8 +121,7 @@ def test_the_planets_turn_mercurys_perihelion_as_clemence_found_and_43_are_left(
     assert abs(venus - 277.856) < 2.0
     rows = readings.evidence(Scene(), presets.find_preset("MERCURYS_PERIHELION"))
     assert [row["verdict"] for row in rows] == ["disagrees"]
-    assert 43.0 < 574.095 - rows[0]["prediction"]["value"] < 45.0
-    assert 67.0 < rows[0]["separation"] < 69.0  # 0.41 and 0.50 in quadrature
+    assert 43.0 < 5599.74 - rows[0]["prediction"]["value"] < 45.0
 
 
 @pytest.mark.slow
@@ -141,19 +129,3 @@ def test_the_venus_run_comes_back_from_its_seed():
     stored = predictions.precomputed("mercury")["rates_arcsec_per_century"]["Venus"]
     again = predictions.perihelion_rate(("Venus",), predictions.MERCURY_STEPS[0])
     assert again == pytest.approx(stored[0], abs=1e-6)
-
-
-def test_the_float_run_lies_inside_the_worlds_range_on_the_mercury_window():
-    # A5.29: the LongRun and the World step the same law; the float run's Mercury must lie
-    # inside the World's declared range, and the two nominal runs within a millimetre.
-    from simulation.presets.tier5_predictions import long_run_beside_the_world
-
-    apart, world_range, inside = long_run_beside_the_world()
-    assert inside and apart < 1e-3 and apart < world_range
-
-
-@pytest.mark.slow
-def test_halleys_own_orbit_comes_back_from_its_seed():
-    stored = predictions.precomputed("halley_1705")["runs"]["the Sun alone"]["perihelia_half"]
-    again = predictions.halley_1705_return(("Sun",), predictions.HALLEY_STEPS[1])
-    assert again == pytest.approx(stored, abs=1e-6)

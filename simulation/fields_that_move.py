@@ -13,7 +13,6 @@ import logging
 import math
 
 from engine.tier0_kinematics_scalar.quantity import METRE, Quantity, require
-from engine.tier10_analytical import numbers
 from engine.tier11c_fields_that_move import dispersion, retarded
 from engine.tier11c_fields_that_move.field_momentum import (
     EnergyAccount,
@@ -271,25 +270,6 @@ class FieldSpace:
                 ) from None
             found[name] = retarded.force(charge, *field, v)  # A11.53
         return found
-
-    def retarded_distances(self, t):
-        """[(source, at, t_r, R)] for each ordered pair of driven charges in the retarded
-        formulation, None in the instantaneous one: the time t_r (s) the news now reaching the
-        charge `at` left `source`, and the distance R (m) from the source's place then, each a
-        quantity with its proven range (A11.43). R = c (t - t_r) is the distance the far field
-        falls with, as 1 / R."""
-        if self.formulation != "retarded":
-            return None
-        rows = []
-        for source, (_, path) in sorted(self.charges.items()):
-            for at, (_, other) in sorted(self.charges.items()):
-                if at == source:
-                    continue  # A11.46: a charge's own field does not act on it
-                x = other.position(t)
-                tr = retarded.retarded_time(path, x, t, c=self.speed)
-                d = tuple(Quantity(float(a)) - b for a, b in zip(x, path.position(tr)))
-                rows.append((source, at, tr, numbers.sqrt(sum(p * p for p in d))))
-        return rows
 
     def momentum_account(self, t):
         """The third law's failure and the field that pays for it, at t (A11.45).

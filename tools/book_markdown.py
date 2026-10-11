@@ -14,8 +14,6 @@ definitions ([^1]: …), and the book's own fences, closed by a line ::: alone:
     ::: problem LABEL KIND      a numbered problem; a line "::: shows" opens what a
                                 correct answer must show
     ::: margin                  a note set in the margin beside the text
-    ::: sim                     "In the simulation": how the passage is implemented, set
-                                in a closed <details> beside it (docs/book/README.md)
 
     {{session}} … {{/session}}  lines of Python run as the page is built
     {{code:FILE:NAME}}          code cut from a file, on a line of its own
@@ -43,7 +41,7 @@ import book_math
 HEADING = re.compile(r"^(#{1,6}) +(.*?)\s*$")
 FENCE = re.compile(r"^```\s*([\w-]*)\s*$")
 FIGURE = re.compile(r"^:::\s*figure\s+([A-Za-z0-9_-]+)\s*$")
-BOX = re.compile(r"^:::\s*(example|problem|margin|sim)\b\s*(.*?)\s*$")
+BOX = re.compile(r"^:::\s*(example|problem|margin)\b\s*(.*?)\s*$")
 SHOWS = re.compile(r"^:::\s*shows\s*$")
 LIST_ITEM = re.compile(r"^( *)([-*+]|\d+[.)]) +(.*)$")
 TABLE_RULE = re.compile(r"^\|?\s*:?-{3,}:?\s*(?:\|\s*:?-{3,}:?\s*)*\|?\s*$")
@@ -86,15 +84,11 @@ def blocks(lines):
             i = end + 1
         elif FIGURE.match(line):
             end = _closing(lines, i, lambda text: text.strip() == ":::")
-            _no_inner_fence(lines, i, end)
             out.append(("figure", FIGURE.match(line).group(1), lines[i + 1 : end]))
             i = end + 1
         elif BOX.match(line):
             end = _closing(lines, i, lambda text: text.strip() == ":::")
             kind, rest = BOX.match(line).groups()
-            _no_inner_fence(lines, i, end)
-            if kind in ("margin", "sim") and rest:
-                raise ValueError(f"line {i + 1}: '::: {kind}' takes no words after it: {rest!r}")
             body = lines[i + 1 : end]
             if kind == "problem":
                 split = next((k for k, text in enumerate(body) if SHOWS.match(text)), len(body))
@@ -146,18 +140,6 @@ def _closing(lines, start, closes):
         if closes(lines[end]):
             return end
     raise ValueError(f"unclosed block from line {start + 1}: {lines[start]!r}")
-
-
-def _no_inner_fence(lines, start, end):
-    """Fences do not nest: the first ::: closes a fence, so a fence opened inside one would
-    close it early. Say so, naming the lines, and build no wrong page."""
-    for k in range(start + 1, end):
-        if FIGURE.match(lines[k]) or BOX.match(lines[k]):
-            raise ValueError(
-                f"line {k + 1}: '{lines[k].strip()}' opens inside '{lines[start].strip()}' "
-                f"(line {start + 1}); fences do not nest, so close the first with ::: or "
-                "move the second beside it"
-            )
 
 
 def _cells(row):
@@ -322,8 +304,6 @@ def _block(block, chapter, tight):
         return chapter.problem(block[1], block[2], block[3])
     if kind == "margin":
         return chapter.margin(block[2])
-    if kind == "sim":
-        return chapter.sim(block[2])
     if kind == "directive":
         return chapter.directive(block[1])
     if kind == "quote":

@@ -111,18 +111,13 @@ def lever_arm(body, offset, normal):
     return offset.cross(normal)
 
 
-def inverse_effective_mass(a, b, rn_a, rn_b, reaction=1.0):
+def inverse_effective_mass(a, b, rn_a, rn_b):
     """K, how much the closing speed changes per unit of impulse.
 
         K = 1/m_a + 1/m_b + (r_a x n)^2 / I_a + (r_b x n)^2 / I_b
 
-    (A7.5). reaction: λ, a plain number, the impulse body a takes as a multiple of the one
-    body b takes; 1 in our universe (A4.3). Where a scene's universe bends it, a's share is λ
-    times as large: K = 1/m_b + (r_b x n)^2 / I_b + λ (1/m_a + (r_a x n)^2 / I_a).
+    (A7.5)
     """
-    if reaction != 1.0:  # A4.3 bent: body a takes λ times the impulse b takes
-        second = inverse_mass(b) + inverse_inertia(b) * square(rn_b)
-        return second + reaction * (inverse_mass(a) + inverse_inertia(a) * square(rn_a))
     return (
         inverse_mass(a) + inverse_mass(b)
         + inverse_inertia(a) * square(rn_a) + inverse_inertia(b) * square(rn_b)

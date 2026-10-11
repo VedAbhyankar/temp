@@ -55,28 +55,3 @@ def pressure_scatter(rate, window):
     independent kicks arriving at `rate`: √(4 / (π R τ)), in any number of axes, since a
     kick is 2 m v_n and the flux-weighted v_n has ⟨v_n²⟩ / ⟨v_n⟩² = 4/π."""
     return math.sqrt(4.0 / (math.pi * rate * window))
-
-
-def epstein_drag(axes, density, reach, mass, temperature, boltzmann):
-    """ζ, the drag per unit speed on a slow heavy disc (sphere) in a dilute gas whose
-    molecules bounce off it as off a mirror, `reach` = R + r its contact radius (A12.104):
-
-        ζ = 2 √(2π) n a √(m k T) in a plane,  ζ = (4π/3) n m ⟨v⟩ a² in space (Epstein 1924),
-
-    the plane's derived in docs/tier_notes/tier12.md, "Einstein's relation in the gas"."""
-    if axes not in (2, 3):  # A12.104: a gas in a plane or in space
-        raise ValueError(f"a gas in two or three axes, not {axes}")
-    if min(density, reach, mass, temperature) <= 0.0:  # A12.104: a hot gas of bodies
-        raise ValueError("a density, a reach, a mass and a temperature above zero")
-    if axes == 2:
-        root = math.sqrt(mass * boltzmann * temperature)
-        return 2.0 * math.sqrt(2.0 * math.pi) * density * reach * root
-    speed = mean_speed(3, mass, temperature, boltzmann)
-    return 4.0 * math.pi / 3.0 * density * mass * speed * reach**2
-
-
-def drag_rise(speed, mass, temperature, boltzmann):
-    """The relative rise of a plane's Epstein drag at speed V above ζ V: V²/(8 s²) less
-    V⁴/(192 s⁴), s² = k T / m, the series' first two terms (A12.104)."""
-    ratio = speed * speed * mass / (boltzmann * temperature)
-    return ratio / 8.0 - ratio * ratio / 192.0

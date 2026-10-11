@@ -117,14 +117,14 @@ ASSUMPTIONS = (Assumption(
     ),
     Assumption(
         "A13.28",
-        "A light clock's mirrors move together, at any angle to the motion",
-        "Two mirrors moving together and unpushed, d apart in the scene's frame, return a flash "
-        "at c every 2√Δ/(c^2 - v^2), Δ = (d · v)^2 + (c^2 - v^2) d · d: γ 2L0/c, L0 their "
-        "distance in their own frame, across the motion or along it.",
+        "A light clock's mirrors lie across its motion",
+        "Two mirrors held L apart across the clock's velocity, moving together and unpushed, keep "
+        "that distance in every frame moving along it; the flash between them runs at c, so the "
+        "clock ticks every γ 2L/c.",
         [f"{_PKG}.light_clock.LightClock.__init__"],
         [
             "tests/test_tier13b_light_clock.py::test_a_clock_whose_mirrors_lie_along_its_motion"
-            "_ticks_with_one_across_and_an_undecided_count_raises",
+            "_is_refused_and_an_undecided_count_raises",
             "tests/test_tier13b_light_clock.py::test_the_scenes_clock_follows_its_mirrors_and"
             "_light_and_is_refused_when_they_part",
         ],

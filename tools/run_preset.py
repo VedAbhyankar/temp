@@ -133,12 +133,6 @@ def report(scene, label):
             print(f"  driven charges, {fields['formulation']} field:")
             for name, force in account["forces"].items():
                 print(f"    force on {name}: {mN(force)} mN")
-            for row in readings.retarded_distances(scene) or []:
-                print(
-                    f"    news on {row['at']} left {row['source']} at t_r = "
-                    f"{row['t_r_s'].value:.6g} ± {row['t_r_s'].radius:.2g} s, R = "
-                    f"{row['R_m'].value:.10g} ± {row['R_m'].radius:.2g} m from there"
-                )
             print(
                 f"    the forces' sum: {mN(account['sum'])} mN; the drivers': {mN(account['drivers'])} mN"
             )
@@ -422,14 +416,6 @@ def main(argv=None):
         signals_report(scene, arguments.signals)
     simultaneous_report(scene, arguments.simultaneous)
     for row in readings.evidence(scene, presets.find_preset(arguments.key)):
-        if row["basis"] == "upper limit":  # A0.40: a bound has no standard uncertainty, so no sigma
-            stated = row["confidence"] or "no confidence stated"
-            print(
-                f"  evidence: {row['theory']}: {row['prediction']['value']:.6g} against "
-                f"{row['label']}: upper limit {row['measured']['value']:.6g} ({stated}): "
-                f"{row['separation']:.4g} of the limit, {row['verdict']}"
-            )
-            continue
         sigma = "none" if row["sigma"] is None else f"{row['sigma']['value']:.3g}"
         apart = "" if row["separation"] is None else f"{row['separation']:.2f} sigma, "
         print(

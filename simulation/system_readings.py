@@ -11,11 +11,10 @@ import math
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity
 from engine.tier12_thermodynamics import brownian as walk
-from engine.tier12_thermodynamics import counting, cycles, einstein, ising_exact, kinetic
-from engine.tier12_thermodynamics import montecarlo, statistics
+from engine.tier12_thermodynamics import counting, cycles, ising_exact, montecarlo, statistics
 from engine.tier12_thermodynamics import van_der_waals as vdw
 from engine.tier12_thermodynamics.units import AVOGADRO, BOLTZMANN
-from simulation import data, demon, fluids, induction, optics_readings, wave_bench_readings
+from simulation import data, demon, fluids, induction, optics_readings
 
 RUN = data.Source("this run", where="the scene's own record")
 MINIMUM_SAMPLES = 20  # fewer samples than this give no average
@@ -354,8 +353,6 @@ def view_rows(scene):
             rows.append(dict(spin_lattice(scene, system.name), grid=system.grid()))
         elif system.kind == "optical table":
             rows.append(optics_readings.table_row(scene, system.name))
-        elif system.kind == "wave bench":
-            rows.append(wave_bench_readings.bench_row(scene, system.name))
         elif system.kind in COUNTED:
             rows.append(counted(scene, system.name))
         elif system.kind == "fluid":
@@ -753,105 +750,5 @@ REPORTERS = {
     "heat engine": _engine_lines,
     **{kind: _counted_lines for kind in COUNTED},
     "optical table": optics_readings.report_lines,
-    "wave bench": wave_bench_readings.report_lines,
     "induction": induction.report_lines,
 }
-
-
-# --- Einstein's relation in a gas --------------------------------------------------------
-
-
-class _Read:
-    """A run's estimate as verdict_row reads it: a mean and its standard error."""
-
-    def __init__(self, mean, error):
-        self.mean, self.error = mean, error
-
-
-def einstein_relation(scene, name):
-    """Einstein's relation now: D from the free runs, the mobility from the driven, D / (μ k T)
-    with its jackknife error beside Einstein's 1 and A0.40's verdict, the measured drag beside
-    Epstein's estimate, and the drag's rise at the drift (A12.102 to A12.104). A run whose
-    heavy disc met a wall is refused (A12.102)."""
-    system = scene.system(name)
-    walls = sum(system.hits)
-    if walls:  # A12.102: the heavy disc in an open gas
-        raise ValueError(f"the heavy disc met a wall {walls} times while sampled (A12.102)")
-    estimate = system.kinetic()
-    row = {
-        "name": name,
-        "kind": system.kind,
-        "pairs": len(system.free),
-        "of pairs": system.pairs,
-        "seed": system.seed,
-        "window": system.window,
-        "kinetic": estimate,
-        "k T": BOLTZMANN.value * system.temperature,
-        "wall meetings": walls,
-        "ratio": None,
-        "predictions": [],
-    }
-    if len(system.free) < einstein.LEAST_PAIRS:  # A12.102: a jackknife needs three pairs
-        return row
-    found = system.relation()
-    d, mu, ratio = found["diffusion"], found["mobility"], found["ratio"]
-    drift = mu[0] * system.force
-    row.update(
-        {
-            "diffusion": d,
-            "mobility": mu,
-            "ratio": ratio,
-            "drag": (1.0 / mu[0], mu[1] / mu[0] ** 2),
-            "drift": drift,
-            "memory": system.heavy[0] * mu[0],
-            "drag rise": kinetic.drag_rise(drift, system.light[0], system.temperature,
-                                           BOLTZMANN.value),  # fmt: skip  A12.104
-            "drag over epstein": (1.0 / mu[0]) / estimate["drag"],
-            "diffusion over epstein": d[0] / estimate["diffusion"],
-        }
-    )
-    row["predictions"] = [
-        verdict_row("Einstein 1905", Quantity(1.0, DIMENSIONLESS), _Read(*ratio),
-                    "D / (mu k T)", "the pairs of runs"),  # fmt: skip
-    ]
-    return row
-
-
-def einstein_evidence(row):
-    """Einstein's ratio 1 beside the run's D / (μ k T), as the preset's evidence row."""
-    return ("Einstein 1905: D = mu k T", Quantity(1.0, DIMENSIONLESS),
-            statistic("D / (mu k T) from the pairs of runs", _Read(*row["ratio"]),
-                      "the scene's pairs of runs"))  # fmt: skip
-
-
-def _einstein_lines(scene, name):
-    row = einstein_relation(scene, name)
-    kin = row["kinetic"]
-    lines = [
-        f"  {name}: {row['pairs']} of {row['of pairs']} pairs of runs, seed {row['seed']}; "
-        f"window {row['window'][0]:.4g} s to {row['window'][1]:.4g} s; the heavy disc's "
-        f"wall meetings while sampled: {row['wall meetings']}",
-        f"    Epstein's estimate: drag {kin['drag']:.5g} kg/s, D {kin['diffusion']:.5g} m^2/s, "
-        f"drift {kin['drift']:.5g} m/s, memory {kin['memory']:.4g} s; n {kin['density']:.5g} "
-        f"per m^2",
-    ]
-    if row["ratio"] is None:
-        return lines
-    d, mu, ratio = row["diffusion"], row["mobility"], row["ratio"]
-    lines += [
-        f"    D = {d[0]:.5g} ± {d[1]:.2g} m^2/s, {row['diffusion over epstein']:.4f} of "
-        f"Epstein's; mu = {mu[0]:.5g} ± {mu[1]:.2g} s/kg; k T = {row['k T']:.5g} J",
-        f"    D / (mu k T) = {ratio[0]:.4f} ± {ratio[1]:.4f}",
-        f"    drag 1/mu = {row['drag'][0]:.5g} ± {row['drag'][1]:.2g} kg/s, "
-        f"{row['drag over epstein']:.4f} of Epstein's; drift {row['drift']:.4g} m/s, the "
-        f"drag's rise there {row['drag rise']:.2g}; memory M mu {row['memory']:.4g} s",
-    ]
-    for p in row["predictions"]:
-        lines.append(
-            f"    {p['theory']}: {p['label']} {p['prediction']:.7g} against {p['measured']:.5g}"
-            f" ± {p['error']:.2g}: {p['separation']:.2f} sigma, {p['verdict']}"
-        )
-    return lines
-
-
-REPORTERS["einstein relation"] = _einstein_lines

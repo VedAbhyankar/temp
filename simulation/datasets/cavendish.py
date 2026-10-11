@@ -7,17 +7,8 @@ table "The following Table contains the Result of the Experiments" prints 29 den
 first 6 made with the first wire and the other 23 with the stiffer one; his text gives 5.48
 for the mean of each set, and the extreme difference of the 23 as .75. He prints no
 uncertainty: the mean's sigma is estimated from the scatter of his repeated results,
-s / sqrt(n), labelled so (DATA.md, rule 2).
-
-The third result, 4.88. His text says the first wire's results give 5.48 by their mean, as
-the second wire's do. The six as printed average 5.31; with the third read as 5.88 they
-average 5.478, his 5.48, and the 29 average 5.482. His averaging took 5.88. The row itself
-gives 4.88: his density is D = N^2 / (10683 B) before small corrections (the paragraph after
-"The mean diameter of the earth is 41800000 feet"), and the next row, with the same wire
-and time of swing, prints 5.07 for a deflection of 14.14 divisions against this row's 14.69;
-5.07 x 14.14 / 14.69 = 4.880. Both readings are kept: the results as his averaging took them,
-which reproduce both his stated means, and as printed, each its own measurement (DATA.md,
-"where sources disagree").
+s / sqrt(n), labelled so (DATA.md, rule 2). The mean of the first six printed values is
+5.31, not 5.48; the lesson tells that story without settling it.
 
 The weights: "Each of the weights weighs 2439000 grains"; their centres "8.85 inches from
 the middle line of the case" when brought to the balls. A grain is 64.79891 mg and an inch
@@ -50,8 +41,6 @@ MORITZ_2000 = Source(
 
 # The 29 densities as printed, water 1, in the table's order.
 FIRST_WIRE = ("5.5", "5.61", "4.88", "5.07", "5.26", "5.55")
-# The first wire's results as his averaging took them: the third read as 5.88 (see above).
-FIRST_WIRE_AVERAGED = ("5.5", "5.61", "5.88", "5.07", "5.26", "5.55")
 SECOND_WIRE = (
     "5.36", "5.29", "5.58", "5.65", "5.57", "5.53", "5.62", "5.29", "5.44", "5.34", "5.79",
     "5.1", "5.27", "5.39", "5.42", "5.47", "5.63", "5.34", "5.46", "5.3", "5.75", "5.68",
@@ -94,14 +83,9 @@ CAVENDISH = Dataset(
             "Cavendish: 'by a mean of those made with the latter wire, it comes out' 5.48",
         ),
         mean_of(
-            "Cavendish's density, the mean of all 29 results as his averaging took them",
-            FIRST_WIRE_AVERAGED + SECOND_WIRE,
-            "the third result read as 5.88, which reproduces his 5.48 for each wire",
-        ),
-        mean_of(
-            "Cavendish's density, the mean of all 29 results as printed",
+            "Cavendish's density, the mean of all 29 results",
             FIRST_WIRE + SECOND_WIRE,
-            "the third result 4.88, as printed and as its own row gives it",
+            "Every result in his table, both wires",
         ),
         stated("Cavendish's density as he states it", "5.48", DIMENSIONLESS, CAVENDISH_1798),
     ],

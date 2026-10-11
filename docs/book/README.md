@@ -34,7 +34,7 @@ A document is written in a file of its own in `docs/book/src/`, named by what it
 
 A file the plan does not hold stops the build. A document the plan holds and nobody has written yet is listed in the contents as in preparation, and a reference to it, `{{ref:ch:7}}`, is printed without a link. A document opens with its title, `# Universal gravitation`. Several authors can write at once: each document and its two module files are its own, and the shared files (`book.md`, the apparatus files below, `tools/book_figures/_draw.py`, `docs/book/applets/kit.js`, `docs/book/book.css`, `tools/build_book.py`) change by addition.
 
-`docs/book/src/appendix-a-the-engines-arithmetic.md` is the sample: it uses every device below, citations, a written note, a block "In the simulation" and the four marks of the apparatus among them.
+`docs/book/src/appendix-a-the-engines-arithmetic.md` is the sample: it uses every device below, citations, a written note and the four marks of the apparatus among them.
 
 ## Writing a document
 
@@ -93,27 +93,6 @@ The distance in the n-th second, ½ g (n² − (n − 1)²) = ½ g (2n − 1), a
 ### Margin notes
 
 `::: margin` … `:::` sets a short note in the margin beside the paragraph that follows it on a wide screen, and in the column on a narrow one or in print. Fences do not nest.
-
-### In the simulation
-
-`::: sim` … `:::` sets, beside the passage it follows, how the simulation implements that passage: the module and function, the assumption ids it enforces, the preset that shows it and the numbers a run gives. It renders as `<details class="sim"><summary>In the simulation</summary>…</details>`, closed, a quiet band under the paragraph; a reader who never opens one reads a complete physics book. The main text never names the project (`docs/book/STYLE.md`, Voice); what the project did goes here. This is the one form of the block: the notes of 2026-10-07 write it `{{sim:...}}`, and the fence is how the build reads it.
-
-```
-The product of two doubles is rounded to the nearer double, so the error of one multiplication is at most u times the product.
-
-::: sim
-`Quantity.__mul__` in `engine/tier0_kinematics_scalar/quantity.py` rounds the radius up (A0.8); `python tools/run_preset.py CAR_FROM_REST --at 10` shows the clock at 10 ± {{eval:radius_of_the_clock}} s. {{index:range!product of}}
-:::
-```
-
-The body is Markdown like any block's: paragraphs, lists, `code`, tables, `{{code:…}}` quotations, `{{session}}`, `{{eval:…}}`, `{{ref:…}}`, `[Name](preset:KEY)` and citations. Four rules the build enforces:
-
-- Fences do not nest: a `::: sim` inside another fence, or any fence inside a `::: sim`, stops the build, naming both lines. A sim block stands between paragraphs, after the passage it serves.
-- No heading inside one (the contents list the main text), and no figure, example or problem (fences do not nest, so the lists of figures and examples never see one).
-- No `{{define:TERM}}` inside one: a term is defined in the main text, and the glossary's "defined in" points there. The build stops with a message naming the term; write the mark in the passage beside the block.
-- `{{index:…}}`, `{{experiment:…}}` and `{{chronology:…}}` are allowed; the index pages link to the mark, and the page opens the block that holds a target on arrival (a link into a closed block would otherwise land on nothing). A preset named in a block gets its card there if no earlier block named it.
-
-The block opens for print. A reworked document (listed in `docs/book/reworked.txt`, see `docs/book/REWORK.md`) is also held to a test: no main-text paragraph names "the engine", "the tier", "the code" or "the simulation's code".
 
 ### References
 
