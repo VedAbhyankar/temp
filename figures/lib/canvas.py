@@ -36,13 +36,13 @@ class Canvas:
         self.texts = []  # (Box, words) of every line of text drawn
         self.marks = []  # Boxes of shapes labels must avoid
         self.lines = []  # (P, P) segments labels must not cross
-        self.unlabelled = []  # names of marks named in the caption's key, not on the page
+        self.unlabelled = []  # names of marks that the caption's key names, with no label here
 
     def name_mark(self, name, anchor=None, label=False, ink=style.INK, prefer=()):
         """Every mark is named: on the page beside `anchor` when `label`, else in the caption's
         key (Caption.key), which Canvas.write checks."""
         if not name:
-            raise ValueError("every mark on a teaching figure is named (docs/figures.md, rule 4)")
+            raise ValueError("every mark on a teaching figure is named (figures/README.md, rule 4)")
         if label:
             return self.label(anchor, name, ink=ink, size=style.SMALL, prefer=prefer)
         self.unlabelled.append(name)

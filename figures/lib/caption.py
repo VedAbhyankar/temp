@@ -1,7 +1,7 @@
 """A figure's caption: the one idea it shows, what to look at, what it shows, and a key naming
 every mark not labelled on the page; Canvas.write refuses a figure whose caption lacks any.
 
-The rules are docs/figures.md's (owner notes 2026-10-09, items 32, 54 and 56).
+The rules are figures/README.md's (owner notes 2026-10-09, items 32, 54 and 56).
 """
 
 import html
@@ -10,7 +10,7 @@ import html
 class Caption:
     """idea: the figure's one idea, a short phrase; look_at: a sentence beginning "Look at";
     shows: what the figure shows, with its numbers; key: {mark name: what it is} for every
-    mark named in the caption rather than on the page; source: the run and the data."""
+    mark the caption names, when the page carries no label for it; source: the run and the data."""
 
     def __init__(self, idea, look_at, shows, source, key=None):
         if not look_at.startswith("Look at "):

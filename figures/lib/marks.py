@@ -42,15 +42,25 @@ def origin_dot(canvas, at, ink):
         f'<circle cx="{at.x:.1f}" cy="{at.y:.1f}" r="{style.ORIGIN_DOT}" fill="{ink}" '
         f'stroke="{style.PAPER}" stroke-width="1.2"/>'
     )
+    r = style.ORIGIN_DOT
+    canvas.avoid_box(Box(at.x - r, at.y - r, at.x + r, at.y + r))
 
 
-def arrow(canvas, tail, tip, label, ink=style.INK, width=style.ARROW_WIDTH, dash=None, prefer=None):
-    """An arrow from `tail` to `tip` (page points), always anchored by its origin dot at the
-    tail, its label placed beyond the head where that is free; returns the label's Box.
+def _away(unit_sign):
+    """The label directions beyond a sign pair, the diagonal first, without the zero direction."""
+    sx, sy = unit_sign
+    return tuple(d for d in ((sx, sy), (sx, 0), (0, sy)) if d != (0, 0))
 
-    label: a line or lines naming it; an arrow without a name is refused (docs/figures.md)."""
+
+def arrow(canvas, tail, tip, label, ink=style.INK, width=style.ARROW_WIDTH, dash=None, prefer=None, origin=None):
+    """An arrow from `tail` to `tip` (page points), anchored by its origin dot at the tail, its
+    label placed beyond the head where that is free; returns the label's Box.
+
+    label: a line or lines naming the arrow; an arrow without a name is refused (figures/README.md).
+    origin: the name of the point the arrow acts at, placed behind the tail where it is free; a
+    pair of arrows from one point names it once, on the first."""
     if not label:
-        raise ValueError("every arrow is named on the page (docs/figures.md, rule 4)")
+        raise ValueError("every arrow is named on the page (figures/README.md, rule 4)")
     d = tip - tail
     shaft_end = tip - (style.HEAD_LENGTH * 0.8) * d.unit() if d.norm() > style.HEAD_LENGTH else tail
     canvas.add(_line(tail, shaft_end, ink, width, dash))
@@ -59,7 +69,10 @@ def arrow(canvas, tail, tip, label, ink=style.INK, width=style.ARROW_WIDTH, dash
     canvas.avoid_segment(tail, tip)
     u = d.unit()
     beyond = (_sign(u.x), _sign(u.y))
-    order = prefer or (beyond, (beyond[0], 0), (0, beyond[1]))
+    if origin:
+        back = tuple(-s for s in beyond)
+        canvas.label(tail, origin, ink=style.INK_2, size=style.SMALL, prefer=_away(back), leader=False)
+    order = prefer or _away(beyond)
     return canvas.label(tip, label, ink=ink, prefer=order)
 
 
@@ -67,18 +80,26 @@ def _sign(a, dead=0.38):
     return 0 if abs(a) < dead else (1 if a > 0 else -1)
 
 
-def vector(canvas, at, vec, scale, magnitudes, label, factor=1.0, prefer=None):
+def vector(canvas, at, vec, scale, magnitudes, label, factor=1.0, prefer=None, origin=None):
     """A vector drawn from page point `at`: length `scale` pixels per unit times `factor`, colour
     its true magnitude on `magnitudes` (style.Magnitudes). Returns (tip, colour).
 
     vec: a reading's figure or a Vector, scene axes (y up); factor: an exaggeration, marked by
-    the caller with exaggeration() when it is not 1."""
+    the caller with exaggeration() when it is not 1; origin: the name of the point it acts at."""
     v = values(vec)
     magnitude = math.hypot(*v)
     tip = at + (scale * factor) * P(v[0], -v[1])
     ink = magnitudes.colour(magnitude)
-    arrow(canvas, at, tip, label, ink, prefer=prefer)
+    arrow(canvas, at, tip, label, ink, prefer=prefer, origin=origin)
     return tip, ink
+
+
+def reference_line(canvas, a, b, name, ink=style.INK_3, label=False, prefer=()):
+    """A dashed guide from a to b (page points), a mark of the figure: named on the page beside
+    its middle when `label`, else in the caption's key (Canvas.name_mark)."""
+    canvas.add(_line(a, b, ink, 1.0, dash="4 3"))
+    canvas.avoid_segment(a, b)
+    return canvas.name_mark(name, 0.5 * (a + b), label, ink=ink, prefer=prefer)
 
 
 def colour_bar(canvas, top_left, magnitudes, ticks, length=180.0, thickness=10.0, title=None):
@@ -112,6 +133,11 @@ def angle_arc(canvas, centre, start, end, radius, label, ink=style.INK):
         f'<path d="M {a.x:.1f} {a.y:.1f} A {radius} {radius} 0 {large} {turn} {b.x:.1f} {b.y:.1f}" '
         f'fill="none" stroke="{ink}" stroke-width="1.1"/>'
     )
+    # The arc is an obstacle for the labels: its chords, sixteen to the sweep.
+    steps = 16
+    points = [centre + polar(start + sweep * k / steps, radius) for k in range(steps + 1)]
+    for p, q in zip(points, points[1:]):
+        canvas.avoid_segment(p, q)
     middle = centre + polar(start + sweep / 2.0, radius)
     out = polar(start + sweep / 2.0)
     return canvas.label(middle, label, ink=ink, size=style.SMALL, prefer=((_sign(out.x), _sign(out.y)),))
@@ -128,6 +154,8 @@ def dimension_line(canvas, a, b, label, offset=16.0, ink=style.INK_2):
     canvas.add(_head(a2, a2 - b2, ink, 7.0, 3.0))
     canvas.add(_head(b2, b2 - a2, ink, 7.0, 3.0))
     canvas.avoid_segment(a2, b2)
+    canvas.avoid_segment(a + 0.2 * n, a2 + 0.25 * n)
+    canvas.avoid_segment(b + 0.2 * n, b2 + 0.25 * n)
     middle = 0.5 * (a2 + b2)
     side = n.unit()
     return canvas.label(middle, label, ink=ink, size=style.SMALL, prefer=((_sign(side.x), _sign(side.y)),), leader=False)
@@ -152,6 +180,7 @@ def exaggeration(canvas, at, factor, what, prefer=((1, -1),)):
         f'<circle cx="{at.x:.1f}" cy="{at.y:.1f}" r="5" fill="none" stroke="{style.EXAGGERATED}" '
         f'stroke-width="1.4"/>'
     )
+    canvas.avoid_box(Box(at.x - 5, at.y - 5, at.x + 5, at.y + 5))
     what = list(what)
     lines = ([f"× {factor:g}: {what[0]}"] if factor else [what[0]]) + what[1:]
     box = canvas.label(at, lines, ink=style.EXAGGERATED, size=style.SMALL, prefer=prefer)
@@ -172,6 +201,8 @@ def axes(canvas, frame, x_ticks, y_ticks, x_title, y_title):
     corner = P(box.left, box.bottom)
     canvas.add(_line(corner, P(box.right, box.bottom), style.INK, 1.0))
     canvas.add(_line(corner, P(box.left, box.top), style.INK, 1.0))
+    canvas.avoid_segment(corner, P(box.right, box.bottom))
+    canvas.avoid_segment(corner, P(box.left, box.top))
     for value, words in x_ticks:
         x = frame(value, frame.y_range[0]).x
         canvas.add(_line(P(x, box.bottom), P(x, box.bottom + 4), style.INK, 1.0))
