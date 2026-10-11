@@ -135,6 +135,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A4.13 | 4 | engine | A body sheds mass in parcels, each leaving at the exhaust velocity | - |
 | A4.14 | 4 | engine | A stage drops at one place and one velocity | - |
 | A4.15 | 4 | simulation | A rocket's mass changes during a run, by its engine alone | - |
+| A4.16 | 4 | simulation | The collision law: the vector momentum is kept | - |
 | A5.1 | 5 | engine | Gravitation acts instantly at a distance (spec A5) | A5 |
 | A5.2 | 5 | engine | G is a measured constant | T5.1 |
 | A5.3 | 5 | engine | Gravitation is G m1 m2 over r squared | T5.2 |
