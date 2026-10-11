@@ -78,7 +78,7 @@ book after, chapter by chapter for tiers that are stable.
 2. Lanes of docs/plans/roadmap.md: A, Tiers 3 to 10 breadth first, then 11a to 13b; B, the mission's capabilities
    under their own tiers; C, the shapes library and figures, height views, colour as magnitude; D, docs/book/SPEC.md
    then the rework of stable chapters; E, review; F, small fixes batched on Haiku.
-3. Tiers 14a to 14c with 15a to 15c (docs/plans/beyond_tier_13.md, after_tier_13.md).
+3. Tiers 14a to 14c with 15a to 15c (docs/plans/beyond_tier_13.md, archive/after_tier_13.md).
 4. The end phase (roadmap): Python in the browser, causes set live, the dependency map, separated engines and the
    mathematics library, idealized objects, the history's commit messages, the restructuring, the scene language, the
    platforms.
@@ -167,7 +167,7 @@ The work left, in agent-hours:
 | The book to the owner's notes of 2026-10-07 and 08: every chapter reworked self-contained, experiments in full, screenshots, the chapters still unwritten (12, 15, 16, 18, 20, 21, 23, 24), Interludes C and D, the epilogue, Appendices D and E | 140 to 200 |
 | The sandbox and QA passes | 15 to 25 |
 | Through Tier 13b and the book complete | 325 to 490 |
-| The post-13 line, Phases A to D (`after_tier_13.md`) | 300 to 320 |
+| The post-13 line, Phases A to D (`archive/after_tier_13.md`) | 300 to 320 |
 | The end phase (restructuring, language, platforms) | 35 to 60 |
 
 Wall clock. The usage allowance sets the pace: one account delivered about 150 to 250
