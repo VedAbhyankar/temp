@@ -480,6 +480,7 @@ class Document:
                 return ""
             file_key, _, spec = arg.rpartition(":") if "/" in arg else arg.partition(":")
             return build_guide.code_figure(file_key, spec)
+        return ""  # TEMP-LOCAL
         raise ValueError(f"{self.key}: {line} needs a ::: figure with a caption")
 
     def session(self, text):

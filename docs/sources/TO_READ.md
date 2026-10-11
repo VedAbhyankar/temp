@@ -555,3 +555,18 @@ Traced on 2026-10-09. Still to read:
 | Lead's density, 11340 kg/m³ near 20 °C | CRC Handbook, "Density of metals" | chosen, for the leaden globe's unrecorded size |
 | The standard atmosphere's density at 4000 m, about 0.82 kg/m³ | U.S. Standard Atmosphere (1976), Table I | in the skydiver's explainer, from memory |
 | Tipler (1987) p. 105, Ardley (1994) p. 57 and the Exploratorium on a skydiver's terminal speed | the books themselves | read through the Physics Factbook's quotations |
+
+## Chapter 21, temperature and pressure (`docs/book/src/21-temperature-and-pressure.md`, `docs/book/dossiers/21.md`)
+
+| What | Where | Status |
+|---|---|---|
+| Boyle's table and the notes below it, at first hand; the publisher and place of the second edition (1662) | R. Boyle, *New Experiments Physico-Mechanicall*, 2nd ed., "A Defence of the Doctrine Touching the Spring and Weight of the Air", pt. II, chap. V | read through Giunta (2003) and ChemTeam's transcriptions |
+| Bernoulli's Latin of section X, and the pages of the 1738 edition | *Hydrodynamica* (Strasbourg, 1738), sect. X | read in Bruce's translation (2014), his pages cited |
+| Maxwell's paper at first hand, its Phil. Mag. pages | *Phil. Mag.* 4th ser. 19 (1860), 19-32 | read in the *Scientific Papers*, vol. 1 (1890), 377-382 |
+| Clausius's German original | *Annalen der Physik* 100 (1857), 353-380 | read in the *Phil. Mag.* translation, 14 (1857), 108-127 |
+| Miller and Kusch's paper: the oven temperatures, the selector's geometry and resolution, the error bars, their account of the high-speed excess | *Phys. Rev.* 99 (1955), 1314-1321 | read through Llanos, Miller and Hintz, arXiv:1312.0166, fig. 6 and its quotations (also under Tier 12 above) |
+| Herapath's own paper of 1821 | the journal and pages, untraced | the date from Waterston (1858) as Rayleigh quotes it |
+| Mariotte's statement of the law | Mariotte's work and its date, untraced | untraced; the chapter cites only Clausius's name for the law |
+| van der Waals's thesis of 1873 | his thesis, dated 1873 in `docs/plans/historical_presets.md` and the Tier 12 notes | unread; the equation is given in its modern form only |
+| Henderson's equation of state for hard discs and the virial series it is checked against | D. Henderson, *Mol. Phys.* 30 (1975); Clisby and McCoy (2006) as tabulated by Tian, Gui and Mulero (2016) | from `docs/tier_notes/tier12.md`; unread at first hand |
+| Boltzmann's 1872 paper | the paper of 1872 ("Weitere Studien"), its journal and pages untraced here | read through Uffink (2024), §3.1 |
