@@ -14,6 +14,7 @@ Derivation: docs/tier_notes/tier9.md, "The simulation".
 from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity
 from engine.tier1_vectors.vector import Vector, agrees
 from engine.tier3_energy.units import JOULE
+from engine.tier9_oscillation import air_drag
 from engine.tier9_oscillation import chain as chains
 from engine.tier9_oscillation import spring as elements
 from engine.tier9_oscillation.stepping import SpringWorld
@@ -47,6 +48,8 @@ class Oscillation:
     def __init__(self):
         self.springs, self.dashpots, self.contacts = {}, {}, {}
         self.drags, self.drives = {}, {}  # id -> damping; (id, name) -> DrivingForce
+        self.airs = {}  # id -> AirDrag, drag as the square of the speed (A9.27)
+        self.flags = {}  # id -> [{"start", "end", "low", "high", "reason"}] outside its regime
         self.chains = {}  # name -> {"ids", "spacing", "mass", "stiffness", "ends", ...}
         self.strings = {}  # name -> {"string", "origin", "along", "density"} (A9.8)
         self.world, self.order = None, []
@@ -66,6 +69,7 @@ class Oscillation:
         return (
             any(object_id in (r.first, r.second) for r in links)
             or object_id in self.drags
+            or object_id in self.airs
             or any(i == object_id for i, _ in self.drives)
         )
 
@@ -150,6 +154,14 @@ class Oscillation:
             self.drags[object_id] = elements.checked_damping(damping)  # A9.3
         self.changed()
 
+    def set_air_drag(self, object_id, drag):
+        """A9.27: quadratic drag on the body, an AirDrag; None takes it away."""
+        if drag is None:
+            self.airs.pop(object_id, None)
+        else:
+            self.airs[object_id] = drag
+        self.changed()
+
     def set_drive(self, object_id, name, drive):
         if drive is None:
             self.drives.pop((object_id, name), None)
@@ -163,6 +175,8 @@ class Oscillation:
             for name in [n for n, r in table.items() if object_id in (r.first, r.second)]:
                 del table[name]
         self.drags.pop(object_id, None)
+        self.airs.pop(object_id, None)
+        self.flags.pop(object_id, None)
         self.drives = {key: d for key, d in self.drives.items() if key[0] != object_id}
         for name in [n for n, c in self.chains.items() if object_id in c["ids"]]:
             del self.chains[name]
@@ -171,7 +185,7 @@ class Oscillation:
     def reset(self):
         """Back to the start: every lump undone, the log, the heat and the work cleared."""
         self.log, self.world, self.calculators, self.previous = [], None, {}, None
-        self.past, self.reached = {}, None
+        self.past, self.reached, self.flags = {}, None, {}
         for held in self.strings.values():
             held["string"].restart()
         self.heat, self.work = Quantity(0.0, JOULE), Quantity(0.0, JOULE)
@@ -181,7 +195,7 @@ class Oscillation:
     def system(self, scene, bodies):
         """The engine's SpringSystem of `bodies`, its springs and dashpots by index."""
         index = {o.id: i for i, o in enumerate(bodies)}
-        made = SpringSystem([o.mass for o in bodies])
+        made = SpringSystem([o.mass for o in bodies], scene.rule("A2.2"))  # A2.2, as bent
         for name, r in self.springs.items():
             reference = None
             if r.meets and r.second is not None:
@@ -199,6 +213,8 @@ class Oscillation:
             made.add_contact(name, r.element, index[r.first], second, r.anchor)  # A9.12
         for object_id, damping in self.drags.items():
             made.set_drag(index[object_id], damping)
+        for object_id, drag in self.airs.items():
+            made.set_air_drag(index[object_id], drag)  # A9.27
         for (object_id, name), drive in self.drives.items():
             made.set_drive(index[object_id], name, drive)
         return made
@@ -265,7 +281,27 @@ class Oscillation:
             self.retire(end=time)  # A9.25: the forms were not advanced past this step's start
             self.calculators = {}
         self.reached = time + dt
+        self.note_regimes(scene, time, time + dt)
         return meetings
+
+    def note_regimes(self, scene, start, end):
+        """A9.28: each body whose Reynolds number left its drag's regime in the step is
+        flagged, the span from the step's start extended while it stays outside; the run goes
+        on, its drag held at the constant C_d it was given."""
+        for object_id, drag in self.airs.items():
+            speed = scene.get_object(object_id).particle.v.magnitude()
+            spans = self.flags.setdefault(object_id, [])
+            if drag.inside(speed):  # A9.28: inside the regime nothing is flagged
+                if spans and spans[-1]["open"]:
+                    spans[-1]["open"] = False
+                continue
+            re = drag.reynolds(speed).value
+            if spans and spans[-1]["open"]:
+                span = spans[-1]
+                span["end"], span["low"], span["high"] = end, min(span["low"], re), max(span["high"], re)
+            else:
+                spans.append({"start": start, "end": end, "low": re, "high": re, "open": True})
+            spans[-1]["reason"] = air_drag.regime_reason(drag, speed)
 
     def step_strings(self, scene):
         """Step every string by the scene's step, which must be the string's own (A9.8)."""
@@ -319,6 +355,8 @@ class Oscillation:
             loss = loss - push.dot(vs[link.first] - far)
         for index, damping in system.drags.items():
             loss = loss + damping * vs[index].dot(vs[index])
+        for index, drag in system.airs.items():  # A9.27: kappa |v|^3
+            loss = loss + drag.power(vs[index])
         for (index, _), drive in system.drives.items():
             gain = gain + drive.at(time).dot(vs[index])
         return loss, gain
@@ -349,7 +387,7 @@ class Oscillation:
         each with its reason (A9.18)."""
         found = {}
         names = {o.id: o.name for o in scene.objects()}
-        if self.dashpots or self.drags:
+        if self.dashpots or self.drags or self.airs:
             fed = [n for n, r in self.dashpots.items() if r.element.source is not None]
             found["energy"] = (
                 f"the dashpot {fed[0]} is fed from outside, by {self.dashpots[fed[0]].element.source}"
@@ -361,7 +399,7 @@ class Oscillation:
             found["energy"] = "masses that meet stick, and their meeting turns energy to heat"
         anchored = [n for n, r in [*self.springs.items(), *self.dashpots.items(),
                                    *self.contacts.items()] if r.second is None]  # fmt: skip
-        outside = anchored or [f"drag on {names.get(i, i)}" for i in self.drags]
+        outside = anchored or [f"drag on {names.get(i, i)}" for i in [*self.drags, *self.airs]]
         outside = outside or [f"the drive {n}" for _, n in self.drives]
         if outside:
             why = f"{outside[0]} pushes from outside the bodies"

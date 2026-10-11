@@ -19,10 +19,12 @@ to be checked; "out" marks one left out.
 | D9.9 | Tacoma Narrows: 12 cycles a minute, a period of 5 s, by stopwatch | F. B. Farquharson (1949), via D. W. Olson, S. F. Wolf and J. M. Hook, *Physics Today* 68(11), 64 (2015) | in the datasets, a statement; Farquharson's report unread |
 | D9.11 | The vertical waves before the twist, 36 to 38 cycles a minute | Olson et al. (2015) | out: one summary contradicts itself |
 | D9.12 | Vortices at about 1 Hz in a 42 mph wind | K. Y. Billah and R. H. Scanlan, *Am. J. Phys.* 59(2), 118–124 (1991) | out: an estimate, in the lesson as the paper's argument |
-| D9.13 | The Millennium Bridge's lateral frequencies, 0.49, 0.77 and 1.05 Hz | "Stabilising the London Millennium Bridge", *Ingenia* (authors and issue to read); P. Dallard et al., *The Structural Engineer* 79(22) (2001) | in the datasets, statements |
-| D9.13 | The spans' modal masses and damping ratios | P. Dallard et al. (2001) | out: the preset's are chosen |
-| — | The damping per walker, −300 N s/m | P. Dallard et al. (2001), as cited by I. Belykh et al., *Nature Communications* 12, 7223 (2021) | in the datasets, a statement |
-| D9.14 | The critical crowd, about 165 walkers (the plan's register gave 160 to 180 from a later paper's summary: unverified, and left out of the lesson) | S. H. Strogatz et al., *Nature* 438, 43–44 (2005); P. Dallard et al. (2001) for Arup's tests | in the datasets, a statement with no uncertainty printed in the summary; the print is to be read |
+| D9.13 | The Millennium Bridge's lateral frequencies | P. Dallard et al., *The Structural Engineer* 79(22), 17–33 (2001), Table 3, p. 33 | read in review 2026-10-08, corrected in the datasets to 0.48, 0.80 and 1.03 Hz (the *Ingenia* article's 0.49, 0.77 and 1.05 Hz were never read, and are dropped) |
+| D9.13 | The spans' modal masses | P. Dallard et al. (2001), Table 3, p. 33 | read 2026-10-08: SL1's 160 t measured is in the datasets; the others are left out (the preset's mass is chosen) |
+| D9.13 | The retrofit's dampers: 37 viscous; tuned mass dampers "over 50", 26 pairs of them vertical | Taylor Devices, "Millennium Bridge" (https://www.taylordevices.com/structural/millennium-bridge-london-england/): 37; D. E. Newland, "Vibration of the London Millennium Footbridge: Part 2, Cure", ICSV9 (2002): 37 and over 50; University of Manchester, Structural Concepts, "Vibration Reduction" (https://www.sites.se.manchester.ac.uk/structural-concepts/?p=579), citing Dallard et al.: 26 pairs vertical, 1 to 3 t | checked in review 2026-10-08: the 37 agrees in two sources; the tuned mass dampers are "over 50" and 26 pairs vertical, consistent; a lateral count (4 pairs, in an earlier draft) is in no source read and is dropped; Dallard's pp. 30–31 (paywalled at istructe.org) unread, and its synopsis gives "in excess of 20% of critical" |
+| D9.13 | The damping ratio, measured 0.6 to 0.8%, assumed in design 0.5% | P. Dallard et al. (2001), p. 21 | read in review 2026-10-08, in the datasets as three statements; the preset's 1% is chosen |
+| — | The damping per walker, −300 N s/m | P. Dallard et al. (2001), p. 27 (Belykh et al., *Nature Communications* 12, 7223 (2021), cite it) | read in review 2026-10-08, in the datasets with Dallard as the source |
+| D9.14 | The critical crowd, about 165 walkers (the plan's register gave 160 to 180 from a later paper's summary) | untraced: not in Dallard et al. (2001) text and tables, S. H. Strogatz et al., *Nature* 438, 43–44 (2005) with its Supplementary Information, or Belykh et al. (2021) | removed from the datasets (Ch. 13, below); no comparison used it. Dallard's own critical number is N_L = 8π f M ζ / k (pp. 27–28), for walkers spread over a sinusoidal mode |
 | D9.15 | Speeds of sound in metals; the handbook's edition and page | CRC Handbook of Chemistry and Physics, "Speed of sound in various media" | in the datasets, precision as printed; edition unread |
 | D9.16 | Wong's 331.29 m/s, 200 ppm at most | G. S. K. Wong, *J. Acoust. Soc. Am.* 79(5), 1359–1366 (1986) | in the datasets |
 | — | Hardy, Telfair and Pielemeier's 331.44 ± 0.05 m/s: is the ± a standard uncertainty, a probable error or a bound? | *J. Acoust. Soc. Am.* 13(3), 226–233 (1942) | in the datasets, read as a standard uncertainty until checked |
@@ -35,7 +37,7 @@ to be checked; "out" marks one left out.
 | D9.22 | Hooke's weights and extensions | R. Hooke, *De Potentia Restitutiva* (1678) | out |
 | D9.23 | A spring's own mass adding a third: the measured periods | Lord Rayleigh, *The Theory of Sound* I (1877), the section; *Am. J. Phys.* 47, 1076 (1979) | out |
 | D9.24 | The wine glass's frequency and the sound's level | W. Lewin, MIT 8.03 Fall 2004, Lecture 10 | out |
-| Ch. 13 | The critical crowd of 165 in `simulation/datasets/oscillators.py`: absent from Belykh et al. (2021), from Strogatz et al. (2005) with its Supplementary Information, and from the text and tables of Dallard et al. (2001), read 2026-10-08 (its figures unread). The −300 N s/m is traced: Dallard et al. (2001), p. 27, k ≈ 300 N s/m, with N_L = 8πcfM/k on p. 28; the dataset's source for it should be Dallard, with Belykh as the citing paper. Dallard's measured lateral frequencies (p. 33, table 3) are 0.48, 0.80 and 1.03 Hz against the dataset's 0.49, 0.77 and 1.05 Hz from Ingenia | Dallard et al. (2001), Fig. 4 and the *J. Bridge Eng.* 6(6), 412–417 (2001) paper, for the measured critical crowd | the chapter cites Dallard for 300 N s/m and 0.80 Hz; 165 stays a statement of the dataset (`docs/book/dossiers/13.md`) |
+| Ch. 13 | The critical crowd of 165 (removed from `simulation/datasets/oscillators.py`): absent from Belykh et al. (2021), from Strogatz et al. (2005) with its Supplementary Information, and from the text and tables of Dallard et al. (2001), read 2026-10-08 (its figures unread). The −300 N s/m is traced: Dallard et al. (2001), p. 27, k ≈ 300 N s/m, with N_L = 8πcfM/k on p. 28; the dataset's source for it should be Dallard, with Belykh as the citing paper. Dallard's measured lateral frequencies (p. 33, table 3) are 0.48, 0.80 and 1.03 Hz against the dataset's 0.49, 0.77 and 1.05 Hz from Ingenia | Dallard et al. (2001), Fig. 4 and the *J. Bridge Eng.* 6(6), 412–417 (2001) paper, for the measured critical crowd | the chapter cites Dallard for 300 N s/m and 0.80 Hz (`docs/book/dossiers/13.md`); the dataset carries Dallard's figures by page and no 165 |
 | Ch. 13 | Hooke's 1678 weights and extensions: the lecture prints a description with weights 1 to 8 and no table of readings (pp. [1]–[2]) | — | read; D9.22 closed as "no readings printed" |
 | Ch. 13 | Gauss's diary, entry 98, in the Latin | C. F. Gauss, *Werke* X.1, p. 542 | read through Cox (1984), pp. 280–281 |
 
@@ -241,10 +243,13 @@ the datasets" marks a figure entered from search summaries, its page to be check
 | D11a.7 | Ørsted's 45° within three-quarters of an inch | H. C. Ørsted, *Experimenta circa effectum conflictus electrici in acum magneticam* (1820), the English translation | traced 2026-10-07 to the English translation, *Annals of Philosophy* 16 (1820), p. 274 ("about 45°" within three-quarters of an inch; "the angle diminishes proportionally"), dated p. 276, Copenhagen, 21 July 1820 (Internet Archive `annalsofphilosop16phil`; docs/book/dossiers/17.md). Left: the Latin pamphlet |
 | D11a.8, D11a.9 | Biot and Savart's 1/d; Ampère's null experiments | *Ann. chim. phys.* 15, 222 (1820); Ampère's *Mémoire* (1827) | partly traced 2026-10-07 through Ampère's *Théorie mathématique* (2nd ed., 1883, of the 1826 text; Internet Archive `thoriemathmatiq00ampgoog`): p. 84 Biot's memoirs of 30 October and 18 December 1820; pp. 84–85 Biot's *Précis*, 2nd ed., vol. 2, pp. 122–123, quoted, the long wire's action "réciproque à la distance"; p. 88 Ampère's two conductors, September 1820. Left: Biot and Savart's note itself (the *Annales* scans carry no volume numbers; Gallica refused), Biot's *Précis*, and Ampère's null figures |
 | D11a.10 | Thomson's tables of m/e and v, tube by tube and gas by gas, by both methods | J. J. Thomson, "Cathode Rays", *Phil. Mag.* (5) 44, 293–316 (1897) | out: THOMSONS_TUBE sets CODATA's e/m_e beside the run |
-| D11a.11 | Millikan's e = (4.774 ± 0.009) × 10⁻¹⁰ esu, its page, and the viscosity of air he used | *Phys. Rev.* 2, 109–143 (1913) | in the datasets (`ELECTRON`); the viscosity (D11a.15) out |
-| D11a.12 | Geiger and Marsden's Table II, the whole gold and silver columns | *Phil. Mag.* (6) 25, 604–623 (1913) | out |
+| D11a.11 | Millikan's e = (4.774 ± 0.009) × 10⁻¹⁰ esu, its page, and the viscosity of air he used | *Phys. Rev.* 2, 109–143 (1913) | traced 2026-10-08 to the OCR of the Internet Archive scan `sim_physical-review_1913-08_2_2`: p. 140 the value, its ± the four maxima of 0.1 per cent added in quadrature; p. 124 Table IV, drop No. 6 (`MILLIKAN_DROP`). p. 143, Table XXI: the errors are "estimated limits of uncertainty", so `ELECTRON` reads the ± as a maximum (σ = 0.009/√3 = 0.0052 × 10⁻¹⁰ esu, A0.40), and the SI's e lies 5.621σ from it, a disagreement (decided at review, 2026-10-08) |
+| D11a.12 | Geiger and Marsden's Table II, the whole gold and silver columns | *Phil. Mag.* (6) 25, 604–623 (1913) | traced 2026-10-07 to the transcription at chemteam.info (p. 610, both series; p. 622 the speed 2.06 × 10⁹ cm/s), in the datasets (`GEIGER_MARSDEN`). Left: the page scan, to check the transcription |
 | D11a.14 | The horizontal field at Copenhagen in 1820 | gufm1, A. Jackson et al., *Phil. Trans. R. Soc. A* 358, 957 (2000) | out: OERSTEDS_NEEDLE's field is chosen, said so |
-| D11a.15 | The viscosity of air in Millikan's chamber | Millikan (1913); a modern reference | out |
+| D11a.15 | The viscosity of air in Millikan's chamber | Millikan (1913); a modern reference | traced 2026-10-08: p. 114, Table I, η₂₃ = 0.00018240 poise, "less than 1 part in 1,000"; Table IV computed with 1825 × 10⁻⁷ and reduced to 1824 × 10⁻⁷ in the final e (p. 124, note). In the datasets (`MILLIKAN_DROP`). Left: a modern reference |
+| D11a.16 | Thomson's positive-ray parabolas of neon (1912, 1913): the fields, the plate's distance, the parabolas' places and the faint line at 22 | J. J. Thomson, "Bakerian Lecture: Rays of positive electricity", *Proc. R. Soc. A* 89, 1–20 (1913) (the publisher's PDF answered 403) | out: THOMSON_NEON_PARABOLAS's fields are chosen |
+| D11a.17 | Aston's neon, 20 and 22, and their intensities | F. W. Aston, *Nature* 104, 334 (1919) (unread); *Nature* 104, 393 (1919), read in the transcription at web.lemoyne.edu/giunta/aston.html: "Neon ... consists of isotopic elements of atomic weights 20 and 22" | the masses 20 and 22 traced to the letter of 6 December 1919; the line positions and intensities out |
+| D11a.18 | Cavendish's globe and hemispheres: their diameters and his electrometer's least reading | J. C. Maxwell (ed.), *Electrical Researches* (1879), Art. 218 to 235; the OCR of Internet Archive `electricalresear00caveuoft` was fetched and not yet read for the figures | out: CAVENDISHS_GLOBE not built |
 Traced on 2026-10-06 to the source's own page: D11d.1 (Smith 1996, p. 233 and p. 236, from the
 scan), D11d.2 (*Opticks*, 4th ed., Book II), D11d.3 (Young's table, Proposition VIII), D11d.4
 (Fresnel, *Oeuvres* vol. 1, p. 369), D11d.5 (Adam and Tannery vol. 6, pp. 337 and 340), D11d.6
@@ -304,6 +309,8 @@ two rows were closed as below. Left:
 | Newton's guess of the Earth's density, "five or six times" water, Book III, Prop. X | the same | out |
 | Cavendish's 29 densities as a table, to estimate σ from their scatter; Baily's 5.448 | Phil. Trans. 88 (1798), p. 520, the table (the scan's OCR is unreadable there); Baily, Mem. R. Astron. Soc. 14 (1843) | out: the mean enters with Cavendish's own bound |
 | Newton's account of how he measured the arcs, as a precision for the ratios 5 to 9 and 15 to 16 | the same Scholium | the ratios in the datasets as statements |
+| Nichols and Hull's measured pressures, energies and their stated agreement (Tier 4 lesson) | *Phys. Rev.* 17, 26-50 (1903), the tables; M. Bell and S. E. Green, *Proc. Phys. Soc.* 45, 320 (1933), the text | out: the lesson states the authors' claim of agreement and Bell and Green's 10% from their abstract; no figure in the datasets |
+| Hipparchus's Spica, 6° from the autumn equinox, and Timocharis's 8° (Tier 6 lesson) | Ptolemy, *Almagest* VII.2, tr. G. J. Toomer (1998), the page | out: read through secondary accounts (Wikipedia, "Timocharis", and others, 2026-10-08) that agree on 6° and 8°; the translation unread |
 | The mass, size and make of Allen and Allen's basketball and tennis ball, and the room's air (temperature, pressure) | M. Allen and B. Allen, arXiv:2202.03034v2, section VII names none; the first author's IB Internal Assessment (their reference [1]) | out: the drag bound takes the largest, lightest ball the rules allow (`ball_limits.py`: FIBA 2026, ITF 2026, both read) and assumes regulation balls |
 | A measured drag coefficient of a basketball and of a tennis ball over Reynolds numbers 10⁴ to 10⁵, seams and felt included, and the scatter of Schlichting's data about Morrison's correlation | a wind-tunnel or free-fall study of the balls; Morrison (2013) states no scatter in the page read | out: the bound uses the smooth sphere's correlation (`bounce_drag.py`) |
 
@@ -369,6 +376,22 @@ Traced on 2026-10-07; Euler's chapter (in Bruce's translation), Hairer, Lubich a
 - The histories of the implicit midpoint rule, the trapezoid, midpoint and Gauss–Legendre rules, Cholesky's factorization, Newton's method, and ε-inflation (S. M. Rump, 1983, as `krawczyk.inflated_krawczyk` names it).
 - Euler's Latin text of §§650–654 (Opera Omnia I.11), read here only in Bruce's translation.
 
+## Collisions (`docs/plans/scenarios.md`, the collisions table)
+
+Traced on 2026-10-07. The session's network reached a web search and no source page: every fetch of Wikisource,
+Gutenberg, archive.org, arXiv and the publishers was refused by the proxy. Each figure below was seen only in a
+search summary, and each stays out of the datasets and out of every comparison until read in print.
+
+| Scenario | Figure | Source to read | State |
+| --- | --- | --- | --- |
+| Newton's pendulums | Steel "nearly the same" ratio as wool; cork "something less" | I. Newton, *Principia* (Motte, 1729), the Scholium after Corollary VI: the wording | out: named in the explainer |
+| Newton's pendulums | How Newton corrected his arcs for the air's resistance, the precision of his chords | the same Scholium | out |
+| Huygens and Wren | The pages of Wren's "Lex naturae de collisione corporum" and Huygens's rules in *Phil. Trans.* 3 and 4 (1669); Wallis's paper; whether Wren showed his rules to the Society with pendulums, and any figures he gave | *Phil. Trans. R. Soc.* 3 (1668) and 4 (1669), the pages; C. Huygens, *De motu corporum ex percussione* (1703), Propositions VIII and XI | out: rules, with no measured figure |
+| Newton's cradle | The balls' measured velocities after the first blow, and the spread over later swings | S. Hutzler, G. Delaney, D. Weaire and F. MacLeod, *Am. J. Phys.* 72, 1508–1516 (2004), the figures; F. Herrmann and M. Seitz, *Am. J. Phys.* 50, 977–981 (1982) | out |
+| The ball stack | Measured rebound heights and contact times of two balls dropped together | R. Cross, *Am. J. Phys.* 75, 1009–1016 (2007); W. G. Harter, *Am. J. Phys.* 39, 656 (1971) | out |
+| The crumple zone | Measured barrier-test decelerations and crush distances; the test protocols' speeds | NHTSA NCAP and Euro NCAP frontal test protocols and published test reports | out |
+| Robins's ballistic pendulum | His balls' and pendulum's masses, the chords, and the speeds he found (about 1700 ft/s in a search summary) | B. Robins, *New Principles of Gunnery* (London, 1742), the propositions on the pendulum | out: the preset's figures are chosen |
+
 ## Tier 12, Miller and Kusch's atomic beams (D12.14, `simulation/datasets/miller_kusch.py`)
 
 The paper (R. C. Miller and P. Kusch, "Velocity Distributions in Potassium and Thallium Atomic Beams", *Phys. Rev.* 99, 1314–1321 (1955)) could not be read on 2026-10-07: the APS page, its PDF and the Semantic Scholar record are closed to this tool, and no open copy was found. The figure in the dataset is a scan of it as reproduced in P. J. Llanos, J. K. Miller and G. R. Hintz, arXiv:1312.0166 (2013), Figure 6, top, digitised (51 points, runs 97 and 99). Out of the datasets until the paper is read:
@@ -389,6 +412,10 @@ figure left out of every comparison until it is read.
 | Maupertuis's flattening, about 1/178, from the Lapland degree and Picard's | P.-L. M. de Maupertuis, *La figure de la terre* (1738), and his memoir in the *Mémoires de l'Académie royale des sciences* for 1737; the latitudes of Picard's arc, J. Picard, *Mesure de la terre* (1671) | out: the 1738 book's pages read give the two degrees (57437.9 and 57060 toises) and the formula, with no flattening and no latitude for Picard's arc |
 | Huygens's "578 à 577" | the page image of p. 156 of the 1690 Leiden printing | in the code as printed, read from the text layer; the image to be checked |
 | Jupiter's J2 from Juno, about 14 696 × 10⁻⁶ | L. Iess et al., *Nature* 555, 220–222 (2018), the table of zonal harmonics | out: the PDF could not be fetched; the explainer of GALILEAN_MOONS names the bulge without its size |
+| Marius's periods and distances of the four moons (1614) | S. Marius, *Mundus Iovialis* (Nuremberg, 1614), the table of periods; A. O. Prickard's translation, *The Observatory* 39 (1916), 367–381, 403–412, 443–452, 498–503 | out: GALILEOS_MOONS_1610 sets Galileo's periods of 1612 alone beside today's |
+| Galileo's own distances of the moons, in semi-diameters of Jupiter (1611–1612) | his notes of the satellites, *Le opere di Galileo Galilei*, Edizione Nazionale, vol. III part 2 | out: the third law in GALILEOS_MOONS_1610 uses JPL's radii with his periods |
+| Kepler's check of the 3/2 power on the Jovian moons, with Marius's figures | J. Kepler, *Epitome astronomiae Copernicanae*, Book IV, part 2 (1621) | out |
+| The dates between which Galileo counted the turns (the baseline of his periods) | his notes of 1610–1611 (Opere III) | estimated as 449 days, 7 January 1610 to 1 April 1611, in `galileo_moons.py`; it enters only the timing part of each period's sigma |
 
 ## The book, Chapter 19 (`docs/book/dossiers/19.md`)
 
@@ -424,6 +451,27 @@ pp. 343-344; Carlip (2000), p. 1; the abstract of GW170817. Left untraced:
 - A. Einstein, Annalen der Physik 17 (1905) 549: read in Cowper's translation; Einstein's solid (Annalen 22, 1907) unread.
 - L. S. Ornstein on the grain's memory (Proc. Amsterdam, 1917–1919): unread.
 
+## Tier 5, Newton's predictions (`simulation/datasets/predictions.py`)
+
+Traced on 2026-10-07 by web search and fetch. Gallica refused the fetch (403); the Comptes rendus were read in the
+Internet Archive's scan, and the Philosophical Transactions in the archive's OCR at jimclifford.ca.
+
+| Figure | Source to read | State |
+|---|---|---|
+| Clairaut's perihelion of 13 April 1759, "a month" either way | A. C. Clairaut, Journal des sçavans, January 1759; as given by C. Sagan and A. Druyan, *Comet* (1985), p. 74, via Wikipedia | in, the day from Sagan and Druyan (their page unread); his "middle of April" and his month read on 2026-10-08 in his words as Messier quotes them (Phil. Trans. 55, 1765, jimclifford.ca's OCR of jstor 105469) and Pingré gives them (*Cométographie* I, 1783, p. 161, archive.org's text); the Journal des sçavans itself unread |
+| The delay of 618 days, 518 by Jupiter and 100 by Saturn, against the previous period | P. Lancaster-Brown, *Halley and his Comet* (1985), pp. 84 to 86, via Wikipedia; Clairaut, *Théorie du mouvement des comètes* (1760) | the 618 days in, from Messier (Phil. Trans. 55, 1765), "about 618 days more for the period that was to end in 1759 than for the former"; the split by planet out |
+| Halley's comet's non-gravitational delay, a few days a revolution | D. K. Yeomans and T. Kiang, *MNRAS* 197, 633 to 646 (1981) | out: named in the lesson without a figure |
+| Le Verrier's mass for the planet, printed in the OCR as unreadable | Le Verrier, *Comptes rendus* 23 (1846), p. 432 | read on the page image (leaf n441): 1/9300; in `simulation/datasets/neptune.py` |
+| The first page of Le Verrier's memoir of 31 August 1846 | *Comptes rendus* 23 (1846) | pages 428 to 438 read, the whole memoir |
+| Le Verrier's full memoir, its equations of condition and the 33 grouped residuals before the fit | U. J. Le Verrier, *Recherches sur les mouvements de la planète Herschel (dite Uranus)* (Paris, 1846; Connaissance des temps for 1849, additions) | out: untraced through the proxy; the summary of 31 August is used |
+| Le Verrier's memoir of 1 June 1846, the place 325° in his own words | *Comptes rendus* 22 (1846) | out: read in Airy's summary (Mem. RAS 16, p. 398) and in Le Verrier's own of 31 August (p. 428) |
+| Galle's discovery report and his observed right ascension and declination | J. G. Galle, *Astronomische Nachrichten* 25 (1847), and Encke's letter in the same volume | out: Le Verrier's reduction of Galle's place (C. R. 23, p. 659) is used |
+| Bouvard's own words on the ancient observations | A. Bouvard, *Tables astronomiques ... de Jupiter, de Saturne et d'Uranus* (Paris, 1821), introduction | out: given in Adams's account, MNRAS 7, 149 (1846) |
+| Adams's paper of September 1845 left with Challis, and its geocentric place for the end of September | unpublished; described by Challis, MNRAS 7, 145 (1846) | out: the October 1845 elements Airy printed are run |
+| The equinox of Adams's elements of October 1845 | Airy, Mem. RAS 16, p. 395, prints none; Adams's memoir (1846, art. 30) counts from the equinox of the date | read as the mean equinox of 1845 October 1, an assumption |
+| Whether Clemence's ± in his table of 1947 are standard or probable errors | G. M. Clemence, *Rev. Mod. Phys.* 19, 361 to 364 (1947); read in B. Berche and E. Medina's reprint, arXiv:2402.04643, Table 2 | in the datasets, read as standard uncertainties |
+| Le Verrier's excess of 38 arcseconds a century (1859) and Newcomb's 43 (1882) | U. J. Le Verrier, *Comptes rendus* 49, 379 (1859); S. Newcomb, *Astronomical Papers* 1 (1882) | out: named in the lesson without the figures |
+
 ## The book, Chapter 14 (`docs/book/dossiers/14.md`)
 
 - D. Bernoulli, "Réflexions et éclaircissements sur les nouvelles vibrations des cordes", Mémoires de l'Académie de Berlin (1753, printed 1755): the claim that every motion of a string is a sum of its simple modes, stated in the chapter without a quotation and unread.
@@ -434,3 +482,76 @@ pp. 343-344; Carlip (2000), p. 1; the abstract of GW170817. Left untraced:
 - The Paris Academy's 1738 measurement that Laplace cites (337.18 m/s at 6 °C, his figure): its own report unread.
 - The CRC Handbook's table of sound speeds: the edition and page (D9.15).
 - The 1846 American edition of Motte's Principia: its publisher, read from the title page of the scan.
+
+## Tier 5, the tides (`simulation/datasets/tides.py`, `docs/tier_notes/tier5.md`, "The tides")
+
+Traced on 2026-10-07: Newton's figures in Props. 36–37 (the 1846 Motte text) and NOAA's datums and harmonic constants
+(files beside the dataset). Still to read:
+
+| Figure | Source to read | State |
+|---|---|---|
+| Burntcoat Head, Minas Basin: a mean spring range near 14.5 m, an extreme of 16.3 m | the Canadian Hydrographic Service's record; C. T. O'Reilly, R. Solvason and C. Solomon, "Where are the world's largest tides?", Bedford Institute of Oceanography (2005), cited by name only | out; named in the lesson as secondary |
+| The Moon's mean distance, 384 400 km, the presets' input | J. G. Williams and D. H. Boggs on lunar laser ranging, or the JPL ephemeris's semi-major axis | in the presets as an input, labelled |
+| The Sun's tide in Newton's Prop. 36, Cor., "one Paris foot and 11 1/30 inches", and the Moon's in Prop. 37, Cor. 1, "8 feet and 7 5/22 inches" | the 1726 Latin and a clean print of Motte; the Internet Archive's OCR garbles both fractions | out |
+| Love's numbers, the factor 1 + k₂ − h₂ near 0.69 that reduces the ocean's tide relative to the ground | IERS Conventions (2010), chapter 6 | named in A5.42 as a limit, untraced |
+| Laplace's dynamic theory of the tides (1775–1776) | P.-S. Laplace, "Recherches sur plusieurs points du système du monde", *Mém. Acad. R. Sci. Paris* (1775, publ. 1778); D. E. Cartwright, *Tides: A Scientific History* (1999), the chapter on Laplace | named in the lesson, untraced |
+| The Bay of Fundy and Gulf of Maine's period near the semidiurnal forcing | C. Garrett, "Tidal resonance in the Bay of Fundy and Gulf of Maine", *Nature* 238, 441–443 (1972) | named in the lesson, untraced |
+| The equilibrium constituents M2 and S2 from the full lunar theory, the check on 0.464271 | D. E. Cartwright and A. C. Edden, "Corrected tables of tidal harmonics", *Geophys. J. R. astr. Soc.* 33, 253–264 (1973); D. E. Cartwright and R. J. Tayler (1971), the tables it corrects | named in the lesson, untraced; no figure quoted |
+| The main line's weight cos⁴(ε/2) cos⁴(i/2) (1 − 5e²/2) | G. H. Darwin, "On the harmonic analysis of tidal observations of high and low water", *Proc. R. Soc. Lond.* 48 (1890), and his report to the British Association (1883) | derived in the lesson; the attribution untraced |
+| The Moon's mean eccentricity 0.0549 and inclination 5.145°, the Earth's eccentricity 0.0167 | D. R. Williams, NASA NSSDCA Moon and Earth Fact Sheets | inputs to `tides.main_line`, each to its printed digit; the fact sheets name no uncertainty |
+| An uncertainty for NOAA's datums and harmonic constants | NOAA CO-OPS, *Tidal Datums and Their Applications*, Special Publication NOS CO-OPS 1 (2000) | each comparison undecided until read |
+
+## Billiards (`simulation/presets/tier7_billiards.py`)
+
+- G.-G. Coriolis, *Théorie mathématique des effets du jeu de billard* (Paris: Carilian-Goeury, 1835): the first mathematical account of sliding, rolling and spin, cited by its title alone.
+- The restitution between two phenolic resin balls, measured: the scenes take e = 0.95 as a choice. Candidates found by search and not fetched from this session (the hosts were blocked): Mathavan, Jackson and Parkin's papers on billiard ball impacts (Loughborough, 2010 and after); the measurements with Tracker reported at fyysika.ee.
+- The ball's size and weight under the World Pool-Billiard Association's equipment rules (2¼ inches; 5½ to 6 ounces), and the sliding and rolling friction of ball on cloth: the scenes take 0.028575 m, 0.17 kg and μ = 0.2 as choices.
+
+## The mission (`docs/plans/mission.md`, the register DM.1 to DM.36)
+
+Traced on 2026-10-09 in S1 (MPR-SAT-FE-69-9, the OCR of its scan), S2 (MSC-00171) and S3 (NASA SP-2000-4029), and in
+JPL Horizons. Each row is a figure a preset needs that these reads did not settle.
+
+| Register | Figure | Source to read | State |
+|---|---|---|---|
+| DM.21 | The mass at each event, every digit: S-IVB first mainstage (166 39x kg), S-II/S-IVB separation, S-IC outboard cutoff (827 29x kg), S-IVB second cutoff (63 18x kg) | S1 Table 20-9, pp. 20-11 to 20-12, the page image | the OCR garbles digits; the kg and lbm columns agree where both read |
+| DM.18, DM.19 | The S-IC's thrust, flow and specific impulse against time | S1 Figure 5-3 (a plot; owner's question QM1) | out until read from the plot |
+| DM.5 | The pitch program, attitude against time | S1 Figures 10-2, 10-3 | out |
+| DM.36 | The day's density, temperature and pressure deviation from PRA-63 against height; PRA-63's own tables | S1 Figures A-6, A-7; *Patrick AFB Reference Atmosphere, 1963* | the summary figures (5%, 10.3% at 46.0 km, −2.1% at the surface) in hand |
+| DM.7 | The Saturn V's axial force coefficient against Mach number, and its reference area | MSFC's Saturn V aerodynamic data for AS-506 (to identify) | out |
+| DM.34 | The command module's hypersonic C_D, reference area and mass at entry | S2 section 8 and its mass properties table; NASA TN D-6725 | L/D 0.300 in hand (S3) |
+| DM.9 to DM.12 | The record's σ on the ascent's speeds: trajectory minus platform velocity | S1 Figure 10-1 | out; the spread of two estimates used at insertion and TLI (Tables 10-5, 10-6) |
+| DM.24 | The σ of Adamo's 2012 reconstruction of the S-IVB (Horizons -399110) | D. R. Adamo's report to NASA (to identify) | the state in hand, its σ out |
+| DM.25, DM.31 | The SPS thrust and flow on each burn | S2 section 8.8 | out |
+| DM.28 | The lunar altitudes' reference radius (the landing site's, near 1 735.5 km); S2 Table 7-V's row for descent orbit insertion, whose 64.3 × 55.6 nmi disagrees with S3's 58.5 × 7.8 | S2 sections 5.1 and 7.7, the page images | S3's narrative used |
+| — | The F-1's sea-level and vacuum thrust and nozzle exit area; the J-2's exit area | Rocketdyne F-1 and J-2 engine data (to identify) | out |
+| — | UT1 − UTC for 16 to 24 July 1969 | IERS EOP C04 series | out |
+| — | The reference ellipsoid of the Apollo records (Fischer 1960) and its constants | S1 and S2's trajectory definitions | out |
+| — | The Moon's J₂, C₂₂ and their σ; the Earth's J₃ | F. G. Lemoine et al., *Geophys. Res. Lett.* 41, 3382 (2014); IERS 2010 or EGM2008 | out |
+| — | The US Standard Atmosphere 1976's layer constants, Table 4 | NOAA-S/T 76-1562 (1976) | the constants in the plan from the standard's definitions; the page to cite |
+| — | The Saturn V's iterative guidance mode and its cycle time; the Apollo entry guidance | Chandler and Smith, *J. Spacecraft Rockets* 4, 898 (1967); Graves and Harpold, NASA TN D-6725 (1972) | out |
+
+## Tier 8, contact and friction history (`simulation/presets/tier8_history.py`)
+
+Traced on 2026-10-09. Still to read:
+
+- L. Euler, "Sur le frottement des corps solides", Mém. Acad. Sci. Berlin 4 (1748, printed 1750), 122-132 (E143): the
+  memoir's own pages (the Euler Archive's PDF stood behind a browser check); EULERS_SLOWLY_TILTED_PLANE rests on the
+  Archive's record of its content, and on the handbook's steel.
+- Leonardo's codices (Forster II 124v, Codex Atlanticus, Arundel 187r): read through Hutchings (2016) only.
+- R. Sathre and T. Gorman on maple bearings greased with tallow (Hutchings's reference 58): through Hutchings only.
+- Pitenis, Dowson and Sawyer (2014), Online Resources 2 to 5: the single readings, and the kind of the ± on the two
+  slopes of Fig. 4b (0.28 ± 0.01, 0.26 ± 0.01).
+- Coulomb's woods after long repose (Théorie des machines simples, 1785; pine on pine 0.56, oak on pine 0.66, elm on
+  elm 0.46, oak on oak 0.43, as Pitenis and others cite them): for COULOMBS_REPOSE.
+
+## Tier 9, air drag as the square of the speed (`simulation/datasets/st_pauls.py`, `simulation/presets/tier9_drag.py`)
+
+| Figure | Source to read | State |
+|---|---|---|
+| The fractions of Desaguliers's bladders' weights, 137½, 97½ and 99⅛ grains, and the third bladder's 18″ in the table against 18⅞″ in the text | the page image of Motte (1729) vol. II or the 3rd Latin edition (1726), Book II, Scholium to Prop. 40 | in the datasets as read from three OCR scans; the glyphs unclear |
+| The scatter of measured C_d of smooth spheres between Re = 10⁴ and 2 × 10⁵ (about 0.4 to 0.5 across experiments, from memory) | E. Achenbach, *J. Fluid Mech.* 54, 565 (1972); H. Schlichting, *Boundary-Layer Theory*, the sphere's curve | out: the explainers use Morrison's correlation and say its scatter is unstated |
+| The viscosity of air near 20 °C, 18.2 μPa s | CRC Handbook, "Viscosity of gases" | in the presets as a chosen figure; it sets the Reynolds number alone |
+| Lead's density, 11340 kg/m³ near 20 °C | CRC Handbook, "Density of metals" | chosen, for the leaden globe's unrecorded size |
+| The standard atmosphere's density at 4000 m, about 0.82 kg/m³ | U.S. Standard Atmosphere (1976), Table I | in the skydiver's explainer, from memory |
+| Tipler (1987) p. 105, Ardley (1994) p. 57 and the Exploratorium on a skydiver's terminal speed | the books themselves | read through the Physics Factbook's quotations |

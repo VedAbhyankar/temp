@@ -6,13 +6,20 @@ each step's error in the ranges:
 
 - the truncation, proven under a uniform field and estimated elsewhere from runs at half and
   a quarter of the step, Richardson's table to its second column;
+- whether that estimate can still be trusted, read two ways, and the World says so from the
+  first step either fails (estimate_left): the step's turn h kappa, the step against the time
+  over which the motion's expansion in powers of h converges (A5.32); and a run at an eighth
+  of the step, which takes the table to its third column, whose remainder may not pass half
+  the margin meant to cover it, on a place or a velocity (A5.6);
 - how far the true inputs' run can be from the nominal run (sensitivity.py, A5.23 to A5.25).
 
 Energy is read after the steps, and no step uses it.
 
-Derivation: docs/tier_notes/tier5.md, "Three integrators", "What each step leaves out" and
-"The World's error, derived".
+Derivation: docs/tier_notes/tier5.md, "Three integrators", "What each step leaves out",
+"When the estimate fails", "The step's turn" and "The World's error, derived".
 """
+
+import math
 
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
@@ -23,9 +30,9 @@ from engine.tier0_kinematics_scalar.quantity import (
     require,
 )
 from engine.tier1_vectors.vector import Vector
-from engine.tier2_dynamics.closed_form import checked_vector
+from engine.tier2_dynamics.closed_form import POSITIVE, checked_signs, checked_vector
 from engine.tier3_energy import energy
-from engine.tier5_gravitation import gravity, sensitivity
+from engine.tier5_gravitation import gravity, sensitivity, slopes
 from engine.tier5_gravitation.units import G
 
 # name: order p, the power of dt in which the error at a fixed time shrinks (halving dt cuts
@@ -36,6 +43,35 @@ METHODS = {"explicit euler": 1, "symplectic euler": 1, "velocity verlet": 2}
 # (Hairer, Norsett and Wanner, Solving ODEs I, II.8): q = p + 1 for either Euler; velocity
 # Verlet is symmetric, its expansion in even powers alone, so q = p + 2.
 EXPANSION = {"explicit euler": (1, 2), "symplectic euler": (1, 2), "velocity verlet": (2, 4)}
+
+# The third power, r in x_h - x = C h^p + D h^q + E h^r + ...: p + 2 for either Euler, p + 4
+# for Verlet's even expansion. It takes the table to its third column (A5.6).
+THIRD = {"explicit euler": 3, "symplectic euler": 3, "velocity verlet": 6}
+
+# A5.6: the share of the margin |T1(h) - T2| that the remainder the third column estimates,
+# |T2 - T3|, may reach before the World's estimate is no longer trusted. Near the escapes the
+# third column reads the remainder short by a factor of 1.81 to 2.07 (docs/tier_notes/tier5.md,
+# "When the estimate fails"); a half covers a factor of 2, and the widest sits a little past it.
+REMAINDER_SHARE = 0.5
+
+# A5.32: the largest turn h kappa a step may take, the step allowed only while h kappa is
+# strictly under it. tools/turn_radius.py proves kappa rho >= 0.7591 by interval arithmetic,
+# outward rounded, over every ellipse and place it serves (rho the time to the nearest
+# collision in complex time); half of it is 0.37955, and 0.379 sits 0.00055 under it, so a step
+# with h kappa < 0.379 has h < rho / 2 strictly, a margin of 1.4e-3 of the step, far above the
+# rounding of h kappa (docs/tier_notes/tier5.md, "The step's turn").
+TURN_LIMIT = 0.379
+
+# A5.32: the corner of near-radial orbits near their collision that the proof leaves out
+# (e > 1 - 1e-8, E < 0.001) lies inside the corner the World flags, with margins of 1e-8 in e
+# and 0.001 in E, far above the rounding of either; unbound orbits (a <= 0) are flagged too.
+# A flagged orbit runs on, its ranges declared untrusted from that step (World.left_by).
+UNPROVEN_ECCENTRICITY = 1.0 - 2e-8
+UNPROVEN_ANOMALY = 0.002
+
+# A5.6: a third column under 2^-40 of a place's or velocity's length is the runs' rounding alone
+# (the share below which a range rides in the rounding, A5.23).
+ROUNDING_SHARE = 2.0**-40
 
 
 class Law:
@@ -58,11 +94,13 @@ class Law:
         self.parameters = parameters or list
 
 
-def uniform_field(field):
+def uniform_field(field, signs=POSITIVE):
     """The Law of a uniform acceleration field `field`: every body's acceleration g (A5.21).
 
     U = -m g . x,   zero at the origin
+    signs: the signs a mass may take, as the universe has A2.2.
     """
+    signs = checked_signs(signs)  # A2.2, as the universe has it
 
     def accelerations(masses, positions, given=None):
         g = stand_in(field, given)
@@ -70,32 +108,37 @@ def uniform_field(field):
 
     def potential_energy(masses, positions):
         origin = Vector.zero(field.axes, METRE)
-        return _sum(energy.potential(m, field, x, origin) for m, x in zip(masses, positions))
+        return _sum(
+            energy.potential(m, field, x, origin, signs) for m, x in zip(masses, positions)
+        )  # A2.2, as the universe has it
 
     return Law(accelerations, potential_energy, uniform=True,
                parameters=lambda: list(field.components))  # fmt: skip
 
 
-def fixed_masses(sources):
+def fixed_masses(sources, signs=POSITIVE):
     """The Law of fixed masses that pull the bodies and are pulled by none: [(mass, position)].
 
     a = sum over the sources of -G M d / |d|^3, d = x - the source's place (A5.3). The bodies
     pull no one, so the sources feel no reaction.
+    signs: the signs a mass may take, as the universe has A2.2.
     """
+    signs = checked_signs(signs)  # A2.2, as the universe has it
 
     def accelerations(masses, positions, given=None):
         constant = stand_in(G, given)
         pulling = [(stand_in(m, given), stand_in(at, given)) for m, at in sources]
         return [
-            _sum(gravity.acceleration(m, at, x, constant) for m, at in pulling) for x in positions
-        ]
+            _sum(gravity.acceleration(m, at, x, constant, signs) for m, at in pulling)
+            for x in positions
+        ]  # A2.2, as the universe has it
 
     def potential_energy(masses, positions):
         return _sum(
-            gravity.potential_energy(m, x, big, at)
+            gravity.potential_energy(m, x, big, at, signs)
             for m, x in zip(masses, positions)
             for big, at in sources
-        )
+        )  # A2.2, as the universe has it
 
     def parameters():
         return [G] + [m for m, _ in sources] + [c for _, at in sources for c in at]
@@ -103,34 +146,41 @@ def fixed_masses(sources):
     return Law(accelerations, potential_energy, uniform=False, parameters=parameters)
 
 
-def mutual_gravitation():
+def mutual_gravitation(signs=POSITIVE):
     """The Law of bodies that pull one another, each pair equal and opposite (A5.3).
 
     The acceleration of body i is the sum over the others of -G m_j d / |d|^3, d = x_i - x_j,
     each taken from where the others are at that moment (A5.1). The potential energy sums -G m_i m_j / r over
     every pair once.
+    signs: the signs a mass may take, as the universe has A2.2.
     """
+    signs = checked_signs(signs)  # A2.2, as the universe has it
 
     def accelerations(masses, positions, given=None):
         constant = stand_in(G, given)
         return [
             _sum(
-                gravity.acceleration(masses[j], positions[j], x, constant)
+                gravity.acceleration(masses[j], positions[j], x, constant, signs)
                 for j in range(len(positions))
                 if j != i
             )
             for i, x in enumerate(positions)
-        ]
+        ]  # A2.2, as the universe has it
 
     def potential_energy(masses, positions):
         n = len(positions)
         return _sum(
-            gravity.potential_energy(masses[i], positions[i], masses[j], positions[j])
+            gravity.potential_energy(masses[i], positions[i], masses[j], positions[j], signs)
             for i in range(n)
             for j in range(i + 1, n)
-        )
+        )  # A2.2, as the universe has it
 
     return Law(accelerations, potential_energy, uniform=False, parameters=lambda: [G])
+
+
+def _signs(body):
+    """The signs its mass may take, as its universe has A2.2; "positive" for a body without."""
+    return getattr(body, "signs", POSITIVE)  # A2.2, as the body's universe has it
 
 
 def stand_in(value, given):
@@ -145,6 +195,72 @@ def stand_in(value, given):
             return value
         return Vector(*(given.get(id(c), c) for c in value.components))
     return given.get(id(value), value)
+
+
+def pull_rate(law, masses, places, velocities, given=None):
+    """kappa, in 1/s: how fast the pull changes on bodies at `places` moving at `velocities`.
+
+        kappa = max( sqrt(|J|_F / 2),  the largest over the bodies of |(J v)_i| / |a_i| )
+
+    J = da/dx, every acceleration's slope along every coordinate, and |J|_F its Frobenius norm.
+    Under one point mass M at distance r the first is at least sqrt(G M / r^3) and the second
+    at least |v| / r. Derivation: docs/tier_notes/tier5.md, "The step's turn" (A5.32).
+    """
+    d, nd = places[0].axes, len(places) * places[0].axes
+    slope = slopes.slopes(law, masses, places, [0.0] * nd, given=given).A
+    weights = [stand_in(m, given) for m in masses]
+    pulls = [c.value for a in law.accelerations(weights, places, given) for c in a]
+    speeds = [c.value for w in velocities for c in w]
+    frequency = math.sqrt(math.sqrt(sum(s * s for row in slope for s in row)) / 2.0)
+    crossing = 0.0
+    for i in range(len(places)):
+        rows = range(i * d, (i + 1) * d)
+        turning = math.hypot(*(sum(slope[r][c] * speeds[c] for c in range(nd)) for r in rows))
+        pull = math.hypot(*(pulls[r] for r in rows))
+        if turning > 0.0:  # a pull that does not change along the path sets no rate
+            crossing = max(crossing, turning / pull if pull > 0.0 else math.inf)
+    return max(frequency, crossing)
+
+
+def unproven_orbit(law, masses, places, velocities, given=None):
+    """The first body whose orbit lies outside those the turn's bound is proven on, as text,
+    or None (A5.32).
+
+    The bound is proven for one body about one point mass held still. A body whose pull does
+    not change with any other body's place (its slopes on the others are zero) is read as such:
+    from its pull a and the slopes' block J_ii = (G M / r^3)(3 r_hat r_hat - I), whose
+    Frobenius norm is sqrt(d + 3) G M / r^3 in d axes, the distance r = sqrt(d + 3) |a| / |J_ii|_F,
+    G M = |a| r^2 and the place r_hat r, r_hat = -a / |a|. With 1 / a = 2 / r - v^2 / (G M)
+    (vis-viva), e^2 = 1 - (|x|^2 |v|^2 - (x . v)^2) / (G M a) and cos E = (1 - r / a) / e, an
+    unbound orbit (1 / a <= 0) and a near-radial one near its collision (e > UNPROVEN_ECCENTRICITY,
+    E < UNPROVEN_ANOMALY) are named, and the World flags them; the run goes on. A body pulled by other bodies of the World is read by the
+    assumption alone: the nearest mass sets the radius.
+    Derivation: docs/tier_notes/tier5.md, "The step's turn".
+    """
+    d, nd = places[0].axes, len(places) * places[0].axes
+    slope = slopes.slopes(law, masses, places, [0.0] * nd, given=given).A
+    weights = [stand_in(m, given) for m in masses]
+    pulls = [[c.value for c in a] for a in law.accelerations(weights, places, given)]
+    for i in range(len(places)):
+        own = range(i * d, (i + 1) * d)
+        if any(slope[r][c] != 0.0 for r in own for c in range(nd) if c not in own):
+            continue  # pulled by other bodies: the assumption's (nearest mass) case
+        block = math.sqrt(sum(slope[r][c] ** 2 for r in own for c in own))
+        pull = math.hypot(*pulls[i])
+        if block == 0.0 or pull == 0.0:
+            continue  # no pull that changes with place: nothing turns
+        r = math.sqrt(d + 3.0) * pull / block
+        gm = pull * r * r
+        x = [-r * p / pull for p in pulls[i]]
+        v = [c.value for c in velocities[i]]
+        vv, xv = sum(c * c for c in v), sum(p * c for p, c in zip(x, v))
+        inverse_a = 2.0 / r - vv / gm
+        if inverse_a <= 0.0:  # A5.32: an unbound orbit, outside the proof
+            return f"body {i}: an unbound orbit (1/a = {inverse_a:.3g} /m), outside the proof"
+        e = math.sqrt(max(0.0, 1.0 - (r * r * vv - xv * xv) * inverse_a / gm))
+        if e > UNPROVEN_ECCENTRICITY and (1.0 - r * inverse_a) / e > math.cos(UNPROVEN_ANOMALY):
+            return f"body {i}: e = {e:.10g} within {UNPROVEN_ANOMALY} rad of its collision"  # A5.32
+    return None
 
 
 class World:
@@ -162,13 +278,25 @@ class World:
         self.restart()
 
     def restart(self):
-        """Begin the error again from the bodies as they are now (A5.6, A5.23).
+        """Begin the error again from the bodies as they are now (A5.6, A5.23, A5.32).
 
-        The nominal run and its shadows at half and a quarter of the step start from the
-        middles, and the ranges become the sensitivity's start.
+        The nominal run and its shadows at half, a quarter and an eighth of the step start
+        from the middles, and the ranges become the sensitivity's start. The estimate is
+        trusted again: steps counts from here; remainder_share and turn are the latest step's
+        readings, worst_remainder_share and worst_turn the largest since (None under a uniform
+        field, where the truncation is proven); turn_passed is the latest step's own flag, its
+        turn at or past TURN_LIMIT or its orbit outside the proof (unproven, the reason), and
+        steps_past_turn counts the steps so flagged; estimate_left is the first step whose turn
+        reached TURN_LIMIT, or whose orbit left the proof's, or whose share passed
+        REMAINDER_SHARE, or None, and left_by names
+        which ("turn" or "remainder").
         """
         self._main = ([b.x.nominal() for b in self.bodies], [b.v.nominal() for b in self.bodies])
-        self._shadow = self._quarter = self._main
+        self._shadow = self._quarter = self._eighth = self._main
+        self.steps, self.remainder_share, self.worst_remainder_share = 0, None, None
+        self.turn = self.worst_turn = self.turn_passed = self.unproven = None
+        self.steps_past_turn = 0
+        self.estimate_left = self.left_by = None
         starts = [c for b in self.bodies for c in b.x] + [c for b in self.bodies for c in b.v]
         self.sensitivity = sensitivity.Sensitivity(starts)
 
@@ -192,7 +320,7 @@ class World:
 
     def mechanical_energy(self):
         """Kinetic plus potential, read after a step, and nothing uses it (A3.5)."""
-        kinetic = _sum(energy.kinetic(b.mass, b.v) for b in self.bodies)
+        kinetic = _sum(energy.kinetic(b.mass, b.v, _signs(b)) for b in self.bodies)  # A2.2
         return kinetic + self.law.potential_energy(self.masses(), [b.x for b in self.bodies])
 
     def nominal_mechanical_energy(self):
@@ -202,7 +330,9 @@ class World:
         """
         masses = self.masses()
         xs, vs = [b.x.nominal() for b in self.bodies], [b.v.nominal() for b in self.bodies]
-        kinetic = _sum(energy.kinetic(m, v) for m, v in zip(masses, vs))
+        kinetic = _sum(
+            energy.kinetic(m, v, _signs(b)) for m, v, b in zip(masses, vs, self.bodies)
+        )  # A2.2, as each body's universe has it
         return kinetic + self.law.potential_energy(masses, xs)
 
     def step(self, dt):
@@ -216,6 +346,16 @@ class World:
             x_error, v_error = self._proven_truncation(x0, dt)
         else:
             x1, v1, x_error, v_error = self._estimated_step(dt)
+        self.steps += 1
+        if self.turn is not None:
+            # A5.32: allowed only strictly under the limit, on an orbit the bound is proven on
+            self.turn_passed = self.turn >= TURN_LIMIT or self.unproven is not None
+            self.steps_past_turn += self.turn_passed
+        if self.estimate_left is None and self.remainder_share is not None:
+            if self.turn_passed:  # A5.32: the step reaches past the expansion's radius
+                self.estimate_left, self.left_by = self.steps, "turn"
+            elif self.remainder_share > REMAINDER_SHARE:  # A5.6: the terms stopped shrinking
+                self.estimate_left, self.left_by = self.steps, "remainder"
         for body, x, v, ex, ev in zip(self.bodies, x1, v1, x_error, v_error):
             body.x = x.widened_by(ex)
             body.v = v.widened_by(ev)
@@ -236,16 +376,24 @@ class World:
         """(places, velocities, place errors, velocity errors) after a step whose forces
         depend on position (A5.6, A5.23 to A5.25).
 
-        The nominal run takes one step, its shadows two half steps and four quarter
-        steps, seeded inputs at their middles.
+        The nominal run takes one step, its shadows two half steps, four quarter steps
+        and eight eighth steps, seeded inputs at their middles. The eighth's run is read by
+        the trust check alone (_remainder_share, A5.6), and the step's turn is read at the
+        nominal run's start (pull_rate, A5.32).
         """
         seeded = self.seeded(dt)
         middles = {id(q): Quantity(q.value, q.dimension) for q in seeded}
         h = middles.get(id(dt), dt)
+        self.turn = h.value * pull_rate(self.law, self.masses(), *self._main, middles)
+        self.unproven = unproven_orbit(self.law, self.masses(), *self._main, middles)  # A5.32
+        self.worst_turn = max(self.worst_turn or 0.0, self.turn)
         nominal = self._nominal_step(h, dt, middles)
         self.sensitivity.step(self.method, self.law, self.masses(), nominal, seeded)
         self._shadow = self._substeps(self._shadow, h, 2, middles)
         self._quarter = self._substeps(self._quarter, h, 4, middles)
+        self._eighth = self._substeps(self._eighth, h, 8, middles)
+        self.remainder_share = self._remainder_share()
+        self.worst_remainder_share = max(self.worst_remainder_share or 0.0, self.remainder_share)
         x1, v1 = self._main
         return x1, v1, *self._declared(self._main, self._shadow, self._quarter)
 
@@ -311,6 +459,38 @@ class World:
                 errors.append((a - second).axis_sizes() + every_axis * margin + beside)
         return x_error, v_error
 
+    def _remainder_share(self):
+        """The largest share, over the bodies' places and velocities, of the margin that the
+        remainder the table's third column estimates takes up (A5.6).
+
+        With a, b, c and d a body's place, or velocity, stepped at h, h/2, h/4 and h/8, and p, q and r its
+        EXPANSION and THIRD: T1 on each pair and T2 on each pair of T1s, as _declared takes
+        them, and
+
+            T3 = T2(h/2) + (T2(h/2) - T2(h)) / (2^r - 1)      E h^r taken out
+            share = |T2(h) - T3| / |T1(h) - T2(h)|
+
+        T2(h) - T3 estimates T2(h) - x, the remainder the declared margin |T1(h) - T2(h)| is to
+        cover. A share above REMAINDER_SHARE says the expansion in powers of h has stopped
+        shrinking term by term, and the range may miss. Velocities are read by the same rule:
+        their ranges escape first on the ellipses. A third column within ROUNDING_SHARE of
+        the vector's length is rounding and is not read.
+        """
+        p, q = EXPANSION[self.method]
+        low, mid, high = 1.0 / (2**p - 1), 1.0 / (2**q - 1), 1.0 / (2 ** THIRD[self.method] - 1)
+        worst = 0.0
+        runs = [(self._main[j], self._shadow[j], self._quarter[j], self._eighth[j]) for j in (0, 1)]
+        for a, b, c, d in [body for run in runs for body in zip(*run)]:
+            first = [b + (b - a) * low, c + (c - b) * low, d + (d - c) * low]
+            second = [first[k + 1] + (first[k + 1] - first[k]) * mid for k in (0, 1)]
+            third = second[1] + (second[1] - second[0]) * high
+            remainder = (second[0] - third).magnitude().value
+            if remainder <= ROUNDING_SHARE * a.magnitude().value:  # A5.6: the runs' rounding alone
+                continue
+            margin = (first[0] - second[0]).magnitude().value
+            worst = max(worst, remainder / margin if margin > 0.0 else float("inf"))
+        return worst
+
     def _advance(self, x, v, dt, given=None, a=None):
         """(places, velocities, accelerations) after one step of the integrator (A5.5).
 
@@ -353,4 +533,14 @@ def _sum(terms):
     return total
 
 
-__all__ = ["World", "Law", "METHODS", "EXPANSION", "checked_vector"]
+__all__ = [
+    "EXPANSION",
+    "METHODS",
+    "REMAINDER_SHARE",
+    "THIRD",
+    "TURN_LIMIT",
+    "Law",
+    "World",
+    "checked_vector",
+    "pull_rate",
+]

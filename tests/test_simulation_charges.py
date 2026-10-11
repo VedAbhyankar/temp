@@ -129,7 +129,7 @@ def test_a_magnetic_force_along_v_does_work_and_is_flagged():
 
 def test_the_charges_assumptions_are_registered_cited_and_tested():
     ids = [a.id for a in TIER11A_ASSUMPTIONS]
-    assert ids == ["A11.15", "A11.16", "A11.17", "A11.18"] and numbered(ids, 11)
+    assert ids == ["A11.15", "A11.16", "A11.17", "A11.18", "A11.88", "A11.89"] and numbered(ids, 11)
     assert uncited_enforcers(TIER11A_ASSUMPTIONS) == []
     assert missing_tests(TIER11A_ASSUMPTIONS) == []
 

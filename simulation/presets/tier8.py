@@ -127,6 +127,200 @@ def stack_without_memory(scene):
     _stack(scene, False)
 
 
+def friction_that_pushes(scene):
+    """A0.43, A8.3 bent: a block shoved along a flat floor whose sliding friction pushes."""
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.001", SECOND))
+    scene.set_planet("earth")
+    scene.set_collisions("contact")
+    scene.set_restitution(decimal("0", DIMENSIONLESS))
+    scene.bend("A8.3", "friction that pushes")
+    floor = scene.add_static_body(
+        "Floor",
+        x=Vector2(0.0 * METRE, decimal("-0.5", METRE)),
+        shape=shapes.Box(decimal("8", METRE), decimal("1", METRE)),
+    )
+    block = scene.add_rigid_body(
+        "Block",
+        x=Vector2(decimal("-3", METRE), decimal("0.05", METRE)),
+        v=Vector2(decimal("1", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
+        mass=decimal("1", KILOGRAM),
+        shape=shapes.Box(decimal("0.2", METRE), decimal("0.1", METRE)),
+    )
+    scene.set_surface(floor.id, "pushing")
+    scene.set_surface(block.id, "pushing")
+    scene.set_friction(
+        "pushing", "pushing", decimal("0.3", DIMENSIONLESS), decimal("-0.2", DIMENSIONLESS)
+    )
+    scene.stop_at_time(decimal("1", SECOND))
+
+
+def static_below_kinetic(scene):
+    """A0.43, A8.3 bent: a block on a 40 degree slope whose sliding grips harder than rest."""
+    scene.bend("A8.3", "static below kinetic")
+    _block_on_a_slope(
+        scene, "40", "inverted", decimal("0.7", DIMENSIONLESS), decimal("0.9", DIMENSIONLESS)
+    )
+
+
+def chain_of_joints(scene):
+    """Five 0.2 kg discs hung one below another on distance joints from a fixed pin (A8.10)."""
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.001", SECOND))
+    scene.set_planet("earth")
+    above, above_place = None, None
+    for n in range(1, 6):
+        place = Vector2(0.0 * METRE, decimal(f"-{2 * n}", METRE) * decimal("0.1", DIMENSIONLESS))
+        link = scene.add_rigid_body(
+            f"Link {n}",
+            x=place,
+            v=STILL,
+            mass=decimal("0.2", KILOGRAM),
+            shape=shapes.Disc(decimal("0.04", METRE)),
+        )
+        if above is None:
+            scene.add_distance_joint(
+                "Joint 1", link.id, place, anchor_second=Vector2(0.0 * METRE, 0.0 * METRE)
+            )
+        else:
+            scene.add_distance_joint(f"Joint {n}", link.id, place, above.id, above_place)
+        above, above_place = link, place
+    scene.set_position_correction("projection")
+    scene.stop_at_time(decimal("0.5", SECOND))
+
+
+def stack_of_ten(scene):
+    """Ten 1 kg boxes stacked on a floor, remembered (A8.6)."""
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.001", SECOND))
+    scene.set_planet("earth")
+    scene.set_collisions("contact")
+    scene.set_restitution(decimal("0", DIMENSIONLESS))
+    scene.set_solver("tier 8")
+    scene.set_warm_starting(True)
+    scene.set_iterations(30)
+    scene.add_static_body(
+        "Floor",
+        x=Vector2(0.0 * METRE, decimal("-0.5", METRE)),
+        shape=shapes.Box(decimal("4", METRE), decimal("1", METRE)),
+    )
+    for n in range(1, 11):
+        scene.add_rigid_body(
+            f"Box {n}",
+            x=Vector2(0.0 * METRE, decimal(f"{2 * n - 1}", METRE) * decimal("0.1", DIMENSIONLESS)),
+            v=STILL,
+            mass=decimal("1", KILOGRAM),
+            shape=shapes.Box(decimal("0.4", METRE), decimal("0.2", METRE)),
+        )
+    scene.stop_at_time(decimal("0.03", SECOND))
+
+
+def rolling_race(scene):
+    """A steel ball, disc and ring, 1 kg and 0.1 m each, set at rest side by side on three
+    lanes of one 30 degree steel ramp, 100 m long; each rolls at g sin 30 / (1 + k)."""
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.001", SECOND))
+    scene.set_planet("earth")
+    scene.set_collisions("contact")
+    scene.set_restitution(decimal("0", DIMENSIONLESS))
+    tilt = angles.degrees(decimal("30", DIMENSIONLESS))
+    across = Vector2(-angles.sin(tilt), angles.cos(tilt))  # the ramp's outward normal
+    up = Vector2(angles.cos(tilt), angles.sin(tilt))  # up the ramp
+    steel = "mild steel"
+    scene.set_friction(steel, steel, FRICTION["Mild steel on mild steel, dry, static"],
+                       FRICTION["Mild steel on mild steel, dry, sliding"])  # fmt: skip
+    lanes = (("Ball", shapes.Ball, "0"), ("Disc", shapes.Disc, "2"), ("Ring", shapes.Ring, "4"))
+    for name, shape, lane in lanes:
+        offset = decimal(lane, METRE) * across
+        ramp = scene.add_static_body(
+            f"Lane of the {name.lower()}",
+            x=offset,
+            shape=shapes.Box(decimal("100", METRE), decimal("1", METRE)),
+            orientation=tilt,
+        )
+        roller = scene.add_rigid_body(
+            name,
+            x=offset + decimal("0.6", METRE) * across + decimal("45", METRE) * up,
+            v=STILL,
+            mass=decimal("1", KILOGRAM),
+            shape=shape(decimal("0.1", METRE)),
+        )
+        scene.set_surface(ramp.id, steel)
+        scene.set_surface(roller.id, steel)
+    scene.stop_at_time(decimal("5", SECOND))
+
+
+def _ladder(scene, degrees, stop):
+    """A 10 kg ladder 3 m long and 0.05 m thick, its foot on a mild steel floor (D8.8), its top
+    on a frictionless wall, leaning at `degrees` to the floor."""
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.001", SECOND))
+    scene.set_planet("earth")
+    scene.set_collisions("contact")
+    scene.set_restitution(decimal("0", DIMENSIONLESS))
+    tilt = angles.degrees(decimal(degrees, DIMENSIONLESS))
+    half, thick = decimal("1.5", METRE), decimal("0.025", METRE)
+    centre = Vector2(half * angles.cos(tilt) + thick * angles.sin(tilt),
+                     half * angles.sin(tilt) + thick * angles.cos(tilt))  # fmt: skip
+    floor = scene.add_static_body(
+        "Floor",
+        x=Vector2(decimal("1", METRE), decimal("-0.5", METRE)),
+        shape=shapes.Box(decimal("6", METRE), decimal("1", METRE)),
+    )
+    scene.add_static_body(
+        "Wall",
+        x=Vector2(decimal("-0.5", METRE), decimal("2", METRE)),
+        shape=shapes.Box(decimal("1", METRE), decimal("4", METRE)),
+    )
+    ladder = scene.add_rigid_body(
+        "Ladder",
+        x=centre,
+        v=STILL,
+        mass=decimal("10", KILOGRAM),
+        shape=shapes.Box(decimal("3", METRE), decimal("0.05", METRE)),
+        orientation=angles.degrees(decimal("180", DIMENSIONLESS)) - tilt,
+    )
+    scene.set_surface(floor.id, "mild steel")
+    scene.set_surface(ladder.id, "mild steel")
+    scene.set_friction(
+        "mild steel",
+        "mild steel",
+        FRICTION["Mild steel on mild steel, dry, static"],
+        FRICTION["Mild steel on mild steel, dry, sliding"],
+    )
+    scene.stop_at_time(decimal(stop, SECOND))
+
+
+def ladder_stands(scene):
+    _ladder(scene, "40", "0.3")
+
+
+def ladder_slips(scene):
+    _ladder(scene, "30", "0.1")
+
+
+def pendulum_from_level(scene):
+    """A 1 kg disc on a 1 m distance joint to a fixed point, released from level (A8.11)."""
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.001", SECOND))
+    scene.set_planet("earth")
+    bob = scene.add_rigid_body(
+        "Bob",
+        x=Vector2(decimal("1", METRE), 0.0 * METRE),
+        v=STILL,
+        mass=decimal("1", KILOGRAM),
+        shape=shapes.Disc(decimal("0.05", METRE)),
+    )
+    scene.add_distance_joint(
+        "Rod",
+        bob.id,
+        Vector2(decimal("1", METRE), 0.0 * METRE),
+        anchor_second=Vector2(0.0 * METRE, 0.0 * METRE),
+    )
+    scene.set_position_correction("projection")
+    scene.stop_at_time(decimal("0.62", SECOND))
+
+
 TIER8_PRESETS = [
     Preset(
         "BLOCK_HOLDS_ON_A_SLOPE",
@@ -198,6 +392,88 @@ TIER8_PRESETS = [
         "passes fall short of the weights, and the boxes sink, the limit Tier 7 lived in.",
         stack_without_memory,
         focus="Box 3",
+        view="plane",
+        tier=8,
+    ),
+    Preset(
+        "FRICTION_THAT_PUSHES",
+        "A universe whose sliding friction pushes",
+        "A0.43 bends A8.3: μ_k = −0.2. A 1 kg block shoved at 1 m/s along a flat floor speeds up "
+        "at 0.2 g = 1.96 m/s², to 2.96 m/s in a second, and the heat it leaves reads −3.89 J.",
+        friction_that_pushes,
+        focus="Block",
+        view="plane",
+        tier=8,
+    ),
+    Preset(
+        "STATIC_BELOW_KINETIC",
+        "A universe whose sliding grips harder than rest",
+        "A0.43 bends A8.3: μ_s = 0.7, μ_k = 0.9 on a 40° slope. Rest cannot hold the block and "
+        "sliding stops it at once: it stays, its friction 6.31 N, above its static ceiling 5.27 N.",
+        static_below_kinetic,
+        focus="Block",
+        view="plane",
+        tier=8,
+    ),
+    Preset(
+        "CHAIN_OF_JOINTS",
+        "A chain of five links on joints",
+        "Five 0.2 kg discs hang one below another on 0.2 m joints from a pin. Each joint carries "
+        "the weight below it: 9.82, 7.86, 5.89, 3.93 and 1.96 N.",
+        chain_of_joints,
+        focus="Link 5",
+        view="plane",
+        tier=8,
+    ),
+    Preset(
+        "STACK_OF_TEN",
+        "A stack of ten boxes",
+        "Ten 1 kg boxes on a floor, remembered, 30 passes a step. The boxes rest, and the "
+        "declared ranges grow from the first steps until they give out near 0.035 s.",
+        stack_of_ten,
+        focus="Box 10",
+        view="plane",
+        tier=8,
+    ),
+    Preset(
+        "LADDER_STANDS",
+        "A ladder stands at 40°",
+        "A 3 m ladder on a mild steel floor against a frictionless wall needs a coefficient of "
+        "0.588 at 40°; the handbook's 0.74 holds it. Its slip angle is 33.75°.",
+        ladder_stands,
+        focus="Ladder",
+        view="plane",
+        tier=8,
+    ),
+    Preset(
+        "LADDER_SLIPS",
+        "A ladder slips at 30°",
+        "The same ladder at 30° needs 0.858, past the handbook's 0.74: its foot slides out and its "
+        "top slides down the wall.",
+        ladder_slips,
+        focus="Ladder",
+        view="plane",
+        tier=8,
+    ),
+    Preset(
+        "ROLLING_RACE",
+        "A ball, a disc and a ring race down a 30° ramp",
+        "Three steel rollers of one mass and one radius, let go together, roll at "
+        "g sin θ / (1 + I/(m r²)): the ball (2/5) at 3.50 m/s², the disc (1/2) at 3.27 m/s², the "
+        "ring (1) at 2.45 m/s². The mass and the radius cancel; the spread of the mass decides.",
+        rolling_race,
+        focus="Disc",
+        view="plane",
+        tier=8,
+    ),
+    Preset(
+        "PENDULUM_FROM_LEVEL",
+        "A pendulum on a joint, released from level",
+        "A 1 kg disc on a 1 m rod to a fixed pin, let go level with the pin: it reaches the "
+        "bottom at a quarter of the AGM's period, 0.5917 s; the small-angle formula's 0.5013 s "
+        "lies outside the run's window.",
+        pendulum_from_level,
+        focus="Bob",
         view="plane",
         tier=8,
     ),

@@ -13,6 +13,51 @@ from engine.tier5_gravitation import fields
 from engine.tier7_collision import outline
 from simulation import interactions, universe
 
+# --- Tier 1: the number of axes of space (A1.14) --------------------------------------------
+
+
+def _most_axes(value):
+    found = int(value) if isinstance(value, str) else value
+    if isinstance(found, bool) or found not in (3, 4):
+        raise ValueError(f"space has at most 3 axes, or 4 in a bent universe, not {value!r}")
+    return found
+
+
+def _axes_rule(most):
+    if most == 3:
+        return "a scene has one axis, two or three"
+    return "a scene may have four axes, and gravitation there falls as 1 / r³ by Gauss's law"
+
+
+def _axes_admits(scene, most):
+    """A scene of more axes than the bend allows keeps the bend (A1.14)."""
+    if scene.axes > most:  # A1.14
+        raise ValueError(f"the scene has {scene.axes} axes; set fewer first (A1.14)")
+
+
+universe.register_bend(
+    "A1.14",
+    "The number of axes of space",
+    tier=1,
+    ours="a scene has one axis, two or three",
+    parameter="the most axes a scene may have",
+    kind="choice",
+    choices=("3", "4"),
+    ours_value=3,
+    allowed="3, or 4",
+    meaning="Space has a fourth axis, w, at right angles to x, y and z. A vector has four "
+    "parts and the same operations (Tier 1's Vector holds any number). Gauss's law spreads a "
+    "mass's pull over the sphere about it, of area 2π² r³ in four axes, so gravitation falls as "
+    "1 / r³; no bound orbit is stable, as Ehrenfest showed in 1917. A four-axis scene holds "
+    "bodies with a mass, their pushes and gravitation between them, and refuses a planet, "
+    "shapes, springs and charges; the sandbox's views, drawn in two axes or three, do not open "
+    "one yet.",
+    checked=_most_axes,
+    rule=_axes_rule,
+    admits=_axes_admits,
+)
+
+
 # --- Tier 1: the metric of space (A1.3, A5.14) ---------------------------------------------
 
 
@@ -23,15 +68,15 @@ def _metric(name):
 
 
 def _metric_rule(name):
-    return f"lengths are {METRICS[name].description}"
+    return f"distances between places are {METRICS[name].description}"
 
 
 universe.register_bend(
     "A1.3",
     "The metric of space",
     tier=1,
-    ours="lengths are Euclidean: the square root of the sum of the squares, the same in every "
-    "direction",
+    ours="distances between places are Euclidean: the square root of the sum of the squares, "
+    "the same in every direction",
     parameter="the metric",
     kind="choice",
     choices=tuple(METRICS),
@@ -42,6 +87,90 @@ universe.register_bend(
     "does, and angular momentum or energy is lost (A5.13).",
     checked=_metric,
     rule=_metric_rule,
+)
+
+
+# --- Tier 1: the norm of a vector's length (A1.26) -----------------------------------------
+
+
+def _norm(name):
+    if name not in METRICS:
+        raise ValueError(f"a norm is one of {sorted(METRICS)}, not {name!r}")
+    return name
+
+
+def _norm_rule(name):
+    if name == "euclidean":
+        return "a vector's length is Euclid's, √(v · v), the same in every direction"
+    return (
+        f"a vector's length is {METRICS[name].description}, while distances keep the metric "
+        "and the dot product stays Euclid's: a speed, a force's size and ½ m |v|² change as a "
+        "vector turns"
+    )
+
+
+def _norm_withholds(scene, name):
+    """Energy, where a velocity can turn: ½ m |v|² by another norm is not the integral of the
+    work F · v dt, which the dot product makes ½ m v · v (A1.26 bent)."""
+    if name == "euclidean" or scene.axes == 1:  # on one axis every norm is |v|
+        return {}
+    massive = [o for o in scene.objects() if o.mass is not None]
+    colliding = [o for o in massive if o.radius is not None]
+    turned = (
+        scene.acting_fields()
+        or scene.gravitation
+        or scene.springs()
+        or any(scene.forces(o.id) for o in massive)
+        or (scene.collision_kind in ("elastic", "stick") and len(colliding) > 1)
+    )
+    if not massive or not turned:
+        return {}
+    return {
+        "energy": f"½ m |v|² by the {name} norm changes as a velocity turns at a steady "
+        "speed, and the work F · v dt changes ½ m v · v, Euclid's, alone"
+    }
+
+
+def _norm_admits(scene, name):
+    """The parts of a scene whose speeds are Euclid's alone refuse a bent norm (A1.26)."""
+    if name == "euclidean":
+        return
+    held = [o.name for o in scene.objects() if o.shape is not None or o.static]
+    if held:  # A1.26: a contact's energies are read by Euclid's norm alone
+        raise ValueError(f"the rigid and static bodies {', '.join(held)} read Euclid's norm alone")
+    if scene.charges():  # A1.26: a charge's speed over c is Euclid's
+        raise ValueError("the scene's charges read their speed over c by Euclid's norm alone")
+    if scene._relativity.on:  # A1.26: the speed of light bounds a Euclidean speed
+        raise ValueError("Einstein's mechanics bounds a speed by Euclid's norm alone")
+    if scene.lagrangian_systems() or scene.systems():  # A1.26: their energies are Euclid's
+        raise ValueError("the scene's systems read their energies by Euclid's norm alone")
+
+
+def _norm_changed(scene):
+    """The energy is read by the new norm from now: the laws begin a new stretch (A1.26)."""
+    scene._laws_restart("the norm changed (A1.26)")  # the scene's own restart (A5.16)
+
+
+universe.register_bend(
+    "A1.26",
+    "The norm of a vector's length",
+    tier=1,
+    ours="a vector's length is Euclid's, √(v · v), the same in every direction",
+    parameter="the norm",
+    kind="choice",
+    choices=tuple(METRICS),
+    ours_value="euclidean",
+    allowed="euclidean, manhattan or chebyshev (the max norm)",
+    meaning="Every length the scene reads of a vector, a speed, a force's size, the kinetic "
+    "energy ½ m |v|², is measured by the norm; distances between bodies keep A1.3's metric, "
+    "and the dot product, and with it every force and every motion, stays as it is. Off "
+    "Euclid's norm a velocity turning at a steady speed changes its length, and energy is no longer kept.",
+    checked=_norm,
+    rule=_norm_rule,
+    when=universe.AT_ANY_MOMENT,
+    withholds=_norm_withholds,
+    admits=_norm_admits,
+    changed=_norm_changed,
 )
 
 
@@ -73,9 +202,11 @@ def _signs_admits(scene, signs):
 def negative_mass_reach(scene):
     """Refuse a step where a negative mass meets code whose own checks keep A2.2 as ours.
 
-    A negative mass moves under pushes, named forces, a planet's weight and mutual
-    gravitation, whose checks read the bend. Collisions and shapes (A4.4, A6.9), springs,
-    charges, joints, frames and relativity keep masses positive, so a scene with them refuses.
+    A negative mass moves under pushes, named forces, a planet's weight, mutual gravitation,
+    Tier 4's collisions and springs, whose checks read the bend; a collision whose masses may
+    sum to zero, and a shape (Tier 6's RigidBody), are refused where they are made, each with
+    its reason. Charges, joints, frames and relativity keep masses positive, so a scene with
+    them refuses.
     """
     if scene.rule("A2.2") == closed_form.POSITIVE:  # A2.2, as the universe has it
         return
@@ -83,10 +214,7 @@ def negative_mass_reach(scene):
     if not held:
         return
     found = []
-    if any(o.radius is not None or o.shape is not None for o in held):
-        found.append("a radius or a shape, whose collisions and inertia take positive masses")
     for present, what in (
-        (scene._oscillation.springs, "springs"),
         (scene._charges.charges, "charges"),
         (scene._constraints.joints, "joints"),
         (scene._frame is not None, "a frame riding a body"),
@@ -97,7 +225,8 @@ def negative_mass_reach(scene):
     if found:  # A2.2: these keep masses positive, so the bend stops short of them
         raise ValueError(
             f"this universe takes negative masses ({', '.join(o.name for o in held)}) under "
-            f"pushes, weight and gravitation alone; the scene has {'; '.join(found)} (A2.2)"
+            f"pushes, weight, gravitation, collisions and springs alone; the scene has "
+            f"{'; '.join(found)} (A2.2)"
         )
 
 
@@ -118,6 +247,121 @@ universe.register_bend(
     checked=closed_form.checked_signs,
     rule=_signs_rule,
     admits=_signs_admits,
+)
+
+
+# --- Tier 2: the second law, or Aristotle's (A2.3) ------------------------------------------
+
+
+def _medium_rule(medium):
+    if medium.value == 0.0:
+        return "a net force F gives a mass m the acceleration F / m"
+    return (
+        f"a net force F gives a body the velocity F / R at every moment, R = {medium.value:g} "
+        "kg/s the medium's resistance: Aristotle's law"
+    )
+
+
+def _medium_withholds(scene, medium):
+    """Energy, momentum and angular momentum, under Aristotle's law (A2.3 bent)."""
+    if medium.value == 0.0:
+        return {}
+    found = "under v = F / R a body stops the moment its force does, and its speed is no state"
+    return {"energy": found, "momentum": found, "angular momentum": found}
+
+
+def _medium_admits(scene, medium):
+    """Aristotle's step moves bodies with a mass by their own weight and pushes: no rigid
+    body, spring, charge, collision, gravitation between bodies or relativity (A2.3)."""
+    if medium.value == 0.0:
+        return
+    found = [o.name for o in scene.objects() if o.shape is not None]
+    found += [name for name in ("gravitation",) if name in scene._fields]
+    found += ["springs"] * any(scene._oscillation.holds(o.id) for o in scene.objects())
+    found += ["charges"] * any(scene._charges.holds(o.id) for o in scene.objects())
+    found += ["collisions"] * (scene._collisions is not None)
+    found += ["relativity"] * scene._relativity.on
+    if found:  # A2.3: what Aristotle's step cannot move
+        raise ValueError(f"Aristotle's law moves points by their weight and pushes; the scene "
+                         f"has {', '.join(found)} (A2.3)")  # fmt: skip
+
+
+universe.register_bend(
+    "A2.3",
+    "The law of motion",
+    tier=2,
+    ours="a net force F gives a mass m the acceleration F / m",
+    parameter="the medium's resistance R",
+    kind="number",
+    unit="kg/s",
+    ours_value=closed_form.NEWTONS,
+    allowed="0 (Newton's law), or surely above 0 and at most 10⁶ kg/s (Aristotle's)",
+    meaning="Aristotle's law: a force gives a body a speed, v = F / R, R "
+    "the resistance of the medium it moves through. A body stops the moment its force does; "
+    "a thrown stone falls straight down from the hand; a heavier body falls faster in "
+    "proportion to its weight; and a constant force covers equal distances in equal times. "
+    "No momentum or energy is kept.",
+    checked=closed_form.checked_resistance,
+    rule=_medium_rule,
+    withholds=_medium_withholds,
+    admits=_medium_admits,
+)
+
+
+# --- Tier 2: inertia the same in every direction (A2.21) -----------------------------------
+
+
+def _anisotropy_rule(share):
+    if share.value == 0.0:
+        return "a body's inertia is one number, the same in every direction"
+    return (
+        f"a body's inertia is the tensor m (1 + δ ŷŷ), δ = {share.value:g}: "
+        f"{1 + share.value:g} m along y, m along the other axes"
+    )
+
+
+def _anisotropy_withholds(scene, share):
+    """Energy and momentum as the scene reads them, ½ m v² and m v (A2.21 bent)."""
+    if share.value == 0.0:
+        return {}
+    found = "the kept quantities are ½ v · M v and M v, which the readings, ½ m v² and m v, are not"
+    return {"energy": found, "momentum": found, "angular momentum": found}
+
+
+def _anisotropy_admits(scene, share):
+    """A mass tensor moves points by the World's step: no line, rigid body, spring, charge,
+    collision, relativity or Aristotle's law (A2.21)."""
+    if share.value == 0.0:
+        return
+    found = ["one axis"] * (scene.axes == 1)
+    found += [o.name for o in scene.objects() if o.shape is not None]
+    found += ["springs"] * any(scene._oscillation.holds(o.id) for o in scene.objects())
+    found += ["charges"] * any(scene._charges.holds(o.id) for o in scene.objects())
+    found += ["collisions"] * (scene._collisions is not None)
+    found += ["relativity"] * scene._relativity.on
+    found += ["Aristotle's law (A2.3)"] * scene.universe.is_bent("A2.3")
+    if found:  # A2.21: what the mass tensor's step cannot move
+        raise ValueError(f"a mass tensor moves points under forces alone; the scene has "
+                         f"{', '.join(found)} (A2.21)")  # fmt: skip
+
+
+universe.register_bend(
+    "A2.21",
+    "Inertia the same in every direction",
+    tier=2,
+    ours="a body's inertia is one number, the same in every direction",
+    parameter="the anisotropy δ",
+    kind="number",
+    ours_value=closed_form.ISOTROPIC,
+    allowed="a plain number above -0.5 and at most 1",
+    meaning="A body's inertia along y is (1 + δ) times its inertia along the other axes: the "
+    "mass is the tensor M = m (1 + δ ŷŷ) and a = M⁻¹ F. A push at an angle accelerates the "
+    "body at another angle. Its weight stays m g, so it falls at g / (1 + δ) along y. "
+    "The kept quantities are M v and ½ v · M v.",
+    checked=closed_form.checked_anisotropy,
+    rule=_anisotropy_rule,
+    withholds=_anisotropy_withholds,
+    admits=_anisotropy_admits,
 )
 
 
@@ -246,7 +490,11 @@ def _power_rule(power):
 
 
 def _power_admits(scene, power):
-    """A planet's pull stays the inverse square: a scene standing on one keeps A5.3."""
+    """A planet's pull stays the inverse square: a scene standing on one keeps A5.3. In a
+    space of d axes above three, Gauss's law sets the power at d - 1 (A1.14)."""
+    if scene.axes > 3 and power != scene.axes - 1:  # A5.3, A1.14: Gauss's law in d axes
+        raise ValueError(f"in {scene.axes} axes Gauss's law makes the pull fall as "
+                         f"1 / r^{scene.axes - 1} (A1.14)")  # fmt: skip
     if scene.planet is not None and power != fields.INVERSE_SQUARE:  # A5.3
         raise ValueError(f"the scene stands on {scene.planet}, whose pull is the inverse square")
 
@@ -275,4 +523,60 @@ universe.register_bend(
     rule=_power_rule,
     admits=_power_admits,
     changed=_power_changed,
+)
+
+
+# --- Tier 5: Newton's constant in time (A5.2) -----------------------------------------------
+
+
+def _rate_rule(rate):
+    if rate.value == 0.0:
+        return "G is the same at every moment, CODATA's 6.67430e-11 m³ kg⁻¹ s⁻²"
+    return f"G changes in time as G0 exp(λ t), its rate Ġ / G = λ = {rate.value:g} per second"
+
+
+def _rate_withholds(scene, rate):
+    """Energy, where G changes and gravitation acts between bodies (A5.2 bent).
+
+    The pull stays central and its pairs equal and opposite, so momentum and angular
+    momentum are kept at every moment; the potential energy -G(t) m1 m2 / r changes at fixed
+    places at Ġ / G times itself, a power no force accounts for."""
+    if rate.value == 0.0 or "gravitation" not in scene._fields:
+        return {}
+    return {"energy": "G changes in time, so the pull's potential energy changes at fixed places"}
+
+
+def _rate_admits(scene, rate):
+    """A planet's G M is measured now and held fixed: a scene on one keeps A5.2."""
+    if scene.planet is not None and rate.value != 0.0:  # A5.2
+        raise ValueError(f"the scene stands on {scene.planet}, whose G M is measured and fixed")
+
+
+def _rate_changed(scene):
+    """The scene's gravitation, where it has one, changes G at the universe's rate (A5.2)."""
+    found = scene._fields.get("gravitation")  # the field object the scene holds
+    if found is not None:
+        found.rate = fields.checked_rate(scene.rule("A5.2"))  # A5.2, as the universe has it
+        found.at(scene.time)
+
+
+universe.register_bend(
+    "A5.2",
+    "Newton's constant in time",
+    tier=5,
+    ours="G is the same at every moment, CODATA's 6.67430e-11 m³ kg⁻¹ s⁻²",
+    parameter="the rate Ġ / G",
+    kind="number",
+    unit="1/s",
+    ours_value=fields.STEADY,
+    allowed="a plain rate within -1 and 1 per second",
+    meaning="Newton's constant changes in time as G0 exp(λ t). Dirac's large-number hypothesis "
+    "of 1937 asked for a G that changes, falling as 1 / t. The pull stays central and its pairs "
+    "equal and opposite, so momentum and angular momentum are kept; energy is not. A slow "
+    "change keeps r G on a round orbit: a growing G draws the orbit in.",
+    checked=fields.checked_rate,
+    rule=_rate_rule,
+    withholds=_rate_withholds,
+    admits=_rate_admits,
+    changed=_rate_changed,
 )
