@@ -11,7 +11,7 @@ session_01VY74ta6zghaePx228pSmQu; the book, session_014Z4Ea87WCGPedjh4JR8MVP; wa
 session_01FJHgC4uHzZd1Ef3ni2vaCc; speed, session_01Ejy1kYSwSnQj9oBX1i5Yt3) cannot be reached from a session on another
 account, and their check-ins of 2026-10-11 09:10 UTC may resume them if that account's allowance allows. The first account's coordinator
 continues while its allowance lasts and keeps its rows of HANDOVER section 8 claimed; a session on the new account
-takes a row once that row says it is free, or the owner states that the row is free (the owner can tell the first coordinator to stop and
+takes a row once that row says it is free, or the owner says so (the owner can tell the first coordinator to stop and
 free its rows). It claims a row by committing its session id in the row and pushing
 to main before an agent starts.
 
@@ -54,10 +54,10 @@ Claim the rows of HANDOVER section 8 by committing your session id in its status
 agent starts (the previous session, session_01YRRJ5iJAMbo9JD1TUk77Rt, has released them).
 
 Rules of delegation (the owner):
-* Only Opus 5.5 and Haiku 5.5 (2026-10-11). Haiku at low, medium or high (max is not used) for every building task outside
-  the book, engine physics and history included; Opus at high only (medium is not used) for the key reviews (physics,
-  proofs, history and data, lessons, the book) and the book itself (builder-high). Mechanical branches get a Haiku
-  verifier and the coordinator's merge. No Sonnet. Pass `model: haiku` explicitly on every Haiku launch.
+* Only Opus 5.5 and Haiku 5.5. Haiku at the effort the task needs (low, medium, high, max) for lookups, mechanical
+  edits, sandbox views, figure scripts, test registration, exact-spec fixes; Opus (builder at medium, builder-high at
+  high) for engine physics, history against the record, the book; every review on Opus at high. No Sonnet. Pass the
+  model and effort explicitly on every Haiku launch.
 * At most ten agents at once. Each sub-agent's output under about 300k tokens per request: briefs of two or three
   presets or one capability each. Every brief: goal as checkable deliverables, done-when, budget, out of scope, stop
   conditions, and a pointer to a shared rules file you write first (worktree under .claude/worktrees, push the
@@ -67,9 +67,8 @@ Rules of delegation (the owner):
 * Testing at the lower rungs: a builder runs its own new tests once; a reviewer runs only tests/test_architecture.py
   and tests/test_style.py after merging main and names the rest; no agent runs the full suite (the owner runs it
   locally on the branch you name). CI on GitHub was not starting jobs (account billing): check, and tell the owner.
-* Every finished task that changes physics, a number, history or the book goes to an Opus reviewer with its brief and
-  report; a pass merges in tier order; a fail goes back to the same Haiku agent (resumed) with the notes written as
-  exact instructions; after a second fail, split the task or, for a key defect, give it to builder-high.
+* Every finished task goes to an Opus reviewer with its brief and report; pass merges into main; a fail goes back to
+  the same builder (resumed) with the notes, one rung up after a second fail, to the owner after a fail at the top.
 * At a usage limit: push every worktree's state to wip/saved/<branch>-<date> before anything else; resume each agent
   from where it stopped when the limit lifts.
 

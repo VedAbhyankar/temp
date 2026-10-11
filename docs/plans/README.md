@@ -47,4 +47,3 @@ record keeps what the owner said or a decision taken, and an archived file is su
 - `archive/tier11.md`: the umbrella plan of Tier 11, superseded by the split into 11a to 11d. Archived.
 - `archive/after_tier_13.md`: the plan after Tier 13b of 2026-10-07; its sections the plan beyond Tier 13 lacked are
   appended to `beyond_tier_13.md`. Archived.
-- `archive/handover_2026-10-10.md`: HANDOVER section 8 as it stood from 2026-10-08 to 10 (rows, saves, verdicts). Archived.

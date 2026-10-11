@@ -77,7 +77,7 @@ A body near the Earth is pulled toward the Earth's centre. That pull is its {{de
 
 a = (m_g/m_i) g.  {#eq:two-masses}
 
-If the ratio m_g/m_i is the same for every body, every body falls with the same acceleration, which is Galileo's{{index:Galilei, Galileo}} result of {{ref:ch:2}}. Units can always be chosen to make the common ratio 1, and the engine sets the common ratio to 1: a body's weight is m g with the one mass m it has (A2.7), so in [Heavy and light fall together](preset:MASSES_FALL_TOGETHER) a 10 g marble, a 2 kg ball and a 10 kg ball dropped from 20 m keep heights equal bit for bit at every step, and all three reach the ground at 2.021 s by the engine's 1 ms clock, against the calculator's 2.0203 s. The engine builds the equality in. Whether nature does is a question for experiment.
+If the ratio m_g/m_i is the same for every body, every body falls with the same acceleration, which is Galileo's{{index:Galilei, Galileo}} result of {{ref:ch:2}}. Units can always be chosen to make the common ratio 1, and the engine does so: a body's weight is m g with the one mass m it has (A2.7), so in [Heavy and light fall together](preset:MASSES_FALL_TOGETHER) a 10 g marble, a 2 kg ball and a 10 kg ball dropped from 20 m keep heights equal bit for bit at every step, and all three reach the ground at 2.021 s by the engine's 1 ms clock, against the calculator's 2.0203 s. The engine builds the equality in. Whether nature does is a question for experiment.
 
 [^weight]: MIT's course 8.01 gives "weight" the other meaning in common use, the reading of a bathroom scale, which is zero in free fall.[@lewin1999lecture7] The book calls that the scale's reading, and {{ref:sec:elevator}} derives it.
 
@@ -182,7 +182,7 @@ A curved path in the carousel's frame; the first law holds only in inertial fram
 ::: problem first-from-second conceptual
 The first law looks like the special case F = 0 of the second. Explain why it is stated separately, using Lange's definitions.
 ::: shows
-The first law defines the inertial frame and the inertial timescale in which the second is to hold, and asserts that a frame in which three free bodies move straight and evenly makes every free body move straight and evenly; the second law, read in an arbitrary frame, would be false.
+The first law defines the inertial frame and the inertial timescale in which the second is to hold, and asserts that a frame in which three free bodies move straight and evenly makes every free body do so; the second law, read in an arbitrary frame, would be false.
 :::
 
 ::: problem galilean derivation

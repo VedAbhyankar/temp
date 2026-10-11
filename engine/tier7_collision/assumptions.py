@@ -46,7 +46,7 @@ ASSUMPTIONS = (
         "line along one of their faces' normals, for two discs the line of centres, for a disc "
         "and a polygon a face's normal or the line from a corner to the centre. Whether they "
         "touch is decided on the values the step reached, as an event is noticed; where the "
-        "ranges leave it undecided, the manifold states the undecided result in words.",
+        "ranges leave it undecided, the manifold says so in words.",
         [
             f"{_PKG}.narrow.contact",
             f"{_PKG}.narrow.separations",
@@ -119,8 +119,7 @@ ASSUMPTIONS = (
         "never pulls. At a point approaching before the solve, u < 0, the closing "
         "speed after is -e u; a point separating gets no impulse; and a point's total impulse is "
         "never below zero. Whether a point closes is decided on the values the step reached, and "
-        "flagged where the ranges leave it open. Re-opened (A7.23): e may be a law of the normal "
-        "impact speed in place of the number, whose values lie in 0 to 1.",
+        "flagged where the ranges leave it open.",
         [
             f"{_PKG}.impulse.checked_range",
             f"{_PKG}.impulse.checked_restitution",
@@ -219,28 +218,5 @@ ASSUMPTIONS = (
         "of it, which would move it by no law of motion. Its place is widened by the lag and kept.",
         [f"{_PKG}.solver.Resolution.apply"],
         [f"{_TESTS}test_one_impulse_turns_the_closing_speed_into_minus_e_times_it"],
-    ),
-    Assumption(
-        "A7.23",
-        "A restitution that falls with the normal impact speed",
-        "The coefficient of restitution depends on the normal impact speed v alone: e(v) = "
-        "min(1, (v / v_c)^(-p)), v_c = u C^(1/p), read at each contact point from its own closing "
-        "speed before the solve (v = -u0), and not on the temperature, the size, the mass or the "
-        "history of the surfaces. Its range follows from the speed's range by monotony: the least "
-        "e at the greatest speed and the greatest at the least, over the corners of the constants' "
-        "box. Below the speeds the law is stated for, e lies between the law at the lowest and 1; "
-        "above the highest, between 0 and the law at the highest. A law's values lie in 0 to 1 (A7.6).",
-        [
-            f"{_PKG}.restitution.SpeedLaw",
-            f"{_PKG}.restitution.SpeedLaw.restitution",
-            f"{_PKG}.restitution.restitution_at",
-            f"{_PKG}.impulse.checked_restitution",
-            f"{_PKG}.solver._points",
-        ],  # fmt: skip
-        [
-            "tests/test_tier7_restitution_law.py::test_the_range_of_e_follows_the_end_points_of_the_speed_range",
-            "tests/test_tier7_restitution_law.py::test_a_law_is_within_a_restitution_range_only_if_the_range_holds_zero_to_one",
-            "tests/test_tier7_ice_presets.py::test_each_impact_of_the_sphere_reads_the_law_at_its_own_normal_speed",
-        ],  # fmt: skip
     ),
 )

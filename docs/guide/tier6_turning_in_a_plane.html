@@ -501,25 +501,25 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p>A body resists a change of spin as it resists a change of velocity. The measure is its moment of inertia about the axis, each bit of mass weighted by the square of its distance from it:</p>
   <p class="formula"><var>I</var> = Σ <var>m</var><sub><var>i</var></sub> <var>r</var><sub><var>i</var></sub>² = ∫ <var>r</var>² d<var>m</var></p>
   <p>For mass spread evenly over a shape the integral has a closed form <a class="aid" href="correctness.html#assumption-A6.2">A6.2</a>. A thin rod of length <var>L</var> has d<var>m</var> = (<var>m</var>/<var>L</var>) d<var>x</var> from −<var>L</var>/2 to <var>L</var>/2, so <var>I</var> = (<var>m</var>/<var>L</var>) · <var>L</var>³/12 = <var>m</var><var>L</var>²/12. A box of width <var>w</var> and height <var>h</var> adds a rod's share for each direction, <var>r</var>² = <var>x</var>² + <var>y</var>²: <var>m</var>(<var>w</var>² + <var>h</var>²)/12. A disc of radius <var>R</var> has rings of mass (<var>m</var>/π<var>R</var>²) 2π<var>r</var> d<var>r</var>, so <var>I</var> = ½ <var>m</var><var>R</var>². A dumbbell has two lumps of <var>m</var>/2 at <var>L</var>/2: <var>m</var><var>L</var>²/4.</p>
-  <figure class="code"><figcaption><span class="code-name">Disc.inertia</span><span class="code-where">engine/tier6_rotation/shapes.py · lines 40–45</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier6_rotation/shapes.py" data-first="40" data-last="45"><span class="ln" data-n="40">    <span class="t-k">def</span> <span class="t-f">inertia</span>(self, mass, signs=POSITIVE):</span>
-<span class="ln" data-n="41">        <span class="t-d">"""Its moment of inertia about its centre (A6.2).</span></span>
-<span class="ln" data-n="42"></span>
-<span class="ln" data-n="43"><span class="t-d">        I = ½ m r²</span></span>
-<span class="ln" data-n="44"><span class="t-d">        """</span></span>
-<span class="ln" data-n="45">        <span class="t-k">return</span> checked_mass(mass, signs) * self.radius * self.radius * <span class="t-n">0.5</span>  <span class="t-c"># A2.2, as the universe has it</span></span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">Box.inertia</span><span class="code-where">engine/tier6_rotation/shapes.py · lines 105–111</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier6_rotation/shapes.py" data-first="105" data-last="111"><span class="ln" data-n="105">    <span class="t-k">def</span> <span class="t-f">inertia</span>(self, mass, signs=POSITIVE):</span>
-<span class="ln" data-n="106">        <span class="t-d">"""Its moment of inertia about its centre (A6.2).</span></span>
-<span class="ln" data-n="107"></span>
-<span class="ln" data-n="108"><span class="t-d">        I = m (w² + h²) / 12</span></span>
-<span class="ln" data-n="109"><span class="t-d">        """</span></span>
-<span class="ln" data-n="110">        w, h = self.width, self.height</span>
-<span class="ln" data-n="111">        <span class="t-k">return</span> checked_mass(mass, signs) * (w * w + h * h) / <span class="t-n">12.0</span>  <span class="t-c"># A2.2, as the universe has it</span></span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">Dumbbell.inertia</span><span class="code-where">engine/tier6_rotation/shapes.py · lines 129–134</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier6_rotation/shapes.py" data-first="129" data-last="134"><span class="ln" data-n="129">    <span class="t-k">def</span> <span class="t-f">inertia</span>(self, mass, signs=POSITIVE):</span>
-<span class="ln" data-n="130">        <span class="t-d">"""Its moment of inertia about its centre, two lumps of m/2 at L/2 (A6.2).</span></span>
-<span class="ln" data-n="131"></span>
-<span class="ln" data-n="132"><span class="t-d">        I = m L² / 4</span></span>
-<span class="ln" data-n="133"><span class="t-d">        """</span></span>
-<span class="ln" data-n="134">        <span class="t-k">return</span> checked_mass(mass, signs) * self.length * self.length * <span class="t-n">0.25</span>  <span class="t-c"># A2.2, as the universe has it</span></span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Disc.inertia</span><span class="code-where">engine/tier6_rotation/shapes.py · lines 39–44</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier6_rotation/shapes.py" data-first="39" data-last="44"><span class="ln" data-n="39">    <span class="t-k">def</span> <span class="t-f">inertia</span>(self, mass, signs=POSITIVE):</span>
+<span class="ln" data-n="40">        <span class="t-d">"""Its moment of inertia about its centre (A6.2).</span></span>
+<span class="ln" data-n="41"></span>
+<span class="ln" data-n="42"><span class="t-d">        I = ½ m r²</span></span>
+<span class="ln" data-n="43"><span class="t-d">        """</span></span>
+<span class="ln" data-n="44">        <span class="t-k">return</span> checked_mass(mass, signs) * self.radius * self.radius * <span class="t-n">0.5</span>  <span class="t-c"># A2.2, as the universe has it</span></span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Box.inertia</span><span class="code-where">engine/tier6_rotation/shapes.py · lines 83–89</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier6_rotation/shapes.py" data-first="83" data-last="89"><span class="ln" data-n="83">    <span class="t-k">def</span> <span class="t-f">inertia</span>(self, mass, signs=POSITIVE):</span>
+<span class="ln" data-n="84">        <span class="t-d">"""Its moment of inertia about its centre (A6.2).</span></span>
+<span class="ln" data-n="85"></span>
+<span class="ln" data-n="86"><span class="t-d">        I = m (w² + h²) / 12</span></span>
+<span class="ln" data-n="87"><span class="t-d">        """</span></span>
+<span class="ln" data-n="88">        w, h = self.width, self.height</span>
+<span class="ln" data-n="89">        <span class="t-k">return</span> checked_mass(mass, signs) * (w * w + h * h) / <span class="t-n">12.0</span>  <span class="t-c"># A2.2, as the universe has it</span></span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Dumbbell.inertia</span><span class="code-where">engine/tier6_rotation/shapes.py · lines 107–112</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier6_rotation/shapes.py" data-first="107" data-last="112"><span class="ln" data-n="107">    <span class="t-k">def</span> <span class="t-f">inertia</span>(self, mass, signs=POSITIVE):</span>
+<span class="ln" data-n="108">        <span class="t-d">"""Its moment of inertia about its centre, two lumps of m/2 at L/2 (A6.2).</span></span>
+<span class="ln" data-n="109"></span>
+<span class="ln" data-n="110"><span class="t-d">        I = m L² / 4</span></span>
+<span class="ln" data-n="111"><span class="t-d">        """</span></span>
+<span class="ln" data-n="112">        <span class="t-k">return</span> checked_mass(mass, signs) * self.length * self.length * <span class="t-n">0.25</span>  <span class="t-c"># A2.2, as the universe has it</span></span></code></pre></div></figure>
   <p>One mass of 6 kg in four shapes, each 1 m across, and the angular acceleration one torque of 1 N m gives each, α = τ/<var>I</var> <a class="aid" href="correctness.html#assumption-A6.4">A6.4</a>:</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; mass, one = decimal("6", KILOGRAM), decimal("1", METRE)</span>
 <span class="in">&gt;&gt;&gt; forms = [shapes.Disc(decimal("0.5", METRE)), shapes.Box(one, one), shapes.Box(one, 0.0 * METRE), shapes.Dumbbell(one)]</span>
@@ -760,7 +760,7 @@ Dumbbell(length=1 m) | I = 1.5 kg m^2 | alpha = 0.666667 ± 5.6e-17 1/s^2</span>
   <h2><span class="sec">§9</span>Assumptions and sources</h2>
   <p><a class="aid" href="correctness.html#assumption-A1.6">A1.6</a> A vector has no normalize and no angle between two vectors: each waits for the tier that needs it. Two vectors multiply by the dot product, which entered at Tier 3, whose work needs it, and two flat vectors by the cross product, which entered at Tier 6, whose torque needs it, and two vectors in space by the cross product in space, a vector, which entered at Tier 11a, whose Lorentz force needs it (each a logged re-opening of Tier 1).</p>
   <p><a class="aid" href="correctness.html#assumption-A6.1">A6.1</a> An angle is a plain number in radians; an angular velocity is radians per second; a torque is a newton metre, the dimension of a joule; a moment of inertia is a kilogram square metre; an angular momentum a kilogram square metre per second.</p>
-  <p><a class="aid" href="correctness.html#assumption-A6.2">A6.2</a> A body's shape spreads its mass evenly: a disc's moment of inertia about its centre is 1/2 m r^2, a solid ball's 2/5 m r^2, a thin ring's m r^2, a box's m (w^2 + h^2) / 12, a thin rod's m L^2 / 12, a dumbbell's m L^2 / 4. About a parallel axis at distance d it is I + m d^2.</p>
+  <p><a class="aid" href="correctness.html#assumption-A6.2">A6.2</a> A body's shape spreads its mass evenly: a disc's moment of inertia about its centre is 1/2 m r^2, a solid ball's 2/5 m r^2, a box's m (w^2 + h^2) / 12, a thin rod's m L^2 / 12, a dumbbell's m L^2 / 4. About a parallel axis at distance d it is I + m d^2.</p>
   <p><a class="aid" href="correctness.html#assumption-A6.3">A6.3</a> A force applied at a point turns a body about its centre of mass with the torque r x F, r the point's offset from the centre: in a plane one number, positive counterclockwise. The same force also moves the centre as any force does.</p>
   <p><a class="aid" href="correctness.html#assumption-A6.4">A6.4</a> The angular acceleration is the net torque over the moment of inertia, alpha = tau / I; under a constant torque the orientation is theta0 + omega0 t + 1/2 alpha t^2. A step turns the body by forward or symplectic Euler, declaring the 1/2 |alpha| dt^2 each leaves out on its orientation, or by velocity Verlet, exact under a constant torque.</p>
   <p><a class="aid" href="correctness.html#assumption-A6.6">A6.6</a> A disc's or a box's mass is taken at its centre for a pull from far away; a dumbbell's at its two lumps, so that a pull that differs across it gives a torque.</p>

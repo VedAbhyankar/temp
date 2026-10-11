@@ -1012,8 +1012,7 @@ class Scene(
         """Set the scene's coefficient of restitution, chosen before a run (A7.14).
 
         e is a plain number within 0 (the points stay together) and 1 (elastic), or within the
-        range a bend of A7.6 gives; or a law of the normal impact speed, a SpeedLaw such as
-        simulation.datasets.ice_restitution.ice_law() (A7.23).
+        range a bend of A7.6 gives.
         """
         if not self._at_start():  # A7.14
             raise ValueError("restitution is chosen before a run (A7.14)")
@@ -3340,7 +3339,7 @@ class Scene(
     def set_fictitious_forces(self, on):
         """A2.20: whether the frame's own forces, -m A, are counted on every body there.
         Uncounted, the first two laws fail in a frame that accelerates, and the
-        readings show them failing; counted, they hold, and every step checks it."""
+        readings say so; counted, they hold, and every step checks it."""
         self._fictitious = bool(on)
         self._check_frame()
         logger.info("set_fictitious_forces: %s", on)

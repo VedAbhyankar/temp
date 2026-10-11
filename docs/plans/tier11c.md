@@ -359,7 +359,8 @@ Each charge's trajectory is recorded step by step; between two
 steps the place is the integrator's own polynomial (Boris's straight segment at the half-step velocity), so the
 retarded time is the root of the run's own path. g(t_r) falls strictly, so a bracket of recorded steps holds one root,
 and bisection on it with ranges proves its range (A11.43). For a charge whose recorded history is shorter than the
-light time (the scene's start), the field is that of the charge resting at its first place for all earlier time.
+light time (the scene's start), the field is that of the charge resting at its first place for all earlier time,
+and the reading says so.
 
 ### Fields of a point charge
 
@@ -665,7 +666,7 @@ parallel after commit 1.
    costs eight times a run (four times the cells, twice the steps). The acceptance presets are sized to stay under
    two minutes; the refinement check is a Run-menu choice.
 2. The dispersion bound. The proven bound for vacuum pulses needs the pulse's spectrum and its tail bounded with
-   ranges; if that proves costly, the presets fall back to the registered estimate, and the text states the fallback.
+   ranges; if that proves costly, the presets fall back to the registered estimate, said so.
 3. The field-momentum enclosure. Boxes with ranges over a ball of radius tens of metres round two charges is a
    heavy computation; done at a few moments only, its cost measured at commit 11.
 4. Two pictures of a charge. A line on the grid, a point in the retarded formulation; every view labels which.

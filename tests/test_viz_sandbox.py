@@ -384,7 +384,7 @@ def test_the_evidence_page_sets_each_theory_beside_its_measurement(window, monke
                 ("Newton, beside a figure with no sigma", measured.value, printed),
                 ("Newton, beside a bound", measured.value, bound)]  # fmt: skip
 
-    window.load_preset("CAR_FROM_REST")  # no evidence: the page reports the absence
+    window.load_preset("CAR_FROM_REST")  # no evidence: the page says so
     window.drawer.setCurrentWidget(window.evidence_panel)
     assert window.evidence_panel.rows() == [] and not window.evidence_panel.note.isHidden()
     monkeypatch.setattr(presets.find_preset("BALL_DROP"), "evidence", evidence)

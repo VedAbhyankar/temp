@@ -317,5 +317,5 @@ RELATIVITY = Dataset(
     ],  # fmt: skip
     note="A '+-' in a source of the twentieth century is read as one standard deviation, "
     "the convention of its field; Michelson and Morley's 'possible error' of 1886 is left "
-    "unread, its kind unstated. Figures quoted from search summaries name the summaries in their Source.",
+    "unread, its kind unstated. Figures quoted from search summaries say so in their Source.",
 )

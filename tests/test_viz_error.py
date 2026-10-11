@@ -199,7 +199,7 @@ def test_the_words_for_an_anchor_reached_name_it():
 
 def test_a_body_whose_place_spans_its_springs_anchor_shows_the_anchor_reached(window):
     """A body at 0.5 +/- 1 mm from its spring's anchor, a second body keeping its own form:
-    the first step reaches the anchor, the body's form ends there (A9.25) and the tab shows the form ending there."""
+    the first step reaches the anchor, the body's form ends there (A9.25) and the tab says so."""
     from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, Quantity, decimal
     from engine.tier1_vectors.vector import Vector2
     from engine.tier2_dynamics.units import KILOGRAM

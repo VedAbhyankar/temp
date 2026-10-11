@@ -165,7 +165,7 @@ A force given as a law is −∇ of some potential energy only where its curl, �
 
 1. File > New scene > A plane, 2 axes.
 2. In the Objects panel type a mass of 1e12 kg and press Add body with mass: a heavy body at the origin. Type a mass of 1 kg and a position of (10, 0) m and add a light one.
-3. Tick gravitation between bodies in the toolbar and choose *Velocity Verlet*. The integrator is chosen before a run, and mid-run the scene refuses it and states the refusal in the status bar; gravitation, a field of the environment, may be turned on or off at any moment.
+3. Tick gravitation between bodies in the toolbar and choose *Velocity Verlet*. The integrator is chosen before a run, and mid-run the scene refuses it and says so in the status bar; gravitation, a field of the environment, may be turned on or off at any moment.
 4. Give the light body its circular speed, √(GM/r) = √(6.6743 × 10⁻¹¹ × 10¹² / 10) = 2.583 m/s, upward: type 2.583 into v_y, or Alt-drag from the body and watch the speed in the view's title line as you drag.
 5. Set the step to 0.05 s and Play. The body circles once every 2π r / v = 24.3 s. The Readings' system line stays kept.
 

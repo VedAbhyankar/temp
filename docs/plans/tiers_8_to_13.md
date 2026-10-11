@@ -157,7 +157,7 @@ energy as one quantity. Newtonian mechanics stays, as the limit β → 0 with a 
 ## 4. Proposed amendment to the spec: electromagnetism, fields that move, and optics
 
 This section is a proposal to change the spec, made explicitly as the spec's Operating Instructions, item 7, and
-CLAUDE.md, rule 8, ask: a tier boundary that turns out wrong is stated as wrong, with the code-level reason.
+CLAUDE.md, rule 8, ask: a tier boundary that turns out wrong is said so, with the code-level reason.
 
 ### 4.1 What the spec says, and why it cannot carry what the owner asked
 

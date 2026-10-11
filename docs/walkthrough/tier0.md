@@ -74,7 +74,7 @@ The window is proven, step by step. At 2.020 s Euler's height was 20 − 4.9 × 
 
 ### What it shows
 
-Galileo's naturally accelerated motion, the velocity gaining 9.8 m/s each second and the height falling as the square of the time, stepped by an integrator that lags a body speeding up by ½·|a|·t·dt and carries that lag in every range. The landing is noticed late, by between half a step and a step and a half, and the window around it is a proof of where the true landing lies.
+Galileo's naturally accelerated motion, the velocity gaining 9.8 m/s each second and the height falling as the square of the time, stepped by an integrator that lags a body speeding up by ½·|a|·t·dt and says so in every range. The landing is noticed late, by between half a step and a step and a half, and the window around it is a proof of where the true landing lies.
 
 ## 2. Position, velocity and acceleration on the graphs: [Car accelerating from rest](preset:CAR_FROM_REST)
 

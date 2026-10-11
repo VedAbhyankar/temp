@@ -253,7 +253,7 @@ Sinai's proof that hard-disc billiards are chaotic, 1970). Rounding at 10⁻¹�
 diameter after ln(σ/δ₀)/ln(2λ/σ) = 9.6 collisions per disc. The run out and the run back both add rounding, so a
 reversal after n collisions per disc returns while the ranges decide every event of both runs, about 2n below 9.6:
 reversed after 3, the computed gas comes back to its corner, and the engine's ranges prove it; reversed after 30, it
-does not come back to its corner, and the ranges show that before the reversal runs (GAS_RUN_BACKWARDS). With exact arithmetic the reversal returns whenever it is made (EXACT_REVERSAL).
+does not, and the ranges say so before the reversal runs (GAS_RUN_BACKWARDS). With exact arithmetic the reversal returns whenever it is made (EXACT_REVERSAL).
 
 ### Heat is energy (Joule)
 
@@ -678,7 +678,7 @@ Each is said explicitly, with the code-level reason (CLAUDE.md, rule 8; the spec
    and `pressure` read any bodies and any tally, the World's charged gas included, and the event-driven gas is a test
    bed whose single collisions equal Tiers 4 and 7's.
 2. Pressure from the gas's own walls. The spec measures pressure "from the existing Tier 7 wall-collision
-   impulses". The trigger's gas measures pressure from its wall-collision impulses. The event-driven gas tallies its own walls' impulses, the same quantity
+   impulses". The trigger's gas does so. The event-driven gas tallies its own walls' impulses, the same quantity
    (2 m v_n per hit), since Tier 7's solver does not run in it.
 3. Discs with radius. The spec repurposes "Tier 5's gravitation-free, elastic-collision-only point masses". Points
    never meet; the gas uses Tier 4's discs with radius and Tier 4's elastic formula.
@@ -722,7 +722,7 @@ Each is its own commit, prefixed with the earlier tier's number and logged in th
   speeds near the molecules' makes more heat than either (PISTON_SLOW_AND_SLAMMED).
 - Newton's speed of sound would be the limit of waves so short that heat crosses them during a period, a
   wavelength of the order of the mean free path, where the continuum laws themselves fail. In a gas Newton's formula
-  has no domain.
+  has no domain, and the plan says so.
 - Tier 7's stepped contacts at e = 1 are the dt → 0 limit of the event-driven gas, the difference bounded by
   |Δv| dt per collision; Tier 4's two-body collision is one event.
 - The rigid body is the c → ∞ limit of a body that carries sound (ROD_AGAINST_GAS_COLUMN).
@@ -777,7 +777,8 @@ Simulation:
 
 ## The Scene, the sandbox's controls and views
 
-Every choice is a Scene call and a sandbox control (the owner's directive). Calls a scene must make before a run are labelled in the sandbox; the rest work at any moment, and each change starts a new stretch for the laws (A12.26).
+Every choice is a Scene call and a sandbox control (the owner's directive). Calls a scene must make before a run say
+so; the rest work at any moment, and each change starts a new stretch for the laws (A12.26).
 
 | Scene call | Sandbox control | Assumption |
 |---|---|---|
@@ -1068,7 +1069,7 @@ and a data role (R). A re-opening of an earlier tier is its own commit, before t
    minutes in binary64 past the horizon; THE_SHELL_BEATS_MAXWELL needs about 2 × 10⁷ events, some seven minutes in
    binary64. Mitigation: question Q4; precomputed runs saved with their seeds for the long presets (question Q16).
 2. The horizon is short. At η = 0.02 a disc's place is proven for about ten collisions, 0.15 ns. Most of what the
-   sandbox shows is statistical, and the readings must state its statistical character plainly.
+   sandbox shows is statistical, and the readings must say so plainly.
 3. Correlated samples. χ² and the standard errors assume independent draws. Snapshots spaced past the correlation
    time and block averages handle it; an ensemble across seeds checks it. A test that passes on one seed is run on
    five, each seed recorded.

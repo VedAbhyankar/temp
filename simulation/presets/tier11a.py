@@ -378,7 +378,7 @@ TIER11A_PRESETS = [
             "Right, +1 μC"),
     _preset("MAGNETIC_FORCE_DOES_WORK", "A magnetic force with a part along v",
             "The cyclotron's proton with 1% of its magnetic force along v speeds up every "
-            "turn: energy from nothing, which the Laws table marks.", magnetic_force_does_work,
+            "turn: energy from nothing, and the Laws table says so.", magnetic_force_does_work,
             "Proton"),
     _preset("MONOPOLE_CONE", "A universe with a magnetic pole",
             "A proton near a pole of 1000 A m runs on a cone whose apex is the pole: div B is "
@@ -401,7 +401,7 @@ TIER11A_PRESETS = [
             parallel_currents_attract, "Proton along the current", "solid"),
     _preset("THIRD_LAW_FAILS", "Two moving charges and Newton's third law",
             "One charge feels a sideways magnetic force of 10⁻⁷ N and the other none: the "
-            "bodies' momentum is not promised, and the Laws table marks the momentum as not promised (A11.13).",
+            "bodies' momentum is not promised, and the Laws table says so (A11.13).",
             third_law_fails, "q1, approaching along x", "solid"),
     _preset("AURORA", "A proton in a dipole's field: gyration, bounce and drift",
             "A proton at 5 × 10⁴ m/s and 40° to the field of a dipole of 2.2 × 10⁵ A m² circles "

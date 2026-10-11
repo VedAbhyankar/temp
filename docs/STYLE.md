@@ -30,10 +30,6 @@ Rewrite by saying the positive fact. "Estimated, not proven" becomes "estimated;
 says what the estimate is: "estimated from a run at half the step". "A force, not a field" becomes "a force between
 two bodies". "Rather than accumulate, it computes" becomes "it computes the place directly from the time".
 
-## Back-references
-
-No sentence closes on a word that points back at a clause: "says so", "does so", "does it so", "noted so" and "now does it" send the reader back to find what the sentence means. The sentence names that content where the closer stood. "The ball lands at 2.02 s, and the explainer says so" becomes "The ball lands at 2.02 s, and the explainer gives 2.02 s from the calculator". "The step of 0.01 s keeps the error under 1 mm, and the lesson does it so for the drop too" becomes "The step of 0.01 s keeps the error under 1 mm, and the lesson keeps the drop's error under 1 mm too". `tools/style.py scan` flags each closer in prose; code blocks and code spans are not read.
-
 ## Emphasis
 
 Structure is carried by headings, lists and sentences. Typography adds no emphasis:

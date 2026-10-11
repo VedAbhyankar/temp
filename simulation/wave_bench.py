@@ -258,7 +258,7 @@ class WaveBenchMixin:
     def add_charge(self, bench, name, start, velocity, medium_="water"):
         """A charge from `start` moving at constant `velocity` (a vector, m/s) through a medium:
         the wavelets it leaves along its path and the cone they add on (A11.87). Slower than
-        the light of the medium, no cone forms."""
+        the light of the medium, no cone forms; the reading says so."""
         if start.axes != 2 or velocity.axes != 2:  # A11.87: the cone is drawn in a plane
             raise ValueError("a charge's path is drawn in a plane: two axes (A11.87)")
         require(velocity[0], METRE / SECOND, "a velocity")

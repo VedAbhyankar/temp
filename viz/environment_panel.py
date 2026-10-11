@@ -28,7 +28,7 @@ from PySide6.QtWidgets import (
 
 from viz.formatting import figure_text
 from viz.icons import dot
-from viz.restitution_controls import RestitutionControls, restitution_text
+from viz.restitution_controls import RestitutionControls
 from viz.widgets import (
     VERDICT_COLOURS,
     Section,
@@ -422,7 +422,7 @@ class EnvironmentPanel(QWidget):
         self.restitution.setVisible(kind == "contact")
         if kind == "contact":
             self.restitution.refresh(snapshot, at_start)
-            e = restitution_text(snapshot["restitution"])
+            e = figure_text(snapshot["restitution"], 4)
             self.collisions.set_summary(f"contact points, e = {e}")
 
     def _show_laws(self, snapshot):
