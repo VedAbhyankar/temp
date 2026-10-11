@@ -1224,7 +1224,7 @@ class Scene(
 
     def set_rest_age(self, first_id, second_id, seconds):
         """A8.24: a pair in contact at the start with `seconds` already at rest, a quantity of
-        time. Its sticking counter starts there, not at zero, so a run can begin at a rest time
+        time. Its sticking counter starts there, from the start of the run, so a run can begin at a rest time
         (Coulomb's rest ages, arts. 9 and 10); the counter runs on while the pair sticks and
         stops when it slides. Chosen before a run, with the pair's surfaces (A8.16)."""
         if not self._at_start():
