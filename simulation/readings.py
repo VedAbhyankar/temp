@@ -23,6 +23,7 @@ import re
 
 from engine.tier0_kinematics_scalar.assumptions import ASSUMPTIONS as TIER0_ENGINE
 from engine.tier0_kinematics_scalar.quantity import (
+    DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
     SECOND,
@@ -1882,6 +1883,11 @@ def constraints(scene):
         else:
             p_b = scene.get_object(joint.second_id).particle.point(joint.local_second)
         gap = (p_b - p_a).magnitude()
+        if joint.kind == "pulley":  # A8.26: the string's length, the two legs from the tangents
+            across = joint.radius * Vector(1.0 * DIMENSIONLESS, 0.0 * DIMENSIONLESS)  # R x
+            gap = (p_a - (joint.axle - across)).magnitude() + (
+                p_b - (joint.axle + across)
+            ).magnitude()
         mine = rows.get(name, [])
         power = None
         bound = None

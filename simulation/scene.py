@@ -1244,7 +1244,9 @@ class Scene(
         """A8.26: a string `name` over a fixed wheel, its centre `axle` and radius `radius`
         (places and a length now), its ends at the anchors of the first and second bodies. The
         string leaves the wheel at the tangent points axle -/+ radius x, and is held taut at
-        its legs' length now if `length` is None. The wheel is ideal (no inertia; A8.26)."""
+        its legs' length now if `length` is None. With `wheel_mass` None the wheel is ideal, of no
+        inertia (A8.26); with a mass, a disc of the radius pinned at the axle by a revolute joint,
+        the string taking two rows, one a leg, without slip (A8.27)."""
         if second_id is None:
             raise ValueError("a pulley's string runs between two bodies; a fixed place is refused")
         self._checked(axle, METRE, "a pulley's axle")
@@ -1252,8 +1254,8 @@ class Scene(
         if radius.lower <= 0.0:
             raise ValueError(f"a pulley's radius is above zero, not {radius!r}")
         if length is None:
-            tangent_1 = Vector(axle[0] - radius, axle[1])
-            tangent_2 = Vector(axle[0] + radius, axle[1])
+            across = radius * Vector(1.0 * DIMENSIONLESS, 0.0 * DIMENSIONLESS)  # R x
+            tangent_1, tangent_2 = axle - across, axle + across
             length = (anchor_first - tangent_1).magnitude() + (anchor_second - tangent_2).magnitude()
         wheel_id = None
         if wheel_mass is not None:  # A8.27: a disc of the radius, pinned at the axle

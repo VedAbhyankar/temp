@@ -197,8 +197,9 @@ class PulleyJoint(Constraint):
         self.first, self.second, self.axle, self.radius = first, second, axle, radius
         self.length, self.key = length, key
         self.wheel = wheel  # the wheel's body index: a massive wheel, two rows; None: ideal
-        self.tangent_1 = Vector2(axle[0] - radius, axle[1])  # t_1: the free leg's end, left
-        self.tangent_2 = Vector2(axle[0] + radius, axle[1])  # t_2: the free leg's end, right
+        self.across = radius * ALONG_X  # R x: from the centre to the right tangent point
+        self.tangent_1 = axle - self.across  # t_1: the free leg's end, left
+        self.tangent_2 = axle + self.across  # t_2: the free leg's end, right
 
     def joins(self):
         if self.wheel is None:
@@ -265,8 +266,8 @@ class PulleyJoint(Constraint):
         row_2.normal, row_2.dir_a, row_2.dir_b = n_2, ZERO, n_2
         row_2.rn_a = minus_r
         row_2.rn_b = None if r_2 is None else arm(r_2, row_2.dir_b)
-        rim_1 = Vector2(-1.0 * self.radius, Quantity(0.0, METRE))  # t_1 - centre, on the wheel
-        rim_2 = Vector2(self.radius, Quantity(0.0, METRE))  # t_2 - centre
+        rim_1 = (-1.0) * self.across  # t_1 - centre, on the wheel
+        rim_2 = self.across  # t_2 - centre
         row_1.r_a, row_1.r_b = r_1, rim_1
         row_2.r_a, row_2.r_b = rim_2, r_2
         rows = [row_1, row_2]  # A8.27: no slip, n_1 . v_1 - R w = 0 and n_2 . v_2 + R w = 0

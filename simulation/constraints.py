@@ -28,7 +28,7 @@ from engine.tier8_constraints import lohner
 from engine.tier7_collision.impulse import inverse_mass
 from engine.tier7_collision.rounding import bound
 from engine.tier7_collision.static import StaticBody
-from engine.tier8_constraints.rows import FRICTION, NORMAL
+from engine.tier8_constraints.rows import FRICTION, NORMAL, along
 from engine.tier7_collision import broad, outline
 from simulation import contacts, universe
 from simulation.surfaces import Surfaces
@@ -458,9 +458,11 @@ def _carry(scene, state, members, constraints, solution):
             for row in constraint.rows():
                 if not row.persistent:  # A8.6: an impact acts within its step, carried by none
                     continue
-                for body, sign, rn in ((row.b, 1.0, row.rn_b), (row.a, -1.0, row.rn_a)):
-                    if body == k:
-                        part, turn = (sign * row.impulse) * row.normal, sign * rn * row.impulse
+                for body, sign, rn, side in ((row.b, 1.0, row.rn_b, "b"),
+                                             (row.a, -1.0, row.rn_a, "a")):  # fmt: skip
+                    if body == k:  # A8.4 as bent: each body pushed along its own direction
+                        part = (sign * row.impulse) * along(row, side)
+                        turn = sign * rn * row.impulse
                         linear = part if linear is None else linear + part
                         angular = turn if angular is None else angular + turn
             if linear is not None:
