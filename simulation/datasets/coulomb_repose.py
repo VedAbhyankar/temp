@@ -1,4 +1,4 @@
-"""Coulomb's oak on oak, 1785: the force that starts a sled after a time at rest, dry and along the grain.
+"""Coulomb's oak on oak, 1785: the force that starts a sled after rest, dry, along the grain.
 
 Coulomb's printed forces are in livres (the poids de marc). A coefficient is a ratio of two
 forces in the same unit, so the unit cancels: mu = F / N for each start. Each printed force
