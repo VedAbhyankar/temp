@@ -175,7 +175,74 @@ def atwoods_machine(scene):
     scene.stop_at_time(decimal("2", SECOND))
 
 
+AMONTONS_WHEEL_RADIUS = decimal("0.05", METRE)  # the wheel by the table's edge
+AMONTONS_WEIGHT_RIM = decimal("0.02", METRE)  # the hanging weight, a disc of 2 cm radius
+
+
+def amontons_string_and_weight(scene, width="0.2", weight="0.34", stop="1"):
+    """Amontons's block and hanger (A8.26, A8.27 with no wheel mass): a 1 kg block of `width` m
+    by 0.1 m on a table, its right face at x = -0.2 m, pulled by a string along y = 0.05 m over
+    a wheel of radius 5 cm at (0.05, 0.05) m to a hanging weight of `weight` kg beside the table's
+    edge. The table is greased iron, the pair's friction his third for both coefficients. The
+    string's first leg leaves the block horizontally and meets the wheel's tangent point; the
+    model takes it for the leg's direction, with the wheel's arc absorbed in the length."""
+    width = decimal(width, METRE)
+    weight = decimal(weight, KILOGRAM)
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.001", SECOND))
+    scene.set_planet("earth")
+    scene.set_collisions("contact")
+    scene.set_restitution(decimal("0", DIMENSIONLESS))
+    third = FRICTION["Amontons 1699, greased metals and wood, friction over load"]
+    table = scene.add_static_body(
+        "Table",
+        x=Vector2(decimal("-1", METRE), decimal("-0.5", METRE)),
+        shape=shapes.Box(decimal("2", METRE), decimal("1", METRE)),
+    )
+    block = scene.add_rigid_body(
+        "Block",
+        x=Vector2(decimal("-0.2", METRE) - width / 2, decimal("0.05", METRE)),
+        v=STILL,
+        mass=decimal("1", KILOGRAM),
+        shape=shapes.Box(width, decimal("0.1", METRE)),
+    )
+    hanger = scene.add_rigid_body(
+        "Hanger",
+        x=Vector2(decimal("0.1", METRE), decimal("-0.45", METRE)),
+        v=STILL,
+        mass=weight,
+        shape=shapes.Disc(AMONTONS_WEIGHT_RIM),
+    )
+    scene.add_pulley(
+        "String",
+        block.id,
+        Vector2(decimal("-0.2", METRE), decimal("0.05", METRE)),
+        hanger.id,
+        Vector2(decimal("0.1", METRE), decimal("-0.45", METRE)),
+        Vector2(decimal("0.05", METRE), decimal("0.05", METRE)),
+        AMONTONS_WHEEL_RADIUS,
+    )
+    scene.set_surface(table.id, "greased iron")
+    scene.set_surface(block.id, "greased iron")
+    scene.set_friction("greased iron", "greased iron", third, third)
+    scene.set_position_correction("projection")
+    scene.stop_at_time(decimal(stop, SECOND))
+
+
 TIER8_HISTORY_PRESETS = [
+    Preset(
+        "AMONTONS_STRING_AND_WEIGHT",
+        "Amontons's block and hanger, his third",
+        "Amontons, 1699: a 1 kg block on a table, pulled by a string over a wheel by a hanging "
+        "weight. Greased iron, his one third: the hanger of 0.33333 kg starts the block, whatever "
+        "the contact's width; 0.34 kg slides it at 0.0489 m/s² under the sliding pair's third.",
+        amontons_string_and_weight,
+        focus="Block",
+        view="plane",
+        tier=8,
+        evidence=None,
+        shows=("forces",),
+    ),
     Preset(
         "ATWOODS_MACHINE",
         "Atwood's machine, illustrative figures",

@@ -87,3 +87,31 @@ def test_atwood_with_ideal_wheel_falls_at_g_times_the_mass_difference():
     fall = {obj.name: obj.particle for obj in scene.objects()}["Heavy"].v[1]
     expected = -0.5 * A_IDEAL
     assert fall.lower <= expected <= fall.upper, fall
+
+
+G_HERE = 9.82022  # m/s^2, as above
+THIRD = 1.0 / 3.0  # Amontons's greased third, the table's friction for both coefficients
+
+
+def _amontons(width, weight):
+    scene = Scene()
+    tier8_history.amontons_string_and_weight(scene, width=str(width), weight=str(weight))
+    return scene
+
+
+def test_amontons_threshold_does_not_depend_on_the_contact_area():
+    # the hanger's threshold is mu m_block = 0.33333 kg; 0.332 kg holds, 0.335 kg slides at
+    # a = g (W - mu m) / (m + W) = 0.012259 m/s^2, so v(0.5 s) = 0.00613 m/s
+    for width in (0.2, 0.05):  # contact areas 0.02 and 0.005 m^2
+        held = _amontons(width, 0.332)
+        block = {obj.name: obj.particle for obj in held.objects()}["Block"]
+        for _ in range(500):
+            held.step()
+        assert abs(block.v[0].value) < 1e-3, (width, block.v[0])
+        slid = _amontons(width, 0.335)
+        block = {obj.name: obj.particle for obj in slid.objects()}["Block"]
+        for _ in range(500):
+            slid.step()
+        expected = G_HERE * (0.335 - THIRD) / (1.0 + 0.335) * 0.5
+        speed = block.v[0].value
+        assert abs(speed - expected) < 0.05 * expected, (width, speed, expected)
