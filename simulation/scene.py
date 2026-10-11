@@ -89,6 +89,7 @@ from engine.tier5_gravitation import gravity
 from engine.tier5_gravitation import fields as environment
 from engine.tier5_gravitation import integrators as stepping
 from engine.tier5_gravitation.units import GM, PLANETS, SIDEREAL_RATES, G
+from engine.tier1_vectors import handedness as chirality
 from engine.tier1_vectors.metric import EUCLIDEAN, METRICS
 from engine.tier6_rotation import closed_form as turning
 from engine.tier6_rotation.body import RigidBody
@@ -102,6 +103,7 @@ from engine.tier11a_charge import lorentz as lorentz_force
 from engine.tier11a_charge.units import TESLA, VOLT_PER_METRE
 from simulation import charges as charging
 from simulation import bends  # noqa: F401  registers Tiers 0 to 6's bends (A0.43)
+from simulation import handedness as frame_sense  # A1.27: the frames' handedness, read
 from simulation import thermal_bends  # noqa: F401  registers Tier 12's bends (A0.43)
 from engine.tier13b_relativity import dynamics as dynamics_light
 from engine.tier13b_relativity import light_clock, lorentz
@@ -1503,6 +1505,24 @@ class Scene(
                 f"{what} reads its speeds by Euclid's norm alone, and is refused"
                 f"{self._universe.named('A1.26')}"
             )
+
+    # --- the handedness of frames (A1.27) ---------------------------------------------------
+
+    @property
+    def handedness(self):
+        """The sign of the scene's frames: +1 right-handed (our universe), -1 left-handed where
+        the universe bends A1.27 (A1.27)."""
+        return chirality.RIGHT if self._universe.value("A1.27") == "right" else chirality.LEFT
+
+    def cross(self, a, b):
+        """a × b in the scene's frames (A1.27): Vector.cross, its sign reversed where the universe
+        bends A1.27 to a left-handed world. Every reading of a cross product goes through it."""
+        return chirality.product(self.handedness, a, b)  # A1.27: the bend reverses the sign
+
+    def frame_handedness(self):
+        """The scene's own frame x, y, z, read by its cross product: right-handed or left, and
+        the triple product whose sign gives it (A1.27)."""
+        return frame_sense.frame(self)
 
     def fields(self):
         """The names of the scene's fields, in the order they were made (A5.15)."""

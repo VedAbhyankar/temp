@@ -433,6 +433,43 @@ TIER1_ASSUMPTIONS = (
             "_euclids_alone",
         ],
     ),
+    Assumption(
+        "A1.27",
+        "Coordinate frames are right-handed",
+        "The frames the scene reads are right-handed: x × y = z, and the cross product a × b "
+        "is the vector at right angles to both, turning a toward b by the right hand, whose "
+        "sign is fixed by the engine's Vector.cross (A1.6). The triple product e1 · (e2 × e3) "
+        "of a right-handed frame is +1, and a reflection turns it to -1. A bend may make the "
+        "frames left-handed, every cross product the scene reads through Scene.cross then "
+        "changing sign, at the start only (A0.43). The readings of a direction, the wheel's ω = "
+        "r × v / r², a helix's triad and the orbit's angular momentum h, change sign with it; "
+        "a product of two cross products, the eccentricity vector e, and every measured length "
+        "and angle do not. The engine's own products (the Lorentz force, a torque, a contact) "
+        "stay right-handed, so a scene holding charges, fields that move or rigid bodies "
+        "refuses the bend.",
+        [
+            "engine.tier1_vectors.handedness.product",
+            "engine.tier1_vectors.handedness.handedness",
+            "engine.tier1_vectors.handedness.reflect",
+            f"{_SCENE}.cross",
+            f"{_SCENE}.handedness",
+            "simulation.handedness.turning",
+            "simulation.handedness.triad",
+            "simulation.orbit_readings.kepler_state",
+            "simulation.bends._hand_admits",
+        ],
+        [
+            "tests/test_simulation_handedness.py::test_the_frame_is_right_handed_and_a_bend_makes_it_left"
+            "_handed",
+            "tests/test_simulation_handedness.py::test_a_wheels_turning_points_down_its_axle_and_a_bend"
+            "_flips_it",
+            "tests/test_simulation_handedness.py::test_a_helix_and_its_mirror_image_have_opposite_triads",
+            "tests/test_simulation_handedness.py::test_an_orbits_eccentricity_holds_and_its_angular"
+            "_momentum_flips",
+            "tests/test_simulation_handedness.py::test_a_bend_is_refused_where_the_engine_takes_the"
+            "_right_handed_product",
+        ],
+    ),
 )
 
 _DYNAMICS = "tests/test_simulation_dynamics.py::"

@@ -174,6 +174,63 @@ universe.register_bend(
 )
 
 
+# --- Tier 1: the handedness of frames (A1.27) ----------------------------------------------
+
+_HANDS = ("right", "left")
+
+
+def _hand(name):
+    if name not in _HANDS:
+        raise ValueError(f"a frame is right-handed or left-handed, not {name!r}")
+    return name
+
+
+def _hand_rule(name):
+    if name == "right":
+        return "coordinate frames are right-handed: x × y = z, a cross product by the right hand"
+    return "coordinate frames are left-handed: x × y = -z, and every cross product changes sign"
+
+
+def _hand_admits(scene, name):
+    """A left-handed world reverses the cross products the scene reads through Scene.cross. The
+    parts whose forces and torques take the right-handed product of the engine itself refuse it,
+    naming what they are (A1.27): charges (the Lorentz force), fields that move, and rigid or
+    static bodies (their torques and contacts)."""
+    if name == "right":
+        return
+    if scene.charges() or scene._em is not None:  # A1.27: the Lorentz force and fields that move
+        raise ValueError("charges and fields that move take the right-handed cross product of "
+                         "the engine, which a left-handed world does not reach (A1.27)")
+    held = [o.name for o in scene.objects() if o.shape is not None or o.static]
+    if held:  # A1.27: a rigid body's torques and contacts take the engine's product
+        raise ValueError(f"the rigid and static bodies {', '.join(held)} take the right-handed "
+                         "cross product of the engine, which a left-handed world does not reach "
+                         "(A1.27)")
+
+
+universe.register_bend(
+    "A1.27",
+    "The handedness of coordinate frames",
+    tier=1,
+    ours="coordinate frames are right-handed: x × y = z, a cross product by the right hand",
+    parameter="the handedness of the frames",
+    kind="choice",
+    choices=_HANDS,
+    ours_value="right",
+    allowed="right or left",
+    meaning="A cross product a × b is the vector at right angles to a and b, turning a toward b "
+    "by the right hand. In a left-handed frame it is the same vector reversed: the angular "
+    "velocity ω = r × v / r² of a wheel points down its axle, the triple product of the axes "
+    "is -1, and a helix that climbs counterclockwise is left-handed. Every product of two cross "
+    "products, a × (b × c), and every measured length and angle stays as it is. The scene reads "
+    "the bent product through Scene.cross; the forces of the engine's charges and rigid bodies "
+    "do not, so a scene holding them refuses the bend.",
+    checked=_hand,
+    rule=_hand_rule,
+    admits=_hand_admits,
+)
+
+
 # --- Tier 2: the sign of mass (A2.2) --------------------------------------------------------
 
 
