@@ -104,14 +104,3 @@ Gathered over the sessions that built Tiers 0-7 (details in HANDOVER.md, section
   our universe's laws are what they are.
 - An assumption relaxed or bent is relaxed in the code that enforces it, in a logged re-opening: the check on its
   line changes with it, and nothing in the code still enforces the old rule silently.
-- The book is a physics book: the main text never narrates the project; each implemented passage gets a collapsed
-  "In the simulation" block. Every method or standard (binary64, outward rounding, each integrator) is justified
-  where first used, with a worked example; representations (real, decimal, float, quantity, vector) are told apart
-  with numbers; historical statements are shown in their own form and mapped to the modern one; every change of
-  representation (x-t graph against x-y path, components against vectors, frames) is said explicitly and drawn.
-- No staged framing in any text ("for exactly this reason", "this answers this question", "one and only one
-  purpose"): state the fact, and the motivation in its own sentence where it matters (`docs/STYLE.md`).
-- More control in the simulation: vectors toggled on and off, vector and Cartesian views side by side, the norm of a
-  vector a Scene choice apart from the distance between bodies, each with its wacky world, live in the sandbox.
-- Merge work as it passes review, in dependency order. The owner's notes come from whatever `main` they last pulled
-  (`docs/plans/owner_notes_*.md`).

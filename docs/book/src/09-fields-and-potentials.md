@@ -10,11 +10,11 @@ A body of mass m at the place x, among masses Mᵢ at the places xᵢ, feels the
 
 g(x) = −Σᵢ G Mᵢ (x − xᵢ) / |x − xᵢ|³.  {#eq:field}
 
-The vector g(x) is the {{define:gravitational field}} at x: the acceleration any body placed there would have, whatever its mass, in newtons per kilogram or m/s². It is a function of place alone, a *vector field*, and the sum over sources in equation {{num:eq:field}} is the superposition of {{ref:ch:7}} applied before any body is put in place. For a continuous body the sum becomes an integral over its volume with mass density ρ,
+The vector g(x) is the *gravitational field*{{define:gravitational field}} at x: the acceleration any body placed there would have, whatever its mass, in newtons per kilogram or m/s². It is a function of place alone, a *vector field*, and the sum over sources in equation {{ref:eq:field}} is the superposition of {{ref:ch:7}} applied before any body is put in place. For a continuous body the sum becomes an integral over its volume with mass density ρ,
 
 g(x) = −G ∫ ρ(x′) (x − x′) / |x − x′|³ d³x′.  {#eq:field-integral}
 
-Maskelyne's{{index:Maskelyne, Nevil}} proposal of 1772 began from an example of Newton's{{index:Newton, Isaac}}: a hemispherical mountain three miles high and six broad. Maskelyne stated, "by a very easy calculation", that such a mountain would draw a plumb line at its foot 1′18″ from the vertical.[@maskelyne1775proposal; @smallwood2018pyramids, 2] The engine can redo the calculation by equation {{num:eq:field-integral}} as a sum. We cut a hemisphere of radius a = 4828 m into cubes 402 m on a side, give each the mass of a cube of rock of the Earth's mean density, 5513 kg/m³, place each cube's mass at its centre, and add the pulls at a point on the rim of the hemisphere's base. The 3604 cubes pull the point with 0.00365 m/s² toward the mountain and 0.00234 m/s² upward, against the Earth's 9.8202 m/s² downward ({{ref:fig:plumb}}). The plumb line hangs along the sum of the two fields, tilted toward the mountain by the angle whose tangent is 0.00365 / 9.8202: 76.6″. With cubes of 268 m, 12 232 of them, the sum gives 77.3″; the sum converges toward Maskelyne's 78″ as the cubes shrink, the error of the coarse sum lying in the cubes cut by the curved surface.
+Maskelyne's{{index:Maskelyne, Nevil}} proposal of 1772 began from an example of Newton's{{index:Newton, Isaac}}: a hemispherical mountain three miles high and six broad. Maskelyne stated, "by a very easy calculation", that such a mountain would draw a plumb line at its foot 1′18″ from the vertical.[@maskelyne1775proposal; @smallwood2018pyramids, 2] The engine can redo the calculation by equation {{ref:eq:field-integral}} as a sum. We cut a hemisphere of radius a = 4828 m into cubes 402 m on a side, give each the mass of a cube of rock of the Earth's mean density, 5513 kg/m³, place each cube's mass at its centre, and add the pulls at a point on the rim of the hemisphere's base. The 3604 cubes pull the point with 0.00365 m/s² toward the mountain and 0.00234 m/s² upward, against the Earth's 9.8202 m/s² downward ({{ref:fig:plumb}}). The plumb line hangs along the sum of the two fields, tilted toward the mountain by the angle whose tangent is 0.00365 / 9.8202: 76.6″. With cubes of 268 m, 12 232 of them, the sum gives 77.3″; the sum converges toward Maskelyne's 78″ as the cubes shrink, the error of the coarse sum lying in the cubes cut by the curved surface.
 
 ::: figure plumb
 {{svg:ch09.plumb_line}}
@@ -25,7 +25,7 @@ The deflection is in proportion to the mountain's density divided by the Earth's
 
 ## The potential {#sec:potential}
 
-A vector field takes three numbers at each place. The gravitational field can be written with one. For a single mass M at x_M the {{define:gravitational potential}} is
+A vector field takes three numbers at each place. The gravitational field can be written with one. For a single mass M at x_M the *gravitational potential*{{define:gravitational potential}} is
 
 φ(x) = −G M / |x − x_M|,  {#eq:potential}
 
@@ -33,15 +33,15 @@ in joules per kilogram, zero infinitely far away and negative everywhere else. F
 
 g = −∇φ.  {#eq:field-gradient}
 
-We verify it for one mass at the origin. With r = |x|, ∂r/∂x = x/r, so ∂φ/∂x = G M x / r³, and likewise on the other axes: ∇φ = G M x / r³, the negative of equation {{num:eq:field}}. At (6, 8) m from 10¹² kg, where r = 10 m and G M = 66.743 m³/s², φ = −6.6743 J/kg and ∇φ = (0.400458, 0.533944) m/s², pointing away from the mass; the field is its negative, of size G M / r² = 0.66743 m/s², toward the mass.
+We verify it for one mass at the origin. With r = |x|, ∂r/∂x = x/r, so ∂φ/∂x = G M x / r³, and likewise on the other axes: ∇φ = G M x / r³, the negative of equation {{ref:eq:field}}. At (6, 8) m from 10¹² kg, where r = 10 m and G M = 66.743 m³/s², φ = −6.6743 J/kg and ∇φ = (0.400458, 0.533944) m/s², pointing away from the mass; the field is its negative, of size G M / r² = 0.66743 m/s², toward the mass.
 
-The sign in equation {{num:eq:field-gradient}} is what keeps energy. A body of mass m at x has the potential energy U = m φ(x). Moving along a path x(t), it sees U change at the rate dU/dt = ∇U · v, by the chain rule, while the force F = −∇U gives it kinetic energy at the rate F · v ({{ref:ch:5}}). The two rates cancel, and d(K + U)/dt = 0. A law with +∇U would speed a ball as it climbed.
+The sign in equation {{ref:eq:field-gradient}} is what keeps energy. A body of mass m at x has the potential energy U = m φ(x). Moving along a path x(t), it sees U change at the rate dU/dt = ∇U · v, by the chain rule, while the force F = −∇U gives it kinetic energy at the rate F · v ({{ref:ch:5}}). The two rates cancel, and d(K + U)/dt = 0. A law with +∇U would speed a ball as it climbed.
 
 The surfaces on which φ is constant, the *equipotentials*, are spheres about a single mass. The gradient of a function is perpendicular to its level surfaces, since moving along a level surface does not change the function: ∇φ · t = 0 for every direction t tangent to it. So the field crosses every equipotential at right angles, the property the figures of {{ref:sec:curl}} show and the one that fails in taxicab space.
 
 ## Slopes without a step: dual numbers {#sec:duals}
 
-A computer that knows φ can compute its slope by a difference quotient, (φ(x + h) − φ(x)) / h. Interlude B shows what that costs: for large h the quotient errs by the curvature of φ over the step, for small h by the rounding of two nearly equal numbers subtracted, and the best step leaves about half the digits of the arithmetic ({{ref:fig:IB/quotient}}). The engine computes slopes exactly instead, by {{define:dual number|dual numbers}}.
+A computer that knows φ can compute its slope by a difference quotient, (φ(x + h) − φ(x)) / h. Interlude B shows what that costs: for large h the quotient errs by the curvature of φ over the step, for small h by the rounding of two nearly equal numbers subtracted, and the best step leaves about half the digits of the arithmetic ({{ref:fig:IB/quotient}}). The engine computes slopes exactly instead, by *dual numbers*.{{define:dual number}}
 
 A dual number is a pair a + b ε, with the rule ε² = 0. Sums and products follow:
 
@@ -67,7 +67,7 @@ The radius of the gradient is G's range, 67 parts per million at three standard 
 
 Given a force law F(x), is there a potential energy U with F = −∇U? If there is, the work the force does along a path from A to B is U(A) − U(B), the same for every path, and round a closed path it is zero. If the work round some loop is not zero, a body carried round that loop gains energy each time, and no potential exists.
 
-The test is local. In a plane, the work per unit area round a small loop about a place is the {{define:curl}} of the force there,
+The test is local. In a plane, the work per unit area round a small loop about a place is the *curl*{{define:curl}} of the force there,
 
 curl F = ∂F_y/∂x − ∂F_x/∂y,  {#eq:curl}
 
@@ -81,7 +81,7 @@ Summing such squares over a region, the inner sides cancel in pairs and the rela
 
 The test can be seen to fail in a world whose distance is measured as a taxi drives on a grid, the *taxicab metric*, |d|₁ = |d_x| + |d_y|, which {{ref:ch:3}} introduced. Newton's law can be carried into that world in two ways, and they part.
 
-The force formulation keeps Newton's law as a force: G M m / |d|₁² along the line to the mass, its direction the unit d/|d|₁. The force points at the mass, so it exerts no torque about it and angular momentum is kept. Its strength at a given straight-line distance depends on the direction, weaker on a diagonal than on an axis, so the work round a loop need not vanish. Equation {{num:eq:curl}} applied to its field, per unit mass, gives
+The force formulation keeps Newton's law as a force: G M m / |d|₁² along the line to the mass, its direction the unit d/|d|₁. The force points at the mass, so it exerts no torque about it and angular momentum is kept. Its strength at a given straight-line distance depends on the direction, weaker on a diagonal than on an axis, so the work round a loop need not vanish. Equation {{ref:eq:curl}} applied to its field, per unit mass, gives
 
 curl g = 3 G M (d_y sgn d_x − d_x sgn d_y) / |d|₁⁴,  {#eq:taxicab-curl}
 
@@ -108,12 +108,12 @@ No law in taxicab space keeps both quantities. Noether's{{index:Noether, Emmy}} 
 
 ::: figure loop-applet
 {{applet:ch09.loop}}
-Interactive. The work per kilogram that a force law does round a small square, summed side by side in the engine's arithmetic by the midpoint rule, beside the curl at the square's centre times its area. For the taxicab force law at (6, 8) m the two agree to 0.9 % with a side of 1 m and to 0.05 % with 0.25 m, as equation {{num:eq:circulation}} predicts; on a diagonal, at (7, −7) m, the curl is zero. For Newton's law and for the taxicab potential's force the work round the square is zero to the sum's truncation, a few parts in 10⁷ of a joule per kilogram for Newton's law at 40 pieces a side.
+Interactive. The work per kilogram that a force law does round a small square, summed side by side in the engine's arithmetic by the midpoint rule, beside the curl at the square's centre times its area. For the taxicab force law at (6, 8) m the two agree to 0.9 % with a side of 1 m and to 0.05 % with 0.25 m, as equation {{ref:eq:circulation}} predicts; on a diagonal, at (7, −7) m, the curl is zero. For Newton's law and for the taxicab potential's force the work round the square is zero to the sum's truncation, a few parts in 10⁷ of a joule per kilogram for Newton's law at 40 pieces a side.
 :::
 
 ## Gauss's law {#sec:gauss}
 
-The other derivative of a vector field is its {{define:divergence}},
+The other derivative of a vector field is its *divergence*,{{define:divergence}}
 
 div g = ∂g_x/∂x + ∂g_y/∂y + ∂g_z/∂z,  {#eq:divergence}
 
@@ -130,7 +130,7 @@ This is *Gauss's law* for gravitation.{{define:Gauss's law}} Outside all mass th
 >>> print(calculus.divergence(lambda x: gravity.acceleration(M, origin3, x), Vector3(decimal("3", METRE), decimal("4", METRE), decimal("12", METRE))))
 {{/session}}
 
-Two consequences close {{ref:ch:7}}'s open ends. A spherically symmetric body's field is radial and the same over each sphere about its centre, so equation {{num:eq:gauss}} over a sphere of radius r outside it gives g(r) 4π r² = 4π G M: the body pulls as a point at its centre. This is Newton's{{index:Newton, Isaac}} Propositions 70 and 71 in two lines, and the reason a planet can be given by its G M alone. Inside a uniform sphere of radius R only the mass within r counts, M r³/R³, so
+Two consequences close {{ref:ch:7}}'s open ends. A spherically symmetric body's field is radial and the same over each sphere about its centre, so equation {{ref:eq:gauss}} over a sphere of radius r outside it gives g(r) 4π r² = 4π G M: the body pulls as a point at its centre. This is Newton's{{index:Newton, Isaac}} Propositions 70 and 71 in two lines, and the reason a planet can be given by its G M alone. Inside a uniform sphere of radius R only the mass within r counts, M r³/R³, so
 
 g(r) = G M r / R³,  r ≤ R,  {#eq:inside}
 
@@ -141,13 +141,13 @@ rising in proportion to the distance from the centre ({{ref:fig:inside}}). A bod
 The pull of a uniform Earth against the distance from its centre in Earth radii, from Gauss's law with the Earth's G M and mean radius: rising as G M r / R³ inside to 9.82 m/s² at the surface, falling as G M / r² outside.
 :::
 
-Gauss's law also explains the exponent 2. Equation {{num:eq:gauss}} with a flux independent of the surface requires the field of a point source to fall as the inverse of the area of a sphere, which in three dimensions is r². In a space of two dimensions the "sphere" is a circle whose length grows as r, and a law with Gauss's property would pull as 1/r; in four, as 1/r³. The engine's flat scenes keep the three-dimensional law and move in a plane through space (A5.20), and the divergence of their field within the plane is G M / r³, 0.066743 s⁻² at 10 m from 10¹² kg, the flux that leaves the plane. The inverse square is a statement about the number of dimensions of space, and the Moon test of {{ref:ch:7}} is, read this way, a measurement of that number.
+Gauss's law also explains the exponent 2. Equation {{ref:eq:gauss}} with a flux independent of the surface requires the field of a point source to fall as the inverse of the area of a sphere, which in three dimensions is r². In a space of two dimensions the "sphere" is a circle whose length grows as r, and a law with Gauss's property would pull as 1/r; in four, as 1/r³. The engine's flat scenes keep the three-dimensional law and move in a plane through space (A5.20), and the divergence of their field within the plane is G M / r³, 0.066743 s⁻² at 10 m from 10¹² kg, the flux that leaves the plane. The inverse square is a statement about the number of dimensions of space, and the Moon test of {{ref:ch:7}} is, read this way, a measurement of that number.
 
 ## Conclusion {-}
 
 The field is the acceleration at each place, summed from every source; Newton's{{index:Newton, Isaac}} hemispherical mountain tilts a plumb line by 77″ as the engine sums it, and Schiehallion's real deflection of 11.6″ weighed the Earth at 4500 kg/m³ in Hutton's{{index:Hutton, Charles}} first reckoning. The field is the negative gradient of one number at each place, the potential, and the sign keeps energy. Dual numbers take the gradient, the curl and the divergence with no step and with their ranges. A force law has a potential exactly where its curl vanishes on a region without holes; the taxicab force law's curl is proven nonzero, and its orbit gains energy while keeping angular momentum, while the taxicab potential keeps energy and loses angular momentum, because taxicab space cannot be turned. Gauss's law, div g = −4π G ρ, makes spheres pull as points and the field inside a uniform planet grow with the radius, and it ties the inverse square to the three dimensions of space.
 
-Each field in this part acts at once: equation {{num:eq:field}} uses the sources' places at the same instant. The engine's next tier gives bodies extent and orientation, and with them a body's parts feel slightly different fields; {{ref:ch:10}} opens on an asteroid set tumbling by that difference.
+Each field in this part acts at once: equation {{ref:eq:field}} uses the sources' places at the same instant. The engine's next tier gives bodies extent and orientation, and with them a body's parts feel slightly different fields; {{ref:ch:10}} opens on an asteroid set tumbling by that difference.
 
 ## Problems
 
@@ -158,13 +158,13 @@ That a gradient is perpendicular to the level surfaces of its function, since φ
 :::
 
 ::: problem curl-taxicab derivation
-Derive equation {{num:eq:taxicab-curl}} from g = −G M d / |d|₁³ in a quadrant where d_x and d_y keep their signs.
+Derive equation {{ref:eq:taxicab-curl}} from g = −G M d / |d|₁³ in a quadrant where d_x and d_y keep their signs.
 ::: shows
 The partials ∂g_y/∂x = 3 G M d_y sgn d_x / |d|₁⁴ and ∂g_x/∂y = 3 G M d_x sgn d_y / |d|₁⁴, the term in ∂d_y/∂x vanishing, and their difference.
 :::
 
 ::: problem dual-quotient derivation
-Show from equation {{num:eq:dual-product}} that (a + b ε)⁻¹ = 1/a − (b/a²) ε, and use it to evaluate φ = −G M / r at r = 10 + ε m, reading off the slope.
+Show from equation {{ref:eq:dual-product}} that (a + b ε)⁻¹ = 1/a − (b/a²) ε, and use it to evaluate φ = −G M / r at r = 10 + ε m, reading off the slope.
 ::: shows
 The inverse checked by multiplication, with ε² = 0; and φ(10 + ε) = −6.6743 + 0.66743 ε J/kg for G M = 66.743 m³/s².
 :::
@@ -190,7 +190,7 @@ Simple harmonic motion with ω² = G M / R³, half a period 2530 s; a shorter ti
 ::: problem loop computational
 In the applet of {{ref:fig:loop-applet}}, record the work round the square at (6, 8) m for the taxicab force law with sides 2, 1, 0.5 and 0.25 m, and fit the ratio of work to curl × area against the side. What power of the side does the departure from 1 follow, and why?
 ::: shows
-Departures of about 3.4 %, 0.9 %, 0.21 % and 0.05 %, falling as s², since the O(s³) term of equation {{num:eq:circulation}} cancels by the square's symmetry about its centre and the next term is O(s⁴) in the work.
+Departures of about 3.4 %, 0.9 %, 0.21 % and 0.05 %, falling as s², since the O(s³) term of equation {{ref:eq:circulation}} cancels by the square's symmetry about its centre and the next term is O(s⁴) in the work.
 :::
 
 ::: problem taxicab-runs computational

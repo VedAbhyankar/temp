@@ -24,10 +24,7 @@ from viz.contact_overlay import ContactOverlay
 from viz.frame_panel import FramePanel
 from viz.gas_overlay import GasOverlay
 from viz.gas_panel import GasPanel
-from viz.grid_layers import GridLayersOverlay, GridLayersPage
 from viz.readings_panels import ContactsPanel
-from viz.spring_overlay import SpringOverlay
-from viz.springs_panel import SpringsPanel
 
 CONTACTS_TIP = (
     "Each contact's points, its normal from the first body toward the second, and the impulse "
@@ -58,26 +55,6 @@ def install(window):
     window.gas_action = window.add_overlay(
         window.gas_overlay, "Gases: discs coloured by speed", GAS_TIP, ("plane", "solid")
     )
-    window.springs_panel = window.add_readings_page(
-        "springs", "Springs", SpringsPanel(*_spring_calls(window)),
-        "Each spring's stretch, tension and energy, each chain's modes, each string (Tier 9)",
-        shown=lambda snapshot: _has_springs(window.scene),
-        read=lambda scene, snapshot, page: page.refresh(scene),
-    )  # fmt: skip
-    window.spring_overlay = SpringOverlay(lambda: window.scene)
-    window.springs_action = window.add_overlay(
-        window.spring_overlay, "Springs and strings", SPRINGS_TIP, ("plane", "solid")
-    )
-    window.grid_overlay = GridLayersOverlay()
-    window.grid_page = window.add_readings_page(
-        "fields", "Fields", GridLayersPage(window, window.grid_overlay),
-        "E and c B on the grid's plane, as colour maps and arrows (Tier 11c)",
-        shown=lambda snapshot: _grid_offered(window),
-        read=lambda scene, snapshot, page: page.refresh(scene, window.playing),
-    )  # fmt: skip
-    window.grid_action = window.add_overlay(
-        window.grid_overlay, "Fields: E and c B on the grid", GRID_TIP, ("plane",)
-    )
     window.contact_overlay = ContactOverlay()
     window.contacts_action = window.add_overlay(
         window.contact_overlay, "Contacts: points, normals and pushes", CONTACTS_TIP, ("plane",)
@@ -94,55 +71,6 @@ def install(window):
         window.charge_overlay, "Charges and currents: lines of E and B, equipotentials", CHARGES_TIP,
         ("plane", "solid"),
     )  # fmt: skip
-
-
-SPRINGS_TIP = (
-    "Each spring as a coil, blue while it pulls, red while it pushes, grey when slack; each "
-    "contact spring dashed; each string through its nodes (Tier 9)"
-)
-
-
-def _has_springs(scene):
-    """The page is offered where a spring, a string, or two point bodies a spring may join are."""
-    if scene.springs() or scene.contact_springs() or scene.strings():
-        return True
-    points = [o for o in scene.objects() if o.mass is not None and o.shape is None]
-    return scene.axes > 1 and len(points) > 1
-
-
-def _spring_calls(window):
-    """The Springs page's two calls, each made through the window's one place for edits."""
-
-    def add(first, second, stiffness):
-        if first is None or second is None:
-            return
-        name = f"Spring {len(window.scene.springs()) + 1}"
-        window._attempt(
-            "Add spring",
-            lambda: window.scene.add_spring(
-                name, first, inputs.stiffness(stiffness), second_id=second
-            ),
-        )
-
-    def remove(name):
-        if name:
-            window._attempt("Remove spring", lambda: window.scene.remove_spring(name))
-
-    return add, remove
-
-
-GRID_TIP = (
-    "The grid's E and c B on its plane: a colour map of the component across it and arrows "
-    "for the components in it, as the run plays (Tier 11c)"
-)
-
-
-def _grid_offered(window):
-    """Whether the scene has a grid of two axes; the overlay is cleared when it has none."""
-    found = bool(readings.grid_names(window.scene))
-    if not found:
-        window.grid_overlay.show_layers(None)
-    return found
 
 
 GAS_TIP = "Each gas's box and its discs at their true size, coloured by speed (Tier 12)"

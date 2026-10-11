@@ -16,7 +16,7 @@ For two convex polygons the search for that line is finite: if any line separate
 
 s = min_w n · (w − v),  {#eq:separation}
 
-is the separation of the two along the axis (A7.3). If s > 0 on any axis, every corner of the other polygon lies beyond the face, and the face's line separates them. If s ≤ 0 on every axis of both polygons, they overlap. Two discs are apart when the distance between their centres exceeds the sum of their radii; a disc and a box, when the disc's centre lies more than r beyond some face's line or beyond the nearest corner. This is the {{define:separating axis test}}, the method of Gottschalk{{index:Gottschalk, S.}}, Lin{{index:Lin, M. C.}} and Manocha's{{index:Manocha, D.}} OBBTree of 1996 for boxes in three dimensions, and of Erin Catto's{{index:Catto, Erin}} engine box2d-lite in two.[@gottschalk1996obbtree, §5; @catto-box2dlite] {{chronology:gottschalk1996}}
+is the separation of the two along the axis (A7.3). If s > 0 on any axis, every corner of the other polygon lies beyond the face, and the face's line separates them. If s ≤ 0 on every axis of both polygons, they overlap. Two discs are apart when the distance between their centres exceeds the sum of their radii; a disc and a box, when the disc's centre lies more than r beyond some face's line or beyond the nearest corner. This is the *separating axis test*,{{define:separating axis test}} the method of Gottschalk{{index:Gottschalk, S.}}, Lin{{index:Lin, M. C.}} and Manocha's{{index:Manocha, D.}} OBBTree of 1996 for boxes in three dimensions, and of Erin Catto's{{index:Catto, Erin}} engine box2d-lite in two.[@gottschalk1996obbtree, §5; @catto-box2dlite] {{chronology:gottschalk1996}}
 
 {{ref:fig:sat}} applies it to [A box lands on its corner](preset:BOX_LANDS_ON_A_CORNER). A box of 2 kg, 0.4 m by 0.2 m, tilted 30°, falls from rest onto a floor. At the step ending at 0.2528 s its lowest corner lies 0.149 mm below the floor's top face. Along the floor's top normal the separation is −0.149 mm; along every other axis the overlap is far larger, from −0.94 m to −2.5 m. The axis of least penetration, the largest separation, is the floor's top face, and its normal is the direction of the push.
 
@@ -29,7 +29,7 @@ The bounding boxes alone would mistake a near miss for a contact: a box turned 4
 
 ## The contact manifold {#sec:manifold}
 
-Knowing that two polygons overlap, and along which face, the engine must say where the push acts. It takes the face of least penetration as the *reference face*, and on the other body the face whose normal points most nearly against it, the *incident face*. The incident face is clipped to the strip between the two lines through the reference face's ends at right angles to it; each of its ends that lies beneath the reference face after the clipping is a contact point, with its depth, set halfway between the two surfaces (A7.4). The set of points with their common normal and depths is the {{define:contact manifold}}. A box lying flat on a floor gives two points, its two bottom corners, as on the right of {{ref:fig:sat}}; a box on its corner gives one; two discs give one, on the line of their centres.
+Knowing that two polygons overlap, and along which face, the engine must say where the push acts. It takes the face of least penetration as the *reference face*, and on the other body the face whose normal points most nearly against it, the *incident face*. The incident face is clipped to the strip between the two lines through the reference face's ends at right angles to it; each of its ends that lies beneath the reference face after the clipping is a contact point, with its depth, set halfway between the two surfaces (A7.4). The set of points with their common normal and depths is the *contact manifold*.{{define:contact manifold}} A box lying flat on a floor gives two points, its two bottom corners, as on the right of {{ref:fig:sat}}; a box on its corner gives one; two discs give one, on the line of their centres.
 
 Where along the normal the point is set makes no difference to the turning it causes. The turning effect of a push along n at the offset r is r × n, and r × n is unchanged when r moves along n, since n × n = 0. The depth makes no difference to the push either: the engine leaves a body that has sunk 0.149 mm into the floor where it is, and changes only its velocity (A7.11). Moving it out would move it by no law of motion. The depth is a record of how late the contact was found, a step's motion at most.
 
@@ -41,15 +41,15 @@ The point of a rigid body at the offset r from its centre moves at
 
 v_p = v + ω × r = v + ω r⊥,  r⊥ = (−r_y, r_x),  {#eq:point-velocity}
 
-the centre's velocity plus the velocity of turning, at right angles to r and in proportion to its length; in a plane ω × r is ω times r turned a quarter turn counterclockwise. The {{define:closing speed}} of a contact is the part along n of the second body's point velocity less the first's,
+the centre's velocity plus the velocity of turning, at right angles to r and in proportion to its length; in a plane ω × r is ω times r turned a quarter turn counterclockwise. The *closing speed*{{define:closing speed}} of a contact is the part along n of the second body's point velocity less the first's,
 
 u = n · v_b + (r_b × n) ω_b − n · v_a − (r_a × n) ω_a,  {#eq:closing}
 
-using n · r⊥ = r × n. It is below zero while the points approach. The impulse j n on b changes its velocity by j n / m_b and its spin by j (r_b × n)/I_b, by Tier 6's torque integrated over the blow; −j n on a does the opposite. Putting these changes into equation {{num:eq:closing}}, we find that the closing speed changes by j K, with
+using n · r⊥ = r × n. It is below zero while the points approach. The impulse j n on b changes its velocity by j n / m_b and its spin by j (r_b × n)/I_b, by Tier 6's torque integrated over the blow; −j n on a does the opposite. Putting these changes into equation {{ref:eq:closing}}, we find that the closing speed changes by j K, with
 
 K = 1/m_a + 1/m_b + (r_a × n)²/I_a + (r_b × n)²/I_b.  {#eq:effective-mass}
 
-K is the {{define:inverse effective mass}} at the point along n: the change of closing speed per unit of impulse. A blow through both centres has r × n = 0 for each body and K = 1/m_a + 1/m_b, the inverse of the reduced mass of {{ref:ch:6}}; a blow off centre adds a term for each body's turning, so the same impulse changes the closing speed more, because part of it goes into spin.
+K is the *inverse effective mass*{{define:inverse effective mass}} at the point along n: the change of closing speed per unit of impulse. A blow through both centres has r × n = 0 for each body and K = 1/m_a + 1/m_b, the inverse of the reduced mass of {{ref:ch:6}}; a blow off centre adds a term for each body's turning, so the same impulse changes the closing speed more, because part of it goes into spin.
 
 Newton's{{index:Newton, Isaac}} ratio, applied at the point, says that the closing speed after is −e times the closing speed before: u′ = −e u. With u′ − u = j K,
 
@@ -60,7 +60,7 @@ The impulse pushes, j ≥ 0, so a point already separating, u ≥ 0, gets none: 
 ::: example corner-blow A box lands on its corner
 The 2 kg box of {{ref:fig:sat}}, 0.4 m by 0.2 m, meets the floor at its lowest corner falling at 2.48255 m/s without turning, with e = 0.5. The question is how fast it leaves and how fast it spins.
 
-The strategy is to find the corner's offset and lever arm, then K, then j from equation {{num:eq:impulse}}. The floor is a static body, with 1/m = 1/I = 0, so it drops out of K (A7.8). The box's moment of inertia is m (w² + h²)/12 = 2 × 0.2/12 = 0.0333 kg m². Its lowest corner, turned by 30°, is at r = (−0.123205, −0.186603) m from its centre, and the normal is n = (0, 1), so r × n = r_x = −0.123205 m.
+The strategy is to find the corner's offset and lever arm, then K, then j from equation {{ref:eq:impulse}}. The floor is a static body, with 1/m = 1/I = 0, so it drops out of K (A7.8). The box's moment of inertia is m (w² + h²)/12 = 2 × 0.2/12 = 0.0333 kg m². Its lowest corner, turned by 30°, is at r = (−0.123205, −0.186603) m from its centre, and the normal is n = (0, 1), so r × n = r_x = −0.123205 m.
 
 Then K = 1/2 + 0.123205²/0.0333 = 0.95538 per kg, and with u = −2.48255 m/s, j = 1.5 × 2.48255/0.95538 = 3.8977 N s; the engine's run gives 3.89773 N s. The box's velocity becomes −2.48255 + 3.8977/2 = −0.5337 m/s, the run's −0.533689 ± 0.0015 m/s, and its spin 3.8977 × (−0.123205)/0.0333 = −14.41 rad/s, the run's −14.4066 ± 0.011 rad/s: clockwise, since the push acts to the left of the centre.
 
@@ -111,7 +111,7 @@ The height of a bounce gives the plainest test of the model. The engine has no u
 
 h′ = e² h / (1 + (1 − e²) h/R).  {#eq:bounce}
 
-For h = 1 m and e = 0.5 the denominator is 1 − 1.18 × 10⁻⁷, and h′ differs from e² h = 0.25 m by 0.03 μm. In [Each bounce a quarter as high](preset:BALL_BOUNCES_LOWER) the ball's lowest point tops at 0.2503 ± 0.0027 m, 0.0627 ± 0.0048 m and 0.0156 ± 0.0061 m after successive bounces, each range holding equation {{num:eq:bounce}}'s 0.25, 0.0625 and 0.015625 m less a few hundredths of a micrometre. At e = 1 the factor is 1 exactly, and the ball of [A ball bounces back to its height](preset:BALL_BOUNCES_BACK) tops at 1.10089 ± 0.0044 m and 1.10177 ± 0.012 m for its centre, each holding 1.1 m; the creep of 0.9 mm a bounce is forward Euler's energy drift of {{ref:ch:5}}, declared in the ranges. On the Moon, [The same bounce on the Moon](preset:BALL_BOUNCES_ON_THE_MOON), the ball reaches the same heights later, by the factor √(9.82022/1.62422) = 2.459: the pull sets the times, and restitution alone sets the heights.
+For h = 1 m and e = 0.5 the denominator is 1 − 1.18 × 10⁻⁷, and h′ differs from e² h = 0.25 m by 0.03 μm. In [Each bounce a quarter as high](preset:BALL_BOUNCES_LOWER) the ball's lowest point tops at 0.2503 ± 0.0027 m, 0.0627 ± 0.0048 m and 0.0156 ± 0.0061 m after successive bounces, each range holding equation {{ref:eq:bounce}}'s 0.25, 0.0625 and 0.015625 m less a few hundredths of a micrometre. At e = 1 the factor is 1 exactly, and the ball of [A ball bounces back to its height](preset:BALL_BOUNCES_BACK) tops at 1.10089 ± 0.0044 m and 1.10177 ± 0.012 m for its centre, each holding 1.1 m; the creep of 0.9 mm a bounce is forward Euler's energy drift of {{ref:ch:5}}, declared in the ranges. On the Moon, [The same bounce on the Moon](preset:BALL_BOUNCES_ON_THE_MOON), the ball reaches the same heights later, by the factor √(9.82022/1.62422) = 2.459: the pull sets the times, and restitution alone sets the heights.
 
 ## Several points at once {#sec:sequential}
 
@@ -121,7 +121,7 @@ u_k(P) ≥ b_k,  P_k ≥ 0,  P_k (u_k(P) − b_k) = 0,  {#eq:complementarity}
 
 with b_k the target, −e times the closing speed before: each point either reaches its target with a push, or separates faster than the target with none. A set of conditions of this form is a linear complementarity problem.
 
-The engine solves it by {{define:sequential impulses}}, the method Erin Catto{{index:Catto, Erin}} presented in 2006.[@catto2006sequential] {{chronology:catto2006}} It takes the points one after another, each time applying the change of impulse that brings that point's closing speed to its target, dP = (b_k − u_k)/K_k, with the point's total impulse kept at zero or above: P_k ← max(P_k + dP, 0), and only the change of P_k applied. Each change spoils the points solved before it a little, and the method passes over all the points again, and again. It is the Gauss–Seidel iteration on the coupled equations, with the clamp of equation {{num:eq:complementarity}}, and for a set of points like these it converges as the passes go on. Tier 7 makes ten passes a step, the number of box2d-lite's sample, and keeps no memory of the impulses of the step before (A7.7). What each point's closing speed still lacks of its target after the passes is its residual.
+The engine solves it by *sequential impulses*,{{define:sequential impulses}} the method Erin Catto{{index:Catto, Erin}} presented in 2006.[@catto2006sequential] {{chronology:catto2006}} It takes the points one after another, each time applying the change of impulse that brings that point's closing speed to its target, dP = (b_k − u_k)/K_k, with the point's total impulse kept at zero or above: P_k ← max(P_k + dP, 0), and only the change of P_k applied. Each change spoils the points solved before it a little, and the method passes over all the points again, and again. It is the Gauss–Seidel iteration on the coupled equations, with the clamp of equation {{ref:eq:complementarity}}, and for a set of points like these it converges as the passes go on. Tier 7 makes ten passes a step, the number of box2d-lite's sample, and keeps no memory of the impulses of the step before (A7.7). What each point's closing speed still lacks of its target after the passes is its residual.
 
 {{ref:fig:passes}} runs the engine's solver on a stack of three 1 kg boxes, each falling at the 9.82 mm/s one step of 1 ms of the Earth's pull gives it, with e = 0, as many times as the passes it is allowed.
 
@@ -136,7 +136,7 @@ Step after step, the shortfall adds up. Run at 1 ms steps for 200 steps, the top
 
 ## The rigid body and the speed of sound {#sec:sound}
 
-In the example of {{ref:sec:impulse}} the floor pushes the box at one corner, and in the same step the box's opposite corner, 0.45 m away, moves sideways at 2.7 m/s, ω times its height above the centre, 14.4 × 0.187. Nothing in the box carried the news of the blow across it. The engine's bodies are {{define:rigid body|rigid}}: their parts keep their distances, so a push anywhere moves the whole at once. A rigid body is the limit of a material in which sound travels infinitely fast (A7.21). The idealization is the contact's version of the action at a distance the engine has assumed for every force since Tier 2, and it marks the edge of the model.
+In the example of {{ref:sec:impulse}} the floor pushes the box at one corner, and in the same step the box's opposite corner, 0.45 m away, moves sideways at 2.7 m/s, ω times its height above the centre, 14.4 × 0.187. Nothing in the box carried the news of the blow across it. The engine's bodies are *rigid*:{{define:rigid body}} their parts keep their distances, so a push anywhere moves the whole at once. A rigid body is the limit of a material in which sound travels infinitely fast (A7.21). The idealization is the contact's version of the action at a distance the engine has assumed for every force since Tier 2, and it marks the edge of the model.
 
 A real push crosses a solid as a wave at the speed of sound. Along a thin bar the wave of compression travels at √(E/ρ), the stiffness over the density; in a body wide compared with the wave's length, at the faster speed of bulk waves. For iron the handbook gives 5960 m/s in bulk and 5200 m/s along a thin rod,[@crc-sound] so a push takes 1 m/(5200 m/s) = 0.19 ms to cross a bar 1 m long.
 
@@ -177,31 +177,31 @@ The floor is a static body outside the system, and its impulse 2 m u changes the
 :::
 
 ::: problem K-derive derivation
-Derive equation {{num:eq:effective-mass}} by applying j n to b and −j n to a at the point and computing the change of the closing speed of equation {{num:eq:closing}}.
+Derive equation {{ref:eq:effective-mass}} by applying j n to b and −j n to a at the point and computing the change of the closing speed of equation {{ref:eq:closing}}.
 ::: shows
 Δv_b = j n/m_b, Δω_b = j (r_b × n)/I_b, and the change of n · v_b + (r_b × n) ω_b as j/m_b + j (r_b × n)²/I_b; the same with signs reversed for a, the two sums adding.
 :::
 
 ::: problem loss-derive derivation
-Show that the work done by an impulse at a point is j (u + u′)/2, and derive equation {{num:eq:energy-loss}} from it. Check it against the head-on loss of {{ref:ch:6}} for two bodies meeting along their line of centres.
+Show that the work done by an impulse at a point is j (u + u′)/2, and derive equation {{ref:eq:energy-loss}} from it. Check it against the head-on loss of {{ref:ch:6}} for two bodies meeting along their line of centres.
 ::: shows
 The power of the contact force along n at the point, integrated over the contact, with the closing speed linear in the impulse delivered so far; the product −(1 + e) u/K × (1 − e) u/2; and K = 1/μ for a head-on blow, giving ½ μ (1 − e²) u².
 :::
 
 ::: problem bounce-derive derivation
-Derive equation {{num:eq:bounce}} from the energy in the Earth's 1/r potential, and find the largest drop height for which it differs from e² h by less than 1 μm at e = 0.5.
+Derive equation {{ref:eq:bounce}} from the energy in the Earth's 1/r potential, and find the largest drop height for which it differs from e² h by less than 1 μm at e = 0.5.
 ::: shows
 ½ u² = G M h/(R (R + h)) and its inverse at the speed e u; the relative difference (1 − e²) h/R, so that e² h × 0.75 h/R < 10⁻⁶ m gives h < about 5.8 m.
 :::
 
 ::: problem tennis-estimate estimate
-A tennis ball of 57 g and diameter 6.7 cm is dropped from 2.54 m. Estimate the speed it loses to the air on the way down, with a drag force ½ ρ C_d A v², ρ = 1.2 kg/m³ and C_d = 0.55, and say by how much the window of equation {{num:eq:tennis}} on e moves when the drag is counted.
+A tennis ball of 57 g and diameter 6.7 cm is dropped from 2.54 m. Estimate the speed it loses to the air on the way down, with a drag force ½ ρ C_d A v², ρ = 1.2 kg/m³ and C_d = 0.55, and say by how much the window of equation {{ref:eq:tennis}} on e moves when the drag is counted.
 ::: shows
 The terminal speed √(2 m g/(ρ C_d A)), about 20 m/s, against a speed at the floor near 7 m/s; a loss of a few per cent of the speed each way, which raises both ends of the window on e by about that share.
 :::
 
 ::: problem hertz-estimate estimate
-From equation {{num:eq:hertz}}, find how the duration of a steel-on-steel impact scales with the speed and with the size of the balls, and estimate it for two ball bearings 5 mm across meeting at 0.1 m/s. Is the rigid model good for them?
+From equation {{ref:eq:hertz}}, find how the duration of a steel-on-steel impact scales with the speed and with the size of the balls, and estimate it for two ball bearings 5 mm across meeting at 0.1 m/s. Is the rigid model good for them?
 ::: shows
 t_c ∝ V^{−1/5} and, at fixed density, ∝ R (since m* ∝ R³ and R* ∝ R); about 77 μs × (5/25) × 10^{1/5} = 24 μs, against a sound crossing of 0.84 μs, so the contact still lasts many crossings and the rigid model serves.
 :::

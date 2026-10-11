@@ -17,11 +17,6 @@ with no exception: lessons, the book, README, guides, docs, code comments, docst
 - no intensifiers: "actually", "genuinely", "genuine", "really", "simply", "truly", "honestly", "merely";
 - no foil set beside a statement: "X, never Y", "its A, never B", "A and never B". A "never" stays where it is
   itself the fact: a rule ("energy never drives a step"), a refusal, a conserved quantity.
-- no staged framing around a statement: "it is X, and this is what Y's it", "it is for exactly this reason",
-  "for precisely this reason", "it has one and only one purpose", "this answers this question", "this answers exactly
-  this question", "the range answers exactly one question", "this is exactly why". State the fact; where a motivation
-  matters, give it in its own plain sentence ("Rounding moves each result by up to half a unit in the last place, so
-  the engine carries a range"), and where it does not, leave it out.
 
 The one exception is a quotation: a source's words keep their form. `tools/style.py` lists every exception it
 allows, each with its reason.

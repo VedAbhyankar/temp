@@ -9,8 +9,6 @@ very same code. Each scene holds one body where the field is read, a charge that
 would push, held still.
 """
 
-import math
-
 from engine.tier0_kinematics_scalar.quantity import (
     METRE,
     METRE_PER_SECOND,
@@ -19,7 +17,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     decimal,
 )
 from engine.tier1_vectors.vector import Vector
-from engine.tier11c_fields_that_move.retarded import LIGHT, Oscillating, Rest, Starting, Uniform
+from engine.tier11c_fields_that_move.retarded import LIGHT, Rest, Starting, Uniform
 from engine.tier11c_fields_that_move.units import AMPERE, COULOMB, VOLT_PER_METRE
 from simulation.datasets.light_speed import LIGHT_SPEED, across_the_orbit
 from simulation.presets.preset import Preset
@@ -170,49 +168,6 @@ def without_displacement_current(scene):
     scene.stop_at_time(decimal("0.000000001", SECOND))
 
 
-def dipole_radiates(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.00000000025", SECOND))
-    scene.set_field_formulation("retarded")
-    omega = 2.0 * math.pi * 1e8
-    scene.add_driven_charge(
-        "upper", decimal("0.0000001", COULOMB), Oscillating((0.0, 0.005, 0.0), (0.005, 0.0, 0.0), omega)
-    )
-    scene.add_driven_charge(
-        "lower", decimal("-0.0000001", COULOMB), Oscillating((0.0, -0.005, 0.0), (-0.005, 0.0, 0.0), omega)
-    )
-    scene.add_driven_charge("watcher", decimal("0.000000001", COULOMB), Rest((0.0, 10.0, 0.0)))
-    _still(scene, "Watcher", "0", "10")
-    scene.stop_at_time(decimal("0.00000005", SECOND))
-
-
-def pulse_crosses_the_grid(scene):
-    scene.set_step_size(decimal("0.000000000016678", SECOND))
-    scene.add_field_grid("line", cells=(200,), cell=decimal("0.01", METRE), courant=0.5)
-    scene.paint_field("line", "E", 1, (1.0,), 0.04, decimal("1", VOLT_PER_METRE))
-    scene.release_field("line")
-    scene.add_probe("1.5 m", "line", (1.5,))
-    _still(scene, "Probe charge", "1.5")
-    scene.stop_at_time(decimal("0.0000000052", SECOND))
-
-
-def cavity_standing_wave(scene):
-    scene.set_step_size(decimal("0.0000000000016678", SECOND))
-    scene.add_field_grid(
-        "line", cells=(490,), cell=decimal("0.0005", METRE), courant=1.0, boundary="conducting"
-    )
-    scene.add_field_source(
-        "magnetron", "line", "oscillating", (0.03075,), 1, decimal("1", AMPERE / METRE),
-        angular_frequency=decimal("15376747488", SECOND**-1),
-    )  # fmt: skip
-    for j in range(4):
-        scene.add_probe(f"hot {j + 1}", "line", (0.030625 + 0.06125 * j,))
-    for j in range(3):
-        scene.add_probe(f"cold {j + 1}", "line", (0.06125 * (j + 1),))
-    _still(scene, "Probe charge", "0.030625")
-    scene.stop_at_time(decimal("0.000000005", SECOND))
-
-
 TIER11C_PRESETS = [
     Preset(
         "SHEETS_IN_ONE_DIMENSION",
@@ -284,39 +239,6 @@ TIER11C_PRESETS = [
         without_displacement_current,
         focus="Watcher",
         view="plane",
-        tier=TIER,
-    ),
-    Preset(
-        "DIPOLE_RADIATES",
-        "A dipole radiates at 100 MHz",
-        "Two driven charges of 0.1 uC swinging 5 mm either side of the origin in antiphase at "
-        "100 MHz: the field at a watcher 10 m broadside arrives 33.4 ns late and carries the "
-        "dipole's 20.685 mW/m2.",
-        dipole_radiates,
-        focus="Watcher",
-        view="plane",
-        tier=TIER,
-    ),
-    Preset(
-        "PULSE_CROSSES_THE_GRID",
-        "A pulse crosses the grid at c",
-        "A pulse of E released from rest on a periodic line splits into two halves that run "
-        "left and right at c, one passing a probe 0.5 m away at 1.67 ns and the other, after "
-        "going round the ring, at 5.00 ns.",
-        pulse_crosses_the_grid,
-        focus="Probe charge",
-        view="horizontal",
-        tier=TIER,
-    ),
-    Preset(
-        "CAVITY_STANDING_WAVE",
-        "A cavity's standing wave at 2.447 GHz",
-        "A current sheet driven at the resonance of a 245 mm cavity with conducting walls: "
-        "four hot spots 61.25 mm apart, alternating in sign, cold spots between, and c "
-        "recovered as 2 x spacing x frequency.",
-        cavity_standing_wave,
-        focus="Probe charge",
-        view="horizontal",
         tier=TIER,
     ),
 ]

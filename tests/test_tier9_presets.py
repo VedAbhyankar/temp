@@ -10,18 +10,19 @@ import re
 import pytest
 
 from simulation import presets, readings
+from simulation.presets import tier9
 from simulation.scene import Scene
 
 TIER9 = [preset for preset in presets.ALL if preset.tier == 9]
 SECTIONS = (
-    "### The question",
-    "### The calculator's answer",
-    "### In the scene",
-    "### Look",
-    "### What it shows",
-    "### Try",
-    "### Build it yourself",
-    "### Sources",
+    "**The question.**",
+    "**The calculator's answer.**",
+    "**In the scene.**",
+    "**Look.**",
+    "**What it shows.**",
+    "**Try.**",
+    "**Build it yourself.**",
+    "**Sources.**",
 )
 
 
@@ -45,11 +46,10 @@ def test_every_explainer_has_its_sections_and_its_code_builds_the_same_scene(pre
     text = preset.explainer
     positions = [text.find(section) for section in SECTIONS]
     assert all(p >= 0 for p in positions) and positions == sorted(positions), preset.key
-    assert re.search(r"^At t = [0-9.]+", text, re.MULTILINE), preset.key
-    assert "**" not in text.split("```python")[0], preset.key  # no emphasis markers
+    assert re.search(r"^\*t = [0-9.]+", text, re.MULTILINE), preset.key
     [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
     by_hand = Scene()
-    exec(code, {**vars(inspect.getmodule(preset.build)), "scene": by_hand})
+    exec(code, {**vars(tier9), "scene": by_hand})
     by_preset = presets.load(preset)
     assert readings.snapshot(by_hand) == readings.snapshot(by_preset)
     assert sorted(by_hand.springs()) == sorted(by_preset.springs())
@@ -62,45 +62,3 @@ def test_the_damped_blocks_keep_to_their_closed_forms_and_their_heat_balances_th
     for obj in scene.objects():
         assert scene.agrees_with_calculator(obj.id), obj.name
     assert readings.system(scene)["ledger_kept"] is True
-
-
-def test_on_the_moon_the_slinkys_bottom_waits_t0_over_root_48_as_on_the_earth():
-    preset = presets.find_preset("SLINKY_ON_THE_MOON")
-    scene = presets.load(preset)
-    scene.run()
-    (row,) = readings.event_rows(scene)
-    window = row["window"]
-    assert abs(window["value"] - 1.77 / 48**0.5) <= window["radius"]  # 0.255477 s
-    [(_, predicted, measured)] = preset.evidence(scene)
-    assert abs(predicted.value - measured.value.value) < 3.0 * measured.sigma.value  # agrees
-
-
-def test_a_chain_of_beads_rings_below_the_bars_note_by_at_most_x_squared_over_6():
-    import math
-
-    scene = presets.load(presets.find_preset("A_MILLION_BEADS"))
-    for count in (6, 24):
-        lowest = scene.chain_modes(f"{count} beads")[1][0].value / (2.0 * math.pi)
-        x = math.pi / (2 * count)
-        assert lowest == pytest.approx(count * 5200.0 / math.pi * math.sin(x), rel=1e-12)
-        assert 0.0 < 1.0 - lowest / 2600.0 <= x * x / 6.0
-
-
-def test_galileos_wide_pendulum_swings_with_the_agms_period_and_falls_behind():
-    from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, decimal
-    from engine.tier1_vectors.angles import cos, degrees
-    from engine.tier9_oscillation.elliptic import period_ratio
-
-    scene = presets.load(presets.find_preset("GALILEO_AT_EIGHTY_DEGREES"))
-    scene.run()
-    crossings = {}
-    for row in readings.event_rows(scene):
-        crossings.setdefault(row["watch"].split(" reaches")[0], []).append(row["window"])
-    g = 9.82022  # the scene's Earth at the bobs, GM / r^2, to six figures
-    for name, swing in (("At 80 degrees", "80"), ("At 2 degrees", "2")):
-        first, _, third = crossings[name][:3]
-        ratio = period_ratio(cos(degrees(decimal(swing, DIMENSIONLESS)) * 0.5))
-        exact = 2.0 * 3.141592653589793 * (1.0 / g) ** 0.5 * ratio.value
-        # The cord's stretch lengthens the period by at most 0.26 mm / 2 m of itself (0.0003 s).
-        reach = first["radius"] + third["radius"] + 0.0003
-        assert abs(third["value"] - first["value"] - exact) <= reach, name

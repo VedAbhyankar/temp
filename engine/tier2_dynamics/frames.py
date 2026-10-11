@@ -31,11 +31,9 @@ def frame_force(mass, origin_acceleration):
 def unexplained(seen_acceleration, counted_force, mass):
     """The acceleration seen in the frame that the forces counted there leave over (A2.20).
 
-    a' - F_counted (1/m): zero on every axis where the first two laws hold. Only the scene's
-    own frame is inertial (A2.10): read in any other, the leftover is zero only once every
-    term of that frame is counted.
+    a' - F_counted (1/m): zero on every axis where the first two laws hold
     """
-    return _vector(seen_acceleration) - closed_form.acceleration(counted_force, mass)  # A2.10
+    return _vector(seen_acceleration) - closed_form.acceleration(counted_force, mass)
 
 
 def holds(leftover):

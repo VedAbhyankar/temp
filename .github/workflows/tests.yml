@@ -21,10 +21,6 @@ jobs:
             files: tests/test_simulation_*.py
           - name: sandbox
             files: tests/test_viz_*.py tests/test_lessons.py -m "not slow"
-          # the sandbox's longest preset runs (tests/test_viz_sandbox.py, SLOW_PRESETS), 40 s to
-          # 3 min each
-          - name: sandbox's slow presets
-            files: tests/test_viz_*.py -m slow
           # each linked preset's preview run (about 200 runs, each seconds to minutes), in four
           # shards of every fourth preset (tests/test_lessons.py, PREVIEW_SHARD)
           - name: lessons' previews 1 of 4

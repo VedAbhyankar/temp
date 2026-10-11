@@ -430,24 +430,24 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="outline">
   <h2><span class="sec">§1</span>An outline, turned to the body's angle</h2>
   <p>Tier 6 gave a body a shape for its moment of inertia. Tier 7 needs where the shape lies. A box's outline is its four corners, counterclockwise, and the outward normal of each face, each turned by the body's angle θ: with <var>u</var> = (cos θ, sin θ) along the box's own x axis and <var>u</var>⊥ = (−sin θ, cos θ) along its y axis, a corner of a box <var>w</var> by <var>h</var> lies at <var>x</var> ± ½<var>w</var> <var>u</var> ± ½<var>h</var> <var>u</var>⊥ <a class="aid" href="correctness.html#assumption-A7.1">A7.1</a>:</p>
-  <figure class="code"><figcaption><span class="code-name">outline</span><span class="code-where">engine/tier7_collision/outline.py · lines 56–73</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier7_collision/outline.py" data-first="56" data-last="73"><span class="ln" data-n="56"><span class="t-k">def</span> <span class="t-f">outline</span>(shape, x, theta):</span>
-<span class="ln" data-n="57">    <span class="t-d">"""A Round for a disc, a Polygon for a box, centred at x and turned by theta (A7.1).</span></span>
-<span class="ln" data-n="58"></span>
-<span class="ln" data-n="59"><span class="t-d">    A rod or a dumbbell is refused.</span></span>
-<span class="ln" data-n="60"><span class="t-d">    """</span></span>
-<span class="ln" data-n="61">    <span class="t-k">if</span> <span class="t-b">isinstance</span>(shape, Disc):</span>
-<span class="ln" data-n="62">        <span class="t-k">return</span> Round(x, shape.radius)</span>
-<span class="ln" data-n="63">    <span class="t-k">if</span> <span class="t-k">not</span> has_outline(shape):  <span class="t-c"># A7.1</span></span>
-<span class="ln" data-n="64">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(</span>
-<span class="ln" data-n="65">            <span class="t-s">f"{shape!r} has no inside for another shape to enter: contact needs a disc or a box "</span></span>
-<span class="ln" data-n="66">            <span class="t-s">"with a height (A7.1)"</span></span>
-<span class="ln" data-n="67">        )</span>
-<span class="ln" data-n="68">    angle = reduced(theta)  <span class="t-c"># the angle less its whole turns, so the series in it stay short</span></span>
-<span class="ln" data-n="69">    along = Vector2(angles.cos(angle), angles.sin(angle))  <span class="t-c"># the body's own x, a unit vector</span></span>
-<span class="ln" data-n="70">    up = perpendicular(along)  <span class="t-c"># its own y</span></span>
-<span class="ln" data-n="71">    right, top = shape.width * <span class="t-n">0.5</span> * along, shape.height * <span class="t-n">0.5</span> * up</span>
-<span class="ln" data-n="72">    corners = [x + right - top, x + right + top, x - right + top, x - right - top]</span>
-<span class="ln" data-n="73">    <span class="t-k">return</span> Polygon(x, corners, [along, up, -along, -up])</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">outline</span><span class="code-where">engine/tier7_collision/outline.py · lines 52–69</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier7_collision/outline.py" data-first="52" data-last="69"><span class="ln" data-n="52"><span class="t-k">def</span> <span class="t-f">outline</span>(shape, x, theta):</span>
+<span class="ln" data-n="53">    <span class="t-d">"""A Round for a disc, a Polygon for a box, centred at x and turned by theta (A7.1).</span></span>
+<span class="ln" data-n="54"></span>
+<span class="ln" data-n="55"><span class="t-d">    A rod or a dumbbell is refused.</span></span>
+<span class="ln" data-n="56"><span class="t-d">    """</span></span>
+<span class="ln" data-n="57">    <span class="t-k">if</span> <span class="t-b">isinstance</span>(shape, Disc):</span>
+<span class="ln" data-n="58">        <span class="t-k">return</span> Round(x, shape.radius)</span>
+<span class="ln" data-n="59">    <span class="t-k">if</span> <span class="t-k">not</span> has_outline(shape):  <span class="t-c"># A7.1</span></span>
+<span class="ln" data-n="60">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(</span>
+<span class="ln" data-n="61">            <span class="t-s">f"{shape!r} has no inside for another shape to enter: contact needs a disc or a box "</span></span>
+<span class="ln" data-n="62">            <span class="t-s">"with a height (A7.1)"</span></span>
+<span class="ln" data-n="63">        )</span>
+<span class="ln" data-n="64">    angle = reduced(theta)</span>
+<span class="ln" data-n="65">    along = Vector2(angles.cos(angle), angles.sin(angle))  <span class="t-c"># the body's own x, a unit vector</span></span>
+<span class="ln" data-n="66">    up = perpendicular(along)  <span class="t-c"># its own y</span></span>
+<span class="ln" data-n="67">    right, top = shape.width * <span class="t-n">0.5</span> * along, shape.height * <span class="t-n">0.5</span> * up</span>
+<span class="ln" data-n="68">    corners = [x + right - top, x + right + top, x - right + top, x - right - top]</span>
+<span class="ln" data-n="69">    <span class="t-k">return</span> Polygon(x, corners, [along, up, -along, -up])</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier0_kinematics_scalar.quantity import *</span>
 <span class="in">&gt;&gt;&gt; from engine.tier1_vectors import angles</span>
 <span class="in">&gt;&gt;&gt; from engine.tier1_vectors.vector import Vector2</span>
@@ -473,16 +473,14 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p class="formula"><var>s</var>(<var>n</var>) = min<sub><var>w</var></sub> <var>n</var> · (<var>w</var> − <var>v</var>),&emsp;&emsp;apart if some <var>s</var>(<var>n</var>) &gt; 0</p>
   <div class="chart" style="max-width: 44rem"><svg class="guide-figure" viewBox="0 0 700 300" role="img" aria-label="A box above a floor and its shadow on the floor&#x27;s normal" style="font-family:var(--font-mono)"><rect x="11.6" y="250.0" width="436.8" height="40" class="band"/><text x="17.6" y="276.0" text-anchor="start" font-size="11">Floor: top at y = 0</text><polygon points="346.1,120.0 294.1,29.9 113.9,133.9 165.9,224.0" style="fill:none;stroke:var(--range);stroke-width:2"/><line x1="490.0" y1="281.2" x2="490.0" y2="16.0" style="stroke:var(--ink-3);stroke-width:1.2"/><text x="496.0" y="20.0" text-anchor="start" font-size="11" class="label-strong">axis n = (0, 1)</text><text x="500.0" y="94.0" text-anchor="start" font-size="11">the box&#x27;s shadow</text><text x="500.0" y="270.8" text-anchor="start" font-size="11">the floor&#x27;s</text><line x1="490.0" y1="224.0" x2="490.0" y2="29.9" style="stroke:var(--range);stroke-width:5"/><line x1="490.0" y1="250.0" x2="490.0" y2="281.2" style="stroke:var(--ink-2);stroke-width:5"/><text x="500.0" y="241.0" text-anchor="start" font-size="11">gap 50.0 mm: apart</text><line x1="165.9" y1="224.0" x2="490.0" y2="224.0" style="stroke:var(--ink-3);stroke-width:0.8;stroke-dasharray:3 3"/><line x1="11.6" y1="250.0" x2="490.0" y2="250.0" style="stroke:var(--ink-3);stroke-width:0.8;stroke-dasharray:3 3"/><text x="157.9" y="220.0" text-anchor="end" font-size="11">lowest corner</text><line x1="11.6" y1="237.0" x2="448.4" y2="237.0" style="stroke:var(--truth);stroke-width:1.4;stroke-dasharray:6 4"/><text x="11.6" y="231.0" text-anchor="start" font-size="11" class="label-strong" style="fill:var(--truth)">a separating line</text></svg></div>
   <p class="note">The same box 5 cm above the floor. On the floor's normal (0, 1) its shadow, from its lowest corner to its highest, and the floor's, up to y = 0, leave a gap of 50 mm: a line runs between the two shapes, and they are apart. One axis with a gap is enough; the test tries every face's normal until it finds one, and when none has a gap, the shapes touch.</p>
-  <figure class="code"><figcaption><span class="code-name">separations</span><span class="code-where">engine/tier7_collision/narrow.py · lines 213–222</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier7_collision/narrow.py" data-first="213" data-last="222"><span class="ln" data-n="213"><span class="t-k">def</span> <span class="t-f">separations</span>(p, q):</span>
-<span class="ln" data-n="214">    <span class="t-d">"""For each face of the polygon p, the gap to the polygon q, as a list of s_i.</span></span>
-<span class="ln" data-n="215"></span>
-<span class="ln" data-n="216"><span class="t-d">        s_i = min over q's corners w of n_i . (w - v_i)</span></span>
-<span class="ln" data-n="217"></span>
-<span class="ln" data-n="218"><span class="t-d">    s_i is the signed distance from face i's line of q's deepest corner, the one farthest</span></span>
-<span class="ln" data-n="219"><span class="t-d">    behind it; positive where all of q lies outside the line, which then separates the</span></span>
-<span class="ln" data-n="220"><span class="t-d">    polygons (A7.3).</span></span>
-<span class="ln" data-n="221"><span class="t-d">    """</span></span>
-<span class="ln" data-n="222">    <span class="t-k">return</span> [least(n.dot(w - v) <span class="t-k">for</span> w <span class="t-k">in</span> q.corners) <span class="t-k">for</span> v, n <span class="t-k">in</span> <span class="t-b">zip</span>(p.corners, p.normals)]</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">separations</span><span class="code-where">engine/tier7_collision/narrow.py · lines 188–195</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier7_collision/narrow.py" data-first="188" data-last="195"><span class="ln" data-n="188"><span class="t-k">def</span> <span class="t-f">separations</span>(p, q):</span>
+<span class="ln" data-n="189">    <span class="t-d">"""For each face of p, how far q's deepest corner lies beyond it.</span></span>
+<span class="ln" data-n="190"></span>
+<span class="ln" data-n="191"><span class="t-d">        s_i = min over q's corners w of n_i . (w - v_i)</span></span>
+<span class="ln" data-n="192"></span>
+<span class="ln" data-n="193"><span class="t-d">    (A7.3)</span></span>
+<span class="ln" data-n="194"><span class="t-d">    """</span></span>
+<span class="ln" data-n="195">    <span class="t-k">return</span> [least(n.dot(w - v) <span class="t-k">for</span> w <span class="t-k">in</span> q.corners) <span class="t-k">for</span> v, n <span class="t-k">in</span> <span class="t-b">zip</span>(p.corners, p.normals)]</span></code></pre></div></figure>
   <p>The box of the lede, its corner 0.149 mm into a floor 4 m wide whose top lies at y = 0, the moment the run finds it:</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; floor = StaticBody(at("0", "-0.5"), shapes.Box(decimal("4", METRE), decimal("1", METRE)))</span>
 <span class="in">&gt;&gt;&gt; height = repr(0.186603 - 0.000149)</span>
@@ -508,26 +506,26 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§4</span>The impulse at a point</h2>
   <p>Each body's material at the point moves at <var>v</var> + ω <var>r</var>⊥, <var>r</var> the point's offset from its centre. The closing speed is the part of their difference along <var>n</var>, <var>u</var> = <var>n</var> · <var>v</var><sub>b</sub> + (<var>r</var><sub>b</sub> × <var>n</var>) ω<sub>b</sub> − <var>n</var> · <var>v</var><sub>a</sub> − (<var>r</var><sub>a</sub> × <var>n</var>) ω<sub>a</sub>. An impulse <var>j</var> <var>n</var> on b and −<var>j</var> <var>n</var> on a moves each centre by ±<var>j</var> <var>n</var> / <var>m</var> and turns each body by ±<var>j</var> (<var>r</var> × <var>n</var>) / <var>I</var>, and so changes <var>u</var> by <var>j</var> <var>K</var>. Restitution asks <var>u</var>′ = −<var>e</var> <var>u</var> <a class="aid" href="correctness.html#assumption-A7.5">A7.5</a> <a class="aid" href="correctness.html#assumption-A7.6">A7.6</a>:</p>
   <p class="formula"><var>K</var> = 1/<var>m</var><sub>a</sub> + 1/<var>m</var><sub>b</sub> + (<var>r</var><sub>a</sub> × <var>n</var>)² / <var>I</var><sub>a</sub> + (<var>r</var><sub>b</sub> × <var>n</var>)² / <var>I</var><sub>b</sub>,&emsp;&emsp;<var>j</var> = −(1 + <var>e</var>) <var>u</var> / <var>K</var></p>
-  <figure class="code"><figcaption><span class="code-name">inverse_effective_mass</span><span class="code-where">engine/tier7_collision/impulse.py · lines 114–124</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier7_collision/impulse.py" data-first="114" data-last="124"><span class="ln" data-n="114"><span class="t-k">def</span> <span class="t-f">inverse_effective_mass</span>(a, b, rn_a, rn_b):</span>
-<span class="ln" data-n="115">    <span class="t-d">"""K, how much the closing speed changes per unit of impulse.</span></span>
-<span class="ln" data-n="116"></span>
-<span class="ln" data-n="117"><span class="t-d">        K = 1/m_a + 1/m_b + (r_a x n)^2 / I_a + (r_b x n)^2 / I_b</span></span>
-<span class="ln" data-n="118"></span>
-<span class="ln" data-n="119"><span class="t-d">    (A7.5)</span></span>
-<span class="ln" data-n="120"><span class="t-d">    """</span></span>
-<span class="ln" data-n="121">    <span class="t-k">return</span> (</span>
-<span class="ln" data-n="122">        inverse_mass(a) + inverse_mass(b)</span>
-<span class="ln" data-n="123">        + inverse_inertia(a) * square(rn_a) + inverse_inertia(b) * square(rn_b)</span>
-<span class="ln" data-n="124">    )  <span class="t-c"># fmt: skip</span></span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">impulse</span><span class="code-where">engine/tier7_collision/impulse.py · lines 64–72</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier7_collision/impulse.py" data-first="64" data-last="72"><span class="ln" data-n="64"><span class="t-k">def</span> <span class="t-f">impulse</span>(closing, k, e, within=OURS):</span>
-<span class="ln" data-n="65">    <span class="t-d">"""The impulse at one point, nothing where the point separates.</span></span>
-<span class="ln" data-n="66"></span>
-<span class="ln" data-n="67"><span class="t-d">        j = (1 + e) max(-u, 0) / K</span></span>
-<span class="ln" data-n="68"></span>
-<span class="ln" data-n="69"><span class="t-d">    within: the range e may take (A7.5, A7.6)</span></span>
-<span class="ln" data-n="70"><span class="t-d">    """</span></span>
-<span class="ln" data-n="71">    checked_restitution(e, within)</span>
-<span class="ln" data-n="72">    <span class="t-k">return</span> (<span class="t-n">1.0</span> + e) * push(closing) / k</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">inverse_effective_mass</span><span class="code-where">engine/tier7_collision/impulse.py · lines 103–113</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier7_collision/impulse.py" data-first="103" data-last="113"><span class="ln" data-n="103"><span class="t-k">def</span> <span class="t-f">inverse_effective_mass</span>(a, b, rn_a, rn_b):</span>
+<span class="ln" data-n="104">    <span class="t-d">"""K, how much the closing speed changes per unit of impulse.</span></span>
+<span class="ln" data-n="105"></span>
+<span class="ln" data-n="106"><span class="t-d">        K = 1/m_a + 1/m_b + (r_a x n)^2 / I_a + (r_b x n)^2 / I_b</span></span>
+<span class="ln" data-n="107"></span>
+<span class="ln" data-n="108"><span class="t-d">    (A7.5)</span></span>
+<span class="ln" data-n="109"><span class="t-d">    """</span></span>
+<span class="ln" data-n="110">    <span class="t-k">return</span> (</span>
+<span class="ln" data-n="111">        inverse_mass(a) + inverse_mass(b)</span>
+<span class="ln" data-n="112">        + inverse_inertia(a) * square(rn_a) + inverse_inertia(b) * square(rn_b)</span>
+<span class="ln" data-n="113">    )  <span class="t-c"># fmt: skip</span></span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">impulse</span><span class="code-where">engine/tier7_collision/impulse.py · lines 60–68</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier7_collision/impulse.py" data-first="60" data-last="68"><span class="ln" data-n="60"><span class="t-k">def</span> <span class="t-f">impulse</span>(closing, k, e, within=OURS):</span>
+<span class="ln" data-n="61">    <span class="t-d">"""The impulse at one point, nothing where the point separates.</span></span>
+<span class="ln" data-n="62"></span>
+<span class="ln" data-n="63"><span class="t-d">        j = (1 + e) max(-u, 0) / K</span></span>
+<span class="ln" data-n="64"></span>
+<span class="ln" data-n="65"><span class="t-d">    within: the range e may take (A7.5, A7.6)</span></span>
+<span class="ln" data-n="66"><span class="t-d">    """</span></span>
+<span class="ln" data-n="67">    checked_restitution(e, within)</span>
+<span class="ln" data-n="68">    <span class="t-k">return</span> (<span class="t-n">1.0</span> + e) * push(closing) / k</span></code></pre></div></figure>
   <div class="chart" style="max-width: 40rem"><svg class="guide-figure" viewBox="0 0 560 300" role="img" aria-label="The push at a box&#x27;s corner and its lever arm about the centre" style="font-family:var(--font-mono)"><rect x="69.6" y="262.0" width="380.8" height="24" class="band"/><polygon points="385.0,150.0 329.0,53.0 135.0,165.0 191.0,262.0" style="fill:none;stroke:var(--range);stroke-width:2"/><circle cx="260.0" cy="157.5" r="3" style="fill:var(--ink)"/><text x="268.0" y="173.5" text-anchor="start" font-size="11">centre</text><line x1="260.0" y1="157.5" x2="193.6" y2="258.0" style="stroke:var(--ink-2);stroke-width:1.6"/><polygon points="191.0,262.0 192.1,253.1 198.8,257.5" style="fill:var(--ink-2)"/><text x="235.5" y="221.8" text-anchor="start" font-size="11">r = (-0.1232, -0.1866) m</text><line x1="191.0" y1="262.0" x2="191.0" y2="188.0" style="stroke:var(--truth);stroke-width:2.4"/><polygon points="191.0,182.0 196.0,192.0 186.0,192.0" style="fill:var(--truth)"/><text x="181.0" y="212.0" text-anchor="end" font-size="11" class="label-strong" style="fill:var(--truth)">j n, n = (0, 1)</text><line x1="191.0" y1="262.0" x2="191.0" y2="60.4" style="stroke:var(--truth);stroke-width:1.0;stroke-dasharray:5 4"/><line x1="260.0" y1="157.5" x2="191.0" y2="157.5" style="stroke:var(--refuse);stroke-width:2.2"/><text x="225.5" y="147.5" text-anchor="middle" font-size="11" class="label-strong" style="fill:var(--refuse)">lever arm r × n = -0.1232 m</text></svg></div>
   <p class="note">The push acts up through the corner. Its line passes 0.1232 m to the left of the centre: that distance, <var>r</var> × <var>n</var>, is the lever arm, and the push turns the box clockwise by <var>j</var> (<var>r</var> × <var>n</var>) / <var>I</var>. A push whose line passed through the centre would turn nothing.</p>
   <p>The floor is static, 1/<var>m</var> = 1/<var>I</var> = 0, and drops out of <var>K</var> <a class="aid" href="correctness.html#assumption-A7.8">A7.8</a>. The box's corner lies at <var>r</var> = (−0.123205, −0.186603) m and <var>n</var> = (0, 1), so <var>r</var> × <var>n</var> = −0.123205 m:</p>

@@ -314,9 +314,7 @@ def aurora(scene):
     proton = scene.add_body("Proton", _place("1.015251", "0", "0"),
                             _speed("0", "32139.38", "38302.22"), PROTON_MASS)  # fmt: skip
     scene.set_charge(proton.id, ELEMENTARY_CHARGE)
-    # 2567 steps: a bounce, the run's 75.66 us, the guiding centre's 73.68 us and 2.7% more for
-    # the start at the circle's outermost point, rho/L = 1.5% (the explainer derives it)
-    scene.stop_at_time(decimal("7.7e-5", SECOND))
+    scene.stop_at_time(decimal("7.4e-5", SECOND))  # 2467 steps, one bounce
 
 
 def magnetic_force_does_no_work(scene):
@@ -405,8 +403,7 @@ TIER11A_PRESETS = [
             third_law_fails, "q1, approaching along x", "solid"),
     _preset("AURORA", "A proton in a dipole's field: gyration, bounce and drift",
             "A proton at 5 × 10⁴ m/s and 40° to the field of a dipole of 2.2 × 10⁵ A m² circles "
-            "its lines, bounces in 75.66 μs, 2.7% above the guiding centre's 73.68 μs for a "
-            "gyroradius 1.5% of the line's distance, and drifts east: the radiation belt.",
+            "its lines, bounces between mirrors at ±26° and drifts east: the radiation belt.",
             aurora, "Proton", "solid"),
     _preset("MAGNETIC_FORCE_DOES_NO_WORK", "A twisted field turns a proton and keeps its speed",
             "A proton in a field of 10 mT along x and a wire's circles round z is turned every "

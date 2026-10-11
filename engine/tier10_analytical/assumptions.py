@@ -1,7 +1,8 @@
 """Tier 10's engine assumptions, the ones analytical mechanics brings, in Tier 0's form.
 
-The ids follow the plan's register (docs/plans/tier10.md, "Assumptions to register"). A10.17
-onward are the simulation's.
+The ids follow the plan's register (docs/plans/tier10.md, "Assumptions to register"). A10.12
+(turning coordinates) and A10.14 (a section's crossing) wait for the code that enforces
+them; A10.17 onward are the simulation's.
 """
 
 from engine.tier0_kinematics_scalar.assumptions import Assumption
@@ -120,23 +121,6 @@ ASSUMPTIONS = (
          "_refuses_it"],  # fmt: skip
     ),
     Assumption(
-        "A10.12",
-        "Turning coordinates are a choice of coordinates",
-        "A system may name its places in axes that turn, a turntable's or a turning planet's "
-        "ground; the scene's frame stays inertial (A2.10), the places are read into it, and the "
-        "Coriolis and centrifugal terms come from L with no force typed. A turning planet's "
-        "ground is given at the latitude a place is stated at, the plumb line's; the sphere's "
-        "origin stands at the geocentric latitude phi whose plumb line points there, "
-        "tan phi = (1 - Omega^2 R^3 / G M) tan phi_plumb, 48.748068 degrees beneath the "
-        "Pantheon's 48.8462. The Earth's flattening (1/f = 298.25642, IERS 2010) and the "
-        "deflection of the vertical are left out: the turning reads the vertical alone.",
-        [f"{_PKG}.frames.turning", f"{_PKG}.frames.on_turning_planet"],
-        ["tests/test_tier10_frames.py::test_foucaults_plane_turns_at_the_sine_law_with_the"
-         "_plumb_line_and_airys_ellipse_counted",
-         "tests/test_tier10_frames.py::test_the_sphere_stands_where_its_plumb_line_points_to"
-         "_the_stated_latitude"],  # fmt: skip
-    ),
-    Assumption(
         "A10.13",
         "A bracket that holds zero is evidence at the state",
         "A Poisson bracket whose range holds zero is evidence at the states checked, labelled "
@@ -144,15 +128,6 @@ ASSUMPTIONS = (
         [f"{_PKG}.brackets.verdict"],
         ["tests/test_tier10_central.py::test_the_bracket_of_e_with_h_holds_zero_at_n_2_and"
          "_excludes_it_at_n_2_point_1"],  # fmt: skip
-    ),
-    Assumption(
-        "A10.14",
-        "A section's crossing lies within its window",
-        "A run's crossing of a section is the root of the step's interpolant of order five, "
-        "and its window is the distance to the cubic's root, an estimate labelled so.",
-        [f"{_PKG}.section.PoincareSection.crossing"],
-        ["tests/test_tier10_section.py::test_the_crossing_window_is_the_cubics_distance_from"
-         "_the_quintics_root"],  # fmt: skip
     ),
     Assumption(
         "A10.15",

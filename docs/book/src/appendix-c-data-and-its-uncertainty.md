@@ -33,9 +33,9 @@ u(q̄) = s(q)/√n,  {#eq:mean-uncertainty}
 which the GUM calls the experimental standard deviation of the mean.[@jcgm2008gum, 4.2.3]
 
 ::: example cavendish-type-a Cavendish's{{index:Cavendish, Henry}} 29 determinations
-The task is a standard uncertainty for Cavendish's{{index:Cavendish, Henry}} mean density, which he did not state. His 29 readings are repeated observations of one measurand, so equations {{num:eq:mean}} to {{num:eq:mean-uncertainty}} apply, with the change of wire after the sixth reading as the one thing that could break their independence.
+The task is a standard uncertainty for Cavendish's{{index:Cavendish, Henry}} mean density, which he did not state. His 29 readings are repeated observations of one measurand, so equations {{ref:eq:mean}} to {{ref:eq:mean-uncertainty}} apply, with the change of wire after the sixth reading as the one thing that could break their independence.
 
-The 29 values, as printed, have the mean 5.448 and the standard deviation s = 0.221; with n = 29, equation {{num:eq:mean-uncertainty}} gives u = 0.221/√29 = 0.041, on 28 degrees of freedom. Cavendish{{index:Cavendish, Henry}} averaged the third reading, 4.88, as if it were 5.88, which raises the mean to his 5.48 (5.482 by the same arithmetic). The engine computes both in `tools/book_figures/ch07.py` and holds the first as a measurement:
+The 29 values, as printed, have the mean 5.448 and the standard deviation s = 0.221; with n = 29, equation {{ref:eq:mean-uncertainty}} gives u = 0.221/√29 = 0.041, on 28 degrees of freedom. Cavendish{{index:Cavendish, Henry}} averaged the third reading, 4.88, as if it were 5.88, which raises the mean to his 5.48 (5.482 by the same arithmetic). The engine computes both in `tools/book_figures/ch07.py` and holds the first as a measurement:
 
 {{session}}
 >>> from book_figures.ch07 import cavendish_numbers
@@ -60,7 +60,7 @@ A source that states only bounds, a value "within ± a", carries no information 
 
 u² = (1/(2a)) ∫_{−a}^{a} x² dx = a²/3,  so  u = a/√3.  {#eq:rectangular}
 
-The engine's `kind="maximum"` divides by √3. The GUM's example is a handbook's coefficient of thermal expansion of copper, 16.52 × 10⁻⁶ °C⁻¹, whose error "should not exceed 0.40 × 10⁻⁶ °C⁻¹"; equation {{num:eq:rectangular}} gives u = 0.23 × 10⁻⁶ °C⁻¹.[@jcgm2008gum, 4.3.7] Both conversions, worked by the engine on the GUM's examples (the machinist's length of 10.11 mm with a probable error of 0.04 mm, from 4.3.5; the dimension of the coefficient is left out, as `measured` takes the figures as they are printed):
+The engine's `kind="maximum"` divides by √3. The GUM's example is a handbook's coefficient of thermal expansion of copper, 16.52 × 10⁻⁶ °C⁻¹, whose error "should not exceed 0.40 × 10⁻⁶ °C⁻¹"; equation {{ref:eq:rectangular}} gives u = 0.23 × 10⁻⁶ °C⁻¹.[@jcgm2008gum, 4.3.7] Both conversions, worked by the engine on the GUM's examples (the machinist's length of 10.11 mm with a probable error of 0.04 mm, from 4.3.5; the dimension of the coefficient is left out, as `measured` takes the figures as they are printed):
 
 {{session}}
 >>> from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE
@@ -74,7 +74,7 @@ A figure printed with no uncertainty at all is the hard case. The digits a sourc
 
 ## Least squares, and a σ from a table's scatter {#sec:least-squares}
 
-A table of readings at different settings, Galileo's{{index:Galilei, Galileo}} distances at eight times, holds one reading at each setting, and equation {{num:eq:variance}} needs repeated readings of one quantity. Such a table is evaluated by Type A through a model fitted to it by the {{define:method of least squares}}.[@jcgm2008gum, 4.2.5] Legendre{{index:Legendre, Adrien-Marie}} named the method in 1805: of all the principles for distributing the errors among more equations than unknowns, "there is none more general, more exact, and more easy of application" than "rendering the sum of squares of the errors a minimum", which establishes "a sort of equilibrium" among them.[@legendre1805nouvelles, 72–75]{{chronology:legendre1805-least-squares}}
+A table of readings at different settings, Galileo's{{index:Galilei, Galileo}} distances at eight times, holds one reading at each setting, and equation {{ref:eq:variance}} needs repeated readings of one quantity. Such a table is evaluated by Type A through a model fitted to it by the {{define:method of least squares}}.[@jcgm2008gum, 4.2.5] Legendre{{index:Legendre, Adrien-Marie}} named the method in 1805: of all the principles for distributing the errors among more equations than unknowns, "there is none more general, more exact, and more easy of application" than "rendering the sum of squares of the errors a minimum", which establishes "a sort of equilibrium" among them.[@legendre1805nouvelles, 72–75]{{chronology:legendre1805-least-squares}}
 
 Folio 107v's distances d_k at times n_k are tested against the power law d = c nᵇ, which is a straight line in logarithms, v = ln c + b u, with u_k = ln n_k and v_k = ln d_k. The sum of the squared residuals, Σ (v_k − ln c − b u_k)², is least where its derivatives in ln c and in b vanish. The first condition puts the line through the point of means (ū, v̄); the second then gives the slope,
 
@@ -89,7 +89,7 @@ This is `simulation.datasets.galileo.power_law`. A σ found from the scatter abo
 ::: example folio-107v The power of the time on folio 107v
 The task is to fit b to Galileo's{{index:Galilei, Galileo}} eight distances, 32 (or 33), 130, 298, 526, 824, 1192, 1620 and 2104 punti at the times 1 to 8, and to find its standard uncertainty.[@galileo-ms72, fol. 107v, C01]
 
-The logarithms of the times give S_{uu} = 3.4633. With the first distance read as 32, equation {{num:eq:slope}} gives b = 2.01414; the residuals in logarithms run from −0.0087 to +0.0124, and their sum of squares over 6 degrees of freedom gives a scatter of 0.0068, 0.68 % of each distance. Equation {{num:eq:slope-uncertainty}} then gives u(b) = 0.0068/√3.4633 = 0.0036. Read as 33, as Drake{{index:Drake, Stillman}} reads it, the same steps give b = 2.0024 ± 0.0034.[@drake1978galileo, 86–91]
+The logarithms of the times give S_{uu} = 3.4633. With the first distance read as 32, equation {{ref:eq:slope}} gives b = 2.01414; the residuals in logarithms run from −0.0087 to +0.0124, and their sum of squares over 6 degrees of freedom gives a scatter of 0.0068, 0.68 % of each distance. Equation {{ref:eq:slope-uncertainty}} then gives u(b) = 0.0068/√3.4633 = 0.0036. Read as 33, as Drake{{index:Drake, Stillman}} reads it, the same steps give b = 2.0024 ± 0.0034.[@drake1978galileo, 86–91]
 
 The result signifies that a single punto in the shortest distance moves b by three times its own σ. {{ref:ch:2}} draws the consequence for the verdict on the law of squares, and {{ref:sec:verdicts}} gives the verdicts.
 :::
@@ -100,21 +100,21 @@ Most results are computed from several measured inputs. The GUM writes the compu
 
 u_c²(y) = Σ_{i=1}^{N} (∂f/∂x_i)² u²(x_i).  {#eq:propagation}
 
-The derivation is a first-order Taylor expansion. A small change δx_i in each input changes the result by δy = Σ (∂f/∂x_i) δx_i, to first order. If the δx_i are independent, with means zero and variances u²(x_i), the variance of a sum of independent terms is the sum of their variances, and the variance of c δx is c² times that of δx, which gives equation {{num:eq:propagation}}. The GUM calls it the {{define:law of propagation of uncertainty}}, and the partial derivatives *sensitivity coefficients*.[@jcgm2008gum, 5.1.2, 5.1.3] Correlated inputs add covariance terms; a model whose curvature matters over the inputs' spread adds second-order terms, which the GUM gives for normal inputs.
+The derivation is a first-order Taylor expansion. A small change δx_i in each input changes the result by δy = Σ (∂f/∂x_i) δx_i, to first order. If the δx_i are independent, with means zero and variances u²(x_i), the variance of a sum of independent terms is the sum of their variances, and the variance of c δx is c² times that of δx, which gives equation {{ref:eq:propagation}}. The GUM calls it the {{define:law of propagation of uncertainty}}, and the partial derivatives *sensitivity coefficients*.[@jcgm2008gum, 5.1.2, 5.1.3] Correlated inputs add covariance terms; a model whose curvature matters over the inputs' spread adds second-order terms, which the GUM gives for normal inputs.
 
-For a product or a quotient of powers, y = x₁^{p₁} x₂^{p₂} ⋯, each sensitivity coefficient is p_i y/x_i, and equation {{num:eq:propagation}} becomes a sum of relative variances:
+For a product or a quotient of powers, y = x₁^{p₁} x₂^{p₂} ⋯, each sensitivity coefficient is p_i y/x_i, and equation {{ref:eq:propagation}} becomes a sum of relative variances:
 
 (u_c(y)/y)² = Σ p_i² (u(x_i)/x_i)².  {#eq:relative}
 
 ::: example cavendish-g Cavendish's{{index:Cavendish, Henry}} G
-The task is the constant of gravitation implied by Cavendish's{{index:Cavendish, Henry}} density, with its standard uncertainty. {{ref:ch:7}} writes the Earth's surface pull as g = G (4/3) π R³ ρ/R²; with today's measured G M of the Earth in place of g R², the density gives G = 3 G M / (4π R³ ρ). Equation {{num:eq:relative}} applies, with the powers 1 for G M, −3 for R and −1 for ρ.
+The task is the constant of gravitation implied by Cavendish's{{index:Cavendish, Henry}} density, with its standard uncertainty. {{ref:ch:7}} writes the Earth's surface pull as g = G (4/3) π R³ ρ/R²; with today's measured G M of the Earth in place of g R², the density gives G = 3 G M / (4π R³ ρ). Equation {{ref:eq:relative}} applies, with the powers 1 for G M, −3 for R and −1 for ρ.
 
 The relative uncertainty of the IERS's G M is 8 × 10⁵ / 3.986 × 10¹⁴ = 2 × 10⁻⁹, and the engine takes the Earth's mean radius, 6 371 008.8 m, as exact, so the whole uncertainty comes from ρ: u(ρ)/ρ = 0.041/5.448 = 0.75 %. With ρ = 5.448 times the density of water, G = 6.754 × 10⁻¹¹ m³ kg⁻¹ s⁻², and u_c(G) = 0.0075 × 6.754 × 10⁻¹¹ = 0.051 × 10⁻¹¹ m³ kg⁻¹ s⁻². CODATA's 2018 value is 6.674 30(15) × 10⁻¹¹ m³ kg⁻¹ s⁻².[@tiesinga2021codata] The difference of two independent results has the variance of the sum of their variances, VIM's criterion for compatibility,[@jcgm2012vim, 2.47] so the two lie (6.754 − 6.674) / √(0.051² + 0.00015²) = 1.6 standard uncertainties apart.
 
 The result signifies that Cavendish's{{index:Cavendish, Henry}} experiment, read as a measurement of G, gives 6.75 ± 0.05 × 10⁻¹¹ m³ kg⁻¹ s⁻², 1.2 % above today's value and in agreement with it, at the 1.6σ of {{ref:ch:7}}. Cavendish wrote no G; the figure is the book's, worked from his readings.
 :::
 
-Equation {{num:eq:propagation}} and the engine's radius rules (Appendix A, equations {{num:eq:A/product-radius}} and {{num:eq:A/sum-radius}}) both carry the doubt in the inputs into a result, and they differ in kind. The radius of a product adds the inputs' contributions, |v_b| r_a + |v_a| r_b, because the worst case lets both errors take their extremes together. The law of propagation adds their squares, because independent errors seldom reach their extremes together, and the spread of their sum grows as the square root of the sum of squares. For two inputs of equal relative doubt the radius is √2 times the combined uncertainty scaled the same way; for many inputs the ratio grows as the square root of their number.
+Equation {{ref:eq:propagation}} and the engine's radius rules (Appendix A, equations {{ref:eq:A/product-radius}} and {{ref:eq:A/sum-radius}}) both carry the doubt in the inputs into a result, and they differ in kind. The radius of a product adds the inputs' contributions, |v_b| r_a + |v_a| r_b, because the worst case lets both errors take their extremes together. The law of propagation adds their squares, because independent errors seldom reach their extremes together, and the spread of their sum grows as the square root of the sum of squares. For two inputs of equal relative doubt the radius is √2 times the combined uncertainty scaled the same way; for many inputs the ratio grows as the square root of their number.
 
 ## The coverage factor and the 3σ range {#sec:coverage}
 
@@ -132,7 +132,7 @@ The engine's measured range is the expanded uncertainty with k = 3: `Measurement
 
 ::: figure coverage
 {{svg:appc.coverage}}
-A normal distribution of standard deviation σ (blue) and a rectangular distribution of the same σ (pink, dashed), with the share of the normal within ±1σ, ±2σ and ±3σ shaded: 68.27 %, 95.45 % and 99.73 %, from equation {{num:eq:coverage}}. The rectangular distribution ends at ±√3σ, so every interval wider than ±1.732σ holds all of it, and ±1σ holds 57.7 %. The engine's measured range, ±3σ, holds 99.73 % of a normal distribution and all of a rectangular one.
+A normal distribution of standard deviation σ (blue) and a rectangular distribution of the same σ (pink, dashed), with the share of the normal within ±1σ, ±2σ and ±3σ shaded: 68.27 %, 95.45 % and 99.73 %, from equation {{ref:eq:coverage}}. The rectangular distribution ends at ±√3σ, so every interval wider than ±1.732σ holds all of it, and ±1σ holds 57.7 %. The engine's measured range, ±3σ, holds 99.73 % of a normal distribution and all of a rectangular one.
 :::
 
 The fraction depends on the tails of the distribution, which a measurement knows least. The GUM states it plainly: a level of confidence near 1 is "rather uncertain", for want of knowledge of the distribution in its "extreme portions".[@jcgm2008gum, 6.2.3] A range at 3σ is a statement about probability that rests on an assumed distribution, and the next two sections keep it apart from a proven range for that reason.
@@ -191,37 +191,37 @@ A measured number carries a standard uncertainty, a standard deviation of the va
 ## Problems
 
 ::: problem n-minus-one derivation
-Show that the expectation of Σ (q_k − q̄)² for n independent readings of variance σ² is (n − 1) σ², and so that equation {{num:eq:variance}} estimates σ² without bias.
+Show that the expectation of Σ (q_k − q̄)² for n independent readings of variance σ² is (n − 1) σ², and so that equation {{ref:eq:variance}} estimates σ² without bias.
 ::: shows
 The identity Σ (q_k − q̄)² = Σ (q_k − µ)² − n (q̄ − µ)²; the expectations n σ² and n (σ²/n); their difference (n − 1) σ².
 :::
 
 ::: problem quartile derivation
-A probable error is the half-width of the interval that holds half of a normal distribution. Find the factor in equation {{num:eq:probable-error}} from a table of the normal distribution function, and show that the GUM's rule u = 1.48 a for a 50 % interval is the same rule.
+A probable error is the half-width of the interval that holds half of a normal distribution. Find the factor in equation {{ref:eq:probable-error}} from a table of the normal distribution function, and show that the GUM's rule u = 1.48 a for a 50 % interval is the same rule.
 ::: shows
 Φ(z) = 0.75 at z = 0.6745; 1/0.6745 = 1.4826; the GUM's 1.48 as that factor to three figures.
 :::
 
 ::: problem triangular derivation
-A source states that a value lies within ± a and is more likely near the middle than near the ends. Find the standard uncertainty if its distribution is triangular, of density (a − |x|)/a² on [−a, a], and compare it with the rectangular reading of equation {{num:eq:rectangular}}.
+A source states that a value lies within ± a and is more likely near the middle than near the ends. Find the standard uncertainty if its distribution is triangular, of density (a − |x|)/a² on [−a, a], and compare it with the rectangular reading of equation {{ref:eq:rectangular}}.
 ::: shows
 The variance 2 ∫₀^a x² (a − x)/a² dx = a²/6, so u = a/√6 = 0.41 a, against a/√3 = 0.58 a; the GUM's equation (9b).
 :::
 
 ::: problem radius-versus-propagation conceptual
-A speed is computed as a distance over a time, each measured with a relative standard uncertainty of 1 %. Give the relative combined standard uncertainty of the speed by equation {{num:eq:relative}}, and the relative radius the engine's quotient rule gives the speed when each input enters as its 3σ range. Explain why the second is larger than three times the first, and what each figure claims.
+A speed is computed as a distance over a time, each measured with a relative standard uncertainty of 1 %. Give the relative combined standard uncertainty of the speed by equation {{ref:eq:relative}}, and the relative radius the engine's quotient rule gives the speed when each input enters as its 3σ range. Explain why the second is larger than three times the first, and what each figure claims.
 ::: shows
 u_c/v = √2 % = 1.41 %, so 3u_c/v = 4.2 %; the radius about 6.2 %, the sum of the two 3 % radii divided by 1 − 0.03; the radius is a proven bound for every pair of inputs in the 3σ ranges, both at their extremes at once, while 3u_c is a statistical interval for independent errors.
 :::
 
 ::: problem cavendish-wire computational
-Cavendish changed the wire of his balance after the sixth reading. Split the 29 values of `CAVENDISH_VALUES` in `tools/book_figures/ch07.py` into the first 6 and the last 23, find each group's mean and its Type A standard uncertainty, and compare the two means with each other by equation {{num:eq:separation}}, the σ of their difference from both. Does the change of wire show in the data?
+Cavendish changed the wire of his balance after the sixth reading. Split the 29 values of `CAVENDISH_VALUES` in `tools/book_figures/ch07.py` into the first 6 and the last 23, find each group's mean and its Type A standard uncertainty, and compare the two means with each other by equation {{ref:eq:separation}}, the σ of their difference from both. Does the change of wire show in the data?
 ::: shows
-The two means with their uncertainties from equation {{num:eq:mean-uncertainty}}; the σ of the difference as the root of the sum of squares; the separation in σ with the verdict by the engine's thresholds, and the remark that six readings give a σ itself uncertain, on 5 degrees of freedom.
+The two means with their uncertainties from equation {{ref:eq:mean-uncertainty}}; the σ of the difference as the root of the sum of squares; the separation in σ with the verdict by the engine's thresholds, and the remark that six readings give a σ itself uncertain, on 5 degrees of freedom.
 :::
 
 ::: problem folio-116v-fit computational
-Fit d = c hᵇ to folio 116v's five distances, 800, 1172, 1328, 1340 and 1500 punti at heights 300, 600, 800, 828 and 1000 punti, by equations {{num:eq:slope}} and {{num:eq:slope-uncertainty}}, and give the verdicts on b = ½ and b = 1 with `simulation.data.compare`.
+Fit d = c hᵇ to folio 116v's five distances, 800, 1172, 1328, 1340 and 1500 punti at heights 300, 600, 800, 828 and 1000 punti, by equations {{ref:eq:slope}} and {{ref:eq:slope-uncertainty}}, and give the verdicts on b = ½ and b = 1 with `simulation.data.compare`.
 ::: shows
 b = 0.515 ± 0.015 on 3 degrees of freedom; 1.0σ from ½, agreement; 33σ from 1, disagreement; the same numbers as `GALILEO["Folio 116v, the power of the height"]`.
 :::

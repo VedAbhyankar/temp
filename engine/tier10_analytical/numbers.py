@@ -243,36 +243,6 @@ def log(x):
     return math.log(x)
 
 
-def absolute(x):
-    """|x|, d|u| = sign(u) du, in either arithmetic: a kink at zero, so a range that may hold
-    zero has no slope and is refused (A1.3 bent: the distances of another metric)."""
-    if type(x) is Jet:
-        return x if _value(x) >= 0.0 else -x
-    if isinstance(x, Quantity):
-        if x.value - x.radius > 0.0:
-            return x
-        if x.value + x.radius < 0.0:
-            return -x
-        raise ValueError(f"|u| has no slope where u may be zero, as {x!r} may (A1.3)")
-    return abs(x)
-
-
-def larger(a, b):
-    """The larger of a and b, the slope of the one taken: refused where the ranges overlap,
-    since the slope jumps there (A1.3 bent)."""
-    if isinstance(a, Quantity) or isinstance(b, Quantity):
-        if a.value - a.radius > b.value + b.radius:
-            return a
-        if b.value - b.radius > a.value + a.radius:
-            return b
-        raise ValueError(f"the larger of {a!r} and {b!r} is not decided by their ranges (A1.3)")
-    return a if _value(a) >= _value(b) else b
-
-
-def _value(x):
-    return x.value if type(x) is Jet else x
-
-
 def power(x, exponent):
     """x^a for x > 0 and a real exponent: whole a by products, any other by exp(a ln x)."""
     if float(exponent).is_integer():

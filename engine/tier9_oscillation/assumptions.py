@@ -22,9 +22,7 @@ ASSUMPTIONS = (
         "A spring pulls its two ends together along the line between them with k (l - l_0), "
         "plus c (l - l_0)^3 where it has a cubic term, equal and opposite on its two ends; its "
         "stiffness is surely positive and its rest length at least zero. A spring of zero rest "
-        "length pulls with k times the separation itself. A scene may bend the stiffness's "
-        "sign (A0.43): in a universe of either sign a stiffness is surely nonzero, and one "
-        "below zero pushes its ends away from its rest length.",
+        "length pulls with k times the separation itself.",
         [
             f"{_PKG}.spring.Spring.__init__",
             f"{_PKG}.spring.Spring.tension",
@@ -33,9 +31,7 @@ ASSUMPTIONS = (
         ],
         [
             f"{_SPRINGS}test_a_stretched_spring_pulls_its_two_ends_together_equally_and_stores"
-            "_half_k_s_squared",
-            "tests/test_tier9_universes.py::test_a_negative_stiffness_is_refused_in_our_universe"
-            "_and_runs_away_as_cosh_in_one_that_bends_a9_1",
+            "_half_k_s_squared"
         ],
     ),
     Assumption(

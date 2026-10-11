@@ -4,18 +4,16 @@ A World holds bodies and a Law that gives every acceleration from all their plac
 once. It steps them by explicit Euler, symplectic Euler or velocity Verlet, and declares
 each step's error in the ranges:
 
-- the truncation, proven under a uniform field and estimated elsewhere from runs at half and
-  a quarter of the step, Richardson's table to its second column;
+- the truncation, proven under a uniform field and estimated from a half-step run elsewhere;
 - how far the true inputs' run can be from the nominal run (sensitivity.py, A5.23 to A5.25).
 
 Energy is read after the steps, and no step uses it.
 
-Derivation: docs/tier_notes/tier5.md, "Three integrators", "What each step leaves out" and
-"The World's error, derived".
+Derivation: docs/tier_notes/tier5.md, "Three integrators" and "The World's error,
+derived".
 """
 
 from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
     SECOND,
@@ -28,14 +26,7 @@ from engine.tier3_energy import energy
 from engine.tier5_gravitation import gravity, sensitivity
 from engine.tier5_gravitation.units import G
 
-# name: order p, the power of dt in which the error at a fixed time shrinks (halving dt cuts
-# it 2^p times; one step's own error goes as dt^(p + 1))
-METHODS = {"explicit euler": 1, "symplectic euler": 1, "velocity verlet": 2}
-
-# The first two powers of h in each integrator's global error, x_h - x = C h^p + D h^q + ...
-# (Hairer, Norsett and Wanner, Solving ODEs I, II.8): q = p + 1 for either Euler; velocity
-# Verlet is symmetric, its expansion in even powers alone, so q = p + 2.
-EXPANSION = {"explicit euler": (1, 2), "symplectic euler": (1, 2), "velocity verlet": (2, 4)}
+METHODS = {"explicit euler": 1, "symplectic euler": 1, "velocity verlet": 2}  # name: order
 
 
 class Law:
@@ -49,7 +40,6 @@ class Law:
     """
 
     def __init__(self, accelerations, potential_energy, uniform, parameters=None):
-        """The functions and the flag the class describes, held as attributes."""
         self.accelerations, self.potential_energy, self.uniform = (
             accelerations,
             potential_energy,
@@ -59,7 +49,7 @@ class Law:
 
 
 def uniform_field(field):
-    """The Law of a uniform acceleration field `field`: every body's acceleration g (A5.21).
+    """A uniform acceleration field: every body's acceleration g, wherever it is (A5.21).
 
     U = -m g . x,   zero at the origin
     """
@@ -77,11 +67,7 @@ def uniform_field(field):
 
 
 def fixed_masses(sources):
-    """The Law of fixed masses that pull the bodies and are pulled by none: [(mass, position)].
-
-    a = sum over the sources of -G M d / |d|^3, d = x - the source's place (A5.3). The bodies
-    pull no one, so the sources feel no reaction.
-    """
+    """Masses that pull and stay fixed: [(mass, position)]."""
 
     def accelerations(masses, positions, given=None):
         constant = stand_in(G, given)
@@ -104,12 +90,8 @@ def fixed_masses(sources):
 
 
 def mutual_gravitation():
-    """The Law of bodies that pull one another, each pair equal and opposite (A5.3).
-
-    The acceleration of body i is the sum over the others of -G m_j d / |d|^3, d = x_i - x_j,
-    each taken from where the others are at that moment (A5.1). The potential energy sums -G m_i m_j / r over
-    every pair once.
-    """
+    """The bodies pull one another, each pair equal and opposite (A5.3), each from
+    where the others are at that moment (A5.1)."""
 
     def accelerations(masses, positions, given=None):
         constant = stand_in(G, given)
@@ -148,14 +130,9 @@ def stand_in(value, given):
 
 
 class World:
-    """Bodies stepped together under one law by one integrator (A5.5).
-
-    bodies: each with a mass, a place x and a velocity v, all with ranges.
-    law: a Law. method: a name in METHODS.
-    """
+    """Bodies stepped together under one law by one integrator (A5.5)."""
 
     def __init__(self, bodies, law, method):
-        """A World of `bodies` under `law`, begun at the bodies as they are."""
         if method not in METHODS:
             raise ValueError(f"an integrator is one of {sorted(METHODS)}, not {method!r}")
         self.bodies, self.law, self.method = list(bodies), law, method
@@ -164,20 +141,18 @@ class World:
     def restart(self):
         """Begin the error again from the bodies as they are now (A5.6, A5.23).
 
-        The nominal run and its shadows at half and a quarter of the step start from the
-        middles, and the ranges become the sensitivity's start.
+        The nominal run and its half-step shadow start from the middles, and the ranges
+        become the sensitivity's start.
         """
         self._main = ([b.x.nominal() for b in self.bodies], [b.v.nominal() for b in self.bodies])
-        self._shadow = self._quarter = self._main
+        self._shadow = self._main
         starts = [c for b in self.bodies for c in b.x] + [c for b in self.bodies for c in b.v]
         self.sensitivity = sensitivity.Sensitivity(starts)
 
     def masses(self):
-        """The bodies' masses, in their order."""
         return [b.mass for b in self.bodies]
 
     def accelerations(self):
-        """The accelerations at the bodies' places, ranges included."""
         return self.law.accelerations(self.masses(), [b.x for b in self.bodies])
 
     def applied_accelerations(self):
@@ -236,27 +211,20 @@ class World:
         """(places, velocities, place errors, velocity errors) after a step whose forces
         depend on position (A5.6, A5.23 to A5.25).
 
-        The nominal run takes one step, its shadows two half steps and four quarter
-        steps, seeded inputs at their middles.
+        The nominal run takes one step and its shadow two half steps, seeded inputs at
+        their middles.
         """
         seeded = self.seeded(dt)
         middles = {id(q): Quantity(q.value, q.dimension) for q in seeded}
         h = middles.get(id(dt), dt)
         nominal = self._nominal_step(h, dt, middles)
         self.sensitivity.step(self.method, self.law, self.masses(), nominal, seeded)
-        self._shadow = self._substeps(self._shadow, h, 2, middles)
-        self._quarter = self._substeps(self._quarter, h, 4, middles)
+        xs, vs = self._shadow
+        xs, vs, a = self._advance(xs, vs, h * 0.5, middles)
+        xs, vs, _ = self._advance(xs, vs, h * 0.5, middles, a.get(1))
+        self._shadow = ([p.nominal() for p in xs], [w.nominal() for w in vs])
         x1, v1 = self._main
-        return x1, v1, *self._declared(self._main, self._shadow, self._quarter)
-
-    def _substeps(self, state, h, n, middles):
-        """A shadow's (places, velocities) after n steps of h / n, stored at their middles."""
-        xs, vs = state
-        a = None
-        for _ in range(n):
-            xs, vs, made = self._advance(xs, vs, h * (1.0 / n), middles, a)
-            a = made.get(1)  # Verlet's pull at the new places begins its next step
-        return [p.nominal() for p in xs], [w.nominal() for w in vs]
+        return x1, v1, *self._declared(x1, v1, xs, vs)
 
     def _nominal_step(self, h, dt, middles):
         """Step the nominal run, in interval arithmetic, and return its sensitivity.Nominal.
@@ -274,51 +242,29 @@ class World:
             drift = v if self.method == "explicit euler" else v1
         return sensitivity.Nominal(h.value, dt, (x, self._main[0]), a, drift, rounding)
 
-    def _declared(self, run, half, quarter):
+    def _declared(self, x1, v1, xs, vs):
         """Each body's declared error on its place and velocity (A5.6, A5.23 to A5.25).
 
-        run, half, quarter: (places, velocities) stepped at h, h/2 and h/4; a, b and c a
-        body's place, or velocity, in each. With (p, q) the integrator's EXPANSION,
-        Richardson's table gives
+            error = |run - shadow| 2^p / (2^p - 1) + the sensitivity's bound
 
-            T1(h)   = b + (b - a) / (2^p - 1)                    C h^p taken out
-            T1(h/2) = c + (c - b) / (2^p - 1)
-            T2      = T1(h/2) + (T1(h/2) - T1(h)) / (2^q - 1)    D h^q taken out
-
-            error = |a - T2| on each axis + |T1(h) - T2| on every axis + the sensitivity's
-
-        a - T2 is the run's error to the next power of h; T1(h) - T2 is the D h^q term,
-        and its length, on every axis, is the margin for what the table leaves out, whose
-        direction is unknown. Derivation: docs/tier_notes/tier5.md, "What each step
-        leaves out".
+        p: the integrator's order.
         """
-        p, q = EXPANSION[self.method]
-        low, high = 1.0 / (2**p - 1), 1.0 / (2**q - 1)
+        factor = 2 ** METHODS[self.method] / (2 ** METHODS[self.method] - 1.0)
         bound = self.sensitivity.declared()
-        d, nd = run[0][0].axes, len(run[0]) * run[0][0].axes
-        every_axis = Vector(*(Quantity(1.0, DIMENSIONLESS) for _ in range(d)))
+        d, nd = x1[0].axes, len(x1) * x1[0].axes
         x_error, v_error = [], []
-        for i in range(len(run[0])):
+        for i, (x, v, x_half, v_half) in enumerate(zip(x1, v1, xs, vs)):
             beside_x = Vector(*(Quantity(bound[i * d + k], METRE) for k in range(d)))
             beside_v = Vector(
                 *(Quantity(bound[nd + i * d + k], METRE_PER_SECOND) for k in range(d))
             )
-            for j, (errors, beside) in enumerate(((x_error, beside_x), (v_error, beside_v))):
-                a, b, c = run[j][i], half[j][i], quarter[j][i]
-                first, first_half = b + (b - a) * low, c + (c - b) * low
-                second = first_half + (first_half - first) * high
-                margin = (first - second).magnitude()  # A5.6: the rest, its direction unknown
-                errors.append((a - second).axis_sizes() + every_axis * margin + beside)
+            x_error.append((x - x_half).axis_sizes() * factor + beside_x)
+            v_error.append((v - v_half).axis_sizes() * factor + beside_v)
         return x_error, v_error
 
     def _advance(self, x, v, dt, given=None, a=None):
         """(places, velocities, accelerations) after one step of the integrator (A5.5).
 
-            explicit Euler:    x' = x + v dt,                  v' = v + a dt
-            symplectic Euler:  v' = v + a dt,                  x' = x + v' dt
-            velocity Verlet:   x' = x + v dt + a dt^2 / 2,     v' = v + (a + a') dt / 2
-
-        a' is the acceleration at the new places.
         given: stand-ins for numbers (A5.23).
         a: the accelerations at x, where they are known.
         accelerations: {0: at x} and, for velocity Verlet, {1: at the new places}.
@@ -346,11 +292,10 @@ class World:
 
 
 def _sum(terms):
-    """The sum of `terms`, begun from the first so that no bare zero joins a quantity."""
     total = None
     for term in terms:
         total = term if total is None else total + term
     return total
 
 
-__all__ = ["World", "Law", "METHODS", "EXPANSION", "checked_vector"]
+__all__ = ["World", "Law", "METHODS", "checked_vector"]

@@ -11,7 +11,7 @@ import math
 from engine.tier0_kinematics_scalar.quantity import METRE, IndeterminateError, Quantity
 from engine.tier1_vectors.vector import Vector2
 from engine.tier11d_optics import deviation, fresnel, functions, paraxial, rays
-from simulation.optics import LIGHT_SPEED, SODIUM_D, least_time_crossing
+from simulation.optics import LIGHT_SPEED, SODIUM_D
 
 DEGREE = 180.0 / math.pi
 
@@ -131,7 +131,6 @@ def table_row(scene, name):
         "elements": [],
         "rays": [],
         "road": None,
-        "fermat": [fermat_row(r, name) for name, r in table.fermat.items()],
     }
     paths = table.paths()
     for element in table.elements.values():
@@ -149,42 +148,6 @@ def table_row(scene, name):
     if table.road is not None:
         row["road"] = _road(table.road)
     return row
-
-
-def fermat_row(record, name):
-    """A path of least time across a boundary as plain data: its corners, the boundary, the
-    straight line for comparison, and the figures Snell's law and Fermat's principle give
-    (A11.86)."""
-    start, end, point = record["start"], record["end"], record["point"]
-    along = (1.0 / record["along"].magnitude()) * record["along"]
-    speed1, speed2 = record["speeds"]
-    cross, least = least_time_crossing(record)
-    first, second = cross - start, end - cross
-    sin1 = (first.dot(along) / first.magnitude())
-    sin2 = (second.dot(along) / second.magnitude())
-    side = Vector2(-along[1], along[0])
-    d1, d2 = (start - point).dot(side), (end - point).dot(side)
-    straight = start + (d1 / (d1 - d2)) * (end - start)
-    slower = (straight - start).magnitude() / speed1 + (end - straight).magnitude() / speed2
-    reach = max((start - point).magnitude(), (end - point).magnitude())
-    return {
-        "name": name,
-        "start": [c.value for c in start],
-        "end": [c.value for c in end],
-        "crossing": [c.value for c in cross],
-        "straight": [c.value for c in straight],
-        "boundary": [[c.value for c in point - reach * along],
-                     [c.value for c in point + reach * along]],
-        "facts": [
-            _fact("time of the path of least time", least, "s"),
-            _fact("time of the straight line", slower, "s"),
-            _fact("time the straight line loses", slower - least, "s"),
-            _fact("sin(theta1), the angle to the normal on the first side", abs(sin1)),
-            _fact("sin(theta2), on the second side", abs(sin2)),
-            _fact("sin(theta1) / sin(theta2)", abs(sin1) / abs(sin2)),
-            _fact("first speed over second speed", speed1 / speed2),
-        ],
-    }  # fmt: skip
 
 
 def _road(road):
@@ -215,10 +178,6 @@ def report_lines(scene, name):
         lines.append(f"    {element['kind']} {element['name']}: {element['medium']} "
                      f"({element['provenance']}), n = {element['index']:.7g} at 589.3 nm")  # fmt: skip
         lines.extend(f"      {_fact_text(f)}" for f in element["facts"])
-    for found in row["fermat"]:
-        lines.append(f"    path of least time {found['name']}: crosses at "
-                     f"({found['crossing'][0]:.6g}, {found['crossing'][1]:.6g}) m")  # fmt: skip
-        lines.extend(f"      {_fact_text(f)}" for f in found["facts"])
     if row["road"]:
         road = row["road"]
         lines.append(f"    road {road['name']}: {road['celsius'][0]:g} °C at the road, "

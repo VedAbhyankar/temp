@@ -29,11 +29,9 @@ def acceleration(mass, source, at, constant=G):
 
 
 def force(m1, x1, m2, x2):
-    """The force on body 1 from body 2, in N, toward body 2 (A5.3).
+    """The force on body 1 from body 2: G m1 m2 / r^2, toward body 2 (A5.3).
 
-        F = m1 a,   |F| = G m1 m2 / r^2
-
-    Body 2 feels the reaction, equal and opposite, toward body 1 (A2.18).
+    Body 2 feels its reaction, toward body 1 (A2.18).
     """
     return acceleration(m2, x2, x1) * checked_mass(m1)
 
@@ -48,23 +46,13 @@ def potential_energy(m1, x1, m2, x2):
 
 
 def circular_speed(mass, radius):
-    """The speed of a circular orbit of `radius` about `mass`, in m/s.
-
-        v = sqrt(G M / r)
-
-    Gravity's pull G M / r^2 is the centripetal acceleration v^2 / r that keeps a circle.
-    """
+    """The speed of a circular orbit of `radius` about `mass`: sqrt(G M / r)."""
     require(radius, METRE, "a radius")
     return potential.sqrt(G * checked_mass(mass) / radius)
 
 
 def period(mass, radius):
-    """The time of one turn of a circular orbit of `radius` about `mass`, in s.
-
-        T = 2 pi r / v = 2 pi sqrt(r^3 / (G M))
-
-    Kepler's third law for a circle: T^2 grows as r^3.
-    """
+    """Kepler's third law for a circle of `radius`: T = 2 pi sqrt(r^3 / G M)."""
     require(radius, METRE, "a radius")
     return 2.0 * PI * potential.sqrt(radius * radius * radius / (G * checked_mass(mass)))
 

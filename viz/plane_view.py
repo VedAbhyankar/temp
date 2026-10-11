@@ -26,13 +26,6 @@ Wheel to zoom, drag empty ground to pan, double-click to fit. A body, its
 arrows' rings and a right click are handled as the space view says: drag a
 body to move it, a ring to set its velocity, acceleration or a named force.
 
-With a frame chosen in the Frame tab (A2.20, A6.13), the plane is drawn from it, as
-readings.drawn_in_frame reads the scene there: every body's place, arrows and path in the
-frame's coordinates, the frame's own forces dotted, and no ground, watched place, field or
-contact, which are the scene's. A drag there is typed on the drawing and read back into
-the scene (simulation.frames.in_scene); the frame's rider stays at its origin, so a drag of it
-only selects it.
-
 A static body (Tier 7), a floor or a wall, is its shape at its true size, filled
 with its colour (a grey unless chosen) and hatched. With Show > Contacts, each contact's points, normals and pushes
 are drawn over the bodies (viz.contact_overlay).
@@ -294,21 +287,16 @@ class PlaneView(SpaceView):
         """The axes' names, and the selected body's position, velocity and speed;
         for a body with a mass, its mass, the net force on it and the
         acceleration it gives."""
-        title = (
-            "x (m) along, y (m) up: one scale on both axes"
-            if self.has_ground
-            else "seen from above, x (m) and y (m): one scale on both axes"
+        self._backed_text(
+            painter,
+            QRectF(4, 4, 520, 16),
+            (
+                "x (m) along, y (m) up: one scale on both axes"
+                if self.has_ground
+                else "seen from above, x (m) and y (m): one scale on both axes"
+            ),
+            ink,
         )
-        prime = ""
-        if self.drawn_in is not None:  # A2.20, A6.13: the frame the scene is drawn from
-            prime = "'"
-            turning = ", turning with it" if self.drawn_in["turning"] else ""
-            counted = "counted" if self.drawn_in["counted"] else "not counted"
-            title = (
-                f"from the frame riding {self.drawn_in['rider']}{turning}: x' and y' (m), one "
-                f"scale on both axes; its forces {counted}, dotted"
-            )
-        self._backed_text(painter, QRectF(4, 4, 640, 16), title, ink)
         body = self._selected_body()
         if body is None or not self.show_values:
             return
@@ -316,8 +304,8 @@ class PlaneView(SpaceView):
         self._backed_text(
             painter,
             QRectF(4, 20, 640, 16),
-            f"{body['name']}: x{prime} = {number(x[0], 6)} m, y{prime} = {number(x[1], 6)} m;  "
-            f"v_x{prime} = {number(v[0], 5)} m/s, v_y{prime} = {number(v[1], 5)} m/s, "
+            f"{body['name']}: x = {number(x[0], 6)} m, y = {number(x[1], 6)} m;  "
+            f"v_x = {number(v[0], 5)} m/s, v_y = {number(v[1], 5)} m/s, "
             f"speed {number(body['v']['magnitude']['value'], 5)} m/s",
             ink,
         )

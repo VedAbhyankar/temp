@@ -4,9 +4,6 @@
     python tools/run_preset.py KEY --at 0.5 1 2        also print at these times (s)
     python tools/run_preset.py KEY --every 100         also print every 100 steps
     python tools/run_preset.py KEY --contacts          also print every contact as it is logged
-    python tools/run_preset.py KEY --frame "Pole's front"  named events also in that body's frame
-    python tools/run_preset.py KEY --signals 31557600  flashes each 31557600 s of a sender's clock
-    python tools/run_preset.py KEY --simultaneous 1 2  what each body reads of a resting one's clock
     python tools/run_preset.py --list                  every preset's key, tier and title
     python tools/run_preset.py KEY --pypy              the same run under PyPy (env PYPY=path names it)
 
@@ -33,7 +30,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from engine.tier0_kinematics_scalar.quantity import SECOND, decimal  # noqa: E402
 from simulation import gas_readings, presets, readings, system_readings  # noqa: E402
 from viz.formatting import figure_text  # noqa: E402
 
@@ -133,12 +129,6 @@ def report(scene, label):
             print(f"  driven charges, {fields['formulation']} field:")
             for name, force in account["forces"].items():
                 print(f"    force on {name}: {mN(force)} mN")
-            for row in readings.retarded_distances(scene) or []:
-                print(
-                    f"    news on {row['at']} left {row['source']} at t_r = "
-                    f"{row['t_r_s'].value:.6g} ± {row['t_r_s'].radius:.2g} s, R = "
-                    f"{row['R_m'].value:.10g} ± {row['R_m'].radius:.2g} m from there"
-                )
             print(
                 f"    the forces' sum: {mN(account['sum'])} mN; the drivers': {mN(account['drivers'])} mN"
             )
@@ -159,71 +149,6 @@ def report(scene, label):
         print(line)
     frame_report(snapshot["frame"])
     lagrangian_report(scene)
-
-
-def events_report(scene, frame_body=None):
-    """The scene's named events in the lab and, when a body is named, in the frame moving at
-    its starting velocity; each pair's order and its interval's kind (A13.21, A13.22)."""
-    if not scene.relativistic or not scene.events():
-        return
-    frames = [("the lab", None)]
-    if frame_body is not None:
-        body = next(o for o in scene.objects() if o.name == frame_body)
-        frames.append((f"{frame_body}'s frame", body.start[1]))
-    for label, frame in frames:
-        for name, (t, place) in scene.events(frame).items():
-            print(
-                f"  event {name!r} in {label}: t = {figure_text(readings.figure(t), 8)}, x = "
-                f"{figure_text(readings.figure(place), 8)}"
-            )
-    names = list(scene.events())
-    for i, first in enumerate(names):
-        for second in names[i + 1 :]:
-            order, kind = scene.order(first, second)
-            print(f"  order of {first!r} and {second!r}: {order} ({kind})")
-
-
-def signals_report(scene, every):
-    """Flashes each body sends every `every` seconds of its own clock to each other body, and
-    when each arrived, by the scene's clock and the receiver's (readings.signals)."""
-    period = decimal(repr(every), SECOND)
-    for sender in scene.objects():
-        for receiver in scene.objects():
-            if sender is receiver:
-                continue
-            for row in readings.signals(scene, sender.id, receiver.id, period):
-                got = row["received"]
-                heard = (
-                    "still on its way"
-                    if got is None
-                    else f"received at t = {figure_text(readings.figure(got), 8)}, the "
-                    f"receiver's clock {figure_text(readings.figure(row['receiver_clock']), 8)}"
-                )
-                print(
-                    f"  signal {sender.name} to {receiver.name}, sent at its clock "
-                    f"{figure_text(readings.figure(row['sent']), 8)} (t = "
-                    f"{figure_text(readings.figure(row['at']), 8)}): {heard}"
-                )
-
-
-def simultaneous_report(scene, moments):
-    """What each body reads of a resting body's clock along its own line of simultaneity at
-    each moment (readings.simultaneous_reading)."""
-    for moment in moments:
-        t = decimal(repr(moment), SECOND)
-        for observer in scene.objects():
-            for other in scene.objects():
-                if observer is other:
-                    continue
-                try:
-                    seen = readings.simultaneous_reading(scene, observer.id, other.id, t)
-                except ValueError as refused:
-                    print(f"  at t = {moment} s {observer.name} reads {other.name}: {refused}")
-                    continue
-                print(
-                    f"  at t = {moment} s {observer.name} reads {other.name}'s clock as "
-                    f"{figure_text(readings.figure(seen), 8)}"
-                )
 
 
 def lagrangian_report(scene):
@@ -262,16 +187,6 @@ def lagrangian_report(scene):
             f"{row['start']:.12g} -> {row['now']:.12g} (Richardson's estimate "
             f"{row['estimate']:.2g}), kept {row['kept']}"
         )
-    for name in scene.lagrangian_component().sections:
-        cut = readings.section(scene, name)
-        points = cut["points"]
-        print(f"  section {name} of {cut['system']} ({cut['coordinate']} = {cut['value']:g}): "
-              f"{len(points)} points")  # fmt: skip
-        for point in points[:3] + points[-2:]:
-            coords = ", ".join(f"{q:.6g}" for q in point["q"])
-            momenta = ", ".join(f"{p:.6g}" for p in point["p"])
-            print(f"    t = {point['t']:.6f} s ± {point['window']:.1g}: q ({coords}), "
-                  f"p ({momenta}), H {point['energy']:.9g}")  # fmt: skip
 
 
 def frame_report(frame):
@@ -311,17 +226,6 @@ def relativity_report(scene):
         )
     if found["system"] and found["system"]["rest_mass"] is not None:
         print(f"  system rest mass {figure_text(readings.figure(found['system']['rest_mass']))}")
-    for row in found["light_clocks"]:
-        if row["refused"]:
-            print(f"  light clock {row['name']}: refused, {row['refused']}")
-            continue
-        speed = readings.figure(row["flash_velocity"].magnitude())
-        print(
-            f"  light clock {row['name']}: L {figure_text(readings.figure(row['length']))}, gamma "
-            f"{figure_text(readings.figure(row['gamma']))}, tick "
-            f"{figure_text(readings.figure(row['tick']), 8)}, round trips {row['ticks']}, flash "
-            f"at {figure_text(readings.figure(row['flash']))} moving at {figure_text(speed, 8)}"
-        )
     for row in readings.newtonian_domain(scene):
         if row["flagged"] is not None:
             moment, u = row["flagged"]
@@ -385,9 +289,6 @@ def main(argv=None):
     parser.add_argument("--every", type=int, default=0, help="report every N steps")
     parser.add_argument("--contacts", action="store_true", help="print each contact")
     parser.add_argument("--list", action="store_true", help="list every preset")
-    parser.add_argument("--frame", help="a body whose frame the named events are also read in")
-    parser.add_argument("--signals", type=float, help="seconds of a sender's clock per signal")
-    parser.add_argument("--simultaneous", nargs="*", type=float, default=[], help="moments, s")
     parser.add_argument("--pypy", action="store_true", help="run under PyPy (env PYPY=path)")
     arguments = parser.parse_args(argv)
     if (arguments.pypy or os.environ.get("PYPY")) and sys.implementation.name != "pypy":
@@ -417,19 +318,7 @@ def main(argv=None):
         if arguments.every and steps % arguments.every == 0:
             report(scene, f"step {steps}")
     report(scene, f"end, after {steps} steps; stopped {readings.stop_label(scene)}")
-    events_report(scene, arguments.frame)
-    if arguments.signals:
-        signals_report(scene, arguments.signals)
-    simultaneous_report(scene, arguments.simultaneous)
     for row in readings.evidence(scene, presets.find_preset(arguments.key)):
-        if row["basis"] == "upper limit":  # A0.40: a bound has no standard uncertainty, so no sigma
-            stated = row["confidence"] or "no confidence stated"
-            print(
-                f"  evidence: {row['theory']}: {row['prediction']['value']:.6g} against "
-                f"{row['label']}: upper limit {row['measured']['value']:.6g} ({stated}): "
-                f"{row['separation']:.4g} of the limit, {row['verdict']}"
-            )
-            continue
         sigma = "none" if row["sigma"] is None else f"{row['sigma']['value']:.3g}"
         apart = "" if row["separation"] is None else f"{row['separation']:.2f} sigma, "
         print(

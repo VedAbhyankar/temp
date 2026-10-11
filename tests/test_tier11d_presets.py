@@ -10,7 +10,6 @@ import pytest
 from engine.tier0_kinematics_scalar import quantity
 from simulation import presets, readings, system_readings
 from simulation.presets.tier11d import TIER11D_PRESETS
-from simulation.presets.tier11d_bench import TIER11D_BENCH_PRESETS
 from simulation.scene import Scene
 
 SECTIONS = ("**The question.**", "**The calculator's answer.**", "**In the scene.**",
@@ -24,7 +23,7 @@ def run(preset):
     return scene
 
 
-@pytest.mark.parametrize("preset", TIER11D_PRESETS + TIER11D_BENCH_PRESETS, ids=lambda p: p.key)
+@pytest.mark.parametrize("preset", TIER11D_PRESETS, ids=lambda p: p.key)
 def test_each_preset_runs_to_its_stop_and_its_explainer_builds_the_same_tables(preset):
     tree = ast.parse(inspect.getsource(preset.build).lstrip())
     for node in ast.walk(tree):

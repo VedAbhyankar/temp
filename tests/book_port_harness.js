@@ -1,6 +1,6 @@
 /*
  * Runs the book's ports of later tiers' arithmetic (docs/book/port/tier1.js,
- * tier7.js, tier11a.js, tier11c.js and tier12.js, on docs/guide/quantity.js) on cases read as JSON from standard input,
+ * tier7.js and tier11a.js, on docs/guide/quantity.js) on cases read as JSON from standard input,
  * and writes each result as JSON, every float as Python's float.hex() would write it.
  * tests/test_book.py makes the cases, works out the engine's own answers in Python,
  * runs this under Deno and compares the two bit for bit:
@@ -11,15 +11,11 @@ import "../docs/guide/quantity.js";
 import "../docs/book/port/tier1.js";
 import "../docs/book/port/tier7.js";
 import "../docs/book/port/tier11a.js";
-import "../docs/book/port/tier11c.js";
-import "../docs/book/port/tier12.js";
 
 const Q = globalThis.PhysicsQuantity;
 const V = globalThis.PhysicsTier1;
 const C = globalThis.PhysicsTier7;
 const M = globalThis.PhysicsTier11a;
-const T = globalThis.PhysicsTier12;
-const F = globalThis.PhysicsTier11c;
 const hex = Q.floatHex;
 
 const dimension = ([length, time, mass = 0]) => new Q.Dimension(length, time, mass);
@@ -60,69 +56,8 @@ function contact(c) {
   return out;
 }
 
-/** A charge's path from its JSON: at rest, uniform, stopping or starting (port/tier11c.js). */
-function path(p) {
-  if (p.kind === "rest") return F.Rest(p.place);
-  if (p.kind === "uniform") return F.Uniform(p.place, p.v, p.t0);
-  if (p.kind === "stopping") return F.Stopping(p.place, p.v, p.duration);
-  return F.Starting(p.place, p.v, p.duration);
-}
-
 function run(c) {
   switch (c.kind) {
-    case "log_whole":
-      return figure(T.logOfWhole(BigInt(c.n)));
-    case "multiplicity":
-      return String(T.einsteinMultiplicity(c.oscillators, c.quanta));
-    case "pair_table":
-      return T.pairTable(c.first, c.second, c.quanta).map(([q, w]) => [q, String(w)]);
-    case "hops": {
-      const pair = new T.EinsteinPair(c.first, c.second, c.qa, c.qb);
-      const draws = c.uniforms.slice();
-      const uniform = () => draws.shift();
-      const states = [];
-      for (let k = 0; k < c.n; k += 1) {
-        pair.hop(uniform);
-        states.push(pair.quantaFirst);
-      }
-      return [states, pair.levels, String(pair.multiplicity())];
-    }
-    case "urns": {
-      const urns = new T.Urns(c.count, c.in_first);
-      const draws = c.uniforms.slice();
-      const states = [];
-      for (let k = 0; k < c.n; k += 1) {
-        urns.tick(() => draws.shift());
-        states.push(urns.inFirst);
-      }
-      return [states, String(urns.multiplicity())];
-    }
-    case "kac": {
-      const ring = new T.KacRing(c.colours, c.marked);
-      const out = [];
-      for (let k = 0; k < c.n; k += 1) {
-        if (c.reverse_at === k) ring.reverse();
-        ring.tick();
-        out.push(hex(ring.difference()));
-      }
-      return [out, ring.colours, ring.ticks];
-    }
-    case "brownian": {
-      const drag = T.dragCoefficient(c.eta, c.a);
-      const d = T.diffusionConstant(c.T, drag, c.k);
-      return [hex(drag), hex(d), hex(T.meanSquare(c.axes, d, c.t)),
-        hex(T.avogadro(c.R, c.T, c.eta, c.a, c.t, c.x2))];
-    }
-    case "lienard_wiechert": {
-      const [E, B, tr] = F.lienardWiechert(c.q, path(c.path), c.x, c.t);
-      return [E.map(figure), B.map(figure), figure(tr)];
-    }
-    case "heaviside":
-      return F.heavisideField(c.q, c.present, c.v, c.x).map(figure);
-    case "coulomb":
-      return F.coulombField(c.q, c.present, c.x).map(figure);
-    case "fsum":
-      return hex(F.fsum(c.values));
     case "vector": {
       const a = vector(c.a);
       const b = c.b && vector(c.b);

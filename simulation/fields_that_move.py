@@ -13,7 +13,6 @@ import logging
 import math
 
 from engine.tier0_kinematics_scalar.quantity import METRE, Quantity, require
-from engine.tier10_analytical import numbers
 from engine.tier11c_fields_that_move import dispersion, retarded
 from engine.tier11c_fields_that_move.field_momentum import (
     EnergyAccount,
@@ -272,25 +271,6 @@ class FieldSpace:
             found[name] = retarded.force(charge, *field, v)  # A11.53
         return found
 
-    def retarded_distances(self, t):
-        """[(source, at, t_r, R)] for each ordered pair of driven charges in the retarded
-        formulation, None in the instantaneous one: the time t_r (s) the news now reaching the
-        charge `at` left `source`, and the distance R (m) from the source's place then, each a
-        quantity with its proven range (A11.43). R = c (t - t_r) is the distance the far field
-        falls with, as 1 / R."""
-        if self.formulation != "retarded":
-            return None
-        rows = []
-        for source, (_, path) in sorted(self.charges.items()):
-            for at, (_, other) in sorted(self.charges.items()):
-                if at == source:
-                    continue  # A11.46: a charge's own field does not act on it
-                x = other.position(t)
-                tr = retarded.retarded_time(path, x, t, c=self.speed)
-                d = tuple(Quantity(float(a)) - b for a, b in zip(x, path.position(tr)))
-                rows.append((source, at, tr, numbers.sqrt(sum(p * p for p in d))))
-        return rows
-
     def momentum_account(self, t):
         """The third law's failure and the field that pays for it, at t (A11.45).
 
@@ -366,66 +346,6 @@ class FieldSpace:
                     row["phase_error"] = (error.value, error.radius)
                 break
         return row
-
-    def layers(self, name, arrows=16):
-        """What the sandbox draws of a grid of two axes: for E and for c B (both in V/m), the
-        component across the plane as a map of values at their own nodes, and the components
-        in the plane as arrows on a lattice of at most `arrows` places along an axis, read by
-        the grid's own weights (A11.47). None for a grid of one or three axes."""
-        grid = self.grids[name]
-        if grid.axes != 2:
-            return None
-        held = grid.held()
-        nx, ny = grid.counts[0], grid.counts[1]
-        found = {}
-        for field, axes in zip(("E", "B"), held):
-            values = grid.E if field == "E" else grid.cB
-            layer = {"map": None, "arrows": None, "largest_in_plane": 0.0}
-            if 2 in axes:
-                x0, y0 = grid.place(field, 2, (0, 0, 0))
-                rows = [[values[2][grid.flat((i, j, 0))] for i in range(nx)] for j in range(ny)]
-                layer["map"] = {
-                    "component": "z", "values": rows, "origin": (x0, y0), "cell_m": grid.cell,
-                    "largest": max((abs(v) for row in rows for v in row), default=0.0),
-                }  # fmt: skip
-            if 0 in axes or 1 in axes:
-                every = max(1, math.ceil(max(grid.cells) / arrows))
-                vectors = []
-                for j in range(0, grid.cells[1], every):
-                    for i in range(0, grid.cells[0], every):
-                        at = (
-                            grid.origin[0] + (i + 0.5) * grid.cell,
-                            grid.origin[1] + (j + 0.5) * grid.cell,
-                            0.0,
-                        )
-                        vx = grid.at(field, 0, at) if 0 in axes else 0.0
-                        vy = grid.at(field, 1, at) if 1 in axes else 0.0
-                        vectors.append((at[0], at[1], vx, vy))
-                layer["arrows"] = vectors
-                layer["largest_in_plane"] = max(
-                    (math.hypot(v[2], v[3]) for v in vectors), default=0.0
-                )
-            found[field] = layer
-        shares = [math.fsum(x * x for component in (grid.E if f == "E" else grid.cB) for x in component)
-                  for f in ("E", "B")]  # fmt: skip
-        total = shares[0] + shares[1]
-        return {
-            "name": name,
-            "time_s": grid.time,
-            "steps": grid.steps,
-            "speed_m_per_s": grid.speed,
-            "courant": grid.courant,
-            "cell_m": grid.cell,
-            "polarization": grid.polarization,
-            "boundary": grid.boundary,
-            "origin": grid.origin,
-            "extent": tuple((o, o + n * grid.cell) for o, n in zip(grid.origin, grid.cells)),
-            "largest_V_per_m": grid.largest(),
-            "energy_shares": (shares[0] / total, shares[1] / total) if total > 0.0 else (0.0, 0.0),
-            "what_ifs": self.what_ifs(),
-            "E": found["E"],
-            "B": found["B"],
-        }
 
 
 def _zero3():

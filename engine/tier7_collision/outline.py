@@ -19,11 +19,9 @@ class Round:
     kind = "disc"
 
     def __init__(self, centre, radius):
-        """A disc of this centre and radius."""
         self.centre, self.radius = centre, radius
 
     def __repr__(self):
-        """The centre and the radius."""
         return f"Round(centre={self.centre}, radius={self.radius})"
 
 
@@ -35,7 +33,6 @@ class Polygon:
     kind = "polygon"
 
     def __init__(self, centre, corners, normals):
-        """A polygon of these corners, counterclockwise, and the outward normal of each face."""
         self.centre, self.corners, self.normals = centre, list(corners), list(normals)
 
     def face(self, i):
@@ -44,7 +41,6 @@ class Polygon:
         return self.corners[i % k], self.corners[(i + 1) % k], self.normals[i % k]
 
     def __repr__(self):
-        """The corners."""
         return f"Polygon(corners={self.corners})"
 
 
@@ -65,7 +61,7 @@ def outline(shape, x, theta):
             f"{shape!r} has no inside for another shape to enter: contact needs a disc or a box "
             "with a height (A7.1)"
         )
-    angle = reduced(theta)  # the angle less its whole turns, so the series in it stay short
+    angle = reduced(theta)
     along = Vector2(angles.cos(angle), angles.sin(angle))  # the body's own x, a unit vector
     up = perpendicular(along)  # its own y
     right, top = shape.width * 0.5 * along, shape.height * 0.5 * up
@@ -79,7 +75,7 @@ def of(body):
 
 
 def least(values):
-    """The least of several quantities: from the least lower end to the least upper end."""
+    """A quantity holding the least of several."""
     values = list(values)
     dimension = values[0].dimension
     low, high = min(v.lower for v in values), min(v.upper for v in values)
@@ -87,7 +83,7 @@ def least(values):
 
 
 def greatest(values):
-    """The greatest of several quantities: from the greatest lower end to the greatest upper."""
+    """A quantity holding the greatest of several."""
     values = list(values)
     dimension = values[0].dimension
     low, high = max(v.lower for v in values), max(v.upper for v in values)

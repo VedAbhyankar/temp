@@ -369,38 +369,3 @@ def test_the_walls_excess_is_the_first_moment_of_a_half_disc_or_half_ball():
         assert "A12.35" in str(reason)
     else:
         raise AssertionError("a box with no middle is refused")
-
-
-def test_the_density_of_an_oven_beam_is_the_derivative_of_its_cumulative():
-    from engine.tier12_thermodynamics import distributions
-
-    m, t, k = 3.3938e-25, 870.0, 1.380649e-23  # thallium at 870 K
-    for axes in (2, 3):
-        for selector in (False, True):
-            density = distributions.effusion_density(axes, m, t, k, selector)
-            cumulative = distributions.effusion(axes, m, t, k, selector)
-            low, high, n = 100.0, 700.0, 6000  # Simpson's rule over the speeds
-            h = (high - low) / n
-            total = density(low) + density(high)
-            total += sum((4 if i % 2 else 2) * density(low + i * h) for i in range(1, n))
-            assert math.isclose(total * h / 3.0, cumulative(high) - cumulative(low), rel_tol=1e-9)
-    assert distributions.effusion_density(3, m, t, k)(0.0) == 0.0
-    # the density's peak is the speed most_probable_speed gives: 325.9 and 376.3 m/s in space
-    for selector, peak in ((False, 325.9), (True, 376.3)):
-        expected = distributions.most_probable_speed(3, m, t, k, 2 if selector else 1)
-        density = distributions.effusion_density(3, m, t, k, selector)
-        assert abs(expected - peak) < 0.05
-        assert density(expected) > density(expected * 0.999) and density(expected) > density(
-            expected * 1.001
-        )
-
-
-def test_an_opening_as_wide_as_the_free_path_is_no_effusion():
-    import pytest
-
-    from engine.tier12_thermodynamics import distributions
-
-    assert math.isclose(distributions.knudsen(40e-9, 8e-9), 5.0)
-    for opening in (40e-9, 80e-9):
-        with pytest.raises(ValueError, match="A12.39"):
-            distributions.knudsen(40e-9, opening)

@@ -8,7 +8,7 @@ The argument is in logical order: torque, the moment of inertia, angular momentu
 
 ## The torque of a force applied off the centre {#sec:torque}
 
-A body with extent can be pushed at a point away from its centre of mass, and such a push does two things. It moves the centre of mass as any force does, at the acceleration F/m of {{ref:ch:4}}. And it turns the body. A door pushed at its handle swings; the same push at the hinge does nothing to its turning. The measure of the turning effect is the {{define:torque}}, the cross product of the point's offset r from the centre with the force:
+A body with extent can be pushed at a point away from its centre of mass, and such a push does two things. It moves the centre of mass as any force does, at the acceleration F/m of {{ref:ch:4}}. And it turns the body. A door pushed at its handle swings; the same push at the hinge does nothing to its turning. The measure of the turning effect is the *torque*,{{define:torque}} the cross product of the point's offset r from the centre with the force:
 
 τ = r × F.  {#eq:torque}
 
@@ -23,7 +23,7 @@ with φ the angle from r to F, measured counterclockwise. It is the signed area 
 A force applied off the centre turns the body by its torque, the force times the distance from the centre to its line. A board is pushed at r = (0.6, 0.2) m from its centre of mass by F = (4, 8) N. The engine's cross product gives τ = 0.6 × 8 − 0.2 × 4 = 4 N m, counterclockwise; the same number is |F| = 8.944 N times the lever arm, 0.4472 m (green), the perpendicular from the centre to the force's line (dashed).
 :::
 
-The lever is the oldest statement of the law. Archimedes{{index:Archimedes}} proved, in the first book of *On the Equilibrium of Planes*, that two weights balance at distances from the fulcrum inversely proportional to the weights,[@archimedes-planes, bk. 1, props. 6–7] {{chronology:archimedes-lever}} which in the language of equation {{num:eq:torque}} says that the two torques about the fulcrum are equal and opposite. A balance in equilibrium is a body on which the net torque is zero. The modern statement adds what Archimedes did not need: when the torques fail to balance, the body turns, and the rate at which its turning changes is set by the net torque.
+The lever is the oldest statement of the law. Archimedes{{index:Archimedes}} proved, in the first book of *On the Equilibrium of Planes*, that two weights balance at distances from the fulcrum inversely proportional to the weights,[@archimedes-planes, bk. 1, props. 6–7] {{chronology:archimedes-lever}} which in the language of equation {{ref:eq:torque}} says that the two torques about the fulcrum are equal and opposite. A balance in equilibrium is a body on which the net torque is zero. The modern statement adds what Archimedes did not need: when the torques fail to balance, the body turns, and the rate at which its turning changes is set by the net torque.
 
 A torque has the units of a force times a length, the newton metre, which is also the unit of energy: 1 N m = 1 J = 1 kg m²/s². The units algebra cannot tell the two apart. They differ in the product that makes them, a cross product for a torque and a dot product for a work, and the engine writes a torque in N m (A6.1). An angle, in radians, is a ratio of two lengths and carries no unit, so an angular velocity is measured in rad/s, written 1/s by the units algebra, and an angular acceleration in rad/s².
 
@@ -31,11 +31,11 @@ The cross product entered the engine here and nowhere earlier, as a logged re-op
 
 ## The moment of inertia {#sec:inertia}
 
-A body resists a change of its turning as it resists a change of its motion, and the measure of the resistance depends on where its mass lies. Take a body as many small masses m_i, each at the distance ρ_i from an axis through the centre of mass, and turn it about that axis at the {{define:angular velocity}} ω, the rate of change of its angle, dθ/dt. Each mass moves on a circle at the speed ρ_i ω, at right angles to its offset, and a torque that changes ω by dω changes each speed by ρ_i dω. Newton's second law for each mass, with the forces between the masses holding the shape, and the torques of those inner forces cancelling in pairs (a point {{ref:sec:momentum}} returns to), gives
+A body resists a change of its turning as it resists a change of its motion, and the measure of the resistance depends on where its mass lies. Take a body as many small masses m_i, each at the distance ρ_i from an axis through the centre of mass, and turn it about that axis at the *angular velocity*{{define:angular velocity}} ω, the rate of change of its angle, dθ/dt. Each mass moves on a circle at the speed ρ_i ω, at right angles to its offset, and a torque that changes ω by dω changes each speed by ρ_i dω. Newton's second law for each mass, with the forces between the masses holding the shape, and the torques of those inner forces cancelling in pairs (a point {{ref:sec:momentum}} returns to), gives
 
 τ = Σ m_i ρ_i² dω/dt = I α,  I = Σ m_i ρ_i²,  {#eq:inertia}
 
-where α = dω/dt is the angular acceleration and I the {{define:moment of inertia}} about the axis (A6.2, A6.4). Equation {{num:eq:inertia}} is the rotational twin of F = m a. Its mass is weighted by the square of the distance from the axis, so the same mass far out resists turning far more than near the centre.
+where α = dω/dt is the angular acceleration and I the *moment of inertia*{{define:moment of inertia}} about the axis (A6.2, A6.4). Equation {{ref:eq:inertia}} is the rotational twin of F = m a. Its mass is weighted by the square of the distance from the axis, so the same mass far out resists turning far more than near the centre.
 
 For mass spread evenly over a shape the sum becomes an integral, and four shapes serve the engine. A thin rod of mass m and length L, its mass m/L per unit length, about its middle:
 
@@ -60,7 +60,7 @@ the *parallel-axis theorem*. We can prove it in one line. Each mass's offset fro
 ::: example rod-release A rod released level from one end
 A uniform rod 1.2 m long, held level by a pin at one end and let go, starts to fall by turning about the pin. The question is its angular acceleration at the instant of release, and how fast its free end then accelerates downward.
 
-The strategy is to take torques about the pin, where the pin's own force has no lever arm. The rod's weight m g acts at its centre, L/2 from the pin, at right angles to the rod: τ = m g L/2. Its moment of inertia about the pin is m L²/3 by equation {{num:eq:parallel-axis}}.
+The strategy is to take torques about the pin, where the pin's own force has no lever arm. The rod's weight m g acts at its centre, L/2 from the pin, at right angles to the rod: τ = m g L/2. Its moment of inertia about the pin is m L²/3 by equation {{ref:eq:parallel-axis}}.
 
 Then α = τ / I = (m g L/2)/(m L²/3) = 3g/(2L), and the mass cancels. With the Earth's pull at its surface, g = 9.820 m/s² as the engine's `set_planet("earth")` gives it, α = 3 × 9.820/(2 × 1.2) = 12.275 rad/s². The free end, L from the pin, accelerates downward at α L = 3g/2 = 14.73 m/s².
 
@@ -85,7 +85,7 @@ The applet's last line is the rotational form of the work-energy theorem of {{re
 
 ## Angular momentum, kept by space the same in every direction {#sec:momentum}
 
-A single mass m at the place r with the velocity v has the {{define:angular momentum}} about the origin
+A single mass m at the place r with the velocity v has the *angular momentum*{{define:angular momentum}} about the origin
 
 ℓ = r × m v,  {#eq:angular-momentum}
 
@@ -100,7 +100,7 @@ The strong form is a statement about space. A force between two bodies that depe
 ::: example taxicab-torque A pair that turns itself in taxicab space
 Two bodies attract by a force derived from a potential of their taxicab distance, U = f(|Δx| + |Δy|). The question is whether the pair's angular momentum is kept.
 
-The strategy is to find the direction of the force and test equation {{num:eq:torque-law}}. Put body j at the origin and body i at Δ = (1, 2) m. The gradient of f(|Δx| + |Δy|) with respect to i's place is f′ × (sign Δx, sign Δy) = f′ (1, 1), so the force on i is −f′ (1, 1), along the diagonal and off the line (1, 2) joining the pair.
+The strategy is to find the direction of the force and test equation {{ref:eq:torque-law}}. Put body j at the origin and body i at Δ = (1, 2) m. The gradient of f(|Δx| + |Δy|) with respect to i's place is f′ × (sign Δx, sign Δy) = f′ (1, 1), so the force on i is −f′ (1, 1), along the diagonal and off the line (1, 2) joining the pair.
 
 The inner torque is (r_i − r_j) × F_{ij} = (1, 2) × (−f′, −f′) = −f′ (1 × 1 − 2 × 1) = f′, which is nonzero for any attracting f. The pair, with no outside torque, spins itself up. In a taxicab universe a skater who pulls in her arms changes her angular momentum, and there is no law of the conservation of angular momentum to explain a spinning planet.
 :::
@@ -111,7 +111,7 @@ L_P = (x − P) × m v + I ω,  {#eq:split}
 
 an orbital part, the centre's angular momentum as a single mass, and a spin part, I ω in a plane (A6.7). In [A wheel keeps its spin](preset:SPINNING_WHEEL) a 2 kg disc of radius 0.5 m, I = 0.25 kg m², turns at 3 rad/s with no torque, and its angular momentum, 0.75 kg m²/s, is the same at every step; in 5 s it turns through 15 rad, with a range of 2 × 10⁻¹³ rad from rounding alone. A torque for a time changes the angular momentum by the torque times the time, the angular impulse: in [A motor spins a wheel](preset:MOTOR_SPINS_A_WHEEL) 5 N m for 2 s gives a wheel of 0.5 kg m² the angular momentum 10 kg m²/s and the spin 20 rad/s, and in [A braked flywheel](preset:BRAKED_FLYWHEEL) a 20 kg flywheel of radius 0.3 m, I = 0.9 kg m², turning at 50 rad/s, is stopped by 9 N m in I ω / τ = 45/9 = 5 s.
 
-Equation {{num:eq:split}} answers Tier 5's question about the asteroid of two lumps passing a planet. A fixed planet pulls each lump toward its centre, so every force on the body has zero torque about that centre, and the body's angular momentum about it, orbit and spin together, is kept: the spin the planet gives the body comes out of its orbit. The engine runs a dumbbell of 2 × 10⁹ kg, two lumps 100 m apart, at 45° to the line to a planet 10 000 km away; after 600 s its spin is surely below zero, turned toward the line, and its angular momentum about the planet agrees with its start.
+Equation {{ref:eq:split}} answers Tier 5's question about the asteroid of two lumps passing a planet. A fixed planet pulls each lump toward its centre, so every force on the body has zero torque about that centre, and the body's angular momentum about it, orbit and spin together, is kept: the spin the planet gives the body comes out of its orbit. The engine runs a dumbbell of 2 × 10⁹ kg, two lumps 100 m apart, at 45° to the line to a planet 10 000 km away; after 600 s its spin is surely below zero, turned toward the line, and its angular momentum about the planet agrees with its start.
 
 ## Turning in steps, and the calculator that checks them {#sec:stepping}
 
@@ -119,7 +119,7 @@ Under a constant torque the turning has a closed form, and it is Galileo's{{inde
 
 ω(t) = ω₀ + α t,  θ(t) = θ₀ + ω₀ t + ½ α t².  {#eq:spin-closed}
 
-The engine's calculator for turning, `Spin`, evaluates equation {{num:eq:spin-closed}} with its ranges, begun again at every change of torque and every edit by hand (A6.11). Each step turns the body as Tier 0 moved it (A6.4): forward Euler by θ ← θ + ω dt, then ω ← ω + α dt, leaving out ½ α dt² of angle in each step, which it declares; velocity Verlet by θ ← θ + ω dt + ½ α dt², exact under a constant torque. After every step the simulated angle and spin must agree with the calculator's, or the step fails. In the motor's run, stepped by forward Euler every 1 ms, the angle after 2 s is 19.99 ± 0.01 rad beside the calculator's 20 rad, the lag ½ α t dt = ½ × 10 × 2 × 0.001 = 0.01 rad of equation {{num:eq:2/euler-lag}} carried over to angles; under velocity Verlet it is 20 rad with a range from rounding alone. The braked flywheel, stepped by Euler{{index:Euler, Leonhard}} at 1 ms, gives 123.773 ± 0.023 rad at 4.5 s against the exact 50 × 4.5 − 5 × 4.5² = 123.75 rad: the range holds the true angle at its edge, as Euler's declared ranges do under a constant acceleration.
+The engine's calculator for turning, `Spin`, evaluates equation {{ref:eq:spin-closed}} with its ranges, begun again at every change of torque and every edit by hand (A6.11). Each step turns the body as Tier 0 moved it (A6.4): forward Euler by θ ← θ + ω dt, then ω ← ω + α dt, leaving out ½ α dt² of angle in each step, which it declares; velocity Verlet by θ ← θ + ω dt + ½ α dt², exact under a constant torque. After every step the simulated angle and spin must agree with the calculator's, or the step fails. In the motor's run, stepped by forward Euler every 1 ms, the angle after 2 s is 19.99 ± 0.01 rad beside the calculator's 20 rad, the lag ½ α t dt = ½ × 10 × 2 × 0.001 = 0.01 rad of equation {{ref:eq:2/euler-lag}} carried over to angles; under velocity Verlet it is 20 rad with a range from rounding alone. The braked flywheel, stepped by Euler{{index:Euler, Leonhard}} at 1 ms, gives 123.773 ± 0.023 rad at 4.5 s against the exact 50 × 4.5 − 5 × 4.5² = 123.75 rad: the range holds the true angle at its edge, as Euler's declared ranges do under a constant acceleration.
 
 A body that moves and turns moves its centre under the net force and turns about the centre under the net torque about it, and the two motions run independently whenever the torque does not depend on the place. [A spinning baton thrown up](preset:SPINNING_BATON) shows it: a baton thrown at (2, 9.8) m/s in a uniform field, spinning twice a second, has its centre back at its starting height after 2 s on the parabola of {{ref:ch:3}}, and has turned through 8π = 25.132 rad at a steady rate. A uniform field pulls each part of a body in proportion to its mass, so its pull acts as if at the centre of mass and gives no torque about it. A pull that varies across the body does give a torque, and {{ref:sec:moon}} follows it.
 
@@ -129,17 +129,17 @@ In three dimensions the angular velocity is a vector ω, along the axis of turni
 
 L = Σ m_i ρ_i × (ω × ρ_i) = Σ m_i (|ρ_i|² ω − (ρ_i · ω) ρ_i),  {#eq:L-triple}
 
-by the identity a × (b × c) = b (a · c) − c (a · b). Equation {{num:eq:L-triple}} is linear in ω, so it is a matrix times ω, L = I ω, with the components
+by the identity a × (b × c) = b (a · c) − c (a · b). Equation {{ref:eq:L-triple}} is linear in ω, so it is a matrix times ω, L = I ω, with the components
 
 I_{ab} = Σ m_i (|ρ_i|² δ_{ab} − ρ_{i,a} ρ_{i,b}),  {#eq:tensor}
 
-where a and b run over the three axes and δ_{ab} is 1 when a = b and 0 otherwise. The matrix I is the {{define:inertia tensor}} of the body about its centre of mass. Its diagonal entries are the moments of inertia about the three axes, I_{zz} = Σ m (x² + y²) among them; the entries off the diagonal, −Σ m x y and its kin, are the products of inertia. The rotational kinetic energy is ½ Σ m |ω × ρ|² = ½ ω · I ω.
+where a and b run over the three axes and δ_{ab} is 1 when a = b and 0 otherwise. The matrix I is the *inertia tensor*{{define:inertia tensor}} of the body about its centre of mass. Its diagonal entries are the moments of inertia about the three axes, I_{zz} = Σ m (x² + y²) among them; the entries off the diagonal, −Σ m x y and its kin, are the products of inertia. The rotational kinetic energy is ½ Σ m |ω × ρ|² = ½ ω · I ω.
 
-The tensor is symmetric, I_{ab} = I_{ba}, and a symmetric real matrix has three real eigenvalues with three mutually perpendicular eigenvectors. Along an eigenvector the angular momentum is parallel to the angular velocity: L = I_k ω. These three directions are the body's {{define:principal axis|principal axes}}, and the eigenvalues I₁ ≤ I₂ ≤ I₃ are its principal moments. In the frame of the principal axes the tensor is diagonal, L = (I₁ ω₁, I₂ ω₂, I₃ ω₃), and the energy is ½ (I₁ ω₁² + I₂ ω₂² + I₃ ω₃²). Johann Andreas Segner{{index:Segner, Johann Andreas}} showed in 1755 that every body has at least three axes about which it can turn freely, and Euler{{index:Euler, Leonhard}}, who saw that they pass through the centre of mass, made them the frame of his theory of the rigid body in the *Theoria motus corporum solidorum seu rigidorum* of 1765.[@segner1755specimen; @euler1765theoria, tract. on rigid bodies, chap. 5] {{chronology:segner1755}}{{chronology:euler1765}}
+The tensor is symmetric, I_{ab} = I_{ba}, and a symmetric real matrix has three real eigenvalues with three mutually perpendicular eigenvectors. Along an eigenvector the angular momentum is parallel to the angular velocity: L = I_k ω. These three directions are the body's *principal axes*,{{define:principal axis}} and the eigenvalues I₁ ≤ I₂ ≤ I₃ are its principal moments. In the frame of the principal axes the tensor is diagonal, L = (I₁ ω₁, I₂ ω₂, I₃ ω₃), and the energy is ½ (I₁ ω₁² + I₂ ω₂² + I₃ ω₃²). Johann Andreas Segner{{index:Segner, Johann Andreas}} showed in 1755 that every body has at least three axes about which it can turn freely, and Euler{{index:Euler, Leonhard}}, who saw that they pass through the centre of mass, made them the frame of his theory of the rigid body in the *Theoria motus corporum solidorum seu rigidorum* of 1765.[@segner1755specimen; @euler1765theoria, tract. on rigid bodies, chap. 5] {{chronology:segner1755}}{{chronology:euler1765}}
 
-Off a principal axis, L and ω point in different directions. A thin rod spun about an axis through its centre at 45° to its length has its angular momentum at right angles to the rod, by equation {{num:eq:L-triple}}, since every ρ_i lies along the rod; the angular momentum is tilted 45° from the axis of spin, and turning with the rod it sweeps round that axis. Keeping such an axis fixed needs a torque from the bearings that turns L round with the body, which is why an unbalanced wheel shakes its axle.
+Off a principal axis, L and ω point in different directions. A thin rod spun about an axis through its centre at 45° to its length has its angular momentum at right angles to the rod, by equation {{ref:eq:L-triple}}, since every ρ_i lies along the rod; the angular momentum is tilted 45° from the axis of spin, and turning with the rod it sweeps round that axis. Keeping such an axis fixed needs a torque from the bearings that turns L round with the body, which is why an unbalanced wheel shakes its axle.
 
-The engine's planar body is a case of equation {{num:eq:tensor}}. A flat body in the plane z = 0, turning about the z axis, has every ρ_{i,z} = 0, so I_{xz} = I_{yz} = 0 and the angular momentum (0, 0, I_{zz} ω) lies along the axis of turning: the z axis is a principal axis, and one number, I = I_{zz}, governs the turning. The engine's bodies are such bodies (A6.5). The four shapes of {{ref:sec:inertia}} are their I_{zz}; a disc's I_{zz} = ½ m R² is the sum of its two moments about diameters, ¼ m R² each, which is the perpendicular-axis theorem for a flat body, I_{zz} = I_{xx} + I_{yy}. The planar model is exact for a flat body turning in its plane. It cannot describe Toutatis, whose axis of turning wanders through the body, and the next section shows why.
+The engine's planar body is a case of equation {{ref:eq:tensor}}. A flat body in the plane z = 0, turning about the z axis, has every ρ_{i,z} = 0, so I_{xz} = I_{yz} = 0 and the angular momentum (0, 0, I_{zz} ω) lies along the axis of turning: the z axis is a principal axis, and one number, I = I_{zz}, governs the turning. The engine's bodies are such bodies (A6.5). The four shapes of {{ref:sec:inertia}} are their I_{zz}; a disc's I_{zz} = ½ m R² is the sum of its two moments about diameters, ¼ m R² each, which is the perpendicular-axis theorem for a flat body, I_{zz} = I_{xx} + I_{yy}. The planar model is exact for a flat body turning in its plane. It cannot describe Toutatis, whose axis of turning wanders through the body, and the next section shows why.
 
 ## Euler's equations and the intermediate axis {#sec:euler}
 
@@ -175,14 +175,14 @@ Seen from the body, the tip of L moves on a sphere and on an ellipsoid at once, 
 
 ::: figure poinsot
 {{svg:ch10.poinsot_curves}}
-Seen from the body, the angular momentum of a free rigid body runs along the curves where its sphere of fixed length meets its ellipsoid of fixed energy, and the curves circle the axes of least and greatest moment and pass through the intermediate one. The moments are 1, 2 and 3 kg m², |L| is 1; the blue loops have energies between L²/(2I₂) and L²/(2I₁), the green ones between L²/(2I₃) and L²/(2I₂), and the pink great circles, the separatrix, have exactly L²/(2I₂). A construction from equation {{num:eq:poinsot}}; the engine turns bodies in a plane, and this figure draws no run of it.
+Seen from the body, the angular momentum of a free rigid body runs along the curves where its sphere of fixed length meets its ellipsoid of fixed energy, and the curves circle the axes of least and greatest moment and pass through the intermediate one. The moments are 1, 2 and 3 kg m², |L| is 1; the blue loops have energies between L²/(2I₂) and L²/(2I₁), the green ones between L²/(2I₃) and L²/(2I₂), and the pink great circles, the separatrix, have exactly L²/(2I₂). A construction from equation {{ref:eq:poinsot}}; the engine turns bodies in a plane, and this figure draws no run of it.
 :::
 
 Toutatis lies on one of the blue loops. Its spin about its long axis, the axis of least moment, is far from steady, but its angular momentum circles that axis as seen from the body and stays near it, and the two periods Hudson{{index:Hudson, R. Scott}} and Ostro{{index:Ostro, Steven J.}} measured, 5.41 and 7.35 days, are the period of the angle about the long axis and the period of the long axis about L.[@hudson1995toutatis] A body in such a state is said to be in *non-principal-axis rotation*, and a body of rock left alone keeps it for a long time, because only the slow flexing of its material, as it turns, dissipates the energy that would carry it to a steady spin.
 
 The energy decides the end of such a state. For a given angular momentum, the energy of a steady spin about axis k is L²/(2I_k), least about the axis of greatest moment. A body that loses energy while its angular momentum is kept must therefore finish turning about its axis of greatest moment. The first American satellite showed it. Explorer 1, launched on 31 January 1958, a long cylinder with four flexible wire antennas, was set spinning about its long axis, the axis of least moment. Soon after launch its signals showed that it had gone over into a tumble, end over end. Ronald Bracewell{{index:Bracewell, Ronald N.}} and Owen Garriott{{index:Garriott, Owen K.}} explained the change that year: the flexing antennas dissipated energy, and the body moved to the spin of least energy at its angular momentum, about its greatest axis.[@bracewell1958rotation] {{experiment:explorer1958}}{{chronology:explorer1958}}
 
-The engine at Tier 6 has none of this. Its bodies turn in a plane about a principal axis, and the intermediate axis does not arise (A6.5). The planar engine is enough for the questions of this part of the book, the turning of flat bodies under torques and at contacts. A scene that needs a body turning in space, a top or a tumbling asteroid, will re-open the tier: the orientation then needs three numbers, or a unit quaternion, in place of one angle, and Euler's{{index:Euler, Leonhard}} equations in place of equation {{num:eq:spin-closed}}.
+The engine at Tier 6 has none of this. Its bodies turn in a plane about a principal axis, and the intermediate axis does not arise (A6.5). The planar engine is enough for the questions of this part of the book, the turning of flat bodies under torques and at contacts. A scene that needs a body turning in space, a top or a tumbling asteroid, will re-open the tier: the orientation then needs three numbers, or a unit quaternion, in place of one angle, and Euler's{{index:Euler, Leonhard}} equations in place of equation {{ref:eq:spin-closed}}.
 
 ## The Moon's locked face {#sec:moon}
 
@@ -200,24 +200,24 @@ with I = m s² = m L²/4. The torque is zero when the dumbbell points at the pla
 
 d²φ/dt² = −(3/2) n² sin 2φ.  {#eq:libration}
 
-This is a pendulum in the angle 2φ. For small swings sin 2φ ≈ 2φ and the dumbbell oscillates about the line at the rate √3 n, the period of the orbit divided by √3. The oscillation is a {{define:libration}}.
+This is a pendulum in the angle 2φ. For small swings sin 2φ ≈ 2φ and the dumbbell oscillates about the line at the rate √3 n, the period of the orbit divided by √3. The oscillation is a *libration*.{{define:libration}}
 
 The engine runs it. A dumbbell 10 km long on a circular orbit of 10 000 km about a planet of 6 × 10²⁴ kg, turning at the orbit's rate and tilted 10° from the line to the planet, is stepped by the engine's `Tumbling`, velocity Verlet in place and angle together with its error estimated from a run at half the step (A6.8). {{ref:fig:libration}} draws the run.
 
 ::: figure libration
 {{svg:ch10.libration}}
-A dumbbell in orbit keeps its long axis near the line to the planet and swings about it at √3 times the rate of the orbit. Left: the angle φ between the long axis and the line to the planet, from the engine's Tumbling run every 120 s with its range (blue), beside 10° cos(√3 n t), the small-swing law of equation {{num:eq:libration}} (pink, dashed). The orbit takes 9929 s and the small swing 5732 s; the run returns to its greatest tilt at 5774 s, the pendulum's longer period at an amplitude of 20° in 2φ, 5776 s. The range is 1.19° at 15 000 s. Right: the orbit seen from above, the dumbbell drawn far larger than its size at every seventh step.
+A dumbbell in orbit keeps its long axis near the line to the planet and swings about it at √3 times the rate of the orbit. Left: the angle φ between the long axis and the line to the planet, from the engine's Tumbling run every 120 s with its range (blue), beside 10° cos(√3 n t), the small-swing law of equation {{ref:eq:libration}} (pink, dashed). The orbit takes 9929 s and the small swing 5732 s; the run returns to its greatest tilt at 5774 s, the pendulum's longer period at an amplitude of 20° in 2φ, 5776 s. The range is 1.19° at 15 000 s. Right: the orbit seen from above, the dumbbell drawn far larger than its size at every seventh step.
 :::
 
-The dumbbell is 10 km long, and the choice has a numerical reason. Each lump's own torque about the centre is s F sin φ, with F its pull; the tidal torque, equation {{num:eq:tidal-torque}}, is smaller by the factor 6 s cos φ / r, which is 3 × 10⁻³ for the 10 km body and 3 × 10⁻⁵ for Tier 5's asteroid 100 m long. The engine adds the two lumps' torques with their ranges, and each range, a few parts in 10⁵ of the torque from the ranges the pull carries, is as large as the whole tidal torque of the 100 m body. Its run is correct and its ranges, honest, are as wide as the effect. The 10 km body makes the effect a hundred times larger than its ranges.
+The dumbbell is 10 km long, and the choice has a numerical reason. Each lump's own torque about the centre is s F sin φ, with F its pull; the tidal torque, equation {{ref:eq:tidal-torque}}, is smaller by the factor 6 s cos φ / r, which is 3 × 10⁻³ for the 10 km body and 3 × 10⁻⁵ for Tier 5's asteroid 100 m long. The engine adds the two lumps' torques with their ranges, and each range, a few parts in 10⁵ of the torque from the ranges the pull carries, is as large as the whole tidal torque of the 100 m body. Its run is correct and its ranges, honest, are as wide as the effect. The 10 km body makes the effect a hundred times larger than its ranges.
 
-For the Moon, a body of three unequal moments A < B < C, the same calculation, done for a mass spread through a volume, gives equation {{num:eq:libration}} with the factor γ = (B − A)/C: d²φ/dt² = −(3/2) n² γ sin 2φ. A dumbbell, whose moment about its own long axis is zero, has γ = 1. The Moon is nearly round, and lunar laser ranging, the timing of laser pulses returned by the reflectors left on its surface since 1969, measures its libration and from it γ = (227.7317 ± 0.0042) × 10⁻⁶.[@williams2014grail, 1553] {{experiment:llr-moon-gamma}} The small-swing period of the free libration of a rigid Moon on a circular orbit is then the month divided by √(3γ):
+For the Moon, a body of three unequal moments A < B < C, the same calculation, done for a mass spread through a volume, gives equation {{ref:eq:libration}} with the factor γ = (B − A)/C: d²φ/dt² = −(3/2) n² γ sin 2φ. A dumbbell, whose moment about its own long axis is zero, has γ = 1. The Moon is nearly round, and lunar laser ranging, the timing of laser pulses returned by the reflectors left on its surface since 1969, measures its libration and from it γ = (227.7317 ± 0.0042) × 10⁻⁶.[@williams2014grail, 1553] {{experiment:llr-moon-gamma}} The small-swing period of the free libration of a rigid Moon on a circular orbit is then the month divided by √(3γ):
 
 T_{free} = 27.3217 d / √(3 × 227.7317 × 10⁻⁶) = 1045.29 ± 0.01 d.  {#eq:moon-free}
 
 The free libration has been measured in the same laser data: Rambaux{{index:Rambaux, N.}} and Williams{{index:Williams, James G.}} found its period to be 1056.13 days in the librations of the DE421 ephemeris, which is fitted to those data.[@rambaux2011librations; @williams2008llr, 112] {{experiment:llr-free-libration}} The simple model lies 10.8 days short, more than a thousand σ by the uncertainty γ gives it. That uncertainty is the fit's own and leaves out the moment assumed for the Moon's fluid core, which moved γ by 0.09 × 10⁻⁶ between two parallel solutions of the laser data;[@williams2014grail, 1572] taken as γ's σ, it still puts the gap near 50σ. Either way it is a disagreement by the book's 5σ threshold (statistical, with the σ of γ alone; the paper gives no uncertainty for the measured period, which would widen the margin), and the fault lies in the model. The model leaves out what the derivation set aside: the Moon's orbit is an ellipse of eccentricity 0.055,[@williams-moonfacts] which changes the mean torque by terms of order e² = 0.003, and the Sun's pull disturbs the orbit itself. The model captures the physics of the locked face and misses the measured period by one per cent, and the gap is the size of the effects it leaves out.
 
-Two further facts complete the picture. The Moon's moments are close to those of a uniform ball: the mean moment of inertia of the solid Moon is I/(M R²) = 0.392728 ± 0.000012, against 0.4 for a uniform ball, which says that the Moon's density rises only a little toward its centre.[@williams2014grail, 1556] {{experiment:grail-moment}} And the torque of equation {{num:eq:tidal-torque}} holds a face that is already nearly locked; it cannot bring a fast spinner to rest. A rigid dumbbell spun faster than the swing of equation {{num:eq:libration}} can contain keeps spinning, its energy kept, as a pendulum swung over the top keeps going round. The lock needs a loss of energy, and the Moon's came from the tides the Earth raised in it, which flexed it at every turn and turned the motion into heat until its spin matched its orbit, as Explorer 1's antennas did for its spin. A rigid body in the engine flexes nowhere and dissipates nothing, so it can librate but never lock.
+Two further facts complete the picture. The Moon's moments are close to those of a uniform ball: the mean moment of inertia of the solid Moon is I/(M R²) = 0.392728 ± 0.000012, against 0.4 for a uniform ball, which says that the Moon's density rises only a little toward its centre.[@williams2014grail, 1556] {{experiment:grail-moment}} And the torque of equation {{ref:eq:tidal-torque}} holds a face that is already nearly locked; it cannot bring a fast spinner to rest. A rigid dumbbell spun faster than the swing of equation {{ref:eq:libration}} can contain keeps spinning, its energy kept, as a pendulum swung over the top keeps going round. The lock needs a loss of energy, and the Moon's came from the tides the Earth raised in it, which flexed it at every turn and turned the motion into heat until its spin matched its orbit, as Explorer 1's antennas did for its spin. A rigid body in the engine flexes nowhere and dissipates nothing, so it can librate but never lock.
 
 ## What rotation establishes {#sec:rotation-conclusion}
 
@@ -228,13 +228,13 @@ Every body of this chapter is rigid: its parts keep their distances, and a torqu
 ## Problems
 
 ::: problem lever-arm conceptual
-A wrench is pushed at its end with a force of 50 N, once at right angles to the handle and once at 30° to it. Explain why the second push turns the bolt with half the torque, using both forms of equation {{num:eq:cross-plane}}.
+A wrench is pushed at its end with a force of 50 N, once at right angles to the handle and once at 30° to it. Explain why the second push turns the bolt with half the torque, using both forms of equation {{ref:eq:cross-plane}}.
 ::: shows
 The torque |r| |F| sin φ, with sin 90° = 1 and sin 30° = ½; and the same as the force times the lever arm, the distance from the bolt to the force's line, which halves.
 :::
 
 ::: problem ice-skater conceptual
-A skater turning with no torque pulls in her arms. Explain, from equation {{num:eq:split}} and the energy ½ I ω², why her spin rises and where the extra rotational energy comes from.
+A skater turning with no torque pulls in her arms. Explain, from equation {{ref:eq:split}} and the energy ½ I ω², why her spin rises and where the extra rotational energy comes from.
 ::: shows
 I ω kept while I falls, so ω rises in proportion; ½ I ω² = L²/(2I) rises, the difference being the work her muscles do pulling her arms inward against their tendency to move outward.
 :::
@@ -252,25 +252,25 @@ Derive I = m (w² + h²)/12 for a flat box by integrating over its area, and use
 :::
 
 ::: problem euler-derive derivation
-Derive the second of Euler's equations {{num:eq:euler-equations}} from equation {{num:eq:euler-vector}}, and show from all three that the energy ½ Σ I_k ω_k² and the length of L are kept.
+Derive the second of Euler's equations {{ref:eq:euler-equations}} from equation {{ref:eq:euler-vector}}, and show from all three that the energy ½ Σ I_k ω_k² and the length of L are kept.
 ::: shows
 The y component of ω × L, ω₃ I₁ ω₁ − ω₁ I₃ ω₃; and the time derivatives Σ I_k ω_k dω_k/dt and Σ I_k² ω_k dω_k/dt, each a sum of three terms that cancel in pairs.
 :::
 
 ::: problem tidal-derive derivation
-Repeat the derivation of equation {{num:eq:tidal-torque}} keeping the next order in s/r, and show that the correction to the torque is of relative size (s/r)².
+Repeat the derivation of equation {{ref:eq:tidal-torque}} keeping the next order in s/r, and show that the correction to the torque is of relative size (s/r)².
 ::: shows
 The expansion of |R + d|⁻³ to second order; the second-order terms of the two lumps add with the same sign in the factor multiplying d × R, which changes sign between the lumps, so their contribution to the sum cancels, and the first correction to the sum is of order s⁴/r⁵, relative (s/r)².
 :::
 
 ::: problem toutatis-ellipsoid estimate
-A uniform ellipsoid of semi-axes a, b, c has principal moments m (b² + c²)/5, m (c² + a²)/5 and m (a² + b²)/5. Treat Toutatis as such an ellipsoid of 4.60 by 2.40 by 1.92 km and find its moments in proportion to the greatest. Which axis is the intermediate one, and what is the growth rate λ of equation {{num:eq:euler-growth}} for a spin of one turn in 5.41 days about it?
+A uniform ellipsoid of semi-axes a, b, c has principal moments m (b² + c²)/5, m (c² + a²)/5 and m (a² + b²)/5. Treat Toutatis as such an ellipsoid of 4.60 by 2.40 by 1.92 km and find its moments in proportion to the greatest. Which axis is the intermediate one, and what is the growth rate λ of equation {{ref:eq:euler-growth}} for a spin of one turn in 5.41 days about it?
 ::: shows
 Semi-axes 2.30, 1.20, 0.96 km; moments in the ratio 0.351 : 0.923 : 1, the long axis least; the intermediate axis is the middle one of the body's width; λ = Ω √((0.923 − 0.351)(1 − 0.923)/(0.351 × 1)) = 0.354 Ω, with Ω = 2π/5.41 d.
 :::
 
 ::: problem moon-gamma estimate
-From equation {{num:eq:moon-free}}, find the γ that would make the simple model's free libration period equal the measured 1056.13 days, and say by how many σ it differs from the measured γ.
+From equation {{ref:eq:moon-free}}, find the γ that would make the simple model's free libration period equal the measured 1056.13 days, and say by how many σ it differs from the measured γ.
 ::: shows
 γ = 1/(3 (1056.13/27.3217)²) = 223.1 × 10⁻⁶, which differs from (227.7317 ± 0.0042) × 10⁻⁶ by about 1.1 × 10³σ, so that the difference lies in the simple model.
 :::
@@ -284,7 +284,7 @@ Load [A braked flywheel](preset:BRAKED_FLYWHEEL) and run it under forward Euler 
 ::: problem libration-run computational
 With the engine's `Tumbling`, run the dumbbell of {{ref:fig:libration}} from tilts of 10°, 30° and 60°, and measure the period of its swing. Compare each with the pendulum's period at the amplitude 2φ₀, and find the tilt beyond which the dumbbell no longer swings back but turns over.
 ::: shows
-Periods that lengthen with the tilt as a pendulum's do at the amplitude 2φ₀: about 5776 s at 10°; and the observation that a dumbbell turning at the orbit's rate never passes 90°, the top of the pendulum in 2φ, so that it turns over only when given a spin of its own beyond the separatrix of equation {{num:eq:libration}}.
+Periods that lengthen with the tilt as a pendulum's do at the amplitude 2φ₀: about 5776 s at 10°; and the observation that a dumbbell turning at the orbit's rate never passes 90°, the top of the pendulum in 2φ, so that it turns over only when given a spin of its own beyond the separatrix of equation {{ref:eq:libration}}.
 :::
 
 ## Further reading
