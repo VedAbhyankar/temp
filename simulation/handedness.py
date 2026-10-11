@@ -45,7 +45,7 @@ def turning(scene, name):
     r = state.r - entry.pole  # the place seen from the pole, the wheel's centre
     cross = scene.cross(r, state.v)  # A1.27: the scene's cross product, its sign by the bend
     squared = r.dot(r)
-    omega = cross * (Quantity(1.0, squared.dimension) / squared)
+    omega = cross * (Quantity(1.0) / squared)  # 1 / r², a dimension of 1 / m²: ω is in 1/s
     return {"r": r, "v": state.v, "cross": cross, "omega": omega, "pole": entry.pole,
             "handedness": NAMES[scene.handedness]}  # fmt: skip
 
