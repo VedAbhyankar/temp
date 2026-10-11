@@ -4,8 +4,9 @@ How to add one, and the rules every figure follows: docs/DATA.md.
 """
 
 from simulation.datasets.constants import GRAVITATION
+from simulation.datasets.ising import ISING
 
-DATASETS = (GRAVITATION,)
+DATASETS = (GRAVITATION, ISING)
 
 
 def find(key):

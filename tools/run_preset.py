@@ -27,7 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from simulation import presets, readings  # noqa: E402
+from simulation import presets, readings, system_readings  # noqa: E402
 from viz.formatting import figure_text  # noqa: E402
 
 
@@ -56,6 +56,8 @@ def report(scene, label):
         print(
             f"  event {event['watch']}: validated {event['validated']} {event.get('reason') or ''}"
         )
+    for line in system_readings.report_lines(scene):
+        print(line)
 
 
 def contact_report(row):
