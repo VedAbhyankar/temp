@@ -5,7 +5,8 @@ Each shows what the simulation reads out and passes every edit to the window, wh
 Scene's own call. A named force is typed by its components or as a length and its angles, on
 the body alone or as an equal and opposite pair with another body with a mass (A2.15), now or
 at a moment to come (A2.12). A rigid body's angle, spin and named torques are typed (Tier 6).
-A scheduled change adds to an acceleration (a body without a mass), or sets a named force, at a moment.
+A scheduled change adds to an acceleration (a body without a mass), or sets a named force, at
+a moment.
 """
 
 from PySide6.QtWidgets import (

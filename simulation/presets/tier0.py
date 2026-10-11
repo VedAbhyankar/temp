@@ -128,6 +128,20 @@ def cruising(scene):
     scene.stop_when(scene.watch_position(bike.id, decimal("100", METRE)))
 
 
+def added_acceleration(scene):
+    scene.set_step_size(decimal("0.001", SECOND))
+    ball = scene.add_object(
+        "Ball",
+        x=decimal("100", METRE),
+        v=0.0 * METRE_PER_SECOND,
+        a=decimal("-9.8", METRE_PER_SECOND_SQUARED),
+    )
+    scene.schedule_acceleration(
+        ball.id, decimal("3", SECOND), decimal("6", METRE_PER_SECOND_SQUARED)
+    )
+    scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE))
+
+
 def chase(scene):
     scene.set_step_size(decimal("0.01", SECOND))
     police = scene.add_object(
@@ -354,5 +368,14 @@ TIER0_PRESETS = [
         trip,
         focus="Car",
         view="horizontal",
+    ),
+    Preset(
+        "ADDED_ACCELERATION",
+        "A push added to gravity",
+        "A ball let go from 100 m falls at -9.8 m/s^2; 6 m/s^2 added at 3 s slows it to "
+        "-3.8 m/s^2, and it lands at 4.71 s.",
+        added_acceleration,
+        focus="Ball",
+        view="vertical",
     ),
 ]
