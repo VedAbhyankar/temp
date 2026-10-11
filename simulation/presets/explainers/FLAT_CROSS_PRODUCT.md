@@ -18,7 +18,7 @@ At t = 0 s, r = (4, 3) m and v = (−2, 6) m/s. The scalar r_x v_y − r_y v_x =
 
 Its rate of change is d(r × v)/dt = r × a = r_x a_y − r_y a_x = 4 × (−9.8) = −39.2 m²/s² at the start: gravity turns the scalar down, as it turns the ball's path.
 
-At t = 1.607 s, the ball lands at x = 0.786 m, moving at (−2.00, −9.75) m/s. The scalar is 0.786 × (−9.75) = −7.67 m²/s (±0.02): it has fallen through zero and is now negative, the ball's path having turned clockwise about the origin.
+At t = 1.606 s, the ball lands, at 1.60577 s by the calculator: its place is x = 0.788 m, and it moves at (−2.00, −9.74) m/s. The scalar is 0.788 × (−9.74) = −7.68 m²/s: it has passed through zero and is now negative, the ball's path having turned clockwise about the origin. The scene's stop is read at the step after, 1.607 s.
 
 ### What it shows
 
