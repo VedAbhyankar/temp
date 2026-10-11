@@ -198,6 +198,16 @@ def stand_in(value, given):
     return given.get(id(value), value)
 
 
+def _slopes_and_pulls(law, masses, places, given=None):
+    """The slope matrix J of the law at `places` (the bodies at rest) and the accelerations
+    there: the two readings pull_rate and unproven_orbit take at a step's start, computed once
+    for both (A5.32)."""
+    nd = len(places) * places[0].axes
+    slope = slopes.slopes(law, masses, places, [0.0] * nd, given=given).A
+    weights = [stand_in(m, given) for m in masses]
+    return slope, law.accelerations(weights, places, given)
+
+
 def _block(slope, d, i, j):
     """J_ij, the slopes of body i's acceleration along body j's coordinates, as rows."""
     return [[slope[i * d + r][j * d + c] for c in range(d)] for r in range(d)]
@@ -228,7 +238,7 @@ def pair_pull(block, d):
     return [-across * c for c in d]
 
 
-def pull_rate(law, masses, places, velocities, given=None):
+def pull_rate(law, masses, places, velocities, given=None, known=None):
     """kappa, in 1/s: how fast the pull changes on bodies at `places` moving at `velocities`.
 
         kappa = max( sqrt(|J|_F / 2),
@@ -243,12 +253,11 @@ def pull_rate(law, masses, places, velocities, given=None):
     crossing rate of the two-body orbit the proof covers. Pulls that cancel on a body (the
     Earth between two probes) leave its own term finite (A5.32).
     Derivation: docs/tier_notes/tier5.md, "The step's turn" (A5.32).
+    known: _slopes_and_pulls at these places, when the caller has it already.
     """
     d, n = places[0].axes, len(places)
-    nd = n * d
-    slope = slopes.slopes(law, masses, places, [0.0] * nd, given=given).A
-    weights = [stand_in(m, given) for m in masses]
-    pulls = [[c.value for c in a] for a in law.accelerations(weights, places, given)]
+    slope, accelerations = _slopes_and_pulls(law, masses, places, given) if known is None else known
+    pulls = [[c.value for c in a] for a in accelerations]
     xs = [[c.value for c in x] for x in places]
     speeds = [[c.value for c in w] for w in velocities]
     flat = [c for w in speeds for c in w]
@@ -276,7 +285,7 @@ def pull_rate(law, masses, places, velocities, given=None):
     return max(frequency, crossing)
 
 
-def unproven_orbit(law, masses, places, velocities, given=None):
+def unproven_orbit(law, masses, places, velocities, given=None, known=None):
     """The first body whose orbit lies outside those the turn's bound is proven on, as text,
     or None (A5.32).
 
@@ -292,11 +301,11 @@ def unproven_orbit(law, masses, places, velocities, given=None):
     prove_hyperbolas). A body pulled by other bodies of the World is read by the
     assumption alone: the nearest mass sets the radius.
     Derivation: docs/tier_notes/tier5.md, "The step's turn".
+    known: _slopes_and_pulls at these places, when the caller has it already.
     """
     d, nd = places[0].axes, len(places) * places[0].axes
-    slope = slopes.slopes(law, masses, places, [0.0] * nd, given=given).A
-    weights = [stand_in(m, given) for m in masses]
-    pulls = [[c.value for c in a] for a in law.accelerations(weights, places, given)]
+    slope, accelerations = _slopes_and_pulls(law, masses, places, given) if known is None else known
+    pulls = [[c.value for c in a] for a in accelerations]
     for i in range(len(places)):
         own = range(i * d, (i + 1) * d)
         if any(slope[r][c] != 0.0 for r in own for c in range(nd) if c not in own):
@@ -442,8 +451,12 @@ class World:
         seeded = self.seeded(dt)
         middles = {id(q): Quantity(q.value, q.dimension) for q in seeded}
         h = middles.get(id(dt), dt)
-        self.turn = h.value * pull_rate(self.law, self.masses(), *self._main, middles)
-        self.unproven = unproven_orbit(self.law, self.masses(), *self._main, middles)  # A5.32
+        # the slopes and pulls at the start are read once, for both readings of the turn (A5.32)
+        known = _slopes_and_pulls(self.law, self.masses(), self._main[0], middles)
+        self.turn = h.value * pull_rate(self.law, self.masses(), *self._main, middles, known=known)
+        self.unproven = unproven_orbit(
+            self.law, self.masses(), *self._main, middles, known=known
+        )  # A5.32
         self.worst_turn = max(self.worst_turn or 0.0, self.turn)
         nominal = self._nominal_step(h, dt, middles)
         self.sensitivity.step(self.method, self.law, self.masses(), nominal, seeded)
