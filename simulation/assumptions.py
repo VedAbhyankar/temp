@@ -1191,6 +1191,24 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
             "omega_squared_a_step",
         ],
     ),
+    Assumption(
+        "A5.45",
+        "A body's orbit about another is read as the two bodies alone, bound by its energy's sign",
+        "The orbit of a body about a primary is read from their relative place r and velocity "
+        "v as if the two were alone: mu = G (M + m), the angular momentum per unit reduced mass "
+        "h = r x v, the eccentricity vector e = (v x h) / mu - r / |r| and the energy per unit "
+        "reduced mass eps = v.v / 2 - mu / |r|, each a Quantity with its range. The orbit is "
+        "bound where the whole range of eps lies below zero, unbound where it lies at or above "
+        "zero, and undecided where it straddles zero: no verdict is given that the range does "
+        "not prove. Where a third body pulls or a drag or a tide acts, these are the osculating "
+        "readings, the conic the two bodies alone would follow from that instant, and they "
+        "change; with the two bodies alone they are constant, which the run's readings test.",
+        ["simulation.orbit_readings.kepler_state"],
+        [
+            "tests/test_tier5_capture.py::test_a_flyby_keeps_its_energy_and_its_conic_and_leaves",
+            "tests/test_tier5_capture.py::test_the_verdict_is_given_only_where_the_range_proves_it",
+        ],
+    ),
 )
 
 _CONTACT = "simulation.contacts"
@@ -1838,6 +1856,23 @@ TIER9_ASSUMPTIONS = (
         [
             "tests/test_tier9_universes.py::test_a_chain_whose_sound_outruns_light_is_refused"
             "_in_our_universe_and_runs_in_one_that_bends_a9_26"
+        ],
+    ),
+    Assumption(
+        "A9.28",
+        "A drag outside its regime is flagged, and the run goes on",
+        "Each step, a body under quadratic air drag whose Reynolds number lies outside its "
+        "drag's regime (A9.27) is flagged, the span from the step's start to the last step "
+        "outside it kept with the Reynolds numbers met and the reason; the run keeps the "
+        "constant C_d it was given and goes on. The Scene's reading gives the drag, the "
+        "Reynolds number, the terminal speed sqrt(W / kappa) in the pull acting now and, for a "
+        "body that started at rest, the closed form of its fall over every value the pull took.",
+        [f"{_OSC}.Oscillation.note_regimes", "simulation.scene.Scene.air_drag_reading"],
+        [
+            "tests/test_tier9_air_drag.py::test_a_drop_from_rest_is_flagged_below_re_ten_cubed"
+            "_and_keeps_running",
+            "tests/test_tier9_air_drag.py::test_a_globe_dropped_in_still_air_reaches_root_two_m"
+            "_g_over_rho_c_d_a",
         ],
     ),
 )

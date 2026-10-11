@@ -285,7 +285,8 @@ def snapshot(scene):
             weight = scene.weight(obj.id)
             body = {
                 "mass": figure(obj.mass),
-                "forces": {name: figure(f, norm) for name, f in scene.forces(obj.id).items()},
+                "forces": {**{name: figure(f, norm) for name, f in scene.forces(obj.id).items()},
+                           **_air_drag_arrow(scene, obj, norm)},  # fmt: skip
                 "weight": None if weight is None else figure(weight, norm),
                 "net_force": figure(scene.net_force(obj.id), norm),
                 "pulls": {
@@ -526,6 +527,43 @@ def displacement(scene, object_id, since=0.0):
         "since": figure(Quantity(trace.time[i], SECOND, trace.time_radius[i])),
         "start": figure(start),
         "vector": figure(scene.reading(object_id).x - start),
+    }
+
+
+def orbit(scene, object_id):
+    """A body's orbit about its primary, for the vector views (A5.45): the primary is the body
+    of the greatest G M besides it, read as the two bodies alone. {"primary": its id,
+    "centre": the primary's place, "e_vector": the eccentricity vector e, "drawn": e p, a
+    length along e from the primary (p = h.h / mu, the conic's semi-latus rectum, so the arrow
+    lies on the conic's axis toward the near point, p / (1 + e) from the primary), "e": |e|, "h": h along z
+    (a plane) or h (space), "energy": eps, "verdict": "bound", "unbound" or "undecided"},
+    each a figure; None for a body with no mass, the primary itself, or a scene without
+    gravitation between bodies."""
+    from engine.tier5_gravitation.units import G
+    from simulation.orbit_readings import kepler_state  # A5.45
+
+    if not scene.gravitation or scene.axes == 1:
+        return None
+    pulling = [o for o in scene.objects() if o.mass is not None]
+    body = scene.get_object(object_id)
+    if body not in pulling or len(pulling) < 2:
+        return None
+    strength = {o.id: o.gm if o.gm is not None else G * o.mass for o in pulling}  # A5.43
+    primary = max((o for o in pulling if o.id != object_id), key=lambda o: strength[o.id].value)
+    if strength[primary.id].value < strength[object_id].value:
+        return None
+    state = kepler_state(scene, primary.id, object_id)
+    p = state["h"].dot(state["h"]) * (1.0 / state["mu"])
+    h = state["h"] if scene.axes == 3 else state["h"][2]
+    return {
+        "primary": primary.id,
+        "centre": figure(scene.reading(primary.id).x),
+        "e_vector": figure(state["e_vector"]),
+        "drawn": figure(state["e_vector"] * p),
+        "e": figure(state["e"]),
+        "h": figure(h),
+        "energy": figure(state["energy"]),
+        "verdict": state["verdict"],
     }
 
 
@@ -834,6 +872,35 @@ def error_history(scene, object_id):
 
 
 # --- energy and work (Tier 3) ---------------------------------------------------------
+
+
+def _air_drag_arrow(scene, obj, norm):
+    """{"Air drag": figure} for a body under quadratic drag, -kappa |v| v now (A9.27); {}."""
+    if obj.id not in scene.air_drags() or obj.shape is not None:
+        return {}
+    return {"Air drag": figure(scene.air_drag_reading(obj.id)["force"], norm)}
+
+
+def air_drag_rows(scene):
+    """A row for each body under quadratic drag: its name, C_d, the air's density, kappa,
+    the Reynolds number now, whether it lies in the regime, the terminal speed in the pull
+    acting now, and the spans flagged outside the regime (A9.27, A9.28)."""
+    rows, flags = [], scene.air_drag_flags()
+    for object_id, drag in scene.air_drags().items():
+        read = scene.air_drag_reading(object_id)
+        rows.append({
+            "name": scene.get_object(object_id).name,
+            "drag_coefficient": figure(drag.drag_coefficient),
+            "density": figure(drag.density),
+            "kappa": figure(read["kappa"]),
+            "reynolds": read["reynolds"].value,
+            "inside": read["inside"],
+            "terminal_speed": None if read["terminal speed"] is None
+            else figure(read["terminal speed"]),
+            "flagged": [(span["start"].value, span["end"].value, span["reason"])
+                        for span in flags.get(object_id, [])],
+        })  # fmt: skip
+    return rows
 
 
 def energy(scene, object_id):
