@@ -94,7 +94,7 @@ from engine.tier6_rotation import closed_form as turning
 from engine.tier6_rotation.body import RigidBody
 from engine.tier6_rotation.units import NEWTON_METRE, RADIAN_PER_SECOND
 from engine.tier7_collision.static import StaticBody
-from engine.tier8_constraints.friction import ReposeLaw
+from engine.tier8_constraints.friction import ReposeLaw, SaturatingRepose
 from simulation import constraints as holding
 from engine.tier9_oscillation import air_drag, driving
 from engine.tier9_oscillation import spring as elements
@@ -1206,13 +1206,17 @@ class Scene(
     def set_friction(self, first, second, static, kinetic, repose=None):
         """A8.3, A8.16: a pair of surfaces' coefficients of static and kinetic friction, each a
         plain number (chosen) or a dataset's Measurement (measured); both None take the row
-        away. repose: None for a constant static coefficient, or (mu0, b, c) for Dieterich's
-        law mu_s(t) = mu0 + b ln(1 + t / c) of the time at rest, plain numbers (A8.24). Chosen
+        away. repose: None for a constant static coefficient; (mu0, b, c), plain numbers, for
+        Dieterich's law mu_s(t) = mu0 + b ln(1 + t / c) of the time at rest; or a
+        SaturatingRepose, mu_s(t) = mu_inf - (mu_inf - mu0) exp(-t / tau) (A8.24). Chosen
         before a run."""
         if not self._at_start():
             raise ValueError("friction is chosen before a run (A8.16)")
         self._tier8("friction")
-        law = None if repose is None else ReposeLaw(*repose)  # A8.24
+        if repose is None or isinstance(repose, SaturatingRepose):
+            law = repose  # A8.24: the saturating form, built by the caller
+        else:
+            law = ReposeLaw(*repose)  # A8.24: Dieterich's form, from its three numbers
         self._constraints.surfaces.set_friction(
             first, second, static, kinetic, self.rule("A8.3"), law
         )  # A8.3, as bent; A8.24 the law
