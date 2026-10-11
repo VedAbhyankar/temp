@@ -345,8 +345,8 @@ class ScheduleEditor(QWidget):
         self.adding.setVisible(not massive)
         for widget in self.third_axis:
             widget.setVisible(axes == 3)
-        changed = "force" if massive else "acceleration"
-        set_headings(self.schedule, ["at t", f"{changed} added"])
+        # a named force is set (A2.12); an acceleration is added to (A0.26)
+        set_headings(self.schedule, ["at t", "force set" if massive else "acceleration added"])
 
     def refresh(self, schedule_rows):
         self._changes = [row["change"] for row in schedule_rows]

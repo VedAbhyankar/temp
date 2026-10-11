@@ -3565,7 +3565,10 @@ class Scene(
             self._field_schedule.remove(change)
         else:
             if isinstance(change, ScheduledAcceleration) and change in self._applied:  # A0.26
-                raise ValueError(f"{change} is made in this run: reset the scene to remove it")
+                raise ValueError(
+                    f"{change} has taken effect in this run: reset the scene to remove it, or "
+                    "schedule a change with its end (until) in advance"
+                )
             self._schedule.remove(change)
         self._applied.discard(change)
         self._ended.discard(change)
@@ -3880,6 +3883,8 @@ class Scene(
         self._reset_gases()  # A12.23: each gas rebuilt from its seed
         for obj in self._objects.values():
             x, v, a = obj.start
+            if obj.given_a is not None:  # A0.26: the start's given acceleration, edits undone
+                obj.given_a = a
             if self._relativity.on:  # A13.20: each body at its start, its clock at zero
                 self._relativity.adopt(obj, self)
             elif self.on_rate_law(obj):  # A0.47: back at its start, its velocity k x

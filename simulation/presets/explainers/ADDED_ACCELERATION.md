@@ -32,7 +32,7 @@ One body with two stretches of constant acceleration, −9.8 m/s² and then −3
 
 ### Try
 
-Give the push an end: enter 4 s in the sandbox's "until" field. The acceleration returns to −9.8 m/s² at 4 s, and the ball lands at 4.674 s, falling at 39.8 m/s, a little sooner than the push that never ends.
+Give the push an end: before running, remove the change and add 6 m/s² again from t = 3 s with 4 s in its until t field. The acceleration returns to −9.8 m/s² at 4 s, and the ball lands at 4.674 s, falling at 39.8 m/s, a little sooner than the push that never ends.
 
 ### Build it yourself
 

@@ -72,6 +72,10 @@ ASSUMPTIONS = (
             "test_a_change_of_6_added_at_3_s_acts_on_top_of_minus_9_8_m_per_s2",
             "tests/test_tier0_superposed_changes.py::"
             "test_a_change_with_an_end_adds_only_until_its_end",
+            "tests/test_tier0_superposed_changes.py::test_a_reset_undoes_an_edit_of_the_given"
+            "_acceleration_and_the_change_adds_to_the_start",
+            "tests/test_tier0_superposed_changes.py::"
+            "test_a_change_made_in_this_run_is_not_removed_until_a_reset",
         ],
     ),
     Assumption(

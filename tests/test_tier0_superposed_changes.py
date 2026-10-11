@@ -7,11 +7,14 @@ the two stretches. A change with an end adds only until that end: from 4 s the b
 (A0.26) made the sum the rule.
 """
 
+import pytest
+
 from engine.tier0_kinematics_scalar.quantity import (
     METRE,
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
     SECOND,
+    agrees,
     decimal,
 )
 from simulation.scene import Scene
@@ -46,10 +49,33 @@ def test_a_change_with_an_end_adds_only_until_its_end():
     )
 
     scene.run(limit=decimal("3.5", SECOND))
-    assert -3.8 - 1e-9 <= scene.acceleration_now(body.id).value <= -3.8 + 1e-9
+    assert agrees(scene.acceleration_now(body.id), decimal("-3.8", MS2))
 
     scene.run(limit=decimal("5", SECOND))
     reading = scene.reading(body.id)
-    assert -9.8 - 1e-9 <= scene.acceleration_now(body.id).value <= -9.8 + 1e-9
+    assert agrees(scene.acceleration_now(body.id), decimal("-9.8", MS2))
     assert reading.v.lower <= -43.0 <= reading.v.upper  # -29.4 - 3.8 - 9.8
     assert reading.x.lower <= -113.5 <= reading.x.upper  # -75.4 - 33.2 - 4.9
+
+
+def test_a_reset_undoes_an_edit_of_the_given_acceleration_and_the_change_adds_to_the_start():
+    scene = Scene(step_size=decimal("0.01", SECOND))
+    body = scene.add_object("Body", x=0.0 * METRE, v=0.0 * MS, a=decimal("-9.8", MS2))
+    scene.schedule_acceleration(body.id, decimal("3", SECOND), decimal("6", MS2))
+    scene.run(limit=decimal("1", SECOND))
+    scene.set_acceleration(body.id, decimal("-1", MS2))  # lasts until Reset (A0.25)
+    scene.reset()
+    scene.run(limit=decimal("4", SECOND))
+    assert agrees(scene.acceleration_now(body.id), decimal("-3.8", MS2))  # A0.26: -9.8 + 6
+
+
+def test_a_change_made_in_this_run_is_not_removed_until_a_reset():
+    scene = Scene(step_size=decimal("0.01", SECOND))
+    body = scene.add_object("Body", x=0.0 * METRE, v=0.0 * MS, a=decimal("-9.8", MS2))
+    change = scene.schedule_acceleration(body.id, decimal("1", SECOND), decimal("6", MS2))
+    scene.run(limit=decimal("2", SECOND))
+    with pytest.raises(ValueError, match="reset the scene to remove it, or schedule"):
+        scene.unschedule(change)
+    scene.reset()
+    scene.unschedule(change)
+    assert scene.scheduled_changes(body.id) == []
