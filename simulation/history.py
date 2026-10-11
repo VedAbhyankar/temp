@@ -3,9 +3,9 @@ is given by their place.
 
 A scene may hold its time the way an embedded computer did: a count of ticks, converted to
 seconds by a tick held in a register cut after a set number of binary places, as the Patriot
-battery at Dhahran held 1/10 s (A0.46). The scene's own clock stays exact; the register's time
+battery at Dhahran held 1/10 s (A0.48). The scene's own clock stays exact; the register's time
 is a reading beside it. A body on a rate law, v = k x, is Tier 0's re-opened particle
-(A0.45): the scene steps it with the rest, and checks it each step against x0 e^(k t) (A0.47).
+(A0.47): the scene steps it with the rest, and checks it each step against x0 e^(k t) (A0.49).
 
 Derivation: docs/tier_notes/tier0.md, "A clock that chops" and "A speed in proportion to the
 distance".
@@ -48,16 +48,16 @@ class RatePhase:
 class HistoryMixin:
     """The Scene's clock register and its bodies on a rate law."""
 
-    # --- a clock register (A0.46) -----------------------------------------------------------
+    # --- a clock register (A0.48) -----------------------------------------------------------
 
     def set_clock_register(self, tick, fraction_bits):
         """Hold the time as a count of ticks times `tick` cut after `fraction_bits` binary
-        places, beside the exact clock; None for tick clears it (A0.46)."""
+        places, beside the exact clock; None for tick clears it (A0.48)."""
         if tick is None:
             self._register = None
             return
         require(tick, SECOND, "a clock's tick")
-        self._register = (tick, chopped(tick, fraction_bits), fraction_bits)  # A0.44
+        self._register = (tick, chopped(tick, fraction_bits), fraction_bits)  # A0.46
 
     def clock_register(self):
         """(tick, the tick as the register holds it, its binary places), or None."""
@@ -65,38 +65,38 @@ class HistoryMixin:
 
     def register_ticks(self):
         """The count of ticks the register has made: the time over the tick, a whole number
-        (A0.46)."""
+        (A0.48)."""
         tick = self._register_or_refuse()[0]
         ratio = self.time / tick
         count = round(ratio.value)
-        if not ratio.lower <= count <= ratio.upper:  # A0.46: the register counts whole ticks
+        if not ratio.lower <= count <= ratio.upper:  # A0.48: the register counts whole ticks
             raise ValueError(
                 f"t = {self.time} is no whole number of {tick} ticks: the register counts "
-                "whole ticks (A0.46)"
+                "whole ticks (A0.48)"
             )
         return count
 
     def register_time(self):
-        """The time the register gives: the count of ticks times the tick it holds (A0.46)."""
+        """The time the register gives: the count of ticks times the tick it holds (A0.48)."""
         return self.register_ticks() * self._register_or_refuse()[1]
 
     def register_lag(self):
-        """How far the register's time stands behind the clock's: n (tick - held tick) (A0.46)."""
+        """How far the register's time stands behind the clock's: n (tick - held tick) (A0.48)."""
         tick, held, _ = self._register_or_refuse()
         return self.register_ticks() * (tick - held)
 
     def _register_or_refuse(self):
-        if self.clock_register() is None:  # A0.46
-            raise ValueError("the scene keeps no clock register: set one first (A0.46)")
+        if self.clock_register() is None:  # A0.48
+            raise ValueError("the scene keeps no clock register: set one first (A0.48)")
         return self._register
 
-    # --- bodies on a rate law (A0.47) -------------------------------------------------------
+    # --- bodies on a rate law (A0.49) -------------------------------------------------------
 
     def add_rate_object(self, name, x, rate, color=None):
-        """A new body at position x whose velocity is rate times its place, v = k x (A0.45),
-        on a line alone (A0.47)."""
-        if self.axes != 1:  # A0.47: the rate law is Tier 0's, on one line
-            raise ValueError("a body on a rate law lives on a line: set one axis (A0.47)")
+        """A new body at position x whose velocity is rate times its place, v = k x (A0.47),
+        on a line alone (A0.49)."""
+        if self.axes != 1:  # A0.49: the rate law is Tier 0's, on one line
+            raise ValueError("a body on a rate law lives on a line: set one axis (A0.49)")
         require(rate, PER_SECOND, "a rate k")
         particle = RateParticle1D(x=x, rate=rate)
         obj = self.add_object(name, x=particle.x, v=particle.v, a=particle.a, color=color)
@@ -108,13 +108,13 @@ class HistoryMixin:
 
     @staticmethod
     def on_rate_law(obj):
-        """Whether the body's velocity is given by its place (A0.47)."""
+        """Whether the body's velocity is given by its place (A0.49)."""
         return isinstance(obj.particle, RateParticle1D)
 
     def _refuse_rate_body(self, object_ids, what):
-        """A0.47: a body on a rate law takes no given velocity or acceleration, and no watch."""
+        """A0.49: a body on a rate law takes no given velocity or acceleration, and no watch."""
         for object_id in object_ids:
-            if self.on_rate_law(self._objects[object_id]):  # A0.47
+            if self.on_rate_law(self._objects[object_id]):  # A0.49
                 raise ValueError(
-                    f"{self._objects[object_id].name} moves at k x: it takes no {what} (A0.47)"
+                    f"{self._objects[object_id].name} moves at k x: it takes no {what} (A0.49)"
                 )

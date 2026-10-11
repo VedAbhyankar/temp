@@ -85,7 +85,7 @@ jobs:
         env:
           QT_QPA_PLATFORM: offscreen
           PYTHONDONTWRITEBYTECODE: "1"
-        run: python -m pytest -p no:cacheprovider -q tests/test_viz_sandbox.py tests/test_viz_vector_views.py tests/test_tier12_einstein.py -m slow
+        run: python -m pytest -p no:cacheprovider -q tests/test_viz_sandbox.py tests/test_viz_vector_views.py tests/test_tier12_einstein.py tests/test_tier0_history_presets.py -m slow
 
   # The headless groups again under PyPy (tools/README.md, "PyPy"): engine/ and simulation/ are standard
   # library Python and need no Qt, so the job installs pytest alone. Several times faster than CPython.

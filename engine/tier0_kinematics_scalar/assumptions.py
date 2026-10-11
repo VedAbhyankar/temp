@@ -306,7 +306,7 @@ ASSUMPTIONS = (
         [f"{_ARITHMETIC}test_a_joule_per_kelvin_times_300_kelvins_is_300_joules"],
     ),
     Assumption(
-        "A0.44",
+        "A0.46",
         "A register keeps a set count of binary places",
         "A number held in a fixed-point register is cut after its binary places toward zero, "
         "exactly: 1/10 s in the Patriot's 23 places is 838860/2^23 s, short by 0.1 x 2^-20 s. "
@@ -319,7 +319,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "A0.45",
+        "A0.47",
         "A velocity may be given by place: the rate law v = k x",
         "A RateParticle1D has its velocity given by its place, v = k x, with k in 1/s: Sagredo's "
         "rule of a speed in proportion to the distance fallen. A0.14 holds for it in a new form: "

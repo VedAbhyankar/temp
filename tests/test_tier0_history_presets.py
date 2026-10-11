@@ -62,6 +62,7 @@ def test_sagredos_ball_from_rest_never_moves_and_galileos_falls():
     assert galileo.particle.x.lower <= 4.5 <= galileo.particle.x.upper
 
 
+@pytest.mark.slow  # a minute of steps at 0.1 ms in the planet's pull
 def test_leibnizs_bodies_land_with_m_v_as_1_to_2_and_equal_m_v_squared():
     scene = presets.load(presets.find_preset("LEIBNIZ_LIVING_FORCE"))
     assert scene.run()

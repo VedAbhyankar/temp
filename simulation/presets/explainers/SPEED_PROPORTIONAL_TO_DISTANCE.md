@@ -6,7 +6,7 @@ dx/dt = k x,
 
 with k in 1/s. Its solutions are x(t) = x₀ e^{kt}. A ball let go from rest at the place it falls from has x₀ = 0, and then x = 0 at every time: it never moves. The law is Lipschitz in x, |kx − ky| ≤ |k| |x − y|, so one motion passes through each start (the Picard–Lindelöf theorem), and the motion through x₀ = 0 is rest. A ball given 1 mm of start grows by e in each 1/k: with k = 1/s it is at 2.718 mm after 1 s, 7.389 mm after 2 s and 20.09 mm after 3 s. Galileo's own law, a constant acceleration, starts from rest at once: x = ½ a t², 0.5 m after 1 s at a = 1 m/s².
 
-**In the scene.** A line, stepped every millisecond for 3 s. Two bodies on the rate law v = k x with k = 1/s (`add_rate_object`, A0.45): **Sagredo's ball, from rest** at x = 0, and **Sagredo's ball, nudged 1 mm** at x = 1 mm. Beside them **Galileo's ball**, from rest at 1 m/s². Forward Euler steps the rate bodies, x ← x + k x dt, and declares each step's error, |x| u²/(2(1 − u)) with u = k dt = 0.001. The scene checks them every step against x₀ e^{kt} (A0.47).
+**In the scene.** A line, stepped every millisecond for 3 s. Two bodies on the rate law v = k x with k = 1/s (`add_rate_object`, A0.47): **Sagredo's ball, from rest** at x = 0, and **Sagredo's ball, nudged 1 mm** at x = 1 mm. Beside them **Galileo's ball**, from rest at 1 m/s². Forward Euler steps the rate bodies, x ← x + k x dt, and declares each step's error, |x| u²/(2(1 − u)) with u = k dt = 0.001. The scene checks them every step against x₀ e^{kt} (A0.49).
 
 **Look.**
 
@@ -18,7 +18,7 @@ with k in 1/s. Its solutions are x(t) = x₀ e^{kt}. A ball let go from rest at 
 
 **What it shows.** A speed in proportion to the distance gives a body at rest no way to start: Salviati's refutation, as a run. The rule is wrong in a second way too. A body that has started grows without bound at a rate set by k alone, so the time to fall from 1 mm to 2 mm equals the time from 1 m to 2 m, ln 2 / k = 0.693 s. Galileo's inclined planes gave distances as the squares of the times, the constant acceleration of the third ball. The true law does make the speed a function of the distance, v = √(2ax), and that one can start: √x has no Lipschitz bound at zero, and x = ½at² leaves rest.
 
-**Try.** Give the from-rest ball a position of 10⁻¹² m: it reaches 2 × 10⁻¹¹ m in 3 s, still a nothing. Set the step to 1 s and the rate body refuses it: k dt = 1 breaks the step's bound (A0.45).
+**Try.** Give the from-rest ball a position of 10⁻¹² m: it reaches 2 × 10⁻¹¹ m in 3 s, still a nothing. Set the step to 1 s and the rate body refuses it: k dt = 1 breaks the step's bound (A0.47).
 
 **Build it yourself.**
 

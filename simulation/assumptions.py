@@ -258,10 +258,10 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "A0.46",
+        "A0.48",
         "A clock register counts whole ticks",
         "A scene may keep its time as an embedded computer did: a count of ticks times the tick "
-        "as a register holds it (A0.44). The scene's clock stays exact; the register's time and "
+        "as a register holds it (A0.46). The scene's clock stays exact; the register's time and "
         "its lag behind the clock, n times the tick less its cut, are readings. The count is "
         "the time over the tick, and a time that is no whole number of ticks is refused.",
         [
@@ -276,7 +276,7 @@ ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "A0.47",
+        "A0.49",
         "A body on a rate law moves by its law alone",
         "A body whose velocity is k x lives on a line and is stepped with the rest, on the one "
         "clock, and checked each step against x0 e^(k t). It takes no given velocity or "

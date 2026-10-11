@@ -28,7 +28,7 @@ An hour is 36 000 ticks, so Δt = 36 000 × 9.537 × 10⁻⁸ = 0.0034332 s; aft
 
 **What it shows.** A clock that loses a fixed amount each tick drifts in proportion to its count: 2⁻²⁰ of the time, a microsecond a second. The GAO's column of range-gate shifts, 7, 55, 137, 330, 494 and 687 m, stands at about 2000 m/s times the lag (687/0.3433 = 2001 m/s); at the report's 3750 mph the shift is 575.5 m. The report does not say which closing speed its column used, and the preset keeps the speed it states. The drift alone was harmless while both times in a velocity estimate were converted the same way: Skeel found that a patch converted one of them more accurately, and the difference then carried the whole lag.
 
-**Try.** Set the register to 47 places: the lag after 100 hours falls below 10⁻⁸ s. Set the step to 0.25 s and read the register's time: it is refused, since 0.25 s is no whole number of ticks (A0.46).
+**Try.** Set the register to 47 places: the tenth is then short by 0.8 × 2⁻⁴⁷ s a tick, and the lag after 100 hours falls to 2.05 × 10⁻⁸ s; at 48 places it is 7.67 × 10⁻⁹ s. Set the step to 0.25 s and read the register's time: it is refused, since 0.25 s is no whole number of ticks (A0.48).
 
 **Build it yourself.**
 
@@ -44,4 +44,4 @@ scene.add_object(
 scene.stop_at_time(decimal("100", DIMENSIONLESS) * HOUR)
 ```
 
-**Sources.** U.S. General Accounting Office, *Patriot Missile Defense: Software Problem Led to System Failure at Dhahran, Saudi Arabia*, GAO/IMTEC-92-26 (1992), Appendix II, p. 15, and pp. 5 to 6 for the Scud's speed (`simulation/datasets/patriot.py`); R. Skeel, "Roundoff Error and the Patriot Missile", *SIAM News* 25, no. 4 (1992), p. 11; MIT 8.01 Fall 1999 (Lewin), Lec. 1 (units and uncertainties).
+**Sources.** U.S. General Accounting Office, *Patriot Missile Defense: Software Problem Led to System Failure at Dhahran, Saudi Arabia*, GAO/IMTEC-92-26 (1992), Appendix II, p. 15, and p. 6 for the Scud's speed, "approximately MACH 5 (3750 mph)" (`simulation/datasets/patriot.py`); R. Skeel, "Roundoff Error and the Patriot Missile", *SIAM News* 25, no. 4 (1992), p. 11; MIT 8.01 Fall 1999 (Lewin), Lec. 1 (units and uncertainties).

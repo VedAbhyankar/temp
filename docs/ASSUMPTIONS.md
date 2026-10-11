@@ -55,10 +55,10 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A0.41 | 0 | engine | Current is a base dimension, in amperes | - |
 | A0.42 | 0 | engine | Temperature is a base dimension, in kelvins | - |
 | A0.43 | 0 | simulation | A scene's universe: an assumption bent is bent where it is enforced | - |
-| A0.44 | 0 | engine | A register keeps a set count of binary places | - |
-| A0.45 | 0 | engine | A velocity may be given by place: the rate law v = k x | - |
-| A0.46 | 0 | simulation | A clock register counts whole ticks | - |
-| A0.47 | 0 | simulation | A body on a rate law moves by its law alone | - |
+| A0.46 | 0 | engine | A register keeps a set count of binary places | - |
+| A0.47 | 0 | engine | A velocity may be given by place: the rate law v = k x | - |
+| A0.48 | 0 | simulation | A clock register counts whole ticks | - |
+| A0.49 | 0 | simulation | A body on a rate law moves by its law alone | - |
 | A1.1 | 1 | engine | Space is a vector space (spec A1) | A1 |
 | A1.2 | 1 | engine | The number of axes is stated (spec A2) | A2 |
 | A1.3 | 1 | engine | Lengths are measured by the scene's metric, Euclidean by default (spec A3) | A3 |

@@ -17,16 +17,16 @@ def chopped(quantity, fraction_bits):
         chop(x) = trunc(x 2^k) / 2^k
 
     Refused when the quantity's range spans a tick of the register, so that two
-    cuts are possible (A0.44).
+    cuts are possible (A0.46).
     """
     if not isinstance(fraction_bits, int) or not 0 <= fraction_bits <= 60:
         raise ValueError(f"a register keeps 0 to 60 binary places, not {fraction_bits!r}")
     scale = 2.0**fraction_bits  # a power of two: x * scale is exact
     low = math.trunc(quantity.lower * scale)
     high = math.trunc(quantity.upper * scale)
-    if low != high:  # A0.44: the range holds two cuts, and the register keeps one
+    if low != high:  # A0.46: the range holds two cuts, and the register keeps one
         raise IndeterminateError(
             f"{quantity!r} spans a tick of a {fraction_bits}-place register: its cut is "
-            "undetermined (A0.44)"
+            "undetermined (A0.46)"
         )
     return Quantity(low / scale, quantity.dimension)

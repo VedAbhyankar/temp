@@ -34,7 +34,7 @@ def test_a_tenth_chopped_to_23_binary_places_is_a_tenth_less_one_part_in_2_to_th
 
 
 def test_a_chop_the_range_cannot_decide_is_refused():
-    # 1/2**23 +- 2**-30 straddles a tick of the 23-place register: no one cut holds it (A0.44)
+    # 1/2**23 +- 2**-30 straddles a tick of the 23-place register: no one cut holds it (A0.46)
     with pytest.raises(IndeterminateError):
         chopped(Quantity(2.0**-23, SECOND, radius=2.0**-30), 23)
 
@@ -57,7 +57,7 @@ def test_a_register_refuses_a_time_that_is_no_whole_number_of_ticks():
     scene.set_step_size(decimal("0.25", SECOND))
     scene.set_clock_register(decimal("0.1", SECOND), 23)
     scene.step()
-    with pytest.raises(ValueError, match="A0.46"):
+    with pytest.raises(ValueError, match="A0.48"):
         scene.register_time()
 
 
@@ -87,7 +87,7 @@ def test_sagredos_body_from_one_metre_holds_the_exponential():
 
 def test_a_rate_step_too_long_for_its_bound_is_refused():
     body = RateParticle1D(x=decimal("1", METRE), rate=decimal("1", PER_SECOND))
-    with pytest.raises(ValueError, match="A0.45"):
+    with pytest.raises(ValueError, match="A0.47"):
         body.step(decimal("1", SECOND))
 
 
@@ -100,7 +100,7 @@ def test_a_scene_runs_sagredos_rule_and_checks_it_against_the_exponential():
     scene.run()
     assert rest.particle.x.value == 0.0
     assert moved.particle.x.lower <= 0.001 * 7.38905609893065 <= moved.particle.x.upper
-    with pytest.raises(ValueError, match="A0.47"):
+    with pytest.raises(ValueError, match="A0.49"):
         scene.set_acceleration(moved.id, decimal("1", METRE / SECOND**2))
-    with pytest.raises(ValueError, match="A0.47"):
+    with pytest.raises(ValueError, match="A0.49"):
         scene.watch_position(moved.id, decimal("1", METRE))

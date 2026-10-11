@@ -15,7 +15,7 @@ GAO = Source(
     "U.S. General Accounting Office, 'Patriot Missile Defense: Software Problem Led to "
     "System Failure at Dhahran, Saudi Arabia', report GAO/IMTEC-92-26, 4 February 1992",
     where="Appendix II, 'Effect of Extended Run Time on Patriot Operation', p. 15; the "
-    "Scud's speed, pp. 5-6",
+    "Scud's speed, p. 6: 'approximately MACH 5 (3750 mph)'",
     url="https://www-users.cse.umn.edu/~arnold/disasters/GAO-IMTEC-92-96.pdf",
 )
 SKEEL = Source(
@@ -33,7 +33,7 @@ GAO_TABLE = (
     ("72", "0.2472", "494"),
     ("100", "0.3433", "687"),
 )
-SCUD_MILES_PER_HOUR = "3750"  # GAO, pp. 5-6: "Mach 5", about 3750 miles an hour
+SCUD_MILES_PER_HOUR = "3750"  # GAO, p. 6: "Mach 5", about 3750 miles an hour
 MILE = "1609.344"  # metres in an international mile, exact by definition (1959)
 
 PATRIOT = Dataset(

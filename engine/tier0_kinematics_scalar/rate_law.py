@@ -63,7 +63,7 @@ def position_at(x0, rate, t):
 
 
 class RateParticle1D:
-    """A point on a line whose velocity is given by its place, v = k x (A0.45).
+    """A point on a line whose velocity is given by its place, v = k x (A0.47).
 
     x: position, in m; rate: k, in 1/s. The velocity and acceleration are read from
     them, v = k x and a = k^2 x, and are never set. The particle holds nothing else.
@@ -96,7 +96,7 @@ class RateParticle1D:
         return self._rate * self._rate * self._x
 
     def step(self, dt):
-        """Advance by dt with forward Euler, declaring the error it leaves out (A0.45):
+        """Advance by dt with forward Euler, declaring the error it leaves out (A0.47):
 
             x += k x dt, its range widened by |x| u^2 / (2 (1 - u)), u = |k| dt < 1
 
@@ -106,7 +106,7 @@ class RateParticle1D:
         if dt.lower <= 0.0:  # A0.17
             raise ValueError(f"time only steps forward: dt must be surely positive, not {dt!r}")
         u = abs(self._rate) * dt
-        if u.upper >= 0.5:  # A0.45: the bound holds for |k| dt < 1; a half keeps it tight
-            raise ValueError(f"|k| dt = {u!r} is not below 1/2: the step's bound fails (A0.45)")
-        reach = abs(self._x) * u * u / (2.0 * (1.0 - u))  # A0.45: Euler's error this step
+        if u.upper >= 0.5:  # A0.47: the bound holds for |k| dt < 1; a half keeps it tight
+            raise ValueError(f"|k| dt = {u!r} is not below 1/2: the step's bound fails (A0.47)")
+        reach = abs(self._x) * u * u / (2.0 * (1.0 - u))  # A0.47: Euler's error this step
         self._x = (self._x + self._rate * self._x * dt).widened_by(Quantity(reach.upper, METRE))
