@@ -93,7 +93,8 @@ def dot(colour, size=12):
 
 def dots(colours, size=12):
     """Each body's colour as a round dot with a thin dark rim, side by side, overlapping a
-    little; an icon as wide as it is tall, so a row of one dot and a row of two line up."""
+    little; an icon as wide as it is tall, so a row of one dot and a row of two line up. A
+    disabled control shows the dots in their colours too."""
     colours = list(colours)[:3] or ["#ffffff"]
     pixmap = QPixmap(size * SCALE, size * SCALE)
     pixmap.fill(Qt.GlobalColor.transparent)
@@ -109,4 +110,6 @@ def dots(colours, size=12):
         left = margin + index * 0.6 * diameter
         painter.drawEllipse(QRectF(left, top, diameter, diameter))
     painter.end()
-    return QIcon(pixmap)
+    found = QIcon(pixmap)
+    found.addPixmap(pixmap, QIcon.Mode.Disabled)  # a body keeps its colour in a control at rest
+    return found

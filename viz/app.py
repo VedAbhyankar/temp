@@ -43,7 +43,7 @@ from viz.error_view import ErrorGraph
 from viz.events_panel import EventsPanel, WatchesPanel, events_page
 from viz.evidence_panel import EvidencePanel
 from viz.formatting import figure_text, number
-from viz.gallery import PresetGallery, tier_title
+from viz.gallery import PresetGallery
 from viz.graph_view import GraphView
 from viz.guide_panels import ComparePanel, ExplainerPanel
 from viz.icons import icon
@@ -57,6 +57,7 @@ from viz.refresh import Refresh
 from viz.run_bar import RunBar
 from viz.scene_calls import SceneCalls
 from viz.solid_view import TURNED, SolidView
+from viz.tiers import tier_title
 from viz.top_bar import TopBar, menu_button
 from viz.track_view import TrackView
 from viz.widgets import caption
@@ -227,6 +228,7 @@ class SandboxWindow(
             self.drawer.add_page(page, title)
         self.drawer.folded.connect(self._drawer_folded)
         self.drawer.currentChanged.connect(lambda _: self.refresh())
+        self.drawer.set_folded(True)  # the view first; G or a tab opens the graphs and tables
         scene_top = QWidget()
         column = QVBoxLayout(scene_top)
         column.setContentsMargins(0, 0, 0, 0)
@@ -320,8 +322,9 @@ class SandboxWindow(
     # --- where things are shown -------------------------------------------------------
 
     def show_gallery(self, shown=True):
-        """Show the preset gallery in the stage, or the scene."""
+        """Show the preset gallery across the window, or the scene beside its panels."""
         self.stage.setCurrentWidget(self.gallery if shown else self.scene_split)
+        self.side_tabs.setVisible(not shown)
         self.gallery_action.blockSignals(True)
         self.gallery_action.setChecked(bool(shown))
         self.gallery_action.blockSignals(False)

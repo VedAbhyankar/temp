@@ -1,9 +1,13 @@
-"""Where a later tier's parts join the sandbox: a page of readings, and an overlay on the view.
+"""Where a later tier's parts join the sandbox: a page of readings, a section of the
+environment, and an overlay on the view.
 
 A page joins the drawer's Readings with add_readings_page: it is offered while `shown(snapshot)`
-holds, and `read(scene, snapshot, page)` fills it after every call and every frame. An overlay
-joins the views with add_overlay: an object with show_state(snapshot) and paint(painter,
-projection, view) (viz.space_view), drawn over the bodies, with its switch in the Show menu.
+holds, and `read(scene, snapshot, page)` fills it after every call and every frame. A section
+joins the Environment with add_environment_section, before its Laws, shown and read the same
+way: Tier 8's surfaces, joints and solver, Tier 9's springs, Tier 11's charges and fields each
+have one, folded under its title until opened. An overlay joins the views with add_overlay: an
+object with show_state(snapshot) and paint(painter, projection, view) (viz.space_view), drawn
+over the bodies, with its switch in the Show menu.
 
 Tier 7 joins here: the Contacts page (viz.readings_panels), offered in contact mode, and the
 contacts drawn over the plane (viz.contact_overlay). Its choices, contact mode and restitution,
@@ -40,6 +44,7 @@ class Additions:
 
     def _init_additions(self):
         self.added_pages = []  # (key, page, shown, read)
+        self.added_sections = []  # (section, shown, read)
         self.added_overlays = []  # (overlay, views, action)
 
     def add_readings_page(self, key, title, page, tooltip, shown, read):
@@ -48,6 +53,14 @@ class Additions:
         self.readings_page.set_shown(key, False)
         self.added_pages.append((key, page, shown, read))
         return page
+
+    def add_environment_section(self, section, shown, read):
+        """Show `section` (a viz.widgets.Section) in the Environment while `shown(snapshot)`
+        holds, read by `read(scene, snapshot, section)` after every call and every frame."""
+        self.environment_panel.add_section(section)
+        section.setVisible(False)
+        self.added_sections.append((section, shown, read))
+        return section
 
     def add_overlay(self, overlay, text, tooltip, views=("plane", "solid"), shown=True):
         """Draw `overlay` over the bodies in `views`, switched on and off in the Show menu."""
@@ -71,9 +84,15 @@ class Additions:
             view.update()
 
     def _show_additions(self, snapshot):
-        """Each added page offered while the scene calls for it, and read while offered."""
+        """Each added page and section offered while the scene calls for it, and read while
+        offered."""
         for key, page, shown, read in self.added_pages:
             offered = bool(shown(snapshot))
             self.readings_page.set_shown(key, offered)
             if offered:
                 read(self.scene, snapshot, page)
+        for section, shown, read in self.added_sections:
+            offered = bool(shown(snapshot))
+            section.setVisible(offered)
+            if offered:
+                read(self.scene, snapshot, section)

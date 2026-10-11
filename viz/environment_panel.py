@@ -7,7 +7,8 @@ pair (A7.14, viz.restitution_controls); the integrator (A5.7); and the laws, pro
 watched (A5.16, A5.22). Each
 section folds, its summary beside its title. A field's section also holds the field's own
 controls: on or off at any moment, its formulation, the bodies it acts on, and a turn on or off
-scheduled ahead (A5.15). Every number and verdict is the simulation's (readings.environment and
+scheduled ahead (A5.15). A later tier's section joins before the Laws (add_section, called by
+viz.additions). Every number and verdict is the simulation's (readings.environment and
 readings.laws); every control is one of the Scene's own calls, made through the window.
 """
 
@@ -203,20 +204,14 @@ class EnvironmentPanel(QWidget):
         self._build_choices()
         self._build_laws()
         content = QWidget()
-        layout = QVBoxLayout(content)
+        self._layout = layout = QVBoxLayout(content)
         layout.setContentsMargins(6, 6, 6, 8)
         layout.setSpacing(2)
         layout.addWidget(self.line_note)
-        for section in (
-            self.planet,
-            self.uniform,
-            self.gravitation,
-            self.space,
-            self.collisions,
-            self.stepping,
-            self.laws_section,
-        ):
-            layout.addWidget(section)  # fmt: skip
+        self.sections = [self.planet, self.uniform, self.gravitation, self.space, self.collisions,
+                         self.stepping, self.laws_section]  # fmt: skip
+        for section in self.sections:
+            layout.addWidget(section)
         layout.addStretch(1)
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
@@ -263,7 +258,7 @@ class EnvironmentPanel(QWidget):
 
     def _build_choices(self):
         """Space, collisions and the integrator, each chosen before a run."""
-        self.space = Section("Space", expanded=False)
+        self.space = Section("Metric of space", expanded=False)
         self.metric = _choices(METRIC_CHOICES, "The metric of space, chosen before a run (A5.14)")
         self.space.add(QLabel("Distance is measured by"))
         self.space.add(self.metric)
@@ -317,6 +312,12 @@ class EnvironmentPanel(QWidget):
         self.laws_section.add(self.since)
         self.laws_section.add(self.laws)
 
+    def add_section(self, section):
+        """A later tier's section, placed before the Laws; the window shows and reads it."""
+        self._layout.insertWidget(self._layout.indexOf(self.laws_section), section)
+        self.sections.insert(self.sections.index(self.laws_section), section)
+        return section
+
     def _set_uniform(self):
         texts = [line.text() for line in self.uniform_components[: self.axes]]
         self.sandbox.set_uniform_field(texts)
@@ -327,16 +328,8 @@ class EnvironmentPanel(QWidget):
         env, flat = snapshot["environment"], snapshot["axes"] > 1
         self.axes = snapshot["axes"]
         self.line_note.setVisible(not flat)
-        for section in (
-            self.planet,
-            self.uniform,
-            self.gravitation,
-            self.space,
-            self.collisions,
-            self.stepping,
-            self.laws_section,
-        ):
-            section.setEnabled(flat)  # fmt: skip
+        for section in self.sections:
+            section.setEnabled(flat)
         for widget in self._third_g:
             widget.setVisible(snapshot["axes"] == 3)
         fields = {found["name"]: found for found in env["fields"]}
