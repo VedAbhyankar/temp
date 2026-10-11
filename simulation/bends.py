@@ -13,6 +13,51 @@ from engine.tier5_gravitation import fields
 from engine.tier7_collision import outline
 from simulation import interactions, universe
 
+# --- Tier 1: the number of axes of space (A1.14) --------------------------------------------
+
+
+def _most_axes(value):
+    found = int(value) if isinstance(value, str) else value
+    if isinstance(found, bool) or found not in (3, 4):
+        raise ValueError(f"space has at most 3 axes, or 4 in a bent universe, not {value!r}")
+    return found
+
+
+def _axes_rule(most):
+    if most == 3:
+        return "a scene has one axis, two or three"
+    return "a scene may have four axes, and gravitation there falls as 1 / r³ by Gauss's law"
+
+
+def _axes_admits(scene, most):
+    """A scene of more axes than the bend allows keeps the bend (A1.14)."""
+    if scene.axes > most:  # A1.14
+        raise ValueError(f"the scene has {scene.axes} axes; set fewer first (A1.14)")
+
+
+universe.register_bend(
+    "A1.14",
+    "The number of axes of space",
+    tier=1,
+    ours="a scene has one axis, two or three",
+    parameter="the most axes a scene may have",
+    kind="choice",
+    choices=("3", "4"),
+    ours_value=3,
+    allowed="3, or 4",
+    meaning="Space has a fourth axis, w, at right angles to x, y and z. A vector has four "
+    "parts and the same operations (Tier 1's Vector holds any number). Gauss's law spreads a "
+    "mass's pull over the sphere about it, of area 2π² r³ in four axes, so gravitation falls as "
+    "1 / r³; no bound orbit is stable, as Ehrenfest showed in 1917. A four-axis scene holds "
+    "bodies with a mass, their pushes and gravitation between them, and refuses a planet, "
+    "shapes, springs and charges; the sandbox's views, drawn in two axes or three, do not open "
+    "one yet.",
+    checked=_most_axes,
+    rule=_axes_rule,
+    admits=_axes_admits,
+)
+
+
 # --- Tier 1: the metric of space (A1.3, A5.14) ---------------------------------------------
 
 
@@ -126,51 +171,6 @@ universe.register_bend(
     withholds=_norm_withholds,
     admits=_norm_admits,
     changed=_norm_changed,
-)
-
-
-# --- Tier 1: the number of axes of space (A1.14) --------------------------------------------
-
-
-def _most_axes(value):
-    found = int(value) if isinstance(value, str) else value
-    if isinstance(found, bool) or found not in (3, 4):
-        raise ValueError(f"space has at most 3 axes, or 4 in a bent universe, not {value!r}")
-    return found
-
-
-def _axes_rule(most):
-    if most == 3:
-        return "a scene has one axis, two or three"
-    return "a scene may have four axes, and gravitation there falls as 1 / r³ by Gauss's law"
-
-
-def _axes_admits(scene, most):
-    """A scene of more axes than the bend allows keeps the bend (A1.14)."""
-    if scene.axes > most:  # A1.14
-        raise ValueError(f"the scene has {scene.axes} axes; set fewer first (A1.14)")
-
-
-universe.register_bend(
-    "A1.14",
-    "The number of axes of space",
-    tier=1,
-    ours="a scene has one axis, two or three",
-    parameter="the most axes a scene may have",
-    kind="choice",
-    choices=("3", "4"),
-    ours_value=3,
-    allowed="3, or 4",
-    meaning="Space has a fourth axis, w, at right angles to x, y and z. A vector has four "
-    "parts and the same operations (Tier 1's Vector holds any number). Gauss's law spreads a "
-    "mass's pull over the sphere about it, of area 2π² r³ in four axes, so gravitation falls as "
-    "1 / r³; no bound orbit is stable, as Ehrenfest showed in 1917. A four-axis scene holds "
-    "bodies with a mass, their pushes and gravitation between them, and refuses a planet, "
-    "shapes, springs and charges; the sandbox's views, drawn in two axes or three, do not open "
-    "one yet.",
-    checked=_most_axes,
-    rule=_axes_rule,
-    admits=_axes_admits,
 )
 
 

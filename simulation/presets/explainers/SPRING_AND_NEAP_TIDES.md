@@ -14,7 +14,7 @@ At new and full Moon, cos ψ = ±1, the ranges add: 0.535156 + 0.245743 = 0.7808
 
 A flat scene, stepped every half hour by *Velocity Verlet*, with gravitation between bodies. The Sun rests at the origin. The Earth and the Moon circle their centre of mass, 1 au from the Sun, at the speed of a circular orbit; the Moon starts new, 384 400 km from the Earth toward the Sun, at the speed of a circle about the pair's centre of mass. The scene stops after one synodic month, 29.530589 days, 2 551 443 s, after 1418 steps. The tide readings work each source's range and the two together from the bodies' places at each moment (`simulation/tide_readings.py`). The start ignores the Sun's pull on the Earth–Moon pair, so the Moon's path is a little out of round: at the daily readings its distance runs from 374 108 to 386 795 km.
 
-The run takes past two minutes, so it ships precomputed (decision 6): `simulation/presets/runs/SPRING_AND_NEAP_TIDES.json`, written by `python tools/long_runs.py tides SPRING_AND_NEAP_TIDES --every 48`, holds its seed (the step, the integrator, the stop, each body's start; the scene draws no random numbers) and the readings once a day. A test marked slow runs it again and checks every reading.
+The run takes past two minutes, so it ships precomputed (decision 6): `simulation/presets/runs/SPRING_AND_NEAP_TIDES.json`, written by `python tools/precompute_tides.py SPRING_AND_NEAP_TIDES --every 48`, holds its seed (the step, the integrator, the stop, each body's start; the scene draws no random numbers) and the readings once a day. A test marked slow runs it again and checks every reading.
 
 ### Look
 

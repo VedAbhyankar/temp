@@ -1,7 +1,7 @@
 # Plan: Tier 11a, charge, static fields and the Lorentz force
 
-Part of `docs/plans/archive/tier11.md`, the index of Tier 11's four sub-tiers. Package `engine/tier11a_charge/`. Written on
-2026-10-06 from the 11a section of the draft (`docs/plans/archive/tier11.md` on `wip/plans-tiers-8-13`), in the form of the
+Part of `docs/plans/tier11.md`, the index of Tier 11's four sub-tiers. Package `engine/tier11a_charge/`. Written on
+2026-10-06 from the 11a section of the draft (`docs/plans/tier11.md` on `wip/plans-tiers-8-13`), in the form of the
 finished Tier 8 plan, against Tier 5's environment (`engine/tier5_gravitation/fields.py`, `calculus.py`), Tier 10's
 plan (its trigger, `docs/plans/tier10.md`) and the measured-data convention of `docs/DATA.md` (A0.40, on branch
 `wip/tier7-contacts`). Assumption ids A11.1 to A11.18 (the index fixes the ranges); data ids D11a.n.
@@ -93,7 +93,7 @@ uses `quoted()` alone for no historical figure. It estimates an uncertainty from
 model, labelled "estimated from the scatter about the inverse square": with the scale fitted to all three trials (two
 degrees of freedom left), the logarithmic residuals scatter by 7.2%, and trial 3 lies 1.15 such σ below the fitted
 law. The estimate is circular by construction (it measures how well three trials agree with one scale, and cannot test
-the law beyond that), and the lesson calls the estimate circular. The preset runs Coulomb's leakage as a "what if": each ball keeping
+the law beyond that), and the lesson says so. The preset runs Coulomb's leakage as a "what if": each ball keeping
 93.64% of its charge, √(575.5/656.34), brings trial 3 into line.
 
 #### The exponent of the inverse square
@@ -209,7 +209,7 @@ over the area of a sphere. They differ in three ways: charge has two signs, so l
 between two protons is 1.2356 × 10³⁶ times their gravitational pull; and a charge in motion also makes a magnetic
 field, where a moving mass's counterpart waits for general relativity. `coulomb_force` is a near-duplicate of
 `gravitational_force`, by the spec's rule against a generic inverse-square abstraction before a third such force
-exists, and its docstring calls it a near-duplicate.
+exists, and its docstring says so.
 
 ### Superposition
 

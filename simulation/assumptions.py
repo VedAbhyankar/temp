@@ -51,31 +51,15 @@ ASSUMPTIONS = (
     ),
     Assumption(
         "A0.26",
-        "Scheduled changes add to the acceleration and land on a step",
-        "A body's acceleration is its given acceleration plus the sum of its scheduled changes "
-        "in force: a change adds its acceleration from its moment, until its end if one is "
-        "given, on top of what the body already has. Each change takes effect at the first "
-        "step boundary whose time range reaches its moment or its end, since acceleration holds "
-        "through each step (A0.15); a moment already passed cannot be scheduled. Re-opened in "
-        "Tier 0 (re-opening 12): a change once replaced the acceleration.",
-        [
-            f"{_SCENE}.schedule_acceleration",
-            f"{_SCENE}._apply_acceleration",
-            f"{_SCENE}._total_acceleration",
-            f"{_SCENE}._apply_due_changes",
-        ],
+        "Scheduled changes land on a step",
+        "A scheduled change of acceleration takes effect at the first step boundary whose "
+        "time range reaches its moment, since acceleration holds through each step (A0.15); "
+        "a moment already passed cannot be scheduled.",
+        [f"{_SCENE}.schedule_acceleration", f"{_SCENE}._apply_due_changes"],
         [
             f"{_TESTS}test_a_scheduled_change_takes_effect_at_the_first_step_whose_time_reaches_it",
             f"{_TESTS}test_a_rocket_burns_for_10s_then_coasts_up_to_3040_8m_and_back_down"
             "_at_55_3195s",
-            "tests/test_tier0_superposed_changes.py::"
-            "test_a_change_of_6_added_at_3_s_acts_on_top_of_minus_9_8_m_per_s2",
-            "tests/test_tier0_superposed_changes.py::"
-            "test_a_change_with_an_end_adds_only_until_its_end",
-            "tests/test_tier0_superposed_changes.py::test_a_reset_undoes_an_edit_of_the_given"
-            "_acceleration_and_the_change_adds_to_the_start",
-            "tests/test_tier0_superposed_changes.py::"
-            "test_a_change_made_in_this_run_is_not_removed_until_a_reset",
         ],
     ),
     Assumption(
@@ -146,7 +130,7 @@ ASSUMPTIONS = (
         "A run has a limit",
         "run() steps to the scene's stop, a finite one: at its time limit, or after "
         "RUN_STEP_LIMIT steps, it stops and says the stop was not reached. A stopping time "
-        "at or before now is never reached: run() takes no step and says the stop was not reached.",
+        "at or before now is never reached: run() takes no step and says so.",
         [f"{_SCENE}.run"],
         [
             f"{_TESTS}test_a_watch_never_answered_runs_to_the_limit_and_says_so",
@@ -1145,7 +1129,7 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
     ),
     Assumption(
         "A5.30",
-        "A planet may turn, when the scene makes it turn",
+        "A planet may turn, when the scene says so",
         "A scene's planet turns only when set_planet asks it to, at its sidereal rate (the "
         "Earth's 7.292115e-5 rad/s, IERS 2010), the origin at a chosen latitude, the plumb line's, "
         "as a place is stated (A10.12). The scene's frame "
@@ -1856,7 +1840,7 @@ TIER9_ASSUMPTIONS = (
         "A body held by springs, dashpots and drives to fixed points along one line carries "
         "the damped, driven oscillator's closed form (A9.15), begun afresh at every change; "
         "every step its place and velocity must overlap the closed form's within their "
-        "ranges, or the step is reported as failed. Past an anchor the line's law ends, and the "
+        "ranges, or the step fails and says so. Past an anchor the line's law ends, and the "
         "form with it.",
         [f"{_OSC}.Oscillation.check", f"{_SCENE}.reading"],
         [f"{_SPRUNG}test_a_block_on_a_spring_in_the_earths_pull_follows_its_closed_form"],

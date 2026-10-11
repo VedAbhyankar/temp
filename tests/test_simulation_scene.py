@@ -129,11 +129,8 @@ def test_a_car_braking_from_30m_per_s_at_6m_per_s2_stops_after_5s_and_75m():
 
 def test_a_rocket_burns_for_10s_then_coasts_up_to_3040_8m_and_back_down_at_55_3195s():
     scene = Scene(step_size=decimal("0.01", SECOND))
-    rocket = scene.add_object("Rocket", x=0.0 * METRE, v=0.0 * MS, a=0.0 * MS2)
-    scene.schedule_acceleration(
-        rocket.id, 0.0 * SECOND, decimal("20", MS2), until=decimal("10", SECOND)
-    )
-    scene.schedule_acceleration(rocket.id, decimal("10", SECOND), G)  # the engine's cut-out, then G
+    rocket = scene.add_object("Rocket", x=0.0 * METRE, v=0.0 * MS, a=decimal("20", MS2))
+    scene.schedule_acceleration(rocket.id, decimal("10", SECOND), G)
     apex = scene.watch_velocity(rocket.id, 0.0 * MS)
     crash = scene.watch_position(rocket.id, 0.0 * METRE)
     scene.stop_when(crash)
@@ -150,7 +147,7 @@ def test_a_rocket_burns_for_10s_then_coasts_up_to_3040_8m_and_back_down_at_55_31
 def test_a_scheduled_change_takes_effect_at_the_first_step_whose_time_reaches_it():
     scene = Scene(step_size=decimal("0.001", SECOND))
     cart = scene.add_object("Cart", x=0.0 * METRE, v=0.0 * MS, a=1.0 * MS2)
-    scene.schedule_acceleration(cart.id, decimal("0.0105", SECOND), 1.0 * MS2)  # adds 1 to 1
+    scene.schedule_acceleration(cart.id, decimal("0.0105", SECOND), 2.0 * MS2)
     for _ in range(10):
         scene.step()
     assert agrees(scene.reading(cart.id).a, 1.0 * MS2)  # t = 0.010 s: not yet

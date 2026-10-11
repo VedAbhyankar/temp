@@ -8,7 +8,7 @@ At burnout, t = 10 s, it is doing 200 m/s at 1000 m. Coasting, it rises another 
 
 ### In the scene
 
-The Rocket at x = 0 m, at rest, with no given acceleration, stepped every 0.01 s. A change adds 20 m/s² from t = 0 until t = 10 s, the burn, and a change adds −9.8 m/s² from t = 10 s, the coast: the sum in force is 20 m/s² up to 10 s and −9.8 m/s² after. Two watches ask when the rocket reaches the top (v = 0) and when it returns (x = 0), and the scene stops at the return. Neither answer comes at t = 0, since an event is a crossing.
+The Rocket at x = 0 m, at rest, a = 20 m/s², stepped every 0.01 s. A change to a = −9.8 m/s² is scheduled at t = 10 s. Two watches ask when the rocket reaches the top (v = 0) and when it returns (x = 0), and the scene stops at the return. Neither answer comes at t = 0, since an event is a crossing.
 
 ### Look
 
@@ -36,13 +36,7 @@ rocket = scene.add_object(
     "Rocket",
     x=0.0 * METRE,
     v=0.0 * METRE_PER_SECOND,
-    a=0.0 * METRE_PER_SECOND_SQUARED,
-)
-scene.schedule_acceleration(
-    rocket.id,
-    0.0 * SECOND,
-    decimal("20", METRE_PER_SECOND_SQUARED),
-    until=decimal("10", SECOND),
+    a=decimal("20", METRE_PER_SECOND_SQUARED),
 )
 scene.schedule_acceleration(
     rocket.id, decimal("10", SECOND), decimal("-9.8", METRE_PER_SECOND_SQUARED)

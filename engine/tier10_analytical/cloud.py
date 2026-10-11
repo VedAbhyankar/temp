@@ -16,7 +16,7 @@ The cloud is its boundary, a loop of states, each stepped as its own system. Its
 trapezoid sum around the loop, exact for the polygon through the points. The curve between
 them is not stepped; the polygon's error is estimated by Richardson's rule from the loop of
 every other point, whose error is four times as large for a smooth loop: (I_N - I_N/2) / 3.
-A loop stretched into a filament outruns its points, and the estimate grows
+A loop stretched into a filament outruns its points, and the estimate grows to say so
 (A10.19).
 
 Derivation: docs/tier_notes/tier10.md, "Phase space, and Liouville's theorem".

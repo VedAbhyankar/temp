@@ -111,7 +111,7 @@ RUN = Path(__file__).resolve().parents[1] / "simulation/presets/runs/SPRING_AND_
 
 def _precompute():
     spec = importlib.util.spec_from_file_location(
-        "long_runs", Path(__file__).resolve().parents[1] / "tools/long_runs.py"
+        "precompute_tides", Path(__file__).resolve().parents[1] / "tools/precompute_tides.py"
     )
     tool = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(tool)

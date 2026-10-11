@@ -55,7 +55,7 @@ two plans disagree, the line below settles it.
     declared at checkpoints; outcomes drawn from recorded seeds; stop after 14c and 15c in full, with 14d, 15d and 16
     as data comparisons and sketches.
 
-16. After Tier 13b (the owner, 2026-10-07; `archive/after_tier_13.md`): the line continues past quantum mechanics through
+16. After Tier 13b (the owner, 2026-10-07; `after_tier_13.md`): the line continues past quantum mechanics through
     operators and symmetry (14e), relativistic quantum mechanics, quantized fields, QED, the gauge principle,
     non-abelian gauge theories, symmetry breaking and the renormalization group (16a to 16g), all in full.
     Overrides decision 15's stop after 14c and 15c and its Tier 16 sketch. The book gains Parts X to XII.

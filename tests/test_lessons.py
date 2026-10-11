@@ -16,7 +16,7 @@ The lesson is the tier's notes; the book is a book of its own, one click away.
 Where it is built, Book shows it in place of the lesson, by QtWebEngine, and a
 link in it to preset:KEY, a link to a preset's card or the card itself loads
 that scene; picking a lesson shows the lesson again, and the book opens in the
-system's browser. Where it is not built, the window reports the book as not built. Every other test's
+system's browser. Where it is not built, the window says so. Every other test's
 window is given an empty book.
 
 Run offscreen (QT_QPA_PLATFORM=offscreen); skipped where PySide6 is absent.

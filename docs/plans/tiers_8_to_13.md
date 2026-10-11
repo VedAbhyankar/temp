@@ -11,7 +11,7 @@ four sub-tiers (11a charges and the Lorentz force, 11b induction, 11c fields tha
 | `docs/plans/tier8.md` | Constraints, joints, Coulomb friction, warm starting. |
 | `docs/plans/tier9.md` | Springs, damping, resonance, coupled oscillators, the chain and the wave equation. |
 | `docs/plans/tier10.md` | Generalized coordinates, the Lagrangian, the Hamiltonian, Noether, Liouville, chaos. |
-| `docs/plans/archive/tier11.md` | 11a, 11b, 11c and 11d. |
+| `docs/plans/tier11.md` | 11a, 11b, 11c and 11d. |
 | `docs/plans/tier12.md` | Temperature, pressure, entropy, the arrow of time. |
 | `docs/plans/tier13b.md` | Special relativity, forced twice: by a hot gas and by Maxwell's equations. |
 
@@ -135,7 +135,7 @@ theorem becomes code: a coordinate on which L does not depend is found, and its 
 area, chaos and the prediction horizon, Bertrand's theorem (the inverse-cube universe), the brachistochrone and the
 bead on a spinning hoop are its scenes.
 
-Tier 11: electromagnetism in four sub-tiers (`archive/tier11.md`, and section 4 below). 11a adds charge, the ampere,
+Tier 11: electromagnetism in four sub-tiers (`tier11.md`, and section 4 below). 11a adds charge, the ampere,
 Coulomb's law, the magnetic field, the Lorentz force stepped by the Boris pusher (whose phase error per step is known
 in closed form) and the three-axis cross product. 11b adds Faraday's law, Lenz's law as energy conservation, and
 circuits with resistance and inductance, in the quasi-static limit. 11c relaxes A5 for electromagnetism: fields with a
@@ -157,7 +157,7 @@ energy as one quantity. Newtonian mechanics stays, as the limit β → 0 with a 
 ## 4. Proposed amendment to the spec: electromagnetism, fields that move, and optics
 
 This section is a proposal to change the spec, made explicitly as the spec's Operating Instructions, item 7, and
-CLAUDE.md, rule 8, ask: a tier boundary that turns out wrong is stated as wrong, with the code-level reason.
+CLAUDE.md, rule 8, ask: a tier boundary that turns out wrong is said so, with the code-level reason.
 
 ### 4.1 What the spec says, and why it cannot carry what the owner asked
 
@@ -280,7 +280,7 @@ steadily) forbids, or Galileo's transformation is wrong. Tier 13b keeps the prin
 
 Radiation reaction (an accelerated charge's own field acting on it: the energy it radiates is read from the Poynting
 flux and shown in the energy ledger as radiated and not taken from the charge, with its size bounded, see
-`archive/tier11.md`); dispersive media on the grid (a rainbow is a ray preset, with the ray model's n(λ)); nonlinear optics;
+`tier11.md`); dispersive media on the grid (a rainbow is a ray preset, with the ray model's n(λ)); nonlinear optics;
 three-axis grids beyond small tests (cost: section 10); quantum optics.
 
 ## 5. The foundational assumptions mapped to the code
@@ -482,7 +482,7 @@ must be so" section added to that tier's notes):
 | P7 | Units shown by name in the sandbox (N, J, W, C, V, T, Ω, H, F, Wb, K) | the readings print "kg m^2/(s^3 A)" for a volt otherwise | a formatting table in `viz/formatting.py`, with 11a |
 | P8 | A field that is its own state, stepped on the scene's clock | Tier 9's string; 11c's grid | built at Tier 9 and 11c, each forced; P5 leaves a place for it in the step |
 | P9 | Constraint forces in the readings: normal, friction, tension, each an arrow and an Inspector row, and its work | Tier 8 | Tier 8's S role |
-| P10 | Speed: Quantity addition costs 1.13 µs and multiplication 2.03 µs on this machine; a 200 × 200 Yee grid step in plain floats 22.8 ms; in Quantities about 1 s | 11c and Tier 12 | 11c's grid in floats with a proven global rounding bound (`archive/tier11.md`, decision D11); Tier 12's gas event by event |
+| P10 | Speed: Quantity addition costs 1.13 µs and multiplication 2.03 µs on this machine; a 200 × 200 Yee grid step in plain floats 22.8 ms; in Quantities about 1 s | 11c and Tier 12 | 11c's grid in floats with a proven global rounding bound (`tier11.md`, decision D11); Tier 12's gas event by event |
 | P11 | The engine imports `math` alone (`tests/test_architecture.py`): no `array`, `heapq` or `random` in `engine/` | the grid is a list of lists of floats; the gas's event queue a binary heap written in the engine; random starting states drawn in `simulation/` | each tier's E role |
 
 ## 11. Where each tier's error is proven, and where it is estimated

@@ -10,13 +10,13 @@ from range_checks import assert_zero_within
 
 def test_the_owner_example_is_written_as_its_bound():
     x = Quantity(1.38778e-17, METRE, 1.2e-05)
-    assert format(x) == "|x| ≤ 1.3e-05 m"
-    assert str(x) == "|x| ≤ 1.3e-05 m"
+    assert format(x) == "|x| ≤ 1.2e-05 m"
+    assert str(x) == "|x| ≤ 1.2e-05 m"
 
 
 def test_a_range_holding_zero_with_a_zero_midpoint_is_written_as_its_bound():
     assert str(Quantity(0.0, METRE, 1e-05)) == "|x| ≤ 1e-05 m"
-    assert str(Quantity(-1.0e-17, METRE, 1.2e-05)) == "|x| ≤ 1.3e-05 m"
+    assert str(Quantity(-1.0e-17, METRE, 1.2e-05)) == "|x| ≤ 1.2e-05 m"
 
 
 def test_a_range_without_zero_is_written_as_before():
@@ -35,7 +35,7 @@ def test_an_exact_zero_is_written_as_zero():
 
 def test_a_vector_writes_each_component_with_its_own_range():
     v = Vector2(Quantity(1.0, METRE, 0.0), Quantity(1.38778e-17, METRE, 1.2e-05))
-    assert str(v) == "(1, |x| ≤ 1.3e-05) m"
+    assert str(v) == "(1, |x| ≤ 1.2e-05) m"
 
 
 def test_a_vector_with_no_hidden_zero_keeps_its_shared_spread():

@@ -6,7 +6,7 @@ assumptions bent, the questions asked of the run and the goals to reach; a compi
 leaves unsaid with defaults it reports, turns it into the Scene's own calls, runs it and renders it. A parameter
 search finds the least a person must state for a question to have an answer at the asked tolerance, and an inverse
 search finds the parameter that meets a goal, with a proof that the found range meets it. The plan assumes the
-packages of `docs/plans/architecture.md`; where it names today's paths, it marks them as today's.
+packages of `docs/plans/architecture.md`; where it names today's paths it says so.
 
 ## 1. Purpose and readers
 
@@ -664,7 +664,7 @@ cost is bounded by the run-time budget (decision 6 of `docs/plans/decisions.md`,
 A World run's range is estimated, so a proof over it is labelled estimated, as the Laws table labels it today. A
 parameter outside every assumption's range (a restitution above 1 without a bend) is refused, with the assumption.
 Where the ranges are too wide for the tolerance even with everything stated (a chaotic system past its prediction
-horizon, Tier 10's double pendulum), the search reports the ranges too wide for the tolerance and gives the tolerance the engine can meet.
+horizon, Tier 10's double pendulum), the search says so and gives the tolerance the engine can meet.
 
 ## 8. The inverse search: goals with a proof
 
@@ -712,7 +712,7 @@ Tests, scenario-named, in `tests/test_language_*.py`:
 - `test_language_dimensions.py`: `20 m + 3 s` refused at column 5 with both units; `polar(20 m/s, 45 deg)` is a
   velocity; `km/h` reads 10 km/h as 2.777… m/s with the division's rounding in its range.
 - `test_language_tiers.py`: `tier 5` with `collisions contact` refused naming Tier 7 and A7.1; a program with no
-  tier line gets Tier 7 from its contact and the record lists Tier 7 for it.
+  tier line gets Tier 7 from its contact and the record says so.
 - `test_language_bends.py`: `bend` on a bendable assumption lowers to its switch; on another is refused with the
   statement.
 - `test_language_presets.py`: for every preset, `simulation/programs/<KEY>.mm` compiles to the same Scene calls

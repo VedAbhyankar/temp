@@ -379,25 +379,15 @@ class Charges:
             self.charges[k] = self.charges[k] * functions.exp(-rate * dt)
             self.main = self.shadow = None
 
-    def acceleration(self, scene, obj, shared=None):
-        """The acceleration the held body has now: the Lorentz force and the rest over m.
-
-        `shared`: a recording loop's dict. Every held body's forces come from the same places
-        and velocities, so the loop computes them once and each body reads its own entry.
-        """
-        forces = None if shared is None else shared.get("charges")
-        if forces is None:
-            places = {k: scene.get_object(k).particle.x for k in self.charges}
-            velocities = {k: scene.get_object(k).particle.v for k in self.charges}
-            forces = self.forces(scene, places, velocities)
-            if shared is not None:
-                shared["charges"] = forces
-        e, b, other = forces[obj.id]
+    def acceleration(self, scene, obj):
+        """The acceleration the held body has now: the Lorentz force and the rest over m."""
+        places = {k: scene.get_object(k).particle.x for k in self.charges}
+        velocities = {k: scene.get_object(k).particle.v for k in self.charges}
+        e, b, other = self.forces(scene, places, velocities)[obj.id]
         q = self.charges[obj.id]
-        velocity = scene.get_object(obj.id).particle.v
         if obj.id in self.drags:  # A11.88: Stokes's drag, -zeta v
-            other = other - self.drags[obj.id] * velocity
-        return (e + q * lorentz.magnetic_part(velocity, b) + other) * (1.0 / obj.mass)
+            other = other - self.drags[obj.id] * velocities[obj.id]
+        return (e + q * lorentz.magnetic_part(velocities[obj.id], b) + other) * (1.0 / obj.mass)
 
     # --- energy and the laws ------------------------------------------------------------
 

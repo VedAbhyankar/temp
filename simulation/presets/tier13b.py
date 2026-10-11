@@ -358,7 +358,8 @@ def twin_paradox(scene):
                                  NO_ACCELERATION)  # fmt: skip
     brake = Vector2(decimal("-8", DIMENSIONLESS) * C / (3.0 * TURN), 0.0 * METRE_PER_SECOND_SQUARED)
     start_turn = decimal("5", DIMENSIONLESS) * YEAR - 0.5 * TURN
-    scene.schedule_acceleration(traveller.id, start_turn, brake, until=start_turn + TURN)
+    scene.schedule_acceleration(traveller.id, start_turn, brake)
+    scene.schedule_acceleration(traveller.id, start_turn + TURN, NO_ACCELERATION)
     scene.watch_proper_time(traveller.id, decimal("3", DIMENSIONLESS) * YEAR)
     scene.stop_at_time(decimal("10", DIMENSIONLESS) * YEAR)
 

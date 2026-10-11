@@ -46,7 +46,7 @@ ASSUMPTIONS = (
         "line along one of their faces' normals, for two discs the line of centres, for a disc "
         "and a polygon a face's normal or the line from a corner to the centre. Whether they "
         "touch is decided on the values the step reached, as an event is noticed; where the "
-        "ranges leave it undecided, the manifold states the undecided result in words.",
+        "ranges leave it undecided, the manifold says so in words.",
         [
             f"{_PKG}.narrow.contact",
             f"{_PKG}.narrow.separations",

@@ -14,7 +14,7 @@ A scene in space, since a wire across a flat scene would lift charges out of it 
 
 At t = 0 s, at the first needle B = (−1.69974 × 10⁻⁵, 1.7 × 10⁻⁵, 0) T, the wire's part, 1.69974 × 10⁻⁵ T toward the west, equal to B_h within 0.015%: a needle along B stands 44.996° west of north. At the second, B = (−8.49869 × 10⁻⁶, 1.7 × 10⁻⁵, 0) T and 26.56°; at the third, (−4.24934 × 10⁻⁶, 1.7 × 10⁻⁵, 0) T and 14.03°. The ranges read 8 × 10⁻¹⁵ T and less.
 
-At t = 0.1 s, nothing has changed: the bodies are at rest, the fields do not depend on time (A11.8: a field is that of its sources where they are now).
+At t = 0.1 s, nothing has changed: the bodies are at rest, the fields do not depend on time, and the scene says so (A11.8: a field is that of its sources where they are now).
 
 ### What it shows
 

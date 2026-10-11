@@ -31,7 +31,6 @@ from engine.tier0_kinematics_scalar.quantity import (
     require,
 )
 from engine.tier0_kinematics_scalar.quantity import agrees as quantities_agree
-from engine.tier0_kinematics_scalar.quantity import rounded_up  # noqa: F401  (the sandbox writes ranges rounded up)
 from engine.tier1_vectors import closed_form as vector_calculator
 from engine.tier1_vectors.assumptions import ASSUMPTIONS as TIER1_ENGINE
 from engine.tier1_vectors.telemetry import TELEMETRY
@@ -769,12 +768,7 @@ def schedule_rows(scene, object_id=None):
             force = None if change.force is None else figure(change.force)
             row |= {"kind": "force", "name": change.name, "force": force}
         else:
-            row |= {
-                "kind": "acceleration",
-                "acceleration": figure(change.acceleration),
-                "until": None if change.until is None else figure(change.until),
-                "total": figure(scene.acceleration_from_change(change)),  # A0.26: the sum
-            }
+            row |= {"kind": "acceleration", "acceleration": figure(change.acceleration)}
         rows.append(row)
     return rows
 

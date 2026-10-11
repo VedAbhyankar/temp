@@ -119,10 +119,7 @@ def test_halving_the_step_moves_the_noticed_landing_and_every_run_is_still_valid
 
 def test_the_calculator_curve_follows_the_same_history_as_the_body():
     scene = Scene(step_size=decimal("0.01", SECOND))
-    rocket = scene.add_object("Rocket", x=0.0 * METRE, v=0.0 * MS, a=0.0 * MS2)
-    scene.schedule_acceleration(
-        rocket.id, 0.0 * SECOND, decimal("20", MS2), until=decimal("10", SECOND)
-    )
+    rocket = scene.add_object("Rocket", x=0.0 * METRE, v=0.0 * MS, a=decimal("20", MS2))
     scene.schedule_acceleration(rocket.id, decimal("10", SECOND), G)
     scene.run(limit=decimal("20", SECOND))
     curve = readings.calculator_curve(

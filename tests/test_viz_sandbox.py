@@ -188,7 +188,7 @@ def test_a_trip_with_scheduled_changes_runs_from_the_inspector(window):
     car = window.add_object("Car")
     type_into(window.inspector.fields["a"], "2")
     editor = window.inspector.schedule_editor
-    for when, becomes in (("10", "-2"), ("30", "-4")):  # each adds to the car's acceleration
+    for when, becomes in (("10", "0"), ("30", "-4")):
         editor.when.setText(when)
         editor.becomes.setText(becomes)
         editor.add_change.click()
@@ -384,7 +384,7 @@ def test_the_evidence_page_sets_each_theory_beside_its_measurement(window, monke
                 ("Newton, beside a figure with no sigma", measured.value, printed),
                 ("Newton, beside a bound", measured.value, bound)]  # fmt: skip
 
-    window.load_preset("CAR_FROM_REST")  # no evidence: the page reports the absence
+    window.load_preset("CAR_FROM_REST")  # no evidence: the page says so
     window.drawer.setCurrentWidget(window.evidence_panel)
     assert window.evidence_panel.rows() == [] and not window.evidence_panel.note.isHidden()
     monkeypatch.setattr(presets.find_preset("BALL_DROP"), "evidence", evidence)

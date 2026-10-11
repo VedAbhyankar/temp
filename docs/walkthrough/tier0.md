@@ -74,7 +74,7 @@ The window is proven, step by step. At 2.020 s Euler's height was 20 − 4.9 × 
 
 ### What it shows
 
-Galileo's naturally accelerated motion, the velocity gaining 9.8 m/s each second and the height falling as the square of the time, stepped by an integrator that lags a body speeding up by ½·|a|·t·dt and carries that lag in every range. The landing is noticed late, by between half a step and a step and a half, and the window around it is a proof of where the true landing lies.
+Galileo's naturally accelerated motion, the velocity gaining 9.8 m/s each second and the height falling as the square of the time, stepped by an integrator that lags a body speeding up by ½·|a|·t·dt and says so in every range. The landing is noticed late, by between half a step and a step and a half, and the window around it is a proof of where the true landing lies.
 
 ## 2. Position, velocity and acceleration on the graphs: [Car accelerating from rest](preset:CAR_FROM_REST)
 
@@ -242,7 +242,7 @@ Press Play again. Tier 0's car does not stay stopped: its −6 m/s² goes on act
 
 ### A scheduled change
 
-To keep the car stopped, add 6 m/s² to its acceleration at 5 s: a scheduled change adds to the acceleration the body has, so −6 + 6 = 0 from then on (A0.26). Reload the preset, select the car (click it on the track, or in the Objects list), and in the Inspector's Scheduled changes of acceleration type `6` in the acceleration field and `5` in the from t field, leave until t empty, then press Add change. The table lists `5 s` and `adds 6 m/s^2; total 0 m/s^2` under `at t` and `acceleration added`. Run to the stop and play on: at 6 s the car still reads `75.015 ± 0.015 m`, its acceleration `0 m/s^2`. A change lands on the first step boundary that reaches its moment (A0.26). Remove change takes the selected row away before the change has taken effect; once it has, it is refused until Reset.
+To keep the car stopped, schedule its acceleration to 0 at 5 s. Reload the preset, select the car (click it on the track, or in the Objects list), and in the Inspector's Scheduled changes of acceleration type `5` in the time field and `0` in the acceleration field, then press Schedule. The table lists `5 s` and `0 m/s^2` under `at t` and `acceleration becomes`. Run to the stop and play on: at 6 s the car still reads `75.015 ± 0.015 m`, its acceleration `0 m/s^2`. A change lands on the first step boundary that reaches its moment (A0.26), and Remove change takes the selected row away.
 
 ## 10. No acceleration, no truncation: [Cruising at constant velocity](preset:CRUISING)
 
@@ -282,7 +282,7 @@ At t = 1 s, both read `15.10049 ± 0.00049 m`, and the meeting is noticed in the
 
 ### [Rocket: burn, then coast](preset:ROCKET)
 
-Load it (`--preset ROCKET`). The rocket at rest with no given acceleration, stepped every 0.01 s; select it and the Inspector's schedule lists two additions, `0 s` `adds 20 m/s^2 until 10 s; total 20 m/s^2`, the burn, and `10 s` `adds -9.8 ± 8.9e-16 m/s^2; total -9.8 ± 8.9e-16 m/s^2`, the coast. Watches for the top (v = 0) and the return (x = 0), the scene stopping at the return.
+Load it (`--preset ROCKET`). The rocket at rest with `20 m/s^2`, stepped every 0.01 s; select it and the Inspector's schedule lists `10 s` and `-9.8 ± 8.9e-16 m/s^2`. Watches for the top (v = 0) and the return (x = 0), the scene stopping at the return.
 
 At t = 10 s, by hand, 200 m/s at 1000 m; Euler's lag ½ × 20 × 10 × 0.01 = 1 m. The sandbox: `999 ± 1 m` at `200 ± 5.6e-12 m/s`, and the acceleration now reads `-9.8 ± 8.9e-16 m/s^2`: the change took effect at this step, and the calculator began its second stretch of closed form here (A0.32).
 
@@ -294,7 +294,7 @@ At t = 55.33 s, by hand, the fall from 3040.816 m takes √(2 × 3040.816/9.8) =
 
 ### [Accelerate, cruise, brake](preset:TRIP)
 
-Load it (`--preset TRIP`). The car starts with 2 m/s², and two changes add to it: `10 s` `adds -2 m/s^2; total 0 m/s^2` and `30 s` `adds -4 m/s^2; total -4 m/s^2`.
+Load it (`--preset TRIP`). Two changes are scheduled, `10 s` → `0 m/s^2` and `30 s` → `-4 m/s^2`.
 
 | t | the calculator, by hand | the sandbox shows |
 |---|---|---|

@@ -8,7 +8,7 @@ At 0.8 c, γ = 5/3. The home twin waits 10 years; each coasting year of the trav
 
 ### In the scene
 
-A relativistic scene in a plane, stepped every 0.01 year, run for 10 years. The home twin rests at the origin. The traveller leaves it at 0.8 c, brakes and reverses from 4.95 to 5.05 years under a scheduled proper acceleration added from 4.95 years until 5.05 years, and coasts home. A watch asks when the traveller's own clock reads 3 years.
+A relativistic scene in a plane, stepped every 0.01 year, run for 10 years. The home twin rests at the origin. The traveller leaves it at 0.8 c, brakes and reverses from 4.95 to 5.05 years by two scheduled proper accelerations, and coasts home. A watch asks when the traveller's own clock reads 3 years.
 
 ### Look
 
@@ -42,7 +42,8 @@ traveller = scene.add_object("Travelling twin", Vector2(ZERO, ZERO), speed("0.8"
                              NO_ACCELERATION)
 brake = Vector2(decimal("-8", DIMENSIONLESS) * C / (3.0 * TURN), 0.0 * METRE_PER_SECOND_SQUARED)
 start_turn = decimal("5", DIMENSIONLESS) * YEAR - 0.5 * TURN
-scene.schedule_acceleration(traveller.id, start_turn, brake, until=start_turn + TURN)
+scene.schedule_acceleration(traveller.id, start_turn, brake)
+scene.schedule_acceleration(traveller.id, start_turn + TURN, NO_ACCELERATION)
 scene.watch_proper_time(traveller.id, decimal("3", DIMENSIONLESS) * YEAR)
 scene.stop_at_time(decimal("10", DIMENSIONLESS) * YEAR)
 ```

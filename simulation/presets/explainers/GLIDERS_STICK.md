@@ -12,7 +12,7 @@ An air track, stepped every 0.1 ms, with *Collide and stick* chosen (`set_collis
 
 ### Look
 
-At t = 0.2 s, the collision: stick, (3, 0) and (0, 0) m/s before, (2, 0) and (2, 0) m/s after. Momentum 6 kg m/s: kept. Kinetic energy 9 J before, 6 J after: lost, as a sticking collision must, and the row lists the loss.
+At t = 0.2 s, the collision: stick, (3, 0) and (0, 0) m/s before, (2, 0) and (2, 0) m/s after. Momentum 6 kg m/s: kept. Kinetic energy 9 J before, 6 J after: lost, as a sticking collision must, and the row says so.
 
 At t = 0.3501 s, the light glider reaches 1 m: validated.
 

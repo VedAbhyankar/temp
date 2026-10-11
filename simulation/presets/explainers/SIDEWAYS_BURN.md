@@ -8,7 +8,7 @@ The motion has three stretches of constant acceleration, each in closed form. Un
 
 ### In the scene
 
-A flat scene. The Probe starts at (0, 0) m, moving at (10, 0) m/s, with a = (0, 0). A change adds (0, 2) m/s² from 2 s until 7 s, so the burn ends and the probe's acceleration is (0, 0) again. A watch asks when v_y reaches 5 m/s. The scene stops at t = 12 s and is stepped every 1 ms.
+A flat scene. The Probe starts at (0, 0) m, moving at (10, 0) m/s, with a = (0, 0). Two changes are scheduled: a = (0, 2) m/s² at 2 s and (0, 0) at 7 s. A watch asks when v_y reaches 5 m/s. The scene stops at t = 12 s and is stepped every 1 ms.
 
 ### Look
 
@@ -28,7 +28,7 @@ A path of a straight line, a parabola and a straight line, joined without a corn
 
 ### Try
 
-Move the end of the burn to 12 s, so it lasts 10 s: the probe ends at (120, 100) m, moving at (10, 20) m/s.
+Move the second change to 12 s, so the burn lasts 10 s: the probe ends at (120, 100) m, moving at (10, 20) m/s.
 
 ### Build it yourself
 
@@ -45,7 +45,11 @@ scene.schedule_acceleration(
     probe.id,
     decimal("2", SECOND),
     Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("2", METRE_PER_SECOND_SQUARED)),
-    until=decimal("7", SECOND),
+)
+scene.schedule_acceleration(
+    probe.id,
+    decimal("7", SECOND),
+    Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED),
 )
 scene.watch_velocity(probe.id, decimal("5", METRE_PER_SECOND), axis=1)
 scene.stop_at_time(decimal("12", SECOND))
