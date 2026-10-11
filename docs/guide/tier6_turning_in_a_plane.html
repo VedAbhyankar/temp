@@ -434,31 +434,31 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p>In a plane the cross product of <var>a</var> = (<var>a</var><sub><var>x</var></sub>, <var>a</var><sub><var>y</var></sub>) and <var>b</var> = (<var>b</var><sub><var>x</var></sub>, <var>b</var><sub><var>y</var></sub>) is one number:</p>
   <p class="formula"><var>a</var> × <var>b</var> = <var>a</var><sub><var>x</var></sub><var>b</var><sub><var>y</var></sub> − <var>a</var><sub><var>y</var></sub><var>b</var><sub><var>x</var></sub> = |<var>a</var>| |<var>b</var>| sin θ</p>
   <p>with θ the angle turned counterclockwise from <var>a</var> to <var>b</var>. Its size is the area of the parallelogram the two span, base |<var>a</var>| times height |<var>b</var>| sin θ; its sign says which way <var>b</var> lies from <var>a</var>, positive counterclockwise. It entered Tier 1's vectors when torque needed it, its two products and difference rounded and counted, its dimension the product of the two <a class="aid" href="correctness.html#assumption-A1.6">A1.6</a>:</p>
-  <figure class="code"><figcaption><span class="code-name">Vector.cross</span><span class="code-where">engine/tier1_vectors/vector.py · lines 140–164</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/vector.py" data-first="140" data-last="164"><span class="ln" data-n="140">    <span class="t-k">def</span> <span class="t-f">cross</span>(self, other):</span>
-<span class="ln" data-n="141">        <span class="t-d">"""The cross product: in a plane the signed area of the parallelogram two vectors</span></span>
-<span class="ln" data-n="142"><span class="t-d">        span, a number; in space the vector at right angles to both, of that area.</span></span>
-<span class="ln" data-n="143"></span>
-<span class="ln" data-n="144"><span class="t-d">            flat:  a × b = a_x b_y - a_y b_x</span></span>
-<span class="ln" data-n="145"><span class="t-d">            space: a × b = (a_y b_z - a_z b_y, a_z b_x - a_x b_z, a_x b_y - a_y b_x)</span></span>
-<span class="ln" data-n="146"></span>
-<span class="ln" data-n="147"><span class="t-d">        It is positive (or points along +z) when `other` lies counterclockwise of this</span></span>
-<span class="ln" data-n="148"><span class="t-d">        vector seen from +z. Position × force is a torque; velocity × field the Lorentz</span></span>
-<span class="ln" data-n="149"><span class="t-d">        force's turn. Each product and difference counts its rounding (A0.8). Re-opened</span></span>
-<span class="ln" data-n="150"><span class="t-d">        at Tier 6, whose torque needs the flat one, and at Tier 11a, whose Lorentz force</span></span>
-<span class="ln" data-n="151"><span class="t-d">        needs the one in space (A1.6, A6.2).</span></span>
-<span class="ln" data-n="152"><span class="t-d">        """</span></span>
-<span class="ln" data-n="153">        <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(other, Vector):</span>
-<span class="ln" data-n="154">            <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a cross product needs two vectors, not {other!r}"</span>)</span>
-<span class="ln" data-n="155">        <span class="t-k">if</span> other.axes != self.axes:  <span class="t-c"># A1.2</span></span>
-<span class="ln" data-n="156">            <span class="t-k">raise</span> AxisCountError(</span>
-<span class="ln" data-n="157">                <span class="t-s">f"cannot cross a {self.axes}-axis vector and a {other.axes}-axis one"</span></span>
-<span class="ln" data-n="158">            )</span>
-<span class="ln" data-n="159">        <span class="t-k">if</span> self.axes == <span class="t-n">2</span>:</span>
-<span class="ln" data-n="160">            <span class="t-k">return</span> self[<span class="t-n">0</span>] * other[<span class="t-n">1</span>] - self[<span class="t-n">1</span>] * other[<span class="t-n">0</span>]</span>
-<span class="ln" data-n="161">        <span class="t-k">if</span> self.axes != <span class="t-n">3</span>:  <span class="t-c"># A1.6: a cross product is of two vectors in a plane or in space</span></span>
-<span class="ln" data-n="162">            <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a cross product is taken in two axes or three, not {self.axes}"</span>)</span>
-<span class="ln" data-n="163">        (ax, ay, az), (bx, by, bz) = self.components, other.components</span>
-<span class="ln" data-n="164">        <span class="t-k">return</span> Vector(ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Vector.cross</span><span class="code-where">engine/tier1_vectors/vector.py · lines 141–165</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/vector.py" data-first="141" data-last="165"><span class="ln" data-n="141">    <span class="t-k">def</span> <span class="t-f">cross</span>(self, other):</span>
+<span class="ln" data-n="142">        <span class="t-d">"""The cross product: in a plane the signed area of the parallelogram two vectors</span></span>
+<span class="ln" data-n="143"><span class="t-d">        span, a number; in space the vector at right angles to both, of that area.</span></span>
+<span class="ln" data-n="144"></span>
+<span class="ln" data-n="145"><span class="t-d">            flat:  a × b = a_x b_y - a_y b_x</span></span>
+<span class="ln" data-n="146"><span class="t-d">            space: a × b = (a_y b_z - a_z b_y, a_z b_x - a_x b_z, a_x b_y - a_y b_x)</span></span>
+<span class="ln" data-n="147"></span>
+<span class="ln" data-n="148"><span class="t-d">        It is positive (or points along +z) when `other` lies counterclockwise of this</span></span>
+<span class="ln" data-n="149"><span class="t-d">        vector seen from +z. Position × force is a torque; velocity × field the Lorentz</span></span>
+<span class="ln" data-n="150"><span class="t-d">        force's turn. Each product and difference counts its rounding (A0.8). Re-opened</span></span>
+<span class="ln" data-n="151"><span class="t-d">        at Tier 6, whose torque needs the flat one, and at Tier 11a, whose Lorentz force</span></span>
+<span class="ln" data-n="152"><span class="t-d">        needs the one in space (A1.6, A6.2).</span></span>
+<span class="ln" data-n="153"><span class="t-d">        """</span></span>
+<span class="ln" data-n="154">        <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(other, Vector):</span>
+<span class="ln" data-n="155">            <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a cross product needs two vectors, not {other!r}"</span>)</span>
+<span class="ln" data-n="156">        <span class="t-k">if</span> other.axes != self.axes:  <span class="t-c"># A1.2</span></span>
+<span class="ln" data-n="157">            <span class="t-k">raise</span> AxisCountError(</span>
+<span class="ln" data-n="158">                <span class="t-s">f"cannot cross a {self.axes}-axis vector and a {other.axes}-axis one"</span></span>
+<span class="ln" data-n="159">            )</span>
+<span class="ln" data-n="160">        <span class="t-k">if</span> self.axes == <span class="t-n">2</span>:</span>
+<span class="ln" data-n="161">            <span class="t-k">return</span> self[<span class="t-n">0</span>] * other[<span class="t-n">1</span>] - self[<span class="t-n">1</span>] * other[<span class="t-n">0</span>]</span>
+<span class="ln" data-n="162">        <span class="t-k">if</span> self.axes != <span class="t-n">3</span>:  <span class="t-c"># A1.6: a cross product is of two vectors in a plane or in space</span></span>
+<span class="ln" data-n="163">            <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a cross product is taken in two axes or three, not {self.axes}"</span>)</span>
+<span class="ln" data-n="164">        (ax, ay, az), (bx, by, bz) = self.components, other.components</span>
+<span class="ln" data-n="165">        <span class="t-k">return</span> Vector(ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx)</span></code></pre></div></figure>
   <div class="chart" style="max-width: 36rem"><svg class="guide-figure" viewBox="0 0 500 280" role="img" aria-label="The parallelogram two flat vectors span, and its signed area" style="font-family:var(--font-mono)"><line class="grid" x1="50.0" y1="209.0" x2="470.0" y2="209.0"/><text x="44.0" y="213.0" text-anchor="end" font-size="11">0</text><line class="grid" x1="50.0" y1="125.0" x2="470.0" y2="125.0"/><text x="44.0" y="129.0" text-anchor="end" font-size="11">1</text><line class="grid" x1="50.0" y1="41.0" x2="470.0" y2="41.0"/><text x="44.0" y="45.0" text-anchor="end" font-size="11">2</text><line class="grid" x1="92.0" y1="20.0" x2="92.0" y2="230.0"/><text x="92.0" y="246.0" text-anchor="middle" font-size="11">0</text><line class="grid" x1="176.0" y1="20.0" x2="176.0" y2="230.0"/><text x="176.0" y="246.0" text-anchor="middle" font-size="11">1</text><line class="grid" x1="260.0" y1="20.0" x2="260.0" y2="230.0"/><text x="260.0" y="246.0" text-anchor="middle" font-size="11">2</text><line class="grid" x1="344.0" y1="20.0" x2="344.0" y2="230.0"/><text x="344.0" y="246.0" text-anchor="middle" font-size="11">3</text><line class="grid" x1="428.0" y1="20.0" x2="428.0" y2="230.0"/><text x="428.0" y="246.0" text-anchor="middle" font-size="11">4</text><line class="axis" x1="50.0" y1="230.0" x2="470.0" y2="230.0"/><line class="axis" x1="50.0" y1="20.0" x2="50.0" y2="230.0"/><text x="260.0" y="264.0" text-anchor="middle" font-size="11">x, m</text><text x="44.0" y="10.0" text-anchor="start" font-size="11">y, m</text><polygon class="band" points="92.0,209.0 344.0,209.0 428.0,41.0 176.0,41.0" style="stroke-dasharray:4 3"/><line x1="92.0" y1="209.0" x2="338.6" y2="209.0" style="stroke:var(--range);stroke-width:2.4"/><polygon points="344.0,209.0 335.0,213.5 335.0,204.5" style="fill:var(--range)"/><text x="352.0" y="225.0" text-anchor="start" font-size="11" class="label-strong" style="fill:var(--range)">a = (3, 0) m</text><line x1="92.0" y1="209.0" x2="173.6" y2="45.8" style="stroke:var(--truth);stroke-width:2.4"/><polygon points="176.0,41.0 176.0,51.1 168.0,47.0" style="fill:var(--truth)"/><text x="184.0" y="35.0" text-anchor="start" font-size="11" class="label-strong" style="fill:var(--truth)">b = (1, 2) m</text><text x="260.0" y="121.0" text-anchor="middle" font-size="11" class="label-strong">a × b = 6 m²</text><text x="260.0" y="139.0" text-anchor="middle" font-size="11">b × a = -6 m²</text><path d="M126.0,209.0 A34.0,34.0 0 0 0 107.2,178.6" style="fill:none;stroke:var(--ink-2);stroke-width:1.2"/></svg></div>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier0_kinematics_scalar.quantity import *</span>
 <span class="in">&gt;&gt;&gt; from engine.tier1_vectors.vector import Vector2, Vector3, agrees</span>
@@ -501,25 +501,25 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p>A body resists a change of spin as it resists a change of velocity. The measure is its moment of inertia about the axis, each bit of mass weighted by the square of its distance from it:</p>
   <p class="formula"><var>I</var> = Σ <var>m</var><sub><var>i</var></sub> <var>r</var><sub><var>i</var></sub>² = ∫ <var>r</var>² d<var>m</var></p>
   <p>For mass spread evenly over a shape the integral has a closed form <a class="aid" href="correctness.html#assumption-A6.2">A6.2</a>. A thin rod of length <var>L</var> has d<var>m</var> = (<var>m</var>/<var>L</var>) d<var>x</var> from −<var>L</var>/2 to <var>L</var>/2, so <var>I</var> = (<var>m</var>/<var>L</var>) · <var>L</var>³/12 = <var>m</var><var>L</var>²/12. A box of width <var>w</var> and height <var>h</var> adds a rod's share for each direction, <var>r</var>² = <var>x</var>² + <var>y</var>²: <var>m</var>(<var>w</var>² + <var>h</var>²)/12. A disc of radius <var>R</var> has rings of mass (<var>m</var>/π<var>R</var>²) 2π<var>r</var> d<var>r</var>, so <var>I</var> = ½ <var>m</var><var>R</var>². A dumbbell has two lumps of <var>m</var>/2 at <var>L</var>/2: <var>m</var><var>L</var>²/4.</p>
-  <figure class="code"><figcaption><span class="code-name">Disc.inertia</span><span class="code-where">engine/tier6_rotation/shapes.py · lines 39–44</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier6_rotation/shapes.py" data-first="39" data-last="44"><span class="ln" data-n="39">    <span class="t-k">def</span> <span class="t-f">inertia</span>(self, mass, signs=POSITIVE):</span>
-<span class="ln" data-n="40">        <span class="t-d">"""Its moment of inertia about its centre (A6.2).</span></span>
-<span class="ln" data-n="41"></span>
-<span class="ln" data-n="42"><span class="t-d">        I = ½ m r²</span></span>
-<span class="ln" data-n="43"><span class="t-d">        """</span></span>
-<span class="ln" data-n="44">        <span class="t-k">return</span> checked_mass(mass, signs) * self.radius * self.radius * <span class="t-n">0.5</span>  <span class="t-c"># A2.2, as the universe has it</span></span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">Box.inertia</span><span class="code-where">engine/tier6_rotation/shapes.py · lines 83–89</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier6_rotation/shapes.py" data-first="83" data-last="89"><span class="ln" data-n="83">    <span class="t-k">def</span> <span class="t-f">inertia</span>(self, mass, signs=POSITIVE):</span>
-<span class="ln" data-n="84">        <span class="t-d">"""Its moment of inertia about its centre (A6.2).</span></span>
-<span class="ln" data-n="85"></span>
-<span class="ln" data-n="86"><span class="t-d">        I = m (w² + h²) / 12</span></span>
-<span class="ln" data-n="87"><span class="t-d">        """</span></span>
-<span class="ln" data-n="88">        w, h = self.width, self.height</span>
-<span class="ln" data-n="89">        <span class="t-k">return</span> checked_mass(mass, signs) * (w * w + h * h) / <span class="t-n">12.0</span>  <span class="t-c"># A2.2, as the universe has it</span></span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">Dumbbell.inertia</span><span class="code-where">engine/tier6_rotation/shapes.py · lines 107–112</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier6_rotation/shapes.py" data-first="107" data-last="112"><span class="ln" data-n="107">    <span class="t-k">def</span> <span class="t-f">inertia</span>(self, mass, signs=POSITIVE):</span>
-<span class="ln" data-n="108">        <span class="t-d">"""Its moment of inertia about its centre, two lumps of m/2 at L/2 (A6.2).</span></span>
-<span class="ln" data-n="109"></span>
-<span class="ln" data-n="110"><span class="t-d">        I = m L² / 4</span></span>
-<span class="ln" data-n="111"><span class="t-d">        """</span></span>
-<span class="ln" data-n="112">        <span class="t-k">return</span> checked_mass(mass, signs) * self.length * self.length * <span class="t-n">0.25</span>  <span class="t-c"># A2.2, as the universe has it</span></span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Disc.inertia</span><span class="code-where">engine/tier6_rotation/shapes.py · lines 40–45</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier6_rotation/shapes.py" data-first="40" data-last="45"><span class="ln" data-n="40">    <span class="t-k">def</span> <span class="t-f">inertia</span>(self, mass, signs=POSITIVE):</span>
+<span class="ln" data-n="41">        <span class="t-d">"""Its moment of inertia about its centre (A6.2).</span></span>
+<span class="ln" data-n="42"></span>
+<span class="ln" data-n="43"><span class="t-d">        I = ½ m r²</span></span>
+<span class="ln" data-n="44"><span class="t-d">        """</span></span>
+<span class="ln" data-n="45">        <span class="t-k">return</span> checked_mass(mass, signs) * self.radius * self.radius * <span class="t-n">0.5</span>  <span class="t-c"># A2.2, as the universe has it</span></span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Box.inertia</span><span class="code-where">engine/tier6_rotation/shapes.py · lines 105–111</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier6_rotation/shapes.py" data-first="105" data-last="111"><span class="ln" data-n="105">    <span class="t-k">def</span> <span class="t-f">inertia</span>(self, mass, signs=POSITIVE):</span>
+<span class="ln" data-n="106">        <span class="t-d">"""Its moment of inertia about its centre (A6.2).</span></span>
+<span class="ln" data-n="107"></span>
+<span class="ln" data-n="108"><span class="t-d">        I = m (w² + h²) / 12</span></span>
+<span class="ln" data-n="109"><span class="t-d">        """</span></span>
+<span class="ln" data-n="110">        w, h = self.width, self.height</span>
+<span class="ln" data-n="111">        <span class="t-k">return</span> checked_mass(mass, signs) * (w * w + h * h) / <span class="t-n">12.0</span>  <span class="t-c"># A2.2, as the universe has it</span></span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Dumbbell.inertia</span><span class="code-where">engine/tier6_rotation/shapes.py · lines 129–134</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier6_rotation/shapes.py" data-first="129" data-last="134"><span class="ln" data-n="129">    <span class="t-k">def</span> <span class="t-f">inertia</span>(self, mass, signs=POSITIVE):</span>
+<span class="ln" data-n="130">        <span class="t-d">"""Its moment of inertia about its centre, two lumps of m/2 at L/2 (A6.2).</span></span>
+<span class="ln" data-n="131"></span>
+<span class="ln" data-n="132"><span class="t-d">        I = m L² / 4</span></span>
+<span class="ln" data-n="133"><span class="t-d">        """</span></span>
+<span class="ln" data-n="134">        <span class="t-k">return</span> checked_mass(mass, signs) * self.length * self.length * <span class="t-n">0.25</span>  <span class="t-c"># A2.2, as the universe has it</span></span></code></pre></div></figure>
   <p>One mass of 6 kg in four shapes, each 1 m across, and the angular acceleration one torque of 1 N m gives each, α = τ/<var>I</var> <a class="aid" href="correctness.html#assumption-A6.4">A6.4</a>:</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; mass, one = decimal("6", KILOGRAM), decimal("1", METRE)</span>
 <span class="in">&gt;&gt;&gt; forms = [shapes.Disc(decimal("0.5", METRE)), shapes.Box(one, one), shapes.Box(one, 0.0 * METRE), shapes.Dumbbell(one)]</span>
@@ -760,7 +760,7 @@ Dumbbell(length=1 m) | I = 1.5 kg m^2 | alpha = 0.666667 ± 5.6e-17 1/s^2</span>
   <h2><span class="sec">§9</span>Assumptions and sources</h2>
   <p><a class="aid" href="correctness.html#assumption-A1.6">A1.6</a> A vector has no normalize and no angle between two vectors: each waits for the tier that needs it. Two vectors multiply by the dot product, which entered at Tier 3, whose work needs it, and two flat vectors by the cross product, which entered at Tier 6, whose torque needs it, and two vectors in space by the cross product in space, a vector, which entered at Tier 11a, whose Lorentz force needs it (each a logged re-opening of Tier 1).</p>
   <p><a class="aid" href="correctness.html#assumption-A6.1">A6.1</a> An angle is a plain number in radians; an angular velocity is radians per second; a torque is a newton metre, the dimension of a joule; a moment of inertia is a kilogram square metre; an angular momentum a kilogram square metre per second.</p>
-  <p><a class="aid" href="correctness.html#assumption-A6.2">A6.2</a> A body's shape spreads its mass evenly: a disc's moment of inertia about its centre is 1/2 m r^2, a solid ball's 2/5 m r^2, a box's m (w^2 + h^2) / 12, a thin rod's m L^2 / 12, a dumbbell's m L^2 / 4. About a parallel axis at distance d it is I + m d^2.</p>
+  <p><a class="aid" href="correctness.html#assumption-A6.2">A6.2</a> A body's shape spreads its mass evenly: a disc's moment of inertia about its centre is 1/2 m r^2, a solid ball's 2/5 m r^2, a thin ring's m r^2, a box's m (w^2 + h^2) / 12, a thin rod's m L^2 / 12, a dumbbell's m L^2 / 4. About a parallel axis at distance d it is I + m d^2.</p>
   <p><a class="aid" href="correctness.html#assumption-A6.3">A6.3</a> A force applied at a point turns a body about its centre of mass with the torque r x F, r the point's offset from the centre: in a plane one number, positive counterclockwise. The same force also moves the centre as any force does.</p>
   <p><a class="aid" href="correctness.html#assumption-A6.4">A6.4</a> The angular acceleration is the net torque over the moment of inertia, alpha = tau / I; under a constant torque the orientation is theta0 + omega0 t + 1/2 alpha t^2. A step turns the body by forward or symplectic Euler, declaring the 1/2 |alpha| dt^2 each leaves out on its orientation, or by velocity Verlet, exact under a constant torque.</p>
   <p><a class="aid" href="correctness.html#assumption-A6.6">A6.6</a> A disc's or a box's mass is taken at its centre for a pull from far away; a dumbbell's at its two lumps, so that a pull that differs across it gives a torque.</p>
