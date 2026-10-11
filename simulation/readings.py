@@ -1908,16 +1908,6 @@ def constraints(scene):
     return found
 
 
-def _repose_of(pair):
-    """A pair's rest law as its three numbers, or None: a constant static coefficient (A8.24)."""
-    law = pair.friction.repose
-    if law is None:
-        return None
-    if hasattr(law, "mu_inf"):  # the saturating form: mu_0, mu_inf, tau
-        return {"form": "saturating", "mu0": law.mu0, "mu_inf": law.mu_inf, "tau": law.tau}
-    return {"form": "dieterich", "mu0": law.mu0, "b": law.b, "c": law.c}
-
-
 def friction(scene):
     """Each contact point with friction at the latest step, as plain data (A8.1, A8.2, A8.12):
     where it is, its normal and tangent, its normal force and friction force, the ceiling
@@ -1997,13 +1987,8 @@ def constraint_settings(scene):
             "kinetic": figure(pair.kinetic.value),
             "static_origin": pair.static.origin,
             "kinetic_origin": pair.kinetic.origin,
-            "repose": _repose_of(pair),  # A8.24: the rest law's three numbers, or None
         }
         for first, second, pair in scene.friction_table()
-    ]
-    resting = [  # A8.24: each touching pair's seconds at rest, its sliding stayed at zero
-        {"bodies": sorted(scene.get_object(i).name for i in key), "rest": float(seconds)}
-        for key, seconds in sorted(scene.constraint_state().rest.items(), key=lambda kv: sorted(kv[0]))
     ]
     surfaces = {
         obj.id: scene.surface(obj.id)
@@ -2022,7 +2007,6 @@ def constraint_settings(scene):
         "bodies": [{"id": i, "name": names(i), "surface": s} for i, s in surfaces.items()],
         "surface_names": sorted(known),
         "friction": table,
-        "resting": resting,
         "joints": [
             {
                 "name": name,

@@ -100,17 +100,6 @@ def coefficient(text):
     return decimal(_cleaned(text), DIMENSIONLESS)
 
 
-COULOMB_OAK_TAU = 0.943  # seconds: Coulomb's oak on oak fit (A8.24; the notes, Coulomb's repose)
-
-
-def coulomb_oak_rest_law(mu_k, mu_s):
-    """The saturating rest law of A8.24 with Coulomb's oak time scale: mu_0 is the typed kinetic
-    coefficient mu_k, mu_inf the typed static mu_s, tau 0.943 s."""
-    from engine.tier8_constraints.friction import SaturatingRepose
-
-    return SaturatingRepose(mu_k.value, mu_s.value, COULOMB_OAK_TAU)
-
-
 def friction_rows():
     """The labels of the coefficients of friction the datasets print, in order (A8.16)."""
     from simulation.datasets.friction import FRICTION

@@ -259,19 +259,12 @@ on and no slides; its angle of slip is atan 2 = 63.4°.
 
 ## Coulomb's repose
 
-Amontons's greased third of 1699 (above) had no rest time in it. Coulomb's prize memoir (written for 1781, printed in 1785)
-measured dry woods and metals, and found that for wood the friction at rest grows with the time the surfaces have stood
-still. The memoir's statements used here: art. 9 (the sled's experiments, with the rests printed as ½ s, 2 s, 1 min, 10
-min, 1 h and 2 h, read from the page images, with the OCR set aside); art. 10 (the same ratios printed again); art. 19
-(the limit "after several minutes" is proportional to the pressure: 1 : 2,34 for oak on oak, printed p. 16); art. 45 (the
-sliding friction, "un peu plus du neuvième de la pression", printed p. 45); art. 46 (the first sliding experiment, p. 46).
-For oak on oak, the force that starts the sled after several minutes is therefore μ = 0.427 of the pressure (art. 19).
-Metals on metals, without grease, show no rest effect: the friction is the same whenever the surfaces are parted.
-
-Bowden and Tabor's *The Friction and Lubrication of Solids* (1950) ascribes the rise with rest to the creep of the
-junctions at the asperities that touch, which grow with the time under load. The page of that statement is not traced
-here, and no measurement in this section isolates the cause. Dieterich's time-dependent friction (1972) is the modern
-form for rock, a logarithm in time with no ceiling; Coulomb's wood levels off within minutes.
+Coulomb's memoir gives the first measurement of friction against the time at rest. Dry wood on wood, after a
+sufficient rest, resists in proportion to the pressure, and the resistance rises in the first seconds of rest; "after a
+few minutes" it reaches its maximum (art. 95). For oak on oak, the force that starts
+the sled is 1 : 2,34 of the pressure after several minutes (art. 19, printed p. 16): μ = 0.427. Metals on metals,
+without grease, show no rest effect: the friction is the same whenever the surfaces are parted. Dieterich's time-dependent
+friction (1972) is the modern form for rock, a logarithm in time with no ceiling; Coulomb's wood levels off.
 
 The starts, read from the page images (not the OCR), oak on oak, dry, along the grain, in livres (the unit cancels in
 μ = F / N, each figure with σ = its last printed livre; `simulation/datasets/coulomb_repose.py`):
@@ -284,49 +277,24 @@ The starts, read from the page images (not the OCR), oak on oak, dry, along the 
 | 2474 | 2 s | 1106 | 0.4470 | 0.0004 |
 | 2474 | 1 min, 2 h | 1116 | 0.4511 | 0.0004 |
 
-The sliding coefficient is μ_k = 0.108, from art. 45: between 188 and 1788 livres the friction is "a little more than a
-ninth" of the pressure, and "9 1/2 à 1" is the printed ratio, which gives 0.105 to 0.114 (a rectangular spread of
-half-width 0.006, σ = 0.006 / √3). The dataset holds it as `KINETIC_MU_K`. A8.3 needs μ_k ≤ μ_s at every rest time, so the
-repose law starts at μ_k.
+The three one-minute limits differ by more than their σ (0.405, 0.465, 0.451): Coulomb states the limit is proportional
+to the pressure (art. 19), yet for large surfaces under small pressures the friction varied irregularly with the
+sled's position (p. 11); the spread may be a load effect that a single law leaves out.
 
-The three one-minute limits differ by more than their σ (0.405, 0.465, 0.451): Coulomb states the limit is proportional to
-the pressure (art. 19), yet for large surfaces under small pressures the friction varied irregularly with the sled's
-position (p. 11). The spread may be a load effect that a single law leaves out, or a reading error the printed figures do
-not show.
+The saturating law μ_s(t) = μ_∞ − (μ_∞ − μ_0) e^(−t/τ) fitted to these five starts gives μ_0 = 0, μ_∞ = 0.4596,
+τ = 0.67 s, with residuals −10, +25, −19, +4, −4 σ and χ² = 1111 on 2 degrees of freedom. It is rejected beyond 5σ. The
+reason is in the data: the rise from 0.237 at 1/2 s to 0.447 at 2 s is fast, and the creep from 2 s to a minute is
+slow; a single time scale cannot give both. A law with two time scales is a re-opening of A8.24 that the data would
+call for; this section leaves it to a later commit.
 
-### The single-timescale fit, and its rejection
+Why the time dependence: Bowden and Tabor attributed the rise to the creep of the junctions where asperities touch, which
+grow with the time under load. The area of the asperity junctions grows under load at the contacts while they stand; the
+cause is named by the theory, and no measurement in this section isolates it. The source for their statement is not yet traced to a page.
 
-The saturating law of A8.24, μ_s(t) = μ_∞ − (μ_∞ − μ_0) e^(−t/τ), with μ_0 = μ_k = 0.108, fitted by least squares to the
-five starts of the 2474-livre sled (after 1/2 s, 2 s and 1 min) and of the 874- and 74-livre sleds (after 1 min), gives
-μ_∞ = 0.4647, τ = 0.943 s, χ² = 6042 on 3 degrees of freedom. The residuals, (data − model) / σ, are −43, +57, −31, −0.2 and
-−4 σ, in the order of the table's rows from 1/2 s to the 74-livre sled. The fit is rejected beyond 5σ: the single time scale
-misses the two shortest rests by 43σ and 57σ, in opposite directions.
-
-| Rest | Model μ_s | Model start, N | Coulomb's μ | Coulomb's start, N |
-|---|---|---|---|---|
-| 1/2 s | 0.2548 | 3030 | 0.2369 | 2817 |
-| 2 s | 0.4219 | 5018 | 0.4470 | 5317 |
-| 1 min, and 2 h | 0.4647 | 5527 | 0.4511 | 5365 |
-
-The pressure is N = 2474 livres of weight, 1211 kg, with g = 9.82022 m/s² at the ground: 11 893 N. A livre poids de marc
-is 0.4895 kg (two marcs of 244.75 g); the factor is the standard value of the unit, and the dataset does not trace it to a
-page. It does not enter μ, which is a ratio of two forces in one unit.
-
-At one minute the model's limit, 0.4647, agrees with the 874-livre sled's 0.4645 (0.2σ), sits 4σ above the 74-livre sled's
-0.4054 and 31σ above the 2474-livre sled's 0.4511. The rise from 0.237 at 1/2 s to 0.447 at 2 s is fast, with a time scale
-of order a second, and the creep from 2 s to a minute is slow, about 0.004; one time scale cannot give both. A law with two
-time scales is the re-opening of A8.24 the data call for. This section does not make it.
-
-### The preset that was not built
-
-The `COULOMBS_REPOSE` preset is not built, and this section records why, with measurements. A step of a one-sled scene
-with contact and Tier 8's solver costs about 24 ms (500 steps of 0.001 s in 12.2 s of wall time). A minute of rest at a
-0.01 s step is 6000 steps, about 2.4 minutes; the two-hour rest at 0.001 s is 7.2 million steps, some 48 hours. The scene
-has one step size for a run, and the breakout is read to the step: the pull's rise per step must be small against the
-0.0004 of μ, about 5 N of the 11 893 N. The rest counter also runs during the pull: a pull that rises at 100 N/s takes about
-55 s to reach the start, so the rest at breakout is the printed rest plus that time, which Coulomb's rest figure does not include. The owner decides
-how the long rests are run (a saved run under decision 6, a coarser rest step, or the rest read at breakout); this section
-takes no side.
+What is not done: the `COULOMBS_REPOSE` preset. Its runs need a kinetic coefficient for oak, which the dataset does not
+hold (the memoir's sliding figures, arts. 40 and after, are not yet read), and A8.3 requires the kinetic coefficient to
+lie at or below the static one at every rest time, where this fit has μ_0 = 0. That conflict is a decision for the
+owner; this section records it and takes no side.
 
 ## Friction in the scene
 

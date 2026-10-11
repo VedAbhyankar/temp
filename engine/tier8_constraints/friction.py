@@ -118,9 +118,7 @@ class Friction:
     def __init__(self, static, kinetic, rule=OURS, repose=None):
         self.static, self.kinetic = checked_friction(static, kinetic, rule)
         self.rule = rule
-        # A8.3, A8.24: refused only where kinetic friction is certainly above the law's start; a
-        # start equal to mu_k lies within the rounding of both ranges
-        if repose is not None and rule == OURS and kinetic.lower > repose.static_at(0.0).upper:
+        if repose is not None and rule == OURS and kinetic.upper > repose.mu0:  # A8.3, A8.24
             raise ValueError(
                 f"the repose law starts at mu0 = {repose.mu0}, below kinetic friction {kinetic!r}: "
                 "static friction at rest is at least kinetic friction (A8.3, A8.24)"

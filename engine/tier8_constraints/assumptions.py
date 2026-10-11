@@ -184,21 +184,16 @@ ASSUMPTIONS = (
         "temperature or the "
         "sliding before. A scene chooses one of two forms. The saturating form mu_s(t) = mu_inf - "
         "(mu_inf - mu0) exp(-t / tau) is fitted to Coulomb's oak on oak (1785), and rejected there "
-        "beyond 5 sigma (mu_0 = mu_k = 0.108, chi-squared 6042 on 3 degrees of freedom): the oak "
-        "needs two time scales. "
+        "beyond 5 sigma (chi-squared 1111 on 2 degrees of freedom): the oak needs two time scales. "
         "Dieterich's form mu0 + b ln(1 + t / c) is the form for rock (1972); its parameters are "
         "untraced and no preset uses them. A pair with no repose law keeps a constant mu_s, the "
-        "default; kinetic friction is unchanged. A scene may start a touching pair with its rest "
-        "age already set (simulation/scene.py, set_rest_age), so a run begins at a rest time: "
-        "the counter runs on from it while the pair sticks, and stops when it slides.",
+        "default; kinetic friction is unchanged.",
         [f"{_PKG}.friction.ReposeLaw.static_at", f"{_PKG}.friction.SaturatingRepose.static_at",
          f"{_PKG}.friction.Friction.coefficient",
-         f"{_PKG}.contact.ContactConstraint._friction_row",
-         "simulation.scene.Scene.set_rest_age"],  # fmt: skip
+         f"{_PKG}.contact.ContactConstraint._friction_row"],  # fmt: skip
         ["tests/test_tier8_repose.py::test_a_repose_law_raises_mu_s_with_the_time_at_rest",
          "tests/test_tier8_repose.py::test_a_constant_mu_s_is_unchanged_by_the_time_at_rest",
          "tests/test_tier8_repose.py::test_a_saturating_repose_law_rises_and_levels_off",
-         "tests/test_tier8_repose.py::test_coulombs_oak_rejects_the_single_timescale_fit",
-         "tests/test_tier8_repose_scene.py::test_a_pair_starts_with_its_rest_age_already_counted"],
+         "tests/test_tier8_repose.py::test_coulombs_oak_rejects_the_single_timescale_fit"],
     ),
 )
