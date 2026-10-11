@@ -6,6 +6,7 @@ makes and code can make directly: bodies and their motion, forces and torques, t
 fields and choices, watches, the stop and the step.
 """
 
+from simulation.datasets.ice_restitution import ice_law
 from simulation import frames as chosen_frames
 from simulation import inputs
 from simulation import universe as universes
@@ -502,10 +503,15 @@ class SceneCalls:
 
     def set_restitution(self, text):
         """The scene's coefficient of restitution, typed: within 0 and 1, chosen before a
-        run (A7.14)."""
-        return self._attempt(
-            "Restitution", lambda: self.scene.set_restitution(inputs.restitution(text))
-        )
+        run (A7.14); or "ice law", the law of Bridges, Hatzes and Lin (A7.23)."""
+
+        def put():
+            if text.strip() == "ice law":
+                self.scene.set_restitution(ice_law())
+            else:
+                self.scene.set_restitution(inputs.restitution(text))
+
+        return self._attempt("Restitution", put)
 
     def set_pair_restitution(self, first_id, second_id, text):
         """A pair's own coefficient of restitution, typed; blank gives the pair the scene's
