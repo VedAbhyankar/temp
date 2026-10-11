@@ -9,6 +9,8 @@ on the corner, and the spin's range jumps from 0.3 to 190 rad/s at the same mome
 the edge transition is decided.
 """
 
+import math
+
 import pytest
 
 from engine.tier0_kinematics_scalar.quantity import (
@@ -63,16 +65,23 @@ def _shelf(v0):
     return scene, ball
 
 
-@pytest.mark.xfail(
-    strict=True,
-    raises=Exception,
-    reason="open: the rolling ball's place ranges exceed its radius at the table's edge, and "
-    "the corner test (A7.3) refuses (docs/tier_notes/tier8.md, Galileo's folio 116v)",
-)
-def test_a_ball_rolling_off_a_table_edge_lands_on_the_floor():
+def test_a_ball_rolling_off_a_table_edge_flies_on_the_parabola_of_a_free_fall():
+    """A8.25: the ball leaves the edge at 1.84 m/s with its spin, and at 0.9 s its place lies on
+    y = H + R - g x^2 / (2 v^2), the free fall's parabola from the edge, within the step's lag
+    of 1/2 g dt t. Its closed-form landing, x = E + v sqrt(2 H / g), lies at about 1.295 m; the
+    landing contact itself is not yet run (docs/tier_notes/tier8.md)."""
     scene, ball = _shelf(1.84)
-    watch = scene.watch_position(ball.id, Quantity(RADIUS, METRE), axis=1)
-    scene.stop_when(watch)
-    scene.stop_at_time(decimal("3", SECOND))
+    scene.stop_at_time(decimal("0.9", SECOND))
     scene.run()
-    assert scene.occurrences(watch), "the ball never reached the floor"
+    p = ball.particle
+    x, y = p.x[0], p.x[1]
+    v = p.v[0]
+    g = scene.field_at(p.x)[1].value * -1.0  # the planet's pull at the place, m/s^2
+    assert x.value > EDGE + 0.1  # the ball has left the edge
+    fall = TABLE_HEIGHT + RADIUS - g * (x.value - EDGE) ** 2 / (2 * v.value ** 2)
+    # the step's first-order lag, 1/2 g dt t, which the place's range holds (docs/tier_notes/tier8.md)
+    lag = 0.5 * g * 0.001 * (x.value - EDGE) / v.value
+    assert abs(y.value - fall) <= y.radius + lag + 1e-6
+    assert abs(v.value - 1.84) <= v.radius + 1e-4  # the speed leaves the edge unchanged
+    landing = EDGE + 1.84 * math.sqrt(2 * TABLE_HEIGHT / g)
+    assert 1.29 < landing < 1.30

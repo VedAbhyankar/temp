@@ -248,7 +248,7 @@ def _pairs(candidates, state, margin=0.0, kept=frozenset(), scene=None):
         key = _key(candidates, i, j)
         manifold = None
         if (i, j) in near:
-            leave = _leave_hook(scene, candidates, outlines, i, j)  # A8.24
+            leave = _leave_hook(scene, candidates, outlines, i, j)  # A8.25
             manifold = _manifold(candidates[i], candidates[j], outlines[i], outlines[j],
                                  margin if key in kept else 0.0, leave)  # fmt: skip
         if manifold is None:
@@ -276,7 +276,7 @@ def _outline(obj):
 
 
 def _leave_hook(scene, candidates, outlines, i, j):
-    """The A8.24 hook for a pair of a round body and a polygon, None for any other pair."""
+    """The A8.25 hook for a pair of a round body and a polygon, None for any other pair."""
     rounds = [k for k in (i, j) if isinstance(outlines[k], outline.Round)]
     if len(rounds) != 1:
         return None
@@ -284,7 +284,7 @@ def _leave_hook(scene, candidates, outlines, i, j):
 
 
 def _leaving(scene, disc):
-    """The corner test's hook for a round body that may leave a convex corner (A8.24).
+    """The corner test's hook for a round body that may leave a convex corner (A8.25).
 
     Given the corner's gap from the centre (the centre less the corner), its distance and the
     radius, it answers True only where the ranges decide that the body is moving away from the

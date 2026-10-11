@@ -233,6 +233,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A8.21 | 8 | engine | A joint island's error in Lohner's turned frame, estimated | - |
 | A8.22 | 8 | simulation | The scene's choice of error frame | - |
 | A8.23 | 8 | engine | A round body touches at its rim | - |
+| A8.25 | 8 | engine | A round body leaves a convex corner when its ranges decide that the corner cannot push | - |
 | A9.1 | 9 | engine | Hooke's law | - |
 | A9.2 | 9 | engine | A spring has no mass | - |
 | A9.3 | 9 | engine | Damping is linear | - |

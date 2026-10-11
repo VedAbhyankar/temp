@@ -192,7 +192,7 @@ def _polygon_disc(polygon, disc, margin=0.0, leave=None):
                 "the disc's centre may lie on the polygon's corner: no line from the "
                 "corner to push along (A7.3)"
             )
-        if leave is not None and leave(gap, distance, r):  # A8.24: the centre leaves the corner
+        if leave is not None and leave(gap, distance, r):  # A8.25: the centre leaves the corner
             return _apart(distance - r, ("corner", 0))
         n, s, normal_from = (1.0 / distance) * gap, distance, ("corner", 0)
         feature = ("corner", i if corner is v1 else (i + 1) % len(polygon.corners))

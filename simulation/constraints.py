@@ -208,8 +208,9 @@ def resolve(scene, was):
     bodies = [obj.particle for obj in members]
     constraints, apart, touching = _constraints(scene, state, contact_state, takers, index)
     if not constraints:
+        was = {i for pair in state.touching for i in pair}
         contact_state.apart, state.forces, state.touching = apart, {}, set()
-        _released(scene, state, members)  # A8.24: a body whose contact ended flies on
+        _released(scene, state, members, was)  # A8.25: a body whose contact ended flies on
         return []
     rates = [contacts._rates(scene, obj, was) for obj in members]
     start = {index[i]: v for i, v in state.start.items() if i in index}
@@ -242,7 +243,7 @@ def _constraints(scene, state, contact_state, takers, index):
     if len(takers) >= 2:
         margin, kept = (state.slop.value, state.touching) if state.memory else (0.0, set())
         apart, touching = contacts._pairs(takers, contact_state, margin, kept,
-                                                       scene)  # A8.6, A8.24
+                                                       scene)  # A8.6, A8.25
     joined = state.joined()
     found = []
     kept = []
@@ -602,11 +603,13 @@ def _calculators(scene, state, members, bodies, solution, moved, applied):
                                                                  scene.step_size))  # fmt: skip
 
 
-def _released(scene, state, members):
-    """Bodies held by a stretch whose constraints have all ended: their calculators take the
-    motion from their present velocity, free of the constraint (A8.24)."""
+def _released(scene, state, members, was):
+    """Bodies in contact the step before and in no constraint now: their calculators begin
+    free flight at this step's boundary, from the velocity and spin they have, under the
+    pull the phase carries (A8.25)."""
     for obj in members:
-        if state.held.pop(obj.id, None) is not None:
+        state.held.pop(obj.id, None)
+        if obj.id in was and not obj.static:
             scene.continue_after_constraint(obj)
 
 

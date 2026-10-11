@@ -1,7 +1,7 @@
 """Every assumption Tier 8's engine adds, with where it is enforced and checked.
 
 The assumptions of Tiers 0 to 7 still hold. Engine and simulation share the tier's numbers:
-the engine's run A8.1 to A8.14, A8.21 and A8.23, the simulation's A8.12, A8.15 to A8.20 and A8.22
+the engine's run A8.1 to A8.14, A8.21 and A8.23, the simulation's A8.12, A8.15 to A8.20, A8.22 and A8.25
 (simulation/constraint_assumptions.py). A8.9, the driven body, waits for its scene.
 """
 
@@ -174,5 +174,19 @@ ASSUMPTIONS = (
         [f"{_PKG}.declared._rim", f"{_PKG}.declared.wide", f"{_PKG}.declared.geometric"],
         ["tests/test_tier8_rolling.py::"
          "test_a_disc_rolls_down_30_degrees_at_two_thirds_g_sin_theta_within_its_ranges"],
+    ),
+    Assumption(
+        "A8.25",
+        "A round body leaves a convex corner when its ranges decide that the corner cannot push",
+        "A round body's contact with a convex corner of a polygon ends where the ranges decide that "
+        "the body moves away from the corner (v . n > 0 at its upper bound) and that the normal "
+        "force the corner would need is negative: v_perp^2 > R (-f . n), v_perp the velocity across "
+        "the normal n, f the pull there. The body then flies freely with its velocity and spin, "
+        "and its calculator starts free flight at that step boundary. Undecided cases keep the "
+        "corner contact as before.",
+        ["simulation.contacts._leaving", "engine.tier7_collision.narrow._polygon_disc",
+         "simulation.constraints._released"],  # fmt: skip
+        ["tests/test_tier8_folio_shelf.py::"
+         "test_a_ball_rolling_off_a_table_edge_flies_on_the_parabola_of_a_free_fall"],
     ),
 )

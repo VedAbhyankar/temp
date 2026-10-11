@@ -820,6 +820,23 @@ The folio's landing distance is d = v t_fall with t_fall = √(2 H / g) for a fa
 after the 5/7 factor; the power of h is ½. The folio prints no table height, so H is the one value the energy law
 needs and must be fitted, and the power is the test. Not done: the preset, the explainer, the lesson's numbers.
 
+### The leave rule (A8.25), and what remains
+
+A8.25 (re-opening 4, 2026-10-11) ends a round body's corner contact where the ranges decide that the body moves away
+from the corner and that the corner would have to pull: v_perp² > R (−f · n). The hook is `contacts._leaving`, passed
+into the narrow corner branch, which returns apart; `constraints._released` starts the body's calculator in free
+flight at the same step boundary, from its velocity and spin, with the planet's pull. Before the switch the
+calculator held the ball at the shelf's height (its phase carried the contact's force), and the declared ranges failed
+against the simulated fall at 0.599 s. The test (`tests/test_tier8_folio_shelf.py`) passes: at 0.9 s the ball's place
+lies on the free fall's parabola from the edge within the range and the first-order lag of ½ g dt t, 1.5 mm at 0.302 s
+of flight, which the step's own error is (the lag of the section above; the sim sits 1.7 mm above the parabola, the
+range 1.5 mm).
+
+Not done: the landing. At the step where the centre reaches the floor, the contact is refused with the corner test
+(A7.3) for a ball landing at 3.5 m/s with the place's ranges of order R. The closed form lands it at
+x = E + v √(2H/g) = 1.295 m. The preset and its five heights are not built; H is not in `datasets/galileo.py`, and the
+figure quoted from Drake (1973, 828 punti) has not been checked here.
+
 ## Left out, and departures from the spec
 
 - Soft constraints, joints with stiffness and damping: forbidden by the spec, Tier 9's springs.
