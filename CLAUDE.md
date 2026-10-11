@@ -118,9 +118,9 @@ Gathered over the sessions that built Tiers 0-7 (details in HANDOVER.md, section
 - The code follows the architecture and the theory's abstractions: vectors in the theory are `Vector`s in the code,
   with vector operations; operators the theory uses (differentiation, integration, the gradient) are named functions
   used everywhere they apply, once added (`docs/STYLE.md`, Code).
-- Delegation (2026-10-08): Haiku at the effort that suits the task replaces Sonnet wherever it can; Opus does the
-  heavy corrections, upgrades, the book and the orchestration; the reviewer stays Opus at high effort
-  (`.claude/skills/delegation/SKILL.md`).
+- Delegation (2026-10-11, final): Opus 5.5 and Haiku 5.5 only, no Sonnet. Haiku at high effort at most builds
+  everything outside the book, engine physics included; Opus at high effort only, for the key reviews, the book and
+  the orchestration (`.claude/skills/delegation/SKILL.md`).
 - The book is self-contained: every historical experiment told in full (setup drawn, numbers as recorded, reduction,
   uncertainty) before its modern form; no quantity without how it was measured; every leap of perspective (the kinds
   of mass, forces and potentials, forces and fields, conservation and force laws) worked out at length; a citation
