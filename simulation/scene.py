@@ -90,6 +90,7 @@ from engine.tier5_gravitation import gravity
 from engine.tier5_gravitation import fields as environment
 from engine.tier5_gravitation import integrators as stepping
 from engine.tier5_gravitation.units import GM, PLANETS, SIDEREAL_RATES, G
+from engine.tier1_vectors import handedness as chirality
 from engine.tier1_vectors.metric import EUCLIDEAN, METRICS
 from engine.tier6_rotation import closed_form as turning
 from engine.tier6_rotation.body import RigidBody
@@ -103,6 +104,7 @@ from engine.tier11a_charge import lorentz as lorentz_force
 from engine.tier11a_charge.units import TESLA, VOLT_PER_METRE
 from simulation import charges as charging
 from simulation import bends  # noqa: F401  registers Tiers 0 to 6's bends (A0.43)
+from simulation import handedness as frame_sense  # A1.27: the frames' handedness, read
 from simulation import thermal_bends  # noqa: F401  registers Tier 12's bends (A0.43)
 from engine.tier13b_relativity import dynamics as dynamics_light
 from engine.tier13b_relativity import light_clock, lorentz
@@ -890,6 +892,7 @@ class Scene(
         if self._axes != 2:
             raise ValueError("a rigid body turns in a plane: its scene has two axes (A6.9)")
         self._norm_refuses("a rigid body, its contacts' energies")  # A1.26
+        self._hand_refuses("a rigid body, its torques and contacts")  # A1.27
         if self._relativity.on:  # A13.14: no rigid body in a relativistic scene
             raise relativity.RelativityError(
                 "a rigid body moves its far side in the step its near side is pushed: a signal "
@@ -1006,6 +1009,7 @@ class Scene(
         if self._axes != 2:  # A7.12
             raise ValueError("a static body lies in a plane: its scene has two axes (A7.12)")
         self._norm_refuses("a static body, its contacts' energies")  # A1.26
+        self._hand_refuses("a static body, its contacts")  # A1.27
         particle = StaticBody(x, shape, orientation)
         object_id = f"obj{self._next_id}"
         self._next_id += 1
@@ -1520,6 +1524,33 @@ class Scene(
                 f"{self._universe.named('A1.26')}"
             )
 
+    # --- the handedness of frames (A1.27) ---------------------------------------------------
+
+    def _hand_refuses(self, what):
+        """A1.27: a part whose forces or fields take the engine's right-handed cross product is
+        refused while the universe bends the frames to left-handed."""
+        if self._universe.is_bent("A1.27"):  # A1.27: the engine's products stay right-handed
+            raise ValueError(
+                f"{what} takes the engine's right-handed cross product, which a left-handed "
+                f"world does not reach, and is refused{self._universe.named('A1.27')}"
+            )
+
+    @property
+    def handedness(self):
+        """The sign of the scene's frames: +1 right-handed (our universe), -1 left-handed where
+        the universe bends A1.27 (A1.27)."""
+        return chirality.RIGHT if self._universe.value("A1.27") == "right" else chirality.LEFT
+
+    def cross(self, a, b):
+        """a × b in the scene's frames (A1.27): Vector.cross, its sign reversed where the universe
+        bends A1.27 to a left-handed world. Every reading of a cross product goes through it."""
+        return chirality.product(self.handedness, a, b)  # A1.27: the bend reverses the sign
+
+    def frame_handedness(self):
+        """The scene's own frame x, y, z, read by its cross product: right-handed or left, and
+        the triple product whose sign gives it (A1.27)."""
+        return frame_sense.frame(self)
+
     def fields(self):
         """The names of the scene's fields, in the order they were made (A5.15)."""
         return list(self._fields)
@@ -1681,7 +1712,7 @@ class Scene(
         if self._axes == 2:
             spin = None
             for obj, x, v in zip(bodies, xs, vs):
-                part = x.cross(v * obj.mass)
+                part = self.cross(x, v * obj.mass)  # A1.27: L flips in a left-handed world
                 if obj.shape is not None:
                     part = part + obj.particle.inertia * obj.particle.omega
                 spin = part if spin is None else spin + part
@@ -2074,6 +2105,7 @@ class Scene(
         A charged body is stepped by Boris (A11.12)."""
         if charge is not None:
             self._norm_refuses("a charge, its speed over c")  # A1.26
+            self._hand_refuses("a charge, its Lorentz force")  # A1.27
         self._charges.set_charge(self, object_id, charge)
         self._fields_changed()
         logger.info("set_charge: %s %s at t=%s", object_id, charge, self._time)
@@ -2136,6 +2168,8 @@ class Scene(
         return self._charges.between
 
     def _source(self, name, made, table):
+        if table is self._charges.magnetic:
+            self._hand_refuses(f"the magnetic source {name}, its B")  # A1.27
         self._charges.add_source(name, made, table)  # A11.15: named, at any moment
         self._fields_changed()
         logger.info("add source: %s %r at t=%s", name, made, self._time)

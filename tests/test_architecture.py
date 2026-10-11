@@ -66,6 +66,10 @@ REOPENED = {
     # normal part and the curvature a cross product (Tier 1's re-opening 9).
     ("engine/tier1_vectors/curvilinear.py", "dot"),
     ("engine/tier1_vectors/curvilinear.py", "cross"),
+    # A frame's handedness is the sign of a triple product, e1 · (e2 × e3), and its mirror
+    # image a reflection: Tier 1's re-opening 12, which names the dot and cross products.
+    ("engine/tier1_vectors/handedness.py", "dot"),
+    ("engine/tier1_vectors/handedness.py", "cross"),
 }
 # Names that belong to a tier outright: a second or third axis enters at Tier 1; the angle
 # between two vectors waits, like normalize, for a tier to need it.

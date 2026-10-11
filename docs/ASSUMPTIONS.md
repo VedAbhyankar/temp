@@ -85,6 +85,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A1.24 | 1 | engine | Finite differences declare their truncation | - |
 | A1.25 | 1 | simulation | A prescribed path is read at the scene's clock | - |
 | A1.26 | 1 | simulation | A vector's length is Euclid's norm | - |
+| A1.27 | 1 | simulation | Coordinate frames are right-handed | - |
 | A2.1 | 2 | engine | Mass is conserved (spec A9) | A9 |
 | A2.2 | 2 | engine | Mass is inertia, a surely positive number of kilograms | T2.1 |
 | A2.3 | 2 | engine | The second law, F = ma | T2.2 |
