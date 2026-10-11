@@ -36,12 +36,13 @@ from engine.tier0_kinematics_scalar.quantity import (
     SECOND,
     decimal,
 )
-from engine.tier1_vectors.angles import degrees, polar, spherical
+from engine.tier1_vectors.angles import PI, degrees, polar, spherical
 from engine.tier1_vectors.vector import Vector, Vector2, Vector3
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+from engine.tier5_gravitation.units import GM
 from engine.tier6_rotation import shapes as shape_kinds
 from engine.tier6_rotation.units import NEWTON_METRE, RADIAN, RADIAN_PER_SECOND
-from engine.tier9_oscillation.units import STIFFNESS
+from engine.tier9_oscillation.units import DENSITY, STIFFNESS, VISCOSITY
 
 UNITS = {
     "position": METRE,
@@ -49,6 +50,7 @@ UNITS = {
     "acceleration": METRE_PER_SECOND_SQUARED,
     "time": SECOND,
     "mass": KILOGRAM,
+    "gm": GM,  # a body's G M, where its pull is what is measured (A5.43)
     "force": NEWTON,
     "angle": RADIAN,
     "spin": RADIAN_PER_SECOND,
@@ -92,6 +94,27 @@ def restitution(text):
     return decimal(_cleaned(text), DIMENSIONLESS)
 
 
+def coefficient(text):
+    """A plain number typed as `text`: a coefficient of friction (A8.3) or Baumgarte's
+    fraction (A8.7)."""
+    return decimal(_cleaned(text), DIMENSIONLESS)
+
+
+def friction_rows():
+    """The labels of the coefficients of friction the datasets print, in order (A8.16)."""
+    from simulation.datasets.friction import FRICTION
+
+    return list(FRICTION.measurements)
+
+
+def friction_row(label):
+    """The dataset's Measurement for `label`, so that a pair's coefficient is measured, with
+    its source, and not chosen (A8.16)."""
+    from simulation.datasets.friction import FRICTION
+
+    return FRICTION[label]
+
+
 def charge(text):
     """A charge typed as `text`, in coulombs (A11.1); "" takes a body's charge away (None)."""
     return decimal(_cleaned(text), COULOMB) if text.strip() else None
@@ -120,6 +143,7 @@ def entered_component(role, vector, axis, text):
         raise TypeError(f"a component is typed into a vector, and {vector!r} is none")
     if not isinstance(axis, int) or not 0 <= axis < vector.axes:
         raise ValueError(f"a vector of {vector.axes} axes has no axis {axis!r}")
+    # Exception: the axis is named by index, and no Vector operation replaces one component.
     components = list(vector.components)
     components[axis] = entered(role, text)
     return Vector(*components)  # a component of another unit is refused here (A1.4)
@@ -231,3 +255,21 @@ def add_source(scene, kind, name, text):
         else _vector(texts[3:], AMPERE_METRE_SQUARED)
     )
     return scene.add_magnet(name, _vector(texts[:axes], METRE), moment)
+
+
+AIR_VISCOSITY_TEXT = "0.0000182"  # Pa s, air near 20 C (A9.27); it sets Re alone and leaves the force as it is
+
+
+def set_sphere_air_drag(scene, object_id, drag_coefficient, density, diameter):
+    """A9.27: a sphere's air drag typed in the sandbox: C_d, the air's density in kg/m^3 and
+    the diameter d in m, A = pi d^2 / 4 and L = d; C_d None takes the drag away. The
+    viscosity, which sets the Reynolds number alone, is the body's own where it has one,
+    else air's near 20 C."""
+    if drag_coefficient is None:
+        scene.set_air_drag(object_id, None)
+        return
+    held = scene.air_drags().get(object_id)
+    viscosity = held.viscosity if held is not None else decimal(AIR_VISCOSITY_TEXT, VISCOSITY)
+    d = decimal(_cleaned(diameter), METRE)
+    scene.set_air_drag(object_id, decimal(_cleaned(drag_coefficient), DIMENSIONLESS),
+                       PI * d * d * 0.25, d, decimal(_cleaned(density), DENSITY), viscosity)  # fmt: skip

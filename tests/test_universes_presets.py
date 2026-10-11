@@ -103,6 +103,31 @@ def test_a_ball_on_a_floor_with_e_above_1_leaves_faster_than_it_came():
     assert energy["bent"] == ["A7.6"] and "above 1" in energy["reason"]
 
 
+def _ball_at(stop, tier8):
+    """BALL_BOUNCES_HIGHER stepped to `stop` (s) under Tier 7's solver or Tier 8's, Tier 8's
+    without warm starting; the Ball's position and velocity."""
+    scene = presets.load(presets.find_preset("BALL_BOUNCES_HIGHER"))
+    if tier8:
+        scene.set_solver("tier 8")
+        scene.set_warm_starting(False)
+    while scene.time.value < stop:
+        scene.step()
+    ball = [obj for obj in scene.objects() if obj.name == "Ball"][0]
+    return ball.particle.x, ball.particle.v
+
+
+def test_a_bend_of_restitution_reaches_tier_8s_solver_and_bounces_as_tier_7s():
+    """A7.6 bent to e = 1.2 is the universe's range under Tier 8's ContactConstraint too
+    (within=, from contacts.restitution_rule): the ball bounces, and its place and velocity
+    after the bounce are Tier 7's to the last bit, their ranges to 1e-9 of themselves."""
+    seven, eight = _ball_at(0.6, False), _ball_at(0.6, True)
+    for a, b in zip(seven, eight):
+        for p, q in zip(a.components, b.components):
+            assert p.value == q.value
+            assert p.radius == pytest.approx(q.radius, rel=1e-9)
+    assert eight[1].components[1].value > 0  # A7.6: rising after the bounce
+
+
 def test_inverse_cube_gravity_keeps_every_law_and_the_light_body_falls_inside_its_start():
     scene = presets.load(presets.find_preset("INVERSE_CUBE_SPIRAL"))
     assert scene.bends() == {"A5.3": 3}
@@ -110,7 +135,7 @@ def test_inverse_cube_gravity_keeps_every_law_and_the_light_body_falls_inside_it
     with pytest.raises(ValueError, match="inverse square") as refusal:
         scene.set_planet("earth")
     assert readings.assumptions_behind(refusal.value) == ["A5.3"]
-    for _ in range(500):
+    for _ in range(250):  # 0.5 s at 2 ms
         scene.step()
     light = [obj for obj in scene.objects() if obj.name == "Light body"][0]
     heavy = [obj for obj in scene.objects() if obj.name == "Heavy body"][0]
@@ -153,3 +178,32 @@ def test_the_negative_mass_runaway_keeps_every_law_and_alpha_g_excludes_antigrav
     assert all(row["verdict"] == "kept" for row in readings.laws(scene))
     verdicts = [row["verdict"] for row in readings.evidence(scene, preset)]
     assert verdicts == ["agrees", "disagrees"]  # Bondi's kind falls down; antigravity, up
+
+
+def test_the_negative_mass_collision_sends_both_bodies_back_its_way():
+    scene = presets.load(presets.find_preset("NEGATIVE_MASS_COLLISION"))
+    for _ in range(1000):  # v1 = (m1 - m2) u1 / (m1 + m2) = -3, v2 = 2 m1 u1 / (m1 + m2) = -2
+        scene.step()
+    v = {o.name: scene.reading(o.id).v[0].value for o in scene.objects()}
+    assert v == pytest.approx({"Negative mass": -3.0, "Positive mass": -2.0})
+    assert all(row["verdict"] == "kept" for row in readings.laws(scene))
+
+
+def test_the_negative_mass_on_a_spring_runs_away_as_cosh_while_its_twin_swings():
+    scene = presets.load(presets.find_preset("NEGATIVE_MASS_ON_A_SPRING"))
+    for _ in range(1000):  # 0.1 s: 1 mm cosh 1 = 1.54308 mm, 1 mm cos 1 = 0.540302 mm
+        scene.step()
+    x = {o.name: scene.reading(o.id).x[0].value - 1.0 for o in scene.objects()}
+    assert x["Negative block"] == pytest.approx(0.00154308, rel=1e-5)
+    assert x["Positive block"] == pytest.approx(0.000540302, rel=1e-5)
+
+
+def test_forwards_drive_keeps_its_centre_of_mass_and_the_craft_twice_as_fast():
+    scene = presets.load(presets.find_preset("FORWARD_DRIVE"))
+    for _ in range(100):  # 1 s; the centre of mass stays at -1 m: x₋ = -1 m + d, x₊ = -1 m + 2 d
+        scene.step()
+    by = {o.name: (scene.reading(o.id).x[0], scene.reading(o.id).v[0]) for o in scene.objects()}
+    (x1, v1), (x2, v2) = by["Negative drive"], by["Craft"]
+    assert v2.value == pytest.approx(2.0 * v1.value, rel=1e-9)
+    assert (x2 - x1).value - x1.value == pytest.approx(1.0, abs=1e-9)
+    assert all(row["verdict"] == "kept" for row in readings.laws(scene))

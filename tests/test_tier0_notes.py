@@ -24,7 +24,7 @@ SECTIONS = (
 )
 
 
-STORY = ("**Why it must be so.**", "**What breaks without it.**", "**Where it holds.**")
+STORY = ("### Why it must be so", "### What breaks without it", "### Where it holds")
 
 
 def test_the_lesson_gives_each_law_its_reason_its_failure_and_its_domain_before_the_reference():
@@ -53,7 +53,7 @@ def test_the_notes_state_every_assumption_by_its_id():
     missing = [
         entry["id"]
         for entry in readings.assumptions_held()
-        if entry["tier"] == 0 and f"**{entry['id']}**" not in text
+        if entry["tier"] == 0 and f"| {entry['id']} |" not in text
     ]
     assert missing == []
 

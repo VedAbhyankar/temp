@@ -183,6 +183,13 @@ them.
 Each with what it is worth, what it costs (in commits of the size this project makes, about a day of agent time
 each), and what it needs first.
 
+### 5.0 The book and the presets as one (the owner, 2026-10-08)
+
+At the end of the project, with the restructuring: every preset the book discusses opens from its page, there and
+then, running in place beside the text, its controls live; the book's figure is the same run, drawn from the same
+seed, so the reader's run and the printed one agree. It rests on the engine in the browser (section 1.2) or the HTTP
+service (section 2.2), and on each preset's key already named in the book's "In the simulation" blocks.
+
 ### 5.1 A run's certificate, re-verified by an independent checker
 
 What: the record (`simulation/record.py`) after a run holds the program, every Scene call, every default with its

@@ -38,6 +38,8 @@ import re
 
 import pytest
 
+from simulation.presets.tier0_history import TIER0_HISTORY_PRESETS
+
 from engine.tier0_kinematics_scalar import quantity
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
@@ -57,7 +59,9 @@ from engine.tier2_dynamics.units import KILOGRAM, NEWTON
 from simulation import presets, readings
 from simulation.scene import Scene, ScheduledForce
 
-TIER2 = [preset for preset in presets.ALL if preset.tier == 2]
+TIER2 = [
+    preset for preset in presets.ALL if preset.tier == 2 and preset not in TIER0_HISTORY_PRESETS
+]  # the history presets: tests/test_tier0_history_presets.py
 MS, MS2 = METRE_PER_SECOND, METRE_PER_SECOND_SQUARED
 
 
@@ -147,17 +151,25 @@ EXPECTED_EVENTS = {
         ("Spacecraft reaches v_x = 2.5 m/s", s("35"), at("143.75", "0")),
     ],
     "HOVER": [("Drone reaches v_y = 2.5 m/s", s("3"), at("0", "11.25"))],
+    "THIRD_LAW_SWITCHED_OFF": [],
+    "WEIGHED_WITHOUT_WEIGHT": [],
+    "HAMMER_AND_FEATHER": [
+        ("Hammer reaches y = 0 m", s("~1.40363"), at("0", "0")),
+        ("Feather reaches y = 0 m", s("~1.40363"), at("~0.3", "0")),
+        ("Elephant reaches y = 0 m", s("~1.40363"), at("~3", "0")),
+    ],
+    "FALLING_ELEVATOR": [],
 }
 
 SECTIONS = (
-    "**The question.**",
-    "**The calculator's answer.**",
-    "**In the scene.**",
-    "**Look.**",
-    "**What it shows.**",
-    "**Try.**",
-    "**Build it yourself.**",
-    "**Sources.**",
+    "### The question",
+    "### The calculator's answer",
+    "### In the scene",
+    "### Look",
+    "### What it shows",
+    "### Try",
+    "### Build it yourself",
+    "### Sources",
 )
 
 
@@ -710,6 +722,178 @@ def try_hover(scene):
     assert agrees(reading.v[1], quoted("-5.00007", MS))  # its weight at 10 m held, deeper down
 
 
+# --- the thought experiments --------------------------------------------------------------
+
+
+def pair_centre(scene, heavy, light):
+    """The centre of mass of two bodies along x, from their readings."""
+    first, second = scene.reading(heavy.id), scene.reading(light.id)
+    return (first.x[0] * first.mass + second.x[0] * second.mass) / (first.mass + second.mass)
+
+
+def law_rows(scene):
+    return {row["law"]: row for row in readings.laws(scene)}
+
+
+def test_a_one_sided_push_drives_its_pair_while_the_honest_pair_keeps_its_centre():
+    scene = ran("THIRD_LAW_SWITCHED_OFF")
+    named = bodies(scene)
+    honest = (named["Heavy puck, honest pair"], named["Light puck, honest pair"])
+    one_sided = (named["Heavy puck, one-sided pair"], named["Light puck, one-sided pair"])
+    momenta = {
+        obj.id: scene.reading(obj.id).v * scene.reading(obj.id).mass for obj in named.values()
+    }
+    nothing = Vector2(0.0 * (KILOGRAM * MS), 0.0 * (KILOGRAM * MS))
+    assert vectors_agree(momenta[honest[0].id] + momenta[honest[1].id], nothing)
+    total = momenta[one_sided[0].id] + momenta[one_sided[1].id]
+    assert agrees(total[0] / KILOGRAM, decimal("6", MS))
+    third = decimal("1", METRE) / decimal("3", DIMENSIONLESS)
+    assert agrees(pair_centre(scene, *honest), third)
+    assert abs(pair_centre(scene, *honest).value - third.value) < 1e-12  # Euler's lags cancel
+    centre = pair_centre(scene, *one_sided)
+    assert agrees(centre, decimal("16", METRE) / decimal("3", DIMENSIONLESS))
+    assert abs(centre.value - 5.3233333) < 1e-6 and abs(centre.radius - 0.01) < 1e-9
+    momentum = law_rows(scene)["momentum"]
+    assert momentum["verdict"] == "changes, as the environment allows" and not momentum["expected"]
+    assert abs(momentum["broken_at"]["value"] - 0.01) < 1e-12
+
+
+def test_the_mass_ratio_is_the_inverse_ratio_of_the_velocities_whatever_the_spring():
+    scene = ran("WEIGHED_WITHOUT_WEIGHT")
+    named = bodies(scene)
+
+    def ratio(first, second):
+        return -scene.reading(named[first].id).v[0] / scene.reading(named[second].id).v[0]
+
+    for spring in ("A", "B"):
+        found = ratio(f"Standard kilogram, spring {spring}", f"Unknown body, spring {spring}")
+        assert agrees(found, decimal("3.7", DIMENSIONLESS)) and found.radius < 1e-13, spring
+    assert agrees(
+        ratio("Unknown body, spring C", "Second unknown, spring C"), decimal("2", DIMENSIONLESS)
+    )
+    assert agrees(
+        ratio("Standard kilogram, spring D", "Second unknown, spring D"),
+        decimal("7.4", DIMENSIONLESS),
+    )
+    for name, speed in (
+        ("Standard kilogram, spring A", "5"),
+        ("Standard kilogram, spring B", "10"),
+    ):
+        assert agrees(scene.reading(named[name].id).v[0], decimal(speed, MS)), name
+    standard = scene.reading(named["Standard kilogram, spring A"].id)
+    assert abs(standard.x[0].value - 9.225) < 1e-9 and abs(standard.x[0].radius - 0.025) < 1e-9
+    assert agrees(standard.calculator_x[0], decimal("9.25", METRE))
+    assert "spring" in force_pairs(loaded("WEIGHED_WITHOUT_WEIGHT"))
+
+
+def test_newtons_eotvos_ratio_for_the_hammer_and_the_feather_meets_both_tests():
+    preset = presets.find_preset("HAMMER_AND_FEATHER")
+    scene = loaded(preset.key)
+    for name, newtons in (("Hammer", "2.14396"), ("Feather", "0.0487265"), ("Elephant", "9745.3")):
+        assert agrees(-scene.weight(bodies(scene)[name].id)[1], quoted(newtons, NEWTON)), name
+    pendulums, row = readings.evidence(scene, preset)
+    assert pendulums["label"] == "Newton's pendulums, eta" and pendulums["verdict"] == "allowed"
+    assert pendulums["sigma"] is None and pendulums["basis"] == "upper limit"
+    assert pendulums["measured"]["value"] == 1e-3 and pendulums["separation"] < 1e-12
+    assert row["verdict"] == "agrees" and row["statistical"]
+    assert abs(row["prediction"]["value"]) <= row["prediction"]["radius"] < 1e-15
+    assert abs(row["sigma"]["value"] - 2.7459e-15) < 1e-19 and 0.59 < row["separation"] < 0.6
+    scene = ran(preset.key)
+    assert len({o.noticed.value for o in scene.occurrences()}) == 1  # one step lands all three
+
+
+def test_the_apple_floats_beside_the_passenger_but_for_the_tides():
+    scene = ran("FALLING_ELEVATOR")
+    named = bodies(scene)
+    seen = readings.relative(scene, of=named["Apple"].id, seen_from=named["Passenger"].id)
+    position = [c["value"] for c in seen["position"]["components"]]
+    velocity = seen["velocity"]["components"]
+    assert abs(position[0] - 0.79999014) < 1e-8 and abs(position[1] - 1.00002465) < 1e-8
+    assert abs(velocity[0]["value"] + 4.93226e-6) < 1e-11
+    assert velocity[1]["value"] - velocity[1]["radius"] > 0.0  # drifting up, clear of zero
+    assert agrees(scene.reading(named["Cab"].id).calculator_x[1], quoted("21.4407", METRE))
+
+
+def try_third_law_switched_off(scene):
+    named = bodies(scene)
+    for name in ("Heavy puck, one-sided pair", "Light puck, one-sided pair"):
+        scene.remove_object(named[name].id)
+    scene.run()
+    rows = law_rows(scene)
+    assert [rows[law]["verdict"] for law in ("energy", "momentum", "angular momentum")] == [
+        "changes, as the environment allows", "kept", "kept",
+    ]  # fmt: skip
+    assert agrees(scene_energy(scene), decimal("27", NEWTON * METRE))
+    scene = loaded("THIRD_LAW_SWITCHED_OFF")
+    pushed = bodies(scene)["Light puck, one-sided pair"]
+    unscheduled(scene, pushed)
+    scene.schedule_force(pushed.id, decimal("0.5", SECOND), "spring", None)
+    scene.run()
+    assert agrees(scene.reading(pushed.id).v[0], decimal("3", MS))
+    momentum = readings.system(scene)["momentum"]["components"][0]
+    assert abs(momentum["value"] - 3.0) <= momentum["radius"] + 1e-12
+
+
+def scene_energy(scene):
+    found = readings.system(scene)["mechanical"]
+    return quantity.Quantity(found["value"], NEWTON * METRE, found["radius"])
+
+
+def try_weighed_without_weight(scene):
+    named = bodies(scene)
+    standard, unknown = named["Standard kilogram, spring A"], named["Unknown body, spring A"]
+    scene.set_force_pair(
+        standard.id, unknown.id, "spring", Vector2(decimal("25", NEWTON), 0.0 * NEWTON)
+    )
+    scene.run()
+    assert agrees(scene.reading(standard.id).v[0], decimal("12.5", MS))
+    assert abs(scene.reading(unknown.id).v[0].value + 3.378378378) < 1e-9
+    scene = loaded("WEIGHED_WITHOUT_WEIGHT")
+    named = bodies(scene)
+    standard, unknown = named["Standard kilogram, spring A"], named["Unknown body, spring A"]
+    scene.set_mass(unknown.id, decimal("3.71", KILOGRAM))
+    scene.run()
+    assert abs(scene.reading(unknown.id).v[0].value + 1.347708895) < 1e-9
+    found = -scene.reading(standard.id).v[0] / scene.reading(unknown.id).v[0]
+    assert agrees(found, decimal("3.71", DIMENSIONLESS))
+
+
+def try_hammer_and_feather(scene):
+    feather = bodies(scene)["Feather"]
+    scene.set_force(feather.id, "extra pull", Vector2(0.0 * NEWTON, decimal("-0.000487", NEWTON)))
+    scene.run()
+    hammer, early, _ = scene.occurrences()
+    assert agrees(early.calculator, quoted("1.39667", SECOND))
+    assert early.noticed.value == pytest.approx(1.398) and hammer.noticed.value == pytest.approx(
+        1.405
+    )
+    scene = loaded("HAMMER_AND_FEATHER")
+    scene.set_planet("earth")
+    scene.run()
+    for occurrence in scene.occurrences():
+        assert occurrence.validated and agrees(occurrence.calculator, quoted("0.57084", SECOND))
+
+
+def try_falling_elevator(scene):
+    named = bodies(scene)
+    scene.set_force(
+        named["Apple"].id, "extra pull", Vector2(0.0 * NEWTON, decimal("-0.01964", NEWTON))
+    )
+    scene.run()
+    seen = readings.relative(scene, of=named["Apple"].id, seen_from=named["Passenger"].id)
+    assert abs(seen["position"]["components"][1]["value"] - 0.21481) < 1e-5
+    assert abs(seen["velocity"]["components"][1]["value"] + 0.39279) < 1e-5
+    scene = loaded("FALLING_ELEVATOR")
+    named = bodies(scene)
+    scene.schedule_field("planet", decimal("2", SECOND), False)
+    scene.run()
+    for obj in named.values():
+        assert agrees(scene.reading(obj.id).v[1], quoted("-19.6399", MS))
+    seen = readings.relative(scene, of=named["Apple"].id, seen_from=named["Passenger"].id)
+    assert abs(seen["position"]["components"][1]["value"] - 1.0000185) < 1e-6
+    assert all(row["verdict"] == "kept" for row in readings.laws(scene))
+
+
 TRIES = {
     name[len("try_") :].upper(): function
     for name, function in list(globals().items())
@@ -753,7 +937,7 @@ def test_every_explainer_has_its_sections_and_its_code_builds_the_same_scene(pre
     positions = [text.find(section) for section in SECTIONS]
     assert all(p >= 0 for p in positions) and positions == sorted(positions), preset.key
     assert re.search(
-        r"^\*t = [0-9.]+", text, re.MULTILINE
+        r"^(?:At|From) t = [0-9.]+", text, re.MULTILINE
     ), f"{preset.key} has no moment-by-moment paragraph"
     [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
 
@@ -784,7 +968,7 @@ def test_tier_2s_explainers_cite_only_the_verified_sources():
         "The spec's",
     )
     for preset in TIER2:
-        sources = preset.explainer.split("**Sources.**", 1)[1]
+        sources = preset.explainer.split("### Sources", 1)[1]
         assert any(name in sources for name in allowed), preset.key
         for lecture in re.findall(r"Lecture (\d+)", sources):
             assert lecture in ("4", "6", "7"), (preset.key, lecture)

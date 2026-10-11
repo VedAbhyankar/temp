@@ -4,7 +4,7 @@ Every assumption the engine and the simulation make is written down in a registr
 
 ## How an assumption is named
 
-Each assumption is **A&lt;tier&gt;.&lt;n&gt;**: *A* for assumption, the tier that first makes it, and its number within that tier. A tier's assumptions are numbered in one sequence, in the order they were made: the first numbers went to the engine's and then the simulation's, and later ones are appended, so a number, once given, stays with its assumption. A2.12 is the twelfth assumption Tier 2 makes, a simulation one. Where the spec's Foundational Assumptions Registry names an assumption (A1 to A9), its title says so: A0.1, *One clock for everything (spec A4)*.
+Each assumption is A&lt;tier&gt;.&lt;n&gt;: *A* for assumption, the tier that first makes it, and its number within that tier. A tier's assumptions are numbered in one sequence, in the order they were made: the first numbers went to the engine's and then the simulation's, and later ones are appended, so a number, once given, stays with its assumption. A2.12 is the twelfth assumption Tier 2 makes, a simulation one. Where the spec's Foundational Assumptions Registry names an assumption (A1 to A9), its title says so: A0.1, *One clock for everything (spec A4)*.
 
 Code cites an assumption by its id where it enforces it, as a whole word: `# A1.2`, `(A0.12)`. The registry checks fail the build if an entry names code that does not cite it, or a test that does not exist. The ids before 2026-10-06 were A1–A9, T&lt;tier&gt;.&lt;n&gt; for the engine and S&lt;tier&gt;.&lt;n&gt; for the simulation; the last column gives each one's former id, for reading older commits.
 
@@ -55,6 +55,10 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A0.41 | 0 | engine | Current is a base dimension, in amperes | - |
 | A0.42 | 0 | engine | Temperature is a base dimension, in kelvins | - |
 | A0.43 | 0 | simulation | A scene's universe: an assumption bent is bent where it is enforced | - |
+| A0.44 | 0 | engine | A register keeps a set count of binary places | - |
+| A0.45 | 0 | engine | A velocity may be given by place: the rate law v = k x | - |
+| A0.46 | 0 | simulation | A clock register counts whole ticks | - |
+| A0.47 | 0 | simulation | A body on a rate law moves by its law alone | - |
 | A1.1 | 1 | engine | Space is a vector space (spec A1) | A1 |
 | A1.2 | 1 | engine | The number of axes is stated (spec A2) | A2 |
 | A1.3 | 1 | engine | Lengths are measured by the scene's metric, Euclidean by default (spec A3) | A3 |
@@ -74,6 +78,13 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A1.17 | 1 | simulation | An event's window holds every axis | S1.4 |
 | A1.18 | 1 | simulation | A vector reads axis by axis | S1.5 |
 | A1.19 | 1 | simulation | Relative motion is read from the engine | S1.6 |
+| A1.20 | 1 | engine | A path is prescribed in closed form | - |
+| A1.21 | 1 | engine | The tangent needs a moving body | - |
+| A1.22 | 1 | engine | The normal needs a turning path | - |
+| A1.23 | 1 | engine | The polar split is taken in a plane, away from the pole | - |
+| A1.24 | 1 | engine | Finite differences declare their truncation | - |
+| A1.25 | 1 | simulation | A prescribed path is read at the scene's clock | - |
+| A1.26 | 1 | simulation | A vector's length is Euclid's norm | - |
 | A2.1 | 2 | engine | Mass is conserved (spec A9) | A9 |
 | A2.2 | 2 | engine | Mass is inertia, a surely positive number of kilograms | T2.1 |
 | A2.3 | 2 | engine | The second law, F = ma | T2.2 |
@@ -94,6 +105,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A2.18 | 2 | simulation | The third law: every interaction is a pair | - |
 | A2.19 | 2 | simulation | The third law may be turned off | - |
 | A2.20 | 2 | simulation | A frame that accelerates is read from the scene's own | - |
+| A2.21 | 2 | simulation | Inertia is the same in every direction | - |
 | A3.1 | 3 | engine | The dot product | T3.1 |
 | A3.2 | 3 | engine | Work is force dot displacement | T3.2 |
 | A3.3 | 3 | engine | Kinetic energy is half m v dot v | T3.3 |
@@ -105,6 +117,8 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A3.9 | 3 | simulation | Energy is read after each step, and nothing in a step uses it | S3.2 |
 | A3.10 | 3 | simulation | Work is counted stretch by stretch | S3.3 |
 | A3.11 | 3 | simulation | A velocity set by hand is no work | S3.4 |
+| A3.12 | 3 | engine | Heat warms a closed bath at its heat capacity | - |
+| A3.13 | 3 | simulation | A scene's dissipated heat warms its bath | - |
 | A4.1 | 4 | engine | Momentum is mass times velocity | T4.1 |
 | A4.2 | 4 | engine | An impulse is the change of momentum | T4.2 |
 | A4.3 | 4 | engine | An isolated system keeps its momentum | T4.3 |
@@ -145,7 +159,15 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A5.26 | 5 | simulation | The scene's measured numbers are the World's inputs | - |
 | A5.27 | 5 | simulation | A scene may stand on a planet, its real pull the background | - |
 | A5.28 | 5 | simulation | A closed form follows a body in a planet's pull, its error bounded | - |
+| A5.29 | 5 | engine | A long run is one nominal run in floats, its truncation estimated by halving the step | - |
 | A5.30 | 5 | simulation | A planet may turn, when the scene says so | - |
+| A5.31 | 5 | simulation | Halley's comet as Clairaut made it: one element chosen to meet the return before | - |
+| A5.32 | 5 | engine | A step turns the motion by strictly less than half the radius of its expansion in h | - |
+| A5.41 | 5 | engine | The tide is the difference of two pulls, its leading term bounded | - |
+| A5.42 | 5 | engine | The equilibrium tide: the sea stands level on the tidal potential at every moment | - |
+| A5.43 | 5 | engine | A pull is given by its G M where G M is what is measured | - |
+| A5.44 | 5 | simulation | A phase patch is carried by its body's springs alone, along one axis | - |
+| A5.45 | 5 | simulation | A body's orbit about another is read as the two bodies alone, bound by its energy's sign | - |
 | A6.1 | 6 | engine | The units of turning | T6.1 |
 | A6.2 | 6 | engine | A shape gives a moment of inertia | T6.2 |
 | A6.3 | 6 | engine | A torque is r cross F | T6.3 |
@@ -160,6 +182,13 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A6.12 | 6 | simulation | The turning is read | S6.4 |
 | A6.13 | 6 | simulation | A frame that turns with a rigid body | - |
 | A6.14 | 6 | engine | A rigid body passes a push across itself at once | - |
+| A6.15 | 6 | engine | An inertia tensor with three principal moments | - |
+| A6.16 | 6 | engine | Euler's equations in the body's frame | - |
+| A6.17 | 6 | engine | An orientation is a unit quaternion | - |
+| A6.18 | 6 | engine | A body in space turns by Runge and Kutta, its error estimated | - |
+| A6.19 | 6 | engine | A point mass turns a body with a shape by its gradient | - |
+| A6.20 | 6 | engine | The calculator of a body in space | - |
+| A6.21 | 6 | simulation | A body turning in three axes is a system on the scene's clock | - |
 | A7.1 | 7 | engine | A shape has an outline | - |
 | A7.2 | 7 | engine | The broad phase tries every pair | - |
 | A7.3 | 7 | engine | The separating axis test | - |
@@ -182,6 +211,28 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A7.20 | 7 | simulation | The lag's acceleration through the step | - |
 | A7.21 | 7 | simulation | A rigid body moves as one, the limit of a finite speed of sound | - |
 | A7.22 | 7 | simulation | The bounce rows' drag: a smooth sphere the size of the largest, lightest regulation ball | - |
+| A8.1 | 8 | engine | Coulomb's friction at a point | - |
+| A8.2 | 8 | engine | Sticking or sliding, decided by the ranges | - |
+| A8.3 | 8 | engine | Friction's coefficients | - |
+| A8.4 | 8 | engine | A constraint is kept on velocities | - |
+| A8.5 | 8 | engine | An ideal joint does no work | - |
+| A8.6 | 8 | engine | A memory: warm starting | - |
+| A8.7 | 8 | engine | Position correction | - |
+| A8.8 | 8 | engine | The ranges a solve declares, estimated | - |
+| A8.10 | 8 | engine | A constraint's force | - |
+| A8.11 | 8 | engine | The pendulum's period by the AGM | - |
+| A8.12 | 8 | simulation | The rigid model leaves a split open | - |
+| A8.13 | 8 | engine | A rope pulls and cannot push | - |
+| A8.14 | 8 | engine | The revolute block is never singular | - |
+| A8.15 | 8 | simulation | Joints are named, added and removed at any moment | - |
+| A8.16 | 8 | simulation | Surfaces and their pairs | - |
+| A8.17 | 8 | simulation | Friction's work is heat | - |
+| A8.18 | 8 | simulation | A fixed pivot pushes from outside | - |
+| A8.19 | 8 | simulation | A held stretch of the calculator | - |
+| A8.20 | 8 | simulation | The constraints are solved after each step | - |
+| A8.21 | 8 | engine | A joint island's error in Lohner's turned frame, estimated | - |
+| A8.22 | 8 | simulation | The scene's choice of error frame | - |
+| A8.23 | 8 | engine | A round body touches at its rim | - |
 | A9.1 | 9 | engine | Hooke's law | - |
 | A9.2 | 9 | engine | A spring has no mass | - |
 | A9.3 | 9 | engine | Damping is linear | - |
@@ -208,6 +259,8 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A9.24 | 9 | simulation | A harmonic closed form only where the law is linear | - |
 | A9.25 | 9 | simulation | A body on springs alone on a line keeps to the oscillator's closed form | - |
 | A9.26 | 9 | simulation | A speed of sound below the speed of light | - |
+| A9.27 | 9 | engine | Air drag grows as the square of the speed | - |
+| A9.28 | 9 | simulation | A drag outside its regime is flagged, and the run goes on | - |
 | A10.1 | 10 | engine | A system is its coordinates and L = T - U | - |
 | A10.2 | 10 | engine | The Euler-Lagrange equations by nested dual numbers | - |
 | A10.3 | 10 | engine | The mass matrix is surely positive definite | - |
@@ -307,6 +360,8 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A11.85 | 11 | simulation | A probe reads the closed form; a fringe is found by golden-section search | - |
 | A11.86 | 11 | simulation | A path of least time crosses a straight boundary at two typed speeds | - |
 | A11.87 | 11 | simulation | A charge moves at a constant speed on a straight line through a uniform medium | - |
+| A11.88 | 11 | simulation | A drop in a gas feels Stokes's drag with Cunningham's slip | - |
+| A11.89 | 11 | simulation | Two equal balls that touch share their charge equally | - |
 | A12.1 | 12 | engine | Temperature is the mean kinetic energy per axis | - |
 | A12.2 | 12 | engine | Pressure is momentum delivered to a wall | - |
 | A12.3 | 12 | engine | Smooth hard discs and spheres | - |

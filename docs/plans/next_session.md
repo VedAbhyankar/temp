@@ -6,6 +6,16 @@ presets), the estimate of how long the remaining work takes, and the ideas that 
 
 ## Using it
 
+On another account (the owner, 2026-10-08). The sessions of the first account (this coordinator,
+session_01VY74ta6zghaePx228pSmQu; the book, session_014Z4Ea87WCGPedjh4JR8MVP; wave 2,
+session_01FJHgC4uHzZd1Ef3ni2vaCc; speed, session_01Ejy1kYSwSnQj9oBX1i5Yt3) cannot be reached from a session on another
+account, and their check-ins of 2026-10-11 09:10 UTC may resume them if that account's allowance allows. The first account's coordinator
+continues while its allowance lasts and keeps its rows of HANDOVER section 8 claimed; a session on the new account
+takes a row once that row says it is free, or the owner says so (the owner can tell the first coordinator to stop and
+free its rows). It claims a row by committing its session id in the row and pushing
+to main before an agent starts.
+
+
 Open a new cloud session on `VedAbhyankar/temp`, branch `main`, and paste the prompt below.
 
 Agents keep in step through git alone. Within a session, the coordinator gives each agent its own worktree and
@@ -33,48 +43,57 @@ sandbox, presets, per-tier lessons, a guide and a book, "Motion, Measured". You 
 coordinate and review, and sub-agents build. Get the most finished, reviewed work onto main per unit of usage, with
 no loss of rigour.
 
-Read first, in slices: CLAUDE.md; HANDOVER.md sections 1, 3, 6 and 8 (section 8 lists every workstream, its branch
-and what is left); .claude/skills/delegation/SKILL.md (the ladder, the review gate, the record); docs/plans/
-decisions.md. Read a tier's plan (docs/plans/tierN.md) when briefing its agent. Set up per HANDOVER section 3. Do not
-run the full suite yourself: CI runs it on every push; read its results.
+Read first, in slices: CLAUDE.md; HANDOVER.md sections 1, 3, 6 and 8 (section 8's status block of 2026-10-10 lists
+everything merged, every branch in flight with its newest save, and what starts next); docs/plans/roadmap.md (the
+lanes, their order, feasibility, estimates); the owner's notes, docs/plans/owner_notes_2026-10-08.md (items 1 to 24)
+and owner_notes_2026-10-09.md (items 25 to 48), which bind every task; .claude/skills/delegation/SKILL.md (the
+ladder, the review gate, the record); docs/plans/decisions.md. Read a tier's plan (docs/plans/tierN.md, mission.md)
+when briefing its agent. Set up per HANDOVER section 3 (venv at /home/user/venv with pyside6, pytest, black, deno).
 
-Priorities, most value per unit of usage first:
-1. Land what is in flight: each row of HANDOVER section 8, resumed from its branch (and its wip/saved/ branch,
-   whose two merge conflicts must be resolved first), finished, reviewed, merged.
-2. Every tier through 13b complete on main, rich, by docs/plans/tierN.md: engine, Scene module, readings, sandbox
-   panels, many presets (historical with real data, everyday, wacky, alternate universes through scene.bend),
-   explainers read from runs, lesson, walkthrough, guide page, the trigger to the next tier.
-3. The book complete, by docs/book/STYLE.md and OUTLINE.md, each chapter once its tier is on main.
-4. Tier 14a to 14c (quantum mechanics), with 15a to 15c beside them, by docs/plans/beyond_tier_13.md.
-5. At the end, on the finished project: the plans and then the restructuring into three engines, the scene language
-   with its compiler and parameter search, and the platforms (docs/plans/next_session.md).
+Claim the rows of HANDOVER section 8 by committing your session id in its status block and pushing to main before an
+agent starts (the previous session, session_01YRRJ5iJAMbo9JD1TUk77Rt, has released them).
 
-How to delegate (.claude/skills/delegation/SKILL.md in full):
-- Launch each task by subagent_type at its starting rung: worker (Sonnet, medium; the default), worker-high (Sonnet,
-  high), builder (Opus, medium), builder-high (Opus, high). The starting rung comes from the skill's table by kind of
-  task; physics, proofs and book chapters start on Opus.
-- Each task bounded: at most about 8 commits, its own worktree and wip/ branch, a brief naming the exact files to
-  read in slices, ending with a report under 120 words. Sub-agents push their branch; only the reviewer pushes to main.
-- Every finished task goes to a reviewer (Opus, high) with its brief and report. Pass: the reviewer merges into main.
-  Fail: relaunch with the reviewer's notes, at the same rung for small specific notes, one rung up otherwise or after
-  a second failure; a failure at the top rung goes to the owner.
-- Calibrate: for a kind of task not yet in the skill's record, try the next rung down on a similar task after a pass.
-  Write every review's outcome into the record, and move a kind's starting rung when three outcomes agree.
-- Every tool call under 5 minutes (the prompt cache expires after 5 minutes and the next turn re-writes the whole
-  context at 25 times the read price); only the touched tests; batch independent commands; no agent spawns agents;
-  no two agents on overlapping files; 8 to 10 agents at once. Keep your own context small: agents read, you decide.
+Rules of delegation (the owner):
+* Only Opus 5.5 and Haiku 5.5. Haiku at the effort the task needs (low, medium, high, max) for lookups, mechanical
+  edits, sandbox views, figure scripts, test registration, exact-spec fixes; Opus (builder at medium, builder-high at
+  high) for engine physics, history against the record, the book; every review on Opus at high. No Sonnet. Pass the
+  model and effort explicitly on every Haiku launch.
+* At most ten agents at once. Each sub-agent's output under about 300k tokens per request: briefs of two or three
+  presets or one capability each. Every brief: goal as checkable deliverables, done-when, budget, out of scope, stop
+  conditions, and a pointer to a shared rules file you write first (worktree under .claude/worktrees, push the
+  branch; `main` is never checked out in a worktree: merge from a detached worktree and `git push origin HEAD:main`).
+* Breadth first along the merge order (tier order 0 to 13b, within a tier by dependency): the earliest tier's work
+  first; tasks spanning tiers beside it; later tiers wait.
+* Testing at the lower rungs: a builder runs its own new tests once; a reviewer runs only tests/test_architecture.py
+  and tests/test_style.py after merging main and names the rest; no agent runs the full suite (the owner runs it
+  locally on the branch you name). CI on GitHub was not starting jobs (account billing): check, and tell the owner.
+* Every finished task goes to an Opus reviewer with its brief and report; pass merges into main; a fail goes back to
+  the same builder (resumed) with the notes, one rung up after a second fail, to the owner after a fail at the top.
+* At a usage limit: push every worktree's state to wip/saved/<branch>-<date> before anything else; resume each agent
+  from where it stopped when the limit lifts.
 
-The rules everywhere: rigour first (proven ranges; every assumption registered, cited by id on the line of its
-check, tested; formulas derived from the general law); real data with source and uncertainty (docs/DATA.md; 3 sigma
-agree, 5 disagree); standard library only in engine/; no tier imports a later tier; vector notation; alternate
-universes through scene.bend, each bend changing the code that enforces the assumption; finite propagation of every
-force shown where A5 is relaxed; 2D and 3D; the word style of docs/STYLE.md with no emphasis markers (tools/style.py
-scan 0 hits); dark text on white; assets as local files built by scripts; substance first, tests after. Commits in
-CLAUDE.md rule 6 format with the attribution lines your session gives.
+Priorities: the working system first (capabilities, presets, the physics and mathematics, the architecture), the
+book after, chapter by chapter for tiers that are stable.
+1. Land what is in flight (HANDOVER section 8 table): finish, review, merge.
+2. Lanes of docs/plans/roadmap.md: A, Tiers 3 to 10 breadth first, then 11a to 13b; B, the mission's capabilities
+   under their own tiers; C, the shapes library and figures, height views, colour as magnitude; D, docs/book/SPEC.md
+   then the rework of stable chapters; E, review; F, small fixes batched on Haiku.
+3. Tiers 14a to 14c with 15a to 15c (docs/plans/beyond_tier_13.md, after_tier_13.md).
+4. The end phase (roadmap): Python in the browser, causes set live, the dependency map, separated engines and the
+   mathematics library, idealized objects, the history's commit messages, the restructuring, the scene language, the
+   platforms.
+
+The rules everywhere (CLAUDE.md, docs/STYLE.md, the owner's notes): the code follows the theory's abstractions
+(vectors as Vectors, operators as named functions); rigour first (ranges, every assumption registered, cited on the
+line of its check, tested); real data with source and uncertainty, no Wikipedia; standard library only in engine/;
+no tier imports a later tier; every bent assumption changes its enforcing code; every simulation runs, a case outside
+a proof flagged and kept running; the discrete and the continuous never confused; figures that teach; geometry
+first, every named result proved before use; the word style (python tools/style.py scan, 0 hits), no back-references;
+dark text on white; assets as local files built by scripts. Commits in CLAUDE.md rule 6 format with your session's
+attribution lines.
 
 Report to the owner at each milestone in a few lines: what landed on main, what to pull and try, what is next. Keep
-HANDOVER sections 4 and 8 current on main. Ask the owner before any decision that stops, discards or redirects work.
-When a usage limit stops agents, commit their uncommitted work to wip/saved/<name> and resume them when it lifts.
+HANDOVER section 8 current on main.
 ```
 
 ## The estimate
@@ -127,6 +146,35 @@ Quantum mechanics is Tier 14 (14a waves of matter, 14b the atom, 14c spin, measu
 quantum statistics); general relativity is Tier 15 (15a clocks in gravity, 15b geodesics in the Schwarzschild
 metric, 15c light and time delay, 15d gravitational waves); Tier 16 is a sketch of relativistic quantum mechanics
 and fields (`docs/plans/beyond_tier_13.md`).
+
+### Revised 2026-10-08
+
+Measured on 2026-10-07 and 08. Twenty agents at once (the session's cap) ran one account's weekly allowance down in
+about a day and a half of wall clock, three times. About 45 % of first reviews failed (Euler's flag twice, Tier 8 at
+rung 4, the predictions twice, the Kepler scenarios, the tides, the error tab, the main failures), and each failure
+cost a rework of a third to a half of the first pass; most failures were history and statistics against the record,
+or a range that could miss silently. The rules that cut it: the brief with its finish line; history and statistics
+starting at rung 4; a Haiku verifier before each Opus review; Haiku in place of Sonnet below the Opus rungs.
+
+The work left, in agent-hours:
+
+| Work | Agent-hours |
+| --- | --- |
+| The coordinator's 28 open rows (HANDOVER section 8), reviews and reworks included | 45 to 70 |
+| The historical presets: B2, B3, B5, B9, the parts of B1, B6, B7, B8, B11 left, the 87 approximate rows made exact | 70 to 110 |
+| Wave 2's rows (the norm, 3D frames, universes 2, Tier 13b batch 3, B10, B12, B13, Tiers 3 to 5 general first) | 40 to 60 |
+| The speed rows (the measurement, the Quantity fast path, the run cache) | 15 to 25 |
+| The book to the owner's notes of 2026-10-07 and 08: every chapter reworked self-contained, experiments in full, screenshots, the chapters still unwritten (12, 15, 16, 18, 20, 21, 23, 24), Interludes C and D, the epilogue, Appendices D and E | 140 to 200 |
+| The sandbox and QA passes | 15 to 25 |
+| Through Tier 13b and the book complete | 325 to 490 |
+| The post-13 line, Phases A to D (`after_tier_13.md`) | 300 to 320 |
+| The end phase (restructuring, language, platforms) | 35 to 60 |
+
+Wall clock. The usage allowance sets the pace: one account delivered about 150 to 250
+agent-hours a week at the cap. Through Tier 13b with the book complete: about two to three weeks on one account, one
+to one and a half on two. The post-13 line: two more weeks on one account. The end phase: half a week. In all, five to
+seven weeks on one account, about three to four on two, if the review fail rate falls toward a quarter as the rules
+above take hold; at today's rate add a third.
 
 ## The ideas
 

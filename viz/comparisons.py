@@ -72,12 +72,19 @@ class Comparisons:
                                "change": end["value"] - start["value"]})  # fmt: skip
         return drifts
 
-    def _preview(self):
+    def _preview(self, saved=None):
         """How long the scene runs to its stop, for the graphs' time axis; and, in two or three
-        axes, where each body goes on the way, so a fitted view shows the whole run."""
+        axes, where each body goes on the way, so a fitted view shows the whole run.
+
+        saved: a preset's saved run (simulation.presets.saved_runs), given as the preset is
+        loaded and before any edit, which reads the preview from its frames up to the live stop
+        and runs nothing (decision 6): a long run previewed by stepping would hold the window
+        for minutes."""
         self.horizon = 1.0
         self.preview_extents = {}
         if self.scene.stop is None:
+            return
+        if saved is not None and self._preview_saved(saved):
             return
         try:
             [run] = readings.compare_step_sizes(self.scene, [self.scene.step_size])
@@ -93,3 +100,31 @@ class Comparisons:
                     (min(trace.column("x", axis)), max(trace.column("x", axis)))
                     for axis in range(copy.axes)
                 ]
+
+    def _preview_saved(self, saved):
+        """The preview read from a saved run up to the scene's stop, a time: its frames, and the
+        moment kept at the stop itself; False where the stop is no time or the saved run kept no
+        reading at it."""
+        stop = self.scene.stop
+        if getattr(stop, "dimension", None) != self.scene.time.dimension:
+            return False
+        at_stop = [m for m in saved["moments"] if abs(m["time"]["value"] - stop.value) < 1e-9]
+        if not at_stop or saved["frames"][0]["t"] != 0.0:
+            return False
+        self.horizon = stop.value
+        if self.scene.axes > 1:
+            for body in self.scene.objects():
+                places = [
+                    [c[0] for c in frame["x"][body.name]]
+                    for frame in saved["frames"]
+                    if frame["t"] <= stop.value
+                ]
+                for moment in at_stop:
+                    for kept in moment["bodies"]:
+                        if kept["name"] == body.name:
+                            places.append([c["value"] for c in kept["x"]["components"]])
+                self.preview_extents[body.id] = [
+                    (min(p[axis] for p in places), max(p[axis] for p in places))
+                    for axis in range(self.scene.axes)
+                ]
+        return True

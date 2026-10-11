@@ -71,8 +71,8 @@ def test_carbon_dioxide_disagrees_with_van_der_waalss_critical_density():
     assert verdicts == {"van der Waals: Z_c = 3/8": "disagrees", "Dieterici: Z_c = 2/e^2": "disagrees"}
 
 
-SECTIONS = ("**The question.**", "**The calculator's answer.**", "**In the scene.**",
-            "**What it shows.**", "**Try.**", "**Build it yourself.**", "**Sources.**")  # fmt: skip
+SECTIONS = ("### The question", "### The calculator's answer", "### In the scene",
+            "### What it shows", "### Try", "### Build it yourself", "### Sources")  # fmt: skip
 
 
 @pytest.mark.parametrize("preset", TIER12_FLUID_PRESETS, ids=lambda p: p.key)
