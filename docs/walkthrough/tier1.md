@@ -192,7 +192,7 @@ At t = 3.001 s, the landing: `3.001 ± 5e-16 s`, window `2.999 to 3.003 s`, calc
 
 ## 7. A change of acceleration mid-flight: [A sideways burn](preset:SIDEWAYS_BURN)
 
-Load it. A probe glides at (10, 0) m/s, stepped every 1 ms. Select it: the Inspector's Scheduled changes of acceleration table lists `2 s` `(0, 2) m/s^2` and `7 s` `(0, 0) m/s^2`. In a plane a change is typed component by component in the fields under the table, beside the time, and Schedule adds it.
+Load it. A probe glides at (10, 0) m/s, stepped every 1 ms. Select it: the Inspector's Scheduled changes of acceleration table lists one row, `2 s` `adds (0, 2) m/s^2 until 7 s; total (0, 2) m/s^2`: the burn adds to the probe's acceleration of (0, 0) from 2 s and ends at 7 s. In a plane a change is typed component by component in the fields under the table, beside its from t and its optional until t, and Add change adds it.
 
 At t = 2 s, `(20 ± 9.3e-13, 0) m`, and the acceleration now reads `(0, 2) m/s^2`: the change took effect at the step that reached 2 s, and the calculator began a new stretch there (A0.32).
 
@@ -375,7 +375,7 @@ At t = 10 s, at the second crest the circle sits above the road, `ρ = 50.66 m`.
 
 ## 13. The limit: one push, a cart and a car
 
-Push a 20 kg shopping cart and a 1000 kg car with the same 200 N for 2 s. The cart reaches 20 m/s and the car 0.4 m/s. Tier 1 can run that motion if it is told the two accelerations. Build it: New scene > A plane, 2 axes, step `0.001`; Add body, name it `Cart`, type the acceleration (10, 0) and schedule `2` s → (0, 0); add `Car` at (0, 4) m with acceleration (0.2, 0), its change to (0, 0) also at 2 s; set the stop to `3` s and run. The status bar: `Stopped at t = 3 s; the clock reads 3 ± 3.9e-16 s.` The cart reads `(39.99 ± 0.01, 0) m` at `(20 ± 9.3e-13, 0) m/s` and the car `(0.7998 ± 0.0002, 4) m` at `(0.4 ± 2.2e-14, 0) m/s`. By hand 10 × 2 = 20 m/s and ½ × 10 × 4 + 20 = 40 m; 0.2 × 2 = 0.4 m/s and 0.4 + 0.4 = 0.8 m. Every number is right, and the scene had to be told the 10 and the 0.2. Nothing in it says why one push moves the cart fifty times faster: the Inspector of a body without a mass has no field for a mass or a push, and Tier 1's units are lengths and times alone.
+Push a 20 kg shopping cart and a 1000 kg car with the same 200 N for 2 s. The cart reaches 20 m/s and the car 0.4 m/s. Tier 1 can run that motion if it is told the two accelerations. Build it: New scene > A plane, 2 axes, step `0.001`; Add body, name it `Cart`, type the acceleration (10, 0) and add the change (−10, 0) from `2` s, which brings the sum to (0, 0); add `Car` at (0, 4) m with acceleration (0.2, 0), and add (−0.2, 0) to it also from 2 s; set the stop to `3` s and run. The status bar: `Stopped at t = 3 s; the clock reads 3 ± 3.9e-16 s.` The cart reads `(39.99 ± 0.01, 0) m` at `(20 ± 9.3e-13, 0) m/s` and the car `(0.7998 ± 0.0002, 4) m` at `(0.4 ± 2.2e-14, 0) m/s`. By hand 10 × 2 = 20 m/s and ½ × 10 × 4 + 20 = 40 m; 0.2 × 2 = 0.4 m/s and 0.4 + 0.4 = 0.8 m. Every number is right, and the scene had to be told the 10 and the 0.2. Nothing in it says why one push moves the cart fifty times faster: the Inspector of a body without a mass has no field for a mass or a push, and Tier 1's units are lengths and times alone.
 
 `tests/test_tier1_pushed_cart.py` asks Tier 1 for the push and fails in Tier 1's vocabulary: its particle has no `apply_force` and no mass to divide by. It is marked as an expected failure, strictly. Run it:
 

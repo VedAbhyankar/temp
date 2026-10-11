@@ -769,7 +769,12 @@ def schedule_rows(scene, object_id=None):
             force = None if change.force is None else figure(change.force)
             row |= {"kind": "force", "name": change.name, "force": force}
         else:
-            row |= {"kind": "acceleration", "acceleration": figure(change.acceleration)}
+            row |= {
+                "kind": "acceleration",
+                "acceleration": figure(change.acceleration),
+                "until": None if change.until is None else figure(change.until),
+                "total": figure(scene.acceleration_from_change(change)),  # A0.26: the sum
+            }
         rows.append(row)
     return rows
 
