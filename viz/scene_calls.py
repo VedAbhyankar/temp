@@ -6,10 +6,10 @@ makes and code can make directly: bodies and their motion, forces and torques, t
 fields and choices, watches, the stop and the step.
 """
 
-from simulation.datasets.ice_restitution import ice_law
 from simulation import frames as chosen_frames
 from simulation import inputs
 from simulation import universe as universes
+from simulation.datasets.ice_restitution import ice_law
 
 SETTERS = {
     "position": "set_position",
