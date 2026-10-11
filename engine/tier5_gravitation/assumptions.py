@@ -640,6 +640,8 @@ ASSUMPTIONS = (
             "_2_potential_in_both_formulations",
             "tests/test_tier5_oblate.py::test_a_parking_orbit_node_drifts_7_6_degrees_a_day",
             "tests/test_tier5_oblate.py::test_an_oblate_field_needs_a_centred_planet",
+            "tests/test_tier5_oblate.py::test_the_engines_j2_and_equatorial_radius_are_the_figures"
+            "_iers_prints",
         ],
     ),
 )

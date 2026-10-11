@@ -530,6 +530,7 @@ JPL Horizons. Each row is a figure a preset needs that these reads did not settl
 | — | The Moon's J₂, C₂₂ and their σ; the Earth's J₃ | F. G. Lemoine et al., *Geophys. Res. Lett.* 41, 3382 (2014); IERS 2010 or EGM2008 | out |
 | — | The US Standard Atmosphere 1976's layer constants, Table 4 | NOAA-S/T 76-1562 (1976) | the constants in the plan from the standard's definitions; the page to cite |
 | — | The Saturn V's iterative guidance mode and its cycle time; the Apollo entry guidance | Chandler and Smith, *J. Spacecraft Rockets* 4, 898 (1967); Graves and Harpold, NASA TN D-6725 (1972) | out |
+| — | Apollo 11's parking orbit as recorded (a = 6 562.8 km and i = 32.52° are the plan's, item 9), and any tracked rate of its node | S3, Earth Parking Orbit table; S2 section 5 | out: PARKING_ORBIT_NODE_DRIFT sets the run beside the formula only |
 
 ## Tier 8, contact and friction history (`simulation/presets/tier8_history.py`)
 

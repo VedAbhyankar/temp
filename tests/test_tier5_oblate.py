@@ -46,6 +46,17 @@ def test_the_oblate_pull_is_minus_the_gradient_of_the_degree_2_potential_in_both
     assert abs(by_hand[2].value - sphere[2].value) > 1e-3
 
 
+def test_the_engines_j2_and_equatorial_radius_are_the_figures_iers_prints():
+    from simulation.data import SIGMAS
+    from simulation.datasets import find
+
+    shape = find("EARTH_SHAPE")
+    for constant, label in ((EARTH_J2, "IERS 2010: J2"),
+                            (EARTH_EQUATORIAL_RADIUS, "IERS 2010: the equatorial radius")):  # fmt: skip
+        assert constant.value == shape[label].value.value
+        assert abs(constant.radius - SIGMAS * shape[label].sigma.value) <= 1e-12 * constant.radius
+
+
 def test_an_oblate_field_needs_a_centred_planet():
     with pytest.raises(ValueError, match="A5.46"):
         PlanetField("earth", 3, centred=False, degree=2)

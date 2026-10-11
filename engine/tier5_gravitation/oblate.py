@@ -18,10 +18,15 @@ What it leaves out, relative to its own value, is bounded by TRUNCATION J2 (a_E/
   1.5;
 - a run starts from an osculating a, and the formula wants the mean a: they differ by at
   most (3/2) J2 (a_E/a)^2 sin^2 i of a (Kozai 1959, eq. 11, at the node), and the rate goes as
-  a^(-7/2), so at most 3.5 x 1.5 = 5.25.
+  a^(-7/2), so at most 3.5 x 1.5 sin^2 i = 5.25 sin^2 i;
+- the run starts from an osculating i, and the formula wants the mean i: they differ by at
+  most (3/8) J2 (a_E/p)^2 |sin 2i| (Kozai 1959, eq. 11), which moves cos i by at most
+  (3/4) J2 (a_E/p)^2 sin^2 i of itself.
 
-The sum is 8.0. A run's reading of the node, from its angular momentum, carries its own
-short-period swing, bounded where it is read (Tier 6's nodes.read_turn).
+Their sum is piecewise linear in sin^2 i, its corners 2.25 at i = 0, 2.9 at sin^2 i = 3/8,
+4.6 at sin^2 i = 2/3 and 8.0 at i = 90 degrees: at most 8.0 at every i. A run's reading of the
+node, from its angular momentum, carries its own short-period swing, bounded where it is read
+(Tier 6's nodes.read_turn).
 """
 
 import math

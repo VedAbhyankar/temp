@@ -10,6 +10,8 @@ from engine.tier1_vectors import angles
 from engine.tier5_gravitation.oblate import asin
 from engine.tier6_rotation.planet_frame import POLE
 
+SHORT_PERIOD_E = 22.0 / 3.0  # Kozai's e terms at two readings: 2 (2 + 1 + 1/2 + 1/6)
+
 
 def node_line(x, v):
     """The ascending node's direction: k x h, h = x x v, for an orbit in three axes (A5.46)."""
@@ -28,10 +30,11 @@ def read_turn(start, end, gm, j2, reference, inclination):
     the second near a node, widened by the node's short-period swing (A5.46).
 
     To first order in J2 and in e, the osculating node departs from its mean by
-    -(3/2) J2 (a_E/p)^2 cos i (f - M - (1/2) sin 2u) (Kozai 1959, eq. 11): f - M is at most 2e,
-    and (1/2) sin 2u changes by at most |u| from the node, so the two readings differ from the
-    mean turn by at most (3/2) J2 (a_E/r)^2 |cos i| (4 e + |u|), e the larger of the two
-    osculating eccentricities, u the end's angle from its node, asin(|z| / (r |sin i|)).
+    -(3/2) J2 (a_E/p)^2 cos i (f - M + e sin f - (1/2) sin 2u - (e/2) sin(2w + f)
+    - (e/6) sin(2w + 3f)) (Kozai 1959, eq. 11). Its e terms are at most (2 + 1 + 1/2 + 1/6) e
+    at each reading, and (1/2) sin 2u changes by at most |u| from the node, so the two readings
+    differ from the mean turn by at most (3/2) J2 (a_E/r)^2 |cos i| ((22/3) e + |u|), e the
+    larger osculating eccentricity, u the end's angle from its node, asin(|z| / (r |sin i|)).
     """
     turn = node_turn(node_line(*start), node_line(*end))
     x, _ = end
@@ -39,7 +42,7 @@ def read_turn(start, end, gm, j2, reference, inclination):
     e = max((_eccentricity(gm, *state) for state in (start, end)), key=lambda q: q.upper)
     u = asin(abs(POLE.dot(x)) / (r * abs(angles.sin(inclination))))
     ratio = reference / r
-    swing = 1.5 * j2 * ratio * ratio * abs(angles.cos(inclination)) * (4.0 * e + u)
+    swing = 1.5 * j2 * ratio * ratio * abs(angles.cos(inclination)) * (SHORT_PERIOD_E * e + u)
     return turn.widened_by(Quantity(swing.upper, DIMENSIONLESS))
 
 

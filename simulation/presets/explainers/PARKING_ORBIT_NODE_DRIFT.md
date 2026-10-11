@@ -12,19 +12,19 @@ With J₂ = 1.0826359 × 10⁻³ and a_E = 6 378 136.6 m (IERS 2010), n = 1.1875
 
 ### In the scene
 
-Three axes, the Earth centred at the origin with its J₂ (`set_planet("earth", centred=True)`, `set_oblateness(2)`, A5.46), the pull −∇Φ in its hand-worked form (the force formulation). A 1000 kg body starts at the ascending node on the x axis, moving at the speed of a circle there, v² = r |g|, with J₂'s pull at the equator, tilted 32.52°. Velocity Verlet steps every 2.5 s, n h = 3.0 × 10⁻³ rad, and the run stops at the descending node, where z crosses zero.
+Three axes, the Earth centred at the origin with its J₂ (`set_planet("earth", centred=True)`, `set_oblateness(2)`, A5.46), the pull −∇Φ by the calculus's `gradient` (the potential formulation). A 1000 kg body starts at the ascending node on the x axis, moving at the speed of a circle there, v² = r |g|, with J₂'s pull at the equator, tilted 32.52°. Velocity Verlet steps every 2.5 s, n h = 3.0 × 10⁻³ rad, and the run stops at the descending node, where z crosses zero.
 
 ### Look
 
 At t = 0 s, the node line, k × (x × v), points along x.
 
-At t = 2 642.5 s, the body crosses the equator going south. The node line has turned west: read between the two nodes and widened by the node's short-period swing (`nodes.read_turn`), the node's rate is −7.594 ± 0.045 °/day.
+At t = 2 642.5 s, the body crosses the equator going south. The node line has turned west: read between the two nodes and widened by the node's short-period swing (`nodes.read_turn`), the node's rate is −7.594 ± 0.057 °/day.
 
-The evidence row sets it beside the formula's −7.603 ± 0.062 °/day: 0.009 °/day apart, they agree.
+The formula gives −7.603 ± 0.062 °/day: 0.009 °/day apart, within both proven ranges, they agree. No measured rate of Apollo 11's node is held, so the preset has no evidence row.
 
 ### What it shows
 
-The node's turn is the bulge's torque on the orbit, averaged: the instantaneous rate swings as sin² u through every orbit, zero at the nodes, and the average is the formula. A run at 10 s a step declares ± 0.47 °/day and one at 5 s ± 0.12: the step map's error falls as h², and at 2.5 s it is below the formula's own range.
+The node's turn is the bulge's torque on the orbit, averaged: the instantaneous rate swings as sin² u through every orbit, zero at the nodes, and the average is the formula. A run at 10 s a step declares ± 0.52 °/day and one at 5 s ± 0.153: the step map's error falls nearly as h², and at 2.5 s the run's ± 0.057 is below the formula's own range.
 
 ### Try
 
@@ -41,14 +41,14 @@ from engine.tier5_gravitation.fields import PlanetField
 a = decimal("6562.8e3", METRE)
 tilt = angles.degrees(decimal("32.52", DIMENSIONLESS))
 start = Vector3(a, 0.0 * METRE, 0.0 * METRE)
-pull = PlanetField("earth", 3, "force", centred=True, degree=2).field_at(start)
+pull = PlanetField("earth", 3, "potential", centred=True, degree=2).field_at(start)
 speed = calculus.sqrt(a * pull.magnitude())
 scene.set_axes(3)
 scene.set_step_size(decimal("2.5", SECOND))
 scene.set_integrator("velocity verlet")
 scene.set_planet("earth", centred=True)
 scene.set_oblateness(2)
-scene.set_formulation("planet", "force")
+scene.set_formulation("planet", "potential")
 body = scene.add_body(
     "Satellite",
     x=start,

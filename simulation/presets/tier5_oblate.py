@@ -38,6 +38,7 @@ from engine.tier5_gravitation.units import (
     MOON_GM,
     MOON_RADIUS,
 )
+from simulation.data import Measurement
 from simulation.datasets.mission_orbits import MISSION_ORBITS
 from simulation.presets.evidence import named
 from simulation.presets.preset import Preset
@@ -66,7 +67,7 @@ def pad_radius():
 
 def _circle_speed(a):
     """A circle's speed at the node on the equator, v^2 = r |g(r)|, J2's pull included."""
-    pull = PlanetField("earth", 3, "force", centred=True, degree=2).field_at(
+    pull = PlanetField("earth", 3, "potential", centred=True, degree=2).field_at(
         Vector3(a, 0.0 * METRE, 0.0 * METRE)
     )
     return calculus.sqrt(a * pull.magnitude())
@@ -78,7 +79,7 @@ def _node_orbit(scene, a, tilt, step):
     scene.set_integrator("velocity verlet")
     scene.set_planet("earth", centred=True)
     scene.set_oblateness(2)
-    scene.set_formulation("planet", "force")  # -grad phi worked by hand, as fast as a law
+    scene.set_formulation("planet", "potential")  # -grad phi by the calculus's gradient (A5.18)
     speed = _circle_speed(a)
     body = scene.add_body(
         "Satellite",
@@ -187,13 +188,29 @@ def _eagle_evidence(scene):
     ]  # fmt: skip
 
 
-def _node_evidence(a, tilt):
-    def evidence(scene):
-        theory = node_rate_theory(a, tilt)
-        return [("first order in J2, -(3/2) n J2 (a_E/p)^2 cos i, deg/day", _per_day(theory),
-                 _per_day(_node_rate_read(scene, a, tilt)))]  # fmt: skip
+def sun_pace():
+    """The mean Sun's eastward pace in degrees a day, 360 over the tropical year, a
+    Measurement: sigma = 360 sigma_T / T^2 (docs/DATA.md, a figure converted in code)."""
+    year = MISSION_ORBITS["the mean tropical year, days"]
+    turn = decimal("360", DIMENSIONLESS)
+    return Measurement(
+        "the mean Sun's pace, 360 degrees a tropical year, deg/day",
+        turn / year.value,
+        turn * year.sigma / (year.value * year.value),
+        year.source,
+        note="from 365.24219 days of 86 400 s",
+        basis=year.basis,
+    )
 
-    return evidence
+
+def _sun_synchronous_evidence(scene):
+    """The run's node rate, once it has reached its next node, beside the mean Sun's measured
+    pace (A0.40). The formula's rate is no evidence: the tilt was chosen by it to meet the pace."""
+    if scene.time.value <= 0.0:  # the run's rate is read from its start to its next node
+        return []
+    a, tilt = EARTH_EQUATORIAL_RADIUS + SSO_HEIGHT, sun_synchronous_tilt()
+    return [("degree-2 field, velocity Verlet, the run's node from h = x x v",
+             _per_day(_node_rate_read(scene, a, tilt)), sun_pace())]  # fmt: skip
 
 
 def _per_day(rate):
@@ -211,7 +228,6 @@ TIER5_OBLATE_PRESETS = [
         focus="Satellite",
         view="solid",
         tier=_TIER,
-        evidence=_node_evidence(PARKING_A, PARKING_TILT),
     ),
     Preset(
         "SUN_SYNCHRONOUS_ORBIT",
@@ -221,7 +237,7 @@ TIER5_OBLATE_PRESETS = [
         focus="Satellite",
         view="solid",
         tier=_TIER,
-        evidence=_node_evidence(EARTH_EQUATORIAL_RADIUS + SSO_HEIGHT, sun_synchronous_tilt()),
+        evidence=_sun_synchronous_evidence,
     ),
     Preset(
         "LAUNCH_SITE_SPEED",

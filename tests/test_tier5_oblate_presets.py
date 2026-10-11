@@ -59,3 +59,19 @@ def test_the_readings_carry_the_earths_view_beside_the_inertial_one():
     seen = pad["planet_fixed"]
     assert seen["v"]["magnitude"]["value"] < 1e-3  # at rest on the turning ground
     assert abs(seen["centrifugal"]["magnitude"]["value"] - 0.0298) < 1e-4
+
+
+def test_the_node_presets_show_no_run_evidence_before_their_run():
+    for key in ("SUN_SYNCHRONOUS_ORBIT", "PARKING_ORBIT_NODE_DRIFT"):
+        preset = presets.find_preset(key)
+        assert readings.evidence(presets.load(preset), preset) == []
+
+
+@pytest.mark.slow  # 1187 steps, about four minutes
+def test_the_sun_synchronous_runs_node_keeps_the_mean_suns_measured_pace():
+    preset = presets.find_preset("SUN_SYNCHRONOUS_ORBIT")
+    scene = presets.load(preset)
+    assert scene.run()
+    [row] = readings.evidence(scene, preset)
+    assert row["verdict"] == "agrees"  # the run's range holds the Sun's 0.98565 deg/day
+    assert abs(row["prediction"]["value"] - 0.98565) < row["prediction"]["radius"]

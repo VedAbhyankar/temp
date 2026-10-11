@@ -12,15 +12,15 @@ For a circle 700 km above the equatorial radius, a = 7 078.1366 km, i = 98.19°,
 
 ### In the scene
 
-Three axes, the Earth centred and oblate (A5.46), the pull in its hand-worked form. A 1000 kg body starts at the ascending node on the x axis at the speed of a circle there, tilted 98.19°. Velocity Verlet steps every 2.5 s, and the run stops at the descending node.
+Three axes, the Earth centred and oblate (A5.46), the pull −∇Φ by the calculus's `gradient` (the potential formulation). A 1000 kg body starts at the ascending node on the x axis at the speed of a circle there, tilted 98.19°. Velocity Verlet steps every 2.5 s, and the run stops at the descending node.
 
 ### Look
 
 At t = 0 s, the node line points along x, and the orbit's plane leans 8.19° past the pole.
 
-At t = 2 967.5 s, the body crosses the equator going south. The node has turned east at 0.9852 ± 0.0089 °/day.
+At t = 2 967.5 s, the body crosses the equator going south. The node has turned east at 0.9852 ± 0.0103 °/day, 0.0004 °/day from the formula's 0.9857 ± 0.0069.
 
-The evidence row sets it beside the formula's 0.9857 ± 0.0069 °/day, and both beside the Sun's 0.98565: they agree.
+The evidence row sets the run's rate beside the mean Sun's measured pace, 0.98565 °/day from the tropical year: the run's range holds it, and they agree. The formula's rate is not set there, since the tilt was chosen by it to meet the pace.
 
 ### What it shows
 
@@ -44,14 +44,14 @@ pace = 2.0 * angles.PI / (decimal("365.24219", DIMENSIONLESS) * day)
 a = EARTH_EQUATORIAL_RADIUS + decimal("700e3", METRE)
 tilt = oblate.inclination_for(pace, EARTH_GM, a, EARTH_J2, EARTH_EQUATORIAL_RADIUS)
 start = Vector3(a, 0.0 * METRE, 0.0 * METRE)
-pull = PlanetField("earth", 3, "force", centred=True, degree=2).field_at(start)
+pull = PlanetField("earth", 3, "potential", centred=True, degree=2).field_at(start)
 speed = calculus.sqrt(a * pull.magnitude())
 scene.set_axes(3)
 scene.set_step_size(decimal("2.5", SECOND))
 scene.set_integrator("velocity verlet")
 scene.set_planet("earth", centred=True)
 scene.set_oblateness(2)
-scene.set_formulation("planet", "force")
+scene.set_formulation("planet", "potential")
 body = scene.add_body(
     "Satellite",
     x=start,
