@@ -19,7 +19,7 @@ COULOMB_1785 = Source(
     "parties, et a la roideur des cordages', Memoires de mathematique et de physique presentes "
     "a l'Academie royale des sciences 10 (1785), 161-332 (prize of 1781)",
     where="arts. 9 and 10, printed pp. 8 and 9 (archive.org scan pages 25 and 26); art. 19, "
-    "printed p. 16 (scan 33); read from the page images, not the OCR",
+    "printed p. 16 (scan 33); read from the page images, with the OCR set aside",
     url="https://archive.org/details/thoriedesmachin00coulgoog",
 )
 
