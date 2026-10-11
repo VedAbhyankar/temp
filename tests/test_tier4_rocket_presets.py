@@ -104,3 +104,18 @@ def test_goddards_record_is_flown_by_117_n_turning_over_and_missed_by_40_n():
     assert max(scene.trace(record.id).column("x", 1)) == pytest.approx(12.50, rel=0.01)
     estimate = named["40 N, the estimate"].particle.x
     assert estimate.components[0].value - (-10.0) < 0.5 * 40 / 3.823 * 2.5**2  # a t^2 / 2
+
+
+def test_goddards_figures_are_statements_and_the_run_sits_beside_them_undecided():
+    from simulation.datasets import find
+
+    diary = find("GODDARD_1926")
+    assert diary["Goddard 1926: the height it rose, 41 ft"].value.value == pytest.approx(12.4968)
+    assert diary["Goddard 1926: the distance it went, 184 ft"].value.value == pytest.approx(56.0832)
+    assert "41 feet & went 184 feet in 2.5 secs." in diary.source.where
+    preset = presets.find_preset("GODDARD_1926")
+    rows = readings.evidence(ran("GODDARD_1926"), preset)
+    assert {row["verdict"] for row in rows} == {"undecided"}  # A0.40: no printed sigma
+    found = {row["theory"]: row["prediction"]["value"] for row in rows}
+    assert found["117 N, the record: its highest point"] == pytest.approx(12.39, abs=0.01)
+    assert found["117 N, the record: its distance at 2.5 s"] == pytest.approx(55.82, abs=0.01)
