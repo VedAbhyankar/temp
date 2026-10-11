@@ -107,6 +107,7 @@
   "fig:drift": "3.6",
   "fig:frames": "3.2",
   "fig:frames-applet": "3.3",
+  "fig:joule-paddle": "3.7",
   "fig:speed-twice": "3.1",
   "fig:switch": "3.4",
   "fig:switch-applet": "3.5"
@@ -126,7 +127,8 @@
  "5": {
   "eq:cavendish-density": "5.2",
   "eq:cavendish-g": "5.1",
-  "eq:gravitation-three-masses": "5.3"
+  "eq:gravitation-three-masses": "5.3",
+  "fig:energy-exchange": "5.1"
  },
  "6": {},
  "7": {},
