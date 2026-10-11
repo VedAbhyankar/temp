@@ -20,6 +20,7 @@ SHORT = {
     "acceleration": "a",
     "components": "components",
     "time graphs": "x-t, y-t",
+    "orbit": "e, h",
 }
 
 
@@ -60,6 +61,7 @@ class VectorBar(QFrame):
         for name, action in (
             ("components", window.components_action),
             ("time graphs", window.time_graphs_action),
+            ("orbit", window.orbit_action),
         ):
             row.addWidget(self._button(name, action))
         row.addStretch(1)
