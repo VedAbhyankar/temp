@@ -247,7 +247,7 @@ speed). A preset's sphere is therefore one sphere; a second sphere of another si
 own law, and a second temperature its own constants. The law holds between 0.05 and 2 cm/s, and is monotone (e does
 not rise with v) beyond them.
 
-The runs. The presets are "Ice spheres in Saturn's rings" (`ICE_SPHERES_AND_SATURNS_RINGS`) and "The speed-dependent e beside e = 0.4" (`ICE_LAW_BESIDE_CONSTANT_E`). The first: a 2.75 cm sphere of 0.1 kg, dropped 1.27 µm onto a fixed ice floor,
+The runs. The presets are [Ice spheres in Saturn's rings](preset:ICE_SPHERES_AND_SATURNS_RINGS) and [The speed-dependent e beside e = 0.4](preset:ICE_LAW_BESIDE_CONSTANT_E). The first: a 2.75 cm sphere of 0.1 kg, dropped 1.27 µm onto a fixed ice floor,
 step 1 µs, stopped at 1.24 ms after its fourth impact. Each impact read from the contact log (`tools/run_preset.py`
 and the walkthrough), against the law at the same v_n:
 
@@ -263,7 +263,7 @@ fall below 0.05 cm/s, the law's stated range; the bounds are then [law(0.05 cm/s
 their middle, 0.82, which the run would take at each of the later impacts. The run stops there, and the preset's
 explainer states the reason.
 
-The second, `ICE_LAW_BESIDE_CONSTANT_E`: the same sphere on the floor, with the scene's law, beside a sphere whose pair with the
+The second: the same sphere on the floor, with the scene's law, beside a sphere whose pair with the
 floor is e = 0.4 (a pair's own restitution, A7.14). Step 1 µs, stopped at 1.15 ms. The constant sphere's impacts
 0.5008, 0.1994, 0.0803 and 0.0327 cm/s; its rebound heights 0.2043, 0.0324, 0.0053 and 0.0009 µm, a ratio of 0.16
 (0.161, 0.159, 0.164, 0.170 with the rounding of the heights). The law sphere's rebounds 0.1823, 0.0411, 0.0136
@@ -354,6 +354,7 @@ Every assumption is stated in code, with the code that enforces it, which cites 
 | A7.20 | The lag's acceleration through the step | A body's acceleration through the step a contact was found in bounds the lag (A7.10): its named forces and a uniform field hold through a step; a planet's pull is widened by its variation over every place the step can reach, as A5.28 bounds it; its angular acceleration is its torques' over its moment of inertia. | `simulation.contacts._rates`, `simulation.scene.Scene.planet_variation` |
 | A7.21 | A rigid body moves as one | A contact's impulse changes the whole body's velocity and spin at once, in the step the contact is found, its far side included: the body is rigid, the limit of a material in which sound travels infinitely fast. A real push crosses a body as a wave at the speed of sound, about 5200 m/s along a thin iron bar, and a contact between two steel balls lasts some 0.1 ms; neither is simulated. | `simulation.contacts.resolve` |
 | A7.22 | The bounce rows' drag: a smooth sphere the size of the largest, lightest regulation ball | Allen and Allen name no mass or size for their basketball or tennis ball, and no drag. The drag bound that widens the bounce rows' prediction (decisions 9) takes each ball as a smooth sphere of the largest size and least mass its rules allow (FIBA size 7, ITF type 3; BALL_LIMITS), with the greatest drag coefficient of Morrison's smooth-sphere correlation over the drop's Reynolds numbers, in the densest room air. Its limit: a ball outside the rules (a size 6 basketball has 2.2 percent more cross-section per mass, a lightweight size 5 33 percent), a ball's seams, grooves and felt, which raise its drag coefficient above a smooth sphere's, the correlation's own scatter about Schlichting's data, spin and wind are not held. A greater drag lowers the bound and the separations it gives; the rows' verdicts are statistical and rest on this assumption. | `simulation.presets.bounce_drag._ball`, `simulation.presets.bounce_drag.drag_terms` |
+| A7.23 | A restitution that falls with the normal impact speed | e depends on the normal impact speed alone, e(v) = min(1, (v / v_c)^(-p)), read at each contact point from its own closing speed before the solve; not on the temperature, the size, the mass or the surfaces' history. Its range follows from the speed's range by monotony, over the constants' corners; outside the stated speeds it is bounded by the law at the nearest stated speed and by 0 or 1. Enforced by `restitution.SpeedLaw`, `restitution.restitution_at`, `impulse.checked_restitution` and `solver._points`; the ice spheres of `ICE_SPHERES_AND_SATURNS_RINGS` read their e against it (`tests/test_tier7_restitution_law.py`, `tests/test_tier7_ice_presets.py`). |
 
 ## Measured and logged
 
