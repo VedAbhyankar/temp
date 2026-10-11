@@ -17,7 +17,7 @@ from engine.tier0_kinematics_scalar.quantity import (
 )
 from engine.tier1_vectors import angles
 from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
+from engine.tier2_dynamics.units import KILOGRAM, NEWTON
 from engine.tier6_rotation import shapes
 from simulation.datasets.friction import FRICTION
 from simulation.presets.preset import Preset
@@ -320,6 +320,123 @@ def pendulum_from_level(scene):
     scene.set_position_correction("projection")
     scene.stop_at_time(decimal("0.62", SECOND))
 
+# Coulomb's oak sleds (1785, arts. 9, 10 and 19): a sled of 2474 livres of weight on oak, its
+# sliding after each rest age. The rest age is set at the start (A8.24, set_rest_age); the pull
+# then rises from 99.9 % of the model's start at that rest age, ten times the start a second.
+COULOMB_LOAD_LIVRES = 2474
+LIVRE_KG = 0.4895  # the livre poids de marc, conventional and untraced (dataset note)
+COULOMB_REST_AGES = (("1/2 s", "0.5", "586"), ("2 s", "2", "1106"),
+                     ("1 min", "60", "1116"), ("2 h", "7200", "1116"))  # (label, s, livres)
+PULL_RISE = 10.0  # the pull rises by this many times its start each second: above the rate
+# at which the threshold itself rises at a half second (about 0.9 a second), or it never starts
+PULL_BEGIN = 0.999  # the pull begins at this fraction of the model's start at the rest age
+PULL_STEP = "0.0001"  # seconds between the pull's scheduled values: one step
+PULL_STOP = "0.02"  # seconds: every start falls within this window
+
+
+def coulomb_law():
+    """The saturating repose law of A8.24, Coulomb's oak fit (the notes, Coulomb's repose)."""
+    from engine.tier8_constraints.friction import SaturatingRepose
+
+    return SaturatingRepose(0.108, 0.4647, 0.943)
+
+
+def coulomb_mu(rest):
+    """The model's static coefficient after `rest` seconds, as the law gives it (A8.24)."""
+    law = coulomb_law()
+    return (law.static_at(rest).lower + law.static_at(rest).upper) / 2
+
+
+def coulomb_pull(rest, t, load_newtons):
+    """The pull at time t (s) of a sled rested `rest` seconds: 99.9 % of the model's start, rising
+    ten times the start each second; load_newtons is the sled's weight."""
+    start = PULL_BEGIN * coulomb_mu(rest) * load_newtons
+    return start * (1.0 + PULL_RISE * t)
+
+
+def coulombs_repose(scene):
+    """Four oak sleds, 2474 livres each, rested 1/2 s, 2 s, 1 min and 2 h (set as their rest
+    ages, A8.24) and pulled from 99.9 % of the model's start: each sled's start is read
+    from its velocity's watch (1 mm/s)."""
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.0001", SECOND))
+    scene.set_planet("earth")
+    scene.set_collisions("contact")
+    scene.set_restitution(decimal("0", DIMENSIONLESS))
+    scene.set_solver("tier 8")
+    scene.set_warm_starting(True)
+    floor = scene.add_static_body(
+        "Oak floor",
+        x=Vector2(0.0 * METRE, decimal("-0.5", METRE)),
+        shape=shapes.Box(decimal("40", METRE), decimal("1", METRE)),
+    )
+    mass = decimal(f"{COULOMB_LOAD_LIVRES * LIVRE_KG:.6f}", KILOGRAM)
+    scene.set_surface(floor.id, "oak")
+    scene.set_friction(
+        "oak", "oak", decimal("0.4647", DIMENSIONLESS), decimal("0.108", DIMENSIONLESS),
+        repose=coulomb_law(),
+    )  # fmt: skip
+    for k, (label, rest, _livres) in enumerate(COULOMB_REST_AGES):
+        sled = scene.add_rigid_body(
+            f"Sled {label}",
+            x=Vector2(decimal(f"{-15 + 5 * k}", METRE), decimal("0.1", METRE)),
+            v=STILL,
+            mass=mass,
+            shape=shapes.Box(decimal("1", METRE), decimal("0.2", METRE)),
+        )
+        scene.set_surface(sled.id, "oak")
+        scene.set_rest_age(sled.id, floor.id, decimal(rest, SECOND))  # A8.24
+        load = COULOMB_LOAD_LIVRES * LIVRE_KG * 9.82022  # N, the planet's pull at the ground
+        scene.set_force(sled.id, "pull", Vector2(decimal(f"{coulomb_pull(float(rest), 0.0, load):.6f}", NEWTON), 0.0 * NEWTON))  # fmt: skip
+        steps = round(float(PULL_STOP) / float(PULL_STEP))
+        for n in range(1, steps + 1):
+            t = n * float(PULL_STEP)
+            scene.schedule_force(
+                sled.id, decimal(f"{t:.6f}", SECOND), "pull",
+                Vector2(decimal(f"{coulomb_pull(float(rest), t, load):.6f}", NEWTON), 0.0 * NEWTON),
+            )  # fmt: skip
+        scene.watch_velocity(sled.id, decimal("0.0001", METRE_PER_SECOND), axis=0)
+    scene.stop_at_time(decimal(PULL_STOP, SECOND))
+
+
+def coulomb_starts(scene):
+    """Each sled's start as the run gives it: the moment its velocity's watch (1e-5 m/s) noticed,
+    the pull at that moment, Coulomb's start with its sigma (arts. 9 and 10, the dataset), and the
+    model's start at the rest age. A list of dicts, in the order of COULOMB_REST_AGES."""
+    from simulation.datasets.coulomb_repose import COULOMB_REPOSE
+
+    load = COULOMB_LOAD_LIVRES * LIVRE_KG * 9.82022  # N
+    labels = {
+        "1/2 s": "III: 586 of 2474 livres, after 1/2 s",
+        "2 s": "III: 1106 of 2474 livres, after 2 s",
+        "1 min": "III: 1116 of 2474 livres, after 1 min and after 2 h",
+        "2 h": "III: 1116 of 2474 livres, after 1 min and after 2 h",
+    }
+    sled_ids = {obj.name: obj.id for obj in scene.objects() if obj.name.startswith("Sled")}
+    noticed = {
+        occurrence.watch.object_ids[0]: occurrence.noticed.value
+        for occurrence in scene.occurrences()
+    }
+    rows = []
+    for label, rest, _livres in COULOMB_REST_AGES:
+        measurement = COULOMB_REPOSE[labels[label]]
+        t_start = noticed[sled_ids[f"Sled {label}"]]
+        sigma_force = measurement.sigma.value * load
+        rows.append({
+            "label": label,
+            "rest": float(rest),
+            "rest_at_start": float(rest) + t_start,  # the counter stops when sliding begins
+            "t_start": t_start,
+            "run": coulomb_pull(float(rest), t_start, load),
+            "coulomb": measurement.value.value * load,
+            "sigma": sigma_force,
+            "model": coulomb_mu(float(rest)) * load,
+        })
+    for row in rows:
+        row["run_sigma"] = (row["run"] - row["coulomb"]) / row["sigma"]
+        row["model_sigma"] = (row["model"] - row["coulomb"]) / row["sigma"]
+    return rows
+
 
 TIER8_PRESETS = [
     Preset(
@@ -474,6 +591,17 @@ TIER8_PRESETS = [
         "lies outside the run's window.",
         pendulum_from_level,
         focus="Bob",
+        view="plane",
+        tier=8,
+    ),
+    Preset(
+        "COULOMBS_REPOSE",
+        "Coulomb's oak sleds, after their rests",
+        "Four 2474-livre sleds on oak, rested 1/2 s, 2 s, 1 min and 2 h (A8.24), each pulled "
+        "from 99.9 % of the model's start. Coulomb's starts, 586, 1106 and 1116 livres, with "
+        "σ from their last printed digit.",
+        coulombs_repose,
+        focus="Sled 1/2 s",
         view="plane",
         tier=8,
     ),
