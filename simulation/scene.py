@@ -1239,19 +1239,24 @@ class Scene(
         return self._add_joint("rope", name, first_id, anchor_first, second_id, anchor_second,
                                length)  # fmt: skip
 
-    def add_pulley(self, name, first_id, anchor_first, second_id, anchor_second, axle,
+    def add_pulley(self, name, first_id, anchor_first, second_id, anchor_second, axle, radius,
                    length=None):  # fmt: skip
-        """A8.24: a string `name` over a fixed axle at `axle`, a place now, its ends at the
-        anchors of the first and second bodies. Its length is the two legs' sum now if None.
-        The string is held taut: its legs' sum stays at `length`. The axle's wheel is ideal
-        (no inertia; A8.24)."""
+        """A8.24: a string `name` over a fixed wheel, its centre `axle` and radius `radius`
+        (places and a length now), its ends at the anchors of the first and second bodies. The
+        string leaves the wheel at the tangent points axle -/+ radius x, and is held taut at
+        its legs' length now if `length` is None. The wheel is ideal (no inertia; A8.24)."""
         if second_id is None:
             raise ValueError("a pulley's string runs between two bodies, not to a fixed place")
+        self._checked(axle, METRE, "a pulley's axle")
+        require(radius, METRE, "a pulley's radius")
+        if radius.lower <= 0.0:
+            raise ValueError(f"a pulley's radius is above zero, not {radius!r}")
         if length is None:
-            self._checked(axle, METRE, "a pulley's axle")
-            length = (anchor_first - axle).magnitude() + (anchor_second - axle).magnitude()
+            tangent_1 = Vector(axle[0] - radius, axle[1])
+            tangent_2 = Vector(axle[0] + radius, axle[1])
+            length = (anchor_first - tangent_1).magnitude() + (anchor_second - tangent_2).magnitude()
         return self._add_joint("pulley", name, first_id, anchor_first, second_id, anchor_second,
-                               length, axle=axle)  # fmt: skip
+                               length, axle=axle, radius=radius)  # fmt: skip
 
     def add_revolute_joint(self, name, first_id, pivot, second_id=None):
         """A8.15: a revolute joint `name` pinning the first body to the second, or to a fixed
@@ -1259,7 +1264,7 @@ class Scene(
         return self._add_joint("revolute", name, first_id, pivot, second_id, pivot, None)
 
     def _add_joint(self, kind, name, first_id, anchor_first, second_id, anchor_second, length,
-                   axle=None):  # fmt: skip
+                   axle=None, radius=None):  # fmt: skip
         """A joint, its anchors kept in each body's own frame; at any moment (A8.15)."""
         state = self._constraints
         if name in state.joints:
@@ -1278,7 +1283,7 @@ class Scene(
         )
         self._tier8("a joint")
         record = holding.JointRecord(name, kind, first_id, local_first, second_id, local_second,
-                                     length, axle)  # fmt: skip
+                                     length, axle, radius)  # fmt: skip
         state.joints[name] = record
         self._laws_restart(f"the joint {name} was added")  # A8.15
         logger.info("add_%s_joint: %s %s %s", kind, name, first_id, second_id)

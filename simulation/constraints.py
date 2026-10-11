@@ -45,13 +45,13 @@ class JointRecord:
     body's own frame or as a fixed place, and its length (A8.15)."""
 
     __slots__ = ("name", "kind", "first_id", "local_first", "second_id", "local_second", "length",
-                 "axle")  # fmt: skip
+                 "axle", "radius")  # fmt: skip
 
     def __init__(self, name, kind, first_id, local_first, second_id, local_second, length,
-                 axle=None):
+                 axle=None, radius=None):
         self.name, self.kind, self.first_id, self.local_first = name, kind, first_id, local_first
         self.second_id, self.local_second, self.length = second_id, local_second, length
-        self.axle = axle  # A8.24: a pulley's fixed axle, a place in the world
+        self.axle, self.radius = axle, radius  # A8.24: a pulley's wheel, its centre and radius
 
     def ids(self):
         return tuple(i for i in (self.first_id, self.second_id) if i is not None)
@@ -66,7 +66,7 @@ class JointRecord:
         if self.kind == "revolute":
             return RevoluteJoint(first, second, key=self.name)
         if self.kind == "pulley":
-            return PulleyJoint(first, second, self.axle, self.length, key=self.name)
+            return PulleyJoint(first, second, self.axle, self.radius, self.length, key=self.name)
         return JOINTS[self.kind](first, second, self.length, key=self.name)
 
     def __repr__(self):

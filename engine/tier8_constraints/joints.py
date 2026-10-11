@@ -170,41 +170,49 @@ class RopeJoint(DistanceJoint):
 
 
 class PulleyJoint(Constraint):
-    """A string over a fixed axle at `axle`, its ends on two bodies, held taut (A8.24).
+    """A string over a fixed wheel, its ends on two bodies, held taut (A8.24).
 
-    The string's length is fixed: C = |p_1 - axle| + |p_2 - axle| - L, the two legs' lengths
-    over the wheel (the arc on it is constant). Its rate is u_1 . v_1 + u_2 . v_2, the unit
-    vectors from the axle to each end, one row with a direction for each body: body a's is
-    -u_1 with the sign -1 of a, body b's is u_2 (rows.py, the directions per body). An ideal
-    pulley (I = 0) adds no inertia; a massive one is a further change (docs/tier_notes/tier8.md).
-    Derivation: docs/tier_notes/tier8.md, "The pulley".
-    first, second: Anchors on the two bodies; axle: the fixed place of the wheel's axis.
+    The wheel's centre is `axle`, its radius `radius`; the string leaves it at the tangent
+    points t_1 = axle - R x and t_2 = axle + R x, so that bodies hang straight below them. The
+    string's length is fixed: C = |p_1 - t_1| + |p_2 - t_2| - L, with the arc on the wheel
+    absorbed in L (constant while the wheel is still). Its rate is n_1 . v_1 + n_2 . v_2, the
+    unit vectors n_i = (p_i - t_i)/|p_i - t_i| along each free leg, one row with a direction
+    for each body: body a's is -n_1 with the sign -1 of a, body b's is n_2 (rows.py, the
+    directions per body). An ideal wheel (I = 0) adds no inertia; a massive one takes two rows
+    (docs/tier_notes/tier8.md, "The pulley").
+    first, second: Anchors on the two bodies; axle: the wheel's centre, a fixed place.
     """
 
     kind = JOINT
 
-    def __init__(self, first, second, axle, length, key=None):
+    def __init__(self, first, second, axle, radius, length, key=None):
         super().__init__()
         require(length, METRE, "a pulley's string length")
+        require(radius, METRE, "a pulley's radius")
         if length.lower < 0.0:
             raise ValueError(f"a string's length is at least zero, not {length!r}")
-        self.first, self.second, self.axle, self.length, self.key = first, second, axle, length, key
+        if radius.lower <= 0.0:
+            raise ValueError(f"a pulley's radius is above zero, not {radius!r}")
+        self.first, self.second, self.axle, self.radius = first, second, axle, radius
+        self.length, self.key = length, key
+        self.tangent_1 = Vector2(axle[0] - radius, axle[1])  # t_1: the free leg's end, left
+        self.tangent_2 = Vector2(axle[0] + radius, axle[1])  # t_2: the free leg's end, right
 
     def joins(self):
         return (self.first.body, self.second.body)
 
     def _legs(self, bodies, ranged=False, moved=None):
-        """The two legs from the axle to each end, as Vectors."""
+        """The two free legs, from each tangent point to its body, as Vectors."""
         p_1 = self.first.point(bodies, ranged, moved)
         p_2 = self.second.point(bodies, ranged, moved)
-        return p_1 - self.axle, p_2 - self.axle
+        return p_1 - self.tangent_1, p_2 - self.tangent_2
 
     def prepare(self, bodies, state, start, settings, dt):
         """Its one row, with a direction for each body, and its ranges (A8.24)."""
         leg_1, leg_2 = self._legs(bodies)
         d_1, d_2 = length(leg_1), length(leg_2)
-        if d_1.lower <= 0.0 or d_2.lower <= 0.0:  # A0.11: an end on the axle has no direction
-            raise IndeterminateError("a pulley's end may lie on its axle: no direction to pull")
+        if d_1.lower <= 0.0 or d_2.lower <= 0.0:  # A0.11: an end on a tangent point has no leg
+            raise IndeterminateError("a pulley's end may lie on its tangent: no leg to pull along")
         u_1 = ((1.0 / d_1) * leg_1).nominal()
         u_2 = ((1.0 / d_2) * leg_2).nominal()
         row = Row(self.kind, self.first.body, self.second.body)
@@ -247,7 +255,7 @@ class PulleyJoint(Constraint):
         return [] if impulse is None else [(self.units[0], impulse)]
 
     def violation(self, bodies, moved=None):
-        """C = |p_1 - axle| + |p_2 - axle| - L, nominal: how far the string is from its length."""
+        """C = |p_1 - t_1| + |p_2 - t_2| - L, nominal: how far the string is from its length."""
         leg_1, leg_2 = self._legs(bodies, moved=moved)
         return length(leg_1) + length(leg_2) - self.length
 
