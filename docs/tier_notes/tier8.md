@@ -765,6 +765,49 @@ atan μ_s rest, above it a slide at an acceleration of at least zero.
    gap). The follow shot's numbers moved with it: the object ball resting on the cloth now begins in contact, and the
    follow cue ball rolls at 0.453283 m/s where it read 0.452581.
 
+### Galileo's folio 116v, at the table's edge (open)
+
+The folio's scene is a ball rolled down a ramp, along a level shelf, off a table's edge and onto the floor. On main the
+preset `GALILEOS_FOLIO_116V` does not exist yet (`docs/plans/historical_presets.md`, row 61), so the refusal was
+reproduced on a bare scene: a 1 cm ball rolling at 1.84 m/s, the speed a ball falling 0.3 m down a ramp reaches
+(½ v² = 5/7 g h), along a 1.6 m table of height 0.7 m whose edge lies at x = 0.6 m
+(`tests/test_tier8_folio_shelf.py`, strict expected failure).
+
+Reading the run, step by step: on the shelf the place's ranges stay at 1e-3 m and the spin's at 0.31 rad/s. At the edge
+the spin's range jumps to ±190 rad/s within a step and the place's to ±3.5e-3 m, growing to ±0.09 m by 0.9 s; the corner
+test of the narrow phase then refuses: "the disc's centre may lie on the polygon's corner" (A7.3). Its check is the
+distance from the centre to the corner, which is R = 0.01 m; the place's range reaches the corner, so the direction from
+the corner to the centre is undecided and no push line exists. The likely cause is the corner's normal: at the first
+step its direction has a range of about the place's range over R (an arc of 0.35 rad at 3.5e-3 m), which the rim's arm
+(A8.23) and the friction row would inherit; this path is not traced term by term. A scratch scene with a ramp meeting
+the shelf at a vertex jumps the ranges the same way at the foot (at 0.6 s), so a vertex shared by two bodies appears to
+be the same failure. Tier 8's rolling ranges hold on a round surface (the race, the disc) and jump at a vertex.
+
+The physics of the edge, derived for the ball's centre on a circle of radius R about the corner, with spin ω = v/R
+(rolling about a fixed point, the contact velocity is zero) and I = 2/5 m R², energy (7/10) m v² + m g R cos θ, the
+constant part fixed by the release: a drop h of the centre to the shelf's centre level gives
+
+  v² = (10/7) g (h + R − R cos θ),
+
+and the normal force from the corner is N = m (g cos θ − v²/R). N falls to zero at
+
+  cos θ = (10/17) (1 + h/R)
+
+(at h = 0, a ball set at rest on the top, it is 10/17, the classic result for a rolling ball on a cylinder). The angle
+exists only when h ≤ 0.7 R.
+Galileo's drops are 0.28 to 0.94 m and a ball of 1 cm radius has R = 0.01 m, so N is negative as the ball reaches the
+corner: the ball leaves the edge at once, with its centre at R above the corner and horizontal speed v, and flies with
+its spin, the spin unchanged, as no torque acts in the air. The brief's pivot about the edge, with N reaching zero at
+some angle, does not occur for these drops: it needs a ball whose radius exceeds 1.4 times the drop. The step is split
+at the instant the centre passes the corner's vertical, where N's range first reaches zero, or the moment is bounded
+and the run reports the bound (as Tier 7 bounds an undecided touch). The engine does neither yet; this is open, and no fix is
+made here, because the bound is a numerical scope call (CLAUDE.md, rule 9) and it would change how every corner
+contact is decided (Tier 7's billiards and the stacks).
+
+The folio's landing distance is d = v t_fall with t_fall = √(2 H / g) for a fall H from the table, so d = √(20 h H / 7)
+after the 5/7 factor; the power of h is ½. The folio prints no table height, so H is the one value the energy law
+needs and must be fitted, and the power is the test. Not done: the preset, the explainer, the lesson's numbers.
+
 ## Left out, and departures from the spec
 
 - Soft constraints, joints with stiffness and damping: forbidden by the spec, Tier 9's springs.
