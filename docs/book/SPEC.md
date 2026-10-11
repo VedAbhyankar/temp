@@ -2,12 +2,15 @@
 
 *Motion, Measured* is written and reworked to this specification. It merges every note the owner has given on the
 book into one set of rules, each written so that a reviewer can check it on a chapter, and it fixes the order of the
-rework and the checklist a chapter passes before it merges. It was written on 2026-10-10 from `main` at `ef0ffa6a`
-(the owner's item 41, `docs/plans/owner_notes_2026-10-09.md`).
+checklist a chapter passes before it merges. It was written on 2026-10-10 from `main` at `ef0ffa6a` (the owner's
+item 41, `docs/plans/owner_notes_2026-10-09.md`) and revised on 2026-10-11 for items 49 to 65 and the answers to its
+questions (Section 14). It is a living record: revised as notes arrive, and in full at the end-of-project pass of item 8
+of 2026-10-08 (answered by the coordinating session, 2026-10-11).
 
 The other book files keep their roles. `docs/book/STYLE.md` is the style sheet (voice, structure, apparatus) and
 `docs/book/OUTLINE.md` the architecture (parts, threads, chapters); `docs/book/README.md` documents the build's
-directives. `docs/book/REWORK.md` steps 1 to 18 are absorbed here (its traceability is in Section 10). Where this
+directives; `docs/DATA.md` the convention for measured data. `docs/book/REWORK.md` holds the order of the work and its
+state; its former steps 1 to 18 are absorbed here (Section 13 maps them). Where this
 specification and an older file differ, this specification governs, and the older file is brought into line in the
 same commit that finds the difference.
 
@@ -24,11 +27,17 @@ decide that a chapter keeps the rule. The sources of each rule are given in brac
 | 07h.k | the same file, "Every historical example a preset", item k |
 | 08s.k | `owner_notes_2026-10-08.md`, "The book: self-contained", item k (1 to 6) |
 | 08.k | the same file, the afternoon list and the notes of 2026-10-09 morning, item k (1 to 24) |
-| 09.k | `owner_notes_2026-10-09.md`, item k (25 to 48) |
+| 09.k | `owner_notes_2026-10-09.md`, item k (25 to 57; items 49 to 57 are dated 2026-10-10) |
+| 11.k | `owner_notes_2026-10-11.md`, item k (58 to 65) |
+| Q.k | the answer of 2026-10-11 to question k of this file's first version (Section 14) |
 | CL | `CLAUDE.md`, "The owner's standing directives" |
 
-A rule marked "decided" settles a note that admitted two readings; the decision and its reason are in the rule, and
-Section 11 lists the ones the owner may wish to overturn.
+The items 1 to 57 form one numbered series across the files of 2026-10-08 and 2026-10-09 (1 to 11 the afternoon of
+2026-10-08, 12 to 24 its evening, 25 to 57 the next file); the morning list of 2026-10-08, "The book: self-contained",
+is numbered 1 to 6 on its own and is cited 08s.k so that its items do not collide with the series. A rule marked
+"decided" settles a note that admitted two readings; the decision and its reason are in the rule, and Section 14 lists
+every decision, every conflict between notes with its resolution, and the answers the owner's notes and the
+coordinating session gave on 2026-10-11.
 
 ### The state on 2026-10-10
 
@@ -66,6 +75,16 @@ no URL and no DOI.
 
 ## 1. What the book is
 
+The book is the history of physics told as a university physics book: each era's physics with its proofs, its
+mathematics and its evidence, in the order in which the ideas were found and forced on their finders by what they
+measured (11.61). Its backbone is the road-tree of the history of physics (11.60, `docs/plans/history_roadtree.md`,
+built by the coordinating session into `docs/history/`): parts by era, chapters along the paradigm nodes, from the
+earliest reliable record (Mesopotamian astronomy) to quantum field theory, the standard model and cosmology. Today
+the book begins at Galileo's time and runs with the engine's tiers; the parts before Galileo and after Tier 13b's
+physics are added as the road-tree's skeleton lands (REWORK, next step). Its reader starts an undergraduate course
+(B1.3) and needs nothing outside it (B1.2). It is also the proxy for the engine's quality (B1.4): what a reference
+book is to a human reader, the codebase with its book is to an AI.
+
 B1.1. A physics book. The book teaches physics, its mathematics and its history. The main text never narrates the
 project: the words "the engine", "the tier(s)", "the code(s)", "the simulation's code", a module, a function, an
 assumption id or a Scene call appear in it only inside quotation marks or code spans used as examples of notation.
@@ -75,9 +94,11 @@ captions' run lines (B4.4). A reader who opens none of them reads a complete phy
 listed in `docs/book/reworked.txt`; a read of the main text finds no assumption id, module or Scene call.
 
 B1.2. Self-contained in physics. Everything that can be learned about the physics is in the book; the reader leaves
-it only to check a reference or read further. Mathematics may be cited for its proof only under B3.7; physics may
-not be cited in place of an account. [08s.1, CL] Check: each physical law, constant and experiment the chapter uses
-is stated, derived or told in this book, in this chapter or in one it names by number.
+it only to check a reference or read further. Physics is never cited in place of an account, and every use of
+mathematics is defined and derived somewhere in the book (B3.1); no appeal to outside knowledge (a theorem, a method, a
+constant's measurement) stands without its content in the book. [08s.1, 09.50, 09.51, Q6] Check: each physical law,
+constant, experiment, theorem and method the chapter uses is stated, derived or told in this book, in this chapter or
+in an earlier one it names by number.
 
 B1.3. The reader. A reader at the start of an undergraduate course in physics or mathematics: school algebra,
 trigonometry and the idea of a function; the calculus, vectors, matrices and every named result beyond them are
@@ -94,11 +115,14 @@ mathematics section, the interludes and Appendix B together specify the function
 guess from the code.
 
 B1.5. Parts, arcs and chapters. The book follows the tiers in the order the ideas became necessary; its chapters are
-cut by the argument, so a tier may give two chapters and two tiers one (`OUTLINE.md`). Each part is an arc whose
-chapters run into one another; each chapter carries the five threads of `OUTLINE.md` where they pass through it;
-chapters differ in shape as their material asks (one built on an experiment, one on a derivation, one on a method
-and its failure). [CL] Check: the opening and the close of the chapter name the problem it takes from the previous
-one and the problem it leaves for the next.
+cut by the argument, so a tier may give two chapters and two tiers one, and a topic may take several chapters
+(`OUTLINE.md`, B2.20). Each part is an arc whose chapters run into one another. The threads of `OUTLINE.md` are the
+book's underlying unity and no template: a theme is taken up where the argument reaches it, at the length it needs
+there, and the reader sees it recur because the physics recurs (Section 9). Chapters differ in shape as their
+material asks (one built on an experiment, one on a derivation, one on a method and its failure), and no formula is
+repeated chapter by chapter. [CL, 09.53, 11.59] Check: the opening takes up a problem the record or the previous
+chapter left; no paragraph exists to tick a thread, and no heading or closing formula recurs from chapter to chapter
+(B6.13).
 
 B1.6. Real data, historical above all. Every figure of data carries its source and uncertainty (`docs/DATA.md`);
 every theory's prediction is set beside it in standard uncertainties, labelled statistical: within 3σ the two
@@ -137,6 +161,39 @@ that example as it was (its apparatus, numbers and dates), named in a `::: sim` 
 `docs/plans/historical_presets.md`; an example with no preset yet is reported to the coordinating session and
 marked in the block as awaiting its preset. [07h.1] Check: each historical example has a block naming its preset or
 the audit row that awaits it.
+
+B1.13. A history of physics, told as physics. A chapter tells the physics of its node (a paradigm, viewpoint or
+worldview of the road-tree) as its practitioners held it, in their own form and geometry (B2.5), then proves it in
+modern form with every step (Section 3), sets it against the measurements of its time and of ours (B1.6, B2.4), and
+shows what forced the next node: the failed prediction, the new measurement or the inconsistency. The history is the
+order of the argument, and every era's physics gets the proofs, mathematics and evidence a university course gives
+it. [11.61] Check: the chapter names its node and era (once the road-tree's skeleton exists), tells the node's
+physics in its own form before the modern proof, and ends on what the node could not meet where that leads on.
+
+B1.14. Worldwide, with its sources. The chapters along the road-tree tell every definitive contribution to their
+node, from wherever it came: the less-cited ones (India, ancient, the Kerala school and the twentieth century; China;
+the Islamic world; and every other region that contributed) on the same footing and the same standard of evidence as
+the European ones: told in full (B2.4), in their own form (B2.5), on sources read (Section 5), with the scholarship's
+present view and any dispute of priority or transmission presented as disputed (B5.1). A contribution enters where
+its node's argument reaches it, at the length its physics warrants. [11.60] Check: the node's survey in
+`docs/history/` is consulted, and each contribution it lists for the node is told or its omission reasoned in the
+dossier.
+
+B1.15. Chapters beyond the engine's reach. A node the engine does not compute (the physics before Galileo told in
+the source's own scheme; quantum field theory proper, the standard model, cosmology beyond the Friedmann equations)
+is told with the demonstrations a small engine can give, each in a `::: sim` block saying what it computes and what it
+leaves out: the source's own computational scheme run on its numbers (a Babylonian step function for a planet's
+motion, a Ptolemaic epicycle against an ephemeris), a toy lattice, the Friedmann equations for an expanding universe,
+a fit of ΛCDM's parameters to supernova distances (`docs/plans/status.md`, "Quantum mechanics and after"). Where no
+demonstration exists, the chapter says in one sentence where the small engine stops and why, and the physics stands
+on its proofs and its data. The engine-built chapters keep their `::: sim` blocks (B2.8) and their presets; a chapter
+of either kind obeys every other rule of this specification. [11.60, 11.61] Check: each demonstration's block states
+its reach; no passage implies a computation the engine does not make.
+
+B1.16. The book alone is clear. Tests, presets, applets and exercises add to the teaching and replace none of it.
+Each concept is motivated (from experiment, observation, metaphysics, theory or modelling), then formalized, then
+tried in different scenarios. [09.55] Check: a reading with every `::: sim` block, applet and problem left closed
+loses no step of the argument.
 
 ## 2. The structure of a chapter
 
@@ -253,14 +310,18 @@ right-hand rule and the orientation of axes (handedness, the cross product's dir
 drawn in Chapter 3, with the sandbox's view of them. [07w.11, 07.4, 09.29, CL] Check: no component arithmetic cast to
 a vector; every scalar equation named as a component; B6.1 holds.
 
-B2.15. Forward references few. A chapter is complete in itself; it points ahead once, naming the chapter, and only
-where a later chapter carries a result this one uses or relaxes an idealization this one makes (B1.8). [07w.7]
-Check: count the forward references; each names its chapter and its reason.
+B2.15. No forward reference without its content. A chapter is complete in itself. A result it uses is proved in it
+or in an earlier document; a result now placed in a later chapter is moved earlier or stated and derived where it is
+used. A pointer ahead stands only where the argument here does not rest on it (a later chapter relaxes an
+idealization this one makes, B1.8; a later chapter continues the subject), once per subject, naming the chapter.
+[07w.7, 09.50; the conflict is C2 of Section 14] Check: each forward reference names its chapter, and removing it
+leaves the chapter's argument whole.
 
-B2.16. The close, the problems and the reading. A short conclusion states what the chapter has established and the
-problem it leaves; then graded problems (understanding, derivation, estimate, computation in the sandbox or by
-script), each saying what a complete answer shows; then further reading. [STYLE] Check: the three are present; at
-least one problem of each kind.
+B2.16. The end, the problems and the reading. The argument ends where it ends, in the shape the chapter's material
+gives it: on a measurement it leaves unexplained, a limit it reaches, a question the next chapter takes up. No set
+closing formula ("What X establishes", "what we gain", a summary of the sections) recurs from chapter to chapter.
+Then the problems (B2.21), then further reading. [STYLE, 11.59] Check: the end is the argument's; the problems and
+the reading are present.
 
 B2.17. Cross-references by number. A reference names the chapter and section, the equation, the figure or the
 example by its number through the build's `{{ref:…}}`. [STYLE] Check: the build reports no unresolved reference.
@@ -270,13 +331,45 @@ staged framing, no emphasis markers, no callouts, no padding, and no closing bac
 back at itself or at a change instead of stating the content). `python tools/style.py scan` reports 0 hits on the
 chapter. [CL, 08.15] Check: the scan, and a read for closing back-references, which the scan finds only in part.
 
+B2.19. The chapter is an argument. Each idea is built on what came before it, in order, and nothing is placed beside
+its neighbours without the link that joins them: a paragraph states, or plainly continues, the earlier sentence it
+builds on (a consequence, a case, a measurement that tests it, a difficulty it raises). Each new concept (a defined
+term, a named quantity, a law) gets its motivation, its definition with its symbols, its derivation or measurement,
+and a worked number before the next concept is introduced. Density is cured by adding the links and the derivations;
+the substance stays (B1.11). The failure the owner names is the later chapters (oscillators, waves, harmonics): in
+Section 14.1 of the current text, superposition, the wavenumber, the dispersion relation, the phase speed and the
+group speed arrive in two paragraphs; the group speed is asserted as the derivative dω/dq with no account of why a
+pulse moves at it; the bound on the long waves' shortfall uses the alternating series' remainder unproved. In
+Section 19.2, "the divergence of a curl is zero for any field" is used unproved. [09.49, 09.33] Check: the reviewer
+names, for each paragraph, the earlier sentence it builds on; each defined term of the chapter has its four parts
+before the next is introduced.
+
+B2.20. Chapters divided where the logic divides. A chapter whose argument has two openings (two problems, neither
+needed to pose the other) is divided, and a topic takes as many chapters as its logic asks; the count follows. The
+renumbering is accepted: the author proposes the division in the task's report with the new numbering, and one
+renumbering task moves the files, `book.md`, every `{{ref:ch:…}}` and `{{ref:KIND:N/LABEL}}`, the figure and applet
+modules and the dossiers, merged before the divided chapters' reworks. [09.53, Q2, Q5; C3 of Section 14] Check: the
+chapter has one opening problem, and every section serves it.
+
+B2.21. Exercises at the end, testing what the chapter taught. The chapter's problems (`::: problem`, README) stand at
+its end and test what it taught: each draws only on this chapter and earlier ones; every concept the chapter defines
+is tested by at least one problem; each `::: shows` says what a complete answer shows. They are graded:
+understanding, derivation, estimate, and computation in the sandbox or by script, whose answer the chapter's text
+lets the reader check. [09.55, STYLE] Check: at least one problem of each kind; the concepts of the chapter's
+`{{define:}}` marks each appear in a problem; no problem needs a later chapter.
+
+B2.22. The same rules in the lessons and the guide. The rules on rigour (B3.3, B3.5) and on the discrete and the
+continuous hold across the lessons, the guide and the book (08.12, 08.23); the guide's own rules are Section 10.
+
 ## 3. Rigour
 
 B3.1. Every named result introduced and proved before use. A theorem, a rule or a named object (the mean value
 theorem, Taylor's theorem with Lagrange's form of the remainder, a Jacobian and its determinant, dual numbers, the
 divergence theorem, the spectral theorem for symmetric matrices) is introduced (stated, every symbol named, its idea
-shown) and proved in the book before the text relies on it, under B2.3's placement. [09.34] Check: list the chapter's
-named results; each has its introduction before or at its first use and its proof where B2.3 puts it.
+shown) before the text relies on it, and proved in the book: in place, in the chapter's mathematics section at the
+chapter's end, one click from its first use, or in an earlier document or an appendix, linked. Every result the text
+uses is derived in the book. [09.34, 09.51, Q1, Q6] Check: list the chapter's named results; each has its statement
+before or at its first use and a link from there to its proof.
 
 B3.2. Every symbol and every referent named. Each symbol is defined where it first appears and worked on numbers.
 "The quotient", "the slope", "the ratio", "the difference", "the remainder" never stand alone: the text says of what
@@ -323,13 +416,13 @@ B3.6. Approximations derived and bounded. A simplified formula is derived from t
 within the ranges, with its error bounded and its domain stated; an older model stays as the limit of the newer one,
 with the bound. [CL, STYLE] Check: each approximation has its derivation, its bound and its domain.
 
-B3.7. A quoted theorem gets its proof (decided on the form). A result quoted from the literature (Bruns's theorem on
-the integrals of the three-body problem, Noether's theorem, Liouville's theorem, Earnshaw's theorem, and every such
-quotation) gets its proof: a full, cleaned-up modern proof in place, in the chapter's mathematics section, or in an
-appendix. Decided: where a full proof would exceed about five pages (Bruns's theorem, the KAM theorem), the book gives
-an outline in place that states each step and the result each step uses, and the full proof in an appendix if it can
-be cleaned up to the book's level; otherwise the outline links the source's own proof, and Section 11 lists it for
-the owner. [08.20, 08s.1] Check: each quoted theorem in the chapter has its proof or its outline and link.
+B3.7. A quoted theorem gets its proof. A result quoted from the literature (Bruns's theorem on the integrals of the
+three-body problem, Noether's theorem, Liouville's theorem, Earnshaw's theorem, and every such quotation) gets its
+proof: a full, cleaned-up modern proof in place or in the chapter's mathematics section; where the proof is long, an
+outline in place (each step and the result each step uses) and the full proof in an appendix. Where even an appendix
+cannot hold it (the KAM theorem), the outline stands with the source's own proof linked, and the text says so in one
+sentence. [08.20, Q4] Check: each quoted theorem in the chapter has its proof, or its outline with the appendix, or,
+for a proof no appendix holds, its outline, its link and the sentence.
 
 B3.8. "Proven" where the numerical side is the point. Once Chapter 1 and Interlude A have explained a proven range
 and a validated calculation, the text speaks of results as ordinary calculations ("the run gives 4811.7870 ± 0.0001
@@ -344,9 +437,9 @@ outward rounding, error-free transformations, Richardson's estimate, the step bo
 impulses and projected Gauss-Seidel, the Yee scheme and the Courant condition, event-driven stepping. Decided: each is
 placed where first used (its chapter's sections and mathematics section) and in the interludes (A for arithmetic, B
 for truncation and the declared error, C for many contacts, D for the geometry of integration, E for grids), with
-Appendix B the compendium that gathers every method's statement, order, stability and proof references in one place;
-no new chapter, since a new chapter would renumber Chapters 4 to 24 and their labels for no gain in the argument.
-[08.18, CL] Check: each method the chapter's runs use has its exposition with a proof, an example and a figure, or a
+Appendix B the compendium that gathers every method's statement, order, stability and proof references in one place.
+Where the material outgrows its interlude, it becomes a chapter of its own (08.18), under B2.20's renumbering.
+[08.18, CL, Q2] Check: each method the chapter's runs use has its exposition with a proof, an example and a figure, or a
 link to it.
 
 B3.10. Ranges printed as what they are. A number whose radius is at least its midpoint's magnitude is printed as a
@@ -454,6 +547,25 @@ B4.9. Every figure rendered and looked at. The chapter's pages are rendered in C
 every figure, table, display equation and applet is looked at; defects are fixed in the chapter's task. [07w.9]
 Check: the task's report lists the two renders and the defects fixed.
 
+B4.10. Figures explain. A figure shows one idea; its caption says what to look at and what it shows; the text refers to
+it at the point where the reader needs it; and every mark on it is named. In order: the caption's first sentence
+states what the figure shows; the next sentences direct the eye to the feature that carries it ("the kink at the rim")
+and name each mark (line, dot, band, arrow, colour, label) by what it is; the run or source that made it closes. The
+text cites the figure in the sentence that needs it, and the figure stands right after that paragraph. Several panels
+are one figure only when they show one idea from several sides (one quantity in two representations, a theory beside
+its data), each panel named in the caption; two ideas make two figures. [09.54, STYLE]
+
+The owner's example of the failure is Figure 19.3, the charging capacitor (`tools/book_figures/ch19.py`,
+`capacitor`), and with it most of Chapter 19's drawings, unreadable against their captions and the text around them.
+In Figure 19.3: two ideas share one figure (one loop bounds two surfaces with equal circulation; the field's profile
+inside and beyond the plates); the label of S₁ sits far below the dashed line it names; the legend calls the blue
+curve "in the gap" while the curve runs on past the rim, under the dashed pink one; the loop, drawn edge-on as an
+ellipse, has no arrow for its sense of circulation, so the sign of the circulation cannot be read; the rim's value is
+a dot with a label and no tick on the axis; the caption names marks by colour words ("green", "amber") for a reader
+who may not tell them apart. Its rework splits it in two, applies B4.4 and this rule, and is the model for Chapter
+19's other figures. Check: each figure of the chapter shows one idea; each caption opens on what it shows and names
+every mark; each figure is cited at the sentence that needs it.
+
 ## 5. Sources
 
 B5.1. Every claim rests on a recorded source. Every quotation, date, figure of data and attribution rests on a source
@@ -466,7 +578,8 @@ B5.2. No Wikipedia (decided on its kin). No citation, dossier row, figure of dat
 work derived from it (a mirror, an aggregator, a text that cites Wikipedia for its fact). Decided: a Wikisource
 transcription is a Wikimedia text and is held to the same rule for citation: a quotation is checked against a scan of
 the edition cited (the publisher's DOI, the Biodiversity Heritage Library, archive.org, Gallica, e-rara, HathiTrust,
-the Royal Society's archive), and the scan is the link; Wikisource may stay in the dossier as the reading copy. On
+the Royal Society's archive), and the scan is the link; Wikisource may stay in the dossier as the reading copy
+(answered Q3). On
 2026-10-10 six entries mention a Wikimedia text (`leibniz1686`, `maxwell1862`, `maxwell1865`, `newton1729`,
 `newton1846principles`, `noether1918`) and Interlude E's note `first-correct` cites a Wikipedia article. [09.38]
 Check: `grep -i wiki` over the chapter, its dossier and its references finds only reading copies beside a scan.
@@ -546,6 +659,15 @@ its midpoint compared.
 
 B6.12. An exaggeration stated only in a caption (B4.4, rule 3). Find: `grep -n -i "exaggerat" docs/book/src/*.md`.
 
+B6.13. A formula repeated chapter by chapter (B1.5, B2.16, Section 9). The closing sections titled "What … establishes"
+(Chapters 1 to 6, 10, 11, 13, 14, 17, 19 and 22, and Interlude A's "What the arithmetic rests on") are one formula
+across the book; each chapter's end is rewritten to fit its own argument, and the heading, where one stays, says
+what that section does. An opening paragraph that lists the chapter's sections one by one (Chapter 1's third
+paragraph) is padding under the same rule. Find: `grep -n "^## What" docs/book/src/*.md`.
+
+B6.14. Concepts set side by side without their links (B2.19). The later chapters above all (13, 14, 17, 19, 22). Find:
+the `{{define:` marks per section; a section with three or more is read for B2.19's four parts per term.
+
 ## 7. Chapter 10's expansion
 
 Chapter 10 (rotation, Tier 6) is much expanded: diagrams for every vector operation and every change of axes; the
@@ -589,6 +711,10 @@ axis theorems.
 
 Check for B7: each of B7.1 to B7.6 present, with its figure and its steps; the chapter's figure count grows from 5 to
 cover every operation and change of axes listed.
+
+The chapter divides where its logic divides (B2.20): the expansion is likely to give two chapters, rotation about a
+fixed axis in the plane and the inertia tensor with rotation in three dimensions; the division and the renumbering are
+proposed in the first task's report and decided there.
 
 ## 8. The order of the rework
 
