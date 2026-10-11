@@ -1,6 +1,6 @@
 ---
 name: builder-high
-description: Opus at high effort. Rung 4, the top of the ladder in .claude/skills/delegation/SKILL.md, for the hardest work (proven error bounds, new integrators, field solvers, relativity, quantum) and for work that failed review at rung 3.
+description: Opus at high effort. The only building rung on Opus (.claude/skills/delegation/SKILL.md), for the book and for a key defect the coordinator names; engine work runs on Haiku.
 model: opus
 effort: high
 isolation: worktree
