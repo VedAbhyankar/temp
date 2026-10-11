@@ -37,7 +37,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A0.23 | 0 | simulation | Bodies never act on one another | S0.2 |
 | A0.24 | 0 | simulation | Every run starts at t = 0 | S0.3 |
 | A0.25 | 0 | simulation | Edits at the start set the start | S0.4 |
-| A0.26 | 0 | simulation | Scheduled changes land on a step | S0.5 |
+| A0.26 | 0 | simulation | Scheduled changes add to the acceleration and land on a step | S0.5 |
 | A0.27 | 0 | simulation | Events are noticed at a step's end | S0.6 |
 | A0.28 | 0 | simulation | Every event has a proven window | S0.7 |
 | A0.29 | 0 | simulation | Every step is checked | S0.8 |

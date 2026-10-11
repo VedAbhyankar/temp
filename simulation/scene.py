@@ -266,7 +266,7 @@ class SceneObject:
 
 class ScheduledAcceleration:
     """From `time` the body `object_id` adds `acceleration` to its given acceleration, until
-    `until` if one is given (A0.26 as superposed): a contribution, not a replacement."""
+    `until` if one is given: a contribution to the sum that is the body's acceleration (A0.26)."""
 
     __slots__ = ("time", "object_id", "acceleration", "until")
 
