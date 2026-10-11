@@ -1222,6 +1222,23 @@ class Scene(
         )  # A8.3, as bent; A8.24 the law
         logger.info("set_friction: %r %r %s %s repose %s", first, second, static, kinetic, repose)
 
+    def set_rest_age(self, first_id, second_id, seconds):
+        """A8.24: a pair in contact at the start with `seconds` already at rest, a quantity of
+        time. Its sticking counter starts there, not at zero, so a run can begin at a rest time
+        (Coulomb's rest ages, arts. 9 and 10); the counter runs on while the pair sticks and
+        stops when it slides. Chosen before a run, with the pair's surfaces (A8.16)."""
+        if not self._at_start():
+            raise ValueError("a rest age is chosen before a run (A8.24)")
+        require(seconds, SECOND, "a rest age")
+        if seconds.lower < 0.0:  # A8.24: a rest age is at least zero
+            raise ValueError(f"a rest age is at least zero, not {seconds} (A8.24)")
+        for object_id in (first_id, second_id):
+            if object_id not in self._objects:  # A8.16: a pair is two bodies that touch
+                raise ValueError(f"no body {object_id!r} in this scene (A8.24)")
+        self._tier8("rest age")
+        self._constraints.rest[frozenset((first_id, second_id))] = seconds.value  # A8.24
+        logger.info("set_rest_age: %s %s %s", first_id, second_id, seconds)
+
     def friction_of(self, first, second):
         """The pair of surfaces' row, a simulation.surfaces.Pair, or None: frictionless."""
         return self._constraints.surfaces.table.get(frozenset((first, second)))

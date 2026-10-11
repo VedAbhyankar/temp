@@ -66,3 +66,17 @@ def test_the_readings_show_the_rest_law_and_the_rest_time_of_a_resting_pair():
     [pair] = found["resting"]
     assert pair["bodies"] == ["Block", "Slope"]
     assert abs(pair["rest"] - 0.2) < 0.01  # seconds, to a step
+
+
+def test_a_pair_starts_with_its_rest_age_already_counted():
+    """A8.24: set_rest_age starts a touching pair's counter at the rest age; the counter runs on
+    from it while the block sticks."""
+    from engine.tier0_kinematics_scalar.quantity import SECOND, decimal
+
+    scene = Scene()
+    tier8_presets._block_on_a_slope(scene, "5", "mild steel", STATIC, SLIDING, stop="0.05")
+    body = {obj.name: obj.id for obj in scene.objects()}
+    scene.set_rest_age(body["Block"], body["Slope"], decimal("2", SECOND))
+    scene.run()
+    [seconds] = scene.constraint_state().rest.values()
+    assert abs(seconds - 2.05) < 0.01  # two seconds given, then the run's 0.05 s at rest
