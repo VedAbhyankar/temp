@@ -14,9 +14,9 @@ The string's first leg leaves the block horizontally, and the model takes its di
 
 ### Look
 
-At W = 0.34 kg, at t = 1 s the block moves at 0.0488576 ± 0.0038 m/s toward the wheel, the Hanger falls at the same speed, and the block's own slide is 0.0244 m at 0.5 s. The calculator's a = 0.048857 m/s² gives 0.0488571 m/s after 1 s, the run's figure to its printed digits.
+At t = 1 s, with W = 0.34 kg, the block moves at 0.0488576 ± 0.0038 m/s toward the wheel, the Hanger falls at the same speed; at 0.5 s the block's speed is 0.0244288 m/s and its slide 0.0061 m. The calculator's a = 0.048857 m/s² gives 0.0488571 m/s after 1 s, the run's figure to its printed digits.
 
-At W = 0.332 kg the block holds: its speed stays below 10⁻³ m/s over 0.5 s. At W = 0.335 kg, a = 0.012259 m/s², and after 0.5 s the block moves at 0.0061303 m/s against the calculator's 0.0061300 m/s.
+At t = 0.5 s, with W = 0.332 kg, the block holds: its speed stays below 10⁻³ m/s over 0.5 s. At t = 0.5 s, with W = 0.335 kg, a = 0.012259 m/s², and after 0.5 s the block moves at 0.0061303 m/s against the calculator's 0.0061300 m/s.
 
 ### What it shows
 
@@ -29,3 +29,47 @@ Set the hanger's weight to 0.3333 kg, a hair under the threshold: the block hold
 ### Build it yourself
 
 `amontons_string_and_weight(scene, width, weight, stop)` in simulation/presets/tier8_history.py: the table, the block, the hanger, `scene.add_pulley(...)` with the wheel at (0.05, 0.05) m, the surfaces and the friction row.
+
+```python
+width = decimal("0.2", METRE)
+weight = decimal("0.34", KILOGRAM)
+scene.set_axes(2)
+scene.set_step_size(decimal("0.001", SECOND))
+scene.set_planet("earth")
+scene.set_collisions("contact")
+scene.set_restitution(decimal("0", DIMENSIONLESS))
+third = FRICTION["Amontons 1699, greased metals and wood, friction over load"]
+table = scene.add_static_body(
+    "Table",
+    x=Vector2(decimal("-1", METRE), decimal("-0.5", METRE)),
+    shape=shapes.Box(decimal("2", METRE), decimal("1", METRE)),
+)
+block = scene.add_rigid_body(
+    "Block",
+    x=Vector2(decimal("-0.2", METRE) - width / 2, decimal("0.05", METRE)),
+    v=STILL,
+    mass=decimal("1", KILOGRAM),
+    shape=shapes.Box(width, decimal("0.1", METRE)),
+)
+hanger = scene.add_rigid_body(
+    "Hanger",
+    x=Vector2(decimal("0.1", METRE), decimal("-0.45", METRE)),
+    v=STILL,
+    mass=weight,
+    shape=shapes.Disc(AMONTONS_WEIGHT_RIM),
+)
+scene.add_pulley(
+    "String",
+    block.id,
+    Vector2(decimal("-0.2", METRE), decimal("0.05", METRE)),
+    hanger.id,
+    Vector2(decimal("0.1", METRE), decimal("-0.45", METRE)),
+    Vector2(decimal("0.05", METRE), decimal("0.05", METRE)),
+    AMONTONS_WHEEL_RADIUS,
+)
+scene.set_surface(table.id, "greased iron")
+scene.set_surface(block.id, "greased iron")
+scene.set_friction("greased iron", "greased iron", third, third)
+scene.set_position_correction("projection")
+scene.stop_at_time(decimal("1", SECOND))
+```

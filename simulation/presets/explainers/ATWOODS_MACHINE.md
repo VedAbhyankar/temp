@@ -29,3 +29,36 @@ Set the wheel's mass to zero by removing `wheel_mass` in the build (the pulley's
 ### Build it yourself
 
 `scene.add_pulley(name, first_id, anchor_first, second_id, anchor_second, axle, radius, wheel_mass=M)` adds the wheel as a disc pinned at the axle, the two rows and their block. The legs leave from the tangent points axle ∓ radius x̂ (A8.26).
+
+```python
+scene.set_axes(2)
+scene.set_step_size(decimal("0.001", SECOND))
+scene.set_planet("earth")
+height = decimal("-1.0", METRE)
+heavy = scene.add_rigid_body(
+    "Heavy weight",
+    x=Vector2(-ATWOOD_R, height),
+    v=STILL,
+    mass=ATWOOD_HEAVY,
+    shape=shapes.Disc(ATWOOD_RIM),
+)
+light = scene.add_rigid_body(
+    "Light weight",
+    x=Vector2(ATWOOD_R, height),
+    v=STILL,
+    mass=ATWOOD_LIGHT,
+    shape=shapes.Disc(ATWOOD_RIM),
+)
+scene.add_pulley(
+    "String",
+    heavy.id,
+    Vector2(-ATWOOD_R, height),
+    light.id,
+    Vector2(ATWOOD_R, height),
+    Vector2(0.0 * METRE, 0.0 * METRE),
+    ATWOOD_R,
+    wheel_mass=ATWOOD_WHEEL,
+)
+scene.set_position_correction("projection")
+scene.stop_at_time(decimal("2", SECOND))
+```
