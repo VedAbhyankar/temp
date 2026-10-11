@@ -70,10 +70,15 @@ def arrow(canvas, tail, tip, label, ink=style.INK, width=style.ARROW_WIDTH, dash
     u = d.unit()
     beyond = (_sign(u.x), _sign(u.y))
     if origin:
-        back = tuple(-s for s in beyond)
-        canvas.label(tail, origin, ink=style.INK_2, size=style.SMALL, prefer=_away(back), leader=False)
+        origin_name(canvas, tail, origin, tuple(-s for s in beyond))
     order = prefer or _away(beyond)
     return canvas.label(tip, label, ink=ink, prefer=order)
+
+
+def origin_name(canvas, at, name, away=(0, 0)):
+    """The name of the point arrows act at, placed beside its dot on the side `away` (a sign pair,
+    e.g. (-1, 1) for up and to the left) where it is free; call it after the arrows at that point."""
+    return canvas.label(at, name, ink=style.INK_2, size=style.SMALL, prefer=_away(away), leader=False)
 
 
 def _sign(a, dead=0.38):
@@ -168,7 +173,7 @@ def scale_bar(canvas, left, pixels, label, ink=style.INK):
     for end in (left, right):
         canvas.add(_line(end + P(0, -4), end + P(0, 4), ink, 1.2))
     canvas.avoid_box(Box(left.x, left.y - 4, right.x, left.y + 4))
-    canvas.text(P(left.x + pixels / 2.0, left.y - 7), label, style.SMALL, ink, "middle")
+    canvas.text(P(left.x + pixels / 2.0, left.y - 9), label, style.SMALL, ink, "middle")
 
 
 def exaggeration(canvas, at, factor, what, prefer=((1, -1),)):
@@ -190,7 +195,10 @@ def exaggeration(canvas, at, factor, what, prefer=((1, -1),)):
         f'height="{framed.bottom - framed.top:.1f}" fill="none" stroke="{style.EXAGGERATED}" '
         f'stroke-width="0.9" rx="3"/>'
     )
-    canvas.avoid_box(framed)
+    corners = [P(framed.left, framed.top), P(framed.right, framed.top), P(framed.right, framed.bottom)]
+    corners.append(P(framed.left, framed.bottom))
+    for k in range(4):  # the frame's four edges: the note's own text lies inside them
+        canvas.avoid_segment(corners[k], corners[(k + 1) % 4])
     return framed
 
 

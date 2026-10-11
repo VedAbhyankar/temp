@@ -12,6 +12,11 @@ def start(key):
     return presets.load(presets.find_preset(key))
 
 
+def start_snapshot(key):
+    """The preset's scene at its start (t = 0 s), as simulation.readings.snapshot reads it."""
+    return readings.snapshot(start(key))
+
+
 def snapshots(key, every, limit=2_000_000):
     """The snapshots (simulation.readings.snapshot) of the preset's run every `every` steps, the
     start and the stop included."""

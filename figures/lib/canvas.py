@@ -100,14 +100,26 @@ class Canvas:
             r = radius * style.LABEL_GAP
             for dx, dy in order:
                 box = _placed(anchor, dx, dy, r, width, height)
-                if self.free(box):
-                    return self._draw_label(anchor, box, lines, ink, size, leader and radius > 2.0)
+                if not self.free(box):
+                    continue
+                drawn_leader = leader and radius > 2.0
+                if drawn_leader and not self._leader_clear(anchor, box):
+                    continue
+                return self._draw_label(anchor, box, lines, ink, size, drawn_leader)
         raise ValueError(f"no free place for the label {lines[0]!r} near {anchor}")
+
+    def _leader_clear(self, anchor, box):
+        """Whether the leader from anchor to box crosses no text, no mark and no line."""
+        start, end = _leader_ends(anchor, box)
+        if any(other.crosses(start, end) for other, _ in self.texts):
+            return False
+        if any(other.crosses(start, end) for other in self.marks):
+            return False
+        return not any(_meet(start, end, a, b) for a, b in self.lines)
 
     def _draw_label(self, anchor, box, lines, ink, size, leader):
         if leader:
-            end = box.nearest(anchor)
-            start = anchor + style.LABEL_GAP * 0.5 * (end - anchor).unit()
+            start, end = _leader_ends(anchor, box)
             self.add(
                 f'<line x1="{start.x:.1f}" y1="{start.y:.1f}" x2="{end.x:.1f}" y2="{end.y:.1f}" '
                 f'stroke="{style.INK_3}" stroke-width="0.8"/>'
@@ -120,12 +132,16 @@ class Canvas:
     # --- output -------------------------------------------------------------------------
 
     def overlaps(self):
-        """Pairs of text lines whose boxes overlap: none in a figure that teaches."""
+        """What the labels run into: pairs of text lines whose boxes overlap, and text lines that
+        a mark's box or a line crosses. None in a figure that teaches; a text drawn after the
+        mark it meets is found here, since the placer only checks what was drawn before it."""
         found = []
         for i, (a, wa) in enumerate(self.texts):
             for b, wb in self.texts[i + 1 :]:
                 if a.overlaps(b):
                     found.append((wa, wb))
+            found.extend((wa, "a mark") for mark in self.marks if a.overlaps(mark))
+            found.extend((wa, "a line") for p, q in self.lines if a.grown(-0.5).crosses(p, q))
         return found
 
     def svg(self, extra="", caption=None):
@@ -152,6 +168,21 @@ class Canvas:
         path.write_text(drawing, encoding="utf-8")
         path.with_suffix(".html").write_text(caption.figure_html(drawing), encoding="utf-8")
         return path
+
+
+def _leader_ends(anchor, box):
+    """A leader's two ends: from just off the anchor to the box's nearest point."""
+    end = box.nearest(anchor)
+    return anchor + style.LABEL_GAP * 0.5 * (end - anchor).unit(), end
+
+
+def _orient(a, b, c):
+    return (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)
+
+
+def _meet(p1, p2, q1, q2):
+    """Whether segments p1 p2 and q1 q2 cross at a point interior to both."""
+    return _orient(q1, q2, p1) * _orient(q1, q2, p2) < 0.0 and _orient(p1, p2, q1) * _orient(p1, p2, q2) < 0.0
 
 
 def _placed(anchor, dx, dy, r, width, height):
