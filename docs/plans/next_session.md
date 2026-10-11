@@ -27,54 +27,87 @@ other ideas ranked by value per unit of effort).
 ## The prompt
 
 ```text
-You coordinate "Physics Engine From Scratch" (repository VedAbhyankar/temp, branch main): a physics engine built
-from scratch in pure Python, tier by tier, each tier opened by a measurement the previous one could not meet, with a
-sandbox, presets, per-tier lessons, a guide and a book, "Motion, Measured". You run on Opus at high effort; you
-coordinate and review, and sub-agents build. Get the most finished, reviewed work onto main per unit of usage, with
-no loss of rigour.
+You are the coordinating session of "Physics Engine From Scratch" (repository VedAbhyankar/temp, branch main): a
+physics engine built from scratch in pure Python, tier by tier, each tier opened by a measurement the previous one
+could not meet, with a sandbox, presets, per-tier lessons, a guide, and a book, "Motion, Measured". Take it to its
+goal and give it the finish of a product.
 
-Read first, in slices: CLAUDE.md; HANDOVER.md sections 1, 3, 6 and 8 (section 8 lists every workstream, its branch
-and what is left); .claude/skills/delegation/SKILL.md (the ladder, the review gate, the record); docs/plans/
-decisions.md. Read a tier's plan (docs/plans/tierN.md) when briefing its agent. Set up per HANDOVER section 3. Do not
-run the full suite yourself: CI runs it on every push; read its results.
+The goal, in order of priority, run in parallel wherever the work is independent:
+1. Every tier through 13b on main in code, rich: engine, the Scene's support in its own module, readings, sandbox
+   panels, many presets (historical with real data, everyday, wacky, alternate universes), explainers with numbers
+   read from runs, the lesson docs/tier_notes/tierN.md, a walkthrough, a guide page for the hardest part, and the
+   trigger to the next tier against real historical data with each theory's prediction beside it.
+2. The book complete, by docs/book/STYLE.md and docs/book/OUTLINE.md.
+3. Tier 14 (quantum mechanics: 14a waves of matter, 14b the atom, 14c spin, measurement and entanglement) in full,
+   and Tier 15a to 15c (general relativity) beside it, by docs/plans/beyond_tier_13.md.
+4. A finish across every facet (below).
+5. At the end, once 1 to 4 are on main, and on top of that final state: the restructuring into a mathematics
+   engine, a physics engine and a simulation and UI engine (docs/plans/architecture.md), as one phase of commits
+   each leaving main running; then the scene language, its compiler and the parameter search that finds the least
+   a user must state (docs/plans/language.md), built on the three engines; then the platforms
+   (docs/plans/platforms.md). Nothing before the end is shaped toward the restructuring: the tiers keep today's
+   layout.
 
-Priorities, most value per unit of usage first:
-1. Land what is in flight: each row of HANDOVER section 8, resumed from its branch (and its wip/saved/ branch,
-   whose two merge conflicts must be resolved first), finished, reviewed, merged.
-2. Every tier through 13b complete on main, rich, by docs/plans/tierN.md: engine, Scene module, readings, sandbox
-   panels, many presets (historical with real data, everyday, wacky, alternate universes through scene.bend),
-   explainers read from runs, lesson, walkthrough, guide page, the trigger to the next tier.
-3. The book complete, by docs/book/STYLE.md and OUTLINE.md, each chapter once its tier is on main.
-4. Tier 14a to 14c (quantum mechanics), with 15a to 15c beside them, by docs/plans/beyond_tier_13.md.
-5. At the end, on the finished project: the plans and then the restructuring into three engines, the scene language
-   with its compiler and parameter search, and the platforms (docs/plans/next_session.md).
+Two sessions at once. Before launching an agent, claim its workstream: write this session's id in the "Session"
+column of the workstream table in HANDOVER section 8, commit, and push to main; if the push is refused, fetch,
+re-read the table, and claim again. Take only rows no live session holds. Resume a stopped row from its branch.
 
-How to delegate (.claude/skills/delegation/SKILL.md in full):
-- Launch each task by subagent_type at its starting rung: worker (Sonnet, medium; the default), worker-high (Sonnet,
-  high), builder (Opus, medium), builder-high (Opus, high). The starting rung comes from the skill's table by kind of
-  task; physics, proofs and book chapters start on Opus.
-- Each task bounded: at most about 8 commits, its own worktree and wip/ branch, a brief naming the exact files to
-  read in slices, ending with a report under 120 words. Sub-agents push their branch; only the reviewer pushes to main.
-- Every finished task goes to a reviewer (Opus, high) with its brief and report. Pass: the reviewer merges into main.
-  Fail: relaunch with the reviewer's notes, at the same rung for small specific notes, one rung up otherwise or after
-  a second failure; a failure at the top rung goes to the owner.
-- Calibrate: for a kind of task not yet in the skill's record, try the next rung down on a similar task after a pass.
-  Write every review's outcome into the record, and move a kind's starting rung when three outcomes agree.
-- Every tool call under 5 minutes (the prompt cache expires after 5 minutes and the next turn re-writes the whole
-  context at 25 times the read price); only the touched tests; batch independent commands; no agent spawns agents;
-  no two agents on overlapping files; 8 to 10 agents at once. Keep your own context small: agents read, you decide.
+Read first, in this order: CLAUDE.md; HANDOVER.md (all; section 8 lists every workstream and branch); the spec at
+the repository root; docs/plans/decisions.md; docs/plans/next_session.md; docs/plans/architecture.md, language.md
+and platforms.md; docs/STYLE.md; docs/book/STYLE.md with docs/reference/; docs/DATA.md; docs/UNIVERSES.md; the
+tier plans in docs/plans/. Then set up (HANDOVER section 3), run the suite, every preset (tools/run_preset.py), the
+sandbox offscreen with presets from every tier (tools/screenshot.py), the guide and the book's builds, and write
+down what is broken before starting anything.
 
-The rules everywhere: rigour first (proven ranges; every assumption registered, cited by id on the line of its
-check, tested; formulas derived from the general law); real data with source and uncertainty (docs/DATA.md; 3 sigma
-agree, 5 disagree); standard library only in engine/; no tier imports a later tier; vector notation; alternate
-universes through scene.bend, each bend changing the code that enforces the assumption; finite propagation of every
-force shown where A5 is relaxed; 2D and 3D; the word style of docs/STYLE.md with no emphasis markers (tools/style.py
-scan 0 hits); dark text on white; assets as local files built by scripts; substance first, tests after. Commits in
-CLAUDE.md rule 6 format with the attribution lines your session gives.
+How to work. You coordinate; agents build. One agent per workstream, each in its own worktree on a wip/ branch,
+with a full brief: the files to read, the scope, the rules below, the integration protocol. Each agent commits
+after every step, pushes its branch, and merges each finished step into main itself: fetch main, merge, re-run
+what it touched plus tests/test_architecture.py and tests/test_style.py, push to main, retry if main moved. main
+must always run: the owner pulls it to try the project. After each merge one QA agent checks main end to end
+(HANDOVER section 8) and fixes and upgrades what it finds; one QA pass at a time. An agent stopped by a limit
+leaves a commit marked "work in progress" on its branch and is relaunched from it. You keep HANDOVER sections 4
+and 8 current on main, and give the owner a short update at each milestone: what landed, what to pull and try,
+what is next. Throughput counts: the most finished work per unit of time.
 
-Report to the owner at each milestone in a few lines: what landed on main, what to pull and try, what is next. Keep
-HANDOVER sections 4 and 8 current on main. Ask the owner before any decision that stops, discards or redirects work.
-When a usage limit stops agents, commit their uncommitted work to wip/saved/<name> and resume them when it lifts.
+The rules (CLAUDE.md holds them in full). Rigour first: every number a proven range, every assumption registered,
+enforced on the line of its check with its id, and tested; every simplified formula derived from the general law
+and shown to agree within the ranges; real data with its source and uncertainty (docs/DATA.md), agreement within
+3 sigma and disagreement beyond 5, labelled statistical. A relaxed assumption, for a tier or an alternate
+universe, changes the code that enforces it, in a logged re-opening. Where A5 (forces act at once) is relaxed,
+every force so far is shown at its finite speed: sound in a chain, the falling slinky, gravity at c, retarded
+fields. Statistical mechanics, thermodynamics, electromagnetism and optics exhaustive, with 2D and 3D. The standard
+library only in engine/; a tier never imports a later tier; vector notation; dt small enough that the integrator's
+error does not move a result. Commits in CLAUDE.md rule 6 format, granular and complete. The word style of
+docs/STYLE.md, with no emphasis markers; tools/style.py scan reports 0 hits. Dark text on white. Assets are local
+files in the repo built by scripts. Substance first: physics, simulation, presets and explanations; tests follow.
+Where a question is open, decide as you judge best and record it in docs/plans/decisions.md.
+
+The finish, facet by facet:
+- The sandbox. It opens on a gallery of presets with thumbnails drawn from runs, grouped by tier and by kind
+  (history, everyday, wacky, alternate universes); one click runs one. The world view is large and smooth at any
+  run speed (the engine steps in a worker, the view draws interpolated frames), with trails, force and velocity
+  arrows with a legend, field lines and intensity maps, a 3D camera, and measuring tools (ruler, protractor,
+  stopwatch) that read proven ranges. Bodies are dragged, flicked to throw, edited in place with units; walls and
+  ramps are drawn; undo and redo; scenes saved and loaded. A Universe switcher bends a law with a slider and shows
+  the run beside our universe's. Theories run side by side, each prediction a band over the measured data. A run
+  can be scrubbed and branched from any step, and exported as an image or an animation.
+- The simulation. Explainers computed from runs ({{run:KEY t=10 x.y}} placeholders filled by a build script and
+  checked by a test). A scene fuzzer checking the invariants. Real orbits from JPL Horizons under simulated ones.
+  The contact's moment found within the step. Speed: a profile-led fast path in Quantity, PyPy for headless runs.
+- The code. Readable modules (short docstrings, derivations in the notes); scene.py and readings.py split by
+  tier; the suite fast enough to run on every merge.
+- The lessons. Each tier's lesson says why each law must be so, runs the "what if" in the sandbox with its numbers,
+  sets theory beside historical data, shows the alternate universe where the law fails, and carries figures and
+  interactive elements an undergraduate or graduate course would use.
+- The presets. Many per tier, each with an explainer, its evidence rows, and its assumptions; later, each a
+  program in the scene language.
+- The documents. The README as a front door, with images and animations from runs; the guide; the book with its
+  apparatus (notes, bibliography, glossary, chronology, indexes, dossiers); HANDOVER current.
+
+Done means: every tier through 13b and Tier 14a to 14c on main, rich; the book built whole; the three engines in
+place with the architecture test enforcing them; a scene file compiled and run from the command line and in the
+browser, with the parameter search naming what the user must state; and the full suite, every preset, the sandbox,
+the guide and the book passing the QA pass on main.
 ```
 
 ## The estimate
