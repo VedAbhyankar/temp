@@ -1,7 +1,8 @@
 """Every assumption Tier 8's engine adds, with where it is enforced and checked.
 
 The assumptions of Tiers 0 to 7 still hold. Engine and simulation share the tier's numbers:
-the engine's run A8.1 to A8.14, A8.21 and A8.23, the simulation's A8.12, A8.15 to A8.20 and A8.22
+the engine's run A8.1 to A8.14, A8.21, A8.23 and A8.24, the simulation's A8.12, A8.15 to A8.20
+and A8.22
 (simulation/constraint_assumptions.py). A8.9, the driven body, waits for its scene.
 """
 
@@ -174,5 +175,17 @@ ASSUMPTIONS = (
         [f"{_PKG}.declared._rim", f"{_PKG}.declared.wide", f"{_PKG}.declared.geometric"],
         ["tests/test_tier8_rolling.py::"
          "test_a_disc_rolls_down_30_degrees_at_two_thirds_g_sin_theta_within_its_ranges"],
+    ),
+    Assumption(
+        "A8.24",
+        "Static friction grows with the time at rest",
+        "A sticking point's static coefficient is mu_s(t) = mu0 + b ln(1 + t / c), t the seconds "
+        "its pair's relative sliding has stayed at zero. It depends on the rest time alone: not on "
+        "the load history, the temperature or the sliding before. A pair with no repose law keeps "
+        "a constant mu_s, the default; kinetic friction is unchanged.",
+        [f"{_PKG}.friction.ReposeLaw.static_at", f"{_PKG}.friction.Friction.coefficient",
+         f"{_PKG}.contact.ContactConstraint._friction_row"],  # fmt: skip
+        ["tests/test_tier8_repose.py::test_a_repose_law_raises_mu_s_with_the_time_at_rest",
+         "tests/test_tier8_repose.py::test_a_constant_mu_s_is_unchanged_by_the_time_at_rest"],
     ),
 )
