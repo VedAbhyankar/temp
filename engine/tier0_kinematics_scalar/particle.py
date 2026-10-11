@@ -1,7 +1,4 @@
-"""Particle1D: a point on one straight line, described by kinematics alone.
-
-Derivation: docs/tier_notes/tier0.md, "Forward Euler and its declared error".
-"""
+"""Particle1D: a point on one straight line, described by kinematics alone."""
 
 from engine.tier0_kinematics_scalar.quantity import (
     METRE,
@@ -15,12 +12,14 @@ from engine.tier0_kinematics_scalar.quantity import (
 class Particle1D:
     """A point moving along one straight line (A0.13).
 
-    x: position, in m
-    v: velocity, in m/s, positive toward +x
-    a: acceleration, in m/s^2, held through each step
+    x: position along the line, a quantity in m
+    v: velocity along the line, in m/s, positive toward +x
+    a: acceleration along the line, in m/s^2, held constant through each step
 
-    Each is a Quantity whose dimension is checked when it is set. The particle holds
-    nothing else: no size or second axis (A0.13), no mass (A0.14), no clock (A0.1).
+    Each is a Quantity, checked for its dimension whenever it is set. The
+    slots hold these three and nothing more: no size, no second axis (A0.13),
+    no mass or anything else that could make two bodies dropped together fall
+    apart (A0.14), and no clock: time belongs to whoever steps it (A0.1).
     """
 
     __slots__ = ("_x", "_v", "_a")
@@ -55,13 +54,21 @@ class Particle1D:
         self._a = require(value, METRE_PER_SECOND_SQUARED, "an acceleration a")
 
     def step(self, dt):
-        """Advance by dt with forward Euler, declaring the error it leaves out (A0.16).
+        """Advance dt (a time, surely positive) by forward (explicit) Euler.
 
-            x += v*dt, its range widened by 0.5*|a|*dt**2
-            v += a*dt
+        The position moves at the velocity the step begins with, then the
+        velocity gains a*dt (A0.16). Over a step the acceleration is the one
+        held at its start (A0.15), and the exact motion moves the position by
+        v*dt + 0.5*a*dt**2: Euler misses the last term, and adds a bound on it,
+        0.5*|a|*dt**2, to the position's range and leaves the position uncorrected. The
+        velocity's update is the exact motion's own, so it carries rounding
+        alone. Over many steps the position's range grows by 0.5*|a|*t*dt, the
+        error, proportional to dt, that halving dt halves.
 
-        a is held through the step (A0.15). The step reads x, v, a and dt alone (A0.3, A0.4).
-        dt comes from the one clock and must be surely positive (A0.1, A0.17).
+        The step reads the particle's own x, v, a and the dt it is given, and
+        nothing else (A0.3): plain arithmetic, nothing random, no hidden state
+        (A0.4). The time step comes from outside, so one clock can drive every
+        particle (A0.1), and it must be surely positive (A0.17).
         """
         require(dt, SECOND, "a time step dt")
         if dt.lower <= 0.0:  # A0.17

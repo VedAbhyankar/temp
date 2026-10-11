@@ -1,14 +1,43 @@
-"""Tier 0: a dropped ball, a car pulling away, and the size of the step.
+"""Tier 0 - scalar kinematics (Galilean, 1D).
 
-A ball let go from rest 20 m above the ground lands 2.02 s later, falling at 19.8 m/s.
-A car pulling away at 2 m/s^2 reaches 20 m/s after 10 s and 100 m. A simulated ball,
-stepped by forward Euler a millisecond at a time, lands in a window its steps prove,
-and the window holds the calculator's moment. With steps of 0.1 s and then 0.05 s the
-landing the simulation notices moves. Tier 0 measures this, logs it, and leaves it alone.
+A ball is held 20 m above the ground and let go from rest. It falls, gaining
+9.8 m/s of downward speed every second, as Galileo found every falling body
+does whatever it weighs. A calculator says it reaches the ground 2.02 s later,
+moving at 19.8 m/s. A simulated ball, stepped forward a millisecond at a time,
+should land at the same moment and speed.
 
-The calculator's other answers are checked here too: a throw from a ledge, the top of a
-throw, a braking car, a police chase, two trains meeting, and a shelf a ball never reaches.
-Up is +x and the ground is x = 0.
+A car pulls away from a standstill, gaining 2 m/s of speed every second. After
+10 s it is moving at 20 m/s and has covered 100 m.
+
+Drop the ball again with coarse steps, 0.1 s and then 0.05 s: the landing time
+the simulation reports changes with the step size. Tier 0 measures this, logs
+it, and leaves it alone.
+
+The calculator answers such questions exactly, from the closed form of motion
+under constant acceleration, x(t) = x0 + v0*t + 0.5*a*t**2 and v(t) = v0 + a*t.
+The dropped ball lands at 2.0203 s. A ball thrown up at 4.9 m/s from a 9.8 m
+ledge lands 2 s later; the equation's other root, -1 s, is when a ball on the
+same arc would have left the ground. A ball thrown up at 14.7 m/s stops rising
+after 1.5 s, 11.025 m up. A car braking from 30 m/s at 6 m/s^2 stops after 5 s
+and 75 m. A police car starting from rest at 3 m/s^2 catches a speeder that
+passes it at 30 m/s after 20 s, 600 m on. Two trains 300 m apart, closing at
+20 m/s and 10 m/s, meet after 10 s. A ball thrown up at 5 m/s never reaches a
+shelf 2 m above, and the calculator gives it no moment of arrival.
+
+Every number is a quantity with its unit and its error range, and a position
+given in seconds is refused. Forward Euler declares its own error: each step
+moves the position at the velocity the step began with, which misses the exact
+motion by 0.5*a*dt**2, and the particle adds that much to its position's range;
+the velocity, gaining a*dt a step, carries rounding alone. A landing is
+validated when the calculator's moment lies inside the window the simulation
+proves: after the last step at which the ball was surely above the ground, and
+before the first at which it was surely below.
+
+The vocabulary is Tier 0's alone: a Particle1D holding a position x (m), a
+velocity v (m/s) and a constant acceleration a (m/s^2) along one axis, moved by
+a forward (explicit) Euler step(dt): x += v*dt; v += a*dt; and the calculator's
+closed forms. Up is +x and the ground is x = 0. There is no Vector, mass, force
+or energy at this tier.
 
 The step-size measurements are logged at INFO level:
     python3 -m pytest tests/test_tier0_ball_drop.py --log-cli-level=INFO
@@ -55,10 +84,13 @@ def drop_ball(dt):
     """Step a ball dropped from rest at 20 m until it is surely below the ground.
 
     Returns (noticed_time, noticed_velocity, landing_window, velocity_window).
-    The landing is noticed at the first step whose nominal height is at or below 0.
-    By continuity it lies after the last step surely above the ground and before the
-    first surely below, and the velocity, which only falls, lies between theirs.
-    The clock is counted here, since a Particle1D keeps none.
+    The simulation notices the landing at the end of the first step that leaves
+    its nominal height at or below 0. The true landing lies after the last step
+    at which the whole range of the ball's height was above the ground and
+    before the first at which all of it was below: by continuity, inside that
+    window. Its velocity then lies between the velocities at the window's ends,
+    since the velocity only falls. The clock is counted here, one for the whole
+    scenario: a Particle1D keeps no time of its own.
     """
     ball = Particle1D(x=DROP_HEIGHT, v=AT_REST, a=FALL_ACCELERATION)
     surely_above_at, surely_above_velocity = 0.0 * SECOND, ball.v
@@ -147,8 +179,9 @@ def test_halving_dt_changes_when_the_dropped_ball_lands():
 
 
 def test_eulers_declared_error_holds_the_exact_motion_at_every_step():
-    # A ball thrown up at 14.7 m/s, stepped every 0.01 s for 3 s. At every step the exact
-    # x and v, in rationals from the closed form, lie inside the particle's ranges.
+    # A ball thrown up at 14.7 m/s, stepped every 0.01 s for 3 s: at each step,
+    # its exact position and velocity, worked out in rationals from the closed
+    # form, lie inside the ranges the particle declares.
     v0, a, dt = decimal("14.7", METRE_PER_SECOND), FALL_ACCELERATION, 0.01 * SECOND
     ball = Particle1D(x=0.0 * METRE, v=v0, a=a)
     for steps in range(1, 301):
@@ -321,8 +354,9 @@ def test_calculator_will_not_guess_when_an_acceleration_may_be_zero():
 
 
 def test_calculator_moments_hold_the_exact_moments_of_a_thousand_motions():
-    # Each moment the calculator gives brackets a change of sign of the exact x(t) - x.
-    # Where it gives none, the exact discriminant is negative.
+    # For each motion, each moment the calculator gives must bracket a change of
+    # sign of the exact (rational) x(t) - x; and where it gives none, the exact
+    # discriminant must be negative.
     rng = random.Random(1638)  # the year of Galileo's Two New Sciences
     for _ in range(1000):
         x0, v0 = rng.uniform(-100, 100), rng.uniform(-50, 50)
@@ -343,8 +377,12 @@ def test_calculator_moments_hold_the_exact_moments_of_a_thousand_motions():
 
 def test_a_body_whose_acceleration_may_be_zero_within_its_range_steps_on_and_holds_its_motion():
     # Re-opened at Tier 2: forces that balance, 19.6 N up against a 2 kg body's weight,
-    # leave an acceleration whose range straddles zero, and so does Euler's bound 0.5|a|dt².
-    # The step goes on, widening by the bound's upper end, and holds every motion allowed.
+    # leave an acceleration whose range straddles zero. Euler's error bound, 0.5|a|dt²,
+    # then reaches below zero within rounding, though no error is ever negative; the
+    # step must go on, declaring the bound's upper end, and hold the exact motion for
+    # every acceleration the range allows.
+    from engine.tier0_kinematics_scalar.quantity import Quantity
+
     a = Quantity(0.0, METRE_PER_SECOND_SQUARED, radius=1e-12)
     body = Particle1D(x=decimal("5", METRE), v=decimal("0.5", METRE_PER_SECOND), a=a)
     dt = decimal("0.01", SECOND)

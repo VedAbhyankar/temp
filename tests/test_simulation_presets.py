@@ -70,22 +70,6 @@ EXPECTED_EVENTS = {
     "TRIP": [("Car reaches v = 0 m/s", decimal("35", SECOND))],
     "CAR_FROM_REST": [],
     "ODD_NUMBERS": [],
-    "ACHILLES_AND_THE_TORTOISE": [
-        ("Achilles reaches x = 100 m", decimal("10", SECOND)),
-        ("Achilles reaches x = 110 m", decimal("11", SECOND)),
-        ("Achilles reaches x = 111 m", decimal("11.1", SECOND)),
-        ("Achilles reaches x = 111.1 m", decimal("11.11", SECOND)),
-        ("Achilles meets Tortoise", quoted("11.1111", SECOND)),
-    ],
-    "CHASE_ON_A_MOVING_DECK": [
-        ("Cat on deck meets Mouse on deck", decimal("4", SECOND)),
-        ("Cat on the quay meets Mouse on the quay", decimal("4", SECOND)),
-    ],
-    "ONE_MEETING_ON_THREE_WORLDS": [
-        ("Dropped on Earth meets Thrown on Earth", decimal("1", SECOND)),
-        ("Dropped on Moon meets Thrown on Moon", decimal("1", SECOND)),
-        ("Dropped on Jupiter meets Thrown on Jupiter", decimal("1", SECOND)),
-    ],
 }
 
 # A body's position at an event, where the scenario states one.
@@ -99,18 +83,6 @@ EXPECTED_POSITIONS = {
     ("DROPPED_AND_THROWN", "Dropped ball meets Thrown ball"): decimal("15.1", METRE),
     ("ROCKET", "Rocket reaches v = 0 m/s"): quoted("3040.8", METRE),
     ("TRIP", "Car reaches v = 0 m/s"): decimal("550", METRE),
-    ("ACHILLES_AND_THE_TORTOISE", "Achilles meets Tortoise"): quoted("111.111", METRE),
-    ("CHASE_ON_A_MOVING_DECK", "Cat on the quay meets Mouse on the quay"): decimal("8", METRE),
-    ("CHASE_ON_A_MOVING_DECK", "Cat on deck meets Mouse on deck"): decimal("28", METRE),
-    ("ONE_MEETING_ON_THREE_WORLDS", "Dropped on Earth meets Thrown on Earth"): decimal(
-        "15.09", METRE
-    ),
-    ("ONE_MEETING_ON_THREE_WORLDS", "Dropped on Moon meets Thrown on Moon"): decimal(
-        "19.19", METRE
-    ),
-    ("ONE_MEETING_ON_THREE_WORLDS", "Dropped on Jupiter meets Thrown on Jupiter"): decimal(
-        "7.605", METRE
-    ),
 }
 
 SECTIONS = (
@@ -266,87 +238,3 @@ def test_eulers_error_grows_as_half_a_t_dt_a_hundredth_as_large_at_a_hundredth_o
         ends[compared["step_size"]["value"]] = error["value"]
         assert compared["events"][0]["validated"]
     assert [round(ends[dt], 9) for dt in (0.1, 0.05, 0.01, 0.001)] == [-1.0, -0.5, -0.1, -0.01]
-
-
-# --- the thought experiments ---------------------------------------------------------------
-
-
-def stepped_to(scene, seconds):
-    while scene.time.value < seconds - 1e-9:
-        scene.step()
-    return scene
-
-
-def test_zenos_steps_shrink_tenfold_and_their_times_sum_to_the_meeting_at_100_9_s():
-    scene = run(presets.find_preset("ACHILLES_AND_THE_TORTOISE"))
-    moments = [occurrence.calculator.value for occurrence in scene.occurrences()]
-    steps = [later - earlier for earlier, later in zip([0.0] + moments[:3], moments[:4])]
-    assert [round(step, 9) for step in steps] == [10.0, 1.0, 0.1, 0.01]
-    assert abs(moments[4] - 100.0 / 9.0) < 1e-12
-    assert abs(10.0 / (1.0 - 0.1) - moments[4]) < 1e-12  # the geometric series' sum
-
-
-def test_try_a_tortoise_at_5m_per_s_is_caught_at_20s_and_one_at_10m_per_s_never():
-    for speed, caught in (("5", decimal("20", SECOND)), ("10", None)):
-        scene = presets.load(presets.find_preset("ACHILLES_AND_THE_TORTOISE"))
-        _, tortoise = scene.objects()
-        scene.set_velocity(tortoise.id, decimal(speed, METRE_PER_SECOND))
-        scene.stop_at_time(decimal("25", SECOND))
-        scene.run()
-        meetings = [o for o in scene.occurrences() if o.watch.kind == "meeting"]
-        if caught is None:
-            assert meetings == []
-        else:
-            [meeting] = meetings
-            assert meeting.validated and agrees(meeting.calculator, caught)
-
-
-def test_the_deck_chase_less_the_mast_is_the_quay_chase_at_every_step():
-    scene = run(presets.find_preset("CHASE_ON_A_MOVING_DECK"))
-    mast, deck_cat, deck_mouse, quay_cat, quay_mouse = scene.objects()
-    for deck, quay in ((deck_cat, quay_cat), (deck_mouse, quay_mouse)):
-        on_deck = [x - m for x, m in zip(scene.trace(deck.id).x, scene.trace(mast.id).x)]
-        assert all(abs(d - q) < 1e-12 for d, q in zip(on_deck, scene.trace(quay.id).x))
-
-
-def test_try_the_deck_chase_meets_at_4s_faster_ship_or_both_animals_speeding_up():
-    scene = presets.load(presets.find_preset("CHASE_ON_A_MOVING_DECK"))
-    mast, cat, mouse, _, _ = scene.objects()
-    for body, speed in ((mast, "25"), (cat, "25"), (mouse, "27")):
-        scene.set_velocity(body.id, decimal(speed, METRE_PER_SECOND))
-    scene.run()
-    deck = next(o for o in scene.occurrences() if cat.id in o.watch.object_ids)
-    assert agrees(deck.calculator, decimal("4", SECOND))
-    assert agrees(deck.calculator_states[cat.id][0], decimal("108", METRE))
-    scene = presets.load(presets.find_preset("CHASE_ON_A_MOVING_DECK"))
-    _, cat, mouse, _, _ = scene.objects()
-    scene.set_acceleration(cat.id, decimal("2", METRE_PER_SECOND_SQUARED))
-    scene.set_acceleration(mouse.id, decimal("1", METRE_PER_SECOND_SQUARED))
-    scene.run()
-    deck = next(o for o in scene.occurrences() if cat.id in o.watch.object_ids)
-    assert deck.validated and agrees(deck.calculator, decimal("4", SECOND))
-
-
-def test_each_worlds_pair_is_10m_apart_at_half_a_second_whatever_its_pull():
-    scene = stepped_to(presets.load(presets.find_preset("ONE_MEETING_ON_THREE_WORLDS")), 0.5)
-    bodies = scene.objects()
-    for dropped, thrown in zip(bodies[0::2], bodies[1::2]):
-        gap = scene.reading(dropped.id).x - scene.reading(thrown.id).x
-        assert agrees(gap, decimal("10", METRE)) and abs(gap.value - 10.0) < 1e-9
-
-
-def test_try_on_jupiter_at_10m_per_s_and_on_the_moon_with_the_earths_pull():
-    scene = presets.load(presets.find_preset("ONE_MEETING_ON_THREE_WORLDS"))
-    thrown_on_jupiter = scene.objects()[5]
-    scene.set_velocity(thrown_on_jupiter.id, decimal("10", METRE_PER_SECOND))
-    scene.stop_at_time(decimal("2.5", SECOND))
-    scene.run()
-    jupiter = [o for o in scene.occurrences() if thrown_on_jupiter.id in o.watch.object_ids]
-    assert agrees(jupiter[0].calculator, decimal("2", SECOND))
-    assert agrees(jupiter[0].calculator_states[thrown_on_jupiter.id][0], decimal("-29.58", METRE))
-    scene = presets.load(presets.find_preset("ONE_MEETING_ON_THREE_WORLDS"))
-    dropped_on_the_moon = scene.objects()[2]
-    scene.set_acceleration(dropped_on_the_moon.id, decimal("-9.82", METRE_PER_SECOND_SQUARED))
-    scene.run()
-    moon = [o for o in scene.occurrences() if dropped_on_the_moon.id in o.watch.object_ids]
-    assert moon[0].validated and agrees(moon[0].calculator, quoted("0.8514", SECOND))

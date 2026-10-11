@@ -1,10 +1,27 @@
-"""Tier 1: the thrown ball, at last.
+"""Tier 1 - vector kinematics: the thrown ball, at last.
 
-A ball launched at 20 m/s, 45 degrees above level ground, lands 40.8 m away after
-2.886 s, and its path is a parabola. Two balls with one upward speed land together:
-the axes do not interfere (Galileo). The same throw in three axes lands where the
-two-axis throw does. A boat crossing a 100 m river at 4 m/s in a 3 m/s current lands
-75 m downstream after 25 s. Every particle reports its telemetry.
+A ball launched at 20 m/s, 45 degrees above level ground, lands 40.8 m away, at
+the textbook range R = v^2 sin(2 theta) / g, after 2.886 s. Its position is now
+one object with two numbers, along and up, moved by forward Euler axis by axis,
+each axis declaring its own error; its landing is validated in a window the
+simulation proves, as in Tier 0. Its path is a parabola: points sampled from
+the run fit y = a x^2 + b x + c, with a = -g / (2 v_x^2).
+
+The axes do not interfere, Galileo's insight: two balls launched with the same
+upward speed and different speeds along land together, and each axis of a
+two- or three-axis particle moves bit for bit as a Tier 0 particle on that
+axis would. The number of axes is a choice of the scenario: the same throw in
+three axes, with nothing sideways, lands exactly where the two-axis throw does;
+a kick turned 30 degrees to the side lands at the same distance, 30 degrees
+round.
+
+Velocities add: a boat heading across a 100 m river at 4 m/s, in a 3 m/s
+current, moves at 5 m/s over the ground, reaches the far bank after 25 s, and
+lands 75 m downstream. Rain falling straight down at 8 m/s, seen from a car
+doing 6 m/s, slants toward the windscreen at 10 m/s.
+
+Every particle reports its telemetry, position, velocity, acceleration and
+speed, from a registry each tier adds to and none removes from.
 """
 
 import random
@@ -47,10 +64,8 @@ def falling(axes):
 
 
 def fly(ball, dt=decimal("0.001", SECOND)):
-    """Step a ball until its height is surely below the ground.
-
-    Returns the proven landing window and the ball's horizontal positions at its ends.
-    """
+    """Step a ball until its height is surely below the ground. Returns the
+    proven landing window and the ball's horizontal positions at its ends."""
     surely_above_at, surely_above_x = 0.0 * SECOND, ball.x[0]
     for steps in range(1, 100_000):
         ball.step(dt)

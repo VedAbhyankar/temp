@@ -51,7 +51,6 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A0.37 | 0 | simulation | What depends on a body leaves with it | S0.16 |
 | A0.38 | 0 | simulation | Events pair in order | S0.17 |
 | A0.39 | 0 | simulation | A refusal names the assumptions it enforces | - |
-| A0.40 | 0 | simulation | Measured figures keep their uncertainty; comparisons with them are statistical | - |
 | A1.1 | 1 | engine | Space is a vector space (spec A1) | A1 |
 | A1.2 | 1 | engine | The number of axes is stated (spec A2) | A2 |
 | A1.3 | 1 | engine | Lengths are measured by the scene's metric, Euclidean by default (spec A3) | A3 |
@@ -133,10 +132,6 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A5.20 | 5 | engine | A flat scene is a plane through space | — |
 | A5.21 | 5 | engine | A uniform field stands in for a planet's pull near its surface | — |
 | A5.22 | 5 | simulation | A watched law warns at once | - |
-| A5.23 | 5 | engine | A World carries its inputs' ranges to first order | - |
-| A5.24 | 5 | engine | The second order carried, the third bounded over every place the run can be in | - |
-| A5.25 | 5 | engine | Every rounding counted, carried in a box that turns with the motion | - |
-| A5.26 | 5 | simulation | The scene's measured numbers are the World's inputs | - |
 | A5.27 | 5 | simulation | A scene may stand on a planet, its real pull the background | - |
 | A5.28 | 5 | simulation | A closed form follows a body in a planet's pull, its error bounded | - |
 | A6.1 | 6 | engine | The units of turning | T6.1 |

@@ -25,7 +25,7 @@ def test_the_earths_pull_is_g_m_over_r_squared_toward_its_centre_and_falls_with_
     earth = PlanetField("earth", 2)
     ground = earth.field_at(at("0", "0"))
     # G M / R^2 = 3.986004418e14 / 6371008.8^2 = 9.820224 m/s^2, known to two parts in a billion
-    assert abs(ground[1].value + 9.820224) < 1e-6 and ground[1].radius < 1.5e-7  # GM's 3 sigma
+    assert abs(ground[1].value + 9.820224) < 1e-6 and ground[1].radius < 5e-8
     assert ground[0].value == 0.0
     # 490 m up: G M / (R + h)^2, smaller by about 2 h / R = 1.5e-4 of itself
     up = earth.field_at(at("0", "490"))

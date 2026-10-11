@@ -1,14 +1,16 @@
-"""Tier 0's engine assumptions, each with the code that enforces it and the test that checks it.
+"""Every assumption Tier 0's engine makes, stated, with where it is enforced.
 
-The enforcing code cites the id back on the line of its check, and
-tests/test_tier0_assumptions.py fails if a named code or test is missing or uncited.
-A0.1 to A0.4 are the spec's Foundational Assumptions Registry, and A0.5 onward are
-Tier 0's own. The simulation layer's registry adds those it enforces itself.
+Each entry names the code that enforces it (dotted names; that code cites the
+entry's id back) and the test that checks it. tests/test_tier0_assumptions.py
+fails the build if any named code or test is missing, or the code does not cite
+the id. The ids A0.1-A0.4 are the spec's Foundational Assumptions Registry; T0.n are
+Tier 0's own. The simulation layer adds the assumptions it enforces itself.
 """
 
 
 class Assumption:
-    """One assumption: its id, title, statement, enforcing code and checking tests."""
+    """One assumption: its id, a short title, the statement, and where it is
+    enforced and checked."""
 
     __slots__ = ("id", "title", "statement", "enforced_by", "checked_by")
 

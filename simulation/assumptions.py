@@ -183,30 +183,6 @@ ASSUMPTIONS = (
         ["simulation.readings.assumptions_behind"],
         [f"{_TESTS}test_a_refusal_names_the_assumption_whose_enforcer_refused_it"],
     ),
-    Assumption(
-        "A0.40",
-        "Measured figures keep their uncertainty; comparisons with them are statistical",
-        "A measured figure enters with its source and the standard uncertainty sigma its "
-        "source states, one standard deviation; a probable error, as older sources give, is "
-        "converted, sigma = PE / 0.6745. Its range spans 3 sigma either side. A theory's "
-        "prediction, a proven range, agrees with it when some value the prediction allows lies "
-        "within 3 sigma, disagrees when every value lies beyond 5 sigma, and is in tension "
-        "between. Each verdict is statistical: a measurement proves no range.",
-        [
-            "simulation.data.measured",
-            "simulation.data.compare",
-            "simulation.data.Measurement.range",
-            "simulation.readings.evidence",
-        ],
-        [
-            "tests/test_simulation_data.py::test_a_measured_constant_keeps_its_source_and_its"
-            "_range_spans_three_standard_uncertainties",
-            "tests/test_simulation_data.py::test_a_prediction_agrees_within_three_sigma_disagrees"
-            "_beyond_five_and_is_in_tension_between",
-            "tests/test_simulation_data.py::test_an_older_sources_probable_error_becomes_a"
-            "_standard_uncertainty",
-        ],
-    ),
 )
 
 _READINGS = "simulation.readings"
@@ -553,10 +529,9 @@ TIER5_ASSUMPTIONS = (
         "A5.9",
         "Under gravitation there is no calculator",
         "Bodies pulling one another have no closed-form motion: they are not checked against a "
-        "calculator, their events are undetermined, and their ranges are the World's: its "
-        "truncation estimated (A5.6), its inputs' ranges and its rounding proven (A5.23 to "
-        "A5.25). The acceleration read for such a body is the one the World's next step applies, "
-        "taken at the bodies' nominal places.",
+        "calculator, their events are undetermined, and their ranges are the World's "
+        "estimates (A5.6). The acceleration read for such a body is the one the World's next "
+        "step applies, taken at the bodies' nominal places.",
         [
             f"{_SCENE}._calculated",
             f"{_SCENE}._validate",
@@ -724,18 +699,6 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
         [
             f"{_ENV}test_a_watched_law_warns_of_a_setting_that_does_not_promise_it_and_of_the"
             "_step_that_breaks_it",
-        ],
-    ),
-    Assumption(
-        "A5.26",
-        "The scene's measured numbers are the World's inputs",
-        "The scene's law of motion names the numbers its accelerations are made of: every "
-        "acting field's (G, a planet's G M), the uniform field's g and each named force. It "
-        "takes from the World a stand-in for any of them, so that the World carries each one's "
-        "range through the run (A5.23).",
-        [f"{_SCENE}._law", f"{_SCENE}._forces_on"],
-        [
-            f"{_ENV}test_the_world_takes_the_planets_g_m_and_a_named_force_as_its_inputs",
         ],
     ),
     Assumption(

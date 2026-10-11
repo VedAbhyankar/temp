@@ -1,91 +1,16 @@
 # Tier 0: scalar kinematics (Galilean, 1D)
 
-A ball is let go 20 m above the ground. When does it land, and how fast is it going then? The question is four hundred years old, and Galileo answered it: 2.02 s, at 19.8 m/s. A computer meets it with a difficulty Galileo did not have. It cannot follow a motion that changes at every instant; it can only take steps, a thousandth of a second at a time, and each step leaves out a little of what happened inside it. So the real question of this tier is a double one. What law does the falling ball obey, and why that law? And how can a run of finite steps say anything certain about it?
+Tier 0 is motion along one straight line. Each body has a position, a velocity and an acceleration, and the acceleration is given outright: nothing explains it. The tier has three cornerstones, each a package.
 
-Tier 0 answers both on a single straight line. Its bodies have a position x along the line, a velocity v and an acceleration a, and nothing more: no size, no mass, no cause for their acceleration, which is given outright. Each number carries its unit and a *range*, an interval value ± radius proven to hold the exact value. Beside the run, the scene keeps a *calculator*, the closed-form motion x = x₀ + v₀t + ½at², and checks every step against it. The lesson opens with the oldest puzzle about motion, Zeno's, and closes on the scene a single line cannot hold.
+The mathematics is quantities that carry their units and a *range*, the interval value ± radius that holds every value the number's inputs allow, rounding included. It is also the *calculator*, the closed-form answer worked out from the formulas x = x₀ + v₀t + ½at² and their kin (`engine/tier0_kinematics_scalar/quantity.py`, `closed_form.py`). Two ranges *agree* when they overlap.
 
-**Terms.** *The simulation* is the scene stepped forward by an integrator; *a step* is one advance of the clock, and *dt* its length. *The calculator* is the closed-form answer, worked out beside the simulation for each body. *A range* is the interval a number carries; two ranges *agree* when they overlap. *The declared error* is what an integrator leaves out of a step, added to the ranges so that they still hold the true motion. *A watch* asks when a body reaches a place or a velocity, or when two bodies meet; its answer is *an event*, noticed at a step and bracketed by *its window*, the stretch of time it surely lies in. An event is *validated* when its window holds the calculator's moment for it. *A preset* is a ready-made scene and *its explainer* the page that explains it. Tier 0's bodies are *bodies without a mass*: their acceleration is given.
+The physics is `Particle1D`, a *body without a mass*. Forward Euler advances it by *steps*: one step is one advance of the clock, and dt is its length. Euler leaves a small amount out of each step, and the particle declares it, adding it to its ranges so that they still hold the true motion (`particle.py`).
 
-## 1. Motion is a number that changes, and Zeno's challenge
+The simulation is a scene of bodies on one clock, advanced by that integrator, step after step. A *watch* is a question the scene asks as it runs: when a body reaches a place or a speed, or when two bodies meet. Its answer is an *event*, noticed in a step and bracketed by its *window*, the stretch of time the event surely lies in. An event is *validated* when its window holds the calculator's moment for it. The scene has fifteen presets, which are ready-made scenes, each with an *explainer*, the page that explains it. A sandbox and the lessons show them (`simulation/`, `viz/`).
 
-A body's position along the line is a function of time, x(t). Its velocity is the rate at which that position changes, and its acceleration the rate at which the velocity changes:
+Everything below is checked by `pytest`; this file is checked by `tests/test_tier0_notes.py`.
 
-v = dx/dt,  a = dv/dt.
-
-A rate at an instant is a limit. Over a stretch Δt the body moves Δx, and Δx/Δt is its average velocity there; the velocity at t is the value that average approaches as Δt shrinks toward zero (MIT 18.01, Lecture 1). This is the definition of velocity, and every later law of motion is written in it.
-
-**Why it must be so.** Zeno of Elea argued that motion is impossible. Achilles, ten times as fast as a tortoise given a head start, must first reach where the tortoise was; by then it has moved on, and he must reach that place, and so on without end: infinitely many tasks, so he never draws level. The argument fails on one fact: infinitely many steps can take a finite time. If each step takes a fixed fraction of the one before, their times form a convergent geometric series. The same fact makes the derivative possible: a limit is the value a sequence of ever finer approximations closes in on.
-
-**The numbers.** [Achilles and the tortoise](preset:ACHILLES_AND_THE_TORTOISE) runs Zeno's race: Achilles at 10 m/s, the tortoise at 1 m/s with 100 m of start. Four watches catch Achilles at four of Zeno's places, at 10, 11, 11.1 and 11.11 s, each step a tenth as long as the last, each event validated in a window 2 ms wide. The steps sum to
-
-10 s × (1 + 1/10 + 1/100 + …) = 10 s / (1 − 1/10) = 100/9 s = 11.111 s,
-
-and the scene's meeting watch finds the meeting there: noticed at 11.112 s, its window 11.111 to 11.112 s holding the calculator's 11.1111 s, Achilles within 111.115 ± 0.005 m of the start over the window, holding 1000/9 m. The relative motion gives the same number in one line: the gap of 100 m closes at 10 − 1 = 9 m/s.
-
-**Where it holds.** Space and time are taken as continuous, with no smallest length or duration (the spec's assumption A6, here A0.2). The only discreteness is the step chosen to compute with. No tier of this project relaxes this; a quantum of length or time belongs to physics outside its scope.
-
-## 2. Equal speeds in equal times: Galileo's law of fall
-
-A ball let go from rest gains the same speed in every second: about 9.8 m/s in the first, 9.8 m/s more in the second, and so on. That is the law of *uniformly accelerated motion*, v = v₀ + a t, with a constant. Its position follows by adding up the velocity over time, the area under the v(t) graph, a straight line from v₀:
-
-x(t) = x₀ + v₀t + ½at².
-
-From rest the area is a triangle, ½ × t × at, so the distance fallen grows as the square of the time. In successive equal seconds the ball covers distances in the ratio of the odd numbers, 1 : 3 : 5 : 7, since (n + 1)² − n² = 2n + 1. Eliminating t gives v² = v₀² + 2a(x − x₀): the speed at landing depends on the height alone.
-
-**Why it must be so.** Galileo weighed two candidates for "uniform acceleration": speed growing in proportion to the time, and speed growing in proportion to the distance fallen. He refuted the second (*Two New Sciences*, Third Day): with speed in proportion to distance, a body would cover twice a distance from rest in the same time as the distance itself, an instantaneous motion. In modern terms, v = dx/dt = kx with x = 0 at the start has the one solution x = 0 for all time: a body at rest would never start. Speed in proportion to time has no such trap, and his rolling balls on inclines, timed by the weight of water from a vessel, gave distances as the squares of the times.
-
-**The numbers.** [Heights as the squares of the times](preset:TIMES_SQUARED) drops balls from 4.9, 19.6 and 44.1 m under −9.8 m/s²; they land at 1, 2 and 3 s, each event validated. [Distances as the odd numbers](preset:ODD_NUMBERS) reads one ball's fall in its first four seconds: 4.9, 14.7, 24.5 and 34.3 m, as 1 : 3 : 5 : 7. [Ball dropped from 20 m](preset:BALL_DROP), the spec's first scenario, lands at the calculator's 2.0203051 s with v = −19.79899 m/s; stepped every millisecond, the landing is noticed at 2.021 s in a window from 2.020 to 2.022 s.
-
-**Where it holds.** A constant acceleration is a model. Near a planet the pull varies with height, by about 2h/R of itself over a height h on a planet of radius R: 154 parts per million over a 490 m fall on the Earth (Tier 5, A5.21). Tier 0 gives the acceleration outright and asks nothing about its cause; why it is the same for every falling body is Tier 2's question.
-
-## 3. A ship that cannot feel its motion: Galileo's relativity
-
-In 1632 Galileo asked his reader to shut himself below decks in a large ship with some flies, butterflies and a bowl of fish, and to watch them while the ship stood still, and again while it moved at any steady speed, without rocking. Nothing in the cabin would change: the fish swim to every side alike, a drop falls into the vessel beneath it, a friend is thrown things no harder in one direction than the other. No experiment inside a smoothly moving ship tells that it moves. This is the *principle of relativity*, Galileo's form of it.
-
-**Why it must be so.** Describe the same motions from the quay and from the ship. If the ship moves at a steady u along the line, a place x on the quay is x′ = x − u t on the deck, and the two keep one clock, t′ = t. Differentiating once and twice:
-
-v′ = v − u,  a′ = a.
-
-Velocities add (and subtract): a mouse running at 2 m/s along a deck that moves at 5 m/s moves at 7 m/s along the quay. Accelerations are the same in both. Any statement about where bodies are relative to each other, x₁ − x₂ = x₁′ − x₂′, is the same in both, and so is the moment at which two bodies meet. A law of motion that speaks only of accelerations and relative places therefore reads the same on the deck as on the quay, and no observation can tell them apart.
-
-**The numbers.** [A chase on a moving deck](preset:CHASE_ON_A_MOVING_DECK) runs one chase twice. On the quay a cat starts from rest at 1 m/s² after a mouse running at 2 m/s; they are level when ½t² = 2t, at 4 s and 8 m. On a deck moving at 5 m/s the same chase, seen from the quay, has the cat at 5t + ½t² and the mouse at 7t: the 5t cancels, and they are level at 4 s again, 28 m along the quay. At 2 s the sandbox reads the deck cat at 11.99 ± 0.01 m and the mast at 10 m: 1.99 m along the deck, the quay cat's 1.99 ± 0.01 m exactly. Both meetings are validated in one window, 3.99 to 4.03 s, holding 4 s.
-
-**What breaks without it.** Suppose velocities did not add, and the deck mouse ran at 2 m/s along the quay as well as along the deck. Then the mast, at 5 m/s, would leave it behind at 3 m/s, and the deck's chase would differ from the quay's: a sailor could measure the ship's speed by racing a mouse. The ship would carry a velocity that every experiment on board could read.
-
-**Where it holds.** Velocities add without limit only while every speed is far below the speed of light. Tier 13b replaces the sum by (u + v)/(1 + uv/c²); at the deck's speeds the correction, uv/c² = 7 × 5/(3 × 10⁸)² = 3.9 × 10⁻¹⁶, lies below the last digit binary64 keeps. The one clock of the scene (A0.22) is the spec's assumption A4, absolute simultaneity: every event has one time for every observer. Tier 13b gives each body its own clock.
-
-## 4. A shared acceleration cannot be seen
-
-The relativity of Section 3 concerns a steady velocity. On a line, a shared acceleration drops out of every relative motion too. Two bodies given one acceleration a have positions x₁ = x₁₀ + v₁₀t + ½at² and x₂ = x₂₀ + v₂₀t + ½at², and their gap, (x₁₀ − x₂₀) + (v₁₀ − v₂₀)t, has no acceleration in it at all: each sees the other move at a steady velocity.
-
-**The numbers.** [One meeting on three worlds](preset:ONE_MEETING_ON_THREE_WORLDS) drops a ball from 20 m as a second is thrown up at 20 m/s, on the Earth, the Moon and Jupiter, given −9.82, −1.62 and −24.79 m/s². Their gap is 20 − 20t metres on every world, 10.000 m at 0.5 s on all three, and all three meetings come at 1 s, each validated in a window holding the calculator's 1 s. Only the place differs: 15.09, 19.19 and 7.605 m up, 20 − ½g in each case. [A dropped ball and a thrown ball meet](preset:DROPPED_AND_THROWN) is the same scene on the Earth alone, stepped every 0.1 ms: both balls run high by one Euler lag, so their gap is exact.
-
-**What it opens.** The scene does not say why the dropped and the thrown ball share an acceleration: each is given it (A0.14). If the two balls of a world were given different accelerations, the meeting would move: give the Moon's dropped ball the Earth's 9.82 m/s² and the pair meets at 0.8514 s, the root of 20 − 20t − 4.1t² = 0. That nature never does this for falling bodies is an experimental fact, which Tier 2 states as the equality of the mass a pull acts on and the mass that resists it. Out of that equality grows Einstein's falling elevator, in which a released apple floats beside its passenger: a shared acceleration cannot be seen from within.
-
-## 5. How a run of steps can be certain
-
-The simulation moves each body by forward Euler: x ← x + v dt, then v ← v + a dt. Under a constant acceleration the true motion over one step moves the body by v dt + ½a dt², so Euler leaves out exactly ½a dt² of position each step, and the velocity update is exact. After n steps (t = n dt) Euler's position lags the true one by ½ a t dt: in proportion to dt, which makes forward Euler a first-order method (MIT 18.03, Lecture 2).
-
-The engine does not hide this. Each step *declares* the ½|a| dt² it leaves out, adding it to the position's range, so that the range still holds the true motion (A0.16). Every arithmetic operation counts its own rounding (A0.8). After every step the scene checks each body against the calculator and stops the run with a `ValidationError` if their ranges fail to overlap (A0.29).
-
-**The numbers.** [Car accelerating from rest](preset:CAR_FROM_REST) reads 99.990 ± 0.010 m at 10 s under 2 m/s², stepped every millisecond, against the calculator's 100 m: Euler's lag, ½ × 2 × 10 × 0.001 = 0.010 m, is the declared radius exactly. [Euler's error, step by step](preset:EULER_ERROR_GROWS) draws the error in the Error tab and compares four step sizes: at 10 s it is −1, −0.5, −0.1 and −0.01 m for dt = 0.1, 0.05, 0.01 and 0.001 s, in proportion to dt. [Halving the time step](preset:HALVING_THE_STEP) moves the dropped ball's noticed landing from 2.10 s to 2.05 s; both windows hold the calculator's 2.0203 s.
-
-**What breaks without it.** A test takes Euler's declared error out of the step and runs the dropped ball: the very first step fails its check, the simulated range and the calculator's no longer overlapping (`tests/test_simulation_scene.py`, `test_every_step_checks_every_body_against_the_calculator`). Without the declaration the run would still print numbers, each wrong by up to ½ a t dt and each claiming more than it knows.
-
-## 6. Where the line ends
-
-Tier 0's model has edges, and each is the reason a later tier exists.
-
-- **One axis.** A ball thrown at 20 m/s and 45° has a position along the ground and one up at once; a single number cannot hold both. That is the trigger to leave, and Tier 1's vectors answer it.
-- **Given accelerations.** Nothing in a body says why it accelerates, or why every falling body accelerates alike (A0.14). Tier 2 gives bodies a mass and motion a cause.
-- **Points that pass through each other.** A body has no size, and the ground at x = 0 stops nothing: a braking car, its −6 m/s² still acting, reverses after it stops (A0.31). Collisions are Tier 4's and Tier 7's.
-- **Absolute time, and velocities without limit.** One clock for every body, and velocities that add however large: Tier 13b replaces both.
-
-The rest of these notes is reference: the scope, the mathematics in full, the simulation, the assumptions, the measured results, what was left out, the departures from the spec, the trigger to leave, the concepts and their code, and the literature.
-
-## Reference
-
-### Scope
+## Scope
 
 **In.** Bodies on one straight line, any number of them, each with a position x (m), a velocity v (m/s) and an acceleration a (m/s²), all moved together by one clock. An acceleration is constant through every step and may be changed between steps: at the start, by hand mid-run, or at a scheduled moment. The questions Tier 0 answers: where a body is at a time; when it reaches a place; when it reaches a velocity (a stop, a top); when two bodies meet.
 
@@ -93,9 +18,9 @@ The rest of these notes is reference: the scope, the mathematics in full, the si
 
 **Trigger to leave.** A thrown ball has two positions at once, one along the ground and one up, and one number cannot hold both (see *The trigger to leave*).
 
-### The mathematics
+## The mathematics
 
-#### Quantities: units and error ranges
+### Quantities: units and error ranges
 
 Every physical number is a `Quantity`: a nominal value in SI units, its dimension and a radius r ≥ 0. The radius is a proof: the exact value the number stands for lies in [value − r, value + r], the number's range.
 
@@ -112,7 +37,7 @@ Every radius formula is rounded upward: its result is multiplied by 1 + 2^−50 
 
 *Agreement.* Physical quantities are never compared with `==`, which raises. Two quantities agree when their ranges overlap (`agrees`), and a phenomenon is validated exactly then. A decimal meant exactly enters through `decimal("14.7", unit)`, with the gap to its binary value as its range: zero when binary holds it, as it holds 20 or 0.5. A measured figure enters through `quoted("2.02", unit)`, standing for 2.015 to 2.025. A moment known only to lie between two others is `between(a, b)`. One number is one number: a quantity less itself is exactly zero, and the same decimal written twice is one quantity (A0.20). Without that, two bodies given −9.8 m/s² would differ in acceleration by 0 ± 1.8 × 10⁻¹⁵ m/s², and the calculator could not tell their gap's motion from a parabola.
 
-#### Kinematics in closed form: the calculator
+### Kinematics in closed form: the calculator
 
 Velocity is the rate of change of position, and acceleration of velocity: v = dx/dt, a = dv/dt (the derivative as a rate, MIT 18.01 Lecture 1). With a constant, integrating twice from t = 0:
 
@@ -122,7 +47,7 @@ Velocity is the rate of change of position, and acceleration of velocity: v = dx
 
 When does a body reach x? At the roots of ½·a·t² + v₀·t + (x₀ − x) = 0, a quadratic p·t² + q·t + r with p = ½·a, q = v₀ and r = x₀ − x. The calculator computes the roots without subtracting nearly equal numbers: with k = −½(q + sign(q)·√(q² − 4pr)), the roots are k/p and r/k. Both roots are returned, negative ones included. The ledge throw's −1 s root is when a ball on the same arc would have left the ground. A discriminant whose range holds zero gives one root whose range covers both roots it might be. If an acceleration's range holds zero, the motion is surely neither a parabola nor a line, and the calculator refuses it. A body resting at x for all time never arrives there, so no root is given (A0.19). The same formula applied to the difference of two motions gives their meetings. A stop is t = (v − v₀)/a. The calculator never moves anything (A0.18).
 
-#### Forward Euler and its declared error
+### Forward Euler and its declared error
 
 `Particle1D.step(dt)` is forward Euler, x ← x + v·dt then v ← v + a·dt, for a surely positive dt. Over one step of constant acceleration the exact motion moves the position by v·dt + ½·a·dt², so Euler's position misses by exactly ½·a·dt², and its velocity update is exact. The particle adds ½·|a|·dt² to its position's range every step, and declares no truncation for the velocity. By induction from the start, after n steps (t = n·dt):
 
@@ -136,11 +61,17 @@ With the acceleration changed between steps, the error is −½·dt²·Σa_k and
 
 *Halving the step.* The position error at a fixed time is proportional to dt: forward Euler is a first-order method (MIT 18.03 Lecture 2). Tier 0 demonstrates and logs this. It does not fix it.
 
-#### Proving an event's window
+### Proving an event's window
 
 The simulation notices an event at the end of the step whose nominal values cross it (A0.27). The watched difference starts on one side of zero. The true event lies after the last step boundary at which the difference was surely still on that side (its whole range above zero, or below it), and before the first boundary at which it is surely on the other side. That holds by continuity: a continuous function surely positive at one moment and surely negative at a later one has a root between (A0.21). When the second boundary lies ahead, a copy of the scene runs on to find it, and the scene itself does not move (A0.28). Within each step a body's velocity is linear, so over the window it stays within the hull of its ranges at the step boundaries. Within each step its position is a parabola, so over the window it stays within that hull widened by |a|·dt²/8, the most a parabola strays from its chord over one step. An event is validated when the window holds the calculator's moment and every watched body's ranges hold the calculator's states (A0.30).
 
-### The simulation
+## The physics
+
+Galileo's naturally accelerated motion: a falling body gains equal speeds in equal times. From rest the distance grows as the square of the time (heights 4.9, 19.6 and 44.1 m land at 1, 2 and 3 s), so the distances in successive equal times go as the odd numbers 1 : 3 : 5 : 7. A ball thrown up rises and falls symmetrically about its top, where its velocity is zero and its acceleration is still −9.8 m/s². Stopping distance grows as the square of the speed. Two bodies with one acceleration move uniformly relative to each other: a dropped ball and a thrown one close their gap at a steady 20 m/s.
+
+At Tier 0 a body's acceleration is given. Nothing says why it has the value it has, and nothing in a body could make two falling bodies fall differently. There is no mass, so Galileo's independence of the falling body is built in; Tier 2 derives it from F = ma (A0.14). A braking car, for the same reason, does not stay stopped: its −6 m/s² goes on acting and the car reverses. Friction would stop pushing when the car stops, and friction belongs to a later tier. The ground at x = 0 is a place that stops no body: bodies pass through it and through each other (A0.31).
+
+## The simulation
 
 Three layers run in one direction: `engine/` (mathematics and physics) → `simulation/` → `viz/`. The simulation computes no physics of its own: every motion is `Particle1D.step`, every reference value `closed_form`. The sandbox never imports the engine: every number it shows comes from `simulation.readings`, with its unit and its range, and every edit it makes is one of the `Scene`'s public calls (`tests/test_architecture.py`).
 
@@ -165,9 +96,6 @@ Three layers run in one direction: `engine/` (mathematics and physics) → `simu
 13. [Rocket: burn, then coast](preset:ROCKET)
 14. [Accelerate, cruise, brake](preset:TRIP)
 15. [Euler's error, step by step](preset:EULER_ERROR_GROWS): forward Euler's error drawn step by step, in the sandbox's Error tab (`readings.error_history`), and compared at four step sizes
-16. [Achilles and the tortoise](preset:ACHILLES_AND_THE_TORTOISE): Zeno's infinitely many steps, summed to 100/9 s
-17. [A chase on a moving deck](preset:CHASE_ON_A_MOVING_DECK): the same chase on a moving ship and on the quay
-18. [One meeting on three worlds](preset:ONE_MEETING_ON_THREE_WORLDS): a shared acceleration drops out of a meeting
 
 Between them they use every kind of watch, several bodies, scheduled changes and a stop at a time (`tests/test_simulation_presets.py`).
 
@@ -182,7 +110,7 @@ Built by hand in the sandbox, the dropped ball lands exactly as the preset's doe
 
 **The lessons** (`python3 -m viz.lessons`) set each tier's notes, this file for Tier 0, beside a live scene. The contents list each tier's lesson with the tier's presets beneath it, and each preset named above is a link that loads it. The scene is the sandbox's own window, its track, graphs, time bar, Explainer, Events, Compare and Readings; the panels that build a scene by hand stay in the sandbox, which the lessons open on the scene shown. Every preset is linked from its own tier's notes (`tests/test_lessons.py`).
 
-### Assumptions
+## Assumptions
 
 Every assumption is stated in code, beside the code that enforces it and the test that checks it, and the enforcing code cites the assumption back by its id. Tests fail if an entry names missing code or a missing test, if the code does not cite its entry, or if an entry is missing here. The registries in `engine/tier0_kinematics_scalar/assumptions.py` and `simulation/assumptions.py` are authoritative. A1.1–A1.3 enter at Tier 1 and A5.1 at Tier 5. A2.1 (mass conserved apart from energy), which the spec lists for Tiers 0–12, needs mass, so it is registered at Tier 2.
 
@@ -227,9 +155,8 @@ Every assumption is stated in code, beside the code that enforces it and the tes
 | **A0.37** | What depends on a body leaves with it | Removing a body removes every watch, scheduled change and stop that depends on it. | `simulation.scene.Scene.remove_object` |
 | **A0.38** | Events pair in order | The k-th event the simulation notices for a watch is checked against the k-th moment the calculator reaches for it. | `simulation.scene.Scene._run_ahead` |
 | **A0.39** | A refusal names the assumptions it enforces | When the scene refuses a call or a step fails its check, the assumptions behind it are read from the code that raised it, which cites them: the ids on the line nearest above the raise, kept to those the registry names that function as enforcing; where nothing is cited there, from the failures that caused it, and then from the innermost registered enforcer the failure passed through. The sandbox names them beside the reason and flags them in the Assumptions panel, with the moment. | `simulation.readings.assumptions_behind` |
-| **A0.40** | Measured figures keep their uncertainty; comparisons with them are statistical | A measured figure enters with its source and the standard uncertainty σ its source states; a probable error is converted, σ = PE / 0.6745. Its range spans 3σ either side. A theory's prediction agrees with it when some value the prediction allows lies within 3σ, disagrees when every value lies beyond 5σ, and is in tension between. Each verdict is statistical: a measurement proves no range. | `simulation.data.measured`, `simulation.data.compare`, `simulation.data.Measurement.range`, `simulation.readings.evidence` |
 
-### Measured and logged
+## Measured and logged
 
 Runs of the presets and their variations (each figure is also checked by a test):
 
@@ -248,7 +175,7 @@ Runs of the presets and their variations (each figure is also checked by a test)
 
 Cost on this machine: a particle step about 11 µs, a calculator evaluation about 11.5 µs. The heaviest preset (the ledge throw, 20 001 steps of 0.1 ms) runs to its stop in about 0.8 s of CPU; the rocket, 5533 steps of 0.01 s, in about 0.2 s.
 
-### Deliberately left out
+## Deliberately left out
 
 - Vectors, a second axis, relative velocity as a named reading: Tier 1. The sandbox's lanes beside the line are drawing only and carry no axis, and the sandbox draws no velocity arrows.
 - Mass, force, weight, gravity as a cause: Tier 2. The −9.8 m/s² is a given acceleration.
@@ -260,7 +187,7 @@ Cost on this machine: a particle step about 11 µs, a calculator evaluation abou
 - The spec's TelemetryRegistry, which opens at Tier 1; Tier 0's three readings need none.
 - Scene files (UniverseBuilder has them): a scene is a preset's code, or built by hand in the sandbox.
 
-### Departures from the spec
+## Departures from the spec
 
 Each is stated here with its reason, per the operating instructions.
 
@@ -272,27 +199,11 @@ Each is stated here with its reason, per the operating instructions.
 6. **Test modules.** The spec asks for one test module per tier. Tier 0 has one per cornerstone and concern, each scenario-named: physics, arithmetic, assumptions, notes and the trigger. The simulation and sandbox layers have modules of their own.
 7. **The sandbox.** The spec lists matplotlib, pygame and pyglet for `viz/`. The sandbox uses PySide6, as UniverseBuilder does, and is stricter than the spec's "imports engine read-only": it never imports the engine.
 
-### The trigger to leave
+## The trigger to leave
 
 `tests/test_tier0_thrown_ball.py` asks Tier 0 for a ball thrown at 20 m/s, 45° up, to land 40.8 m away (R = v²·sin 2θ / g). It is written in Tier 0's vocabulary and fails with it: a `Particle1D` refuses a position that is a pair of lengths. It is marked as an expected failure, strictly. Tier 0 is closed and `Particle1D` never changes, so the test stays an expected failure, the record of what Tier 0 cannot do, and Tier 1 answers it in its own vocabulary (`tests/test_tier1_projectile.py`). Were it ever to pass, or to fail another way, the strict mark would turn that into a failure to look at. Two particles on one clock could carry the two motions side by side, one along the ground at a steady speed and one up and down: that is Galileo's independence of the axes, which Tier 0 can run. But then no single object is the ball; Tier 1's `Vector` makes one.
 
-### Concepts and code
-
-| Concept | Formal role | Code (layer) |
-|---|---|---|
-| A quantity | a value in SI units with its dimension and a radius: the range value ± radius holds the exact value | `tier0_kinematics_scalar.quantity.Quantity` (engine) |
-| Agreement | two ranges overlap; a phenomenon is validated when its range overlaps the reference's | `tier0_kinematics_scalar.quantity.agrees` (engine) |
-| Velocity and acceleration | v = dx/dt, a = dv/dt, rates defined as limits | `tier0_kinematics_scalar.particle.Particle1D` holds x, v, a (engine) |
-| Uniformly accelerated motion | x = x₀ + v₀t + ½at², v = v₀ + at, v² = v₀² + 2a(x − x₀) | `tier0_kinematics_scalar.closed_form` (engine); the calculator's phases, `Scene._begin_phase` (simulation) |
-| When a body reaches a place | the roots of ½at² + v₀t + (x₀ − x) = 0, computed without cancellation | `tier0_kinematics_scalar.closed_form` (engine) |
-| Forward Euler | x ← x + v dt, v ← v + a dt; ½\|a\|dt² declared each step | `tier0_kinematics_scalar.particle.Particle1D.step` (engine) |
-| One clock | every body stepped by the same dt at once (the spec's A4, absolute simultaneity) | `simulation.scene.Scene.step` (simulation) |
-| A watch, an event, its window | a crossing noticed at a step's end, bracketed by continuity, validated against the calculator | `Scene.watch_position`, `watch_velocity`, `watch_meeting`, `Scene._finish` (simulation); the Events panel (sandbox) |
-| The Galilean transformation | x′ = x − ut, t′ = t, v′ = v − u, a′ = a: meetings the same in both frames | `CHASE_ON_A_MOVING_DECK` (preset) |
-| A convergent series | Zeno's steps 10, 1, 0.1, … s summing to 100/9 s | `ACHILLES_AND_THE_TORTOISE` (preset) |
-| The readings | the snapshot, events, a run as CSV | `simulation.readings` (simulation); the Readings, Events and Compare panels (sandbox) |
-
-### Literature
+## Literature
 
 - MIT 8.01 *Physics I: Classical Mechanics*, Fall 1999, Walter Lewin. Lecture 1, "Units, Dimensions, and Scaling Arguments" (its recording is titled "Powers of Ten - Units - Dimensions - Measurements - Uncertainties - Dimensional Analysis - Scaling Arguments"): dimensional analysis gives a fall time proportional to √h, independent of mass, tested by dropping an apple from 3.000 m and 1.500 m. Lecture 2, "Introduction to Kinematics": velocity, speed, acceleration, motion under constant acceleration, a strobe photograph of a falling apple. MIT removed the course from OpenCourseWare in December 2014 (news.mit.edu/2014/lewin-courses-removed-1208); the OCW pages are archived at web.archive.org/web/20140903122435/http://ocw.mit.edu/courses/physics/8-01-physics-i-classical-mechanics-fall-1999/video-lectures/ and the recordings at archive.org/details/MIT8.01F99.
 - MIT 18.01 *Single Variable Calculus*, Fall 2006, David Jerison. Lecture 1, "Rate of Change" (derivatives, slope, velocity, rate of change). ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-1-derivatives/
@@ -301,11 +212,8 @@ Each is stated here with its reason, per the operating instructions.
 - Donald E. Knuth, *The Art of Computer Programming*, Vol. 2, *Seminumerical Algorithms*, Section 4.2.2, "Accuracy of Floating Point Arithmetic" (the exact error of a floating-point sum).
 - T. J. Dekker, "A floating-point technique for extending the available precision", *Numerische Mathematik* 18(3) (1971), 224–242, doi:10.1007/BF01397083 (the exact error of a product).
 - IEEE 754-2019, *Standard for Floating-Point Arithmetic* (binary64, rounding to nearest, ties to even).
-- Aristotle, *Physics*, Book VI, chapter 9, 239b14–29: Zeno's Achilles, and the arrow (239b30). The resolution by a convergent series is in MIT 18.01 *Single Variable Calculus*, Fall 2006, David Jerison, Lecture 37, "Infinite Series" (recorded in 2007, its notes numbered lecture 36): the geometric series and its sum.
-- Galileo Galilei, *Dialogue Concerning the Two Chief World Systems* (1632), Second Day: Salviati's cabin below decks, the principle of relativity behind `CHASE_ON_A_MOVING_DECK`. Galileo's refutation of a speed in proportion to the distance fallen is in *Two New Sciences*, Third Day, in the discussion of the definition of naturally accelerated motion, before its Theorem I.
-- NASA Space Science Data Coordinated Archive, *Moon Fact Sheet* and *Jupiter Fact Sheet* (nssdc.gsfc.nasa.gov/planetary/factsheet/): surface gravity 1.62 and 24.79 m/s², the accelerations given in `ONE_MEETING_ON_THREE_WORLDS`.
 
-### Re-openings
+## Re-openings
 
 Tier 0 is closed. Each change made to it since is logged here, in a commit of its own.
 
@@ -315,5 +223,4 @@ Tier 0 is closed. Each change made to it since is logged here, in a commit of it
 2. **Mass, the units algebra's third base dimension (2026-10-06, when Tier 2 opened).** Tier 1's trigger, the same push on a cart and a car, cannot be written without kilograms and newtons. `Dimension` gains a `mass` exponent beside length and time: a newton is a kg m/s², printed `kg m/s^2`, and a mass and a length can no more be added than a length and a time. Kilograms and newtons themselves are named in Tier 2's package; Tier 0's code only carries the exponent. `tests/test_architecture.py` records this as the one later-tier name in Tier 0's files (`REOPENED`). Tier 1's trigger test, which failed on its first line because no mass could be written, now fails one line later, as its docstring said it would, where Tier 1's particle has no way to take a push.
 3. **An error bound whose range reaches below zero (2026-10-06, found by Tier 2's presets).** Two forces that balance within rounding, 19.6 N up against a 2 kg body's weight, leave an acceleration whose range straddles zero. Euler's bound, 0.5·|a|·dt², is never negative, but its range then reached below zero, and `widened_by` refused it: the step raised `ValueError`, and no body could hover. `widened_by` now refuses only a bound surely below zero, and grows the radius by the bound's upper end, as it always did. A test steps a body whose acceleration is 0 ± 10⁻¹² m/s² for 100 steps and finds the exact motion, for the acceleration at both ends of its range and at zero, inside the ranges at every step (A0.16).
 4. **A figure's half unit, the same on every machine (2026-10-06, found when the suite first ran on Linux).** `quoted()` took 10^place from the platform's `pow()`, which need not round correctly. Linux's C library gives 10.0\*\*23 one ulp above the nearest number, so `quoted("8.27e25", SECOND)` had one radius on a Mac and another on Linux. `_power_of_ten` now converts the exact integer, or the exact ratio 1 / 10^−place, in one correct rounding. That rounding is at most half an ulp, and rounding ½ × 10^place up one step covers it, so the half unit is held on every machine (A0.10). Checked by `test_a_quoted_half_unit_is_the_same_on_every_machine`.
-5. **Measured data, beside the theories (2026-10-06).** The owner asked that every trigger be set against real measurements, historical ones above all. A measured figure differs from a figure quoted to its last digit: its source states a standard uncertainty σ, and no range drawn from it is proven. `simulation.data` gives each measurement its source and σ, and compares a theory's proven prediction with it in σ: agreeing within 3σ, disagreeing beyond 5σ, in tension between, each verdict labelled statistical (A0.40, `docs/DATA.md`).
 4. **A figure's half unit, the same on every machine (2026-10-06, found when the suite first ran on Linux).** `quoted()` gives a figure half a unit of its last digit, ½ × 10^place, and took 10^place from `10.0**place`, the platform's `pow()`. The C standard asks no correct rounding of `pow()`, and Linux's C library returns 10.0**23 as 0x1.52d02c7e14af7p+76, one ulp above the nearest number to 10²³, 0x1.52d02c7e14af6p+76. So `quoted("8.27e25", SECOND)` had one radius on the Mac and another on Linux, the guide's JavaScript port (which rounds 10^place correctly) agreed with the first alone, and the bound itself rested on how well a library rounds. `_power_of_ten` now converts the exact integer 10^place, or the exact ratio 1 / 10^−place, to binary64 in one correct rounding. The rounding is at most half an ulp of 10^place; ½ × 10^place is exact in binary64 from there, and rounding it up one step adds an ulp of the half, which is the whole of that rounding: the half unit is held on every machine (A0.10). A place beyond 10⁴⁰⁰ is refused with an `OverflowError` that says so. A test pins the case, `test_a_quoted_half_unit_is_the_same_on_every_machine`.

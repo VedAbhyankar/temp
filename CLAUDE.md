@@ -86,11 +86,3 @@ Gathered over the sessions that built Tiers 0-7 (details in HANDOVER.md, section
   never published as links.
 - Keep dt small enough that the integrator's error does not affect results.
 - Delegate and parallelise large work to agents in worktrees; granular commits.
-- Real data in every trigger and lesson, historical above all, each figure with its source and uncertainty
-  (`docs/DATA.md`); each theory's prediction set beside it in standard uncertainties (3σ agree, 5σ disagree).
-- The lessons are a rigorous, richly illustrated, interactive book (undergraduate to graduate): derivations in
-  full, diagrams drawn from the engine's numbers, applets where they help, as the guide pages are built.
-- Every idealization is named with its limit: a rigid body moves at once (infinite speed of sound); forces act at a
-  distance at once (spec A5). When A5 is relaxed, show its effect on every force so far: contact forces at the
-  speed of sound (the falling slinky), gravity at the speed of light, electromagnetism by retarded fields.
-- Throughput: the most done per unit time; commit and push often; HANDOVER current at every stop.

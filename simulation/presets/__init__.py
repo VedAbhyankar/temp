@@ -8,9 +8,7 @@ an explainer, explainers/<KEY>.md, whose code builds the very same scene.
 
 from simulation.presets.preset import Preset
 from simulation.presets.tier0 import TIER0_PRESETS
-from simulation.presets.tier0_thought import TIER0_THOUGHT_PRESETS
 from simulation.presets.tier1 import TIER1_PRESETS
-from simulation.presets.tier1_thought import TIER1_THOUGHT_PRESETS
 from simulation.presets.tier2 import TIER2_PRESETS
 from simulation.presets.tier3 import TIER3_PRESETS
 from simulation.presets.tier4 import TIER4_PRESETS
@@ -21,9 +19,7 @@ from simulation.scene import Scene
 
 ALL = (
     TIER0_PRESETS
-    + TIER0_THOUGHT_PRESETS
     + TIER1_PRESETS
-    + TIER1_THOUGHT_PRESETS
     + TIER2_PRESETS
     + TIER3_PRESETS
     + TIER4_PRESETS

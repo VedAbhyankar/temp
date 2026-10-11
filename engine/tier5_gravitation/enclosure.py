@@ -1,17 +1,20 @@
 """A box that turns with the motion: how a World carries the deviations its first
 and second order leave out (A5.25).
 
-Each step adds fresh deviations, its rounding and its remainder, and the step's
-Jacobian carries them on. Boxed axis by axis they would grow by about e^(2 pi) a
-turn of an orbit, the wrapping effect. Here they gather for a block of steps in a
-parallelepiped C [-w, w] whose columns turn with the motion and are made
+Each step adds fresh deviations to the run, its rounding and its remainder, and the
+step's Jacobian carries them on. Boxed axis by axis, they would grow by about
+e^(2 pi) a turn of an orbit, the wrapping effect. Here they gather for a block of
+steps in a parallelepiped C [-w, w] whose columns turn with the motion and are made
 orthonormal again each step (Lohner's QR method). At the block's end its columns,
-each times its width, are frozen: every later step carries them exactly.
+each times its width, are frozen: carried on exactly by every later step, never
+boxed again. R, the rest, lies in C [-w, w] plus the frozen columns, each times a
+number from -1 to 1.
 
 Derivation: docs/tier_notes/tier5.md, "The World's error, derived".
 """
 
 import math
+import operator
 
 from engine.tier0_kinematics_scalar.quantity import UNIT_ROUNDOFF
 
@@ -22,7 +25,7 @@ _PARALLEL = 2.0**-26  # a column this much shorter after projection lies in the 
 
 
 def _dot(a, b):
-    return sum(x * y for x, y in zip(a, b))
+    return sum(map(operator.mul, a, b))
 
 
 def _length(column):

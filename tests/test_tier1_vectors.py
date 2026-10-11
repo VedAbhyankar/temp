@@ -1,10 +1,22 @@
-"""Tier 1: the mathematics of directions, vectors and the angles that make them.
+"""Tier 1 - the mathematics of directions: vectors, and the angles that make them.
 
-A walk 3 m east and 4 m north ends 5 m from where it began. Vectors add, subtract and
-scale axis by axis, and a flat vector and a solid one never combine. A launch at 20 m/s
-and 45 degrees is 14.142 m/s along and 14.142 m/s up, by sines and cosines with proven
-ranges: sin 30 degrees holds one half. The dot and cross products entered with the tiers
-that needed them; normalize and the angle between two vectors still wait.
+A walk 3 m east and 4 m north ends 5 m from where it began. A displacement is a
+vector: one quantity per axis, every one a length. Vectors add and subtract axis
+by axis, and scale by a number or by a quantity: a velocity times a time is a
+displacement. A position cannot be added to a velocity, and a flat (two-axis)
+vector cannot be added to a solid (three-axis) one: the number of axes is
+stated, and no default stands in. A vector's length is the square root of the sum of its
+squared components, Pythagoras, and is never negative.
+
+Nothing more is built yet. A Vector has no dot product, no cross product, no
+normalize and no angle between two vectors: each waits for the tier whose
+scenario needs it, and this test fails the day one appears unasked.
+
+A launch is given as a speed and an angle: 20 m/s at 45 degrees is 14.142 m/s
+along and 14.142 m/s up. That needs sine and cosine, computed here from their
+series with a proven bound on what the series leaves out, so that sin 30 degrees
+is one half within its range, and sin^2 + cos^2 is one within its range, at
+every angle. Every result keeps its error range, as in Tier 0.
 """
 
 import copy
@@ -82,8 +94,9 @@ def test_a_flat_vector_and_a_solid_one_cannot_be_combined():
 
 @pytest.mark.parametrize("name", ["normalize", "angle_between"])
 def test_a_vector_has_no_normalize_or_angle_yet(name):
-    # Each enters with the tier whose scenario needs it, as the dot product did at Tier 3
-    # and the cross product at Tier 6.
+    # Each enters with the tier whose scenario needs it, as a deliberate, visible change.
+    # The dot product entered so, with work, at Tier 3; the cross product, with torque, at
+    # Tier 6.
     with pytest.raises(AttributeError):
         getattr(m(1, 2), name)
     with pytest.raises(AttributeError):
@@ -203,8 +216,10 @@ def test_a_kick_at_30_degrees_up_and_90_degrees_round_is_along_the_third_axis():
 
 
 def test_the_cross_product_of_two_flat_vectors_is_their_signed_area():
-    # Re-opened at Tier 6 for the torque r x F. In a plane it is one number, positive when
-    # b lies counterclockwise of a, its range holding the exact answer.
+    # Re-opened at Tier 6, whose torque, r x F, needs it: in a plane it is one number,
+    # a_x b_y - a_y b_x, positive when b lies counterclockwise of a, its dimension the
+    # product of theirs, the exact answer in its range. In space it is a vector, and
+    # waits for a tier that turns bodies in three axes.
     east, north = m(3, 0), m(0, 4)
     assert east.cross(north).value == 12.0 and east.cross(north).radius == 0.0
     assert north.cross(east).value == -12.0  # the other way round, the other sign
@@ -232,8 +247,9 @@ def test_the_cross_product_of_two_flat_vectors_is_their_signed_area():
 
 
 def test_the_dot_product_of_two_vectors_sums_their_products_axis_by_axis():
-    # Re-opened at Tier 3 for the work F . d. Its range holds the exact answer, and a
-    # vector dotted with itself gives the square of its length.
+    # Re-opened at Tier 3, whose work, F . d, needs it: the dot product multiplies the
+    # dimensions, holds the exact answer in its range, and is the square of the length
+    # for a vector with itself.
     across, along = m(0, 3), m(4, 0)
     assert across.dot(along).value == 0.0 and across.dot(along).radius == 0.0
     assert agrees(m(1, 2, 2).dot(m(1, 2, 2)), 9.0 * METRE * METRE)
@@ -259,8 +275,9 @@ def test_the_dot_product_of_two_vectors_sums_their_products_axis_by_axis():
 
 
 def test_the_metric_of_space_is_a_choice_and_the_same_walk_has_three_lengths():
-    # Re-opened for the user's environment: the metric is chosen per scene. The walk is
-    # 5 m by Pythagoras, 7 m by the taxicab and 4 m by the chessboard king.
+    # Re-opened at Tier 6's environment: distance is a property of space, chosen per scene.
+    # The walk 3 m east and 4 m north is 5 m long by Pythagoras, 7 m by the taxicab and
+    # 4 m by the chessboard king; each length holds its exact value, every rounding counted.
     from engine.tier0_kinematics_scalar.quantity import IndeterminateError
     from engine.tier1_vectors import metric
 

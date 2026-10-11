@@ -1,7 +1,4 @@
-"""Particle: a point in a space of two or three axes, described by kinematics alone.
-
-Derivation: docs/tier_notes/tier1.md, "Motion in vectors, axis by axis".
-"""
+"""Particle: a point in a space of two or three axes, described by kinematics alone."""
 
 from engine.tier0_kinematics_scalar.quantity import (
     METRE,
@@ -16,7 +13,6 @@ from engine.tier1_vectors.vector import AxisCountError, Vector
 
 
 def _vector(value, dimension, role):
-    """`value`, checked to be a Vector of `dimension`; `role` names it in a refusal."""
     if not isinstance(value, Vector):
         raise TypeError(f"{role} must be a vector in {dimension}, not {value!r}")
     if value.dimension != dimension:
@@ -27,12 +23,10 @@ def _vector(value, dimension, role):
 class Particle:
     """A point moving in a space of two or three axes.
 
-    x: position, a vector of lengths
-    v: velocity, in m/s
-    a: acceleration, in m/s^2, held through each step
-
-    All three share the scene's number of axes, checked whenever one is set (A1.2).
-    Like Particle1D it has no size, no mass and no clock.
+    x: position, a vector of lengths; v: velocity, in m/s; a: acceleration, in
+    m/s^2, held constant through each step. All three have one number of axes,
+    the scene's choice (A1.2), checked whenever one is set. Like Tier 0's
+    Particle1D it has no size, no mass and no clock of its own.
     """
 
     __slots__ = ("_x", "_v", "_a")
@@ -73,17 +67,14 @@ class Particle:
         self._a = self._same_axes(_vector(value, METRE_PER_SECOND_SQUARED, "an acceleration a"))
 
     def _same_axes(self, value):
-        """`value`, checked to have this particle's number of axes."""
         if value.axes != self.axes:  # A1.2
             raise AxisCountError(f"this particle has {self.axes} axes, not {value.axes}: {value}")
         return value
 
     def step(self, dt):
-        """Advance by dt with forward Euler, each axis as Tier 0's Particle1D would (A1.5).
-
-        x += v*dt, each component's range widened by 0.5*|a_i|*dt**2 (A1.7)
-        v += a*dt
-        """
+        """Advance dt by forward Euler, axis by axis: each component moves as
+        Tier 0's Particle1D moves, with nothing passing between axes (A1.5), and
+        each declares Euler's truncation, 0.5*|a_i|*dt**2, in its own range (A1.7)."""
         require(dt, SECOND, "a time step dt")
         if dt.lower <= 0.0:
             raise ValueError(f"time only steps forward: dt must be surely positive, not {dt!r}")

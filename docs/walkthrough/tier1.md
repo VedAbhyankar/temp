@@ -18,8 +18,7 @@ Tier 0 ended with a ball thrown at 20 m/s and 45° up from level ground. It land
 8. Velocities that add, and the Relative motion tab: [Crossing a river](preset:RIVER_CROSSING), [Crossing straight over](preset:CROSSING_STRAIGHT_OVER), [Rain seen from a moving car](preset:RAIN_AND_CAR), [Thrown up from a moving cart](preset:BALL_FROM_A_MOVING_CART), [Ships passing](preset:PASSING_SHIPS)
 9. A third axis, and the solid view: [A kick turned to the side](preset:KICK_TO_THE_SIDE), [Climbing in a crosswind](preset:CLIMB_IN_A_CROSSWIND)
 10. A launch built by hand, and the pointer
-11. Galileo's ship, put on rails: [Catch on a train and on the platform](preset:CATCH_ON_A_TRAIN), [Fired backwards from a train](preset:FIRED_BACKWARDS_FROM_A_TRAIN), [One ball, two trains](preset:ONE_BALL_TWO_TRAINS)
-12. The limit: one push, a cart and a car
+11. The limit: one push, a cart and a car
 
 ## 1. A ball as one body in a plane: [Ball launched at 45 degrees](preset:LAUNCH_45)
 
@@ -225,29 +224,7 @@ The wheel zooms the plane, dragging empty ground pans it, and a double-click (or
 
 **The graphs.** In a plane the graphs plot one component against time. The list above them, **Graphs of the component**, offers x and y and starts on y; choose x and the graphs read x (m), v_x (m/s) and a_x (m/s²).
 
-## 11. Galileo's ship, put on rails: three presets
-
-The Relative motion tab of section 8 reads one body from another. Three presets use it to put Galileo's principle of relativity to the test, and then to find its edge: a train that speeds up.
-
-**[Catch on a train and on the platform](preset:CATCH_ON_A_TRAIN).** Load it (`--preset CATCH_ON_A_TRAIN`). Six bodies stepped every millisecond: on the platform a thrower and a catcher 4 m apart, at rest, and a ball lobbed at `(4, 4.91 ± 4.4e-16) m/s`; on the train the same three, the people at `(30, 0) m/s` and the ball at `(34, 4.91 ± 4.4e-16) m/s`, the train's velocity plus the same lob. Each ball is given `(0, -9.82 ± 8.9e-16) m/s^2`. In the Relative motion tab choose the train's ball seen from the train's thrower, and in a second look the platform's ball seen from its own thrower.
-
-*t = 0.5.* By hand, the lob tops out at 4.91 × 0.5 − 4.91 × 0.25 = 1.2275 m, 2 m along. The Readings: `Ball on the platform` at `(2 ± 2.3e-15, 1.22995 ± 0.0025) m`, `Ball on the train` at `(17 ± 2.3e-13, 1.22995 ± 0.0025) m`, its thrower at `(15 ± 2e-13, 0) m`. The Relative motion tab, for either ball seen from its thrower: position `(2, 1.229955 ± 0.0025) m`, velocity `(4, 0) m/s` within rounding.
-
-*t = 1.* By hand, each ball is back at hand height at 1 s, the platform's at 4 m and the train's at 34 m, where its catcher has been carried. The Events rows: `Ball on the platform meets Catcher on the platform along x`, noticed `1 ± 1.3e-16 s`, window `0.999 to 1.001 s`, calculator `1 s`, `validated`, the ball over the window at `(4 ± 0.004, 0.0049 ± 0.0098) m`; `Ball on the train meets Catcher on the train along x`, noticed `1.001 ± 2e-16 s`, the same window, `validated`, at `(34 ± 0.034, 0.0049 ± 0.0098) m`. Seen from its thrower each ball is at `(4, 0.00491 ± 0.0049) m`: the same catch.
-
-**[Fired backwards from a train](preset:FIRED_BACKWARDS_FROM_A_TRAIN).** Load it (`--preset FIRED_BACKWARDS_FROM_A_TRAIN`). A cannon on a train at `(25, 0) m/s` and two balls at its muzzle: one moving at `(0, 9.82 ± 8.9e-16) m/s` over the ground, the train's velocity plus a shot of (−25, 9.82) m/s, and one at `(50, 9.82 ± 8.9e-16) m/s`.
-
-*t = 1.* The Readings: the backward ball at `(0, 4.91491 ± 0.0049) m`, directly above the point of firing, the forward ball at `(50, 4.91491 ± 0.0049) m`, the cannon at `25 m`. The Relative motion tab, the backward ball seen from the cannon: position `(-25, 4.91491 ± 0.0049) m`, velocity `(-25, 0) m/s` within rounding.
-
-*t = 2.001.* By hand, both balls are back at y = 0 at 2 × 9.82/9.82 = 2 s, at x = 0 and x = 100 m. The Events rows: noticed `2.001 ± 3.7e-16 s`, window `1.999 to 2.003 s`, calculator `2 s`, both `validated`; the backward ball's x over the window exactly `0 m`, the forward ball's `100.05 ± 0.1 m`. Seen from the cannon at 2 s the two balls are at `(-50, 0.00982 ± 0.0098) m` and `(50, 0.00982 ± 0.0098) m`: mirror images on the train, a ball that only rose and fell for the platform.
-
-**[One ball, two trains](preset:ONE_BALL_TWO_TRAINS).** Load it (`--preset ONE_BALL_TWO_TRAINS`). Two throwers side by side at `(10, 0) m/s`, one with no acceleration and one with `(2, 0) m/s^2`, and one ball tossed at `(10, 4.91 ± 4.4e-16) m/s`. Both trains move at 10 m/s at the toss, so both passengers' balls would move as this one does.
-
-*t = 0.5.* The ball at `(5 ± 6.6e-14, 1.22995 ± 0.0025) m`, the steady thrower at `5 m` beneath it, the speeding one at `(5.2495 ± 0.0005, 0) m`. Seen from the speeding thrower the ball is at `(-0.2495 ± 0.0005, 1.229955 ± 0.0025) m`, moving at `(-1, 0) m/s`.
-
-*t = 1.001.* By hand, the ball lands at 1 s, 10 m along: in the steady hand, and ½ × 2 × 1² = 1 m behind the speeding one. The Events row: noticed `1.001 ± 2e-16 s`, window `0.999 to 1.003 s`, calculator `1 s`, `validated`. The scene stops. Seen from the steady thrower the ball is at `(0, 0 ± 0.0049) m`; seen from the speeding one at `(-1.001 ± 0.001, 0 ± 0.0049) m`, moving back at `(-2.002, -4.91982) m/s`. In the speeding train the ball behaves as if pushed backwards by 2 m/s²: the edge of Galileo's principle, and Tier 2's first law.
-
-## 12. The limit: one push, a cart and a car
+## 11. The limit: one push, a cart and a car
 
 Push a 20 kg shopping cart and a 1000 kg car with the same 200 N for 2 s. The cart reaches 20 m/s and the car 0.4 m/s. Tier 1 can run that motion if it is told the two accelerations. Build it: **New scene** > **A plane, 2 axes**, step `0.001`; **Add body**, name it `Cart`, type the acceleration (10, 0) and schedule `2` s → (0, 0); add `Car` at (0, 4) m with acceleration (0.2, 0), its change to (0, 0) also at 2 s; set the stop to `3` s and run. The status bar: `Stopped at t = 3 s; the clock reads 3 ± 3.9e-16 s.` The cart reads `(39.99 ± 0.01, 0) m` at `(20 ± 9.3e-13, 0) m/s` and the car `(0.7998 ± 0.0002, 4) m` at `(0.4 ± 2.2e-14, 0) m/s`. By hand 10 × 2 = 20 m/s and ½ × 10 × 4 + 20 = 40 m; 0.2 × 2 = 0.4 m/s and 0.4 + 0.4 = 0.8 m. Every number is right, and the scene had to be told the 10 and the 0.2. Nothing in it says why one push moves the cart fifty times faster: the Inspector of a body without a mass has no field for a mass or a push, and Tier 1's units are lengths and times alone.
 

@@ -434,26 +434,22 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p>A constant force <var>F</var> does work on a body that moves through a displacement <var>d</var>:</p>
   <p class="formula"><var>W</var> = <var>F</var> · <var>d</var> = <var>F</var><sub><var>x</var></sub><var>d</var><sub><var>x</var></sub> + <var>F</var><sub><var>y</var></sub><var>d</var><sub><var>y</var></sub> (+ <var>F</var><sub><var>z</var></sub><var>d</var><sub><var>z</var></sub>)</p>
   <p>Only the part of the force along the motion does work <a class="aid" href="correctness.html#assumption-A3.2">A3.2</a>. The dot product entered Tier 1's vectors when work needed it: each product and each sum is the engine's arithmetic, its rounding counted, and the dimensions multiply, newtons by metres into joules <a class="aid" href="correctness.html#assumption-A3.1">A3.1</a>.</p>
-  <figure class="code"><figcaption><span class="code-name">Vector.dot</span><span class="code-where">engine/tier1_vectors/vector.py · lines 110–129</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/vector.py" data-first="110" data-last="129"><span class="ln" data-n="110">    <span class="t-k">def</span> <span class="t-f">dot</span>(self, other):</span>
-<span class="ln" data-n="111">        <span class="t-d">"""The dot product, its dimension the product of the two: force · displacement is work.</span></span>
-<span class="ln" data-n="112"></span>
-<span class="ln" data-n="113"><span class="t-d">            a · b = Σ a_i b_i</span></span>
-<span class="ln" data-n="114"></span>
-<span class="ln" data-n="115"><span class="t-d">        Each product and sum counts its rounding (A0.8).</span></span>
-<span class="ln" data-n="116"><span class="t-d">        Re-opened at Tier 3, whose work needs it (A1.6, A3.1).</span></span>
-<span class="ln" data-n="117"><span class="t-d">        """</span></span>
-<span class="ln" data-n="118">        <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(other, Vector):</span>
-<span class="ln" data-n="119">            <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a dot product needs two vectors, not {other!r}"</span>)</span>
-<span class="ln" data-n="120">        <span class="t-k">if</span> other.axes != self.axes:  <span class="t-c"># A1.2</span></span>
-<span class="ln" data-n="121">            <span class="t-k">raise</span> AxisCountError(</span>
-<span class="ln" data-n="122">                <span class="t-s">f"cannot dot a {self.axes}-axis vector and a {other.axes}-axis one"</span></span>
-<span class="ln" data-n="123">            )</span>
-<span class="ln" data-n="124">        pairs = <span class="t-b">zip</span>(self.components, other.components)</span>
-<span class="ln" data-n="125">        first, second = <span class="t-b">next</span>(pairs)</span>
-<span class="ln" data-n="126">        total = first * second</span>
-<span class="ln" data-n="127">        <span class="t-k">for</span> first, second <span class="t-k">in</span> pairs:</span>
-<span class="ln" data-n="128">            total = total + first * second</span>
-<span class="ln" data-n="129">        <span class="t-k">return</span> total</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Vector.dot</span><span class="code-where">engine/tier1_vectors/vector.py · lines 117–132</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/vector.py" data-first="117" data-last="132"><span class="ln" data-n="117">    <span class="t-k">def</span> <span class="t-f">dot</span>(self, other):</span>
+<span class="ln" data-n="118">        <span class="t-d">"""The dot product, Σ a_i b_i, its dimension the product of the two: a</span></span>
+<span class="ln" data-n="119"><span class="t-d">        force dotted with a displacement is a work. Each product and sum counts</span></span>
+<span class="ln" data-n="120"><span class="t-d">        its rounding (A0.8). Re-opened at Tier 3, whose work needs it (A1.6, A3.1)."""</span></span>
+<span class="ln" data-n="121">        <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(other, Vector):</span>
+<span class="ln" data-n="122">            <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a dot product needs two vectors, not {other!r}"</span>)</span>
+<span class="ln" data-n="123">        <span class="t-k">if</span> other.axes != self.axes:  <span class="t-c"># A1.2</span></span>
+<span class="ln" data-n="124">            <span class="t-k">raise</span> AxisCountError(</span>
+<span class="ln" data-n="125">                <span class="t-s">f"cannot dot a {self.axes}-axis vector and a {other.axes}-axis one"</span></span>
+<span class="ln" data-n="126">            )</span>
+<span class="ln" data-n="127">        pairs = <span class="t-b">zip</span>(self.components, other.components)</span>
+<span class="ln" data-n="128">        first, second = <span class="t-b">next</span>(pairs)</span>
+<span class="ln" data-n="129">        total = first * second</span>
+<span class="ln" data-n="130">        <span class="t-k">for</span> first, second <span class="t-k">in</span> pairs:</span>
+<span class="ln" data-n="131">            total = total + first * second</span>
+<span class="ln" data-n="132">        <span class="t-k">return</span> total</span></code></pre></div></figure>
   <figure class="code"><figcaption><span class="code-name">work</span><span class="code-where">engine/tier3_energy/energy.py · lines 20–24</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier3_energy/energy.py" data-first="20" data-last="24"><span class="ln" data-n="20"><span class="t-k">def</span> <span class="t-f">work</span>(force, displacement):</span>
 <span class="ln" data-n="21">    <span class="t-d">"""The work a constant force does over a displacement: F . d, in joules (A3.2)."""</span></span>
 <span class="ln" data-n="22">    checked_vector(force, NEWTON, <span class="t-s">"a force"</span>)</span>
@@ -514,68 +510,68 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p>In a scene a force may start, change or stop. The work is then a sum over the stretches of the calculator's motion, in each of which every force is constant <a class="aid" href="correctness.html#assumption-A3.10">A3.10</a>:</p>
   <p class="formula"><var>W</var> = Σ<sub><var>k</var></sub> <var>F</var><sub><var>k</var></sub> · <var>d</var><sub><var>k</var></sub></p>
   <p>Here <var>d</var><sub><var>k</var></sub> is the body's simulated displacement over the steps stretch <var>k</var> drove. Each stretch keeps the forces in force through it, by name, and its weight, so the account can be kept force by force. A body moved by hand jumps at one moment, with no displacement and no work; a velocity set by hand, or by a collision, changes the kinetic energy with no force, and the account starts over from that moment <a class="aid" href="correctness.html#assumption-A3.11">A3.11</a>. The readings keep the account after the run; nothing in a step uses it <a class="aid" href="correctness.html#assumption-A3.9">A3.9</a>:</p>
-  <figure class="code"><figcaption><span class="code-name">work_done</span><span class="code-where">simulation/readings.py · lines 584–645</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/readings.py" data-first="584" data-last="645"><span class="ln" data-n="584"><span class="t-k">def</span> <span class="t-f">work_done</span>(scene, object_id):</span>
-<span class="ln" data-n="585">    <span class="t-d">"""The work each force has done on a body, and its kinetic energy's change,</span></span>
-<span class="ln" data-n="586"><span class="t-d">    since the start or since its velocity was last set by hand (A3.11): the</span></span>
-<span class="ln" data-n="587"><span class="t-d">    work-energy theorem, checked. Each named force and the weight do F . d over</span></span>
-<span class="ln" data-n="588"><span class="t-d">    every stretch in which they are constant, d the body's simulated</span></span>
-<span class="ln" data-n="589"><span class="t-d">    displacement over the steps that stretch drove; a jump by hand, at one</span></span>
-<span class="ln" data-n="590"><span class="t-d">    moment, is no displacement (A3.10)."""</span></span>
-<span class="ln" data-n="591">    obj = scene.get_object(object_id)</span>
-<span class="ln" data-n="592">    <span class="t-k">if</span> obj.mass <span class="t-k">is</span> <span class="t-k">None</span>:</span>
-<span class="ln" data-n="593">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"{obj.name} has no mass: no force does work on it"</span>)</span>
-<span class="ln" data-n="594">    <span class="t-k">if</span> scene.pulled(object_id):</span>
-<span class="ln" data-n="595">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">"gravitation's work is not counted stretch by stretch: read system_energy"</span>)</span>
-<span class="ln" data-n="596">    trace, phases = scene.trace(object_id), obj.phases</span>
-<span class="ln" data-n="597">    first = <span class="t-b">max</span>(</span>
-<span class="ln" data-n="598">        (k <span class="t-k">for</span> k, phase <span class="t-k">in</span> <span class="t-b">enumerate</span>(phases) <span class="t-k">if</span> phase.cause <span class="t-k">in</span> (<span class="t-s">"v"</span>, <span class="t-s">"collision"</span>)), default=<span class="t-n">0</span></span>
-<span class="ln" data-n="599">    )  <span class="t-c"># A4.11: a collision's velocity, like one set by hand, starts the account over</span></span>
-<span class="ln" data-n="600">    samples = [i <span class="t-k">for</span> i, k <span class="t-k">in</span> <span class="t-b">enumerate</span>(trace.phase) <span class="t-k">if</span> k &gt;= first]</span>
-<span class="ln" data-n="601">    by_force, by_weight = {}, <span class="t-k">None</span></span>
-<span class="ln" data-n="602">    start = samples[<span class="t-n">0</span>]</span>
-<span class="ln" data-n="603">    <span class="t-k">while</span> start &lt;= samples[-<span class="t-n">1</span>]:</span>
-<span class="ln" data-n="604">        k, end = trace.phase[start], start</span>
-<span class="ln" data-n="605">        <span class="t-k">while</span> end + <span class="t-n">1</span> &lt;= samples[-<span class="t-n">1</span>] <span class="t-k">and</span> trace.phase[end + <span class="t-n">1</span>] == k:</span>
-<span class="ln" data-n="606">            end += <span class="t-n">1</span></span>
-<span class="ln" data-n="607">        <span class="t-c"># the stretch drove the steps from its first sample to the next stretch's</span></span>
-<span class="ln" data-n="608">        <span class="t-c"># first, unless that one is a jump by hand at the same moment</span></span>
-<span class="ln" data-n="609">        stop = end + <span class="t-n">1</span> <span class="t-k">if</span> end + <span class="t-n">1</span> &lt;= samples[-<span class="t-n">1</span>] <span class="t-k">and</span> trace.time[end + <span class="t-n">1</span>] &gt; trace.time[end] <span class="t-k">else</span> end</span>
-<span class="ln" data-n="610">        displacement = _recorded(trace, <span class="t-s">"x"</span>, METRE, stop) - _recorded(trace, <span class="t-s">"x"</span>, METRE, start)</span>
-<span class="ln" data-n="611">        phase = phases[k]</span>
-<span class="ln" data-n="612">        <span class="t-k">for</span> name, force <span class="t-k">in</span> phase.forces.items():</span>
-<span class="ln" data-n="613">            done = energies.work(force, displacement)</span>
-<span class="ln" data-n="614">            by_force[name] = done <span class="t-k">if</span> name <span class="t-k">not</span> <span class="t-k">in</span> by_force <span class="t-k">else</span> by_force[name] + done</span>
-<span class="ln" data-n="615">        <span class="t-k">if</span> phase.planet <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span>:  <span class="t-c"># A5.27: a planet's pull does m (phi(start) - phi(end))</span></span>
-<span class="ln" data-n="616">            first, last = (_recorded(trace, <span class="t-s">"x"</span>, METRE, i) <span class="t-k">for</span> i <span class="t-k">in</span> (start, stop))</span>
-<span class="ln" data-n="617">            metric = scene.metric</span>
-<span class="ln" data-n="618">            done = (phase.planet.potential_at(first, metric=metric)</span>
-<span class="ln" data-n="619">                    - phase.planet.potential_at(last, metric=metric)) * obj.mass  <span class="t-c"># fmt: skip</span></span>
-<span class="ln" data-n="620">            pulled = dynamics.weight(</span>
-<span class="ln" data-n="621">                obj.mass, phase.planet.field_at(phase.pulled_at, metric=metric)</span>
-<span class="ln" data-n="622">            )</span>
-<span class="ln" data-n="623">            rest = phase.weight - pulled  <span class="t-c"># a uniform field beside it, constant over the stretch</span></span>
-<span class="ln" data-n="624">            done = done + energies.work(rest, displacement)</span>
-<span class="ln" data-n="625">            by_weight = done <span class="t-k">if</span> by_weight <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">else</span> by_weight + done</span>
-<span class="ln" data-n="626">        <span class="t-k">elif</span> phase.weight <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span>:</span>
-<span class="ln" data-n="627">            done = energies.work(phase.weight, displacement)</span>
-<span class="ln" data-n="628">            by_weight = done <span class="t-k">if</span> by_weight <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">else</span> by_weight + done</span>
-<span class="ln" data-n="629">        start = end + <span class="t-n">1</span></span>
-<span class="ln" data-n="630">    before = energies.kinetic(obj.mass, _recorded(trace, <span class="t-s">"v"</span>, METRE_PER_SECOND, samples[<span class="t-n">0</span>]))</span>
-<span class="ln" data-n="631">    after = energies.kinetic(obj.mass, _recorded(trace, <span class="t-s">"v"</span>, METRE_PER_SECOND, samples[-<span class="t-n">1</span>]))</span>
-<span class="ln" data-n="632">    change = after - before</span>
-<span class="ln" data-n="633">    total = <span class="t-k">None</span></span>
-<span class="ln" data-n="634">    <span class="t-k">for</span> done <span class="t-k">in</span> <span class="t-b">list</span>(by_force.values()) + ([] <span class="t-k">if</span> by_weight <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">else</span> [by_weight]):</span>
-<span class="ln" data-n="635">        total = done <span class="t-k">if</span> total <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">else</span> total + done</span>
-<span class="ln" data-n="636">    <span class="t-k">if</span> total <span class="t-k">is</span> <span class="t-k">None</span>:</span>
-<span class="ln" data-n="637">        total = <span class="t-n">0.0</span> * change.dimension</span>
-<span class="ln" data-n="638">    <span class="t-k">return</span> {</span>
-<span class="ln" data-n="639">        <span class="t-s">"since"</span>: figure(Quantity(trace.time[samples[<span class="t-n">0</span>]], SECOND, trace.time_radius[samples[<span class="t-n">0</span>]])),</span>
-<span class="ln" data-n="640">        <span class="t-s">"by_force"</span>: {name: figure(done) <span class="t-k">for</span> name, done <span class="t-k">in</span> by_force.items()},</span>
-<span class="ln" data-n="641">        <span class="t-s">"by_weight"</span>: <span class="t-k">None</span> <span class="t-k">if</span> by_weight <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">else</span> figure(by_weight),</span>
-<span class="ln" data-n="642">        <span class="t-s">"total"</span>: figure(total),</span>
-<span class="ln" data-n="643">        <span class="t-s">"kinetic_change"</span>: figure(change),</span>
-<span class="ln" data-n="644">        <span class="t-s">"agrees"</span>: quantities_agree(total, change),</span>
-<span class="ln" data-n="645">    }</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">work_done</span><span class="code-where">simulation/readings.py · lines 583–644</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/readings.py" data-first="583" data-last="644"><span class="ln" data-n="583"><span class="t-k">def</span> <span class="t-f">work_done</span>(scene, object_id):</span>
+<span class="ln" data-n="584">    <span class="t-d">"""The work each force has done on a body, and its kinetic energy's change,</span></span>
+<span class="ln" data-n="585"><span class="t-d">    since the start or since its velocity was last set by hand (A3.11): the</span></span>
+<span class="ln" data-n="586"><span class="t-d">    work-energy theorem, checked. Each named force and the weight do F . d over</span></span>
+<span class="ln" data-n="587"><span class="t-d">    every stretch in which they are constant, d the body's simulated</span></span>
+<span class="ln" data-n="588"><span class="t-d">    displacement over the steps that stretch drove; a jump by hand, at one</span></span>
+<span class="ln" data-n="589"><span class="t-d">    moment, is no displacement (A3.10)."""</span></span>
+<span class="ln" data-n="590">    obj = scene.get_object(object_id)</span>
+<span class="ln" data-n="591">    <span class="t-k">if</span> obj.mass <span class="t-k">is</span> <span class="t-k">None</span>:</span>
+<span class="ln" data-n="592">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"{obj.name} has no mass: no force does work on it"</span>)</span>
+<span class="ln" data-n="593">    <span class="t-k">if</span> scene.pulled(object_id):</span>
+<span class="ln" data-n="594">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">"gravitation's work is not counted stretch by stretch: read system_energy"</span>)</span>
+<span class="ln" data-n="595">    trace, phases = scene.trace(object_id), obj.phases</span>
+<span class="ln" data-n="596">    first = <span class="t-b">max</span>(</span>
+<span class="ln" data-n="597">        (k <span class="t-k">for</span> k, phase <span class="t-k">in</span> <span class="t-b">enumerate</span>(phases) <span class="t-k">if</span> phase.cause <span class="t-k">in</span> (<span class="t-s">"v"</span>, <span class="t-s">"collision"</span>)), default=<span class="t-n">0</span></span>
+<span class="ln" data-n="598">    )  <span class="t-c"># A4.11: a collision's velocity, like one set by hand, starts the account over</span></span>
+<span class="ln" data-n="599">    samples = [i <span class="t-k">for</span> i, k <span class="t-k">in</span> <span class="t-b">enumerate</span>(trace.phase) <span class="t-k">if</span> k &gt;= first]</span>
+<span class="ln" data-n="600">    by_force, by_weight = {}, <span class="t-k">None</span></span>
+<span class="ln" data-n="601">    start = samples[<span class="t-n">0</span>]</span>
+<span class="ln" data-n="602">    <span class="t-k">while</span> start &lt;= samples[-<span class="t-n">1</span>]:</span>
+<span class="ln" data-n="603">        k, end = trace.phase[start], start</span>
+<span class="ln" data-n="604">        <span class="t-k">while</span> end + <span class="t-n">1</span> &lt;= samples[-<span class="t-n">1</span>] <span class="t-k">and</span> trace.phase[end + <span class="t-n">1</span>] == k:</span>
+<span class="ln" data-n="605">            end += <span class="t-n">1</span></span>
+<span class="ln" data-n="606">        <span class="t-c"># the stretch drove the steps from its first sample to the next stretch's</span></span>
+<span class="ln" data-n="607">        <span class="t-c"># first, unless that one is a jump by hand at the same moment</span></span>
+<span class="ln" data-n="608">        stop = end + <span class="t-n">1</span> <span class="t-k">if</span> end + <span class="t-n">1</span> &lt;= samples[-<span class="t-n">1</span>] <span class="t-k">and</span> trace.time[end + <span class="t-n">1</span>] &gt; trace.time[end] <span class="t-k">else</span> end</span>
+<span class="ln" data-n="609">        displacement = _recorded(trace, <span class="t-s">"x"</span>, METRE, stop) - _recorded(trace, <span class="t-s">"x"</span>, METRE, start)</span>
+<span class="ln" data-n="610">        phase = phases[k]</span>
+<span class="ln" data-n="611">        <span class="t-k">for</span> name, force <span class="t-k">in</span> phase.forces.items():</span>
+<span class="ln" data-n="612">            done = energies.work(force, displacement)</span>
+<span class="ln" data-n="613">            by_force[name] = done <span class="t-k">if</span> name <span class="t-k">not</span> <span class="t-k">in</span> by_force <span class="t-k">else</span> by_force[name] + done</span>
+<span class="ln" data-n="614">        <span class="t-k">if</span> phase.planet <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span>:  <span class="t-c"># A5.27: a planet's pull does m (phi(start) - phi(end))</span></span>
+<span class="ln" data-n="615">            first, last = (_recorded(trace, <span class="t-s">"x"</span>, METRE, i) <span class="t-k">for</span> i <span class="t-k">in</span> (start, stop))</span>
+<span class="ln" data-n="616">            metric = scene.metric</span>
+<span class="ln" data-n="617">            done = (phase.planet.potential_at(first, metric=metric)</span>
+<span class="ln" data-n="618">                    - phase.planet.potential_at(last, metric=metric)) * obj.mass  <span class="t-c"># fmt: skip</span></span>
+<span class="ln" data-n="619">            pulled = dynamics.weight(</span>
+<span class="ln" data-n="620">                obj.mass, phase.planet.field_at(phase.pulled_at, metric=metric)</span>
+<span class="ln" data-n="621">            )</span>
+<span class="ln" data-n="622">            rest = phase.weight - pulled  <span class="t-c"># a uniform field beside it, constant over the stretch</span></span>
+<span class="ln" data-n="623">            done = done + energies.work(rest, displacement)</span>
+<span class="ln" data-n="624">            by_weight = done <span class="t-k">if</span> by_weight <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">else</span> by_weight + done</span>
+<span class="ln" data-n="625">        <span class="t-k">elif</span> phase.weight <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span>:</span>
+<span class="ln" data-n="626">            done = energies.work(phase.weight, displacement)</span>
+<span class="ln" data-n="627">            by_weight = done <span class="t-k">if</span> by_weight <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">else</span> by_weight + done</span>
+<span class="ln" data-n="628">        start = end + <span class="t-n">1</span></span>
+<span class="ln" data-n="629">    before = energies.kinetic(obj.mass, _recorded(trace, <span class="t-s">"v"</span>, METRE_PER_SECOND, samples[<span class="t-n">0</span>]))</span>
+<span class="ln" data-n="630">    after = energies.kinetic(obj.mass, _recorded(trace, <span class="t-s">"v"</span>, METRE_PER_SECOND, samples[-<span class="t-n">1</span>]))</span>
+<span class="ln" data-n="631">    change = after - before</span>
+<span class="ln" data-n="632">    total = <span class="t-k">None</span></span>
+<span class="ln" data-n="633">    <span class="t-k">for</span> done <span class="t-k">in</span> <span class="t-b">list</span>(by_force.values()) + ([] <span class="t-k">if</span> by_weight <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">else</span> [by_weight]):</span>
+<span class="ln" data-n="634">        total = done <span class="t-k">if</span> total <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">else</span> total + done</span>
+<span class="ln" data-n="635">    <span class="t-k">if</span> total <span class="t-k">is</span> <span class="t-k">None</span>:</span>
+<span class="ln" data-n="636">        total = <span class="t-n">0.0</span> * change.dimension</span>
+<span class="ln" data-n="637">    <span class="t-k">return</span> {</span>
+<span class="ln" data-n="638">        <span class="t-s">"since"</span>: figure(Quantity(trace.time[samples[<span class="t-n">0</span>]], SECOND, trace.time_radius[samples[<span class="t-n">0</span>]])),</span>
+<span class="ln" data-n="639">        <span class="t-s">"by_force"</span>: {name: figure(done) <span class="t-k">for</span> name, done <span class="t-k">in</span> by_force.items()},</span>
+<span class="ln" data-n="640">        <span class="t-s">"by_weight"</span>: <span class="t-k">None</span> <span class="t-k">if</span> by_weight <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">else</span> figure(by_weight),</span>
+<span class="ln" data-n="641">        <span class="t-s">"total"</span>: figure(total),</span>
+<span class="ln" data-n="642">        <span class="t-s">"kinetic_change"</span>: figure(change),</span>
+<span class="ln" data-n="643">        <span class="t-s">"agrees"</span>: quantities_agree(total, change),</span>
+<span class="ln" data-n="644">    }</span></code></pre></div></figure>
   <p>The preset <code>ROCKET_WORK</code> is a 2 kg rocket under a 50 N thrust for 2 s, in Earth's field, which then coasts up and falls back to its launch height. Two stretches, two forces:</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from simulation import readings</span>
 <span class="in">&gt;&gt;&gt; from simulation.presets import find_preset, load</span>

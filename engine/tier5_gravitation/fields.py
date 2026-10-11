@@ -33,6 +33,8 @@ computed where the bodies are (A5.13, A5.19), and the simulation checks the
 laws against the run.
 """
 
+import copy
+
 from engine.tier0_kinematics_scalar.quantity import (
     METRE,
     SECOND,
@@ -116,8 +118,7 @@ class Field:
 
     def _with(self, name, value):
         """A copy of this field whose attribute `name` is `value`."""
-        twin = object.__new__(type(self))
-        twin.__dict__.update(self.__dict__)
+        twin = copy.copy(self)
         setattr(twin, name, value)
         return twin
 

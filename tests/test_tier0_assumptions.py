@@ -1,14 +1,20 @@
-"""Tier 0: every assumption is stated, enforced in code, and checked.
+"""Tier 0 - every assumption is stated, enforced in code, and checked.
 
-Physics rests on assumptions usually left unsaid: one clock for everything, nothing
-pushing in from outside, no length added to a time. Tier 0's registry writes each one
-down with the code that enforces it and the test that checks it, and these tests hold
-it to that. They also check what no other test covers. A particle:
+Physics rests on assumptions usually left unsaid: that time is one clock for
+everything, that nothing outside the system pushes in, that a length is never
+added to a time, that the computer rounds the way the error bounds assume.
+Tier 0 writes each one down in engine/tier0_kinematics_scalar/assumptions.py,
+names the code that enforces it and the test that checks it, and the enforcing
+code cites the assumption back by its id. These tests hold the registry to
+that: an entry that names missing code, a missing test, or code that does not
+cite it fails the build.
 
-- keeps no clock of its own (A0.1);
-- steps from its own state alone (A0.3), to the same bits on every run (A0.4);
-- is a point with a position, a velocity and an acceleration, and nothing more (A0.13, A0.14);
-- is never moved by the calculator (A0.18).
+They also check the assumptions that have no other test: a particle keeps no
+clock of its own (A0.1); its next state comes from its own state and the time
+step alone (A0.3); the same run gives the same numbers, bit for bit (A0.4); a
+particle is a point with a position, a velocity and an acceleration and nothing
+else, so two bodies dropped together fall together whatever they are (A0.13,
+A0.14); and the calculator never moves a particle (A0.18).
 """
 
 import ast
@@ -140,8 +146,9 @@ def test_the_calculator_never_moves_a_particle():
 
 
 def test_an_acceleration_changed_between_steps_holds_the_exact_motion():
-    # A0.15: a rocket burns at +20 m/s^2 for 1 s, then coasts at -9.8 m/s^2. At every
-    # step the exact piecewise motion lies inside the particle's ranges.
+    # A0.15: a rocket burns at +20 m/s^2 for 1 s, then coasts at -9.8 m/s^2. At
+    # every step the exact piecewise motion, in rationals, lies inside the
+    # particle's ranges: Euler's bound holds step by step whatever a was then.
     rocket = Particle1D(
         x=0.0 * METRE, v=0.0 * METRE_PER_SECOND, a=decimal("20", METRE_PER_SECOND_SQUARED)
     )

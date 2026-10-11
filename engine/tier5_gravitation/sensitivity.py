@@ -1,19 +1,30 @@
-"""How far a World's run can be from the run its true inputs make (A5.23 to A5.25).
+"""How far a World's run can be from the run its true inputs make (A5.23, A5.24,
+A5.25).
 
-Each seeded input is its middle plus e_i times its radius, |e_i| <= 1. The distance
-from the nominal run to the true inputs' run, stepped in exact arithmetic, is held
-in four parts: the first order, a column u_i for each input (A5.23); the second
-order, a column w_ij for each pair, by nested dual numbers (A5.24); the third-order
-remainder, bounded over every place the true run can be in (A5.24); and the
-rounding, carried with the remainder in a box that turns with the motion
-(enclosure.py, A5.25).
+A World makes one run, the nominal run, from the middle of every range. The true
+inputs (the start's places and velocities, the step, G, each mass, each field's
+parameters) lie somewhere in their ranges, and the same integrator stepping from
+them in exact arithmetic makes another run. Write each seeded input as its middle
+plus e_i times its radius, |e_i| <= 1. The distance between the two runs is then
+bounded step by step, in four parts:
+
+- the first order (A5.23): a column u_i for each input, the run's change for e_i = 1;
+- the second order (A5.24): a column w_ij for each pair, from the curvature of the
+  pull along the two inputs' directions, by nested dual numbers;
+- the remainder (A5.24): third order, bounded by the curvature's spread over every
+  place the true run can be in;
+- the rounding (A5.25): the nominal step's and this arithmetic's, carried with the
+  remainder in a box that turns with the motion (enclosure.py).
 
 Derivation: docs/tier_notes/tier5.md, "The World's error, derived".
 """
 
+import math
+import operator
+
 from engine.tier0_kinematics_scalar.quantity import Quantity
 from engine.tier5_gravitation.enclosure import UP, Enclosure, gamma, scales_for, sizes
-from engine.tier5_gravitation.slopes import curvature, hessian, slopes
+from engine.tier5_gravitation.slopes import curvature, slopes
 
 SEED_SHARE = 2.0**-40  # A5.23: a range wider than this share of its size is seeded
 END_BOX = 1.0625  # the end's slopes hold over a box a sixteenth wider, for the next step's start
@@ -36,7 +47,7 @@ def significant(number):
 
 
 def _dot(a, b):
-    return sum(x * y for x, y in zip(a, b))
+    return sum(map(operator.mul, a, b))
 
 
 def _mv(matrix, vector):
@@ -169,7 +180,6 @@ class _Step:
         self.middles = {id(p): Quantity(p.value, p.dimension) for p in self.parameters}
         self.step_input = next((made for made in self.inputs if made.kind == "step"), None)
         self.r_h = nominal.dt.radius  # the step's range, seeded or not (A5.24)
-        self.used = []  # the pulls this step's kicks took
         self.axes = nominal.places[0][0].axes
 
     def _places(self):
@@ -190,10 +200,9 @@ class _Step:
 
     # --- the pull's derivatives at a kick --------------------------------------------------
 
-    def _pull(self, where, directions, box, rho):
+    def _pull(self, where, directions, box):
         """The pull's derivatives at the kick's places (A5.23, A5.24), the last end's
-        where they hold here: the same law, places and inputs, and a box inside theirs.
-        rho: how far the exact nominal places can be from the stored ones."""
+        where they hold here: the same law, places and inputs, and a box inside theirs."""
         places = self.nominal.places[where]
         key = (self.law, _flat(places)[0], [k for k, _ in self.carried.inputs],
                [id(p) for p in (*self.law.parameters(), *self.masses)])  # fmt: skip
@@ -202,7 +211,8 @@ class _Step:
             if all(b <= k for b, k in zip(box, kept[1])):
                 return kept[2]
         wide = [END_BOX * b for b in box] if where == 1 else box
-        found = _Pull(self, places, directions, wide, rho)
+        found = _Pull(self, places, directions, wide)
+        self.carried.estimated += found.estimated  # A5.24: counted as an estimate
         if where == 1:
             self.carried.kept = (key, wide, found)
         return found
@@ -214,17 +224,16 @@ class _Step:
         (A5.23 to A5.25): every column moved by c h A and its push, the sizes and the
         remainder carried by |c h A|, and the kick's own remainder added."""
         nd, ch = self.carried.nd, c * self.nominal.h
-        if where == 0:  # the stored places at the step's start are the nominal run's own
+        if where == 0:
             xs, (F, Q, R) = self.start, self.start_reach
-            rho = [0.0] * nd
         else:
             xs = self._places() + [self.size[:nd], self.q[:nd]]
             F, Q, R = (part[:nd] for part in self._reach())
-            rho = self.nominal.rounding[:nd]  # A5.25: the exact nominal places, within rho
-        reach = [(f + q + r) * UP for f, q, r in zip(F, Q, R)]
-        box = [(d + e) * UP for d, e in zip(reach, rho)]  # A5.24: every place the true run takes
-        pull = self._pull(where, xs[0], box, rho)
-        self.used.append(pull)
+            # A5.25: the exact places are within the rounding of the stored ones, and the
+            # slopes there differ from the slopes used: the rounding counts twice
+            R = [(r + 2.0 * e) * UP for r, e in zip(R, self.nominal.rounding[:nd])]
+        box = [(f + q + r) * UP for f, q, r in zip(F, Q, R)]
+        pull = self._pull(where, xs[0], box)
         a, a_radius = _flat(self.nominal.accelerations[where])
         hA = [[ch * x for x in row] for row in pull.A]
         pushes = self._kick_pushes(pull, c, ch, a)
@@ -232,7 +241,7 @@ class _Step:
             for u, x, push in zip(group, places, moved):
                 u[nd:] = [w + _dot(row, x) + p for w, row, p in zip(u[nd:], hA, push)]
         QR = [(q + r) * UP for q, r in zip(Q, R)]
-        new = self._kick_remainder(pull, F, QR, c, ch, a_radius, reach)
+        new = self._kick_remainder(pull, F, QR, c, ch, a_radius)
         sized = self._pushed_size(pull, c, ch, a, xs[0])
         moved = _mv(pull.absA, xs[3])
         self.size[nd:] = [
@@ -263,21 +272,17 @@ class _Step:
             second.append(push)
         return first, second, [zero] * len(self.image)
 
-    def _kick_remainder(self, pull, F, QR, c, ch, a_radius, reach):
+    def _kick_remainder(self, pull, F, QR, c, ch, a_radius):
         """What the kick's columns leave out, on each velocity (A5.24):
             |c h| (E + X + P) + |c| r_h (|A| QR + Qa + E + X + P + the step's own)
-        E: the curvatures' spread over the box; X: the slopes' spread over `reach`, how
-        far the true places can be, times QR, the second order and the rest; P: the
-        point slopes' range times F; Qa: the curvatures' size. The step's own: a's
-        range where it is seeded, else sum |Da|."""
+        E: the curvatures' spread; X: the slopes' spread over the box times QR, the
+        second order and the rest; P: the point slopes' rounding times F; Qa: the
+        curvatures' size. The step's own: a's range where it is seeded, else sum |Da|."""
         weights = [_weight(i, j) for i, j in self.pairs]
         E = _add([0.0] * len(F), *([w * r for r in k[1]] for w, k in zip(weights, pull.curved)))
+        X = _mv(pull.spread, QR)
         P = _add(_mv(pull.dA, F), *([b * made.radius for b in db]
                                     for made, db in zip(self.inputs, pull.dB)))  # fmt: skip
-        X = _mv(pull.spread(reach), QR)
-        others = [e + p + self.gamma * s for e, p, s in zip(E, P, self.size[len(F) :])]
-        if any(x > o for x, o in zip(X, others)):  # A5.24: X leads, so take it by the Hessian too
-            X = [min(a, b) for a, b in zip(X, _mv(pull.spread(reach, tight=True), QR))]
         base = _add(E, X, P)
         new = [abs(ch) * x for x in base]
         if self.r_h:
@@ -346,7 +351,6 @@ class _Step:
         deviations: the remainder, the nominal step's rounding, and the arithmetic's
         own, gamma s (A5.24, A5.25)."""
         carried = self.carried
-        carried.estimated += any(pull.estimated for pull in self.used)  # A5.24: an estimate
         for (key, _), column in zip(carried.inputs, self.first):
             carried.first[key] = column
         for key, column in zip(list(carried.second), self.second):
@@ -361,24 +365,22 @@ class _Step:
 
 
 class _Pull:
-    """The pull's derivatives at a kick's places (A5.23, A5.24). A, dA: its slopes over
-    the places' rounding rho, the parameters at their middles, so that A +- dA holds the
-    slopes at the exact nominal places; B, dB: each input's parameter slope (zeros for
-    an input that is no parameter); loose: how far a slope anywhere in the box, every
-    parameter in its range, can be from A; curved: for each pair, its curvature
-    (middles, radii) over the box; Da: each input's first-order change of the pull."""
+    """The pull's derivatives at a kick's places (A5.23, A5.24). A, dA: its slopes at
+    the nominal places, the parameters at their middles, the radii only rounding; B,
+    dB: each input's parameter slope (zeros for an input that is no parameter);
+    spread: how far a slope anywhere in the box can be from A; curved: for each
+    pair, its curvature (middles, radii) over the box; Da: each input's first-order
+    change of the pull."""
 
-    def __init__(self, stepping, places, directions, box, rho):
+    def __init__(self, stepping, places, directions, box):
         law, masses, nd = stepping.law, stepping.masses, stepping.carried.nd
-        point = slopes(law, masses, places, rho, stepping.parameters, stepping.middles)
+        point = slopes(law, masses, places, [0.0] * nd, stepping.parameters, stepping.middles)
         wide = slopes(law, masses, places, box)
         self.A, self.dA, self.absA = point.A, point.dA, point.absA
-        self.loose = [
-            [(abs(w - a) + r) * UP for w, a, r in zip(*rows)]
-            for rows in zip(wide.A, point.A, wide.dA)
+        self.spread = [
+            [abs(w - a) + r + d for w, a, r, d in zip(*rows)]
+            for rows in zip(wide.A, point.A, wide.dA, point.dA)
         ]
-        self.tight = None  # (H, offset), worked out when a kick asks for it
-        self.where = (law, masses, places, box, rho)  # for the Hessian, if it is asked
         found = iter(zip(point.B, point.dB))
         made = [next(found) if i.kind == "parameter" else ([0.0] * nd,) * 2
                 for i in stepping.inputs]  # fmt: skip
@@ -398,35 +400,6 @@ class _Pull:
             self.curved.append((middles, radii))
             guesses.append(guess)
         self.estimated = any(guesses)
-
-    def spread(self, reach, tight=False):
-        """How far the slopes can be from A, entry by entry, at every place within
-        `reach` of the exact nominal places, axis by axis, and every parameter in its
-        range (A5.24). Loose: the slopes worked over the whole box. Tight: by the mean
-        value theorem, with H the Hessian's size over the box and `offset` how far the
-        slopes at the exact nominal places, every parameter in its range, can be from A,
-            |A(xi) - A|[r][c] <= sum_k H[k][c][r] reach_k + offset[r][c]"""
-        if not tight:
-            return self.loose
-        H, offset = self._tight()
-        n = len(reach)
-        return [
-            [(_dot([H[k][c][r] for k in range(n)], reach) + offset[r][c]) * UP for c in range(n)]
-            for r in range(n)
-        ]
-
-    def _tight(self):
-        """(H, offset), worked out once (A5.24)."""
-        if self.tight is None:
-            law, masses, places, box, rho = self.where
-            full = slopes(law, masses, places, rho)
-            H, guess = hessian(law, masses, places, box)
-            offset = [
-                [abs(f - a) + r for f, a, r in zip(*rows)] for rows in zip(full.A, self.A, full.dA)
-            ]
-            self.tight = (H, offset)
-            self.estimated = self.estimated or guess or full.estimated
-        return self.tight
 
 
 def _by_body(reach, axes):

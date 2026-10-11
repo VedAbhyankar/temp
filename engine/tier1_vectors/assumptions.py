@@ -1,7 +1,7 @@
-"""Tier 1's engine assumptions, the ones vectors bring, in Tier 0's registry form.
-
-Tier 0's assumptions still hold. A1.1 to A1.3 are the spec's Foundational Assumptions
-Registry, and A1.4 onward are Tier 1's own.
+"""Every assumption Tier 1's engine adds, stated, with where it is enforced and
+checked, in Tier 0's form (engine/tier0_kinematics_scalar/assumptions.py). Tier
+0's assumptions still hold; these are the ones vectors bring. A1.1-A1.3 are the
+spec's Foundational Assumptions Registry; T1.n are Tier 1's own.
 """
 
 from engine.tier0_kinematics_scalar.assumptions import Assumption
