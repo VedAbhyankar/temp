@@ -129,7 +129,66 @@ def _leonardo_evidence(scene):
     return rows
 
 
+ATWOOD_R = decimal("0.05", METRE)  # the wheel's radius: an illustrative 5 cm (not Atwood's)
+ATWOOD_RIM = decimal("0.02", METRE)  # each weight a disc of 2 cm radius, clear of the wheel
+ATWOOD_HEAVY = decimal("0.51", KILOGRAM)  # the rider's 10 g on one side
+ATWOOD_LIGHT = decimal("0.50", KILOGRAM)
+BRASS = decimal("8500", KILOGRAM / METRE**3)  # brass's density, a handbook value
+ATWOOD_WHEEL = BRASS * decimal("3.14159265", DIMENSIONLESS) * ATWOOD_R * ATWOOD_R * decimal("0.01", METRE)
+
+
+def atwoods_machine(scene):
+    """Atwood's machine, illustrative figures, a massive wheel (A8.27): a 0.51 kg weight and a
+    0.50 kg weight on a string over a 5 cm brass wheel of 1 cm thickness, its mass 0.0668 kg, its
+    moment of inertia M R^2 / 2 (a disc). Their legs hang straight below the tangent points at
+    x = -R and +R, so the weights fall without swinging. Each weight is a rigid disc whose
+    centre sits on the string's leg."""
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.001", SECOND))
+    scene.set_planet("earth")
+    height = decimal("-1.0", METRE)
+    heavy = scene.add_rigid_body(
+        "Heavy weight",
+        x=Vector2(-ATWOOD_R, height),
+        v=STILL,
+        mass=ATWOOD_HEAVY,
+        shape=shapes.Disc(ATWOOD_RIM),
+    )
+    light = scene.add_rigid_body(
+        "Light weight",
+        x=Vector2(ATWOOD_R, height),
+        v=STILL,
+        mass=ATWOOD_LIGHT,
+        shape=shapes.Disc(ATWOOD_RIM),
+    )
+    scene.add_pulley(
+        "String",
+        heavy.id,
+        Vector2(-ATWOOD_R, height),
+        light.id,
+        Vector2(ATWOOD_R, height),
+        Vector2(0.0 * METRE, 0.0 * METRE),
+        ATWOOD_R,
+        wheel_mass=ATWOOD_WHEEL,
+    )
+    scene.set_position_correction("projection")
+    scene.stop_at_time(decimal("2", SECOND))
+
+
 TIER8_HISTORY_PRESETS = [
+    Preset(
+        "ATWOODS_MACHINE",
+        "Atwood's machine, illustrative figures",
+        "Atwood, 1784: a 0.51 kg weight and a 0.50 kg weight on a string over a 5 cm brass wheel "
+        "(0.0668 kg). Illustrative figures, not Atwood's, which are not yet traced: the run's "
+        "acceleration 0.0731 m/s² against a = g (m_1 - m_2) / (m_1 + m_2 + I/R²).",
+        atwoods_machine,
+        focus="Heavy weight",
+        view="plane",
+        tier=8,
+        evidence=None,
+        shows=("forces",),
+    ),
     Preset(
         "EULERS_SLOWLY_TILTED_PLANE",
         "Euler's slowly tilted plane",

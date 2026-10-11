@@ -171,7 +171,7 @@ class RopeJoint(DistanceJoint):
 
 
 class PulleyJoint(Constraint):
-    """A string over a fixed wheel, its ends on two bodies, held taut (A8.24).
+    """A string over a fixed wheel, its ends on two bodies, held taut (A8.26).
 
     The wheel's centre is `axle`, its radius `radius`; the string leaves it at the tangent
     points t_1 = axle - R x and t_2 = axle + R x, so that bodies hang straight below them. The
@@ -212,8 +212,8 @@ class PulleyJoint(Constraint):
         return p_1 - self.tangent_1, p_2 - self.tangent_2
 
     def prepare(self, bodies, state, start, settings, dt):
-        """Its one row, with a direction for each body, and its ranges (A8.24); a massive
-        wheel's two rows instead (A8.25)."""
+        """Its one row, with a direction for each body, and its ranges (A8.26); a massive
+        wheel's two rows instead (A8.27)."""
         if self.wheel is not None:
             return self._prepare_wheel(bodies, state, settings, dt)
         leg_1, leg_2 = self._legs(bodies)
@@ -242,7 +242,7 @@ class PulleyJoint(Constraint):
         return self.units
 
     def _prepare_wheel(self, bodies, state, settings, dt):
-        """A massive wheel's two rows, one per leg, solved as a block (A8.25).
+        """A massive wheel's two rows, one per leg, solved as a block (A8.27).
 
         With ω counterclockwise and each free leg's n_i, no slip gives n_1 . v_1 - R ω = 0 (the
         left leg runs down with the rim at its tangent) and n_2 . v_2 + R ω = 0 (the right leg
@@ -285,7 +285,7 @@ class PulleyJoint(Constraint):
 
     def _wheel_k(self, bodies, row):
         """K for a row with the wheel: each body's translation enters by |dir|^2 / m, the wheel's
-        by none (its centre is pinned), each body's turn by rn^2 / I (A8.25)."""
+        by none (its centre is pinned), each body's turn by rn^2 / I (A8.27)."""
         total = None
         for k, rn in ((row.a, row.rn_a), (row.b, row.rn_b)):
             if k is None:
@@ -298,7 +298,7 @@ class PulleyJoint(Constraint):
         return total
 
     def _wide_wheel(self, bodies, index):
-        """One row of the wheel's pair over every geometry the ranges allow (A8.8, A8.25)."""
+        """One row of the wheel's pair over every geometry the ranges allow (A8.8, A8.27)."""
         leg_1, leg_2 = self._legs(bodies, ranged=True)
         r_1, r_2 = self.first.offset(bodies, True), self.second.offset(bodies, True)
         minus_r = (-1.0) * self.radius

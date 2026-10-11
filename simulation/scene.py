@@ -1241,10 +1241,10 @@ class Scene(
 
     def add_pulley(self, name, first_id, anchor_first, second_id, anchor_second, axle, radius,
                    length=None, wheel_mass=None):  # fmt: skip
-        """A8.24: a string `name` over a fixed wheel, its centre `axle` and radius `radius`
+        """A8.26: a string `name` over a fixed wheel, its centre `axle` and radius `radius`
         (places and a length now), its ends at the anchors of the first and second bodies. The
         string leaves the wheel at the tangent points axle -/+ radius x, and is held taut at
-        its legs' length now if `length` is None. The wheel is ideal (no inertia; A8.24)."""
+        its legs' length now if `length` is None. The wheel is ideal (no inertia; A8.26)."""
         if second_id is None:
             raise ValueError("a pulley's string runs between two bodies, not to a fixed place")
         self._checked(axle, METRE, "a pulley's axle")
@@ -1256,7 +1256,7 @@ class Scene(
             tangent_2 = Vector(axle[0] + radius, axle[1])
             length = (anchor_first - tangent_1).magnitude() + (anchor_second - tangent_2).magnitude()
         wheel_id = None
-        if wheel_mass is not None:  # A8.25: a disc of the radius, pinned at the axle
+        if wheel_mass is not None:  # A8.27: a disc of the radius, pinned at the axle
             from engine.tier6_rotation import shapes
 
             wheel = self.add_rigid_body(

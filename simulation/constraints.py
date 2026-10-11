@@ -51,8 +51,8 @@ class JointRecord:
                  axle=None, radius=None, wheel_id=None):
         self.name, self.kind, self.first_id, self.local_first = name, kind, first_id, local_first
         self.second_id, self.local_second, self.length = second_id, local_second, length
-        self.axle, self.radius = axle, radius  # A8.24: a pulley's wheel, its centre and radius
-        self.wheel_id = wheel_id  # A8.25: a massive wheel's body, None for an ideal one
+        self.axle, self.radius = axle, radius  # A8.26: a pulley's wheel, its centre and radius
+        self.wheel_id = wheel_id  # A8.27: a massive wheel's body, None for an ideal one
 
     def ids(self):
         return tuple(i for i in (self.first_id, self.second_id, self.wheel_id) if i is not None)
