@@ -8,7 +8,7 @@ In a plane, r × v = (0, 0, r_x v_y − r_y v_x), a vector along z. Its single c
 
 ### In the scene
 
-A two-axis scene, a Ball thrown from (4, 3) m at (−2, 6) m/s, under gravity at 9.8 m/s² (a constant acceleration, A1.5). The scene stops when the ball lands, on the ground y = 0.
+A two-axis scene, a Ball thrown from (4, 3) m at (−2, 6) m/s, with a constant acceleration of 9.8 m/s² downward (A1.5), the rounded pull near the ground that Tier 1 prescribes; the planet's own pull enters at Tier 5. The scene stops when the ball lands, on the ground y = 0.
 
 ### Look
 

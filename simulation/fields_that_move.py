@@ -528,6 +528,7 @@ class MovingFieldsMixin:
         absorbing edge is `layer` cells deep with damping up to `loss` a half-step, its
         magnetic loss matched to its electric one unless `matched_layer` is False, the
         unmatched layer that reflects (A11.41; readings.layer_reflection measures it)."""
+        self._hand_refuses("a field grid, its curls")  # A1.27
         require(cell, METRE, "a grid's cell")
         corner = None if origin is None else tuple(_metres(x) for x in origin)
         grid = self.moving_fields.add_grid(
@@ -555,6 +556,7 @@ class MovingFieldsMixin:
                          angular_frequency=None, phase=0.0, width=None, delay=None):  # fmt: skip
         """A current on grid `grid`: kind "oscillating", "pulse" or "switched", along
         `component`, of `amplitude` (A/m on a line, A on a plane, A m in space)."""
+        self._hand_refuses("a field source, its curls")  # A1.27
         source = Source(
             name, grid, kind, tuple(_metres(x) for x in at), component, amplitude.value,
             angular_frequency=0.0 if angular_frequency is None else angular_frequency.value,
@@ -566,6 +568,7 @@ class MovingFieldsMixin:
 
     def add_probe(self, name, grid, at):
         """A probe on grid `grid` at `at`, recording E and c B after each grid step."""
+        self._hand_refuses("a probe, its c B")  # A1.27
         self.moving_fields.add_probe(Probe(name, grid, tuple(_metres(x) for x in at)))
 
     def step_half(self, grid, law):
@@ -575,6 +578,7 @@ class MovingFieldsMixin:
     def add_driven_charge(self, name, charge, path):
         """A point charge (C) whose motion is given by `path` (A11.53): its driver supplies
         whatever its field's push would change."""
+        self._hand_refuses("a driven charge, its field")  # A1.27
         self.moving_fields.add_charge(name, require(charge, COULOMB, "a charge").value, path)
 
     def set_field_formulation(self, kind):

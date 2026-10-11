@@ -876,6 +876,7 @@ class Scene(
         if self._axes != 2:
             raise ValueError("a rigid body turns in a plane: its scene has two axes (A6.9)")
         self._norm_refuses("a rigid body, its contacts' energies")  # A1.26
+        self._hand_refuses("a rigid body, its torques and contacts")  # A1.27
         if self._relativity.on:  # A13.14: no rigid body in a relativistic scene
             raise relativity.RelativityError(
                 "a rigid body moves its far side in the step its near side is pushed: a signal "
@@ -992,6 +993,7 @@ class Scene(
         if self._axes != 2:  # A7.12
             raise ValueError("a static body lies in a plane: its scene has two axes (A7.12)")
         self._norm_refuses("a static body, its contacts' energies")  # A1.26
+        self._hand_refuses("a static body, its contacts")  # A1.27
         particle = StaticBody(x, shape, orientation)
         object_id = f"obj{self._next_id}"
         self._next_id += 1
@@ -1508,6 +1510,15 @@ class Scene(
 
     # --- the handedness of frames (A1.27) ---------------------------------------------------
 
+    def _hand_refuses(self, what):
+        """A1.27: a part whose forces or fields take the engine's right-handed cross product is
+        refused while the universe bends the frames to left-handed."""
+        if self._universe.is_bent("A1.27"):  # A1.27: the engine's products stay right-handed
+            raise ValueError(
+                f"{what} takes the engine's right-handed cross product, which a left-handed "
+                f"world does not reach, and is refused{self._universe.named('A1.27')}"
+            )
+
     @property
     def handedness(self):
         """The sign of the scene's frames: +1 right-handed (our universe), -1 left-handed where
@@ -1685,7 +1696,7 @@ class Scene(
         if self._axes == 2:
             spin = None
             for obj, x, v in zip(bodies, xs, vs):
-                part = x.cross(v * obj.mass)
+                part = self.cross(x, v * obj.mass)  # A1.27: L flips in a left-handed world
                 if obj.shape is not None:
                     part = part + obj.particle.inertia * obj.particle.omega
                 spin = part if spin is None else spin + part
@@ -2078,6 +2089,7 @@ class Scene(
         A charged body is stepped by Boris (A11.12)."""
         if charge is not None:
             self._norm_refuses("a charge, its speed over c")  # A1.26
+            self._hand_refuses("a charge, its Lorentz force")  # A1.27
         self._charges.set_charge(self, object_id, charge)
         self._fields_changed()
         logger.info("set_charge: %s %s at t=%s", object_id, charge, self._time)
@@ -2140,6 +2152,8 @@ class Scene(
         return self._charges.between
 
     def _source(self, name, made, table):
+        if table is self._charges.magnetic:
+            self._hand_refuses(f"the magnetic source {name}, its B")  # A1.27
         self._charges.add_source(name, made, table)  # A11.15: named, at any moment
         self._fields_changed()
         logger.info("add source: %s %r at t=%s", name, made, self._time)

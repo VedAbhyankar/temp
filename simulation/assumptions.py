@@ -445,8 +445,8 @@ TIER1_ASSUMPTIONS = (
         "r × v / r², a helix's triad and the orbit's angular momentum h, change sign with it; "
         "a product of two cross products, the eccentricity vector e, and every measured length "
         "and angle do not. The engine's own products (the Lorentz force, a torque, a contact) "
-        "stay right-handed, so a scene holding charges, fields that move or rigid bodies "
-        "refuses the bend.",
+        "stay right-handed, so a scene holding charges, magnetic sources, fields that move or "
+        "rigid bodies refuses the bend, and a bent scene refuses each of them when it is added.",
         [
             "engine.tier1_vectors.handedness.product",
             "engine.tier1_vectors.handedness.handedness",
@@ -457,6 +457,7 @@ TIER1_ASSUMPTIONS = (
             "simulation.handedness.triad",
             "simulation.orbit_readings.kepler_state",
             "simulation.bends._hand_admits",
+            f"{_SCENE}._hand_refuses",
         ],
         [
             "tests/test_simulation_handedness.py::test_the_frame_is_right_handed_and_a_bend_makes_it_left"
@@ -468,6 +469,10 @@ TIER1_ASSUMPTIONS = (
             "_momentum_flips",
             "tests/test_simulation_handedness.py::test_a_bend_is_refused_where_the_engine_takes_the"
             "_right_handed_product",
+            "tests/test_simulation_handedness.py::test_a_bent_scene_refuses_the_parts_the_bend_does"
+            "_not_reach",
+            "tests/test_simulation_handedness.py::test_the_systems_angular_momentum_flips_in_a_left"
+            "_handed_plane",
         ],
     ),
 )

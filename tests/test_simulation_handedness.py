@@ -17,7 +17,7 @@ from engine.tier0_kinematics_scalar.quantity import (
 from engine.tier1_vectors import helix
 from engine.tier1_vectors.handedness import reflect
 from engine.tier1_vectors.vector import Vector2, Vector3
-from engine.tier11a_charge.units import COULOMB
+from engine.tier11a_charge.units import AMPERE_METRE_SQUARED, COULOMB
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier6_rotation import shapes
 from simulation import handedness, readings
@@ -35,6 +35,7 @@ def unit(axis):
 
 
 X, Y, Z = unit(0), unit(1), unit(2)
+MOMENT = decimal("1", AMPERE_METRE_SQUARED)  # a magnet of 1 A m²
 
 
 def wheel(hand=None, climb="0"):
@@ -161,3 +162,58 @@ def test_reading_the_grids_of_an_empty_scene_does_not_refuse_the_bend():
     readings.grid_names(scene)
     scene.bend("A1.27", "left")
     assert scene.handedness == -1
+
+
+def test_a_bent_scene_refuses_the_parts_the_bend_does_not_reach():
+    scene = Scene(axes=2)
+    scene.bend("A1.27", "left")
+    with pytest.raises(ValueError, match="A1.27"):
+        scene.add_static_body(
+            "Floor", x=Vector2(0.0 * METRE, decimal("-5", METRE)),
+            shape=shapes.Box(decimal("4", METRE), decimal("1", METRE)),
+        )  # fmt: skip
+    body = scene.add_body(
+        "Ion", x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("1", KILOGRAM),
+    )  # fmt: skip
+    with pytest.raises(ValueError, match="A1.27"):
+        scene.set_charge(body.id, decimal("1e-6", COULOMB))
+    with pytest.raises(ValueError, match="A1.27"):
+        scene.add_magnet("Magnet", Vector2(decimal("1", METRE), 0.0 * METRE), MOMENT)
+    assert scene.charges() == {} and not scene._charges.magnetic
+
+
+def test_a_magnet_refuses_the_bend():
+    scene = Scene(axes=2)
+    scene.add_magnet("Magnet", Vector2(decimal("1", METRE), 0.0 * METRE), MOMENT)
+    with pytest.raises(ValueError, match="Magnet"):
+        scene.bend("A1.27", "left")
+
+
+def test_the_systems_angular_momentum_flips_in_a_left_handed_plane():
+    def ball(hand=None):
+        scene = Scene(axes=2)
+        if hand is not None:
+            scene.bend("A1.27", hand)
+        scene.add_body(
+            "Ball", x=Vector2(decimal("4", METRE), decimal("3", METRE)),
+            v=Vector2(decimal("-2", METRE_PER_SECOND), decimal("6", METRE_PER_SECOND)),
+            mass=decimal("1", KILOGRAM),
+        )  # fmt: skip
+        return readings.system(scene)["angular_momentum"]["value"]
+
+    assert ball() == pytest.approx(30.0, rel=1e-12)  # 4 × 6 − 3 × (−2), in kg m²/s
+    assert ball("left") == pytest.approx(-30.0, rel=1e-12)
+
+
+def test_a_wheel_in_a_plane_draws_its_omega_along_z():
+    from engine.tier1_vectors import curvilinear
+
+    scene = Scene(axes=2)
+    centre = Vector2(0.0 * METRE, 0.0 * METRE)
+    rate = Quantity(2.0, SECOND**-1)
+    stone = curvilinear.circle(centre, decimal("0.5", METRE), Quantity(0.0), rate)
+    scene.add_path("Stone", stone, pole=centre)
+    found = handedness.snapshot(scene, readings.figure)["vectors"][0]["vector"]
+    assert [c["value"] for c in found["components"]] == pytest.approx([0.0, 0.0, 2.0])

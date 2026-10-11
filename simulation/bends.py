@@ -194,8 +194,9 @@ def _hand_rule(name):
 def _hand_admits(scene, name):
     """A left-handed world reverses the cross products the scene reads through Scene.cross. The
     parts whose forces and torques take the right-handed product of the engine itself refuse it,
-    naming what they are (A1.27): charges (the Lorentz force), fields that move, and rigid or
-    static bodies (their torques and contacts)."""
+    naming what they are (A1.27): charges (the Lorentz force), fields that move, magnetic sources
+    (B by Biot and Savart) and rigid or static bodies (their torques and contacts). The same parts
+    added after the bend are refused by Scene._hand_refuses."""
     if name == "right":
         return
     # a read of the grids makes an empty FieldSpace: only fields that hold something refuse
@@ -203,6 +204,10 @@ def _hand_admits(scene, name):
     if scene.charges() or fields:  # A1.27: the Lorentz force and fields that move
         raise ValueError("charges and fields that move take the right-handed cross product of "
                          "the engine, which a left-handed world does not reach (A1.27)")
+    if scene._charges.magnetic:  # A1.27: B, an axial vector, is the engine's right-handed product
+        raise ValueError(f"the magnetic sources {', '.join(scene._charges.magnetic)} give B by the "
+                         "right-handed cross product of the engine, which a left-handed world "
+                         "does not reach (A1.27)")
     held = [o.name for o in scene.objects() if o.shape is not None or o.static]
     if held:  # A1.27: a rigid body's torques and contacts take the engine's product
         raise ValueError(f"the rigid and static bodies {', '.join(held)} take the right-handed "
@@ -225,8 +230,8 @@ universe.register_bend(
     "velocity ω = r × v / r² of a wheel points down its axle, the triple product of the axes "
     "is -1, and a helix that climbs counterclockwise is left-handed. Every product of two cross "
     "products, a × (b × c), and every measured length and angle stays as it is. The scene reads "
-    "the bent product through Scene.cross; the forces of the engine's charges and rigid bodies "
-    "do not, so a scene holding them refuses the bend.",
+    "the bent product through Scene.cross; the forces of the engine's charges, magnets and rigid "
+    "bodies do not, so a scene holding them refuses the bend.",
     checked=_hand,
     rule=_hand_rule,
     admits=_hand_admits,

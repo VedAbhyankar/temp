@@ -37,8 +37,9 @@ def turning(scene, name):
 
         r = x - pole,   r × v (the scene's cross product),   ω = r × v / r²
 
-    ω is a vector along the axle in space, a number in a plane. {"r", "v", "cross", "omega",
-    "pole", "handedness"}; r and v are the body's from its pole and its velocity.
+    ω is a vector along the axle in space, a number in a plane; "vector" is ω in three axes, the
+    number of a plane set along z. {"r", "v", "cross", "omega", "vector", "pole", "handedness"};
+    r and v are the body's from its pole and its velocity.
     """
     entry = scene.prescribed_paths()[name]
     state = scene.path_state(name)
@@ -46,8 +47,17 @@ def turning(scene, name):
     cross = scene.cross(r, state.v)  # A1.27: the scene's cross product, its sign by the bend
     squared = r.dot(r)
     omega = cross * (Quantity(1.0) / squared)  # 1 / r², a dimension of 1 / m²: ω is in 1/s
-    return {"r": r, "v": state.v, "cross": cross, "omega": omega, "pole": entry.pole,
-            "handedness": NAMES[scene.handedness]}  # fmt: skip
+    return {"r": r, "v": state.v, "cross": cross, "omega": omega, "vector": _along_z(omega),
+            "pole": entry.pole, "handedness": NAMES[scene.handedness]}  # fmt: skip
+
+
+def _along_z(value):
+    """A cross product as a vector of three axes: in space the vector itself, in a plane its
+    single component, a scalar, set along the z axis that leaves the plane, (0, 0, value)."""
+    if isinstance(value, Quantity):
+        zero = Quantity(0.0, value.dimension)
+        return Vector3(zero, zero, value)
+    return value
 
 
 def about_origin(scene, object_id):
@@ -57,12 +67,7 @@ def about_origin(scene, object_id):
     """
     reading = scene.reading(object_id)
     cross = scene.cross(reading.x, reading.v)  # A1.27: the scene's cross product
-    if scene.axes == 2:
-        zero = Quantity(0.0, cross.dimension)
-        vector = Vector3(zero, zero, cross)
-    else:
-        vector = cross
-    return {"r": reading.x, "v": reading.v, "cross": cross, "vector": vector,
+    return {"r": reading.x, "v": reading.v, "cross": cross, "vector": _along_z(cross),
             "handedness": NAMES[scene.handedness]}  # fmt: skip
 
 
@@ -102,7 +107,7 @@ def snapshot(scene, figure):
         except ArithmeticError:  # a body at its pole has no r² to divide by: nothing to read
             continue
         vectors.append({"name": name, "symbol": "ω", "at": figure(entry.pole),
-                        "vector": figure(turned["omega"])})  # fmt: skip
+                        "vector": figure(turned["vector"])})  # fmt: skip
     for obj in scene.objects():
         read = about_origin(scene, obj.id)
         vectors.append({"name": obj.name, "symbol": "r × v", "at": figure(ORIGIN),

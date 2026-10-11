@@ -81,21 +81,25 @@ class HandednessOverlay:
         painter.setPen(QPen(view.palette().text().color(), 1.0))
         painter.drawText(QPointF(start.x() + 10.0, start.y() + 16.0),
                          f"{word}-handed: x · (y × z) = {triple:+.0f}")  # fmt: skip
-        self._cross_products(painter, reading, at, planar)
+        self._cross_products(painter, reading, at, planar, right)
 
-    def _cross_products(self, painter, reading, at, planar):
-        """Each cross product: an arrow to the one scale of the view, or a dot or cross along z."""
+    def _cross_products(self, painter, reading, at, planar, right):
+        """Each cross product: an arrow to the one scale of the view, or a dot or cross along z.
+        In a plane a left-handed frame's z points away from the reader, so a positive z component
+        is drawn as a cross there and a negative one as a dot."""
         found = reading["vectors"]
         largest = max((row["vector"]["magnitude"]["value"] for row in found), default=0.0)
         for index, row in enumerate(found):
             parts, point = _values(row["vector"]), _values(row["at"])
+            point = point + [0.0] * (3 - len(point))  # a plane's point lies at z = 0
             where = at(point)
             magnitude = row["vector"]["magnitude"]["value"]
             unit = row["vector"]["unit"]
             if planar:
                 z = parts[2]
                 if z != 0.0:  # a flat cross product lies along z: its sign is the symbol
-                    self._symbol(painter, where, toward=z > 0.0, colour=CROSS_COLOUR)
+                    toward = (z > 0.0) == right  # +z is toward the reader in a right frame
+                    self._symbol(painter, where, toward=toward, colour=CROSS_COLOUR)
                 label = f"{row['name']}: {row['symbol']} = {z:+.4g} {unit}"
                 step = 14.0 * (index + 1)  # each label below the last, where they share a point
                 self._label(painter, QPointF(where.x() + SYMBOL + 3, where.y() + step), label)

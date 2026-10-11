@@ -1195,8 +1195,10 @@ def system(scene):
         "momentum_kept": vectors_agree(momentum_now, momentum_start),
     }
     if scene.axes == 2:  # A5.13: the system's angular momentum about the origin, in a plane
-        spin_now = _angular_momentum(bodies, now_x, now_v, lambda o: o.particle.omega)
-        spin_start = _angular_momentum(bodies, start_x, start_v, lambda o: start_omega.get(o.id))
+        spin_now = _angular_momentum(scene, bodies, now_x, now_v, lambda o: o.particle.omega)
+        spin_start = _angular_momentum(
+            scene, bodies, start_x, start_v, lambda o: start_omega.get(o.id)
+        )
         found["angular_momentum"] = figure(spin_now)
         found["angular_momentum_start"] = figure(spin_start)
         found["angular_momentum_kept"] = quantities_agree(spin_now, spin_start)
@@ -1441,12 +1443,13 @@ def turning(scene, object_id):
     }
 
 
-def _angular_momentum(bodies, positions, velocities, spin_of):
+def _angular_momentum(scene, bodies, positions, velocities, spin_of):
     """The bodies' angular momentum about the origin in a plane: each one's
-    orbit, x cross m v, and a rigid body's spin, I omega, besides (A6.7)."""
+    orbit, x cross m v by the scene's cross product (A1.27), and a rigid body's spin,
+    I omega, besides (A6.7)."""
     total = None
     for obj, x, v in zip(bodies, positions, velocities):
-        part = x.cross(v * obj.mass)
+        part = scene.cross(x, v * obj.mass)  # A1.27: L flips in a left-handed world
         if obj.shape is not None:
             omega = spin_of(obj)
             if omega is not None:

@@ -123,8 +123,19 @@ def test_the_a1_27_bend_is_chosen_in_the_universe_panel_right_or_left(window):
     control.activated.emit(control.findData("left"))
     assert window.scene.frame_handedness()["handedness"] == "left"
     window.refresh()
-    assert window.handedness_overlay.reading["handedness"] == "left"  # the snapshot says so
+    assert window.handedness_overlay.reading["handedness"] == "left"  # the snapshot reads the bend
     assert panel.groups["A1.27"]["row"]["bent"]
     group["restore"].click()
     assert window.scene.frame_handedness()["handedness"] == "right"
     assert window.scene.bends() == {}
+
+
+def test_a_flat_wheels_omega_is_drawn_in_the_plane_and_the_solid_view(window):
+    window.load_preset("UNIFORM_CIRCLE")
+    window.handedness_action.setChecked(True)
+    window.refresh()
+    row = window.handedness_overlay.reading["vectors"][0]
+    assert row["vector"]["axes"] == 3  # the scalar of a plane, drawn along z
+    window.plane.grab()
+    window.solid.grab()
+    window.handedness_action.setChecked(False)
