@@ -145,6 +145,64 @@ The trigger to leave is a glancing blow on a billiard table. A cue ball strikes 
 
 The rest of these notes is reference: the scope, the mathematics, the physics worked in full, the simulation, the assumptions, the measured results, what was left out, the departures from the spec, the trigger to leave, the concepts and their code, and the literature.
 
+## Descartes's rules of impact (A4.16, the bend)
+
+Descartes's law of collision, of 1644, is the other law a collision of two bodies on a line may follow. It keeps a scalar, the quantity of motion (size times speed, with no direction, art. 40), and says nothing of direction beyond what the rules themselves give. Our universe keeps the vector momentum instead (A4.3). The bend A4.16 (`scene.bend("A4.16", "descartes")`, or the A4.16 group of the sandbox's Universe panel) gives the Scene Descartes's law on the line of centres. The engine's rules are in `engine/tier4_momentum/descartes.py`; the scene's branch is `Scene._collide`, with `_descartes_after`.
+
+#### The rules
+
+Each opening clause is quoted from Adam and Tannery, *Œuvres de Descartes*, VIII-1 (1905), pp. 68 to 70 (<https://archive.org/details/oeuvresdedescar08desc/page/n93>), checked against the 1656 Elzevier edition; the English is translated here. The standard English translation is Miller and Miller (Reidel, 1983), which is not quoted. B is the body that strikes or overtakes; C is the other. Art. 46 sets the scene of the first three rules, with a figure: B moves from the right toward the left, and C from the left toward the right, "in directum", so that they meet head on. Art. 47 keeps that setting ("cæteris positis ut prius"), and so does art. 48, whose two bodies both go on to the left afterwards ("ambo pergerent moveri versus sinistram"), which C, moving to the right, does only by turning back.
+
+- Rule 1, art. 46: "Primò, si duo illa corpora, puta B & C, essent planè æqualia, & æquè velociter moverentur..." Equal bodies at equal speeds, head on: both rebound, each with its own speed.
+- Rule 2, art. 47: "Secundò, si B esset tantillò majus quàm C, cæteris positis ut priùs..." B a little larger than C, at equal speeds, head on: C alone rebounds, and both go on at the same speed in B's direction, to the left.
+- Rule 3, art. 48: "Tertiò, si mole essent æqualia, sed B tantillò celeriùs moveretur quàm C..." Equal bodies head on, B the faster: half the excess of B's speed over C's passes from B to C, and both go on to the left. In Descartes's numbers B at 6 degrees of speed and C at 4 leave together to the left at 5 each.
+- Rule 4, art. 49: "Quartò, si corpus C planè quiesceret, essetque paulò majus quàm B..." C at rest and larger: B rebounds with its own speed, whatever it is, and C does not move.
+- Rule 5, art. 50: "Quintò, si corpus quiescens C esset minus quàm B..." C at rest and smaller: both go on together, sharing the quantity of motion, so that the common speed is B's size times its speed over the total size. B twice C's size gives C a third of its motion.
+- Rule 6, art. 51: "Sextò, si corpus C quiescens esset accuratissimè æquale corpori B..." C at rest and equal: B rebounds with three quarters of its speed, and C takes one quarter.
+- Rule 7, art. 52: "Denique, si B & C versus eandem partem moverentur..." B behind a larger C ("essetque C majus quàm B"), both moving one way, B catching it. If the excess of B's speed over C's is greater than the excess of C's size over B's, B gives C as much motion as makes both move on together at one speed (7i). If it is less, B rebounds with all its motion and C goes on (7ii). Descartes reckons the excesses as ratios: with C twice B's size, if B "non moveretur duplo celeriùs quàm C", it does not push C and rebounds; if "magis quàm duplo celeriùs", it pushes C. In his example B has 5 degrees of speed and C has 2: B gives up 2 degrees, which make 1 degree in C, and both go on at 3.
+
+#### Where the text stops, and what the scene adds
+
+Three cases lie at the edge of the text, and the code follows it in each.
+
+Rule 3 is head on (art. 46's setting); the overtaking of equal bodies falls under no rule. Rules 1 to 3 cover two bodies head on when their speeds are equal or their sizes are. Two bodies of unequal sizes meeting head on at unequal speeds have no outcome in the seven rules, and the scene refuses them, naming A4.16.
+
+At the tie of rule 7, B exactly twice as fast as a C twice its size, the general statement compares a greater and a lesser excess and says nothing of equal ones. The example sets "non duplo celeriùs" (B does not move twice as fast) against "magis quàm duplo" (B moves more than twice as fast). The tie is not more than twice, and falls on the side where B does not push C. The scene takes that reading: B rebounds with all its motion and C goes on (7ii). The preset's ninth pair, `Rule 7, the tie`, runs it.
+
+Art. 52 states rule 7 for C larger than B. For C smaller than B, or equal to it, both moving one way, the text has no rule. The scene extends rule 7 by the reasoning of rule 5, where a smaller body at rest is always carried along: B carries C, and both go on at the common speed (m_B u_B + m_C u_C)/(m_B + m_C), the quantity of motion kept. This is an extension beyond the text, and the engine names it `7i, extended`. The preset has no pair of this kind.
+
+#### The check
+
+A4.16 withdraws the vector momentum and the energy, and `Scene.laws()` names each one. Its check is on Descartes's quantity of motion, Σ m |u|, on the line of `Scene._collide`, and not on the vector momentum. The interactions check skips a Descartes collision's impulses, which are no pair (`simulation/interactions.py`).
+
+#### Huygens, Wallis and Wren against rule 4
+
+Christiaan Huygens drafted *De motu corporum ex percussione* from 1656. It was published after his death, in his *Opuscula posthuma* (Leiden, 1703), and is edited in his *Œuvres complètes*, vol. XVI (1929) (<https://archive.org/details/oeuvrescompltesd16huyg>). Its Proposition III reads "Corpus quamlibet magnum a quamlibet exiguo corpore & qualicunque celeritate impacto movetur": a body however large is moved by a body however small, striking it at any speed (pp. 38 to 39). The editors' note there calls it a refutation of Descartes's fourth rule, and quotes art. 49. Proposition VI states that the quantity of motion of two bodies, taken together, is not always the same after a collision as before, and may be increased or diminished (pp. 48 to 49). Proposition XI states that the sum of each body's size times the square of its speed is the same before and after (pp. 72 to 73).
+
+Huygens's rules reached the Royal Society in January 1669, after the Society's call for the laws of motion, and were printed in Latin in the *Philosophical Transactions* 4 (1669), pp. 925 to 928 (<https://archive.org/details/jstor-100993>). His third rule is Proposition III. His fifth: the quantity of motion of two bodies may increase or decrease by their collision, but the same quantity always remains toward the same side, once the quantity of the contrary motion is subtracted. That quantity is the vector momentum. His sixth is the sum of size times speed squared. The same paper adds that the common centre of gravity of two, three or more bodies moves on uniformly in a straight line, before and after their collision. John Wallis's rules (dated 15 November 1668) and Christopher Wren's law (17 December 1668) are in the *Philosophical Transactions* 3 (1668), pp. 864 to 868 (<https://archive.org/details/jstor-101321>). Wallis's ninth proposition has a weight P at speed C strike a weight m P at rest and free to move, and both are carried on at C/(1 + m): the body at rest moves, whatever its size. The rules in the two papers do not name Descartes; the Society's call, printed with Huygens's rules, lists him among the authors whose views on motion were to be gathered.
+
+#### The runs
+
+The preset `DESCARTES_RULES_OF_IMPACT` (`simulation/presets/universes.py`) has nine pairs on separate lines. The table gives each pair's velocities after the collision under Descartes's law and under our pair law (the same bodies, the bend undone), with the vector momentum Σ m u and the quantity of motion Σ m |u| before and after, from the runs at 0.3 s (step 0.1 ms):
+
+| Rule | Descartes after (m/s) | Newton after (m/s) | Σ m u, Descartes | Σ m u, Newton | Σ m \|u\|, Descartes | Σ m \|u\|, Newton |
+|---|---|---|---|---|---|---|
+| 1 | −2, +2 | −2, +2 | 0 → 0 | 0 → 0 | 4 → 4 | 4 → 4 |
+| 2 | +2, +2 | −0.6667, +3.3333 | +2 → +6 | +2 → +2 | 6 → 6 | 6 → 4.6667 |
+| 3 | −5, −5 | −6, +4 | −2 → −10 | −2 → −2 | 10 → 10 | 10 → 10 |
+| 4 | −3, 0 | −1, +2 | +3 → −3 | +3 → +3 | 3 → 3 | 3 → 5 |
+| 5 | +2, +2 | +1, +4 | +6 → +6 | +6 → +6 | 6 → 6 | 6 → 6 |
+| 6 | −3, +1 | 0, +4 | +4 → −2 | +4 → +4 | 4 → 4 | 4 → 4 |
+| 7i | +3, +3 | +1, +4 | +9 → +9 | +9 → +9 | 9 → 9 | 9 → 9 |
+| 7ii | −3, +2 | +1.6667, +2.6667 | +7 → +1 | +7 → +7 | 7 → 7 | 7 → 7 |
+| 7, the tie | −4, +2 | +1.3333, +3.3333 | +8 → 0 | +8 → +8 | 8 → 8 | 8 → 8 |
+
+The quantity of motion is kept in every Descartes row, to 10⁻⁹; the vector momentum in rules 1, 5 and 7i only. It changes sign in rules 4 and 6, grows fivefold in rule 3, triples in rule 2, and falls to 0 at the tie. Our law keeps the momentum in every row; it keeps the quantity of motion in seven rows, loses it in rule 2 and gains it in rule 4. Rule 4 is the row that Huygens's Proposition III and Wallis's ninth proposition contradict: the struck body does not move.
+
+#### Left out
+
+The extension of rule 7 to a C no larger than B is in the engine and not in the preset. A head-on meeting of unequal sizes at unequal speeds is refused. Collisions of shapes at Tier 7's contact points are refused with A4.16, and so are Einstein's collisions.
+
 ## Reference
 
 ### Scope
@@ -467,3 +525,5 @@ Tier 4 is closed. Each change made to it since is logged here, in a commit of it
    On a line, or where d is exact, n carries only its rounding, and the ranges after a collision are the velocities' own and the arithmetic's: the row of balls no longer multiplies its range by 13 to 17 at each collision. Where the places' ranges lie across the line, as for the balls thrown at each other under the pull, the line turns within them and the ranges stay. The Tier 7 presets do not change: their collisions are the impulse solver's. The figures quoted for these presets in this file, the walkthrough, the explainers and the book are those of the run after.
 
    Tier 7's impulse solver makes its own normal and is not changed here; what would follow there is listed in `tier7.md`, "Deliberately left out".
+
+6. The collision law bendable: Descartes's rules of impact (2026-10-11, the alternate universes, the batch B5 of `docs/plans/historical_presets.md`). `A4.16`, a choice of `newton` or `descartes`, in `simulation/bends.py`. The check on the pair's impulses (`simulation/interactions.py`) skips a Descartes collision, which checks its quantity of motion instead; `Scene._collide` takes the rules' outcome on the line of centres and checks the quantity of motion (A4.16). The engine's rules are `engine/tier4_momentum/descartes.py`. The sandbox's Universe panel lists A4.16 with a choice of newton or descartes, the Scene's own bend. Tier 4's closed form for the pair law is unchanged.

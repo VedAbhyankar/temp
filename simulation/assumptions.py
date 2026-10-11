@@ -796,6 +796,34 @@ TIER4_ASSUMPTIONS = (
         [f"{_SCENE}.set_collisions", f"{_SCENE}._collide"],
         [f"{_COLLIDE}test_a_scene_that_does_not_collide_lets_bodies_pass_through_each_other"],
     ),
+    Assumption(
+        "A4.16",
+        "The collision law: the vector momentum is kept",
+        "A collision's impulses are a pair, equal and opposite, so the vector momentum is kept "
+        "(A4.3, A4.10). A scene may bend the law (A0.43): Descartes's seven rules of impact "
+        "(Principia philosophiae, 1644, Part II, arts. 46 to 52) decide a collision along the "
+        "line of centres, with the quantity of motion, size times speed, kept and the vector "
+        "momentum not; a body's motion across that line is kept. Two bodies of unequal sizes "
+        "head on at unequal speeds have no rule, and the run refuses them. Our universe keeps "
+        "the pair.",
+        [
+            f"{_SCENE}._collide",
+            "simulation.scene._descartes_after",
+            "simulation.bends._law_admits",
+            "simulation.bends._law_withholds",
+            "simulation.interactions._collisions",
+            "simulation.interactions.check",
+            "engine.tier4_momentum.descartes.collide",
+        ],
+        [
+            "tests/test_tier4_descartes.py::test_each_rule_is_the_collision_a_scene_gives_on_a_line",
+            "tests/test_tier4_descartes.py::test_the_scene_keeps_the_quantity_of_motion_and_loses_the_vector_momentum",
+            "tests/test_tier4_descartes.py::test_an_oblique_head_on_collision_acts_along_the_line_of_centres_and_keeps_the_transverse",
+            "tests/test_tier4_descartes.py::test_the_bend_is_admitted_in_two_axes_and_refused_with_shapes",
+            "tests/test_tier4_descartes.py::test_two_bodies_meeting_at_unequal_speeds_head_on_are_refused_by_the_run",
+            "tests/test_viz_universe.py::test_descartes_rules_of_impact_are_chosen_and_undone_from_the_universe_panel",
+        ],
+    ),
 )
 
 _ORBIT = "tests/test_simulation_gravitation.py::"
@@ -1244,8 +1272,7 @@ TIER7_ASSUMPTIONS = (
         "Restitution: the scene's, and a pair's own",
         "Every pair meets with the scene's coefficient of restitution, 1 until one is chosen, or "
         "with its own; each is a plain number within 0 and 1, or within the range a bend of A7.6 "
-        "gives (A0.43), or a law of the normal impact speed (A7.23), checked by the engine (A7.6), "
-        "and chosen before a run.",
+        "gives (A0.43), checked by the engine (A7.6), and chosen before a run.",
         [
             f"{_SCENE}.set_restitution",
             f"{_SCENE}.set_pair_restitution",

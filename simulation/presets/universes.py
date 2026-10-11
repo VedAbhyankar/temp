@@ -391,6 +391,40 @@ def forward_drive(scene):
     scene.stop_at_time(decimal("10", SECOND))
 
 
+DESCARTES_PAIRS = (
+    # (name, size and speed of a, size and speed of b): a on the left, closing; a's motion first
+    ("Rule 1", (1.0, 2.0), (1.0, -2.0)),
+    ("Rule 2", (2.0, 2.0), (1.0, -2.0)),
+    ("Rule 3", (1.0, 4.0), (1.0, -6.0)),  # art. 48's own numbers: C at 4, B at 6, head on
+    ("Rule 4", (1.0, 3.0), (2.0, 0.0)),
+    ("Rule 5", (2.0, 3.0), (1.0, 0.0)),
+    ("Rule 6", (1.0, 4.0), (1.0, 0.0)),
+    ("Rule 7, i", (1.0, 5.0), (2.0, 2.0)),
+    ("Rule 7, ii", (1.0, 3.0), (2.0, 2.0)),
+    ("Rule 7, the tie", (1.0, 4.0), (2.0, 2.0)),  # exactly twice as fast: B rebounds (art. 52)
+)  # fmt: skip
+
+
+def descartes_rules_of_impact(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.0001", SECOND))
+    scene.set_collisions("elastic")
+    scene.bend("A4.16", "descartes")
+    for row, (name, (ma, ua), (mb, ub)) in enumerate(DESCARTES_PAIRS):
+        y = decimal(str(2.0 * row), METRE)  # each pair on its own line, 2 m apart
+        for label, x, mass, v, side in (
+            ("a", "-0.5", ma, ua, "left"), ("b", "0.5", mb, ub, "right"),
+        ):  # fmt: skip
+            scene.add_body(
+                f"{name}, {label} ({side})",
+                x=Vector2(decimal(x, METRE), y),
+                v=Vector2(decimal(str(v), METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
+                mass=decimal(str(mass), KILOGRAM),
+                radius=decimal("0.4", METRE),
+            )  # fmt: skip
+    scene.stop_at_time(decimal("0.3", SECOND))
+
+
 UNIVERSE_PRESETS = [
     Preset(
         "MOMENTUM_FROM_NOWHERE",
@@ -593,5 +627,18 @@ UNIVERSE_PRESETS = [
         view="plane",
         strobe=decimal("1", SECOND),
         tier=5,  # A2.2 is bent, but the pull between the two is Tier 5's
+    ),
+    Preset(
+        "DESCARTES_RULES_OF_IMPACT",
+        "Descartes's rules of impact: the quantity of motion kept, the momentum lost",
+        "In a universe that collides bodies by Descartes's seven rules (Principia philosophiae, "
+        "1644, Part II, arts. 46 to 52), eight pairs of bodies on a line meet: rule 4 has a "
+        "moving 1 kg body at 3 m/s rebound from a 2 kg body at rest, which does not move; the "
+        "scalar quantity of motion is kept in every pair and the vector momentum is not.",
+        descartes_rules_of_impact,
+        focus="Rule 4, b (right)",
+        view="plane",
+        strobe=decimal("0.05", SECOND),
+        tier=4,
     ),
 ]
