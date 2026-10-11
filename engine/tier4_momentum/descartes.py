@@ -1,0 +1,111 @@
+"""Descartes's seven rules of impact, for two bodies on a line (Principia philosophiae, 1644, Part II, arts. 46-52).
+
+Descartes's bodies are size and speed: the quantity of motion of a body is its size times its
+speed, a scalar, and its direction is kept apart from it. The scene's mass stands for his size
+(A4.13, docs/tier_notes/tier4.md). The rules are stated for two bodies on a line; here a is the
+body on the left and b the one on the right, their velocities u_a and u_b signed along the line,
+positive to the right, and the pair closing: u_a > u_b. Every rule returns the two velocities
+after the collision and the rule's name: "1" to "6", or "7i", "7ii", "7iii" (art. 52's cases).
+
+Where the seven rules say nothing, this module refuses: two bodies meeting head on at unequal
+speeds (rules 1 and 2 give equal speeds only).
+
+Derivation and the Latin: docs/tier_notes/tier4.md, "Descartes's rules of impact".
+"""
+
+import math
+
+RULE_6_REBOUND = 0.75  # rule 6: B rebounds with three quarters of its speed (art. 51)
+
+
+class NotInTheRules(ValueError):
+    """A collision the seven rules do not decide: they give no outcome for it."""
+
+
+def _same(x, y):
+    """Whether two nominal numbers are equal to rounding (the rules' 'equal')."""
+    return math.isclose(x, y, rel_tol=1e-12, abs_tol=0.0)
+
+
+def quantity_of_motion(masses, velocities):
+    """Descartes's quantity of motion, the scalar sum of size times speed (art. 40): sum m |u|."""
+    return sum(m * abs(u) for m, u in zip(masses, velocities))
+
+
+def momentum(masses, velocities):
+    """The vector momentum, sum m u, with each direction kept: what Newton keeps (A4.1)."""
+    return sum(m * u for m, u in zip(masses, velocities))
+
+
+def case(ma, ua, mb, ub):
+    """The rule that decides a collision of a (left) and b (right), closing, as its name."""
+    return _outcome(ma, ua, mb, ub)[2]
+
+
+def collide(ma, ua, mb, ub):
+    """The two velocities after a collision of a (left) and b (right): (u_a', u_b', rule)."""
+    return _outcome(ma, ua, mb, ub)
+
+
+def _outcome(ma, ua, mb, ub):
+    if not ua > ub:  # the pair must be closing, a on the left of b
+        raise NotInTheRules(f"the bodies are not closing: u_a = {ua} and u_b = {ub}")
+    if ua > 0.0 > ub:  # head on (arts. 46, 47)
+        if not _same(ua, -ub):
+            raise NotInTheRules(f"head on at unequal speeds {ua} and {-ub}: the rules give no outcome")
+        if _same(ma, mb):  # rule 1, art. 46: both rebound with their own speeds
+            return ub, ua, "1"
+        if ma > mb:  # rule 2, art. 47: the smaller rebounds, both go on in the larger's direction
+            return ua, ua, "2"
+        return ub, ub, "2"
+    if ub == 0.0 and ua > 0.0:  # b at rest, a moving toward it: B = a, C = b
+        return _at_rest(ma, ua, mb)
+    if ua == 0.0 and ub < 0.0:  # a at rest, b moving toward it: B = b, C = a
+        uc, ub2, rule = _at_rest(mb, ub, ma)
+        return uc, ub2, rule
+    if ua > 0.0 and ub > 0.0 or ua < 0.0 and ub < 0.0:  # both one way: a faster behind b
+        return _same_way(ma, ua, mb, ub)
+    raise NotInTheRules(f"no rule for u_a = {ua} and u_b = {ub}")
+
+
+def _at_rest(mb, ub, mc):
+    """Rules 4 to 6: the moving body B of size mb and speed ub meets C of size mc at rest.
+
+    Returns (u of B, u of C, rule); the caller maps them onto a and b.
+    """
+    if mc > mb:  # rule 4, art. 49: B rebounds, C does not move, whatever B's speed
+        return -ub, 0.0, "4"
+    if mc < mb:  # rule 5, art. 50: both move on together, the quantity of motion shared
+        common = mb * ub / (mb + mc)
+        return common, common, "5"
+    return -RULE_6_REBOUND * ub, (1.0 - RULE_6_REBOUND) * ub, "6"  # rule 6, art. 51
+
+
+def _same_way(ma, ua, mb, ub):
+    """Rule 7, art. 52: both one way, the faster B behind C, catching it.
+
+    Taking B as the faster, C the slower: the ratio of B's speed to C's is compared with the
+    ratio of C's size to B's. Above: they move on at one speed, size times speed kept. Below:
+    B rebounds with all its motion and C goes on. Equal: the text gives no number; the split
+    below gives B's rest of the motion back and half the transfer of the first case.
+    """
+    if abs(ua) > abs(ub):  # the faster is a: it is behind b and catches it
+        (mB, uB), (mC, uC), b_is_B = (ma, ua), (mb, ub), False
+    else:  # the faster is b, moving left, behind a and catching it
+        (mB, uB), (mC, uC), b_is_B = (mb, ub), (ma, ua), True
+    ratio, size_ratio = uB / uC, mC / mB
+    common = (mB * uB + mC * uC) / (mB + mC)
+    if _same(ratio, size_ratio):  # the equal case: the text gives no number
+        transfer = 0.5 * mB * (uB - common)
+        uB2 = -(mB * uB - transfer) / mB
+        uC2 = uC + transfer / mC
+        rule = "7iii"
+    elif ratio > size_ratio:  # 7i, art. 52: both on at one speed; rule 3 when the sizes are equal
+        uB2, uC2 = common, common
+        rule = "3" if _same(mB, mC) else "7i"
+    else:  # 7ii: B rebounds with all its motion
+        uB2, uC2 = -uB, uC
+        rule = "7ii"
+    if b_is_B:
+        return uC2, uB2, rule
+    return uB2, uC2, rule
