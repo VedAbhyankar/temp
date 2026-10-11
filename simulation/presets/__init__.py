@@ -13,6 +13,7 @@ from simulation.presets.tier0_history import TIER0_HISTORY_PRESETS
 from simulation.presets.tier1 import TIER1_PRESETS
 from simulation.presets.tier1_thought import TIER1_THOUGHT_PRESETS
 from simulation.presets.tier1_curvilinear import TIER1_CURVILINEAR_PRESETS
+from simulation.presets.tier1_handedness import TIER1_HANDEDNESS_PRESETS
 from simulation.presets.tier2 import TIER2_PRESETS
 from simulation.presets.tier2_thought import TIER2_THOUGHT_PRESETS
 from simulation.presets.tier3 import TIER3_PRESETS
@@ -36,7 +37,6 @@ from simulation.presets.tier6_thought import TIER6_THOUGHT_PRESETS
 from simulation.presets.tier7 import TIER7_PRESETS
 from simulation.presets.tier10 import TIER10_PRESETS
 from simulation.presets.tier8 import TIER8_PRESETS
-from simulation.presets.tier7_ice import TIER7_ICE_PRESETS
 from simulation.presets.tier8_history import TIER8_HISTORY_PRESETS
 from simulation.presets.tier11a import TIER11A_PRESETS
 from simulation.presets.tier11a_history import TIER11A_HISTORY_PRESETS
@@ -73,6 +73,7 @@ ALL = (
     + TIER1_PRESETS
     + TIER1_THOUGHT_PRESETS
     + TIER1_CURVILINEAR_PRESETS
+    + TIER1_HANDEDNESS_PRESETS
     + TIER2_PRESETS
     + TIER2_THOUGHT_PRESETS
     + TIER3_PRESETS
@@ -95,7 +96,6 @@ ALL = (
     + TIER6_THOUGHT_PRESETS
     + TIER7_PRESETS
     + TIER8_PRESETS
-    + TIER7_ICE_PRESETS
     + TIER8_HISTORY_PRESETS
     + TIER11A_PRESETS
     + TIER11A_HISTORY_PRESETS

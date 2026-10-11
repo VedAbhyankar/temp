@@ -10,7 +10,6 @@ tooltip always holds the value with its range.
 
 from PySide6.QtWidgets import QComboBox, QHBoxLayout, QLabel, QToolButton, QVBoxLayout, QWidget
 
-from viz.restitution_controls import restitution_text
 from viz.formatting import component_figure, component_names, figure_text
 from viz.icons import dot, dots
 from viz.widgets import caption, rows, set_headings, set_row, table
@@ -379,7 +378,7 @@ class ContactsPanel(QWidget):
         )
         count = f"{len(found)} contact{'s' if len(found) != 1 else ''} so far"
         self.heading.setText(
-            f"Shapes meet at contact points with e = {restitution_text(snapshot['restitution'])} "
+            f"Shapes meet at contact points with e = {figure_text(snapshot['restitution'], 4)} "
             f"unless a pair has its own.{pairs} {count}; each is solved after its step and "
             "checked against the laws it must keep."
         )

@@ -25,22 +25,10 @@ SCENE_TIP = (
     "The coefficient of restitution of every pair without its own, within 0 (the points stay "
     "together) and 1 (elastic) (A7.14)"
 )
-LAW_TIP = (
-    "The ice law of Bridges, Hatzes and Lin: e falls with each impact's normal speed (A7.23); "
-    "Constant gives back a typed e"
-)
-LAW_NAME = "ice law"  # the scene field's text when the scene's e is the law
 PAIR_TIP = (
     "This pair's own coefficient of restitution, within 0 and 1, in place of the scene's (A7.14); "
     "Clear gives the pair the scene's again"
 )
-
-
-def restitution_text(figure):
-    """A restitution as the sandbox writes it: its value, or the law's words for a law (A7.23)."""
-    if figure.get("law"):
-        return figure["law"]["text"]
-    return figure_text(figure, 4)
 
 
 def _number_or_none(text):
@@ -60,8 +48,6 @@ class RestitutionControls(QWidget):
         self.scene_field = field("e")
         self.scene_field.setMaximumWidth(80)
         self.scene_field.setToolTip(SCENE_TIP)
-        self.law_button = QPushButton("Ice law")
-        self.law_button.setToolTip(LAW_TIP)
         self.first, self.second = QComboBox(), QComboBox()
         for combo in (self.first, self.second):
             combo.setToolTip("A body of the pair")
@@ -90,7 +76,6 @@ class RestitutionControls(QWidget):
         every.setSpacing(6)
         every.addWidget(self.scene_field)
         every.addWidget(caption("for every pair without its own", wrap=False))
-        every.addWidget(self.law_button)
         every.addStretch(1)
         form = QFormLayout()
         form.setContentsMargins(0, 0, 0, 0)
@@ -106,7 +91,6 @@ class RestitutionControls(QWidget):
         self._shown_scene = None
         self._bodies = None
         self.scene_field.editingFinished.connect(self._scene_typed)
-        self.law_button.clicked.connect(self._law_chosen)
         self.set_button.clicked.connect(self._pair_set)
         self.pair_field.returnPressed.connect(self._pair_set)
         self.clear_button.clicked.connect(self._pair_cleared)
@@ -117,7 +101,7 @@ class RestitutionControls(QWidget):
     def refresh(self, snapshot, at_start):
         """Show the scene's restitution and each pair's own, as the snapshot reads them."""
         e = snapshot["restitution"]
-        self._shown_scene = LAW_NAME if e.get("law") else number(e["value"], 10)
+        self._shown_scene = number(e["value"], 10)
         if not self.scene_field.hasFocus():
             self.scene_field.setText(self._shown_scene)
         self._pair_rows = snapshot["pair_restitutions"]
@@ -139,7 +123,7 @@ class RestitutionControls(QWidget):
         self.pairs.setText(
             "Pairs with their own: "
             + "; ".join(
-                f"{' and '.join(row['bodies'])}, e = {restitution_text(row['e'])}"
+                f"{' and '.join(row['bodies'])}, e = {figure_text(row['e'], 4)}"
                 for row in self._pair_rows
             )
             if self._pair_rows
@@ -153,13 +137,7 @@ class RestitutionControls(QWidget):
             return
         chosen = {self.first.currentData(), self.second.currentData()}
         own = next((row for row in self._pair_rows if set(row["ids"]) == chosen), None)
-        self.pair_field.setText(
-            "" if own is None or own["e"].get("law") else number(own["e"]["value"], 10)
-        )
-
-    def _law_chosen(self):
-        """The scene's restitution becomes the ice law, chosen before a run (A7.23)."""
-        self.sandbox.set_restitution(LAW_NAME)
+        self.pair_field.setText("" if own is None else number(own["e"]["value"], 10))
 
     def _scene_typed(self):
         text = self.scene_field.text()

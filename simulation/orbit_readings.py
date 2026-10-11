@@ -62,8 +62,8 @@ def kepler_state(scene, primary_id, body_id):
     mu = _gm(primary) + _gm(body)
     distance = r.magnitude()
     space_r, space_v = in_space(r), in_space(v)
-    h = space_r.cross(space_v)
-    e_space = space_v.cross(h) * (1.0 / mu) - space_r * (1.0 / distance)
+    h = scene.cross(space_r, space_v)  # A1.27: h flips in a left-handed world
+    e_space = scene.cross(space_v, h) * (1.0 / mu) - space_r * (1.0 / distance)  # A1.27: e does not
     e_vector = in_plane(e_space, r.axes)
     energy = v.dot(v) * 0.5 - mu * (1.0 / distance)
     identity = Quantity(1.0, DIMENSIONLESS) + energy * h.dot(h) * (2.0 / (mu * mu))

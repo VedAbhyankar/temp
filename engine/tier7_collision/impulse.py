@@ -13,7 +13,6 @@ of approach, and K is the inverse effective mass at the point (inverse_effective
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, Quantity, require
 from engine.tier6_rotation.shapes import Disc
-from engine.tier7_collision.restitution import SpeedLaw
 from engine.tier7_collision.rounding import up
 from engine.tier7_collision.static import StaticBody
 
@@ -47,20 +46,12 @@ def checked_range(within):
 
 
 def checked_restitution(e, within=OURS, bent=""):
-    """A coefficient of restitution, a plain number surely within `within` (A7.6), or a law of
-    the normal impact speed whose values lie in 0 to 1 (A7.23).
+    """A coefficient of restitution, a plain number surely within `within` (A7.6).
 
     within: (lowest, highest), 0 and 1 in our universe
     bent: the words that name a universe's bend of A7.6, for a refusal
     """
     lowest, highest = checked_range(within)
-    if isinstance(e, SpeedLaw):  # A7.23: a law's values lie in 0 to 1, so within must hold them
-        if lowest > 0.0 or highest < 1.0:
-            raise ValueError(
-                f"a restitution law's values lie within 0 to 1, which a range of {lowest:g} to "
-                f"{highest:g}{bent} does not hold (A7.6, A7.23)"
-            )
-        return e
     require(e, DIMENSIONLESS, "a coefficient of restitution")
     if e.lower < lowest or e.upper > highest:  # A7.6
         raise ValueError(

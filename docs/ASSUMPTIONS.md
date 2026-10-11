@@ -85,6 +85,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A1.24 | 1 | engine | Finite differences declare their truncation | - |
 | A1.25 | 1 | simulation | A prescribed path is read at the scene's clock | - |
 | A1.26 | 1 | simulation | A vector's length is Euclid's norm | - |
+| A1.27 | 1 | simulation | Coordinate frames are right-handed | - |
 | A2.1 | 2 | engine | Mass is conserved (spec A9) | A9 |
 | A2.2 | 2 | engine | Mass is inertia, a surely positive number of kilograms | T2.1 |
 | A2.3 | 2 | engine | The second law, F = ma | T2.2 |
@@ -211,7 +212,6 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A7.20 | 7 | simulation | The lag's acceleration through the step | - |
 | A7.21 | 7 | simulation | A rigid body moves as one, the limit of a finite speed of sound | - |
 | A7.22 | 7 | simulation | The bounce rows' drag: a smooth sphere the size of the largest, lightest regulation ball | - |
-| A7.23 | 7 | engine | A restitution that falls with the normal impact speed | - |
 | A8.1 | 8 | engine | Coulomb's friction at a point | - |
 | A8.2 | 8 | engine | Sticking or sliding, decided by the ranges | - |
 | A8.3 | 8 | engine | Friction's coefficients | - |

@@ -304,6 +304,7 @@ class Menus:
                              (self.force_arrows_action, "forces"),
                              (self.components_action, "components"),
                              (self.orbit_action, "orbit"),
+                             (self.handedness_action, "handedness"),
                              (self.time_graphs_action, "time graphs")):  # fmt: skip
             action.setChecked(name in chosen)
 

@@ -47,7 +47,6 @@ from engine.tier5_gravitation.assumptions import ASSUMPTIONS as TIER5_ENGINE
 from engine.tier6_rotation.assumptions import ASSUMPTIONS as TIER6_ENGINE
 from engine.tier9_oscillation.assumptions import ASSUMPTIONS as TIER9_ENGINE
 from engine.tier6_rotation.shapes import Ball, Box, Disc, Dumbbell, Ring
-from engine.tier7_collision.restitution import SpeedLaw
 from engine.tier7_collision.assumptions import ASSUMPTIONS as TIER7_ENGINE
 from engine.tier8_constraints.assumptions import ASSUMPTIONS as TIER8_ENGINE
 from engine.tier10_analytical.assumptions import ASSUMPTIONS as TIER10_ENGINE
@@ -61,6 +60,7 @@ from engine.tier12_thermodynamics.statistical_assumptions import (
 from engine.tier11c_fields_that_move.assumptions import ASSUMPTIONS as TIER11C_ENGINE
 from simulation import oscillator
 from simulation.gas_assumptions import TIER12_GAS_ASSUMPTIONS as TIER12_GAS_SIMULATION
+from simulation import handedness as frame_sense
 from simulation import phase_patch as patches
 from simulation import prescribed
 from simulation.assumptions import ASSUMPTIONS as TIER0_SIMULATION
@@ -336,7 +336,7 @@ def snapshot(scene):
         "gases": gas_readings.drawing(scene),  # Tier 12: each gas's box and discs, to draw
         "charged": bool(scene.charges() or scene.sources()),  # Tier 11a: offers the Charges page
         "collisions": collision_rows(scene),
-        "restitution": restitution_figure(scene.restitution),
+        "restitution": figure(scene.restitution),
         "pair_restitutions": pair_restitution_rows(scene),
         "contacts_now": contact_rows(scene, at=scene.time),
         "constraints": constraints(scene),  # Tier 8: each joint now
@@ -361,6 +361,7 @@ def snapshot(scene):
         "stopped": scene.stopped,
         "objects": objects,
         "paths": prescribed.rows(scene, figure),  # A1.25: each prescribed path, split
+        "handedness": frame_sense.snapshot(scene, figure),  # A1.27: the axes and cross products
         "events": event_rows(scene),
     }
 
@@ -1194,8 +1195,10 @@ def system(scene):
         "momentum_kept": vectors_agree(momentum_now, momentum_start),
     }
     if scene.axes == 2:  # A5.13: the system's angular momentum about the origin, in a plane
-        spin_now = _angular_momentum(bodies, now_x, now_v, lambda o: o.particle.omega)
-        spin_start = _angular_momentum(bodies, start_x, start_v, lambda o: start_omega.get(o.id))
+        spin_now = _angular_momentum(scene, bodies, now_x, now_v, lambda o: o.particle.omega)
+        spin_start = _angular_momentum(
+            scene, bodies, start_x, start_v, lambda o: start_omega.get(o.id)
+        )
         found["angular_momentum"] = figure(spin_now)
         found["angular_momentum_start"] = figure(spin_start)
         found["angular_momentum_kept"] = quantities_agree(spin_now, spin_start)
@@ -1440,12 +1443,13 @@ def turning(scene, object_id):
     }
 
 
-def _angular_momentum(bodies, positions, velocities, spin_of):
+def _angular_momentum(scene, bodies, positions, velocities, spin_of):
     """The bodies' angular momentum about the origin in a plane: each one's
-    orbit, x cross m v, and a rigid body's spin, I omega, besides (A6.7)."""
+    orbit, x cross m v by the scene's cross product (A1.27), and a rigid body's spin,
+    I omega, besides (A6.7)."""
     total = None
     for obj, x, v in zip(bodies, positions, velocities):
-        part = x.cross(v * obj.mass)
+        part = scene.cross(x, v * obj.mass)  # A1.27: L flips in a left-handed world
         if obj.shape is not None:
             omega = spin_of(obj)
             if omega is not None:
@@ -1959,33 +1963,13 @@ def friction(scene):
     return {"points": points, "pairs": totals}
 
 
-def restitution_figure(e):
-    """A restitution as plain data (A7.14, A7.23): a number as `figure` gives it; a law of the
-    impact speed with value None and its constants, so the sandbox can name it (A7.23)."""
-    if not isinstance(e, SpeedLaw):
-        return figure(e)
-    return {
-        "value": None,
-        "radius": None,
-        "unit": "1",
-        "law": {
-            "text": e.describe(),
-            "C": figure(e.coefficient),
-            "p": figure(e.exponent),
-            "critical_speed": e.critical_speed,
-            "lowest": figure(e.lowest),
-            "highest": figure(e.highest),
-        },
-    }
-
-
 def pair_restitution_rows(scene):
     """Each pair with its own restitution (A7.14): {"ids", "bodies", "e"}."""
     return [
         {
             "ids": [a, b],
             "bodies": [scene.get_object(a).name, scene.get_object(b).name],
-            "e": restitution_figure(e),
+            "e": figure(e),
         }
         for a, b, e in scene.pair_restitutions()
     ]
