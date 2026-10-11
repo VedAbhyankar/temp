@@ -198,7 +198,9 @@ def _hand_admits(scene, name):
     static bodies (their torques and contacts)."""
     if name == "right":
         return
-    if scene.charges() or scene._em is not None:  # A1.27: the Lorentz force and fields that move
+    # a read of the grids makes an empty FieldSpace: only fields that hold something refuse
+    fields = scene._em is not None and not scene._em.holds_nothing()
+    if scene.charges() or fields:  # A1.27: the Lorentz force and fields that move
         raise ValueError("charges and fields that move take the right-handed cross product of "
                          "the engine, which a left-handed world does not reach (A1.27)")
     held = [o.name for o in scene.objects() if o.shape is not None or o.static]

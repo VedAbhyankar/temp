@@ -78,6 +78,11 @@ class FieldSpace:
         self.faraday = True
         self.displacement = True
 
+    def holds_nothing(self):
+        """Whether the scene has no grid, source, probe or driven charge: a FieldSpace made only
+        by a read of the scene's fields (moving_fields) holds nothing (A1.27's check)."""
+        return not (self.grids or self.sources or self.probes or self.charges)
+
     # --- what ifs ------------------------------------------------------------------------
 
     def what_ifs(self):

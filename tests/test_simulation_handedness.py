@@ -152,3 +152,12 @@ def test_a_wheels_omega_is_in_inverse_seconds_its_r_squared_taken_out_of_the_cro
     assert values(turning["omega"])[2] == pytest.approx(2.0, abs=1e-3)  # 0.5 m²/s over 0.25 m²
     assert str(turning["omega"].dimension) == "1/s"  # not m²/s: the cross product over r²
     assert str(turning["cross"].dimension) == "m^2/s"
+
+
+def test_reading_the_grids_of_an_empty_scene_does_not_refuse_the_bend():
+    # the sandbox's Fields page reads the grids on every refresh, which makes an empty FieldSpace
+    scene = Scene()
+    scene.set_axes(3)
+    readings.grid_names(scene)
+    scene.bend("A1.27", "left")
+    assert scene.handedness == -1
