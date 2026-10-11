@@ -24,7 +24,7 @@ Stopping time grows as the speed, and stopping distance as its square. Euler's e
 
 ### Try
 
-Press Play again after the stop. Tier 0's car does not stay stopped: a = −6 m/s² goes on acting, and the car reverses. In this tier an acceleration is given outright. Friction is what lets real brakes go when the wheels stop, and friction is a later tier's subject. To make the car stay put, schedule its acceleration to 0 at t = 5 s and run again. Or brake from 15 m/s: 2.5 s and 18.75 m, a quarter of the distance.
+Press Play again after the stop. Tier 0's car does not stay stopped: a = −6 m/s² goes on acting, and the car reverses. In this tier an acceleration is given outright. Friction is what lets real brakes go when the wheels stop, and friction is a later tier's subject. To make the car stay put, add +6 m/s² to its acceleration at t = 5 s, which brings the sum to 0, and run again. Or brake from 15 m/s: 2.5 s and 18.75 m, a quarter of the distance.
 
 ### Build it yourself
 

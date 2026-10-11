@@ -8,7 +8,7 @@ Accelerating: 20 m/s and 100 m at t = 10 s. Cruising: 20 m/s × 20 s = 400 m, to
 
 ### In the scene
 
-The Car at x = 0 m, at rest, a = 2 m/s², stepped every 0.01 s. Changes are scheduled to a = 0 at t = 10 s and to a = −4 m/s² at t = 30 s. A watch asks when v = 0, and the scene stops there. Starting at rest is no stop, since an answer to a watch is an event and an event is a crossing.
+The Car at x = 0 m, at rest, a = 2 m/s², stepped every 0.01 s. A change adds −2 m/s² at t = 10 s, which takes its acceleration to 0, and a change adds −4 m/s² at t = 30 s, which takes it to −4 m/s²: each change adds to what the car has. A watch asks when v = 0, and the scene stops there. Starting at rest is no stop, since an answer to a watch is an event and an event is a crossing.
 
 ### Look
 
@@ -38,7 +38,9 @@ car = scene.add_object(
     v=0.0 * METRE_PER_SECOND,
     a=decimal("2", METRE_PER_SECOND_SQUARED),
 )
-scene.schedule_acceleration(car.id, decimal("10", SECOND), 0.0 * METRE_PER_SECOND_SQUARED)
+scene.schedule_acceleration(
+    car.id, decimal("10", SECOND), decimal("-2", METRE_PER_SECOND_SQUARED)
+)
 scene.schedule_acceleration(
     car.id, decimal("30", SECOND), decimal("-4", METRE_PER_SECOND_SQUARED)
 )

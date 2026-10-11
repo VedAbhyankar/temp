@@ -51,15 +51,31 @@ ASSUMPTIONS = (
     ),
     Assumption(
         "A0.26",
-        "Scheduled changes land on a step",
-        "A scheduled change of acceleration takes effect at the first step boundary whose "
-        "time range reaches its moment, since acceleration holds through each step (A0.15); "
-        "a moment already passed cannot be scheduled.",
-        [f"{_SCENE}.schedule_acceleration", f"{_SCENE}._apply_due_changes"],
+        "Scheduled changes add to the acceleration and land on a step",
+        "A body's acceleration is its given acceleration plus the sum of its scheduled changes "
+        "in force: a change adds its acceleration from its moment, until its end if one is "
+        "given, on top of what the body already has. Each change takes effect at the first "
+        "step boundary whose time range reaches its moment or its end, since acceleration holds "
+        "through each step (A0.15); a moment already passed cannot be scheduled. Re-opened in "
+        "Tier 0 (re-opening 12): a change once replaced the acceleration.",
+        [
+            f"{_SCENE}.schedule_acceleration",
+            f"{_SCENE}._apply_acceleration",
+            f"{_SCENE}._total_acceleration",
+            f"{_SCENE}._apply_due_changes",
+        ],
         [
             f"{_TESTS}test_a_scheduled_change_takes_effect_at_the_first_step_whose_time_reaches_it",
             f"{_TESTS}test_a_rocket_burns_for_10s_then_coasts_up_to_3040_8m_and_back_down"
             "_at_55_3195s",
+            "tests/test_tier0_superposed_changes.py::"
+            "test_a_change_of_6_added_at_3_s_acts_on_top_of_minus_9_8_m_per_s2",
+            "tests/test_tier0_superposed_changes.py::"
+            "test_a_change_with_an_end_adds_only_until_its_end",
+            "tests/test_tier0_superposed_changes.py::test_a_reset_undoes_an_edit_of_the_given"
+            "_acceleration_and_the_change_adds_to_the_start",
+            "tests/test_tier0_superposed_changes.py::"
+            "test_a_change_made_in_this_run_is_not_removed_until_a_reset",
         ],
     ),
     Assumption(
