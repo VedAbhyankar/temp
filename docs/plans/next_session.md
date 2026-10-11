@@ -54,8 +54,8 @@ Claim the rows of HANDOVER section 8 by committing your session id in its status
 agent starts (the previous session, session_01YRRJ5iJAMbo9JD1TUk77Rt, has released them).
 
 Rules of delegation (the owner):
-* Only Opus 5.5 and Haiku 5.5 (2026-10-11). Haiku at low, medium or high, never max, for every building task outside
-  the book, engine physics and history included; Opus at high only, never medium, for the key reviews (physics,
+* Only Opus 5.5 and Haiku 5.5 (2026-10-11). Haiku at low, medium or high (max is not used) for every building task outside
+  the book, engine physics and history included; Opus at high only (medium is not used) for the key reviews (physics,
   proofs, history and data, lessons, the book) and the book itself (builder-high). Mechanical branches get a Haiku
   verifier and the coordinator's merge. No Sonnet. Pass `model: haiku` explicitly on every Haiku launch.
 * At most ten agents at once. Each sub-agent's output under about 300k tokens per request: briefs of two or three
