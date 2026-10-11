@@ -182,7 +182,10 @@ Caloric's prediction follows from its own law. In the caloric theory heat is a s
 
 [Joule's paddle-wheel, 1849](preset:JOULES_PADDLE) holds one body for the weights less the rollers' friction, the 26.1954 kg whose fall of 63 in in the Earth's pull at the floor, 9.82022 m/s², less ½ (0.061468 m/s)², does one fall's corrected 411.593 J; two weights of about 29 lb are 26.3 kg. The paddles are a drag of 4185.01 kg/s, m g over 2.42 in/s, which brings the weights to their steady speed in m/b = 6.26 ms, twelve steps of 0.5 ms. The weights reach the floor at 26.0392 ± 0.00025 s with 411.602 ± 0.081 J of heat made, the calculator's 411.593 J and 0.0030 J for the 11.6 µm they fall past the floor before the step that notices it; the ledger of heat and mechanical energy is kept. The bath rises 0.0155499 K a fall. Twenty falls give 0.559797 ± 0.00011 °F, 3.13σ below Joule's, and every value the run's range allows lies beyond 3.03σ: the verdict, statistical, is tension, the calculator's 3.14σ. The step sets how far past the floor the weights go before the watch stops the run. At 1 ms they go 42 µm, 0.011 J a fall, and the twenty falls' 0.559816 ± 0.00012 °F reach down to 2.996σ, across into agreement by 0.004σ; at 0.25 ms the twenty falls give 0.559793 ± 0.00010 °F, the low edge 3.04σ. From 0.5 ms down the verdict no longer depends on the step. Caloric predicts no rise, 516σ away: it disagrees.
 
+::: figure joule-paddle
 {{svg:tier3.joule_paddle}}
+One fall of Joule's weights: the potential energy above the floor, the heat in the water and the kinetic energy along the fall, with the heat read on the right as the water's rise.
+:::
 
 The figure draws one fall's energy along its path: the potential energy above the floor falls in a straight line at m g v = 15.81 W, the heat in the water rises in its mirror image, the kinetic energy stays at 0.0495 J, and the right-hand scale reads the heat as the water's rise, 15.55 mK at the floor.
 
