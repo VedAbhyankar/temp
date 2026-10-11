@@ -231,7 +231,7 @@ def resolve(scene, was):
     return records
 
 
-def _pairs(candidates, state, margin=0.0, kept=frozenset()):
+def _pairs(candidates, state, margin=0.0, kept=frozenset(), scene=None):
     """The pairs surely apart, and the touching ones as the solver takes them.
 
     Returns (apart, touching): `apart` the set of pair keys, `touching` a list of
@@ -248,8 +248,9 @@ def _pairs(candidates, state, margin=0.0, kept=frozenset()):
         key = _key(candidates, i, j)
         manifold = None
         if (i, j) in near:
+            leave = _leave_hook(scene, candidates, outlines, i, j)  # A8.24
             manifold = _manifold(candidates[i], candidates[j], outlines[i], outlines[j],
-                                 margin if key in kept else 0.0)  # fmt: skip
+                                 margin if key in kept else 0.0, leave)  # fmt: skip
         if manifold is None:
             apart.add(key)
         elif manifold.touching:
@@ -274,10 +275,46 @@ def _outline(obj):
         ) from reason
 
 
-def _manifold(first, second, outline_a, outline_b, margin=0.0):
+def _leave_hook(scene, candidates, outlines, i, j):
+    """The A8.24 hook for a pair of a round body and a polygon, None for any other pair."""
+    rounds = [k for k in (i, j) if isinstance(outlines[k], outline.Round)]
+    if len(rounds) != 1:
+        return None
+    return _leaving(scene, candidates[rounds[0]])
+
+
+def _leaving(scene, disc):
+    """The corner test's hook for a round body that may leave a convex corner (A8.24).
+
+    Given the corner's gap from the centre (the centre less the corner), its distance and the
+    radius, it answers True only where the ranges decide that the body is moving away from the
+    corner, with v . n > 0 at its upper bound, and that its contact could not push:
+    v_perp^2 > R (-f . n), v_perp the velocity across the normal n, f the pull there. A ball
+    moving into the corner, or one the ranges leave open, keeps the contact as before.
+    """
+    def leaves(gap, distance, radius):
+        if scene is None:
+            return False
+        field = scene.field_at(disc.particle.x)
+        if field is None:
+            return False
+        n = (1.0 / distance) * gap
+        v = disc.particle.v
+        along = v.dot(n)
+        if along.upper <= 0.0:  # moving into the corner, or surely not away from it
+            return False
+        across = max(along.upper, -along.lower)
+        perp2 = v.dot(v).lower - across * across
+        pull_out = -field.dot(n).lower * radius.upper  # R (-f . n), m^2/s^2, its upper bound
+        return perp2 > pull_out
+
+    return leaves
+
+
+def _manifold(first, second, outline_a, outline_b, margin=0.0, leave=None):
     """The narrow phase's answer for a pair, refused where the ranges leave no normal (A7.19)."""
     try:
-        return narrow.contact(outline_a, outline_b, margin)
+        return narrow.contact(outline_a, outline_b, margin, leave)
     except IndeterminateError as reason:  # A7.19: no line to push along
         raise ContactError(f"{first.name} and {second.name}: {reason} (A7.19)") from reason
 

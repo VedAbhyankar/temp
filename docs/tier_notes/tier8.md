@@ -777,11 +777,23 @@ Reading the run, step by step: on the shelf the place's ranges stay at 1e-3 m an
 the spin's range jumps to ±190 rad/s within a step and the place's to ±3.5e-3 m, growing to ±0.09 m by 0.9 s; the corner
 test of the narrow phase then refuses: "the disc's centre may lie on the polygon's corner" (A7.3). Its check is the
 distance from the centre to the corner, which is R = 0.01 m; the place's range reaches the corner, so the direction from
-the corner to the centre is undecided and no push line exists. The likely cause is the corner's normal: at the first
-step its direction has a range of about the place's range over R (an arc of 0.35 rad at 3.5e-3 m), which the rim's arm
-(A8.23) and the friction row would inherit; this path is not traced term by term. A scratch scene with a ramp meeting
-the shelf at a vertex jumps the ranges the same way at the foot (at 0.6 s), so a vertex shared by two bodies appears to
-be the same failure. Tier 8's rolling ranges hold on a round surface (the race, the disc) and jump at a vertex.
+the corner to the centre is undecided and no push line exists.
+
+The trace, term by term (the flat shelf at 1.84 m/s, 1 cm ball, edge at x = 0.6 m; scratch scene, dt = 1 ms). Before the
+edge the centre's gap g = c − corner has gy = 0.00999 ± 5e-5 m and gx = −0.05 ± 2.7e-3 m at 0.57 s, so the normal from
+the top face is decided (its range is the face's). At 0.597 s gx = −0.00167 ± 2.8e-3 m: the top face still holds the
+ball, and the corner test is not reached, because the centre has not passed the corner's vertical. At 0.598 s
+gx = +0.00017 ± 2.9e-3 m, |g| = 0.00999 m, which is R: the corner branch is taken, the disc's distance is R within its
+range, and the corner's normal n = g / |g| is the first quantity with a range it cannot shed. Its direction range is
+the gap's range over the distance, 2.9e-3 / 0.00999 = ±0.29 rad, a division by a distance of order R. In the same step
+the spin's range goes from ±0.31 to ±191 rad/s, and the velocity's from ±2.4e-3 to ±0.26 m/s: the corner row, with arm
+−R n (A8.23) and its normal of ±0.29 rad, is the first row to act with this range, and the rolling row's spin inherits
+it. Before 0.598 s the same ±0.28 rad angle is present in the gap's ranges, but no row uses it, so the spin's range stays
+at 0.31. The jump is therefore the corner row's activation, and no growth of the range before it. The place's range grows from there (±0.09 m by
+0.9 s, as the velocity's ±0.26 m/s is carried), until the corner test's distance reaches zero within its range and the
+refusal of A7.3 fires at 0.91 s. A scratch scene with a ramp meeting the shelf at a vertex jumps the ranges the same way
+at the foot (at 0.6 s), so a vertex shared by two bodies appears to be the same failure. Tier 8's rolling ranges hold on a
+round surface (the race, the disc) and jump at a vertex.
 
 The physics of the edge, derived for the ball's centre on a circle of radius R about the corner, with spin ω = v/R
 (rolling about a fixed point, the contact velocity is zero) and I = 2/5 m R², energy (7/10) m v² + m g R cos θ, the

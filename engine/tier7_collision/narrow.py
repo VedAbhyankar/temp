@@ -105,7 +105,7 @@ class Manifold:
         return f"Manifold(normal={self.normal}, points={self.points})"
 
 
-def contact(first, second, margin=0.0):
+def contact(first, second, margin=0.0, leave=None):
     """Where two outlines touch, a Manifold; None where they are surely apart (A7.3).
 
     The outlines are a Round (a disc) or a Polygon (a box), in either order.
@@ -117,9 +117,9 @@ def contact(first, second, margin=0.0):
     if isinstance(first, Round) and isinstance(second, Round):
         return _discs(first, second, margin)
     if isinstance(first, Polygon) and isinstance(second, Round):
-        return _polygon_disc(first, second, margin)
+        return _polygon_disc(first, second, margin, leave)
     if isinstance(first, Round) and isinstance(second, Polygon):
-        found = _polygon_disc(second, first, margin)
+        found = _polygon_disc(second, first, margin, leave)
         return None if found is None else found.swapped()
     return _polygons(first, second, margin)
 
@@ -163,7 +163,7 @@ def _discs(a, b, margin=0.0):
     return Manifold(normal, [point], separation, ("centres",), True, _undecided_touch(separation))
 
 
-def _polygon_disc(polygon, disc, margin=0.0):
+def _polygon_disc(polygon, disc, margin=0.0, leave=None):
     """A polygon (body 0) and a disc (body 1): the face the centre lies farthest beyond
     decides (A7.3); a pair in contact the step before touches across a gap up to the margin
     (A8.6).
@@ -192,6 +192,8 @@ def _polygon_disc(polygon, disc, margin=0.0):
                 "the disc's centre may lie on the polygon's corner: no line from the "
                 "corner to push along (A7.3)"
             )
+        if leave is not None and leave(gap, distance, r):  # A8.24: the centre leaves the corner
+            return _apart(distance - r, ("corner", 0))
         n, s, normal_from = (1.0 / distance) * gap, distance, ("corner", 0)
         feature = ("corner", i if corner is v1 else (i + 1) % len(polygon.corners))
     separation = s - r

@@ -209,6 +209,7 @@ def resolve(scene, was):
     constraints, apart, touching = _constraints(scene, state, contact_state, takers, index)
     if not constraints:
         contact_state.apart, state.forces, state.touching = apart, {}, set()
+        _released(scene, state, members)  # A8.24: a body whose contact ended flies on
         return []
     rates = [contacts._rates(scene, obj, was) for obj in members]
     start = {index[i]: v for i, v in state.start.items() if i in index}
@@ -240,7 +241,8 @@ def _constraints(scene, state, contact_state, takers, index):
     apart, touching = set(), []
     if len(takers) >= 2:
         margin, kept = (state.slop.value, state.touching) if state.memory else (0.0, set())
-        apart, touching = contacts._pairs(takers, contact_state, margin, kept)  # A8.6
+        apart, touching = contacts._pairs(takers, contact_state, margin, kept,
+                                                       scene)  # A8.6, A8.24
     joined = state.joined()
     found = []
     kept = []
@@ -598,6 +600,14 @@ def _calculators(scene, state, members, bodies, solution, moved, applied):
             else:  # A8.19: a persistent constraint's velocity is motion
                 scene.continue_after_constraint(obj, _unforeseen(bodies, solution, applied, k,
                                                                  scene.step_size))  # fmt: skip
+
+
+def _released(scene, state, members):
+    """Bodies held by a stretch whose constraints have all ended: their calculators take the
+    motion from their present velocity, free of the constraint (A8.24)."""
+    for obj in members:
+        if state.held.pop(obj.id, None) is not None:
+            scene.continue_after_constraint(obj)
 
 
 def _unforeseen(bodies, solution, applied, k, dt):
