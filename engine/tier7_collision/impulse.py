@@ -1,14 +1,10 @@
 """The impulse at one contact point, and what it does to the two bodies (A7.5, A7.6).
 
 An impulse j n on body b and -j n on body a, at the point p, changes each body's
-velocity and spin. The closing speed u is the speed of b's point relative to a's along the
-normal n, below zero while the points approach. It changes by j K, so j = -(1 + e) u / K
-turns u into -e u. The range e may take is a parameter: 0 to 1 in our universe, the range a
+velocity and spin. The closing speed u changes by j K, so j = -(1 + e) u / K turns u
+into -e u. The range e may take is a parameter: 0 to 1 in our universe, the range a
 scene's universe bends it to otherwise (docs/UNIVERSES.md). Derivation:
 docs/tier_notes/tier7.md, "The impulse at a point".
-
-Here e is the coefficient of restitution, the ratio of the speed of separation to the speed
-of approach, and K is the inverse effective mass at the point (inverse_effective_mass).
 """
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, Quantity, require
@@ -73,11 +69,7 @@ def impulse(closing, k, e, within=OURS):
 
 
 def push(u):
-    """max(-u, 0), how fast a point closes, as a range (A7.6).
-
-    A range across zero gives the whole stretch from 0 to -u.lower, so the impulse it makes
-    holds the impulse of every closing speed the range allows.
-    """
+    """max(-u, 0): how fast a point closes; for a range across zero, zero to its most (A7.6)."""
     if u.upper <= 0.0:
         return -u
     if u.lower >= 0.0:
@@ -87,10 +79,7 @@ def push(u):
 
 
 def square(q):
-    """q^2, its range never below zero.
-
-    The product q * q of a range across zero would reach below zero, which no square does.
-    """
+    """q^2, its range never below zero."""
     if q.radius == 0.0:
         return q * q
     low, high = q.lower, q.upper
@@ -111,18 +100,13 @@ def lever_arm(body, offset, normal):
     return offset.cross(normal)
 
 
-def inverse_effective_mass(a, b, rn_a, rn_b, reaction=1.0):
+def inverse_effective_mass(a, b, rn_a, rn_b):
     """K, how much the closing speed changes per unit of impulse.
 
         K = 1/m_a + 1/m_b + (r_a x n)^2 / I_a + (r_b x n)^2 / I_b
 
-    (A7.5). reaction: λ, a plain number, the impulse body a takes as a multiple of the one
-    body b takes; 1 in our universe (A4.3). Where a scene's universe bends it, a's share is λ
-    times as large: K = 1/m_b + (r_b x n)^2 / I_b + λ (1/m_a + (r_a x n)^2 / I_a).
+    (A7.5)
     """
-    if reaction != 1.0:  # A4.3 bent: body a takes λ times the impulse b takes
-        second = inverse_mass(b) + inverse_inertia(b) * square(rn_b)
-        return second + reaction * (inverse_mass(a) + inverse_inertia(a) * square(rn_a))
     return (
         inverse_mass(a) + inverse_mass(b)
         + inverse_inertia(a) * square(rn_a) + inverse_inertia(b) * square(rn_b)

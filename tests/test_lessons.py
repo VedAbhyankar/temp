@@ -22,7 +22,6 @@ window is given an empty book.
 Run offscreen (QT_QPA_PLATFORM=offscreen); skipped where PySide6 is absent.
 """
 
-import functools
 import os
 import re
 import subprocess
@@ -42,7 +41,6 @@ from PySide6.QtTest import QTest  # noqa: E402
 
 from registry_checks import ROOT  # noqa: E402
 from simulation import presets, readings  # noqa: E402
-from viz import markdown_page  # noqa: E402
 from viz.tiers import tier_order  # noqa: E402
 
 PRESET_LINK = re.compile(r"\]\(preset:([^)\s]*)\)")
@@ -58,29 +56,21 @@ NOTES = sorted(
 )
 
 
-@functools.cache
-def text_of(note):
-    """A note's text, read once for every test."""
-    return note.read_text(encoding="utf-8")
-
-
 def links_in(note):
-    return PRESET_LINK.findall(text_of(note))
+    return PRESET_LINK.findall(note.read_text(encoding="utf-8"))
 
 
-# by lesson, so that consecutive clicks keep the lesson shown and the window does not
-# render its text again
-LINKED = list(dict.fromkeys(key for note in NOTES for key in sorted(set(links_in(note)))))
+LINKED = sorted({key for note in NOTES for key in links_in(note)})
 
 
 def first_heading(note):
-    lines = text_of(note).splitlines()
+    lines = note.read_text(encoding="utf-8").splitlines()
     return next(line for line in lines if line.startswith("#")).lstrip("#").strip()
 
 
 def sections(note):
     """The notes' second-level headings, as written."""
-    lines = text_of(note).splitlines()
+    lines = note.read_text(encoding="utf-8").splitlines()
     return [line[3:].strip() for line in lines if line.startswith("## ")]
 
 
@@ -89,116 +79,18 @@ def app():
     return QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
 
 
-def open_window(app):
+@pytest.fixture
+def window(app, tmp_path, monkeypatch):
     import viz.lessons
 
+    monkeypatch.setattr(viz.lessons, "BOOK", tmp_path)  # no book built
     lessons = viz.lessons.LessonsWindow()
     lessons.resize(1600, 980)
     lessons.show()
     app.processEvents()
-    return lessons
-
-
-def close_window(lessons):
+    yield lessons
     lessons.pause()
     lessons.close()
-
-
-class SharedWindow:
-    """The one lessons window the tests that only read and click it share, built when first
-    asked for. A test that fails may leave it half-loaded (a preset's error inside a refresh),
-    and every later test would then fail on that state: discard() closes it and the next
-    get() builds a clean one."""
-
-    def __init__(self, app, book):
-        self.app, self.book, self.window = app, book, None
-
-    def get(self):
-        if self.window is None:
-            import viz.lessons
-
-            self.patch = pytest.MonkeyPatch()
-            self.patch.setattr(viz.lessons, "BOOK", self.book)
-            try:
-                lessons = self.window = open_window(self.app)
-            except BaseException:  # no window to discard, so the patch is undone here
-                self.patch.undo()
-                raise
-
-            def no_preview():
-                # The window runs each scene it loads to its stop once to size the graphs'
-                # time axis (viz.app._preview): minutes for the gravitating presets. The tests
-                # that read and click this window skip that run;
-                # test_every_linked_preset_previews_without_error below makes it for each
-                # preset, in a window of its own.
-                lessons.horizon, lessons.preview_extents = 1.0, {}
-
-            lessons._preview = no_preview
-        return self.window
-
-    def discard(self):
-        if self.window is not None:
-            lessons, self.window = self.window, None
-            try:
-                close_window(lessons)
-            except Exception:  # a window left mid-error may raise again as it closes
-                lessons.close()
-            finally:
-                self.patch.undo()
-
-
-@pytest.fixture(scope="module")
-def shared_window(app, tmp_path_factory):
-    holder = SharedWindow(app, tmp_path_factory.mktemp("no_book"))
-    yield holder
-    holder.discard()
-
-
-@pytest.fixture
-def shared(shared_window, request):
-    """The shared window, closed and rebuilt for the next test when this one fails."""
-    yield shared_window.get()
-    call = getattr(request.node, "rep_call", None)
-    if call is None or call.failed:
-        shared_window.discard()
-
-
-@pytest.fixture(scope="module")
-def previewing(app, tmp_path_factory):
-    """A window that runs each scene it loads to its stop, as the sandbox does."""
-    import viz.lessons
-
-    patch = pytest.MonkeyPatch()
-    patch.setattr(viz.lessons, "BOOK", tmp_path_factory.mktemp("no_book_either"))
-    lessons = open_window(app)
-    yield lessons
-    close_window(lessons)
-    patch.undo()
-
-
-@pytest.fixture
-def window(shared, app):
-    """The shared window as a test finds a new one: on the first lesson and its first
-    preset, scrolled to the top."""
-    shared.contents.setCurrentItem(shared.contents.topLevelItem(0))
-    shared.load_preset(FIRST_PRESET.key)
-    shared.lesson_text.verticalScrollBar().setValue(0)
-    app.processEvents()
-    return shared
-
-
-@pytest.fixture
-def fresh_window(app, tmp_path, monkeypatch):
-    """A window of its own, for the test of how a window opens."""
-    import viz.lessons
-
-    monkeypatch.setattr(viz.lessons, "BOOK", tmp_path)  # no book built
-    lessons = open_window(app)
-    yield lessons
-    close_window(lessons)
-
-
-FIRST_PRESET = [p for p in presets.ALL if p.tier == tier_of(NOTES[0])][0]
 
 
 def click_link(browser, key):
@@ -236,9 +128,9 @@ def click_item(view, item):
     QTest.mouseClick(view.viewport(), Qt.MouseButton.LeftButton, pos=place)
 
 
-def shows_the_presets_scene(window, preset, built=None):
+def shows_the_presets_scene(window, preset):
     """The scene shown is the preset's, as presets.load builds it, at its start."""
-    built = built if built is not None else presets.load(preset)
+    built = presets.load(preset)
     return (
         window.preset is preset
         and readings.snapshot(window.scene) == readings.snapshot(built)
@@ -247,19 +139,25 @@ def shows_the_presets_scene(window, preset, built=None):
     )
 
 
-@pytest.mark.parametrize("preset", presets.ALL, ids=lambda p: p.key)
-def test_every_preset_is_linked_from_its_own_tiers_lesson(preset):
+@pytest.mark.parametrize("key", LINKED)
+def test_every_preset_a_lesson_links_to_exists_and_builds(key):
+    scene = presets.load(presets.find_preset(key))
+    assert (
+        scene.objects() or scene.systems() or scene.lagrangian_systems() or scene.gases()
+    ) and scene.stop is not None
+
+
+def test_every_preset_is_linked_from_its_own_tiers_lesson():
     assert NOTES and LINKED
     linked = {tier_of(note): set(links_in(note)) for note in NOTES}
-    assert preset.key in linked.get(preset.tier, set())
+    assert [p.key for p in presets.ALL if p.key not in linked.get(p.tier, set())] == []
 
 
 def listed_presets(window):
     return [window.lesson_presets.item(r).text() for r in range(window.lesson_presets.count())]
 
 
-def test_the_window_opens_with_a_lesson_for_each_tier_note_its_sections_beneath(fresh_window):
-    window = fresh_window
+def test_the_window_opens_with_a_lesson_for_each_tier_note_its_sections_beneath(window):
     tree = window.contents
     assert tree.topLevelItemCount() == len(NOTES)
     for index, note in enumerate(NOTES):
@@ -286,135 +184,21 @@ def test_picking_a_section_scrolls_the_lesson_to_it(window):
     assert listed_presets(window) == [p.name for p in presets.ALL if p.tier == tier_of(note)]
 
 
-# --- the previews' cost ----------------------------------------------------------------------
-# Each preset's preview runs its scene to its stop for the graphs' time axis. Most take under a
-# few seconds; these take 20 s of CPU or more, measured on 2026-10-07 (the seconds, longest
-# first), and run in CI's slow jobs (pytest -m slow, in PREVIEW_SHARD shards), where the rest of
-# the previews run in the files' shards with `-m "not slow"`. Together they run every linked
-# preset once. NOT_MEASURED are the presets whose preview had not finished when the
-# measuring stopped after 25 minutes (or waited behind one): they are slow too, until
-# measured. A preset that takes 20 s or more is added here.
-PREVIEW_SECONDS = {
-    "TAXICAB_ORBIT_BY_POTENTIAL": 606,
-    "INVERSE_CUBE_SPIRAL": 210,
-    "ISING_ONSAGERS_TEMPERATURE": 169,
-    "COUNTS_IN_HALF_A_BOX": 92,
-    "TACOMA_TWIST": 73,
-    "MAGNETIC_BOTTLE": 49,
-    "THROWN_AT_EACH_OTHER": 49,
-    "FIGURE_EIGHT": 43,
-    "SPINNING_BATON": 41,
-    "DROP_ENERGY": 36,
-    "PUSH_A_LONG_ROD": 36,
-    "FOURIERS_LAW": 36,
-    "STACK_RESTS": 32,
-    "AIR_TABLE": 30,
-    "KICKS_IN_SPACE": 28,
-    "ROD_STRUCK_OFF_CENTRE": 26,
-    "BALL_BOUNCES_HIGHER": 26,
-    "DOMINOES_ON_ICE": 24,
-    "RESONANCE": 23,
-    "CORNER_SENDS_IT_BACK": 21,
-}
-NOT_MEASURED = (
-    "BALLS_PULL_AS_THEY_FALL",
-    "EUCLIDEAN_ORBIT",
-    "SATELLITE_EULER",
-    "TAXICAB_ORBIT_BY_FORCE",
-    "MOTOR_SPINS_A_WHEEL",
-    "BALL_BOUNCES_BACK",
-    "DISCS_MEET_OFF_CENTRE",
-    "SUPERBALL_IN_A_BOX",
-    "STACK_WITHOUT_MEMORY",
-    "MILLENNIUM_BRIDGE_CROWD",
-    "BEAD_ON_A_SPINNING_HOOP",
-    "INVERSE_CUBE_UNIVERSE",
-    "EARNSHAWS_SADDLE",
-    "MAGNETIC_FORCE_DOES_NO_WORK",
-    "THIRD_LAW_FAILS",
-    "DIPOLE_RADIATES",
-    "SHEETS_IN_ONE_DIMENSION",
-    "ANDREWS_CARBON_DIOXIDE",
-    "COUNTS_IN_SPACE",
-    "DEMON_WHO_NEVER_FORGETS",
-    "IDEAL_GAS_LAW",
-    "ISING_FOUR_AXES",
-    "KAC_RING_BACKWARDS",
-    "OTTO_ENGINE",
-    "VAN_DER_WAALS_ISOTHERM",
-    "FAST_BALL_STICKS_TO_ONE_AT_REST",
-    "ONE_G_FOR_A_YEAR",
-)
-SLOW_PREVIEWS = [*PREVIEW_SECONDS, *NOT_MEASURED]
-
-
-def _shard(keys):
-    """The slow previews (every n-th from the i-th when PREVIEW_SHARD is "i/n", all of them
-    otherwise), after every other linked preset's: CI runs each slow one in one shard."""
-    slow = [key for key in SLOW_PREVIEWS if key in keys]
-    shard = os.environ.get("PREVIEW_SHARD")
-    if shard:
-        i, n = map(int, shard.split("/"))
-        slow = slow[i::n]
-    return [key for key in keys if key not in SLOW_PREVIEWS], slow
-
-
-FAST_PREVIEWS, SHARD_OF_SLOW_PREVIEWS = _shard(LINKED)
-
-
-def test_the_slow_previews_are_linked_presets_and_none_is_listed_twice():
-    assert set(SLOW_PREVIEWS) <= set(LINKED) and len(set(SLOW_PREVIEWS)) == len(SLOW_PREVIEWS)
-    assert not set(PREVIEW_SECONDS) & set(NOT_MEASURED)
-
-
-@pytest.mark.parametrize(
-    "key",
-    FAST_PREVIEWS + [pytest.param(key, marks=pytest.mark.slow) for key in SHARD_OF_SLOW_PREVIEWS],
-)
-def test_every_linked_preset_previews_without_error(previewing, key):
-    previewing.load_preset(key)  # builds the scene and runs it to its stop for the time axis
-    assert previewing.preset is presets.find_preset(key)
-    assert previewing.horizon > 0
-
-
-@pytest.mark.parametrize(
-    "key",
-    FAST_PREVIEWS + [pytest.param(key, marks=pytest.mark.slow) for key in SHARD_OF_SLOW_PREVIEWS],
-)
-def test_every_preset_a_lesson_links_to_builds_and_a_click_on_its_link_loads_that_very_scene(
-    shared, key
-):
-    # One run per preset: the preset is built once, for the comparison, and it is the scene
-    # the link's click must load beside the lesson. Each click opens its own lesson, so the
-    # shared window needs no reset.
-    window = shared
-    preset = presets.find_preset(key)  # exists
+@pytest.mark.parametrize("key", LINKED)
+def test_clicking_a_preset_link_loads_that_very_scene_beside_the_lesson(window, key):
+    preset = presets.find_preset(key)
     window.open_lesson(preset.tier)  # the lesson whose notes link it
     lesson = window.lesson_text.toPlainText()
     before = window.scene
 
     scrolled = click_link(window.lesson_text, key)
 
-    built = presets.load(preset)
-    assert (
-        built.objects()
-        or built.systems()
-        or built.lagrangian_systems()
-        or built.gases()
-        or built.strings()
-    ) and built.stop is not None  # builds a scene with something in it and a stop
-    assert window.scene is not before and shows_the_presets_scene(window, preset, built)
+    assert window.scene is not before and shows_the_presets_scene(window, preset)
     assert window.lesson_presets.currentItem().text() == preset.name
-    assert window.explainer.browser.toPlainText().startswith(as_read(preset.name))
+    assert window.explainer.browser.toPlainText().startswith(preset.name)
     assert window.lesson_text.source().isEmpty()  # the browser did not navigate
     assert window.lesson_text.toPlainText() == lesson
     assert window.lesson_text.verticalScrollBar().value() == scrolled  # the lesson keeps its place
-
-
-def as_read(name):
-    """A preset's name as the reader prints it: t_c is set as t with a lowered c, so its text
-    holds no underscore (the heading is `## name`, set by viz.markdown_page with this pattern)."""
-    return markdown_page._SUBSCRIPT.sub(r"\1\2", name)
 
 
 def test_a_linked_scene_runs_to_its_stop_its_events_validated_its_explainer_following(window):

@@ -10,7 +10,8 @@ from PySide6.QtCore import QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QMenu, QWidget
 
-from viz import optics_view, wave_bench_view
+from viz import optics_view
+
 from viz.formatting import number
 
 MARGIN = 46
@@ -22,15 +23,12 @@ class SystemsView(QWidget):
 
     optics_dragged = Signal(str, str, str, float, float)  # table, "ray"/"element", name, x, y
     optics_what_if = Signal(str, str, bool)  # table, what-if, on
-    bench_probed = Signal(str, str, float)  # wave bench, experiment, place in metres
-    bench_what_if = Signal(str, str, bool)  # wave bench, what-if, on
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setMinimumSize(360, 300)
         self._rows = []
         self._dragging = None  # (table, kind, name, the point grabbed, its place at the grab)
-        self._probing = False  # a press on a wave bench's plot is held
 
     def overlay_shown(self):
         """A system's panel carries no field overlay."""
@@ -61,8 +59,6 @@ class SystemsView(QWidget):
                 self._lattice(painter, box, row, ink)
             elif row["kind"] == "optical table":
                 optics_view.paint_table(painter, box, row, ink)
-            elif row["kind"] == "wave bench":
-                wave_bench_view.paint_bench(painter, box, row, ink)
             elif row["kind"] == "fluid":
                 self._fluid(painter, box, row, ink)
             else:
@@ -78,20 +74,7 @@ class SystemsView(QWidget):
         k = min(int(point.x() // width), len(self._rows) - 1)
         return self._rows[k], QRectF(k * width, 0, width, self.height())
 
-    def _probe(self, event):
-        """A press or drag on a wave bench's plot places that experiment's probe."""
-        row, box = self._panel(event.position())
-        if row is None or row["kind"] != "wave bench":
-            return False
-        hit = wave_bench_view.probe_hit(row, box, event.position())
-        if hit is not None:
-            self.bench_probed.emit(row["name"], hit[0], hit[1])
-        return True
-
     def mousePressEvent(self, event):
-        if self._probe(event):
-            self._probing = True
-            return
         row, box = self._panel(event.position())
         if row is None or row["kind"] != "optical table" or row.get("road"):
             return
@@ -100,20 +83,12 @@ class SystemsView(QWidget):
         if near and min(near)[0] < 14:
             _, kind, name = min(near)
             grabbed = optics_view.table_point(row, box, event.position())
-            if kind.startswith("fermat"):
-                which = kind.split()[1]
-                at = next(item for item in row["fermat"] if item["name"] == name)
-                place = at[which]
-            else:
-                items = row["rays"] if kind == "ray" else row["elements"]
-                at = next(item for item in items if item["name"] == name)
-                place = at["start"] if kind == "ray" else at["centre"]
+            items = row["rays"] if kind == "ray" else row["elements"]
+            at = next(item for item in items if item["name"] == name)
+            place = at["start"] if kind == "ray" else at["centre"]
             self._dragging = (row["name"], kind, name, grabbed, place, box)
 
     def mouseMoveEvent(self, event):
-        if self._probing:
-            self._probe(event)
-            return
         if self._dragging is None:
             return
         table, kind, name, grabbed, place, box = self._dragging
@@ -124,22 +99,9 @@ class SystemsView(QWidget):
 
     def mouseReleaseEvent(self, event):
         self._dragging = None
-        self._probing = False
 
     def contextMenuEvent(self, event):
         row, _ = self._panel(event.pos())
-        if row is not None and row["kind"] == "wave bench":
-            menu = QMenu(self)
-            action = menu.addAction("What if a reflection had no half-wave flip")
-            action.setCheckable(True)
-            action.setChecked("no half-wave flip" in row["what ifs"])
-            action.setToolTip("Give every film's two reflections the positive sign of their "
-                              "coefficients; the readings flag it")  # fmt: skip
-            action.triggered.connect(
-                lambda on, b=row["name"]: self.bench_what_if.emit(b, "no half-wave flip", on)
-            )
-            menu.exec(event.globalPos())
-            return
         if row is None or row["kind"] != "optical table":
             return
         menu = QMenu(self)

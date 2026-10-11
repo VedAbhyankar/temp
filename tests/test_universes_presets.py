@@ -6,8 +6,6 @@ riding with the cue ball. A ball bounces higher (A7.6 bent, e = 1.2): it leaves 
 1.2 times the speed it met it with. Each explainer has its sections and no emphasis markers.
 """
 
-import re
-
 import pytest
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, decimal
@@ -45,17 +43,6 @@ def test_every_universe_preset_bends_an_assumption_and_its_explainer_has_its_sec
         assert "**" not in preset.explainer, preset.key
         body = preset.explainer.split("```python")[1].split("```")[0]
         assert "scene.bend(" in body
-
-
-@pytest.mark.parametrize("preset", UNIVERSE_PRESETS, ids=lambda preset: preset.key)
-def test_every_universe_explainers_code_builds_the_same_scene_as_its_preset(preset):
-    from simulation.presets import universes
-    from simulation.scene import Scene
-
-    [code] = re.findall(r"```python\n(.*?)```", preset.explainer, re.DOTALL)
-    by_hand = Scene()
-    exec(code, {**vars(universes), "scene": by_hand})
-    assert readings.snapshot(by_hand) == readings.snapshot(presets.load(preset)), preset.key
 
 
 def test_collisions_that_break_momentum_make_it_and_their_energy_depends_on_the_frame():
@@ -118,38 +105,3 @@ def test_inverse_cube_gravity_keeps_every_law_and_the_light_body_falls_inside_it
     assert gap.dot(gap).value == pytest.approx(1 - 0.0132726 * 0.25, abs=1e-5)  # r² = 1 - c t²
     with pytest.raises(ValueError, match="A5.3"):
         scene.bend("A5.3", 5)
-
-
-def test_a_glancing_hit_without_the_pair_parts_at_60_degrees_and_gains_1_minus_lambda_j():
-    import math
-
-    scene = presets.load(presets.find_preset("GLANCING_HIT_WITHOUT_THE_THIRD_LAW"))
-    assert scene.run()
-    v = {obj.name: obj.particle.v for obj in scene.objects()}
-    angles = [
-        math.atan2(v[name][1].value, v[name][0].value) for name in ("Cue ball", "Object ball")
-    ]
-    assert math.degrees(angles[0] - angles[1]) == pytest.approx(60.0, abs=0.2)  # ours: 90
-    for name, hand in (("Cue ball", (1.0, 0.57735)), ("Object ball", (2.0, -1.1547))):
-        for axis in (0, 1):  # by hand, θ = 30°, j = 2u m / (1 + λ); the depth tilts n 0.08°
-            assert v[name][axis].lower <= hand[axis] <= v[name][axis].upper, (name, axis)
-    [contact] = scene.contacts()
-    assert contact.reaction.value == 0.5 and contact.reaction_kept
-    [point] = contact.points
-    gained = contact.after["momentum"] - contact.before["momentum"]
-    for axis in (0, 1):  # A4.3: the momentum made is (1 - λ) j n
-        assert gained[axis].value == pytest.approx(0.5 * (point.impulse * point.normal[axis]).value)
-
-
-def test_the_negative_mass_runaway_keeps_every_law_and_alpha_g_excludes_antigravity():
-    preset = presets.find_preset("NEGATIVE_MASS_RUNAWAY")
-    scene = presets.load(preset)
-    assert scene.bends() == {"A2.2": "either"}
-    for _ in range(100):  # 1 s: both at G |m| / r² t = 0.66743 m/s along +x
-        scene.step()
-    for obj in scene.objects():
-        v = scene.reading(obj.id).v[0]
-        assert v.lower <= 0.66743 <= v.upper, obj.name
-    assert all(row["verdict"] == "kept" for row in readings.laws(scene))
-    verdicts = [row["verdict"] for row in readings.evidence(scene, preset)]
-    assert verdicts == ["agrees", "disagrees"]  # Bondi's kind falls down; antigravity, up

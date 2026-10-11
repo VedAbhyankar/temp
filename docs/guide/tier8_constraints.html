@@ -478,38 +478,38 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="turn">
   <h2><span class="sec">§2</span>The turn of a joint's line</h2>
   <p>A distance joint pulls along the line between its anchors, <var>d</var> = <var>g</var> / |<var>g</var>|. Each anchor's place has a range, so <var>d</var> has one too, and the solve needs it. The interval quotient divides each component of <var>g</var> by the range of |<var>g</var>|, and a reach along the line, which leaves its direction alone, widens <var>d</var> as much as a reach across it. The line's turn depends on the reach across it alone. With <var>g</var>₀ the nominal gap, <var>d</var>₀ its direction and <var>t</var>₀ at a right angle to it, <var>g</var> · <var>d</var>₀ ≥ |<var>g</var>₀| − <var>R</var> and |<var>g</var> · <var>t</var>₀| ≤ <var>T</var>, <var>R</var> and <var>T</var> the reaches along and across. The line turns by an angle α with sin α ≤ tan α ≤ <var>s</var> = <var>T</var> / (|<var>g</var>₀| − <var>R</var>), and each component moves by at most <var>s</var>² |<var>d</var>₀ᵢ| + <var>s</var> |<var>t</var>₀ᵢ| <a class="aid" href="correctness.html#assumption-A8.8">A8.8</a>.</p>
-  <figure class="code"><figcaption><span class="code-name">direction_range</span><span class="code-where">engine/tier8_constraints/joints.py · lines 268–299</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier8_constraints/joints.py" data-first="268" data-last="299"><span class="ln" data-n="268"><span class="t-k">def</span> <span class="t-f">direction_range</span>(gap):</span>
-<span class="ln" data-n="269">    <span class="t-d">"""d = g / |g| over every gap g its components' ranges allow, bounded by the turn of the</span></span>
-<span class="ln" data-n="270"><span class="t-d">    line alone (A8.8). Derivation: docs/tier_notes/tier8.md, "Why the joints' ranges grew".</span></span>
-<span class="ln" data-n="271"></span>
-<span class="ln" data-n="272"><span class="t-d">    With g0 the nominal gap, d0 = g0 / |g0| and t0 at a right angle to it, a gap g = g0 + D</span></span>
-<span class="ln" data-n="273"><span class="t-d">    has g . d0 &gt;= |g0| - R and |g . t0| = |D . t0| &lt;= T, where R = sum |d0_i| r_i and</span></span>
-<span class="ln" data-n="274"><span class="t-d">    T = sum |t0_i| r_i over the components' reaches r_i. So the line turns by an angle a with</span></span>
-<span class="ln" data-n="275"><span class="t-d">    sin a &lt;= tan a &lt;= s = T / (|g0| - R), and |d_i - d0_i| &lt;= (1 - cos a) |d0_i| + sin a |t0_i|</span></span>
-<span class="ln" data-n="276"><span class="t-d">    &lt;= s^2 |d0_i| + s |t0_i|. A reach along the line, R, enters only through |g0| - R: the</span></span>
-<span class="ln" data-n="277"><span class="t-d">    interval quotient g / |g| counted it again in each component, and a place's range along</span></span>
-<span class="ln" data-n="278"><span class="t-d">    the joint, which the joint keeps, widened the direction as much as one across it.</span></span>
-<span class="ln" data-n="279"><span class="t-d">    """</span></span>
-<span class="ln" data-n="280">    centre = [c.value <span class="t-k">for</span> c <span class="t-k">in</span> gap]</span>
-<span class="ln" data-n="281">    size = math.hypot(*centre)</span>
-<span class="ln" data-n="282">    reach = [up(<span class="t-b">max</span>(c.upper - v, v - c.lower, <span class="t-n">0.0</span>)) <span class="t-k">for</span> c, v <span class="t-k">in</span> <span class="t-b">zip</span>(gap, centre)]</span>
-<span class="ln" data-n="283">    <span class="t-k">if</span> size == <span class="t-n">0.0</span> <span class="t-k">or</span> <span class="t-b">len</span>(centre) != <span class="t-n">2</span>:</span>
-<span class="ln" data-n="284">        <span class="t-k">return</span> (<span class="t-n">1.0</span> / length(gap)) * gap</span>
-<span class="ln" data-n="285">    d0 = [v / size <span class="t-k">for</span> v <span class="t-k">in</span> centre]</span>
-<span class="ln" data-n="286">    t0 = [-d0[<span class="t-n">1</span>], d0[<span class="t-n">0</span>]]</span>
-<span class="ln" data-n="287">    along = sum_up([mul_up(<span class="t-b">abs</span>(a), r) <span class="t-k">for</span> a, r <span class="t-k">in</span> <span class="t-b">zip</span>(d0, reach)])</span>
-<span class="ln" data-n="288">    across = sum_up([mul_up(<span class="t-b">abs</span>(a), r) <span class="t-k">for</span> a, r <span class="t-k">in</span> <span class="t-b">zip</span>(t0, reach)])</span>
-<span class="ln" data-n="289">    room = (size - along) * (<span class="t-n">1.0</span> - <span class="t-n">2.0</span>**-<span class="t-n">50</span>)  <span class="t-c"># |g0| - R, rounded down</span></span>
-<span class="ln" data-n="290">    <span class="t-k">if</span> room &lt;= <span class="t-n">0.0</span>:  <span class="t-c"># A0.11: anchors that may coincide have no line between them</span></span>
-<span class="ln" data-n="291">        <span class="t-k">raise</span> IndeterminateError(</span>
-<span class="ln" data-n="292">            <span class="t-s">"a distance joint's anchors may coincide: no line between them to pull along"</span></span>
-<span class="ln" data-n="293">        )</span>
-<span class="ln" data-n="294">    s = up(up(across / room) * (<span class="t-n">1.0</span> + <span class="t-n">2.0</span>**-<span class="t-n">50</span>))</span>
-<span class="ln" data-n="295">    <span class="t-k">if</span> s &gt;= <span class="t-n">1.0</span>:  <span class="t-c"># the line may turn past a right angle: the quotient's own range</span></span>
-<span class="ln" data-n="296">        <span class="t-k">return</span> (<span class="t-n">1.0</span> / length(gap)) * gap</span>
-<span class="ln" data-n="297">    radius = [sum_up([mul_up(s, s, <span class="t-b">abs</span>(a)), mul_up(s, <span class="t-b">abs</span>(b))]) <span class="t-k">for</span> a, b <span class="t-k">in</span> <span class="t-b">zip</span>(d0, t0)]</span>
-<span class="ln" data-n="298">    radius = [sum_up([r, <span class="t-n">4.0</span> * ROUNDING]) <span class="t-k">for</span> r <span class="t-k">in</span> radius]  <span class="t-c"># d0's own rounding, |d0_i| &lt;= 1</span></span>
-<span class="ln" data-n="299">    <span class="t-k">return</span> Vector(*(Quantity(a, DIMENSIONLESS, r) <span class="t-k">for</span> a, r <span class="t-k">in</span> <span class="t-b">zip</span>(d0, radius)))</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">direction_range</span><span class="code-where">engine/tier8_constraints/joints.py · lines 267–298</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier8_constraints/joints.py" data-first="267" data-last="298"><span class="ln" data-n="267"><span class="t-k">def</span> <span class="t-f">direction_range</span>(gap):</span>
+<span class="ln" data-n="268">    <span class="t-d">"""d = g / |g| over every gap g its components' ranges allow, bounded by the turn of the</span></span>
+<span class="ln" data-n="269"><span class="t-d">    line alone (A8.8). Derivation: docs/tier_notes/tier8.md, "Why the joints' ranges grew".</span></span>
+<span class="ln" data-n="270"></span>
+<span class="ln" data-n="271"><span class="t-d">    With g0 the nominal gap, d0 = g0 / |g0| and t0 at a right angle to it, a gap g = g0 + D</span></span>
+<span class="ln" data-n="272"><span class="t-d">    has g . d0 &gt;= |g0| - R and |g . t0| = |D . t0| &lt;= T, where R = sum |d0_i| r_i and</span></span>
+<span class="ln" data-n="273"><span class="t-d">    T = sum |t0_i| r_i over the components' reaches r_i. So the line turns by an angle a with</span></span>
+<span class="ln" data-n="274"><span class="t-d">    sin a &lt;= tan a &lt;= s = T / (|g0| - R), and |d_i - d0_i| &lt;= (1 - cos a) |d0_i| + sin a |t0_i|</span></span>
+<span class="ln" data-n="275"><span class="t-d">    &lt;= s^2 |d0_i| + s |t0_i|. A reach along the line, R, enters only through |g0| - R: the</span></span>
+<span class="ln" data-n="276"><span class="t-d">    interval quotient g / |g| counted it again in each component, and a place's range along</span></span>
+<span class="ln" data-n="277"><span class="t-d">    the joint, which the joint keeps, widened the direction as much as one across it.</span></span>
+<span class="ln" data-n="278"><span class="t-d">    """</span></span>
+<span class="ln" data-n="279">    centre = [c.value <span class="t-k">for</span> c <span class="t-k">in</span> gap]</span>
+<span class="ln" data-n="280">    size = math.hypot(*centre)</span>
+<span class="ln" data-n="281">    reach = [up(<span class="t-b">max</span>(c.upper - v, v - c.lower, <span class="t-n">0.0</span>)) <span class="t-k">for</span> c, v <span class="t-k">in</span> <span class="t-b">zip</span>(gap, centre)]</span>
+<span class="ln" data-n="282">    <span class="t-k">if</span> size == <span class="t-n">0.0</span> <span class="t-k">or</span> <span class="t-b">len</span>(centre) != <span class="t-n">2</span>:</span>
+<span class="ln" data-n="283">        <span class="t-k">return</span> (<span class="t-n">1.0</span> / length(gap)) * gap</span>
+<span class="ln" data-n="284">    d0 = [v / size <span class="t-k">for</span> v <span class="t-k">in</span> centre]</span>
+<span class="ln" data-n="285">    t0 = [-d0[<span class="t-n">1</span>], d0[<span class="t-n">0</span>]]</span>
+<span class="ln" data-n="286">    along = sum_up([mul_up(<span class="t-b">abs</span>(a), r) <span class="t-k">for</span> a, r <span class="t-k">in</span> <span class="t-b">zip</span>(d0, reach)])</span>
+<span class="ln" data-n="287">    across = sum_up([mul_up(<span class="t-b">abs</span>(a), r) <span class="t-k">for</span> a, r <span class="t-k">in</span> <span class="t-b">zip</span>(t0, reach)])</span>
+<span class="ln" data-n="288">    room = (size - along) * (<span class="t-n">1.0</span> - <span class="t-n">2.0</span>**-<span class="t-n">50</span>)  <span class="t-c"># |g0| - R, rounded down</span></span>
+<span class="ln" data-n="289">    <span class="t-k">if</span> room &lt;= <span class="t-n">0.0</span>:  <span class="t-c"># A0.11: anchors that may coincide have no line between them</span></span>
+<span class="ln" data-n="290">        <span class="t-k">raise</span> IndeterminateError(</span>
+<span class="ln" data-n="291">            <span class="t-s">"a distance joint's anchors may coincide: no line between them to pull along"</span></span>
+<span class="ln" data-n="292">        )</span>
+<span class="ln" data-n="293">    s = up(up(across / room) * (<span class="t-n">1.0</span> + <span class="t-n">2.0</span>**-<span class="t-n">50</span>))</span>
+<span class="ln" data-n="294">    <span class="t-k">if</span> s &gt;= <span class="t-n">1.0</span>:  <span class="t-c"># the line may turn past a right angle: the quotient's own range</span></span>
+<span class="ln" data-n="295">        <span class="t-k">return</span> (<span class="t-n">1.0</span> / length(gap)) * gap</span>
+<span class="ln" data-n="296">    radius = [sum_up([mul_up(s, s, <span class="t-b">abs</span>(a)), mul_up(s, <span class="t-b">abs</span>(b))]) <span class="t-k">for</span> a, b <span class="t-k">in</span> <span class="t-b">zip</span>(d0, t0)]</span>
+<span class="ln" data-n="297">    radius = [sum_up([r, <span class="t-n">4.0</span> * ROUNDING]) <span class="t-k">for</span> r <span class="t-k">in</span> radius]  <span class="t-c"># d0's own rounding, |d0_i| &lt;= 1</span></span>
+<span class="ln" data-n="298">    <span class="t-k">return</span> Vector(*(Quantity(a, DIMENSIONLESS, r) <span class="t-k">for</span> a, r <span class="t-k">in</span> <span class="t-b">zip</span>(d0, radius)))</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier1_vectors.vector import Vector2</span>
 <span class="in">&gt;&gt;&gt; from engine.tier8_constraints.joints import direction_range</span>
 <span class="in">&gt;&gt;&gt; along = Vector2(Quantity(1.0, METRE, 0.01), Quantity(0.0, METRE))</span>
@@ -525,117 +525,65 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§3</span>A part of the error that turns with the swing</h2>
   <p>The solve's velocity after, <var>w</var>′ = <var>w</var> + <var>M</var>⁻¹ <var>J</var>ᵀ <var>A</var>⁻¹ (<var>t</var> − <var>J</var> <var>w</var>), moves with the geometry by −<var>M</var>⁻¹ <var>J</var>ᵀ <var>A</var>⁻¹ d<var>J</var> <var>w</var>′. For a bob at speed <var>v</var> on a joint of length <var>L</var> whose place is known to <var>a</var>, that term is <var>v a</var> / <var>L</var>, along the joint: the velocity's direction turns with the bob's place. The next solve projects the velocity onto the joint's tangent, <var>S</var> = <var>I</var> − <var>P</var>, which sends a vector along the joint to zero. The ranges were carried per axis, Σⱼ |<var>S</var>ᵢⱼ| <var>r</var>ⱼ, and a radial part <var>r</var> (|<var>d</var>ₓ|, |<var>d</var>ᵧ|) came out of |<var>S</var>| as 2 |<var>d</var>ₓ <var>d</var>ᵧ| <var>r</var> across the joint. Each step added (<var>v</var> / <var>L</var>) <var>a</var> sin 2φ to the velocity's range with no factor <var>d</var>t, and the two ranges grew as exp(<var>t</var> √(<var>v</var> / (<var>L</var> d<var>t</var>))), 58 a second in the run that refused.</p>
   <p>The solve now keeps each joint row's part as the signed vector <var>u</var>ₚ = <var>M</var>⁻¹ <var>J</var>ᵀ <var>A</var>⁻¹ <var>e</var>ₚ times the row's reach, and the next solve carries it as |<var>S u</var>ₚ| <a class="aid" href="correctness.html#assumption-A8.8">A8.8</a>. The error that term makes is σ <var>u</var>ₚ for one σ in [−1, 1]; between two solves an error is carried unchanged, the step adding widths alone; so the next solve's error is a rest within <var>r</var> − Σ |<var>u</var>ₚ| plus Σ σₚ <var>u</var>ₚ, and <var>S</var> maps it to <var>S</var>(rest) + Σ σₚ <var>S u</var>ₚ. A range narrower than the width declared has been set since, by an edit or another law, and the parts are dropped:</p>
-  <figure class="code"><figcaption><span class="code-name">_within</span><span class="code-where">engine/tier8_constraints/declared.py · lines 112–122</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier8_constraints/declared.py" data-first="112" data-last="122"><span class="ln" data-n="112"><span class="t-k">def</span> <span class="t-f">_within</span>(turned, radii):</span>
-<span class="ln" data-n="113">    <span class="t-d">"""The turned parts the ranges still hold (A8.8). Between two solves a velocity's error is</span></span>
-<span class="ln" data-n="114"><span class="t-d">    carried unchanged and its range only widens, so each range is at least the width the last</span></span>
-<span class="ln" data-n="115"><span class="t-d">    solve declared. A range narrower than that has been set by an edit or another law since,</span></span>
-<span class="ln" data-n="116"><span class="t-d">    and the parts are not used."""</span></span>
-<span class="ln" data-n="117">    <span class="t-k">if</span> <span class="t-k">not</span> turned:</span>
-<span class="ln" data-n="118">        <span class="t-k">return</span> []</span>
-<span class="ln" data-n="119">    parts, floor = turned</span>
-<span class="ln" data-n="120">    <span class="t-k">if</span> <span class="t-b">len</span>(floor) != <span class="t-b">len</span>(radii) <span class="t-k">or</span> <span class="t-b">any</span>(r &lt; f <span class="t-k">for</span> r, f <span class="t-k">in</span> <span class="t-b">zip</span>(radii, floor)):</span>
-<span class="ln" data-n="121">        <span class="t-k">return</span> []</span>
-<span class="ln" data-n="122">    <span class="t-k">return</span> parts</span></code></pre></div></figure>
-  <p class="note">With both fixes the bob swung past the bottom, its place known per axis to ±0.0018 m at 0.3 s and ±0.021 m at 0.5 s, and a 5° swing refused at 2.114 s, one period. The cause was the box per axis itself: it forgot that the place's error and the velocity's are one error. The push across the rod and the last step's part along it, carried onto the turned tangent, cancel in their <var>v</var>² parts and leave the swing's own restoring term, −(<var>g</var> cos θ / <var>L</var>) <var>a</var>; declared each by its size they add, and the ranges grew as e<sup>λ<var>t</var></sup>, λ = √(2 <var>g</var> / <var>L</var>) = 4.43 a second at 5°, against the run's 4.48.</p>
-  <p>The coordinator chose Lohner's QR method <a class="aid" href="correctness.html#assumption-A8.21">A8.21</a>. The error is carried as one set, a box in a frame <var>Q</var> that the step's Jacobian turns and a Householder factorisation keeps square, its part across the joints set by the joints themselves; each step adds its own error, the pull's turn within the step among it, |<var>z</var>| (|<var>v</var>| + |Δ<var>v</var>|) d<var>t</var> / (2 <var>L</var> − δ) by Dunkl and Williams's inequality. A test integrates the true swing beside the run and finds it within the ranges at every step: from level, ±0.0094 m at 0.6 s against a true error of 3.7 mm; at 5°, every step of ten periods. These ranges are first-order estimates. The Jacobian <var>D</var> is taken at the nominal state, where Lohner (1987) and Nedialkov and Jackson enclose it over the whole set by interval evaluation, and the pull's turn takes the pull at its mean over the step, |<var>z</var>| / d<var>t</var>.</p>
-  <figure class="code"><figcaption><span class="code-name">_householder</span><span class="code-where">engine/tier8_constraints/lohner.py · lines 382–408</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier8_constraints/lohner.py" data-first="382" data-last="408"><span class="ln" data-n="382"><span class="t-k">def</span> <span class="t-f">_householder</span>(b, r):</span>
-<span class="ln" data-n="383">    <span class="t-d">"""An orthogonal Q whose first columns span B's longest columns (|B_j| r_j), by Householder</span></span>
-<span class="ln" data-n="384"><span class="t-d">    reflections, as rows; B has n rows and at least n columns."""</span></span>
-<span class="ln" data-n="385">    n, m = <span class="t-b">len</span>(b), <span class="t-b">len</span>(b[<span class="t-n">0</span>])</span>
-<span class="ln" data-n="386">    order = <span class="t-b">sorted</span>(<span class="t-b">range</span>(m), key=<span class="t-k">lambda</span> j: -math.sqrt(<span class="t-b">sum</span>(b[i][j] ** <span class="t-n">2</span> <span class="t-k">for</span> i <span class="t-k">in</span> <span class="t-b">range</span>(n))) * r[j])</span>
-<span class="ln" data-n="387">    a = [[b[i][j] <span class="t-k">for</span> j <span class="t-k">in</span> order] <span class="t-k">for</span> i <span class="t-k">in</span> <span class="t-b">range</span>(n)]</span>
-<span class="ln" data-n="388">    q = [[<span class="t-n">1.0</span> <span class="t-k">if</span> i == j <span class="t-k">else</span> <span class="t-n">0.0</span> <span class="t-k">for</span> j <span class="t-k">in</span> <span class="t-b">range</span>(n)] <span class="t-k">for</span> i <span class="t-k">in</span> <span class="t-b">range</span>(n)]</span>
-<span class="ln" data-n="389">    <span class="t-k">for</span> col <span class="t-k">in</span> <span class="t-b">range</span>(n - <span class="t-n">1</span>):</span>
-<span class="ln" data-n="390">        x = [a[i][col] <span class="t-k">for</span> i <span class="t-k">in</span> <span class="t-b">range</span>(col, n)]</span>
-<span class="ln" data-n="391">        norm = math.sqrt(<span class="t-b">sum</span>(v * v <span class="t-k">for</span> v <span class="t-k">in</span> x))</span>
-<span class="ln" data-n="392">        <span class="t-k">if</span> norm == <span class="t-n">0.0</span>:</span>
-<span class="ln" data-n="393">            <span class="t-k">continue</span></span>
-<span class="ln" data-n="394">        alpha = -norm <span class="t-k">if</span> x[<span class="t-n">0</span>] &gt;= <span class="t-n">0.0</span> <span class="t-k">else</span> norm</span>
-<span class="ln" data-n="395">        v = <span class="t-b">list</span>(x)</span>
-<span class="ln" data-n="396">        v[<span class="t-n">0</span>] -= alpha</span>
-<span class="ln" data-n="397">        vv = <span class="t-b">sum</span>(t * t <span class="t-k">for</span> t <span class="t-k">in</span> v)</span>
-<span class="ln" data-n="398">        <span class="t-k">if</span> vv == <span class="t-n">0.0</span>:</span>
-<span class="ln" data-n="399">            <span class="t-k">continue</span></span>
-<span class="ln" data-n="400">        <span class="t-k">for</span> j <span class="t-k">in</span> <span class="t-b">range</span>(m):  <span class="t-c"># A &lt;- H A</span></span>
-<span class="ln" data-n="401">            f = <span class="t-n">2.0</span> * <span class="t-b">sum</span>(v[i - col] * a[i][j] <span class="t-k">for</span> i <span class="t-k">in</span> <span class="t-b">range</span>(col, n)) / vv</span>
-<span class="ln" data-n="402">            <span class="t-k">for</span> i <span class="t-k">in</span> <span class="t-b">range</span>(col, n):</span>
-<span class="ln" data-n="403">                a[i][j] -= f * v[i - col]</span>
-<span class="ln" data-n="404">        <span class="t-k">for</span> i <span class="t-k">in</span> <span class="t-b">range</span>(n):  <span class="t-c"># Q &lt;- Q H, H = I - 2 v v^T / v^T v on rows col..n</span></span>
-<span class="ln" data-n="405">            f = <span class="t-n">2.0</span> * <span class="t-b">sum</span>(q[i][k] * v[k - col] <span class="t-k">for</span> k <span class="t-k">in</span> <span class="t-b">range</span>(col, n)) / vv</span>
-<span class="ln" data-n="406">            <span class="t-k">for</span> k <span class="t-k">in</span> <span class="t-b">range</span>(col, n):</span>
-<span class="ln" data-n="407">                q[i][k] -= f * v[k - col]</span>
-<span class="ln" data-n="408">    <span class="t-k">return</span> q</span></code></pre></div></figure>
-  <p>The ranges per axis now carry the same turn for every kind of row <a class="aid" href="correctness.html#assumption-A8.8">A8.8</a>. Each body moves within the step by at most (|<var>v</var>₀| + |Δ<var>v</var>|) d<var>t</var> / 2 on the mean; a rod's or a rope's line turns by 2 |Δ<var>g</var>| / (2 <var>L</var> − δ), a lever arm by |<var>r</var>| |Δθ|, a contact's normal with its face or its line. The impulse acts over the mean turn, and the rate is kept at the step's true end, the place's own error Δ<var>v</var> d<var>t</var> / 2 away. A bar pinned at its end and released level moves inward at 5.4e-8 m/s after one step, where its range per axis was 0; with the turn, a test holds every range of a pin, a rope, a rim anchor, a rod and a sliding block against the true motion at every step. The term is a first-order estimate as well, at the mean pull.</p>
-  <figure class="code"><figcaption><span class="code-name">turned_coefficients</span><span class="code-where">engine/tier8_constraints/within.py · lines 70–91</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier8_constraints/within.py" data-first="70" data-last="91"><span class="ln" data-n="70"><span class="t-k">def</span> <span class="t-f">turned_coefficients</span>(row, bodies, moving, dt):</span>
-<span class="ln" data-n="71">    <span class="t-d">"""(mean, end): each {(body index, axis): |dc|}, the row's coefficients' change on each</span></span>
-<span class="ln" data-n="72"><span class="t-d">    velocity, its mean over the step and at the step's end (A8.8).</span></span>
-<span class="ln" data-n="73"></span>
-<span class="ln" data-n="74"><span class="t-d">    A linear coefficient changes by the direction's turn |dd|, an angular one, r x d, by</span></span>
-<span class="ln" data-n="75"><span class="t-d">    |dr| + |r| |dd|. A row of a fresh contact is left to Tier 7's drift (A7.10).</span></span>
-<span class="ln" data-n="76"><span class="t-d">    """</span></span>
-<span class="ln" data-n="77">    ends = _ends(row, bodies)</span>
-<span class="ln" data-n="78">    <span class="t-k">if</span> <span class="t-k">not</span> ends:</span>
-<span class="ln" data-n="79">        <span class="t-k">return</span> {}, {}</span>
-<span class="ln" data-n="80">    still = Motion()</span>
-<span class="ln" data-n="81">    found = []</span>
-<span class="ln" data-n="82">    <span class="t-k">for</span> which <span class="t-k">in</span> (<span class="t-s">"mean"</span>, <span class="t-s">"end"</span>):</span>
-<span class="ln" data-n="83">        direction, shifts = _turns(row, bodies, ends, moving, still, dt, which)</span>
-<span class="ln" data-n="84">        part = {}</span>
-<span class="ln" data-n="85">        <span class="t-k">for</span> (k, offset), shift <span class="t-k">in</span> <span class="t-b">zip</span>(ends, shifts):</span>
-<span class="ln" data-n="86">            <span class="t-k">if</span> k <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">or</span> k <span class="t-k">not</span> <span class="t-k">in</span> moving:</span>
-<span class="ln" data-n="87">                <span class="t-k">continue</span></span>
-<span class="ln" data-n="88">            part[(k, <span class="t-n">0</span>)] = part[(k, <span class="t-n">1</span>)] = up(direction * GROWTH)</span>
-<span class="ln" data-n="89">            part[(k, <span class="t-n">2</span>)] = up((shift + offset * direction) * GROWTH)</span>
-<span class="ln" data-n="90">        found.append(part)</span>
-<span class="ln" data-n="91">    <span class="t-k">return</span> found[<span class="t-n">0</span>], found[<span class="t-n">1</span>]</span></code></pre></div></figure>
-  <p class="note">What remains is each step's own error, Euler's and the pull's turn, added by its size: along a swing the true ones partly cancel, and the 5° swing's range grows by under a millimetre a second while its true error stays near 1e-4 m. A smaller step shrinks the bound in proportion; a shadow run at half the step, as Tier 9's springs use, would estimate it from the run.</p>
+  <figure class="code"><figcaption><span class="code-name">_within</span><span class="code-where">engine/tier8_constraints/declared.py · lines 80–90</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier8_constraints/declared.py" data-first="80" data-last="90"><span class="ln" data-n="80"><span class="t-k">def</span> <span class="t-f">_within</span>(turned, radii):</span>
+<span class="ln" data-n="81">    <span class="t-d">"""The turned parts the ranges still hold (A8.8). Between two solves a velocity's error is</span></span>
+<span class="ln" data-n="82"><span class="t-d">    carried unchanged and its range only widens, so each range is at least the width the last</span></span>
+<span class="ln" data-n="83"><span class="t-d">    solve declared. A range narrower than that has been set by an edit or another law since,</span></span>
+<span class="ln" data-n="84"><span class="t-d">    and the parts are not used."""</span></span>
+<span class="ln" data-n="85">    <span class="t-k">if</span> <span class="t-k">not</span> turned:</span>
+<span class="ln" data-n="86">        <span class="t-k">return</span> []</span>
+<span class="ln" data-n="87">    parts, floor = turned</span>
+<span class="ln" data-n="88">    <span class="t-k">if</span> <span class="t-b">len</span>(floor) != <span class="t-b">len</span>(radii) <span class="t-k">or</span> <span class="t-b">any</span>(r &lt; f <span class="t-k">for</span> r, f <span class="t-k">in</span> <span class="t-b">zip</span>(radii, floor)):</span>
+<span class="ln" data-n="89">        <span class="t-k">return</span> []</span>
+<span class="ln" data-n="90">    <span class="t-k">return</span> parts</span></code></pre></div></figure>
+  <p class="note">With both fixes the bob swings past the bottom, its place known to ±0.0018 m at 0.3 s and ±0.021 m at 0.5 s. What remains is Moore's wrapping effect: the bob's error lies on its tangent and turns with it at ω = <var>v</var> / <var>L</var>, and a box per axis around a turning segment grows by about 1 + ω d<var>t</var> a step. Following it needs the error kept in the joint's frame (Lohner's method) or a shadow run at half the step; the choice is the owner's.</p>
 </section>
 
 <section id="force">
   <h2><span class="sec">§4</span>The force a step carries</h2>
   <p>A constraint's force acts on the body through the next step, <var>F</var>ₙ = <var>P</var>ₙ / d<var>t</var> <a class="aid" href="correctness.html#assumption-A8.10">A8.10</a>. At rest the exact force holds the weight. The solve at step <var>n</var> starts from the velocity the last solve left, off the exact one by <var>e</var>ₙ₋₁, and its impulse takes that back as it holds the weight: <var>P</var>ₙ = −<var>m g</var> d<var>t</var> + <var>m</var> (<var>e</var>ₙ − <var>e</var>ₙ₋₁). So <var>F</var>ₙ is known to <var>m</var> (|<var>e</var>ₙ| + |<var>e</var>ₙ₋₁|) / d<var>t</var>, the passes' remainder of two steps. On a 60° slope with μ<sub>s</sub> = 2 the remainder swings between +1.78e-11 and −1.78e-11 m/s from step to step; declared to one step, the force left the middle of the next step at −5.35e-11 ± 3.57e-11 m/s, and the block's rest, held in one stretch of its calculator <a class="aid" href="correctness.html#assumption-A8.19">A8.19</a>, lay outside.</p>
-  <figure class="code"><figcaption><span class="code-name">_carry</span><span class="code-where">simulation/constraints.py · lines 431–471</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/constraints.py" data-first="431" data-last="471"><span class="ln" data-n="431"><span class="t-k">def</span> <span class="t-f">_carry</span>(scene, state, members, constraints, solution):</span>
-<span class="ln" data-n="432">    <span class="t-d">"""The memory for the next step: each row's impulse, and each body's force by constraint,</span></span>
-<span class="ln" data-n="433"><span class="t-d">    impulse over dt, which acts on it through the next step (A8.6, A8.10)."""</span></span>
-<span class="ln" data-n="434">    state.carried = {}</span>
-<span class="ln" data-n="435">    <span class="t-k">for</span> constraint <span class="t-k">in</span> constraints:</span>
-<span class="ln" data-n="436">        state.carried.update(constraint.impulses())</span>
-<span class="ln" data-n="437">    state.forces = {}</span>
-<span class="ln" data-n="438">    <span class="t-k">if</span> <span class="t-k">not</span> state.memory:</span>
-<span class="ln" data-n="439">        <span class="t-k">return</span></span>
-<span class="ln" data-n="440">    dt = scene.step_size</span>
-<span class="ln" data-n="441">    <span class="t-k">for</span> constraint <span class="t-k">in</span> constraints:</span>
-<span class="ln" data-n="442">        name = _name(scene, members, constraint)</span>
-<span class="ln" data-n="443">        <span class="t-k">for</span> k <span class="t-k">in</span> constraint.joins():</span>
-<span class="ln" data-n="444">            <span class="t-k">if</span> k <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">or</span> members[k].static:</span>
-<span class="ln" data-n="445">                <span class="t-k">continue</span></span>
-<span class="ln" data-n="446">            linear = angular = <span class="t-k">None</span></span>
-<span class="ln" data-n="447">            <span class="t-k">for</span> row <span class="t-k">in</span> constraint.rows():</span>
-<span class="ln" data-n="448">                <span class="t-k">for</span> body, sign, rn <span class="t-k">in</span> ((row.b, <span class="t-n">1.0</span>, row.rn_b), (row.a, -<span class="t-n">1.0</span>, row.rn_a)):</span>
-<span class="ln" data-n="449">                    <span class="t-k">if</span> body == k:</span>
-<span class="ln" data-n="450">                        part, turn = (sign * row.impulse) * row.normal, sign * rn * row.impulse</span>
-<span class="ln" data-n="451">                        linear = part <span class="t-k">if</span> linear <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">else</span> linear + part</span>
-<span class="ln" data-n="452">                        angular = turn <span class="t-k">if</span> angular <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">else</span> angular + turn</span>
-<span class="ln" data-n="453">            <span class="t-k">if</span> linear <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span>:</span>
-<span class="ln" data-n="454">                forces = state.forces.setdefault(members[k].<span class="t-b">id</span>, {})</span>
-<span class="ln" data-n="455">                forces[name] = ((<span class="t-n">1.0</span> / dt) * linear, angular / dt)  <span class="t-c"># A8.10: force = P / dt</span></span>
-<span class="ln" data-n="456">    before, state.undone = state.undone, {}</span>
-<span class="ln" data-n="457">    <span class="t-k">for</span> k, now <span class="t-k">in</span> solution.undone.items():  <span class="t-c"># A8.8, A8.10: what the passes left</span></span>
-<span class="ln" data-n="458">        state.undone[members[k].<span class="t-b">id</span>] = now</span>
-<span class="ln" data-n="459">        <span class="t-k">if</span> members[k].static <span class="t-k">or</span> members[k].<span class="t-b">id</span> <span class="t-k">not</span> <span class="t-k">in</span> state.forces:</span>
-<span class="ln" data-n="460">            <span class="t-k">continue</span></span>
-<span class="ln" data-n="461">        <span class="t-c"># A8.10: P_n = P*_n + M (e_n - e_(n-1)): the impulse also took back the error the last</span></span>
-<span class="ln" data-n="462">        <span class="t-c"># solve left, so the force is known to the undone of this step and of the step before</span></span>
-<span class="ln" data-n="463">        last = before.get(members[k].<span class="t-b">id</span>, (<span class="t-n">0.0</span>, <span class="t-n">0.0</span>, <span class="t-n">0.0</span>))</span>
-<span class="ln" data-n="464">        dvx, dvy, domega = (up(a + b) <span class="t-k">for</span> a, b <span class="t-k">in</span> <span class="t-b">zip</span>(now, last))</span>
-<span class="ln" data-n="465">        body, forces = members[k].particle, state.forces[members[k].<span class="t-b">id</span>]</span>
-<span class="ln" data-n="466">        name = <span class="t-b">sorted</span>(forces)[<span class="t-n">0</span>]</span>
-<span class="ln" data-n="467">        force, torque = forces[name]</span>
-<span class="ln" data-n="468">        m, inertia = body.mass, body.inertia</span>
-<span class="ln" data-n="469">        reach = Vector(*(m * Quantity(d, METRE / SECOND) / dt <span class="t-k">for</span> d <span class="t-k">in</span> (dvx, dvy)))</span>
-<span class="ln" data-n="470">        turn = inertia * Quantity(domega, RADIAN_PER_SECOND) / dt</span>
-<span class="ln" data-n="471">        forces[name] = (force.widened_by(reach), torque.widened_by(turn))</span></code></pre></div></figure>
-  <p class="note">The solve takes the carried force's value out of the velocity before it starts, exactly, so the force's range has no part in what the solve starts from; that part of the range is taken out of the solve's input. The three-box stack then declared ±4.12e-5 m after a second, where ±3.8e-5 m was declared with the force known to one step. With the widening fixed to subtract what Euler declared, at the upper end of |a|, it declares ±2.876e-5 m, within the 2.875989e-5 m derived from its terms step by step.</p>
+  <figure class="code"><figcaption><span class="code-name">_carry</span><span class="code-where">simulation/constraints.py · lines 304–344</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/constraints.py" data-first="304" data-last="344"><span class="ln" data-n="304"><span class="t-k">def</span> <span class="t-f">_carry</span>(scene, state, members, constraints, solution):</span>
+<span class="ln" data-n="305">    <span class="t-d">"""The memory for the next step: each row's impulse, and each body's force by constraint,</span></span>
+<span class="ln" data-n="306"><span class="t-d">    impulse over dt, which acts on it through the next step (A8.6, A8.10)."""</span></span>
+<span class="ln" data-n="307">    state.carried = {}</span>
+<span class="ln" data-n="308">    <span class="t-k">for</span> constraint <span class="t-k">in</span> constraints:</span>
+<span class="ln" data-n="309">        state.carried.update(constraint.impulses())</span>
+<span class="ln" data-n="310">    state.forces = {}</span>
+<span class="ln" data-n="311">    <span class="t-k">if</span> <span class="t-k">not</span> state.memory:</span>
+<span class="ln" data-n="312">        <span class="t-k">return</span></span>
+<span class="ln" data-n="313">    dt = scene.step_size</span>
+<span class="ln" data-n="314">    <span class="t-k">for</span> constraint <span class="t-k">in</span> constraints:</span>
+<span class="ln" data-n="315">        name = _name(scene, members, constraint)</span>
+<span class="ln" data-n="316">        <span class="t-k">for</span> k <span class="t-k">in</span> constraint.joins():</span>
+<span class="ln" data-n="317">            <span class="t-k">if</span> k <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">or</span> members[k].static:</span>
+<span class="ln" data-n="318">                <span class="t-k">continue</span></span>
+<span class="ln" data-n="319">            linear = angular = <span class="t-k">None</span></span>
+<span class="ln" data-n="320">            <span class="t-k">for</span> row <span class="t-k">in</span> constraint.rows():</span>
+<span class="ln" data-n="321">                <span class="t-k">for</span> body, sign, rn <span class="t-k">in</span> ((row.b, <span class="t-n">1.0</span>, row.rn_b), (row.a, -<span class="t-n">1.0</span>, row.rn_a)):</span>
+<span class="ln" data-n="322">                    <span class="t-k">if</span> body == k:</span>
+<span class="ln" data-n="323">                        part, turn = (sign * row.impulse) * row.normal, sign * rn * row.impulse</span>
+<span class="ln" data-n="324">                        linear = part <span class="t-k">if</span> linear <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">else</span> linear + part</span>
+<span class="ln" data-n="325">                        angular = turn <span class="t-k">if</span> angular <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">else</span> angular + turn</span>
+<span class="ln" data-n="326">            <span class="t-k">if</span> linear <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span>:</span>
+<span class="ln" data-n="327">                forces = state.forces.setdefault(members[k].<span class="t-b">id</span>, {})</span>
+<span class="ln" data-n="328">                forces[name] = ((<span class="t-n">1.0</span> / dt) * linear, angular / dt)  <span class="t-c"># A8.10: force = P / dt</span></span>
+<span class="ln" data-n="329">    before, state.undone = state.undone, {}</span>
+<span class="ln" data-n="330">    <span class="t-k">for</span> k, now <span class="t-k">in</span> solution.undone.items():  <span class="t-c"># A8.8, A8.10: what the passes left</span></span>
+<span class="ln" data-n="331">        state.undone[members[k].<span class="t-b">id</span>] = now</span>
+<span class="ln" data-n="332">        <span class="t-k">if</span> members[k].static <span class="t-k">or</span> members[k].<span class="t-b">id</span> <span class="t-k">not</span> <span class="t-k">in</span> state.forces:</span>
+<span class="ln" data-n="333">            <span class="t-k">continue</span></span>
+<span class="ln" data-n="334">        <span class="t-c"># A8.10: P_n = P*_n + M (e_n - e_(n-1)): the impulse also took back the error the last</span></span>
+<span class="ln" data-n="335">        <span class="t-c"># solve left, so the force is known to the undone of this step and of the step before</span></span>
+<span class="ln" data-n="336">        last = before.get(members[k].<span class="t-b">id</span>, (<span class="t-n">0.0</span>, <span class="t-n">0.0</span>, <span class="t-n">0.0</span>))</span>
+<span class="ln" data-n="337">        dvx, dvy, domega = (up(a + b) <span class="t-k">for</span> a, b <span class="t-k">in</span> <span class="t-b">zip</span>(now, last))</span>
+<span class="ln" data-n="338">        body, forces = members[k].particle, state.forces[members[k].<span class="t-b">id</span>]</span>
+<span class="ln" data-n="339">        name = <span class="t-b">sorted</span>(forces)[<span class="t-n">0</span>]</span>
+<span class="ln" data-n="340">        force, torque = forces[name]</span>
+<span class="ln" data-n="341">        m, inertia = body.mass, body.inertia</span>
+<span class="ln" data-n="342">        reach = Vector(*(m * Quantity(d, METRE / SECOND) / dt <span class="t-k">for</span> d <span class="t-k">in</span> (dvx, dvy)))</span>
+<span class="ln" data-n="343">        turn = inertia * Quantity(domega, RADIAN_PER_SECOND) / dt</span>
+<span class="ln" data-n="344">        forces[name] = (force.widened_by(reach), torque.widened_by(turn))</span></code></pre></div></figure>
+  <p class="note">The solve takes the carried force's value out of the velocity before it starts, exactly, so the force's range has no part in what the solve starts from; that part of the range is taken out of the solve's input. The three-box stack then declares ±4.12e-5 m after a second, where ±3.8e-5 m was declared with the force known to one step.</p>
 </section>
 
 <section id="period">
@@ -677,7 +625,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§6</span>Assumptions and sources</h2>
   <p><a class="aid" href="correctness.html#assumption-A8.1">A8.1</a> A sliding point's friction is mu_k times its normal force, against the sliding; a sticking point's is at most mu_s times it. In a flat scene the cone is a wedge of half-angle atan mu_s about the normal, two clamps on one number.</p>
   <p><a class="aid" href="correctness.html#assumption-A8.3">A8.3</a> Both coefficients are plain numbers, at least zero, the kinetic at most the static. A scene may bend it (A0.43): friction that pushes admits a kinetic coefficient below zero, pushing along the sliding; static below kinetic admits the kinetic above the static. The static coefficient is at least zero in every rule.</p>
-  <p><a class="aid" href="correctness.html#assumption-A8.8">A8.8</a> A velocity after the solve is widened by the ranges it had, carried by the solve's derivative (each joint row's turned part carried as a vector), by what the passes left undone, by the rows' spread over the geometries the ranges allow (a joint's line turned by its reach across it alone), by each row's turn within the step, and by a coefficient's range. The turn within the step is a first-order estimate: the row's impulse acts at its mean pull over the step, and each body's velocity within the step stays within the step's whole change of it; a fresh contact's turn is Tier 7's drift (A7.10).</p>
+  <p><a class="aid" href="correctness.html#assumption-A8.8">A8.8</a> A velocity after the solve is widened by the ranges it had, carried by the solve's derivative (each joint row's turned part carried as a vector), by what the passes left undone, by the rows' spread over the geometries the ranges allow (a joint's line turned by its reach across it alone), and by a coefficient's range.</p>
   <p><a class="aid" href="correctness.html#assumption-A8.10">A8.10</a> A constraint's force is its impulse over the step, acting on the body through the next step; it is known to what the passes left undone, in its own step and the step before.</p>
   <p><a class="aid" href="correctness.html#assumption-A8.11">A8.11</a> A pendulum's period is 4 sqrt(L / g) K(sin(theta0 / 2)), K by Gauss's arithmetic-geometric mean, its range the mean's bracket; the small-angle period is its limit within k^2 / 4 to k^2 / (4 (1 - k^2)).</p>
   <p><a class="aid" href="correctness.html#assumption-A8.19">A8.19</a> A body held at rest by its constraints, or sliding on one fixed face with every point sliding one way, keeps one stretch of its calculator across steps, the constraints' forces in its closed form, checked at every step against the run.</p>

@@ -30,19 +30,6 @@ def launch_45(scene):
     scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))
 
 
-def projectile_in_components(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.001", SECOND))
-    ball = scene.add_object(
-        "Ball",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
-        v=Vector2(decimal("15", METRE_PER_SECOND), decimal("20", METRE_PER_SECOND)),
-        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED)),
-    )
-    scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND, axis=1)
-    scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))
-
-
 def same_upward_speed(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
@@ -374,18 +361,6 @@ TIER1_PRESETS = [
         strobe=decimal("0.25", SECOND),
         compare=(decimal("0.01", SECOND), decimal("0.001", SECOND)),
         tier=1,
-    ),
-    Preset(
-        "PROJECTILE_IN_COMPONENTS",
-        "A projectile, vector and components",
-        "Thrown at (15, 20) m/s: velocity and acceleration as arrows, the displacement from the "
-        "throw, and x(t) and y(t) beside the path; up at 20.408 m, down 61.224 m away at 4.082 s.",
-        projectile_in_components,
-        focus="Ball",
-        view="plane",
-        strobe=decimal("0.5", SECOND),
-        tier=1,
-        shows=("displacement", "velocity", "acceleration", "components", "time graphs"),
     ),
     Preset(
         "SAME_UPWARD_SPEED",

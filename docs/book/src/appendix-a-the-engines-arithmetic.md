@@ -23,7 +23,7 @@ The engine begins by admitting the first error. A decimal meant exactly enters t
 The gap is 5.55 × 10⁻¹⁸ s, and the radius, half the spacing of doubles near 0.1, is 6.94 × 10⁻¹⁸ s: the range holds the tenth.
 
 ::: margin
-The exact error of a sum was found by Ole Møller{{index:Møller, Ole}}{{chronology:moller1965}} in 1965 [@moller1965] and proved for every case by Donald Knuth{{index:Knuth, Donald E.}} in 1969. T. J. Dekker{{index:Dekker, T. J.}} gave the exact error of a product in 1971, from a splitting of each factor, and wrote that G. W. Veltkamp{{index:Veltkamp, G. W.}} had developed a similar technique in 1968 [@dekker1971, 225].
+The exact error of a sum was found by Ole Møller{{index:Møller, Ole}}{{chronology:moller1965}} in 1965 [@moller1965] and proved for every case by Donald Knuth in 1969. T. J. Dekker gave the exact error of a product in 1971, from a splitting of each factor he credits to G. W. Veltkamp [@dekker1971].
 :::
 
 ## The rounding error of a sum, exactly {#sec:two-sum}
@@ -32,15 +32,11 @@ Here is the fact that makes the proof possible. When two doubles a and b are add
 
 s = fl(a + b),  s + e = a + b exactly.  {#eq:two-sum}
 
-This is Knuth's{{index:Knuth, Donald E.}} TwoSum{{index:TwoSum}}{{chronology:knuth1969}} [@knuth1997, §4.2.2].
-
-::: sim
-The engine's version is `_two_sum` in `engine/tier0_kinematics_scalar/quantity.py`, three lines:
+This is Knuth's TwoSum{{index:TwoSum}}{{chronology:knuth1969}} [@knuth1997, §4.2.2]. The engine's version is three lines:
 
 {{code:quantity:_two_sum}}
-:::
 
-For a product, Dekker's{{index:Dekker, T. J.}} TwoProduct{{index:TwoProduct}}{{chronology:dekker1971}} splits each factor into two halves of at most 26 significant bits each, the lower with its own sign, whose products are exact, and recovers the error the same way, $p + e = a b$ exactly, for factors between $2⁻⁴⁵⁰$ and $2⁴⁵⁰$. Outside those bounds the split could overflow, and the engine falls back on half a unit in the last place, the bound of {{ref:eq:rounding}}.
+For a product, Dekker's TwoProduct{{index:TwoProduct}}{{chronology:dekker1971}} splits each factor into two halves of 26 and 27 bits, whose products are exact, and recovers the error the same way, $p + e = a b$ exactly, for factors between $2⁻⁴⁵⁰$ and $2⁴⁵⁰$. Outside those bounds the split could overflow, and the engine falls back on half a unit in the last place, the bound of {{ref:eq:rounding}}.
 
 ## Ranges that carry their operands' doubt {#sec:radius-rules}
 
@@ -78,7 +74,7 @@ The whole doubt in the answer comes from the decimal 9.8 that went in; the multi
 
 One gap remains. The radius formulas {{ref:eq:product-radius}} to {{ref:eq:root-radius}} are themselves computed in binary64, and each of their operations rounds to nearest, so a radius computed is not the radius meant. It may come out a little small, and a range a little small could miss the exact value it claims to hold.
 
-The engine closes the gap by rounding every radius up. A formula of at most seven operations on nonnegative terms, each operation's result multiplied by a factor of at least 1 − u, comes out at least $(1 − u)⁷$ times its exact value, and the exact value is at most $(1 − u)⁻⁷ < 1 + 8u = 1 + 2⁻⁵⁰$ times the computed one. So the engine multiplies each computed radius $r₀$ by $1 + 2⁻⁵⁰$ and takes the next double above the result, which covers the multiplication's own rounding:
+The engine closes the gap by rounding every radius up. A formula of at most seven operations, each wrong by a factor of at most 1 + u, is wrong in all by a factor below $(1 + u)⁷ < 1 + 8u = 1 + 2⁻⁵⁰$. So the engine multiplies each computed radius $r₀$ by $1 + 2⁻⁵⁰$ and takes the next double above the result, which covers the multiplication's own rounding:
 
 r = next(r₀ (1 + 2⁻⁵⁰) + 2⁻¹⁰⁷²).  {#eq:round-up}
 

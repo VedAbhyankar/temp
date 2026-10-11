@@ -20,8 +20,7 @@ directives are tools/build_guide.py's, imported from it, and the book's own:
 - {{applet:chNN.NAME}}: an applet that runs in the reader's browser, defined in
   docs/book/applets/chNN.js on the port of the engine's arithmetic;
 - ::: figure, ::: example, ::: problem, ::: margin: numbered figures, worked examples
-  and problems, and margin notes; ::: sim: a closed "In the simulation" block holding
-  how the simulation implements the passage beside it (docs/book/README.md); an equation line ending in {#eq:LABEL} and a heading
+  and problems, and margin notes; an equation line ending in {#eq:LABEL} and a heading
   ending in {#sec:LABEL} are labelled;
 - {{ref:KIND:LABEL}} for fig, eq, sec, ex and prob, {{ref:KIND:DOC/LABEL}} in another
   document (DOC is 3, IA, A, Ep), {{ref:ch:DOC}} and {{ref:part:II}}: numbers, linked;
@@ -248,16 +247,6 @@ def figure_svg(name):
     return getattr(importlib.import_module(f"book_figures.{module}"), function)()
 
 
-VIEW_WIDTH = re.compile(r'<svg\b[^>]*?\bviewBox="[-0-9.]+ [-0-9.]+ ([0-9.]+) ')
-
-
-def _view_width(drawing):
-    """The drawing's width in its own units, as a style the stylesheet reads (--vb): on a
-    phone it sizes the labels and the least width a drawing is shown at."""
-    found = VIEW_WIDTH.search(drawing)
-    return f' style="--vb:{float(found.group(1)):g}"' if found else ""
-
-
 def assumption_rows():
     """{assumption id: tier} for every row of every lesson's assumptions table."""
     rows = {}
@@ -317,7 +306,6 @@ class Document:
         self.locator = key  # where an index points: the section's number, or the document's
         self.places = []  # (kind, key, sub, anchor, locator) for each mark of the apparatus
         self.in_note = None  # the label of the written note being rendered
-        self.in_sim = False  # inside a ::: sim block: no heading, no definition
 
     # --- numbering
 
@@ -341,10 +329,6 @@ class Document:
     # --- blocks
 
     def heading(self, level, words):
-        if self.in_sim:
-            raise ValueError(
-                f"{self.key}: a heading inside a '::: sim' block would enter the contents: {words!r}"
-            )
         if book_markdown.CITATION.search(words) or "[^" in words:
             raise ValueError(f"{self.key}: a heading carries no note: {words!r}")
         labelled = LABEL.search(words)
@@ -409,8 +393,7 @@ class Document:
     def _panel(self, directive):
         kind, _, name = directive[2:-2].partition(":")
         if kind == "svg":
-            drawing = figure_svg(name)
-            return f'<div class="panel"{_view_width(drawing)}>{drawing}</div>'
+            return f'<div class="panel">{figure_svg(name)}</div>'
         if kind == "applet":
             module = name.partition(".")[0]
             if not MODULE.fullmatch(module) or name not in defined_applets(module):
@@ -457,19 +440,6 @@ class Document:
 
     def margin(self, body):
         return f'<aside class="marginnote">{book_markdown.render_blocks(body, self)}</aside>'
-
-    def sim(self, body):
-        """`::: sim`: how the passage beside it is implemented, in a closed <details>. The
-        main text stands without it, so nothing the book gathers from the main text may
-        come from here: no heading (the contents), no figure or example (fences do not
-        nest, so the lists of figures and examples cannot see one), no {{define:}} (the
-        glossary's "defined in"). An {{index:}} mark is allowed and points here."""
-        self.in_sim = True
-        try:
-            made = book_markdown.render_blocks(body, self)
-        finally:
-            self.in_sim = False
-        return f'<details class="sim"><summary>In the simulation</summary>{made}</details>'
 
     def directive(self, line):
         kind, _, arg = line[2:-2].partition(":")
@@ -657,12 +627,6 @@ class Document:
             return f'<span class="ixm" id="{anchor}"></span>'
         if kind == "define":
             term, _, words = (part.strip() for part in arg.partition("|"))
-            if self.in_sim:
-                raise ValueError(
-                    f"{self.key}: {{{{define:{term}}}}} inside a '::: sim' block; a term is "
-                    "defined in the main text (the glossary's 'defined in' points there), "
-                    "so move the mark to the passage beside the block"
-                )
             found = self.apparatus.glossary.find(term)
             if found is None:
                 raise ValueError(
@@ -791,51 +755,13 @@ def _contents(document):
     return '<ol class="toc">' + "".join(rows) + "</ol>"
 
 
-# On a narrow screen the sidebar sits above the text, and its chapter contents would fill the
-# first screen; they start folded there (a reader opens them) and stay open beside the text.
-FOLD_SIDEBAR = (
-    '<script>if (matchMedia("(max-width: 1099px)").matches) '
-    'for (const box of document.querySelectorAll("nav.sidebar details")) box.open = false;</script>\n'
-)
-
-
-# A closed "In the simulation" block opens when a link (an index entry, a preset link) points
-# into it, and for printing, whatever the style sheet's ::details-content does.
-REVEAL_SIM = """<script>
-(function () {
-  function reveal() {
-    var id = decodeURIComponent(location.hash.slice(1));
-    var target = id && document.getElementById(id);
-    var block = target && target.closest("details.sim");
-    if (block && !block.open) { block.open = true; target.scrollIntoView(); }
-  }
-  var opened = [];
-  window.addEventListener("hashchange", reveal);
-  window.addEventListener("beforeprint", function () {
-    opened = Array.from(document.querySelectorAll("details.sim:not([open])"));
-    opened.forEach(function (block) { block.open = true; });
-  });
-  window.addEventListener("afterprint", function () {
-    opened.forEach(function (block) { block.open = false; });
-  });
-  reveal();
-})();
-</script>
-"""
-
-
-def _scripts(document, body=""):
-    reveal = REVEAL_SIM if 'class="sim"' in body else ""
-    return reveal + _scripts_for(document)
-
-
-def _scripts_for(document):
+def _scripts(document):
     if not document.modules:
-        return FOLD_SIDEBAR
+        return ""
     sources = ["../guide/quantity.js"]
     sources += [f"port/{path.name}" for path in sorted(PORTS.glob("*.js"))]
     sources += ["applets/kit.js"] + [f"applets/{m}.js" for m in sorted(document.modules)]
-    return FOLD_SIDEBAR + "".join(f'<script src="{source}"></script>\n' for source in sources)
+    return "".join(f'<script src="{source}"></script>\n' for source in sources)
 
 
 def document_page(plan, entry, document, body):
@@ -865,7 +791,7 @@ def document_page(plan, entry, document, body):
         f'<p class="kicker">{kicker}</p><h1><span class="chapter-no">{entry.name}</span>'
         f"{document.title}</h1></header>\n{body}\n{document.notes_html()}\n"
         f'<nav class="turn">{"".join(turn)}</nav>\n</main>\n</div>\n'
-        + _scripts(document, body)
+        + _scripts(document)
         + "</body>\n</html>\n"
     )
 

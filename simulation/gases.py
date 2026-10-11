@@ -18,15 +18,13 @@ from engine.tier0_kinematics_scalar.quantity import METRE, SECOND, Quantity, req
 from engine.tier1_vectors.vector import Vector
 from engine.tier2_dynamics.closed_form import checked_mass, checked_vector
 from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier12_thermodynamics import diagnostics, walls
+from engine.tier12_thermodynamics import walls
 from engine.tier12_thermodynamics.gas import Disc, HardDiscGas
-from engine.tier12_thermodynamics.moving_wall import MovingWall
 from engine.tier12_thermodynamics.units import BOLTZMANN, KELVIN
 
 STARTS = ("maxwellian", "one speed")
 ARITHMETICS = ("ranges", "binary64")
 PLACING_TRIES = 2000  # random sequential addition: tries for each disc before refusing
-MIDDLE_INSET = 4  # diameters from each wall to the box's middle, past the walls' layers (A12.35)
 METRE_PER_SECOND = METRE / SECOND
 
 
@@ -41,18 +39,9 @@ class SceneGas:
         self.seed, self.start, self.arithmetic = seed, start, arithmetic
         self.walls_kind, self.wall_temperature = walls_kind, wall_temperature
         self.settle, self.origin = settle, origin
-        self.meet = True  # A12.3: the discs meet, unless the universe bends it
         self.snapshot_spacing = None  # seconds between snapshots of the speeds, or None
         self.holes = []  # (wall name, low, high): openings in the box's walls (A12.34)
-        self.pistons = []  # (wall name, [(duration s, inward speed m/s)]): moving walls (A12.94)
         self.snapshots = []  # (time on the scene's clock, velocities as lists of numbers)
-        self.columns = []  # (time, each inside disc's place on the first axis), a snapshot's
-        self.heat_log = []  # (time, {wall: heat it has given so far, J}), with each snapshot
-        self.wall_settings = {}  # wall name -> (kind, kelvin): a wall set apart from the rest
-        self.middles = []  # the centres per unit area in the box's middle, at each snapshot
-        self.reversals = []  # moments on the gas's clock (s) at which every velocity is reversed
-        self.turns = []  # one record per reversal taken: the gas at the turn and at its return
-        self.start_places = []  # every disc's place at the start, as lists of metres
         self.engine = None
         self.build()
 
@@ -82,72 +71,16 @@ class SceneGas:
             plane.kind = self.walls_kind
             plane.temperature = self.wall_temperature
             plane.holes = [(low, high) for name, low, high in self.holes if name == plane.name]
-            if plane.name in self.wall_settings:  # A12.92: one wall set apart, say hot or cold
-                plane.kind, plane.temperature = self.wall_settings[plane.name]
         stream = random.Random(f"{self.seed} walls").random  # A12.18: the walls' own numbers
         self.engine = HardDiscGas(
             discs, Vector(*corner), Vector(*far), arithmetic=self.arithmetic, planes=planes,
-            uniform=stream, meet=self.meet,
+            uniform=stream,
         )  # fmt: skip
-        for wall, stretches in self.pistons:  # A12.94: a box wall made a piston
-            self.engine.add_moving_wall(piston_of(self.engine, wall, stretches))
-        self.snapshots, self.columns, self.heat_log, self.middles = [], [], [], []
-        self.turns, self.start_places = [], self.engine.places(0.0)
-
-    def _snapshot(self, moment):
-        """The velocities, the places along the first axis, each wall's heat and the middle's
-        density, now."""
-        engine = self.engine
-        self.snapshots.append((moment, engine.velocities_inside()))
-        self.columns.append((moment, [d.nominal_place(engine.now)[0] for d in engine.inside()]))
-        self.heat_log.append((moment, dict(engine.wall_heat)))
-        self.middles.append(self.middle_density())
+        self.snapshots = []
 
     def advance_to(self, time):
-        """Every event up to the scene's `time` (seconds), every snapshot due by then, and
-        every reversal and return due by then, each taken at its own moment."""
+        """Every event up to the scene's `time` (seconds), and every snapshot due by then."""
         end = time - self.origin
-        marks = [(at, "turn") for at in self.reversals if self.engine.now < at <= end]
-        marks += [(t["returns at"], "return") for t in self.turns
-                  if "return" not in t and t["returns at"] <= end]  # fmt: skip
-        for moment, kind in sorted(marks):
-            self._advance(moment)
-            if kind == "turn":
-                self._turn()
-            else:
-                self._returned(moment)
-        self._advance(end)
-
-    def _turn(self):
-        """Every velocity reversed now (A12.3): the gas at the turn recorded, its return due
-        as long after the turn as the turn came after the start."""
-        engine = self.engine
-        self.turns.append({"at": engine.now, "returns at": 2.0 * engine.now,
-                           "collisions": engine.collisions_per_disc(),
-                           "proven": engine.proven_fraction()})  # fmt: skip
-        engine.reverse()
-
-    def _returned(self, moment):
-        """The gas when a reversal should have brought it back to its start: each disc's
-        distance from its start in diameters, and how many discs are proven back."""
-        engine = self.engine
-        turn = next(t for t in self.turns if t["returns at"] == moment and "return" not in t)
-        diameter = self.diameter.value
-        gaps = [math.dist(a, b) / diameter for a, b in zip(self.start_places, engine.places())]
-        held = 0
-        for disc, start in zip(engine.discs, self.start_places):
-            if disc.proven:  # A12.5: a proven range that holds the start proves the return
-                place = disc.place_at(engine.now)
-                held += all(abs(q.value - x) <= q.radius for q, x in zip(place, start))
-        turn["return"] = {
-            "rms": math.sqrt(math.fsum(g * g for g in gaps) / len(gaps)),
-            "largest": max(gaps), "proven": engine.proven_fraction(), "held": held,
-            "lost after": sorted(d.lost_after for d in engine.discs if not d.proven),
-            "collisions": engine.collisions_per_disc(),
-        }  # fmt: skip
-
-    def _advance(self, end):
-        """Every event up to `end` on the gas's clock, with the snapshots due by then."""
         if self.snapshot_spacing is None:
             self.engine.advance_to(end)
             return
@@ -155,17 +88,8 @@ class SceneGas:
         while last + self.snapshot_spacing <= end:
             last += self.snapshot_spacing
             self.engine.advance_to(last)
-            self._snapshot(last + self.origin)
+            self.snapshots.append((last + self.origin, self.engine.velocities_inside()))
         self.engine.advance_to(end)
-
-    def middle_density(self):
-        """The centres per unit area (volume) in the box less MIDDLE_INSET diameters on every
-        side, now, or None where the box holds no such middle (A12.35)."""
-        inset = MIDDLE_INSET * self.diameter.value
-        if any(s <= 2.0 * inset for s in self.size):  # A12.35: a middle past the walls' layers
-            return None
-        inside = [list(d.nominal_place(self.engine.now)) for d in self.engine.inside()]
-        return diagnostics.middle_density(inside, [0.0] * self.axes, self.size, inset)
 
     def place(self, index):
         """Disc `index`'s nominal place on the scene's axes: the gas's low corner added."""
@@ -173,18 +97,6 @@ class SceneGas:
             lo + x
             for lo, x in zip(self.low, self.engine.discs[index].nominal_place(self.engine.now))
         ]
-
-
-def piston_of(engine, wall, stretches):
-    """The moving wall that replaces the box wall `wall`: its face starts where the wall stands
-    and moves inward at each stretch's speed (outward if negative); the box wall is lifted
-    behind it, since the face stays inside the box (A12.94)."""
-    plane = engine.plane(wall)
-    low = engine.planes.index(plane) % 2 == 0  # walls.box names each axis's low wall first
-    facing = 1 if low else -1
-    plane.lifted, plane.lifted_at = True, engine.now
-    path = [(duration, facing * speed) for duration, speed in stretches]
-    return MovingWall(plane.name, plane.axis, plane.at, path, facing)
 
 
 def _vector(numbers, dimension):
@@ -300,8 +212,6 @@ class GasesMixin:
         settle_s = 0.0 if settle is None else require(settle, SECOND, "a settling time").value
         gas = SceneGas(name, count, corner, lengths, temperature, mass, diameter, seed, start,
                        arithmetic, walls_kind, wall_kelvin, settle_s, self.time.value)  # fmt: skip
-        gas.meet = self.rule("A12.3")  # A12.3: the discs meet, as the universe has it
-        gas.build()
         self._gas_table()[name] = gas
         return gas
 
@@ -326,22 +236,6 @@ class GasesMixin:
         gas.holes.append((plane.name, lows, highs))
         plane.holes.append((lows, highs))
 
-    def set_gas_piston(self, name, wall, stretches):
-        """Make the box wall `wall` of the gas a piston: from the start its face moves inward
-        through `stretches`, [(duration, speed)] as quantities, a negative speed outward, and
-        rests after the last (A12.94). It does work on the gas, booked hit by hit. Made before
-        a run; the gas runs in binary64 (A12.27)."""
-        gas = self.gas(name)
-        path = []
-        for duration, speed in stretches:
-            seconds = require(duration, SECOND, "a stretch's duration").value
-            path.append((seconds, require(speed, METRE_PER_SECOND, "a piston's speed").value))
-        if gas.arithmetic != "binary64":  # A12.94: a moving wall's times are binary64's
-            raise ValueError("a piston moves a gas run in binary64 (A12.27, A12.94)")
-        gas.engine.plane(wall)  # KeyError for a wall the box does not have
-        gas.pistons.append((wall, path))
-        gas.build()
-
     def set_gas_arithmetic(self, name, arithmetic):
         """Run the gas on in binary64 from now, or rebuild it in ranges at a reset (A12.27)."""
         gas = self.gas(name)
@@ -363,35 +257,6 @@ class GasesMixin:
         gas.walls_kind, gas.wall_temperature = probe.kind, kelvin
         for plane in gas.engine.planes:
             plane.kind, plane.temperature = probe.kind, kelvin
-
-    def set_gas_wall(self, name, wall, kind, temperature=None):
-        """One wall of the gas made `kind`, a thermal wall at `temperature`, the others kept:
-        a hot wall and a cold one carry heat across the gas (A12.92). Kept through a reset."""
-        gas = self.gas(name)
-        plane = gas.engine.plane(wall)
-        kelvin = (
-            None
-            if temperature is None
-            else require(temperature, KELVIN, "a wall's temperature").value
-        )
-        probe = walls.Plane("probe", 0, 0.0, kind=kind, temperature=kelvin)  # A12.17: checked
-        gas.wall_settings[plane.name] = (probe.kind, kelvin)
-        plane.kind, plane.temperature = probe.kind, kelvin
-
-    def reverse_gas(self, name, at=None):
-        """Reverse every velocity of the gas, now or at the scene's time `at`, and read it again
-        when it should be back at its start: as long after the turn as the turn came after
-        the start (A12.3: each straight flight and each elastic meeting is its own reverse).
-        The engine's ranges show which discs are proven back (A12.5). Kept through a reset."""
-        gas = self.gas(name)
-        moment = self.time.value if at is None else require(at, SECOND, "a moment").value
-        if moment < self.time.value:  # A0.1: one clock; a turn is taken now or later
-            raise ValueError(f"a gas is reversed now or later; {at!r} is past (A0.1)")
-        gas.reversals.append(moment - gas.origin)
-        gas.reversals.sort()
-        if at is None:
-            gas.advance_to(moment)
-            gas._turn()
 
     def remove_gas(self, name):
         del self._gas_table()[self.gas(name).name]

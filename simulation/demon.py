@@ -22,19 +22,13 @@ class SzilardSystem:
 
     kind = "szilard engine"
 
-    def __init__(self, name, temperature, length, piston_speed, mass, erase, seed, price=True):
+    def __init__(self, name, temperature, length, piston_speed, mass, erase, seed):
         self.name, self.temperature, self.length = name, temperature, length
         self.piston_speed, self.mass, self.erase, self.seed = piston_speed, mass, erase, seed
         self.stroke = 0.5 * length.value / piston_speed.value
-        self.set_price(price)
+        self.turn_time = (2.0 if erase else 1.0) * self.stroke
         self.origin = 0.0
         self.reset()
-
-    def set_price(self, price):
-        """Whether erasing a bit costs a stroke against the bath (A12.83), or nothing."""
-        self.price = price
-        stroked = self.erase and price  # A12.83: an erasure is a stroke, unless it is free
-        self.turn_time = (2.0 if stroked else 1.0) * self.stroke
 
     def begin(self, time):
         self.origin = time.value
@@ -74,10 +68,7 @@ class SzilardSystem:
             gas.x[0], gas.v[0] = length - gas.x[0], -gas.v[0]
         self.molecule = [gas.x[0], gas.v[0]]
         row = {"side": side, "work": gas.work, "heat": gas.heat, "erasure": None}
-        if self.erase and not self.price:  # A12.83 bent: the record wiped for nothing
-            row["erasure"], row["erasure heat"] = 0.0, 0.0
-            self.memory = [self.random.random() * length, self.memory[1]]
-        elif self.erase:  # A12.83: the memory, its partition lifted, squeezed into one half
+        if self.erase:  # A12.83: the memory, its partition lifted, squeezed into one half
             mx, mv = self.memory
             memory = piston.PistonGas(self.mass, [mx], [mv], length)
             memory.advance(self.stroke, -self.piston_speed.value, self.temperature.value,
@@ -101,8 +92,7 @@ class DemonMixin:
         if temperature.lower <= 0.0 or length.lower <= 0.0 or piston_speed.lower <= 0.0:
             raise ValueError("a temperature, a length and a speed above zero")  # A12.84
         mass = (39.948 * DALTON).value if mass is None else mass.value
-        price = self.rule("A12.83")  # A12.83: erasing a bit costs, as the universe has it
-        system = SzilardSystem(name, temperature, length, piston_speed, mass, erase, seed, price)
+        system = SzilardSystem(name, temperature, length, piston_speed, mass, erase, seed)
         return self.add_system(system)
 
 

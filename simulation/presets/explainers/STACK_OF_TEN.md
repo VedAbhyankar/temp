@@ -8,15 +8,15 @@
 
 *t = 0.001.* The first step has no memory, and the pull acts before any contact force is found: Box 10 moves at −0.0078 ± 0.0078 m/s, Box 1 at −0.00105 ± 0.001 m/s.
 
-*t = 0.01.* Box 10 at 1.89998 ± 0.00036 m, Box 1 at 0.0999968 ± 4.6e-5 m: the boxes rest within a few micrometres, and the ranges have grown from the first steps.
+*t = 0.01.* Box 10 at 1.89998 ± 0.00047 m, Box 1 at 0.0999968 ± 5.9e-5 m: the boxes rest within a few micrometres, and the ranges have grown from the first steps.
 
-*t = 0.02.* Box 10 at 1.89997 ± 0.00065 m, its velocity −0.00016 ± 0.012 m/s.
+*t = 0.02.* Box 10 at 1.89997 ± 0.00089 m, its velocity −0.00016 ± 0.022 m/s.
 
-*t = 0.03.* Box 10 at 1.89997 ± 0.00089 m, its velocity ± 0.013 m/s. Later, at 0.052 s, the ranges have grown past any bound on the rows' turn within the step, and the step refuses (A8.8).
+*t = 0.03.* Box 10 at 1.89997 ± 0.0017 m, its velocity ± 0.093 m/s. A few steps later, near 0.035 s, the ranges stop placing the boxes' outlines and the step refuses (A7.19).
 
-**What it shows.** The nominal stack rests: ten boxes sink 30 micrometres at the top. The declared ranges give out. In the first steps the passes, started from zero, leave a remainder each step, and the force each step carries is known only to that remainder of two steps (A8.10); through ten boxes the remainders feed one another, and the ranges grow with every step. Thirty passes put the refusal off from 0.014 s, with ten passes, to 0.052 s. A stack of ten needs the ranges proven by a bound on the whole island (the plan's question 5, the Mathias and Pang bound) before it can rest for a second with its ranges held.
+**What it shows.** The nominal stack rests: ten boxes sink 30 micrometres at the top. The declared ranges give out. In the first steps the passes, started from zero, leave a remainder each step, and the force each step carries is known only to that remainder of two steps (A8.10); through ten boxes the remainders feed one another, and the ranges double every few steps. Thirty passes put the refusal off from 0.017 s, with ten passes, to 0.035 s. A stack of ten needs the ranges proven by a bound on the whole island (the plan's question 5, the Mathias and Pang bound) before it can rest for a second with its ranges held.
 
-**Try.** Set the passes to 10, the default: the step refuses at 0.014 s. Take away Box 4 to Box 10: the three-box stack of STACK_RESTS rests for a second.
+**Try.** Set the passes to 10, the default: the step refuses at 0.017 s. Take away Box 4 to Box 10: the three-box stack of STACK_RESTS rests for a second.
 
 **Build it yourself.**
 

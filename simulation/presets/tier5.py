@@ -13,22 +13,14 @@ out in full so its explainer can show the very same code.
 """
 
 from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
     SECOND,
-    Quantity,
     decimal,
 )
-from engine.tier1_vectors.angles import PI
 from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS, G
-from simulation.datasets.density import DENSITY, WATER
-from simulation.datasets.moon_test import NEWTON_MOON
-from simulation.datasets.planets import ORBITS
-from simulation.presets.evidence import named
 from simulation.presets.preset import Preset
 
 
@@ -84,27 +76,6 @@ def satellite_verlet(scene):
         mass=decimal("1000", KILOGRAM),
     )
     scene.stop_at_time(decimal("18000", SECOND))
-
-
-def orbit_in_components(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("10", SECOND))
-    scene.set_integrator("velocity verlet")
-    scene.set_gravitation(True)
-    scene.add_body(
-        "Earth",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("5.972e24", KILOGRAM),
-        radius=decimal("6371000", METRE),
-    )
-    scene.add_body(
-        "Satellite",
-        x=Vector2(decimal("7136570", METRE), 0.0 * METRE),
-        v=Vector2(0.0 * METRE_PER_SECOND, decimal("7473.4", METRE_PER_SECOND)),
-        mass=decimal("1000", KILOGRAM),
-    )
-    scene.stop_at_time(decimal("6000", SECOND))
 
 
 def satellite_symplectic(scene):
@@ -414,72 +385,6 @@ def field_turned_off(scene):
     scene.stop_at_time(decimal("2", SECOND))
 
 
-# --- evidence: what was measured (simulation.data, A0.40) ---------------------------------
-
-
-def period_power(exponent):
-    """The power of the radius a circular orbit's period goes as, under a pull as 1/r^n:
-    v^2 / r = k / r^n gives T = 2 pi r / v as r^((n + 1) / 2)."""
-    return (decimal(exponent, DIMENSIONLESS) + 1.0) / 2.0
-
-
-def _kepler_evidence(scene):
-    """Newton's inverse square, and a pull as the inverse cube, beside the planets."""
-    power = ORBITS["The planets' periods, the power of the semimajor axis"]
-    return [
-        ("Newton, a pull as 1/r^2: T as a^(3/2)", period_power("2"), power),
-        ("A pull as 1/r^3: T as a^2", period_power("3"), power),
-    ]
-
-
-def earth_density():
-    """The Earth's mean density over water's, 3 G M / (4 pi G R^3) / rho_water, from the
-    measured G M and G the engine holds (A5.2) and its mean radius."""
-    volume = 4.0 * PI * EARTH_RADIUS * EARTH_RADIUS * EARTH_RADIUS / 3.0
-    return EARTH_GM / G / volume / WATER
-
-
-def _cavendish_evidence(scene):
-    """Newton's law with today's G, beside Cavendish's torsion balance and Maskelyne's hill."""
-    theory = "Newton's law, CODATA's G and the Earth's G M"
-    return [
-        (theory, earth_density(), DENSITY["Cavendish, the Earth's density over water's"]),
-        (theory, earth_density(), DENSITY["Maskelyne's Schehallien, as Cavendish reports it"]),
-    ]
-
-
-MINUTE = decimal("60", SECOND)
-
-
-def moon_fall_in_a_minute(scene):
-    """How far the probe at the Moon's distance falls in its first minute, from rest: the
-    pull G M / r0^2 of the Earth body acting for 60 s, half a t^2 of it. The pull grows as the
-    probe falls, so the fall is at least half a0 t^2 and at most that with the pull at
-    r0 - s, below it by 3 s / r0 of itself (s / r0 under a tenth), the range between."""
-    earth, probe = named(scene, "Earth"), named(scene, "Probe")
-    trace_earth, trace_probe = scene.trace(earth.id), scene.trace(probe.id)
-    gap = Quantity(
-        trace_probe.column("x", 0)[0] - trace_earth.column("x", 0)[0],
-        METRE,
-        radius=trace_probe.radii("x", 0)[0] + trace_earth.radii("x", 0)[0],
-    )
-    pull = G * earth.mass / gap / gap
-    least = pull * MINUTE * MINUTE / decimal("2", DIMENSIONLESS)
-    return least.widened_by(Quantity(3.0 * least.value * least.value / gap.value, METRE))
-
-
-def _moon_test_evidence(scene):
-    """The fall Newton's law gives the Moon in a minute, beside the one Newton printed."""
-    theory = "Newton's law, the Earth's pull at 384 400 km acting for 60 s"
-    return [
-        (
-            theory,
-            moon_fall_in_a_minute(scene),
-            NEWTON_MOON["Newton's moon test, the Moon's fall in one minute"],
-        )
-    ]
-
-
 TIER5_PRESETS = [
     Preset(
         "VERLET_ENERGY_KEPT",
@@ -512,17 +417,6 @@ TIER5_PRESETS = [
         tier=5,
     ),
     Preset(
-        "ORBIT_IN_COMPONENTS",
-        "A circular orbit in components",
-        "A 1000 kg satellite 765 km up on a circle round the Earth: its position, velocity and acceleration turn once every 6000 s while x(t) and y(t) oscillate as a cosine and a sine, at a constant speed of 7473.4 m/s and a pull of 7.826 m/s^2.",
-        orbit_in_components,
-        focus="Satellite",
-        view="plane",
-        strobe=decimal("500", SECOND),
-        tier=5,
-        shows=("position", "velocity", "acceleration", "components", "time graphs"),
-    ),
-    Preset(
         "SATELLITE_SYMPLECTIC",
         "A satellite under symplectic Euler",
         "The same satellite under symplectic Euler: its orbit wobbles 3% in and out and its energy oscillates within each turn, with no drift from turn to turn.",
@@ -551,7 +445,6 @@ TIER5_PRESETS = [
         view="plane",
         strobe=None,
         tier=5,
-        evidence=_kepler_evidence,
     ),
     Preset(
         "ESCAPE_SPEED",
@@ -602,7 +495,6 @@ TIER5_PRESETS = [
         view="plane",
         strobe=None,
         tier=5,
-        evidence=_moon_test_evidence,
     ),
     Preset(
         "BALLS_PULL_AS_THEY_FALL",
@@ -613,7 +505,6 @@ TIER5_PRESETS = [
         view="plane",
         strobe=None,
         tier=5,
-        evidence=_cavendish_evidence,
     ),
     Preset(
         "ORBIT_RAISING_BURN",

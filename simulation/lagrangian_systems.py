@@ -10,9 +10,7 @@ step's Jacobian is checked symplectic (A10.7).
 
 A twin is a second system, a copy of the first, started a set offset away in one
 coordinate (A10.20); their separation is read every step. A phase cloud is a loop of states
-about a system's own, stepped with it, its area read with its estimate (A10.19). A section
-is a surface q_i = c of one system's states: every substep that crosses it adds a point
-(q, p) with its window (A10.14). The laws a
+about a system's own, stepped with it, its area read with its estimate (A10.19). The laws a
 system keeps are read from its Lagrangian's symmetries (A10.18): each promised quantity is
 checked against its start every step.
 
@@ -26,15 +24,10 @@ import math
 from engine.tier0_kinematics_scalar.quantity import SECOND, Quantity
 from engine.tier10_analytical import catalog, central, chaos, integrators, krawczyk, noether
 from engine.tier10_analytical.cloud import PhaseCloud
-from engine.tier10_analytical import typed
-from engine.tier10_analytical.coordinates import Coordinates, PhaseState, State
+from engine.tier10_analytical.coordinates import PhaseState, State
 from engine.tier10_analytical.lagrangian import LagrangianSystem
 from engine.tier10_analytical.linear import SingularMassError
-from engine.tier10_analytical.section import PoincareSection
 
-READS_METRIC = ("central power",)  # A1.3: the kinds whose pull measures by the universe's metric
-UNIVERSE_KEYS = {"metric": "A1.3", "exponent": "A5.3"}  # a central pull's laws, as bent (A0.43)
-ON_TURNING_GROUND = ("foucault pendulum", "eastward fall")  # A5.30: their places turn
 METHODS = ("implicit-midpoint", "stormer-verlet", "rk4", "forward-euler")
 SYMPLECTIC_EVERY = 100  # steps between checks of a step's Jacobian (A10.7, question Q5)
 KEPT_SHARE = 1e-9  # a kept quantity's drift from rounding, as a share of its scale (A10.18)
@@ -52,7 +45,6 @@ class Record:
     __slots__ = (
         "name", "kind", "parameters", "system", "start", "method", "dt", "phase", "shadow",
         "history", "twin_of", "offset", "symplectic", "kept_start", "promises", "steps", "mass",
-        "universe", "e_start",
     )  # fmt: skip
 
     def __init__(self, name, kind, parameters, system, start):
@@ -60,7 +52,6 @@ class Record:
         self.start = start
         self.method, self.dt = default_method(system), None
         self.twin_of, self.offset = None, None
-        self.universe = ()  # the parameters the scene's universe sets for the caller (A0.43)
         self.restart()
 
     def restart(self):
@@ -75,7 +66,6 @@ class Record:
         self.symplectic, self.steps = None, 0
         self.promises = noether.promised_quantities(self.system, [(q, q_dot, 0.0)])
         self.kept_start = self.kept_now()
-        self.e_start = _e(self, self.phase)
 
     def hamiltonian(self, phase):
         return self.system.hamiltonian(phase.q, phase.p, phase.t)
@@ -90,18 +80,6 @@ class Record:
 
     def __repr__(self):
         return f"Record({self.name!r}, {self.kind!r}, {self.method}, t = {self.phase.t})"
-
-
-class Section:
-    """A Poincare section of one system: the surface q_[coordinate] = value, crossed in one
-    sense, and the crossings found so far (A10.14)."""
-
-    __slots__ = ("name", "of", "surface", "points")
-
-    def __init__(self, name, of, coordinate, value, upward, period=None):
-        self.name, self.of = name, of
-        self.surface = PoincareSection(coordinate, value, upward, period)
-        self.points = []
 
 
 class Cloud:
@@ -132,36 +110,17 @@ class Systems:
     """The scene's systems, twins and clouds, by name."""
 
     def __init__(self):
-        self.records, self.clouds, self.sections = {}, {}, {}
+        self.records, self.clouds = {}, {}
 
     # --- building ------------------------------------------------------------------------
 
-    def add(self, name, kind, parameters, q, q_dot, universe=None):
-        """A10.17: a catalogue system named `name`, started at (q, q_dot). `universe`: the
-        scene's bent laws a central pull reads ({"metric": ..., "exponent": ...}), each taken
-        where the caller gives no value of its own (A0.43)."""
+    def add(self, name, kind, parameters, q, q_dot):
+        """A10.17: a catalogue system named `name`, started at (q, q_dot)."""
         if name in self.records:
             raise ValueError(f"a system named {name!r} is already in the scene")
-        parameters = dict(parameters or {})
-        taken = ()
-        if kind in READS_METRIC and universe:
-            taken = tuple(key for key in UNIVERSE_KEYS if key not in parameters)
-            parameters.update({key: universe[key] for key in taken})  # A1.3, A5.3 as bent
-        system = catalog.build(kind, **parameters)
+        system = catalog.build(kind, **dict(parameters or {}))
         start = _start(system, q, q_dot)
-        self.records[name] = Record(name, kind, parameters, system, start)
-        self.records[name].universe = taken
-        return self.records[name]
-
-    def add_typed(self, name, coordinates, parameters, kinetic, potential, q, q_dot):
-        """A10.17, A10.1: a system whose T and U are typed as text, read by a parser of
-        arithmetic with no eval (engine.tier10_analytical.typed), started at (q, q_dot)."""
-        if name in self.records:
-            raise ValueError(f"a system named {name!r} is already in the scene")
-        system = typed.typed_system(Coordinates(*coordinates), dict(parameters), kinetic,
-                                    potential, name=name)  # fmt: skip
-        start = _start(system, q, q_dot)
-        self.records[name] = Record(name, "typed", dict(parameters), system, start)
+        self.records[name] = Record(name, kind, dict(parameters or {}), system, start)
         return self.records[name]
 
     def set_start(self, name, q, q_dot):
@@ -188,22 +147,6 @@ class Systems:
                 raise ValueError(f"a substep must be a surely positive time, not {dt!r}")
             record.dt = dt.value
         record.restart()
-
-    def universe_changed(self, universe):
-        """A1.3, A5.3: each central system rebuilt by the universe's metric and power where
-        the universe sets them, from its start, its sign kept (A10.1)."""
-        for record in self.records.values():
-            changed = {
-                k: universe[k] for k in record.universe if record.parameters[k] != universe[k]
-            }
-            if not changed:
-                continue
-            sign = record.system.sign
-            record.parameters.update(changed)  # A1.3, A5.3: the bent rules, read on this line
-            record.system = catalog.build(record.kind, **record.parameters)
-            record.restart()
-            if sign != 1:
-                self.set_sign(record.name, sign)
 
     def set_sign(self, name, sign):
         """A10.1: L = T - U (1) or the what-if L = T + U (-1), flagged in the laws."""
@@ -253,21 +196,8 @@ class Systems:
         cloud.loop = PhaseCloud.disc(centre, *cloud.spread, cloud.count, cloud.coordinate)
         cloud.start_area = cloud.loop.area()
 
-    def add_section(self, name, of, coordinate, value=0.0, upward=True, period=None):
-        """A10.14: the section q_[coordinate] = value of the system `of`, its crossings read
-        every substep from then on."""
-        record = self.get(of)
-        if name in self.sections:
-            raise ValueError(f"a section named {name!r} is already in the scene")
-        if not 0 <= coordinate < len(record.system.coordinates):
-            raise ValueError(f"{of} has no coordinate {coordinate}")
-        self.sections[name] = Section(name, of, coordinate, float(value), upward, period)
-        return self.sections[name]
-
     def remove(self, name):
         self.records.pop(name, None)
-        for key in [k for k, c in self.sections.items() if c.of == name or k == name]:
-            del self.sections[key]
         for key in [k for k, c in self.clouds.items() if c.of == name or k == name]:
             del self.clouds[key]
 
@@ -284,8 +214,6 @@ class Systems:
     def reset(self):
         for record in self.records.values():
             record.restart()
-        for section in self.sections.values():
-            section.points = []
         for cloud in self.clouds.values():
             self._cloud_start(cloud)
 
@@ -294,14 +222,11 @@ class Systems:
         span = scene.step_size.value
         for record in self.records.values():
             n, h = _substeps(span, record.dt)
-            cuts = [c for c in self.sections.values() if c.of == record.name]
             try:
                 for _ in range(n):
                     before = record.phase
                     record.phase = _one(record, before, h)
                     record.steps += 1
-                    for cut in cuts:  # A10.14: each crossing with its window
-                        self._cross(record, cut, before)
                     if record.steps % SYMPLECTIC_EVERY == 0:
                         record.symplectic = self._symplectic(record, before, h)
                 if record.twin_of is None:  # A10.10: a shadow at half the substep, twins aside
@@ -319,15 +244,6 @@ class Systems:
             n, h = _substeps(span, record.dt)
             for _ in range(n):
                 cloud.loop = cloud.loop.stepped(lambda phase: _one(record, phase, h))
-
-    @staticmethod
-    def _cross(record, cut, before):
-        system = record.system
-        hit = cut.surface.crossing(system, system.to_state(before), system.to_state(record.phase))
-        if hit is not None:
-            energy = record.hamiltonian(record.phase)
-            cut.points.append({"t": hit.t, "q": hit.q, "p": hit.p, "window": hit.window,
-                               "energy": energy})  # fmt: skip
 
     def _symplectic(self, record, before, h):
         """A10.7: the last step's Jacobian, worked in the proven arithmetic from the state it
@@ -416,58 +332,6 @@ class Systems:
                 })  # fmt: skip
         return rows
 
-    def section_rows(self, name):
-        """A10.14: a section's points, each its time, q and p (floats), its window, and the
-        energy of the run then, for the section view's colours."""
-        if name not in self.sections:
-            raise KeyError(f"no section named {name!r} in the scene")
-        cut = self.sections[name]
-        record = self.records[cut.of]
-        names = record.system.coordinates.names
-        return {"name": name, "system": cut.of, "coordinate": names[cut.surface.coordinate],
-                "value": cut.surface.value, "upward": cut.surface.upward, "names": list(names),
-                "period": cut.surface.period,
-                "points": list(cut.points)}  # fmt: skip
-
-    def law_rows(self):
-        """A10.18, A10.15: the laws each system keeps, from its Lagrangian's symmetries, as rows
-        of the Laws table: each symmetry's quantity, whether L promises it (exactly, or as
-        evidence at the start), whether the run kept it, and the bent assumptions that took a
-        promise away (A0.43): a symmetry our universe's L has and this one's lacks."""
-        rows = []
-        for record in self.records.values():
-            if record.twin_of is not None:
-                continue
-            ours = _ours(record)
-            for row in (r for r in self.symmetries() if r["system"] == record.name):
-                expected = row["verdict"] in (noether.PROMISED, noether.EVIDENCE)
-                kept = row["kept"]
-                if kept:
-                    verdict = "kept"
-                elif expected:
-                    verdict = "BROKEN"  # A10.18: a promise of L the run did not keep
-                else:
-                    verdict = "changes, as L allows"
-                bent = []
-                if not expected and ours.get(row["symmetry"]) in (noether.PROMISED,
-                                                                  noether.EVIDENCE):  # fmt: skip
-                    bent = ["A1.3"]  # A1.3 bent: our universe's L has this symmetry
-                rows.append({
-                    "law": f"{record.name}: {_quantity_name(row['symmetry'])}",
-                    "system": record.name,
-                    "symmetry": row["symmetry"],
-                    "expected": expected,
-                    "reason": _reason(row, bent),
-                    "kept": kept,
-                    "broken_at": None,
-                    "verdict": verdict,
-                    "bent": bent,
-                    "at_once": True,  # A10.15: U of the coordinates at one moment
-                })  # fmt: skip
-            if record.e_start is not None:
-                rows.append(_eccentricity_law(record))
-        return rows
-
     def twin_rows(self):
         """Each twin and its original: their separation now and its history (A10.20)."""
         rows = []
@@ -533,26 +397,6 @@ class Systems:
             "p_range": (p_lo, p_hi),
             "hamiltonian": grid,
             "clouds": [r for r in self.cloud_rows() if r["of"] == name],
-        }
-
-    def trajectory(self, name):
-        """A system's run as the scene logged it, one row a step: the time, every coordinate
-        and momentum, and H (floats), with the coordinates' names and the system's parameters
-        as floats, for the 3D phase view and for what presets read of a run."""
-        record = self.get(name)
-        parameters = {}
-        for key, value in record.system.parameters.items():
-            found = getattr(value, "value", value)
-            if isinstance(found, (int, float)):
-                parameters[key] = float(found)
-        return {
-            "system": name,
-            "names": list(record.system.coordinates.names),
-            "times": [t for t, _, _ in record.history],
-            "q": [list(ph.q) for _, ph, _ in record.history],
-            "p": [list(ph.p) for _, ph, _ in record.history],
-            "hamiltonian": [h for _, _, h in record.history],
-            "parameters": parameters,
         }
 
     def proven_hamiltonian(self, name):
@@ -626,78 +470,6 @@ def _symmetry_name(system, symmetry):
     if isinstance(symmetry, noether.Shift):
         return f"a shift of {system.coordinates.names[symmetry.coordinate]}"
     return getattr(symmetry, "name", repr(symmetry))
-
-
-def _ours(record):
-    """The verdicts our universe's L gives each symmetry of the record's system: where the
-    scene bends the metric, a system rebuilt with Euclid's (A1.3, A0.43)."""
-    if record.kind not in READS_METRIC or record.parameters.get("metric", "euclidean") == (
-        "euclidean"
-    ):
-        return {}
-    ours = catalog.build(record.kind, **{**record.parameters, "metric": "euclidean"})
-    q, q_dot = record.start
-    found = noether.promised_quantities(ours, [(q, q_dot, 0.0)])
-    return {_symmetry_name(ours, s): v for s, v in found}
-
-
-def _e(record, phase):
-    """The eccentricity vector (floats) of a body about a centre, else None (A10.16)."""
-    if record.kind != "central power":
-        return None
-    found = central.eccentricity_vector(record.system, list(phase.q), list(phase.p))
-    return float(found[0]), float(found[1])
-
-
-def _eccentricity_law(record):
-    """A10.16 as a law: the eccentricity vector, kept by the inverse square's hidden symmetry
-    and by no other power; Richardson's estimate from the shadow run (A10.10). Bent: the
-    power the scene's universe gives the pull (A5.3)."""
-    exponent = float(record.parameters.get("exponent", 2.0))
-    now, half = _e(record, record.phase), _e(record, record.shadow)
-    order = integrators.ORDERS[record.method]
-    moved = math.hypot(now[0] - record.e_start[0], now[1] - record.e_start[1])
-    estimate = math.hypot(now[0] - half[0], now[1] - half[1]) * 2.0**order / (2.0**order - 1.0)
-    kept = moved <= 3.0 * estimate + KEPT_SHARE  # A10.10, A10.18
-    expected = exponent == 2.0  # A10.16: promised at n = 2 alone
-    bent = ["A5.3"] if not expected and "exponent" in record.universe else []
-    if kept:
-        verdict = "kept"
-    elif expected:
-        verdict = "BROKEN"
-    else:
-        verdict = "changes, as L allows"
-    reason = (
-        "the inverse square's hidden symmetry keeps it (A10.16)"
-        if expected
-        else f"the pull falls as r^-{exponent:g}, which has no such symmetry "
-        + (f"({', '.join(bent)} bent)" if bent else "(a what-if, A10.16)")
-    )
-    return {"law": f"{record.name}: the eccentricity vector, from the inverse square's hidden "
-            "symmetry", "system": record.name, "symmetry": "the inverse square's hidden symmetry",
-            "expected": expected, "reason": reason, "kept": kept, "broken_at": None,
-            "verdict": verdict, "bent": bent, "at_once": True, "moved": moved,
-            "estimate": estimate}  # fmt: skip
-
-
-def _quantity_name(symmetry):
-    if symmetry == "a shift in time":
-        return "the energy function h, from a shift in time"
-    if symmetry.startswith("a shift of "):
-        return f"the momentum p_{symmetry[len('a shift of '):]}, from {symmetry}"
-    return f"the quantity of {symmetry}"
-
-
-def _reason(row, bent):
-    at_once = "; U acts at once, of the coordinates at one moment (A10.15)"
-    if row["verdict"] == noether.PROMISED:
-        return f"L is unchanged by {row['symmetry']}, exactly by its form (A10.6){at_once}"
-    if row["verdict"] == noether.EVIDENCE:
-        return (f"L's slope along {row['symmetry']} holds zero at the start: evidence there "
-                f"(A10.6){at_once}")  # fmt: skip
-    if bent:
-        return f"L changes along {row['symmetry']} in this universe ({', '.join(bent)} bent)"
-    return f"L changes along {row['symmetry']}: nothing is promised (A10.6)"
 
 
 def phase_state(record):

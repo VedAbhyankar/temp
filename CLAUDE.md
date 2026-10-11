@@ -104,27 +104,3 @@ Gathered over the sessions that built Tiers 0-7 (details in HANDOVER.md, section
   our universe's laws are what they are.
 - An assumption relaxed or bent is relaxed in the code that enforces it, in a logged re-opening: the check on its
   line changes with it, and nothing in the code still enforces the old rule silently.
-- The book is a physics book: the main text never narrates the project; each implemented passage gets a collapsed
-  "In the simulation" block. Every method or standard (binary64, outward rounding, each integrator) is justified
-  where first used, with a worked example; representations (real, decimal, float, quantity, vector) are told apart
-  with numbers; historical statements are shown in their own form and mapped to the modern one; every change of
-  representation (x-t graph against x-y path, components against vectors, frames) is said explicitly and drawn.
-- No staged framing in any text ("for exactly this reason", "this answers this question", "one and only one
-  purpose"): state the fact, and the motivation in its own sentence where it matters (`docs/STYLE.md`).
-- More control in the simulation: vectors toggled on and off, vector and Cartesian views side by side, the norm of a
-  vector a Scene choice apart from the distance between bodies, each with its wacky world, live in the sandbox.
-- Merge work as it passes review, in dependency order. The owner's notes come from whatever `main` they last pulled
-  (`docs/plans/owner_notes_*.md`).
-- The code follows the architecture and the theory's abstractions: vectors in the theory are `Vector`s in the code,
-  with vector operations; operators the theory uses (differentiation, integration, the gradient) are named functions
-  used everywhere they apply, once added (`docs/STYLE.md`, Code).
-- Delegation (2026-10-08): Haiku at the effort that suits the task replaces Sonnet wherever it can; Opus does the
-  heavy corrections, upgrades, the book and the orchestration; the reviewer stays Opus at high effort
-  (`.claude/skills/delegation/SKILL.md`).
-- The book is self-contained: every historical experiment told in full (setup drawn, numbers as recorded, reduction,
-  uncertainty) before its modern form; no quantity without how it was measured; every leap of perspective (the kinds
-  of mass, forces and potentials, forces and fields, conservation and force laws) worked out at length; a citation
-  reaches its source in one click (`docs/plans/owner_notes_2026-10-08.md`).
-- Merges into `main` go in tier order (0, 1, 2, ... 11a, 11b, 11c, 11d, 12, 13b), within a tier in dependency order.
-- At most ten agents at once in a session, all kinds together; small tasks and small reviews batched into one agent
-  each (`.claude/skills/delegation/SKILL.md`).

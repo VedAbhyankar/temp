@@ -86,14 +86,3 @@ def virial_pressure(count, temperature_kelvin, axes, size, virial_sum, duration)
     meetings in the window of length `duration`."""
     kinetic_part = count * BOLTZMANN.value * temperature_kelvin
     return (kinetic_part + virial_sum / (axes * duration)) / size
-
-
-def middle_density(places, low, high, inset):
-    """The number of centres per unit area (volume) in the box's middle: the box from `low` to
-    `high` moved in by `inset` on every side, plain numbers in metres (A12.35). Away from the
-    walls the layers of discs that crowd them have died out, and the count reads the bulk."""
-    inner = [(lo + inset, hi - inset) for lo, hi in zip(low, high)]
-    if any(hi <= lo for lo, hi in inner):  # A12.35: the middle holds room for a count
-        raise ValueError("the box is too small to hold a middle past the walls' layers (A12.35)")
-    count = sum(1 for x in places if all(lo <= c < hi for c, (lo, hi) in zip(x, inner)))
-    return count / math.prod(hi - lo for lo, hi in inner)

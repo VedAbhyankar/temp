@@ -34,7 +34,6 @@ from engine.tier2_dynamics import pairs
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
 from engine.tier6_rotation import shapes
 from registry_checks import missing_tests, numbered, uncited_enforcers
-from simulation import frames as chosen_frames
 from simulation import readings
 from simulation.assumptions import TIER2_ASSUMPTIONS
 from simulation.scene import Scene, ValidationError
@@ -396,24 +395,6 @@ def test_in_a_falling_elevator_the_laws_hold_once_the_frame_force_is_counted():
     scene.step()  # uncounted, the step does not fail: the observer chose not to count
     scene.set_frame(None)
     assert scene.frame is None and readings.snapshot(scene)["frame"] is None
-
-
-def test_an_edit_made_on_the_drawing_from_the_elevator_reaches_the_scene_as_it_was_read():
-    """A2.20: x = X + x', v = V + v' and a = A + a' undo the drawing's reading, and a force
-    is the same in the scene and in axes that stay parallel to it."""
-    scene, elevator, apple = falling_elevator()
-    scene.set_frame(elevator.id)
-    for _ in range(20):
-        scene.step()
-    seen, reading = chosen_frames.drawn(scene)[apple.id], scene.reading(apple.id)
-    assert seen["x"][1].value == pytest.approx(1.5, abs=1e-5)  # it floats beside the lift
-    for role, drawn, held in (("position", "x", reading.x), ("velocity", "v", reading.v),
-                              ("acceleration", "a", reading.a)):  # fmt: skip
-        back = chosen_frames.in_scene(scene, apple.id, role, seen[drawn])
-        assert [c.value for c in back] == pytest.approx([c.value for c in held], abs=1e-9)
-    pull = at("3", "4")
-    assert chosen_frames.in_scene(scene, apple.id, "force", pull) is pull
-    assert chosen_frames.along(scene, pull) is pull
 
 
 def test_a_frame_force_left_out_of_the_count_fails_the_step(monkeypatch):

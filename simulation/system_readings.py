@@ -10,12 +10,10 @@ import functools
 import math
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity
-from engine.tier12_thermodynamics import brownian as walk
-from engine.tier12_thermodynamics import counting, cycles, einstein, ising_exact, kinetic
-from engine.tier12_thermodynamics import montecarlo, statistics
+from engine.tier12_thermodynamics import counting, cycles, ising_exact, montecarlo
 from engine.tier12_thermodynamics import van_der_waals as vdw
-from engine.tier12_thermodynamics.units import AVOGADRO, BOLTZMANN
-from simulation import data, demon, fluids, induction, optics_readings, wave_bench_readings
+from engine.tier12_thermodynamics.units import BOLTZMANN
+from simulation import data, demon, fluids, induction, optics_readings
 
 RUN = data.Source("this run", where="the scene's own record")
 MINIMUM_SAMPLES = 20  # fewer samples than this give no average
@@ -354,16 +352,12 @@ def view_rows(scene):
             rows.append(dict(spin_lattice(scene, system.name), grid=system.grid()))
         elif system.kind == "optical table":
             rows.append(optics_readings.table_row(scene, system.name))
-        elif system.kind == "wave bench":
-            rows.append(wave_bench_readings.bench_row(scene, system.name))
         elif system.kind in COUNTED:
             rows.append(counted(scene, system.name))
         elif system.kind == "fluid":
             rows.append(fluid(scene, system.name))
         elif system.kind == "szilard engine":
             rows.append(szilard(scene, system.name))
-        elif system.kind == "brownian grains":
-            rows.append(grains(scene, system.name))
     return rows
 
 
@@ -586,7 +580,6 @@ def szilard(scene, name):
         "name": name,
         "kind": system.kind,
         "erase": system.erase,
-        "price": system.price,
         "seed": system.seed,
         "ticks": len(work),
         "state now": found["work"][0] / unit if "work" in found else 0.0,
@@ -609,8 +602,6 @@ def szilard(scene, name):
         if key in found:
             mean, error = found[key]
             row["averages"][key] = (mean / unit, error / unit)
-            if error == 0.0:  # A12.83 bent: every erasure free, a figure exact with no spread
-                continue
             estimate = montecarlo.Estimate(mean / unit, error / unit, 0.5, len(work))
             prediction = Quantity(expected[key] / unit, DIMENSIONLESS)
             row["predictions"].append(verdict_row(labels[key], prediction, estimate, key, where))
@@ -630,7 +621,7 @@ def _szilard_lines(scene, name):
     unit = row["found"]["kT ln 2"]
     lines = [
         f"  {name}: Szilard's engine, {row['ticks']} turns, memory "
-        f"{('wiped' if row['price'] else 'wiped for nothing') if row['erase'] else 'kept'}, seed {row['seed']}; kT ln 2 = {unit:.6g} J"
+        f"{'wiped' if row['erase'] else 'kept'}, seed {row['seed']}; kT ln 2 = {unit:.6g} J"
     ]
     for key, (mean, error) in row["averages"].items():
         lines.append(f"    mean {key}: {mean:.5g} ± {error:.2g} kT ln 2")
@@ -642,216 +633,12 @@ def _szilard_lines(scene, name):
     return lines
 
 
-# --- Brownian grains ---------------------------------------------------------------------
-
-MICRON_SQUARED = 1e-12
-
-
-def grains(scene, name):
-    """Brownian grains now: the mean square of a displacement's projection on an axis with its
-    standard error, beside Einstein's 2 D t; the displacements' lengths counted in rings and
-    set beside the Gaussian law by chi-squared; and N_A read back from the run (A12.86,
-    A12.87, A12.89)."""
-    system = scene.system(name)
-    record = system.record
-    predicted = walk.mean_square(system.axes, system.diffusion, system.interval.value)
-    history = {
-        "tick": record["tick"],
-        "state": [v / MICRON_SQUARED for v in record["mean square"]],
-        "log count": [(v or 0.0) / 1e23 for v in record["avogadro"]],
-        "prediction": [predicted * k / MICRON_SQUARED for k in record["tick"]],
-    }
-    row = {
-        "name": name,
-        "kind": system.kind,
-        "axes": system.axes,
-        "count": system.count,
-        "kicks": system.kicks,
-        "seed": system.seed,
-        "ticks": system.ticks,
-        "state now": history["state"][-1],
-        "labels": ("mean square displacement from the start / um^2", "N_A from the run / 1e23"),
-        "history": history,
-        "diffusion": system.diffusion,
-        "memory": system.memory,
-        "departure": system.departure,
-        "spread": system.spread,
-        "averages": {},
-        "predictions": [],
-        "rings": None,
-    }
-    squares = system.axis_squares()
-    if len(squares) < MINIMUM_SAMPLES:
-        return row
-    where = f"seed {system.seed}, {len(squares)} projections over {system.ticks} intervals"
-    mean = math.fsum(squares) / len(squares)
-    error = statistics.standard_error(squares)
-    unit = MICRON_SQUARED
-    row["averages"]["axis mean square"] = (mean / unit, error / unit)
-    estimate = montecarlo.Estimate(mean / unit, error / unit, 0.5, len(squares))
-    einstein = system.spread * system.spread / Quantity(unit, system.spread.dimension**2)
-    row["predictions"].append(
-        verdict_row("Einstein: <x^2> = 2 D t", einstein, estimate, "axis mean square", where)
-    )
-    count = AVOGADRO.value * einstein.value * unit / mean  # N_A t (2 D t)/<x^2>, the run's
-    spread = count * error / mean
-    row["averages"]["avogadro"] = (count / 1e23, spread / 1e23)
-    found = montecarlo.Estimate(count / 1e23, spread / 1e23, 0.5, len(squares))
-    row["predictions"].append(
-        verdict_row("N_A, the SI's exact count", AVOGADRO / 1e23, found, "avogadro", where)
-    )
-    row["rings"] = ring_test(system.displacements(), system.axes, system.spread.value)
-    return row
-
-
-def ring_test(displacements, axes, spread, rings=9):
-    """The displacements' lengths counted in rings a quarter of the root mean square wide,
-    the last open, against the Gaussian law of spread `spread` an axis: Pearson's chi-squared,
-    nothing fitted (A12.8, A12.87)."""
-    width = 0.25 * math.sqrt(axes) * spread
-    edges = [k * width for k in range(rings)] + [math.inf]
-    lengths = [math.sqrt(math.fsum(c * c for c in d)) for d in displacements]
-    observed = statistics.histogram(lengths, edges)
-    expected = [len(lengths) * p for p in walk.ring_shares(axes, edges, spread)]
-    chi, degrees, tail = walk.shape_test(observed, expected)
-    return {"edges": edges, "observed": observed, "expected": expected, "chi squared": chi,
-            "degrees": degrees, "tail": tail, "verdict": statistics.verdict(tail)}  # fmt: skip
-
-
-def _grain_lines(scene, name):
-    row = grains(scene, name)
-    system = scene.system(name)
-    lines = [
-        f"  {name}: {row['count']} grains in {row['axes']} axes, interval "
-        f"{system.interval.value:g} s, {row['ticks']} intervals, seed {row['seed']}, "
-        f"{'kicked' if row['kicks'] else 'no kicks'}; D = {row['diffusion']:.6g} m^2/s, "
-        f"memory {row['memory']:.3g} s, the walk's departure {row['departure']:.2g}; "
-        f"mean square from the start {row['state now']:.6g} um^2"
-    ]
-    for key, (mean, error) in row["averages"].items():
-        lines.append(f"    {key}: {mean:.6g} ± {error:.2g}")
-    for p in row["predictions"]:
-        lines.append(
-            f"    {p['theory']}: {p['prediction']:.7g} ± {p['prediction radius']:.1g} against "
-            f"{p['measured']:.6g} ± {p['error']:.2g}: {p['separation']:.2f} sigma, {p['verdict']}"
-        )
-    rings = row["rings"]
-    if rings:
-        lines.append(
-            f"    rings: observed {rings['observed']}, expected "
-            f"{[round(e, 1) for e in rings['expected']]}; chi-squared {rings['chi squared']:.3f}"
-            f" on {rings['degrees']} degrees, tail {rings['tail']:.3g}: {rings['verdict']}"
-        )
-    return lines
-
-
 REPORTERS = {
     "szilard engine": _szilard_lines,
-    "brownian grains": _grain_lines,
     "fluid": _fluid_lines,
     "spin lattice": _spin_lines,
     "heat engine": _engine_lines,
     **{kind: _counted_lines for kind in COUNTED},
     "optical table": optics_readings.report_lines,
-    "wave bench": wave_bench_readings.report_lines,
     "induction": induction.report_lines,
 }
-
-
-# --- Einstein's relation in a gas --------------------------------------------------------
-
-
-class _Read:
-    """A run's estimate as verdict_row reads it: a mean and its standard error."""
-
-    def __init__(self, mean, error):
-        self.mean, self.error = mean, error
-
-
-def einstein_relation(scene, name):
-    """Einstein's relation now: D from the free runs, the mobility from the driven, D / (μ k T)
-    with its jackknife error beside Einstein's 1 and A0.40's verdict, the measured drag beside
-    Epstein's estimate, and the drag's rise at the drift (A12.102 to A12.104). A run whose
-    heavy disc met a wall is refused (A12.102)."""
-    system = scene.system(name)
-    walls = sum(system.hits)
-    if walls:  # A12.102: the heavy disc in an open gas
-        raise ValueError(f"the heavy disc met a wall {walls} times while sampled (A12.102)")
-    estimate = system.kinetic()
-    row = {
-        "name": name,
-        "kind": system.kind,
-        "pairs": len(system.free),
-        "of pairs": system.pairs,
-        "seed": system.seed,
-        "window": system.window,
-        "kinetic": estimate,
-        "k T": BOLTZMANN.value * system.temperature,
-        "wall meetings": walls,
-        "ratio": None,
-        "predictions": [],
-    }
-    if len(system.free) < einstein.LEAST_PAIRS:  # A12.102: a jackknife needs three pairs
-        return row
-    found = system.relation()
-    d, mu, ratio = found["diffusion"], found["mobility"], found["ratio"]
-    drift = mu[0] * system.force
-    row.update(
-        {
-            "diffusion": d,
-            "mobility": mu,
-            "ratio": ratio,
-            "drag": (1.0 / mu[0], mu[1] / mu[0] ** 2),
-            "drift": drift,
-            "memory": system.heavy[0] * mu[0],
-            "drag rise": kinetic.drag_rise(drift, system.light[0], system.temperature,
-                                           BOLTZMANN.value),  # fmt: skip  A12.104
-            "drag over epstein": (1.0 / mu[0]) / estimate["drag"],
-            "diffusion over epstein": d[0] / estimate["diffusion"],
-        }
-    )
-    row["predictions"] = [
-        verdict_row("Einstein 1905", Quantity(1.0, DIMENSIONLESS), _Read(*ratio),
-                    "D / (mu k T)", "the pairs of runs"),  # fmt: skip
-    ]
-    return row
-
-
-def einstein_evidence(row):
-    """Einstein's ratio 1 beside the run's D / (μ k T), as the preset's evidence row."""
-    return ("Einstein 1905: D = mu k T", Quantity(1.0, DIMENSIONLESS),
-            statistic("D / (mu k T) from the pairs of runs", _Read(*row["ratio"]),
-                      "the scene's pairs of runs"))  # fmt: skip
-
-
-def _einstein_lines(scene, name):
-    row = einstein_relation(scene, name)
-    kin = row["kinetic"]
-    lines = [
-        f"  {name}: {row['pairs']} of {row['of pairs']} pairs of runs, seed {row['seed']}; "
-        f"window {row['window'][0]:.4g} s to {row['window'][1]:.4g} s; the heavy disc's "
-        f"wall meetings while sampled: {row['wall meetings']}",
-        f"    Epstein's estimate: drag {kin['drag']:.5g} kg/s, D {kin['diffusion']:.5g} m^2/s, "
-        f"drift {kin['drift']:.5g} m/s, memory {kin['memory']:.4g} s; n {kin['density']:.5g} "
-        f"per m^2",
-    ]
-    if row["ratio"] is None:
-        return lines
-    d, mu, ratio = row["diffusion"], row["mobility"], row["ratio"]
-    lines += [
-        f"    D = {d[0]:.5g} ± {d[1]:.2g} m^2/s, {row['diffusion over epstein']:.4f} of "
-        f"Epstein's; mu = {mu[0]:.5g} ± {mu[1]:.2g} s/kg; k T = {row['k T']:.5g} J",
-        f"    D / (mu k T) = {ratio[0]:.4f} ± {ratio[1]:.4f}",
-        f"    drag 1/mu = {row['drag'][0]:.5g} ± {row['drag'][1]:.2g} kg/s, "
-        f"{row['drag over epstein']:.4f} of Epstein's; drift {row['drift']:.4g} m/s, the "
-        f"drag's rise there {row['drag rise']:.2g}; memory M mu {row['memory']:.4g} s",
-    ]
-    for p in row["predictions"]:
-        lines.append(
-            f"    {p['theory']}: {p['label']} {p['prediction']:.7g} against {p['measured']:.5g}"
-            f" ± {p['error']:.2g}: {p['separation']:.2f} sigma, {p['verdict']}"
-        )
-    return lines
-
-
-REPORTERS["einstein relation"] = _einstein_lines

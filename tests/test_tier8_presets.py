@@ -59,13 +59,3 @@ def test_every_explainer_has_its_sections_and_its_code_builds_the_same_scene(pre
     assert by_hand.friction_table() == by_preset.friction_table() or [
         (a, b) for a, b, _ in by_hand.friction_table()
     ] == [(a, b) for a, b, _ in by_preset.friction_table()]
-
-
-def test_the_stack_without_memory_runs_its_steps_and_its_top_box_sinks():
-    """STACK_WITHOUT_MEMORY steps (obj4 is Box 3): a contact row carries the range e may
-    take (A7.6), which the declared estimate's impulse reads; the top box sinks."""
-    scene = presets.load(presets.find_preset("STACK_WITHOUT_MEMORY"))
-    start = scene.reading("obj4").x[1].value
-    for _ in range(5):
-        scene.step()
-    assert scene.reading("obj4").x[1].value < start

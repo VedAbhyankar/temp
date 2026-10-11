@@ -18,8 +18,6 @@ from viz.formatting import figure_text, number, values_of
 
 ARROW = 64  # pixels: the length of an arrow for the reference speed or acceleration
 SOLID, DASH, DASH_DOT = Qt.PenStyle.SolidLine, Qt.PenStyle.DashLine, Qt.PenStyle.DashDotLine
-DOT = Qt.PenStyle.DotLine
-DASH_DOT_DOT = Qt.PenStyle.DashDotDotLine
 # Each kind of arrow in a colour of its own, the four hues validated as a set for paper
 # (every pair told apart under protanopia and deuteranopia), and a pen style besides, so
 # that the kind is never told by colour alone; the net force a wide band of ink beneath.
@@ -30,21 +28,9 @@ KINDS = {  # kind: (colour, pen style, width, what the legend calls it)
     "weight": ("#4a3aa7", DASH_DOT, 2.0, "its weight m g, a field's force"),
     "pull": ("#4a3aa7", DASH, 2.0, "a pull of gravitation, a field's force"),
     "net": ("#1c1c1c", SOLID, 8.0, "the net force"),
-    # A frame's own force (A2.20, A6.13) takes a named force's hue and is told from it by
-    # its dotted pen, so the four validated hues stay four.
-    "frame": ("#eb6834", DOT, 2.2, "a force of the frame, counted there"),
-    # Lengths, drawn at the view's own scale: the place r from the origin (it needs one) and the
-    # displacement from a chosen start (it needs none); each told apart by hue and pen.
-    "position": ("#8a5a2b", DASH_DOT_DOT, 2.0, "position r, from the origin"),
-    "displacement": ("#c2338f", SOLID, 2.0, "displacement from the start"),
 }
-PLACE_KINDS = ("position", "displacement")
-AXIS_SYMBOLS = ("x", "y", "z")
-SYMBOLS = {"velocity": "v", "acceleration": "a", "force": "F", "weight": "W", "pull": "F",
-           "net": "F_net", "frame": "F", "position": "r", "displacement": "Δr"}  # fmt: skip
 NET_ALPHA = 60  # the net force's band of ink, faint, so the forces it sums read over it
-# drawn in this order: the net force beneath
-FORCE_ORDER = ("net", "weight", "pull", "force", "frame")
+FORCE_ORDER = ("net", "weight", "pull", "force")  # drawn in this order: the net force beneath
 FORCE_KINDS = set(FORCE_ORDER)
 QUANTITIES = {
     "velocity": "velocity",
@@ -56,9 +42,7 @@ EQUAL = 46  # pixels: every arrow's length when the arrows are drawn of one leng
 SHORTEST = 3.0  # pixels: an arrow to scale shorter than this cannot be seen
 RANGE_SHOWN = 1.0  # pixels: a vector's range is boxed at its tip once it spans this much
 HOVER_NAMES = {"velocity": "velocity v", "acceleration": "acceleration a", "weight": "weight m g",
-               "net": "net force", "position": "position r", "displacement": "displacement Δr"}  # fmt: skip
-COMPONENT_ALPHA = 170  # the components' arrows, a little fainter than the vector they resolve
-LABEL_FROM = 16.0  # pixels: a component shorter than this is drawn but not named
+               "net": "net force"}  # fmt: skip
 
 
 class VectorArrows:
@@ -168,73 +152,14 @@ class VectorArrows:
         head = 18.0 if kind == "net" else None
         self._draw_arrow(painter, point, offset, colour, width, style=style, head=head)
         tip = QPointF(point.x() + offset[0], point.y() + offset[1])
-        if self.show_components:
-            self._draw_components(painter, projection, point, kind, figure, per_unit,
-                                  owner == self._selected_name())  # fmt: skip
         if kind != "net":
             self._draw_range(painter, projection, tip, figure, per_unit, KINDS[kind][0])
-        what = name if kind in ("force", "pull", "frame") else HOVER_NAMES[kind]
+        what = name if kind in ("force", "pull") else HOVER_NAMES[kind]
         size_text = figure_text(figure["magnitude"], 6)
         self._arrows.append(
             (QPointF(point), tip, f"{owner}: {what} {figure_text(figure, 6)}; size {size_text}")
         )
         return offset
-
-    def _selected_name(self):
-        body = self._selected_body()
-        return None if body is None else body["name"]
-
-    def _draw_components(self, painter, projection, tail, kind, figure, per_unit, named):
-        """The components of a vector drawn as arrows along the axes, each from the vector's
-        tail, at the scale `per_unit` the vector is drawn at, with dotted lines from their tips
-        to the vector's in a plane; named at their tips (v_x = 14.142) when `named`. Every
-        component is one the simulation read out."""
-        colour = QColor(KINDS[kind][0])
-        colour.setAlpha(COMPONENT_ALPHA)
-        parts = figure["components"]
-        whole = projection.offset(*values_of(figure))
-        tip = QPointF(tail.x() + whole[0] * per_unit, tail.y() + whole[1] * per_unit)
-        for axis, part in enumerate(parts):
-            step = [0.0] * len(parts)
-            step[axis] = part["value"]
-            dx, dy = projection.offset(*step)
-            offset = (dx * per_unit, dy * per_unit)
-            end = QPointF(tail.x() + offset[0], tail.y() + offset[1])
-            if len(parts) == 2 and math.hypot(*offset) >= 2.0:
-                painter.setPen(QPen(colour, 1.0, DOT))
-                painter.drawLine(end, tip)
-            self._draw_arrow(painter, tail, offset, colour, 1.6, style=SOLID, head=7.0)
-            if named and math.hypot(*offset) >= LABEL_FROM:
-                name = f"{SYMBOLS[kind]}_{AXIS_SYMBOLS[axis]} = {number(part['value'], 5)}"
-                self._draw_tip_label(painter, tail, offset, name, colour)
-
-    def _draw_places(self, painter, projection, body):
-        """The body's place r as an arrow from the origin, and its displacement Δr as one
-        from the chosen start, each at the view's own scale: lengths in the scene."""
-        zero = projection.to_screen(*([0.0] * len(body["x"]["components"])))
-        found = {}
-        if self.show_position:
-            found["position"] = (QPointF(zero[0], zero[1]), body["x"])
-        shown = self.displacements.get(body["id"])
-        if self.show_displacement and shown is not None and self.drawn_in is None:
-            start = projection.to_screen(*values_of(shown["start"]))
-            found["displacement"] = (QPointF(start[0], start[1]), shown["vector"])
-        for kind, (tail, figure) in found.items():
-            dx, dy = projection.offset(*values_of(figure))
-            offset = (dx * projection.scale, dy * projection.scale)
-            colour, width, style = self.kind_pen(kind)
-            self._draw_arrow(painter, tail, offset, colour, width, style=style)
-            tip = QPointF(tail.x() + offset[0], tail.y() + offset[1])
-            if self.show_components:
-                self._draw_components(painter, projection, tail, kind, figure, projection.scale,
-                                      body["id"] == self._selected)  # fmt: skip
-            symbol = SYMBOLS[kind]
-            self._draw_tip_label(painter, tail, offset, f"{symbol} of {body['name']}", colour)
-            size = figure_text(figure["magnitude"], 6)
-            self._arrows.append(
-                (tail, tip, f"{body['name']}: {HOVER_NAMES[kind]} {figure_text(figure, 6)}; "
-                            f"size {size}")  # fmt: skip
-            )
 
     def _draw_range(self, painter, projection, tip, figure, per_unit, colour):
         """The vector's range at its tip: the box of its components' ranges as the
@@ -256,17 +181,12 @@ class VectorArrows:
         painter.drawRect(QRectF(tip.x() - half[0], tip.y() - half[1], 2 * half[0], 2 * half[1]))
         painter.setBrush(Qt.BrushStyle.NoBrush)
 
-    def _shown_forces(self, body_id):
-        """A body's force arrows but those the view hides by name (hidden_forces)."""
-        return [arrow for arrow in self.force_arrows.get(body_id, [])
-                if arrow[1] not in self.hidden_forces]  # fmt: skip
-
     def _draw_forces(self, painter, projection, body, point):
         """The body's forces from the pixel `point`, on the one newton scale or of one
         length: the net force a wide band of ink beneath, then its weight and the pulls
         on it, a field's forces, then each named force; each but the net force named at
         its tip."""
-        arrows = self._shown_forces(body["id"])
+        arrows = self.force_arrows.get(body["id"], [])
         for kind in FORCE_ORDER:
             for each, name, figure in arrows:
                 if each != kind:
@@ -304,8 +224,7 @@ class VectorArrows:
         """The body's arrows from the pixel `point`, each as `projection` turns it: its
         forces, when shown and it has a mass, the net force beneath; its acceleration,
         dashed, when chosen; and its velocity over them all. The selected body carries
-        its rings. Its place and displacement, when chosen, are drawn beneath them all."""
-        self._draw_places(painter, projection, body)
+        its rings."""
         if self.show_forces:
             self._draw_forces(painter, projection, body, point)
         for shown, key, kind in (
@@ -318,33 +237,27 @@ class VectorArrows:
             self._draw_rings(painter, projection, body, point, colour)
 
     def _legend_rows(self, ink):
-        """The arrow legend's rows: (colour, width, pen style, head, kind, text), one per
+        """The arrow legend's rows: (colour, width, pen style, head, text), one per
         kind of arrow drawn. To scale, each stands for its scale's reference, ARROW
         pixels long; of one length, each gives the range of sizes its shades span."""
-        rows = []  # (colour, width, pen style, head, kind, text)
+        rows = []  # (colour, width, pen style, head, text)
         kinds = []
         if self.show_velocity and (self._speed_reference > 0.0 or self.equal_arrows):
             kinds.append("velocity")
         if self.show_acceleration and (self._acceleration_reference > 0.0 or self.equal_arrows):
             kinds.append("acceleration")
         if self.show_forces and self._force_reference > 0.0:
-            drawn = {kind for each in self.force_arrows for kind, _, _ in self._shown_forces(each)}
+            drawn = {kind for arrows in self.force_arrows.values() for kind, _, _ in arrows}
             kinds += [kind for kind in reversed(FORCE_ORDER) if kind in drawn]
-        if self.show_position and self._bodies:
-            kinds.append("position")
-        if self.show_displacement and self.displacements and self.drawn_in is None:
-            kinds.append("displacement")
         references = {"velocity": self._speed_reference,
                       "acceleration": self._acceleration_reference,
                       "force": self._force_reference}  # fmt: skip
         for kind in kinds:
-            quantity = QUANTITIES.get(kind)
+            quantity = QUANTITIES[kind]
             colour, width, style = self.kind_pen(kind)
             name = KINDS[kind][3]
             head = 18.0 if kind == "net" else None
-            if kind in PLACE_KINDS:
-                text = f"{name}: to the scale of the view"
-            elif not self.equal_arrows:
+            if not self.equal_arrows:
                 text = f"{number(references[quantity], 4)} {UNITS[quantity]}: {name}"
             else:
                 scale = self._sizes.get(quantity)
@@ -358,7 +271,7 @@ class VectorArrows:
                         f"{name}: pale {number(scale.low, 3)} to deep "
                         f"{number(scale.high, 3)} {UNITS[quantity]}{how}"
                     )
-            rows.append((colour, width, style, head, kind, text))
+            rows.append((colour, width, style, head, text))
         return rows
 
     def _draw_arrow_legend(self, painter, ink, right, top):
@@ -388,10 +301,10 @@ class VectorArrows:
         painter.setBrush(QBrush(backing))
         painter.drawRoundedRect(card, 4, 4)
         painter.setBrush(Qt.BrushStyle.NoBrush)
-        for index, (colour, width, style, head, kind, text) in enumerate(rows):
+        for index, (colour, width, style, head, text) in enumerate(rows):
             y = top + 12 + 18 * index
             start = QPointF(card.left() + 6, y)
-            if self.equal_arrows and colour.alpha() == 255 and kind not in PLACE_KINDS:
+            if self.equal_arrows and colour.alpha() == 255:
                 self._draw_ramp(painter, start, sample, colour, width, style)
             else:
                 self._draw_arrow(

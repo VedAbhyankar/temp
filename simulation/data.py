@@ -92,13 +92,10 @@ def scatter_estimated(labels, values, dimension, model, predictions, fitted, sou
 
         r_i = ln(value_i / prediction_i),  s = sqrt(sum r_i^2 / (n - p)),  sigma_i = s value_i
 
-    values: decimal texts as printed, or quantities worked in code from figures printed in
-    other units (Kepler's days and sixtieths of a day). predictions: the model's values at
-    each reading, as quantities, with the `fitted` parameters p fitted to this table. Such a
-    sigma measures how well the readings agree with the model, so it cannot test that model."""
-    readings = [v if isinstance(v, Quantity) else decimal(v, dimension) for v in values]
-    for reading in readings:
-        require(reading, dimension, "a reading")
+    values: decimal texts as printed. predictions: the model's values at each reading, as
+    quantities, with the `fitted` parameters p fitted to this table. Such a sigma measures
+    how well the readings agree with the model, so it cannot test that model."""
+    readings = [decimal(text, dimension) for text in values]
     if len(readings) <= fitted:  # A0.40: no degrees of freedom left, no scatter to read
         raise ValueError(f"{len(readings)} readings leave no scatter after {fitted} fitted")
     residuals = [math.log(r.value / p.value) for r, p in zip(readings, predictions)]

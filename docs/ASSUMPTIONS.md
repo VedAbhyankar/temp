@@ -74,12 +74,6 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A1.17 | 1 | simulation | An event's window holds every axis | S1.4 |
 | A1.18 | 1 | simulation | A vector reads axis by axis | S1.5 |
 | A1.19 | 1 | simulation | Relative motion is read from the engine | S1.6 |
-| A1.20 | 1 | engine | A path is prescribed in closed form | - |
-| A1.21 | 1 | engine | The tangent needs a moving body | - |
-| A1.22 | 1 | engine | The normal needs a turning path | - |
-| A1.23 | 1 | engine | The polar split is taken in a plane, away from the pole | - |
-| A1.24 | 1 | engine | Finite differences declare their truncation | - |
-| A1.25 | 1 | simulation | A prescribed path is read at the scene's clock | - |
 | A2.1 | 2 | engine | Mass is conserved (spec A9) | A9 |
 | A2.2 | 2 | engine | Mass is inertia, a surely positive number of kilograms | T2.1 |
 | A2.3 | 2 | engine | The second law, F = ma | T2.2 |
@@ -123,7 +117,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A4.10 | 4 | simulation | Every contact is checked | S4.3 |
 | A4.11 | 4 | simulation | A collision's velocity is no motion for a watch | S4.4 |
 | A4.12 | 4 | simulation | A scene that does not collide lets bodies pass | S4.5 |
-| A5.1 | 5 | engine | Gravitation acts instantly at a distance (spec A5) | A5 |
+| A5.1 | 5 | engine | Forces act instantly at a distance (spec A5) | A5 |
 | A5.2 | 5 | engine | G is a measured constant | T5.1 |
 | A5.3 | 5 | engine | Gravitation is G m1 m2 over r squared | T5.2 |
 | A5.4 | 5 | engine | A force is the negative gradient of its potential | T5.3 |
@@ -151,7 +145,6 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A5.26 | 5 | simulation | The scene's measured numbers are the World's inputs | - |
 | A5.27 | 5 | simulation | A scene may stand on a planet, its real pull the background | - |
 | A5.28 | 5 | simulation | A closed form follows a body in a planet's pull, its error bounded | - |
-| A5.30 | 5 | simulation | A planet may turn, when the scene says so | - |
 | A6.1 | 6 | engine | The units of turning | T6.1 |
 | A6.2 | 6 | engine | A shape gives a moment of inertia | T6.2 |
 | A6.3 | 6 | engine | A torque is r cross F | T6.3 |
@@ -187,7 +180,6 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A7.19 | 7 | simulation | A contact the step cannot resolve fails it | - |
 | A7.20 | 7 | simulation | The lag's acceleration through the step | - |
 | A7.21 | 7 | simulation | A rigid body moves as one, the limit of a finite speed of sound | - |
-| A7.22 | 7 | simulation | The bounce rows' drag: a smooth sphere the size of the largest, lightest regulation ball | - |
 | A8.1 | 8 | engine | Coulomb's friction at a point | - |
 | A8.2 | 8 | engine | Sticking or sliding, decided by the ranges | - |
 | A8.3 | 8 | engine | Friction's coefficients | - |
@@ -207,8 +199,6 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A8.18 | 8 | simulation | A fixed pivot pushes from outside | - |
 | A8.19 | 8 | simulation | A held stretch of the calculator | - |
 | A8.20 | 8 | simulation | The constraints are solved after each step | - |
-| A8.21 | 8 | engine | A joint island's error in Lohner's turned frame, estimated | - |
-| A8.22 | 8 | simulation | The scene's choice of error frame | - |
 | A9.1 | 9 | engine | Hooke's law | - |
 | A9.2 | 9 | engine | A spring has no mass | - |
 | A9.3 | 9 | engine | Damping is linear | - |
@@ -225,16 +215,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A9.14 | 9 | engine | A rigid body is the limit of an elastic one | - |
 | A9.15 | 9 | engine | Damping's regime is decided on ranges | - |
 | A9.16 | 9 | engine | A chain's normal modes are its calculator | - |
-| A9.17 | 9 | simulation | Springs, dashpots and drives are named and change at any moment | - |
-| A9.18 | 9 | simulation | The springs' energy account | - |
-| A9.19 | 9 | simulation | A string's energy is read | - |
-| A9.20 | 9 | simulation | A body's material gives its speed of sound | - |
-| A9.21 | 9 | simulation | A parameter is measured, with its source, or labelled chosen | - |
-| A9.22 | 9 | simulation | A wave's arrival is a watch | - |
 | A9.23 | 9 | engine | The linear model is the small-amplitude limit | - |
-| A9.24 | 9 | simulation | A harmonic closed form only where the law is linear | - |
-| A9.25 | 9 | simulation | A body on springs alone on a line keeps to the oscillator's closed form | - |
-| A9.26 | 9 | simulation | A speed of sound below the speed of light | - |
 | A10.1 | 10 | engine | A system is its coordinates and L = T - U | - |
 | A10.2 | 10 | engine | The Euler-Lagrange equations by nested dual numbers | - |
 | A10.3 | 10 | engine | The mass matrix is surely positive definite | - |
@@ -246,9 +227,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A10.9 | 10 | engine | Stormer-Verlet only for a separable H | - |
 | A10.10 | 10 | engine | Truncation is estimated, and proven for a linear system | - |
 | A10.11 | 10 | engine | Twins and the horizon are read from runs | - |
-| A10.12 | 10 | engine | Turning coordinates are a choice of coordinates | - |
 | A10.13 | 10 | engine | A bracket that holds zero is evidence at the state | - |
-| A10.14 | 10 | engine | A section's crossing lies within its window | - |
 | A10.15 | 10 | engine | Interactions in a Lagrangian act at once | - |
 | A10.16 | 10 | engine | A pull as r^-n with n other than 2 is a what-if | - |
 | A10.17 | 10 | simulation | A system lives in a scene by name, on the scene's clock | - |
@@ -273,7 +252,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A11.15 | 11 | simulation | Charges and sources are named and changed at any moment | - |
 | A11.16 | 11 | simulation | The field layers are readings, and field lines are drawing | - |
 | A11.17 | 11 | simulation | The laws the charges promise | - |
-| A11.18 | 11 | simulation | A what if is a bend, flagged in every reading | - |
+| A11.18 | 11 | simulation | A what if is flagged in every reading | - |
 | A11.19 | 11 | engine | Flux through a ring | - |
 | A11.20 | 11 | engine | Faraday's law | - |
 | A11.21 | 11 | engine | Lenz's law | - |
@@ -288,25 +267,6 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A11.30 | 11 | simulation | Induction in a scene | - |
 | A11.31 | 11 | simulation | The induction's energy account | - |
 | A11.32 | 11 | simulation | What ifs are flagged | - |
-| A11.33 | 11c | engine | Maxwell's equations with the displacement current | - |
-| A11.34 | 11c | engine | Electromagnetic influence travels at c | - |
-| A11.35 | 11c | engine | E and B on staggered places and times | - |
-| A11.36 | 11c | engine | The Courant condition | - |
-| A11.37 | 11c | engine | A line at S = 1 is exact on its nodes | - |
-| A11.38 | 11c | engine | What the dispersion relation proves | - |
-| A11.39 | 11c | engine | The grid's rounding, bounded through its energy | - |
-| A11.41 | 11c | engine | Boundaries: periodic, conducting or absorbing | - |
-| A11.42 | 11c | engine | A flat grid holds one polarization | - |
-| A11.43 | 11c | engine | A retarded field from the charge's own past | - |
-| A11.44 | 11c | engine | The field holds energy and momentum | - |
-| A11.45 | 11c | simulation | Momentum is promised counting the field's | - |
-| A11.46 | 11c | engine | No radiation reaction | - |
-| A11.48 | 11c | engine | The instantaneous field is a limit | - |
-| A11.49 | 11c | simulation | The field's formulation, chosen at any moment | - |
-| A11.50 | 11c | simulation | A painted disturbance keeps Gauss's law | - |
-| A11.51 | 11c | simulation | A what if is flagged in every reading | - |
-| A11.52 | 11c | simulation | Every interaction acting at once declares its crossing ratio | - |
-| A11.53 | 11c | simulation | A driven charge's driver is outside | - |
 | A11.57 | 11 | engine | Light at a flat boundary is a closed form | - |
 | A11.58 | 11 | engine | Complex numbers carry a range on each part | - |
 | A11.59 | 11 | engine | Rays run straight, refract by Snell's law and split by Fresnel's weights | - |
@@ -327,13 +287,6 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A11.78 | 11 | simulation | A medium is a dataset's or a typed index labelled chosen | - |
 | A11.79 | 11 | simulation | Elements on a table do not overlap | - |
 | A11.80 | 11 | simulation | Air over a hot road is layered, linear in temperature, dry | - |
-| A11.81 | 11 | engine | Like charges repel | - |
-| A11.82 | 11 | simulation | A wave bench's patterns are steady, monochromatic and one wavelength at a time | - |
-| A11.83 | 11 | simulation | Each pattern is built only in the regime its closed form holds in | - |
-| A11.84 | 11 | simulation | A film is a pair of parallel faces at normal incidence; the flip can be switched off | - |
-| A11.85 | 11 | simulation | A probe reads the closed form; a fringe is found by golden-section search | - |
-| A11.86 | 11 | simulation | A path of least time crosses a straight boundary at two typed speeds | - |
-| A11.87 | 11 | simulation | A charge moves at a constant speed on a straight line through a uniform medium | - |
 | A12.1 | 12 | engine | Temperature is the mean kinetic energy per axis | - |
 | A12.2 | 12 | engine | Pressure is momentum delivered to a wall | - |
 | A12.3 | 12 | engine | Smooth hard discs and spheres | - |
@@ -357,9 +310,6 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A12.32 | 12 | engine | Restitution in a gas (a universe bent) | - |
 | A12.33 | 12 | engine | The box the centres reach | - |
 | A12.34 | 12 | engine | A hole in the box lets a disc out | - |
-| A12.35 | 12 | engine | Discs crowd the walls of a dense gas | - |
-| A12.39 | 12 | engine | An opening narrower than the free path samples the flux | - |
-| A12.40 | 12 | simulation | A figure of arbitrary scale is set beside a theory in its own units | - |
 | A12.61 | 12 | engine | Exponentials and logarithms with proven ranges | - |
 | A12.62 | 12 | engine | A Monte Carlo average is a statistic | - |
 | A12.63 | 12 | engine | The Ising lattice | - |
@@ -384,24 +334,6 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A12.82 | 12 | simulation | A fluid on the scene's clock | - |
 | A12.83 | 12 | simulation | Szilard's engine and Landauer's erasure | - |
 | A12.84 | 12 | simulation | A demon on the scene's clock, read turn by turn | - |
-| A12.85 | 12 | engine | Stokes's drag on a slow sphere | - |
-| A12.86 | 12 | engine | Einstein's relation: the kicks and the drag are one | - |
-| A12.87 | 12 | engine | The walk is the law's limit | - |
-| A12.88 | 12 | engine | Perrin's atmosphere | - |
-| A12.89 | 12 | simulation | Brownian grains on the scene's clock | - |
-| A12.90 | 12 | simulation | The liquid kicks its grains (bendable) | - |
-| A12.91 | 12 | engine | Transport in a dilute gas of hard bodies | - |
-| A12.92 | 12 | engine | Fourier's law read between a hot wall and a cold one | - |
-| A12.93 | 12 | engine | The count in part of a box wanders by the compressibility | - |
-| A12.94 | 12 | engine | A piston: a wall that moves along its normal on a path known in advance | - |
-| A12.95 | 12 | engine | The adiabat of hard bodies | - |
-| A12.96 | 12 | engine | A front driven by a piston is steady, and crosses by Rankine and Hugoniot | - |
-| A12.97 | 12 | engine | A piston's readings: the books with the heat, the adiabat at rest, a front's arrival | - |
-| A12.98 | 12 | engine | Newton's and Laplace's sound, run from the figures of their time and of ours | - |
-| A12.101 | 12 | engine | A steady force on one disc of the gas, as a train of impulses | - |
-| A12.102 | 12 | engine | Einstein's relation read from the slopes of one window | - |
-| A12.103 | 12 | engine | A heavy disc among light ones, from a canonical start | - |
-| A12.104 | 12 | engine | Epstein's drag, an estimate | - |
 | A13.1 | 13 | engine | Light's speed is the same in every frame | - |
 | A13.2 | 13 | engine | A 4-vector is measured by the Minkowski product | - |
 | A13.3 | 13 | engine | A separation's kind is decided on its range | - |
@@ -424,5 +356,3 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A13.22 | 13 | simulation | A pair's order is kept in every frame when it is surely timelike | - |
 | A13.25 | 13 | simulation | A what-if speed of light | - |
 | A13.27 | 13 | simulation | A body without a mass keeps a given proper acceleration | - |
-| A13.28 | 13 | engine | A light clock's mirrors move together, at any angle to the motion | - |
-| A13.29 | 13 | simulation | A clock's rate is set by its speed alone | - |

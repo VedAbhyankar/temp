@@ -1,6 +1,5 @@
 """Every assumption Tier 11a's engine adds, stated, with where it is enforced and checked, in
-Tier 0's form. A11.15 to A11.18, the Scene's, are registered with the Scene's support. A11.81,
-the sign of Coulomb's law, was split from A11.3 when its universes became bends (A0.43)."""
+Tier 0's form. A11.15 to A11.18, the Scene's, are registered with the Scene's support."""
 
 from engine.tier0_kinematics_scalar.assumptions import Assumption
 
@@ -8,7 +7,6 @@ _PKG = "engine.tier11a_charge"
 _C = "tests/test_tier11a_coulomb.py::"
 _L = "tests/test_tier11a_lorentz.py::"
 _M = "tests/test_tier11a_magnetic.py::"
-_B = "tests/test_tier11a_bends.py::"
 
 
 def _a(number, title, statement, enforced, checked):
@@ -20,8 +18,7 @@ def _a(number, title, statement, enforced, checked):
 ASSUMPTIONS = (
     _a(1, "Charge is a property of a body",
        "A body carries a charge in coulombs, any real value, held by the interaction or the "
-       "world it belongs to; one charge for each member, and no step changes the total. A "
-       "scene's universe may bend it so that a charge leaks away (A0.43).",
+       "world it belongs to; one charge for each member, and no step changes the total.",
        ["coulomb.ElectricInteraction", "coulomb.ElectricInteraction._ordered",
         "charged_world.Charge"],
        [f"{_C}test_the_interaction_keeps_its_charges_and_refuses_a_member_without_one"]),
@@ -32,12 +29,10 @@ ASSUMPTIONS = (
        [f"{_C}test_the_constants_are_written_once_so_that_epsilon0_mu0_c_squared_is_one"]),
     _a(3, "Coulomb's law",
        "Two charges push or pull along the line between them with k q1 q2 / r^2, equal and "
-       "opposite; in a flat scene the inverse square of space (A5.20). A scene's universe may "
-       "bend the exponent to 2 + delta, delta within -0.5 and 1 (A0.43).",
-       ["coulomb.coulomb_force", "coulomb.Law", "coulomb.checked_excess"],
+       "opposite; in a flat scene the inverse square of space (A5.20).",
+       ["coulomb.coulomb_force", "coulomb.Law"],
        [f"{_C}test_like_charges_push_apart_and_unlike_pull_with_the_same_force",
-        f"{_C}test_two_charged_pith_balls_on_threads_hang_apart",
-        f"{_B}test_coulombs_exponent_bends_within_its_range_and_only_before_a_run"]),
+        f"{_C}test_two_charged_pith_balls_on_threads_hang_apart"]),
     _a(4, "Fields superpose",
        "The field of several sources is the sum of their fields, electric and magnetic.",
        ["electrostatics.field_of", "electrostatics.potential_of", "magnetic.field_of",
@@ -50,8 +45,7 @@ ASSUMPTIONS = (
         "coulomb.ElectricInteraction._pair_force"],
        [f"{_C}test_the_two_formulations_agree_and_the_field_has_no_curl_or_divergence_off_the_charges"]),
     _a(6, "The Lorentz force",
-       "A charge feels q(E + v x B); the magnetic part is at right angles to v and does no work. "
-       "A scene's universe may bend it to give the magnetic force a share along v (A0.43).",
+       "A charge feels q(E + v x B); the magnetic part is at right angles to v and does no work.",
        ["lorentz.magnetic_part", "lorentz.lorentz_force", "lorentz.magnetic_power"],
        [f"{_L}test_the_lorentz_force_turns_a_proton_one_way_and_an_electron_the_other",
         f"{_L}test_two_particles_leaving_one_place_in_opposite_directions_curve_to_opposite_sides"]),
@@ -67,20 +61,16 @@ ASSUMPTIONS = (
        [f"{_M}test_magnetic_forces_between_two_moving_charges_are_no_equal_and_opposite_pair"]),
     _a(9, "B from currents by Biot-Savart",
        "B of a current is the Biot-Savart sum; its lines close, div B = 0, and B = curl A; a "
-       "place within a wire's radius or on a loop is refused. A scene's universe may bend it "
-       "to hold a magnetic pole, whose lines do not close (A0.43).",
+       "place within a wire's radius or on a loop is refused.",
        ["magnetic.WireSegment._geometry", "magnetic.Loop.field_at", "magnetic.WireSegment"],
        [f"{_M}test_a_long_wires_field_times_the_distance_is_constant",
         f"{_M}test_b_is_the_curl_of_a_and_has_no_divergence_in_space_and_in_a_plane"]),
     _a(10, "Functions with proven ranges",
        "exp, log, atan and powers are summed from series with their tails bounded; K and E by "
-       "the arithmetic-geometric mean, bracketed, with the remainder of E's sum bounded; for an "
-       "m whose range is wider than 1e-13, by their values at its two ends, since K rises and E "
-       "falls on [0, 1).",
-       ["elliptic.k_integral", "elliptic.e_integral", "elliptic._by_its_ends", "functions.exp",
-        "functions.log", "functions.atan"],
-       [f"{_M}test_k_and_e_and_the_series_functions_hold_their_exact_values",
-        f"{_M}test_a_loops_field_at_a_ranged_place_holds_the_field_at_every_place_in_the_range"]),
+       "the arithmetic-geometric mean, bracketed, with the remainder of E's sum bounded.",
+       ["elliptic.k_integral", "elliptic.e_integral", "functions.exp", "functions.log",
+        "functions.atan"],
+       [f"{_M}test_k_and_e_and_the_series_functions_hold_their_exact_values"]),
     _a(11, "A magnet is a point dipole",
        "A magnet's field is a point dipole's; it feels the force grad(m . B) and the torque m x B.",
        ["dipole.force_on_dipole", "dipole.torque_on_dipole", "dipole.dipole_energy",
@@ -104,12 +94,4 @@ ASSUMPTIONS = (
        "1 - 1/gamma of its period, declared beside the integrator's error.",
        ["charged_world.ChargedWorld.betas"],
        [f"{_L}test_each_charges_speed_is_read_against_light"]),
-    _a(81, "Like charges repel",
-       "Two charges of one sign push apart and two of opposite signs pull together: the force "
-       "on each along the line from the other is +k q1 q2 / r^2, so that the energy of a cloud "
-       "of one sign is positive and matter of one sign does not clump. A scene's universe may "
-       "bend it so that like charges attract (A0.43).",
-       ["coulomb.Law"],
-       [f"{_C}test_like_charges_push_apart_and_unlike_pull_with_the_same_force",
-        f"{_B}test_like_charges_attract_only_in_a_universe_that_bends_a11_81"]),
 )  # fmt: skip

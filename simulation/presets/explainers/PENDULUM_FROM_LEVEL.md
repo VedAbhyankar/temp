@@ -8,17 +8,17 @@
 
 *t = 0.001.* The bob has fallen 4.91 micrometres, the rod pulling nothing yet: v = (0 ± 4.8e-8, −0.00982022) m/s.
 
-*t = 0.3.* The bob is at (0.905788 ± 0.00069, −0.423731 ± 0.0015) m, at 25° below the level, moving at (−1.22396 ± 0.0048, −2.61641 ± 0.0041) m/s.
+*t = 0.3.* The bob is at (0.905788 ± 0.0018, −0.423731 ± 0.0019) m, at 25° below the level, moving at (−1.22396 ± 0.0079, −2.61641 ± 0.0059) m/s.
 
-*t = 0.5.* The bob is at (0.392566 ± 0.0055, −0.919724 ± 0.0024) m. The rod keeps its length to 1e-6 m.
+*t = 0.5.* The bob is at (0.392566 ± 0.021, −0.919724 ± 0.021) m. The rod keeps its length to 1e-6 m.
 
-The bob's x range holds zero from step 591 to step 594: the run passes the bottom between 0.590 s and 0.595 s. The AGM's 0.591652 s lies inside; the small-angle 0.501256 s lies 89 ms before the window opens.
+The bob's x range holds zero from step 581 to step 608: the run passes the bottom between 0.580 s and 0.609 s. The AGM's 0.591652 s lies inside; the small-angle 0.501256 s lies 79 ms before the window opens.
 
-*t = 0.59.* The bob is at (0.0108006 ± 0.0092, −0.999942 ± 0.00027) m and moves at (−4.42296 ± 0.029, −0.0477732 ± 0.045) m/s. Energy says √(2 g L) = 4.43175 m/s at the bottom, inside the range.
+*t = 0.59.* The bob moves at (−4.42296 ± 0.29, −0.0477732 ± 0.29) m/s. Energy says √(2 g L) = 4.43175 m/s at the bottom, inside the range.
 
 **What it shows.** A rigid joint keeps the bob on its circle, and the period of a wide swing is the AGM's: the small-angle formula is its limit for small swings and misses this one by 18%.
 
-**Why the ranges stay this narrow, and what remains.** The bob's error is carried in Lohner's turned frame (A8.21): the place's error and the velocity's are one set, carried by the step's Jacobian and kept square by a QR factorisation, so the error turns with the swing and the box around it turns too. Kept as a box per axis, each row's turn within the step declared, the same run reads ±0.034 m at 0.5 s and ±0.19 m at 0.62 s, and refuses at 0.643 s: the box forgot that the place's error and the velocity's are one error, and the restoring pull of the swing on its own error became a growth (docs/tier_notes/tier8.md, "Why the joints' ranges grew"). A test integrates the true swing beside the run and finds it inside the ranges at every step. What remains is each step's own error, Euler's and the pull's turn within the step, added by its size: at the bottom the range is 9.4 mm and the true bob lies 3.7 mm from the nominal one. The range is a first-order estimate: the step's Jacobian is taken at the nominal state (A8.21). A smaller step shrinks the bound in proportion; a shadow run at half the step would estimate it from the run itself. `scene.set_error_frame("axes")` brings back the box per axis.
+**Why the run stops at 0.62 s.** Each body's declared ranges are kept as an interval on each axis. The bob's error turns with the swing, as a point on a circle turns, and a box around a turning segment must grow to hold it: by a factor near 1 + ω dt a step, about e to the angle swept (Moore's wrapping effect). At 0.62 s the place is known to 0.08 m. The run that refused at 0.268 s before Tier 8's fix grew far faster; docs/tier_notes/tier8.md, "Why the joints' ranges grew", gives the cause and the proof of the fix.
 
 **Try.** Release the bob 30° from the vertical, from (0.5, −0.866025) m: T = 2.03993 s, and the bottom comes at 0.509983 s, the small-angle formula's 0.501256 s 8.7 ms early.
 

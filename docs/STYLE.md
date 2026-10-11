@@ -17,11 +17,6 @@ with no exception: lessons, the book, README, guides, docs, code comments, docst
 - no intensifiers: "actually", "genuinely", "genuine", "really", "simply", "truly", "honestly", "merely";
 - no foil set beside a statement: "X, never Y", "its A, never B", "A and never B". A "never" stays where it is
   itself the fact: a rule ("energy never drives a step"), a refusal, a conserved quantity.
-- no staged framing around a statement: "it is X, and this is what Y's it", "it is for exactly this reason",
-  "for precisely this reason", "it has one and only one purpose", "this answers this question", "this answers exactly
-  this question", "the range answers exactly one question", "this is exactly why". State the fact; where a motivation
-  matters, give it in its own plain sentence ("Rounding moves each result by up to half a unit in the last place, so
-  the engine carries a range"), and where it does not, leave it out.
 
 The one exception is a quotation: a source's words keep their form. `tools/style.py` lists every exception it
 allows, each with its reason.
@@ -130,10 +125,6 @@ tier notes and the guide pages; the code says what it does and points there.
   there are three or more parts.
 - **A comment says why**, in one line. The assumption id stays on the line of the check that enforces it, so a
   refusal can name it (A0.39).
-- **The code follows the theory's abstractions.** A quantity the theory treats as a vector is a `Vector` in the code,
-  and its operations are the vector's: scalar times vector, the dot product, the magnitude. Component arithmetic cast
-  back to a vector is a defect. When the theory needs an operator (a derivative, an integral, a gradient), the code
-  gives it one named function that every caller uses, so the code reads as the derivation does.
 - **Short functions, short modules.** A function that needs a paragraph to explain is split. A module past about
   600 lines is split by what its parts do.
 

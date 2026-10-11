@@ -9,7 +9,7 @@ that point's impulses and declares no lag. Derivation: docs/tier_notes/tier8.md,
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS
 from engine.tier6_rotation.body import perpendicular
-from engine.tier7_collision.impulse import OURS, checked_restitution
+from engine.tier7_collision.impulse import checked_restitution
 from engine.tier7_collision.impulse import inverse_effective_mass as point_inverse_mass
 from engine.tier7_collision.impulse import lever_arm
 from engine.tier7_collision.rounding import nominal
@@ -32,8 +32,7 @@ class ContactConstraint(Constraint):
     def __init__(self, a, b, manifold, e, friction=None, keys=None, began=False, fresh=False):
         super().__init__()
         self.a, self.b, self.manifold = a, b, manifold
-        self.within = OURS  # A7.6: Tier 8 holds e to our universe's range; no bend reaches it
-        self.e = checked_restitution(e, self.within)  # A7.6
+        self.e = checked_restitution(e)  # A7.6
         self.friction = friction
         self.keys = list(keys) if keys is not None else [None] * len(manifold.points)
         self.began, self.fresh = began, fresh
@@ -61,7 +60,6 @@ class ContactConstraint(Constraint):
         i, j = self.a, self.b
         row = Row(NORMAL, i, j)
         row.manifold, row.index, row.e, row.key = self.manifold, index, self.e, self.keys[index]
-        row.within = self.within  # A7.6: the range the estimate's impulse holds e to
         p = point.position.nominal()
         row.normal = n
         row.r_a, row.r_b = p - bodies[i].x.nominal(), p - bodies[j].x.nominal()

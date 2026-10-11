@@ -11,7 +11,6 @@ With no net force a body keeps its velocity exactly (the first law). Each step i
 import pytest
 
 from engine.tier0_kinematics_scalar.quantity import (
-    DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
@@ -25,7 +24,7 @@ from engine.tier1_vectors.angles import degrees, polar
 from engine.tier1_vectors.particle import Particle as KinematicParticle
 from engine.tier1_vectors.vector import AxisCountError, Vector2, Vector3
 from engine.tier1_vectors.vector import agrees as vectors_agree
-from engine.tier2_dynamics import closed_form, frames, pairs
+from engine.tier2_dynamics import closed_form, pairs
 from engine.tier2_dynamics.particle import Particle
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
 
@@ -242,24 +241,3 @@ def test_a_push_returns_its_reaction_and_a_pair_sums_to_zero_within_its_ranges()
         pairs.reaction(decimal("1", NEWTON))  # a push is a vector
     with pytest.raises(DimensionError):
         pairs.balanced(push, Vector2(1.0 * MS, 0.0 * MS))  # a pair is of one dimension
-
-
-def test_a_body_at_rest_read_in_turning_coordinates_breaks_the_first_law_until_its_terms_count():
-    """A2.10, restated in Tier 10: the scene's frame is inertial, and turning coordinates are
-    a choice of coordinates. A 3 kg body at rest at (2, 0) m, with no force, read in axes
-    turning at 0.5 rad/s, sits at x' = 2 m (cos, -sin)(0.5 t): it moves on a circle, so the
-    first law, with no force counted, fails there. Counting the centrifugal force
-    m Omega^2 x' and the Coriolis force -2 m Omega k x v' (v' = -Omega k x x') explains it:
-    their sum is -m Omega^2 x', the acceleration seen."""
-    mass, rate = decimal("3", KILOGRAM), decimal("0.5", DIMENSIONLESS / SECOND)
-    for seconds in ("0", "1", "2.5", "7"):
-        turned = -(rate * decimal(seconds, SECOND))
-        place = polar(decimal("2", METRE), turned)
-        across = Vector2(-place[1], place[0])  # k x x', a quarter turn exactly
-        velocity = -rate * across
-        seen = -(rate * rate) * place
-        nothing = Vector2(decimal("0", NEWTON), decimal("0", NEWTON))
-        assert not frames.holds(frames.unexplained(seen, nothing, mass))  # A2.10: not inertial
-        centrifugal = mass * rate * rate * place
-        coriolis = -2.0 * mass * rate * Vector2(-velocity[1], velocity[0])
-        assert frames.holds(frames.unexplained(seen, centrifugal + coriolis, mass))

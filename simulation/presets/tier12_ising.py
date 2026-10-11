@@ -43,7 +43,7 @@ def onsagers_temperature(scene):
     for side, seed in ((8, 6), (16, 7), (32, 8)):
         scene.add_spin_lattice(f"{side} x {side} at t_c", side, _reduced("2.269185"),
                                algorithm="wolff", seed=seed, sweep_time=SWEEP)  # fmt: skip
-    scene.stop_at_time(decimal("1.5e-8", SECOND))
+    scene.stop_at_time(decimal("3e-8", SECOND))
 
 
 def spontaneous_magnetization(scene):
@@ -69,7 +69,7 @@ def hysteresis(scene):
 
 def chain_never_orders(scene):
     scene.set_step_size(STEP)
-    scene.add_spin_lattice("A ring of 256 at t = 0.8", 256, _reduced("0.8"), axes=1,
+    scene.add_spin_lattice("A ring of 1000 at t = 0.8", 1000, _reduced("0.8"), axes=1,
                            start="up", seed=13, sweep_time=SWEEP)  # fmt: skip
     scene.stop_at_time(decimal("4e-9", SECOND))
 
@@ -83,7 +83,7 @@ def lattice_in_space(scene):
     ):
         scene.add_spin_lattice(name, 16, _reduced(t), axes=3, algorithm="wolff", seed=seed,
                                sweep_time=SWEEP)  # fmt: skip
-    scene.stop_at_time(decimal("5e-10", SECOND))
+    scene.stop_at_time(decimal("1e-9", SECOND))
 
 
 def four_axes(scene):
@@ -181,11 +181,11 @@ TIER12_ISING_PRESETS = [
     _ising(
         "ISING_CHAIN_NEVER_ORDERS",
         "A chain of spins never orders",
-        "A ring of 256 spins started all up at kT/J = 0.8 breaks into domains: each wall costs "
+        "A ring of 1000 spins started all up at kT/J = 0.8 breaks into domains: each wall costs "
         "2J and gains k ln N of entropy, so at any temperature walls appear and the "
-        "magnetization falls to zero. The correlation length is the exact 6.08 sites.",
+        "magnetization falls to zero. The correlation length is the exact 6.02 sites.",
         chain_never_orders,
-        "A ring of 256 at t = 0.8",
+        "A ring of 1000 at t = 0.8",
     ),
     _ising(
         "ISING_IN_SPACE",

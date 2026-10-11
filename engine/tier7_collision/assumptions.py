@@ -1,7 +1,6 @@
 """Every assumption Tier 7's engine adds, with where it is enforced and checked.
 
-Each Assumption holds its id, a title, its statement, the code that enforces it (dotted
-names) and the tests that check it. The assumptions of Tiers 0 to 6 still hold.
+The assumptions of Tiers 0 to 6 still hold.
 """
 
 from engine.tier0_kinematics_scalar.assumptions import Assumption

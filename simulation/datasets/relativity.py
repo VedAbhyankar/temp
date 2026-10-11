@@ -33,18 +33,15 @@ BERTOZZI = Source(
     "W. Bertozzi, 'Speed and kinetic energy of relativistic electrons', American Journal of "
     "Physics 32(7), 551-555 (1964), doi 10.1119/1.1970770; the film 'The Ultimate Speed' "
     "(Educational Services Inc., 1962)",
-    where="read from a scan of the printed pages (M. Richmond, RIT, "
-    "spiff.rit.edu/classes/phys314/lectures/relmom/bertozzi.html, 2026-10-07): Table I, p. "
-    "552, the flight times over 8.4 m; p. 553, 'an absolute error of less than 7 x 10^-10 "
-    "sec'; Fig. 3's table, (v/c)^2 observed; p. 555, the calorimetry",
+    where="the five runs: kinetic energies 0.5, 1.0, 1.5, 4.5 and 15 MeV, flight path 8.4 m; "
+    "the figures as quoted by search summaries of the paper (the paper's error bars to read)",
     url="https://doi.org/10.1119/1.1970770",
 )
 FRISCH_SMITH = Source(
     "D. H. Frisch and J. H. Smith, 'Measurement of the relativistic time dilation using "
     "mu-mesons', American Journal of Physics 31, 342-355 (1963)",
-    where="read from the printed pages (a scan at physics.gmu.edu, 2026-10-07): the abstract; "
-    "Table I and the text of p. 348 (the counts, the 6255 ft = 1907 m path, the 27 expected); "
-    "p. 351 (the speeds); p. 355 (the backgrounds, the ratio and the dilation factors)",
+    where="the observed and calculated time dilation factors, the summit's count and the "
+    "muons' speeds, as quoted by search summaries of the paper",
     url="https://doi.org/10.1119/1.1969508",
 )
 BAILEY = Source(
@@ -72,10 +69,8 @@ HAFELE_KEATING = Source(
 ASHBY = Source(
     "N. Ashby, 'Relativity in the Global Positioning System', Living Reviews in Relativity 6, "
     "1 (2003)",
-    where="read in Europe PMC's full text (PMC5253894, 2026-10-07): equation (18), the "
-    "geoid's effective potential; equations (34) to (36), the rate offset and the factory "
-    "frequency; section 5, NTS-2's measured rate; section 9, the semi-major axis a0 and the "
-    "Earth's equatorial radius a1",
+    where="equations (35) and (36), the factory frequency offset; section 9, the semi-major "
+    "axis a0 of the satellites' orbits",
     url="https://link.springer.com/article/10.12942/lrr-2003-1",
 )
 ALVAGER = Source(
@@ -103,15 +98,6 @@ GW170817 = Source(
 BERTOZZI_ENERGIES_MEV = ("0.5", "1.0", "1.5", "4.5", "15")
 BERTOZZI_SPEEDS_SQUARED = ("0.752", "0.828", "0.922", "0.974", "1.0")
 BERTOZZI_FLIGHT_PATH = "8.4"  # m
-# Table I, p. 552: the time for the burst to cross the 8.4 m, as printed in units of 10^-8 s.
-BERTOZZI_FLIGHT_TIMES = ("3.23e-8", "3.08e-8", "2.92e-8", "2.84e-8", "2.80e-8")
-# p. 555: the calorimetry at the settings of the 1.5 and 4.5 MeV runs. Galvanometer deflections
-# of 12 1/2 and 36 1/2 divisions, "each division ... equivalent to about 0.80 joules"; "a total
-# charge of about 6.1 x 10^-6 coulombs (80 register counts)", one count 7.6 x 10^-8 C.
-BERTOZZI_CALORIMETER_RUNS_MEV = ("1.5", "4.5")
-BERTOZZI_DEFLECTIONS = ("12.5", "36.5")  # divisions
-BERTOZZI_JOULES_PER_DIVISION = "0.80"
-BERTOZZI_COUNTS, BERTOZZI_COULOMBS_PER_COUNT = "80", "7.6e-8"
 
 # Michelson and Morley's readings, 1887: the screw-head divisions at the seventeen marks of
 # one turn (16, 1, 2, ..., 16), each the mean of six readings; one division is 0.02 of a
@@ -169,69 +155,23 @@ RELATIVITY = Dataset(
         *(
             stated(
                 f"Bertozzi v^2/c^2 at {energy} MeV", value, DIMENSIONLESS, BERTOZZI,
-                note="Fig. 3's table, (v/c)^2 observed, worked from Table I's flight time; "
-                "the paper prints no error beside it, and its timing error is the flight "
-                "time's, below.",
+                note="Its error bar is to read from the paper's figure.",
             )
             for energy, value in zip(BERTOZZI_ENERGIES_MEV, BERTOZZI_SPEEDS_SQUARED)
-        ),
-        *(
-            measured(
-                f"Bertozzi flight time at {energy} MeV", value, "7e-10", SECOND, BERTOZZI,
-                kind="maximum",
-                note="Table I; 'the separation between the two signals ... represents the "
-                "time of flight of the electron burst with an absolute error of less than "
-                "7 x 10^-10 sec' (p. 553), a maximum: sigma = a/sqrt(3).",
-            )
-            for energy, value in zip(BERTOZZI_ENERGIES_MEV, BERTOZZI_FLIGHT_TIMES)
-        ),
-        *(
-            measured(
-                f"Bertozzi calorimetric energy per electron in MeV, {run} MeV setting", value,
-                spread, DIMENSIONLESS, BERTOZZI,
-                note="'the energies indicated by this direct thermal technique were about 1.6 "
-                "and 4.8 MeV. These agree with the expected energies within the experimental "
-                "error (about 10%)' (p. 555); the 10% read as one standard deviation, as the "
-                "dataset reads a twentieth-century error.",
-            )
-            for run, value, spread in (("1.5", "1.6", "0.16"), ("4.5", "4.8", "0.48"))
         ),
         measured(
             "time dilation factor of muons from Mount Washington", "8.8", "0.8",
             DIMENSIONLESS, FRISCH_SMITH,
-            note="p. 355: 'an observed time dilation factor 8.8 +- 0.8 (statistical standard "
-            "deviation only)', the authors adding that the over-all error 'is probably "
-            "somewhat greater'.",
-        ),
-        measured(
-            "muons an hour at the summit", "563", "10", DIMENSIONLESS, FRISCH_SMITH,
-            note="Table I, the average of six one-hour runs (568, 554, 582, 527, 588, 559), "
-            "its statistical standard deviation; muons of 0.9950 to 0.9954 c stopping in the "
-            "scintillator.",
-        ),
-        measured(
-            "muons an hour at sea level", "408", "9", DIMENSIONLESS, FRISCH_SMITH,
-            note="Table I, the average of five one-hour runs at Cambridge (412, 403, 436, "
-            "395, 393).",
-        ),
-        measured(
-            "share of the summit's muons reaching sea level", "0.722", "0.021", DIMENSIONLESS,
-            FRISCH_SMITH,
-            note="p. 355: (408 +- 9 - 11 +- 2)/(563 +- 10 - 13 +- 2) = 397/550, the "
-            "accidental backgrounds subtracted.",
+            note="Observed; the factor they calculated for their detectors' geometry and the "
+            "muons' slowing in the air is 8.4 +- 2.",
         ),
         stated(
-            "muons expected at sea level without time dilation", "27", DIMENSIONLESS,
-            FRISCH_SMITH,
-            note="p. 348: 568 counted in the run of Fig. 6, its chart read at 6.4 us.",
-        ),
-        measured(
-            "muon mean life at rest used by Frisch and Smith", "2.211e-6", "0.003e-6", SECOND,
-            FRISCH_SMITH, note="p. 352, 'from other experiments'.",
+            "muons an hour at the summit", "563", DIMENSIONLESS, FRISCH_SMITH,
+            note="Muons of 0.9950 to 0.9954 c stopping in the detector, counted over six runs.",
         ),
         stated(
             "height of the summit station above the sea-level one", "1907", METRE,
-            FRISCH_SMITH, note="p. 348: 'a 6255-ft vertical path ... (1907 m)'.",
+            FRISCH_SMITH, note="From search summaries, one of which gives 1917 m: to read.",
         ),
         stated("Lorentz factor of the stored muons", "29.33", DIMENSIONLESS, BAILEY),
         measured("positive muon's mean life in the ring", "64.419e-6", "0.058e-6", SECOND, BAILEY),
@@ -269,32 +209,6 @@ RELATIVITY = Dataset(
         stated(
             "GPS clock's frequency set before launch", "10.22999999543e6", HERTZ, ASHBY,
             note="Equation (36): (1 - 4.4647e-10) x 10.23 MHz.",
-        ),
-        stated(
-            "3 G M/(2 a c^2) for a GPS orbit", "2.5046e-10", DIMENSIONLESS, ASHBY,
-            note="Equation (35), its first term: of it, G M/(2 a c^2) is the speed's part "
-            "v^2/(2 c^2) and G M/(a c^2) the height's.",
-        ),
-        stated(
-            "the geoid's effective potential over c^2", "-6.9693e-10", DIMENSIONLESS, ASHBY,
-            note="Equation (35)'s second term; equation (18) prints -6.96927e-10, the sum of "
-            "the Earth's mass (-6.95348e-10), its quadrupole and the ground's rotation "
-            "(-1.203e-12).",
-        ),
-        stated(
-            "NTS-2 clock's rate over clocks on the ground", "442.5e-12", DIMENSIONLESS, ASHBY,
-            note="Section 5: 'operated for about 20 days ... The frequency measured during "
-            "that interval was +442.5 parts in 10^12 compared to clocks on the ground, while "
-            "general relativity predicted +446.5 parts in 10^12', for a clock 'at 4.2 earth "
-            "radii'. No uncertainty printed (Buisson et al. 1978, to read).",
-        ),
-        stated(
-            "general relativity's predicted rate for NTS-2", "446.5e-12", DIMENSIONLESS, ASHBY,
-            note="Section 5, the prediction beside NTS-2's measured rate.",
-        ),
-        stated(
-            "Earth's equatorial radius in WGS-84", "6.3781370e6", METRE, ASHBY,
-            note="Section 9 and equation (13): a1.",
         ),
         stated(
             "GPS orbit's semi-major axis", "2.656175e7", METRE, ASHBY,

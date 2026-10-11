@@ -59,10 +59,6 @@ REOPENED = {
     ("engine/tier1_vectors/vector.py", "cross"),
     # The metric of space became a choice; a Euclidean length is the root of a dot product.
     ("engine/tier1_vectors/metric.py", "dot"),
-    # Curvilinear motion splits a along T and N: the tangential part a dot product, the
-    # normal part and the curvature a cross product (Tier 1's re-opening 9).
-    ("engine/tier1_vectors/curvilinear.py", "dot"),
-    ("engine/tier1_vectors/curvilinear.py", "cross"),
 }
 # Names that belong to a tier outright: a second or third axis enters at Tier 1; the angle
 # between two vectors waits, like normalize, for a tier to need it.

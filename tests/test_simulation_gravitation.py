@@ -13,8 +13,6 @@ kinetic plus the field's and the pairs' potential, are read instead: a moon
 circling a planet keeps both within their ranges.
 """
 
-import math
-
 import pytest
 
 from engine.tier0_kinematics_scalar.quantity import (
@@ -22,7 +20,6 @@ from engine.tier0_kinematics_scalar.quantity import (
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
     SECOND,
-    Quantity,
     agrees,
     decimal,
 )
@@ -30,7 +27,6 @@ from engine.tier1_vectors.vector import Vector2
 from engine.tier1_vectors.vector import agrees as vectors_agree
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
 from engine.tier5_gravitation import gravity
-from engine.tier5_gravitation.units import G
 from registry_checks import missing_tests, numbered, uncited_enforcers
 from simulation import readings
 from simulation.assumptions import TIER5_ASSUMPTIONS
@@ -176,26 +172,6 @@ def test_explicit_euler_in_orbit_gains_energy_every_turn():
     for _ in range(500):
         scene.step()
     assert readings.system_energy(scene, nominal=True)["value"] > start
-
-
-def test_explicit_eulers_reading_holds_the_closed_form_orbit_at_every_step():
-    # A5.6, A5.9: the moon's reading states its place as a range, the World's estimate
-    # of the truncation beside its proven inputs' part. Two bodies on a circle about
-    # their centre of mass have a closed form: the moon at c + M / (M + m) r (cos wt,
-    # sin wt), w = sqrt(G (M + m) / r^3), c the centre of mass, G at its middle. The
-    # start's relative speed is the circle's times 1 + m / M, 1e-12 over it, which moves
-    # the moon less than 1e-9 m in a turn: the closed form is given that range. Under
-    # forward Euler, at 0.05 s a step, the reading holds it at every step of one turn.
-    scene, planet, moon = orbit("explicit euler")
-    big, small = 1e12, 1.0
-    rate = math.sqrt(G.value * (big + small) / 1000.0)
-    centre, arm = 10.0 * small / (big + small), 10.0 * big / (big + small)
-    for k in range(1, 487):  # 24.3 s, one turn
-        scene.step()
-        t = 0.05 * k
-        turned = Vector2(Quantity(centre + arm * math.cos(rate * t), METRE, 1e-9),
-                         Quantity(arm * math.sin(rate * t), METRE, 1e-9))  # fmt: skip
-        assert vectors_agree(scene.reading(moon.id).x, turned), k
 
 
 def test_the_integrator_is_chosen_before_a_run_and_gravitation_at_any_moment():

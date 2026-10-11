@@ -32,7 +32,7 @@ turned to heat (A8.17).
 Load the first preset. The block, 1 kg, rests on a slope tilted 30°. Its weight's part along the slope is
 m g sin 30° = 9.82022 × 0.5 = 4.91011 N, and its push into the slope m g cos 30° = 8.50456 N. Static friction can give
 0.74 × 8.50456 = 6.29337 N. Run to 0.2 s: the block reads (−0.275, 0.476314) m at every moment, its velocity
-±8.2e-15 m/s. The force friction gives is 4.91011 N, what keeps the block still, below its ceiling. The Earth does not turn here (A5.27). Its turning would add at most Ω² r + 2 Ω |v| to a body's acceleration: 0.0339 m/s² for a body at rest, 0.34% of its pull, and 1.458e-4 m/s² more for each m/s of its speed; the ranges are the model's and leave it out.
+±8.2e-15 m/s. The force friction gives is 4.91011 N, what keeps the block still, below its ceiling.
 
 ## 2. The block slides
 
@@ -47,7 +47,7 @@ the point still moving, so it slid from the step's start, at μ_k (A8.2).
 
 STACK_RESTS runs Tier 7's three boxes under Tier 8's solver. At t = 0.001 Box 3 moves down at 0.00208264 m/s: the
 first step remembers nothing. From then on each step starts from the impulses of the step before, 0.0147303 N s at
-each floor corner, and the boxes rest. At t = 1 Box 3 reads 0.499994 m, 6 micrometres below its start, ±2.9e-5 m.
+each floor corner, and the boxes rest. At t = 1 Box 3 reads 0.499994 m, 6 micrometres below its start, ±4.12e-5 m.
 
 STACK_WITHOUT_MEMORY turns warm starting off. At t = 0.2 Box 3 reads 0.499494 m: 0.506 mm down, Tier 7's figure, its
 range ±9.8 mm. The same solver and the same passes; the memory is the difference.

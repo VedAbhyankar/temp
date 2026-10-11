@@ -10,15 +10,12 @@ from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
-    METRE_PER_SECOND_SQUARED,
     SECOND,
     decimal,
 )
 from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier6_rotation import shapes
-from engine.tier9_oscillation.units import LIGHT, STIFFNESS
-from simulation.presets.evidence import negative_mass_fall
 from simulation.presets.preset import Preset
 
 
@@ -102,99 +99,6 @@ def inverse_cube_spiral(scene):
     scene.stop_at_time(decimal("6", SECOND))
 
 
-def negative_stiffness(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.0001", SECOND))
-    scene.set_integrator("velocity verlet")
-    scene.bend("A9.1", "either sign")
-    for name, height, stiffness in (("Pulls back", "0.5", "100"), ("Pushes away", "-0.5", "-100")):
-        block = scene.add_body(
-            name,
-            x=Vector2(decimal("1.001", METRE), decimal(height, METRE)),
-            v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-            mass=decimal("1", KILOGRAM),
-        )
-        scene.add_spring(
-            f"{name} spring",
-            block.id,
-            decimal(stiffness, STIFFNESS),
-            anchor=Vector2(0.0 * METRE, decimal(height, METRE)),
-            rest_length=decimal("1", METRE),
-        )
-    scene.stop_at_time(decimal("0.5", SECOND))
-
-
-def sound_faster_than_light(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_integrator("velocity verlet")
-    scene.bend("A9.26", "any speed")
-    length, bead = decimal("384400000", METRE), decimal("1000", KILOGRAM)
-    spacing = length * (1.0 / 19)
-    sound = LIGHT * 10.0
-    ids = scene.add_chain(
-        "Rod",
-        20,
-        Vector2(0.0 * METRE, 0.0 * METRE),
-        Vector2(length, 0.0 * METRE),
-        bead,
-        bead * (sound / spacing) * (sound / spacing),
-        ends="free",
-    )
-    scene.set_velocity(ids[0], Vector2(decimal("1000", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND))
-    scene.add_object(
-        "Light",
-        x=Vector2(0.0 * METRE, decimal("-20000000", METRE)),
-        v=Vector2(LIGHT, 0.0 * METRE_PER_SECOND),
-        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED),
-    )
-    scene.watch_arrival(ids[-1], decimal("1", METRE), axis=0)
-    scene.stop_at_time(decimal("0.3", SECOND))
-
-
-def glancing_hit_without_the_third_law(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.0001", SECOND))
-    scene.set_collisions("contact")
-    scene.bend("A4.3", decimal("0.5", DIMENSIONLESS))
-    scene.add_rigid_body(
-        "Cue ball",
-        x=Vector2(decimal("-0.5", METRE), 0.0 * METRE),
-        v=Vector2(decimal("2", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-        mass=decimal("0.17", KILOGRAM),
-        shape=shapes.Disc(decimal("0.0285", METRE)),
-    )
-    scene.add_rigid_body(
-        "Object ball",
-        x=Vector2(0.0 * METRE, decimal("-0.0285", METRE)),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("0.17", KILOGRAM),
-        shape=shapes.Disc(decimal("0.0285", METRE)),
-    )
-    scene.stop_at_time(decimal("0.5", SECOND))
-
-
-def negative_mass_runaway(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.01", SECOND))
-    scene.set_integrator("velocity verlet")
-    scene.set_gravitation(True)
-    scene.bend("A2.2", "either")
-    scene.add_body(
-        "Negative mass",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("-1e10", KILOGRAM),
-    )
-    scene.add_body(
-        "Positive mass",
-        x=Vector2(decimal("1", METRE), 0.0 * METRE),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("1e10", KILOGRAM),
-    )
-    scene.stop_at_time(decimal("10", SECOND))
-
-
 UNIVERSE_PRESETS = [
     Preset(
         "MOMENTUM_FROM_NOWHERE",
@@ -207,19 +111,6 @@ UNIVERSE_PRESETS = [
         view="plane",
         strobe=decimal("0.05", SECOND),
         tier=4,
-    ),
-    Preset(
-        "GLANCING_HIT_WITHOUT_THE_THIRD_LAW",
-        "A glancing hit whose impulses are no pair",
-        "In a universe whose contact impulses are no pair, a cue ball at 2 m/s strikes an "
-        "object ball half a ball off centre and takes back half the impulse it gives: the two "
-        "balls part at 60 degrees, where every billiard table shows 90, and the pair "
-        "gains 0.196 kg m/s and 0.227 J.",
-        glancing_hit_without_the_third_law,
-        focus="Object ball",
-        view="plane",
-        strobe=decimal("0.05", SECOND),
-        tier=7,
     ),
     Preset(
         "BALL_BOUNCES_HIGHER",
@@ -244,41 +135,5 @@ UNIVERSE_PRESETS = [
         view="plane",
         strobe=decimal("0.25", SECOND),
         tier=5,
-    ),
-    Preset(
-        "NEGATIVE_STIFFNESS",
-        "Springs that push away",
-        "In a universe whose springs may have a stiffness below zero, a 1 kg block nudged 1 mm "
-        "off the rest length of a -100 N/m spring does not swing: it runs away as "
-        "1 mm cosh 10t, 74.2 mm by 0.5 s, while its twin on +100 N/m swings within 1 mm.",
-        negative_stiffness,
-        focus="Pushes away",
-        view="plane",
-        tier=9,
-    ),
-    Preset(
-        "SOUND_FASTER_THAN_LIGHT",
-        "A rod to the Moon, its sound faster than light",
-        "In a universe whose speed of sound may pass c, a rod as long as the Moon is far, "
-        "carrying sound at 10 c, is struck at one end: its far end moves 0.128 s later, while "
-        "light takes 1.28 s and the sound of steel would take 20.5 hours.",
-        sound_faster_than_light,
-        focus="Rod 20",
-        view="horizontal",
-        tier=9,
-    ),
-    Preset(
-        "NEGATIVE_MASS_RUNAWAY",
-        "A negative mass chases a positive one",
-        "In a universe whose masses may be negative, a body of -10¹⁰ kg and one of +10¹⁰ kg "
-        "start at rest 1 m apart. The positive mass is pushed away and the negative mass pulled "
-        "after it; both speed up at 0.667 m/s², to 6.67 m/s in 10 s, 1 m apart throughout, their "
-        "momentum and energy kept at zero.",
-        negative_mass_runaway,
-        evidence=negative_mass_fall,
-        focus="Positive mass",
-        view="plane",
-        strobe=decimal("1", SECOND),
-        tier=5,  # A2.2 is bent, but the chase needs gravitation between bodies, Tier 5's
     ),
 ]

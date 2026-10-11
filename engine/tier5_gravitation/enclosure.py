@@ -6,9 +6,6 @@ The deviations gather in a parallelepiped C [-w, w] whose columns turn with the 
 step carries them exactly.
 
 Derivation: docs/tier_notes/tier5.md, "The World's error, derived".
-
-Every bound is a float sum made safe by a margin (gamma, UP), so that the box still holds
-what the rounding of its own arithmetic could have moved.
 """
 
 import math
@@ -22,12 +19,10 @@ _PARALLEL = 2.0**-26  # a column this much shorter after projection lies in the 
 
 
 def _dot(a, b):
-    """The dot product of two lists of floats."""
     return sum(x * y for x, y in zip(a, b))
 
 
 def _length(column):
-    """The Euclidean length of a list of floats."""
     return math.sqrt(_dot(column, column))
 
 
@@ -120,7 +115,6 @@ def _seen(q, columns, widths, reach, fresh):
 
 
 def _identity(m):
-    """The m x m identity matrix, as m columns."""
     return [[1.0 if i == j else 0.0 for i in range(m)] for j in range(m)]
 
 
@@ -131,10 +125,6 @@ class Enclosure:
     """
 
     def __init__(self, widths):
-        """widths: the half-width of the deviation on each of the m numbers at the start.
-
-        The young columns begin as the axes, so C is the identity and the box is axis-aligned.
-        """
         self.columns, self.widths = _identity(len(widths)), [float(w) for w in widths]
         self.frozen, self.age, self.blocks = [], 0, 0
 

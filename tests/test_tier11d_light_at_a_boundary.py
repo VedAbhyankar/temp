@@ -5,8 +5,6 @@ at normal incidence, its Brewster angle is 56.60°, its critical angle 41.25°, 
 45° crosses an air gap of 100, 200 and 500 nm in shares 63.1%, 26.1% and 1.70% at 500 nm.
 """
 
-import math
-
 import pytest
 
 from engine.tier0_kinematics_scalar.quantity import (
@@ -135,14 +133,3 @@ def test_an_angle_at_the_critical_angle_within_its_range_is_refused():
     critical = fresnel.critical_angle(1.5, 1.0)
     with pytest.raises(IndeterminateError):
         fresnel.snell(1.5, 1.0, critical)
-
-
-def test_airys_sum_in_floats_matches_the_layer_matrix_over_a_run_of_thicknesses():
-    wavelength, n = Quantity(550 * NM, METRE), Quantity(1.33)
-    r12 = fresnel.coefficients(1.0, n, Quantity(0.0)).r_s.re.value
-    r23 = fresnel.coefficients(n, 1.0, Quantity(0.0)).r_s.re.value
-    for k in range(0, 41):
-        d = Quantity(k * 10 * NM, METRE)
-        stacked = layers.stack(1.0, [layers.Layer(n, d)], 1.0, Quantity(0.0), wavelength)
-        phase = 2.0 * math.pi * n.value * d.value / wavelength.value
-        assert abs(layers.airy_intensity(r12, r23, phase) - stacked.reflectance.value) < 1e-12

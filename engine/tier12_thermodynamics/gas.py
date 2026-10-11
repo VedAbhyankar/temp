@@ -24,7 +24,6 @@ from engine.tier0_kinematics_scalar.quantity import (
 from engine.tier1_vectors.vector import Vector
 from engine.tier2_dynamics.closed_form import checked_mass, checked_vector
 from engine.tier4_momentum import collisions
-from engine.tier4_momentum.units import NEWTON_SECOND
 from engine.tier12_thermodynamics import diagnostics, walls
 from engine.tier12_thermodynamics.arithmetic import BINARY64, RANGES, Floats
 from engine.tier12_thermodynamics.cells import CellGrid
@@ -42,13 +41,12 @@ class Disc:
     """One disc of a gas: its mass and radius, its place and velocity at its own time.
 
     x, v, t: Tier 1 Vectors and a Quantity while its place is proven (A12.5); Floats and a
-    plain number of seconds once lost. count: its changes of course so far, its loss of proof
-    among them (every event chosen before either is stale); collisions: those with other
-    discs; species: a label shared by discs alike.
+    plain number of seconds once lost. count: its changes of velocity so far; collisions:
+    those with other discs; species: a label shared by discs alike.
     """
 
     __slots__ = ("index", "mass", "radius", "m", "r", "x", "v", "t", "count", "collisions",
-                 "proven", "lost_at", "lost_by", "lost_after", "cell", "species", "candidates", "sides",
+                 "proven", "lost_at", "lost_by", "cell", "species", "candidates", "sides",
                  "choices", "escaped")  # fmt: skip
 
     def __init__(self, mass, radius, x, v, species=""):
@@ -63,7 +61,6 @@ class Disc:
         self.index, self.species = None, species
         self.count = self.collisions = 0
         self.proven, self.lost_at, self.lost_by = True, None, None
-        self.lost_after = None  # its meetings with other discs when its proof ended (A12.5)
         self.cell, self.candidates, self.sides, self.choices = None, [], [], []
         self.escaped = False  # through a hole in the box's wall, out of the gas (A12.34)
 
@@ -95,12 +92,11 @@ class HardDiscGas:
     by default; arithmetic: "ranges" (proven) or "binary64"; cell_width: at least the
     widest pair's sum of radii, twice it by default; uniform: the simulation's stream of
     numbers in [0, 1), for thermal walls (A12.18); restitution: None for Tier 4's elastic
-    collision, a plain number e for a bent universe (A12.32); meet: False for a universe
-    whose discs pass through one another (A12.3 bent).
+    collision, a plain number e for a bent universe (A12.32).
     """
 
     def __init__(self, discs, low, high, arithmetic="ranges", planes=None, cell_width=None,
-                 uniform=None, restitution=None, meet=True):  # fmt: skip
+                 uniform=None, restitution=None):  # fmt: skip
         checked_vector(low, METRE, "a box's corner")
         checked_vector(high, METRE, "a box's corner")
         self.axes = low.axes
@@ -109,7 +105,7 @@ class HardDiscGas:
         if not self.discs:
             raise ValueError("a gas holds at least one disc")
         self.planes = walls.box(list(low), list(high)) if planes is None else list(planes)
-        self.uniform, self.restitution, self.meet = uniform, restitution, meet
+        self.uniform, self.restitution = uniform, restitution
         self.arithmetic = arithmetic
         if arithmetic not in ("ranges", "binary64"):  # A12.27
             raise ValueError(f"a gas runs in ranges or binary64, not {arithmetic!r} (A12.27)")
@@ -128,8 +124,6 @@ class HardDiscGas:
         self.events = self.pair_events = 0
         self.virial = 0.0  # Σ σ |J| over the meetings: the discs' own push (A12.2)
         self.heat = 0.0  # energy given to the gas by thermal walls, J
-        self.pushed = 0.0  # work done on the gas by pushes, J, nominal (A12.101)
-        self.wall_heat = {plane.name: 0.0 for plane in self.planes}  # J given by each wall
         self.hits = {plane.name: ([], [], []) for plane in self.planes}  # times, J, places
         self.bodies = []  # obstacles that move on a path, each with time() and hit()
         self.lost = {reason: 0 for reason in LOST_REASONS}
@@ -224,7 +218,7 @@ class HardDiscGas:
             cells = self.grid.block(disc.cell)
         else:
             found = [f for f in disc.choices if f[1] != PAIR or self.discs[f[2]].count == f[3]]
-        for j in self._neighbours(disc, cells) if self.meet else ():  # A12.3: discs meet
+        for j in self._neighbours(disc, cells):
             other = self.discs[j]
             met = self._pair_time(disc, other)
             if met is not None:
@@ -405,19 +399,12 @@ class HardDiscGas:
         return False
 
     def _lose(self, disc, reason):
-        """The disc's place is no longer proven: it runs on in binary64 (A12.5).
-
-        Every event chosen while the place was proven goes stale with it, its own and its
-        partners' with it: the count moves on, so each is chosen again in binary64 before it is
-        taken, and none is taken on a range it no longer has. The caller chooses the disc's
-        next event."""
+        """The disc's place is no longer proven: it runs on in binary64 (A12.5)."""
         if not disc.proven:
             return
         disc.x, disc.v = BINARY64.vector(disc.x), BINARY64.vector(disc.v)
         disc.t = disc.t.value
         disc.proven, disc.lost_at, disc.lost_by = False, self.now, reason
-        disc.lost_after = disc.collisions
-        disc.count += 1  # A12.5: the proven choices are stale, the partners' too
         self.lost[reason] += 1
 
     def _meet(self, a, b, value, exact, decided):
@@ -507,9 +494,7 @@ class HardDiscGas:
         times.append(value)
         impulses.append(kick)
         places.append(across[0] if len(across) == 1 else tuple(across))
-        given = 0.5 * disc.m * (after.dot(after) - before.dot(before))
-        self.heat += given
-        self.wall_heat[plane.name] += given  # A12.92: the heat each wall gives, apart
+        self.heat += 0.5 * disc.m * (after.dot(after) - before.dot(before))
         disc.count += 1
         if self.recorder is not None:
             self.recorder("wall", (disc.index, plane.name, value, kick))
@@ -631,9 +616,6 @@ class HardDiscGas:
         if name == "binary64":
             for disc in self.discs:
                 self._lose(disc, "binary64 chosen")
-            self.heap.clear()
-            for disc in self.discs:
-                self._predict(disc)  # A12.5: every event chosen again, in binary64
         self.arithmetic = name
 
     def reverse(self):
@@ -642,17 +624,6 @@ class HardDiscGas:
             t = Quantity(self.now, SECOND) if d.proven else self.now
             d.x = d.x + d.v * (t - d.t)
             d.v, d.t = -d.v, t
-            d.count += 1
-        self.heap.clear()
-        for d in self.discs:
-            self._predict(d)
-
-    def add_moving_wall(self, wall):
-        """A wall that moves on a path known in advance (moving_wall.MovingWall), from now:
-        checked against the gas, then every disc chooses again (A12.94)."""
-        wall.check_in(self)
-        self.bodies.append(wall)
-        for d in self.discs:
             d.count += 1
         self.heap.clear()
         for d in self.discs:
@@ -667,30 +638,6 @@ class HardDiscGas:
         self.heap.clear()
         for d in self.discs:
             self._predict(d)
-
-    def push(self, disc, impulse):
-        """Give one disc an impulse J now: its velocity changes by J / m at once, its place
-        is kept, and it chooses its next event again. A train of such impulses, J = F Δ at
-        the middle of each step Δ, is a steady force F on the disc (A12.101). The work each
-        push does, ½ m (v'² − v²), is added to `pushed`, so the energy's books still close."""
-        checked_vector(impulse, NEWTON_SECOND, "an impulse")
-        if impulse.axes != self.axes:  # A12.101: an impulse on the gas's own axes
-            raise ValueError(f"an impulse in {impulse.axes} axes on a gas in {self.axes}")
-        if disc.escaped:  # A12.34, A12.101: a disc out of the box is pushed no more
-            raise ValueError(f"disc {disc.index} has left the gas through a hole (A12.101)")
-        if disc.proven:
-            now = Quantity(self.now, SECOND)
-            change = (1.0 / disc.mass) * impulse  # A12.101: Δv = J / m, with its ranges
-        else:
-            now = self.now
-            change = (1.0 / disc.m) * BINARY64.vector(impulse)  # A12.101: Δv = J / m
-        before = sum(c * c for c in BINARY64.vector(disc.v))
-        disc.x = disc.x + disc.v * (now - disc.t)
-        disc.v, disc.t = disc.v + change, now
-        after = sum(c * c for c in BINARY64.vector(disc.v))
-        self.pushed += 0.5 * disc.m * (after - before)  # A12.101: the push's work, counted
-        disc.count += 1  # its pending events stale; its partners' choose again (A12.101)
-        self._predict(disc)
 
 
 def _bent_outcome(m1, x1, v1, m2, x2, v2, e):
