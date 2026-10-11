@@ -1,0 +1,279 @@
+"""Joints: a distance joint, a rope, and a revolute joint, each a constraint on velocities.
+
+A distance joint keeps two anchors a length apart, C = |p_b - p_a| - L, one row along the
+line between them. A rope keeps them at most that far apart: it pulls and cannot push. A
+revolute joint pins two anchors together, C = p_b - p_a, two rows solved as one block by
+Cramer's rule. Either may hold a body to a fixed point. An ideal joint does no work: its
+impulse lies along J^T, and its power is its impulse times its residual (A8.5).
+Derivation: docs/tier_notes/tier8.md, "Joints".
+"""
+
+from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, IndeterminateError
+from engine.tier0_kinematics_scalar.quantity import Quantity, require
+from engine.tier1_vectors.vector import Vector, Vector2
+from engine.tier4_momentum.units import NEWTON_SECOND
+from engine.tier6_rotation.body import turned
+from engine.tier7_collision.narrow import length
+from engine.tier7_collision.rounding import nominal
+from engine.tier8_constraints.constraint import Constraint
+from engine.tier8_constraints.rows import JOINT, ROPE, Row, apply, arm, coupling, rate
+from engine.tier8_constraints.rows import inverse_effective_mass
+
+ALONG_X = Vector2(Quantity(1.0, DIMENSIONLESS), Quantity(0.0, DIMENSIONLESS))
+ALONG_Y = Vector2(Quantity(0.0, DIMENSIONLESS), Quantity(1.0, DIMENSIONLESS))
+
+
+class Anchor:
+    """A point held by a joint: on a body, at `local` in its own frame; or fixed, at `place`."""
+
+    __slots__ = ("body", "local", "place")
+
+    def __init__(self, body=None, local=None, place=None):
+        if (body is None) == (place is None):
+            raise ValueError("an anchor is on a body or at a fixed place, one of the two")
+        self.body, self.local, self.place = body, local, place
+        require((local if body is not None else place)[0], METRE, "an anchor's place")
+
+    def offset(self, bodies, ranged=False):
+        """r, the anchor's offset from its body's centre in the scene's directions; None for a
+        fixed point. Nominal, or with the body's ranges."""
+        if self.body is None:
+            return None
+        theta = bodies[self.body].orientation
+        return turned(self.local, theta if ranged else nominal(theta))
+
+    def point(self, bodies, ranged=False, moved=None):
+        """Where the anchor is now; `moved`: body index -> (dx, dtheta) a correction made."""
+        if self.body is None:
+            return self.place if ranged else self.place.nominal()
+        body = bodies[self.body]
+        x, theta = (body.x, body.orientation) if ranged else (body.x.nominal(), nominal(body.orientation))
+        if moved and self.body in moved:
+            dx, dtheta = moved[self.body]
+            x, theta = x + dx, theta + dtheta
+        return x + turned(self.local, theta)
+
+
+class DistanceJoint(Constraint):
+    """Two anchors kept `length` apart, C = |p_b - p_a| - L (A8.4, A8.5).
+
+    first, second: Anchors; key: what names it from step to step.
+    """
+
+    kind = JOINT
+
+    def __init__(self, first, second, length, key=None):
+        super().__init__()
+        require(length, METRE, "a joint's length")
+        if length.lower < 0.0:
+            raise ValueError(f"a joint's length is at least zero, not {length!r}")
+        self.first, self.second, self.length, self.key = first, second, length, key
+
+    def joins(self):
+        return (self.first.body, self.second.body)
+
+    def prepare(self, bodies, state, start, settings, dt):
+        """Its one row along the line between the anchors (A8.4)."""
+        row = Row(self.kind, self.first.body, self.second.body)
+        row.key, row.persistent = (self.key, 0), True  # A8.6: a joint began before the step
+        p_a, p_b = self.first.point(bodies), self.second.point(bodies)
+        gap = p_b - p_a
+        distance = length(gap)
+        if distance.lower <= 0.0:  # A0.11: anchors that may coincide have no line between them
+            raise IndeterminateError(
+                "a distance joint's anchors may coincide: no line between them to pull along"
+            )
+        row.normal = ((1.0 / distance) * gap).nominal()
+        row.place = p_a
+        row.r_a, row.r_b = self.first.offset(bodies), self.second.offset(bodies)
+        row.rn_a = None if row.r_a is None else arm(row.r_a, row.normal)
+        row.rn_b = None if row.r_b is None else arm(row.r_b, row.normal)
+        row.k = inverse_effective_mass(bodies, row)
+        row.u0 = rate(state, row)
+        row.target = 0.0 * row.u0.dimension
+        if settings.correction == "baumgarte":  # A8.7: -beta C / dt
+            row.bias = -settings.fraction * (distance - self.length) / dt
+            row.target = row.target + row.bias
+        row.wide = self._wide(bodies)
+        self.units = [row]
+        return self.units
+
+    def _wide(self, bodies):
+        """The row over every geometry the bodies' ranges allow (A8.8)."""
+        gap = self.second.point(bodies, True) - self.first.point(bodies, True)
+        d = (1.0 / length(gap)) * gap
+        r_a, r_b = self.first.offset(bodies, True), self.second.offset(bodies, True)
+        probe = Row(self.kind, self.first.body, self.second.body)
+        probe.normal = d
+        probe.rn_a = None if r_a is None else arm(r_a, d)
+        probe.rn_b = None if r_b is None else arm(r_b, d)
+        return d, probe.rn_a, probe.rn_b, inverse_effective_mass(bodies, probe)
+
+    def warm(self):
+        impulse = self.carried.get((self.key, 0))
+        return [] if impulse is None else [(self.units[0], impulse)]
+
+    def impulses(self):
+        return {(self.key, 0): self.units[0].impulse}
+
+    def violation(self, bodies, moved=None):
+        """C = |p_b - p_a| - L, nominal: how far the joint is from its length (A8.7)."""
+        gap = self.second.point(bodies, moved=moved) - self.first.point(bodies, moved=moved)
+        return length(gap) - self.length
+
+    def power(self):
+        """The joint's power, its impulse times its residual over the step, and its bound (A8.5).
+
+        An ideal joint's impulse lies along J^T and does no work in a motion that keeps it:
+        P (J v) = P r, with r the residual.
+        """
+        row = self.units[0]
+        return row.impulse * row.residual
+
+
+class RopeJoint(DistanceJoint):
+    """A rope: its anchors at most `length` apart; it pulls and cannot push (A8.13)."""
+
+    kind = ROPE
+
+    def prepare(self, bodies, state, start, settings, dt):
+        """A distance joint's row, turned so that a pull is an impulse above zero; none while
+        the rope is slack, shorter than its length (A8.13)."""
+        if self.violation(bodies).upper < 0.0:  # A8.13: a slack rope holds nothing
+            self.units = []
+            return self.units
+        units = super().prepare(bodies, state, start, settings, dt)
+        row = units[0]
+        row.normal = -row.normal  # along p_a - p_b: a pull draws b toward a
+        row.rn_a = None if row.r_a is None else arm(row.r_a, row.normal)
+        row.rn_b = None if row.r_b is None else arm(row.r_b, row.normal)
+        row.u0 = rate(state, row)
+        if row.bias is not None:
+            row.bias = -row.bias
+        row.target = row.bias if row.bias is not None else 0.0 * row.u0.dimension
+        d, rn_a, rn_b, k = row.wide
+        row.wide = (-d, None if rn_a is None else -rn_a, None if rn_b is None else -rn_b, k)
+        return units
+
+    def warm(self):
+        return super().warm() if self.units else []
+
+    def impulses(self):
+        return super().impulses() if self.units else {}
+
+
+class Block:
+    """Two rows solved together: a revolute joint's, along the scene's x and y (A8.14).
+
+    rows: the two rows; inverse: K^-1 as quantities, by Cramer's rule.
+    """
+
+    def __init__(self, rows, inverse):
+        self.rows, self.inverse = rows, inverse
+
+    def update(self, state):
+        """Bring both rates to their targets at once: dP = K^-1 (target - u) (A8.14)."""
+        first, second = self.rows
+        gap = (first.target - rate(state, first), second.target - rate(state, second))
+        (k11, k12), (k21, k22) = self.inverse
+        changes = (k11 * gap[0] + k12 * gap[1], k21 * gap[0] + k22 * gap[1])
+        for row, change in zip(self.rows, changes):
+            row.impulse = row.impulse + change
+            apply(state, row, change)
+
+    def replay(self, du):
+        """The changes for rate changes du, in floats, for the solve's derivative (A8.8)."""
+        (k11, k12), (k21, k22) = self.inverse
+        return (-(k11.value * du[0] + k12.value * du[1]), -(k21.value * du[0] + k22.value * du[1]))
+
+
+class RevoluteJoint(Constraint):
+    """Two anchors pinned together, C = p_b - p_a = 0: a hinge, or a pin to a fixed point
+    (A8.4, A8.14)."""
+
+    def __init__(self, first, second, key=None):
+        super().__init__()
+        self.first, self.second, self.key = first, second, key
+
+    def joins(self):
+        return (self.first.body, self.second.body)
+
+    def prepare(self, bodies, state, start, settings, dt):
+        """Its two rows as one block, K inverted by Cramer's rule (A8.14)."""
+        r_a, r_b = self.first.offset(bodies), self.second.offset(bodies)
+        place = self.first.point(bodies)
+        rows = []
+        for axis, along in enumerate((ALONG_X, ALONG_Y)):
+            row = Row(JOINT, self.first.body, self.second.body)
+            row.key, row.persistent, row.place = (self.key, axis), True, place
+            row.normal, row.r_a, row.r_b = along, r_a, r_b
+            row.rn_a = None if r_a is None else arm(r_a, along)
+            row.rn_b = None if r_b is None else arm(r_b, along)
+            row.k = inverse_effective_mass(bodies, row)
+            row.u0 = rate(state, row)
+            row.target = 0.0 * row.u0.dimension
+            rows.append(row)
+        if settings.correction == "baumgarte":  # A8.7: -beta C / dt on each axis
+            gap = self.violation(bodies)
+            for row, part in zip(rows, gap):
+                row.bias = -settings.fraction * part / dt
+                row.target = row.target + row.bias
+        inverse = block_inverse(bodies, rows)
+        wide = self._wide(bodies)
+        for row, found in zip(rows, wide):
+            row.wide = found
+        self.units = [Block(rows, inverse)]
+        return self.units
+
+    def _wide(self, bodies):
+        """Each row over every lever arm the bodies' ranges allow (A8.8)."""
+        r_a, r_b = self.first.offset(bodies, True), self.second.offset(bodies, True)
+        found = []
+        for along in (ALONG_X, ALONG_Y):
+            probe = Row(JOINT, self.first.body, self.second.body)
+            probe.normal = along
+            probe.rn_a = None if r_a is None else arm(r_a, along)
+            probe.rn_b = None if r_b is None else arm(r_b, along)
+            found.append((along, probe.rn_a, probe.rn_b, inverse_effective_mass(bodies, probe)))
+        return found
+
+    def warm(self):
+        found = []
+        for row in self.units[0].rows:
+            impulse = self.carried.get(row.key)
+            if impulse is not None:
+                found.append((row, impulse))
+        return found
+
+    def impulses(self):
+        return {row.key: row.impulse for row in self.units[0].rows}
+
+    def violation(self, bodies, moved=None):
+        """C = p_b - p_a, nominal: how far apart the pinned anchors have drifted (A8.7)."""
+        return self.second.point(bodies, moved=moved) - self.first.point(bodies, moved=moved)
+
+    def power(self):
+        """Its power over the step, the sum over its rows of impulse times residual (A8.5)."""
+        first, second = self.units[0].rows
+        return first.impulse * first.residual + second.impulse * second.residual
+
+
+def block_inverse(bodies, rows):
+    """K^-1 for two rows, by Cramer's rule, with ranges (A8.14).
+
+    Each term of K, (1/m) 1 + (1/I) [r_y^2, -r_x r_y; -r_x r_y, r_x^2], is positive
+    semidefinite, so det K >= (1/m_a + 1/m_b)^2 > 0 where a body moves.
+    """
+    first, second = rows
+    k11, k22 = first.k, second.k
+    k12 = coupling(bodies, first, second)
+    det = k11 * k22 - k12 * k12
+    if det.lower <= 0.0:  # A8.14: a moving pair's block is never singular
+        raise IndeterminateError(f"a revolute joint's block has a determinant {det!r} that may be zero (A8.14)")
+    return ((k22 / det, -k12 / det), (-k12 / det, k11 / det))
+
+
+__all__ = [
+    "ALONG_X", "ALONG_Y", "Anchor", "Block", "DistanceJoint", "NEWTON_SECOND", "RevoluteJoint",
+    "RopeJoint", "Vector", "block_inverse",
+]  # fmt: skip
