@@ -27,9 +27,12 @@ def test_rule_2_the_smaller_rebounds_and_both_go_on_in_the_larger_direction_art_
     assert _outcome(1.0, 2.0, 2.0, -2.0) == (-2.0, -2.0, "2")
 
 
-def test_rule_3_equal_bodies_one_faster_share_half_the_difference_art_48():
-    # B at 6 m/s overtakes C at 4 m/s, equal in size: both move on at 5 m/s, B's direction
-    assert _outcome(1.0, 6.0, 1.0, 4.0) == (5.0, 5.0, "3")
+def test_rule_3_equal_bodies_head_on_one_faster_share_half_the_difference_art_48():
+    # the text's case: C from the left at 4, B from the right at 6, equal in size, head on:
+    # half the excess, 1, passes from B to C, and both go on to the left at 5 (art. 48)
+    assert _outcome(1.0, 4.0, 1.0, -6.0) == (-5.0, -5.0, "3")
+    # the mirror: the faster on the left, both go on to the right
+    assert _outcome(1.0, 6.0, 1.0, -4.0) == (5.0, 5.0, "3")
 
 
 def test_rule_4_a_resting_larger_body_is_not_moved_art_49():
@@ -49,8 +52,9 @@ def test_rule_6_a_resting_equal_body_takes_a_quarter_art_51():
 
 
 def test_rule_7i_the_faster_behind_gives_motion_until_both_move_at_one_speed_art_52():
-    # B (size 2, 5 m/s) behind C (size 1, 2 m/s): 5/2 > 1/2, so both go on at (10 + 2) / 3 = 4
-    assert _outcome(2.0, 5.0, 1.0, 2.0) == (4.0, 4.0, "7i")
+    # the text's example: B (size 1, 5 degrees) behind C (size 2, 2 degrees): 5/2 > 2/1, so B
+    # gives 2 degrees, 1 degree in C, and both go on at 3
+    assert _outcome(1.0, 5.0, 2.0, 2.0) == (3.0, 3.0, "7i")
 
 
 def test_rule_7ii_the_faster_behind_rebounds_with_all_its_motion_art_52():
@@ -58,20 +62,25 @@ def test_rule_7ii_the_faster_behind_rebounds_with_all_its_motion_art_52():
     assert _outcome(1.0, 3.0, 2.0, 2.0) == (-3.0, 2.0, "7ii")
 
 
-def test_rule_7iii_the_equal_ratio_is_split_and_keeps_the_quantity_of_motion():
-    # ratio 4/2 = size ratio 2/1: the text gives no number; the split keeps the scalar total 8
-    ua, ub, rule = _outcome(1.0, 4.0, 2.0, 2.0)
-    assert rule == "7iii"
-    assert ua == pytest.approx(-10.0 / 3.0)
-    assert ub == pytest.approx(7.0 / 3.0)
-    assert descartes.quantity_of_motion([1.0, 2.0], [ua, ub]) == pytest.approx(8.0)
+def test_rule_7_at_the_equal_ratio_b_rebounds_with_all_its_motion_art_52():
+    # C twice B's size, B exactly twice as fast: "non duplo celerius ... non pelleret, sed in
+    # contrariam partem reflecteretur" against "magis quam duplo ... pelleret": B rebounds
+    assert _outcome(1.0, 4.0, 2.0, 2.0) == (-4.0, 2.0, "7ii")
+
+
+def test_rule_7_beyond_the_text_c_no_larger_is_carried_along():
+    # art. 52 takes C larger; C smaller or equal is the scene's extension, rule 5's reading:
+    # both on at the common speed, size times speed kept
+    assert _outcome(2.0, 5.0, 1.0, 2.0) == (4.0, 4.0, "7i, extended")
+    assert _outcome(1.0, 6.0, 1.0, 4.0) == (5.0, 5.0, "7i, extended")
 
 
 def test_descartes_quantity_of_motion_is_kept_in_every_rule_and_momentum_is_not():
     cases = [
-        (1.0, 2.0, 1.0, -2.0), (2.0, 2.0, 1.0, -2.0), (1.0, 6.0, 1.0, 4.0),
+        (1.0, 2.0, 1.0, -2.0), (2.0, 2.0, 1.0, -2.0), (1.0, 4.0, 1.0, -6.0),
         (1.0, 3.0, 2.0, 0.0), (2.0, 3.0, 1.0, 0.0), (1.0, 4.0, 1.0, 0.0),
-        (2.0, 5.0, 1.0, 2.0), (1.0, 3.0, 2.0, 2.0),
+        (1.0, 5.0, 2.0, 2.0), (1.0, 3.0, 2.0, 2.0), (1.0, 4.0, 2.0, 2.0),
+        (2.0, 5.0, 1.0, 2.0),
     ]  # fmt: skip
     for ma, ua, mb, ub in cases:
         ua2, ub2, _ = descartes.collide(ma, ua, mb, ub)
@@ -85,9 +94,9 @@ def test_descartes_quantity_of_motion_is_kept_in_every_rule_and_momentum_is_not(
     assert descartes.momentum([1.0, 2.0], [ua2, ub2]) == pytest.approx(-3.0)
 
 
-def test_two_bodies_meeting_head_on_at_unequal_speeds_are_not_in_the_rules():
+def test_two_bodies_of_unequal_sizes_meeting_head_on_at_unequal_speeds_are_not_in_the_rules():
     with pytest.raises(descartes.NotInTheRules):
-        descartes.collide(1.0, 3.0, 1.0, -1.0)
+        descartes.collide(1.0, 3.0, 2.0, -1.0)
 
 
 def test_bodies_that_are_not_closing_are_refused():
@@ -103,7 +112,7 @@ def test_the_mirror_image_of_each_rule_is_the_same_collision_seen_from_the_right
 
 
 def test_the_case_names_the_rule_it_applies():
-    assert descartes.case(1.0, 6.0, 1.0, 4.0) == "3"
+    assert descartes.case(1.0, 4.0, 1.0, -6.0) == "3"
     assert descartes.case(1.0, 3.0, 2.0, 2.0) == "7ii"
 
 
@@ -145,11 +154,11 @@ def _velocity(scene, body):
     [
         (1.0, 2.0, 1.0, -2.0, (-2.0, 2.0)),  # rule 1
         (2.0, 2.0, 1.0, -2.0, (2.0, 2.0)),  # rule 2, B larger on the left
-        (1.0, 6.0, 1.0, 4.0, (5.0, 5.0)),  # rule 3, equal bodies, the faster behind
+        (1.0, 4.0, 1.0, -6.0, (-5.0, -5.0)),  # rule 3, equal bodies head on, B faster
         (1.0, 3.0, 2.0, 0.0, (-3.0, 0.0)),  # rule 4, C at rest and larger
         (2.0, 3.0, 1.0, 0.0, (2.0, 2.0)),  # rule 5, C at rest and smaller
         (1.0, 4.0, 1.0, 0.0, (-3.0, 1.0)),  # rule 6, C at rest and equal
-        (2.0, 5.0, 1.0, 2.0, (4.0, 4.0)),  # rule 7i, both on at one speed
+        (1.0, 5.0, 2.0, 2.0, (3.0, 3.0)),  # rule 7i, art. 52's example: both on at 3
         (1.0, 3.0, 2.0, 2.0, (-3.0, 2.0)),  # rule 7ii, B rebounds with all its motion
     ],
 )
@@ -219,7 +228,7 @@ def test_newtons_law_on_the_same_bodies_keeps_the_momentum():
 def test_two_bodies_meeting_at_unequal_speeds_head_on_are_refused_by_the_run():
     scene = _line()
     _body(scene, "B", -0.5, 3.0, 1.0)
-    _body(scene, "C", 0.5, -1.0, 1.0)
+    _body(scene, "C", 0.5, -1.0, 2.0)
     scene.stop_at_time(decimal("0.1", SECOND))
     with pytest.raises(ValueError, match="no outcome"):
         scene.run()
