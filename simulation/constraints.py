@@ -45,16 +45,17 @@ class JointRecord:
     body's own frame or as a fixed place, and its length (A8.15)."""
 
     __slots__ = ("name", "kind", "first_id", "local_first", "second_id", "local_second", "length",
-                 "axle", "radius")  # fmt: skip
+                 "axle", "radius", "wheel_id")  # fmt: skip
 
     def __init__(self, name, kind, first_id, local_first, second_id, local_second, length,
-                 axle=None, radius=None):
+                 axle=None, radius=None, wheel_id=None):
         self.name, self.kind, self.first_id, self.local_first = name, kind, first_id, local_first
         self.second_id, self.local_second, self.length = second_id, local_second, length
         self.axle, self.radius = axle, radius  # A8.24: a pulley's wheel, its centre and radius
+        self.wheel_id = wheel_id  # A8.25: a massive wheel's body, None for an ideal one
 
     def ids(self):
-        return tuple(i for i in (self.first_id, self.second_id) if i is not None)
+        return tuple(i for i in (self.first_id, self.second_id, self.wheel_id) if i is not None)
 
     def engine(self, index):
         """The engine's joint over the bodies' places in this step's list."""
@@ -66,7 +67,9 @@ class JointRecord:
         if self.kind == "revolute":
             return RevoluteJoint(first, second, key=self.name)
         if self.kind == "pulley":
-            return PulleyJoint(first, second, self.axle, self.radius, self.length, key=self.name)
+            wheel = None if self.wheel_id is None else index[self.wheel_id]
+            return PulleyJoint(first, second, self.axle, self.radius, self.length, key=self.name,
+                               wheel=wheel)  # fmt: skip
         return JOINTS[self.kind](first, second, self.length, key=self.name)
 
     def __repr__(self):

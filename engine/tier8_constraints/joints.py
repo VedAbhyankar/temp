@@ -15,6 +15,7 @@ from engine.tier0_kinematics_scalar.quantity import Quantity, require
 from engine.tier1_vectors.vector import Vector, Vector2
 from engine.tier4_momentum.units import NEWTON_SECOND
 from engine.tier6_rotation.body import turned
+from engine.tier7_collision.impulse import inverse_inertia, inverse_mass, square
 from engine.tier7_collision.narrow import length
 from engine.tier7_collision.rounding import mul_up, nominal, sum_up, up
 from engine.tier8_constraints.constraint import Constraint
@@ -185,7 +186,7 @@ class PulleyJoint(Constraint):
 
     kind = JOINT
 
-    def __init__(self, first, second, axle, radius, length, key=None):
+    def __init__(self, first, second, axle, radius, length, key=None, wheel=None):
         super().__init__()
         require(length, METRE, "a pulley's string length")
         require(radius, METRE, "a pulley's radius")
@@ -195,11 +196,14 @@ class PulleyJoint(Constraint):
             raise ValueError(f"a pulley's radius is above zero, not {radius!r}")
         self.first, self.second, self.axle, self.radius = first, second, axle, radius
         self.length, self.key = length, key
+        self.wheel = wheel  # the wheel's body index: a massive wheel, two rows; None: ideal
         self.tangent_1 = Vector2(axle[0] - radius, axle[1])  # t_1: the free leg's end, left
         self.tangent_2 = Vector2(axle[0] + radius, axle[1])  # t_2: the free leg's end, right
 
     def joins(self):
-        return (self.first.body, self.second.body)
+        if self.wheel is None:
+            return (self.first.body, self.second.body)
+        return (self.first.body, self.second.body, self.wheel)
 
     def _legs(self, bodies, ranged=False, moved=None):
         """The two free legs, from each tangent point to its body, as Vectors."""
@@ -208,7 +212,10 @@ class PulleyJoint(Constraint):
         return p_1 - self.tangent_1, p_2 - self.tangent_2
 
     def prepare(self, bodies, state, start, settings, dt):
-        """Its one row, with a direction for each body, and its ranges (A8.24)."""
+        """Its one row, with a direction for each body, and its ranges (A8.24); a massive
+        wheel's two rows instead (A8.25)."""
+        if self.wheel is not None:
+            return self._prepare_wheel(bodies, state, settings, dt)
         leg_1, leg_2 = self._legs(bodies)
         d_1, d_2 = length(leg_1), length(leg_2)
         if d_1.lower <= 0.0 or d_2.lower <= 0.0:  # A0.11: an end on a tangent point has no leg
@@ -234,6 +241,83 @@ class PulleyJoint(Constraint):
         self.units = [row]
         return self.units
 
+    def _prepare_wheel(self, bodies, state, settings, dt):
+        """A massive wheel's two rows, one per leg, solved as a block (A8.25).
+
+        With ω counterclockwise and each free leg's n_i, no slip gives n_1 . v_1 - R ω = 0 (the
+        left leg runs down with the rim at its tangent) and n_2 . v_2 + R ω = 0 (the right leg
+        runs up). Row 1 pushes the wheel with the lever -R, row 2 with -R from the other side;
+        their shared wheel makes K_12 = -R^2 / I. Derivation: docs/tier_notes/tier8.md,
+        "The pulley with a mass".
+        """
+        leg_1, leg_2 = self._legs(bodies)
+        n_1 = ((1.0 / leg_1.magnitude()) * leg_1).nominal()
+        n_2 = ((1.0 / leg_2.magnitude()) * leg_2).nominal()
+        minus_r = (-1.0) * self.radius
+        r_1, r_2 = self.first.offset(bodies), self.second.offset(bodies)
+        row_1 = Row(self.kind, self.first.body, self.wheel)
+        row_1.key, row_1.persistent = (self.key, 0), True
+        row_1.normal, row_1.dir_a, row_1.dir_b = n_1, (-1.0) * n_1, ZERO
+        row_1.rn_a = None if r_1 is None else arm(r_1, row_1.dir_a)
+        row_1.rn_b = minus_r
+        row_2 = Row(self.kind, self.wheel, self.second.body)
+        row_2.key, row_2.persistent = (self.key, 1), True
+        row_2.normal, row_2.dir_a, row_2.dir_b = n_2, ZERO, n_2
+        row_2.rn_a = minus_r
+        row_2.rn_b = None if r_2 is None else arm(r_2, row_2.dir_b)
+        rim_1 = Vector2(-1.0 * self.radius, Quantity(0.0, METRE))  # t_1 - centre, on the wheel
+        rim_2 = Vector2(self.radius, Quantity(0.0, METRE))  # t_2 - centre
+        row_1.r_a, row_1.r_b = r_1, rim_1
+        row_2.r_a, row_2.r_b = rim_2, r_2
+        rows = [row_1, row_2]
+        for row in rows:
+            row.place = self.first.point(bodies)
+            row.k = self._wheel_k(bodies, row)
+            row.u0 = rate(state, row)
+            row.target = 0.0 * row.u0.dimension
+            if settings.correction == "baumgarte":  # A8.7: each row takes half the string's -beta C / dt
+                row.bias = -settings.fraction * self.violation(bodies) / (2.0 * dt)
+                row.target = row.target + row.bias
+        row_1.wide = self._wide_wheel(bodies, 0)
+        row_2.wide = self._wide_wheel(bodies, 1)
+        self.units = [Block(rows, block_inverse(bodies, rows))]
+        return self.units
+
+    def _wheel_k(self, bodies, row):
+        """K for a row with the wheel: each body's translation enters by |dir|^2 / m, the wheel's
+        by none (its centre is pinned), each body's turn by rn^2 / I (A8.25)."""
+        total = None
+        for k, rn in ((row.a, row.rn_a), (row.b, row.rn_b)):
+            if k is None:
+                continue
+            body = bodies[k]
+            part = inverse_inertia(body) * square(rn)
+            if k != self.wheel:
+                part = inverse_mass(body) + part
+            total = part if total is None else total + part
+        return total
+
+    def _wide_wheel(self, bodies, index):
+        """One row of the wheel's pair over every geometry the ranges allow (A8.8, A8.25)."""
+        leg_1, leg_2 = self._legs(bodies, ranged=True)
+        r_1, r_2 = self.first.offset(bodies, True), self.second.offset(bodies, True)
+        minus_r = (-1.0) * self.radius
+        if index == 0:
+            d_a = (-1.0) * direction_range(leg_1)
+            probe = Row(self.kind, self.first.body, self.wheel)
+            probe.dir_a, probe.dir_b = d_a, ZERO
+            probe.rn_a = None if r_1 is None else arm(r_1, d_a)
+            probe.rn_b = minus_r
+            pair = (d_a, ZERO)
+        else:
+            d_b = direction_range(leg_2)
+            probe = Row(self.kind, self.wheel, self.second.body)
+            probe.dir_a, probe.dir_b = ZERO, d_b
+            probe.rn_a = minus_r
+            probe.rn_b = None if r_2 is None else arm(r_2, d_b)
+            pair = (ZERO, d_b)
+        return pair, probe.rn_a, probe.rn_b, self._wheel_k(bodies, probe)
+
     def _wide(self, bodies):
         """(directions, lever arms, K) over every geometry the ranges allow (A8.8). The
         directions are a pair, each body's own; the two bodies' K is the sum of its terms."""
@@ -248,9 +332,18 @@ class PulleyJoint(Constraint):
         return (d_a, d_b), probe.rn_a, probe.rn_b, inverse_effective_mass(bodies, probe)
 
     def impulses(self):
+        if self.wheel is not None:
+            return {row.key: row.impulse for row in self.units[0].rows}
         return {(self.key, 0): self.units[0].impulse}
 
     def warm(self):
+        if self.wheel is not None:
+            found = []
+            for row in self.units[0].rows:
+                impulse = self.carried.get(row.key)
+                if impulse is not None:
+                    found.append((row, impulse))
+            return found
         impulse = self.carried.get((self.key, 0))
         return [] if impulse is None else [(self.units[0], impulse)]
 
@@ -260,7 +353,10 @@ class PulleyJoint(Constraint):
         return length(leg_1) + length(leg_2) - self.length
 
     def power(self):
-        """Its power over the step, its impulse times its residual (A8.5)."""
+        """Its power over the step, its impulse times its residual, per row (A8.5)."""
+        if self.wheel is not None:
+            first, second = self.units[0].rows
+            return first.impulse * first.residual + second.impulse * second.residual
         row = self.units[0]
         return row.impulse * row.residual
 
@@ -393,6 +489,9 @@ def direction_range(gap):
     radius = [sum_up([mul_up(s, s, abs(a)), mul_up(s, abs(b))]) for a, b in zip(d0, t0)]
     radius = [sum_up([r, 4.0 * ROUNDING]) for r in radius]  # d0's own rounding, |d0_i| <= 1
     return Vector(*(Quantity(a, DIMENSIONLESS, r) for a, r in zip(d0, radius)))
+
+
+ZERO = Vector2(Quantity(0.0, DIMENSIONLESS), Quantity(0.0, DIMENSIONLESS))
 
 
 def block_inverse(bodies, rows):
