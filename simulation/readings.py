@@ -60,6 +60,7 @@ from engine.tier12_thermodynamics.statistical_assumptions import (
 from engine.tier11c_fields_that_move.assumptions import ASSUMPTIONS as TIER11C_ENGINE
 from simulation import oscillator
 from simulation.gas_assumptions import TIER12_GAS_ASSUMPTIONS as TIER12_GAS_SIMULATION
+from simulation import handedness as frame_sense
 from simulation import phase_patch as patches
 from simulation import prescribed
 from simulation.assumptions import ASSUMPTIONS as TIER0_SIMULATION
@@ -360,6 +361,7 @@ def snapshot(scene):
         "stopped": scene.stopped,
         "objects": objects,
         "paths": prescribed.rows(scene, figure),  # A1.25: each prescribed path, split
+        "handedness": frame_sense.snapshot(scene, figure),  # A1.27: the axes and cross products
         "events": event_rows(scene),
     }
 
