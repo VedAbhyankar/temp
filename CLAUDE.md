@@ -86,3 +86,53 @@ Gathered over the sessions that built Tiers 0-7 (details in HANDOVER.md, section
   never published as links.
 - Keep dt small enough that the integrator's error does not affect results.
 - Delegate and parallelise large work to agents in worktrees; granular commits.
+- Real data in every trigger and lesson, historical above all, each figure with its source and uncertainty
+  (`docs/DATA.md`); each theory's prediction set beside it in standard uncertainties (3σ agree, 5σ disagree).
+- The lessons are per-tier documents (`docs/tier_notes/tierN.md`). The book is a book (`docs/book/`): authored in
+  the voice of a veteran professor, in parts whose chapters run into one another along shared arcs, chapters of
+  differing shape, rigorous, richly illustrated and interactive, with history and numerical methods in depth
+  (`docs/book/STYLE.md`, `docs/book/OUTLINE.md`).
+- The goal: every tier through 13b built in code, and the book complete. Substance first: the physics, the
+  simulation, the presets, the lessons and the book are the measure of progress, the test count is no measure.
+- Every idealization is named with its limit: a rigid body moves at once (infinite speed of sound); forces act at a
+  distance at once (spec A5). When A5 is relaxed, show its effect on every force so far: contact forces at the
+  speed of sound (the falling slinky), gravity at the speed of light, electromagnetism by retarded fields.
+- Throughput: the most done per unit time; commit and push often; HANDOVER current at every stop.
+- Rich: every tier with many scenarios and cases, presets for each, lessons that are full. Alternate universes:
+  laws bent or replaced (restitution above 1, negative mass, inverse-cube gravity, a space of four axes, collisions
+  that break momentum), each a Scene switch on the assumption it bends, run and explained, so the reader sees why
+  our universe's laws are what they are.
+- An assumption relaxed or bent is relaxed in the code that enforces it, in a logged re-opening: the check on its
+  line changes with it, and nothing in the code still enforces the old rule silently.
+- The book is a physics book: the main text never narrates the project; each implemented passage gets a collapsed
+  "In the simulation" block. Every method or standard (binary64, outward rounding, each integrator) is justified
+  where first used, with a worked example; representations (real, decimal, float, quantity, vector) are told apart
+  with numbers; historical statements are shown in their own form and mapped to the modern one; every change of
+  representation (x-t graph against x-y path, components against vectors, frames) is said explicitly and drawn.
+- No staged framing in any text ("for exactly this reason", "this answers this question", "one and only one
+  purpose"): state the fact, and the motivation in its own sentence where it matters (`docs/STYLE.md`).
+- More control in the simulation: vectors toggled on and off, vector and Cartesian views side by side, the norm of a
+  vector a Scene choice apart from the distance between bodies, each with its wacky world, live in the sandbox.
+- Merge work as it passes review, in dependency order. The owner's notes come from whatever `main` they last pulled
+  (`docs/plans/owner_notes_*.md`).
+- The code follows the architecture and the theory's abstractions: vectors in the theory are `Vector`s in the code,
+  with vector operations; operators the theory uses (differentiation, integration, the gradient) are named functions
+  used everywhere they apply, once added (`docs/STYLE.md`, Code).
+- Delegation (2026-10-11, final): Opus 5.5 and Haiku 5.5 only, no Sonnet. Haiku at high effort at most builds
+  everything outside the book, engine physics included; Opus at high effort only, for the key reviews, the book and
+  the orchestration (`.claude/skills/delegation/SKILL.md`).
+- The book is self-contained: every historical experiment told in full (setup drawn, numbers as recorded, reduction,
+  uncertainty) before its modern form; no quantity without how it was measured; every leap of perspective (the kinds
+  of mass, forces and potentials, forces and fields, conservation and force laws) worked out at length; a citation
+  reaches its source in one click (`docs/plans/owner_notes_2026-10-08.md`).
+- Merges into `main` go in tier order (0, 1, 2, ... 11a, 11b, 11c, 11d, 12, 13b), within a tier in dependency order.
+- At most ten agents at once in a session, all kinds together; small tasks and small reviews batched into one agent
+  each (`.claude/skills/delegation/SKILL.md`).
+- Scheduled changes superpose (2026-10-11): a change scheduled in a preset or the sandbox adds to the preset's
+  settings (6 m/s² at t = 3 s acts on top of a preset's −9.8 m/s²), with its own start and end
+  (`docs/plans/owner_notes_2026-10-11.md`, item 58).
+- The book's themes without a template (2026-10-11): the threads are the book's unity, taken up where the argument
+  reaches them, never a set per-chapter form ("five threads" paragraphs, "what we gain"); conserved quantities,
+  invariants and the philosophy of their treatment handled with care, and the historical choices that gave a
+  mathematical quantity physical standing on heuristic, aesthetic or analogical grounds told with what the
+  evidence later showed (item 59).

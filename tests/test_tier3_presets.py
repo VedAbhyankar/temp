@@ -8,8 +8,10 @@ body gained (the work-energy theorem, read by readings.work_done); where the
 weight alone acts, kinetic plus potential energy holds its starting value in
 range at every recorded step.
 
-A 2 kg ball dropped from 20 m keeps 392 J and lands with 392 J of kinetic
-energy, m g h. A 1 kg ball falling from 490 m gains 1/2 m g^2 t dt it should
+The presets near the ground stand on the Earth's real pull, G M / r^2, 9.82022
+m/s^2 at the ground (A5.27); the Euler drift and the zero of potential keep a
+uniform field, the condition of their derivations. A 2 kg ball dropped from 20 m
+keeps 392.81 J and lands with all of it as kinetic energy. A 1 kg ball falling from 490 m gains 1/2 m g^2 t dt it should
 not have under forward Euler: 48.02 J by 10 s at 0.1 s steps, 24.01 J at
 0.05 s, 4.802 J at 0.01 s and 0.4802 J at 1 ms, its range always holding the
 4802 J it started with. 5 N on 1 kg for 2 s does 50 J, the kinetic energy
@@ -43,6 +45,7 @@ import re
 
 import pytest
 
+from simulation.presets.tier0_history import TIER0_HISTORY_PRESETS
 from engine.tier0_kinematics_scalar import quantity
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
@@ -62,9 +65,14 @@ from engine.tier2_dynamics.units import KILOGRAM, NEWTON
 from engine.tier3_energy import energy as energies
 from engine.tier3_energy.units import JOULE, WATT
 from simulation import presets, readings
+from simulation.presets.tier3 import TIER3_PRESETS
+from simulation.presets.tier3_history import TIER3_HISTORY_PRESETS
+from simulation.presets.tier3_thought import TIER3_THOUGHT_PRESETS
 from simulation.scene import Scene
 
-TIER3 = [preset for preset in presets.ALL if preset.tier == 3]
+TIER3 = list(TIER3_PRESETS)  # the tier's presets; the thought experiments are tested below
+THOUGHT = list(TIER3_THOUGHT_PRESETS)
+EVERY = TIER3 + THOUGHT
 MS = METRE_PER_SECOND
 
 
@@ -77,31 +85,31 @@ def at(*values):
 
 # The calculator's moment for each event, exact or quoted.
 EXPECTED_EVENTS = {
-    "DROP_ENERGY": [("Ball reaches y = 0 m", quoted("2.020305", SECOND))],
+    "DROP_ENERGY": [("Ball reaches y = 0 m", quoted("2.01823", SECOND))],
     "EULER_ENERGY_DRIFT": [],
     "BLOCK_WORK": [("Block reaches v_x = 5 m/s", decimal("1", SECOND))],
     "THROWN_UP_ENERGY": [
-        ("Ball reaches v_y = 0 m/s", decimal("1.5", SECOND)),
-        ("Ball reaches y = 0 m", decimal("3", SECOND)),
+        ("Ball reaches v_y = 0 m/s", quoted("1.49691", SECOND)),
+        ("Ball reaches y = 0 m", quoted("2.99382", SECOND)),
     ],
     "LAUNCH_ENERGY": [
-        ("Ball reaches v_y = 0 m/s", quoted("1.443075", SECOND)),
-        ("Ball reaches y = 0 m", quoted("2.886150", SECOND)),
+        ("Ball reaches v_y = 0 m/s", quoted("1.44010", SECOND)),
+        ("Ball reaches y = 0 m", quoted("2.88021", SECOND)),
     ],
     "SAME_SPEED_ANY_DIRECTION": [
-        ("Thrown down reaches y = 0 m", quoted("1.824702", SECOND)),
-        ("Thrown level reaches y = 0 m", quoted("2.474358", SECOND)),
-        ("Thrown up reaches y = 0 m", quoted("3.355314", SECOND)),
+        ("Thrown down reaches y = 0 m", quoted("1.82338", SECOND)),
+        ("Thrown level reaches y = 0 m", quoted("2.47182", SECOND)),
+        ("Thrown up reaches y = 0 m", quoted("3.35086", SECOND)),
     ],
     "WORK_BY_WEIGHT": [
-        ("Dropped ball reaches y = 0 m", quoted("2.020305", SECOND)),
-        ("Thrown ball reaches y = 0 m", quoted("2.020305", SECOND)),
+        ("Dropped ball reaches y = 0 m", quoted("2.01823", SECOND)),
+        ("Thrown ball reaches y = 0 m", quoted("2.01823", SECOND)),
     ],
     "SIDEWAYS_WORK": [("Probe reaches v_y = 5 m/s", decimal("4.5", SECOND))],
     "CAR_POWER": [("Car reaches v_x = 10 m/s", decimal("5", SECOND))],
     "ROCKET_WORK": [
-        ("Rocket reaches v_y = 0 m/s", quoted("5.102041", SECOND)),
-        ("Rocket reaches y = 0 m", quoted("9.080324", SECOND)),
+        ("Rocket reaches v_y = 0 m/s", quoted("5.09156", SECOND)),
+        ("Rocket reaches y = 0 m", quoted("9.05904", SECOND)),
     ],
     "BRAKING_WORK": [("Car reaches v_x = 0 m/s", decimal("4", SECOND))],
     "SAME_WORK_TWO_RATES": [
@@ -114,17 +122,17 @@ EXPECTED_EVENTS = {
         ("Ball below the origin reaches y = -20 m", quoted("2.020305", SECOND)),
     ],
     "HEAVY_AND_LIGHT_ENERGY": [
-        ("2 kg ball reaches y = 0 m", quoted("2.020305", SECOND)),
-        ("10 kg ball reaches y = 0 m", quoted("2.020305", SECOND)),
+        ("2 kg ball reaches y = 0 m", quoted("2.01823", SECOND)),
+        ("10 kg ball reaches y = 0 m", quoted("2.01823", SECOND)),
     ],
     "KICKS_IN_SPACE": [
-        ("Low kick reaches y = 0 m", quoted("2.040816", SECOND)),
-        ("Kick turned 30 degrees reaches y = 0 m", quoted("2.886150", SECOND)),
-        ("High kick turned back 45 degrees reaches y = 0 m", quoted("3.534798", SECOND)),
+        ("Low kick reaches y = 0 m", quoted("2.03661", SECOND)),
+        ("Kick turned 30 degrees reaches y = 0 m", quoted("2.88021", SECOND)),
+        ("High kick turned back 45 degrees reaches y = 0 m", quoted("3.52752", SECOND)),
     ],
     "DRONE_CLIMB": [
-        ("Drone reaches v_y = 0 m/s", quoted("3.020408", SECOND)),
-        ("Drone reaches y = 0 m", quoted("4.775985", SECOND)),
+        ("Drone reaches v_y = 0 m/s", quoted("3.01419", SECOND)),
+        ("Drone reaches y = 0 m", quoted("4.76261", SECOND)),
     ],
 }
 
@@ -132,18 +140,18 @@ EXPECTED_EVENTS = {
 EXPECTED_POSITIONS = {
     ("DROP_ENERGY", "Ball reaches y = 0 m"): at("0", "0"),
     ("BLOCK_WORK", "Block reaches v_x = 5 m/s"): at("2.5", "0"),
-    ("THROWN_UP_ENERGY", "Ball reaches v_y = 0 m/s"): at("0", "11.025"),
+    ("THROWN_UP_ENERGY", "Ball reaches v_y = 0 m/s"): at("0", "~11.0023"),
     ("THROWN_UP_ENERGY", "Ball reaches y = 0 m"): at("0", "0"),
-    ("LAUNCH_ENERGY", "Ball reaches v_y = 0 m/s"): at("~20.408", "~10.204"),
-    ("LAUNCH_ENERGY", "Ball reaches y = 0 m"): at("~40.816", "0"),
-    ("SAME_SPEED_ANY_DIRECTION", "Thrown down reaches y = 0 m"): at("~23.704", "0"),
-    ("SAME_SPEED_ANY_DIRECTION", "Thrown level reaches y = 0 m"): at("~37.115", "0"),
-    ("SAME_SPEED_ANY_DIRECTION", "Thrown up reaches y = 0 m"): at("~43.587", "0"),
+    ("LAUNCH_ENERGY", "Ball reaches v_y = 0 m/s"): at("~20.3661", "~10.1831"),
+    ("LAUNCH_ENERGY", "Ball reaches y = 0 m"): at("~40.732", "0"),
+    ("SAME_SPEED_ANY_DIRECTION", "Thrown down reaches y = 0 m"): at("~23.686", "0"),
+    ("SAME_SPEED_ANY_DIRECTION", "Thrown level reaches y = 0 m"): at("~37.077", "0"),
+    ("SAME_SPEED_ANY_DIRECTION", "Thrown up reaches y = 0 m"): at("~43.529", "0"),
     ("WORK_BY_WEIGHT", "Dropped ball reaches y = 0 m"): at("0", "0"),
-    ("WORK_BY_WEIGHT", "Thrown ball reaches y = 0 m"): at("~20.203", "0"),
+    ("WORK_BY_WEIGHT", "Thrown ball reaches y = 0 m"): at("~20.182", "0"),
     ("SIDEWAYS_WORK", "Probe reaches v_y = 5 m/s"): at("45", "6.25"),
     ("CAR_POWER", "Car reaches v_x = 10 m/s"): at("25", "0"),
-    ("ROCKET_WORK", "Rocket reaches v_y = 0 m/s"): at("0", "~77.551"),
+    ("ROCKET_WORK", "Rocket reaches v_y = 0 m/s"): at("0", "~77.289"),
     ("ROCKET_WORK", "Rocket reaches y = 0 m"): at("0", "0"),
     ("BRAKING_WORK", "Car reaches v_x = 0 m/s"): at("40", "0"),
     ("SAME_WORK_TWO_RATES", "Slow push reaches x = 5 m"): at("5", "0"),
@@ -151,25 +159,25 @@ EXPECTED_POSITIONS = {
     ("ZERO_OF_POTENTIAL", "Ball above the origin reaches y = 0 m"): at("0", "0"),
     ("ZERO_OF_POTENTIAL", "Ball below the origin reaches y = -20 m"): at("5", "-20"),
     ("HEAVY_AND_LIGHT_ENERGY", "2 kg ball reaches y = 0 m"): at("0", "0"),
-    ("HEAVY_AND_LIGHT_ENERGY", "10 kg ball reaches y = 0 m"): at("2", "0"),
-    ("KICKS_IN_SPACE", "Low kick reaches y = 0 m"): at("~35.348", "0", "0"),
-    ("KICKS_IN_SPACE", "Kick turned 30 degrees reaches y = 0 m"): at("~35.348", "0", "~20.408"),
+    ("HEAVY_AND_LIGHT_ENERGY", "10 kg ball reaches y = 0 m"): at("~1.99999", "0"),
+    ("KICKS_IN_SPACE", "Low kick reaches y = 0 m"): at("~35.275", "0", "0"),
+    ("KICKS_IN_SPACE", "Kick turned 30 degrees reaches y = 0 m"): at("~35.275", "0", "~20.366"),
     ("KICKS_IN_SPACE", "High kick turned back 45 degrees reaches y = 0 m"): at(
-        "~24.995", "0", "~-24.995"
+        "~24.943", "0", "~-24.943"
     ),
-    ("DRONE_CLIMB", "Drone reaches v_y = 0 m/s"): at("~12.122", "~15.102", "~16.163"),
-    ("DRONE_CLIMB", "Drone reaches y = 0 m"): at("~22.656", "0", "~30.208"),
+    ("DRONE_CLIMB", "Drone reaches v_y = 0 m/s"): at("~12.085", "~15.010", "~16.114"),
+    ("DRONE_CLIMB", "Drone reaches y = 0 m"): at("~22.576", "0", "~30.101"),
 }
 
 SECTIONS = (
-    "**The question.**",
-    "**The calculator's answer.**",
-    "**In the scene.**",
-    "**Look.**",
-    "**What it shows.**",
-    "**Try.**",
-    "**Build it yourself.**",
-    "**Sources.**",
+    "### The question",
+    "### The calculator's answer",
+    "### In the scene",
+    "### Look",
+    "### What it shows",
+    "### Try",
+    "### Build it yourself",
+    "### Sources",
 )
 
 
@@ -226,6 +234,18 @@ def components(fig):
     return [component["value"] for component in fig["components"]]
 
 
+def in_a_field(scene):
+    """Whether a field pulls the scene's bodies: a uniform one or a planet's (A5.27)."""
+    return scene.gravity is not None or scene.planet is not None
+
+
+def field_components(scene):
+    """The field at the origin, component by component; None without one."""
+    if not in_a_field(scene):
+        return None
+    return components(readings.figure(scene.field_at(Vector.zero(scene.axes, METRE))))
+
+
 def dot(u, w):
     return sum(a * b for a, b in zip(u, w))
 
@@ -235,7 +255,7 @@ def scenarios(preset):
     scene = presets.load(preset)
     snapshot = readings.snapshot(scene)
     bodies = snapshot["objects"]
-    found = {f"{scene.axes} axes", "a field" if scene.gravity is not None else "no field"}
+    found = {f"{scene.axes} axes", "a field" if in_a_field(scene) else "no field"}
     found |= {f"{watch.kind} watch on axis {watch.axis}" for watch in scene.watches()}
     if scene.stop is not None and not hasattr(scene.stop, "kind"):
         found.add("a stop at a time")
@@ -245,7 +265,7 @@ def scenarios(preset):
         found.add("different masses")
     if any(w.kind == "position" and w.target.value < 0.0 for w in scene.watches()):
         found.add("a level below the origin")
-    field = None if snapshot["gravity"] is None else components(snapshot["gravity"])
+    field = field_components(scene)
     start_forces = {}
     for body in bodies:
         v = components(body["v"])
@@ -290,6 +310,13 @@ def scenarios(preset):
             if other is not None and all(p + q == 0.0 for p, q in zip(force, other)):
                 found.add("a pair of forces between two bodies")
     return found
+
+
+def test_every_tier_3_preset_is_the_tiers_presets_or_its_thought_experiments():
+    history = set(TIER0_HISTORY_PRESETS)  # the history presets: tests/test_tier0_history_presets.py
+    history |= set(TIER3_HISTORY_PRESETS)  # B2's: tests/test_tier3_heat.py
+    found = [p.key for p in presets.ALL if p.tier == 3 and p not in history]
+    assert sorted(found) == sorted(p.key for p in EVERY)
 
 
 def test_the_presets_cover_every_kind_of_scenario_tier_3_can_model():
@@ -347,14 +374,14 @@ def test_at_every_stop_the_work_done_on_each_body_is_the_kinetic_energy_it_gaine
         account = work(scene, body)
         assert account["agrees"] is True, body.name
         assert agrees(joules(account["total"]), joules(account["kinetic_change"]))
-        assert (account["by_weight"] is None) == (scene.gravity is None)
+        assert (account["by_weight"] is None) == (not in_a_field(scene))
 
 
 def weight_alone(preset):
     """Whether the scene's weight is the only force on every body, from start to stop."""
     scene = presets.load(preset)
     return (
-        scene.gravity is not None
+        in_a_field(scene)
         and not any(scene.forces(body.id) for body in scene.objects())
         and not scene.scheduled_changes()
     )
@@ -386,23 +413,24 @@ def test_the_presets_where_the_weight_alone_acts_are_the_falls_throws_and_kicks(
 # Each explainer's figures, read from the scene as the explainer reads them.
 
 
-def test_the_dropped_ball_lands_with_m_g_h_392J_and_euler_drifts_by_half_m_g2_t_dt():
+def test_the_dropped_ball_keeps_392_81J_lands_with_it_and_euler_drifts_by_half_m_g2_t_dt():
     scene = ran("DROP_ENERGY")
     [ball] = scene.objects()
     [landing] = scene.occurrences()
+    start = quoted("392.8077", JOULE)  # m G M (1/R - 1/(R + 20 m)) on the Earth
     _, v_calculator = landing.calculator_states[ball.id]
     _, v_window = landing.state_windows[ball.id]
-    assert agrees(energies.kinetic(ball.mass, v_calculator), decimal("392", JOULE))
-    assert agrees(energies.kinetic(ball.mass, v_window), decimal("392", JOULE))
-    assert v_window[1].lower > -19.8010 and v_window[1].upper < -19.7989
-    assert agrees(v_calculator.magnitude(), quoted("19.799", MS))
+    assert agrees(energies.kinetic(ball.mass, v_calculator), start)
+    assert agrees(energies.kinetic(ball.mass, v_window), start)
+    assert v_window[1].lower > -19.8211 and v_window[1].upper < -19.8190
+    assert agrees(v_calculator.magnitude(), quoted("19.8193", MS))
     kinetic, potential, mechanical = energy(scene, ball)
-    assert near(kinetic, 392.037, 3) and near(potential, -0.017, 3)
-    assert near(mechanical, 392.019, 3) and agrees(mechanical, decimal("392", JOULE))
+    assert near(kinetic, 392.8353, 4) and near(potential, -0.0082, 4)
+    assert near(mechanical, 392.8272, 4) and agrees(mechanical, start)
     history = readings.energy_history(scene, ball.id)
-    assert len(history) == 20205  # the start and 20 204 steps
+    assert len(history) == 20184  # the start and 20 183 steps
     drift = history[-1]["mechanical"]["value"] - history[0]["mechanical"]["value"]
-    assert abs(drift - 0.5 * 2 * 9.8**2 * 2.0204 * 0.0001) < 1e-9 and round(drift, 4) == 0.0194
+    assert abs(drift - 0.5 * 2 * 9.8202**2 * 2.0183 * 0.0001) < 1e-5 and round(drift, 4) == 0.0195
 
     look = load("DROP_ENERGY")
     [ball] = look.objects()
@@ -412,25 +440,27 @@ def test_the_dropped_ball_lands_with_m_g_h_392J_and_euler_drifts_by_half_m_g2_t_
         figures[moment] = (energy(look, ball), work(look, ball), look.reading(ball.id))
     (kinetic, potential, mechanical), account, reading = figures[0.5]
     assert (
-        near(kinetic, 24.01, 9) and near(potential, 367.9948, 4) and near(mechanical, 392.0048, 4)
+        near(kinetic, 24.1089, 4) and near(potential, 368.7036, 4) and near(mechanical, 392.8125, 4)
     )
-    assert round(mechanical.radius, 4) == 0.0048 and agrees(mechanical, decimal("392", JOULE))
-    assert near(joules(account["by_weight"]), 24.0052, 4) and near(reading.x[1], 18.7752, 4)
+    assert round(mechanical.radius, 4) == 0.0096 and agrees(mechanical, start)
+    assert near(joules(account["by_weight"]), 24.1041, 4) and near(reading.x[1], 18.7727, 4)
     (kinetic, potential, mechanical), _, reading = figures[1]
     assert (
-        near(kinetic, 96.04, 9) and near(potential, 295.9696, 4) and near(mechanical, 392.0096, 4)
+        near(kinetic, 96.4357, 4) and near(potential, 296.3817, 4) and near(mechanical, 392.8173, 4)
     )
     (kinetic, potential, mechanical), _, reading = figures[2]
-    assert near(kinetic, 384.16, 9) and near(potential, 7.8592, 4) and near(mechanical, 392.0192, 4)
-    assert near(reading.x[1], 0.40098, 5)
+    assert (
+        near(kinetic, 385.7439, 4) and near(potential, 7.0831, 4) and near(mechanical, 392.827, 4)
+    )
+    assert near(reading.x[1], 0.36064, 5)
 
 
 def test_the_weights_power_on_the_dropped_ball_doubles_as_its_speed_does():
     look = load("DROP_ENERGY")
     [ball] = look.objects()
-    for moment, watts in ((0.5, 96.04), (1, 192.08)):
+    for moment, watts in ((0.5, 96.4356), (1, 192.8715)):
         step_to(look, moment)
-        assert near(power(look, ball, look.weight(ball.id)), watts, 9)
+        assert near(power(look, ball, look.weight(ball.id)), watts, 4)
 
 
 def test_eulers_drift_is_half_m_g2_t_dt_at_every_step_and_its_range_holds_the_start():
@@ -500,27 +530,27 @@ def test_the_ball_thrown_up_has_its_108J_all_potential_at_the_top_and_all_kineti
     [ball] = scene.objects()
     top, landing = scene.occurrences()
     x_window, _ = top.state_windows[ball.id]
-    assert x_window[1].lower > 11.02499 and x_window[1].upper < 11.03971
+    assert x_window[1].lower > 11.0023 and x_window[1].upper < 11.0171
     _, v_landing = landing.calculator_states[ball.id]
     assert agrees(energies.kinetic(ball.mass, v_landing), decimal("108.045", JOULE))
     assert agrees(joules(work(scene, ball)["by_weight"]), 0.0 * JOULE)  # the round trip
-    assert abs(scene.reading(ball.id).x[1].value) < 1e-12
-    assert agrees(scene.time, decimal("3.001", SECOND))
+    assert near(scene.reading(ball.id).x[1], -0.0025, 4)
+    assert agrees(scene.time, decimal("2.995", SECOND))
 
     look = load("THROWN_UP_ENERGY")
     [ball] = look.objects()
     step_to(look, 0.5)
     kinetic, potential, mechanical = energy(look, ball)
-    assert near(kinetic, 48.02, 9) and near(potential, 60.049, 3) and near(mechanical, 108.069, 3)
-    assert near(power(look, ball, look.weight(ball.id)), -96.04, 9)
-    step_to(look, 1.5)
+    assert near(kinetic, 47.921, 3) and near(potential, 60.148, 3) and near(mechanical, 108.069, 3)
+    assert near(power(look, ball, look.weight(ball.id)), -96.139, 3)
+    step_to(look, 1.497)
     kinetic, potential, _ = energy(look, ball)
-    assert kinetic.upper < 2e-25 and near(potential, 108.117, 3)
+    assert kinetic.upper < 4e-7 and near(potential, 108.117, 3)
     assert agrees(potential, decimal("108.045", JOULE))
-    assert abs(power(look, ball, look.weight(ball.id)).value) < 3e-12
+    assert near(power(look, ball, look.weight(ball.id)), 0.0083, 4)  # just past the top
     step_to(look, 2.5)
-    assert near(energy(look, ball)[0], 48.02, 9)
-    assert near(power(look, ball, look.weight(ball.id)), 96.04, 9)
+    assert near(energy(look, ball)[0], 48.516, 3)
+    assert near(power(look, ball, look.weight(ball.id)), 96.734, 3)
 
 
 def test_the_launched_ball_keeps_100J_kinetic_at_the_top_where_the_weights_power_turns():
@@ -529,8 +559,7 @@ def test_the_launched_ball_keeps_100J_kinetic_at_the_top_where_the_weights_power
     top, landing = scene.occurrences()
     x_top, v_top = top.calculator_states[ball.id]
     assert agrees(energies.kinetic(ball.mass, v_top), decimal("100", JOULE))
-    potential = energies.potential(ball.mass, scene.gravity, x_top, at("0", "0"))
-    assert agrees(potential, decimal("100", JOULE))
+    assert agrees(scene.field_potential(ball.id, x_top), quoted("100.000", JOULE))
     _, v_landing = landing.calculator_states[ball.id]
     assert agrees(energies.kinetic(ball.mass, v_landing), decimal("200", JOULE))
 
@@ -538,56 +567,59 @@ def test_the_launched_ball_keeps_100J_kinetic_at_the_top_where_the_weights_power
     [ball] = look.objects()
     step_to(look, 0.5)
     kinetic, potential, mechanical = energy(look, ball)
-    assert near(kinetic, 142.709, 3) and near(potential, 57.315, 3) and near(mechanical, 200.024, 3)
-    assert near(power(look, ball, look.weight(ball.id)), -90.573, 3)
-    assert near(look.reading(ball.id).v.magnitude(), 16.894, 3)
-    step_to(look, 1.443)
-    assert near(power(look, ball, look.weight(ball.id)), -0.0072, 4)
-    step_to(look, 1.444)
-    assert near(power(look, ball, look.weight(ball.id)), 0.0888, 4)
+    assert near(kinetic, 142.615, 3) and near(potential, 57.409, 3) and near(mechanical, 200.024, 3)
+    assert near(power(look, ball, look.weight(ball.id)), -90.661, 3)
+    step_to(look, 1.44)
+    assert near(power(look, ball, look.weight(ball.id)), -0.0107, 4)
+    step_to(look, 1.441)
+    assert near(power(look, ball, look.weight(ball.id)), 0.0857, 4)
     kinetic, potential, _ = energy(look, ball)
-    assert near(kinetic, 100.00004, 5) and near(potential, 100.069, 3)
+    assert near(kinetic, 99.99972, 5) and near(potential, 100.070, 3)
 
 
-def test_balls_thrown_from_the_cliff_in_three_directions_land_at_one_speed_28_513():
+def test_balls_thrown_from_the_cliff_in_three_directions_land_at_one_speed_28_534():
     scene = ran("SAME_SPEED_ANY_DIRECTION")
     for occurrence in scene.occurrences():
         [body] = occurrence.watch.object_ids
         _, v = occurrence.calculator_states[body]
-        assert agrees(v.magnitude(), quoted("28.513", MS))
-        assert agrees(energies.kinetic(decimal("1", KILOGRAM), v), decimal("406.5", JOULE))
+        assert agrees(v.magnitude(), quoted("28.5343", MS))
+        assert agrees(energies.kinetic(decimal("1", KILOGRAM), v), quoted("407.105", JOULE))
     histories = [readings.energy_history(scene, body.id) for body in scene.objects()]
     for rows in zip(*histories):
         values = [row["mechanical"]["value"] for row in rows]
-        assert max(values) - min(values) < 1e-9  # one energy for all three, at every step
+        assert max(values) - min(values) < 1e-5  # one energy for all three, at every step
 
-    look = step_to(load("SAME_SPEED_ANY_DIRECTION"), 0.765)
-    down, _, up = look.objects()
-    kinetic, potential, mechanical = energy(look, up)
-    assert near(kinetic, 84.375, 3) and near(potential, 322.162, 3) and near(mechanical, 406.537, 3)
-    assert near(look.reading(down.id).v.magnitude(), 19.841, 3)
-    assert near(look.reading(down.id).x[1], 21.3986, 4)
+    look = step_to(load("SAME_SPEED_ANY_DIRECTION"), 1.824)
+    _, level, up = look.objects()
+    assert near(look.reading(up.id).x[1], 27.3533, 4)
+    assert near(look.reading(up.id).v[1], -10.4119, 4)
+    assert near(look.reading(level.id).x[1], 13.6733, 4)
+    for body in look.objects():
+        mechanical = energy(look, body)[2]
+        assert near(mechanical, 407.193, 3) and round(mechanical.radius, 2) == 0.18
 
 
-def test_the_weight_does_the_same_392J_on_the_dropped_ball_and_the_thrown_one():
+def test_the_weight_does_the_same_392_81J_on_the_dropped_ball_and_the_thrown_one():
     scene = ran("WORK_BY_WEIGHT")
     dropped, thrown = scene.objects()
-    by_dropped, by_thrown = (work(scene, b)["by_weight"] for b in (dropped, thrown))
-    assert by_dropped == by_thrown and agrees(joules(by_thrown), decimal("392", JOULE))
-    assert near(joules(by_thrown), 392.076, 3)
+    by_dropped, by_thrown = (joules(work(scene, b)["by_weight"]) for b in (dropped, thrown))
+    # 20 m along, the ground's sphere lies x^2 / 2R = 32 um below the level y = 0
+    assert abs(by_dropped.value - by_thrown.value) < 1e-3
+    assert agrees(by_thrown, quoted("392.8077", JOULE)) and near(by_thrown, 392.913, 3)
     displacement = scene.reading(thrown.id).x - at("0", "20")
-    assert near(displacement.magnitude(), 28.44, 2) and near(displacement[0], 20.21, 9)
-    for body, landing in zip((dropped, thrown), ("392", "492")):
+    assert near(displacement.magnitude(), 28.42, 2) and near(displacement[0], 20.19, 2)
+    for body, landing in zip((dropped, thrown), ("392.806", "492.806")):
         [occurrence] = [o for o in scene.occurrences() if o.watch.object_ids == (body.id,)]
         _, v = occurrence.calculator_states[body.id]
-        assert agrees(energies.kinetic(body.mass, v), decimal(landing, JOULE))
-    assert near(occurrence.calculator_states[thrown.id][1].magnitude(), 22.181, 3)
+        assert agrees(energies.kinetic(body.mass, v), quoted(landing, JOULE))
+    assert near(occurrence.calculator_states[thrown.id][1].magnitude(), 22.1992, 4)
 
     look = step_to(load("WORK_BY_WEIGHT"), 1)
     dropped, thrown = look.objects()
-    assert work(look, dropped)["by_weight"] == work(look, thrown)["by_weight"]
-    assert near(joules(work(look, thrown)["by_weight"]), 95.944, 3)
-    assert near(energy(look, thrown)[0], 196.04, 9)
+    by_dropped, by_thrown = (joules(work(look, b)["by_weight"]) for b in (dropped, thrown))
+    assert abs(by_dropped.value - by_thrown.value) < 2e-4
+    assert near(by_thrown, 96.339, 3)
+    assert near(energy(look, thrown)[0], 196.436, 3)
 
 
 def test_the_sideways_push_does_50J_over_25m_sideways_not_2N_over_the_55_9m_travelled():
@@ -627,35 +659,35 @@ def test_the_cars_power_grows_with_its_speed_to_40kW_and_its_work_is_200kJ():
     assert agrees(energy(scene, car)[0], decimal("200000", JOULE))
 
 
-def test_the_rockets_thrust_does_1520J_which_it_stores_at_the_top_and_lands_with():
+def test_the_rockets_thrust_does_1517_98J_which_it_stores_at_the_top_and_lands_with():
     scene = ran("ROCKET_WORK")
     [rocket] = scene.objects()
     top, landing = scene.occurrences()
     x_window, _ = top.state_windows[rocket.id]
-    assert x_window[1].lower > 77.520 and x_window[1].upper < 77.582
+    assert x_window[1].lower > 77.258 and x_window[1].upper < 77.320
     _, v = landing.calculator_states[rocket.id]
-    assert agrees(energies.kinetic(rocket.mass, v), decimal("1520", JOULE))
-    assert agrees(v.magnitude(), quoted("38.987", MS))
+    assert agrees(energies.kinetic(rocket.mass, v), quoted("1517.98", JOULE))
+    assert agrees(v.magnitude(), quoted("38.9612", MS))
     account = work(scene, rocket)
-    assert near(joules(account["by_force"]["thrust"]), 1519.24, 9)
-    assert agrees(joules(account["by_force"]["thrust"]), decimal("1520", JOULE))
+    assert near(joules(account["by_force"]["thrust"]), 1517.22, 2)
+    assert agrees(joules(account["by_force"]["thrust"]), quoted("1517.98", JOULE))
     assert agrees(joules(account["by_weight"]), 0.0 * JOULE)
-    assert near(joules(account["by_weight"]), 0.13, 2)
+    assert near(joules(account["by_weight"]), 0.29, 2)
 
     look = load("ROCKET_WORK")
     [rocket] = look.objects()
     step_to(look, 1)
-    assert agrees(power(look, rocket, look.forces(rocket.id)["thrust"]), decimal("760", WATT))
-    assert near(power(look, rocket, look.weight(rocket.id)), -297.92, 9)
+    assert near(power(look, rocket, look.forces(rocket.id)["thrust"]), 758.989, 3)
+    assert near(power(look, rocket, look.weight(rocket.id)), -298.137, 3)
     step_to(look, 2)
     account = work(look, rocket)
-    assert agrees(joules(account["by_weight"]), decimal("-595.84", JOULE))
-    assert near(joules(account["by_weight"]), -595.54, 2)
-    assert near(energy(look, rocket)[2], 1519.7, 2) and agrees(
-        energy(look, rocket)[0], decimal("924.16", JOULE)
+    assert agrees(joules(account["by_weight"]), quoted("-596.27", JOULE))
+    assert near(joules(account["by_weight"]), -595.97, 2)
+    assert near(energy(look, rocket)[2], 1517.68, 2) and agrees(
+        energy(look, rocket)[0], quoted("921.71", JOULE)
     )
-    step_to(look, 5.103)
-    assert agrees(energy(look, rocket)[1], decimal("1520", JOULE))
+    step_to(look, 5.092)
+    assert agrees(energy(look, rocket)[1], quoted("1517.98", JOULE))
 
 
 def test_the_brakes_take_the_cars_200kJ_in_40m():
@@ -738,20 +770,20 @@ def test_potential_energies_from_one_origin_stay_392J_apart_and_their_changes_ag
 def test_the_heavy_ball_has_five_times_the_energy_and_the_same_speed():
     scene = ran("HEAVY_AND_LIGHT_ENERGY")
     light, heavy = scene.objects()
-    for joule, body in (("392", light), ("1960", heavy)):
+    for joule, body in (("392.8077", light), ("1964.0385", heavy)):
         [occurrence] = [o for o in scene.occurrences() if o.watch.object_ids == (body.id,)]
         _, v = occurrence.calculator_states[body.id]
-        assert agrees(v.magnitude(), quoted("19.799", MS))
-        assert agrees(energies.kinetic(body.mass, v), decimal(joule, JOULE))
-        assert agrees(joules(work(scene, body)["by_weight"]), decimal(joule, JOULE))
-    assert near(joules(work(scene, heavy)["by_weight"]), 1960.378, 3)
+        assert agrees(v.magnitude(), quoted("19.8193", MS))
+        assert agrees(energies.kinetic(body.mass, v), quoted(joule, JOULE))
+        assert agrees(joules(work(scene, body)["by_weight"]), quoted(joule, JOULE))
+    assert near(joules(work(scene, heavy)["by_weight"]), 1964.566, 3)
     for one, five in zip(*(readings.energy_history(scene, b.id) for b in (light, heavy))):
-        assert abs(five["kinetic"]["value"] - 5 * one["kinetic"]["value"]) < 1e-9
+        assert abs(five["kinetic"]["value"] - 5 * one["kinetic"]["value"]) < 1e-6
 
     look = step_to(load("HEAVY_AND_LIGHT_ENERGY"), 1)
     light, heavy = look.objects()
-    assert near(energy(look, heavy)[0], 480.2, 9)
-    assert near(power(look, heavy, look.weight(heavy.id)), 960.4, 9)
+    assert near(energy(look, heavy)[0], 482.178, 3)
+    assert near(power(look, heavy, look.weight(heavy.id)), 964.358, 3)
 
 
 def test_kicks_in_three_directions_each_land_at_20m_per_s_with_their_90J():
@@ -763,43 +795,40 @@ def test_kicks_in_three_directions_each_land_at_20m_per_s_with_their_90J():
         assert agrees(v.magnitude(), decimal("20", MS))
         assert agrees(energies.kinetic(decimal("0.45", KILOGRAM), v), decimal("90", JOULE))
         distances.append(round(x.magnitude().value, 3))
-    assert distances == [35.348, 40.816, 35.348]
+    assert distances == [35.275, 40.732, 35.275]
     histories = [readings.energy_history(scene, body.id) for body in scene.objects()]
     for rows in zip(*histories):
         values = [row["mechanical"]["value"] for row in rows]
-        assert max(values) - min(values) < 1e-9
+        assert max(values) - min(values) < 1e-6  # the pull leans along x and z apart
 
     look = step_to(load("KICKS_IN_SPACE"), 1)
     kinetic = [round(energy(look, body)[0].value, 3) for body in look.objects()]
-    assert kinetic == [67.509, 49.242, 35.226]
-    assert near(energy(look, look.objects()[0])[2], 90.0216, 4)
+    assert kinetic == [67.507, 49.203, 35.157]
+    assert near(energy(look, look.objects()[0])[2], 90.0217, 4)
 
 
-def test_the_drones_slanted_thrust_does_198J_along_three_axes_which_it_lands_with():
+def test_the_drones_slanted_thrust_does_197_40J_along_three_axes_which_it_lands_with():
     scene = ran("DRONE_CLIMB")
     [drone] = scene.objects()
     top, landing = scene.occurrences()
     x_top, v_top = top.calculator_states[drone.id]
-    assert agrees(energies.kinetic(drone.mass, v_top), decimal("50", JOULE))
-    origin = at("0", "0", "0")
-    assert agrees(
-        energies.potential(drone.mass, scene.gravity, x_top, origin), decimal("148", JOULE)
-    )
+    assert abs(energies.kinetic(drone.mass, v_top).value - 50.0) < 5e-4
+    assert agrees(scene.field_potential(drone.id, x_top), quoted("147.40", JOULE))
     _, v = landing.calculator_states[drone.id]
-    assert agrees(energies.kinetic(drone.mass, v), decimal("198", JOULE))
-    assert agrees(v.magnitude(), quoted("19.900", MS))
+    assert agrees(energies.kinetic(drone.mass, v), quoted("197.40", JOULE))
+    assert agrees(v.magnitude(), quoted("19.8696", MS))
     account = work(scene, drone)
-    assert near(joules(account["by_force"]["thrust"]), 197.901, 9)
-    assert agrees(joules(account["by_force"]["thrust"]), decimal("198", JOULE))
+    assert near(joules(account["by_force"]["thrust"]), 197.303, 3)
+    assert agrees(joules(account["by_force"]["thrust"]), quoted("197.401", JOULE))
 
     look = load("DRONE_CLIMB")
     [drone] = look.objects()
     step_to(look, 1)
-    assert agrees(power(look, drone, look.forces(drone.id)["thrust"]), decimal("99", WATT))
-    assert agrees(power(look, drone, look.weight(drone.id)), decimal("-49", WATT))
+    assert near(power(look, drone, look.forces(drone.id)["thrust"]), 98.701, 3)
+    assert near(power(look, drone, look.weight(drone.id)), -48.903, 3)
     step_to(look, 2)
-    assert agrees(joules(work(look, drone)["by_weight"]), decimal("-98", JOULE))
-    assert agrees(energy(look, drone)[0], decimal("100", JOULE))
+    assert agrees(joules(work(look, drone)["by_weight"]), quoted("-97.805", JOULE))
+    assert agrees(energy(look, drone)[0], quoted("99.596", JOULE))
 
 
 # Each explainer's Try line, run: the preset, changed by the Scene's own calls.
@@ -813,16 +842,17 @@ def calculated(scene, label):
     return (occurrence.calculator, *occurrence.calculator_states[body])
 
 
-def test_try_dropped_from_45m_the_ball_lands_with_882J():
+def test_try_dropped_from_45m_the_ball_lands_with_883_81J():
     scene = load("DROP_ENERGY")
     [ball] = scene.objects()
     scene.set_position(ball.id, at("0", "45"))
+    assert agrees(energy(scene, ball)[1], quoted("883.814", JOULE))
     scene.run()
     moment, _, v = calculated(scene, "Ball reaches y = 0 m")
-    assert agrees(moment, quoted("3.030458", SECOND)) and agrees(
-        v.magnitude(), quoted("29.698", MS)
+    assert agrees(moment, quoted("3.02736", SECOND)) and agrees(
+        v.magnitude(), quoted("29.7289", MS)
     )
-    assert agrees(energies.kinetic(ball.mass, v), decimal("882", JOULE))
+    assert agrees(energies.kinetic(ball.mass, v), quoted("883.814", JOULE))
 
 
 def test_try_euler_run_to_20s_drifts_by_96_04J_falling_past_the_ground():
@@ -859,9 +889,9 @@ def test_try_thrown_up_at_29_4m_per_s_the_ball_rises_four_times_as_high():
     assert agrees(energy(scene, ball)[0], decimal("432.18", JOULE))
     scene.run()
     moment, x, _ = calculated(scene, "Ball reaches v_y = 0 m/s")
-    assert agrees(moment, decimal("3", SECOND)) and agrees(x[1], decimal("44.1", METRE))
+    assert agrees(moment, quoted("2.99382", SECOND)) and agrees(x[1], quoted("44.0092", METRE))
     moment, _, v = calculated(scene, "Ball reaches y = 0 m")
-    assert agrees(moment, decimal("6", SECOND)) and agrees(v[1], decimal("-29.4", MS))
+    assert agrees(moment, quoted("5.98764", SECOND)) and agrees(v[1], decimal("-29.4", MS))
 
 
 def test_try_launched_at_60_degrees_the_ball_has_50J_kinetic_and_150J_potential_at_the_top():
@@ -870,13 +900,12 @@ def test_try_launched_at_60_degrees_the_ball_has_50J_kinetic_and_150J_potential_
     scene.set_velocity(ball.id, polar(decimal("20", MS), degrees(decimal("60", DIMENSIONLESS))))
     scene.run()
     moment, x, v = calculated(scene, "Ball reaches v_y = 0 m/s")
-    assert agrees(moment, quoted("1.767399", SECOND)) and agrees(x[1], quoted("15.306", METRE))
+    assert agrees(moment, quoted("1.76376", SECOND)) and agrees(x[1], quoted("15.2746", METRE))
     assert agrees(energies.kinetic(ball.mass, v), decimal("50", JOULE))
-    potential = energies.potential(ball.mass, scene.gravity, x, at("0", "0"))
-    assert agrees(potential, decimal("150", JOULE))
+    assert agrees(scene.field_potential(ball.id, x), decimal("150", JOULE))
 
 
-def test_try_a_fourth_ball_thrown_straight_up_lands_last_at_28_513m_per_s():
+def test_try_a_fourth_ball_thrown_straight_up_lands_last_at_28_534m_per_s():
     scene = load("SAME_SPEED_ANY_DIRECTION")
     ball = scene.add_body(
         "Thrown straight up",
@@ -887,25 +916,23 @@ def test_try_a_fourth_ball_thrown_straight_up_lands_last_at_28_513m_per_s():
     scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))
     scene.run()
     moment, _, v = calculated(scene, "Thrown straight up reaches y = 0 m")
-    assert agrees(moment, quoted("4.440118", SECOND))
-    assert agrees(v[1], quoted("-28.513", MS)) and v[0].value == 0.0
+    assert agrees(moment, quoted("4.43317", SECOND))
+    assert agrees(v[1], quoted("-28.5343", MS)) and v[0].value == 0.0
     assert max(o.calculator.value for o in scene.occurrences()) == moment.value
 
 
-def test_try_thrown_45_degrees_up_the_ball_still_has_392J_done_on_it_by_the_weight():
+def test_try_thrown_45_degrees_up_the_ball_still_has_392_81J_done_on_it_by_the_weight():
     scene = load("WORK_BY_WEIGHT")
     _, thrown = scene.objects()
     scene.set_velocity(thrown.id, polar(decimal("10", MS), degrees(decimal("45", DIMENSIONLESS))))
     scene.run()
     moment, _, v = calculated(scene, "Thrown ball reaches y = 0 m")
-    assert agrees(moment, quoted("2.866823", SECOND)) and agrees(
-        scene.time, quoted("2.868", SECOND)
-    )
+    assert agrees(moment, quoted("2.86289", SECOND)) and agrees(scene.time, quoted("2.864", SECOND))
     by_weight = joules(work(scene, thrown)["by_weight"])
-    assert near(by_weight, 392.21, 2) and round(by_weight.radius, 2) == 0.28
-    assert agrees(by_weight, decimal("392", JOULE))
-    assert agrees(v.magnitude(), quoted("22.181", MS))
-    assert agrees(energies.kinetic(thrown.mass, v), decimal("492", JOULE))
+    assert near(by_weight, 392.99, 2) and round(by_weight.radius, 2) == 0.55
+    assert agrees(by_weight, quoted("392.8077", JOULE))
+    assert agrees(v.magnitude(), quoted("22.1992", MS))
+    assert agrees(energies.kinetic(thrown.mass, v), quoted("492.806", JOULE))
 
 
 def test_try_pushed_along_instead_the_probe_has_150J_done_on_it():
@@ -936,7 +963,7 @@ def test_try_a_2000kg_car_reaches_10m_per_s_and_100kJ_at_20kW():
     assert scene.occurrences() == []  # 10 m/s comes at the stop itself
 
 
-def test_try_a_3s_burn_does_3420J_which_the_rocket_lands_with():
+def test_try_a_3s_burn_does_3415_4J_which_the_rocket_lands_with():
     scene = load("ROCKET_WORK")
     [rocket] = scene.objects()
     [burnout] = scene.scheduled_changes()
@@ -944,15 +971,15 @@ def test_try_a_3s_burn_does_3420J_which_the_rocket_lands_with():
     scene.schedule_force(rocket.id, decimal("3", SECOND), "thrust", None)
     scene.run()
     thrust = joules(work(scene, rocket)["by_force"]["thrust"])
-    assert near(thrust, 3418.86, 9) and round(thrust.radius, 9) == 1.14
-    assert agrees(thrust, decimal("3420", JOULE))
+    assert near(thrust, 3414.32, 2) and round(thrust.radius, 2) == 1.14
+    assert agrees(thrust, quoted("3415.45", JOULE))  # 50 N over the calculator's 68.309 m
     moment, x, _ = calculated(scene, "Rocket reaches v_y = 0 m/s")
-    assert agrees(moment, quoted("7.653061", SECOND)) and agrees(x[1], quoted("174.490", METRE))
+    assert agrees(moment, quoted("7.63740", SECOND)) and agrees(x[1], quoted("173.901", METRE))
     moment, _, v = calculated(scene, "Rocket reaches y = 0 m")
-    assert agrees(moment, quoted("13.620486", SECOND)) and agrees(
-        v.magnitude(), quoted("58.481", MS)
+    assert agrees(moment, quoted("13.58868", SECOND)) and agrees(
+        v.magnitude(), quoted("58.4416", MS)
     )
-    assert agrees(energies.kinetic(rocket.mass, v), decimal("3420", JOULE))
+    assert agrees(energies.kinetic(rocket.mass, v), quoted("3415.4", JOULE))
 
 
 def test_try_braking_from_40m_per_s_takes_800kJ_over_160m():
@@ -1018,18 +1045,18 @@ def test_try_falling_from_50m_to_30m_loses_the_same_392J_of_potential_energy():
     )
 
 
-def test_try_a_50kg_ball_has_9800J_done_on_it_and_lands_with_the_light_one():
+def test_try_a_50kg_ball_has_9820J_done_on_it_and_lands_with_the_light_one():
     scene = load("HEAVY_AND_LIGHT_ENERGY")
     _, heavy = scene.objects()
     scene.set_mass(heavy.id, decimal("50", KILOGRAM))
     scene.run()
     by_weight = joules(work(scene, heavy)["by_weight"])
-    assert near(by_weight, 9801.89, 2) and round(by_weight.radius, 2) == 4.85
-    assert agrees(by_weight, decimal("9800", JOULE))
+    assert near(by_weight, 9822.83, 2) and round(by_weight.radius, 1) == 9.7
+    assert agrees(by_weight, quoted("9820.19", JOULE))
     for label in ("2 kg ball reaches y = 0 m", "10 kg ball reaches y = 0 m"):
         moment, _, v = calculated(scene, label)
-        assert agrees(moment, quoted("2.020305", SECOND))
-        assert agrees(v.magnitude(), quoted("19.799", MS))
+        assert agrees(moment, quoted("2.01823", SECOND))
+        assert agrees(v.magnitude(), quoted("19.8193", MS))
 
 
 def test_try_the_low_kick_turned_90_degrees_lands_along_z_at_20m_per_s():
@@ -1045,13 +1072,13 @@ def test_try_the_low_kick_turned_90_degrees_lands_along_z_at_20m_per_s():
     )
     scene.run()
     moment, x, v = calculated(scene, "Low kick reaches y = 0 m")
-    assert agrees(moment, quoted("2.040816", SECOND))
-    assert vectors_agree(x, at("0", "0", "~35.348"))
+    assert agrees(moment, quoted("2.03661", SECOND))
+    assert vectors_agree(x, at("0", "0", "~35.275"))
     assert vectors_agree(v, Vector3(0.0 * MS, decimal("-10", MS), quoted("17.3205", MS)))
     assert agrees(v.magnitude(), decimal("20", MS))
 
 
-def test_try_thrust_straight_up_does_148J_and_the_drone_lands_straight_down():
+def test_try_thrust_straight_up_does_147_40J_and_the_drone_lands_straight_down():
     scene = load("DRONE_CLIMB")
     [drone] = scene.objects()
     scene.set_force(
@@ -1059,17 +1086,136 @@ def test_try_thrust_straight_up_does_148J_and_the_drone_lands_straight_down():
     )
     scene.run()
     thrust = joules(work(scene, drone)["by_force"]["thrust"])
-    assert near(thrust, 147.926, 9) and round(thrust.radius, 9) == 0.074
-    assert agrees(thrust, decimal("148", JOULE))
+    assert near(thrust, 147.328, 3) and round(thrust.radius, 3) == 0.074
+    assert agrees(thrust, quoted("147.401", JOULE))
     moment, x, _ = calculated(scene, "Drone reaches v_y = 0 m/s")
-    assert agrees(moment, quoted("3.020408", SECOND)) and agrees(x[1], quoted("15.102", METRE))
+    assert agrees(moment, quoted("3.01419", SECOND)) and agrees(x[1], quoted("15.0100", METRE))
     moment, x, v = calculated(scene, "Drone reaches y = 0 m")
-    assert agrees(moment, quoted("4.775985", SECOND)) and agrees(v[1], quoted("-17.205", MS))
+    assert agrees(moment, quoted("4.76261", SECOND)) and agrees(v[1], quoted("-17.1698", MS))
     assert v[0].value == 0.0 and v[2].value == 0.0 and x[0].value == 0.0
-    assert agrees(energies.kinetic(drone.mass, v), decimal("148", JOULE))
+    assert agrees(energies.kinetic(drone.mass, v), quoted("147.401", JOULE))
 
 
-@pytest.mark.parametrize("preset", TIER3, ids=lambda preset: preset.key)
+# --- the thought experiments ---------------------------------------------------------------
+
+
+def named(scene):
+    return {body.name: body for body in scene.objects()}
+
+
+def law_verdicts(scene):
+    return {row["law"]: row["verdict"] for row in readings.laws(scene)}
+
+
+def test_the_pull_switched_on_at_10m_sends_the_ball_back_98_2J_richer():
+    scene = ran("PULL_SWITCHED_ON_MID_FLIGHT")
+    [ball] = scene.objects()
+    moment, x, _ = calculated(scene, "Ball reaches v_y = 0 m/s")
+    assert agrees(moment, quoted("2.018310", SECOND)) and agrees(x[1], quoted("15.0915", METRE))
+    moment, _, v = calculated(scene, "Ball reaches y = 0 m")
+    assert agrees(moment, quoted("3.771471", SECOND)) and agrees(v[1], quoted("-17.2164", MS))
+    assert agrees(energies.kinetic(ball.mass, v), quoted("148.202", JOULE))
+    account = work(scene, ball)
+    assert account["agrees"] and near(joules(account["by_weight"]), 98.3266, 4)
+    system = readings.system(scene)
+    assert system["since"]["value"] == 1.0 and system["since_reason"] == "the environment changed"
+    assert law_verdicts(scene)["energy"] == "kept"
+    history = readings.energy_history(scene, ball.id)
+    assert joules(history[0]["mechanical"]).value == 50.0
+    at_one = joules(history[1000]["mechanical"])
+    assert agrees(at_one, quoted("148.202", JOULE)) and at_one.radius < 1e-5
+
+
+def test_one_push_does_100J_on_the_platform_ball_700J_on_the_trains_and_the_train_pays_600J():
+    scene = ran("WORK_SEEN_FROM_A_TRAIN")
+    bodies = named(scene)
+    for name, done in (
+        ("Ball thrown on the platform", "100"),
+        ("Ball thrown on the train", "700"),
+        ("Train", "-599.995"),
+    ):
+        account = work(scene, bodies[name])
+        assert account["agrees"], name
+        assert agrees(joules(account["kinetic_change"]), decimal(done, JOULE)), name
+        assert agrees(joules(account["total"]), decimal(done, JOULE)), name
+    seen = readings.relative(
+        scene, of=bodies["Ball thrown on the train"].id, seen_from=bodies["Train"].id
+    )
+    assert abs(seen["velocity"]["components"][0]["value"] - 10.0005) < 1e-9
+    assert all(verdict.startswith("changes") for verdict in law_verdicts(scene).values())
+
+
+def test_twice_the_speed_takes_four_times_the_height_in_the_earths_real_pull():
+    loaded = load("CRASH_AS_A_FALL")
+    slow, fast = loaded.objects()
+    assert near(energy(loaded, slow)[1], 578751.29, 2)
+    assert near(energy(loaded, fast)[1], 2314815.13, 2)
+    scene = ran("CRASH_AS_A_FALL")
+    moment, _, v = calculated(scene, "Car at 100 km/h reaches y = 0 m")
+    assert agrees(moment, quoted("2.828772", SECOND)) and abs(v[1].value + 27.779) < 0.001
+    moment, _, v = calculated(scene, "Car at 200 km/h reaches y = 0 m")
+    assert agrees(moment, quoted("5.657469", SECOND)) and abs(v[1].value + 55.555) < 0.001
+    for label in (
+        "Car at 100 km/h reaches v_y = -27.7778 m/s",
+        "Car at 200 km/h reaches v_y = -55.5556 m/s",
+    ):
+        calculated(scene, label)
+
+
+def test_try_the_pull_on_from_the_start_on_at_half_a_second_and_off_again_at_2s():
+    scene = load("PULL_SWITCHED_ON_MID_FLIGHT")
+    scene.set_field_on("planet", True)
+    scene.run()
+    moment, x, _ = calculated(scene, "Ball reaches v_y = 0 m/s")
+    assert agrees(moment, quoted("1.018307", SECOND)) and agrees(x[1], quoted("5.0915", METRE))
+    moment, _, v = calculated(scene, "Ball reaches y = 0 m")
+    assert agrees(moment, quoted("2.036614", SECOND)) and agrees(v[1], quoted("-10.000", MS))
+    scene = load("PULL_SWITCHED_ON_MID_FLIGHT")
+    scene.schedule_field("planet", decimal("0.5", SECOND), True)
+    scene.run()
+    moment, _, v = calculated(scene, "Ball reaches y = 0 m")
+    assert agrees(moment, quoted("2.951928", SECOND)) and agrees(v[1], quoted("-14.0784", MS))
+    scene = load("PULL_SWITCHED_ON_MID_FLIGHT")
+    [ball] = scene.objects()
+    scene.schedule_field("planet", decimal("2", SECOND), False)
+    scene.stop_at_time(decimal("4", SECOND))
+    scene.run()
+    assert abs(scene.reading(ball.id).v[1].value - 0.179818) < 1e-6
+    assert near(energy(scene, ball)[2], 0.016, 3)
+
+
+def test_try_on_a_train_at_rest_the_push_does_100J_and_on_one_running_back_minus_500J():
+    for speed, ball_work, train_work in (("0", "100", "0.005"), ("-30", "-500", "600.005")):
+        scene = load("WORK_SEEN_FROM_A_TRAIN")
+        bodies = named(scene)
+        for name in ("Ball thrown on the train", "Train"):
+            scene.set_velocity(bodies[name].id, Vector2(decimal(speed, MS), 0.0 * MS))
+        scene.run()
+        ball = work(scene, bodies["Ball thrown on the train"])
+        train = work(scene, bodies["Train"])
+        assert agrees(joules(ball["kinetic_change"]), decimal(ball_work, JOULE)), speed
+        assert agrees(joules(train["kinetic_change"]), decimal(train_work, JOULE)), speed
+
+
+def test_try_a_third_car_from_9_82m_lands_at_50km_per_h_and_a_lighter_car_with_half_the_energy():
+    scene = load("CRASH_AS_A_FALL")
+    third = scene.add_body(
+        "Car at 50 km/h",
+        x=at("-8", "9.82"),
+        v=Vector2(0.0 * MS, 0.0 * MS),
+        mass=decimal("1500", KILOGRAM),
+    )
+    scene.watch_position(third.id, 0.0 * METRE, axis=1)
+    scene.run()
+    _, _, v = calculated(scene, "Car at 50 km/h reaches y = 0 m")
+    assert abs(-v[1].value * 3.6 - 50.0) < 0.01
+    scene = load("CRASH_AS_A_FALL")
+    slow = scene.objects()[0]
+    scene.set_mass(slow.id, decimal("750", KILOGRAM))
+    assert near(energy(scene, slow)[1], 289375.65, 2)
+
+
+@pytest.mark.parametrize("preset", EVERY, ids=lambda preset: preset.key)
 def test_every_preset_is_built_by_the_scenes_public_calls_alone(preset):
     tree = ast.parse(inspect.getsource(preset.build).lstrip())
     for node in ast.walk(tree):
@@ -1089,13 +1235,13 @@ def schedule(scene):
     ]
 
 
-@pytest.mark.parametrize("preset", TIER3, ids=lambda preset: preset.key)
+@pytest.mark.parametrize("preset", EVERY, ids=lambda preset: preset.key)
 def test_every_explainer_has_its_sections_and_its_code_builds_the_same_scene(preset):
     text = preset.explainer
     positions = [text.find(section) for section in SECTIONS]
     assert all(p >= 0 for p in positions) and positions == sorted(positions), preset.key
     assert re.search(
-        r"^\*t = [0-9.]+", text, re.MULTILINE
+        r"^(?:At|From) t = [0-9.]+", text, re.MULTILINE
     ), f"{preset.key} has no moment-by-moment paragraph"
     [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
 

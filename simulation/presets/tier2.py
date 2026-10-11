@@ -8,13 +8,17 @@ from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
-    METRE_PER_SECOND_SQUARED,
     SECOND,
+    Quantity,
     decimal,
 )
 from engine.tier1_vectors.angles import degrees, polar, spherical
 from engine.tier1_vectors.vector import Vector2, Vector3
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+from engine.tier5_gravitation.units import MOON_GM, MOON_RADIUS
+from simulation.datasets.falling import FALLING
+from simulation.datasets.moon_gravity import FREE_AIR_GRADIENT, LUNAR_GRAVITY
+from simulation.presets.evidence import named, third_law_evidence
 from simulation.presets.preset import Preset
 
 
@@ -66,9 +70,7 @@ def block_pushed(scene):
 def masses_fall_together(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     for name, along, mass in (
         ("10 g marble", "0", "0.01"),
         ("2 kg ball", "1", "2"),
@@ -87,14 +89,12 @@ def masses_fall_together(scene):
 def cannon_push(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     launched = scene.add_object(
         "Launched ball",
         x=Vector2(0.0 * METRE, 0.0 * METRE),
         v=polar(decimal("20", METRE_PER_SECOND), degrees(decimal("45", DIMENSIONLESS))),
-        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED)),
+        a=scene.field_at(Vector2(0.0 * METRE, 0.0 * METRE)),
     )
     ball = scene.add_body(
         "Cannonball",
@@ -201,6 +201,72 @@ def skaters_push_apart(scene):
     scene.stop_at_time(decimal("2", SECOND))
 
 
+def skaters_without_the_third_law(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.00025", SECOND))
+    light = scene.add_body(
+        "Light skater",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("50", KILOGRAM),
+    )
+    heavy = scene.add_body(
+        "Heavy skater",
+        x=Vector2(decimal("1", METRE), 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("100", KILOGRAM),
+    )
+    scene.set_third_law(False)
+    scene.set_force_pair(heavy.id, light.id, "push", Vector2(decimal("200", NEWTON), 0.0 * NEWTON))
+    scene.schedule_force_pair(heavy.id, light.id, decimal("0.5", SECOND), "push", None)
+    scene.watch_velocity(heavy.id, decimal("0.5", METRE_PER_SECOND), axis=0)
+    scene.stop_at_time(decimal("2", SECOND))
+
+
+def pair_pushes_itself(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.001", SECOND))
+    rear = scene.add_body(
+        "Rear cart",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("50", KILOGRAM),
+    )
+    front = scene.add_body(
+        "Front cart",
+        x=Vector2(decimal("1", METRE), 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("50", KILOGRAM),
+    )
+    scene.set_third_law(False)
+    forward = Vector2(decimal("100", NEWTON), 0.0 * NEWTON)
+    scene.set_force_pair(front.id, rear.id, "rear pushes front", forward)
+    scene.set_force_pair(rear.id, front.id, "front pushes rear", forward)
+    scene.watch_velocity(rear.id, decimal("2", METRE_PER_SECOND), axis=0)
+    scene.watch_position(front.id, decimal("2", METRE), axis=0)
+    scene.stop_at_time(decimal("2", SECOND))
+
+
+def apple_in_a_falling_elevator(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.001", SECOND))
+    scene.set_planet("earth")
+    elevator = scene.add_body(
+        "Elevator",
+        x=Vector2(0.0 * METRE, decimal("100", METRE)),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("1000", KILOGRAM),
+    )
+    scene.add_body(
+        "Apple",
+        x=Vector2(0.0 * METRE, decimal("101.5", METRE)),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("0.2", KILOGRAM),
+    )
+    scene.set_frame(elevator.id)
+    scene.stop_at_time(decimal("1", SECOND))
+
+
 def pulled_together(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
@@ -223,9 +289,7 @@ def pulled_together(scene):
 def crate_on_the_moon(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-1.62", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("moon")
     pushed = scene.add_body(
         "Pushed crate",
         x=Vector2(0.0 * METRE, decimal("5", METRE)),
@@ -247,9 +311,7 @@ def crate_on_the_moon(scene):
 def masses_on_one_path(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     for name, mass in (("0.1 kg ball", "0.1"), ("10 kg ball", "10")):
         ball = scene.add_body(
             name,
@@ -264,9 +326,7 @@ def masses_on_one_path(scene):
 def wind_on_light_and_heavy(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     for name, mass in (("0.5 kg ball", "0.5"), ("5 kg ball", "5")):
         ball = scene.add_body(
             name,
@@ -282,13 +342,7 @@ def wind_on_light_and_heavy(scene):
 def crosswind_kick(scene):
     scene.set_axes(3)
     scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_gravity(
-        Vector3(
-            0.0 * METRE_PER_SECOND_SQUARED,
-            decimal("-9.8", METRE_PER_SECOND_SQUARED),
-            0.0 * METRE_PER_SECOND_SQUARED,
-        )
-    )
+    scene.set_planet("earth")
     for name in ("Kick in still air", "Kick in a crosswind"):
         ball = scene.add_body(
             name,
@@ -308,9 +362,7 @@ def crosswind_kick(scene):
 def model_rocket(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     rocket = scene.add_body(
         "Rocket",
         x=Vector2(0.0 * METRE, 0.0 * METRE),
@@ -319,7 +371,7 @@ def model_rocket(scene):
     )
     scene.set_force(rocket.id, "thrust", Vector2(0.0 * NEWTON, decimal("50", NEWTON)))
     scene.schedule_force(rocket.id, decimal("2", SECOND), "thrust", None)
-    scene.watch_position(rocket.id, decimal("30.4", METRE), axis=1)
+    scene.watch_position(rocket.id, decimal("30.36", METRE), axis=1)
     scene.watch_velocity(rocket.id, 0.0 * METRE_PER_SECOND, axis=1)
     scene.stop_when(scene.watch_position(rocket.id, 0.0 * METRE, axis=1))
 
@@ -347,24 +399,103 @@ def docking(scene):
 def hover(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     drone = scene.add_body(
         "Drone",
         x=Vector2(0.0 * METRE, decimal("10", METRE)),
         v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
         mass=decimal("2", KILOGRAM),
     )
-    scene.set_force(drone.id, "rotors", Vector2(0.0 * NEWTON, decimal("19.6", NEWTON)))
+    hold = -scene.weight(drone.id)
+    scene.set_force(drone.id, "rotors", hold)
     scene.schedule_force(
-        drone.id, decimal("2", SECOND), "rotors", Vector2(0.0 * NEWTON, decimal("24.6", NEWTON))
+        drone.id, decimal("2", SECOND), "rotors", hold + Vector2(0.0 * NEWTON, decimal("5", NEWTON))
     )
-    scene.schedule_force(
-        drone.id, decimal("4", SECOND), "rotors", Vector2(0.0 * NEWTON, decimal("19.6", NEWTON))
-    )
+    scene.schedule_force(drone.id, decimal("4", SECOND), "rotors", hold)
     scene.watch_velocity(drone.id, decimal("2.5", METRE_PER_SECOND), axis=1)
     scene.stop_at_time(decimal("6", SECOND))
+
+
+# --- evidence: what was measured (simulation.data, A0.40) ---------------------------------
+
+TWO = decimal("2", DIMENSIONLESS)
+# A float's relative rounding, twice over: a ratio W / (m g) worked in floats from the
+# engine's own product W = m g lies within this of 1 (A0.8).
+ROUNDING = 4.5e-16
+
+
+def _weight_per_mass(scene, obj):
+    """A body's weight over its mass and the pull at its place, |W| / (m |g|): the share of
+    its matter gravity acts on (A2.14). Worked from the nominal figures, the measured G M
+    cancelling from it, its range the floats' rounding."""
+    weight = scene.weight(obj.id).magnitude().value
+    pull = scene.gravity_on(obj.id).magnitude().value
+    return weight / (obj.mass.value * pull)
+
+
+def eotvos(first, second):
+    """The Eotvos ratio of two accelerations at one place, 2 |a1 - a2| / |a1 + a2|."""
+    return TWO * abs(first - second) / (first + second)
+
+
+def _falling_evidence(scene):
+    """Newton's weight in proportion to mass, and Aristotle's speed in proportion to weight,
+    beside Newton's pendulums and MICROSCOPE."""
+    marble, ball = named(scene, "10 g marble"), named(scene, "10 kg ball")
+    ratios = [_weight_per_mass(scene, body) for body in (marble, ball)]
+    newton = Quantity(2 * abs(ratios[0] - ratios[1]) / (ratios[0] + ratios[1]), DIMENSIONLESS,
+                      radius=2 * ROUNDING)  # fmt: skip
+    platinum, titanium = (
+        FALLING["MICROSCOPE's platinum mass"],
+        FALLING["MICROSCOPE's titanium mass"],
+    )
+    pendulums, microscope = FALLING["Newton's pendulums, eta"], FALLING["MICROSCOPE, eta(Ti, Pt)"]
+    equal = decimal("0", DIMENSIONLESS)  # equal weights: Aristotle's speeds are equal
+    aristotle = "Aristotle, read as a fall in proportion to weight"
+    return [
+        ("Newton, weight in proportion to mass", newton, pendulums),
+        (aristotle + ", equal weights", equal, pendulums),
+        ("Newton, weight in proportion to mass", newton, microscope),
+        (aristotle, eotvos(platinum.value, titanium.value), microscope),
+    ]
+
+
+# The scene's pull is that of a sphere of the Moon's mean radius. The gravimeter stood in the
+# Taurus-Littrow valley, 2.6 km below that sphere, where the pull is greater. The report's own
+# free-air gradient, 0.19 mgal/m, carries the pull down to the site's radius; the radius is the
+# lunar module's, read in Haase and others (2019, Table 3) from a terrain model tied to laser
+# altimetry (docs/sources: the paper, section 2.1.1).
+SITE_RADIUS = LUNAR_GRAVITY["Apollo 17 lunar module site, the distance from the Moon's centre of mass"]
+
+
+def moon_pull_range(scene):
+    """The Moon's pull at the Apollo 17 site as the sphere of the scene gives it: the pull at
+    the mean radius, carried down by the report's free-air gradient over the depth of the site
+    below the mean sphere. The range holds the radius's 3 sigma, the gradient's rounding
+    (0.19 is the value of 2 g / r to two digits), the gradient's own curvature (the terms of
+    g (1 - x)^-2 beyond 1 + 2 x, g x^2 (3 - 2 x) / (1 - x)^2 for x the depth over the radius,
+    each positive) and the turning left out (A5.27, decisions 9). It holds no mass anomaly
+    and no flattening: the sphere has none (A5.27)."""
+    drop = named(scene, "Dropped crate")
+    pull = scene.gravity_on(drop.id).magnitude()
+    depth = MOON_RADIUS - SITE_RADIUS.range
+    carried = pull + FREE_AIR_GRADIENT * depth
+    share = depth.upper / MOON_RADIUS.lower
+    curvature = pull.upper * share * share * (3 - 2 * share) / ((1 - share) * (1 - share))
+    reach = curvature + scene.turning_left_out(drop.id).upper
+    return carried.widened_by(Quantity(reach, pull.dimension))
+
+
+def _moon_evidence(scene):
+    """The Moon's pull from its mass and radius, beside Apollo 17's gravimeter."""
+    theory = "Newton's law, the Moon's G M and mean radius, carried to the site by the free-air gradient"
+    return [
+        (
+            theory,
+            moon_pull_range(scene),
+            LUNAR_GRAVITY["Apollo 17 gravimeter, the pull at the lunar module's site"],
+        )
+    ]
 
 
 TIER2_PRESETS = [
@@ -393,14 +524,15 @@ TIER2_PRESETS = [
     Preset(
         "MASSES_FALL_TOGETHER",
         "Heavy and light fall together",
-        "10 g, 2 kg and 10 kg dropped from 20 m: weights of 0.098, 19.6 and 98 N, one "
-        "acceleration, all down at 2.0203 s.",
+        "10 g, 2 kg and 10 kg dropped from 20 m on the Earth: weights of 0.0982, 19.64 and "
+        "98.20 N, one acceleration, all down at 2.0182 s.",
         masses_fall_together,
         focus="2 kg ball",
         view="plane",
         strobe=decimal("0.25", SECOND),
         compare=(decimal("0.01", SECOND), decimal("0.001", SECOND)),
         tier=2,
+        evidence=_falling_evidence,
     ),
     Preset(
         "CANNON_PUSH",
@@ -456,6 +588,43 @@ TIER2_PRESETS = [
         view="plane",
         strobe=decimal("0.25", SECOND),
         tier=2,
+        evidence=third_law_evidence("Heavy skater", "Light skater"),
+    ),
+    Preset(
+        "SKATERS_WITHOUT_THE_THIRD_LAW",
+        "Skaters push apart with the third law off",
+        "The same 200 N push for 0.5 s, on the heavy skater alone: it leaves at 1 m/s, the light "
+        "one stays put, and the pair gains 100 kg m/s from nothing.",
+        skaters_without_the_third_law,
+        focus="Heavy skater",
+        view="plane",
+        strobe=decimal("0.25", SECOND),
+        tier=2,
+        evidence=third_law_evidence("Heavy skater", "Light skater"),
+    ),
+    Preset(
+        "PAIR_PUSHES_ITSELF",
+        "A pair that pushes itself along",
+        "With the third law off, two 50 kg carts each push the other forward with 100 N: both "
+        "speed up at 2 m/s^2, together, and the pair gains 200 kg m/s every second.",
+        pair_pushes_itself,
+        focus="Rear cart",
+        view="plane",
+        strobe=decimal("0.5", SECOND),
+        tier=2,
+        evidence=third_law_evidence("Rear cart", "Front cart"),
+    ),
+    Preset(
+        "APPLE_IN_A_FALLING_ELEVATOR",
+        "An apple in a falling elevator",
+        "An elevator and an apple fall from 100 m in the Earth's real pull, read from the "
+        "elevator: the apple floats, its weight balanced by the frame's force -m A, and drifts "
+        "up 2.3 micrometres in a second, the tide.",
+        apple_in_a_falling_elevator,
+        focus="Apple",
+        view="plane",
+        strobe=decimal("0.25", SECOND),
+        tier=2,
     ),
     Preset(
         "PULLED_TOGETHER",
@@ -471,19 +640,20 @@ TIER2_PRESETS = [
     Preset(
         "CRATE_ON_THE_MOON",
         "A crate on the Moon",
-        "10 kg weighs 16.2 N on the Moon, yet 50 N still gives it 5 m/s^2, as on Earth; from "
-        "5 m it lands at 2.4845 s.",
+        "10 kg weighs 16.24 N on the Moon, yet 50 N still gives it 5 m/s^2, as on the Earth; "
+        "from 5 m it lands at 2.4813 s.",
         crate_on_the_moon,
         focus="Pushed crate",
         view="plane",
         strobe=decimal("0.5", SECOND),
         tier=2,
+        evidence=_moon_evidence,
     ),
     Preset(
         "MASSES_ON_ONE_PATH",
         "Launched masses share one path",
-        "0.1 kg and 10 kg launched at 20 m/s and 45 degrees: one path, both down 40.816 m away "
-        "at 2.886 s.",
+        "0.1 kg and 10 kg launched at 20 m/s and 45 degrees: one path, both down 40.732 m away "
+        "at 2.880 s.",
         masses_on_one_path,
         focus="10 kg ball",
         view="plane",
@@ -493,8 +663,8 @@ TIER2_PRESETS = [
     Preset(
         "WIND_ON_LIGHT_AND_HEAVY",
         "One wind, a light and a heavy ball",
-        "A 1 N wind on 0.5 kg and 5 kg balls dropped from 20 m: both land at 2.0203 s, the light "
-        "one 4.082 m downwind, ten times as far.",
+        "A 1 N wind on 0.5 kg and 5 kg balls dropped from 20 m: both land at 2.0182 s, the light "
+        "one 4.073 m downwind, ten times as far.",
         wind_on_light_and_heavy,
         focus="0.5 kg ball",
         view="plane",
@@ -504,8 +674,8 @@ TIER2_PRESETS = [
     Preset(
         "CROSSWIND_KICK",
         "A kick in a crosswind",
-        "0.45 kg kicked at 20 m/s and 45 degrees with 1 N of wind across: down at 2.886 s, "
-        "40.816 m along as in still air and 9.255 m to the side.",
+        "0.45 kg kicked at 20 m/s and 45 degrees with 1 N of wind across: down at 2.880 s, "
+        "40.732 m along as in still air and 9.217 m to the side.",
         crosswind_kick,
         focus="Kick in a crosswind",
         view="solid",
@@ -515,8 +685,8 @@ TIER2_PRESETS = [
     Preset(
         "MODEL_ROCKET",
         "A model rocket's thrust",
-        "2 kg, 50 N up for 2 s: 15.2 m/s^2, 30.4 m up at 30.4 m/s at burnout; top 77.551 m at "
-        "5.102 s; down at 9.080 s.",
+        "2 kg, 50 N up for 2 s on the Earth: 15.18 m/s^2, 30.36 m up at 30.36 m/s at burnout; "
+        "top 77.289 m at 5.092 s; down at 9.059 s.",
         model_rocket,
         focus="Rocket",
         view="plane",
@@ -537,8 +707,8 @@ TIER2_PRESETS = [
     Preset(
         "HOVER",
         "A drone hovers, climbs, and climbs on",
-        "2 kg on 19.6 N of rotors hovers at 10 m; 24.6 N for 2 s lifts it to 5 m/s; 19.6 N again "
-        "and it climbs on at 5 m/s, 25 m up at 6 s.",
+        "2 kg on rotors set to its weight at 10 m, 19.640 N, hovers there; 5 N more for 2 s lifts "
+        "it to 5 m/s; its weight again and it climbs on at 5 m/s, 25 m up at 6 s.",
         hover,
         focus="Drone",
         view="plane",

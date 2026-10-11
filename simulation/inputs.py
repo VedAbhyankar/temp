@@ -20,6 +20,14 @@ polar() and spherical(), so a vector typed by its angles is the very vector a
 preset builds from the same numbers.
 """
 
+from engine.tier11a_charge.units import (
+    AMPERE,
+    AMPERE_METRE_SQUARED,
+    COULOMB,
+    TESLA,
+    VOLT_PER_METRE,
+)
+from engine.tier12_thermodynamics.units import KELVIN
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
     METRE,
@@ -28,11 +36,13 @@ from engine.tier0_kinematics_scalar.quantity import (
     SECOND,
     decimal,
 )
-from engine.tier1_vectors.angles import degrees, polar, spherical
-from engine.tier1_vectors.vector import Vector
+from engine.tier1_vectors.angles import PI, degrees, polar, spherical
+from engine.tier1_vectors.vector import Vector, Vector2, Vector3
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+from engine.tier5_gravitation.units import GM
 from engine.tier6_rotation import shapes as shape_kinds
 from engine.tier6_rotation.units import NEWTON_METRE, RADIAN, RADIAN_PER_SECOND
+from engine.tier9_oscillation.units import DENSITY, STIFFNESS, VISCOSITY
 
 UNITS = {
     "position": METRE,
@@ -40,6 +50,7 @@ UNITS = {
     "acceleration": METRE_PER_SECOND_SQUARED,
     "time": SECOND,
     "mass": KILOGRAM,
+    "gm": GM,  # a body's G M, where its pull is what is measured (A5.43)
     "force": NEWTON,
     "angle": RADIAN,
     "spin": RADIAN_PER_SECOND,
@@ -68,6 +79,47 @@ def entered(role, text):
     return decimal(_cleaned(text), UNITS[role])
 
 
+def temperature(text):
+    """A temperature typed as `text`, in kelvins (A12.11)."""
+    return decimal(_cleaned(text), KELVIN)
+
+
+def stiffness(text):
+    """A spring's stiffness typed as `text`, in N/m (A9.1)."""
+    return decimal(_cleaned(text), STIFFNESS)
+
+
+def restitution(text):
+    """A coefficient of restitution typed as `text`: a plain number (A7.14)."""
+    return decimal(_cleaned(text), DIMENSIONLESS)
+
+
+def coefficient(text):
+    """A plain number typed as `text`: a coefficient of friction (A8.3) or Baumgarte's
+    fraction (A8.7)."""
+    return decimal(_cleaned(text), DIMENSIONLESS)
+
+
+def friction_rows():
+    """The labels of the coefficients of friction the datasets print, in order (A8.16)."""
+    from simulation.datasets.friction import FRICTION
+
+    return list(FRICTION.measurements)
+
+
+def friction_row(label):
+    """The dataset's Measurement for `label`, so that a pair's coefficient is measured, with
+    its source, and not chosen (A8.16)."""
+    from simulation.datasets.friction import FRICTION
+
+    return FRICTION[label]
+
+
+def charge(text):
+    """A charge typed as `text`, in coulombs (A11.1); "" takes a body's charge away (None)."""
+    return decimal(_cleaned(text), COULOMB) if text.strip() else None
+
+
 def _vector_role(role):
     if role not in VECTOR_ROLES:
         raise KeyError(f"no vector field for {role!r}; the roles are {list(VECTOR_ROLES)}")
@@ -91,6 +143,7 @@ def entered_component(role, vector, axis, text):
         raise TypeError(f"a component is typed into a vector, and {vector!r} is none")
     if not isinstance(axis, int) or not 0 <= axis < vector.axes:
         raise ValueError(f"a vector of {vector.axes} axes has no axis {axis!r}")
+    # Exception: the axis is named by index, and no Vector operation replaces one component.
     components = list(vector.components)
     components[axis] = entered(role, text)
     return Vector(*components)  # a component of another unit is refused here (A1.4)
@@ -131,3 +184,92 @@ def shape(kind, size, height=None):
     if kind == "dumbbell":
         return shape_kinds.Dumbbell(size)
     raise ValueError(f"a shape is a disc, a box, a rod or a dumbbell, not {kind!r}")
+
+
+# What each kind of source takes, typed as numbers in a row, for a scene of 2 and of 3 axes:
+SOURCE_ARGUMENTS = {
+    "point charge": ("x y q", "x y z q"),
+    "shell": ("x y radius q", "x y z radius q"),
+    "uniform E": ("Ex Ey", "Ex Ey Ez"),
+    "uniform B": ("Bz", "Bx By Bz"),
+    "wire": (None, "x1 y1 z1 x2 y2 z2 I radius"),
+    "loop": ("x y radius I", "x y z radius I ax ay az"),
+    "magnet": ("x y mz", "x y z mx my mz"),
+}  # A11.15: SI units throughout, a charge in C, a current in A, a moment in A m^2
+
+
+def source_arguments(kind, axes):
+    """The numbers a source of this kind takes in a scene of `axes` axes, named in a row; None
+    where the scene cannot hold one (a wire across a flat scene, A11.7)."""
+    if kind not in SOURCE_ARGUMENTS:
+        raise KeyError(f"no source {kind!r}; the kinds are {sorted(SOURCE_ARGUMENTS)}")
+    return SOURCE_ARGUMENTS[kind][axes - 2]
+
+
+def _vector(texts, unit):
+    parts = [decimal(t, unit) for t in texts]
+    return Vector2(*parts) if len(parts) == 2 else Vector3(*parts)
+
+
+def add_source(scene, kind, name, text):
+    """A source of E or B typed as `text`, numbers in a row (source_arguments), added by the
+    scene's own call (A11.15): the very scene a preset builds from the same numbers. A wrong
+    count, or text that is no number, is refused with ValueError before anything changes."""
+    arguments = source_arguments(kind, scene.axes)
+    if arguments is None:
+        raise ValueError(f"a {kind} needs a scene of three axes: its field leaves a plane (A11.7)")
+    texts = [_cleaned(t) for t in text.split()]
+    wanted = len(arguments.split())
+    if len(texts) != wanted:
+        raise ValueError(f"a {kind} takes {wanted} numbers, {arguments}; {len(texts)} were typed")
+    axes = scene.axes
+    name = name.strip() or f"{kind} {len(scene.sources()) + 1}"
+    if kind == "point charge":
+        return scene.add_point_charge(
+            name, _vector(texts[:axes], METRE), decimal(texts[axes], COULOMB)
+        )
+    if kind == "shell":
+        return scene.add_shell(
+            name, _vector(texts[:axes], METRE), decimal(texts[axes], METRE),
+            decimal(texts[axes + 1], COULOMB),
+        )  # fmt: skip
+    if kind == "uniform E":
+        return scene.add_uniform_electric_field(name, _vector(texts, VOLT_PER_METRE))
+    if kind == "uniform B":
+        field = decimal(texts[0], TESLA) if axes == 2 else _vector(texts, TESLA)
+        return scene.add_uniform_magnetic_field(name, field)
+    if kind == "wire":
+        return scene.add_wire(
+            name, _vector(texts[:3], METRE), _vector(texts[3:6], METRE),
+            decimal(texts[6], AMPERE), decimal(texts[7], METRE),
+        )  # fmt: skip
+    if kind == "loop":
+        axis = _vector(texts[axes + 2 :], METRE) if axes == 3 else None
+        return scene.add_loop(
+            name, _vector(texts[:axes], METRE), decimal(texts[axes], METRE),
+            decimal(texts[axes + 1], AMPERE), axis,
+        )  # fmt: skip
+    moment = (
+        decimal(texts[2], AMPERE_METRE_SQUARED)
+        if axes == 2
+        else _vector(texts[3:], AMPERE_METRE_SQUARED)
+    )
+    return scene.add_magnet(name, _vector(texts[:axes], METRE), moment)
+
+
+AIR_VISCOSITY_TEXT = "0.0000182"  # Pa s, air near 20 C (A9.27); it sets Re alone and leaves the force as it is
+
+
+def set_sphere_air_drag(scene, object_id, drag_coefficient, density, diameter):
+    """A9.27: a sphere's air drag typed in the sandbox: C_d, the air's density in kg/m^3 and
+    the diameter d in m, A = pi d^2 / 4 and L = d; C_d None takes the drag away. The
+    viscosity, which sets the Reynolds number alone, is the body's own where it has one,
+    else air's near 20 C."""
+    if drag_coefficient is None:
+        scene.set_air_drag(object_id, None)
+        return
+    held = scene.air_drags().get(object_id)
+    viscosity = held.viscosity if held is not None else decimal(AIR_VISCOSITY_TEXT, VISCOSITY)
+    d = decimal(_cleaned(diameter), METRE)
+    scene.set_air_drag(object_id, decimal(_cleaned(drag_coefficient), DIMENSIONLESS),
+                       PI * d * d * 0.25, d, decimal(_cleaned(density), DENSITY), viscosity)  # fmt: skip

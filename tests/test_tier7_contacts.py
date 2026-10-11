@@ -27,7 +27,10 @@ The scenarios, at the engine:
 - two 1 kg discs meeting off centre with e = 1 keep their total momentum, their
   angular momentum about the origin and their kinetic energy, and their spins
   stay as they were, since the push between two discs passes through both
-  centres.
+  centres;
+- Tier 6's trigger: a spinning box dropped onto a box spinning the other way is
+  struck at a corner 0.0366 m off both centres, and the blow both moves and turns
+  each, by j / m and j (r x n) / I.
 """
 
 import math
@@ -91,6 +94,27 @@ def test_a_box_lying_flat_in_a_floor_touches_it_at_its_two_bottom_corners():
     # seen from the box, the same contact with the normal turned round
     other = narrow.contact(outline.of(box), outline.of(floor()))
     assert vectors_agree(other.normal, -found.normal) and len(other.points) == 2
+
+
+def test_a_resting_boxs_two_points_carry_the_same_features_a_step_later():
+    # Tier 8's memory matches a point to the same point a step later by what made it (A7.4).
+    shape = shapes.Box(decimal("0.4", METRE), decimal("0.2", METRE))
+    features = []
+    for y, tilt in (("0.099", "0"), ("0.0989", "0.0001")):
+        box = RigidBody(place("0", y), velocity("0", "0"), decimal("2", KILOGRAM), shape,
+                        orientation=decimal(tilt, DIMENSIONLESS))  # fmt: skip
+        found = narrow.contact(outline.of(floor()), outline.of(box))
+        features.append(sorted(p.feature for p in found.points))
+    assert features[0] == features[1] and len(set(features[0])) == 2
+    assert all(feature[:3] == (0, 1, 3) for feature in features[0])  # the floor's top face
+    wide = RigidBody(place("0", "0.099"), velocity("0", "0"), decimal("2", KILOGRAM),
+                     shapes.Box(decimal("30", METRE), decimal("0.2", METRE)))  # fmt: skip
+    cut = narrow.contact(outline.of(floor()), outline.of(wide))  # wider than the floor
+    assert sorted(p.feature[3:] for p in cut.points) == [("cut", "end"), ("cut", "start")]
+    disc = RigidBody(place("0", "0.099"), velocity("0", "0"), decimal("1", KILOGRAM),
+                     shapes.Disc(decimal("0.1", METRE)))  # fmt: skip
+    [point] = narrow.contact(outline.of(floor()), outline.of(disc)).points
+    assert point.feature == ("face", 1)
 
 
 def test_two_discs_touch_along_the_line_between_their_centres():
@@ -225,6 +249,41 @@ def test_two_discs_meeting_off_centre_keep_momentum_angular_momentum_and_energy(
     assert agrees(wa, decimal("5", RADIAN_PER_SECOND)) and agrees(wb, 0.0 * RADIAN_PER_SECOND)
     assert abs(va.dot(vb).value) < 1e-9  # equal masses, one at rest: they leave at right angles
     assert vb.magnitude().value > 0.5 and math.isfinite(vb[1].value)
+
+
+def test_tier_6s_spinning_box_dropped_on_a_spinning_box_is_struck_at_a_corner_and_turns_both():
+    # Tier 6's trigger (tests/test_tier6_spinning_boxes.py): two 1 kg boxes 0.2 m square,
+    # the upper one tilted 30 degrees, falling at 2 m/s and turning at 5 rad/s, its lowest
+    # corner 0.5 mm into the top face of the lower one, which turns at -5 rad/s. The corner
+    # lies 0.0366 m left of both centres, so the blow there turns each box by j (r x n) / I.
+    side = decimal("0.2", METRE)
+    tilt = angles.degrees(decimal("30", DIMENSIONLESS))
+    corner = outline.outline(shapes.Box(side, side), place("0", "0"), tilt).corners
+    lowest = min(corner, key=lambda c: c[1].value)
+    height = repr(0.1 - lowest[1].value - 0.0005)
+    upper = RigidBody(place("0", height), velocity("0", "-2"), decimal("1", KILOGRAM),
+                      shapes.Box(side, side), orientation=tilt,
+                      omega=decimal("5", RADIAN_PER_SECOND))  # fmt: skip
+    lower = RigidBody(place("0", "0"), velocity("0", "0"), decimal("1", KILOGRAM),
+                      shapes.Box(side, side), omega=decimal("-5", RADIAN_PER_SECOND))  # fmt: skip
+    manifold = narrow.contact(outline.of(lower), outline.of(upper))
+    [point] = manifold.points  # the upper box's corner on the lower box's top face
+    assert abs(point.position[0].value - lowest[0].value) < 1e-12
+    e = decimal("0.5", DIMENSIONLESS)
+    found = solver.resolve([lower, upper], [(0, 1, manifold, e)], STEP, still_rates([lower, upper]),
+                           [True])  # fmt: skip
+    [solved] = found.points
+    j, inertia = solved.impulse.value, 1.0 * (0.04 + 0.04) / 12.0
+    for k, body, sign in ((0, lower, -1.0), (1, upper, 1.0)):
+        rn = (solved.rn_a if k == 0 else solved.rn_b).value
+        v, omega = found.velocities[k]
+        assert abs(omega.value - (body.omega.value + sign * j * rn / inertia)) < 1e-9
+        assert abs(v[1].value - (body.v[1].value + sign * j)) < 1e-9  # moved by j / m
+        assert abs(omega.value - body.omega.value) > 1.0  # and surely turned by the blow
+    assert abs(solved.after.value + 0.5 * solved.u0.value) < 1e-12  # u' = -e u
+    [island] = found.islands
+    assert vectors_agree(island["before"]["momentum"], island["after"]["momentum"])
+    assert agrees(island["before"]["angular momentum"], island["after"]["angular momentum"])
 
 
 def test_every_tier_7_engine_assumption_names_code_that_cites_it_and_tests_that_exist():

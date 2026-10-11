@@ -1,20 +1,30 @@
-**The question.** Two 2 kg balls each fall 20 m: one from 20 m above the scene's origin down to the origin, the other from the origin to 20 m below it. Their potential energies are different numbers. Does it matter?
+### The question
 
-**The calculator's answer.** No: only differences of potential energy are physical. Measured from the origin, the upper ball starts with m g y = **392 J** and ends with 0. The lower one starts with 0 and ends with **−392 J**. Each loses 392 J, the weight's work on it, and each arrives 2.020305 s later at 19.799 m/s with 392 J of kinetic energy. Where potential energy is zero is a choice, made once for the whole scene: here, the origin (A3.8).
+Two 2 kg balls each fall 20 m: one from 20 m above the scene's origin down to the origin, the other from the origin to 20 m below it. Their potential energies are different numbers. Does it matter?
 
-**In the scene.** A flat scene with Earth's field. The **Ball above the origin**, 2 kg, starts at (0, 20) m, and the **Ball below the origin**, 2 kg, at (5, 0) m, both at rest. Two watches ask when the first reaches y = 0 and when the second reaches y = −20 m, and the scene stops at the second. It is stepped every 1 ms.
+### The calculator's answer
 
-**Look.**
+No: only differences of potential energy are physical. Measured from the origin, the upper ball starts with m g y = 392 J and ends with 0. The lower one starts with 0 and ends with −392 J. Each loses 392 J, the weight's work on it, and each arrives 2.020305 s later at 19.799 m/s with 392 J of kinetic energy. Where potential energy is zero is a choice, made once for the whole scene: here, the origin (A3.8).
 
-*t = 1.* Both balls fall at 9.8 m/s, each with 96.04 J of kinetic energy. The upper ball's potential energy is 296.056 ± 0.096 J (the ± is its range) and the lower one's −95.944 ± 0.096 J: still 392 J apart, as they started. Their mechanical energies are 392.096 ± 0.096 J and 0.096 ± 0.096 J; each range holds its own start.
+### In the scene
 
-*t = 2.021.* Both arrivals are events, noticed together, and the window of each runs from 2.020 s to 2.022 s. The window holds 2.020305 s for each, so both events are **validated**. Each ball has 392.270 J of kinetic energy. Their potential energies are −0.076 ± 0.194 J and −392.076 ± 0.194 J. The weight has done 392.076 ± 0.194 J of work on each. The scene stops.
+A flat scene in a uniform field, (0, −9.8) m/s², typed as an idealisation of the Earth's pull (A2.14). The scene keeps it because its lower ball falls to 20 m below the ground: the Earth's real pull of `set_planet("earth")`, Newton's G M / r², holds for a body outside the sphere (A5.27), and beneath its surface only the mass deeper than the body pulls it (Newton's shell theorem). The Ball above the origin, 2 kg, starts at (0, 20) m, and the Ball below the origin, 2 kg, at (5, 0) m, both at rest. Two watches ask when the first reaches y = 0 and when the second reaches y = −20 m, and the scene stops at the second. It is stepped every 1 ms.
 
-**What it shows.** Potential energy is the weight's work counted from a reference: −m g · (x − x_ref). Moving the reference shifts every potential energy by one constant, and changes no difference, no work and no motion. Below the reference, potential energy is negative, and nothing is wrong with that.
+### Look
 
-**Try.** Start the second ball at 50 m and watch it reach 30 m. Its potential energy runs from 980 J down to 587.92 ± 0.19 J: the same 392 J lost. It arrives at 2.020305 s, falling at 19.799 m/s.
+At t = 1 s, both balls fall at 9.8 m/s, each with 96.04 J of kinetic energy. The upper ball's potential energy is 296.056 ± 0.096 J (the ± is its range) and the lower one's −95.944 ± 0.096 J: still 392 J apart, as they started. Their mechanical energies are 392.096 ± 0.096 J and 0.096 ± 0.096 J; each range holds its own start.
 
-**Build it yourself.**
+At t = 2.021 s, both arrivals are events, noticed together, and the window of each runs from 2.020 s to 2.022 s. The window holds 2.020305 s for each, so both events are validated. Each ball has 392.270 J of kinetic energy. Their potential energies are −0.076 ± 0.194 J and −392.076 ± 0.194 J. The weight has done 392.076 ± 0.194 J of work on each. The scene stops.
+
+### What it shows
+
+Potential energy is the weight's work counted from a reference: −m g · (x − x_ref). Moving the reference shifts every potential energy by one constant, and changes no difference, no work and no motion. Below the reference, potential energy is negative, and nothing is wrong with that.
+
+### Try
+
+Start the second ball at 50 m and watch it reach 30 m. Its potential energy runs from 980 J down to 587.92 ± 0.19 J: the same 392 J lost. It arrives at 2.020305 s, falling at 19.799 m/s.
+
+### Build it yourself
 
 ```python
 scene.set_axes(2)
@@ -36,4 +46,6 @@ for name, along, top, bottom in (
 scene.stop_when(landing)
 ```
 
-**Sources.** MIT 8.01 Fall 1999 (Lewin), Lecture 11, "Work, Energy, and Universal Gravitation" (potential energy is defined up to a constant; only its differences are physical).
+### Sources
+
+MIT 8.01 Fall 1999 (Lewin), Lecture 11, "Work, Energy, and Universal Gravitation" (potential energy is defined up to a constant; only its differences are physical).

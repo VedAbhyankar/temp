@@ -1,18 +1,11 @@
 """Angles, and the directions they give vectors.
 
-A launch is given as a speed and an angle. Angles are plain numbers, in
-radians; degrees() converts by π/180 (A1.9). π itself is held as math.pi, the
-binary64 number nearest it, with half an ulp of range, which holds π.
+Angles are plain numbers, in radians (A1.9). sin() and cos() are summed from their
+series with proven ranges (A1.8), for angles within 8 rad; reduced() brings any angle
+there by whole turns first. polar() and spherical() build a velocity from a speed and
+its angles, y up (A1.10).
 
-Sine and cosine are summed from their series in Quantity arithmetic, every
-rounding counted, until the next term is below 1e-20; the next term bounds the
-rest (Lagrange's remainder, since every derivative of sin and cos is at most 1
-in size), and an uncertain angle widens the result by its own range, since sin
-and cos change no faster than their argument (A1.8). Angles beyond ±8 rad are
-refused: reduce them first.
-
-polar() and spherical() build velocity vectors from a speed and its angles,
-with y up (A1.10).
+Derivation: docs/tier_notes/tier1.md, "Angles, sines and cosines with proven ranges".
 """
 
 import math
@@ -20,15 +13,27 @@ import math
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity, require
 from engine.tier1_vectors.vector import Vector2, Vector3
 
-PI = Quantity(math.pi, DIMENSIONLESS, 0.5 * math.ulp(math.pi))
-LARGEST_ANGLE = 8.0  # rad
-NEGLIGIBLE_TERM = 1e-20
+PI = Quantity(math.pi, DIMENSIONLESS, 0.5 * math.ulp(math.pi))  # math.pi's range holds π
+LARGEST_ANGLE = 8.0  # rad: the series is summed unreduced, its rounding growing as e^|x|
+NEGLIGIBLE_TERM = 1e-20  # the series stops at the first term below this
 
 
 def degrees(angle):
     """An angle given in degrees, as radians (A1.9)."""
     require(angle, DIMENSIONLESS, "an angle in degrees")
     return angle * PI / 180.0
+
+
+def reduced(angle):
+    """The angle brought into (-π, π] by whole turns, so that its sine and cosine can be summed.
+
+        θ - 2π k, with k the nearest whole number of turns
+
+    2π's own range is counted k times (A1.9).
+    """
+    require(angle, DIMENSIONLESS, "an angle")
+    turns = round(angle.value / (2.0 * PI.value))  # A1.9: whole turns, 2π's range k times
+    return angle - PI * (2.0 * turns) if turns else angle
 
 
 def sin(angle):
@@ -42,11 +47,12 @@ def cos(angle):
 
 
 def _series(angle, first_power):
-    """sin (first power 1) or cos (first power 0) by its Taylor series about 0,
-    at the angle's nominal value, widened by the remainder and by the angle's
-    own range."""
+    """sin (first_power 1) or cos (first_power 0) by its Taylor series about 0 (A1.8).
+
+    The range is widened by the first term left out and by the angle's own radius.
+    """
     require(angle, DIMENSIONLESS, "an angle")
-    if abs(angle.value) + angle.radius > LARGEST_ANGLE:
+    if abs(angle.value) + angle.radius > LARGEST_ANGLE:  # A1.9
         raise ValueError(f"angle {angle} is beyond ±{LARGEST_ANGLE} rad: reduce it first")
     x = Quantity(angle.value)
     term = x if first_power == 1 else Quantity(1.0)
@@ -62,14 +68,19 @@ def _series(angle, first_power):
 
 
 def polar(length, angle):
-    """A two-axis vector of `length` at `angle` above the x axis (y up): the
-    length times the unit vector (cos angle, sin angle)."""
+    """A two-axis vector of `length` at `angle` above the x axis, y up.
+
+    length * (cos angle, sin angle)
+    """
     return length * Vector2(cos(angle), sin(angle))
 
 
 def spherical(length, elevation, azimuth):
-    """A three-axis vector of `length`, `elevation` above the level (y up), and
-    `azimuth` turned from the x axis toward the z axis (A1.10): the length times
-    the unit vector (cos e cos az, sin e, cos e sin az)."""
+    """A three-axis vector of `length`, `elevation` up from the level, `azimuth` from x to z.
+
+        length * (cos e cos az, sin e, cos e sin az)
+
+    y is up, and the azimuth turns from the x axis toward the z axis (A1.10).
+    """
     level = cos(elevation)  # the unit direction's reach along the level ground
     return length * Vector3(level * cos(azimuth), sin(elevation), level * sin(azimuth))

@@ -1,5 +1,7 @@
-"""Every assumption Tier 4's engine adds, stated, with where it is enforced and
-checked, in Tier 0's form. The assumptions of Tiers 0 to 3 still hold."""
+"""Tier 4's engine assumptions, the ones momentum and collisions bring, in Tier 0's form.
+
+The assumptions of Tiers 0 to 3 still hold.
+"""
 
 from engine.tier0_kinematics_scalar.assumptions import Assumption
 
@@ -29,13 +31,35 @@ ASSUMPTIONS = (
         "An isolated system keeps its momentum",
         "With no force from outside, the total momentum of the bodies never changes: a "
         "collision, and every pair of equal and opposite forces, only moves momentum between "
-        "them.",
-        [f"{_MOMENTUM}.total_momentum", f"{_COLLISIONS}.elastic", f"{_COLLISIONS}.stuck"],
+        "them. A collision's reaction, the impulse the first body takes as a multiple of the "
+        "one it gives, is 1; a scene's universe may bend it to a plain number within 0 and 2 "
+        "(A0.43), and momentum then changes at each collision, and at each contact point "
+        "between two moving shapes, where Tier 7's solver gives body a λ times the impulse it "
+        "gives b. A static body takes no impulse, so its contacts keep λ = 1. Tier 8's friction "
+        "and joints solve their rows as pairs and refuse a bent λ.",
+        [
+            f"{_MOMENTUM}.total_momentum",
+            f"{_COLLISIONS}.elastic",
+            f"{_COLLISIONS}.stuck",
+            f"{_COLLISIONS}.checked_reaction",
+            "engine.tier7_collision.solver.apply_impulse",
+            "engine.tier7_collision.impulse.inverse_effective_mass",
+            "engine.tier7_collision.declared.row",
+            "engine.tier7_collision.declared.reaction_spread",
+            "simulation.contacts._checked",
+            "simulation.scene.Scene._refuse_bent_reaction",
+        ],
         [
             f"{_TESTS}test_equal_masses_in_one_dimension_exchange_velocities_and_keep_momentum"
             "_and_energy",
             f"{_TESTS}test_a_2kg_body_at_3m_per_s_sticking_to_1kg_at_rest_moves_on_at_2_its"
             "_energy_down_9_to_6_J",
+            "tests/test_simulation_universe.py::test_a4_3_bent_reaches_tier_7s_contact_points"
+            "_between_moving_shapes_and_not_a_static_floor",
+            "tests/test_simulation_universe.py::test_an_uncertain_reaction_widens_both_discs"
+            "_velocities_to_the_ends_of_its_range",
+            "tests/test_simulation_universe.py::test_friction_and_joints_refuse_a_bent_reaction"
+            "_rather_than_keep_it_as_ours",
         ],
     ),
     Assumption(
@@ -55,10 +79,17 @@ ASSUMPTIONS = (
         "A collision is instant, along the line of centres",
         "Two bodies that touch while closing collide in an instant, the velocities changing "
         "along the line through their centres, the only direction two points have; touching "
-        "bodies that are parting do not collide, and nothing spins.",
-        [f"{_COLLISIONS}.closing", f"{_COLLISIONS}.elastic"],
+        "bodies that are parting do not collide, and nothing spins. The line has a direction "
+        "only where the centres are surely apart: its unit normal is made once, its range "
+        "every direction the places' ranges allow. Where the centres may coincide the line may "
+        "point anywhere: each component of n is 0 ± 1, and the run goes on, the width of the "
+        "velocities after showing it.",
+        [f"{_COLLISIONS}.closing", f"{_COLLISIONS}.line_of_centres", f"{_COLLISIONS}.elastic"],
         [
             f"{_TESTS}test_equal_masses_meeting_off_centre_in_a_plane_leave_at_right_angles",
+            f"{_TESTS}test_the_line_of_centres_counts_the_ranges_of_the_places_once",
+            f"{_TESTS}test_the_line_of_centres_holds_every_direction_its_places_allow",
+            f"{_TESTS}test_centres_that_may_coincide_leave_the_line_any_direction_and_the_run_goes_on",
             f"{_TESTS}test_bodies_touch_when_their_centres_are_nearer_than_their_radii_and_collide"
             "_when_closing",
         ],

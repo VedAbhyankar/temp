@@ -1,12 +1,8 @@
 """A static body: a floor or a wall, which nothing moves (A7.8).
 
-The acceptance scenarios drop bodies on a floor, and a floor that a falling box
-pushed down would be one more body to follow. A static body is the limit of a
-body of infinite mass and infinite moment of inertia: its inverse mass 1/m and
-its inverse moment of inertia 1/I are zero, so every impulse leaves its velocity
-and its spin at zero. It is Tier 1's body without a mass, at rest: its velocity
-and acceleration are zero and stay zero, and its step leaves it where it is. It
-has a shape with an outline, a place and an angle, and nothing else.
+The limit of a body of infinite mass and moment of inertia: 1/m = 1/I = 0, so no impulse
+moves it. Its velocity and acceleration are zero for good. Derivation:
+docs/tier_notes/tier7.md, "A body that never moves".
 """
 
 from engine.tier0_kinematics_scalar.quantity import (
@@ -32,6 +28,7 @@ class StaticBody(Particle):
     __slots__ = ("_shape", "_theta")
 
     def __init__(self, x, shape, orientation=None):
+        """A static body at x, of `shape`, turned by `orientation` (zero when None)."""
         if not isinstance(x, Vector) or x.axes != 2:  # A7.8, as a rigid body (A6.5)
             raise ValueError("a static body lies in a plane: its scene has two axes (A7.8)")
         if not has_outline(shape):  # A7.1
@@ -47,6 +44,7 @@ class StaticBody(Particle):
 
     @property
     def shape(self):
+        """Its shape: a disc, or a box with a height (A7.1)."""
         return self._shape
 
     @property
@@ -66,6 +64,7 @@ class StaticBody(Particle):
 
     @property
     def v(self):
+        """Its velocity: zero, for good (A7.8)."""
         return self._v
 
     @v.setter
@@ -75,6 +74,7 @@ class StaticBody(Particle):
 
     @property
     def a(self):
+        """Its acceleration: zero, for good (A7.8)."""
         return self._a
 
     @a.setter

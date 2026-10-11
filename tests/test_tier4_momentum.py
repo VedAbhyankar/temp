@@ -1,19 +1,14 @@
-"""Tier 4 - momentum, impulse, and two point masses colliding.
+"""Tier 4: momentum, impulse, and two point masses colliding.
 
-A 0.17 kg billiard ball rolling at 2 m/s into an identical ball at rest stops
-dead, and the other leaves at 2 m/s: Tier 2's trigger, answered. A body's
-momentum is its mass times its velocity, in kg m/s; a force acting for a time
-gives it an impulse, F dt, which is its change of momentum. Two bodies that
-touch, their centres no farther apart than the sum of their radii, while
-closing collide
-in an instant: elastically, momentum and kinetic energy both kept, or sticking
-together, momentum kept and kinetic energy lost (Tier 3's diagnostic finds
-it). The spec's scenarios: equal masses in one dimension exchange velocities;
-a 2 kg body at 3 m/s sticking to a 1 kg body at rest moves on at 2 m/s, its
-kinetic energy down from 9 J to 6 J; and equal masses meeting off centre in a
-plane leave at right angles. Every number carries its range, and every
-conservation is checked by agreement of ranges.
+A 0.17 kg billiard ball rolling at 2 m/s into an identical ball at rest stops dead, and
+the other leaves at 2 m/s: Tier 2's trigger, answered. A force acting for a time gives an
+impulse, F dt, which is the change of momentum. Equal masses in one dimension exchange
+velocities. A 2 kg body at 3 m/s sticking to a 1 kg body at rest moves on at 2 m/s, its
+kinetic energy down from 9 J to 6 J. Equal masses meeting off centre in a plane leave at
+right angles. Every conservation is checked by agreement of ranges.
 """
+
+import math
 
 import pytest
 
@@ -22,6 +17,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     METRE_PER_SECOND,
     SECOND,
     DimensionError,
+    Quantity,
     agrees,
     decimal,
 )
@@ -135,3 +131,58 @@ def test_a_body_with_a_mass_reports_its_momentum():
     assert vectors_agree(
         readings["momentum"], Vector2(decimal("60", NEWTON_SECOND), 0.0 * NEWTON_SECOND)
     )
+
+
+def test_the_line_of_centres_counts_the_ranges_of_the_places_once():
+    # Re-opening 4. A 2.7 g ball falling at 4.43 m/s meets a 0.6 kg ball rising at 4.43 m/s
+    # head on, their centres 0.1 m apart straight up, each place known to 0.22 mm along the
+    # line (Euler's declared error in STACKED_BALL_DROP). The direction of the line, straight
+    # up, does not change with its length: the leaving speed's range is the velocities' own.
+    reach = Quantity(0.0, METRE, 2.2e-4)
+    below = Vector2(decimal("0", METRE), decimal("1", METRE) + reach)
+    above = Vector2(decimal("0", METRE), decimal("1.1", METRE) + reach)
+    rising, falling = moving("0", "4.43"), moving("0", "-4.43")
+    big, small = decimal("0.6", KILOGRAM), decimal("0.0027", KILOGRAM)
+    _, leaving = collisions.elastic(big, below, rising, small, above, falling)
+
+    m, mm = 0.6, 0.0027
+    exact = 4.43 * (3 * m - mm) / (m + mm)  # v (3M - m) / (M + m), the masses as written
+    assert abs(leaving[1].value - exact) < 1e-12
+    assert leaving[1].radius < 1e-12  # the places' ranges no longer enter four times
+    assert leaving[0].value == 0.0 and leaving[0].radius == 0.0  # nothing across the line
+
+
+def test_the_line_of_centres_holds_every_direction_its_places_allow():
+    # Re-opening 4: the unit normal's range encloses d / |d| for every d the ranges allow,
+    # and the velocities after hold the exact ones at the corners of d's box.
+    reach_x, reach_y = 1e-3, 2e-3
+    first = Vector2(Quantity(0.04, METRE, reach_x), Quantity(0.03, METRE, reach_y))
+    second = at("0")
+    normal = collisions.line_of_centres(first, second)
+    v1, v2 = moving("-2", "0.5"), moving("1", "-1")
+    m1, m2 = decimal("0.17", KILOGRAM), decimal("0.4", KILOGRAM)
+    after1, after2 = collisions.elastic(m1, first, v1, m2, second, v2)
+    for sx in (-1, 0, 1):
+        for sy in (-1, 0, 1):
+            dx, dy = 0.04 + sx * reach_x, 0.03 + sy * reach_y
+            size = math.hypot(dx, dy)
+            nx, ny = dx / size, dy / size
+            assert normal[0].lower <= nx <= normal[0].upper
+            assert normal[1].lower <= ny <= normal[1].upper
+            u = (-2 - 1) * nx + (0.5 + 1) * ny
+            k = 2 * 0.17 * 0.4 / (0.17 + 0.4) * u
+            exact1 = (-2 - k / 0.17 * nx, 0.5 - k / 0.17 * ny)
+            exact2 = (1 + k / 0.4 * nx, -1 + k / 0.4 * ny)
+            for got, want in zip(list(after1) + list(after2), exact1 + exact2):
+                assert got.lower - 1e-12 <= want <= got.upper + 1e-12
+
+
+def test_centres_that_may_coincide_leave_the_line_any_direction_and_the_run_goes_on():
+    # A4.5: where the centres may coincide, the line of centres may point anywhere.
+    blurred = Vector2(Quantity(0.0, METRE, 1e-3), Quantity(1e-4, METRE, 1e-3))
+    normal = collisions.line_of_centres(blurred, at("0"))
+    assert all(c.lower <= -1.0 and c.upper >= 1.0 for c in normal)
+    after, _ = collisions.elastic(
+        decimal("1", KILOGRAM), blurred, moving("-1"), decimal("1", KILOGRAM), at("0"), moving("0")
+    )
+    assert after[0].lower <= -1.0 <= after[0].upper and after[0].radius >= 1.0

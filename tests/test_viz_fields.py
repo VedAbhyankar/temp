@@ -1,7 +1,7 @@
 """The sandbox draws the environment and the bodies' vectors.
 
-Show the vector field and Show the potential field are two settings of the sandbox,
-one action each, in the View menu and in the View toolbar. They hold whatever scene or
+The vector field and the potential field are two settings of the sandbox, one action
+each, in the View menu and in the top bar's Show menu. They hold whatever scene or
 preset is shown: a preset loaded, the scene reset or a new scene made leaves them as
 they were. With them on, the plane draws what readings.field_samples reads over the
 region it shows: the potential phi as a heat map with equipotentials, and the field g
@@ -16,6 +16,7 @@ Run offscreen (QT_QPA_PLATFORM=offscreen); skipped where PySide6 is absent.
 """
 
 import os
+import time
 
 import pytest
 
@@ -48,23 +49,34 @@ def window(app):
     sandbox.close()
 
 
+def settled(window, view, timeout=10.0):
+    """Wait until `view`'s field samples answer the region it shows. The window reads them
+    again REGION_MS after a zoom, a pan or a resize, and a relayout after a preset loads
+    resizes the view; under load both can come later than any fixed pause."""
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        QTest.qWait(REGION_MS // 3)
+        quiet = not window._region_timer.isActive()
+        if quiet and (not view.overlay_shown() or view.field_covers(view.field_request())):
+            return view
+    raise AssertionError(f"the field samples did not settle within {timeout} s")
+
+
 def painted(window):
-    """The plane painted once, so what it drew can be read back, after the pause the
-    window leaves for the view to settle before it reads the field for its region."""
-    QTest.qWait(REGION_MS + 60)
-    window.plane.grab()
+    """The plane painted once its samples have settled, so what it drew can be read back."""
+    settled(window, window.plane).grab()
     return window.plane
 
 
-def test_the_two_fields_are_one_action_each_in_the_view_menu_and_the_view_toolbar(window):
+def test_the_two_fields_are_one_action_each_in_the_view_menu_and_the_show_menu(window):
     menu = next(a.menu() for a in window.menuBar().actions() if a.text() == "View")
     texts = [a.text() for a in menu.actions()]
-    assert "Show the vector field" in texts and "Show the potential field" in texts
-    toolbar = window.view_toolbar.actions()
-    assert window.vector_field_action in toolbar and window.potential_field_action in toolbar
+    assert "Vector field" in texts and "Potential field" in texts
+    shown = window.show_menu.actions()
+    assert window.vector_field_action in shown and window.potential_field_action in shown
     assert not window.plane.show_field and not window.plane.show_potential
 
-    window.vector_field_action.trigger()  # the toolbar's button and the menu's item are one
+    window.vector_field_action.trigger()  # the Show menu's item and the View menu's are one
     assert window.plane.show_field and window.vector_field_action.isChecked()
     window.set_potential_field_shown(True)  # the window's own call, as the action makes
     assert window.plane.show_potential and window.potential_field_action.isChecked()
@@ -174,8 +186,7 @@ def test_in_space_the_fields_are_drawn_on_the_plane_the_solid_view_faces(window)
     window.set_potential_field_shown(True)
     window.load_preset("EARTH_AND_MOON")
     window.set_axes(3)
-    solid = window.solid
-    QTest.qWait(REGION_MS + 60)
+    solid = settled(window, window.solid)
     samples = solid.field_samples
     assert samples["plane"] == [0, 1] and samples["across"] == 0.0
     assert len(samples["g"][0][0]) == 3  # every component of g, to draw it as space sees it
@@ -184,6 +195,6 @@ def test_in_space_the_fields_are_drawn_on_the_plane_the_solid_view_faces(window)
     centre = solid._field_arrows[0][0]
     assert solid._hover_text(centre).startswith("field at (")
     solid.turn_to(0.0, 90.0)
-    QTest.qWait(REGION_MS + 60)
+    settled(window, solid)
     assert solid.field_samples["plane"] == [0, 2]  # the plane y = 0, faced from above
     assert solid.field_covers(solid.field_request())

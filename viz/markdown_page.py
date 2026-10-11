@@ -1,0 +1,213 @@
+"""The notes' and the explainers' Markdown, turned into HTML that a text browser shows well.
+
+It handles what the notes use: headings, each with an anchor for the contents; paragraphs;
+bold, italic, code and links; lists; tables; fenced code. A paragraph that is a formula alone
+("φ(x) = −G M / |x − x_M|,") is set apart, centred, in a serif; a one-letter name with a
+subscript written x_M or v_y is set as x with a lowered M. A link to preset:KEY is drawn as a
+button that loads the preset. A page is read at a comfortable width: Reader keeps its column of
+text near MEASURE pixels wide, whatever the window's width.
+"""
+
+import html
+import re
+
+from PySide6.QtWidgets import QTextBrowser
+
+from viz.paper import ACCENT, ACCENT_SOFT, CHROME, LINE, QUIET
+
+MEASURE = 700  # pixels: the widest the column of text grows, about 75 characters
+SERIF = "'STIX Two Text', 'STIX Two Math', 'Cambria Math', 'Times New Roman', 'DejaVu Serif', serif"
+CSS = f"""
+body {{ line-height: 150%; }}
+h1 {{ font-size: x-large; font-weight: 600; margin-top: 4px; margin-bottom: 10px; }}
+h2 {{ font-size: large; font-weight: 600; margin-top: 22px; margin-bottom: 6px; }}
+h3 {{ font-weight: 600; margin-top: 16px; margin-bottom: 4px; }}
+p {{ margin-top: 0px; margin-bottom: 10px; }}
+li {{ margin-bottom: 3px; }}
+code {{ font-family: monospace; background-color: {CHROME}; }}
+a {{ color: {ACCENT}; text-decoration: none; }}
+th {{ background-color: {CHROME}; color: {QUIET}; font-weight: 600; }}
+"""
+_CODE = re.compile(r"`([^`]+)`")
+_SPAN = re.compile(r"`([^`]+)`|<(https?://[^\s>]+)>")
+_LINK = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
+_BOLD = re.compile(r"\*\*(.+?)\*\*")
+_ITALIC = re.compile(r"(?<![\w*])\*(?!\s)(.+?)(?<!\s)\*(?![\w*])")
+_SUBSCRIPT = re.compile(r"(?<![\w_])([A-Za-zα-ωΑ-Ω∇φ])_([A-Za-z0-9]{1,3})(?![\w_])")
+_ORDERED = re.compile(r"^(\d+)\.\s+(.*)")
+_LONG_WORD = re.compile(r"[A-Za-z]{4,}")
+
+
+def _inline_text(text):
+    """Text outside code: escaped, then links, bold, italic and subscripts."""
+    text = html.escape(text, quote=False)
+    text = _LINK.sub(_link, text)
+    text = _BOLD.sub(r"<b>\1</b>", text)
+    text = _ITALIC.sub(r"<i>\1</i>", text)
+    return _SUBSCRIPT.sub(r"\1<sub>\2</sub>", text)
+
+
+def _link(found):
+    label, target = found.group(1), found.group(2)
+    if target.startswith("preset:"):
+        return (
+            f'<a href="{target}" style="background-color: {ACCENT_SOFT}; color: {ACCENT};">'
+            f"&nbsp;▶&nbsp;{label}&nbsp;</a>"
+        )
+    return f'<a href="{target}">{label}</a>'
+
+
+def inline(text):
+    """A line of Markdown as HTML: code spans and <https://...> addresses kept as typed, the
+    addresses as links; the rest marked up."""
+    parts, last = [], 0
+    for found in _SPAN.finditer(text):
+        parts.append(_inline_text(text[last : found.start()]))
+        if found.group(1) is not None:
+            parts.append(f"<code>&nbsp;{html.escape(found.group(1), quote=False)}&nbsp;</code>")
+        else:
+            address = html.escape(found.group(2))
+            parts.append(f'<a href="{address}">{address}</a>')
+        last = found.end()
+    parts.append(_inline_text(text[last:]))
+    return "".join(parts)
+
+
+def is_formula(text):
+    """Whether a paragraph is a formula alone: short, with an equals sign, and no word of four
+    letters or more."""
+    return len(text) < 140 and "=" in text and not _LONG_WORD.search(text)
+
+
+def _table(lines):
+    """A Markdown table, its second line the rule under the headings."""
+    cells = [[cell.strip() for cell in line.strip().strip("|").split("|")] for line in lines]
+    head, body = cells[0], cells[2:]
+    out = [
+        f'<table cellspacing="0" cellpadding="5" border="1" width="100%" '
+        f'style="border-collapse: collapse; border-color: {LINE}; margin-bottom: 12px;">',
+        "<tr>" + "".join(f"<th align=left>{inline(cell)}</th>" for cell in head) + "</tr>",
+    ]
+    for row in body:
+        out.append("<tr>" + "".join(f"<td>{inline(cell)}</td>" for cell in row) + "</tr>")
+    out.append("</table>")
+    return "\n".join(out)
+
+
+def _code_block(lines):
+    code = html.escape("\n".join(lines), quote=False)
+    return (
+        f'<table width="100%" cellpadding="8" cellspacing="0" style="background-color: {CHROME};'
+        f' margin-bottom: 12px;"><tr><td><pre style="margin: 0px; white-space: pre-wrap;">{code}</pre></td></tr></table>'
+    )
+
+
+def _list(items, ordered):
+    tag = "ol" if ordered else "ul"
+    return f"<{tag}>" + "".join(f"<li>{inline(item)}</li>" for item in items) + f"</{tag}>"
+
+
+def _paragraph(lines):
+    text = " ".join(line.strip() for line in lines)
+    if is_formula(text):
+        return (
+            f'<p align="center" style="font-family: {SERIF}; font-size: large; '
+            f'margin-top: 4px; margin-bottom: 14px;">{inline(text)}</p>'
+        )
+    return f"<p>{inline(text)}</p>"
+
+
+def to_html(markdown):
+    """(the page as HTML, its headings as [(level, title, anchor)])."""
+    lines = markdown.splitlines()
+    out, headings, i = [], [], 0
+    while i < len(lines):
+        line = lines[i]
+        stripped = line.strip()
+        if not stripped:
+            i += 1
+        elif stripped.startswith("```"):
+            j = i + 1
+            while j < len(lines) and not lines[j].strip().startswith("```"):
+                j += 1
+            out.append(_code_block(lines[i + 1 : j]))
+            i = j + 1
+        elif stripped.startswith("#"):
+            level = len(stripped) - len(stripped.lstrip("#"))
+            title = stripped[level:].strip()
+            anchor = f"section-{len(headings)}"
+            headings.append((level, title, anchor))
+            out.append(f'<a name="{anchor}"></a><h{level}>{inline(title)}</h{level}>')
+            i += 1
+        elif (
+            stripped.startswith("|")
+            and i + 1 < len(lines)
+            and "-" in lines[i + 1]
+            and set(lines[i + 1].strip()) <= set("|-: ")
+        ):
+            j = i
+            while j < len(lines) and lines[j].strip().startswith("|"):
+                j += 1
+            out.append(_table(lines[i:j]))
+            i = j
+        elif stripped.startswith(("- ", "* ")) or _ORDERED.match(stripped):
+            ordered = bool(_ORDERED.match(stripped))
+            items = []
+            while i < len(lines) and lines[i].strip():
+                item = lines[i].strip()
+                found = _ORDERED.match(item)
+                if found and ordered:
+                    items.append(found.group(2))
+                elif item.startswith(("- ", "* ")) and not ordered:
+                    items.append(item[2:])
+                elif items:
+                    items[-1] += " " + item  # a line continuing the item above
+                else:
+                    break
+                i += 1
+            out.append(_list(items, ordered))
+        else:
+            j = i + 1  # the line met is the paragraph's first, even one that opens with "|"
+            while (
+                j < len(lines)
+                and lines[j].strip()
+                and not lines[j].strip().startswith(("#", "```", "|"))
+            ):
+                j += 1
+            out.append(_paragraph(lines[i:j]))
+            i = j
+    return "\n".join(out), headings
+
+
+class Reader(QTextBrowser):
+    """A page of Markdown, its column of text kept near MEASURE pixels wide."""
+
+    def __init__(self):
+        super().__init__()
+        self.setOpenLinks(False)  # a link is followed by the window; the browser navigates nowhere
+        self.document().setDefaultStyleSheet(CSS)
+        self.headings = []
+
+    def show_markdown(self, markdown):
+        """Show `markdown`, rendered; its headings are kept for a contents list."""
+        page, self.headings = to_html(markdown)
+        self.setHtml(page)
+        self._fit_measure()
+
+    def resizeEvent(self, event):
+        super().resizeEvent(event)
+        self._fit_measure()
+
+    def _fit_measure(self):
+        """Margins either side, so the text is MEASURE wide at most and at least 16 px from
+        the edges."""
+        room = self.viewport().width()
+        side = max(16, (room - MEASURE) // 2)
+        frame = self.document().rootFrame()
+        found = frame.frameFormat()
+        if found.leftMargin() != side or found.topMargin() != 18:
+            found.setLeftMargin(side)
+            found.setRightMargin(side)
+            found.setTopMargin(18)
+            found.setBottomMargin(28)
+            frame.setFrameFormat(found)

@@ -1,29 +1,11 @@
-"""Tier 0 - the arithmetic every number in the engine goes through.
+"""Tier 0: the arithmetic every number in the engine goes through.
 
-A length and a time cannot be added: 20 m + 2 s is refused, as a careful student
-refuses it on paper. A distance over a time is a speed: 100 m in 10 s is 10 m/s.
-A speed gained over a time is an acceleration. The square root of an area is a
-length, and a length has no square root at all.
-
-Every number also carries an error range. A computer rounds: 0.1 + 0.2 comes out
-as 0.30000000000000004. The engine keeps a radius around every result wide
-enough to hold the exact answer, counting every rounding from the very first
-addition, and spreads the error ranges of uncertain inputs through each
-calculation. Exact operations stay exact. A divisor that might be zero, or a
-square root of something that might be negative, is refused; the engine
-guesses no value for it.
-
-A phenomenon counts as reproduced when its error range overlaps the
-reference's. Two physical quantities are never compared with ==. A figure quoted
-to three significant digits, like the spec's "2.02 s", stands for everything
-from 2.015 s to 2.025 s. A decimal written as an exact value, like 14.7 m/s,
-cannot always be held exactly in binary; it enters with a range covering the
-gap, which is zero when the binary value is the decimal itself. A moment known
-only to lie between two others is a quantity too.
-
-These tests check each error range against exact rational arithmetic
-(fractions.Fraction), which only the tests use; the engine itself runs on
-floats and the math module.
+A length and a time cannot be added: 20 m + 2 s is refused. 100 m in 10 s is a speed of
+10 m/s, and the square root of an area is a length. A computer rounds, and 0.1 + 0.2 comes
+out as 0.30000000000000004, so every result carries a radius wide enough to hold the exact
+answer. A divisor that may be zero is refused. A phenomenon is reproduced when its range
+overlaps the reference's, and a figure quoted as "2.02 s" stands for 2.015 s to 2.025 s.
+Each range is checked against exact rationals (fractions.Fraction), which only tests use.
 """
 
 import copy
@@ -245,10 +227,9 @@ def test_the_engine_runs_on_binary64_rounding_to_nearest():
 
 
 def test_three_thousand_uncertain_operations_hold_the_exact_answer_within_two_ulps_extra():
-    # Values across sixty orders of magnitude, half of them uncertain. For each
-    # operation, every exact combination of the operands' range ends must lie in
-    # the result's range, and the radius may exceed the exact spread by no more
-    # than two units in the last place.
+    # Values across sixty orders of magnitude, half of them uncertain. Every exact
+    # combination of the operands' range ends lies in the result's range, and the
+    # radius exceeds the exact spread by two units in the last place at most.
     rng = random.Random(20261005)
 
     def draw():
@@ -399,3 +380,40 @@ def test_a_push_of_200_newtons_is_200_kilogram_metres_per_second_squared():
     assert str(newton * METRE) == "kg m^2/s^2" and str(DIMENSIONLESS / kilogram) == "1/kg"
     assert copy.deepcopy(newton) is newton and pickle.loads(pickle.dumps(newton)) == newton
     assert Dimension(1, -1) == METRE_PER_SECOND  # length and time stay first, by position
+
+
+def test_a_joule_per_kelvin_times_300_kelvins_is_300_joules():
+    # Re-opened at Tier 12: the units algebra gains its fifth base dimension, temperature, in
+    # kelvins (A0.42). A temperature and an energy cannot be added; a constant in joules per
+    # kelvin, as Boltzmann's is, turns the one into the other.
+    kelvin = Dimension(temperature=1)
+    joule = Dimension(mass=1, length=2, time=-2)
+    assert str(kelvin) == "K" and str(joule / kelvin) == "kg m^2/s^2 K"
+    assert (joule / kelvin) * kelvin == joule and kelvin != DIMENSIONLESS
+    per_kelvin = decimal("2", joule / kelvin)
+    assert agrees(per_kelvin * decimal("300", kelvin), decimal("600", joule))
+    with pytest.raises(DimensionError):
+        decimal("300", kelvin) + decimal("1", joule)
+    with pytest.raises(DimensionError):
+        kelvin.root()
+    assert (kelvin * kelvin).root() == kelvin and kelvin**-1 == DIMENSIONLESS / kelvin
+    assert copy.deepcopy(kelvin) is kelvin and pickle.loads(pickle.dumps(kelvin)) == kelvin
+    assert "temperature=1" in repr(kelvin)
+
+
+def test_a_coulomb_passing_in_a_second_is_a_current_of_one_ampere():
+    # Re-opened at Tier 11: the units algebra gains current, in amperes (A0.41). A coulomb is
+    # an A s; a volt is a W/A, kg m^2/(s^3 A); a tesla a kg/(s^2 A).
+    ampere = Dimension(current=1)
+    coulomb = ampere * SECOND
+    volt = Dimension(mass=1, length=2, time=-3, current=-1)
+    assert str(ampere) == "A" and str(coulomb) == "s A" and str(volt) == "kg m^2/s^3 A"
+    flowed = decimal("3", coulomb) / (decimal("3", SECOND))
+    assert flowed.dimension == ampere and agrees(flowed, decimal("1", ampere))
+    assert volt * ampere == Dimension(mass=1, length=2, time=-3)  # a watt
+    with pytest.raises(DimensionError):
+        decimal("1", coulomb) + decimal("1", SECOND)  # a charge and a time cannot be added
+    assert (ampere * ampere).root() == ampere and str(DIMENSIONLESS / ampere) == "1/A"
+    assert pickle.loads(pickle.dumps(volt)) == volt and copy.deepcopy(volt) is volt
+    assert Dimension(mass=1) != Dimension(current=1) != Dimension(temperature=1)
+    assert "current=1" in repr(ampere)

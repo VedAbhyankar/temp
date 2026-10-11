@@ -1,16 +1,14 @@
-"""Every assumption Tier 0's engine makes, stated, with where it is enforced.
+"""Tier 0's engine assumptions, each with the code that enforces it and the test that checks it.
 
-Each entry names the code that enforces it (dotted names; that code cites the
-entry's id back) and the test that checks it. tests/test_tier0_assumptions.py
-fails the build if any named code or test is missing, or the code does not cite
-the id. The ids A0.1-A0.4 are the spec's Foundational Assumptions Registry; T0.n are
-Tier 0's own. The simulation layer adds the assumptions it enforces itself.
+The enforcing code cites the id back on the line of its check, and
+tests/test_tier0_assumptions.py fails if a named code or test is missing or uncited.
+A0.1 to A0.4 are the spec's Foundational Assumptions Registry, and A0.5 onward are
+Tier 0's own. The simulation layer's registry adds those it enforces itself.
 """
 
 
 class Assumption:
-    """One assumption: its id, a short title, the statement, and where it is
-    enforced and checked."""
+    """One assumption: its id, title, statement, enforcing code and checking tests."""
 
     __slots__ = ("id", "title", "statement", "enforced_by", "checked_by")
 
@@ -33,6 +31,7 @@ _MOTION = "tests/test_tier0_ball_drop.py::"
 _ARITHMETIC = "tests/test_tier0_units_and_margins.py::"
 _REGISTRY = "tests/test_tier0_assumptions.py::"
 _LAYERS = "tests/test_architecture.py::"
+_HISTORY = "tests/test_tier0_history.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -74,24 +73,31 @@ ASSUMPTIONS = (
         "A0.5",
         "Dimensions are checked",
         "Every physical number carries its dimension, a product of powers of the base "
-        "dimensions: length and time, Tier 0's, and mass, added when Tier 2 opened; quantities "
+        "dimensions: length and time, Tier 0's, mass, added when Tier 2 opened, temperature, "
+        "added when Tier 12 opened, and current, added when Tier 11 opened; quantities "
         "of different dimensions are never added, subtracted or compared, and each physical "
         "role requires its own dimension.",
         [f"{_QUANTITY}._same_dimension", f"{_QUANTITY}.require"],
         [
             f"{_ARITHMETIC}test_a_length_and_a_time_cannot_be_added",
             f"{_ARITHMETIC}test_a_push_of_200_newtons_is_200_kilogram_metres_per_second_squared",
+            f"{_ARITHMETIC}test_a_joule_per_kelvin_times_300_kelvins_is_300_joules",
+            f"{_ARITHMETIC}test_a_coulomb_passing_in_a_second_is_a_current_of_one_ampere",
             f"{_MOTION}test_a_particle_refuses_a_position_in_seconds_and_a_time_step_in_metres",
         ],
     ),
     Assumption(
         "A0.6",
         "SI units",
-        "Values are held in SI units, metres, seconds and, from Tier 2, kilograms: a "
+        "Values are held in SI units, metres, seconds, from Tier 2 kilograms, from Tier 12 "
+        "kelvins and from Tier 11 amperes: a "
         "quantity's unit is the SI unit of its dimension, and no other unit exists to hold "
         "it in.",
         [f"{_QUANTITY}.Dimension"],
-        [f"{_ARITHMETIC}test_100m_in_10s_is_a_speed_of_10m_per_s"],
+        [
+            f"{_ARITHMETIC}test_100m_in_10s_is_a_speed_of_10m_per_s",
+            f"{_ARITHMETIC}test_a_coulomb_passing_in_a_second_is_a_current_of_one_ampere",
+        ],
     ),
     Assumption(
         "A0.7",
@@ -277,6 +283,55 @@ ASSUMPTIONS = (
         [
             f"{_ARITHMETIC}test_a_moment_known_only_to_lie_between_two_others",
             f"{_MOTION}test_ball_dropped_from_20m_hits_ground_at_2_02s_falling_at_19_8m_per_s",
+        ],
+    ),
+    Assumption(
+        "A0.41",
+        "Current is a base dimension, in amperes",
+        "Current is a base dimension beside length, time, mass and temperature, held in "
+        "amperes: a coulomb is an ampere second, a volt a kg m^2/(s^3 A), a tesla a "
+        "kg/(s^2 A), and a charge cannot be added to a time. Added when Tier 11 opened (the SI "
+        "of 2019 fixes the elementary charge exactly).",
+        [f"{_QUANTITY}.Dimension.__init__"],
+        [f"{_ARITHMETIC}test_a_coulomb_passing_in_a_second_is_a_current_of_one_ampere"],
+    ),
+    Assumption(
+        "A0.42",
+        "Temperature is a base dimension, in kelvins",
+        "Temperature is a fifth base dimension beside length, time and mass, held in kelvins: "
+        "a temperature cannot be added to an energy, and Boltzmann's constant, in joules per "
+        "kelvin, turns one into the other. Added when Tier 12 opened (the SI of 2019 fixes "
+        "the constant exactly).",
+        [f"{_QUANTITY}.Dimension.__init__"],
+        [f"{_ARITHMETIC}test_a_joule_per_kelvin_times_300_kelvins_is_300_joules"],
+    ),
+    Assumption(
+        "A0.44",
+        "A register keeps a set count of binary places",
+        "A number held in a fixed-point register is cut after its binary places toward zero, "
+        "exactly: 1/10 s in the Patriot's 23 places is 838860/2^23 s, short by 0.1 x 2^-20 s. "
+        "A range that spans a tick of the register has two possible cuts and is refused. Added "
+        "when Tier 0 was re-opened for the history of numbers (GAO/IMTEC-92-26).",
+        [f"{_ENGINE}.register.chopped"],
+        [
+            f"{_HISTORY}test_a_tenth_chopped_to_23_binary_places_is_a_tenth_less_one_part_in_2_to_the_20",
+            f"{_HISTORY}test_a_chop_the_range_cannot_decide_is_refused",
+        ],
+    ),
+    Assumption(
+        "A0.45",
+        "A velocity may be given by place: the rate law v = k x",
+        "A RateParticle1D has its velocity given by its place, v = k x, with k in 1/s: Sagredo's "
+        "rule of a speed in proportion to the distance fallen. A0.14 holds for it in a new form: "
+        "nothing about the body derives its motion, which the law gives outright. Forward Euler "
+        "steps it, x += k x dt, and declares its error, |x| u^2 / (2 (1 - u)) with u = |k| dt, "
+        "refused unless u < 1/2. Its exact motion is x0 e^(k t). Added when Tier 0 was re-opened "
+        "for Galileo's refutation (Two New Sciences, Third Day).",
+        [f"{_ENGINE}.rate_law.RateParticle1D.step"],
+        [
+            f"{_HISTORY}test_sagredos_body_at_rest_at_the_start_never_leaves_it",
+            f"{_HISTORY}test_sagredos_body_from_one_metre_holds_the_exponential",
+            f"{_HISTORY}test_a_rate_step_too_long_for_its_bound_is_refused",
         ],
     ),
 )

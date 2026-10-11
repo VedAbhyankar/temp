@@ -1,14 +1,16 @@
 """The sandbox: every scenario Tier 0 covers can be built, run and read in it.
 
-Each preset loads, runs to its stop, and shows every event validated, with the
-Readings table showing the simulation's own figures. The dropped ball, built by
-hand through the Objects, Inspector, Watches and time bar, lands exactly as the
-preset's ball does, and so does a police chase built in the Watches panel; a
-trip with scheduled changes runs from the Inspector. Text that is no number is
-refused and changes nothing. The Compare panel halves the step; a run exports
-as the simulation's own CSV; the Explainer marks the paragraph for the moment
-on the clock; strobe marks come from the record; a broken error bound stops
-play and is reported. The command line renders a screenshot.
+The window opens on the preset gallery, every preset a card by tier; a click loads one, and a
+search narrows them. Each preset loads, runs to its stop, and shows every event validated, with
+the Readings table showing the simulation's own figures: the values first, each with its range
+once asked for. The dropped ball, built by hand through the Bodies list, the Inspector, the
+Watches and the run bar, lands exactly as the preset's ball does, and so does a police chase
+built in the Watches panel; a trip with scheduled changes runs from the Inspector. Text that is
+no number is refused and changes nothing. The Compare panel halves the step; a run exports as
+the simulation's own CSV; the Explainer marks the paragraph for the moment on the clock; strobe
+marks come from the record; a broken error bound stops play and is reported. The common actions
+have shortcuts, each named in its tooltip; the drawer of graphs and tables folds away. The
+command line renders a screenshot.
 
 Run offscreen (QT_QPA_PLATFORM=offscreen); skipped where PySide6 is absent.
 """
@@ -21,6 +23,7 @@ import pytest
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 QtWidgets = pytest.importorskip("PySide6.QtWidgets")
+from PySide6.QtCore import Qt  # noqa: E402
 
 from engine.tier0_kinematics_scalar import particle as particle_module  # noqa: E402
 from registry_checks import ROOT  # noqa: E402
@@ -49,12 +52,14 @@ def type_into(field, text):
 
 
 def test_the_sandbox_opens_with_its_views_and_every_panel(window):
-    assert set(window.docks) == {
-        "Objects", "Inspector", "Watches", "Explainer", "Presets", "Compare", "Assumptions",
-        "Events", "Readings", "Environment",
-    }  # fmt: skip
+    side = [window.side_tabs.tabText(i) for i in range(window.side_tabs.count())]
+    assert side == ["Guide", "Body", "Environment", "Assumptions", "Universe"]
+    assert window.drawer.titles() == ["Graphs", "Readings", "Events", "Evidence", "Compare"]
+    assert window.side_tabs.widget(1) is window.body_page
+    assert window.drawer.page("Events") is window.events_page
+    assert window.stage.currentWidget() is window.gallery  # the way in
     assert window.scene.objects() == [] and window.selected is None
-    assert window.presets_panel.list.count() == len(presets.ALL)
+    assert sorted(window.gallery.cards) == sorted(p.key for p in presets.ALL)
     held = readings.assumptions_held()
     listed = sum(
         window.assumptions_panel.topLevelItem(i).childCount()
@@ -63,10 +68,61 @@ def test_the_sandbox_opens_with_its_views_and_every_panel(window):
     assert listed == len(held)
 
 
-@pytest.mark.parametrize("key", [preset.key for preset in presets.ALL])
+def test_a_card_in_the_gallery_loads_its_preset_and_the_search_narrows_the_cards(window):
+    gallery = window.gallery
+    gallery.search.setText("monkey")
+    assert gallery.visible_keys() == ["MONKEY_AND_HUNTER"]
+    gallery.search.returnPressed.emit()  # Enter loads the first card shown
+    assert window.preset.key == "MONKEY_AND_HUNTER"
+    assert window.stage.currentWidget() is window.scene_split
+    assert window.side_tabs.currentWidget() is window.explainer
+    gallery.search.clear()
+    window.gallery_action.trigger()  # P: back to the gallery, the card of the scene marked
+    assert window.stage.currentWidget() is gallery
+    assert gallery.cards["MONKEY_AND_HUNTER"].property("current")
+    gallery.cards["BALL_DROP"].picked.emit("BALL_DROP")
+    assert window.preset.key == "BALL_DROP" and window.stage.currentWidget() is window.scene_split
+    assert window.top_bar.title.text() == "Ball dropped from 20 m"
+
+
+def test_the_gallery_rail_keeps_a_place_for_every_tier_and_counts_the_presets_shown(window):
+    from viz.tiers import TIERS, tier_key
+
+    gallery, rail = window.gallery, window.gallery.rail
+    listed = [rail.item(row).data(Qt.ItemDataRole.UserRole) for row in range(rail.count())]
+    assert listed[: len(TIERS)] == [tier for tier, _ in TIERS]  # Tier 0 to Tier 13b, in order
+    built = {tier_key(preset.tier) for preset in presets.ALL}
+    for row, tier in enumerate(listed):
+        item = rail.item(row)
+        if tier in built:
+            assert item.flags() & Qt.ItemFlag.ItemIsEnabled and "preset" in item.text()
+        else:  # a tier still being built keeps its place, faded
+            assert not item.flags() & Qt.ItemFlag.ItemIsEnabled and "being built" in item.text()
+    gallery.search.setText("monkey")
+    counts = {rail.item(row).data(Qt.ItemDataRole.UserRole): rail.item(row).text()
+              for row in range(rail.count())}  # fmt: skip
+    assert counts["1"].endswith("1 preset") and counts["0"].endswith("0 presets")
+    gallery.search.clear()
+
+
+# Tier 10's longest runs, 40 s to 3 min each in the sandbox (2026-10-07): CI runs them, and a
+# local run may deselect them with -m "not slow"
+SLOW_PRESETS = {"DOUBLE_PENDULUM_SECTIONS", "LAGRANGE_POINTS", "KEPLER_IN_HAMILTONS_FORM",
+                "FOUCAULT_PANTHEON"}  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    "key",
+    [
+        pytest.param(preset.key, marks=pytest.mark.slow) if preset.key in SLOW_PRESETS
+        else preset.key
+        for preset in presets.ALL
+    ],  # fmt: skip
+)
 def test_every_preset_loads_runs_to_its_stop_and_shows_its_events_validated(window, key):
     window.load_preset(key)
     assert window.run_to_stop()
+    window.readings_panel.set_ranges(True)  # each value with its range
 
     rows = window.events_panel.rows()
     events = readings.event_rows(window.scene)
@@ -87,7 +143,8 @@ def test_every_preset_loads_runs_to_its_stop_and_shows_its_events_validated(wind
 
 def test_the_ball_drop_built_by_hand_lands_exactly_as_the_presets_does(window):
     type_into(window.time_bar.step_size, "0.001")
-    window.objects_panel.add_button.click()
+    window.bodies_panel.add_button.click()
+    assert window.side_tabs.currentWidget() is window.body_page  # the body made, inspected
     type_into(window.inspector.name, "Ball")
     type_into(window.inspector.fields["x"], "20")
     type_into(window.inspector.fields["a"], "-9.8")
@@ -130,11 +187,13 @@ def test_a_trip_with_scheduled_changes_runs_from_the_inspector(window):
     window.set_step_size("0.01")
     car = window.add_object("Car")
     type_into(window.inspector.fields["a"], "2")
+    editor = window.inspector.schedule_editor
     for when, becomes in (("10", "0"), ("30", "-4")):
-        window.inspector.when.setText(when)
-        window.inspector.becomes.setText(becomes)
-        window.inspector.add_change.click()
-    assert window.inspector.schedule.rowCount() == 2
+        editor.when.setText(when)
+        editor.becomes.setText(becomes)
+        editor.add_change.click()
+    assert editor.schedule.rowCount() == 2
+    assert window.inspector.schedule_section.summary.text() == "2 changes"
     window.add_watch("velocity", [car], "0")
     window.set_stop_watch(window.scene.watches()[0])
     assert window.run_to_stop()
@@ -189,6 +248,20 @@ def test_the_explainer_marks_the_paragraph_for_the_moment_on_the_clock(window):
     assert window.explainer.marked_text().startswith("t = 3.001.")
     window.reset()
     assert window.explainer.marked_text() == ""
+
+
+def test_a_moment_in_days_or_grouped_digits_is_read_in_seconds(window):
+    from viz.guide_panels import moment_opening
+
+    assert moment_opening("t = 87.9 days. Back at perihelion") == pytest.approx(87.9 * 86400)
+    assert moment_opening("t = 343 200 s. The probe passes halfway") == 343200
+    assert moment_opening("t = 6000, 12 000, 18 000. At each full period") == 6000
+    assert moment_opening("t = 14 to 50. The moon does not circle") == 14
+    assert moment_opening("Throughout, the energy is kept") is None
+    window.load_preset("MERCURY_ELLIPSE")  # stepped every 2 h: 200 steps are 16.7 days
+    for _ in range(200):
+        window.step_once()
+    assert window.explainer.marked_text() == ""  # before its first moment, 43.9 days
 
 
 def test_strobe_marks_come_from_the_record(window):
@@ -247,3 +320,128 @@ def test_a_stop_at_a_time_is_chosen_in_the_time_bar(window):
     assert readings.stop_label(window.scene) == "at t = 2.5 s"
     assert window.run_to_stop()
     assert abs(readings.figure(window.scene.time)["value"] - 2.5) < 1e-9
+
+
+def test_the_readings_show_the_values_first_and_their_ranges_and_columns_when_asked(window):
+    window.load_preset("LAUNCH_45")
+    for _ in range(500):
+        window.step_once()
+    [ball] = readings.snapshot(window.scene)["objects"]
+    panel = window.readings_panel
+    [row] = panel.rows()
+    assert row[1] == figure_text(ball["x"], 9, ranges=False) and "±" not in row[1]
+    assert panel.table.item(0, 1).toolTip() == figure_text(ball["x"], 9)  # the range, on hover
+    hidden = [panel.table.isColumnHidden(c) for c in range(panel.table.columnCount())]
+    assert hidden == [False, False, False, False, True, True, False, True, True, True]
+    panel.set_ranges(True)
+    panel.set_all_columns(True)
+    [row] = panel.rows()
+    assert row[1] == figure_text(ball["x"], 9) and "±" in row[1]
+    assert not any(panel.table.isColumnHidden(c) for c in range(panel.table.columnCount()))
+
+
+def test_the_common_actions_have_shortcuts_named_in_their_tooltips(window):
+    for action, keys in ((window.play_action, "Space"), (window.step_action, "Right"),
+                         (window.reset_action, "R"), (window.run_action, "Ctrl+R"),
+                         (window.fit_action, "F"), (window.gallery_action, "P"),
+                         (window.drawer_action, "G"), (window.remove_action, "Del")):  # fmt: skip
+        assert action.shortcut().toString() == keys and f"({action.shortcut().toString()})" in (
+            action.toolTip().replace("Delete", "Del")
+        )
+    window.load_preset("BALL_DROP")
+    window.play_action.trigger()
+    assert window.playing and window.time_bar.play_button.text() == "Pause"
+    window.play_action.trigger()
+    assert not window.playing
+    window.faster_action.trigger()
+    assert window.speed == 2.0
+
+
+def test_the_drawer_folds_away_and_opens_again(window):
+    window.load_preset("BALL_DROP")
+    if window.drawer.is_folded:  # the window opens with the view at its full height
+        assert window.scene_split.sizes()[1] < 60
+        window.drawer_action.trigger()  # G opens it
+        assert not window.drawer.is_folded and window.scene_split.sizes()[1] >= 200
+    window.drawer_action.trigger()  # G
+    assert window.drawer.is_folded and not window.drawer_action.isChecked()
+    assert window.drawer.maximumHeight() < 60
+    window.drawer.tabBarClicked.emit(1)  # a tab clicked opens it
+    assert not window.drawer.is_folded and window.drawer_action.isChecked()
+
+
+def test_the_evidence_page_sets_each_theory_beside_its_measurement(window, monkeypatch):
+    from simulation.data import Measurement, UpperLimit
+    from simulation.datasets import find
+
+    measured = find("GRAVITATION")["G"]
+    printed = Measurement("G as printed", measured.value, None, measured.source, basis="unknown")
+    bound = UpperLimit("a bound on G", measured.value * 2.0, "", measured.source)
+
+    def evidence(scene):
+        return [("Newton, the constant as measured", measured.value, measured),
+                ("A constant twice as large", measured.value * 2.0, measured),
+                ("Newton, beside a figure with no sigma", measured.value, printed),
+                ("Newton, beside a bound", measured.value, bound)]  # fmt: skip
+
+    window.load_preset("CAR_FROM_REST")  # no evidence: the page says so
+    window.drawer.setCurrentWidget(window.evidence_panel)
+    assert window.evidence_panel.rows() == [] and not window.evidence_panel.note.isHidden()
+    monkeypatch.setattr(presets.find_preset("BALL_DROP"), "evidence", evidence)
+    window.load_preset("BALL_DROP")
+
+    found = readings.evidence(window.scene, window.preset)
+    panel = window.evidence_panel
+    verdicts = ["agrees", "disagrees", "undecided", "allowed"]
+    assert panel.verdicts() == [row["verdict"] for row in found] == verdicts
+    [agrees, disagrees, undecided, allowed] = panel.rows()
+    assert agrees[0] == "Newton, the constant as measured" and agrees[1] == "G"
+    assert agrees[4] == "0σ" and agrees[6] == "agrees" and disagrees[6] == "disagrees"
+    assert disagrees[5].endswith("σ") and float(disagrees[5][:-1]) > 5
+    assert undecided[3].endswith("(σ unknown)") and undecided[4] == undecided[5] == "-"
+    assert allowed[3].startswith("below ") and allowed[4] == "0.5 of the limit"
+    assert "statistical" in panel.table.horizontalHeaderItem(6).text()
+    assert "CODATA" in panel.sources.text() and panel.note.isHidden()
+
+
+def test_each_bodys_colour_marks_it_wherever_it_is_named(window):
+    window.load_preset("CHASE")
+    window.run_to_stop()
+    window.drawer.setCurrentWidget(window.readings_page)
+    for row in range(window.readings_panel.table.rowCount()):
+        assert not window.readings_panel.table.item(row, 0).icon().isNull()
+    assert not window.events_panel.table.item(0, 0).icon().isNull()  # both bodies of a meeting
+    assert not window.watches_panel.list.item(0).icon().isNull()
+    assert not window.time_bar.stop.itemIcon(2).isNull()
+    assert not window.watches_panel.first.itemIcon(0).isNull()
+
+
+def test_a_later_tiers_page_and_overlay_join_the_sandbox(window):
+    from PySide6.QtWidgets import QLabel
+
+    read, drawn = [], []
+
+    class Overlay:
+        def show_state(self, snapshot):
+            drawn.append(("state", snapshot["time"]["value"]))
+
+        def paint(self, painter, projection, view):
+            drawn.append(("paint", view))
+
+    page = window.add_readings_page(
+        "joined", "Joined", QLabel(), "A later tier's readings",
+        shown=lambda snapshot: snapshot["axes"] > 1,
+        read=lambda scene, snapshot, found: read.append(found),
+    )  # fmt: skip
+    switch = window.add_overlay(Overlay(), "Joined marks", "A later tier's marks", ("plane",))
+    assert switch in window.show_menu.actions()
+    window.load_preset("BALL_DROP")  # a line: the page is not offered
+    assert window.readings_page.switch.buttons["joined"].isHidden() and read == []
+    window.load_preset("LAUNCH_45")
+    assert not window.readings_page.switch.buttons["joined"].isHidden() and read[-1] is page
+    window.plane.grab()
+    assert ("paint", window.plane) in drawn
+    switch.trigger()  # off: the plane draws it no more
+    drawn.clear()
+    window.plane.grab()
+    assert not any(kind == "paint" for kind, _ in drawn)

@@ -1,22 +1,11 @@
-"""Rigid bodies turned by gravitation (A6.6, A6.8): the pull of fixed masses on
-each of a body's lumps, the force and the torque that pull gives, and velocity
-Verlet stepping a body's place and its turning together.
+"""Rigid bodies turned by gravitation: the pull of fixed masses on each lump (A6.6, A6.8).
 
-A dumbbell passing a planet has its near lump pulled harder than its far one, so
-the planet turns it: the torque is the sum of each lump's offset from the centre
-crossed with its pull. A disc or a box has its mass at its centre and is pulled
-without a torque. With the planet fixed and no other force, the pull on every
-lump points at the planet's centre, so the body's angular momentum about that
-centre, its spin I omega plus its orbit (x - X) x m v, is kept: the spin the
-planet gives the body comes out of its orbit.
+A dumbbell passing a planet has its near lump pulled harder than its far one, so the
+planet turns it. Tumbling steps the body's place and angle together by Tier 5's velocity
+Verlet. It declares an error estimated from a shadow run at half the step (A5.6, A6.8).
 
-The steps are Tier 5's velocity Verlet, for the angle as for the place:
-x += v dt + 1/2 a dt^2 and theta += omega dt + 1/2 alpha dt^2, then the force and
-the torque again at the new place and angle, and v, omega by the mean of the two.
-As at Tier 5 under forces that depend on where the body is, the error each step
-leaves out is estimated: a shadow of the body is stepped from the same start at
-half the step, and the gap between the two runs, times 4/3, is declared in the
-ranges of the place, the velocity, the angle and the spin (A5.6, A6.8).
+Derivation: docs/tier_notes/tier6.md, "A pull that turns", and for the estimate
+docs/tier_notes/tier5.md, "What each step leaves out".
 """
 
 from engine.tier0_kinematics_scalar.quantity import SECOND, Quantity, require
@@ -26,11 +15,13 @@ from engine.tier6_rotation.body import RigidBody, turned
 
 
 def pull(body, sources, x=None, theta=None):
-    """(force, torque) on `body` from fixed masses `sources`, [(mass, position)],
-    each lump pulled where it is: at place x and angle theta if given, else where
-    the body is now (A6.6). A lump at `local` in the body's own frame sits at
-    offset R(theta) local from the centre, and its pull F turns the body by
-    offset x F."""
+    """The (force, torque) fixed masses give `body`, each lump pulled where it is (A6.6).
+
+        τ = Σ offset_i × F_i, with offset_i = R(θ) local_i
+
+    sources: [(mass, position)], the fixed masses
+    x, theta: the place and angle to pull the body at, by default where it is now
+    """
     x = body.x if x is None else x
     theta = body.orientation if theta is None else theta
     total, tau = None, None
@@ -46,8 +37,10 @@ def pull(body, sources, x=None, theta=None):
 
 
 class Tumbling:
-    """One rigid body pulled by fixed masses, stepped by velocity Verlet with its
-    error estimated from a run at half the step (A6.8)."""
+    """One rigid body pulled by fixed masses, stepped by velocity Verlet (A6.8).
+
+    Its error is estimated from a run at half the step.
+    """
 
     def __init__(self, body, sources):
         if not isinstance(body, RigidBody):
@@ -56,6 +49,7 @@ class Tumbling:
         self.restart()
 
     def restart(self):
+        """Start the run and its half-step shadow again from the body as it is now."""
         b = self.body
         self._main = _nominal_state((b.x, b.v, b.orientation, b.omega))
         self._shadow = self._main
@@ -66,10 +60,12 @@ class Tumbling:
         return self.body.angular_momentum(about=point)
 
     def step(self, dt):
-        """One Verlet step of the place and the angle; the gap to the half-step
-        shadow, times 4/3, declared in every range, on top of the range the body
-        started with: x widened by |x_full - x_halves| 4/3 + the start's radii,
-        axis by axis, and so for v, theta and omega (A6.8)."""
+        """One Verlet step of the place and the angle, its error estimated (A6.8).
+
+            x widened by |x_full - x_halves| * 4/3 + the start's radii, axis by axis
+
+        x_halves is the shadow's run at half the step. v, θ and ω are widened alike.
+        """
         require(dt, SECOND, "a time step dt")
         full = self._verlet(self._main, dt)
         half = dt * 0.5
@@ -85,6 +81,7 @@ class Tumbling:
         b.omega = omega.widened_by(abs(omega - omegas) * richardson + start_omega)
 
     def _verlet(self, state, dt):
+        """One velocity Verlet step of `state`, (x, v, θ, ω), the pull taken at both ends."""
         x, v, theta, omega = state
         b = self.body
         force, tau = pull(b, self.sources, x, theta)
@@ -105,6 +102,7 @@ def _nominal_state(state):
 
 
 def _nominal(q):
+    """`q` without its range."""
     return Quantity(q.value, q.dimension)
 
 

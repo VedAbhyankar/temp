@@ -1,41 +1,33 @@
-"""RigidBody: Tier 2's particle given a shape, an orientation and a spin, turned
-by the torques on it (A6.5).
+"""RigidBody: Tier 2's particle given a shape, an orientation and a spin, turned by torques.
 
-Its centre of mass moves as Tier 2's particle does, by the net force over its
-mass. It also turns: its orientation, an angle in radians, counterclockwise from
-the scene's x axis, and its angular velocity, in radians per second, move by
-forward Euler under the net torque over its moment of inertia, alpha = tau / I,
-and the turning declares Euler's error as the moving does: 1/2 |alpha| dt^2 on
-the orientation (A6.4). A torque is applied directly, or comes from a force
-applied at a point off the centre, r x F (A6.3). Only in a plane: a body turning
-in three axes needs an orientation that is no single angle, which waits for a
-scene that needs it.
+Its centre of mass moves as Tier 2's particle does. Its orientation, counterclockwise from
+the scene's x axis, and its angular velocity move by forward Euler under α = τ / I, with
+½ |α| dt² declared on the orientation (A6.4). It turns in a plane, where an orientation
+is a single angle (A6.5).
+
+Derivation: docs/tier_notes/tier6.md, "Torque and angular acceleration" to "A pull that turns".
 """
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, SECOND, require
 from engine.tier1_vectors import angles
+from engine.tier1_vectors.angles import reduced  # Tier 1's; Tier 7 imports it from here
 from engine.tier1_vectors.telemetry import TELEMETRY
 from engine.tier1_vectors.vector import Vector
+from engine.tier2_dynamics.closed_form import POSITIVE, checked_mass
 from engine.tier2_dynamics.particle import Particle
 from engine.tier6_rotation import closed_form
 from engine.tier6_rotation.shapes import SHAPES
 from engine.tier6_rotation.units import NEWTON_METRE, RADIAN_PER_SECOND
 
 
-def reduced(angle):
-    """The angle brought into (-pi, pi] by whole turns, so that its sine and cosine
-    can be summed: theta - 2 pi k, k the nearest whole number of turns, 2 pi's own
-    range counted k times."""
-    require(angle, DIMENSIONLESS, "an angle")
-    turns = round(angle.value / (2.0 * angles.PI.value))
-    return angle - angles.PI * (2.0 * turns) if turns else angle
-
-
 def perpendicular(vector):
-    """The flat vector turned a quarter turn counterclockwise, (x, y) -> (-y, x):
-    the direction in which a point at `vector` from a centre moves as the body
-    turns about that centre. Its components are the vector's own, swapped and one
-    negated, so no rounding enters."""
+    """The flat vector turned a quarter turn counterclockwise.
+
+        (x, y) -> (-y, x)
+
+    A point at `vector` from a centre moves this way as the body turns about it. The
+    components are swapped and one negated, so no rounding enters.
+    """
     if vector.axes != 2:
         raise ValueError(
             "a quarter turn is made in a plane, on a vector of two axes; this one has "
@@ -45,10 +37,19 @@ def perpendicular(vector):
 
 
 def turned(local, theta):
-    """R(theta) local: the flat vector `local` turned counterclockwise by the angle
-    theta, local cos theta + perpendicular(local) sin theta."""
+    """The flat vector `local` turned counterclockwise by the angle theta.
+
+    R(θ) local = local cos θ + perpendicular(local) sin θ
+    """
     angle = reduced(theta)
     return local * angles.cos(angle) + perpendicular(local) * angles.sin(angle)
+
+
+NO_RIGID = (  # A2.2 bent: a shape's contacts need an effective mass above zero
+    "a rigid body's contacts solve for an impulse over the effective mass 1/m + (r × n)² / I, "
+    "which a negative m and I may bring to zero or below, where the impulse pulls the bodies "
+    "into each other"
+)
 
 
 class RigidBody(Particle):
@@ -56,11 +57,16 @@ class RigidBody(Particle):
 
     __slots__ = ("_shape", "_inertia", "_theta", "_omega", "_torque", "_alpha")
 
-    def __init__(self, x, v, mass, shape, orientation=None, omega=None):
+    def __init__(self, x, v, mass, shape, orientation=None, omega=None,
+                 signs=POSITIVE):  # fmt: skip
         if not isinstance(shape, SHAPES):
             raise TypeError(f"a rigid body has a shape, one of {[s.__name__ for s in SHAPES]}")
         if x.axes != 2:
-            raise ValueError("a rigid body turns in a plane: its scene has two axes (A6.5)")
+            raise ValueError(
+                "a RigidBody turns in a plane, its scene of two axes; a body turning in three "
+                "axes is a SpinningBody (A6.5)"
+            )
+        checked_mass(mass, signs, NO_RIGID)  # A2.2, as the universe has it
         super().__init__(x, v, mass)
         self._shape = shape
         self._inertia = closed_form.checked_inertia(shape.inertia(self.mass))
@@ -73,6 +79,7 @@ class RigidBody(Particle):
 
     @property
     def shape(self):
+        """Its shape: a Disc, a Box or a Dumbbell."""
         return self._shape
 
     @property
@@ -102,7 +109,7 @@ class RigidBody(Particle):
 
     @property
     def alpha(self):
-        """The angular acceleration of the last step: the net torque then over I."""
+        """The angular acceleration of the last step, the net torque then over I."""
         return self._alpha
 
     @property
@@ -111,47 +118,60 @@ class RigidBody(Particle):
         return self._torque
 
     def apply_torque(self, tau):
-        """Add a torque, in N m, counterclockwise positive, to those acting on the
-        next step (A6.3)."""
+        """Add a torque, in N m, counterclockwise positive, to those of the next step (A6.3)."""
         require(tau, NEWTON_METRE, "a torque")
         self._torque = self._torque + tau
 
     def apply_force_at(self, offset, force):
-        """A force applied at the point `offset` from the centre of mass, in the
-        scene's directions: it moves the centre as any force does, and turns the
-        body with r x F (A6.3)."""
-        self.apply_force(force)
+        """Apply `force` at the point `offset` from the centre of mass (A6.3).
+
+        It moves the centre as any force does and turns the body by r × F. Both vectors
+        are in the scene's directions. The far side of the body feels it in the same step:
+        the push crosses the body at once (A6.14).
+        """
+        self.apply_force(force)  # A6.14: the whole body feels the push in this step
         self.apply_torque(closed_form.torque(offset, force))
 
     def point(self, local):
-        """Where the point at `local`, a vector in the body's own frame from its
-        centre, is in the scene now: x + R(theta) local."""
+        """Where the point at `local`, in the body's own frame, is in the scene now.
+
+        x + R(θ) local
+        """
         return self.x + turned(local, self._theta)
 
     def angular_momentum(self, about=None):
-        """L = I omega about its centre of mass; about a point P, also the orbital
-        part (x - P) x m v (A6.7)."""
+        """Its angular momentum about its centre of mass, or about the point `about` (A6.7).
+
+            L = I ω + (x - P) × m v
+
+        The orbital part, (x - P) × m v, enters only about a point P.
+        """
         spin = self._inertia * self._omega
         if about is None:
             return spin
         return spin + (self.x - about).cross(self.v * self.mass)
 
     def rotational_kinetic_energy(self):
-        """1/2 I omega^2 (A6.7)."""
+        """Its rotational kinetic energy, in joules (A6.7).
+
+        K = ½ I ω²
+        """
         return self._inertia * self._omega * self._omega * 0.5
 
     def step(self, dt):
-        """One step: the centre moves by Tier 2's step and the body turns by
-        forward Euler (A6.4, A6.5)."""
-        super().step(dt)
+        """Move the centre by Tier 2's step, then turn the body by forward Euler (A6.4, A6.5).
+        Every point moves together, as if its speed of sound were infinite (A6.14)."""
+        super().step(dt)  # A6.14: the centre and every point with it, at once
         self.turn(dt)
 
     def turn(self, dt, method="explicit euler"):
-        """Turn for one step under alpha = tau / I, the torques then cleared. By
-        forward Euler, theta += omega dt then omega += alpha dt, declaring the
-        1/2 |alpha| dt^2 it leaves out; by symplectic Euler, omega first and theta
-        with the new omega, declaring as much; by velocity Verlet, theta += omega dt
-        + 1/2 alpha dt^2, exact under a torque constant through the step (A6.4)."""
+        """Turn for one step under α = τ / I, then clear the torques (A6.4).
+
+        method: one of
+        - "explicit euler": θ += ω dt, then ω += α dt, declaring the ½ |α| dt² left out
+        - "symplectic euler": ω first, then θ with the new ω, declaring as much
+        - "velocity verlet": θ += ω dt + ½ α dt², exact under a torque constant in the step
+        """
         require(dt, SECOND, "a time step dt")
         self._alpha = closed_form.angular_acceleration(self._torque, self._inertia)
         truncation = abs(self._alpha) * dt * dt * 0.5

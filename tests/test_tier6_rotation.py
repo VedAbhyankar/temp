@@ -1,19 +1,10 @@
-"""Tier 6 - a rigid body in a plane: orientation, spin, torque and moment of inertia.
+"""Tier 6: a rigid body in a plane, with an orientation, a spin, a torque and an inertia.
 
-A body now has a size and a shape, and with them an orientation and a spin. A
-disc of mass m and radius r resists turning with a moment of inertia I = 1/2 m
-r^2; a box of width w and height h, I = m (w^2 + h^2) / 12, a thin rod of length
-L being a box of no height, m L^2 / 12. About an axis at distance d from the
-centre, I + m d^2 (the parallel-axis theorem): a rod about its end, m L^2 / 3.
-A torque is a position crossed with a force, tau = r x F, in N m; it changes the
-spin as a force changes the velocity, alpha = tau / I. Angular momentum, I omega
-about the centre, is kept when no torque acts.
-
-The spec's scenarios: a spinning disc with no torque keeps its angular
-momentum and its spin; a torque on a free body for a time changes its spin by
-tau dt / I; a rod falling with no torque does not turn; a rod released from rest
-held at one end turns at first with alpha = tau / I_end = 3 g / 2 L. Every number
-carries its range, and the turning, like the moving, declares Euler's error.
+A spinning disc with no torque keeps its spin and its angular momentum. A torque on a
+free wheel for a time changes its spin by τ dt / I. A rod falling with no torque does
+not turn. A rod released level, held at one end, turns at first with α = 3 g / 2 L.
+Tier 5's asteroid, a dumbbell, is turned by the planet and keeps its angular momentum
+about it. The turning, like the moving, declares its error.
 """
 
 import pytest
@@ -55,6 +46,10 @@ def test_moments_of_inertia_of_a_disc_a_box_and_a_rod_and_the_parallel_axis():
     two_kg = decimal("2", KILOGRAM)
     disc = shapes.Disc(decimal("0.5", METRE))
     assert agrees(disc.inertia(two_kg), decimal("0.25", KILOGRAM_METRE_SQUARED))  # 1/2 m r^2
+    ball = shapes.Ball(decimal("0.5", METRE))
+    assert agrees(ball.inertia(two_kg), decimal("0.2", KILOGRAM_METRE_SQUARED))  # 2/5 m r^2
+    ring = shapes.Ring(decimal("0.5", METRE))
+    assert agrees(ring.inertia(two_kg), decimal("0.5", KILOGRAM_METRE_SQUARED))  # m r^2
     box = shapes.Box(decimal("3", METRE), decimal("4", METRE))
     assert agrees(box.inertia(decimal("12", KILOGRAM)), decimal("25", KILOGRAM_METRE_SQUARED))
     rod = shapes.Box(decimal("1.2", METRE), 0.0 * METRE)
@@ -124,11 +119,9 @@ def test_a_rigid_body_turns_only_in_a_plane():
 
 
 def test_tier_5s_asteroid_has_its_spin_changed_by_the_pull_and_keeps_its_angular_momentum():
-    # Tier 5's trigger answered: two 1e9 kg lumps joined 100 m apart, 10 000 km from a planet
-    # on a circular orbit, lying at 45 degrees to the line to the planet and not turning. The
-    # near lump is pulled harder than the far one, and the planet turns the asteroid toward
-    # the line between them; a disc of the same mass, its mass at its centre, is not turned.
-    # The asteroid's spin and orbit about the planet's centre, together, are kept.
+    # Tier 5's trigger: two 1e9 kg lumps 100 m apart, on a circular orbit 10 000 km from a
+    # planet, at 45 degrees to the line to it. The planet turns the asteroid toward that line
+    # and leaves a disc of the same mass unturned. Spin and orbit together keep L.
     from engine.tier1_vectors.angles import degrees
     from engine.tier5_gravitation import gravity
     from engine.tier6_rotation import turning
@@ -153,3 +146,18 @@ def test_tier_5s_asteroid_has_its_spin_changed_by_the_pull_and_keeps_its_angular
     assert asteroid.omega.upper < 0.0  # surely turned, clockwise, toward the planet's line
     assert agrees(asteroid.angular_momentum(about=centre), start)
     assert agrees(disc.omega, 0.0 * RADIAN_PER_SECOND)
+
+
+def test_a_push_at_one_end_of_a_rod_moves_its_far_end_in_the_same_step():
+    # A6.14: a rigid rod 1 m long has no speed of sound; its far end moves at once
+    rod = RigidBody(at(), still(), decimal("1", KILOGRAM), shapes.Box(decimal("1", METRE),
+                    0.0 * METRE))  # fmt: skip
+    far = Vector2(decimal("0.5", METRE), 0.0 * METRE)
+    before = rod.point(far)
+    for _ in range(3):  # forward Euler moves the place a step after the velocity
+        rod.apply_force_at(Vector2(decimal("-0.5", METRE), 0.0 * METRE),
+                           Vector2(decimal("1000", NEWTON), 0.0 * NEWTON))  # fmt: skip
+        rod.step(decimal("0.000001", SECOND))
+    moved = rod.point(far) - before
+    assert agrees(rod.v[0], decimal("0.003", MS)) and rod.omega.value == 0.0
+    assert moved[0].lower > 0.0  # steel would hold it still for 192 microseconds (A9.14)

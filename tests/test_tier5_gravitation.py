@@ -185,7 +185,9 @@ def test_joules_from_a_potential_are_joules():
 def test_explicit_eulers_declared_error_grows_until_it_cannot_say_where_the_body_is():
     # Three orbits of explicit Euler: its estimated error grows with the spiral, until
     # the distance to the centre may be zero within its range, and the engine refuses
-    # to give an energy it cannot decide (A0.11). Verlet's stays a few millimetres.
+    # to give an energy it cannot decide (A0.11). Verlet's place stays within about a
+    # centimetre across the track, G's three standard uncertainties carried through the
+    # run (A5.23 to A5.25).
     from engine.tier0_kinematics_scalar.quantity import IndeterminateError
 
     moon, _, _, _, world = circle("explicit euler")
@@ -193,6 +195,9 @@ def test_explicit_eulers_declared_error_grows_until_it_cannot_say_where_the_body
     with pytest.raises(IndeterminateError):
         world.mechanical_energy()
     pull = world.applied_accelerations()[0]  # the run's own pull, at its nominal place, is decided
-    assert pull[1].radius < 3e-5 * abs(pull[1].value)  # G's own range, 22 parts per million
+    assert pull[1].radius < 7e-5 * abs(
+        pull[1].value
+    )  # G's own range, 3 sigma: 67 parts per million
     moon, _, _, _, world = circle("velocity verlet")
-    assert moon.x[0].radius < 0.05 and world.mechanical_energy().radius < 1e-3
+    energy = world.mechanical_energy()
+    assert moon.x[0].radius < 0.05 and energy.radius < 0.01 * abs(energy.value)

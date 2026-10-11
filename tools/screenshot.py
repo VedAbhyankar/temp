@@ -1,12 +1,15 @@
 """Pictures of the sandbox and of the guide pages, to look at what they draw.
 
-    python tools/screenshot.py sandbox KEY [STEPS] [OUT.png]   the window with a preset, after STEPS
+    python tools/screenshot.py sandbox KEY [STEPS|stop] [OUT.png]   the window with a preset, after STEPS
+                                                                     (stop: run to the preset's stop)
     python tools/screenshot.py guide NAME [OUT.png]            a guide page (docs/guide/NAME.html)
+    python tools/screenshot.py book NAME [OUT.png]             a page of the book (docs/book/NAME.html)
 
-The sandbox is drawn offscreen by Qt (QT_QPA_PLATFORM=offscreen is set here). A
-guide page is drawn by headless Chrome, light theme, 1300 px wide, and cut into
-pieces of 1100 px (OUT-0.png, OUT-1.png, ...) small enough to read one by one.
-Pictures go to the scratch folder given by SCRATCH, or to /tmp.
+Qt draws the sandbox offscreen (QT_QPA_PLATFORM=offscreen is set here). Headless Chrome
+draws a guide page or a page of the book in the light theme, 1300 px wide; the browser is
+CHROME if set, else Google Chrome's usual place on a Mac. The picture is cut into pieces
+1100 px tall (OUT-0.png, OUT-1.png, ...), small enough to read one by one. Pictures go to
+the folder SCRATCH names, or to /tmp.
 """
 
 import os
@@ -18,10 +21,12 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 SCRATCH = Path(os.environ.get("SCRATCH", "/tmp"))
-CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+CHROME = os.environ.get("CHROME", "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome")
 
 
 def sandbox(key, steps=0, out=None):
+    """Save a picture of the sandbox with the preset `key` loaded, after `steps` steps, or at the
+    preset's stop when `steps` is "stop" (run in the window's chunks, which redraws far less)."""
     from PySide6 import QtWidgets
 
     app = QtWidgets.QApplication.instance() or QtWidgets.QApplication([])
@@ -31,8 +36,20 @@ def sandbox(key, steps=0, out=None):
     window.resize(1600, 980)
     window.show()
     window.load_preset(key)
-    for _ in range(int(steps)):
-        window.step_once()
+    if str(steps) == "stop":
+        window.run_to_stop()
+    else:
+        for _ in range(int(steps)):
+            window.step_once()
+    if window.scene.gases():  # Tier 12: the drawer opens on the Gas page, with its views
+        window.drawer.setCurrentWidget(window.readings_page)
+        window.readings_tabs.setCurrentWidget(window.gas_panel)
+        window.drawer.set_folded(False)
+        window.scene_split.setSizes([300, 680])
+        window.refresh()
+    if window.scene.bends():  # an alternate universe: the side opens on the Universe page
+        window.side_tabs.setCurrentWidget(window.universe_panel)
+        window.refresh()
     app.processEvents()
     out = Path(out) if out else SCRATCH / f"sandbox_{key}.png"
     window.grab().save(str(out))
@@ -40,14 +57,16 @@ def sandbox(key, steps=0, out=None):
     window.close()
 
 
-def guide(name, out=None):
+def guide(name, out=None, folder="guide"):
+    """Save a picture of the page `name` in docs/<folder>/, cut into pieces 1100 px tall."""
     from PySide6.QtGui import QImage
 
-    out = Path(out) if out else SCRATCH / f"guide_{name}.png"
-    page = ROOT / "docs" / "guide" / f"{name}.html"
+    out = Path(out) if out else SCRATCH / f"{folder}_{name}.png"
+    page = ROOT / "docs" / folder / f"{name}.html"
     subprocess.run(
-        [CHROME, "--headless=new", "--disable-gpu", "--force-prefers-color-scheme=light",
-         "--window-size=1300,12000", f"--screenshot={out}", page.as_uri()],
+        [CHROME, "--headless=new", "--disable-gpu", "--no-sandbox", "--force-prefers-color-scheme=light",
+         f"--window-size=1300,{24000 if folder == 'book' else 12000}", "--virtual-time-budget=5000",
+         f"--screenshot={out}", page.as_uri()],
         check=True, capture_output=True,
     )  # fmt: skip
     image = QImage(str(out))
@@ -63,5 +82,7 @@ if __name__ == "__main__":
         sandbox(*rest)
     elif kind == "guide":
         guide(*rest)
+    elif kind == "book":
+        guide(*rest[:2], folder="book")
     else:
         print(__doc__)

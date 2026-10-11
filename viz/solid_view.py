@@ -166,6 +166,7 @@ class SolidView(SpaceView):
         painter.save()
         painter.setClipRect(main)
         self._draw_scene(painter, projection, bounds, ink, detailed=True, scales=scales)
+        self._draw_overlays(painter, projection)
         painter.restore()
         self._draw_triad(painter, projection)
         below = self._draw_arrow_legend(
@@ -177,7 +178,7 @@ class SolidView(SpaceView):
         if self._side_width():
             self._draw_side_views(painter, bounds, ink)
         self._draw_hovered(painter, ink)
-        if not self._bodies:
+        if not self._bodies and not any(hasattr(o, "points") and o.points() for o in self.overlays):
             painter.setPen(self._quiet(ink, 110))
             painter.drawText(
                 main, Qt.AlignmentFlag.AlignCenter, "No bodies: add one, or load a preset."
@@ -393,7 +394,7 @@ class SolidView(SpaceView):
         quiet = self._quiet(ink, 170)
         lines = [("x (m) along, y (m) up, z (m) across: drawn orthographically", ink)]
         body = self._selected_body()
-        if body is not None:
+        if body is not None and self.show_values:
             x = values_of(body["x"])
             lines.append(
                 (

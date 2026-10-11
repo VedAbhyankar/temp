@@ -30,11 +30,14 @@ from engine.tier0_kinematics_scalar.quantity import (
 )
 from engine.tier1_vectors.vector import AxisCountError, Vector2, Vector3
 from engine.tier1_vectors.vector import agrees as vectors_agree
+from engine.tier2_dynamics import pairs
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+from engine.tier6_rotation import shapes
 from registry_checks import missing_tests, numbered, uncited_enforcers
+from simulation import frames as chosen_frames
 from simulation import readings
 from simulation.assumptions import TIER2_ASSUMPTIONS
-from simulation.scene import Scene
+from simulation.scene import Scene, ValidationError
 
 MS, MS2 = METRE_PER_SECOND, METRE_PER_SECOND_SQUARED
 EARTH = Vector2(0.0 * MS2, decimal("-9.8", MS2))
@@ -145,6 +148,106 @@ def test_two_skaters_pushing_apart_feel_one_push_equal_and_opposite():
         scene.set_force_pair(light.id, light.id, "push", newtons("1", "0"))  # one body is no pair
 
 
+def skaters(step="0.01"):
+    scene = plane(step)
+    light = scene.add_body("Light skater", x=at(), v=moving(), mass=kg("50"))
+    heavy = scene.add_body("Heavy skater", x=at("1"), v=moving(), mass=kg("100"))
+    scene.set_force_pair(heavy.id, light.id, "push", newtons("200", "0"))
+    scene.schedule_force_pair(heavy.id, light.id, decimal("0.5", SECOND), "push", None)
+    return scene, light, heavy
+
+
+def kinds_of(scene):
+    return {pair["kind"] for pair in scene.interactions()}
+
+
+def test_every_interaction_is_a_pair_whose_sum_holds_zero_at_every_step():
+    scene, light, heavy = skaters()
+    [push] = scene.interactions()
+    assert push["ids"] == (heavy.id, light.id) and push["name"] == "push"
+    assert pairs.balanced(push["on_first"], push["on_second"])
+    scene.stop_at_time(decimal("1", SECOND))
+    assert scene.run()  # every step checked; the pair ended together at 0.5 s
+    assert scene.interactions() == []
+
+    # A collision's impulses, m (v' - v) each: 0.34 N s and -0.34 N s.
+    table = plane("0.0001")
+    table.set_collisions("elastic")
+    cue = table.add_body("Cue ball", x=at(), v=moving("2"), mass=kg("0.17"),
+                         radius=decimal("0.0285", METRE))  # fmt: skip
+    table.add_body("Object ball", x=at("0.1"), v=moving(), mass=kg("0.17"),
+                   radius=decimal("0.0285", METRE))  # fmt: skip
+    while not table.collisions():
+        table.step()
+    [strike] = [pair for pair in table.interactions() if pair["kind"] == "collision"]
+    assert agrees(strike["on_first"][0], decimal("-0.34", NEWTON * SECOND))
+    assert pairs.balanced(strike["on_first"], strike["on_second"])
+    table.step()
+    assert kinds_of(table) == set()  # a collision's pair lasts its instant
+
+    # Gravitation's pulls between two members, taken both ways.
+    sky = plane()
+    sky.add_body("Star", x=at(), v=moving(), mass=kg("1e30"))
+    sky.add_body("Planet", x=at("1e11"), v=moving("0", "3e4"), mass=kg("6e24"))
+    sky.set_gravitation(True)
+    sky.step()
+    [pull] = sky.interactions()
+    assert pull["kind"] == "gravitation" and pairs.balanced(pull["on_first"], pull["on_second"])
+    # G M m / r^2 = 6.6743e-11 x 1e30 x 6e24 / 1e22 N, toward the planet, within G's range
+    assert agrees(pull["on_first"][0], decimal("4.00458e22", NEWTON))
+
+    # A contact point's impulses: + on the ball, its reaction on the floor.
+    room = plane("0.001")
+    room.set_collisions("contact")
+    room.add_static_body("Floor", at("0", "-0.5"), shapes.Box(decimal("4", METRE),
+                                                             decimal("1", METRE)))  # fmt: skip
+    room.add_rigid_body("Ball", at("0", "0.15"), moving("0", "-2"), kg("0.5"),
+                        shapes.Disc(decimal("0.1", METRE)))  # fmt: skip
+    while not room.contacts():
+        room.step()
+    [point] = [pair for pair in room.interactions() if pair["kind"] == "contact"]
+    assert point["on_second"][1].value > 0.0  # the floor pushes the ball up
+    assert pairs.balanced(point["on_first"], point["on_second"])
+
+
+def test_a_pair_that_does_not_sum_to_zero_fails_the_step_naming_the_third_law():
+    scene, light, heavy = skaters()
+    scene.step()
+    light.forces["push"] = newtons("-150", "0")  # one end changed behind the scene's back,
+    scene._begin_phase(light)  # its calculator told, so that only the pair is wrong
+    with pytest.raises(ValidationError, match="Light skater") as failure:
+        scene.step()
+    assert readings.assumptions_behind(failure.value) == ["A2.18"]
+    assert "sum to" in str(failure.value) and "push" in str(failure.value)
+
+
+def test_a_push_set_as_a_pair_keeps_momentum_and_one_end_is_never_set_alone():
+    scene, light, heavy = skaters()
+    promised = scene.laws()
+    assert promised["momentum"][0] is True
+    assert promised["energy"] == (False, "a push between two bodies does work on both")
+    assert promised["angular momentum"][0] is False
+    with pytest.raises(ValueError, match="A2.18") as refused:
+        scene.set_force(light.id, "push", newtons("-100", "0"))
+    assert readings.assumptions_behind(refused.value) == ["A2.18"]
+    with pytest.raises(ValueError, match="A2.18"):
+        scene.schedule_force(heavy.id, decimal("0.2", SECOND), "push", None)
+    third = scene.add_body("Third skater", x=at("3"), v=moving(), mass=kg("70"))
+    with pytest.raises(ValueError, match="one name, one pair"):
+        scene.set_force_pair(third.id, light.id, "push", newtons("10", "0"))
+    scene.set_force(third.id, "wind", newtons("1", "0"))  # a force on one body alone
+    assert scene.laws()["momentum"][0] is False
+    scene.set_force(third.id, "wind", None)
+    scene.schedule_force(third.id, decimal("1", SECOND), "wind", None)
+    scene.remove_object(third.id)
+    scene.stop_at_time(decimal("2", SECOND))
+    assert scene.run()
+    momentum = {row["law"]: row for row in readings.laws(scene)}["momentum"]
+    assert momentum["expected"] is True and momentum["verdict"] == "kept"
+    assert scene.pair_partner(light.id, "push") == heavy.id
+    assert scene.force_pairs() == [(heavy.id, light.id, "push")]
+
+
 def test_a_body_with_a_mass_is_never_told_its_acceleration_and_its_mass_is_chosen_before_a_run():
     scene = plane()
     body = scene.add_body("Body", x=at(), v=moving(), mass=kg("2"))
@@ -225,3 +328,101 @@ def test_every_tier_2_simulation_assumption_names_code_that_cites_it_and_a_test_
     held = {entry["id"]: entry for entry in readings.assumptions_held()}
     assert all(held[i]["tier"] == 2 and held[i]["layer"] == "simulation" for i in ids)
     assert held["A2.1"]["tier"] == 2 and held["A2.3"]["layer"] == "engine"
+
+
+def test_with_the_third_law_off_a_push_acts_on_the_first_alone_and_momentum_is_not_promised():
+    scene, light, heavy = skaters()
+    assert scene.third_law is True
+    scene.set_third_law(False)  # before a run; the light skater's reaction taken away
+    assert scene.third_law is False and readings.snapshot(scene)["third_law"] is False
+    assert "push" in scene.forces(heavy.id) and "push" not in scene.forces(light.id)
+    expected, reason = scene.laws()["momentum"]
+    assert expected is False and reason.startswith("the third law is off")
+    scene.set_law_check("momentum", True)
+    assert [row["kind"] for row in readings.law_warnings(scene)] == ["setting"]
+    scene.stop_at_time(decimal("1", SECOND))
+    assert scene.run()  # the scheduled end of the push, its reaction never made
+    assert vectors_agree(scene.reading(heavy.id).v, moving("1"))
+    assert vectors_agree(scene.reading(light.id).v, moving())  # never pushed back
+    total = readings.system(scene)["momentum"]["components"][0]["value"]
+    assert total == pytest.approx(100.0)  # 200 N for 0.5 s, on one body alone
+    momentum = {row["law"]: row for row in readings.laws(scene)}["momentum"]
+    assert momentum["verdict"] == "changes, as the environment allows"
+    with pytest.raises(ValueError, match="A2.19") as refused:
+        scene.set_third_law(True)
+    assert readings.assumptions_behind(refused.value) == ["A2.19"]
+    scene.reset()
+    scene.set_third_law(True)  # at the start again: the reaction is made once more
+    assert vectors_agree(scene.forces(light.id)["push"], newtons("-200", "0"))
+
+
+def test_with_the_third_law_off_a_reaction_found_fails_the_step():
+    scene, light, heavy = skaters()
+    scene.set_third_law(False)
+    scene.step()
+    light.forces["push"] = newtons("-200", "0")  # a reaction made behind the scene's back
+    scene._begin_phase(light)
+    with pytest.raises(ValidationError, match="the third law is off") as failure:
+        scene.step()
+    assert readings.assumptions_behind(failure.value) == ["A2.19"]
+
+
+def falling_elevator():
+    scene = plane()
+    scene.set_planet("earth")
+    elevator = scene.add_body("Elevator", x=at("0", "100"), v=moving(), mass=kg("1000"))
+    apple = scene.add_body("Apple", x=at("0", "101.5"), v=moving(), mass=kg("0.2"))
+    return scene, elevator, apple
+
+
+def test_in_a_falling_elevator_the_laws_hold_once_the_frame_force_is_counted():
+    scene, elevator, apple = falling_elevator()
+    assert scene.frame is None and scene.frame_view() == [] and readings.frame(scene) is None
+    scene.set_frame(elevator.id)
+    scene.stop_at_time(decimal("0.1", SECOND))
+    assert scene.run()  # the verdict checked every step
+    lift, fruit = scene.frame_view()
+    assert vectors_agree(lift["x"], at()) and all(c.lower <= 0.0 <= c.upper for c in lift["a"])
+    assert fruit["holds"] and lift["holds"]
+    frame_force = fruit["fictitious"]["frame"]  # -m A: the elevator's weight per kg, turned up
+    left = (frame_force + fruit["force"])[1].value  # the tide's force on the apple, m a'
+    assert left == pytest.approx(0.2 * 4.624e-6, rel=1e-3)
+    assert fruit["a"][1].value == pytest.approx(4.624e-6, rel=1e-3)  # the tide, 2 g h / R
+    assert fruit["a"][1].lower > 0.0  # surely upward
+    scene.set_fictitious_forces(False)  # uncounted: the laws fail, by -A, for both
+    shown = readings.frame(scene)
+    assert shown["counted"] is False and not any(row["holds"] for row in shown["bodies"])
+    assert shown["bodies"][1]["unexplained"]["components"][1]["value"] == pytest.approx(9.82, 1e-3)
+    scene.step()  # uncounted, the step does not fail: the observer chose not to count
+    scene.set_frame(None)
+    assert scene.frame is None and readings.snapshot(scene)["frame"] is None
+
+
+def test_an_edit_made_on_the_drawing_from_the_elevator_reaches_the_scene_as_it_was_read():
+    """A2.20: x = X + x', v = V + v' and a = A + a' undo the drawing's reading, and a force
+    is the same in the scene and in axes that stay parallel to it."""
+    scene, elevator, apple = falling_elevator()
+    scene.set_frame(elevator.id)
+    for _ in range(20):
+        scene.step()
+    seen, reading = chosen_frames.drawn(scene)[apple.id], scene.reading(apple.id)
+    assert seen["x"][1].value == pytest.approx(1.5, abs=1e-5)  # it floats beside the lift
+    for role, drawn, held in (("position", "x", reading.x), ("velocity", "v", reading.v),
+                              ("acceleration", "a", reading.a)):  # fmt: skip
+        back = chosen_frames.in_scene(scene, apple.id, role, seen[drawn])
+        assert [c.value for c in back] == pytest.approx([c.value for c in held], abs=1e-9)
+    pull = at("3", "4")
+    assert chosen_frames.in_scene(scene, apple.id, "force", pull) is pull
+    assert chosen_frames.along(scene, pull) is pull
+
+
+def test_a_frame_force_left_out_of_the_count_fails_the_step(monkeypatch):
+    scene, elevator, apple = falling_elevator()
+    scene.set_frame(elevator.id)
+    scene.step()
+    from engine.tier2_dynamics import frames as moving_frames
+
+    monkeypatch.setattr(moving_frames, "frame_force", lambda m, a: a * 0.0 * m)
+    with pytest.raises(ValidationError, match="unexplained") as failure:
+        scene.step()
+    assert readings.assumptions_behind(failure.value) == ["A2.20"]

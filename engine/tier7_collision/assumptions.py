@@ -1,5 +1,8 @@
-"""Every assumption Tier 7's engine adds, stated, with where it is enforced and
-checked, in Tier 0's form. The assumptions of Tiers 0 to 6 still hold."""
+"""Every assumption Tier 7's engine adds, with where it is enforced and checked.
+
+Each Assumption holds its id, a title, its statement, the code that enforces it (dotted
+names) and the tests that check it. The assumptions of Tiers 0 to 6 still hold.
+"""
 
 from engine.tier0_kinematics_scalar.assumptions import Assumption
 
@@ -65,7 +68,9 @@ ASSUMPTIONS = (
         "the reference face's normal (the face of least penetration), the line of centres or the "
         "line from a corner to a disc's centre; and one or two points, the incident face's corners "
         "clipped to the strip between the reference face's side lines, those beneath the face "
-        "kept, each with its depth and placed halfway between the two surfaces. Faces that tie "
+        "kept, each with its depth and placed halfway between the two surfaces, and the "
+        "features that made it: the reference face, the incident face and the corner kept or "
+        "the side that cut it, the same for the same point a step later. Faces that tie "
         "within the ranges, unless they lie flat against each other, are flagged.",
         [
             f"{_PKG}.narrow.Manifold",
@@ -73,7 +78,10 @@ ASSUMPTIONS = (
             f"{_PKG}.narrow._polygons",
             f"{_PKG}.narrow._clipped",
         ],  # fmt: skip
-        [f"{_TESTS}test_a_box_lying_flat_in_a_floor_touches_it_at_its_two_bottom_corners"],
+        [
+            f"{_TESTS}test_a_box_lying_flat_in_a_floor_touches_it_at_its_two_bottom_corners",
+            f"{_TESTS}test_a_resting_boxs_two_points_carry_the_same_features_a_step_later",
+        ],
     ),
     Assumption(
         "A7.5",
@@ -84,12 +92,17 @@ ASSUMPTIONS = (
         "the closing speed by j K, K = 1/m_a + 1/m_b + (r_a x n)^2 / I_a + (r_b x n)^2 / I_b: "
         "j = -(1 + e) u / K turns u into -e u. The impulses on the two bodies are equal and "
         "opposite and act at one point, so the momentum and the angular momentum of the pair are "
-        "kept.",
+        "kept. A universe may bend the pushes' line (A0.43): the push on a acts on a line moved "
+        "sideways by s and the push on b by -s, lever arms r x n + s and r x n - s, with s within "
+        "0.1 m; momentum is kept, energy at e = 1, and the couple 2 s j changes the angular "
+        "momentum. Tier 8's solver keeps one line, and refuses the bend.",
         [
-            f"{_PKG}.solver.impulse",
-            f"{_PKG}.solver._effective",
-            f"{_PKG}.solver._closing",
-            f"{_PKG}.solver._kick",
+            f"{_PKG}.impulse.impulse",
+            f"{_PKG}.impulse.inverse_effective_mass",
+            f"{_PKG}.impulse.lever_arm",
+            f"{_PKG}.impulse.checked_line",
+            f"{_PKG}.solver.closing_speed",
+            f"{_PKG}.solver.apply_impulse",
         ],  # fmt: skip
         [
             f"{_TESTS}test_one_impulse_turns_the_closing_speed_into_minus_e_times_it",
@@ -101,14 +114,19 @@ ASSUMPTIONS = (
         "A7.6",
         "Restitution, and a contact only pushes",
         "The coefficient of restitution e is a plain number surely within 0 (the points stay "
-        "together) and 1 (elastic). At a point approaching before the solve, u < 0, the closing "
+        "together) and 1 (elastic): a parameter of the check, which a universe may bend to a "
+        "range whose lowest is at least -1, so that 1 + e is never below zero and the impulse "
+        "never pulls. At a point approaching before the solve, u < 0, the closing "
         "speed after is -e u; a point separating gets no impulse; and a point's total impulse is "
         "never below zero. Whether a point closes is decided on the values the step reached, and "
         "flagged where the ranges leave it open.",
         [
-            f"{_PKG}.solver.checked_restitution",
-            f"{_PKG}.solver.impulse",
-            f"{_PKG}.solver._push",
+            f"{_PKG}.impulse.checked_range",
+            f"{_PKG}.impulse.checked_restitution",
+            f"{_PKG}.impulse.impulse",
+            f"{_PKG}.impulse.push",
+            f"{_PKG}.solver._points",
+            f"{_PKG}.solver._passes",
             f"{_PKG}.solver._closing_undecided",
         ],  # fmt: skip
         [f"{_TESTS}test_one_impulse_turns_the_closing_speed_into_minus_e_times_it"],
@@ -121,7 +139,12 @@ ASSUMPTIONS = (
         "the total kept at zero or above, for ten passes a step (box2d-lite's count), with no "
         "memory from the step before. What each point's closing speed still lacks of its target "
         "is its residual, measured.",
-        [f"{_PKG}.solver.resolve", f"{_PKG}.solver._solve_island"],
+        [
+            f"{_PKG}.solver.resolve",
+            f"{_PKG}.solver._solve_island",
+            f"{_PKG}.solver._passes",
+            f"{_PKG}.declared.unfinished",
+        ],  # fmt: skip
         [f"{_TESTS}test_a_box_falling_on_its_corner_starts_to_turn_and_one_falling_flat_does_not"],
     ),
     Assumption(
@@ -133,9 +156,9 @@ ASSUMPTIONS = (
         [
             f"{_PKG}.static.StaticBody",
             f"{_PKG}.static._still",
-            f"{_PKG}.solver.inverse_mass",
-            f"{_PKG}.solver.inverse_inertia",
-            f"{_PKG}.solver._islands",
+            f"{_PKG}.impulse.inverse_mass",
+            f"{_PKG}.impulse.inverse_inertia",
+            f"{_PKG}.solver.islands",
         ],  # fmt: skip
         [f"{_TESTS}test_one_impulse_turns_the_closing_speed_into_minus_e_times_it"],
     ),
@@ -149,10 +172,11 @@ ASSUMPTIONS = (
         "proven bound; for several points by the derivative of the solve along its run, an "
         "estimate.",
         [
-            f"{_PKG}.solver._dofs",
-            f"{_PKG}.solver._proven",
-            f"{_PKG}.solver._estimated",
-            f"{_PKG}.solver._replayed",
+            f"{_PKG}.declared.dofs",
+            f"{_PKG}.declared.proven",
+            f"{_PKG}.declared.estimated",
+            f"{_PKG}.declared.derivative",
+            f"{_PKG}.declared.unfinished",
             f"{_PKG}.solver.Resolution.apply",
         ],  # fmt: skip
         [
@@ -170,13 +194,16 @@ ASSUMPTIONS = (
         "offset moved as far as a step allows), and each place and angle by the size the change "
         "of velocity can reach times the step. Proven for a single point whose pair was surely "
         "apart at the end of the step before and whose touching, closing and faces the ranges "
-        "decide; otherwise estimated, each point as though alone, with each point's residual "
-        "added.",
+        "decide; otherwise estimated: the lag carried through the solve's derivative along its "
+        "run, as the ranges before are, with each point's spread over the geometries the step "
+        "allows and its residual added.",
         [
-            f"{_PKG}.solver._drift",
-            f"{_PKG}.solver._geometry",
-            f"{_PKG}.solver._line_length",
-            f"{_PKG}.solver._solve_island",
+            f"{_PKG}.declared.drift",
+            f"{_PKG}.declared.geometry",
+            f"{_PKG}.declared.line_length",
+            f"{_PKG}.declared.proven",
+            f"{_PKG}.declared.estimated",
+            f"{_PKG}.solver._record_velocities",
         ],  # fmt: skip
         [
             f"{_TESTS}test_the_ranges_after_a_bounce_hold_the_bounce_made_at_the_moment_of_first"

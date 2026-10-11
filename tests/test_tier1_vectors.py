@@ -1,22 +1,10 @@
-"""Tier 1 - the mathematics of directions: vectors, and the angles that make them.
+"""Tier 1: the mathematics of directions, vectors and the angles that make them.
 
-A walk 3 m east and 4 m north ends 5 m from where it began. A displacement is a
-vector: one quantity per axis, every one a length. Vectors add and subtract axis
-by axis, and scale by a number or by a quantity: a velocity times a time is a
-displacement. A position cannot be added to a velocity, and a flat (two-axis)
-vector cannot be added to a solid (three-axis) one: the number of axes is
-stated, and no default stands in. A vector's length is the square root of the sum of its
-squared components, Pythagoras, and is never negative.
-
-Nothing more is built yet. A Vector has no dot product, no cross product, no
-normalize and no angle between two vectors: each waits for the tier whose
-scenario needs it, and this test fails the day one appears unasked.
-
-A launch is given as a speed and an angle: 20 m/s at 45 degrees is 14.142 m/s
-along and 14.142 m/s up. That needs sine and cosine, computed here from their
-series with a proven bound on what the series leaves out, so that sin 30 degrees
-is one half within its range, and sin^2 + cos^2 is one within its range, at
-every angle. Every result keeps its error range, as in Tier 0.
+A walk 3 m east and 4 m north ends 5 m from where it began. Vectors add, subtract and
+scale axis by axis, and a flat vector and a solid one never combine. A launch at 20 m/s
+and 45 degrees is 14.142 m/s along and 14.142 m/s up, by sines and cosines with proven
+ranges: sin 30 degrees holds one half. The dot and cross products entered with the tiers
+that needed them; normalize and the angle between two vectors still wait.
 """
 
 import copy
@@ -37,7 +25,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     decimal,
     quoted,
 )
-from engine.tier1_vectors.angles import PI, cos, degrees, polar, sin, spherical
+from engine.tier1_vectors.angles import PI, cos, degrees, polar, reduced, sin, spherical
 from engine.tier1_vectors.vector import AxisCountError, Vector, Vector2, Vector3, agrees
 
 PI_50 = Fraction("3.14159265358979323846264338327950288419716939937510")
@@ -92,11 +80,38 @@ def test_a_flat_vector_and_a_solid_one_cannot_be_combined():
         agrees(m(1, 2), m(1, 2, 0))
 
 
+class Arrow(Vector):
+    """A kind of vector of its own, as Tier 13b's spacetime vector is."""
+
+    __slots__ = ()
+
+
+def test_a_vectors_operations_keep_its_kind_and_two_kinds_never_combine():
+    a = Arrow(1.0 * METRE, 2.0 * METRE)
+    b = Arrow(0.5 * METRE, -1.0 * METRE)
+    made = [
+        a + b,
+        a - b,
+        -a,
+        2.0 * a,
+        a * 2.0,
+        a.widened_by(b.axis_sizes()),
+        a.nominal(),
+        a.radii(),
+    ]
+    made.append(a.axis_sizes())
+    assert all(type(vector) is Arrow for vector in made)
+    assert type(copy.deepcopy(a)) is Arrow and repr(a).startswith("Arrow(")
+    with pytest.raises(TypeError, match="kind"):
+        a + m(1, 2)  # A1.1: a sum of two kinds of vector is no vector of either
+    with pytest.raises(TypeError, match="kind"):
+        m(1, 2) - a
+
+
 @pytest.mark.parametrize("name", ["normalize", "angle_between"])
 def test_a_vector_has_no_normalize_or_angle_yet(name):
-    # Each enters with the tier whose scenario needs it, as a deliberate, visible change.
-    # The dot product entered so, with work, at Tier 3; the cross product, with torque, at
-    # Tier 6.
+    # Each enters with the tier whose scenario needs it, as the dot product did at Tier 3
+    # and the cross product at Tier 6.
     with pytest.raises(AttributeError):
         getattr(m(1, 2), name)
     with pytest.raises(AttributeError):
@@ -191,6 +206,17 @@ def test_an_angle_must_be_a_plain_number_and_not_too_large():
         cos(Quantity(100.0))
 
 
+def test_an_oscillators_phase_of_10_rad_is_reduced_by_whole_turns_and_its_cosine_holds_its_exact_value():
+    # cos 10t at t = 1 s, the phase of a 1 kg block on a 100 N/m spring: cos 10 =
+    # -0.83907152907645245225886394782406483451993016513316854683595373104879...
+    phase = reduced(Quantity(10.0))  # two whole turns: 10 - 4 pi = -2.566370614359172...
+    assert abs(phase.value - (10.0 - 4 * math.pi)) < 1e-15 and phase.radius < 1e-15
+    found = cos(phase)
+    assert found.lower <= -0.8390715290764524 <= found.upper and found.radius < 1e-14
+    found = sin(reduced(Quantity(1000.0)))  # 159 turns; sin 1000 = 0.826879540532002...
+    assert found.lower <= 0.8268795405320025 <= found.upper and found.radius < 1e-12
+
+
 def test_20m_per_s_at_45_degrees_is_14_142m_per_s_along_and_up():
     launch = polar(decimal("20", METRE_PER_SECOND), degrees(decimal("45", DIMENSIONLESS)))
 
@@ -216,10 +242,8 @@ def test_a_kick_at_30_degrees_up_and_90_degrees_round_is_along_the_third_axis():
 
 
 def test_the_cross_product_of_two_flat_vectors_is_their_signed_area():
-    # Re-opened at Tier 6, whose torque, r x F, needs it: in a plane it is one number,
-    # a_x b_y - a_y b_x, positive when b lies counterclockwise of a, its dimension the
-    # product of theirs, the exact answer in its range. In space it is a vector, and
-    # waits for a tier that turns bodies in three axes.
+    # Re-opened at Tier 6 for the torque r x F. In a plane it is one number, positive when
+    # b lies counterclockwise of a, its range holding the exact answer.
     east, north = m(3, 0), m(0, 4)
     assert east.cross(north).value == 12.0 and east.cross(north).radius == 0.0
     assert north.cross(east).value == -12.0  # the other way round, the other sign
@@ -228,8 +252,6 @@ def test_the_cross_product_of_two_flat_vectors_is_their_signed_area():
     assert m(2, 0).cross(force).dimension == METRE * SECOND
     with pytest.raises(AxisCountError):
         m(1, 2).cross(m(1, 2, 3))
-    with pytest.raises(ValueError):
-        Vector3(1.0 * METRE, 2.0 * METRE, 3.0 * METRE).cross(m(1, 2, 3))
     with pytest.raises(TypeError):
         m(1, 2).cross(1.0 * METRE)
     rng = random.Random(6)
@@ -246,10 +268,34 @@ def test_the_cross_product_of_two_flat_vectors_is_their_signed_area():
         assert holds(product, exact) and Fraction(product.radius) >= widest
 
 
+def test_the_cross_product_in_space_is_the_vector_at_right_angles_to_both():
+    # Re-opened at Tier 11a for the Lorentz force q v x B: x cross y is z, the right-hand
+    # rule, and the product lies at right angles to both factors, its size their area.
+    x, y, z = m(1, 0, 0), m(0, 1, 0), m(0, 0, 1)
+
+    def area(*values):
+        return Vector(*(value * (METRE * METRE) for value in values))
+
+    assert agrees(x.cross(y), area(0, 0, 1)) and agrees(y.cross(z), area(1, 0, 0))
+    assert agrees(z.cross(x), area(0, 1, 0)) and agrees(y.cross(x), area(0, 0, -1))
+    a, b = m(2, 3, 4), m(-1, 5, 2)
+    product = a.cross(b)
+    assert agrees(product, area(-14, -8, 13)) and product.dimension == METRE * METRE
+    assert agrees(product.dot(a), 0.0 * METRE**3) and agrees(product.dot(b), 0.0 * METRE**3)
+    flat = m(2, 3).cross(m(-1, 5))  # the flat product is the z component of the one in space
+    assert flat.value == m(2, 3, 0).cross(m(-1, 5, 0))[2].value
+    rng = random.Random(11)
+    for _ in range(200):
+        u = [Fraction(rng.uniform(-1e3, 1e3)) for _ in range(3)]
+        w = [Fraction(rng.uniform(-1e3, 1e3)) for _ in range(3)]
+        found = m(*map(float, u)).cross(m(*map(float, w)))
+        exact = (u[1] * w[2] - u[2] * w[1], u[2] * w[0] - u[0] * w[2], u[0] * w[1] - u[1] * w[0])
+        assert all(holds(c, e) for c, e in zip(found, exact))
+
+
 def test_the_dot_product_of_two_vectors_sums_their_products_axis_by_axis():
-    # Re-opened at Tier 3, whose work, F . d, needs it: the dot product multiplies the
-    # dimensions, holds the exact answer in its range, and is the square of the length
-    # for a vector with itself.
+    # Re-opened at Tier 3 for the work F . d. Its range holds the exact answer, and a
+    # vector dotted with itself gives the square of its length.
     across, along = m(0, 3), m(4, 0)
     assert across.dot(along).value == 0.0 and across.dot(along).radius == 0.0
     assert agrees(m(1, 2, 2).dot(m(1, 2, 2)), 9.0 * METRE * METRE)
@@ -275,9 +321,8 @@ def test_the_dot_product_of_two_vectors_sums_their_products_axis_by_axis():
 
 
 def test_the_metric_of_space_is_a_choice_and_the_same_walk_has_three_lengths():
-    # Re-opened at Tier 6's environment: distance is a property of space, chosen per scene.
-    # The walk 3 m east and 4 m north is 5 m long by Pythagoras, 7 m by the taxicab and
-    # 4 m by the chessboard king; each length holds its exact value, every rounding counted.
+    # Re-opened for the user's environment: the metric is chosen per scene. The walk is
+    # 5 m by Pythagoras, 7 m by the taxicab and 4 m by the chessboard king.
     from engine.tier0_kinematics_scalar.quantity import IndeterminateError
     from engine.tier1_vectors import metric
 
@@ -294,3 +339,23 @@ def test_the_metric_of_space_is_a_choice_and_the_same_walk_has_three_lengths():
     with pytest.raises(TypeError):
         metric.EUCLIDEAN.length(3.0 * METRE)
     assert IndeterminateError
+
+
+def test_map_replaces_each_component_and_returns_the_same_kind_of_vector():
+    # Re-opened for Tier 5's stand-ins (re-opening 11): each component is replaced by a function
+    # of it, and the results must share one dimension, as the constructor requires.
+    g = m(0, 9.8)
+    doubled = g.map(lambda c: c * 2.0)
+    assert [c.value for c in doubled] == [0.0, 19.6] and doubled.dimension == METRE
+    stand_ins = {id(g[1]): Quantity(9.81, METRE, 0.01)}
+    swapped = g.map(lambda c: stand_ins.get(id(c), c))
+    assert swapped[0] is g[0] and swapped[1] is stand_ins[id(g[1])]
+
+    class Kind(Vector):
+        """A kind of vector a later tier defines (re-opening 5)."""
+
+    assert type(Kind(1.0 * METRE, 2.0 * METRE).map(lambda c: c)) is Kind
+    with pytest.raises(DimensionError):
+        m(1, 2).map(lambda c: c if c.value < 1.5 else Quantity(c.value, SECOND))
+    with pytest.raises(TypeError):
+        m(1, 2).map(lambda c: c.value)

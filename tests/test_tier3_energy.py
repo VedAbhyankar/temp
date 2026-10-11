@@ -1,18 +1,11 @@
-"""Tier 3 - work, energy and power, as diagnostics.
+"""Tier 3: work, energy and power, as diagnostics of the motion.
 
-A ball dropped from 20 m: at every step its kinetic energy and its potential
-energy in Earth's field add up to the m g h it started with, within the ranges
-the step declares; after one small step the kinetic energy it has gained is the
-m g times the height it fell. A 1 kg block pushed by 5 N for 2 s across a
-frictionless floor: the work done, force dot displacement, is the 50 J of
-kinetic energy it gains, and the power at the end, force dot velocity, is 50 W.
-Under forward Euler the energy's nominal value drifts upward, by exactly
-1/2 m g^2 t dt for a fall: 100 times more at dt = 0.1 s than at dt = 0.001 s,
-the integrator's doing, while its declared range always holds
-the energy the ball started with.
-
-Energy is never used to move anything: the functions read a particle and leave
-it as it was. A joule is a newton metre, a kg m^2/s^2; a watt a joule a second.
+A ball dropped from 20 m keeps the m g h it started with, kinetic plus potential, at
+every step, within the ranges the step declares. A 1 kg block pushed by 5 N for 2 s
+across a frictionless floor gains 50 J, the work F · d, and ends at 50 W, the power F · v.
+Forward Euler's energy drifts up by ½ m g² t dt, 100 times more at dt = 0.1 s than at
+0.001 s, and its range still holds the starting energy. The energy functions read a
+particle and leave it as it was. A joule is a newton metre, and a watt a joule per second.
 """
 
 from fractions import Fraction
@@ -76,8 +69,8 @@ def test_after_one_small_step_the_kinetic_energy_gained_is_m_g_times_the_height_
     top = ball.x
     dt = decimal("0.001", SECOND)
     fall(ball, dt, 1)
-    fallen = top[1] - ball.x[1]  # Euler moved it at the velocity it began with: none,
-    # and declares the ½ g dt² it fell in the range
+    # Euler moved it at its starting velocity, zero, and declares the ½ g dt² it fell
+    fallen = top[1] - ball.x[1]
     gained = energy.kinetic_energy(ball)
     assert agrees(gained, ball.mass * decimal("9.8", MS2) * fallen)
     exact = Fraction(1, 2) * 2 * (Fraction("9.8") * Fraction(dt.value)) ** 2
@@ -144,9 +137,8 @@ def test_energies_are_refused_for_the_wrong_kinds_of_quantity():
     with pytest.raises(DimensionError):
         energy.work(Vector2(decimal("1", MS2), 0.0 * MS2), ball.x)  # an acceleration is no force
     with pytest.raises(DimensionError):
-        energy.power(
-            Vector2(decimal("1", NEWTON), 0.0 * NEWTON), ball.x
-        )  # a position is no velocity
+        # a position is no velocity
+        energy.power(Vector2(decimal("1", NEWTON), 0.0 * NEWTON), ball.x)
     with pytest.raises(DimensionError):
         energy.gravitational_pe(ball, Vector2(decimal("1", NEWTON), 0.0 * NEWTON), GROUND)
 

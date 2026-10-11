@@ -1,0 +1,595 @@
+<title>Where Shapes Touch</title>
+<style>
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..700&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&family=STIX+Two+Text:ital,wght@0,400;0,600;1,400&display=swap");
+
+/* Layout: a reference column (prose held near 65 characters, code and instruments wider)
+   beside a sticky contents rail on wide screens; instruments are framed panels in the
+   column; blue always means a range the engine computed, pink the exact value. */
+:root {
+  --paper: #f1f4f6;
+  --sheet: #fbfcfd;
+  --ink: #132130;
+  --ink-2: #44566a;
+  --ink-3: #66788a;
+  --rule: #d4dde5;
+  --rule-strong: #b3c0cc;
+  --range: #1d5fc8;
+  --truth: #c2185b;
+  --pass: #17734a;
+  --refuse: #8a5a00;
+  --fail: #b3261e;
+  --code-bg: #edf2f5;
+  --t-k: #6b33a6;
+  --t-s: #18683f;
+  --t-d: #5a6b7c;
+  --t-c: #5f7183;
+  --t-n: #9c420c;
+  --t-f: #1a56b5;
+  --t-b: #0d6577;
+  --font-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --font-body: "STIX Two Text", "Cambria", "Georgia", "Times New Roman", serif;
+  --font-mono: "IBM Plex Mono", "SFMono-Regular", "Menlo", "Consolas", monospace;
+  --measure: 65ch;
+  --wide: 58rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0e151c;
+    --sheet: #141e27;
+    --ink: #dbe5ee;
+    --ink-2: #a9b8c6;
+    --ink-3: #8597a9;
+    --rule: #263544;
+    --rule-strong: #3a4b5d;
+    --range: #5b8fe8;
+    --truth: #e25d8e;
+    --pass: #5cc98c;
+    --refuse: #e0b04f;
+    --fail: #ff7a6e;
+    --code-bg: #101920;
+    --t-k: #c39af0;
+    --t-s: #8fd3a8;
+    --t-d: #8597a9;
+    --t-c: #8597a9;
+    --t-n: #f0a46c;
+    --t-f: #8db3f3;
+    --t-b: #6cc6d8;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0e151c;
+  --sheet: #141e27;
+  --ink: #dbe5ee;
+  --ink-2: #a9b8c6;
+  --ink-3: #8597a9;
+  --rule: #263544;
+  --rule-strong: #3a4b5d;
+  --range: #5b8fe8;
+  --truth: #e25d8e;
+  --pass: #5cc98c;
+  --refuse: #e0b04f;
+  --fail: #ff7a6e;
+  --code-bg: #101920;
+  --t-k: #c39af0;
+  --t-s: #8fd3a8;
+  --t-d: #8597a9;
+  --t-c: #8597a9;
+  --t-n: #f0a46c;
+  --t-f: #8db3f3;
+  --t-b: #6cc6d8;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-padding-top: 1.5rem; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  line-height: 1.6;
+  -webkit-text-size-adjust: 100%;
+}
+.page {
+  max-width: 78rem;
+  margin: 0 auto;
+  padding-inline: max(16px, 3vw);
+  padding-block: 2.5rem 5rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2.5rem;
+}
+main { min-width: 0; }
+@media (min-width: 1120px) {
+  .page { grid-template-columns: 13.5rem minmax(0, 1fr); column-gap: 3.5rem; }
+  .masthead { grid-column: 1 / -1; }
+  nav.contents {
+    position: sticky;
+    top: calc(env(safe-area-inset-top, 0px) + 1.5rem);
+    align-self: start;
+    max-height: calc(100vh - 3rem);
+    overflow: auto;
+  }
+}
+
+/* type */
+h1, h2 { font-family: var(--font-display); font-weight: 650; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(2.4rem, 6vw, 4.1rem); line-height: 1.02; margin: 0.4rem 0 1.2rem; font-variation-settings: "opsz" 96; }
+h2 { font-size: clamp(1.6rem, 3.2vw, 2.1rem); line-height: 1.15; margin: 0 0 1rem; display: flex; gap: 0.7rem; align-items: baseline; }
+h2 .sec { font-family: var(--font-mono); font-weight: 500; font-size: 0.55em; color: var(--range); letter-spacing: 0; }
+h3 { font-family: var(--font-body); font-weight: 600; font-size: 1.22rem; margin: 2.2rem 0 0.6rem; text-wrap: balance; }
+p, ul, ol, .formula, dl.terms { max-width: var(--measure); }
+p { margin: 0 0 1rem; }
+a { color: var(--range); text-underline-offset: 0.18em; }
+code, samp, kbd { font-family: var(--font-mono); font-size: 0.86em; }
+p code, li code, td code, dd code { background: var(--code-bg); padding: 0.05em 0.3em; border-radius: 3px; }
+p code, li code, dd code { overflow-wrap: anywhere; }
+var { font-style: italic; }
+sub, sup { line-height: 0; }
+.kicker {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-2);
+  margin: 0;
+  max-width: none;
+}
+.lede { font-size: 1.24rem; line-height: 1.55; color: var(--ink); max-width: 62ch; }
+.muted { color: var(--ink-2); }
+:focus-visible { outline: 2px solid var(--range); outline-offset: 2px; border-radius: 2px; }
+
+/* the masthead */
+.masthead { display: grid; gap: 1.5rem; }
+.hero-figure {
+  display: grid;
+  gap: 0.9rem;
+  max-width: var(--wide);
+  border-top: 2px solid var(--ink);
+  padding-top: 1.1rem;
+}
+.hero-figure .session { font-size: 0.95rem; }
+.promises { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; max-width: var(--wide); }
+.promise { border: 1px solid var(--rule-strong); background: var(--sheet); border-radius: 6px; padding: 1rem 1.15rem 1.1rem; min-width: 0; }
+.promise h2 { font-size: 1.25rem; margin: 0 0 0.5rem; display: block; }
+.promise p { margin: 0; font-size: 1rem; color: var(--ink-2); }
+.promise .aid { margin-right: 0.4rem; }
+
+/* contents */
+nav.contents { font-family: var(--font-mono); font-size: 0.8rem; min-width: 0; }
+nav.contents p { margin: 0 0 0.6rem; color: var(--ink-2); letter-spacing: 0.1em; text-transform: uppercase; font-size: 0.72rem; }
+nav.contents ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.15rem; }
+nav.contents a { display: grid; grid-template-columns: 2.4ch 1fr; gap: 0.6rem; color: var(--ink-2); text-decoration: none; padding: 0.2rem 0.3rem; border-radius: 3px; }
+nav.contents a:hover { color: var(--ink); background: var(--code-bg); }
+nav.contents a span { color: var(--range); }
+@media (max-width: 1119px) {
+  nav.contents { border: 1px solid var(--rule); border-radius: 6px; padding: 0.8rem 1rem; background: var(--sheet); }
+  nav.contents ol { grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+}
+
+/* sections */
+main > section { padding-block: 2.6rem 0.5rem; border-top: 1px solid var(--rule); margin-top: 1.4rem; }
+main > section:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+.formula {
+  font-family: var(--font-body);
+  font-size: 1.12rem;
+  background: var(--sheet);
+  border-left: 3px solid var(--range);
+  padding: 0.55rem 1rem;
+  margin: 0 0 1rem;
+  overflow-x: auto;
+}
+.formula + .formula { margin-top: -0.6rem; }
+dl.terms { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.35rem 1rem; margin: 0 0 1rem; }
+dl.terms dt { font-weight: 600; }
+dl.terms dd { margin: 0; }
+.aid {
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--range);
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  padding: 0.02rem 0.32rem;
+  white-space: nowrap;
+}
+a.aid { text-decoration: none; }
+
+/* code cut from the source */
+figure.code { margin: 1.1rem 0 1.4rem; max-width: var(--wide); border: 1px solid var(--rule); border-radius: 6px; background: var(--code-bg); min-width: 0; }
+figure.code figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.2rem 1rem;
+  padding: 0.45rem 0.85rem;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+}
+.code-name { font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
+.code-where { color: var(--ink-3); overflow-wrap: anywhere; }
+.code-scroll, .session-scroll { overflow-x: auto; }
+pre { margin: 0; font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.55; tab-size: 4; }
+figure.code pre { padding: 0.7rem 0.9rem 0.8rem 0.4rem; }
+.ln::before {
+  content: attr(data-n);
+  display: inline-block;
+  width: 4ch;
+  margin-right: 1.4ch;
+  text-align: right;
+  color: var(--ink-3);
+  opacity: 0.75;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.t-k { color: var(--t-k); }
+.t-s { color: var(--t-s); }
+.t-d { color: var(--t-d); font-style: italic; }
+.t-c { color: var(--t-c); font-style: italic; }
+.t-n { color: var(--t-n); }
+.t-f { color: var(--t-f); font-weight: 500; }
+.t-b { color: var(--t-b); }
+
+/* an interpreter transcript, run as the page was built */
+.session {
+  background: var(--sheet);
+  border: 1px solid var(--rule);
+  border-left: 3px solid var(--ink);
+  border-radius: 0 6px 6px 0;
+  margin: 1rem 0 1.3rem;
+  max-width: var(--wide);
+  min-width: 0;
+}
+.session pre { padding: 0.75rem 1rem; font-size: 0.82rem; }
+.session .in { color: var(--ink); }
+.session .out { color: var(--ink-2); display: inline-block; padding-left: 2ch; }
+.session .out.err { color: var(--refuse); }
+.session-label {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  padding: 0.4rem 1rem 0;
+}
+
+/* tables */
+.table-scroll { overflow-x: auto; max-width: var(--wide); margin: 1rem 0 1.4rem; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); }
+table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+th, td { text-align: left; vertical-align: top; padding: 0.5rem 0.8rem; border-bottom: 1px solid var(--rule); }
+thead th { font-family: var(--font-mono); font-size: 0.72rem; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-2); background: var(--code-bg); }
+tbody tr:last-child > * { border-bottom: 0; }
+td samp, td code { white-space: nowrap; }
+td.refused { color: var(--refuse); font-family: var(--font-mono); font-size: 0.85em; }
+table.assumptions { min-width: 52rem; }
+table.assumptions td p { margin: 0.2rem 0 0; color: var(--ink-2); font-size: 0.93rem; }
+table.assumptions tr.group th { background: var(--paper); font-family: var(--font-display); font-size: 1.02rem; font-weight: 600; }
+table.assumptions .count { font-family: var(--font-mono); font-size: 0.75rem; color: var(--ink-3); margin-left: 0.4rem; }
+ul.names { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.2rem; }
+ul.names code { font-size: 0.74rem; white-space: normal; overflow-wrap: anywhere; background: none; padding: 0; color: var(--ink-2); }
+tr:target { background: color-mix(in srgb, var(--range) 10%, transparent); }
+
+/* instruments */
+.instrument {
+  margin: 1.6rem 0 2rem;
+  max-width: var(--wide);
+  border: 1px solid var(--rule-strong);
+  border-radius: 8px;
+  background: var(--sheet);
+  min-width: 0;
+}
+.instrument > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 0.8rem;
+  padding: 0.7rem 1.1rem;
+  border-bottom: 1px solid var(--rule);
+}
+.instrument > header h3 { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 1.12rem; }
+.instrument > header .tag {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--range);
+}
+.instrument > header p { margin: 0; flex: 0 0 100%; max-width: none; font-size: 0.95rem; color: var(--ink-2); }
+.instrument .body { padding: 1rem 1.1rem 1.2rem; display: grid; gap: 1rem; min-width: 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 0.8rem 1rem; align-items: end; }
+.controls label { display: grid; gap: 0.3rem; font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-2); min-width: 0; }
+.controls label.grow { flex: 1 1 18rem; }
+input, select, button { font-family: var(--font-mono); font-size: 0.95rem; color: var(--ink); }
+input[type="text"], input[type="number"], select {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  padding: 0.45rem 0.6rem;
+  min-width: 0;
+  width: 100%;
+}
+input.short { width: 9.5rem; }
+button {
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  padding: 0.42rem 0.75rem;
+  cursor: pointer;
+}
+button:hover { border-color: var(--range); }
+button.primary { background: var(--range); border-color: var(--range); color: var(--sheet); font-weight: 500; }
+input[type="range"] { width: 100%; accent-color: var(--range); }
+.chips { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.chip { font-size: 0.78rem; padding: 0.22rem 0.55rem; border-radius: 999px; }
+.readout { font-family: var(--font-mono); font-size: 0.86rem; font-variant-numeric: tabular-nums; min-width: 0; }
+.readout dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0.3rem 1rem; margin: 0; }
+.readout dt { color: var(--ink-2); }
+.readout dd { margin: 0; overflow-wrap: anywhere; }
+.big-result { font-family: var(--font-mono); font-size: 1.15rem; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.verdict { font-family: var(--font-mono); font-weight: 500; }
+.verdict.ok { color: var(--pass); }
+.verdict.no { color: var(--fail); }
+.verdict.refused { color: var(--refuse); }
+.refusal { font-family: var(--font-mono); font-size: 0.9rem; color: var(--refuse); overflow-wrap: anywhere; }
+.refusal b { font-weight: 600; }
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 21rem), 1fr)); gap: 1rem; }
+.grid-2 > * { min-width: 0; }
+.pane { border: 1px solid var(--rule); border-radius: 6px; padding: 0.8rem 0.9rem; background: var(--paper); min-width: 0; }
+.pane h4 { margin: 0 0 0.6rem; font-family: var(--font-mono); font-size: 0.78rem; font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
+.stack { display: grid; gap: 1rem; min-width: 0; }
+.stack > * { min-width: 0; }
+.inst-table { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; }
+.inst-table table { font-family: var(--font-mono); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
+.inst-table th, .inst-table td { padding: 0.35rem 0.6rem; white-space: nowrap; }
+.inst-table thead th { text-transform: none; letter-spacing: 0; font-size: 0.74rem; }
+.note { font-size: 0.92rem; color: var(--ink-2); margin: 0; }
+
+/* the range strip and the charts */
+.strip svg, .chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart { min-width: 0; position: relative; }
+.axis { stroke: var(--ink-3); stroke-width: 1; }
+.grid { stroke: var(--rule); stroke-width: 1; }
+.band { fill: color-mix(in srgb, var(--range) 16%, transparent); stroke: var(--range); stroke-width: 1.5; }
+.window-band { fill: color-mix(in srgb, var(--range) 13%, transparent); }
+.value-tick { stroke: var(--ink); stroke-width: 2; }
+.truth-tick { stroke: var(--truth); stroke-width: 2.5; stroke-linecap: round; }
+.truth-dot { fill: var(--truth); stroke: var(--sheet); stroke-width: 2; }
+.truth-line { fill: none; stroke: var(--truth); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.range-line { fill: none; stroke: var(--range); stroke-width: 2; stroke-linejoin: round; }
+.range-dot { fill: var(--range); stroke: var(--sheet); stroke-width: 2; }
+.error-bar { stroke: var(--range); stroke-width: 2; stroke-linecap: round; }
+.ground { stroke: var(--ink-2); stroke-width: 1.5; }
+.crosshair { stroke: var(--ink-3); stroke-width: 1; }
+svg text { fill: var(--ink-2); font-family: var(--font-mono); font-size: 11px; }
+svg text.label-strong { fill: var(--ink); font-weight: 500; }
+.legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1.1rem; font-family: var(--font-mono); font-size: 0.76rem; color: var(--ink-2); }
+.legend span { display: inline-flex; align-items: center; gap: 0.4rem; }
+.key { display: inline-block; width: 1.2rem; height: 0; border-top: 2.5px solid; }
+.key.range { border-color: var(--range); }
+.key.truth { border-color: var(--truth); }
+.key.wash { height: 0.7rem; border: 0; background: color-mix(in srgb, var(--range) 22%, transparent); }
+.tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: var(--sheet);
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  padding: 0.35rem 0.55rem;
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  color: var(--ink-2);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.tooltip b { color: var(--ink); font-weight: 500; }
+.charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: 1rem; }
+.charts > figure { margin: 0; min-width: 0; }
+.charts figcaption { font-family: var(--font-mono); font-size: 0.74rem; color: var(--ink-2); margin-bottom: 0.3rem; }
+
+footer.colophon { border-top: 2px solid var(--ink); margin-top: 3rem; padding-top: 1.2rem; }
+footer.colophon li { margin-bottom: 0.4rem; }
+
+@media (max-width: 560px) {
+  body { font-size: 1.06rem; }
+  .readout dl, dl.terms { grid-template-columns: minmax(0, 1fr); }
+  .readout dd { margin-bottom: 0.35rem; }
+  input.short { width: 100%; }
+  .controls label { flex: 1 1 8rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { scroll-behavior: auto !important; transition: none !important; animation: none !important; }
+}
+
+</style>
+
+<div class="page">
+<header class="masthead">
+  <p class="kicker">Physics engine · Tier 7 · the separating axis test, the contact manifold and the impulse at a contact point</p>
+  <h1>Where Shapes Touch</h1>
+  <p class="lede">A 2 kg box tilted 30° falls onto a floor and lands on its lowest corner, 0.123 m left of its centre. The floor pushes up there with an impulse of 3.898 N s, which stops most of its fall and spins it clockwise at 14.4 rad/s. Tier 7 finds the corner, the line the push acts along, and the impulse that sends the box off as the coefficient of restitution asks. This page shows each part, one idea at a time.</p>
+  <p class="muted" style="max-width: 62ch">The code is cut from the engine's files as the page is built, with its line numbers. Every <code>&gt;&gt;&gt;</code> line was run by the engine at that moment, and what follows it is what the engine printed. <a href="index.html">Every guide</a> · <a href="correctness.html">Dimensions and error ranges</a>.</p>
+</header>
+
+<nav class="contents" aria-label="Contents">
+  <p>Contents</p>
+  <ol>
+    <li><a href="#outline"><span>1</span>An outline, turned to the body's angle</a></li>
+    <li><a href="#axes"><span>2</span>The separating axis test</a></li>
+    <li><a href="#manifold"><span>3</span>The contact manifold: a normal and its points</a></li>
+    <li><a href="#impulse"><span>4</span>The impulse at a point</a></li>
+    <li><a href="#energy"><span>5</span>Why e lies within 0 and 1</a></li>
+    <li><a href="#bounce"><span>6</span>The bounce in the Earth's potential</a></li>
+    <li><a href="#sources"><span>7</span>Assumptions and sources</a></li>
+  </ol>
+</nav>
+
+<main>
+<section id="outline">
+  <h2><span class="sec">§1</span>An outline, turned to the body's angle</h2>
+  <p>Tier 6 gave a body a shape for its moment of inertia. Tier 7 needs where the shape lies. A box's outline is its four corners, counterclockwise, and the outward normal of each face, each turned by the body's angle θ: with <var>u</var> = (cos θ, sin θ) along the box's own x axis and <var>u</var>⊥ = (−sin θ, cos θ) along its y axis, a corner of a box <var>w</var> by <var>h</var> lies at <var>x</var> ± ½<var>w</var> <var>u</var> ± ½<var>h</var> <var>u</var>⊥ <a class="aid" href="correctness.html#assumption-A7.1">A7.1</a>:</p>
+  <figure class="code"><figcaption><span class="code-name">outline</span><span class="code-where">engine/tier7_collision/outline.py · lines 56–73</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier7_collision/outline.py" data-first="56" data-last="73"><span class="ln" data-n="56"><span class="t-k">def</span> <span class="t-f">outline</span>(shape, x, theta):</span>
+<span class="ln" data-n="57">    <span class="t-d">"""A Round for a disc, a Polygon for a box, centred at x and turned by theta (A7.1).</span></span>
+<span class="ln" data-n="58"></span>
+<span class="ln" data-n="59"><span class="t-d">    A rod or a dumbbell is refused.</span></span>
+<span class="ln" data-n="60"><span class="t-d">    """</span></span>
+<span class="ln" data-n="61">    <span class="t-k">if</span> <span class="t-b">isinstance</span>(shape, Disc):</span>
+<span class="ln" data-n="62">        <span class="t-k">return</span> Round(x, shape.radius)</span>
+<span class="ln" data-n="63">    <span class="t-k">if</span> <span class="t-k">not</span> has_outline(shape):  <span class="t-c"># A7.1</span></span>
+<span class="ln" data-n="64">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(</span>
+<span class="ln" data-n="65">            <span class="t-s">f"{shape!r} has no inside for another shape to enter: contact needs a disc or a box "</span></span>
+<span class="ln" data-n="66">            <span class="t-s">"with a height (A7.1)"</span></span>
+<span class="ln" data-n="67">        )</span>
+<span class="ln" data-n="68">    angle = reduced(theta)  <span class="t-c"># the angle less its whole turns, so the series in it stay short</span></span>
+<span class="ln" data-n="69">    along = Vector2(angles.cos(angle), angles.sin(angle))  <span class="t-c"># the body's own x, a unit vector</span></span>
+<span class="ln" data-n="70">    up = perpendicular(along)  <span class="t-c"># its own y</span></span>
+<span class="ln" data-n="71">    right, top = shape.width * <span class="t-n">0.5</span> * along, shape.height * <span class="t-n">0.5</span> * up</span>
+<span class="ln" data-n="72">    corners = [x + right - top, x + right + top, x - right + top, x - right - top]</span>
+<span class="ln" data-n="73">    <span class="t-k">return</span> Polygon(x, corners, [along, up, -along, -up])</span></code></pre></div></figure>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier0_kinematics_scalar.quantity import *</span>
+<span class="in">&gt;&gt;&gt; from engine.tier1_vectors import angles</span>
+<span class="in">&gt;&gt;&gt; from engine.tier1_vectors.vector import Vector2</span>
+<span class="in">&gt;&gt;&gt; from engine.tier2_dynamics.units import KILOGRAM</span>
+<span class="in">&gt;&gt;&gt; from engine.tier6_rotation import shapes</span>
+<span class="in">&gt;&gt;&gt; from engine.tier6_rotation.body import RigidBody</span>
+<span class="in">&gt;&gt;&gt; from engine.tier7_collision import narrow, outline, solver</span>
+<span class="in">&gt;&gt;&gt; from engine.tier7_collision.impulse import impulse, inverse_effective_mass</span>
+<span class="in">&gt;&gt;&gt; from engine.tier7_collision.static import StaticBody</span>
+<span class="in">&gt;&gt;&gt; MS = METRE_PER_SECOND</span>
+<span class="in">&gt;&gt;&gt; def at(x, y): return Vector2(decimal(x, METRE), decimal(y, METRE))</span>
+<span class="in">&gt;&gt;&gt; box_shape = shapes.Box(decimal("0.4", METRE), decimal("0.2", METRE))</span>
+<span class="in">&gt;&gt;&gt; tilt = angles.degrees(decimal("30", DIMENSIONLESS))</span>
+<span class="in">&gt;&gt;&gt; drawn = outline.outline(box_shape, at("0", "0"), tilt)</span>
+<span class="in">&gt;&gt;&gt; min(drawn.corners, key=lambda corner: corner[1].value)</span>
+<span class="out">Vector(Quantity(-0.12320508075688774, m, radius=1.0440415401026427e-16), Quantity(-0.18660254037844387, m, radius=1.0203539605753583e-16))</span></code></pre></div></div>
+  <p class="note">The lowest corner lies at (−0.123205, −0.186603) m from the centre: −0.2 cos 30° + 0.1 sin 30° along and −0.2 sin 30° − 0.1 cos 30° up. Its range holds the true corner for every angle the body's range allows.</p>
+</section>
+
+<section id="axes">
+  <h2><span class="sec">§2</span>The separating axis test</h2>
+  <p>Two convex shapes that do not overlap have a line between them: the line at right angles to the segment joining their nearest points, through its middle. For two convex polygons such a line can always be taken along one of their faces, so it is enough to try each face's outward normal <var>n</var> as an axis. Through a corner <var>v</var> of that face, the other polygon's corners <var>w</var> lie at signed distances <var>n</var> · (<var>w</var> − <var>v</var>); the least is the separation along that axis <a class="aid" href="correctness.html#assumption-A7.3">A7.3</a>:</p>
+  <p class="formula"><var>s</var>(<var>n</var>) = min<sub><var>w</var></sub> <var>n</var> · (<var>w</var> − <var>v</var>),&emsp;&emsp;apart if some <var>s</var>(<var>n</var>) &gt; 0</p>
+  <div class="chart" style="max-width: 44rem"><svg class="guide-figure" viewBox="0 0 700 300" role="img" aria-label="A box above a floor and its shadow on the floor&#x27;s normal" style="font-family:var(--font-mono)"><rect x="11.6" y="250.0" width="436.8" height="40" class="band"/><text x="17.6" y="276.0" text-anchor="start" font-size="11">Floor: top at y = 0</text><polygon points="346.1,120.0 294.1,29.9 113.9,133.9 165.9,224.0" style="fill:none;stroke:var(--range);stroke-width:2"/><line x1="490.0" y1="281.2" x2="490.0" y2="16.0" style="stroke:var(--ink-3);stroke-width:1.2"/><text x="496.0" y="20.0" text-anchor="start" font-size="11" class="label-strong">axis n = (0, 1)</text><text x="500.0" y="94.0" text-anchor="start" font-size="11">the box&#x27;s shadow</text><text x="500.0" y="270.8" text-anchor="start" font-size="11">the floor&#x27;s</text><line x1="490.0" y1="224.0" x2="490.0" y2="29.9" style="stroke:var(--range);stroke-width:5"/><line x1="490.0" y1="250.0" x2="490.0" y2="281.2" style="stroke:var(--ink-2);stroke-width:5"/><text x="500.0" y="241.0" text-anchor="start" font-size="11">gap 50.0 mm: apart</text><line x1="165.9" y1="224.0" x2="490.0" y2="224.0" style="stroke:var(--ink-3);stroke-width:0.8;stroke-dasharray:3 3"/><line x1="11.6" y1="250.0" x2="490.0" y2="250.0" style="stroke:var(--ink-3);stroke-width:0.8;stroke-dasharray:3 3"/><text x="157.9" y="220.0" text-anchor="end" font-size="11">lowest corner</text><line x1="11.6" y1="237.0" x2="448.4" y2="237.0" style="stroke:var(--truth);stroke-width:1.4;stroke-dasharray:6 4"/><text x="11.6" y="231.0" text-anchor="start" font-size="11" class="label-strong" style="fill:var(--truth)">a separating line</text></svg></div>
+  <p class="note">The same box 5 cm above the floor. On the floor's normal (0, 1) its shadow, from its lowest corner to its highest, and the floor's, up to y = 0, leave a gap of 50 mm: a line runs between the two shapes, and they are apart. One axis with a gap is enough; the test tries every face's normal until it finds one, and when none has a gap, the shapes touch.</p>
+  <figure class="code"><figcaption><span class="code-name">separations</span><span class="code-where">engine/tier7_collision/narrow.py · lines 213–222</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier7_collision/narrow.py" data-first="213" data-last="222"><span class="ln" data-n="213"><span class="t-k">def</span> <span class="t-f">separations</span>(p, q):</span>
+<span class="ln" data-n="214">    <span class="t-d">"""For each face of the polygon p, the gap to the polygon q, as a list of s_i.</span></span>
+<span class="ln" data-n="215"></span>
+<span class="ln" data-n="216"><span class="t-d">        s_i = min over q's corners w of n_i . (w - v_i)</span></span>
+<span class="ln" data-n="217"></span>
+<span class="ln" data-n="218"><span class="t-d">    s_i is the signed distance from face i's line of q's deepest corner, the one farthest</span></span>
+<span class="ln" data-n="219"><span class="t-d">    behind it; positive where all of q lies outside the line, which then separates the</span></span>
+<span class="ln" data-n="220"><span class="t-d">    polygons (A7.3).</span></span>
+<span class="ln" data-n="221"><span class="t-d">    """</span></span>
+<span class="ln" data-n="222">    <span class="t-k">return</span> [least(n.dot(w - v) <span class="t-k">for</span> w <span class="t-k">in</span> q.corners) <span class="t-k">for</span> v, n <span class="t-k">in</span> <span class="t-b">zip</span>(p.corners, p.normals)]</span></code></pre></div></figure>
+  <p>The box of the lede, its corner 0.149 mm into a floor 4 m wide whose top lies at y = 0, the moment the run finds it:</p>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; floor = StaticBody(at("0", "-0.5"), shapes.Box(decimal("4", METRE), decimal("1", METRE)))</span>
+<span class="in">&gt;&gt;&gt; height = repr(0.186603 - 0.000149)</span>
+<span class="in">&gt;&gt;&gt; box = RigidBody(at("0", height), Vector2(0.0 * MS, decimal("-2.48255", MS)), decimal("2", KILOGRAM), box_shape, orientation=tilt)</span>
+<span class="in">&gt;&gt;&gt; narrow.separations(outline.of(floor), outline.of(box))</span>
+<span class="out">[Quantity(-2.2232050807568875, m, radius=4.440892098500631e-16), Quantity(-0.00014854037844387602, m, radius=1.020505294851982e-16), Quantity(-2.2232050807568875, m, radius=4.440892098500631e-16), Quantity(-1.3730565403784438, m, radius=2.2204460492503155e-16)]</span></code></pre></div></div>
+  <p class="note">Each of the floor's four faces gives one separation, in the order of their normals (1, 0), (0, 1), (−1, 0), (0, −1). The top face, the second, gives −0.000149 m, the largest; the sides and the bottom overlap by metres. No axis shows a gap, and the box's own faces, tried the other way, overlap more: the shapes touch, and the floor's top is the reference face.</p>
+</section>
+
+<section id="manifold">
+  <h2><span class="sec">§3</span>The contact manifold: a normal and its points</h2>
+  <p>The reference face's normal is the line the contact pushes along, from the first body toward the second. The other body's face most nearly opposite it, the incident face, is clipped to the strip between the reference face's side lines, and each of its corners that lies beneath the reference face is a contact point, placed halfway between the two surfaces <a class="aid" href="correctness.html#assumption-A7.4">A7.4</a>:</p>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; manifold = narrow.contact(outline.of(floor), outline.of(box))</span>
+<span class="in">&gt;&gt;&gt; manifold.normal, manifold.points</span>
+<span class="out">(Vector(Quantity(-0.0, 1, radius=0.0), Quantity(1.0, 1, radius=0.0)), [ContactPoint((-0.123205, -7.42702e-05) ± 1.5e-16 m, depth=0.00014854 ± 1e-16 m)])</span>
+<span class="in">&gt;&gt;&gt; level = RigidBody(at("0", "0.0999"), Vector2(0.0 * MS, 0.0 * MS), decimal("2", KILOGRAM), box_shape)</span>
+<span class="in">&gt;&gt;&gt; narrow.contact(outline.of(floor), outline.of(level)).points</span>
+<span class="out">[ContactPoint((-0.2, -5e-05) ± 2.1e-17 m, depth=0.0001 ± 1.4e-17 m), ContactPoint((0.2, -5e-05) ± 2.1e-17 m, depth=0.0001 ± 1.4e-17 m)]</span></code></pre></div></div>
+  <p class="note">The tilted box touches at one point, its corner; the same box lying level and 0.1 mm into the floor touches at two, its bottom corners. Where along the normal a point is placed does not change its turning effect: <var>r</var> × <var>n</var> is the same for every <var>r</var> on a line along <var>n</var>.</p>
+</section>
+
+<section id="impulse">
+  <h2><span class="sec">§4</span>The impulse at a point</h2>
+  <p>Each body's material at the point moves at <var>v</var> + ω <var>r</var>⊥, <var>r</var> the point's offset from its centre. The closing speed is the part of their difference along <var>n</var>, <var>u</var> = <var>n</var> · <var>v</var><sub>b</sub> + (<var>r</var><sub>b</sub> × <var>n</var>) ω<sub>b</sub> − <var>n</var> · <var>v</var><sub>a</sub> − (<var>r</var><sub>a</sub> × <var>n</var>) ω<sub>a</sub>. An impulse <var>j</var> <var>n</var> on b and −<var>j</var> <var>n</var> on a moves each centre by ±<var>j</var> <var>n</var> / <var>m</var> and turns each body by ±<var>j</var> (<var>r</var> × <var>n</var>) / <var>I</var>, and so changes <var>u</var> by <var>j</var> <var>K</var>. Restitution asks <var>u</var>′ = −<var>e</var> <var>u</var> <a class="aid" href="correctness.html#assumption-A7.5">A7.5</a> <a class="aid" href="correctness.html#assumption-A7.6">A7.6</a>:</p>
+  <p class="formula"><var>K</var> = 1/<var>m</var><sub>a</sub> + 1/<var>m</var><sub>b</sub> + (<var>r</var><sub>a</sub> × <var>n</var>)² / <var>I</var><sub>a</sub> + (<var>r</var><sub>b</sub> × <var>n</var>)² / <var>I</var><sub>b</sub>,&emsp;&emsp;<var>j</var> = −(1 + <var>e</var>) <var>u</var> / <var>K</var></p>
+  <figure class="code"><figcaption><span class="code-name">inverse_effective_mass</span><span class="code-where">engine/tier7_collision/impulse.py · lines 130–145</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier7_collision/impulse.py" data-first="130" data-last="145"><span class="ln" data-n="130"><span class="t-k">def</span> <span class="t-f">inverse_effective_mass</span>(a, b, rn_a, rn_b, reaction=<span class="t-n">1.0</span>):</span>
+<span class="ln" data-n="131">    <span class="t-d">"""K, how much the closing speed changes per unit of impulse.</span></span>
+<span class="ln" data-n="132"></span>
+<span class="ln" data-n="133"><span class="t-d">        K = 1/m_a + 1/m_b + (r_a x n)^2 / I_a + (r_b x n)^2 / I_b</span></span>
+<span class="ln" data-n="134"></span>
+<span class="ln" data-n="135"><span class="t-d">    (A7.5). reaction: λ, a plain number, the impulse body a takes as a multiple of the one</span></span>
+<span class="ln" data-n="136"><span class="t-d">    body b takes; 1 in our universe (A4.3). Where a scene's universe bends it, a's share is λ</span></span>
+<span class="ln" data-n="137"><span class="t-d">    times as large: K = 1/m_b + (r_b x n)^2 / I_b + λ (1/m_a + (r_a x n)^2 / I_a).</span></span>
+<span class="ln" data-n="138"><span class="t-d">    """</span></span>
+<span class="ln" data-n="139">    <span class="t-k">if</span> reaction != <span class="t-n">1.0</span>:  <span class="t-c"># A4.3 bent: body a takes λ times the impulse b takes</span></span>
+<span class="ln" data-n="140">        second = inverse_mass(b) + inverse_inertia(b) * square(rn_b)</span>
+<span class="ln" data-n="141">        <span class="t-k">return</span> second + reaction * (inverse_mass(a) + inverse_inertia(a) * square(rn_a))</span>
+<span class="ln" data-n="142">    <span class="t-k">return</span> (</span>
+<span class="ln" data-n="143">        inverse_mass(a) + inverse_mass(b)</span>
+<span class="ln" data-n="144">        + inverse_inertia(a) * square(rn_a) + inverse_inertia(b) * square(rn_b)</span>
+<span class="ln" data-n="145">    )  <span class="t-c"># fmt: skip</span></span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">impulse</span><span class="code-where">engine/tier7_collision/impulse.py · lines 64–72</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier7_collision/impulse.py" data-first="64" data-last="72"><span class="ln" data-n="64"><span class="t-k">def</span> <span class="t-f">impulse</span>(closing, k, e, within=OURS):</span>
+<span class="ln" data-n="65">    <span class="t-d">"""The impulse at one point, nothing where the point separates.</span></span>
+<span class="ln" data-n="66"></span>
+<span class="ln" data-n="67"><span class="t-d">        j = (1 + e) max(-u, 0) / K</span></span>
+<span class="ln" data-n="68"></span>
+<span class="ln" data-n="69"><span class="t-d">    within: the range e may take (A7.5, A7.6)</span></span>
+<span class="ln" data-n="70"><span class="t-d">    """</span></span>
+<span class="ln" data-n="71">    checked_restitution(e, within)</span>
+<span class="ln" data-n="72">    <span class="t-k">return</span> (<span class="t-n">1.0</span> + e) * push(closing) / k</span></code></pre></div></figure>
+  <div class="chart" style="max-width: 40rem"><svg class="guide-figure" viewBox="0 0 560 300" role="img" aria-label="The push at a box&#x27;s corner and its lever arm about the centre" style="font-family:var(--font-mono)"><rect x="69.6" y="262.0" width="380.8" height="24" class="band"/><polygon points="385.0,150.0 329.0,53.0 135.0,165.0 191.0,262.0" style="fill:none;stroke:var(--range);stroke-width:2"/><circle cx="260.0" cy="157.5" r="3" style="fill:var(--ink)"/><text x="268.0" y="173.5" text-anchor="start" font-size="11">centre</text><line x1="260.0" y1="157.5" x2="193.6" y2="258.0" style="stroke:var(--ink-2);stroke-width:1.6"/><polygon points="191.0,262.0 192.1,253.1 198.8,257.5" style="fill:var(--ink-2)"/><text x="235.5" y="221.8" text-anchor="start" font-size="11">r = (-0.1232, -0.1866) m</text><line x1="191.0" y1="262.0" x2="191.0" y2="188.0" style="stroke:var(--truth);stroke-width:2.4"/><polygon points="191.0,182.0 196.0,192.0 186.0,192.0" style="fill:var(--truth)"/><text x="181.0" y="212.0" text-anchor="end" font-size="11" class="label-strong" style="fill:var(--truth)">j n, n = (0, 1)</text><line x1="191.0" y1="262.0" x2="191.0" y2="60.4" style="stroke:var(--truth);stroke-width:1.0;stroke-dasharray:5 4"/><line x1="260.0" y1="157.5" x2="191.0" y2="157.5" style="stroke:var(--refuse);stroke-width:2.2"/><text x="225.5" y="147.5" text-anchor="middle" font-size="11" class="label-strong" style="fill:var(--refuse)">lever arm r × n = -0.1232 m</text></svg></div>
+  <p class="note">The push acts up through the corner. Its line passes 0.1232 m to the left of the centre: that distance, <var>r</var> × <var>n</var>, is the lever arm, and the push turns the box clockwise by <var>j</var> (<var>r</var> × <var>n</var>) / <var>I</var>. A push whose line passed through the centre would turn nothing.</p>
+  <p>The floor is static, 1/<var>m</var> = 1/<var>I</var> = 0, and drops out of <var>K</var> <a class="aid" href="correctness.html#assumption-A7.8">A7.8</a>. The box's corner lies at <var>r</var> = (−0.123205, −0.186603) m and <var>n</var> = (0, 1), so <var>r</var> × <var>n</var> = −0.123205 m:</p>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; lever = decimal("-0.123205", METRE)</span>
+<span class="in">&gt;&gt;&gt; k = inverse_effective_mass(floor, box, 0.0 * METRE, lever)</span>
+<span class="in">&gt;&gt;&gt; k</span>
+<span class="out">Quantity(0.9553841607499998, 1/kg, radius=3.498205796481651e-16)</span>
+<span class="in">&gt;&gt;&gt; j = impulse(decimal("-2.48255", MS), k, decimal("0.5", DIMENSIONLESS))</span>
+<span class="in">&gt;&gt;&gt; j</span>
+<span class="out">Quantity(3.897725284744837, kg m/s, radius=1.997844848959276e-15)</span>
+<span class="in">&gt;&gt;&gt; j * lever / box.inertia</span>
+<span class="out">Quantity(-14.406577311209626, 1/s, radius=1.2790309541708221e-14)</span></code></pre></div></div>
+  <p class="note"><var>K</var> = 1/2 + 0.123205² / 0.0333 = 0.95538 per kg, the impulse 3.89773 N s, and the spin it gives, <var>j</var> (<var>r</var> × <var>n</var>) / <var>I</var>, −14.4066 rad/s: clockwise, since the push acts left of the centre. The run of <a href="../../simulation/presets/explainers/BOX_LANDS_ON_A_CORNER.md">A box lands on its corner</a> reads the same, 3.89773 N s and −14.4066 ± 0.011 rad/s, its range the contact's lag.</p>
+</section>
+
+<section id="energy">
+  <h2><span class="sec">§5</span>Why e lies within 0 and 1</h2>
+  <p>The work an impulse does at a point is <var>j</var> times the mean of the closing speeds before and after, so a contact changes the kinetic energy by</p>
+  <p class="formula">Δ<var>K</var><sub>kin</sub> = <var>j</var> (<var>u</var> + <var>u</var>′) / 2 = −(1 + <var>e</var>) <var>u</var> / <var>K</var> × (1 − <var>e</var>) <var>u</var> / 2 = −(1 − <var>e</var>²) <var>u</var>² / (2<var>K</var>)</p>
+  <p>At <var>e</var> = 1 the energy is kept exactly; below 1 it falls; above 1 a contact would make energy from nothing, and the engine refuses such an <var>e</var> <a class="aid" href="correctness.html#assumption-A7.6">A7.6</a>. The engine solves the box's contact, and the energy lost is the formula's:</p>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; still = (Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED), 0.0 / SECOND / SECOND)</span>
+<span class="in">&gt;&gt;&gt; found = solver.resolve([floor, box], [(0, 1, manifold, decimal("0.5", DIMENSIONLESS))], decimal("0.0002", SECOND), [still, still], [True])</span>
+<span class="in">&gt;&gt;&gt; [island] = found.islands</span>
+<span class="in">&gt;&gt;&gt; island["before"]["kinetic energy"] - island["after"]["kinetic energy"]</span>
+<span class="out">Quantity(2.4190729648339793, kg m^2/s^2, radius=2.2500209028183847e-12)</span>
+<span class="in">&gt;&gt;&gt; 0.75 * 2.48255 ** 2 / (2 * k.value)</span>
+<span class="out">2.4190744764108234</span></code></pre></div></div>
+  <p class="note">2.419 J of the 6.163 J the box brought is lost: (1 − 0.25) × 2.48255² / (2 × 0.95538). Its momentum changes too, from the floor's push: the floor stands outside the system.</p>
+</section>
+
+<section id="bounce">
+  <h2><span class="sec">§6</span>The bounce in the Earth's potential</h2>
+  <p>A ball dropped from <var>h</var> meets a floor at <var>u</var> and leaves at <var>e</var> <var>u</var>. In a uniform field, ½ <var>u</var>² = <var>g</var> <var>h</var> and ½ (<var>e</var> <var>u</var>)² = <var>g</var> <var>h</var>′, so <var>h</var>′ = <var>e</var>² <var>h</var>. The Earth's pull is <var>G</var> <var>M</var> / <var>r</var>², from the potential −<var>G</var> <var>M</var> / <var>r</var>. Falling from <var>R</var> + <var>h</var> to <var>R</var> gives <var>u</var>² = 2 <var>G</var> <var>M</var> <var>h</var> / (<var>R</var> (<var>R</var> + <var>h</var>)), and rising at <var>e</var> <var>u</var> to <var>h</var>′ needs the same with <var>h</var>′, so</p>
+  <p class="formula"><var>h</var>′ / (<var>R</var> + <var>h</var>′) = <var>e</var>² <var>h</var> / (<var>R</var> + <var>h</var>),&emsp;&emsp;<var>h</var>′ = <var>e</var>² <var>h</var> / (1 + (1 − <var>e</var>²) <var>h</var> / <var>R</var>)</p>
+  <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier5_gravitation.units import EARTH_RADIUS</span>
+<span class="in">&gt;&gt;&gt; big_r = EARTH_RADIUS.value + 0.1</span>
+<span class="in">&gt;&gt;&gt; rise = 0.25 / (1 + 0.75 * 1.0 / big_r)</span>
+<span class="in">&gt;&gt;&gt; rise, 0.25 - rise</span>
+<span class="out">(0.24999997056981385, 2.943018614920412e-08)</span></code></pre></div></div>
+  <p class="note">From 1 m at <var>e</var> = 0.5 the ball rises to 0.25 m less 0.03 µm. The run of <a href="../../simulation/presets/explainers/BALL_BOUNCES_LOWER.md">Each bounce a quarter as high</a> reads its lowest point at the top 0.2503 ± 0.0027 m: the range holds both, and the two formulas agree within it a hundred thousand times over. At <var>e</var> = 1 the factor is 1 exactly, and the ball comes back to its height in the 1/<var>r</var> potential too.</p>
+</section>
+
+<section id="sources">
+  <h2><span class="sec">§7</span>Assumptions and sources</h2>
+  <p><a class="aid" href="correctness.html#assumption-A7.1">A7.1</a> A disc's outline is its centre and its radius; a box with a height is a convex polygon, its four corners counterclockwise and the outward unit normal of each face, turned by the body's angle, each corner's range holding the true corner. A rod and a dumbbell have no inside for another shape to enter: they have no outline and take no part in contacts.</p>
+  <p><a class="aid" href="correctness.html#assumption-A7.3">A7.3</a> Two convex outlines are apart exactly when a line separates them: for two polygons a line along one of their faces' normals, for two discs the line of centres, for a disc and a polygon a face's normal or the line from a corner to the centre. Whether they touch is decided on the values the step reached, as an event is noticed; where the ranges leave it undecided, the manifold says so in words.</p>
+  <p><a class="aid" href="correctness.html#assumption-A7.4">A7.4</a> Two outlines that touch give a unit normal from the first body toward the second, along the reference face's normal (the face of least penetration), the line of centres or the line from a corner to a disc's centre; and one or two points, the incident face's corners clipped to the strip between the reference face's side lines, those beneath the face kept, each with its depth and placed halfway between the two surfaces, and the features that made it: the reference face, the incident face and the corner kept or the side that cut it, the same for the same point a step later. Faces that tie within the ranges, unless they lie flat against each other, are flagged.</p>
+  <p><a class="aid" href="correctness.html#assumption-A7.5">A7.5</a> At a contact point p, with r = p - x each body's offset, the closing speed is u = n . v_b + (r_b x n) omega_b - n . v_a - (r_a x n) omega_a. An impulse j n on b and -j n on a at p changes each body's velocity by +-j n / m and its spin by +-j (r x n) / I, and so the closing speed by j K, K = 1/m_a + 1/m_b + (r_a x n)^2 / I_a + (r_b x n)^2 / I_b: j = -(1 + e) u / K turns u into -e u. The impulses on the two bodies are equal and opposite and act at one point, so the momentum and the angular momentum of the pair are kept. A universe may bend the pushes' line (A0.43): the push on a acts on a line moved sideways by s and the push on b by -s, lever arms r x n + s and r x n - s, with s within 0.1 m; momentum is kept, energy at e = 1, and the couple 2 s j changes the angular momentum. Tier 8's solver keeps one line, and refuses the bend.</p>
+  <p><a class="aid" href="correctness.html#assumption-A7.6">A7.6</a> The coefficient of restitution e is a plain number surely within 0 (the points stay together) and 1 (elastic): a parameter of the check, which a universe may bend to a range whose lowest is at least -1, so that 1 + e is never below zero and the impulse never pulls. At a point approaching before the solve, u &lt; 0, the closing speed after is -e u; a point separating gets no impulse; and a point's total impulse is never below zero. Whether a point closes is decided on the values the step reached, and flagged where the ranges leave it open.</p>
+  <p><a class="aid" href="correctness.html#assumption-A7.8">A7.8</a> A static body has a shape with an outline, a place and an angle; its velocity and acceleration are exactly zero for good, and its inverse mass and inverse moment of inertia are zero, so no impulse moves it and it joins no island.</p>
+  <ul>
+    <li>Erin Catto, "Fast and Simple Physics using Sequential Impulses", Game Developers Conference 2006: the impulse at a contact point.</li>
+    <li>Erin Catto, box2d-lite: <code>src/Collide.cpp</code>, the separating axis test between boxes and the clipping; <code>src/Arbiter.cpp</code>, <code>Arbiter::PreStep</code>, the effective mass at a point.</li>
+    <li>Dirk Gregorius, "The Separating Axis Test between Convex Polyhedra", Game Developers Conference 2013.</li>
+    <li>MIT 8.01 <em>Physics I: Classical Mechanics</em>, Fall 1999, Walter Lewin, Lecture 16, "Collisions - Elastic and Inelastic - Center of Mass Frame of Reference", and Lecture 20, "Angular Momentum - Torques - Conservation of Angular Momentum - Spinning Neutron Stars - Stellar Collapse".</li>
+    <li>Isaac Newton, <em>Philosophiae Naturalis Principia Mathematica</em> (1687), Book I, the Scholium to the Laws of Motion: the coefficient of restitution measured with pendulums, 5 to 9 for balls of wool and 15 to 16 for glass.</li>
+  </ul>
+</section>
+</main>
+</div>

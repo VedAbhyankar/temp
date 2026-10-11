@@ -13,15 +13,24 @@ out in full so its explainer can show the very same code.
 """
 
 from engine.tier0_kinematics_scalar.quantity import (
+    DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
     SECOND,
+    Quantity,
     decimal,
 )
+from engine.tier1_vectors.angles import PI
 from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS, G
+from simulation.datasets.density import DENSITY, WATER
+from simulation.datasets.moon_test import NEWTON_MOON
+from simulation.datasets.planets import ORBITS
+from simulation.presets.evidence import named
 from simulation.presets.preset import Preset
+from simulation.presets.saved_runs import SavedRun
 
 
 def verlet_energy_kept(scene):
@@ -76,6 +85,27 @@ def satellite_verlet(scene):
         mass=decimal("1000", KILOGRAM),
     )
     scene.stop_at_time(decimal("18000", SECOND))
+
+
+def orbit_in_components(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("10", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_gravitation(True)
+    scene.add_body(
+        "Earth",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("5.972e24", KILOGRAM),
+        radius=decimal("6371000", METRE),
+    )
+    scene.add_body(
+        "Satellite",
+        x=Vector2(decimal("7136570", METRE), 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, decimal("7473.4", METRE_PER_SECOND)),
+        mass=decimal("1000", KILOGRAM),
+    )
+    scene.stop_at_time(decimal("6000", SECOND))
 
 
 def satellite_symplectic(scene):
@@ -252,9 +282,7 @@ def balls_pull_as_they_fall(scene):
     scene.set_step_size(decimal("0.01", SECOND))
     scene.set_integrator("velocity verlet")
     scene.set_gravitation(True)
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     for name, x in (("Left ball", "-0.5"), ("Right ball", "0.5")):
         ball = scene.add_body(
             name,
@@ -307,7 +335,7 @@ def taxicab_orbit_by_potential(scene):
         v=Vector2(decimal("-2.06677", METRE_PER_SECOND), decimal("1.55008", METRE_PER_SECOND)),
         mass=decimal("1", KILOGRAM),
     )
-    scene.stop_at_time(decimal("73", SECOND))
+    scene.stop_at_time(decimal("16", SECOND))
 
 
 def taxicab_orbit_by_force(scene):
@@ -329,7 +357,7 @@ def taxicab_orbit_by_force(scene):
         v=Vector2(decimal("-2.06677", METRE_PER_SECOND), decimal("1.55008", METRE_PER_SECOND)),
         mass=decimal("1", KILOGRAM),
     )
-    scene.stop_at_time(decimal("73", SECOND))
+    scene.stop_at_time(decimal("16", SECOND))
 
 
 def euclidean_orbit_by_potential(scene):
@@ -350,15 +378,13 @@ def euclidean_orbit_by_potential(scene):
         v=Vector2(decimal("-2.06677", METRE_PER_SECOND), decimal("1.55008", METRE_PER_SECOND)),
         mass=decimal("1", KILOGRAM),
     )
-    scene.stop_at_time(decimal("73", SECOND))
+    scene.stop_at_time(decimal("12.16", SECOND))
 
 
 def field_with_members(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     scene.add_body(
         "Ball in the field",
         x=Vector2(0.0 * METRE, decimal("20", METRE)),
@@ -371,24 +397,97 @@ def field_with_members(scene):
         v=Vector2(decimal("3", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
         mass=decimal("1", KILOGRAM),
     )
-    scene.unregister("uniform field", floating.id)
+    scene.unregister("planet", floating.id)
     scene.stop_at_time(decimal("2", SECOND))
 
 
 def field_turned_off(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    scene.set_gravity(
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
-    )
+    scene.set_planet("earth")
     scene.add_body(
         "Ball",
         x=Vector2(0.0 * METRE, 0.0 * METRE),
         v=Vector2(decimal("5", METRE_PER_SECOND), decimal("9.8", METRE_PER_SECOND)),
         mass=decimal("1", KILOGRAM),
     )
-    scene.schedule_field("uniform field", decimal("0.5", SECOND), False)
+    scene.schedule_field("planet", decimal("0.5", SECOND), False)
     scene.stop_at_time(decimal("2", SECOND))
+
+
+# The three orbits' full runs, 73 s, three turns of the Euclidean circle, take eight to thirteen
+# minutes with the World's estimate at every step: saved, played from their files (decision 6),
+# their readings kept every 0.1 s and at the moments the explainers, the notes and the book quote.
+ORBIT_RUN = SavedRun(
+    "73",
+    moments=("0.005", "2", "6.6", "12.16", "14", "14.5", "16", "24.32", "33", "48.64", "50", "66"),
+)
+
+
+# --- evidence: what was measured (simulation.data, A0.40) ---------------------------------
+
+
+def period_power(exponent):
+    """The power of the radius a circular orbit's period goes as, under a pull as 1/r^n:
+    v^2 / r = k / r^n gives T = 2 pi r / v as r^((n + 1) / 2)."""
+    return (decimal(exponent, DIMENSIONLESS) + 1.0) / 2.0
+
+
+def _kepler_evidence(scene):
+    """Newton's inverse square, and a pull as the inverse cube, beside the planets."""
+    power = ORBITS["The planets' periods, the power of the semimajor axis"]
+    return [
+        ("Newton, a pull as 1/r^2: T as a^(3/2)", period_power("2"), power),
+        ("A pull as 1/r^3: T as a^2", period_power("3"), power),
+    ]
+
+
+def earth_density():
+    """The Earth's mean density over water's, 3 G M / (4 pi G R^3) / rho_water, from the
+    measured G M and G the engine holds (A5.2) and its mean radius."""
+    volume = 4.0 * PI * EARTH_RADIUS * EARTH_RADIUS * EARTH_RADIUS / 3.0
+    return EARTH_GM / G / volume / WATER
+
+
+def _cavendish_evidence(scene):
+    """Newton's law with today's G, beside Cavendish's torsion balance and Maskelyne's hill."""
+    theory = "Newton's law, CODATA's G and the Earth's G M"
+    return [
+        (theory, earth_density(), DENSITY["Cavendish, the Earth's density over water's"]),
+        (theory, earth_density(), DENSITY["Maskelyne's Schehallien, as Cavendish reports it"]),
+    ]
+
+
+MINUTE = decimal("60", SECOND)
+
+
+def moon_fall_in_a_minute(scene):
+    """How far the probe at the Moon's distance falls in its first minute, from rest: the
+    pull G M / r0^2 of the Earth body acting for 60 s, half a t^2 of it. The pull grows as the
+    probe falls, so the fall is at least half a0 t^2 and at most that with the pull at
+    r0 - s, below it by 3 s / r0 of itself (s / r0 under a tenth), the range between."""
+    earth, probe = named(scene, "Earth"), named(scene, "Probe")
+    trace_earth, trace_probe = scene.trace(earth.id), scene.trace(probe.id)
+    gap = Quantity(
+        trace_probe.column("x", 0)[0] - trace_earth.column("x", 0)[0],
+        METRE,
+        radius=trace_probe.radii("x", 0)[0] + trace_earth.radii("x", 0)[0],
+    )
+    pull = G * earth.mass / gap / gap
+    least = pull * MINUTE * MINUTE / decimal("2", DIMENSIONLESS)
+    return least.widened_by(Quantity(3.0 * least.value * least.value / gap.value, METRE))
+
+
+def _moon_test_evidence(scene):
+    """The fall Newton's law gives the Moon in a minute, beside the one Newton printed."""
+    theory = "Newton's law, the Earth's pull at 384 400 km acting for 60 s"
+    return [
+        (
+            theory,
+            moon_fall_in_a_minute(scene),
+            NEWTON_MOON["Newton's moon test, the Moon's fall in one minute"],
+        )
+    ]
 
 
 TIER5_PRESETS = [
@@ -423,6 +522,17 @@ TIER5_PRESETS = [
         tier=5,
     ),
     Preset(
+        "ORBIT_IN_COMPONENTS",
+        "A circular orbit in components",
+        "A 1000 kg satellite 765 km up on a circle round the Earth: its position, velocity and acceleration turn once every 6000 s while x(t) and y(t) oscillate as a cosine and a sine, at a constant speed of 7473.4 m/s and a pull of 7.826 m/s^2.",
+        orbit_in_components,
+        focus="Satellite",
+        view="plane",
+        strobe=decimal("500", SECOND),
+        tier=5,
+        shows=("position", "velocity", "acceleration", "components", "time graphs"),
+    ),
+    Preset(
         "SATELLITE_SYMPLECTIC",
         "A satellite under symplectic Euler",
         "The same satellite under symplectic Euler: its orbit wobbles 3% in and out and its energy oscillates within each turn, with no drift from turn to turn.",
@@ -435,7 +545,7 @@ TIER5_PRESETS = [
     Preset(
         "SATELLITE_EULER",
         "A satellite under forward Euler",
-        "The same satellite under forward Euler, the known-bad baseline: every step adds energy, and in three turns it spirals out to 15 800 km.",
+        "The same satellite under forward Euler, the known-bad baseline: every step adds energy, and in three turns it spirals out to 15 800 km. At 8820 s the Assumptions panel flags the World's error estimate as untrusted, its premise failed, while the ranges, by then 40 000 km wide, still hold the true circle.",
         satellite_euler,
         focus="Satellite",
         view="plane",
@@ -451,6 +561,7 @@ TIER5_PRESETS = [
         view="plane",
         strobe=None,
         tier=5,
+        evidence=_kepler_evidence,
     ),
     Preset(
         "ESCAPE_SPEED",
@@ -501,16 +612,18 @@ TIER5_PRESETS = [
         view="plane",
         strobe=None,
         tier=5,
+        evidence=_moon_test_evidence,
     ),
     Preset(
         "BALLS_PULL_AS_THEY_FALL",
         "Two balls pull as they fall",
-        "Two 1 t balls 1 m apart fall 20 m in Earth's field, and their pull on each other moves each a seventh of a micrometre toward the other.",
+        "Two 1 t balls 1 m apart fall 20 m on the Earth: their pull on each other moves each a seventh of a micrometre toward the other, and the Earth's pull, leaning toward its centre, eleven times as far.",
         balls_pull_as_they_fall,
         focus="Right ball",
         view="plane",
         strobe=None,
         tier=5,
+        evidence=_cavendish_evidence,
     ),
     Preset(
         "ORBIT_RAISING_BURN",
@@ -525,37 +638,40 @@ TIER5_PRESETS = [
     Preset(
         "EUCLIDEAN_ORBIT",
         "A circular orbit in Euclidean space",
-        "A 1 kg moon set circling a 1e12 kg planet 10 m out at 2.58347 m/s goes round once every 24.32 s, keeping its energy and its angular momentum: force law and potential agree.",
+        "A 1 kg moon set circling a 1e12 kg planet 10 m out at 2.58347 m/s goes round once every 24.32 s, three times in its saved 73 s run, keeping its energy and its angular momentum: force law and potential agree.",
         euclidean_orbit_by_potential,
         focus="Moon",
         view="plane",
         strobe=None,
         tier=5,
+        saved=ORBIT_RUN,
     ),
     Preset(
         "TAXICAB_ORBIT_BY_POTENTIAL",
         "A taxicab orbit, its force a potential's gradient",
-        "The same moon in taxicab space, its force -grad of -G M m / (|dx| + |dy|): energy is kept, but the force leaves the line to the planet and the angular momentum swings from 21.5 to 35.0 kg m^2/s.",
+        "The same moon in taxicab space, its force -grad of -G M m / (|dx| + |dy|): energy is kept, but the force leaves the line to the planet and the angular momentum swings between 21.5 and 36.7 kg m^2/s over its saved 73 s run.",
         taxicab_orbit_by_potential,
         focus="Moon",
         view="plane",
         strobe=None,
         tier=5,
+        saved=ORBIT_RUN,
     ),
     Preset(
         "TAXICAB_ORBIT_BY_FORCE",
         "A taxicab orbit, its force a law",
-        "The same moon in taxicab space, its force G M m / r^2 along the line: angular momentum is kept exactly, but the force has no potential, the energy reading moves, and the moon climbs out to 74 m.",
+        "The same moon in taxicab space, its force G M m / r^2 along the line: angular momentum is kept exactly, but the force has no potential, the energy reading moves, and over its saved 73 s run the moon climbs out to 74 m.",
         taxicab_orbit_by_force,
         focus="Moon",
         view="plane",
         strobe=None,
         tier=5,
+        saved=ORBIT_RUN,
     ),
     Preset(
         "FIELD_WITH_MEMBERS",
         "A field acts on its members alone",
-        "Two balls thrown level at 3 m/s: the one registered to Earth's field falls 19.6 m in 2 s; the one taken out of the field's set flies straight on at its height.",
+        "Two balls thrown level at 3 m/s: the one registered to the Earth's pull falls 19.64 m in 2 s; the one taken out of the pull's set flies straight on at its height.",
         field_with_members,
         focus="Ball in the field",
         view="plane",
@@ -565,7 +681,7 @@ TIER5_PRESETS = [
     Preset(
         "FIELD_TURNED_OFF",
         "The field turned off mid-flight",
-        "A ball thrown at (5, 9.8) m/s in Earth's field, the field turned off at 0.5 s: from (2.5, 3.675) m it goes straight on at (5, 4.9) m/s, and from then on every law is kept.",
+        "A ball thrown at (5, 9.8) m/s on the Earth, its pull turned off at 0.5 s: from (2.5, 3.672) m it goes straight on at (5, 4.890) m/s, and from then on every law is kept.",
         field_turned_off,
         focus="Ball",
         view="plane",

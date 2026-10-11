@@ -13,6 +13,8 @@ kinetic plus the field's and the pairs' potential, are read instead: a moon
 circling a planet keeps both within their ranges.
 """
 
+import math
+
 import pytest
 
 from engine.tier0_kinematics_scalar.quantity import (
@@ -20,6 +22,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
     SECOND,
+    Quantity,
     agrees,
     decimal,
 )
@@ -27,6 +30,7 @@ from engine.tier1_vectors.vector import Vector2
 from engine.tier1_vectors.vector import agrees as vectors_agree
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
 from engine.tier5_gravitation import gravity
+from engine.tier5_gravitation.units import G
 from registry_checks import missing_tests, numbered, uncited_enforcers
 from simulation import readings
 from simulation.assumptions import TIER5_ASSUMPTIONS
@@ -174,6 +178,26 @@ def test_explicit_euler_in_orbit_gains_energy_every_turn():
     assert readings.system_energy(scene, nominal=True)["value"] > start
 
 
+def test_explicit_eulers_reading_holds_the_closed_form_orbit_at_every_step():
+    # A5.6, A5.9: the moon's reading states its place as a range, the World's estimate
+    # of the truncation beside its proven inputs' part. Two bodies on a circle about
+    # their centre of mass have a closed form: the moon at c + M / (M + m) r (cos wt,
+    # sin wt), w = sqrt(G (M + m) / r^3), c the centre of mass, G at its middle. The
+    # start's relative speed is the circle's times 1 + m / M, 1e-12 over it, which moves
+    # the moon less than 1e-9 m in a turn: the closed form is given that range. Under
+    # forward Euler, at 0.05 s a step, the reading holds it at every step of one turn.
+    scene, planet, moon = orbit("explicit euler")
+    big, small = 1e12, 1.0
+    rate = math.sqrt(G.value * (big + small) / 1000.0)
+    centre, arm = 10.0 * small / (big + small), 10.0 * big / (big + small)
+    for k in range(1, 487):  # 24.3 s, one turn
+        scene.step()
+        t = 0.05 * k
+        turned = Vector2(Quantity(centre + arm * math.cos(rate * t), METRE, 1e-9),
+                         Quantity(arm * math.sin(rate * t), METRE, 1e-9))  # fmt: skip
+        assert vectors_agree(scene.reading(moon.id).x, turned), k
+
+
 def test_the_integrator_is_chosen_before_a_run_and_gravitation_at_any_moment():
     scene = Scene(step_size=decimal("0.01", SECOND), axes=2)
     with pytest.raises(ValueError):
@@ -196,3 +220,68 @@ def test_every_tier_5_simulation_assumption_names_code_that_cites_it_and_a_test_
     assert all(held[i]["tier"] == 5 and held[i]["layer"] == "simulation" for i in ids)
     assert held["A5.1"]["tier"] == 5
     assert agrees(decimal("1", SECOND), decimal("1", SECOND))
+
+
+def test_the_worlds_estimate_is_read_trusted_until_the_step_its_premise_fails():
+    # A5.6: the satellite under forward Euler at 60 s a step, 100 steps a period. The reading
+    # is None before a step, trusted through step 146 and untrusted from step 147 on, the
+    # moment kept; under a uniform field there is nothing to read.
+    from simulation import presets
+
+    scene = presets.load(presets.find_preset("SATELLITE_EULER"))
+    assert readings.world_estimate(scene) is None
+    for _ in range(146):
+        scene.step()
+    found = readings.world_estimate(scene)
+    assert found["trusted"] and found["share"] <= found["limit"] == 0.5
+    scene.step()
+    found = readings.world_estimate(scene)
+    assert not found["trusted"] and found["left_step"] == 147
+    assert found["left_at"]["value"] == pytest.approx(8820.0)
+    assert "no longer trustworthy from t = 8820 s" in found["text"]
+    scene.step()
+    assert readings.world_estimate(scene)["left_step"] == 147
+    falling = presets.load(presets.find_preset("SYMPLECTIC_FALL"))
+    falling.step()
+    assert readings.world_estimate(falling) is None
+
+
+def test_the_laws_table_says_from_when_its_verdicts_rest_on_untrusted_ranges():
+    # A5.6, A5.32: a law's verdict is read from the ranges. On the satellite under forward
+    # Euler every row reads its ranges trusted through step 146; from step 147, t = 8820 s,
+    # each row names the moment and the assumption whose check rose (A5.6, by the share).
+    from simulation import presets
+
+    scene = presets.load(presets.find_preset("SATELLITE_EULER"))
+    for _ in range(146):
+        scene.step()
+    assert all(row["untrusted"] is None for row in readings.laws(scene))
+    scene.step()
+    rows = readings.laws(scene)
+    assert rows and all(row["untrusted"]["ids"] == ["A5.6"] for row in rows)
+    assert all(row["untrusted"]["at"]["value"] == pytest.approx(8820.0) for row in rows)
+
+
+def test_a_close_pass_under_verlet_flags_its_first_step_by_the_turn_in_the_laws_table():
+    # A5.32: a 1 kg body at periapsis of an ellipse of eccentricity 0.95, semi-major axis
+    # 10 m, about 1e12 kg, which moves 1e-12 as far, under Verlet at 200 steps a period (0.1216 s). Its first
+    # step turns it 3.92 rad, past 0.379: the step's flag rises, the reading names the turn,
+    # and the Laws table's rows read their ranges untrusted from t = 0.1216 s (A5.6, A5.32).
+    semi_major, e = decimal("10", METRE), 0.95
+    centre = decimal("1e12", KILOGRAM)
+    periapsis = semi_major * (1.0 - e)
+    speed = gravity.circular_speed(centre, periapsis) * math.sqrt(1.0 + e)
+    dt = gravity.period(centre, semi_major) * (1.0 / 200)
+    scene = Scene(step_size=dt, axes=2)
+    scene.set_integrator("velocity verlet")
+    scene.add_body("Centre", x=at("0"), v=Vector2(0.0 * MS, 0.0 * MS), mass=centre)
+    scene.add_body("Moon", x=Vector2(periapsis, 0.0 * METRE), v=Vector2(0.0 * MS, speed),
+                   mass=decimal("1", KILOGRAM))  # fmt: skip
+    scene.set_gravitation(True)
+    scene.step()
+    found = readings.world_estimate(scene)
+    assert found["turn_passed"] and found["steps_past_turn"] == 1 and found["left_by"] == "turn"
+    assert found["turn"] == pytest.approx(3.92, abs=0.01)
+    rows = readings.laws(scene)
+    assert rows and all(row["untrusted"]["ids"] == ["A5.6", "A5.32"] for row in rows)
+    assert all(row["untrusted"]["at"]["value"] == pytest.approx(dt.value) for row in rows)

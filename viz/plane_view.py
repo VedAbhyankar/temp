@@ -25,11 +25,23 @@ or the region shown changes. A pointer over a field arrow names g and phi there.
 Wheel to zoom, drag empty ground to pan, double-click to fit. A body, its
 arrows' rings and a right click are handled as the space view says: drag a
 body to move it, a ring to set its velocity, acceleration or a named force.
+
+With a frame chosen in the Frame tab (A2.20, A6.13), the plane is drawn from it, as
+readings.drawn_in_frame reads the scene there: every body's place, arrows and path in the
+frame's coordinates, the frame's own forces dotted, and no ground, watched place, field or
+contact, which are the scene's. A drag there is typed on the drawing and read back into
+the scene (simulation.frames.in_scene); the frame's rider stays at its origin, so a drag of it
+only selects it.
+
+A static body (Tier 7), a floor or a wall, is its shape at its true size, filled
+with its colour (a grey unless chosen) and hatched. With Show > Contacts, each contact's points, normals and pushes
+are drawn over the bodies (viz.contact_overlay).
 """
+
+import math
 
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QBrush, QColor, QFont, QPainter, QPen, QPolygonF
-
 
 from viz.formatting import body_label, nice_step, number
 from viz.projection import PlaneProjection, fitted_plane, grid_values, visible_runs
@@ -38,6 +50,7 @@ from viz.space_view import BODY, SpaceView, dynamics_line, values_of
 MARGIN = 40  # pixels between the widget's edge and a fitted view's content
 LABELS = 48  # pixels from the left edge at which labels along level lines begin
 GROUND_TINT = QColor(150, 110, 60, 22)
+STATIC_ALPHA = 90  # a static body's fill, its colour faded (Tier 7)
 
 
 class PlaneView(SpaceView):
@@ -105,12 +118,13 @@ class PlaneView(SpaceView):
             self._draw_paths(painter, projection, body)
         for body in self._bodies:
             self._draw_body(painter, projection, body, ink)
+        self._draw_overlays(painter, projection)
         self._draw_titles(painter, ink)
         self._draw_arrow_legend(painter, ink, self.width() - 8, 4)
         self._draw_overlay_legend(painter, ink, scales, self.width())
         self._draw_hint(painter, ink, LABELS + 4)
         self._draw_hovered(painter, ink)
-        if not self._bodies:
+        if not self._bodies and not any(hasattr(o, "points") and o.points() for o in self.overlays):
             painter.setPen(self._quiet(ink, 110))
             painter.drawText(
                 self.rect(), Qt.AlignmentFlag.AlignCenter, "No bodies: add one, or load a preset."
@@ -143,16 +157,19 @@ class PlaneView(SpaceView):
             if y != 0.0 or not self.has_ground:
                 painter.setPen(QPen(axis if y == 0.0 else faint, 1.0))
                 painter.drawLine(QPointF(0.0, py), QPointF(self.width(), py))
+            if py - 15 < 22:
+                continue  # its label would sit under the axes' title
             painter.setPen(axis)
             painter.drawText(QRectF(4, py - 15, 60, 14), Qt.AlignmentFlag.AlignLeft, number(y, 6))
         if self.has_ground and 0.0 <= ground <= self.height():
             painter.setPen(QPen(ink, 1.6))
             painter.drawLine(QPointF(0.0, ground), QPointF(self.width(), ground))
-            painter.drawText(
-                QRectF(LABELS, ground + 2, self.width() - LABELS - 6, 15),
-                Qt.AlignmentFlag.AlignLeft,
-                "ground, y = 0: nothing stops a body here",
-            )
+            text = "ground, y = 0: nothing stops a body here"
+            if any("static" in body for body in self._bodies):
+                text = "ground, y = 0: only a static body stops a body"
+            place = QRectF(LABELS, ground + 2, painter.fontMetrics().horizontalAdvance(text), 15)
+            painter.drawText(place, Qt.AlignmentFlag.AlignLeft, text)
+            self._names.append(place)  # a name drawn later moves below it
 
     def _draw_watches(self, painter, projection, ink):
         """A dashed line at each watched place: upright at x = c, level at y = c.
@@ -210,7 +227,43 @@ class PlaneView(SpaceView):
                 painter.drawEllipse(point, 3.0, 3.0)
         painter.setBrush(Qt.BrushStyle.NoBrush)
 
+    def _draw_static(self, painter, projection, body, ink):
+        """A static body at its true size, turned to its angle: its colour (a grey unless
+        chosen) faded and hatched, named."""
+        measures = body["static"]["measures"]
+        angle = body["static"]["orientation"]["value"]
+        cx, cy = values_of(body["x"])
+        c, s = math.cos(angle), math.sin(angle)
+
+        def at(along, across):
+            return self._point(
+                projection, (cx + along * c - across * s, cy + along * s + across * c)
+            )
+
+        fill = QColor(body["color"])
+        fill.setAlpha(STATIC_ALPHA)
+        painter.setPen(QPen(ink, 2.5 if body["id"] == self._selected else 1.2))
+        for brush in (
+            QBrush(fill),
+            QBrush(self._quiet(ink, 60), Qt.BrushStyle.BDiagPattern),
+        ):
+            painter.setBrush(brush)
+            if measures["kind"] == "disc":
+                r = measures["radius"] * projection.scale
+                painter.drawEllipse(at(0.0, 0.0), r, r)
+            else:
+                w, h = 0.5 * measures["width"], 0.5 * measures["height"]
+                painter.drawPolygon(QPolygonF([at(w, h), at(-w, h), at(-w, -h), at(w, -h)]))
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        corner = at(0.0, 0.0)
+        if measures["kind"] != "disc":
+            corner = at(-0.5 * measures["width"], 0.5 * measures["height"])
+        self._draw_name(painter, QPointF(corner.x() + 4, corner.y() + 18), body["name"], ink)
+
     def _draw_body(self, painter, projection, body, ink):
+        if "static" in body:
+            self._draw_static(painter, projection, body, ink)
+            return
         colour = QColor(body["color"])
         x = body["x"]
         point = self._point(projection, values_of(x))
@@ -241,25 +294,30 @@ class PlaneView(SpaceView):
         """The axes' names, and the selected body's position, velocity and speed;
         for a body with a mass, its mass, the net force on it and the
         acceleration it gives."""
-        self._backed_text(
-            painter,
-            QRectF(4, 4, 520, 16),
-            (
-                "x (m) along, y (m) up: one scale on both axes"
-                if self.has_ground
-                else "seen from above, x (m) and y (m): one scale on both axes"
-            ),
-            ink,
+        title = (
+            "x (m) along, y (m) up: one scale on both axes"
+            if self.has_ground
+            else "seen from above, x (m) and y (m): one scale on both axes"
         )
+        prime = ""
+        if self.drawn_in is not None:  # A2.20, A6.13: the frame the scene is drawn from
+            prime = "'"
+            turning = ", turning with it" if self.drawn_in["turning"] else ""
+            counted = "counted" if self.drawn_in["counted"] else "not counted"
+            title = (
+                f"from the frame riding {self.drawn_in['rider']}{turning}: x' and y' (m), one "
+                f"scale on both axes; its forces {counted}, dotted"
+            )
+        self._backed_text(painter, QRectF(4, 4, 640, 16), title, ink)
         body = self._selected_body()
-        if body is None:
+        if body is None or not self.show_values:
             return
         x, v = values_of(body["x"]), values_of(body["v"])
         self._backed_text(
             painter,
             QRectF(4, 20, 640, 16),
-            f"{body['name']}: x = {number(x[0], 6)} m, y = {number(x[1], 6)} m;  "
-            f"v_x = {number(v[0], 5)} m/s, v_y = {number(v[1], 5)} m/s, "
+            f"{body['name']}: x{prime} = {number(x[0], 6)} m, y{prime} = {number(x[1], 6)} m;  "
+            f"v_x{prime} = {number(v[0], 5)} m/s, v_y{prime} = {number(v[1], 5)} m/s, "
             f"speed {number(body['v']['magnitude']['value'], 5)} m/s",
             ink,
         )

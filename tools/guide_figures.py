@@ -759,3 +759,461 @@ def asteroid_spin():
     parts.append(_text(frame.x(10), frame.y(0) - 8, "not turning at the start", colour="ink-2"))
     return _svg(560, 300, "The asteroid's spin, turned by the planet's pull, with its range",
                 "".join(parts))  # fmt: skip
+
+
+# --- Tier 7: the separating axis test and the impulse at a corner ------------------------
+
+
+def _tier7_box(height):
+    """The guide's 0.4 m by 0.2 m box tilted 30 degrees, its centre `height` m up, and a
+    floor 4 m wide with its top at y = 0: their outlines, worked by the engine (A7.1)."""
+    from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS
+    from engine.tier1_vectors import angles
+    from engine.tier6_rotation import shapes
+    from engine.tier7_collision import outline
+
+    tilt = angles.degrees(decimal("30", DIMENSIONLESS))
+    box = outline.outline(shapes.Box(decimal("0.4", METRE), decimal("0.2", METRE)),
+                          Vector2(0.0 * METRE, decimal(height, METRE)), tilt)  # fmt: skip
+    floor = outline.outline(shapes.Box(decimal("4", METRE), decimal("1", METRE)),
+                            Vector2(0.0 * METRE, decimal("-0.5", METRE)), 0.0 * DIMENSIONLESS)  # fmt: skip
+    return box, floor
+
+
+def separating_axes():
+    """The box 0.05 m above the floor, its lowest corner nearest, and each outline's
+    shadow on two axes: the floor's top normal (0, 1), where a gap shows, so a line
+    separates them (A7.3); and the box's own face normal at 30 degrees, where the shadows
+    overlap. The separations are the engine's narrow.separations."""
+    from engine.tier7_collision import narrow
+
+    box, floor = _tier7_box("0.2366")
+    gaps = narrow.separations(floor, box)
+    corners = [(c[0].value, c[1].value) for c in box.corners]
+    scale, ox, oy = 520.0, 230.0, 250.0
+
+    def at(x, y):
+        return ox + x * scale, oy - y * scale
+
+    parts = []
+    left, top = at(-0.42, 0.0)
+    right, _ = at(0.42, 0.0)
+    parts.append(f'<rect x="{left:.1f}" y="{top:.1f}" width="{right - left:.1f}" height="40" '
+                 f'class="band"/>')  # fmt: skip
+    parts.append(_text(left + 6, top + 26, "Floor: top at y = 0"))
+    drawn = " ".join("{:.1f},{:.1f}".format(*at(x, y)) for x, y in corners)
+    parts.append(f'<polygon points="{drawn}" style="fill:none;stroke:var(--range);'
+                 f'stroke-width:2"/>')  # fmt: skip
+    lowest = min(corners, key=lambda c: c[1])
+    # the floor's normal: shadows on a vertical axis at the right
+    axis_x = at(0.5, 0.0)[0]
+    parts.append(_segment(axis_x, at(0, -0.06)[1], axis_x, at(0, 0.45)[1], "ink-3", 1.2))
+    parts.append(_text(axis_x + 6, at(0, 0.45)[1] + 4, "axis n = (0, 1)", strong=True))
+    parts.append(_text(axis_x + 10, at(0, 0.3)[1], "the box's shadow"))
+    parts.append(_text(axis_x + 10, at(0, -0.04)[1], "the floor's"))
+    high = max(c[1] for c in corners)
+    parts.append(_segment(axis_x, at(0, lowest[1])[1], axis_x, at(0, high)[1], "range", 5))
+    parts.append(_segment(axis_x, at(0, 0.0)[1], axis_x, at(0, -0.06)[1], "ink-2", 5))
+    gap_y = 0.5 * lowest[1]
+    parts.append(_text(axis_x + 10, at(0, gap_y)[1] + 4,
+                       f"gap {gaps[1].value * 1000:.1f} mm: apart"))  # fmt: skip
+    parts.append(_segment(at(lowest[0], lowest[1])[0], at(0, lowest[1])[1], axis_x,
+                          at(0, lowest[1])[1], "ink-3", 0.8, "3 3"))  # fmt: skip
+    parts.append(_segment(at(-0.42, 0)[0], at(0, 0)[1], axis_x, at(0, 0)[1], "ink-3", 0.8,
+                          "3 3"))  # fmt: skip
+    parts.append(_text(at(lowest[0], lowest[1])[0] - 8, at(0, lowest[1])[1] - 4,
+                       "lowest corner", "end"))  # fmt: skip
+    # the separating line, dashed, through the gap's middle
+    parts.append(_segment(at(-0.42, gap_y)[0], at(0, gap_y)[1], at(0.42, gap_y)[0],
+                          at(0, gap_y)[1], "truth", 1.4, "6 4"))  # fmt: skip
+    parts.append(_text(at(-0.42, gap_y)[0], at(0, gap_y)[1] - 6, "a separating line",
+                       colour="truth", strong=True))  # fmt: skip
+    return _svg(700, 300, "A box above a floor and its shadow on the floor's normal",
+                "".join(parts))  # fmt: skip
+
+
+def corner_impulse():
+    """The box at the moment its lowest corner meets the floor: the offset r from its
+    centre to the corner, the push j n at the corner along n = (0, 1), and the lever arm
+    r x n, the distance from the centre to the push's line, which turns the box (A7.5)."""
+    box, _ = _tier7_box("0.186603")
+    corners = [(c[0].value, c[1].value) for c in box.corners]
+    centre = (box.centre[0].value, box.centre[1].value)
+    lowest = min(corners, key=lambda c: c[1])
+    r = (lowest[0] - centre[0], lowest[1] - centre[1])
+    lever = r[0] * 1.0 - r[1] * 0.0  # r x n with n = (0, 1)
+    scale, ox, oy = 560.0, 260.0, 262.0
+
+    def at(x, y):
+        return ox + x * scale, oy - y * scale
+
+    parts = []
+    left, top = at(-0.34, 0.0)
+    right, _ = at(0.34, 0.0)
+    parts.append(f'<rect x="{left:.1f}" y="{top:.1f}" width="{right - left:.1f}" height="24" '
+                 f'class="band"/>')  # fmt: skip
+    drawn = " ".join("{:.1f},{:.1f}".format(*at(x, y)) for x, y in corners)
+    parts.append(f'<polygon points="{drawn}" style="fill:none;stroke:var(--range);'
+                 f'stroke-width:2"/>')  # fmt: skip
+    cx, cy = at(*centre)
+    px, py = at(*lowest)
+    parts.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="3" style="fill:var(--ink)"/>')
+    parts.append(_text(cx + 8, cy + 16, "centre"))
+    parts.append(_pointer(cx, cy, px - cx, py - cy, "ink-2", 1.6, 8))
+    parts.append(_text((cx + px) / 2 + 10, (cy + py) / 2 + 12,
+                       f"r = ({r[0]:.4f}, {r[1]:.4f}) m"))  # fmt: skip
+    parts.append(_pointer(px, py, 0.0, -80.0, "truth", 2.4, 10))
+    parts.append(_text(px - 10, py - 50, "j n, n = (0, 1)", "end", colour="truth",
+                       strong=True))  # fmt: skip
+    # the push's line, and the lever arm from the centre to it
+    parts.append(_segment(px, py, px, at(0, 0.36)[1], "truth", 1.0, "5 4"))
+    parts.append(_segment(cx, cy, px, cy, "refuse", 2.2))
+    parts.append(_text((cx + px) / 2, cy - 10, f"lever arm r × n = {lever:.4f} m", "middle",
+                       colour="refuse", strong=True))  # fmt: skip
+    return _svg(560, 300, "The push at a box's corner and its lever arm about the centre",
+                "".join(parts))  # fmt: skip
+
+
+# --- Tier 5, re-opened: the World's error -------------------------------------------------
+
+
+def _circling(steps_per_orbit, exact_inputs=False):
+    """tests/test_tier5_gravitation.py's circle: 1 kg round 1e12 kg at 10 m, stepped by
+    velocity Verlet at T / steps_per_orbit. With exact_inputs, G is its middle taken as
+    exact and the speed and the step 2.5 m/s and 0.125 s, so that nothing is seeded.
+    Returns the World, the body, the step, and (G M, v0, h), each a float with its
+    radius, for a 50-digit run to start from."""
+    from engine.tier0_kinematics_scalar.quantity import METRE_PER_SECOND, SECOND, Quantity
+    from engine.tier2_dynamics.particle import Particle
+    from engine.tier5_gravitation import gravity, integrators
+    from engine.tier5_gravitation.units import G
+
+    mass, origin = decimal("1e12", KILOGRAM), Vector2(0.0 * METRE, 0.0 * METRE)
+    if exact_inputs:
+        constant = Quantity(G.value, G.dimension)
+
+        def accelerations(masses, positions, given=None):
+            return [gravity.acceleration(mass, origin, x, constant) for x in positions]
+
+        law = integrators.Law(accelerations, lambda masses, positions: None, uniform=False)
+        speed, dt = decimal("2.5", METRE_PER_SECOND), decimal("0.125", SECOND)
+    else:
+        law = integrators.fixed_masses([(mass, origin)])
+        speed = gravity.circular_speed(mass, decimal("10", METRE))
+        dt = gravity.period(mass, decimal("10", METRE)) * (1.0 / steps_per_orbit)
+        constant = G
+    moon = Particle(x=Vector2(decimal("10", METRE), 0.0 * METRE),
+                    v=Vector2(0.0 * METRE_PER_SECOND, speed), mass=decimal("1", KILOGRAM))  # fmt: skip
+    world = integrators.World([moon], law, "velocity verlet")
+    inputs = ((constant.value * mass.value, constant.radius * mass.value),
+              (speed.value, speed.radius), (dt.value, dt.radius))  # fmt: skip
+    return world, moon, dt, inputs
+
+
+def _verlet_in_decimals(gm, v0, h, steps):
+    """Velocity Verlet round a mass at the origin from (10, 0) m at (0, v0), worked in
+    50-digit decimals, which stand in for exact arithmetic: (x, y, vx, vy) after each
+    step. gm, v0, h: decimal.Decimal."""
+    import decimal as decimals
+
+    with decimals.localcontext(decimals.Context(prec=50)):
+
+        def pull(p):
+            r2 = p[0] * p[0] + p[1] * p[1]
+            scale = -gm / (r2 * r2.sqrt())
+            return [scale * p[0], scale * p[1]]
+
+        x, v = [decimals.Decimal(10), decimals.Decimal(0)], [decimals.Decimal(0), v0]
+        found, a = [], pull(x)
+        for _ in range(steps):
+            x = [p + w * h + c * (h * h / 2) for p, w, c in zip(x, v, a)]
+            a1 = pull(x)
+            v = [w + (c + c1) * (h / 2) for w, c, c1 in zip(v, a, a1)]
+            a = a1
+            found.append(x + v)
+        return found
+
+
+def _nominal(world):
+    """The World's nominal run, its places then its velocities, as floats."""
+    xs, vs = world._main
+    return [c.value for x in xs for c in x] + [c.value for v in vs for c in v]
+
+
+def world_wrapping():
+    """The wrapping effect, worked by the engine's Enclosure (A5.25). A square of
+    deviations turns by 2 pi / 16 each step. Boxed square to the axes after every step,
+    its half-width grows by cos t + sin t a step; carried as a parallelepiped whose
+    columns turn with it, it stays the turned square."""
+    from engine.tier5_gravitation.enclosure import Enclosure
+
+    turn = 2.0 * math.pi / 16
+    c, s = math.cos(turn), math.sin(turn)
+    turned = Enclosure([1.0, 1.0])
+    boxes = [1.0]
+    for _ in range(4):
+        image = [[c * col[0] - s * col[1], s * col[0] + c * col[1]] for col in turned.carried()]
+        turned.advance(image, [0.0, 0.0], [1.0, 1.0])
+        boxes.append(boxes[-1] * (c + s))
+    size, cx, cy = 26.0, 190.0, 160.0
+    parts = []
+    for k, half in enumerate(boxes):
+        w = half * size
+        parts.append(
+            f'<rect x="{cx - w:.1f}" y="{cy - w:.1f}" width="{2 * w:.1f}" height="{2 * w:.1f}" '
+            f'style="fill:none;stroke:var(--range);stroke-width:{1.0 + 0.3 * k:.1f};'
+            f'stroke-opacity:{0.35 + 0.15 * k:.2f}"/>'
+        )
+    columns, widths = turned.columns, turned.widths
+    corners = []
+    for su, sv in ((1, 1), (-1, 1), (-1, -1), (1, -1)):
+        px = su * widths[0] * columns[0][0] + sv * widths[1] * columns[1][0]
+        py = su * widths[0] * columns[0][1] + sv * widths[1] * columns[1][1]
+        corners.append(f"{cx + px * size:.1f},{cy - py * size:.1f}")
+    parts.append(
+        f'<polygon points="{" ".join(corners)}" style="fill:none;stroke:var(--truth);'
+        f'stroke-width:2.4"/>'
+    )
+    parts.append(_text(cx, 300, "four steps of a turn in sixteen", "middle"))
+    one_turn = (c + s) ** 16
+    fine = (math.cos(2 * math.pi / 1000) + math.sin(2 * math.pi / 1000)) ** 1000
+    parts.append(_legend(370, 60, [
+        ("range", "boxed square to the axes each step"),
+        ("truth", "the parallelepiped, turned with it"),
+    ]))  # fmt: skip
+    parts.append(_text(370, 118, f"box half-width after 4 steps: {boxes[-1]:.3f}"))
+    parts.append(_text(370, 136, f"parallelepiped widths: {widths[0]:.6f}, {widths[1]:.6f}"))
+    parts.append(_text(370, 166, f"one turn in 16 steps, boxed: × {one_turn:.1f}"))
+    parts.append(_text(370, 184, f"one turn in 1000 steps, boxed: × {fine:.0f}"))
+    parts.append(_text(370, 202, f"e^(2π) = {math.exp(2 * math.pi):.0f}"))
+    return _svg(700, 320, "A turning square of deviations, boxed each step and carried turned",
+                "".join(parts))  # fmt: skip
+
+
+def world_corners():
+    """The circle's run from each of the eight corners of G's, the speed's and the step's
+    ranges, worked in 50 digits, less the nominal run, across the track (y), over one
+    orbit of 200 steps; shaded, the declared first order, second order and rest, F + Q + R
+    (A5.23 to A5.25). The farthest corner rides the shaded edge."""
+    import decimal as decimals
+    import itertools
+
+    world, _, dt, ((gm, r_gm), (v0, r_v), (h, r_h)) = _circling(200)
+    runs = []
+    for sg, sv, sh in itertools.product((-1, 1), repeat=3):
+        runs.append(_verlet_in_decimals(
+            decimals.Decimal(gm) + sg * decimals.Decimal(r_gm),
+            decimals.Decimal(v0) + sv * decimals.Decimal(r_v),
+            decimals.Decimal(h) + sh * decimals.Decimal(r_h), 200))  # fmt: skip
+    steps, bounds, gaps = [0], [0.0], [[0.0] for _ in runs]
+    for k in range(200):
+        world.step(dt)
+        made = _nominal(world)
+        steps.append(k + 1)
+        bounds.append(world.sensitivity.declared()[1] * 100)
+        for run, gap in zip(runs, gaps):
+            gap.append(float(run[k][1] - decimals.Decimal(made[1])) * 100)
+    frame = _Frame(70, 26, 470, 230, (0, 200), (-3, 3))
+    parts = [frame.axes([(n, f"{n}") for n in range(0, 201, 50)],
+                        [(v, f"{v:g}") for v in (-3, -2, -1, 0, 1, 2, 3)],
+                        "steps of one orbit", "corner run − nominal run, on y, cm")]  # fmt: skip
+    parts.append(frame.band(steps, [-b for b in bounds], bounds))
+    for gap in gaps:
+        parts.append(frame.line(list(zip(steps, gap)), "truth", 1.2))
+    parts.append(_text(frame.x(196), frame.y(bounds[-1]) - 8,
+                       f"declared ± {bounds[-1]:.3f} cm", "end", colour="range"))  # fmt: skip
+    farthest = max(abs(gap[-1]) for gap in gaps)
+    parts.append(_text(frame.x(196), frame.y(-bounds[-1]) + 18,
+                       f"farthest corner {farthest:.3f} cm", "end", colour="truth"))  # fmt: skip
+    return _svg(560, 300, "Eight corner runs and the declared range across the track",
+                "".join(parts))  # fmt: skip
+
+
+def world_rest_growth():
+    """Three orbits of the circle at 200 steps each: the first order F, the second order
+    Q and the rest R, the larger of x and y, after every step (A5.23 to A5.25); R twice,
+    with the slopes' spread taken over the whole box (the method before the Hessian) and
+    as the World takes it now, by the Hessian where the spread leads (A5.24)."""
+    from engine.tier5_gravitation import sensitivity
+
+    def run(loose):
+        original = sensitivity._Pull.spread
+        if loose:  # every kick takes the spread over the whole box
+            sensitivity._Pull.spread = lambda pull, reach, tight=False: pull.loose
+        try:
+            world, _, dt, _ = _circling(200)
+            rows = []
+            for _ in range(600):
+                world.step(dt)
+                carried = world.sensitivity
+                rows.append((max(carried.first_order()[:2]), max(carried.second_order()[:2]),
+                             max(carried.rest.hull()[:2])))  # fmt: skip
+            return rows
+        finally:
+            sensitivity._Pull.spread = original
+
+    now, before = run(False), run(True)
+    steps = list(range(1, 601))
+    frame = _Frame(78, 26, 450, 250, (0, 600), (1e-12, 1e2), ylog=True)
+    parts = [frame.axes([(n, f"{n}") for n in range(0, 601, 200)], _powers_of_ten(-12, 2, 2),
+                        "steps, 200 an orbit", "metres, the larger of x and y")]  # fmt: skip
+    parts.append(frame.line([(n, row[0]) for n, row in zip(steps, now)], "ink-2", 1.6))
+    parts.append(frame.line([(n, row[1]) for n, row in zip(steps, now)], "ink-3", 1.6, "4 3"))
+    parts.append(frame.line([(n, max(row[2], 1e-12)) for n, row in zip(steps, before)],
+                            "refuse", 2.0))  # fmt: skip
+    parts.append(frame.line([(n, max(row[2], 1e-12)) for n, row in zip(steps, now)], "range", 2.2))
+    parts.append(_legend(frame.x(14), frame.y(3e1), [
+        ("ink-2", f"first order F: {now[-1][0]:.3g} m"),
+        ("ink-3", f"second order Q: {now[-1][1]:.2g} m"),
+        ("refuse", f"rest R, spread over the box: {before[-1][2]:.3g} m"),
+        ("range", f"rest R, spread by the Hessian: {now[-1][2]:.2g} m"),
+    ], 17))  # fmt: skip
+    return _svg(560, 330, "The first order, the second and the rest over three orbits",
+                "".join(parts))  # fmt: skip
+
+
+def world_rounding():
+    """The circle with every input exact (G its middle, 2.5 m/s, 0.125 s): the nominal
+    run less the 50-digit run, the largest of its four numbers, after every step, and
+    the rest the World declares, its rounding alone (A5.25)."""
+    import decimal as decimals
+
+    world, _, dt, ((gm, _), (v0, _), (h, _)) = _circling(0, exact_inputs=True)
+    truth = _verlet_in_decimals(decimals.Decimal(gm), decimals.Decimal(v0),
+                                decimals.Decimal(h), 200)  # fmt: skip
+    steps, errors, bounds = [], [], []
+    for k, state in enumerate(truth):
+        world.step(dt)
+        made = _nominal(world)
+        steps.append(k + 1)
+        errors.append(max(float(abs(decimals.Decimal(m) - t)) for m, t in zip(made, state)))
+        bounds.append(max(world.sensitivity.declared()))
+    frame = _Frame(78, 26, 450, 230, (0, 200), (1e-17, 1e-11), ylog=True)
+    parts = [frame.axes([(n, f"{n}") for n in range(0, 201, 50)], _powers_of_ten(-17, -11),
+                        "steps, 0.125 s each", "metres or m/s, the largest of four")]  # fmt: skip
+    parts.append(frame.line(list(zip(steps, bounds)), "range", 2.2))
+    parts.append(frame.line([(n, max(e, 1e-17)) for n, e in zip(steps, errors)], "truth", 1.4))
+    parts.append(_legend(frame.x(8), frame.y(3e-12), [
+        ("range", f"the declared rest: {bounds[-1]:.2g} after 200 steps"),
+        ("truth", f"the rounding, against 50 digits: {errors[-1]:.2g}"),
+    ]))  # fmt: skip
+    return _svg(560, 300, "The rounding of the nominal run and the rest that holds it",
+                "".join(parts))  # fmt: skip
+
+
+# --- Tier 11a: the Boris step ----------------------------------------------------------------
+
+
+def _boris_inputs(omega_dt):
+    """A proton at 10^6 m/s across 1 T in a plane, stepped at Omega dt = omega_dt: the charge,
+    the mass, B, the first velocity, the step, the exact radius and Omega, as Quantities."""
+    from engine.tier0_kinematics_scalar.quantity import (
+        DIMENSIONLESS,
+        METRE_PER_SECOND,
+        Quantity,
+    )
+    from engine.tier11a_charge.units import ELEMENTARY_CHARGE, PROTON_MASS, TESLA
+
+    q, m, b = ELEMENTARY_CHARGE, PROTON_MASS, decimal("1", TESLA)
+    speed = decimal("1e6", METRE_PER_SECOND)
+    omega = q * b / m
+    dt = Quantity(omega_dt, DIMENSIONLESS) / omega
+    return q, m, b, Vector2(speed, 0.0 * METRE_PER_SECOND), dt, speed / omega, omega
+
+
+def boris_polygon():
+    """Boris's orbit at Omega dt = 0.5: thirteen steps from the origin, its vertices joined,
+    on the circle the vertices share, beside the true circle and the true places at the same
+    times. The polygon's circle is larger by sqrt(1 + (Omega dt/2)^2) and its vertices fall
+    behind the true places by Omega dt - 2 atan(Omega dt/2) a step (A11.12)."""
+    from engine.tier11a_charge import lorentz
+
+    q, m, b, v, dt, radius, omega = _boris_inputs(0.5)
+    r = radius.value
+    origin = Vector2(0.0 * METRE, 0.0 * METRE)
+    vertices = []
+    for n in range(14):
+        place, _ = lorentz.boris_orbit(origin, v, q, m, b, dt, n)
+        vertices.append((place[0].value / r, place[1].value / r))
+    truth = [(math.sin(0.5 * n), -(1.0 - math.cos(0.5 * n))) for n in range(14)]
+    factor = lorentz.boris_radius_factor(omega * dt).value
+    size, scale, cx, cy = 300, 118.0, 405.0, 40.0
+
+    def px(point):
+        return cx + scale * point[0], cy - scale * point[1]
+
+    circle = (
+        f'<circle cx="{px((0, -1))[0]:.1f}" cy="{px((0, -1))[1]:.1f}" r="{scale:.1f}" '
+        f'style="fill:none;stroke:{_INK["ink-3"]};stroke-width:1.4;stroke-dasharray:5 4"/>'
+    )
+    # the polygon's own circle: the vertices lie at `factor` times the radius from the centre
+    centre = _circumcentre(vertices[0], vertices[1], vertices[2])
+    wide = (
+        f'<circle cx="{px(centre)[0]:.1f}" cy="{px(centre)[1]:.1f}" r="{scale * factor:.1f}" '
+        f'style="fill:none;stroke:{_INK["range"]};stroke-width:1;stroke-dasharray:2 3"/>'
+    )
+    polygon = " ".join(f"{px(p)[0]:.1f},{py:.1f}" for p, py in ((p, px(p)[1]) for p in vertices))
+    parts = [circle, wide]
+    parts.append(
+        f'<polyline points="{polygon}" style="fill:none;stroke:{_INK["range"]};'
+        'stroke-width:1.8;stroke-linejoin:round"/>'
+    )
+    for p in truth:
+        parts.append(
+            f'<circle cx="{px(p)[0]:.1f}" cy="{px(p)[1]:.1f}" r="2.6" '
+            f'style="fill:{_INK["truth"]}"/>'
+        )
+    for p in vertices:
+        parts.append(
+            f'<circle cx="{px(p)[0]:.1f}" cy="{px(p)[1]:.1f}" r="3" style="fill:{_INK["range"]};'
+            'stroke:var(--sheet);stroke-width:1"/>'
+        )
+    lag = lorentz.boris_phase_error(omega * dt).value
+    parts.append(_legend(14, 24, [
+        ("truth", "the true places at 0.5 rad a step"),
+        ("range", "Boris's places, 0.4900 rad a step"),
+        ("ink-3", "the true circle, radius m v/(q B)"),
+    ]))  # fmt: skip
+    parts.append(_text(14, 96, f"vertex circle {factor:.4f} times larger", colour="range"))
+    parts.append(_text(14, 114, f"phase lag {abs(lag):.4f} rad a step", colour="range"))
+    return _svg(560, size, "Boris's orbit at Omega dt = 0.5 beside the true circle", "".join(parts))
+
+
+def _circumcentre(a, b, c):
+    """The centre of the circle through three points."""
+    ax, ay = a
+    bx, by = b
+    cx, cy = c
+    d = 2.0 * (ax * (by - cy) + bx * (cy - ay) + cx * (ay - by))
+    ux = ((ax * ax + ay * ay) * (by - cy) + (bx * bx + by * by) * (cy - ay)
+          + (cx * cx + cy * cy) * (ay - by)) / d  # fmt: skip
+    uy = ((ax * ax + ay * ay) * (cx - bx) + (bx * bx + by * by) * (ax - cx)
+          + (cx * cx + cy * cy) * (bx - ax)) / d  # fmt: skip
+    return ux, uy
+
+
+def boris_errors():
+    """The two errors against Omega dt on log axes: the polygon's radius too large, and the
+    phase it falls behind in a turn. Both fall as (Omega dt)^2: halve the step, a quarter."""
+    from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity
+    from engine.tier11a_charge import lorentz
+
+    steps = [10.0 ** (-2.0 + 0.1 * k) for k in range(0, 17)]  # 0.01 to 0.316
+    radius, phase = [], []
+    for x in steps:
+        dt = Quantity(x, DIMENSIONLESS)
+        radius.append((x, lorentz.boris_radius_factor(dt).value - 1.0))
+        phase.append((x, abs(lorentz.boris_phase_error(dt).value) * 2.0 * math.pi / x))
+    frame = _Frame(78, 26, 450, 230, (0.01, 0.4), (1e-6, 1e-1), xlog=True, ylog=True)
+    parts = [frame.axes([(0.01, "0.01"), (0.1, "0.1")], _powers_of_ten(-6, -1),
+                        "Omega dt, radians turned by the field in one step", "")]  # fmt: skip
+    parts.append(frame.line(radius, "range", 2.2))
+    parts.append(frame.line(phase, "truth", 2.2))
+    for mark in (0.01, 0.1):
+        k = steps.index(min(steps, key=lambda s: abs(s - mark)))
+        parts.append(frame.dots([radius[k], phase[k]], "ink"))
+    parts.append(_legend(frame.x(0.0125), frame.y(6e-2), [
+        ("range", "radius too large: 1.250e-5 at 0.01, 1.249e-3 at 0.1"),
+        ("truth", "phase behind a turn: 5.236e-5 and 5.228e-3 rad"),
+    ]))  # fmt: skip
+    return _svg(560, 300, "Boris's radius and phase errors against Omega dt", "".join(parts))
