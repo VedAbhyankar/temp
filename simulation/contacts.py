@@ -4,11 +4,6 @@ The scene's shaped bodies are tried pair by pair. The touching pairs are solved
 together, island by island, by the engine's sequential impulses; the result is
 applied, each touched body's calculators begin again, and each island is logged with
 its checks. Derivation: docs/tier_notes/tier7.md, "The contact step".
-
-The engine's Tier 7 decides and solves on plain bodies. This module holds what a scene adds:
-which bodies take part, the scene's restitution and each pair's own, the lag a planet's pull
-gives each body, the law checks of each island, and the log. `resolve` is the entry point
-the scene calls after each step. The last part registers the bend of A7.6 for the sandbox.
 """
 
 import itertools
@@ -30,7 +25,7 @@ from engine.tier7_collision.impulse import OURS, checked_range, checked_restitut
 from simulation import rigidity, universe
 
 ELASTIC = decimal("1", DIMENSIONLESS)  # the scene's restitution until one is chosen (A7.14)
-LAWS = ("momentum", "angular momentum", "energy")  # the laws each island's contact is checked on
+LAWS = ("momentum", "angular momentum", "energy")
 HIGHEST = 10.0  # a bent restitution's top: each contact multiplies a closing speed by at most it
 
 
@@ -45,12 +40,10 @@ class PointRecord:
     __slots__ = ("position", "normal", "depth", "impulse", "ids")
 
     def __init__(self, position, normal, depth, impulse, ids):
-        """A point's record, with the attributes the class describes."""
         self.position, self.normal, self.depth = position, normal, depth
         self.impulse, self.ids = impulse, ids
 
     def __repr__(self):
-        """The two ids, the place and the impulse."""
         return f"PointRecord({self.ids}, at {self.position}, j = {self.impulse})"
 
 
@@ -70,14 +63,6 @@ class Contact:
     )  # fmt: skip
 
     def __init__(self, time, moving, static_ids, pairs, points, island, before, after):
-        """Log one island at `time`, and check the laws it must keep (A7.17).
-
-        moving: the island's moving bodies, as the scene's objects.
-        island: the engine's record of it, with its `proven` and `reasons`.
-        before, after: id -> (v, omega), as the solve took and left them.
-        Momentum and angular momentum are expected kept where no static body pushes; energy
-        where every restitution is exactly 1. "kept" is whether the ranges before and after agree.
-        """
         self.time, self.static_ids, self.pairs, self.points = time, static_ids, pairs, points
         self.moving_ids = [obj.id for obj in moving]
         self.proven, self.reasons = island["proven"], list(island["reasons"])
@@ -97,11 +82,9 @@ class Contact:
 
     @property
     def object_ids(self):
-        """The ids of the island's moving bodies, then its static ones."""
         return tuple(self.moving_ids) + tuple(self.static_ids)
 
     def __repr__(self):
-        """The ids and the time."""
         return f"Contact({self.object_ids}, at {self.time})"
 
 
@@ -110,7 +93,6 @@ class Contacts:
     apart at the end of the last step, and the log."""
 
     def __init__(self):
-        """A scene's contact state, begun elastic with no pair's own restitution and no log."""
         self.restitution = ELASTIC
         self.pairs = {}  # frozenset of two ids -> e
         self.apart = set()  # frozensets of two ids, surely apart at the last step's end
@@ -141,12 +123,10 @@ class Contacts:
         self.apart = {key for key in self.apart if object_id not in key}  # A7.16
 
     def removed(self, object_id):
-        """A body taken out of the scene: forget it, and drop its pairs' own restitutions."""
         self.forget(object_id)
         self.pairs = {key: e for key, e in self.pairs.items() if object_id not in key}
 
     def reset(self):
-        """Begin again: no pair known apart, no log. The restitutions stay."""
         self.apart, self.log = set(), []
 
 
@@ -161,9 +141,6 @@ def takes_part(obj):
 def resolve(scene, was):
     """The contact step after a scene's step: every island solved, applied and logged.
 
-    The order is: try each pair (broad, then narrow phase), solve the touching ones by
-    island, apply the velocities, check each island's laws, and begin each touched body's
-    calculators again.
     was: the place each body in a planet's pull had when the step began, for the lag.
     Returns the step's Contact records (A7.15).
     """
@@ -200,12 +177,9 @@ def resolve(scene, was):
 
 
 def _pairs(candidates, state, margin=0.0, kept=frozenset()):
-    """The pairs surely apart, and the touching ones as the solver takes them.
-
-    Returns (apart, touching): `apart` the set of pair keys, `touching` a list of
-    (i, j, Manifold, e). A pair in `kept`, the keys of pairs in contact the step before, is
-    found touching across a gap of up to `margin` (Tier 8, A8.6).
-    """
+    """The pairs surely apart, and the touching ones as the solver takes them:
+    (i, j, Manifold, e). The pairs in `kept`, keys of pairs in contact the step before, are
+    found touching across a gap of up to `margin` (Tier 8, A8.6)."""
     outlines = [_outline(obj) for obj in candidates]
     fixed = [obj.static for obj in candidates]
     near = set(broad.pairs([outline.bounds(o) for o in outlines], fixed))
@@ -227,7 +201,6 @@ def _pairs(candidates, state, margin=0.0, kept=frozenset()):
 
 
 def _key(candidates, i, j):
-    """The pair's key: the frozenset of its two bodies' ids."""
     return frozenset((candidates[i].id, candidates[j].id))
 
 
@@ -274,10 +247,7 @@ def _rates(scene, obj, was):
 
 
 def _record(scene, candidates, island, resolution, before, touching):
-    """The log's Contact for one island of the resolution (A7.17).
-
-    candidates: the bodies in the order the solver took them. before: index -> (v, omega).
-    """
+    """The log's record of one island (A7.17)."""
     pairs = set(island["manifolds"])
     moving = [candidates[k] for k in island["bodies"]]
     static_ids = sorted(
@@ -301,12 +271,8 @@ def _record(scene, candidates, island, resolution, before, touching):
 
 
 def _totals(bodies, velocities):
-    """The momentum, the angular momentum about the origin and the kinetic energy of the bodies.
-
-        p = sum m v,   L = sum (x cross m v + I omega),   K = sum (m v^2 / 2 + I omega^2 / 2)
-
-    On their places as the step reached them and the velocities given: id -> (v, omega).
-    """
+    """The momentum, the angular momentum about the origin and the kinetic energy of the
+    bodies, on their places as the step reached them and the velocities given."""
     found = {}
     for obj in bodies:
         v, omega = velocities[obj.id]
@@ -331,10 +297,8 @@ def _checked(record):
 
 
 def _begin_again(scene, obj):
-    """A touched body's calculators begin a new stretch from the velocity and spin set (A7.15).
-
-    Its turning calculator does too, and its watches start over (A4.11).
-    """
+    """A touched body: its calculator and its turning calculator begin a new stretch from
+    the velocity and spin the contact set; its watches start over (A7.15, A4.11)."""
     scene.begin_after_contact(obj)  # A7.15
 
 
@@ -375,11 +339,8 @@ def withheld(scene):
 
 
 def restitution_rule(scene):
-    """(range, words) of e in the scene's universe (A7.6).
-
-    The range is (lowest, highest) as plain numbers, and the words are what a refusal adds to
-    name its bend of A7.6. In our universe: ((0, 1), "").
-    """
+    """(range, words): the range e may take in the scene's universe, as plain numbers, and the
+    words a refusal adds naming its bend of A7.6; ((0, 1), "") in ours."""
     lowest, highest = scene.rule("A7.6")
     return (lowest.value, highest.value), scene.universe.named("A7.6")
 
@@ -459,13 +420,10 @@ universe.register_bend(
 
 
 def _crossings(scene, record):
-    """What moving each body as one leaves out (A7.21, A9.14, A9.20).
-
-    For a body with a material, the blow's record from simulation.rigidity: its crossing time
-    tau, the band Delta v tau within which its points keep to the rigid motion, and whether tau
-    is short beside the step. For one with no material, the flag that it is rigid by assumption
-    (A7.21): an infinite speed of sound.
-    """
+    """A7.21, A9.14, A9.20: what moving each body as one leaves out. For a body with a
+    material, the blow's record from simulation.rigidity: its crossing time tau, the band
+    Delta v tau within which its points keep to the rigid motion, and whether tau is short
+    beside the step; for one with none, the flag that it is rigid by assumption (A7.21)."""
     found = {}
     for object_id in record.moving_ids:
         material = scene.material(object_id)

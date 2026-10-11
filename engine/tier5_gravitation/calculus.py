@@ -1,11 +1,8 @@
 """Vector calculus by dual numbers, each derivative exact within its range (A5.18).
 
 The gradient of a scalar field, and the divergence and the curl of a vector field. A
-dual number a + b e, with e^2 = 0, carries a value and its slope together. Each operation
-on duals applies the rule of its derivative (the sum, product and quotient rules below), so
-a function written for quantities gives its slope at a place with no formula of its own.
-Its base and its slope may be duals of an earlier seed, so a derivative can be
-differentiated again: a gradient of a gradient gives the second derivatives.
+dual number a + b e, with e^2 = 0, carries a value and its slope together. Its base and
+its slope may be duals of an earlier seed, so a derivative can be differentiated again.
 
 Derivation: docs/tier_notes/tier5.md, "The potential, the field and the force".
 """
@@ -22,18 +19,13 @@ _ONE, _ZERO = Quantity(1.0, DIMENSIONLESS), Quantity(0.0, DIMENSIONLESS)
 class Dual(Quantity):
     """A dual number base + slope e: a quantity with its slope along one seeded axis (A5.18).
 
-    Its range is the base's, so a dual is also a quantity and runs through any function that
-    takes one.
-
-    tag: the seed's number, larger for a later seed; base and slope may each be a dual of an
-    earlier seed.
+    tag: the seed's; base and slope may each be a dual of an earlier seed.
     """
 
     __slots__ = ("base", "slope", "tag")
 
     @staticmethod
     def of(value, slope, tag):
-        """The dual with this `value` as its base and this `slope`, of the seed `tag`."""
         dual = object.__new__(Dual)
         q._set(dual, value.value, value.dimension, value.radius)
         object.__setattr__(dual, "base", value)
@@ -56,7 +48,6 @@ class Dual(Quantity):
         return "constant"
 
     def __add__(self, other):
-        """(a + a' e) + (b + b' e) = (a + b) + (a' + b') e; a constant adds to the base alone."""
         meets = self._meets(other)
         if meets == "later":  # Python tries no reflected method between two duals
             return other.__radd__(self)
@@ -67,24 +58,17 @@ class Dual(Quantity):
     __radd__ = __add__
 
     def __neg__(self):
-        """-(a + a' e) = -a - a' e"""
         return Dual.of(-self.base, -self.slope, self.tag)
 
     def __sub__(self, other):
-        """The difference, as the sum with the negative of `other`."""
         if other is self:  # A0.20: one number less itself is exactly zero, slope and all
             return Dual.of(self.base - self.base, self.slope - self.slope, self.tag)
         return self + (-other)
 
     def __rsub__(self, other):
-        """A constant less this dual."""
         return (-self) + other
 
     def __mul__(self, other):
-        """The product rule: (a + a' e)(b + b' e) = a b + (a' b + a b') e.
-
-        A constant scales the base and the slope alike.
-        """
         if isinstance(other, Vector):
             return NotImplemented
         meets = self._meets(other)
@@ -98,7 +82,6 @@ class Dual(Quantity):
     __rmul__ = __mul__
 
     def __truediv__(self, other):
-        """The quotient rule: (a / b)' = (a' b - a b') / b^2; a constant divides both."""
         meets = self._meets(other)
         if meets == "later":
             return other.__rtruediv__(self)
@@ -109,12 +92,10 @@ class Dual(Quantity):
         return Dual.of(self.base / other, self.slope / other, self.tag)
 
     def __rtruediv__(self, other):
-        """A constant over this dual."""
         below = self.base  # (c / b)' = -c b' / b^2, c a constant along this seed
         return Dual.of(other / below, -(other * self.slope) / (below * below), self.tag)
 
     def __abs__(self):
-        """|x| as x or -x, by the sign of its range; refused where the range holds zero."""
         if self.lower <= 0.0 <= self.upper:
             raise IndeterminateError(
                 f"a size |x| has no slope where x may be zero, and x here is "
@@ -123,7 +104,6 @@ class Dual(Quantity):
         return self if self.value > 0.0 else -self
 
     def __repr__(self):
-        """The base, the slope and the seed's tag."""
         return f"Dual({self.base!r}, slope={self.slope!r}, tag={self.tag})"
 
 
@@ -158,8 +138,7 @@ def cos(x):
     return _series(x, "cos")
 
 
-# (function, value, radius) -> its range: a nested dual asks for each many times
-_SERIES = {}
+_SERIES = {}  # (function, value, radius) -> its range: a nested dual asks for each many times
 _TURN = 2.0 * angles.PI
 
 
@@ -185,22 +164,14 @@ def _new_tag():
 
 
 def _seeded(x, axis, tag):
-    """The place x + e u_axis, each component a dual of the seed `tag` (A5.18).
-
-    Component `axis` has slope 1 and the others slope 0, so the slope of f at this place is
-    df/dx_axis.
-    """
+    """The place x + e u_axis, each component a dual of the seed `tag` (A5.18)."""
     return Vector(
         *(Dual.of(c, _ONE if k == axis else _ZERO, tag) for k, c in enumerate(x.components))
     )
 
 
 def _slope(value, tag, x):
-    """A function's slope along the seed `tag`, read from its value.
-
-    A value that is no dual of this seed does not depend on the seed's axis, so its slope is
-    zero, in the units of value per unit of length.
-    """
+    """A function's slope along the seed `tag`, read from its value; zero where it has none."""
     if isinstance(value, Dual) and value.tag == tag:
         return value.slope
     return 0.0 * (value.dimension / x.dimension)

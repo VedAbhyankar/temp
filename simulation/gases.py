@@ -18,14 +18,13 @@ from engine.tier0_kinematics_scalar.quantity import METRE, SECOND, Quantity, req
 from engine.tier1_vectors.vector import Vector
 from engine.tier2_dynamics.closed_form import checked_mass, checked_vector
 from engine.tier2_dynamics.units import KILOGRAM
-from engine.tier12_thermodynamics import diagnostics, walls
+from engine.tier12_thermodynamics import walls
 from engine.tier12_thermodynamics.gas import Disc, HardDiscGas
 from engine.tier12_thermodynamics.units import BOLTZMANN, KELVIN
 
 STARTS = ("maxwellian", "one speed")
 ARITHMETICS = ("ranges", "binary64")
 PLACING_TRIES = 2000  # random sequential addition: tries for each disc before refusing
-MIDDLE_INSET = 4  # diameters from each wall to the box's middle, past the walls' layers (A12.35)
 METRE_PER_SECOND = METRE / SECOND
 
 
@@ -40,14 +39,9 @@ class SceneGas:
         self.seed, self.start, self.arithmetic = seed, start, arithmetic
         self.walls_kind, self.wall_temperature = walls_kind, wall_temperature
         self.settle, self.origin = settle, origin
-        self.meet = True  # A12.3: the discs meet, unless the universe bends it
         self.snapshot_spacing = None  # seconds between snapshots of the speeds, or None
         self.holes = []  # (wall name, low, high): openings in the box's walls (A12.34)
         self.snapshots = []  # (time on the scene's clock, velocities as lists of numbers)
-        self.columns = []  # (time, each inside disc's place on the first axis), a snapshot's
-        self.heat_log = []  # (time, {wall: heat it has given so far, J}), with each snapshot
-        self.wall_settings = {}  # wall name -> (kind, kelvin): a wall set apart from the rest
-        self.middles = []  # the centres per unit area in the box's middle, at each snapshot
         self.engine = None
         self.build()
 
@@ -77,23 +71,12 @@ class SceneGas:
             plane.kind = self.walls_kind
             plane.temperature = self.wall_temperature
             plane.holes = [(low, high) for name, low, high in self.holes if name == plane.name]
-            if plane.name in self.wall_settings:  # A12.92: one wall set apart, say hot or cold
-                plane.kind, plane.temperature = self.wall_settings[plane.name]
         stream = random.Random(f"{self.seed} walls").random  # A12.18: the walls' own numbers
         self.engine = HardDiscGas(
             discs, Vector(*corner), Vector(*far), arithmetic=self.arithmetic, planes=planes,
-            uniform=stream, meet=self.meet,
+            uniform=stream,
         )  # fmt: skip
-        self.snapshots, self.columns, self.heat_log, self.middles = [], [], [], []
-
-    def _snapshot(self, moment):
-        """The velocities, the places along the first axis, each wall's heat and the middle's
-        density, now."""
-        engine = self.engine
-        self.snapshots.append((moment, engine.velocities_inside()))
-        self.columns.append((moment, [d.nominal_place(engine.now)[0] for d in engine.inside()]))
-        self.heat_log.append((moment, dict(engine.wall_heat)))
-        self.middles.append(self.middle_density())
+        self.snapshots = []
 
     def advance_to(self, time):
         """Every event up to the scene's `time` (seconds), and every snapshot due by then."""
@@ -105,17 +88,8 @@ class SceneGas:
         while last + self.snapshot_spacing <= end:
             last += self.snapshot_spacing
             self.engine.advance_to(last)
-            self._snapshot(last + self.origin)
+            self.snapshots.append((last + self.origin, self.engine.velocities_inside()))
         self.engine.advance_to(end)
-
-    def middle_density(self):
-        """The centres per unit area (volume) in the box less MIDDLE_INSET diameters on every
-        side, now, or None where the box holds no such middle (A12.35)."""
-        inset = MIDDLE_INSET * self.diameter.value
-        if any(s <= 2.0 * inset for s in self.size):  # A12.35: a middle past the walls' layers
-            return None
-        inside = [list(d.nominal_place(self.engine.now)) for d in self.engine.inside()]
-        return diagnostics.middle_density(inside, [0.0] * self.axes, self.size, inset)
 
     def place(self, index):
         """Disc `index`'s nominal place on the scene's axes: the gas's low corner added."""
@@ -238,8 +212,6 @@ class GasesMixin:
         settle_s = 0.0 if settle is None else require(settle, SECOND, "a settling time").value
         gas = SceneGas(name, count, corner, lengths, temperature, mass, diameter, seed, start,
                        arithmetic, walls_kind, wall_kelvin, settle_s, self.time.value)  # fmt: skip
-        gas.meet = self.rule("A12.3")  # A12.3: the discs meet, as the universe has it
-        gas.build()
         self._gas_table()[name] = gas
         return gas
 
@@ -285,20 +257,6 @@ class GasesMixin:
         gas.walls_kind, gas.wall_temperature = probe.kind, kelvin
         for plane in gas.engine.planes:
             plane.kind, plane.temperature = probe.kind, kelvin
-
-    def set_gas_wall(self, name, wall, kind, temperature=None):
-        """One wall of the gas made `kind`, a thermal wall at `temperature`, the others kept:
-        a hot wall and a cold one carry heat across the gas (A12.92). Kept through a reset."""
-        gas = self.gas(name)
-        plane = gas.engine.plane(wall)
-        kelvin = (
-            None
-            if temperature is None
-            else require(temperature, KELVIN, "a wall's temperature").value
-        )
-        probe = walls.Plane("probe", 0, 0.0, kind=kind, temperature=kelvin)  # A12.17: checked
-        gas.wall_settings[plane.name] = (probe.kind, kelvin)
-        plane.kind, plane.temperature = probe.kind, kelvin
 
     def remove_gas(self, name):
         del self._gas_table()[self.gas(name).name]

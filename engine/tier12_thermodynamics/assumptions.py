@@ -43,13 +43,9 @@ ASSUMPTIONS = (
         "Smooth hard discs and spheres",
         "Discs (spheres in space) take room, each apart from every other; two meet when their centres are "
         "the sum of their radii apart and leave by Tier 4's elastic collision along the line of "
-        "centres; a specular wall reverses the velocity's part along its normal, exactly. A "
-        "scene may bend the meeting off (Scene.bend): its discs then pass through one another.",
+        "centres; a specular wall reverses the velocity's part along its normal, exactly.",
         [
             f"{_PKG}.gas.Disc.__init__",
-            f"{_GAS}._predict",
-            "simulation.gases.GasesMixin.add_gas",
-            "simulation.thermal_bends._meet_changed",
             f"{_GAS}._check_apart",
             f"{_GAS}._proven_meeting",
             f"{_PKG}.meeting.discs_meet",
@@ -59,7 +55,6 @@ ASSUMPTIONS = (
             f"{_T}two_discs_head_on_meet_at_the_calculators_moment_within_the_proven_range",
             f"{_T}every_meeting_is_tier_4s_elastic_collision_keeping_momentum_and_energy",
             f"{_T}two_spheres_in_space_meet_obliquely_at_the_calculators_moment",
-            "tests/test_tier12_brownian.py::test_a_gas_whose_molecules_never_meet_keeps_one_speed",
         ],
     ),
     Assumption(
@@ -205,21 +200,5 @@ ASSUMPTIONS = (
         "read the discs still inside.",
         [f"{_GAS}._escape", f"{_GAS}._predict", f"{_GAS}.inside"],
         [f"{_T}a_disc_through_a_hole_in_the_box_leaves_the_gas_counted_with_its_speed"],
-    ),
-    Assumption(
-        "A12.35",
-        "Discs crowd the walls of a dense gas",
-        "A hard wall holds a surface excess of discs, so the middle of a box is thinner than "
-        "N / V on the box the centres reach: by a share s = c_d ρ σ^(d+1) Σ 2/L' to first order "
-        "(c_2 = 2/3, c_3 = π/4), an estimate: 5.4 % at η 0.430 with 400 discs, where a run "
-        "counts 4.2 ± 0.3 %. Z on the reach is "
-        "set beside (1 - s) Z(η (1 - s)), the shift's whole size joined to its range; the "
-        "equation of state is tested at the density counted in the box's middle, four "
-        "diameters in from each wall.",
-        [f"{_PKG}.equations_of_state.wall_excess_share", f"{_DIAG}.middle_density"],
-        [
-            f"{_T}a_crowded_box_thins_its_middle_and_the_middle_reads_hendersons_z",
-            f"{_T}the_walls_excess_is_the_first_moment_of_a_half_disc_or_half_ball",
-        ],
     ),
 )

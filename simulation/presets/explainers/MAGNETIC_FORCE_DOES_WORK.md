@@ -2,7 +2,7 @@
 
 **The calculator's answer.** A force along v does work at the rate F_∥ v. With 1% of the magnetic force's size along v, F_∥ = 0.01 q v B, the speed grows as dv/dt = 0.01 q B v/m = 0.01 Ω v: exponentially, by e^(0.01 × 2π) = **1.0648** a turn. The radius m v/(q B) grows with it, and energy appears from nothing.
 
-**In the scene.** The proton of [A proton turned by one tesla](preset:CYCLOTRON_ORBIT), in a universe that bends A11.6 to a share of 0.01 along v (`scene.bend("A11.6", ...)`). The run stops after two turns, 1258 steps.
+**In the scene.** The proton of [A proton turned by one tesla](preset:CYCLOTRON_ORBIT), with `set_lorentz_what_if(0.01)`. The run stops after two turns, 1258 steps.
 
 **Look.**
 
@@ -18,7 +18,7 @@
 
 ```python
 cyclotron_orbit(scene)
-scene.bend("A11.6", decimal("0.01", DIMENSIONLESS))  # 1% of the force along v
+scene.set_lorentz_what_if(0.01)
 scene.stop_at_time(decimal("1.3133e-7", SECOND))  # two turns
 ```
 

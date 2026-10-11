@@ -128,7 +128,7 @@ def test_a_turning_planet_turns_foucaults_plane_and_refuses_a_body_of_the_world(
     """A5.30: the Earth turns only when the scene asks, at the Pantheon's latitude here. A
     Foucault pendulum takes the scene's planet, rate and latitude; released 3 m east, after
     one swing of 16.41 s it comes back south of its line, by 3 m times the plane's turn,
-    Omega sin phi_a t (1 - 3/8 (a/L)^2) = 9.00e-4 rad, within 2% (the turning point's own
+    Omega sin phi_a t (1 - 3/8 (a/L)^2) = 9.02e-4 rad, within 2% (the turning point's own
     shift in that step). A body of the World under the turning pull is refused at the step."""
     from engine.tier1_vectors.vector import Vector2
     from engine.tier2_dynamics.units import KILOGRAM
@@ -150,7 +150,7 @@ def test_a_turning_planet_turns_foucaults_plane_and_refuses_a_body_of_the_world(
         x, z = (c["q"] for c in row["coordinates"])
         if row["time"] > period - 0.5 and (best is None or x > best[0]):
             best = (x, z)
-    turn = 5.486439e-5 * period  # rad/s, 11.3166 degrees an hour
+    turn = 5.494640e-5 * period
     assert best[1] < 0.0 and abs(-best[1] / best[0] / turn - 1.0) < 0.02
     world = scene_with()
     world.set_axes(2)

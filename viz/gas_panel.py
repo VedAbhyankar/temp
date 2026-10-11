@@ -107,13 +107,7 @@ def _row(scene, gas):
         unit = "N/m" if gas.axes == 2 else "Pa"
         pressure = f"{p['mean']:.5g} ± {p['error']:.2g} {unit}"
         z = f"{p['z']:.4f} ± {p['z_error']:.4f} at packing {p['packing']:.4f}"
-        model = (f"{p['model']} {p['z_unshifted']:.4f}, the walls' excess allowed "
-                 f"{p['z_predicted']:.4f} ± {p['z_range']:.4f}: {p['verdict']}")  # fmt: skip
-        middle = p["middle"]
-        if middle:
-            model += (f"; the middle at packing {middle['packing']:.4f}: "
-                      f"{middle['z']:.4f} ± {middle['z_error']:.4f} beside "
-                      f"{middle['z_predicted']:.4f}, {middle['verdict']}")  # fmt: skip
+        model = f"{p['model']} {p['z_predicted']:.4f}: {p['verdict']}"
         ideal = p["ideal_verdict"]
     s = gas_readings.speeds(scene, gas.name)
     if s is None:

@@ -200,65 +200,6 @@ def fast_ball_sticks_to_one_at_rest(scene):
 # --- clocks -----------------------------------------------------------------------------------
 
 
-def light_clock(scene):
-    scene.set_axes(2)
-    scene.set_step_size(decimal("1e-10", SECOND))
-    scene.set_relativity(True)
-    across = Vector2(ZERO, decimal("1", METRE))
-    scene.add_light_clock("At rest", Vector2(ZERO, ZERO), across, STILL)
-    scene.add_light_clock("At 0.6 c", Vector2(ZERO, decimal("2", METRE)), across, speed("0.6"))
-    moving_mirror = scene.objects()[2]
-    six_ticks_at_rest = decimal("12", METRE) / C  # six round trips of 2 m at c
-    scene.watch_proper_time(moving_mirror.id, six_ticks_at_rest)
-    scene.stop_at_time(decimal("55e-9", SECOND))
-
-
-def barn_and_pole(scene):
-    """A pole 20 m long at rest, moving at γ = 2, and a barn 10 m long: its two ends are two
-    bodies, a rigid pole being refused (A13.14). The doors shut at the moment the barn's frame
-    has the pole inside, two named events, read in the pole's frame by the slider."""
-    scene.set_axes(2)
-    scene.set_step_size(decimal("1e-9", SECOND))
-    scene.set_relativity(True)
-    gamma, barn = decimal("2", DIMENSIONLESS), decimal("10", METRE)
-    v = velocity_of_gamma(gamma)
-    scene.add_object("Near door", Vector2(ZERO, ZERO), STILL, NO_ACCELERATION)
-    scene.add_object("Far door", Vector2(barn, ZERO), STILL, NO_ACCELERATION)
-    contracted = decimal("20", METRE) / gamma  # A13.4: the pole's length in the barn's frame
-    rear = scene.add_object("Pole's rear", Vector2(-contracted, ZERO), v, NO_ACCELERATION)
-    front = scene.add_object("Pole's front", Vector2(ZERO, ZERO), v, NO_ACCELERATION)
-    inside = barn / v[0]  # the front reaches the far door as the rear reaches the near one
-    scene.add_event("Near door shuts", inside, Vector2(ZERO, ZERO))
-    scene.add_event("Far door shuts", inside, Vector2(barn, ZERO))
-    # A13.14: had the far door stayed shut, the front stops there; the earliest the rear can
-    # hear of it is by light run back along the pole, meeting the rear after barn/(c + v).
-    heard = barn / (C + v[0])
-    scene.add_event("Rear first hears", inside + heard, Vector2(heard * v[0], ZERO))
-    scene.watch_position(rear.id, ZERO, axis=0)
-    scene.watch_position(front.id, barn, axis=0)
-    scene.stop_at_time(decimal("60e-9", SECOND))
-
-
-TURN = decimal("0.1", DIMENSIONLESS) * YEAR  # the turnaround's length in the home frame
-
-
-def twin_paradox(scene):
-    """Out at 0.8 c, a turnaround of 0.1 year at a steady proper acceleration that carries the
-    proper velocity from +4c/3 to -4c/3 (du/dt = α, so α = (8/3) c/T), and home at 0.8 c."""
-    scene.set_axes(2)
-    scene.set_step_size(decimal("0.01", DIMENSIONLESS) * YEAR)
-    scene.set_relativity(True)
-    home = scene.add_object("Home twin", Vector2(ZERO, ZERO), STILL, NO_ACCELERATION)
-    traveller = scene.add_object("Travelling twin", Vector2(ZERO, ZERO), speed("0.8"),
-                                 NO_ACCELERATION)  # fmt: skip
-    brake = Vector2(decimal("-8", DIMENSIONLESS) * C / (3.0 * TURN), 0.0 * METRE_PER_SECOND_SQUARED)
-    start_turn = decimal("5", DIMENSIONLESS) * YEAR - 0.5 * TURN
-    scene.schedule_acceleration(traveller.id, start_turn, brake)
-    scene.schedule_acceleration(traveller.id, start_turn + TURN, NO_ACCELERATION)
-    scene.watch_proper_time(traveller.id, decimal("3", DIMENSIONLESS) * YEAR)
-    scene.stop_at_time(decimal("10", DIMENSIONLESS) * YEAR)
-
-
 def one_g_for_a_year(scene):
     scene.set_axes(2)
     scene.set_step_size(0.25 * DAY)
@@ -359,30 +300,6 @@ TIER13B_PRESETS = [
         "0.75 kg c kept, where Newton's m v would read 0.6 before and 0.67 after.",
         fast_ball_sticks_to_one_at_rest,
         "Moving",
-    ),
-    _preset(
-        "LIGHT_CLOCK",
-        "Two light clocks, one moving",
-        "A flash between mirrors 1 m apart ticks every 6.67 ns at rest; at 0.6 c its path is "
-        "the diagonal, 1.25 m each way, and the clock ticks every 8.34 ns.",
-        light_clock,
-        "At 0.6 c: first mirror",
-    ),
-    _preset(
-        "TWIN_PARADOX",
-        "The twins: 10 years at home, 6 on board",
-        "A twin flies 4 light-years out at 0.8 c and back. Home ages 10 years and the traveller "
-        "6.02, the turnaround's 0.1 year included; each twin's account of the other agrees.",
-        twin_paradox,
-        "Travelling twin",
-    ),
-    _preset(
-        "BARN_AND_POLE",
-        "A 20 m pole inside a 10 m barn",
-        "At γ = 2 the pole is 10 m long in the barn's frame, and both doors shut on it at "
-        "once; in the pole's frame the barn is 5 m long and the far door shuts 57.8 ns first.",
-        barn_and_pole,
-        "Pole's front",
     ),
     _preset(
         "ONE_G_FOR_A_YEAR",

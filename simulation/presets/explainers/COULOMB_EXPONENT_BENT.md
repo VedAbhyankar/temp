@@ -2,7 +2,7 @@
 
 **The calculator's answer.** The scene's bent law is k q (r₀/r)^δ/r², δ = 0.02, r₀ = 1 m, the length at which it agrees with ours (A11.18). Inside the shell the field at R/2 is 3.956 × 10⁻³ k Q (r₀/R)^δ/R², pointing inward. With k Q/R² = 8.98755 × 10⁵ V/m and (r₀/R)^δ = 10^0.02 = 1.04713, it is **3722.9 V/m**, a force of **3.72295 μN** on 1 nC.
 
-**In the scene.** The shell of [No field inside a charged shell](preset:CAVENDISHS_SHELL), in a universe whose Coulomb exponent is 2.02 (`scene.bend("A11.3", 0.02)`, docs/UNIVERSES.md). Every reading of the charges flags the bent law.
+**In the scene.** The shell of [No field inside a charged shell](preset:CAVENDISHS_SHELL), in a universe whose Coulomb exponent is 2.02 (`set_coulomb_exponent(2.02)`). Every reading of the charges flags the bent law.
 
 **Look.**
 
@@ -17,7 +17,7 @@
 **Build it yourself.**
 
 ```python
-_shell_scene(scene, "0.02")
+_shell_scene(scene, 2.0 + 1.0 / 50.0)
 ```
 
 **Sources.** MIT 8.02, Walter Lewin, Spring 2002: Lecture 1 (Coulomb's law), Lecture 13 (moving charges in magnetic fields). R. P. Feynman, R. B. Leighton and M. Sands, *The Feynman Lectures on Physics*, Vol. II, ch. 29 (the motion of charges in electric and magnetic fields). J. P. Boris, Proc. 4th Conf. Numerical Simulation of Plasmas (1970); H. Qin et al., *Phys. Plasmas* 20, 084503 (2013).

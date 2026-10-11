@@ -28,18 +28,6 @@ from engine.tier5_gravitation.calculus import Dual, sqrt
 
 _SMALL_M = 0.01  # below it the slopes come from the series
 _TINY = 1e-12  # the AGM stops once c is below this: the next c is below 1e-24 (A11.10)
-_WIDE = 1e-13  # a range of m wider than this is taken by its ends: the AGM's c keeps that width
-
-
-def _by_its_ends(function, m):
-    """The range of a function of m that rises or falls through [m.lower, m.upper] (A11.10).
-
-    K rises and E falls on [0, 1), so each lies between its values at the two ends. Each end is a
-    point, whose AGM closes; a wide range would hold c above the stop for ever, since a - b of
-    two ranges as wide as m's is as wide as they are."""
-    return between(
-        function(Quantity(m.lower, m.dimension)), function(Quantity(m.upper, m.dimension))
-    )
 
 
 def _check(m):
@@ -69,8 +57,6 @@ def k_integral(m):
     if isinstance(m, Dual):
         return Dual.of(k_integral(m.base), _k_slope(m.base) * m.slope, m.tag)
     _check(m)
-    if m.radius > _WIDE:  # A11.10: monotone, so bounded by its ends
-        return _by_its_ends(k_integral, m)
     limit, _ = _agm(m)
     return PI / (2.0 * limit)
 
@@ -80,8 +66,6 @@ def e_integral(m):
     if isinstance(m, Dual):
         return Dual.of(e_integral(m.base), _e_slope(m.base) * m.slope, m.tag)
     _check(m)
-    if m.radius > _WIDE:  # A11.10: monotone, so bounded by its ends
-        return _by_its_ends(e_integral, m)
     limit, total = _agm(m)
     return PI / (2.0 * limit) * (1.0 - total)
 

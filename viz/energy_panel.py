@@ -25,7 +25,6 @@ from PySide6.QtWidgets import QHBoxLayout, QLabel, QVBoxLayout, QWidget
 from viz.formatting import body_label, figure_text
 from viz.panels import VERDICT_COLOURS, _rows, _set_row, _table
 
-NO_ACCOUNT = "is pulled by a force that depends on where the bodies are: the work it does is not counted stretch by stretch."
 NO_MASS = "has no mass, and so no energy: its acceleration is given, and no force causes it."
 
 
@@ -107,13 +106,9 @@ class EnergyPanel(QWidget):
         readings.work_done for it, None for a body without a mass; rates:
         readings.power for it."""
         if body is None or "mass" not in body or account is None:
-            if body is None:
-                text = "No body is selected."
-            elif "mass" in body:
-                text = f"{body['name']} {NO_ACCOUNT}"
-            else:
-                text = f"{body['name']} {NO_MASS}"
-            self.heading.setText(text)
+            self.heading.setText(
+                "No body is selected." if body is None else f"{body['name']} {NO_MASS}"
+            )
             for table in (self.energies, self.work, self.power):
                 table.setRowCount(0)
             self.verdict.setText("")

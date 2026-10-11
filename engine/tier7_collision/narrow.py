@@ -5,11 +5,6 @@ penetration gives the normal; clipping the incident face gives up to two points.
 Decisions are made on the values the step reached, and what the ranges leave open is
 named. Derivation: docs/tier_notes/tier7.md, "The separating axis test" and "The
 contact manifold".
-
-The entry point is `contact`. It returns a Manifold: the unit normal from the first body
-toward the second, up to two ContactPoints, and the questions the ranges left open
-(TOUCHING, REFERENCE, INCIDENT). Two discs, a polygon and a disc, and two polygons each
-have their own routine.
 """
 
 import math
@@ -24,12 +19,8 @@ INCIDENT = "which edge meets the face"
 
 
 def length(gap):
-    """|gap| as a range holding the length of every vector the components' ranges allow (A7.3).
-
-    The value comes from the nominal components. The nearest end takes each component at the
-    end of its range closest to zero, the far end at the end farthest from it. Both are
-    rounded outward past the error of math.hypot.
-    """
+    """|gap|: its value from the nominal components, its range over every vector the
+    components' ranges allow, near and far ends worked directly (A7.3)."""
     nominal = gap.nominal().magnitude()
     near = math.hypot(*(max(0.0, c.lower, -c.upper) for c in gap))
     far = math.hypot(*(max(abs(c.lower), abs(c.upper)) for c in gap))
@@ -55,12 +46,10 @@ class ContactPoint:
     __slots__ = ("position", "depth", "owner", "clipped", "feature")
 
     def __init__(self, position, depth, owner, clipped=False, feature=None):
-        """A point of a contact, with the attributes the class describes."""
         self.position, self.depth, self.owner, self.clipped = position, depth, owner, clipped
         self.feature = feature
 
     def __repr__(self):
-        """The position and the depth."""
         return f"ContactPoint({self.position}, depth={self.depth})"
 
 
@@ -77,16 +66,12 @@ class Manifold:
     __slots__ = ("normal", "points", "separation", "normal_from", "touching", "undecided")
 
     def __init__(self, normal, points, separation, normal_from, touching=True, undecided=()):
-        """A contact of these points, with the attributes the class describes."""
         self.normal, self.points, self.separation = normal, list(points), separation
         self.normal_from, self.touching = normal_from, touching
         self.undecided = list(undecided)
 
     def swapped(self):
-        """The same contact seen from the other body (A7.3).
-
-        The normal turns round, each point's owner and the body named in `normal_from` swap.
-        """
+        """The same contact seen from the other body: the normal turned round."""
         kind, *which = self.normal_from
         points = [
             ContactPoint(
@@ -101,14 +86,12 @@ class Manifold:
         )  # fmt: skip
 
     def __repr__(self):
-        """The normal and the points."""
         return f"Manifold(normal={self.normal}, points={self.points})"
 
 
 def contact(first, second, margin=0.0):
     """Where two outlines touch, a Manifold; None where they are surely apart (A7.3).
 
-    The outlines are a Round (a disc) or a Polygon (a box), in either order.
     Outlines apart on the values the step reached, whose ranges leave it open, give a
     Manifold with no points and `touching` False. margin, in metres: two polygons apart by
     no more than it still give their points, each gap a negative depth (Tier 8's contact
@@ -125,18 +108,14 @@ def contact(first, second, margin=0.0):
 
 
 def _apart(separation, normal_from):
-    """None where the separation is surely above zero; else an empty manifold (A7.3).
-
-    separation: the gap along the axis that separates best, from the narrow routine.
-    The manifold has touching False and names TOUCHING as the question the ranges left open.
-    """
+    """None where surely apart; else an empty manifold, the open question named (A7.3)."""
     if separation.lower > 0.0:  # A7.3: surely apart
         return None
     return Manifold(None, [], separation, normal_from, touching=False, undecided=[TOUCHING])
 
 
 def _undecided_touch(separation):
-    """[TOUCHING] where the separation's range reaches above zero, so touching is open (A7.3)."""
+    """The open question, where the separation's range reaches above zero (A7.3)."""
     return [TOUCHING] if separation.upper > 0.0 else []
 
 
@@ -199,11 +178,7 @@ def _polygon_disc(polygon, disc):
 
 
 def _nearer_corner(v1, v2, c):
-    """The face's corner the centre c lies beyond along the face, or None where it lies beside it.
-
-    The face runs from v1 to v2. c lies beyond v1 where (c - v1) . (v2 - v1) <= 0, and
-    beyond v2 where (c - v2) . (v1 - v2) <= 0.
-    """
+    """The face's corner the centre c lies beyond, or None where it lies beside the face."""
     for corner, other in ((v1, v2), (v2, v1)):
         if (c - corner).dot(other - corner).value <= 0.0:
             return corner
@@ -211,35 +186,24 @@ def _nearer_corner(v1, v2, c):
 
 
 def separations(p, q):
-    """For each face of the polygon p, the gap to the polygon q, as a list of s_i.
+    """For each face of p, how far q's deepest corner lies beyond it.
 
         s_i = min over q's corners w of n_i . (w - v_i)
 
-    s_i is the signed distance from face i's line of q's deepest corner, the one farthest
-    behind it; positive where all of q lies outside the line, which then separates the
-    polygons (A7.3).
+    (A7.3)
     """
     return [least(n.dot(w - v) for w in q.corners) for v, n in zip(p.corners, p.normals)]
 
 
 def _parallel(n, m):
-    """Whether the unit normals n and m may point opposite ways along one line (A7.4).
-
-    Two faces lying flat against each other have such normals, and give one contact between them.
-    """
+    """Whether two unit normals may point opposite ways along one line."""
     across = n.cross(m)
     return across.lower <= 0.0 <= across.upper and n.dot(m).value < 0.0
 
 
 def _polygons(a, b, margin=0.0):
     """Two convex polygons: the separating axis test, then the incident face clipped
-    to the reference face (A7.3, A7.4).
-
-    The reference face is the one of either polygon with the largest separation, the face
-    the contact pushes on. The incident face is the other polygon's face turned most nearly
-    against it. The clipped incident corners are the contact points.
-    margin: a gap up to this still gives points, as a negative depth (A8.6).
-    """
+    to the reference face (A7.3, A7.4)."""
     polygons = (a, b)
     faces = [(s, 0, i) for i, s in enumerate(separations(a, b))]
     faces += [(s, 1, i) for i, s in enumerate(separations(b, a))]
@@ -339,6 +303,5 @@ def _same_points(first, second):
 
 
 def _agree(x, y):
-    """Whether the ranges of two places overlap on every axis."""
     difference = x - y
     return all(c.lower <= 0.0 <= c.upper for c in difference)

@@ -8,7 +8,7 @@ d at a point, with each body's lever arm r x d. Derivation: docs/tier_notes/tier
 """
 
 from engine.tier4_momentum.units import NEWTON_SECOND
-from engine.tier7_collision.impulse import OURS, inverse_inertia, inverse_mass, square
+from engine.tier7_collision.impulse import inverse_inertia, inverse_mass, square
 from engine.tier7_collision.solver import Point
 
 NORMAL, FRICTION, JOINT, ROPE = "normal", "friction", "joint", "rope"
@@ -37,7 +37,6 @@ class Row(Point):
         self.friction = self.wide = None
         self.key, self.persistent, self.bias, self.start = None, False, None, None
         self.e = None
-        self.within = OURS  # A7.6: our universe's range for e, unless a contact sets it
         self.impulse = 0.0 * NEWTON_SECOND
 
     @property

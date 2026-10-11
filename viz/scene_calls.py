@@ -6,7 +6,6 @@ makes and code can make directly: bodies and their motion, forces and torques, t
 fields and choices, watches, the stop and the step.
 """
 
-from simulation import frames as chosen_frames
 from simulation import inputs
 from simulation import universe as universes
 
@@ -20,11 +19,7 @@ PLANETS = ("earth", "moon")  # the planets a scene may stand on (A5.27)
 
 
 class SceneCalls:
-    """The window's edits of the scene; each returns the call's result, or False if refused.
-
-    A drag in a plane or solid view drawn from a frame (Refresh.framed) is typed on the
-    drawing and read back into the scene by simulation.frames.in_scene.
-    """
+    """The window's edits of the scene; each returns the call's result, or False if refused."""
 
     # --- bodies -----------------------------------------------------------------------
 
@@ -33,20 +28,6 @@ class SceneCalls:
         self.selected = body.id
         self._built_by_hand()
         return body.id
-
-    @staticmethod
-    def _place(x):
-        """A place given as a text per component, or already a vector (see place_drawn)."""
-        return inputs.entered_vector("position", x) if isinstance(x, (list, tuple)) else x
-
-    def place_drawn(self, texts):
-        """A place typed on a view as a text per component: the texts themselves, or while the
-        view is drawn from a frame, the scene's place for what that frame reads there
-        (simulation.frames.in_scene, A2.20, A6.13)."""
-        if not self.framed():
-            return texts
-        place = inputs.entered_vector("position", texts)
-        return chosen_frames.in_scene(self.scene, None, "position", place)
 
     def add_object(self, name=None, x=None):
         """Add a body without a mass, at rest with no acceleration, at the origin or at `x`
@@ -62,7 +43,7 @@ class SceneCalls:
                 zero = ["0"] * self.scene.axes
                 at, v, a = (inputs.entered_vector(role, zero) for role in READINGS)
                 if x is not None:
-                    at = self._place(x)
+                    at = inputs.entered_vector("position", x)
             return self._added(self.scene.add_object(name, x=at, v=v, a=a))
 
         return self._attempt("Adding a body", add)
@@ -78,7 +59,7 @@ class SceneCalls:
                 velocity = inputs.entered("velocity", "0")
             else:
                 zero = ["0"] * self.scene.axes
-                position = self._place(zero if x is None else x)
+                position = inputs.entered_vector("position", x or zero)
                 velocity = inputs.entered_vector("velocity", v or zero)
             mass_typed = inputs.entered("mass", mass)
             return self._added(self.scene.add_body(name, x=position, v=velocity, mass=mass_typed))
@@ -202,31 +183,10 @@ class SceneCalls:
         )
 
     def set_at_rest(self, object_id):
-        """A right click's "Set ... at rest": its velocity typed as zero, in the frame the
-        view is drawn from while one is (A2.20), where the scene's velocity is read back
-        from v' = 0 (simulation.frames.in_scene)."""
+        """A right click's "Set ... at rest": its velocity typed as zero."""
         if self.scene.axes == 1:
             return self.apply_field(object_id, "velocity", "0")
-        if not self.framed():
-            return self.apply_vector(object_id, "velocity", ["0"] * self.scene.axes)
-
-        def rest():
-            zero = inputs.entered_vector("velocity", ["0"] * self.scene.axes)
-            at = chosen_frames.in_scene(self.scene, object_id, "velocity", zero)
-            return self.scene.set_velocity(object_id, at)
-
-        return self._attempt("Setting it at rest in the frame", rest)
-
-    def _drawn(self, object_id, role, name):
-        """The vector of a body as the view draws it: the frame's reading of its place,
-        velocity or acceleration, or of a named force, while the view is drawn from one
-        (A2.20, A6.13); the scene's own otherwise."""
-        if role == "force":
-            force = self.scene.forces(object_id)[name]
-            return chosen_frames.along(self.scene, force) if self.framed() else force
-        if not self.framed():
-            return getattr(self.scene.reading(object_id), READINGS[role])
-        return chosen_frames.drawn(self.scene)[object_id][READINGS[role]]
+        return self.apply_vector(object_id, "velocity", ["0"] * self.scene.axes)
 
     def drag_edit(self, object_id, role, name, changes):
         """A drag in a view: the components it moved, {axis: text}, typed into the body's
@@ -237,12 +197,12 @@ class SceneCalls:
 
         def edit():
             if role == "force":
-                partner = self._partner(object_id, name, self.scene.forces(object_id)[name])
-            now = self._drawn(object_id, role, name)
+                now = self.scene.forces(object_id)[name]
+                partner = self._partner(object_id, name, now)
+            else:
+                now = getattr(self.scene.reading(object_id), READINGS[role])
             for axis, text in changes.items():
                 now = inputs.entered_component(role, now, axis, text)
-            if self.framed():  # A2.20, A6.13: typed on the drawing, read back into the scene
-                now = chosen_frames.in_scene(self.scene, object_id, role, now)
             if role != "force":
                 return getattr(self.scene, SETTERS[role])(object_id, now)
             if partner is None:

@@ -54,7 +54,6 @@ from engine.tier12_thermodynamics.assumptions import ASSUMPTIONS as TIER12_ENGIN
 from engine.tier12_thermodynamics.statistical_assumptions import (
     ASSUMPTIONS as TIER12_STATISTICAL_ENGINE,
 )
-from engine.tier11c_fields_that_move.assumptions import ASSUMPTIONS as TIER11C_ENGINE
 from simulation.gas_assumptions import TIER12_GAS_ASSUMPTIONS as TIER12_GAS_SIMULATION
 from simulation.assumptions import ASSUMPTIONS as TIER0_SIMULATION
 from simulation.assumptions import TIER1_ASSUMPTIONS as TIER1_SIMULATION
@@ -74,16 +73,12 @@ from simulation.charge_readings import (  # noqa: F401  Tier 11a's readings, nam
     field_layers,
     field_line,
 )
-from simulation.charge_drawing import drawing as charge_drawing  # noqa: F401  what the views draw
 from simulation.induction_assumptions import TIER11B_SIMULATION
 from simulation.optics_assumptions import TIER11D_SCENE_ASSUMPTIONS as TIER11D_SIMULATION
-from simulation.assumptions import TIER11C_ASSUMPTIONS as TIER11C_SIMULATION
 from simulation.statistical_assumptions import (
     TIER12_STATISTICAL_ASSUMPTIONS as TIER12_STATISTICAL_SIMULATION,
 )
 from simulation import data, gas_readings
-from simulation import frames as chosen_frames
-from simulation import propagation as propagation_rows
 from simulation import rigidity as limits
 from simulation import universe as universes
 from simulation.assumptions import TIER13B_ASSUMPTIONS as TIER13B_SIMULATION
@@ -156,7 +151,6 @@ def frame(scene):
         return None
     rows = [
         {
-            "id": row["id"],
             "name": row["name"],
             "holds": row["holds"],
             "fictitious": {name: figure(f) for name, f in row["fictitious"].items()},
@@ -171,56 +165,6 @@ def frame(scene):
         "counted": scene.fictitious_forces,
         "bodies": rows,
     }
-
-
-def drawn_in_frame(scene, snapshot):
-    """The snapshot as a view draws it from the chosen frame; the snapshot itself while
-    the scene is read in its own (A2.20, A6.13).
-
-    Every body's x, v and a are read there (simulation.frames.drawn), a rigid or static
-    body's angle too; a body with a mass has its forces, pulls and weight read along the
-    frame's axes, the frame's own forces by name ("frame_forces", none unless counted),
-    and as its net force the forces the frame counts, so that m a' = F holds on the
-    drawing exactly when the Frame tab says the laws hold. The calculator's place is the
-    scene's, so none is drawn here. "drawn_in" names the frame, for the view's title, and the id
-    of its rider ("origin"), which stands at x' = 0 and keeps v' = 0 whatever is dragged.
-    """
-    if scene.frame is None:
-        return snapshot
-    seen, chosen = chosen_frames.drawn(scene), snapshot["frame"]
-    rows = {row["id"]: row for row in chosen["bodies"]}  # frame(): one row per body with a mass
-    along = lambda vector: figure(chosen_frames.along(scene, vector))  # noqa: E731
-    objects = []
-    for body in snapshot["objects"]:
-        found = seen[body["id"]]
-        body = dict(body, calculator_x=None, **{k: figure(found[k]) for k in ("x", "v", "a")})
-        if "mass" in body:
-            row, weight = rows[body["id"]], scene.weight(body["id"])
-            body["forces"] = {n: along(f) for n, f in scene.forces(body["id"]).items()}
-            body["pulls"] = {
-                scene.get_object(other).name: along(pull)
-                for other, pull in scene.pulls(body["id"]).items()
-            }
-            body["weight"] = None if weight is None else along(weight)
-            body["frame_forces"] = dict(row["fictitious"]) if chosen["counted"] else {}
-            body["net_force"] = row["counted"]  # A2.20: what the frame counts
-        if "turning" in body:
-            body["turning"] = dict(body["turning"], orientation=figure(found["angle"]))
-        if "static" in body:
-            body["static"] = dict(body["static"], orientation=figure(found["angle"]))
-        objects.append(body)
-    drawn_in = {key: chosen[key] for key in ("rider", "turning", "counted")}
-    drawn_in["origin"] = scene.frame["rider"]  # the id of the body at the frame's origin
-    return dict(snapshot, objects=objects, drawn_in=drawn_in)
-
-
-def frame_path(scene, object_id, indices):
-    """A body's recorded places at the samples `indices`, read from the chosen frame as it
-    stood at each (simulation.frames.path), as (x, y[, z]) for drawing."""
-    return [
-        tuple(c["value"] for c in figure(place)["components"])
-        for place in chosen_frames.path(scene, object_id, indices)
-    ]
 
 
 def snapshot(scene):
@@ -253,7 +197,6 @@ def snapshot(scene):
                     for other, reason in scene.undefined_pulls(obj.id).items()
                 },
                 "energy": energy(scene, obj.id),
-                "pulled": scene.pulled(obj.id),  # a charge's or a pull's: energy is the system's
                 "momentum": figure(momenta.of(obj.mass, reading.v)),
                 "turning_left_out": _figure_or_none(scene.turning_left_out(obj.id)),  # A5.27
             }
@@ -286,7 +229,6 @@ def snapshot(scene):
         "planet": scene.planet,
         "collision_kind": scene.collision_kind,
         "gases": gas_readings.drawing(scene),  # Tier 12: each gas's box and discs, to draw
-        "charged": bool(scene.charges() or scene.sources()),  # Tier 11a: offers the Charges page
         "collisions": collision_rows(scene),
         "restitution": figure(scene.restitution),
         "pair_restitutions": pair_restitution_rows(scene),
@@ -311,30 +253,6 @@ def snapshot(scene):
         "objects": objects,
         "events": event_rows(scene),
     }
-
-
-def charge_page(scene):
-    """The Charges page's reading (A11.6, A11.14, A11.18): each charged body's charge, its
-    electric and magnetic forces, the magnetic part's power (it agrees with zero) and its speed
-    over c, as figures; the sources of E and B by name and kind; and every law bent."""
-    rows = []
-    for row in charge_rows(scene):
-        rows.append({
-            "id": row["id"],
-            "name": row["name"],
-            "charge": figure(row["charge"]),
-            "electric force": figure(row["electric force"]),
-            "magnetic force": figure(row["magnetic force"]),
-            "magnetic power": figure(row["magnetic power"]),
-            "power agrees with zero": row["power agrees with zero"],
-            "beta": figure(row["beta"]),
-            "flag": row["flag"],
-        })  # fmt: skip
-    sources = [
-        {"name": name, "family": family, "kind": type(source).__name__}
-        for name, (family, source) in scene.sources().items()
-    ]
-    return {"charges": rows, "sources": sources, "what ifs": scene.what_ifs()}
 
 
 def event_rows(scene):
@@ -503,7 +421,6 @@ def assumptions_held():
             ("engine", 11, TIER11D_ENGINE),
             ("engine", 12, TIER12_ENGINE),
             ("engine", 12, TIER12_STATISTICAL_ENGINE),
-            ("engine", "11c", TIER11C_ENGINE),
             ("simulation", 0, TIER0_SIMULATION),
             ("simulation", 1, TIER1_SIMULATION),
             ("simulation", 2, TIER2_SIMULATION),
@@ -517,7 +434,6 @@ def assumptions_held():
             ("simulation", 11, TIER11A_SIMULATION),
             ("simulation", 11, TIER11B_SIMULATION),
             ("simulation", 11, TIER11D_SIMULATION),
-            ("simulation", "11c", TIER11C_SIMULATION),
             ("simulation", 12, TIER12_STATISTICAL_SIMULATION),
             ("simulation", 12, TIER12_GAS_SIMULATION),
             ("engine", 13, TIER13B_ENGINE),
@@ -882,8 +798,8 @@ def _system_energies(scene, masses, positions, velocities):
     for mass, v in zip(masses, velocities):
         k = energies.kinetic(mass, v)
         kinetic = k if kinetic is None else kinetic + k
-    if not (scene.acting_fields() or scene.springs() or scene.contact_springs() or scene.charges()):
-        return kinetic, None, kinetic  # A9.18, A11.3: springs and charges hold energy too
+    if not scene.acting_fields() and not (scene.springs() or scene.contact_springs()):  # A9.18
+        return kinetic, None, kinetic
     potential = scene.potential_energy(masses, positions)
     return kinetic, potential, kinetic + potential
 
@@ -1655,7 +1571,6 @@ def relativity(scene):
         "frame": scene.inertial_frame(),
         "bodies": relativistic.body_rows(scene) if scene.relativistic else [],
         "system": relativistic.system_row(scene) if scene.relativistic else None,
-        "light_clocks": relativistic.light_clock_rows(scene) if scene.relativistic else [],
     }
 
 
@@ -1670,82 +1585,7 @@ def spacetime(scene, frame=None):
     return relativistic.world_lines(scene, frame)
 
 
-def simultaneous_reading(scene, observer_id, other_id, t):
-    """What a body at rest reads on its clock at the event the observer's momentary rest frame
-    calls simultaneous with the observer's own at the moment t (A13.21)."""
-    return relativistic.simultaneous_reading(scene, observer_id, other_id, t)
-
-
-def signals(scene, sender_id, receiver_id, every):
-    """Flashes sent each `every` of the sender's own clock, and when each reached the receiver,
-    by the scene's clock and by the receiver's (A13.1, A13.20)."""
-    return relativistic.signals(scene, sender_id, receiver_id, every)
-
-
 def moving_frame(scene, beta):
     """The frame the spacetime diagram is read in: its velocity along x at `beta` (decimal
     text), its γ and its rapidity (A13.21)."""
     return relativistic.frame_reading(scene, beta)
-
-
-def propagation(scene):
-    """Every interaction the scene computes at once, with its crossing ratio, the share of
-    light's crossing time in the bodies' own time scale, flagged past the model tolerance with
-    the assumption it rests on, and its own measure of what acting at once leaves out (A11.52)."""
-    return propagation_rows.rows(scene)
-
-
-def moving_fields(scene):
-    """Tier 11c's fields as the sandbox shows them: each grid's reading (its Courant number,
-    step, energy, rounding radius, Gauss residual, the phase error of its source's wave),
-    each probe's latest E and c B with their radius, the driven charges and the what ifs in
-    force (A11.51); None for a scene without grids or driven charges."""
-    space = scene.moving_fields
-    if not space.grids and not space.charges:
-        return None
-    probes = []
-    for probe in space.probes.values():
-        last = probe.E[-1] + probe.cB[-1] if probe.E else (0.0,)
-        probes.append(
-            {
-                "name": probe.name,
-                "grid": probe.grid,
-                "at_m": probe.at,
-                "time_s": probe.times[-1] if probe.times else None,
-                "E_V_per_m": probe.E[-1] if probe.E else None,
-                "cB_V_per_m": probe.cB[-1] if probe.cB else None,
-                "radius_V_per_m": space.grids[probe.grid].radius(max(map(abs, last))),
-            }
-        )
-    return {
-        "formulation": space.formulation,
-        "what_ifs": space.what_ifs(),
-        "grids": [space.grid_reading(name) for name in space.grids],
-        "probes": probes,
-        "charges": sorted(space.charges),
-    }
-
-
-def grid_names(scene):
-    """The names of the scene's grids of two axes, the ones grid_layers draws."""
-    return [n for n, g in scene.moving_fields.grids.items() if g.axes == 2]
-
-
-def grid_layers(scene, name=None, arrows=16):
-    """The first grid of two axes (or `name`), drawn as layers: E and c B in V/m, each with
-    the component across the plane as a map and the components in it as arrows, and the shares
-    of the field held as E and as B (plain sums of squares, an estimate of the exchange
-    outside the discrete energy of A11.39). None where the scene has no such grid. Only read."""
-    space = scene.moving_fields
-    names = [n for n, g in space.grids.items() if g.axes == 2 and (name is None or n == name)]
-    return space.layers(names[0], arrows) if names else None
-
-
-def momentum_account(scene):
-    """The driven charges' forces at the scene's time, their sum, the drivers' share, and the
-    rate of the field's interaction momentum that pays for the sum (A11.45, A11.53); None with
-    fewer than two driven charges. The rate's quadrature takes seconds: read it at moments."""
-    space = scene.moving_fields
-    if len(space.charges) < 2:
-        return None
-    return space.momentum_account(scene.time.value)

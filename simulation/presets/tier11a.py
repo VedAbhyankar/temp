@@ -17,9 +17,7 @@ from engine.tier1_vectors.vector import Vector2, Vector3
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS
 from engine.tier11a_charge.units import (
-    AMPERE,
     AMPERE_METRE,
-    AMPERE_METRE_SQUARED,
     ATOMIC_MASS_UNIT,
     COULOMB,
     ELECTRON_MASS,
@@ -38,10 +36,6 @@ def _place(*values):
     """A place from decimal texts, in metres: two numbers for a plane, three for space."""
     made = [decimal(v, M) for v in values]
     return Vector2(*made) if len(made) == 2 else Vector3(*made)
-
-
-def _field(*values):
-    return Vector3(*[decimal(v, TESLA) for v in values])
 
 
 def _speed(*values):
@@ -155,11 +149,11 @@ def millikan_evidence(scene):
 SHELL_RADIUS = decimal("0.1", M)
 
 
-def _shell_scene(scene, excess):
+def _shell_scene(scene, exponent):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.01", SECOND))
-    if excess is not None:  # Coulomb's exponent 2 + delta, a bend of A11.3
-        scene.bend("A11.3", decimal(excess, DIMENSIONLESS))
+    if exponent is not None:
+        scene.set_coulomb_exponent(exponent)
     scene.add_shell("Shell, +1 μC", _place("0", "0"), SHELL_RADIUS, decimal("1e-6", COULOMB))
     probe = scene.add_body("Test charge, +1 nC", _place("0.05", "0"), _speed("0", "0"),
                            decimal("0.001", KILOGRAM))  # fmt: skip
@@ -172,7 +166,7 @@ def cavendishs_shell(scene):
 
 
 def coulomb_exponent_bent(scene):
-    _shell_scene(scene, "0.02")
+    _shell_scene(scene, 2.0 + 1.0 / 50.0)
 
 
 def _bounds(prediction, label):
@@ -197,13 +191,13 @@ def bent_evidence(scene):
 
 def like_charges_attract(scene):
     like_and_unlike(scene)
-    scene.bend("A11.81", False)  # like charges no longer repel
+    scene.set_like_charges_attract(True)
     scene.stop_at_time(decimal("6", SECOND))
 
 
 def magnetic_force_does_work(scene):
     cyclotron_orbit(scene)
-    scene.bend("A11.6", decimal("0.01", DIMENSIONLESS))  # 1% of the force along v
+    scene.set_lorentz_what_if(0.01)
     scene.stop_at_time(decimal("1.3133e-7", SECOND))  # two turns
 
 
@@ -211,7 +205,6 @@ def monopole_cone(scene):
     scene.set_axes(3)
     scene.set_step_size(decimal("1.04397e-10", SECOND))
     scene.set_electrostatics(False)
-    scene.bend("A11.9", False)  # B's lines need not close: a pole may exist
     scene.add_monopole("Pole", _place("0", "0", "0"), decimal("1000", AMPERE_METRE))
     proton = scene.add_body("Proton", _place("0.01", "0", "0"), _speed("0", "1e5", "0"),
                             PROTON_MASS)  # fmt: skip
@@ -234,101 +227,6 @@ def earnshaws_saddle(scene):
     scene.set_charge(along.id, decimal("1e-9", COULOMB))
     scene.set_charge(across.id, decimal("1e-9", COULOMB))
     scene.stop_at_time(decimal("0.6", SECOND))
-
-
-def magnetic_bottle(scene):
-    scene.set_axes(3)
-    scene.set_step_size(decimal("1e-8", SECOND))  # Omega dt = 0.0461 at the middle
-    scene.set_electrostatics(False)  # the two protons pass one at a time
-    for name, z in (("Coil 1", "-0.8577"), ("Coil 2", "0.8577")):  # 1.7154 a either side
-        scene.add_loop(name, _place("0", "0", z), decimal("0.5", M), decimal("150000", AMPERE),
-                       _place("0", "0", "1"))  # fmt: skip
-    trapped = scene.add_body("Trapped, 45°", _place("-0.015329", "0", "0"),
-                             _speed("0", "70710.678", "70710.678"), PROTON_MASS)  # fmt: skip
-    leaking = scene.add_body("Leaking, 25°", _place("-0.0091617", "0", "0"),
-                             _speed("0", "42261.826", "90630.779"), PROTON_MASS)  # fmt: skip
-    scene.set_charge(trapped.id, ELEMENTARY_CHARGE)
-    scene.set_charge(leaking.id, ELEMENTARY_CHARGE)
-    scene.stop_at_time(decimal("1.9e-5", SECOND))  # 1900 steps
-
-
-def oersteds_needle(scene):
-    scene.set_axes(3)
-    scene.set_step_size(decimal("0.01", SECOND))
-    scene.add_uniform_magnetic_field("Earth, horizontal", _field("0", "17e-6", "0"))  # north is +y
-    scene.add_wire("Wire above the needles", _place("0", "-100", "0.01905"),
-                   _place("0", "100", "0.01905"), decimal("1.619", AMPERE),
-                   decimal("0.0005", M))  # fmt: skip
-    for name, z in (("Needle at 3/4 inch", "0"), ("Needle at 1 1/2 inch", "-0.01905"),
-                    ("Needle at 3 inches", "-0.05715")):  # fmt: skip
-        scene.add_body(name, _place("0", "0", z), _speed("0", "0", "0"),
-                       decimal("0.001", KILOGRAM))  # fmt: skip
-    scene.stop_at_time(decimal("0.1", SECOND))
-
-
-def wire_field_falls_as_one_over_r(scene):
-    scene.set_axes(3)
-    scene.set_step_size(decimal("0.01", SECOND))
-    scene.add_wire("Long wire, 10 A", _place("0", "0", "-100"), _place("0", "0", "100"),
-                   decimal("10", AMPERE), decimal("0.001", M))  # fmt: skip
-    for d in ("0.01", "0.02", "0.04", "0.08", "0.16", "0.32", "0.64"):
-        scene.add_body(f"Probe at {d} m", _place(d, "0", "0"), _speed("0", "0", "0"),
-                       decimal("0.001", KILOGRAM))  # fmt: skip
-    scene.stop_at_time(decimal("0.1", SECOND))
-
-
-def parallel_currents_attract(scene):
-    scene.set_axes(3)
-    scene.set_step_size(decimal("1e-9", SECOND))
-    scene.set_electrostatics(False)  # the two protons are 0.2 m apart: their push is left out
-    scene.add_wire("Wire, 1000 A", _place("0", "0", "-100"), _place("0", "0", "100"),
-                   decimal("1000", AMPERE), decimal("0.001", M))  # fmt: skip
-    along = scene.add_body("Proton along the current", _place("0.1", "0", "0"),
-                           _speed("0", "0", "1000"), PROTON_MASS)  # fmt: skip
-    against = scene.add_body("Proton against the current", _place("-0.1", "0", "0"),
-                             _speed("0", "0", "-1000"), PROTON_MASS)  # fmt: skip
-    scene.set_charge(along.id, ELEMENTARY_CHARGE)
-    scene.set_charge(against.id, ELEMENTARY_CHARGE)
-    scene.stop_at_time(decimal("5e-8", SECOND))  # 50 steps
-
-
-def third_law_fails(scene):
-    scene.set_axes(3)
-    scene.set_step_size(decimal("1e-8", SECOND))
-    scene.set_magnetism_between_charges(True)  # A11.13: each moving charge's slow-speed field
-    approaching = scene.add_body("q1, approaching along x", _place("-1", "0", "0"),
-                                 _speed("1e6", "0", "0"), decimal("1e6", KILOGRAM))  # fmt: skip
-    crossing = scene.add_body("q2, moving along y", _place("0", "0", "0"),
-                              _speed("0", "1e6", "0"), decimal("1e6", KILOGRAM))  # fmt: skip
-    scene.set_charge(approaching.id, decimal("1e-6", COULOMB))
-    scene.set_charge(crossing.id, decimal("1e-6", COULOMB))
-    scene.stop_at_time(decimal("1e-7", SECOND))  # 10 steps
-
-
-def aurora(scene):
-    scene.set_axes(3)
-    scene.set_step_size(decimal("3e-8", SECOND))  # Omega dt = 0.063 at the equator
-    moment = decimal("2.2e5", AMPERE_METRE_SQUARED)
-    scene.add_magnet("Dipole, 2.2e5 A m²", _place("0", "0", "0"),
-                     Vector3(0.0 * moment, 0.0 * moment, moment))  # fmt: skip
-    proton = scene.add_body("Proton", _place("1.015251", "0", "0"),
-                            _speed("0", "32139.38", "38302.22"), PROTON_MASS)  # fmt: skip
-    scene.set_charge(proton.id, ELEMENTARY_CHARGE)
-    # 2567 steps: a bounce, the run's 75.66 us, the guiding centre's 73.68 us and 2.7% more for
-    # the start at the circle's outermost point, rho/L = 1.5% (the explainer derives it)
-    scene.stop_at_time(decimal("7.7e-5", SECOND))
-
-
-def magnetic_force_does_no_work(scene):
-    scene.set_axes(3)
-    scene.set_step_size(decimal("5e-8", SECOND))  # Omega dt = 0.05 to 0.07
-    scene.add_wire("Wire, 2000 A", _place("0", "0", "-100"), _place("0", "0", "100"),
-                   decimal("2000", AMPERE), decimal("0.001", M))  # fmt: skip
-    scene.add_uniform_magnetic_field("B, 10 mT along x", _field("0.01", "0", "0"))
-    proton = scene.add_body("Proton", _place("0.1", "0", "0"), _speed("0", "20000", "30000"),
-                            PROTON_MASS)  # fmt: skip
-    scene.set_charge(proton.id, ELEMENTARY_CHARGE)
-    scene.stop_at_time(decimal("5e-5", SECOND))  # 1000 steps
 
 
 def _preset(key, name, description, build, focus, view="plane", evidence=None):
@@ -383,35 +281,6 @@ TIER11A_PRESETS = [
     _preset("MONOPOLE_CONE", "A universe with a magnetic pole",
             "A proton near a pole of 1000 A m runs on a cone whose apex is the pole: div B is "
             "not zero, and no vector potential exists.", monopole_cone, "Proton", "solid"),
-    _preset("MAGNETIC_BOTTLE", "A magnetic bottle: one proton held, one let out",
-            "Two coils 1.7154 a either side of the middle make a mirror ratio of 4: a proton at 45° "
-            "turns back at z = 0.4499 m, one at 25°, inside the 30° loss cone, leaves.",
-            magnetic_bottle, "Trapped, 45°", "solid"),
-    _preset("OERSTEDS_NEEDLE", "Ørsted's needle under a wire",
-            "A wire of 1.619 A 0.01905 m above a needle in the Earth's 17 μT turns it 45°; at "
-            "twice and four times the distance 26.6° and 14.0°: tan δ follows 1/d.",
-            oersteds_needle, "Needle at 3/4 inch", "solid"),
-    _preset("WIRE_FIELD_FALLS_AS_ONE_OVER_R", "Biot and Savart's 1/d",
-            "Seven probes from 1 cm to 0.64 m from a 200 m wire of 10 A read B d constant to "
-            "2 × 10⁻⁵; a wire of 1 m departs from it as its ends come into view.",
-            wire_field_falls_as_one_over_r, "Probe at 0.01 m", "solid"),
-    _preset("PARALLEL_CURRENTS_ATTRACT", "Ampère: parallel currents attract",
-            "A proton moving with the current of a 1000 A wire is pulled toward it by 3.20435 × "
-            "10⁻¹⁹ N, one moving against it pushed away: a current is charges in motion.",
-            parallel_currents_attract, "Proton along the current", "solid"),
-    _preset("THIRD_LAW_FAILS", "Two moving charges and Newton's third law",
-            "One charge feels a sideways magnetic force of 10⁻⁷ N and the other none: the "
-            "bodies' momentum is not promised, and the Laws table says so (A11.13).",
-            third_law_fails, "q1, approaching along x", "solid"),
-    _preset("AURORA", "A proton in a dipole's field: gyration, bounce and drift",
-            "A proton at 5 × 10⁴ m/s and 40° to the field of a dipole of 2.2 × 10⁵ A m² circles "
-            "its lines, bounces in 75.66 μs, 2.7% above the guiding centre's 73.68 μs for a "
-            "gyroradius 1.5% of the line's distance, and drifts east: the radiation belt.",
-            aurora, "Proton", "solid"),
-    _preset("MAGNETIC_FORCE_DOES_NO_WORK", "A twisted field turns a proton and keeps its speed",
-            "A proton in a field of 10 mT along x and a wire's circles round z is turned every "
-            "which way: its nominal speed stays 36055.5128 m/s to 10⁻¹⁴, for q v × B does no work.",
-            magnetic_force_does_no_work, "Proton", "solid"),
     _preset("EARNSHAWS_SADDLE", "No stable trap of charges",
             "A probe at the centre of four fixed like charges returns when moved in their plane "
             "and leaves when moved across it: Earnshaw's saddle.", earnshaws_saddle,

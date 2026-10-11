@@ -4,11 +4,6 @@ The points of every island of bodies in contact are solved one after another, te
 passes a step, each point's total impulse kept at zero or above. The solve runs on
 nominal values; declared.py then gives the ranges the result carries. Derivation:
 docs/tier_notes/tier7.md, "Several points at once".
-
-An island is a set of moving bodies joined by contacts. One impulse at a point changes the
-closing speed at every other point of the island, so the points are solved in turn and
-repeated until the changes are small. The order of a solve is `resolve` (the entry point),
-then `islands`, `_solve_island` and the helpers it calls: `_points`, `_passes`, `_settle`.
 """
 
 from engine.tier0_kinematics_scalar.quantity import (
@@ -38,7 +33,6 @@ from engine.tier7_collision.rounding import mul_up, nominal
 from engine.tier7_collision.static import StaticBody
 
 ITERATIONS = 10  # passes over the points a step, as in box2d-lite's sample (A7.7)
-# Why an island's ranges are an estimate (A7.9, A7.10). Each reason is named in its record.
 CLOSING = "whether a point closes"
 SEVERAL = "several points, solved one after another"
 BEGUN_BEFORE = "the pair may have touched at the step before"
@@ -62,12 +56,10 @@ class Point:
 
     @property
     def position(self):
-        """The point's place, from its manifold."""
         return self.manifold.points[self.index].position
 
     @property
     def depth(self):
-        """How far the outlines overlap at the point, from its manifold."""
         return self.manifold.points[self.index].depth
 
 
@@ -82,7 +74,6 @@ class Resolution:
     """
 
     def __init__(self):
-        """An empty resolution, filled by the solve of each island."""
         self.velocities = {}
         self.widening = {}
         self.points = []
@@ -127,10 +118,9 @@ def islands(bodies, manifolds):
 
     A static body joins nothing, since no impulse moves it.
     """
-    parent = list(range(len(bodies)))  # union-find: each body points toward its island's root
+    parent = list(range(len(bodies)))
 
     def root(i):
-        """The root body of body i's island, shortening the path as it goes."""
         while parent[i] != i:
             parent[i] = parent[parent[i]]
             i = parent[i]
@@ -147,10 +137,8 @@ def islands(bodies, manifolds):
 
 
 def _solve_island(found, bodies, manifolds, fresh, dt, rates, iterations, rule):
-    """Solve one island and add its velocities and its record to `found` (A7.7).
+    """One island: its points, the passes, the declared ranges, the record (A7.7).
 
-    Its steps: the points, the passes, the settled residuals, then the declared ranges. The
-    ranges are proven for one point whose pair surely began apart, and estimated otherwise.
     rule: (within, bent), the range e may take and the words naming its bend (A7.6)
     """
     moving = sorted(
@@ -205,11 +193,8 @@ def _settle(points, state):
 
 
 def _points(bodies, manifolds, state, within=OURS, bent=""):
-    """Every point of the island on the nominal geometry, as a list, with the open questions.
-
-    Each point holds its closing speed before, u0, and its target, -e u0 where it approaches
-    and zero where it separates (A7.6). The questions are what the ranges leave undecided.
-    """
+    """Every point of the island on the nominal geometry, with its closing speed before
+    and its target, and what the ranges leave undecided (A7.5, A7.6)."""
     points, undecided = [], []
     for i, j, manifold, e in manifolds:
         checked_restitution(e, within, bent)  # A7.6, within the universe's range
@@ -236,13 +221,9 @@ def _points(bodies, manifolds, state, within=OURS, bent=""):
 
 
 def _passes(points, state, iterations):
-    """The passes over the points of an island (A7.6, A7.7).
-
-    Each update brings one point's closing speed to its target by the change
-    (target - u) / K in its impulse. The point's total impulse is kept at zero or above, so a
-    contact never pulls. Returns each update's point and whether its total was clamped at
-    zero, for the declared error's replay.
-    """
+    """The passes over the points, each bringing one point's closing speed to its target,
+    its total impulse kept at zero or above (A7.6, A7.7). Returns each update's point and
+    whether its total was clamped at zero, for the declared error's replay."""
     pattern = []
     for _ in range(iterations):
         for k, point in enumerate(points):
@@ -259,10 +240,8 @@ def _passes(points, state, iterations):
 
 
 def _record_velocities(found, bodies, moving, dofs, state, widths, reach, dt):
-    """Each moving body's velocity and spin after, widened by the declared widths (A7.10).
-
-    The widening of its place and angle is the reach times dt, rounded up.
-    """
+    """Each moving body's velocity and spin after, widened by the declared widths, and the
+    widening of its place and angle (A7.10)."""
     for k in moving:
         v, omega = state[k][0], state[k][1]
         at = [index for index, d in enumerate(dofs) if d[0] == k]
@@ -278,10 +257,8 @@ def _record_velocities(found, bodies, moving, dofs, state, widths, reach, dt):
 
 
 def _closing_undecided(bodies, point):
-    """Whether the point's closing speed, on the bodies' ranges, may lie either side of zero.
-
-    Then whether the point closes at all is open, and the island's result is estimated (A7.6).
-    """
+    """Whether the point's closing speed, on the bodies' ranges, may lie either side of
+    zero (A7.6)."""
     total = None
     for k, sign, rn in ((point.b, 1.0, point.rn_b), (point.a, -1.0, point.rn_a)):
         if isinstance(bodies[k], StaticBody):
@@ -314,12 +291,8 @@ def closing_speed(state, point):
 
 
 def apply_impulse(state, point, change):
-    """Apply an impulse `change` along n at the point to each body's velocity and spin.
-
-        v += +-change n / m,   omega += +-change (r x n) / I
-
-    The sign is + on body b and - on body a (A7.5, A2.18). A static body is not in `state`.
-    """
+    """An impulse `change` along n at the point, + on b and - on a, to each body's
+    velocity and spin (A7.5, A2.18)."""
     for k, sign, rn in ((point.b, 1.0, point.rn_b), (point.a, -1.0, point.rn_a)):  # A2.18
         if k in state:
             v, omega, im, ii = state[k]
@@ -328,11 +301,8 @@ def apply_impulse(state, point, change):
 
 
 def _totals(bodies, moving, state):
-    """The momentum, the angular momentum about the origin and the kinetic energy of an island.
-
-    Of its moving bodies, on nominal places and the solver's velocities. The record shows them
-    before and after, so that a viewer can see what a contact kept and what it took.
-    """
+    """The momentum, the angular momentum about the origin and the kinetic energy of an
+    island's moving bodies, on nominal places and the solver's velocities."""
     p = l_total = k_total = None
     for k in moving:
         body, (v, omega, _, _) = bodies[k], state[k]

@@ -14,7 +14,7 @@ from simulation import readings, system_readings
 from simulation.readings import AXIS_NAMES
 from simulation.scene import ValidationError
 from viz.formatting import body_label, figure_text
-from viz.graph_view import MOST_POINTS, thinned
+from viz.graph_view import thinned
 from viz.icons import dot
 from viz import phase_view
 
@@ -25,10 +25,6 @@ CALCULATOR_SAMPLES = 160
 
 class Refresh:
     """The window's reading of the scene, and the drawing of it everywhere."""
-
-    draw_in_frame = True  # the plane and solid views draw from the chosen frame (A2.20, A6.13)
-    _frame_cache_key = None  # (rider, turning, rider's trace) the cached samples were read from
-    _frame_cache = None  # {body id: (its trace, {sample index: place})}
 
     def refresh(self):
         """Read the scene back and redraw everything."""
@@ -97,18 +93,7 @@ class Refresh:
                 snapshot, watch_rows, self._strobe_marks(), self.selected, extents
             )
             return
-        view = {2: self.plane, 3: self.solid}[snapshot["axes"]]
-        if self.framed(snapshot):  # A2.20, A6.13: drawn as the chosen frame reads it
-            view.show_state(
-                readings.drawn_in_frame(self.scene, snapshot),
-                [],  # a watched place lies in the scene's frame
-                self._paths(framed=True),
-                {},  # the calculator's places are the scene's
-                self._strobe_marks(framed=True),
-                self.selected,
-            )
-            return
-        view.show_state(
+        {2: self.plane, 3: self.solid}[snapshot["axes"]].show_state(
             snapshot,
             watch_rows,
             self._paths(),
@@ -117,12 +102,6 @@ class Refresh:
             self.selected,
             self.preview_extents,
         )
-
-    def framed(self, snapshot=None):
-        """Whether the plane or solid view draws the scene from the chosen frame: one is
-        chosen in the Frame tab, and drawing in it is asked (draw_in_frame)."""
-        chosen = self.scene.frame if snapshot is None else snapshot["frame"]
-        return chosen is not None and self.draw_in_frame and self.scene.axes > 1
 
     def _show_views(self, axes):
         """The view, the graphs' component and the readings a scene of `axes` axes calls for."""
@@ -158,9 +137,7 @@ class Refresh:
         """A trace's recorded positions: one column on a line, one per axis otherwise."""
         return [trace.column("x", axis) for axis in range(self.scene.axes)]
 
-    def _strobe_marks(self, framed=False):
-        """Each body's places at every strobe moment: the scene's, or read from the chosen
-        frame as it stood then (readings.frame_path)."""
+    def _strobe_marks(self):
         if not self.strobe:
             return {}
         marks = {}
@@ -173,61 +150,19 @@ class Refresh:
             while trace.time and k * self.strobe <= trace.time[-1] + 1e-9 and len(found) < 2000:
                 i = bisect_left(trace.time, k * self.strobe - 1e-9)
                 if i < len(trace.time) and abs(trace.time[i] - k * self.strobe) <= step / 2:
-                    found.append(i)
+                    found.append(columns[0][i] if line else tuple(c[i] for c in columns))
                 k += 1
-            if framed:
-                marks[body.id] = self._framed_points(body.id, found)
-            else:
-                marks[body.id] = [columns[0][i] if line else tuple(c[i] for c in columns)
-                                  for i in found]  # fmt: skip
+            marks[body.id] = found
         return marks
 
-    def _paths(self, framed=False):
-        """Each body's recorded positions, (x, y[, z]), thinned for drawing: the scene's, or
-        read from the chosen frame as it stood at each (readings.frame_path)."""
+    def _paths(self):
+        """Each body's recorded positions, (x, y[, z]), thinned for drawing."""
         paths = {}
         for body in self.scene.objects():
             trace = self.scene.trace(body.id)
-            count = len(trace.time)
-            if framed:  # a stride of a power of two: a longer run keeps the samples read
-                stride = 1
-                while count > stride * MOST_POINTS:
-                    stride *= 2
-                kept = sorted({*range(0, count, stride), count - 1} - {-1})
-                paths[body.id] = self._framed_points(body.id, kept)
-                continue
             columns = self._positions(trace)
-            paths[body.id] = [tuple(c[i] for c in columns) for i in thinned(count)]
+            paths[body.id] = [tuple(c[i] for c in columns) for i in thinned(len(trace.time))]
         return paths
-
-    def _framed_points(self, object_id, indices):
-        """A body's samples at `indices` read from the chosen frame (readings.frame_path),
-        each read once and kept while the frame and the traces stay those it was read
-        from; the latest sample, which a start's edit may still replace, is read afresh."""
-        frame, scene = self.scene.frame, self.scene
-        rider_trace = scene.trace(frame["rider"])
-        key = (
-            frame["rider"],
-            frame["turning"],
-            rider_trace,
-        )  # the trace object, so a new run is seen
-        if self._frame_cache_key is None or any(
-            a is not b and a != b for a, b in zip(self._frame_cache_key, key)
-        ):
-            self._frame_cache_key, self._frame_cache = key, {}
-        trace = scene.trace(object_id)
-        held = self._frame_cache.get(object_id)
-        if held is None or held[0] is not trace:  # a new run has a new trace
-            held = self._frame_cache[object_id] = (trace, {})
-        kept = held[1]
-        last = len(trace.time) - 1
-        missing = [i for i in indices if i not in kept or i == last]
-        for i, point in zip(missing, readings.frame_path(scene, object_id, missing)):
-            if i != last:
-                kept[i] = point
-            else:
-                latest = point
-        return [latest if i == last else kept[i] for i in indices]
 
     def _calculator_samples(self):
         """The calculator's (t, x, v) for each body, when its curves are shown."""
@@ -250,7 +185,7 @@ class Refresh:
         for other in (self.plane, self.solid):
             if other is not view and other.field_samples is not None:
                 other.show_field_samples(None)
-        if view is self.track or not view.overlay_shown() or self.framed():  # the scene's field
+        if view is self.track or not view.overlay_shown():
             if view is not self.track and view.field_samples is not None:
                 view.show_field_samples(None)
             self._field_key = None
@@ -347,7 +282,7 @@ class Refresh:
             return
         massive = body is not None and "mass" in body
         rates = readings.power(self.scene, body["id"]) if massive else None
-        if snapshot["gravitation"] or (massive and body.get("pulled")):  # Tier 5, 11a: the system's
+        if snapshot["gravitation"]:  # Tier 5: energy is the system's
             self.energy_panel.show_system(snapshot["system"], body, rates)
             if self.graph_tabs.currentWidget() is self.energy_graph and self._due("_energy_due"):
                 history = self._read("_energy_due", lambda: readings.system_history(self.scene))
@@ -355,10 +290,7 @@ class Refresh:
                 name = f"the system of {bodies} bodies"
                 self.energy_graph.show_state(history, name, now, max(self.horizon, now))
             return
-        # a spring's or a string's pull depends on where the bodies are, and the work it does
-        # is not counted stretch by stretch (readings.work_done refuses): no account is shown
-        counted = massive and not self.scene.pulled(body["id"])
-        account = readings.work_done(self.scene, body["id"]) if counted else None
+        account = readings.work_done(self.scene, body["id"]) if massive else None
         self.energy_panel.refresh(body, account, rates)
         if self.graph_tabs.currentWidget() is not self.energy_graph:
             return
