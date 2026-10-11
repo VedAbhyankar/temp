@@ -46,7 +46,7 @@ from engine.tier5_gravitation import gravity as gravitation
 from engine.tier5_gravitation.assumptions import ASSUMPTIONS as TIER5_ENGINE
 from engine.tier6_rotation.assumptions import ASSUMPTIONS as TIER6_ENGINE
 from engine.tier9_oscillation.assumptions import ASSUMPTIONS as TIER9_ENGINE
-from engine.tier6_rotation.shapes import Ball, Box, Disc, Dumbbell
+from engine.tier6_rotation.shapes import Ball, Box, Disc, Dumbbell, Ring
 from engine.tier7_collision.assumptions import ASSUMPTIONS as TIER7_ENGINE
 from engine.tier8_constraints.assumptions import ASSUMPTIONS as TIER8_ENGINE
 from engine.tier10_analytical.assumptions import ASSUMPTIONS as TIER10_ENGINE
@@ -60,6 +60,7 @@ from engine.tier12_thermodynamics.statistical_assumptions import (
 from engine.tier11c_fields_that_move.assumptions import ASSUMPTIONS as TIER11C_ENGINE
 from simulation import oscillator
 from simulation.gas_assumptions import TIER12_GAS_ASSUMPTIONS as TIER12_GAS_SIMULATION
+from simulation import phase_patch as patches
 from simulation import prescribed
 from simulation.assumptions import ASSUMPTIONS as TIER0_SIMULATION
 from simulation.assumptions import TIER1_ASSUMPTIONS as TIER1_SIMULATION
@@ -329,7 +330,8 @@ def snapshot(scene):
             weight = scene.weight(obj.id)
             body = {
                 "mass": figure(obj.mass),
-                "forces": {name: figure(f, norm) for name, f in scene.forces(obj.id).items()},
+                "forces": {**{name: figure(f, norm) for name, f in scene.forces(obj.id).items()},
+                           **_air_drag_arrow(scene, obj, norm)},  # fmt: skip
                 "weight": None if weight is None else figure(weight, norm),
                 "net_force": figure(scene.net_force(obj.id), norm),
                 "pulls": {
@@ -395,6 +397,7 @@ def snapshot(scene):
         "frame": frame(scene),  # A2.20
         "fictitious_forces": scene.fictitious_forces,  # A2.20
         "law_warnings": law_warnings(scene),
+        "world_estimate": world_estimate(scene),  # A5.6
         "universe": {row["id"]: row["value"] for row in universe(scene) if row["bent"]},
         "time": figure(scene.time),
         "step_size": figure(scene.step_size),
@@ -572,6 +575,43 @@ def displacement(scene, object_id, since=0.0, shadow=False):
         "since": figure(Quantity(trace.time[i], SECOND, trace.time_radius[i])),
         "start": show(start),
         "vector": show(scene.reading(object_id).x - start),
+    }
+
+
+def orbit(scene, object_id):
+    """A body's orbit about its primary, for the vector views (A5.45): the primary is the body
+    of the greatest G M besides it, read as the two bodies alone. {"primary": its id,
+    "centre": the primary's place, "e_vector": the eccentricity vector e, "drawn": e p, a
+    length along e from the primary (p = h.h / mu, the conic's semi-latus rectum, so the arrow
+    lies on the conic's axis toward the near point, p / (1 + e) from the primary), "e": |e|, "h": h along z
+    (a plane) or h (space), "energy": eps, "verdict": "bound", "unbound" or "undecided"},
+    each a figure; None for a body with no mass, the primary itself, or a scene without
+    gravitation between bodies."""
+    from engine.tier5_gravitation.units import G
+    from simulation.orbit_readings import kepler_state  # A5.45
+
+    if not scene.gravitation or scene.axes == 1:
+        return None
+    pulling = [o for o in scene.objects() if o.mass is not None]
+    body = scene.get_object(object_id)
+    if body not in pulling or len(pulling) < 2:
+        return None
+    strength = {o.id: o.gm if o.gm is not None else G * o.mass for o in pulling}  # A5.43
+    primary = max((o for o in pulling if o.id != object_id), key=lambda o: strength[o.id].value)
+    if strength[primary.id].value < strength[object_id].value:
+        return None
+    state = kepler_state(scene, primary.id, object_id)
+    p = state["h"].dot(state["h"]) * (1.0 / state["mu"])
+    h = state["h"] if scene.axes == 3 else state["h"][2]
+    return {
+        "primary": primary.id,
+        "centre": figure(scene.reading(primary.id).x),
+        "e_vector": figure(state["e_vector"]),
+        "drawn": figure(state["e_vector"] * p),
+        "e": figure(state["e"]),
+        "h": figure(h),
+        "energy": figure(state["energy"]),
+        "verdict": state["verdict"],
     }
 
 
@@ -880,6 +920,35 @@ def error_history(scene, object_id):
 
 
 # --- energy and work (Tier 3) ---------------------------------------------------------
+
+
+def _air_drag_arrow(scene, obj, norm):
+    """{"Air drag": figure} for a body under quadratic drag, -kappa |v| v now (A9.27); {}."""
+    if obj.id not in scene.air_drags() or obj.shape is not None:
+        return {}
+    return {"Air drag": figure(scene.air_drag_reading(obj.id)["force"], norm)}
+
+
+def air_drag_rows(scene):
+    """A row for each body under quadratic drag: its name, C_d, the air's density, kappa,
+    the Reynolds number now, whether it lies in the regime, the terminal speed in the pull
+    acting now, and the spans flagged outside the regime (A9.27, A9.28)."""
+    rows, flags = [], scene.air_drag_flags()
+    for object_id, drag in scene.air_drags().items():
+        read = scene.air_drag_reading(object_id)
+        rows.append({
+            "name": scene.get_object(object_id).name,
+            "drag_coefficient": figure(drag.drag_coefficient),
+            "density": figure(drag.density),
+            "kappa": figure(read["kappa"]),
+            "reynolds": read["reynolds"].value,
+            "inside": read["inside"],
+            "terminal_speed": None if read["terminal speed"] is None
+            else figure(read["terminal speed"]),
+            "flagged": [(span["start"].value, span["end"].value, span["reason"])
+                        for span in flags.get(object_id, [])],
+        })  # fmt: skip
+    return rows
 
 
 def energy(scene, object_id):
@@ -1374,6 +1443,8 @@ def shape_text(shape):
     """A shape in words: "a disc of radius 0.5 m", "a box 3 m by 4 m", "a dumbbell 100 m long"."""
     if isinstance(shape, Ball):
         return f"a ball of radius {shape.radius.value:g} m"
+    if isinstance(shape, Ring):
+        return f"a ring of radius {shape.radius.value:g} m"
     if isinstance(shape, Disc):
         return f"a disc of radius {shape.radius.value:g} m"
     if isinstance(shape, Box):
@@ -1443,12 +1514,15 @@ def laws(scene):
     "changes, as the environment allows", or, where a
     promised law is broken, "BROKEN": a flag that the simulation and the
     environment disagree, the integrator's error or a mistake. "bent": the ids of
-    the assumptions the scene's universe bends that withdraw the law (A0.43)."""
+    the assumptions the scene's universe bends that withdraw the law (A0.43).
+    "untrusted": None, or from when the ranges the verdict is read from rest on an
+    estimate whose check rose, and which (A5.6, A5.32)."""
     systems = scene.lagrangian_component().law_rows()  # A10.18: the systems' own laws
     system_now = system(scene)
     if system_now is None:
         return systems
     promised, bent = scene.laws(), scene.law_bends()
+    untrusted = _untrusted_ranges(scene)
     observed = {
         "energy": system_now["energy_kept"],
         "momentum": system_now["momentum_kept"],
@@ -1476,9 +1550,21 @@ def laws(scene):
                 "broken_at": broken_at,
                 "verdict": verdict,
                 "bent": bent.get(law, []),
+                "untrusted": untrusted,
             }
         )
     return rows + systems
+
+
+def _untrusted_ranges(scene):
+    """A5.6, A5.32: None while the World's ranges, which every law's verdict is read from,
+    rest on a trusted estimate (or a proven one); else {"at": the moment its check rose, a
+    figure or None, "ids": the assumptions whose check rose, "step": the World's step}."""
+    found = world_estimate(scene)
+    if found is None or found["trusted"]:
+        return None
+    ids = ["A5.6", "A5.32"] if found["left_by"] == "turn" else ["A5.6"]  # A5.32: the turn rose
+    return {"at": found["left_at"], "ids": ids, "step": found["left_step"]}
 
 
 def universe(scene):
@@ -1517,6 +1603,51 @@ def law_warnings(scene):
                  "promised": expected}
             )  # fmt: skip
     return rows
+
+
+def world_estimate(scene):
+    """A5.6, A5.32: whether the World's estimated truncation still holds its premise, or None
+    where the World estimates none. {"share", "worst", "limit", "turn", "worst_turn",
+    "turn_limit", "turn_passed", "steps_past_turn", "unproven", "left_by", "steps_since", "left_step",
+    "left_at" (a figure or None), "trusted", "text"}: the third column's remainder over the
+    margin meant to cover it, and the step's turn, now and at their largest, against their
+    limits, with the latest step's own flag and the count of steps past the turn's limit;
+    from the step either
+    first passed its limit the ranges are no longer trustworthy, and stay so until the
+    estimate starts again. The remainder's reading is itself an estimate."""
+    found = scene.estimate_trust()
+    if found is None:
+        return None
+    left = found["left_at"]
+    trusted = found["left_step"] is None
+    if trusted:
+        text = (
+            f"the estimate holds its premise: the remainder is {found['share']:.3g} of the "
+            f"margin (largest {found['worst']:.3g}, limit {found['limit']:g}), the step's turn "
+            f"{found['turn']:.3g} (largest {found['worst_turn']:.3g}, limit "
+            f"{found['turn_limit']:g})"
+        )
+    elif found["left_by"] == "turn":  # A5.32: the step reached past the expansion's radius
+        when = f"t = {left.value:.6g} s, " if left is not None else ""
+        text = (
+            f"the ranges are no longer trustworthy from {when}step {found['left_step']} of the "
+            f"estimate on: the step's turn h kappa reached {found['turn_limit']:g} (largest "
+            f"{found['worst_turn']:.3g}, now {found['turn']:.3g}; {found['steps_past_turn']} "
+            "steps flagged), or its orbit left those the turn's bound is proven on; the step "
+            "reaches past half the time within which the error's expansion in powers of the "
+            "step converges, or no bound says it does not"
+        )
+        if found["unproven"]:  # A5.32: the orbit lies outside the proof
+            text += f" (now {found['unproven']})"
+    else:
+        when = f"t = {left.value:.6g} s, " if left is not None else ""
+        text = (
+            f"the ranges are no longer trustworthy from {when}step {found['left_step']} of the "
+            f"estimate on: its remainder passed {found['limit']:g} of the margin (largest "
+            f"{found['worst']:.3g}, now {found['share']:.3g}); the run has left the region "
+            "where the error's expansion in powers of the step holds"
+        )
+    return found | {"left_at": _figure_or_none(left), "trusted": trusted, "text": text}
 
 
 def environment(scene):
@@ -2183,3 +2314,9 @@ def momentum_account(scene):
     if len(space.charges) < 2:
         return None
     return space.momentum_account(scene.time.value)
+
+
+def phase_patch(scene):
+    """The patch of starting states the scene shows, carried by its map step by step, each
+    stage's area read (A5.44; simulation.phase_patch.reading); None with none."""
+    return patches.reading(scene)

@@ -189,7 +189,7 @@ SPRINGS_TIP = (
 
 def _has_springs(scene):
     """The page is offered where a spring, a string, or two point bodies a spring may join are."""
-    if scene.springs() or scene.contact_springs() or scene.strings():
+    if scene.springs() or scene.contact_springs() or scene.strings() or scene.air_drags():
         return True
     points = [o for o in scene.objects() if o.mass is not None and o.shape is None]
     return scene.axes > 1 and len(points) > 1
@@ -213,7 +213,14 @@ def _spring_calls(window):
         if name:
             window._attempt("Remove spring", lambda: window.scene.remove_spring(name))
 
-    return add, remove
+    def air(body, drag_coefficient, density, diameter):
+        if body is None:
+            return
+        window._attempt(
+            "Air drag", lambda: inputs.set_sphere_air_drag(
+                window.scene, body, drag_coefficient, density, diameter))  # fmt: skip
+
+    return add, remove, air
 
 
 GRID_TIP = (

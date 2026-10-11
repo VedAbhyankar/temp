@@ -1,6 +1,6 @@
 ---
 name: worker
-description: The default sub-agent (Haiku, high effort) for bounded, well-specified work. Rung 1 of the ladder in .claude/skills/delegation/SKILL.md.
+description: The default sub-agent (Haiku at high effort, its highest allowed) for bounded work, engine physics included, judged by an Opus reviewer. Rung 1 of the ladder in .claude/skills/delegation/SKILL.md.
 model: haiku
 effort: high
 isolation: worktree

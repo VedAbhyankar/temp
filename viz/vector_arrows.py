@@ -37,11 +37,15 @@ KINDS = {  # kind: (colour, pen style, width, what the legend calls it)
     # displacement from a chosen start (it needs none); each told apart by hue and pen.
     "position": ("#8a5a2b", DASH_DOT_DOT, 2.0, "position r, from the origin"),
     "displacement": ("#c2338f", SOLID, 2.0, "displacement from the start"),
+    # The orbit's eccentricity vector, drawn as e p from the primary (p = h.h / mu, a length),
+    # in the position's hue with a dotted pen, so the two lengths in brown are told apart.
+    "eccentricity": ("#8a5a2b", DOT, 2.4, "eccentricity vector e, drawn as e p from the primary"),
 }
-PLACE_KINDS = ("position", "displacement")
+PLACE_KINDS = ("position", "displacement", "eccentricity")
 AXIS_SYMBOLS = ("x", "y", "z")
 SYMBOLS = {"velocity": "v", "acceleration": "a", "force": "F", "weight": "W", "pull": "F",
-           "net": "F_net", "frame": "F", "position": "r", "displacement": "Δr"}  # fmt: skip
+           "net": "F_net", "frame": "F", "position": "r", "displacement": "Δr",
+           "eccentricity": "e"}  # fmt: skip
 NET_ALPHA = 60  # the net force's band of ink, faint, so the forces it sums read over it
 # drawn in this order: the net force beneath
 FORCE_ORDER = ("net", "weight", "pull", "force", "frame")
@@ -56,7 +60,8 @@ EQUAL = 46  # pixels: every arrow's length when the arrows are drawn of one leng
 SHORTEST = 3.0  # pixels: an arrow to scale shorter than this cannot be seen
 RANGE_SHOWN = 1.0  # pixels: a vector's range is boxed at its tip once it spans this much
 HOVER_NAMES = {"velocity": "velocity v", "acceleration": "acceleration a", "weight": "weight m g",
-               "net": "net force", "position": "position r", "displacement": "displacement Δr"}  # fmt: skip
+               "net": "net force", "position": "position r", "displacement": "displacement Δr",
+               "eccentricity": "eccentricity vector e"}  # fmt: skip
 COMPONENT_ALPHA = 170  # the components' arrows, a little fainter than the vector they resolve
 LABEL_FROM = 16.0  # pixels: a component shorter than this is drawn but not named
 
@@ -219,7 +224,14 @@ class VectorArrows:
         if self.show_displacement and shown is not None and self.drawn_in is None:
             start = projection.to_screen(*values_of(shown["start"]))
             found["displacement"] = (QPointF(start[0], start[1]), shown["vector"])
+        orbit = self.orbits.get(body["id"])
+        if self.show_orbit and orbit is not None and self.drawn_in is None:
+            centre = projection.to_screen(*values_of(orbit["centre"]))
+            found["eccentricity"] = (QPointF(centre[0], centre[1]), orbit["drawn"])
         for kind, (tail, figure) in found.items():
+            if kind == "eccentricity":
+                self._draw_eccentricity(painter, projection, tail, figure, body, orbit)
+                continue
             dx, dy = projection.offset(*values_of(figure))
             offset = (dx * projection.scale, dy * projection.scale)
             colour, width, style = self.kind_pen(kind)
@@ -235,6 +247,42 @@ class VectorArrows:
                 (tail, tip, f"{body['name']}: {HOVER_NAMES[kind]} {figure_text(figure, 6)}; "
                             f"size {size}")  # fmt: skip
             )
+
+    def _draw_eccentricity(self, painter, projection, tail, drawn, body, orbit):
+        """The eccentricity vector e of the body's orbit, from its primary, drawn as the length
+        e p at the view's scale (p = h.h / mu); named with |e| and the energy's verdict; and
+        the angular momentum per unit mass h at the body: a dot in a ring along +z (out of the
+        page), a cross along -z, with its size (A5.45)."""
+        dx, dy = projection.offset(*values_of(drawn))
+        offset = (dx * projection.scale, dy * projection.scale)
+        colour, width, style = self.kind_pen("eccentricity")
+        self._draw_arrow(painter, tail, offset, colour, width, style=style)
+        size = number(orbit["e"]["value"], 6)
+        text = f"e of {body['name']} = {size}, {orbit['verdict']}"
+        self._draw_tip_label(painter, tail, offset, text, colour)
+        tip = QPointF(tail.x() + offset[0], tail.y() + offset[1])
+        self._arrows.append(
+            (tail, tip, f"{body['name']}: eccentricity vector {figure_text(orbit['e_vector'], 6)};"
+                        f" |e| {figure_text(orbit['e'], 6)}; energy per kilogram "
+                        f"{figure_text(orbit['energy'], 6)}, {orbit['verdict']}")  # fmt: skip
+        )
+        if "value" not in orbit["h"]:
+            return  # in space h is not drawn yet: the plane view draws it along z
+        place = projection.to_screen(*values_of(body["x"]))
+        ring = 7.0
+        painter.setPen(QPen(QColor(colour), 1.6))
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.drawEllipse(QPointF(place[0], place[1]), ring, ring)
+        if orbit["h"]["value"] >= 0.0:
+            painter.setBrush(QBrush(QColor(colour)))
+            painter.drawEllipse(QPointF(place[0], place[1]), 2.0, 2.0)
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+        else:
+            k = ring * 0.7
+            painter.drawLine(QPointF(place[0] - k, place[1] - k), QPointF(place[0] + k, place[1] + k))
+            painter.drawLine(QPointF(place[0] - k, place[1] + k), QPointF(place[0] + k, place[1] - k))
+        self._draw_tip_label(painter, QPointF(place[0], place[1]), (0.0, 14.0),
+                             f"h = {figure_text(orbit['h'], 4)}", colour)  # fmt: skip
 
     def _draw_range(self, painter, projection, tip, figure, per_unit, colour):
         """The vector's range at its tip: the box of its components' ranges as the
@@ -334,6 +382,8 @@ class VectorArrows:
             kinds.append("position")
         if self.show_displacement and self.displacements and self.drawn_in is None:
             kinds.append("displacement")
+        if self.show_orbit and self.orbits and self.drawn_in is None:
+            kinds.append("eccentricity")
         references = {"velocity": self._speed_reference,
                       "acceleration": self._acceleration_reference,
                       "force": self._force_reference}  # fmt: skip

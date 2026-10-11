@@ -54,6 +54,7 @@ from simulation.datasets.tides import TIDES
 from simulation.datasets.trojans import TROJANS
 from simulation.datasets.transport import TRANSPORT
 from simulation.datasets.sound import ARGON_SOUND, SOUND
+from simulation.datasets.st_pauls import ST_PAULS
 from simulation.datasets.sound_history import SOUND_HISTORY
 from simulation.datasets.rotation_in_space import ROTATION_IN_SPACE
 
@@ -96,6 +97,7 @@ DATASETS = (
     GEIGER_MARSDEN,
     COULOMB_BALANCE,
     MILLIKAN_DROP,
+    ST_PAULS,
     INDUCTION,
     LIGHT_SPEED,
     LIGHT_SPEED_APPARATUS,
