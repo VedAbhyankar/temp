@@ -38,7 +38,11 @@ The node is the theory of light and vision this book founded and the tradition t
 Kamāl al-Dīn al-Fārisī in north-western Iran at the end of the thirteenth century, and in Latin Europe the
 "perspectivists" Roger Bacon, John Pecham and Witelo from the 1260s, through Risner's printed edition of 1572, to
 Kepler, before whom it was, in Sabra's judgement, "the most advanced and most complete work in its field" (Sabra
-1989, introduction, §III).
+1989, introduction, §III). Two parts of that tradition have nodes of their own: the Latin perspectivists' optics
+of light, vision, lenses and refraction is the node perspectivist-optics, and the pairing of reasoning with
+experience, from the *Optics* to Bacon's *Opus Majus*, is the node medieval-experimental-method. This node gives
+the book, its theory, and the line of its copies, translations and printed edition that carried the theory to
+Kepler.
 
 ## The problem: two theories of vision, each incomplete
 

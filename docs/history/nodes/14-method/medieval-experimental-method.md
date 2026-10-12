@@ -3,8 +3,8 @@ id: medieval-experimental-method
 title: Experiment and reasoning in medieval optics, Ibn al-Haytham to Roger Bacon
 lanes: [14, 4]
 regions: [islamic, latin-europe]
-start: 1011
-start_uncertainty: 10
+start: 1028
+start_uncertainty: 17
 end: 1267
 end_uncertainty: 1
 kind: method
@@ -25,7 +25,11 @@ Optics in the eleventh and thirteenth centuries argued that a conclusion in natu
 reasoning from principles, and experience that the reasoning can be checked against. The node describes how this
 combination was stated and used, first in the Arabic optics of Ibn al-Haytham and then in the Latin programme of Roger
 Bacon. The dates are conventions: the composition of Ibn al-Haytham's Kitāb al-Manāẓir in the years about 1011 to
-1021, and Bacon's Opus Majus of 1267 (both unverified in this sprint; the dates were not read from the sources).
+1021, and Bacon's Opus Majus of 1267 (both unverified in this sprint; the dates were not read from the sources). The list of Ibn al-Haytham's writings
+that Sabra (1989) reports, given in the node ibn-al-haytham-optics, places the completion of the Optics in the
+decade from 1028 to 1038; the front matter starts at 1028, with an uncertainty of 17 years that keeps the
+conventional 1011 inside it. The Latin perspectivists' optics of light and vision, Bacon's included, is the node
+perspectivist-optics; this node takes from Bacon only his statement of experiment.
 
 ## Ibn al-Haytham: reasoning and experience together
 
