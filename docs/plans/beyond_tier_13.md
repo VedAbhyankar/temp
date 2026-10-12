@@ -40,6 +40,8 @@ are separate workstreams.
 
 ### Trigger, with data
 
+Revised 2026-10-12 by the coordinator's ruling (CLAUDE.md rule 8). The classical atom's collapse moves to 14b, since hydrogen's stationary states are a 14b result that 14a cannot supply. Tier 14a opens on Davisson and Germer's 1927 peak at 50 degrees for 54 eV electrons on nickel (Phys. Rev. 30, 705): a classical particle beam (Tiers 2 and 7) has no wavelength and shows no such maximum, while de Broglie's λ = h / p and Tier 11d's grating condition give its first order at 50.9 degrees. The atom's text below belongs to 14b.
+
 Tier 11c gives a charge an orbit and Larmor's radiated power, P = e² a² / (6π ε₀ c³). A
 classical electron starting on the Bohr radius a₀ = 5.29 × 10⁻¹¹ m spirals into the proton in
 t = a₀³ / (4 r_e² c) ≈ 1.6 × 10⁻¹¹ s, with r_e = 2.818 × 10⁻¹⁵ m the classical electron radius (Jackson,

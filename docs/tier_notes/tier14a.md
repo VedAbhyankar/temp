@@ -4,6 +4,12 @@ This is the first section of Tier 14a's notes. It covers the slice that opens th
 
 ## The trigger
 
+The trigger that opens 14a is Davisson and Germer's. A beam of classical particles (Tiers 2 and 7) carries no wavelength, and a smooth reflecting wall gives it no maximum tied to a lattice's spacing. Davisson and Germer (Phys. Rev. 30, 705 (1927)) measured an intensity maximum at 50 degrees from the normal for 54 eV electrons on a nickel crystal, with the row spacing d = 2.15 Å. Tier 11d's grating condition, d sin θ = m λ, describes this peak for light; the wavelength a classical particle lacks is de Broglie's. The test is `tests/test_tier14a_davisson_germer.py::test_a_beam_of_54_ev_electrons_peaks_at_fifty_degrees_on_nickel`. It failed on the classical model before 14a and passes with de Broglie's wavelength, the grating's first order at 50.9°, and the tolerance of 1°.
+
+The classical atom's collapse is 14b's trigger, by the coordinator's ruling of 2026-10-12 (CLAUDE.md rule 8): hydrogen's stationary states are a 14b result, so the atom waits for 14b. The rest of this section is that trigger, as the Tier 11c test states it.
+
+### The classical atom, 14b's trigger
+
 Tier 11c gives a charge an orbit and a radiated power. Larmor's formula (Larmor, 1897) gives the power of a charge q with acceleration a:
 
     P = q² a² / (6 π ε₀ c³).
@@ -16,7 +22,7 @@ with r_e = k e² / (m c²) = 2.818 × 10⁻¹⁵ m the classical electron radius
 
     t = r₀³ / (4 r_e² c) = 1.56 × 10⁻¹¹ s.
 
-Hydrogen is observed to last indefinitely, with an ionization energy of 13.598 eV (NIST, the plan's figure, last digit not re-checked against the NIST table here). The classical model fails at this point, and the trigger test is `tests/test_tier11c_classical_atom.py::test_an_electron_orbiting_a_proton_keeps_its_orbit`. The test asserts that the radius cubed stays above (10⁻¹³ m)³ at 2 × 10⁻¹¹ s. It is a strict expected failure: the classical model gives r³ = −4.2 × 10⁻³² m³ at that time, so the orbit fails. The test passes only when a model keeps the orbit, which is Tier 14b's stationary states. This slice does not make it pass.
+Hydrogen is observed to last indefinitely, with an ionization energy of 13.598 eV (NIST, the plan's figure, last digit not re-checked against the NIST table here). The classical model fails at this point, and the trigger test is `tests/test_tier11c_classical_atom.py::test_an_electron_orbiting_a_proton_keeps_its_orbit`, kept as written and registered as 14b's. The test asserts that the radius cubed stays above (10⁻¹³ m)³ at 2 × 10⁻¹¹ s. It is a strict expected failure: the classical model gives r³ = −4.2 × 10⁻³² m³ at that time, so the orbit fails. A model keeps the orbit only through the stationary states, which are 14b's result; 14a does not supply them.
 
 ## The equation
 
@@ -28,7 +34,24 @@ De Broglie (1924) proposed that a particle of momentum p has a wave of wavelengt
 
 Planck's constant is exact by the SI of 2019, h = 6.62607015 × 10⁻³⁴ J s, so ħ = h / 2π = 1.0545718 × 10⁻³⁴ J s is exact too (A14a.4). The electron's mass, CODATA 2018 (Tiesinga et al., Rev. Mod. Phys. 93, 025010, 2021), is m = 9.1093837015(28) × 10⁻³¹ kg; the engine carries three standard uncertainties, so its range is ±8.4 × 10⁻⁴⁰ kg. Why ħ is small: a 1 g ball at 1 m/s has a wavelength of 6.6 × 10⁻³¹ m, far below anything a balance or a plate can register. The electron's wavelength at 1 eV is about 1.2 nm.
 
-Sources: de Broglie, L. (1925), "Recherches sur la théorie des quanta", Annales de Physique, 10e série, 3, 22–128 (his 1924 thesis; page numbers to verify against the original). Schrödinger, E. (1926), "Quantisierung als Eigenwertproblem", Annalen der Physik 79, 361 (stationary states); the time-dependent equation, part IV, Annalen der Physik 81, 109 (to verify against the originals).
+Sources: de Broglie, L. (1925), "Recherches sur la théorie des quanta", Annales de Physique, 10e série, tome 3, pp. 22–128 (his 1924 thesis). The volume and pages agree across bibliographic records; the original was not read. Schrödinger, E. (1926), "Quantisierung als Eigenwertproblem", Annalen der Physik 79, pp. 361–376 (stationary states), with the same status: the first page and range agree across bibliographic records, the original was not read. The time-dependent equation, part IV, Annalen der Physik 81, p. 109, is unverified.
+
+## Diffraction of matter
+
+De Broglie's wavelength for a kinetic energy E is λ = h / √(2 m E), below c (A14a.5). For E = 54 eV, with CODATA 2018's electron mass, λ = 1.66895 Å. The relativistic momentum shortens λ by at most E / (4 m c²) of itself, which is 2.6 × 10⁻⁵ at 54 eV; the engine's bound contains the exact relativistic value.
+
+A row of spacing d, scattering a beam of wavelength λ, has its orders at sin θₘ = m λ / d (Tier 11d's `orders`, A11.69). With d = 2.15 Å the first order lies at θ₁ = 50.92° from the normal, and the second is closed (2λ / d > 1).
+
+The figures, against the printed measurements (`davisson_germer_1927` in `simulation/wave_runs.py`). Each measured figure is printed to two places, so its σ is the printed half-unit over √3, a maximum's σ (A0.40). Decision 2 labels such a σ optimistic.
+
+| Figure | Run | Measured | σ (printed) | Separation | Verdict |
+|---|---|---|---|---|---|
+| Wavelength, Å | 1.66895 ± 1.6 × 10⁻⁹ | 1.65 | 0.0029 | 6.6σ | disagrees |
+| First-order angle, degrees | 50.92 ± 0.58 | 50 | 0.29 | 3.2σ nominal, 1.2σ least | agrees |
+
+The angle's range is wide because the printed 2.15 Å enters the prediction with its own printed σ. The wavelength disagrees at the printed precision. Davisson and Germer compared their wavelength with de Broglie's and found agreement, so an honest σ for their 1.65 Å is wider than the printed half-unit, and this verdict depends on that σ. The paper's own uncertainty was not reached.
+
+The figures themselves were checked against secondary texts only. A bibliographic search gave 54 V, the peak at 50°, and 1.65 Å. A McMaster text gives the row spacing 2.15 Å with the beam at 50°. The Phys. Rev. 30, 705 (1927) citation was not reached in a record; one secondary source calls the 1927 report a Nature paper. The APS record could not be fetched from the sandbox. The primary source is open.
 
 ## The grid and the Laplacian
 
