@@ -1,0 +1,71 @@
+"""Tier 14a's engine assumptions, the ones the waves of matter bring, in Tier 0's form.
+
+A14a.1 to A14a.4 are the spec's A6 relaxed for matter (decision 15 of docs/plans/decisions.md):
+space stays continuous, and the grid's numerical error is declared. The Tiers 0 to 13b
+assumptions still hold, each within the bound its own module declares.
+"""
+
+from engine.tier0_kinematics_scalar.assumptions import Assumption
+
+_PKG = "engine.tier14a_waves_of_matter"
+_RUNS = "tests/test_tier14a_presets.py::"
+_GRID = "tests/test_tier14a_grid.py::"
+_EVOLUTION = "tests/test_tier14a_schrodinger.py::"
+_TRIGGER = "tests/test_tier11c_classical_atom.py::"
+
+ASSUMPTIONS = (
+    Assumption(
+        "A14a.1",
+        "A particle is a wave function of norm one on a grid",
+        "A particle is a complex wave function psi at the points of a uniform grid, whose "
+        "probability density |psi|^2 integrates to one, to the counted rounding budget.",
+        [
+            f"{_PKG}.observables.require_normalized",
+            f"{_PKG}.observables.norm_squared",
+        ],
+        [
+            f"{_EVOLUTION}test_a_wave_function_of_norm_two_is_refused",
+            f"{_EVOLUTION}test_the_norm_is_kept_to_the_counted_budget_over_two_thousand_steps",
+        ],
+    ),
+    Assumption(
+        "A14a.2",
+        "The evolution is Schrödinger's, by Crank-Nicolson steps",
+        "Each step solves (1 + i dt H / 2 hbar) psi' = (1 - i dt H / 2 hbar) psi by the Thomas "
+        "algorithm. The step is unitary in exact arithmetic, so its norm drifts by rounding "
+        "alone; a step whose drift exceeds the counted budget (2n + 96) u is refused.",
+        [
+            f"{_PKG}.schrodinger",
+            f"{_PKG}.errors.norm_budget",
+        ],
+        [
+            f"{_EVOLUTION}test_the_thomas_solve_matches_gaussian_elimination_on_a_random_system",
+            f"{_EVOLUTION}test_explicit_euler_breaks_the_budget_in_its_first_step",
+        ],
+    ),
+    Assumption(
+        "A14a.3",
+        "The boundary is a wall: psi = 0 one spacing beyond the end points",
+        "The wave function is zero at the two walls, one grid spacing beyond the first and the "
+        "last point, so the Laplacian at the end points takes psi = 0 there.",
+        [
+            f"{_PKG}.grid",
+        ],
+        [
+            f"{_GRID}test_a_sine_on_the_grid_is_an_eigenvector_of_the_laplacian_to_second_order",
+            f"{_RUNS}test_the_box_levels_agree_with_n_squared_pi_squared_hbar_squared_over_2_m_L_squared",
+        ],
+    ),
+    Assumption(
+        "A14a.4",
+        "hbar is the exact SI value",
+        "Planck's constant is h = 6.62607015 x 10^-34 J s, exact by the SI of 2019, and hbar = h / 2 pi, "
+        "exact in the same way; the electron's mass is CODATA 2018's, with three standard uncertainties.",
+        [
+            f"{_PKG}.constants",
+        ],
+        [
+            f"{_GRID}test_planck_constant_and_hbar_carry_no_range",
+        ],
+    ),
+)
