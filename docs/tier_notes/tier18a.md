@@ -20,7 +20,7 @@ pull decelerates it: R̈/R = −(4πG/3) ρ.
 
 The general relativistic form, for a homogeneous, isotropic universe (Friedmann 1922; Lemaître 1927), keeps the
 same structure. The scale factor a(t) with a(t₀) = 1 gives 1 + z = 1/a, and the rate is H = ȧ/a. Assumption
-A18a.1 (homogeneous, isotropic FLRW; flat unless stated) fixes the form of the space. Each density scales with
+A18.1 (homogeneous, isotropic FLRW; flat unless stated) fixes the form of the space. Each density scales with
 the expansion: matter as a⁻³, radiation as a⁻⁴, curvature as a⁻², and a cosmological constant stays constant.
 Dividing by H₀² and writing Ω_i = 8πG ρ_i,₀ / (3H₀²), Ω_k = −k c²/(a₀² H₀²), and Ω_Λ = Λc²/(3H₀²):
 

@@ -2,7 +2,7 @@
 
 H(z) = H0 sqrt(Omega_r (1+z)^4 + Omega_m (1+z)^3 + Omega_k (1+z)^2 + Omega_Lambda), with the four
 densities summing to one at z = 0 (the Friedmann equation there). Distances are in Mpc, H0 in km/s/Mpc,
-the age in Gyr. Assumption A18a.1 (homogeneous, isotropic FLRW; flat unless stated) is enforced in
+the age in Gyr. Assumption A18.1 (homogeneous, isotropic FLRW; flat unless stated) is enforced in
 densities(), the one place the densities are fixed.
 """
 
@@ -15,19 +15,19 @@ C_KM_S = 299792.458  # the metre and the second are exact (SI), so c is exact in
 
 
 def densities(Om, OL=None, Or=0.0, Ok=None):
-    """Return (Or, Om, Ok, OL) under A18a.1: flat unless stated, the four densities summing to one."""
-    # A18a.1: the densities of matter and radiation are not negative
+    """Return (Or, Om, Ok, OL) under A18.1: flat unless stated, the four densities summing to one."""
+    # A18.1: the densities of matter and radiation are not negative
     if Om < 0 or Or < 0:
-        raise ValueError("A18a.1: the matter and radiation densities are not negative")
+        raise ValueError("A18.1: the matter and radiation densities are not negative")
     if OL is None and Ok is None:
-        Ok, OL = 0.0, 1.0 - Om - Or  # A18a.1: flat unless stated
+        Ok, OL = 0.0, 1.0 - Om - Or  # A18.1: flat unless stated
     elif OL is None:
         OL = 1.0 - Om - Or - Ok
     elif Ok is None:
         Ok = 1.0 - Om - Or - OL
-    # A18a.1: the Friedmann equation at z = 0 fixes the total density to one
+    # A18.1: the Friedmann equation at z = 0 fixes the total density to one
     elif abs(Om + Or + OL + Ok - 1.0) > 1e-12:
-        raise ValueError("A18a.1: the four densities must sum to one (the Friedmann equation at z = 0)")
+        raise ValueError("A18.1: the four densities must sum to one (the Friedmann equation at z = 0)")
     return Or, Om, Ok, OL
 
 
@@ -36,11 +36,11 @@ def _e_squared(z, Om, OL, Or, Ok):
 
 
 def hubble(z, H0, Om, OL=None, Or=0.0, Ok=None):
-    """H(z) in km/s/Mpc; the squared rate must stay positive (A18a.1, the expansion does not stall)."""
+    """H(z) in km/s/Mpc; the squared rate must stay positive (A18.1, the expansion does not stall)."""
     Or, Om, Ok, OL = densities(Om, OL, Or, Ok)
     e2 = _e_squared(z, Om, OL, Or, Ok)
     if e2 <= 0:
-        raise ValueError("A18a.1: H(z)^2 is not positive at this redshift")
+        raise ValueError("A18.1: H(z)^2 is not positive at this redshift")
     return H0 * math.sqrt(e2)
 
 
@@ -53,7 +53,7 @@ def _transverse(I, Ok):
     """S_k(I) and its derivative: the transverse comoving distance in units of c/H0."""
     if Ok == 0:
         return I, 1.0
-    # A18a.1: Omega_k > 0 is open space (negative curvature), whose transverse distance is a sinh;
+    # A18.1: Omega_k > 0 is open space (negative curvature), whose transverse distance is a sinh;
     # Omega_k < 0 is closed space, whose transverse distance is a sin.
     if Ok > 0:
         s = math.sqrt(Ok)
