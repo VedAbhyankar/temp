@@ -22,7 +22,7 @@ more precisely than Γ_inv, over Γ_νν/Γ_ℓℓ, in which the common factor c
 ratio depends on the angle alone, (1/2)/(g_V² + g_A²) = 1.98915 at sin²θ_eff = 0.23153
 (`neutrino_lepton_ratio`), against the Standard Model's 1.99125 ± 0.00083 of the LEP paper. Then
 
-    N_ν = R_inv / (Γ_νν/Γ_ℓℓ) = 5.943 / 1.98915 = 2.9877 ± 0.0081,
+    N_ν = R_inv / (Γ_νν/Γ_ℓℓ) = 5.943 / 1.98915 = 2.9877 ± 0.0080 (0.00805 before rounding),
 
 the σ from R_inv's 0.016, with the angle's ±0.00016 adding 0.0003 in quadrature. It sits 1.5σ below
 three, 122σ from two and 125σ from four. LEP's N_ν = 2.9840 ± 0.0082 (eq. 7.8) differs from it by
@@ -137,6 +137,14 @@ notes that adding it to the average lowers the p-value of the combination to 0.0
   an input, which moves m_W by 1.1 GeV against α(0).
 - The mass of the top quark in the loops, the largest of the loop effects, which enters only
   through Δr.
+
+## The presets
+
+[Counting neutrinos](preset:COUNTING_NEUTRINOS) runs the Z at rest with two, three and four kinds of light neutrino. The reader sees the Z's total width step by one neutrino's 165.9 MeV, to 2314.6, 2480.5 and 2646.4 MeV, and the invisible width, 331.8, 497.6 and 663.5 MeV, beside LEP's 499.0 ± 1.5 MeV: the three-kind value lies 0.9σ from it, and the two- and four-kind values lie more than 100σ away. The ratio method's N_ν = 2.9877 ± 0.0080 is the count the argument rests on, because the loops cancel in the ratio. Its numbers are in its explainer.
+
+[The Z's width, channel by channel](preset:Z_WIDTH_BUDGET) lists the eleven open channels at tree level, which sum to 2480.5 MeV: the quarks carry 69.9% of it, the neutrinos 20.1% and the charged leptons 10.1%. It sets the total beside LEP's 2495.2 ± 2.3 MeV and shows the 14.7 MeV gap, 6.4σ, that the radiative corrections account for: the full Standard Model's 2494.56 ± 0.73 MeV lies 0.3σ from the measurement. The charged lepton's own gap, 0.71%, is larger than the total's, 0.59%, so the corrections are not one common factor for every channel. Its numbers are in its explainer.
+
+[The W mass at tree level](preset:W_MASS_AT_TREE_LEVEL) computes m_W = 79.83 GeV from G_F, α(m_Z) and m_Z, and 80.94 GeV with α at zero. The reader sees the two tree values lie about 0.55 GeV from the world average, 80.3625 ± 0.0077 GeV, on opposite sides, with CDF's 80.4335 ± 0.0094 GeV beside them: the tree value with α(m_Z) is 69σ below the world average and 64σ below CDF. The measured mass implies a loop correction Δr = 0.0364 from the world average and 0.0321 from CDF, so the tree relation has the right form and not yet the right size. Its numbers are in its explainer.
 
 ## Literature
 
