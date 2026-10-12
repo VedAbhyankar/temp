@@ -174,3 +174,18 @@ def test_the_crowd_that_grows_steps_on_and_its_sway_and_order_grow_together():
     amplitude = math.hypot(body.particle.x[0].value, body.particle.v[0].value / (2 * math.pi * 0.80))
     assert amplitude == pytest.approx(0.0871, abs=0.001)
     assert amplitude > 0.01  # the sway has grown from its 1 cm start
+
+
+@pytest.mark.slow
+def test_the_retrofit_keeps_the_same_crowd_from_swaying_the_span():
+    # The same crowd as the one that grows, on the span at 20% damping (Dallard et al.'s synopsis): at 80 s,
+    # 401 walkers on, the sway is 0.38 mm from its 10 mm start and the order is 0.059, the random level.
+    preset = presets.find_preset("MILLENNIUM_BRIDGE_RETROFIT")
+    scene = presets.load(preset)
+    assert scene.run()
+    assert scene.walker_count("Walkers") == 401
+    assert scene.walker_order("Walkers") == pytest.approx(0.059, abs=0.005)
+    deck = next(o for o in scene.objects() if o.name == "South span")
+    body = scene.get_object(deck.id)
+    amplitude = math.hypot(body.particle.x[0].value, body.particle.v[0].value / (2 * math.pi * 0.80))
+    assert amplitude < 0.001
