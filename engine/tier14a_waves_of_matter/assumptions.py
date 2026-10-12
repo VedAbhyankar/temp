@@ -12,6 +12,7 @@ _RUNS = "tests/test_tier14a_presets.py::"
 _GRID = "tests/test_tier14a_grid.py::"
 _EVOLUTION = "tests/test_tier14a_schrodinger.py::"
 _TRIGGER = "tests/test_tier11c_classical_atom.py::"
+_DIFFRACTION = "tests/test_tier14a_diffraction.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -66,6 +67,21 @@ ASSUMPTIONS = (
         ],
         [
             f"{_GRID}test_planck_constant_and_hbar_carry_no_range",
+        ],
+    ),
+    Assumption(
+        "A14a.5",
+        "A beam has de Broglie's wavelength, h over its momentum",
+        "A particle of kinetic energy E below c has the wavelength lambda = h / sqrt(2 m E); the "
+        "relativistic momentum shortens lambda by at most E / (4 m c^2) of itself.",
+        [
+            f"{_PKG}.diffraction.momentum",
+            f"{_PKG}.diffraction.relativistic_correction",
+            f"{_PKG}.diffraction.wavelength",
+        ],
+        [
+            f"{_DIFFRACTION}test_the_de_broglie_wavelength_of_54_ev_electrons_is_1_67_angstrom",
+            f"{_DIFFRACTION}test_the_relativistic_correction_stays_below_e_over_four_m_c_squared",
         ],
     ),
 )

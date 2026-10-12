@@ -459,3 +459,4 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A14a.2 | 14a | engine | The evolution is Schrödinger's, by Crank-Nicolson steps | - |
 | A14a.3 | 14a | engine | The boundary is a wall: psi = 0 one spacing beyond the end points | - |
 | A14a.4 | 14a | engine | hbar is the exact SI value | - |
+| A14a.5 | 14a | engine | A beam has de Broglie's wavelength, h over its momentum | - |
