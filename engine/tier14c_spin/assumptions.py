@@ -15,6 +15,7 @@ _TRIGGER = "tests/test_tier14c_stern_gerlach.py::"
 _FILTERS = "tests/test_tier14c_three_filters.py::"
 _SINGLET = "tests/test_tier14c_singlet.py::"
 _LOCAL = "tests/test_tier14c_local_model.py::"
+_SCENE = "tests/test_tier14c_scene.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -55,6 +56,21 @@ ASSUMPTIONS = (
             f"{_SINGLET}test_chsh_at_the_standard_angles_reaches_two_root_two",
             f"{_LOCAL}test_a_local_model_stays_at_or_below_two_within_its_sampling_sigma",
             f"{_LOCAL}test_a_hidden_vector_that_is_not_a_unit_vector_is_refused",
+        ],
+    ),
+    Assumption(
+        "A14c.3",
+        "The draws of a run come from one recorded seed, and its counts are binomial",
+        "A run's outcomes are drawn from random.Random(seed), one generator per system, in a fixed "
+        "order, and the seed is recorded with the run, so a run is reproduced from its seed alone. "
+        "A count of n outcomes with probability p of one value has standard uncertainty "
+        "sqrt(n p (1 - p)), with p the observed fraction.",
+        [
+            "simulation.spin_readings.spin_beam_readings",
+        ],
+        [
+            f"{_SCENE}test_the_beam_sigma_is_binomial_in_its_count",
+            f"{_SCENE}test_a_reset_run_reproduces_the_same_counts_from_its_seed",
         ],
     ),
 )

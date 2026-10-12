@@ -23,7 +23,7 @@ def spin_beam_readings(scene, name):
     beam = spin_beam_of(scene, name)
     total = beam.up + beam.down
     fraction = beam.up / total if total else float("nan")
-    sigma_up = math.sqrt(total * fraction * (1.0 - fraction)) if total else float("nan")
+    sigma_up = math.sqrt(total * fraction * (1.0 - fraction)) if total else float("nan")  # A14c.3
     return {
         "seed": beam.seed,
         "atoms": total,

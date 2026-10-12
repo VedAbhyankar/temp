@@ -4,7 +4,7 @@ This is the first section of Tier 14c's notes. It covers the trigger, the spin-o
 
 ## The trigger
 
-The trigger is Stern and Gerlach's silver beam. Silver atoms leave an oven, pass through an inhomogeneous magnetic field, and strike a plate. A magnetic moment μ in a field B has energy U = −μ · B. Where the field has a gradient, the force on the moment is F = ∇(μ · B), so each atom is pushed along z by F_z = μ_z ∂B_z/∂z, with μ_z set by its orientation. A classical moment has every orientation with equal weight, so μ_z runs continuously between −|μ| and |μ|, and the beam should spread into a band on the plate. The plate shows two spots (Stern and Gerlach, Zeitschrift für Physik 9, 349 (1922)). The measured magnitude of the deflection is one unit, the atom's spin magnetic moment, and the two spots lie at the two values ±μ_z, with no band between them.
+The trigger is Stern and Gerlach's silver beam ([the preset](preset:STERN_GERLACH_SILVER) draws it from a seed). Silver atoms leave an oven, pass through an inhomogeneous magnetic field, and strike a plate. A magnetic moment μ in a field B has energy U = −μ · B. Where the field has a gradient, the force on the moment is F = ∇(μ · B), so each atom is pushed along z by F_z = μ_z ∂B_z/∂z, with μ_z set by its orientation. A classical moment has every orientation with equal weight, so μ_z runs continuously between −|μ| and |μ|, and the beam should spread into a band on the plate. The plate shows two spots (Stern and Gerlach, Zeitschrift für Physik 9, 349 (1922)). The measured magnitude of the deflection is one unit, the atom's spin magnetic moment, and the two spots lie at the two values ±μ_z, with no band between them.
 
 The classical band is the wrong answer, and the trigger is that difference: the beam splits into exactly two parts, however the atoms were oriented in the oven. Tier 14c's test `tests/test_tier14c_stern_gerlach.py::test_the_observed_beam_splits_into_exactly_two_spots` states it. The tier adds a two-amplitude state, a measurement that returns one of two outcomes with the Born probabilities, and, for two atoms, the correlations that Bell's inequality bounds.
 
@@ -78,7 +78,7 @@ The two brackets are B(b) + B(b′) and B(b) − B(b′). Since B(b) and B(b′)
 
 The quantum value. Put a and a′ in the plane at angles 0 and π/2, and b and b′ at π/4 and −π/4. Then E = −cos(angle between), so E(a, b) = E(a, b′) = E(a′, b) = −1/√2 and E(a′, b′) = +1/√2. The sum is S = −1/√2 − 1/√2 − 1/√2 − 1/√2 = −2√2, and |S| = 2√2 ≈ 2.828. Tsirelson (Letters in Mathematical Physics 4, 93 (1980)) showed that 2√2 is the largest value the quantum state allows for any choice of directions. The sign is the labelling of a and a′; the bound on |S| is the content. The code's `local_chsh` uses the other labelling, E(a, b) − E(a, b′) + E(a′, b) + E(a′, b′), which has the same bound. The code checks the value at the standard angles (`test_chsh_at_the_standard_angles_reaches_two_root_two`).
 
-So the quantum value exceeds the local bound by the factor √2, and the two differ at the level of a single number, which an experiment can measure: a figure above 2 with its uncertainty is evidence against every local model, given the loopholes are closed.
+[The Bell test preset](preset:BELL_CHSH) runs both values from 4000 pairs each. So the quantum value exceeds the local bound by the factor √2, and the two differ at the level of a single number, which an experiment can measure: a figure above 2 with its uncertainty is evidence against every local model, given the loopholes are closed.
 
 ## The data
 
