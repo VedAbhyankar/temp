@@ -343,6 +343,92 @@
       "status": "skeleton",
       "file": "6-electromagnetism/gilbert-de-magnete.md",
       "survey": "William Gilbert, a physician of London, published De magnete, magneticisque corporibus, et de magno magnete tellure in 1600. His method was experiment with lodestones cut into spheres, which he called terrellae, little earths. A compass needle set on a terrella turns toward its poles and dips at angles that change over its surface, as needles dip over the Earth. Gilbert argued from this that the globe of the Earth is itself a great magnet, and that the needle's direction comes from the Earth's poles. The rival view, that the celestial poles direct it, he found in a little work by Petrus Peregrinus about two hundred years old. He perfected Robert Norman's dipping needle, collected declination and inclination in many regions, and tested the old fable that a diamond stops a magnet by surrounding a loadstone with seventy diamonds. Book II treats the electrics, amber and jet and the bodies that act like them; the Latin electricus comes from electrum, the Greek name for amber. Needham notes that the preparation for Gilbert's ideas on the cosmic role of magnetism, and for Kepler's, had been Chinese.\n\n## Sources\n\n- William Gilbert, De magnete, magneticisque corporibus, et de magno magnete tellure (London, 1600), the Latin first edition: [https://archive.org/details/bim_early-english-books-1475-1640_g-gilberti-de-magne_gilbert-william-m-d_1600](https://archive.org/details/bim_early-english-books-1475-1640_g-gilberti-de-magne_gilbert-william-m-d_1600)\n- Silvanus P. Thompson, Gilbert of Colchester, father of electrical science (Chiswick Press, 1903), a reprint of the electrics chapter of De magnete, book II: [https://archive.org/details/gilbertofcolches00gilb](https://archive.org/details/gilbertofcolches00gilb)\n- Joseph Needham, Science and Civilisation in China, vol. 4, part 1, Physics and Physical Technology (Cambridge University Press, 1962): [https://archive.org/details/science-and-civilisation-in-china-volume-4-physics-and-physical-technology-part-1](https://archive.org/details/science-and-civilisation-in-china-volume-4-physics-and-physical-technology-part-1)\n"
+    },
+    {
+      "id": "eighteenth-century-electrostatics",
+      "title": "Two electricities, one fluid and the Leyden jar in eighteenth-century electrostatics",
+      "lanes": [
+        6
+      ],
+      "regions": [
+        "europe"
+      ],
+      "start": 1729,
+      "start_uncertainty": 5,
+      "end": 1767,
+      "end_uncertainty": 0,
+      "kind": "research-programme",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "lodestone-and-amber"
+        },
+        {
+          "type": "builds-on",
+          "to": "gilbert-de-magnete"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "6-electromagnetism/eighteenth-century-electrostatics.md",
+      "survey": "Stephen Gray's experiments on the conduction of electricity along some bodies and not others (unverified: Gray's own papers were not opened for this skeleton) prepared the field. Charles François de Cisternay Du Fay then found two kinds of electrification, vitreous and resinous, which attract the opposite kind and repel their own. Priestley's History and Present State of Electricity, in its 1769 second edition, reports Du Fay's two electricities as the state of the science, and faults Nollet for losing the distinction between them when a body is placed in the atmosphere of an electrified body. Benjamin Franklin's paper, dated Philadelphia, 1 June 1747 and reprinted by Priestley, proposed one fluid, present in every body, whose excess made a body positive and whose deficiency made it negative. On this account the two faces of a charged Leyden jar hold opposite charges, and charging the jar moves fluid from one face to the other. Priestley calls Franklin's account of how the Leyden phial is charged a capital discovery. Heilbron's study of the period is not opened here (unverified).\n\n## Sources\n\n- Joseph Priestley, The History and Present State of Electricity, with original experiments (2nd ed., London, 1769): [https://archive.org/details/bim_eighteenth-century_the-history-and-present-_priestley-joseph_1769](https://archive.org/details/bim_eighteenth-century_the-history-and-present-_priestley-joseph_1769)\n- John L. Heilbron, Electricity in the 17th and 18th Centuries (1979) (unverified: the archive copy has no text in the stream): [https://archive.org/details/electricityin17t0000heil](https://archive.org/details/electricityin17t0000heil)\n"
+    },
+    {
+      "id": "coulomb-force-laws",
+      "title": "Coulomb's torsion balance and the inverse-square law of electric and magnetic force (1785)",
+      "lanes": [
+        6,
+        14
+      ],
+      "regions": [
+        "europe"
+      ],
+      "start": 1785,
+      "start_uncertainty": 1,
+      "end": 1785,
+      "end_uncertainty": 1,
+      "kind": "theory",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "eighteenth-century-electrostatics"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "6-electromagnetism/coulomb-force-laws.md",
+      "survey": "Coulomb's torsion balance hangs a light arm from a fine fibre. A charged ball on the arm is pushed or pulled by a charged body, the arm turns, and the torque needed to bring it back to its rest position, read from the twist of the fibre, measures the force. In his memoirs on electricity and magnetism, published in the Académie's Mémoires, Coulomb gives the law of magnetic attraction and repulsion in the ratio of the magnetic intensity and inversely as the square of the distance; he cites his own memoir in the Académie's volume for 1785, page 606 and following. The Cavendish null test, in Cavendish's electrical researches written between 1771 and 1781 and edited by Maxwell in 1879, uses a globe within two hemispheres: the electric force cannot differ from the inverse-square ratio by more than a fiftieth part. The dates of the electrical memoirs of the series are not checked here beyond the 1785 volume (unverified).\n\n## Sources\n\n- Charles-Augustin de Coulomb, Mémoires sur l'électricité et le magnétisme (Paris; the dates of the series not checked), the French memoirs: [https://archive.org/details/mmoiressurllectr00coul](https://archive.org/details/mmoiressurllectr00coul)\n- Henry Cavendish, The Electrical Researches of the Honourable Henry Cavendish, written between 1771 and 1781, ed. J. Clerk Maxwell (Cambridge, 1879): [https://archive.org/details/electricalresea00maxwgoog](https://archive.org/details/electricalresea00maxwgoog)\n"
+    },
+    {
+      "id": "galvani-and-volta",
+      "title": "Animal electricity against contact electricity: Galvani, Volta and the pile (1800)",
+      "lanes": [
+        6
+      ],
+      "regions": [
+        "latin-europe"
+      ],
+      "start": 1791,
+      "start_uncertainty": 1,
+      "end": 1800,
+      "end_uncertainty": 0,
+      "kind": "research-programme",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "eighteenth-century-electrostatics"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "6-electromagnetism/galvani-and-volta.md",
+      "survey": "Galvani reported that a frog's leg contracted when two metals were arranged to touch its nerve and muscle, and took the effect to be an electricity of the animal itself. The date of his De viribus electricitatis in motu musculari, given as 1791, is not checked against an opened copy here (unverified). The English collection of his papers (London; its date is not checked here) records a report from Dr Lind of Windsor that a frog contracts when touched with iron alone, and the text states that two metallic substances seem indispensable to the motion. Volta's letter to Sir Joseph Banks, dated March 1800 and printed in the Philosophical Transactions for 1800, reports electricity excited by the mere contact of dissimilar metals and of other conductors. Its main result is an apparatus that acts on the senses like a Leyden jar but keeps a charge renewed without end: the pile, a stack of pairs of dissimilar metals separated by moist conductors. The later history of the pile is not traced in the sources opened here.\n\n## Sources\n\n- Luigi Galvani, Experiments and observations relative to the influence lately discovered by M. Galvani, and commonly called animal electricity (London, English collection; date not checked): [https://archive.org/details/b21441650](https://archive.org/details/b21441650)\n- Alessandro Volta, On the electricity excited by the mere contact of conducting substances of different kinds, letter to Sir Joseph Banks, Philosophical Transactions of the Royal Society 90 (1800), the 1800 volume: [https://archive.org/details/bim_eighteenth-century_philosophical-transactio_royal-society-great-bri_1800_90](https://archive.org/details/bim_eighteenth-century_philosophical-transactio_royal-society-great-bri_1800_90); the paper's DOI is [10.1098/rstl.1800.0018](https://doi.org/10.1098/rstl.1800.0018) (the publisher page was not openable here)\n"
     }
   ]
 }
