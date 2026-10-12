@@ -143,3 +143,7 @@ Gathered over the sessions that built Tiers 0-7 (details in HANDOVER.md, section
   others) given their due (`docs/plans/history_roadtree.md`); the book becomes that history told as a university physics
   book; the direction is ever more advanced physics (general relativity, quantum and beyond); reports stay at the level
   of capabilities and plans.
+- Worlds (2026-10-12, item 69): a preset is a world first, with the proof's minimal model inside it as a check; each
+  topic a family of presets (base case, historical apparatus, sweep, coupled effect, breakdown, alternate universe);
+  each lesson built around its runs, told stage by stage with figures read from the run; render time does not matter.
+  At the end: worlds written in a total world language, measured by benchmark worlds (`docs/plans/worlds.md`).
