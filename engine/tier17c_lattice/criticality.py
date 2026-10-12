@@ -20,7 +20,7 @@ Derivation: docs/tier_notes/tier17c.md (not yet written for this sprint).
 import math
 
 from engine.tier12_thermodynamics import ising
-from engine.tier12_thermodynamics.montecarlo import jackknife
+from engine.tier12_thermodynamics.montecarlo import jackknife, mean
 
 
 def binder(m2, m4):
@@ -89,6 +89,38 @@ def log_slope(sizes, means):
     return sxy / sxx
 
 
+def crossing_bias(temperatures, curve_a, curve_b):
+    """The grid's bias in `crossing`: the distance from the linear root to the root of the
+    parabola through the three grid points nearest the sign change (A17c.1). Exact for a
+    parabola; for a smooth curve it bounds the interpolation's error to the order of the
+    parabola's own error. Returns 0 where the parabola has no root near the linear one."""
+    diff = [a - b for a, b in zip(curve_a, curve_b)]
+    n = len(diff)
+    for k in range(n - 1):
+        if diff[k] * diff[k + 1] < 0.0:
+            break
+    else:
+        raise ValueError("the two curves do not cross on this grid")
+    start = min(max(k - 1, 0), n - 3)  # A17c.1: three grid points, the bracket among them
+    t0, t1, t2 = temperatures[start : start + 3]
+    d0, d1, d2 = diff[start : start + 3]
+    h01 = t1 - t0
+    f01 = (d1 - d0) / h01
+    f12 = (d2 - d1) / (t2 - t1)
+    f012 = (f12 - f01) / (t2 - t0)
+    a, b, c = d0, f01 - f012 * h01, f012  # the parabola a + b x + c x^2, x = T - t0
+    tk, tk1 = temperatures[k], temperatures[k + 1]
+    x_lin = tk + (tk1 - tk) * diff[k] / (diff[k] - diff[k + 1]) - t0  # the linear root, from t0
+    if c == 0.0:
+        return 0.0
+    disc = b * b - 4.0 * a * c
+    if disc < 0.0:
+        return 0.0
+    roots = [(-b + math.sqrt(disc)) / (2.0 * c), (-b - math.sqrt(disc)) / (2.0 * c)]
+    x_par = min(roots, key=lambda x: abs(x - x_lin))
+    return abs(x_par - x_lin)
+
+
 def crossing_estimate(series, temperatures, pair, blocks=20):
     """The Binder crossing of two sizes, `pair`, from the runs in `series[side][k]` at each of
     `temperatures`, with its standard error by the jackknife over blocks (A12.62, A17c.1)."""
@@ -97,15 +129,23 @@ def crossing_estimate(series, temperatures, pair, blocks=20):
     columns = [run[key] for side in pair for run in series[side] for key in ("m2", "m4")]
     width = 2 * len(temperatures)
 
-    def statistic(*means):
+    def curves_of(means):
         curves = []
         for p in range(2):
             base = p * width
             curves.append([binder(means[base + 2 * k], means[base + 2 * k + 1])
                            for k in range(len(temperatures))])  # fmt: skip
-        return crossing(temperatures, curves[0], curves[1])
+        return curves
 
-    return jackknife(columns, statistic, blocks)
+    def statistic(*means):
+        first, second = curves_of(means)
+        return crossing(temperatures, first, second)
+
+    estimate = jackknife(columns, statistic, blocks)
+    first, second = curves_of([mean(column) for column in columns])
+    # A17c.1: the grid's bias joins the statistical error in quadrature
+    estimate.error = math.hypot(estimate.error, crossing_bias(temperatures, first, second))
+    return estimate
 
 
 def exponent_estimate(runs, sizes, blocks=20):

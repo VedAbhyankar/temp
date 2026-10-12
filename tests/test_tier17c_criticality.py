@@ -65,6 +65,16 @@ def test_a_crossing_of_two_linear_curves_is_read_back_exactly():
     assert crit.crossing(temperatures, curve_a, curve_b) == pytest.approx(2.15, abs=1e-12)
 
 
+def test_the_grid_bias_of_a_crossing_is_the_parabolas_offset_from_the_linear_root():
+    # d(T) = x + 3 x^2 with x = T - 2.25 has its one root in the grid at 2.25. The linear root
+    # between 2.2 and 2.3 is 2.2425, a parabola's offset of 0.0075, which the bias reports.
+    temperatures = [2.0, 2.1, 2.2, 2.3, 2.4]
+    curve_a = [x + 3.0 * x * x for x in (t - 2.25 for t in temperatures)]
+    curve_b = [0.0 for _ in temperatures]
+    assert crit.crossing(temperatures, curve_a, curve_b) == pytest.approx(2.2425, abs=1e-12)
+    assert crit.crossing_bias(temperatures, curve_a, curve_b) == pytest.approx(0.0075, abs=1e-12)
+
+
 def test_a_power_law_gives_back_its_exponent():
     sizes = (8, 16, 32)
     means = [0.7 * side ** (-0.125) for side in sizes]
