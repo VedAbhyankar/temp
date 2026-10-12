@@ -1,8 +1,8 @@
 """Every assumption Tier 8's engine adds, with where it is enforced and checked.
 
 The assumptions of Tiers 0 to 7 still hold. Engine and simulation share the tier's numbers:
-the engine's run A8.1 to A8.14, A8.21, A8.23 and A8.24, the simulation's A8.12, A8.15 to A8.20
-and A8.22
+the engine's run A8.1 to A8.14, A8.21, A8.23 and A8.24, the simulation's A8.12, A8.15 to A8.20,
+A8.22 and A8.25
 (simulation/constraint_assumptions.py). A8.9, the driven body, waits for its scene.
 """
 
@@ -168,13 +168,38 @@ ASSUMPTIONS = (
         "A8.23",
         "A round body touches at its rim",
         "A disc's, a ball's or a ring's contact point lies on the normal through its centre at "
-        "its radius (A7.5): from body a at +R n, from body b at -R n, whatever the centre's place. "
-        "The rows' ranges take the offset as that one Vector relation, its range R's and the "
-        "normal's, widened by the half depth the row's midpoint lies off the rim. The point less "
-        "the centre would carry the centre's range twice.",
-        [f"{_PKG}.declared._rim", f"{_PKG}.declared.wide", f"{_PKG}.declared.geometric"],
+        "its radius (A7.5): from body a at +R n, from body b at -R n, whatever the centre's place "
+        "and however deep the overlap. The rows act there, a contact that persists and one that "
+        "began within the step alike, and their ranges take the offset as that one Vector "
+        "relation, its range R's and the normal's. The point less the centre would carry the "
+        "centre's range twice, and the overlap's midpoint lies R - d/2 from the centre, which "
+        "reads a rolling ball as sliding at omega d/2.",
+        [f"{_PKG}.contact.offset", f"{_PKG}.declared._rim", f"{_PKG}.declared.wide",
+         f"{_PKG}.declared.geometric"],  # fmt: skip
         ["tests/test_tier8_rolling.py::"
-         "test_a_disc_rolls_down_30_degrees_at_two_thirds_g_sin_theta_within_its_ranges"],
+         "test_a_disc_rolls_down_30_degrees_at_two_thirds_g_sin_theta_within_its_ranges",
+         "tests/test_tier8_folio_shelf.py::"
+         "test_a_ball_landing_rolling_rolls_on_at_its_speed_within_narrow_ranges"],
+    ),
+    Assumption(
+        "A8.25",
+        "A round body leaves a convex corner when its ranges decide that the corner cannot push",
+        "A round body's contact with a convex corner of a polygon ends where the ranges decide that "
+        "the normal force the corner would need is negative, v_perp^2 > R (-f . n) at the lower "
+        "bound of the left side and the upper bound of the right, v_perp the velocity across the "
+        "normal n, f the field's pull there (no other force is counted), and allow that the body "
+        "moves away from the corner (v . n > 0 at its upper bound; the direction is not decided). "
+        "The condition is v^2 > g R cos theta whatever the inertia, which enters only through v. "
+        "The body then flies freely with its velocity and spin: "
+        "its contact's force ends and its calculator starts free flight at that step boundary, "
+        "whether or not other bodies still touch. Undecided cases keep the "
+        "corner contact as before.",
+        ["simulation.contacts._leaving", "engine.tier7_collision.narrow._polygon_disc",
+         "simulation.constraints._released"],  # fmt: skip
+        ["tests/test_tier8_folio_shelf.py::"
+         "test_a_ball_rolling_off_a_table_edge_flies_on_the_parabola_of_a_free_fall",
+         "tests/test_tier8_folio_shelf.py::"
+         "test_folio_116v_from_828_punti_lands_where_the_energy_law_puts_it_rolling_and_sliding"],
     ),
     Assumption(
         "A8.26",

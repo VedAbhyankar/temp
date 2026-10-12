@@ -18,12 +18,20 @@ from engine.tier0_kinematics_scalar.quantity import (
     METRE_PER_SECOND,
     SECOND,
     decimal,
+    sqrt,
 )
 from engine.tier1_vectors import angles
 from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier6_rotation import shapes
 from simulation.datasets.friction import FRICTION, PITENIS_ROWS
+from simulation.datasets.galileo import (
+    FOLIO_116V_LANDINGS,
+    GALILEO,
+    HEIGHTS_116V,
+    PUNTO,
+    TABLE_116V,
+)
 from simulation.presets.preset import Preset
 
 STILL = Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND)
@@ -231,6 +239,103 @@ def amontons_string_and_weight(scene, width="0.2", weight="0.34", stop="1"):
     scene.stop_at_time(decimal(stop, SECOND))
 
 
+FOLIO_RADIUS = "0.01"  # m: the ball's radius, chosen; the folio gives none
+FOLIO_LANE = "3"  # m between one lane's table edge and the next
+FOLIO_SLIDING = "16"  # m: the first sliding lane's table edge
+FOLIO_BACK = "0.02"  # m: each ball starts this far back from its table's edge
+FOLIO_STEP = "0.0002"  # s: the edge and the landing each fall within a step, v dt = 0.8 punti
+STEEL = "mild steel"  # chosen, as the race's; the folio names no materials
+
+
+def _folio_lane(scene, edge, height, name, rolls):
+    """One lane of folio 116v: a table whose right edge stands at x = edge and whose top lies
+    H = 828 punti above the floor, and a 1 cm ball on it 2 cm back from the edge, moving
+    right at the speed the ramp's drop h gives at its foot.
+
+    Rolling, the drop gives (1/2) m v^2 + (1/2) I omega^2 = m g h with I = (2/5) m R^2 and
+    omega = v / R, so v^2 = (10/7) g h, and the ball turns at omega = -v / R. Sliding without
+    turning, as a block would, v^2 = 2 g h. g is the planet's pull at the ball's start."""
+    top = decimal(TABLE_116V, DIMENSIONLESS) * PUNTO
+    radius = decimal(FOLIO_RADIUS, METRE)
+    half = decimal("0.5", DIMENSIONLESS)
+    table = scene.add_static_body(
+        f"Table, {name}",
+        x=Vector2(edge - half * decimal("1", METRE), half * top),
+        shape=shapes.Box(decimal("1", METRE), top),
+    )
+    place = Vector2(edge - decimal(FOLIO_BACK, METRE), top + radius)
+    g = scene.field_at(place).magnitude()
+    drop = decimal(height, DIMENSIONLESS) * PUNTO
+    share = decimal("10", DIMENSIONLESS) / 7 if rolls else decimal("2", DIMENSIONLESS)
+    speed = sqrt(share * g * drop)
+    ball = scene.add_rigid_body(
+        name,
+        x=place,
+        v=Vector2(speed, 0.0 * METRE_PER_SECOND),
+        mass=decimal("1", KILOGRAM),
+        shape=shapes.Ball(radius),
+        omega=(-1.0 * speed / radius) if rolls else None,
+    )
+    if rolls:  # A8.16: the sliding ball has no surface, so its pairs are frictionless
+        scene.set_surface(table.id, STEEL)
+        scene.set_surface(ball.id, STEEL)
+    return ball
+
+
+def galileos_folio_116v(scene, heights=HEIGHTS_116V):
+    """Folio 116v: a ball let go from five heights on a ramp, 300 to 1000 punti, reaches a
+    level shelf, runs off the table's edge 828 punti above the floor and lands. Each ball
+    starts on the shelf at the ramp's foot speed, v = sqrt(10 g h / 7) for a ball that rolls
+    without slipping; the kink from the ramp to the shelf is not modelled. Five more balls
+    slide without turning from the same heights, at v = sqrt(2 g h), the 5/7 left out.
+    heights: the drops in punti, the folio's five unless a test asks for fewer."""
+    _ground(scene)
+    scene.set_step_size(decimal(FOLIO_STEP, SECOND))
+    floor = scene.add_static_body(
+        "Floor",
+        x=Vector2(decimal("15", METRE), decimal("-0.5", METRE)),
+        shape=shapes.Box(decimal("34", METRE), decimal("1", METRE)),
+    )
+    scene.set_surface(floor.id, STEEL)
+    scene.set_friction(STEEL, STEEL, FRICTION["Mild steel on mild steel, dry, static"],
+                       FRICTION["Mild steel on mild steel, dry, sliding"])  # fmt: skip
+    for k, height in enumerate(heights):
+        lane = decimal(str(k), DIMENSIONLESS) * decimal(FOLIO_LANE, METRE)
+        _folio_lane(scene, lane, height, f"Rolls from {height}", True)
+        _folio_lane(scene, decimal(FOLIO_SLIDING, METRE) + lane, height,
+                    f"Slides from {height}", False)  # fmt: skip
+    scene.stop_at_time(decimal("0.45", SECOND))
+
+
+def folio_landing(height, rolls=True):
+    """The landing distance from the table's foot, in punti, for a drop h onto the shelf:
+    the ball leaves the edge at once with v (A8.25) and falls H in t = sqrt(2 H / g), so
+
+        d = v t = sqrt(20 h H / 7) rolling,  sqrt(4 h H) sliding,
+
+    with neither g nor the punto's length left in it."""
+    h = decimal(height, DIMENSIONLESS)
+    top = decimal(TABLE_116V, DIMENSIONLESS)
+    share = decimal("20", DIMENSIONLESS) / 7 if rolls else decimal("4", DIMENSIONLESS)
+    return sqrt(share * h * top)
+
+
+def _folio_evidence(scene):
+    """Each closed-form landing beside Galileo's distance, its sigma from the scatter about
+    d = c h^(1/2) (A0.40, DATA.md, rule 3): the rolling ball's and the sliding ball's; and the
+    power of the height, 1/2 in both, beside the power fitted to the folio."""
+    rows = []
+    for height, landing in zip(HEIGHTS_116V, FOLIO_116V_LANDINGS):
+        rows.append((f"Rolls from {height} punti: d = sqrt(20 h H / 7)", folio_landing(height),
+                     landing))  # fmt: skip
+    for height, landing in zip(HEIGHTS_116V, FOLIO_116V_LANDINGS):
+        rows.append((f"Slides from {height} punti: d = sqrt(4 h H)", folio_landing(height, False),
+                     landing))  # fmt: skip
+    rows.append(("Energy kept: d as h^(1/2)", decimal("0.5", DIMENSIONLESS),
+                 GALILEO["Folio 116v, the power of the height"]))  # fmt: skip
+    return rows
+
+
 TIER8_HISTORY_PRESETS = [
     Preset(
         "AMONTONS_STRING_AND_WEIGHT",
@@ -288,4 +393,21 @@ TIER8_HISTORY_PRESETS = [
     ),
 ]
 
-__all__ = ["TIER8_HISTORY_PRESETS"]
+TIER8_HISTORY_PRESETS.append(
+    Preset(
+        "GALILEOS_FOLIO_116V",
+        "Galileo's folio 116v, off the table",
+        "Galileo, c. 1608: a ball let go from 300 to 1000 punti up a ramp runs off a table "
+        "828 punti high and lands 800 to 1500 punti out. Rolling, v^2 = 10 g h / 7, the runs "
+        "land within 1.2 to 3.8 sigma of his distances; a ball that slid would land 14 to 17 "
+        "sigma beyond them.",
+        galileos_folio_116v,
+        focus="Rolls from 828",
+        view="plane",
+        tier=8,
+        evidence=_folio_evidence,
+        shows=("velocity",),
+    )
+)
+
+__all__ = ["TIER8_HISTORY_PRESETS", "folio_landing"]

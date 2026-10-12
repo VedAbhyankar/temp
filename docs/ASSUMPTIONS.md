@@ -242,6 +242,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A8.22 | 8 | simulation | The scene's choice of error frame | - |
 | A8.23 | 8 | engine | A round body touches at its rim | - |
 | A8.24 | 8 | engine | Static friction grows with the time at rest | - |
+| A8.25 | 8 | engine | A round body leaves a convex corner when its ranges decide that the corner cannot push | - |
 | A8.26 | 8 | engine | A string over a wheel is inextensible and held taut | - |
 | A8.27 | 8 | engine | A massive wheel turns without slipping, its two rows | - |
 | A8.28 | 8 | engine | The string has no mass | - |

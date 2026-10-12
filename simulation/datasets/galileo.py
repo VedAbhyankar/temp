@@ -12,7 +12,7 @@ distances themselves enter as statements. Figures are copied as printed.
 import math
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
-from simulation.data import Dataset, Measurement, Source, stated
+from simulation.data import Dataset, Measurement, Source, scatter_estimated, stated
 
 FOLIO_107V = Source(
     "Galileo Galilei, Ms. Gal. 72, Biblioteca Nazionale Centrale, Florence, folio 107v, in "
@@ -116,3 +116,55 @@ def folio_107v_acceleration():
     numerator = sum(int(d) * int(n) ** 2 for n, d in zip(TIMES_107V, DISTANCES_107V))
     denominator = sum(int(n) ** 4 for n in TIMES_107V)
     return Quantity(2 * numerator, DIMENSIONLESS) / denominator
+
+
+# Folio 116v's table. The folio prints the five release heights and the five distances; the
+# height of the shelf above the floor, 828 punti, is Drake's reading of the page, quoted in
+# the secondary accounts of the folio. It has not been checked here against Drake's 1979
+# edition of the notes, Naylor or Hill, so it stands as quoted and unverified, with no
+# uncertainty. The Museo Galileo's catalogue and an INAF abstract (2023, indico.ict.inaf.it,
+# event 2338) give the same reading, 828 punti, 77.7 cm; neither is primary. The punto's
+# length, 0.94 mm, is Drake's ruler (DRAKE_1990); his other reading, 29/30 mm from folio
+# 166r, differs by 0.027 mm. A distance in punti from a height in punti
+# does not depend on that length: d = sqrt(20 h H / 7) holds g and the unit nowhere.
+TABLE_116V_SOURCE = Source(
+    "S. Drake's reading of Ms. Gal. 72, folio 116v, as quoted in secondary accounts "
+    "(Drake, Galileo at Work, 1978; Drake and MacLachlan, Scientific American 232, 1975); "
+    "not checked against Drake, Annali dell'Istituto e Museo di Storia della Scienza (1979)",
+    where="the shelf's height above the floor, 828 punti: quoted, unverified",
+)
+TABLE_116V = "828"  # punti, quoted and unverified (TABLE_116V_SOURCE)
+PUNTO_166R = decimal("0.000966666666666667", METRE)  # 29/30 mm, Drake 1975, folio 166r
+
+
+def folio_116v_landings(predictions):
+    """Galileo's five distances, each sigma estimated from their scatter about d = c h^(1/2)
+    with c fitted (A0.40, DATA.md, rule 3): r_i = ln(d_i / (c h_i^(1/2))), s = 1.41 %, so
+    sigma = 11 punti at 800 and 21 punti at 1500. The sigma cannot test the power 1/2 it was
+    fitted with; it tests a coefficient c set from elsewhere, such as the table's height.
+
+    predictions: the fitted model's distance at each height, in the order of HEIGHTS_116V."""
+    return scatter_estimated(
+        [f"Folio 116v, distance from height {h}" for h in HEIGHTS_116V],
+        DISTANCES_116V,
+        DIMENSIONLESS,
+        "d = c h^(1/2), c fitted",
+        predictions,
+        1,
+        FOLIO_116V,
+        "In punti.",
+    )
+
+
+def folio_116v_coefficient():
+    """c of d = c h^(1/2) fitted to the five distances in logarithms, punti^(1/2):
+
+        ln c = (1/n) sum (ln d_i - 1/2 ln h_i) = ln 46.994
+    """
+    logs = [math.log(int(d)) - 0.5 * math.log(int(h)) for h, d in zip(HEIGHTS_116V, DISTANCES_116V)]
+    return math.exp(sum(logs) / len(logs))
+
+
+FOLIO_116V_LANDINGS = folio_116v_landings(
+    [Quantity(folio_116v_coefficient() * math.sqrt(int(h)), DIMENSIONLESS) for h in HEIGHTS_116V]
+)

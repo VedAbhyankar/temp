@@ -456,7 +456,7 @@ For a solid ball, I = (2/5) m R² (Tier 6, Re-openings, item 4), the sliding spe
 
 Friction turns 2/7 of the energy of a ball struck without spin into heat. In [A cue ball slides, then rolls](preset:CUE_BALL_SLIDES_THEN_ROLLS) a 0.17 kg ball at 2 m/s on cloth at μ = 0.2 rolls from 0.290945 s at 1.42857 ± 0.0056 m/s, after 0.4988 m, its angular momentum about the origin kept at −0.0097155 kg m²/s and 0.097142 J of its 0.34 J gone to heat. A flat disc, I = ½ m R², would keep 2/3.
 
-The same law runs the player's spin shots. A blow between two balls passes through both centres and leaves the spins alone; the cue ball stops at it, nearly, and its spin, turned into motion by the cloth, decides where it goes. In [Follow, stun and draw](preset:FOLLOW_STUN_DRAW) three cue balls meet object balls at 1.5 m/s with e = 0.95: rolling, the cue ball follows at 0.453283 ± 0.11 m/s (the formula's 0.455357); sliding without spin, it stays at 0.0281535 ± 0.11 m/s (0.0267857); with backspin, it draws back at −0.400418 ± 0.11 m/s (−0.401786). The ranges are Tier 8's estimates for lasting contacts, wide enough at 1 ms steps to hold the stun ball's either sign; the nominal values carry the comparison. They differ from the formula by the cloth's friction before the blow and by the step, which solves the blow with the friction rows and keeps the friction's turn without its push: at 0.2 ms the follow cue ball reads 0.45508 ± 0.021 m/s. Each object ball rolls on at 5/7 of 1.4625 m/s, 1.04464 m/s.
+The same law runs the player's spin shots. A blow between two balls passes through both centres and leaves the spins alone; the cue ball stops at it, nearly, and its spin, turned into motion by the cloth, decides where it goes. In [Follow, stun and draw](preset:FOLLOW_STUN_DRAW) three cue balls meet object balls at 1.5 m/s with e = 0.95: rolling, the cue ball follows at 0.453253 ± 0.11 m/s (the formula's 0.455357); sliding without spin, it stays at 0.0281535 ± 0.11 m/s (0.0267857); with backspin, it draws back at −0.400418 ± 0.11 m/s (−0.401786). The ranges are Tier 8's estimates for lasting contacts, wide enough at 1 ms steps to hold the stun ball's either sign; the nominal values carry the comparison. They differ from the formula by the cloth's friction before the blow and by the step, which solves the blow with the friction rows and keeps the friction's turn without its push: at 0.2 ms the follow cue ball reads 0.455077 ± 0.021 m/s. Each object ball rolls on at 5/7 of 1.4625 m/s, 1.04464 m/s.
 
 What the engine leaves out here: rolling resistance, so a rolling ball never stops; friction between two balls, which throws an object ball off its line; side spin and the massé, which need rotation in three axes (A6.5).
 
@@ -919,7 +919,8 @@ atan μ_s rest, above it a slide at an acceleration of at least zero.
 | A8.20 | The constraints are solved after each step at the new places | `simulation.constraints.resolve` |
 | A8.21 | A joint island's error is carried in Lohner's turned frame, with the step's own error, the pull's turn within the step among it; its ranges are first-order estimates, D taken at the nominal state and the pull at its mean | `lohner.advance`, `lohner._turning` |
 | A8.22 | The scene's choice of error frame, Lohner's or per axis, before a run | `Scene.set_error_frame`, `simulation.constraints._carry_frames` |
-| A8.23 | A round body touches at its rim: its offset to the contact is −R n from body b, +R n from body a, its range R's and the normal's, widened by the half depth the row's midpoint lies off the rim | `declared._rim`, `declared.wide` |
+| A8.23 | A round body touches at its rim: its offset to the contact is −R n from body b, +R n from body a, its range R's and the normal's, the rows acting there whatever the overlap's depth | `declared._rim`, `declared.wide`, `contact.offset` |
+| A8.25 | A round body leaves a convex corner where its ranges decide the corner cannot push, the field's pull alone counted, and allow that it moves away; its force ends and its calculator flies, whether or not other bodies touch | `simulation.contacts._leaving`, `narrow._polygon_disc`, `simulation.constraints._released` |
 
 ## Measured results
 
@@ -931,6 +932,7 @@ atan μ_s rest, above it a slide at an acceleration of at least zero.
 | On 40° steel it slides at 0.404872 m/s after 0.2 s, the law's 0.404874 m/s | `tests/test_tier8_constraints.py`, BLOCK_SLIDES_DOWN_A_SLOPE |
 | The period at 90°, 2.36661 s, and the small-angle bounds at 5° | `tests/test_tier8_constraints.py` |
 | A pin, a rope, a rim anchor, a rod per axis and a sliding block each held within their ranges at every step against the true motion | `tests/test_tier8_turn_within.py` |
+| Folio 116v: rolling landings 843.30 to 1539.46 punti, 1.18 to 3.77σ from Galileo's; sliding 997.70 to 1821.75, 14.4 to 17.5σ; each run within 2.5 v dt of its closed form | `tests/test_tier8_folio_shelf.py`, GALILEOS_FOLIO_116V |
 
 ## Re-openings
 
@@ -970,6 +972,145 @@ atan μ_s rest, above it a slide at an acceleration of at least zero.
    rounding, was dropped at its sixth step and fell free (`tests/test_tier8_rolling.py`, the ring across a rounding
    gap). The follow shot's numbers moved with it: the object ball resting on the cloth now begins in contact, and the
    follow cue ball rolls at 0.453283 m/s where it read 0.452581.
+4. A round body leaves a convex corner (2026-10-11, A8.25): *The leave rule (A8.25), and what remains*.
+5. A round body's rows act at its rim (2026-10-11, A8.23). A 1 cm ball rolling at 1.84 m/s off a 0.7 m table reached
+   the floor at 3.7 m/s, 3.4 mm deep after its step. The rows took the manifold's point, the overlap's midpoint, as
+   where they act, R − d/2 = 8.28 mm from the centre, so the friction row read the rolling point's speed as
+   v + ω (R − d/2) = 1.8397 − 184.065 × 0.00828 = 0.316 m/s, a slide, and its impulse of −0.116 N s left the ball at
+   1.72333 m/s and −208.158 rad/s, rolling ever after on a radius of 8.28 mm. The fresh contact's arm in the ranges,
+   the point less the centre, carried the centre's range twice, and its spread over the spin of 184 rad/s gave
+   ±0.34 m/s and ±86 rad/s in the landing's step, ±0.97 m/s and ±160 rad/s after. Re-opening 2 had taken the rim for
+   a held contact's ranges and left the nominal rows as they were; now `contact.offset` gives the rows themselves
+   the rim, side R n, and `declared.wide` takes it for a fresh contact too, its range R's and the turned normal's.
+   The ball lands with v + ω R = −5.5e-7 ± 0.0044 m/s, sticks, takes a friction impulse of 1.6e-7 N s, and rolls on at
+   1.84 m/s and −184 rad/s with ranges of 3e-9 m/s and 3e-7 rad/s (`tests/test_tier8_folio_shelf.py`). CHAIN_OF_JOINTS,
+   LADDER_SLIPS, STACK_OF_TEN, BALL_BOUNCES_BACK and CUE_BALL_SLIDES_THEN_ROLLS print byte for byte as before;
+   ROLLING_RACE's end is unchanged, its logged impulses' ranges moving at 1e-19; FOLLOW_STUN_DRAW's follow cue ball,
+   which strikes the object ball 0.15 mm deep, ends at 0.453253 m/s where it read 0.453283: its angular momentum
+   about the cloth, kept from the blow on, gives (5 v − 2 R ω)/7 = 0.453254 m/s, which the run now meets to 1e-6.
+
+### Galileo's folio 116v, at the table's edge
+
+The folio's scene is a ball rolled down a ramp, along a level shelf, off a table's edge and onto the floor. Before the
+preset `GALILEOS_FOLIO_116V` existed, the refusal was reproduced on a bare scene: a 1 cm ball rolling at 1.84 m/s, the speed a ball falling 0.3 m down a ramp reaches
+(½ v² = 5/7 g h), along a 1.6 m table of height 0.7 m whose edge lies at x = 0.6 m
+(`tests/test_tier8_folio_shelf.py`, strict expected failure).
+
+Reading the run, step by step: on the shelf the place's ranges stay at 1e-3 m and the spin's at 0.31 rad/s. At the edge
+the spin's range jumps to ±190 rad/s within a step and the place's to ±3.5e-3 m, growing to ±0.09 m by 0.9 s; the corner
+test of the narrow phase then refuses: "the disc's centre may lie on the polygon's corner" (A7.3). Its check is the
+distance from the centre to the corner, which is R = 0.01 m; the place's range reaches the corner, so the direction from
+the corner to the centre is undecided and no push line exists.
+
+The trace, term by term (the flat shelf at 1.84 m/s, 1 cm ball, edge at x = 0.6 m; scratch scene, dt = 1 ms). Before the
+edge the centre's gap g = c − corner has gy = 0.00999 ± 5e-5 m and gx = −0.05 ± 2.7e-3 m at 0.57 s, so the normal from
+the top face is decided (its range is the face's). At 0.597 s gx = −0.00167 ± 2.8e-3 m: the top face still holds the
+ball, and the corner test is not reached, because the centre has not passed the corner's vertical. At 0.598 s
+gx = +0.00017 ± 2.9e-3 m, |g| = 0.00999 m, which is R: the corner branch is taken, the disc's distance is R within its
+range, and the corner's normal n = g / |g| is the first quantity with a range it cannot shed. Its direction range is
+the gap's range over the distance, 2.9e-3 / 0.00999 = ±0.29 rad, a division by a distance of order R. In the same step
+the spin's range goes from ±0.31 to ±191 rad/s, and the velocity's from ±2.4e-3 to ±0.26 m/s: the corner row, with arm
+−R n (A8.23) and its normal of ±0.29 rad, is the first row to act with this range, and the rolling row's spin inherits
+it. Before 0.598 s the same ±0.28 rad angle is present in the gap's ranges, but no row uses it, so the spin's range stays
+at 0.31. The jump is therefore the corner row's activation, and no growth of the range before it. The place's range grows from there (±0.09 m by
+0.9 s, as the velocity's ±0.26 m/s is carried), until the corner test's distance reaches zero within its range and the
+refusal of A7.3 fires at 0.91 s. A scratch scene with a ramp meeting the shelf at a vertex jumps the ranges the same way
+at the foot (at 0.6 s), so a vertex shared by two bodies appears to be the same failure. Tier 8's rolling ranges hold on a
+round surface (the race, the disc) and jump at a vertex.
+
+The physics of the edge, derived for the ball's centre on a circle of radius R about the corner, with spin ω = v/R
+(rolling about a fixed point, the contact velocity is zero) and I = 2/5 m R², energy (7/10) m v² + m g R cos θ, the
+constant part fixed by the release: a drop h of the centre to the shelf's centre level gives
+
+  v² = (10/7) g (h + R − R cos θ),
+
+and the normal force from the corner is N = m (g cos θ − v²/R). N falls to zero at
+
+  cos θ = (10/17) (1 + h/R)
+
+(at h = 0, a ball set at rest on the top, it is 10/17, the classic result for a rolling ball on a cylinder). The angle
+exists only when h ≤ 0.7 R.
+Galileo's drops are 0.28 to 0.94 m and a ball of 1 cm radius has R = 0.01 m, so N is negative as the ball reaches the
+corner: the ball leaves the edge at once, with its centre at R above the corner and horizontal speed v, and flies with
+its spin, the spin unchanged, as no torque acts in the air. A pivot about the edge, with N reaching zero at
+some angle, does not occur for these drops: it needs a ball whose radius exceeds 1.4 times the drop. The inertia does
+not enter the condition itself: friction acts along the tangent, so the radial equation m v²/R = m g cos θ − N holds
+for a sliding block, a rolling disc and a rolling ball alike, and the condition for leaving is v² > g R cos θ at that
+instant. The inertia enters through v(θ) alone, the 10/7 above. A8.25 ends the contact at the first step boundary
+after the centre passes the corner's vertical, late by at most v dt; splitting the step at that instant, or bounding
+it as Tier 7 bounds an undecided touch, stays open, a numerical scope call (CLAUDE.md, rule 9) that would change how
+every corner contact is decided.
+
+The folio's landing distance is d = v t_fall with t_fall = √(2 H / g) for a fall H from the table, so d = √(20 h H / 7)
+after the 5/7 factor; the power of h is ½. H is the one value the energy law needs beyond the folio's ten numbers.
+
+### The leave rule (A8.25), and what remains
+
+A8.25 (re-opening 4, 2026-10-11) ends a round body's corner contact where the ranges decide that the corner would have to
+pull, v_perp² > R (−f · n) with the lower bound of v_perp² against the upper bound of R (−f · n), and allow that the
+body moves away, v · n > 0 at its upper bound. The direction is not decided: at the edge the corner's normal carries
+±0.29 rad, and v · n spans both signs; the test excludes only a body surely moving into the corner. f is the field's
+pull alone; a force applied by the scene or by another body is not counted, so a ball pressed onto a corner by a
+spring would leave too early. The hook is `contacts._leaving`, passed
+into the narrow corner branch, which returns apart; `constraints._released` starts the body's calculator in free
+flight at the same step boundary, from its velocity and spin, with the planet's pull. Before the switch the
+calculator held the ball at the shelf's height (its phase carried the contact's force), and the declared ranges failed
+against the simulated fall at 0.599 s. The test (`tests/test_tier8_folio_shelf.py`) passes: at 0.9 s the ball's place
+lies on the free fall's parabola from the edge within the range and the first-order lag of ½ g dt t, 1.5 mm at 0.302 s
+of flight, which the step's own error is (the lag of the section above; the sim sits 1.7 mm above the parabola, the
+range 1.5 mm).
+
+The landing, as first run at 2a392bff, met no corner test: the floor's top face decides (the centre lies beyond it
+by 6.6 mm and beside it along x, the floor's corners 4.3 m and 5.7 m away), and the run went on. What failed was the
+landing's rows, traced in re-opening 5 below: the ball reached the floor 3.4 mm deep after its step, its friction
+row took the overlap's midpoint as the arm and read a rolling ball as sliding, and the ranges grew to ±0.97 m/s and
+±160 rad/s. The refusal recorded above came from the edge's ranges before A8.25, ±0.09 m on the place.
+
+A body that leaves every constraint while other bodies still touch is released the same way as a lone one
+(`constraints._released`, A8.25): its contact's force is dropped and its calculator starts free flight. In a scene
+of ten lanes the first sliding ball left its shelf with nine others still touching, kept its held calculator and its
+contact's force, and failed validation one step later (16.0058 m, 0.78831 m simulated against 0.788295 m).
+
+### Galileo's folio 116v, end to end
+
+[The folio's five heights](preset:GALILEOS_FOLIO_116V) run on ten lanes, five rolling and five sliding, each a table
+828 punti high with a 1 cm ball 2 cm back from its edge at the ramp's foot speed. The rolling ball's speed comes from
+energy with the turning share: ½ m v² + ½ (2/5 m R²)(v/R)² = (7/10) m v² = m g h, so v² = (10/7) g h; the sliding
+ball keeps ½ m v² = m g h. Off the edge it falls H in √(2H/g), so d = √(20 h H / 7) rolling and √(4 h H) sliding, in
+punti whatever the punto's length and g. The ramp and its kink into the shelf are not modelled.
+
+The table's height, 828 punti, is Drake's reading as quoted in the secondary accounts; it was not checked against
+Drake (1979), Naylor or Hill, which were out of reach, and stands as quoted and unverified
+(`datasets/galileo.py`, `TABLE_116V`). Two further secondary accounts read the folio the same way: the Museo Galileo's catalogue abstract of a re-reading of the page names the usual reading, horizontal projections after terminal falls of 828 punti; and an abstract of the Italian National Institute for Astrophysics (INAF, 2023, indico.ict.inaf.it, event 2338, contribution 15331) sets the apparatus 828 punti, 77.7 cm, above the floor, a punto of 0.938 mm. Neither is a primary reading; Drake (1973, Isis 64), Hill (1988, Isis 79) and Naylor (1980, Isis 71) remain to be consulted. The punto, 0.94 mm (Drake 1990, p. 10), with his other reading of 29/30 mm
+0.027 mm away, sets the drawing's scale alone. Galileo's distances carry no uncertainty; their scatter about
+d = c h^½ with c fitted is 1.41 % with four degrees of freedom, σ = 11.3 to 21.1 punti (DATA.md, rule 3), which tests a
+coefficient set from elsewhere and cannot test the power ½.
+
+| h (punti) | Galileo | rolling run | √(20hH/7) | σ from it | sliding run | √(4hH) | σ from it |
+|---|---|---|---|---|---|---|---|
+| 300 | 800 | 843.30 | 842.45 | 3.77 | 997.70 | 996.79 | 17.47 |
+| 600 | 1172 | 1192.45 | 1191.40 | 1.18 | 1411.28 | 1409.68 | 14.40 |
+| 800 | 1328 | 1376.76 | 1375.71 | 2.55 | 1629.63 | 1627.76 | 16.03 |
+| 828 | 1340 | 1401.01 | 1399.58 | 3.16 | 1657.44 | 1656.00 | 16.75 |
+| 1000 | 1500 | 1539.46 | 1538.09 | 1.80 | 1821.75 | 1819.89 | 15.14 |
+
+At dt = 0.2 ms each run lies 0.85 to 1.87 punti beyond its closed form, within 2.5 v dt: the leave at the first step
+boundary past the corner (at most v dt), the landing read at the end of its step (at most v dt), and Euler's lag of
+½ g dt t met at v_y = g t (at most ½ v dt). The rolling ball lands rolling and rolls on at 3.30438 ± 4e-8 m/s and
+−330.438 rad/s (from 828 punti). The rolling law agrees with three distances and is in tension with two; every
+prediction lies 1.7 to 5.3 % beyond Galileo's figure, the direction a loss at the ramp's foot and rolling resistance
+would give. The sliding law disagrees with all five. The folio's power, 0.5152 ± 0.0148, lies 1.03σ from ½.
+
+The five comparisons are not five independent tests. Their σ is the fit's residual scatter, an estimate from four
+degrees of freedom and itself uncertain by about 1/√8, 35 %, so a separation of k such σ is weaker than k standard
+uncertainties: 3.77 of them carry the two-sided chance of 2.3σ under Student's t with four degrees of freedom. The
+quantity the scatter can test is the coefficient c of d = c h^½, common to the five. Fitted, c = 46.994 punti^½, its
+σ estimated from the scatter as s/√5 = 0.63 %; the rolling law with H = 828 punti gives √(20 H / 7) = 48.639, 3.50 %
+above, 5.5 such σ (2.8σ under Student's t), and the sliding law √(4 H) = 57.550, 32 of them. With the table at 828
+punti the rolling law matches the folio's shape, the power ½, and misses its scale by 3.5 %, the same on every lane.
+The scale asks for a table of 773 ± 10 punti, or a ball that reaches the shelf with 6.6 % less energy than the drop
+gives, a loss where the ramp meets the shelf; neither the table's height nor that loss is measured here.
+`tests/test_tier8_folio_shelf.py` runs the lanes from 828 punti against the closed form and the verdicts.
 
 ## Left out, and departures from the spec
 
