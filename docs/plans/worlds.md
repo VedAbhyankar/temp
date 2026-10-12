@@ -103,8 +103,11 @@ vectors and frames (the views of item 54 and the owner's notes on vectors), show
 graphs, and speaks the narrative track. Live simulation in real time stays item 62's goal for Phase B; the player
 needs none of it.
 
-Open decision for the owner: the 3D drawing in the player either by hand-written WebGL in `viz/` or by a vendored
-copy of a library kept as a local file in the repository.
+Decided (2026-10-12, item 71): the player draws in 3D with three.js, a pinned version vendored as one local file
+under `viz/vendor/` with its MIT licence and a checksum that a test verifies. Hand-written WebGL would cost weeks for a
+weaker renderer. The library touches no number: the player draws a recorded run, computes no physics (an architecture
+test checks it), and falls back to the 2D canvas where WebGL is absent. CLAUDE.md rule 1 binds `engine/`; the
+library lives in `viz/`.
 
 ## 6. Rules that start now
 
