@@ -328,3 +328,64 @@ The Taylor–Green decay e^{−2νt} under viscosity (optional, still to do). Th
 Re = 100 against Ghia, Ghia and Shin (1982), with its data in `docs/DATA.md`. The presets, the
 explainers and the sandbox's view of the velocity field. The velocity's dimension in the presets is
 still to be decided: the Taylor–Green vortex is dimensionless, a physical flow is in m/s.
+
+## 13a.2.2: the walled cavity
+
+Code: `engine/tier13a_continuum/cavity.py`, assumption `A13a.2.2` in `engine/tier13a_continuum/assumptions.py`,
+tests `tests/test_tier13a_cavity.py`. The periodic path of 13a.2.1 is unchanged.
+
+### The trigger
+
+The lid of a square box moves at U = 1 along y = L = 1, the other three walls stand still, with no slip. The
+periodic grid cannot hold a wall, so this sub-tier needs its own boundary rule. The reference is Ghia, Ghia and
+Shin (1982), Table I, Re = 100 (`docs/DATA.md`, the minimum flagged UNVERIFIED).
+
+### The scheme
+
+Staggered (MAC) grid: u on the vertical faces, v on the horizontal, pressure at the cell centres. The walls' normal
+velocity is zero on the face, so no fluid crosses a wall. No slip is by ghost rows: the tangential ghost is the
+negative of its neighbour at a fixed wall and 2U minus the neighbour at the lid. Advection is first-order upwind,
+diffusion explicit, the pressure from Chorin's projection: the predictor u* is corrected by the gradient of
+phi = dt p, with lap phi = div u*. The Poisson operator is the cell-centred five-point Laplacian with the mirrored
+ghost, which is the Neumann condition at a wall, so its right side has zero sum over the cells and the system is
+consistent.
+
+### The steady criterion
+
+The largest rate of change of a face velocity, |u^{n+1} - u^n| / dt, is at or below 1e-3 per second. The Poisson
+residual is held to 1e-6 per second. The time step is 0.9 / (2U/h + 4 nu/h²), the explicit bound for upwind and
+diffusion together.
+
+### Measured
+
+| N | steady at t (s) | steps | wall time | min u on x = 1/2 | y of the min | against Ghia (-0.21090, y 0.4531) |
+|---|---|---|---|---|---|---|
+| 16 | 7.12 | 334 | 1.9 s | -0.17535 | 0.4925 | 16.9 % low, y +0.039 |
+| 24 | 7.63 | 602 | 9.9 s | -0.18677 | 0.4851 | 11.4 % low, y +0.032 |
+| 32 | 7.94 | 926 | 28.4 s | -0.19274 | 0.4802 | 8.6 % low, y +0.027 |
+
+The test runs N = 24 and asserts the minimum within 25 % of Ghia's and y within 0.10: both hold (the test passes in
+about 11 s, the whole file in about 12 s). The tolerance was set before the run, from the labelled estimate below.
+
+### The grid's estimate (labelled)
+
+First-order upwind adds the numerical viscosity U h / 2 to the physical nu = 1/Re = 0.01. At N = 24 that is 1/48,
+about 0.021, so the effective Reynolds number is about 33 (labelled estimate; the modified equation of 13a.1 applied
+to the momentum). The error in the table halves roughly with h, 16.9 % to 8.6 % from N = 16 to 32, the trend of a
+first-order scheme. The reference used a multigrid solver on a fine mesh, so part of the gap belongs to the reference;
+that part is not separated here.
+
+### Literature
+
+- Harlow, F. H. and Welch, J. E. (1965), "Numerical calculation of time-dependent viscous incompressible flow of fluid
+  with free surface", Physics of Fluids 8, 2182-2189: the MAC staggered grid.
+- Chorin, A. J. (1968), Mathematics of Computation 22, 745-762: the projection (also cited in 13a.2.1).
+- Ghia, Ghia and Shin (1982), Journal of Computational Physics 48, 387-411 (Crossref confirmed): the reference.
+- The lecture and section references of the spec's Literature Map were not checked in this sprint; they are to be
+  added when the spec is next read in full.
+
+### Not yet done
+
+The preset and the sandbox page (next sprint). The Ghia minimum is unverified until Table I is read; the gap is for
+`docs/sources/TO_READ.md`. Higher-order advection is not begun, and the grid-convergence claim above is a trend of
+three points; no Richardson estimate is made.
