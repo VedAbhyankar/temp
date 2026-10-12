@@ -5,7 +5,7 @@ value), against the measured deflection.
 The measurements (simulation/datasets/light_deflection.py): Dyson, Eddington and Davidson (Phil. Trans.
 R. Soc. A 220, 291, 1920, DOI 10.1098/rsta.1920.0009): Sobral 1.98 ± 0.12 arcseconds, Príncipe 1.61 ±
 0.30. The VLBI value of γ, 0.99983 ± 0.00045 (Lambert and Le Poncin-Lafitte, A&A 499, 331, 2009, DOI
-10.1051/0004-6361/200911714; the number as the owner's brief gives it, not yet read in the paper's text),
+10.1051/0004-6361/200911714; the number as the owner's brief gives it, the paper's text not read),
 gives the deflection (1 + γ)/2 × 1.7505 arcseconds.
 
 Soldner's value disagrees with VLBI and with Sobral beyond 5σ. The general-relativistic null orbit of

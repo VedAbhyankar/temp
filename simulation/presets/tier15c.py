@@ -1,0 +1,80 @@
+"""Tier 15c's presets: starlight grazing the Sun, Newton's massive particle at speed c beside the null orbit.
+
+The build function places the Sun and a ray treated as a particle at speed c under Newton's law: Soldner's
+half, the Newtonian twin of the run. The evidence function integrates the null orbit (engine/tier15c_light)
+and sets its deflection beside 1919 and VLBI (simulation/datasets/light_deflection.py), in standard
+uncertainties (A0.40).
+"""
+
+from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, Quantity
+from engine.tier1_vectors.vector import Vector2
+from engine.tier5_gravitation.units import GM as GM_DIMENSION
+from engine.tier5_gravitation.units import SUN_GM
+from engine.tier15c_light import deflection
+from simulation.datasets.light_deflection import (
+    PRINCIPE_1919,
+    SOBRAL_1919,
+    SUN_BENDS_LIGHT_DATA,
+    VLBI_DEFLECTION,
+)
+from simulation.presets.preset import Preset
+
+R_SUN = 6.957e8  # metres, IAU 2015 nominal (Prsa et al. 2016)
+GM = float(SUN_GM.value)  # m^3/s^2, IAU 2015 nominal
+LIGHT_SPEED = 299792458.0  # m/s, exact
+ZERO = 0.0 * METRE
+START_DISTANCE = 30.0 * R_SUN  # the ray starts 30 solar radii along the axis, at impact parameter R_sun
+ARCSECONDS_PER_RADIAN = deflection.ARCSECONDS_PER_RADIAN
+
+
+def sun_bends_light(scene):
+    """The Sun, and a ray at impact parameter R_sun moving at c, under Newton's law (Soldner 1801).
+
+    The ray's GM is a unit test value, its mass being neglected (A15b.1 applies to it as a test particle);
+    Soldner's deflection, 2GM/(c² b), is what the scene's path bends by."""
+    scene.set_axes(2)
+    scene.add_body("Sun", Vector2(ZERO, ZERO), Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+                   gm=SUN_GM)  # fmt: skip
+    scene.add_body("Ray", Vector2(Quantity(-START_DISTANCE, METRE), Quantity(R_SUN, METRE)),
+                   Vector2(Quantity(LIGHT_SPEED, METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
+                   gm=Quantity(1.0, GM_DIMENSION))  # fmt: skip
+
+
+def _deflections():
+    """Arcseconds: Soldner's Newtonian value, and the null orbit's run with its step-doubling estimate
+    (A15c.2: the estimate is labelled as such), and the second-order term's size (Weinberg 1972, §8.7)."""
+    soldner = deflection.soldner_deflection(GM, R_SUN, LIGHT_SPEED) * ARCSECONDS_PER_RADIAN
+    run, estimate = deflection.null_deflection(GM, R_SUN, LIGHT_SPEED)
+    return soldner, run * ARCSECONDS_PER_RADIAN, abs(estimate) * ARCSECONDS_PER_RADIAN
+
+
+def _evidence(scene):
+    """Both theories beside each measurement: Einstein's null orbit from the run, Soldner's from its closed
+    form. Each prediction carries its declared error: the run's step-doubling estimate for the run, none
+    for Soldner's closed form (its value is exact in the Newtonian limit)."""
+    soldner, run, error = _deflections()
+    data = SUN_BENDS_LIGHT_DATA
+    rows = []
+    for label in (SOBRAL_1919, PRINCIPE_1919, VLBI_DEFLECTION):
+        rows.append(("Tier 15c, the null orbit, the run's deflection",
+                     Quantity(run, DIMENSIONLESS, radius=error), data[label]))
+    for label in (SOBRAL_1919, PRINCIPE_1919, VLBI_DEFLECTION):
+        rows.append(("Soldner's Newtonian half, 2GM/(c² b)",
+                     Quantity(soldner, DIMENSIONLESS), data[label]))
+    return rows
+
+
+TIER15C_PRESETS = [
+    Preset(
+        "SUN_BENDS_LIGHT",
+        "Starlight at the Sun's limb: 1.75 arcseconds, not Soldner's 0.88",
+        "A ray at the Sun's radius, at c. Newton's law, treating light as a particle, bends 0.876 arcseconds "
+        "(Soldner 1801); the null orbit of the Schwarzschild metric bends 1.751. The 1919 eclipse measured "
+        "1.98 ± 0.12 (Sobral) and 1.61 ± 0.30 (Príncipe); VLBI gives (1 + γ)/2 × 1.7505, 1.75035 ± 0.00039.",
+        sun_bends_light,
+        focus="Ray",
+        view="plane",
+        tier="15c",
+        evidence=_evidence,
+    ),
+]
