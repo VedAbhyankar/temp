@@ -52,6 +52,7 @@ from simulation.datasets.seconds_pendulum import KATER
 from simulation.datasets.third_law import THIRD_LAW
 from simulation.datasets.thermal import THERMAL
 from simulation.datasets.tides import TIDES
+from simulation.datasets.gw150914 import GW150914
 from simulation.datasets.hulse_taylor import HULSE_TAYLOR
 from simulation.datasets.trojans import TROJANS
 from simulation.datasets.transport import TRANSPORT
@@ -123,6 +124,7 @@ DATASETS = (
     NEPTUNE,
     TIDES,
     HULSE_TAYLOR,
+    GW150914,
 )
 
 
