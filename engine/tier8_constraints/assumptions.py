@@ -167,13 +167,18 @@ ASSUMPTIONS = (
         "A8.23",
         "A round body touches at its rim",
         "A disc's, a ball's or a ring's contact point lies on the normal through its centre at "
-        "its radius (A7.5): from body a at +R n, from body b at -R n, whatever the centre's place. "
-        "The rows' ranges take the offset as that one Vector relation, its range R's and the "
-        "normal's, widened by the half depth the row's midpoint lies off the rim. The point less "
-        "the centre would carry the centre's range twice.",
-        [f"{_PKG}.declared._rim", f"{_PKG}.declared.wide", f"{_PKG}.declared.geometric"],
+        "its radius (A7.5): from body a at +R n, from body b at -R n, whatever the centre's place "
+        "and however deep the overlap. The rows act there, a contact that persists and one that "
+        "began within the step alike, and their ranges take the offset as that one Vector "
+        "relation, its range R's and the normal's. The point less the centre would carry the "
+        "centre's range twice, and the overlap's midpoint lies R - d/2 from the centre, which "
+        "reads a rolling ball as sliding at omega d/2.",
+        [f"{_PKG}.contact.offset", f"{_PKG}.declared._rim", f"{_PKG}.declared.wide",
+         f"{_PKG}.declared.geometric"],  # fmt: skip
         ["tests/test_tier8_rolling.py::"
-         "test_a_disc_rolls_down_30_degrees_at_two_thirds_g_sin_theta_within_its_ranges"],
+         "test_a_disc_rolls_down_30_degrees_at_two_thirds_g_sin_theta_within_its_ranges",
+         "tests/test_tier8_folio_shelf.py::"
+         "test_a_ball_landing_rolling_rolls_on_at_its_speed_within_narrow_ranges"],
     ),
     Assumption(
         "A8.25",
@@ -181,12 +186,15 @@ ASSUMPTIONS = (
         "A round body's contact with a convex corner of a polygon ends where the ranges decide that "
         "the body moves away from the corner (v . n > 0 at its upper bound) and that the normal "
         "force the corner would need is negative: v_perp^2 > R (-f . n), v_perp the velocity across "
-        "the normal n, f the pull there. The body then flies freely with its velocity and spin, "
-        "and its calculator starts free flight at that step boundary. Undecided cases keep the "
+        "the normal n, f the pull there. The body then flies freely with its velocity and spin: "
+        "its contact's force ends and its calculator starts free flight at that step boundary, "
+        "whether or not other bodies still touch. Undecided cases keep the "
         "corner contact as before.",
         ["simulation.contacts._leaving", "engine.tier7_collision.narrow._polygon_disc",
          "simulation.constraints._released"],  # fmt: skip
         ["tests/test_tier8_folio_shelf.py::"
-         "test_a_ball_rolling_off_a_table_edge_flies_on_the_parabola_of_a_free_fall"],
+         "test_a_ball_rolling_off_a_table_edge_flies_on_the_parabola_of_a_free_fall",
+         "tests/test_tier8_folio_shelf.py::"
+         "test_folio_116v_from_828_punti_lands_where_the_energy_law_puts_it_rolling_and_sliding"],
     ),
 )
