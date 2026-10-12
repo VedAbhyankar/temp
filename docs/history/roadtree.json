@@ -474,6 +474,87 @@
       "status": "skeleton",
       "file": "4-light/fermat-least-time.md",
       "survey": "Fermat's account of refraction, printed in the Varia opera mathematica, starts from the principle that nature acts by the shortest paths. The date of the tract (1662) and of the printing (1679) are (unverified) here. In his account, Fermat says that when he read Descartes's Dioptrique and examined the proposition that fixes the proportion of refractions, he suspected its demonstration of being a paralogism, because it rests on a comparison that geometry does not admit. He then sought the point of refraction by the principle of the shortest path, which he reduced to a problem of maxima and minima, and he says that the invention was very difficult and embarrassing. The modern form of the principle is least time, and the word time in Fermat's own passage is (unverified). The result that the minimum gives Snell's sine law, and that the minimum is taken over the path's time or length, is (unverified) in the text read here.\n\n## Sources\n\n- Pierre de Fermat, Varia opera mathematica (1679), full text on the Internet Archive: [https://archive.org/stream/variaoperamathe00ferm/variaoperamathe00ferm_djvu.txt](https://archive.org/stream/variaoperamathe00ferm/variaoperamathe00ferm_djvu.txt)\n- René Descartes, Discours de la méthode, with La dioptrique (Leiden, 1637), full text on the Internet Archive: [https://archive.org/stream/discoursdelamet00desca/discoursdelamet00desca_djvu.txt](https://archive.org/stream/discoursdelamet00desca/discoursdelamet00desca_djvu.txt)\n"
+    },
+    {
+      "id": "newton-opticks",
+      "title": "Newton's Opticks and the prism experiments",
+      "lanes": [
+        4
+      ],
+      "regions": [
+        "europe"
+      ],
+      "start": 1672,
+      "start_uncertainty": 0,
+      "end": 1704,
+      "end_uncertainty": 0,
+      "kind": "theory",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "parallel",
+          "to": "huygens-wave-theory"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "4-light/newton-opticks.md",
+      "survey": "Newton's Opticks, in its first edition of 1704, gives the prism experiments he had reported from 1672. Light from a window is passed through a prism and spread into a band of colours, and each colour is refracted by its own amount, so that white light is a mixture of rays that are differently refrangible. Newton views a paper painted red and blue through a prism with a refracting angle of about sixty degrees, and the two colours are displaced by different amounts. He holds that light consists of corpuscles, and his account of reflection and transmission turns on what he calls fits of easy reflection and of easy transmission, states that a ray passes through in turn. The date of the first paper of 1672 and the reading of the fits as periodic are (unverified) here, since the 1672 paper was not read. The corpuscular account is set against the wave account of Huygens in the Traité de la lumière of 1690.\n\n## Sources\n\n- Isaac Newton, Opticks (London, 1704), full text on the Internet Archive: [https://archive.org/stream/opticksortreatis00newt/opticksortreatis00newt_djvu.txt](https://archive.org/stream/opticksortreatis00newt/opticksortreatis00newt_djvu.txt)\n- Christiaan Huygens, Traité de la lumière (Leiden, 1690), full text on the Internet Archive: [https://archive.org/stream/bub_gb_X9PKaZlChggC/bub_gb_X9PKaZlChggC_djvu.txt](https://archive.org/stream/bub_gb_X9PKaZlChggC/bub_gb_X9PKaZlChggC_djvu.txt)\n"
+    },
+    {
+      "id": "huygens-wave-theory",
+      "title": "Huygens's Traité de la lumière and the wavelets of light",
+      "lanes": [
+        4
+      ],
+      "regions": [
+        "europe"
+      ],
+      "start": 1678,
+      "start_uncertainty": 1,
+      "end": 1690,
+      "end_uncertainty": 0,
+      "kind": "theory",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "parallel",
+          "to": "newton-opticks"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "4-light/huygens-wave-theory.md",
+      "survey": "Huygens's Traité de la lumière, printed in 1690, treats light as a motion propagated through an aether by waves. The text illustrates the construction with the flame of a candle: circles drawn about each point of the flame represent the waves that come from it, and the same is to be imagined about each point of the surface. The new front is taken as the envelope of these wavelets, and this gives the reflection and refraction of light. The date of the reading of the Traité before the Académie (1678) is (unverified). He also studies double refraction in the ordinary crystal of hexagonal form, the crystal of Iceland, and he cuts prisms of it in different sections and observes the two rays in each. The numbers of his measurements are (unverified) here. The text sets light's motion against the particles of Newton's Opticks, and the later wave theory of Fresnel is built on this principle, a link the Fresnel volume of the Oeuvres makes through its many references to Huygens.\n\n## Sources\n\n- Christiaan Huygens, Traité de la lumière (Leiden, 1690), full text on the Internet Archive: [https://archive.org/stream/bub_gb_X9PKaZlChggC/bub_gb_X9PKaZlChggC_djvu.txt](https://archive.org/stream/bub_gb_X9PKaZlChggC/bub_gb_X9PKaZlChggC_djvu.txt)\n- Isaac Newton, Opticks (London, 1704), full text on the Internet Archive: [https://archive.org/stream/opticksortreatis00newt/opticksortreatis00newt_djvu.txt](https://archive.org/stream/opticksortreatis00newt/opticksortreatis00newt_djvu.txt)\n"
+    },
+    {
+      "id": "young-fresnel-wave-optics",
+      "title": "Young's interference of 1802 and Fresnel's diffraction memoir of 1818",
+      "lanes": [
+        4
+      ],
+      "regions": [
+        "europe"
+      ],
+      "start": 1802,
+      "start_uncertainty": 0,
+      "end": 1818,
+      "end_uncertainty": 0,
+      "kind": "theory",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "huygens-wave-theory"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "4-light/young-fresnel-wave-optics.md",
+      "survey": "Young's Bakerian Lecture, On the Theory of Light and Colours, was read and printed in the Philosophical Transactions for 1802. In it Young treats light as undulations, and two portions of light that meet can strengthen or destroy each other, which gives the bands of light and dark that he observed. In his discussion of the faint radiations at the margin of a shadow, Young cites Newton's attribution of them to an unknown cause. Fresnel's memoir on diffraction, printed in his Oeuvres complètes, works the wave theory through the bending of light at an edge and computes the intensity at the centre of the shadow of a screen and of a circular aperture, without integration. The observation by Poisson that the wave theory predicts a bright point at the centre of the shadow of a circular disc is in this volume, and the spot's confirmation by Arago is (unverified) here. The memoir's date of 1818 and the content of its later notes are (unverified) in detail.\n\n## Sources\n\n- Thomas Young, \"The Bakerian Lecture: On the Theory of Light and Colours\", full text on the Internet Archive: [https://archive.org/stream/jstor-107113/107113_djvu.txt](https://archive.org/stream/jstor-107113/107113_djvu.txt)\n- Philosophical Transactions of the Royal Society of London, volume 92 (1802), containing the Bakerian Lecture, full text on the Internet Archive: [https://archive.org/stream/Philosophicaltr92Roya/Philosophicaltr92Roya_djvu.txt](https://archive.org/stream/Philosophicaltr92Roya/Philosophicaltr92Roya_djvu.txt)\n- Augustin Fresnel, Oeuvres complètes, volume 1 (Paris), containing the diffraction memoir, full text on the Internet Archive: [https://archive.org/stream/oeuvrescompltes01fresgoog/oeuvrescompltes01fresgoog_djvu.txt](https://archive.org/stream/oeuvrescompltes01fresgoog/oeuvrescompltes01fresgoog_djvu.txt)\n"
     }
   ]
 }
