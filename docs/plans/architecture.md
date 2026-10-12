@@ -422,6 +422,12 @@ A5.5 to A5.7 and A5.23 to A5.25 keep their ids and their tier.
 
 ## 8. When to do it, and the cost of doing it early
 
+The owner's decision of 2026-10-12 (item 66) replaces the timing below: the restructuring is Phase R of
+`tier15_onward.md`. It comes once the initial design has reached its limits for everything it can model, and it adds
+a numerical backend (numpy and the libraries that pay) and the mathematical optimisations. The text below is kept as
+the record of the earlier reasoning.
+
+
 The coordinating session has decided the moment (`docs/plans/next_session.md`, "The order", item 5): the
 restructuring comes at the end, once Tiers 8 to 13b, the book and Tiers 14 and 15 are on `main`, and nothing before
 the end is shaped toward it; its estimate is 10 to 15 agent-hours, with the language and the platforms after it. This

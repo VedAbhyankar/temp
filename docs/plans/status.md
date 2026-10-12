@@ -34,63 +34,23 @@ relativity) is built; both are planned in `beyond_tier_13.md`, adopted as an ame
 | 13a | Continuum mechanics and fluids | not begun | | 13a.0 diffusion, 13a.1 advection, 13a.2 pressure projection (the specification's sub-tiers) |
 | 13b | Special relativity | 4-vectors, the Lorentz transformation, clocks, E = mc² | batch 3 (the Sun's pull arriving late; saved, lesson left) | finish batch 3 |
 
-## General relativity: status and plan
+## From Tier 15 onward
 
-Not built. Tier 13b gives the flat spacetime it needs (4-vectors, proper time, the Minkowski metric). The plan
-(`beyond_tier_13.md`, sections 7 to 10) is four tiers:
+The full plan is `tier15_onward.md` (the owner's items 66 and 67, 2026-10-12). Its three phases:
 
-- 15a, clocks in gravity: a clock's rate depends on its height (Pound and Rebka 1960, GPS's 38 μs a day);
-  the metric enters as a function of place.
-- 15b, geodesics in the Schwarzschild metric: Mercury's perihelion advancing 42.98″ a century beside
-  Le Verrier's and modern figures; orbits near a black hole; the innermost stable orbit.
-- 15c, light and time delay: the Sun's deflection of starlight (1919 and the modern VLBI figures), the Shapiro
-  delay (Cassini 2003).
-- 15d, gravitational waves: the quadrupole formula and the Peters–Mathews inspiral against the Hulse–Taylor
-  pulsar's 40-year record and LIGO's first event as a template. A full merger (numerical relativity) is beyond
-  a pure-Python engine.
+- Phase A carries the initial design (pure Python, proven ranges) to its limits. Gravitation runs 15a to 15d:
+  clocks, Mercury and black-hole orbits, light and its delay, gravitational waves. Quantum runs 14a to 14e: waves of
+  matter, the atom, spin and entanglement, quantum statistics, nuclei. Continua are 13a. Then come 16, relativistic
+  quantum mechanics; 17, quantum fields (a lattice field, QED and the standard model as calculators against data,
+  small lattice Monte Carlo); 18, cosmology (expansion, nucleosynthesis, recombination, growth); and 19, stars.
+- Phase R, the restructuring, starts when the remaining scenarios are blocked by speed. It separates the engines,
+  adds a numerical backend (numpy and the libraries that pay) beside the reference engine, makes rigour work at
+  scale, adopts better-ordered algorithms, and builds the live-simulation runtime.
+- Phase B is what only the restructured engine reaches: fluids at scale, many-body quantum mechanics, small lattice
+  QCD, the CMB spectrum, structure formation, plasmas, and the realistic live simulations.
 
-All four fit the engine's means (geodesics take microseconds a step; a century of Mercury runs in seconds).
+State on 2026-10-12: 14a's and 15a's first slices passed review; 15b's orbit integrator agrees with the closed form
+for Mercury to seven digits, and its preset is in build.
 
-## Quantum mechanics and after: status and plan
-
-Not built. The plan is four tiers and a sketch:
-
-- 14a, waves of matter: the black body (Planck 1900) and the photoelectric effect as data; the Schrödinger
-  equation in one dimension on a grid (Crank–Nicolson), its error declared; the particle in a box, tunnelling, the
-  double slit as a demonstration.
-- 14b, the atom: hydrogen's levels from the radial equation with proven brackets; spectra against the measured
-  lines; the classical atom's collapse (from Tier 11c) as the trigger.
-- 14c, spin, measurement and entanglement: Stern–Gerlach, two and three spins exactly, Bell's inequality against
-  Aspect's and the loophole-free tests; measurement outcomes drawn from a recorded seed.
-- 14d, quantum statistics: Bose and Fermi statistics (S. N. Bose 1924), white dwarfs and Chandrasekhar's limit,
-  as data comparisons resting on Tier 12.
-- 16, a sketch: the Dirac equation in one dimension (zitterbewegung, the Klein paradox), a scalar field on a 1+1
-  lattice as quantized oscillators, the Casimir force; QED's g − 2 shown as a number with a statement of where a
-  from-scratch engine stops.
-
-Quantum field theory proper, the standard model and cosmology lie past what the pure-Python engine can compute
-(lattice field theory needs a 4D grid). They enter the project through the book and the road-tree, each with the
-demonstrations a small engine can give (a toy lattice, the Friedmann equations for an expanding universe, a fit of
-ΛCDM's parameters to supernova distances).
-
-## The direction from here (item 63)
-
-1. Finish the open branches of Tiers 1 to 8 in merge order (days).
-2. Start the two advanced lines in parallel now: 14a (waves of matter) and 15a (clocks in gravity), each opened by
-   its failing trigger, built on Haiku with Opus reviews; then 14b and 15b, 14c and 15c.
-3. Tier 13a's three sub-tiers beside them, since fluids feed the later astrophysics and the live simulations.
-4. A cosmology tier after 15c: the Friedmann equations, the expansion's history fitted to supernova distances and
-   the cosmic microwave background's temperature, ΛCDM's parameters with their uncertainties.
-5. The road-tree of physics (`history_roadtree.md`) beside all of it, as the backbone of the book's new form.
-
-Estimates, from the rates observed since 2026-10-08 (a Haiku build task 60 to 90 minutes, a usage limit every five
-or so hours of full load): 14a and 15a, about two days each including review; the quantum line to 14c and the
-relativity line to 15c, two to three weeks of calendar time with five slots; the cosmology tier a week after.
-
-## The end phase, and the longer vision (item 62)
-
-The restructuring separates the physics engine, the mathematics library and the simulation (`architecture.md`);
-the scene language lets a whole scene be programmed (item 57); the engine runs in the browser through Pyodide
-(item 43); the platforms follow (`platforms.md`). The owner's long-term aim builds on that separation: an advanced
-engine for realistic live simulations. What that needs beyond the present engine (speed, a numerical backend, the
-fluids of 13a, ephemerides) is a decision for the restructuring, written up when it begins.
+Estimates: Phase A about five to six weeks with seven agents in sprints, the road-tree and the book alongside;
+Phase R two to three weeks; Phase B open, scenario by scenario.
