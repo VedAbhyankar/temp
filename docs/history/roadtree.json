@@ -905,6 +905,95 @@
       "status": "skeleton",
       "file": "1-heavens/hot-big-bang.md",
       "survey": "In 1948 Ralph Alpher and George Gamow, with Hans Bethe named as a co-author as a joke, published in Physical Review a theory in which the early universe was hot and dense, and in which nuclei were built up by neutron capture. The paper is credited with starting cosmology as a physical science, though its account of the origin of all the elements did not hold: heavier elements are formed in stars. In 1965 Arno Penzias and Robert Wilson, at Bell Laboratories, reported an excess antenna temperature of about 3.5 kelvin at 4080 megahertz that they could not explain, and a companion letter by Dicke, Peebles, Roll and Wilkinson identified it as the thermal relic of the early hot phase. The key result, in the paper's own terms, is a radiation field that cools as the universe expands. In modern form the cosmic microwave background is a blackbody at about 2.7 kelvin, and its spectrum and anisotropies are the main evidence for the hot phase. The community was the physicists of Washington, Princeton and Bell Laboratories, and the paradigm took the place of the steady-state rival only after the microwave measurements of the 1960s.\n\n## Sources\n\n- R. A. Alpher, H. Bethe and G. Gamow, \"The Origin of Chemical Elements\", Physical Review 73 (1948), 803: [https://doi.org/10.1103/PhysRev.73.803](https://doi.org/10.1103/PhysRev.73.803)\n- A. A. Penzias and R. W. Wilson, \"A Measurement of Excess Antenna Temperature at 4080 Mc/s\", The Astrophysical Journal 142 (1965): [https://doi.org/10.1086/148307](https://doi.org/10.1086/148307)\n"
+    },
+    {
+      "id": "steady-state-cosmology",
+      "title": "Steady-state cosmology",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "europe"
+      ],
+      "start": 1948,
+      "start_uncertainty": 0,
+      "end": 1970,
+      "end_uncertainty": 5,
+      "kind": "theory",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "hubble-expansion"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/steady-state-cosmology.md",
+      "survey": "In 1948 Hermann Bondi and Thomas Gold, and Fred Hoyle independently, proposed a cosmology in which the universe is expanding but has the same appearance at all times. Bondi and Gold called this the perfect cosmological principle, which extends the uniformity of space to uniformity in time. Matter is created continuously in space at a rate too low to observe directly, so that the density of galaxies stays constant as the universe expands. Both papers appeared in the Monthly Notices of the Royal Astronomical Society in the same volume, and both accepted Hubble's recession law and the cosmological principle. The key result, in the authors' terms, is that terrestrial physics can be applied to the universe without a beginning. In modern form the model is a solution of the field equations with a continuous source term, and its prediction of a uniform source density at high redshift and of a background radiation field of the wrong form was tested by the 1960s. The model was displaced by the discovery of the microwave background in 1965 and by the source counts of radio galaxies. Its community was the astronomers and physicists of Cambridge and London who held the view, and it survives in the quasi-steady-state programme of Hoyle, Burbidge and Narlikar.\n\n## Sources\n\n- H. Bondi and T. Gold, \"The Steady-State Theory of the Expanding Universe\", Monthly Notices of the Royal Astronomical Society 108 (1948), 252 to 270: [https://doi.org/10.1093/mnras/108.3.252](https://doi.org/10.1093/mnras/108.3.252)\n- F. Hoyle, \"A New Model for the Expanding Universe\", Monthly Notices of the Royal Astronomical Society 108 (1948), 372 to 382: [https://doi.org/10.1093/mnras/108.5.372](https://doi.org/10.1093/mnras/108.5.372)\n"
+    },
+    {
+      "id": "inflation",
+      "title": "Cosmic inflation",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "international"
+      ],
+      "start": 1980,
+      "start_uncertainty": 1,
+      "end": 2026,
+      "end_uncertainty": 0,
+      "kind": "theory",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "hot-big-bang"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/inflation.md",
+      "survey": "In 1981 Alan Guth proposed that the early universe underwent a phase of exponential expansion, driven by the energy of a false vacuum, which would solve two problems of the hot big bang. The horizon problem asks why regions now on opposite sides of the sky have the same temperature, when they could not have been in causal contact. The flatness problem asks why the density of the universe is so close to the critical value. Guth's mechanism was a supercooled phase transition, which the authors of the time found in the grand unified theories of particle physics, and the abstract puts the supercooling at 28 or more orders of magnitude below the critical temperature. Guth's own mechanism did not end well, and it was replaced within a year by models in which the expansion ends smoothly. The key result, in Guth's terms, is an early phase of exponential growth that stretches a small causal region to the size of the observable universe. In modern form inflation predicts a nearly scale-invariant spectrum of density fluctuations, and the Planck analysis of 2018 finds a scalar spectral index of 0.965 with an uncertainty of 0.004. Inflation is now part of the standard model of the early universe, though its physical driver is not identified. Its community was the particle physicists and cosmologists of the 1980s and their successors.\n\n## Sources\n\n- Alan H. Guth, \"Inflationary universe: A possible solution to the horizon and flatness problems\", Physical Review D 23 (1981), 347: [https://doi.org/10.1103/PhysRevD.23.347](https://doi.org/10.1103/PhysRevD.23.347)\n- Planck Collaboration, \"Planck 2018 results. VI. Cosmological parameters\", Astronomy and Astrophysics 641 (2020), A6, with the spectral index that tests inflation: [https://doi.org/10.1051/0004-6361/201833910](https://doi.org/10.1051/0004-6361/201833910)\n"
+    },
+    {
+      "id": "lambda-cdm",
+      "title": "The ΛCDM standard cosmological model",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "international"
+      ],
+      "start": 1998,
+      "start_uncertainty": 1,
+      "end": 2026,
+      "end_uncertainty": 0,
+      "kind": "paradigm",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "hot-big-bang"
+        },
+        {
+          "type": "builds-on",
+          "to": "inflation"
+        },
+        {
+          "type": "builds-on",
+          "to": "friedmann-lemaitre-cosmology"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/lambda-cdm.md",
+      "survey": "In 1998 two teams of supernova observers, the High-Z Supernova Search Team and the Supernova Cosmology Project, reported that distant type Ia supernovae are fainter than a universe that decelerates would make them, and so that the expansion is accelerating. Riess and colleagues favoured a positive cosmological constant, and Perlmutter and colleagues in 1999 analysed 42 supernovae and rejected a flat universe with no constant at high confidence. The model combines the Friedmann–Lemaître framework with a cosmological constant Λ, a cold dark matter component, and the ordinary baryons. The key result, in the teams' own terms, is that the matter density is about 0.3 of the critical density and the rest is a positive vacuum energy. In modern form the Planck analysis of 2018, under the base ΛCDM model, gives a Hubble constant of 67.4 kilometres per second per megaparsec with an uncertainty of 0.5, a matter fraction of 0.315 with an uncertainty of 0.007, and a dark matter density of Ω_c h² = 0.120. The model is the standard framework of observational cosmology, and the tension between its value of the Hubble constant and the local distance ladder is the present argument within it. The community is the international collaborations of supernova, cosmic-microwave and large-scale-structure observers.\n\n## Sources\n\n- A. G. Riess et al., \"Observational Evidence from Supernovae for an Accelerating Universe and a Cosmological Constant\", The Astronomical Journal 116 (1998), 1009 to 1038: [https://doi.org/10.1086/300499](https://doi.org/10.1086/300499)\n- S. Perlmutter et al., \"Measurements of Ω and Λ from 42 High-Redshift Supernovae\", The Astrophysical Journal 517 (1999), 565 to 586: [https://doi.org/10.1086/307221](https://doi.org/10.1086/307221)\n- Planck Collaboration, \"Planck 2018 results. VI. Cosmological parameters\", Astronomy and Astrophysics 641 (2020), A6: [https://doi.org/10.1051/0004-6361/201833910](https://doi.org/10.1051/0004-6361/201833910)\n"
     }
   ]
 }
