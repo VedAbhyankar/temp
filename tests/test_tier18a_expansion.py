@@ -98,3 +98,45 @@ def test_the_proper_distances_grow_at_every_step_and_the_turnover_is_an_event():
             last[name] = g["proper"]
     when, _ = scene.events()["Deceleration turns to acceleration"]
     assert abs(when.value / SECONDS_PER_GYR - x.turnover_time_gyr()) < 1e-9
+
+
+def test_each_galaxy_body_sits_at_a_of_t_times_its_comoving_position_and_moves_at_a_dot_x_c():
+    scene = Scene()
+    find_preset("EXPANDING_UNIVERSE").build(scene)
+    name = "Galaxy 3,2"
+    assert name in scene.prescribed_paths()  # the galaxy is a body on its path
+    comoving = scene._expanding["galaxies"][name]["comoving"]
+    h = 1e-6  # Gyr, for the central difference of the position
+    for k in (1, 7, 20, 40):
+        _run_to(scene, k / 40.0)
+        t = scene._cosmic_time(scene._expanding)
+        a = e.scale_factor(t, *ARGS)
+        state = scene.path_state(name)
+        for component, c in zip(state.r.components, comoving):
+            assert abs(component.value / (a * c * MEGAPARSEC_M) - 1.0) < 1e-12
+        # the path's velocity against a central difference of its position over h
+        def x_at(dt):
+            moment = Quantity((t + dt - scene._expanding["t_start"]) * SECONDS_PER_GYR, SECOND)
+            return scene.path_state(name, t=moment).r.components[0].value
+
+        v_fd = (x_at(h) - x_at(-h)) / (2.0 * h * SECONDS_PER_GYR)
+        assert abs(v_fd / state.v.components[0].value - 1.0) < 1e-6
+
+
+@pytest.mark.parametrize("key", ["EXPANDING_EINSTEIN_DE_SITTER", "EXPANDING_LAMBDA_HALF", "EXPANDING_LAMBDA_NINETY"])
+def test_each_variation_runs_from_z_3_to_today(key):
+    scene = Scene()
+    find_preset(key).build(scene)
+    assert scene.run()
+    end = scene.universe_reading()
+    assert abs(end["a"] - 1.0) < 1e-9 and abs(end["z"]) < 1e-9
+
+
+def test_einstein_de_sitter_has_no_turn_is_always_decelerating_and_is_younger():
+    scene = Scene()
+    find_preset("EXPANDING_EINSTEIN_DE_SITTER").build(scene)
+    assert "Deceleration turns to acceleration" not in scene.events()
+    assert scene.universe_reading()["q"] > 0.0
+    assert scene.run()
+    end = scene.universe_reading()
+    assert abs(end["q"] - 0.5) < 1e-9 and end["age"] < 10.0

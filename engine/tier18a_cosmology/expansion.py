@@ -14,7 +14,7 @@ import math
 
 from engine.tier18a_cosmology.friedmann import C_KM_S, _comoving_integral, densities
 from engine.tier18a_cosmology.quadrature import integrate
-from engine.tier18a_cosmology.units import GYR_PER_INVERSE_HUBBLE
+from engine.tier18a_cosmology.units import GYR_PER_INVERSE_HUBBLE, MEGAPARSEC_M
 
 BISECTIONS = 200  # each bisection stops at its tolerance well before this
 
@@ -135,3 +135,15 @@ def light_travel_time(chi, z_emit, H0, Omega_m, Omega_Lambda, Omega_r=0.0):
     z_r = arrival_redshift(chi, z_emit, H0, Omega_m, Omega_Lambda, Omega_r)
     args = (H0, Omega_m, Omega_Lambda, Omega_r)
     return cosmic_time(1.0 / (1.0 + z_r), *args) - cosmic_time(1.0 / (1.0 + z_emit), *args), z_r
+
+
+def comoving_state(t, H0, Omega_m, Omega_Lambda, Omega_r=0.0):
+    """(a, da/dt, d2a/dt2) at cosmic time t in Gyr, with the rates in 1/s (flat, A18.1).
+
+    From the Friedmann step and the Raychaudhuri equation for a flat universe: da/dt = a H, and
+    d2a/dt2 = -q a H^2, with H in s^-1 (H0 km/s/Mpc converted by the exact megaparsec).
+    """
+    a = scale_factor(t, H0, Omega_m, Omega_Lambda, Omega_r)
+    H_per_second = hubble_at(a, H0, Omega_m, Omega_Lambda, Omega_r) * 1000.0 / MEGAPARSEC_M
+    q = deceleration(a, H0, Omega_m, Omega_Lambda, Omega_r)
+    return a, a * H_per_second, -q * a * H_per_second * H_per_second
