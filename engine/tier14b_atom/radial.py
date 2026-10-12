@@ -1,0 +1,151 @@
+"""The hydrogen radial equation for l = 0 in atomic units, by Numerov's method with shooting.
+
+    u'' = [-2/r - 2 eps] u,   u(0) = 0,  u(r) -> 0 as r -> infinity,
+
+with u = r R(r), lengths in bohr radii and energies in hartree (the constants module converts
+to eV). The Numerov step, with f(r) = -2/r - 2 eps, is
+
+    u_{j+1} (1 - h^2 f_{j+1} / 12) = 2 u_j (1 + 5 h^2 f_j / 12) - u_{j-1} (1 - h^2 f_{j-1} / 12),
+
+with local error O(h^6) and global error O(h^4). The start u_1 = h - h^2 + (1 - eps) h^3 / 3
+is the Frobenius series u = r - r^2 + (1 - eps) r^3 / 3 + ..., from u'' = -2u/r - 2 eps u,
+with error O(h^4).
+
+Bracket: the outward solution's value at r_max is a continuous function of eps (a polynomial
+in eps at each grid point). A sign change of u(r_max) on [a, b] holds an eigenvalue (the
+intermediate value theorem). The label is proven by the nodes (Sturm oscillation): the level
+with n - 1 nodes is the n-th, so the bracket's ends have n - 1 and n nodes. The bisection
+width and the grid's error (the difference of the runs at h and h/2, an estimate of the
+finer run's error since the order is at least 1) are declared.
+
+Derivation: docs/tier_notes/tier14b.md, "The radial equation" and "Shooting and its error".
+"""
+
+H = 0.005  # bohr, the grid step; the finer run uses H / 2
+R_MAX = 60.0  # bohr; the decaying tail at r_max is e^{-sqrt(-2 eps) r_max}, negligible here
+SCAN_LOW = -0.6  # hartree, below the ground state -1/2
+SCAN_HIGH = -0.035  # hartree, between the third level -1/18 and the fourth -1/32
+SCAN_STEP = 0.005  # hartree, below the spacing of the third and fourth levels, 0.024
+BISECT_WIDTH = 1e-11  # hartree, the bisection's stop
+
+class Eigen:
+    """An eigenvalue: its value and its declared error, in hartree; the bracket it sits in; the
+    level (the count of nodes of its wave function plus one)."""
+
+    __slots__ = ("value", "error", "bracket", "label")
+
+    def __init__(self, value, error, bracket, label):
+        self.value = value
+        self.error = error
+        self.bracket = bracket
+        self.label = label
+
+
+def outward(eps, h, r_max):
+    """u_j at r_j = j h, j = 0 .. N, outward from the origin, unnormalised."""
+    last = int(round(r_max / h))
+    a = h * h / 12.0
+    u = [0.0] * (last + 1)
+    u[1] = h - h * h + (1.0 - eps) * h**3 / 3.0  # Frobenius start, error O(h^4)
+    f_j = -2.0 / h - 2.0 * eps
+    f_prev = 0.0  # f_0 multiplies u_0 = 0, so it never enters
+    for j in range(1, last):
+        f_next = -2.0 / ((j + 1) * h) - 2.0 * eps
+        earlier = u[j - 1] * (1.0 - a * f_prev) if j > 1 else 0.0
+        u[j + 1] = (2.0 * u[j] * (1.0 + 5.0 * a * f_j) - earlier) / (1.0 - a * f_next)
+        f_prev, f_j = f_j, f_next
+    return u
+
+
+def inward(eps, h, r_max):
+    """u_j at r_j = j h, inward from r_max along the decaying solution (the stable direction
+    for the bound tail), unnormalised; index j as in outward."""
+    last = int(round(r_max / h))
+    a = h * h / 12.0
+    u = [0.0] * (last + 1)
+    u[last - 1] = 1e-20  # the decaying tail's start; the scale is set by the matching
+    f_cur = -2.0 / (last * h) - 2.0 * eps  # f_{j+1} while computing u_j, at j = last - 1
+    f_mid = -2.0 / ((last - 1) * h) - 2.0 * eps  # f_j
+    for j in range(last - 1, 1, -1):
+        f_low = -2.0 / ((j - 1) * h) - 2.0 * eps  # f_{j-1}
+        later = u[j + 1] * (1.0 - a * f_cur) if j + 1 < last else 0.0
+        u[j - 1] = (2.0 * u[j] * (1.0 + 5.0 * a * f_mid) - later) / (1.0 - a * f_low)
+        f_cur, f_mid = f_mid, f_low
+    return u
+
+
+def value_at_boundary(eps, h=H, r_max=R_MAX):
+    """u(r_max) at energy eps: its sign labels the bracket (Sturm), its zero is an eigenvalue."""
+    return outward(eps, h, r_max)[-1]
+
+
+def nodes(u):
+    """The number of sign changes of u between the origin and the boundary."""
+    count = 0
+    prev = 0.0
+    for x in u[1:]:
+        if x != 0.0:
+            if prev != 0.0 and x * prev < 0.0:
+                count += 1
+            prev = x
+    return count
+
+
+def _sign(x):
+    return (x > 0.0) - (x < 0.0)
+
+
+def bracket(level, h=H, r_max=R_MAX):
+    """(a, b) with u(r_max) changing sign between a and b, and the nodes showing that the
+    eigenvalue there is the level-th (its ends have level - 1 and level nodes)."""
+    e_a = SCAN_LOW
+    s_a = _sign(value_at_boundary(e_a, h, r_max))
+    while e_a < SCAN_HIGH:
+        e_b = e_a + SCAN_STEP
+        s_b = _sign(value_at_boundary(e_b, h, r_max))
+        if s_b != s_a and s_b != 0 and s_a != 0:
+            n_a = nodes(outward(e_a, h, r_max))
+            n_b = nodes(outward(e_b, h, r_max))
+            if n_a == level - 1 and n_b == level:
+                return e_a, e_b
+            if n_b >= level:
+                raise ValueError(f"the scan passed level {level} with nodes {n_a}, {n_b}")
+        e_a, s_a = e_b, s_b
+    raise ValueError(f"no bracket for level {level} between {SCAN_LOW} and {SCAN_HIGH}")
+
+
+def _bisect(a, b, h, r_max):
+    """The zero of u(r_max) in [a, b] by bisection on its sign: (midpoint, final width)."""
+    s_a = _sign(value_at_boundary(a, h, r_max))
+    while b - a > BISECT_WIDTH:
+        mid = 0.5 * (a + b)
+        s_m = _sign(value_at_boundary(mid, h, r_max))
+        if s_m == s_a:
+            a = mid
+        else:
+            b = mid
+    return 0.5 * (a + b), b - a
+
+
+def eigenvalue(level):
+    """The level-th eigenvalue in hartree, with its declared error: the bracket's width plus
+    the difference of the runs at h and h/2 (an estimate of the finer run's error)."""
+    a, b = bracket(level, H, R_MAX)
+    coarse, _ = _bisect(a, b, H, R_MAX)
+    fine, width_fine = _bisect(a, b, H / 2.0, R_MAX)
+    error = width_fine + abs(fine - coarse)
+    return Eigen(fine, error, (a, b), level)
+
+
+def expectation_radius(eps, h=H, r_max=R_MAX, r_match=5.0):
+    """<r> in bohr radii for the eigenfunction at eps (an eigenvalue), normalised by the trapezoid
+    rule. The outward solution is matched to the inward one at r_match, which keeps the growing
+    tail out of the normalisation."""
+    out = outward(eps, h, r_max)
+    inn = inward(eps, h, r_max)
+    m = int(round(r_match / h))
+    scale = out[m] / inn[m]
+    psi = [out[j] if j <= m else scale * inn[j] for j in range(len(out))]
+    norm = sum(x * x for x in psi) * h
+    first = sum(x * x * j * h for j, x in enumerate(psi)) * h  # the integrand u^2 r
+    return first / norm
