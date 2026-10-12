@@ -26,6 +26,10 @@ from engine.tier14b_atom.constants import (
 )
 from engine.tier14b_atom.radial import eigenvalue
 
+# The fine-structure splitting of the 2P level, 0.365 cm^-1 (verify), bounds the residual of
+# H-alpha, the line with the widest fine structure; A14b.3 takes that bound for all three lines.
+FINE_STRUCTURE_BOUND_CM = 0.5
+
 # NIST ASD air wavelengths, nm (measured; the page's query was refused on 2026-10-12, so these
 # are the coordinator's values and remain to be verified against NIST ASD version 5.12).
 BALMER_LINES = (
@@ -49,7 +53,14 @@ def vacuum_wavenumber(upper, levels):
     """1 / lambda_vac, m^-1, of the Balmer line from level `upper` to level 2, from the run's
     levels (a dict n -> eigenvalue in hartree). The factor 2 turns the hartree difference into
     Rydbergs: the level difference eps_upper - eps_2 is (1/4 - 1/n^2) / 2 in the limit."""
+    # A14b.2: the levels are the infinite nucleus's; the reduced mass enters here, after the solve
     return 2.0 * rydberg_reduced() * (levels[upper] - levels[2])
+
+
+def within_fine_structure(residual_cm):
+    """Whether a residual against NIST, cm^-1, lies within the fine-structure bound (A14b.3):
+    the spin-orbit and relativistic splittings of these levels are under FINE_STRUCTURE_BOUND_CM."""
+    return abs(residual_cm) < FINE_STRUCTURE_BOUND_CM  # A14b.3
 
 
 def air_index(wavenumber_vacuum):

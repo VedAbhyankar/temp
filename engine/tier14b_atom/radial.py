@@ -21,12 +21,18 @@ finer run's error since the order is at least 1) are declared.
 Derivation: docs/tier_notes/tier14b.md, "The radial equation" and "Shooting and its error".
 """
 
+import math
+
+from engine.tier14b_atom.constants import FINE_STRUCTURE
+
 H = 0.005  # bohr, the grid step; the finer run uses H / 2
 R_MAX = 60.0  # bohr; the decaying tail at r_max is e^{-sqrt(-2 eps) r_max}, negligible here
 SCAN_LOW = -0.6  # hartree, below the ground state -1/2
 SCAN_HIGH = -0.015  # hartree, between the fifth level -1/50 and the sixth -1/72
 SCAN_STEP = 0.005  # hartree, below the spacing of the fourth and fifth levels, 0.011
 BISECT_WIDTH = 1e-11  # hartree, the bisection's stop
+NON_RELATIVISTIC_SPEED = 0.01  # v / c, A14b.1: a 1 per cent speed, (v/c)^2 = 1e-4 of a level
+TAIL_LIMIT = 1e-9  # the boundary's tail relative to the wave's scale, A14b.4
 
 class Eigen:
     """An eigenvalue: its value and its declared error, in hartree; the bracket it sits in; the
@@ -47,6 +53,8 @@ def outward(eps, h, r_max):
     a = h * h / 12.0
     u = [0.0] * (last + 1)
     u[1] = h - h * h + (1.0 - eps) * h**3 / 3.0  # Frobenius start, error O(h^4)
+    # f = -2/r - 2 eps: the Coulomb pull of a point proton at the origin, infinitely heavy (A14b.2),
+    # and no spin or fine-structure term (A14b.3); the kinetic term is p^2 / 2m (A14b.1)
     f_j = -2.0 / h - 2.0 * eps
     f_prev = 0.0  # f_0 multiplies u_0 = 0, so it never enters
     for j in range(1, last):
@@ -127,10 +135,33 @@ def _bisect(a, b, h, r_max):
     return 0.5 * (a + b), b - a
 
 
+def require_non_relativistic(level):
+    """Refuse a level whose electron moves faster than NON_RELATIVISTIC_SPEED of light. In the
+    Schrodinger levels v / c = alpha / n (atomic units: v = 1 / n), so the check is alpha / n
+    against the limit (A14b.1)."""
+    speed = FINE_STRUCTURE / level  # v / c = alpha / n, A14b.1
+    if speed > NON_RELATIVISTIC_SPEED:
+        raise ValueError(
+            f"level {level} moves at v/c = {speed:.4g}, above {NON_RELATIVISTIC_SPEED} (A14b.1)"
+        )
+
+
+def check_boundary(eps, r_max):
+    """Refuse a grid whose outer boundary leaves a tail above TAIL_LIMIT: the bound state beyond
+    r_max is taken as zero, and its size there is exp(-2 kappa r_max), kappa = sqrt(-2 eps)
+    (A14b.4)."""
+    kappa = (-2.0 * eps) ** 0.5
+    tail = math.exp(-2.0 * kappa * r_max)  # the tail's size at the boundary, A14b.4
+    if tail > TAIL_LIMIT:
+        raise ValueError(f"the boundary at {r_max} bohr leaves a tail {tail:.2e} (A14b.4)")
+
+
 def eigenvalue(level):
     """The level-th eigenvalue in hartree, with its declared error: the bracket's width plus
     the difference of the runs at h and h/2 (an estimate of the finer run's error)."""
+    require_non_relativistic(level)  # A14b.1
     r_max = max(R_MAX, 10.0 * level * level)  # the level's orbit reaches about 2 n^2 / |eps| ~ 4 n^2
+    check_boundary(-1.0 / (2.0 * level * level), r_max)  # A14b.4
     a, b = bracket(level, H, r_max)
     coarse, _ = _bisect(a, b, H, r_max)
     fine, width_fine = _bisect(a, b, H / 2.0, r_max)
