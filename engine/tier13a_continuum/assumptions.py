@@ -10,6 +10,8 @@ _PKG = "engine.tier13a_continuum.diffusion"
 _TESTS = "tests/test_tier13a_diffusion.py::"
 _ADV = "engine.tier13a_continuum.advection"
 _ADV_TESTS = "tests/test_tier13a_advection.py::"
+_PROJ = "engine.tier13a_continuum.projection"
+_PROJ_TESTS = "tests/test_tier13a_projection.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -119,5 +121,27 @@ ASSUMPTIONS = (
         "estimate; no code checks it).",
         [f"{_ADV}.split_step"],
         ["tests/test_tier13a_stream.py::test_the_split_step_is_one_advection_step_then_one_diffusion_step"],
+    ),
+    Assumption(
+        "A13a.2.1",
+        "The velocity is incompressible, periodic and of constant density, and the projection removes its divergence",
+        "The velocity is a pair of grids on a periodic square of n >= 3 places per side and spacing h, with "
+        "density one. The projection solves laplacian p = div u* by Gauss-Seidel sweeps and subtracts grad p with "
+        "the same central differences, so laplacian is div grad exactly and the divergence left is the residual, "
+        "at most 1e-12 per second. The solver refuses to return unless the residual reaches the tolerance within "
+        "MAX_SWEEPS sweeps. The self-advection is the upwind step of A13a.1.1, checked there; its divergence is "
+        "not zero before the projection, which is the trigger.",
+        [
+            f"{_PROJ}.divergence",
+            f"{_PROJ}.gradient",
+            f"{_PROJ}.laplacian",
+            f"{_PROJ}.solve_poisson",
+            f"{_PROJ}.project",
+            f"{_PROJ}.advect_self",
+        ],
+        [
+            f"{_PROJ_TESTS}test_the_self_advected_vortex_gains_a_divergence_without_pressure",
+            f"{_PROJ_TESTS}test_the_projected_vortex_keeps_its_divergence_below_1e10_after_a_step",
+        ],
     ),
 )

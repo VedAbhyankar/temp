@@ -20,7 +20,7 @@ def test_the_self_advected_vortex_gains_a_divergence_without_pressure():
     from engine.tier13a_continuum import projection
 
     # The vortex is divergence-free on the grid at the start, to rounding; one upwind step of each
-    # component by the velocity makes its divergence grow to a value of order 1e-3 per second.
+    # component by the velocity makes its divergence grow to 0.19 per second on this grid (measured).
     u = projection.taylor_green(N, H)
     assert projection.max_divergence(u, H) < 1e-12
     advected = projection.advect_self(u, H, DT)
