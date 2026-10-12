@@ -365,7 +365,7 @@ joins a spacelike pair, and a frame moving at v = c²Δt/Δx along the signal se
 (the section on simultaneity). A relativistic scene therefore refuses each, and names what it
 stands for.
 
-**A rigid body is the limit of infinite sound speed (A7.21, A13.14).** A push crosses a thin rod
+A rigid body is the limit of infinite sound speed (A7.21, A13.14). A push crosses a thin rod
 at its bar speed of sound c_s = √(E/ρ): 5200 m/s for mild steel, read as 5200 ± 50 m/s from the
 CRC Handbook's printed digits (the SOUND dataset). Born (1909) asked what rigid could mean in
 relativity; Herglotz and Noether (1910) showed that a body keeping each element's proper
@@ -377,7 +377,7 @@ with a√(k/m) = 5200 m/s, beside a rigid rod of the same mass: the far end move
 L/c_s = 0.1923 s, where light would have taken 3.336 μs and the rigid rod took no time.
 Relativity asks c_s < c of every material, E/ρ < c²; steel's c_s/c is 1.73 × 10⁻⁵.
 
-**A spring is a body (A13.15).** Tier 9's massless spring is the limit of a spring whose own
+A spring is a body (A13.15). Tier 9's massless spring is the limit of a spring whose own
 mass is zero, and with no mass its sound speed is infinite. A relativistic scene refuses a
 spring, a dashpot, a chain and a slinky, and names the chain at a√(k/m), where a is the spacing,
 k each link's stiffness and m each mass. The chain still holds massless links, so it runs in a
@@ -385,7 +385,7 @@ Newtonian scene, where Newton's model error goes as (c_s/c)², 3 × 10⁻¹⁰ f
 shows the instantaneous links: at 0.1 s, with the pulse 480 m from the far end, the far end of
 the steel rod already moves at 9.1 × 10⁻⁹ m/s.
 
-**Gravity's change travels at c (A13.16, A13.30).** A relativistic scene refuses Newton's
+Gravity's change travels at c (A13.16, A13.30). A relativistic scene refuses Newton's
 gravitation between bodies, a planet's pull and a uniform field, and offers
 `scene.set_gravity_at_light_speed(True)`: each body with a mass is pulled by each other with
 G M m/r², toward the place the other had at its retarded moment t_r,
@@ -418,10 +418,10 @@ both. For a source in steady motion the retarded place lags the present one by v
 aimed there brakes an orbit. Laplace (1805, Livre X, no. 22) took the Moon's whole secular
 equation, 31.42 seconds of arc, as the most that a fluid pull of finite speed could produce, and
 concluded that the fluid's speed is at least 7 × 10⁶ c (his own lunar theory, taking almost all
-of the equation, gave 10⁸ c). His model is a fluid streaming toward the attracting body, not a
-pull aimed at a retarded place; the bound is set beside a retarded pull by analogy, both carrying
-a pull along the motion of size F v/c_g (the GRAVITY_SPEED dataset). General relativity aims a steadily moving source's pull at its present place, extrapolated
-from the retarded state, and the aberration cancels to high order (Carlip, 2000), as Heaviside's
+of the equation, gave 10⁸ c). His model is a fluid streaming toward the attracting body; a pull
+aimed at a retarded place is another model, and the bound is set beside it by analogy, both
+carrying a pull along the motion of size F v/c_g (the GRAVITY_SPEED dataset). General relativity
+aims a steadily moving source's pull at its present place, extrapolated from the retarded state, and the aberration cancels to high order (Carlip, 2000), as Heaviside's
 field of a steadily moving charge points at its present place. The speed of gravity's changes
 was measured in 2017: the waves of GW170817 and the gamma rays of its merger arrived 1.74 ±
 0.05 s apart after 130 million years, so the two speeds differ by at most 3 × 10⁻¹⁵ of c.
