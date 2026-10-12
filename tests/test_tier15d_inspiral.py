@@ -16,10 +16,12 @@ import math
 
 
 SIGMAS = 3  # a range is three standard uncertainties either side (A0.40, as Tier 5's units)
-# Weisberg and Huang (2016), Section 4.1, eq. 15: P_b^intr = P_b^obs - P_b^gal = (-2.398 ± 0.004) e-12.
+# Weisberg and Huang (2016), Section 4.1, eq. 15: P_b^intr = P_b^obs - P_b^gal,
+# = (-2.398 ± 0.004) e-12.
 # Verified: arXiv:1606.02744, read 2026-10-12.
 OBSERVED_INTRINSIC, OBSERVED_SIGMA = -2.398e-12, 0.004e-12
-# Weisberg and Huang (2016), Section 5, eq. 22 and the text after it: P_b^GR = (-2.40263 ± 0.00005) e-12
+# Weisberg and Huang (2016), Section 5, eq. 22 and the text after it:
+# P_b^GR = (-2.40263 ± 0.00005) e-12
 # (their propagation with the masses' correlations, from the measured ω̇, γ, P_b and e).
 # Verified: arXiv:1606.02744, read 2026-10-12. The journal volume ApJ 829, 55 is UNVERIFIED here
 # (the arXiv text carries no journal reference), taken from the task brief.
@@ -68,5 +70,7 @@ def test_the_observed_over_predicted_ratio_is_the_printed_0_9983():
 
     prediction = period_derivative(MASS_PULSAR, MASS_COMPANION, PERIOD, ECCENTRICITY)
     ratio = OBSERVED_INTRINSIC / prediction.value
-    sigma_ratio = abs(ratio) * math.hypot(OBSERVED_SIGMA / OBSERVED_INTRINSIC, prediction.radius / SIGMAS / prediction.value)
+    rel_observed = OBSERVED_SIGMA / OBSERVED_INTRINSIC
+    rel_predicted = prediction.radius / SIGMAS / prediction.value
+    sigma_ratio = abs(ratio) * math.hypot(rel_observed, rel_predicted)
     assert abs(ratio - PRINTED_RATIO) < SIGMAS * math.hypot(sigma_ratio, PRINTED_RATIO_SIGMA)
