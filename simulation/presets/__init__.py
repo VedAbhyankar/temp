@@ -68,6 +68,7 @@ from simulation.presets.tier7_universes import TIER7_UNIVERSE_PRESETS
 from simulation.presets.universes import UNIVERSE_PRESETS
 from simulation.presets.tier13b import TIER13B_PRESETS
 from simulation.presets.tier18a import TIER18A_PRESETS
+from simulation.presets.tier18a_expansion import TIER18A_EXPANSION_PRESETS
 from simulation.scene import Scene
 
 ALL = (
@@ -133,6 +134,7 @@ ALL = (
     + UNIVERSE_PRESETS
     + TIER13B_PRESETS
     + TIER18A_PRESETS
+    + TIER18A_EXPANSION_PRESETS
 )
 
 __all__ = ["ALL", "Preset", "find_preset", "load"]

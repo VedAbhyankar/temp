@@ -185,11 +185,13 @@ flat ΛCDM, SH0ES's from nearby distances, Cepheids calibrating supernovae, with
 series of the distance law. This matters because the
 difference is a test of the flat ΛCDM model at the level of its Hubble constant, and the result does not yet decide it.
 
-## Open: an expanding scene
+## An expanding scene
 
 The three presets are calculators: their scenes hold free galaxies in the empty universe's flow, and every figure of
 the expansion's history comes from the integrals. docs/plans/worlds.md, section 6, asks that a preset be
-a world first. The world version is open: comoving bodies in the Scene, placed by comoving coordinates and moved by a
+a world first. The world version is built: comoving galaxies in the Scene, placed by comoving coordinates and moved by a
 scale factor a(t) that the scene integrates from the Friedmann equation, so that the run itself decelerates in
 Einstein–de Sitter and accelerates in flat ΛCDM, and a light ray crossing the scene accumulates the redshift and the
 luminosity distance that the calculator now gives as integrals.
+
+The world version runs in the Scene: [the expanding universe, a grid of comoving galaxies seen from one corner, from z = 3 to today](preset:EXPANDING_UNIVERSE). The reader sees the grid grow from 62.5 Mpc between neighbours at z = 3 to 250 Mpc today, with the readings beside it: each galaxy's proper distance, its recession speed H d, and the travel time of the light it emits. The run marks the turn from deceleration to acceleration as an event, at z = 0.631 and 7.70 Gyr after the big bang, where the recession speed of the far galaxy is least (62 770 km/s). The galaxies are not bodies in the sandbox's views yet; the figures come from the readings.
