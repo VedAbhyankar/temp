@@ -5,6 +5,8 @@ S = (hbar / 2) sigma. For a unit direction n, sigma . n = n_x sigma_x + n_y sigm
 has eigenvalues +1 and -1: the two outcomes of a measurement along n, in units of hbar / 2.
 """
 
+import math
+
 from engine.tier0_kinematics_scalar.quantity import Quantity
 from engine.tier1_vectors.vector import Vector3
 
@@ -18,6 +20,25 @@ SIGMA_Z = ((1 + 0j, 0j), (0j, -1 + 0j))
 AXIS_X = Vector3(Quantity(1.0), Quantity(0.0), Quantity(0.0))
 AXIS_Y = Vector3(Quantity(0.0), Quantity(1.0), Quantity(0.0))
 AXIS_Z = Vector3(Quantity(0.0), Quantity(0.0), Quantity(1.0))
+
+
+def in_plane(angle):
+    """A unit direction in the x-y plane, at angle (radians) from the x axis."""
+    return Vector3(Quantity(math.cos(angle)), Quantity(math.sin(angle)), Quantity(0.0))
+
+
+def on_sphere(u, v):
+    """A unit direction uniform on the sphere, from two draws u and v in [0, 1).
+
+    Archimedes: z = 2u - 1 is uniform on [-1, 1], and phi = 2 pi v is uniform on the circle;
+    the direction is (sqrt(1 - z^2) cos phi, sqrt(1 - z^2) sin phi, z).
+    """
+    if not (0.0 <= u < 1.0 and 0.0 <= v < 1.0):  # A14c.1
+        raise ValueError(f"the draws lie in [0, 1), not {u!r} and {v!r} (A14c.1)")
+    z = 2.0 * u - 1.0
+    ring = math.sqrt(1.0 - z * z)
+    phi = 2.0 * math.pi * v
+    return Vector3(Quantity(ring * math.cos(phi)), Quantity(ring * math.sin(phi)), Quantity(z))
 
 
 def along(direction):

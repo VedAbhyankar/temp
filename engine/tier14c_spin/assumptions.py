@@ -13,6 +13,8 @@ _PKG = "engine.tier14c_spin"
 _MODEL = "tests/test_tier14c_assumptions.py::"
 _TRIGGER = "tests/test_tier14c_stern_gerlach.py::"
 _FILTERS = "tests/test_tier14c_three_filters.py::"
+_SINGLET = "tests/test_tier14c_singlet.py::"
+_LOCAL = "tests/test_tier14c_local_model.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -33,6 +35,26 @@ ASSUMPTIONS = (
             f"{_MODEL}test_a_direction_that_is_not_a_unit_vector_is_refused",
             f"{_TRIGGER}test_the_observed_beam_splits_into_exactly_two_spots",
             f"{_FILTERS}test_z_then_x_then_z_gives_one_half_each",
+        ],
+    ),
+    Assumption(
+        "A14c.2",
+        "Detection is ideal and local: every pair is detected at both sides, and each outcome "
+        "depends on its own direction and the pair's hidden vector alone",
+        "Each pair gives one outcome of +1 or -1 at each side, so the four outcome probabilities "
+        "sum to one (no undetected pair). A local model's outcome at one side depends on that "
+        "side's direction and the hidden unit vector lambda only; the outcome at the other side "
+        "is -sign(b . lambda), and neither side takes the other's direction.",
+        [
+            f"{_PKG}.two_spin.joint_probabilities",
+            f"{_PKG}.local.alice",
+            f"{_PKG}.local.bob",
+        ],
+        [
+            f"{_SINGLET}test_the_correlation_derived_from_the_singlet_is_minus_a_dot_b_at_several_angles",
+            f"{_SINGLET}test_chsh_at_the_standard_angles_reaches_two_root_two",
+            f"{_LOCAL}test_a_local_model_stays_at_or_below_two_within_its_sampling_sigma",
+            f"{_LOCAL}test_a_hidden_vector_that_is_not_a_unit_vector_is_refused",
         ],
     ),
 )
