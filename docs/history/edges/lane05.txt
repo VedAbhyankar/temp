@@ -1,2 +1,3 @@
 energy-conservation-and-the-first-law builds-on leibnizian-vis-viva
 carnot-and-the-motive-power-of-heat analogy newtonian-mechanics
+kinetic-theory-of-gases analogy newtonian-mechanics
