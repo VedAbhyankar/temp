@@ -6,6 +6,7 @@ import inspect
 
 import pytest
 
+from engine.tier0_kinematics_scalar.quantity import SECOND, decimal
 from engine.tier5_gravitation.units import EARTH_GM
 from engine.tier13b_relativity.spacetime import C
 from simulation import presets, readings
@@ -119,3 +120,33 @@ def test_the_mount_washington_share_agrees_with_einstein_and_frisch_and_smith_an
     assert abs(rows[0]["prediction"]["value"] - 0.751954) < 1e-6
     assert abs(rows[2]["prediction"]["value"] - 0.0545121) < 1e-6
     assert rows[0]["measured"]["value"] == 0.722
+
+
+def test_the_sun_moves_and_the_news_of_the_move_sets_the_earths_sideways_speed_at_1500_seconds():
+    """SUNS_MOVE_REACHES_THE_EARTH's explainer: 9.400e-4 m/s sideways; SUNS_MOVE_FELT_AT_ONCE's:
+    1.432e-3 m/s; their difference is 499 s of the sideways pull, 4.945e-4 m/s."""
+    sideways = {}
+    for key in ("SUNS_MOVE_REACHES_THE_EARTH", "SUNS_MOVE_FELT_AT_ONCE"):
+        scene = run(key)
+        earth = scene.objects()[1]
+        sideways[key] = earth.particle.v[1].value
+    reaches = sideways["SUNS_MOVE_REACHES_THE_EARTH"]
+    felt = sideways["SUNS_MOVE_FELT_AT_ONCE"]
+    assert abs(reaches - 9.39962e-4) < 1e-5
+    assert abs(felt - 1.432e-3) < 1e-5
+    assert abs((felt - reaches) - 499 * 9.910e-7) < 1e-5  # the lean of 1.6711e-4 rad at 5.93e-3
+
+
+def test_the_steel_rods_far_end_stirs_at_once_and_the_rigid_rod_moves_at_once():
+    """PUSHED_STEEL_ROD's explainer: the far end at 9.1e-9 m/s at 0.1 s, 0.466 m/s at 0.2 s, and
+    the sandbox's flag, A7.21, failing at every reading (its crossing ratio past 0.001)."""
+    scene = presets.load(presets.find_preset("PUSHED_STEEL_ROD"))
+    far_end = scene.objects()[19]
+    rigid = scene.objects()[20]
+    scene.stop_at_time(decimal("0.1", SECOND))
+    scene.run()
+    assert 5e-9 < far_end.particle.v[0].value < 1.5e-8  # the trace runs ahead of the pulse
+    assert rigid.particle.x[0].value > 500.004  # 0.05 m/s from t = 0, at once
+    scene.stop_at_time(decimal("0.2", SECOND))
+    scene.run()
+    assert abs(far_end.particle.v[0].value - 0.466) < 0.01
