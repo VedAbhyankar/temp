@@ -95,8 +95,7 @@ DYE_IN_A_STREAM it is the window from −2.5 to 17.5 mm, 1000 places, and the st
 m/s, set from the scene's present moment. A speed past the Courant bound (A13a.1.1) is refused,
 shown in red with its assumption, and the grid stays as it was. The profile against the Gaussian at
 250, 500 and 1000 s is in the explainer's numbers and in the tests. The uncertainty of D is not yet
-recorded in `docs/DATA.md`. The pressure projection (13a.2) is not begun; advection is in the
-section below.
+recorded in `docs/DATA.md`. The pressure projection is 13a.2, in its own section at the end.
 
 ## 13a.1: advection by a current
 
@@ -201,3 +200,131 @@ compare the growth of its variance, 2Dt, with the walkers' mean square, which st
 
 The sandbox's Dye grid page sets the drift's speed (A13a.1.1), and the grid's profile is drawn
 beside the walkers. The speed is illustrative and has no source in `docs/DATA.md`. Higher-order advection schemes are not begun.
+
+## 13a.2: the pressure projection
+
+Code: `engine/tier13a_continuum/projection.py`, assumption `A13a.2.1` in
+`engine/tier13a_continuum/assumptions.py`, tests `tests/test_tier13a_projection.py`. The velocity
+is a `VelocityField` of two float grids, as the Yee grid of 11c holds its fields; `at(i, j)` reads
+a place as a `Vector` of `Quantity`s with one binary64 rounding as the radius. The inner loops stay
+on floats, because a dimensioned number per place would cost every sweep.
+
+### The trigger
+
+The Taylor–Green vortex u = sin x cos y, v = −cos x sin y is divergence-free. Carry it one step by
+itself: each component is advected by the velocity with the upwind step of 13a.1, on the periodic
+32 × 32 grid of h = 2π/32, with dt = h/2 (Courant number one half at the peak speed). The grid's
+divergence is 2.8 × 10⁻¹⁵ s⁻¹ at the start, which is rounding, and 0.190 s⁻¹ after the step.
+
+### Why self-advection breaks ∇·u = 0
+
+For a velocity carried by itself the convective term is (u·∇)u. Its divergence is
+
+    ∂ᵢ(uⱼ ∂ⱼ uᵢ) = (∂ᵢ uⱼ)(∂ⱼ uᵢ) + u·∇(∇·u).
+
+With A the matrix of the gradient, A_ij = ∂_j u_i, the first term is tr(A²). So
+
+    ∂_t (∇·u) = −tr(A²) − u·∇(∇·u),
+
+and the second term vanishes where the divergence vanishes, the first does not. For the vortex
+tr(A²) = 2 cos²x cos²y − 2 sin²x sin²y, of magnitude up to 2. One step of length dt therefore
+creates a divergence of about dt max|tr(A²)| = 0.196 s⁻¹ at this dt. The measured 0.190 s⁻¹ agrees
+with that estimate to 3 %. The divergence comes from the convective term itself, and the upwind scheme
+adds little to it. The pressure must cancel it.
+
+### The Helmholtz–Hodge decomposition
+
+On the periodic box every field w splits into a gradient and a divergence-free part,
+
+    w = ∇p + w_d,   ∇·w_d = 0,   ∇²p = ∇·w,
+
+and the two parts are orthogonal, since ∫ ∇p · w_d = −∫ p ∇·w_d = 0 on the periodic box. The
+projection is P w = w − ∇p = w_d. The decomposition is named for Helmholtz (1858) and Hodge (1941),
+neither opened for this note (see the literature below).
+
+For the Navier–Stokes equation of constant density, ∂_t u + (u·∇)u = −∇p + ν∇²u, taking the
+divergence of the convective term gives ∇²p = tr(A²) for a field that stays divergence-free. So
+the projection of 13a.2 is the pressure's Poisson equation, solved for the step's own divergence.
+
+### The discrete operators, and why the Laplacian has stride two
+
+Let D be the central divergence and G the central gradient, each with the places of spacing h:
+
+    (Du)ᵢⱼ = (uᵢ₊₁ⱼ − uᵢ₋₁ⱼ + vᵢⱼ₊₁ − vᵢⱼ₋₁) / 2h,     (Gp)ₓ = (pᵢ₊₁ⱼ − pᵢ₋₁ⱼ) / 2h.
+
+Their composition L = DG is
+
+    (Lp)ᵢⱼ = (pᵢ₊₂ⱼ + pᵢ₋₂ⱼ + pᵢⱼ₊₂ + pᵢⱼ₋₂ − 4 pᵢⱼ) / 4h².
+
+It couples a place to the places two steps away, so it is a stride-two five-point stencil. Its
+places fall into four parity classes, each an independent periodic grid of n/2 places of spacing 2h.
+This is not a choice of the code. Because the same central differences define D and G, the
+projected field's divergence is D(u* − Gp) = Du* − Lp exactly, and the solver is a solver for L.
+A compact five-point Laplacian with spacing h would not cancel the divergence, since D and G would
+then disagree at the size of their truncation error, of order h² for smooth p (an estimate; no
+run in this section measures it).
+
+Two facts about L follow. The central differences are skew-adjoint on the periodic grid, D = −Gᵀ,
+so L = −GᵀG is negative semidefinite. Its null space is the four constants on the parity classes,
+together with the checkerboard modes that G annihilates; each of them leaves Gp unchanged. The
+right-hand side is compatible: summed over a parity class, the central divergence telescopes to
+zero, so Du* lies in the range of L.
+
+### Gauss–Seidel, its rate, and the stopping rule
+
+The solver sweeps the grid, setting
+
+    pᵢⱼ ← (pᵢ₊₂ⱼ + pᵢ₋₂ⱼ + pᵢⱼ₊₂ + pᵢⱼ₋₂ − 4h² bᵢⱼ) / 4,   with b = Du*,
+
+ and stops when the largest magnitude of b − Lp is at or below 10⁻¹² s⁻¹. It refuses to
+return after 20 000 sweeps (A13a.2.1).
+
+The rate. A parity class is an (n/2)-place periodic five-point Laplacian. Its Jacobi iteration
+matrix has eigenvalues (cos θ_x + cos θ_y) / 2, and the largest of these that is not the constant
+is ρ_J = (1 + cos(4π/n)) / 2. For a matrix of this consistently ordered kind, Gauss–Seidel's
+asymptotic factor per sweep is ρ_J² (Varga, cited below; the relation is taken from the reference's
+general theory and not checked against its text). For n = 32, ρ_J = 0.96194 and ρ_GS = 0.92533.
+
+The stopping rule bounds the divergence directly, and the solution's error needs its own bound.
+The divergence left after the projection is exactly the residual, D(u* − Gp) = b − Lp, so stopping at the residual tolerance
+bounds the divergence by 10⁻¹² s⁻¹. The pressure error has its own bound. With r the residual,
+‖e‖₂ ≤ ‖r‖₂ / λ₁, where λ₁ = sin²(2π/n) / h² is the least nonzero eigenvalue of −L, and
+‖r‖₂ ≤ n · 10⁻¹². For n = 32, λ₁ = 0.987 and the pressure is within 3.2 × 10⁻¹¹ of a solution, modulo
+the null space, which the velocity does not feel. The error in the corrected velocity is not bounded
+here.
+
+### Measured
+
+| quantity | value |
+|---|---|
+| max \|∇·u\| of the Taylor–Green vortex at the start | 2.8 × 10⁻¹⁵ s⁻¹ |
+| after one upwind self-advection step, C = 1/2 | 0.190 s⁻¹ |
+| continuum estimate dt max \|tr A²\| | 0.196 s⁻¹ |
+| after the projection | 9.4 × 10⁻¹³ s⁻¹ |
+| Gauss–Seidel sweeps to the 10⁻¹² tolerance | 288 |
+| asymptotic estimate of sweeps from 0.190 s⁻¹ at ρ_GS | 335 |
+| pressure error bound, 2-norm | 3.2 × 10⁻¹¹ |
+| time for one projection, pure Python, this machine | 0.2 s |
+
+The sweep count is below the asymptotic estimate. That estimate is the slowest mode's rate applied
+to the start's largest residual, so it is a guide and not a bound proved here.
+
+### Literature
+
+- Chorin (1968), "Numerical solution of the Navier–Stokes equations", Mathematics of Computation 22
+  (104), 745–762, doi 10.1090/S0025-5718-1968-0242392-2: the projection method. Title, authors,
+  volume, issue and pages confirmed through Crossref; the paper's text not opened.
+- Varga (2000), Matrix Iterative Analysis, second edition, Springer, doi 10.1007/978-3-642-05156-2:
+  Gauss–Seidel and the rate ρ_J². The book's metadata is confirmed through Crossref; its chapter on
+  successive overrelaxation (doi 10.1007/978-3-642-05156-2_4) is listed but its text is not opened, so
+  the relation used above is unverified against the text.
+- Helmholtz (1858) and Hodge (1941), the decomposition: named from memory; unverified, as its text is not opened.
+- Strang and Hancock, MIT 18.085 and 18.303, as the spec names them, for the discretization; the
+  lecture is not yet identified, so the reference is unverified at the lecture level.
+
+### Not yet done
+
+The Taylor–Green decay e^{−2νt} under viscosity (optional, still to do). The lid-driven cavity at
+Re = 100 against Ghia, Ghia and Shin (1982), with its data in `docs/DATA.md`. The presets, the
+explainers and the sandbox's view of the velocity field. The velocity's dimension in the presets is
+still to be decided: the Taylor–Green vortex is dimensionless, a physical flow is in m/s.
