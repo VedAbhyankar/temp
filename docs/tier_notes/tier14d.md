@@ -120,7 +120,7 @@ P = n p_F c / 4 in the ultra-relativistic limit. The test of the closed forms is
 Chandrasekhar's limit is the n = 3 polytrope's mass, M = 4π ω₃ (K / πG)^(3/2) with the ultra-relativistic K. The constant
 ω₃ = −ξ₁² θ'(ξ₁) is integrated in `lane_emden.py` (RK4, step 1e-3, bisection at the surface): ξ₁ = 6.896849 and
 ω₃ = 2.018236, against Chandrasekhar's table 6.89685 and 2.01824 (1939). The limit is M_Ch = 1.43377 M_sun with μ_e = 2.
-Sirius B is below it. The brief's "about 1.44" is 1.434 to two figures, and is the same number.
+Sirius B is below it. The brief's "about 1.44" is 0.4 per cent above 1.434; the difference is the rounding of the brief's figure.
 
 The non-relativistic n = 3/2 polytrope gives R = 0.012523 R_sun for 1.018 M_sun, 1.546 times the measured radius. A
 polytrope's radius for a given mass is set by its equation of state, and the electrons of a star this heavy have
