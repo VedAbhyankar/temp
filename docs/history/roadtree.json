@@ -580,6 +580,28 @@
       "survey": "From the tenth century, astronomers working in the Abbasid and Persian courts examined Ptolemy's models for physical and mathematical faults. The chief text is Ibn al-Haytham's al-Shukūk ʿalā Baṭlamyūs, Doubts concerning Ptolemy, written about 1028, which tests the Almagest and the Planetary Hypotheses against the principles of natural philosophy. Abū ʿAlī al-Ḥasan Ibn al-Haytham argued that the equant, the point that fixes the rate of motion, makes the epicycle's centre move non-uniformly about the centre of the deferent, which contradicts the principle that a physical body moves uniformly in a circle. Jūzjānī made an independent critique of the equant, which is among the earliest known. Ibn al-Haytham's reply to his own doubts, the Ḥall shukūk, sought to resolve them within a geometry that keeps the equant. The key result, in the critics' terms, is that a model fit to the observations may still be physically impossible. In modern form the complaint is that a uniform motion about a point other than the centre is not a uniform rotation of the body about that centre. The programme set the agenda for the Marāgha astronomers, who replaced the equant with other geometric devices. Its community was the court and observatory astronomy of Baghdad, Rayy and Isfahan.\n\n## Sources\n\n- Ibn al-Haytham, al-Shukūk ʿalā Baṭlamyūs, catalogue entry in the Ptolemaeus Arabus database, Berlin-Brandenburg Academy: [https://ptolemaeus.badw.de/work/268](https://ptolemaeus.badw.de/work/268)\n- Ibn al-Haytham, Ḥall shukūk fī Kitāb al-Majisṭī, catalogue entry in the Ptolemaeus Arabus database, Berlin-Brandenburg Academy: [https://ptolemaeus.badw.de/work/301](https://ptolemaeus.badw.de/work/301)\n"
     },
     {
+      "id": "maya-astronomical-tables",
+      "title": "Maya astronomical tables in the codices",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "mesoamerica"
+      ],
+      "start": 1000,
+      "start_uncertainty": 200,
+      "end": 1521,
+      "end_uncertainty": 10,
+      "kind": "tradition",
+      "worldview": false,
+      "edges": [],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/maya-astronomical-tables.md",
+      "survey": "The Maya codices, the screen-fold books of the Postclassic period, contain almanacs and tables that compute the cycles of Venus, the eclipses and the Moon. The Dresden Codex holds a Venus table of five synodic periods of 584 days, which Victoria and Harvey Bricker, in their 2011 study of the codices, treat in detail, together with the eclipse table and the lunar tables that the codex gives. The key result, in the scribes' own terms, is a count of days in a Venus cycle that returns the planet to the same place in the calendar, so that the scribe could predict its appearances. In modern form the 584-day synodic period of Venus is a ratio of the solar and Venus years, and the table is a calendar of its heliacal risings. The tables are dated by the codices' own style to the Postclassic, and the arguments about their date are arguments about the calendar's correlation with the Christian calendar. The scribes were trained priests of the Yucatec and central Mexican centres, and the tradition declined after the Spanish conquest.\n\n## Sources\n\n- Victoria and Harvey Bricker, \"The Venus Table in the Dresden Codex\", in Astronomy in the Maya Codices (American Philosophical Society, 2011), DOI-registered chapter: [https://doi.org/10.70249/9798893980257-041](https://doi.org/10.70249/9798893980257-041)\n- Victoria and Harvey Bricker, Astronomy in the Maya Codices, Memoirs of the American Philosophical Society (2011), publisher's page: [https://amphilsoc.org/publications/astronomy-maya-codices](https://amphilsoc.org/publications/astronomy-maya-codices)\n"
+    },
+    {
       "id": "maragha-school",
       "title": "The Marāgha school of astronomy",
       "lanes": [
@@ -645,6 +667,55 @@
       "status": "skeleton",
       "file": "1-heavens/kerala-school-astronomy.md",
       "survey": "From about 1380 a school of astronomers in Kerala, in the south-west of India, worked within the Āryabhaṭa tradition. Its founder is taken to be Mādhava of Saṅgamagrāma, who is credited with infinite series for the sine, cosine and arctangent, and with a series for π. Nīlakaṇṭha Somayāji's Tantrasaṅgraha of about 1500 is a textbook of planetary computation with its own planetary model, and Jyeṣṭhadeva's Yuktibhāṣā, about 1530, gives the proofs in Malayalam and Sanskrit. The key result is the series expansions, which were established in the Kerala texts and are stated there with the arguments that justify them. In modern form the sine and cosine series are the Taylor series of trigonometric functions, and the arctangent series is the one now written as the alternating sum in odd powers. The reach of the school into Europe is not established. Plofker's survey of Indian mathematics (2009) and the critical edition of the Yuktibhāṣā (2008) are the standard secondary and primary accounts. Its community was made up of temple-based astronomers and teachers in Kerala.\n\n## Sources\n\n- Ganita-Yukti-Bhasa (Rationales in Mathematical Astronomy) of Jyesthadeva, volume I, Springer, 2008: [https://doi.org/10.1007/978-93-86279-36-1](https://doi.org/10.1007/978-93-86279-36-1)\n- Nilakantha Somasutvan, Tantrasamgraha, edited by K. Sambasiva Sastri (Trivandrum Sanskrit Series, 1958), in the Digital Library of India: [https://archive.org/details/in.ernet.dli.2015.485530](https://archive.org/details/in.ernet.dli.2015.485530)\n"
+    },
+    {
+      "id": "korean-calendrical-astronomy",
+      "title": "Korean calendrical astronomy and the Chiljeongsan",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "korea"
+      ],
+      "start": 1444,
+      "start_uncertainty": 2,
+      "end": 1780,
+      "end_uncertainty": 20,
+      "kind": "tradition",
+      "worldview": false,
+      "edges": [],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/korean-calendrical-astronomy.md",
+      "survey": "In the reign of King Sejong, about 1418 to 1450, the astronomers of the Joseon court compiled the Chiljeongsan, a body of calendar tables and computation for the Sun, Moon and five planets, which were published in 1444 as two volumes, the Naepyeon for the Chinese-style methods and the Oepyeon for methods drawn from Islamic sources. The Oepyeon's solar and lunar computation was used to predict eclipses, and a study of its eclipse predictions, published in 2024, tests their accuracy against modern computation. The key result, in the Joseon astronomers' terms, is a calendar for the peninsula computed to the local meridian, independent of the Chinese calendar. In modern form the Chiljeongsan's tables are computations of the mean motions and their corrections, and the eclipse predictions can be checked against the modern ephemeris. The argued connection with Islamic calendrical astronomy, in the Oepyeon's methods, is a question of transmission that the sources do not settle. The Joseon observatories, of which the Cheomseongdae is the older example, were run by the Bureau of Astronomy in Seoul, and the community was its officials and instrument makers.\n\n## Sources\n\n- \"Accuracy of Solar Eclipse Predictions in the Chiljeongsan Oepyeon\", Korean Journal of History of Science 46 (2024), DOI 10.36092/kjhs.2024.46.3.479: [https://doi.org/10.36092/kjhs.2024.46.3.479](https://doi.org/10.36092/kjhs.2024.46.3.479)\n- \"Korean Astronomical Calendar, Chiljeongsan\", Handbook of Archaeoastronomy and Ethnoastronomy (Springer, 2014): [https://doi.org/10.1007/978-1-4614-6141-8_232](https://doi.org/10.1007/978-1-4614-6141-8_232)\n"
+    },
+    {
+      "id": "nilakantha-planetary-model",
+      "title": "Nīlakaṇṭha's planetary model",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "india"
+      ],
+      "start": 1500,
+      "start_uncertainty": 2,
+      "end": 1650,
+      "end_uncertainty": 25,
+      "kind": "theory",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "kerala-school-astronomy"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/nilakantha-planetary-model.md",
+      "survey": "Nīlakaṇṭha Somasutvan, of the Kerala school, completed the Tantrasaṅgraha about 1500 CE, a treatise of planetary computation that gives a planetary model in which Mercury and Venus revolve about the Sun, and the Sun revolves about the Earth, while Mars, Jupiter and Saturn revolve about the Sun. The Tantrasaṅgraha's commentaries and the Yuktibhāṣā of Jyeṣṭhadeva, about 1530, state the mathematics and give the reasons for the sine and arctangent series that the model's corrections use. The key result, in Nīlakaṇṭha's terms, is that the apparent motions of the inner planets are better described with the Sun as the centre of their revolution, a partly heliocentric arrangement that keeps the Earth at rest in the sphere of the stars. In modern form the inner planets' orbits about the Sun are the Copernican arrangement, and the Earth's motion, which Nīlakaṇṭha did not adopt, is the relative motion that the arrangement reproduces. The model's equations are corrections to mean motions by sine and arctangent expansions. Its community was the temple-based astronomers of Kerala, and its reach beyond the Malabar coast is not established by the sources.\n\n## Sources\n\n- Nilakantha Somasutvan, Tantrasamgraha, edited by K. Sambasiva Sastri (Trivandrum Sanskrit Series, 1958), in the Digital Library of India: [https://archive.org/details/in.ernet.dli.2015.485530](https://archive.org/details/in.ernet.dli.2015.485530)\n- Ganita-Yukti-Bhasa (Rationales in Mathematical Astronomy) of Jyesthadeva, volume I, Springer, 2008, whose commentary treats the Tantrasaṅgraha's corrections: [https://doi.org/10.1007/978-93-86279-36-1](https://doi.org/10.1007/978-93-86279-36-1)\n"
     },
     {
       "id": "copernican-heliocentrism",
