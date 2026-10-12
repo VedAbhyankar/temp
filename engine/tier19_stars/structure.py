@@ -9,6 +9,10 @@ in Tier 14d (lane_emden.py): xi_1 is the surface, omega_n = -xi_1^2 theta'(xi_1)
 - the equilibrium gives alpha^2 = (n + 1) K rho_c^(1/n - 1) / (4 pi G), hence P_c = 4 pi G alpha^2 rho_c^2 / (n + 1);
 - the ideal gas, P = rho k T / (mu m_u) (Tier 12's Boltzmann k, the atomic mass unit), gives T_c = mu m_u P_c / (k rho_c).
 
+The mean molecular weight of a fully ionised gas of mass fractions X, Y, Z is 1/mu = 2X + 3Y/4 + Z/2 (each metal
+nucleus with its electrons counted as one particle per two nucleons; the masses of H and He taken as 1 and 4 m_u).
+A polytrope has one mu throughout: it is a chemically uniform star.
+
 The index n = 0 is the uniform ball, theta = 1 - xi^2/6: xi_1 = sqrt 6 and omega_0 = 2 sqrt 6, so its density ratio is 1
 and its central pressure is 3 G M^2 / (8 pi R^4) (the closed form, a test checks it).
 
@@ -38,6 +42,14 @@ RADIATION_LIMIT = 1e-2  # A19.1: the radiation pressure at the centre, as a shar
 
 UNIFORM_XI_1 = math.sqrt(6.0)  # n = 0: theta = 1 - xi^2 / 6 vanishes at sqrt 6
 UNIFORM_OMEGA = 2.0 * math.sqrt(6.0)  # n = 0: -xi_1^2 theta'(xi_1) = 6 sqrt(6) / 3
+
+
+def mean_molecular_weight(hydrogen, helium, metals):
+    """mu of a fully ionised gas of mass fractions X, Y, Z: 1/mu = 2X + 3Y/4 + Z/2."""
+    if min(hydrogen, helium, metals) < 0.0 or abs(hydrogen + helium + metals - 1.0) > 1e-9:
+        raise ValueError(f"mass fractions are non-negative and sum to 1, not {hydrogen}, {helium}, {metals}")
+    return 1.0 / (2.0 * hydrogen + 0.75 * helium + 0.5 * metals)
+
 
 class Ball:
     """A ball's structure: its index, mean molecular weight, the Lane-Emden constants, and its central state."""

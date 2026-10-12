@@ -9,7 +9,7 @@ import pytest
 from engine.tier19_stars.structure import RADIATION_LIMIT, ball, uniform_ball
 from engine.tier19_stars.units import SOLAR_MASS, SOLAR_RADIUS
 
-MU = 0.6
+MU = 0.6135  # the zero-age Sun's mean molecular weight (tests/test_tier19_stars.py)
 
 
 def test_an_index_above_3_is_refused_by_a19_1():

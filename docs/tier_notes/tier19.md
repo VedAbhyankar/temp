@@ -9,21 +9,22 @@ answers the first two with a ball of ideal gas of the Sun's mass and radius, and
 
 Lane (1870) asked the first question of a gas ball held up by its own heat. Emden (1907) wrote the equation for the
 general index, and Eddington (1926) took the index 3 as the standard model of a star's interior.
-The central temperature that results, 1.18 × 10⁷ K, is 25 per cent below the standard solar model of Bahcall et al.
-(2001), 1.5696 × 10⁷ K. This tier shows the model, derives each of its steps, and says what it leaves out.
+The central temperature that results, 1.203 × 10⁷ K for the zero-age composition, is 23 per cent below the standard
+solar model of Bahcall et al. (2001), 1.5696 × 10⁷ K. This tier shows the model, derives each of its steps, and says what it leaves out.
 
 ## Hydrostatic equilibrium
 
 Take a thin spherical shell of radius r and thickness dr in a star of total mass M and density ρ(r). The shell has
 weight ρ dV g, with g = G m(r)/r² and m(r) the mass inside r. The pressure difference across the shell balances it:
 
-    dP/dr = −ρ G m(r) / r²,        dm/dr = 4π r² ρ.                              (1)
+    dP/dr = −ρ G m(r) / r²,                                                       (1)
+    dm/dr = 4π r² ρ.                                                              (2)
 
 These are the two equations of structure. Gravity is Tier 5's G (A5.2); the star's gravity at each radius is the
-gravity of the mass inside it, which is Tier 5's shell theorem, so no uniform g is assumed. Near the surface of the
-Earth the same law gives g = GM_earth/R_earth², and the Sun's surface value is 274 m/s², as the planet's own pull.
+gravity of the mass inside it, which is Tier 5's shell theorem, so no uniform g is assumed. At the Sun's surface the
+same law gives g = GM_sun/R_sun² = 274 m/s².
 
-Eliminating m by differentiating (1) and using (2):
+Eliminating m, by multiplying (1) by r²/ρ, differentiating in r and using (2):
 
     (1/r²) d/dr ( (r²/ρ) dP/dr ) = −4π G ρ.                                      (3)
 
@@ -36,8 +37,8 @@ dP/dr = −(4π/3) G ρ̄² r. Integrating from the surface, where P = 0, to the
 
     P_c = (2π/3) G ρ̄² R² = 3 G M² / (8 π R⁴).
 
-For the Sun, with M = 1.989 × 10³⁰ kg and R = 6.957 × 10⁸ m, this is 1.34 × 10¹⁴ Pa. The closed form is a test of the
-tier (`test_the_uniform_ball_is_the_closed_form_and_its_density_ratio_is_one`). The uniform ball is the simplest
+For the Sun, with M = GM_sun/G = 1.988 × 10³⁰ kg and R = 6.957 × 10⁸ m, this is 1.34 × 10¹⁴ Pa. The closed form is a
+test of the tier (`test_the_uniform_sun_central_pressure_is_three_g_m_squared_over_eight_pi_r_to_the_fourth`). The uniform ball is the simplest
 hydrostatic model, but its density is not a polytrope's: it is the incompressible limit, n → 0 (below).
 
 ## The polytrope and the Lane–Emden equation
@@ -65,15 +66,17 @@ for n = 0.
 
 ### The index 3 (Eddington 1926)
 
-For n = 3, ξ₁ = 6.8968 and ω₃ = 2.0182, so ρ_c/ρ̄ = 54.18. The central density of the Sun in this model is
+For n = 3, ξ₁ = 6.896849 and ω₃ = 2.018236, so ρ_c/ρ̄ = 54.18. The central density of the Sun in this model is
 7.64 × 10⁴ kg/m³, and the central pressure is 1.24 × 10¹⁶ Pa. Eddington (1926, The Internal Constitution of the Stars,
-ch. VI and XVI) used the index 3 because the gas with radiation pressure in the Sun's core has the adiabatic exponent
-γ = 4/3 of pure radiation, which is the index n = 1/(γ − 1) = 3. The index-3 polytrope is a star whose pressure is set by
-its density alone, P = K ρ^(4/3). The Sun's core is not a polytrope in detail; the model is kept as the standard first
+ch. VI) reached the index 3 from radiative equilibrium: if the share β of the pressure carried by the gas is the same
+at every radius (which holds when the opacity times L(r)/m(r) is constant), then P_gas = βP and P_rad = (1 − β)P =
+a T⁴/3 together give P = K ρ^(4/3) with K fixed by β and μ. The index 3 is therefore not an adiabat: the star's
+temperature gradient is radiative, and P ∝ ρ^(4/3) is the stratification that a constant β imposes. The index-3
+polytrope is a star whose pressure is set by its density alone, P = K ρ^(4/3). The Sun's core is not a polytrope in detail; the model is kept as the standard first
 model because its mass, radius and central pressure follow in closed form from the Lane–Emden solution.
 
 The index 1.5 (γ = 5/3, a monatomic ideal gas) has ξ₁ = 3.6538 and ω = 2.7141; its density ratio is 5.99 and its central
-temperature 7.41 × 10⁶ K. The index 3 model's central pressure is 92.6 times the uniform ball's, its density ratio 54.18
+temperature 7.58 × 10⁶ K. The index 3 model's central pressure is 92.6 times the uniform ball's, its density ratio 54.18
 times the mean: the star is far more concentrated than a uniform ball.
 
 ## The ideal gas and the mean molecular weight
@@ -90,17 +93,29 @@ particle per two nucleons). Summing the particles,
 
     1/μ = 2X + 3Y/4 + Z/2.                                                         (5)
 
-The calculator takes μ = 0.6, the value for a gas of solar composition as the brief gives it. Equation (5) gives μ = 0.617
-at X = 0.70, Y = 0.28, Z = 0.02, and μ = 0.599 at X = 0.74, Y = 0.24, Z = 0.02. The brief's Eddington opacity uses X = 0.70
-(below): the two composition choices are not the same, and the calculator carries both as given. This is an open point for the owner to settle; the code takes no position.
+One composition serves the whole tier, μ here and the opacity κ below: the standard solar model's (Bahcall et al.
+2001, Table 5, row "Standard"). Its zero-age model has Y = 0.2735 and Z = 0.0188, so X = 0.7077, and (5) gives
+μ = 0.6135. Its present centre has Y_c = 0.6405 and Z_c = 0.0198, so X_c = 0.3397: burning has turned half the
+central hydrogen into helium, and there μ_c = 0.8549. The envelope keeps nearly the zero-age mixture, so the Sun's μ
+rises from 0.61 outside the core to 0.85 at the centre. A polytrope has one μ throughout: it is a chemically uniform
+star, the zero-age Sun, and the calculator takes μ = 0.6135 for it. The present centre's μ_c is shown beside it as the
+other end of the range a single μ can take.
 
-With μ = 0.6 and the Sun's uniform-ball pressure, T_c = 6.88 × 10⁶ K. With the index 1.5 it is 7.41 × 10⁶ K, and with
-the index 3, 1.176 × 10⁷ K, with the uncertainty from G's range of ±793 K. The density ratio carries the Richardson error of ω_n from Tier 14d. Bahcall et al. (2001) give the standard model's central temperature as
-1.5696 × 10⁷ K; the index 3 result is 0.749 of it. The central density of the standard model is about 1.5 × 10⁵ kg/m³
-(to be confirmed against the paper's table; this sprint did not read the table), against 7.64 × 10⁴ kg/m³ here.
+With μ = 0.6135 and the Sun's uniform-ball pressure, T_c = 7.04 × 10⁶ K. With the index 1.5 it is 7.58 × 10⁶ K, and
+with the index 3, 1.203 × 10⁷ K, with the range from G of ±811 K. That range is small beside the choice of μ, to which
+T_c is proportional: at μ_c = 0.8549 the index 3 gives 1.676 × 10⁷ K. The density ratio carries the Richardson error
+of ω_n from Tier 14d.
 
-The radiation pressure at the centre is a T⁴/3, and the check A19.1 states it as a share of the gas pressure: 4.2 × 10⁻³
-for the uniform ball, 8.8 × 10⁻⁴ for the index 1.5, and 3.9 × 10⁻⁴ for the index 3. The gas is ideal to a few parts in
+The standard model's centre (Table 5) is T_c = 15.696 × 10⁶ K, ρ_c = 152.7 g cm⁻³ = 1.527 × 10⁵ kg/m³ and
+P_c = 2.342 × 10¹⁷ erg cm⁻³ = 2.342 × 10¹⁶ Pa, printed to five, four and four digits with no uncertainty: model values,
+set beside the polytrope as statements. The caption prints T_c in 10⁷ K and ρ_c in 10² g cm⁻³; the ideal gas at the
+centre's own μ_c gives P = ρ_c k T_c/(μ_c m_u) = 2.331 × 10¹⁶ Pa with 10⁶ K and g cm⁻³, 0.5 per cent from the printed
+P_c, and a pressure a thousand times off with the caption's units, so the caption's powers of ten are misprints.
+The index 3 at the zero-age μ gives 0.766 of the standard T_c, 0.50 of its ρ_c (7.64 × 10⁴ kg/m³) and 0.53 of its P_c
+(1.24 × 10¹⁶ Pa); at today's central μ_c its T_c is 1.068 of the standard value. The Sun lies between the two ends.
+
+The radiation pressure at the centre is a T⁴/3, and the check A19.1 states it as a share of the gas pressure: 4.6 × 10⁻³
+for the uniform ball, 9.6 × 10⁻⁴ for the index 1.5, and 4.2 × 10⁻⁴ for the index 3. The gas is ideal to a few parts in
 a thousand, so the model holds without radiation pressure entering the equation of state.
 
 ## The virial estimate as a cross-check
@@ -111,10 +126,10 @@ polytrope and K the kinetic energy, gives the volume integral of the pressure:
     3 ∫ P dV = −Ω = 3 G M² / ((5 − n) R),   so   ⟨P⟩ = 3 G M² / (4 π (5 − n) R⁴).
 
 For the index 0 this is 0.4 P_c, the uniform ball's ratio of 2/5. For the index 3 it is 3GM²/(8πR⁴), the uniform ball's
-central pressure: 1.34 × 10¹⁴ Pa. The mean temperature is then T̄ = μ m_u ⟨P⟩/(k ρ̄) = 6.88 × 10⁶ K. The model's central
-temperature is 1.71 times the mean, and the ratio is P_c ρ̄/(⟨P⟩ ρ_c) = 92.6/54.18 = 1.71, the same number from the
-two sides. The cross-check is the order of magnitude and the trend in n: the virial mean is 6.9 × 10⁶ K for the Sun,
-and the index-3 centre is 1.7 times hotter.
+central pressure: 1.34 × 10¹⁴ Pa. Since ∫P dV = (k/(μ m_u)) ∫ρT dV, the mass-weighted mean
+temperature is T̄ = μ m_u ⟨P⟩/(k ρ̄) = 7.04 × 10⁶ K, which needs no Lane–Emden solution. The index-3 centre is
+P_c ρ̄/(⟨P⟩ ρ_c) = 92.6/54.18 = 1.71 times hotter than this mean. The virial theorem fixes the size, 7 × 10⁶ K for the
+Sun at μ = 0.6135, and the structure sets how much hotter the centre is.
 
 ## Eddington's luminosity
 
@@ -135,19 +150,23 @@ count is (X + Y/2 + Z/2)/m_u, which is (1 + X)/(2 m_u) when the metals are count
 electron per two nucleons. The mass per
 electron is then 2 m_u/(1 + X), and the scattering coefficient is
 
-    κ = σ_T (1 + X) / (2 m_u) = 0.0398 m²/kg × (1 + X)/2 = 0.0199 (1 + X) m²/kg.
+    κ = σ_T / (μ_e m_u) = σ_T (1 + X) / (2 m_u) = 0.04006 m²/kg × (1 + X)/2 = 0.020031 (1 + X) m²/kg,
 
-The standard rounding is 0.2 cm²/g, that is 0.02 m²/kg, giving κ = 0.02 (1 + X) m²/kg (A19.2). The rounding is a
-0.5 per cent systematic that the code does not carry; the value is recorded here, in full. Atoms bound to
-their electrons absorb and emit by bound-free and free-free processes, which the opacity of a hot core neglects; at
-10⁷ K the gas is fully ionised, so this is an assumption to check, and A19.2 names it.
+with μ_e = 2/(1 + X) the mass per electron in units of m_u. The standard rounding is 0.2 cm²/g, that is 0.02 m²/kg,
+giving κ = 0.02 (1 + X) m²/kg (A19.2). The rounding is 0.16 per cent; counting hydrogen at its atomic mass 1.00794 u
+and metals at their own Z/A moves κ by up to 0.8 per cent more, so the form is within 0.7 per cent of the full count
+for any X with Z ≤ 0.05, and the code carries a bound of 1 per cent in L_Edd's range. Free-free and bound-free
+absorption (by electrons passing ions, and by the inner electrons of the metals) add to κ: in the Sun's core they
+exceed electron scattering. Electron scattering alone is the smallest opacity a fully ionised gas has, so (6) with it
+is the largest luminosity, an upper bound; A19.2 names the choice.
 
 ### The numbers
 
-With κ = 0.034 m²/kg at X = 0.70:
+With κ = 0.0342 m²/kg at the zero-age X = 0.7077, the composition of μ above:
 
-- Sun: L_Edd = 4π G M c/κ = 1.470 × 10³¹ W = 3.84 × 10⁴ L_sun. The Sun's luminosity is 2.60 × 10⁻⁵ of this limit.
-- 100 solar masses: L_Edd = 3.84 × 10⁶ L_sun = 1.47 × 10³³ W. A star of this mass has a luminosity of order 10⁶ L_sun,
+- Sun: L_Edd = 4π G M c/κ = 1.464 × 10³¹ W = 3.82 × 10⁴ L_sun, to 1 per cent. The Sun's luminosity is 2.61 × 10⁻⁵ of
+  this limit.
+- 100 solar masses: L_Edd = 3.82 × 10⁶ L_sun = 1.46 × 10³³ W. A star of this mass has a luminosity of order 10⁶ L_sun,
   an illustrative figure and not a source-checked one, which is 0.26 of the limit.
 
 The uncertainty of L_Edd is G's relative range, carried in the `Quantity`, and the rounding of κ above.
@@ -159,11 +178,12 @@ more. Two physical processes are missing, and the calculator's numbers carry the
 
 - Energy transport. Equilibrium does not fix how the luminosity leaves the star: the energy equation dL/dr = 4π r² ρ ε
   (nuclear generation ε), and the temperature gradient, which is radiative (dT/dr set by κ and L) or convective (set by
-  the adiabat). A polytrope fixes P(ρ) and so fixes the temperature gradient implicitly, with no link to L. The index 3 has
-  the adiabat P ∝ ρ^(4/3) throughout.
+  the adiabat). A polytrope fixes P(ρ) and so fixes the temperature gradient implicitly, with no link to L. The index 3
+  has P ∝ ρ^(4/3) throughout, Eddington's constant-β stratification, which is not the adiabat of the gas (γ = 5/3).
 - Composition gradients. μ in (5) is constant here. In the Sun the hydrogen fraction falls towards the centre as helium
-  is made, so μ rises there, and the central temperature falls for a given pressure. The standard model includes this
-  effect; its size here is not computed.
+  is made, so μ rises there from 0.61 to 0.85, and the temperature for a given pressure and density rises with it. The
+  standard model includes this; the two ends computed above, 1.203 × 10⁷ K and 1.676 × 10⁷ K, bracket its
+  1.5696 × 10⁷ K.
 
 The polytrope is therefore a model of the equilibrium of a self-gravitating gas, and a check of the sizes of the
 quantities; the Sun's interior is not a polytrope in detail.
@@ -187,17 +207,17 @@ the engine.
 ## Sources
 
 - Lane, J. H. (1870), "On the theoretical temperature of the Sun ...", American Journal of Science, second series 50, 57.
-  Not in Crossref; cited from the work; open text was not read in this sprint.
+  Not in Crossref; cited from the work; open text was not read.
 - Emden, R. (1907), Gaskugeln: Anwendungen der mechanischen Wärmetheorie auf kosmologische und meteorologische
-  Probleme, Teubner, Leipzig. Not in Crossref; open text was not read in this sprint.
+  Probleme, Teubner, Leipzig. Not in Crossref; open text was not read.
 - Chandrasekhar, S. (1939), An Introduction to the Study of Stellar Structure, University of Chicago Press. Crossref
-  returns a reissue record for this title, which is unconfirmed as the 1939 book; the book was not read in this sprint.
+  returns a reissue record for this title, which is unconfirmed as the 1939 book; the book was not read.
 - Eddington, A. S. (1926), The Internal Constitution of the Stars, Cambridge University Press. Confirmed in Crossref:
   doi:10.1017/cbo9780511600005 (Cambridge Library Collection reissue, 1988).
 - Bahcall, J. N., Pinsonneault, M. H. and Basu, S. (2001), "Solar Models: Current Epoch and Time Dependences,
   Neutrinos, and Helioseismological Properties", The Astrophysical Journal 555, 990. Confirmed in Crossref:
-  doi:10.1086/321493. The central temperature 1.5696 × 10⁷ K is from the brief; to be confirmed in the paper's table.
-  The standard model's central density is to be confirmed the same way.
+  doi:10.1086/321493; [arXiv:astro-ph/0010346](https://arxiv.org/abs/astro-ph/0010346), Table 5, row "Standard",
+  read for T_c, ρ_c, P_c, Y_init, Z_init, Y_c and Z_c (`simulation/datasets/sun.py`).
 - Prsa, A. et al. (2016), "Nominal values for selected solar and planetary quantities", The Astronomical Journal 152, 41,
   for the IAU 2015 solar constants (`engine/tier19_stars/units.py`).
 - The Sun's luminosity, 3.828 × 10²⁶ W, and the 100 solar-mass luminosity of 10⁶ L_sun are as stated in

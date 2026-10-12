@@ -26,10 +26,11 @@ ASSUMPTIONS = (
     Assumption(
         "A19.2",
         "Electron scattering is the only opacity: kappa = 0.2 (1 + X) cm^2/g, fully ionised",
-        "The gas is fully ionised, so its only opacity is Thomson scattering by free electrons, kappa = 0.02 (1 + X) "
-        "m^2/kg (0.2 (1 + X) cm^2/g), with X the hydrogen mass fraction. Bound-free and free-free absorption are left "
-        "out, which is why the Eddington luminosity is a bound and not a stellar value. The check refuses a hydrogen "
-        "fraction outside [0, 1], on its line.",
+        "The gas is fully ionised, so its opacity is taken as Thomson scattering by free electrons alone, "
+        "kappa = 0.02 (1 + X) m^2/kg (0.2 (1 + X) cm^2/g), with X the hydrogen mass fraction. This is the smallest "
+        "opacity a fully ionised gas has: free-free and bound-free absorption (which exceed it in the Sun's core) add "
+        "to kappa and lower the limit, so L_Edd with electron scattering alone is an upper bound on a stellar "
+        "luminosity. The check refuses a hydrogen fraction outside [0, 1], on its line.",
         [f"{_PKG}.eddington.electron_scattering_opacity", f"{_PKG}.eddington.eddington_luminosity"],
         [
             f"{_E}the_opacity_of_pure_helium_is_0_2_cm2_per_g_or_0_02_m2_per_kg",

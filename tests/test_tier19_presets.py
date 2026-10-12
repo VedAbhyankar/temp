@@ -48,13 +48,15 @@ def test_the_uniform_ball_is_the_closed_form_and_its_density_ratio_is_one():
 def test_the_polytrope_numbers_in_the_explainer_are_the_engine_s():
     text = presets.find_preset("SUN_AS_A_POLYTROPE").explainer
     uniform, n15, n3 = sun_structure(0), sun_structure(1.5), sun_structure(3)
-    assert f"{uniform.central_temperature.value / 1e6:.2f} × 10⁶ K" in text  # 6.88
-    assert f"{n15.central_temperature.value / 1e6:.2f} × 10⁶ K" in text  # 7.41
-    assert f"{n3.central_temperature.value / 1e7:.2f} × 10⁷ K" in text  # 1.18
+    assert f"{uniform.central_temperature.value / 1e6:.2f} × 10⁶ K" in text  # 7.04
+    assert f"{n15.central_temperature.value / 1e6:.2f} × 10⁶ K" in text  # 7.58
+    assert f"{n3.central_temperature.value / 1e7:.3f} × 10⁷ K" in text  # 1.203
+    centre = sun_structure(3, tier19.SUN_CENTRAL_MEAN_MOLECULAR_WEIGHT)
+    assert f"{centre.central_temperature.value / 1e7:.3f} × 10⁷ K" in text  # 1.676, at today's central mu
     assert f"{n3.density_ratio.value:.2f}" in text  # 54.18
     assert f"{n15.density_ratio.value:.2f}" in text  # 5.99
     assert f"{n3.central_density.value / 1e4:.2f} × 10⁴ kg/m³" in text  # 7.64
-    assert f"{n3.central_temperature.value / 1.5696e7:.3f}" in text  # 0.749 of the standard model's central temperature
+    assert f"{n3.central_temperature.value / 1.5696e7:.3f}" in text  # 0.766 of the standard model's central temperature
     assert f"{n3.radiation_fraction * 1e4:.1f} × 10⁻⁴" in text  # 3.9, below A19.1's limit
 
 
@@ -62,10 +64,10 @@ def test_the_eddington_numbers_in_the_explainer_are_the_engine_s():
     text = presets.find_preset("EDDINGTON_LIMIT").explainer
     sun = sun_eddington_luminosity()
     massive = massive_eddington_luminosity()
-    assert f"{sun.value / SOLAR_LUMINOSITY / 1e4:.2f} × 10⁴" in text  # 3.84
-    assert f"{SOLAR_LUMINOSITY / sun.value * 1e5:.2f} × 10⁻⁵" in text  # 2.60
-    assert f"{round(sun.value / SOLAR_LUMINOSITY, -2):,.0f}".replace(",", " ") in text  # 38 400
-    assert f"{massive.value / SOLAR_LUMINOSITY / 1e6:.2f} × 10⁶" in text  # 3.84 for 100 solar masses
+    assert f"{sun.value / SOLAR_LUMINOSITY / 1e4:.2f} × 10⁴" in text  # 3.82
+    assert f"{SOLAR_LUMINOSITY / sun.value * 1e5:.2f} × 10⁻⁵" in text  # 2.61
+    assert f"{round(sun.value / SOLAR_LUMINOSITY, -2):,.0f}".replace(",", " ") in text  # 38 200
+    assert f"{massive.value / SOLAR_LUMINOSITY / 1e6:.2f} × 10⁶" in text  # 3.82 for 100 solar masses
     assert f"{1e6 * SOLAR_LUMINOSITY / massive.value:.2f}" in text  # 0.26 of the limit
-    assert f"{0.02 * 1.7:.3f} m²/kg" in text  # kappa at X = 0.70
+    assert f"{0.02 * (1 + tier19.SUN_HYDROGEN_FRACTION):.4f} m²/kg" in text  # kappa at X_init = 0.7077
     assert "illustrative" in text  # the 100 solar-mass luminosity is not sourced
