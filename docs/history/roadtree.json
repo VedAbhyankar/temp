@@ -3467,6 +3467,82 @@
       "survey": "Einstein's paper of 1905, \"Über einen die Erzeugung und Verwandlung des Lichtes betreffenden heuristischen Gesichtspunkt\", printed in volume 17 of the Annalen der Physik, proposes that light of frequency ν is absorbed and emitted in quanta of energy hν, with Planck's constant h. From this it derives the photoelectric law, in which the greatest kinetic energy of an electron ejected from a metal grows with the frequency of the light and does not depend on its intensity. The paper was opened only as a bibliographic record, so its wording, its derivation and the terms of the law are (unverified). The title itself calls the quanta a heuristic point of view, a phrase that marks the idea as a working assumption and not a finished account of light.\n\nMillikan's paper of 1916, \"A Direct Photoelectric Determination of Planck's h\", printed in Physical Review, takes its title from the constant that Einstein's law uses, and it sets out to measure that constant from the photoelectric effect itself. The record names the paper and its volume, but the text is (unverified) here: the apparatus, the metals, the stopping potentials and the value Millikan found for h are not read, and no number from the paper is given in this survey. A companion note of the same year, \"Einstein's Photoelectric Equation and Contact Electromotive Force\", is listed in the sources; its argument is (unverified).\n\nCompton's paper of 1923, \"A Quantum Theory of the Scattering of X-rays by Light Elements\", printed in Physical Review, treats the scattering of X-rays by the electrons of light atoms as a collision in which a light quantum gives part of its energy to an electron. The scattered radiation then has a longer wavelength than the incident radiation, and the shift depends on the angle of scattering. The formula, the constants and the measured shifts are (unverified) here, since the text was not opened. A corpuscular reply to the same problem by Jauncey, printed in Physical Review in the same year, is listed in the sources and its content is (unverified).\n\nThe papers set the quantum of light beside the wave theory of Young and Fresnel (see the parallel edge), and the two accounts of light were used side by side in these years. That the wave account explained interference, polarisation and diffraction, and that the quantum account was not used for those phenomena in these papers, is (unverified) here, since the wave-theory texts of the period were not reread for this survey.\n\n## Sources\n\n- Albert Einstein, \"Über einen die Erzeugung und Verwandlung des Lichtes betreffenden heuristischen Gesichtspunkt\", Annalen der Physik 17 (1905), DOI record: [https://doi.org/10.1002/andp.19053220607](https://doi.org/10.1002/andp.19053220607)\n- Millikan, \"A Direct Photoelectric Determination of Planck's h\", Physical Review 7 (1916), DOI record: [https://doi.org/10.1103/physrev.7.355](https://doi.org/10.1103/physrev.7.355)\n- Millikan, \"Einstein's Photoelectric Equation and Contact Electromotive Force\", Physical Review 7 (1916), DOI record: [https://doi.org/10.1103/physrev.7.18](https://doi.org/10.1103/physrev.7.18)\n- Compton, \"A Quantum Theory of the Scattering of X-rays by Light Elements\", Physical Review 21 (1923), DOI record: [https://doi.org/10.1103/physrev.21.483](https://doi.org/10.1103/physrev.21.483)\n- Jauncey, \"A Corpuscular Quantum Theory of the Scattering of X-rays by Light Elements\", Physical Review 22 (1923), DOI record: [https://doi.org/10.1103/physrev.22.233](https://doi.org/10.1103/physrev.22.233)\n"
     },
     {
+      "id": "special-relativity",
+      "title": "Special relativity, Einstein's two assumptions (1905) with Poincaré's dynamics of the electron (1905)",
+      "lanes": [
+        8,
+        6
+      ],
+      "regions": [
+        "europe"
+      ],
+      "start": 1905,
+      "start_uncertainty": 0,
+      "end": 2026,
+      "end_uncertainty": 0,
+      "kind": "theory",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "lorentz-electron-theory"
+        },
+        {
+          "type": "builds-on",
+          "to": "maxwell-electrodynamics"
+        },
+        {
+          "type": "builds-on",
+          "to": "michelson-morley-and-lorentz-fitzgerald"
+        },
+        {
+          "type": "refutes",
+          "to": "luminiferous-aether"
+        },
+        {
+          "type": "contains-as-limit",
+          "to": "newtonian-mechanics"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "survey",
+      "file": "8-spacetime/special-relativity.md",
+      "survey": "Einstein's paper \"On the electrodynamics of moving bodies\" begins from an asymmetry that he says follows from Maxwell's electrodynamics as then conceived: a magnet and a conductor in relative motion produce the observed current whichever of them is taken to move, although the two descriptions differ in the usual theory. He then cites the unsuccessful attempts to detect the Earth's motion relative to the light-medium, and proposes two assumptions. The first is the principle of relativity: for all coordinate systems in which the mechanical equations hold, the electrodynamic and optical equations hold also, so that no absolute rest is a property of the observed facts. The second is that light is propagated in empty space with a velocity c that is independent of the motion of the emitting body. Einstein calls the second assumption irreconcilable at first sight with the first. The two together, he says, suffice for a consistent electrodynamics of moving bodies on the basis of Maxwell's theory for bodies at rest, and a light-medium is superfluous. The text used is the 1920 translation of Saha and Bose; the German original in Annalen der Physik of 1905 was not opened (see the Sources).\n\nPoincaré's note \"Sur la dynamique de l'électron\" of 5 June 1905 comes from the other direction, from Lorentz's theory. It states that aberration and the optical phenomena attached to it cannot fix the Earth's absolute motion, that Michelson's experiment, designed to reach the terms in the square of the aberration, also failed, and that the impossibility of demonstrating absolute motion \"seems to be a general law of nature\". Lorentz's contraction of bodies in the direction of the Earth's motion explains Michelson's experiment; Poincaré says that Lorentz then completed his hypothesis in the paper of 27 May 1904 to agree with that postulate. Poincaré reports that his own results agree with Lorentz's on all important points and differ in some details. The note's full contents beyond page 1505 were not read.\n\nThe two accounts differ in what they take as basic. Poincaré's note keeps the electron and the aether of Lorentz's theory and treats the contraction as a consequence of the electron's dynamics (the dynamical derivation is (unverified) in detail, since only the opening of the note was read). Einstein's paper takes its transformations from the two assumptions alone, and introduces neither a space absolutely at rest nor a velocity vector at a point. The Newtonian mechanics stands in the same relation to both: Minkowski's 1908 lecture, discussed in the node minkowski-spacetime, states that the full group of Newtonian mechanics is the group for a light speed c equal to infinity.\n\n## Sources\n\n- Albert Einstein, \"On the Electrodynamics of Moving Bodies\" (Zur Elektrodynamik bewegter Körper), Annalen der Physik 17 (1905); English translation in The Principle of Relativity, original papers by A. Einstein and H. Minkowski, translated by M. N. Saha and S. N. Bose (Calcutta, 1920), read in the full text of the archive.org scan. [Details](https://archive.org/details/theprincipleofre00einsuoft), [full text](https://archive.org/stream/theprincipleofre00einsuoft/theprincipleofre00einsuoft_djvu.txt). The German original's DOI, from Crossref: [DOI](https://doi.org/10.1002/andp.19053221004); its text was not opened.\n- Henri Poincaré, \"Sur la dynamique de l'électron\", Comptes rendus de l'Académie des sciences 140, session of 5 June 1905, page 1505 read in the full text of the archive.org scan. [Full text](https://archive.org/stream/comptes-rendus-hebdomadaires-academie-des-sciences_1905-06-05_140_23/comptes-rendus-hebdomadaires-academie-des-sciences_1905-06-05_140_23_djvu.txt)\n- Henri Poincaré, \"Sur la dynamique de l'électron\", Rendiconti del Circolo Matematico di Palermo 21 (1906). The DOI was confirmed in Crossref; the text was not opened, so its contents are (unverified). [DOI](https://doi.org/10.1007/BF03013466)\n"
+    },
+    {
+      "id": "minkowski-spacetime",
+      "title": "Minkowski's space and time, the world and its world-lines (1908)",
+      "lanes": [
+        8,
+        13
+      ],
+      "regions": [
+        "europe"
+      ],
+      "start": 1908,
+      "start_uncertainty": 0,
+      "end": 2026,
+      "end_uncertainty": 0,
+      "kind": "theory",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "special-relativity"
+        },
+        {
+          "type": "contains-as-limit",
+          "to": "newtonian-mechanics"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "survey",
+      "file": "8-spacetime/minkowski-spacetime.md",
+      "survey": "Hermann Minkowski gave the lecture \"Space and Time\" to the Congress of Natural Philosophers at Cologne on 21 September 1908. He opened it by saying that the conceptions of time and space he would develop had grown on experimental physical grounds, and that henceforth the old conception of space for itself and time for itself would reduce to a mere shadow, with some union of the two found consistent with the facts. His route to the union was through mechanics. The equations of Newtonian mechanics have two invariances: their form is unchanged when the space coordinates undergo any change of position, and when the system is given any uniform motion of translation, the null point of time plays no part. Minkowski notes that geometry treats the first as fundamental to space, while the second has been left aside, so that the two groups seemed to lead separate existences.\n\nHe then pictured the whole relation graphically. A point of space with a time attached is a world-point, and the manifold of all such values is the world; a material point's history is a curve in the world, its world-line, and \"the physical laws would find their fullest expression as mutual relations among these lines\". The transformations that keep the form of the expression for space and time preserve a hyperbola with the time axis as one of its asymptotes; as the parameter c, which plays the part of a speed, tends to infinity, the hyperbola is gradually shrunk into the x-axis, and the full group of Newtonian mechanics is the group with c equal to infinity. Minkowski then says that natural phenomena possess an invariance for a group in which c is finite but very large compared with the ordinary measuring units. The group the 1905 papers gave is the one for finite c, read in the node special-relativity.\n\nThe lecture's aim, as Minkowski states it, is a union of space and time that the facts can be consistent with. The mathematics of the indefinite form in which he expressed that union is (unverified) here. The German printing of the lecture, in the Physikalische Zeitschrift of 1909 under the title \"Raum und Zeit\", was not opened (unverified). The later use of this geometry in general relativity is in lane 8 nodes not yet written.\n\n## Sources\n\n- Hermann Minkowski, \"Space and Time\", lecture at Cologne, 21 September 1908, read in the 1920 translation of M. N. Saha and S. N. Bose, in The Principle of Relativity, original papers by A. Einstein and H. Minkowski (Calcutta, 1920), from pages 71 to 74 of the volume, in the full text of the archive.org scan. [Details](https://archive.org/details/theprincipleofre00einsuoft), [full text](https://archive.org/stream/theprincipleofre00einsuoft/theprincipleofre00einsuoft_djvu.txt)\n"
+    },
+    {
       "id": "fibre-bundles-and-gauge-geometry",
       "title": "Weyl's gauge idea, the Yang-Mills fields and the fibre-bundle dictionary of Wu and Yang",
       "lanes": [
