@@ -74,6 +74,18 @@ def ame_rows(text=None):
 C12_EXCESS = decimal("0.0", Dimension())
 
 
+def mass_excess_table():
+    """Every measured nuclide's mass excess: {(Z, A): (keV, standard uncertainty keV)} as floats.
+
+    Extrapolated rows (printed with '#') are left out, so every entry is a measurement.
+    """
+    return {
+        (Z, A): (float(excess), float(spread))
+        for Z, N, A, element, excess, spread, measured_row in ame_rows()
+        if measured_row
+    }
+
+
 def _excess_measurements():
     wanted = {(Z, A): name for Z, A, name in TRIGGER_NUCLIDES}
     wanted[(1, 1)] = "H-1"

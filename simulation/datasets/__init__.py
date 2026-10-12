@@ -59,6 +59,7 @@ from simulation.datasets.st_pauls import ST_PAULS
 from simulation.datasets.sound_history import SOUND_HISTORY
 from simulation.datasets.rotation_in_space import ROTATION_IN_SPACE
 from simulation.datasets.nuclei import NUCLEI
+from simulation.datasets.alpha_decay import ALPHA_DECAY
 
 DATASETS = (
     GRAVITATION,
@@ -88,6 +89,7 @@ DATASETS = (
     EARTH_SHAPE,
     ROTATION_IN_SPACE,
     NUCLEI,
+    ALPHA_DECAY,
     CHAOS,
     DESCENTS,
     PARTICLES,
