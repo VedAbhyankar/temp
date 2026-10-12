@@ -5,6 +5,4 @@ kam-theory transmitted-to planetary-stability-theory
 chaos-nonlinear-dynamics transmitted-to atmospheric-circulation-models
 euler-mechanics transmitted-to continuum-mechanics-elasticity
 lagrangian-mechanics transmitted-to feynman-path-integral
-hamiltonian-mechanics transmitted-to schrodinger-wave-mechanics
-hamilton-jacobi-theory analogy schrodinger-wave-mechanics
 noether-symmetry transmitted-to gauge-theory-yang-mills
