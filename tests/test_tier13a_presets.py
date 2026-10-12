@@ -23,13 +23,18 @@ def _run_to(scene, seconds):
     return scene
 
 
+def _walkers(scene):
+    """The scene's Brownian grains: the walkers, beside the dye grid."""
+    [walkers] = [s for s in scene.systems() if s.kind == "brownian grains"]
+    return walkers
+
+
 def test_the_preset_is_registered_and_its_walkers_are_fluorescein_at_its_diffusion_constant():
     preset = presets.find_preset("DYE_SPREADS")
     assert preset in TIER13A_PRESETS
     scene = presets.load(preset)
     _run_to(scene, 1000.0)
-    [name] = list(scene._system_table())
-    walkers = scene._system_table()[name]
+    walkers = _walkers(scene)
     assert walkers.count == 10000
     assert walkers.axes == 1
     # Stokes-Einstein's radius of D in water at 298.15 K: a = k T / (6 pi eta D), 0.577 nm.
@@ -41,8 +46,7 @@ def test_the_preset_is_registered_and_its_walkers_are_fluorescein_at_its_diffusi
 
 def test_the_walkers_mean_square_is_two_d_t_within_sampling_noise():
     scene = _run_to(presets.load(presets.find_preset("DYE_SPREADS")), 1000.0)
-    [name] = list(scene._system_table())
-    walkers = scene._system_table()[name]
+    walkers = _walkers(scene)
     # Each place's mean square over 10 000 walkers: a relative standard error of sqrt(2 / N),
     # 1.4 %, so a 5 % band is 3.5 standard errors.
     assert walkers.record["mean square"][-1] == pytest.approx(2 * D * 1000.0, rel=0.05)
@@ -86,8 +90,7 @@ def test_the_worst_bin_the_explainer_quotes_is_the_runs_worst_bin():
     # The explainer quotes 9.7 % at 1000 s for the preset's own walkers (seed 13), the figure a
     # reader of the sandbox would see on the same run; the test's own seed gives 12.1 %.
     scene = _run_to(presets.load(presets.find_preset("DYE_SPREADS")), 1000.0)
-    [name] = list(scene._system_table())
-    walkers = scene._system_table()[name]
+    walkers = _walkers(scene)
     pos = [0.0] * walkers.count
     for step in walkers.steps:
         pos = [p + s[0] for p, s in zip(pos, step)]

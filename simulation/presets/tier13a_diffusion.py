@@ -1,4 +1,5 @@
-"""Tier 13a.0's preset: a drop of fluorescein spreading in water, followed as walkers.
+"""Tier 13a's presets: a drop of fluorescein spreading in water, followed as walkers and as the
+grid's concentration c(x, t), and the same drop carried by a stream.
 
 The walkers are the particle picture of tier 12's Brownian grains, at fluorescein's diffusion
 constant D = 4.25 × 10⁻¹⁰ m²/s (Culbertson, Jacobson and Ramsey, Talanta 56, 365 (2002); its
@@ -6,17 +7,36 @@ uncertainty is not yet recorded in docs/DATA.md).
 Its radius is the Stokes-Einstein radius of that D in water at 298.15 K, a = k T / (6 π η D),
 η = 0.89 mPa s: 0.577 nm.
 
-The grid's profile against the Gaussian is in engine/tier13a_continuum/diffusion.py and its
-tests; the sandbox does not yet draw a field, so the preset shows the walkers alone.
+The grid is the field of 13a.0 and 13a.1 held in the Scene (add_field). Its drop is the closed
+form of a point release of 1 kg/m² at the origin, RELEASE seconds before the grid starts: the
+walkers start from a point, which no grid can hold, so the grid starts from that Gaussian.
 
 Build calls only the Scene's public methods, the calls the sandbox's controls make.
 """
 
-from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
-from engine.tier12_thermodynamics.units import KELVIN, PASCAL_SECOND
+from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
+from engine.tier12_thermodynamics.units import KELVIN, KILOGRAM_PER_CUBIC_METRE, PASCAL_SECOND
+from engine.tier13a_continuum import diffusion
+from simulation.grid_field import SQUARE_METRE_PER_SECOND
 from simulation.presets.preset import Preset
 
+D = 4.25e-10  # m²/s, fluorescein in water (Culbertson et al. 2002)
+RELEASE = 50.0  # s: the grid's drop is the closed form this long before the grid starts (A13a.0.2)
+CELLS = 1000  # the window's places: 20 mm at 20 um, fitted to pure Python's run time
+DX = decimal("2e-5", METRE)  # m: 20 um, as in 13a.0 and 13a.1
+
+
+def drop(window_centre):
+    """The grid's drop on its window: 1 kg/m² released at the origin RELEASE s before the start,
+    the closed form of 13a.0 at each place (A13a.0.2)."""
+    return [
+        Quantity(diffusion.gaussian(window_centre + x, D, RELEASE), KILOGRAM_PER_CUBIC_METRE)
+        for x in diffusion.positions(CELLS, DX.value)
+    ]  # fmt: skip
+
+
 INTERVAL = decimal("250", SECOND)  # a place marked every 250 s, so the marks fall at 250, 500 and 1000 s
+GRID_STEP = decimal("2.5", SECOND)  # the grid's tick: r = D dt / dx² = 2.66, a Crank-Nicolson step (A13a.0.4)
 
 
 def dye_spreads(scene):
@@ -25,19 +45,28 @@ def dye_spreads(scene):
     scene.add_brownian_grains("Fluorescein, 0.577 nm", 10000, decimal("0.577e-9", METRE),
                               decimal("298.15", KELVIN), decimal("0.89e-3", PASCAL_SECOND),
                               INTERVAL, axes=1, seed=13)  # fmt: skip
+    scene.add_field("Fluorescein grid", drop(0.0), DX, GRID_STEP,
+                    decimal(str(D), SQUARE_METRE_PER_SECOND))  # fmt: skip
     scene.stop_at_time(decimal("1000", SECOND))
 
 
 STREAM_SPEED = decimal("1e-3", METRE_PER_SECOND)  # illustrative: a millimetre a second (A13a.1.1)
+STREAM_INTERVAL = decimal("1", SECOND)  # a place marked every second: the span is 15 s
+STREAM_TICK = decimal("0.02", SECOND)  # C = u dt / dx = 1: the upwind step is an exact shift (A13a.1.1)
+STREAM_CENTRE = 7.5e-3  # m: the window runs from -2.5 mm to 17.5 mm, the drop starts at the origin
+STREAM_SPAN = decimal("15", SECOND)  # u t = 15 mm stays inside the window's 17.5 mm
 
 
 def dye_in_a_stream(scene):
     scene.set_axes(1)
-    scene.set_step_size(INTERVAL)
+    scene.set_step_size(STREAM_INTERVAL)
     scene.add_brownian_grains("Fluorescein in a stream, 0.577 nm", 10000, decimal("0.577e-9", METRE),
                               decimal("298.15", KELVIN), decimal("0.89e-3", PASCAL_SECOND),
-                              INTERVAL, axes=1, seed=13, drift=STREAM_SPEED)  # fmt: skip
-    scene.stop_at_time(decimal("1000", SECOND))
+                              STREAM_INTERVAL, axes=1, seed=13, drift=STREAM_SPEED)  # fmt: skip
+    scene.add_field("Fluorescein grid in a stream", drop(STREAM_CENTRE), DX, STREAM_TICK,
+                    decimal(str(D), SQUARE_METRE_PER_SECOND), speed=STREAM_SPEED,
+                    centre=decimal(str(STREAM_CENTRE), METRE))  # fmt: skip
+    scene.stop_at_time(STREAM_SPAN)
 
 
 TIER13A_PRESETS = [
@@ -45,7 +74,8 @@ TIER13A_PRESETS = [
         "DYE_IN_A_STREAM",
         "A drop of dye carried by a stream",
         "The same 10 000 fluorescein walkers, carried downstream at an illustrative 1 mm/s while "
-        "they spread as in still water; each place marked every 250 s on one axis.",
+        "they spread as in still water; each place marked every second for 15 s, and the grid's "
+        "profile across a 20 mm window beside them.",
         dye_in_a_stream,
         focus="Fluorescein in a stream, 0.577 nm",
         view="systems",
@@ -55,8 +85,9 @@ TIER13A_PRESETS = [
         "DYE_SPREADS",
         "A drop of dye spreading in water",
         "10 000 fluorescein walkers of radius 0.577 nm in water at 25 C, each place marked "
-        "every 250 s on one axis. Their profile is noisy at the one-percent level; the grid's "
-        "profile, in tier 13a's diffusion, is within one percent of the Gaussian.",
+        "every 250 s on one axis, and the grid's profile across a 20 mm window beside them. "
+        "The walkers' profile is noisy at the one-percent level; the grid's profile, in tier "
+        "13a's diffusion, is within one percent of the Gaussian.",
         dye_spreads,
         focus="Fluorescein, 0.577 nm",
         view="systems",

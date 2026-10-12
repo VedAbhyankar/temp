@@ -28,6 +28,12 @@ def _run_to(scene, seconds):
     return scene
 
 
+def _walkers(scene):
+    """The scene's Brownian grains: the walkers, beside the dye grid."""
+    [walkers] = [s for s in scene.systems() if s.kind == "brownian grains"]
+    return walkers
+
+
 def test_the_periodic_ends_carry_the_dye_across_the_seam_and_keep_it():
     from engine.tier13a_continuum import advection
 
@@ -62,23 +68,21 @@ def test_the_split_step_is_one_advection_step_then_one_diffusion_step():
 def test_the_stream_preset_is_registered_and_its_walkers_drift_with_the_current():
     preset = presets.find_preset("DYE_IN_A_STREAM")
     assert preset in TIER13A_PRESETS
-    scene = _run_to(presets.load(preset), 1000.0)
-    [name] = list(scene._system_table())
-    walkers = scene._system_table()[name]
+    scene = _run_to(presets.load(preset), 15.0)
+    walkers = _walkers(scene)
     assert walkers.count == 10000
-    # The walkers' centre is at u t: 1 m after 1000 s, to the walkers' sampling noise (about
-    # 0.9 mm / sqrt(10 000) = 9 um, so 50 um allows five standard errors).
+    # The walkers' centre is at u t: 15 mm after 15 s, to the walkers' sampling noise (about
+    # 113 um / sqrt(10 000) = 1.1 um, so 5 um allows four standard errors).
     centre = sum(p.components[0].value for p in walkers.places) / walkers.count
-    assert centre == pytest.approx(U * 1000.0, abs=5e-5)
+    assert centre == pytest.approx(U * 15.0, abs=5e-6)
 
 
 def test_the_stream_walkers_spread_about_their_centre_as_in_the_still_water_preset():
-    scene = _run_to(presets.load(presets.find_preset("DYE_IN_A_STREAM")), 1000.0)
-    [name] = list(scene._system_table())
-    walkers = scene._system_table()[name]
+    scene = _run_to(presets.load(presets.find_preset("DYE_IN_A_STREAM")), 15.0)
+    walkers = _walkers(scene)
     # The mean square about the moving centre is 2 D t, as for DYE_SPREADS: the current moves the
     # dye and leaves its spread alone.
-    assert walkers.record["mean square"][-1] == pytest.approx(2 * D * 1000.0, rel=0.05)
+    assert walkers.record["mean square"][-1] == pytest.approx(2 * D * 15.0, rel=0.05)
 
 
 def test_the_stream_explainers_code_builds_the_same_scene_as_the_preset():

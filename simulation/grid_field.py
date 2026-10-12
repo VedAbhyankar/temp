@@ -37,9 +37,10 @@ class GridField:
 
     kind = "dye grid"
 
-    def __init__(self, name, values, dx, dt, diffusivity, speed, scheme):
+    def __init__(self, name, values, dx, dt, diffusivity, speed, scheme, centre):
         self.name, self.scheme = name, scheme
         self.dx, self.dt, self.diffusivity = dx, dt, diffusivity
+        self.centre = centre.value  # the place of the window's middle, in metres
         self.initial_profile = list(values)
         self.initial_speed = speed.value
         self.r = diffusion.diffusion_number(diffusivity.value, dt.value, dx.value)  # A13a.0.2
@@ -94,12 +95,16 @@ def _check_courant(speed, dt, dx):
 class GridFieldMixin:
     """The Scene's calls for dye grids."""
 
-    def add_field(self, name, profile, dx, dt, diffusivity, speed=None, scheme="crank_nicolson"):
+    def add_field(self, name, profile, dx, dt, diffusivity, speed=None, scheme="crank_nicolson",
+                  centre=None):
         """A dye grid `name` of concentrations `profile` (kg/m^3 at each place), spaced `dx`,
         stepped every `dt`, diffusing with `diffusivity` and carried at `speed` (zero unless
-        given) by the named `scheme`: "crank_nicolson" or "explicit" (A13a.0.2 to A13a.0.4)."""
+        given) by the named `scheme`: "crank_nicolson" or "explicit" (A13a.0.2 to A13a.0.4).
+        Its window is centred on `centre` (zero unless given), so that a current can carry the
+        dye across it."""
         values = _profile(profile)
         dx = require(dx, METRE, "a spacing")
+        centre = Quantity(0.0, METRE) if centre is None else require(centre, METRE, "a window's centre")
         if dx.lower <= 0.0:  # A13a.0.1: a spacing above zero
             raise ValueError(f"a spacing above zero, not {dx!r}")
         dt = self._checked_tick(dt, "a grid's time step")  # A12.66: a tick surely above zero
@@ -117,7 +122,7 @@ class GridFieldMixin:
                 f"the explicit scheme is stable only for r = D dt / dx^2 at most 1/2 (A13a.0.3), not {r:.6g}"
             )
         _check_courant(speed, dt, dx)  # A13a.1.1: refused at the call, before the grid exists
-        grid = GridField(name, values, dx, dt, diffusivity, speed, scheme)
+        grid = GridField(name, values, dx, dt, diffusivity, speed, scheme, centre)
         return self.add_system(grid)
 
     def set_field_speed(self, name, speed):
@@ -141,7 +146,7 @@ class GridFieldMixin:
         dx = grid.dx.value
         places = diffusion.positions(len(grid.c), dx)
         return {
-            "x": [Quantity(x, METRE) for x in places],
+            "x": [Quantity(grid.centre + x, METRE) for x in places],
             "c": [Quantity(c, KILOGRAM_PER_CUBIC_METRE) for c in grid.c],
             "time": grid.time(),
             "speed": Quantity(grid.speed, METRE_PER_SECOND),
