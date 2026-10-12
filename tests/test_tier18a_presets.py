@@ -39,10 +39,10 @@ def test_the_fit_puts_omega_m_at_0_349_with_its_interval_and_excludes_the_other_
     assert abs(fit["milne"] - 36.5) < 0.1
 
 
-def test_the_sandbox_verdicts_put_einstein_de_sitter_and_milne_out_and_planck_in():
+def test_the_sandbox_verdicts_put_einstein_de_sitter_out_and_planck_in():
     _, rows = _run("SUPERNOVAE_ACCELERATE")
     verdicts = {row["theory"].split(", ")[0].split(": ")[1].split(" ")[0]: row["verdict"] for row in rows}
-    assert verdicts == {"Einstein–de": "disagrees", "Milne's": "disagrees", "flat": "agrees"}
+    assert verdicts == {"Einstein–de": "disagrees", "flat": "agrees"}
 
 
 def test_the_flat_lcdm_residuals_lie_within_two_sigma_in_every_bin():
@@ -58,12 +58,14 @@ def test_the_three_ages_are_the_engine_figures_the_explainer_prints():
     assert abs(ages["eds"] - 9.677) < 0.001
     assert abs(ages["planck"] - 13.795) < 0.001
     assert abs(ages["shoes"] - 12.722) < 0.001
+    assert abs(ages["eds_shoes"] - 8.925) < 0.001
 
 
-def test_the_planck_age_agrees_and_the_matter_only_and_sh0es_ages_disagree():
+def test_against_the_globular_clusters_both_h0_agree_and_the_matter_only_ages_disagree():
     _, rows = _run("AGE_OF_THE_UNIVERSE")
     verdicts = [row["verdict"] for row in rows]
-    assert verdicts == ["disagrees", "agrees", "disagrees"]
+    assert verdicts == ["disagrees", "disagrees", "agrees", "agrees"]
+    assert abs(rows[0]["separation"] - 7.32) < 0.01 and abs(rows[3]["separation"] - 1.49) < 0.01
 
 
 def test_the_tension_is_4_85_sigma_in_tension_and_short_of_five():
@@ -89,7 +91,7 @@ def test_the_explainers_print_the_engine_figures_in_their_order():
         assert all(p >= 0 for p in positions) and positions == sorted(positions)
     for figure in ("0.349", "0.3303", "0.3683", "652.3", "36.5", "684.60", "1 590"):
         assert figure in sn
-    for figure in ("13.795", "9.677", "12.722", "205 σ", "53 σ"):
+    for figure in ("13.795", "9.677", "12.722", "8.925", "7.32 σ", "1.49 σ"):
         assert figure in age
     for figure in ("4.85 σ", "4.847", "5.68", "1.17"):
         assert figure in hub

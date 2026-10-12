@@ -10,7 +10,7 @@ from simulation.datasets.antimatter import ANTIMATTER
 from simulation.datasets.brownian import BROWNIAN
 from simulation.datasets.carbon_dioxide import CARBON_DIOXIDE
 from simulation.datasets.cavendish import CAVENDISH
-from simulation.datasets.cosmology import PLANCK_DATASET, SHOES_DATASET
+from simulation.datasets.cosmology import GLOBULAR_CLUSTER_DATASET, PLANCK_DATASET, SHOES_DATASET
 from simulation.datasets.chaos import CHAOS
 from simulation.datasets.collisions import COLLISIONS
 from simulation.datasets.constants import GRAVITATION
@@ -64,6 +64,7 @@ from simulation.datasets.ice_restitution import ICE_RESTITUTION
 DATASETS = (
     PLANCK_DATASET,
     SHOES_DATASET,
+    GLOBULAR_CLUSTER_DATASET,
     GRAVITATION,
     FALLING,
     COLLISIONS,

@@ -25,6 +25,7 @@ from engine.tier18a_cosmology.units import MEGAPARSEC_M
 from simulation.data import Measurement
 from simulation.datasets.cosmology import (
     GIGAYEAR,
+    GLOBULAR_CLUSTER_AGE,
     KM_PER_S_PER_MPC,
     PLANCK_AGE,
     PLANCK_H0,
@@ -119,13 +120,14 @@ def residual_bins():
 
 @lru_cache(maxsize=None)
 def ages():
-    """The ages in gigayears: Planck's parameters, Einstein–de Sitter at Planck's H0, and flat ΛCDM at SH0ES's H0."""
+    """The ages in gigayears that each H0 implies, flat ΛCDM (with Planck's Ω_m and Ω_r) and Einstein–de Sitter."""
     planck_h0 = _km_per_s_per_mpc(PLANCK_H0)
     shoes_h0 = _km_per_s_per_mpc(SHOES_H0)
     om = PLANCK_OMEGA_M.value.value
     return {
         "planck": age(H0=planck_h0, Om=om, Or=PLANCK_OMEGA_R),
         "eds": age(H0=planck_h0, Om=1.0, OL=0.0),
+        "eds_shoes": age(H0=shoes_h0, Om=1.0, OL=0.0),
         "shoes": age(H0=shoes_h0, Om=om, Or=PLANCK_OMEGA_R),
         "planck_h0": planck_h0,
         "shoes_h0": shoes_h0,
@@ -199,23 +201,31 @@ def _omega_measurement():
 
 
 def supernova_evidence(scene):
+    """Ω_m rows only for models inside the fitted family, flat ΛCDM: Milne's empty open universe (Ω_k = 1) is not
+    a value of the flat family's Ω_m, so it is judged by its Δχ² in the explainer and has no row here. The row's
+    σ is the parabola's Δχ² = 1 width; Einstein–de Sitter's 34 σ is that width extrapolated, where its Δχ² of
+    652 gives √652 = 25.5 σ."""
     measurement = _omega_measurement()
     return [
         ("Tier 18a: Einstein–de Sitter, Ω_m = 1", Quantity(1.0, DIMENSIONLESS), measurement),
-        ("Tier 18a: Milne's empty open universe, Ω_m = 0", Quantity(0.0, DIMENSIONLESS), measurement),
         ("Tier 18a: flat ΛCDM at Planck's Ω_m", PLANCK_OMEGA_M.value, measurement),
     ]
 
 
 def age_evidence(scene):
+    """Each H0's implied age, in two models, against the globular clusters' age of the universe, which needs no
+    cosmological model (Valcin et al. 2020). Planck's age and the SH0ES-H0 age are both model outputs, so neither
+    is a measurement for the other; their ratio is the ratio of the H0, which the HUBBLE_TENSION preset judges."""
     t = ages()
+
+    def gyr(x):
+        return Quantity(x * GIGAYEAR.value, SECOND)
+
     return [
-        ("Tier 18a: Einstein–de Sitter at Planck's H0, 2/(3H0)",
-         Quantity(t["eds"] * GIGAYEAR.value, SECOND), PLANCK_AGE),
-        ("Tier 18a: flat ΛCDM with Planck's parameters",
-         Quantity(t["planck"] * GIGAYEAR.value, SECOND), PLANCK_AGE),
-        ("Tier 18a: flat ΛCDM at SH0ES's H0, with Planck's Ω_m",
-         Quantity(t["shoes"] * GIGAYEAR.value, SECOND), PLANCK_AGE),
+        ("Tier 18a: Einstein–de Sitter at Planck's H0, 2/(3H0)", gyr(t["eds"]), GLOBULAR_CLUSTER_AGE),
+        ("Tier 18a: Einstein–de Sitter at SH0ES's H0, 2/(3H0)", gyr(t["eds_shoes"]), GLOBULAR_CLUSTER_AGE),
+        ("Tier 18a: flat ΛCDM with Planck's parameters", gyr(t["planck"]), GLOBULAR_CLUSTER_AGE),
+        ("Tier 18a: flat ΛCDM at SH0ES's H0, with Planck's Ω_m", gyr(t["shoes"]), GLOBULAR_CLUSTER_AGE),
     ]
 
 
@@ -255,8 +265,8 @@ TIER18A_PRESETS = [
     _preset(
         "AGE_OF_THE_UNIVERSE",
         "The age of the universe: Planck's 13.79 Gyr, and the matter-only universe's 9.7 Gyr",
-        "Planck's parameters give 13.79 Gyr; Einstein–de Sitter at Planck's H0 gives 2/(3H0) = 9.68 Gyr; "
-        "SH0ES's H0 with Planck's Ω_m gives 12.7 Gyr.",
+        "Planck's parameters give 13.79 Gyr and SH0ES's H0 with Planck's Ω_m 12.7 Gyr, both within 1.5 σ of the "
+        "globular clusters' 13.5 ± 0.52 Gyr; Einstein–de Sitter gives 9.68 Gyr at Planck's H0, 7.3 σ short.",
         age_of_the_universe,
         focus="Far host",
         evidence=age_evidence,

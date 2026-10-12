@@ -78,8 +78,9 @@ column TT,TE,EE+lowE+lensing: H₀ = 67.36 ± 0.54 km s⁻¹ Mpc⁻¹, Ω_m = 0.
 age's column not checked against the header). The abstract gives H₀ = 67.4 ± 0.5 and Ω_m = 0.315 ± 0.007.
 
 The engine's age for the abstract's parameters, with Ω_r = 9.1 × 10⁻⁵ (photons and three massless neutrinos at
-h = 0.674): t₀ = 13.79 Gyr. The corners of the box H₀ ± 0.5 and Ω_m ± 0.007 give 13.60 to 13.98 Gyr. The record
-agrees with the engine within 3σ, at (13.79 − 13.787)/0.020 ≈ 0.15σ.
+h = 0.674): t₀ = 13.79 Gyr. The corners of the box H₀ ± 0.5 and Ω_m ± 0.007 give 13.60 to 13.98 Gyr. Planck's
+printed age comes from the same parameters, so the match, (13.79 − 13.787)/0.020 ≈ 0.15σ, checks the calculator's
+integral against Planck's and tests no physics.
 
 SH0ES (Riess et al. 2022, ApJL 934, L7; DOI 10.3847/2041-8213/ac5c5b, confirmed by Crossref; arXiv:2112.04510,
 its baseline: H₀ = 73.04 ± 1.04 km s⁻¹ Mpc⁻¹, confirmed in the text this session).
@@ -112,6 +113,10 @@ of which carries its own systematic errors.
   2026-10-12).
 - SH0ES: A. G. Riess et al., ApJL 934, L7 (2022), DOI 10.3847/2041-8213/ac5c5b; arXiv:2112.04510 (text read
   2026-10-12).
+- D. Valcin, J. L. Bernal, R. Jimenez, L. Verde and B. D. Wandelt, 'Inferring the Age of the Universe with Globular
+  Clusters', JCAP 12 (2020) 002, DOI 10.1088/1475-7516/2020/12/002, arXiv:2007.06594 (abstract read 2026-10-12).
+- D. Brout et al., 'The Pantheon+ Analysis: Cosmological Constraints', ApJ 938, 110 (2022), DOI
+  10.3847/1538-4357/ac8e04, arXiv:2202.04077 (abstract read 2026-10-12).
 - Distances: D. W. Hogg, 'Distance measures in cosmology', arXiv:astro-ph/9905116 (1999), the formulas for D_C, D_M
   and d_L. Not checked in this session (unverified).
 - The IAU constants: IAU 2012 Resolution B2 and IAU 2015 Resolution B2, as restated in Prsa et al., AJ 152, 41 (2016),
@@ -132,12 +137,20 @@ Flat ΛCDM, Ω_m scanned in steps of 0.05, then 0.005 about the minimum, with a 
 at the minimum:
 
 - Ω_m = 0.349, with Δχ² = 1 at 0.330 and 0.368 (σ = 0.019).
-- χ²_min = 684.6. The Einstein–de Sitter universe (Ω_m = 1) has χ² = 1336.9, Δχ² = 652.3: excluded. The empty
-  universe (Ω_m = Ω_Λ = 0, Milne's open space) has χ² = 721.1, Δχ² = 36.5: excluded.
-- The published value (Brout et al. 2022, arXiv:2202.04077, abstract): Ω_m = 0.334 ± 0.018 from SNe Ia alone, flat
-  ΛCDM. The difference is +0.015, which is 0.6σ with the combined σ of 0.026.
-- The diagonal-only fit differs from the published fit by the covariance it leaves out. This sprint does not
-  compute the covariance's effect, so the size of that part of the difference is unknown here.
+- χ²_min = 684.6. The interval's Δχ² = 1 holds 68.3 % for one free parameter, Ω_m, with the offset marginalised.
+- The Einstein–de Sitter universe (Ω_m = 1) has χ² = 1336.9, Δχ² = 652.3. It is a point of the flat family, one
+  parameter fewer, so Δχ² follows χ² with one degree of freedom: √652.3 = 25.5σ, excluded. The parabola's σ would
+  put it at 34σ; so far from the minimum χ² is no parabola, and the Δχ² figure stands.
+- The empty universe (Ω_m = Ω_Λ = 0, Milne's open space) has χ² = 721.1, Δχ² = 36.5 against the flat minimum. It is
+  outside the flat family, so that Δχ² has no fixed number of degrees of freedom. In the family with Ω_m and Ω_Λ
+  both free, whose minimum is χ² = 684.14 near Ω_m = 0.30, Ω_Λ = 0.59 (a grid of steps 0.004 and 0.006), Milne is a
+  point two parameters down: Δχ² = 36.9, probability exp(−36.9/2) = 1 × 10⁻⁸, 5.7σ, excluded.
+- The 1 590 rows hold 1 473 distinct supernovae; 117 rows repeat a supernova seen by a second survey. The diagonal
+  errors count each row as independent, which narrows σ (A18.2).
+- The published value (Brout et al. 2022, arXiv:2202.04077, abstract, read 2026-10-12): Ω_m = 0.334 ± 0.018 from
+  SNe Ia alone, flat ΛCDM. Both fits use the same supernovae, so the difference, +0.015, is no test and has no σ of
+  its own: it is what the published fit's covariance and its treatment of repeated supernovae change, 0.8 of either
+  fit's σ. This sprint does not compute the covariance's share.
 - χ²/dof = 0.43 with the diagonal errors. It is not a goodness-of-fit claim: the release's covariance changes the
   error budget, and the fit does not use it.
 
@@ -153,16 +166,30 @@ removed. Einstein–de Sitter's residuals climb smoothly from −0.14 to +0.51 m
 flat ΛCDM bin lies within 1.6 σ. Milne's empty universe is within 0.04 mag up to z = 1.5 and lies 0.26 mag off above it,
 on seven supernovae. The fitted Ω_m is 0.349, with the interval 0.330 to 0.368, and the matter-only universe lies
 Δχ² = 652 from the minimum. This matters because the decelerating universe is excluded by the data themselves: no value
-of its one free parameter brings it near the table.
+Einstein–de Sitter has no free parameter of shape, and the offset, its one free number, cannot bend its curve.
 
 [The age of the universe for Planck's parameters, Einstein–de Sitter and SH0ES's H₀](preset:AGE_OF_THE_UNIVERSE) sets the
-age in the same figures. Planck's parameters give 13.795 Gyr, 0.41 σ from Planck's 13.787 ± 0.020. Einstein–de Sitter at
-Planck's H₀ gives 2/(3H₀) = 9.677 Gyr, 205 σ from that age. SH0ES's H₀ with Planck's Ω_m gives 12.722 Gyr, 53 σ away. This
-matters because a matter-only universe would be too young for the oldest stars: the globular clusters' age, taken as
-illustrative at 12 to 13 Gyr with no source cited in this preset, sets the floor.
+age each H₀ implies, with σ propagated from the H₀ and Ω_m. Planck's parameters give 13.795 ± 0.142 Gyr (Planck prints
+13.787 ± 0.020, narrower for its H₀–Ω_m correlation); SH0ES's H₀ with Planck's Ω_m gives 12.722 ± 0.199 Gyr; Einstein–de
+Sitter gives 9.677 Gyr at Planck's H₀ and 8.925 Gyr at SH0ES's. Planck's age and the SH0ES-H₀ age are both outputs of
+flat ΛCDM, so neither measures the other: their ratio is the ratio of the H₀, the tension restated. The measurement is
+the oldest globular clusters' age of the universe, 13.5 (+0.16 −0.14 stat., ± 0.5 sys.) Gyr (Valcin et al. 2020), which
+needs no cosmological model; with σ = 0.522 Gyr both ΛCDM ages agree (0.57σ and 1.49σ) and the matter-only ages fall
+7.32σ and 8.76σ short. This matters because a matter-only universe at either measured H₀ is younger than its oldest
+stars.
 
 [The Hubble tension: Planck's H₀ and SH0ES's H₀ in σ](preset:HUBBLE_TENSION) takes the difference 73.04 − 67.36 = 5.68
 km s⁻¹ Mpc⁻¹ and divides it by the two uncertainties in quadrature, 1.17. The result is 4.85 σ, in tension, short of
 five. The two H₀ measure different things: Planck's is inferred from the acoustic scale of the microwave background under
-flat ΛCDM, SH0ES's from nearby distances, Cepheids calibrating supernovae, with no model needed. This matters because the
+flat ΛCDM, SH0ES's from nearby distances, Cepheids calibrating supernovae, with the model entering only through a low-redshift
+series of the distance law. This matters because the
 difference is a test of the flat ΛCDM model at the level of its Hubble constant, and the result does not yet decide it.
+
+## Open: an expanding scene
+
+The three presets are calculators: their scenes hold free galaxies in the empty universe's flow, and every figure of
+the expansion's history comes from the integrals. docs/plans/worlds.md, section 6, asks that a preset be
+a world first. The world version is open: comoving bodies in the Scene, placed by comoving coordinates and moved by a
+scale factor a(t) that the scene integrates from the Friedmann equation, so that the run itself decelerates in
+Einstein–de Sitter and accelerates in flat ΛCDM, and a light ray crossing the scene accumulates the redshift and the
+luminosity distance that the calculator now gives as integrals.

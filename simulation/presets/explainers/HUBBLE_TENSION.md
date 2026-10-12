@@ -10,11 +10,11 @@ The verdict follows the convention of docs/DATA.md (A0.40): agreement if some va
 
 ### In the scene
 
-Two flows of galaxies lie on one line, each with its own H₀: SH0ES's on the left, at 100 and 1 000 Mpc, and Planck's on the right, at 100 and 1 000 Mpc. Both run for one Hubble time of Planck's H₀, 1/H₀ = 14.5 Gyr, in 400 steps. Each galaxy moves at its flow's H₀ times its distance and no force acts on it, so the run is exact. At the end the far galaxies of the two flows have moved apart by the ratio 73.04 / 67.36 = 1.084 more than the near ones have: the tension, as the scene's positions draw it.
+Two flows of galaxies lie on one line, each with its own H₀: SH0ES's on the left, at 100 and 1 000 Mpc, and Planck's on the right, at 100 and 1 000 Mpc. Both run for one Hubble time of Planck's H₀, 1/H₀ = 14.5 Gyr, in 400 steps. Each galaxy moves at its flow's H₀ times its distance and no force acts on it, so the run is exact. At the end Planck's far galaxy is at 1 000 × (1 + 1) = 2 000 Mpc and SH0ES's at 1 000 × (1 + 73.04/67.36) = 2 084 Mpc: each flow has stretched by 1 + H₀t, and the two stretches differ by the ratio of the H₀, 1.084.
 
 ### What it shows
 
-The figure the two measurements share, stated as the difference of their Hubble constants in standard uncertainties: 4.85 σ, in tension. The two measure different things. Planck's H₀ is inferred from the acoustic scale of the cosmic microwave background, and under flat ΛCDM it is a prediction of the model fitted to the early universe: it holds only if the model does. SH0ES's H₀ is measured now, from the distances to nearby galaxies along a chain of standard candles, Cepheids calibrating supernovae, with no cosmological model needed. A difference of 4.85 σ between them is a statement about two measurements, each with its own systematic errors. It is not a verdict that either is wrong.
+The figure the two measurements share, stated as the difference of their Hubble constants in standard uncertainties: 4.85 σ, in tension. The two measure different things. Planck's H₀ is inferred from the acoustic scale of the cosmic microwave background, and under flat ΛCDM it is a prediction of the model fitted to the early universe: it holds only if the model does. SH0ES's H₀ is measured now, from the distances to nearby galaxies along a chain of standard candles, Cepheids calibrating supernovae; the cosmological model enters it only through a low-redshift series of the distance law. Planck's fit assumes the whole history. A difference of 4.85 σ between them is a statement about two measurements, each with its own systematic errors. It is not a verdict that either is wrong.
 
 The sandbox's evidence row gives the comparison in the standard uncertainties above.
 

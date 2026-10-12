@@ -64,6 +64,31 @@ PLANCK_DATASET = Dataset(
     [PLANCK_H0, PLANCK_OMEGA_M, PLANCK_AGE],
     note="The three figures of Table 2, column TT,TE,EE+lowE+lensing, as the source prints them.",
 )
+VALCIN_2020 = Source(
+    "D. Valcin, J. L. Bernal, R. Jimenez, L. Verde and B. D. Wandelt, 'Inferring the Age of the Universe with "
+    "Globular Clusters', JCAP 12 (2020) 002, DOI 10.1088/1475-7516/2020/12/002; arXiv:2007.06594",
+    where="the abstract (read in the arXiv record on 2026-10-12): the oldest globular clusters' mean age "
+    "t_GC = 13.32 +- 0.1 (stat.) +- 0.5 (sys.) Gyr, and the age of the universe with the clusters' formation time "
+    "added, t_U = 13.5 +0.16 -0.14 (stat.) +- 0.5 (sys.) Gyr, 68% confidence, largely independent of the "
+    "cosmological parameters",
+    url="https://arxiv.org/abs/2007.06594",
+)
+# The asymmetric statistical error (+0.16, -0.14) is taken as its mean, 0.15, and added in quadrature to the
+# systematic 0.5: sqrt(0.15^2 + 0.5^2) = 0.522 Gyr, one standard uncertainty (A0.40).
+GLOBULAR_CLUSTER_AGE = Measurement(
+    "The age of the universe from the oldest globular clusters, t_U",
+    decimal("13.5", DIMENSIONLESS) * GIGAYEAR,
+    decimal("0.522", DIMENSIONLESS) * GIGAYEAR,
+    VALCIN_2020,
+    note="The abstract's 13.5 +0.16 -0.14 (stat.) +- 0.5 (sys.) Gyr; the statistical error symmetrised to 0.15 "
+    "and added in quadrature to the systematic.",
+)
+GLOBULAR_CLUSTER_DATASET = Dataset(
+    "GLOBULAR_CLUSTERS_2020",
+    "Valcin et al. 2020, the age of the universe from the oldest globular clusters, without a cosmological model",
+    VALCIN_2020,
+    [GLOBULAR_CLUSTER_AGE],
+)
 SHOES_DATASET = Dataset(
     "SHOES_2022",
     "SH0ES 2022, the local Hubble constant from Cepheids and type Ia supernovae",

@@ -28,7 +28,8 @@ ASSUMPTIONS = (
         "The supernova distance errors are diagonal",
         "Each supernova's distance modulus has its own standard uncertainty, independent of the others. The "
         "release's full covariance matrix, with its correlated systematic errors, is not used by the fit; a fit "
-        "that uses it would have different widths and a different best value.",
+        "that uses it would have different widths and a different best value. The table's 1 590 rows above z = 0.01 "
+        "hold 1 473 distinct supernovae: the 117 repeats, one supernova seen by two surveys, count as independent.",
         ["engine.tier18a_cosmology.fit.marginal_chi2"],
         ["tests/test_tier18a_supernovae.py::test_the_marginal_chi_square_ignores_a_common_offset"],
     ),
