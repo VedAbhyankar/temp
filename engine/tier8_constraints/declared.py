@@ -24,6 +24,7 @@ from engine.tier7_collision.rounding import bound, mul_up, spread, sum_up, up
 from engine.tier8_constraints import within as within_step
 from engine.tier8_constraints.friction import STICKS
 from engine.tier8_constraints.rows import FRICTION, JOINT, NORMAL, ROPE, arm, coefficients
+from engine.tier8_constraints.rows import along as direction_of
 from engine.tier8_constraints.rows import inverse_effective_mass, kicks
 
 ROUNDING = 2.0**-53
@@ -261,12 +262,12 @@ def geometric(rows, bodies, entries, state, rates, dt, lagged, turns=None):
         rate_reach = 0.0
         for index, (k, axis, im, _) in enumerate(entries):
             rate_reach += end.get((k, axis), 0.0) * after[index]  # A8.8: the row at the end
-            for body, sign, rn_w, rn in ((row.b, 1.0, rn_b, row.rn_b),
-                                         (row.a, -1.0, rn_a, row.rn_a)):  # fmt: skip
+            for body, sign, rn_w, rn, side in ((row.b, 1.0, rn_b, row.rn_b, "b"),
+                                               (row.a, -1.0, rn_a, row.rn_a, "a")):  # fmt: skip
                 if body != k:
                     continue
-                along = rn_w if axis == 2 else d[axis]
-                nominal_along = rn if axis == 2 else row.normal[axis]
+                along = rn_w if axis == 2 else _ranged_along(d, side, axis)
+                nominal_along = rn if axis == 2 else direction_of(row, side)[axis]
                 reach = spread(along, nominal_along)  # |dc| on this velocity
                 rate_reach += reach * after[index]
                 if row.impulse.value != 0.0:
@@ -344,6 +345,14 @@ def _solve_many(matrix, rights):
     return found
 
 
+def _ranged_along(d, side, axis):
+    """d[axis] of a row's direction over its ranges, for the body on `side`: a pair of the
+    bodies' own (a pulley's) or the shared direction (A8.8)."""
+    if isinstance(d, tuple):
+        d = d[0] if side == "a" else d[1]
+    return d[axis]
+
+
 def _acts(row):
     """Whether a row is free of its clamp after the solve: a pushing contact, a pulling rope,
     a friction row inside its bound, a joint."""
@@ -409,10 +418,11 @@ def _spread(row, bodies, entries, rates, dt, lagged):
     for k, axis, im, _ in entries:
         nominal_part = 0.0 * (row.impulse * im).dimension
         wide_part = None
-        for body, sign, rn_w, rn in ((row.b, 1.0, rn_b, row.rn_b), (row.a, -1.0, rn_a, row.rn_a)):
+        for body, sign, rn_w, rn, side in ((row.b, 1.0, rn_b, row.rn_b, "b"),
+                                           (row.a, -1.0, rn_a, row.rn_a, "a")):
             if body == k:
-                along = rn_w if axis == 2 else d[axis]
-                nominal_along = rn if axis == 2 else row.normal[axis]
+                along = rn_w if axis == 2 else _ranged_along(d, side, axis)
+                nominal_along = rn if axis == 2 else direction_of(row, side)[axis]
                 wide_part = sign * impulse * im * along
                 nominal_part = sign * row.impulse * im * nominal_along
         found.append(0.0 if wide_part is None else spread(wide_part, nominal_part))

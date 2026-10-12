@@ -175,4 +175,49 @@ ASSUMPTIONS = (
         ["tests/test_tier8_rolling.py::"
          "test_a_disc_rolls_down_30_degrees_at_two_thirds_g_sin_theta_within_its_ranges"],
     ),
+    Assumption(
+        "A8.26",
+        "A string over a wheel is inextensible and held taut",
+        "A pulley's two legs keep their lengths' sum at the string's length: its row is an "
+        "equality, with no clamp, so the impulse may take either sign while the string is taut "
+        "(the joint is not slack-able). The arc on the wheel is constant and absorbed in the "
+        "length; the legs run from the tangent points, so a body hangs straight below its tangent. "
+        "Its limit: the tangent points are fixed at the axle -/+ R x, the ends of the wheel's "
+        "level diameter. The legs' directions are exact while each leg is vertical; a leg at "
+        "another angle, such as Amontons's level leg, is a string turned at a fixed point, a "
+        "frictionless peg, whose touching point differs from the true tangent point.",
+        [f"{_PKG}.joints.PulleyJoint.violation", f"{_PKG}.correction._pulley"],
+        ["tests/test_tier8_pulley.py::test_atwood_with_massive_wheel_falls_at_the_closed_form_and_holds_its_string",
+         "tests/test_tier8_pulley.py::test_atwood_with_ideal_wheel_falls_at_g_times_the_mass_difference"],  # fmt: skip
+    ),
+    Assumption(
+        "A8.27",
+        "A massive wheel turns without slipping, its two rows",
+        "A wheel of moment I and radius R turns with the string: n_1 . v_1 - R w = 0 on the left "
+        "leg and n_2 . v_2 + R w = 0 on the right, w counterclockwise. Each leg has its own "
+        "tension, so T_1 - T_2 = I alpha / R follows from the wheel's torque, and the rows are "
+        "solved as one block with K_12 = -R^2 / I. Its limit: the rows turn the wheel and do not "
+        "push its centre, which the axle's revolute joint holds; the axle's reading carries the "
+        "wheel's weight alone, and a real axle bears the legs' pulls T_1 + T_2 as well.",
+        [f"{_PKG}.joints.PulleyJoint._prepare_wheel", f"{_PKG}.joints.PulleyJoint._wheel_k"],
+        ["tests/test_tier8_pulley.py::test_atwood_with_massive_wheel_falls_at_the_closed_form_and_holds_its_string"],  # fmt: skip
+    ),
+    Assumption(
+        "A8.28",
+        "The string has no mass",
+        "A pulley's string carries no inertia: each row's K is the two bodies' and the wheel's, "
+        "with no term for the string. A string's mass would add its own to the effective mass; "
+        "the closed forms of Atwood's machine assume it away.",
+        [f"{_PKG}.joints.PulleyJoint.prepare"],
+        ["tests/test_tier8_pulley.py::test_atwood_with_ideal_wheel_falls_at_g_times_the_mass_difference"],  # fmt: skip
+    ),
+    Assumption(
+        "A8.29",
+        "The wheel's axle is frictionless",
+        "The wheel is pinned at its centre by a revolute joint, and its turn meets no friction "
+        "torque: the only torques on it are the two legs' tensions, so its wheel K has no axle "
+        "term.",
+        [f"{_PKG}.joints.PulleyJoint._wheel_k"],
+        ["tests/test_tier8_pulley.py::test_atwood_with_massive_wheel_falls_at_the_closed_form_and_holds_its_string"],  # fmt: skip
+    ),
 )

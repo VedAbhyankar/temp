@@ -15,6 +15,7 @@ from engine.tier0_kinematics_scalar.quantity import Quantity, require
 from engine.tier1_vectors.vector import Vector, Vector2
 from engine.tier4_momentum.units import NEWTON_SECOND
 from engine.tier6_rotation.body import turned
+from engine.tier7_collision.impulse import inverse_inertia, inverse_mass, square
 from engine.tier7_collision.narrow import length
 from engine.tier7_collision.rounding import mul_up, nominal, sum_up, up
 from engine.tier8_constraints.constraint import Constraint
@@ -169,6 +170,198 @@ class RopeJoint(DistanceJoint):
         return super().impulses() if self.units else {}
 
 
+class PulleyJoint(Constraint):
+    """A string over a fixed wheel, its ends on two bodies, held taut (A8.26).
+
+    The wheel's centre is `axle`, its radius `radius`; the string leaves it at the tangent
+    points t_1 = axle - R x and t_2 = axle + R x, so that bodies hang straight below them. The
+    string's length is fixed: C = |p_1 - t_1| + |p_2 - t_2| - L, with the arc on the wheel
+    absorbed in L (constant while the wheel is still). Its rate is n_1 . v_1 + n_2 . v_2, the
+    unit vectors n_i = (p_i - t_i)/|p_i - t_i| along each free leg, one row with a direction
+    for each body: body a's is -n_1 with the sign -1 of a, body b's is n_2 (rows.py, the
+    directions per body). An ideal wheel (I = 0) adds no inertia; a massive one takes two rows
+    (docs/tier_notes/tier8.md, "The pulley").
+    first, second: Anchors on the two bodies; axle: the wheel's centre, a fixed place.
+    """
+
+    kind = JOINT
+
+    def __init__(self, first, second, axle, radius, length, key=None, wheel=None):
+        super().__init__()
+        require(length, METRE, "a pulley's string length")
+        require(radius, METRE, "a pulley's radius")
+        if length.lower < 0.0:
+            raise ValueError(f"a string's length is at least zero, not {length!r}")
+        if radius.lower <= 0.0:
+            raise ValueError(f"a pulley's radius is above zero, not {radius!r}")
+        self.first, self.second, self.axle, self.radius = first, second, axle, radius
+        self.length, self.key = length, key
+        self.wheel = wheel  # the wheel's body index: a massive wheel, two rows; None: ideal
+        self.across = radius * ALONG_X  # R x: from the centre to the right tangent point
+        self.tangent_1 = axle - self.across  # t_1: the free leg's end, left
+        self.tangent_2 = axle + self.across  # t_2: the free leg's end, right
+
+    def joins(self):
+        if self.wheel is None:
+            return (self.first.body, self.second.body)
+        return (self.first.body, self.second.body, self.wheel)
+
+    def _legs(self, bodies, ranged=False, moved=None):
+        """The two free legs, from each tangent point to its body, as Vectors."""
+        p_1 = self.first.point(bodies, ranged, moved)
+        p_2 = self.second.point(bodies, ranged, moved)
+        return p_1 - self.tangent_1, p_2 - self.tangent_2
+
+    def prepare(self, bodies, state, start, settings, dt):
+        """Its one row, with a direction for each body, and its ranges (A8.26); a massive
+        wheel's two rows instead (A8.27)."""
+        if self.wheel is not None:
+            return self._prepare_wheel(bodies, state, settings, dt)
+        leg_1, leg_2 = self._legs(bodies)
+        d_1, d_2 = length(leg_1), length(leg_2)
+        if d_1.lower <= 0.0 or d_2.lower <= 0.0:  # A0.11: an end on a tangent point has no leg
+            raise IndeterminateError("a pulley's end may lie on its tangent: no leg to pull along")
+        u_1 = ((1.0 / d_1) * leg_1).nominal()
+        u_2 = ((1.0 / d_2) * leg_2).nominal()
+        row = Row(self.kind, self.first.body, self.second.body)
+        row.key, row.persistent = (self.key, 0), True  # A8.6: a joint began before the step
+        row.normal = u_2  # A8.28: the string has no mass, its row's K is the bodies' alone
+        row.dir_a, row.dir_b = -u_1, u_2  # body a's sign -1 makes its term u_1 . v_1
+        row.place = self.first.point(bodies)
+        row.r_a, row.r_b = self.first.offset(bodies), self.second.offset(bodies)
+        row.rn_a = None if row.r_a is None else arm(row.r_a, row.dir_a)
+        row.rn_b = None if row.r_b is None else arm(row.r_b, row.dir_b)
+        row.k = inverse_effective_mass(bodies, row)
+        row.u0 = rate(state, row)
+        row.target = 0.0 * row.u0.dimension
+        if settings.correction == "baumgarte":  # A8.7: -beta C / dt
+            row.bias = -settings.fraction * self.violation(bodies) / dt
+            row.target = row.target + row.bias
+        row.wide = self._wide(bodies)
+        row.span = None
+        self.units = [row]
+        return self.units
+
+    def _prepare_wheel(self, bodies, state, settings, dt):
+        """A massive wheel's two rows, one per leg, solved as a block (A8.27).
+
+        With ω counterclockwise and each free leg's n_i, no slip gives n_1 . v_1 - R ω = 0 (the
+        left leg runs down with the rim at its tangent) and n_2 . v_2 + R ω = 0 (the right leg
+        runs up). Row 1 pushes the wheel with the lever -R, row 2 with -R from the other side;
+        their shared wheel makes K_12 = -R^2 / I. Derivation: docs/tier_notes/tier8.md,
+        "The pulley with a mass".
+        """
+        leg_1, leg_2 = self._legs(bodies)
+        n_1 = ((1.0 / leg_1.magnitude()) * leg_1).nominal()
+        n_2 = ((1.0 / leg_2.magnitude()) * leg_2).nominal()
+        minus_r = (-1.0) * self.radius
+        r_1, r_2 = self.first.offset(bodies), self.second.offset(bodies)
+        row_1 = Row(self.kind, self.first.body, self.wheel)
+        row_1.key, row_1.persistent = (self.key, 0), True
+        row_1.normal, row_1.dir_a, row_1.dir_b = n_1, (-1.0) * n_1, ZERO
+        row_1.rn_a = None if r_1 is None else arm(r_1, row_1.dir_a)
+        row_1.rn_b = minus_r
+        row_2 = Row(self.kind, self.wheel, self.second.body)
+        row_2.key, row_2.persistent = (self.key, 1), True
+        row_2.normal, row_2.dir_a, row_2.dir_b = n_2, ZERO, n_2
+        row_2.rn_a = minus_r
+        row_2.rn_b = None if r_2 is None else arm(r_2, row_2.dir_b)
+        rim_1 = (-1.0) * self.across  # t_1 - centre, on the wheel
+        rim_2 = self.across  # t_2 - centre
+        row_1.r_a, row_1.r_b = r_1, rim_1
+        row_2.r_a, row_2.r_b = rim_2, r_2
+        rows = [row_1, row_2]  # A8.27: no slip, n_1 . v_1 - R w = 0 and n_2 . v_2 + R w = 0
+        for row in rows:
+            row.place = self.first.point(bodies)
+            row.k = self._wheel_k(bodies, row)
+            row.u0 = rate(state, row)
+            row.target = 0.0 * row.u0.dimension
+            if settings.correction == "baumgarte":  # A8.7: each row takes half the string's -beta C / dt
+                row.bias = -settings.fraction * self.violation(bodies) / (2.0 * dt)
+                row.target = row.target + row.bias
+        row_1.wide = self._wide_wheel(bodies, 0)
+        row_2.wide = self._wide_wheel(bodies, 1)
+        self.units = [Block(rows, block_inverse(bodies, rows))]
+        return self.units
+
+    def _wheel_k(self, bodies, row):
+        """K for a row with the wheel: each body's translation enters by |dir|^2 / m, the wheel's
+        by none (its centre is pinned), each body's turn by rn^2 / I (A8.27)."""
+        total = None
+        for k, rn in ((row.a, row.rn_a), (row.b, row.rn_b)):
+            if k is None:
+                continue
+            body = bodies[k]
+            part = inverse_inertia(body) * square(rn)  # A8.29: the axle adds no friction torque
+            if k != self.wheel:
+                part = inverse_mass(body) + part
+            total = part if total is None else total + part
+        return total
+
+    def _wide_wheel(self, bodies, index):
+        """One row of the wheel's pair over every geometry the ranges allow (A8.8, A8.27)."""
+        leg_1, leg_2 = self._legs(bodies, ranged=True)
+        r_1, r_2 = self.first.offset(bodies, True), self.second.offset(bodies, True)
+        minus_r = (-1.0) * self.radius
+        if index == 0:
+            d_a = (-1.0) * direction_range(leg_1)
+            probe = Row(self.kind, self.first.body, self.wheel)
+            probe.dir_a, probe.dir_b = d_a, ZERO
+            probe.rn_a = None if r_1 is None else arm(r_1, d_a)
+            probe.rn_b = minus_r
+            pair = (d_a, ZERO)
+        else:
+            d_b = direction_range(leg_2)
+            probe = Row(self.kind, self.wheel, self.second.body)
+            probe.dir_a, probe.dir_b = ZERO, d_b
+            probe.rn_a = minus_r
+            probe.rn_b = None if r_2 is None else arm(r_2, d_b)
+            pair = (ZERO, d_b)
+        return pair, probe.rn_a, probe.rn_b, self._wheel_k(bodies, probe)
+
+    def _wide(self, bodies):
+        """(directions, lever arms, K) over every geometry the ranges allow (A8.8). The
+        directions are a pair, each body's own; the two bodies' K is the sum of its terms."""
+        leg_1, leg_2 = self._legs(bodies, ranged=True)
+        d_1, d_2 = direction_range(leg_1), direction_range(leg_2)
+        d_a, d_b = (-1.0) * d_1, d_2
+        r_a, r_b = self.first.offset(bodies, True), self.second.offset(bodies, True)
+        probe = Row(self.kind, self.first.body, self.second.body)
+        probe.dir_a, probe.dir_b = d_a, d_b
+        probe.rn_a = None if r_a is None else arm(r_a, d_a)
+        probe.rn_b = None if r_b is None else arm(r_b, d_b)
+        return (d_a, d_b), probe.rn_a, probe.rn_b, inverse_effective_mass(bodies, probe)
+
+    def impulses(self):
+        if self.wheel is not None:
+            return {row.key: row.impulse for row in self.units[0].rows}
+        return {(self.key, 0): self.units[0].impulse}
+
+    def warm(self):
+        if self.wheel is not None:
+            found = []
+            for row in self.units[0].rows:
+                impulse = self.carried.get(row.key)
+                if impulse is not None:
+                    found.append((row, impulse))
+            return found
+        impulse = self.carried.get((self.key, 0))
+        return [] if impulse is None else [(self.units[0], impulse)]
+
+    def violation(self, bodies, moved=None):
+        """C = |p_1 - t_1| + |p_2 - t_2| - L, nominal: how far the string is from its length."""
+        leg_1, leg_2 = self._legs(bodies, moved=moved)
+        return length(leg_1) + length(leg_2) - self.length  # A8.26: the string's length, held
+
+    def power(self):
+        """Its power over the step, its impulse times its residual, per row (A8.5)."""
+        if self.wheel is not None:
+            first, second = self.units[0].rows
+            return first.impulse * first.residual + second.impulse * second.residual
+        row = self.units[0]
+        return row.impulse * row.residual
+
+
 class Block:
     """Two rows solved together: a revolute joint's, along the scene's x and y (A8.14).
 
@@ -299,6 +492,9 @@ def direction_range(gap):
     return Vector(*(Quantity(a, DIMENSIONLESS, r) for a, r in zip(d0, radius)))
 
 
+ZERO = Vector2(Quantity(0.0, DIMENSIONLESS), Quantity(0.0, DIMENSIONLESS))
+
+
 def block_inverse(bodies, rows):
     """K^-1 for two rows, by Cramer's rule, with ranges (A8.14).
 
@@ -317,6 +513,6 @@ def block_inverse(bodies, rows):
 
 
 __all__ = [
-    "ALONG_X", "ALONG_Y", "Anchor", "Block", "DistanceJoint", "NEWTON_SECOND", "RevoluteJoint",
-    "RopeJoint", "Vector", "block_inverse",
+    "ALONG_X", "ALONG_Y", "Anchor", "Block", "DistanceJoint", "NEWTON_SECOND", "PulleyJoint",
+    "RevoluteJoint", "RopeJoint", "Vector", "block_inverse",
 ]  # fmt: skip

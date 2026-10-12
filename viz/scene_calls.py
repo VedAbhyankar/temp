@@ -603,11 +603,13 @@ class SceneCalls:
         return self._attempt("Friction", put)
 
     def add_joint(self, kind, first_id, second_id=None, anchor=None, anchor_second=None,
-                  length=""):  # fmt: skip
-        """A joint of `kind` ("distance", "rope" or "revolute") between two bodies, or a body
-        and a fixed place when `second_id` is None. The anchors are a text per component; blank,
-        a body's own centre (a fixed place has none: it is typed). The length typed in metres,
-        blank for the distance they are apart now (A8.15)."""
+                  length="", axle=None, radius="", wheel_mass=""):  # fmt: skip
+        """A joint of `kind` ("distance", "rope", "revolute" or "pulley") between two bodies, or
+        a body and a fixed place when `second_id` is None. The anchors are a text per component;
+        blank, a body's own centre (a fixed place has none: it is typed). The length typed in
+        metres, blank for the distance they are apart now (A8.15), or for a pulley the legs'
+        length now. A pulley's axle is typed per component and its radius in metres; its wheel's
+        mass in kilograms, blank for an ideal wheel (A8.26, A8.27)."""
 
         def blank(texts):
             return texts is None or not any(text.strip() for text in texts)
@@ -627,6 +629,16 @@ class SceneCalls:
             else:
                 there = self._place(anchor_second)
             held = inputs.entered("position", length) if length.strip() else None
+            if kind == "pulley":
+                if second_id is None:
+                    raise ValueError("a pulley's string runs between two bodies: choose both")
+                if blank(axle) or not radius.strip():
+                    raise ValueError("a pulley's axle and radius are typed: give them")
+                mass = inputs.entered("mass", wheel_mass) if wheel_mass.strip() else None
+                return self.scene.add_pulley(
+                    self._joint_name(), first_id, first, second_id, there, self._place(axle),
+                    inputs.entered("position", radius), length=held, wheel_mass=mass,
+                )  # fmt: skip
             add = self.scene.add_rope if kind == "rope" else self.scene.add_distance_joint
             return add(self._joint_name(), first_id, first, second_id=second_id,
                        anchor_second=there, length=held)  # fmt: skip
