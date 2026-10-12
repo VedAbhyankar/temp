@@ -463,3 +463,4 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A13.29 | 13 | simulation | A clock's rate is set by its speed alone | - |
 | A15d.1 | 15d | engine | The orbit-averaged quadrupole inspiral: weak field, slow motion, point masses | - |
 | A15d.2 | 15d | engine | A binary pulsar's masses follow from general relativity's periastron advance and delay | - |
+| A15d.3 | 15d | engine | The leading-order chirp: the quadrupole sweep, while v/c is small | - |

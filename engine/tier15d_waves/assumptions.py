@@ -43,4 +43,22 @@ ASSUMPTIONS = (
             f"{_INSPIRAL}test_the_timing_masses_are_the_printed_masses",
         ],
     ),
+    Assumption(
+        "A15d.3",
+        "The leading-order chirp: the quadrupole sweep, while v/c is small",
+        "The frequency sweep and the time to coalescence are the leading (quadrupole) order: the "
+        "post-Newtonian terms, of relative order (v/c)^2, are left out. A sweep takes only the chirp "
+        "mass, so v/c is taken at the equal-mass total mass, the least for a given chirp mass; for "
+        "unequal masses it is a lower bound (the total mass is not yet an input). The engine refuses a "
+        "sweep above v/c = 0.5, a declared tolerance, and a non-positive chirp mass or frequency.",
+        [
+            f"{_PKG}.chirp.sweep_rate",
+            f"{_PKG}.chirp.time_to_coalescence",
+            f"{_PKG}.chirp.velocity_over_c",
+        ],
+        [
+            "tests/test_tier15d_chirp.py::test_the_sweep_is_refused_above_its_velocity_bound",
+            "tests/test_tier15d_chirp.py::test_a_non_positive_chirp_mass_or_frequency_is_refused",
+        ],
+    ),
 )
