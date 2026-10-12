@@ -512,6 +512,80 @@
       "status": "skeleton",
       "file": "6-electromagnetism/weber-electrodynamics.md",
       "survey": "Weber's electrodynamics takes the force between two electric particles to depend on their distance, their relative velocity and their relative acceleration. His 1846 paper on a general fundamental law of electric action (date as in the brief; the title page is not checked here, unverified) gives the force with a constant c, which is the same in every case. The 1871 Abhandlungen reprint, titled Elektrodynamische Maassbestimmungen, insbesondere über das Princip der Erhaltung der Energie, shows the law's difficulty: the expression depends on a quantity that contains the force itself as a factor, and Weber takes this up in the reprinted papers. Ampère's force between current elements, which has no velocity terms, is the case against which Weber's added terms are set (unverified here). The 1856 measurement by Weber and Kohlrausch, which fixed the ratio of electrostatic to electromagnetic units, is not in the 1871 volume opened here and is not checked (unverified).\n\n## Sources\n\n- Wilhelm Weber, Elektrodynamische Maassbestimmungen, insbesondere über das Princip der Erhaltung der Energie (Leipzig, 1871), the reprinted papers: [https://archive.org/details/elektrodynamisc00webegoog](https://archive.org/details/elektrodynamisc00webegoog)\n"
+    },
+    {
+      "id": "hertzian-waves",
+      "title": "Hertz's electric waves: the spark, the standing waves and the speed of propagation (1886 to 1889)",
+      "lanes": [
+        6,
+        4
+      ],
+      "regions": [
+        "europe"
+      ],
+      "start": 1886,
+      "start_uncertainty": 1,
+      "end": 1889,
+      "end_uncertainty": 1,
+      "kind": "research-programme",
+      "worldview": false,
+      "edges": [],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "6-electromagnetism/hertzian-waves.md",
+      "survey": "At Karlsruhe, Hertz made electric waves by discharging an induction coil across a small spark-gap in an open circuit, and detected them with a second circuit, a loop with its own spark-gap. In straight stretched wires the waves formed standing waves with nodes and antinodes, and the wave-length could be read from them, with the phase along the wire. He arranged the receiver so that the two trains of waves, one along the wire and one through the air, interfered; at the point where the two trains met, the receiver's spark was not produced. From the wavelength and the period, Hertz's first report of 1888 gave a velocity of propagation in air of 320,000 km per second, which he took as correct only to the order of magnitude. The notes to the translation give 280,000 km per second after the period is recalculated, close to the speed of light. In the 1889 lectures he took up rectilinear propagation, reflection, refraction and polarisation of the waves, and showed that they behave as light does. The translation's introduction states that Hertz entirely accepted Maxwell's views. The 1893 English translation, by D. E. Jones, is the edition used here.\n\n## Sources\n\n- Heinrich Hertz, Electric Waves: Being Researches on the Propagation of Electric Action with Finite Velocity through Space, trans. D. E. Jones (London, 1893): [https://archive.org/details/electricwavesbe00hertgoog](https://archive.org/details/electricwavesbe00hertgoog)\n"
+    },
+    {
+      "id": "lorentz-electron-theory",
+      "title": "Lorentz's electron theory: the force on a charge and the local time (1892 to 1904)",
+      "lanes": [
+        6,
+        3
+      ],
+      "regions": [
+        "europe"
+      ],
+      "start": 1892,
+      "start_uncertainty": 0,
+      "end": 1904,
+      "end_uncertainty": 0,
+      "kind": "theory",
+      "worldview": false,
+      "edges": [],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "6-electromagnetism/lorentz-electron-theory.md",
+      "survey": "Lorentz's electron theory treats matter as charged particles, electrons, moving in an ether that is at rest. The rule for the action of an electromagnetic field on an electron of charge e is given in his Theory of Electrons (1909; second edition 1916) as formula (142): the force is e times the electric force plus the velocity crossed with the magnetic force, divided by the speed of light. Lorentz took this as the general law of force for electrodynamics, the one that fixes the description of phenomena in a system at rest and in one in motion. For a system moving with any velocity, Lorentz introduced a variable which he called the local time, defined by a transformation of the time coordinate (his equation 288) that depends on the position as well as on the time. Lorentz remarks that his final formulae, to the first order in the velocity over the speed of light, have the same form as those he had deduced for small velocities. The papers of 1892 and 1904 on which this rests are not opened here (unverified); the book is the text used.\n\n## Sources\n\n- Hendrik Antoon Lorentz, The Theory of Electrons and its Applications to the Phenomena of Light and Radiant Heat (1909; second edition 1916): [https://archive.org/details/theoryelectrons00loregoog](https://archive.org/details/theoryelectrons00loregoog)\n"
+    },
+    {
+      "id": "bose-millimetre-waves",
+      "title": "Bose's short electric waves: polarisation, refraction and the index of glass (1895 to 1897)",
+      "lanes": [
+        6,
+        4
+      ],
+      "regions": [
+        "india"
+      ],
+      "start": 1895,
+      "start_uncertainty": 1,
+      "end": 1897,
+      "end_uncertainty": 0,
+      "kind": "research-programme",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "hertzian-waves"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "6-electromagnetism/bose-millimetre-waves.md",
+      "survey": "Bose's papers in the Proceedings of the Royal Society from October 1895 to November 1897 use electric waves shortened to about 5 mm. He reports that at this wavelength crystals of moderate size polarise the transmitted ray, which at the longer Hertzian wavelengths would need crystals too large to be found in nature. The radiator is a spark in a tube, with a lens of sulphur or glass mounted in a tube on its focus; the receiver is a spiral-spring coherer set in a collecting funnel. The index of refraction of glass for the electric ray is found by the method of semi-cylinders and by the method of two semi-cylinders separated by an air space, and the wavelength by a diffraction grating; the November 1897 paper gives the index for the electric ray and for visible light. The detector described in these papers is a coherer; no galena detector appears in the text opened, and the 25 mm range given in the brief is not found there (unverified). The 1997 review by Emerson, which treats the work as millimetre-wave research, is not openable here and is cited from Crossref only (unverified).\n\n## Sources\n\n- Jagadis Chandra Bose, Collected Physical Papers (London, 1926), the papers of 1895 to 1898 with their Royal Society dates: [https://archive.org/details/in.ernet.dli.2015.502305](https://archive.org/details/in.ernet.dli.2015.502305)\n- J. Bose, On the determination of the wave-length of electric radiation by diffraction grating, Proceedings of the Royal Society of London 60 (1896 to 1897): [https://doi.org/10.1098/rspl.1896.0031](https://doi.org/10.1098/rspl.1896.0031) (the publisher page was not openable here)\n- Daniel T. Emerson, The work of Jagadis Chandra Bose: 100 years of millimeter-wave research, IEEE Transactions on Microwave Theory and Techniques (1997): [https://doi.org/10.1109/22.643830](https://doi.org/10.1109/22.643830) (unverified: the publisher page did not resolve here)\n"
     }
   ]
 }
