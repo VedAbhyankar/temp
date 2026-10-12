@@ -73,7 +73,7 @@ def null_orbit_sweep(eps, steps_per_radian):
     while phi < limit:
         vn, wn = orbit.rk4_step(v, w, h, 0.0, eps)
         if phi > 0.5 * math.pi and v > 0.0 >= vn:
-            s = _hermite_crossing(v, vn, w, wn, h)  # the end slopes of v are w = v' (O(h^4), A15b.4)
+            s = _hermite_crossing(v, vn, w, wn, h)  # the end slopes of v are w = v' (O(h^4), A15c.2)
             return phi + s * h
         v, w, phi = vn, wn, phi + h
     raise ValueError("the ray does not return to the axis within 2π: the orbit is not a deflection")
@@ -81,7 +81,7 @@ def null_orbit_sweep(eps, steps_per_radian):
 
 def null_deflection(gm, b, c=C_SPEED, steps_per_radian=STEPS_PER_RADIAN):
     """The deflection δ of a light ray of impact parameter b, radians, and its step-doubling error
-    estimate (Δ(h/2) - Δ(h))/(2^4 - 1), labelled an estimate (A15b.4).
+    estimate (Δ(h/2) - Δ(h))/(2^4 - 1), labelled an estimate (A15c.2).
 
     Returns (δ at h/2, estimate). Its error is the RK4's, of order h^4; the estimate is for the
     h/2 run."""
@@ -91,11 +91,3 @@ def null_deflection(gm, b, c=C_SPEED, steps_per_radian=STEPS_PER_RADIAN):
     coarse = null_orbit_sweep(eps, steps_per_radian) - math.pi
     fine = null_orbit_sweep(eps, 2 * steps_per_radian) - math.pi
     return fine, (fine - coarse) / (2 ** RK4_ORDER - 1)
-
-
-def ppn_gamma(delta, gm, b, c=C_SPEED):
-    """The PPN parameter γ a deflection δ at impact parameter b implies: δ = (1 + γ)/2 × 4GM/(c² b) to
-    first order, after the general-relativistic second-order term is taken off (Will 2014, §3.4).
-    General relativity gives 1; Soldner's 2GM/(c² b) gives 0. VLBI measures γ, so a run is set beside it
-    through this function, with no radius in the comparison."""
-    return 2.0 * (delta - second_order_term(gm, b, c)) / first_order_deflection(gm, b, c) - 1.0
