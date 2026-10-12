@@ -4,7 +4,7 @@ A drop of fluorescein is put into still water at one point. Its concentration sp
 
 ### The calculator's answer
 
-The concentration after time t from a point release of mass M is c = M exp(-x² / 4Dt) / √(4πDt), with D = 4.25 × 10⁻¹⁰ m²/s for fluorescein in water at 25 °C (Culbertson, Jacobson and Ramsey, Talanta 56, 365 (2002); the value is taken from the brief; the Crossref record confirms the citation and carries no value to check it against). Its variance is 2Dt. At 1000 s the spread is 0.92 mm and the peak is 432.7 m⁻¹ for unit mass.
+The concentration after time t from a point release of mass M is c = M exp(-x² / 4Dt) / √(4πDt), with D = 4.25 × 10⁻¹⁰ m²/s for fluorescein in water at 25 °C (Culbertson, Jacobson and Ramsey, Talanta 56, 365 (2002); its uncertainty is not yet recorded). Its variance is 2Dt. At 1000 s the spread is 0.92 mm and the peak is 432.7 m⁻¹ for unit mass.
 
 A walker's place is Gaussian with the same variance. Read as a histogram of N walkers, a bin holding the fraction p of them has relative noise about 1 / √(Np), so the profile cannot be better than that in its worst bin. A grid of concentrations has no such noise: its error is the scheme's truncation error, which is second order in the spacing.
 
@@ -40,4 +40,4 @@ scene.stop_at_time(decimal("1000", SECOND))
 
 ### Sources
 
-Culbertson, Jacobson and Ramsey, *Talanta* 56, 365–373 (2002), doi 10.1016/s0039-9140(01)00602-6, for D (value from the brief, uncertainty not recorded). A. Fick, *Annalen der Physik und Chemie* 170, 59 (1855), for the flux law. Strang and Hancock, MIT 18.085/18.303, for the schemes.
+Culbertson, Jacobson and Ramsey, *Talanta* 56, 365–373 (2002), doi 10.1016/s0039-9140(01)00602-6, for D (uncertainty not yet recorded in `docs/DATA.md`). A. Fick, *Annalen der Physik und Chemie* 170, 59 (1855), for the flux law. Strang and Hancock, MIT 18.085/18.303, for the schemes.

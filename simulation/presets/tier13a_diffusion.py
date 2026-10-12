@@ -1,8 +1,8 @@
 """Tier 13a.0's preset: a drop of fluorescein spreading in water, followed as walkers.
 
 The walkers are the particle picture of tier 12's Brownian grains, at fluorescein's diffusion
-constant D = 4.25 × 10⁻¹⁰ m²/s (Culbertson, Jacobson and Ramsey, Talanta 56, 365 (2002); the
-value is taken from the brief and the Crossref record confirms the citation and carries no value to check it against).
+constant D = 4.25 × 10⁻¹⁰ m²/s (Culbertson, Jacobson and Ramsey, Talanta 56, 365 (2002); its
+uncertainty is not yet recorded in docs/DATA.md).
 Its radius is the Stokes-Einstein radius of that D in water at 298.15 K, a = k T / (6 π η D),
 η = 0.89 mPa s: 0.577 nm.
 

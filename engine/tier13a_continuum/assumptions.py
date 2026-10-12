@@ -55,8 +55,9 @@ ASSUMPTIONS = (
         "Crank-Nicolson is stable for every diffusion number",
         "The implicit half (I - r/2 L) is diagonally dominant for every r > 0: its pivots stay "
         "positive in Thomas's algorithm, and the amplification factor (1 - 2 r s)/(1 + 2 r s) "
-        "has modulus at most one, so the step is taken at any r above zero, and bounded for "
-        "any data.",
+        "has modulus at most one, so the step is taken at any r above zero and the run stays "
+        "bounded for any data. Bounded is not positive: above r = 1 the scheme has no maximum "
+        "principle, and a spike's centre goes negative.",
         [f"{_PKG}.crank_nicolson_step", f"{_PKG}._solve_tridiagonal"],
         [f"{_TESTS}test_crank_nicolson_stays_bounded_far_past_the_explicit_bound"],
     ),

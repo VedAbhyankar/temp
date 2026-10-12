@@ -48,7 +48,7 @@ def test_the_walkers_cannot_give_the_profile_to_one_percent():
 # The grid: a point release at 0 read at T, the grid begun at T0 from the closed form there, so
 # the closed form at T is the exact answer the scheme must reproduce (A13a.0.2).
 T0 = 20.0  # s
-DX = 2e-5  # m: 20 um, sixty-nine times smaller than the profile's spread at T (~ 0.9 mm)
+DX = 2e-5  # m: 20 um, forty-six times smaller than the profile's spread at T (0.92 mm)
 DT = 0.4  # s: r = D dt / dx^2 = 0.425, below the explicit bound 1/2 (A13a.0.3)
 PLACES = 601  # half-width 6 mm, 6.5 sigma at T: the unbounded line within rounding (A13a.0.1)
 
@@ -95,8 +95,10 @@ def test_both_ends_conserve_the_dye():
 def test_crank_nicolson_stays_bounded_far_past_the_explicit_bound():
     from engine.tier13a_continuum import diffusion
 
-    # r = 5 is ten times the explicit bound; the implicit half keeps every value between the
-    # extremes of the start, and the dye is still conserved (A13a.0.4).
+    # r = 5 is ten times the explicit bound. Every mode's factor has modulus at most one, so the
+    # run stays bounded and the dye is conserved (A13a.0.4). Stability is not positivity: above
+    # r = 1 Crank-Nicolson has no maximum principle (a single spike goes to -0.40 at its centre
+    # in one step at r = 5); this smooth-edged block stays within [0, 1].
     x = diffusion.positions(41, 1e-3)
     c0 = [1.0 if abs(xi) < 5e-3 else 0.0 for xi in x]
     c = diffusion.run(c0, 1.0, 1e-3, 5e-6, 50, "crank_nicolson")
