@@ -78,5 +78,5 @@ may be set beside one measurement: Newton's and Einstein's predictions of Mercur
 - alpha^-1 = 137.035 999 177 (21) is CODATA 2022 (Tiesinga et al., Rev. Mod. Phys. 97, 025002, 2025), as NIST
   prints it. The engine reads it from `engine/tier17b_qed/constants.py`, and `tests/test_tier17b_data.py` checks
   the engine against the record. CODATA 2018 (137.035 999 084 (21)) is superseded and not used.
-- The theory's sigma is not a measurement: it is the propagated alpha uncertainty, and the notes say so
+- The theory's sigma is not a measurement: it is the propagated alpha uncertainty; the notes
   (`docs/tier_notes/tier17b.md`).
