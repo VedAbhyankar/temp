@@ -468,3 +468,4 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A13.27 | 13 | simulation | A body without a mass keeps a given proper acceleration | - |
 | A13.28 | 13 | engine | A light clock's mirrors move together, at any angle to the motion | - |
 | A13.29 | 13 | simulation | A clock's rate is set by its speed alone | - |
+| A17c.1 | 17c | engine | Equilibrium sampling of finite lattices, with Metropolis detailed balance | - |
