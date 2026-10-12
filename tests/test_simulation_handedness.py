@@ -217,3 +217,21 @@ def test_a_wheel_in_a_plane_draws_its_omega_along_z():
     scene.add_path("Stone", stone, pole=centre)
     found = handedness.snapshot(scene, readings.figure)["vectors"][0]["vector"]
     assert [c["value"] for c in found["components"]] == pytest.approx([0.0, 0.0, 2.0])
+
+
+
+def test_a_four_axis_scene_with_bodies_has_no_frame_or_cross_product_to_read():
+    # A1.27: a cross product exists in three axes; in four the bivector stands in for it and no
+    # bivector is read here yet, so the snapshot leaves r × v out (the regression of 25adbd92).
+    from engine.tier1_vectors.vector import Vector
+
+    scene = Scene(axes=2)
+    scene.bend("A1.14", 4)
+    scene.set_axes(4)
+    m, s = decimal("0", METRE), decimal("0", METRE_PER_SECOND)
+    scene.add_body(
+        "Ball", x=Vector(decimal("1", METRE), m, m, m), v=Vector(s, decimal("0.5", METRE_PER_SECOND), s, s),
+        mass=decimal("1", KILOGRAM),
+    )  # fmt: skip
+    assert handedness.snapshot(scene, readings.figure) is None
+    assert readings.snapshot(scene)["handedness"] is None

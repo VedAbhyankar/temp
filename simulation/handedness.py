@@ -93,11 +93,14 @@ def snapshot(scene, figure):
     figure made by `figure` (the readings' own): the handedness and the triple product of the
     scene's axes, the axes as vectors, and each cross product the view draws with the point it
     is taken about. A prescribed path's ω = r × v / r² is taken about its pole; a body's r × v
-    about the origin. A line has no frame to read: None.
+    about the origin. A line has no frame to read, and a scene of four axes no cross product
+    (A1.27): None.
 
     {"handedness", "triple", "axes": [vector, ...], "vectors": [{"name", "symbol", "at", "vector"}]}
     """
-    if scene.axes < 2:  # A1.10: a line has no cross product
+    if scene.axes < 2 or scene.axes > 3:  # A1.10: a line has no cross product. A1.27: a cross
+        # product and handedness exist in three axes; in four, the bivector r ∧ v stands in for
+        # the cross product, and no bivector is read here yet, so the readings are left out.
         return None
     here = frame(scene)
     vectors = []
