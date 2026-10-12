@@ -16,6 +16,12 @@ LEVEL_2P12_CM = 82258.9191133  # standard uncertainty 0.0000003 cm^-1
 LEVEL_2P32_CM = 82259.2850014  # standard uncertainty 0.0000004 cm^-1
 LEVEL_2S12_CM = 82258.9543992821  # standard uncertainty 0.0000000010 cm^-1
 
+# The n = 3 doublet, cm^-1 above the ground state: the Ek column of the ASD 5.12 H I lines query, the
+# 2S1/2 - 3P1/2 and 2S1/2 - 3P3/2 lines (saved in simulation/datasets/files, 2026-10-12). The lines query
+# prints no uncertainty for these levels, so the comparison below is undecided.
+LEVEL_3P12_CM = 97492.211200
+LEVEL_3P32_CM = 97492.319611
+
 # The splitting 2P3/2 - 2P1/2 and its standard uncertainty: the two level uncertainties in quadrature,
 # sqrt(3^2 + 4^2) x 1e-7 = 5e-7 cm^-1 (15 kHz). Their correlation is not printed; quadrature treats
 # them as independent (an estimate, labelled as such).

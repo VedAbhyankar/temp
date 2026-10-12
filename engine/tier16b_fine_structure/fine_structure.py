@@ -77,11 +77,13 @@ def splitting_residual_sigma():
     return splitting_residual_cm() / NIST_SPLITTING_SIGMA_CM
 
 
-def anomaly_splitting_cm(anomaly=ELECTRON_ANOMALY):
-    """The anomaly's part of 2P3/2 - 2P1/2, cm^-1: a_e alpha^4 (mu^3 / m^2) c^2 / 16 / h c, the factor
-    g_s - 1 = 1 + 2 a_e on the spin-orbit term (A16b.3; module docstring)."""
+def anomaly_splitting_cm(anomaly=ELECTRON_ANOMALY, n=2):
+    """The anomaly's part of nP3/2 - nP1/2, cm^-1: a_e alpha^4 (mu^3 / m^2) c^2 / 16 / h c at n = 2, the
+    factor g_s - 1 = 1 + 2 a_e on the spin-orbit term (A16b.3; module docstring). The spin-orbit term's
+    <1/r^3> is 1 / (n^3 l (l + 1/2) (l + 1) a^3), so at l = 1 the anomaly's part scales as 8 / n^3."""
     mu_over_m = reduced_mass_rest_cm() / electron_rest_cm(RYDBERG_CONSTANT_M)
-    return anomaly * ALPHA ** 4 * mu_over_m ** 3 * electron_rest_cm(RYDBERG_CONSTANT_M) / 16.0
+    at_two = anomaly * ALPHA ** 4 * mu_over_m ** 3 * electron_rest_cm(RYDBERG_CONSTANT_M) / 16.0
+    return at_two * 8.0 / n ** 3
 
 
 def residual_after_anomaly_cm():
