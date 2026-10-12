@@ -92,7 +92,9 @@ Gathered over the sessions that built Tiers 0-7 (details in HANDOVER.md, section
   the voice of a veteran professor, in parts whose chapters run into one another along shared arcs, chapters of
   differing shape, rigorous, richly illustrated and interactive, with history and numerical methods in depth
   (`docs/book/STYLE.md`, `docs/book/OUTLINE.md`).
-- The goal: every tier through 13b built in code, and the book complete. Substance first: the physics, the
+- The goal: every tier through 13b built in code, then Phase A of `docs/plans/tier15_onward.md` (Tiers 13a, 14a to 14e,
+  15a to 15d, 16 to 19) to the initial design's limits, the restructuring (Phase R, numpy allowed in its numerical
+  backend), then Phase B; and the book complete. Substance first: the physics, the
   simulation, the presets, the lessons and the book are the measure of progress, the test count is no measure.
 - Every idealization is named with its limit: a rigid body moves at once (infinite speed of sound); forces act at a
   distance at once (spec A5). When A5 is relaxed, show its effect on every force so far: contact forces at the
@@ -126,8 +128,8 @@ Gathered over the sessions that built Tiers 0-7 (details in HANDOVER.md, section
   of mass, forces and potentials, forces and fields, conservation and force laws) worked out at length; a citation
   reaches its source in one click (`docs/plans/owner_notes_2026-10-08.md`).
 - Merges into `main` go in tier order (0, 1, 2, ... 11a, 11b, 11c, 11d, 12, 13b), within a tier in dependency order.
-- At most ten agents at once in a session, all kinds together; small tasks and small reviews batched into one agent
-  each (`.claude/skills/delegation/SKILL.md`).
+- At most seven agents at once in a session, all kinds together (2026-10-12); every task a granular sprint of 5 to
+  10 minutes with one checkable result, committed and pushed at its end (`.claude/skills/delegation/SKILL.md`).
 - Scheduled changes superpose (2026-10-11): a change scheduled in a preset or the sandbox adds to the preset's
   settings (6 m/s² at t = 3 s acts on top of a preset's −9.8 m/s²), with its own start and end
   (`docs/plans/owner_notes_2026-10-11.md`, item 58).

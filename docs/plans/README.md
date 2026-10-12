@@ -13,6 +13,7 @@ record keeps what the owner said or a decision taken, and an archived file is su
 
 ## Live plans
 
+- `tier15_onward.md`: the plan from Tier 15 onward: Phase A to the initial design's limits, Phase R the restructuring, Phase B beyond. Live.
 - `status.md`: the status and plans tier by tier, from Tier 0 to the planned future. Live.
 - `history_roadtree.md`: the road-tree of the history of physics, the plan (owner items 60 and 61). Live.
 - `roadmap.md`: the roadmap from 2026-10-09: lanes, order, feasibility, estimates and delegation. Live plan.
