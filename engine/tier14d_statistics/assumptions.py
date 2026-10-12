@@ -5,6 +5,7 @@ from engine.tier0_kinematics_scalar.assumptions import Assumption
 
 _PKG = "engine.tier14d_statistics"
 _T = "tests/test_tier14d_statistics.py::test_"
+_F = "tests/test_tier14d_fermions.py::test_"
 
 ASSUMPTIONS = (
     Assumption(
@@ -27,8 +28,8 @@ ASSUMPTIONS = (
         "per electron. The check refuses a temperature not small against the Fermi energy, on its line.",
         [f"{_PKG}.fermions.degeneracy_pressure_nonrelativistic", f"{_PKG}.fermions._check_degenerate"],
         [
-            f"{_T}the_nonrelativistic_pressure_is_two_fifths_of_n_times_the_fermi_energy",
-            f"{_T}a14d_2_refuses_a_temperature_that_is_not_small_against_the_fermi_energy",
+            f"{_F}the_nonrelativistic_pressure_is_two_fifths_of_n_times_the_fermi_energy",
+            f"{_F}a14d_2_refuses_a_temperature_that_is_not_small_against_the_fermi_energy",
         ],
     ),
 )

@@ -6,9 +6,9 @@ temperature alone. The 43 spectral points that FIRAS measured are not in this re
 fit of the photon gas to them was made: the comparison is of the peak frequency and of the
 total energy density, each derived from this one figure.
 
-The "+/-" is read here as one standard deviation, the convention Tier 14d uses for every
-figure (A0.40). Fixsen's own statement of what his "+/-" measures was not read: this is the
-one place the reading is an assumption, and the note of the measurement states it.
+The "+/-" is one standard deviation (A0.40): Fixsen's figure 2 draws the nominal +1 sigma
+and -1 sigma limits, and his section 3.1 inflates the FIRAS uncertainty until chi^2 per degree
+of freedom is one (arXiv:0911.1955v2, read 2026-10-12).
 """
 
 from engine.tier12_thermodynamics.units import KELVIN
@@ -33,7 +33,7 @@ FIRAS = Dataset(
             "0.00057",
             KELVIN,
             FIXSEN,
-            note="the whole-spectrum fit; +/- read as one standard deviation (see the module)",
+            note="the combined estimate; +/- one standard deviation (Fixsen's figure 2 and section 3.1)",
         ),
     ],
     note="Crossref (10.1088/0004-637X/707/2/916): Fixsen, ApJ 707, 916-920, published 2009-11-30; "

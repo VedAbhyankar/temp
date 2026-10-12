@@ -42,7 +42,7 @@ SECTIONS = (
 FIRAS_T = tier14d.FIRAS_TEMPERATURE
 
 
-def test_both_presets_are_registered_and_hold_no_body():
+def test_both_presets_are_registered_and_hold_one_body_at_rest():
     for key in ("BLACK_BODY_FIRAS", "SIRIUS_B_DEGENERATE"):
         preset = presets.find_preset(key)
         assert preset in tier14d.TIER14D_PRESETS

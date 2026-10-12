@@ -1,7 +1,7 @@
 """Tier 14d's presets: the black body at FIRAS's temperature, and Sirius B as a degenerate gas.
 
 Both are calculator presets. The photon gas's spectrum and the white dwarf's electrons are closed forms with no motion in them,
-so each scene holds no body: it stops at once, and the numbers in each explainer are the engine's, read from the
+so each scene holds one body at rest and stops after one second, and the numbers in each explainer are the engine's, read from the
 closed forms (photons.py, fermions.py, lane_emden.py) and the records in simulation/datasets.
 """
 

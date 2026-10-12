@@ -73,8 +73,9 @@ may be set beside one measurement: Newton's and Einstein's predictions of Mercur
 ## Tier 14d: the photon gas
 
 - COBE FIRAS (`simulation/datasets/firas.py`, key FIRAS): T = 2.72548 ± 0.00057 K, Fixsen (2009), ApJ 707, 916–920,
-  doi:10.1088/0004-637X/707/2/916; the figure read in the abstract of arXiv:0911.1955 on 2026-10-12. The "±" is read
-  as one standard deviation; Fixsen's definition of it was not read; the record states this. The 43 spectral points
+  doi:10.1088/0004-637X/707/2/916; the figure read in the abstract of arXiv:0911.1955 on 2026-10-12. The "±" is one
+  standard deviation: Fixsen's figure 2 draws the ±1σ limits, and section 3.1 inflates the FIRAS uncertainty until
+  χ² per degree of freedom is one (the text of arXiv:0911.1955v2, read 2026-10-12). The 43 spectral points
   are not in the record, and no fit of the photon gas to them was made.
 - Predictions beside the figure, at T with its 3σ range: the peak of u(ν) at ν = 2.821439 k T/h = 160.229 GHz, range
   160.128 to 160.329 GHz (σ = 0.034 GHz); the total energy density a T⁴ = 4.1747 × 10⁻¹⁴ J/m³, range 4.1642 to
@@ -93,7 +94,9 @@ may be set beside one measurement: Newton's and Einstein's predictions of Mercur
   recorded.
 - Predictions beside the figures, from the constants of Tier 5, 11a and 12, with ω₃ and ω_(3/2) integrated from Lane's
   equation (error below 1e-11):
-  - Chandrasekhar's limit, μ_e = 2, m_H = 1.00782503 u: M_Ch = 1.43377 M_sun. Sirius B's mass lies below it.
+  - Chandrasekhar's limit, μ_e = 2, m_H = 1.00782503 u: M_Ch = 1.43377 M_sun. With the atomic mass unit in place of
+    m_H (the mass per electron of a carbon and oxygen core is 2 m_u to 3e-4), M_Ch = 1.45630 M_sun. Sirius B's mass lies
+    below both.
   - The n = 3/2 polytrope radius for 1.018 M_sun: R = 0.012523 R_sun, that is 1.546 times the measured radius. The
     estimate overstates the radius because relativistic electrons soften the equation of state, so at a given mass a
     real white dwarf is more compact. No verdict is given, since the estimate comes from a model.

@@ -120,13 +120,22 @@ P = n p_F c / 4 in the ultra-relativistic limit. The test of the closed forms is
 Chandrasekhar's limit is the n = 3 polytrope's mass, M = 4π ω₃ (K / πG)^(3/2) with the ultra-relativistic K. The constant
 ω₃ = −ξ₁² θ'(ξ₁) is integrated in `lane_emden.py` (RK4, step 1e-3, bisection at the surface): ξ₁ = 6.896849 and
 ω₃ = 2.018236, against Chandrasekhar's table 6.89685 and 2.01824 (1939). The limit is M_Ch = 1.43377 M_sun with μ_e = 2.
-Sirius B is below it. The brief's "about 1.44" is 0.4 per cent above 1.434; the difference is the rounding of the brief's figure.
+Sirius B is below it. The mass per electron is taken as μ_e m_H, with m_H = 1.00782503 u the hydrogen atom, as in
+Chandrasekhar's formula. For a carbon and oxygen core the mass per electron is 2 m_u to 3 parts in 10⁴ (¹²C holds
+12 u for six electrons), and with μ_e m_u in place of μ_e m_H the limit is 1.45630 M_sun: M_Ch scales as the inverse
+square of the mass per electron, and m_H/m_u = 1.00783 moves it by 1.6 per cent. The often-quoted 1.44 lies between
+the two values; the choice of mass unit, and not rounding, sets the third figure.
 
 The non-relativistic n = 3/2 polytrope gives R = 0.012523 R_sun for 1.018 M_sun, 1.546 times the measured radius. A
 polytrope's radius for a given mass is set by its equation of state, and the electrons of a star this heavy have
 p_F ≈ m_e c, so the non-relativistic pressure overstates the pressure at a given density and the star is more compact
-than the estimate. The factor 1.5 is the relativistic softening, and the test asserts only that the estimate lies
-within a factor of two, a bound a relativistic model would satisfy.
+than the estimate. At the mean density p_F = 1.11 m_e c, and more at the centre, so the
+non-relativistic polytrope is applied outside its range and is expected to fail. It does: the measured radius is
+96 σ below the estimate, with σ the internal error of Bond et al.'s fit (their systematic uncertainty is larger and
+not stated as a number). The disagreement is the lesson. The direction of the correction is known: as p_F grows past
+m_e c the pressure goes from n^(5/3) towards n^(4/3), the star contracts, and at M_Ch the radius goes to zero. The
+test asserts only that the estimate lies within a factor of two of the measurement; a model with the full
+relativistic pressure is open work.
 
 A14d.2: zero-temperature degenerate electrons, with the ions supplying the mass. Its check is on the line of
 `degeneracy_pressure_nonrelativistic`: a temperature with kT above 1e-2 of the Fermi energy raises an error. At

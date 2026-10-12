@@ -14,7 +14,7 @@ The electrons are degenerate, at zero temperature. Their non-relativistic pressu
 
 Chandrasekhar's limit, from the n = 3 polytrope with the ultra-relativistic pressure, is 1.434 solar masses. The omega constant of that polytrope, 2.018236, is integrated from Lane's equation and is not taken from a table. Sirius B's mass is 0.710 of the limit, and lies 37.8 σ below it.
 
-The n = 3/2 polytrope with the non-relativistic pressure gives a radius of 0.012523 solar radii for the star's mass. The measured radius is 1.546 times smaller, 96 σ away.
+The n = 3/2 polytrope with the non-relativistic pressure gives a radius of 0.012523 solar radii for the star's mass. The measured radius is 1.546 times smaller, 96 σ away, with σ the internal error of the fit that gives the radius (the paper's systematic uncertainty is larger).
 
 ### In the scene
 
@@ -29,7 +29,7 @@ scene.stop_at_time(decimal("1", SECOND))
 
 ### What it shows
 
-The classical gas is far too weak, by a factor of 116 at 10⁷ K: heat cannot hold the star up. The Fermi gas, with no heat at all, is of the right size, 1.26 times the demand. What it lacks is the relativistic softening. Its pressure at a given density is less than the non-relativistic formula's, so at a given mass the star is more compact. The model overstates the radius by 1.546, and the measurement disagrees with it by 96 σ: the disagreement is the relativistic correction, and the measurement stands.
+The classical gas is far too weak, by a factor of 116 at 10⁷ K: heat cannot hold the star up. The Fermi gas, with no heat at all, is of the right size, 1.26 times the demand. What it lacks is the relativistic softening. Its pressure at a given density is less than the non-relativistic formula's, so at a given mass the star is more compact. The model overstates the radius by 1.546, and the measurement disagrees with it by 96 σ. At p_F = 1.11 m_e c the non-relativistic formula is outside its range, and the model is expected to fail: the disagreement is the lesson. As p_F grows past m_e c the pressure goes from n^(5/3) towards n^(4/3), the star contracts, and at Chandrasekhar's limit its radius goes to zero.
 
 Sirius B's mass lies below Chandrasekhar's limit. The limit is a bound, and the star's mass is no prediction of it, so the 37.8 σ states the distance from the bound, with no verdict attached.
 
