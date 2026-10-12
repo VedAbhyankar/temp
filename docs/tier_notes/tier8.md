@@ -333,7 +333,7 @@ time scales is the re-opening of A8.24 the data call for. This section does not 
 
 ### The preset
 
-`COULOMBS_REPOSE` runs four 2474-livre oak sleds, each set at its rest age at the start (A8.24, `Scene.set_rest_age`):
+[Coulomb's oak sleds, after their rests](preset:COULOMBS_REPOSE) runs four 2474-livre oak sleds, each set at its rest age at the start (A8.24, `Scene.set_rest_age`):
 ½ s, 2 s, 1 min and 2 h. A sled's counter stops when it slides, so the rests are not simulated: each run is the pull
 alone, and the whole preset takes about 11 s. The pull begins at 99.9 % of the model's start and rises ten times
 that start each second, one value per 0.1 ms step: 0.1 % of the start per step. The start is read from the constraints'

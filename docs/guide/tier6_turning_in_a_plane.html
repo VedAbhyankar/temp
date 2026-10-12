@@ -636,36 +636,36 @@ Dumbbell(length=1 m) | I = 1.5 kg m^2 | alpha = 0.666667 ± 5.6e-17 1/s^2</span>
 <section id="calculator">
   <h2><span class="sec">§7</span>The turning calculator, every step</h2>
   <p>As a body's motion has its calculator, so does its turning: <code>Spin</code>, a stretch of constant torque in closed form, θ(<var>t</var>) = θ<sub>0</sub> + ω<sub>0</sub>(<var>t</var> − <var>t</var><sub>0</sub>) + ½ α (<var>t</var> − <var>t</var><sub>0</sub>)², begun again at every change of torque, from its own angle and spin, and at every edit by hand. After every step the simulated angle and spin must agree with it, or the step fails <a class="aid" href="correctness.html#assumption-A6.11">A6.11</a>:</p>
-  <figure class="code"><figcaption><span class="code-name">Spin</span><span class="code-where">simulation/scene.py · lines 219–238</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="219" data-last="238"><span class="ln" data-n="219"><span class="t-k">class</span> <span class="t-f">Spin</span>:</span>
-<span class="ln" data-n="220">    <span class="t-d">"""A stretch of the calculator's turning for one rigid body (Tier 6): from</span></span>
-<span class="ln" data-n="221"><span class="t-d">    moment t0 at angle theta0, turning at omega0, with constant angular</span></span>
-<span class="ln" data-n="222"><span class="t-d">    acceleration alpha, the torques in force through it kept, and what began it:</span></span>
-<span class="ln" data-n="223"><span class="t-d">    "start", an edit of "orientation" or "omega", or None for a change of torque</span></span>
-<span class="ln" data-n="224"><span class="t-d">    (A6.11)."""</span></span>
-<span class="ln" data-n="225"></span>
-<span class="ln" data-n="226">    __slots__ = (<span class="t-s">"t0"</span>, <span class="t-s">"theta0"</span>, <span class="t-s">"omega0"</span>, <span class="t-s">"alpha"</span>, <span class="t-s">"cause"</span>, <span class="t-s">"torques"</span>)</span>
-<span class="ln" data-n="227"></span>
-<span class="ln" data-n="228">    <span class="t-k">def</span> <span class="t-f">__init__</span>(self, t0, theta0, omega0, alpha, cause=<span class="t-s">"start"</span>, torques=<span class="t-k">None</span>):</span>
-<span class="ln" data-n="229">        self.t0, self.theta0, self.omega0, self.alpha = t0, theta0, omega0, alpha</span>
-<span class="ln" data-n="230">        self.cause, self.torques = cause, torques <span class="t-k">or</span> {}</span>
-<span class="ln" data-n="231"></span>
-<span class="ln" data-n="232">    <span class="t-k">def</span> <span class="t-f">state</span>(self, t):</span>
-<span class="ln" data-n="233">        <span class="t-d">"""(theta, omega) at moment t, in closed form (A6.4)."""</span></span>
-<span class="ln" data-n="234">        elapsed = t - self.t0</span>
-<span class="ln" data-n="235">        <span class="t-k">return</span> (</span>
-<span class="ln" data-n="236">            turning.orientation_at(self.theta0, self.omega0, self.alpha, elapsed),</span>
-<span class="ln" data-n="237">            turning.angular_velocity_at(self.omega0, self.alpha, elapsed),</span>
-<span class="ln" data-n="238">        )</span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">Scene._spin</span><span class="code-where">simulation/scene.py · lines 955–964</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="955" data-last="964"><span class="ln" data-n="955">    <span class="t-k">def</span> <span class="t-f">_spin</span>(self, obj, theta0, omega0, cause):</span>
-<span class="ln" data-n="956">        <span class="t-d">"""A new stretch of turning from now, under the torques in force (A6.11)."""</span></span>
-<span class="ln" data-n="957">        total = <span class="t-n">0.0</span> * NEWTON_METRE</span>
-<span class="ln" data-n="958">        <span class="t-k">for</span> tau <span class="t-k">in</span> obj.torques.values():</span>
-<span class="ln" data-n="959">            total = total + tau</span>
-<span class="ln" data-n="960">        held = self._constraints.torque_on(obj.<span class="t-b">id</span>)</span>
-<span class="ln" data-n="961">        <span class="t-k">if</span> held <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span>:  <span class="t-c"># A8.10: the constraints' torque acts through the next step</span></span>
-<span class="ln" data-n="962">            total = total + held</span>
-<span class="ln" data-n="963">        alpha = turning.angular_acceleration(total, obj.particle.inertia)</span>
-<span class="ln" data-n="964">        <span class="t-k">return</span> Spin(self._time, theta0, omega0, alpha, cause, <span class="t-b">dict</span>(obj.torques))</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Spin</span><span class="code-where">simulation/scene.py · lines 220–239</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="220" data-last="239"><span class="ln" data-n="220"><span class="t-k">class</span> <span class="t-f">Spin</span>:</span>
+<span class="ln" data-n="221">    <span class="t-d">"""A stretch of the calculator's turning for one rigid body (Tier 6): from</span></span>
+<span class="ln" data-n="222"><span class="t-d">    moment t0 at angle theta0, turning at omega0, with constant angular</span></span>
+<span class="ln" data-n="223"><span class="t-d">    acceleration alpha, the torques in force through it kept, and what began it:</span></span>
+<span class="ln" data-n="224"><span class="t-d">    "start", an edit of "orientation" or "omega", or None for a change of torque</span></span>
+<span class="ln" data-n="225"><span class="t-d">    (A6.11)."""</span></span>
+<span class="ln" data-n="226"></span>
+<span class="ln" data-n="227">    __slots__ = (<span class="t-s">"t0"</span>, <span class="t-s">"theta0"</span>, <span class="t-s">"omega0"</span>, <span class="t-s">"alpha"</span>, <span class="t-s">"cause"</span>, <span class="t-s">"torques"</span>)</span>
+<span class="ln" data-n="228"></span>
+<span class="ln" data-n="229">    <span class="t-k">def</span> <span class="t-f">__init__</span>(self, t0, theta0, omega0, alpha, cause=<span class="t-s">"start"</span>, torques=<span class="t-k">None</span>):</span>
+<span class="ln" data-n="230">        self.t0, self.theta0, self.omega0, self.alpha = t0, theta0, omega0, alpha</span>
+<span class="ln" data-n="231">        self.cause, self.torques = cause, torques <span class="t-k">or</span> {}</span>
+<span class="ln" data-n="232"></span>
+<span class="ln" data-n="233">    <span class="t-k">def</span> <span class="t-f">state</span>(self, t):</span>
+<span class="ln" data-n="234">        <span class="t-d">"""(theta, omega) at moment t, in closed form (A6.4)."""</span></span>
+<span class="ln" data-n="235">        elapsed = t - self.t0</span>
+<span class="ln" data-n="236">        <span class="t-k">return</span> (</span>
+<span class="ln" data-n="237">            turning.orientation_at(self.theta0, self.omega0, self.alpha, elapsed),</span>
+<span class="ln" data-n="238">            turning.angular_velocity_at(self.omega0, self.alpha, elapsed),</span>
+<span class="ln" data-n="239">        )</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Scene._spin</span><span class="code-where">simulation/scene.py · lines 956–965</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="simulation/scene.py" data-first="956" data-last="965"><span class="ln" data-n="956">    <span class="t-k">def</span> <span class="t-f">_spin</span>(self, obj, theta0, omega0, cause):</span>
+<span class="ln" data-n="957">        <span class="t-d">"""A new stretch of turning from now, under the torques in force (A6.11)."""</span></span>
+<span class="ln" data-n="958">        total = <span class="t-n">0.0</span> * NEWTON_METRE</span>
+<span class="ln" data-n="959">        <span class="t-k">for</span> tau <span class="t-k">in</span> obj.torques.values():</span>
+<span class="ln" data-n="960">            total = total + tau</span>
+<span class="ln" data-n="961">        held = self._constraints.torque_on(obj.<span class="t-b">id</span>)</span>
+<span class="ln" data-n="962">        <span class="t-k">if</span> held <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span>:  <span class="t-c"># A8.10: the constraints' torque acts through the next step</span></span>
+<span class="ln" data-n="963">            total = total + held</span>
+<span class="ln" data-n="964">        alpha = turning.angular_acceleration(total, obj.particle.inertia)</span>
+<span class="ln" data-n="965">        <span class="t-k">return</span> Spin(self._time, theta0, omega0, alpha, cause, <span class="t-b">dict</span>(obj.torques))</span></code></pre></div></figure>
   <p>The preset <code>MOTOR_SPINS_A_WHEEL</code>: a 4 kg disc of radius 0.5 m, <var>I</var> = 0.5 kg m², driven by 5 N m for 2 s, stepped every millisecond. Then the same wheel under velocity Verlet:</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from simulation.presets import find_preset, load</span>
 <span class="in">&gt;&gt;&gt; motor = load(find_preset("MOTOR_SPINS_A_WHEEL"))</span>
