@@ -262,5 +262,87 @@
     "analogy": "by analogy with",
     "parallel": "parallel to"
   },
-  "nodes": []
+  "nodes": [
+    {
+      "id": "lodestone-and-amber",
+      "title": "The attraction of lodestone and rubbed amber in Greek, Indian and Chinese sources",
+      "lanes": [
+        6,
+        3
+      ],
+      "regions": [
+        "greece",
+        "china",
+        "india"
+      ],
+      "start": -600,
+      "start_uncertainty": 50,
+      "end": 1600,
+      "end_uncertainty": 0,
+      "kind": "tradition",
+      "worldview": false,
+      "edges": [],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "6-electromagnetism/lodestone-and-amber.md",
+      "survey": "Lodestone attracts iron, and amber rubbed on cloth attracts straw and chaff. The Greek tradition joins the two in Thales of Miletus, reported through Aristotle's De anima, where the magnet is said to have a soul; Gilbert quotes that report in 1600. Plato's Timaeus is the earliest surviving text to describe the attractive power of amber, Lucretius describes the magnet's pull and a chain of iron rings held in contact, and Pliny and Plutarch alone say that amber must first be rubbed. In China the magnet was called the loving stone. The earliest datable Chinese reference is in the Lüshi chunqiu of the late third century BCE, and the Huainanzi lists the attraction of iron among effects that are very hard to understand. Wang Chong, in the first century CE, mentions amber, and Tao Hongjing about 500 CE gives the test for identifying amber: it must attract mustard seed once warmed in the palm. Needham's survey finds Chinese and Greek knowledge of both stones running in parallel, and no Chinese text reaching back to Thales. The Indian strand is open: the Sanskrit and medical attestations of the lodestone were not located in the texts opened for this skeleton.\n\n## Sources\n\n- Joseph Needham, Science and Civilisation in China, vol. 4, part 1, Physics and Physical Technology (Cambridge University Press, 1962): [https://archive.org/details/science-and-civilisation-in-china-volume-4-physics-and-physical-technology-part-1](https://archive.org/details/science-and-civilisation-in-china-volume-4-physics-and-physical-technology-part-1)\n- William Gilbert, De magnete, magneticisque corporibus, et de magno magnete tellure (London, 1600), the Latin first edition: [https://archive.org/details/bim_early-english-books-1475-1640_g-gilberti-de-magne_gilbert-william-m-d_1600](https://archive.org/details/bim_early-english-books-1475-1640_g-gilberti-de-magne_gilbert-william-m-d_1600)\n- Silvanus P. Thompson, Gilbert of Colchester, father of electrical science (Chiswick Press, 1903), a reprint of the electrics chapter of De magnete, book II: [https://archive.org/details/gilbertofcolches00gilb](https://archive.org/details/gilbertofcolches00gilb)\n"
+    },
+    {
+      "id": "chinese-compass-and-declination",
+      "title": "The south-pointer and the declination of the needle in Chinese sources",
+      "lanes": [
+        6,
+        14
+      ],
+      "regions": [
+        "china"
+      ],
+      "start": 1040,
+      "start_uncertainty": 4,
+      "end": 1190,
+      "end_uncertainty": 5,
+      "kind": "tradition",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "lodestone-and-amber"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "6-electromagnetism/chinese-compass-and-declination.md",
+      "survey": "The Wu Jing Zongyao, with a preface of 1040, describes a floating fish-shaped iron leaf that points south. Shen Kuo's Mengxi bitan (Dream Pool Essays), written about 1088, gives the basic text: a needle rubbed with lodestone and hung from a single new silk fibre points south, though it inclines slightly east of south, and some needles point north. Needham calls this the earliest clear description of the compass needle in any language and the first clear statement of magnetic declination, four centuries before the declination Columbus is traditionally credited with finding in 1492. The work has 30 volumes and 609 articles, as Springer's dictionary entry records. Use at sea is recorded in Zhu Yu's Pingzhou ketan, written between 1111 and 1117, where pilots steer by the south-pointing needle in dark weather, and in an account of a mission to Korea of about 1123, which describes a floated needle. Needham argues that these records show Chinese ships carried the compass to sea, and that the reading which gave the credit to Arab traders at Canton rested on an earlier mistranslation.\n\n## Sources\n\n- Joseph Needham, Science and Civilisation in China, vol. 4, part 1, Physics and Physical Technology (Cambridge University Press, 1962), the sections on the magnetic compass, Shen Kua and the navigational texts: [https://archive.org/details/science-and-civilisation-in-china-volume-4-physics-and-physical-technology-part-1](https://archive.org/details/science-and-civilisation-in-china-volume-4-physics-and-physical-technology-part-1)\n- Entry \"Dream Pool Essays (《梦溪笔谈》)\", Contextual Dictionary of Chinese Cultural Knowledge (Springer, Singapore, 2025), p. 870: [https://doi.org/10.1007/978-981-99-5009-6_10272](https://doi.org/10.1007/978-981-99-5009-6_10272)\n"
+    },
+    {
+      "id": "gilbert-de-magnete",
+      "title": "Gilbert's De magnete (1600), the terrella and the Earth as a magnet",
+      "lanes": [
+        6,
+        1
+      ],
+      "regions": [
+        "europe"
+      ],
+      "start": 1600,
+      "start_uncertainty": 0,
+      "end": 1600,
+      "end_uncertainty": 0,
+      "kind": "theory",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "lodestone-and-amber"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "6-electromagnetism/gilbert-de-magnete.md",
+      "survey": "William Gilbert, a physician of London, published De magnete, magneticisque corporibus, et de magno magnete tellure in 1600. His method was experiment with lodestones cut into spheres, which he called terrellae, little earths. A compass needle set on a terrella turns toward its poles and dips at angles that change over its surface, as needles dip over the Earth. Gilbert argued from this that the globe of the Earth is itself a great magnet, and that the needle's direction comes from the Earth's poles. The rival view, that the celestial poles direct it, he found in a little work by Petrus Peregrinus about two hundred years old. He perfected Robert Norman's dipping needle, collected declination and inclination in many regions, and tested the old fable that a diamond stops a magnet by surrounding a loadstone with seventy diamonds. Book II treats the electrics, amber and jet and the bodies that act like them; the Latin electricus comes from electrum, the Greek name for amber. Needham notes that the preparation for Gilbert's ideas on the cosmic role of magnetism, and for Kepler's, had been Chinese.\n\n## Sources\n\n- William Gilbert, De magnete, magneticisque corporibus, et de magno magnete tellure (London, 1600), the Latin first edition: [https://archive.org/details/bim_early-english-books-1475-1640_g-gilberti-de-magne_gilbert-william-m-d_1600](https://archive.org/details/bim_early-english-books-1475-1640_g-gilberti-de-magne_gilbert-william-m-d_1600)\n- Silvanus P. Thompson, Gilbert of Colchester, father of electrical science (Chiswick Press, 1903), a reprint of the electrics chapter of De magnete, book II: [https://archive.org/details/gilbertofcolches00gilb](https://archive.org/details/gilbertofcolches00gilb)\n- Joseph Needham, Science and Civilisation in China, vol. 4, part 1, Physics and Physical Technology (Cambridge University Press, 1962): [https://archive.org/details/science-and-civilisation-in-china-volume-4-physics-and-physical-technology-part-1](https://archive.org/details/science-and-civilisation-in-china-volume-4-physics-and-physical-technology-part-1)\n"
+    }
+  ]
 }
