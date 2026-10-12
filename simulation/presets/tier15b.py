@@ -92,38 +92,3 @@ TIER15B_PRESETS = [
         evidence=_mercury_evidence,
     ),
 ]
-
-
-BLACK_HOLE_SUN_MASSES = 10.0  # the black hole's mass, in solar masses (the Sun's GM times ten)
-BLACK_HOLE_GM = BLACK_HOLE_SUN_MASSES * GM  # m^3/s^2
-LIGHT_SPEED = 299792458.0  # m/s, exact
-SCHWARZSCHILD_RADIUS = 2.0 * BLACK_HOLE_GM / (LIGHT_SPEED * LIGHT_SPEED)  # r_s, metres
-BH_ECCENTRICITY = 0.7  # periapsis at 4 r_s: a = 4 r_s / (1 − e), above the ISCO (λ = 3.4 > 3)
-BH_SEMI_MAJOR_AXIS = 4.0 * SCHWARZSCHILD_RADIUS / (1.0 - BH_ECCENTRICITY)  # metres
-
-
-def black_hole_orbits(scene):
-    """A test particle at periapsis, 4 r_s from a 10 solar-mass black hole, with Newton's speed.
-
-    The Scene integrates Newton's law: the black hole's pull alone, with its GM. The Schwarzschild
-    precession of the same orbit comes from the engine's run (engine/tier15b_geodesics), in the explainer."""
-    speed = math.sqrt(BLACK_HOLE_GM * (1.0 + BH_ECCENTRICITY) / (BH_SEMI_MAJOR_AXIS * (1.0 - BH_ECCENTRICITY)))
-    scene.set_axes(2)
-    scene.add_body("Black hole", Vector2(ZERO, ZERO), Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-                   gm=Quantity(BLACK_HOLE_GM, GM_DIMENSION))  # fmt: skip
-    scene.add_body("Test particle", Vector2(Quantity(4.0 * SCHWARZSCHILD_RADIUS, METRE), ZERO),
-                   Vector2(0.0 * METRE_PER_SECOND, Quantity(speed, METRE_PER_SECOND)),
-                   gm=Quantity(1.0, GM_DIMENSION))  # fmt: skip (its GM, 1 m^3/s^2, is 10^-21 of the hole's)
-
-
-BLACK_HOLE_PRESETS = [
-    _preset(
-        "BLACK_HOLE_ORBITS",
-        "A 10 solar-mass black hole: an orbit at 4 r_s precesses strongly",
-        "A test particle at periapsis 4 r_s from a 10 solar-mass black hole; Newton's law keeps its "
-        "ellipse, and the Schwarzschild orbit precesses by 259 degrees a revolution, against 79 from "
-        "the first-order formula.",
-        black_hole_orbits,
-        "Test particle",
-    ),
-]
