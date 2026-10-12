@@ -201,6 +201,6 @@ Slots: four of the session's ten go to the road-tree, five to the engine's front
   memory were wrong.
 - Open sources with curl through the proxy, Crossref and OpenAlex; WebFetch does not resolve hosts in the container,
   and publishers block scripts. Archive.org scans are where quotations and numbers are checked.
-- Cite by section, article or proposition, not by page, unless the page was seen.
-- A date or figure in this plan is a lead, not a fact: the exemplars corrected the Tantrasaṅgraha's date to
+- Cite by section, article or proposition; a page number only where the page was seen.
+- A date or figure in this plan is a lead to verify: the exemplars corrected the Tantrasaṅgraha's date to
   22 to 27 March 1500 from its own chronograms.
