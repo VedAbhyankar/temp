@@ -1,0 +1,3 @@
+euclid-ptolemy-optics parallel ptolemaic-astronomy
+kepler-optics parallel kepler-laws
+special-relativity refutes luminiferous-aether
