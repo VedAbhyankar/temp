@@ -24,9 +24,6 @@ Newton's Philosophiae naturalis principia mathematica of 1687 stated three laws 
 
 - Newton, I., Mathematical Principles of Natural Philosophy, translated by Andrew Motte, 1729; the 1846 American printing, archive.org. [archive.org](https://archive.org/details/newtonspmathema00newtrich)
 - Newton, I., the 1729 Motte translation, archive.org preview of the first English edition. [archive.org](https://archive.org/details/bub_gb_Tm0FAAAAQAAJ)
+- Newton, I., the 1729 Motte translation, a second scan, Internet Archive. [archive.org](https://archive.org/details/bim_eighteenth-century_principia-english-th_newton-sir-isaac_1729_1)
+- Newton, I., the Motte translation as revised by Florian Cajori, Internet Archive. [archive.org](https://archive.org/details/100878576)
 - Stanford Encyclopedia of Philosophy, Newton's Principia. [SEP](https://plato.stanford.edu/entries/newton-principia/)
-
-### Carried from the merged node `newtonian-gravitation`
-
-- Isaac Newton, Principia, the English translation by Andrew Motte (1729), Internet Archive: [https://archive.org/details/bim_eighteenth-century_principia-english-th_newton-sir-isaac_1729_1](https://archive.org/details/bim_eighteenth-century_principia-english-th_newton-sir-isaac_1729_1)
-- Isaac Newton, Newton's Principia: the mathematical principles of natural philosophy, the Motte translation as revised by Florian Cajori (1846 reprint), Internet Archive: [https://archive.org/details/100878576](https://archive.org/details/100878576)

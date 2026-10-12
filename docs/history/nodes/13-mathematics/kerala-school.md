@@ -215,7 +215,11 @@ heliocentric descriptions as two frames of one motion.
   (London: Springer, 2011), <https://doi.org/10.1007/978-0-85729-036-6>
 - K. V. Sarma, *Gaṇita-Yukti-Bhāṣā (Rationales in Mathematical Astronomy) of Jyeṣṭhadeva*, with explanatory notes by
   K. Ramasubramanian, M. D. Srinivas and M. S. Sriram, 2 vols. (New Delhi: Hindustan Book Agency, 2008),
-  <https://doi.org/10.1007/978-93-86279-37-8>
+  <https://doi.org/10.1007/978-93-86279-37-8>; volume 1 in the Springer printing,
+  <https://doi.org/10.1007/978-93-86279-36-1>; a scan of volume 2 on the Internet Archive (opened; the scanned text
+  is not readable as OCR): <https://archive.org/details/ganitayuktibhasasarmak.v.ramasubramaniank.srinivasm.d.sriramm.s.vol2_733_K>
+- Nīlakaṇṭha Somayājī, *Tantrasaṅgraha*, the Sanskrit text, ed. K. Sambasiva Sastri (Trivandrum Sanskrit Series,
+  1958), in the Digital Library of India: <https://archive.org/details/in.ernet.dli.2015.485530>
 - C. M. Whish, "On the Hindú Quadrature of the Circle, and the Infinite Series of the Proportion of the Circumference
   to the Diameter Exhibited in the Four Śástras, the Tantra Sangraham, Yucti Bháshá, Carana Padhati, and
   Sadratnamála", *Transactions of the Royal Asiatic Society of Great Britain and Ireland* 3 (1834): 509–523,
@@ -223,6 +227,10 @@ heliocentric descriptions as two frames of one motion.
 
 ### Secondary scholarship
 
+- A. K. Bag, *Mathematics in Ancient and Medieval India* (Varanasi: Chaukhambha Orientalia, 1979), full text read;
+  the Internet Archive item recorded for it carries an identifier naming another book, *Culture and History of
+  Mathematics*, so the link needs a check:
+  <https://archive.org/details/culture-and-history-of-mathematics-k.-v.-sarma-k.-ramasubramanian-m.-d.-srinivas>
 - C. T. Rajagopal and M. S. Rangachari, "On an untapped source of medieval Keralese mathematics", *Archive for
   History of Exact Sciences* 18 (1978): 89–102, <https://doi.org/10.1007/BF00348142>
 - C. T. Rajagopal and M. S. Rangachari, "On medieval Kerala mathematics", *Archive for History of Exact Sciences* 35
@@ -238,13 +246,3 @@ heliocentric descriptions as two frames of one motion.
   <https://science.thewire.in/society/history/madhava-and-the-uninfluential-discovery-of-calculus/>
 - Harikrishna V. J., V. Rao and S. Bhat, "Madhava's Pi-Series in the Modern Context" (preprint, 2026),
   <https://arxiv.org/abs/2602.14484>
-
-### Carried from the merged node `kerala-school-astronomy`
-
-- Ganita-Yukti-Bhasa (Rationales in Mathematical Astronomy) of Jyesthadeva, volume I, Springer, 2008: [https://doi.org/10.1007/978-93-86279-36-1](https://doi.org/10.1007/978-93-86279-36-1)
-- Nilakantha Somasutvan, Tantrasamgraha, edited by K. Sambasiva Sastri (Trivandrum Sanskrit Series, 1958), in the Digital Library of India: [https://archive.org/details/in.ernet.dli.2015.485530](https://archive.org/details/in.ernet.dli.2015.485530)
-
-### Carried from the merged node `kerala-series`
-
-- A. K. Bag, Mathematics in Ancient and Medieval India (Varanasi: Chaukhambha Orientalia, 1979), full text read: [archive.org](https://archive.org/details/culture-and-history-of-mathematics-k.-v.-sarma-k.-ramasubramanian-m.-d.-srinivas)
-- K. V. Sarma, K. Ramasubramanian, M. D. Srinivas and M. S. Sriram, Ganita Yukti Bhasa (Rationales in Mathematical Astronomy) of Jyesthadeva, Volume 2 (opened; the scanned text is not readable as OCR): [archive.org](https://archive.org/details/ganitayuktibhasasarmak.v.ramasubramaniank.srinivasm.d.sriramm.s.vol2_733_K)

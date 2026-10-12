@@ -118,7 +118,9 @@ number chosen for convenience in computing, and the precision of P reflects that
 ### Area under a velocity graph: the Jupiter trapezoids
 
 In 2016 Ossendrijver published a reading of five tablets from Babylon, dated 350 to 50 BCE, that changed the
-established picture of this astronomy as purely arithmetical. One text (BM 40054, "Text A") gives Jupiter's daily
+established picture of this astronomy as purely arithmetical: four published tablets that compute Jupiter's
+displacement as the area of a trapezoid, and a newly identified fifth that gives the same computation in
+arithmetical form (Ossendrijver 2016, abstract). One text (BM 40054, "Text A") gives Jupiter's daily
 displacement after its first appearance:
 
 > The White Star (= Jupiter): on the day of its (1st) appearance its displacement is 0;12, until 1,0 (= 60) days
@@ -230,7 +232,8 @@ can be checked against the scheme's 391.
   Texts* (Vienna: Österreichische Akademie der Wissenschaften, 2006), introduction pp. IX–X: the Goal-Year intervals.
   Scan: <https://archive.org/details/hunger-adart>
 - M. Ossendrijver, "Ancient Babylonian astronomers calculated Jupiter's position from the area under a time-velocity
-  graph", *Science* 351 (2016): 482–484, <https://doi.org/10.1126/science.aad8085>
+  graph", *Science* 351 (2016): 482–484, <https://doi.org/10.1126/science.aad8085>; author's copy, abstract and
+  introduction read: <https://userpage.fu-berlin.de/ossendrijver/ossendrijver-2016-science-all.pdf>
 
 ### Secondary scholarship
 
@@ -267,11 +270,3 @@ can be checked against the scheme's 391.
   <https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html>; Moon fact sheet (synodic period 29.53 d):
   <https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html>; Earth fact sheet (tropical year 365.242 d,
   sidereal year 365.256 d): <https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html>
-
-### Carried from the merged node `babylonian-systems-a-b`
-
-- Hermann Hunger and John M. Steele, The Babylonian Astronomical Compendium MUL.APIN (Routledge, 2018): [https://www.routledge.com/The-Babylonian-Astronomical-Compendium-MULAPIN/Hunger-Steele/p/book/9781315168722](https://www.routledge.com/The-Babylonian-Astronomical-Compendium-MULAPIN/Hunger-Steele/p/book/9781315168722)
-
-### Carried from the merged node `babylonian-jupiter-kinematics`
-
-- Ossendrijver, M., the same article, author's copy. [PDF](https://userpage.fu-berlin.de/ossendrijver/ossendrijver-2016-science-all.pdf)
