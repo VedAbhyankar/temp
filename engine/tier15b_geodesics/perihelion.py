@@ -58,7 +58,9 @@ def run(gm, a, e, orbits, steps_per_orbit, c=orbit.C_SPEED, relativistic=True):
     w = 0.0
     angles = [0.0]
     worst = 0.0
-    for i in range(orbits * steps_per_orbit):
+    # Half a revolution past the last orbit, so the last perihelion (advanced by Δ, so just past
+    # 2πN) lies inside the run and is detected.
+    for i in range(int(round((orbits + 0.5) * steps_per_orbit))):
         un, wn = orbit.rk4_step(u, w, h, k, eps)
         if w > 0.0 >= wn:
             s = _hermite_crossing(w, wn, orbit.acceleration(u, k, eps),
