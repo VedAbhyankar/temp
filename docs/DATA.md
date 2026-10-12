@@ -149,7 +149,7 @@ may be set beside one measurement: Newton's and Einstein's predictions of Mercur
   archive.org/details/in.ernet.dli.2015.212833, p. 86 from the text layer, whose page marks are OCR): "The intensity of the
   hydrogen lines is at a maximum in the neighborhood of Class A0." Menzel placed it at A3 (as Payne reports it); Payne
   thought "no significant maximum can in fact be derived", the intensity falling off rapidly beyond A5. The class's
-  temperature is not in the pages read; the calculator's 9870 K is the model's peak, not a measured class temperature.
+  temperature is not in the pages read; the calculator's 9870 K is the model's peak, and the class's temperature is unmeasured here.
 - Payne's relative abundances, Table XXVIII at p. 184 (read from the page image), the logarithm of a_r as printed:
   H 11, He 8.3, Si 4.8, Ca 4.8, Fe 4.8 (the scale is hers, normalised at marginal appearance). The comment on hydrogen
   and helium, p. 188: "The enormous abundance derived for these elements in the stellar atmosphere is almost certainly
