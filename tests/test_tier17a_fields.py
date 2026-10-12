@@ -14,11 +14,14 @@ relative deviation at N = 200, 400, 800 is below 1e-5, and it falls as N grows.
 
 from engine.tier0_kinematics_scalar.quantity import METRE, Quantity, decimal
 from engine.tier2_dynamics.units import KILOGRAM
+from engine.tier3_energy.units import JOULE
 from engine.tier9_oscillation import chain
-from engine.tier9_oscillation.units import LIGHT, STIFFNESS
+from engine.tier9_oscillation.units import LIGHT
 from engine.tier17a_fields import casimir
 
-SPACING = decimal("1", METRE)  # a lattice spacing of one metre keeps the sums' scale plain
+SPACING = decimal(
+    "1", METRE
+)  # a lattice spacing of one metre keeps the sums' scale plain
 MASS = decimal("1", KILOGRAM)
 
 
@@ -32,7 +35,7 @@ def test_a_classical_chain_has_zero_ground_energy_but_its_quantized_modes_do_not
     modes = chain.normal_modes(6, MASS, stiffness_for(SPACING), "fixed")
     omegas = [omega for omega, _ in modes]
     zero_point = casimir.zero_point_energy(6, SPACING)
-    summed = sum((casimir.HBAR * w * 0.5 for w in omegas), Quantity(0.0, casimir.HBAR.dimension))
+    summed = sum((casimir.HBAR * w * 0.5 for w in omegas), Quantity(0.0, JOULE))
     assert zero_point.value > 0.0
     assert abs(zero_point.value - summed.value) <= zero_point.radius + summed.radius
 
