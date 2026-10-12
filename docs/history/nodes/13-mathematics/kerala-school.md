@@ -13,6 +13,8 @@ edges:
 - builds-on: aryabhatiya
 - parallel: tycho-brahe-observations
 - parallel: copernican-heliocentrism
+- builds-on: siddhantic-astronomy
+- builds-on: bhaskara-instantaneous-speed
 tiers: [5]
 chapters: [interlude-b-truncation-rounding-and-the-declared-error]
 status: survey
@@ -31,7 +33,10 @@ observed eclipses for 55 years. Nīlakaṇṭha himself (1444–1545) studied as
 and Jyeṣṭhadeva, his younger contemporary, wrote the *Gaṇita-yukti-bhāṣā*, "rationales in mathematical astronomy",
 about 1530 (Ramasubramanian and Sriram 2011, introduction). Mādhava's own surviving works are minor; the series are
 his because every later Kerala author attributes them to him, and the *Yuktibhāṣā* names him for the arctangent
-series explicitly.
+series explicitly. A. K. Bag (1979) dates Mādhava to about 1400 from an epoch used in his *Veṇvāroha*, and reports that later
+writers called him a golavid, an expert on the sphere; Bag's chapter on trigonometry lists the series with their
+proofs and names the *Yuktibhāṣā* as quoting Mādhava (the *Yuktibhāṣā* volume 2 scan opened for that check was not
+readable as text: unverified there, and verified here from the 2008 edition).
 
 The school's texts are Sanskrit verse, except the *Yuktibhāṣā*, written in Malayalam prose. The *Tantrasaṅgraha* of
 Nīlakaṇṭha, about 430 verses in eight chapters, gives its own dates in the kaṭapayādi letter-numerals of its first and
@@ -233,3 +238,13 @@ heliocentric descriptions as two frames of one motion.
   <https://science.thewire.in/society/history/madhava-and-the-uninfluential-discovery-of-calculus/>
 - Harikrishna V. J., V. Rao and S. Bhat, "Madhava's Pi-Series in the Modern Context" (preprint, 2026),
   <https://arxiv.org/abs/2602.14484>
+
+### Carried from the merged node `kerala-school-astronomy`
+
+- Ganita-Yukti-Bhasa (Rationales in Mathematical Astronomy) of Jyesthadeva, volume I, Springer, 2008: [https://doi.org/10.1007/978-93-86279-36-1](https://doi.org/10.1007/978-93-86279-36-1)
+- Nilakantha Somasutvan, Tantrasamgraha, edited by K. Sambasiva Sastri (Trivandrum Sanskrit Series, 1958), in the Digital Library of India: [https://archive.org/details/in.ernet.dli.2015.485530](https://archive.org/details/in.ernet.dli.2015.485530)
+
+### Carried from the merged node `kerala-series`
+
+- A. K. Bag, Mathematics in Ancient and Medieval India (Varanasi: Chaukhambha Orientalia, 1979), full text read: [archive.org](https://archive.org/details/culture-and-history-of-mathematics-k.-v.-sarma-k.-ramasubramanian-m.-d.-srinivas)
+- K. V. Sarma, K. Ramasubramanian, M. D. Srinivas and M. S. Sriram, Ganita Yukti Bhasa (Rationales in Mathematical Astronomy) of Jyesthadeva, Volume 2 (opened; the scanned text is not readable as OCR): [archive.org](https://archive.org/details/ganitayuktibhasasarmak.v.ramasubramaniank.srinivasm.d.sriramm.s.vol2_733_K)

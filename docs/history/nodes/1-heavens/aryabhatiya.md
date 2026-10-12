@@ -11,6 +11,7 @@ kind: theory
 worldview: no
 edges:
 - parallel: siddhantic-astronomy
+- builds-on: indian-sine-tables
 tiers: []
 chapters: []
 status: skeleton

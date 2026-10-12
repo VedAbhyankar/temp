@@ -12,6 +12,7 @@ worldview: no
 edges:
 - builds-on: galilean-kinematics
 - refutes: cartesian-mechanics
+- parallel: huygens-wave-theory
 tiers: []
 chapters: []
 status: skeleton

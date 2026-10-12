@@ -11,6 +11,7 @@ kind: theory
 worldview: no
 edges:
 - parallel: merton-calculators
+- builds-on: aryabhatiya
 tiers: []
 chapters: []
 status: skeleton

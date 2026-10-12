@@ -11,6 +11,7 @@ kind: tradition
 worldview: no
 edges:
 - builds-on: ptolemaic-astronomy
+- transmitted-to: islamic-algebra
 tiers: []
 chapters: []
 status: skeleton

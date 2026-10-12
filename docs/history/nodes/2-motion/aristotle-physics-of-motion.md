@@ -9,7 +9,8 @@ end: 1700
 end_uncertainty: 60
 kind: theory
 worldview: no
-edges: []
+edges:
+- parallel: aristotelian-cosmos
 tiers: []
 chapters: []
 status: skeleton

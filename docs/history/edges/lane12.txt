@@ -1,3 +1,0 @@
-stellar-spectra-classification builds-on spectral-analysis
-saha-ionisation-equation builds-on stellar-spectra-classification
-saha-ionisation-equation parallel boltzmann-statistical-mechanics

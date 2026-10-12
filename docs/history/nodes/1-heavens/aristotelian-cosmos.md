@@ -11,6 +11,7 @@ kind: worldview
 worldview: yes
 edges:
 - builds-on: homocentric-spheres
+- builds-on: aristotle-physics-of-motion
 tiers: []
 chapters: []
 status: skeleton

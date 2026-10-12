@@ -11,6 +11,7 @@ kind: theory
 worldview: no
 edges:
 - parallel: caloric-theory
+- transmitted-to: complex-and-fourier-analysis
 tiers: []
 chapters: []
 status: survey

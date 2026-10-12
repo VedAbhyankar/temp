@@ -1,5 +1,0 @@
-early-metrology builds-on egyptian-star-clocks
-early-metrology parallel babylonian-sexagesimal-computation
-early-metrology parallel egyptian-mathematics
-medieval-experimental-method builds-on ibn-al-haytham-optics
-medieval-experimental-method transmitted-to perspectivist-optics

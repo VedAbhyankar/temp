@@ -10,6 +10,9 @@ end_uncertainty: 0
 kind: paradigm
 worldview: no
 edges:
+- builds-on: planck-radiation-law
+- builds-on: light-quanta
+- builds-on: boltzmann-statistical-mechanics
 tiers: [12, 14d]
 chapters: []
 status: survey

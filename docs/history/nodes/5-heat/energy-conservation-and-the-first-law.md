@@ -12,6 +12,7 @@ worldview: no
 edges:
 - refutes: caloric-theory
 - parallel: carnot-and-the-motive-power-of-heat
+- builds-on: leibnizian-vis-viva
 tiers: []
 chapters: []
 status: survey

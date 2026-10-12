@@ -12,6 +12,7 @@ worldview: yes
 edges:
 - parallel: aristotle-physics-of-motion
 - parallel: mohist-canon-mechanics
+- parallel: vaisesika-atomism
 tiers: []
 chapters: []
 status: skeleton
