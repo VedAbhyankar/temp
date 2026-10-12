@@ -76,3 +76,7 @@ Read with `owner_notes_2026-10-09.md` (items 25 to 57). Numbered on from there.
     judgement. Decided: no fixed percentage. A truncated theory carries its model error (the first omitted term, or a
     sourced estimate) beside its numerical range; comparisons combine it with the measured σ; refusal only where the
     expansion breaks down (`docs/DATA.md`, "A model's own error"). Item 70's 10 % is withdrawn.
+73. The advanced physics (groups, fields, gauges, operators) is built on mathematics the project builds itself, as
+    vectors were, complex numbers included. The tiers from 14a onward used Python's complex and ad hoc matrices; the
+    plan to build the types (complex discs, linear algebra, the FFT, groups, fields, lattice gauge links) is
+    `mathematics_advanced.md`.
