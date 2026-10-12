@@ -12,6 +12,8 @@ _ADV = "engine.tier13a_continuum.advection"
 _ADV_TESTS = "tests/test_tier13a_advection.py::"
 _PROJ = "engine.tier13a_continuum.projection"
 _PROJ_TESTS = "tests/test_tier13a_projection.py::"
+_CAV = "engine.tier13a_continuum.cavity"
+_CAV_TESTS = "tests/test_tier13a_cavity.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -144,6 +146,35 @@ ASSUMPTIONS = (
             f"{_PROJ_TESTS}test_the_self_advected_vortex_gains_a_divergence_without_pressure",
             f"{_PROJ_TESTS}test_the_projected_vortex_keeps_its_divergence_below_1e10_after_a_step",
             f"{_PROJ_TESTS}test_a_place_reads_as_a_vector_of_quantities_in_the_field_dimension",
+        ],
+    ),
+    Assumption(
+        "A13a.2.2",
+        "The walled cavity: a staggered grid, no slip by ghost cells, and the pressure's Neumann condition at each wall",
+        "The lid-driven cavity of unit side L and lid speed U = 1 is a MAC grid of N by N cells, h = L/N: u on "
+        "the vertical faces, v on the horizontal, pressure at the centres. Each wall's normal velocity is zero on "
+        "its face, so no fluid crosses a wall, and the faces it cuts are never corrected. No slip is by ghost "
+        "rows and columns: the tangential ghost is the negative of its neighbour at a fixed wall and "
+        "2U minus the neighbour at the lid. The pressure solve is SOR on the cell-centred five-point Laplacian "
+        "with the mirrored ghost (the Neumann condition), whose right side is div u* / dt, so the divergence and "
+        "the Poisson operator share one stencil. The residual tolerance is 1e-6 per second; the steady criterion is "
+        "a largest face-velocity rate of change at or below 1e-3 per second. Re = U L / nu. Upwind advection adds "
+        "the numerical viscosity U h / 2 (labelled estimate, first order): at N = 24 the effective Re is about 33, "
+        "so the centreline minimum's error against Ghia, Ghia and Shin (1982) is measured here, and is not set to zero. "
+        "The Ghia minimum is UNVERIFIED (from memory of Table I, the paper not opened). The periodic path of 13a.2.1 "
+        "is unchanged.",
+        [
+            f"{_CAV}.run_to_steady",
+            f"{_CAV}._ghost_u",
+            f"{_CAV}._ghost_v",
+            f"{_CAV}._poisson",
+            f"{_CAV}._neighbour_sum",
+            f"{_CAV}.centreline_minimum",
+            f"{_CAV}.max_divergence",
+        ],
+        [
+            f"{_CAV_TESTS}test_the_walled_cavity_centreline_minimum_agrees_with_ghia",
+            f"{_CAV_TESTS}test_the_walls_pass_no_fluid_and_the_projection_leaves_the_divergence_below_1e6",
         ],
     ),
 )
