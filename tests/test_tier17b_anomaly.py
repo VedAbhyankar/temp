@@ -42,7 +42,7 @@ def test_schwinger_one_loop_agrees_with_the_measurement_to_about_0_15_percent():
 
 
 def test_schwinger_one_loop_is_still_outside_the_measured_sigma():
-    # about 1.35e7 sigma: the remaining gap is the higher orders, not the one-loop term
+    # about 1.35e7 sigma: the remaining gap is the higher orders, which the one-loop term omits
     assert 1.0e7 < gap_in_sigma(qed_anomaly(ALPHA, 1)) < 1.7e7
 
 
