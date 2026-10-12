@@ -30,3 +30,22 @@ def test_the_run_says_the_coordinate_time_diverges_toward_the_horizon():
     to_1_01 = plunge.plunge(X0, LAM, x_stop=1.01, h=1e-4)
     assert "diverged" in to_1_01["reason"]
     assert to_1_01["t"] > to_1_1["t"]
+
+
+def test_the_angle_swept_matches_the_quadrature_of_root_lambda_over_x_squared():
+    """dφ/dσ = √λ/x², since L = √λ c r_s: the run's angle to 1.1 r_s agrees with ∫ √λ dx/(x²√(Ê² − V))
+    by Simpson's rule after x = x0 − s² (A15b.1)."""
+    import math
+
+    to_1_1 = plunge.plunge(X0, LAM, x_stop=1.1, h=1e-4)
+    e2, s_max, n = radii.effective_potential(X0, LAM), math.sqrt(X0 - 1.1), 4000
+
+    def f(s):
+        if s == 0.0:
+            return 2.0 / math.sqrt(radii.potential_slope(X0, LAM)) * math.sqrt(LAM) / X0 ** 2
+        x = X0 - s * s
+        return 2.0 * s / math.sqrt(e2 - radii.effective_potential(x, LAM)) * math.sqrt(LAM) / x ** 2
+
+    hh = s_max / n
+    phi = (f(0.0) + f(s_max) + sum((4 if i % 2 else 2) * f(i * hh) for i in range(1, n))) * hh / 3
+    assert abs(to_1_1["phi"] - phi) < 1e-6

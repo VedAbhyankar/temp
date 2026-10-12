@@ -3,7 +3,9 @@
 Released at rest at x0 (in r_s) with λ = L²/(c² r_s²), the particle has Ê² = V(x0). In the time
 σ = c τ / r_s, its radius obeys (dx/dσ)² = Ê² − V(x) with V of radii.py, so
 
-    d²x/dσ² = −V'(x)/2,    dt̂/dσ = Ê/(1 − 1/x),    dφ/dσ = λ/x²,    t̂ = c t / r_s.
+    d²x/dσ² = −V'(x)/2,    dt̂/dσ = Ê/(1 − 1/x),    dφ/dσ = √λ/x²,    t̂ = c t / r_s,
+
+since dφ/dτ = L/r² and L = √λ c r_s.
 
 Each is integrated by classical Runge–Kutta of order 4 in σ (A15b.4). The proper time from x0 to the
 horizon is exact up to quadrature: τ_h = ∫_1^{x0} dx/√(Ê² − V(x)), by Simpson's rule after the
@@ -41,11 +43,12 @@ def plunge(x0, lam, x_stop=1.01, h=1e-5, max_steps=10_000_000):
     if not 1.0 < x_stop < x0:
         raise ValueError("the run stops between the horizon and the release (A15b.4)")
     e_hat = math.sqrt(release(x0, lam))
+    root_lam = math.sqrt(lam)  # L/(c r_s)
     x, v, t, phi, sigma = x0, 0.0, 0.0, 0.0, 0.0
 
     def rhs(state):
         xs, vs, ts, ps = state
-        return (vs, _accel(xs, lam), e_hat / (1.0 - 1.0 / xs), lam / (xs * xs))
+        return (vs, _accel(xs, lam), e_hat / (1.0 - 1.0 / xs), root_lam / (xs * xs))  # dφ/dσ = √λ/x² (A15b.1)
 
     state = (x, v, t, phi)
     for _ in range(max_steps):

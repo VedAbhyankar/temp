@@ -98,12 +98,12 @@ BLACK_HOLE_SUN_MASSES = 10.0  # the black hole's mass, in solar masses (the Sun'
 BLACK_HOLE_GM = BLACK_HOLE_SUN_MASSES * GM  # m^3/s^2
 LIGHT_SPEED = 299792458.0  # m/s, exact
 SCHWARZSCHILD_RADIUS = 2.0 * BLACK_HOLE_GM / (LIGHT_SPEED * LIGHT_SPEED)  # r_s, metres
-BH_ECCENTRICITY = 0.7  # perihelion at 4 r_s: a = 4 r_s / (1 − e), above the ISCO (λ = 3.4 > 3)
+BH_ECCENTRICITY = 0.7  # periapsis at 4 r_s: a = 4 r_s / (1 − e), above the ISCO (λ = 3.4 > 3)
 BH_SEMI_MAJOR_AXIS = 4.0 * SCHWARZSCHILD_RADIUS / (1.0 - BH_ECCENTRICITY)  # metres
 
 
 def black_hole_orbits(scene):
-    """A test particle at perihelion, 4 r_s from a 10 solar-mass black hole, with Newton's speed.
+    """A test particle at periapsis, 4 r_s from a 10 solar-mass black hole, with Newton's speed.
 
     The Scene integrates Newton's law: the black hole's pull alone, with its GM. The Schwarzschild
     precession of the same orbit comes from the engine's run (engine/tier15b_geodesics), in the explainer."""
@@ -120,7 +120,7 @@ BLACK_HOLE_PRESETS = [
     _preset(
         "BLACK_HOLE_ORBITS",
         "A 10 solar-mass black hole: an orbit at 4 r_s precesses strongly",
-        "A test particle at perihelion 4 r_s from a 10 solar-mass black hole; Newton's law keeps its "
+        "A test particle at periapsis 4 r_s from a 10 solar-mass black hole; Newton's law keeps its "
         "ellipse, and the Schwarzschild orbit precesses by 259 degrees a revolution, against 79 from "
         "the first-order formula.",
         black_hole_orbits,
