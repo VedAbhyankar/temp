@@ -264,6 +264,28 @@
   },
   "nodes": [
     {
+      "id": "babylonian-sexagesimal-computation",
+      "title": "Babylonian sexagesimal place-value computation and the reciprocal tables",
+      "lanes": [
+        13
+      ],
+      "regions": [
+        "mesopotamia"
+      ],
+      "start": -2000,
+      "start_uncertainty": 200,
+      "end": 75,
+      "end_uncertainty": 100,
+      "kind": "method",
+      "worldview": false,
+      "edges": [],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "13-mathematics/babylonian-sexagesimal-computation.md",
+      "survey": "The Babylonian number system was sexagesimal, base 60, with a positional notation in which a digit's value depends on its place (unverified). Tables of reciprocals give, for each number whose only prime factors are 2, 3 and 5, a finite sexagesimal reciprocal, while the reciprocals of numbers such as 7 and 11 do not terminate (unverified). The tablet YBC 7289, of the Old Babylonian period, gives the square root of 2 in four sexagesimal figures, 1;24,51,10, a value that is accurate to about six decimal places and is the closest three-place sexagesimal approximation to the root (unverified). The tablet's date and its diagonal computation are argued from the context of the other Old Babylonian texts (unverified). The Neugebauer and Sachs edition of 1945 and the Fowler and Robson article of 1998 were located for the node but could not be read in this build, so no claim above is drawn from an opened text.\n\n## Sources\n\n- Mathematical Cuneiform Texts (1945 edition, the Neugebauer edition as the archive record names it), located on archive.org, with the scan unavailable (the request returned an authorisation error): [archive.org](https://archive.org/details/mathematicalcune0000neug)\n- Square Root Approximations in Old Babylonian Mathematics: YBC 7289 in Context, Historia Mathematica (1998, author list per Crossref: Fowler), located through its DOI, the link resolved to a publisher redirect and was not read: [doi.org/10.1006/hmat.1998.2209](https://doi.org/10.1006/hmat.1998.2209)\n"
+    },
+    {
       "id": "euclid-elements",
       "title": "Euclid's Elements and deductive geometry",
       "lanes": [
@@ -286,6 +308,33 @@
       "survey": "Euclid's Elements is a set of thirteen books written in Greek at Alexandria about 300 BCE. It derives plane geometry, proportion, number theory and solid geometry from a short list of definitions, five postulates and five common notions. Each proposition is proved from earlier ones in order, and this axiomatic form became the model of deductive argument for two thousand years. Its key results include the theory of proportion in Book V, the number theory of Books VII to IX (the infinitude of primes, Proposition IX.20), and the theorem that the angles of a triangle sum to two right angles, which depends on the fifth, parallel, postulate. In modern form the Elements describes a Euclidean plane, a metric space in which the parallel postulate holds, and its independence was shown in the nineteenth century when hyperbolic and elliptic geometries were built. Physics took the Elements as the geometry of space in mechanics, optics and astronomy from antiquity to Newton's Principia of 1687, which states its results in Euclidean terms. The text reached Europe through Arabic and Latin translations, and the Greek text survived in Byzantium.\n\n## Sources\n\n- Euclid, The Thirteen Books of Euclid's Elements, translated with introduction and commentary by Thomas L. Heath, from the text of Heiberg, 1908: [archive.org](https://archive.org/details/thirteenbookseu00heibgoog)\n"
     },
     {
+      "id": "archimedes-method-and-exhaustion",
+      "title": "Archimedes' Method, the method of exhaustion and the measurement of the circle",
+      "lanes": [
+        13
+      ],
+      "regions": [
+        "greece"
+      ],
+      "start": -250,
+      "start_uncertainty": 30,
+      "end": 1912,
+      "end_uncertainty": 1,
+      "kind": "method",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "euclid-elements"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "13-mathematics/archimedes-method-and-exhaustion.md",
+      "survey": "Archimedes' treatise on the Method was recovered by Heiberg, and Heath's 1912 supplement to his Works calls it \"recently discovered by Heiberg\" (full text read). The Method describes a mechanical procedure in which a plane or solid figure is imagined as hung on the bar of a balance, its slices weighed against the slices of a figure whose content is known, and a ratio found before any proof is given. The treatise states that the mechanical method discovers theorems and does not prove them. Heath's note records that the proof of the two main theorems was by the orthodox method of exhaustion, of which fragments survive (full text read). The Measurement of a Circle, read in Heath's 1897 Works, gives the circumference as less than a seventh of the diameter above three, and greater than ten seventy-firsts of the diameter above three (full text read, in the Greek phrasing). The polygon procedure by which these bounds are reached, and the relation of exhaustion to Euclid's Book XII, are not yet drawn from a read text (unverified).\n\n## Sources\n\n- Thomas L. Heath, The Works of Archimedes (Cambridge, 1897), the Measurement of a Circle and the other treatises, full text read: [archive.org](https://archive.org/details/worksofarchimede00arch)\n- Thomas L. Heath, The Method of Archimedes, recently discovered by Heiberg, a supplement to the Works (Cambridge, 1912), full text read: [archive.org](https://archive.org/details/methodofarchimed00arch)\n"
+    },
+    {
       "id": "nine-chapters-and-liu-hui",
       "title": "The Jiuzhang suanshu and Liu Hui's commentary",
       "lanes": [
@@ -306,6 +355,28 @@
       "status": "skeleton",
       "file": "13-mathematics/nine-chapters-and-liu-hui.md",
       "survey": "The Jiuzhang suanshu, the Nine Chapters on the Mathematical Procedures, was compiled in the first century CE and gives its problems together with procedures for solving them. Liu Hui wrote a commentary on it in the third century. Karine Chemla's 1992 study of that commentary starts from the observation that Liu Hui's developments have the look of demonstrations, and asks how far they are demonstrations and how far procedures, which is the question the title, Résonances entre démonstration et procédure, puts. The commentary is therefore the place where the Chinese question of demonstration is argued from the text. Lam Lay-Yong and Ang Tian Se's Fleeting Footsteps treats the conception of arithmetic and algebra in ancient China (unverified: the title is the only part read). The commentary's limit arguments, its value of π and the fangcheng elimination procedure of the Nine Chapters are not yet drawn from a source read in full for this skeleton, and they are left for the survey.\n\n## Sources\n\n- Karine Chemla, Résonances entre démonstration et procédure. Remarques sur le commentaire de Liu Hui (IIIe siècle) aux Neuf Chapitres, Extrême-Orient, Extrême-Occident 14 (1992), pp. 91 to 129: [doi.org/10.3406/oroc.1992.964](https://doi.org/10.3406/oroc.1992.964)\n- Lam Lay-Yong and Ang Tian Se, Fleeting Footsteps: Tracing the Conception of Arithmetic and Algebra in Ancient China (World Scientific, 2004): [archive.org](https://archive.org/details/fleetingfootstep0000laml)\n"
+    },
+    {
+      "id": "indian-sine-tables",
+      "title": "Āryabhaṭa's sine-differences and the Indian sine tables",
+      "lanes": [
+        13
+      ],
+      "regions": [
+        "india"
+      ],
+      "start": 499,
+      "start_uncertainty": 1,
+      "end": 629,
+      "end_uncertainty": 10,
+      "kind": "method",
+      "worldview": false,
+      "edges": [],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "13-mathematics/indian-sine-tables.md",
+      "survey": "Āryabhaṭa's table of sines is given in Clark's 1930 translation not as sines but as twenty-four differences, in minutes of arc: 225, 224, 222, 219, 215, 210, 205, 199, 191, 183, 174, 164, 154, 143, 131, 119, 106, 93, 79, 65, 51, 37, 22, 7 (full text read). The sines are taken at intervals of 225 minutes, with the radius taken as 3,438 minutes, and the numbers are the differences between successive sines (full text read). Clark notes that in Indian mathematics the half-chord takes the place of the sine (full text read). Clark's notes compare the table with the Sūryasiddhānta, II, 15 to 27 (full text read as a reference). The construction of the sines from the differences is the subject of a later section of the treatise (full text read as a heading). Bhāskara I's commentary on the Āryabhaṭīya and his rational approximation to the sine are not yet drawn from a read text (unverified), and the date of 629 in the front matter is unverified.\n\n## Sources\n\n- Walter Eugene Clark, The Āryabhaṭīya of Āryabhaṭa, with notes (Chicago, 1930), full text read: [archive.org](https://archive.org/details/The_Aryabhatiya_of_Aryabhata_Clark_1930)\n- Bibhutibhusan Datta and Avadhesh Narayan Singh, History of Hindu Mathematics: A Source Book, Parts I and II (1935 and 1938), full text read for the commentarial tradition: [archive.org](https://archive.org/details/historyofhinduma0000bibh_k4g6)\n"
     },
     {
       "id": "indian-place-value-and-zero",
