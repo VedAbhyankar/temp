@@ -122,6 +122,12 @@ Estimate: two to three weeks of agent time in sprints, with a merge freeze per s
   particle-mesh run of structure formation against σ₈.
 - Plasmas: particle-in-cell, Landau damping against its theory.
 
+## Worlds
+
+The objective at the end of the project, and the rules for presets and lessons that start in Phase A, are in
+`worlds.md` (item 69): worlds written in a total world language, played back by a local player, measured by the
+benchmark worlds W1 to W8.
+
 ## Schedule
 
 | Block | Calendar, seven agents in sprints |
