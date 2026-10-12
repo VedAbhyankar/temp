@@ -48,12 +48,14 @@ GRAVITY_SPEED = Dataset(
             DIMENSIONLESS,
             LAPLACE_1805,
             note="the speed at least 7e6 c, as a ratio below 1/7e6: the bound that asks only that "
-            "the fluid's effect not exceed the whole observed secular equation; Laplace's own "
+            "the fluid's effect not exceed the whole secular equation, 31.424757'' centesimal in a "
+            "century (10.18'' sexagesimal), light's speed entering through the aberration, 62.5'' "
+            "centesimal (20.25''); Laplace's own "
             "'au moins cent millions' rests on his lunar theory taking almost all of it. His model "
             "is the impulse of a fluid streaming toward the attracting body, whose aberration in "
             "the attracted body's motion brakes it; a pull aimed at the retarded place is another "
-            "model, set beside this bound by analogy (both a pull along the motion of size "
-            "F v / c_g)",
+            "model, set beside this bound by analogy: both add a part F v / c_g across the line "
+            "of centres, the fluid's against the motion and the retarded place's with it",
         ),
         upper_limit(
             "GW170817: |c_g - c| / c of gravitational waves",

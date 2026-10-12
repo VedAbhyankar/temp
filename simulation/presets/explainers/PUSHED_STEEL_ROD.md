@@ -4,7 +4,7 @@ Strike one end of a kilometre of steel. When does the far end move? A rigid body
 
 ### The calculator's answer
 
-A push crosses a thin rod at its bar speed of sound c_s = √(E/ρ). For mild steel the CRC Handbook prints 5200 m/s, read as 5200 ± 50 m/s, a bound from the printed digits (the SOUND dataset). The far end, 1000 m away, starts to move at L/c_s = 0.1923 s, between 0.1905 and 0.1942 s; light crosses the kilometre in 1000/299 792 458 = 3.336 μs, 57 650 times sooner. A rigid rod (A7.21) moves its far end in the step of the blow. Relativity asks c_s < c of every material, E/ρ < c², and steel meets it with c_s/c = 1.73 × 10⁻⁵ to spare.
+A push crosses a thin rod at its bar speed of sound c_s = √(E/ρ), since the rod's sides bulge freely as it is squeezed. For mild steel the CRC Handbook prints 5200 m/s in its thin-rod column, read as 5200 ± 50 m/s, a bound from the printed digits (the SOUND dataset); the bulk speed of 5960 m/s holds in a body much wider than the wave is long. The far end, 1000 m away, starts to move at L/c_s = 0.1923 s, between 0.1905 and 0.1942 s; light crosses the kilometre in 1000/299 792 458 = 3.336 μs, 57 650 times sooner. A rigid rod (A7.21) moves its far end in the step of the blow. Relativity asks c_s < c of every material, E/ρ < c², and steel meets it with c_s/c = 1.73 × 10⁻⁵ to spare.
 
 ### In the scene
 
@@ -24,7 +24,7 @@ At t = 0.3 s. The far end has moved 0.02 m and swings back, the pulse reflected;
 
 ### What it shows
 
-No body is rigid: a push crosses it at its speed of sound, and a rigid body is that speed's infinite limit, which relativity forbids since a signal faster than light arrives, in some frame, before it is sent. A rigid body is still a good model when the sound crosses it in much less than the time its motion takes to change. The sandbox measures that ratio and flags it: the crossing, 0.1923 s, is 0.00365 of the 52.63 s the bodies take to move at the start (142 s at 0.1 s, 161 s at 0.19 s). At every reading the ratio, 0.00119 to 0.00365, is past the tolerance of 0.001, so the check A7.21 fails and the sandbox shows the failure (A11.52). The rigid rod is the limit this steel does not reach at this scale. The falling slinky ([Slinky on the Moon](preset:SLINKY_ON_THE_MOON)) shows the same delay with the slinky's sound much slower.
+No body is rigid: a push crosses it at its speed of sound, and a rigid body is that speed's infinite limit, which relativity forbids since a signal faster than light arrives, in some frame, before it is sent. A rigid body is still a good model when the sound crosses it in much less than the time its motion takes to change. The sandbox measures that ratio and flags it: the crossing, 0.1923 s, is 0.00365 of the 52.63 s the bodies take to move at the start (142 s at 0.1 s, 164 s at 0.19 s). At every reading the ratio, 0.00117 to 0.00365, is past the tolerance of 0.001, so the check A7.21 fails and the sandbox shows the failure (A11.52). The rigid rod is the limit this steel does not reach at this scale. The falling slinky ([Slinky on the Moon](preset:SLINKY_ON_THE_MOON)) shows the same delay with the slinky's sound much slower.
 
 ### Try
 

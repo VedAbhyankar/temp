@@ -366,8 +366,13 @@ joins a spacelike pair, and a frame moving at v = c²Δt/Δx along the signal se
 stands for.
 
 A rigid body is the limit of infinite sound speed (A7.21, A13.14). A push crosses a thin rod
-at its bar speed of sound c_s = √(E/ρ): 5200 m/s for mild steel, read as 5200 ± 50 m/s from the
-CRC Handbook's printed digits (the SOUND dataset). Born (1909) asked what rigid could mean in
+at its bar speed of sound c_s = √(E/ρ): 5200 m/s for mild steel, the CRC Handbook's row "Steel,
+mild", column V_ext (extensional, thin rods), read as 5200 ± 50 m/s, a bound from its printed
+digits, a standard uncertainty of 29 m/s; the spread between grades of mild steel is wider and
+unstated (the SOUND dataset). The bar speed holds for a rod much thinner than the pulse is
+long, as here, where the rod's sides are free to bulge as it is squeezed. The bulk speed,
+5960 m/s in the same row, holds for a body much wider than the wavelength, whose sides are held
+by the material around them. Born (1909) asked what rigid could mean in
 relativity; Herglotz and Noether (1910) showed that a body keeping each element's proper
 distance to its neighbours has, a uniform rotation aside, the freedom of one point's world
 line. A rigid body in a relativistic scene raises, naming A7.21 and Tier 9's chain
@@ -407,23 +412,60 @@ velocity is exactly zero; after the news of the whole move has passed the pull l
 2.5 × 10⁷/1.496 × 10¹¹ = 1.671 × 10⁻⁴ rad, a sideways pull of 9.910 × 10⁻⁷ m/s². At 1500 s the
 Earth moves sideways at 9.400 × 10⁻⁴ m/s. Its twin, [Newton's Earth hears it at
 once](preset:SUNS_MOVE_FELT_AT_ONCE), already moves sideways at 4.46 × 10⁻⁵ m/s at 100 s and
-at 1.432 × 10⁻³ m/s at 1500 s: the difference, 4.92 × 10⁻⁴ m/s, is 499 s of the sideways pull: the two pulls' leans have one shape, shifted by the 499 s of the
-news, so their velocities differ by that interval's worth, 499 × 9.910 × 10⁻⁷ = 4.945 × 10⁻⁴ m/s,
-within the runs' ranges (± 9 × 10⁻⁶ m/s).
+at 1.432 × 10⁻³ m/s at 1500 s. The two pulls' leans have one shape, shifted by the 499 s of
+the news, so the two velocities differ by 499 s of the sideways pull,
+499 × 9.910 × 10⁻⁷ = 4.945 × 10⁻⁴ m/s; the runs differ by 4.92 × 10⁻⁴ m/s, within their ranges
+(± 9 × 10⁻⁶ m/s).
 
 The pull toward the retarded place is a model, and its limits are named with it. For a source
 at rest before and after a move, both the pull before the news and the pull after it are
 Newton's, toward the old place and the new, and general relativity's weak field agrees with
-both. For a source in steady motion the retarded place lags the present one by v d/c, and a pull
-aimed there brakes an orbit. Laplace (1805, Livre X, no. 22) took the Moon's whole secular
-equation, 31.42 seconds of arc, as the most that a fluid pull of finite speed could produce, and
-concluded that the fluid's speed is at least 7 × 10⁶ c (his own lunar theory, taking almost all
-of the equation, gave 10⁸ c). His model is a fluid streaming toward the attracting body; a pull
-aimed at a retarded place is another model, and the bound is set beside it by analogy, both
-carrying a pull along the motion of size F v/c_g (the GRAVITY_SPEED dataset). General relativity
-aims a steadily moving source's pull at its present place, extrapolated from the retarded state, and the aberration cancels to high order (Carlip, 2000), as Heaviside's
-field of a steadily moving charge points at its present place. The speed of gravity's changes
-was measured in 2017: the waves of GW170817 and the gamma rays of its merger arrived 1.74 ±
+both.
+
+For an orbit the two models part. Newton's pull at once lies along the line joining the two
+bodies' present places, a central force: the pair's angular momentum is kept, and two bodies
+trace Kepler's closed ellipses about their centre of mass. The pull toward the retarded place
+is not central. A source moving at v_s has gone on by v_s d/c since the news left it, so the
+pull on each body leans by v_s/c and gains a part F v_s/c across the line of centres. In an
+orbit about the centre of mass the two bodies move in opposite directions, so each is pulled
+toward a place behind its partner, which lies ahead of itself: each pull leans forward along
+its own motion. The two leans make a couple (Eddington, 1920) that adds angular momentum, and
+the orbit spirals outward. For two stars of one solar mass each, 1 AU apart, the angular
+momentum grows on a time of order c d²/(G m) = 1602 years (the plan's RETARDED_NEWTON_ORBIT).
+The model also gives different orbits in different frames, since the lean is set by the
+source's speed in the scene's frame: in the Earth's own frame, where the Sun moves at
+29.8 km/s, the lean is 10⁻⁴ and the forward pull 10⁻⁴ g. A circular orbit's radius then grows at
+the rate 2 g/c, from dL/dt = m d (g v/c) and L = m √(G M d): an e-folding time of
+c/(2g) = 801 years with g = 5.93 × 10⁻³ m/s², an estimate at the start. Carlip (2000), after
+Lightman et al., problem 12.4, puts the shift of Solar System orbits at a time of order a
+hundred years. The planets keep their orbits over millennia, so a pull of finite speed aimed at
+the retarded place is excluded by the planets themselves.
+
+Laplace made the same kind of argument with a different model (Mécanique céleste IV, 1805,
+Livre X, ch. VII, no. 22). His gravitation is the impulse of a fluid streaming toward the
+attracting body at a speed c_g. A body moving at v across the stream meets it at an angle v/c_g,
+as a walker meets falling rain, so the pull gains a part F v/c_g against the motion: a drag. A
+drag lowers the orbit and quickens it, a secular acceleration of the mean motion. Laplace set
+this acceleration beside the Moon's secular equation, 31.424757″ in a century, in the
+centesimal division of the circle he used throughout (400 grades to the circle, so 1″
+centesimal is 0.324″ and the equation is 10.18″ in sexagesimal seconds). His speed of light
+enters through the aberration, 62.5″ centesimal (20.25″), the Earth's speed over light's. His
+result is a ratio, c_g/c, with no unit of length or time: were the whole equation due to the
+fluid, c_g would be about 7 × 10⁶ c ("environ sept millions de fois plus grande que celle de la
+lumière"), and since the effect falls as 1/c_g, the fluid's speed is at least 7 × 10⁶ c. His
+lunar theory gave almost the whole equation to the slow change of the Earth's eccentricity, so
+he required at least 10⁸ c ("au moins cent millions de fois") and concluded that geometers may
+take the speed as infinite (the GRAVITY_SPEED dataset). His drag and the retarded place's
+forward pull have one size, F v/c_g, and opposite signs, so his bound is set beside the model
+here by analogy.
+
+General relativity carries gravity's changes at c and keeps orbits. Its field of a source in
+steady motion points at the source's present place, extrapolated from its retarded place and
+velocity, as Heaviside's field of a steadily moving charge points at the charge's present
+place. For an accelerated source the extrapolation takes in the acceleration too, so the
+aberration cancels beyond first order in v/c, and the remainder is of the order of the
+radiation reaction of gravitational waves (Carlip, 2000). The speed of gravity's changes was
+measured in 2017: the waves of GW170817 and the gamma rays of its merger arrived 1.74 ±
 0.05 s apart after 130 million years, so the two speeds differ by at most 3 × 10⁻¹⁵ of c.
 
 Electromagnetism already travels at c in Tier 11c's retarded fields and grid. The three
@@ -608,8 +650,12 @@ expected failure. Mercury's perihelion, 43″ a century beyond Newton's planets,
   (read in the scan: the GRAVITY_SPEED dataset, LAPLACE_1805).
 - O. Heaviside, Phil. Mag. 27, 324 (1889), the field of a charge in uniform motion (as Tier 11c's
   notes give it).
-- S. Carlip, "Aberration and the speed of gravity in general relativity", Phys. Lett. A 267, 81
-  (2000).
+- S. Carlip, "Aberration and the speed of gravity", Phys. Lett. A 267, 81 (2000), arXiv
+  gr-qc/9909087 (read in the arXiv copy).
+- A. S. Eddington, Space, Time and Gravitation (Cambridge, 1920), the couple of two bodies
+  pulled toward each other's retarded places (not read here).
+- A. P. Lightman, W. H. Press, R. H. Price and S. A. Teukolsky, Problem Book in Relativity and
+  Gravitation (Princeton, 1975), problem 12.4 (as Carlip cites it).
 - B. P. Abbott et al., "GW170817 and GRB 170817A", Astrophys. J. Lett. 848, L13 (2017), section
   4.1, eq. (1) (read in the arXiv copy, 1710.05834; the GRAVITY_SPEED dataset).
 - D. R. Lide (ed.), CRC Handbook of Chemistry and Physics, "Speed of sound in various media",
