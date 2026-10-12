@@ -10,11 +10,18 @@ Derivation: docs/tier_notes/tier14a.md, "The two presets".
 
 import cmath
 import math
+import random
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, Quantity, decimal
 from engine.tier11d_optics.functions import degrees as angle_degrees
 from engine.tier14a_waves_of_matter.constants import ELECTRON_MASS, HBAR
 from engine.tier14a_waves_of_matter.diffraction import ELECTRON_VOLT, beam_orders, wavelength
+from engine.tier14a_waves_of_matter.double_slit import (
+    fringe_spacing,
+    two_slit_intensity,
+    wavelength_nonrelativistic,
+    wavelength_relativistic,
+)
 from engine.tier14a_waves_of_matter.errors import richardson
 from engine.tier5_gravitation.units import SIGMAS
 from simulation.data import Source, compare, measured
@@ -212,4 +219,202 @@ def davisson_germer_1927():
             _first_order_degrees(spacing, 65.0 * ELECTRON_VOLT), angle_65,
         ),  # fmt: skip
         "wavelength": compare("de Broglie, 54 eV", wavelength(energy), lam_measured),
+    }
+
+
+# Tunnelling: a Gaussian packet of mean energy 1 eV meets a rectangular barrier of height 3 eV and
+# width 0.2 nm, centred on the origin. The barrier's edges lie midway between grid points, so the
+# grid's staircase of V is symmetric about each edge and the edges are not placed on nodes.
+TUNNEL_ENERGY_EV = 1.0  # eV, the packet's mean energy
+TUNNEL_HEIGHT_EV = 3.0  # eV, V0 > E
+TUNNEL_WIDTH = 0.2 * NANOMETRE  # a, m
+TUNNEL_PACKET_WIDTH = NANOMETRE  # sigma0, m: the packet's spatial sigma at the start
+TUNNEL_START = -12.0 * NANOMETRE  # the packet's centre at t = 0, m
+TUNNEL_HALF_LENGTH = 30.0 * NANOMETRE  # the walls lie at +- this, m
+TUNNEL_SPREADING_STEPS = 500  # coarse run: dt = t_s / 500; the fine run halves dt
+TUNNEL_TIME_SPREADING = 2.64  # the run ends at 2.64 t_s = 45.6 fs, after the packet has passed
+
+
+def transmission(energy, height, width):
+    """The plane-wave transmission of a rectangular barrier, E < V0 (Griffiths, ch. 2):
+
+        T = [1 + V0^2 sinh^2(kappa a) / (4 E (V0 - E))]^-1,  kappa = sqrt(2 m (V0 - E)) / hbar.
+
+    energy, height: J, with E < V0; width: m. Raises for E >= V0, which the packet's sum never reaches.
+    """
+    if not energy < height:
+        raise ValueError("the closed form here is for E below the barrier's height")
+    kappa = math.sqrt(2.0 * MASS * (height - energy)) / HBAR_VALUE
+    ratio = height * height * math.sinh(kappa * width) ** 2 / (4.0 * energy * (height - energy))
+    return 1.0 / (1.0 + ratio)
+
+
+def packet_transmission(mean_energy, height, width, sigma0, intervals):
+    """T averaged over the packet's momentum distribution, the sum of T(E(k)) weighted by
+    |phi(k)|^2 proportional to exp(-2 sigma0^2 (k - k0)^2), over k0 +- 6 sigma_k with
+    sigma_k = 1 / (2 sigma0), by the trapezoid rule on `intervals` steps.
+
+    Returns (the average, the sum's error). The error is an estimate, labelled so (A0.40): the
+    difference between this sum and the one with twice the intervals (the trapezoid error of a
+    Gaussian falls faster than any power of the step), plus the bound erfc(6 / sqrt 2) = 2.0e-9 on
+    the weight cut off beyond k0 +- 6 sigma_k, since 0 <= T <= 1.
+    """
+
+    def average(count):
+        k0 = math.sqrt(2.0 * MASS * mean_energy) / HBAR_VALUE
+        sigma_k = 1.0 / (2.0 * sigma0)
+        low, high = k0 - 6.0 * sigma_k, k0 + 6.0 * sigma_k
+        step = (high - low) / count
+        total = weight = 0.0
+        for i in range(count + 1):
+            k = low + i * step
+            energy = (HBAR_VALUE * k) ** 2 / (2.0 * MASS)
+            w = math.exp(-2.0 * sigma0 * sigma0 * (k - k0) ** 2) * (0.5 if i in (0, count) else 1.0)
+            total += w * transmission(energy, height, width)
+            weight += w
+        return total / weight
+
+    coarse_sum = average(intervals)
+    fine_sum = average(2 * intervals)
+    tail = math.erfc(6.0 / math.sqrt(2.0))  # the weight beyond +- 6 sigma_k; T lies in [0, 1]
+    return fine_sum, abs(fine_sum - coarse_sum) + tail
+
+
+def _tunnelling_run(dx, dt, steps):
+    """The transmitted, reflected and inside norms after `steps` steps of dt, on a grid of spacing
+    dx whose nodes sit so that the barrier's edges fall midway between them, and the norm's drift."""
+    edge = TUNNEL_WIDTH / 2.0
+    grid = Grid(-TUNNEL_HALF_LENGTH - dx / 2.0, dx, round(2.0 * TUNNEL_HALF_LENGTH / dx) + 2)
+    points = grid.points()
+    potential = [TUNNEL_HEIGHT_EV * ELECTRON_VOLT.value if abs(x) < edge else 0.0 for x in points]
+    energy = TUNNEL_ENERGY_EV * ELECTRON_VOLT.value
+    k0 = math.sqrt(2.0 * MASS * energy) / HBAR_VALUE
+    s0 = TUNNEL_PACKET_WIDTH
+    raw = [
+        cmath.exp(-((x - TUNNEL_START) ** 2) / (4.0 * s0 * s0) + 1j * k0 * x) for x in points
+    ]  # a packet moving right, from x = -12 nm, with mean momentum hbar k0
+    norm = math.sqrt(norm_squared(grid, raw))
+    psi = [a / norm for a in raw]
+    final = psi
+    for _, final in evolve(grid, psi, potential, MASS, dt, steps):
+        pass
+    right = sum(abs(p) ** 2 for x, p in zip(points, final) if x > edge) * dx
+    left = sum(abs(p) ** 2 for x, p in zip(points, final) if x < -edge) * dx
+    inside = sum(abs(p) ** 2 for x, p in zip(points, final) if abs(x) <= edge) * dx
+    return right, left, inside, abs(norm_squared(grid, final) - 1.0)
+
+
+def tunnelling_barrier():
+    """A 1 eV Gaussian packet on a 3 eV barrier of 0.2 nm: the norm to the right of the barrier
+    after the packet has passed, at two resolutions with Richardson's declared error, against the
+    packet-averaged closed form (Griffiths, ch. 2; the average over the packet's momenta, the
+    sum's error declared beside it). The run's T is read with its own error, and the closed form's
+    average carries the sum's error; the two are added to give the declared error."""
+    spreading_time = 2.0 * MASS * TUNNEL_PACKET_WIDTH**2 / HBAR_VALUE
+    energy = TUNNEL_ENERGY_EV * ELECTRON_VOLT.value
+    height = TUNNEL_HEIGHT_EV * ELECTRON_VOLT.value
+    coarse_steps = round(TUNNEL_TIME_SPREADING * TUNNEL_SPREADING_STEPS)
+    fine_steps = 2 * coarse_steps
+    coarse = _tunnelling_run(0.1 * NANOMETRE, spreading_time / TUNNEL_SPREADING_STEPS, coarse_steps)
+    fine = _tunnelling_run(
+        0.05 * NANOMETRE, spreading_time / (2.0 * TUNNEL_SPREADING_STEPS), fine_steps
+    )
+    transmitted, declared_run = richardson(coarse[0], fine[0])  # an estimate (A0.40)
+    averaged, sum_error = packet_transmission(
+        energy, height, TUNNEL_WIDTH, TUNNEL_PACKET_WIDTH, 600
+    )
+    declared = declared_run + sum_error
+    return {
+        "mean_energy_ev": TUNNEL_ENERGY_EV,
+        "height_ev": TUNNEL_HEIGHT_EV,
+        "width": TUNNEL_WIDTH,
+        "sigma0": TUNNEL_PACKET_WIDTH,
+        "time": TUNNEL_TIME_SPREADING * spreading_time,
+        "coarse": coarse[0],
+        "fine": fine[0],
+        "transmitted": transmitted,
+        "reflected": fine[1],
+        "inside": fine[2],
+        "declared_run": declared_run,
+        "closed_mean_energy": transmission(energy, height, TUNNEL_WIDTH),
+        "closed_averaged": averaged,
+        "sum_error": sum_error,
+        "declared_error": declared,
+        "agrees": abs(transmitted - averaged) <= declared,
+        "norm_drift": fine[3],
+    }
+
+
+# The electron double slit (Tonomura et al., Am. J. Phys. 57, 117 (1989)): electrons through two
+# slits, the pattern built up one electron at a time. The energy is the brief's 50 kV; the slit
+# separation and the screen distance are illustrative and unverified: the paper's record is
+# confirmed through Crossref (doi:10.1119/1.16104), its full text was not read, so its geometry is
+# not known here.
+DOUBLE_SLIT_KINETIC_EV = 50.0e3  # eV, 50 kV (the brief; not read in the paper)
+DOUBLE_SLIT_SEPARATION = 5.0e-6  # d, m: illustrative, unverified
+DOUBLE_SLIT_DISTANCE = 1.0  # L, m: illustrative, unverified
+DOUBLE_SLIT_SEED = 1989  # the recorded seed of the arrivals (A8)
+DOUBLE_SLIT_ELECTRONS = 20000
+DOUBLE_SLIT_BINS = 40
+DOUBLE_SLIT_FRINGES = 3  # the screen's window runs this many fringe spacings either side of the axis
+DOUBLE_SLIT_SNAPSHOTS = (1, 10, 100, 1000, 10000)  # the arrivals after this many electrons
+
+
+def _histogram(arrivals, half, width, bins):
+    counts = [0] * bins
+    for x in arrivals:
+        counts[min(int((x + half) / width), bins - 1)] += 1
+    return counts
+
+
+def double_slit_buildup(seed=DOUBLE_SLIT_SEED, electrons=DOUBLE_SLIT_ELECTRONS):
+    """Electrons at 50 kV through two slits, one at a time, each arrival drawn by rejection from
+    Tier 11d's two-slit intensity at de Broglie's wavelength (A8, A11.69, A14a.5), from a recorded
+    seed. The chi-squared of the arrivals' bins against the pattern's bin probabilities, read as
+    standard deviations, is the run's agreement: (chi^2 - dof) / sqrt(2 dof).
+
+    Returns the wavelengths (non-relativistic and relativistic, m) and their relative difference,
+    the fringe spacing (m), the arrivals' histograms after each snapshot, and the agreement.
+    """
+    energy = DOUBLE_SLIT_KINETIC_EV * ELECTRON_VOLT.value
+    separation, distance = DOUBLE_SLIT_SEPARATION, DOUBLE_SLIT_DISTANCE
+    lam_nr = wavelength_nonrelativistic(energy)
+    lam_rel = wavelength_relativistic(energy)
+    spacing = fringe_spacing(separation, lam_rel, distance)
+    half = DOUBLE_SLIT_FRINGES * spacing
+    bins = DOUBLE_SLIT_BINS
+    width = 2.0 * half / bins
+    rng = random.Random(seed)
+    arrivals = []
+    while len(arrivals) < electrons:  # rejection: a uniform proposal, kept with the pattern's probability
+        x = rng.uniform(-half, half)
+        if rng.random() < two_slit_intensity(x, separation, lam_rel, distance):  # A8 relaxed: seeded draw
+            arrivals.append(x)
+    counts = _histogram(arrivals, half, width, bins)
+    weights = []
+    for k in range(bins):  # the pattern's probability in each bin, a midpoint sum of 100 points
+        total = 0.0
+        for s in range(100):
+            x = -half + (k + (s + 0.5) / 100.0) * width
+            total += two_slit_intensity(x, separation, lam_rel, distance)
+        weights.append(total)
+    norm = sum(weights)
+    expected = [electrons * w / norm for w in weights]
+    chi_squared = sum((c - e) ** 2 / e for c, e in zip(counts, expected))  # statistical (A0.40)
+    dof = bins - 1
+    snapshots = {
+        n: _histogram(arrivals[:n], half, width, bins) for n in DOUBLE_SLIT_SNAPSHOTS if n <= electrons
+    }
+    return {
+        "kinetic_ev": DOUBLE_SLIT_KINETIC_EV,
+        "wavelength_nonrelativistic": lam_nr,
+        "wavelength_relativistic": lam_rel,
+        "relativistic_shortening": 1.0 - lam_rel / lam_nr,
+        "fringe_spacing": spacing,
+        "electrons": electrons,
+        "snapshots": snapshots,
+        "counts": counts,
+        "expected": expected,
+        "chi_squared": chi_squared,
+        "chi_squared_sigma": (chi_squared - dof) / math.sqrt(2.0 * dof),
     }
