@@ -11,8 +11,13 @@ Derivation: docs/tier_notes/tier14a.md, "The two presets".
 import cmath
 import math
 
+from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, Quantity, decimal
+from engine.tier11d_optics.functions import degrees as angle_degrees
 from engine.tier14a_waves_of_matter.constants import ELECTRON_MASS, HBAR
+from engine.tier14a_waves_of_matter.diffraction import ELECTRON_VOLT, beam_orders, wavelength
 from engine.tier14a_waves_of_matter.errors import richardson
+from engine.tier5_gravitation.units import SIGMAS
+from simulation.data import Source, compare, measured
 from engine.tier14a_waves_of_matter.grid import Grid
 from engine.tier14a_waves_of_matter.observables import norm_squared, overlap, spread
 from engine.tier14a_waves_of_matter.schrodinger import evolve
@@ -137,3 +142,38 @@ def _box_energy(n, length, points, steps):
         previous = current
     elapsed = steps * dt
     return {"energy": -HBAR_VALUE * phase / elapsed, "elapsed": elapsed}
+
+
+DAVISSON_GERMER_SOURCE = Source(
+    "C. Davisson and L. H. Germer, Phys. Rev. 30, 705 (1927)",
+    "54 V electrons on a nickel crystal, the peak at 50 degrees, the row spacing 2.15 Angstrom, "
+    "and their wavelength of 1.65 Angstrom beside de Broglie's (to verify against the paper)",
+)
+
+
+def davisson_germer_1927():
+    """Davisson and Germer's 54 eV electrons on nickel, the run's figures against the measured
+    ones in standard uncertainties.
+
+    The measured figures are printed to two places, so each sigma is the printed half-unit over
+    root three, a maximum's sigma (A0.40); decision 2 of docs/plans/decisions.md labels such a
+    sigma optimistic. The row spacing enters the prediction with its own printed sigma.
+    """
+    energy = 54.0 * ELECTRON_VOLT
+    sigma_spacing = 0.005e-10 / math.sqrt(3.0)  # the printed 2.15 Angstrom, a maximum (A0.40)
+    spacing = decimal("2.15e-10", METRE).widened_by(Quantity(SIGMAS * sigma_spacing, METRE))
+    lam_theory = wavelength(energy)
+    first = [theta for m, theta in beam_orders(spacing, energy) if m == 1][0]
+    angle_theory = angle_degrees(first)
+    lam_measured = measured(
+        "wavelength of the beam, Angstrom", "1.65e-10", "0.005e-10", METRE,
+        DAVISSON_GERMER_SOURCE, kind="maximum", note="precision as printed (decision 2)",
+    )  # fmt: skip
+    angle_measured = measured(
+        "the peak, degrees from the normal", "50", "0.5", DIMENSIONLESS,
+        DAVISSON_GERMER_SOURCE, kind="maximum", note="precision as printed (decision 2)",
+    )  # fmt: skip
+    return {
+        "wavelength": compare("de Broglie, 54 eV", lam_theory, lam_measured),
+        "angle": compare("Tier 11d's first order of the row", angle_theory, angle_measured),
+    }

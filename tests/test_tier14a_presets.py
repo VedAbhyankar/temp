@@ -4,7 +4,17 @@ particle in a box's levels, each read at two resolutions with Richardson's decla
 
 import pytest
 
-from simulation.wave_runs import box_levels, free_packet, packet_width_closed
+from simulation.wave_runs import box_levels, davisson_germer_1927, free_packet, packet_width_closed
+
+
+def test_davisson_germer_1927_the_peak_agrees_and_the_wavelength_is_read_in_sigma():
+    # The peak agrees within 3 sigma (its range is set by the printed 2.15 Angstrom). The
+    # wavelength, 1.669 Angstrom against the printed 1.65, lies 6.6 sigma away at the printed
+    # precision, which decision 2 labels optimistic: the verdict stands as read.
+    result = davisson_germer_1927()
+    assert result["angle"].verdict == "agrees"
+    assert result["wavelength"].verdict == "disagrees"
+    assert result["wavelength"].separation == pytest.approx(6.57, abs=0.02)
 
 
 def test_the_free_packet_spreads_as_sigma_zero_root_one_plus_t_squared_within_the_declared_error():
