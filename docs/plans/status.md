@@ -49,8 +49,12 @@ The full plan is `tier15_onward.md` (the owner's items 66 and 67, 2026-10-12). I
 - Phase B is what only the restructured engine reaches: fluids at scale, many-body quantum mechanics, small lattice
   QCD, the CMB spectrum, structure formation, plasmas, and the realistic live simulations.
 
-State on 2026-10-12: 14a's and 15a's first slices passed review; 15b's orbit integrator agrees with the closed form
-for Mercury to seven digits, and its preset is in build.
+State at 18:30 UTC, 2026-10-12. Passed Opus review: 13a.0 (diffusion), 14a (waves of matter, tunnelling), 14b
+(hydrogen against NIST), 15a (clocks), 15b (Mercury to seven digits), 15c (deflection and the Shapiro delay against
+Cassini), 15d's first slice (the Hulse–Taylor decay at 1.16σ). Built and awaiting review: 13a.1 (advection, the grid
+as a Scene system with its view), 14c (Stern–Gerlach, two spins, CHSH at 2√2 against Hensen 2015). In build: 14d (the
+black body against FIRAS), 15d's chirp (GW150914). The history road-tree's skeleton has 142 nodes across all fourteen
+lanes; its first review is reconciling duplicates.
 
 Estimates: Phase A about five to six weeks with seven agents in sprints, the road-tree and the book alongside;
 Phase R two to three weeks; Phase B open, scenario by scenario.

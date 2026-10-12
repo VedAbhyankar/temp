@@ -147,45 +147,43 @@ tier.
 
 ## 8. Open work and known issues
 
-Status at 15:30 UTC, 2026-10-11 (coordinating session session_01VY74ta6zghaePx228pSmQu). Read first:
-`docs/plans/README.md` (the index of plans), `docs/plans/roadmap.md`, the owner's notes (`owner_notes_2026-10-08.md`
-items 1 to 24, `owner_notes_2026-10-09.md` 25 to 57, `owner_notes_2026-10-11.md` 58 and 59),
-`.claude/skills/delegation/SKILL.md` (Opus at high only, for key reviews and the book; Haiku at high at most for every
-other task; no Sonnet; no agent runs the full suite). The statuses of 2026-10-08 to 10 are archived in
-`docs/plans/archive/handover_2026-10-10.md`.
+Status at 18:30 UTC, 2026-10-12 (coordinating session session_01VY74ta6zghaePx228pSmQu). Read first:
+`docs/plans/README.md` (the index of plans), `docs/plans/status.md` (tier by tier), `docs/plans/tier15_onward.md`
+(Phases A, R and B), `docs/plans/history_roadtree.md`, the owner's notes (`owner_notes_2026-10-08.md` items 1 to 24,
+`owner_notes_2026-10-09.md` 25 to 57, `owner_notes_2026-10-11.md` 58 to 68), `.claude/skills/delegation/SKILL.md`
+(Opus at high only, for key reviews and the book; Haiku at high at most for every other task; at most seven agents;
+sprints of about 25 tool calls; each agent works only in its own worktree; no agent runs the full suite).
 
-Merged on 2026-10-11: the owner's notes 58 and 59; the delegation rule of 2026-10-11; the profile fix (each
-whole-system acceleration read once per step, readings unchanged); the figures library (`figures/`, owner notes 32,
-37, 54); the cleanup of plans and tools (`docs/plans/README.md`, `docs/plans/archive/`, `tools/long_runs.py tides`
-and `einstein`).
+An hourly routine (trig_01UL21RxjQ8sezDQgQprFMZQ) wakes this session to resume work stopped by a usage limit.
+Sources that could not be verified are listed in `docs/sources/UNVERIFIED.md` (built by
+`tools/unverified_sources.py`), for the owner to find.
 
-Open, in merge order (a branch waits for every earlier tier's open branch). Merged since the morning: Tier 0's
-scheduled changes that superpose and its ranges printed as |x| ≤ r rounded up; the style back-reference rule.
+Merged on 2026-10-12: the four-axis fix (a scene of four axes reads no cross product, A1.27); the sandbox's
+three-axis and four-axis views; the list of unverified sources; the Descartes lesson link; two lesson figures given
+captions and the book rebuilt.
 
-| Tier | Branch | State | Next |
-| --- | --- | --- | --- |
-| 1, 4, 5, 6 | `wip/tier1-handedness`, `wip/tier4-rocket`, `wip/tier4-descartes`, `wip/tier5-j2`, `wip/a532-hyperbolas`, `wip/sandbox-views` | all passed Opus review | a Haiku merge train merges them in this order |
-| 7 | `wip/tier7-restitution-speed` | built (Haiku): restitution as a law of impact speed, Saturn's ice | Opus review, merge |
-| 8 | `wip/tier8-pulley` | built (Haiku): rows with one direction per body, the pulley, Atwood, Amontons | Opus review, merge |
-| 8 | `wip/tier8-repose` | built (Haiku): static friction growing with rest (Coulomb 1785, the single-timescale law rejected beyond 5σ); COULOMBS_REPOSE in progress | finish, Opus review |
-| 8 | `wip/tier8-folio-shelf` | the leave-the-edge rule (A8.25) and the calculator's switch; the floor landing and the preset with Opus (`builder-high`, after two Haiku attempts) | finish, Opus review |
-| 14a | `wip/tier14a` | started (Haiku): the Schrödinger equation in 1D by Crank–Nicolson, the free packet, the box | Opus review |
-| 15a | `wip/tier15a` | started (Haiku): clocks in gravity, Pound–Rebka, GPS | Opus review |
-| history | `wip/history-roadtree-build`, `wip/history-exemplars` | the road-tree's builder and page (Haiku); six exemplar surveys (Opus) | Phase 1, the skeleton (`docs/plans/history_roadtree.md`) |
+Open, in merge order (a branch waits for every earlier tier's open branch; all have passed Opus review unless noted):
 
-The status tier by tier and the plans to the end are in `docs/plans/status.md`; the road-tree of physics and the
-book's new form (owner items 60 to 65) in `docs/plans/history_roadtree.md`, relayed to the book session.
+| Tier | Branch | State |
+| --- | --- | --- |
+| 7 | `wip/tier7-restitution-speed` | merged locally by the coordinator, its tests running |
+| 8 | `wip/tier8-pulley`, `wip/tier8-repose`, `wip/tier8-folio-shelf` | next in the train |
+| 13b | `wip/tier13b-batch3` | the Sun's pull arriving late |
+| 13a | `wip/tier13a` | 13a.0 diffusion passed; 13a.1 advection, the grid as a Scene system and its view built; the speed control in build; review of 13a.1 next |
+| 14a | `wip/tier14a`, `wip/tier14a-tunnel` | waves of matter, tunnelling, the double slit |
+| 14b | `wip/tier14b` | hydrogen by Numerov, the Balmer lines against NIST ASD 5.12, A14b.1 to 4 |
+| 14c | `wip/tier14c` | built, review next: Stern–Gerlach, two spins, CHSH (2√2 against Hensen 2015's 2.42 ± 0.20), data and notes; the spin beam and pairs as Scene systems built; presets next |
+| 14d | `wip/tier14d` | in build: the black body against FIRAS |
+| 15a, 15b | `wip/tier15a`, `wip/tier15b` | clocks in gravity; Mercury and black-hole orbits |
+| 15c | `wip/tier15c` | deflection and the Shapiro delay (passed after the reviewer's fixes), the preset SHAPIRO_DELAY_CASSINI |
+| 15d | `wip/tier15d` | the Hulse–Taylor decay (passed after fixes: −2.40263(6) × 10⁻¹², 1.16σ from the measurement); the chirp and GW150914 in build |
+| history | `wip/history-skeleton` | 142 nodes across all fourteen lanes; the Opus duplicates review running; then more nodes per lane and the full Phase 1r review, then the book session is told |
 
-Next to start, in roadmap order: the Pyodide spike (item 43); B3b Maupertuis; the FOLIO_116V shelf; a pulley,
-friction that grows with rest, restitution that falls with speed, a free surface; B6 and B7 (saves `-1008c`); the
-11b, 11c and B11 reviews (saves `-1008b/c`, `-1009a`); Tier 13b batch 3; the 14a plan; B10, B12, B13, grid optics; the
-sandbox redesign (`wip/saved/sandbox-w2-1008c`); the right-hand rule's book passage (the book session).
+The status tier by tier and the plans to the end are in `docs/plans/status.md`.
 
-Cleanup (2026-10-11). Removed 189 old worktrees (the 40 with unpushed work saved first to
-`wip/saved/<branch>-<id>-1011a`). About 246 remote branches are fully merged into `main`; this session's GitHub proxy
-refuses branch deletion (403), so they stay until the owner deletes them (the command is in the coordinator's
-message of 2026-10-11 evening). `simulation/datasets/files/jupiter_trojans_2026-10-07.txt` stays: it is the provenance note the
-dataset cites.
+Cleanup. About 250 remote branches are fully merged into `main`; this session's GitHub proxy refuses branch
+deletion (403), so they stay until the owner deletes them. Saves of work stopped at limits are on
+`wip/saved/*` (the `-1012a` set has been taken up).
 
 For the owner's local full-suite run: `main` at its head; the tests reviewers named are in the record lines of
 `.claude/skills/delegation/SKILL.md`.
@@ -203,7 +201,7 @@ Wave 2 rows (Tier 11d, Tier 12 core, Tier 13b, universes, Newton's laws, emphasi
 Wave 2 rows claimed (2026-10-08, 10:15 UTC) by session_01YRRJ5iJAMbo9JD1TUk77Rt: every row of the table below is that
 
 Decided by the owner. Measured ranges at 3σ, agreement within 3σ, disagreement beyond 5σ (A0.40). The Tier 11 split.
-Real, historical data in every trigger. The restructuring, the language and the platforms once, at the end. Opus
+Real, historical data in every trigger. The restructuring (Phase R) when the initial design reaches its limits (items 66 and 67). Opus
 5.5 throughout, Fable not used. Every other plan question decided by the coordinating session
 (`docs/plans/decisions.md`).
 
