@@ -1,0 +1,118 @@
+# Tier 18a: the expansion's history
+
+## The trigger
+
+Hubble's line, v = H0 d, holds for nearby galaxies (Hubble 1929). A galaxy's distance, read from a standard
+candle, against its redshift z is the test of the history. A static Newtonian universe, Tier 5's gravity with
+no expansion, has no redshift at all: its galaxies do not recede. A universe of matter alone decelerates, and
+its distance-redshift relation is the Einstein–de Sitter curve. Distant type Ia supernovae lie fainter than
+that curve predicts (Riess et al. 1998; Perlmutter et al. 1999), which a matter-only, decelerating universe
+does not reproduce. Flat ΛCDM with Ω_m = 0.315 puts them farther away. At z = 0.5 the two distance moduli
+differ by +0.388 mag, and at z = 1.0 by +0.579 mag (computed in engine/tier18a_cosmology/friedmann.py). The
+trigger test is tests/test_tier18a_cosmology.py.
+
+## The Friedmann equation
+
+Newton's shell first, for the intuition. Take a shell of radius R(t) around a mass M inside it, with the
+matter's density ρ uniform: M = (4π/3) ρ R³. The shell's energy per unit mass is conserved, (1/2) Ṙ² − GM/R = E,
+so (Ṙ/R)² = (8πG/3) ρ − 2E/R². Write E = −k c²/2 and the rate H = Ṙ/R: H² = (8πG/3) ρ − k c²/R². The shell's
+pull decelerates it: R̈/R = −(4πG/3) ρ.
+
+The general relativistic form, for a homogeneous, isotropic universe (Friedmann 1922; Lemaître 1927), keeps the
+same structure. The scale factor a(t) with a(t₀) = 1 gives 1 + z = 1/a, and the rate is H = ȧ/a. Assumption
+A18a.1 (homogeneous, isotropic FLRW; flat unless stated) fixes the form of the space. Each density scales with
+the expansion: matter as a⁻³, radiation as a⁻⁴, curvature as a⁻², and a cosmological constant stays constant.
+Dividing by H₀² and writing Ω_i = 8πG ρ_i,₀ / (3H₀²), Ω_k = −k c²/(a₀² H₀²), and Ω_Λ = Λc²/(3H₀²):
+
+  H(z)² = H₀² [Ω_r (1+z)⁴ + Ω_m (1+z)³ + Ω_k (1+z)² + Ω_Λ].
+
+At z = 0 the bracket is one (the Friedmann equation there), so Ω_k = 1 − Ω_r − Ω_m − Ω_Λ. The code states this in
+`densities()`: when a density is not given, the universe is flat, and the four densities are checked to sum to one.
+
+The Λ term is not a Newtonian pull of the matter. It is the one piece of the equation the shell does not give, and
+the trigger's data are what distinguish it.
+
+## The comoving and luminosity distances
+
+A photon emitted at time t_e travels along a radial null line, so c dt/a is its comoving distance. Since
+dt = −dz/((1+z)H), the comoving distance to redshift z is
+
+  D_C(z) = c ∫₀^z dz′ / H(z′).
+
+For flat space (Ω_k = 0) the transverse comoving distance D_M equals D_C; otherwise D_M = (c/H₀) S_k(∫dz/E)
+with S_k the sine, the identity or the sinh, per the sign of Ω_k. The luminosity distance is defined by flux:
+a source's flux falls as L / (4π d_L²). The photon energies redshift by (1+z), and their arrival rate is
+slowed by (1+z), so the flux is smaller by (1+z)² than in a static space: d_L = (1+z) D_M. For flat space,
+
+  d_L(z) = (1+z) c ∫₀^z dz′ / H(z′).
+
+The code evaluates the integral by Gauss–Legendre quadrature (engine/tier18a_cosmology/quadrature.py), five
+points per panel and eight panels, with the error |I(16 panels) − I(8 panels)|. For the z values here that error
+is below 10⁻¹² in the integral, and the moduli below 10⁻¹⁴ mag.
+
+## The distance modulus
+
+A standard candle with absolute magnitude M seen with apparent magnitude m has m − M = 5 log₁₀(d_L / 10 pc). In
+megaparsecs:
+
+  μ = 5 log₁₀(d_L / Mpc) + 25.
+
+The difference μ_ΛCDM − μ_EdS is independent of H₀ (it cancels in the ratio of the luminosity distances), which is
+why the trigger's +0.4 mag does not depend on the value of the Hubble constant.
+
+## The age of the universe
+
+With a(t) and dt = −da/(aH), the age is t₀ = ∫₀^∞ dz / ((1+z) H(z)). Substituting a = 1/(1+z), and then a = u²,
+gives
+
+  t₀ = (1/H₀) ∫₀¹ 2u³ / sqrt(Ω_r + Ω_m u² + Ω_k u⁴ + Ω_Λ u⁸) du.
+
+The integrand is finite at u = 0, so the quadrature needs no endpoint treatment. The constant 1/H₀ in gigayears
+is 977.79 / (H₀ / (km s⁻¹ Mpc⁻¹)), with one megaparsec in metres exact by the IAU definitions
+(engine/tier18a_cosmology/units.py).
+
+## The numbers
+
+Planck 2018 (Aghanim et al. 2020, A&A 641, A6; DOI 10.1051/0004-6361/201833910, confirmed by Crossref). Table 2,
+column TT,TE,EE+lowE+lensing: H₀ = 67.36 ± 0.54 km s⁻¹ Mpc⁻¹, Ω_m = 0.3153 ± 0.0073, age 13.787 ± 0.020 Gyr (the
+age's column not checked against the header). The abstract gives H₀ = 67.4 ± 0.5 and Ω_m = 0.315 ± 0.007.
+
+The engine's age for the abstract's parameters, with Ω_r = 9.1 × 10⁻⁵ (photons and three massless neutrinos at
+h = 0.674): t₀ = 13.79 Gyr. The corners of the box H₀ ± 0.5 and Ω_m ± 0.007 give 13.60 to 13.98 Gyr. The record
+agrees with the engine within 3σ, at (13.79 − 13.787)/0.020 ≈ 0.15σ.
+
+SH0ES (Riess et al. 2022, ApJL 934, L7; DOI 10.3847/2041-8213/ac5c5b, confirmed by Crossref; arXiv:2112.04510,
+its baseline: H₀ = 73.04 ± 1.04 km s⁻¹ Mpc⁻¹, confirmed in the text this session).
+
+The Hubble tension, with the uncertainties added in quadrature:
+
+  (73.04 − 67.4) / √(1.04² + 0.5²) = 4.89σ, with the abstract's value; with Table 2's 67.36 ± 0.54, 4.85σ.
+
+Under the convention of docs/DATA.md (A0.40): a comparison agrees if some allowed value lies within 3σ, disagrees
+if every allowed value lies beyond 5σ, and is in tension between. At 4.9σ the two figures are in tension, short of
+disagreement: the value lies between the two thresholds. Five sigma is the threshold physics asks before it calls a
+discovery, and the tension does not reach it. The tension is a statistical statement about two measurements, each
+of which carries its own systematic errors.
+
+## Sources
+
+- E. Hubble, 'A relation between distance and radial velocity among extra-galactic nebulae', PNAS 15, 168–173
+  (1929), DOI 10.1073/pnas.15.3.168 (checked by Crossref, 2026-10-12).
+- A. Friedmann, 'Über die Krümmung des Raumes', Zeitschrift für Physik 10, 377–386 (1922), DOI
+  10.1007/BF01332580 (checked by Crossref).
+- G. Lemaître, 'Un univers homogène de masse constante et de rayon croissant', Annales de la Société scientifique de
+  Bruxelles A47, 49–59 (1927). Not on Crossref. Its English translation, 'A homogeneous universe of constant mass and
+  increasing radius accounting for the radial velocity of extra-galactic nebulae', MNRAS 91, 483–490 (1931), DOI
+  10.1093/mnras/91.5.483, is checked by Crossref; the 1927 original is cited on that translation's authority.
+- A. G. Riess et al., 'Observational evidence from supernovae for an accelerating universe and a cosmological
+  constant', AJ 116, 1009–1038 (1998), DOI 10.1086/300499 (checked by Crossref).
+- S. Perlmutter et al., 'Measurements of Ω and Λ from 42 high-redshift supernovae', ApJ 517, 565–586 (1999), DOI
+  10.1086/307221 (checked by Crossref).
+- Planck 2018: N. Aghanim et al., A&A 641, A6 (2020), DOI 10.1051/0004-6361/201833910; arXiv:1807.06209 (text read
+  2026-10-12).
+- SH0ES: A. G. Riess et al., ApJL 934, L7 (2022), DOI 10.3847/2041-8213/ac5c5b; arXiv:2112.04510 (text read
+  2026-10-12).
+- Distances: D. W. Hogg, 'Distance measures in cosmology', arXiv:astro-ph/9905116 (1999), the formulas for D_C, D_M
+  and d_L. Not checked in this session (unverified).
+- The IAU constants: IAU 2012 Resolution B2 and IAU 2015 Resolution B2, as restated in Prsa et al., AJ 152, 41 (2016),
+  arXiv:1605.09788 (checked 2026-10-12); the iau.org PDFs returned 404 this session.
