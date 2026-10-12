@@ -15,7 +15,7 @@ from simulation.data import Dataset, Source, measured
 AME_TABLE = Path(__file__).resolve().parent / "files" / "ame2020_mass_1.mas20_2026-10-12.txt"
 
 AME_2020 = Source(
-    "W. J. Wang et al., 'The AME 2020 atomic mass evaluation (II). Tables, graphs and "
+    "M. Wang et al., 'The AME 2020 atomic mass evaluation (II). Tables, graphs and "
     "references', Chinese Physics C 45, 030003 (2021), doi:10.1088/1674-1137/abddaf",
     where="mass_1.mas20.txt, the table of mass excesses: the column of mass excess in keV and "
     "its uncertainty in keV, read for the nuclides named; saved whole as files/"

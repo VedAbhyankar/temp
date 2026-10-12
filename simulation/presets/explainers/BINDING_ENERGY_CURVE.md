@@ -27,7 +27,7 @@ The curve rises steeply from deuterium's 1.11 MeV to the 8.79 MeV of iron and ni
 
 That is the reason for the energy of both fusion and fission. Two deuterons fuse into a helium-4 nucleus and release 28.2957 − 2 × 2.2246 = 23.8465 MeV of binding, far more per nucleon than the fuel had. Uranium-235 splits into two fragments whose mass numbers sum to 236, each nearer the peak than uranium, so the fragments are more tightly bound than the parent.
 
-The formula reproduces the curve's shape, but its misses are 0.017 to 0.049 MeV per nucleon, far above the AME's uncertainties of a few parts in a million. The readings mark all five heavy nuclei "disagrees": the formula is a model of the bulk, and the measurement is far finer than the model. Its fitted residual RMS over the 2484 measured nuclides with A of 16 and up is 3.313 MeV in the binding itself. The five terms are a model of the bulk of the nucleus; the shell structure, which the table reveals as the difference, is what the model leaves out.
+The formula reproduces the curve's shape, and its misses are 0.017 to 0.049 MeV per nucleon. Set against the AME's uncertainties alone, a few parts in a million, every miss would be thousands of standard uncertainties, but the formula is a model with an error of its own. Its residuals over the 2484 measured nuclides with A of 16 and up scatter with a standard deviation of 3.316 MeV in B (five coefficients fitted, 2479 degrees of freedom), so its standard uncertainty in B/A is 3.316 MeV / A: 0.059 MeV for ⁵⁶Fe, 0.016 for ²⁰⁸Pb. That enters each row in quadrature with the measured σ. ⁵⁶Fe then lies 0.36σ from the formula, ⁶²Ni 0.59σ, ²³⁵U 1.23σ and ²³⁸U 1.56σ, all agreeing; ²⁰⁸Pb lies 3.07σ below, in tension. The five nuclei are members of the fitted set, so the verdict measures how typical a nucleus is of the formula's scatter, and it cannot test the formula itself (DATA.md, rule 3). ²⁰⁸Pb, with 82 protons and 126 neutrons, two closed shells, is bound 10.2 MeV more than the formula gives: the shell structure the five terms leave out.
 
 ### Try
 
@@ -56,7 +56,7 @@ print("formula peak", peak(FITTED))
 
 ### Sources
 
-- W. J. Wang et al., "The AME 2020 atomic mass evaluation (II)", Chinese Physics C 45, 030003 (2021), doi:10.1088/1674-1137/abddaf: the mass excesses, read from mass_1.mas20.txt (retrieved 2026-10-12).
+- M. Wang et al., "The AME 2020 atomic mass evaluation (II)", Chinese Physics C 45, 030003 (2021), doi:10.1088/1674-1137/abddaf: the mass excesses, read from mass_1.mas20.txt (retrieved 2026-10-12).
 - C. F. von Weizsäcker, "Zur Theorie der Kernmassen", Zeitschrift für Physik 96, 431 (1935), doi:10.1007/BF01337700: the liquid-drop form of the binding.
 - H. A. Bethe and R. F. Bacher, "Nuclear physics A: stationary states of nuclei", Reviews of Modern Physics 8, 82 (1936), doi:10.1103/RevModPhys.8.82: the same formula's Fermi-gas and pairing terms.
 - M. G. Mayer, "On closed shells in nuclei", Physical Review 74, 235 (1948), doi:10.1103/PhysRev.74.235; O. Haxel, J. H. D. Jensen and H. E. Suess, "On the 'magic numbers' in nuclear structure", Physical Review 75, 1766 (1949), doi:10.1103/PhysRev.75.1766.2: the shell effects the formula leaves out.

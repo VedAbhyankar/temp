@@ -45,7 +45,10 @@ def test_the_binding_peak_among_the_eight_is_nickel_62():
 def test_the_formula_has_rows_for_the_five_heavy_nuclei_only():  # A14e.2
     rows = readings.evidence(run("BINDING_ENERGY_CURVE"), presets.find_preset("BINDING_ENERGY_CURVE"))
     assert len(rows) == 5
-    assert all(row["verdict"] == "disagrees" for row in rows)
+    # the formula's own scatter, 3.316 MeV / A, beside the AME sigma: 208Pb, doubly magic, in tension
+    verdicts = {row["label"].split()[0]: row["verdict"] for row in rows}
+    assert verdicts == {"Fe-56": "agrees", "Ni-62": "agrees", "Pb-208": "in tension",
+                        "U-235": "agrees", "U-238": "agrees"}, verdicts
     with pytest.raises(ValueError, match="A14e.2"):
         semf_binding_mev(2, A_MIN - 12)
 
@@ -66,4 +69,6 @@ def test_the_gamow_band_of_one_decade_holds_for_fourteen_of_fifteen_emitters():
 def test_the_gamow_readings_are_fifteen_rows_one_for_each_emitter():
     rows = readings.evidence(run("ALPHA_DECAY_GAMOW"), presets.find_preset("ALPHA_DECAY_GAMOW"))
     assert len(rows) == 15
-    assert [row["verdict"] for row in rows].count("agrees") == 1
+    # the model's own scatter, 0.378 decades with one fitted parameter: 210Po alone in tension
+    off = [(row["label"].split()[0], row["verdict"]) for row in rows if row["verdict"] != "agrees"]
+    assert off == [("Po-210", "in tension")], off

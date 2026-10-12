@@ -88,7 +88,18 @@ a_P = 12.02782. The residual RMS on the fitted rows is 3.313 MeV in B. The formu
 at A = 58 (Z = 26), with B/A = 8.8317 MeV: near the measured peak, which is the test's 56 to 62.
 
 Against the five heavy nuclei the formula is high for ⁵⁶Fe (+0.021 MeV per nucleon), ⁶²Ni (+0.031),
-²³⁵U (+0.017) and ²³⁸U (+0.022), and low for ²⁰⁸Pb (−0.049). The formula is fitted for A ≥ 16 only
+²³⁵U (+0.017) and ²³⁸U (+0.022), and low for ²⁰⁸Pb (−0.049).
+
+The formula is a model with an error of its own, and a comparison carries it. The unweighted fit is
+the right estimator here: each row's uncertainty is the formula's error, about 3 MeV, beside a
+measured σ of keV or less, so the rows' total uncertainties are nearly equal, and weighting by the
+measured σ alone would hand the fit to the few most precise nuclides. The residuals' standard
+deviation, with 2484 − 5 = 2479 degrees of freedom, is 3.316 MeV in B: the formula's standard
+uncertainty, 3.316 MeV / A in B/A, which enters each comparison in quadrature with the measured σ
+(A0.40). Then ⁵⁶Fe lies 0.36σ from the formula, ⁶²Ni 0.59σ, ²³⁵U 1.23σ and ²³⁸U 1.56σ, and ²⁰⁸Pb
+3.07σ, in tension. The five nuclei belong to the fitted set, so the verdict says whether a nucleus
+is typical of the formula's scatter; ²⁰⁸Pb, doubly magic (Z = 82, N = 126), is bound 10.2 MeV more
+than the formula gives. The formula is fitted for A ≥ 16 only
 (A14e.2), and it has no shell term. The shell effects are the next section's business, and the
 Po-210 discussion below.
 
@@ -130,10 +141,14 @@ At R → 0 the bracket tends to π/2, so G → π Z_d k sqrt(2μc²/Q)/(ħc). Th
 
 and so log₁₀ t½ is a straight line in Z_d/√Q, with slope 2 log₁₀(e) π k sqrt(2μc²)/(ħc). With
 μc² ≈ 3659 MeV for a daughter of mass number 208, the slope is 1.703. Geiger and Nuttall (1911)
-found by measurement that log t½ is linear in Z/√Q; the empirical law of 1911 relates a half-life to the alpha's
-range in air, and the form in Z/√Q is the one Gamow's theory gives; the lesson tests that form.
-Their paper is not on Crossref and is marked unverified in this note. The finite radius lowers the slope: with R
-inside the barrier the bracket is smaller than π/2, and the model's own line has slope 1.489.
+found by measurement that log λ, the decay constant's logarithm, is linear in log R, R the alpha's
+range in air. The form in Z/√Q is the later one, the form Gamow's theory gives; the lesson tests
+that form. To first order in √(R/r_t) the bracket is π/2 − 2√(R/r_t), so
+
+    G ≈ G₀ − 4 √(μc² Z_d k R) / ħc,
+
+a correction that does not depend on Q but grows with Z_d and R. Among the fifteen emitters Z_d
+and A rise with Z_d/√Q, so the correction tilts the line: the model's own line has slope 1.489.
 The measured line, fitted to the fifteen emitters, has slope 1.455 and residual RMS 0.60 decades.
 
 ### The one-parameter model
@@ -161,22 +176,29 @@ The model is not exact. Its residuals, log₁₀ of model over measured half-lif
 | ²³⁸U | 4.2699 | +0.294 |
 | ²⁴²Pu | 4.9842 | −0.006 |
 
-The half-lives run over 24 decades, from ²¹²Po's 294.4 ns to ²³²Th's 14.0 Gy, 2.9 × 10⁻⁷ s to
-4.4 × 10¹⁷ s, log₁₀ t½ from −6.53 to +17.65. The stated band is one decade. Fourteen emitters lie
-inside it, and the RMS of their residuals is 0.18 decades. Over all fifteen the RMS is 0.36.
+The half-lives run over 24.2 decades, from ²¹²Po's 294.4 ns to ²³²Th's 14.0 Gy, 2.9 × 10⁻⁷ s to
+4.4 × 10¹⁷ s, log₁₀ t½ from −6.53 to +17.65. Fourteen emitters lie within 0.34 decades, and the RMS
+of their residuals is 0.18 decades. Over all fifteen the RMS is 0.36, and with one fitted parameter,
+fourteen degrees of freedom, the residuals' standard deviation is 0.378 decades: the model's
+standard uncertainty in log₁₀ t½. The comparison is made in decades, where the model's error
+lives; the measured σ carried to the logarithm, σ/(t ln 10), is below 10⁻³ decades, and the two
+enter in quadrature (A0.40). Fourteen emitters agree, within 0.90σ; ²¹⁰Po lies 3.27σ from the
+model, in tension. The emitters are the fitted set, so the verdict says which is atypical.
 
 The half-lives are NUBASE 2020's ground states, with the alpha branch printed as 100 per cent
 (Kondev et al., 2021). ²³⁸U is printed as 4.463 ± 0.003 Gy in that edition.
 
 ### Po-210
 
-²¹⁰Po is the one emitter outside the band, at −1.24 decades: its measured half-life, 138.4 days,
+²¹⁰Po is the one emitter in tension, at −1.24 decades, 3.27σ: its measured half-life, 138.4 days,
 is about seventeen times the model's. The model has no shell term, and ²¹⁰Po's parent has a closed
 neutron shell, N = 126. The shell structure, which Mayer (1948) and Haxel, Jensen and Suess (1949)
 identified as the magic numbers, changes the alpha's preformation: a closed-shell parent holds
 its alpha less readily. That is the known shell effect the liquid-drop picture lacks, and the sign
-agrees, since the measured decay is slower than the model. The size of the preformation effect at
-N = 126 is not taken from a source in this note; the attribution is marked unverified.
+agrees, since the measured decay is slower than the model. Wang, Qian, Ren et al. (2017) deduce
+the preformation probability as the ratio of measured to calculated decay width across the
+isotones N = 124 to 130 and find that the N = 126 and Z = 82 closures strongly affect the alpha's
+formation; the size of the hindrance for ²¹⁰Po is not taken from their paper here.
 
 ## Literature
 
@@ -189,13 +211,17 @@ N = 126 is not taken from a source in this note; the attribution is marked unver
   doi:10.1007/BF01343196 (confirmed on Crossref). The tunnelling of the alpha.
 - R. W. Gurney and E. U. Condon, "Wave mechanics and radioactive disintegration", Nature 122, 439
   (1928), doi:10.1038/122439a0 (confirmed on Crossref). The same tunnelling, applied at once.
-- H. Geiger and J. M. Nuttall, Philosophical Magazine 22, 613 (1911). The empirical law between a
-  half-life and the alpha's range, the origin of the name. Not on Crossref; marked unverified here.
+- H. Geiger and J. M. Nuttall, "The ranges of the α particles from various radioactive substances
+  and a relation between range and period of transformation", Philosophical Magazine 22, 613 (1911),
+  doi:10.1080/14786441008637156 (confirmed on Crossref). The decay constant against the range.
+- R.-Y. Wang, Y.-B. Qian, Z.-Z. Ren et al., "Signatures of shell evolution in alpha decay across the
+  N = 126 shell closure", Chinese Physics C 41, 064103 (2017), doi:10.1088/1674-1137/41/6/064103
+  (abstract read). The closed shells' effect on the alpha's preformation.
 - M. G. Mayer, "On closed shells in nuclei", Physical Review 74, 235 (1948), doi:10.1103/PhysRev.74.235
   (confirmed on Crossref). The magic numbers and the shell model.
 - O. Haxel, J. H. D. Jensen and H. E. Suess, "On the 'magic numbers' in nuclear structure", Physical
   Review 75, 1766 (1949), doi:10.1103/PhysRev.75.1766.2 (confirmed on Crossref).
-- W. J. Wang et al., "The AME 2020 atomic mass evaluation (II)", Chinese Physics C 45, 030003 (2021),
+- M. Wang et al., "The AME 2020 atomic mass evaluation (II)", Chinese Physics C 45, 030003 (2021),
   doi:10.1088/1674-1137/abddaf (confirmed on Crossref). The mass excesses.
 - F. G. Kondev et al., "The NUBASE2020 evaluation of nuclear physics properties", Chinese Physics C
   45, 030001 (2021), doi:10.1088/1674-1137/abddae (confirmed on Crossref). The half-lives.
