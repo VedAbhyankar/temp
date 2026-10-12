@@ -9,6 +9,8 @@ exceeds c, against the bound v < c (A13.4).
 
 import math
 
+import pytest
+
 from engine.tier11a_charge.units import SPEED_OF_LIGHT
 from engine.tier14a_waves_of_matter import diffraction
 from engine.tier14a_waves_of_matter.constants import ELECTRON_MASS, HBAR
@@ -45,6 +47,11 @@ def test_at_one_mev_schrodinger_dispersion_departs_by_one_plus_e_over_two_m_c_sq
     assert 1.977 < factor < 1.979
 
 
+@pytest.mark.xfail(
+    strict=True,
+    reason="the trigger stays red by design: Schrodinger's E = p^2/2m gives 1.978 c at 1 MeV; "
+    "it turns green when the relativistic dispersion replaces it (tier 16a's klein_gordon)",
+)
 def test_the_schrodinger_packet_at_one_mev_moves_below_the_speed_of_light():
     # Schrodinger assigns the packet E = hbar^2 k^2 / 2m = 1 MeV, so k = sqrt(2 m E) / hbar and the
     # group velocity is d omega / dk = hbar k / m = sqrt(2E / m), by a central difference of the
