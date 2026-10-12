@@ -3679,6 +3679,10 @@
         {
           "type": "builds-on",
           "to": "non-euclidean-and-riemannian-geometry"
+        },
+        {
+          "type": "transmitted-to",
+          "to": "general-relativity"
         }
       ],
       "tiers": [],
@@ -3835,6 +3839,56 @@
       "status": "survey",
       "file": "9-quanta/einstein-specific-heat-1907.md",
       "survey": "# Einstein's quantum theory of the specific heat of solids, 1907\n\n## The problem: heat capacity at low temperature\n\nThe heat capacity of a body is the heat needed to raise its temperature by one degree. Near room temperature the molar heat capacity of most solid elements was found to be about three times the gas constant R, the rule of Dulong and Petit of 1819 (unverified: the 1819 paper was not opened). Classical statistical mechanics gives the same value from equipartition. A solid of N atoms, each vibrating about its place in three directions, has 3N oscillating degrees of freedom, and each carries a mean energy kT, so the energy is 3NkT and the molar heat capacity is 3R (derived here from equipartition, as the classical account states it). The disagreement lies at low temperature, where measured heat capacities of solids fall below 3R (unverified: the low-temperature data were not read here). That fall was the anomaly the 1907 paper set out to explain.\n\n## Einstein's step\n\nEinstein's paper \"Die Plancksche Theorie der Strahlung und die Theorie der spezifischen Wärme\" was printed in the Annalen der Physik in 1907. The Crossref record gives volume 327, pages 180 to 190, issued 1907. A reprint in the Annalen's 2005 centenary issue carries the bracket \"AdP 22, 180 (1907)\", which gives the same first page in the fourth series (Crossref record, opened). The paper's text was not opened, so the content below is (unverified) where it is attributed to the paper.\n\nThe argument, as the literature reports it, treats each atom of a solid as an independent oscillator of one frequency ν, and takes the energy of each oscillator to be quantised in steps of hν, as Planck had taken it for the oscillators of the cavity walls (unverified in its wording). The mean energy of such an oscillator is then the Planck form E = hν / (e^{hν/kT} − 1) (unverified as Einstein's own form; it is the second factor of the law in the node planck-radiation-law).\n\nGiven that mean energy, the heat capacity follows by differentiation. Write x = hν/kT, let N_A be the Avogadro constant and R = N_A k. One mole has 3N_A oscillators, so its energy is U = 3N_A hν / (e^x − 1). Since dx/dT = −x/T and d/dx of 1/(e^x − 1) is −e^x / (e^x − 1)², the derivative is\n\nC = dU/dT = 3R · x² e^x / (e^x − 1)²\n\n(derived here). Two limits follow from the formula.\n\n- High temperature, x going to 0: e^x / (e^x − 1)² tends to 1/x², so C tends to 3R, the Dulong and Petit value (derived here).\n- Low temperature, x growing without bound: C tends to 3R x² e^{−x}, which falls to zero exponentially (derived here).\n\nThe formula therefore returns the classical value where the classical value was measured, and it predicts the fall at low temperature.\n\n## What the model assumed, and its limit\n\nThe model gives every atom the same frequency ν, and that one value fixes the temperature at which the heat capacity leaves 3R. The measured low-temperature fall is a power law in T and not an exponential (unverified: the measured exponent was not read here). Debye's treatment of 1912, which gives the oscillators a continuous spectrum of frequencies up to a cut-off, reproduces a power law (unverified: Debye's paper was not opened). The single frequency is therefore the first simplification that later work had to remove. The model keeps its form as the limit of a solid whose atoms share one frequency.\n\nThe classical limit is a statement of the same kind as the one the radiation law gives. When hν is small against kT, the mean energy tends to kT and the heat capacity to 3R, so the quantum model returns the classical result where quanta are small (derived here).\n\n## Place in the history of the quantum\n\nEinstein's paper applied to matter the quantisation that Planck's black-body law had applied to radiation. The paper of 1905 on light quanta (light-quanta) took the energy of the radiation field in quanta. The paper of 1907 took the energy of the atoms of a solid in quanta. The two uses have the same form and differ in what is quantised (derived here from the two expressions). Whether the paper is the first application of the quantum to matter, as the historiography usually says, was not checked against the sources here (unverified).\n\nMeasurements of the specific heat of solids at low temperature, made by Nernst and his group around 1911, were read in the literature as support for the form of the Einstein function (unverified: not opened). The paper was corrected in the same volume, and Crossref records the correction at page 800 (opened as a record; its text was not read).\n\n## Sources\n\n- Albert Einstein, \"Die Plancksche Theorie der Strahlung und die Theorie der spezifischen Wärme\", Annalen der Physik 327 (1907), pp. 180 to 190, Crossref record read through the Crossref API: [https://doi.org/10.1002/andp.19063270110](https://doi.org/10.1002/andp.19063270110). The DOI page itself did not load through the proxy.\n- The same paper, reprinted in the Annalen der Physik 517 (2005), pp. 280 to 291, Crossref record: [https://doi.org/10.1002/andp.2005517s120](https://doi.org/10.1002/andp.2005517s120)\n- Einstein's correction to the paper, Annalen der Physik 327 (1907), p. 800, Crossref record: [https://doi.org/10.1002/andp.19073270415](https://doi.org/10.1002/andp.19073270415)\n"
+    },
+    {
+      "id": "general-relativity",
+      "title": "General relativity, from the equivalence principle (1907) through the field equations of November 1915 to the first tests",
+      "lanes": [
+        8,
+        1,
+        13
+      ],
+      "regions": [
+        "europe"
+      ],
+      "start": 1907,
+      "start_uncertainty": 0,
+      "end": 2026,
+      "end_uncertainty": 0,
+      "kind": "theory",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "generalises",
+          "to": "special-relativity"
+        },
+        {
+          "type": "builds-on",
+          "to": "minkowski-spacetime"
+        },
+        {
+          "type": "builds-on",
+          "to": "tensor-calculus"
+        },
+        {
+          "type": "builds-on",
+          "to": "non-euclidean-and-riemannian-geometry"
+        },
+        {
+          "type": "contains-as-limit",
+          "to": "newtonian-synthesis"
+        }
+      ],
+      "tiers": [
+        "tier15a",
+        "tier15b",
+        "tier15c",
+        "tier15d"
+      ],
+      "chapters": [],
+      "status": "survey",
+      "file": "8-spacetime/general-relativity.md",
+      "survey": "Einstein's general theory of relativity takes gravitation to be the curvature of a four-dimensional space-time, and takes the free motion of bodies to be the motion along the shortest paths of that curved space-time. Einstein's paper of 1916, \"The Foundation of the Generalised Theory of Relativity\" (Die Grundlage der allgemeinen Relativitätstheorie), is the statement of the theory that this node follows. Its title in the 1920 translation of M. N. Saha and S. N. Bose reads \"The Foundation of the Generalised Theory of Relativity\", and it says the theory is the most wide-going generalisation conceivable of the special theory, which it supposes known. The 1916 paper was read in two translations: the Saha and Bose volume of 1920, and the Dover collection of 1923 (translated from Annalen der Physik 49, 1916). The Crossref record for the paper gives volume 354, pages 769 to 822, in the journal's current numbering.\n\nThe theory's start is the equivalence principle. In the 1911 paper \"On the Influence of Gravitation on the Propagation of Light\", reprinted in the Dover collection, Einstein assumes the exact physical equivalence of two systems K and K', one of them accelerated relative to the other, and derives from it a bending of light near the Sun. The paper gives the deflection of a ray grazing the Sun as 0.83 seconds of arc, as the translation prints it, and it cites Einstein's review of 1907 in the Jahrbuch der Radioaktivität und Elektronik, volume 4. The 1907 review was not read; its text, and the Crossref record of its 1990 reprint, are (unverified) in content.\n\nThe mathematics was ready before the physics. The 1916 paper says that the mathematical apparatus lay complete in the absolute differential calculus, built on the work of Gauss, Riemann and Christoffel on non-Euclidean manifolds and shaped into a system by Ricci and Levi-Civita. The paper names Minkowski as the first to recognise clearly the formal equivalence of space-like and time-like coordinates, and it thanks Marcel Grossmann as a friend for his help. The joint paper of Einstein and Grossmann, \"Entwurf einer verallgemeinerten Relativitätstheorie und einer Theorie der Gravitation\" (the Outline of a Generalised Theory of Relativity and of a Theory of Gravitation), is the first attempt at the field equations. It was not read. The Crossref record found for its title gives a different journal and year from the usual citation, so the date and contents of the Outline are (unverified) here.\n\nThe field equations of November 1915 are the centre of the theory. The 1916 paper treats the field equations for empty space in its section 14, and the general form, with matter, in its section 16, and it derives Newton's law of attraction as a first approximation (section 21). In modern notation the equations read R_μν − ½ g_μν R = (8πG/c⁴) T_μν, the Ricci tensor on the left and the energy-momentum tensor of matter on the right. The mapping of the 1916 paper's own symbols onto this form has not been checked symbol by symbol, so it is (unverified) in detail. The November 1915 paper on the field equations, in the Berlin academy's Sitzungsberichte of 1915 on pages 844 to 847, was not read. The perihelion paper of the same academy, on page 831 of 1915, is cited by the Dover footnote and was not read either.\n\nDavid Hilbert reached the same equations by a variational principle. Hilbert's note of 20 November 1915, cited in the Dover volume as the Göttinger Nachrichten of that date, deduced the equations from a single principle of variation. Einstein's paper \"Hamilton's Principle and the General Theory of Relativity\" of 1916, translated in the Dover volume, says that Lorentz and Hilbert had given the theory in that form, and that his own treatment makes as few specialising assumptions as possible, in marked contrast to Hilbert's. Hilbert's note is reprinted in his Gesammelte Abhandlungen of 1935 (Crossref record opened; the reprint's text was not read, so its content is (unverified)). Four papers by Lorentz in the Amsterdam academy's proceedings of 1915 and 1916 are cited in the same footnote; they were not read.\n\nKarl Schwarzschild found, in 1916, an exact solution of the field equations, for the static field outside a point mass. The translation by S. Antoci and A. Loinger of Schwarzschild's memoir, communicated on 13 January 1916, was read on arXiv. The Dover footnote cites the memoir as page 189 of the Sitzungsberichte of 1916. Its line element has the time term 1 − α/R and the angular term R² (dϑ² + sin²ϑ dφ²), with R = (r³ + α³)^(1/3) (equation 14 of the translation; the radial term is garbled in the extracted text and is not quoted here). The constant α depends on the mass at the origin. The translators' foreword says that the solution is regular over the whole space-time except at the origin. The modern identification of α with 2GM/c² is (unverified) in this node.\n\nThe first of the three classical tests is the perihelion of Mercury. Section 22 of the 1916 paper gives the calculation for the planet Mercury as a rotation of the orbit of 43 seconds of arc a century, which the paper says corresponds exactly to the astronomical observation of Le Verrier, after allowance for the perturbations of the other planets. The formula is written in the semi-major axis a, the velocity of light c, the eccentricity e and the period T in seconds. The second test is the deflection of light by the Sun. The 1920 volume's introductory commentary says that the deflection was tested during the total solar eclipse of 29 May 1919 and that the observed deflection is decisively in favour of the generalised theory. The report of the eclipse observations, titled \"A determination of the deflection of light by the sun's gravitational field, from observations made at the total eclipse of May 29, 1919\", is in the Philosophical Transactions of the Royal Society, volume 220, pages 291 to 333, of 1920. The Crossref record was opened and gives that title; its authorship is (unverified) against the record, and the report was not read, so its numbers are (unverified). The third test is the redshift. Section 22 of the 1916 paper states that the spectral lines of light from the surface of large stars must appear displaced towards the red end of the spectrum. The 1911 paper cites observations by Fabry and Boisson of 1909 of displacements of fine spectral lines towards the red, which they ascribed to pressure in the absorbing layer. The laboratory test of the redshift, Physical Review Letters volume 4 (1960), 337 to 341, is known from its Crossref record only (title \"Apparent Weight of Photons\"); its authorship and its measured figures are (unverified).\n\nThe engine's tiers realise the node in four steps, from the weak-field clocks of tier 15a through the geodesics of tier 15b, the light of tier 15c and the waves of tier 15d; the plan is docs/plans/tier15_onward.md. The node does not claim that the theory's later developments, from the black-hole solutions to the gravitational waves, are verified here; they are (unverified) in this survey.\n\n## Sources\n\n- Albert Einstein, \"Die Grundlage der allgemeinen Relativitätstheorie\", Annalen der Physik 49 (1916), read in the English translation of M. N. Saha and S. N. Bose, in The Principle of Relativity, original papers by A. Einstein and H. Minkowski (Calcutta, 1920), in the full text of the archive.org scan. [Details](https://archive.org/details/theprincipleofre00einsuoft), [full text](https://archive.org/stream/theprincipleofre00einsuoft/theprincipleofre00einsuoft_djvu.txt). The DOI of the original, from Crossref: [DOI](https://doi.org/10.1002/andp.19163540702).\n- Albert Einstein, \"The Foundation of the General Theory of Relativity\", the Dover reprint of 1923 of the collection The Principle of Relativity (H. A. Lorentz, A. Einstein, H. Minkowski, H. Weyl), read in the full text of the archive.org scan, including the 1911 paper, the 1916 paper's sections and the footnotes. [Details](https://archive.org/details/principleofrelat0000halo), [full text](https://archive.org/stream/principleofrelat0000halo/principleofrelat0000halo_djvu.txt).\n- S. Antoci and A. Loinger, translation and foreword of K. Schwarzschild, \"On the Gravitational Field of a Mass Point according to Einstein's Theory\" (1916), arXiv physics/9905030, read in full. [arXiv](https://arxiv.org/abs/physics/9905030), [PDF](https://arxiv.org/pdf/physics/9905030).\n- \"A Determination of the Deflection of Light by the Sun's Gravitational Field, from Observations Made at the Total Eclipse of May 29, 1919\", Philosophical Transactions of the Royal Society A 220 (1920), 291 to 333: Crossref record opened (authorship unverified), the report not read. [DOI](https://doi.org/10.1098/rsta.1920.0009).\n- \"Apparent Weight of Photons\", Physical Review Letters 4 (1960), 337 to 341: Crossref record opened (authorship unverified), the paper not read. [DOI](https://doi.org/10.1103/PhysRevLett.4.337).\n- D. Hilbert, \"Die Grundlagen der Physik\", in Gesammelte Abhandlungen (Springer, 1935): Crossref record opened, the reprint not read. [DOI](https://doi.org/10.1007/978-3-662-38452-7_18).\n- A. Einstein, \"Über das Relativitätsprinzip und die aus demselben gezogenen Folgerungen\" (1907), as reprinted in Albert Einsteins Relativitätstheorie (Springer, 1990): Crossref record opened, the reprint not read. [DOI](https://doi.org/10.1007/978-3-322-83770-7_6).\n- The Collected Papers of Albert Einstein, volume 6, The Berlin Years: Writings 1914 to 1917 (Princeton): the archive.org record was opened, and its text was not reached, so the November 1915 papers are not read here. [Details](https://archive.org/details/the-collected-papers-of-albert-einstein-vol.-6-the-berlin-years-writings-1914-1917).\n"
     },
     {
       "id": "minkowski-spacetime",
@@ -4019,6 +4073,10 @@
         {
           "type": "builds-on",
           "to": "non-euclidean-and-riemannian-geometry"
+        },
+        {
+          "type": "builds-on",
+          "to": "general-relativity"
         }
       ],
       "tiers": [],
@@ -4110,7 +4168,12 @@
       "end_uncertainty": 0,
       "kind": "paradigm",
       "worldview": false,
-      "edges": [],
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "general-relativity"
+        }
+      ],
       "tiers": [],
       "chapters": [],
       "status": "skeleton",
