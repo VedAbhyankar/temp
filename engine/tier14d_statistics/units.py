@@ -9,13 +9,12 @@ import math
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, SECOND, Quantity, decimal
 from engine.tier3_energy.units import JOULE
 from engine.tier5_gravitation.units import G, SUN_GM
-from engine.tier11a_charge.units import ATOMIC_MASS_UNIT
 
 PLANCK = decimal("6.62607015e-34", JOULE * SECOND)  # J s, exact (SI 2019, A11.2)
 PI = Quantity(math.pi, DIMENSIONLESS, radius=0.5 * math.ulp(math.pi))  # as Tier 1's
 
-# Tier 14d's white dwarf: the reduced Planck constant, the hydrogen atom's mass, and the Sun's mass and radius.
+# Tier 14d's white dwarf: the reduced Planck constant, and the Sun's mass and radius. The mass per electron of a
+# carbon and oxygen core is mu_e m_u with m_u = ATOMIC_MASS_UNIT (the atomic mass unit, A14d.2).
 HBAR = PLANCK.value / (2 * math.pi)  # J s, from h exactly (A11.2)
-HYDROGEN_MASS = 1.00782503223 * ATOMIC_MASS_UNIT.value  # kg: the hydrogen atom (CODATA 2018 relative mass, u)
 SOLAR_MASS = SUN_GM.value / G.value  # kg: the Sun's GM (A5.2) over G, the mass a measurement of the Sun's GM fixes
 SOLAR_RADIUS = 6.957e8  # m: IAU 2015's nominal solar radius, exact

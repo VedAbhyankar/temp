@@ -108,9 +108,9 @@ The FIRAS spectrum has 43 points. This tier does not fit them, and the record ho
 
 Trigger, in Tier 14d's vocabulary: Sirius B packs 1.018 ± 0.011 M_sun (Bond et al. 2017) into a radius of 0.008098 R_sun,
 about the size of the Earth. A Maxwell-Boltzmann gas at a white dwarf's core temperature (a model value, 1e7 K) has a
-pressure of 1.11e20 Pa, and gravity demands a mean pressure of 1.30e22 Pa: the classical gas is short by a factor 116,
+pressure of 1.12e20 Pa, and gravity demands a mean pressure of 1.30e22 Pa: the classical gas is short by a factor 115,
 and would need 1.2e9 K to hold the star up. The Fermi gas's degeneracy pressure does not depend on the temperature:
-at the star's mean density it is 1.64e22 Pa, the same order as the demand.
+at the star's mean density it is 1.66e22 Pa, the same order as the demand.
 
 The derivation is in the docstring of `engine/tier14d_statistics/fermions.py`. Electrons are spin-1/2: two per cell
 h³ in momentum space, so n = 8π p_F³ / (3h³) and p_F = ħ(3π²n)^(1/3). The pressure integral P = (8π / 3h³) ∫ p³ v dp
@@ -119,19 +119,20 @@ P = n p_F c / 4 in the ultra-relativistic limit. The test of the closed forms is
 
 Chandrasekhar's limit is the n = 3 polytrope's mass, M = 4π ω₃ (K / πG)^(3/2) with the ultra-relativistic K. The constant
 ω₃ = −ξ₁² θ'(ξ₁) is integrated in `lane_emden.py` (RK4, step 1e-3, bisection at the surface): ξ₁ = 6.896849 and
-ω₃ = 2.018236, against Chandrasekhar's table 6.89685 and 2.01824 (1939). The limit is M_Ch = 1.43377 M_sun with μ_e = 2.
-Sirius B is below it. The mass per electron is taken as μ_e m_H, with m_H = 1.00782503 u the hydrogen atom, as in
-Chandrasekhar's formula. For a carbon and oxygen core the mass per electron is 2 m_u to 3 parts in 10⁴ (¹²C holds
-12 u for six electrons), and with μ_e m_u in place of μ_e m_H the limit is 1.45630 M_sun: M_Ch scales as the inverse
-square of the mass per electron, and m_H/m_u = 1.00783 moves it by 1.6 per cent. The often-quoted 1.44 lies between
-the two values; the choice of mass unit, and not rounding, sets the third figure.
+ω₃ = 2.018236, against Chandrasekhar's table 6.89685 and 2.01824 (1939). The mass per electron is μ_e m_u, with μ_e = 2
+and m_u = 1.66054 × 10⁻²⁷ kg the atomic mass unit (A14d.2): a carbon and oxygen core has 2 m_u per electron to within 3
+parts in 10⁴, since ¹²C holds 12 u for six electrons. The limit is M_Ch = 1.456298 M_sun, and Sirius B, at 0.699 of it,
+is below it. As a comparison only: taking the hydrogen atom's mass, m_H = 1.00782503 u, for the mass per electron
+gives 1.43377 M_sun. M_Ch scales as the inverse square of the mass per
+electron, and (m_H / m_u)² = 1.0157 moves it by 1.5 per cent. The often-quoted 1.44 lies between the two values; the
+choice of mass unit, and not rounding, sets the third figure.
 
-The non-relativistic n = 3/2 polytrope gives R = 0.012523 R_sun for 1.018 M_sun, 1.546 times the measured radius. A
+The non-relativistic n = 3/2 polytrope gives R = 0.012687 R_sun for 1.018 M_sun, 1.567 times the measured radius. A
 polytrope's radius for a given mass is set by its equation of state, and the electrons of a star this heavy have
 p_F ≈ m_e c, so the non-relativistic pressure overstates the pressure at a given density and the star is more compact
-than the estimate. At the mean density p_F = 1.11 m_e c, and more at the centre, so the
+than the estimate. At the mean density p_F = 1.12 m_e c, and more at the centre, so the
 non-relativistic polytrope is applied outside its range and is expected to fail. It does: the measured radius is
-96 σ below the estimate, with σ the internal error of Bond et al.'s fit (their systematic uncertainty is larger and
+99.8 σ below the estimate, with σ the internal error of Bond et al.'s fit (their systematic uncertainty is larger and
 not stated as a number). The disagreement is the lesson. The direction of the correction is known: as p_F grows past
 m_e c the pressure goes from n^(5/3) towards n^(4/3), the star contracts, and at M_Ch the radius goes to zero. The
 test asserts only that the estimate lies within a factor of two of the measurement; a model with the full
@@ -172,4 +173,4 @@ The spec's Literature Map has no entry for quantum statistics, so the lecture ci
 
 [The black body at FIRAS's temperature](preset:BLACK_BODY_FIRAS) runs Planck's spectrum at 2.72548 K beside Rayleigh and Jeans's line: the peak at 160.229 GHz, with its range, and the total energy density 4.1747 × 10⁻¹⁴ J/m³, with its range. Its numbers are in its explainer.
 
-[Sirius B held up by degenerate electrons](preset:SIRIUS_B_DEGENERATE) sets the classical gas at 10⁷ K, 116 times too weak, beside the degenerate pressure, 1.26 times the demand. It shows Chandrasekhar's limit, 1.434 solar masses, the mass lying 37.8 σ below it, and the non-relativistic radius, 1.546 times the measured one, 96 σ away. Its numbers are in its explainer.
+[Sirius B held up by degenerate electrons](preset:SIRIUS_B_DEGENERATE) sets the classical gas at 10⁷ K, 115 times too weak, beside the degenerate pressure, 1.28 times the demand. It shows Chandrasekhar's limit, 1.456 solar masses, the mass lying 39.8 σ below it, and the non-relativistic radius, 1.567 times the measured one, 99.8 σ away. Its numbers are in its explainer.

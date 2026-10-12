@@ -86,14 +86,14 @@ def test_the_sirius_b_pressures_and_densities_in_the_explainer_are_the_engine_s(
     classical = classical_pressure(ne, 1e7)
     degenerate = degeneracy_pressure_nonrelativistic(ne)
     assert f"{tier14d.mean_density() / 1e9:.2f} × 10⁹ kg/m³" in text  # 2.70
-    assert f"{ne / 1e35:.2f} × 10³⁵" in text  # 8.07
+    assert f"{ne / 1e35:.2f} × 10³⁵" in text  # 8.14
     assert f"{need / 1e22:.2f} × 10²² Pa" in text  # 1.30
-    assert f"{classical / 1e20:.2f} × 10²⁰ Pa" in text  # 1.11
-    assert f"{need / classical:.0f} times too small" in text  # 116
-    assert f"{need / (ne * BOLTZMANN.value) / 1e9:.2f} × 10⁹ K" in text  # 1.16
-    assert f"{degenerate / 1e22:.2f} × 10²² Pa" in text  # 1.64
-    assert f"{degenerate / need:.2f} times the demand" in text  # 1.26
-    assert f"{fermi_momentum(ne) / (ELECTRON_MASS.value * SPEED_OF_LIGHT.value):.2f} m_e c" in text  # 1.11
+    assert f"{classical / 1e20:.2f} × 10²⁰ Pa" in text  # 1.12
+    assert f"{need / classical:.0f} times too small" in text  # 115
+    assert f"{need / (ne * BOLTZMANN.value) / 1e9:.2f} × 10⁹ K" in text  # 1.15
+    assert f"{degenerate / 1e22:.2f} × 10²² Pa" in text  # 1.66
+    assert f"{degenerate / need:.2f} times the demand" in text  # 1.28
+    assert f"{fermi_momentum(ne) / (ELECTRON_MASS.value * SPEED_OF_LIGHT.value):.2f} m_e c" in text  # 1.12
 
 
 def test_the_sirius_b_limit_omega_and_radii_in_the_explainer_are_the_engine_s():
@@ -102,13 +102,13 @@ def test_the_sirius_b_limit_omega_and_radii_in_the_explainer_are_the_engine_s():
     limit = chandrasekhar_mass(2.0) / SOLAR_MASS
     mass = tier14d.sirius_b_mass() / SOLAR_MASS
     assert f"{omega:.6f}" in text  # 2.018236
-    assert f"{limit:.3f} solar masses" in text  # 1.434
-    assert f"{mass / limit:.3f} of the limit" in text  # 0.710
-    assert f"{(limit - mass) / 0.011:.1f} σ below it" in text  # 37.8
+    assert f"{limit:.3f} solar masses" in text  # 1.456
+    assert f"{mass / limit:.3f} of the limit" in text  # 0.699
+    assert f"{(limit - mass) / 0.011:.1f} σ below it" in text  # 39.8
     radius_nr = nonrelativistic_polytrope_radius(tier14d.sirius_b_mass(), 2.0) / SOLAR_RADIUS
-    assert f"{radius_nr:.6f} solar radii" in text  # 0.012523
-    assert f"{radius_nr / 0.008098:.3f} times" in text  # 1.546
-    assert f"{(radius_nr - 0.008098) / 0.000046:.0f} σ away" in text  # 96
+    assert f"{radius_nr:.6f} solar radii" in text  # 0.012687
+    assert f"{radius_nr / 0.008098:.3f} times" in text  # 1.567
+    assert f"{(radius_nr - 0.008098) / 0.000046:.1f} σ away" in text  # 99.8
     assert abs(xi_1 - 6.89685) < 2e-5
 
 

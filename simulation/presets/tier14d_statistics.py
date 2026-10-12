@@ -28,8 +28,8 @@ from engine.tier14d_statistics.photons import (
     planck_density,
     rayleigh_jeans_density,
 )
-from engine.tier14d_statistics.units import HYDROGEN_MASS, SOLAR_MASS, SOLAR_RADIUS
-from engine.tier11a_charge.units import ELECTRON_MASS, SPEED_OF_LIGHT
+from engine.tier14d_statistics.units import SOLAR_MASS, SOLAR_RADIUS
+from engine.tier11a_charge.units import ATOMIC_MASS_UNIT, ELECTRON_MASS, SPEED_OF_LIGHT
 from simulation.datasets import find
 from simulation.datasets.firas import FIRAS
 from simulation.presets.preset import Preset
@@ -73,7 +73,7 @@ def mean_density():
 
 
 def electron_density():
-    return mean_density() / (MU_E * HYDROGEN_MASS)  # m^-3
+    return mean_density() / (MU_E * ATOMIC_MASS_UNIT.value)  # m^-3
 
 
 def nonrelativistic_radius_in_solar_radii():
@@ -107,7 +107,7 @@ SIRIUS_B_DEGENERATE = Preset(
     "Sirius B held up by degenerate electrons",
     "The white dwarf of 1.018 solar masses in 0.008 solar radii: a classical gas at 1e7 K is far too "
     "weak to hold it up, its degenerate electrons are not, and the non-relativistic radius overstates "
-    "the measured one by a factor of about 1.5.",
+    "the measured one by a factor of about 1.6.",
     sirius_b_degenerate,
     focus=None,
     view="systems",

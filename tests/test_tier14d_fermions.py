@@ -11,7 +11,7 @@ soften that pressure, which the non-relativistic polytrope overstates.
 import math
 
 from engine.tier5_gravitation.units import G
-from engine.tier11a_charge.units import ELECTRON_MASS, SPEED_OF_LIGHT
+from engine.tier11a_charge.units import ATOMIC_MASS_UNIT, ELECTRON_MASS, SPEED_OF_LIGHT
 from engine.tier12_thermodynamics.units import BOLTZMANN
 from engine.tier14d_statistics.fermions import (
     chandrasekhar_mass,
@@ -25,7 +25,7 @@ from engine.tier14d_statistics.fermions import (
     virial_mean_pressure,
 )
 from engine.tier14d_statistics.lane_emden import solve_lane_emden
-from engine.tier14d_statistics.units import HBAR, HYDROGEN_MASS, PLANCK, SOLAR_MASS, SOLAR_RADIUS
+from engine.tier14d_statistics.units import HBAR, PLANCK, SOLAR_MASS, SOLAR_RADIUS
 from simulation.datasets import find
 
 MU_E = 2.0  # carbon and oxygen: two nucleons per electron (A14d.2's ions supply the mass)
@@ -33,7 +33,7 @@ SIRIUS_B = find("SIRIUS B")
 MASS = SIRIUS_B.measurements["mass"].value.value * SOLAR_MASS  # kg
 RADIUS = SIRIUS_B.measurements["radius"].value.value * SOLAR_RADIUS  # m, the arXiv v1 figure
 MEAN_DENSITY = 3 * MASS / (4 * math.pi * RADIUS**3)  # kg/m^3
-ELECTRON_DENSITY = MEAN_DENSITY / (MU_E * HYDROGEN_MASS)  # m^-3
+ELECTRON_DENSITY = MEAN_DENSITY / (MU_E * ATOMIC_MASS_UNIT.value)  # m^-3, mu_e m_u per electron (A14d.2)
 CORE_TEMPERATURE = 1e7  # K, an order of magnitude for a white dwarf's core (a model value, given as an order of magnitude)
 
 
@@ -123,7 +123,7 @@ def test_the_lane_emden_constants_for_n_three_halves_match_the_table():
 def test_sirius_b_is_below_the_chandrasekhar_mass():
     limit = chandrasekhar_mass(MU_E)
     assert MASS < limit
-    assert 1.42 < limit / SOLAR_MASS < 1.45  # 1.434 M_sun with H's mass; the brief's figure is about 1.44
+    assert 1.455 < limit / SOLAR_MASS < 1.457  # 1.456298 M_sun with m_u per electron; the notes give m_H's 1.43377
 
 
 def test_the_n_three_halves_polytrope_radius_for_sirius_b_is_within_a_factor_of_two_of_the_measured_radius():

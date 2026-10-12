@@ -20,14 +20,14 @@ Ultra-relativistic (v = c): P = (8 pi c / 3 h^3) p_F^4 / 4 = n p_F c / 4, so
     P_UR = (3 pi^2)^(1/3) hbar c n^(4/3) / 4.
 
 A white dwarf's electrons are degenerate, at T = 0, with the ions supplying the mass: the mass density is
-rho = mu_e m_H n, with mu_e the nucleons per electron (A14d.2).
+rho = mu_e m_u n, with mu_e the nucleons per electron and m_u the atomic mass unit (A14d.2).
 
 A polytrope of index n = 3 with P = K rho^(4/3) has mass M = 4 pi omega_3 (K / (pi G))^(3/2) (lane_emden.py), and
 with the ultra-relativistic K this gives Chandrasekhar's mass
 
-    M_Ch = (sqrt(3 pi) / 2) (hbar c / G)^(3/2) / (mu_e m_H)^2 * omega_3.
+    M_Ch = (sqrt(3 pi) / 2) (hbar c / G)^(3/2) / (mu_e m_u)^2 * omega_3.
 
-For n = 3/2, the non-relativistic K = (3 pi^2)^(2/3) hbar^2 / (5 m_e (mu_e m_H)^(5/3)) gives the radius
+For n = 3/2, the non-relativistic K = (3 pi^2)^(2/3) hbar^2 / (5 m_e (mu_e m_u)^(5/3)) gives the radius
 R = xi_1 alpha, alpha^3 = 4 pi omega_(3/2) C^3 / M, C = 5 K / (8 pi G).
 
 The constants are binary64 from the decimals of tiers 5, 11a and 12, each carrying its own rounding.
@@ -36,10 +36,10 @@ The constants are binary64 from the decimals of tiers 5, 11a and 12, each carryi
 import math
 
 from engine.tier5_gravitation.units import G
-from engine.tier11a_charge.units import ELECTRON_MASS, SPEED_OF_LIGHT
+from engine.tier11a_charge.units import ATOMIC_MASS_UNIT, ELECTRON_MASS, SPEED_OF_LIGHT
 from engine.tier12_thermodynamics.units import BOLTZMANN
 from engine.tier14d_statistics.lane_emden import solve_lane_emden
-from engine.tier14d_statistics.units import HBAR, HYDROGEN_MASS, PLANCK
+from engine.tier14d_statistics.units import HBAR, PLANCK
 
 _H = PLANCK.value
 _M_E = ELECTRON_MASS.value
@@ -125,14 +125,14 @@ def virial_mean_pressure(mass, radius):
 
 
 def chandrasekhar_mass(mu_e):
-    """M_Ch = (sqrt(3 pi) / 2) (hbar c / G)^(3/2) / (mu_e m_H)^2 * omega_3, in kg: the mass at which the
+    """M_Ch = (sqrt(3 pi) / 2) (hbar c / G)^(3/2) / (mu_e m_u)^2 * omega_3, in kg: the mass at which the
     ultra-relativistic degenerate gas can no longer hold itself up (Chandrasekhar 1931). It is computed through the
-    n = 3 polytrope with the ultra-relativistic K = (3 pi^2)^(1/3) hbar c / (4 (mu_e m_H)^(4/3)), and omega_3 is
+    n = 3 polytrope with the ultra-relativistic K = (3 pi^2)^(1/3) hbar c / (4 (mu_e m_u)^(4/3)), and omega_3 is
     integrated from Lane's equation."""
     if mu_e <= 0.0:
         raise ValueError(f"mu_e is the nucleons per electron, positive; got {mu_e}")
     _, omega_3, _ = solve_lane_emden(3.0)
-    m_unit = mu_e * HYDROGEN_MASS
+    m_unit = mu_e * ATOMIC_MASS_UNIT.value
     k_relativistic = _THREE_PI_SQUARED ** (1.0 / 3.0) * HBAR * _C / (4.0 * m_unit ** (4.0 / 3.0))
     return 4.0 * math.pi * omega_3 * (k_relativistic / (math.pi * _G)) ** 1.5
 
@@ -145,7 +145,7 @@ def nonrelativistic_polytrope_radius(mass, mu_e):
     if mass <= 0.0:
         raise ValueError(f"a star's mass is positive; got {mass}")
     xi_1, omega, _ = solve_lane_emden(1.5)
-    m_unit = mu_e * HYDROGEN_MASS
+    m_unit = mu_e * ATOMIC_MASS_UNIT.value
     k_nonrelativistic = (_THREE_PI_SQUARED) ** (2.0 / 3.0) * HBAR * HBAR / (5 * _M_E * m_unit ** (5.0 / 3.0))
     c = 2.5 * k_nonrelativistic / (4.0 * math.pi * _G)
     alpha = (4.0 * math.pi * omega * c**3 / mass) ** (1.0 / 3.0)

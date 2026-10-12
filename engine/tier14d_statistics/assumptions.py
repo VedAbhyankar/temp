@@ -24,7 +24,7 @@ ASSUMPTIONS = (
         "A14d.2",
         "Zero-temperature degenerate electrons; the ions supply the mass",
         "A white dwarf's electrons fill the states below the Fermi momentum, at a temperature far below their "
-        "Fermi energy (kT below 1e-2 of it), and the ions carry the mass: rho = mu_e m_H n with mu_e the nucleons "
+        "Fermi energy (kT below 1e-2 of it), and the ions carry the mass: rho = mu_e m_u n with mu_e the nucleons "
         "per electron. The check refuses a temperature not small against the Fermi energy, on its line.",
         [f"{_PKG}.fermions.degeneracy_pressure_nonrelativistic", f"{_PKG}.fermions._check_degenerate"],
         [
