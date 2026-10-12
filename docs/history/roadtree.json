@@ -3741,6 +3741,122 @@
       "survey": "Einstein's paper of 1905, \"Über einen die Erzeugung und Verwandlung des Lichtes betreffenden heuristischen Gesichtspunkt\", printed in volume 17 of the Annalen der Physik, proposes that light of frequency ν is absorbed and emitted in quanta of energy hν, with Planck's constant h. From this it derives the photoelectric law, in which the greatest kinetic energy of an electron ejected from a metal grows with the frequency of the light and does not depend on its intensity. The paper was opened only as a bibliographic record, so its wording, its derivation and the terms of the law are (unverified). The title itself calls the quanta a heuristic point of view, a phrase that marks the idea as a working assumption and not a finished account of light.\n\nMillikan's paper of 1916, \"A Direct Photoelectric Determination of Planck's h\", printed in Physical Review, takes its title from the constant that Einstein's law uses, and it sets out to measure that constant from the photoelectric effect itself. The record names the paper and its volume, but the text is (unverified) here: the apparatus, the metals, the stopping potentials and the value Millikan found for h are not read, and no number from the paper is given in this survey. A companion note of the same year, \"Einstein's Photoelectric Equation and Contact Electromotive Force\", is listed in the sources; its argument is (unverified).\n\nCompton's paper of 1923, \"A Quantum Theory of the Scattering of X-rays by Light Elements\", printed in Physical Review, treats the scattering of X-rays by the electrons of light atoms as a collision in which a light quantum gives part of its energy to an electron. The scattered radiation then has a longer wavelength than the incident radiation, and the shift depends on the angle of scattering. The formula, the constants and the measured shifts are (unverified) here, since the text was not opened. A corpuscular reply to the same problem by Jauncey, printed in Physical Review in the same year, is listed in the sources and its content is (unverified).\n\nThe papers set the quantum of light beside the wave theory of Young and Fresnel (see the parallel edge), and the two accounts of light were used side by side in these years. That the wave account explained interference, polarisation and diffraction, and that the quantum account was not used for those phenomena in these papers, is (unverified) here, since the wave-theory texts of the period were not reread for this survey.\n\n## Sources\n\n- Albert Einstein, \"Über einen die Erzeugung und Verwandlung des Lichtes betreffenden heuristischen Gesichtspunkt\", Annalen der Physik 17 (1905), DOI record: [https://doi.org/10.1002/andp.19053220607](https://doi.org/10.1002/andp.19053220607)\n- Millikan, \"A Direct Photoelectric Determination of Planck's h\", Physical Review 7 (1916), DOI record: [https://doi.org/10.1103/physrev.7.355](https://doi.org/10.1103/physrev.7.355)\n- Millikan, \"Einstein's Photoelectric Equation and Contact Electromotive Force\", Physical Review 7 (1916), DOI record: [https://doi.org/10.1103/physrev.7.18](https://doi.org/10.1103/physrev.7.18)\n- Compton, \"A Quantum Theory of the Scattering of X-rays by Light Elements\", Physical Review 21 (1923), DOI record: [https://doi.org/10.1103/physrev.21.483](https://doi.org/10.1103/physrev.21.483)\n- Jauncey, \"A Corpuscular Quantum Theory of the Scattering of X-rays by Light Elements\", Physical Review 22 (1923), DOI record: [https://doi.org/10.1103/physrev.22.233](https://doi.org/10.1103/physrev.22.233)\n"
     },
     {
+      "id": "special-relativity",
+      "title": "Special relativity, Einstein's two assumptions (1905) with Poincaré's dynamics of the electron (1905)",
+      "lanes": [
+        8,
+        6
+      ],
+      "regions": [
+        "europe"
+      ],
+      "start": 1905,
+      "start_uncertainty": 0,
+      "end": 2026,
+      "end_uncertainty": 0,
+      "kind": "theory",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "lorentz-electron-theory"
+        },
+        {
+          "type": "builds-on",
+          "to": "maxwell-electrodynamics"
+        },
+        {
+          "type": "builds-on",
+          "to": "michelson-morley-and-lorentz-fitzgerald"
+        },
+        {
+          "type": "refutes",
+          "to": "luminiferous-aether"
+        },
+        {
+          "type": "contains-as-limit",
+          "to": "newtonian-mechanics"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "survey",
+      "file": "8-spacetime/special-relativity.md",
+      "survey": "Einstein's paper \"On the electrodynamics of moving bodies\" begins from an asymmetry that he says follows from Maxwell's electrodynamics as then conceived: a magnet and a conductor in relative motion produce the observed current whichever of them is taken to move, although the two descriptions differ in the usual theory. He then cites the unsuccessful attempts to detect the Earth's motion relative to the light-medium, and proposes two assumptions. The first is the principle of relativity: for all coordinate systems in which the mechanical equations hold, the electrodynamic and optical equations hold also, so that no absolute rest is a property of the observed facts. The second is that light is propagated in empty space with a velocity c that is independent of the motion of the emitting body. Einstein calls the second assumption irreconcilable at first sight with the first. The two together, he says, suffice for a consistent electrodynamics of moving bodies on the basis of Maxwell's theory for bodies at rest, and a light-medium is superfluous. The text used is the 1920 translation of Saha and Bose; the German original in Annalen der Physik of 1905 was not opened (see the Sources).\n\nPoincaré's note \"Sur la dynamique de l'électron\" of 5 June 1905 comes from the other direction, from Lorentz's theory. It states that aberration and the optical phenomena attached to it cannot fix the Earth's absolute motion, that Michelson's experiment, designed to reach the terms in the square of the aberration, also failed, and that the impossibility of demonstrating absolute motion \"seems to be a general law of nature\". Lorentz's contraction of bodies in the direction of the Earth's motion explains Michelson's experiment; Poincaré says that Lorentz then completed his hypothesis in the paper of 27 May 1904 to agree with that postulate. Poincaré reports that his own results agree with Lorentz's on all important points and differ in some details. The note's full contents beyond page 1505 were not read.\n\nThe two accounts differ in what they take as basic. Poincaré's note keeps the electron and the aether of Lorentz's theory and treats the contraction as a consequence of the electron's dynamics (the dynamical derivation is (unverified) in detail, since only the opening of the note was read). Einstein's paper takes its transformations from the two assumptions alone, and introduces neither a space absolutely at rest nor a velocity vector at a point. The Newtonian mechanics stands in the same relation to both: Minkowski's 1908 lecture, discussed in the node minkowski-spacetime, states that the full group of Newtonian mechanics is the group for a light speed c equal to infinity.\n\n## Sources\n\n- Albert Einstein, \"On the Electrodynamics of Moving Bodies\" (Zur Elektrodynamik bewegter Körper), Annalen der Physik 17 (1905); English translation in The Principle of Relativity, original papers by A. Einstein and H. Minkowski, translated by M. N. Saha and S. N. Bose (Calcutta, 1920), read in the full text of the archive.org scan. [Details](https://archive.org/details/theprincipleofre00einsuoft), [full text](https://archive.org/stream/theprincipleofre00einsuoft/theprincipleofre00einsuoft_djvu.txt). The German original's DOI, from Crossref: [DOI](https://doi.org/10.1002/andp.19053221004); its text was not opened.\n- Henri Poincaré, \"Sur la dynamique de l'électron\", Comptes rendus de l'Académie des sciences 140, session of 5 June 1905, page 1505 read in the full text of the archive.org scan. [Full text](https://archive.org/stream/comptes-rendus-hebdomadaires-academie-des-sciences_1905-06-05_140_23/comptes-rendus-hebdomadaires-academie-des-sciences_1905-06-05_140_23_djvu.txt)\n- Henri Poincaré, \"Sur la dynamique de l'électron\", Rendiconti del Circolo Matematico di Palermo 21 (1906). The DOI was confirmed in Crossref; the text was not opened, so its contents are (unverified). [DOI](https://doi.org/10.1007/BF03013466)\n"
+    },
+    {
+      "id": "einstein-specific-heat-1907",
+      "title": "Einstein's quantum theory of the specific heat of solids, 1907",
+      "lanes": [
+        9,
+        5
+      ],
+      "regions": [
+        "europe"
+      ],
+      "start": 1907,
+      "start_uncertainty": 0,
+      "end": 1912,
+      "end_uncertainty": 1,
+      "kind": "theory",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "planck-radiation-law"
+        },
+        {
+          "type": "builds-on",
+          "to": "light-quanta"
+        },
+        {
+          "type": "builds-on",
+          "to": "boltzmann-statistical-mechanics"
+        },
+        {
+          "type": "parallel",
+          "to": "bohr-atom-1913"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "survey",
+      "file": "9-quanta/einstein-specific-heat-1907.md",
+      "survey": "# Einstein's quantum theory of the specific heat of solids, 1907\n\n## The problem: heat capacity at low temperature\n\nThe heat capacity of a body is the heat needed to raise its temperature by one degree. Near room temperature the molar heat capacity of most solid elements was found to be about three times the gas constant R, the rule of Dulong and Petit of 1819 (unverified: the 1819 paper was not opened). Classical statistical mechanics gives the same value from equipartition. A solid of N atoms, each vibrating about its place in three directions, has 3N oscillating degrees of freedom, and each carries a mean energy kT, so the energy is 3NkT and the molar heat capacity is 3R (derived here from equipartition, as the classical account states it). The disagreement lies at low temperature, where measured heat capacities of solids fall below 3R (unverified: the low-temperature data were not read here). That fall was the anomaly the 1907 paper set out to explain.\n\n## Einstein's step\n\nEinstein's paper \"Die Plancksche Theorie der Strahlung und die Theorie der spezifischen Wärme\" was printed in the Annalen der Physik in 1907. The Crossref record gives volume 327, pages 180 to 190, issued 1907. A reprint in the Annalen's 2005 centenary issue carries the bracket \"AdP 22, 180 (1907)\", which gives the same first page in the fourth series (Crossref record, opened). The paper's text was not opened, so the content below is (unverified) where it is attributed to the paper.\n\nThe argument, as the literature reports it, treats each atom of a solid as an independent oscillator of one frequency ν, and takes the energy of each oscillator to be quantised in steps of hν, as Planck had taken it for the oscillators of the cavity walls (unverified in its wording). The mean energy of such an oscillator is then the Planck form E = hν / (e^{hν/kT} − 1) (unverified as Einstein's own form; it is the second factor of the law in the node planck-radiation-law).\n\nGiven that mean energy, the heat capacity follows by differentiation. Write x = hν/kT, let N_A be the Avogadro constant and R = N_A k. One mole has 3N_A oscillators, so its energy is U = 3N_A hν / (e^x − 1). Since dx/dT = −x/T and d/dx of 1/(e^x − 1) is −e^x / (e^x − 1)², the derivative is\n\nC = dU/dT = 3R · x² e^x / (e^x − 1)²\n\n(derived here). Two limits follow from the formula.\n\n- High temperature, x going to 0: e^x / (e^x − 1)² tends to 1/x², so C tends to 3R, the Dulong and Petit value (derived here).\n- Low temperature, x growing without bound: C tends to 3R x² e^{−x}, which falls to zero exponentially (derived here).\n\nThe formula therefore returns the classical value where the classical value was measured, and it predicts the fall at low temperature.\n\n## What the model assumed, and its limit\n\nThe model gives every atom the same frequency ν, and that one value fixes the temperature at which the heat capacity leaves 3R. The measured low-temperature fall is a power law in T and not an exponential (unverified: the measured exponent was not read here). Debye's treatment of 1912, which gives the oscillators a continuous spectrum of frequencies up to a cut-off, reproduces a power law (unverified: Debye's paper was not opened). The single frequency is therefore the first simplification that later work had to remove. The model keeps its form as the limit of a solid whose atoms share one frequency.\n\nThe classical limit is a statement of the same kind as the one the radiation law gives. When hν is small against kT, the mean energy tends to kT and the heat capacity to 3R, so the quantum model returns the classical result where quanta are small (derived here).\n\n## Place in the history of the quantum\n\nEinstein's paper applied to matter the quantisation that Planck's black-body law had applied to radiation. The paper of 1905 on light quanta (light-quanta) took the energy of the radiation field in quanta. The paper of 1907 took the energy of the atoms of a solid in quanta. The two uses have the same form and differ in what is quantised (derived here from the two expressions). Whether the paper is the first application of the quantum to matter, as the historiography usually says, was not checked against the sources here (unverified).\n\nMeasurements of the specific heat of solids at low temperature, made by Nernst and his group around 1911, were read in the literature as support for the form of the Einstein function (unverified: not opened). The paper was corrected in the same volume, and Crossref records the correction at page 800 (opened as a record; its text was not read).\n\n## Sources\n\n- Albert Einstein, \"Die Plancksche Theorie der Strahlung und die Theorie der spezifischen Wärme\", Annalen der Physik 327 (1907), pp. 180 to 190, Crossref record read through the Crossref API: [https://doi.org/10.1002/andp.19063270110](https://doi.org/10.1002/andp.19063270110). The DOI page itself did not load through the proxy.\n- The same paper, reprinted in the Annalen der Physik 517 (2005), pp. 280 to 291, Crossref record: [https://doi.org/10.1002/andp.2005517s120](https://doi.org/10.1002/andp.2005517s120)\n- Einstein's correction to the paper, Annalen der Physik 327 (1907), p. 800, Crossref record: [https://doi.org/10.1002/andp.19073270415](https://doi.org/10.1002/andp.19073270415)\n"
+    },
+    {
+      "id": "minkowski-spacetime",
+      "title": "Minkowski's space and time, the world and its world-lines (1908)",
+      "lanes": [
+        8,
+        13
+      ],
+      "regions": [
+        "europe"
+      ],
+      "start": 1908,
+      "start_uncertainty": 0,
+      "end": 2026,
+      "end_uncertainty": 0,
+      "kind": "theory",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "special-relativity"
+        },
+        {
+          "type": "contains-as-limit",
+          "to": "newtonian-mechanics"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "survey",
+      "file": "8-spacetime/minkowski-spacetime.md",
+      "survey": "Hermann Minkowski gave the lecture \"Space and Time\" to the Congress of Natural Philosophers at Cologne on 21 September 1908. He opened it by saying that the conceptions of time and space he would develop had grown on experimental physical grounds, and that henceforth the old conception of space for itself and time for itself would reduce to a mere shadow, with some union of the two found consistent with the facts. His route to the union was through mechanics. The equations of Newtonian mechanics have two invariances: their form is unchanged when the space coordinates undergo any change of position, and when the system is given any uniform motion of translation, the null point of time plays no part. Minkowski notes that geometry treats the first as fundamental to space, while the second has been left aside, so that the two groups seemed to lead separate existences.\n\nHe then pictured the whole relation graphically. A point of space with a time attached is a world-point, and the manifold of all such values is the world; a material point's history is a curve in the world, its world-line, and \"the physical laws would find their fullest expression as mutual relations among these lines\". The transformations that keep the form of the expression for space and time preserve a hyperbola with the time axis as one of its asymptotes; as the parameter c, which plays the part of a speed, tends to infinity, the hyperbola is gradually shrunk into the x-axis, and the full group of Newtonian mechanics is the group with c equal to infinity. Minkowski then says that natural phenomena possess an invariance for a group in which c is finite but very large compared with the ordinary measuring units. The group the 1905 papers gave is the one for finite c, read in the node special-relativity.\n\nThe lecture's aim, as Minkowski states it, is a union of space and time that the facts can be consistent with. The mathematics of the indefinite form in which he expressed that union is (unverified) here. The German printing of the lecture, in the Physikalische Zeitschrift of 1909 under the title \"Raum und Zeit\", was not opened (unverified). The later use of this geometry in general relativity is in lane 8 nodes not yet written.\n\n## Sources\n\n- Hermann Minkowski, \"Space and Time\", lecture at Cologne, 21 September 1908, read in the 1920 translation of M. N. Saha and S. N. Bose, in The Principle of Relativity, original papers by A. Einstein and H. Minkowski (Calcutta, 1920), from pages 71 to 74 of the volume, in the full text of the archive.org scan. [Details](https://archive.org/details/theprincipleofre00einsuoft), [full text](https://archive.org/stream/theprincipleofre00einsuoft/theprincipleofre00einsuoft_djvu.txt)\n"
+    },
+    {
       "id": "rutherford-nuclear-atom",
       "title": "Rutherford's nuclear atom of 1911, from the Geiger and Marsden scattering of 1909",
       "lanes": [
@@ -3825,6 +3941,47 @@
       "status": "survey",
       "file": "11-condensed-matter/x-ray-crystallography.md",
       "survey": "# Reflection of X-rays by crystals, from the Laue photographs to the Braggs' law (1912 to 1913)\n\n## The Laue photographs\n\nThe paper of W. H. Bragg and W. L. Bragg, \"The reflection of X-rays by crystals\", read on 17 April 1913, begins from the\nLaue photographs. Its first sentence says that in a discussion of those photographs \"it has been shown\" that they \"may\nconveniently be interpreted as due to the reflection of X-rays in such planes within the crystal as are rich in atoms\"\n(Bragg and Bragg 1913, opened). The discussion is W. L. Bragg's paper in the Proceedings of the Cambridge Philosophical\nSociety, vol. 17, part I, p. 43, cited in a footnote (the same paper, opened; that paper was not opened). The Laue\nphotographs are the diffraction experiments of M. von Laue, W. Friedrich and P. Knipping of 1912; their own paper was not\nopened, so the date 1912 and the details of the experiment are unverified.\n\n## The apparatus\n\nThe Braggs used \"an apparatus resembling a spectrometer in form\", with an ionisation chamber in place of the telescope\n(Bragg and Bragg 1913, opened). The chamber is tubular, 15 cm long and 5 cm in diameter, and filled with sulphur dioxide\nto raise the ionisation current. The primary slit is 3.3 mm long and 2 mm wide for rough work, and 0.75 mm wide for fine\nwork; it is 12 cm from the anticathode, so that the emerging pencil has an angular width of about a third of a degree in\nthe fine case. The slits are 8 cm from the axis of the instrument. The circular scale reads tenths of a degree (the same\npaper, opened). Each of these figures is as printed, and the paper states that the scale was first made too small.\n\n## The reflections\n\nA cleavage face of mica gives a reflected pencil strong enough to act on a photographic plate in a few minutes, and the\npencil can also be detected by ionisation (Bragg and Bragg 1913, opened). With a cleavage face of rock-salt set so that\nthe incident pencil makes 8.3 degrees with the face, the maximum of the reflected current lies at a point somewhat less\nthan 16.4 degrees, short of the double angle, 16.6 degrees; the paper gives the defect in part to the apparatus and in\npart to the difficulty of setting the face (the same paper, opened). Sweeping the detector over a wider range shows three\npeaks, labelled A, B and C, which recur in the curves of zinc blende, potassium ferrocyanide, potassium bichromate,\nquartz, calcite, sodium ammonium tartrate, iron pyrites and rock-salt. Their absorption coefficients do not vary with the\ncrystal or with the state of the bulb (the same paper, opened).\n\n## The law\n\nThe paper writes the condition for a maximum as nλ = 2d sin θ, with n the order, and judges the peaks A1, B1, C1 and A2,\nB2, C2 to be \"analogous to spectra of the first and second orders\", because intervening sets of peaks are absent (the\nsame paper, opened). The value of n is clear to the authors. The difficulty lies in d, the distance between one plane\nof atoms and the next, which the paper treats as the question whether the planes are identical in all respects or only\nalternate (the same paper, opened). In modern notation this is Bragg's law: a set of crystal planes spaced d apart\nreflects a beam of wavelength λ at the glancing angle θ only when nλ = 2d sin θ.\n\n## The estimate for rock-salt\n\nThe paper takes the atoms of rock-salt to lie in planes parallel to the {100} faces, with sodium and chlorine alternating\nin rows. It finds the side a of the cube of the point system from the mass of a hydrogen atom, 1.64 × 10⁻²⁴ g, and the\ndensity of rock-salt, 2.17, and gives a = 4.45 × 10⁻⁸ cm (the same paper, opened; the exponent is partly lost in the\nscan and is read as that of the wavelengths). The wavelength for peak B, λ = 2a sin θ, is 1.78 × 10⁻⁸ cm; if the\nidentical planes are taken as half as far apart, the wavelength is 0.89 × 10⁻⁸ cm (the same paper, opened). The paper\nsays the choice depends on the unit of the point system: the group of four sodium chloride pairs or the single atom.\nThe reduction is given as recorded; the lattice constant of rock-salt from other sources is not used (unverified).\n\n## The sines and the energies\n\nThe paper gives the sines of three reflection angles, 0.236, 0.200 and 0.173, whose reciprocals, 4.24, 5 and 5.78, are in\narithmetic progression. Since the frequency of a beam is inversely proportional to the sine at a fixed plane spacing, the\nfrequencies are in arithmetic progression, and so are the quantum energies by Planck's relation (the same paper,\nopened). The paper notes \"some hint of analogy\" with Rutherford's work on the energies of beta rays, and says the\ninterpretation of the three rays is open (the same paper, opened).\n\n## The Laue spots\n\nThe wavelengths to be associated with the Laue spots \"are much smaller\" than the values found here, and belong to a\nregion in which reflection occurs at all angles, where no peaks appear (the same paper, opened). The paper states that\nthis agrees with the distribution of intensity among the spots.\n\n## Other workers in 1913\n\nThe paper reports that Barkla had communicated to the Physical Society an account of a diffuse pencil of X-rays reflected\nfrom a cleavage plane, which produced bands on a photographic plate, and that the effect is in part the same as the\nBraggs' (the same paper, opened). It also reports that Moseley and Darwin were making similar experiments, whose unpublished\nresults agree with the Braggs' (the same paper, opened). The Barkla communication was not opened (unverified).\n\n## Historiography\n\nThe 1913 paper is the only source of this node opened in full. The paper of Laue published in 1913 in the Annalen der\nPhysik, found through its DOI, was not opened: its title and pages are from Crossref, and its author line and its text are\nunverified. The history of the 1912 experiments, the debate over the Laue and Bragg interpretations, and the crystal\nstructure work after 1913 are not surveyed here (unverified). The end date, 1913, is the limit of this survey.\n\n## In the engine and the book\n\nNo tier realises the node yet, and no chapter tells it. A sandbox control could show the three reflection peaks of a\ncrystal as the glancing angle is swept, with the condition nλ = 2d sin θ drawn beside them.\n\n## Sources\n\n### Primary sources\n\n- W. H. Bragg and W. L. Bragg, \"The reflection of X-rays by crystals\", Proceedings of the Royal Society of London A 88\n  (1913): 428–438, <https://doi.org/10.1098/rspa.1913.0040> (DOI and pages through Crossref); full text opened from\n  <https://archive.org/download/philtrans06473471/06473471_djvu.txt>, the archive copy at\n  <https://archive.org/details/philtrans06473471>.\n- M. von Laue, \"Interferenzerscheinungen bei Röntgenstrahlen\", Annalen der Physik (1913), pp. 971–988,\n  <https://doi.org/10.1002/andp.19133461004> (title, journal and pages through Crossref; the text was not opened, and\n  its author line is unverified).\n- W. L. Bragg, Proceedings of the Cambridge Philosophical Society 17 (part I), p. 43, cited in the 1913 paper; not opened\n  [unverified].\n- W. H. Bragg, Nature, 23 January 1913, cited in the 1913 paper; not opened [unverified].\n- W. Friedrich, P. Knipping and M. von Laue, the 1912 experiments on the interference of X-rays in crystals; not opened\n  [unverified].\n\n### Secondary sources\n\n- None opened for this node [unverified].\n"
+    },
+    {
+      "id": "bohr-atom-1913",
+      "title": "Bohr's atom of 1913, its stationary states, the Balmer formula and the Franck–Hertz experiment of 1914",
+      "lanes": [
+        9,
+        3,
+        4
+      ],
+      "regions": [
+        "europe"
+      ],
+      "start": 1913,
+      "start_uncertainty": 0,
+      "end": 1925,
+      "end_uncertainty": 1,
+      "kind": "theory",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "planck-radiation-law"
+        },
+        {
+          "type": "builds-on",
+          "to": "light-quanta"
+        },
+        {
+          "type": "builds-on",
+          "to": "spectral-analysis"
+        },
+        {
+          "type": "parallel",
+          "to": "einstein-specific-heat-1907"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "survey",
+      "file": "9-quanta/bohr-atom-1913.md",
+      "survey": "# Bohr's atom of 1913, its stationary states, the Balmer formula and the Franck–Hertz experiment of 1914\n\n## The paper and its three parts\n\nNiels Bohr's \"On the constitution of atoms and molecules\" was printed in the Philosophical Magazine in volume 26 in three parts. Part I is pages 1 to 25, dated July 1913 (Crossref record, opened; DOI 10.1080/14786441308634955). Part II is pages 476 to 502, dated September 1913; its record was not found in this sprint (unverified). Part III is pages 857 to 875, dated November 1913, and its Crossref record gives the article number LXXIII (opened; DOI 10.1080/14786441308635031). Bohr's short letter \"The Spectra of Helium and Hydrogen\" appeared in Nature 92 (1913), pp. 231 to 232, in the same year (Crossref record, opened). The text of none of the three parts was opened, so each statement below about their content is (unverified), except where it is derived here.\n\n## The postulates, as the paper is reported to state them\n\nThe model has three elements in the form the literature usually gives (unverified as the paper's wording). An electron moves in an orbit about the nucleus without radiating while it is in one of certain stationary states. Radiation is emitted when the electron passes from one stationary state to another, at a frequency ν given by hν = E_n − E_m. The angular momentum of an orbit in a stationary state is a whole multiple of h/2π.\n\nThe first postulate is a departure from classical electrodynamics, which predicts that an accelerating electron radiates continuously. The second is the light-quantum relation of 1905 applied to an atom. The third is a rule for choosing which orbits are allowed, and the paper gives no derivation of it beyond the fit it makes to the spectrum (unverified).\n\n## The hydrogen levels, derived here\n\nTake a circular orbit of radius r and speed v about a nucleus of charge e, with the electron mass m much smaller than the nuclear mass. The Coulomb force supplies the centripetal force,\n\nm v² / r = e² / (4π ε₀ r²).\n\nThe quantum rule is m v r = nħ, with ħ = h/2π and n = 1, 2, 3, and so on. Solving the two equations gives the radius r_n = n² · 4π ε₀ ħ² / (m e²) and the speed v_n = e² / (2 ε₀ h n). The total energy E = ½ m v² − e² / (4π ε₀ r) then equals\n\nE_n = − m e⁴ / (8 ε₀² h² n²).\n\nThe coefficient m e⁴ / (8 ε₀² h²) is 2.18 × 10⁻¹⁸ J, which is 13.6 eV, when the standard values of the constants are used (derived here; the constant values were not read from a source in this sprint, so the values are unverified as to their source).\n\nA transition from level m to level n emits the frequency ν = (E_m − E_n) / h, and so the wave number is\n\n1/λ = R (1/n² − 1/m²), with R = m e⁴ / (8 ε₀² h³ c)\n\n(derived here). The numerical value of R is about 1.097 × 10⁷ per metre (derived here from the constants above; unverified as a measured value).\n\n## The Balmer formula\n\nThe lines of hydrogen that Johann Jakob Balmer fitted in 1885 are the transitions to n = 2, with m = 3, 4, 5 and so on (unverified: Balmer's paper was not opened, and his own form was given in wavelengths). Setting n = 2 in the formula above gives 1/λ = R (1/4 − 1/m²), so the wavelength is λ = 4m² / (R (m² − 4)). The constant 4/R is 364.6 nm, the coefficient Balmer fitted, and that agreement is derived here from the formula, with Balmer's value taken from the literature (unverified).\n\nThe Balmer lines were recorded in the spectra described in the node spectral-analysis, which set out the method of identifying a substance by its lines. The Bohr model read the same lines as the signature of one atom's transitions.\n\n## The Franck–Hertz experiment of 1914\n\nJames Franck and Gustav Hertz reported in 1914 on collisions between electrons and the molecules of mercury vapour, and on the ionisation potential of mercury. The title of the 1914 paper, \"Über Zusammenstöße zwischen Elektronen und den Molekülen des Quecksilberdampfes und die Ionisierungsspannung desselben\", is given by a Crossref record of a later reprint, Physikalische Blätter 23 (1967), pp. 294 to 301 (opened; DOI 10.1002/phbl.19670230702). The 1914 record itself was not found, so its volume and pages are unverified.\n\nThe experiment's claim, as the literature reports it, is that electrons accelerated through mercury vapour lose energy only in discrete amounts, and that a first loss occurs at about 4.9 eV (unverified: the figure was not read from the paper). A mercury line at a wavelength of 253.7 nm is the light of that energy: hc/λ = 1239.84 eV·nm / 253.7 nm = 4.89 eV (derived here from the wavelength and the constant hc). The two numbers agree, and the agreement is the check that the energy loss is the energy of an emitted quantum (derived here).\n\nFranck and Hertz shared the Nobel Prize in Physics for 1925 (the Nobel Prize pages were reached; their text did not load through the proxy, so the year is unverified as a citation).\n\n## What the model achieved, and where it stopped\n\nThe model gave the energies of hydrogen's stationary states, the Balmer series and the Rydberg constant from the constants of the electron, and it gave the energy of a quantum of the first mercury line from an experiment on electrons (derived here from the model and the numbers above). It did not give the spectrum of atoms with more than one electron, nor the fine structure and the Zeeman splitting of the lines (unverified). The quantisation rule was a postulate, and the old quantum theory in which it stood was replaced by quantum mechanics in 1925 and 1926 (unverified: no secondary work was opened).\n\nThe model used Rutherford's nucleus, a concentrated positive charge about which the electrons move. The nuclear atom is the subject of its own node, which lies on lane 10 and is not yet in the tree (unverified as to its date and content here).\n\n## Sources\n\n- Niels Bohr, \"On the constitution of atoms and molecules\", Philosophical Magazine 26 (1913), Part I, pp. 1 to 25, Crossref record read through the Crossref API: [https://doi.org/10.1080/14786441308634955](https://doi.org/10.1080/14786441308634955)\n- Niels Bohr, \"On the constitution of atoms and molecules\", Philosophical Magazine 26 (1913), Part III, pp. 857 to 875, Crossref record: [https://doi.org/10.1080/14786441308635031](https://doi.org/10.1080/14786441308635031)\n- Niels Bohr, \"The Spectra of Helium and Hydrogen\", Nature 92 (1913), pp. 231 to 232, Crossref record: [https://doi.org/10.1038/092231d0](https://doi.org/10.1038/092231d0)\n- James Franck and Gustav Hertz, \"Über Zusammenstöße zwischen Elektronen und den Molekülen des Quecksilberdampfes und die Ionisierungsspannung desselben\", as reprinted in Physikalische Blätter 23 (1967), pp. 294 to 301, Crossref record: [https://doi.org/10.1002/phbl.19670230702](https://doi.org/10.1002/phbl.19670230702)\n"
     },
     {
       "id": "fibre-bundles-and-gauge-geometry",
