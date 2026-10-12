@@ -366,6 +366,8 @@ def view_rows(scene):
             rows.append(grains(scene, system.name))
         elif system.kind == "dye grid":
             rows.append(dye_grid(scene, system.name))
+        elif system.kind == "flow":
+            rows.append(flow(scene, system.name))
     return rows
 
 
@@ -382,6 +384,30 @@ def dye_grid(scene, name):
         "time": profile["time"].value,
         "speed": profile["speed"].value,
         "mass": profile["mass"].value,
+    }
+
+
+def flow(scene, name):
+    """A two-dimensional flow now: its places x, y in metres, its velocity u, v in m/s at each place (row by row),
+    its own time, the largest divergence after the step and before the projection (the vortex), and the cavity's
+    steady flag and rate (A13a.2.1, A13a.2.2). The view draws these numbers; it computes none of them."""
+    row = scene.flow_readings(name)
+    places = row["places"]
+    return {
+        "name": name,
+        "kind": "flow",
+        "flow": row["flow"],
+        "n": row["n"],
+        "re": row["re"],
+        "time": row["time"].value,
+        "x": [x.value for x, _, _ in places],
+        "y": [y.value for _, y, _ in places],
+        "u": [velocity[0].value for _, _, velocity in places],
+        "v": [velocity[1].value for _, _, velocity in places],
+        "max_divergence": row["max_divergence"].value,
+        "predicted_divergence": None if row["predicted_divergence"] is None else row["predicted_divergence"].value,
+        "steady": row["steady"],
+        "rate": None if row["rate"] is None else row["rate"].value,
     }
 
 
