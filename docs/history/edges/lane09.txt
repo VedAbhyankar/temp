@@ -1,0 +1,6 @@
+planck-radiation-law builds-on boltzmann-statistical-mechanics
+planck-radiation-law transmitted-to light-quanta
+bose-photon-statistics builds-on planck-radiation-law
+bose-photon-statistics builds-on light-quanta
+bose-photon-statistics builds-on boltzmann-statistical-mechanics
+bose-photon-statistics transmitted-to bose-einstein-statistics
