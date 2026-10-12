@@ -65,3 +65,17 @@ def rk4_step(u, w, h, k, eps):
     un = u + (h / 6.0) * (a1 + 2.0 * a2 + 2.0 * a3 + a4)
     wn = w + (h / 6.0) * (b1 + 2.0 * b2 + 2.0 * b3 + b4)
     return un, wn
+
+
+TEST_PARTICLE_RATIO = 1e-6  # A15b.1: the orbiting body's GM over the central body's, below this
+
+
+def check_test_particle(body_gm, central_gm):
+    """A15b.1: the orbiting body is a test particle, its GM a small fraction of the Sun's.
+
+    Mercury's GM over the Sun's is 1.7 × 10^-7, under the bound; the bound's effect on the
+    perihelion is that fraction of the advance, about 10^-7 of 43″ a century. Returns the ratio."""
+    ratio = body_gm / central_gm
+    if not 0.0 <= ratio < TEST_PARTICLE_RATIO:  # A15b.1: the test particle's mass is neglected
+        raise ValueError("the orbiting body is a test particle: GM / GM_central below 1e-6 (A15b.1)")
+    return ratio

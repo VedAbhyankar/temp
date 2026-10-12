@@ -114,3 +114,16 @@ def step_doubling(gm, a, e, c=orbit.C_SPEED, steps_per_orbit=2000, orbits=None):
     coarse = advance_per_century_arcseconds(gm, a, e, c, steps_per_orbit, orbits)
     fine = advance_per_century_arcseconds(gm, a, e, c, 2 * steps_per_orbit, orbits)
     return fine, (fine - coarse) / (2 ** RK4_ORDER - 1)
+
+
+SUN_ASPHERICITY_ARCSECONDS = (0.010, 0.02)  # Clemence (1947), Table 2: the Sun's quadrupole, mean and ±
+
+
+def sun_quadrupole_bound():
+    """A15b.2: the Sun's oblateness (J2 neglected) moves the perihelion by at most 0.03″ a century.
+
+    Clemence's own row for the Sun's asphericity, 0.010 ± 0.02 a century (Table 2 of 1947, as
+    Berche and Medina print it), bounds it by |0.010| + 0.02 = 0.03 arcseconds a century. The
+    bound is the record's; a derivation from J2 is left for a later task. A15b.2 states it."""
+    mean, sigma = SUN_ASPHERICITY_ARCSECONDS
+    return abs(mean) + sigma
