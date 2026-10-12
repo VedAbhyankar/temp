@@ -35,3 +35,17 @@ def test_the_projected_vortex_keeps_its_divergence_below_1e10_after_a_step():
     u = projection.taylor_green(N, H)
     stepped = projection.project(projection.advect_self(u, H, DT), H)
     assert projection.max_divergence(stepped, H) < 1e-10
+
+
+def test_a_place_reads_as_a_vector_of_quantities_in_the_field_dimension():
+    from engine.tier0_kinematics_scalar.quantity import METRE_PER_SECOND
+    from engine.tier1_vectors.vector import Vector
+    from engine.tier13a_continuum import projection
+
+    # The vortex at place (N/4, 0) has u = sin(pi/2) cos 0 = 1 and v = 0: the reading is a Vector
+    # of two Quantities, and the field's dimension is carried to each of them.
+    reading = projection.taylor_green(N, H).at(N // 4, 0)
+    assert isinstance(reading, Vector)
+    assert reading[0].value == 1.0 and abs(reading[1].value) < 1e-15
+    physical = projection.VelocityField([[2.0] * 3] * 3, [[0.0] * 3] * 3, METRE_PER_SECOND)
+    assert physical.at(0, 0)[0].dimension == METRE_PER_SECOND

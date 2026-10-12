@@ -138,10 +138,12 @@ ASSUMPTIONS = (
             f"{_PROJ}.solve_poisson",
             f"{_PROJ}.project",
             f"{_PROJ}.advect_self",
+            f"{_PROJ}.VelocityField.at",
         ],
         [
             f"{_PROJ_TESTS}test_the_self_advected_vortex_gains_a_divergence_without_pressure",
             f"{_PROJ_TESTS}test_the_projected_vortex_keeps_its_divergence_below_1e10_after_a_step",
+            f"{_PROJ_TESTS}test_a_place_reads_as_a_vector_of_quantities_in_the_field_dimension",
         ],
     ),
 )
