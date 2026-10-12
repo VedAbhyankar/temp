@@ -338,6 +338,72 @@ def millennium_as_measured(scene):
     scene.stop_at_time(decimal("10", SECOND))
 
 
+# Walkers as phase oscillators (A9.29): F and beta are the order-of-magnitude figures Eckhardt et al. (2007) give, as
+# Abdulrehem and Ott (arXiv:0809.0358, eqs. 1-3) write them; the spread 0.072 Omega is their north-span value, and the
+# walkers' mean is the deck's frequency (mu = 0). Each is a constant of the preset, read by its explainer, not a dataset row.
+WALKER_FORCE, WALKER_COUPLING, WALKER_SPREAD = "25", "1.75", 0.072
+
+
+def _walker_deck(scene, damping_ratio):
+    """The south span's first lateral mode, as a mass on a spring and a dashpot: 0.80 Hz and 160 t (Dallard et
+    al. 2001, p. 33), damped to damping_ratio of critical. Started 1 cm aside, at rest, stepped every 10 ms."""
+    rows = find("OSCILLATORS").measurements
+    frequency = rows["Millennium Bridge, south span, lateral"].value
+    mass = rows["Millennium Bridge, south span, modal mass, measured"].value
+    omega = 2 * PI * frequency
+    stiffness = mass * omega * omega
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.01", SECOND))
+    scene.set_integrator("velocity verlet")
+    deck = _deck(scene, "South span", "0", mass, stiffness, 2 * damping_ratio * mass * omega, None, None,
+                 decimal("0.01", METRE))  # fmt: skip
+    return deck, omega.value
+
+
+def _opening_crowd(rows, density):
+    """The people on the south span at a density per square metre: 108 m by 4 m (Dallard et al. 2001, p. 17)."""
+    length = rows["Millennium Bridge, south span, length"].value
+    width = rows["Millennium Bridge, deck width"].value
+    return round((density * length * width).value)
+
+
+def _walkers(scene, deck, omega, count, arrival=None):
+    """`count` walkers on the deck, their frequencies centred on the deck's and spread 0.072 Omega, arriving at
+    `arrival` walkers a second (all at once when it is None)."""
+    spread = decimal(str(WALKER_SPREAD * omega), PER_SECOND)
+    scene.add_walkers("Walkers", deck.id, count, decimal(str(omega), PER_SECOND), spread,
+                      decimal(WALKER_FORCE, NEWTON), decimal(WALKER_COUPLING, SECOND / METRE),
+                      seed=1, arrival=arrival)  # fmt: skip
+
+
+def millennium_crowd_grows(scene):
+    """The opening-day crowd, 648 walkers at the upper density, stepping on at 5 a second from the start, on the
+    south span at its measured damping of 0.6% (the low end of Dallard et al.'s range, p. 21)."""
+    rows = find("OSCILLATORS").measurements
+    deck, omega = _walker_deck(scene, rows["Millennium Bridge, damping ratio measured, low end"].value)
+    _walkers(scene, deck, omega, _opening_crowd(rows, rows["Millennium Bridge, opening day, upper density"].value),
+             arrival=decimal("5", PER_SECOND))  # fmt: skip
+    scene.stop_at_time(decimal("80", SECOND))
+
+
+def millennium_below_critical(scene):
+    """Forty walkers on the deck at once, below the critical crowd of 63.5: the sway dies."""
+    rows = find("OSCILLATORS").measurements
+    deck, omega = _walker_deck(scene, rows["Millennium Bridge, damping ratio measured, low end"].value)
+    _walkers(scene, deck, omega, 40)
+    scene.stop_at_time(decimal("60", SECOND))
+
+
+def millennium_retrofit(scene):
+    """The opening-day crowd of millennium_crowd_grows on the retrofitted deck: the dampers take the total damping
+    to 20% of critical, the design aim Dallard et al. give in their synopsis ("in excess of 20%")."""
+    rows = find("OSCILLATORS").measurements
+    deck, omega = _walker_deck(scene, decimal("0.20", DIMENSIONLESS))
+    _walkers(scene, deck, omega, _opening_crowd(rows, rows["Millennium Bridge, opening day, upper density"].value),
+             arrival=decimal("5", PER_SECOND))  # fmt: skip
+    scene.stop_at_time(decimal("80", SECOND))
+
+
 def tacoma_twist(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.01", SECOND))
@@ -549,6 +615,36 @@ TIER9_PRESETS = [
         "dies away; with the opening day's 1.3 to 1.5 walkers per m2 on the span, it grows.",
         millennium_as_measured,
         focus="High crowd",
+        view="plane",
+        tier=9,
+    ),
+    Preset(
+        "MILLENNIUM_BRIDGE_CROWD_GROWS",
+        "The crowd grows and the bridge sways",
+        "The south span at 0.6% damping, its opening-day crowd of 648 stepping on at 5 a second: the "
+        "sway and the walkers' order grow together once the crowd passes about 64.",
+        millennium_crowd_grows,
+        focus="South span",
+        view="plane",
+        tier=9,
+    ),
+    Preset(
+        "MILLENNIUM_BRIDGE_BELOW_CRITICAL",
+        "Forty walkers, and the sway dies",
+        "The same span with 40 walkers on it at once, below the critical crowd of 64: the sway dies "
+        "away and the walkers stay out of step.",
+        millennium_below_critical,
+        focus="South span",
+        view="plane",
+        tier=9,
+    ),
+    Preset(
+        "MILLENNIUM_BRIDGE_RETROFIT",
+        "The retrofit, and the same crowd",
+        "The opening-day crowd of 648 on the span with its dampers, which take the damping to 20% of "
+        "critical: the walkers' order rises and the sway stays small.",
+        millennium_retrofit,
+        focus="South span",
         view="plane",
         tier=9,
     ),

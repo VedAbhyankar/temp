@@ -4,6 +4,7 @@ short runs.
 """
 
 import ast
+import math
 import inspect
 import re
 
@@ -144,3 +145,32 @@ def test_the_measured_south_span_keeps_to_its_closed_forms_under_the_empty_deck_
     assert scene.run()
     for obj in scene.objects():
         assert scene.agrees_with_calculator(obj.id), obj.name
+
+
+def test_the_below_critical_crowd_of_forty_walkers_lets_the_sway_die_and_stays_out_of_step():
+    # Walkers on a deck at 0.6% damping, 40 below N_c = 63.5: the sway goes from 10 mm to 6.49 mm in 60 s, the order r is 0.155.
+    preset = presets.find_preset("MILLENNIUM_BRIDGE_BELOW_CRITICAL")
+    scene = presets.load(preset)
+    assert scene.run()
+    assert scene.walker_count("Walkers") == 40
+    assert scene.walker_order("Walkers") == pytest.approx(0.155, abs=0.01)
+    deck = next(o for o in scene.objects() if o.name == "South span")
+    body = scene.get_object(deck.id)
+    amplitude = math.hypot(body.particle.x[0].value, body.particle.v[0].value / (2 * math.pi * 0.80))
+    assert amplitude == pytest.approx(0.00649, abs=0.0002)
+
+
+@pytest.mark.slow
+def test_the_crowd_that_grows_steps_on_and_its_sway_and_order_grow_together():
+    # 5 walkers a second from t = 0: 401 on by t = 80 s, the sway 87.1 mm, the order r = 0.847. The run stops
+    # at 80 s, before the reduction's bound (A9.29) is reached near 90 to 100 s.
+    preset = presets.find_preset("MILLENNIUM_BRIDGE_CROWD_GROWS")
+    scene = presets.load(preset)
+    assert scene.run()
+    assert scene.walker_count("Walkers") == 401
+    assert scene.walker_order("Walkers") == pytest.approx(0.847, abs=0.01)
+    deck = next(o for o in scene.objects() if o.name == "South span")
+    body = scene.get_object(deck.id)
+    amplitude = math.hypot(body.particle.x[0].value, body.particle.v[0].value / (2 * math.pi * 0.80))
+    assert amplitude == pytest.approx(0.0871, abs=0.001)
+    assert amplitude > 0.01  # the sway has grown from its 1 cm start
