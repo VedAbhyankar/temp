@@ -31,7 +31,7 @@ from engine.tier14c_spin import local
 from engine.tier14c_spin.beam import measure_beam
 from engine.tier14c_spin.pauli import UNIT_TOLERANCE, on_sphere
 from engine.tier14c_spin.spinor import Spinor, from_uniform
-from engine.tier14c_spin.two_spin import measure_pair, singlet
+from engine.tier14c_spin.two_spin import in_plane, measure_pair, singlet
 
 UNPOLARISED = "unpolarised"
 MODELS = ("singlet", "local")  # A14c.2: the quantum singlet, or a local hidden-variable model
@@ -44,6 +44,35 @@ def _unit(direction, role):
     if abs(direction.magnitude().value - 1.0) > UNIT_TOLERANCE:  # A14c.1
         raise ValueError(f"{role} is a unit vector, not {direction!r} (A14c.1)")
     return direction
+
+
+def _finite_degrees(degrees):
+    if isinstance(degrees, bool) or not isinstance(degrees, (int, float)) or not math.isfinite(degrees):
+        raise ValueError(f"an angle is a finite number of degrees, not {degrees!r}")  # A14c.1
+    return math.radians(degrees)
+
+
+def in_plane_direction(degrees):
+    """A magnet's axis `degrees` from z in the x-z plane (A14c.1): (sin t, 0, cos t).
+
+    A magnet turned by t about the y axis: 0 degrees is z, 90 is x.
+    """
+    t = _finite_degrees(degrees)
+    return Vector3(Quantity(math.sin(t)), Quantity(0.0), Quantity(math.cos(t)))
+
+
+def analyser_direction(degrees):
+    """An analyser's direction `degrees` from x in the x-y plane, as the engine's standard CHSH
+    angles are set (two_spin.standard_directions): a at 0, a' at -90, b at 135, b' at 45."""
+    return in_plane(_finite_degrees(degrees))
+
+
+def _untouched(system, role, assumption):
+    """A setting is chosen before a run: refused once the system has drawn an atom or a pair."""
+    if system.drawn:
+        raise ValueError(
+            f"{role} is chosen before a run: {system.name!r} has drawn {system.drawn} ({assumption})"
+        )  # fmt: skip
 
 
 def _batch(value, role):
@@ -189,6 +218,35 @@ class SpinBeamMixin:
         return self.add_system(pairs)
 
 
+    def set_beam_axis(self, name, axis):
+        """The magnet's axis of beam `name`, a unit Vector3, chosen before the beam draws an atom
+        (A14c.1); a reset returns the beam to its seed, where the axis may be chosen again."""
+        beam = spin_beam_of(self, name)
+        axis = _unit(axis, "the magnet's axis")
+        _untouched(beam, "the magnet's axis", "A14c.1")  # A14c.1
+        beam.axis = axis
+        return axis
+
+    def set_pair_angles(self, name, a, a_prime, b, b_prime):
+        """The four analyser directions of pair run `name` (unit Vector3s), chosen before the run
+        draws a pair (A14c.2)."""
+        pairs = spin_pairs_of(self, name)
+        settings = _settings(a, a_prime, b, b_prime)
+        _untouched(pairs, "the analysers' directions", "A14c.2")  # A14c.2
+        pairs.settings = settings
+        return settings
+
+    def set_pair_model(self, name, model):
+        """The model of pair run `name`, "singlet" or "local" (A14c.2), chosen before the run
+        draws a pair."""
+        pairs = spin_pairs_of(self, name)
+        if model not in MODELS:
+            raise ValueError(f"a model of {MODELS}, not {model!r} (A14c.2)")
+        _untouched(pairs, "the model", "A14c.2")  # A14c.2
+        pairs.model = model
+        return model
+
+
 def spin_beam_of(scene, name):
     """The beam `name` of the scene; ValueError if the system is not a beam."""
     system = scene.system(name)
@@ -207,6 +265,8 @@ def spin_pairs_of(scene, name):
 
 __all__ = [
     "MODELS",
+    "analyser_direction",
+    "in_plane_direction",
     "SpinBeam",
     "SpinBeamMixin",
     "SpinPairs",

@@ -16,6 +16,8 @@ import math
 from simulation.spin_beam import spin_beam_of, spin_pairs_of
 
 SETTING_LABELS = ("E(a, b)", "E(a, b')", "E(a', b)", "E(a', b')")
+LOCAL_BOUND = 2.0  # every local hidden-variable model's CHSH bound (A14c.2)
+QUANTUM_BOUND = 2.0 * math.sqrt(2.0)  # the singlet's value at the standard angles (Tier 14c)
 
 
 def spin_beam_readings(scene, name):
