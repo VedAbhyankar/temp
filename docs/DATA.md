@@ -69,3 +69,23 @@ prediction beside the measurement, and the tier that fails it is the next tier's
 A preset's `evidence` is a function of its scene giving `(theory, prediction, measurement)` rows;
 `readings.evidence(scene, preset)` reads them as plain rows for the sandbox, each with its verdict. Several theories
 may be set beside one measurement: Newton's and Einstein's predictions of Mercury's perihelion, each with its range.
+
+## Cosmology (Tier 18a)
+
+The figures the expansion's history is fitted to, as their sources print them, with their standard uncertainties.
+They enter no preset yet; the Pantheon+ fit and its dataset record are the next sprint.
+
+- Planck 2018, base ΛCDM, the abstract: H0 = (67.4 ± 0.5) km s⁻¹ Mpc⁻¹, Ωm = 0.315 ± 0.007. Aghanim et al., A&A
+  641, A6 (2020), DOI 10.1051/0004-6361/201833910, arXiv:1807.06209. Confirmed by Crossref (title, journal, volume,
+  article number, 2020) and read in the arXiv text on 2026-10-12. Table 2 (TT,TE,EE+lowE+lensing): H0 = 67.36 ± 0.54,
+  Ωm = 0.3153 ± 0.0073, and age 13.787 ± 0.020 Gyr. The column of the age row was not checked against the table header.
+- SH0ES, Riess et al., ApJL 934, L7 (2022), DOI 10.3847/2041-8213/ac5c5b: H0 = 73.04 ± 1.04 km s⁻¹ Mpc⁻¹. The
+  journal entry is confirmed by Crossref; the value was not confirmed in the text (unverified).
+- The Hubble tension, with the abstract's Planck value and the SH0ES value: (73.04 − 67.4)/√(1.04² + 0.5²) = 4.89σ,
+  taken as 4.9σ. With Planck's Table 2 value, 67.36 ± 0.54: 4.85σ.
+- The age t0 for Planck's abstract parameters, with Ωr = 9.1e-5 (photons and three massless neutrinos): 13.79 Gyr.
+  The corners of the ±0.5 km s⁻¹ Mpc⁻¹ and ±0.007 box give 13.60 to 13.98 Gyr; this is the range of the box's
+  corners, which bound the age and state no probability.
+- The distance moduli of the two comparison models, with equal H0 (the difference does not depend on it): μ(ΛCDM,
+  Ωm = 0.315) − μ(Einstein–de Sitter) = +0.388 mag at z = 0.5 and +0.579 mag at z = 1.0; the quadrature error is
+  about 1e-15 mag, checked by the two-rule difference.
