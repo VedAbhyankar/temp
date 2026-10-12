@@ -341,7 +341,7 @@ log: the first step whose friction reached its ceiling μ_s(t) N and did not hol
 step's pull and the pull of the step before, which held. A watch shows each sled as it reaches 1 mm/s. The explainer is
 `simulation/presets/explainers/COULOMBS_REPOSE.md`.
 
-From `python3 tools/run_preset.py COULOMBS_REPOSE` (the starts in newtons, σ from Coulomb's last livre):
+From the run, read by `coulomb_starts` in `simulation/presets/tier8.py` (the starts in newtons, σ from Coulomb's last livre):
 
 | Rest | Last pull held | Run (first pull not held) | Coulomb | Model | Run, σ | Model, σ |
 |---|---|---|---|---|---|---|
