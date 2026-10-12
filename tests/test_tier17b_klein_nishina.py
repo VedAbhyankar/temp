@@ -45,8 +45,8 @@ def test_the_cross_section_falls_as_the_photon_energy_rises():
     assert all(a > b for a, b in zip(values, values[1:]))
 
 
-def test_the_classical_electron_radius_is_the_codata_value():
-    assert CLASSICAL_ELECTRON_RADIUS_FM == pytest.approx(2.8179403262, rel=1e-9)
+def test_the_classical_electron_radius_is_the_codata_2022_value():
+    assert CLASSICAL_ELECTRON_RADIUS_FM == pytest.approx(2.8179403205, rel=1e-9)
 
 
 def test_the_thomson_cross_section_is_8_pi_r_e_squared_over_3_in_square_metres():

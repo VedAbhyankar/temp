@@ -69,3 +69,14 @@ prediction beside the measurement, and the tier that fails it is the next tier's
 A preset's `evidence` is a function of its scene giving `(theory, prediction, measurement)` rows;
 `readings.evidence(scene, preset)` reads them as plain rows for the sandbox, each with its verdict. Several theories
 may be set beside one measurement: Newton's and Einstein's predictions of Mercury's perihelion, each with its range.
+
+## Tier 17b: the electron's anomaly and alpha
+
+- The electron's anomaly a_e = (g - 2)/2 is `ELECTRON_ANOMALY["a_e"]` in `simulation/datasets/electron_anomaly.py`:
+  0.00115965218059 with standard uncertainty 1.3e-13, from Fan, Myers, Sukra and Gabrielse, Phys. Rev. Lett. 130,
+  071801 (2023), eq. (6), printed as g/2 = 1.001 159 652 180 59 (13) [0.13 ppt].
+- alpha^-1 = 137.035 999 177 (21) is CODATA 2022 (Tiesinga et al., Rev. Mod. Phys. 97, 025002, 2025), as NIST
+  prints it. The engine reads it from `engine/tier17b_qed/constants.py`, and `tests/test_tier17b_data.py` checks
+  the engine against the record. CODATA 2018 (137.035 999 084 (21)) is superseded and not used.
+- The theory's sigma is not a measurement: it is the propagated alpha uncertainty, and the notes say so
+  (`docs/tier_notes/tier17b.md`).
