@@ -50,3 +50,50 @@ above it stated in the results.
 
 The γ value and the 1919 figures are as the brief gives them, unverified: the DOIs resolve
 (Crossref), the titles, volumes and pages match, but the numbers were not read in the papers' text.
+
+## The Shapiro delay
+
+The signal's round trip past the Sun is delayed (Shapiro 1964, Phys. Rev. Lett. 13, 789; the citation is UNVERIFIED, the Crossref lookup failed).
+The first-order form, from Weinberg (1972, §8.7) and Will (2014, §3.4), is
+Δt = (1 + γ)(2GM/c³) ln(4 r_E r_P/b²) for the round trip, with r_E and r_P the Sun-centred radii of Earth and
+the probe at superior conjunction, and b the impact parameter.
+
+The integral, engine/tier15c_light/shapiro.py: the null geodesic's coordinate time, c dt/dr =
+1/[(1 − r_s/r) sqrt(1 − b²(1 − r_s/r)/r²)], from the turning point r0 (the root of r0³ − b² r0 + b² r_s = 0,
+r0 ≈ b − r_s/2) out to the radius, less the flat straight line sqrt(R² − b²) for the same b and R. The root at
+r0 is removed by r = r0 + X²t², which leaves the integrand smooth on [0, 1]: the polynomial factor r − r0 is
+exact, so the integrand is 2X r^{3/2}/[(1 − r_s/r) sqrt(Q)], Q = r² + r r0 + r0² − b². Simpson's rule, 4000
+intervals; the value changes by under 10⁻⁶ m from 2000 intervals to 4000.
+
+Per leg, the integral agrees with r_s [ln((R + sqrt(R² − b²))/b) + 1/2] to 0.06 m at 1 AU and 0.03 m at 6 AU.
+The 1/2 is the constant: the integral's delay is the first-order log plus 2r_s/c = 4GM/c³ = 1.97 × 10⁻⁵ s for
+the round trip, 7.7 % of the delay at Cassini's geometry. This constant is a convention of the flat reference:
+the integral compares against a straight line at the same Schwarzschild (areal) radii, and the first-order
+closed form does not. It is not yet derived as the coordinate change to the harmonic radii; the owner should decide
+which reference the Shapiro comparison is to use. Until then the run is reported under both conventions.
+
+Results at superior conjunction, Earth at 1 AU, the probe at 6 AU (taken from the brief, unverified), b = 1.6 R_sun:
+
+- the integrated round trip: 275.426 μs;
+- the first-order closed form: 255.724 μs; with the constant, 275.426 μs;
+- the test's declared error: 1 × 10⁻⁹ s; the residual against the analytic per-leg form, 6 × 10⁻¹⁰ s.
+
+## Cassini
+
+Bertotti, Iess and Tortora (2003), Nature 425, 374, Crossref-verified (title, volume 425, pages 374–376). The value
+γ − 1 = (2.1 ± 2.3) × 10⁻⁵ is taken from the brief; the paper's text was not read, so it is UNVERIFIED.
+
+The run's γ − 1, with the constant convention: 2.3 × 10⁻⁶, which is −0.8σ from Cassini. With the first-order
+closed form alone: γ − 1 = 0.154, about 6700σ off. The comparison therefore depends on the convention in the
+line above, and the constant convention is the one that reproduces GR at all; the first-order alone is shown to
+make the point, not as a verdict on GR.
+
+The preset SHAPIRO_DELAY_CASSINI is a data record in engine/tier15c_light/shapiro.py (the geometry, the
+reference value and its σ); it is not yet a Scene preset in simulation/presets/, and the sandbox controls for it
+are not built.
+
+## Not yet checked
+
+The Cassini value, the probe's distance (6 AU) and the ray's grazing radius (1.6 R_sun) are from the brief.
+The constant's derivation as a coordinate change is open. The Cassini γ comparison is at σ = 2.3 × 10⁻⁵, and the
+run's residual of 2 × 10⁻⁶ in γ is inside it.
