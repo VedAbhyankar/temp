@@ -464,6 +464,10 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A14b.2 | 14b | engine | The proton is a point at the origin, infinitely heavy in the radial solve | - |
 | A14b.3 | 14b | engine | No spin and no fine structure: the Schrodinger levels are the whole of the lines | - |
 | A14b.4 | 14b | engine | The bound state is truncated at the outer boundary, whose tail is negligible | - |
+| A16a.1 | 16a | engine | The leapfrog step is stable: (c dt/dx)^2 + (omega_C dt/2)^2 <= 1 | - |
+| A16a.2 | 16a | engine | The field is a complex solution of the free Klein-Gordon equation, a packet of positive frequency | - |
+| A16a.3 | 16a | engine | The Dirac packet is resolved by the periodic grid's Nyquist wavenumber | - |
+| A16a.4 | 16a | engine | The step is sharp in one space dimension, and the incident wave has positive energy above the Klein threshold | - |
 | A16b.1 | 16b | engine | The one-electron Dirac levels hold with the reduced mass for m; recoil is outside and bounded | - |
 | A16b.2 | 16b | engine | The Dirac levels depend on n and j alone; the orbital number does not enter | - |
 | A16b.3 | 16b | engine | The electron's anomaly enters the splitting at leading order only, as measured | - |
