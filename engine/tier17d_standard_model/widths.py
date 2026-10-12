@@ -1,0 +1,62 @@
+"""The Z boson's tree-level partial widths to a fermion pair, and its total width (A17d.1).
+
+The Z couples to a fermion through g_V = T3 − 2 Q sin²θ_W and g_A = T3. Its width into a
+massless pair of one species is
+
+    Γ_ff = N_c G_F m_Z³ (g_V² + g_A²) / (6 √2 π),
+
+so a neutrino (g_V = g_A = 1/2, N_c = 1) gives Γ_νν = G_F m_Z³ / (12 √2 π). A quark pair
+takes the first-order QCD factor (1 + α_s/π). The total sums every species whose rest energy
+lies below m_Z/2, so the top quark is out and each neutrino kind is counted.
+"""
+
+import math
+
+from engine.tier0_kinematics_scalar.quantity import Quantity
+from engine.tier3_energy.units import JOULE
+from engine.tier17d_standard_model.fermions import FERMIONS
+
+
+def couplings(fermion, sin2_w):
+    """(g_V, g_A) = (T3 − 2 Q sin²θ_W, T3) of a fermion, dimensionless (A17d.1)."""
+    g_v = (sin2_w * (-2.0 * fermion.charge)) + fermion.t3
+    return g_v, fermion.t3
+
+
+def neutrino_width(z_energy, fermi_constant):
+    """Γ_νν = G_F m_Z³ / (12 √2 π), one kind of neutrino, at tree level (A17d.1)."""
+    return fermi_constant * z_energy**3 / (12.0 * math.sqrt(2.0) * math.pi)
+
+
+def partial_width(fermion, z_energy, fermi_constant, sin2_w, alpha_s=None):
+    """Γ_ff of a species, its N_c colours counted; a quark takes (1 + α_s/π) when alpha_s is given."""
+    g_v, g_a = couplings(fermion, sin2_w)
+    width = (
+        fermion.colours
+        * fermi_constant
+        * z_energy**3
+        * (g_v * g_v + g_a * g_a)
+        / (6.0 * math.sqrt(2.0) * math.pi)
+    )
+    if fermion.quark and alpha_s is not None:  # A17d.1: the QCD factor, first order in α_s
+        width = width * (1.0 + alpha_s / math.pi)
+    return width
+
+
+def partial_widths(z_energy, fermi_constant, sin2_w, alpha_s):
+    """(species, Γ_ff) for each fermion lighter than m_Z/2, the top quark left out (A17d.1)."""
+    open_species = []
+    for fermion in FERMIONS:
+        if fermion.mass < z_energy / 2.0:  # A17d.1: the cut at m_Z/2 on the rest energy
+            width = partial_width(fermion, z_energy, fermi_constant, sin2_w, alpha_s)
+            open_species.append((fermion, width))
+    return open_species
+
+
+def total_width(z_energy, fermi_constant, sin2_w, alpha_s):
+    """Γ_Z at tree level: the sum of the open partial widths, in joules (A17d.1)."""
+    total = Quantity(0.0, JOULE)
+    for _, width in partial_widths(z_energy, fermi_constant, sin2_w, alpha_s):
+        total = total + width
+    return total
+
