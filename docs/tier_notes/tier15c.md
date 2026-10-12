@@ -2,6 +2,8 @@
 
 ## Trigger
 
+The deflection of starlight at the limb is the preset [SUN_BENDS_LIGHT](preset:SUN_BENDS_LIGHT).
+
 Tier 15b's geodesics have no null orbit. The only value the engine could state for a ray grazing
 the Sun was Soldner's (1801): a massive particle at speed c under Newton's law, 2GM/(c² b) =
 0.8756 arcseconds at b = R_sun = 6.957 × 10^8 m. Measured values: Sobral 1.98 ± 0.12 and Príncipe
@@ -129,9 +131,10 @@ No γ is fitted from the run's delay. The run is general relativity with γ = 1 
 measures only what the fitting form leaves out: against the first-order log alone, the enhanced term reads as
 γ − 1 = 9.3 × 10⁻⁵, four of Cassini's σ; against the areal baseline, the constant reads as γ − 1 = 0.154.
 
-The preset SHAPIRO_DELAY_CASSINI is a data record in `engine/tier15c_light/shapiro.py` (the geometry, the
-reference value and its σ); it is not yet a Scene preset in `simulation/presets/`, and the sandbox controls for it
-are not built.
+The preset [SHAPIRO_DELAY_CASSINI](preset:SHAPIRO_DELAY_CASSINI) sets the ray and the Sun in the Scene, and the
+γ comparison beside it, with the run's numbers in its explainer; the record is `SHAPIRO_DELAY_CASSINI` in
+`engine/tier15c_light/shapiro.py` (the geometry, the reference value and its σ). It has no sandbox controls: the
+deflection preset has none to copy, so the geometry is Cassini's.
 
 ## Not yet checked
 

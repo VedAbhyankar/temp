@@ -10,7 +10,8 @@ from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, METRE_
 from engine.tier1_vectors.vector import Vector2
 from engine.tier5_gravitation.units import GM as GM_DIMENSION
 from engine.tier5_gravitation.units import SUN_GM
-from engine.tier15c_light import deflection
+from engine.tier15c_light import deflection, shapiro
+from simulation.datasets.shapiro_delay import CASSINI_GAMMA, SHAPIRO_DELAY_DATA
 from simulation.datasets.light_deflection import (
     PRINCIPE_1919,
     SOBRAL_1919,
@@ -76,6 +77,30 @@ def _evidence(scene):
     return rows
 
 
+GRAZING = shapiro.SHAPIRO_DELAY_CASSINI["b"]  # m, the ray's impact parameter at Cassini's conjunction
+
+
+def shapiro_delay_cassini(scene):
+    """The Sun, and a ray at Cassini's grazing height, 1.6 R_sun, starting at Earth's distance and moving at c
+    toward the probe's side, under Newton's law (a particle at c, as in SUN_BENDS_LIGHT). The scene draws the
+    ray's path; the delay of light is not Newtonian, and the run's numbers come from the null geodesic
+    (engine/tier15c_light/shapiro.py)."""
+    scene.set_axes(2)
+    scene.add_body("Sun", Vector2(ZERO, ZERO), Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+                   gm=SUN_GM)  # fmt: skip
+    scene.add_body("Ray", Vector2(Quantity(shapiro.AU, METRE), Quantity(GRAZING, METRE)),
+                   Vector2(Quantity(-LIGHT_SPEED, METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
+                   gm=Quantity(1.0, GM_DIMENSION))  # fmt: skip
+
+
+def _shapiro_evidence(scene):
+    """The metric's γ − 1, which is 0 (derived, no fit), beside Cassini's measured γ − 1 (A0.40)."""
+    cassini = shapiro.cassini_evidence()
+    return [("Tier 15c, the metric's γ − 1, derived: 0",
+             Quantity(cassini["gamma_minus_one"], DIMENSIONLESS),
+             SHAPIRO_DELAY_DATA[CASSINI_GAMMA])]
+
+
 TIER15C_PRESETS = [
     Preset(
         "SUN_BENDS_LIGHT",
@@ -89,4 +114,16 @@ TIER15C_PRESETS = [
         tier="15c",
         evidence=_evidence,
     ),
+    Preset(
+        "SHAPIRO_DELAY_CASSINI",
+        "Radar past the Sun: 255.7 microseconds at Cassini's conjunction",
+        "A radar round trip past the Sun at superior conjunction, its ray 1.6 solar radii from the centre, comes "
+        "back late by 255.736 μs (the null geodesic, run). Its γ is 1, and Cassini measured 1 + (2.1 ± 2.3) × 10⁻⁵.",
+        shapiro_delay_cassini,
+        focus="Ray",
+        view="plane",
+        tier="15c",
+        evidence=_shapiro_evidence,
+    ),
 ]
+
