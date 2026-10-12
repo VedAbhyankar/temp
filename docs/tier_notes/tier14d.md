@@ -158,3 +158,9 @@ A14d.1: an ideal photon gas in equilibrium, with no chemical potential. Photons 
 | Susskind, *The Theoretical Minimum*, statistical mechanics (the spec's Literature Map, Tiers 10 to 13) | lecture numbers not checked | the counting of states in Tier 12's terms |
 
 The spec's Literature Map has no entry for quantum statistics, so the lecture cite that CLAUDE.md rule 7 asks for is open: a source for Bose's counting in lecture form needs choosing, and the owner should choose it.
+
+## Presets
+
+[The black body at FIRAS's temperature](preset:BLACK_BODY_FIRAS) runs Planck's spectrum at 2.72548 K beside Rayleigh and Jeans's line: the peak at 160.229 GHz, with its range, and the total energy density 4.1747 × 10⁻¹⁴ J/m³, with its range. Its numbers are in its explainer.
+
+[Sirius B held up by degenerate electrons](preset:SIRIUS_B_DEGENERATE) sets the classical gas at 10⁷ K, 116 times too weak, beside the degenerate pressure, 1.26 times the demand. It shows Chandrasekhar's limit, 1.434 solar masses, the mass lying 37.8 σ below it, and the non-relativistic radius, 1.546 times the measured one, 96 σ away. Its numbers are in its explainer.
