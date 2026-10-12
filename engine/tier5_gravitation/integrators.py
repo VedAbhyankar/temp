@@ -64,7 +64,8 @@ TURN_LIMIT = 0.379
 
 # A5.32: the corner of near-radial orbits near their collision that the proof leaves out
 # (e > 1 - 1e-8, E < 0.001) lies inside the corner the World flags, with margins of 1e-8 in e
-# and 0.001 in E, far above the rounding of either; unbound orbits (a <= 0) are flagged too.
+# and 0.001 in E, far above the rounding of either; a parabola (1/a = 0) is flagged too. Every
+# hyperbola, e >= 1 at every place, is proven (tools/turn_radius.py, prove_hyperbolas).
 # A flagged orbit runs on, its ranges declared untrusted from that step (World.left_by).
 UNPROVEN_ECCENTRICITY = 1.0 - 2e-8
 UNPROVEN_ANOMALY = 0.002
@@ -207,28 +208,80 @@ def _slopes_and_pulls(law, masses, places, given=None):
     return slope, law.accelerations(weights, places, given)
 
 
+def _block(slope, d, i, j):
+    """J_ij, the slopes of body i's acceleration along body j's coordinates, as rows."""
+    return [[slope[i * d + r][j * d + c] for c in range(d)] for r in range(d)]
+
+
+def _times(block, u):
+    """The block times the column u."""
+    return [sum(row[c] * u[c] for c in range(len(u))) for row in block]
+
+
+def pair_pull(block, d):
+    """a_ij, the pull of body j alone on body i, from J_ij = da_i/dx_j and d = x_i - x_j (A5.32).
+
+    For a central pull of size k / r^p along d, J_ij has d as an eigenvector with eigenvalue
+    lambda_par = -p lambda_perp and every direction across d with lambda_perp = k / r^(p + 1),
+    so a_ij = -lambda_perp d, with lambda_perp = (trace J_ij - lambda_par) / (axes - 1). In one
+    axis the inverse square's Euler relation, J_ij d = 2 a_ij, gives it (A5.3).
+    Derivation: docs/tier_notes/tier5.md, "The step's turn".
+    """
+    axes, dd = len(d), sum(c * c for c in d)
+    if dd == 0.0:
+        return [0.0] * axes
+    along = _times(block, d)
+    if axes == 1:
+        return [0.5 * along[0]]  # A5.3: the inverse square's degree, -2
+    parallel = sum(p * c for p, c in zip(along, d)) / dd
+    across = (sum(block[k][k] for k in range(axes)) - parallel) / (axes - 1)
+    return [-across * c for c in d]
+
+
 def pull_rate(law, masses, places, velocities, given=None, known=None):
     """kappa, in 1/s: how fast the pull changes on bodies at `places` moving at `velocities`.
 
-        kappa = max( sqrt(|J|_F / 2),  the largest over the bodies of |(J v)_i| / |a_i| )
+        kappa = max( sqrt(|J|_F / 2),
+                     the largest over the bodies of |(J v)_i| / (the sum of the sizes of a_i's parts),
+                     the largest over the pairs of |J_ij (v_i - v_j)| / |a_ij| )
 
     J = da/dx, every acceleration's slope along every coordinate, and |J|_F its Frobenius norm.
-    Under one point mass M at distance r the first is at least sqrt(G M / r^3) and the second
-    at least |v| / r. Derivation: docs/tier_notes/tier5.md, "The step's turn" (A5.32).
+    a_ij is the pull of body j alone on body i (pair_pull) and a_i's parts are these and the
+    rest, the pull of what is not a body of the World. Under one point mass M at distance r the
+    first is at least sqrt(G M / r^3) and the second at least |v| / r; for a pair pulling by the
+    inverse square the third is sqrt(u^2 + 3 u_r^2) / r of the pair's relative motion, the
+    crossing rate of the two-body orbit the proof covers. Pulls that cancel on a body (the
+    Earth between two probes) leave its own term finite (A5.32).
+    Derivation: docs/tier_notes/tier5.md, "The step's turn" (A5.32).
     known: _slopes_and_pulls at these places, when the caller has it already.
     """
-    d, nd = places[0].axes, len(places) * places[0].axes
+    d, n = places[0].axes, len(places)
     slope, accelerations = _slopes_and_pulls(law, masses, places, given) if known is None else known
-    pulls = [c.value for a in accelerations for c in a]
-    speeds = [c.value for w in velocities for c in w]
+    pulls = [[c.value for c in a] for a in accelerations]
+    xs = [[c.value for c in x] for x in places]
+    speeds = [[c.value for c in w] for w in velocities]
+    flat = [c for w in speeds for c in w]
     frequency = math.sqrt(math.sqrt(sum(s * s for row in slope for s in row)) / 2.0)
     crossing = 0.0
-    for i in range(len(places)):
-        rows = range(i * d, (i + 1) * d)
-        turning = math.hypot(*(sum(slope[r][c] * speeds[c] for c in range(nd)) for r in rows))
-        pull = math.hypot(*(pulls[r] for r in rows))
+    for i in range(n):
+        turning = math.hypot(*_times([slope[i * d + r] for r in range(d)], flat))
+        rest, parts = list(pulls[i]), 0.0
+        for j in range(n):
+            block = _block(slope, d, i, j)
+            if j == i or not any(any(row) for row in block):
+                continue  # body j does not pull body i
+            between = [p - q for p, q in zip(xs[i], xs[j])]
+            pair = pair_pull(block, between)
+            size = math.hypot(*pair)
+            rest = [p - q for p, q in zip(rest, pair)]
+            parts += size
+            relative = [p - q for p, q in zip(speeds[i], speeds[j])]
+            change = math.hypot(*_times(block, relative))
+            if change > 0.0:  # A5.32: the pair's own crossing rate, its two-body orbit's
+                crossing = max(crossing, change / size if size > 0.0 else math.inf)
+        parts += math.hypot(*rest)
         if turning > 0.0:  # a pull that does not change along the path sets no rate
-            crossing = max(crossing, turning / pull if pull > 0.0 else math.inf)
+            crossing = max(crossing, turning / parts if parts > 0.0 else math.inf)
     return max(frequency, crossing)
 
 
@@ -241,9 +294,11 @@ def unproven_orbit(law, masses, places, velocities, given=None, known=None):
     from its pull a and the slopes' block J_ii = (G M / r^3)(3 r_hat r_hat - I), whose
     Frobenius norm is sqrt(d + 3) G M / r^3 in d axes, the distance r = sqrt(d + 3) |a| / |J_ii|_F,
     G M = |a| r^2 and the place r_hat r, r_hat = -a / |a|. With 1 / a = 2 / r - v^2 / (G M)
-    (vis-viva), e^2 = 1 - (|x|^2 |v|^2 - (x . v)^2) / (G M a) and cos E = (1 - r / a) / e, an
-    unbound orbit (1 / a <= 0) and a near-radial one near its collision (e > UNPROVEN_ECCENTRICITY,
-    E < UNPROVEN_ANOMALY) are named, and the World flags them; the run goes on. A body pulled by other bodies of the World is read by the
+    (vis-viva), e^2 = 1 - (|x|^2 |v|^2 - (x . v)^2) / (G M a) and cos E = (1 - r / a) / e, a
+    near-radial ellipse near its collision (e > UNPROVEN_ECCENTRICITY, E < UNPROVEN_ANOMALY) and
+    a parabola (1 / a = 0) are named, and the World flags them; the run goes on. A hyperbola
+    (1 / a < 0), radial ones included, is proven at every place (tools/turn_radius.py,
+    prove_hyperbolas). A body pulled by other bodies of the World is read by the
     assumption alone: the nearest mass sets the radius.
     Derivation: docs/tier_notes/tier5.md, "The step's turn".
     known: _slopes_and_pulls at these places, when the caller has it already.
@@ -265,8 +320,10 @@ def unproven_orbit(law, masses, places, velocities, given=None, known=None):
         v = [c.value for c in velocities[i]]
         vv, xv = sum(c * c for c in v), sum(p * c for p, c in zip(x, v))
         inverse_a = 2.0 / r - vv / gm
-        if inverse_a <= 0.0:  # A5.32: an unbound orbit, outside the proof
-            return f"body {i}: an unbound orbit (1/a = {inverse_a:.3g} /m), outside the proof"
+        if inverse_a == 0.0:  # A5.32: a parabola, between the proof's ellipses and hyperbolas
+            return f"body {i}: a parabola (1/a = 0), outside the proof"
+        if inverse_a < 0.0:  # A5.32: a hyperbola, e >= 1, proven at every place
+            continue
         e = math.sqrt(max(0.0, 1.0 - (r * r * vv - xv * xv) * inverse_a / gm))
         if e > UNPROVEN_ECCENTRICITY and (1.0 - r * inverse_a) / e > math.cos(UNPROVEN_ANOMALY):
             return f"body {i}: e = {e:.10g} within {UNPROVEN_ANOMALY} rad of its collision"  # A5.32
@@ -557,4 +614,5 @@ __all__ = [
     "World",
     "checked_vector",
     "pull_rate",
+    "pair_pull",
 ]
