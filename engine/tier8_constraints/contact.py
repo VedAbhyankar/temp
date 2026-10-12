@@ -33,13 +33,14 @@ class ContactConstraint(Constraint):
 
     def __init__(
         self, a, b, manifold, e, friction=None, keys=None, began=False, fresh=False,
-        within=OURS, bent="",
+        within=OURS, bent="", rest=0.0,
     ):  # fmt: skip
         super().__init__()
         self.a, self.b, self.manifold = a, b, manifold
         self.within = within  # A7.6: the universe's range for e, ours unless a bend widens it
         self.e = checked_restitution(e, self.within, bent)  # A7.6
         self.friction = friction
+        self.rest = rest  # A8.24: the seconds the pair's relative sliding has stayed at zero
         self.keys = list(keys) if keys is not None else [None] * len(manifold.points)
         self.began, self.fresh = began, fresh
 
@@ -100,7 +101,8 @@ class ContactConstraint(Constraint):
         row.persistent = normal.persistent
         row.start = rate(start, row)  # the point's sliding speed when the step began
         row.state = sliding_state(row.start)  # A8.2
-        row.friction, row.mu = self.friction, self.friction.coefficient(row.state)
+        row.friction = self.friction
+        row.mu = self.friction.coefficient(row.state, self.rest)  # A8.24: mu_s at the rest time
         row.target = 0.0 * row.start.dimension  # friction stops the sliding if it can
         row.u0 = None
         return row

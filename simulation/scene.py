@@ -99,6 +99,7 @@ from engine.tier6_rotation import closed_form as turning
 from engine.tier6_rotation.body import RigidBody
 from engine.tier6_rotation.units import NEWTON_METRE, RADIAN_PER_SECOND
 from engine.tier7_collision.static import StaticBody
+from engine.tier8_constraints.friction import ReposeLaw, SaturatingRepose
 from simulation import constraints as holding
 from engine.tier9_oscillation import air_drag, driving
 from engine.tier9_oscillation import spring as elements
@@ -1259,16 +1260,41 @@ class Scene(
         self._constraints.surfaces.set_surface(object_id, surface)
         logger.info("set_surface: %s %r", object_id, surface)
 
-    def set_friction(self, first, second, static, kinetic):
+    def set_friction(self, first, second, static, kinetic, repose=None):
         """A8.3, A8.16: a pair of surfaces' coefficients of static and kinetic friction, each a
         plain number (chosen) or a dataset's Measurement (measured); both None take the row
-        away. Chosen before a run."""
+        away. repose: None for a constant static coefficient; (mu0, b, c), plain numbers, for
+        Dieterich's law mu_s(t) = mu0 + b ln(1 + t / c) of the time at rest; or a
+        SaturatingRepose, mu_s(t) = mu_inf - (mu_inf - mu0) exp(-t / tau) (A8.24). Chosen
+        before a run."""
         if not self._at_start():
             raise ValueError("friction is chosen before a run (A8.16)")
         self._tier8("friction")
-        self._constraints.surfaces.set_friction(first, second, static, kinetic,
-                                                self.rule("A8.3"))  # A8.3, as bent  # fmt: skip
-        logger.info("set_friction: %r %r %s %s", first, second, static, kinetic)
+        if repose is None or isinstance(repose, SaturatingRepose):
+            law = repose  # A8.24: the saturating form, built by the caller
+        else:
+            law = ReposeLaw(*repose)  # A8.24: Dieterich's form, from its three numbers
+        self._constraints.surfaces.set_friction(
+            first, second, static, kinetic, self.rule("A8.3"), law
+        )  # A8.3, as bent; A8.24 the law
+        logger.info("set_friction: %r %r %s %s repose %s", first, second, static, kinetic, repose)
+
+    def set_rest_age(self, first_id, second_id, seconds):
+        """A8.24: a pair in contact at the start with `seconds` already at rest, a quantity of
+        time. Its sticking counter starts there, from the start of the run, so a run can begin at a rest time
+        (Coulomb's rest ages, arts. 9 and 10); the counter runs on while the pair sticks and
+        stops when it slides. Chosen before a run, with the pair's surfaces (A8.16)."""
+        if not self._at_start():
+            raise ValueError("a rest age is chosen before a run (A8.24)")
+        require(seconds, SECOND, "a rest age")
+        if seconds.lower < 0.0:  # A8.24: a rest age is at least zero
+            raise ValueError(f"a rest age is at least zero, not {seconds} (A8.24)")
+        for object_id in (first_id, second_id):
+            if object_id not in self._objects:  # A8.16: a pair is two bodies that touch
+                raise ValueError(f"no body {object_id!r} in this scene (A8.24)")
+        self._tier8("rest age")
+        self._constraints.rest[frozenset((first_id, second_id))] = seconds.value  # A8.24
+        logger.info("set_rest_age: %s %s %s", first_id, second_id, seconds)
 
     def friction_of(self, first, second):
         """The pair of surfaces' row, a simulation.surfaces.Pair, or None: frictionless."""

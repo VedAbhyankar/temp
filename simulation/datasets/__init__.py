@@ -19,6 +19,7 @@ from simulation.datasets.charges_history import COULOMB_BALANCE, GEIGER_MARSDEN,
 from simulation.datasets.electron import ELECTRON
 from simulation.datasets.electrostatics import INVERSE_SQUARE
 from simulation.datasets.friction import FRICTION
+from simulation.datasets.coulomb_repose import COULOMB_REPOSE
 from simulation.datasets.galileo import GALILEO
 from simulation.datasets.goddard import GODDARD_1926
 from simulation.datasets.joule import JOULE
@@ -108,6 +109,7 @@ DATASETS = (
     GRAVITY_SPEED,
     OPTICS,
     FRICTION,
+    COULOMB_REPOSE,
     THERMAL,
     MILLER_KUSCH,
     ISING,

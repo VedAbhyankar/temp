@@ -18,7 +18,7 @@ from engine.tier7_collision.solver import ITERATIONS
 from engine.tier6_rotation.body import turned
 from engine.tier7_collision.rounding import nominal, up
 from engine.tier8_constraints.constraint import CORRECTIONS, FRACTION, SLOP, Settings, solve
-from engine.tier8_constraints.contact import ContactConstraint
+from engine.tier8_constraints.contact import ContactConstraint, sticking
 from engine.tier8_constraints.correction import project
 from engine.tier8_constraints.friction import OURS, INVERTED, PUSHING, RULES, SLIDES
 from engine.tier8_constraints.friction import checked_friction
@@ -110,6 +110,7 @@ class Constraints:
         self.forces = {}  # object id -> {name: (force, torque)} for the next step (A8.10)
         self.undone = {}  # object id -> what the last solve's passes left undone (A8.8, A8.10)
         self.touching = set()  # frozensets of two ids in contact at the last step
+        self.rest = {}  # frozenset of two ids -> seconds their sliding has stayed at zero (A8.24)
         self.start = {}  # object id -> (v, omega) when the step began (A8.2)
         self.begun = {}  # object id -> (x, v) when the step began (A8.21)
         self.frames = {}  # island key -> (Frame, nominal state, radii) after the last step (A8.21)
@@ -233,6 +234,7 @@ def resolve(scene, was):
     records = _log(scene, state, members, solution, before, touching)
     touched = {members[k].id for k in solution.velocities}
     _carry(scene, state, members, constraints, solution)
+    _rest(state, constraints, scene.step_size)  # A8.24
     _keep_turned(state, members, solution)
     contact_state.apart = {key for key in apart if not key & touched}  # A7.16
     state.touching = {frozenset((members[c.a].id, members[c.b].id)) for c in constraints
@@ -262,17 +264,34 @@ def _constraints(scene, state, contact_state, takers, index):
             continue
         pair = state.surfaces.pair(a.id, b.id)  # A8.16: no row, frictionless
         keys = [(a.id, b.id) + tuple(p.feature or ()) for p in manifold.points]
-        found.append(ContactConstraint(
+        contact = ContactConstraint(
             index[a.id], index[b.id], manifold, e, None if pair is None else pair.friction,
             keys, began=key in state.touching, fresh=key in contact_state.apart,
-            within=within, bent=bent,
-        ))  # fmt: skip
+            within=within, bent=bent, rest=state.rest.get(key, 0.0),
+        )  # fmt: skip
+        contact.pair = key  # A8.24: the pair whose rest time it reads
+        found.append(contact)
         kept.append((i, j, manifold, e))
     for record in state.joints.values():
         found.append(record.engine(index))
     for constraint in found:
         constraint.carried = state.carried if state.memory else {}
     return found, apart, kept
+
+
+def _rest(state, constraints, dt):
+    """Each touching pair's rest time for the next step (A8.24): the seconds its relative sliding
+    has stayed at zero, counted from the steps that began with every friction point of the pair
+    sticking. A pair that slid at a step's start, or broke loose within it, starts again at zero,
+    and a pair that stopped touching is forgotten."""
+    kept = {}
+    for constraint in constraints:
+        key = getattr(constraint, "pair", None)
+        rows = [row for row in constraint.rows() if row.kind == FRICTION]
+        if key is None or not rows:
+            continue
+        kept[key] = state.rest.get(key, 0.0) + dt.value if sticking(rows) else 0.0  # A8.24
+    state.rest = kept
 
 
 def _framed(constraint, bodies):
