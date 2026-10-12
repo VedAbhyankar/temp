@@ -744,6 +744,28 @@
       "survey": "From the tenth century, astronomers working in the Abbasid and Persian courts examined Ptolemy's models for physical and mathematical faults. The chief text is Ibn al-Haytham's al-Shukūk ʿalā Baṭlamyūs, Doubts concerning Ptolemy, written about 1028, which tests the Almagest and the Planetary Hypotheses against the principles of natural philosophy. Abū ʿAlī al-Ḥasan Ibn al-Haytham argued that the equant, the point that fixes the rate of motion, makes the epicycle's centre move non-uniformly about the centre of the deferent, which contradicts the principle that a physical body moves uniformly in a circle. Jūzjānī made an independent critique of the equant, which is among the earliest known. Ibn al-Haytham's reply to his own doubts, the Ḥall shukūk, sought to resolve them within a geometry that keeps the equant. The key result, in the critics' terms, is that a model fit to the observations may still be physically impossible. In modern form the complaint is that a uniform motion about a point other than the centre is not a uniform rotation of the body about that centre. The programme set the agenda for the Marāgha astronomers, who replaced the equant with other geometric devices. Its community was the court and observatory astronomy of Baghdad, Rayy and Isfahan.\n\n## Sources\n\n- Ibn al-Haytham, al-Shukūk ʿalā Baṭlamyūs, catalogue entry in the Ptolemaeus Arabus database, Berlin-Brandenburg Academy: [https://ptolemaeus.badw.de/work/268](https://ptolemaeus.badw.de/work/268)\n- Ibn al-Haytham, Ḥall shukūk fī Kitāb al-Majisṭī, catalogue entry in the Ptolemaeus Arabus database, Berlin-Brandenburg Academy: [https://ptolemaeus.badw.de/work/301](https://ptolemaeus.badw.de/work/301)\n"
     },
     {
+      "id": "maya-astronomical-tables",
+      "title": "Maya astronomical tables in the codices",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "mesoamerica"
+      ],
+      "start": 1000,
+      "start_uncertainty": 200,
+      "end": 1521,
+      "end_uncertainty": 10,
+      "kind": "tradition",
+      "worldview": false,
+      "edges": [],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/maya-astronomical-tables.md",
+      "survey": "The Maya codices, the screen-fold books of the Postclassic period, contain almanacs and tables that compute the cycles of Venus, the eclipses and the Moon. The Dresden Codex holds a Venus table of five synodic periods of 584 days, which Victoria and Harvey Bricker, in their 2011 study of the codices, treat in detail, together with the eclipse table and the lunar tables that the codex gives. The key result, in the scribes' own terms, is a count of days in a Venus cycle that returns the planet to the same place in the calendar, so that the scribe could predict its appearances. In modern form the 584-day synodic period of Venus is a ratio of the solar and Venus years, and the table is a calendar of its heliacal risings. The tables are dated by the codices' own style to the Postclassic, and the arguments about their date are arguments about the calendar's correlation with the Christian calendar. The scribes were trained priests of the Yucatec and central Mexican centres, and the tradition declined after the Spanish conquest.\n\n## Sources\n\n- Victoria and Harvey Bricker, \"The Venus Table in the Dresden Codex\", in Astronomy in the Maya Codices (American Philosophical Society, 2011), DOI-registered chapter: [https://doi.org/10.70249/9798893980257-041](https://doi.org/10.70249/9798893980257-041)\n- Victoria and Harvey Bricker, Astronomy in the Maya Codices, Memoirs of the American Philosophical Society (2011), publisher's page: [https://amphilsoc.org/publications/astronomy-maya-codices](https://amphilsoc.org/publications/astronomy-maya-codices)\n"
+    },
+    {
       "id": "avicennan-mayl",
       "title": "Ibn Sīnā's mayl, the inclination of a moving body",
       "lanes": [
@@ -1046,6 +1068,55 @@
       "survey": "From about 1380 a school of astronomers in Kerala, in the south-west of India, worked within the Āryabhaṭa tradition. Its founder is taken to be Mādhava of Saṅgamagrāma, who is credited with infinite series for the sine, cosine and arctangent, and with a series for π. Nīlakaṇṭha Somayāji's Tantrasaṅgraha of about 1500 is a textbook of planetary computation with its own planetary model, and Jyeṣṭhadeva's Yuktibhāṣā, about 1530, gives the proofs in Malayalam and Sanskrit. The key result is the series expansions, which were established in the Kerala texts and are stated there with the arguments that justify them. In modern form the sine and cosine series are the Taylor series of trigonometric functions, and the arctangent series is the one now written as the alternating sum in odd powers. The reach of the school into Europe is not established. Plofker's survey of Indian mathematics (2009) and the critical edition of the Yuktibhāṣā (2008) are the standard secondary and primary accounts. Its community was made up of temple-based astronomers and teachers in Kerala.\n\n## Sources\n\n- Ganita-Yukti-Bhasa (Rationales in Mathematical Astronomy) of Jyesthadeva, volume I, Springer, 2008: [https://doi.org/10.1007/978-93-86279-36-1](https://doi.org/10.1007/978-93-86279-36-1)\n- Nilakantha Somasutvan, Tantrasamgraha, edited by K. Sambasiva Sastri (Trivandrum Sanskrit Series, 1958), in the Digital Library of India: [https://archive.org/details/in.ernet.dli.2015.485530](https://archive.org/details/in.ernet.dli.2015.485530)\n"
     },
     {
+      "id": "korean-calendrical-astronomy",
+      "title": "Korean calendrical astronomy and the Chiljeongsan",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "korea"
+      ],
+      "start": 1444,
+      "start_uncertainty": 2,
+      "end": 1780,
+      "end_uncertainty": 20,
+      "kind": "tradition",
+      "worldview": false,
+      "edges": [],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/korean-calendrical-astronomy.md",
+      "survey": "In the reign of King Sejong, about 1418 to 1450, the astronomers of the Joseon court compiled the Chiljeongsan, a body of calendar tables and computation for the Sun, Moon and five planets, which were published in 1444 as two volumes, the Naepyeon for the Chinese-style methods and the Oepyeon for methods drawn from Islamic sources. The Oepyeon's solar and lunar computation was used to predict eclipses, and a study of its eclipse predictions, published in 2024, tests their accuracy against modern computation. The key result, in the Joseon astronomers' terms, is a calendar for the peninsula computed to the local meridian, independent of the Chinese calendar. In modern form the Chiljeongsan's tables are computations of the mean motions and their corrections, and the eclipse predictions can be checked against the modern ephemeris. The argued connection with Islamic calendrical astronomy, in the Oepyeon's methods, is a question of transmission that the sources do not settle. The Joseon observatories, of which the Cheomseongdae is the older example, were run by the Bureau of Astronomy in Seoul, and the community was its officials and instrument makers.\n\n## Sources\n\n- \"Accuracy of Solar Eclipse Predictions in the Chiljeongsan Oepyeon\", Korean Journal of History of Science 46 (2024), DOI 10.36092/kjhs.2024.46.3.479: [https://doi.org/10.36092/kjhs.2024.46.3.479](https://doi.org/10.36092/kjhs.2024.46.3.479)\n- \"Korean Astronomical Calendar, Chiljeongsan\", Handbook of Archaeoastronomy and Ethnoastronomy (Springer, 2014): [https://doi.org/10.1007/978-1-4614-6141-8_232](https://doi.org/10.1007/978-1-4614-6141-8_232)\n"
+    },
+    {
+      "id": "nilakantha-planetary-model",
+      "title": "Nīlakaṇṭha's planetary model",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "india"
+      ],
+      "start": 1500,
+      "start_uncertainty": 2,
+      "end": 1650,
+      "end_uncertainty": 25,
+      "kind": "theory",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "kerala-school-astronomy"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/nilakantha-planetary-model.md",
+      "survey": "Nīlakaṇṭha Somasutvan, of the Kerala school, completed the Tantrasaṅgraha about 1500 CE, a treatise of planetary computation that gives a planetary model in which Mercury and Venus revolve about the Sun, and the Sun revolves about the Earth, while Mars, Jupiter and Saturn revolve about the Sun. The Tantrasaṅgraha's commentaries and the Yuktibhāṣā of Jyeṣṭhadeva, about 1530, state the mathematics and give the reasons for the sine and arctangent series that the model's corrections use. The key result, in Nīlakaṇṭha's terms, is that the apparent motions of the inner planets are better described with the Sun as the centre of their revolution, a partly heliocentric arrangement that keeps the Earth at rest in the sphere of the stars. In modern form the inner planets' orbits about the Sun are the Copernican arrangement, and the Earth's motion, which Nīlakaṇṭha did not adopt, is the relative motion that the arrangement reproduces. The model's equations are corrections to mean motions by sine and arctangent expansions. Its community was the temple-based astronomers of Kerala, and its reach beyond the Malabar coast is not established by the sources.\n\n## Sources\n\n- Nilakantha Somasutvan, Tantrasamgraha, edited by K. Sambasiva Sastri (Trivandrum Sanskrit Series, 1958), in the Digital Library of India: [https://archive.org/details/in.ernet.dli.2015.485530](https://archive.org/details/in.ernet.dli.2015.485530)\n- Ganita-Yukti-Bhasa (Rationales in Mathematical Astronomy) of Jyesthadeva, volume I, Springer, 2008, whose commentary treats the Tantrasaṅgraha's corrections: [https://doi.org/10.1007/978-93-86279-36-1](https://doi.org/10.1007/978-93-86279-36-1)\n"
+    },
+    {
       "id": "copernican-heliocentrism",
       "title": "Copernican heliocentrism",
       "lanes": [
@@ -1229,6 +1300,33 @@
       "survey": "Christiaan Huygens, working in The Hague, took the pendulum as the means of measuring motion. His Horologium oscillatorium of 1673 treats the centre of oscillation, the centrifugal force of a body in circular motion, and the conservation of the sum of the masses times the squares of the speeds in the pendulum's fall and rise. The theorem that the centre of oscillation is reversible is proved in the text. His manuscript De motu corporum ex percussione, written in the 1650s and published in 1703, gives the rules of collision that he, Wallis and Wren found in 1668; these corrected the Cartesian collision rules, and the Royal Society printed them that year. The priority of the rules of collision is established for the Royal Society's papers of 1668. Its key result, in its own terms, is that the sum of the masses times the squares of the speeds is conserved in a fall; in modern form it is the kinetic energy, which the collisions of elastic bodies also conserve. The community was the Parisian Academy, to which Huygens belonged from 1666, and the scholars of the Royal Society.\n\n## Sources\n\n- Huygens, C., Horologium oscillatorium of 1673, free English translation with the Latin and French texts, by Ian Bruce. [17centurymaths](https://17centurymaths.com/contents/huygenscontents.html)\n"
     },
     {
+      "id": "japanese-calendrical-astronomy",
+      "title": "Japanese calendrical astronomy and the Jōkyō calendar",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "japan"
+      ],
+      "start": 1685,
+      "start_uncertainty": 1,
+      "end": 1800,
+      "end_uncertainty": 10,
+      "kind": "tradition",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "chinese-calendrical-astronomy"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/japanese-calendrical-astronomy.md",
+      "survey": "For most of its history Japan took its calendar from China, and the court astronomers at Kyoto and the Tokugawa bureau at Edo computed it from Chinese tables. In 1685 the Jōkyō calendar, computed by Shibukawa Harumi, was adopted in Japan as the first calendar of Japanese composition. It was built on the Chinese calendrical tradition, from which it took its methods, but used observations made in Japan to correct the constants. The key result, in the calendar's own terms, is a set of mean motions and rules for the new moons and the eclipses that agreed better with the sky over Japan than the Chinese tables did. In modern form the calendar is a set of mean-period computations with local corrections, and its eclipse predictions can be checked against the ephemeris. Western methods entered through the Dutch learning, and the Kansei calendar of 1798 made use of them. Nakayama Shigeru's survey of 1969 traces the Chinese background and the Western impact, and it is the standard account in English. The community was the calendar office and the scholars of the Tokugawa period, including the wasan mathematicians.\n\n## Sources\n\n- Shigeru Nakayama, A History of Japanese Astronomy: Chinese Background and Western Impact (Harvard University Press, 1969), Internet Archive: [https://archive.org/details/historyofjapanes0000unse_l2x3](https://archive.org/details/historyofjapanes0000unse_l2x3)\n- \"Shibukawa Harumi\", entry in SpringerReference, the calendar's author and the Jōkyō reform: [https://doi.org/10.1007/springerreference_59272](https://doi.org/10.1007/springerreference_59272)\n"
+    },
+    {
       "id": "leibnizian-vis-viva",
       "title": "Leibniz's living force and the vis viva controversy",
       "lanes": [
@@ -1384,6 +1482,33 @@
       "status": "skeleton",
       "file": "2-motion/dalembert-principle.md",
       "survey": "Jean le Rond d'Alembert's Traité de dynamique of 1743 reduced the motion of a system to a state of equilibrium. The impressed forces on each body, with the reversed inertial forces, that is, the masses times the accelerations taken with the sign reversed, balance in every direction the system is free to move, so that the forces of constraint do no work on the motion. The principle lets the dynamics of linked bodies be solved with the statics of the lever. The Traité's second edition of 1758 treats the vis viva controversy at length, and its principle became the starting point of Lagrange's analytical mechanics. Craig Fraser's study of the 1743 text sets out the original formulation and its application. The priority of the principle over earlier work of Johann Bernoulli is argued. Its key result, in d'Alembert's terms, is that the motion of a system is an equilibrium with the inertial forces added; in modern form it is the equation Σ(F − ṗ)·δr = 0 for virtual displacements δr.\n\n## Sources\n\n- D'Alembert, J. le R., Traité de dynamique, Paris, David l'aîné, 1743, first edition, Wellcome Collection PDF. [Wellcome](https://iiif.wellcomecollection.org/pdf/b30530593)\n- Fraser, C., \"D'Alembert's Principle: The Original Formulation and Application in Jean d'Alembert's Traité de Dynamique\". [PDF](https://cfraser.artsci.utoronto.ca/Dalembert.pdf)\n- Stanford Encyclopedia of Philosophy, Jean le Rond d'Alembert. [SEP](https://plato.stanford.edu/entries/d-alembert/)\n"
+    },
+    {
+      "id": "nebular-hypothesis",
+      "title": "The nebular hypothesis",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "europe"
+      ],
+      "start": 1755,
+      "start_uncertainty": 0,
+      "end": 1969,
+      "end_uncertainty": 5,
+      "kind": "theory",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "newtonian-gravitation"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/nebular-hypothesis.md",
+      "survey": "In 1755 Immanuel Kant, in his Allgemeine Naturgeschichte und Theorie des Himmels, proposed that the Sun and the planets had formed from a rotating cloud of matter that collapsed under its own gravitation and flattened into a disc, the planets condensing from the disc. Pierre-Simon Laplace gave a version in the Exposition du système du monde of 1796, in which the Sun's atmosphere, cooling and contracting, shed rings that condensed into the planets. Both writers took the physics from Newton, and both used the conservation of angular momentum to explain why the planets orbit in one plane and in one direction. The key result, in the authors' terms, is that the order and the regularity of the solar system are a product of its formation. In modern form the disc of a collapsing cloud, with its angular momentum, is the starting point of models of star and planet formation. The hypothesis was challenged in the nineteenth century by the angular-momentum problem, and in the twentieth century accretion models of planetesimals displaced the rings of Laplace. Its community was the natural philosophers and astronomers of Königsberg, Paris and London.\n\n## Sources\n\n- Immanuel Kant, Allgemeine Naturgeschichte und Theorie des Himmels (Königsberg and Leipzig, 1755), the 1755 edition in the Bavarian State Library digital collection, Internet Archive: [https://archive.org/details/11427758bsb](https://archive.org/details/11427758bsb)\n- Pierre-Simon Laplace, Exposition de système du monde (Paris, 1799 printing), Internet Archive: [https://archive.org/details/b28760165](https://archive.org/details/b28760165)\n"
     },
     {
       "id": "celestial-mechanics-laplace",
@@ -1592,6 +1717,142 @@
       "survey": "Emmy Noether's paper \"Invariante Variationsprobleme\", published in the Göttingen Nachrichten of 1918, proved that each continuous group of transformations under which the action of a system is invariant gives a conservation law, and that the gauge invariances of a theory give identities among its equations, the second theorem. Energy follows from invariance under time translation, momentum from translation in space, and angular momentum from rotation. Her proof used the calculus of variations and the Lagrangian formalism, and it answered a question that Felix Klein had raised in the context of general relativity. The English translation by M. A. Tavel appeared in 1971. The priority of the theorem for the conservation laws of general relativity is argued in the literature. Its key result, in Noether's terms, is that every invariance of the action yields a conserved quantity; in modern form it is the theorem that a continuous symmetry of the Lagrangian gives a conserved current, the basis of gauge theory in the twentieth century. The community was the Göttingen mathematicians of the 1910s and the physicists who took up variational methods after 1918.\n\n## Sources\n\n- Noether, E., \"Invariante Variationsprobleme\", Nachrichten von der Gesellschaft der Wissenschaften zu Göttingen, 1918, translated by M. A. Tavel in Transport Theory and Statistical Physics, 1971. [Taylor and Francis](https://www.tandfonline.com/doi/abs/10.1080/00411457108231446)\n"
     },
     {
+      "id": "friedmann-lemaitre-cosmology",
+      "title": "Friedmann–Lemaître cosmology",
+      "lanes": [
+        1,
+        8
+      ],
+      "regions": [
+        "russia",
+        "latin-europe"
+      ],
+      "start": 1922,
+      "start_uncertainty": 1,
+      "end": 2026,
+      "end_uncertainty": 0,
+      "kind": "paradigm",
+      "worldview": false,
+      "edges": [],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/friedmann-lemaitre-cosmology.md",
+      "survey": "In 1922 Alexander Friedmann, working in Petrograd, published in the Zeitschrift für Physik a solution of Einstein's field equations for a homogeneous, isotropic universe whose scale changes with time. Einstein first objected that the solution was wrong, and in a note of 1923 he withdrew the objection and called Friedmann's results correct. Georges Lemaître, a Belgian priest and physicist, derived in 1927 an expanding universe in which distant galaxies recede at a speed proportional to distance, and in 1931 an English version of his result appeared in the Monthly Notices of the Royal Astronomical Society. The key result, in the authors' terms, is that the curvature and the expansion of space are set by the matter in it, and that the universe can have a beginning. In modern form the Friedmann equation, H² = (8πG/3)ρ − kc²/a² + Λc²/3, links the expansion rate H to the density ρ, the curvature k and the cosmological constant Λ. The community was the relativists of Petrograd, Leiden, Cambridge and Louvain, and the paradigm became the framework of observational cosmology after 1930.\n\n## Sources\n\n- Alexander Friedmann, \"Über die Krümmung des Raumes\", Zeitschrift für Physik 10 (1922), 377 to 386: [https://doi.org/10.1007/BF01332580](https://doi.org/10.1007/BF01332580)\n- Georges Lemaître's expanding-universe relation, its history and its 1931 English translation, discussed by Michael Way (arXiv, 2011): [https://arxiv.org/abs/1104.3031](https://arxiv.org/abs/1104.3031)\n"
+    },
+    {
+      "id": "hubble-expansion",
+      "title": "Hubble's law and the expansion of the universe",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "americas"
+      ],
+      "start": 1929,
+      "start_uncertainty": 1,
+      "end": 2026,
+      "end_uncertainty": 0,
+      "kind": "research-programme",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "friedmann-lemaitre-cosmology"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/hubble-expansion.md",
+      "survey": "In 1929 Edwin Hubble, at the Mount Wilson Observatory, reported a linear relation between the radial velocities of extragalactic nebulae and their distances. The velocities came chiefly from Vesto Slipher's spectra, 46 nebulae in all, and distances were estimated for 24, from Cepheid variables, novae and blue stars, with the zero point set by the Cepheid period-luminosity relation. The key result, in Hubble's terms, is that velocity is proportional to distance, with a constant near 500 kilometres per second per megaparsec, a value now known to be far too large because of the distance scale. In modern form the relation is v = H₀ d, and the value of H₀ is measured in kilometres per second per megaparsec; Planck's analysis of 2018 gives 67.4 with an uncertainty of about 0.5 under the standard cosmological model. The relation had been derived from general relativity by Lemaître in 1927, and the naming of the law after both remains a matter of argument. Hubble's distances have a large systematic error, and a discrepancy between local and early-universe values of H₀ is the research programme's present subject. The community was the observatories of Mount Wilson and Palomar and their successors across the world.\n\n## Sources\n\n- Edwin Hubble, \"A relation between distance and radial velocity among extra-galactic nebulae\", Proceedings of the National Academy of Sciences 15 (1929), 168 to 173: [https://doi.org/10.1073/pnas.15.3.168](https://doi.org/10.1073/pnas.15.3.168)\n- Edwin Hubble, the 1929 paper in a PDF copy held by the University of Sheffield physics department: [https://www.hep.shef.ac.uk/roszkowski/phy306/papers/hubble1929.pdf](https://www.hep.shef.ac.uk/roszkowski/phy306/papers/hubble1929.pdf)\n"
+    },
+    {
+      "id": "dark-matter-programme",
+      "title": "The dark matter programme",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "americas"
+      ],
+      "start": 1933,
+      "start_uncertainty": 0,
+      "end": 2026,
+      "end_uncertainty": 0,
+      "kind": "research-programme",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "newtonian-gravitation"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/dark-matter-programme.md",
+      "survey": "In 1933 Fritz Zwicky, studying the Coma cluster of galaxies, found that the galaxies moved too fast for the cluster to be held together by the mass of its visible galaxies, and inferred a large amount of unseen matter. Jan Kapteyn's star-streaming work of 1922 and Jacobus Oort's estimate of the local mass density of 1932 had already raised the question of mass not seen in the stars. Vera Rubin and W. Kent Ford, in 1970, measured the radial velocities of 67 emission regions in the Andromeda Nebula, out to about 24 kiloparsecs from its centre, and found that the rotation curve stays nearly flat where the visible mass falls off, so that the mass grows about linearly with radius. The key result, in the authors' terms, is a mass distribution that the light does not show. In modern form the programme asks for a non-luminous component, and in 2006 Clowe and colleagues used weak gravitational lensing of the Bullet Cluster to locate the mass apart from the hot gas that carries most of the baryons, which they took as a direct empirical sign of dark matter. The programme's community is the galaxy and cluster astronomers and the particle physicists who build detectors, and its rival, the modified-gravity programme, is not treated here.\n\n## Sources\n\n- Vera C. Rubin and W. Kent Ford Jr., \"Rotation of the Andromeda Nebula from a Spectroscopic Survey of Emission Regions\", The Astrophysical Journal 159 (1970), 379: [https://doi.org/10.1086/150317](https://doi.org/10.1086/150317)\n- Fritz Zwicky, \"Die Rotverschiebung von extragalaktischen Nebeln\", Helvetica Physica Acta 6 (1933), 110, the scan of the Astrophysics Data System: [https://ui.adsabs.harvard.edu/scan/manifest/1933AcHPh...6..110Z](https://ui.adsabs.harvard.edu/scan/manifest/1933AcHPh...6..110Z)\n- Douglas Clowe et al., \"A Direct Empirical Proof of the Existence of Dark Matter\", The Astrophysical Journal 648 (2006), L109: [https://doi.org/10.1086/508162](https://doi.org/10.1086/508162)\n"
+    },
+    {
+      "id": "hot-big-bang",
+      "title": "The hot big bang",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "international"
+      ],
+      "start": 1948,
+      "start_uncertainty": 0,
+      "end": 2026,
+      "end_uncertainty": 0,
+      "kind": "paradigm",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "friedmann-lemaitre-cosmology"
+        },
+        {
+          "type": "builds-on",
+          "to": "hubble-expansion"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/hot-big-bang.md",
+      "survey": "In 1948 Ralph Alpher and George Gamow, with Hans Bethe named as a co-author as a joke, published in Physical Review a theory in which the early universe was hot and dense, and in which nuclei were built up by neutron capture. The paper is credited with starting cosmology as a physical science, though its account of the origin of all the elements did not hold: heavier elements are formed in stars. In 1965 Arno Penzias and Robert Wilson, at Bell Laboratories, reported an excess antenna temperature of about 3.5 kelvin at 4080 megahertz that they could not explain, and a companion letter by Dicke, Peebles, Roll and Wilkinson identified it as the thermal relic of the early hot phase. The key result, in the paper's own terms, is a radiation field that cools as the universe expands. In modern form the cosmic microwave background is a blackbody at about 2.7 kelvin, and its spectrum and anisotropies are the main evidence for the hot phase. The community was the physicists of Washington, Princeton and Bell Laboratories, and the paradigm took the place of the steady-state rival only after the microwave measurements of the 1960s.\n\n## Sources\n\n- R. A. Alpher, H. Bethe and G. Gamow, \"The Origin of Chemical Elements\", Physical Review 73 (1948), 803: [https://doi.org/10.1103/PhysRev.73.803](https://doi.org/10.1103/PhysRev.73.803)\n- A. A. Penzias and R. W. Wilson, \"A Measurement of Excess Antenna Temperature at 4080 Mc/s\", The Astrophysical Journal 142 (1965): [https://doi.org/10.1086/148307](https://doi.org/10.1086/148307)\n"
+    },
+    {
+      "id": "steady-state-cosmology",
+      "title": "Steady-state cosmology",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "europe"
+      ],
+      "start": 1948,
+      "start_uncertainty": 0,
+      "end": 1970,
+      "end_uncertainty": 5,
+      "kind": "theory",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "hubble-expansion"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/steady-state-cosmology.md",
+      "survey": "In 1948 Hermann Bondi and Thomas Gold, and Fred Hoyle independently, proposed a cosmology in which the universe is expanding but has the same appearance at all times. Bondi and Gold called this the perfect cosmological principle, which extends the uniformity of space to uniformity in time. Matter is created continuously in space at a rate too low to observe directly, so that the density of galaxies stays constant as the universe expands. Both papers appeared in the Monthly Notices of the Royal Astronomical Society in the same volume, and both accepted Hubble's recession law and the cosmological principle. The key result, in the authors' terms, is that terrestrial physics can be applied to the universe without a beginning. In modern form the model is a solution of the field equations with a continuous source term, and its prediction of a uniform source density at high redshift and of a background radiation field of the wrong form was tested by the 1960s. The model was displaced by the discovery of the microwave background in 1965 and by the source counts of radio galaxies. Its community was the astronomers and physicists of Cambridge and London who held the view, and it survives in the quasi-steady-state programme of Hoyle, Burbidge and Narlikar.\n\n## Sources\n\n- H. Bondi and T. Gold, \"The Steady-State Theory of the Expanding Universe\", Monthly Notices of the Royal Astronomical Society 108 (1948), 252 to 270: [https://doi.org/10.1093/mnras/108.3.252](https://doi.org/10.1093/mnras/108.3.252)\n- F. Hoyle, \"A New Model for the Expanding Universe\", Monthly Notices of the Royal Astronomical Society 108 (1948), 372 to 382: [https://doi.org/10.1093/mnras/108.5.372](https://doi.org/10.1093/mnras/108.5.372)\n"
+    },
+    {
       "id": "kam-theory",
       "title": "The KAM theorem on invariant tori",
       "lanes": [
@@ -1649,6 +1910,68 @@
       "status": "skeleton",
       "file": "2-motion/chaos-nonlinear-dynamics.md",
       "survey": "Edward Lorenz's 1963 paper in the Journal of the Atmospheric Sciences, on a model of atmospheric convection with three variables, showed that a deterministic flow can be aperiodic and sensitive to its initial conditions, so that its long-term prediction fails. Mitchell Feigenbaum's 1978 paper in the Journal of Statistical Physics found that the period-doubling route to chaos in one-dimensional maps has universal constants, independent of the map's details. The programme joined Poincaré's qualitative dynamics with computation: the strange attractor, the Lyapunov exponent and the universal constants are its tools. Its priority claims for Lorenz and Feigenbaum are established from their papers. The mathematical status of chaos for the flows of physical systems is argued and not established in each case. Its key result, in Lorenz's terms, is that the flow forgets its initial state at a rate given by the largest exponent; in modern form it is the largest Lyapunov exponent, and the universal ratio of period doublings, which is about 4.669. The community was the meteorologists and the physicists of nonlinear dynamics across the United States and Europe.\n\n## Sources\n\n- Lorenz, E. N., \"Deterministic Nonperiodic Flow\", Journal of the Atmospheric Sciences 20 (1963). [AMS](https://journals.ametsoc.org/view/journals/atsc/20/2/1520-0469_1963_020_0130_dnf_2_0_co_2.xml)\n- Feigenbaum, M. J., \"Quantitative universality for a class of nonlinear transformations\", Journal of Statistical Physics 19 (1978). [Springer](https://link.springer.com/article/10.1007/BF01020332)\n- Stanford Encyclopedia of Philosophy, Chaos. [SEP](https://plato.stanford.edu/entries/chaos/)\n"
+    },
+    {
+      "id": "inflation",
+      "title": "Cosmic inflation",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "international"
+      ],
+      "start": 1980,
+      "start_uncertainty": 1,
+      "end": 2026,
+      "end_uncertainty": 0,
+      "kind": "theory",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "hot-big-bang"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/inflation.md",
+      "survey": "In 1981 Alan Guth proposed that the early universe underwent a phase of exponential expansion, driven by the energy of a false vacuum, which would solve two problems of the hot big bang. The horizon problem asks why regions now on opposite sides of the sky have the same temperature, when they could not have been in causal contact. The flatness problem asks why the density of the universe is so close to the critical value. Guth's mechanism was a supercooled phase transition, which the authors of the time found in the grand unified theories of particle physics, and the abstract puts the supercooling at 28 or more orders of magnitude below the critical temperature. Guth's own mechanism did not end well, and it was replaced within a year by models in which the expansion ends smoothly. The key result, in Guth's terms, is an early phase of exponential growth that stretches a small causal region to the size of the observable universe. In modern form inflation predicts a nearly scale-invariant spectrum of density fluctuations, and the Planck analysis of 2018 finds a scalar spectral index of 0.965 with an uncertainty of 0.004. Inflation is now part of the standard model of the early universe, though its physical driver is not identified. Its community was the particle physicists and cosmologists of the 1980s and their successors.\n\n## Sources\n\n- Alan H. Guth, \"Inflationary universe: A possible solution to the horizon and flatness problems\", Physical Review D 23 (1981), 347: [https://doi.org/10.1103/PhysRevD.23.347](https://doi.org/10.1103/PhysRevD.23.347)\n- Planck Collaboration, \"Planck 2018 results. VI. Cosmological parameters\", Astronomy and Astrophysics 641 (2020), A6, with the spectral index that tests inflation: [https://doi.org/10.1051/0004-6361/201833910](https://doi.org/10.1051/0004-6361/201833910)\n"
+    },
+    {
+      "id": "lambda-cdm",
+      "title": "The ΛCDM standard cosmological model",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "international"
+      ],
+      "start": 1998,
+      "start_uncertainty": 1,
+      "end": 2026,
+      "end_uncertainty": 0,
+      "kind": "paradigm",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "hot-big-bang"
+        },
+        {
+          "type": "builds-on",
+          "to": "inflation"
+        },
+        {
+          "type": "builds-on",
+          "to": "friedmann-lemaitre-cosmology"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/lambda-cdm.md",
+      "survey": "In 1998 two teams of supernova observers, the High-Z Supernova Search Team and the Supernova Cosmology Project, reported that distant type Ia supernovae are fainter than a universe that decelerates would make them, and so that the expansion is accelerating. Riess and colleagues favoured a positive cosmological constant, and Perlmutter and colleagues in 1999 analysed 42 supernovae and rejected a flat universe with no constant at high confidence. The model combines the Friedmann–Lemaître framework with a cosmological constant Λ, a cold dark matter component, and the ordinary baryons. The key result, in the teams' own terms, is that the matter density is about 0.3 of the critical density and the rest is a positive vacuum energy. In modern form the Planck analysis of 2018, under the base ΛCDM model, gives a Hubble constant of 67.4 kilometres per second per megaparsec with an uncertainty of 0.5, a matter fraction of 0.315 with an uncertainty of 0.007, and a dark matter density of Ω_c h² = 0.120. The model is the standard framework of observational cosmology, and the tension between its value of the Hubble constant and the local distance ladder is the present argument within it. The community is the international collaborations of supernova, cosmic-microwave and large-scale-structure observers.\n\n## Sources\n\n- A. G. Riess et al., \"Observational Evidence from Supernovae for an Accelerating Universe and a Cosmological Constant\", The Astronomical Journal 116 (1998), 1009 to 1038: [https://doi.org/10.1086/300499](https://doi.org/10.1086/300499)\n- S. Perlmutter et al., \"Measurements of Ω and Λ from 42 High-Redshift Supernovae\", The Astrophysical Journal 517 (1999), 565 to 586: [https://doi.org/10.1086/307221](https://doi.org/10.1086/307221)\n- Planck Collaboration, \"Planck 2018 results. VI. Cosmological parameters\", Astronomy and Astrophysics 641 (2020), A6: [https://doi.org/10.1051/0004-6361/201833910](https://doi.org/10.1051/0004-6361/201833910)\n"
     }
   ]
 }
