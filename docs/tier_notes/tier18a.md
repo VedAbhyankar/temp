@@ -141,4 +141,28 @@ at the minimum:
 - χ²/dof = 0.43 with the diagonal errors. It is not a goodness-of-fit claim: the release's covariance changes the
   error budget, and the fit does not use it.
 
-The calculator preset SUPERNOVAE_ACCELERATE is not built in this sprint; the lesson's link to it waits for it.
+## The calculator presets
+
+Three presets set the calculator's figures beside a run. Each world is a Hubble flow: free galaxies, each moving at H₀
+times its distance under no force, which the scene integrates exactly. The scene holds no term that changes with
+distance, so the acceleration itself is in the calculator's models and not in the picture.
+
+[The supernovae's Hubble diagram: the residuals against three models](preset:SUPERNOVAE_ACCELERATE) makes the trigger's
+test quantitative. The reader sees the 1 590 Pantheon+SH0ES residuals binned in redshift, after the common offset is
+removed. Einstein–de Sitter's residuals climb smoothly from −0.14 to +0.51 mag, a curve that flat ΛCDM removes: every
+flat ΛCDM bin lies within 1.6 σ. Milne's empty universe is within 0.04 mag up to z = 1.5 and lies 0.26 mag off above it,
+on seven supernovae. The fitted Ω_m is 0.349, with the interval 0.330 to 0.368, and the matter-only universe lies
+Δχ² = 652 from the minimum. This matters because the decelerating universe is excluded by the data themselves: no value
+of its one free parameter brings it near the table.
+
+[The age of the universe for Planck's parameters, Einstein–de Sitter and SH0ES's H₀](preset:AGE_OF_THE_UNIVERSE) sets the
+age in the same figures. Planck's parameters give 13.795 Gyr, 0.41 σ from Planck's 13.787 ± 0.020. Einstein–de Sitter at
+Planck's H₀ gives 2/(3H₀) = 9.677 Gyr, 205 σ from that age. SH0ES's H₀ with Planck's Ω_m gives 12.722 Gyr, 53 σ away. This
+matters because a matter-only universe would be too young for the oldest stars: the globular clusters' age, taken as
+illustrative at 12 to 13 Gyr with no source cited in this preset, sets the floor.
+
+[The Hubble tension: Planck's H₀ and SH0ES's H₀ in σ](preset:HUBBLE_TENSION) takes the difference 73.04 − 67.36 = 5.68
+km s⁻¹ Mpc⁻¹ and divides it by the two uncertainties in quadrature, 1.17. The result is 4.85 σ, in tension, short of
+five. The two H₀ measure different things: Planck's is inferred from the acoustic scale of the microwave background under
+flat ΛCDM, SH0ES's from nearby distances, Cepheids calibrating supernovae, with no model needed. This matters because the
+difference is a test of the flat ΛCDM model at the level of its Hubble constant, and the result does not yet decide it.
