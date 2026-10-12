@@ -264,6 +264,155 @@
   },
   "nodes": [
     {
+      "id": "egyptian-star-clocks",
+      "title": "Egyptian decans and star clocks",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "egypt"
+      ],
+      "start": -1500,
+      "start_uncertainty": 300,
+      "end": -100,
+      "end_uncertainty": 200,
+      "kind": "tradition",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "parallel",
+          "to": "babylonian-observational-astronomy"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/egyptian-star-clocks.md",
+      "survey": "Egyptian astronomy divided the sky into decans, groups of stars whose heliacal risings, the first morning each star is seen before the sun, fall about ten days apart. The decan system appears in the second millennium BCE, and its use for telling the hours of the night is recorded on coffin lids of the Middle Kingdom and on the ceilings of royal tombs of the Ramesside period, the twelfth century BCE. The star clocks listed, for each ten-day decan, the stars that stood at the hours of the night. Otto Neugebauer and Richard Parker published the texts in three volumes between 1960 and 1969, and their second volume edits the Ramesside star clocks of the tombs of Ramesses VI, VII and IX. In the Egyptians' own terms, the key result is a count of the night in hours and of the year in decans. In modern form, a given star rises about four minutes earlier each night, so one decan step moves its rising by about forty minutes, and the decan lists are a sidereal clock with a period of one year. The system was tied to the Egyptian calendar of civil and lunar years. Its practitioners were priests of the temples and royal scribes at Thebes and Memphis.\n\n## Sources\n\n- Otto Neugebauer and Richard A. Parker, Egyptian Astronomical Texts II: The Ramesside Star Clocks (Brown University Press, 1964): [https://archive.org/details/giim_egyptian-astronomical-texts-ii-the-ramesside-star-clocks-by-o-neugebauer-an](https://archive.org/details/giim_egyptian-astronomical-texts-ii-the-ramesside-star-clocks-by-o-neugebauer-an)\n- Otto Neugebauer, A History of Ancient Mathematical Astronomy (Springer, 1975), the Egyptian part: [https://doi.org/10.1007/978-3-642-61910-6](https://doi.org/10.1007/978-3-642-61910-6)\n- Ancient Egyptian Astronomy Database, McMaster University, a scholarly companion to the Neugebauer and Parker texts: [https://aea.mcmaster.ca/index.php/en/](https://aea.mcmaster.ca/index.php/en/)\n"
+    },
+    {
+      "id": "vedanga-jyotisha",
+      "title": "Vedāṅga Jyotiṣa",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "india"
+      ],
+      "start": -1200,
+      "start_uncertainty": 400,
+      "end": -500,
+      "end_uncertainty": 200,
+      "kind": "tradition",
+      "worldview": false,
+      "edges": [],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/vedanga-jyotisha.md",
+      "survey": "The Vedāṅga Jyotiṣa, attributed to Lagadha, is a short text of a few dozen verses in two recensions, the Ṛg-veda and the Yajur-veda. It is one of the auxiliary sciences of the Vedic ritual and gives the rules for fixing the days of the sacrifices by the solstices and by the positions of the Moon among the lunar mansions, the nakṣatras. Its key result, in its own terms, is a five-year cycle, a yuga, of 62 lunar months, in which intercalary months keep the lunar and solar years together. In modern form the cycle is a lunisolar calendar, and the solstice it describes can be dated by computation. The date of the text is argued. T. S. Kuppanna Sastry, in the Indian National Science Academy edition of 1985, placed the material in the period it describes, between about 1400 and 1200 BCE. David Pingree placed the solstice it describes near 1180 BCE and held that this does not fix the date of composition, and he related the Ṛg-veda recension to Mesopotamian influence in the fifth or fourth century BCE. Later scholars put the extant text in the last centuries BCE, possibly on a tradition of about 700 to 600 BCE. The community that held it was a learned Vedic one, at a royal or priestly centre, and its method was the counting of days and months by fixed rules.\n\n## Sources\n\n- \"Mathematics: A Missing Factor in Assessing the Antiquity of Vedanga Jyotisa\", arXiv preprint (2025): [https://arxiv.org/pdf/2506.02216](https://arxiv.org/pdf/2506.02216)\n- \"Babylonian and Indian Astronomy: Early Connections\", arXiv preprint (2003): [https://arxiv.org/pdf/physics/0301078](https://arxiv.org/pdf/physics/0301078)\n- David Pingree, Jyotiḥśāstra: Astral and Mathematical Literature (Harrassowitz, 1981), the survey of the text and its date; the catalogue record is the only copy checked: [https://wellcomecollection.org/works/f4q3yqux](https://wellcomecollection.org/works/f4q3yqux)\n"
+    },
+    {
+      "id": "babylonian-observational-astronomy",
+      "title": "Babylonian observational astronomy",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "mesopotamia"
+      ],
+      "start": -1000,
+      "start_uncertainty": 100,
+      "end": -60,
+      "end_uncertainty": 5,
+      "kind": "tradition",
+      "worldview": false,
+      "edges": [],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/babylonian-observational-astronomy.md",
+      "survey": "From about 1000 BCE Mesopotamian scribes kept two kinds of record of the sky. The compendium MUL.APIN, written before the eighth century BCE and the most widely copied astronomical text in Mesopotamia, lists star paths, the phases of the planets, the lengths of day and night through the year, and the rules of the calendar. From 652 BCE the astronomical diaries record, night by night, the positions of the Moon and planets against the stars, beside the weather and the events of the city. Abraham Sachs classified these non-mathematical tablets in 1948, and that classification opened the study of observational astronomy. The Venus tablet of Ammiṣaduqa, known from later copies, records the appearances of Venus over a cycle of years. In its own terms the key result is a dated and continuing record of what the sky did, kept without a theory of why. In modern form the diaries are time series of observed positions, from which regularities such as the synodic periods of the planets can be read. The records were kept in southern Mesopotamia, at Babylon and Uruk, by temple scribes and astronomers. They supplied the data on which the mathematical schemes of Systems A and B drew.\n\n## Sources\n\n- Hermann Hunger and John M. Steele, The Babylonian Astronomical Compendium MUL.APIN (Routledge, 2018): [https://www.routledge.com/The-Babylonian-Astronomical-Compendium-MULAPIN/Hunger-Steele/p/book/9781315168722](https://www.routledge.com/The-Babylonian-Astronomical-Compendium-MULAPIN/Hunger-Steele/p/book/9781315168722)\n- Alexander Jones, review of Sachs and Hunger, Astronomical Diaries and Related Texts from Babylonia, volumes I and II (1992): [https://archive.nyu.edu/bitstream/2451/60930/2/Jones%201992%20rev%20Sachs%20Hunger.pdf](https://archive.nyu.edu/bitstream/2451/60930/2/Jones%201992%20rev%20Sachs%20Hunger.pdf)\n- Otto Neugebauer, A History of Ancient Mathematical Astronomy (Springer, 1975): [https://doi.org/10.1007/978-3-642-61910-6](https://doi.org/10.1007/978-3-642-61910-6)\n"
+    },
+    {
+      "id": "babylonian-systems-a-b",
+      "title": "Babylonian mathematical astronomy, Systems A and B",
+      "lanes": [
+        1,
+        13
+      ],
+      "regions": [
+        "mesopotamia"
+      ],
+      "start": -400,
+      "start_uncertainty": 100,
+      "end": -50,
+      "end_uncertainty": 50,
+      "kind": "method",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "babylonian-observational-astronomy"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/babylonian-systems-a-b.md",
+      "survey": "In the Seleucid period, from about the fourth to the first centuries BCE, Babylonian astronomers computed the positions of the Moon and planets with arithmetic schemes and no geometric model. System A and System B are the two names given to the main families of these schemes. Both treat each quantity as a function of time, built from piecewise linear steps and their sums, and both were fitted to the observed dates in the diaries and the older records. Otto Neugebauer's history of 1975 set out the schemes in full and argued that they were computed from arithmetic rules. In 2016 Mathieu Ossendrijver reported that a group of five tablets computed Jupiter's position over a sixty-day visibility from the area of a trapezoid, that is, from the area under a velocity-time graph. Its key result, in the tablets' own terms, is a time-to-position rule; in modern form it is the integral of a velocity over an interval, computed as the mean of the two end velocities times the time. The procedure is the same in form as the mean-speed rule that European scholars stated in the fourteenth century. The report does not show any transmission between the two. The schemes were written at Babylon and Uruk and were used by temple astronomers.\n\n## Sources\n\n- Otto Neugebauer, A History of Ancient Mathematical Astronomy (Springer, 1975): [https://doi.org/10.1007/978-3-642-61910-6](https://doi.org/10.1007/978-3-642-61910-6)\n- Mathieu Ossendrijver, \"Ancient Babylonian astronomers calculated Jupiter's position from the area under a time-velocity graph\", Science 351 (2016), 482 to 484: [https://doi.org/10.1126/science.aad8085](https://doi.org/10.1126/science.aad8085)\n- Hermann Hunger and John M. Steele, The Babylonian Astronomical Compendium MUL.APIN (Routledge, 2018): [https://www.routledge.com/The-Babylonian-Astronomical-Compendium-MULAPIN/Hunger-Steele/p/book/9781315168722](https://www.routledge.com/The-Babylonian-Astronomical-Compendium-MULAPIN/Hunger-Steele/p/book/9781315168722)\n"
+    },
+    {
+      "id": "homocentric-spheres",
+      "title": "Homocentric spheres of Eudoxus and Callippus",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "greece"
+      ],
+      "start": -375,
+      "start_uncertainty": 25,
+      "end": -150,
+      "end_uncertainty": 50,
+      "kind": "theory",
+      "worldview": false,
+      "edges": [],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/homocentric-spheres.md",
+      "survey": "Eudoxus of Cnidus, in the fourth century BCE, proposed that each planet, the Sun and the Moon moves on the surface of a sphere, and that a set of nested spheres turning about axes set at different angles, all centred on the Earth, could account for the planets' daily motion and their retrogressions. Callippus of Cyzicus added spheres about 330 BCE to fit the Sun and Moon more closely. Aristotle, in the Metaphysics, took up the system and counted the spheres, about fifty-five in all, and in On the Heavens he gave the cosmos as a set of concentric spheres of the aether. The key result, in the Greek terms of uniform circular motion, is a geocentric account of the planets' looping paths by rotations. In modern form the system is a composition of rotations about fixed axes, which a rotation matrix or a quaternion can express. The system failed to fit the planets' changing brightness, and it was displaced by Ptolemy's eccentrics and epicycles, which Hipparchus had prepared around 150 BCE. The community that held it was the Academy and its successors in Greece and Asia Minor, and it passed to later Greek commentators and to the Aristotelian cosmos.\n\n## Sources\n\n- Johan Ludvig Emil Dreyer, A History of the Planetary Systems from Thales to Kepler (Cambridge University Press, 1906), the survey of the homocentric system: [https://archive.org/details/historyofplaneta0000unse](https://archive.org/details/historyofplaneta0000unse)\n- Aristotle, On the Heavens, translated by J. L. Stocks, The Internet Classics Archive: [https://classics.mit.edu/Aristotle/heavens.html](https://classics.mit.edu/Aristotle/heavens.html)\n"
+    },
+    {
+      "id": "aristotelian-cosmos",
+      "title": "The Aristotelian cosmos",
+      "lanes": [
+        1,
+        2
+      ],
+      "regions": [
+        "greece"
+      ],
+      "start": -350,
+      "start_uncertainty": 20,
+      "end": 1650,
+      "end_uncertainty": 50,
+      "kind": "worldview",
+      "worldview": true,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "homocentric-spheres"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/aristotelian-cosmos.md",
+      "survey": "In the fourth century BCE Aristotle gave the cosmos a physics that stood for almost two thousand years. The Earth lies still at the centre of a finite world. The heavens are made of a fifth body, the aether, which moves in perfect circles, and the sublunary world is made of earth, water, air and fire, each moving in a straight line to its natural place. On the Heavens argues for the finite, spherical cosmos, for the Earth's immobility, and for the circular motion of the heavens, and it takes its planetary spheres from the homocentric scheme of Eudoxus and Callippus. The key result is a division of motion into natural and violent, with the heavens moving forever in circles. In modern form the claim is that a body in the heavens meets no resistance and needs no push, a claim that Newton's mechanics reversed for all bodies at once. The worldview framed the work of Ptolemy, of the Arabic commentators and of the medieval universities. It was undermined between about 1600 and 1700 by the telescope, by the new stars and comets, and by the mechanics of Galileo and Newton. Its home was the Peripatetic school and its heirs in Greece, the Islamic world and Latin Europe.\n\n## Sources\n\n- Aristotle, On the Heavens, translated by J. L. Stocks, The Internet Classics Archive: [https://classics.mit.edu/Aristotle/heavens.html](https://classics.mit.edu/Aristotle/heavens.html)\n- Johan Ludvig Emil Dreyer, A History of the Planetary Systems from Thales to Kepler (Cambridge University Press, 1906): [https://archive.org/details/historyofplaneta0000unse](https://archive.org/details/historyofplaneta0000unse)\n"
+    },
+    {
       "id": "aristotle-physics-of-motion",
       "title": "Aristotle's physics of motion",
       "lanes": [
@@ -401,6 +550,146 @@
       "survey": "The Vaiśeṣika school, founded in the Vaiśeṣika Sūtra attributed to Kaṇāda, sorted reality into categories, among them substance, quality and motion (karma). Praśastapāda's Padārthadharmasaṃgraha, of about the sixth century, gives motion its five kinds: upward throw, downward fall, contraction, expansion and going. Within the account of projectiles the school used the notions of vega, an impulse that carries a body on, and saṃskāra, an impressed quality that keeps it moving and wears away against resistance. The dating of the sūtra is argued and wide. That vega and saṃskāra stand for a theory of the impressed force is argued; the school's own vocabulary is established. Its atomism is treated in the matter lane. Its key result, in its own terms, is that motion is one of the categories and is produced, held and destroyed by its causes; in modern form it is the rate of change of position with the impulse of the mover, which the school tied to its causes and not to a measure. The school's community kept its texts and commentaries until the early modern period, and Gaṅgeśa's work of about 1300 is the last major expression of its classical system.\n\n## Sources\n\n- Kaṇāda, The Vaiśeṣika Sūtras, scan of an English translation, archive.org. [archive.org](https://archive.org/details/thevaiasesikasut00kanauoft)\n- Praśastapāda, Padārthadharmasaṃgraha with the Nyāyakandalī, index of text and translation. [wisdomlib](https://www.wisdomlib.org/hinduism/book/padarthadharmasamgraha-and-nyayakandali/d/doc1215412.html)\n"
     },
     {
+      "id": "chinese-calendrical-astronomy",
+      "title": "Chinese calendrical astronomy",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "china"
+      ],
+      "start": -104,
+      "start_uncertainty": 0,
+      "end": 1645,
+      "end_uncertainty": 5,
+      "kind": "tradition",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "parallel",
+          "to": "xuanye-cosmology"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/chinese-calendrical-astronomy.md",
+      "survey": "From the Han dynasty the Chinese court's astronomers computed calendars, li, that fixed the new moons, the solstices and the intercalary months of the lunisolar year, and that were set out in tables of mean motions. The Taichu calendar of 104 BCE, the calendar of the Han court, has its rules recorded in the Han histories. Its key result, in the calendar's own terms, is a count of days from a fixed epoch, given in the sexagenary cycle of sixty days, from which the new moon and the solstice are read. In modern form it is a sequence of mean-period computations, in which the solar and lunar periods are fixed numbers of days. The Han sky, as recorded in the earliest star catalogue, is reconstructed by Sun Xiaochun and Jacob Kistemaker (1997). Records kept by the astronomical office include the guest star of 1054 CE, which is recorded in Song sources and is identified with the Crab Nebula. Guo Shoujing's Shoushi calendar of 1280 used spherical trigonometry and new observations. The Jesuits' Shixian calendar of 1645 replaced the Chinese methods at the court. The community was the Astronomical Bureau of the court, and its practitioners were court officials.\n\n## Sources\n\n- Sun Xiaochun and Jacob Kistemaker, The Chinese Sky during the Han: Constellations and Chinese Star Names (Brill, 1997): [https://catalog.nypl.org/search/i9789004107373](https://catalog.nypl.org/search/i9789004107373)\n- Joseph Needham, Science and Civilisation in China, volume 3, Mathematics and the Sciences of the Heavens and the Earth (Cambridge University Press, 1959): [https://archive.org/details/science-and-civilisation-in-china-vol.-3-mathematics-and-the-sciences-of-the-hea](https://archive.org/details/science-and-civilisation-in-china-vol.-3-mathematics-and-the-sciences-of-the-hea)\n"
+    },
+    {
+      "id": "xuanye-cosmology",
+      "title": "The xuan ye doctrine of the heavens",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "china"
+      ],
+      "start": 100,
+      "start_uncertainty": 150,
+      "end": 700,
+      "end_uncertainty": 150,
+      "kind": "theory",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "parallel",
+          "to": "chinese-calendrical-astronomy"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/xuanye-cosmology.md",
+      "survey": "The Jin shu, the dynastic history compiled in 648 CE, records three Han doctrines of the heavens: the gai tian, which took the sky to be a canopy over a flat Earth; the hun tian, which took the heavens to be a sphere enclosing the Earth; and the xuan ye, the doctrine of the mysterious night. As the Jin shu records it, the xuan ye took the heavens to be an unbounded void in which the stars float with no solid shell beneath them. Joseph Needham's volume on mathematics and the sciences of the heavens, of 1959, discusses the three doctrines of the heavens in the Chinese tradition. The key result, in the doctrine's own terms, is that the heavens are not a solid sphere. In modern form, a sky without a solid shell puts each star at its own distance, and this is the form in which the doctrine can be compared with the modern picture of an unbounded space. The attribution of the doctrine to particular Han scholars is uncertain, and the extent of its following is unknown. Aihe Wang's study of cosmology and political culture in early China (2000) reads the three doctrines within the Five Phases and the imperial order, and argues that the cosmology changed over time.\n\n## Sources\n\n- Joseph Needham, Science and Civilisation in China, volume 3, Mathematics and the Sciences of the Heavens and the Earth (Cambridge University Press, 1959): [https://archive.org/details/science-and-civilisation-in-china-vol.-3-mathematics-and-the-sciences-of-the-hea](https://archive.org/details/science-and-civilisation-in-china-vol.-3-mathematics-and-the-sciences-of-the-hea)\n- Aihe Wang, Cosmology and Political Culture in Early China (Cambridge University Press, 2000): [https://www.cambridge.org/core/books/cosmology-and-political-culture-in-early-china/EF524D79C1EE401FE0E2D6ACC00E422D](https://www.cambridge.org/core/books/cosmology-and-political-culture-in-early-china/EF524D79C1EE401FE0E2D6ACC00E422D)\n"
+    },
+    {
+      "id": "ptolemaic-astronomy",
+      "title": "Ptolemaic astronomy and the Almagest",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "greece"
+      ],
+      "start": 140,
+      "start_uncertainty": 20,
+      "end": 1650,
+      "end_uncertainty": 50,
+      "kind": "paradigm",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "babylonian-systems-a-b"
+        },
+        {
+          "type": "refutes",
+          "to": "homocentric-spheres"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/ptolemaic-astronomy.md",
+      "survey": "Claudius Ptolemy, writing in Alexandria about 150 CE, set out in the Almagest a geometric system that predicted the Sun, Moon, planets, eclipses and stars. Each planet moves on an epicycle whose centre rides on a deferent about the Earth, and an equant point, offset from the Earth, fixes the rate of the epicycle's motion, so that the motion looks uniform from that point. Ptolemy used Babylonian eclipse records and Hipparchus's observations, and his Planetary Hypotheses turned the models into a cosmos of nested physical spheres. Its key result is a set of tables that predict the planets' longitudes within a few degrees for the centuries of Ptolemy's data. In modern form each epicycle is a term of a sum of circular motions, and the equant is a point from which the rate is uniform, a form that Fourier analysis later made systematic. The system was displaced in its own geometry by Copernicus, and its equant was criticised by Islamic astronomers in the eleventh and twelfth centuries. The Almagest was translated into Arabic in the ninth century and into Latin in the twelfth, and it stayed the working text of astronomy into the seventeenth century.\n\n## Sources\n\n- Ptolemy, Ptolemy's Almagest, the translation in the Internet Archive: [https://archive.org/details/ptolemysalmagest0000ptol](https://archive.org/details/ptolemysalmagest0000ptol)\n- Johan Ludvig Emil Dreyer, A History of the Planetary Systems from Thales to Kepler (Cambridge University Press, 1906): [https://archive.org/details/historyofplaneta0000unse](https://archive.org/details/historyofplaneta0000unse)\n"
+    },
+    {
+      "id": "siddhantic-astronomy",
+      "title": "The siddhāntas of Indian astronomy",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "india"
+      ],
+      "start": 350,
+      "start_uncertainty": 100,
+      "end": 1000,
+      "end_uncertainty": 100,
+      "kind": "tradition",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "ptolemaic-astronomy"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/siddhantic-astronomy.md",
+      "survey": "Between about 350 and 1000 CE Indian astronomers composed siddhāntas, treatises that set out a complete method of computation for the planets, the Moon, eclipses and the calendar. Each gives mean motions from a fixed epoch, sine tables, and rules for correcting the means to the true positions. The Pañcasiddhāntikā of Varāhamihira, about 505 CE, summarises five of them: the Paitāmaha, Vāsiṣṭha, Romaka, Paulisa and Sūrya. The Sūrya Siddhānta is the best known, and Ebenezer Burgess published an English translation in 1860. Its key result, in its own terms, is a computation of the planets' longitudes from mean motions and their corrections, with the numbers written as sexagesimal fractions. In modern form it is a table of mean longitudes that grow linearly in days, with a correction for each planet. Brahmagupta's Brāhmasphuṭasiddhānta of 628 criticised earlier siddhāntas and gave rules that reached the Islamic world. The Paulisa's name is taken to refer to Paulus of Alexandria, and a Greek origin is argued for some of its parameters. The community was made up of court and temple astronomers and mathematicians of northern and western India.\n\n## Sources\n\n- Ebenezer Burgess, Translation of the Sûrya-Siddhânta, a Textbook of Hindu Astronomy (American Oriental Society, 1860): [https://archive.org/details/bub_gb_AhXKVWQ_1ZsC](https://archive.org/details/bub_gb_AhXKVWQ_1ZsC)\n- Surya Siddhanta with Gudartha Prakashika Sanskrit tika and Prakashika Hindi commentary, edited by Rama Chandra Pandey (Chaukhamba Surabharati Prakashan, Varanasi), the Sanskrit text: [https://archive.org/details/aBpy_surya-siddhanta-with-gudartha-prakashika-sanskrit-tika-and-prakashika-hindi-comm](https://archive.org/details/aBpy_surya-siddhanta-with-gudartha-prakashika-sanskrit-tika-and-prakashika-hindi-comm)\n"
+    },
+    {
+      "id": "aryabhatiya",
+      "title": "Āryabhaṭa's Āryabhaṭīya and the daily rotation of the Earth",
+      "lanes": [
+        1,
+        13
+      ],
+      "regions": [
+        "india"
+      ],
+      "start": 499,
+      "start_uncertainty": 1,
+      "end": 1500,
+      "end_uncertainty": 50,
+      "kind": "theory",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "parallel",
+          "to": "siddhantic-astronomy"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/aryabhatiya.md",
+      "survey": "Āryabhaṭa, writing in 499 CE, composed a short astronomical treatise in verse, the Āryabhaṭīya, with sections on the reckoning of time, mathematics, the planets and the sphere. It gives a table of sines at intervals of 3 degrees 45 minutes, a rule for the planets' motions that treats each planet as moving on an epicycle with non-uniform rates, and an account of the Earth's daily rotation on its axis, which accounts for the daily rising and setting of the stars. The key result, in Āryabhaṭa's terms, is that the apparent daily motion of the sky is the Earth's own turning. In modern form the two accounts are equivalent for the sky's apparent motion, since a rotating Earth and a rotating sphere of stars produce the same relative motion, and the sine table is a discrete table of a function that is now written sin θ. The text was studied and commented on by later Indian mathematicians, Bhāskara I among them, and it formed the base of the Āryabhaṭa school, which the Kerala tradition later claimed as its own. Its history of reception is argued: the rotation was rejected by most later Indian astronomers, who preferred the Siddhāntas, and was discussed by Islamic and European writers from the ninth century onward.\n\n## Sources\n\n- Walter Eugene Clark, The Āryabhaṭīya of Āryabhaṭa, with notes (University of Chicago Press, 1930), the English translation: [https://archive.org/details/The_Aryabhatiya_of_Aryabhata_Clark_1930](https://archive.org/details/The_Aryabhatiya_of_Aryabhata_Clark_1930)\n- MacTutor History of Mathematics, biography of Āryabhaṭa, University of St Andrews: [https://mathshistory.st-andrews.ac.uk/SH/aryabhata_sh.pdf](https://mathshistory.st-andrews.ac.uk/SH/aryabhata_sh.pdf)\n"
+    },
+    {
       "id": "philoponus-impressed-force",
       "title": "Philoponus and the impressed force",
       "lanes": [
@@ -426,6 +715,33 @@
       "status": "skeleton",
       "file": "2-motion/philoponus-impressed-force.md",
       "survey": "John Philoponus, the Alexandrian commentator on Aristotle's Physics, wrote in the early sixth century that the mover impresses on a body an incorporeal motive force that carries it on and is used up by resistance. Aristotle had the air push a projectile from behind. Philoponus argued against Aristotle's law of motion, and his theory gave a body in a void a finite motion. Simplicius replied to him in the same century, and the criticism was heavy. The theory's route to later ages ran through the Arabic commentators, and there are arguments that it shaped Avicenna's mayl (argued), and through that the impetus of the Latin fourteenth century. Its key result, in its own terms, is that the impressed force is a quality of the moving body and not of the medium; in modern form it is a momentum that a moving body keeps against resistance, decaying with time, which is the force law of Aristotle with the medium removed from its role. Philoponus's work survives in Greek and in the Arabic and Latin traditions, and the community that held it was the commentary school of Alexandria.\n\n## Sources\n\n- Sorabji, R. (ed.), Philoponus and the Rejection of Aristotelian Science, London 1987; second edition, BICS Supplement 103, 2010, open access. [Open Book Collective](https://openbookcollective.org/books/book/2584129)\n- Barnes, J., review of Philoponus and the Rejection of Aristotelian Science, London Review of Books 9(13), 1987. [LRB](https://www.lrb.co.uk/v09/n13/jonathan-barnes/philoponia)\n- Stanford Encyclopedia of Philosophy, John Philoponus. [SEP](https://plato.stanford.edu/entries/philoponus/)\n"
+    },
+    {
+      "id": "islamic-critique-of-ptolemy",
+      "title": "The Islamic critiques of Ptolemy's astronomy",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "islamic"
+      ],
+      "start": 1000,
+      "start_uncertainty": 60,
+      "end": 1300,
+      "end_uncertainty": 50,
+      "kind": "research-programme",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "ptolemaic-astronomy"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/islamic-critique-of-ptolemy.md",
+      "survey": "From the tenth century, astronomers working in the Abbasid and Persian courts examined Ptolemy's models for physical and mathematical faults. The chief text is Ibn al-Haytham's al-Shukūk ʿalā Baṭlamyūs, Doubts concerning Ptolemy, written about 1028, which tests the Almagest and the Planetary Hypotheses against the principles of natural philosophy. Abū ʿAlī al-Ḥasan Ibn al-Haytham argued that the equant, the point that fixes the rate of motion, makes the epicycle's centre move non-uniformly about the centre of the deferent, which contradicts the principle that a physical body moves uniformly in a circle. Jūzjānī made an independent critique of the equant, which is among the earliest known. Ibn al-Haytham's reply to his own doubts, the Ḥall shukūk, sought to resolve them within a geometry that keeps the equant. The key result, in the critics' terms, is that a model fit to the observations may still be physically impossible. In modern form the complaint is that a uniform motion about a point other than the centre is not a uniform rotation of the body about that centre. The programme set the agenda for the Marāgha astronomers, who replaced the equant with other geometric devices. Its community was the court and observatory astronomy of Baghdad, Rayy and Isfahan.\n\n## Sources\n\n- Ibn al-Haytham, al-Shukūk ʿalā Baṭlamyūs, catalogue entry in the Ptolemaeus Arabus database, Berlin-Brandenburg Academy: [https://ptolemaeus.badw.de/work/268](https://ptolemaeus.badw.de/work/268)\n- Ibn al-Haytham, Ḥall shukūk fī Kitāb al-Majisṭī, catalogue entry in the Ptolemaeus Arabus database, Berlin-Brandenburg Academy: [https://ptolemaeus.badw.de/work/301](https://ptolemaeus.badw.de/work/301)\n"
     },
     {
       "id": "avicennan-mayl",
@@ -572,6 +888,41 @@
       "survey": "The Latin science of weights, scientia de ponderibus, took the Archimedean statics of the Greek and Arabic traditions and extended it to bodies on inclined planes. Its central figure, Jordanus de Nemore, wrote in the thirteenth century a treatise on the weight of bodies, in which weight is a force that depends on the position of a body: a body on an inclined plane has a weight according to its situation, the component of its weight along the plane. The text is a series of propositions in the Euclidean manner, and it passed to later writers in manuscript. Moody and Clagett edited the Latin texts with English translations (1952, reprinted 1960), and the sixteenth-century writers Tartaglia among them drew on the tradition, which is argued from his writings. The priority of the concept of weight according to situation as a component of force is established for the Jordanus texts. Its key result, in its own terms, is the proportion of weights on an inclined plane; in modern form it is the component of gravity along the plane, mg sin θ, the basis of the inclined plane as a machine.\n\n## Sources\n\n- Truesdell, C., review of Clagett's The Science of Mechanics in the Middle Ages, Speculum, 1961. [JSTOR](https://www.jstor.org/stable/2849849)\n- Clagett, M., The Science of Mechanics in the Middle Ages, University of Wisconsin Press, 1959; review in Nature 185 (1960). [Nature](https://www.nature.com/articles/185491a0.pdf)\n"
     },
     {
+      "id": "maragha-school",
+      "title": "The Marāgha school of astronomy",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "islamic"
+      ],
+      "start": 1260,
+      "start_uncertainty": 10,
+      "end": 1500,
+      "end_uncertainty": 50,
+      "kind": "school",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "islamic-critique-of-ptolemy"
+        },
+        {
+          "type": "builds-on",
+          "to": "ptolemaic-astronomy"
+        },
+        {
+          "type": "transmitted-to",
+          "to": "copernican-heliocentrism"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/maragha-school.md",
+      "survey": "An observatory was founded at Marāgha in north-western Persia in 1259 under the patronage of Hülegü, and it drew astronomers from across the Islamic world. Naṣīr al-Dīn al-Ṭūsī, its director, wrote the Tadhkira, a memoir that sets out the planetary models without the equant. In it, a linear motion is produced by two circles, the Tūsī couple, one rolling inside the other, and this device replaced the equant's non-uniform motion with uniform circular motions. Ibn al-Shāṭir, working in Damascus in the fourteenth century, built a lunar and planetary model with the same kind of device. Ragep's edition and translation of the Tadhkira, 1993, is the standard source for the couple's mathematics. The key result, in the school's terms, is a set of planetary models that keep uniform circular motion and fit the observations as well as Ptolemy's. In modern form the couple is a sum of two uniform circular motions that produces a straight-line oscillation. The argued transmission is that the models reached Byzantium and then Italy, where they appear in Copernicus's planetary theory, a case that Saliba and others have argued but that no document settles. The school's community was the astronomers of the Ilkhanid court and their successors in Damascus and Samarkand.\n\n## Sources\n\n- F. Jamil Ragep, Naṣīr al-Dīn al-Ṭūsī's Memoir on Astronomy, two volumes (Springer, 1993), volume I: [https://doi.org/10.1007/978-1-4757-2241-3](https://doi.org/10.1007/978-1-4757-2241-3)\n- Springer book page for the same edition, with the copyright and series details: [https://link.springer.com/book/9781475722437](https://link.springer.com/book/9781475722437)\n"
+    },
+    {
       "id": "buridan-impetus",
       "title": "Buridan's impetus",
       "lanes": [
@@ -663,6 +1014,100 @@
       "survey": "Nicole Oresme, in the Tractatus de configurationibus qualitatum et motuum of the 1350s, represented the intensity of a quality by a line perpendicular to a base line that gives its extension, and the whole figure by the area under the graph. A uniformly accelerated motion is a uniformly difform quality, and its graph is a triangle or a trapezium, whose area is the total quantity of motion. Oresme's graph gives the mean speed theorem a geometric proof, in which the area of the figure equals the distance covered. The Merton calculators stated the theorem, and Oresme's figures give the proof, which is established from the text. Clagett's edition of 1968, with English translation and facsimiles, is the standard text. The key result, in Oresme's terms, is that the total quantity of a motion is the area under its graph of intensity against time; in modern form it is the integral of velocity over time, and the graph of v(t) is an early instance of such a graph (argued). The community was the Parisian arts faculty and the Latin scholastic astronomers who used the figures.\n\n## Sources\n\n- Clagett, M., Nicole Oresme and the Medieval Geometry of Qualities and Motions, University of Wisconsin Press, 1968. [Wellcome Collection](https://wellcomecollection.org/works/j5wqka5s)\n- Springer book chapter on Oresme's geometry of qualities, chapter 6 of the volume with DOI 10.1007/978-94-009-9349-5, excerpt. [Springer](https://link.springer.com/content/pdf/10.1007%2F978-94-009-9349-5_6.pdf)\n"
     },
     {
+      "id": "kerala-school-astronomy",
+      "title": "The Kerala school of astronomy and mathematics",
+      "lanes": [
+        1,
+        13
+      ],
+      "regions": [
+        "india"
+      ],
+      "start": 1380,
+      "start_uncertainty": 20,
+      "end": 1650,
+      "end_uncertainty": 25,
+      "kind": "school",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "aryabhatiya"
+        },
+        {
+          "type": "builds-on",
+          "to": "siddhantic-astronomy"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/kerala-school-astronomy.md",
+      "survey": "From about 1380 a school of astronomers in Kerala, in the south-west of India, worked within the Āryabhaṭa tradition. Its founder is taken to be Mādhava of Saṅgamagrāma, who is credited with infinite series for the sine, cosine and arctangent, and with a series for π. Nīlakaṇṭha Somayāji's Tantrasaṅgraha of about 1500 is a textbook of planetary computation with its own planetary model, and Jyeṣṭhadeva's Yuktibhāṣā, about 1530, gives the proofs in Malayalam and Sanskrit. The key result is the series expansions, which were established in the Kerala texts and are stated there with the arguments that justify them. In modern form the sine and cosine series are the Taylor series of trigonometric functions, and the arctangent series is the one now written as the alternating sum in odd powers. The reach of the school into Europe is not established. Plofker's survey of Indian mathematics (2009) and the critical edition of the Yuktibhāṣā (2008) are the standard secondary and primary accounts. Its community was made up of temple-based astronomers and teachers in Kerala.\n\n## Sources\n\n- Ganita-Yukti-Bhasa (Rationales in Mathematical Astronomy) of Jyesthadeva, volume I, Springer, 2008: [https://doi.org/10.1007/978-93-86279-36-1](https://doi.org/10.1007/978-93-86279-36-1)\n- Nilakantha Somasutvan, Tantrasamgraha, edited by K. Sambasiva Sastri (Trivandrum Sanskrit Series, 1958), in the Digital Library of India: [https://archive.org/details/in.ernet.dli.2015.485530](https://archive.org/details/in.ernet.dli.2015.485530)\n"
+    },
+    {
+      "id": "copernican-heliocentrism",
+      "title": "Copernican heliocentrism",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "latin-europe"
+      ],
+      "start": 1510,
+      "start_uncertainty": 10,
+      "end": 1687,
+      "end_uncertainty": 5,
+      "kind": "paradigm",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "ptolemaic-astronomy"
+        },
+        {
+          "type": "builds-on",
+          "to": "maragha-school"
+        },
+        {
+          "type": "refutes",
+          "to": "ptolemaic-astronomy"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/copernican-heliocentrism.md",
+      "survey": "Nicolaus Copernicus, a canon of Frombork, wrote a short sketch of his system, the Commentariolus, about 1510, and set out the full theory in De revolutionibus orbium coelestium, Nuremberg, 1543. He placed the Sun near the centre of the planetary orbits, made the Earth a planet that turns daily on its axis and moves annually about the Sun, and ordered the planets by the length of their periods. Retrograde motion became a consequence of the Earth's motion. The key result, in his terms, is that the apparent motions of the planets are explained by fewer circles than Ptolemy used. In modern form the apparent motion of a planet seen from a moving Earth is the difference between two orbital motions, which is what the Copernican model gives. Some of the devices Copernicus used for the Moon and planets, including a pair of circles that yields a straight-line motion, appear in the Marāgha tradition, and the transmission is argued, and remains open. The Copernican system was defended and modified by Kepler and by Galileo, and its physical basis was settled only by Newton. Its first readers were astronomers in the universities and in the courts of Germany and Italy.\n\n## Sources\n\n- Nicolaus Copernicus, De revolutionibus orbium coelestium, in the 1617 edition Astronomia instaurata, Internet Archive: [https://archive.org/details/nicolaicopernici00cope_2](https://archive.org/details/nicolaicopernici00cope_2)\n- Johan Ludvig Emil Dreyer, A History of the Planetary Systems from Thales to Kepler (Cambridge University Press, 1906): [https://archive.org/details/historyofplaneta0000unse](https://archive.org/details/historyofplaneta0000unse)\n"
+    },
+    {
+      "id": "tycho-brahe-observations",
+      "title": "Tycho Brahe's observations and his geoheliocentric system",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "latin-europe"
+      ],
+      "start": 1563,
+      "start_uncertainty": 1,
+      "end": 1601,
+      "end_uncertainty": 1,
+      "kind": "research-programme",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "ptolemaic-astronomy"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/tycho-brahe-observations.md",
+      "survey": "Tycho Brahe, a Danish nobleman, began systematic observation of the heavens in 1563 and built the observatories of Uraniborg and Stjerneborg on the island of Hven after 1576. He measured the positions of the Sun, Moon, planets and about a thousand stars, with instruments of his own design, to an accuracy of about one arcminute, which was far better than any earlier series. He observed the supernova of 1572 and the comet of 1577, and argued from the comet's parallax that it lay beyond the Moon, which made the celestial spheres a matter of dispute. His own system placed the Earth at rest, the Sun and Moon revolving about it, and the planets about the Sun. Its key result, in his own terms, is a body of observations accurate enough to decide between systems. In modern form his data are positions with known random error, and it is their precision that Kepler used to establish the elliptical orbit of Mars. Tycho's programme was carried on at Prague after 1600 by Kepler, who inherited the data. The community was the court-supported observatory tradition of northern Europe, with its instrument makers and assistants.\n\n## Sources\n\n- J. L. E. Dreyer, Tycho Brahe: a picture of scientific life and work in the sixteenth century (Edinburgh, 1890), Internet Archive: [https://archive.org/details/cu31924005641380](https://archive.org/details/cu31924005641380)\n- Johan Ludvig Emil Dreyer, A History of the Planetary Systems from Thales to Kepler (Cambridge University Press, 1906): [https://archive.org/details/historyofplaneta0000unse](https://archive.org/details/historyofplaneta0000unse)\n"
+    },
+    {
       "id": "galilean-kinematics",
       "title": "Galileo's kinematics of falling and projected bodies",
       "lanes": [
@@ -692,6 +1137,37 @@
       "status": "skeleton",
       "file": "2-motion/galilean-kinematics.md",
       "survey": "Galileo's De motu (about 1590) and the Discorsi e dimostrazioni matematiche intorno a due nuove scienze of 1638 set out a kinematics of uniform and uniformly accelerated motion. In the Discorsi, a body falling from rest under uniform acceleration covers distances proportional to the square of the time, and its speed is proportional to the time. Galileo proved the result with the mean speed theorem, which the Merton calculators had stated, and tested it on a bronze ball rolled down an inclined plane. He also gave the trajectory of a projectile as a parabola, from the independence of the horizontal and vertical motions. Galileo's use of the mean speed theorem in the Discorsi is established from the text. Its key result, in its own terms, is the square-of-the-time law for falling bodies; in modern form, s = ½at², with the acceleration constant near the surface of the Earth. The community was the Italian mathematical academies and the correspondence of the early seventeenth century, and the Leiden edition of 1638 carried the work abroad.\n\n## Sources\n\n- Galileo Galilei, Dialogues concerning two new sciences, translated by Henry Crew and Alfonso de Salvio, Macmillan, 1914, scan on archive.org. [archive.org](https://archive.org/details/dialoguesconcern00galiuoft)\n- Stanford Encyclopedia of Philosophy, Galileo Galilei. [SEP](https://plato.stanford.edu/entries/galileo/)\n"
+    },
+    {
+      "id": "kepler-laws",
+      "title": "Kepler's laws of planetary motion",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "latin-europe"
+      ],
+      "start": 1609,
+      "start_uncertainty": 0,
+      "end": 1687,
+      "end_uncertainty": 0,
+      "kind": "theory",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "tycho-brahe-observations"
+        },
+        {
+          "type": "builds-on",
+          "to": "copernican-heliocentrism"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/kepler-laws.md",
+      "survey": "Johannes Kepler, working at Prague with Tycho Brahe's observations of Mars, abandoned the circular orbits of Copernicus and Ptolemy. His Astronomia nova of 1609 sets out two laws: each planet moves in an ellipse with the Sun at one focus, and a line from the Sun to the planet sweeps equal areas in equal times. The Harmonice mundi of 1619 adds the third law, that the squares of the periods are proportional to the cubes of the mean distances. The key result, in Kepler's terms, is that the planets' motion is fixed by a physical cause in the Sun, which he argued in the form of a magnetic or motive power. In modern form the three laws describe the two-body problem under an inverse-square force, and they are a limit of Newton's gravitation when one body is much heavier and the orbits are not perturbed. The laws were accepted over the next seventy years, partly through the Rudolphine Tables of 1627, the first set of planetary tables computed on the new orbits. Their community was the astronomers of central Europe and the Italian and English observers who tested them.\n\n## Sources\n\n- Johannes Kepler, Astronomia nova (Heidelberg, 1609), the Latin text in the Internet Archive: [https://archive.org/details/den-kbd-pil-20008609-001](https://archive.org/details/den-kbd-pil-20008609-001)\n- Johan Ludvig Emil Dreyer, A History of the Planetary Systems from Thales to Kepler (Cambridge University Press, 1906): [https://archive.org/details/historyofplaneta0000unse](https://archive.org/details/historyofplaneta0000unse)\n"
     },
     {
       "id": "cartesian-mechanics",
@@ -782,6 +1258,33 @@
       "status": "skeleton",
       "file": "2-motion/leibnizian-vis-viva.md",
       "survey": "Leibniz's Brevis demonstratio of 1686, printed in the Acta Eruditorum, argued against the Cartesian conservation of the quantity of motion, the product of mass and speed. The conserved quantity, he argued, is the living force, vis viva, the product of mass and the square of speed, which is the measure of the height a body can rise to and of the work it can do. The controversy ran through the Acta and the academies for half a century. Johann Bernoulli and Jean le Rond d'Alembert took part, and the 1743 Traité de dynamique of d'Alembert treats the dispute at length in its editions of 1743 and 1758. Carolyn Iltis's 1971 study of the controversy argues that the dispute was a contest over the concept, and over the world-picture it supported, and not a barren argument over two numbers. Its key result, in its own terms, is the conservation of living force; in modern form it is the kinetic energy, mv²/2, which is conserved only for conservative forces. The community was the Leibnizian circle in Germany and the Bernoulli school in Basel.\n\n## Sources\n\n- Iltis, C., \"Leibniz and the Vis Viva Controversy\", Isis 62 (1971), 21-35. [doi:10.1086/350705](https://www.journals.uchicago.edu/doi/10.1086/350705)\n- Stanford Encyclopedia of Philosophy, Leibniz. [SEP](https://plato.stanford.edu/entries/leibniz/)\n"
+    },
+    {
+      "id": "newtonian-gravitation",
+      "title": "Newtonian gravitation and the Principia",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "europe"
+      ],
+      "start": 1687,
+      "start_uncertainty": 0,
+      "end": 1915,
+      "end_uncertainty": 1,
+      "kind": "paradigm",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "generalises",
+          "to": "kepler-laws"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/newtonian-gravitation.md",
+      "survey": "Isaac Newton's Philosophiæ naturalis principia mathematica, published in 1687, states three laws of motion and a law of universal gravitation: every pair of bodies attracts with a force proportional to the product of their masses and inversely proportional to the square of their distance. The book derives Kepler's laws from that law, treats the perturbation of the Moon by the Sun, and explains the figure of the Earth and the tides. The key result, in Newton's own terms, is that the same cause, gravity, governs the fall of bodies on the Earth and the motion of the planets. In modern form the law gives the force F = G m1 m2 / r², with the constant G measured by Cavendish in 1798. Newton's theory was the paradigm of celestial mechanics for two centuries and was extended by Laplace and others. It was replaced as the leading account of gravity by Einstein's general theory in 1915, and it survives as the limit of weak fields and low speeds. The first community was the Royal Society and the English and continental natural philosophers who read the book in Latin, and then in the Motte translation of 1729.\n\n## Sources\n\n- Isaac Newton, Principia, the English translation by Andrew Motte (1729), Internet Archive: [https://archive.org/details/bim_eighteenth-century_principia-english-th_newton-sir-isaac_1729_1](https://archive.org/details/bim_eighteenth-century_principia-english-th_newton-sir-isaac_1729_1)\n- Isaac Newton, Newton's Principia: the mathematical principles of natural philosophy, the Motte translation as revised by Florian Cajori (1846 reprint), Internet Archive: [https://archive.org/details/100878576](https://archive.org/details/100878576)\n"
     },
     {
       "id": "newtonian-mechanics",
@@ -883,6 +1386,33 @@
       "survey": "Jean le Rond d'Alembert's Traité de dynamique of 1743 reduced the motion of a system to a state of equilibrium. The impressed forces on each body, with the reversed inertial forces, that is, the masses times the accelerations taken with the sign reversed, balance in every direction the system is free to move, so that the forces of constraint do no work on the motion. The principle lets the dynamics of linked bodies be solved with the statics of the lever. The Traité's second edition of 1758 treats the vis viva controversy at length, and its principle became the starting point of Lagrange's analytical mechanics. Craig Fraser's study of the 1743 text sets out the original formulation and its application. The priority of the principle over earlier work of Johann Bernoulli is argued. Its key result, in d'Alembert's terms, is that the motion of a system is an equilibrium with the inertial forces added; in modern form it is the equation Σ(F − ṗ)·δr = 0 for virtual displacements δr.\n\n## Sources\n\n- D'Alembert, J. le R., Traité de dynamique, Paris, David l'aîné, 1743, first edition, Wellcome Collection PDF. [Wellcome](https://iiif.wellcomecollection.org/pdf/b30530593)\n- Fraser, C., \"D'Alembert's Principle: The Original Formulation and Application in Jean d'Alembert's Traité de Dynamique\". [PDF](https://cfraser.artsci.utoronto.ca/Dalembert.pdf)\n- Stanford Encyclopedia of Philosophy, Jean le Rond d'Alembert. [SEP](https://plato.stanford.edu/entries/d-alembert/)\n"
     },
     {
+      "id": "celestial-mechanics-laplace",
+      "title": "Laplace's celestial mechanics",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "europe"
+      ],
+      "start": 1773,
+      "start_uncertainty": 5,
+      "end": 1892,
+      "end_uncertainty": 10,
+      "kind": "research-programme",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "newtonian-gravitation"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/celestial-mechanics-laplace.md",
+      "survey": "Pierre-Simon Laplace, from the 1770s, set out to show that the solar system is stable. His memoirs of 1773 and 1785 showed that the large mutual perturbations of Jupiter and Saturn are periodic and do not grow, and that the planets' mean motions are invariant to the first order. The five-volume Mécanique céleste, published between 1799 and 1825, gathers the theory into a single system of differential equations, with methods for the perturbations of the Moon and planets and for the figure of the Earth. The key result is the stability of the solar system as a consequence of Newton's law, in Laplace's own terms a result on the invariability of the mean motions. In modern form the result is the statement that the perturbations of quasi-periodic orbits are bounded over long intervals, which later analysis made precise, and which Poincaré showed to fail in general. The programme was carried on by Lagrange's method of variation of constants, by Gauss and Le Verrier, and by the observatories of Paris, Berlin and Greenwich. Its community was the French Academy of Sciences and the observatories of Europe.\n\n## Sources\n\n- Pierre-Simon Laplace, Mécanique céleste, tome 2 (Paris, 1829), Internet Archive: [https://archive.org/details/mcaniquecles02lapl](https://archive.org/details/mcaniquecles02lapl)\n- Pierre-Simon Laplace, Mécanique céleste, tome 3 (Paris, 1829), Internet Archive: [https://archive.org/details/mcaniquecles03laplrich](https://archive.org/details/mcaniquecles03laplrich)\n"
+    },
+    {
       "id": "lagrangian-mechanics",
       "title": "Lagrangian mechanics, the Mécanique analytique",
       "lanes": [
@@ -912,6 +1442,37 @@
       "status": "skeleton",
       "file": "2-motion/lagrangian-mechanics.md",
       "survey": "Joseph-Louis Lagrange's Mécanique analytique of 1788, in two volumes, has no diagrams: it treats all of mechanics by the principle of virtual velocities, d'Alembert's principle and the calculus of variations, in generalised coordinates. For a system with coordinates q and Lagrangian L = T − V, the equations of motion are d/dt (∂L/∂q̇) − ∂L/∂q = Q, with Q the generalised force. The 1811 and 1815 editions, in which the copy on archive.org was printed, were revised by Lagrange before his death. The equations apply to any constrained system whatever its coordinates, and the same form serves for the Hamiltonian and the quantum theories that followed. The key result, in Lagrange's terms, is that the whole of mechanics comes from one function of the coordinates and their rates; in modern form it is the Euler-Lagrange equation, and the formalism is still the working language of mechanics and field theory. The community was the Paris academies and the Ecole Polytechnique, and the text is still in use.\n\n## Sources\n\n- Lagrange, J.-L., Mécanique analytique, Paris, 1811 and 1815 editions, scan on archive.org. [archive.org](https://archive.org/details/mcaniqueanalyt01lagr)\n- Lagrange, J.-L., Mécanique analytique, Paris, 1788 first edition, record of the Smithsonian Libraries. [Smithsonian](https://library.si.edu/digital-library/book/meychaniqueanal00lagr)\n"
+    },
+    {
+      "id": "perturbation-and-neptune",
+      "title": "Perturbation theory and the discovery of Neptune",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "europe"
+      ],
+      "start": 1821,
+      "start_uncertainty": 2,
+      "end": 1915,
+      "end_uncertainty": 2,
+      "kind": "method",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "celestial-mechanics-laplace"
+        },
+        {
+          "type": "builds-on",
+          "to": "newtonian-gravitation"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/perturbation-and-neptune.md",
+      "survey": "In 1821 Alexis Bouvard published tables of Uranus that disagreed with its observed positions, and the discrepancy was taken to show a planet beyond it. John Couch Adams in Cambridge and Urbain Le Verrier in Paris each computed, from the perturbations of Uranus under Newton's law, where an unseen planet must lie. Le Verrier published his prediction in 1846, and on 23 September 1846 Johann Gottfried Galle found Neptune at Berlin within about one degree of the predicted place. Benjamin Gould's report of 1850 gives the history of the discovery, with the dates and the priority question between Adams and Le Verrier. The key result, in the astronomers' terms, is a planet found by calculation of its perturbations. In modern form it is a least-squares fit of an orbit to residuals, which is the method now applied to exoplanets. Le Verrier used the same method in 1859 to propose a planet, Vulcan, inside Mercury's orbit to explain the advance of Mercury's perihelion; the proposal was not borne out, and the anomaly was explained by general relativity in 1915. The community was the observatories of Paris, Cambridge, Berlin and Washington.\n\n## Sources\n\n- Benjamin Apthorp Gould, Report on the history of the discovery of Neptune (Washington, 1850), Internet Archive: [https://archive.org/details/bub_gb_uyANAQAAIAAJ](https://archive.org/details/bub_gb_uyANAQAAIAAJ)\n- H. Spencer Jones, John Couch Adams and the Discovery of Neptune, Internet Archive: [https://archive.org/details/johncouchadamsdi0000jone](https://archive.org/details/johncouchadamsdi0000jone)\n"
     },
     {
       "id": "hamiltonian-mechanics",
