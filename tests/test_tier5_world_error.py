@@ -440,6 +440,25 @@ def test_the_pull_rate_reads_the_frequency_and_the_crossing_rate_of_one_point_ma
     assert along == pytest.approx(40.0, rel=1e-6)
 
 
+def test_pulls_that_cancel_on_a_body_leave_its_turn_to_its_pairs():
+    # A5.32: the Earth at rest between two 1000 kg probes 6371 km out on either side, one
+    # leaving at 11 186 m/s, the other at 10 000 m/s (Escape speed). The probes' pulls on the
+    # Earth cancel, so |(J v)_E| / |a_E| reads infinite. Each pair is read by its own crossing
+    # rate, sqrt(u^2 + 3 u_r^2) / r = 2 |u| / r on a radial pair, 2 x 11 186 / 6.371e6 =
+    # 3.51e-3 /s, and the Earth's own term by the sizes of its pulls' parts, which do not cancel.
+    earth, probe = decimal("5.972e24", KILOGRAM), decimal("1000", KILOGRAM)
+    r = 6.371e6
+    places = [ORIGIN, Vector2(0.0 * METRE, Quantity(r, METRE)),
+              Vector2(0.0 * METRE, Quantity(-r, METRE))]  # fmt: skip
+    speeds = [Vector2(0.0 * MS, 0.0 * MS), Vector2(0.0 * MS, Quantity(11185.978, MS)),
+              Vector2(0.0 * MS, Quantity(-10000.0, MS))]  # fmt: skip
+    law = integrators.mutual_gravitation()
+    kappa = integrators.pull_rate(law, [earth, probe, probe], places, speeds)
+    assert kappa == pytest.approx(2.0 * 11185.978 / r, rel=1e-9)
+    pair = integrators.pair_pull([[1.0, 0.0], [0.0, -2.0]], [0.0, -2.0])
+    assert pair == pytest.approx([0.0, 2.0])  # a_ij = -lambda_perp d, lambda_perp = 1
+
+
 @pytest.mark.parametrize(
     "method, eccentricity, steps, missed",
     [
@@ -468,8 +487,8 @@ def test_each_step_whose_turn_passes_the_limit_carries_its_own_flag():
     # the World's record keeps the first, step 1, and counts every step flagged. The first step
     # throws the run out past the centre at 16 m/s: its turns read 3.92, 2.18, 1.03, 0.67, 0.50
     # and 0.40 at steps 1 to 6 and 0.33 at step 7, the crossing rate |v| / r falling as it
-    # leaves, and from step 2 its orbit is unbound (1/a = -6.58 /m), outside the proof, so every
-    # step is flagged. On the circle at 200 steps no step is.
+    # leaves. From step 2 its orbit is a hyperbola (1/a = -6.58 /m), proven at every place, so
+    # the six steps are the ones flagged. On the circle at 200 steps no step is.
     world, _, dt = ellipse_world("velocity verlet", 0.95, 200)
     passed, turns = [], []
     for _ in range(200):
@@ -481,7 +500,7 @@ def test_each_step_whose_turn_passes_the_limit_carries_its_own_flag():
         turns.append(world.turn)
     assert passed[0] and world.estimate_left == 1 and world.left_by == "turn"
     assert [t >= integrators.TURN_LIMIT for t in turns[:7]] == [True] * 6 + [False]
-    assert "unbound" in world.unproven and world.steps_past_turn == sum(passed) == 200
+    assert world.unproven is None and world.steps_past_turn == sum(passed) == 6
     circle, _, dt = ellipse_world("velocity verlet", 0.0, 200)
     for _ in range(200):
         circle.step(dt)
@@ -552,6 +571,77 @@ def kappa_rho(e, anomaly):
     return kappa * math.hypot(anomaly - e * math.sin(anomaly), s)
 
 
+def test_the_turn_bound_is_proven_on_every_hyperbola():
+    # A5.32: tools/turn_radius.py, prove_hyperbolas: e in [1, 12], F in [0, 4] by 479 boxes in
+    # outward-rounded interval arithmetic, less the corner e < 1.1, F < 0.5; the corner lemma
+    # gives 0.7830, the tail lemma (F >= 4, every e >= 1) 1.7048, the large-e lemma (e >= 12,
+    # every F) 0.7858. Every hyperbola, radial escapes (e = 1) included, clears 0.7591.
+    tool = turn_radius_tool()
+    boxes, _, least, corner, tail, large = tool.prove_hyperbolas()
+    assert boxes == tool.HYPERBOLA_RECORD["boxes"] == 479 and least >= tool.BOUND
+    assert min(corner, tail, large) >= tool.BOUND
+    assert corner == pytest.approx(tool.HYPERBOLA_RECORD["corner"], abs=1e-4)
+
+
+def hyperbola_kappa_rho(e, anomaly):
+    """kappa rho in floats at hyperbolic anomaly `anomaly` of the hyperbola e (|a| = G M = 1)."""
+    r = e * math.cosh(anomaly) - 1.0
+    rate = e * math.sinh(anomaly) / r
+    kappa = max(r**-1.5, math.sqrt(2.0 / r + 1.0 + 3.0 * rate * rate) / r)
+    c = math.sqrt(e * e - 1.0) - math.acos(1.0 / e)
+    return kappa * math.hypot(e * math.sinh(anomaly) - anomaly, c)
+
+
+def test_the_hyperbola_box_and_corner_bounds_lie_under_every_place_they_cover():
+    # A5.32: on 2000 boxes drawn at random in e in [1.0001, 12], F in [0, 4], each box's bound is
+    # under kappa rho read in floats at its corners and 20 places inside; the corner lemma's
+    # bound is under kappa rho at 2000 places of e in [1.0001, 1.1], F in [0, 0.5]. (Below
+    # e = 1.0001 arccos(1 / e) loses the digits c needs in floats; the proof's c is bounded.)
+    tool, draw = turn_radius_tool(), random.Random(7)
+    for _ in range(2000):
+        e1 = draw.uniform(1.0001, 12.0)
+        e2 = min(12.0, e1 + draw.choice([1.0, 0.1, 1e-3]) * draw.random())
+        f1 = draw.uniform(0.0, 4.0)
+        f2 = min(4.0, f1 + draw.choice([1.0, 0.1, 1e-3]) * draw.random())
+        places = [(draw.uniform(e1, e2), draw.uniform(f1, f2)) for _ in range(20)]
+        places += [(e, f) for e in (e1, e2) for f in (f1, f2)]
+        low = tool.hyperbola_box_low(e1, e2, f1, f2)
+        assert low <= min(hyperbola_kappa_rho(e, f) for e, f in places)
+    corner = tool.corner_low()
+    for _ in range(2000):
+        e, f = draw.uniform(1.0001, 1.1), draw.uniform(0.0, 0.5)
+        assert corner <= hyperbola_kappa_rho(e, f)
+
+
+def series_radius(e, anomaly, terms=240):
+    """The root test's radius |f_k|^(-1/k), least and largest over the nonzero terms among the
+    last 20 (at periapsis F(M) is odd), of the hyperbolic anomaly F(M) about M(anomaly) on the
+    hyperbola e: F' = 1 / (e cosh F - 1)."""
+    f, cosh, sinh = [anomaly], [math.cosh(anomaly)], [math.sinh(anomaly)]
+    for k in range(terms):
+        total = (1.0 if k == 0 else 0.0) - sum(
+            (k - j + 1) * f[k - j + 1] * e * cosh[j] for j in range(1, k + 1)
+        )
+        f.append(total / ((k + 1) * (e * cosh[0] - 1.0)))
+        slope = [(m + 1) * f[m + 1] for m in range(k + 1)]
+        cosh.append(sum(sinh[j] * slope[k - j] for j in range(k + 1)) / (k + 1))
+        sinh.append(sum(cosh[j] * slope[k - j] for j in range(k + 1)) / (k + 1))
+    found = [abs(f[k]) ** (-1.0 / k) for k in range(terms - 20, terms + 1) if f[k] != 0.0]
+    return min(found), max(found)
+
+
+def test_only_the_nearest_collision_pair_lies_on_the_hyperbola_s_branch():
+    # A5.32: at periapsis of the hyperbola e = 10, the collision values are i(+-c - 2 pi k),
+    # c = sqrt(99) - arccos(0.1) = 8.479; k = 1 gives i(c - 2 pi), 2.196 from the real axis.
+    # The series of F(M) converges out to 8.48: the root test reads 8.79 to 8.81 at terms 220
+    # to 240, 3.5 % above, as the factor k^(-3/2) of a square-root branch point predicts
+    # (8.479 x 240^(3 / 480) = 8.77). So the k = 1 value lies on another branch.
+    c = math.sqrt(99.0) - math.acos(0.1)
+    low, high = series_radius(10.0, 0.0)
+    assert c == pytest.approx(8.4792, abs=1e-4) and abs(c - 2.0 * math.pi) < 2.2
+    assert c < low < high < 1.05 * c
+
+
 def test_a_step_is_flagged_at_the_limit_itself():
     # A5.32: the check is strict. A World whose limit is set to the turn its first step takes,
     # on the ellipse of eccentricity 0.5 at 400 steps a period, flags that step.
@@ -569,28 +659,37 @@ def test_a_step_is_flagged_at_the_limit_itself():
 
 
 @pytest.mark.parametrize(
-    "speed_factor, flagged",
-    [(1.5, "unbound"), (1.0, None), (0.0, None)],
-    ids=["hyperbola", "circle", "radial fall from rest"],
+    "start, speed, flagged",
+    [(10.0, 1.5, None), (10.0, 1.0, None), (10.0, 0.0, None), (5e-6, -1.0, "collision")],
+    ids=["hyperbola", "circle", "radial fall from rest", "radial fall near the collision"],
 )
-def test_an_orbit_outside_the_proof_is_flagged_from_its_first_step_and_runs_on(speed_factor, flagged):
+def test_an_orbit_outside_the_proof_is_flagged_from_its_first_step_and_runs_on(
+    start, speed, flagged
+):
     # A5.32: a body 10 m from 1e12 kg held still, across the line at 1.5 times the circular
-    # speed (e = 1.25, unbound), at the circular speed, and at rest (a radial fall, e = 1, at
-    # its apoapsis, E = pi, inside the proof). Only the hyperbola is flagged, and it runs on: a flyby or an
-    # escape is stepped, its ranges declared untrusted from the first step.
-    start = decimal("10", METRE)
-    speed = gravity.circular_speed(CENTRE_MASS, start) * speed_factor
-    moon = Particle(x=Vector2(start, 0.0 * METRE), v=Vector2(0.0 * MS, speed),
+    # speed (e = 1.25, a hyperbola, proven at every place), at the circular speed, and at rest
+    # (a radial fall, e = 1, at its apoapsis, E = pi, inside the proof): none is flagged. A
+    # radial fall 5e-6 m from the centre at sqrt(G M (2 / r - 1 / a)), a = 5 m, lies at
+    # E = 0.0014 rad, in the corner the proof leaves out: flagged, and it runs on, its ranges
+    # declared untrusted from the first step.
+    gm = G.value * CENTRE_MASS.value
+    if speed >= 0.0:
+        across = gravity.circular_speed(CENTRE_MASS, Quantity(start, METRE)) * speed
+        velocity = Vector2(0.0 * MS, across)
+    else:
+        velocity = Vector2(Quantity(-math.sqrt(gm * (2.0 / start - 0.2)), MS), 0.0 * MS)
+    moon = Particle(x=Vector2(Quantity(start, METRE), 0.0 * METRE), v=velocity,
                     mass=decimal("1", KILOGRAM))  # fmt: skip
     world = integrators.World([moon], integrators.fixed_masses([(CENTRE_MASS, ORIGIN)]),
                               "velocity verlet")  # fmt: skip
-    world.step(decimal("0.01", SECOND))
+    dt = Quantity(0.01 if speed >= 0.0 else 1e-11, SECOND)
+    world.step(dt)
     if flagged is None:
         assert world.unproven is None and not world.turn_passed
     else:
         assert flagged in world.unproven and world.turn_passed and world.left_by == "turn"
         before = moon.x.nominal()
-        world.step(decimal("0.01", SECOND))
+        world.step(dt)
         moved = (moon.x.nominal() - before).magnitude().value
         assert world.steps == 2 and moved > 0.0 and world.estimate_left == 1
 
@@ -607,3 +706,42 @@ def test_a_near_radial_orbit_near_its_collision_is_flagged():
     falling = [Vector2(Quantity(-math.sqrt(gm * (2.0 / r - 1.0 / 5.0)), MS), 0.0 * MS)]
     place = [Vector2(Quantity(r, METRE), 0.0 * METRE)]
     assert "collision" in integrators.unproven_orbit(law, one, place, falling)
+
+
+def test_a_coarse_step_on_a_hyperbola_is_flagged_by_the_turn_and_a_fine_one_is_not():
+    # A5.32: a body 10 m from 1e12 kg at 1.5 times the circular speed, a hyperbola of eccentricity
+    # 1.25, proven at every place, under Verlet. Its velocity is across the line to the mass, so
+    # the crossing rate v / r = 0.387 /s is the largest term of kappa (the frequency term is
+    # 0.273 /s): the first step's turn is 0.387 h. At h = 2 s it is 0.77, past 0.379, and the step
+    # is flagged by the turn, the orbit's flag down (unproven is None); at h = 0.01 s it is 0.0039.
+    speed = gravity.circular_speed(CENTRE_MASS, Quantity(10.0, METRE)) * 1.5
+
+    def moon_world():
+        moon = Particle(x=Vector2(10.0 * METRE, 0.0 * METRE), v=Vector2(0.0 * MS, speed),
+                        mass=decimal("1", KILOGRAM))  # fmt: skip
+        law = integrators.fixed_masses([(CENTRE_MASS, ORIGIN)])
+        return integrators.World([moon], law, "velocity verlet")
+
+    coarse = moon_world()
+    coarse.step(Quantity(2.0, SECOND))
+    assert coarse.unproven is None and coarse.turn >= integrators.TURN_LIMIT
+    assert coarse.turn_passed and coarse.estimate_left == 1 and coarse.left_by == "turn"
+    fine = moon_world()
+    fine.step(Quantity(0.01, SECOND))
+    assert fine.unproven is None and fine.turn < integrators.TURN_LIMIT
+    assert not fine.turn_passed and fine.estimate_left is None
+
+
+def test_the_angular_bound_on_a_hyperbola_lies_under_half_its_radius():
+    # A5.32: on a hyperbola of eccentricity e > 1 (|a| = G M = 1, n = 1) the angular momentum is
+    # l = sqrt(e^2 - 1), the least radius r_p = e - 1, and the bound T = dt l / r_p^2 =
+    # dt sqrt(e^2 - 1) / (e - 1)^2. The radius of convergence is at least c = sqrt(e^2 - 1) -
+    # arccos(1 / e) (docs/tier_notes/tier5.md, "The angular bound"), and 0.379 (e - 1)^2 /
+    # sqrt(e^2 - 1) lies under c / 2 for every e > 1: so T < 0.379 gives dt < c / 2 <= rho / 2.
+    # Checked here on a log grid from e = 1.001 to 1e4; the inequality is proved in the notes.
+    limit = integrators.TURN_LIMIT
+    for k in range(400):
+        e = 1.001 * (1e4 / 1.001) ** (k / 399)
+        c = math.sqrt(e * e - 1.0) - math.acos(1.0 / e)
+        bound = limit * (e - 1.0) ** 2 / math.sqrt(e * e - 1.0)
+        assert c > 0.0 and bound <= c / 2.0, e

@@ -20,6 +20,7 @@ from simulation.datasets.electron import ELECTRON
 from simulation.datasets.electrostatics import INVERSE_SQUARE
 from simulation.datasets.friction import FRICTION
 from simulation.datasets.galileo import GALILEO
+from simulation.datasets.goddard import GODDARD_1926
 from simulation.datasets.joule import JOULE
 from simulation.datasets.patriot import PATRIOT
 from simulation.datasets.mars_climate_orbiter import MARS_CLIMATE_ORBITER
@@ -66,6 +67,7 @@ DATASETS = (
     JOULE,
     PATRIOT,
     MARS_CLIMATE_ORBITER,
+    GODDARD_1926,
     ORBITS,
     DENSITY,
     KATER,

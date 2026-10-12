@@ -13,7 +13,7 @@ DAY = 86400.0
 
 def _pair_energy(frame, first, second, gm_first, gm_second):
     """eps = v.v/2 - mu/|r| of `second` about `first` at a saved frame, from its nominal places
-    and velocities (A5.45), mu = G M + G m."""
+    and velocities (A5.51), mu = G M + G m."""
     (x1, _), (y1, _) = frame["x"][first]
     (x2, _), (y2, _) = frame["x"][second]
     (u1, _), (w1, _) = frame["v"][first]

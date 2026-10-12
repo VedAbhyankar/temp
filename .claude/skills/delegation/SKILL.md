@@ -51,19 +51,21 @@ Every brief states, before any work:
 - the goal, as the deliverables a reviewer can check: named files, presets, functions, numbers;
 - done when: the concrete condition that ends the task (tests named, figures traced or labelled, style scan 0 hits,
   branch pushed), so an agent never runs on in search of more;
-- the budget: about 8 commits or 90 minutes of work, whichever comes first; at the budget the agent commits, pushes,
-  and reports what is done and what is left, even when the goal is not reached;
+- the budget: one short sprint of 5 to 10 minutes and one or two commits (the owner, 2026-10-12); at the budget the
+  agent commits, pushes, and reports what is done and what is left, even when the goal is not reached;
 - out of scope: what the agent leaves alone, and which session or agent owns it;
 - the stop-and-report conditions: a scope question (CLAUDE.md rule 9), a defect outside the brief, a run that does
   not finish in 5 minutes.
 
-A large goal is split into tasks of that size, launched in parallel where they touch different files, or run as
+Work is granular (the owner, 2026-10-12): a capability, a preset, a lesson section, a review or a handful of
+road-tree nodes is cut into sprints of 5 to 10 minutes, each with one checkable result. A large goal is split into
+tasks of that size, launched in parallel where they touch different files, or run as
 successive tasks in the same agent (resumed with SendMessage, which keeps its context) where each builds on the last.
 An agent resumed after a stop gets its remaining goal and budget restated.
 
-## At most ten agents
+## At most seven agents
 
-The owner's rule (2026-10-08): no more than ten agents at once, all kinds together. Fill the ten with the branches
+The owner's rule (2026-10-12, replacing ten): no more than seven agents at once, all kinds together. Fill the ten with the branches
 next in merge order and the critical path; batch the rest: one Haiku agent takes several small mechanical tasks in
 turn (a stale hash, a port fix, a rebuild), and one reviewer judges several small branches in turn, each verdict
 recorded. An agent whose report is in but whose background runs still hold a slot is stopped (TaskStop) once its work
@@ -263,3 +265,4 @@ the rung was right). Update the starting-rung table above when three or more lin
 | 2026-10-11 | Figures library and two figures (wip/figures-lib) | 1 (Haiku high), coordinator's rendered check | merged after one round of four fixes (a825f22b) | canvas fitted, units typeset, an unnamed mark named, a label moved |
 | 2026-10-11 | Back-reference rule and its rewrites (wip/style-backref) | verifier (Haiku medium), coordinator's merge | merged (29bc4805) | the review save of 1010b was a stale merge and was dropped; six closers from main restated by the coordinator |
 | 2026-10-11 | Cleanup: plans indexed and archived, precompute scripts merged (wip/cleanup-1011) | clerk-high (Haiku high), coordinator's merge | merged (3b08f7b9) | |
+| 2026-10-11 | Tier 5: J2 field, the turning Earth's frame, the node presets (wip/tier5-j2) | 1 (Haiku high), reviewed by Opus | pass with fixes (0a317bc7), held for the merge order | the capture's A5.45 renumbered A5.51 throughout (the row of 2026-10-10 above names it by its old id); the hand-worked gradient replaced by `calculus.gradient` (the builder's timing claim did not hold); an evidence crash, Kozai's (22/3)e swing, a truncation term; "σ" said of a proven range reworded |

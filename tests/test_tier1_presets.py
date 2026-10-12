@@ -52,7 +52,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     decimal,
     quoted,
 )
-from engine.tier1_vectors import angles, curvilinear, vector
+from engine.tier1_vectors import angles, curvilinear, helix, vector
 from engine.tier1_vectors.angles import cos, degrees, polar
 from engine.tier1_vectors.vector import Vector, Vector2, Vector3
 from engine.tier1_vectors.vector import agrees as vectors_agree
@@ -97,6 +97,10 @@ EXPECTED_EVENTS = {
         ("Dropped ball reaches y = 0 m", decimal("0.5", SECOND)),
     ],
     "SEMI_PARABOLA": [("Ball reaches y = 0 m", decimal("3", SECOND))],
+    "RIGHT_HAND_WHEEL": [],
+    "MIRROR_HELIX": [],
+    "LEFT_HANDED_WORLD": [],
+    "FLAT_CROSS_PRODUCT": [("Ball reaches y = 0 m", quoted("1.605768", SECOND))],
     "MONKEY_AND_HUNTER": [("Dart meets Monkey along x", decimal("1", SECOND))],
     "CLIFF_LAUNCH": [
         ("Ball reaches v_y = 0 m/s", quoted("0.76531", SECOND)),
@@ -169,6 +173,7 @@ EXPECTED_POSITIONS = {
     ("ROLLED_OFF_A_TABLE", "Rolled ball reaches y = 0 m"): at("1.5", "0"),
     ("ROLLED_OFF_A_TABLE", "Dropped ball reaches y = 0 m"): at("0", "0"),
     ("SEMI_PARABOLA", "Ball reaches y = 0 m"): at("30", "0"),
+    ("FLAT_CROSS_PRODUCT", "Ball reaches y = 0 m"): at("~0.788463", "0"),
     ("MONKEY_AND_HUNTER", "Dart meets Monkey along x"): at("20", "5.1"),
     ("CLIFF_LAUNCH", "Ball reaches v_y = 0 m/s"): at("~9.9416", "~32.870"),
     ("CLIFF_LAUNCH", "Ball reaches y = 0 m"): at("~43.587", "0"),
@@ -622,6 +627,7 @@ def test_every_explainer_has_its_sections_and_its_code_builds_the_same_scene(pre
         **{name: getattr(angles, name) for name in ("degrees", "polar", "spherical", "cos", "sin")},
         "PI": angles.PI,
         "curvilinear": curvilinear,
+        "helix": helix,
     }
     exec(code, namespace)
     built_by_preset = presets.load(preset)

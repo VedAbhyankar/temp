@@ -30,7 +30,7 @@ from engine.tier1_vectors.vector import Vector, Vector2, Vector3
 from engine.tier2_dynamics.units import NEWTON
 from engine.tier3_energy import energy
 from engine.tier5_gravitation import calculus, potential
-from engine.tier5_gravitation.units import GM, G, PLANETS
+from engine.tier5_gravitation.units import GM, OBLATENESS, PLANETS, G
 
 FORMULATIONS = ("potential", "force")
 INVERSE_SQUARE = 2  # our universe's power of distance in gravitation's law (A5.3)
@@ -208,11 +208,19 @@ class UniformField(Field):
 
 class PlanetField(Field):
     """A planet's pull, the planet the scene's background: a fixed sphere of G M and radius R,
-    its centre a depth R below the origin (A5.21, A5.27).
+    its centre a depth R below the origin (A5.21, A5.27), or at the origin (A5.27, centred).
 
         phi = G M (r - R) / (r R),   zero at the ground below the origin
 
-    Derivation: docs/tier_notes/tier5.md, "The planet's pull".
+    Centred, the scene's origin is the planet's centre and phi is zero far away; with its
+    oblateness to degree 2 (A5.46), the pole along the scene's last axis,
+
+        phi = -(G M / r) [1 - J2 (a_E / r)^2 P2(sin lat)],   P2(s) = (3 s^2 - 1) / 2,
+        sin lat = (x . k) / r
+
+    and the pull is -grad phi, the named gradient of the calculus (A5.18).
+
+    Derivation: docs/tier_notes/tier5.md, "The planet's pull" and "The oblate Earth: J2".
     """
 
     kind = "planet's pull"
@@ -220,42 +228,89 @@ class PlanetField(Field):
     external = True
     approximable = True  # a closed form follows it, its error bounded by variation (A5.28)
 
-    def __init__(self, planet, axes, formulation="potential"):
-        """planet: a name in units.PLANETS; axes: 2 or 3, the scene's."""
+    def __init__(self, planet, axes, formulation="potential", centred=False, degree=0):
+        """planet: a name in units.PLANETS; axes: 2 or 3, the scene's.
+
+        centred: the planet's centre at the origin, for a scene of orbits (A5.27, centred).
+        degree: 0 for a sphere, 2 for the planet's J2 (A5.46), on a centred planet only.
+        """
         super().__init__(formulation)
         if planet not in PLANETS:
             raise ValueError(f"a planet is one of {sorted(PLANETS)}, not {planet!r}")
         if axes not in (2, 3):
             raise ValueError("a planet's pull needs a scene of two or three axes")
-        self.planet = planet
+        if degree not in (0, 2):  # A5.46: a sphere, or degree 2
+            raise ValueError(f"a planet's field is of degree 0 or 2, not {degree!r} (A5.46)")
+        if degree == 2 and not centred:  # A5.46: J2 is read from the planet's centre
+            raise ValueError("an oblate planet's field needs the planet centred (A5.46)")
+        if degree == 2 and planet not in OBLATENESS:  # A5.46: only the Earth's J2 is read
+            raise ValueError(f"no J2 is held for {planet!r}; known: {sorted(OBLATENESS)} (A5.46)")
+        self.planet, self.centred, self.degree = planet, bool(centred), degree
         self.gm, self.radius = PLANETS[planet]
+        self.j2, self.reference = OBLATENESS[planet] if degree == 2 else (None, None)
         depth = (
             Vector2(0.0 * METRE, self.radius)
             if axes == 2
             else Vector3(0.0 * METRE, self.radius, 0.0 * METRE)
         )
-        self.centre = -depth  # straight below the origin, y down (A1.10)
+        self.centre = Vector.zero(axes, METRE) if centred else -depth  # A5.27: or below
+        # A5.28: a closed form of constant pull follows a body near the ground; an orbit
+        # about a centred planet turns its pull through a whole turn, so none follows it
+        self.approximable = not self.centred
 
     def parameters(self):
-        """G M, measured; the radius is the model's, exact by choice (A5.23, A5.27)."""
-        return [self.gm]
+        """G M, measured, and J2 when it acts; the radius is the model's (A5.23, A5.27)."""
+        return [self.gm] if self.j2 is None else [self.gm, self.j2]
 
     def given(self, values):
-        """This field with a stand-in for G M, if `values` names it (A5.23)."""
-        return self._with("gm", values[id(self.gm)]) if id(self.gm) in values else self
+        """This field with a stand-in for G M or J2, if `values` names them (A5.23)."""
+        field = self._with("gm", values[id(self.gm)]) if id(self.gm) in values else self
+        if self.j2 is not None and id(self.j2) in values:
+            field = field._with("j2", values[id(self.j2)])
+        return field
 
     def potential_at(self, at, masses=(), positions=(), metric=EUCLIDEAN):
-        """phi = G M (r - R) / (r R), zero at the ground below the origin (A5.27)."""
+        """phi at `at`: zero at the ground below the origin (A5.27), or far away, centred.
+
+        Centred, of degree 2: -(G M / r) [1 - J2 (a_E / r)^2 P2(sin lat)] (A5.46).
+        """
         r = metric.distance(at, self.centre, potential.sqrt)
-        return self.gm * (r - self.radius) / (r * self.radius)
+        if not self.centred:
+            return self.gm * (r - self.radius) / (r * self.radius)
+        if self.j2 is None:
+            return -(self.gm / r)
+        if metric.name != "euclidean":  # A5.46: latitude is Euclid's angle from the equator
+            raise ValueError("an oblate planet's latitude is read in Euclidean space (A5.46)")
+        s = _polar_part(at) / r  # sin lat; zero in a plane of two axes, the equator's
+        p2 = 1.5 * s * s - 0.5  # P2(s) = (3 s^2 - 1) / 2
+        ratio = self.reference / r
+        return -(self.gm / r) * (1.0 - self.j2 * ratio * ratio * p2)  # A5.46: degree 2
 
     def field_at(self, at, masses=(), positions=(), metric=EUCLIDEAN):
-        """g = -grad phi, or the law G M / r^2 toward the centre (A5.27)."""
+        """g = -grad phi, by the calculus's gradient, or the law the scene's formulation names
+        (A5.12, A5.27): G M / r^2 toward the centre, or, of degree 2, -grad phi worked by hand
+        (A5.46):
+
+            g = -(G M / r^3) [1 + (3/2) J2 (a_E/r)^2 (1 - 5 s^2)] x - 3 G M J2 a_E^2 (x . k) k / r^5
+
+        s = (x . k) / r; the centre at the origin. The two agree within their ranges (test).
+        """
         if self.formulation == "potential":
             return potential.force_from(lambda place: self.potential_at(place, metric=metric), at)
         d = self.centre - at
         r = metric.length(d, potential.sqrt)
-        return d * (1.0 / r) * (self.gm / (r * r))  # metric.direction(d), r measured once
+        central = d * (1.0 / r) * (self.gm / (r * r))  # metric.direction(d), r measured once
+        if self.j2 is None:
+            return central
+        if metric.name != "euclidean":  # A5.46: latitude is Euclid's angle from the equator
+            raise ValueError("an oblate planet's latitude is read in Euclidean space (A5.46)")
+        z = _polar_part(at)
+        s = z / r
+        ratio = self.reference / r
+        share = (1.5 * self.j2) * ratio * ratio  # (3/2) J2 (a_E / r)^2
+        bulge = central * (share * (1.0 - 5.0 * s * s))  # A5.46: the gradient's radial part
+        pole = _pole(at.axes) * ((2.0 * share) * self.gm * z / (r * r * r))  # and its polar part
+        return central + bulge - pole
 
     def forces(self, masses, positions, metric):
         """m g at each member's place."""
@@ -490,6 +545,21 @@ class Gravitation(Field):
     def central(self, metric):
         """True for the force law, and for -grad U in Euclidean space (A5.13)."""
         return self.formulation == "force" or metric.name == "euclidean"
+
+
+def _polar_part(x):
+    """x . k, the place's part along the pole, k the scene's last axis in three axes; zero in
+    a plane of two axes, which is the equator's (A5.46)."""
+    if x.axes == 2:
+        return 0.0 * x[0]
+    return x[2]
+
+
+def _pole(axes):
+    """k, the unit vector along the pole, the scene's last axis; in a plane of two axes, where
+    the plane is the equator, the zero vector (A5.46)."""
+    one, zero = Quantity(1.0, Dimension()), Quantity(0.0, Dimension())
+    return Vector(zero, zero, one) if axes == 3 else Vector(zero, zero)
 
 
 def _still(x):

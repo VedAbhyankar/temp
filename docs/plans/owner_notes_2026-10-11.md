@@ -31,3 +31,25 @@ Read with `owner_notes_2026-10-09.md` (items 25 to 57). Numbered on from there.
       (Pauli, Dirac 1928); Dirac's delta function, a physicist's object before Schwartz's distributions (1945)
       made it mathematics; Maxwell's displacement current, added for consistency and symmetry; vis viva and the
       quantity of motion, each argued for as the true measure of force.
+
+## The history of physics, the book's new form, the direction (evening)
+
+60. A road-tree of the history of physics: a graph flowing top to bottom in time, granular and detailed and also
+    organised by category, from a definite and reliable beginning to the present. Every node a paradigm, viewpoint or
+    worldview with enough established, coherent literature to stand as one. Coverage: the physics before the classical
+    period around the world, from antiquity to the eve of the Newtonian era; the pre-Newtonian; the Newtonian with
+    kinematics; classical physics in all its branches (gravitation, forces, Lagrange, Hamilton, electrostatics,
+    magnetism, Maxwell and the rest); relativity; quantum mechanics; quantum field theory; the standard model and what
+    lies beyond it; the surrounding sciences (thermodynamics, statistical mechanics); cosmology (ΛCDM and its
+    precursors). Each node with a detailed literature survey covering every aspect. Comprehensive and worldwide, with
+    attention to definitive contributions less often mentioned because of bias: India (ancient and twentieth-century),
+    China, and every other region that contributed.
+61. The book becomes this whole history, told as a university physics book with its proofs, mathematics and physics.
+    The project mutates into that. The engine was built from plain kinematics; the book is presented as a history of
+    physics, which today begins only at Galileo's time and will begin at the reliable beginning of item 60 and run to
+    modern physics.
+62. Long term: an advanced engine for realistic live simulations ("like the keplar project", the owner's words),
+    after the restructuring that separates the physics and the mathematics engines.
+63. More and more advanced: general relativity, quantum mechanics and what follows them are the direction now.
+64. Every instruction is thought through before it is characterised, divided, delegated, scheduled and executed.
+65. Reports to the owner stay at the level of capabilities, tiers and plans, without the individual fixes.

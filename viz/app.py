@@ -40,6 +40,7 @@ from viz.comparisons import REFUSED, Comparisons
 from viz.drawer import Drawer, SwitchedPage
 from viz.energy_panel import EnergyPanel
 from viz.energy_view import EnergyGraph
+from viz.mass_view import MassGraph
 from viz.frame_stack import FrameStackView
 from viz.spacetime_view import SpacetimeView
 from viz.environment_panel import EnvironmentPanel
@@ -239,6 +240,9 @@ class SandboxWindow(
         page.add("error", "Error", self.error_graph, "Simulated less calculated, with the range")
         page.add("energy", "Energy", self.energy_graph, "The selected body's energies")
         page.set_shown("energy", False)
+        self.mass_graph = MassGraph()  # Tier 4: each rocket's mass as it burns
+        page.add("mass", "Mass", self.mass_graph, "Each rocket's mass against time")
+        page.set_shown("mass", False)
         self.spacetime = SpacetimeView(self)  # Tier 13b: world lines in a chosen frame
         page.add("spacetime", "Spacetime", self.spacetime, "World lines, ct against x, in a frame")
         page.extras.addWidget(self.graph_header)

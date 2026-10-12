@@ -31,6 +31,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     require,
 )
 from engine.tier0_kinematics_scalar.quantity import agrees as quantities_agree
+from engine.tier0_kinematics_scalar.quantity import rounded_up  # noqa: F401  (the sandbox writes ranges rounded up)
 from engine.tier1_vectors import closed_form as vector_calculator
 from engine.tier1_vectors.assumptions import ASSUMPTIONS as TIER1_ENGINE
 from engine.tier1_vectors.telemetry import TELEMETRY
@@ -60,6 +61,7 @@ from engine.tier12_thermodynamics.statistical_assumptions import (
 from engine.tier11c_fields_that_move.assumptions import ASSUMPTIONS as TIER11C_ENGINE
 from simulation import oscillator
 from simulation.gas_assumptions import TIER12_GAS_ASSUMPTIONS as TIER12_GAS_SIMULATION
+from simulation import handedness as frame_sense
 from simulation import phase_patch as patches
 from simulation import prescribed
 from simulation.assumptions import ASSUMPTIONS as TIER0_SIMULATION
@@ -304,6 +306,11 @@ def snapshot(scene):
                 ),  # A2.2; A1.26: its length by the universe's norm
                 "turning_left_out": _figure_or_none(scene.turning_left_out(obj.id)),  # A5.27
             }
+            if scene.planet_spin is not None and scene.axes == 3:  # A5.45: the Earth's view
+                body["planet_fixed"] = {
+                    key: figure(value, norm)
+                    for key, value in scene.planet_fixed(obj.id).items()
+                }  # x', v', centrifugal and Coriolis, beside the inertial x and v
             if obj.radius is not None:
                 body["radius"] = figure(obj.radius)
             if obj.shape is not None:
@@ -360,6 +367,7 @@ def snapshot(scene):
         "stopped": scene.stopped,
         "objects": objects,
         "paths": prescribed.rows(scene, figure),  # A1.25: each prescribed path, split
+        "handedness": frame_sense.snapshot(scene, figure),  # A1.27: the axes and cross products
         "events": event_rows(scene),
     }
 
@@ -531,7 +539,7 @@ def displacement(scene, object_id, since=0.0):
 
 
 def orbit(scene, object_id):
-    """A body's orbit about its primary, for the vector views (A5.45): the primary is the body
+    """A body's orbit about its primary, for the vector views (A5.51): the primary is the body
     of the greatest G M besides it, read as the two bodies alone. {"primary": its id,
     "centre": the primary's place, "e_vector": the eccentricity vector e, "drawn": e p, a
     length along e from the primary (p = h.h / mu, the conic's semi-latus rectum, so the arrow
@@ -540,7 +548,7 @@ def orbit(scene, object_id):
     each a figure; None for a body with no mass, the primary itself, or a scene without
     gravitation between bodies."""
     from engine.tier5_gravitation.units import G
-    from simulation.orbit_readings import kepler_state  # A5.45
+    from simulation.orbit_readings import kepler_state  # A5.51
 
     if not scene.gravitation or scene.axes == 1:
         return None
@@ -768,7 +776,12 @@ def schedule_rows(scene, object_id=None):
             force = None if change.force is None else figure(change.force)
             row |= {"kind": "force", "name": change.name, "force": force}
         else:
-            row |= {"kind": "acceleration", "acceleration": figure(change.acceleration)}
+            row |= {
+                "kind": "acceleration",
+                "acceleration": figure(change.acceleration),
+                "until": None if change.until is None else figure(change.until),
+                "total": figure(scene.acceleration_from_change(change)),  # A0.26: the sum
+            }
         rows.append(row)
     return rows
 
@@ -1181,8 +1194,9 @@ def system(scene):
         start_v = [since["v"].get(o.id, v) for o, v in zip(bodies, start_v)]
         start_omega |= since["omega"]
     momentum_now = scene.total_momentum()
+    start_masses = [scene.start_mass(o.id) for o in bodies]  # A4.15: a rocket's, full
     momentum_start = momenta.total_momentum(
-        list(zip(masses, start_v)), scene.rule("A2.2")
+        list(zip(start_masses, start_v)), scene.rule("A2.2")
     )  # A2.2, as the universe has it
     found = {
         "since": figure(since["time"] if since else 0.0 * SECOND),
@@ -1193,8 +1207,10 @@ def system(scene):
         "momentum_kept": vectors_agree(momentum_now, momentum_start),
     }
     if scene.axes == 2:  # A5.13: the system's angular momentum about the origin, in a plane
-        spin_now = _angular_momentum(bodies, now_x, now_v, lambda o: o.particle.omega)
-        spin_start = _angular_momentum(bodies, start_x, start_v, lambda o: start_omega.get(o.id))
+        spin_now = _angular_momentum(scene, bodies, now_x, now_v, lambda o: o.particle.omega)
+        spin_start = _angular_momentum(
+            scene, bodies, start_x, start_v, lambda o: start_omega.get(o.id)
+        )
         found["angular_momentum"] = figure(spin_now)
         found["angular_momentum_start"] = figure(spin_start)
         found["angular_momentum_kept"] = quantities_agree(spin_now, spin_start)
@@ -1439,12 +1455,13 @@ def turning(scene, object_id):
     }
 
 
-def _angular_momentum(bodies, positions, velocities, spin_of):
+def _angular_momentum(scene, bodies, positions, velocities, spin_of):
     """The bodies' angular momentum about the origin in a plane: each one's
-    orbit, x cross m v, and a rigid body's spin, I omega, besides (A6.7)."""
+    orbit, x cross m v by the scene's cross product (A1.27), and a rigid body's spin,
+    I omega, besides (A6.7)."""
     total = None
     for obj, x, v in zip(bodies, positions, velocities):
-        part = x.cross(v * obj.mass)
+        part = scene.cross(x, v * obj.mass)  # A1.27: L flips in a left-handed world
         if obj.shape is not None:
             omega = spin_of(obj)
             if omega is not None:

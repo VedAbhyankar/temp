@@ -252,7 +252,7 @@ class VectorArrows:
         """The eccentricity vector e of the body's orbit, from its primary, drawn as the length
         e p at the view's scale (p = h.h / mu); named with |e| and the energy's verdict; and
         the angular momentum per unit mass h at the body: a dot in a ring along +z (out of the
-        page), a cross along -z, with its size (A5.45)."""
+        page), a cross along -z, with its size (A5.51)."""
         dx, dy = projection.offset(*values_of(drawn))
         offset = (dx * projection.scale, dy * projection.scale)
         colour, width, style = self.kind_pen("eccentricity")

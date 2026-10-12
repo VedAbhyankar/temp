@@ -29,10 +29,13 @@ from viz.constraints_panel import ConstraintsSection
 from viz.contact_overlay import ContactOverlay
 from viz.frame_panel import FramePanel
 from viz.gas_overlay import GasOverlay
+from viz.handedness_overlay import TIP as HANDEDNESS_TIP
+from viz.handedness_overlay import HandednessOverlay
 from viz.gas_panel import GasPanel
 from viz.grid_layers import GridLayersOverlay, GridLayersPage
 from viz import path_overlay
 from viz.readings_panels import ContactsPanel
+from viz.rockets_panel import RocketsPanel
 from viz.saved_run_panel import SavedRunOverlay, SavedRunPanel
 
 
@@ -94,6 +97,12 @@ def install(window):
         window.constraint_overlay, "Constraints: joints, friction cones, stick or slip",
         CONSTRAINTS_TIP, ("plane",),
     )  # fmt: skip
+    window.rockets_panel = window.add_readings_page(
+        "rockets", "Rockets", RocketsPanel(*_rocket_calls(window)),
+        "Each rocket's mass, stage, thrust and speed gained; add a rocket or a stage (Tier 4)",
+        shown=lambda snapshot: snapshot["axes"] > 1,
+        read=lambda scene, snapshot, page: page.refresh(scene),
+    )  # fmt: skip
     window.springs_panel = window.add_readings_page(
         "springs", "Springs", SpringsPanel(*_spring_calls(window)),
         "Each spring's stretch, tension and energy, each chain's modes, each string (Tier 9)",
@@ -142,6 +151,11 @@ def install(window):
         ("plane", "solid"),
     )  # fmt: skip
     path_overlay.install(window)  # Tier 1, re-opening 9: prescribed paths, T, N, ρ
+    window.handedness_overlay = HandednessOverlay()
+    window.handedness_action = window.add_overlay(
+        window.handedness_overlay, "Frame: axes x, y, z and the cross products", HANDEDNESS_TIP,
+        ("plane", "solid"), shown=False,
+    )  # fmt: skip
 
 
 SAVED_TIP = (
@@ -196,6 +210,40 @@ def _spring_calls(window):
                 window.scene, body, drag_coefficient, density, diameter))  # fmt: skip
 
     return add, remove, air
+
+
+def _rocket_calls(window):
+    """The Rockets page's three calls, each made through the window's one place for edits
+    (A4.15): a rocket at the origin and at rest, a stage under the chosen rocket's, and its
+    thrust's direction."""
+
+    def add_rocket(name, payload, angles):
+        def add():
+            zero = ["0"] * window.scene.axes
+            return window.scene.add_rocket(
+                name or f"Rocket {len(window.scene.rockets()) + 1}",
+                x=inputs.entered_vector("position", zero),
+                v=inputs.entered_vector("velocity", zero),
+                payload=inputs.entered("mass", payload),
+                direction=inputs.direction(angles),
+            )
+
+        window._attempt("Add rocket", add)
+
+    def add_stage(rocket, dry, propellant, flow, exhaust_speed):
+        if rocket is None:
+            return
+        window._attempt("Add stage", lambda: window.scene.add_stage(
+            rocket, inputs.entered("mass", dry), inputs.entered("mass", propellant),
+            inputs.flow(flow), inputs.entered("velocity", exhaust_speed)))  # fmt: skip
+
+    def direction(rocket, angles):
+        if rocket is None:
+            return
+        window._attempt("Point thrust", lambda: window.scene.set_thrust_direction(
+            rocket, inputs.direction(angles)))  # fmt: skip
+
+    return add_rocket, add_stage, direction
 
 
 GRID_TIP = (

@@ -17,7 +17,7 @@ ellipse, |e| < 1), eps >= 0 unbound (a parabola or a hyperbola, |e| >= 1); and
 A plane's vectors are lifted into space for the cross products (z = 0) and the eccentricity
 vector is laid back in the plane; the lift and the laying back are the two changes of
 representation, written once each below. Every number is a Quantity with its range, so the
-verdict "bound" is proven only where the whole range of eps lies below zero (A5.45).
+verdict "bound" is proven only where the whole range of eps lies below zero (A5.51).
 """
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity, sqrt
@@ -54,7 +54,7 @@ def kepler_state(scene, primary_id, body_id):
     energy: eps = v.v/2 - mu/|r|, per unit reduced mass, J/kg;
     identity: 1 + 2 eps h.h / mu^2, which equals e^2 in the Kepler problem;
     verdict: "bound" (eps proven below zero), "unbound" (proven at or above zero), or
-    "undecided" (the range of eps straddles zero) (A5.45);
+    "undecided" (the range of eps straddles zero) (A5.51);
     a: the semi-major axis -mu / (2 eps) where bound, else None.
     """
     primary, body = scene.reading(primary_id), scene.reading(body_id)
@@ -62,14 +62,14 @@ def kepler_state(scene, primary_id, body_id):
     mu = _gm(primary) + _gm(body)
     distance = r.magnitude()
     space_r, space_v = in_space(r), in_space(v)
-    h = space_r.cross(space_v)
-    e_space = space_v.cross(h) * (1.0 / mu) - space_r * (1.0 / distance)
+    h = scene.cross(space_r, space_v)  # A1.27: h flips in a left-handed world
+    e_space = scene.cross(space_v, h) * (1.0 / mu) - space_r * (1.0 / distance)  # A1.27: e does not
     e_vector = in_plane(e_space, r.axes)
     energy = v.dot(v) * 0.5 - mu * (1.0 / distance)
     identity = Quantity(1.0, DIMENSIONLESS) + energy * h.dot(h) * (2.0 / (mu * mu))
-    if energy.upper < 0.0:  # A5.45: bound only where the whole range of eps is below zero
+    if energy.upper < 0.0:  # A5.51: bound only where the whole range of eps is below zero
         verdict = "bound"
-    elif energy.lower >= 0.0:  # A5.45: unbound where the whole range is at or above zero
+    elif energy.lower >= 0.0:  # A5.51: unbound where the whole range is at or above zero
         verdict = "unbound"
     else:
         verdict = "undecided"

@@ -72,6 +72,7 @@ EXPECTED_EVENTS = {
         ("Rocket reaches x = 0 m", quoted("55.3195", SECOND)),
     ],
     "TRIP": [("Car reaches v = 0 m/s", decimal("35", SECOND))],
+    "ADDED_ACCELERATION": [("Ball reaches x = 0 m", quoted("4.712", SECOND))],
     "CAR_FROM_REST": [],
     "ODD_NUMBERS": [],
     "ACHILLES_AND_THE_TORTOISE": [

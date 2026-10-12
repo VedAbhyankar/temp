@@ -530,6 +530,7 @@ JPL Horizons. Each row is a figure a preset needs that these reads did not settl
 | — | The Moon's J₂, C₂₂ and their σ; the Earth's J₃ | F. G. Lemoine et al., *Geophys. Res. Lett.* 41, 3382 (2014); IERS 2010 or EGM2008 | out |
 | — | The US Standard Atmosphere 1976's layer constants, Table 4 | NOAA-S/T 76-1562 (1976) | the constants in the plan from the standard's definitions; the page to cite |
 | — | The Saturn V's iterative guidance mode and its cycle time; the Apollo entry guidance | Chandler and Smith, *J. Spacecraft Rockets* 4, 898 (1967); Graves and Harpold, NASA TN D-6725 (1972) | out |
+| — | Apollo 11's parking orbit as recorded (a = 6 562.8 km and i = 32.52° are the plan's, item 9), and any tracked rate of its node | S3, Earth Parking Orbit table; S2 section 5 | out: PARKING_ORBIT_NODE_DRIFT sets the run beside the formula only |
 
 ## Tier 8, contact and friction history (`simulation/presets/tier8_history.py`)
 
@@ -555,3 +556,14 @@ Traced on 2026-10-09. Still to read:
 | Lead's density, 11340 kg/m³ near 20 °C | CRC Handbook, "Density of metals" | chosen, for the leaden globe's unrecorded size |
 | The standard atmosphere's density at 4000 m, about 0.82 kg/m³ | U.S. Standard Atmosphere (1976), Table I | in the skydiver's explainer, from memory |
 | Tipler (1987) p. 105, Ardley (1994) p. 57 and the Exploratorium on a skydiver's terminal speed | the books themselves | read through the Physics Factbook's quotations |
+
+## Tier 4, a body that sheds mass (`simulation/presets/tier4_rockets.py`, `simulation/datasets/goddard.py`)
+
+Traced on 2026-10-11. Still to read:
+
+| Figure | Source to read | State |
+|---|---|---|
+| Goddard's diary for 16 March 1926 ("It rose 41 feet & went 184 feet in 2.5 secs.") and his account of 17 March | E. C. Goddard and G. E. Pendray (eds.), *The Papers of Robert H. Goddard*, McGraw-Hill (1970), vol. 2, the page | read through This Day in Aviation's quotation (2026-10-11) |
+| The rocket's fuelled weight (about 10.4 lb) and its thrust (about 9 lb, 40 N) | the Papers, or Goddard's own report to the Smithsonian | This Day in Aviation's figures, no source named; GODDARD_1926 uses neither as data |
+| Tsiolkovsky's table of speeds against M₁/M, and his V₁ = 5 700 m/s for hydrogen and oxygen | K. E. Tsiolkovsky, *Nauchnoe Obozrenie* (1903), no. 5, 45–75, the scan | the formula is his; the four speeds in TSIOLKOVSKY_1903 are computed from it |
+| The Saturn V S-II's structure and propellant masses, with their σ | MPR-SAT-FE-69-9 (S1), the mass tables | about 36 t and 450 t, used only as an order in TWO_STAGES |

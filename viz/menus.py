@@ -77,7 +77,7 @@ class Menus:
             "Orbit: eccentricity vector and angular momentum", self._set_orbit, None, True,
             False,
             "Each body's orbit about the body of greatest G M besides it, read as the two alone "
-            "(A5.45): the eccentricity vector e from that body, drawn as e p (p = h.h / mu), "
+            "(A5.51): the eccentricity vector e from that body, drawn as e p (p = h.h / mu), "
             "and h = r x v at the body, out of the page or into it",
         )  # fmt: skip
         self.components_action = a(
@@ -304,6 +304,7 @@ class Menus:
                              (self.force_arrows_action, "forces"),
                              (self.components_action, "components"),
                              (self.orbit_action, "orbit"),
+                             (self.handedness_action, "handedness"),
                              (self.time_graphs_action, "time graphs")):  # fmt: skip
             action.setChecked(name in chosen)
 
