@@ -66,6 +66,7 @@ from simulation.presets.tier7_billiards import TIER7_BILLIARDS_PRESETS, TIER8_BI
 from simulation.presets.tier7_universes import TIER7_UNIVERSE_PRESETS
 from simulation.presets.universes import UNIVERSE_PRESETS
 from simulation.presets.tier13b import TIER13B_PRESETS
+from simulation.presets.tier15d import TIER15D_PRESETS
 from simulation.scene import Scene
 
 ALL = (
@@ -129,6 +130,7 @@ ALL = (
     + TIER12_TRIGGER_PRESETS
     + UNIVERSE_PRESETS
     + TIER13B_PRESETS
+    + TIER15D_PRESETS
 )
 
 __all__ = ["ALL", "Preset", "find_preset", "load"]
