@@ -25,7 +25,7 @@ def _bin_probabilities(sigma, bins_per_sigma=4, reach=4):
 @pytest.mark.xfail(strict=True, reason="the walkers' profile is noisier than one percent: the trigger")
 def test_the_walkers_cannot_give_the_profile_to_one_percent():
     # Each walker's place at T is Gaussian with variance 2 D T, exactly, since Brownian
-    # increments are independent; the walkers are sampled at T, not stepped.
+    # increments are independent; the walkers are sampled at T in one draw each.
     sigma = math.sqrt(2.0 * D * T)
     rng = random.Random(1)
     positions = [rng.gauss(0.0, sigma) for _ in range(WALKERS)]

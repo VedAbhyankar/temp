@@ -23,9 +23,11 @@ HEADER = "| Id | Tier | Layer | Title | Former id |\n|---|---|---|---|---|\n"
 
 
 def _key(entry):
-    """An entry's place in the table: its tier, then its number."""
-    tier, number = entry["id"][1:].split(".")
-    return int(tier), int(number)
+    """An entry's place in the table: its tier, then its sub-tier's letter (13a), then its
+    numbers, so A13a.0.1 follows A13.29 and precedes A13b's."""
+    major, _, numbers = entry["id"][1:].partition(".")
+    found = re.fullmatch(r"(\d+)([a-z]?)", major)
+    return int(found.group(1)), found.group(2), tuple(int(n) for n in numbers.split("."))
 
 
 def table(text):
