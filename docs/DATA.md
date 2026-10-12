@@ -82,10 +82,13 @@ The Hulse-Taylor binary pulsar is set against the quadrupole formula in Tier 15d
 | Companion mass | 1.390 M_⊙ | 0.001 | abstract, Section 5 |
 | Orbital period P_b | 0.322997448918 d = 27 906.979586515 s | 3 × 10⁻¹² d = 2.6 × 10⁻⁷ s | Table 2 |
 | Eccentricity e | 0.6171340 | 4 × 10⁻⁷ | Table 2 |
+| Periastron advance ω̇ | 4.226585 deg/yr | 4 × 10⁻⁶ deg/yr | Table 2 |
+| Einstein delay γ | 0.004307 s | 4 × 10⁻⁶ s | Table 2 (column headed ms, value in s) |
 | Observed Ṗ_b | −2.423 × 10⁻¹² | 0.001 × 10⁻¹² | Table 2 |
 | Galactic Ṗ_b | −0.025 × 10⁻¹² | 0.004 × 10⁻¹² | Section 4.1 |
 | Intrinsic Ṗ_b | −2.398 × 10⁻¹² | 0.004 × 10⁻¹² | Section 4.1, eq. 15 |
 | Observed over predicted | 0.9983 | 0.0016 | abstract, Section 5 |
 
 The paper's printed prediction, −2.40263 × 10⁻¹² with 0.00005 × 10⁻¹², is not a row: it is a prediction, and
-Tier 15d computes its own from the masses, with the mass uncertainties propagated independently.
+Tier 15d computes its own from ω̇, γ, P_b and e, which carries the masses' anticorrelation (A15d.2), and
+reproduces it: −2.40263 × 10⁻¹² with 0.00006 × 10⁻¹².

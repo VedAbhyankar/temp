@@ -36,10 +36,10 @@ The steps, in linearised gravity (weak field, slow motion; A15d.1):
 1. Write the metric as g = η + h with |h| ≪ 1 (the weak field of Tier 15a). In the Lorenz gauge the
    trace-reversed h̄ obeys □h̄_μν = −16πG T_μν / c⁴.
 2. Solve with the retarded Green's function. Far from the source, at distance r, the wave is
-   h̄_ij = (2G / (c⁴ r)) ∫ T_ij(t − r/c, x′) d³x′.
+   h̄_ij = (4G / (c⁴ r)) ∫ T_ij(t − r/c, x′) d³x′.
 3. Conservation of the energy-momentum tensor, ∂_μ T^μν = 0, turns the integral of T_ij into the second
-   time derivative of the mass quadrupole: ∫ T^ij d³x = ½ d²/dt² ∫ T^00 x^i x^j d³x. For point masses at
-   rest in the slow limit, that is ½ d²I_ij/dt² with I_ij = Σ m x_i x_j (Newtonian).
+   time derivative of the mass quadrupole: ∫ T^ij d³x = (1/2c²) d²/dt² ∫ T^00 x^i x^j d³x. In the slow limit
+   T^00 = ρc², so that is ½ d²I_ij/dt² with I_ij = Σ m x_i x_j (Newtonian), and h̄_ij = (2G / (c⁴ r)) Ï_ij.
 4. Take the transverse-traceless part of the wave. Its amplitude is h^TT_ij = (2G / (c⁴ r)) Ï_ij^TT.
 5. The power carried away is P = (G / 5c⁵) ⟨ dddot{Q}_ij dddot{Q}_ij ⟩ with the traceless quadrupole
    Q_ij = I_ij − δ_ij I_kk / 3 (the Einstein quadrupole formula; Landau and Lifshitz, The Classical Theory of
@@ -58,21 +58,35 @@ The waveform, the spin's contribution and the tidal terms are outside it. The en
 
 ## The agreement
 
-The engine's prediction, from the masses, the period and the eccentricity, is
-Ṗ_b = −2.40210 × 10⁻¹² with a standard uncertainty of 0.00200 × 10⁻¹² from the masses (their independent
-standard uncertainties of 0.001 M_⊙ each), and a range of three standard uncertainties, ± 0.00601 × 10⁻¹².
-The measurement is −2.398 ± 0.004 × 10⁻¹²: the separation is 1.03 σ at the measured σ, and the prediction's
-range contains the measurement, so the verdict is "agrees" (A0.40). The ratio of measured to predicted is
-0.9983, the paper's figure, with its ± 0.0016 from both uncertainties. The paper's own printed prediction,
-−2.40263 × 10⁻¹² ± 0.00005, uses the masses' correlations and is 0.26 σ of the engine's range from it.
+The two masses are not independent measurements. Both come from the periastron advance
+ω̇ = 4.226585(4) deg/yr and the Einstein delay γ = 4.307(4) ms through general relativity's post-Keplerian
+terms (A15d.2):
+
+    ω̇ = 3 (2π/P_b)^(5/3) (T_⊙ M)^(2/3) / (1 − e²),    γ = e (P_b/2π)^(1/3) T_⊙^(2/3) m_c (m_p + 2m_c) M^(−4/3).
+
+ω̇ fixes M = 2.82836 M_⊙ to a relative 1.5 × 10⁻⁶; γ then fixes m_c = 1.39050 M_⊙ to 0.001, and
+m_p = M − m_c, so the errors of m_p and m_c are equal and opposite. Since Ṗ_b ∝ m_p m_c M^(−1/3), a shift δ of
+m_c at fixed M moves ln|Ṗ_b| by (1/m_c − 1/m_p) δ = 0.024 δ; for independent masses each would move it by about 0.6 δ. T_⊙ cancels: ω̇ gives T_⊙M, and γ the ratio m_c/M.
+
+The engine's prediction, propagated from ω̇, γ, P_b and e (`timing_period_derivative`), is
+Ṗ_b = −2.40263 × 10⁻¹² with a standard uncertainty of 0.000056 × 10⁻¹², a range of three standard
+uncertainties, ± 0.00017 × 10⁻¹²: the paper's printed −2.40263 ± 0.00005 (Section 5, eq. 22). The four
+measurables are taken as independent (an estimate: their covariances are not printed; the paper's Monte Carlo
+over them gives 0.00005). Propagating the printed masses as independent instead gives −2.40210 ± 0.00200: the
+masses' rounding to 0.001 drops 0.00038 M_⊙ from the sum, and the independent errors overstate the
+uncertainty 36 times.
+
+The measurement is −2.398 ± 0.004 × 10⁻¹²: the separation is 1.16 σ at the combined σ, within 3σ, so the
+verdict is "agrees" (A0.40). The ratio of measured to predicted from the printed figures is 0.9981 ± 0.0017;
+the paper prints 0.9983 ± 0.0016, 0.1σ from it, presumably from its unrounded intrinsic decay.
 
 The preset HULSE_TAYLOR_DECAY runs the orbit and sets the prediction beside the measurement:
 [The Hulse-Taylor pulsar's orbit shrinks](preset:HULSE_TAYLOR_DECAY).
 
 ## Sources and what was not read
 
-- arXiv:1606.02744 (Weisberg and Huang): read as a PDF on 2026-10-12. The masses, P_b, e, the observed and
-  intrinsic period derivatives, the ratio, and the printed prediction are as printed there. Its journal
+- arXiv:1606.02744 (Weisberg and Huang): read as a PDF on 2026-10-12. The masses, P_b, e, ω̇, γ (Table 2 heads
+  its column ms but prints 0.004307, the value in seconds), the observed and intrinsic period derivatives, the ratio, and the printed prediction are as printed there. Its journal
   volume, ApJ 829, 55, and DOI are confirmed by Crossref.
 - Peters and Mathews, Phys. Rev. 131, 435–440 (1963), doi:10.1103/PhysRev.131.435, confirmed by Crossref. Its text
   was not read: the formula for the averaged power is cited as Peters and Mathews' result.

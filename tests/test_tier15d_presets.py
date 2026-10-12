@@ -4,8 +4,8 @@ explainer prints, checked against the engine."""
 import math
 
 from engine.tier0_kinematics_scalar.quantity import SECOND, Quantity
-from engine.tier15d_waves.hulse_taylor import ECCENTRICITY, MASS_COMPANION, MASS_PULSAR, PERIOD
-from engine.tier15d_waves.inspiral import cumulative_periastron_shift, period_derivative
+from engine.tier15d_waves.hulse_taylor import ADVANCE, ECCENTRICITY, EINSTEIN_DELAY, PERIOD
+from engine.tier15d_waves.inspiral import cumulative_periastron_shift, timing_period_derivative
 from simulation import readings
 from simulation.datasets import find
 from simulation.presets import find_preset
@@ -36,30 +36,30 @@ def test_the_dataset_holds_the_figures_as_printed_with_their_uncertainties():
 
 
 def test_the_predicted_decay_agrees_with_the_printed_ratio():
-    prediction = period_derivative(MASS_PULSAR, MASS_COMPANION, PERIOD, ECCENTRICITY)
+    prediction = timing_period_derivative(ADVANCE, EINSTEIN_DELAY, PERIOD, ECCENTRICITY)
     ratio = -2.398e-12 / prediction.value
     assert abs(ratio - 0.9983) < 3 * 0.0016
 
 
 def test_the_cumulative_shift_is_a_parabola_in_time():
     """Doubling the elapsed time quadruples the shift, since δt = (1/2) Ṗ t² / P_0."""
-    rate = period_derivative(MASS_PULSAR, MASS_COMPANION, PERIOD, ECCENTRICITY)
+    rate = timing_period_derivative(ADVANCE, EINSTEIN_DELAY, PERIOD, ECCENTRICITY)
     one = cumulative_periastron_shift(rate, PERIOD, Quantity(10 * YEAR, SECOND)).value
     two = cumulative_periastron_shift(rate, PERIOD, Quantity(20 * YEAR, SECOND)).value
     assert math.isclose(two / one, 4.0, rel_tol=1e-12)
 
 
 def test_the_shift_from_1975_to_2015_is_the_figure_the_explainer_prints():
-    """The prediction's shift after 40 years: about -68.58 s, with 0.06 s as one standard uncertainty."""
-    rate = period_derivative(MASS_PULSAR, MASS_COMPANION, PERIOD, ECCENTRICITY)
+    """The prediction's shift after 40 years: about -68.59 s, with 0.0016 s as one standard uncertainty."""
+    rate = timing_period_derivative(ADVANCE, EINSTEIN_DELAY, PERIOD, ECCENTRICITY)
     shift = cumulative_periastron_shift(rate, PERIOD, Quantity(40 * 365.25 * 86400.0, SECOND))
-    assert abs(shift.value - (-68.58)) < 0.01
-    assert abs(shift.radius / 3 - 0.057) < 0.002
-    assert "−68.58 s" in EXPLAINER
+    assert abs(shift.value - (-68.59)) < 0.005
+    assert abs(shift.radius / 3 - 0.0016) < 0.0001
+    assert "−68.59 s" in EXPLAINER
 
 
 def test_the_explainer_prints_the_engine_figures():
-    prediction = period_derivative(MASS_PULSAR, MASS_COMPANION, PERIOD, ECCENTRICITY)
-    assert f"{prediction.value / 1e-12:.5f}" == "-2.40210"
-    assert "600 σ" in EXPLAINER and "1.03 σ" in EXPLAINER and "0.9983" in EXPLAINER
+    prediction = timing_period_derivative(ADVANCE, EINSTEIN_DELAY, PERIOD, ECCENTRICITY)
+    assert f"{prediction.value / 1e-12:.5f}" == "-2.40263"
+    assert "600 σ" in EXPLAINER and "1.16 σ" in EXPLAINER and "0.9981" in EXPLAINER
     assert "45 233" in EXPLAINER

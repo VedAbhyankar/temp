@@ -45,6 +45,15 @@ HULSE_TAYLOR = Dataset(
             note="Table 2, as printed: 0.6171340(4).",
         ),
         measured(
+            "periastron advance ω̇", "4.226585", "0.000004", DIMENSIONLESS, WEISBERG_HUANG,
+            note="Table 2, in degrees per Julian year: 4.226585(4).",
+        ),
+        measured(
+            "Einstein delay γ", "0.004307", "0.000004", SECOND, WEISBERG_HUANG,
+            note="Table 2: 0.004307(4) under a column headed ms; the value is in seconds, 4.307 ms, "
+            "the one that gives the printed masses.",
+        ),
+        measured(
             "observed period derivative Ṗ_b^obs", "-2.423e-12", "0.001e-12", DIMENSIONLESS,
             WEISBERG_HUANG, note="Table 2: −2.423(1) × 10⁻¹², before the Galactic correction.",
         ),

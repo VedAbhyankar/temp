@@ -9,14 +9,16 @@ Peters and Mathews (1963) for the radiated power, and Peters (1964) for its orbi
 T_⊙ = G M_⊙ / c³: the Sun's gravitational parameter G M_⊙ is Tier 5's SUN_GM, known far better than
 G or M_⊙ apart, and c is Tier 13b's C. G itself is never needed.
 
-The prediction's range comes from first-order propagation: each input's standard uncertainty
+period_derivative's range comes from first-order propagation: each input's standard uncertainty
 (the masses, the period, the eccentricity, the Sun's G M) times its partial derivative of
-ln|dP_b/dt|,
-summed in quadrature. The second-order terms are below 10⁻⁵ relative at the pulsar's uncertainties.
-The range is SIGMAS such standard uncertainties (A0.40).
+ln|dP_b/dt|, summed in quadrature, with the inputs independent. The range is SIGMAS such standard
+uncertainties (A0.40). A pulsar's two masses are not independent: both come from the measured
+periastron advance ω̇ and Einstein delay γ, ω̇ fixes their sum far better than either, and their
+errors are anticorrelated. timing_period_derivative therefore starts from ω̇, γ, P_b and e (A15d.2)
+and propagates their standard uncertainties; G M_⊙ cancels from it.
 
-Assumption A15d.1 (weak field, slow motion, point masses, orbit-averaged) is enforced where the
-checks below cite it. Derivation: docs/tier_notes/tier15d.md.
+Assumptions A15d.1 (weak field, slow motion, point masses, orbit-averaged) and A15d.2 (the masses
+from general relativity's ω̇ and γ) are enforced where the checks below cite them. Derivation: docs/tier_notes/tier15d.md.
 """
 
 import math
@@ -106,3 +108,57 @@ def cumulative_periastron_shift(period_rate, period, elapsed):
         period.radius / SIGMAS / p0,
     )
     return Quantity(shift, SECOND, radius=SIGMAS * abs(shift) * relative)
+
+
+def masses_from_timing(advance, delay, period, eccentricity):
+    """The two masses, in solar masses, from the periastron advance and the Einstein delay (A15d.2).
+
+    advance: ω̇ in rad/s; delay: γ in s; period: P_b in s; eccentricity: e. General relativity's
+    first post-Keplerian terms (Weisberg and Huang 2016, eqs. 16 and 17; Damour and Deruelle 1986):
+
+        ω̇ = 3 (2π/P_b)^(5/3) (T_⊙ M)^(2/3) / (1 - e²)    gives T_⊙ M,
+        γ = e (P_b/2π)^(1/3) T_⊙^(2/3) m_c (m_p + 2 m_c) M^(-4/3)    gives m_c (M + m_c),
+
+    then m_c is the positive root of the quadratic and m_p = M - m_c. Returns (m_p, m_c) as floats.
+    """
+    w, g, p, e = advance, delay, period, eccentricity
+    if not (w > 0.0 and g > 0.0):  # A15d.2: an advancing periastron and a positive delay
+        raise ValueError(f"ω̇ = {w!r} rad/s and γ = {g!r} s must both be positive (A15d.2)")
+    if not (p > 0.0 and 0.0 < e < 1.0):  # A15d.2: γ needs a bound, eccentric orbit, 0 < e < 1
+        raise ValueError(f"γ fixes the masses only on a bound eccentric orbit, 0 < e < 1; e = {e!r} (A15d.2)")
+    t_sun = SUN_GM.value / C.value**3  # T_⊙ = G M_⊙ / c³, s
+    turn = p / (2.0 * math.pi)  # P_b / 2π, s
+    total = (w * (1.0 - e * e) / 3.0) ** 1.5 * turn**2.5 / t_sun  # M in solar masses
+    product = g * total ** (4.0 / 3.0) / (e * turn ** (1.0 / 3.0) * t_sun ** (2.0 / 3.0))
+    m_c = 0.5 * (math.sqrt(total * total + 4.0 * product) - total)  # m_c (M + m_c) = product
+    return total - m_c, m_c
+
+
+def timing_period_derivative(advance, delay, period, eccentricity):
+    """dP_b/dt from the four timing measurables ω̇, γ, P_b and e, with its range (A15d.1, A15d.2).
+
+    Each is a Quantity (ω̇ in rad/s, γ and P_b in s, e a number). The masses come from
+    masses_from_timing, so their anticorrelation is carried through. The standard uncertainty is
+    the quadrature of each measurable's central-difference slope times its standard uncertainty:
+    the four are taken as independent, since the paper prints no covariances (an estimate; its
+    Monte Carlo over the covariance matrix gives the same 0.00005 × 10⁻¹²). The range is SIGMAS
+    standard uncertainties (A0.40).
+    """
+    inputs = [advance.value, delay.value, period.value, eccentricity.value]
+    sigmas = [q.radius / SIGMAS for q in (advance, delay, period, eccentricity)]
+
+    def rate(values):
+        m_p, m_c = masses_from_timing(*values)
+        x = SUN_GM.value / C.value**3 * chirp_mass(m_p, m_c) * 2.0 * math.pi / values[2]
+        return -PREFACTOR * x ** (5.0 / 3.0) * enhancement(values[3])
+
+    m_p, m_c = masses_from_timing(*inputs)
+    pulsar, companion = Quantity(m_p, DIMENSIONLESS), Quantity(m_c, DIMENSIONLESS)
+    value = period_derivative(pulsar, companion, period, eccentricity).value  # A15d.1's checks
+    variance = 0.0
+    for k, sigma in enumerate(sigmas):
+        up, down = list(inputs), list(inputs)
+        up[k] += sigma
+        down[k] -= sigma
+        variance += ((rate(up) - rate(down)) / 2.0) ** 2
+    return Quantity(value, DIMENSIONLESS, radius=SIGMAS * math.sqrt(variance))

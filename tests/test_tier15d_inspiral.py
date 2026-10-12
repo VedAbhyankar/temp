@@ -39,36 +39,37 @@ def test_a_newtonian_two_body_orbit_keeps_its_period_so_tier_5_predicts_no_decay
 
 
 def test_the_hulse_taylor_period_decay_agrees_with_the_quadrupole_formula_within_3_sigma():
-    """Tier 15d: the Peters-Mathews period derivative, from the pulsar's masses, period and
-    eccentricity, agrees with the measured intrinsic decay within 3σ (A0.40, A15d.1)."""
-    from engine.tier15d_waves.hulse_taylor import MASS_PULSAR, MASS_COMPANION, PERIOD, ECCENTRICITY
-    from engine.tier15d_waves.inspiral import period_derivative
+    """Tier 15d: the Peters-Mathews period derivative, from the masses that the measured ω̇ and γ
+    give, with the period and eccentricity, agrees with the measured intrinsic decay within 3σ (A0.40, A15d.1, A15d.2)."""
+    from engine.tier15d_waves.hulse_taylor import ADVANCE, EINSTEIN_DELAY, PERIOD, ECCENTRICITY
+    from engine.tier15d_waves.inspiral import timing_period_derivative
 
-    prediction = period_derivative(MASS_PULSAR, MASS_COMPANION, PERIOD, ECCENTRICITY)
+    prediction = timing_period_derivative(ADVANCE, EINSTEIN_DELAY, PERIOD, ECCENTRICITY)
     sigma_prediction = prediction.radius / SIGMAS
     sigma = math.hypot(sigma_prediction, OBSERVED_SIGMA)
     assert abs(prediction.value - OBSERVED_INTRINSIC) < SIGMAS * sigma
 
 
-def test_the_prediction_reproduces_the_printed_value_within_its_range():
-    """The formula, with the printed masses (each to 0.001 M_sun), gives the paper's
-    -2.40263e-12 within the range the masses leave; the paper's own value uses unrounded masses
-    and the masses' correlations, so its sigma is smaller than the independent propagation."""
-    from engine.tier15d_waves.hulse_taylor import MASS_PULSAR, MASS_COMPANION, PERIOD, ECCENTRICITY
-    from engine.tier15d_waves.inspiral import period_derivative
+def test_the_prediction_reproduces_the_printed_value_and_its_uncertainty():
+    """From ω̇, γ, P_b and e, as the paper's eq. 22 and its footnote 6 do, the prediction is the
+    printed -2.40263e-12 to its last digit, and its standard uncertainty is the printed 0.00005e-12
+    to within a fifth (the paper's covariances are unprinted and left out: an estimate)."""
+    from engine.tier15d_waves.hulse_taylor import ADVANCE, EINSTEIN_DELAY, PERIOD, ECCENTRICITY
+    from engine.tier15d_waves.inspiral import timing_period_derivative
 
-    prediction = period_derivative(MASS_PULSAR, MASS_COMPANION, PERIOD, ECCENTRICITY)
+    prediction = timing_period_derivative(ADVANCE, EINSTEIN_DELAY, PERIOD, ECCENTRICITY)
     sigma_prediction = prediction.radius / SIGMAS
-    assert abs(prediction.value - PRINTED_PREDICTION) < SIGMAS * sigma_prediction
+    assert abs(prediction.value - PRINTED_PREDICTION) < 0.000005e-12
+    assert abs(sigma_prediction - PRINTED_SIGMA) < 0.2 * PRINTED_SIGMA
 
 
 def test_the_observed_over_predicted_ratio_is_the_printed_0_9983():
     """The ratio of the measured intrinsic decay to the quadrupole prediction, Weisberg and
     Huang's 0.9983 ± 0.0016, within 3σ of its own range."""
-    from engine.tier15d_waves.hulse_taylor import MASS_PULSAR, MASS_COMPANION, PERIOD, ECCENTRICITY
-    from engine.tier15d_waves.inspiral import period_derivative
+    from engine.tier15d_waves.hulse_taylor import ADVANCE, EINSTEIN_DELAY, PERIOD, ECCENTRICITY
+    from engine.tier15d_waves.inspiral import timing_period_derivative
 
-    prediction = period_derivative(MASS_PULSAR, MASS_COMPANION, PERIOD, ECCENTRICITY)
+    prediction = timing_period_derivative(ADVANCE, EINSTEIN_DELAY, PERIOD, ECCENTRICITY)
     ratio = OBSERVED_INTRINSIC / prediction.value
     rel_observed = OBSERVED_SIGMA / OBSERVED_INTRINSIC
     rel_predicted = prediction.radius / SIGMAS / prediction.value

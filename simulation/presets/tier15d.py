@@ -21,12 +21,14 @@ from engine.tier0_kinematics_scalar.quantity import (
 from engine.tier1_vectors.vector import Vector2
 from engine.tier5_gravitation.units import SUN_GM
 from engine.tier15d_waves.hulse_taylor import (
+    ADVANCE,
     ECCENTRICITY,
+    EINSTEIN_DELAY,
     MASS_COMPANION,
     MASS_PULSAR,
     PERIOD,
 )
-from engine.tier15d_waves.inspiral import period_derivative
+from engine.tier15d_waves.inspiral import timing_period_derivative
 from simulation.datasets.hulse_taylor import HULSE_TAYLOR
 from simulation.presets.preset import Preset
 
@@ -74,7 +76,7 @@ def hulse_taylor_decay(scene):
 def _decay_evidence(scene):
     """The intrinsic orbital decay beside Tier 5's zero and Tier 15d's prediction."""
     measurement = HULSE_TAYLOR["intrinsic period derivative Ṗ_b^intr"]
-    prediction = period_derivative(MASS_PULSAR, MASS_COMPANION, PERIOD, ECCENTRICITY)
+    prediction = timing_period_derivative(ADVANCE, EINSTEIN_DELAY, PERIOD, ECCENTRICITY)
     return [
         ("Tier 5: Newton's two-body orbit keeps its period, Ṗ_b = 0", NEWTON, measurement),
         ("Tier 15d: the quadrupole formula, Peters and Mathews", prediction, measurement),
