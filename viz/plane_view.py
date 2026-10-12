@@ -308,10 +308,22 @@ class PlaneView(SpaceView):
                 f"from the frame riding {self.drawn_in['rider']}{turning}: x' and y' (m), one "
                 f"scale on both axes; its forces {counted}, dotted"
             )
+        if self.projected is not None:  # A1.14: the plane of four axes, a projection of it
+            title = (
+                "A projection on the x-y plane of a space of four axes: x and y (m), one scale "
+                "on both axes; z and w are not drawn"
+            )
         self._backed_text(painter, QRectF(4, 4, 640, 16), title, ink)
         body = self._selected_body()
         if body is None or not self.show_values:
             return
+        if self.projected is not None:  # the two axes left out, as numbers
+            z, w = self.projected["bodies"][body["id"]]["x"]
+            self._backed_text(
+                painter, QRectF(4, 52, 640, 16),
+                f"{body['name']}: z = {number(z['value'], 6)} m, w = {number(w['value'], 6)} m "
+                f"(not drawn)", ink,
+            )  # fmt: skip
         x, v = values_of(body["x"]), values_of(body["v"])
         self._backed_text(
             painter,

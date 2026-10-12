@@ -100,6 +100,7 @@ class SpaceView(PointerHandling, VectorArrows, BodyDrawing, FieldDrawing, QWidge
         self._speed_reference = 0.0
         self._acceleration_reference = 0.0
         self.drawn_in = None  # readings.drawn_in_frame's frame, while the view is drawn from it
+        self.projected = None  # readings.projection's plane and numbers, a space of four axes
         self._view = None  # the projection once a person zooms or pans; None: fitted
         self._drag = None
         self._grab = None  # a body or a ring being dragged
@@ -130,6 +131,7 @@ class SpaceView(PointerHandling, VectorArrows, BodyDrawing, FieldDrawing, QWidge
         stop goes, so a fitted view shows the whole run from its start."""
         self._bodies = snapshot["objects"]
         self.drawn_in = snapshot.get("drawn_in")  # the frame the scene is drawn from; None: its own
+        self.projected = snapshot.get("projection")  # a space of four axes' plane, else None
         # A ground is drawn where something falls toward it: a field, or a body without a
         # mass given an upright acceleration. A table or the ice seen from above has none.
         self.has_ground = self.drawn_in is None and (  # the ground is the scene's y = 0

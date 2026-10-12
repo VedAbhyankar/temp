@@ -37,6 +37,7 @@ from viz.widgets import (
 DIRECTION_HINTS = {
     2: ("at", "", "degrees above the x axis, toward y"),
     3: ("elevation", "azimuth", "degrees above the level; degrees turned from x toward z"),
+    4: ("at", "", "degrees above the x axis, toward y: in the plane the projection draws (A1.14)"),
 }
 
 

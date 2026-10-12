@@ -299,9 +299,9 @@ PREVIEW_SECONDS = {
     "SPRING_AND_NEAP_TIDES": 310,
     "MILLIKANS_DROP_FALLING_AND_RISING": 290,  # more than 290 s, measured 2026-10-08
     "INVERSE_CUBE_SPIRAL": 210,
-    # FOUR_AXES_ORBITS: its run takes 143 s (2026-10-09); the window then has no view of four
-    # axes (viz/refresh.py, _show_views), so its preview fails in the slow shard until one lands.
-    "FOUR_AXES_ORBITS": 143,
+    # FOUR_AXES_ORBITS: its run takes 97 s (timed 2026-10-09, 143 s before); the window draws it
+    # as its projection on the x-y plane (viz/refresh.py, _show_scene_view). Over the 20 s line.
+    "FOUR_AXES_ORBITS": 97,
     "ISING_ONSAGERS_TEMPERATURE": 169,
     "GALILEOS_MOONS_1610": 140,  # measured 2026-10-09
     "COUNTS_IN_HALF_A_BOX": 92,

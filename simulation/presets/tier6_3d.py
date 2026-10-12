@@ -50,6 +50,7 @@ def _racket_shape():
 
 
 def tennis_racket_flip(scene):
+    scene.set_axes(3)  # a body turning in three axes (A1.14)
     scene.set_step_size(decimal("0.01", SECOND))
     turns = decimal("2", DIMENSIONLESS) * 2.0 * math.pi  # two turns a second, in rad
     scene.add_body_in_space(
@@ -59,6 +60,7 @@ def tennis_racket_flip(scene):
 
 
 def poinsot_construction(scene):
+    scene.set_axes(3)  # a body turning in three axes (A1.14)
     scene.set_step_size(decimal("0.05", SECOND))
     moments = tuple(decimal(k, KILOGRAM_METRE_SQUARED) for k in ("1", "2", "3"))
     starts = {  # |L| = 1 kg m^2/s for each: about axis 1, near axis 2, about axis 3
@@ -136,6 +138,7 @@ def _roll_and_circling(moments, d, per_turn=4000):
 
 
 def toutatis_tumbles(scene):
+    scene.set_axes(3)  # a body turning in three axes (A1.14)
     scene.set_step_size(decimal("3600", SECOND))
     sides = [DATA[f"Toutatis's {s} side"].value for s in ("long", "middle", "short")]
     shape = Ellipsoid(*(side * 0.5 for side in sides))
@@ -161,6 +164,7 @@ def _moon_orbit():
 
 
 def moon_libration(scene):
+    scene.set_axes(3)  # a body turning in three axes (A1.14)
     scene.set_step_size(DAY * 2.0)
     gamma = DATA["The Moon's gamma = (B - A)/C"].value
     c = decimal("8.7e34", KILOGRAM_METRE_SQUARED)  # chosen: the swing depends on gamma alone
@@ -185,6 +189,7 @@ def _earths_torquers():
 
 
 def precession_of_the_equinoxes(scene):
+    scene.set_axes(3)  # a body turning in three axes (A1.14)
     scene.set_step_size(DAY * 0.25)  # 1461 steps land on the Julian year, 365.25 days
     j2, h = DATA["The Earth's J2"].value, DATA["The Earth's dynamical flattening H"].value
     tilt = DATA["The obliquity of the ecliptic at J2000.0"].value
@@ -231,7 +236,7 @@ def _precession_evidence(scene):
 
 
 def _3d(key, name, description, build, focus, evidence=None):
-    return Preset(key, name, description, build, focus=focus, view="systems", tier=6,
+    return Preset(key, name, description, build, focus=focus, view="solid", tier=6,
                   evidence=evidence)  # fmt: skip
 
 

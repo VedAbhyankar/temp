@@ -28,6 +28,7 @@ from viz.charge_panel import ChargePanel
 from viz.constraints_panel import ConstraintsSection
 from viz.contact_overlay import ContactOverlay
 from viz.frame_panel import FramePanel
+from viz.spin_overlay import SpinOverlay
 from viz.gas_overlay import GasOverlay
 from viz.handedness_overlay import TIP as HANDEDNESS_TIP
 from viz.handedness_overlay import HandednessOverlay
@@ -113,6 +114,18 @@ def install(window):
     window.springs_action = window.add_overlay(
         window.spring_overlay, "Springs and strings", SPRINGS_TIP, ("plane", "solid")
     )
+    window.spin_axes_overlay = SpinOverlay(lambda: window.scene, "axes")
+    window.spin_axes_action = window.add_overlay(
+        window.spin_axes_overlay, "Principal axes of a spinning body", SPIN_AXES_TIP, ("solid",)
+    )
+    window.spin_momentum_overlay = SpinOverlay(lambda: window.scene, "momentum")
+    window.spin_momentum_action = window.add_overlay(
+        window.spin_momentum_overlay, "Angular momentum L", SPIN_MOMENTUM_TIP, ("solid",)
+    )
+    window.spin_velocity_overlay = SpinOverlay(lambda: window.scene, "velocity")
+    window.spin_velocity_action = window.add_overlay(
+        window.spin_velocity_overlay, "Angular velocity ω", SPIN_VELOCITY_TIP, ("solid",)
+    )
     window.grid_overlay = GridLayersOverlay()
     window.grid_page = window.add_readings_page(
         "fields", "Fields", GridLayersPage(window, window.grid_overlay),
@@ -170,6 +183,18 @@ def _redraw(window):
         window.plane.update()
 
 
+SPIN_AXES_TIP = (
+    "A body turning in three axes (Tier 6): its three principal axes from its centre, "
+    "each named by its moment; the centre stays put (A6.21)"
+)
+SPIN_MOMENTUM_TIP = (
+    "A body turning in three axes: its angular momentum L in the scene's axes, from its "
+    "centre; the longer of L and ω at a fixed reach (A6.16)"
+)
+SPIN_VELOCITY_TIP = (
+    "A body turning in three axes: its angular velocity ω in the scene's axes, from its "
+    "centre (A6.17)"
+)
 SPRINGS_TIP = (
     "Each spring as a coil, blue while it pulls, red while it pushes, grey when slack; each "
     "contact spring dashed; each string through its nodes (Tier 9)"

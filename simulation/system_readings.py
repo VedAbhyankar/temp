@@ -16,6 +16,7 @@ from engine.tier12_thermodynamics import montecarlo, statistics
 from engine.tier12_thermodynamics import van_der_waals as vdw
 from engine.tier12_thermodynamics.units import AVOGADRO, BOLTZMANN
 from simulation import bodies_in_space, data, demon, fluids, induction, optics_readings, wave_bench_readings
+from simulation.readings import figure
 
 RUN = data.Source("this run", where="the scene's own record")
 MINIMUM_SAMPLES = 20  # fewer samples than this give no average
@@ -343,12 +344,44 @@ def velocity_histogram(velocities, mass, temperature, boltzmann, bins=24):
     return {"edges": edges, "counts": counts, "expected": expected}
 
 
+BODY_IN_SPACE = "body in space"  # Tier 6: a body turning in three axes, drawn in the solid view
+
+
+def spinning(scene, name):
+    """A body turning in three axes now (A6.16, A6.21), as plain data: its watch, its time, its
+    three principal moments, its three principal axes in the scene's axes (unit vectors), its
+    angular momentum L and its angular velocity in the scene's axes (the body's ω turned by its
+    orientation, A6.17), its ω along its own axes and its energy. Each is a figure
+    (readings.figure)."""
+    system = scene.system(name)
+    body = system.body
+    return {
+        "name": name,
+        "kind": BODY_IN_SPACE,
+        "watch": system.watch,
+        "time": figure(body.time),
+        "moments": [figure(moment) for moment in body.tensor.moments],
+        "axes": [figure(body.axis(k)) for k in range(3)],
+        "angular_momentum": figure(body.angular_momentum()),
+        "angular_velocity": figure(body.orientation.rotate(body.omega)),
+        "omega": figure(body.omega),
+        "energy": figure(body.energy()),
+    }
+
+
+def spinning_rows(scene):
+    """Every body turning in three axes, as `spinning` reads it (none on a scene without one)."""
+    return [spinning(scene, s.name) for s in scene.systems() if s.kind == BODY_IN_SPACE]
+
+
 def view_rows(scene):
     """Every system's reading for the sandbox's view: a heat engine's, or a lattice's with
-    its spins as rows of a plane."""
+    its spins as rows of a plane, or a body turning in three axes (Tier 6)."""
     rows = []
     for system in scene.systems():
-        if system.kind == "heat engine":
+        if system.kind == BODY_IN_SPACE:
+            rows.append(spinning(scene, system.name))
+        elif system.kind == "heat engine":
             rows.append(heat_engine(scene, system.name))
         elif system.kind == "spin lattice":
             rows.append(dict(spin_lattice(scene, system.name), grid=system.grid()))

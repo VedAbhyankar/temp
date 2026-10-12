@@ -162,9 +162,11 @@ class InspectorPanel(QWidget):
         self.form.addRow("Momentum", self.momentum)
         self.note = caption()
         self.static_note = caption()
+        self.left_out_note = caption()  # a space of four axes: z and w, as numbers (A1.14)
         self.motion_section = Section("Motion")
         self.motion_section.add(self.form)
         self.motion_section.add(self.static_note)
+        self.motion_section.add(self.left_out_note)
         self.motion_section.add(self.note)
         for symbol, role in self.ROLES:
             self.fields[symbol].editingFinished.connect(lambda s=symbol, r=role: self._edit(s, r))
@@ -309,6 +311,7 @@ class InspectorPanel(QWidget):
 
     def _show_motion(self, body, axes):
         """The fields, each with the value shown unless it is being typed in."""
+        self.left_out_note.setVisible(axes == 4)
         if axes == 1:
             for symbol, _ in self.ROLES:
                 if not self.fields[symbol].hasFocus():
@@ -316,7 +319,7 @@ class InspectorPanel(QWidget):
                     self.fields[symbol].setToolTip(figure_text(body[symbol], 12))
             return
         for symbol, _ in self.ROLES:
-            for axis, name in enumerate(component_names(symbol, axes)):
+            for axis, name in enumerate(component_names(symbol, axes)[:3]):  # w: see below
                 line = self.components[symbol, axis]
                 part = component_figure(body[symbol], axis)
                 if not line.hasFocus():
@@ -324,6 +327,14 @@ class InspectorPanel(QWidget):
                     line.setText(self._shown[line])
                     line.setCursorPosition(0)  # a narrow field shows a number's start
                 line.setToolTip(f"{name} = {figure_text(part, 12)}")
+        if axes == 4:  # the axes a projection leaves out, read as numbers (A1.14)
+            parts = []
+            for symbol, _ in self.ROLES:
+                names = component_names(symbol, axes)
+                for axis in (2, 3):
+                    value = component_figure(body[symbol], axis)["value"]
+                    parts.append(f"{names[axis]} = {number(value, 6)}")
+            self.left_out_note.setText("Left out of the plane's drawing: " + "; ".join(parts))
 
     def _show_mass(self, body):
         """A body with a mass: its mass, its radius, and the acceleration its forces give."""
