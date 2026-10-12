@@ -20,7 +20,6 @@ RADIATION_LIMIT of the gas pressure there.
 """
 
 import math
-from collections import namedtuple
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity
 from engine.tier5_gravitation.units import G
@@ -40,10 +39,24 @@ RADIATION_LIMIT = 1e-2  # A19.1: the radiation pressure at the centre, as a shar
 UNIFORM_XI_1 = math.sqrt(6.0)  # n = 0: theta = 1 - xi^2 / 6 vanishes at sqrt 6
 UNIFORM_OMEGA = 2.0 * math.sqrt(6.0)  # n = 0: -xi_1^2 theta'(xi_1) = 6 sqrt(6) / 3
 
-Ball = namedtuple(
-    "Ball",
-    "n mu xi_1 omega density_ratio central_density central_pressure central_temperature radiation_fraction",
-)
+class Ball:
+    """A ball's structure: its index, mean molecular weight, the Lane-Emden constants, and its central state."""
+
+    __slots__ = (
+        "n",
+        "mu",
+        "xi_1",
+        "omega",
+        "density_ratio",
+        "central_density",
+        "central_pressure",
+        "central_temperature",
+        "radiation_fraction",
+    )
+
+    def __init__(self, **fields):
+        for name in self.__slots__:
+            setattr(self, name, fields[name])
 
 
 def polytrope_constants(n):

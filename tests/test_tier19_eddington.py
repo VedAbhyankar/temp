@@ -7,7 +7,7 @@ import pytest
 from engine.tier19_stars.eddington import eddington_luminosity, electron_scattering_opacity
 from engine.tier19_stars.units import SOLAR_LUMINOSITY, SOLAR_MASS
 
-SOLAR_HYDROGEN_FRACTION = 0.70  # X for the Sun: a round value, the stated input (the surface X is about 0.74)
+SOLAR_HYDROGEN_FRACTION = 0.70  # X for the Sun: a round value, the stated input; its source is not read in this tier
 
 
 def test_the_opacity_of_pure_helium_is_0_2_cm2_per_g_or_0_02_m2_per_kg():
