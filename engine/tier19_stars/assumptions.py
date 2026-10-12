@@ -45,7 +45,7 @@ ASSUMPTIONS = (
         "exp(-E_n / kT), with E_n = chi (1 - 1/n^2). The sum diverges with no lowering of the continuum, so it is cut "
         "at n = 10 (HYDROGEN_LEVEL_CUT), standing for the dissolution of the highest levels by the ions' fields. The "
         "check doubles the cut and refuses a temperature where the change in U_0 exceeds 2e-3: the cut is then not a "
-        "negligible truncation, and the calculator says so on its line.",
+        "negligible truncation, and the check states the bound on its line.",
         [f"{_PKG}.saha.hydrogen_partition_function", f"{_PKG}.saha.saha_factor"],
         [
             f"{_S}the_partition_cut_is_at_ten_and_its_effect_is_bounded_by_a19_3",

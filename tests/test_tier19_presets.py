@@ -8,7 +8,13 @@ from engine.tier5_gravitation.units import G
 from engine.tier19_stars.units import SOLAR_LUMINOSITY, SOLAR_MASS, SOLAR_RADIUS
 from simulation import presets
 from simulation.presets import tier19_stars as tier19
-from simulation.presets.tier19_stars import massive_eddington_luminosity, sun_eddington_luminosity, sun_structure
+from engine.tier19_stars.saha import balmer_n2_fraction, boltzmann_n2_share, neutral_fraction, saha_factor, electron_density
+from simulation.presets.tier19_stars import (
+    balmer_peak_result,
+    massive_eddington_luminosity,
+    sun_eddington_luminosity,
+    sun_structure,
+)
 
 SECTIONS = (
     "### The question",
@@ -22,7 +28,7 @@ SECTIONS = (
 
 
 def test_both_presets_are_registered_and_hold_one_body_at_rest():
-    for key in ("SUN_AS_A_POLYTROPE", "EDDINGTON_LIMIT"):
+    for key in ("SUN_AS_A_POLYTROPE", "EDDINGTON_LIMIT", "BALMER_PEAK"):
         preset = presets.find_preset(key)
         assert preset in tier19.TIER19_PRESETS
         assert preset.tier == 19
@@ -32,7 +38,7 @@ def test_both_presets_are_registered_and_hold_one_body_at_rest():
 
 
 def test_each_explainer_has_its_sections_in_order():
-    for key in ("SUN_AS_A_POLYTROPE", "EDDINGTON_LIMIT"):
+    for key in ("SUN_AS_A_POLYTROPE", "EDDINGTON_LIMIT", "BALMER_PEAK"):
         text = presets.find_preset(key).explainer
         positions = [text.index(section) for section in SECTIONS]
         assert positions == sorted(positions)
@@ -71,3 +77,31 @@ def test_the_eddington_numbers_in_the_explainer_are_the_engine_s():
     assert f"{1e6 * SOLAR_LUMINOSITY / massive.value:.2f}" in text  # 0.26 of the limit
     assert f"{0.02 * (1 + tier19.SUN_HYDROGEN_FRACTION):.4f} m²/kg" in text  # kappa at X_init = 0.7077
     assert "illustrative" in text  # the 100 solar-mass luminosity is not sourced
+
+
+def test_the_balmer_peak_numbers_in_the_explainer_are_the_engine_s():
+    text = presets.find_preset("BALMER_PEAK").explainer
+    peak, share = balmer_peak_result()
+    assert f"{peak:.0f} K" in text  # 9870
+    assert f"{share / 1e-6:.2f} × 10⁻⁶" in text  # 8.74: the share at the peak
+    assert f"{neutral_fraction(peak, tier19.BALMER_TRIGGER_PRESSURE):.2f}" in text  # 0.35
+    assert f"{boltzmann_n2_share(peak) / 1e-5:.2f} × 10⁻⁵" in text  # 2.48
+    assert f"{boltzmann_n2_share(9000.0) / 1e-6:.2f} × 10⁻⁶" in text  # 7.78, Boltzmann alone at 9000 K
+    assert f"{boltzmann_n2_share(11000.0) / 1e-5:.2f} × 10⁻⁵" in text  # 8.50, at 11000 K
+    assert f"{boltzmann_n2_share(11000.0) / boltzmann_n2_share(9000.0):.1f}" in text  # 10.9
+    assert f"{neutral_fraction(9000.0, 20.0):.2f}" in text and f"{neutral_fraction(11000.0, 20.0):.2f}" in text
+    assert f"{balmer_n2_fraction(9000.0, 20.0) / 1e-6:.2f} × 10⁻⁶" in text  # 5.93
+    assert f"{balmer_n2_fraction(11000.0, 20.0) / 1e-6:.2f} × 10⁻⁶" in text  # 6.32
+    for pressure in (5.0, 10.0, 50.0):
+        assert f"{tier19.balmer_peak(pressure, 4000.0, 11000.0, 10.0)[0]:.0f} K" in text
+    assert f"{saha_factor(peak) / electron_density(peak, 20.0):.2f}" in text  # S / n_e = 1.84
+    assert f"{saha_factor(peak) / 1e20:.2f} × 10²⁰" in text  # 2.70
+    assert f"{electron_density(peak, 20.0) / 1e20:.2f} × 10²⁰" in text  # 1.47
+    assert "illustrative" in text  # the electron pressure is not sourced
+
+
+def test_the_explainer_quotes_payne_as_printed():
+    text = presets.find_preset("BALMER_PEAK").explainer
+    assert "The enormous abundance derived for these elements in the stellar atmosphere is almost certainly not real." in text
+    assert "hydrogen 11, helium 8.3, silicon 4.8" in text
+    assert "The intensity of the hydrogen lines is at a maximum in the neighborhood of Class A0." in text

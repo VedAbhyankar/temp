@@ -12,6 +12,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     decimal,
 )
 from engine.tier19_stars.eddington import eddington_luminosity
+from engine.tier19_stars.saha import balmer_peak
 from engine.tier19_stars.structure import ball, mean_molecular_weight, uniform_ball
 from engine.tier19_stars.units import (
     SOLAR_CENTRAL_HELIUM,
@@ -92,4 +93,27 @@ EDDINGTON_LIMIT = Preset(
     view="systems",
     tier=19,
 )
-TIER19_PRESETS = [SUN_AS_A_POLYTROPE, EDDINGTON_LIMIT]
+BALMER_TRIGGER_PRESSURE = 20.0  # N/m²: the electron pressure of the calculator, illustrative (labelled in the explainer)
+BALMER_SCAN = (4000.0, 11000.0, 10.0)  # K: from the cool atmosphere to A19.3's limit near 11 200 K, in steps of 10 K
+
+
+def balmer_peak_result():
+    """The temperature at which the n = 2 share of hydrogen peaks at the calculator's electron pressure, and that share."""
+    return balmer_peak(BALMER_TRIGGER_PRESSURE, *BALMER_SCAN)
+
+
+def balmer_peak_run(scene):
+    _at_rest(scene, "Hydrogen's n = 2 share, at the atmosphere's peak")
+
+
+BALMER_PEAK = Preset(
+    "BALMER_PEAK",
+    "The Balmer lines' peak, and Saha's ionisation of hydrogen",
+    "The share of hydrogen atoms in the second level peaks near 9870 K, where Saha's equation takes neutral hydrogen "
+    "away: Boltzmann's excitation alone rises with the temperature, with no peak.",
+    balmer_peak_run,
+    focus=None,
+    view="systems",
+    tier=19,
+)
+TIER19_PRESETS = [SUN_AS_A_POLYTROPE, EDDINGTON_LIMIT, BALMER_PEAK]
