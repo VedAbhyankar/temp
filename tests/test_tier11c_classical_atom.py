@@ -1,5 +1,5 @@
-"""Tier 11c's trigger to leave, the classical atom: an electron on its orbit about a proton
-loses energy to its own radiation, and its radius shrinks to nothing within 2 x 10^-11 s.
+"""Tier 14b's trigger to leave, in Tier 11c's vocabulary: the classical atom. An electron on its
+orbit about a proton loses energy to its own radiation, and its radius shrinks to nothing within 2 x 10^-11 s.
 
 Tier 11c gives the radiated power, Larmor's P = q^2 a^2 / (6 pi eps0 c^3) (radiation.py). Its
 energy E = -k e^2 / (2 r) then falls at that rate, and dr/dt = -(4/3) (k e^2 / m)^2 / (c^3 r^2),
