@@ -24,8 +24,8 @@ Derivation: docs/tier_notes/tier14b.md, "The radial equation" and "Shooting and 
 H = 0.005  # bohr, the grid step; the finer run uses H / 2
 R_MAX = 60.0  # bohr; the decaying tail at r_max is e^{-sqrt(-2 eps) r_max}, negligible here
 SCAN_LOW = -0.6  # hartree, below the ground state -1/2
-SCAN_HIGH = -0.035  # hartree, between the third level -1/18 and the fourth -1/32
-SCAN_STEP = 0.005  # hartree, below the spacing of the third and fourth levels, 0.024
+SCAN_HIGH = -0.015  # hartree, between the fifth level -1/50 and the sixth -1/72
+SCAN_STEP = 0.005  # hartree, below the spacing of the fourth and fifth levels, 0.011
 BISECT_WIDTH = 1e-11  # hartree, the bisection's stop
 
 class Eigen:
@@ -130,9 +130,10 @@ def _bisect(a, b, h, r_max):
 def eigenvalue(level):
     """The level-th eigenvalue in hartree, with its declared error: the bracket's width plus
     the difference of the runs at h and h/2 (an estimate of the finer run's error)."""
-    a, b = bracket(level, H, R_MAX)
-    coarse, _ = _bisect(a, b, H, R_MAX)
-    fine, width_fine = _bisect(a, b, H / 2.0, R_MAX)
+    r_max = max(R_MAX, 10.0 * level * level)  # the level's orbit reaches about 2 n^2 / |eps| ~ 4 n^2
+    a, b = bracket(level, H, r_max)
+    coarse, _ = _bisect(a, b, H, r_max)
+    fine, width_fine = _bisect(a, b, H / 2.0, r_max)
     error = width_fine + abs(fine - coarse)
     return Eigen(fine, error, (a, b), level)
 

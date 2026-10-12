@@ -1,0 +1,92 @@
+"""The Balmer lines of hydrogen from the radial run's levels, with the reduced-mass correction,
+in vacuum and in air, against NIST's measured air wavelengths.
+
+The run's levels eps_n are in hartree for an infinite nucleus (radial.py). A finite nucleus
+scales every energy by mu / m_e, mu = m_e m_p / (m_e + m_p), since the reduced mass takes the
+place of m_e in the Hamiltonian (the Bohr radius scales inversely; not needed here). A line
+between levels n and 2 has wavenumber
+
+    1 / lambda_vac = R_M (1/4 - 1/n^2),   R_M = R_inf (mu / m_e),
+
+and with the run's levels, (1/4 - 1/n^2) = 2 (eps_n - eps_2) since eps_n = -1/(2 n^2) in the
+limit, the Rydberg R_inf = E_h / (h c) / 2 being half the hartree wavenumber. The air
+wavelength is lambda_vac / (1 + (n - 1)) with Edlen's index (constants.py).
+
+Derivation: docs/tier_notes/tier14b.md, "The Balmer lines".
+"""
+
+from engine.tier14b_atom.constants import (
+    EDLEN_A,
+    EDLEN_B,
+    EDLEN_C,
+    EDLEN_D,
+    EDLEN_E,
+    PROTON_ELECTRON_MASS_RATIO,
+    RYDBERG_INFINITE,
+)
+from engine.tier14b_atom.radial import eigenvalue
+
+# NIST ASD air wavelengths, nm (measured; the page's query was refused on 2026-10-12, so these
+# are the coordinator's values and remain to be verified against the ASD page).
+BALMER_LINES = (
+    {"name": "H-alpha", "upper": 3, "nist_air_nm": 656.279},
+    {"name": "H-beta", "upper": 4, "nist_air_nm": 486.135},
+    {"name": "H-gamma", "upper": 5, "nist_air_nm": 434.047},
+)
+
+
+def reduced_mass_ratio():
+    """mu / m_e = 1 / (1 + m_e / m_p), with m_p / m_e from CODATA 2018."""
+    return 1.0 / (1.0 + 1.0 / PROTON_ELECTRON_MASS_RATIO)
+
+
+def rydberg_reduced():
+    """R_M = R_inf mu / m_e, m^-1."""
+    return RYDBERG_INFINITE * reduced_mass_ratio()
+
+
+def vacuum_wavenumber(upper, levels):
+    """1 / lambda_vac, m^-1, of the Balmer line from level `upper` to level 2, from the run's
+    levels (a dict n -> eigenvalue in hartree). The factor 2 turns the hartree difference into
+    Rydbergs: the level difference eps_upper - eps_2 is (1/4 - 1/n^2) / 2 in the limit."""
+    return 2.0 * rydberg_reduced() * (levels[upper] - levels[2])
+
+
+def air_index(wavenumber_vacuum):
+    """n_air of standard air at a vacuum wavenumber, m^-1: Edlen (1966)."""
+    sigma = wavenumber_vacuum * 1e-6  # micrometres^-1
+    s2 = sigma * sigma
+    return 1.0 + 1e-8 * (EDLEN_A + EDLEN_B / (EDLEN_C - s2) + EDLEN_D / (EDLEN_E - s2))
+
+
+def air_wavenumber(wavenumber_vacuum):
+    """1 / lambda_air, m^-1."""
+    return wavenumber_vacuum * air_index(wavenumber_vacuum)
+
+
+def run_levels(upper_levels=(2, 3, 4, 5)):
+    """The run's eigenvalues for the levels the lines need, a dict n -> Eigen."""
+    return {n: eigenvalue(n) for n in upper_levels}
+
+
+def comparisons(levels=None):
+    """Each line: vacuum and air wavelengths in nm, the air wavenumber in cm^-1, and the
+    difference from NIST's air value in cm^-1 (the residual the fine structure is to explain)."""
+    levels = levels if levels is not None else run_levels()
+    out = []
+    for line in BALMER_LINES:
+        values = {n: levels[n].value for n in levels}
+        vac = vacuum_wavenumber(line["upper"], values)
+        air = air_wavenumber(vac)
+        nist_air_cm = 1e7 / line["nist_air_nm"]  # cm^-1
+        out.append(
+            {
+                "name": line["name"],
+                "vacuum_nm": 1e9 / vac,
+                "air_nm": 1e9 / air,
+                "air_cm": air * 1e-2,
+                "nist_air_cm": nist_air_cm,
+                "residual_cm": air * 1e-2 - nist_air_cm,
+            }
+        )
+    return out

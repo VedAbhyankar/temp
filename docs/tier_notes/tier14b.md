@@ -56,3 +56,8 @@ of the normalisation).
 The hartree in eV is CODATA 2018, E_h = 27.211 386 245 988(53) eV (Tiesinga et al., Rev. Mod.
 Phys. 93, 025010, 2021). 13.6 eV is the rounded Rydberg energy, R_inf h c = 13.605 693 eV, half the
 hartree.
+
+## The Balmer lines
+
+With the run's levels eps_n (hartree, infinite nucleus), the reduced mass scales them by mu/m_e, mu/m_e = 1/(1 + m_e/m_p), m_p/m_e = 1836.152 673 43 (CODATA 2018, Rev. Mod. Phys. 93, 025010). The line from n to 2 has 1/lambda_vac = 2 R_M (eps_n - eps_2), R_M = R_inf mu/m_e, R_inf = 10 973 731.568 160 m^-1 (CODATA 2018). Air: Edlen (1966), Metrologia 2, 71, as NIST ASD gives air wavelengths.
+NIST comparison: the ASD query was refused on 2026-10-12 (its form rejected the column settings), so the NIST air values (656.279, 486.135, 434.047 nm) are the coordinator's and still to be verified on the ASD page. Residuals in wavenumbers, air: H-alpha -0.256, H-beta -0.176, H-gamma -0.265 cm^-1. The remainder is the fine structure, which Tier 14b's Schrodinger levels do not contain and Tier 16 supplies.
