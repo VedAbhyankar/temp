@@ -9,7 +9,8 @@ end: 75
 end_uncertainty: 40
 kind: method
 worldview: no
-edges: []
+edges:
+- parallel: oresme-latitude-of-forms
 tiers: []
 chapters: []
 status: skeleton
