@@ -21,13 +21,16 @@ The singlet run:
 The local run:
 
 - S = 1.933 ± 0.055, 1.2σ below the bound 2.
-- E(a, b) = 0.504 ± 0.028, E(a, b′) = −0.503 ± 0.027, E(a′, b) = 0.441 ± 0.028 and
-  E(a′, b′) = 0.485 ± 0.028.
+- E(a, b) = 0.504 ± 0.028, E(a, b′) = −0.502 ± 0.027, E(a′, b) = 0.441 ± 0.028 and
+  E(a′, b′) = 0.485 ± 0.027. The local model's own value is ½ at each setting.
 
 The measurement beside them, from the record of Hensen et al. (2015): S = 2.42 ± 0.20, read from
 245 trials with electron spins 1.3 km apart. Its separation from the quantum value is 2.0σ, and it
-agrees with it. Its separation from the local bound is 2.1σ, above the bound. The evidence rows of
-the preset give both verdicts, and their σ.
+agrees with it. Its separation from the local bound is 2.1σ above the bound, inside 3σ, so this
+separation alone does not exclude the bound. The paper's own test is a p-value: its complete
+analysis, which allows the devices arbitrary memory, rejects every local-realist model with
+p = 0.039, and its conventional analysis, the one that gives the ± 0.20, with p = 0.019. The
+evidence rows of the preset give both verdicts, and their σ.
 
 These are statistical verdicts. A separation in σ is not the probability that a model is true, and
 the local model's bound limits every local model alike, and this run is one sample of it.

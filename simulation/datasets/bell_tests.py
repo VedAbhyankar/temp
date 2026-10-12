@@ -4,7 +4,10 @@ two electron spins 1.3 km apart, set beside the quantum and the local prediction
 Hensen, Bernien et al., "Loophole-free Bell inequality violation using electron spins separated
 by 1.3 kilometres", Nature 526, 682 (2015) (DOI 10.1038/nature15759; the preprint arXiv:1508.05949,
 read in full for this record). Its section "Loophole-free Bell test results" gives S = 2.42 +- 0.20
-from 245 trials, with p = 0.039 for a local-realist model under its "conventional" analysis.
+from 245 trials. The 0.20 is the standard deviation of its "conventional" analysis (independent
+trials, Gaussian statistics), under which a Gaussian local-realist model is rejected with p = 0.019;
+its "complete" analysis (arbitrary memory, no assumed distribution) rejects every local-realist
+model of space-like separated sites with p = 0.039.
 
 The figure is copied as printed. The paper's +- is read as one standard uncertainty, the
 convention every measured figure here takes (docs/DATA.md). The quantum value 2 root 2 and the
@@ -25,8 +28,8 @@ HENSEN = Source(
     "Vermeulen, R. N. Schouten, C. Abellan, W. Amaya, V. Pruneri, M. W. Mitchell, M. Markham, D. J. "
     "Twitchen, D. Elkouss, S. Wehner, T. H. Taminiau and R. Hanson, 'Loophole-free Bell inequality "
     "violation using electron spins separated by 1.3 kilometres', Nature 526, 682 (2015)",
-    where="section 'Loophole-free Bell test results': S = 2.42 +- 0.20 from 245 trials; p = 0.039 "
-    "for a local-realist model under the conventional analysis",
+    where="section 'Loophole-free Bell test results': S = 2.42 +- 0.20 from 245 trials, the 0.20 "
+    "from the conventional analysis (p = 0.019); p = 0.039 under the complete analysis",
     url="https://doi.org/10.1038/nature15759",
 )
 

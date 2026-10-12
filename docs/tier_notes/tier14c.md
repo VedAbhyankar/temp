@@ -1,6 +1,6 @@
 # Tier 14c: spin, measurement and entanglement
 
-This is the first section of Tier 14c's notes. It covers the trigger, the spin-one-half state and its Pauli operators, the measurement with the Born rule, the singlet's correlation, and the CHSH value with the local bound, followed by the data. The Scene's spin beam, the sandbox controls and the presets are later slices.
+This is the first section of Tier 14c's notes. It covers the trigger, the spin-one-half state and its Pauli operators, the measurement with the Born rule, the singlet's correlation, and the CHSH value with the local bound, followed by the data. The Scene's spin beam and pairs (`simulation/spin_beam.py`) and the presets STERN_GERLACH_SILVER and BELL_CHSH run them; the sandbox controls are a later slice.
 
 ## The trigger
 
@@ -66,30 +66,34 @@ The correlation is minus the dot product of the two directions. It is the same w
 
 ## CHSH and the local bound
 
-Take two directions for each side, a and a′ at one side, b and b′ at the other. The CHSH combination (Clauser, Horne, Shimony and Holt, Physical Review Letters 23, 880 (1969)) is
+Take two directions for each side, a and a′ at one side, b and b′ at the other. The CHSH combination (Clauser, Horne, Shimony and Holt, Physical Review Letters 23, 880 (1969)) is written here as
 
-    S = E(a, b) + E(a, b′) + E(a′, b) − E(a′, b′).
+    S = E(a, b) − E(a, b′) + E(a′, b) + E(a′, b′).
+
+This is the form of `two_spin.chsh`, of `local.local_chsh` and of the Scene's readings. Hensen et al. write their equation (1) as S = ⟨x · y⟩(0,0) + ⟨x · y⟩(0,1) + ⟨x · y⟩(1,0) − ⟨x · y⟩(1,1), with input bits 0 and 1 at each side. The two forms are the same sum with the first side's labels exchanged: their input 0 at the first side is a′ here, their input 1 is a, and their inputs 0 and 1 at the second side are b and b′. Both carry the same local bound, S ≤ 2, and the measured S is positive in both.
 
 The local bound. A local hidden-variable model gives each pair a hidden value λ, fixes each outcome by its own direction and λ, and so writes each side's outcome as A(a, λ) = ±1 and B(b, λ) = ±1. Then E(a, b) = ∫ A(a, λ) B(b, λ) dρ(λ), and for each λ
 
-    S(λ) = A(a)[B(b) + B(b′)] + A(a′)[B(b) − B(b′)].
+    S(λ) = A(a)[B(b) − B(b′)] + A(a′)[B(b) + B(b′)].
 
-The two brackets are B(b) + B(b′) and B(b) − B(b′). Since B(b) and B(b′) are each ±1, one bracket is 0 and the other is ±2. So A(a) and A(a′) multiply a bracket that is 0 or ±2, and |S(λ)| = 2 for every λ. Averaging over λ, |S| ≤ 2. This is the local bound, and `engine/tier14c_spin/local.py` computes the same thing for a sampled set of hidden vectors (`local_chsh`), with `test_a_local_model_stays_at_or_below_two_within_its_sampling_sigma`.
+Since B(b) and B(b′) are each ±1, one bracket is 0 and the other is ±2. So A(a) and A(a′) multiply a bracket that is 0 or ±2, and |S(λ)| = 2 for every λ. Averaging over λ, |S| ≤ 2. This is the local bound, and `engine/tier14c_spin/local.py` computes the same sum for a sampled set of hidden vectors (`local_chsh`), with `test_a_local_model_stays_at_or_below_two_within_its_sampling_sigma`. The local model there gives sign(a · λ) at the first side and −sign(b · λ) at the second, so its correlation is E(a, b) = −1 + 2θ/π, linear in the angle θ between a and b; at the standard angles below each of its four terms is ½, and its S is 2, on the bound.
 
-The quantum value. Put a and a′ in the plane at angles 0 and π/2, and b and b′ at π/4 and −π/4. Then E = −cos(angle between), so E(a, b) = E(a, b′) = E(a′, b) = −1/√2 and E(a′, b′) = +1/√2. The sum is S = −1/√2 − 1/√2 − 1/√2 − 1/√2 = −2√2, and |S| = 2√2 ≈ 2.828. Tsirelson (Letters in Mathematical Physics 4, 93 (1980)) showed that 2√2 is the largest value the quantum state allows for any choice of directions. The sign is the labelling of a and a′; the bound on |S| is the content. The code's `local_chsh` uses the other labelling, E(a, b) − E(a, b′) + E(a′, b) + E(a′, b′), which has the same bound. The code checks the value at the standard angles (`test_chsh_at_the_standard_angles_reaches_two_root_two`).
+The quantum value. Put the four directions in the x-y plane at the angles of `two_spin.standard_directions`: a at 0, a′ at −π/2, b at 3π/4 and b′ at π/4. With E = −a · b = −cos θ, the angles between the directions are 3π/4 for (a, b), π/4 for (a, b′), 5π/4 for (a′, b) and 3π/4 for (a′, b′), so E(a, b) = E(a′, b) = E(a′, b′) = +1/√2 and E(a, b′) = −1/√2. The sum is S = 1/√2 + 1/√2 + 1/√2 + 1/√2 = 2√2 ≈ 2.828. Tsirelson (Letters in Mathematical Physics 4, 93 (1980)) showed that 2√2 is the largest |S| the quantum theory allows for any state and any choice of directions. The code checks the value at these angles (`test_chsh_at_the_standard_angles_reaches_two_root_two`).
 
-[The Bell test preset](preset:BELL_CHSH) runs both values from 4000 pairs each. So the quantum value exceeds the local bound by the factor √2, and the two differ at the level of a single number, which an experiment can measure: a figure above 2 with its uncertainty is evidence against every local model, given the loopholes are closed.
+The quantum value exceeds the local bound by the factor √2, and the two differ in a single number, which an experiment can measure: a figure above 2 with its uncertainty is evidence against every local model, given the loopholes are closed.
+
+[The Bell test preset](preset:BELL_CHSH) runs both from 4000 pairs each, every pair at one of the four settings with a quarter's chance, so each correlation rests on about N = 1000 pairs. Each pair's product s t is ±1, with mean E, so its variance is 1 − E², and the mean over N pairs has variance (1 − E²)/N. The four settings are sampled by different pairs, so the four variances add for S. For the singlet E² = ½ at every setting, and σ_S = √(4 × ½ / 1000) = 0.045; for the local model E² = ¼, and σ_S = √(4 × ¾ / 1000) = 0.055. The singlet run (seed 1964) reads S = 2.873 ± 0.044, 1.0σ from 2√2; the local run (seed 1969) reads S = 1.933 ± 0.055, 1.2σ below 2.
 
 ## The data
 
-Hensen, Bernien et al., Nature 526, 682 (2015) (DOI 10.1038/nature15759; arXiv:1508.05949, read in full for this tier), section "Loophole-free Bell test results", report S = 2.42 ± 0.20 from 245 trials, with p = 0.039 for a local-realist model under their conventional analysis. The record is `simulation/datasets/bell_tests.py` (key `BELL_TESTS`), and docs/DATA.md states its convention.
+Hensen, Bernien et al., Nature 526, 682 (2015) (DOI 10.1038/nature15759; arXiv:1508.05949, read in full for this tier), section "Loophole-free Bell test results", report S = 2.42 ± 0.20 from 245 trials. The ± 0.20 is the standard deviation of their conventional analysis (p = 0.019); their complete analysis rejects every local-realist model with p = 0.039. The record is `simulation/datasets/bell_tests.py` (key `BELL_TESTS`), and docs/DATA.md states its convention.
 
 Set beside the predictions in standard uncertainties:
 
 - Quantum, 2√2 = 2.828: the separation is (2.828 − 2.42) / 0.20 = 2.0σ. It agrees (within 3σ).
-- Local bound, 2: the separation is (2.42 − 2) / 0.20 = 2.1σ, the measured value lies above the bound. It is not a discovery at 5σ.
+- Local bound, 2: the separation is (2.42 − 2) / 0.20 = 2.1σ, with the measured value above the bound. By the 3σ and 5σ convention of docs/DATA.md this separation alone does not exclude the bound: 2.1σ is inside 3σ.
 
-The 2.1σ separation and the paper's p = 0.039 are different statements: a separation in σ is not the probability that the local model is true, and the paper's p-value comes from its own analysis. The comparison here is labelled statistical.
+The paper's own test is not a separation in σ. Under its conventional analysis (independent trials, Gaussian statistics, unbiased random inputs), which gives the standard deviation 0.20, the null hypothesis of a Gaussian local-realist model is rejected with p = 0.019. Under its complete analysis (arbitrary memory in the devices, the measured predictability of the random inputs, no assumed distribution), the null hypothesis that any local-realist model of space-like separated sites produced the data is rejected with p = 0.039, from k = 196 of the 245 trials in which (−1)^(a·b) x · y = 1. A separation in σ is not the probability that the local model is true, and the comparison here is labelled statistical.
 
 Aspect, Grangier and Roger, Phys. Rev. Lett. 49, 91 (1982) is the earlier test. Its APS page was refused from this sandbox (HTTP 403), and no figure was read from it, so it is not in the record. Stern and Gerlach's figures are also not recorded: their source was not opened for this slice.
 

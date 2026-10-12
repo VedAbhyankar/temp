@@ -1,4 +1,4 @@
-"""Tier 14c's engine assumption, the one spin one half brings, in Tier 0's form.
+"""Tier 14c's assumptions, A14c.1 to A14c.3, in Tier 0's form.
 
 A14c.1 is the spin-one-half model: the state is two complex amplitudes of unit norm, the
 measured direction is a unit vector in three axes, the measurement is ideal and projective, and

@@ -11,7 +11,7 @@ The run, seed 1922:
 
 - up: 1987 atoms, down: 2013 atoms, 4000 in all.
 - Each count has the binomial standard uncertainty √(n p (1 − p)) = 31.6, with p = 0.497.
-- The up count is 1987 ± 32, 0.4σ from the half of 2000 that an even split gives.
+- The up count is 1987 ± 32, 0.4σ from 2000, the half that an even split gives.
 - No atom is found between the two spots: 1987 + 2013 = 4000.
 
 The seed is recorded with the run. The same seed gives the same two counts on every run.
