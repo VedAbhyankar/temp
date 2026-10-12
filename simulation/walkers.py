@@ -11,7 +11,7 @@ no mass and no place on the deck, and its force is F cos(theta) at the deck's pl
 harmonic of the deck's motion (the 2 Omega term of Abdulrehem and Ott's saturation), the walkers' own variation of
 gait from step to step, and the finite-N fluctuations that a Lorentzian sample of N walkers carries.
 
-Departures recorded here: the phases and the order parameter are binary64 floats rather than Quantities. The phase advance
+Departures recorded here: the phases and the order parameter are binary64 floats, and they are Quantities nowhere. The phase advance
 is the midpoint rule with the acceleration of the step's start (second order in the step, error about (omega dt)^2),
 and the walkers' force reads the phases of the step's start, so a Verlet step's second evaluation lags by one step.
 """
