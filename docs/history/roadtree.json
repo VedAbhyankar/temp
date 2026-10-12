@@ -383,6 +383,138 @@
       "status": "skeleton",
       "file": "1-heavens/homocentric-spheres.md",
       "survey": "Eudoxus of Cnidus, in the fourth century BCE, proposed that each planet, the Sun and the Moon moves on the surface of a sphere, and that a set of nested spheres turning about axes set at different angles, all centred on the Earth, could account for the planets' daily motion and their retrogressions. Callippus of Cyzicus added spheres about 330 BCE to fit the Sun and Moon more closely. Aristotle, in the Metaphysics, took up the system and counted the spheres, about fifty-five in all, and in On the Heavens he gave the cosmos as a set of concentric spheres of the aether. The key result, in the Greek terms of uniform circular motion, is a geocentric account of the planets' looping paths by rotations. In modern form the system is a composition of rotations about fixed axes, which a rotation matrix or a quaternion can express. The system failed to fit the planets' changing brightness, and it was displaced by Ptolemy's eccentrics and epicycles, which Hipparchus had prepared around 150 BCE. The community that held it was the Academy and its successors in Greece and Asia Minor, and it passed to later Greek commentators and to the Aristotelian cosmos.\n\n## Sources\n\n- Johan Ludvig Emil Dreyer, A History of the Planetary Systems from Thales to Kepler (Cambridge University Press, 1906), the survey of the homocentric system: [https://archive.org/details/historyofplaneta0000unse](https://archive.org/details/historyofplaneta0000unse)\n- Aristotle, On the Heavens, translated by J. L. Stocks, The Internet Classics Archive: [https://classics.mit.edu/Aristotle/heavens.html](https://classics.mit.edu/Aristotle/heavens.html)\n"
+    },
+    {
+      "id": "aristotelian-cosmos",
+      "title": "The Aristotelian cosmos",
+      "lanes": [
+        1,
+        2
+      ],
+      "regions": [
+        "greece"
+      ],
+      "start": -350,
+      "start_uncertainty": 20,
+      "end": 1650,
+      "end_uncertainty": 50,
+      "kind": "worldview",
+      "worldview": true,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "homocentric-spheres"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/aristotelian-cosmos.md",
+      "survey": "In the fourth century BCE Aristotle gave the cosmos a physics that stood for almost two thousand years. The Earth lies still at the centre of a finite world. The heavens are made of a fifth body, the aether, which moves in perfect circles, and the sublunary world is made of earth, water, air and fire, each moving in a straight line to its natural place. On the Heavens argues for the finite, spherical cosmos, for the Earth's immobility, and for the circular motion of the heavens, and it takes its planetary spheres from the homocentric scheme of Eudoxus and Callippus. The key result is a division of motion into natural and violent, with the heavens moving forever in circles. In modern form the claim is that a body in the heavens meets no resistance and needs no push, a claim that Newton's mechanics reversed for all bodies at once. The worldview framed the work of Ptolemy, of the Arabic commentators and of the medieval universities. It was undermined between about 1600 and 1700 by the telescope, by the new stars and comets, and by the mechanics of Galileo and Newton. Its home was the Peripatetic school and its heirs in Greece, the Islamic world and Latin Europe.\n\n## Sources\n\n- Aristotle, On the Heavens, translated by J. L. Stocks, The Internet Classics Archive: [https://classics.mit.edu/Aristotle/heavens.html](https://classics.mit.edu/Aristotle/heavens.html)\n- Johan Ludvig Emil Dreyer, A History of the Planetary Systems from Thales to Kepler (Cambridge University Press, 1906): [https://archive.org/details/historyofplaneta0000unse](https://archive.org/details/historyofplaneta0000unse)\n"
+    },
+    {
+      "id": "chinese-calendrical-astronomy",
+      "title": "Chinese calendrical astronomy",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "china"
+      ],
+      "start": -104,
+      "start_uncertainty": 0,
+      "end": 1645,
+      "end_uncertainty": 5,
+      "kind": "tradition",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "parallel",
+          "to": "xuanye-cosmology"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/chinese-calendrical-astronomy.md",
+      "survey": "From the Han dynasty the Chinese court's astronomers computed calendars, li, that fixed the new moons, the solstices and the intercalary months of the lunisolar year, and that were set out in tables of mean motions. The Taichu calendar of 104 BCE, the calendar of the Han court, has its rules recorded in the Han histories. Its key result, in the calendar's own terms, is a count of days from a fixed epoch, given in the sexagenary cycle of sixty days, from which the new moon and the solstice are read. In modern form it is a sequence of mean-period computations, in which the solar and lunar periods are fixed numbers of days. The Han sky, as recorded in the earliest star catalogue, is reconstructed by Sun Xiaochun and Jacob Kistemaker (1997). Records kept by the astronomical office include the guest star of 1054 CE, which is recorded in Song sources and is identified with the Crab Nebula. Guo Shoujing's Shoushi calendar of 1280 used spherical trigonometry and new observations. The Jesuits' Shixian calendar of 1645 replaced the Chinese methods at the court. The community was the Astronomical Bureau of the court, and its practitioners were court officials.\n\n## Sources\n\n- Sun Xiaochun and Jacob Kistemaker, The Chinese Sky during the Han: Constellations and Chinese Star Names (Brill, 1997): [https://catalog.nypl.org/search/i9789004107373](https://catalog.nypl.org/search/i9789004107373)\n- Joseph Needham, Science and Civilisation in China, volume 3, Mathematics and the Sciences of the Heavens and the Earth (Cambridge University Press, 1959): [https://archive.org/details/science-and-civilisation-in-china-vol.-3-mathematics-and-the-sciences-of-the-hea](https://archive.org/details/science-and-civilisation-in-china-vol.-3-mathematics-and-the-sciences-of-the-hea)\n"
+    },
+    {
+      "id": "xuanye-cosmology",
+      "title": "The xuan ye doctrine of the heavens",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "china"
+      ],
+      "start": 100,
+      "start_uncertainty": 150,
+      "end": 700,
+      "end_uncertainty": 150,
+      "kind": "theory",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "parallel",
+          "to": "chinese-calendrical-astronomy"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/xuanye-cosmology.md",
+      "survey": "The Jin shu, the dynastic history compiled in 648 CE, records three Han doctrines of the heavens: the gai tian, which took the sky to be a canopy over a flat Earth; the hun tian, which took the heavens to be a sphere enclosing the Earth; and the xuan ye, the doctrine of the mysterious night. As the Jin shu records it, the xuan ye took the heavens to be an unbounded void in which the stars float with no solid shell beneath them. Joseph Needham's volume on mathematics and the sciences of the heavens, of 1959, discusses the three doctrines of the heavens in the Chinese tradition. The key result, in the doctrine's own terms, is that the heavens are not a solid sphere. In modern form, a sky without a solid shell puts each star at its own distance, and this is the form in which the doctrine can be compared with the modern picture of an unbounded space. The attribution of the doctrine to particular Han scholars is uncertain, and the extent of its following is unknown. Aihe Wang's study of cosmology and political culture in early China (2000) reads the three doctrines within the Five Phases and the imperial order, and argues that the cosmology changed over time.\n\n## Sources\n\n- Joseph Needham, Science and Civilisation in China, volume 3, Mathematics and the Sciences of the Heavens and the Earth (Cambridge University Press, 1959): [https://archive.org/details/science-and-civilisation-in-china-vol.-3-mathematics-and-the-sciences-of-the-hea](https://archive.org/details/science-and-civilisation-in-china-vol.-3-mathematics-and-the-sciences-of-the-hea)\n- Aihe Wang, Cosmology and Political Culture in Early China (Cambridge University Press, 2000): [https://www.cambridge.org/core/books/cosmology-and-political-culture-in-early-china/EF524D79C1EE401FE0E2D6ACC00E422D](https://www.cambridge.org/core/books/cosmology-and-political-culture-in-early-china/EF524D79C1EE401FE0E2D6ACC00E422D)\n"
+    },
+    {
+      "id": "siddhantic-astronomy",
+      "title": "The siddhāntas of Indian astronomy",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "india"
+      ],
+      "start": 350,
+      "start_uncertainty": 100,
+      "end": 1000,
+      "end_uncertainty": 100,
+      "kind": "tradition",
+      "worldview": false,
+      "edges": [],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/siddhantic-astronomy.md",
+      "survey": "Between about 350 and 1000 CE Indian astronomers composed siddhāntas, treatises that set out a complete method of computation for the planets, the Moon, eclipses and the calendar. Each gives mean motions from a fixed epoch, sine tables, and rules for correcting the means to the true positions. The Pañcasiddhāntikā of Varāhamihira, about 505 CE, summarises five of them: the Paitāmaha, Vāsiṣṭha, Romaka, Paulisa and Sūrya. The Sūrya Siddhānta is the best known, and Ebenezer Burgess published an English translation in 1860. Its key result, in its own terms, is a computation of the planets' longitudes from mean motions and their corrections, with the numbers written as sexagesimal fractions. In modern form it is a table of mean longitudes that grow linearly in days, with a correction for each planet. Brahmagupta's Brāhmasphuṭasiddhānta of 628 criticised earlier siddhāntas and gave rules that reached the Islamic world. The Paulisa's name is taken to refer to Paulus of Alexandria, and a Greek origin is argued for some of its parameters. The community was made up of court and temple astronomers and mathematicians of northern and western India.\n\n## Sources\n\n- Ebenezer Burgess, Translation of the Sûrya-Siddhânta, a Textbook of Hindu Astronomy (American Oriental Society, 1860): [https://archive.org/details/bub_gb_AhXKVWQ_1ZsC](https://archive.org/details/bub_gb_AhXKVWQ_1ZsC)\n- Surya Siddhanta with Gudartha Prakashika Sanskrit tika and Prakashika Hindi commentary, edited by Rama Chandra Pandey (Chaukhamba Surabharati Prakashan, Varanasi), the Sanskrit text: [https://archive.org/details/aBpy_surya-siddhanta-with-gudartha-prakashika-sanskrit-tika-and-prakashika-hindi-comm](https://archive.org/details/aBpy_surya-siddhanta-with-gudartha-prakashika-sanskrit-tika-and-prakashika-hindi-comm)\n"
+    },
+    {
+      "id": "aryabhatiya",
+      "title": "Āryabhaṭa's Āryabhaṭīya and the daily rotation of the Earth",
+      "lanes": [
+        1,
+        13
+      ],
+      "regions": [
+        "india"
+      ],
+      "start": 499,
+      "start_uncertainty": 1,
+      "end": 1500,
+      "end_uncertainty": 50,
+      "kind": "theory",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "parallel",
+          "to": "siddhantic-astronomy"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/aryabhatiya.md",
+      "survey": "Āryabhaṭa, writing in 499 CE, composed a short astronomical treatise in verse, the Āryabhaṭīya, with sections on the reckoning of time, mathematics, the planets and the sphere. It gives a table of sines at intervals of 3 degrees 45 minutes, a rule for the planets' motions that treats each planet as moving on an epicycle with non-uniform rates, and an account of the Earth's daily rotation on its axis, which accounts for the daily rising and setting of the stars. The key result, in Āryabhaṭa's terms, is that the apparent daily motion of the sky is the Earth's own turning. In modern form the two accounts are equivalent for the sky's apparent motion, since a rotating Earth and a rotating sphere of stars produce the same relative motion, and the sine table is a discrete table of a function that is now written sin θ. The text was studied and commented on by later Indian mathematicians, Bhāskara I among them, and it formed the base of the Āryabhaṭa school, which the Kerala tradition later claimed as its own. Its history of reception is argued: the rotation was rejected by most later Indian astronomers, who preferred the Siddhāntas, and was discussed by Islamic and European writers from the ninth century onward.\n\n## Sources\n\n- Walter Eugene Clark, The Āryabhaṭīya of Āryabhaṭa, with notes (University of Chicago Press, 1930), the English translation: [https://archive.org/details/The_Aryabhatiya_of_Aryabhata_Clark_1930](https://archive.org/details/The_Aryabhatiya_of_Aryabhata_Clark_1930)\n- MacTutor History of Mathematics, biography of Āryabhaṭa, University of St Andrews: [https://mathshistory.st-andrews.ac.uk/SH/aryabhata_sh.pdf](https://mathshistory.st-andrews.ac.uk/SH/aryabhata_sh.pdf)\n"
     }
   ]
 }
