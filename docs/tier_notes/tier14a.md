@@ -148,6 +148,20 @@ The run starts from the grid's own stationary state, the discrete sine sin(n π 
 
 All three levels agree with the closed form inside the declared error, and the first level's coarse error is 4 times its fine error to within 5 per cent. The grid's own discrete energy for n = 1 differs from E₁ by the factor 1 − (π dx / L)²/12 = 1 − 8.2 × 10⁻⁵ on the coarse grid, which is the error the extrapolation removes. The test is `tests/test_tier14a_presets.py::test_the_box_levels_agree_with_n_squared_pi_squared_hbar_squared_over_2_m_L_squared`.
 
+### Tunnelling through a barrier
+
+A packet of mean energy E = 1 eV meets a rectangular barrier of height V₀ = 3 eV and width a = 0.2 nm, centred on the origin. The packet starts at x = −12 nm with σ₀ = 1 nm, moves right with mean momentum ħk₀, k₀ = √(2mE)/ħ = 5.12 nm⁻¹, and the run ends at 2.64 t_s = 45.6 fs, after the packet has passed the barrier and the reflected part has left it. The closed form for a plane wave of energy E < V₀ (Griffiths, ch. 2, the finite square barrier) is
+
+    T = [1 + V₀² sinh²(κa) / (4E(V₀ − E))]⁻¹,   κ = √(2m(V₀ − E)) / ħ.
+
+At E = 1 eV, κa = 1.45 and T = 0.18002. A packet is a superposition of plane waves, each with its own T. At late times the transmitted part is the superposition of the incident components, each multiplied by its own transmission amplitude, so its norm is the average of T over the packet's momentum distribution, weighted by |φ(k)|² ∝ exp(−2σ₀²(k − k₀)²) (a Gaussian of width σ_k = 1 / 2σ₀ = 0.5 nm⁻¹). The packet's T is therefore not T(E) at its mean energy: the energy spread of the packet, 0.195 eV at σ₀ = 1 nm, shifts the average. The average is a sum over k₀ ± 6 σ_k, 600 trapezoid intervals against 1200, and the sum's error is declared as the difference of the two sums, 1.2 × 10⁻¹³: the trapezoid rule's error on a Gaussian falls faster than any power of the step, so the difference is the declared bound in practice. The packet-averaged value is T̄ = 0.18217.
+
+The grid has the barrier's edges midway between nodes, at x = ±a/2, so the nodes sit at odd multiples of dx/2 from each edge (the first node is at x₀ = −L − dx/2, with L = 30 nm). The run is at dx = 0.1 nm, dt = t_s/500 (602 points, 1320 steps) and at dx = 0.05 nm, dt = t_s/1000 (1202 points, 2640 steps). The transmitted norm is the norm to the right of the barrier, x > a/2, after the packet has passed. Its values are 0.195837 (coarse) and 0.185761 (fine); Richardson's extrapolation gives 0.182403, with the declared run error |fine − coarse|/3 = 3.4 × 10⁻³. The closed form's sum error is added: the declared error is 3.4 × 10⁻³, and the extrapolated run agrees with T̄ = 0.182170 within 2.3 × 10⁻⁴. The test is `tests/test_tier14a_tunnelling.py`.
+
+The convergence check, at a third resolution dx = 0.025 nm and dt = t_s/2000 (not in the test, run once for this note), gives 0.183079. The ratio of the coarse-to-middle difference to the middle-to-fine difference is 3.76, against 4 for a second-order error, so the leading error is second order to within 6 per cent at these spacings. The Richardson extrapolation of the middle and fine runs, 0.182184, lies 1.4 × 10⁻⁵ from T̄: the declared error of the pair (fine run at 0.05 nm) is conservative, as the closed form shows.
+
+The norm to the left of the barrier is 0.814 and the norm inside the barrier is 3 × 10⁻⁹, so the three parts sum to the norm to 10⁻¹².
+
 ## What this slice leaves out
 
 The Scene's wave function and the sandbox views (|ψ|² as a curve, the phase as colour, a "measure position" control); the black body, photoelectric and tunnelling presets; the double slit; the atom (14b, which makes the trigger test pass); spin and measurement (14c); the Ehrenfest limit and the harmonic well's breathing, which need the mean-value readings beyond this slice's; two and three dimensions. The assumptions registered are A14a.1 to A14a.5; A14a.6 onward belong to the later slices and to 14b.
