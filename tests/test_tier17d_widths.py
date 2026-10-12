@@ -96,5 +96,5 @@ def test_the_total_falls_short_of_the_measured_z_width_by_the_radiative_gap():
     )
     tree = total_width(Z_REST_ENERGY, FERMI_CONSTANT, SIN2_THETA_W, ALPHA_S_Z)
     comparison = compare("tree-level total width", tree, measured)
-    assert 0.003 < 1.0 - tree.value / measured.value.value < 0.006  # about 0.4% short
+    assert 0.005 < 1.0 - tree.value / measured.value.value < 0.0065  # about 0.59% short
     assert 5.0 < comparison.separation < 7.0  # the gap in σ: radiative corrections, with masses

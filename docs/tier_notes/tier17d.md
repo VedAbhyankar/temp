@@ -11,11 +11,24 @@ OPAL and SLD combined, Table 7.1 of the LEP paper). The one-kind width at tree l
 
     Γ_νν = G_F m_Z³ / (12 √2 π) = 165.88 MeV,
 
-so N_ν = Γ_inv / Γ_νν = 3.008 ± 0.009. The σ is the invisible width's own 1.5 MeV over Γ_νν. It
-sits 0.9σ from three, and 111σ from two and 110σ from four. The LEP paper's own determination,
-N_ν = 2.9840 ± 0.0082 (its eq. 7.8), uses the ratio R_inv = Γ_inv/Γ_ℓℓ, whose error is smaller,
-and the Standard Model's Γ_νν/Γ_ℓℓ, which includes the loops. The two numbers differ by 0.8%, the
-size of the radiative corrections to Γ_νν that this tier leaves out.
+so the direct quotient is Γ_inv / Γ_νν = 3.008 ± 0.009. The σ is the invisible width's own 1.5 MeV
+over Γ_νν; Γ_νν's own uncertainty, from G_F (5 parts in 10⁷) and three times m_Z's (7 parts in
+10⁵), is 0.01 MeV and adds nothing. The quotient is biased: the loops multiply every partial width
+by a common factor ρ, and the Standard Model's Γ_νν, 501.7/3 = 167.2 MeV (the text under Table 7.1
+of the LEP paper), is 0.8% above the tree value. Divided by it, the same Γ_inv gives 2.984.
+
+The honest count is LEP's own: the ratio R_inv = Γ_inv/Γ_ℓℓ = 5.943 ± 0.016 (eq. 7.7), measured
+more precisely than Γ_inv, over Γ_νν/Γ_ℓℓ, in which the common factor cancels. At tree level the
+ratio depends on the angle alone, (1/2)/(g_V² + g_A²) = 1.98915 at sin²θ_eff = 0.23153
+(`neutrino_lepton_ratio`), against the Standard Model's 1.99125 ± 0.00083 of the LEP paper. Then
+
+    N_ν = R_inv / (Γ_νν/Γ_ℓℓ) = 5.943 / 1.98915 = 2.9877 ± 0.0081,
+
+the σ from R_inv's 0.016, with the angle's ±0.00016 adding 0.0003 in quadrature. It sits 1.5σ below
+three, 122σ from two and 125σ from four. LEP's N_ν = 2.9840 ± 0.0082 (eq. 7.8) differs from it by
+0.0037, the 0.1% by which the loops still move the ratio. A later reanalysis of the LEP luminosity
+(PDG 2026, Electroweak model, section 10.4.7, its ref. [215]) raises Γ_Z to 2495.5 ± 2.3 MeV and
+gives N_ν = 2.9963 ± 0.0074.
 
 ## The electroweak couplings from T3 and Q
 
@@ -26,13 +39,19 @@ in units of e, its vector and axial couplings at tree level are
 
 Table 17d (`engine/tier17d_standard_model/fermions.py`) lists each species with these quantum
 numbers. A neutrino has T3 = +1/2 and Q = 0, so g_V = g_A = 1/2. A charged lepton has T3 = −1/2 and
-Q = −1, so g_A = −1/2 and g_V = −1/2 + 2 sin²θ_W, which is −0.0376 at sin²θ_W = 0.23122. A quark has
+Q = −1, so g_A = −1/2 and g_V = −1/2 + 2 sin²θ_W, which is −0.0369 at sin²θ_W = 0.23153. A quark has
 N_c = 3 colours. The up-type quarks (u, c, t) have T3 = +1/2, Q = +2/3, and the down-type (d, s, b)
 have T3 = −1/2, Q = −1/3.
 
-The input sin²θ_W = 0.23122 is the MS-bar value at m_Z (PDG 2026, its table of weak mixing angles).
-The effective angle of the same table, 0.23154, carries the loops, and the tree level does not use
-it. A change of 0.00006 in sin²θ_W moves Γ_Z by 0.16 MeV.
+The angle has one value at tree level and several once the loops enter, one per scheme. PDG 2026
+(Table 10.2) lists the on-shell 1 − m_W²/m_Z² = 0.22342, the MS-bar 0.23122 at m_Z and the
+effective leptonic 0.23154. The effective angle is defined by the couplings at the Z pole,
+g_V/g_A = 1 − 4|Q| sin²θ_eff, the form the widths take, and the loops left over sit in a common
+factor ρ that cancels in ratios of widths. The input is therefore the effective angle as LEP and
+SLD measured it from the asymmetries, sin²θ_eff = 0.23153 ± 0.00016 (arXiv:hep-ex/0509008,
+eq. 7.11). The choice moves the total: Γ_Z at tree level is 2480.5 MeV with it, 2481.3 MeV with the
+MS-bar angle, and 2502.4 MeV with the on-shell one, whose 0.0081 lower value carries the top quark's
+Δρ into the couplings. A change of 0.00016 in sin²θ_eff moves Γ_Z by 0.4 MeV.
 
 ## The partial widths, derived from Fermi's constant
 
@@ -58,11 +77,11 @@ with x = m²/m_Z²:
 
     Γ_ff = N_c G_F m_Z³ √(1 − 4x) [(1 + 2x) g_V² + (1 − 4x) g_A²] / (6√2 π).
 
-The b quark (m_b = 4.183 GeV, MS-bar at its own scale, PDG 2024) has x = 0.00210 and a factor 0.9915,
-so Γ_bb falls by 3.26 MeV. The c quark and the τ lepton fall by 0.29 and 0.19 MeV. The running
-mass of the b quark at m_Z is smaller, about 2.9 GeV, which would change the factor by a few tenths
-of a percent of its 3.3 MeV. That running was not sourced in this sprint, and the MS-bar value is
-used with the choice stated.
+The b quark (m_b(m_b) = 4.183 ± 0.004 GeV, MS-bar at its own scale, PDG 2026, eq. 10.38) has
+x = 0.00210 and a factor 0.9915, so Γ_bb falls by 3.26 MeV. The c quark and the τ lepton fall by
+0.29 and 0.19 MeV. The conventional input is the mass run to m_Z, which no source opened here
+prints; an unsourced estimate of 2.7 to 3.0 GeV halves the fall, raising Γ_bb and
+Γ_Z by 1.6 to 1.9 MeV. The mass at its own scale is kept, with this size of the difference stated.
 
 ## The total width, and the gap to the measurement
 
@@ -73,19 +92,20 @@ eq. 10.41), a first-order correction.
 
 | Quantity | Tree level (A17d.1) | Measured |
 | --- | --- | --- |
-| Γ_ℓℓ, one charged lepton | 83.41 MeV | 83.985 ± 0.086 MeV (LEP, Table 7.2 lepton-universal row) |
-| Γ_νν, one neutrino kind | 165.88 MeV | 167.2 MeV (the LEP SM Γ_inv, 501.7 MeV, divided by 3) |
-| Γ_Z, total | 2481.3 MeV | 2495.2 ± 2.3 MeV (LEP abstract) |
+| Γ_ℓℓ, one charged lepton | 83.39 MeV | 83.985 ± 0.086 MeV (LEP, Table 7.1, lepton universality) |
+| Γ_νν, one neutrino kind | 165.88 MeV | not measured; the SM value is 167.2 MeV (LEP's SM Γ_inv, 501.7 MeV, over 3) |
+| Γ_Z, total | 2480.5 MeV | 2495.2 ± 2.3 MeV (LEP abstract) |
 
-The tree total falls short of the measurement by 13.9 MeV, 0.56%, a gap of 6.0σ on the Γ_Z
+The tree total falls short of the measurement by 14.7 MeV, 0.59%, a gap of 6.4σ on the Γ_Z
 standard uncertainty alone (2.3 MeV). The input uncertainties add little: α_s at ±0.0009 moves
-the total by 0.5 MeV, and sin²θ_W at ±0.00006 by 0.16 MeV. The gap is the radiative corrections the
-tree level leaves out. The size is of the order the Z-pole literature expects, a few tenths of a
-percent, and the LEP paper states that the electroweak corrections are observed at five standard
-deviations. This tier does not compute them; the gap is stated as a residual.
+the total by 0.5 MeV, and sin²θ_eff at ±0.00016 by 0.4 MeV; the b quark's mass run to m_Z would
+close 1.6 to 1.9 MeV of it. The gap is the radiative corrections the tree level leaves out. The
+full Standard Model gives Γ_Z = 2494.56 ± 0.73 MeV (PDG 2026, Table 10.4), 14.1 MeV above the tree
+value and within 0.3σ of the measurement. This tier does not compute the corrections; the gap is
+stated as a residual.
 
 The test `test_the_total_falls_short_of_the_measured_z_width_by_the_radiative_gap` asserts the
-short fall is between 0.3% and 0.6%, and the gap between 5σ and 7σ.
+short fall is between 0.5% and 0.65%, and the gap between 5σ and 7σ.
 
 ## The W mass at tree level
 
@@ -95,13 +115,16 @@ with α at m_Z in place of the on-shell α:
     m_W² (1 − m_W²/m_Z²) = π α / (√2 G_F).
 
 The larger root, m_W² = (m_Z²/2)(1 + √(1 − 4A/m_Z²)) with A = πα/(√2 G_F), is the physical one
-(`engine/tier17d_standard_model/wmass.py`). With α(m_Z) = 1/127.930 (PDG 2025, MS-bar) it gives
+(`engine/tier17d_standard_model/wmass.py`). With α(m_Z) = 1/127.930 (PDG 2024, MS-bar) it gives
 m_W = 79.829 GeV. With α(0) = 1/137.035999 (CODATA 2018) it gives 80.939 GeV, the familiar tree value
 of the textbooks, which is a check of the formula.
 
 The measured world average without the CDF value is 80.3625 ± 0.0077 GeV (PDG 2026, eq. 10.33). The
-tree residual with α(m_Z) is −0.534 GeV, which is the loop correction Δr, a labelled residual of
-69σ. The CDF measurement of 2022, 80.4335 ± 0.0094 GeV (Science 376, 170 (2022),
+tree residual with α(m_Z) is −0.534 GeV, a labelled residual of 69σ. The loops enter the relation
+as m_W²(1 − m_W²/m_Z²) = A₀²/(1 − Δr), with A₀ = (πα(0)/√2 G_F)^½ = 37.28038 GeV (PDG 2026,
+eq. 10.42b). The measured m_W gives Δr = 0.0364, 3.6%. PDG 2026 (eq. 10.18 and its text) splits it
+into the running of α, Δα ≈ +6%, and the top quark's −(c_W²/s_W²)Δρ ≈ −3%, with a small remainder.
+Taking α at m_Z absorbs the running; the residual of −0.534 GeV is the rest, mostly Δρ. The CDF measurement of 2022, 80.4335 ± 0.0094 GeV (Science 376, 170 (2022),
 doi:10.1126/science.abk1781), sits 5.8σ above the world average in quadrature, and the PDG review
 notes that adding it to the average lowers the p-value of the combination to 0.0006.
 
@@ -119,14 +142,15 @@ notes that adding it to the average lowers the p-value of the combination to 0.0
 
 - ALEPH, DELPHI, L3, OPAL, SLD Collaborations, LEP Electroweak Working Group, SLD Electroweak and
   Heavy Flavour Groups, *Precision electroweak measurements on the Z resonance*, Phys. Rept. 427,
-  257 (2006), arXiv:hep-ex/0509008: the abstract (Γ_Z, N_ν), Table 7.1 (Γ_inv, the SM Γ_inv of
-  501.7 MeV), eqs. (7.6) and (7.8). The journal reference is not in the arXiv text; it is from the
+  257 (2006), arXiv:hep-ex/0509008: the abstract (Γ_Z, N_ν), Table 7.1 (Γ_inv, Γ_ℓℓ, the SM Γ_inv
+  of 501.7 MeV), eqs. (7.6) to (7.8) and (7.11). The journal reference is not in the arXiv text; it is from the
   brief and is marked unverified there.
 - Particle Data Group, *Review of Particle Physics* (rev. May 2026), Electroweak model and
-  constraints on new physics: eq. (10.24) for G_F, eq. (10.28) for m_Z, eq. (10.33) for m_W,
-  eq. (10.41) for α_s(m_Z), and its table of weak mixing angles.
-- Particle Data Group, *Review of Particle Physics* (2025), Electroweak model: α̂(5)(M_Z)⁻¹ =
-  127.930 ± 0.008, in the text on the running α.
+  constraints on new physics, https://pdg.lbl.gov/2026/reviews/rpp2026-rev-standard-model.pdf:
+  eq. (10.24) for G_F, eq. (10.28) for m_Z, eq. (10.33) for m_W, eq. (10.38) for m_b, eq. (10.41)
+  for α_s(m_Z), eqs. (10.18) and (10.42b) for Δr, Table 10.2 (the angles), Table 10.4 (the SM widths).
+- Particle Data Group, *Review of Particle Physics* (2024), Electroweak model, section 10.2:
+  α̂(5)(M_Z)⁻¹ = 127.930 ± 0.008, https://pdg.lbl.gov/2024/reviews/rpp2024-rev-standard-model.pdf.
 - Particle Data Group, summary tables 2024 (rpp2024-sum-leptons, rpp2024-sum-quarks): the lepton
   and quark rest energies.
 - CDF Collaboration, *High-precision measurement of the W boson mass with the CDF II detector*,

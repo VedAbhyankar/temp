@@ -26,6 +26,7 @@ ASSUMPTIONS = (
             f"{_PKG}.widths.neutrino_width",
             f"{_PKG}.widths.partial_width",
             f"{_PKG}.widths.partial_widths",
+            f"{_PKG}.widths.neutrino_lepton_ratio",
             f"{_PKG}.wmass.tree_w_mass",
         ],
         [
@@ -33,6 +34,7 @@ ASSUMPTIONS = (
             f"{_WIDTHS}test_a_quarks_width_carries_its_colours_and_the_qcd_factor",
             f"{_WIDTHS}test_the_bottom_quarks_width_takes_the_phase_space_factor",
             f"{_WIDTHS}test_the_total_sums_the_species_lighter_than_half_the_z",
+            "tests/test_tier17d_neutrinos.py::test_the_ratio_to_a_charged_lepton_counts_three_kinds",
             f"{_WMASS}test_the_tree_w_mass_solves_the_tree_relation",
         ],
     ),

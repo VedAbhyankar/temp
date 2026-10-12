@@ -14,7 +14,7 @@ import math
 
 from engine.tier0_kinematics_scalar.quantity import Quantity, sqrt
 from engine.tier3_energy.units import JOULE
-from engine.tier17d_standard_model.fermions import FERMIONS
+from engine.tier17d_standard_model.fermions import FERMIONS, NEUTRINO
 
 
 def couplings(fermion, sin2_w):
@@ -45,6 +45,17 @@ def partial_width(fermion, z_energy, fermi_constant, sin2_w, alpha_s=None):
     if fermion.quark and alpha_s is not None:  # A17d.1: the QCD factor, first order in α_s
         width = width * (1.0 + alpha_s / math.pi)
     return width
+
+
+def neutrino_lepton_ratio(sin2_w):
+    """Γ_νν/Γ_ℓℓ at tree level, a massless charged lepton: (1/2)/(g_V² + g_A²) (A17d.1).
+
+    The common factor G_F m_Z³/(6√2π), and with it the loops' common ρ, cancels in the ratio.
+    """
+    lepton = FERMIONS[0]  # the electron; its mass ratio (m_e/m_Z)² ≈ 3e-11 is left out (A17d.1)
+    nu_v, nu_a = couplings(NEUTRINO, sin2_w)
+    g_v, g_a = couplings(lepton, sin2_w)
+    return (nu_v * nu_v + nu_a * nu_a) / ((g_v * g_v) + g_a * g_a)
 
 
 def partial_widths(z_energy, fermi_constant, sin2_w, alpha_s):
