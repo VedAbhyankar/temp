@@ -407,14 +407,20 @@ velocity is exactly zero; after the news of the whole move has passed the pull l
 2.5 × 10⁷/1.496 × 10¹¹ = 1.671 × 10⁻⁴ rad, a sideways pull of 9.910 × 10⁻⁷ m/s². At 1500 s the
 Earth moves sideways at 9.400 × 10⁻⁴ m/s. Its twin, [Newton's Earth hears it at
 once](preset:SUNS_MOVE_FELT_AT_ONCE), already moves sideways at 4.46 × 10⁻⁵ m/s at 100 s and
-at 1.432 × 10⁻³ m/s at 1500 s: the difference, 4.92 × 10⁻⁴ m/s, is 499 s of the sideways pull.
+at 1.432 × 10⁻³ m/s at 1500 s: the difference, 4.92 × 10⁻⁴ m/s, is 499 s of the sideways pull: the two pulls' leans have one shape, shifted by the 499 s of the
+news, so their velocities differ by that interval's worth, 499 × 9.910 × 10⁻⁷ = 4.945 × 10⁻⁴ m/s,
+within the runs' ranges (± 9 × 10⁻⁶ m/s).
 
 The pull toward the retarded place is a model, and its limits are named with it. For a source
 at rest before and after a move, both the pull before the news and the pull after it are
 Newton's, toward the old place and the new, and general relativity's weak field agrees with
 both. For a source in steady motion the retarded place lags the present one by v d/c, and a pull
-aimed there brakes an orbit: Laplace's argument of 1805 bounds such a pull's speed above 7 × 10⁶
-c. General relativity aims a steadily moving source's pull at its present place, extrapolated
+aimed there brakes an orbit. Laplace (1805, Livre X, no. 22) took the Moon's whole secular
+equation, 31.42 seconds of arc, as the most that a fluid pull of finite speed could produce, and
+concluded that the fluid's speed is at least 7 × 10⁶ c (his own lunar theory, taking almost all
+of the equation, gave 10⁸ c). His model is a fluid streaming toward the attracting body, not a
+pull aimed at a retarded place; the bound is set beside a retarded pull by analogy, both carrying
+a pull along the motion of size F v/c_g (the GRAVITY_SPEED dataset). General relativity aims a steadily moving source's pull at its present place, extrapolated
 from the retarded state, and the aberration cancels to high order (Carlip, 2000), as Heaviside's
 field of a steadily moving charge points at its present place. The speed of gravity's changes
 was measured in 2017: the waves of GW170817 and the gamma rays of its merger arrived 1.74 ±
@@ -596,3 +602,15 @@ expected failure. Mercury's perihelion, 43″ a century beyond Newton's planets,
   Trägheit eines Körpers von seinem Energieinhalt abhängig?", Ann. Phys. 18, 639 (1905).
 - H. P. Robertson, "Postulate versus observation in the special theory of relativity", Rev.
   Mod. Phys. 21, 378 (1949).
+- M. Born, Ann. Phys. 30, 1 (1909), on rigidity in relativity; G. Herglotz and F. Noether (1910),
+  the rigid body's freedom of one world line, as Born's successors give it (not read here).
+- P.-S. Laplace, Traité de mécanique céleste, Tome IV (1805), Livre X, ch. VII, no. 22, pp. 325-326
+  (read in the scan: the GRAVITY_SPEED dataset, LAPLACE_1805).
+- O. Heaviside, Phil. Mag. 27, 324 (1889), the field of a charge in uniform motion (as Tier 11c's
+  notes give it).
+- S. Carlip, "Aberration and the speed of gravity in general relativity", Phys. Lett. A 267, 81
+  (2000).
+- B. P. Abbott et al., "GW170817 and GRB 170817A", Astrophys. J. Lett. 848, L13 (2017), section
+  4.1, eq. (1) (read in the arXiv copy, 1710.05834; the GRAVITY_SPEED dataset).
+- D. R. Lide (ed.), CRC Handbook of Chemistry and Physics, "Speed of sound in various media",
+  the row 'Steel, mild' and its bar column V_ext (the SOUND dataset, read as 5200 ± 50 m/s).
