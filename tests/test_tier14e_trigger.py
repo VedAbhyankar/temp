@@ -7,7 +7,7 @@ masses of its protons and neutrons, and the missing mass is the binding energy. 
 """
 
 from engine.tier14e_nuclei.binding import binding_energy_mev
-from simulation.datasets.nuclei import NUCLEI
+from simulation.datasets.nuclei import C12_EXCESS, NUCLEI
 
 # (Z, A, the name the dataset gives it): the eight nuclei of the trigger.
 TRIGGER = (
@@ -24,6 +24,8 @@ TRIGGER = (
 
 def _excess(name):
     """A mass excess in keV and its standard uncertainty in keV, from the AME 2020 table."""
+    if name == "C-12":  # a definition, exactly zero (simulation/datasets/nuclei.py)
+        return C12_EXCESS.value, 0.0
     measurement = NUCLEI[f"{name} mass excess, keV"]
     return measurement.value.value, measurement.sigma.value
 

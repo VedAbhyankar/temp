@@ -58,6 +58,7 @@ from simulation.datasets.sound import ARGON_SOUND, SOUND
 from simulation.datasets.st_pauls import ST_PAULS
 from simulation.datasets.sound_history import SOUND_HISTORY
 from simulation.datasets.rotation_in_space import ROTATION_IN_SPACE
+from simulation.datasets.nuclei import NUCLEI
 
 DATASETS = (
     GRAVITATION,
@@ -86,6 +87,7 @@ DATASETS = (
     GALILEOS_MOONS,
     EARTH_SHAPE,
     ROTATION_IN_SPACE,
+    NUCLEI,
     CHAOS,
     DESCENTS,
     PARTICLES,
