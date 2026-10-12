@@ -1,0 +1,74 @@
+"""Tier 15a's presets: each is built by the Scene's public calls, runs to its stop, has an explainer
+with its sections in order, and sets its figures beside the data in the verdicts the data allow."""
+
+import ast
+import inspect
+
+import pytest
+
+from simulation import presets
+from simulation.data import compare
+from simulation.presets.tier15a import TIER15A_PRESETS
+
+SECTIONS = ("### The question", "### The calculator's answer", "### In the scene", "### Look",
+            "### What it shows", "### Try", "### Build it yourself", "### Sources")  # fmt: skip
+
+
+def run(key):
+    scene = presets.load(presets.find_preset(key))
+    scene.run()
+    return scene
+
+
+def evidence_of(key):
+    scene = run(key)
+    preset = presets.find_preset(key)
+    return {theory: (prediction, measurement)
+            for theory, prediction, measurement in preset.evidence(scene)}  # fmt: skip
+
+
+@pytest.mark.parametrize("preset", TIER15A_PRESETS, ids=lambda preset: preset.key)
+def test_each_preset_is_built_by_public_calls_and_explained_in_its_sections(preset):
+    tree = ast.parse(inspect.getsource(preset.build).lstrip())
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name):
+            assert not (node.value.id == "scene" and node.attr.startswith("_")), preset.key
+    positions = [preset.explainer.find(section) for section in SECTIONS]
+    assert all(p >= 0 for p in positions) and positions == sorted(positions), preset.key
+
+
+@pytest.mark.parametrize("preset", TIER15A_PRESETS, ids=lambda preset: preset.key)
+def test_each_preset_runs_to_its_stop_with_every_event_validated(preset):
+    scene = run(preset.key)
+    assert scene.stopped
+    assert all(o.validated for o in scene.occurrences()), preset.key
+
+
+def test_pound_rebka_weak_field_agrees_and_tier_13b_disagrees_with_the_tower():
+    """A15a.2, A15a.3: 2.4584 × 10^-15 against (2.57 ± 0.26) × 10^-15 agrees; Tier 13b's zero,
+    9.9σ away, disagrees (A0.40)."""
+    evidence = evidence_of("POUND_REBKA_1960")
+    flat, flat_measure = evidence["Tier 13b, the scene's clocks: no shift"]
+    weak, weak_measure = evidence["Tier 15a, the weak field: (Φ_top - Φ_bottom)/c^2"]
+    assert compare("13b", flat, flat_measure).verdict == "disagrees"
+    assert compare("15a", weak, weak_measure).verdict == "agrees"
+    assert abs(weak.value - 2.4584e-15) < 1e-19  # the printed prediction
+
+
+def test_pound_snider_ratio_agrees_with_one():
+    """The 1965 ratio, 0.9990 ± 0.0076, lies within 3σ of the prediction, 1."""
+    evidence = evidence_of("POUND_REBKA_1960")
+    one, ratio = evidence["Tier 15a, the measured ratio to the prediction, expected 1"]
+    assert compare("15a", one, ratio).verdict == "agrees"
+
+
+def test_gps_speed_alone_is_7_21_microseconds_a_day_and_the_net_is_38_5():
+    """A15a.4: the path integral's net, 38.506 μs a day, against Ashby's 38.575 μs (equation 35),
+    which carries no uncertainty, so the comparison is a difference: 0.18 percent."""
+    evidence = evidence_of("GPS_CLOCKS")
+    speed, offset = evidence["Tier 13b, the speed alone, from the run"]
+    net, net_offset = evidence["Tier 15a, the height and the speed, from the path integral"]
+    assert abs(speed.value * 86400.0 * 1e6 - 7.21) < 0.01  # μs a day
+    assert abs(-net.value * 86400.0 * 1e6 - 38.506) < 0.001  # μs a day, the gain
+    assert abs(net.value - offset.value.value) / abs(offset.value.value) < 0.002
+    assert compare("15a", net, net_offset).verdict == "undecided"  # no σ in Ashby's figure
