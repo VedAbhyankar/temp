@@ -218,6 +218,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A7.20 | 7 | simulation | The lag's acceleration through the step | - |
 | A7.21 | 7 | simulation | A rigid body moves as one, the limit of a finite speed of sound | - |
 | A7.22 | 7 | simulation | The bounce rows' drag: a smooth sphere the size of the largest, lightest regulation ball | - |
+| A7.23 | 7 | engine | A restitution that falls with the normal impact speed | - |
 | A8.1 | 8 | engine | Coulomb's friction at a point | - |
 | A8.2 | 8 | engine | Sticking or sliding, decided by the ranges | - |
 | A8.3 | 8 | engine | Friction's coefficients | - |
