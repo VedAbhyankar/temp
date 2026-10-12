@@ -57,8 +57,24 @@ def test_a_quarks_width_carries_its_colours_and_the_qcd_factor():
     base /= 6.0 * math.sqrt(2.0) * math.pi
     with_qcd = partial_width(up, Z_REST_ENERGY, FERMI_CONSTANT, SIN2_THETA_W, ALPHA_S_Z)
     without = partial_width(up, Z_REST_ENERGY, FERMI_CONSTANT, SIN2_THETA_W)
-    assert abs(with_qcd.value / base - (1.0 + ALPHA_S_Z.value / math.pi)) < 1e-12
-    assert abs(without.value / base - 1.0) < 1e-12
+    # the up quark's mass ratio, (2.16 MeV / m_Z)², moves the width by about 1e-9
+    assert abs(with_qcd.value / base - (1.0 + ALPHA_S_Z.value / math.pi)) < 1e-8
+    assert abs(without.value / base - 1.0) < 1e-8
+
+
+def test_the_bottom_quarks_width_takes_the_phase_space_factor():
+    bottom = _fermion("bottom")
+    sin2 = SIN2_THETA_W.value
+    m = bottom.mass.value / GEV.value  # GeV
+    x = (m / 91.1876) ** 2
+    g_v, g_a = -0.5 + (2.0 / 3.0) * sin2, -0.5
+    factor = math.sqrt(1 - 4 * x) * ((1 + 2 * x) * g_v * g_v + (1 - 4 * x) * g_a * g_a)
+    factor /= g_v * g_v + g_a * g_a
+    massless = 3 * FERMI_CONSTANT.value * Z_REST_ENERGY.value**3 * (g_v * g_v + g_a * g_a)
+    massless /= 6.0 * math.sqrt(2.0) * math.pi
+    width = partial_width(bottom, Z_REST_ENERGY, FERMI_CONSTANT, SIN2_THETA_W)
+    assert abs(width.value / massless - factor) < 1e-9
+    assert 0.99 < factor < 0.995  # the b quark's 4.183 GeV costs about 0.85% of Γ_bb
 
 
 def test_the_total_sums_the_species_lighter_than_half_the_z():
@@ -81,4 +97,4 @@ def test_the_total_falls_short_of_the_measured_z_width_by_the_radiative_gap():
     tree = total_width(Z_REST_ENERGY, FERMI_CONSTANT, SIN2_THETA_W, ALPHA_S_Z)
     comparison = compare("tree-level total width", tree, measured)
     assert 0.003 < 1.0 - tree.value / measured.value.value < 0.006  # about 0.4% short
-    assert 3.0 < comparison.separation < 6.0  # the gap in σ, the radiative corrections
+    assert 5.0 < comparison.separation < 7.0  # the gap in σ: radiative corrections, with masses

@@ -22,3 +22,5 @@ FERMI_CONSTANT = decimal("1.1663785e-5", DIMENSIONLESS) / (GEV * GEV)  # G_F, in
 Z_REST_ENERGY = decimal("91.1876", DIMENSIONLESS) * GEV  # m_Z c², in J
 SIN2_THETA_W = decimal("0.23122", DIMENSIONLESS)  # sin²θ_W, MS-bar at m_Z, a number
 ALPHA_S_Z = decimal("0.1177", DIMENSIONLESS)  # α_s(m_Z), a number
+ALPHA_MZ = decimal("1", DIMENSIONLESS) / decimal("127.930", DIMENSIONLESS)  # α(m_Z), MS-bar
+ALPHA_ZERO = decimal("1", DIMENSIONLESS) / decimal("137.035999084", DIMENSIONLESS)  # α(0), CODATA 2018

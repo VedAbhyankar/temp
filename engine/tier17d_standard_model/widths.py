@@ -12,7 +12,7 @@ lies below m_Z/2, so the top quark is out and each neutrino kind is counted.
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import Quantity
+from engine.tier0_kinematics_scalar.quantity import Quantity, sqrt
 from engine.tier3_energy.units import JOULE
 from engine.tier17d_standard_model.fermions import FERMIONS
 
@@ -31,11 +31,15 @@ def neutrino_width(z_energy, fermi_constant):
 def partial_width(fermion, z_energy, fermi_constant, sin2_w, alpha_s=None):
     """Γ_ff of a species, its N_c colours counted; a quark takes (1 + α_s/π) when alpha_s is given."""
     g_v, g_a = couplings(fermion, sin2_w)
+    x = (fermion.mass / z_energy) ** 2  # m² / m_Z², the final fermion's mass ratio (A17d.1)
+    phase = sqrt((x * -4.0) + 1.0) * (
+        ((x * 2.0) + 1.0) * (g_v * g_v) + ((x * -4.0) + 1.0) * (g_a * g_a)
+    )  # the phase space and helicity factor of a massive pair (A17d.1)
     width = (
         fermion.colours
         * fermi_constant
         * z_energy**3
-        * (g_v * g_v + g_a * g_a)
+        * phase
         / (6.0 * math.sqrt(2.0) * math.pi)
     )
     if fermion.quark and alpha_s is not None:  # A17d.1: the QCD factor, first order in α_s
