@@ -14,6 +14,7 @@ edges:
 - builds-on: ibn-sahl-and-al-kindi
 - refutes: greek-visual-theories
 - transmitted-to: perspectivist-optics
+- transmitted-to: kamal-al-din-al-farisi-optics
 - transmitted-to: kepler-optics
 tiers: [11d]
 chapters: []
