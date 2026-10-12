@@ -25,9 +25,9 @@ status: survey
 
 ## A derivation from Dacca
 
-Satyendra Nath Bose taught physics at the University of Dacca in 1924. He wrote a short paper deriving Planck's law
+Satyendra Nath Bose taught physics at the University of Dacca in 1924 [unverified: no biography was opened]. He wrote a short paper deriving Planck's law
 of black-body radiation, sent it to Albert Einstein in Berlin with a letter asking him to arrange its publication,
-and Einstein translated it into German and placed it in the *Zeitschrift für Physik*, where it appeared in December
+and Einstein translated it into German [unverified: the printed byline was not opened] and placed it in the *Zeitschrift für Physik*, where it appeared in December
 1924 as "Plancks Gesetz und Lichtquantenhypothese" (Bose 1924, vol. 26, pp. 178–181; title, volume, pages and
 issue month checked through Crossref). The letter's date, 4 June 1924, and Einstein's translator's note praising the
 derivation as an important advance are reported in the secondary literature [unverified: neither the letter nor the
@@ -39,7 +39,7 @@ years to the condensate's production in 1995.
 
 ## The problem: Planck's law without classical electrodynamics
 
-Planck's law of 1900 gives the energy density of radiation per unit frequency,
+Planck's law of 1900 [unverified: Planck's paper was not opened; the formula is the standard one] gives the energy density of radiation per unit frequency,
 
 u(ν, T) = (8πhν³ / c³) · 1 / (e^{hν/kT} − 1).
 
@@ -59,7 +59,7 @@ A = 2 · V · 4πp² dp / h³ = 8πVν² dν / c³,
 
 the mode count recovered with no reference to waves. The step that departed from Boltzmann's statistics came next.
 Bose did not ask how many ways distinct quanta could be placed in the cells; he asked how many quanta each cell holds,
-and counted the arrangements as the numbers p₀, p₁, p₂, … of cells holding 0, 1, 2, … quanta. In modern language,
+and counted the arrangements as the numbers p₀, p₁, p₂, … of cells holding 0, 1, 2, … quanta [unverified: Bose's text was not opened (Springer and archive.org gave no full text); the notation is as reported, and the counting below is derived here]. In modern language,
 the count for N quanta among A cells is
 
 W = (N + A − 1)! / (N! (A − 1)!),
@@ -72,7 +72,7 @@ Planck's law. The free number of quanta is why the chemical potential of photons
 
 Einstein applied the same count to atoms of mass m, whose number is fixed, in two papers to the Prussian Academy:
 "Quantentheorie des einatomigen idealen Gases" (1924) and its second part (1925) (Einstein 1924, 1925; reprinted in
-*Akademie-Vorträge*, pp. 237–257, checked through Crossref). With N fixed a chemical potential μ enters, and the mean
+*Akademie-Vorträge*, pp. 237–257, checked through Crossref). With N fixed a chemical potential μ enters [unverified: the 1924 and 1925 texts were not opened; the formulas below are derived here in modern notation], and the mean
 occupation of a state of energy ε becomes
 
 n(ε) = 1 / (e^{(ε − μ)/kT} − 1), with μ ≤ 0.
@@ -101,8 +101,8 @@ macroscopic population of one state, in a gas of atoms.
 
 ## Fermi and Dirac's counterpart
 
-In 1926 Enrico Fermi, at Florence, quantised the ideal monatomic gas with Pauli's exclusion principle: no more than
-one particle per state (Fermi 1926, *Zeitschrift für Physik* 36, pp. 902–912). Paul Dirac, at Cambridge, derived the
+In 1926 Enrico Fermi, at Florence [unverified], quantised the ideal monatomic gas with Pauli's exclusion principle: no more than
+one particle per state [unverified: only the title and pages were opened] (Fermi 1926, *Zeitschrift für Physik* 36, pp. 902–912). Paul Dirac, at Cambridge [unverified], derived the
 same statistics and its counterpart from the symmetry of wave functions in "On the theory of quantum mechanics"
 (Dirac 1926, *Proceedings of the Royal Society* A 112, pp. 661–677): wave functions symmetric under exchange give
 Bose's count, antisymmetric ones give occupation 1/(e^{(ε − μ)/kT} + 1). The abstract of Dirac's paper, opened
@@ -110,7 +110,7 @@ through Crossref, frames the work as extending the new mechanics to systems of m
 
 ## London and helium II
 
-Liquid helium below 2.17 K, helium II, flows without measurable viscosity through narrow channels. In 1938 Fritz
+Liquid helium below 2.17 K, helium II, flows without measurable viscosity through narrow channels [unverified: no source on helium II's λ point or flow was opened]. In 1938 Fritz
 London proposed that the λ transition of helium is Bose–Einstein condensation, modified by the interactions of a
 liquid (London 1938, *Nature* 141, pp. 643–644, "The λ-Phenomenon of Liquid Helium and the Bose-Einstein
 Degeneracy"; title and pages checked through Crossref). The ideal-gas formula above, with helium's liquid density
@@ -121,24 +121,29 @@ out.
 
 ## The condensate of 1995
 
-At JILA in Boulder, Mike Anderson, Jason Ensher, Michael Matthews, Carl Wieman and Eric Cornell cooled rubidium-87
-atoms in a magnetic trap by laser cooling and then by evaporation. In their abstract, "the condensate fraction first
+At JILA in Boulder [unverified: affiliation not opened], Mike Anderson, Jason Ensher, Michael Matthews, Carl Wieman and Eric Cornell cooled rubidium-87
+atoms "confined by magnetic fields and evaporatively cooled" (abstract). In their abstract, "the condensate fraction first
 appeared near a temperature of 170 nanokelvin and a number density of 2.5 × 10¹² per cubic centimeter and could be
 preserved for more than 15 seconds", with three signatures: a narrow peak at zero velocity on top of a broad thermal
 distribution, an abrupt rise of the peak's fraction as the temperature fell, and an anisotropic velocity distribution
 in the peak, that of the trap's ground state (Anderson et al. 1995, *Science* 269, pp. 198–201). Wolfgang
-Ketterle's group at MIT reported condensation in sodium in November 1995 (Davis et al. 1995, *Physical Review
-Letters* 75, pp. 3969–3973), and Randall Hulet's group at Rice reported evidence for lithium-7, whose interactions
+Ketterle's group at MIT [unverified: affiliation not opened] reported condensation in sodium in November 1995 (Davis et al. 1995, *Physical Review
+Letters* 75, pp. 3969–3973), and Randall Hulet's group at Rice [unverified: affiliation not opened] reported evidence for lithium-7 [unverified: the element is not in the title opened], whose interactions
 are attractive (Bradley et al. 1995, *Physical Review Letters* 75, pp. 1687–1690). The atom numbers of the sodium
 condensates are not given here because the paper's abstract was not opened.
 
-The uniform-gas criterion applied to the JILA figures does not close. With n = 2.5 × 10¹⁸ m⁻³ and T = 170 nK,
-λ = 0.454 μm and nλ³ = 0.23, a factor of 11 below 2.612; the uniform formula at that density gives T_c = 34 nK. A
-harmonic trap changes the criterion for the whole cloud to kT_c = ħω̄ (N/ζ(3))^{1/3}, with ζ(3) = 1.202, but at the
-centre of the cloud the local condition remains n(0)λ³ = 2.612. The gap therefore lies in what the abstract's
-"number density" measures (a mean over the cloud, or a density inferred with a large uncertainty) [unverified: the
-paper's discussion of the density and its uncertainty was not opened]. Cornell, Wieman and Ketterle shared the 2001
-Nobel Prize in Physics.
+The abstract assigns both figures to one stage, the onset: "the condensate fraction first appeared near a
+temperature of 170 nanokelvin and a number density of 2.5 × 10¹² per cubic centimeter". It names no density for the
+condensate's peak or for the cloud before evaporation. The uniform-gas criterion applied to the two onset figures
+does not close. With n = 2.5 × 10¹⁸ m⁻³ and T = 170 nK, λ = h/√(2πmkT) = 0.454 μm and nλ³ = 0.23, a factor of 11
+below 2.612; the uniform formula at that density gives T_c = 34 nK, and at 170 nK it requires n = 2.8 × 10¹³ cm⁻³.
+In a harmonic trap the criterion for the whole cloud becomes kT_c = ħω̄ (N/ζ(3))^{1/3}, with ζ(3) = 1.202, but the
+local condition at the centre stays n(0)λ³ = 2.612, so the trap does not remove the factor of 11. The abstract
+alone cannot say whether its density is a mean over the cloud or the peak, or what uncertainty it carries; the
+paper's body, which would say, was not opened [unverified: the meaning and uncertainty of the 2.5 × 10¹² cm⁻³
+figure]. The plain statement is that the published onset figures, taken as a peak density, give a phase-space
+density of 0.23 where the ideal-gas theory requires 2.612. Cornell, Wieman and Ketterle shared the 2001
+Nobel Prize in Physics [unverified: the Nobel announcement was not opened].
 
 ## Historiography
 
