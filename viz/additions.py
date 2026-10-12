@@ -27,6 +27,7 @@ from viz.charge_overlay import ChargeOverlay
 from viz.charge_panel import ChargePanel
 from viz.constraints_panel import ConstraintsSection
 from viz.contact_overlay import ContactOverlay
+from viz.dye_grid_panel import DyeGridPanel
 from viz.frame_panel import FramePanel
 from viz.gas_overlay import GasOverlay
 from viz.handedness_overlay import TIP as HANDEDNESS_TIP
@@ -75,6 +76,12 @@ def install(window):
             snapshot, readings.constraint_settings(scene)
         ),
     )  # Tier 8: rigid bodies, their surfaces and joints, are a plane's (A6.9)
+    window.dye_grid_page = window.add_readings_page(
+        "dye grid", "Dye grid", DyeGridPanel(window),
+        "A dye grid's current, its speed set from the present moment (Tier 13a)",
+        shown=lambda snapshot: bool(window.scene.grid_fields()),
+        read=lambda scene, snapshot, page: page.refresh(scene),
+    )  # fmt: skip
     window.gas_panel = window.add_readings_page(
         "gas", "Gas", GasPanel(*_gas_calls(window)),
         "Each gas's temperature, pressure, speeds and proven share (Tier 12)",

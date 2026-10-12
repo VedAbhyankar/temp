@@ -673,3 +673,13 @@ class SceneCalls:
         )
         self._preview()
         return result
+
+    # --- dye grids (Tier 13a) ---------------------------------------------------------
+
+    def set_field_speed(self, name, text):
+        """A dye grid's current, typed in m/s, from the scene's present moment (A13a.1.1). A
+        speed past the Courant bound is refused and the grid stays as it was."""
+        return self._attempt(
+            "The current's speed",
+            lambda: self.scene.set_field_speed(name, inputs.entered("velocity", text)),
+        )
