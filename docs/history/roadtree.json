@@ -262,5 +262,127 @@
     "analogy": "by analogy with",
     "parallel": "parallel to"
   },
-  "nodes": []
+  "nodes": [
+    {
+      "id": "egyptian-star-clocks",
+      "title": "Egyptian decans and star clocks",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "egypt"
+      ],
+      "start": -1500,
+      "start_uncertainty": 300,
+      "end": -100,
+      "end_uncertainty": 200,
+      "kind": "tradition",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "parallel",
+          "to": "babylonian-observational-astronomy"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/egyptian-star-clocks.md",
+      "survey": "Egyptian astronomy divided the sky into decans, groups of stars whose heliacal risings, the first morning each star is seen before the sun, fall about ten days apart. The decan system appears in the second millennium BCE, and its use for telling the hours of the night is recorded on coffin lids of the Middle Kingdom and on the ceilings of royal tombs of the Ramesside period, the twelfth century BCE. The star clocks listed, for each ten-day decan, the stars that stood at the hours of the night. Otto Neugebauer and Richard Parker published the texts in three volumes between 1960 and 1969, and their second volume edits the Ramesside star clocks of the tombs of Ramesses VI, VII and IX. In the Egyptians' own terms, the key result is a count of the night in hours and of the year in decans. In modern form, a given star rises about four minutes earlier each night, so one decan step moves its rising by about forty minutes, and the decan lists are a sidereal clock with a period of one year. The system was tied to the Egyptian calendar of civil and lunar years. Its practitioners were priests of the temples and royal scribes at Thebes and Memphis.\n\n## Sources\n\n- Otto Neugebauer and Richard A. Parker, Egyptian Astronomical Texts II: The Ramesside Star Clocks (Brown University Press, 1964): [https://archive.org/details/giim_egyptian-astronomical-texts-ii-the-ramesside-star-clocks-by-o-neugebauer-an](https://archive.org/details/giim_egyptian-astronomical-texts-ii-the-ramesside-star-clocks-by-o-neugebauer-an)\n- Otto Neugebauer, A History of Ancient Mathematical Astronomy (Springer, 1975), the Egyptian part: [https://doi.org/10.1007/978-3-642-61910-6](https://doi.org/10.1007/978-3-642-61910-6)\n- Ancient Egyptian Astronomy Database, McMaster University, a scholarly companion to the Neugebauer and Parker texts: [https://aea.mcmaster.ca/index.php/en/](https://aea.mcmaster.ca/index.php/en/)\n"
+    },
+    {
+      "id": "vedanga-jyotisha",
+      "title": "Vedāṅga Jyotiṣa",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "india"
+      ],
+      "start": -1200,
+      "start_uncertainty": 400,
+      "end": -500,
+      "end_uncertainty": 200,
+      "kind": "tradition",
+      "worldview": false,
+      "edges": [],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/vedanga-jyotisha.md",
+      "survey": "The Vedāṅga Jyotiṣa, attributed to Lagadha, is a short text of a few dozen verses in two recensions, the Ṛg-veda and the Yajur-veda. It is one of the auxiliary sciences of the Vedic ritual and gives the rules for fixing the days of the sacrifices by the solstices and by the positions of the Moon among the lunar mansions, the nakṣatras. Its key result, in its own terms, is a five-year cycle, a yuga, of 62 lunar months, in which intercalary months keep the lunar and solar years together. In modern form the cycle is a lunisolar calendar, and the solstice it describes can be dated by computation. The date of the text is argued. T. S. Kuppanna Sastry, in the Indian National Science Academy edition of 1985, placed the material in the period it describes, between about 1400 and 1200 BCE. David Pingree placed the solstice it describes near 1180 BCE and held that this does not fix the date of composition, and he related the Ṛg-veda recension to Mesopotamian influence in the fifth or fourth century BCE. Later scholars put the extant text in the last centuries BCE, possibly on a tradition of about 700 to 600 BCE. The community that held it was a learned Vedic one, at a royal or priestly centre, and its method was the counting of days and months by fixed rules.\n\n## Sources\n\n- \"Mathematics: A Missing Factor in Assessing the Antiquity of Vedanga Jyotisa\", arXiv preprint (2025): [https://arxiv.org/pdf/2506.02216](https://arxiv.org/pdf/2506.02216)\n- \"Babylonian and Indian Astronomy: Early Connections\", arXiv preprint (2003): [https://arxiv.org/pdf/physics/0301078](https://arxiv.org/pdf/physics/0301078)\n- David Pingree, Jyotiḥśāstra: Astral and Mathematical Literature (Harrassowitz, 1981), the survey of the text and its date; the catalogue record is the only copy checked: [https://wellcomecollection.org/works/f4q3yqux](https://wellcomecollection.org/works/f4q3yqux)\n"
+    },
+    {
+      "id": "babylonian-observational-astronomy",
+      "title": "Babylonian observational astronomy",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "mesopotamia"
+      ],
+      "start": -1000,
+      "start_uncertainty": 100,
+      "end": -60,
+      "end_uncertainty": 5,
+      "kind": "tradition",
+      "worldview": false,
+      "edges": [],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/babylonian-observational-astronomy.md",
+      "survey": "From about 1000 BCE Mesopotamian scribes kept two kinds of record of the sky. The compendium MUL.APIN, written before the eighth century BCE and the most widely copied astronomical text in Mesopotamia, lists star paths, the phases of the planets, the lengths of day and night through the year, and the rules of the calendar. From 652 BCE the astronomical diaries record, night by night, the positions of the Moon and planets against the stars, beside the weather and the events of the city. Abraham Sachs classified these non-mathematical tablets in 1948, and that classification opened the study of observational astronomy. The Venus tablet of Ammiṣaduqa, known from later copies, records the appearances of Venus over a cycle of years. In its own terms the key result is a dated and continuing record of what the sky did, kept without a theory of why. In modern form the diaries are time series of observed positions, from which regularities such as the synodic periods of the planets can be read. The records were kept in southern Mesopotamia, at Babylon and Uruk, by temple scribes and astronomers. They supplied the data on which the mathematical schemes of Systems A and B drew.\n\n## Sources\n\n- Hermann Hunger and John M. Steele, The Babylonian Astronomical Compendium MUL.APIN (Routledge, 2018): [https://www.routledge.com/The-Babylonian-Astronomical-Compendium-MULAPIN/Hunger-Steele/p/book/9781315168722](https://www.routledge.com/The-Babylonian-Astronomical-Compendium-MULAPIN/Hunger-Steele/p/book/9781315168722)\n- Alexander Jones, review of Sachs and Hunger, Astronomical Diaries and Related Texts from Babylonia, volumes I and II (1992): [https://archive.nyu.edu/bitstream/2451/60930/2/Jones%201992%20rev%20Sachs%20Hunger.pdf](https://archive.nyu.edu/bitstream/2451/60930/2/Jones%201992%20rev%20Sachs%20Hunger.pdf)\n- Otto Neugebauer, A History of Ancient Mathematical Astronomy (Springer, 1975): [https://doi.org/10.1007/978-3-642-61910-6](https://doi.org/10.1007/978-3-642-61910-6)\n"
+    },
+    {
+      "id": "babylonian-systems-a-b",
+      "title": "Babylonian mathematical astronomy, Systems A and B",
+      "lanes": [
+        1,
+        13
+      ],
+      "regions": [
+        "mesopotamia"
+      ],
+      "start": -400,
+      "start_uncertainty": 100,
+      "end": -50,
+      "end_uncertainty": 50,
+      "kind": "method",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "babylonian-observational-astronomy"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/babylonian-systems-a-b.md",
+      "survey": "In the Seleucid period, from about the fourth to the first centuries BCE, Babylonian astronomers computed the positions of the Moon and planets with arithmetic schemes and no geometric model. System A and System B are the two names given to the main families of these schemes. Both treat each quantity as a function of time, built from piecewise linear steps and their sums, and both were fitted to the observed dates in the diaries and the older records. Otto Neugebauer's history of 1975 set out the schemes in full and argued that they were computed from arithmetic rules. In 2016 Mathieu Ossendrijver reported that a group of five tablets computed Jupiter's position over a sixty-day visibility from the area of a trapezoid, that is, from the area under a velocity-time graph. Its key result, in the tablets' own terms, is a time-to-position rule; in modern form it is the integral of a velocity over an interval, computed as the mean of the two end velocities times the time. The procedure is the same in form as the mean-speed rule that European scholars stated in the fourteenth century. The report does not show any transmission between the two. The schemes were written at Babylon and Uruk and were used by temple astronomers.\n\n## Sources\n\n- Otto Neugebauer, A History of Ancient Mathematical Astronomy (Springer, 1975): [https://doi.org/10.1007/978-3-642-61910-6](https://doi.org/10.1007/978-3-642-61910-6)\n- Mathieu Ossendrijver, \"Ancient Babylonian astronomers calculated Jupiter's position from the area under a time-velocity graph\", Science 351 (2016), 482 to 484: [https://doi.org/10.1126/science.aad8085](https://doi.org/10.1126/science.aad8085)\n- Hermann Hunger and John M. Steele, The Babylonian Astronomical Compendium MUL.APIN (Routledge, 2018): [https://www.routledge.com/The-Babylonian-Astronomical-Compendium-MULAPIN/Hunger-Steele/p/book/9781315168722](https://www.routledge.com/The-Babylonian-Astronomical-Compendium-MULAPIN/Hunger-Steele/p/book/9781315168722)\n"
+    },
+    {
+      "id": "homocentric-spheres",
+      "title": "Homocentric spheres of Eudoxus and Callippus",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "greece"
+      ],
+      "start": -375,
+      "start_uncertainty": 25,
+      "end": -150,
+      "end_uncertainty": 50,
+      "kind": "theory",
+      "worldview": false,
+      "edges": [],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/homocentric-spheres.md",
+      "survey": "Eudoxus of Cnidus, in the fourth century BCE, proposed that each planet, the Sun and the Moon moves on the surface of a sphere, and that a set of nested spheres turning about axes set at different angles, all centred on the Earth, could account for the planets' daily motion and their retrogressions. Callippus of Cyzicus added spheres about 330 BCE to fit the Sun and Moon more closely. Aristotle, in the Metaphysics, took up the system and counted the spheres, about fifty-five in all, and in On the Heavens he gave the cosmos as a set of concentric spheres of the aether. The key result, in the Greek terms of uniform circular motion, is a geocentric account of the planets' looping paths by rotations. In modern form the system is a composition of rotations about fixed axes, which a rotation matrix or a quaternion can express. The system failed to fit the planets' changing brightness, and it was displaced by Ptolemy's eccentrics and epicycles, which Hipparchus had prepared around 150 BCE. The community that held it was the Academy and its successors in Greece and Asia Minor, and it passed to later Greek commentators and to the Aristotelian cosmos.\n\n## Sources\n\n- Johan Ludvig Emil Dreyer, A History of the Planetary Systems from Thales to Kepler (Cambridge University Press, 1906), the survey of the homocentric system: [https://archive.org/details/historyofplaneta0000unse](https://archive.org/details/historyofplaneta0000unse)\n- Aristotle, On the Heavens, translated by J. L. Stocks, The Internet Classics Archive: [https://classics.mit.edu/Aristotle/heavens.html](https://classics.mit.edu/Aristotle/heavens.html)\n"
+    }
+  ]
 }
