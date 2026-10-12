@@ -48,7 +48,7 @@ the galaxy recedes while the light crosses. The light arrives at z = −0.227, a
 ## The variations
 
 The run is the spine of this lesson. An Einstein–de Sitter universe (Ω_m = 1, no Λ) would decelerate from z = 3 to today
-and never turn: its recession speed of a comoving galaxy falls at every step, since ȧ falls. That universe and a sweep of
+without turning: its recession speed of a comoving galaxy falls at every step, since ȧ falls. That universe and a sweep of
 Ω_Λ are the next presets of this family; they are not built in this sprint.
 
 ## Where the model fails
