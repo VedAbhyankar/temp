@@ -20,7 +20,7 @@ ASSUMPTIONS = (
         "A particle is a complex wave function psi at the points of a uniform grid, whose "
         "probability density |psi|^2 integrates to one, to the counted rounding budget.",
         [
-            f"{_PKG}.observables.require_normalized",
+            f"{_PKG}.observables.require_unit_norm",
             f"{_PKG}.observables.norm_squared",
         ],
         [

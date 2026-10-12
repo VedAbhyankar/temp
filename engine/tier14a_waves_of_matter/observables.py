@@ -17,7 +17,7 @@ def norm_squared(grid, psi):
     return sum(abs(p) ** 2 for p in psi) * grid.dx
 
 
-def require_normalized(grid, psi):
+def require_unit_norm(grid, psi):
     """psi, checked to hold norm one to the counted rounding budget (A14a.1).
 
     A wave function that holds a probability in its norm is refused with the norm it holds."""

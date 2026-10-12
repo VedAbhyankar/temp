@@ -9,7 +9,7 @@ import pytest
 from engine.tier14a_waves_of_matter.constants import HBAR
 from engine.tier14a_waves_of_matter.errors import norm_budget
 from engine.tier14a_waves_of_matter.grid import Grid, hamiltonian
-from engine.tier14a_waves_of_matter.observables import norm_squared, require_normalized
+from engine.tier14a_waves_of_matter.observables import norm_squared, require_unit_norm
 from engine.tier14a_waves_of_matter.schrodinger import (
     crank_nicolson_step,
     evolve,
@@ -82,10 +82,10 @@ def test_a_wave_function_of_norm_two_is_refused():
     # A14a.1: a particle's probability integrates to one; a wave of norm two is refused.
     grid = Grid(-15.0 * NM, 0.1 * NM, 301)
     psi = _gaussian(grid, 1.0 * NM)
-    require_normalized(grid, psi)
+    require_unit_norm(grid, psi)
     doubled = [math.sqrt(2.0) * p for p in psi]
     with pytest.raises(ValueError, match="A14a.1"):
-        require_normalized(grid, doubled)
+        require_unit_norm(grid, doubled)
 
 
 def test_the_norm_is_kept_to_the_counted_budget_over_two_thousand_steps():

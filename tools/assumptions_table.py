@@ -23,9 +23,11 @@ HEADER = "| Id | Tier | Layer | Title | Former id |\n|---|---|---|---|---|\n"
 
 
 def _key(entry):
-    """An entry's place in the table: its tier, then its number."""
+    """An entry's place in the table: its tier (a letter after it sorts within the tier, as 14a
+    before 14b), then its number."""
     tier, number = entry["id"][1:].split(".")
-    return int(tier), int(number)
+    digits = re.match(r"(\d+)([a-z]?)$", tier)
+    return int(digits.group(1)), digits.group(2), int(number)
 
 
 def table(text):

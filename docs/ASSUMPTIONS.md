@@ -455,3 +455,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A13.27 | 13 | simulation | A body without a mass keeps a given proper acceleration | - |
 | A13.28 | 13 | engine | A light clock's mirrors move together, at any angle to the motion | - |
 | A13.29 | 13 | simulation | A clock's rate is set by its speed alone | - |
+| A14a.1 | 14a | engine | A particle is a wave function of norm one on a grid | - |
+| A14a.2 | 14a | engine | The evolution is Schrödinger's, by Crank-Nicolson steps | - |
+| A14a.3 | 14a | engine | The boundary is a wall: psi = 0 one spacing beyond the end points | - |
+| A14a.4 | 14a | engine | hbar is the exact SI value | - |

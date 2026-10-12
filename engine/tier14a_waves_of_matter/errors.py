@@ -6,7 +6,7 @@ and about 48 operations at each point in the step's right side, the Thomas solve
 norm's squares. Each is taken at its worst, so the budget bounds the drift of the norm (A14a.2)
 and is not a measured value. The truncation error of Crank-Nicolson is O(dt^2 + dx^2)
 (second order in each); Richardson's estimate uses the runs at the step and the spacing, and
-on the finer grid its error is estimated, not proven (decision 8 of docs/plans/decisions.md).
+on the finer grid its error is an estimate from the two runs (decision 8 of docs/plans/decisions.md).
 
 Derivation: docs/tier_notes/tier14a.md, "The method and its error".
 """
