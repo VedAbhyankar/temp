@@ -9,6 +9,8 @@ with it within three standard uncertainties; it does not, and Tier 16b's Dirac l
 Derivation: docs/tier_notes/tier16b.md (to be written with the engine).
 """
 
+import pytest
+
 from engine.tier14b_atom.constants import RYDBERG_INFINITE
 from engine.tier14b_atom.radial import eigenvalue
 
@@ -22,6 +24,12 @@ def schrodinger_level(n, j):
     return eigenvalue(n).value
 
 
+@pytest.mark.xfail(
+    strict=True,
+    reason="the trigger stays red by design: Schrodinger's levels give 0 for n = 2, against NIST's "
+    "0.3658881 cm^-1; the Dirac levels of tier16b's fine_structure module are the replacement, and "
+    "the Schrodinger solve itself is not changed",
+)
 def test_schrodinger_gives_no_splitting_of_the_n_equals_two_doublet_and_nist_measures_one():
     split_cm = (schrodinger_level(2, 3 / 2) - schrodinger_level(2, 1 / 2)) * HARTREE_CM
     assert split_cm == 0.0  # Schrodinger: one level for n = 2
