@@ -340,6 +340,33 @@
       "survey": "Euclid's Optics survives as 58 theorems on four definitions: light travels in straight lines, the figures the rays form are cones, one sees only what the rays reach, and the apparent size of a thing depends on the angle of its cone. Euclid derives the basic laws of perspective from these, for example that a cylinder seen from one point looks slightly less than a half-cylinder. Its date of about 300 BCE is (unverified). Ptolemy's Optics, written early in the second century CE, extends the discussion to spherical and cylindrical mirrors and deals thoroughly with refraction. Ptolemy gave tables of quantitative refraction data, worked out more or less experimentally, and used them for astronomy. The steps of his angles and the media he measured are (unverified), since Smith's 1996 translation could not be opened. The sine law that now describes refraction is a later form of the relation, and Ptolemy did not state it. In Smith's account, Euclid's visual rays are a geometrical analysis of sight, which the 2014 book confirms.\n\n## Sources\n\n- Joseph Needham, Science and Civilisation in China, Volume 4, Physics and Physical Technology, Part 1 (Cambridge University Press), full text on the Internet Archive: [https://archive.org/stream/science-and-civilisation-in-china-volume-4-physics-and-physical-technology-part-1/science-and-civilisation-in-china-volume-4-physics-and-physical-technology-part-1_djvu.txt](https://archive.org/stream/science-and-civilisation-in-china-volume-4-physics-and-physical-technology-part-1/science-and-civilisation-in-china-volume-4-physics-and-physical-technology-part-1_djvu.txt)\n- A. Mark Smith, From Sight to Light: The Passage from Ancient to Modern Optics (University of Chicago Press, 2014): [https://doi.org/10.7208/chicago/9780226174938.001.0001](https://doi.org/10.7208/chicago/9780226174938.001.0001)\n- Gérard Simon, \"Optique et perspective: Ptolémée, Alhazen, Alberti\", Revue d'histoire des sciences 54 (2001): [https://doi.org/10.3406/rhs.2001.2128](https://doi.org/10.3406/rhs.2001.2128)\n"
     },
     {
+      "id": "nyaya-vaisesika-light",
+      "title": "Light as tejas, the Nyāya and Vaiśeṣika account of light and vision",
+      "lanes": [
+        4
+      ],
+      "regions": [
+        "india"
+      ],
+      "start": -200,
+      "start_uncertainty": 300,
+      "end": 1650,
+      "end_uncertainty": 100,
+      "kind": "school",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "parallel",
+          "to": "greek-visual-theories"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "survey",
+      "file": "4-light/nyaya-vaisesika-light.md",
+      "survey": "The Nyāya and Vaiśeṣika schools of Indian philosophy classify the substances of nature, and among them tejas, the substance of fire and light. The scholarly sources on the school give tejas as one of the five gross elements, with the warmth and the visible form that belong to it (unverified: no secondary source on the school was read in full for this survey). The aphorisms of Kaṇāda, the Vaiśeṣika-sūtra, are the source of the classification; the date of the aphorisms is disputed, and the range given in the start and end fields is (unverified) as a range. The Vaiśeṣika aphorisms were translated into English by Ballantyne in 1851 and by Gough in 1861. The records of both translations were opened, and the translation of Gough was located in the Internet Archive; the text of its djvu copy could not be retrieved for this survey, so the passages on tejas, light and vision in it are (unverified).\n\nThe later text Tarka-saṃgraha of Annaṃ Bhaṭṭa, a summary of the Nyāya-Vaiśeṣika categories, was located in the Internet Archive in more than one edition. Its text was not retrieved for this survey, so the account of light and vision it gives is (unverified). The account generally given in the secondary literature is, as reported here, that the eye is made of tejas and perceives by contact between the sense and its object (unverified); the claim that Nyāya and Vaiśeṣika used visual rays in the manner of the Greek extramission theory is (unverified), and the parallel edge to the greek-visual-theories node is drawn for comparison only.\n\nThe Nyāya school's theory of perception, with its sense contacts and its four sources of knowledge, is (unverified) in every particular stated here. The record of the 2024 article on number and its perception in the Nyāya-Vaiśeṣika school was opened as a bibliographic record; its argument is (unverified).\n\nNo claim here is a claim about the physical optics of the period. The node records the classification and its use in the account of vision, and it marks where the sources were not read.\n\n## Sources\n\n- Kaṇāda, The Vaiśeṣika Aphorisms, translated by James R. Ballantyne (1851), full text on the Internet Archive: [https://archive.org/details/vaisesikaphilosophyofkanadaaphorismsofthejamesballantyner.1851_918_V](https://archive.org/details/vaisesikaphilosophyofkanadaaphorismsofthejamesballantyner.1851_918_V)\n- Kaṇāda, The Vaiśeṣika Aphorisms of Kaṇāda, translated by A. E. Gough (1861), Internet Archive record: [https://archive.org/details/vaisesikaaphorismsofkanadaaegough_202003_842_P](https://archive.org/details/vaisesikaaphorismsofkanadaaegough_202003_842_P)\n- Annaṃ Bhaṭṭa, Tarka-saṃgraha, with the Dīpikā commentary (Internet Archive record, edition not read): [https://archive.org/details/TarkaSangraha_1162](https://archive.org/details/TarkaSangraha_1162)\n- Miyamoto, \"The Pakaja Theory of Nyaya Vaisesika, and the Vaisesika-sutra VII-1-10, 11\", Journal of Indian and Buddhist Studies 21 (1973), DOI record: [https://doi.org/10.4259/ibk.21.649](https://doi.org/10.4259/ibk.21.649)\n- Biswas, \"Nyaya-Vaisesika on Number and its Perception\", ShodhKosh (2024), DOI record: [https://doi.org/10.29121/shodhkosh.v5.i3.2024.2669](https://doi.org/10.29121/shodhkosh.v5.i3.2024.2669)\n"
+    },
+    {
       "id": "ibn-sahl-and-al-kindi",
       "title": "Al-Kindi's De aspectibus and Ibn Sahl's law of refraction",
       "lanes": [
@@ -728,6 +755,70 @@
       "status": "survey",
       "file": "4-light/laser-physics.md",
       "survey": "Gordon, Zeiger and Townes published \"Molecular Microwave Oscillator and New Hyperfine Structure in the Microwave Spectrum of NH3\" in Physical Review 95 in 1954. The record was opened, and its title shows that the device was a molecular microwave oscillator, with the hyperfine structure of the ammonia spectrum in its subject. Its circuit, the gain, the number of molecules and the measured linewidth are (unverified), since the text was not read. A fuller paper of 1955, \"The Maser—New Type of Microwave Amplifier, Frequency Standard, and Spectrometer\", appeared in Physical Review 99; its record was opened and its content is (unverified). The name maser stands for microwave amplification by stimulated emission of radiation, and Maiman's abstract (below) uses the same name.\n\nBasov and Prokhorov in the Soviet Union are named as working on the same principle at about the same time (unverified). No record of their paper was opened for this survey, so the journal, the date, the form of the device and the priority between the groups are (unverified). They are named here because the node carries both groups under one heading.\n\nSchawlow and Townes, \"Infrared and Optical Masers\", appeared in Physical Review 112 in 1958; its record was opened. The abstract of Maiman's letter, opened from the Nature page, says that Schawlow and Townes had proposed a technique for the generation of very monochromatic radiation in the infrared and optical region, using an alkali vapour as the active medium, and that Javan and Sanders had discussed proposals involving electron-excited gaseous systems. The proposals as made in the 1958 paper itself are (unverified).\n\nMaiman's letter \"Stimulated Optical Radiation in Ruby\" appeared in Nature 187 in 1960. The abstract as printed states that after the demonstration of the maser principle in 1954, the laboratory applied an optical pumping technique to a fluorescent solid. The result was the attainment of negative temperatures and stimulated optical emission at a wavelength of 6943 Å, with ruby (chromium in corundum) as the active material. The pumping and the cavity of the device are (unverified) beyond this abstract.\n\nThe stimulated emission on which all these devices rely is the process that Einstein's treatment of radiative transitions named, as an emission proportional to the density of radiation (unverified: the treatment was not opened). The quantum of light, as set out in the light-quanta node, is the link from that node to this one, and the spectroscopy of the spectral-analysis node is the link through the molecular spectrum that the 1954 oscillator used (unverified in its detail).\n\n## Sources\n\n- Gordon, Zeiger and Townes, \"Molecular Microwave Oscillator and New Hyperfine Structure in the Microwave Spectrum of NH3\", Physical Review 95 (1954), DOI record: [https://doi.org/10.1103/physrev.95.282](https://doi.org/10.1103/physrev.95.282)\n- Gordon, Zeiger and Townes, \"The Maser—New Type of Microwave Amplifier, Frequency Standard, and Spectrometer\", Physical Review 99 (1955), DOI record: [https://doi.org/10.1103/physrev.99.1264](https://doi.org/10.1103/physrev.99.1264)\n- Schawlow and Townes, \"Infrared and Optical Masers\", Physical Review 112 (1958), DOI record: [https://doi.org/10.1103/physrev.112.1940](https://doi.org/10.1103/physrev.112.1940)\n- Maiman, \"Stimulated Optical Radiation in Ruby\", Nature 187 (1960), DOI record and publisher's page: [https://doi.org/10.1038/187493a0](https://doi.org/10.1038/187493a0)\n"
+    },
+    {
+      "id": "quantum-optics",
+      "title": "Quantum optics, from the Hanbury Brown and Twiss intensity correlations of 1956 to Glauber's coherence theory and Sudarshan's equivalence theorem of 1963",
+      "lanes": [
+        4
+      ],
+      "regions": [
+        "americas",
+        "europe",
+        "india"
+      ],
+      "start": 1956,
+      "start_uncertainty": 0,
+      "end": 1963,
+      "end_uncertainty": 0,
+      "kind": "research-programme",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "light-quanta"
+        },
+        {
+          "type": "parallel",
+          "to": "young-fresnel-wave-optics"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "survey",
+      "file": "4-light/quantum-optics.md",
+      "survey": "Hanbury Brown and Twiss, in Nature in 1956, split a beam of light from a star-like source into two and found that the detections at the two detectors were correlated in time. The letter's own title, \"Correlation between Photons in two Coherent Beams of Light\", was opened as a bibliographic record and a publisher's page. The page carries a later summary of the result: the photons in the two beams were bunching together, and the correlation was proposed as a way of inferring the angular size of distant stars. The summary is not the letter's text, and the apparatus, the detectors and the numbers of the 1956 letter are (unverified). A second letter of 1956 in Nature, on a test of the method on Sirius, has a record with the title \"A Test of a New Type of Stellar Interferometer on Sirius\" (DOI record opened). A coincidence-counting paper by Twiss, Little and Hanbury Brown followed in Nature in 1957, with the title \"Correlation Between Photons, in Coherent Beams of Light, Detected by a Coincidence Counting Technique\" (DOI record opened). Their contents are (unverified) here.\n\nGlauber's papers of 1963 set out the quantum theory of optical coherence. The first, \"Photon Correlations\", appeared in Physical Review Letters in February 1963 (record opened). The longer papers, \"The Quantum Theory of Optical Coherence\" in Physical Review 130 (1963), and \"Coherent and Incoherent States of the Radiation Field\" in Physical Review 131 (1963), are listed in the sources by their records. Their definitions of the correlation functions, their coherent states and the account of the Hanbury Brown and Twiss effect in them are (unverified), since the texts were not opened. The Physical Review pages were refused by the publisher's site for this survey.\n\nSudarshan's letter \"Equivalence of Semiclassical and Quantum Mechanical Descriptions of Statistical Light Beams\" appeared in Physical Review Letters 10 in April 1963, and its record was opened. The record gives the title, which states the subject: a description of a statistical beam of light by a classical distribution of amplitudes may be made equivalent to the quantum description. The equivalence theorem, the representation of the density operator it uses, and the claim of priority over Glauber's account are (unverified) here.\n\nThe priority question is therefore stated only as the records show it. Glauber's February letter and Sudarshan's April letter both appeared in the same year, and both are (unverified) as the source of the representation of the radiation field by a weight over coherent states. The records do not settle which author first stated which result, and the authors' own statements on the matter are (unverified), since no text of such a statement was opened.\n\nThe node's link to the light-quanta node is through the photon. The correlations in the Hanbury Brown and Twiss experiment are correlations between detections of quanta, and the coherence theory is stated in terms of photon counts. The link to the wave theory of the young-fresnel node is through the interference of the two beams, which the correlation measurement does not require, a point whose treatment in the 1956 letter is (unverified).\n\n## Sources\n\n- R. Hanbury Brown and R. Q. Twiss, \"Correlation between Photons in two Coherent Beams of Light\", Nature 177 (1956), page 27, DOI record and publisher's page: [https://doi.org/10.1038/177027a0](https://doi.org/10.1038/177027a0)\n- R. Hanbury Brown and R. Q. Twiss, \"A Test of a New Type of Stellar Interferometer on Sirius\", Nature 178 (1956), DOI record: [https://doi.org/10.1038/1781046a0](https://doi.org/10.1038/1781046a0)\n- Twiss, Little and Hanbury Brown, \"Correlation Between Photons, in Coherent Beams of Light, Detected by a Coincidence Counting Technique\", Nature 180 (1957), DOI record: [https://doi.org/10.1038/180324a0](https://doi.org/10.1038/180324a0)\n- R. J. Glauber, \"Photon Correlations\", Physical Review Letters 10 (1963), DOI record: [https://doi.org/10.1103/physrevlett.10.84](https://doi.org/10.1103/physrevlett.10.84)\n- R. J. Glauber, \"The Quantum Theory of Optical Coherence\", Physical Review 130 (1963), DOI record: [https://doi.org/10.1103/physrev.130.2529](https://doi.org/10.1103/physrev.130.2529)\n- R. J. Glauber, \"Coherent and Incoherent States of the Radiation Field\", Physical Review 131 (1963), DOI record: [https://doi.org/10.1103/physrev.131.2766](https://doi.org/10.1103/physrev.131.2766)\n- E. C. G. Sudarshan, \"Equivalence of Semiclassical and Quantum Mechanical Descriptions of Statistical Light Beams\", Physical Review Letters 10 (1963), page 277, DOI record: [https://doi.org/10.1103/physrevlett.10.277](https://doi.org/10.1103/physrevlett.10.277)\n"
+    },
+    {
+      "id": "nonlinear-optics",
+      "title": "Nonlinear optics, from Franken's second harmonic of 1961 to Bloembergen and the interaction of light waves in a nonlinear dielectric",
+      "lanes": [
+        4
+      ],
+      "regions": [
+        "americas"
+      ],
+      "start": 1961,
+      "start_uncertainty": 0,
+      "end": 1965,
+      "end_uncertainty": 0,
+      "kind": "research-programme",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "laser-physics"
+        },
+        {
+          "type": "builds-on",
+          "to": "polarisation-optics"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "survey",
+      "file": "4-light/nonlinear-optics.md",
+      "survey": "Franken, Hill, Peters and Weinreich, in a letter in Physical Review Letters in August 1961 titled \"Generation of Optical Harmonics\", reported light at twice the frequency of a laser beam when that beam passed through a crystal. The record of the letter was opened, and it gives the authors and the journal. The experiment's crystal, its orientation, the wavelength of the ruby beam and the measured intensity of the second harmonic are (unverified), since the letter's text was not opened. The title of the letter, which names the optical harmonics, is the only statement about its content in this survey that is backed by an opened record.\n\nLater letters of the same group, \"Optical Mixing\" (1962) and \"Optical Rectification\" (1962), have records in Physical Review Letters with the authors Bass, Franken and Hill, and Bass, Franken and Ward. Their contents are (unverified).\n\nArmstrong, Bloembergen, Ducuing and Pershan, \"Interactions between Light Waves in a Nonlinear Dielectric\", appeared in Physical Review 127 in September 1962. The record was opened and gives the title. The paper's treatment of the polarisation of a medium with a nonlinear response, and the relations it derives between the waves that interact in the crystal, are (unverified), since its text was not read. Bloembergen's book Nonlinear Optics, which the node draws on for the later theory, was not opened, and nothing from it is stated here as a fact.\n\nThe node takes two things from earlier nodes. The intense beam of a laser is the condition of the effect, since the second harmonic is weak at ordinary intensities (unverified), and the laser node gives the history of that source. The response of a medium to a field is the polarisation of the polarisation-optics node, which is written here as linear in the field and then as a series with nonlinear terms; the linear case is the one the earlier node treats.\n\nThe end date of the node, 1965, is the date of the book, and the book's date and content are (unverified).\n\n## Sources\n\n- P. A. Franken, A. E. Hill, C. W. Peters and G. Weinreich, \"Generation of Optical Harmonics\", Physical Review Letters 7 (1961), DOI record: [https://doi.org/10.1103/physrevlett.7.118](https://doi.org/10.1103/physrevlett.7.118)\n- Bass, Franken and Hill, \"Optical Mixing\", Physical Review Letters 8 (1962), DOI record: [https://doi.org/10.1103/physrevlett.8.18](https://doi.org/10.1103/physrevlett.8.18)\n- Bass, Franken and Ward, \"Optical Rectification\", Physical Review Letters 9 (1962), DOI record: [https://doi.org/10.1103/physrevlett.9.446](https://doi.org/10.1103/physrevlett.9.446)\n- J. A. Armstrong, N. Bloembergen, J. Ducuing and P. S. Pershan, \"Interactions between Light Waves in a Nonlinear Dielectric\", Physical Review 127 (1962), DOI record: [https://doi.org/10.1103/physrev.127.1918](https://doi.org/10.1103/physrev.127.1918)\n"
     }
   ]
 }
