@@ -6,10 +6,14 @@
 The files are read through git, from a list of refs (default: HEAD, origin/wip/history-skeleton and every
 origin/wip/history-skel-lane* branch). Each path is taken from the first ref in the list that holds it. The scan
 reads the Markdown under docs/ and the rows of docs/sources/TO_READ.md whose state is "out", "unread", "to read"
-or "untraced". It finds two things: the works that could not be opened, once each across the files (a bullet of
-a Sources or References section marked unverified, a TO_READ row's source, or a work a sentence names as unopened),
-and the sentences that say a claim is unverified. Only Markdown is read, so the HTML pages of docs/history are not.
-Standard library only.
+or "untraced". It also reads the register rows of the tier plans, docs/plans/tier*.md: a table whose first column is
+Id and that has a Source column, and a row with a cell that says "unverified", "to read", "unread", "out", "untraced"
+or "search summar". Such a row gives its Source cell as a work, and its figure or claim cell as the claim it would
+settle. The scan finds two things: the works that could not be opened, once each across the files (a bullet of a
+Sources or References section marked unverified, a TO_READ row's source, a plan register row's source, or a work a
+sentence names as unopened), and the sentences that say a claim is unverified. A plan's work that matches a work
+already listed, by its text or its DOI, is merged into that work. Only Markdown is read, so the HTML pages of
+docs/history are not. Standard library only.
 """
 
 import argparse
@@ -30,6 +34,14 @@ NODES = "docs/history/nodes/"
 GENERATED = re.compile(r"\A<!--\s*generated", re.IGNORECASE)
 UNVERIFIED = re.compile(r"unverified", re.IGNORECASE)
 STATE = re.compile(r"(out|unread|to read|untraced)\b", re.IGNORECASE)
+TIER_PLAN = re.compile(r"docs/plans/tier\d")
+# A register row is open when one of its cells holds an open state. A Source cell that names no work ("—",
+# "unidentified", "a search summary whose source was not identified") gives no document to find.
+REGISTER_OPEN = re.compile(r"\b(unverified|to read|unread|out|untraced|search summar)", re.IGNORECASE)
+NO_WORK = re.compile(
+    r"[\W_]*\Z|the same\b|.*\b(unidentified|not identified|untraced|not traced)\b", re.IGNORECASE
+)
+DOI_LINK = re.compile(r"doi\.org/(10\.\S+)", re.IGNORECASE)
 SOURCES_HEADING = re.compile(r"sources|references|bibliograph", re.IGNORECASE)
 # A sentence ends at a full stop, a "!" or a "?" before a capital, a bracket, a quotation mark, an asterisk or a
 # digit. A full stop after an abbreviation (Phys. Rev., J. Acoust.) does not end one.
@@ -93,6 +105,7 @@ class Mention(NamedTuple):
     links: tuple
     path: str
     ref: str
+    register: str = ""
 
 
 def git(*args):
@@ -252,6 +265,32 @@ def table_fields(cells, header):
     return " ".join(work), " ".join(label), " ".join(claim), "; ".join(note)
 
 
+def is_register_row(path, cells, header):
+    """Whether a row is a register row of a tier plan: Id first, a Source column, and an open cell."""
+    return (
+        TIER_PLAN.match(path) is not None
+        and header is not None
+        and header[:1] == ["id"]
+        and any(re.match(r"source|reference|work|citation", name) for name in header)
+        and any(REGISTER_OPEN.search(cell) for cell in cells)
+    )
+
+
+def register_fields(cells, header):
+    """The work (the Source cell), the register id and the claim (the figure or claim cell) of a register row."""
+    label, work, claim = "", "", ""
+    for index, cell in enumerate(cells):
+        name = header[index] if index < len(header) else ""
+        text = plain(cell)
+        if name == "id":
+            label = text
+        elif re.search(r"figure|missing|claim", name):
+            claim = text
+        elif re.match(r"source|reference|work|citation", name):
+            work = text
+    return work, label, claim
+
+
 def work_and_why(sentence):
     """The work a sentence names as unopened, or None, and the claim the sentence makes without that work."""
     match = SINCE.search(sentence)
@@ -290,13 +329,23 @@ def scan_file(path, ref, text):
     area = area_of(path)
     mentions, claims = [], []
     in_sources = False
-    previous_work = ""
+    previous_work = previous_register = ""
     for number, line in enumerate(lines, 1):
         if line.startswith("#"):
             in_sources = bool(SOURCES_HEADING.search(line))
         links = links_of(line)
         if number in rows:
             cells, header = rows[number]
+            if is_register_row(path, cells, header):
+                work, label, claim = register_fields(cells, header)
+                # "the same" names the work of the row above, as the TO_READ tables do.
+                if re.match(r"the same\b", work, re.IGNORECASE) and previous_register:
+                    work = previous_register
+                if work and not NO_WORK.match(work):
+                    previous_register = work
+                    # A row whose id is a dash is cited by its line in the plan.
+                    register = label if label and not NO_WORK.match(label) else f"line {number}"
+                    mentions.append(Mention(area, work, shorten(claim), links, path, ref, register))
             if is_state_row(path, cells, header):
                 work, label, claim, note = table_fields(cells, header)
                 why = f"{label}: {claim}" if label and claim else label or claim or note
@@ -345,15 +394,36 @@ def area_of(path):
     return "other"
 
 
+def doi_of(link):
+    """The DOI a doi.org link names, lower case, or None."""
+    match = DOI_LINK.search(link)
+    return match.group(1).rstrip(".,;:)").lower() if match else None
+
+
+def citation_of(mention):
+    """The file a mention comes from, with its ref when that is not HEAD and its register id when it has one."""
+    notes = [] if mention.ref == HEAD else [mention.ref]
+    if mention.register:
+        notes.append(mention.register)
+    return f"{mention.path} ({', '.join(notes)})" if notes else mention.path
+
+
 def collect(sources):
-    """The distinct works, each with the files that cite it, and every claim, from every file read."""
-    works, claims = {}, []
-    for path, ref, text in sources:
+    """The distinct works, each with the files that cite it, and every claim, from every file read.
+
+    The plans come last, so that a work a plan's register shares with a work already listed (by its text, or by its
+    DOI) is merged into that work, and cited there.
+    """
+    works, claims, by_doi = {}, [], {}
+    for path, ref, text in sorted(sources, key=lambda source: area_of(source[0]) == "plans"):
         mentions, found = scan_file(path, ref, text)
         for number, sentence in found:
             claims.append((area_of(path), path, ref, number, sentence))
         for mention in mentions:
+            dois = [doi for doi in map(doi_of, mention.links) if doi]
             key = re.sub(r"[^a-z0-9]", "", fold(mention.work).lower())
+            if key not in works:
+                key = next((by_doi[doi] for doi in dois if doi in by_doi), key)
             record = works.get(key)
             if record is None:
                 record = works[key] = {
@@ -363,8 +433,10 @@ def collect(sources):
                     "links": [],
                     "cited": [],
                 }
+            for doi in dois:
+                by_doi.setdefault(doi, key)
             record["links"] += [link for link in mention.links if link not in record["links"]]
-            citation = mention.path if mention.ref == HEAD else f"{mention.path} ({mention.ref})"
+            citation = citation_of(mention)
             if citation not in record["cited"]:
                 record["cited"].append(citation)
     return works, claims
