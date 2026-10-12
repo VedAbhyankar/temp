@@ -12,6 +12,7 @@ import math
 
 from engine.tier0_kinematics_scalar.quantity import Quantity
 from engine.tier12_thermodynamics.units import BOLTZMANN, KELVIN
+from simulation.datasets import find
 from engine.tier14d_statistics.photons import (
     bose_einstein_occupation,
     peak_frequency,
@@ -25,8 +26,15 @@ from engine.tier14d_statistics.photons import (
 from engine.tier14d_statistics.units import PLANCK
 from engine.tier11a_charge.units import SPEED_OF_LIGHT
 
-# FIRAS's temperature, its range three standard uncertainties either side (A0.40).
-FIRAS_TEMPERATURE = Quantity(2.72548, KELVIN, radius=3 * 0.00057)
+# FIRAS's temperature, read from its dataset record, its range three standard uncertainties either side (A0.40).
+_FIRAS = find("FIRAS")["CMB temperature"]
+FIRAS_TEMPERATURE = Quantity(_FIRAS.value.value, KELVIN, radius=3 * _FIRAS.sigma.value)
+
+
+def test_the_firas_record_holds_the_temperature_its_source_prints():
+    assert _FIRAS.value.value == 2.72548 and _FIRAS.sigma.value == 0.00057
+    assert _FIRAS.source.citation.startswith("D. J. Fixsen")
+    assert find("FIRAS").measurements.keys() == {"CMB temperature"}
 
 
 def test_the_rayleigh_jeans_density_at_the_cmb_temperature_has_no_peak_and_rises_as_nu_squared():
