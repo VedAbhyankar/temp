@@ -116,3 +116,29 @@ of which carries its own systematic errors.
   and d_L. Not checked in this session (unverified).
 - The IAU constants: IAU 2012 Resolution B2 and IAU 2015 Resolution B2, as restated in Prsa et al., AJ 152, 41 (2016),
   arXiv:1605.09788 (checked 2026-10-12); the iau.org PDFs returned 404 this session.
+
+## The supernovae: the Pantheon+SH0ES fit
+
+The release's distance table (Scolnic et al. 2022; Brout et al. 2022), retrieved 2026-10-12 from the public
+repository, holds 1701 supernovae. The fit keeps the 1590 with zHD above 0.01, where peculiar velocities no longer
+dominate the redshift. Each has the distance modulus MU_SH0ES and its diagonal error MU_SH0ES_ERR_DIAG. The
+release's full covariance matrix is not read (A18.2), so its correlated systematic errors are absent from the fit.
+
+The absolute magnitude and the Hubble constant enter the observed moduli as one common offset Δ. Marginalising Δ
+analytically gives χ² = Σ w r² − (Σ w r)² / Σ w (derived in engine/tier18a_cosmology/fit.py), so the fit does not
+depend on the value of H₀ or M.
+
+Flat ΛCDM, Ω_m scanned in steps of 0.05, then 0.005 about the minimum, with a parabola through the three points
+at the minimum:
+
+- Ω_m = 0.349, with Δχ² = 1 at 0.330 and 0.368 (σ = 0.019).
+- χ²_min = 684.6. The Einstein–de Sitter universe (Ω_m = 1) has χ² = 1336.9, Δχ² = 652.3: excluded. The empty
+  universe (Ω_m = Ω_Λ = 0, Milne's open space) has χ² = 721.1, Δχ² = 36.5: excluded.
+- The published value (Brout et al. 2022, arXiv:2202.04077, abstract): Ω_m = 0.334 ± 0.018 from SNe Ia alone, flat
+  ΛCDM. The difference is +0.015, which is 0.6σ with the combined σ of 0.026.
+- The diagonal-only fit differs from the published fit by the covariance it leaves out. This sprint does not
+  compute the covariance's effect, so the size of that part of the difference is unknown here.
+- χ²/dof = 0.43 with the diagonal errors. It is not a goodness-of-fit claim: the release's covariance changes the
+  error budget, and the fit does not use it.
+
+The calculator preset SUPERNOVAE_ACCELERATE is not built in this sprint; the lesson's link to it waits for it.
