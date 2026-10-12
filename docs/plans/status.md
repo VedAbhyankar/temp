@@ -49,12 +49,12 @@ The full plan is `tier15_onward.md` (the owner's items 66 and 67, 2026-10-12). I
 - Phase B is what only the restructured engine reaches: fluids at scale, many-body quantum mechanics, small lattice
   QCD, the CMB spectrum, structure formation, plasmas, and the realistic live simulations.
 
-State at 18:30 UTC, 2026-10-12. Passed Opus review: 13a.0 (diffusion), 14a (waves of matter, tunnelling), 14b
-(hydrogen against NIST), 15a (clocks), 15b (Mercury to seven digits), 15c (deflection and the Shapiro delay against
-Cassini), 15d's first slice (the Hulse–Taylor decay at 1.16σ). Built and awaiting review: 13a.1 (advection, the grid
-as a Scene system with its view), 14c (Stern–Gerlach, two spins, CHSH at 2√2 against Hensen 2015). In build: 14d (the
-black body against FIRAS), 15d's chirp (GW150914). The history road-tree's skeleton has 142 nodes across all fourteen
-lanes; its first review is reconciling duplicates.
+State at 23:30 UTC, 2026-10-12. Every tier of Phase A has its first slices built: 13a.0 to 13a.2 (diffusion,
+advection, projection and the cavity), 14a to 14e, 15a to 15d, 16a and 16b, 17a, 17b and 17d, 18a, 19; all passed Opus
+review except 17c and 17d (in build and review). Results set against data: the Hulse–Taylor decay at 1.16σ, the
+electron's anomaly closed to −0.4σ, hydrogen's fine structure to −0.53σ once a_e is included, N_ν = 3 from the Z's
+width, Pantheon+'s Ω_m, the Hubble tension at 4.9σ. Tiers 7 and 8 are on `main`. The worlds plan (item 69) began
+with the Millennium Bridge's walkers. The road-tree has 155 nodes across all fourteen lanes.
 
 Estimates: Phase A about five to six weeks with seven agents in sprints, the road-tree and the book alongside;
 Phase R two to three weeks; Phase B open, scenario by scenario.
