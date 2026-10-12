@@ -23,9 +23,9 @@ HEADER = "| Id | Tier | Layer | Title | Former id |\n|---|---|---|---|---|\n"
 
 
 def _key(entry):
-    """An entry's place in the table: its tier, then its number."""
-    tier, number = entry["id"][1:].split(".")
-    return int(tier), int(number)
+    """An entry's place in the table: its tier, then its sub-tier letter, then its number."""
+    tier, letter, number = re.fullmatch(r"A(\d+)([a-z]?)\.(\d+)", entry["id"]).groups()
+    return int(tier), letter, int(number)
 
 
 def table(text):

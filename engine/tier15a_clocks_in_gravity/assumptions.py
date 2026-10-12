@@ -1,0 +1,67 @@
+"""Tier 15a's engine assumptions, the ones the weak-field clock brings, in Tier 0's form.
+
+The assumptions of Tiers 0 to 13b still hold; the weak field adds these four.
+"""
+
+from engine.tier0_kinematics_scalar.assumptions import Assumption
+
+_PKG = "engine.tier15a_clocks_in_gravity"
+_METRIC = "tests/test_tier15a_metric.py::"
+_CLOCKS = "tests/test_tier15a_clocks.py::"
+
+ASSUMPTIONS = (
+    Assumption(
+        "A15a.1",
+        "The weak field: |Φ|/c^2 below one half",
+        "The metric holds where the potential's ratio Φ/c^2 lies inside (-1/2, 1/2), so that "
+        "1 + 2Φ/c^2 is positive; outside that range the metric's square root has no value.",
+        [
+            f"{_PKG}.metric.weak_field_ratio",
+            f"{_PKG}.metric.metric_components",
+            f"{_PKG}.schwarzschild.schwarzschild_rate",
+        ],
+        [
+            f"{_METRIC}test_the_weak_field_refuses_a_potential_at_half_c_squared",
+            f"{_METRIC}test_the_flat_metric_is_tier_13b_at_zero_potential",
+        ],
+    ),
+    Assumption(
+        "A15a.2",
+        "The source is a fixed mass at the origin",
+        "The potential is Φ = -G M / r of a mass at rest at the origin, with G M from Tier 5 and r "
+        "above zero; the field is static, so nothing in the metric depends on time.",
+        [f"{_PKG}.metric.newtonian_potential"],
+        [
+            f"{_METRIC}test_the_potential_of_the_earth_matches_tier_5_rise",
+            f"{_METRIC}test_a_potential_at_zero_distance_is_refused",
+        ],
+    ),
+    Assumption(
+        "A15a.3",
+        "The first-order expansion, with its truncation bound",
+        "The rate 1 + Φ/c^2 and the redshift 1 + (Φ_2 - Φ_1)/c^2 stand for the exact square roots, "
+        "and the difference is at most the bound the engine states beside each value.",
+        [
+            f"{_PKG}.clocks.rate_truncation",
+            f"{_PKG}.clocks.clock_rate_shift",
+            f"{_PKG}.clocks.clock_rate_ratio",
+            f"{_PKG}.clocks.clock_rate_ratio_bound",
+        ],
+        [
+            f"{_CLOCKS}test_the_first_order_rate_lies_within_its_bound",
+            f"{_CLOCKS}test_the_first_order_ratio_lies_within_its_bound",
+        ],
+    ),
+    Assumption(
+        "A15a.4",
+        "The path integral's truncation is estimated from the step halved",
+        "The proper time along a path is Simpson's rule on an even count of panels; its truncation "
+        "is estimated as the difference of the sums on the fine and coarse grids over 15, and the "
+        "range carries that estimate. The estimate is not a proof of the bound.",
+        [f"{_PKG}.clocks.proper_time_along"],
+        [
+            f"{_CLOCKS}test_the_path_integral_refuses_an_odd_count_of_panels",
+            f"{_CLOCKS}test_a_circular_orbit_clock_runs_at_one_rate_with_a_zero_estimate",
+        ],
+    ),
+)
