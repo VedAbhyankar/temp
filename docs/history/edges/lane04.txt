@@ -1,4 +1,3 @@
 euclid-ptolemy-optics parallel ptolemaic-astronomy
 kepler-optics parallel kepler-laws
 special-relativity refutes luminiferous-aether
-light-quanta builds-on planck-radiation-law
