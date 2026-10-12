@@ -213,7 +213,7 @@ and the share of all hydrogen atoms in n = 2 is
 
 Equation (9) is the product that the trigger asks for: the Boltzmann share times Saha's neutral fraction. It rises from
 zero, falls once f does, and has a maximum. At P_e = 20 N/m² (illustrative: of the order of an A-type atmosphere's
-electron pressure, not sourced), the maximum is at 9870 K with N₂/N_total = 8.74 × 10⁻⁶. The peak moves with P_e:
+electron pressure; unsourced), the maximum is at 9870 K with N₂/N_total = 8.74 × 10⁻⁶. The peak moves with P_e:
 9190 K at 5 N/m², 9520 K at 10, 10370 K at 50. Boltzmann alone rises by a factor of 10.9 from 9000 K to 11 000 K, and
 f falls from 0.76 to 0.07 across the same window.
 
@@ -222,8 +222,8 @@ f falls from 0.76 to 0.07 across the same window.
 U₀ diverges as the levels are summed without limit: each term tends to 2n² exp(−χ/kT). The model cuts the sum at n = 10
 (HYDROGEN_LEVEL_CUT), which stands for the dissolution of the highest levels by the fields of the ions. The check doubles
 the cut: at 9870 K the change in U₀ from n = 10 to n = 20 is 3.0 × 10⁻⁴, and the calculator refuses any temperature where
-it exceeds 2 × 10⁻³, above 11 200 K. The cut is therefore a model's choice whose effect is shown, not a convergent
-truncation, and the peak is in the window where it is small. The continuum lowering that sets the physical cut in a
+it exceeds 2 × 10⁻³, above 11 200 K. The cut is therefore a model's choice whose effect is shown, as a truncation that does not converge
+, and the peak is in the window where it is small. The continuum lowering that sets the physical cut in a
 dense atmosphere is not computed here.
 
 ### Payne's abundances
