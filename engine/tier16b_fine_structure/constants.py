@@ -30,7 +30,7 @@ ELECTRON_ANOMALY = 1.15965218128e-3
 # (1981), doi 10.1103/PhysRevLett.46.232 (the DOI checked by Crossref: Lundeen and Pipkin, "Measurement
 # of the Lamb Shift in Hydrogen, n = 2", pp. 232-235). The figure 1057.845(9) MHz is as CODATA quotes
 # it; the paper's text was not read. The ASD's levels give 2S1/2 - 2P1/2 = 0.0352859821 cm^-1 =
-# 1057.8465 MHz with 9 kHz, which agrees with it within 0.2 of its uncertainty.
+# 1057.8471 MHz with 9 kHz, which agrees with it within 0.24 of its uncertainty.
 LAMB_SHIFT_MHZ = 1057.845
 LAMB_SHIFT_SIGMA_MHZ = 0.009
 
