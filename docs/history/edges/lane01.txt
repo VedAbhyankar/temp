@@ -1,3 +1,1 @@
-aristotelian-cosmos builds-on aristotelian-natural-motion
-aryabhatiya builds-on indian-sine-tables
 friedmann-lemaitre-cosmology builds-on general-relativity

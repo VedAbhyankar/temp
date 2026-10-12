@@ -11,12 +11,13 @@ kind: school
 worldview: no
 edges:
 - parallel: greek-visual-theories
+- parallel: vaisesika-atomism
 tiers: []
 chapters: []
 status: survey
 ---
 
-The Nyāya and Vaiśeṣika schools of Indian philosophy classify the substances of nature, and among them tejas, the substance of fire and light. The scholarly sources on the school give tejas as one of the five gross elements, with the warmth and the visible form that belong to it (unverified: no secondary source on the school was read in full for this survey). The aphorisms of Kaṇāda, the Vaiśeṣika-sūtra, are the source of the classification; the date of the aphorisms is disputed, and the range given in the start and end fields is (unverified) as a range. The Vaiśeṣika aphorisms were translated into English by Ballantyne in 1851 and by Gough in 1861. The records of both translations were opened, and the translation of Gough was located in the Internet Archive; the text of its djvu copy could not be retrieved for this survey, so the passages on tejas, light and vision in it are (unverified).
+The Nyāya and Vaiśeṣika schools of Indian philosophy classify the substances of nature, and among them tejas, the substance of fire and light. The scholarly sources on the school give tejas as one of the five gross elements, with the warmth and the visible form that belong to it (unverified: no secondary source on the school was read in full for this survey). The aphorisms of Kaṇāda, the Vaiśeṣika-sūtra, are the source of the classification; the date of the aphorisms is disputed, and the range given in the start and end fields is (unverified) as a range. The Vaiśeṣika aphorisms were translated into English by Ballantyne in 1851 and by Gough in 1861. The records of both translations were opened, and the translation of Gough was located in the Internet Archive; the text of its djvu copy could not be retrieved for this survey, so the passages on tejas, light and vision in it are (unverified). This node is the account of light (tejas) and vision in Nyāya and Vaiśeṣika texts; the school's atoms are the node vaisesika-atomism, and its account of motion the node vaisesika-motion.
 
 The later text Tarka-saṃgraha of Annaṃ Bhaṭṭa, a summary of the Nyāya-Vaiśeṣika categories, was located in the Internet Archive in more than one edition. Its text was not retrieved for this survey, so the account of light and vision it gives is (unverified). The account generally given in the secondary literature is, as reported here, that the eye is made of tejas and perceives by contact between the sense and its object (unverified); the claim that Nyāya and Vaiśeṣika used visual rays in the manner of the Greek extramission theory is (unverified), and the parallel edge to the greek-visual-theories node is drawn for comparison only.
 

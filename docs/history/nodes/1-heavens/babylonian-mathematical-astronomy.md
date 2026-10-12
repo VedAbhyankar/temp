@@ -1,7 +1,7 @@
 ---
 id: babylonian-mathematical-astronomy
 title: Babylonian mathematical astronomy
-lanes: [1, 13, 14]
+lanes: [1, 13, 14, 2]
 regions: [mesopotamia]
 start: -652
 start_uncertainty: 1
@@ -11,6 +11,9 @@ kind: tradition
 worldview: no
 edges:
 - parallel: merton-calculators
+- builds-on: babylonian-observational-astronomy
+- parallel: oresme-latitude-of-forms
+- builds-on: babylonian-sexagesimal-computation
 tiers: [0]
 chapters: [02-falling]
 status: survey
@@ -264,3 +267,11 @@ can be checked against the scheme's 391.
   <https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html>; Moon fact sheet (synodic period 29.53 d):
   <https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html>; Earth fact sheet (tropical year 365.242 d,
   sidereal year 365.256 d): <https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html>
+
+### Carried from the merged node `babylonian-systems-a-b`
+
+- Hermann Hunger and John M. Steele, The Babylonian Astronomical Compendium MUL.APIN (Routledge, 2018): [https://www.routledge.com/The-Babylonian-Astronomical-Compendium-MULAPIN/Hunger-Steele/p/book/9781315168722](https://www.routledge.com/The-Babylonian-Astronomical-Compendium-MULAPIN/Hunger-Steele/p/book/9781315168722)
+
+### Carried from the merged node `babylonian-jupiter-kinematics`
+
+- Ossendrijver, M., the same article, author's copy. [PDF](https://userpage.fu-berlin.de/ossendrijver/ossendrijver-2016-science-all.pdf)

@@ -11,6 +11,7 @@ kind: theory
 worldview: no
 edges:
 - builds-on: perspectivist-optics
+- parallel: kepler-laws
 tiers: []
 chapters: []
 status: skeleton

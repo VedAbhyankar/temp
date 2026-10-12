@@ -10,6 +10,9 @@ end_uncertainty: 0
 kind: paradigm
 worldview: no
 edges:
+- builds-on: planck-radiation-law
+- builds-on: light-quanta
+- builds-on: boltzmann-statistical-mechanics
 tiers: [12, 14d]
 chapters: []
 status: survey
@@ -17,15 +20,20 @@ status: survey
 
 # Bose–Einstein statistics and the condensate
 
-## A derivation from Dacca
+## Bose's letter and paper
 
-Satyendra Nath Bose taught physics at the University of Dacca in 1924 [unverified: no biography was opened]. He wrote a short paper deriving Planck's law
-of black-body radiation, sent it to Albert Einstein in Berlin with a letter asking him to arrange its publication,
-and Einstein translated it into German [unverified: the printed byline was not opened] and placed it in the *Zeitschrift für Physik*, where it appeared in December
-1924 as "Plancks Gesetz und Lichtquantenhypothese" (Bose 1924, vol. 26, pp. 178–181; title, volume, pages and
-issue month checked through Crossref). The letter's date, 4 June 1924, and Einstein's translator's note praising the
-derivation as an important advance are reported in the secondary literature [unverified: neither the letter nor the
-printed note was opened in this sprint].
+Satyendra Nath Bose taught physics at the University of Dacca in 1924 [unverified: no biography was opened]. He wrote
+to Albert Einstein on 4 June 1924, asking him to translate and forward an enclosed paper on the hypothesis of light
+quanta (Pérez 2010, Table 1 and p. 6). Einstein translated it and sent it to the *Zeitschrift für Physik*, which
+received it about 2 July 1924 and published it in December 1924 as "Plancks Gesetz und Lichtquantenhypothese",
+volume 26, pages 178 to 181 (Pérez, Table 1; title, volume, pages and issue month checked through Crossref).
+
+Einstein's footnote to the published paper, as Pérez quotes it from page 181 with the German original, reads: "In my
+opinion Bose's derivation of the Planck formula signifies an important advance. The method used also yields the
+quantum theory of the ideal gas, as I will work out in detail elsewhere." Bose's own text was not opened in full. The
+publisher's page shows a fragment, which says that the quanta of a macroscopically defined radiation distributed
+among these cells give the entropy and so all the thermodynamic properties of the radiation; the start of the
+sentence is not visible there (unverified in its full form).
 
 The node is the counting rule that paper introduced, its extension by Einstein to a gas of atoms and the
 condensation he predicted from it, the counterpart rule for particles that exclude one another, and the seventy
@@ -33,41 +41,53 @@ years to the condensate's production in 1995.
 
 ## The problem: Planck's law without classical electrodynamics
 
-Planck's law of 1900 [unverified: Planck's paper was not opened; the formula is the standard one] gives the energy density of radiation per unit frequency,
+Planck's law of 1900 [unverified: Planck's paper was not opened here; the formula is the standard one, and the node
+planck-radiation-law surveys it] gives the energy density of radiation per unit frequency,
 
 u(ν, T) = (8πhν³ / c³) · 1 / (e^{hν/kT} − 1).
 
 Every derivation before Bose's had two parts. The factor 8πν²/c³, the number of modes of the field per unit volume
 and frequency, came from classical electrodynamics: standing waves in a cavity, with two polarisations. The factor
-hν/(e^{hν/kT} − 1), the mean energy of each mode, came from a quantum hypothesis. Einstein's light quanta of 1905
-treated radiation as particles for some purposes, but the mode count still came from waves. The derivation mixed two
-pictures.
+hν/(e^{hν/kT} − 1), the mean energy of each mode, came from a quantum hypothesis. Pérez (pp. 6 to 7) quotes
+Einstein's remark of 1916 that the prefactor needed an exact theory of electrodynamic and mechanical processes, and
+that Rayleigh's limit of high temperatures served in the meantime. Einstein's light quanta of 1905 treated
+radiation as particles for some purposes, but the mode count still came from waves.
 
-## The counting in its own form
+## The count, in Bose's terms
 
-Bose counted the states of a light quantum directly in phase space. A quantum of frequency ν has momentum p = hν/c.
-The phase-space volume of quanta in a volume V with momentum between p and p + dp is V · 4πp² dp; divided into cells
-of volume h³, and doubled for the two states of polarisation, it gives the number of cells
+Pérez (pp. 6 to 7) states the point of the paper: it gives, for the first time, the factor 8πν²V dν / c³ starting
+from the quantisation of energy, as the number of cells for frequencies between ν and ν + dν. Bose divided the
+six-dimensional phase space of a light quantum into cells of volume h³. In modern form (derived here), a quantum of
+frequency ν has momentum p = hν/c; the phase-space volume V · 4πp² dp, divided by h³ and doubled for the two states
+of polarisation, gives the number of cells
 
 A = 2 · V · 4πp² dp / h³ = 8πVν² dν / c³,
 
-the mode count recovered with no reference to waves. The step that departed from Boltzmann's statistics came next.
-Bose did not ask how many ways distinct quanta could be placed in the cells; he asked how many quanta each cell holds,
-and counted the arrangements as the numbers p₀, p₁, p₂, … of cells holding 0, 1, 2, … quanta [unverified: Bose's text was not opened (Springer and archive.org gave no full text); the notation is as reported, and the counting below is derived here]. In modern language,
-the count for N quanta among A cells is
+the mode count recovered with no reference to waves. Bose then calculated the probability of a macroscopic state,
+taking as a microstate only the number of quanta in each cell, and not which quanta were in which cell (Pérez,
+p. 7). Pérez's summary is that Bose used the orthodox methods inherited from Boltzmann, applied to this counting.
+The change from counting distinct quanta to counting numbers per cell is the step that Einstein's extension used.
 
-W = (N + A − 1)! / (N! (A − 1)!),
+In modern notation (derived here from the count alone), the number of ways to place N indistinguishable quanta in A
+cells is
 
-the number of ways to distribute indistinguishable objects. Maximising ln W under fixed total energy, with the
-number of quanta left free, gives a mean occupation 1/(e^{hν/kT} − 1) per cell, and with the cell count above,
-Planck's law. The free number of quanta is why the chemical potential of photons is zero.
+W = (N + A − 1)! / (N! (A − 1)!).
+
+Maximising the entropy k ln W at fixed energy, with the number of quanta free, gives a mean occupation
+1/(e^{hν/kT} − 1) per cell; multiplied by the cell count, it gives the energy density of Planck's law, Pérez's
+equation 2. The freedom in the number of quanta is why the chemical potential of photons is zero; that step is
+derived here and is not in Pérez's text.
 
 ## Einstein's gas of atoms and the condensation
 
-Einstein applied the same count to atoms of mass m, whose number is fixed, in two papers to the Prussian Academy:
-"Quantentheorie des einatomigen idealen Gases" (1924) and its second part (1925) (Einstein 1924, 1925; reprinted in
-*Akademie-Vorträge*, pp. 237–257, checked through Crossref). With N fixed a chemical potential μ enters [unverified: the 1924 and 1925 texts were not opened; the formulas below are derived here in modern notation], and the mean
-occupation of a state of energy ε becomes
+Einstein applied the same method to a gas of atoms with a fixed number of particles, the quantum theory of the
+monatomic ideal gas, in three papers to the Prussian Academy. Pérez's Table 1 gives the sequence: the first
+presented on 10 July 1924 and published on 20 September 1924; the second signed in December 1924, presented on
+8 January 1925 and published on 9 February 1925; the third presented on 29 January 1925 and published on 5 March
+1925 (the first two reprinted in *Akademie-Vorträge*, pp. 237–257, checked through Crossref). Pérez notes that the
+third paper omits any combinatorial argument and deduces the distribution of kinetic energy from macroscopic
+properties. With N fixed a chemical potential μ enters [unverified: the 1924 and 1925 texts were not opened; the
+formulas below are derived here in modern notation], and the mean occupation of a state of energy ε becomes
 
 n(ε) = 1 / (e^{(ε − μ)/kT} − 1), with μ ≤ 0.
 
@@ -82,7 +102,8 @@ Below the temperature at which this bound equals N, the remaining atoms must occ
 T_c = (2πħ² / (m k)) · (n / 2.612)^{2/3}.
 
 Einstein called the macroscopic occupation of the lowest state a condensation without attractive forces
-[unverified: the phrase in the 1925 paper was not re-opened].
+[unverified: the phrase in the 1925 paper was not re-opened]; Pérez describes his "initial success in extending
+Bose's results" and the prediction of what came to be called Bose–Einstein condensation.
 
 ## Indistinguishability given physical standing
 
@@ -141,8 +162,11 @@ Nobel Prize in Physics [unverified: the Nobel announcement was not opened].
 
 ## Historiography
 
-Bose's recognition is its own debate. His paper was rejected, by some accounts, by the *Philosophical Magazine*
-before he sent it to Einstein [unverified]; the statistics carries both names, and the particles that obey it are
+Bose's recognition is its own debate. Pérez reports that the editors of the *Philosophical
+Magazine* had rejected the manuscript before Bose sent it to Einstein, citing Blanpied (1972) and Wali (2006), which
+were not opened here [unverified]. Pérez writes that the discovery is mostly presented as "a striking example of
+serendipity", its author unaware of the step he was taking, and disputes that reading for Einstein, whose quick
+translation and footnote show that he saw the method's reach; the statistics carries both names, and the particles that obey it are
 called bosons, a name Dirac proposed [unverified]; Bose received no Nobel Prize. Indian historians and physicists have
 argued that the derivation's novelty, the counting of indistinguishable quanta, was Bose's and that Einstein's
 extension to atoms took the larger share of the credit; others note that Bose did not himself claim
@@ -184,6 +208,15 @@ with the mismatch of the uniform criterion shown. No chapter of the book tells t
 - C. C. Bradley, C. A. Sackett, J. J. Tollett and R. G. Hulet, "Evidence of Bose-Einstein Condensation in an Atomic
   Gas with Attractive Interactions", *Physical Review Letters* 75 (1995): 1687–1690,
   <https://doi.org/10.1103/PhysRevLett.75.1687>
+
+- Publisher page for Bose's paper, read for the fragment of its text and its bibliographic details:
+  <https://link.springer.com/article/10.1007/BF01327326>
+
+### Secondary scholarship
+
+- E. Pérez, "Einstein's quantum theory of the monatomic ideal gas: non-statistical arguments for a new statistics",
+  arXiv:1004.5567 (2010), full text, read for the chronology of 1924 and 1925, Einstein's footnote, Bose's cells and
+  the formula of the black-body law: <https://arxiv.org/pdf/1004.5567>
 
 ### Constants
 

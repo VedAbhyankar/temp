@@ -11,12 +11,13 @@ kind: theory
 worldview: no
 edges:
 - parallel: caloric-theory
+- transmitted-to: complex-and-fourier-analysis
 tiers: []
 chapters: []
 status: survey
 ---
 
-Joseph Fourier's Théorie analytique de la chaleur, published in Paris in 1822, states the laws of the propagation of heat as problems of the integral calculus, with the coefficients given by experiment. Its opening section says that the effects of heat are subject to constant laws that cannot be discovered without mathematical analysis, and that the aim is to demonstrate those laws and to reduce the study of heat's propagation to such problems (Introduction, Article 1, in the 1878 translation read for this survey). Article 22 says that uncertain hypotheses only could be formed about the nature of heat, while the mathematical laws of its effects do not depend on any hypothesis. The theory therefore did not need the caloric of the preceding node, and it stands beside that theory as a second description of the same effects.
+Joseph Fourier's Théorie analytique de la chaleur, published in Paris in 1822, states the laws of the propagation of heat as problems of the integral calculus, with the coefficients given by experiment. Its opening section says that the effects of heat are subject to constant laws that cannot be discovered without mathematical analysis, and that the aim is to demonstrate those laws and to reduce the study of heat's propagation to such problems (Introduction, Article 1, in the 1878 translation read for this survey). Article 22 says that uncertain hypotheses only could be formed about the nature of heat, while the mathematical laws of its effects do not depend on any hypothesis. The theory therefore did not need the caloric of the preceding node, and it stands beside that theory as a second description of the same effects. This node is the physics of conduction, its laws and its boundary-value problems; the trigonometric series and integrals as mathematics, with the questions of their convergence, are the node complex-and-fourier-analysis.
 
 The central quantity of the theory is the flow: the quantity of heat that crosses a plane in a unit of time. Articles 140 and 141 express, for the interior of any solid, the quantity of heat that crosses an infinitely small area perpendicular to an axis during an instant, as a function of the temperature and its derivative along that axis, with a conductivity coefficient K. The scan garbles the expression, so its exact form and sign are (unverified) here. Articles 142 to 145 derive from it the general equation of the movement of heat, whose coefficients are (unverified) here.
 

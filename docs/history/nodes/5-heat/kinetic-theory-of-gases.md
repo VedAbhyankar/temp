@@ -5,18 +5,19 @@ lanes: [5]
 regions: [europe]
 start: 1738
 start_uncertainty: 0
-end: 1900
+end: 1872
 end_uncertainty: 10
 kind: theory
 worldview: no
 edges:
 - transmitted-to: boltzmann-statistical-mechanics
+- analogy: newtonian-mechanics
 tiers: []
 chapters: []
 status: survey
 ---
 
-The kinetic theory of gases describes a gas as a large number of small particles in motion, and it takes the pressure, temperature and heat of the gas to be properties of that motion. Its first form was Daniel Bernoulli's. His Hydrodynamica of 1738 has a tenth section, "De affectionibus atque motibus fluidorum elasticorum, praecipue aeris" (on the affections and motions of elastic fluids, especially air), numbered from §200 in the table of contents (the table of contents numbers the section 200; its body was not read for this survey, so the body is (unverified) here). Maxwell's 1860 paper names Daniel Bernoulli first, with Herapath, Joule, Kronig and Clausius, among those who showed that the relations of pressure, temperature and density in a perfect gas can be explained by particles moving with uniform velocity in straight lines and striking the walls of the vessel. Herapath (1820 to 1821) and Waterston (1845 to 1846) are the other early names in the later literature, and their papers are (unverified) here.
+The kinetic theory of gases describes a gas as a large number of small particles in motion, and it takes the pressure, temperature and heat of the gas to be properties of that motion. Its first form was Daniel Bernoulli's. His Hydrodynamica of 1738 has a tenth section, "De affectionibus atque motibus fluidorum elasticorum, praecipue aeris" (on the affections and motions of elastic fluids, especially air), numbered from §200 in the table of contents (the table of contents numbers the section 200; its body was not read for this survey, so the body is (unverified) here). Maxwell's 1860 paper names Daniel Bernoulli first, with Herapath, Joule, Kronig and Clausius, among those who showed that the relations of pressure, temperature and density in a perfect gas can be explained by particles moving with uniform velocity in straight lines and striking the walls of the vessel. Herapath (1820 to 1821) and Waterston (1845 to 1846) are the other early names in the later literature, and their papers are (unverified) here. This node runs from Bernoulli's Hydrodynamica of 1738 to Maxwell's distribution and the mechanical model of the gas as it stood in 1872; the approach to that distribution, the H-theorem and the statistical reading of entropy, from Boltzmann's papers of 1872 on, are the node boltzmann-statistical-mechanics.
 
 Clausius's paper of 1857, Über die Art der Bewegung, welche wir Wärme nennen, in the Annalen der Physik (Crossref DOI below), is the paper that the later literature takes to have introduced the mean free path, the mean distance a particle travels between collisions; the paper was not opened, so that attribution is (unverified). Maxwell's 1860 paper credits Clausius, without a date, with determining the mean length of path in terms of the average distance of the particles and the distance between their centres at collision, and states that the internal friction of gases, the conduction of heat through a gas, and the diffusion of one gas through another seem to indicate a way to determine that length accurately.
 

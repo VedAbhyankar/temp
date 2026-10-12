@@ -11,12 +11,14 @@ kind: theory
 worldview: no
 edges:
 - parallel: greek-atomism
+- parallel: vaisesika-motion
+- parallel: nyaya-vaisesika-light
 tiers: []
 chapters: []
 status: survey
 ---
 
-The Vaiśeṣika school, whose basic text is the Vaiśeṣika-sūtra attributed to Kaṇāda, holds that the gross objects of the world are conjunctions of subtle particles, the paramāṇu. The editor of the 2003 edition states that the basic principle of both the Nyāya and the Vaiśeṣika schools is kārya-kāraṇa-vāda, the cause-and-effect theory, also called paramāṇu-vāda, the atomist theory. In that account the conjunction of the particles in a hierarchic structure is the material cause of the visible universe, and the senses and Īśvara are the instrumental or efficient causes.
+The Vaiśeṣika school, whose basic text is the Vaiśeṣika-sūtra attributed to Kaṇāda, holds that the gross objects of the world are conjunctions of subtle particles, the paramāṇu. The editor of the 2003 edition states that the basic principle of both the Nyāya and the Vaiśeṣika schools is kārya-kāraṇa-vāda, the cause-and-effect theory, also called paramāṇu-vāda, the atomist theory. In that account the conjunction of the particles in a hierarchic structure is the material cause of the visible universe, and the senses and Īśvara are the instrumental or efficient causes. This node is the school's theory of atoms and their combination; its account of motion (karma) is the node vaisesika-motion, and its account of light and vision, with the Nyāya, the node nyaya-vaisesika-light.
 
 The editor's summary of the sūtra gives nine substances. The first five, earth, water, fire, air and ether, are called the physical elements, and all except ether are composed of four kinds of atoms: earth, water, fire and air. The atoms are indivisible and indestructible, eternal and uncreated, too small to be perceived and known by inference from their effects. They have the specific attributes of odour, taste, colour and touch. The editor reports that in Kaṇāda's view the atoms may be without attributes for a time, and that the eternal nature of the atoms depends on their imperceptibility, since perceptible things are destructible. Ether, direction, time and mind are eternal. The mind is as small as an atom. Later writers, the editor reports, likened atoms to extensionless mathematical points.
 

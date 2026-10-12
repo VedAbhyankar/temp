@@ -11,6 +11,7 @@ kind: theory
 worldview: no
 edges:
 - transmitted-to: jordanus-science-of-weights
+- parallel: archimedes-floating-bodies
 tiers: []
 chapters: []
 status: skeleton

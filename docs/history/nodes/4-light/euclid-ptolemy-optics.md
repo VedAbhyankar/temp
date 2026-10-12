@@ -11,6 +11,7 @@ kind: theory
 worldview: no
 edges:
 - builds-on: greek-visual-theories
+- parallel: ptolemaic-astronomy
 tiers: []
 chapters: []
 status: skeleton

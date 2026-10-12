@@ -10,6 +10,9 @@ end_uncertainty: 2
 kind: paradigm
 worldview: no
 edges:
+- builds-on: faraday-induction-and-lines
+- builds-on: weber-electrodynamics
+- transmitted-to: hertzian-waves
 tiers: [11a, 11b, 11c, 11d]
 chapters: [19-the-field]
 status: survey

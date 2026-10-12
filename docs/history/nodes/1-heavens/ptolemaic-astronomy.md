@@ -10,7 +10,7 @@ end_uncertainty: 50
 kind: paradigm
 worldview: no
 edges:
-- builds-on: babylonian-systems-a-b
+- builds-on: babylonian-mathematical-astronomy
 - refutes: homocentric-spheres
 tiers: []
 chapters: []

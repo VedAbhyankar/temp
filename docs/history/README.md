@@ -52,7 +52,7 @@ kind: school
 worldview: no
 edges:
 - builds-on: aryabhatiya
-- parallel: newton-leibniz-calculus
+- parallel: calculus-newton-leibniz
 tiers: []
 chapters: []
 status: skeleton

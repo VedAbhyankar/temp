@@ -9,7 +9,8 @@ end: 1889
 end_uncertainty: 1
 kind: research-programme
 worldview: no
-edges: []
+edges:
+- builds-on: maxwell-electrodynamics
 tiers: []
 chapters: []
 status: skeleton
