@@ -1,22 +1,26 @@
 """Tier 15c: the Shapiro delay, the extra round-trip time of a radar signal passing the Sun.
 
-The null geodesic of Schwarzschild's metric, with impact parameter b (the asymptotic L/c), has the first
-integral of deflection.py, (du/dφ)² = 1/b² − u² + r_s u³, whose turning point r0 solves r0³ − b² r0 + b² r_s = 0
-(r0 ≈ b − r_s/2). Along it the Schwarzschild coordinate time obeys
+The ray is a test body (A15b.1) in the field of a static, spherical Sun (A15b.2): Schwarzschild's metric. Its
+null geodesic, with impact parameter b (the asymptotic L/c), has the first integral (du/dφ)² = 1/b² − u² + r_s u³
+of deflection.py; the turning point r0 solves r0³ − b² r0 + b² r_s = 0 (r0 ≈ b − r_s/2). Along it
 
-    c dt/dr = 1 / [ (1 − r_s/r) sqrt(1 − b²(1 − r_s/r)/r²) ],
+    c dt/dr = 1 / [ (1 − r_s/r) sqrt(1 − b²(1 − r_s/r)/r²) ],     dφ/dr = (b/r²) / sqrt(1 − b²(1 − r_s/r)/r²),
 
-which the flat straight line, c dt/dr = 1/sqrt(1 − b²/r²), gives as sqrt(R² − b²) for the same b and R. The
-one-way excess of one leg, from the turning point out to radius R, is the integral less that length. The
-integral is taken by Simpson's rule after r = r0 + X² t², which removes the root at r0 (the factor r − r0 is
-exact in the polynomial, so the integrand is smooth on [0, 1]; no subtraction of nearly equal numbers).
+in Schwarzschild's areal radius r. Both are taken by Simpson's rule after r = r0 + X² t², which removes the root
+at r0 (the factor r − r0 is exact in the polynomial, so the integrands are smooth on [0, 1]).
 
-Per leg, the integrator agrees with r_s [ln((R + sqrt(R² − b²))/b) + 1/2] to under 0.1 m at 1 AU. The round trip
-is then (2/c) Σ legs. The closed form of the first-order literature, (1 + γ)(2GM/c³) ln(4 r_E r_P/b²), is the
-integral without its 1/2 per leg: the constant 2 r_s/c is left out. The constant is the reference
-convention, stated in docs/tier_notes/tier15c.md.
+The delay is the coordinate time less the light time of a baseline, and the baseline decides a constant:
 
-Floats in SI units throughout. Derivation and assumptions: docs/tier_notes/tier15c.md.
+- against the Euclidean distance |EP| between the endpoints in isotropic coordinates (ρ, with
+  r = ρ(1 + r_s/4ρ)²; harmonic coordinates agree with them to this order), the ranging baseline of the
+  ephemerides, the round trip is (1 + γ)(2GM/c³) ln(4 r_E r_P/b²) with no constant (Will 2014, §4.4.1), plus the
+  second-order term 2 × 8(GM/c²)² r_E r_P/(b²(r_E + r_P))/c;
+- against the two areal straight lines sqrt(r² − b²), it is the same plus 2 r_s/c: each endpoint's r exceeds its
+  ρ by r_s/2, and the chord |EP| exceeds Σ sqrt(ρ² − b²) by bδ = 2 r_s, the ray's deflection δ = 2 r_s/b
+  tilting the chord, so |EP| − Σ sqrt(r² − b²) = r_s one way.
+
+γ is set beside Cassini through the metric (metric_gamma); no γ is fitted from a delay. Floats in SI units throughout.
+Derivation and assumptions: docs/tier_notes/tier15c.md.
 """
 
 import math
@@ -27,28 +31,43 @@ C_SPEED = orbit.C_SPEED
 GM_SUN = 1.32712440018e20  # m³/s², IAU 2015 nominal (the value the 15c notes use)
 R_SUN = 6.957e8  # m, IAU 2015 nominal (Prsa et al. 2016)
 AU = 149597870700.0  # m, exact (IAU 2012 B2)
-SIMPSON_INTERVALS = 4000  # Simpson's rule on [0, 1] in t; the integral converges to 1e-6 m by 2000
-DECLARED_ROUND_TRIP_ERROR = 1e-9  # s: the integrator's residual against the analytic per-leg form
+SIMPSON_INTERVALS = 4000  # Simpson's rule on [0, 1] in t
+# s, an estimate: |integrated − (first order + enhanced term)| is 1.1 × 10⁻¹⁰ s at Cassini's geometry, the size of
+# the unenhanced second-order terms, (15π/4)(GM/c²)²/b ≈ 2 cm one way; Simpson's floor is 2 × 10⁻¹¹ s
+DECLARED_ROUND_TRIP_ERROR = 3e-10
+
+
+def _rs(gm, c):
+    if gm <= 0.0 or c <= 0.0:
+        raise ValueError("GM and c are above zero (A15b.1)")
+    return 2.0 * gm / (c * c)
 
 
 def closed_form_round_trip(gm, r_e, r_p, b, c=C_SPEED, gamma=1.0):
-    """(1 + γ)(2GM/c³) ln(4 r_E r_P / b²), seconds: the first-order Shapiro delay (Shapiro 1964)."""
+    """(1 + γ)(2GM/c³) ln(4 r_E r_P / b²), seconds: the first-order round trip against the isotropic chord."""
     if min(gm, r_e, r_p, b, c) <= 0.0:
         raise ValueError("GM, r_E, r_P, b and c are above zero")
     return (1.0 + gamma) * 2.0 * gm / (c * c * c) * math.log(4.0 * r_e * r_p / (b * b))
 
 
+def second_order_round_trip(gm, r_e, r_p, b, c=C_SPEED):
+    """2 × 8 (GM/c²)² r_E r_P / (b² (r_E + r_P)) / c, seconds, γ = 1: the second-order ("enhanced") term of the
+    round trip near conjunction, positive (Klioner and Zschocke 2010, CQG 27, 075015, its eq. for 1 + cos χ → 0)."""
+    m = gm / (c * c)
+    return 2.0 * 8.0 * m * m * r_e * r_p / (b * b * (r_e + r_p)) / c
+
+
 def schwarzschild_constant_round_trip(gm, c=C_SPEED):
-    """2 r_s / c = 4GM/c³ × 1/2 per leg, seconds: the constant the integral carries beyond the first-order log."""
-    return 2.0 * (2.0 * gm / (c * c)) / c
+    """2 r_s / c, seconds: the round-trip difference of the areal baseline from the isotropic chord."""
+    return 2.0 * _rs(gm, c) / c
 
 
 def turning_radius(gm, b, c=C_SPEED):
     """The closest approach r0 of a null ray with impact parameter b: the root of r0³ − b² r0 + b² r_s = 0
-    between b − r_s and b, by bisection (r0 ≈ b − r_s/2; the sign changes there, as the cubic is increasing)."""
-    rs = 2.0 * gm / (c * c)
-    if b <= rs:
-        raise ValueError("the ray is captured: b is above r_s (the photon sphere is at 1.5 r_s)")
+    between b − r_s and b, by bisection (r0 ≈ b − r_s/2; the cubic is increasing there)."""
+    rs = _rs(gm, c)
+    if b <= 1.5 * math.sqrt(3.0) * rs:  # A15b.1: below b = (3√3/2) r_s the ray is captured
+        raise ValueError("the ray is captured: b is at most (3√3/2) r_s (A15b.1)")
     lo, hi = b - rs, b
 
     def g(r):
@@ -63,56 +82,77 @@ def turning_radius(gm, b, c=C_SPEED):
     return 0.5 * (lo + hi)
 
 
-def leg_excess(gm, b, r, c=C_SPEED, intervals=SIMPSON_INTERVALS):
-    """The one-way excess of a null leg from the closest approach to radius r, metres: the Schwarzschild
-    coordinate distance c·t less the flat straight line sqrt(r² − b²)."""
+def _simpson_from_turning_point(gm, b, r, c, intervals, kernel):
+    """∫ from r0 to r of kernel(r', r0) / sqrt(Q(r')) dr', with r' = r0 + X² t² and Q = r'² + r' r0 + r0² − b²."""
     if r <= b or intervals < 2 or intervals % 2:
         raise ValueError("r exceeds b and the Simpson count is even and at least 2")
-    rs = 2.0 * gm / (c * c)
     r0 = turning_radius(gm, b, c)
-    span = r - r0
-    x_squared = span  # r = r0 + X² t², t in [0, 1]
+    x_squared = r - r0
 
     def integrand(t):
         rr = r0 + x_squared * t * t
         q = rr * rr + rr * r0 + r0 * r0 - b * b  # (r³ − r0³ − b²(r − r0))/(r − r0)
-        return 2.0 * math.sqrt(x_squared) * rr ** 1.5 / ((1.0 - rs / rr) * math.sqrt(q))
+        return 2.0 * math.sqrt(x_squared) * kernel(rr) / math.sqrt(q)
 
     h = 1.0 / intervals
     total = integrand(0.0) + integrand(1.0)
     for k in range(1, intervals):
         total += (4.0 if k % 2 else 2.0) * integrand(k * h)
-    return total * h / 3.0 - math.sqrt(r * r - b * b)
+    return total * h / 3.0
+
+
+def leg_light_distance(gm, b, r, c=C_SPEED, intervals=SIMPSON_INTERVALS):
+    """c t of one leg, from the closest approach out to areal radius r, metres."""
+    rs = _rs(gm, c)
+    return _simpson_from_turning_point(gm, b, r, c, intervals, lambda rr: rr ** 1.5 / (1.0 - rs / rr))
+
+
+def leg_swept_angle(gm, b, r, c=C_SPEED, intervals=SIMPSON_INTERVALS):
+    """The polar angle the ray sweeps from the closest approach out to areal radius r, radians."""
+    return _simpson_from_turning_point(gm, b, r, c, intervals, lambda rr: b / math.sqrt(rr))
+
+
+def isotropic_radius(gm, r, c=C_SPEED):
+    """ρ for areal r: the inverse of r = ρ(1 + r_s/4ρ)², ρ = (sqrt(r) + sqrt(r − r_s))² / 4."""
+    rs = _rs(gm, c)
+    return (math.sqrt(r) + math.sqrt(r - rs)) ** 2 / 4.0
+
+
+def leg_excess(gm, b, r, c=C_SPEED, intervals=SIMPSON_INTERVALS):
+    """The one-way excess of a leg over the areal straight line sqrt(r² − b²), metres."""
+    return leg_light_distance(gm, b, r, c, intervals) - math.sqrt(r * r - b * b)
 
 
 def analytic_leg_excess(gm, b, r, c=C_SPEED):
-    """r_s [ln((r + sqrt(r² − b²))/b) + 1/2], metres: the per-leg form the integral agrees with."""
-    rs = 2.0 * gm / (c * c)
+    """r_s [ln((r + sqrt(r² − b²))/b) + 1/2], metres: the first-order areal leg (Weinberg 1972, §8.7)."""
+    rs = _rs(gm, c)
     return rs * (math.log((r + math.sqrt(r * r - b * b)) / b) + 0.5)
 
 
 def integrated_round_trip(gm, r_e, r_p, b, c=C_SPEED, intervals=SIMPSON_INTERVALS):
-    """The round-trip coordinate-time excess of a radar signal, seconds: (2/c)(leg_E + leg_P).
-    The planet is at superior conjunction, the signal's path through the Sun's field twice."""
-    excess = leg_excess(gm, b, r_e, c, intervals) + leg_excess(gm, b, r_p, c, intervals)
-    return 2.0 * excess / c
+    """The round-trip delay at superior conjunction, seconds: 2(c t_E + c t_P − |EP|)/c, with |EP| the chord
+    between the endpoints in isotropic coordinates, from their ρ and the swept angle φ_E + φ_P."""
+    light = leg_light_distance(gm, b, r_e, c, intervals) + leg_light_distance(gm, b, r_p, c, intervals)
+    psi = leg_swept_angle(gm, b, r_e, c, intervals) + leg_swept_angle(gm, b, r_p, c, intervals)
+    rho_e, rho_p = isotropic_radius(gm, r_e, c), isotropic_radius(gm, r_p, c)
+    # |EP|² = (ρ_E + ρ_P)² − 2ρ_Eρ_P(1 + cos ψ), with 1 + cos ψ = 2 cos²(ψ/2) kept from cancellation
+    chord = math.sqrt((rho_e + rho_p) ** 2 - 4.0 * rho_e * rho_p * math.cos(0.5 * psi) ** 2)
+    return 2.0 * (light - chord) / c
 
 
-def analytic_round_trip(gm, r_e, r_p, b, c=C_SPEED):
-    """The per-leg analytic form summed: (2/c)(r_s [ln(…) + 1/2] for each leg), seconds. Equal to
-    (1 + γ)(2GM/c³)[ln(4 r_E r_P/b²) + 1] with γ = 1 up to the O(r_s b²/R²) residual of the leg."""
-    return 2.0 * (analytic_leg_excess(gm, b, r_e, c) + analytic_leg_excess(gm, b, r_p, c)) / c
+def areal_round_trip(gm, r_e, r_p, b, c=C_SPEED, intervals=SIMPSON_INTERVALS):
+    """The round trip against the areal straight lines, seconds: (2/c)(leg_E + leg_P), the chord's value plus
+    2 r_s/c."""
+    return 2.0 * (leg_excess(gm, b, r_e, c, intervals) + leg_excess(gm, b, r_p, c, intervals)) / c
 
 
-def gamma_from_delay(delay, gm, r_e, r_p, b, c=C_SPEED, with_constant=True):
-    """The PPN γ a round-trip delay implies. With the constant (the integral's convention), the model is
-    (1 + γ)(2GM/c³)(ln(4 r_E r_P/b²) + 1); without it, the first-order closed form (1 + γ)(2GM/c³) ln(…).
-    The two differ in γ by about 0.15 here: the constant decides the value, so both are reported."""
-    log = math.log(4.0 * r_e * r_p / (b * b))
-    unit = 2.0 * gm / (c * c * c)
-    if with_constant:
-        return delay / (unit * (log + 1.0)) - 1.0
-    return delay / (unit * log) - 1.0
+def metric_gamma(gm, rho, c=C_SPEED):
+    """(g_ρρ − 1)/(2GM/(c² ρ)) of Schwarzschild's metric in isotropic coordinates, g_ρρ = (1 + r_s/4ρ)⁴.
+
+    The PPN form is g_ρρ = 1 + 2γ GM/(c² ρ) + O(ρ⁻²) (Will 2014, §4.1); here the ratio is
+    1 + (3/8)(r_s/ρ) + (1/16)(r_s/ρ)² + (1/256)(r_s/ρ)³, whose limit as ρ grows is γ = 1 exactly."""
+    x = _rs(gm, c) / rho
+    return math.expm1(4.0 * math.log1p(0.25 * x)) / x  # (1 + x/4)⁴ − 1 without the cancellation near 1
 
 
 CASSINI_GAMMA_MINUS_ONE = 2.1e-5  # Bertotti, Iess and Tortora (2003), Nature 425, 374: (2.1 ± 2.3) × 10⁻⁵
@@ -127,39 +167,41 @@ SHAPIRO_DELAY_CASSINI = {
     "b": 1.6 * R_SUN,
     "r_e": AU,
     "r_p": 6.0 * AU,
-    "gamma_reference": CASSINI_GAMMA_MINUS_ONE,  # γ − 1 from Cassini, compared with the run's γ − 1 in σ
+    "gamma_reference": CASSINI_GAMMA_MINUS_ONE,  # γ − 1 from Cassini, set beside the metric's γ − 1 in σ
     "gamma_reference_sigma": CASSINI_GAMMA_SIGMA,
 }
 
 
 def cassini_evidence():
-    """The run's delay and γ against Cassini, both conventions, the γ comparison in σ."""
+    """The run's delay at Cassini's geometry, its parts, and the metric's γ − 1 = 0 against Cassini in σ."""
     p = SHAPIRO_DELAY_CASSINI
-    delay = integrated_round_trip(p["gm"], p["r_e"], p["r_p"], p["b"])
-    gamma_const = gamma_from_delay(delay, p["gm"], p["r_e"], p["r_p"], p["b"], with_constant=True)
-    gamma_first = gamma_from_delay(delay, p["gm"], p["r_e"], p["r_p"], p["b"], with_constant=False)
-    sigma_const = (gamma_const - 1.0 - p["gamma_reference"]) / p["gamma_reference_sigma"]  # γ − 1 against γ − 1
-    sigma_first = (gamma_first - 1.0 - p["gamma_reference"]) / p["gamma_reference_sigma"]
+    gm, r_e, r_p, b = p["gm"], p["r_e"], p["r_p"], p["b"]
+    gamma_minus_one = 0.0  # the limit of metric_gamma − 1, derived (its docstring); no fit
     return {
-        "delay_seconds": delay,
-        "closed_form_first_order_seconds": closed_form_round_trip(p["gm"], p["r_e"], p["r_p"], p["b"]),
-        "constant_seconds": schwarzschild_constant_round_trip(p["gm"]),
-        "gamma_minus_one_with_constant": gamma_const - 1.0,
-        "gamma_minus_one_first_order": gamma_first - 1.0,
-        "sigma_vs_cassini_with_constant": sigma_const,
-        "sigma_vs_cassini_first_order": sigma_first,
+        "delay_seconds": integrated_round_trip(gm, r_e, r_p, b),
+        "closed_form_first_order_seconds": closed_form_round_trip(gm, r_e, r_p, b),
+        "second_order_seconds": second_order_round_trip(gm, r_e, r_p, b),
+        "areal_delay_seconds": areal_round_trip(gm, r_e, r_p, b),
+        "constant_seconds": schwarzschild_constant_round_trip(gm),
+        "metric_gamma_at_r_sun": metric_gamma(gm, R_SUN),
+        "gamma_minus_one": gamma_minus_one,
+        "sigma_vs_cassini": (gamma_minus_one - p["gamma_reference"]) / p["gamma_reference_sigma"],
     }
 
 
 __all__ = [
     "closed_form_round_trip",
+    "second_order_round_trip",
     "schwarzschild_constant_round_trip",
     "turning_radius",
+    "leg_light_distance",
+    "leg_swept_angle",
+    "isotropic_radius",
     "leg_excess",
     "analytic_leg_excess",
     "integrated_round_trip",
-    "analytic_round_trip",
-    "gamma_from_delay",
+    "areal_round_trip",
+    "metric_gamma",
     "cassini_evidence",
     "SHAPIRO_DELAY_CASSINI",
 ]
