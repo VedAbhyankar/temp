@@ -41,4 +41,13 @@ ASSUMPTIONS = (
         [f"{_PKG}.dirac.check_resolution"],
         [f"tests/test_tier16a_dirac.py::test_a_packet_too_narrow_for_the_grid_is_refused"],
     ),
+    Assumption(
+        "A16a.4",
+        "The step is sharp in one space dimension, and the incident wave has positive energy above the Klein threshold",
+        "The potential is a step of height V0 at a grid point. The spinor is continuous across the step, "
+        "since the equation is first order. The reflection R = ((1 - kappa)/(1 + kappa))^2 is claimed for "
+        "an incident wave of energy E > mc^2 on a step with V0 > E + mc^2. Outside that regime it is refused.",
+        [f"{_PKG}.klein.check_klein_regime"],
+        ["tests/test_tier16a_klein.py::test_a_step_below_the_klein_threshold_is_refused"],
+    ),
 )
