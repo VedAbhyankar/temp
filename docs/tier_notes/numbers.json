@@ -74,14 +74,19 @@
  },
  "2": {
   "eq:accelerating-frame": "2.2",
+  "eq:active-passive": "2.12",
+  "eq:active-passive-net": "2.13",
   "eq:centre-of-mass": "2.8",
   "eq:eotvos": "2.10",
+  "eq:eotvos-angle": "2.15",
   "eq:first-law": "2.1",
   "eq:mach": "2.4",
   "eq:pair-momentum": "2.7",
+  "eq:pendulum-ratio": "2.14",
   "eq:second-law": "2.3",
   "eq:superposition": "2.5",
   "eq:third-law": "2.6",
+  "eq:weak-equivalence": "2.11",
   "eq:weight-over-inertia": "2.9",
   "fig:elevator": "2.6",
   "fig:falls": "2.5",
@@ -102,12 +107,14 @@
   "fig:drift": "3.6",
   "fig:frames": "3.2",
   "fig:frames-applet": "3.3",
+  "fig:joule-paddle": "3.7",
   "fig:speed-twice": "3.1",
   "fig:switch": "3.4",
   "fig:switch-applet": "3.5"
  },
  "4": {
   "eq:centre-of-mass": "4.3",
+  "eq:chord-speed": "4.5",
   "eq:elastic": "4.4",
   "eq:impulse": "4.2",
   "eq:momentum-rate": "4.1",
@@ -117,7 +124,12 @@
   "fig:rules": "4.4",
   "fig:rules-applet": "4.5"
  },
- "5": {},
+ "5": {
+  "eq:cavendish-density": "5.2",
+  "eq:cavendish-g": "5.1",
+  "eq:gravitation-three-masses": "5.3",
+  "fig:energy-exchange": "5.1"
+ },
  "6": {},
  "7": {},
  "8": {},
