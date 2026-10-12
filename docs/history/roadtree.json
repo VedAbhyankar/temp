@@ -680,6 +680,149 @@
       "status": "skeleton",
       "file": "1-heavens/copernican-heliocentrism.md",
       "survey": "Nicolaus Copernicus, a canon of Frombork, wrote a short sketch of his system, the Commentariolus, about 1510, and set out the full theory in De revolutionibus orbium coelestium, Nuremberg, 1543. He placed the Sun near the centre of the planetary orbits, made the Earth a planet that turns daily on its axis and moves annually about the Sun, and ordered the planets by the length of their periods. Retrograde motion became a consequence of the Earth's motion. The key result, in his terms, is that the apparent motions of the planets are explained by fewer circles than Ptolemy used. In modern form the apparent motion of a planet seen from a moving Earth is the difference between two orbital motions, which is what the Copernican model gives. Some of the devices Copernicus used for the Moon and planets, including a pair of circles that yields a straight-line motion, appear in the Marāgha tradition, and the transmission is argued, and remains open. The Copernican system was defended and modified by Kepler and by Galileo, and its physical basis was settled only by Newton. Its first readers were astronomers in the universities and in the courts of Germany and Italy.\n\n## Sources\n\n- Nicolaus Copernicus, De revolutionibus orbium coelestium, in the 1617 edition Astronomia instaurata, Internet Archive: [https://archive.org/details/nicolaicopernici00cope_2](https://archive.org/details/nicolaicopernici00cope_2)\n- Johan Ludvig Emil Dreyer, A History of the Planetary Systems from Thales to Kepler (Cambridge University Press, 1906): [https://archive.org/details/historyofplaneta0000unse](https://archive.org/details/historyofplaneta0000unse)\n"
+    },
+    {
+      "id": "tycho-brahe-observations",
+      "title": "Tycho Brahe's observations and his geoheliocentric system",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "latin-europe"
+      ],
+      "start": 1563,
+      "start_uncertainty": 1,
+      "end": 1601,
+      "end_uncertainty": 1,
+      "kind": "research-programme",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "ptolemaic-astronomy"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/tycho-brahe-observations.md",
+      "survey": "Tycho Brahe, a Danish nobleman, began systematic observation of the heavens in 1563 and built the observatories of Uraniborg and Stjerneborg on the island of Hven after 1576. He measured the positions of the Sun, Moon, planets and about a thousand stars, with instruments of his own design, to an accuracy of about one arcminute, which was far better than any earlier series. He observed the supernova of 1572 and the comet of 1577, and argued from the comet's parallax that it lay beyond the Moon, which made the celestial spheres a matter of dispute. His own system placed the Earth at rest, the Sun and Moon revolving about it, and the planets about the Sun. Its key result, in his own terms, is a body of observations accurate enough to decide between systems. In modern form his data are positions with known random error, and it is their precision that Kepler used to establish the elliptical orbit of Mars. Tycho's programme was carried on at Prague after 1600 by Kepler, who inherited the data. The community was the court-supported observatory tradition of northern Europe, with its instrument makers and assistants.\n\n## Sources\n\n- J. L. E. Dreyer, Tycho Brahe: a picture of scientific life and work in the sixteenth century (Edinburgh, 1890), Internet Archive: [https://archive.org/details/cu31924005641380](https://archive.org/details/cu31924005641380)\n- Johan Ludvig Emil Dreyer, A History of the Planetary Systems from Thales to Kepler (Cambridge University Press, 1906): [https://archive.org/details/historyofplaneta0000unse](https://archive.org/details/historyofplaneta0000unse)\n"
+    },
+    {
+      "id": "kepler-laws",
+      "title": "Kepler's laws of planetary motion",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "latin-europe"
+      ],
+      "start": 1609,
+      "start_uncertainty": 0,
+      "end": 1687,
+      "end_uncertainty": 0,
+      "kind": "theory",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "tycho-brahe-observations"
+        },
+        {
+          "type": "builds-on",
+          "to": "copernican-heliocentrism"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/kepler-laws.md",
+      "survey": "Johannes Kepler, working at Prague with Tycho Brahe's observations of Mars, abandoned the circular orbits of Copernicus and Ptolemy. His Astronomia nova of 1609 sets out two laws: each planet moves in an ellipse with the Sun at one focus, and a line from the Sun to the planet sweeps equal areas in equal times. The Harmonice mundi of 1619 adds the third law, that the squares of the periods are proportional to the cubes of the mean distances. The key result, in Kepler's terms, is that the planets' motion is fixed by a physical cause in the Sun, which he argued in the form of a magnetic or motive power. In modern form the three laws describe the two-body problem under an inverse-square force, and they are a limit of Newton's gravitation when one body is much heavier and the orbits are not perturbed. The laws were accepted over the next seventy years, partly through the Rudolphine Tables of 1627, the first set of planetary tables computed on the new orbits. Their community was the astronomers of central Europe and the Italian and English observers who tested them.\n\n## Sources\n\n- Johannes Kepler, Astronomia nova (Heidelberg, 1609), the Latin text in the Internet Archive: [https://archive.org/details/den-kbd-pil-20008609-001](https://archive.org/details/den-kbd-pil-20008609-001)\n- Johan Ludvig Emil Dreyer, A History of the Planetary Systems from Thales to Kepler (Cambridge University Press, 1906): [https://archive.org/details/historyofplaneta0000unse](https://archive.org/details/historyofplaneta0000unse)\n"
+    },
+    {
+      "id": "newtonian-gravitation",
+      "title": "Newtonian gravitation and the Principia",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "europe"
+      ],
+      "start": 1687,
+      "start_uncertainty": 0,
+      "end": 1915,
+      "end_uncertainty": 1,
+      "kind": "paradigm",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "generalises",
+          "to": "kepler-laws"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/newtonian-gravitation.md",
+      "survey": "Isaac Newton's Philosophiæ naturalis principia mathematica, published in 1687, states three laws of motion and a law of universal gravitation: every pair of bodies attracts with a force proportional to the product of their masses and inversely proportional to the square of their distance. The book derives Kepler's laws from that law, treats the perturbation of the Moon by the Sun, and explains the figure of the Earth and the tides. The key result, in Newton's own terms, is that the same cause, gravity, governs the fall of bodies on the Earth and the motion of the planets. In modern form the law gives the force F = G m1 m2 / r², with the constant G measured by Cavendish in 1798. Newton's theory was the paradigm of celestial mechanics for two centuries and was extended by Laplace and others. It was replaced as the leading account of gravity by Einstein's general theory in 1915, and it survives as the limit of weak fields and low speeds. The first community was the Royal Society and the English and continental natural philosophers who read the book in Latin, and then in the Motte translation of 1729.\n\n## Sources\n\n- Isaac Newton, Principia, the English translation by Andrew Motte (1729), Internet Archive: [https://archive.org/details/bim_eighteenth-century_principia-english-th_newton-sir-isaac_1729_1](https://archive.org/details/bim_eighteenth-century_principia-english-th_newton-sir-isaac_1729_1)\n- Isaac Newton, Newton's Principia: the mathematical principles of natural philosophy, the Motte translation as revised by Florian Cajori (1846 reprint), Internet Archive: [https://archive.org/details/100878576](https://archive.org/details/100878576)\n"
+    },
+    {
+      "id": "celestial-mechanics-laplace",
+      "title": "Laplace's celestial mechanics",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "europe"
+      ],
+      "start": 1773,
+      "start_uncertainty": 5,
+      "end": 1892,
+      "end_uncertainty": 10,
+      "kind": "research-programme",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "newtonian-gravitation"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/celestial-mechanics-laplace.md",
+      "survey": "Pierre-Simon Laplace, from the 1770s, set out to show that the solar system is stable. His memoirs of 1773 and 1785 showed that the large mutual perturbations of Jupiter and Saturn are periodic and do not grow, and that the planets' mean motions are invariant to the first order. The five-volume Mécanique céleste, published between 1799 and 1825, gathers the theory into a single system of differential equations, with methods for the perturbations of the Moon and planets and for the figure of the Earth. The key result is the stability of the solar system as a consequence of Newton's law, in Laplace's own terms a result on the invariability of the mean motions. In modern form the result is the statement that the perturbations of quasi-periodic orbits are bounded over long intervals, which later analysis made precise, and which Poincaré showed to fail in general. The programme was carried on by Lagrange's method of variation of constants, by Gauss and Le Verrier, and by the observatories of Paris, Berlin and Greenwich. Its community was the French Academy of Sciences and the observatories of Europe.\n\n## Sources\n\n- Pierre-Simon Laplace, Mécanique céleste, tome 2 (Paris, 1829), Internet Archive: [https://archive.org/details/mcaniquecles02lapl](https://archive.org/details/mcaniquecles02lapl)\n- Pierre-Simon Laplace, Mécanique céleste, tome 3 (Paris, 1829), Internet Archive: [https://archive.org/details/mcaniquecles03laplrich](https://archive.org/details/mcaniquecles03laplrich)\n"
+    },
+    {
+      "id": "perturbation-and-neptune",
+      "title": "Perturbation theory and the discovery of Neptune",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "europe"
+      ],
+      "start": 1821,
+      "start_uncertainty": 2,
+      "end": 1915,
+      "end_uncertainty": 2,
+      "kind": "method",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "celestial-mechanics-laplace"
+        },
+        {
+          "type": "builds-on",
+          "to": "newtonian-gravitation"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/perturbation-and-neptune.md",
+      "survey": "In 1821 Alexis Bouvard published tables of Uranus that disagreed with its observed positions, and the discrepancy was taken to show a planet beyond it. John Couch Adams in Cambridge and Urbain Le Verrier in Paris each computed, from the perturbations of Uranus under Newton's law, where an unseen planet must lie. Le Verrier published his prediction in 1846, and on 23 September 1846 Johann Gottfried Galle found Neptune at Berlin within about one degree of the predicted place. Benjamin Gould's report of 1850 gives the history of the discovery, with the dates and the priority question between Adams and Le Verrier. The key result, in the astronomers' terms, is a planet found by calculation of its perturbations. In modern form it is a least-squares fit of an orbit to residuals, which is the method now applied to exoplanets. Le Verrier used the same method in 1859 to propose a planet, Vulcan, inside Mercury's orbit to explain the advance of Mercury's perihelion; the proposal was not borne out, and the anomaly was explained by general relativity in 1915. The community was the observatories of Paris, Cambridge, Berlin and Washington.\n\n## Sources\n\n- Benjamin Apthorp Gould, Report on the history of the discovery of Neptune (Washington, 1850), Internet Archive: [https://archive.org/details/bub_gb_uyANAQAAIAAJ](https://archive.org/details/bub_gb_uyANAQAAIAAJ)\n- H. Spencer Jones, John Couch Adams and the Discovery of Neptune, Internet Archive: [https://archive.org/details/johncouchadamsdi0000jone](https://archive.org/details/johncouchadamsdi0000jone)\n"
     }
   ]
 }
