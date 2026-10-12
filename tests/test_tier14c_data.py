@@ -25,4 +25,4 @@ def test_the_hensen_figure_agrees_with_the_quantum_value_within_three_sigma():
 
 def test_the_hensen_figure_lies_within_three_sigma_of_the_local_bound_too():
     separation = (HENSEN_S - LOCAL) / HENSEN_SIGMA
-    assert 2.0 < separation < 3.0  # above the bound, not by 3 sigma: its own p = 0.039 is the test
+    assert 2.0 < separation < 3.0  # above the bound at 2.1 sigma; the paper's own p = 0.039 is its test
