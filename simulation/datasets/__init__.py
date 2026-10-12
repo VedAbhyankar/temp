@@ -45,6 +45,7 @@ from simulation.datasets.predictions import MERCURY, PREDICTIONS
 from simulation.datasets.relativity import RELATIVITY
 from simulation.datasets.roemer import ROEMER
 from simulation.datasets.tycho import TYCHO_MARS
+from simulation.datasets.electroweak import ELECTROWEAK
 from simulation.datasets.moons import GALILEAN_MOONS
 from simulation.datasets.galileo_moons import GALILEOS_MOONS
 from simulation.datasets.earth_shape import EARTH_SHAPE
@@ -62,6 +63,7 @@ from simulation.datasets.ice_restitution import ICE_RESTITUTION
 
 DATASETS = (
     GRAVITATION,
+    ELECTROWEAK,
     FALLING,
     COLLISIONS,
     GALILEO,
