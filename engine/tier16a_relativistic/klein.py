@@ -13,8 +13,9 @@ Their solution gives |r|^2 = R = ((1 - kappa)/(1 + kappa))^2 with
 
     kappa = sqrt((E + 1)(V0 - E + 1) / ((E - 1)(V0 - E - 1))),
 
-and the transmitted flux share T = 1 - R. kappa tends to 1 at the threshold V0 = E + 1 from above,
-where R = 1, and to sqrt((E + 1)/(E - 1)) as V0 grows, where R stays below 1 (A16a.4).
+and the transmitted flux share T = 1 - R. kappa grows without bound as V0 falls to the threshold
+E + 1, where R tends to 1, and tends to sqrt((E + 1)/(E - 1)) as V0 grows, where R stays below 1
+(A16a.4).
 
 The time evolution splits the step from the free Dirac equation. Half a step of the potential
 phase, the free step exact in each Fourier mode (dirac.py), and half a step of the phase again.

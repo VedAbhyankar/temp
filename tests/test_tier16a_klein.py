@@ -11,7 +11,8 @@ import pytest
 
 from engine.tier16a_relativistic import klein
 
-GRID = 384  # dx = 0.25: the measured R moves from 0.082 at dx = 0.5 to 0.128 here (predicted 0.147)
+COARSE = 384  # dx = 0.25
+FINE = 768  # dx = 0.125
 LENGTH = 96.0
 STEP = LENGTH / 2.0  # the step sits at x = 48, at a grid point
 ENERGY = 2.0  # mc^2 units, the kinetic energy mc^2
@@ -19,9 +20,10 @@ HEIGHT = 6.0  # V0 = 6: above E + 1 = 3 for the packet's whole energy spread (up
 MOMENTUM = math.sqrt(ENERGY * ENERGY - 1.0)  # p = sqrt(3) in mc units
 CENTRE = STEP - 20.0  # the packet starts 20 units left of the step
 WIDTH = 3.0  # sigma, in hbar/mc
-DT = 0.2
-STEPS = 200  # t = 40: both halves of the packet have left the step
-TOLERANCE = 0.02  # absolute, on R; the packet is averaged over its energy spread
+DT = 0.1  # the splitting error on R: 1.4e-4 at dx = 0.25, 2e-5 at dx = 0.125 (the notes' study)
+STEPS = 400  # t = 40: both halves of the packet have left the step
+ORDER = 2  # the observed order of the grid error on R: error ratios 3.84, 3.94, 3.97 as dx halves
+ESTIMATE = 3e-4  # the study's gap, 2.8e-4, between this pair's extrapolation and R-bar (an estimate)
 
 
 def test_the_matching_conditions_give_the_closed_form_reflection():
@@ -46,11 +48,17 @@ def test_a_step_below_the_klein_threshold_is_refused():
         klein.reflection(ENERGY, 2.5)
 
 
-def test_the_measured_reflection_of_a_dirac_packet_matches_the_formula():
+@pytest.mark.slow
+def test_the_extrapolated_reflection_of_a_dirac_packet_matches_the_formula():
     # The packet is positive-energy, so its incident spinor is the projected one. The formula, averaged
-    # over the packet's energy spread, is the prediction; the run is the measurement.
-    measured_r, measured_t = klein.scatter(GRID, LENGTH, CENTRE, WIDTH, MOMENTUM, STEP, HEIGHT, DT, STEPS)
-    predicted = klein.packet_reflection(GRID, LENGTH, CENTRE, WIDTH, MOMENTUM, HEIGHT)
-    assert measured_t > 0.5  # the transmitted current is non-zero (Klein 1929)
-    assert abs(measured_r - predicted) < TOLERANCE
-    assert abs(measured_r + measured_t - 1.0) < 1e-6  # the split step keeps the norm
+    # over the packet's energy spread, is the prediction R-bar; the run is the measurement. The sharp
+    # step's grid error on R falls as dx^2, so R at dx = 0.25 and 0.125 is extrapolated by Richardson's
+    # rule with the observed order, and the extrapolation is checked against R-bar within three times
+    # the study's estimate of its error.
+    coarse_r, _ = klein.scatter(COARSE, LENGTH, CENTRE, WIDTH, MOMENTUM, STEP, HEIGHT, DT, STEPS)
+    fine_r, fine_t = klein.scatter(FINE, LENGTH, CENTRE, WIDTH, MOMENTUM, STEP, HEIGHT, DT, STEPS)
+    extrapolated = fine_r + (fine_r - coarse_r) / (2.0**ORDER - 1.0)
+    predicted = klein.packet_reflection(FINE, LENGTH, CENTRE, WIDTH, MOMENTUM, HEIGHT)
+    assert fine_t > 0.5  # the transmitted current is non-zero (Klein 1929)
+    assert abs(fine_r + fine_t - 1.0) < 1e-6  # the split step keeps the norm
+    assert abs(extrapolated - predicted) < 3.0 * ESTIMATE

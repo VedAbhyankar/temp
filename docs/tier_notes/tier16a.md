@@ -169,14 +169,31 @@ The packet is a Gaussian of width σ = 3 on the carrier e^{i√3 x}, placed 20 u
 
 The packet averages the formula over its energy spread. The prediction is R̄ = Σ w_k R(E_k) / Σ w_k, with weights from the modes of positive momentum, and it equals 0.1474.
 
-The measurements are:
+### The convergence study
 
-- at dx = 0.5, the time steps dt = 0.2, 0.1 and 0.05 give R = 0.08116, 0.08218 and 0.08245. The splitting converges, with a change of 0.0003 between dt = 0.1 and 0.05;
-- at dx = 0.25 and dt = 0.2, R = 0.12786 and T = 0.87214, with the norm left and right of the step summing to 1 to rounding.
+The free step is exact in each mode, so two errors remain: the splitting of the potential from the free step, which falls with dt, and the grid's representation of the sharp step, which falls with dx. The table gives the measured R at t = 40 for each pair, with the packet's width σ = 3, its carrier √3 and the step's height and place fixed. The step is sharp at every dx: V = 0 at the grid point x = 48 and V = V0 at each point to its right.
 
-The grid error has not been removed. The spatial error is 0.065 at dx = 0.5 and 0.020 at dx = 0.25. If that error falls as dx², the extrapolation gives R ≈ 0.143, and if it falls as dx, R ≈ 0.173. A run at dx = 0.125 would settle the order, and it costs about four times the dx = 0.25 run with the naive transforms of this module. It is left for later work.
+| dx | dt = 0.2 | dt = 0.1 | dt = 0.05 | dt = 0.025 | R̄ − R (dt = 0.025) |
+|---|---|---|---|---|---|
+| 0.5 | 0.08116 | 0.08218 | 0.08245 | 0.08252 | 0.06492 |
+| 0.25 | 0.12786 | 0.12806 | 0.12817 | 0.12820 | 0.01924 |
+| 0.125 | 0.14290 | 0.14239 | 0.14240 | 0.14241 | 0.00503 |
+| 0.0625 | 0.13917 | 0.14620 | 0.14617 | 0.14617 | 0.00127 |
+| 0.03125 | 0.13866 | 0.14534 | 0.14712 | 0.14712 | 0.00032 |
 
-The test `test_the_measured_reflection_of_a_dirac_packet_matches_the_formula` uses dx = 0.25 and the tolerance 0.02 set before the run. It passes with |R − R̄| = 0.0195, a margin of 0.0005. The margin is small, and the table above is the honest state of the measurement.
+The prediction is R̄ = 0.147441. The splitting error is of second order in dt: at dx = 0.25 it falls by 3.6 and then 3.9 as dt halves from 0.1 to 0.0125, and in the dt = 0.025 column it is below 3 × 10⁻⁶ in every row from dx = 0.25 down. Its constant grows as dx falls, since the commutator of the sharp step with the free step reaches the grid's highest wavenumbers; at dt = 0.2 the grids with dx ≤ 0.0625 are outside the regime. In the dt = 0.025 column the gap R̄ − R falls by 3.37, 3.84, 3.94 and 3.97 as dx halves: the grid error is of second order in dx, and the coarsest grid is not yet in that regime. Richardson's rule with the order 2,
+
+    R_ext = R(dx/2) + (R(dx/2) − R(dx))/3,
+
+gives 0.14294 from dx = 0.5 and 0.25, 0.14715 from 0.25 and 0.125, 0.14742 from 0.125 and 0.0625, and 0.147440 from 0.0625 and 0.03125. The last differs from R̄ by 1 × 10⁻⁶. The gap closes, and its cause is the grid's sharp step alone.
+
+A second representation of the step, with V0/2 at the grid point x = 48, converges to the same value from above: R = 0.19018, 0.15777, 0.15000 and 0.14808 at dx = 0.25 to 0.03125, gaps falling by 4.1, 4.0 and 4.0, and the extrapolation 0.147440. The limit does not depend on how the grid samples the step.
+
+The packet's energy spread is resolved by the study. The single-energy value is R(2) = (7 − 3√5)/2 = 0.145898, and the packet's average R̄ lies 0.0015 above it, since R(E) falls as E rises and the spread samples the curve on both sides. The extrapolation agrees with R̄ to 10⁻⁶ and differs from R(2) by 1500 times that. The packet holds no negative energy at the start, since each mode is projected onto P_+; the negative-energy states it reaches on the right of the step are the transmitted wave itself, whose share is T.
+
+The study ran a copy of `klein.scatter` written with fast transforms, outside the repository; at dx = 0.25 and 0.5 it gives the module's values to the printed digits. The order 2 is observed in the table. It is not derived here, and no bound on the grid error is claimed: the grid samples a step, and the spinor's derivative jumps there, so the spectral sums converge only algebraically.
+
+The test `test_the_extrapolated_reflection_of_a_dirac_packet_matches_the_formula` runs the module at dx = 0.25 and 0.125 with dt = 0.1, extrapolates with the order 2 and checks the result against R̄. With dt = 0.1 the splitting adds 1.4 × 10⁻⁴ at dx = 0.25 and 2 × 10⁻⁵ at dx = 0.125. The study puts the extrapolation from this pair 2.8 × 10⁻⁴ below R̄ (an estimate, the next term of the grid error), and the test allows three times that. It is marked slow: with the naive transforms the two runs take about two minutes.
 
 ## Literature
 
@@ -186,6 +203,6 @@ The sources below are the ones the tier cites. Each is marked with its status. C
 - Gordon, W. (1926), "Der Comptoneffekt nach der Schrödingerschen Theorie", Zeitschrift für Physik 40, 117–133, doi:10.1007/BF01390840. Crossref confirms the record. The original was not read.
 - Dirac, P. A. M. (1928), "The quantum theory of the electron", Proceedings of the Royal Society A 117, 610–624, doi:10.1098/rspa.1928.0023. Crossref confirms the record. The original was not read.
 - Schrödinger, E. (1930), "Über die kräftefreie Bewegung in der relativistischen Quantenmechanik", Sitzungsberichte der Preussischen Akademie der Wissenschaften, Physikalisch-mathematische Klasse 24, 418–428. Unverified: no Crossref record was found, and the original was not read.
-- Klein, O. (1929), "Die Reflexion von Elektronen an einem Potentialsprung nach der relativistischen Dynamik von Dirac", Zeitschrift für Physik 53, 157–165, doi:10.1007/BF01339716. Crossref confirms the record. It is the source of the step section below.
+- Klein, O. (1929), "Die Reflexion von Elektronen an einem Potentialsprung nach der relativistischen Dynamik von Dirac", Zeitschrift für Physik 53, 157–165, doi:10.1007/BF01339716. Crossref confirms the record. It is the source of the Klein step section above.
 
 The spec's Literature Map entry for Tier 16a was not found in the repository copy of the Tiered Build Specification, so the course, instructor and lecture references that CLAUDE.md rule 7 asks for are not yet given. The sources above follow the sprint brief.
