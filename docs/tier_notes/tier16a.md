@@ -133,7 +133,50 @@ The mode sum
 
     ⟨x⟩_osc(t) = Σ_p |f_p|² Re( z_p e^{2iE_p t} / (iE_p) ) / Σ_p |f_p|²
 
-with f_p the Fourier coefficients of the packet's envelope reproduces the measured frequency 2.00645 and amplitude 0.47886 to the printed digits. The frequency peak lies below the weighted mean of 2E, since each mode's amplitude falls as p grows, and the mode sum shows the same peak. The check is in `engine/tier16a_relativistic/dirac.py`, with its test, in the commit that adds it.
+with f_p the Fourier coefficients of the packet's envelope reproduces the measured frequency 2.00645 and amplitude 0.47886 to the printed digits. The frequency peak lies below the weighted mean of 2E, since each mode's amplitude falls as p grows, and the mode sum shows the same peak. That mode sum was computed in a scratch script outside the repository; its function and test are not yet in the code.
+
+## The Klein step
+
+For a Schrödinger equation with E < V0, a step of height V0 sends the wave back with R = 1. The transmitted wave decays as exp(−κx), and its probability current is zero in the steady state.
+
+For the Dirac equation the step is V(x) = V0 for x > x_s and 0 for x < x_s, added to H as a multiple of the identity. Take an incident positive-energy wave, E > mc². On the right, the local energy is E − V0. When V0 > E + mc², the local energy is below −mc², and the transmitted wave has local momentum −q with q = √((E − V0)² − 1). Its group velocity p/(E − V0) is positive, so the wave moves to the right and carries current. This is Klein's result (Klein 1929).
+
+### The matching
+
+With p = √(E² − 1) on the left, the spinor is continuous at x_s, since the equation is first order. The incident spinor is (p, E − 1), the reflected one (−p, E − 1) and the transmitted one (−q, E − V0 − 1). With the amplitudes 1, r and t, the two continuity conditions are
+
+    −p r + q t = −p,     (E − 1) r − (E − V0 − 1) t = −(E − 1).
+
+Cramer's rule gives r = (p(E − V0 − 1) + q(E − 1))/Δ and t = 2p(E − 1)/Δ, with Δ = p(E − V0 − 1) − q(E − 1). Writing κ = √((E + 1)(V0 − E + 1)/((E − 1)(V0 − E − 1))), the reflected flux share is
+
+    R = r² = ((1 − κ)/(1 + κ))²,
+
+and the transmitted share is T = t² q(1 − (E − V0))/(p(E − 1)) = 1 − R. The flux balance is a check on the algebra: `test_the_transmitted_current_is_non_zero_and_the_flux_balances` tests it to rounding.
+
+Two limits fix the shape of R. At the threshold V0 = E + 1, κ → ∞ and R = 1. For V0 → ∞, κ → √((E + 1)/(E − 1)), and R stays below 1:
+
+    R_∞ = ((√(E + 1) − √(E − 1))/(√(E + 1) + √(E − 1)))².
+
+At E = 2 mc² this is R_∞ = 7 − 4√3 = 0.072. Above the threshold the transmitted current is never zero, which is the Klein paradox.
+
+### The numbers
+
+The test uses E = 2 mc² and V0 = 6 mc². Then κ² = (3·5)/(1·3) = 5, and R = (7 − 3√5)/2 = 0.1459, T = 0.8541. The step is a sharp one at a grid point, and A16a.4 refuses any step with V0 ≤ E + mc² or an incident energy at or below mc².
+
+### The time evolution
+
+The packet is a Gaussian of width σ = 3 on the carrier e^{i√3 x}, placed 20 units to the left of the step at x = 48 on a periodic grid of length 96. Each Fourier mode is projected onto P_+, so the packet has positive energy. The step is split from the free equation. Each step applies half the potential's phase, evolves each mode exactly with `dirac._evolve_mode`, and applies the other half of the phase. The run lasts to t = 40, when both halves of the packet are clear of the step, and R is the share of the norm left of x_s.
+
+The packet averages the formula over its energy spread. The prediction is R̄ = Σ w_k R(E_k) / Σ w_k, with weights from the modes of positive momentum, and it equals 0.1474.
+
+The measurements are:
+
+- at dx = 0.5, the time steps dt = 0.2, 0.1 and 0.05 give R = 0.08116, 0.08218 and 0.08245. The splitting converges, with a change of 0.0003 between dt = 0.1 and 0.05;
+- at dx = 0.25 and dt = 0.2, R = 0.12786 and T = 0.87214, with the norm left and right of the step summing to 1 to rounding.
+
+The grid error has not been removed. The spatial error is 0.065 at dx = 0.5 and 0.020 at dx = 0.25. If that error falls as dx², the extrapolation gives R ≈ 0.143, and if it falls as dx, R ≈ 0.173. A run at dx = 0.125 would settle the order, and it costs about four times the dx = 0.25 run with the naive transforms of this module. It is left for later work.
+
+The test `test_the_measured_reflection_of_a_dirac_packet_matches_the_formula` uses dx = 0.25 and the tolerance 0.02 set before the run. It passes with |R − R̄| = 0.0195, a margin of 0.0005. The margin is small, and the table above is the honest state of the measurement.
 
 ## Literature
 
