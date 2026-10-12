@@ -26,9 +26,17 @@ from engine.tier14b_atom.constants import (
 )
 from engine.tier14b_atom.radial import eigenvalue
 
-# The fine-structure splitting of the 2P level, 0.3658881 cm^-1 (the ASD's 2P3/2 energy 82259.2850014
-# cm^-1 less its 2P1/2 energy 82258.9191133 cm^-1, retrieved 2026-10-12), bounds the residual of
-# H-alpha, the line with the widest fine structure; A14b.3 takes a bound of 0.5 cm^-1 for all three.
+# The bound on a residual, cm^-1, set by the fine structure the Schrodinger levels leave out (A14b.3).
+# Dirac's levels lie below Bohr's by alpha^2 R_M / n^3 (1 / (j + 1/2) - 3 / (4 n)); with alpha^2 R_M
+# = 5.84 cm^-1 the n = 2, j = 1/2 levels lie 0.456 cm^-1 below, j = 3/2 0.091 cm^-1 (their split
+# 0.365 cm^-1; the ASD's 2P3/2 energy 82259.2850014 less its 2P1/2 82258.9191133 gives 0.3658881
+# cm^-1, retrieved 2026-10-12), and n = 3 spans 0.162 to 0.018 cm^-1 below (j = 1/2 to 5/2, a split
+# of 0.145 cm^-1). The upper level shifts the same way as the lower, so every component of the lines
+# n -> 2 lies from 0.071 cm^-1 below to 0.456 cm^-1 above the Schrodinger line (the extremes 3S1/2 ->
+# 2P3/2 and n S1/2 -> 2P1/2 with n large). The ASD's own components agree: H-alpha's span 0.464
+# cm^-1, H-beta's 0.407, H-gamma's 0.387. A bound of 0.5 cm^-1 holds each component, the Lamb shift
+# (0.035 cm^-1 on 2S1/2) included; it is symmetric, so it is looser than the physics on the side
+# where the run lies above NIST.
 FINE_STRUCTURE_BOUND_CM = 0.5
 
 # NIST ASD observed air wavelengths, nm: the figures of simulation/datasets/hydrogen_lines.py (the

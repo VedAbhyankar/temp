@@ -18,8 +18,9 @@ ASSUMPTIONS = (
         "A14b.1",
         "The electron is non-relativistic",
         "The radial equation is Schrodinger's: the kinetic energy is p^2 / 2m, the electron's speed "
-        "v / c = alpha / n stays below 1 per cent, and the relativistic correction to a level is "
-        "of order (v / c)^2 of it, below the declared error of the run.",
+        "v / c = alpha / n stays below 1 per cent. The relativistic correction to a level is of "
+        "order (v / c)^2 of it (5 alpha^2 / 16 of the n = 2, j = 1/2 level, 0.456 cm^-1), far "
+        "above the run's numerical error; it is part of the fine structure that A14b.3 bounds.",
         [
             f"{_PKG}.radial.require_non_relativistic",
         ],
@@ -38,6 +39,7 @@ ASSUMPTIONS = (
             f"{_PKG}.balmer.vacuum_wavenumber",
         ],
         [
+            f"{_ASSUMPTIONS}test_the_reduced_mass_scales_the_rydberg_and_is_needed_to_meet_nist",
             f"{_BALMER}test_the_balmer_lines_match_nist_within_the_fine_structure",
         ],
     ),
@@ -59,8 +61,8 @@ ASSUMPTIONS = (
         "A14b.4",
         "The bound state is truncated at the outer boundary, whose tail is negligible",
         "The grid stops at r_max = max(60, 10 n^2) bohr, and the bound state is taken to vanish "
-        "there. The tail beyond behaves as exp(-2 kappa r_max), kappa = sqrt(-2 eps); it is "
-        "refused above 1e-9 of the wave's scale.",
+        "there. The probability density beyond falls as exp(-2 kappa r), kappa = sqrt(-2 eps); "
+        "its value at r_max, exp(-2 kappa r_max), is refused above 1e-9.",
         [
             f"{_PKG}.radial.check_boundary",
         ],
