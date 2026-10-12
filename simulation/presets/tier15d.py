@@ -28,7 +28,9 @@ from engine.tier15d_waves.hulse_taylor import (
     MASS_PULSAR,
     PERIOD,
 )
+from engine.tier15d_waves.chirp import HERTZ, time_to_coalescence
 from engine.tier15d_waves.inspiral import timing_period_derivative
+from simulation.datasets.gw150914 import PRINTED_RISE, detector_chirp_mass, detector_masses
 from simulation.datasets.hulse_taylor import HULSE_TAYLOR
 from simulation.presets.preset import Preset
 
@@ -89,6 +91,40 @@ def _preset(key, name, description, build, focus, evidence=None):
     )
 
 
+GW_FREQUENCY = 35.0  # Hz, the detector frame: the gravitational-wave frequency where the signal starts
+GW_STEP = decimal("0.0001", SECOND)  # 0.1 ms: about 570 steps in an orbit of 57 ms
+GW_ORBITS = 2  # two orbits: Newton's orbit keeps its radius, so the sweep itself is not in the scene
+
+
+def gw150914_chirp(scene):
+    """Two black holes of GW150914's detector-frame masses, on a circular orbit whose gravitational-wave
+    frequency is 35 Hz, under Newton's gravity, for two orbits. Tier 5's orbit keeps its radius: the sweep to
+    coalescence is the leading-order formula, shown beside the run."""
+    m1, m2 = detector_masses()
+    total = m1 + m2
+    omega = math.pi * GW_FREQUENCY  # ω = 2π f_orb = π f_gw
+    a = (SUN_GM.value * total / omega**2) ** (1.0 / 3.0)  # Kepler's third law: a³ = G M / ω²
+    v = omega * a  # the circular orbit's relative speed
+    scene.set_axes(2)
+    scene.set_step_size(GW_STEP)
+    scene.set_integrator("velocity verlet")
+    scene.set_gravitation(True)
+    place_1 = Vector2(Quantity(m2 / total * a, METRE), Quantity(0.0, METRE))
+    place_2 = Vector2(Quantity(-m1 / total * a, METRE), Quantity(0.0, METRE))
+    velocity_1 = Vector2(Quantity(0.0, METRE_PER_SECOND), Quantity(m2 / total * v, METRE_PER_SECOND))
+    velocity_2 = Vector2(Quantity(0.0, METRE_PER_SECOND), Quantity(-m1 / total * v, METRE_PER_SECOND))
+    scene.add_body("Primary", x=place_1, v=velocity_1, gm=SUN_GM * Quantity(m1, DIMENSIONLESS))
+    scene.add_body("Secondary", x=place_2, v=velocity_2, gm=SUN_GM * Quantity(m2, DIMENSIONLESS))
+    scene.stop_at_time(Quantity(GW_ORBITS * 2.0 * math.pi / omega, SECOND))
+
+
+def gw150914_evidence(scene):
+    """The leading order's time from 35 Hz to coalescence, beside the printed rise over 0.2 s. The printed rise
+    runs to 150 Hz, past the refusal point, and the printed figure has no uncertainty: the row is undecided."""
+    tau = time_to_coalescence(detector_chirp_mass(), Quantity(GW_FREQUENCY, HERTZ))
+    return [("Tier 15d: the leading order's time from 35 Hz to coalescence", tau, PRINTED_RISE)]
+
+
 TIER15D_PRESETS = [
     _preset(
         "HULSE_TAYLOR_DECAY",
@@ -98,5 +134,15 @@ TIER15D_PRESETS = [
         hulse_taylor_decay,
         focus="Pulsar",
         evidence=_decay_evidence,
+    ),
+    _preset(
+        "GW150914_CHIRP",
+        "GW150914's chirp: the signal from 35 Hz to coalescence",
+        "Two black holes of GW150914's masses circle at 35 Hz of gravitational waves. The leading-order sweep "
+        "gives 0.165 s from 35 Hz to coalescence, beside the printed rise over 0.2 s, and is refused above "
+        "v/c = 0.5, at 114.8 Hz.",
+        gw150914_chirp,
+        focus="Primary",
+        evidence=gw150914_evidence,
     ),
 ]
