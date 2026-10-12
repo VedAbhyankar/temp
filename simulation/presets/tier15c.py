@@ -15,7 +15,7 @@ from simulation.datasets.light_deflection import (
     PRINCIPE_1919,
     SOBRAL_1919,
     SUN_BENDS_LIGHT_DATA,
-    VLBI_DEFLECTION,
+    VLBI_GAMMA,
 )
 from simulation.presets.preset import Preset
 
@@ -42,10 +42,15 @@ def sun_bends_light(scene):
 
 def _deflections():
     """Arcseconds: Soldner's Newtonian value, and the null orbit's run with its step-doubling estimate
-    (A15c.2: the estimate is labelled as such), and the second-order term's size (Weinberg 1972, §8.7)."""
+    (A15b.4: the estimate is labelled as such), and the second-order term's size (Weinberg 1972, §8.7)."""
     soldner = deflection.soldner_deflection(GM, R_SUN, LIGHT_SPEED) * ARCSECONDS_PER_RADIAN
     run, estimate = deflection.null_deflection(GM, R_SUN, LIGHT_SPEED)
-    return soldner, run * ARCSECONDS_PER_RADIAN, abs(estimate) * ARCSECONDS_PER_RADIAN
+    series = deflection.first_order_deflection(GM, R_SUN, LIGHT_SPEED) + deflection.second_order_term(
+        GM, R_SUN, LIGHT_SPEED)
+    # A15b.4: the declared error is the larger of the step-doubling estimate and the gap to the series,
+    # which is the floating-point floor (docs/tier_notes/tier15c.md); both are estimates.
+    error = max(abs(estimate), abs(run - series))
+    return soldner, run * ARCSECONDS_PER_RADIAN, error * ARCSECONDS_PER_RADIAN
 
 
 def _evidence(scene):
@@ -55,12 +60,19 @@ def _evidence(scene):
     soldner, run, error = _deflections()
     data = SUN_BENDS_LIGHT_DATA
     rows = []
-    for label in (SOBRAL_1919, PRINCIPE_1919, VLBI_DEFLECTION):
+    for label in (SOBRAL_1919, PRINCIPE_1919):
         rows.append(("Tier 15c, the null orbit, the run's deflection",
                      Quantity(run, DIMENSIONLESS, radius=error), data[label]))
-    for label in (SOBRAL_1919, PRINCIPE_1919, VLBI_DEFLECTION):
         rows.append(("Soldner's Newtonian half, 2GM/(c² b)",
                      Quantity(soldner, DIMENSIONLESS), data[label]))
+    # VLBI measures γ: the run's own γ, and Soldner's (0), go beside it, with no radius in the comparison.
+    first = deflection.first_order_deflection(GM, R_SUN, LIGHT_SPEED) * ARCSECONDS_PER_RADIAN
+    gamma_run = deflection.ppn_gamma(run / ARCSECONDS_PER_RADIAN, GM, R_SUN, LIGHT_SPEED)
+    rows.append(("Tier 15c, the null orbit, the run's γ",
+                 Quantity(gamma_run, DIMENSIONLESS, radius=2.0 * error / first), data[VLBI_GAMMA]))
+    rows.append(("Soldner's Newtonian half, γ = 0",
+                 Quantity(0.0, DIMENSIONLESS),
+                 data[VLBI_GAMMA]))
     return rows
 
 
@@ -70,7 +82,7 @@ TIER15C_PRESETS = [
         "Starlight at the Sun's limb: 1.75 arcseconds, not Soldner's 0.88",
         "A ray at the Sun's radius, at c. Newton's law, treating light as a particle, bends 0.876 arcseconds "
         "(Soldner 1801); the null orbit of the Schwarzschild metric bends 1.751. The 1919 eclipse measured "
-        "1.98 ± 0.12 (Sobral) and 1.61 ± 0.30 (Príncipe); VLBI gives (1 + γ)/2 × 1.7505, 1.75035 ± 0.00039.",
+        "1.98 ± 0.12 (Sobral) and 1.61 ± 0.30 (Príncipe); VLBI measures γ = 0.99983 ± 0.00045, against the run's 1.0000002.",
         sun_bends_light,
         focus="Ray",
         view="plane",

@@ -4,11 +4,12 @@ Units: arcseconds, at an impact parameter of the Sun's radius. Conventions: docs
 
 - Sobral and Príncipe (1919): Dyson, Eddington and Davidson, Phil. Trans. R. Soc. A 220, 291 (1920),
   DOI 10.1098/rsta.1920.0009; the two figures as the brief gives them (1.98 ± 0.12, 1.61 ± 0.30).
-  The DOI resolves and the volume and pages were checked; the figures were not read in the text.
+  The DOI resolves and the volume and pages were checked; the figures were not read in the text:
+  unverified.
 - VLBI: γ = 0.99983 ± 0.00045, from Lambert and Le Poncin-Lafitte, A&A 499, 331 (2009), DOI
-  10.1051/0004-6361/200911714 (the DOI resolves; the value was not read in the text). The deflection
-  the VLBI measures is (1 + γ)/2 times the general-relativistic value, taken here as 1.7505 arcseconds
-  as the brief gives it; the engine's value at the IAU radius is 1.75120 (docs/tier_notes/tier15c.md).
+  10.1051/0004-6361/200911714 (Crossref gives the title, volume and pages 331-335; the value was not
+  read in the text: unverified). VLBI measures γ, dimensionless, so the row is γ itself and the run is
+  set beside it through its own γ (docs/tier_notes/tier15c.md); no radius enters the comparison.
 """
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS
@@ -29,19 +30,19 @@ LAMBERT_2009 = Source(
 
 SOBRAL_1919 = "Sobral's deflection, 1919 eclipse"
 PRINCIPE_1919 = "Príncipe's deflection, 1919 eclipse"
-VLBI_DEFLECTION = "the solar deflection by VLBI, (1 + γ)/2 × 1.7505"
+VLBI_GAMMA = "the PPN parameter γ, by VLBI"
 
 SUN_BENDS_LIGHT_DATA = Dataset(
     "SUN_BENDS_LIGHT",
-    "The deflection of starlight at the Sun's limb, arcseconds",
+    "The deflection of starlight at the Sun's limb, arcseconds, and γ by VLBI",
     DYSON_1920,
     [
         measured(SOBRAL_1919, "1.98", "0.12", DIMENSIONLESS, DYSON_1920,
                  note="Arcseconds, at the Sun's limb; the eclipse of 29 May 1919 at Sobral."),  # fmt: skip
         measured(PRINCIPE_1919, "1.61", "0.30", DIMENSIONLESS, DYSON_1920,
                  note="Arcseconds; Príncipe's plates, the weaker of the two, with its larger error."),  # fmt: skip
-        measured(VLBI_DEFLECTION, "1.75035", "0.00039", DIMENSIONLESS, LAMBERT_2009,
-                 note="Arcseconds: (1 + 0.99983)/2 × 1.7505, with σ = 0.00045/2 × 1.7505 (A0.40)."),  # fmt: skip
+        measured(VLBI_GAMMA, "0.99983", "0.00045", DIMENSIONLESS, LAMBERT_2009,
+                 note="Dimensionless: γ from VLBI delays, 1 in general relativity, 0 for Soldner (A0.40)."),  # fmt: skip
     ],
     note="Dyson, Eddington and Davidson (1920) for 1919; Lambert and Le Poncin-Lafitte (2009) for VLBI.",
 )

@@ -18,15 +18,15 @@ an estimate labelled as such.
 - Sobral, 1919: 1.98 ± 0.12 arcseconds. The run is 1.9σ below it; Soldner is 9.2σ below.
 - Príncipe, 1919: 1.61 ± 0.30 arcseconds. The run is 0.5σ above it; Soldner is 2.5σ below. This
   plate alone does not exclude Soldner at 3σ.
-- VLBI, the deflection (1 + γ)/2 × 1.7505 with γ = 0.99983 ± 0.00045: 1.75035 ± 0.00039
-  arcseconds. The run is 2.2σ above it; Soldner is 2243σ below.
+- VLBI, γ = 0.99983 ± 0.00045 (Lambert and Le Poncin-Lafitte 2009, the value unverified in the
+  paper's text). VLBI measures γ, the factor in (1 + γ)/2 × 4GM/(c² b), so the run goes beside it
+  through its own γ: 2(δ − δ₂)/δ₁ − 1 = 1.0000002, with δ₁ and δ₂ the first- and second-order terms
+  at the same radius. The run is 0.4σ above; Soldner's γ is 0, 2222σ below. The same comparison as
+  a deflection at R_sun: (1 + γ)/2 × 1.751190 + 0.000011 = 1.75105 ± 0.00039 arcseconds, and the
+  run's 1.75120 is 0.4σ above it.
+
+The 1919 figures are as the brief quotes them, unverified in the paper's text (the DOI, volume and
+pages are checked).
 
 Both theories' values sit beside each measurement in the preset's evidence. Agreement is within
 3σ, disagreement beyond 5σ (A0.40).
-
-## Where the numbers differ from the brief
-
-The brief gives the general-relativistic value as 1.7505 arcseconds. At the IAU radius, 6.957 × 10^8 m,
-the closed form gives 1.7512 arcseconds. The brief's figure corresponds to a radius of about
-6.960 × 10^8 m, which is the older nominal value. The VLBI measurement is taken as the brief gives it,
-so the run sits 2.2σ above it. The choice of radius is the one open point.
