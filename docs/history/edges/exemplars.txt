@@ -6,5 +6,4 @@ ibn-al-haytham-optics transmitted-to kamal-al-din-al-farisi-optics
 maxwell-electrodynamics refutes action-at-a-distance-electrodynamics
 maxwell-electrodynamics transmitted-to maxwellians
 bose-einstein-statistics transmitted-to fermi-dirac-statistics
-bose-einstein-statistics transmitted-to quantum-mechanics
 bose-einstein-statistics transmitted-to superfluidity

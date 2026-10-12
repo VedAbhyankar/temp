@@ -11,6 +11,7 @@ kind: method
 worldview: no
 edges:
 - builds-on: hamiltonian-mechanics
+- analogy: schrodinger-wave-mechanics
 tiers: []
 chapters: []
 status: skeleton

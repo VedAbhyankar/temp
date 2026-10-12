@@ -12,6 +12,7 @@ worldview: no
 edges:
 - builds-on: special-relativity
 - builds-on: maxwell-electrodynamics
+- builds-on: quantum-mechanics
 - builds-on: coulomb-force-laws
 - parallel: bohr-atom-1913
 tiers: []

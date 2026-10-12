@@ -11,6 +11,7 @@ kind: theory
 worldview: no
 edges:
 - builds-on: lagrangian-mechanics
+- transmitted-to: schrodinger-wave-mechanics
 tiers: []
 chapters: []
 status: skeleton

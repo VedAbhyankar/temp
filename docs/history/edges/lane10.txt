@@ -3,7 +3,6 @@ cathode-rays-and-the-electron analogy kinetic-theory-of-gases
 rutherford-nuclear-atom builds-on cathode-rays-and-the-electron
 rutherford-nuclear-atom builds-on coulomb-force-laws
 rutherford-nuclear-atom refutes cathode-rays-and-the-electron
-dirac-equation-positron builds-on quantum-mechanics
 dirac-equation-positron builds-on spinning-electron-model
 dirac-equation-positron transmitted-to quantum-electrodynamics
 yukawa-meson-theory transmitted-to effective-field-theory
