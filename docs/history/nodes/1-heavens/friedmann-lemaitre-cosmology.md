@@ -9,7 +9,8 @@ end: 2026
 end_uncertainty: 0
 kind: paradigm
 worldview: no
-edges: []
+edges:
+- builds-on: general-relativity
 tiers: []
 chapters: []
 status: skeleton

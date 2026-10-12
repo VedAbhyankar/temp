@@ -11,6 +11,7 @@ kind: theory
 worldview: no
 edges:
 - builds-on: non-euclidean-and-riemannian-geometry
+- builds-on: general-relativity
 tiers: []
 chapters: []
 status: survey

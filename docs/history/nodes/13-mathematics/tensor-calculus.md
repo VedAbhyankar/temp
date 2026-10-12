@@ -12,6 +12,7 @@ worldview: no
 edges:
 - builds-on: calculus-newton-leibniz
 - builds-on: non-euclidean-and-riemannian-geometry
+- transmitted-to: general-relativity
 tiers: []
 chapters: []
 status: survey
