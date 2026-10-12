@@ -37,8 +37,10 @@ The level is fixed by the nodes (Sturm oscillation): the level with n - 1 nodes 
 bracket's ends have n - 1 and n nodes. Bisection on the sign narrows the bracket to 1e-11 hartree.
 
 Declared error: the bracket's final width plus |E(h/2) - E(h)|, the difference of the runs at h =
-0.005 bohr and h/2. For a method of order p >= 1 the finer run's error is at most the difference
-divided by 2^p - 1, so the declared error bounds it.
+0.005 bohr and h/2. This is an estimate: in the asymptotic regime of a method of order
+p >= 1 the finer run's error is about the difference divided by 2^p - 1, below the difference itself,
+but nothing here proves the grid is in that regime. Against the exact -1/(2n^2) the declared errors
+exceed the true errors by a factor of about 3 (level 1: 2.1e-6 hartree true, 6.2e-6 declared).
 
 ## Results (h = 0.005 bohr, r_max = 60 bohr)
 
@@ -60,4 +62,13 @@ hartree.
 ## The Balmer lines
 
 With the run's levels eps_n (hartree, infinite nucleus), the reduced mass scales them by mu/m_e, mu/m_e = 1/(1 + m_e/m_p), m_p/m_e = 1836.152 673 43 (CODATA 2018, Rev. Mod. Phys. 93, 025010). The line from n to 2 has 1/lambda_vac = 2 R_M (eps_n - eps_2), R_M = R_inf mu/m_e, R_inf = 10 973 731.568 160 m^-1 (CODATA 2018). Air: Edlen (1966), Metrologia 2, 71, as NIST ASD gives air wavelengths.
-NIST comparison: the ASD query was refused on 2026-10-12 (its form rejected the column settings), so the NIST air values (656.279, 486.135, 434.047 nm) are the coordinator's and still to be verified on the ASD page. Residuals in wavenumbers, air: H-alpha -0.256, H-beta -0.176, H-gamma -0.265 cm^-1. The remainder is the fine structure, which Tier 14b's Schrodinger levels do not contain and Tier 16 supplies.
+NIST comparison: the ASD query was refused on 2026-10-12 (its form rejected the column settings), so the NIST air values (656.279, 486.135, 434.047 nm) are the coordinator's and still to be verified on the ASD page. Residuals in wavenumbers, air: H-alpha -0.256, H-beta -0.176, H-gamma -0.265 cm^-1. Of each residual, the grid's error is about 0.04 to 0.05 cm^-1 (exact levels -1/(2n^2) give -0.216, -0.126
+and -0.212 cm^-1); the rounding of the NIST values to 0.001 nm is about 0.02 to 0.05 cm^-1. The sign is the
+one the fine structure gives: Dirac's correction binds level 2 more than level 3 (by about 0.09 to 0.46 cm^-1
+over the 2s, 2p sublevels against 0.02 to 0.05 cm^-1 at n = 3, an estimate from E_nj = E_n [1 + alpha^2/n^2
+(n/(j + 1/2) - 3/4)]), so the measured lines lie above the Schrodinger ones. The 2p splitting is 0.366 cm^-1
+(10.969 GHz). The remainder is the fine structure and the Lamb shift, which Tier 14b's Schrodinger levels do not
+contain and Tier 16 supplies. Source cited for the comparison: NIST Atomic Spectra Database, version 5.12
+(Kramida, Ralchenko, Reader and the NIST ASD Team, 2024), https://physics.nist.gov/asd; its help names Peck and
+Reeder, J. Opt. Soc. Am. 62, 958 (1972), for the air conversion, which differs from Edlen's 1966 index by about
+1e-8 in n - 1 in the visible (an estimate, 2e-4 cm^-1 here, to verify).

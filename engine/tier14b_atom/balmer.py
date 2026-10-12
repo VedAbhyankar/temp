@@ -27,7 +27,7 @@ from engine.tier14b_atom.constants import (
 from engine.tier14b_atom.radial import eigenvalue
 
 # NIST ASD air wavelengths, nm (measured; the page's query was refused on 2026-10-12, so these
-# are the coordinator's values and remain to be verified against the ASD page).
+# are the coordinator's values and remain to be verified against NIST ASD version 5.12).
 BALMER_LINES = (
     {"name": "H-alpha", "upper": 3, "nist_air_nm": 656.279},
     {"name": "H-beta", "upper": 4, "nist_air_nm": 486.135},
