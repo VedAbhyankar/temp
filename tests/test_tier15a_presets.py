@@ -45,30 +45,35 @@ def test_each_preset_runs_to_its_stop_with_every_event_validated(preset):
 
 
 def test_pound_rebka_weak_field_agrees_and_tier_13b_disagrees_with_the_tower():
-    """A15a.2, A15a.3: 2.4584 × 10^-15 against (2.57 ± 0.26) × 10^-15 agrees; Tier 13b's zero,
-    9.9σ away, disagrees (A0.40)."""
+    """A15a.2, A15a.3: both ways together, 4.9169 × 10^-15 against (5.13 ± 0.51) × 10^-15 agrees,
+    0.42σ; Tier 13b's zero, 10.1σ away, disagrees (A0.40)."""
     evidence = evidence_of("POUND_REBKA_1960")
-    flat, flat_measure = evidence["Tier 13b, the scene's clocks: no shift"]
-    weak, weak_measure = evidence["Tier 15a, the weak field: (Φ_top - Φ_bottom)/c^2"]
+    flat, flat_measure = evidence["Tier 13b, the scene's clocks: no shift either way"]
+    weak, weak_measure = evidence["Tier 15a, the weak field both ways: 2 (Φ_top - Φ_bottom)/c^2"]
     assert compare("13b", flat, flat_measure).verdict == "disagrees"
     assert compare("15a", weak, weak_measure).verdict == "agrees"
-    assert abs(weak.value - 2.4584e-15) < 1e-19  # the printed prediction
+    assert abs(weak.value - 4.9169e-15) < 1e-19  # twice the one-way 2.45845 × 10^-15
+    assert weak.radius >= 2.0 * 1.4e-18  # the first-order bound is in the range (A15a.3)
 
 
-def test_pound_snider_ratio_agrees_with_one():
-    """The 1965 ratio, 0.9990 ± 0.0076, lies within 3σ of the prediction, 1."""
+def test_pound_rebka_and_pound_snider_ratios_agree_with_one():
+    """The 1960 ratio, 1.05 ± 0.10, and the 1965 ratio, 0.9990 ± 0.0076, lie within 3σ of 1."""
     evidence = evidence_of("POUND_REBKA_1960")
-    one, ratio = evidence["Tier 15a, the measured ratio to the prediction, expected 1"]
-    assert compare("15a", one, ratio).verdict == "agrees"
+    for row in ("Tier 15a, Pound and Rebka's ratio to the prediction, expected 1",
+                "Tier 15a, Pound and Snider's ratio to the prediction, expected 1"):  # fmt: skip
+        one, ratio = evidence[row]
+        assert compare("15a", one, ratio).verdict == "agrees"
 
 
-def test_gps_speed_alone_is_7_21_microseconds_a_day_and_the_net_is_38_5():
-    """A15a.4: the path integral's net, 38.506 μs a day, against Ashby's 38.575 μs (equation 35),
-    which carries no uncertainty, so the comparison is a difference: 0.18 percent."""
+def test_gps_speed_alone_is_7_21_microseconds_a_day_and_the_net_is_38_54():
+    """A15a.4: the path integrals' net, 38.543 μs a day for a ground clock on the turning equator,
+    against Ashby's 38.575 μs (equation 35), which carries no uncertainty. The gap, 0.032 μs a day,
+    is the quadrupole's 3.764 × 10^-13 of Ashby's equation (18), 0.0325 μs a day."""
     evidence = evidence_of("GPS_CLOCKS")
     speed, offset = evidence["Tier 13b, the speed alone, from the run"]
-    net, net_offset = evidence["Tier 15a, the height and the speed, from the path integral"]
+    net, net_offset = evidence["Tier 15a, the height and the speed, from the path integrals"]
     assert abs(speed.value * 86400.0 * 1e6 - 7.21) < 0.01  # μs a day
-    assert abs(-net.value * 86400.0 * 1e6 - 38.506) < 0.001  # μs a day, the gain
-    assert abs(net.value - offset.value.value) / abs(offset.value.value) < 0.002
+    assert abs(-net.value * 86400.0 * 1e6 - 38.543) < 0.001  # μs a day, the gain
+    gap = net.value - offset.value.value
+    assert abs(gap - 3.764e-13) < 0.1e-13  # the quadrupole term; 4.4647 is printed to 5e-15
     assert compare("15a", net, net_offset).verdict == "undecided"  # no σ in Ashby's figure

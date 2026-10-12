@@ -1,6 +1,6 @@
 ### The question
 
-Two clocks stand 22.5 m apart in the Earth's field. Does the upper one tick faster, and by how much? In 1960 Pound and Rebka sent gamma rays up the tower of Harvard's Jefferson Laboratory and measured the shift of their frequency at the top (Phys. Rev. Lett. 4, 337).
+Two clocks stand 22.5 m apart in the Earth's field. Does the upper one tick faster, and by how much? In 1960 Pound and Rebka sent gamma rays up the tower of Harvard's Jefferson Laboratory and measured the shift of their frequency at the top, then sent them down and measured again (Phys. Rev. Lett. 4, 337). They printed the difference of the two shifts, twice the one-way shift: turning the path round cancels every shift that keeps its sign, such as the small mismatch between the source's line and the absorber's.
 
 ### The calculator's answer
 
@@ -8,7 +8,7 @@ A clock at rest where the potential is Φ runs at dτ/dt = √(1 + 2Φ/c²), whi
 
     (Φ_top - Φ_bottom)/c² = G M h / (R (R + h) c²)
 
-with G M = 3.986004418 × 10¹⁴ m³/s² (Tier 5's Earth), R = 6 371 008.8 m, h = 22.5 m and c = 299 792 458 m/s. This is 2.45845 × 10⁻¹⁵, the fractional shift of gh/c² with g = G M/R² = 9.82 m/s². The first-order remainder of the ratio is at most 1.5 × 10⁻¹⁸ (A15a.3), a thousandth of the shift.
+with G M = 3.986004418 × 10¹⁴ m³/s² (Tier 5's Earth), R = 6 371 008.8 m, h = 22.5 m and c = 299 792 458 m/s. This is 2.45845 × 10⁻¹⁵, the fractional shift of gh/c² with g = G M/R² = 9.82 m/s², and both ways together 4.9169 × 10⁻¹⁵. The first-order remainder of the ratio is at most 1.5 × 10⁻¹⁸ (A15a.3), a thousandth of the shift, and the range carries it.
 
 Tier 13b's clocks give no shift at all: each clock's rate depends on its speed alone, and both are at rest.
 
@@ -18,9 +18,9 @@ Two massless clocks are held at 6 371 008.8 m and 6 371 031.3 m from the Earth's
 
 ### Look
 
-At t = 1.0 s, both clocks read 1.0 s. The scene's clocks differ by zero: Tier 13b's answer, 9.9σ from the measurement of 2.57 × 10⁻¹⁵ with σ = 0.26 × 10⁻¹⁵.
+At t = 1.0 s, both clocks read 1.0 s. The scene's clocks differ by zero: Tier 13b's answer, 10.1σ from the measurement both ways, (5.13 ± 0.51) × 10⁻¹⁵.
 
-The weak-field clock gives 2.45845 × 10⁻¹⁵, which agrees with the measurement at 0.43σ. The 1965 ratio of measured to predicted shift, 0.9990 ± 0.0076 (Pound and Snider, Phys. Rev. 140, B788; the figure is to be verified against the paper), lies 0.13σ from 1.
+The weak-field clocks give 4.9169 × 10⁻¹⁵ both ways, which agrees with the measurement at 0.42σ. Pound and Rebka's ratio of measured to predicted shift, 1.05 ± 0.10, lies 0.5σ from 1. Pound and Snider's 1965 ratio, 0.9990 ± 0.0076, the ± statistical with a systematic limit of 0.010 given apart (Phys. Rev. 140, B788), lies 0.13σ from 1.
 
 ### What it shows
 
@@ -42,8 +42,8 @@ Load [GPS: the height gains and the speed loses](preset:GPS_CLOCKS), which uses 
 
 ### Sources
 
-R. V. Pound and G. A. Rebka, "Apparent weight of photons", Phys. Rev. Lett. 4, 337 (1960), https://doi.org/10.1103/PhysRevLett.4.337. The measured shift (2.57 ± 0.26) × 10⁻¹⁵ and the prediction 2.46 × 10⁻¹⁵ as the owner's brief and docs/plans/beyond_tier_13.md give them.
+R. V. Pound and G. A. Rebka, "Apparent weight of photons", Phys. Rev. Lett. 4, 337 (1960), https://doi.org/10.1103/PhysRevLett.4.337. The difference of the two directions' shifts, (5.13 ± 0.51) × 10⁻¹⁵, and the ratio +1.05 ± 0.10, traced through J. Mester's IHP 2006 lecture and arXiv:2604.23250 (equation 13); the page itself is still to be read. The one-way (2.57 ± 0.26) × 10⁻¹⁵ often quoted is half the printed figure.
 
-R. V. Pound and J. L. Snider, Phys. Rev. 140, B788 (1965), https://doi.org/10.1103/PhysRev.140.B788. The ratio 0.9990 ± 0.0076, verify against the paper.
+R. V. Pound and J. L. Snider, Phys. Rev. 140, B788 (1965), https://doi.org/10.1103/PhysRev.140.B788. The ratio 0.9990 ± 0.0076, from the abstract; the page is still to be read.
 
 The data: simulation/datasets/gravity_clocks.py. The engine: engine/tier15a_clocks_in_gravity/clocks.py.

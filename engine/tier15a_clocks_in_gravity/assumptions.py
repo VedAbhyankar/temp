@@ -12,7 +12,7 @@ _CLOCKS = "tests/test_tier15a_clocks.py::"
 ASSUMPTIONS = (
     Assumption(
         "A15a.1",
-        "The weak field: |Φ|/c^2 below one half",
+        "The weak field: Φ/c^2 inside (-1/2, 1/2)",
         "The metric holds where the potential's ratio Φ/c^2 lies inside (-1/2, 1/2), so that "
         "1 + 2Φ/c^2 is positive; outside that range the metric's square root has no value.",
         [
@@ -54,14 +54,16 @@ ASSUMPTIONS = (
     ),
     Assumption(
         "A15a.4",
-        "The path integral's truncation is estimated from the step halved",
-        "The proper time along a path is Simpson's rule on an even count of panels; its truncation "
-        "is estimated as the difference of the sums on the fine and coarse grids over 15, and the "
-        "range carries that estimate. The estimate is not a proof of the bound.",
+        "The path integral's truncation is proven from a curvature bound, or else estimated",
+        "The proper time along a path is Simpson's rule on an even count of panels. Given a bound M "
+        "on the integrand's second derivative, the truncation is at most (2/9)(t1 - t0) h^2 M, "
+        "proven from the midpoint and trapezoid errors; without one, it is estimated as the "
+        "difference of the sums on the fine and coarse grids over 15, an estimate and not a bound.",
         [f"{_PKG}.clocks.proper_time_along"],
         [
             f"{_CLOCKS}test_the_path_integral_refuses_an_odd_count_of_panels",
             f"{_CLOCKS}test_a_circular_orbit_clock_runs_at_one_rate_with_a_zero_estimate",
+            f"{_CLOCKS}test_a_falling_clock_lies_within_the_proven_bound_of_its_path_integral",
         ],
     ),
 )

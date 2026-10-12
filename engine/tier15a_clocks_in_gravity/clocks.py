@@ -2,13 +2,14 @@
 
 A clock at rest at a place counts dτ = √(-g_tt) dt = √(1 + 2Φ/c^2) dt (A15a.1). To the first order,
 dτ/dt = 1 + Φ/c^2, and the first-order remainder is bounded below (A15a.3). A clock on a path counts
-dτ = √(-ds^2)/c along the path, integrated by Simpson's rule with its truncation estimated from the
-step halved (A15a.4).
+dτ = √(-ds^2)/c along the path, integrated by Simpson's rule; its truncation is proven from a bound on
+the integrand's second derivative when the caller gives one, and otherwise estimated from the step
+halved (A15a.4).
 
 Derivation: docs/tier_notes/tier15a.md, "Clocks in the weak field".
 """
 
-from engine.tier0_kinematics_scalar.quantity import SECOND, between, require, sqrt
+from engine.tier0_kinematics_scalar.quantity import SECOND, Dimension, between, require, sqrt
 from engine.tier13b_relativity.spacetime import C
 from engine.tier15a_clocks_in_gravity.metric import (
     POTENTIAL,
@@ -17,6 +18,7 @@ from engine.tier15a_clocks_in_gravity.metric import (
 )
 
 PANELS = 256  # the Simpson panels of a path's integral by default, an even count (A15a.4)
+CURVATURE = Dimension(time=-2)  # the second derivative of dτ/dt with respect to t, 1/s^2 (A15a.4)
 
 
 def rate_at_rest(phi, c=C):
@@ -97,14 +99,19 @@ def _simpson(values, step):
     return total * (step / 3.0)
 
 
-def proper_time_along(gm, motion, t0, t1, panels=PANELS, c=C):
+def proper_time_along(gm, motion, t0, t1, panels=PANELS, c=C, curvature=None):
     """The proper time a clock on a path counts from t0 to t1, in seconds (A15a.4).
 
         τ = ∫ √(-ds^2)/c dt,   -ds^2/c^2 = (1 + 2u) - (1 - 2u) |v|^2/c^2,   u = Φ/c^2
 
     gm: G M of the fixed source (A15a.2). motion(t): the clock's place (a Vector2, metres) and
-    velocity (a Vector2, m/s) at time t. The Simpson sum runs on `panels` panels and on half as
-    many; their difference over 15 is Simpson's estimate of its own truncation (A15a.4), and the
+    velocity (a Vector2, m/s) at time t. curvature: a bound M on |d^2(dτ/dt)/dt^2| over [t0, t1],
+    in 1/s^2, when the caller can prove one.
+
+    With M, the range is proven. On the doubled step H = 2h, Simpson's sum is (2 M_H + T_H)/3 of
+    the midpoint and trapezoid sums, whose errors are at most (t1 - t0) H^2 M/24 and
+    (t1 - t0) H^2 M/12; so |τ - S| <= (2/9)(t1 - t0) h^2 M. Without M, the sum on half as many
+    panels gives Richardson's estimate (fine - coarse)/15, an estimate and not a bound, and the
     range is the extrapolated sum with that estimate either side.
     """
     require(t0, SECOND, "a start time")
@@ -114,8 +121,14 @@ def proper_time_along(gm, motion, t0, t1, panels=PANELS, c=C):
     step = (t1 - t0) / float(panels)
     values = [_rate_on_path(gm, motion, t0 + float(i) * step, c) for i in range(panels + 1)]
     fine = _simpson(values, step)
+    if curvature is not None:  # A15a.4: the proven bound from the integrand's second derivative
+        require(curvature, CURVATURE, "a bound on the integrand's second derivative")
+        if curvature.lower < 0.0:
+            raise ValueError("a bound on a magnitude is not below zero (A15a.4)")
+        error = (2.0 / 9.0) * (t1 - t0) * step * step * curvature
+        return between(fine - error, fine + error)
     coarse = _simpson(values[::2], 2.0 * step)
-    estimate = (fine - coarse) * (1.0 / 15.0)
+    estimate = (fine - coarse) * (1.0 / 15.0)  # A15a.4: Richardson's estimate, which proves no bound
     improved = fine + estimate
     error = _absolute(estimate)
     return between(improved - error, improved + error)

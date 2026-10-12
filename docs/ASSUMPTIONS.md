@@ -461,7 +461,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A13.27 | 13 | simulation | A body without a mass keeps a given proper acceleration | - |
 | A13.28 | 13 | engine | A light clock's mirrors move together, at any angle to the motion | - |
 | A13.29 | 13 | simulation | A clock's rate is set by its speed alone | - |
-| A15a.1 | 15a | engine | The weak field: |Φ|/c^2 below one half | - |
+| A15a.1 | 15a | engine | The weak field: Φ/c^2 inside (-1/2, 1/2) | - |
 | A15a.2 | 15a | engine | The source is a fixed mass at the origin | - |
 | A15a.3 | 15a | engine | The first-order expansion, with its truncation bound | - |
-| A15a.4 | 15a | engine | The path integral's truncation is estimated from the step halved | - |
+| A15a.4 | 15a | engine | The path integral's truncation is proven from a curvature bound, or else estimated | - |

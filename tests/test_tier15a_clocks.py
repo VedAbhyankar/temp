@@ -12,7 +12,7 @@ from engine.tier13b_relativity.spacetime import C
 from engine.tier15a_clocks_in_gravity import clocks, metric
 from engine.tier15a_clocks_in_gravity.schwarzschild import schwarzschild_rate
 
-POUND_REBKA_SHIFT, POUND_REBKA_SIGMA = 2.57e-15, 0.26e-15  # PRL 4, 337 (1960)
+POUND_REBKA_BOTH_WAYS, POUND_REBKA_SIGMA = 5.13e-15, 0.51e-15  # PRL 4, 337 (1960), both ways
 HARVARD_TOWER = decimal("22.5", METRE)
 
 
@@ -51,7 +51,7 @@ def test_the_pound_rebka_shift_agrees_with_the_measurement_at_the_harvard_tower(
     top = metric.newtonian_potential(EARTH_GM, EARTH_RADIUS + HARVARD_TOWER)
     shift = clocks.clock_rate_shift(bottom, top).value
     assert abs(shift - 2.46e-15) < 0.01e-15  # the printed prediction, to two figures
-    assert abs(shift - POUND_REBKA_SHIFT) < 3 * POUND_REBKA_SIGMA  # agrees within 3σ (A0.40)
+    assert abs(2.0 * shift - POUND_REBKA_BOTH_WAYS) < 3 * POUND_REBKA_SIGMA  # within 3σ (A0.40)
 
 
 def test_the_path_integral_refuses_an_odd_count_of_panels():
@@ -76,6 +76,29 @@ def test_a_circular_orbit_clock_runs_at_one_rate_with_a_zero_estimate():
     expected = clocks.rate_at_rest(phi).value * 86400.0 * (1.0 - speed * speed / (2.0 * C.value ** 2))
     assert abs(tau.value - expected) < 1e-9  # within a nanosecond of the day
     assert tau.upper - tau.lower < 1e-9  # the range is the rounding alone, a fraction of a nanosecond
+
+
+def test_a_falling_clock_lies_within_the_proven_bound_of_its_path_integral():
+    """A15a.4: a clock rising straight up at 8 km/s for 800 s. With g = (1 + 2u) - (1 - 2u) β^2 and
+    u = -k/r, k = G M/c^2, the integrand's second derivative is g''/(2√g) - g'^2/(4 g^(3/2)), with
+    |g'| <= 2(1 + β^2) k v/R^2 and |g''| <= 4(1 + β^2) k v^2/R^3 on r >= R. That bound M, given to
+    the path integral, makes its range proven; 4 panels' range holds 2048 panels' range."""
+    v, span = 8000.0, 800.0
+    k = EARTH_GM.upper / C.value ** 2
+    beta_squared = v * v / C.value ** 2
+    radius = EARTH_RADIUS.value
+    g_min = 1.0 - beta_squared - 2.0 * (1.0 + beta_squared) * k / radius
+    g_1 = 2.0 * (1.0 + beta_squared) * k * v / radius ** 2
+    g_2 = 4.0 * (1.0 + beta_squared) * k * v * v / radius ** 3
+    bound = 1.01 * (g_2 / (2.0 * g_min ** 0.5) + g_1 * g_1 / (4.0 * g_min ** 1.5))
+    curvature = Quantity(bound, clocks.CURVATURE)
+    speed = decimal("8000", METRE_PER_SECOND)
+    rising = lambda t: (Vector2(EARTH_RADIUS + speed * t, 0.0 * METRE), Vector2(speed, 0.0 * METRE_PER_SECOND))
+    end = decimal("800", SECOND)
+    coarse = clocks.proper_time_along(EARTH_GM, rising, 0.0 * SECOND, end, panels=4, curvature=curvature)
+    fine = clocks.proper_time_along(EARTH_GM, rising, 0.0 * SECOND, end, panels=2048, curvature=curvature)
+    assert coarse.lower <= fine.lower and fine.upper <= coarse.upper
+    assert (2.0 / 9.0) * span * 200.0 ** 2 * bound <= coarse.radius  # the bound is in the range
 
 
 def test_the_exact_schwarzschild_rate_equals_the_weak_field_rate_to_the_bound():

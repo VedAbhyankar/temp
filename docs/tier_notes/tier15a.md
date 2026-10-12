@@ -4,14 +4,17 @@
 
 Two clocks stand 22.5 m apart in the Earth's field, and each counts its own time. Tier 13b's
 clocks tick at a rate set by speed alone, so these two tick alike. In 1960 Pound and Rebka sent
-gamma rays up the tower of Harvard's Jefferson Laboratory and measured a shift of their frequency
-between the bottom and the top. The shift is 2.46 × 10⁻¹⁵ of the frequency, and they measured
-(2.57 ± 0.26) × 10⁻¹⁵ (Phys. Rev. Lett. 4, 337 (1960)). Nothing in Tiers 0 to 13b predicts it.
+gamma rays up the tower of Harvard's Jefferson Laboratory, then down it, and measured the shift of
+their frequency each way. The weak field gives 2.46 × 10⁻¹⁵ of the frequency each way. They printed
+the difference of the two directions, twice the one-way shift, (5.13 ± 0.51) × 10⁻¹⁵, and its ratio
+to the prediction, +1.05 ± 0.10 (Phys. Rev. Lett. 4, 337 (1960); traced through Mester's IHP 2006
+lecture and arXiv:2604.23250, the page still to be read). Turning the path round cancels every shift
+that keeps its sign. Nothing in Tiers 0 to 13b predicts the shift.
 
 The trigger is the same test in Tier 13b's vocabulary. Two light clocks at rest, one 22.5 m above
 the other, have the same tick, and the difference between them is 0. The test in
 `tests/test_tier15a_trigger.py` asserts the measured difference, and Tier 13b's clocks fail it
-9.9σ from the measurement. Tier 13b's clocks give 0 at Φ = 0, the flat limit that the test keeps.
+10.1σ from the measurement. Tier 13b's clocks give 0 at Φ = 0, the flat limit that the test keeps.
 
 ## The equivalence principle
 
@@ -35,13 +38,33 @@ flat: ds² = -c² dt² + dx² (A13.2). In a potential Φ, the weak-field metric 
 
     ds² = -(1 + 2Φ/c²) c² dt² + (1 - 2Φ/c²) dx².
 
-Its time component follows the equivalence principle, and its space component is the isotropic
-choice the first order allows (Einstein 1916, Annalen der Physik 49, 769 (1916), section 22). At Φ = 0 the metric is 13b's: `metric_components` returns -1
+Its time component follows the equivalence principle. Its space component does not: it comes from
+the field equations, here in isotropic coordinates (Einstein's first-order solution, Annalen der
+Physik 49, 769 (1916), section 22, writes it in other coordinates). A clock at rest has dx = 0 and
+reads the time component alone; the space component first matters for a moving clock and for light. At Φ = 0 the metric is 13b's: `metric_components` returns -1
 and 1, and the test `test_the_flat_metric_is_tier_13b_at_zero_potential` checks the interval.
 
 The potential is Tier 5's, Φ = -G M / r, with G M from the Earth's data in
 `engine/tier5_gravitation/units.py`. A15a.2 fixes the source: a mass at rest at the origin, so the
 metric does not depend on time.
+
+## The redshift from the metric
+
+The metric does not depend on t. A light crest leaves the clock at place 1 at the scene's time t_e
+and reaches place 2 at t_e + T, where T, the light's travel time in the scene's time, depends on the
+path and on nothing else; it is the same for the next crest, which leaves at t_e + Δt and arrives at
+t_e + T + Δt. In the scene's time the two crests leave and arrive Δt apart. Each clock converts Δt to
+its own time at its own rate: Δτ₁ = √(1 + 2u₁) Δt and Δτ₂ = √(1 + 2u₂) Δt, with u = Φ/c². The
+frequency each clock measures is one over its own interval, so
+
+    ν₂/ν₁ = Δτ₁/Δτ₂ = √(1 + 2u₁)/√(1 + 2u₂) = 1 - (u₂ - u₁) + R,
+
+and light climbing to a higher potential arrives at a lower frequency. The remainder R is at most
+(m²(1 + m)k + 2m²)/√(1 - 2m), with m the larger of |u₁| and |u₂| and k = (1 - 2m)^(-3/2): each rate
+is 1 + u + R_i with |R_i| ≤ (m²/2)k by Taylor's theorem, and the ratio's first-order part leaves
+the two remainders, the product u₁(u₂ - u₁) and the remainder times (u₂ - u₁), over √(1 + 2u₁) ≥
+√(1 - 2m). `clock_rate_ratio_bound` returns it; for the tower it is 1.5 × 10⁻¹⁸, second order in
+Φ/c², and the preset carries it in the range of the shift.
 
 ## Clocks in the weak field
 
@@ -57,10 +80,18 @@ A clock on a path counts dτ = √(-ds²)/c along it, which in the weak field is
 
     dτ/dt = √((1 + 2u) - (1 - 2u) |v|²/c²).
 
-The integral runs by Simpson's rule on an even count of panels, with its truncation estimated
-from the difference between the fine and the coarse sums over 15 (A15a.4). The range of the result
-is that estimate, plus the rounding. The estimate measures the error without proving a bound: a proof needs a
-bound on the fourth derivative of the integrand, which this slice does not derive.
+The integral runs by Simpson's rule on an even count of panels, step h (A15a.4). A bound on the
+integrand's second derivative proves a bound on the truncation. On the doubled step H = 2h, each
+pair of panels gives h/3 (f₀ + 4f₁ + f₂) = (2/3)(H f₁) + (1/3)(H/2)(f₀ + f₂): Simpson's sum is
+two thirds of the midpoint sum and one third of the trapezoid sum. Their errors are at most
+(t₁ - t₀)H²M/24 and (t₁ - t₀)H²M/12 for |f''| ≤ M, so
+
+    |τ - S| ≤ (2/3)(t₁ - t₀)H²M/24 + (1/3)(t₁ - t₀)H²M/12 = (2/9)(t₁ - t₀) h² M.
+
+`proper_time_along` takes M as `curvature` and returns the sum with that bound either side, plus
+the rounding. On a circle at constant speed, or at rest, the integrand is constant and M = 0: the
+GPS preset's ranges are proven. Without M, the range carries Richardson's estimate, the fine and
+coarse sums' difference over 15, labelled an estimate and not a bound.
 
 ## The exact form beside the weak field
 
@@ -73,36 +104,45 @@ component only, at the order Φ/c².
 ## The presets
 
 [Pound and Rebka's tower](preset:POUND_REBKA_1960) holds two massless clocks 22.5 m apart, at rest
-in a relativistic scene that stands on the Earth, and runs them 1 s. Its readings:
+in a relativistic scene that stands on the Earth, and runs them 1 s. Its readings, both ways together
+as the paper prints them:
 
-- Tier 13b's clocks: a shift of 0, against 2.57 × 10⁻¹⁵ ± 0.26 × 10⁻¹⁵. The verdict is "disagrees",
-  9.9σ.
-- Tier 15a's weak field: (Φ_top - Φ_bottom)/c² = 2.45845 × 10⁻¹⁵, with the first-order bound
-  1.5 × 10⁻¹⁸. The verdict is "agrees", 0.43σ.
-- The 1965 ratio of measured to predicted shift, 0.9990 ± 0.0076 (Pound and Snider, Phys. Rev.
-  140, B788 (1965); the figure is to be verified against the paper), against 1: "agrees", 0.13σ.
+- Tier 13b's clocks: a shift of 0, against (5.13 ± 0.51) × 10⁻¹⁵. The verdict is "disagrees",
+  10.1σ.
+- Tier 15a's weak field: 2(Φ_top - Φ_bottom)/c² = 4.9169 × 10⁻¹⁵, its range carrying the
+  first-order bound 2 × 1.5 × 10⁻¹⁸. The verdict is "agrees", 0.42σ.
+- Pound and Rebka's ratio, 1.05 ± 0.10, against 1: "agrees", 0.5σ. Pound and Snider's ratio,
+  0.9990 ± 0.0076 (Phys. Rev. 140, B788 (1965), from the abstract; the ± statistical, a systematic
+  limit of 0.010 given apart), against 1: "agrees", 0.13σ.
 
-[A GPS clock](preset:GPS_CLOCKS) holds a satellite clock on a circle of radius 26 561.75 km at the
-orbit's speed, and a ground clock at the surface, over one day.
+The model leaves out the Earth's rotation: at Harvard's latitude the centrifugal potential lowers
+g h by about 0.2 percent, far inside the measurements' 10 and 0.8 percent.
+
+[A GPS clock](preset:GPS_CLOCKS) holds a satellite clock at 26 561.75 km at the orbit's speed, and
+a ground clock at the surface, over one day.
 
 - Tier 13b's speed alone, from the scene's run: 8.345 × 10⁻¹¹ of the time, 7.21 μs a day, the
   satellite behind.
-- Tier 15a's height and speed, from the path integral over the orbit: 4.45670 × 10⁻¹⁰, which is
-  38.506 μs a day ahead, with a range of about 0.001 μs. The height's share is 5.29120 × 10⁻¹⁰, 45.72
-  μs a day.
+- Tier 15a's height and speeds, from the path integrals, with the ground clock on the equator at
+  Ashby's a₁ = 6 378 137 m, turning at ω_E a₁ = 465.1 m/s: 4.46096 × 10⁻¹⁰, 38.543 μs a day ahead,
+  the range proven (M = 0) and the rounding alone. The height's share is 5.28378 × 10⁻¹⁰, 45.652 μs a
+  day; the satellite's speed takes 7.213 μs; the ground clock's speed gives back 0.104 μs.
 - Ashby's rate offset (Living Rev. Relativ. 6, 1 (2003), equation 35) is 4.4647 × 10⁻¹⁰, 38.575 μs a
-  day. The 15a net is 0.18 percent short of it. Ashby's figure carries no uncertainty, so the verdict
-  is "undecided". The point-mass potential omits the Earth's oblateness and the orbit's
-  eccentricity; the difference lies within what those terms could contribute, and this slice does not compute them.
+  day, set against a clock on the geoid. The 15a net is 0.032 μs a day short of it, 3.75 × 10⁻¹³:
+  the Earth's quadrupole term in Ashby's geoid potential, 3.764 × 10⁻¹³ (equation 18), which the
+  point mass of A15a.2 leaves out. The difference is a missing term: Ashby's 4.4647 is printed
+  to 5 × 10⁻¹⁵, and its rounding is 75 times smaller. The orbit's eccentricity adds a periodic term with no daily mean,
+  and the Sagnac correction applies to signals between clocks and leaves their rates alone. Ashby's figure carries no
+  uncertainty, so the verdict is "undecided".
 
 ## Assumptions
 
 | Id | Assumption | Enforced by |
 |---|---|---|
-| A15a.1 | The weak field: |Φ|/c² below one half | `metric.weak_field_ratio`, `metric.metric_components`, `schwarzschild.schwarzschild_rate` |
+| A15a.1 | The weak field: Φ/c² inside (-1/2, 1/2) | `metric.weak_field_ratio`, `metric.metric_components`, `schwarzschild.schwarzschild_rate` |
 | A15a.2 | The source is a fixed mass at the origin | `metric.newtonian_potential` |
 | A15a.3 | The first-order expansion, with its truncation bound | `clocks.rate_truncation`, `clocks.clock_rate_shift`, `clocks.clock_rate_ratio_bound` |
-| A15a.4 | The path integral's truncation is estimated from the step halved | `clocks.proper_time_along` |
+| A15a.4 | The path integral's truncation is proven from a curvature bound, or else estimated | `clocks.proper_time_along` |
 
 ## Literature
 
@@ -110,5 +150,7 @@ Einstein, "Über das Relativitätsprinzip und die aus demselben gezogenen Folger
 Radioaktivität und Elektronik 4, 411 (1907), the equivalence principle; Einstein, "Über
 den Einfluß der Schwerkraft auf die Ausbreitung des Lichtes", Annalen der Physik 35, 898 (1911), the
 clock rate and the shift; Einstein, "Die Grundlage der allgemeinen Relativitätstheorie", Annalen der
-Physik 49, 769 (1916), section 22; Pound and Rebka, Phys. Rev. Lett. 4, 337 (1960); Pound and
-Snider, Phys. Rev. 140, B788 (1965), to verify; Ashby, Living Rev. Relativ. 6, 1 (2003).
+Physik 49, 769 (1916), section 22; Pound and Rebka, Phys. Rev. Lett. 4, 337 (1960), through
+J. Mester, "Experimental tests of general relativity", IHP lecture (2006), and arXiv:2604.23250;
+Pound and Snider, Phys. Rev. 140, B788 (1965), its abstract; Ashby, Living Rev. Relativ. 6, 1
+(2003), equations 18 and 35.
