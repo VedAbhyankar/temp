@@ -9,8 +9,12 @@ the figures are checked in docs/tier_notes/tier14a.md, "The trigger"). The test 
 expected failure until Tier 14a's wavelength predicts the maximum.
 """
 
-import pytest
+import math
 
+from engine.tier0_kinematics_scalar.quantity import METRE, Quantity
+from engine.tier14a_waves_of_matter import diffraction
+
+ANGSTROM = 1e-10
 PEAK_DEGREES = 50.0  # the measured maximum, from the paper's curve
 TOLERANCE_DEGREES = 1.0  # the test's tolerance; the preset compares in measured sigmas
 
@@ -22,12 +26,14 @@ def classical_peak_degrees(energy_ev, spacing_angstrom):
     return None
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="Tier 14a: de Broglie's wavelength, which a classical particle lacks",
-    raises=AssertionError,
-)
+def test_the_classical_particle_model_predicts_no_maximum_at_fifty_degrees():
+    assert classical_peak_degrees(54.0, 2.15) is None
+
+
 def test_a_beam_of_54_ev_electrons_peaks_at_fifty_degrees_on_nickel():
-    peak = classical_peak_degrees(54.0, 2.15)
-    assert peak is not None, "the classical particle model predicts no maximum on the lattice"
+    # The first order of the row, sin(theta) = lambda / d, with lambda from de Broglie (A14a.5).
+    row = Quantity(2.15 * ANGSTROM, METRE)
+    first = [theta for m, theta in diffraction.beam_orders(row, 54.0 * diffraction.ELECTRON_VOLT)
+             if m == 1]
+    peak = math.degrees(first[0].value)
     assert abs(peak - PEAK_DEGREES) <= TOLERANCE_DEGREES
