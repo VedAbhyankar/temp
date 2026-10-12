@@ -52,7 +52,7 @@ A theory truncated at some order (leading order, tree level, a series cut after 
 scatter) carries its model error beside its numerical range, as a labelled standard uncertainty:
 
 - where the next term is computed, the model error is the size of the first omitted term;
-- where it is not, a labelled estimate of its size taken from a cited source, never from the residual being judged;
+- where it is not, a labelled estimate of its size taken from a cited source; the residual being judged is excluded as a source;
 - for a fitted model, the residual standard deviation of its fit (Tier 14e).
 
 A comparison with data combines the model error and the measured σ in quadrature, under the convention above. A
