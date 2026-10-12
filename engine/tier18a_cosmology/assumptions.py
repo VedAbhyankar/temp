@@ -17,7 +17,7 @@ ASSUMPTIONS = (
         "direction (Friedmann 1922; Lemaitre 1927), so one scale factor describes the expansion. Unless "
         "curvature is stated the space is flat, and the four densities sum to one at z = 0; the matter and "
         "radiation densities are not negative, and H(z)^2 stays positive over the redshifts computed.",
-        [f"{_FRIEDMANN}.densities", f"{_FRIEDMANN}.hubble"],
+        [f"{_FRIEDMANN}.densities", f"{_FRIEDMANN}.hubble", "engine.tier18a_cosmology.expansion.hubble_at"],
         [
             f"{_TESTS}test_flat_lcdm_and_einstein_de_sitter_distances_differ_at_z_half_and_one",
             f"{_TESTS}test_hubble_rate_at_z_zero_is_h0_and_grows_with_redshift",
