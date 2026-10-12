@@ -2194,6 +2194,42 @@
       "survey": "Leibniz's Brevis demonstratio of 1686, printed in the Acta Eruditorum, argued against the Cartesian conservation of the quantity of motion, the product of mass and speed. The conserved quantity, he argued, is the living force, vis viva, the product of mass and the square of speed, which is the measure of the height a body can rise to and of the work it can do. The controversy ran through the Acta and the academies for half a century. Johann Bernoulli and Jean le Rond d'Alembert took part, and the 1743 Traité de dynamique of d'Alembert treats the dispute at length in its editions of 1743 and 1758. Carolyn Iltis's 1971 study of the controversy argues that the dispute was a contest over the concept, and over the world-picture it supported, and not a barren argument over two numbers. Its key result, in its own terms, is the conservation of living force; in modern form it is the kinetic energy, mv²/2, which is conserved only for conservative forces. The community was the Leibnizian circle in Germany and the Bernoulli school in Basel.\n\n## Sources\n\n- Iltis, C., \"Leibniz and the Vis Viva Controversy\", Isis 62 (1971), 21-35. [doi:10.1086/350705](https://www.journals.uchicago.edu/doi/10.1086/350705)\n- Stanford Encyclopedia of Philosophy, Leibniz. [SEP](https://plato.stanford.edu/entries/leibniz/)\n"
     },
     {
+      "id": "absolute-space-and-relational-motion",
+      "title": "Absolute space and time against the relational view, Newton and Leibniz (1687 to 1716)",
+      "lanes": [
+        8,
+        2
+      ],
+      "regions": [
+        "europe"
+      ],
+      "start": 1687,
+      "start_uncertainty": 0,
+      "end": 1716,
+      "end_uncertainty": 0,
+      "kind": "theory",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "newtonian-mechanics"
+        },
+        {
+          "type": "builds-on",
+          "to": "galilean-kinematics"
+        },
+        {
+          "type": "parallel",
+          "to": "leibnizian-vis-viva"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "survey",
+      "file": "8-spacetime/absolute-space-and-relational-motion.md",
+      "survey": "Newton's Philosophiae naturalis principia mathematica of 1687 opens its Scholium on the definitions by separating quantities into absolute and relative ones. Absolute time \"of it self, and from its own nature flows equably without regard to any thing external\", and by another name is called duration. Absolute space, \"in its own nature, without regard to any thing external, remains always similar and immoveable\". Relative time and relative space are the measures the senses give: an hour, a day, a year, or a place fixed by its position with respect to the Earth. Absolute and relative space are, in Newton's words, the same in figure and magnitude, but they do not remain numerically the same: Newton's example is the Earth's motion, and the sentence that completes it is cut off in the scan. The Scholium's account of true and relative motion, and its rotating-vessel experiment, are not read here (unverified).\n\nLeibniz's view, set out in his correspondence with Samuel Clarke of 1715 and 1716, held that space is an order of the coexistence of bodies and time an order of their succession, with no existence apart from the things so ordered (unverified: the letters were not read). On this view a uniform motion of the whole universe makes no difference, since no body could tell it from rest. Clarke answered for Newton (unverified). The question the two men disputed was whether a difference between two configurations that differ only by a general displacement is a real one.\n\nNewton's framework gave a definite content to the laws of motion: they are stated for the motion of bodies with respect to absolute space. The Principia's corollaries on the laws state that the motions of bodies in a space that moves uniformly are the same as in a space at rest, with a ship as the example. The 1729 text carries this passage after the Scholium; its wording was located by search and its numbering and full sense are (unverified). The result is that the laws predict the same motions in every uniformly moving frame, which is the Galilean relativity of the node galilean-kinematics. The dispute concerned what the laws name.\n\nThe relational view was not decided by an experiment in the period covered here (unverified). Its successor questions, whether space and time have a structure of their own that bodies do not supply, came back in the twentieth century in the theories of relativity, which are surveyed in the lane 8 nodes not yet written.\n\n## Sources\n\n- Isaac Newton, Mathematical Principles of Natural Philosophy, translated by Andrew Motte (1729): the Scholium on the definitions, read in the full text of the archive.org scan. [Details](https://archive.org/details/bim_eighteenth-century_principia-english-th_newton-sir-isaac_1729_1), [full text](https://archive.org/stream/bim_eighteenth-century_principia-english-th_newton-sir-isaac_1729_1/bim_eighteenth-century_principia-english-th_newton-sir-isaac_1729_1_djvu.txt)\n- H. G. Alexander (ed.), The Leibniz-Clarke Correspondence, together with extracts from Newton's Principia and Opticks (Manchester, 1956). The archive.org item was located; its full text was not opened, so every account of the letters is (unverified). [Details](https://archive.org/details/leibnizclarkcorr0000hgal)\n"
+    },
+    {
       "id": "newtonian-gravitation",
       "title": "Newtonian gravitation and the Principia",
       "lanes": [
@@ -3271,6 +3307,43 @@
       "status": "skeleton",
       "file": "6-electromagnetism/hertzian-waves.md",
       "survey": "At Karlsruhe, Hertz made electric waves by discharging an induction coil across a small spark-gap in an open circuit, and detected them with a second circuit, a loop with its own spark-gap. In straight stretched wires the waves formed standing waves with nodes and antinodes, and the wave-length could be read from them, with the phase along the wire. He arranged the receiver so that the two trains of waves, one along the wire and one through the air, interfered; at the point where the two trains met, the receiver's spark was not produced. From the wavelength and the period, Hertz's first report of 1888 gave a velocity of propagation in air of 320,000 km per second, which he took as correct only to the order of magnitude. The notes to the translation give 280,000 km per second after the period is recalculated, close to the speed of light. In the 1889 lectures he took up rectilinear propagation, reflection, refraction and polarisation of the waves, and showed that they behave as light does. The translation's introduction states that Hertz entirely accepted Maxwell's views. The 1893 English translation, by D. E. Jones, is the edition used here.\n\n## Sources\n\n- Heinrich Hertz, Electric Waves: Being Researches on the Propagation of Electric Action with Finite Velocity through Space, trans. D. E. Jones (London, 1893): [https://archive.org/details/electricwavesbe00hertgoog](https://archive.org/details/electricwavesbe00hertgoog)\n"
+    },
+    {
+      "id": "michelson-morley-and-lorentz-fitzgerald",
+      "title": "The Michelson-Morley test and the Lorentz-FitzGerald contraction (1887 to 1905)",
+      "lanes": [
+        8,
+        4
+      ],
+      "regions": [
+        "americas",
+        "europe"
+      ],
+      "start": 1887,
+      "start_uncertainty": 0,
+      "end": 1905,
+      "end_uncertainty": 0,
+      "kind": "theory",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "luminiferous-aether"
+        },
+        {
+          "type": "builds-on",
+          "to": "lorentz-electron-theory"
+        },
+        {
+          "type": "builds-on",
+          "to": "maxwell-electrodynamics"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "survey",
+      "file": "8-spacetime/michelson-morley-and-lorentz-fitzgerald.md",
+      "survey": "Albert Michelson and Edward Morley published \"On the relative motion of the Earth and the luminiferous ether\" in the American Journal of Science in November 1887 (volume 34, issue 203, pages 333 to 345). They sought an effect of the Earth's orbital motion on the interference of two light beams that had travelled paths of about eleven metres, a path of about 2 times 10 to the seventh wavelengths of yellow light. The expected displacement of the interference fringes was about 0.4 of a fringe. The observed displacement \"was certainly less than the twentieth part of this, and probably less than the fortieth part\". They concluded that the relative velocity of the Earth and the ether was \"probably less than one sixth the earth's orbital velocity, and certainly less than one-fourth\", and that the experiment would be repeated at intervals of three months. The paper also states that Lorentz had shown the conditions of Stokes's theory of aberration to be incompatible, and that any relative motion must be \"quite small enough entirely to refute Fresnel's explanation of aberration\". The apparatus and the earlier experiment of 1881 are (unverified) here.\n\nThe null result had a second life after 1887. In his Theory of Electrons (1909) Lorentz reports that Morley and Miller, in a report of 1906, found that any effect of the kind expected \"is less than one hundredth part of the computed value\". To explain the absence of any effect of the Earth's translation, Lorentz in section 168 of that book adopts the hypothesis \"which has also been proposed by Fitz Gerald\": that the dimensions of a solid body undergo slight changes when it moves through the ether, so that two equal lines, one parallel to the motion and one perpendicular to it, have a ratio that differs from one by a small quantity. The formula of that ratio is garbled in the scan, so its exact form is (unverified). This is the Lorentz-FitzGerald contraction.\n\nFitzGerald's proposal is credited to a letter, \"The Ether and the Earth's Atmosphere\", in Science of 17 May 1889 (DOI 10.1126/science.ns-13.328.390). The date and title were confirmed from Crossref; the letter's text was not opened, so its argument is (unverified). Lorentz's own paper of 1892 on the relative motion of the Earth and the ether, in the Proceedings of the Amsterdam Academy, is not read here (unverified), and so is the Lorentz paper of 1904 that gives the local time (the node lorentz-electron-theory carries that account).\n\nIn Lorentz's book the contraction is a hypothesis fitted to the null result, and it is presented as one of several changes that the bodies undergo in the ether. What the contraction explains, and what it leaves open, is taken up in the lane 8 nodes not yet written. Whether Lorentz's ether was a real medium at rest, and how the contraction was connected to the local time of the 1904 paper, are (unverified) here.\n\n## Sources\n\n- Albert A. Michelson and Edward W. Morley, \"On the relative motion of the Earth and the luminiferous ether\", American Journal of Science, third series, 34 (203), 1887, pages 333 to 345. The archive.org scan of the issue was read in full. [Full text](https://archive.org/stream/sim_american-journal-of-science_1887-11_34_203/sim_american-journal-of-science_1887-11_34_203_djvu.txt), [DOI](https://doi.org/10.2475/ajs.s3-34.203.333)\n- Hendrik Antoon Lorentz, The Theory of Electrons and its Applications to the Phenomena of Light and Radiant Heat (1909), section 168, read in the full text of the archive.org scan. [Details](https://archive.org/details/theoryelectrons00loregoog), [full text](https://archive.org/stream/theoryelectrons00loregoog/theoryelectrons00loregoog_djvu.txt)\n- George Francis FitzGerald, \"The Ether and the Earth's Atmosphere\", Science, 17 May 1889. The DOI and date were confirmed in Crossref; the text was not opened. [DOI](https://doi.org/10.1126/science.ns-13.328.390)\n"
     },
     {
       "id": "lorentz-electron-theory",
