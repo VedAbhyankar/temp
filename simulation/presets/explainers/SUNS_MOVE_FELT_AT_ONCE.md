@@ -12,7 +12,7 @@ A Newtonian scene in a plane with gravitation on, stepped every 5 s by the World
 
 ### Look
 
-At t = 100 s. The Earth already moves sideways at 4.46 × 10⁻⁵ m/s: the push began 100 s ago, and light from the Sun would need 399 s more to arrive. The exact 4.955 × 10⁻⁵ m/s is 10% higher: the World's velocity Verlet step averages the Sun's acceleration over each step that ends at a switch of the push, so at 50 s the Sun stands at 1.125 × 10⁷ m, not 1.25 × 10⁷ m (a step of 1 s gives 1.225 × 10⁷ m and 4.86 × 10⁻⁵ m/s). The step's share stays a constant 5 × 10⁻⁶ m/s after the push, a third of a percent of the readings below; the comparison with the twin does not depend on it.
+At t = 100 s. The Earth already moves sideways at 4.46 × 10⁻⁵ m/s: the push began 100 s ago, and light from the Sun would need 399 s more to arrive. The exact 4.955 × 10⁻⁵ m/s is 10% higher: the World's velocity Verlet step averages the Sun's acceleration over each step that ends at a switch of the push, so at 50 s the Sun stands at 1.125 × 10⁷ m, not 1.25 × 10⁷ m (the run reads 1.125 × 10⁷ ± 1.3 × 10⁶ m there, and the relativistic scene's closed-form Sun 1.25 × 10⁷ m). The step's share stays a constant 5 × 10⁻⁶ m/s after the push, a third of a percent of the readings below; the comparison with the twin does not depend on it.
 
 At t = 495 s. 4.36 × 10⁻⁴ m/s sideways, where the twin's Earth reads exactly 0.
 
@@ -24,7 +24,7 @@ Newton's pull carries the Sun's move to the Earth in the step it happens: a sign
 
 ### Try
 
-Change the step to 1 s: the sideways speed at 100 s rises to 4.86 × 10⁻⁵ m/s, nearer the exact 4.955 × 10⁻⁵. Remove the push and the sideways speed stays 0, as in the twin.
+Remove the push and the sideways speed stays 0, as in the twin: with no move of the Sun there is no sideways pull to integrate.
 
 ### Build it yourself
 
