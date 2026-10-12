@@ -9,10 +9,9 @@ densities(), the one place the densities are fixed.
 import math
 
 from engine.tier18a_cosmology.quadrature import integrate
+from engine.tier18a_cosmology.units import GYR_PER_INVERSE_HUBBLE
 
-C_KM_S = 299792.458
-# One megaparsec divided by one kilometre per second, in gigayears: 3.0856775814913673e19 s / 3.15576e16 s/Gyr
-GYR_PER_INVERSE_HUBBLE = 977.792221
+C_KM_S = 299792.458  # the metre and the second are exact (SI), so c is exact in km/s
 
 
 def densities(Om, OL=None, Or=0.0, Ok=None):
