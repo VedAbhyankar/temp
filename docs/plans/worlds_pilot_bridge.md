@@ -81,7 +81,7 @@ dashpots, forces and constraints. Equation (2) is a first-order equation for a s
 existing Scene object carries one:
 
 - A rigid body's orientation (Tier 6) is a state, but its torque is set by `set_torque(object_id, name, torque)`
-  (`simulation/scene.py`, A6.10): a constant value, not a function of the orientation and of the deck's
+  (`simulation/scene.py`, A6.10): a constant value that cannot depend on the orientation or on the deck's
   acceleration. A rotor cannot carry equation (2).
 - A dashpot or a spring takes a constant or a scheduled coefficient. The walkers' feedback needs the deck's
   acceleration at the step, and the lateral force F cos θᵢ needs θᵢ.
