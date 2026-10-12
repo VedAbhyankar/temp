@@ -595,6 +595,7 @@ Substituting the tensions: (m_1 − m_2) g − (m_1 + m_2) a = (I / R²) a, so
 
 For an ideal wheel I = 0 and a = g (m_1 − m_2) / (m_1 + m_2). The massive wheel's I / R² is the wheel's own mass
 M/2 for a disc, which here is not zero: the falling bodies accelerate less than they would over a massless wheel.
+[Atwood's machine, illustrative figures](preset:ATWOODS_MACHINE) shows the wheel taking its share of the force: the heavier weight falls at 0.0730784 ± 0.0029 m/s after 1 s and the lighter rises at the same speed, while the wheel turns at 1.46157 rad/s, so its rim moves with the string at 0.0730785 m/s and the string does not slip. Without the wheel's inertia the same weights would fall at 0.0972 m/s², a third faster.
 
 ### Amontons's block and hanger
 
@@ -604,6 +605,7 @@ wheel's leftmost point, and by a hanger of mass W below the wheel's rightmost po
 At rest the block holds while W g ≤ μ m g, so the threshold is W_th = μ m, whatever the contact's area, since the engine's
 law takes friction as μ times the normal force (A8.1). Sliding, the block and hanger share one tension T, with
 (m + W) a = W g − μ m g, so a = g (W − μ m) / (m + W).
+[Amontons's block and hanger, his third](preset:AMONTONS_STRING_AND_WEIGHT) shows the law in a run: a 0.34 kg hanger slides the 1 kg block at 0.0488576 ± 0.000021 m/s after 1 s, against the calculator's 0.0488571 m/s, and in the same scene a 0.332 kg hanger holds the block, the threshold of one third of its mass whatever its width.
 
 ### The runs
 
