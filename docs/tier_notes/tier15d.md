@@ -96,3 +96,62 @@ The preset HULSE_TAYLOR_DECAY runs the orbit and sets the prediction beside the 
   in this sprint.
 - Figure 3 of Weisberg and Huang (the orbital decay against time, the points and the curve) is not read
   numerically; the preset's cumulative shift is stated as the prediction only.
+
+## The chirp: the leading-order sweep of a circular inspiral
+
+The sweep is the quadrupole formula applied to a circular orbit, integrated in time. Engine: `engine/tier15d_waves/chirp.py`.
+
+### Derivation
+
+1. The quadrupole power of a circular orbit of radius r and angular frequency ω, with reduced mass μ, is
+   P = (32/5)(G/c⁵) μ² r⁴ ω⁶ (Peters and Mathews, 1963).
+2. Kepler's law for a circular orbit gives r³ = GM/ω², with M the total mass. The orbital energy is
+   E = −GMμ/(2r) = −(1/2) μ (GMω)^(2/3).
+3. Energy balance, dE/dt = −P, with r eliminated: P = (32/5)(G/c⁵) μ² (GM)^(4/3) ω^(10/3).
+4. dE/dω = −(μ/3)(GM)^(2/3) ω^(−1/3), so ω̇ = P / (−dE/dω) = (96/5)(G/c⁵) μ (GM)^(2/3) ω^(11/3).
+5. μ M^(2/3) = η M^(5/3) = 𝓜^(5/3) with η = μ/M, so ω̇ = (96/5)(G𝓜/c³)^(5/3) ω^(11/3). With the gravitational-wave
+   frequency f = ω/π, ḟ = ω̇/π = (96/5) π^(8/3) (G𝓜/c³)^(5/3) f^(11/3).
+6. The time from f to coalescence is τ(f) = ∫_f^∞ df′/ḟ(f′). The integral of f′^(−11/3) is (3/8) f^(−8/3), so
+   τ(f) = (3/8)(5/96) (G𝓜/c³)^(−5/3) π^(−8/3) f^(−8/3) = (5/256)(G𝓜/c³)^(−5/3)(π f)^(−8/3).
+   The code checks this closed form against a numerical integral of 1/ḟ in ln f, to 1e-9 relative
+   (`test_the_time_to_coalescence_is_the_integral_of_the_inverse_sweep`).
+7. Inversion: 𝓜 = (1/T_⊙) [(5/96) π^(−8/3) f^(−11/3) ḟ]^(3/5), with T_⊙ = G M_⊙/c³. The round trip recovers 𝓜 to
+   1e-12 (`test_the_chirp_mass_round_trips_through_the_frequency_sweep`).
+
+### GW150914
+
+Abbott et al., Physical Review Letters 116, 061102 (2016), doi:10.1103/PhysRevLett.116.061102, read as arXiv:1602.03837
+on 2026-10-12 and confirmed by Crossref:
+
+- Source-frame masses 36 (+5, −4) and 29 (+4, −4) solar masses; z = 0.09 (+0.03, −0.04) (Table I). Each 90% half-width
+  is taken as 1.6449 standard uncertainties, the inputs independent (the paper prints no covariance).
+- The detector frame is (1 + z) times the source frame: 𝓜_det = 30.62 ± 1.84 solar masses. The paper prints
+  "M ≃ 30 M⊙" in the detector frame, with no interval.
+- The source-frame chirp mass 28.1 solar masses is computed here from Table I's masses; the paper does not print it.
+- "Over 0.2 s" for the rise from 35 to 150 Hz, with no interval.
+
+Leading order from 35 Hz: τ = 0.165 s, one standard uncertainty 0.016 s, range ± 0.049 s. The printed 0.2 s is 2.1
+standard uncertainties away: inside 3σ, at leading order only. The printed rise runs to 150 Hz, which the leading order
+does not reach (see below).
+
+### Where the leading order stops (A15d.3)
+
+The expansion parameter is v = (π G M f/c³)^(1/3). For a sweep that takes only 𝓜, v uses the equal-mass total mass
+M = 4^(3/5) 𝓜; for unequal masses it is larger, so the bound is applied too late. The bound MAX_V_OVER_C = 0.5 is
+justified from the first post-Newtonian correction to the time to coalescence. Blanchet's review (Living Reviews in
+Relativity 17, 2, 2014; arXiv:1310.1528, read 2026-10-12, eq. 484 and the x(τ) series it
+inverts) gives, with η the symmetric mass ratio,
+
+    τ = (5M/(256η)) v^(−8) [1 + (743/252 + 11η/3) v² + ...].
+
+This is the coefficient obtained by inverting that series, and it is read from the text alone. At
+equal masses the coefficient is 3.87, and the correction equals the leading term at v = 1/√3.87 = 0.509. The bound is
+0.5, just below that point. The 1.5PN term is not in the bound.
+
+At 35 Hz, v = 0.337, the first correction is 3.87 × 0.113 = 0.44 of the leading term, so τ(35 Hz) ≈ 0.237 s by the
+1PN term alone. The printed 0.2 s lies between the leading order (0.165 s) and this estimate. This 1PN estimate measures
+the first correction only, and gives no post-Newtonian prediction: the 1.5PN term and higher, which are not small at this
+v, are not computed here, so the size of the total correction at 35 Hz is unverified.
+
+The preset GW150914_CHIRP runs the binary's orbit at 35 Hz and sets the sweep's figures beside the printed rise:
+[GW150914's chirp: the signal from 35 Hz to coalescence](preset:GW150914_CHIRP).
