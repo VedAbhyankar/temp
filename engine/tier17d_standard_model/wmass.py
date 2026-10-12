@@ -24,3 +24,12 @@ def tree_w_mass(z_energy, fermi_constant, alpha):
     root = sqrt(((a_big * -4.0) / z_squared) + 1.0)
     w_squared = (z_squared * 0.5) * (root + 1.0)
     return sqrt(w_squared)
+
+
+def loop_residual(w_mass, z_energy, fermi_constant, alpha_zero):
+    """Δr, the loop correction a measured W mass implies (A17d.1; PDG 2026 eq. (10.42b)):
+    m_W²(1 − m_W²/m_Z²) = A/(1 − Δr) with A = πα(0)/(√2 G_F), so Δr = 1 − A/(m_W²(1 − m_W²/m_Z²))."""
+    a_big = alpha_zero * (math.pi / math.sqrt(2.0)) / fermi_constant  # A, in J², at α(0)
+    w_squared = w_mass * w_mass
+    tree_side = w_squared * (((w_squared / (z_energy * z_energy)) * -1.0) + 1.0)  # m_W²(1 − m_W²/m_Z²), J²
+    return (tree_side - a_big) / tree_side  # A17d.1: 1 − A/tree_side, the loops' Δr

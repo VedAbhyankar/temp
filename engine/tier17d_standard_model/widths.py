@@ -75,3 +75,16 @@ def total_width(z_energy, fermi_constant, sin2_w, alpha_s):
         total = total + width
     return total
 
+
+
+def total_width_for_kinds(z_energy, fermi_constant, sin2_w, alpha_s, kinds):
+    """Γ_Z at tree level with `kinds` light neutrino species (A17d.1): the charged and quark channels as in
+    total_width, and the neutrinos at kinds × Γ_νν. With three kinds it is total_width. A count other than
+    three is a counterfactual, set beside LEP's count."""
+    if kinds < 0 or kinds != int(kinds):  # A17d.1: the count of kinds is a whole number, none negative
+        raise ValueError(f"a number of neutrino kinds is a whole number, not {kinds!r} (A17d.1)")
+    total = Quantity(0.0, JOULE)
+    for fermion, width in partial_widths(z_energy, fermi_constant, sin2_w, alpha_s):
+        if fermion.charge != 0.0:  # the neutrinos are counted by their number, below
+            total = total + width
+    return total + neutrino_width(z_energy, fermi_constant) * float(kinds)
