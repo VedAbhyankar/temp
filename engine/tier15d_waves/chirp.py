@@ -14,11 +14,18 @@ at the gravitational-wave frequency is v = (π G M f / c³)^(1/3), with M the to
 chirp mass, so the total mass is the equal-mass one, M = 4^(3/5) 𝓜: since M = 𝓜 η^(-3/5) with η the symmetric mass
 ratio, η ≤ 1/4 makes this the least total mass at a given 𝓜. For unequal masses M is larger, so this v/c is a
 lower bound and the check admits some systems it should refuse; the total mass is not yet an input (logged gap).
-The bound MAX_V_OVER_C = 0.5 is justified from the expansion's parameter v = (π G M f / c³)^(1/3). Blanchet's
-review (Living Rev. Relativ. 17, 2, 2014, eq. 484, read as arXiv:1310.1528 on 2026-10-12) gives the time to
-coalescence as τ = leading × [1 + (743/252 + 11η/3) v² + ...]. At equal masses the coefficient is 3.865, and the
-first correction equals the leading term at v = 1/√3.865 = 0.509. The bound is 0.5, just below that point; the
-1.5PN and higher terms are not in this bound. The owner confirms the rounding (CLAUDE.md rule 9).
+
+The bound. Blanchet's review gives the frequency as a series in the time to coalescence, x(τ) with x = v², in its
+section on the phase and frequency evolution (arXiv:1310.1528v5, 2024, a revision of Living Rev. Relativ. 17, 2,
+2014; read 2026-10-12). Inverted to first order in each correction, it gives
+
+    τ = leading × [1 + (743/252 + 11η/3) v² − (32π/5) v³ + ...].
+
+At equal masses the first (1PN) coefficient is 3.865. The leading order is admitted while that first correction
+is at most MAX_FIRST_CORRECTION = 10 % of it: v ≤ √(0.1 / 3.865) = 0.161 (MAX_V_OVER_C). There the 1.5PN term is
+−0.084 of the leading term. A caller may pass a wider bound, up to BREAKDOWN_V_OVER_C = 1/√3.865 = 0.509, where the
+first correction equals the leading term, to show the leading order outside its controlled range; nothing is
+computed above that. The 10 % is a stated choice for the owner to confirm (CLAUDE.md rule 9).
 """
 
 import math
@@ -29,8 +36,11 @@ from engine.tier13b_relativity.spacetime import C
 
 HERTZ = DIMENSIONLESS / SECOND  # a frequency, 1/s
 HERTZ_PER_SECOND = HERTZ / SECOND  # ḟ, 1/s²
-MAX_V_OVER_C = 0.5  # A15d.3: the leading order is refused above this equal-mass orbital speed over c
-ONE_PN_COEFFICIENT_EQUAL_MASS = 743.0 / 252.0 + 11.0 / 12.0  # 743/252 + 11η/3 at η = 1/4, Blanchet (2014), eq. 484
+ONE_PN_COEFFICIENT_EQUAL_MASS = 743.0 / 252.0 + 11.0 / 12.0  # 743/252 + 11η/3 at η = 1/4, Blanchet's x(τ) inverted
+TAIL_COEFFICIENT = -32.0 * math.pi / 5.0  # the 1.5PN (tail) coefficient of τ, the same series
+MAX_FIRST_CORRECTION = 0.1  # A15d.3: the 1PN term of τ is at most this fraction of the leading term
+MAX_V_OVER_C = math.sqrt(MAX_FIRST_CORRECTION / ONE_PN_COEFFICIENT_EQUAL_MASS)  # A15d.3: 0.161
+BREAKDOWN_V_OVER_C = 1.0 / math.sqrt(ONE_PN_COEFFICIENT_EQUAL_MASS)  # 0.509: the 1PN term equals the leading term
 T_SUN = SUN_GM.value / C.value**3  # T_⊙ = G M_⊙ / c³, s
 EQUAL_MASS_TOTAL = 4.0 ** 0.6  # M / 𝓜 for equal masses: 𝓜 = M (1/4)^(3/5)
 
@@ -40,38 +50,53 @@ def velocity_over_c(chirp_mass, f):
     return (math.pi * T_SUN * EQUAL_MASS_TOTAL * chirp_mass * f) ** (1.0 / 3.0)
 
 
-def refusal_frequency(chirp):
-    """The frequency, Hz, at which v/c reaches MAX_V_OVER_C: where A15d.3 refuses the sweep above it.
+def first_corrections(chirp_mass, f):
+    """The 1PN and 1.5PN terms of τ as fractions of the leading term, at the equal-mass v/c (A15d.3):
+    (743/252 + 11/12) v² and −(32π/5) v³. Floats in solar masses and Hz."""
+    v = velocity_over_c(chirp_mass, f)
+    return ONE_PN_COEFFICIENT_EQUAL_MASS * v**2, TAIL_COEFFICIENT * v**3
 
-    From v = (π T_⊙ M f)^(1/3) with M = 4^(3/5) 𝓜: f = MAX_V_OVER_C³ / (π T_⊙ M). A Quantity in HERTZ.
+
+def refusal_frequency(chirp, bound=MAX_V_OVER_C):
+    """The frequency, Hz, at which v/c reaches the bound: where A15d.3 refuses the sweep above it.
+
+    From v = (π T_⊙ M f)^(1/3) with M = 4^(3/5) 𝓜: f = bound³ / (π T_⊙ M). A Quantity in HERTZ.
     """
-    value = MAX_V_OVER_C**3 / (math.pi * T_SUN * EQUAL_MASS_TOTAL * chirp.value)
+    _bound(bound)
+    value = bound**3 / (math.pi * T_SUN * EQUAL_MASS_TOTAL * chirp.value)
     return Quantity(value, HERTZ, radius=0.0)
 
 
-def _check(chirp_mass, f):
+def _bound(bound):
+    """A bound on v/c is positive and at most BREAKDOWN_V_OVER_C (A15d.3)."""
+    if not 0.0 < bound <= BREAKDOWN_V_OVER_C:  # A15d.3: no leading order where the 1PN term exceeds it
+        raise ValueError(f"a bound on v/c lies in (0, {BREAKDOWN_V_OVER_C!r}], not {bound!r} (A15d.3)")
+
+
+def _check(chirp_mass, f, bound=MAX_V_OVER_C):
     """The domain of the leading order: a positive chirp mass and frequency, and v/c within the bound (A15d.3)."""
+    _bound(bound)
     if not chirp_mass > 0.0:  # A15d.3: a chirp mass of a bound binary is positive
         raise ValueError(f"a chirp mass is positive, not {chirp_mass!r} solar masses (A15d.3)")
     if not f > 0.0:  # A15d.3: the sweep is taken at a positive gravitational-wave frequency
         raise ValueError(f"a sweep is taken at a positive frequency, not {f!r} Hz (A15d.3)")
     speed = velocity_over_c(chirp_mass, f)
-    if speed > MAX_V_OVER_C:  # A15d.3: the leading order is refused above the stated v/c
+    if speed > bound:  # A15d.3: the leading order is refused above the stated v/c
         raise ValueError(
-            f"v/c = {speed!r} at {f!r} Hz is above {MAX_V_OVER_C!r}: the leading-order sweep is refused (A15d.3)"
+            f"v/c = {speed!r} at {f!r} Hz is above {bound!r}: the leading-order sweep is refused (A15d.3)"
         )
 
 
-def sweep_rate(chirp_mass, f):
+def sweep_rate(chirp_mass, f, bound=MAX_V_OVER_C):
     """ḟ = (96/5) π^(8/3) (T_⊙ 𝓜)^(5/3) f^(11/3), in 1/s², from floats (solar masses, Hz) (A15d.3)."""
-    _check(chirp_mass, f)
+    _check(chirp_mass, f, bound)
     return (96.0 / 5.0) * math.pi ** (8.0 / 3.0) * (T_SUN * chirp_mass) ** (5.0 / 3.0) * f ** (11.0 / 3.0)
 
 
-def frequency_derivative(chirp, f):
+def frequency_derivative(chirp, f, bound=MAX_V_OVER_C):
     """ḟ as a Quantity in 1/s². Its range: ḟ ∝ 𝓜^(5/3) f^(11/3), so its relative standard uncertainty is
     the quadrature of (5/3) σ_𝓜/𝓜 and (11/3) σ_f/f; the range is SIGMAS such standard uncertainties (A0.40)."""
-    value = sweep_rate(chirp.value, f.value)
+    value = sweep_rate(chirp.value, f.value, bound)
     relative = math.hypot(
         (5.0 / 3.0) * chirp.radius / SIGMAS / chirp.value,
         (11.0 / 3.0) * f.radius / SIGMAS / f.value,
@@ -79,13 +104,14 @@ def frequency_derivative(chirp, f):
     return Quantity(value, HERTZ_PER_SECOND, radius=SIGMAS * value * relative)
 
 
-def time_to_coalescence(chirp, f):
+def time_to_coalescence(chirp, f, bound=MAX_V_OVER_C):
     """τ = (5/256) (T_⊙ 𝓜)^(-5/3) (π f)^(-8/3), the time from f to coalescence, as a Quantity in s.
 
     Range: τ ∝ 𝓜^(-5/3) f^(-8/3), so the relative standard uncertainty is the quadrature of (5/3) σ_𝓜/𝓜 and
-    (8/3) σ_f/f. This is the leading order: refused above MAX_V_OVER_C (A15d.3).
+    (8/3) σ_f/f. This is the leading order: refused above the bound, MAX_V_OVER_C unless a wider one
+    up to BREAKDOWN_V_OVER_C is passed (A15d.3). The range holds the inputs' uncertainty; the left-out terms are outside it.
     """
-    _check(chirp.value, f.value)
+    _check(chirp.value, f.value, bound)
     value = (5.0 / 256.0) * (T_SUN * chirp.value) ** (-5.0 / 3.0) * (math.pi * f.value) ** (-8.0 / 3.0)
     relative = math.hypot(
         (5.0 / 3.0) * chirp.radius / SIGMAS / chirp.value,

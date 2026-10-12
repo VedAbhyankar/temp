@@ -28,7 +28,7 @@ from engine.tier15d_waves.hulse_taylor import (
     MASS_PULSAR,
     PERIOD,
 )
-from engine.tier15d_waves.chirp import HERTZ, time_to_coalescence
+from engine.tier15d_waves.chirp import BREAKDOWN_V_OVER_C, HERTZ, time_to_coalescence
 from engine.tier15d_waves.inspiral import timing_period_derivative
 from simulation.datasets.gw150914 import PRINTED_RISE, detector_chirp_mass, detector_masses
 from simulation.datasets.hulse_taylor import HULSE_TAYLOR
@@ -119,9 +119,12 @@ def gw150914_chirp(scene):
 
 
 def gw150914_evidence(scene):
-    """The leading order's time from 35 Hz to coalescence, beside the printed rise over 0.2 s. The printed rise
-    runs to 150 Hz, past the refusal point, and the printed figure has no uncertainty: the row is undecided."""
-    tau = time_to_coalescence(detector_chirp_mass(), Quantity(GW_FREQUENCY, HERTZ))
+    """The leading order's time from 35 Hz to coalescence, beside the printed rise over 0.2 s. A15d.3 refuses the
+    leading order above 3.8 Hz for this binary; the row takes it past that, up to BREAKDOWN_V_OVER_C, to show it
+    outside its controlled range. The printed figure has no uncertainty and spans 35 to 150 Hz: undecided."""
+    tau = time_to_coalescence(  # A15d.3: the widest bound, named; the controlled one refuses 35 Hz
+        detector_chirp_mass(), Quantity(GW_FREQUENCY, HERTZ), bound=BREAKDOWN_V_OVER_C
+    )
     return [("Tier 15d: the leading order's time from 35 Hz to coalescence", tau, PRINTED_RISE)]
 
 
@@ -138,9 +141,9 @@ TIER15D_PRESETS = [
     _preset(
         "GW150914_CHIRP",
         "GW150914's chirp: the signal from 35 Hz to coalescence",
-        "Two black holes of GW150914's masses circle at 35 Hz of gravitational waves. The leading-order sweep "
-        "gives 0.165 s from 35 Hz to coalescence, beside the printed rise over 0.2 s, and is refused above "
-        "v/c = 0.5, at 114.8 Hz.",
+        "Two black holes of GW150914's masses circle at 35 Hz of gravitational waves, at v/c = 0.34. The "
+        "leading-order sweep is controlled only below 3.8 Hz; taken past that, it gives 0.165 s from 35 Hz to "
+        "coalescence, its first correction is +44 % and its next −77 %: the printed 0.2 s cannot test it.",
         gw150914_chirp,
         focus="Primary",
         evidence=gw150914_evidence,

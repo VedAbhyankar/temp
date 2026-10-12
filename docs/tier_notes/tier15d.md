@@ -130,28 +130,35 @@ on 2026-10-12 and confirmed by Crossref:
 - The source-frame chirp mass 28.1 solar masses is computed here from Table I's masses; the paper does not print it.
 - "Over 0.2 s" for the rise from 35 to 150 Hz, with no interval.
 
-Leading order from 35 Hz: τ = 0.165 s, one standard uncertainty 0.016 s, range ± 0.049 s. The printed 0.2 s is 2.1
-standard uncertainties away: inside 3σ, at leading order only. The printed rise runs to 150 Hz, which the leading order
-does not reach (see below).
+Leading order from 35 Hz: τ = 0.165 s, one standard uncertainty 0.016 s, range ± 0.049 s, from the inputs alone.
+No σ verdict against the printed 0.2 s: the figure has no interval, spans 35 to 150 Hz where τ spans 35 Hz to coalescence, and the leading order's truncation at 35 Hz is as large as the figure (below). The row is undecided.
 
 ### Where the leading order stops (A15d.3)
 
 The expansion parameter is v = (π G M f/c³)^(1/3). For a sweep that takes only 𝓜, v uses the equal-mass total mass
-M = 4^(3/5) 𝓜; for unequal masses it is larger, so the bound is applied too late. The bound MAX_V_OVER_C = 0.5 is
-justified from the first post-Newtonian correction to the time to coalescence. Blanchet's review (Living Reviews in
-Relativity 17, 2, 2014; arXiv:1310.1528, read 2026-10-12, eq. 484 and the x(τ) series it
-inverts) gives, with η the symmetric mass ratio,
+M = 4^(3/5) 𝓜; for unequal masses it is larger, so the bound is applied too late. Blanchet's review of
+post-Newtonian theory (arXiv:1310.1528v5, 2024, a revision of Living Reviews in Relativity 17, 2, 2014; read
+2026-10-12) gives the frequency as a series in the dimensionless time to coalescence, x(τ), in its section on the
+phase and frequency evolution:
 
-    τ = (5M/(256η)) v^(−8) [1 + (743/252 + 11η/3) v² + ...].
+    x = (1/4) τ^(−1/4) [1 + (743/4032 + 11η/48) τ^(−1/4) − (π/5) τ^(−3/8) + ...].
 
-This is the coefficient obtained by inverting that series, and it is read from the text alone. At
-equal masses the coefficient is 3.87, and the correction equals the leading term at v = 1/√3.87 = 0.509. The bound is
-0.5, just below that point. The 1.5PN term is not in the bound.
+With y = τ^(−1/4), the leading order is y = 4x. Inverted to first order in each correction, y = 4x [1 − 4(743/4032
++ 11η/48) x + (8π/5) x^(3/2)], and τ = y^(−4) multiplies each correction by −4: with x = v² and η the symmetric
+mass ratio,
 
-At 35 Hz, v = 0.337, the first correction is 3.87 × 0.113 = 0.44 of the leading term, so τ(35 Hz) ≈ 0.237 s by the
-1PN term alone. The printed 0.2 s lies between the leading order (0.165 s) and this estimate. This 1PN estimate measures
-the first correction only, and gives no post-Newtonian prediction: the 1.5PN term and higher, which are not small at this
-v, are not computed here, so the size of the total correction at 35 Hz is unverified.
+    τ = (5M/(256η)) v^(−8) [1 + (743/252 + 11η/3) v² − (32π/5) v³ + ...].
+
+At equal masses the 1PN coefficient is 3.865. The engine admits the leading order while the 1PN term is at most
+MAX_FIRST_CORRECTION = 10 % of it: v ≤ √(0.1/3.865) = 0.161, where the 1.5PN term is −0.084. The 10 % is a stated
+choice, open for the owner to confirm. A caller may widen the bound, by name, up to BREAKDOWN_V_OVER_C =
+1/√3.865 = 0.509, where the 1PN term equals the leading term; no bound above it is accepted.
+
+For GW150914 the controlled bound falls at 3.8 Hz and the widest at 120.9 Hz. At 35 Hz, v = 0.337: the 1PN term is
++0.44 of the leading term and the 1.5PN term −0.77. The partial sums of τ(35 Hz) are 0.165 s, 0.237 s and 0.111 s.
+The series has not settled, so GW150914's whole observed band lies outside the leading order's controlled range and
+outside the reach of its first two corrections. The paper's masses come from full waveform models fitted to the
+data. The leading order's 0.165 s near the printed 0.2 s sets the scale and shows no agreement.
 
 The preset GW150914_CHIRP runs the binary's orbit at 35 Hz and sets the sweep's figures beside the printed rise:
 [GW150914's chirp: the signal from 35 Hz to coalescence](preset:GW150914_CHIRP).

@@ -103,7 +103,7 @@ The binary black hole merger GW150914 is set against the leading-order chirp (`e
   1.6449 standard uncertainties, a Gaussian assumption; the paper prints no covariance, so the inputs are independent.
 - Detector-frame chirp mass: 𝓜 = (1 + z) 𝓜(36, 29) = 30.6 solar masses, with standard uncertainty about 1.8. The paper
   prints "M ≃ 30 M⊙" for it, with no interval.
-- The signal rises from 35 to 150 Hz in about 0.2 s (the same paper, the paragraph after Fig. 1). Leading order from
-  35 Hz gives τ = 0.165 s with a standard uncertainty of about 0.017 s from the chirp mass; the paper's figure is
-  "over 0.2 s" for the 35-to-150 Hz rise. The leading order is not the paper's calculation: at 35 Hz v/c is about 0.34,
-  and the post-Newtonian terms that A15d.3 leaves out are not in the range.
+- The signal rises from 35 to 150 Hz in about 0.2 s (the same paper, the paragraph after Fig. 1), with no interval.
+  Leading order from 35 Hz gives τ = 0.165 s with a standard uncertainty of 0.016 s from the chirp mass alone. It is
+  not the paper's calculation, and no σ verdict is drawn: at 35 Hz v/c is 0.34, outside A15d.3's controlled bound
+  (3.8 Hz for this chirp mass), and the 1PN and 1.5PN terms are +0.44 and −0.77 of the leading term.

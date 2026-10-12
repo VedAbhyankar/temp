@@ -8,8 +8,10 @@ import pytest
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, SECOND, Quantity
 from engine.tier13b_relativity.spacetime import C
 from engine.tier15d_waves.chirp import (
+    BREAKDOWN_V_OVER_C,
     HERTZ,
     MAX_V_OVER_C,
+    first_corrections,
     refusal_frequency,
     time_to_coalescence,
     velocity_over_c,
@@ -40,26 +42,39 @@ def test_the_dataset_is_registered_with_its_figures_and_the_printed_rise_has_no_
 
 
 def test_the_leading_order_time_from_35_hz_is_0p165_s_with_its_standard_uncertainty():
-    tau = time_to_coalescence(detector_chirp_mass(), Quantity(35.0, HERTZ))
+    tau = time_to_coalescence(detector_chirp_mass(), Quantity(35.0, HERTZ), BREAKDOWN_V_OVER_C)
     assert abs(tau.value - 0.16467) < 1e-5
     assert abs(tau.radius / 3 - 0.01647) < 1e-5
 
 
-def test_the_refusal_point_is_where_v_over_c_reaches_one_half_and_150_hz_is_refused():
+def test_the_refusal_points_are_3p8_hz_and_120p9_hz_and_150_hz_is_refused():
     mass = detector_chirp_mass()
     f = refusal_frequency(mass).value
-    assert abs(f - 114.818) < 1e-3
+    assert abs(f - 3.823) < 1e-3
     assert math.isclose(velocity_over_c(mass.value, f), MAX_V_OVER_C, rel_tol=1e-12)
+    wide = refusal_frequency(mass, BREAKDOWN_V_OVER_C).value
+    assert abs(wide - 120.882) < 1e-3
+    assert math.isclose(first_corrections(mass.value, wide)[0], 1.0, rel_tol=1e-12)
     with pytest.raises(ValueError):
-        time_to_coalescence(mass, Quantity(150.0, HERTZ))
+        time_to_coalescence(mass, Quantity(150.0, HERTZ), BREAKDOWN_V_OVER_C)
 
 
 def test_the_sweep_table_rows_are_the_times_the_explainer_prints():
     mass = detector_chirp_mass()
-    start = time_to_coalescence(mass, Quantity(35.0, HERTZ)).value
-    for frequency, since in ((50.0, "0.101"), (75.0, "0.143"), (100.0, "0.155"), (114.818, "0.158")):
-        elapsed = start - time_to_coalescence(mass, Quantity(frequency, HERTZ)).value
+    start = time_to_coalescence(mass, Quantity(35.0, HERTZ), BREAKDOWN_V_OVER_C).value
+    for frequency, since in ((50.0, "0.101"), (75.0, "0.143"), (100.0, "0.155"), (120.882, "0.159")):
+        elapsed = start - time_to_coalescence(mass, Quantity(frequency, HERTZ), BREAKDOWN_V_OVER_C).value
         assert f"{elapsed:.3f}" == since
+        assert f"{elapsed:.3f} s" in EXPLAINER
+
+
+def test_the_corrections_at_35_hz_are_the_explainer_s():
+    mass = detector_chirp_mass()
+    tau = time_to_coalescence(mass, Quantity(35.0, HERTZ), BREAKDOWN_V_OVER_C).value
+    one_pn, tail = first_corrections(mass.value, 35.0)
+    assert f"{tau * (1 + one_pn):.3f} s" == "0.237 s"
+    assert f"{tau * (1 + one_pn + tail):.3f} s" == "0.111 s"
+    assert f"{one_pn:+.2f}" == "+0.44" and f"{tail:+.2f}" == "-0.77"
 
 
 def test_the_scene_binary_has_the_separation_and_speed_the_explainer_prints():
@@ -85,8 +100,9 @@ def test_the_explainer_prints_the_engine_figures():
         "0.165 s",
         "0.016 s",
         "± 0.049 s",
-        "114.8 Hz",
-        "0.158 s",
+        "3.8 Hz",
+        "120.9 Hz",
+        "0.111 s",
         "0.237 s",
         "79.7",
         "28.1",
