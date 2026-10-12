@@ -24,7 +24,8 @@ def momentum(kinetic_energy, mass=ELECTRON_MASS):
 
 
 def relativistic_correction(kinetic_energy, mass=ELECTRON_MASS):
-    """E / (2 m c^2), dimensionless: the size of the relativistic correction to p (A14a.5)."""
+    """E / (2 m c^2), dimensionless: the relative correction to p^2, since the relativistic
+    p^2 = 2 m E (1 + E / 2 m c^2) (A14a.5)."""
     require(kinetic_energy, JOULE, "a kinetic energy")
     rest = mass * SPEED_OF_LIGHT * SPEED_OF_LIGHT  # the rest energy, J
     return kinetic_energy / (2.0 * rest)  # A14a.5: the correction's size

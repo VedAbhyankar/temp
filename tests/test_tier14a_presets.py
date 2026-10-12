@@ -7,14 +7,18 @@ import pytest
 from simulation.wave_runs import box_levels, davisson_germer_1927, free_packet, packet_width_closed
 
 
-def test_davisson_germer_1927_the_peak_agrees_and_the_wavelength_is_read_in_sigma():
-    # The peak agrees within 3 sigma (its range is set by the printed 2.15 Angstrom). The
-    # wavelength, 1.669 Angstrom against the printed 1.65, lies 6.6 sigma away at the printed
-    # precision, which decision 2 labels optimistic: the verdict stands as read.
+def test_davisson_germer_1927_both_beams_agree_under_the_papers_four_degree_bound():
+    # Phys. Rev. 30, 705 (1927): the 54 V beam at 50 degrees and the 65 V beam at 44 degrees
+    # (Table I), each angle within the paper's own 0 to 4 degree offsets from the grating lines
+    # (p. 730), a maximum, sigma = 4 / sqrt 3 degrees. de Broglie's first orders, 50.92 and 45.03
+    # degrees, lie 0.4 sigma from them. The derived d sin(theta) is the same measurement as the
+    # 54 V angle, and agrees with it.
     result = davisson_germer_1927()
-    assert result["angle"].verdict == "agrees"
-    assert result["wavelength"].verdict == "disagrees"
-    assert result["wavelength"].separation == pytest.approx(6.57, abs=0.02)
+    for key in ("angle", "angle_65", "wavelength"):
+        assert result[key].verdict == "agrees", key
+    assert result["angle"].separation == pytest.approx(0.40, abs=0.02)
+    assert result["angle_65"].separation == pytest.approx(0.45, abs=0.02)
+    assert result["angle"].measurement.sigma.value == pytest.approx(4.0 / 3.0**0.5, rel=1e-9)
 
 
 def test_the_free_packet_spreads_as_sigma_zero_root_one_plus_t_squared_within_the_declared_error():

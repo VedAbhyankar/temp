@@ -4,7 +4,9 @@ This is the first section of Tier 14a's notes. It covers the slice that opens th
 
 ## The trigger
 
-The trigger that opens 14a is Davisson and Germer's. A beam of classical particles (Tiers 2 and 7) carries no wavelength, and a smooth reflecting wall gives it no maximum tied to a lattice's spacing. Davisson and Germer (Phys. Rev. 30, 705 (1927)) measured an intensity maximum at 50 degrees from the normal for 54 eV electrons on a nickel crystal, with the row spacing d = 2.15 Å. Tier 11d's grating condition, d sin θ = m λ, describes this peak for light; the wavelength a classical particle lacks is de Broglie's. The test is `tests/test_tier14a_davisson_germer.py::test_a_beam_of_54_ev_electrons_peaks_at_fifty_degrees_on_nickel`. It failed on the classical model before 14a and passes with de Broglie's wavelength, the grating's first order at 50.9°, and the tolerance of 1°.
+The trigger that opens 14a is Davisson and Germer's. A beam of classical particles (Tiers 1, 2 and 7) carries no wavelength. A particle that meets a rigid facet leaves it along the mirror image of its velocity, v′ = v − 2 (v · n) n (Tier 1's `reflect`), and scaling v by a speed scales v′ by the same factor, so the direction is the same at every energy. A surface of facets can send classical particles into maxima, but none of them moves with the voltage. Davisson and Germer's beams move. In the {100}-azimuth a beam near grazing rose from colatitude 85° at 32.0 V to 60° at 42.5 V (Phys. Rev. 30, 705 (1927), Table II, p. 725). The strongest beam lies at 50° for 54 V in the {111}-azimuth, and its companion in the {100}-azimuth at 44° for 65 V (Table I, p. 722). The row spacing is d = √3 s / 2 = 2.15 Å, from the atomic spacing s = 2.48 Å (p. 724). Tier 11d's grating condition, d sin θ = m λ, describes such beams for light; the wavelength a classical particle lacks is de Broglie's.
+
+The tests are in `tests/test_tier14a_davisson_germer.py`. The classical one computes the reflected direction off facets tilted 0° to 45° at 32.0 V and at 42.5 V and finds it unmoved, against the measured 25°. The 14a ones put the first order at 50.9° for 54 V and at 45.0° for 65 V, each inside the paper's 4° bound on a beam's angle (below).
 
 The classical atom's collapse is 14b's trigger, by the coordinator's ruling of 2026-10-12 (CLAUDE.md rule 8): hydrogen's stationary states are a 14b result, so the atom waits for 14b. The rest of this section is that trigger, as the Tier 11c test states it.
 
@@ -34,7 +36,7 @@ De Broglie (1924) proposed that a particle of momentum p has a wave of wavelengt
 
 Planck's constant is exact by the SI of 2019, h = 6.62607015 × 10⁻³⁴ J s, so ħ = h / 2π = 1.0545718 × 10⁻³⁴ J s is exact too (A14a.4). The electron's mass, CODATA 2018 (Tiesinga et al., Rev. Mod. Phys. 93, 025010, 2021), is m = 9.1093837015(28) × 10⁻³¹ kg; the engine carries three standard uncertainties, so its range is ±8.4 × 10⁻⁴⁰ kg. Why ħ is small: a 1 g ball at 1 m/s has a wavelength of 6.6 × 10⁻³¹ m, far below anything a balance or a plate can register. The electron's wavelength at 1 eV is about 1.2 nm.
 
-Sources: de Broglie, L. (1925), "Recherches sur la théorie des quanta", Annales de Physique, 10e série, tome 3, pp. 22–128 (his 1924 thesis). The volume and pages agree across bibliographic records; the original was not read. Schrödinger, E. (1926), "Quantisierung als Eigenwertproblem", Annalen der Physik 79, pp. 361–376 (stationary states), with the same status: the first page and range agree across bibliographic records, the original was not read. The time-dependent equation, part IV, Annalen der Physik 81, p. 109, is unverified.
+Sources: de Broglie, L. (1925), "Recherches sur la théorie des quanta", Annales de Physique, 10e série, tome 3, pp. 22–128 (his 1924 thesis). The volume and pages agree with the Crossref record of the article (doi:10.1051/anphys/192510030022); the original was not read. Schrödinger, E. (1926), "Quantisierung als Eigenwertproblem", Annalen der Physik 79, pp. 361–376 (stationary states), with the same status: Crossref gives pp. 361–376 under the publisher's running volume 384 (doi:10.1002/andp.19263840404), the original was not read. The time-dependent equation, part IV, Annalen der Physik 81, pp. 109–139 (running volume 386, doi:10.1002/andp.19263861802), checked the same way, the original not read.
 
 ## Diffraction of matter
 
@@ -42,16 +44,32 @@ De Broglie's wavelength for a kinetic energy E is λ = h / √(2 m E), below c (
 
 A row of spacing d, scattering a beam of wavelength λ, has its orders at sin θₘ = m λ / d (Tier 11d's `orders`, A11.69). With d = 2.15 Å the first order lies at θ₁ = 50.92° from the normal, and the second is closed (2λ / d > 1).
 
-The figures, against the printed measurements (`davisson_germer_1927` in `simulation/wave_runs.py`). Each measured figure is printed to two places, so its σ is the printed half-unit over √3, a maximum's σ (A0.40). Decision 2 labels such a σ optimistic.
+### What Davisson and Germer measured
 
-| Figure | Run | Measured | σ (printed) | Separation | Verdict |
+The record is the paper itself, Phys. Rev. 30, 705–740 (1927), read from a scan of the journal pages. The electrons left a gun with apertures 1 mm across and met the {111} face of the crystal at normal incidence, 7 mm from the gun. A double Faraday box collected them, its openings 1.0 mm and 2.0 mm across and 11 mm from the target, with a retarding potential that admitted only electrons of nearly full speed. The colatitude θ is the angle of the collector from the reversed beam, which is also the angle from the surface's normal. The paper measured these figures for the beam called the "54 volt" beam:
+
+- the voltage and the colatitude at which the beam is strongest, 54 V and 50° in the {111}-azimuth (Table I, p. 722), from collector current against voltage at colatitudes 5° apart (Fig. 9) and from colatitude curves (Fig. 10);
+- the position of the maximum, read from the difference between the measured curve and an estimated background (Fig. 12), with every angle corrected by 2 cos(φ − 1°) degrees for the tilt of the crystal's normal from the axis of rotation (p. 718);
+- the width: about 25° in colatitude and 30° in azimuth, against least possible widths of 8.5° and 13.5° set by the apertures (p. 718);
+- the spread in voltage: the beam appears near 40 V and is still prominent at 64 V, a range in equivalent wavelength about a quarter of the wavelength at the maximum (p. 733).
+
+The paper prints no uncertainty for the voltage and none for a single angle. It gives one bound. The beams lie systematically off the plane grating lines, and the angle corrections that would put them on run "from zero to about four degrees" (p. 730). The authors take the offsets as mechanical imperfection, and say a new tube is being built to settle it.
+
+The paper also discusses refraction. The space lattice beams occur as if the crystal's layer spacing were shrunk by a factor β, from 0.7 at the lowest speeds to 0.9 near 370 V. Eckart read β as an index of refraction μ of the crystal for the electron waves, and the paper gives μ = [(V + φ)/V]^½ with φ the voltage equivalent of the work function (pp. 730–732). The inner potential changes the wavelength inside the crystal, and with it the voltage at which the layers scatter in phase. It does not move the surface grating's angle outside. The component of the wave vector along the surface is the same inside and outside, so d sin θ = n λ holds with the wavelength outside, at any inner potential.
+
+The paper's wavelength is λ = (150/V)^½ Å, 1.67 Å at 54 V (Table I), de Broglie's h / mv. It prints no wavelength from the grating. The figure 1.65 Å often quoted is d sin θ = 2.15 Å × sin 50° = 1.647 Å. That figure is derived from the measured angle, so it is the same measurement as the angle and not a second test. Its quotation in the authors' Nature letter (Nature 119, 558–560 (1927), the bibliographic record confirmed through Crossref) was not read, since the letter could not be fetched from the sandbox.
+
+### The comparison
+
+Each angle carries the paper's 4° bound as a maximum, σ = 4°/√3 = 2.31° (A0.40). The 2.15 Å enters the prediction with its printed half-unit as a maximum. The derived d sin θ carries the angle's σ, 0.056 Å. The figures are from `davisson_germer_1927` in `simulation/wave_runs.py`.
+
+| Figure | Run | Measured | σ | Separation | Verdict |
 |---|---|---|---|---|---|
-| Wavelength, Å | 1.66895 ± 1.6 × 10⁻⁹ | 1.65 | 0.0029 | 6.6σ | disagrees |
-| First-order angle, degrees | 50.92 ± 0.58 | 50 | 0.29 | 3.2σ nominal, 1.2σ least | agrees |
+| 54 V beam, colatitude, degrees | 50.92 ± 0.58 | 50 | 2.31 | 0.40σ | agrees |
+| 65 V beam, colatitude, degrees | 45.03 ± 0.47 | 44 | 2.31 | 0.45σ | agrees |
+| d sin θ at 54 V, Å (from the angle) | 1.66895 | 1.647 | 0.056 | 0.39σ | agrees |
 
-The angle's range is wide because the printed 2.15 Å enters the prediction with its own printed σ. The wavelength disagrees at the printed precision. Davisson and Germer compared their wavelength with de Broglie's and found agreement, so an honest σ for their 1.65 Å is wider than the printed half-unit, and this verdict depends on that σ. The paper's own uncertainty was not reached.
-
-The figures themselves were checked against secondary texts only. A bibliographic search gave 54 V, the peak at 50°, and 1.65 Å. A McMaster text gives the row spacing 2.15 Å with the beam at 50°. The Phys. Rev. 30, 705 (1927) citation was not reached in a record; one secondary source calls the 1927 report a Nature paper. The APS record could not be fetched from the sandbox. The primary source is open.
+The first slice of this tier compared 1.65 Å with σ = 0.0029 Å, the printed half-unit, and found 6.6σ. That σ is not the record's: the paper's own bound on an angle is 4°, and the printed digits of a derived figure say nothing about it. The comparison the record allows is the one above, and de Broglie's wavelength agrees with both beams.
 
 ## The grid and the Laplacian
 
@@ -75,7 +93,7 @@ The left side is tridiagonal, with diagonal 1 + i τ (ħ²/m dx² + V_j) and off
 
 Why the norm is kept. For a Hermitian H, the matrix U = (1 + i τ H)⁻¹ (1 − i τ H) is unitary: U† U = 1 holds whenever H = H†. So in exact arithmetic the norm ∫|ψ|² dx is unchanged by each step, for any dt and any V. The explicit step ψ − i (dt/ħ) H ψ does not keep the norm. Its norm changes by (dt/ħ)² ⟨Hψ|Hψ⟩ per step, since the cross terms cancel when ⟨ψ|Hψ⟩ is real. For the packet at dt = t_s / 500 the explicit step changes the norm by 7.5 × 10⁻⁷ in one step, against a budget of 7.8 × 10⁻¹⁴, while the Crank-Nicolson step changes it by 4 × 10⁻¹⁶. The test `test_explicit_euler_breaks_the_budget_in_its_first_step` asserts the first gap, and the second is inside the budget.
 
-Rounding. In binary64 the norm drifts by rounding only. The budget for one step is a count of operations: (2n + 96) u, with u = 2⁻⁵³, from n terms in the norm's sum and about 48 rounded operations at each point of the step (A14a.2). It is the worst case of the counted operations, so it bounds the drift and is not a measurement. `evolve` checks each step against it and refuses the step that breaks it (`StepBudgetError`). The measured drift in the presets is far below the budget: after 1000 steps on 301 points the norm is off by 2.9 × 10⁻¹⁴, and after 2000 steps on 601 points by 3.7 × 10⁻¹³. The budget per step on those grids is 7.8 × 10⁻¹⁴ and 1.4 × 10⁻¹³.
+Rounding. In binary64 the norm drifts by rounding only. The budget for one step is a count of operations: (2n + 96) u, with u = 2⁻⁵³, from n terms in the norm's sum and about 48 rounded operations at each point of the step (A14a.2). It is an estimate from the count. Each counted operation is taken at its worst, but a proven bound on the solve's forward error also carries the condition number of 1 + i τ H, √(1 + (τ E_max)²) with E_max = 2ħ²/(m dx²) the grid's largest energy, and the count leaves it out. τ E_max is 0.4 and 0.8 on the packet's two grids and 25 and 51 on the box's. The measured drifts lie below the estimate on all of them, since the rounding errors of a step do not all add in one direction. `evolve` checks each step against it and refuses the step that breaks it (`StepBudgetError`). The measured drift in the presets is far below the budget: after 1000 steps on 301 points the norm is off by 2.9 × 10⁻¹⁴, and after 2000 steps on 601 points by 3.7 × 10⁻¹³. The budget per step on those grids is 7.8 × 10⁻¹⁴ and 1.4 × 10⁻¹³.
 
 ## Readings of a wave
 
@@ -132,7 +150,7 @@ All three levels agree with the closed form inside the declared error, and the f
 
 ## What this slice leaves out
 
-The Scene's wave function and the sandbox views (|ψ|² as a curve, the phase as colour, a "measure position" control); the black body, photoelectric and tunnelling presets; the double slit; the atom (14b, which makes the trigger test pass); spin and measurement (14c); the Ehrenfest limit and the harmonic well's breathing, which need the mean-value readings beyond this slice's; two and three dimensions. The assumptions registered are A14a.1 to A14a.4; A14a.5 onward belong to 14b and later.
+The Scene's wave function and the sandbox views (|ψ|² as a curve, the phase as colour, a "measure position" control); the black body, photoelectric and tunnelling presets; the double slit; the atom (14b, which makes the trigger test pass); spin and measurement (14c); the Ehrenfest limit and the harmonic well's breathing, which need the mean-value readings beyond this slice's; two and three dimensions. The assumptions registered are A14a.1 to A14a.5; A14a.6 onward belong to the later slices and to 14b.
 
 ## Literature
 

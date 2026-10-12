@@ -34,7 +34,8 @@ ASSUMPTIONS = (
         "The evolution is Schrödinger's, by Crank-Nicolson steps",
         "Each step solves (1 + i dt H / 2 hbar) psi' = (1 - i dt H / 2 hbar) psi by the Thomas "
         "algorithm. The step is unitary in exact arithmetic, so its norm drifts by rounding "
-        "alone; a step whose drift exceeds the counted budget (2n + 96) u is refused.",
+        "alone; a step whose drift exceeds the counted budget (2n + 96) u, an estimate from the "
+        "count of operations, is refused.",
         [
             f"{_PKG}.schrodinger",
             f"{_PKG}.errors.norm_budget",
