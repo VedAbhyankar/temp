@@ -11,7 +11,7 @@ kind: method
 worldview: no
 edges:
 - builds-on: celestial-mechanics-laplace
-- builds-on: newtonian-mechanics
+- builds-on: newtonian-gravitation
 tiers: []
 chapters: []
 status: skeleton

@@ -10,11 +10,6 @@ end_uncertainty: 0
 kind: paradigm
 worldview: no
 edges:
-- builds-on: euclid-ptolemy-optics
-- builds-on: ibn-sahl-and-al-kindi
-- refutes: greek-visual-theories
-- transmitted-to: perspectivist-optics
-- transmitted-to: kepler-optics
 tiers: [11d]
 chapters: []
 status: survey

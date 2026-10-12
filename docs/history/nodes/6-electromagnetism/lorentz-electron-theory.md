@@ -9,8 +9,7 @@ end: 1904
 end_uncertainty: 0
 kind: theory
 worldview: no
-edges:
-- builds-on: maxwell-electrodynamics
+edges: []
 tiers: []
 chapters: []
 status: skeleton

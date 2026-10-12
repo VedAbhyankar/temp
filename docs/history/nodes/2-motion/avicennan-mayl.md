@@ -12,7 +12,6 @@ worldview: no
 edges:
 - builds-on: philoponus-impressed-force
 - refutes: aristotle-physics-of-motion
-- refutes: aristotelian-cosmos
 tiers: []
 chapters: []
 status: skeleton

@@ -11,7 +11,6 @@ kind: theory
 worldview: no
 edges:
 - builds-on: lodestone-and-amber
-- transmitted-to: kepler-laws
 tiers: []
 chapters: []
 status: skeleton

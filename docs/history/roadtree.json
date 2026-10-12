@@ -406,8 +406,8 @@
       ],
       "start": -1000,
       "start_uncertainty": 100,
-      "end": -652,
-      "end_uncertainty": 1,
+      "end": -60,
+      "end_uncertainty": 5,
       "kind": "tradition",
       "worldview": false,
       "edges": [],
@@ -415,7 +415,7 @@
       "chapters": [],
       "status": "skeleton",
       "file": "1-heavens/babylonian-observational-astronomy.md",
-      "survey": "From about 1000 BCE Mesopotamian scribes kept two kinds of record of the sky. The compendium MUL.APIN, written before the eighth century BCE and the most widely copied astronomical text in Mesopotamia, lists star paths, the phases of the planets, the lengths of day and night through the year, and the rules of the calendar. From 652 BCE the record continues in the astronomical diaries, which the node babylonian-mathematical-astronomy surveys together with the computed tables built on them; this node ends where the diaries begin. Abraham Sachs classified the non-mathematical tablets in 1948, and that classification opened the study of observational astronomy. The Venus tablet of Ammiṣaduqa, known from later copies, records the appearances of Venus over a cycle of years. In its own terms the key result is a dated and continuing record of what the sky did, kept without a theory of why. In modern form these records and the diaries after them are time series of observed positions, from which regularities such as the synodic periods of the planets can be read. The records were kept in southern Mesopotamia, at Babylon and Uruk, by temple scribes and astronomers. They supplied the data on which the mathematical schemes of Systems A and B drew.\n\n## Sources\n\n- Hermann Hunger and John M. Steele, The Babylonian Astronomical Compendium MUL.APIN (Routledge, 2018): [https://www.routledge.com/The-Babylonian-Astronomical-Compendium-MULAPIN/Hunger-Steele/p/book/9781315168722](https://www.routledge.com/The-Babylonian-Astronomical-Compendium-MULAPIN/Hunger-Steele/p/book/9781315168722)\n- Alexander Jones, review of Sachs and Hunger, Astronomical Diaries and Related Texts from Babylonia, volumes I and II (1992): [https://archive.nyu.edu/bitstream/2451/60930/2/Jones%201992%20rev%20Sachs%20Hunger.pdf](https://archive.nyu.edu/bitstream/2451/60930/2/Jones%201992%20rev%20Sachs%20Hunger.pdf)\n- Otto Neugebauer, A History of Ancient Mathematical Astronomy (Springer, 1975): [https://doi.org/10.1007/978-3-642-61910-6](https://doi.org/10.1007/978-3-642-61910-6)\n"
+      "survey": "From about 1000 BCE Mesopotamian scribes kept two kinds of record of the sky. The compendium MUL.APIN, written before the eighth century BCE and the most widely copied astronomical text in Mesopotamia, lists star paths, the phases of the planets, the lengths of day and night through the year, and the rules of the calendar. From 652 BCE the astronomical diaries record, night by night, the positions of the Moon and planets against the stars, beside the weather and the events of the city. Abraham Sachs classified these non-mathematical tablets in 1948, and that classification opened the study of observational astronomy. The Venus tablet of Ammiṣaduqa, known from later copies, records the appearances of Venus over a cycle of years. In its own terms the key result is a dated and continuing record of what the sky did, kept without a theory of why. In modern form the diaries are time series of observed positions, from which regularities such as the synodic periods of the planets can be read. The records were kept in southern Mesopotamia, at Babylon and Uruk, by temple scribes and astronomers. They supplied the data on which the mathematical schemes of Systems A and B drew.\n\n## Sources\n\n- Hermann Hunger and John M. Steele, The Babylonian Astronomical Compendium MUL.APIN (Routledge, 2018): [https://www.routledge.com/The-Babylonian-Astronomical-Compendium-MULAPIN/Hunger-Steele/p/book/9781315168722](https://www.routledge.com/The-Babylonian-Astronomical-Compendium-MULAPIN/Hunger-Steele/p/book/9781315168722)\n- Alexander Jones, review of Sachs and Hunger, Astronomical Diaries and Related Texts from Babylonia, volumes I and II (1992): [https://archive.nyu.edu/bitstream/2451/60930/2/Jones%201992%20rev%20Sachs%20Hunger.pdf](https://archive.nyu.edu/bitstream/2451/60930/2/Jones%201992%20rev%20Sachs%20Hunger.pdf)\n- Otto Neugebauer, A History of Ancient Mathematical Astronomy (Springer, 1975): [https://doi.org/10.1007/978-3-642-61910-6](https://doi.org/10.1007/978-3-642-61910-6)\n"
     },
     {
       "id": "babylonian-mathematical-astronomy",
@@ -423,8 +423,7 @@
       "lanes": [
         1,
         13,
-        14,
-        2
+        14
       ],
       "regions": [
         "mesopotamia"
@@ -439,18 +438,6 @@
         {
           "type": "parallel",
           "to": "merton-calculators"
-        },
-        {
-          "type": "builds-on",
-          "to": "babylonian-observational-astronomy"
-        },
-        {
-          "type": "parallel",
-          "to": "oresme-latitude-of-forms"
-        },
-        {
-          "type": "builds-on",
-          "to": "babylonian-sexagesimal-computation"
         }
       ],
       "tiers": [
@@ -461,7 +448,7 @@
       ],
       "status": "survey",
       "file": "1-heavens/babylonian-mathematical-astronomy.md",
-      "survey": "# Babylonian mathematical astronomy\n\n## The tradition and its records\n\nFrom the seventh century BCE to the first century CE, a small body of scribes attached to the Esagila temple in\nBabylon and to the Rēš temple in Uruk kept a nightly record of the sky and, from about the fourth century BCE, computed\nthe positions of the Moon and the planets in advance from arithmetic rules. These two activities left two corpora of\ncuneiform tablets, and the node covers both, because the second was built on the first.\n\nThe first is the \"regular watch\" (Akkadian \"naṣāru ša ginê\"), the texts modern scholars call the astronomical diaries.\nAbout 1000 of them survive, nearly all from Babylon and nearly all in the British Museum, dated from 652 to 60 BCE, most\nof them from 380 to 60 BCE. Each covers six months, sometimes four or seven. A month's section records, day by day, the\nMoon's and planets' passages by a set of reference stars (the \"Normal Stars\"), the planets' first and last\nappearances and their stations, six time intervals between the rising and setting of the Moon and the Sun near full\nand new moon (the \"Lunar Six\"), solstices and equinoxes, the weather; and, beside the sky, the market price of six\ncommodities, the level of the Euphrates and the events of the day (Ossendrijver 2018, lecture 2). Around the diaries\nsit derived texts: eclipse reports from 747 BCE, Goal-Year texts from 236 BCE, almanacs.\n\nThe second corpus is the mathematical astronomy proper: about 350 tables of computed positions and phenomena (the\nMoon about half of them, the five planets nearly all the rest, the Sun about 1 per cent) and about 110 procedure texts\nthat give the rules for computing them, written about 380 to 50 BCE, some 370 from Babylon and 90 from Uruk\n(Ossendrijver 2018, lecture 3). Otto Neugebauer edited the tables in *Astronomical Cuneiform Texts* (1955, \"ACT\"),\nand Mathieu Ossendrijver the procedure texts in 2012.\n\n## The problem: predicting phenomena at the horizon\n\nThe scribes predicted events: the dates and zodiacal places of a planet's first appearance before sunrise, its first\nstation, its opposition, its second station and its last appearance (the \"synodic phenomena\"), and the dates of new\nand full moon and of eclipses. These events mattered for the calendar, since the Babylonian month began with the first\nappearance of the lunar crescent at sunset (Ossendrijver 2018, lecture 2). A continuous orbit in space appears nowhere in the texts; the object\nof prediction is the sequence of discrete phenomena.\n\nThe first method was empirical and rests on the diaries. A Goal-Year text gathers, for a \"goal year\" Y, the\nobservations made one period earlier: Jupiter's synodic phenomena from year Y − 71 and its passages by Normal Stars\nfrom Y − 83, Venus from Y − 8, Mercury from Y − 46, Saturn from Y − 59, Mars from Y − 79 and Y − 47, and the Moon's\neclipses and Lunar Six from Y − 18 (Hunger 2006, introduction, pp. IX–X). Each interval is a whole number of years\nafter which the planet's phenomena recur near the same dates and places: 71 years hold 65 synodic cycles of Jupiter\n(Ossendrijver 2018, lecture 2). The method predicts, and it explains nothing; it requires a record kept for more than\neight decades.\n\n## The content: step functions and zigzag functions\n\nThe mathematical astronomy replaced the look-up of an earlier year by a rule that generates each phenomenon from the\nlast. Two families of rules are known, called System A and System B since Neugebauer.\n\n### System A: a step function of zodiacal position\n\nA Jupiter table from Uruk (ACT 600, written 194 BCE, now split between the Louvre and Istanbul) lists the first\nstations of Jupiter for the years 199 to 139 BCE, each one zodiacal sign and degree. The procedure behind it, from a\ncompendium of Jupiter rules from Babylon (BM 34081+), reads: \"From 25 Gemini until 30 Scorpion you add 30. From 30\nScorpion until [25] Gemini you add 36.\" (Ossendrijver 2018, lecture 3). In modern form, the synodic arc Δλ, the\ndistance in longitude from one phenomenon to the next of the same kind, is a step function of the longitude λ:\n\n    Δλ(λ) = 30°  for 85° ≤ λ < 240°,\n    Δλ(λ) = 36°  otherwise,\n\nwith longitudes counted from 0° Aries (25 Gemini = 2 × 30° + 25° = 85°; 30 Scorpio = 7 × 30° + 30° = 240°). Across\nthe arc of 155° the planet advances 30° per cycle, across the remaining 205° it advances 36°. The number of synodic\ncycles in one return of Jupiter to the same star follows from the two zones:\n\n    N = 155/30 + 205/36 = 1955/180 = 391/36 = 10.8611.\n\nThe rule therefore carries a period relation: 391 synodic cycles in 36 sidereal revolutions. With the modern mean\nperiods, a sidereal period of 4332.589 days and a synodic period of 398.88 days (NASA, Jupiter fact sheet), the ratio\nis 4332.589/398.88 = 10.8619, where the rounding of 398.88 to two decimals allows ±0.0001. The scheme's ratio lies\n0.0008 below it, 0.007 per cent. Over the 36 revolutions the relation spans, 391 × 398.88 days = 427.0 years, the\ndifference accumulates to 0.028 of a synodic cycle, about 11 days. The arithmetic of the two zones is worked here from\nthe numbers of the procedure; the period relation it implies is the scheme's, the comparison with the modern periods\nis ours.\n\n### System B: the linear zigzag function\n\nA lunar table of System B lists, line by line for consecutive conjunctions, the Sun's progress in longitude in the\npreceding month. Its values change by a constant 0;18° per line (0.3°), rising to a fixed maximum and falling to a fixed\nminimum. Neugebauer (1957, ch. V, pp. 111–114) recovered the extremes:\n\n    M = 30;1,59°,   m = 28;10,39,40°,   d = 0;18°,\n\nwhere the sexagesimal notation a;b,c means a + b/60 + c/60². A sequence on straight lines of slope ±d between M and m\nis a \"linear zigzag function\". Its period P, the number of lines from one maximum to the next, is\n\n    P = 2(M − m)/d = 2 × 1;51,19,20 / 0;18 = 12;22,8,53,20 lunar months = 12.369136 months.\n\nThis is the length of the year in synodic months, and, written as a ratio, 810 years = 10 019 months. The Sun's\nprogress in longitude per month, rising and falling about the mean 29;6,19,20° = 29.1054°, is the scheme's model of the\nSun's varying speed: the anomaly that modern theory assigns to the Earth's elliptical orbit appears here as a\npiecewise-linear oscillation of the monthly increment. A Greek papyrus of the Roman period from Oxyrhynchus repeats\nthe same function: its first column runs 28;12,21°, 28;30,21°, 28;48,21°, 29;6,21°, rising by\n0;18° per line with the unabbreviated parameters of the Babylonian tablets (Jones 2002, pp. 168–169).\n\nThe year length implied by P can be set beside the modern values. The NASA fact sheets give a synodic month of 29.53\ndays, a tropical year of 365.242 days and a sidereal year of 365.256 days. The ratios are 12.36851 and 12.36898, and\nthe rounding of the month to 29.53 days moves either by ±0.0021. System B's 12.36914 lies within that interval of both.\nNeugebauer cautions that the parameters need not record an 810-year observing campaign: the increment d is a round\nnumber chosen for convenience in computing, and the precision of P reflects that of M − m (1957, pp. 113–114).\n\n### Area under a velocity graph: the Jupiter trapezoids\n\nIn 2016 Ossendrijver published a reading of five tablets from Babylon, dated 350 to 50 BCE, that changed the\nestablished picture of this astronomy as purely arithmetical. One text (BM 40054, \"Text A\") gives Jupiter's daily\ndisplacement after its first appearance:\n\n> The White Star (= Jupiter): on the day of its (1st) appearance its displacement is 0;12, until 1,0 (= 60) days\n> 0;9,30. You add 0;12 and 0;9,30, it is 0;21,30. You multiply it by 0;30 (= 1/2), it is 0;10,45. You multiply it by\n> 1,0 (= 60) days, it is 10;45.\n\nThe daily displacement falls linearly from v₀ = 0;12°/day (0.2°/day) to v₆₀ = 0;9,30°/day (0.1583°/day) over 60\ndays, and the distance covered is\n\n    D = 60 d × (v₀ + v₆₀)/2 = 60 × 0;10,45 = 10;45° = 10.75°.\n\nFour other tablets (Texts B to E) state the same computation geometrically. Text B: \"[0;12] is the large side, 0;9,30 is\nthe small side ... the sides of the trapezoid you add, you compute half of it and you [multiply it by sixty (days)], it\nis 10;45, the area.\" It goes on to bisect the trapezoid, to find when Jupiter has covered half the 10;45°: the\ndividing velocity is 0;10,49,20°/day and the time 28;15,42 days (Ossendrijver 2016; 2018, lecture 3). Both values follow\nfrom the Old Babylonian rule for cutting a trapezoid into two of equal area, a transversal of length\nv_c = √((v₀² + v₁²)/2): with the tablet's numbers v_c = 0.180374°/day = 0;10,49,20, and the time at which the velocity\nreaches it, t_c = 60 d × (v₀ − v_c)/(v₀ − v₆₀) = 28.2617 days = 28;15,42 days. The tablet's sexagesimal digits are\nreproduced to the last place given.\n\nIn modern terms the scribes computed the displacement of a uniformly decelerating body as the area under its\nvelocity-time graph, x = ∫ v dt, the area of a trapezoid for a linear v(t). Ossendrijver calls the figure a trapezoid\nin \"time-velocity space\". The tablets draw no graph, and James Evans judged it \"far from clear that the Babylonian\nscribes would have seen it that way\", while granting them \"an instinctual grasp of the mean-speed theorem\" (quoted in\nPhysics World, 2016). The geometric technique itself is certain: the tablets name\nthe sides, the area and the bisection. The same mean-speed rule, distance = (v₀ + v₁)/2 × t, was stated at Merton\nCollege in the fourteenth century and proved geometrically by Nicole Oresme in his *Tractatus de configurationibus\nqualitatum et motuum*; nothing connects the two, and the comparison is one of content (Ossendrijver 2016).\n\n## Worldview and heuristics\n\nThe texts contain no physical cause for the motions they predict, no spheres and no forces. Celestial phenomena\nwere signs. The omen series *Enūma Anu Enlil* (\"When Anu and Enlil\") reads, in its twentieth tablet on lunar\neclipses: \"If an eclipse occurs in month III, day 14: a powerful king who won renown will die\" (Ossendrijver 2018,\nlecture 2). The diaries' juxtaposition of sky, prices and river levels served a search for correlations between them. A procedure\ntext from Uruk (SpTU I 94, about 330 BCE) prescribes observing first and last appearances, stations and brightness to\npredict the market rate of barley (Ossendrijver 2018, lecture 2). Francesca Rochberg (2004) argues that these\n\"celestial sciences\" must be read within that divinatory culture, without forcing them into a modern image of\nscience.\n\nThe invariants the scribes trusted were periods: whole numbers of years in which a planet's phenomena recur (the\nGoal-Year intervals), and ratios of whole numbers of cycles built into the parameters of Systems A and B. Prediction\nwas a matter of exact arithmetic on those periods, in sexagesimal place value with fractions carried to many places.\nThe heuristic is phenomenological in the strict sense: a function of time or of longitude that reproduces the\nrecorded phenomena, with no model of what moves.\n\n## Achievements and limits\n\nThe tradition produced the earliest quantitative, predictive and tested description of a natural regularity that\nsurvives: tables of lunar and planetary phenomena whose parameters encode the length of the year, the month and the\nplanetary periods to a few parts in 10⁵. It produced a dated record of observations covering six centuries.\nStephenson, Morrison and Hohenkerk (2016) analysed over 180 Babylonian eclipse timings, made with some form of clock,\nprobably a water clock, among the records from 720 BCE onward that give the lengthening of the mean solar day:\n+1.8 ms per century on average, against +2.3 ms per century predicted from tidal friction alone. They estimate that\nfewer than 10 per cent of the original Babylonian records survive. Its limits follow from its object: the schemes predict phenomena and positions along the zodiac and\ncontain no distances, no latitude theory of comparable precision, and no geometry of the system as a whole. The\nstep and zigzag functions approximate smooth variations by straight segments, and their errors are those of a\npiecewise-linear fit to a sinusoid.\n\n## Transmission\n\nBabylonian parameters and methods reached Greek astronomy. Neugebauer showed in 1988 that a Greek papyrus of the first\ncentury CE (P. Colker) contains a run of System B's lunar function G, and concluded that there were people studying\nBabylonian astronomy \"from ephemerides written in Greek, thus without the need to consult cuneiform tablets\" (quoted\nin Ossendrijver 2018, lecture 4). Jones (2002) published two further papyri from Roman Egypt with System B columns\nin the cuneiform format, zodiacal signs written after the degrees, two centuries after the last cuneiform\ntables. Demotic ostraca of the first century CE, probably from Thebes, give procedures for Mercury in System A\n(Ossendrijver 2018, lecture 4). Ptolemy's *Almagest* cites Babylonian timings of lunar eclipses from 721 to\n382 BCE, several of them acquired by Hipparchus in the late second century BCE (Stephenson et al. 2016). The path into\nHipparchus and Ptolemy is the subject of the node `hellenistic-astronomy`.\n\n## Historiography\n\nThe decipherment began with two Jesuits, Joseph Epping and Johann Strassmaier, whose paper of 1881 identified lunar\nand planetary tables; Franz Kugler extended it from 1900 to 1924 (Neugebauer 1957, ch. V; Ossendrijver 2018,\nlecture 3). Neugebauer's ACT (1955) and his *History of Ancient Mathematical Astronomy* (1975) fixed the field's\nterms, among them the \"arithmetic view\": in his words, the ephemerides had been computed \"exclusively by means of intricate difference sequences\", \"with no attempt of a\ngeometric representation\" (HAMA, quoted in Ossendrijver 2018, lecture 3). The trapezoid\ntexts of 2016 qualify that view. Abraham Sachs and Hermann Hunger edited the diaries from 1988; Hunger and David\nPingree surveyed the whole field in 1999.\n\nThree biases of the literature are visible. The corpus comes almost entirely from a few temple archives, acquired by\nthe British Museum in the late nineteenth century (one lot of about 800 tablets arrived on 25 June 1881), so its\nchronological spread reflects survival and purchase.\nEarly historians measured the texts against Greek geometrical astronomy and found them lacking in \"theory\"; Rochberg's\nwork answers that frame. And the field is small: most tablets have been read by one or two scholars, and a new\ntablet can overturn a general claim, as BM 40054 did.\n\n## In the engine and the book\n\nThe trapezoid computation is Tier 0's kinematics: a body without a mass whose velocity falls at a constant rate, its\ndisplacement the area under v(t), x = v₀t + ½at², with v₀ = 0.2°/day and a = (0.1583 − 0.2)/60 = −6.94 × 10⁻⁴ °/day².\nAt t = 60 days that gives 12° − 1.25° = 10.75°, the tablet's 10;45. A preset that runs Jupiter's 60 days and bisects\nthe trapezoid, with the tablet's numbers in the explainer, would set the oldest surviving use of the rule beside\nGalileo's odd numbers in chapter 2, `02-falling`. The period relations are a test for Tier 5's orbits: a two-body\nrun of the Sun, the Earth and Jupiter returns the synodic period, and the count of synodic cycles in 36 revolutions\ncan be checked against the scheme's 391.\n\n## Sources\n\n### Primary sources (editions and translations)\n\n- O. Neugebauer, *Astronomical Cuneiform Texts: Babylonian Ephemerides of the Seleucid Period for the Motion of the Sun,\n  the Moon, and the Planets*, 3 vols. (London: Lund Humphries, for the Institute for Advanced Study, 1955). Catalogue\n  record: <https://nabucco.acdh.oeaw.ac.at/archiv/bibliography/detail/978>\n- M. Ossendrijver, *Babylonian Mathematical Astronomy: Procedure Texts* (New York: Springer, 2012),\n  <https://doi.org/10.1007/978-1-4614-3782-6>\n- H. Hunger, with materials by A. J. Sachs, *Astronomical Diaries and Related Texts from Babylonia*, vol. VI, *Goal Year\n  Texts* (Vienna: Österreichische Akademie der Wissenschaften, 2006), introduction pp. IX–X: the Goal-Year intervals.\n  Scan: <https://archive.org/details/hunger-adart>\n- M. Ossendrijver, \"Ancient Babylonian astronomers calculated Jupiter's position from the area under a time-velocity\n  graph\", *Science* 351 (2016): 482–484, <https://doi.org/10.1126/science.aad8085>\n\n### Secondary scholarship\n\n- M. Ossendrijver, *The Sky over Ancient Iraq: Babylonian Astronomy in Context*, Rostovtzeff Lectures, ISAW, 2018.\n  Lecture 2, diaries and Goal-Year methods: <https://userpage.fu-berlin.de/ossendrijver/isaw-2.pdf>; lecture 3, the\n  corpus, Jupiter's System A and the trapezoid texts: <https://userpage.fu-berlin.de/ossendrijver/isaw-3.pdf>;\n  lecture 4, transmission to Egypt: <https://userpage.fu-berlin.de/ossendrijver/isaw-4.pdf>\n- M. Ossendrijver, \"Bisecting the trapezoid: tracing the origins of a Babylonian computation of Jupiter's motion\",\n  *Archive for History of Exact Sciences* 72 (2018): 145–189, <https://doi.org/10.1007/s00407-018-0204-4>\n- M. Ossendrijver, \"New Results on a Babylonian Scheme for Jupiter's Motion along the Zodiac\", *Journal of Near\n  Eastern Studies* 76 (2017): 231–247, <https://doi.org/10.1086/693459>\n- O. Neugebauer, *The Exact Sciences in Antiquity*, 2nd ed. (Providence: Brown University Press, 1957), ch. V,\n  pp. 111–114: System B's solar zigzag function. Scan (controlled lending):\n  <https://archive.org/details/exactsciencesina00neug>\n- O. Neugebauer, *A History of Ancient Mathematical Astronomy* (Berlin: Springer, 1975),\n  <https://doi.org/10.1007/978-3-642-61910-6>\n- H. Hunger and D. Pingree, *Astral Sciences in Mesopotamia* (Leiden: Brill, 1999),\n  <https://doi.org/10.1163/9789004294134>\n- F. Rochberg, *The Heavenly Writing: Divination, Horoscopy, and Astronomy in Mesopotamian Culture* (Cambridge:\n  Cambridge University Press, 2004), <https://doi.org/10.1017/CBO9780511617409>\n- A. Jones, \"Babylonian Lunar Theory in Roman Egypt: Two New Texts\", in *Under One Sky: Astronomy and Mathematics in the\n  Ancient Near East* (2002), pp. 167–174,\n  <https://archive.nyu.edu/jspui/bitstream/2451/59878/2/Jones%202002%20Bab%20lunar%20theory%20in%20Egypt%20UOS.pdf>\n\n- \"Babylonian astronomers used abstract geometry to track Jupiter\", *Physics World*, 28 January 2016: the comments\n  of J. Evans and F. Rochberg, <https://physicsworld.com/a/babylonian-astronomers-used-abstract-geometry-to-track-jupiter/>\n- F. R. Stephenson, L. V. Morrison and C. Y. Hohenkerk, \"Measurement of the Earth's rotation: 720 BC to AD 2015\",\n  *Proceedings of the Royal Society A* 472 (2016): 20160404, <https://doi.org/10.1098/rspa.2016.0404>; open text:\n  <https://pmc.ncbi.nlm.nih.gov/articles/PMC5247521/>\n\n### Modern values\n\n- NASA Goddard Space Flight Center, Jupiter fact sheet (sidereal period 4332.589 d, synodic period 398.88 d):\n  <https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html>; Moon fact sheet (synodic period 29.53 d):\n  <https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html>; Earth fact sheet (tropical year 365.242 d,\n  sidereal year 365.256 d): <https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html>\n\n### Carried from the merged node `babylonian-systems-a-b`\n\n- Hermann Hunger and John M. Steele, The Babylonian Astronomical Compendium MUL.APIN (Routledge, 2018): [https://www.routledge.com/The-Babylonian-Astronomical-Compendium-MULAPIN/Hunger-Steele/p/book/9781315168722](https://www.routledge.com/The-Babylonian-Astronomical-Compendium-MULAPIN/Hunger-Steele/p/book/9781315168722)\n\n### Carried from the merged node `babylonian-jupiter-kinematics`\n\n- Ossendrijver, M., the same article, author's copy. [PDF](https://userpage.fu-berlin.de/ossendrijver/ossendrijver-2016-science-all.pdf)\n"
+      "survey": "# Babylonian mathematical astronomy\n\n## The tradition and its records\n\nFrom the seventh century BCE to the first century CE, a small body of scribes attached to the Esagila temple in\nBabylon and to the Rēš temple in Uruk kept a nightly record of the sky and, from about the fourth century BCE, computed\nthe positions of the Moon and the planets in advance from arithmetic rules. These two activities left two corpora of\ncuneiform tablets, and the node covers both, because the second was built on the first.\n\nThe first is the \"regular watch\" (Akkadian \"naṣāru ša ginê\"), the texts modern scholars call the astronomical diaries.\nAbout 1000 of them survive, nearly all from Babylon and nearly all in the British Museum, dated from 652 to 60 BCE, most\nof them from 380 to 60 BCE. Each covers six months, sometimes four or seven. A month's section records, day by day, the\nMoon's and planets' passages by a set of reference stars (the \"Normal Stars\"), the planets' first and last\nappearances and their stations, six time intervals between the rising and setting of the Moon and the Sun near full\nand new moon (the \"Lunar Six\"), solstices and equinoxes, the weather; and, beside the sky, the market price of six\ncommodities, the level of the Euphrates and the events of the day (Ossendrijver 2018, lecture 2). Around the diaries\nsit derived texts: eclipse reports from 747 BCE, Goal-Year texts from 236 BCE, almanacs.\n\nThe second corpus is the mathematical astronomy proper: about 350 tables of computed positions and phenomena (the\nMoon about half of them, the five planets nearly all the rest, the Sun about 1 per cent) and about 110 procedure texts\nthat give the rules for computing them, written about 380 to 50 BCE, some 370 from Babylon and 90 from Uruk\n(Ossendrijver 2018, lecture 3). Otto Neugebauer edited the tables in *Astronomical Cuneiform Texts* (1955, \"ACT\"),\nand Mathieu Ossendrijver the procedure texts in 2012.\n\n## The problem: predicting phenomena at the horizon\n\nThe scribes predicted events: the dates and zodiacal places of a planet's first appearance before sunrise, its first\nstation, its opposition, its second station and its last appearance (the \"synodic phenomena\"), and the dates of new\nand full moon and of eclipses. These events mattered for the calendar, since the Babylonian month began with the first\nappearance of the lunar crescent at sunset (Ossendrijver 2018, lecture 2). A continuous orbit in space appears nowhere in the texts; the object\nof prediction is the sequence of discrete phenomena.\n\nThe first method was empirical and rests on the diaries. A Goal-Year text gathers, for a \"goal year\" Y, the\nobservations made one period earlier: Jupiter's synodic phenomena from year Y − 71 and its passages by Normal Stars\nfrom Y − 83, Venus from Y − 8, Mercury from Y − 46, Saturn from Y − 59, Mars from Y − 79 and Y − 47, and the Moon's\neclipses and Lunar Six from Y − 18 (Hunger 2006, introduction, pp. IX–X). Each interval is a whole number of years\nafter which the planet's phenomena recur near the same dates and places: 71 years hold 65 synodic cycles of Jupiter\n(Ossendrijver 2018, lecture 2). The method predicts, and it explains nothing; it requires a record kept for more than\neight decades.\n\n## The content: step functions and zigzag functions\n\nThe mathematical astronomy replaced the look-up of an earlier year by a rule that generates each phenomenon from the\nlast. Two families of rules are known, called System A and System B since Neugebauer.\n\n### System A: a step function of zodiacal position\n\nA Jupiter table from Uruk (ACT 600, written 194 BCE, now split between the Louvre and Istanbul) lists the first\nstations of Jupiter for the years 199 to 139 BCE, each one zodiacal sign and degree. The procedure behind it, from a\ncompendium of Jupiter rules from Babylon (BM 34081+), reads: \"From 25 Gemini until 30 Scorpion you add 30. From 30\nScorpion until [25] Gemini you add 36.\" (Ossendrijver 2018, lecture 3). In modern form, the synodic arc Δλ, the\ndistance in longitude from one phenomenon to the next of the same kind, is a step function of the longitude λ:\n\n    Δλ(λ) = 30°  for 85° ≤ λ < 240°,\n    Δλ(λ) = 36°  otherwise,\n\nwith longitudes counted from 0° Aries (25 Gemini = 2 × 30° + 25° = 85°; 30 Scorpio = 7 × 30° + 30° = 240°). Across\nthe arc of 155° the planet advances 30° per cycle, across the remaining 205° it advances 36°. The number of synodic\ncycles in one return of Jupiter to the same star follows from the two zones:\n\n    N = 155/30 + 205/36 = 1955/180 = 391/36 = 10.8611.\n\nThe rule therefore carries a period relation: 391 synodic cycles in 36 sidereal revolutions. With the modern mean\nperiods, a sidereal period of 4332.589 days and a synodic period of 398.88 days (NASA, Jupiter fact sheet), the ratio\nis 4332.589/398.88 = 10.8619, where the rounding of 398.88 to two decimals allows ±0.0001. The scheme's ratio lies\n0.0008 below it, 0.007 per cent. Over the 36 revolutions the relation spans, 391 × 398.88 days = 427.0 years, the\ndifference accumulates to 0.028 of a synodic cycle, about 11 days. The arithmetic of the two zones is worked here from\nthe numbers of the procedure; the period relation it implies is the scheme's, the comparison with the modern periods\nis ours.\n\n### System B: the linear zigzag function\n\nA lunar table of System B lists, line by line for consecutive conjunctions, the Sun's progress in longitude in the\npreceding month. Its values change by a constant 0;18° per line (0.3°), rising to a fixed maximum and falling to a fixed\nminimum. Neugebauer (1957, ch. V, pp. 111–114) recovered the extremes:\n\n    M = 30;1,59°,   m = 28;10,39,40°,   d = 0;18°,\n\nwhere the sexagesimal notation a;b,c means a + b/60 + c/60². A sequence on straight lines of slope ±d between M and m\nis a \"linear zigzag function\". Its period P, the number of lines from one maximum to the next, is\n\n    P = 2(M − m)/d = 2 × 1;51,19,20 / 0;18 = 12;22,8,53,20 lunar months = 12.369136 months.\n\nThis is the length of the year in synodic months, and, written as a ratio, 810 years = 10 019 months. The Sun's\nprogress in longitude per month, rising and falling about the mean 29;6,19,20° = 29.1054°, is the scheme's model of the\nSun's varying speed: the anomaly that modern theory assigns to the Earth's elliptical orbit appears here as a\npiecewise-linear oscillation of the monthly increment. A Greek papyrus of the Roman period from Oxyrhynchus repeats\nthe same function: its first column runs 28;12,21°, 28;30,21°, 28;48,21°, 29;6,21°, rising by\n0;18° per line with the unabbreviated parameters of the Babylonian tablets (Jones 2002, pp. 168–169).\n\nThe year length implied by P can be set beside the modern values. The NASA fact sheets give a synodic month of 29.53\ndays, a tropical year of 365.242 days and a sidereal year of 365.256 days. The ratios are 12.36851 and 12.36898, and\nthe rounding of the month to 29.53 days moves either by ±0.0021. System B's 12.36914 lies within that interval of both.\nNeugebauer cautions that the parameters need not record an 810-year observing campaign: the increment d is a round\nnumber chosen for convenience in computing, and the precision of P reflects that of M − m (1957, pp. 113–114).\n\n### Area under a velocity graph: the Jupiter trapezoids\n\nIn 2016 Ossendrijver published a reading of five tablets from Babylon, dated 350 to 50 BCE, that changed the\nestablished picture of this astronomy as purely arithmetical. One text (BM 40054, \"Text A\") gives Jupiter's daily\ndisplacement after its first appearance:\n\n> The White Star (= Jupiter): on the day of its (1st) appearance its displacement is 0;12, until 1,0 (= 60) days\n> 0;9,30. You add 0;12 and 0;9,30, it is 0;21,30. You multiply it by 0;30 (= 1/2), it is 0;10,45. You multiply it by\n> 1,0 (= 60) days, it is 10;45.\n\nThe daily displacement falls linearly from v₀ = 0;12°/day (0.2°/day) to v₆₀ = 0;9,30°/day (0.1583°/day) over 60\ndays, and the distance covered is\n\n    D = 60 d × (v₀ + v₆₀)/2 = 60 × 0;10,45 = 10;45° = 10.75°.\n\nFour other tablets (Texts B to E) state the same computation geometrically. Text B: \"[0;12] is the large side, 0;9,30 is\nthe small side ... the sides of the trapezoid you add, you compute half of it and you [multiply it by sixty (days)], it\nis 10;45, the area.\" It goes on to bisect the trapezoid, to find when Jupiter has covered half the 10;45°: the\ndividing velocity is 0;10,49,20°/day and the time 28;15,42 days (Ossendrijver 2016; 2018, lecture 3). Both values follow\nfrom the Old Babylonian rule for cutting a trapezoid into two of equal area, a transversal of length\nv_c = √((v₀² + v₁²)/2): with the tablet's numbers v_c = 0.180374°/day = 0;10,49,20, and the time at which the velocity\nreaches it, t_c = 60 d × (v₀ − v_c)/(v₀ − v₆₀) = 28.2617 days = 28;15,42 days. The tablet's sexagesimal digits are\nreproduced to the last place given.\n\nIn modern terms the scribes computed the displacement of a uniformly decelerating body as the area under its\nvelocity-time graph, x = ∫ v dt, the area of a trapezoid for a linear v(t). Ossendrijver calls the figure a trapezoid\nin \"time-velocity space\". The tablets draw no graph, and James Evans judged it \"far from clear that the Babylonian\nscribes would have seen it that way\", while granting them \"an instinctual grasp of the mean-speed theorem\" (quoted in\nPhysics World, 2016). The geometric technique itself is certain: the tablets name\nthe sides, the area and the bisection. The same mean-speed rule, distance = (v₀ + v₁)/2 × t, was stated at Merton\nCollege in the fourteenth century and proved geometrically by Nicole Oresme in his *Tractatus de configurationibus\nqualitatum et motuum*; nothing connects the two, and the comparison is one of content (Ossendrijver 2016).\n\n## Worldview and heuristics\n\nThe texts contain no physical cause for the motions they predict, no spheres and no forces. Celestial phenomena\nwere signs. The omen series *Enūma Anu Enlil* (\"When Anu and Enlil\") reads, in its twentieth tablet on lunar\neclipses: \"If an eclipse occurs in month III, day 14: a powerful king who won renown will die\" (Ossendrijver 2018,\nlecture 2). The diaries' juxtaposition of sky, prices and river levels served a search for correlations between them. A procedure\ntext from Uruk (SpTU I 94, about 330 BCE) prescribes observing first and last appearances, stations and brightness to\npredict the market rate of barley (Ossendrijver 2018, lecture 2). Francesca Rochberg (2004) argues that these\n\"celestial sciences\" must be read within that divinatory culture, without forcing them into a modern image of\nscience.\n\nThe invariants the scribes trusted were periods: whole numbers of years in which a planet's phenomena recur (the\nGoal-Year intervals), and ratios of whole numbers of cycles built into the parameters of Systems A and B. Prediction\nwas a matter of exact arithmetic on those periods, in sexagesimal place value with fractions carried to many places.\nThe heuristic is phenomenological in the strict sense: a function of time or of longitude that reproduces the\nrecorded phenomena, with no model of what moves.\n\n## Achievements and limits\n\nThe tradition produced the earliest quantitative, predictive and tested description of a natural regularity that\nsurvives: tables of lunar and planetary phenomena whose parameters encode the length of the year, the month and the\nplanetary periods to a few parts in 10⁵. It produced a dated record of observations covering six centuries.\nStephenson, Morrison and Hohenkerk (2016) analysed over 180 Babylonian eclipse timings, made with some form of clock,\nprobably a water clock, among the records from 720 BCE onward that give the lengthening of the mean solar day:\n+1.8 ms per century on average, against +2.3 ms per century predicted from tidal friction alone. They estimate that\nfewer than 10 per cent of the original Babylonian records survive. Its limits follow from its object: the schemes predict phenomena and positions along the zodiac and\ncontain no distances, no latitude theory of comparable precision, and no geometry of the system as a whole. The\nstep and zigzag functions approximate smooth variations by straight segments, and their errors are those of a\npiecewise-linear fit to a sinusoid.\n\n## Transmission\n\nBabylonian parameters and methods reached Greek astronomy. Neugebauer showed in 1988 that a Greek papyrus of the first\ncentury CE (P. Colker) contains a run of System B's lunar function G, and concluded that there were people studying\nBabylonian astronomy \"from ephemerides written in Greek, thus without the need to consult cuneiform tablets\" (quoted\nin Ossendrijver 2018, lecture 4). Jones (2002) published two further papyri from Roman Egypt with System B columns\nin the cuneiform format, zodiacal signs written after the degrees, two centuries after the last cuneiform\ntables. Demotic ostraca of the first century CE, probably from Thebes, give procedures for Mercury in System A\n(Ossendrijver 2018, lecture 4). Ptolemy's *Almagest* cites Babylonian timings of lunar eclipses from 721 to\n382 BCE, several of them acquired by Hipparchus in the late second century BCE (Stephenson et al. 2016). The path into\nHipparchus and Ptolemy is the subject of the node `hellenistic-astronomy`.\n\n## Historiography\n\nThe decipherment began with two Jesuits, Joseph Epping and Johann Strassmaier, whose paper of 1881 identified lunar\nand planetary tables; Franz Kugler extended it from 1900 to 1924 (Neugebauer 1957, ch. V; Ossendrijver 2018,\nlecture 3). Neugebauer's ACT (1955) and his *History of Ancient Mathematical Astronomy* (1975) fixed the field's\nterms, among them the \"arithmetic view\": in his words, the ephemerides had been computed \"exclusively by means of intricate difference sequences\", \"with no attempt of a\ngeometric representation\" (HAMA, quoted in Ossendrijver 2018, lecture 3). The trapezoid\ntexts of 2016 qualify that view. Abraham Sachs and Hermann Hunger edited the diaries from 1988; Hunger and David\nPingree surveyed the whole field in 1999.\n\nThree biases of the literature are visible. The corpus comes almost entirely from a few temple archives, acquired by\nthe British Museum in the late nineteenth century (one lot of about 800 tablets arrived on 25 June 1881), so its\nchronological spread reflects survival and purchase.\nEarly historians measured the texts against Greek geometrical astronomy and found them lacking in \"theory\"; Rochberg's\nwork answers that frame. And the field is small: most tablets have been read by one or two scholars, and a new\ntablet can overturn a general claim, as BM 40054 did.\n\n## In the engine and the book\n\nThe trapezoid computation is Tier 0's kinematics: a body without a mass whose velocity falls at a constant rate, its\ndisplacement the area under v(t), x = v₀t + ½at², with v₀ = 0.2°/day and a = (0.1583 − 0.2)/60 = −6.94 × 10⁻⁴ °/day².\nAt t = 60 days that gives 12° − 1.25° = 10.75°, the tablet's 10;45. A preset that runs Jupiter's 60 days and bisects\nthe trapezoid, with the tablet's numbers in the explainer, would set the oldest surviving use of the rule beside\nGalileo's odd numbers in chapter 2, `02-falling`. The period relations are a test for Tier 5's orbits: a two-body\nrun of the Sun, the Earth and Jupiter returns the synodic period, and the count of synodic cycles in 36 revolutions\ncan be checked against the scheme's 391.\n\n## Sources\n\n### Primary sources (editions and translations)\n\n- O. Neugebauer, *Astronomical Cuneiform Texts: Babylonian Ephemerides of the Seleucid Period for the Motion of the Sun,\n  the Moon, and the Planets*, 3 vols. (London: Lund Humphries, for the Institute for Advanced Study, 1955). Catalogue\n  record: <https://nabucco.acdh.oeaw.ac.at/archiv/bibliography/detail/978>\n- M. Ossendrijver, *Babylonian Mathematical Astronomy: Procedure Texts* (New York: Springer, 2012),\n  <https://doi.org/10.1007/978-1-4614-3782-6>\n- H. Hunger, with materials by A. J. Sachs, *Astronomical Diaries and Related Texts from Babylonia*, vol. VI, *Goal Year\n  Texts* (Vienna: Österreichische Akademie der Wissenschaften, 2006), introduction pp. IX–X: the Goal-Year intervals.\n  Scan: <https://archive.org/details/hunger-adart>\n- M. Ossendrijver, \"Ancient Babylonian astronomers calculated Jupiter's position from the area under a time-velocity\n  graph\", *Science* 351 (2016): 482–484, <https://doi.org/10.1126/science.aad8085>\n\n### Secondary scholarship\n\n- M. Ossendrijver, *The Sky over Ancient Iraq: Babylonian Astronomy in Context*, Rostovtzeff Lectures, ISAW, 2018.\n  Lecture 2, diaries and Goal-Year methods: <https://userpage.fu-berlin.de/ossendrijver/isaw-2.pdf>; lecture 3, the\n  corpus, Jupiter's System A and the trapezoid texts: <https://userpage.fu-berlin.de/ossendrijver/isaw-3.pdf>;\n  lecture 4, transmission to Egypt: <https://userpage.fu-berlin.de/ossendrijver/isaw-4.pdf>\n- M. Ossendrijver, \"Bisecting the trapezoid: tracing the origins of a Babylonian computation of Jupiter's motion\",\n  *Archive for History of Exact Sciences* 72 (2018): 145–189, <https://doi.org/10.1007/s00407-018-0204-4>\n- M. Ossendrijver, \"New Results on a Babylonian Scheme for Jupiter's Motion along the Zodiac\", *Journal of Near\n  Eastern Studies* 76 (2017): 231–247, <https://doi.org/10.1086/693459>\n- O. Neugebauer, *The Exact Sciences in Antiquity*, 2nd ed. (Providence: Brown University Press, 1957), ch. V,\n  pp. 111–114: System B's solar zigzag function. Scan (controlled lending):\n  <https://archive.org/details/exactsciencesina00neug>\n- O. Neugebauer, *A History of Ancient Mathematical Astronomy* (Berlin: Springer, 1975),\n  <https://doi.org/10.1007/978-3-642-61910-6>\n- H. Hunger and D. Pingree, *Astral Sciences in Mesopotamia* (Leiden: Brill, 1999),\n  <https://doi.org/10.1163/9789004294134>\n- F. Rochberg, *The Heavenly Writing: Divination, Horoscopy, and Astronomy in Mesopotamian Culture* (Cambridge:\n  Cambridge University Press, 2004), <https://doi.org/10.1017/CBO9780511617409>\n- A. Jones, \"Babylonian Lunar Theory in Roman Egypt: Two New Texts\", in *Under One Sky: Astronomy and Mathematics in the\n  Ancient Near East* (2002), pp. 167–174,\n  <https://archive.nyu.edu/jspui/bitstream/2451/59878/2/Jones%202002%20Bab%20lunar%20theory%20in%20Egypt%20UOS.pdf>\n\n- \"Babylonian astronomers used abstract geometry to track Jupiter\", *Physics World*, 28 January 2016: the comments\n  of J. Evans and F. Rochberg, <https://physicsworld.com/a/babylonian-astronomers-used-abstract-geometry-to-track-jupiter/>\n- F. R. Stephenson, L. V. Morrison and C. Y. Hohenkerk, \"Measurement of the Earth's rotation: 720 BC to AD 2015\",\n  *Proceedings of the Royal Society A* 472 (2016): 20160404, <https://doi.org/10.1098/rspa.2016.0404>; open text:\n  <https://pmc.ncbi.nlm.nih.gov/articles/PMC5247521/>\n\n### Modern values\n\n- NASA Goddard Space Flight Center, Jupiter fact sheet (sidereal period 4332.589 d, synodic period 398.88 d):\n  <https://nssdc.gsfc.nasa.gov/planetary/factsheet/jupiterfact.html>; Moon fact sheet (synodic period 29.53 d):\n  <https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html>; Earth fact sheet (tropical year 365.242 d,\n  sidereal year 365.256 d): <https://nssdc.gsfc.nasa.gov/planetary/factsheet/earthfact.html>\n"
     },
     {
       "id": "lodestone-and-amber",
@@ -526,17 +513,40 @@
       "end_uncertainty": 40,
       "kind": "tradition",
       "worldview": false,
-      "edges": [
-        {
-          "type": "parallel",
-          "to": "greek-atomism"
-        }
-      ],
+      "edges": [],
       "tiers": [],
       "chapters": [],
       "status": "skeleton",
       "file": "4-light/greek-visual-theories.md",
       "survey": "Greek writers disagreed about where seeing begins. In the extramission account, a visual ray or fire leaves the eye and touches the object. In the intromission account, something from the object, an image or a stream of particles, enters the eye. Theophrastus reports Democritus as an intromissionist, holding that images detach from bodies and reach the eye. Plato's Timaeus gives an extramission account: a fire within the eye, joined to daylight, forms a visual ray that carries the colours of objects to the soul. Aristotle, in De Anima II.7, located vision in the transparent medium, which light actualises, so that seeing is a change in the medium and not a ray. Galen, in On the Usefulness of the Parts, combined the two: a visual pneuma travels from the brain along the optic nerves and meets the air. The modern form of the question is about the light path. Intromission, with light arriving at the eye, is the account that survived, and the extramission geometry of visual rays was kept by later optics as a way of describing the same paths.\n\n## Sources\n\n- A. Mark Smith, From Sight to Light: The Passage from Ancient to Modern Optics (University of Chicago Press, 2014): [https://doi.org/10.7208/chicago/9780226174938.001.0001](https://doi.org/10.7208/chicago/9780226174938.001.0001)\n- Leonardo Tarán, \"Galen and Posidonius' Theory of Vision\", in Selected Papers (Brill): [https://doi.org/10.1163/9789004450714_037](https://doi.org/10.1163/9789004450714_037)\n- Baltussen, \"Theophrastus' De Sensibus and Plato's Timaeus\", in Theophrastus against the Presocratics and Plato (Brill): [https://doi.org/10.1163/9789004321113_006](https://doi.org/10.1163/9789004321113_006)\n"
+    },
+    {
+      "id": "babylonian-systems-a-b",
+      "title": "Babylonian mathematical astronomy, Systems A and B",
+      "lanes": [
+        1,
+        13
+      ],
+      "regions": [
+        "mesopotamia"
+      ],
+      "start": -400,
+      "start_uncertainty": 100,
+      "end": -50,
+      "end_uncertainty": 50,
+      "kind": "method",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "babylonian-observational-astronomy"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/babylonian-systems-a-b.md",
+      "survey": "In the Seleucid period, from about the fourth to the first centuries BCE, Babylonian astronomers computed the positions of the Moon and planets with arithmetic schemes and no geometric model. System A and System B are the two names given to the main families of these schemes. Both treat each quantity as a function of time, built from piecewise linear steps and their sums, and both were fitted to the observed dates in the diaries and the older records. Otto Neugebauer's history of 1975 set out the schemes in full and argued that they were computed from arithmetic rules. In 2016 Mathieu Ossendrijver reported that a group of five tablets computed Jupiter's position over a sixty-day visibility from the area of a trapezoid, that is, from the area under a velocity-time graph. Its key result, in the tablets' own terms, is a time-to-position rule; in modern form it is the integral of a velocity over an interval, computed as the mean of the two end velocities times the time. The procedure is the same in form as the mean-speed rule that European scholars stated in the fourteenth century. The report does not show any transmission between the two. The schemes were written at Babylon and Uruk and were used by temple astronomers.\n\n## Sources\n\n- Otto Neugebauer, A History of Ancient Mathematical Astronomy (Springer, 1975): [https://doi.org/10.1007/978-3-642-61910-6](https://doi.org/10.1007/978-3-642-61910-6)\n- Mathieu Ossendrijver, \"Ancient Babylonian astronomers calculated Jupiter's position from the area under a time-velocity graph\", Science 351 (2016), 482 to 484: [https://doi.org/10.1126/science.aad8085](https://doi.org/10.1126/science.aad8085)\n- Hermann Hunger and John M. Steele, The Babylonian Astronomical Compendium MUL.APIN (Routledge, 2018): [https://www.routledge.com/The-Babylonian-Astronomical-Compendium-MULAPIN/Hunger-Steele/p/book/9781315168722](https://www.routledge.com/The-Babylonian-Astronomical-Compendium-MULAPIN/Hunger-Steele/p/book/9781315168722)\n"
     },
     {
       "id": "homocentric-spheres",
@@ -580,10 +590,6 @@
         {
           "type": "builds-on",
           "to": "homocentric-spheres"
-        },
-        {
-          "type": "builds-on",
-          "to": "aristotle-physics-of-motion"
         }
       ],
       "tiers": [],
@@ -608,17 +614,40 @@
       "end_uncertainty": 60,
       "kind": "theory",
       "worldview": false,
-      "edges": [
-        {
-          "type": "parallel",
-          "to": "aristotelian-cosmos"
-        }
-      ],
+      "edges": [],
       "tiers": [],
       "chapters": [],
       "status": "skeleton",
       "file": "2-motion/aristotle-physics-of-motion.md",
       "survey": "Aristotle's account of motion, in the Physics (Books III to VIII) and On the Heavens, took change to be the actuality of what is potential, and gave every body a natural motion: earth and water down to their natural place, fire and air up to theirs, and the heavens in a circle. Violent motion needed a continuing mover, and a projectile was carried on by the air behind it, which pushed it forward in succession. Aristotle's law of motion made speed proportional to the moving force and inversely proportional to the resistance of the medium, so that in a void a body would move with infinite speed. It was the physics of the Greek, Arabic and Latin schools for nearly two thousand years. Its rivals arose within its own terms: Philoponus's impressed force, the Islamic mayl, and the impetus of the fourteenth century. Its displacement in the seventeenth century, by the kinematics of Galileo and the dynamics of Newton, changed the concepts it used, and no single refutation ended it. Its key result, in its own terms, is that speed follows force over resistance; in modern notation, velocity is proportional to the net force, which the law of inertia contradicts.\n\n## Sources\n\n- Aristotle, Physics, translated by R. P. Hardie and R. K. Gaye, in The Works of Aristotle, volume II, edited by W. D. Ross, Oxford 1930. [archive.org](https://archive.org/details/workstranslatedi02arisuoft)\n- Aristotle, Physics, translated by R. P. Hardie and R. K. Gaye, text divided into books. [MIT Classics](https://classics.mit.edu/Aristotle/physics.html)\n- Stanford Encyclopedia of Philosophy, Aristotle's Natural Philosophy. [SEP](https://plato.stanford.edu/entries/aristotle-natphil/)\n"
+    },
+    {
+      "id": "babylonian-jupiter-kinematics",
+      "title": "Babylonian kinematics of Jupiter's displacement",
+      "lanes": [
+        2,
+        1
+      ],
+      "regions": [
+        "mesopotamia"
+      ],
+      "start": -350,
+      "start_uncertainty": 50,
+      "end": 75,
+      "end_uncertainty": 40,
+      "kind": "method",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "parallel",
+          "to": "oresme-latitude-of-forms"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "2-motion/babylonian-jupiter-kinematics.md",
+      "survey": "Babylonian astronomers of the late period, whose tablets run from about 350 to 50 BCE, computed the displacement of Jupiter along the ecliptic from its daily motion. Mathieu Ossendrijver's 2016 analysis of four tablets shows that the displacement was found as the area of a trapezoid under a graph of daily displacement against time. The moment when Jupiter had covered half of its 60-day displacement was found by splitting the trapezoid into two parts of equal area. That the area of a time-velocity graph gave a displacement is established for these tablets. That this is the earliest such use is argued: the nearest European parallel, the graphs of the fourteenth century, came about 1,400 years later. In modern form the displacement is the integral of the velocity over time, and for a velocity that is piecewise linear the trapezoid is exact. The Babylonians wrote the rule as arithmetic over a table, with no continuous rate and no limit. The community was the scribal astronomy of Babylonia, which kept its records in the astronomical diaries of the same centuries.\n\n## Sources\n\n- Ossendrijver, M., \"Ancient Babylonian astronomers calculated Jupiter's position from the area under a time-velocity graph\", Science 351 (2016), 482-484. [doi:10.1126/science.aad8085](https://doi.org/10.1126/science.aad8085)\n- Ossendrijver, M., the same article, author's copy. [PDF](https://userpage.fu-berlin.de/ossendrijver/ossendrijver-2016-science-all.pdf)\n"
     },
     {
       "id": "mohist-optics",
@@ -666,10 +695,6 @@
         {
           "type": "parallel",
           "to": "aristotle-physics-of-motion"
-        },
-        {
-          "type": "parallel",
-          "to": "mohist-optics"
         }
       ],
       "tiers": [],
@@ -719,10 +744,6 @@
         {
           "type": "builds-on",
           "to": "greek-visual-theories"
-        },
-        {
-          "type": "parallel",
-          "to": "ptolemaic-astronomy"
         }
       ],
       "tiers": [],
@@ -805,10 +826,6 @@
         {
           "type": "transmitted-to",
           "to": "jordanus-science-of-weights"
-        },
-        {
-          "type": "parallel",
-          "to": "archimedes-floating-bodies"
         }
       ],
       "tiers": [],
@@ -896,10 +913,6 @@
         {
           "type": "parallel",
           "to": "mohist-canon-mechanics"
-        },
-        {
-          "type": "parallel",
-          "to": "vaisesika-atomism"
         }
       ],
       "tiers": [],
@@ -1002,7 +1015,7 @@
       "edges": [
         {
           "type": "builds-on",
-          "to": "babylonian-mathematical-astronomy"
+          "to": "babylonian-systems-a-b"
         },
         {
           "type": "refutes",
@@ -1034,10 +1047,6 @@
         {
           "type": "builds-on",
           "to": "ptolemaic-astronomy"
-        },
-        {
-          "type": "transmitted-to",
-          "to": "islamic-algebra"
         }
       ],
       "tiers": [],
@@ -1066,10 +1075,6 @@
         {
           "type": "parallel",
           "to": "siddhantic-astronomy"
-        },
-        {
-          "type": "builds-on",
-          "to": "indian-sine-tables"
         }
       ],
       "tiers": [],
@@ -1093,12 +1098,7 @@
       "end_uncertainty": 10,
       "kind": "method",
       "worldview": false,
-      "edges": [
-        {
-          "type": "parallel",
-          "to": "siddhantic-astronomy"
-        }
-      ],
+      "edges": [],
       "tiers": [],
       "chapters": [],
       "status": "skeleton",
@@ -1124,10 +1124,6 @@
         {
           "type": "refutes",
           "to": "aristotle-physics-of-motion"
-        },
-        {
-          "type": "refutes",
-          "to": "aristotelian-cosmos"
         }
       ],
       "tiers": [],
@@ -1318,10 +1314,6 @@
         {
           "type": "refutes",
           "to": "aristotle-physics-of-motion"
-        },
-        {
-          "type": "refutes",
-          "to": "aristotelian-cosmos"
         }
       ],
       "tiers": [],
@@ -1347,28 +1339,7 @@
       "end_uncertainty": 0,
       "kind": "paradigm",
       "worldview": false,
-      "edges": [
-        {
-          "type": "builds-on",
-          "to": "euclid-ptolemy-optics"
-        },
-        {
-          "type": "builds-on",
-          "to": "ibn-sahl-and-al-kindi"
-        },
-        {
-          "type": "refutes",
-          "to": "greek-visual-theories"
-        },
-        {
-          "type": "transmitted-to",
-          "to": "perspectivist-optics"
-        },
-        {
-          "type": "transmitted-to",
-          "to": "kepler-optics"
-        }
-      ],
+      "edges": [],
       "tiers": [
         "11d"
       ],
@@ -1483,10 +1454,6 @@
         {
           "type": "parallel",
           "to": "merton-calculators"
-        },
-        {
-          "type": "builds-on",
-          "to": "aryabhatiya"
         }
       ],
       "tiers": [],
@@ -1703,14 +1670,6 @@
         {
           "type": "parallel",
           "to": "copernican-heliocentrism"
-        },
-        {
-          "type": "builds-on",
-          "to": "siddhantic-astronomy"
-        },
-        {
-          "type": "builds-on",
-          "to": "bhaskara-instantaneous-speed"
         }
       ],
       "tiers": [
@@ -1721,7 +1680,61 @@
       ],
       "status": "survey",
       "file": "13-mathematics/kerala-school.md",
-      "survey": "# The Kerala school of astronomy and mathematics\n\n## A lineage on the Nīlā river\n\nBetween the late fourteenth and the seventeenth centuries a line of teachers and pupils in central Kerala, on the\nsouth-western coast of India, produced infinite series for the inverse tangent, the sine and the cosine, a sine\ntable correct to the third sexagesimal place, a revised model of the planets, and a Malayalam textbook that proves\nits results. The line begins with Mādhava of Saṅgamagrāma (about 1340–1425). His pupil Parameśvara of Vaṭaśśeri\n(about 1360–1455) revised the planetary parameters from observation; Nīlakaṇṭha Somayājī reports that Parameśvara\nobserved eclipses for 55 years. Nīlakaṇṭha himself (1444–1545) studied astronomy under Parameśvara's son Dāmodara,\nand Jyeṣṭhadeva, his younger contemporary, wrote the *Gaṇita-yukti-bhāṣā*, \"rationales in mathematical astronomy\",\nabout 1530 (Ramasubramanian and Sriram 2011, introduction). Mādhava's own surviving works are minor; the series are\nhis because every later Kerala author attributes them to him, and the *Yuktibhāṣā* names him for the arctangent\nseries explicitly. A. K. Bag (1979) dates Mādhava to about 1400 from an epoch used in his *Veṇvāroha*, and reports that later\nwriters called him a golavid, an expert on the sphere; Bag's chapter on trigonometry lists the series with their\nproofs and names the *Yuktibhāṣā* as quoting Mādhava (the *Yuktibhāṣā* volume 2 scan opened for that check was not\nreadable as text: unverified there, and verified here from the 2008 edition).\n\nThe school's texts are Sanskrit verse, except the *Yuktibhāṣā*, written in Malayalam prose. The *Tantrasaṅgraha* of\nNīlakaṇṭha, about 430 verses in eight chapters, gives its own dates in the kaṭapayādi letter-numerals of its first and\nlast verses: Kali days 1 680 548 and 1 680 553 from the epoch of 17/18 February 3102 BCE, which are 22 and 27 March\n1500 CE in the Gregorian calendar. Five days of composition, in 1500; the year 1501 sometimes given for the work is\noff by one. Its commentaries, the *Laghu-vivṛti* and *Yukti-dīpikā* of Śaṅkara Vāriyar, and the *Yuktibhāṣā* carry the\nexplanations.\n\n## The problem: precise sines for astronomy\n\nIndian astronomy since Āryabhaṭa (499 CE) computed with Rsines, R sin θ, tabulated at 24 arcs, multiples of 225′,\nwith R the radius in arcminutes. Every true longitude, eclipse and planetary latitude passed through such tables,\nand their precision bounded the astronomy's. Āryabhaṭa's table gives whole minutes. The Kerala astronomers wanted the\nsine of any arc to any precision, and the circumference of a circle from its diameter. Both problems reduce to\nexpressing an arc through its sine, cosine or tangent.\n\n## The series in their own form and in modern notation\n\n### The circumference\n\nCharles M. Whish, of the East India Company's civil service on the Madras establishment, presented the Kerala\ntexts in a paper read on 15 December 1832 and printed by the Royal Asiatic Society in 1834. He translated a verse that\ngives the circumference:\n\n> Multiply the diameter by 4, and from it subtract and add alternately the quotients obtained by dividing four\n> times the diameter by the odd numbers 3, 5, 7, 9, 11, &c. (Whish 1834)\n\nIn modern notation, with C the circumference and d the diameter,\n\n    C = 4d (1 − 1/3 + 1/5 − 1/7 + ...),   that is   π/4 = Σ (−1)^k / (2k + 1).\n\nThe series converges slowly: twenty terms leave an error of 0.05 in π. The verse goes on with a correction to the\nlast term, and a second verse, which Whish also translates, makes it \"more complete\": take the even number next\ngreater than the last odd divisor, and add or subtract a fraction formed from it. In modern form, with n terms\ntaken and S_n their sum, the corrected value is\n\n    π/4 ≈ S_n + (−1)^n f(n),\n\nwith three corrections of increasing accuracy given in the Kerala texts:\n\n    f₁(n) = 1/(4n),    f₂(n) = n/(4n² + 1),    f₃(n) = (n² + 1)/(n(4n² + 5)).\n\nThe rules of Whish's two verses, worked out, give f₂ and f₃; f₁ is the simplest of the family in the\nreconstruction of Harikrishna, Rao and Bhat (2026). The numbers below are computed here. After n = 20 terms the error in π is −5.0 × 10⁻² uncorrected,\n3.1 × 10⁻⁵ with f₁, −7.7 × 10⁻⁸ with f₂ and 4.3 × 10⁻¹⁰ with f₃. The corrections are the leading terms of an\nasymptotic expansion of the remainder, and with them a few dozen terms give π to the precision of a sine table.\n\n### The arctangent, the sine and the cosine\n\nThe general series of which the first is a case gives an arc from its sine and cosine. Whish translates it from the\n*Tantrasaṅgraha*'s tradition: the first quotient is the sine times the radius over the cosine; each further quotient\ncomes from multiplying by the square of the sine over the square of the cosine; the quotients are divided in turn by\nthe odd numbers 1, 3, 5, 7, ...; and the difference of the sums of odd and even places is the arc (Whish 1834). In\nmodern notation, with t = tan θ and |t| ≤ 1,\n\n    θ = t − t³/3 + t⁵/5 − t⁷/7 + ...\n\nWith t = 1, the arc of 45°, it returns the circumference series. Whish's text also gives the instruction to use the\ncosine in place of the sine when the sine is the larger, which keeps |t| ≤ 1 where the series converges.\n\nFor the sine, Śaṅkara Vāriyar quotes 24 Rsines in kaṭapayādi verses that he attributes to Mādhava, each to the\nthird sexagesimal place, and Ramasubramanian and Sriram (2011, ch. 2) show that they follow from the series\n\n    sin θ = θ − θ³/3! + θ⁵/5! − θ⁷/7! + θ⁹/9! − θ¹¹/11! + ...\n\ntaken to the term in θ¹¹. The first Rsine is 224′ 50″ 22‴. With R = 21600′/2π = 3437.74677′ (the verses give\nR = 3437′ 44″ 48‴, within 0.4‴ of it), R sin 225′ = 224.839396′ = 224′ 50″ 21.8‴, which rounds to Mādhava's figure.\nThe series truncated at θ¹¹ errs by 0.7‴ at θ = 90°, the worst case in the table. The cosine series,\ncos θ = 1 − θ²/2! + θ⁴/4! − ..., accompanies it in the same tradition.\n\n## The proofs of the Yuktibhāṣā\n\nThe *Yuktibhāṣā* is a book of upapatti, demonstrations. Its derivation of the circumference series, as the edition of\nSarma, Ramasubramanian, Srinivas and Sriram (2008, §6.3) presents it and Harikrishna, Rao and Bhat (2026) restate it,\nruns as follows. Take a circle of unit radius and the tangent at a point E; mark on the tangent, from E, a length 1\n(an eighth of the circumscribed square's perimeter), and divide it into n equal parts at points A₁, ..., Aₙ. Join\neach Aᵢ to the centre O; the hypotenuse OAᵢ has length kᵢ = √(1 + (i/n)²). Similar triangles give the half-chord of\nthe small arc between the hypotenuses OAᵢ and OAᵢ₊₁:\n\n    bᵢ = (1/n) / (kᵢ kᵢ₊₁) ≈ (1/n) / (1 + (i/n)²).\n\nThe arc from E to the end of the tangent, an eighth of the circumference, is the sum of the bᵢ as n grows without\nbound. Each term is expanded as a geometric series,\n\n    1/(1 + x²) = 1 − x² + x⁴ − ...,\n\nand the sums of equal powers of the integers are needed, Σ i^p for i up to n. The text shows that for large n\nthis sum approaches n^(p+1)/(p + 1) (the samaghāta-saṅkalita), so that\n\n    π/4 = 1 − 1/3 + 1/5 − ...\n\nIn modern language the argument is the integral ∫₀¹ dx/(1 + x²) evaluated term by term, with the limit of a sum taken\nbefore calculus had a name. The *Yuktibhāṣā* derives the end corrections, the sine and cosine series and the\narctangent series in the same manner.\n\n## Nīlakaṇṭha's planetary model\n\nThe Indian planetary model before 1500 placed each planet with two corrections, the manda (the equation of centre)\nand the śīghra (the anomaly from the Sun). For Mercury and Venus the manda correction was applied to the mean Sun,\nand their latitudes were computed from a different quantity than those of Mars, Jupiter and Saturn. Nīlakaṇṭha\nargued that a planet's latitude must depend on the deflection of the planet itself, and he applied the manda\ncorrection for Mercury and Venus to the quantity the tradition called their śīghrocca, which corresponds to the\nmean heliocentric planet. One treatment of latitude then covered all five planets.\n\nIn his commentary on the *Āryabhaṭīya* and two short works, the *Golasāra* and *Siddhānta-darpaṇa*, he described the\ngeometry this implies: the five planets move on eccentric orbits, inclined to the ecliptic, about the mean Sun,\nwhich moves about the Earth. He deduced from the computational scheme that Mercury and Venus go round the Sun, and\nthat the period of their motion about it is the period of their latitude. Ramasubramanian and Sriram (2011,\nappendix F) show that for longitudes and latitudes his model approximates Kepler's, with orbits about the mean Sun\nin place of the true Sun, and they note that Tycho Brahe proposed the same arrangement of the system, on different\ngrounds, in the late sixteenth century.\n\nThe modern statement in heliocentric terms, a planet's latitude computed from its heliocentric position, is the\ntranslators'. Nīlakaṇṭha's own framework stays geocentric, and his cosmology rests on what the computation requires.\n\n## Worldview and heuristics\n\nThe school's astronomy is computational and observational. Parameśvara's 55 years of eclipse observations stand for\nits rule that parameters are revised until computation and observation agree; the system he built on them is\ncalled Dṛggaṇita. Proof in the *Yuktibhāṣā* serves explanation and assurance: a result is given with its upapatti, and\nthe text names the steps that are approximations made exact in the limit. The invariant the school relied on is\ngeometrical: the circle, its tangent and the similar triangles inside it, which carry every series.\n\n## Achievements and limits\n\nThe established results are the series for π, the arctangent, the sine and the cosine, their correction terms, the\nproof by summation of the circumference series, Mādhava's sine table, and Nīlakaṇṭha's revision of the planetary\nmodel. These are agreed among the specialists who have edited the texts (Whish 1834; Rajagopal and Rangachari 1978;\nSarma et al. 2008; Ramasubramanian and Sriram 2011; Plofker 2009). The series are bound to geometry and to\ntrigonometric functions; the school has no general notion of a function, no derivative as an operation applied to\nany function, and no fundamental theorem joining summation to tangents. Its mathematics served a sine table and a\nplanetary model, and it remained within a regional tradition of manuscripts.\n\n## The transmission question\n\nWhether the Kerala series reached Europe before Gregory, Newton and Leibniz is unsettled. The case for it is\ncircumstantial. In 2007 G. G. Joseph announced \"strong circumstantial evidence\" that the results passed to Jesuit\nmissionaries in Kerala, pointing to Jesuit requests for information on calendars and to the presence of\nmathematically trained Jesuits in the region (University of Manchester, 2007; Almeida and Joseph 2004). The case\nagainst is the absence of documents: a later search of Jesuit correspondence and reports found no translation or\ntransmission of anything beyond superficial scientific knowledge, and Joseph wrote that it was \"hard to help feeling\ndisappointed that this hypothesis ultimately came to nothing\" (as reported in *The Wire Science*). As the scholarship\nstands, the series are established as Kerala's, their priority over the European series is established by date, and\ntheir transmission is a hypothesis without documentary support.\n\n## Historiography\n\nWhish's paper of 1834 introduced the series to Europe and asserted that their invention \"has originated in Malabar\"\nand was then unknown east of the Ghats (Whish 1834). It had little effect: the reigning account of Indian\nmathematics long held that nothing of interest followed Bhāskara II in the twelfth century (*The Wire Science*).\nRajagopal and Rangachari's papers in the *Archive for History of Exact Sciences* (1978, 1986) returned to the texts; K. V. Sarma's editions made the texts available; and the\ntranslations with mathematical notes by Ramasubramanian, Srinivas and Sriram set the modern standard. Plofker's\n*Mathematics in India* (2009) places the school in the Sanskrit tradition and discusses what the verses attributed\nto Mādhava say and what the commentaries add.\n\nThe biases run both ways. A Eurocentric history passed over the school for a century and a half after Whish, and\nJoseph has argued that East-to-West transmission is held to a higher standard of evidence than the reverse. Claims\nof Indian priority for the calculus as a whole overstate what the texts contain. The specialists' position states\nthe series as established, the proofs as present, the calculus as a general theory as absent, and the transmission as\nunproven.\n\n## In the engine and the book\n\nThe book's Interlude B treats truncation, the part of an exact result a computation leaves out, and the engine's\ndeclared error, which carries a bound on it. The Kerala corrections are an early worked case of estimating the\nremainder of a truncated series and cancelling its leading part, and a table of the four errors above at n = 20\nbelongs beside the interlude's own examples. Nīlakaṇṭha's model is a test for Tier 5: an orbit run of Mercury and Venus about the Sun, seen\nfrom the Earth, reproduces the latitude behaviour his revision explained, and the same run shows the geocentric and\nheliocentric descriptions as two frames of one motion.\n\n## Sources\n\n### Primary sources (editions, translations, scans)\n\n- K. Ramasubramanian and M. S. Sriram, *Tantrasaṅgraha of Nīlakaṇṭha Somayājī*, translation with explanatory notes\n  (London: Springer, 2011), <https://doi.org/10.1007/978-0-85729-036-6>\n- K. V. Sarma, *Gaṇita-Yukti-Bhāṣā (Rationales in Mathematical Astronomy) of Jyeṣṭhadeva*, with explanatory notes by\n  K. Ramasubramanian, M. D. Srinivas and M. S. Sriram, 2 vols. (New Delhi: Hindustan Book Agency, 2008),\n  <https://doi.org/10.1007/978-93-86279-37-8>\n- C. M. Whish, \"On the Hindú Quadrature of the Circle, and the Infinite Series of the Proportion of the Circumference\n  to the Diameter Exhibited in the Four Śástras, the Tantra Sangraham, Yucti Bháshá, Carana Padhati, and\n  Sadratnamála\", *Transactions of the Royal Asiatic Society of Great Britain and Ireland* 3 (1834): 509–523,\n  <https://doi.org/10.1017/S0950473700001221>; scan: <https://archive.org/details/jstor-25581775>\n\n### Secondary scholarship\n\n- C. T. Rajagopal and M. S. Rangachari, \"On an untapped source of medieval Keralese mathematics\", *Archive for\n  History of Exact Sciences* 18 (1978): 89–102, <https://doi.org/10.1007/BF00348142>\n- C. T. Rajagopal and M. S. Rangachari, \"On medieval Kerala mathematics\", *Archive for History of Exact Sciences* 35\n  (1986): 91–99, <https://doi.org/10.1007/BF00357622>\n- K. Plofker, *Mathematics in India* (Princeton: Princeton University Press, 2009),\n  <https://doi.org/10.1515/9781400834075>; reviewed by J. Hannah, *Aestimatio* 7 (2010): 45–53,\n  <https://jps.library.utoronto.ca/index.php/aestimatio/article/download/25924/19064>\n- D. F. Almeida and G. G. Joseph, \"Eurocentrism in the History of Mathematics: the Case of the Kerala School\", *Race\n  & Class* 45 (2004): 45–59, <https://doi.org/10.1177/0306396804043866>\n- University of Manchester, \"Indians predated Newton 'discovery' by 250 years\" (press release, 2007):\n  <https://www.manchester.ac.uk/about/news/indians-predated-newton-discovery-by-250-years/>\n- \"Madhava and the uninfluential discovery of calculus\", *The Wire Science*:\n  <https://science.thewire.in/society/history/madhava-and-the-uninfluential-discovery-of-calculus/>\n- Harikrishna V. J., V. Rao and S. Bhat, \"Madhava's Pi-Series in the Modern Context\" (preprint, 2026),\n  <https://arxiv.org/abs/2602.14484>\n\n### Carried from the merged node `kerala-school-astronomy`\n\n- Ganita-Yukti-Bhasa (Rationales in Mathematical Astronomy) of Jyesthadeva, volume I, Springer, 2008: [https://doi.org/10.1007/978-93-86279-36-1](https://doi.org/10.1007/978-93-86279-36-1)\n- Nilakantha Somasutvan, Tantrasamgraha, edited by K. Sambasiva Sastri (Trivandrum Sanskrit Series, 1958), in the Digital Library of India: [https://archive.org/details/in.ernet.dli.2015.485530](https://archive.org/details/in.ernet.dli.2015.485530)\n\n### Carried from the merged node `kerala-series`\n\n- A. K. Bag, Mathematics in Ancient and Medieval India (Varanasi: Chaukhambha Orientalia, 1979), full text read: [archive.org](https://archive.org/details/culture-and-history-of-mathematics-k.-v.-sarma-k.-ramasubramanian-m.-d.-srinivas)\n- K. V. Sarma, K. Ramasubramanian, M. D. Srinivas and M. S. Sriram, Ganita Yukti Bhasa (Rationales in Mathematical Astronomy) of Jyesthadeva, Volume 2 (opened; the scanned text is not readable as OCR): [archive.org](https://archive.org/details/ganitayuktibhasasarmak.v.ramasubramaniank.srinivasm.d.sriramm.s.vol2_733_K)\n"
+      "survey": "# The Kerala school of astronomy and mathematics\n\n## A lineage on the Nīlā river\n\nBetween the late fourteenth and the seventeenth centuries a line of teachers and pupils in central Kerala, on the\nsouth-western coast of India, produced infinite series for the inverse tangent, the sine and the cosine, a sine\ntable correct to the third sexagesimal place, a revised model of the planets, and a Malayalam textbook that proves\nits results. The line begins with Mādhava of Saṅgamagrāma (about 1340–1425). His pupil Parameśvara of Vaṭaśśeri\n(about 1360–1455) revised the planetary parameters from observation; Nīlakaṇṭha Somayājī reports that Parameśvara\nobserved eclipses for 55 years. Nīlakaṇṭha himself (1444–1545) studied astronomy under Parameśvara's son Dāmodara,\nand Jyeṣṭhadeva, his younger contemporary, wrote the *Gaṇita-yukti-bhāṣā*, \"rationales in mathematical astronomy\",\nabout 1530 (Ramasubramanian and Sriram 2011, introduction). Mādhava's own surviving works are minor; the series are\nhis because every later Kerala author attributes them to him, and the *Yuktibhāṣā* names him for the arctangent\nseries explicitly.\n\nThe school's texts are Sanskrit verse, except the *Yuktibhāṣā*, written in Malayalam prose. The *Tantrasaṅgraha* of\nNīlakaṇṭha, about 430 verses in eight chapters, gives its own dates in the kaṭapayādi letter-numerals of its first and\nlast verses: Kali days 1 680 548 and 1 680 553 from the epoch of 17/18 February 3102 BCE, which are 22 and 27 March\n1500 CE in the Gregorian calendar. Five days of composition, in 1500; the year 1501 sometimes given for the work is\noff by one. Its commentaries, the *Laghu-vivṛti* and *Yukti-dīpikā* of Śaṅkara Vāriyar, and the *Yuktibhāṣā* carry the\nexplanations.\n\n## The problem: precise sines for astronomy\n\nIndian astronomy since Āryabhaṭa (499 CE) computed with Rsines, R sin θ, tabulated at 24 arcs, multiples of 225′,\nwith R the radius in arcminutes. Every true longitude, eclipse and planetary latitude passed through such tables,\nand their precision bounded the astronomy's. Āryabhaṭa's table gives whole minutes. The Kerala astronomers wanted the\nsine of any arc to any precision, and the circumference of a circle from its diameter. Both problems reduce to\nexpressing an arc through its sine, cosine or tangent.\n\n## The series in their own form and in modern notation\n\n### The circumference\n\nCharles M. Whish, of the East India Company's civil service on the Madras establishment, presented the Kerala\ntexts in a paper read on 15 December 1832 and printed by the Royal Asiatic Society in 1834. He translated a verse that\ngives the circumference:\n\n> Multiply the diameter by 4, and from it subtract and add alternately the quotients obtained by dividing four\n> times the diameter by the odd numbers 3, 5, 7, 9, 11, &c. (Whish 1834)\n\nIn modern notation, with C the circumference and d the diameter,\n\n    C = 4d (1 − 1/3 + 1/5 − 1/7 + ...),   that is   π/4 = Σ (−1)^k / (2k + 1).\n\nThe series converges slowly: twenty terms leave an error of 0.05 in π. The verse goes on with a correction to the\nlast term, and a second verse, which Whish also translates, makes it \"more complete\": take the even number next\ngreater than the last odd divisor, and add or subtract a fraction formed from it. In modern form, with n terms\ntaken and S_n their sum, the corrected value is\n\n    π/4 ≈ S_n + (−1)^n f(n),\n\nwith three corrections of increasing accuracy given in the Kerala texts:\n\n    f₁(n) = 1/(4n),    f₂(n) = n/(4n² + 1),    f₃(n) = (n² + 1)/(n(4n² + 5)).\n\nThe rules of Whish's two verses, worked out, give f₂ and f₃; f₁ is the simplest of the family in the\nreconstruction of Harikrishna, Rao and Bhat (2026). The numbers below are computed here. After n = 20 terms the error in π is −5.0 × 10⁻² uncorrected,\n3.1 × 10⁻⁵ with f₁, −7.7 × 10⁻⁸ with f₂ and 4.3 × 10⁻¹⁰ with f₃. The corrections are the leading terms of an\nasymptotic expansion of the remainder, and with them a few dozen terms give π to the precision of a sine table.\n\n### The arctangent, the sine and the cosine\n\nThe general series of which the first is a case gives an arc from its sine and cosine. Whish translates it from the\n*Tantrasaṅgraha*'s tradition: the first quotient is the sine times the radius over the cosine; each further quotient\ncomes from multiplying by the square of the sine over the square of the cosine; the quotients are divided in turn by\nthe odd numbers 1, 3, 5, 7, ...; and the difference of the sums of odd and even places is the arc (Whish 1834). In\nmodern notation, with t = tan θ and |t| ≤ 1,\n\n    θ = t − t³/3 + t⁵/5 − t⁷/7 + ...\n\nWith t = 1, the arc of 45°, it returns the circumference series. Whish's text also gives the instruction to use the\ncosine in place of the sine when the sine is the larger, which keeps |t| ≤ 1 where the series converges.\n\nFor the sine, Śaṅkara Vāriyar quotes 24 Rsines in kaṭapayādi verses that he attributes to Mādhava, each to the\nthird sexagesimal place, and Ramasubramanian and Sriram (2011, ch. 2) show that they follow from the series\n\n    sin θ = θ − θ³/3! + θ⁵/5! − θ⁷/7! + θ⁹/9! − θ¹¹/11! + ...\n\ntaken to the term in θ¹¹. The first Rsine is 224′ 50″ 22‴. With R = 21600′/2π = 3437.74677′ (the verses give\nR = 3437′ 44″ 48‴, within 0.4‴ of it), R sin 225′ = 224.839396′ = 224′ 50″ 21.8‴, which rounds to Mādhava's figure.\nThe series truncated at θ¹¹ errs by 0.7‴ at θ = 90°, the worst case in the table. The cosine series,\ncos θ = 1 − θ²/2! + θ⁴/4! − ..., accompanies it in the same tradition.\n\n## The proofs of the Yuktibhāṣā\n\nThe *Yuktibhāṣā* is a book of upapatti, demonstrations. Its derivation of the circumference series, as the edition of\nSarma, Ramasubramanian, Srinivas and Sriram (2008, §6.3) presents it and Harikrishna, Rao and Bhat (2026) restate it,\nruns as follows. Take a circle of unit radius and the tangent at a point E; mark on the tangent, from E, a length 1\n(an eighth of the circumscribed square's perimeter), and divide it into n equal parts at points A₁, ..., Aₙ. Join\neach Aᵢ to the centre O; the hypotenuse OAᵢ has length kᵢ = √(1 + (i/n)²). Similar triangles give the half-chord of\nthe small arc between the hypotenuses OAᵢ and OAᵢ₊₁:\n\n    bᵢ = (1/n) / (kᵢ kᵢ₊₁) ≈ (1/n) / (1 + (i/n)²).\n\nThe arc from E to the end of the tangent, an eighth of the circumference, is the sum of the bᵢ as n grows without\nbound. Each term is expanded as a geometric series,\n\n    1/(1 + x²) = 1 − x² + x⁴ − ...,\n\nand the sums of equal powers of the integers are needed, Σ i^p for i up to n. The text shows that for large n\nthis sum approaches n^(p+1)/(p + 1) (the samaghāta-saṅkalita), so that\n\n    π/4 = 1 − 1/3 + 1/5 − ...\n\nIn modern language the argument is the integral ∫₀¹ dx/(1 + x²) evaluated term by term, with the limit of a sum taken\nbefore calculus had a name. The *Yuktibhāṣā* derives the end corrections, the sine and cosine series and the\narctangent series in the same manner.\n\n## Nīlakaṇṭha's planetary model\n\nThe Indian planetary model before 1500 placed each planet with two corrections, the manda (the equation of centre)\nand the śīghra (the anomaly from the Sun). For Mercury and Venus the manda correction was applied to the mean Sun,\nand their latitudes were computed from a different quantity than those of Mars, Jupiter and Saturn. Nīlakaṇṭha\nargued that a planet's latitude must depend on the deflection of the planet itself, and he applied the manda\ncorrection for Mercury and Venus to the quantity the tradition called their śīghrocca, which corresponds to the\nmean heliocentric planet. One treatment of latitude then covered all five planets.\n\nIn his commentary on the *Āryabhaṭīya* and two short works, the *Golasāra* and *Siddhānta-darpaṇa*, he described the\ngeometry this implies: the five planets move on eccentric orbits, inclined to the ecliptic, about the mean Sun,\nwhich moves about the Earth. He deduced from the computational scheme that Mercury and Venus go round the Sun, and\nthat the period of their motion about it is the period of their latitude. Ramasubramanian and Sriram (2011,\nappendix F) show that for longitudes and latitudes his model approximates Kepler's, with orbits about the mean Sun\nin place of the true Sun, and they note that Tycho Brahe proposed the same arrangement of the system, on different\ngrounds, in the late sixteenth century.\n\nThe modern statement in heliocentric terms, a planet's latitude computed from its heliocentric position, is the\ntranslators'. Nīlakaṇṭha's own framework stays geocentric, and his cosmology rests on what the computation requires.\n\n## Worldview and heuristics\n\nThe school's astronomy is computational and observational. Parameśvara's 55 years of eclipse observations stand for\nits rule that parameters are revised until computation and observation agree; the system he built on them is\ncalled Dṛggaṇita. Proof in the *Yuktibhāṣā* serves explanation and assurance: a result is given with its upapatti, and\nthe text names the steps that are approximations made exact in the limit. The invariant the school relied on is\ngeometrical: the circle, its tangent and the similar triangles inside it, which carry every series.\n\n## Achievements and limits\n\nThe established results are the series for π, the arctangent, the sine and the cosine, their correction terms, the\nproof by summation of the circumference series, Mādhava's sine table, and Nīlakaṇṭha's revision of the planetary\nmodel. These are agreed among the specialists who have edited the texts (Whish 1834; Rajagopal and Rangachari 1978;\nSarma et al. 2008; Ramasubramanian and Sriram 2011; Plofker 2009). The series are bound to geometry and to\ntrigonometric functions; the school has no general notion of a function, no derivative as an operation applied to\nany function, and no fundamental theorem joining summation to tangents. Its mathematics served a sine table and a\nplanetary model, and it remained within a regional tradition of manuscripts.\n\n## The transmission question\n\nWhether the Kerala series reached Europe before Gregory, Newton and Leibniz is unsettled. The case for it is\ncircumstantial. In 2007 G. G. Joseph announced \"strong circumstantial evidence\" that the results passed to Jesuit\nmissionaries in Kerala, pointing to Jesuit requests for information on calendars and to the presence of\nmathematically trained Jesuits in the region (University of Manchester, 2007; Almeida and Joseph 2004). The case\nagainst is the absence of documents: a later search of Jesuit correspondence and reports found no translation or\ntransmission of anything beyond superficial scientific knowledge, and Joseph wrote that it was \"hard to help feeling\ndisappointed that this hypothesis ultimately came to nothing\" (as reported in *The Wire Science*). As the scholarship\nstands, the series are established as Kerala's, their priority over the European series is established by date, and\ntheir transmission is a hypothesis without documentary support.\n\n## Historiography\n\nWhish's paper of 1834 introduced the series to Europe and asserted that their invention \"has originated in Malabar\"\nand was then unknown east of the Ghats (Whish 1834). It had little effect: the reigning account of Indian\nmathematics long held that nothing of interest followed Bhāskara II in the twelfth century (*The Wire Science*).\nRajagopal and Rangachari's papers in the *Archive for History of Exact Sciences* (1978, 1986) returned to the texts; K. V. Sarma's editions made the texts available; and the\ntranslations with mathematical notes by Ramasubramanian, Srinivas and Sriram set the modern standard. Plofker's\n*Mathematics in India* (2009) places the school in the Sanskrit tradition and discusses what the verses attributed\nto Mādhava say and what the commentaries add.\n\nThe biases run both ways. A Eurocentric history passed over the school for a century and a half after Whish, and\nJoseph has argued that East-to-West transmission is held to a higher standard of evidence than the reverse. Claims\nof Indian priority for the calculus as a whole overstate what the texts contain. The specialists' position states\nthe series as established, the proofs as present, the calculus as a general theory as absent, and the transmission as\nunproven.\n\n## In the engine and the book\n\nThe book's Interlude B treats truncation, the part of an exact result a computation leaves out, and the engine's\ndeclared error, which carries a bound on it. The Kerala corrections are an early worked case of estimating the\nremainder of a truncated series and cancelling its leading part, and a table of the four errors above at n = 20\nbelongs beside the interlude's own examples. Nīlakaṇṭha's model is a test for Tier 5: an orbit run of Mercury and Venus about the Sun, seen\nfrom the Earth, reproduces the latitude behaviour his revision explained, and the same run shows the geocentric and\nheliocentric descriptions as two frames of one motion.\n\n## Sources\n\n### Primary sources (editions, translations, scans)\n\n- K. Ramasubramanian and M. S. Sriram, *Tantrasaṅgraha of Nīlakaṇṭha Somayājī*, translation with explanatory notes\n  (London: Springer, 2011), <https://doi.org/10.1007/978-0-85729-036-6>\n- K. V. Sarma, *Gaṇita-Yukti-Bhāṣā (Rationales in Mathematical Astronomy) of Jyeṣṭhadeva*, with explanatory notes by\n  K. Ramasubramanian, M. D. Srinivas and M. S. Sriram, 2 vols. (New Delhi: Hindustan Book Agency, 2008),\n  <https://doi.org/10.1007/978-93-86279-37-8>\n- C. M. Whish, \"On the Hindú Quadrature of the Circle, and the Infinite Series of the Proportion of the Circumference\n  to the Diameter Exhibited in the Four Śástras, the Tantra Sangraham, Yucti Bháshá, Carana Padhati, and\n  Sadratnamála\", *Transactions of the Royal Asiatic Society of Great Britain and Ireland* 3 (1834): 509–523,\n  <https://doi.org/10.1017/S0950473700001221>; scan: <https://archive.org/details/jstor-25581775>\n\n### Secondary scholarship\n\n- C. T. Rajagopal and M. S. Rangachari, \"On an untapped source of medieval Keralese mathematics\", *Archive for\n  History of Exact Sciences* 18 (1978): 89–102, <https://doi.org/10.1007/BF00348142>\n- C. T. Rajagopal and M. S. Rangachari, \"On medieval Kerala mathematics\", *Archive for History of Exact Sciences* 35\n  (1986): 91–99, <https://doi.org/10.1007/BF00357622>\n- K. Plofker, *Mathematics in India* (Princeton: Princeton University Press, 2009),\n  <https://doi.org/10.1515/9781400834075>; reviewed by J. Hannah, *Aestimatio* 7 (2010): 45–53,\n  <https://jps.library.utoronto.ca/index.php/aestimatio/article/download/25924/19064>\n- D. F. Almeida and G. G. Joseph, \"Eurocentrism in the History of Mathematics: the Case of the Kerala School\", *Race\n  & Class* 45 (2004): 45–59, <https://doi.org/10.1177/0306396804043866>\n- University of Manchester, \"Indians predated Newton 'discovery' by 250 years\" (press release, 2007):\n  <https://www.manchester.ac.uk/about/news/indians-predated-newton-discovery-by-250-years/>\n- \"Madhava and the uninfluential discovery of calculus\", *The Wire Science*:\n  <https://science.thewire.in/society/history/madhava-and-the-uninfluential-discovery-of-calculus/>\n- Harikrishna V. J., V. Rao and S. Bhat, \"Madhava's Pi-Series in the Modern Context\" (preprint, 2026),\n  <https://arxiv.org/abs/2602.14484>\n"
+    },
+    {
+      "id": "kerala-school-astronomy",
+      "title": "The Kerala school of astronomy and mathematics",
+      "lanes": [
+        1,
+        13
+      ],
+      "regions": [
+        "india"
+      ],
+      "start": 1380,
+      "start_uncertainty": 20,
+      "end": 1650,
+      "end_uncertainty": 25,
+      "kind": "school",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "aryabhatiya"
+        },
+        {
+          "type": "builds-on",
+          "to": "siddhantic-astronomy"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/kerala-school-astronomy.md",
+      "survey": "From about 1380 a school of astronomers in Kerala, in the south-west of India, worked within the Āryabhaṭa tradition. Its founder is taken to be Mādhava of Saṅgamagrāma, who is credited with infinite series for the sine, cosine and arctangent, and with a series for π. Nīlakaṇṭha Somayāji's Tantrasaṅgraha of about 1500 is a textbook of planetary computation with its own planetary model, and Jyeṣṭhadeva's Yuktibhāṣā, about 1530, gives the proofs in Malayalam and Sanskrit. The key result is the series expansions, which were established in the Kerala texts and are stated there with the arguments that justify them. In modern form the sine and cosine series are the Taylor series of trigonometric functions, and the arctangent series is the one now written as the alternating sum in odd powers. The reach of the school into Europe is not established. Plofker's survey of Indian mathematics (2009) and the critical edition of the Yuktibhāṣā (2008) are the standard secondary and primary accounts. Its community was made up of temple-based astronomers and teachers in Kerala.\n\n## Sources\n\n- Ganita-Yukti-Bhasa (Rationales in Mathematical Astronomy) of Jyesthadeva, volume I, Springer, 2008: [https://doi.org/10.1007/978-93-86279-36-1](https://doi.org/10.1007/978-93-86279-36-1)\n- Nilakantha Somasutvan, Tantrasamgraha, edited by K. Sambasiva Sastri (Trivandrum Sanskrit Series, 1958), in the Digital Library of India: [https://archive.org/details/in.ernet.dli.2015.485530](https://archive.org/details/in.ernet.dli.2015.485530)\n"
+    },
+    {
+      "id": "kerala-series",
+      "title": "Mādhava's infinite series for the sine, cosine and arctangent",
+      "lanes": [
+        13
+      ],
+      "regions": [
+        "india"
+      ],
+      "start": 1400,
+      "start_uncertainty": 30,
+      "end": 1600,
+      "end_uncertainty": 50,
+      "kind": "school",
+      "worldview": false,
+      "edges": [],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "13-mathematics/kerala-series.md",
+      "survey": "Mādhava of Saṅgamagrāma, a Kerala astronomer whom later writers called a golavid, an expert on spherical mathematics, is dated by A. K. Bag's 1979 history to about 1400 CE, from an epoch he used in his Veṇvāroha. Bag reports that Mādhava was known for work on trigonometry and infinite series, including a determination of π, and that the astronomer Nīlakaṇṭha quoted his theorems. Bag's contents list for the chapter on trigonometry gives the headings z-series, sine and cosine series, and tan series, each with its proofs. The Yuktibhāṣā of Jyeṣṭhadeva, which Bag names as quoting Mādhava, is where the proofs are given (unverified: the Yuktibhāṣā's text was not readable in the opened source). That the tan series is the arctangent series (unverified). Whether Europe received these series from Kerala or found similar series on its own is argued in the literature, and this skeleton has not read either side (unverified).\n\n## Sources\n\n- A. K. Bag, Mathematics in Ancient and Medieval India (Varanasi: Chaukhambha Orientalia, 1979), full text read: [archive.org](https://archive.org/details/culture-and-history-of-mathematics-k.-v.-sarma-k.-ramasubramanian-m.-d.-srinivas)\n- K. V. Sarma, K. Ramasubramanian, M. D. Srinivas and M. S. Sriram, Ganita Yukti Bhasa (Rationales in Mathematical Astronomy) of Jyesthadeva, Volume 2 (opened; the scanned text is not readable as OCR): [archive.org](https://archive.org/details/ganitayuktibhasasarmak.v.ramasubramaniank.srinivasm.d.sriramm.s.vol2_733_K)\n"
     },
     {
       "id": "korean-calendrical-astronomy",
@@ -1744,6 +1757,33 @@
       "status": "skeleton",
       "file": "1-heavens/korean-calendrical-astronomy.md",
       "survey": "In the reign of King Sejong, about 1418 to 1450, the astronomers of the Joseon court compiled the Chiljeongsan, a body of calendar tables and computation for the Sun, Moon and five planets, which were published in 1444 as two volumes, the Naepyeon for the Chinese-style methods and the Oepyeon for methods drawn from Islamic sources. The Oepyeon's solar and lunar computation was used to predict eclipses, and a study of its eclipse predictions, published in 2024, tests their accuracy against modern computation. The key result, in the Joseon astronomers' terms, is a calendar for the peninsula computed to the local meridian, independent of the Chinese calendar. In modern form the Chiljeongsan's tables are computations of the mean motions and their corrections, and the eclipse predictions can be checked against the modern ephemeris. The argued connection with Islamic calendrical astronomy, in the Oepyeon's methods, is a question of transmission that the sources do not settle. The Joseon observatories, of which the Cheomseongdae is the older example, were run by the Bureau of Astronomy in Seoul, and the community was its officials and instrument makers.\n\n## Sources\n\n- \"Accuracy of Solar Eclipse Predictions in the Chiljeongsan Oepyeon\", Korean Journal of History of Science 46 (2024), DOI 10.36092/kjhs.2024.46.3.479: [https://doi.org/10.36092/kjhs.2024.46.3.479](https://doi.org/10.36092/kjhs.2024.46.3.479)\n- \"Korean Astronomical Calendar, Chiljeongsan\", Handbook of Archaeoastronomy and Ethnoastronomy (Springer, 2014): [https://doi.org/10.1007/978-1-4614-6141-8_232](https://doi.org/10.1007/978-1-4614-6141-8_232)\n"
+    },
+    {
+      "id": "nilakantha-planetary-model",
+      "title": "Nīlakaṇṭha's planetary model",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "india"
+      ],
+      "start": 1500,
+      "start_uncertainty": 2,
+      "end": 1650,
+      "end_uncertainty": 25,
+      "kind": "theory",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "kerala-school-astronomy"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/nilakantha-planetary-model.md",
+      "survey": "Nīlakaṇṭha Somasutvan, of the Kerala school, completed the Tantrasaṅgraha about 1500 CE, a treatise of planetary computation that gives a planetary model in which Mercury and Venus revolve about the Sun, and the Sun revolves about the Earth, while Mars, Jupiter and Saturn revolve about the Sun. The Tantrasaṅgraha's commentaries and the Yuktibhāṣā of Jyeṣṭhadeva, about 1530, state the mathematics and give the reasons for the sine and arctangent series that the model's corrections use. The key result, in Nīlakaṇṭha's terms, is that the apparent motions of the inner planets are better described with the Sun as the centre of their revolution, a partly heliocentric arrangement that keeps the Earth at rest in the sphere of the stars. In modern form the inner planets' orbits about the Sun are the Copernican arrangement, and the Earth's motion, which Nīlakaṇṭha did not adopt, is the relative motion that the arrangement reproduces. The model's equations are corrections to mean motions by sine and arctangent expansions. Its community was the temple-based astronomers of Kerala, and its reach beyond the Malabar coast is not established by the sources.\n\n## Sources\n\n- Nilakantha Somasutvan, Tantrasamgraha, edited by K. Sambasiva Sastri (Trivandrum Sanskrit Series, 1958), in the Digital Library of India: [https://archive.org/details/in.ernet.dli.2015.485530](https://archive.org/details/in.ernet.dli.2015.485530)\n- Ganita-Yukti-Bhasa (Rationales in Mathematical Astronomy) of Jyesthadeva, volume I, Springer, 2008, whose commentary treats the Tantrasaṅgraha's corrections: [https://doi.org/10.1007/978-93-86279-36-1](https://doi.org/10.1007/978-93-86279-36-1)\n"
     },
     {
       "id": "copernican-heliocentrism",
@@ -1858,10 +1898,6 @@
         {
           "type": "builds-on",
           "to": "lodestone-and-amber"
-        },
-        {
-          "type": "transmitted-to",
-          "to": "kepler-laws"
         }
       ],
       "tiers": [],
@@ -1890,10 +1926,6 @@
         {
           "type": "builds-on",
           "to": "perspectivist-optics"
-        },
-        {
-          "type": "parallel",
-          "to": "kepler-laws"
         }
       ],
       "tiers": [],
@@ -2038,10 +2070,6 @@
         {
           "type": "refutes",
           "to": "cartesian-mechanics"
-        },
-        {
-          "type": "parallel",
-          "to": "huygens-wave-theory"
         }
       ],
       "tiers": [],
@@ -2302,8 +2330,35 @@
       "survey": "Newton's Philosophiae naturalis principia mathematica of 1687 opens its Scholium on the definitions by separating quantities into absolute and relative ones. Absolute time \"of it self, and from its own nature flows equably without regard to any thing external\", and by another name is called duration. Absolute space, \"in its own nature, without regard to any thing external, remains always similar and immoveable\". Relative time and relative space are the measures the senses give: an hour, a day, a year, or a place fixed by its position with respect to the Earth. Absolute and relative space are, in Newton's words, the same in figure and magnitude, but they do not remain numerically the same: Newton's example is the Earth's motion, and the sentence that completes it is cut off in the scan. The Scholium's account of true and relative motion, and its rotating-vessel experiment, are not read here (unverified).\n\nLeibniz's view, set out in his correspondence with Samuel Clarke of 1715 and 1716, held that space is an order of the coexistence of bodies and time an order of their succession, with no existence apart from the things so ordered (unverified: the letters were not read). On this view a uniform motion of the whole universe makes no difference, since no body could tell it from rest. Clarke answered for Newton (unverified). The question the two men disputed was whether a difference between two configurations that differ only by a general displacement is a real one.\n\nNewton's framework gave a definite content to the laws of motion: they are stated for the motion of bodies with respect to absolute space. The Principia's corollaries on the laws state that the motions of bodies in a space that moves uniformly are the same as in a space at rest, with a ship as the example. The 1729 text carries this passage after the Scholium; its wording was located by search and its numbering and full sense are (unverified). The result is that the laws predict the same motions in every uniformly moving frame, which is the Galilean relativity of the node galilean-kinematics. The dispute concerned what the laws name.\n\nThe relational view was not decided by an experiment in the period covered here (unverified). Its successor questions, whether space and time have a structure of their own that bodies do not supply, came back in the twentieth century in the theories of relativity, which are surveyed in the lane 8 nodes not yet written.\n\n## Sources\n\n- Isaac Newton, Mathematical Principles of Natural Philosophy, translated by Andrew Motte (1729): the Scholium on the definitions, read in the full text of the archive.org scan. [Details](https://archive.org/details/bim_eighteenth-century_principia-english-th_newton-sir-isaac_1729_1), [full text](https://archive.org/stream/bim_eighteenth-century_principia-english-th_newton-sir-isaac_1729_1/bim_eighteenth-century_principia-english-th_newton-sir-isaac_1729_1_djvu.txt)\n- H. G. Alexander (ed.), The Leibniz-Clarke Correspondence, together with extracts from Newton's Principia and Opticks (Manchester, 1956). The archive.org item was located; its full text was not opened, so every account of the letters is (unverified). [Details](https://archive.org/details/leibnizclarkcorr0000hgal)\n"
     },
     {
+      "id": "newtonian-gravitation",
+      "title": "Newtonian gravitation and the Principia",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "europe"
+      ],
+      "start": 1687,
+      "start_uncertainty": 0,
+      "end": 1915,
+      "end_uncertainty": 1,
+      "kind": "paradigm",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "generalises",
+          "to": "kepler-laws"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/newtonian-gravitation.md",
+      "survey": "Isaac Newton's Philosophiæ naturalis principia mathematica, published in 1687, states three laws of motion and a law of universal gravitation: every pair of bodies attracts with a force proportional to the product of their masses and inversely proportional to the square of their distance. The book derives Kepler's laws from that law, treats the perturbation of the Moon by the Sun, and explains the figure of the Earth and the tides. The key result, in Newton's own terms, is that the same cause, gravity, governs the fall of bodies on the Earth and the motion of the planets. In modern form the law gives the force F = G m1 m2 / r², with the constant G measured by Cavendish in 1798. Newton's theory was the paradigm of celestial mechanics for two centuries and was extended by Laplace and others. It was replaced as the leading account of gravity by Einstein's general theory in 1915, and it survives as the limit of weak fields and low speeds. The first community was the Royal Society and the English and continental natural philosophers who read the book in Latin, and then in the Motte translation of 1729.\n\n## Sources\n\n- Isaac Newton, Principia, the English translation by Andrew Motte (1729), Internet Archive: [https://archive.org/details/bim_eighteenth-century_principia-english-th_newton-sir-isaac_1729_1](https://archive.org/details/bim_eighteenth-century_principia-english-th_newton-sir-isaac_1729_1)\n- Isaac Newton, Newton's Principia: the mathematical principles of natural philosophy, the Motte translation as revised by Florian Cajori (1846 reprint), Internet Archive: [https://archive.org/details/100878576](https://archive.org/details/100878576)\n"
+    },
+    {
       "id": "newtonian-mechanics",
-      "title": "Newtonian mechanics and universal gravitation, the Principia's laws of motion and of force",
+      "title": "Newtonian mechanics, the Principia's laws of motion",
       "lanes": [
         2,
         1
@@ -2329,17 +2384,13 @@
         {
           "type": "refutes",
           "to": "cartesian-mechanics"
-        },
-        {
-          "type": "generalises",
-          "to": "kepler-laws"
         }
       ],
       "tiers": [],
       "chapters": [],
       "status": "skeleton",
       "file": "2-motion/newtonian-mechanics.md",
-      "survey": "Newton's Philosophiae naturalis principia mathematica of 1687 stated three laws of motion: a body stays at rest or in uniform rectilinear motion unless a force acts on it; the change of motion is proportional to the impressed force and takes place in the direction of the force; and to every action there is an equal and opposite reaction. Its definitions give mass as the quantity of matter, measured by density and volume, and the quantity of motion as the product of mass and velocity. The Principia derived Kepler's laws from an inverse-square force of gravity and treated the motion of bodies in resisting media and in orbits. Motte's translation of 1729 made the work known in English, and the 1846 American printing of it is available as a searchable scan. The share of Hooke and Wren in the inverse-square law is disputed. Its key result, in its own terms, is the change of motion under impressed force; in modern form, F = dp/dt for a body of constant mass, F = ma. Its law of force is universal gravitation: every pair of bodies attracts with a force proportional to the product of their masses and inversely proportional to the square of their distance, F = G m1 m2 / r², the constant G measured first by Cavendish in 1798. One cause, gravity, governs the fall of a stone and the orbit of a planet. The theory was the paradigm of celestial mechanics for two centuries, was displaced as the account of gravity by general relativity in 1915, and survives as the limit of weak fields and low speeds. The worldview it founded is the band newtonian-synthesis. The community was the Royal Society and its circle, and the Principia's readers in the universities of Europe and America.\n\n## Sources\n\n- Newton, I., Mathematical Principles of Natural Philosophy, translated by Andrew Motte, 1729; the 1846 American printing, archive.org. [archive.org](https://archive.org/details/newtonspmathema00newtrich)\n- Newton, I., the 1729 Motte translation, archive.org preview of the first English edition. [archive.org](https://archive.org/details/bub_gb_Tm0FAAAAQAAJ)\n- Stanford Encyclopedia of Philosophy, Newton's Principia. [SEP](https://plato.stanford.edu/entries/newton-principia/)\n\n### Carried from the merged node `newtonian-gravitation`\n\n- Isaac Newton, Principia, the English translation by Andrew Motte (1729), Internet Archive: [https://archive.org/details/bim_eighteenth-century_principia-english-th_newton-sir-isaac_1729_1](https://archive.org/details/bim_eighteenth-century_principia-english-th_newton-sir-isaac_1729_1)\n- Isaac Newton, Newton's Principia: the mathematical principles of natural philosophy, the Motte translation as revised by Florian Cajori (1846 reprint), Internet Archive: [https://archive.org/details/100878576](https://archive.org/details/100878576)\n"
+      "survey": "Newton's Philosophiae naturalis principia mathematica of 1687 stated three laws of motion: a body stays at rest or in uniform rectilinear motion unless a force acts on it; the change of motion is proportional to the impressed force and takes place in the direction of the force; and to every action there is an equal and opposite reaction. Its definitions give mass as the quantity of matter, measured by density and volume, and the quantity of motion as the product of mass and velocity. The Principia derived Kepler's laws from an inverse-square force of gravity and treated the motion of bodies in resisting media and in orbits. Motte's translation of 1729 made the work known in English, and the 1846 American printing of it is available as a searchable scan. The share of Hooke and Wren in the inverse-square law is disputed. Its key result, in its own terms, is the change of motion under impressed force; in modern form, F = dp/dt for a body of constant mass, F = ma. The community was the Royal Society and its circle, and the Principia's readers in the universities of Europe and America.\n\n## Sources\n\n- Newton, I., Mathematical Principles of Natural Philosophy, translated by Andrew Motte, 1729; the 1846 American printing, archive.org. [archive.org](https://archive.org/details/newtonspmathema00newtrich)\n- Newton, I., the 1729 Motte translation, archive.org preview of the first English edition. [archive.org](https://archive.org/details/bub_gb_Tm0FAAAAQAAJ)\n- Stanford Encyclopedia of Philosophy, Newton's Principia. [SEP](https://plato.stanford.edu/entries/newton-principia/)\n"
     },
     {
       "id": "newtonian-synthesis",
@@ -2492,10 +2543,6 @@
         {
           "type": "transmitted-to",
           "to": "boltzmann-statistical-mechanics"
-        },
-        {
-          "type": "analogy",
-          "to": "newtonian-mechanics"
         }
       ],
       "tiers": [],
@@ -2575,7 +2622,7 @@
       "edges": [
         {
           "type": "builds-on",
-          "to": "newtonian-mechanics"
+          "to": "newtonian-gravitation"
         }
       ],
       "tiers": [],
@@ -2624,7 +2671,7 @@
       "edges": [
         {
           "type": "builds-on",
-          "to": "newtonian-mechanics"
+          "to": "newtonian-gravitation"
         }
       ],
       "tiers": [],
@@ -2875,10 +2922,6 @@
         {
           "type": "builds-on",
           "to": "galvani-and-volta"
-        },
-        {
-          "type": "transmitted-to",
-          "to": "maxwell-electrodynamics"
         }
       ],
       "tiers": [],
@@ -2931,7 +2974,7 @@
         },
         {
           "type": "builds-on",
-          "to": "newtonian-mechanics"
+          "to": "newtonian-gravitation"
         }
       ],
       "tiers": [],
@@ -2960,10 +3003,6 @@
         {
           "type": "parallel",
           "to": "caloric-theory"
-        },
-        {
-          "type": "transmitted-to",
-          "to": "complex-and-fourier-analysis"
         }
       ],
       "tiers": [],
@@ -2995,10 +3034,6 @@
         {
           "type": "parallel",
           "to": "energy-conservation-and-the-first-law"
-        },
-        {
-          "type": "analogy",
-          "to": "newtonian-mechanics"
         }
       ],
       "tiers": [],
@@ -3049,10 +3084,6 @@
         {
           "type": "builds-on",
           "to": "oersted-ampere-electrodynamics"
-        },
-        {
-          "type": "transmitted-to",
-          "to": "maxwell-electrodynamics"
         }
       ],
       "tiers": [],
@@ -3162,10 +3193,6 @@
         {
           "type": "parallel",
           "to": "carnot-and-the-motive-power-of-heat"
-        },
-        {
-          "type": "builds-on",
-          "to": "leibnizian-vis-viva"
         }
       ],
       "tiers": [],
@@ -3198,10 +3225,6 @@
         {
           "type": "builds-on",
           "to": "complex-and-fourier-analysis"
-        },
-        {
-          "type": "transmitted-to",
-          "to": "maxwell-electrodynamics"
         }
       ],
       "tiers": [],
@@ -3230,10 +3253,6 @@
         {
           "type": "builds-on",
           "to": "oersted-ampere-electrodynamics"
-        },
-        {
-          "type": "transmitted-to",
-          "to": "maxwell-electrodynamics"
         }
       ],
       "tiers": [],
@@ -3289,20 +3308,7 @@
       "end_uncertainty": 2,
       "kind": "paradigm",
       "worldview": false,
-      "edges": [
-        {
-          "type": "builds-on",
-          "to": "faraday-induction-and-lines"
-        },
-        {
-          "type": "builds-on",
-          "to": "weber-electrodynamics"
-        },
-        {
-          "type": "transmitted-to",
-          "to": "hertzian-waves"
-        }
-      ],
+      "edges": [],
       "tiers": [
         "11a",
         "11b",
@@ -3424,12 +3430,7 @@
       "end_uncertainty": 1,
       "kind": "research-programme",
       "worldview": false,
-      "edges": [
-        {
-          "type": "builds-on",
-          "to": "maxwell-electrodynamics"
-        }
-      ],
+      "edges": [],
       "tiers": [],
       "chapters": [],
       "status": "skeleton",
@@ -3489,12 +3490,7 @@
       "end_uncertainty": 0,
       "kind": "theory",
       "worldview": false,
-      "edges": [
-        {
-          "type": "builds-on",
-          "to": "maxwell-electrodynamics"
-        }
-      ],
+      "edges": [],
       "tiers": [],
       "chapters": [],
       "status": "skeleton",
@@ -3674,10 +3670,6 @@
         {
           "type": "parallel",
           "to": "young-fresnel-wave-optics"
-        },
-        {
-          "type": "builds-on",
-          "to": "planck-radiation-law"
         }
       ],
       "tiers": [],
@@ -3871,20 +3863,7 @@
       "end_uncertainty": 0,
       "kind": "paradigm",
       "worldview": false,
-      "edges": [
-        {
-          "type": "builds-on",
-          "to": "planck-radiation-law"
-        },
-        {
-          "type": "builds-on",
-          "to": "light-quanta"
-        },
-        {
-          "type": "builds-on",
-          "to": "boltzmann-statistical-mechanics"
-        }
-      ],
+      "edges": [],
       "tiers": [
         "12",
         "14d"
@@ -4012,7 +3991,7 @@
       "edges": [
         {
           "type": "builds-on",
-          "to": "newtonian-mechanics"
+          "to": "newtonian-gravitation"
         }
       ],
       "tiers": [],

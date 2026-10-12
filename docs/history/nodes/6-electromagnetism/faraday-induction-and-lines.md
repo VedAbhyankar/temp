@@ -11,7 +11,6 @@ kind: research-programme
 worldview: no
 edges:
 - builds-on: oersted-ampere-electrodynamics
-- transmitted-to: maxwell-electrodynamics
 tiers: []
 chapters: []
 status: skeleton

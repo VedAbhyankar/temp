@@ -1,0 +1,6 @@
+gilbert-de-magnete transmitted-to kepler-laws
+oersted-ampere-electrodynamics transmitted-to maxwell-electrodynamics
+faraday-induction-and-lines transmitted-to maxwell-electrodynamics
+weber-electrodynamics transmitted-to maxwell-electrodynamics
+hertzian-waves builds-on maxwell-electrodynamics
+lorentz-electron-theory builds-on maxwell-electrodynamics

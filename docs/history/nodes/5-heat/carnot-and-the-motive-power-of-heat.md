@@ -12,7 +12,6 @@ worldview: no
 edges:
 - builds-on: caloric-theory
 - parallel: energy-conservation-and-the-first-law
-- analogy: newtonian-mechanics
 tiers: []
 chapters: []
 status: survey

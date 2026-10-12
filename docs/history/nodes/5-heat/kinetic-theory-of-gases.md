@@ -11,7 +11,6 @@ kind: theory
 worldview: no
 edges:
 - transmitted-to: boltzmann-statistical-mechanics
-- analogy: newtonian-mechanics
 tiers: []
 chapters: []
 status: survey

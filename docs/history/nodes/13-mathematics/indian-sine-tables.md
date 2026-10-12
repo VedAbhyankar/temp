@@ -9,8 +9,7 @@ end: 629
 end_uncertainty: 10
 kind: method
 worldview: no
-edges:
-- parallel: siddhantic-astronomy
+edges: []
 tiers: []
 chapters: []
 status: skeleton

@@ -1,0 +1,6 @@
+absolute-space-and-relational-motion builds-on newtonian-mechanics
+absolute-space-and-relational-motion builds-on galilean-kinematics
+absolute-space-and-relational-motion parallel leibnizian-vis-viva
+michelson-morley-and-lorentz-fitzgerald builds-on luminiferous-aether
+michelson-morley-and-lorentz-fitzgerald builds-on lorentz-electron-theory
+michelson-morley-and-lorentz-fitzgerald builds-on maxwell-electrodynamics

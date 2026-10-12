@@ -12,7 +12,6 @@ worldview: no
 edges:
 - builds-on: analytic-geometry
 - builds-on: complex-and-fourier-analysis
-- transmitted-to: maxwell-electrodynamics
 tiers: []
 chapters: []
 status: survey

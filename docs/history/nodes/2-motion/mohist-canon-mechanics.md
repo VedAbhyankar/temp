@@ -11,7 +11,6 @@ kind: theory
 worldview: no
 edges:
 - parallel: aristotle-physics-of-motion
-- parallel: mohist-optics
 tiers: []
 chapters: []
 status: skeleton

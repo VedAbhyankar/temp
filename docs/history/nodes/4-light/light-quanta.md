@@ -11,7 +11,6 @@ kind: theory
 worldview: no
 edges:
 - parallel: young-fresnel-wave-optics
-- builds-on: planck-radiation-law
 tiers: []
 chapters: []
 status: survey

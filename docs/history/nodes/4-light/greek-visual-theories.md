@@ -9,8 +9,7 @@ end: 200
 end_uncertainty: 40
 kind: tradition
 worldview: no
-edges:
-- parallel: greek-atomism
+edges: []
 tiers: []
 chapters: []
 status: skeleton

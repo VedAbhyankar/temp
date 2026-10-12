@@ -11,7 +11,6 @@ kind: theory
 worldview: no
 edges:
 - refutes: aristotle-physics-of-motion
-- refutes: aristotelian-cosmos
 tiers: []
 chapters: []
 status: skeleton

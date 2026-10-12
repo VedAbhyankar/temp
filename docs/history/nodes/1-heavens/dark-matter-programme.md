@@ -10,7 +10,7 @@ end_uncertainty: 0
 kind: research-programme
 worldview: no
 edges:
-- builds-on: newtonian-mechanics
+- builds-on: newtonian-gravitation
 tiers: []
 chapters: []
 status: skeleton
