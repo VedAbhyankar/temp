@@ -264,6 +264,45 @@
   },
   "nodes": [
     {
+      "id": "early-metrology",
+      "title": "Early measures of length, time and weight",
+      "lanes": [
+        14,
+        1
+      ],
+      "regions": [
+        "egypt",
+        "china",
+        "india",
+        "mesopotamia"
+      ],
+      "start": -3000,
+      "start_uncertainty": 300,
+      "end": 200,
+      "end_uncertainty": 100,
+      "kind": "method",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "egyptian-star-clocks"
+        },
+        {
+          "type": "parallel",
+          "to": "babylonian-sexagesimal-computation"
+        },
+        {
+          "type": "parallel",
+          "to": "egyptian-mathematics"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "survey",
+      "file": "14-method/early-metrology.md",
+      "survey": "# Early measures of length, time and weight\n\n## What the node covers\n\nA measure is a standard fixed in a material object and copied to other objects: a rod or cubit of length, a stone of\nweight, a division of the day. Every later quantity in the road-tree is a number against such a unit, so the practice\nof fixing and copying standards is the first method of measurement. This node follows that practice in four early\nregions: Egypt, Mesopotamia, the Indus valley and China. The start date is a convention, the earliest surviving\nstandards of the late fourth and third millennium BCE (unverified: the dating of the surviving cubits was not read in\nthis sprint). The end date is a convention too, set where the Han period's measures begin (unverified).\n\n## Egypt: a cubit read from its marks\n\nWilliam Matthew Flinders Petrie's Ancient Weights and Measures (1926) measures the surviving cubits and their\ngraduations. The survey of the cubit marks gives the cubit as \"20·61 inches\" in its most likely reading, and Petrie's\nown words are \"20·61 is obviously the cubit\" (Petrie 1926, the section on cubit measures, opened). He does not claim\nmore than the stone allows: \"no exact value can be taken from a measure so obscured\" (Petrie 1926, same section,\nopened). A second set of marks reads 20·32 inches, which Petrie could not explain, and a combined reading of 21·05\ninches is \"too much for a cubit\" (Petrie 1926, opened). The spread between the readings is about 0·3 inch, or about\n1·4 per cent of 20·61 inches. In SI terms, 20·61 inches is 52·35 cm (20·61 × 2·54). The uncertainty of a single\nreading is therefore not the spread alone: it includes the damage to the stone, which Petrie's text names as the\nlimit of the measure.\n\n## Mesopotamia: sexagesimal units\n\nThe sexagesimal system that divides the circle and the hour into sixtieths is the subject of the node\n`babylonian-sexagesimal-computation`. Its use for time and length in the Old Babylonian period is unverified here:\nthe metrological texts were not read in this sprint.\n\n## The Indus valley: standard weights\n\nCubical chert weights from the excavations of Mohenjo-daro and Harappa are reported in the literature as forming a graded series. That they formed a single standard series, and the ratio of the series, are unverified here: the volumes of Sir John Marshall's Mohenjo-daro and the Indus Civilisation (1931) were located on the Internet Archive, but the passage on the weights was not read.\n\n## China: the standard of the sage and the standard of the empire\n\nSima Qian's Shiji gives, in Édouard Chavannes's translation (Les Mémoires historiques de Se-ma Ts'ien, vol. 2,\n1895), an account of the legendary sage-king Yu in which the standards come from his person: \"his voice was the\nstandard of sounds, his body was the standard of measures of length, and the measures of weight derived from him\"\n(Chavannes 1895, the passage on Yu, opened). The body as the origin of length is an old tradition, recorded here as a tradition.\n\nThe same translation gives a passage on one of the five emperors, under the heading \"Les cinq empereurs\", which\n\"made uniform the musical pitch-pipes and the measures of length, of capacity and of weight\" (Chavannes 1895, opened).\nHere the standard is attributed to a ruler's office, and the passage ties the measures to the pitch-pipes.\n\nUnder the Han, the reform of the calendar and measures is stated in the Han shu, chapter 25, as Chavannes quotes it, where the colour of\nclothing, the numbers and the measures were made to conform to the virtue of yellow, that of the earth, in the reign of\nWu, 140 to 87 BCE (Chavannes 1895, the note citing the Han shu, opened). The measures were thus ordered by a theory of\nthe five virtues, and their accuracy was judged by that theory.\n\nThe Qin unification of the empire, which Chavannes describes as the creation of \"un empire unique\" (Chavannes 1895,\npassage on the Han succession, opened), is traditionally credited with the standardisation of weights, measures and\nthe script. The decree itself was not located in the opened text: the Qin standardisation of weights and measures is\nunverified here.\n\n## What is not yet known\n\nThe survey reads the measures as practices. The agreement of the numbers from one region to another, where\nit exists, is unverified in this node. The node's worldview is no: it describes no cosmos, only the methods of fixing a\nstandard and the theories that justified it.\n\n## Sources\n\n- W. M. Flinders Petrie, Ancient Weights and Measures (1926), scan on the Internet Archive, full text opened:\n  <https://archive.org/details/ERA39> (text: <https://archive.org/stream/ERA39/ERA39_djvu.txt>)\n- Sima Qian, Les Mémoires historiques de Se-ma Ts'ien, trans. Édouard Chavannes, vol. 2 (1895), scan on the\n  Internet Archive, full text opened: <https://archive.org/details/lesmemoireshisto0001edou>\n"
+    },
+    {
       "id": "babylonian-sexagesimal-computation",
       "title": "Babylonian sexagesimal place-value computation and the reciprocal tables",
       "lanes": [
@@ -1218,6 +1257,39 @@
       "status": "skeleton",
       "file": "1-heavens/maya-astronomical-tables.md",
       "survey": "The Maya codices, the screen-fold books of the Postclassic period, contain almanacs and tables that compute the cycles of Venus, the eclipses and the Moon. The Dresden Codex holds a Venus table of five synodic periods of 584 days, which Victoria and Harvey Bricker, in their 2011 study of the codices, treat in detail, together with the eclipse table and the lunar tables that the codex gives. The key result, in the scribes' own terms, is a count of days in a Venus cycle that returns the planet to the same place in the calendar, so that the scribe could predict its appearances. In modern form the 584-day synodic period of Venus is a ratio of the solar and Venus years, and the table is a calendar of its heliacal risings. The tables are dated by the codices' own style to the Postclassic, and the arguments about their date are arguments about the calendar's correlation with the Christian calendar. The scribes were trained priests of the Yucatec and central Mexican centres, and the tradition declined after the Spanish conquest.\n\n## Sources\n\n- Victoria and Harvey Bricker, \"The Venus Table in the Dresden Codex\", in Astronomy in the Maya Codices (American Philosophical Society, 2011), DOI-registered chapter: [https://doi.org/10.70249/9798893980257-041](https://doi.org/10.70249/9798893980257-041)\n- Victoria and Harvey Bricker, Astronomy in the Maya Codices, Memoirs of the American Philosophical Society (2011), publisher's page: [https://amphilsoc.org/publications/astronomy-maya-codices](https://amphilsoc.org/publications/astronomy-maya-codices)\n"
+    },
+    {
+      "id": "medieval-experimental-method",
+      "title": "Experiment and reasoning in medieval optics, Ibn al-Haytham to Roger Bacon",
+      "lanes": [
+        14,
+        4
+      ],
+      "regions": [
+        "islamic",
+        "latin-europe"
+      ],
+      "start": 1011,
+      "start_uncertainty": 10,
+      "end": 1267,
+      "end_uncertainty": 1,
+      "kind": "method",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "ibn-al-haytham-optics"
+        },
+        {
+          "type": "transmitted-to",
+          "to": "perspectivist-optics"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "survey",
+      "file": "14-method/medieval-experimental-method.md",
+      "survey": "# Experiment and reasoning in medieval optics, Ibn al-Haytham to Roger Bacon\n\n## The claim\n\nOptics in the eleventh and thirteenth centuries argued that a conclusion in natural philosophy needs two supports:\nreasoning from principles, and experience that the reasoning can be checked against. The node describes how this\ncombination was stated and used, first in the Arabic optics of Ibn al-Haytham and then in the Latin programme of Roger\nBacon. The dates are conventions: the composition of Ibn al-Haytham's Kitāb al-Manāẓir in the years about 1011 to\n1021, and Bacon's Opus Majus of 1267 (both unverified in this sprint; the dates were not read from the sources).\n\n## Ibn al-Haytham: reasoning and experience together\n\nThe Latin version of the Optics, printed by Friedrich Risner as Opticae thesaurus (1572), uses the pair of\nterms in its refraction books. Of the image seen through water, the text says that it \"is apprehended by reasoning and\nby experience\" (Risner 1572, the passage on the image of a thing seen through a refracting body, opened; the book\nnumber of the passage was not read). The method is then applied in order: reasoning first sets out what the image must\nbe, and an experiment is described which the reader can repeat to see the image in the place the reasoning gives\n(Risner 1572, same passage, opened). The experiments are instructions for the reader's own eye and vessel, which anyone can repeat.\n\nThe node `ibn-al-haytham-optics` gives the Optics as a whole, its Arabic original and its reception; this node takes only the passages above. The Latin text's reference to experience as the means of apprehending the visible also occurs in the passages on the perception of what is seen (Risner 1572, opened).\n\n## Roger Bacon: the sixth part of the Opus Majus\n\nRoger Bacon's Opus Majus, in Robert Belle Burke's translation (2 vols., 1928), has its sixth part \"on\nExperimental Science\". It opens with the claim that \"without experience nothing can be sufficiently known\", and gives\ntwo modes of acquiring knowledge: \"by reasoning and experience\" (Bacon 1928, vol. 2, Part VI, chapter 1, opened).\nReasoning \"does not make the conclusion certain\", and the example is fire: a man who has never seen fire may prove by\nreasoning that it burns, but his mind \"would not be satisfied thereby, nor would he avoid fire\", until he tests it\n(Bacon 1928, Part VI, chapter 1, opened). The same argument is applied to geometry: the equilateral triangle is not\naccepted until two circles are drawn and their intersection is seen (Bacon 1928, opened).\n\nBacon's test of authority is also a test of experiment. He gives cases in which a common belief was checked and found false: that the diamond can be broken only by goat's blood, which he says has never been verified and is unnecessary (Bacon 1928, opened); and that the castors of the beaver are its testicles, which he says is untrue, since the beaver has these under its breast (Bacon 1928, opened). Of the belief that hot water freezes more quickly than cold, he writes that \"it is certain that cold water freezes more quickly for any one who makes the experiment\", and that the belief is attributed to Aristotle's Meteorologica, which, he says, makes a different statement (Bacon 1928, opened). The conclusion he draws is that \"all things must be verified by experience\" (Bacon 1928, opened).\n\nBacon divides experience in two. The table of contents of the sixth part names \"External and internal experience\" as its two kinds (Bacon 1928, opened). The first kind is gained through the external senses: with instruments for the heavens, and by what vision attests here below. The internal kind was not read in full for this node, so its content, and the doctrine of illumination often attached to it, are unverified here.\n\n## What the node does not cover\n\nRobert Grosseteste's account of the resolution and composition of demonstration, which later writers read as a method\nof experiment, is named in the seed list but its text was not read in this sprint (the scan on the Internet Archive\ngave no body text; unverified). The experimental measurement of specific gravities by al-Bīrūnī, which the seed list\nalso names, was not read (unverified). Nothing in this node should be read as a claim that either man did what the\nother did.\n\n## Sources\n\n- Alhazen (Ibn al-Haytham), Opticae thesaurus: Alhazeni Arabis libri septem, ed. Friedrich Risner (1572), scan\n  on the Internet Archive, Latin text opened: <https://archive.org/details/bub_gb_V27nL0HJd78C>\n- Roger Bacon, The Opus Majus, trans. Robert Belle Burke, 2 vols. (1928), scan on the Internet Archive,\n  Part VI opened: <https://archive.org/details/opusmajustransla02baco>\n- Robert Grosseteste and the origins of experimental science, 1100 to 1700 (1953), Internet Archive scan, unread for\n  this node: <https://archive.org/details/robertgrossetest0000crom>\n"
     },
     {
       "id": "avicennan-mayl",
