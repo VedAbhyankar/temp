@@ -465,3 +465,4 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A14d.2 | 14d | engine | Zero-temperature degenerate electrons; the ions supply the mass | - |
 | A19.1 | 19 | engine | A self-gravitating ideal gas in hydrostatic equilibrium, polytropic, radiation pressure bounded at the centre | - |
 | A19.2 | 19 | engine | Electron scattering is the only opacity: kappa = 0.2 (1 + X) cm^2/g, fully ionised | - |
+| A19.3 | 19 | engine | Hydrogen's levels are cut at n = 10 in the partition function, and the cut is refused above 2e-3 effect | - |

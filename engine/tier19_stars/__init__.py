@@ -4,5 +4,6 @@
 - structure.py: a polytrope of index n in hydrostatic equilibrium, its central density, pressure and temperature
   from its mass, radius and mean molecular weight (Lane's equation, Tier 14d; the ideal gas, Tier 12), with the
   uniform ball as the index n = 0, and the check of A19.1 on its line.
-- assumptions.py: A19.1, the hydrostatic ideal-gas polytrope with radiation pressure bounded at the centre.
+- assumptions.py: A19.1, the hydrostatic ideal-gas polytrope with radiation pressure bounded at the centre; A19.2 and A19.3.
+- eddington.py and saha.py: Eddington's limit (A19.2), and Saha's ionisation of hydrogen with the partition function cut at n = 10 (A19.3).
 """

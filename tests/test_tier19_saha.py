@@ -19,6 +19,7 @@ from engine.tier19_stars.saha import (
     balmer_peak,
     boltzmann_n2_share,
     hydrogen_partition_function,
+    level_cut_change,
     neutral_fraction,
     saha_factor,
 )
@@ -61,9 +62,9 @@ def test_the_saha_factor_is_the_thermal_prefactor_times_the_boltzmann_factor():
 
 def test_the_partition_cut_is_at_ten_and_its_effect_is_bounded_by_a19_3():
     assert HYDROGEN_LEVEL_CUT == 10
-    cut_20 = hydrogen_partition_function(9850.0, level_cut=20)
-    cut_10 = hydrogen_partition_function(9850.0, level_cut=10)
-    assert abs(cut_20 - cut_10) / cut_10 < 2e-3
+    assert level_cut_change(9850.0) < 2e-3  # doubling the cut from 10 to 20 at the peak
+    assert math.isclose(hydrogen_partition_function(9850.0), hydrogen_partition_function(9850.0, level_cut=10))
+    assert level_cut_change(9850.0, level_cut=20) > 2e-3  # the cut at 20 is not negligible at 9850 K
 
 
 def test_a19_3_refuses_a_temperature_where_the_cut_is_not_negligible():
