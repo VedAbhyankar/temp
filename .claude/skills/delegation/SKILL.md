@@ -53,6 +53,11 @@ Every brief states, before any work:
   branch pushed), so an agent never runs on in search of more;
 - the budget: one short sprint of 5 to 10 minutes and one or two commits (the owner, 2026-10-12); at the budget the
   agent commits, pushes, and reports what is done and what is left, even when the goal is not reached;
+- the worktree: an agent works only in the worktree it starts in (the harness refuses git commands on any other
+  path). It checks the branch out there with `git fetch origin B && git checkout -B B origin/B`; the coordinator first
+  frees the branch (no other worktree holds it) and pushes any work a stopped agent left in one;
+- the size: about 25 tool calls at most. Sprints overran their 5 to 10 minutes on 2026-10-12 (source fetching, test
+  runs and resumed context took 10 to 25 minutes), so a brief names one node, one check or one fix;
 - out of scope: what the agent leaves alone, and which session or agent owns it;
 - the stop-and-report conditions: a scope question (CLAUDE.md rule 9), a defect outside the brief, a run that does
   not finish in 5 minutes.
@@ -65,7 +70,7 @@ An agent resumed after a stop gets its remaining goal and budget restated.
 
 ## At most seven agents
 
-The owner's rule (2026-10-12, replacing ten): no more than seven agents at once, all kinds together. Fill the ten with the branches
+The owner's rule (2026-10-12, replacing ten): no more than seven agents at once, all kinds together. Fill the seven with the branches
 next in merge order and the critical path; batch the rest: one Haiku agent takes several small mechanical tasks in
 turn (a stale hash, a port fix, a rebuild), and one reviewer judges several small branches in turn, each verdict
 recorded. An agent whose report is in but whose background runs still hold a slot is stopped (TaskStop) once its work
