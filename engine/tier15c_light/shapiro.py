@@ -51,8 +51,10 @@ def closed_form_round_trip(gm, r_e, r_p, b, c=C_SPEED, gamma=1.0):
 
 
 def second_order_round_trip(gm, r_e, r_p, b, c=C_SPEED):
-    """2 × 8 (GM/c²)² r_E r_P / (b² (r_E + r_P)) / c, seconds, γ = 1: the second-order ("enhanced") term of the
-    round trip near conjunction, positive (Klioner and Zschocke 2010, CQG 27, 075015, its eq. for 1 + cos χ → 0)."""
+    """2 × 8 (GM/c²)² r_E r_P / (b² (r_E + r_P)) / c, seconds, γ = 1: the round trip's second-order term against the
+    first-order closed form at b, the run's difference from that form. It is not Klioner and Zschocke's enhanced term:
+    their eq. (72), arXiv:1001.2133, has the opposite sign in the chord's distance d, −0.012058 μs, and their first-order
+    log at d exceeds the one at b by 0.024093 μs (docs/tier_notes/tier15c.md, Klioner and Zschocke)."""
     m = gm / (c * c)
     return 2.0 * 8.0 * m * m * r_e * r_p / (b * b * (r_e + r_p)) / c
 
@@ -156,7 +158,7 @@ def metric_gamma(gm, rho, c=C_SPEED):
 
 
 CASSINI_GAMMA_MINUS_ONE = 2.1e-5  # Bertotti, Iess and Tortora (2003), Nature 425, 374: (2.1 ± 2.3) × 10⁻⁵
-CASSINI_GAMMA_SIGMA = 2.3e-5  # from the brief; the paper's text was not read (see tier15c notes)
+CASSINI_GAMMA_SIGMA = 2.3e-5  # the abstract's value, confirmed; the paper's body is closed (see tier15c notes)
 
 SHAPIRO_DELAY_CASSINI = {
     "name": "SHAPIRO_DELAY_CASSINI",

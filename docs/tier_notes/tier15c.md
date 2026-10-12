@@ -53,15 +53,13 @@ The γ value and the 1919 figures are as the brief gives them, unverified: the D
 
 ## The Shapiro delay
 
-A radar signal passing the Sun returns late (Shapiro 1964, Phys. Rev. Lett. 13, 789, DOI
-10.1103/PhysRevLett.13.789, proposed; Shapiro et al. 1971, Phys. Rev. Lett. 26, 1132, the Venus and Mercury
-echoes; neither read in the text). To first order, at superior conjunction, the round trip is
+A radar signal passing the Sun returns late. Shapiro (1964, Phys. Rev. Lett. 13, 789–791, DOI 10.1103/PhysRevLett.13.789, "Fourth Test of General Relativity", 28 December 1964) proposed the test; Shapiro, Ash, Ingalls et al. (1971, Phys. Rev. Lett. 26, 1132–1135, DOI 10.1103/PhysRevLett.26.1132, "Fourth Test of General Relativity: New Radar Result", 3 May 1971) reported the echoes. Crossref confirms the titles, volumes, pages and dates; the APS text is closed to us, so the content of both, the proposal and the echoes from Venus and Mercury, is unverified. To first order, at superior conjunction, the round trip is
 
 Δt = (1 + γ)(2GM/c³) ln(4 r_E r_P/b²),
 
 with r_E and r_P the Sun-centred radii of Earth and the probe and b the impact parameter (Weinberg 1972, §8.7;
 Will 2014, §4.4.1). One way it is half that, (1 + γ)(GM/c³) ln(4 r_E r_P/b²). At Viking's geometry (r_P = 1.52
-AU, b = R_sun) the round trip is 247 μs, the 250 μs order of the Viking record.
+AU, b = R_sun) the round trip is 247 μs, the 250 μs order of the Viking record (Reasenberg, Shapiro, MacNeil et al. 1979, Astrophys. J. 234, L219, DOI 10.1086/183144, "Viking relativity experiment: verification of signal retardation by solar gravity"; Crossref confirms the title and volume; the 250 μs figure is unverified, the text being closed to us).
 
 ### The integral
 
@@ -100,16 +98,26 @@ Earth at 1 AU, the probe at 6 AU, b = 1.6 R_sun (the geometry from the brief, un
 
 - the run against the isotropic chord: 255.7360 μs;
 - the first-order closed form: 255.7240 μs;
-- the second-order enhanced term, 2 × 8(GM/c²)² r_E r_P/(b²(r_E + r_P))/c: 0.0120 μs (1.8 m one way;
-  Klioner and Zschocke 2010, Class. Quantum Grav. 27, 075015; its text unread);
+- the second-order term at b, 2 × 8(GM/c²)² r_E r_P/(b²(r_E + r_P))/c: 0.0120 μs (1.8 m one way). It is the run's
+  difference from the first-order closed form at b; it is not Klioner and Zschocke's enhanced term, whose sign is
+  opposite (the reconciliation follows the results);
 - the run less both: 1.1 × 10⁻⁴ μs, the size of the unenhanced second-order terms, (15π/4)(GM/c²)²/b ≈ 2 cm
   one way; declared as 3 × 10⁻¹⁰ s, an estimate;
 - the run against the areal lines: 275.426 μs, the chord's value plus 19.70 μs to first order.
 
+Klioner and Zschocke (2010, Class. Quantum Grav. 27, 075015, DOI 10.1088/0264-9381/27/7/075015; arXiv:1001.2133,
+read in full) write the coordinate time of one leg, with R the chord between the endpoints, x1 and x0 their distances
+from the Sun and d = |x1 × x0|/R the chord's distance from the Sun, as cτ = R + (1 + γ) m log[(x1 + x0 + R)/(x1 + x0 − R)]
+− ½(1 + γ)² m² R(R² − (x1 − x0)²)/|x1 × x0|² + O(m³), m = GM/c² (their eq. 72). Their enhanced term is negative:
+−0.012058 μs in the round trip at d = 1.112 × 10⁹ m, which lies 680 km inside b. The first-order log at d exceeds
+the one at b by +0.024093 μs. The two sum to +0.012035 μs, the run's second-order term at b (0.012042 μs) to 8 ps.
+Their eq. 72 with the chord's d gives 255.735793 μs against the run's 255.735969 μs, 0.18 ns apart. The sign of
+the enhanced term is the sign of their eq. 72 in d; the engine's second-order term is a difference against the
+b-form, and stays positive.
+
 ## Cassini
 
-Cassini measured γ − 1 = (2.1 ± 2.3) × 10⁻⁵ (Bertotti, Iess and Tortora 2003, Nature 425, 374, DOI
-10.1038/nature01997; Crossref gives the title, volume and pages 374–376; the value is the brief's, its text unread). The observable was the Doppler shift of the carrier, the rate of change of the delay,
+Cassini measured γ − 1 = (2.1 ± 2.3) × 10⁻⁵ (Bertotti, Iess and Tortora 2003, Nature 425, 374–376, DOI 10.1038/nature01997). The abstract, open on nature.com, prints γ = 1 + (2.1 ± 2.3) × 10⁻⁵, confirmed; the body is closed to us. Figure 1's caption names the 2002 Cassini solar conjunction; the day (June 2002), the probe's distance (6 AU) and the closest approach (1.6 R_sun) are unverified. The observable was the Doppler shift of the carrier, the rate of change of the delay,
 y = d(Δt)/dt = −(1 + γ)(4GM/c³)(1/b)(db/dt) at conjunction. A constant in the delay does not enter it.
 
 The engine's γ is derived from its metric. In isotropic coordinates Schwarzschild's spatial factor is
@@ -127,4 +135,4 @@ are not built.
 
 ## Not yet checked
 
-The Cassini value, the probe's distance (6 AU) and the ray's grazing radius (1.6 R_sun) are from the brief; the paper's text is unread. The Shapiro 1964 and 1971 and Klioner and Zschocke 2010 citations are not read in the text.
+The probe's distance (6 AU), the ray's grazing radius (1.6 R_sun) and the 250 μs Viking figure are unverified. The Shapiro 1964 and 1971 and Viking 1979 texts are closed to us (APS, ADS); their metadata are confirmed. Klioner and Zschocke 2010 is read in full, and the sign of their enhanced term is settled above.
