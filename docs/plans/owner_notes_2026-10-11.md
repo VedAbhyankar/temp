@@ -53,3 +53,13 @@ Read with `owner_notes_2026-10-09.md` (items 25 to 57). Numbered on from there.
 63. More and more advanced: general relativity, quantum mechanics and what follows them are the direction now.
 64. Every instruction is thought through before it is characterised, divided, delegated, scheduled and executed.
 65. Reports to the owner stay at the level of capabilities, tiers and plans, without the individual fixes.
+
+## The restructuring's place, and the tiers after 15 (2026-10-12)
+
+66. The restructuring of the architecture comes once the initial design has reached its limits for everything it can
+    model; until 2026-10-12 it was
+    planned for the end of the project. It brings the mathematical optimisations and numpy and the other libraries
+    that pay. Plan: `tier15_onward.md` (Phases A, R and B).
+67. Tiers 16 to 18 adopted (relativistic quantum mechanics; quantum fields with QED and the standard model as
+    calculators; cosmology), with 14e (nuclei) and 19 (stars) added by the coordinator to cover lanes 3 and 12.
+68. Sprints of 5 to 10 minutes, granular; at most seven agents at once.

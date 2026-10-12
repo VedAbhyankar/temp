@@ -14,6 +14,11 @@ figure is never entered unchecked.
 
 ## 1. The sequence
 
+From 2026-10-12 the sequence and the phases after Tier 15 are in `tier15_onward.md`: Tiers 14e, 16, 17, 18 and 19 are
+added, sections 12 and 13's "where to stop" are replaced by Phase A's limits, and 14a's trigger moved to Davisson and
+Germer (the classical atom is 14b's).
+
+
 ```
 Tier 11c Maxwell on a grid ─┐
 Tier 12 statistical mech. ──┼─> 14a waves of matter ─> 14b the atom ─> 14c spin, measurement, entanglement

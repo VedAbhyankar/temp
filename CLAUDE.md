@@ -92,7 +92,9 @@ Gathered over the sessions that built Tiers 0-7 (details in HANDOVER.md, section
   the voice of a veteran professor, in parts whose chapters run into one another along shared arcs, chapters of
   differing shape, rigorous, richly illustrated and interactive, with history and numerical methods in depth
   (`docs/book/STYLE.md`, `docs/book/OUTLINE.md`).
-- The goal: every tier through 13b built in code, and the book complete. Substance first: the physics, the
+- The goal: every tier through 13b built in code, then Phase A of `docs/plans/tier15_onward.md` (Tiers 13a, 14a to 14e,
+  15a to 15d, 16 to 19) to the initial design's limits, the restructuring (Phase R, numpy allowed in its numerical
+  backend), then Phase B; and the book complete. Substance first: the physics, the
   simulation, the presets, the lessons and the book are the measure of progress, the test count is no measure.
 - Every idealization is named with its limit: a rigid body moves at once (infinite speed of sound); forces act at a
   distance at once (spec A5). When A5 is relaxed, show its effect on every force so far: contact forces at the
