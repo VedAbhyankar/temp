@@ -7,6 +7,7 @@ readings are the evidence rows; the explainers read their numbers from runs.
 """
 
 import functools
+from math import log, log10, sqrt
 
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
@@ -19,10 +20,17 @@ from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier14e_nuclei.alpha import fit_r0, half_life_model, q_value_mev
 from engine.tier14e_nuclei.binding import binding_energy_mev
-from engine.tier14e_nuclei.semf import A_MIN, semf_binding_mev
-from simulation.data import measured
+from engine.tier14e_nuclei.semf import A_MIN, FITTED, semf_binding_mev
+from simulation.data import Measurement, measured
 from simulation.datasets.alpha_decay import EMITTERS
-from simulation.datasets.nuclei import AME_2020, C12_EXCESS, NUCLEI, TRIGGER_NUCLIDES, mass_excess_table
+from simulation.datasets.nuclei import (
+    AME_2020,
+    C12_EXCESS,
+    NUCLEI,
+    TRIGGER_NUCLIDES,
+    ame_rows,
+    mass_excess_table,
+)
 from simulation.presets.preset import Preset
 
 ONE_SECOND = decimal("1", SECOND)
@@ -66,18 +74,47 @@ def binding_per_nucleon():
     return found
 
 
+@functools.lru_cache(maxsize=None)
+def formula_sigma_mev():
+    """The formula's own standard uncertainty in B, MeV: the residuals' standard deviation over
+    the measured AME 2020 nuclides with A >= 16, with n - 5 degrees of freedom (DATA.md, rule 3),
+    and the number of those nuclides."""
+    hydrogen = _pair("H-1 mass excess, keV")
+    neutron = _pair("neutron mass excess, keV")
+    squares = []
+    for Z, N, A, _, excess, spread, measured_row in ame_rows():
+        if measured_row and A >= A_MIN:  # A14e.2: the rows the formula was fitted on
+            B, _ = binding_energy_mev(Z, N, (float(excess), float(spread)), hydrogen, neutron)
+            squares.append((B - semf_binding_mev(Z, A)) ** 2)
+    return sqrt(sum(squares) / (len(squares) - len(FITTED))), len(squares)
+
+
 def binding_evidence(scene):
     """Each nucleus's B/A from the atomic masses beside the fitted formula's B/A. The formula
-    is fitted for A >= 16 (A14e.2), so the light nuclei have no formula row."""
+    is fitted for A >= 16 (A14e.2), so the light nuclei have no formula row.
+
+    The formula carries its own standard uncertainty, the scatter of its residuals in B over the
+    fitted nuclides, divided by A for B/A; it enters in quadrature with the measured sigma, the
+    standard uncertainty of their difference (JCGM 100:2008, 5.1.2; A0.40). The nuclei are
+    members of the fitted set, so the verdict says whether a nucleus is typical of the formula's
+    scatter, not whether the formula holds."""
+    sigma_b, count = formula_sigma_mev()
     rows = []
     for name, (Z, A, per_nucleon, sigma) in binding_per_nucleon().items():
         if A < A_MIN:  # A14e.2: outside the fitted range, the formula is refused
             continue
-        measurement = measured(f"{name} binding per nucleon, MeV", f"{per_nucleon:.9f}",
-                               f"{sigma:.3e}", DIMENSIONLESS, AME_2020,
-                               note="from the AME 2020 mass excesses, A14e.1")
+        both = sqrt(sigma ** 2 + (sigma_b / A) ** 2)
+        measurement = Measurement(
+            f"{name} binding per nucleon, MeV",
+            decimal(f"{per_nucleon:.9f}", DIMENSIONLESS),
+            decimal(f"{both:.6e}", DIMENSIONLESS),
+            AME_2020,
+            f"from the AME 2020 mass excesses (A14e.1), sigma {sigma:.1e} MeV, in quadrature with "
+            f"the formula's {sigma_b:.3f} MeV / A, its residual scatter over {count} nuclides",
+        )
         prediction = decimal(f"{semf_binding_mev(Z, A) / A:.9f}", DIMENSIONLESS)
-        rows.append(("Semi-empirical formula, fitted: B/A", prediction, measurement))
+        theory = f"Semi-empirical formula, fitted: B/A, +- {sigma_b:.3f} MeV / A"
+        rows.append((theory, prediction, measurement))
     return rows
 
 
@@ -99,14 +136,41 @@ def fitted_r0():
     return fit_r0(gamow_rows())
 
 
+@functools.lru_cache(maxsize=None)
+def gamow_sigma_decades():
+    """The model's own standard uncertainty in log10 t½, decades: the residuals' standard
+    deviation over the fifteen emitters with n - 1 degrees of freedom, r0 the one fitted
+    parameter (DATA.md, rule 3)."""
+    r0 = fitted_r0()
+    residuals = [log10(half_life_model(Z, A, Q, r0)) - log10(t) for _, Z, A, Q, t, _ in gamow_rows()]
+    return sqrt(sum(r * r for r in residuals) / (len(residuals) - 1))
+
+
 def gamow_evidence(scene):
-    """Each emitter's half-life from Gamow's model beside its measured half-life (A14e.3)."""
+    """Each emitter's log10 t½ from Gamow's model beside its measured log10 t½ (A14e.3).
+
+    The comparison is in decades, where the model's error lives. The measured sigma is carried
+    to the logarithm, sigma / (t ln 10), and the model's own scatter in decades enters in
+    quadrature with it (JCGM 100:2008, 5.1.2; A0.40). The emitters are the fitted set, so the
+    verdict says whether an emitter is typical of the model's scatter."""
     rows = []
     r0 = fitted_r0()
+    spread = gamow_sigma_decades()
     for Z, A, name, measurement in EMITTERS:
         Q = next(row[3] for row in gamow_rows() if row[0] == name)
-        prediction = decimal(f"{half_life_model(Z, A, Q, r0):.9e}", SECOND)
-        rows.append((f"Gamow, one parameter r0 = {r0:.4f} fm", prediction, measurement))
+        t, sigma_t = measurement.value.value, measurement.sigma.value
+        both = sqrt((sigma_t / (t * log(10.0))) ** 2 + spread ** 2)
+        logged = Measurement(
+            f"{name} log10 half-life in s",
+            decimal(f"{log10(t):.9f}", DIMENSIONLESS),
+            decimal(f"{both:.6e}", DIMENSIONLESS),
+            measurement.source,
+            f"{measurement.note}; its sigma carried to the logarithm, in quadrature with the "
+            f"model's scatter of {spread:.3f} decades (15 emitters, one fitted parameter)",
+        )
+        prediction = decimal(f"{log10(half_life_model(Z, A, Q, r0)):.9f}", DIMENSIONLESS)
+        theory = f"Gamow, one parameter r0 = {r0:.4f} fm, +- {spread:.3f} decades"
+        rows.append((theory, prediction, logged))
     return rows
 
 
