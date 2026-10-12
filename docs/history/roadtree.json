@@ -262,5 +262,82 @@
     "analogy": "by analogy with",
     "parallel": "parallel to"
   },
-  "nodes": []
+  "nodes": [
+    {
+      "id": "greek-visual-theories",
+      "title": "Greek theories of vision, extramission and intromission",
+      "lanes": [
+        4
+      ],
+      "regions": [
+        "greece"
+      ],
+      "start": -430,
+      "start_uncertainty": 40,
+      "end": 200,
+      "end_uncertainty": 40,
+      "kind": "tradition",
+      "worldview": false,
+      "edges": [],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "4-light/greek-visual-theories.md",
+      "survey": "Greek writers disagreed about where seeing begins. In the extramission account, a visual ray or fire leaves the eye and touches the object. In the intromission account, something from the object, an image or a stream of particles, enters the eye. Theophrastus reports Democritus as an intromissionist, holding that images detach from bodies and reach the eye. Plato's Timaeus gives an extramission account: a fire within the eye, joined to daylight, forms a visual ray that carries the colours of objects to the soul. Aristotle, in De Anima II.7, located vision in the transparent medium, which light actualises, so that seeing is a change in the medium and not a ray. Galen, in On the Usefulness of the Parts, combined the two: a visual pneuma travels from the brain along the optic nerves and meets the air. The modern form of the question is about the light path. Intromission, with light arriving at the eye, is the account that survived, and the extramission geometry of visual rays was kept by later optics as a way of describing the same paths.\n\n## Sources\n\n- A. Mark Smith, From Sight to Light: The Passage from Ancient to Modern Optics (University of Chicago Press, 2014): [https://doi.org/10.7208/chicago/9780226174938.001.0001](https://doi.org/10.7208/chicago/9780226174938.001.0001)\n- Leonardo Tarán, \"Galen and Posidonius' Theory of Vision\", in Selected Papers (Brill): [https://doi.org/10.1163/9789004450714_037](https://doi.org/10.1163/9789004450714_037)\n- Baltussen, \"Theophrastus' De Sensibus and Plato's Timaeus\", in Theophrastus against the Presocratics and Plato (Brill): [https://doi.org/10.1163/9789004321113_006](https://doi.org/10.1163/9789004321113_006)\n"
+    },
+    {
+      "id": "mohist-optics",
+      "title": "The Mohist Canon's optics, the pinhole image, shadows and mirrors",
+      "lanes": [
+        4
+      ],
+      "regions": [
+        "china"
+      ],
+      "start": -350,
+      "start_uncertainty": 50,
+      "end": -200,
+      "end_uncertainty": 50,
+      "kind": "theory",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "parallel",
+          "to": "greek-visual-theories"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "4-light/mohist-optics.md",
+      "survey": "The Later Mohist texts, compiled in the fourth and third centuries BCE, include short definitions and demonstrations of optics in the Canon and its explanations. They treat the shadow as the place a light does not reach, since light travels in straight lines from its source, and they describe the pinhole image: a person standing before a small hole in a dark chamber appears inverted on the far wall, because the rays from the head and the feet cross at the hole. The same passages describe mirrors, concave and convex, and state how an image in each is upright or inverted and nearer or farther according to the distance from the mirror's surface. A.C. Graham's edition and translation of the Later Mohist logic, ethics and science put these passages into English with notes on their terms. The modern counterpart is the ray-optics account of the pinhole camera, which the Canon's demonstrations anticipate in their geometry without the apparatus of a lens or a focal length.\n\n## Sources\n\n- A.C. Graham, Later Mohist Logic, Ethics and Science (Chinese University Press, 1978), reviewed in the Bulletin of the School of Oriental and African Studies: [https://doi.org/10.1017/s0041977x00137814](https://doi.org/10.1017/s0041977x00137814)\n- \"Early Mohist Philosophy\", in An Introduction to Chinese Philosophy (Cambridge University Press, 2008): [https://doi.org/10.1017/cbo9780511800832.006](https://doi.org/10.1017/cbo9780511800832.006)\n"
+    },
+    {
+      "id": "euclid-ptolemy-optics",
+      "title": "Euclid's Optics and Ptolemy's Optics, with Ptolemy's refraction tables",
+      "lanes": [
+        4
+      ],
+      "regions": [
+        "greece"
+      ],
+      "start": -300,
+      "start_uncertainty": 25,
+      "end": 150,
+      "end_uncertainty": 25,
+      "kind": "theory",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "greek-visual-theories"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "4-light/euclid-ptolemy-optics.md",
+      "survey": "Euclid's Optics, written in Alexandria about 300 BCE, treats sight by visual rays that travel in straight lines from the eye. Its propositions relate the apparent size and position of an object to the angle the rays subtend at the eye, so that an object looks smaller the farther away it is. Ptolemy's Optics, written about 150 CE, keeps the visual rays and adds a theory of perception that includes the judgement of distance and the size of objects. Its fifth book takes up refraction: Ptolemy measured the angles of refraction of light passing from air into water and into glass, for a range of angles of incidence, and set the measured values in tables. He sought a rule that would fit them, and the rule he proposed was not the sine law that is now written for refraction. In modern form the tables are data for a function of two angles, and the sine law that now describes refraction is not the rule Ptolemy proposed.\n\n## Sources\n\n- A. Mark Smith, From Sight to Light: The Passage from Ancient to Modern Optics (University of Chicago Press, 2014): [https://doi.org/10.7208/chicago/9780226174938.001.0001](https://doi.org/10.7208/chicago/9780226174938.001.0001)\n- Gérard Simon, \"Optique et perspective: Ptolémée, Alhazen, Alberti\", Revue d'histoire des sciences 54 (2001): [https://doi.org/10.3406/rhs.2001.2128](https://doi.org/10.3406/rhs.2001.2128)\n"
+    }
+  ]
 }
