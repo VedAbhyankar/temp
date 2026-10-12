@@ -1,19 +1,22 @@
 #!/usr/bin/env python3
-"""The sources that could not be verified, listed so that the owner can find each one.
+"""The sources that could not be verified, listed so that the owner can find each document.
 
     python3 tools/unverified_sources.py build      writes docs/sources/UNVERIFIED.md
 
 The files are read through git, from a list of refs (default: HEAD, origin/wip/history-skeleton and every
 origin/wip/history-skel-lane* branch). Each path is taken from the first ref in the list that holds it. The scan
-reads the Markdown under docs/, and each line that contains "unverified" is an entry. It reads the rows of
-docs/sources/TO_READ.md whose state is "out", "unread", "to read" or "untraced" as entries too. Only Markdown is
-read, so the HTML pages of docs/history are not. Standard library only.
+reads the Markdown under docs/ and the rows of docs/sources/TO_READ.md whose state is "out", "unread", "to read"
+or "untraced". It finds two things: the works that could not be opened, once each across the files (a bullet of
+a Sources or References section marked unverified, a TO_READ row's source, or a work a sentence names as unopened),
+and the sentences that say a claim is unverified. Only Markdown is read, so the HTML pages of docs/history are not.
+Standard library only.
 """
 
 import argparse
 import re
 import subprocess
 import sys
+import unicodedata
 from pathlib import Path
 from typing import NamedTuple
 
@@ -27,7 +30,15 @@ NODES = "docs/history/nodes/"
 GENERATED = re.compile(r"\A<!--\s*generated", re.IGNORECASE)
 UNVERIFIED = re.compile(r"unverified", re.IGNORECASE)
 STATE = re.compile(r"(out|unread|to read|untraced)\b", re.IGNORECASE)
-SENTENCE_END = re.compile(r"(?<=[.;])\s+")
+SOURCES_HEADING = re.compile(r"sources|references|bibliograph", re.IGNORECASE)
+# A sentence ends at a full stop, a "!" or a "?" before a capital, a bracket, a quotation mark, an asterisk or a
+# digit. A full stop after an abbreviation (Phys. Rev., J. Acoust.) does not end one.
+SENTENCE_BREAK = re.compile(r"(?<=[.!?])\s+(?=[A-Z(\[\"“*\d])")
+ABBREVIATION_END = re.compile(
+    r"\b(?:[A-Z]|Phys|Rev|Am|Acad|Sci|Proc|Soc|Lett|Ann|Eur|Astron|Hist|Math|Mech|Trans|Nat|Imp|Comment|Brit"
+    r"|Inst|Fr|Ed|vol|ed|al|pp|no|St|Dr|Mr|Co|Ltd|Inc|Cf|cf|eds|trans|Bull|Rep|Ser|Vol|Nr)\.$"
+)
+FRAGMENT = 30
 # A link's target or a DOI may hold one pair of balanced parentheses, as DOIs of journals with a page code do.
 BALANCED = r"(?:[^\s()\[\]|<>\"'`]|\([^\s()]*\))"
 LINK = re.compile(r"\[([^\]]*)\]\(" + BALANCED + r"*\)")
@@ -38,6 +49,14 @@ CITED = re.compile(
     r"\(\s*(?:1[4-9]|20)\d\d\b|, (?:1[4-9]|20)\d\d\b|\bet al\.|\*[A-Z][^*\n]*\*|https?://|\bdoi\b",
     re.IGNORECASE,
 )
+# The note an entry gives in parentheses, "(unverified: the full text was not opened)".
+NOTE = re.compile(r"\(\s*[^()]*unverified[^()]*\)", re.IGNORECASE)
+# A work a sentence names as unopened: "since Smith's 1996 translation could not be opened".
+SINCE = re.compile(
+    r",?\s*\b(?:since|because)\s+(.+?)\s+(?:could not be opened|was not opened|was not read|has no text)\b",
+    re.IGNORECASE,
+)
+UNOPENED = re.compile(r"could not be opened|not opened|not read|no text", re.IGNORECASE)
 AREAS = {
     "history": "History road-tree nodes, by lane folder",
     "plans": "Tier plans and registers",
@@ -46,34 +65,33 @@ AREAS = {
     "to_read": "Figures still to read from TO_READ.md",
     "other": "Other documents",
 }
+TITLE = "Sources that could not be verified"
 INTRO = (
-    "This list names every source the project could not verify when it was written. Each entry is a line of a "
-    "Markdown file under docs/ that says a work is unverified, or a row of `docs/sources/TO_READ.md` whose state "
-    "is out, unread, to read or untraced. The Work column gives the citation as the line gives it, and the "
-    "What was not verified column gives the claim the line leaves open. The owner can find the document behind "
-    "an entry, read it, and tick the Found column. Lines from a branch other than HEAD name that branch in the "
-    "Where column."
+    "This list names the sources the project could not verify, in two parts. Part 1 is for finding the documents: "
+    "one row for each distinct work, with the claim it would settle and the files that cite it, so that the owner "
+    "can find the work and read it. Part 2 is for the claims: each sentence that says a claim is unverified, with "
+    "the file and the line where it stands. The counts table gives the works and the claims for each area. A work "
+    "cited in several areas is counted once, in the area where it first appears."
 )
 REBUILD = (
     "This page is built by a script, so changes made here are lost at the next build. To rebuild it, run "
     "`python3 tools/unverified_sources.py build` from the repository root, after changing the sources."
 )
 PLACE = (
-    "When a scan or a PDF of a source is found, place it in `docs/sources/` and name it after the entry's Entry "
-    "id, with its extension (for example, `history-nodes-1-heavens-aryabhatiya-1.pdf`). The agents read the files "
+    "When a scan or a PDF of a work is found, place it in `docs/sources/`, named after the work's Entry id in Part 1 "
+    "with its extension (for example, `the-aryabhatiya-of-aryabhata-clark-1930.pdf`). The agents read the files "
     "there."
 )
 
 
-class Entry(NamedTuple):
-    id: str
+class Mention(NamedTuple):
+    """A work a place in a file names as unopened, with the claim it would settle and the links on the line."""
+
     area: str
-    group: str
     work: str
-    claim: str
+    why: str
     links: tuple
     path: str
-    line: int
     ref: str
 
 
@@ -122,6 +140,25 @@ def read_sources(refs):
     return sources
 
 
+def fold(text):
+    """Text with its accents removed, as plain ASCII."""
+    return unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode("ascii")
+
+
+def clean(text):
+    """Text with its spaces collapsed, and no space before a mark of punctuation."""
+    text = " ".join(text.split())
+    return re.sub(r"\s+([,.;:)])", r"\1", text).strip()
+
+
+def shorten(text, limit=200):
+    """The text in at most about limit characters, cut at a word and ended with dots when it is cut."""
+    text = clean(text)
+    if len(text) <= limit:
+        return text
+    return text[:limit].rsplit(" ", 1)[0].rstrip(" ,;:") + "..."
+
+
 def plain(text):
     """The text of a line with its Markdown links reduced to their labels and its list mark removed.
 
@@ -131,7 +168,7 @@ def plain(text):
     text = LINK.sub(r"\1", text.replace("\\|", "|"))
     text = re.sub(r"^\s*(?:#+\s+|[-+]\s+|\d+[.)]\s+)", "", text)
     text = re.sub(r", not read\b", ", unread", text)
-    return " ".join(text.split())
+    return clean(text)
 
 
 def links_of(line):
@@ -139,6 +176,26 @@ def links_of(line):
     found = [url.rstrip(".,;:") for url in URL.findall(line)]
     found += ["https://doi.org/" + doi.rstrip(".,;:") for doi in DOI.findall(line)]
     return tuple(dict.fromkeys(found))
+
+
+def sentences(text):
+    """The sentences of a plain text. A fragment under FRAGMENT characters is joined to its neighbour."""
+    found, start = [], 0
+    for match in SENTENCE_BREAK.finditer(text):
+        if ABBREVIATION_END.search(text[start : match.start()]):
+            continue
+        found.append(text[start : match.start()])
+        start = match.end()
+    found.append(text[start:])
+    merged = []
+    for part in (clean(piece) for piece in found):
+        if not part:
+            continue
+        if merged and (len(merged[-1]) < FRAGMENT or len(part) < FRAGMENT):
+            merged[-1] = f"{merged[-1]} {part}"
+        else:
+            merged.append(part)
+    return merged
 
 
 def table_rows(lines):
@@ -161,8 +218,16 @@ def table_rows(lines):
         yield number, cells, header
 
 
+def is_state_row(path, cells, header):
+    """Whether a row of TO_READ has a state among out, unread, to read and untraced."""
+    if path != TO_READ or header is None or "state" not in header:
+        return False
+    index = header.index("state")
+    return index < len(cells) and bool(STATE.match(cells[index].strip()))
+
+
 def table_fields(cells, header):
-    """The work, the claim and the note of a table row, each column read by its header's words.
+    """The work, the label, the claim and the note of a TO_READ-style row, each column read by its header's words.
 
     A column headed Register, Id or Scenario labels the row; one whose heading names a figure, what is missing or a
     claim holds the claim; one headed Source, Reference, Work or Citation holds the work; any other column (a state,
@@ -187,97 +252,134 @@ def table_fields(cells, header):
     return " ".join(work), " ".join(label), " ".join(claim), "; ".join(note)
 
 
-def prose_fields(line):
-    """The work and the claim of a prose line: its sentences that cite a work or say it is unverified, and the latter.
-
-    A prose line may hold a whole paragraph, so the work is the citing sentences only: a year in parentheses or
-    after a comma, a titled work in italics, "et al.", a URL or a DOI.
-    """
-    sentences = SENTENCE_END.split(plain(line))
-    keep = [
-        sentence for sentence in sentences if UNVERIFIED.search(sentence) or CITED.search(sentence)
-    ]
-    marked = [sentence for sentence in sentences if UNVERIFIED.search(sentence)]
-    return " ".join(keep), " ".join(marked)
-
-
-def area_of(path):
-    """The area a path belongs to, and its group name within the area."""
-    if path == TO_READ:
-        return "to_read", path
-    if path.startswith(NODES):
-        return "history", path.split("/")[3]
-    if path.startswith("docs/history/"):
-        return "history", path
-    if path.startswith("docs/plans/"):
-        return "plans", path
-    if path.startswith("docs/tier_notes/"):
-        return "notes", path
-    if path.startswith("docs/book/"):
-        return "book", path
-    return "other", path
+def work_and_why(sentence):
+    """The work a sentence names as unopened, or None, and the claim the sentence makes without that work."""
+    match = SINCE.search(sentence)
+    if match:
+        # A named work has a capital letter (Smith's, Graham); "the text" and "its text" name no document.
+        work = clean(match.group(1))
+        if re.search(r"[A-Z]", work) and len(work) >= 8:
+            return work, clean(sentence[: match.start()] + sentence[match.end() :])
+        return None, clean(sentence)
+    note = NOTE.search(sentence)
+    if note and note.start() > 0 and UNOPENED.search(sentence) and CITED.search(sentence):
+        work = clean(URL.sub("", sentence[: note.start()])).rstrip(":").strip()
+        if len(work) >= 15:
+            return work, clean(sentence[note.start() :])
+    return None, clean(sentence)
 
 
-def slug(path):
-    """A path as a file-name stem: docs/ dropped, every other run of characters but letters and digits made a dash."""
-    stem = path[len("docs/") :] if path.startswith("docs/") else path
-    stem = stem[: -len(".md")] if stem.endswith(".md") else stem
-    return re.sub(r"[^a-z0-9]+", "-", stem.lower()).strip("-")
+def bullet_fields(line):
+    """The work a bullet of a Sources section names, minus its unverified note, and the note as the claim."""
+    text = plain(line)
+    note = NOTE.search(text)
+    body = NOTE.sub("", text)
+    kept = [part for part in sentences(clean(body)) if not UNVERIFIED.search(part)]
+    why = (
+        note.group(0).strip("()")
+        if note
+        else " ".join(part for part in sentences(text) if UNVERIFIED.search(part))
+    )
+    return clean(" ".join(kept)).rstrip("."), clean(why)
 
 
-def entries_of(path, ref, text):
-    """The entries a file gives, in line order, each with its area, group, work, claim and links."""
+def scan_file(path, ref, text):
+    """The mentions of unopened works a file gives, and its claims as (line, sentence), in line order."""
     lines = text.splitlines()
     rows = {number: (cells, header) for number, cells, header in table_rows(lines)}
-    area, group = area_of(path)
-    entries = []
-    heading = ""
+    area = area_of(path)
+    mentions, claims = [], []
+    in_sources = False
+    previous_work = ""
     for number, line in enumerate(lines, 1):
-        if line.startswith("## "):
-            heading = line[3:].strip()
+        if line.startswith("#"):
+            in_sources = bool(SOURCES_HEADING.search(line))
+        links = links_of(line)
         if number in rows:
             cells, header = rows[number]
-            state = (
-                path == TO_READ
-                and header is not None
-                and "state" in header
-                and (
-                    header.index("state") < len(cells)
-                    and STATE.match(cells[header.index("state")].strip())
-                )
-            )
-            if not (state or UNVERIFIED.search(line)):
+            if is_state_row(path, cells, header):
+                work, label, claim, note = table_fields(cells, header)
+                why = f"{label}: {claim}" if label and claim else label or claim or note
+                # "the same" and "the same Scholium" name the work of the row above, so they take its name.
+                if re.match(r"the same\b", work, re.IGNORECASE) and previous_work:
+                    work = f"{previous_work} ({work})"
+                elif work:
+                    previous_work = work
+                if work:
+                    mentions.append(Mention(area, work, shorten(why), links, path, ref))
+            if not UNVERIFIED.search(line):
                 continue
-            work, label, claim, note = table_fields(cells, header)
-            claim = claim or " ".join(plain(cell) for cell in cells if UNVERIFIED.search(cell))
-            head = f"{label}: {claim}" if label and claim else label or claim
-            claim = f"{head} [{note}]" if note and head else head or note
+            source = " ".join(plain(cell) for cell in cells if cell)
         else:
             if not UNVERIFIED.search(line):
                 continue
-            work, claim = prose_fields(line)
-        entries.append((number, work, claim, links_of(line)))
-    name_group = heading if path == TO_READ else group
-    return [
-        Entry(
-            id=f"{slug(path)}-{index}",
-            area=area,
-            group=name_group,
-            work=work,
-            claim=claim,
-            links=links,
-            path=path,
-            line=number,
-            ref=ref,
+            if in_sources and line.startswith("- "):
+                work, why = bullet_fields(line)
+                if work:
+                    mentions.append(Mention(area, work, shorten(why), links, path, ref))
+                claims.append((number, plain(line)))
+                continue
+            source = plain(line)
+        for sentence in sentences(source):
+            if not UNVERIFIED.search(sentence):
+                continue
+            claims.append((number, sentence))
+            work, why = work_and_why(sentence)
+            if work:
+                mentions.append(Mention(area, work, shorten(why), links, path, ref))
+    return mentions, claims
+
+
+def area_of(path):
+    """The area a path belongs to."""
+    if path == TO_READ:
+        return "to_read"
+    if path.startswith("docs/history/"):
+        return "history"
+    if path.startswith("docs/plans/"):
+        return "plans"
+    if path.startswith("docs/tier_notes/"):
+        return "notes"
+    if path.startswith("docs/book/"):
+        return "book"
+    return "other"
+
+
+def collect(sources):
+    """The distinct works, each with the files that cite it, and every claim, from every file read."""
+    works, claims = {}, []
+    for path, ref, text in sources:
+        mentions, found = scan_file(path, ref, text)
+        for number, sentence in found:
+            claims.append((area_of(path), path, ref, number, sentence))
+        for mention in mentions:
+            key = re.sub(r"[^a-z0-9]", "", fold(mention.work).lower())
+            record = works.get(key)
+            if record is None:
+                record = works[key] = {
+                    "area": mention.area,
+                    "work": mention.work,
+                    "why": mention.why,
+                    "links": [],
+                    "cited": [],
+                }
+            record["links"] += [link for link in mention.links if link not in record["links"]]
+            citation = mention.path if mention.ref == HEAD else f"{mention.path} ({mention.ref})"
+            if citation not in record["cited"]:
+                record["cited"].append(citation)
+    return works, claims
+
+
+def assign_ids(works):
+    """A stable, file-name-safe id for each work: its words folded to a dash-joined slug, numbered when repeated."""
+    counts = {}
+    for record in works.values():
+        base = (
+            re.sub(r"[^a-z0-9]+", "-", fold(record["work"]).lower()).strip("-")[:60].rstrip("-")
+            or "work"
         )
-        for index, (number, work, claim, links) in enumerate(entries, 1)
-    ]
-
-
-def group_order(name):
-    """Groups read in lane order: a numbered lane folder by its number, other groups by name after them."""
-    head = name.split("-")[0]
-    return (0, int(head), name) if head.isdigit() else (1, 0, name)
+        counts[base] = counts.get(base, 0) + 1
+        record["id"] = base if counts[base] == 1 else f"{base}-{counts[base]}"
 
 
 def esc(text):
@@ -285,58 +387,55 @@ def esc(text):
     return text.replace("|", "\\|")
 
 
-def render(entries):
-    """The page: the intro, a count per area, then one table per group in each area."""
-    counts = {area: 0 for area in AREAS}
-    for entry in entries:
-        counts[entry.area] += 1
-    out = [
-        "# Sources that could not be verified",
-        "",
-        INTRO,
-        "",
-        REBUILD,
-        "",
-        PLACE,
-        "",
-        "| Area | Entries |",
-        "| --- | --- |",
+def render(works, claims):
+    """The page: the intro, the counts, Part 1 (the works to find) and Part 2 (the claims, by file)."""
+    order = list(AREAS)
+    work_counts = {area: 0 for area in AREAS}
+    claim_counts = {area: 0 for area in AREAS}
+    for record in works.values():
+        work_counts[record["area"]] += 1
+    for area, *_ in claims:
+        claim_counts[area] += 1
+    out = [f"# {TITLE}", "", INTRO, "", REBUILD, "", PLACE, "", "## Counts", ""]
+    out += ["| Area | Works | Claims left open |", "| --- | ---: | ---: |"]
+    out += [f"| {AREAS[area]} | {work_counts[area]} | {claim_counts[area]} |" for area in order]
+    out += [f"| Total | {len(works)} | {len(claims)} |", ""]
+    out += ["## Part 1: Documents to find", ""]
+    out += [
+        "| Entry id | Work (author, title, year as written) | Why it is needed | Link tried | Cited in | Found |"
     ]
-    out += [f"| {AREAS[area]} | {counts[area]} |" for area in AREAS]
-    out += [f"| Total | {len(entries)} |", ""]
-    for area in AREAS:
-        mine = [entry for entry in entries if entry.area == area]
+    out += ["| --- | --- | --- | --- | --- | --- |"]
+    for record in sorted(works.values(), key=lambda r: order.index(r["area"])):
+        out.append(
+            f"| {record['id']} | {esc(record['work'])} | {esc(record['why'])} "
+            f"| {esc(' '.join(record['links']))} | {esc(', '.join(record['cited']))} |  |"
+        )
+    out += ["", "## Part 2: Claims left open", ""]
+    for area in order:
+        mine = sorted((c for c in claims if c[0] == area), key=lambda c: (c[1], c[3]))
         if not mine:
             continue
-        out += [f"## {AREAS[area]}", ""]
-        for group in sorted({entry.group for entry in mine}, key=group_order):
-            out += [f"### {group}", ""]
-            out += [
-                "| Entry | Work cited, as the line gives it | What was not verified | Link on the line | Where | Found |",
-                "| --- | --- | --- | --- | --- | --- |",
-            ]
-            for entry in (e for e in mine if e.group == group):
-                where = f"{entry.path}, line {entry.line}"
-                if entry.ref != HEAD:
-                    where += f", on {entry.ref}"
-                links = " ".join(entry.links)
-                out.append(
-                    f"| {entry.id} | {esc(entry.work)} | {esc(entry.claim)} | {esc(links)} | {esc(where)} |  |"
-                )
+        out += [f"### {AREAS[area]}", ""]
+        for path in dict.fromkeys(c[1] for c in mine):
+            ref = next(c[2] for c in mine if c[1] == path)
+            label = path if ref == HEAD else f"{path} (on {ref})"
+            out += [f"#### {label}", ""]
+            out += [f"- Line {c[3]}: {c[4]}" for c in mine if c[1] == path]
             out.append("")
     return "\n".join(out).rstrip("\n") + "\n"
 
 
 def build(refs):
-    """Writes docs/sources/UNVERIFIED.md and prints the entries per area."""
+    """Writes docs/sources/UNVERIFIED.md and prints the works and the claims per area."""
     refs = checked_refs(refs)
-    entries = []
-    for path, ref, text in read_sources(refs):
-        entries += entries_of(path, ref, text)
-    (ROOT / OUT).write_text(render(entries), encoding="utf-8")
+    works, claims = collect(read_sources(refs))
+    assign_ids(works)
+    (ROOT / OUT).write_text(render(works, claims), encoding="utf-8")
     for area, title in AREAS.items():
-        print(f"{title}: {sum(1 for e in entries if e.area == area)}")
-    print(f"total: {len(entries)}; wrote {OUT}")
+        n_works = sum(1 for record in works.values() if record["area"] == area)
+        n_claims = sum(1 for claim in claims if claim[0] == area)
+        print(f"{title}: works {n_works}, claims {n_claims}")
+    print(f"total: works {len(works)}, claims {len(claims)}; wrote {OUT}")
 
 
 def main(argv=None):
