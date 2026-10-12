@@ -14,6 +14,7 @@ edges:
 - builds-on: light-quanta
 - builds-on: spectral-analysis
 - parallel: einstein-specific-heat-1907
+- builds-on: rutherford-nuclear-atom
 tiers: []
 chapters: []
 status: survey

@@ -3322,6 +3322,10 @@
         {
           "type": "transmitted-to",
           "to": "hertzian-waves"
+        },
+        {
+          "type": "transmitted-to",
+          "to": "special-relativity"
         }
       ],
       "tiers": [
@@ -3975,6 +3979,10 @@
         {
           "type": "parallel",
           "to": "einstein-specific-heat-1907"
+        },
+        {
+          "type": "builds-on",
+          "to": "rutherford-nuclear-atom"
         }
       ],
       "tiers": [],

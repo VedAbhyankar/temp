@@ -13,6 +13,7 @@ edges:
 - builds-on: faraday-induction-and-lines
 - builds-on: weber-electrodynamics
 - transmitted-to: hertzian-waves
+- transmitted-to: special-relativity
 tiers: [11a, 11b, 11c, 11d]
 chapters: [19-the-field]
 status: survey

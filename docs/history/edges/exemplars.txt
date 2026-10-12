@@ -5,7 +5,6 @@ kerala-school parallel gregory-leibniz-series
 ibn-al-haytham-optics transmitted-to kamal-al-din-al-farisi-optics
 maxwell-electrodynamics refutes action-at-a-distance-electrodynamics
 maxwell-electrodynamics transmitted-to maxwellians
-maxwell-electrodynamics transmitted-to special-relativity
 bose-einstein-statistics transmitted-to fermi-dirac-statistics
 bose-einstein-statistics transmitted-to quantum-mechanics
 bose-einstein-statistics transmitted-to superfluidity

@@ -1,5 +1,0 @@
-cathode-rays-and-the-electron builds-on faraday-induction-and-lines
-cathode-rays-and-the-electron analogy kinetic-theory-of-gases
-rutherford-nuclear-atom builds-on cathode-rays-and-the-electron
-rutherford-nuclear-atom builds-on coulomb-force-laws
-rutherford-nuclear-atom refutes cathode-rays-and-the-electron
