@@ -5,6 +5,7 @@ from engine.tier0_kinematics_scalar.assumptions import Assumption
 
 _PKG = "engine.tier19_stars"
 _T = "tests/test_tier19_assumptions.py::test_"
+_E = "tests/test_tier19_eddington.py::test_"
 
 ASSUMPTIONS = (
     Assumption(
@@ -20,6 +21,19 @@ ASSUMPTIONS = (
             f"{_T}an_index_above_3_is_refused_by_a19_1",
             f"{_T}a_radiation_share_above_the_bound_is_refused_by_a19_1",
             f"{_T}a19_1_admits_the_standard_model_and_the_polytropes",
+        ],
+    ),
+    Assumption(
+        "A19.2",
+        "Electron scattering is the only opacity: kappa = 0.2 (1 + X) cm^2/g, fully ionised",
+        "The gas is fully ionised, so its only opacity is Thomson scattering by free electrons, kappa = 0.02 (1 + X) "
+        "m^2/kg (0.2 (1 + X) cm^2/g), with X the hydrogen mass fraction. Bound-free and free-free absorption are left "
+        "out, which is why the Eddington luminosity is a bound and not a stellar value. The check refuses a hydrogen "
+        "fraction outside [0, 1], on its line.",
+        [f"{_PKG}.eddington.electron_scattering_opacity", f"{_PKG}.eddington.eddington_luminosity"],
+        [
+            f"{_E}the_opacity_of_pure_helium_is_0_2_cm2_per_g_or_0_02_m2_per_kg",
+            f"{_E}a19_2_refuses_a_hydrogen_fraction_outside_zero_one",
         ],
     ),
 )
