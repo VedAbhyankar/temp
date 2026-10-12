@@ -14,6 +14,7 @@ edges:
 - builds-on: light-quanta
 - builds-on: boltzmann-statistical-mechanics
 - transmitted-to: quantum-mechanics
+- transmitted-to: superfluidity
 tiers: [12, 14d]
 chapters: []
 status: survey

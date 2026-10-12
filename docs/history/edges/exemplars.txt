@@ -5,4 +5,3 @@ kerala-school parallel gregory-leibniz-series
 maxwell-electrodynamics refutes action-at-a-distance-electrodynamics
 maxwell-electrodynamics transmitted-to maxwellians
 bose-einstein-statistics transmitted-to fermi-dirac-statistics
-bose-einstein-statistics transmitted-to superfluidity
