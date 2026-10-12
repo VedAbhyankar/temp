@@ -466,4 +466,6 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A13a.0.3 | 13 | engine | The explicit scheme is stable only for r at most one half | - |
 | A13a.0.4 | 13 | engine | Crank-Nicolson is stable for every diffusion number | - |
 | A13a.0.5 | 13 | engine | The truncation error is second order in dx at a fixed diffusion number | - |
-| A13a.1.1 | 13 | engine | The current carries the dye on a periodic grid, and the Courant number is at most one | - |
+| A13a.1.1 | 13 | engine | The current carries the dye by the upwind flux form, and the Courant number is at most one | - |
+| A13a.1.2 | 13 | engine | The grid of the current is periodic: the dye leaving one end enters the other | - |
+| A13a.1.3 | 13 | engine | Advection and diffusion are split: one step of each in turn, labelled first order | - |

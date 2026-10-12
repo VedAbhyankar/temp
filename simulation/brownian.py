@@ -11,7 +11,14 @@ grain, which then keeps the velocity it was drawn with at T and flies straight.
 import math
 import random
 
-from engine.tier0_kinematics_scalar.quantity import METRE, Quantity, decimal, require, sqrt
+from engine.tier0_kinematics_scalar.quantity import (
+    METRE,
+    METRE_PER_SECOND,
+    Quantity,
+    decimal,
+    require,
+    sqrt,
+)
 from engine.tier1_vectors.vector import Vector
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier12_thermodynamics import brownian
@@ -33,11 +40,14 @@ class BrownianSystem:
     kind = "brownian grains"
 
     def __init__(self, name, count, radius, density, temperature, viscosity, liquid_density,
-                 interval, axes, seed, kicks):  # fmt: skip
+                 interval, axes, seed, kicks, drift=None):  # fmt: skip
         self.name, self.count, self.radius, self.density = name, count, radius, density
         self.temperature, self.viscosity = temperature, viscosity
         self.liquid_density, self.interval = liquid_density, interval
         self.axes, self.seed, self.kicks = axes, seed, kicks
+        # A13a.1.1: a current's velocity along the first axis, carrying every grain; None in still water
+        self.drift = None if drift is None else Vector(
+            drift, *([Quantity(0.0, METRE_PER_SECOND)] * (axes - 1)))  # fmt: skip
         a, eta = radius.value, viscosity.value
         self.mass = 4.0 / 3.0 * math.pi * a**3 * density.value
         self.drag = brownian.drag_coefficient(eta, a)  # A12.85
@@ -91,17 +101,28 @@ class BrownianSystem:
     def _tick(self):
         uniforms = self._uniforms()
         if self.kicks:  # A12.90: the liquid kicks the grain, each interval one Gaussian step
-            moves = [brownian.step(self.axes, self.spread, uniforms) for _ in self.places]
+            diffusive = [brownian.step(self.axes, self.spread, uniforms) for _ in self.places]
         else:  # A12.90 bent: no kicks, a straight flight
-            moves = [velocity * self.interval for velocity in self.velocities]
+            diffusive = [velocity * self.interval for velocity in self.velocities]
+        # A13a.1.1: the current carries each grain by its drift times the interval, the walk added
+        moves = diffusive if self.drift is None else [
+            move + self.drift * self.interval for move in diffusive]  # fmt: skip
         self.places = [place + move for place, move in zip(self.places, moves)]
-        self.steps.append([[c.value for c in move.components] for move in moves])
+        self.steps.append([[c.value for c in move.components] for move in diffusive])
         self.ticks += 1
-        squares = [sum(c.value**2 for c in p.components) for p in self.places]
+        centre = self._centre()
+        squares = [sum((c.value - k) ** 2 for c, k in zip(p.components, centre))
+                   for p in self.places]  # fmt: skip
         self.axis_total += math.fsum(c * c for step in self.steps[-1] for c in step)
         self.record["tick"].append(self.ticks)
         self.record["mean square"].append(math.fsum(squares) / self.count)
         self.record["avogadro"].append(self._avogadro())
+
+    def _centre(self):
+        """The current's carry of the dye's centre so far, per axis, as plain numbers (A13a.1.1)."""
+        if self.drift is None:
+            return [0.0] * self.axes
+        return [c.value * self.ticks * self.interval.value for c in self.drift.components]
 
     def displacements(self):
         """Every grain's displacement in each interval so far: lists of plain numbers."""
@@ -124,7 +145,7 @@ class BrownianMixin:
     """The Scene's call for Brownian grains."""
 
     def add_brownian_grains(self, name, count, radius, temperature, viscosity, interval,
-                            density=None, liquid_density=None, axes=2, seed=1):  # fmt: skip
+                            density=None, liquid_density=None, axes=2, seed=1, drift=None):  # fmt: skip
         """`count` grains of `radius` in a liquid of `viscosity` at `temperature`, each place
         marked every `interval`, in `axes` axes; `density` the grains' (gamboge's 1200 kg/m^3
         unless given), `liquid_density` the liquid's (water's 1000 unless given). Kicked by
@@ -144,9 +165,11 @@ class BrownianMixin:
                             (viscosity, "viscosity")):  # fmt: skip
             if value.lower <= 0.0:  # A12.85, A12.86
                 raise ValueError(f"a {role} above zero, not {value!r}")
+        if drift is not None:  # A13a.1.1: a current's speed along the first axis, as a velocity
+            require(drift, METRE_PER_SECOND, "a current's speed")
         kicks = self.rule("A12.90")  # A12.90: the liquid kicks its grains, as the universe has it
         system = BrownianSystem(name, count, radius, density, temperature, viscosity,
-                                liquid_density, interval, axes, seed, kicks)  # fmt: skip
+                                liquid_density, interval, axes, seed, kicks, drift)  # fmt: skip
         return self.add_system(system)
 
 

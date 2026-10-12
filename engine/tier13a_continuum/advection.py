@@ -6,7 +6,7 @@ law, with the flux J = u c through each place's face, is
     dc/dt + d(u c)/dx = 0,
 
 so the dye moves downstream at u without changing its shape in the exact solution. The grid is
-periodic: the dye leaving one end enters the other (A13a.1.1).
+periodic: the dye leaving one end enters the other (A13a.1.2).
 
 The scheme is first-order upwind in flux form. Each face between places i and i + 1 carries the
 flux taken from its upstream side, F = u c_i for u >= 0 and F = u c_{i+1} for u < 0, and each
@@ -27,6 +27,8 @@ step is an exact shift by one place. The tests measure the variance's growth aga
 
 Plain floats and the math module only, as in the rest of engine/.
 """
+
+from engine.tier13a_continuum.diffusion import crank_nicolson_step, diffusion_number
 
 # The Courant bound's tolerance: C computed in floats can exceed one by a few ulps when dt is
 # taken as exactly dx / |u|, so the bound is checked with this slack and no more (A13a.1.1).
@@ -50,9 +52,9 @@ def upwind_step(c, u, dx, dt):
     if courant > 1.0 + CFL_TOLERANCE:  # A13a.1.1: the Courant number |u| dt / dx at most one
         raise ValueError(f"the upwind step is stable only for |u| dt / dx <= 1, not {courant}")
     # F[i] is the flux through the face between places i and i + 1, taken from the upstream place.
-    flux = [u * c[i] if u >= 0.0 else u * c[(i + 1) % n] for i in range(n)]
+    flux = [u * c[i] if u >= 0.0 else u * c[(i + 1) % n] for i in range(n)]  # A13a.1.2: the seam's face wraps
     ratio = dt / dx
-    return [c[i] - ratio * (flux[i] - flux[i - 1]) for i in range(n)]
+    return [c[i] - ratio * (flux[i] - flux[i - 1]) for i in range(n)]  # A13a.1.2: flux[-1] wraps to the first place
 
 
 def run(c, u, dx, dt, steps):
@@ -61,3 +63,13 @@ def run(c, u, dx, dt, steps):
     for _ in range(steps):
         c = upwind_step(c, u, dx, dt)
     return c
+
+
+def split_step(c, u, diffusivity, dx, dt):
+    """One split step: the upwind advection by u for dt, then the Crank-Nicolson diffusion by D
+    for dt (A13a.1.3). Lie splitting of the two exact flows has the local error (dt^2/2) [A, B] per step,
+    that is (dt/2) [A, B] per unit time, where A = -u d/dx and B = D d2/dx2; the two commute with constant coefficients, so in the
+    continuum that error is zero and what remains is the two sub-steps' own truncation: first
+    order from the upwind step, second from Crank-Nicolson (labelled estimate)."""
+    advected = upwind_step(c, u, dx, dt)
+    return crank_nicolson_step(advected, diffusion_number(diffusivity, dt, dx))  # A13a.1.3: one of each, in turn

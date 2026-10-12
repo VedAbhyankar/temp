@@ -12,7 +12,7 @@ tests; the sandbox does not yet draw a field, so the preset shows the walkers al
 Build calls only the Scene's public methods, the calls the sandbox's controls make.
 """
 
-from engine.tier0_kinematics_scalar.quantity import METRE, SECOND, decimal
+from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, decimal
 from engine.tier12_thermodynamics.units import KELVIN, PASCAL_SECOND
 from simulation.presets.preset import Preset
 
@@ -28,7 +28,29 @@ def dye_spreads(scene):
     scene.stop_at_time(decimal("1000", SECOND))
 
 
+STREAM_SPEED = decimal("1e-3", METRE_PER_SECOND)  # illustrative: a millimetre a second (A13a.1.1)
+
+
+def dye_in_a_stream(scene):
+    scene.set_axes(1)
+    scene.set_step_size(INTERVAL)
+    scene.add_brownian_grains("Fluorescein in a stream, 0.577 nm", 10000, decimal("0.577e-9", METRE),
+                              decimal("298.15", KELVIN), decimal("0.89e-3", PASCAL_SECOND),
+                              INTERVAL, axes=1, seed=13, drift=STREAM_SPEED)  # fmt: skip
+    scene.stop_at_time(decimal("1000", SECOND))
+
+
 TIER13A_PRESETS = [
+    Preset(
+        "DYE_IN_A_STREAM",
+        "A drop of dye carried by a stream",
+        "The same 10 000 fluorescein walkers, carried downstream at an illustrative 1 mm/s while "
+        "they spread as in still water; each place marked every 250 s on one axis.",
+        dye_in_a_stream,
+        focus="Fluorescein in a stream, 0.577 nm",
+        view="systems",
+        tier="13a",
+    ),
     Preset(
         "DYE_SPREADS",
         "A drop of dye spreading in water",

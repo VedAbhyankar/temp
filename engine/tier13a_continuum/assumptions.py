@@ -79,13 +79,13 @@ ASSUMPTIONS = (
     ),
     Assumption(
         "A13a.1.1",
-        "The current carries the dye on a periodic grid, and the Courant number is at most one",
-        "The dye is carried by a uniform current u by the first-order upwind flux form on a "
-        "periodic grid: the dye leaving one end enters the other, and the sum c_i dx is conserved "
-        "to rounding. The step is taken only for the Courant number C = |u| dt / dx at most one, "
-        "to the slack CFL_TOLERANCE; above it the highest mode's factor |1 - 2C| exceeds one. "
-        "The numerical diffusion u dx (1 - C) / 2 is a labelled estimate of the modified equation, "
-        "not checked in code.",
+        "The current carries the dye by the upwind flux form, and the Courant number is at most one",
+        "The dye is carried by a uniform current u by the first-order upwind flux form, the flux "
+        "taken from the upstream place, so the sum c_i dx is conserved to rounding. The step is "
+        "taken only for the Courant number C = |u| dt / dx at most one, to the slack "
+        "CFL_TOLERANCE; above it the highest mode's factor |1 - 2C| exceeds one. The numerical "
+        "diffusion u dx (1 - C) / 2 is a labelled estimate of the modified equation; no code "
+        "checks it. The drift of the walkers in a stream is the same current, carried exactly.",
         [
             f"{_ADV}.upwind_step",
             f"{_ADV}.courant_number",
@@ -96,6 +96,28 @@ ASSUMPTIONS = (
             f"{_ADV_TESTS}test_the_upwind_step_refuses_a_courant_number_above_one",
             f"{_ADV_TESTS}test_at_courant_one_the_upwind_step_is_an_exact_shift_by_one_place",
             f"{_ADV_TESTS}test_the_numerical_diffusion_is_the_labelled_estimate_u_dx_one_minus_c_over_two",
+            "tests/test_tier13a_stream.py::test_the_stream_preset_is_registered_and_its_walkers_drift_with_the_current",
         ],
+    ),
+    Assumption(
+        "A13a.1.2",
+        "The grid of the current is periodic: the dye leaving one end enters the other",
+        "The upwind step's last face wraps to the first place, so the dye leaving the downstream "
+        "end enters the upstream one and the sum c_i dx is conserved across the seam. Unlike "
+        "13a.0's no-flux ends (A13a.0.1), these ends are not walls: the profile must stay off the "
+        "seam for the closed form to hold.",
+        [f"{_ADV}.upwind_step"],
+        ["tests/test_tier13a_stream.py::test_the_periodic_ends_carry_the_dye_across_the_seam_and_keep_it"],
+    ),
+    Assumption(
+        "A13a.1.3",
+        "Advection and diffusion are split: one step of each in turn, labelled first order",
+        "A split step is one upwind advection step then one Crank-Nicolson diffusion step at the "
+        "diffusion number of 13a.0. Lie splitting's error is (dt/2) [A, B] per unit time, which is zero "
+        "for constant-coefficient advection and diffusion in the continuum; the error that remains "
+        "is the sub-steps' own truncation, first order in dt from the upwind step (labelled "
+        "estimate; no code checks it).",
+        [f"{_ADV}.split_step"],
+        ["tests/test_tier13a_stream.py::test_the_split_step_is_one_advection_step_then_one_diffusion_step"],
     ),
 )
