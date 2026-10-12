@@ -317,16 +317,30 @@ At one minute the model's limit, 0.4647, agrees with the 874-livre sled's 0.4645
 of order a second, and the creep from 2 s to a minute is slow, about 0.004; one time scale cannot give both. A law with two
 time scales is the re-opening of A8.24 the data call for. This section does not make it.
 
-### The preset that was not built
+### The preset
 
-The `COULOMBS_REPOSE` preset is not built, and this section records why, with measurements. A step of a one-sled scene
-with contact and Tier 8's solver costs about 24 ms (500 steps of 0.001 s in 12.2 s of wall time). A minute of rest at a
-0.01 s step is 6000 steps, about 2.4 minutes; the two-hour rest at 0.001 s is 7.2 million steps, some 48 hours. The scene
-has one step size for a run, and the breakout is read to the step: the pull's rise per step must be small against the
-0.0004 of μ, about 5 N of the 11 893 N. The rest counter also runs during the pull: a pull that rises at 100 N/s takes about
-55 s to reach the start, so the rest at breakout is the printed rest plus that time, which Coulomb's rest figure does not include. The owner decides
-how the long rests are run (a saved run under decision 6, a coarser rest step, or the rest read at breakout); this section
-takes no side.
+`COULOMBS_REPOSE` runs four 2474-livre oak sleds, each set at its rest age at the start (A8.24, `Scene.set_rest_age`):
+½ s, 2 s, 1 min and 2 h. A sled's counter stops when it slides, so the rests are not simulated: each run is the pull
+alone, and the whole preset takes about 13 s. The pull begins at 99.9 % of the model's start and rises ten times
+that start each second, in 0.1 ms steps; a watch notes 1 mm/s, and the start is stepped back along the sled's
+acceleration (a = (F − μ_k N) / m), a correction of 0.25 to 0.7 ms. The explainer is `simulation/presets/explainers/COULOMBS_REPOSE.md`.
+
+From `python3 tools/run_preset.py COULOMBS_REPOSE` (the starts in newtons, σ from Coulomb's last livre):
+
+| Rest | Run | Coulomb | Model | Run, σ | Model, σ |
+|---|---|---|---|---|---|
+| ½ s | 3039 N | 2817 N (σ 4.9) | 3030 N | +45 | +43 |
+| 2 s | 5028 N | 5317 N (σ 5.3) | 5018 N | −55 | −57 |
+| 1 min | 5538 N | 5365 N (σ 5.3) | 5526 N | +33 | +31 |
+| 2 h | 5538 N | 5365 N (σ 5.3) | 5526 N | +33 | +31 |
+
+The run follows the model within 0.3 % (9 to 11 N) at each rest. The 1 min and 2 h rows are one sled: the law at
+60 s and at 7200 s differs by e^(−60 / 0.943), about 10⁻²⁸. The run's residual 0.3 % over the model is not yet
+explained; the scene's normal force at the sled's centre may carry it. The model fails at the short rests and holds
+at a minute, as the fit above says.
+
+The livre factor, 0.4895 kg, is the conventional value (two marcs of 244.75 g) and is not traced to a page here; the
+Zupko (1978) source was not checked. The factor sets the loads and the forces in newtons, not μ.
 
 ## Friction in the scene
 
