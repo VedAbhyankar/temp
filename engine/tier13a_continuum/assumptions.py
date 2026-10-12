@@ -1,4 +1,4 @@
-"""Tier 13a.0's engine assumptions, the ones a field on a grid brings, in Tier 0's form.
+"""Tier 13a's engine assumptions (13a.0 and 13a.1), the ones a field on a grid brings, in Tier 0's form.
 
 Each states where it is enforced and where it is checked. The assumptions of Tiers 0 to 12
 still hold where this tier's grid meets them.
@@ -8,6 +8,8 @@ from engine.tier0_kinematics_scalar.assumptions import Assumption
 
 _PKG = "engine.tier13a_continuum.diffusion"
 _TESTS = "tests/test_tier13a_diffusion.py::"
+_ADV = "engine.tier13a_continuum.advection"
+_ADV_TESTS = "tests/test_tier13a_advection.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -73,6 +75,27 @@ ASSUMPTIONS = (
         [
             f"{_TESTS}test_halving_dx_cuts_the_truncation_error_by_four",
             f"{_TESTS}test_the_grid_profile_is_within_one_percent_of_the_closed_form",
+        ],
+    ),
+    Assumption(
+        "A13a.1.1",
+        "The current carries the dye on a periodic grid, and the Courant number is at most one",
+        "The dye is carried by a uniform current u by the first-order upwind flux form on a "
+        "periodic grid: the dye leaving one end enters the other, and the sum c_i dx is conserved "
+        "to rounding. The step is taken only for the Courant number C = |u| dt / dx at most one, "
+        "to the slack CFL_TOLERANCE; above it the highest mode's factor |1 - 2C| exceeds one. "
+        "The numerical diffusion u dx (1 - C) / 2 is a labelled estimate of the modified equation, "
+        "not checked in code.",
+        [
+            f"{_ADV}.upwind_step",
+            f"{_ADV}.courant_number",
+            f"{_ADV}.run",
+        ],
+        [
+            f"{_ADV_TESTS}test_the_dye_carried_by_a_current_moves_its_centre_and_keeps_its_mass",
+            f"{_ADV_TESTS}test_the_upwind_step_refuses_a_courant_number_above_one",
+            f"{_ADV_TESTS}test_at_courant_one_the_upwind_step_is_an_exact_shift_by_one_place",
+            f"{_ADV_TESTS}test_the_numerical_diffusion_is_the_labelled_estimate_u_dx_one_minus_c_over_two",
         ],
     ),
 )

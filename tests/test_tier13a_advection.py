@@ -77,7 +77,7 @@ def test_at_courant_one_the_upwind_step_is_an_exact_shift_by_one_place():
 def test_the_numerical_diffusion_is_the_labelled_estimate_u_dx_one_minus_c_over_two():
     from engine.tier13a_continuum import advection, diffusion
 
-    # ESTIMATE, labelled, not a theorem: the first-order upwind step has the modified equation
+    # ESTIMATE, labelled: the first-order upwind step has the modified equation
     # c_t + u c_x = D_num c_xx + O(dx^2), with D_num = u dx (1 - C) / 2 (A13a.1.1). Its variance
     # therefore grows at 2 D_num. The measured rate from the trigger's run must match the estimate.
     x = diffusion.positions(PLACES, DX)
