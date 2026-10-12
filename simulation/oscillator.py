@@ -190,6 +190,8 @@ def _find_line(scene, component, obj):
     if any(isinstance(r.element, Spring) and r.element.cubic is not None for r in links):
         return None, ("A9.24", "is held by a cubic spring, whose period depends on its swing")
     drives = [d for (i, _), d in component.drives.items() if i == obj.id]
+    if any(getattr(d, "phase_walkers", False) for d in drives):  # A9.29: walkers' phases are no linear law
+        return None, ("A9.29", "is pushed by walkers as phase oscillators, whose force no linear law gives")
     if len(drives) > 1:
         return None, ("A9.25", "is held by more than one drive, and a closed form takes one")
     place, speed = obj.particle.x.nominal(), obj.particle.v.nominal()

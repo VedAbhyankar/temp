@@ -123,6 +123,7 @@ from simulation.fluids import FluidsMixin
 from simulation.induction import InductionMixin
 from simulation.optics import OpticsMixin
 from simulation.phase_patch import PhasePatchMixin
+from simulation.walkers import WalkersMixin
 from simulation.prescribed import PrescribedMixin
 from simulation.rockets import RocketsMixin
 from simulation.wave_bench import WaveBenchMixin
@@ -606,6 +607,7 @@ class Scene(
     EinsteinMixin,
     GasesMixin,
     PhasePatchMixin,
+    WalkersMixin,
 ):
     """Bodies on a line, in a plane or in space, moved together on one clock."""
 
@@ -648,6 +650,7 @@ class Scene(
         self._constraints = holding.Constraints()  # Tier 8: friction, joints, the solver
         self._materials = {}  # Tier 9: a body's material, for its speed of sound (A9.20)
         self._oscillation = oscillation.Oscillation()  # Tier 9: springs, dashpots, drives
+        self._walker_sets = {}  # Tier 9 (A9.29): walkers as phase oscillators on decks
         self._lagrangian = generalized.Systems()  # Tier 10: systems in generalized coordinates
         self._planet_latitude = None  # A5.30: the planet does not turn unless the scene asks
         self._planet_spins = False  # A5.45: a centred planet turns only when the scene asks
@@ -4145,7 +4148,9 @@ class Scene(
                 growing.at(middle, self._step_size)
             if world and self._world_bodies():
                 self.world().step(self._step_size)  # A5.7: the World steps the bodies with a mass
+            self._walkers_before()  # A9.29: the deck's acceleration at the step's start
             self._oscillation.step(self)  # A9.17: the springs step the bodies they hold
+            self._walkers_after()  # A9.29: the walkers' phases advance with the deck
             self._charges.step(self)  # A11.12: Boris steps the charges
             for obj in self._objects.values():
                 if self._oscillation.holds(obj.id) or self._charges.holds(obj.id):

@@ -1992,4 +1992,20 @@ TIER9_ASSUMPTIONS = (
             "_g_over_rho_c_d_a",
         ],
     ),
+    Assumption(
+        "A9.29",
+        "Walkers on a deck are phase oscillators: each phase moves by omega - beta y'' cos(theta), and the reduction holds while beta |y''| stays below omega_bar",
+        "Each walker's push on the deck is F cos(theta), its phase pulled by the deck's acceleration: theta' = omega - beta y'' cos(theta), the deck's y'' read at the step's start and held through the step. The frequencies omega are drawn from a Lorentzian of the stated centre and half-width, from a seed, truncated at 20 half-widths. The reduction leaves out the walker's body and where its foot falls on the deck, the second harmonic of the deck's motion, the gait's variation from step to step, and the fluctuations of a finite sample of walkers; the run is refused at the step where beta |y''| reaches omega_bar.",
+        [
+            "simulation.walkers.WalkerSet.before",
+            "simulation.walkers.WalkersMixin.add_walkers",
+            "engine.tier9_oscillation.walkers.lorentzian_frequencies",
+        ],
+        [
+            "tests/test_tier9_walkers.py::test_a_walker_crowd_past_the_reduction_is_refused",
+            "tests/test_tier9_walkers.py::test_below_the_critical_crowd_the_sway_dies",
+            "tests/test_tier9_walkers.py::test_above_the_critical_crowd_the_sway_grows",
+            "tests/test_tier9_walkers.py::test_the_emergent_threshold_lies_within_ten_percent_of_the_closed_form",
+        ],
+    ),
 )

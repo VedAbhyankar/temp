@@ -269,6 +269,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A9.26 | 9 | simulation | A speed of sound below the speed of light | - |
 | A9.27 | 9 | engine | Air drag grows as the square of the speed | - |
 | A9.28 | 9 | simulation | A drag outside its regime is flagged, and the run goes on | - |
+| A9.29 | 9 | simulation | Walkers on a deck are phase oscillators: each phase moves by omega - beta y'' cos(theta), and the reduction holds while beta |y''| stays below omega_bar | - |
 | A10.1 | 10 | engine | A system is its coordinates and L = T - U | - |
 | A10.2 | 10 | engine | The Euler-Lagrange equations by nested dual numbers | - |
 | A10.3 | 10 | engine | The mass matrix is surely positive definite | - |
