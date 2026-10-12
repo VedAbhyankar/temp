@@ -50,7 +50,8 @@ ASSUMPTIONS = (
         "post-Newtonian terms, of relative order (v/c)^2, are left out. A sweep takes only the chirp "
         "mass, so v/c is taken at the equal-mass total mass, the least for a given chirp mass; for "
         "unequal masses it is a lower bound (the total mass is not yet an input). The engine refuses a "
-        "sweep above v/c = 0.5, a declared tolerance, and a non-positive chirp mass or frequency.",
+        "sweep above v/c = 0.5, just below v = 0.509 for equal masses, where the first post-Newtonian term "
+        "(743/252 + 11η/3) v² equals the leading term, and a non-positive chirp mass or frequency.",
         [
             f"{_PKG}.chirp.sweep_rate",
             f"{_PKG}.chirp.time_to_coalescence",

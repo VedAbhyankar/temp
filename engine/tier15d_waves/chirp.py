@@ -14,7 +14,11 @@ at the gravitational-wave frequency is v = (π G M f / c³)^(1/3), with M the to
 chirp mass, so the total mass is the equal-mass one, M = 4^(3/5) 𝓜: since M = 𝓜 η^(-3/5) with η the symmetric mass
 ratio, η ≤ 1/4 makes this the least total mass at a given 𝓜. For unequal masses M is larger, so this v/c is a
 lower bound and the check admits some systems it should refuse; the total mass is not yet an input (logged gap).
-The bound MAX_V_OVER_C is a declared tolerance; the owner confirms it (CLAUDE.md rule 9).
+The bound MAX_V_OVER_C = 0.5 is justified from the expansion's parameter v = (π G M f / c³)^(1/3). Blanchet's
+review (Living Rev. Relativ. 17, 2, 2014, eq. 484, read as arXiv:1310.1528 on 2026-10-12) gives the time to
+coalescence as τ = leading × [1 + (743/252 + 11η/3) v² + ...]. At equal masses the coefficient is 3.865, and the
+first correction equals the leading term at v = 1/√3.865 = 0.509. The bound is 0.5, just below that point; the
+1.5PN and higher terms are not in this bound. The owner confirms the rounding (CLAUDE.md rule 9).
 """
 
 import math
@@ -26,6 +30,7 @@ from engine.tier13b_relativity.spacetime import C
 HERTZ = DIMENSIONLESS / SECOND  # a frequency, 1/s
 HERTZ_PER_SECOND = HERTZ / SECOND  # ḟ, 1/s²
 MAX_V_OVER_C = 0.5  # A15d.3: the leading order is refused above this equal-mass orbital speed over c
+ONE_PN_COEFFICIENT_EQUAL_MASS = 743.0 / 252.0 + 11.0 / 12.0  # 743/252 + 11η/3 at η = 1/4, Blanchet (2014), eq. 484
 T_SUN = SUN_GM.value / C.value**3  # T_⊙ = G M_⊙ / c³, s
 EQUAL_MASS_TOTAL = 4.0 ** 0.6  # M / 𝓜 for equal masses: 𝓜 = M (1/4)^(3/5)
 
@@ -33,6 +38,15 @@ EQUAL_MASS_TOTAL = 4.0 ** 0.6  # M / 𝓜 for equal masses: 𝓜 = M (1/4)^(3/5)
 def velocity_over_c(chirp_mass, f):
     """v/c = (π T_⊙ M f)^(1/3) with the equal-mass total M = 4^(3/5) 𝓜 (A15d.3); floats in solar masses and Hz."""
     return (math.pi * T_SUN * EQUAL_MASS_TOTAL * chirp_mass * f) ** (1.0 / 3.0)
+
+
+def refusal_frequency(chirp):
+    """The frequency, Hz, at which v/c reaches MAX_V_OVER_C: where A15d.3 refuses the sweep above it.
+
+    From v = (π T_⊙ M f)^(1/3) with M = 4^(3/5) 𝓜: f = MAX_V_OVER_C³ / (π T_⊙ M). A Quantity in HERTZ.
+    """
+    value = MAX_V_OVER_C**3 / (math.pi * T_SUN * EQUAL_MASS_TOTAL * chirp.value)
+    return Quantity(value, HERTZ, radius=0.0)
 
 
 def _check(chirp_mass, f):
