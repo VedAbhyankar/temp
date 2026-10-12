@@ -88,9 +88,15 @@ central value alone; the 1 % bound is on the scheme's error, and D enters only t
 
 ## Not yet done
 
-The preset DYE_SPREADS runs the walkers only: the Scene has no field view, so the grid's profile
-against the Gaussian at 250, 500 and 1000 s is in the explainer's numbers and in the tests; the
-sandbox draws no profile. The uncertainty of D is not yet recorded in `docs/DATA.md`. The pressure projection (13a.2) is not begun; advection is in the section below.
+The sandbox draws the grid's c(x) beside the walkers, in the Systems view. For DYE_SPREADS the
+window is 20 mm centred on the origin, 1000 places of 20 µm, from −9.99 to 9.99 mm. For
+DYE_IN_A_STREAM it is the window from −2.5 to 17.5 mm, 1000 places, and the stream stops at its
+15 s span. The Readings' Dye grid page lets the user change the stream's current: a speed typed in
+m/s, set from the scene's present moment. A speed past the Courant bound (A13a.1.1) is refused,
+shown in red with its assumption, and the grid stays as it was. The profile against the Gaussian at
+250, 500 and 1000 s is in the explainer's numbers and in the tests. The uncertainty of D is not yet
+recorded in `docs/DATA.md`. The pressure projection (13a.2) is not begun; advection is in the
+section below.
 
 ## 13a.1: advection by a current
 
@@ -167,5 +173,5 @@ their mean square about it is 2Dt. The walkers need no splitting, since both eff
 
 ### Not yet done
 
-The sandbox has no control for the drift, and the grid's profile is not drawn. The speed is
-illustrative and has no source in `docs/DATA.md`. Higher-order advection schemes are not begun.
+The sandbox's Dye grid page sets the drift's speed (A13a.1.1), and the grid's profile is drawn
+beside the walkers. The speed is illustrative and has no source in `docs/DATA.md`. Higher-order advection schemes are not begun.
