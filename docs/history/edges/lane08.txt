@@ -1,0 +1,12 @@
+absolute-space-and-relational-motion builds-on newtonian-mechanics
+absolute-space-and-relational-motion builds-on galilean-kinematics
+absolute-space-and-relational-motion parallel leibnizian-vis-viva
+michelson-morley-and-lorentz-fitzgerald builds-on luminiferous-aether
+michelson-morley-and-lorentz-fitzgerald builds-on lorentz-electron-theory
+michelson-morley-and-lorentz-fitzgerald builds-on maxwell-electrodynamics
+special-relativity builds-on lorentz-electron-theory
+special-relativity builds-on maxwell-electrodynamics
+special-relativity refutes luminiferous-aether
+special-relativity contains-as-limit newtonian-mechanics
+minkowski-spacetime builds-on special-relativity
+minkowski-spacetime contains-as-limit newtonian-mechanics
