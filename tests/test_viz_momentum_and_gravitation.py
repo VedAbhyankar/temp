@@ -143,7 +143,7 @@ def test_a_watched_law_pops_up_a_warning_for_a_setting_and_pauses_the_run_that_b
     # (viz.comparisons._preview): the taxicab orbit takes 14600 steps at 40 to 90 ms each, ten
     # minutes or more. This test reads the warnings and the first step, so it skips that run, as
     # tests/test_lessons.py does.
-    window._preview = lambda: setattr(window, "horizon", 1.0)
+    window._preview = lambda saved=None: setattr(window, "horizon", 1.0)
     window.set_law_check("momentum", True)
     window.load_preset("FIELD_WITH_MEMBERS")  # Earth's field pulls from outside
     [(title, text)] = window.law_warnings_shown
@@ -174,3 +174,38 @@ def test_a_broken_law_is_flagged_in_the_run_bar_and_a_click_opens_the_laws(windo
     bar.flag.click()
     assert window.side_tabs.currentWidget() is window.environment_panel
     assert window.environment_panel.laws_section.expanded
+
+
+def test_the_assumptions_panel_flags_the_step_from_which_the_worlds_estimate_is_untrusted(window):
+    # A5.6: the satellite under forward Euler, 100 steps a period: the third column's
+    # remainder passes half the margin on the velocity at step 147, t = 8820 s, and A5.6 is
+    # flagged there.
+    window.load_preset("SATELLITE_EULER")
+    for _ in range(146):
+        window.scene.step()
+    window.refresh()
+    assert window.assumptions_panel.flags() == []
+    window.scene.step()
+    window.refresh()
+    [(where, reason)] = window.assumptions_panel.flags()
+    assert where.startswith("t = 8820") and where.endswith("A5.6"), where
+    assert "no longer trustworthy" in reason
+
+
+def test_the_laws_table_reads_its_verdicts_on_untrusted_ranges_from_the_step_the_check_rose(
+    window,
+):
+    # A5.6, A5.32: the satellite under forward Euler. Through step 146 the Laws table's
+    # "kept" column reads the verdict alone; from step 147, t = 8820 s, each row says its
+    # ranges are untrusted from that moment and names A5.6, and the section's summary states it.
+    window.load_preset("SATELLITE_EULER")
+    for _ in range(146):
+        window.scene.step()
+    window.refresh()
+    assert not any("untrusted" in row[3] for row in window.environment_panel.law_rows())
+    window.scene.step()
+    window.refresh()
+    rows = window.environment_panel.law_rows()
+    assert rows and all("ranges untrusted from t = 8820" in row[3] for row in rows), rows
+    assert all(row[3].endswith("(A5.6)") for row in rows)
+    assert "ranges untrusted" in window.environment_panel.laws_section.summary.text()

@@ -8,16 +8,16 @@ Along a thin bar sound travels at the bar speed √(E/ρ), 5200 m/s for mild ste
 
 ### In the scene
 
-A flat scene with no planet, stepped by velocity Verlet at dt = 0.2 a/c = 2.024 µs, a the spacing. The bar is 20 bodies of 50 g, 1/19 m apart, joined by springs whose stiffness times the spacing is E A: k = m c²/a² = 4.88 × 10⁸ N/m, so the chain's long-wave speed is 5200 m/s. The push of 1000 N acts on the first body. Beside it, "Rigid bar", a single 1 kg body pushed with the same 1000 N. A watch asks when the far end has moved 1 µm. The scene stops at 600 µs, about three crossings.
+A flat scene with no planet, stepped by velocity Verlet at dt = 0.2 a/c = 1.923 µs, a the spacing. The bar is cut into 20 cells of 5 cm, and each cell is a body of 50 g at its centre, from 0.025 m to 0.975 m, so a = L/N = 0.05 m and the chain's mass per length m/a is the bar's, 1 kg/m. Neighbours are joined by springs of k = E A/a exactly: E A = (M/L) c² = 2.704 × 10⁷ N, so k = m c²/a² = 5.408 × 10⁸ N/m and the chain's long-wave speed a √(k/m) is 5200 m/s. Twenty equal masses spaced L/(N − 1) = 1/19 m would stand for a bar of twenty spacings, 1.053 m, with only 0.95 kg/m. The push of 1000 N acts on the first body. Beside it, "Rigid bar", a single 1 kg body pushed with the same 1000 N. A watch asks when the far mass has moved 1 µm. The scene stops at 600 µs, about three crossings.
 
 ### Look
 
 
-At t = 0.000197 s. The far end moves its first micrometre in the window 197.4 ± 1 µs, just after τ = 192.31 µs.
+At t = 0.000188 s. The far mass, at the centre of the last cell, 2.5 cm short of the end, moves its first micrometre in the window 188.5 ± 1.9 µs; sound reaches that point of the bar at 0.975 m / c = 187.5 µs, and the far end at τ = 192.31 µs.
 
-At t = 0.0002 s. The pushed end has moved 39.5 µm and moves at 0.202 m/s; the rigid bar moves at 0.200 m/s. The far end moves at 0.126 m/s: the front has reached it and is reflecting.
+At t = 0.0002 s. The pushed mass has moved 37.5 µm and moves at 0.193 m/s; the rigid bar has moved 20.0 µm and moves at 0.200 m/s. The far mass has moved 2.9 µm and moves at 0.232 m/s: the front has reached it and is reflecting.
 
-At t = 0.0006 s. The rigid bar has moved 181 µm. The pushed end has moved 200 µm and the far end 160 µm: each within about 20 µm of the rigid motion, inside the proven 24.65 µm. The pushed end moves at 0.626 m/s and the far end at 0.505 m/s, around the rigid 0.601 m/s, the ringing of the reflections.
+At t = 0.0006 s. The rigid bar has moved 180.0 µm. The pushed mass has moved 197.2 µm and the far mass 164.2 µm. Read at every step, no mass strays more than 17.68 µm from the rigid motion, the pushed mass at 578.8 µs, inside the sharper ½ a τ² = 18.49 µm and the declared (2/3) a τ² = 24.65 µm. The pushed mass moves at 0.580 m/s and the far mass at 0.734 m/s, around the rigid 0.600 m/s, the ringing of the reflections.
 
 ### What it shows
 
@@ -33,13 +33,15 @@ Push with 10 000 N: every deviation grows tenfold and the band with it. Give a r
 ```python
 scene.set_axes(2)
 scene.set_integrator("velocity verlet")
-spacing = decimal("1", METRE) * (1.0 / 19)
+# each of the 20 masses stands for a 5 cm cell of the 1 m bar, at the cell's centre, so
+# the spacing is L/N and k = E A / spacing = m c^2 / spacing^2 (A9.13)
+spacing = decimal("0.05", METRE)
 scene.set_step_size(spacing / decimal("5200", METRE_PER_SECOND) * 0.2)
 ids = scene.add_chain(
     "Bar",
     20,
-    Vector2(0.0 * METRE, 0.0 * METRE),
-    Vector2(decimal("1", METRE), 0.0 * METRE),
+    Vector2(decimal("0.025", METRE), 0.0 * METRE),
+    Vector2(decimal("0.975", METRE), 0.0 * METRE),
     decimal("0.05", KILOGRAM),
     decimal("0.05", KILOGRAM) * decimal("5200", METRE_PER_SECOND) ** 2 / (spacing * spacing),
     ends="free",

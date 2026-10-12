@@ -1,22 +1,32 @@
-**The question.** A ball leaves a 44.1 m tower moving level at 10 m/s. What path does it trace, and where does it land?
+### The question
 
-**The calculator's answer.** Along, the ball covers 10 m each second: 10, 20, 30 m at 1, 2, 3 s. Down, it falls from rest: 4.9, 19.6, 44.1 m at 1, 2, 3 s, as the squares of the times, 1 : 4 : 9. So the distance fallen is as the square of the distance along: y = 44.1 − 0.049x², half of a parabola with its vertex at the launch. It lands at **t = 3 s**, **30 m** out, moving at (10, −29.4) m/s.
+A ball leaves a 44.1 m tower moving level at 10 m/s. What path does it trace, and where does it land?
 
-**In the scene.** A flat scene. The **Ball** starts at (0, 44.1) m, moving at (10, 0) m/s, with a = (0, −9.8) m/s², and is stepped every 1 ms. A watch asks when y = 0, and the scene stops there. The strobe marks the ball once a second.
+### The calculator's answer
 
-**Look.**
+Along, the ball covers 10 m each second: 10, 20, 30 m at 1, 2, 3 s. Down, it falls from rest: 4.9, 19.6, 44.1 m at 1, 2, 3 s, as the squares of the times, 1 : 4 : 9. So the distance fallen is as the square of the distance along: y = 44.1 − 0.049x², half of a parabola with its vertex at the launch. It lands at t = 3 s, 30 m out, moving at (10, −29.4) m/s.
 
-*t = 1.* x = (10, 39.2049 ± 0.0049) m, where ± 0.0049 m is its range. The calculator says (10, 39.2) m: 10 m along, 4.9 m down.
+### In the scene
 
-*t = 2.* x = (20, 24.5098 ± 0.0098) m against the calculator's (20, 24.5) m: twice as far along, four times as far down.
+A flat scene. The Ball starts at (0, 44.1) m, moving at (10, 0) m/s, with a = (0, −9.8) m/s², and is stepped every 1 ms. A watch asks when y = 0, and the scene stops there. The strobe marks the ball once a second.
 
-*t = 3.001.* The landing is noticed. The landing is an event, and its window runs from 2.999 s to 3.002 s. It holds 3 s, so the event is **validated**: its window holds the calculator's moment for it. Over it the ball is between 29.99 and 30.02 m along, which holds 30 m. The scene stops.
+### Look
 
-**What it shows.** Galileo's first theorem of projectile motion: a uniform motion along combined with a naturally accelerated motion down traces a semi-parabola. The strobe marks are equally spaced along and spaced as 1, 3, 5 down: Tier 0's odd numbers, now drawn sideways.
+At t = 1 s, x = (10, 39.2049 ± 0.0049) m, where ± 0.0049 m is its range. The calculator says (10, 39.2) m: 10 m along, 4.9 m down.
 
-**Try.** Launch it at 20 m/s: the fall still takes 3 s, and it lands 60 m out, on a parabola twice as wide.
+At t = 2 s, x = (20, 24.5098 ± 0.0098) m against the calculator's (20, 24.5) m: twice as far along, four times as far down.
 
-**Build it yourself.**
+At t = 3.001 s, the landing is noticed. The landing is an event, and its window runs from 2.999 s to 3.002 s. It holds 3 s, so the event is validated: its window holds the calculator's moment for it. Over it the ball is between 29.99 and 30.02 m along, which holds 30 m. The scene stops.
+
+### What it shows
+
+Galileo's first theorem of projectile motion: a uniform motion along combined with a naturally accelerated motion down traces a semi-parabola. The strobe marks are equally spaced along and spaced as 1, 3, 5 down: Tier 0's odd numbers, now drawn sideways.
+
+### Try
+
+Launch it at 20 m/s: the fall still takes 3 s, and it lands 60 m out, on a parabola twice as wide.
+
+### Build it yourself
 
 ```python
 scene.set_axes(2)
@@ -30,4 +40,6 @@ ball = scene.add_object(
 scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))
 ```
 
-**Sources.** Galileo, *Two New Sciences*, Fourth Day, Theorem I, Proposition I (the path of a projectile is a semi-parabola); MIT 8.01 Fall 1999 (Lewin), Lec. 3–4.
+### Sources
+
+Galileo, *Two New Sciences*, Fourth Day, Theorem I, Proposition I (the path of a projectile is a semi-parabola); MIT 8.01 Fall 1999 (Lewin), Lec. 3–4.

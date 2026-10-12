@@ -51,15 +51,31 @@ ASSUMPTIONS = (
     ),
     Assumption(
         "A0.26",
-        "Scheduled changes land on a step",
-        "A scheduled change of acceleration takes effect at the first step boundary whose "
-        "time range reaches its moment, since acceleration holds through each step (A0.15); "
-        "a moment already passed cannot be scheduled.",
-        [f"{_SCENE}.schedule_acceleration", f"{_SCENE}._apply_due_changes"],
+        "Scheduled changes add to the acceleration and land on a step",
+        "A body's acceleration is its given acceleration plus the sum of its scheduled changes "
+        "in force: a change adds its acceleration from its moment, until its end if one is "
+        "given, on top of what the body already has. Each change takes effect at the first "
+        "step boundary whose time range reaches its moment or its end, since acceleration holds "
+        "through each step (A0.15); a moment already passed cannot be scheduled. Re-opened in "
+        "Tier 0 (re-opening 12): a change once replaced the acceleration.",
+        [
+            f"{_SCENE}.schedule_acceleration",
+            f"{_SCENE}._apply_acceleration",
+            f"{_SCENE}._total_acceleration",
+            f"{_SCENE}._apply_due_changes",
+        ],
         [
             f"{_TESTS}test_a_scheduled_change_takes_effect_at_the_first_step_whose_time_reaches_it",
             f"{_TESTS}test_a_rocket_burns_for_10s_then_coasts_up_to_3040_8m_and_back_down"
             "_at_55_3195s",
+            "tests/test_tier0_superposed_changes.py::"
+            "test_a_change_of_6_added_at_3_s_acts_on_top_of_minus_9_8_m_per_s2",
+            "tests/test_tier0_superposed_changes.py::"
+            "test_a_change_with_an_end_adds_only_until_its_end",
+            "tests/test_tier0_superposed_changes.py::test_a_reset_undoes_an_edit_of_the_given"
+            "_acceleration_and_the_change_adds_to_the_start",
+            "tests/test_tier0_superposed_changes.py::"
+            "test_a_change_made_in_this_run_is_not_removed_until_a_reset",
         ],
     ),
     Assumption(
@@ -130,7 +146,7 @@ ASSUMPTIONS = (
         "A run has a limit",
         "run() steps to the scene's stop, a finite one: at its time limit, or after "
         "RUN_STEP_LIMIT steps, it stops and says the stop was not reached. A stopping time "
-        "at or before now is never reached: run() takes no step and says so.",
+        "at or before now is never reached: run() takes no step and says the stop was not reached.",
         [f"{_SCENE}.run"],
         [
             f"{_TESTS}test_a_watch_never_answered_runs_to_the_limit_and_says_so",
@@ -308,9 +324,13 @@ TIER1_ASSUMPTIONS = (
         "is refused, naming what lies out of the plane. A line's bodies keep their one axis, "
         "and a rigid body its two. On a line the values are quantities and the bodies Tier "
         "0's Particle1D; in two or three axes the values are vectors of exactly that many "
-        "axes and the bodies Tier 1's Particle.",
+        "axes and the bodies Tier 1's Particle. A scene's universe may bend the most axes to "
+        "four (A0.43), chosen while the scene holds no body and no field: gravitation there "
+        "falls as 1 / r^3 by Gauss's law, and the laws' check takes the exterior derivative's "
+        "parts in place of the curl.",
         [
             f"{_SCENE}._checked_axes",
+            "engine.tier5_gravitation.calculus.curl",
             f"{_SCENE}.set_axes",
             f"{_SCENE}._change_dimension",
             "simulation.scene._with_axes",
@@ -319,6 +339,9 @@ TIER1_ASSUMPTIONS = (
         ],
         [
             f"{_PLANE}test_a_scene_states_its_number_of_axes_and_refuses_any_other",
+            "tests/test_universes_batch2.py::test_in_four_axes_gravitation_falls_as_1_over_r_cubed"
+            "_and_a_slow_orbit_spirals_in",
+            "tests/test_universes_batch2.py::test_four_axes_are_refused_in_ours_and_keep_gausss_power",
             f"{_PLANE}test_an_empty_scene_takes_its_number_of_axes_and_a_line_keeps_its_own",
             f"{_PLANE}test_a_plane_becomes_space_with_every_body_in_z_0_and_back_only_when"
             "_all_stay_there",
@@ -426,6 +449,48 @@ TIER1_ASSUMPTIONS = (
             "_euclids_alone",
         ],
     ),
+    Assumption(
+        "A1.27",
+        "Coordinate frames are right-handed",
+        "The frames the scene reads are right-handed: x × y = z, and the cross product a × b "
+        "is the vector at right angles to both, turning a toward b by the right hand, whose "
+        "sign is fixed by the engine's Vector.cross (A1.6). The triple product e1 · (e2 × e3) "
+        "of a right-handed frame is +1, and a reflection turns it to -1. A bend may make the "
+        "frames left-handed, every cross product the scene reads through Scene.cross then "
+        "changing sign, at the start only (A0.43). The readings of a direction, the wheel's ω = "
+        "r × v / r², a helix's triad and the orbit's angular momentum h, change sign with it; "
+        "a product of two cross products, the eccentricity vector e, and every measured length "
+        "and angle do not. The engine's own products (the Lorentz force, a torque, a contact) "
+        "stay right-handed, so a scene holding charges, magnetic sources, fields that move or "
+        "rigid bodies refuses the bend, and a bent scene refuses each of them when it is added.",
+        [
+            "engine.tier1_vectors.handedness.product",
+            "engine.tier1_vectors.handedness.handedness",
+            "engine.tier1_vectors.handedness.reflect",
+            f"{_SCENE}.cross",
+            f"{_SCENE}.handedness",
+            "simulation.handedness.turning",
+            "simulation.handedness.triad",
+            "simulation.orbit_readings.kepler_state",
+            "simulation.bends._hand_admits",
+            f"{_SCENE}._hand_refuses",
+        ],
+        [
+            "tests/test_simulation_handedness.py::test_the_frame_is_right_handed_and_a_bend_makes_it_left"
+            "_handed",
+            "tests/test_simulation_handedness.py::test_a_wheels_turning_points_down_its_axle_and_a_bend"
+            "_flips_it",
+            "tests/test_simulation_handedness.py::test_a_helix_and_its_mirror_image_have_opposite_triads",
+            "tests/test_simulation_handedness.py::test_an_orbits_eccentricity_holds_and_its_angular"
+            "_momentum_flips",
+            "tests/test_simulation_handedness.py::test_a_bend_is_refused_where_the_engine_takes_the"
+            "_right_handed_product",
+            "tests/test_simulation_handedness.py::test_a_bent_scene_refuses_the_parts_the_bend_does"
+            "_not_reach",
+            "tests/test_simulation_handedness.py::test_the_systems_angular_momentum_flips_in_a_left"
+            "_handed_plane",
+        ],
+    ),
 )
 
 _DYNAMICS = "tests/test_simulation_dynamics.py::"
@@ -507,8 +572,8 @@ TIER2_ASSUMPTIONS = (
     Assumption(
         "A2.16",
         "A mass is chosen before a run",
-        "A body's mass may be chosen at the start; during a run it never changes (the spec's "
-        "A2.1, held by the scene).",
+        "A body's mass may be chosen at the start; during a run only a rocket's engine "
+        "changes it (the spec's A2.1, held by the scene, re-opened at A4.15).",
         [f"{_SCENE}.set_mass"],
         [
             f"{_DYNAMICS}test_a_body_with_a_mass_is_never_told_its_acceleration_and_its_mass_is"
@@ -633,6 +698,25 @@ TIER2_ASSUMPTIONS = (
             f"{_DYNAMICS}test_a_frame_force_left_out_of_the_count_fails_the_step",
         ],
     ),
+    Assumption(
+        "A2.21",
+        "Inertia is the same in every direction",
+        "A body's inertia is one number, its mass, whichever way it is pushed, so a net force "
+        "gives an acceleration along itself. A scene's universe may bend that (A0.43): the "
+        "mass is then the tensor m (1 + δ ŷŷ), δ above -0.5 and at most 1, and a = M⁻¹ F; the "
+        "World steps every body with a mass, and a line, rigid bodies, springs, charges, "
+        "collisions, relativity and Aristotle's law are refused. Drever's 1961 nuclear "
+        "precession bounds δ below 5e-23.",
+        [
+            "engine.tier2_dynamics.closed_form.acceleration",
+            "engine.tier2_dynamics.closed_form.checked_anisotropy",
+            f"{_SCENE}.step",
+        ],
+        [
+            "tests/test_universes_batch2.py::test_with_inertia_heavier_along_y_a_push_at_45"
+            "_degrees_accelerates_at_33_7_degrees",
+        ],
+    ),
 )
 
 _READ = "simulation.readings"
@@ -692,9 +776,23 @@ TIER3_ASSUMPTIONS = (
             "_account_over"
         ],
     ),
+    Assumption(
+        "A3.13",
+        "A scene's dissipated heat warms its bath",
+        "A scene may hold one closed bath of a given heat capacity: the heat its dashpots, drag "
+        "and meetings make (A9.18) all goes into it, and its rise is that heat over the capacity "
+        "(A3.12). A scene without a bath has no rise to read (re-opening 1).",
+        ["simulation.history.HistoryMixin.bath_warming",
+         "simulation.history.HistoryMixin.set_heat_bath"],
+        [
+            "tests/test_tier3_heat.py::test_a_weight_falling_through_drag_warms_the_bath_by_the"
+            "_heat_the_drag_made"
+        ],
+    ),
 )
 
 _COLLIDE = "tests/test_simulation_collisions.py::"
+_ROCKETS = "tests/test_tier4_rocket.py::"
 
 TIER4_ASSUMPTIONS = (
     Assumption(
@@ -756,6 +854,59 @@ TIER4_ASSUMPTIONS = (
         "before, whatever their radii.",
         [f"{_SCENE}.set_collisions", f"{_SCENE}._collide"],
         [f"{_COLLIDE}test_a_scene_that_does_not_collide_lets_bodies_pass_through_each_other"],
+    ),
+    Assumption(
+        "A4.15",
+        "A rocket's mass changes during a run, by its engine alone",
+        "A rocket is a body with stages chosen before a run, each a dry mass, a propellant, a "
+        "mass flow and an exhaust speed, burning in turn along a thrust direction of length 1. "
+        "The stage burning throws out one parcel a step, mdot h, the last the propellant left, "
+        "so a burn ends on a step; the body carries T = (dm / h) c d for that step and is "
+        "lighter by dm after it, and a spent stage drops its dry mass. No other mass changes "
+        "during a run (A2.1). The momentum of the exhaust and the dropped stages is booked "
+        "with the system's; their energy and angular momentum are not, and the laws withdraw "
+        "those two while a rocket has stages.",
+        [
+            f"{_SCENE}.set_mass",
+            f"{_SCENE}.add_stage",
+            f"{_SCENE}._burn_rockets",
+            f"{_SCENE}._reset_rockets",
+            f"{_SCENE}.rockets_withheld",
+            "simulation.rockets._unit",
+        ],
+        [
+            f"{_ROCKETS}test_a_rockets_stepped_gain_closes_on_tsiolkovskys_as_the_step_shrinks",
+            f"{_ROCKETS}test_a_mass_changes_during_a_run_only_by_an_engine",
+            f"{_ROCKETS}test_two_stages_drop_their_dry_masses_and_keep_the_systems_momentum",
+        ],
+    ),
+    Assumption(
+        "A4.16",
+        "The collision law: the vector momentum is kept",
+        "A collision's impulses are a pair, equal and opposite, so the vector momentum is kept "
+        "(A4.3, A4.10). A scene may bend the law (A0.43): Descartes's seven rules of impact "
+        "(Principia philosophiae, 1644, Part II, arts. 46 to 52) decide a collision along the "
+        "line of centres, with the quantity of motion, size times speed, kept and the vector "
+        "momentum not; a body's motion across that line is kept. Two bodies of unequal sizes "
+        "head on at unequal speeds have no rule, and the run refuses them. Our universe keeps "
+        "the pair.",
+        [
+            f"{_SCENE}._collide",
+            "simulation.scene._descartes_after",
+            "simulation.bends._law_admits",
+            "simulation.bends._law_withholds",
+            "simulation.interactions._collisions",
+            "simulation.interactions.check",
+            "engine.tier4_momentum.descartes.collide",
+        ],
+        [
+            "tests/test_tier4_descartes.py::test_each_rule_is_the_collision_a_scene_gives_on_a_line",
+            "tests/test_tier4_descartes.py::test_the_scene_keeps_the_quantity_of_motion_and_loses_the_vector_momentum",
+            "tests/test_tier4_descartes.py::test_an_oblique_head_on_collision_acts_along_the_line_of_centres_and_keeps_the_transverse",
+            "tests/test_tier4_descartes.py::test_the_bend_is_admitted_in_two_axes_and_refused_with_shapes",
+            "tests/test_tier4_descartes.py::test_two_bodies_meeting_at_unequal_speeds_head_on_are_refused_by_the_run",
+            "tests/test_viz_universe.py::test_descartes_rules_of_impact_are_chosen_and_undone_from_the_universe_panel",
+        ],
     ),
 )
 
@@ -1037,7 +1188,10 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
         "tilting toward the centre as it moves along. Its potential is zero at that ground, "
         "phi = G M (r - R) / (r R), and a body's potential energy m phi. G M is taken as "
         "measured, the Earth's to two parts in a billion (IERS 2010), far better than G times M; the "
-        "sphere is a model, exact by choice. The planet does not turn unless A5.30 turns it. "
+        "sphere is a model, exact by choice. Centred (set_planet(..., centred=True), re-opened "
+        "for orbits), the planet's centre is the origin instead, its potential -G M / r zero far "
+        "away, and its field may hold J2 (A5.46). The planet does not turn unless A5.30 or "
+        "A5.45 turns it. "
         "Still, its turning, at its sidereal rate Omega, 7.292115e-5 rad/s for the Earth "
         "(IERS 2010) and 2.6617e-6 rad/s for the Moon, would add to a body's acceleration at "
         "most Omega^2 r, the centrifugal pull at its distance r from the centre, 0.0339 m/s^2 "
@@ -1090,7 +1244,7 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
     ),
     Assumption(
         "A5.30",
-        "A planet may turn, when the scene says so",
+        "A planet may turn, when the scene makes it turn",
         "A scene's planet turns only when set_planet asks it to, at its sidereal rate (the "
         "Earth's 7.292115e-5 rad/s, IERS 2010), the origin at a chosen latitude, the plumb line's, "
         "as a place is stated (A10.12). The scene's frame "
@@ -1098,12 +1252,77 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
         "coordinates, Foucault's pendulum and the eastward fall, whose Coriolis and centrifugal "
         "terms come from L (A10.12), and they take the scene's planet, rate and latitude. A body "
         "of the World under a turning planet's pull is refused at the step, since its step holds "
-        "neither term; on a still planet every ground preset names the turning's largest effects "
-        "as its limit (A5.27).",
+        "neither term, unless the planet is centred: that scene is inertial about the planet's "
+        "centre and its bodies need neither term (A5.45). On a still planet every ground preset "
+        "names the turning's largest effects as its limit (A5.27).",
         [f"{_SCENE}.set_planet", f"{_SCENE}.step", f"{_SCENE}.add_lagrangian_system"],
         [
             "tests/test_simulation_systems.py::test_a_turning_planet_turns_foucaults_plane_and_"
             "refuses_a_body_of_the_world",
+        ],
+    ),
+    Assumption(
+        "A5.31",
+        "Halley's comet as Clairaut made it: one element chosen to meet the return before",
+        "The comet starts at Halley's perihelion of 1682 on his elements of 1705 (Synopsis, "
+        "p. 7), all but the semi-major axis. That axis is chosen so that the long run backward "
+        "among the planets passes perihelion within 0.01 days of Halley's perihelion of 1607 "
+        "(the same table): the planets' pull over the revolution before is counted once, as "
+        "Clairaut counted it. The run backward is the run with every velocity reversed, since "
+        "Newton's law and velocity Verlet are both symmetric in time. The shoot takes Kepler's "
+        "slope for its first correction and secant steps after; a shoot that has not met 1607 "
+        "after six runs is refused. Each step h and h/2 has its own shoot; the two returns' "
+        "difference is the estimate (A5.29). Halley printed no uncertainty for the other four "
+        "elements: the trace moves each by his error of 1682 (against SAO/1682) and by his "
+        "error of 1607 (against SAO/1607), shoots again, and takes the 1607 moves in "
+        "quadrature as the prediction's sigma, an estimate.",
+        [
+            "simulation.predictions.previous_perihelion",
+            "simulation.predictions.clairaut_shoot",
+            "simulation.predictions.compute_halley_trace",
+        ],
+        [
+            "tests/test_tier5_predictions.py::test_clairauts_orbit_meets_1607_and_its_return_"
+            "comes_nearer_than_the_76_year_ellipse",
+            "tests/test_tier5_predictions.py::test_halleys_errors_of_1682_carry_the_miss_and_"
+            "those_of_1607_give_its_sigma",
+        ],
+    ),
+    Assumption(
+        "A5.44",
+        "A phase patch is carried by its body's springs alone, along one axis",
+        "A patch of starting states differs from its body's start along one axis only, place "
+        "and momentum; each state is carried by the springs' force on the body there, the "
+        "other end of each spring its anchor or the other body held at its start. Every other "
+        "force, a named force, a field's pull, another body's, a dashpot's, a drag, a drive, "
+        "a contact spring, is left out of the patch's map. Where the scene has one at the "
+        "start, or the body starts moving off the axis, the patch is flagged as outside A5.44 "
+        "with what is left out, and drawn still. The patch is a reading: the scene's run is "
+        "stepped as before.",
+        ["simulation.phase_patch.spring_force", "simulation.phase_patch.left_out"],
+        [
+            "tests/test_tier5_phase_patch.py::test_a_force_besides_the_springs_flags_the_patch_"
+            "and_it_is_drawn_still",
+            "tests/test_tier5_phase_patch.py::test_euler_grows_the_area_by_one_plus_h_squared_"
+            "omega_squared_a_step",
+        ],
+    ),
+    Assumption(
+        "A5.51",
+        "A body's orbit about another is read as the two bodies alone, bound by its energy's sign",
+        "The orbit of a body about a primary is read from their relative place r and velocity "
+        "v as if the two were alone: mu = G (M + m), the angular momentum per unit reduced mass "
+        "h = r x v, the eccentricity vector e = (v x h) / mu - r / |r| and the energy per unit "
+        "reduced mass eps = v.v / 2 - mu / |r|, each a Quantity with its range. The orbit is "
+        "bound where the whole range of eps lies below zero, unbound where it lies at or above "
+        "zero, and undecided where it straddles zero: no verdict is given that the range does "
+        "not prove. Where a third body pulls or a drag or a tide acts, these are the osculating "
+        "readings, the conic the two bodies alone would follow from that instant, and they "
+        "change; with the two bodies alone they are constant, which the run's readings test.",
+        ["simulation.orbit_readings.kepler_state"],
+        [
+            "tests/test_tier5_capture.py::test_a_flyby_keeps_its_energy_and_its_conic_and_leaves",
+            "tests/test_tier5_capture.py::test_the_verdict_is_given_only_where_the_range_proves_it",
         ],
     ),
 )
@@ -1754,7 +1973,7 @@ TIER9_ASSUMPTIONS = (
         "finite swing beside a linear formula, it gives the amplitude's correction, exact by "
         "the arithmetic-geometric mean (A9.23). The planned widening of a harmonic stretch by "
         "its amplitude correction is not built, since no stretch needs it.",
-        ["simulation.oscillator._line"],
+        ["simulation.oscillator._find_line"],
         [f"{_SPRUNG}test_a_block_on_a_cubic_spring_has_no_harmonic_closed_form"],
     ),
     Assumption(
@@ -1763,7 +1982,7 @@ TIER9_ASSUMPTIONS = (
         "A body held by springs, dashpots and drives to fixed points along one line carries "
         "the damped, driven oscillator's closed form (A9.15), begun afresh at every change; "
         "every step its place and velocity must overlap the closed form's within their "
-        "ranges, or the step fails and says so. Past an anchor the line's law ends, and the "
+        "ranges, or the step is reported as failed. Past an anchor the line's law ends, and the "
         "form with it.",
         [f"{_OSC}.Oscillation.check", f"{_SCENE}.reading"],
         [f"{_SPRUNG}test_a_block_on_a_spring_in_the_earths_pull_follows_its_closed_form"],
@@ -1779,6 +1998,23 @@ TIER9_ASSUMPTIONS = (
         [
             "tests/test_tier9_universes.py::test_a_chain_whose_sound_outruns_light_is_refused"
             "_in_our_universe_and_runs_in_one_that_bends_a9_26"
+        ],
+    ),
+    Assumption(
+        "A9.28",
+        "A drag outside its regime is flagged, and the run goes on",
+        "Each step, a body under quadratic air drag whose Reynolds number lies outside its "
+        "drag's regime (A9.27) is flagged, the span from the step's start to the last step "
+        "outside it kept with the Reynolds numbers met and the reason; the run keeps the "
+        "constant C_d it was given and goes on. The Scene's reading gives the drag, the "
+        "Reynolds number, the terminal speed sqrt(W / kappa) in the pull acting now and, for a "
+        "body that started at rest, the closed form of its fall over every value the pull took.",
+        [f"{_OSC}.Oscillation.note_regimes", "simulation.scene.Scene.air_drag_reading"],
+        [
+            "tests/test_tier9_air_drag.py::test_a_drop_from_rest_is_flagged_below_re_ten_cubed"
+            "_and_keeps_running",
+            "tests/test_tier9_air_drag.py::test_a_globe_dropped_in_still_air_reaches_root_two_m"
+            "_g_over_rho_c_d_a",
         ],
     ),
 )

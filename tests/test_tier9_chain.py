@@ -21,6 +21,8 @@ from engine.tier9_oscillation import chain, closed_form
 from engine.tier9_oscillation.units import STIFFNESS
 from simulation.scene import Scene
 
+from range_checks import assert_zero_within
+
 MASS, STIFF = decimal("1", KILOGRAM), decimal("100", STIFFNESS)
 
 
@@ -92,7 +94,8 @@ def test_a_slinky_let_go_keeps_its_bottom_still_until_the_news_arrives():
     collapse = closed_form.slinky_collapse_time(mass, stiffness)  # 0.2887 s
     scene.stop_at_time(collapse * 0.5)
     scene.run()
-    assert abs((bottom.particle.x - hung)[1].value) < 1e-4  # still while the top falls
+    # still while the top falls: the bottom's bound is set against the 5 cm the top must fall (below)
+    assert_zero_within((bottom.particle.x - hung)[1].value, 1e-4, 0.05, 0.01)
     top = scene.get_object(ids[0]).particle.x - scene.get_object(ids[0]).start[0]
     assert top[1].value < -0.05
     scene.stop_at_time(collapse * 1.5)

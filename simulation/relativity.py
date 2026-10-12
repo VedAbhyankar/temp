@@ -266,7 +266,7 @@ class Relativity:
         }
         if scene.axes == 2:
             found["angular momentum"] = _sum(
-                o.particle.x.cross(o.particle.momentum) for o in bodies
+                scene.cross(o.particle.x, o.particle.momentum) for o in bodies  # A1.27
             )
         return found
 

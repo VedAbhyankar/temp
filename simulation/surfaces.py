@@ -2,12 +2,12 @@
 
 A body has a surface, named ("mild steel", "ice"); a pair of surfaces has a static and a
 kinetic coefficient, each measured (a dataset's figure, with its source) or chosen. A pair
-with no row in the table is frictionless, and said so (A8.16). Derivation:
+with no row in the table is frictionless (A8.16). Derivation:
 docs/tier_notes/tier8.md, "Friction in the scene".
 """
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity, quoted, require
-from engine.tier8_constraints.friction import Friction
+from engine.tier8_constraints.friction import OURS, Friction
 from simulation.data import Measurement
 
 CHOSEN, MEASURED = "chosen", "measured"
@@ -18,7 +18,7 @@ class Coefficient:
 
     origin: CHOSEN, or MEASURED with `measurement` the dataset's figure; a figure with a
     stated sigma enters with its 3 sigma range (A0.40), one printed without enters with its
-    precision as printed, half a unit of its last digit, and says so.
+    precision as printed, half a unit of its last digit.
     """
 
     __slots__ = ("value", "origin", "measurement", "note")
@@ -50,9 +50,9 @@ class Pair:
 
     __slots__ = ("static", "kinetic", "friction")
 
-    def __init__(self, static, kinetic):
+    def __init__(self, static, kinetic, rule=OURS):
         self.static, self.kinetic = Coefficient(static), Coefficient(kinetic)
-        self.friction = Friction(self.static.value, self.kinetic.value)  # A8.3
+        self.friction = Friction(self.static.value, self.kinetic.value, rule)  # A8.3
 
     def __repr__(self):
         return f"Pair({self.static}, {self.kinetic})"
@@ -74,14 +74,14 @@ class Surfaces:
                 raise ValueError(f"a surface is named by a word, not {surface!r}")
             self.of[object_id] = surface
 
-    def set_friction(self, first, second, static, kinetic):
+    def set_friction(self, first, second, static, kinetic, rule=OURS):
         """The pair's two coefficients, each a quantity (chosen) or a Measurement (measured);
-        None for both takes the row away (A8.3, A8.16)."""
+        None for both takes the row away (A8.3, A8.16); rule, the scene's A8.3."""
         key = frozenset((first, second))
         if static is None and kinetic is None:
             self.table.pop(key, None)
             return
-        self.table[key] = Pair(static, kinetic)
+        self.table[key] = Pair(static, kinetic, rule)
 
     def pair(self, first_id, second_id):
         """The Pair two bodies meet with, or None: frictionless, a body with no surface or a

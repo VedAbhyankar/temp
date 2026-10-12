@@ -446,13 +446,14 @@ def test_scheduled_changes_typed_component_by_component_burn_the_probe_sideways(
     type_into(window.inspector.name, "Probe")
     type_into(window.inspector.components["v", 0], "10")
     editor = window.inspector.schedule_editor
-    for when, becomes in (("2", ["0", "2"]), ("7", ["0", "0"])):
-        editor.when.setText(when)
-        for field, text in zip(editor.becomes_components, becomes):
-            field.setText(text)
-        editor.add_change.click()
-    assert editor.schedule.rowCount() == 2
-    assert editor.schedule.item(0, 1).text() == "(0, 2) m/s^2"
+    editor.when.setText("2")  # adds (0, 2) m/s^2 from 2 s until 7 s, as the preset does
+    for field, text in zip(editor.becomes_components, ["0", "2"]):
+        field.setText(text)
+    editor.until.setText("7")
+    editor.add_change.click()
+    assert editor.schedule.rowCount() == 1
+    text = editor.schedule.item(0, 1).text()
+    assert "adds (0, 2) m/s^2" in text and "until 7 s" in text and "total (0, 2) m/s^2" in text
     window.set_stop_time("12")
     assert window.run_to_stop()
 

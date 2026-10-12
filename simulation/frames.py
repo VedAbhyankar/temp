@@ -153,17 +153,54 @@ def path(scene, object_id, indices):
     spins = rider.spins if scene.frame.get("turning") else None
     places = []
     for i in indices:
-        j = max(bisect.bisect_right(track.time, trace.time[i]) - 1, 0)  # the rider then
+        j = _rider_sample(trace, track, i)  # the rider then
         d = _place(trace, i) - _place(track, j)  # A2.20: x - X
         if spins is not None:
-            t = Quantity(trace.time[i], SECOND, trace.time_radius[i])
-            phase = max(
-                (s for s in spins if s.t0.value <= trace.time[i]), key=lambda s: s.t0.value,
-                default=spins[0],
-            )  # fmt: skip
-            d = turning.seen(d, phase.state(t)[0])  # A6.13: Rᵀ(θ(t)) d
+            d = turning.seen(d, _angle_then(spins, trace, i))  # A6.13: Rᵀ(θ(t)) d
         places.append(d)
     return places
+
+
+def stack_axes(scene, indices, from_frame):
+    """The axes of the frame a drawing is not made from, as the drawing reads them at the
+    rider's samples `indices`, for a view that stacks the plane through time: a list of
+    (t, origin, angle), the origin a Vector of Quantity and the angle the Quantity turn of
+    the other frame's x axis from the drawing's, or None while the frame's axes stay
+    parallel to the scene's (A2.20).
+
+    Drawn from the scene (from_frame False), the other frame is the rider's: its origin is
+    the rider's place X(t) and its axes stand at θ(t). Drawn from the frame (from_frame
+    True), the other is the scene's: its origin lies at Rᵀ(θ) (0 - X) = -x' of the rider's
+    own, and its axes stand at -θ (A6.13)."""
+    rider = scene.get_object(scene.frame["rider"])
+    track = scene.trace(rider.id)
+    spins = rider.spins if scene.frame.get("turning") else None
+    rows = []
+    for i in indices:
+        origin, angle = _place(track, i), None
+        if spins is not None:
+            angle = _angle_then(spins, track, i)  # the rider's turning calculator then (A6.11)
+        if from_frame:
+            origin = -origin if angle is None else turning.seen(-origin, angle)
+            angle = None if angle is None else -angle
+        rows.append((track.time[i], origin, angle))
+    return rows
+
+
+def _rider_sample(trace, track, i):
+    """The rider's sample at the step boundary of the trace's i-th: the latest not later."""
+    return max(bisect.bisect_right(track.time, trace.time[i]) - 1, 0)
+
+
+def _angle_then(spins, trace, i):
+    """The rider's angle θ at the trace's i-th sample, from the turning calculator whose phase
+    stood then; every step checks it against the simulated angle (A6.11)."""
+    t = Quantity(trace.time[i], SECOND, trace.time_radius[i])
+    phase = max(
+        (s for s in spins if s.t0.value <= trace.time[i]), key=lambda s: s.t0.value,
+        default=spins[0],
+    )  # fmt: skip
+    return phase.state(t)[0]
 
 
 def _place(trace, i):

@@ -8,7 +8,9 @@ Derivation: docs/tier_notes/tier2.md, "a = F·(1/m), with its range".
 
 from engine.tier0_kinematics_scalar.quantity import (
     METRE_PER_SECOND_SQUARED,
+    Dimension,
     DimensionError,
+    Quantity,
     require,
 )
 from engine.tier1_vectors.vector import Vector
@@ -18,6 +20,37 @@ POSITIVE = "positive"  # our universe's masses: every one surely positive (A2.2)
 SIGNS = (POSITIVE, "either")  # the rules a universe may bend A2.2 to
 
 
+RESISTANCE = Dimension(mass=1, time=-1)  # kg/s: a force over a speed, Aristotle's medium
+NEWTONS = Quantity(0.0, RESISTANCE)  # ours: no medium sets the speed, F = m a (A2.3)
+THICKEST = 1e6  # the largest medium a universe may bend A2.3 to, kg/s
+
+
+def checked_resistance(resistance):
+    """The medium's resistance R: 0 kg/s in our universe, F = m a; else Aristotle's law
+    v = F / R, R surely above zero and at most 10⁶ kg/s (A2.3)."""
+    require(resistance, RESISTANCE, "a medium's resistance")
+    if resistance.value == 0.0 and resistance.radius == 0.0:  # A2.3: ours
+        return resistance
+    if resistance.lower <= 0.0 or resistance.upper > THICKEST:  # A2.3: Aristotle's medium
+        raise ValueError(f"a medium's resistance is surely above 0 and at most {THICKEST:g} "
+                         f"kg/s, not {resistance!r}")  # fmt: skip
+    return resistance
+
+
+def aristotle_velocity(net_force, resistance):
+    """The velocity a net force gives a body in Aristotle's world (A2.3 bent).
+
+        v = F * (1/R)
+
+    The speed follows the force at every moment: no force, no motion, and a body's mass
+    enters only through its weight. Physics IV.8 and De Caelo I.6 state it as proportions
+    (speed as weight over the medium's thickness); this is their modern reading."""
+    checked_vector(net_force, NEWTON, "a net force")
+    if resistance.lower <= 0.0:  # A2.3: only Aristotle's medium sets a speed from a force
+        raise ValueError(f"v = F / R needs a medium, R above zero, not {resistance!r} (A2.3)")
+    return net_force * (1 / resistance)
+
+
 def checked_signs(signs):
     """The signs a mass may take: "positive" in our universe, else "either" (A2.2)."""
     if signs not in SIGNS:  # A2.2
@@ -25,15 +58,37 @@ def checked_signs(signs):
     return signs
 
 
-def acceleration(net_force, mass, signs=POSITIVE):
+ISOTROPIC = Quantity(0.0, Dimension())  # ours: inertia the same in every direction (A2.21)
+MOST_ANISOTROPY = 1.0  # the largest share δ a universe may bend A2.21 to
+
+
+def checked_anisotropy(share):
+    """δ, the share by which a body's inertia along y exceeds its inertia along the other
+    axes: 0 in our universe, else a plain number within -0.5 and 1 (A2.21)."""
+    require(share, Dimension(), "the anisotropy of inertia")
+    if share.lower <= -0.5 or share.upper > MOST_ANISOTROPY:  # A2.21: a mass tensor kept positive
+        raise ValueError(f"the anisotropy δ lies above -0.5 and at most 1, not {share!r}")
+    return share
+
+
+def acceleration(net_force, mass, signs=POSITIVE, anisotropy=ISOTROPIC):
     """The acceleration a net force, a vector of newtons, gives a mass (A2.3).
 
     a = F * (1/m)
 
     signs: the signs a mass may take, as the universe has A2.2
+    anisotropy: δ, 0 in our universe (A2.21). Bent, the mass is a tensor,
+    M = m (1 + δ ŷŷ), and a = M⁻¹ F. Since ŷŷ projects onto y, M⁻¹ = (1/m)(1 − δ/(1 + δ) ŷŷ):
+
+        a = (F − F_y ŷ δ / (1 + δ)) * (1/m),  F_y the push's part along ŷ
     """
     checked_vector(net_force, NEWTON, "a net force")
-    return net_force * (1 / checked_mass(mass, signs))
+    inverse = 1 / checked_mass(mass, signs)
+    if anisotropy.value == 0.0 and anisotropy.radius == 0.0:  # A2.21: ours, one inertia
+        return net_force * inverse
+    up = Vector(*(Quantity(float(i == 1), Dimension()) for i in range(net_force.axes)))  # ŷ
+    along = net_force[1] * (anisotropy / (1.0 + anisotropy))  # A2.21: M⁻¹'s part along ŷ
+    return (net_force - up * along) * inverse
 
 
 def weight(mass, field, signs=POSITIVE):

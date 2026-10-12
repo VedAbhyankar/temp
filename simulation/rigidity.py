@@ -6,7 +6,7 @@ of sound, the bar speed from the dataset (A9.20, A9.21), and so a crossing time
 tau = L / c, L its longest dimension. The rigid model then carries a declared band: after a
 blow Delta v every point of a uniform bar stays within Delta v tau of the rigid motion, and
 under a steady push within (2/3) a tau^2 (A9.14); for a disc or a box the bar's bound with
-the longest dimension is an estimate, and said so. A body with no material is rigid by
+the longest dimension is marked as an estimate. A body with no material is rigid by
 assumption, and flagged (A7.21).
 
 Derivation: docs/tier_notes/tier9.md, "A push takes time".

@@ -5,9 +5,11 @@ How to add one, and the rules every figure follows: docs/DATA.md.
 
 from simulation.datasets.ball_limits import BALL_LIMITS
 from simulation.datasets.bounces import BOUNCES
+from simulation.datasets.alternate_laws import ALTERNATE_LAWS
 from simulation.datasets.antimatter import ANTIMATTER
 from simulation.datasets.brownian import BROWNIAN
 from simulation.datasets.carbon_dioxide import CARBON_DIOXIDE
+from simulation.datasets.cavendish import CAVENDISH
 from simulation.datasets.chaos import CHAOS
 from simulation.datasets.collisions import COLLISIONS
 from simulation.datasets.constants import GRAVITATION
@@ -18,6 +20,8 @@ from simulation.datasets.electron import ELECTRON
 from simulation.datasets.electrostatics import INVERSE_SQUARE
 from simulation.datasets.friction import FRICTION
 from simulation.datasets.galileo import GALILEO
+from simulation.datasets.goddard import GODDARD_1926
+from simulation.datasets.joule import JOULE
 from simulation.datasets.patriot import PATRIOT
 from simulation.datasets.mars_climate_orbiter import MARS_CLIMATE_ORBITER
 from simulation.datasets.gravity_speed import GRAVITY_SPEED
@@ -28,24 +32,30 @@ from simulation.datasets.induction import INDUCTION
 from simulation.datasets.ising import ISING
 from simulation.datasets.light_speed import LIGHT_SPEED, LIGHT_SPEED_APPARATUS
 from simulation.datasets.miller_kusch import MILLER_KUSCH
+from simulation.datasets.neptune import NEPTUNE
 from simulation.datasets.optics import OPTICS
 from simulation.datasets.moon_gravity import LUNAR_GRAVITY
-from simulation.datasets.moon_test import NEWTON_MOON
+from simulation.datasets.moon_test import NEWTON_MOON, PROP_IV
+from simulation.datasets.schiehallion import SCHIEHALLION
 from simulation.datasets.oscillators import OSCILLATORS
 from simulation.datasets.particles import PARTICLES
 from simulation.datasets.planets import ORBITS
 from simulation.datasets.pendulums import PENDULUMS
+from simulation.datasets.predictions import MERCURY, PREDICTIONS
 from simulation.datasets.relativity import RELATIVITY
 from simulation.datasets.roemer import ROEMER
 from simulation.datasets.tycho import TYCHO_MARS
 from simulation.datasets.moons import GALILEAN_MOONS
+from simulation.datasets.galileo_moons import GALILEOS_MOONS
 from simulation.datasets.earth_shape import EARTH_SHAPE
 from simulation.datasets.seconds_pendulum import KATER
 from simulation.datasets.third_law import THIRD_LAW
 from simulation.datasets.thermal import THERMAL
+from simulation.datasets.tides import TIDES
 from simulation.datasets.trojans import TROJANS
 from simulation.datasets.transport import TRANSPORT
 from simulation.datasets.sound import ARGON_SOUND, SOUND
+from simulation.datasets.st_pauls import ST_PAULS
 from simulation.datasets.sound_history import SOUND_HISTORY
 from simulation.datasets.rotation_in_space import ROTATION_IN_SPACE
 
@@ -54,13 +64,17 @@ DATASETS = (
     FALLING,
     COLLISIONS,
     GALILEO,
+    JOULE,
     PATRIOT,
     MARS_CLIMATE_ORBITER,
+    GODDARD_1926,
     ORBITS,
     DENSITY,
     KATER,
     LUNAR_GRAVITY,
     NEWTON_MOON,
+    PROP_IV,
+    SCHIEHALLION,
     BOUNCES,
     BALL_LIMITS,
     PENDULUMS,
@@ -69,6 +83,7 @@ DATASETS = (
     ROEMER,
     TYCHO_MARS,
     GALILEAN_MOONS,
+    GALILEOS_MOONS,
     EARTH_SHAPE,
     ROTATION_IN_SPACE,
     CHAOS,
@@ -84,6 +99,7 @@ DATASETS = (
     GEIGER_MARSDEN,
     COULOMB_BALANCE,
     MILLIKAN_DROP,
+    ST_PAULS,
     INDUCTION,
     LIGHT_SPEED,
     LIGHT_SPEED_APPARATUS,
@@ -96,9 +112,15 @@ DATASETS = (
     ENGINES,
     CARBON_DIOXIDE,
     ANTIMATTER,
+    ALTERNATE_LAWS,
     TROJANS,
     BROWNIAN,
     TRANSPORT,
+    PREDICTIONS,
+    CAVENDISH,
+    MERCURY,
+    NEPTUNE,
+    TIDES,
 )
 
 

@@ -7,7 +7,9 @@ from engine.tier0_kinematics_scalar.assumptions import Assumption
 
 _MOMENTUM = "engine.tier4_momentum.momentum"
 _COLLISIONS = "engine.tier4_momentum.collisions"
+_ROCKET = "engine.tier4_momentum.rocket"
 _TESTS = "tests/test_tier4_momentum.py::"
+_ROCKET_TESTS = "tests/test_tier4_rocket.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -79,10 +81,17 @@ ASSUMPTIONS = (
         "A collision is instant, along the line of centres",
         "Two bodies that touch while closing collide in an instant, the velocities changing "
         "along the line through their centres, the only direction two points have; touching "
-        "bodies that are parting do not collide, and nothing spins.",
-        [f"{_COLLISIONS}.closing", f"{_COLLISIONS}.elastic"],
+        "bodies that are parting do not collide, and nothing spins. The line has a direction "
+        "only where the centres are surely apart: its unit normal is made once, its range "
+        "every direction the places' ranges allow. Where the centres may coincide the line may "
+        "point anywhere: each component of n is 0 ± 1, and the run goes on, the width of the "
+        "velocities after showing it.",
+        [f"{_COLLISIONS}.closing", f"{_COLLISIONS}.line_of_centres", f"{_COLLISIONS}.elastic"],
         [
             f"{_TESTS}test_equal_masses_meeting_off_centre_in_a_plane_leave_at_right_angles",
+            f"{_TESTS}test_the_line_of_centres_counts_the_ranges_of_the_places_once",
+            f"{_TESTS}test_the_line_of_centres_holds_every_direction_its_places_allow",
+            f"{_TESTS}test_centres_that_may_coincide_leave_the_line_any_direction_and_the_run_goes_on",
             f"{_TESTS}test_bodies_touch_when_their_centres_are_nearer_than_their_radii_and_collide"
             "_when_closing",
         ],
@@ -110,5 +119,30 @@ ASSUMPTIONS = (
             f"{_TESTS}test_a_2kg_body_at_3m_per_s_sticking_to_1kg_at_rest_moves_on_at_2_its_energy"
             "_down_9_to_6_J"
         ],
+    ),
+    Assumption(
+        "A4.13",
+        "A body sheds mass in parcels, each leaving at the exhaust velocity",
+        "A body with an engine throws out its propellant in parcels, one a step, each at the "
+        "velocity u relative to what remains, and the momentum of body and parcel is kept: "
+        "v' = v - (dm / m) u, dm at least 0 and below m. The continuous law m dv/dt = u dm/dt + F "
+        "is the limit of small parcels, and over a run the left and right sums of dm / m hold "
+        "ln(m_0 / m_1) between them, their gap the error of the parcels' size. The flow is "
+        "thrown out (mdot at least 0); the thrust is -mdot u, with no pressure term at the nozzle.",
+        [f"{_ROCKET}.thrust", f"{_ROCKET}.shed", f"{_ROCKET}.lightened", f"{_ROCKET}.log_bracket"],
+        [
+            f"{_ROCKET_TESTS}test_a_rocket_that_burns_half_its_mass_gains_its_exhaust_speed_times"
+            "_ln_2",
+            f"{_ROCKET_TESTS}test_one_parcel_keeps_the_momentum_of_body_and_parcel",
+        ],
+    ),
+    Assumption(
+        "A4.14",
+        "A stage drops at one place and one velocity",
+        "A stage let go keeps the velocity of the moment, at the body's place: momentum and the "
+        "centre of mass are kept, and no kinetic energy changes; the push of the separation "
+        "itself is left out.",
+        [f"{_ROCKET}.dropped"],
+        [f"{_ROCKET_TESTS}test_a_dropped_stage_leaves_momentum_and_centre_of_mass_unchanged"],
     ),
 )

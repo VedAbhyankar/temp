@@ -13,17 +13,17 @@ so D = k T/ζ = 4.231 × 10⁻⁸ m²/s, μ = 1/ζ = 1.122 × 10¹³ s/kg, a dri
 
 ### In the scene
 
-A box 24 nm by 19.7 nm of 521 light discs and one heavy disc, all drawn at 273.15 K with no rescaling, so that the runs together are the canonical ensemble (A12.103). The scene runs 120 pairs. In each pair one run lets the heavy disc wander free; the other pushes it with 6 pN along the first axis, as an impulse of 6 × 10⁻²⁴ N s at the middle of every picosecond (A12.101). Each run settles for 10 ps and then marks the heavy disc's displacement every picosecond for 60 ps. D is the slope of the mean squared displacement from 20 ps to 60 ps over 2d, from both axes of the free runs and the cross axis of the driven ones; μ is the slope of the mean drift over the same window, over F. The errors come from the jackknife over pairs. The heavy disc starts about 3.6 of its 60 ps spreads from every wall, and a run in which it met a wall would be refused (A12.102): none did. The 120 pairs take half an hour, so the preset replays them from a run saved with its seed by `tools/einstein_runs.py`, and a slow test runs two of them again.
+A box 24 nm by 19.7 nm of 521 light discs and one heavy disc, all drawn at 273.15 K with no rescaling, so that the runs together are the canonical ensemble (A12.103). The scene runs 120 pairs. In each pair one run lets the heavy disc wander free; the other pushes it with 6 pN along the first axis, as an impulse of 6 × 10⁻²⁴ N s at the middle of every picosecond (A12.101). Each run settles for 10 ps and then marks the heavy disc's displacement every picosecond for 60 ps. D is the slope of the mean squared displacement from 20 ps to 60 ps over 2d, from both axes of the free runs and the cross axis of the driven ones; μ is the slope of the mean drift over the same window, over F. The errors come from the jackknife over pairs. The heavy disc starts about 3.6 of its 60 ps spreads from every wall, and a run in which it met a wall would be refused (A12.102): none did. The 120 pairs take half an hour, so the preset replays them from a run saved with its seed by `tools/long_runs.py einstein`, and a slow test runs two of them again.
 
 ### Look
 
-*t = 0.21 ns, 3 pairs.* D/(μ k T) = 1.07 ± 1.07: three pairs say almost nothing.
+At t = 0.21 ns, 3 pairs, D/(μ k T) = 1.07 ± 1.07: three pairs say almost nothing.
 
-*t = 0.7 ns, 10 pairs.* D = 7.86 ± 1.6 × 10⁻⁸ m²/s, μ = 1.32 ± 0.29 × 10¹³ s/kg, and the ratio 1.58 ± 0.33, 1.76 standard errors from 1: agrees, and shows how far a few pairs can stray.
+At t = 0.7 ns, 10 pairs, D = 7.86 ± 1.6 × 10⁻⁸ m²/s, μ = 1.32 ± 0.29 × 10¹³ s/kg, and the ratio 1.58 ± 0.33, 1.76 standard errors from 1: agrees, and shows how far a few pairs can stray.
 
-*t = 2.8 ns, 40 pairs.* D/(μ k T) = 1.146 ± 0.213, 0.69 standard errors from 1.
+At t = 2.8 ns, 40 pairs, D/(μ k T) = 1.146 ± 0.213, 0.69 standard errors from 1.
 
-*t = 8.4 ns, all 120 pairs.* D = 5.189 ± 0.39 × 10⁻⁸ m²/s, μ = 1.2997 ± 0.078 × 10¹³ s/kg, and
+At t = 8.4 ns, all 120 pairs, D = 5.189 ± 0.39 × 10⁻⁸ m²/s, μ = 1.2997 ± 0.078 × 10¹³ s/kg, and
 
     D/(μ k T) = 1.059 ± 0.099,
 

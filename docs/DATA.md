@@ -7,24 +7,24 @@ prediction beside the measurement, and the tier that fails it is the next tier's
 
 ## The convention (A0.40)
 
-- **A measured figure keeps its source and its uncertainty.** `simulation.data.measured(label, value, uncertainty,
+- A measured figure keeps its source and its uncertainty. `simulation.data.measured(label, value, uncertainty,
   dimension, source)` takes the figures as the source prints them, as decimal text. The uncertainty is a standard
   uncertainty, one standard deviation. A probable error, which nineteenth-century sources give, is converted:
   σ = PE / 0.6745. A stated maximum, a bound a the source says its error stays within (Wong's 200 ppm on the
   speed of sound in air), is read as a rectangular distribution: σ = a/√3 (JCGM 100:2008, §4.3.7),
   `kind="maximum"`.
-- **Its range spans 3σ either side** (`Measurement.range`), for use where a figure enters a scene.
-- **A comparison is statistical.** `simulation.data.compare(theory, prediction, measurement)` sets a theory's
+- Its range spans 3σ either side (`Measurement.range`), for use where a figure enters a scene.
+- A comparison is statistical. `simulation.data.compare(theory, prediction, measurement)` sets a theory's
   prediction, a proven range, beside a measurement. It gives the separation in σ at the nominal values, and the
   least separation the prediction's range allows. The verdict:
-  - **agrees**: some value the prediction allows lies within 3σ;
-  - **disagrees**: every value it allows lies beyond 5σ, the threshold physics asks before it calls a discovery;
-  - **in tension**: between.
+  - agrees: some value the prediction allows lies within 3σ;
+  - disagrees: every value it allows lies beyond 5σ, the threshold physics asks before it calls a discovery;
+  - in tension: between.
 
   A measurement proves no range, so each verdict is labelled statistical; the engine's own ranges stay proven.
-- **A figure with no uncertainty** is a definition (the speed of light, the standard g) and enters through
+- A figure with no uncertainty is a definition (the speed of light, the standard g) and enters through
   `decimal()`.
-- **A measured figure printed without an uncertainty** has an unknown σ. The digits a source prints are no
+- A measured figure printed without an uncertainty has an unknown σ. The digits a source prints are no
   measure of its precision: under `quoted()`, half a unit of the last digit, Boyle's own 1662 table disagrees with
   Boyle's law at 7 to 8σ (found by the Tier 12 plan). In order of preference, its σ comes from:
   1. the source's own statement of its precision, elsewhere in the text, or its instrument's resolution, cited;
@@ -37,13 +37,13 @@ prediction beside the measurement, and the tier that fails it is the next tier's
      r = ln(value/prediction), so σ is a share of each value, and each measurement's `basis` reads
      "scatter about <model>".
 
-  Without any of these, a comparison with the figure is undecided, and says so: `simulation.data.stated(label,
+  Without any of these, a comparison with the figure is undecided: `simulation.data.stated(label,
   value, dimension, source)` holds it, its σ None, its basis "unknown", and `compare` gives the verdict "undecided".
   `quoted()` stays for a figure whose source states that its digits are its precision.
-- **An upper limit** is a measured bound on a size: Cavendish's exponent within 1/50 of 2, a photon's mass below
+- An upper limit is a measured bound on a size: Cavendish's exponent within 1/50 of 2, a photon's mass below
   10⁻¹⁸ eV. `simulation.data.upper_limit(label, value, confidence, dimension, source)` holds it, with the
-  confidence its source states ("" where it states none). A prediction beside it is **allowed** when some value the
-  prediction allows lies at or below the bound, and **excluded** when every value lies above it; the separation
+  confidence its source states ("" where it states none). A prediction beside it is allowed when some value the
+  prediction allows lies at or below the bound, and excluded when every value lies above it; the separation
   reads |prediction| over the bound.
 
 ## Provenance: no figure without its source
@@ -56,6 +56,11 @@ prediction beside the measurement, and the tier that fails it is the next tier's
   read and checked.
 - A number that cannot be traced to a source is left out, and the gap is said in the notes. A figure is never
   estimated, rounded to taste or filled in.
+- A removed row says why it went. The Millennium Bridge's critical crowd of about 165 walkers (D9.14) is in no
+  traced source: it is absent from the text and tables of Dallard et al. (2001), from Strogatz et al. (2005) with its
+  Supplementary Information, and from Belykh et al. (2021), as read on 2026-10-08 (Dallard's figures were not read).
+  It is out of `simulation/datasets/oscillators.py`, and no comparison used it; the gap is in
+  `docs/sources/TO_READ.md`.
 - Where sources disagree (Le Verrier's 1859 figure for Mercury beside Newcomb's of 1882 and Clemence's of 1947),
   each is its own measurement, and the lesson tells the story of the disagreement.
 

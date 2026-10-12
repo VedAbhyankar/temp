@@ -9,8 +9,12 @@ have one, folded under its title until opened. An overlay joins the views with a
 object with show_state(snapshot) and paint(painter, projection, view) (viz.space_view), drawn
 over the bodies, with its switch in the Show menu.
 
+Tier 8 joins here too: the Constraints page and the joints and friction cones drawn over the
+plane (viz.constraint_views).
+
 Tier 7 joins here: the Contacts page (viz.readings_panels), offered in contact mode, and the
-contacts drawn over the plane (viz.contact_overlay). Its choices, contact mode and restitution,
+contacts drawn over the plane (viz.contact_overlay). A preset's saved run (decision 6) has its
+page and its overlay (viz.saved_run_panel). Its choices, contact mode and restitution,
 are in the Environment's Contacts section (viz.environment_panel). The Frame page
 (viz.frame_panel, A2.20, A6.13) is offered once a body has a mass in a plane or in space.
 """
@@ -18,21 +22,36 @@ are in the Environment's Contacts section (viz.environment_panel). The Frame pag
 from PySide6.QtGui import QAction
 
 from simulation import inputs, readings
+from viz.constraint_views import ConstraintOverlay, ConstraintsPanel
 from viz.charge_overlay import ChargeOverlay
 from viz.charge_panel import ChargePanel
+from viz.constraints_panel import ConstraintsSection
 from viz.contact_overlay import ContactOverlay
 from viz.frame_panel import FramePanel
 from viz.gas_overlay import GasOverlay
+from viz.handedness_overlay import TIP as HANDEDNESS_TIP
+from viz.handedness_overlay import HandednessOverlay
 from viz.gas_panel import GasPanel
 from viz.grid_layers import GridLayersOverlay, GridLayersPage
 from viz import path_overlay
 from viz.readings_panels import ContactsPanel
+from viz.rockets_panel import RocketsPanel
+from viz.saved_run_panel import SavedRunOverlay, SavedRunPanel
+
+
 from viz.spring_overlay import SpringOverlay
 from viz.springs_panel import SpringsPanel
 
 CONTACTS_TIP = (
     "Each contact's points, its normal from the first body toward the second, and the impulse "
     "on each moving body (Tier 7), fading over a quarter of a second"
+)
+
+
+CONSTRAINTS_TIP = (
+    "Each joint as a line between its anchors; each friction point green while it sticks, "
+    "orange while it slides, grey where the ranges leave it open, with its cone of half-angle "
+    "atan μ_s about the normal (Tier 8)"
 )
 
 
@@ -49,6 +68,13 @@ def install(window):
         and any(body.get("mass") is not None for body in snapshot["objects"]),
         read=lambda scene, snapshot, page: page.refresh(snapshot),
     )  # fmt: skip
+    window.constraints_section = window.add_environment_section(
+        ConstraintsSection(window),
+        shown=lambda snapshot: snapshot["axes"] == 2,
+        read=lambda scene, snapshot, section: section.refresh(
+            snapshot, readings.constraint_settings(scene)
+        ),
+    )  # Tier 8: rigid bodies, their surfaces and joints, are a plane's (A6.9)
     window.gas_panel = window.add_readings_page(
         "gas", "Gas", GasPanel(*_gas_calls(window)),
         "Each gas's temperature, pressure, speeds and proven share (Tier 12)",
@@ -59,6 +85,24 @@ def install(window):
     window.gas_action = window.add_overlay(
         window.gas_overlay, "Gases: discs coloured by speed", GAS_TIP, ("plane", "solid")
     )
+    window.constraints_panel = window.add_readings_page(
+        "constraints", "Constraints", ConstraintsPanel(),
+        "Each joint's force, violation and power, and each friction point's state (Tier 8)",
+        shown=lambda snapshot: bool(snapshot.get("constraints"))
+        or bool(snapshot.get("friction", {}).get("points")),
+        read=lambda scene, snapshot, page: page.refresh(snapshot),
+    )  # fmt: skip
+    window.constraint_overlay = ConstraintOverlay()
+    window.constraints_action = window.add_overlay(
+        window.constraint_overlay, "Constraints: joints, friction cones, stick or slip",
+        CONSTRAINTS_TIP, ("plane",),
+    )  # fmt: skip
+    window.rockets_panel = window.add_readings_page(
+        "rockets", "Rockets", RocketsPanel(*_rocket_calls(window)),
+        "Each rocket's mass, stage, thrust and speed gained; add a rocket or a stage (Tier 4)",
+        shown=lambda snapshot: snapshot["axes"] > 1,
+        read=lambda scene, snapshot, page: page.refresh(scene),
+    )  # fmt: skip
     window.springs_panel = window.add_readings_page(
         "springs", "Springs", SpringsPanel(*_spring_calls(window)),
         "Each spring's stretch, tension and energy, each chain's modes, each string (Tier 9)",
@@ -91,11 +135,39 @@ def install(window):
         or (snapshot["axes"] > 1 and any(body.get("mass") is not None for body in snapshot["objects"])),
         read=lambda scene, snapshot, page: page.refresh(scene, snapshot),
     )  # fmt: skip
+    window.saved_run_panel = window.add_readings_page(
+        "saved", "Saved run", SavedRunPanel(changed=lambda: _redraw(window)),
+        "The preset's full run, computed once and saved, played (decision 6)",
+        shown=lambda snapshot: window.saved_run_panel.found is not None,
+        read=lambda scene, snapshot, page: None,
+    )  # fmt: skip
+    window.saved_run_overlay = SavedRunOverlay(window.saved_run_panel)
+    window.saved_run_action = window.add_overlay(
+        window.saved_run_overlay, "Saved run: each body's saved path and place", SAVED_TIP,
+        ("plane",),
+    )  # fmt: skip
     window.charge_action = window.add_overlay(
         window.charge_overlay, "Charges and currents: lines of E and B, equipotentials", CHARGES_TIP,
         ("plane", "solid"),
     )  # fmt: skip
     path_overlay.install(window)  # Tier 1, re-opening 9: prescribed paths, T, N, ρ
+    window.handedness_overlay = HandednessOverlay()
+    window.handedness_action = window.add_overlay(
+        window.handedness_overlay, "Frame: axes x, y, z and the cross products", HANDEDNESS_TIP,
+        ("plane", "solid"), shown=False,
+    )  # fmt: skip
+
+
+SAVED_TIP = (
+    "A preset's full run, saved (decision 6 of docs/plans/decisions.md): each body's path to the "
+    "frame the Saved run page shows, dotted, and a ring where it is then"
+)
+
+
+def _redraw(window):
+    """The plane drawn again, for the saved run's frame shown."""
+    if hasattr(window, "plane"):
+        window.plane.update()
 
 
 SPRINGS_TIP = (
@@ -106,7 +178,7 @@ SPRINGS_TIP = (
 
 def _has_springs(scene):
     """The page is offered where a spring, a string, or two point bodies a spring may join are."""
-    if scene.springs() or scene.contact_springs() or scene.strings():
+    if scene.springs() or scene.contact_springs() or scene.strings() or scene.air_drags():
         return True
     points = [o for o in scene.objects() if o.mass is not None and o.shape is None]
     return scene.axes > 1 and len(points) > 1
@@ -130,7 +202,48 @@ def _spring_calls(window):
         if name:
             window._attempt("Remove spring", lambda: window.scene.remove_spring(name))
 
-    return add, remove
+    def air(body, drag_coefficient, density, diameter):
+        if body is None:
+            return
+        window._attempt(
+            "Air drag", lambda: inputs.set_sphere_air_drag(
+                window.scene, body, drag_coefficient, density, diameter))  # fmt: skip
+
+    return add, remove, air
+
+
+def _rocket_calls(window):
+    """The Rockets page's three calls, each made through the window's one place for edits
+    (A4.15): a rocket at the origin and at rest, a stage under the chosen rocket's, and its
+    thrust's direction."""
+
+    def add_rocket(name, payload, angles):
+        def add():
+            zero = ["0"] * window.scene.axes
+            return window.scene.add_rocket(
+                name or f"Rocket {len(window.scene.rockets()) + 1}",
+                x=inputs.entered_vector("position", zero),
+                v=inputs.entered_vector("velocity", zero),
+                payload=inputs.entered("mass", payload),
+                direction=inputs.direction(angles),
+            )
+
+        window._attempt("Add rocket", add)
+
+    def add_stage(rocket, dry, propellant, flow, exhaust_speed):
+        if rocket is None:
+            return
+        window._attempt("Add stage", lambda: window.scene.add_stage(
+            rocket, inputs.entered("mass", dry), inputs.entered("mass", propellant),
+            inputs.flow(flow), inputs.entered("velocity", exhaust_speed)))  # fmt: skip
+
+    def direction(rocket, angles):
+        if rocket is None:
+            return
+        window._attempt("Point thrust", lambda: window.scene.set_thrust_direction(
+            rocket, inputs.direction(angles)))  # fmt: skip
+
+    return add_rocket, add_stage, direction
 
 
 GRID_TIP = (

@@ -10,19 +10,21 @@ approximate one what an exact preset needs. It builds nothing and edits no text.
 Audited on 2026-10-07 at `main` (89db905): 208 registered presets (`python tools/run_preset.py --list`), 280
 explainers, the datasets in `simulation/datasets/`, and the presets of the open branches named below.
 
-**Status.**
+### Status
 
-- **exact**: the preset reproduces the historical setup and its numbers (the apparatus, the dates, the figures the
+- exact: the preset reproduces the historical setup and its numbers (the apparatus, the dates, the figures the
   source prints). A modern ephemeris or constant used only to start the run is noted.
-- **approximate**: the preset shows the physics with chosen or modern numbers (a ball dropped from 20 m for Galileo's
+- approximate: the preset shows the physics with chosen or modern numbers (a ball dropped from 20 m for Galileo's
   law of fall), or sets the historical measurement beside a scene that is not the historical apparatus. The
   difference is stated.
-- **missing**: no preset shows the example.
+- missing: no preset shows the example.
 
 A source that gives no figures (Zeno's argument, Mach's definition of mass) has no numbers to match. Its preset is
-approximate by nature and needs nothing further; the row says so.
+approximate by nature and needs nothing further; the row records it as approximate.
 
-**Branch tags.** A preset that exists only on an open branch is tagged and counted apart:
+### Branch tags
+
+A preset that exists only on an open branch is tagged and counted apart:
 `[kepler]` = `wip/newtons-world-kepler` (`tier5_newton.py`), `[predictions]` = `wip/newtons-world-predictions`
 (`tier5_predictions.py`; `wip/neptune` is the same lineage and also carries Cavendish), `[collisions]` =
 `wip/collision-scenarios`, `[curvilinear]` = `wip/tier1-curvilinear`, `[11b]` = `wip/tier11b` (Tier 11b's presets; the
@@ -30,11 +32,11 @@ brief's list omits it, and it is the only home of Faraday's ring), `[lessons]` =
 review, listed for completeness). `wip/tides` holds the NOAA data files only (three stations' constituents and
 datums) and no preset. A branch preset's status is the status it will have once merged.
 
-**Citations** are `file:line` at `main`. `notes/` = `docs/tier_notes/`, `book/` = `docs/book/src/`, `plans/` =
+Citations are `file:line` at `main`. `notes/` = `docs/tier_notes/`, `book/` = `docs/book/src/`, `plans/` =
 `docs/plans/`. Chapters 12 to 16, 18, 20 to 24 and the epilogue are not on `main`; their history is cited where the
 tier notes or plans carry it.
 
-**Engine owner** names the tier whose package would carry a missing capability, per CLAUDE.md rule 3 (a tier never
+Engine owner names the tier whose package would carry a missing capability, per CLAUDE.md rule 3 (a tier never
 imports a later one). A capability added to a closed tier is a logged re-opening (rule 5).
 
 ## Tier 0: scalar kinematics, and the book's first chapter
@@ -320,7 +322,7 @@ One row per historical example; a row that another tier already counts (Boyle in
 | 11d | 3 | 0 | 4 | 0 | 4 | 11 |
 | 12 | 2 | 0 | 15 | 0 | 3 | 20 |
 | 13b | 4 | 0 | 4 | 0 | 7 | 15 |
-| **All** | **13** | **10** | **76** | **11** | **51** | **161** |
+| All | 13 | 10 | 76 | 11 | 51 | 161 |
 
 Reading the counts. Of 161 examples, 23 have an exact preset (13 on `main`, 10 only on an open branch), 87 an
 approximate one (76 on `main`, 11 on a branch) and 51 none. Exact presets cluster where a dataset and a branch exist:
@@ -350,7 +352,7 @@ before a preset uses it (`docs/DATA.md`), and a figure that stays untraced is la
 
 ### Tiers 0 to 8
 
-**B1. The history of numbers and small mechanics** (`simulation/presets/tier0_history.py`, rung 3). Presets:
+B1. The history of numbers and small mechanics (`simulation/presets/tier0_history.py`, rung 3). Presets:
 `PATRIOT_CLOCK` (Dhahran 1991), `MARS_CLIMATE_ORBITER` (the lbf s mix, Tier 2), `SPEED_PROPORTIONAL_TO_DISTANCE`
 (Galileo refutes Sagredo's rule), `GALILEOS_FOLIO_107V` (the eight distances in punti, exact), `LEIBNIZ_LIVING_FORCE` (Tier 3); all five built on
 `wip/hist-b1`. `EULERS_1768_EXAMPLE` is not built: Euler's examples give no figures and no step sizes (decision of
@@ -359,7 +361,7 @@ re-opening, with its declared drift of 0.1 × 2⁻²⁰ s a tick); a first-order
 (Tier 0 re-opening of A0.14); the punto and Galileo's time unit as units. Data: GAO 1992 and Skeel 1992, the
 Mishap Investigation Board, `datasets/galileo.py`.
 
-**B2. Rolling and dissipation** (`simulation/presets/tier3_history.py`, rung 3). Presets: `GALILEOS_FOLIO_116V`
+B2. Rolling and dissipation (`simulation/presets/tier3_history.py`, rung 3). Presets: `GALILEOS_FOLIO_116V`
 (the ramp, the shelf and the table, five heights), `JOULES_PADDLE` (Table IX of 1849), `NEWTONS_BUCKET`,
 `TARTAGLIA_AND_DRAG` (range tables beside a drag model), `BRACHISTOCHRONE_ON_A_BENCH` (eight tracks, Tier 10).
 Capabilities: a rolling constraint for a ball (Tier 6 inertia with Tier 8 contact friction); an account of work
@@ -367,7 +369,7 @@ dissipated into a fluid that warms at its heat capacity (Tier 3 re-opening, with
 free surface of water in a turning frame (Tier 12 discs as a fluid or an analytic surface); a quadratic drag law
 (Tier 9 re-opening). Data: Joule's five series (new module `datasets/joule.py`), `datasets/descents.py`.
 
-**B3. Newton's world, the rest** (`simulation/presets/tier5_newton_2.py`, rung 3). Presets: `NEWTONS_MOON_TEST`
+B3. Newton's world, the rest (`simulation/presets/tier5_newton_2.py`, rung 3). Presets: `NEWTONS_MOON_TEST`
 (his Paris feet, 59 to 60⅓ radii, 15 1/12 feet a minute), `SCHIEHALLION` (Maskelyne and Hutton), `NEWTONS_MOUNTAIN`
 (77″), `TIDES_OF_THE_MOON_AND_SUN` (M2, S2, spring and neap, NOAA constituents from `wip/tides`),
 `GALILEOS_MOONS_JANUARY_1610` (the *Sidereus nuncius* nights, as seen from the Earth), `MAUPERTUIS_ARC`
@@ -375,7 +377,7 @@ free surface of water in a turning frame (Tier 12 discs as a fluid or an analyti
 observer's sky view in the readings (angle against time); the tide-raising field on a turning planet (A5.27
 re-opening 13). Depends on merging `wip/newtons-world-kepler` for the moons and the Earth's figure.
 
-**B4. Three-axis rotation** (`simulation/presets/tier6_3d.py`, rung 4). Presets: `TENNIS_RACKET_FLIP` (Euler's
+B4. Three-axis rotation (`simulation/presets/tier6_3d.py`, rung 4). Presets: `TENNIS_RACKET_FLIP` (Euler's
 equations and the intermediate axis), `POINSOT_CONSTRUCTION`, `TOUTATIS_TUMBLES` (4.60 × 2.40 × 1.92 km, 5.41 d and
 7.35 d), `MOON_LIBRATION` (free libration 1056.13 d against the model's 1045.29 d), `PRECESSION_OF_THE_EQUINOXES`
 (50.3″ a year from the Sun's and Moon's torque on the bulge). Capabilities: a body turning in three axes (inertia
@@ -383,7 +385,7 @@ tensor, quaternion state, body-frame Euler equations, ranges proven), the gravit
 shape, an oblate body's J₂ (Tier 6 re-opening; the spec's "3D rotation stays out until a 3D scenario is written"
 is met here by Toutatis).
 
-**B5. Contact and friction history** (`simulation/presets/tier8_history.py`, rung 3). Presets:
+B5. Contact and friction history (`simulation/presets/tier8_history.py`, rung 3). Presets:
 `AMONTONS_STRING_AND_WEIGHT` (his apparatus, exact), `COULOMBS_REPOSE` (static friction growing with the time at
 rest), `EULERS_SLOWLY_TILTED_PLANE`, `LEONARDOS_QUARTER`, `BOWDEN_AND_TABOR_ASPERITIES`,
 `ICE_SPHERES_AND_SATURNS_RINGS` (restitution falling with speed, Bridges, Hatzes and Lin), `DESCARTES_RULES_OF_IMPACT`
@@ -394,14 +396,14 @@ table to trace first.
 
 ### Tiers 9 and 10
 
-**B6. Pendulums, frames and chaos** (`simulation/presets/tier10_history.py`, rung 2). Presets: `FOUCAULTS_CELLAR`
+B6. Pendulums, frames and chaos (`simulation/presets/tier10_history.py`, rung 2). Presets: `FOUCAULTS_CELLAR`
 (2 m, 5 kg), `KAMERLINGH_ONNES_1879` (1.5 m and Airy's precession), `NEWTONS_WEIGHT_AND_MASS_BOXES` (11 ft threads),
 `SHINBROTS_DOUBLE_PENDULUM` (140° and 170° beside lambda = 7.5 ± 1.5 per second), `CYCLOIDAL_CHEEKS` (Huygens),
 `REICH_MINE_SHAFT`. Capabilities: a pendulum on cheeks as a Tier 10 kind; a linear drag law on a Lagrangian system
 (Tier 9 dashpot); a dropped body on the turning planet (A5.27 re-opening 13). Data exists for the cellar
 (`foucault_1851.py`) and Shinbrot (`chaos.py`); Reich and Hall to trace.
 
-**B7. Orbits, stability and the planets** (`simulation/presets/tier10_orbits.py`, rung 3). Presets:
+B7. Orbits, stability and the planets (`simulation/presets/tier10_orbits.py`, rung 3). Presets:
 `HENON_HEILES_SECTIONS` (regular below about 1/8, chaotic above), `NEWTONS_APSIDAL_ADVANCE` (the exponent
 2 4/243, 3°3′ a turn), `STEPHENSON_KAPITZA_PENDULUM`, `HYPERION_TUMBLES` (planar spin-orbit, Wisdom, Peale and
 Mignard), `LASKAR_LYAPUNOV` (the eight planets, twin runs, a precomputed long run), `KIRKWOOD_GAPS` (the asteroid counts against the 3:1, 5:2 and 2:1 resonances).
@@ -410,7 +412,7 @@ body's pull, so the torque on two lumps stands in); Tier 5's `LongRun` for the p
 
 ### Tier 11
 
-**B8. Charges and the first measurements** (`simulation/presets/tier11a_history.py`, rung 3). Presets:
+B8. Charges and the first measurements (`simulation/presets/tier11a_history.py`, rung 3). Presets:
 `COULOMBS_BALANCE` (three trials, 36°, 18°, 8½°), `GEIGER_MARSDEN_SCATTERING` (N sin⁴(φ/2) for gold),
 `AMPERES_TWO_WIRES`, `MILLIKANS_DROP_FALLING_AND_RISING` (Stokes drag, the air's viscosity), `THOMSON_NEON_PARABOLAS`
 (Thomson 1912, Aston 1919), `CAVENDISHS_GLOBE` (his hemispheres). Capabilities: charge division on contact; a
@@ -418,18 +420,18 @@ torsion spring (Tier 9) on a needle (Tier 6); a beam of many particles with a hi
 current-carrying body in the Scene (Tier 11a); Stokes drag with Cunningham slip. Data: `electrostatics.py` exists;
 Geiger and Marsden's Table II, Millikan's runs and Thomson's tables are unread (`docs/sources/TO_READ.md`).
 
-**B9. Induction, finished** (`simulation/presets/tier11b.py` on `wip/tier11b`, rung 3). Presets: `FARADAY_DISC`,
+B9. Induction, finished (`simulation/presets/tier11b.py` on `wip/tier11b`, rung 3). Presets: `FARADAY_DISC`,
 `HENRYS_SPARK`, `JUMPING_RING` (Thomson 1887), `FARADAYS_IRON_RING` (the ring with iron, upgrading the air case),
 `WEBER_KOHLRAUSCH_DISCHARGES` (the five Leyden-jar discharges and a ballistic galvanometer). Capabilities: a linear
 magnetizable medium (Tier 11b re-opening); a switch with a gap capacitance for the break; a ballistic galvanometer
 reading. Merge `wip/tier11b` before starting.
 
-**B10. The wave bench** (`simulation/presets/tier11d_waves.py`, rung 4). Presets: `YOUNGS_DOUBLE_SLIT` (the table
+B10. The wave bench (`simulation/presets/tier11d_waves.py`, rung 4). Presets: `YOUNGS_DOUBLE_SLIT` (the table
 of wavelengths), `NEWTONS_RINGS`, `ARAGOS_SPOT` (a 2 mm disc), `AIRYS_RAINBOW_BOWS`, `ANTI_REFLECT`,
 `DESCARTES_RAINBOW` (n = 250/187, 17′ Sun, no new capability). Capabilities: Airy's sum for films and the
 Fresnel-Kirchhoff integral by Gauss-Legendre quadrature with proven ranges (the unfinished `wip/tier11d-scene`).
 
-**B11. Light's speed and the grid** (`simulation/presets/tier11c_history.py`, rung 3). Presets: `FIZEAUS_WHEEL`
+B11. Light's speed and the grid (`simulation/presets/tier11c_history.py`, rung 3). Presets: `FIZEAUS_WHEEL`
 (720 teeth, 8633 m), `HERTZS_STANDING_WAVES`, `THE_CHARGING_CAPACITOR` (Ampère with and without Maxwell's term),
 `COURANT_BLOWS_UP` (S above 1/√d), `KENNEDY_THORNDIKE` (unequal arms over months), `FIZEAUS_MOVING_WATER` (fringes
 0.23, Fresnel's drag against velocity composition). Capabilities: a light pulse as a body crossing a path and
@@ -438,14 +440,14 @@ the Courant check (A11.36); a moving medium in the optics Scene (Tier 11d with T
 
 ### Tiers 12 and 13b
 
-**B12. Many bodies, the rest** (`simulation/presets/tier12_history.py`, rung 3). Presets: `PERRINS_ATMOSPHERE`
+B12. Many bodies, the rest (`simulation/presets/tier12_history.py`, rung 3). Presets: `PERRINS_ATMOSPHERE`
 (grains in a column), `ALDER_WAINWRIGHT_FREEZING` (hard discs near a packing fraction of 0.70), `KELVINS_COOLING_EARTH`
 (98 million years against a radioactive source), `MAXWELLS_SHEARED_GAS` (viscosity at two densities, Table IV),
 `MAXWELLS_TWO_BOXES` (the demon sorting fast from slow), `ANDREWS_ISOTHERMS_1869`. Capabilities: gravity and
 buoyancy on the Tier 12 gas; a few thousand discs at an acceptable speed (the speed session's profile); conduction in
 a solid sphere; a sheared gas between two walls; a decay law (Tier 14's, so a stand-in exponential until then).
 
-**B13. Special relativity, the experiments** (`simulation/presets/tier13b_history.py`, rung 2). Presets:
+B13. Special relativity, the experiments (`simulation/presets/tier13b_history.py`, rung 2). Presets:
 `ROSSI_HALL_MUONS` (Denver and Echo Lake), `HAFELE_KEATING_KINEMATIC` (the kinematic part, −184 ns and +96 ns),
 `IVES_STILWELL`, `ALVAGER_PION_GAMMA_RAYS` (c from a source at 0.99975 c), `ROGERS_BETA_PARTICLES`,
 `COCKCROFT_WALTON` (lithium and the 17 MeV). Capabilities: none new in Tier 13b; Hafele and Keating's flights need the

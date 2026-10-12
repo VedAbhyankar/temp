@@ -92,3 +92,16 @@ def test_the_norm_is_listed_by_the_metric_and_changes_live_mid_run(window, app):
     assert "largest" in norm["here"].text()
     control.activated.emit(control.findData("euclidean"))
     assert window.scene.bends() == {} and norm["here"].text() == "This universe: ours."
+
+
+def test_descartes_rules_of_impact_are_chosen_and_undone_from_the_universe_panel(window, app):
+    window.load_preset("DESCARTES_RULES_OF_IMPACT")
+    panel = window.universe_panel
+    found = panel.groups["A4.16"]
+    assert found["row"]["bent"] and found["control"].currentData() == "descartes"
+    assert "Descartes's seven rules" in found["here"].text()
+    found["restore"].click()  # Ours: Newton's pair law again (A4.16)
+    assert "A4.16" not in window.scene.bends()
+    control = found["control"]
+    control.activated.emit(control.findData("descartes"))
+    assert window.scene.bends()["A4.16"] == "descartes"

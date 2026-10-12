@@ -163,7 +163,7 @@ contested matter is presented as contested, with the positions and their sources
 known of its origin.
 
 The book reports what nature was measured to do, what the theories predict, and what scientists and historians have
-argued; where the book takes a position, it says so and gives its reasons.
+argued; where the book takes a position, it states that position and gives its reasons.
 
 ## Problems
 

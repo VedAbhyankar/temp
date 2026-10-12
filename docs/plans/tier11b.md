@@ -1,6 +1,6 @@
 # Plan: Tier 11b, induction, in the quasi-static limit
 
-Part of `docs/plans/tier11.md`, the index of Tier 11's four sub-tiers. Package `engine/tier11b_induction/`. Written on
+Part of `docs/plans/archive/tier11.md`, the index of Tier 11's four sub-tiers. Package `engine/tier11b_induction/`. Written on
 2026-10-06 from the 11b section of the draft, in the form of the finished Tier 8 plan, against 11a's plan
 (`docs/plans/tier11a.md`), Tier 9's plan (its damped oscillator, `docs/plans/tier9.md`) and the measured-data
 convention of `docs/DATA.md` (A0.40). Assumption ids A11.19 to A11.32; data ids D11b.n.
@@ -46,25 +46,29 @@ search budget ran out before the items marked unverified were reached (the index
 | Id | Figure, as the source gives it | Source | Uncertainty stated | Verified | Used by |
 |---|---|---|---|---|---|
 | D11b.1 | An iron ring about 6 inches across, wound with coils of copper wire on its two halves; one coil joined to a battery, the other to a galvanometer: at the moment the battery's circuit was made, a transitory current in the galvanometer, and at the moment it was broken, a transitory current the other way; none while the battery's current was steady | M. Faraday, laboratory diary, 29 August 1831; "Experimental Researches in Electricity", First Series, *Phil. Trans. R. Soc.* 122, 125–162 (1832), read 24 November 1831 | none (no figure) | the date, the ring's size and the transient at make and at break, from search summaries (the Royal Institution's account); the Phil. Trans. pages from memory | FARADAYS_RING; the lesson |
-| D11b.2 | A copper disc turned between the poles of a magnet gives a steady current between its axle and its rim | M. Faraday, the same series, autumn 1831 | none | **unverified** (from memory; the paragraph to locate) | FARADAY_DISC |
-| D11b.3 | The current induced flows in the direction whose electrodynamic action opposes the motion that induced it | H. F. E. Lenz, *Ann. Phys. Chem.* 31, 483 (1834) | none | **unverified** (from memory) | the lesson; LENZ_REVERSED |
-| D11b.4 | A coil's own current, broken, makes a spark larger than a short wire's: self-induction | J. Henry, *Am. J. Sci.* 22, 403 (1832) | none | **unverified** (from memory) | the lesson |
-| D11b.5 | The ratio of the electromagnetic to the electrostatic unit of charge, a speed: 3.107 × 10⁸ m/s, quoted by Maxwell (1865) as 310 740 000 metres per second | R. Kohlrausch and W. Weber, experiment of 1855–56, printed as "Elektrodynamische Maassbestimmungen insbesondere Zurückführung der Stromintensitäts-Messungen auf mechanisches Maass", *Abh. Königl. Sächs. Ges. Wiss.* (1857) | to read | the figure and Maxwell's quotation, from search summaries (the Royal Society's commentary by M. Longair on Maxwell's 1865 paper, *Phil. Trans. R. Soc. A* 373, 20140473 (2015)); their paper's title and printing from memory, and the factor √2 between Weber's constant and this ratio **unverified** | TWO_BENCH_CONSTANTS_MAKE_A_SPEED; 11c's lesson |
-| D11b.6 | The International Annealed Copper Standard: resistivity 1/58 Ω mm²/m at 20 °C | the IACS, adopted 1913 (US Bureau of Standards Circular 31) | a definition | **unverified** (from memory) | every copper ring |
-| D11b.7 | A magnet dropped through a vertical copper tube falls at a steady speed far below free fall; the speed measured against the tube's wall thickness | C. S. MacLatchy, P. Backman and L. Bogan, "A quantitative magnetic braking experiment", *Am. J. Phys.* 61, 1096 (1993) | to read | **unverified** (from memory) | MAGNET_THROUGH_A_COPPER_TUBE |
-| D11b.8 | A ring of aluminium over a coil carrying alternating current leaps off | E. Thomson, 1887 | none | **unverified** (from memory) | JUMPING_RING |
-| D11b.9 | Electrons accelerated to 2.3 MeV by the induced field of a rising magnetic flux | D. W. Kerst, *Phys. Rev.* 58, 841 (1940) | to read | **unverified** (from memory) | BETATRON |
+| D11b.2 | A copper disc turned between the poles of a magnet gives a steady current between its axle and its rim | M. Faraday, the same series, autumn 1831 | none | unverified (from memory; the paragraph to locate) | FARADAY_DISC |
+| D11b.3 | The current induced flows in the direction whose electrodynamic action opposes the motion that induced it | H. F. E. Lenz, *Ann. Phys. Chem.* 31, 483 (1834) | none | unverified (from memory) | the lesson; LENZ_REVERSED |
+| D11b.4 | A coil's own current, broken, makes a spark larger than a short wire's: self-induction | J. Henry, *Am. J. Sci.* 22, 403 (1832) | none | unverified (from memory) | the lesson |
+| D11b.5 | The ratio of the electromagnetic to the electrostatic unit of charge, a speed: 3.107 × 10⁸ m/s, quoted by Maxwell (1865) as 310 740 000 metres per second | R. Kohlrausch and W. Weber, experiment of 1855–56, printed as "Elektrodynamische Maassbestimmungen insbesondere Zurückführung der Stromintensitäts-Messungen auf mechanisches Maass", *Abh. Königl. Sächs. Ges. Wiss.* (1857) | to read | the figure and Maxwell's quotation, from search summaries (the Royal Society's commentary by M. Longair on Maxwell's 1865 paper, *Phil. Trans. R. Soc. A* 373, 20140473 (2015)); their paper's title and printing from memory, and the factor √2 between Weber's constant and this ratio unverified | TWO_BENCH_CONSTANTS_MAKE_A_SPEED; 11c's lesson |
+| D11b.6 | The International Annealed Copper Standard: resistivity 1/58 Ω mm²/m at 20 °C | the IACS, adopted 1913 (US Bureau of Standards Circular 31) | a definition | unverified (from memory) | every copper ring |
+| D11b.7 | A magnet dropped through a vertical copper tube falls at a steady speed far below free fall; the speed measured against the tube's wall thickness | C. S. MacLatchy, P. Backman and L. Bogan, "A quantitative magnetic braking experiment", *Am. J. Phys.* 61, 1096 (1993) | to read | unverified (from memory) | MAGNET_THROUGH_A_COPPER_TUBE |
+| D11b.8 | A ring of aluminium over a coil carrying alternating current leaps off | E. Thomson, 1887 | none | unverified (from memory) | JUMPING_RING |
+| D11b.9 | Electrons accelerated to 2.3 MeV by the induced field of a rising magnetic flux | D. W. Kerst, *Phys. Rev.* 58, 841 (1940) | to read | unverified (from memory) | BETATRON |
 
 ### What each model predicts beside the data
 
-**Faraday's ring.** Faraday's law with a mutual inductance M between the two coils predicts an EMF −M dI₁/dt in the
+#### Faraday's ring
+
+Faraday's law with a mutual inductance M between the two coils predicts an EMF −M dI₁/dt in the
 second: a pulse while the battery's current rises and another, of the same area M ΔI₁ and the opposite sign, while it
 falls; nothing while it is steady. Faraday saw exactly that pattern (D11b.1). He printed no figure, so the lesson sets
 the pattern beside the run, with no verdict. The iron that made his pulses large is outside 11b (ferromagnetism), and
 the preset rebuilds the experiment with two coaxial rings in air, 5 cm in radius and 5 cm apart:
 M = 24.704 nH by Maxwell's formula, a coupling M/L = 0.0927.
 
-**A speed from the bench.** Weber and Kohlrausch measured one charge twice: by the force it gives another charge (its
+#### A speed from the bench
+
+Weber and Kohlrausch measured one charge twice: by the force it gives another charge (its
 electrostatic measure) and by the swing it gives a galvanometer's magnet as it flows (its electromagnetic measure).
 The ratio of the two measures has the dimensions of a speed. In SI it is 1/√(ε₀ μ₀), exactly c = 299 792 458 m/s
 since ε₀ μ₀ c² = 1 is how ε₀ is defined. Their 3.1074 × 10⁸ m/s is 3.65% high. Their own uncertainty is to be read
@@ -75,7 +79,9 @@ the gap stated and no verdict. The comparison 11b makes is different: 11b has no
 account of why a ratio of two bench constants should be a speed at all, or why it should be the speed Fizeau measured
 for light (11c's register). The lesson leaves that as the chapter's last question.
 
-**The magnet in a copper tube.** For a thin tube (radius a, wall w ≪ a, conductivity σ) and a dipole p falling slowly
+#### The magnet in a copper tube
+
+For a thin tube (radius a, wall w ≪ a, conductivity σ) and a dipole p falling slowly
 along its axis, each ring of the wall carries the current its EMF drives through its resistance, and the drag is
 
     F = 45 μ₀² p² σ w v/(1024 a⁴)
@@ -86,7 +92,7 @@ the thin-tube formula beside their figures once read.
 
 ## The physics, and why each law must be so
 
-**Faraday's law from two thought experiments.**
+### Faraday's law from two thought experiments
 
 1. Move a ring through a magnet's field. Every charge in the wire moves with the ring at v and feels q v × B (11a's
    Lorentz force). Added round the ring, the push per unit charge is ∮ (v × B) · dl, and a little geometry shows this
@@ -105,34 +111,46 @@ contact the rule's circuit is ill defined, and the EMF is computed as ∮ (v × 
 material (Feynman, *Lectures* Vol. II, §17-2). The Faraday disc is the standard example: the flux through any circuit
 drawn through it does not change, and it gives a steady EMF of ½ B ω a² (FARADAY_DISC).
 
-**An electric field with no source.** The induced E has a curl. By Stokes's theorem a field with a curl does work
+### An electric field with no source
+
+The induced E has a curl. By Stokes's theorem a field with a curl does work
 round a closed loop, so it is the gradient of no potential, and its lines close on themselves: no charge sits at
 either end. In the Coulomb gauge it is E = −∂A/∂t, where A is the vector potential of the changing currents and
 moving magnets (11a gives A for each source). The environment's first field of this kind is drawn as closed loops of
 arrows round a changing B (the induced-E layer), and its curl, computed by duals, agrees with −∂B/∂t at every sample.
 
-**Lenz's law is energy conservation.** The induced current opposes the change of flux that drives it: the magnet
+### Lenz's law is energy conservation
+
+The induced current opposes the change of flux that drives it: the magnet
 approaching a ring is pushed back. Were it the other way, a magnet nudged toward a ring would make a current that
 pulled it in faster, making more current, pulling harder: kinetic energy from nothing. Faraday's minus sign is
 therefore fixed by the conservation of energy, and LENZ_REVERSED runs the world with the sign flipped and the Laws
 table reading energy BROKEN.
 
-**Self-inductance and the field's energy.** A ring's own changing current changes its own flux and opposes the change:
+### Self-inductance and the field's energy
+
+A ring's own changing current changes its own flux and opposes the change:
 an EMF −L dI/dt. To start a current I the source does work ∫ L I dI = ½ L I², which the current returns when it stops:
 the energy sits in the magnetic field, B²/(2μ₀) per unit volume (a long solenoid shows it: L = μ₀ n² A ℓ, B = μ₀ n I,
 so ½ L I² = (B²/(2μ₀)) A ℓ). This is the first energy the engine keeps in a field and not in a body; 11c makes it
 general. Henry's spark (D11b.4) is that energy released when a circuit opens.
 
-**Mutual inductance is symmetric.** The flux one ring sends through another per ampere, M₁₂, equals the flux the
+### Mutual inductance is symmetric
+
+The flux one ring sends through another per ampere, M₁₂, equals the flux the
 second sends through the first per ampere, M₂₁: Neumann's formula, M = (μ₀/4π) ∮∮ dl₁ · dl₂/r₁₂, is symmetric in the
 two rings. For two coaxial circles Maxwell evaluated it with complete elliptic integrals (*Treatise*, 1873, Vol. 2,
 art. 701, from memory), which 11a computes by the AGM.
 
-**The circuit is an oscillator.** A ring with a capacitor obeys L q̈ + R q̇ + q/C = EMF, Tier 9's damped oscillator
+### The circuit is an oscillator
+
+A ring with a capacitor obeys L q̈ + R q̇ + q/C = EMF, Tier 9's damped oscillator
 with L for the mass, R for the damping and 1/C for the stiffness. Energy passes between the capacitor's electric field
 and the coil's magnetic field at ω = 1/√(LC): 5.03292 kHz for 1 mH and 1 μF (LC_SLOSH).
 
-**Eddy currents.** A solid conductor in a changing field carries currents wherever the induced EMF finds a closed path.
+### Eddy currents
+
+A solid conductor in a changing field carries currents wherever the induced EMF finds a closed path.
 Where the scene is symmetric about an axis (a magnet moving along a tube's axis) those paths are circles round the
 axis, and the conductor is a stack of rings, each with its resistance and its inductance: the engine's eddy currents
 (A11.29). Each ring heats; the magnet slows; its lost energy is the rings' heat. For slow motion (each ring's L/R
@@ -143,30 +161,40 @@ tube's drag: with a ring of height dz carrying EMF v |dΦ/dz| through a resistan
 
 using ∫ z²/(a² + z²)⁵ dz = 5π/(128 a⁷) over the whole axis. The drag is P/v.
 
-**The quasi-static limit.** Every field in 11b is computed from the sources' present currents and places, as if the
+### The quasi-static limit
+
+Every field in 11b is computed from the sources' present currents and places, as if the
 field knew at once what the sources did. That holds while light crosses the scene in a time short beside the time in
 which the sources change: the ratio ε = ℓ/(c T), ℓ the scene's size and T the shortest time over which a source
 changes. For the trigger, a 10 cm scene and a magnet that changes the flux over 0.1 s: ε = 3.3 × 10⁻⁹. For LC_SLOSH at
 5 kHz in a 10 cm scene: 1.7 × 10⁻⁶. The ratio is read in every run and flagged past the scene's tolerance (A11.26); 11c
 bounds the error it measures.
 
-**Ampère's law at a charging capacitor.** ∮ B · dl = μ₀ I through any surface bounded by the loop: a surface pierced by
+### Ampère's law at a charging capacitor
+
+∮ B · dl = μ₀ I through any surface bounded by the loop: a surface pierced by
 the wire carries I, one passing between the plates carries nothing. Two answers for one loop. 11b states the
 contradiction and leaves it: 11c's displacement current resolves it.
 
-**What breaks without each law.** No Faraday's law: no generator, no transformer, the ring dark. Lenz reversed:
+### What breaks without each law
+
+No Faraday's law: no generator, no transformer, the ring dark. Lenz reversed:
 perpetual acceleration (LENZ_REVERSED). No self-inductance: a current switched on would jump to EMF/R in no time,
 and a circuit broken would stop its current with no spark. Induction switched off: the magnet falls through the copper
 tube at g.
 
 ## The mathematics
 
-**Flux.** Φ = ∫ B · dA over a surface bounded by the ring = ∮ A · dl round it (Stokes; Tier 5's curl). For a dipole on
+### Flux
+
+Φ = ∫ B · dA over a surface bounded by the ring = ∮ A · dl round it (Stokes; Tier 5's curl). For a dipole on
 the ring's axis, the closed form above. For a dipole off the axis, ∮ A · dl with A = (μ₀/4π) p × r̂/r²: an integral of
 the angle round the ring, in closed form through K and E, or by Gauss–Legendre quadrature with its error estimated by
 halving the panels (A11.19).
 
-**Mutual and self inductance.** Two coaxial circles of radii a and b, d apart:
+### Mutual and self inductance
+
+Two coaxial circles of radii a and b, d apart:
 M = μ₀ √(ab) [(2/k − k) K(k) − (2/k) E(k)], k² = 4ab/((a + b)² + d²), K and E by the AGM with proven ranges. A thin
 ring of radius a from wire of radius b ≪ a, its current uniform through the wire: L = μ₀ a (ln(8a/b) − 7/4); with the
 current on the wire's surface (high frequency), −2 in place of −7/4. The formula is the leading term of an expansion
@@ -174,7 +202,9 @@ in b/a; the next term, of relative size (b/a)² ln(a/b), is declared as its erro
 "Formulas and tables for the calculation of mutual and self-inductance", *Bull. Bur. Stand.* 8, 1 (1912), to verify
 the coefficient before commit 3).
 
-**A ring's current, exactly over a step.** L dI/dt + R I = ε(t), τ = L/R. Over a step h with the EMF held at its value
+### A ring's current, exactly over a step
+
+L dI/dt + R I = ε(t), τ = L/R. Over a step h with the EMF held at its value
 at the step's start, the solution is exact:
 
     I(t + h) = I(t) e^(−h/τ) + (ε(t)/R)(1 − e^(−h/τ)),
@@ -184,20 +214,28 @@ with Tier 9's exponential and its proven range. The EMF's change within the step
 the step (from the magnet's motion worked with ranges). For the trigger at h = 10 μs it is 2.8 μA against 15.6 mA. A
 ring with R = 0 keeps its flux: L I + Φ_external is constant, exactly (A11.22).
 
-**Coupled rings.** L dI/dt + R I = ε with L the matrix of self and mutual inductances. L is symmetric and positive
+### Coupled rings
+
+L dI/dt + R I = ε with L the matrix of self and mutual inductances. L is symmetric and positive
 definite, since ½ Iᵀ L I is the field's energy; the engine checks it by a Cholesky factorization carried out with
 ranges and refuses a matrix whose definiteness its ranges leave open (A11.23). The step is the implicit midpoint rule,
 second order and stable for every h, its error estimated by a run at half the step (A5.6).
 
-**A magnet and a ring.** The force on the magnet along the axis is I dΦ/dz with the sign that opposes the relative
+### A magnet and a ring
+
+The force on the magnet along the axis is I dΦ/dz with the sign that opposes the relative
 motion; the ring feels the opposite force. Two closed circuits push each other with equal and opposite total forces
 (Neumann's energy, ½ M I₁ I₂ differentiated by either one's place), so momentum is kept between them (A11.31).
 
-**The induced field of a ramped solenoid.** A long solenoid of radius R whose field rises at Ḃ: inside, E = −(r/2) Ḃ
+### The induced field of a ramped solenoid
+
+A long solenoid of radius R whose field rises at Ḃ: inside, E = −(r/2) Ḃ
 round circles; outside, E = −(R²/(2r)) Ḃ, a field where B is zero. The betatron condition: a charge on a circle of
 radius r keeps its radius while the field there is half the mean field inside the circle.
 
-**Motional EMF.** A bar of length ℓ and mass m sliding on rails through B, closing a circuit of resistance R: the EMF
+### Motional EMF
+
+A bar of length ℓ and mass m sliding on rails through B, closing a circuit of resistance R: the EMF
 B ℓ v drives B ℓ v/R, whose force −B² ℓ² v/R slows it: v(t) = v₀ e^(−t/τ), τ = m R/(B² ℓ²), and it coasts v₀ τ in all.
 A disc of radius a spinning at ω in B, its axle and rim joined: EMF = ½ B ω a². A ring of area A spinning at ω in B:
 EMF = B A ω sin ωt, its current lagging by atan(ω L/R).
@@ -235,7 +273,9 @@ and avoid 11c's and 11d's.
 | `quasi_static.py` | `quasi_static_ratio(size, time_scale)` | the ratio read (commit 10) |
 | `assumptions.py` | A11.19 to A11.29 | commit 11 |
 
-**Excluded, though tempting:** the displacement current, retardation and radiation (11c); ferromagnetism,
+### Excluded, though tempting
+
+the displacement current, retardation and radiation (11c); ferromagnetism,
 hysteresis and iron cores (Faraday's ring and the jumping ring are rebuilt in air); a superconductor's Meissner effect
 (a ring with R = 0 keeps its flux, which is all 11b claims); eddy currents in a conductor without axial symmetry (a
 sheet's currents need a solve over the sheet, and the bar on rails stands for the linear brake); a general network
@@ -252,16 +292,16 @@ of −7/4 or −2 in L.
 
 ## Older models kept as limits
 
-- **11a's static fields** are the limit of 11b's as the sources stop changing: the induced field is −∂A/∂t, zero when
+- 11a's static fields are the limit of 11b's as the sources stop changing: the induced field is −∂A/∂t, zero when
   nothing moves.
-- **A ring with no inductance**, I = EMF/R, is the limit τ = L/R ≪ the EMF's time scale. From the solution as a
+- A ring with no inductance, I = EMF/R, is the limit τ = L/R ≪ the EMF's time scale. From the solution as a
   convolution, |I − ε/R| ≤ (L/R²) max|ε̇| once the start's transient has decayed: a proven bound. For the trigger,
   1.35 mA against a peak of 125.17 mA, 1.08%.
-- **A perfect conductor** is the limit R → 0: the flux through the ring is kept. MAGNET_LEVITATES_OVER_A_PERFECT_RING
+- A perfect conductor is the limit R → 0: the flux through the ring is kept. MAGNET_LEVITATES_OVER_A_PERFECT_RING
   shows it.
-- **The thin tube's closed form** is the limit of the ring stack as w/a → 0 and the rings' height → 0, each ring in the
+- The thin tube's closed form is the limit of the ring stack as w/a → 0 and the rings' height → 0, each ring in the
   resistive limit: the preset shows both, and their gap at the chosen tube's w/a = 0.2.
-- **The quasi-static field** is the limit of 11c's for ℓ ≪ c T; 11c bounds it.
+- The quasi-static field is the limit of 11c's for ℓ ≪ c T; 11c bounds it.
 
 ## Assumptions to register
 
@@ -301,14 +341,18 @@ Simulation:
 | `set_induction(on)`, `set_lenz_sign(sign)`, `set_inductance_what_if(on)`, `set_superconducting(name)` | What if group, each flagged | A11.21, A11.32 |
 | `watch_current(name, value)` | Watches menu | |
 
-**Readings.** `readings.rings(scene)`: each ring's current, flux, EMF, heat so far and magnetic energy, with ranges.
+### Readings
+
+`readings.rings(scene)`: each ring's current, flux, EMF, heat so far and magnetic energy, with ranges.
 `readings.quasi_static(scene)`: the scene's size, its sources' shortest time scale and their ratio. The energy ledger
 gains the magnetic and Joule rows.
 
-**Views.** A ring drawn with an arrow for its current, its thickness growing with |I|, and a glow for its heat. The
+### Views
+
+A ring drawn with an arrow for its current, its thickness growing with |I|, and a glow for its heat. The
 induced-E layer: closed loops of arrows round a changing B, the first field the user sees whose lines end nowhere;
 toggled beside E's static part, so the two parts of E are seen separately and together. The flux through a ring as a
-number and a graph against time. **Disturbing a field:** drag a magnet toward a ring and the induced-E loops appear at
+number and a graph against time. Disturbing a field: drag a magnet toward a ring and the induced-E loops appear at
 once round the changing B, the ring's current rising with its time constant; ramp a solenoid with a slider and watch
 the loops grow outside it, where B is zero. The status bar shows the quasi-static ratio. Dark text on white.
 
@@ -341,36 +385,44 @@ the loops grow outside it, where B is zero. The status bar shows the quasi-stati
 
 ## The lesson: a chapter of the book
 
-**Chapter: Fields that change, and the currents they drive.** Each figure drawn by a script from a run into
+### Chapter: Fields that change, and the currents they drive
+
+Each figure drawn by a script from a run into
 `docs/guide/assets/tier11b/`; each preset link opens the sandbox.
 
 1. *A magnet, a ring, and nothing.* 11a's dark ring; Faraday's question of 1831: a current makes a magnetic field;
    can a magnetic field make a current? Figure: the trigger's EMF against the magnet's distance, peaking at a/2.
-2. *Faraday's ring.* The make and the break, the pulses of equal area; the iron left out and said. Interactive:
+2. Faraday's ring. The make and the break, the pulses of equal area; the iron left out and said. Interactive:
    FARADAYS_RING, the switch.
-3. *One current, two explanations.* The two thought experiments; curl E = −∂B/∂t; Einstein's opening paragraph.
+3. One current, two explanations. The two thought experiments; curl E = −∂B/∂t; Einstein's opening paragraph.
    Interactive: MAGNET_AND_CONDUCTOR.
-4. *A field with no source.* The induced E's closed loops; Stokes; no potential. Figure: the induced-E layer round a
+4. A field with no source. The induced E's closed loops; Stokes; no potential. Figure: the induced-E layer round a
    ramped solenoid, inside and outside.
-5. *Lenz, or why the magnet is pushed back.* Energy conservation fixing a sign. Interactive: LENZ_REVERSED.
-6. *Where the energy goes.* Self-inductance; ½ L I²; B²/(2μ₀); Joule heat. Figure: the ledger of BAR_ON_RAILS_BRAKES,
+5. Lenz, or why the magnet is pushed back. Energy conservation fixing a sign. Interactive: LENZ_REVERSED.
+6. Where the energy goes. Self-inductance; ½ L I²; B²/(2μ₀); Joule heat. Figure: the ledger of BAR_ON_RAILS_BRAKES,
    kinetic energy turning to heat.
-7. *Two rings and a symmetric number.* Mutual inductance by Neumann and Maxwell; the AGM again.
-8. *The circuit is Tier 9's oscillator.* LC_SLOSH; the energy passing between two fields.
-9. *Brakes made of copper.* The tube as a stack of rings; the thin-tube formula derived; the eddy brake; the ring
+7. Two rings and a symmetric number. Mutual inductance by Neumann and Maxwell; the AGM again.
+8. The circuit is Tier 9's oscillator. LC_SLOSH; the energy passing between two fields.
+9. Brakes made of copper. The tube as a stack of rings; the thin-tube formula derived; the eddy brake; the ring
    pendulum. Figure: the magnet's speed against time, reaching its terminal speed.
-10. *Machines.* The Faraday disc and the flux rule's exception; the spinning ring; the jumping ring; the betatron.
-11. *A speed from the bench.* Weber and Kohlrausch, 1856; the sandbox's own measurement; the question for 11c.
-12. *What the model leaves out.* The quasi-static ratio; the capacitor's paradox; iron; the field's travel.
+10. Machines. The Faraday disc and the flux rule's exception; the spinning ring; the jumping ring; the betatron.
+11. A speed from the bench. Weber and Kohlrausch, 1856; the sandbox's own measurement; the question for 11c.
+12. What the model leaves out. The quasi-static ratio; the capacitor's paradox; iron; the field's travel.
 
-**Guide page.** `docs/guide/pages/tier11b_induction.html`, "A field with no source": the induced E round a ramped
+### Guide page
+
+`docs/guide/pages/tier11b_induction.html`, "A field with no source": the induced E round a ramped
 solenoid computed by duals, its curl beside −∂B/∂t at chosen places, every number shown; the flux of a dipole
 through a ring worked by ∮ A · dl and by ∫ B · dA, the two agreeing; the thin tube's integral done step by step.
 
-**Notes and walkthrough.** `docs/tier_notes/tier11b.md` as the chapter; `docs/walkthrough/tier11b.md` preset by
+### Notes and walkthrough
+
+`docs/tier_notes/tier11b.md` as the chapter; `docs/walkthrough/tier11b.md` preset by
 preset.
 
-**Literature.** † confirmed while this plan was written.
+### Literature
+
+† confirmed while this plan was written.
 
 - MIT 8.02 Spring 2002 (W. Lewin): Lecture 16, electromagnetic induction, Faraday's law, Lenz's law †; Lecture 17,
   motional EMF and dynamos, eddy currents, magnetic braking †; Lecture 19, levitation and superconductivity among its
@@ -409,15 +461,15 @@ preset.
 
 ## Risks
 
-1. **The thin-wire inductance** is an asymptotic formula; its next term's coefficient must be verified (Rosa and
+1. The thin-wire inductance is an asymptotic formula; its next term's coefficient must be verified (Rosa and
    Grover) before the trigger's declared error relies on it.
-2. **Stiffness.** Coupled rings with time constants far below the step are handled by the implicit midpoint rule; its
+2. Stiffness. Coupled rings with time constants far below the step are handled by the implicit midpoint rule; its
    error estimate needs the half-step run, doubling the cost of FARADAYS_RING.
-3. **The copper tube** is outside the thin-tube formula at the chosen w/a = 0.2; the preset shows the gap, and the
+3. The copper tube is outside the thin-tube formula at the chosen w/a = 0.2; the preset shows the gap, and the
    ring stack's refinement in the radial direction (rings in layers through the wall) is part of commit 9.
-4. **Unverified data.** D11b.2 to D11b.9 wait for a reader; Weber and Kohlrausch's own uncertainty decides how their
+4. Unverified data. D11b.2 to D11b.9 wait for a reader; Weber and Kohlrausch's own uncertainty decides how their
    3.65% is shown.
-5. **Ferromagnetism left out.** Faraday's ring and Thomson's jumping ring both used iron; the presets say plainly that
+5. Ferromagnetism left out. Faraday's ring and Thomson's jumping ring both used iron; the presets say plainly that
    theirs are air-cored and weaker.
 
 ## Decisions for the owner

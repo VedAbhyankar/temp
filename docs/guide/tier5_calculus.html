@@ -528,7 +528,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 
 <section id="gradient">
   <h2><span class="sec">§5</span>The gradient: potential to field</h2>
-  <p>The potential φ is a scalar field: one number at each place, in J/kg. The gradient is the vector of its partial derivatives, ∇φ = (∂φ/∂<var>x</var>, ∂φ/∂<var>y</var>), and points the way φ rises fastest. The field g, the force per kilogram, is its negative, <strong>g = −∇φ</strong>: a body is pulled downhill in potential. A body's potential energy is U = <var>m</var>φ and the force on it F = <var>m</var>g = −∇U.</p>
+  <p>The potential φ is a scalar field: one number at each place, in J/kg. The gradient is the vector of its partial derivatives, ∇φ = (∂φ/∂<var>x</var>, ∂φ/∂<var>y</var>), and points the way φ rises fastest. The field g, the force per kilogram, is its negative, g = −∇φ: a body is pulled downhill in potential. A body's potential energy is U = <var>m</var>φ and the force on it F = <var>m</var>g = −∇U.</p>
   <figure class="code"><figcaption><span class="code-name">gradient</span><span class="code-where">engine/tier5_gravitation/calculus.py · lines 223–230</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/calculus.py" data-first="223" data-last="230"><span class="ln" data-n="223"><span class="t-k">def</span> <span class="t-f">gradient</span>(f, x):</span>
 <span class="ln" data-n="224">    <span class="t-d">"""The gradient of a scalar field f at the place x (A5.18).</span></span>
 <span class="ln" data-n="225"></span>
@@ -544,7 +544,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; M = decimal("1e12", KILOGRAM)</span>
 <span class="in">&gt;&gt;&gt; def phi(place): return -(G * M) / calculus.sqrt(place.dot(place))</span>
 <span class="in">&gt;&gt;&gt; print(phi(here))</span>
-<span class="out">-13.3486 ± 0.0009 m^2/s^2</span>
+<span class="out">-13.3486 ± 0.00091 m^2/s^2</span>
 <span class="in">&gt;&gt;&gt; print(gradient(phi, here))</span>
 <span class="out">(1.60183, 2.13578) ± 0.00014 m/s^2</span>
 <span class="in">&gt;&gt;&gt; print(-gradient(phi, here))</span>
@@ -556,7 +556,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 
 <section id="divcurl">
   <h2><span class="sec">§6</span>Divergence and curl</h2>
-  <p>A vector field has two slopes that mean something on their own. The <strong>divergence</strong>, ∇·F = ∂F<sub><var>x</var></sub>/∂<var>x</var> + ∂F<sub><var>y</var></sub>/∂<var>y</var>, is how much a small box at the place lets out per unit of its volume: positive where the field spreads from a source. The <strong>curl</strong>, in a plane the number ∂F<sub><var>y</var></sub>/∂<var>x</var> − ∂F<sub><var>x</var></sub>/∂<var>y</var>, is how much the field turns round the place: by Stokes's theorem, a small loop's circulation ∮F·d<var>l</var> is the curl times the loop's area. For a force that circulation is the work it does round the loop.</p>
+  <p>A vector field has two slopes that mean something on their own. The <em>divergence</em>, ∇·F = ∂F<sub><var>x</var></sub>/∂<var>x</var> + ∂F<sub><var>y</var></sub>/∂<var>y</var>, is how much a small box at the place lets out per unit of its volume: positive where the field spreads from a source. The <em>curl</em>, in a plane the number ∂F<sub><var>y</var></sub>/∂<var>x</var> − ∂F<sub><var>x</var></sub>/∂<var>y</var>, is how much the field turns round the place: by Stokes's theorem, a small loop's circulation ∮F·d<var>l</var> is the curl times the loop's area. For a force that circulation is the work it does round the loop.</p>
   <figure class="code"><figcaption><span class="code-name">divergence</span><span class="code-where">engine/tier5_gravitation/calculus.py · lines 233–244</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/calculus.py" data-first="233" data-last="244"><span class="ln" data-n="233"><span class="t-k">def</span> <span class="t-f">divergence</span>(F, x):</span>
 <span class="ln" data-n="234">    <span class="t-d">"""The divergence of a vector field F at the place x (A5.18).</span></span>
 <span class="ln" data-n="235"></span>
@@ -569,24 +569,30 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="242">        term = partial(F, x, axis)[axis]</span>
 <span class="ln" data-n="243">        total = term <span class="t-k">if</span> total <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">else</span> total + term</span>
 <span class="ln" data-n="244">    <span class="t-k">return</span> total</span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">curl</span><span class="code-where">engine/tier5_gravitation/calculus.py · lines 247–264</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/calculus.py" data-first="247" data-last="264"><span class="ln" data-n="247"><span class="t-k">def</span> <span class="t-f">curl</span>(F, x):</span>
+  <figure class="code"><figcaption><span class="code-name">curl</span><span class="code-where">engine/tier5_gravitation/calculus.py · lines 247–270</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier5_gravitation/calculus.py" data-first="247" data-last="270"><span class="ln" data-n="247"><span class="t-k">def</span> <span class="t-f">curl</span>(F, x):</span>
 <span class="ln" data-n="248">    <span class="t-d">"""The curl of a vector field F at the place x, in two axes or three (A5.18, A5.19).</span></span>
 <span class="ln" data-n="249"></span>
 <span class="ln" data-n="250"><span class="t-d">    2 axes: dF_y/dx - dF_x/dy</span></span>
 <span class="ln" data-n="251"><span class="t-d">    3 axes: (dF_z/dy - dF_y/dz, dF_x/dz - dF_z/dx, dF_y/dx - dF_x/dy)</span></span>
-<span class="ln" data-n="252"><span class="t-d">    """</span></span>
-<span class="ln" data-n="253">    <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(x, Vector):</span>
-<span class="ln" data-n="254">        <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a curl is taken at a place, a vector, not {x!r}"</span>)</span>
-<span class="ln" data-n="255">    <span class="t-k">if</span> x.axes <span class="t-k">not</span> <span class="t-k">in</span> (<span class="t-n">2</span>, <span class="t-n">3</span>):</span>
-<span class="ln" data-n="256">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a curl is taken in two axes or three, not {x.axes}"</span>)</span>
-<span class="ln" data-n="257">    by_axis = [partial(F, x, axis) <span class="t-k">for</span> axis <span class="t-k">in</span> <span class="t-b">range</span>(x.axes)]  <span class="t-c"># by_axis[j][i] = dF_i/dx_j</span></span>
-<span class="ln" data-n="258">    <span class="t-k">if</span> x.axes == <span class="t-n">2</span>:</span>
-<span class="ln" data-n="259">        <span class="t-k">return</span> by_axis[<span class="t-n">0</span>][<span class="t-n">1</span>] - by_axis[<span class="t-n">1</span>][<span class="t-n">0</span>]</span>
-<span class="ln" data-n="260">    <span class="t-k">return</span> Vector(</span>
-<span class="ln" data-n="261">        by_axis[<span class="t-n">1</span>][<span class="t-n">2</span>] - by_axis[<span class="t-n">2</span>][<span class="t-n">1</span>],</span>
-<span class="ln" data-n="262">        by_axis[<span class="t-n">2</span>][<span class="t-n">0</span>] - by_axis[<span class="t-n">0</span>][<span class="t-n">2</span>],</span>
-<span class="ln" data-n="263">        by_axis[<span class="t-n">0</span>][<span class="t-n">1</span>] - by_axis[<span class="t-n">1</span>][<span class="t-n">0</span>],</span>
-<span class="ln" data-n="264">    )</span></code></pre></div></figure>
+<span class="ln" data-n="252"><span class="t-d">    d axes above 3, where a universe bends A1.14: the d(d - 1)/2 parts dF_j/dx_i - dF_i/dx_j,</span></span>
+<span class="ln" data-n="253"><span class="t-d">    i &lt; j, of the exterior derivative of F, of which the curl in three axes is the dual; all</span></span>
+<span class="ln" data-n="254"><span class="t-d">    zero where F is a gradient, since second partial derivatives commute.</span></span>
+<span class="ln" data-n="255"><span class="t-d">    """</span></span>
+<span class="ln" data-n="256">    <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(x, Vector):</span>
+<span class="ln" data-n="257">        <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a curl is taken at a place, a vector, not {x!r}"</span>)</span>
+<span class="ln" data-n="258">    <span class="t-k">if</span> x.axes &lt; <span class="t-n">2</span>:  <span class="t-c"># A1.14: a curl needs two axes at least</span></span>
+<span class="ln" data-n="259">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a curl is taken in two axes or more, not {x.axes}"</span>)</span>
+<span class="ln" data-n="260">    by_axis = [partial(F, x, axis) <span class="t-k">for</span> axis <span class="t-k">in</span> <span class="t-b">range</span>(x.axes)]  <span class="t-c"># by_axis[j][i] = dF_i/dx_j</span></span>
+<span class="ln" data-n="261">    <span class="t-k">if</span> x.axes &gt; <span class="t-n">3</span>:  <span class="t-c"># A1.14 bent: the exterior derivative's parts, one per pair of axes</span></span>
+<span class="ln" data-n="262">        pairs = [(i, j) <span class="t-k">for</span> i <span class="t-k">in</span> <span class="t-b">range</span>(x.axes) <span class="t-k">for</span> j <span class="t-k">in</span> <span class="t-b">range</span>(i + <span class="t-n">1</span>, x.axes)]</span>
+<span class="ln" data-n="263">        <span class="t-k">return</span> Vector(*(by_axis[i][j] - by_axis[j][i] <span class="t-k">for</span> i, j <span class="t-k">in</span> pairs))</span>
+<span class="ln" data-n="264">    <span class="t-k">if</span> x.axes == <span class="t-n">2</span>:</span>
+<span class="ln" data-n="265">        <span class="t-k">return</span> by_axis[<span class="t-n">0</span>][<span class="t-n">1</span>] - by_axis[<span class="t-n">1</span>][<span class="t-n">0</span>]</span>
+<span class="ln" data-n="266">    <span class="t-k">return</span> Vector(</span>
+<span class="ln" data-n="267">        by_axis[<span class="t-n">1</span>][<span class="t-n">2</span>] - by_axis[<span class="t-n">2</span>][<span class="t-n">1</span>],</span>
+<span class="ln" data-n="268">        by_axis[<span class="t-n">2</span>][<span class="t-n">0</span>] - by_axis[<span class="t-n">0</span>][<span class="t-n">2</span>],</span>
+<span class="ln" data-n="269">        by_axis[<span class="t-n">0</span>][<span class="t-n">1</span>] - by_axis[<span class="t-n">1</span>][<span class="t-n">0</span>],</span>
+<span class="ln" data-n="270">    )</span></code></pre></div></figure>
   <p>Two fields show the difference: one that spreads straight out, F = (<var>x</var>, <var>y</var>), and one that turns, F = (−<var>y</var>, <var>x</var>), each per second squared.</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; rate = Quantity(1.0, DIMENSIONLESS / (SECOND * SECOND))</span>
 <span class="in">&gt;&gt;&gt; def spreading(place): return place * rate</span>
@@ -620,7 +626,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; print(partial(lambda p: partial(phi, p, 1), here, 0))</span>
 <span class="out">-0.768879 ± 5.2e-05 1/s^2</span>
 <span class="in">&gt;&gt;&gt; print(curl(lambda place: -gradient(phi, place), here))</span>
-<span class="out">1.11022e-16 ± 0.0001 1/s^2</span></code></pre></div></div>
+<span class="out">|x| ≤ 0.00011 1/s^2</span></code></pre></div></div>
 </section>
 
 <section id="taxicab">
@@ -633,10 +639,10 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; law = fields.Gravitation("force")</span>
 <span class="in">&gt;&gt;&gt; moon, planet = Vector2(decimal("6", METRE), decimal("8", METRE)), Vector2(0.0 * METRE, 0.0 * METRE)</span>
 <span class="in">&gt;&gt;&gt; print(law.curl_at(moon, [M], [planet], MANHATTAN))</span>
-<span class="out">0.0104243 ± 4.9e-06 1/s^2</span>
+<span class="out">0.0104243 ± 5e-06 1/s^2</span>
 <span class="in">&gt;&gt;&gt; print(law.curl_at(moon, [M], [planet], EUCLIDEAN))</span>
-<span class="out">0 ± 1.3e-05 1/s^2</span></code></pre></div></div>
-  <p>This is why the Laws table can say, for the taxicab force law, that energy is not kept, and quote the curl that decides it. The <code>TAXICAB_ORBIT_BY_FORCE</code> preset shows the consequence: the moon's energy reading moves from −1.430 to −0.481 J while its angular momentum stays exactly 25.83464 kg m²/s.</p>
+<span class="out">|x| ≤ 1.3e-05 1/s^2</span></code></pre></div></div>
+  <p>This is why the Laws table can say, for the taxicab force law, that energy is not kept, and quote the curl that decides it. The <code>TAXICAB_ORBIT_BY_FORCE</code> preset's saved 73 s run shows the consequence: the moon's energy reading moves from −1.430 to −0.481 J while its angular momentum stays exactly 25.83464 kg m²/s.</p>
 </section>
 
 <section id="corner">

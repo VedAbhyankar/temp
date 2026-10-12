@@ -72,6 +72,7 @@ EXPECTED_EVENTS = {
         ("Rocket reaches x = 0 m", quoted("55.3195", SECOND)),
     ],
     "TRIP": [("Car reaches v = 0 m/s", decimal("35", SECOND))],
+    "ADDED_ACCELERATION": [("Ball reaches x = 0 m", quoted("4.712", SECOND))],
     "CAR_FROM_REST": [],
     "ODD_NUMBERS": [],
     "ACHILLES_AND_THE_TORTOISE": [
@@ -118,13 +119,13 @@ EXPECTED_POSITIONS = {
 }
 
 SECTIONS = (
-    "**The question.**",
-    "**The calculator's answer.**",
-    "**In the scene.**",
-    "**Look.**",
-    "**What it shows.**",
-    "**Try.**",
-    "**Build it yourself.**",
+    "### The question",
+    "### The calculator's answer",
+    "### In the scene",
+    "### Look",
+    "### What it shows",
+    "### Try",
+    "### Build it yourself",
 )
 
 
@@ -229,7 +230,7 @@ def test_every_explainer_has_its_sections_and_its_code_builds_the_same_scene(pre
     positions = [text.find(section) for section in SECTIONS]
     assert all(p >= 0 for p in positions) and positions == sorted(positions), preset.key
     assert re.search(
-        r"^\*t = [0-9.]+", text, re.MULTILINE
+        r"^(?:At|From) t = [0-9.]+", text, re.MULTILINE
     ), f"{preset.key} has no moment-by-moment paragraph"
     [code] = re.findall(r"```python\n(.*?)```", text, re.DOTALL)
 

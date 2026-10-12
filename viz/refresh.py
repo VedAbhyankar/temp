@@ -10,7 +10,7 @@ from bisect import bisect_left
 
 from PySide6.QtGui import QIcon
 
-from simulation import readings, system_readings
+from simulation import readings, rockets, system_readings
 from simulation.readings import AXIS_NAMES
 from simulation.scene import ValidationError
 from viz.formatting import body_label, figure_text
@@ -22,14 +22,56 @@ from viz import phase_view
 REFUSED = (ValueError, TypeError, ArithmeticError, KeyError)
 FIRST_COMPONENT = 1  # a flat or solid scene's graphs first show y: heights, as the upright track
 CALCULATOR_SAMPLES = 160
+STACK_AXES = 120  # the most moments at which the stacked view reads the other frame's axes
+
+
+NO_ERROR = "has no closed-form motion to measure an error from."
+
+
+def error_words(name, gap):
+    """(note, footnote) for the Error tab from readings.closed_form_gap: the note says why no
+    error is drawn; the footnote says why a drawn error stops. The cause is read from the
+    state (the gap), with the assumption id that holds it."""
+    kind, cause, ended = gap
+    when = "" if ended is None else f" at t = {ended:.4g} s"
+    if kind == "gravitation":
+        return (
+            f"{name} is pulled by the others' gravitation (A5.9), and {NO_ERROR} The Readings "
+            "give the system's momentum and energy, which are what is checked.",
+            None,
+        )
+    if kind == "charge":
+        return f"{name} is a charge, stepped by the Boris rule (A11.12), and {NO_ERROR}", None
+    if kind == "never":
+        return f"{name} {cause[1]} ({cause[0]}), and {NO_ERROR}", None
+    if kind == "ended":
+        return None, f"{name}'s closed form ended{when}: it {cause[1]} ({cause[0]})."
+    if kind == "anchor":
+        return (
+            f"{name} reached a spring's anchor{when}, where the line's law turns (A9.25), and "
+            "its closed form ended.",
+            f"{name}'s closed form ended{when}: it reached a spring's anchor (A9.25).",
+        )
+    if kind == "unstepped":
+        return (
+            f"{name} has not been stepped: its closed form begins at the first step (A9.25).",
+            None,
+        )
+    return (  # between: a new stretch begins at the next step
+        f"{name}'s closed form begins a new stretch at the next step (A9.25).",
+        f"A new stretch of {name}'s closed form begins at the next step (A9.25).",
+    )
 
 
 class Refresh:
     """The window's reading of the scene, and the drawing of it everywhere."""
 
     draw_in_frame = True  # the plane and solid views draw from the chosen frame (A2.20, A6.13)
+    stack_mode = False  # a scene of two axes is drawn stacked through time (viz.frame_stack)
+    stack_beside = True  # a frame drawn in the stack has the scene's own frame beside it
     _frame_cache_key = None  # (rider, turning, rider's trace) the cached samples were read from
     _frame_cache = None  # {body id: (its trace, {sample index: place})}
+    _axes_caches = None  # {drawn from the frame?: ((rider, turning, rider's trace), {index: axes})}
 
     def refresh(self):
         """Read the scene back and redraw everything."""
@@ -44,6 +86,19 @@ class Refresh:
         self._show_scene_view(snapshot, watch_rows, samples)
         self._show_vector_views(snapshot, now)
         self._show_overlay()
+        shown = self.scene.phase_patch() is not None  # A5.44: the patch beside the scene
+        if shown and self.patch_view.isHidden():  # the patch takes half the width when it opens
+            total = sum(self.beside_split.sizes())
+            self.patch_view.setVisible(True)
+            sizes = self.beside_split.sizes()
+            sizes[0], sizes[-1] = total // 2, total - total // 2
+            self.beside_split.setSizes(sizes)
+        self.patch_view.setVisible(shown)
+        self.patch_action.blockSignals(True)
+        self.patch_action.setChecked(shown)
+        self.patch_action.blockSignals(False)
+        if shown:
+            self.patch_view.refresh()
         if self.graph_tabs.currentWidget() is self.spacetime:  # Tier 13b's world lines
             self.spacetime.refresh()
         traces, calculator, overlays = self._graph_data(samples)
@@ -61,10 +116,12 @@ class Refresh:
         self.assumptions_panel.mark_bent(universe)
         self._warn_laws(snapshot)
         self._flag_broken_laws(snapshot)
+        self._flag_untrusted_estimate(snapshot)
         self.watches_panel.refresh(watch_rows, snapshot["objects"], axes)
         self.readings_panel.refresh(snapshot)
         self._show_relative(snapshot)
         self._show_energy(snapshot, body, now)
+        self._show_masses(now)
         self._show_error(body, now)
         colours = {body["id"]: body["color"] for body in snapshot["objects"]}
         self.events_panel.refresh(snapshot["events"], colours)
@@ -100,6 +157,17 @@ class Refresh:
             )
             return
         view = {2: self.plane, 3: self.solid}[snapshot["axes"]]
+        if snapshot["axes"] == 2 and self.stack_mode:  # a change of frame in three axes
+            framed = self.framed(snapshot)
+            beside = (
+                (snapshot, self._stack_readings(False)) if framed and self.stack_beside else None
+            )
+            self.stack.show_state(
+                readings.drawn_in_frame(self.scene, snapshot) if framed else snapshot,
+                self._stack_readings(framed),
+                beside,
+            )  # the scene's own frame beside the chosen one, on the same scale
+            return
         if self.framed(snapshot):  # A2.20, A6.13: drawn as the chosen frame reads it
             view.show_state(
                 readings.drawn_in_frame(self.scene, snapshot),
@@ -120,12 +188,27 @@ class Refresh:
             self.preview_extents,
         )
 
+    def set_stack_mode(self, on):
+        """Draw a scene of two axes stacked through time, x', y' and t, or as the plane: a
+        setting of the view, the scene unchanged."""
+        self.stack_mode = bool(on)
+        self.stack.fit()
+        self.refresh()
+
+    def set_stack_beside(self, on):
+        """Draw the scene's own frame beside the chosen one in the stack, on one scale: a setting
+        of the view, the scene unchanged."""
+        self.stack_beside = bool(on)
+        self.refresh()
+
     def _show_vector_views(self, snapshot, now):
         """The vector bar, the displacement arrows and the components' graphs, for a scene of two
-        or three axes drawn by the plane or the solid view; none for a line (Tier 0 has no
+        or three axes drawn by the plane, the solid or the stack view (the bar's velocity, its
+        acceleration and forces, which the stack draws too); none for a line (Tier 0 has no
         vectors), a lattice or a system in generalized coordinates."""
         axes = snapshot["axes"]
-        drawn = self.scene_view() in (self.plane, self.solid)
+        drawn = self.scene_view() in (self.plane, self.solid)  # the views with a place and a path
+        in_space = drawn or self.scene_view() is self.stack  # the views the bar's arrows reach
         bodies = [body for body in snapshot["objects"] if "static" not in body]
         forces, seen = [], set()
         for body in bodies:
@@ -133,9 +216,9 @@ class Refresh:
                 if name not in seen:
                     seen.add(name)
                     forces.append((kind, name))
-        self.vector_bar.configure(axes if drawn else 1, forces)
+        self.vector_bar.configure(axes if in_space else 1, forces)
         for action in (self.position_action, self.displacement_action, self.components_action,
-                       self.time_graphs_action):  # fmt: skip
+                       self.time_graphs_action, self.orbit_action):  # fmt: skip
             action.setEnabled(drawn and axes > 1)
         if drawn and axes > 1:
             found = {}
@@ -146,6 +229,13 @@ class Refresh:
                     found[body["id"]] = readings.displacement(
                         self.scene, body["id"], self.displacement_start
                     )
+            orbits = {}
+            if (self.plane.show_orbit or self.solid.show_orbit) and not self.framed(snapshot):
+                for body in bodies:
+                    orbits[body["id"]] = readings.orbit(self.scene, body["id"])  # A5.51
+            self.scene_view().show_orbits(
+                {each: shown for each, shown in orbits.items() if shown is not None}
+            )
             self.scene_view().show_displacements(
                 {each: shown for each, shown in found.items() if shown is not None}
             )
@@ -166,7 +256,9 @@ class Refresh:
 
     def _show_views(self, axes):
         """The view, the graphs' component and the readings a scene of `axes` axes calls for."""
-        view = {1: self.track, 2: self.plane, 3: self.solid}[axes]
+        view = {1: self.track, 2: self.stack if self.stack_mode else self.plane, 3: self.solid}[
+            axes
+        ]
         if self.scene.systems():  # a scene of statistical systems shows them (Tier 12)
             view = self.systems_view
             self.systems_view.show_state(system_readings.view_rows(self.scene))
@@ -268,6 +360,54 @@ class Refresh:
             else:
                 latest = point
         return [latest if i == last else kept[i] for i in indices]
+
+    def _stack_readings(self, framed):
+        """What the stacked view draws besides the snapshot: each body's (x, y, t) from the frame
+        it is drawn from, the other frame's axes at the rider's samples, and the run's length
+        (readings.sample_times, readings.frame_axes)."""
+        paths = {}
+        for body in self.scene.objects():
+            count = len(self.scene.trace(body.id).time)
+            kept = list(thinned(count))
+            if framed:
+                places = self._framed_points(body.id, kept)
+            else:
+                columns = self._positions(self.scene.trace(body.id))
+                places = [tuple(c[i] for c in columns) for i in kept]
+            times = readings.sample_times(self.scene, body.id, kept)
+            paths[body.id] = [(x, y, t) for (x, y), t in zip(places, times)]
+        axes = self._stack_axes(framed)
+        stops = self.horizon
+        return {"paths": paths, "axes": axes, "from_frame": framed, "horizon": stops}
+
+    def _stack_axes(self, framed):
+        """The other frame's axes at the rider's samples (readings.frame_axes), a stride of a power
+        of two apart so that a sample once read stays; each is read once while the frame and the
+        run stay those it was read from, the latest afresh. Each drawing (from the chosen frame or
+        from the scene's own) keeps its own samples, so the pair beside each other reads both."""
+        frame = self.scene.frame
+        if frame is None:
+            return []
+        trace = self.scene.trace(frame["rider"])
+        key = (frame["rider"], frame["turning"], trace)
+        if self._axes_caches is None:
+            self._axes_caches = {}
+        held = self._axes_caches.get(framed)
+        if held is None or any(a is not b and a != b for a, b in zip(held[0], key)):
+            held = self._axes_caches[framed] = (key, {})
+        cache = held[1]
+        count, stride = len(trace.time), 1
+        while count > stride * STACK_AXES:
+            stride *= 2
+        kept = sorted({*range(0, count, stride), count - 1} - {-1})
+        last = count - 1
+        missing = [i for i in kept if i not in cache or i == last]
+        for i, row in zip(missing, readings.frame_axes(self.scene, missing, framed)):
+            if i != last:
+                cache[i] = row
+            else:
+                latest = row
+        return [latest if i == last else cache[i] for i in kept]
 
     def _calculator_samples(self):
         """The calculator's (t, x, v) for each body, when its curves are shown."""
@@ -376,6 +516,15 @@ class Refresh:
         setattr(self, attribute, time.monotonic() + max(0.25, 4.0 * (time.monotonic() - started)))
         return found
 
+    def _show_masses(self, now):
+        """Tier 4: each rocket's mass against time, while the Mass graph is shown (A4.15)."""
+        held = self.scene.rockets()
+        self.graphs_page.set_shown("mass", bool(held))
+        if not held or self.graph_tabs.currentWidget() is not self.mass_graph:
+            return
+        colors = {o.id: o.color for o in self.scene.objects()}
+        self.mass_graph.show_state(rockets.rows(self.scene), colors, now, max(self.horizon, now))
+
     def _show_energy(self, snapshot, body, now):
         """Tier 3's energy, shown once a body has a mass: the selected body's energies now and
         the work done on it, and its energies against time when the Energy graph is shown.
@@ -441,17 +590,18 @@ class Refresh:
         if body is None:
             self.error_graph.show_state([], "", 0, ("x", "v"), now, horizon)
             return
-        if body["calculator_x"] is None:  # A5.9
-            note = (
-                f"{body['name']} is pulled by the others' gravitation, and has no closed-form "
-                "motion to measure an error from. The Readings give the system's momentum and "
-                "energy, which are what is checked."
-            )
-            self.error_graph.show_state([], body_label(body), 0, ("x", "v"), now, horizon, note)
-            return
+        gap = readings.closed_form_gap(self.scene, body["id"])
+        footnote = None
+        if gap is not None:
+            note, footnote = error_words(body["name"], gap)
+            if gap[2] is None:  # no stretch ended: nothing to draw
+                self.error_graph.show_state([], body_label(body), 0, ("x", "v"), now, horizon, note)
+                return
         if not self._due("_error_due"):
             return
         axis = self.graph_axis
         labels = ("x", "v") if self.scene.axes == 1 else (AXIS_NAMES[axis], f"v_{AXIS_NAMES[axis]}")
         history = self._read("_error_due", lambda: readings.error_history(self.scene, body["id"]))
-        self.error_graph.show_state(history, body_label(body), axis, labels, now, horizon)
+        self.error_graph.show_state(
+            history, body_label(body), axis, labels, now, horizon, footnote=footnote
+        )

@@ -14,11 +14,18 @@ from engine.tier0_kinematics_scalar.quantity import (
     SECOND,
     decimal,
 )
-from engine.tier1_vectors.vector import Vector2
-from engine.tier2_dynamics.units import KILOGRAM
+from engine.tier1_vectors.vector import Vector, Vector2
+from engine.tier2_dynamics.closed_form import RESISTANCE
+from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+from engine.tier5_gravitation.fields import PER_SECOND
 from engine.tier6_rotation import shapes
 from engine.tier9_oscillation.units import LIGHT, STIFFNESS
-from simulation.presets.evidence import negative_mass_fall
+from simulation.presets.evidence import (
+    aristotle_power,
+    changing_g,
+    inertia_anisotropy,
+    negative_mass_fall,
+)
 from simulation.presets.preset import Preset
 
 
@@ -83,7 +90,7 @@ def ball_bounces_higher(scene):
 
 def inverse_cube_spiral(scene):
     scene.set_axes(2)
-    scene.set_step_size(decimal("0.001", SECOND))
+    scene.set_step_size(decimal("0.002", SECOND))
     scene.set_integrator("velocity verlet")
     scene.set_gravitation(True)
     scene.bend("A5.3", 3)
@@ -100,6 +107,109 @@ def inverse_cube_spiral(scene):
         mass=decimal("1", KILOGRAM),
     )
     scene.stop_at_time(decimal("6", SECOND))
+
+
+def growing_g(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.01", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_gravitation(True)
+    scene.bend("A5.2", decimal("0.02", PER_SECOND))
+    scene.add_body(
+        "Heavy body",
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("1e10", KILOGRAM),
+    )
+    scene.add_body(
+        "Light body",
+        x=Vector2(decimal("1", METRE), 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, decimal("0.81696", METRE_PER_SECOND)),
+        mass=decimal("1", KILOGRAM),
+    )
+    scene.stop_at_time(decimal("20", SECOND))
+
+
+def aristotles_world(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.01", SECOND))
+    scene.set_planet("earth")
+    scene.bend("A2.3", decimal("10", RESISTANCE))
+    for name, mass, x in (("Light stone", "1", "0"), ("Heavy stone", "2", "1")):
+        scene.add_body(
+            name,
+            x=Vector2(decimal(x, METRE), decimal("10", METRE)),
+            v=Vector2(decimal("10", METRE_PER_SECOND), decimal("10", METRE_PER_SECOND)),
+            mass=decimal(mass, KILOGRAM),
+        )
+    scene.stop_at_time(decimal("4", SECOND))
+
+
+def four_axes_orbits(scene):
+    scene.bend("A1.14", 4)
+    scene.set_axes(4)
+    scene.set_step_size(decimal("0.01", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.set_gravitation(True)
+    zero, still = 0.0 * METRE, 0.0 * METRE_PER_SECOND
+    scene.add_body(
+        "Heavy body",
+        x=Vector(zero, zero, zero, zero),
+        v=Vector(still, still, still, still),
+        mass=decimal("1e10", KILOGRAM),
+    )
+    scene.add_body(
+        "Slow body, x-y plane",
+        x=Vector(decimal("1", METRE), zero, zero, zero),
+        v=Vector(still, decimal("0.8088", METRE_PER_SECOND), still, still),
+        mass=decimal("1", KILOGRAM),
+    )
+    scene.add_body(
+        "Fast body, z-w plane",
+        x=Vector(zero, zero, decimal("1", METRE), zero),
+        v=Vector(still, still, still, decimal("0.8251", METRE_PER_SECOND)),
+        mass=decimal("1", KILOGRAM),
+    )
+    scene.stop_at_time(decimal("6", SECOND))
+
+
+def directional_inertia(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.01", SECOND))
+    scene.set_integrator("velocity verlet")
+    scene.bend("A2.21", decimal("0.5", DIMENSIONLESS))
+    half = decimal("0.70710678118654752", NEWTON)
+    pushes = {
+        "Along x": (decimal("1", NEWTON), 0.0 * NEWTON),
+        "Along y": (0.0 * NEWTON, decimal("1", NEWTON)),
+        "At 45 degrees": (half, half),
+    }
+    for row, (name, push) in enumerate(pushes.items()):
+        body = scene.add_body(
+            name,
+            x=Vector2(0.0 * METRE, decimal(str(-row), METRE)),
+            v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+            mass=decimal("1", KILOGRAM),
+        )
+        scene.set_force(body.id, "push", Vector2(*push))
+    scene.stop_at_time(decimal("2", SECOND))
+
+
+def cradle_that_gains(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.0001", SECOND))
+    scene.set_collisions("contact")
+    scene.bend("A7.6", (decimal("0", DIMENSIONLESS), decimal("2", DIMENSIONLESS)))
+    scene.set_restitution(decimal("1.1", DIMENSIONLESS))
+    for k, x in enumerate(("-0.3", "0", "0.202", "0.404", "0.606")):
+        scene.add_rigid_body(
+            f"Disc {k + 1}",
+            x=Vector2(decimal(x, METRE), 0.0 * METRE),
+            v=Vector2(decimal("1" if k == 0 else "0", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
+            mass=decimal("1", KILOGRAM),
+            shape=shapes.Disc(decimal("0.1", METRE)),
+        )
+    scene.stop_at_time(decimal("1", SECOND))
 
 
 def negative_stiffness(scene):
@@ -281,6 +391,40 @@ def forward_drive(scene):
     scene.stop_at_time(decimal("10", SECOND))
 
 
+DESCARTES_PAIRS = (
+    # (name, size and speed of a, size and speed of b): a on the left, closing; a's motion first
+    ("Rule 1", (1.0, 2.0), (1.0, -2.0)),
+    ("Rule 2", (2.0, 2.0), (1.0, -2.0)),
+    ("Rule 3", (1.0, 4.0), (1.0, -6.0)),  # art. 48's own numbers: C at 4, B at 6, head on
+    ("Rule 4", (1.0, 3.0), (2.0, 0.0)),
+    ("Rule 5", (2.0, 3.0), (1.0, 0.0)),
+    ("Rule 6", (1.0, 4.0), (1.0, 0.0)),
+    ("Rule 7, i", (1.0, 5.0), (2.0, 2.0)),
+    ("Rule 7, ii", (1.0, 3.0), (2.0, 2.0)),
+    ("Rule 7, the tie", (1.0, 4.0), (2.0, 2.0)),  # exactly twice as fast: B rebounds (art. 52)
+)  # fmt: skip
+
+
+def descartes_rules_of_impact(scene):
+    scene.set_axes(2)
+    scene.set_step_size(decimal("0.0001", SECOND))
+    scene.set_collisions("elastic")
+    scene.bend("A4.16", "descartes")
+    for row, (name, (ma, ua), (mb, ub)) in enumerate(DESCARTES_PAIRS):
+        y = decimal(str(2.0 * row), METRE)  # each pair on its own line, 2 m apart
+        for label, x, mass, v, side in (
+            ("a", "-0.5", ma, ua, "left"), ("b", "0.5", mb, ub, "right"),
+        ):  # fmt: skip
+            scene.add_body(
+                f"{name}, {label} ({side})",
+                x=Vector2(decimal(x, METRE), y),
+                v=Vector2(decimal(str(v), METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
+                mass=decimal(str(mass), KILOGRAM),
+                radius=decimal("0.4", METRE),
+            )  # fmt: skip
+    scene.stop_at_time(decimal("0.3", SECOND))
+
+
 UNIVERSE_PRESETS = [
     Preset(
         "MOMENTUM_FROM_NOWHERE",
@@ -330,6 +474,72 @@ UNIVERSE_PRESETS = [
         view="plane",
         strobe=decimal("0.25", SECOND),
         tier=5,
+    ),
+    Preset(
+        "GROWING_G",
+        "Newton's constant grows: the orbit draws in",
+        "In a universe whose G grows as exp(0.02 t / 1 s), a 1 kg body on a circular orbit 1 m "
+        "from a 10¹⁰ kg body draws in as G grows, keeping r G: by 20 s G is 1.49 times its "
+        "start and the body circles at 0.669 m, within 0.2% of 1 m × exp(-0.4), its year down "
+        "from 7.69 s to 3.46 s.",
+        growing_g,
+        evidence=changing_g,
+        focus="Light body",
+        view="plane",
+        strobe=decimal("0.5", SECOND),
+        tier=5,
+    ),
+    Preset(
+        "ARISTOTLES_WORLD",
+        "Aristotle's world: a thrown stone falls straight down",
+        "In Aristotle's world, v = F / R in a medium of 10 kg/s: stones of 1 kg and 2 kg thrown "
+        "at 10 m/s across and 10 m/s up lose the throw at once and fall straight down at 0.982 "
+        "and 1.964 m/s, equal distances in equal times; Galileo's folio 107v gives d as t^2.01, "
+        "and refutes the law by 278 standard deviations.",
+        aristotles_world,
+        evidence=aristotle_power,
+        focus="Heavy stone",
+        view="plane",
+        strobe=decimal("0.5", SECOND),
+        tier=2,
+    ),
+    Preset(
+        "FOUR_AXES_ORBITS",
+        "A space of four axes: no orbit holds",
+        "In a universe of four axes Gauss's law makes gravitation fall as 1 / r³. Two bodies "
+        "launched 1 m from 10¹⁰ kg at 99% and 101% of the circular speed, in the x-y and z-w "
+        "planes, part for good: by 6 s one has spiralled in to 0.723 m and the other out to "
+        "1.217 m. No bound orbit is stable, as Ehrenfest showed in 1917.",
+        four_axes_orbits,
+        focus="Slow body, x-y plane",
+        view="plane",
+        strobe=decimal("0.25", SECOND),
+        tier=5,
+    ),
+    Preset(
+        "DIRECTIONAL_INERTIA",
+        "Inertia that depends on direction",
+        "In a universe whose inertia along y is 1.5 times that along x, three 1 kg bodies are "
+        "pushed with 1 N: along x at 1 m/s², along y at 0.667 m/s², and the one pushed at 45 "
+        "degrees accelerates at 33.7 degrees. Drever's nuclear precession bounds the "
+        "anisotropy below 5e-23.",
+        directional_inertia,
+        evidence=inertia_anisotropy,
+        focus="At 45 degrees",
+        view="plane",
+        strobe=decimal("0.25", SECOND),
+        tier=2,
+    ),
+    Preset(
+        "CRADLE_THAT_GAINS",
+        "A cradle that gains energy",
+        "A Newton's cradle of five discs in a universe where restitution may pass 1, set at "
+        "1.1: the last disc leaves at 1.2155 m/s from a striker at 1 m/s, the others recoil "
+        "and strike again, and the row's energy grows while its momentum stays 1 kg m/s.",
+        cradle_that_gains,
+        focus="Disc 5",
+        view="plane",
+        tier=7,
     ),
     Preset(
         "NEGATIVE_STIFFNESS",
@@ -417,5 +627,18 @@ UNIVERSE_PRESETS = [
         view="plane",
         strobe=decimal("1", SECOND),
         tier=5,  # A2.2 is bent, but the pull between the two is Tier 5's
+    ),
+    Preset(
+        "DESCARTES_RULES_OF_IMPACT",
+        "Descartes's rules of impact: the quantity of motion kept, the momentum lost",
+        "In a universe that collides bodies by Descartes's seven rules (Principia philosophiae, "
+        "1644, Part II, arts. 46 to 52), eight pairs of bodies on a line meet: rule 4 has a "
+        "moving 1 kg body at 3 m/s rebound from a 2 kg body at rest, which does not move; the "
+        "scalar quantity of motion is kept in every pair and the vector momentum is not.",
+        descartes_rules_of_impact,
+        focus="Rule 4, b (right)",
+        view="plane",
+        strobe=decimal("0.05", SECOND),
+        tier=4,
     ),
 ]
