@@ -104,7 +104,44 @@ The temperature is COBE FIRAS's, T = 2.72548 ± 0.00057 K (Fixsen 2009), with th
 
 The FIRAS spectrum has 43 points. This tier does not fit them, and the record holds the temperature only (`simulation/datasets/firas.py`).
 
+## Fermions and the white dwarf
+
+Trigger, in Tier 14d's vocabulary: Sirius B packs 1.018 ± 0.011 M_sun (Bond et al. 2017) into a radius of 0.008098 R_sun,
+about the size of the Earth. A Maxwell-Boltzmann gas at a white dwarf's core temperature (a model value, 1e7 K) has a
+pressure of 1.11e20 Pa, and gravity demands a mean pressure of 1.30e22 Pa: the classical gas is short by a factor 116,
+and would need 1.2e9 K to hold the star up. The Fermi gas's degeneracy pressure does not depend on the temperature:
+at the star's mean density it is 1.64e22 Pa, the same order as the demand.
+
+The derivation is in the docstring of `engine/tier14d_statistics/fermions.py`. Electrons are spin-1/2: two per cell
+h³ in momentum space, so n = 8π p_F³ / (3h³) and p_F = ħ(3π²n)^(1/3). The pressure integral P = (8π / 3h³) ∫ p³ v dp
+with v = pc²/E gives P = (2/5) n E_F in the non-relativistic limit, P_NR = (3π²)^(2/3) ħ² n^(5/3) / (5 m_e), and
+P = n p_F c / 4 in the ultra-relativistic limit. The test of the closed forms is Simpson's rule on the integral.
+
+Chandrasekhar's limit is the n = 3 polytrope's mass, M = 4π ω₃ (K / πG)^(3/2) with the ultra-relativistic K. The constant
+ω₃ = −ξ₁² θ'(ξ₁) is integrated in `lane_emden.py` (RK4, step 1e-3, bisection at the surface): ξ₁ = 6.896849 and
+ω₃ = 2.018236, against Chandrasekhar's table 6.89685 and 2.01824 (1939). The limit is M_Ch = 1.43377 M_sun with μ_e = 2.
+Sirius B is below it. The brief's "about 1.44" is 1.434 to two figures, and is the same number.
+
+The non-relativistic n = 3/2 polytrope gives R = 0.012523 R_sun for 1.018 M_sun, 1.546 times the measured radius. A
+polytrope's radius for a given mass is set by its equation of state, and the electrons of a star this heavy have
+p_F ≈ m_e c, so the non-relativistic pressure overstates the pressure at a given density and the star is more compact
+than the estimate. The factor 1.5 is the relativistic softening, and the test asserts only that the estimate lies
+within a factor of two, a bound a relativistic model would satisfy.
+
+A14d.2: zero-temperature degenerate electrons, with the ions supplying the mass. Its check is on the line of
+`degeneracy_pressure_nonrelativistic`: a temperature with kT above 1e-2 of the Fermi energy raises an error. At
+1e7 K the ratio is 3e-3 at the star's density, so the check passes for a white dwarf's core.
+
+Literature: Chandrasekhar, S. (1931), "The Maximum Mass of Ideal White Dwarfs", ApJ 74, 81 (Crossref
+10.1086/143324, checked 2026-10-12). Chandrasekhar, S. (1939), "An Introduction to the Study of Stellar Structure",
+chapter IV, table of ω_n (book; not checked against a catalogue). Bond, H. E. et al. (2017), ApJ 840, 70
+(Crossref 10.3847/1538-4357/aa6af8; arXiv:1703.10625). Fermi (1926) and Dirac (1926), on the statistics of electrons,
+and Lane (1870) and Emden (1907), on the polytrope, are cited by their titles and not checked against Crossref.
+
 ## Assumptions
+
+A14d.2: zero-temperature degenerate electrons, the ions supplying the mass. The check is on the line of
+`degeneracy_pressure_nonrelativistic`, which refuses a temperature with kT above 1e-2 of the Fermi energy.
 
 A14d.1: an ideal photon gas in equilibrium, with no chemical potential. Photons do not interact, and their number is not conserved, so the count of Bose's section has no chemical-potential term. The check is on the line of `bose_einstein_occupation`, which raises an error for any nonzero μ.
 
