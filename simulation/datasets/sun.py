@@ -2,8 +2,8 @@
 
 The nominal values are conversion constants, exact by definition (Prsa et al. 2016, IAU 2015 Resolution B3):
 GM_sun in m^3 s^-2, R_sun in m, L_sun in W. They carry no uncertainty, so each is a statement (stated), and
-no verdict is given against them. The standard model's central values are model outputs, not measurements, so
-each is also a statement: Bahcall, Pinsonneault and Basu (2001), Table 5, row "Standard", whose printed units
+no verdict is given against them. The standard model's central values are model outputs, so each is also a
+statement: Bahcall, Pinsonneault and Basu (2001), Table 5, row "Standard", whose printed units
 (T_c in 10^7 K, rho_c in 10^2 g cm^-3, P_c in 10^17 erg cm^-3) are converted to SI here by exact powers of ten.
 Bahcall and Serenelli (2005, astro-ph/0412440) print Y_c and Z_c, not T_c or rho_c, so they are not a source here.
 """

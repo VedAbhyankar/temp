@@ -21,7 +21,7 @@ def test_an_index_above_3_is_refused_by_a19_1():
 
 def test_a_radiation_share_above_the_bound_is_refused_by_a19_1():
     # The radiation share at the centre grows as M^2 for a uniform ball (T ~ M/R, P_c ~ M^2/R^4): a thousand Suns
-    # are radiation-dominated at their centres, and the check must say so.
+    # are radiation-dominated at their centres, and the check refuses them.
     assert RADIATION_LIMIT == 1e-2
     with pytest.raises(ValueError, match="A19.1.*radiation"):
         uniform_ball(1e3 * SOLAR_MASS, SOLAR_RADIUS, MU)

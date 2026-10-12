@@ -99,6 +99,7 @@ from simulation import universe as universes
 from simulation.assumptions import TIER13B_ASSUMPTIONS as TIER13B_SIMULATION
 from engine.tier13b_relativity.assumptions import ASSUMPTIONS as TIER13B_ENGINE
 from engine.tier14d_statistics.assumptions import ASSUMPTIONS as TIER14D_ENGINE
+from engine.tier19_stars.assumptions import ASSUMPTIONS as TIER19_ENGINE
 from simulation import relativity as relativistic
 from simulation.scene import ScheduledForce, Watch
 
@@ -719,6 +720,7 @@ def assumptions_held():
             ("engine", 13, TIER13B_ENGINE),
             ("simulation", 13, TIER13B_SIMULATION),
             ("engine", "14d", TIER14D_ENGINE),
+            ("engine", 19, TIER19_ENGINE),
         )
         for assumption in registry
     ]

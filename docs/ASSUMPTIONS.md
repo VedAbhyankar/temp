@@ -463,3 +463,5 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A13.29 | 13 | simulation | A clock's rate is set by its speed alone | - |
 | A14d.1 | 14d | engine | An ideal photon gas in equilibrium, with no chemical potential | - |
 | A14d.2 | 14d | engine | Zero-temperature degenerate electrons; the ions supply the mass | - |
+| A19.1 | 19 | engine | A self-gravitating ideal gas in hydrostatic equilibrium, polytropic, radiation pressure bounded at the centre | - |
+| A19.2 | 19 | engine | Electron scattering is the only opacity: kappa = 0.2 (1 + X) cm^2/g, fully ionised | - |
