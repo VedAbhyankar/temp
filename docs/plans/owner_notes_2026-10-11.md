@@ -70,3 +70,5 @@ Read with `owner_notes_2026-10-09.md` (items 25 to 57). Numbered on from there.
     the simulation as a script problem, measured by how complex a world can be expressed. Plan: `worlds.md`.
 70. The threshold where a leading-order approximation is refused (15d's chirp: the first correction above 10 %) is
     put to the owner as a tolerance choice (CLAUDE.md rule 9); 10 % stands until the owner sets another.
+71. The player's 3D: the coordinator's call, on the owner's request: three.js, vendored as a pinned local file in
+    `viz/vendor/` with its licence and a tested checksum (`worlds.md` section 5).
