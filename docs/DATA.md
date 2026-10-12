@@ -105,3 +105,34 @@ may be set beside one measurement: Newton's and Einstein's predictions of Mercur
     gas is short by a factor of 116. It would need T = 1.2e9 K. The conclusion holds for any core temperature below that.
   - The degenerate pressure at the mean density, 1.64e22 Pa, is 1.26 times the demanded mean pressure. The electrons
     are relativistic there: p_F / (m_e c) = 1.11.
+
+## Tier 19: stars
+
+- The Sun's nominal constants (`simulation/datasets/sun.py`, key SUN): GM_sun = 1.3271244 × 10^20 m^3 s^-2, R_sun =
+  6.957 × 10^8 m, L_sun = 3.828 × 10^26 W, each exact by definition (IAU 2015 Resolution B3). Prša et al. (2016),
+  The Astronomical Journal 152, 41, arXiv:1605.09788, Table 1, read on 2026-10-12 (the arXiv v1 text; the journal
+  reference is unverified). No uncertainty attaches to them. The mass is M_sun = GM_sun / G with G = 6.67430 × 10^-11
+  m^3 kg^-1 s^-2 (CODATA 2018, Tier 5's A5.2): M_sun = 1.98841 × 10^30 kg, with G's relative range.
+- The standard solar model's centre (key SUN): Bahcall, Pinsonneault and Basu (2001), The Astrophysical Journal 555,
+  990, arXiv:astro-ph/0010346, Table 5, row "Standard", read on 2026-10-12 (the arXiv v2 text; the journal reference
+  is unverified). T_c = 15.696 × 10^6 K, rho_c = 152.7 × 10^2 g cm^-3 = 1.527 × 10^5 kg m^-3, P_c = 2.342 × 10^17
+  erg cm^-3 = 2.342 × 10^16 Pa. Model outputs: the table prints no uncertainty, so each is a statement with no verdict.
+  The brief's 1.57 × 10^7 K is this figure to two digits. Bahcall and Serenelli (2005), astro-ph/0412440, was read
+  for the same figure: its Table 1 prints Y_c and Z_c but no T_c or rho_c, so it is not the source.
+- Predictions beside the standard model (no measured stellar centre exists; each is a model's value, computed in
+  `engine/tier19_stars/structure.py` for M_sun, R_sun and mu = 0.6, with the ranges of G):
+  - uniform ball (n = 0): rho_c = rho_bar = 1.410 × 10^3 kg m^-3; P_c = 3 G M^2 / (8 pi R^4) = 1.345 × 10^14 Pa;
+    T_c = 6.883 × 10^6 K, 0.44 of the standard model's, more than a factor 2 below it.
+  - polytrope n = 3, Eddington's standard model: xi_1 = 6.896849, omega_3 = 2.018236 (Tier 14d's Lane-Emden, Richardson
+    error below 1e-12), rho_c / rho_bar = xi_1^3 / (3 omega_3) = 54.18; rho_c = 7.64 × 10^4 kg m^-3 (0.50 of the
+    standard model's); P_c = 1.245 × 10^16 Pa (0.53 of it); T_c = 1.176 × 10^7 K, 0.75 of the standard model's, within
+    the stated factor of 1.5 (the trigger test).
+  - polytrope n = 1.5, for comparison: T_c = 7.413 × 10^6 K.
+  - radiation share of the gas pressure at the centre, a T_c^4 / 3 over P_c: 4.2 × 10^-3 (n = 0), 8.8 × 10^-4 (n = 1.5),
+    3.9 × 10^-4 (n = 3), all below the A19.1 bound of 1e-2.
+- Eddington's luminosity (`engine/tier19_stars/eddington.py`, A19.2): L_Edd = 4 pi G M c / kappa with the electron-
+  scattering opacity kappa = 0.2 (1 + X) cm^2/g = 0.02 (1 + X) m^2/kg. The brief gave 0.2 (1 + X) m^2/kg; the standard
+  value is in cm^2/g, and in SI it is 0.02 (1 + X) m^2/kg (1 cm^2/g = 0.1 m^2/kg). The code uses the SI value.
+  With X = 0.70, a round stated input whose source is not read in this tier: L_Edd = 1.470 × 10^31 W = 3.84 × 10^4 L_sun;
+  with X = 1, 3.27 × 10^4 L_sun. The Sun's L / L_Edd = 2.6 × 10^-5. No measured bound is compared here: the luminosity
+  limit is a prediction.
