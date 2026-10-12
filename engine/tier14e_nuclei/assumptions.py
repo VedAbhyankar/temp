@@ -7,6 +7,7 @@ from engine.tier0_kinematics_scalar.assumptions import Assumption
 
 _PKG = "engine.tier14e_nuclei"
 _TESTS = "tests/test_tier14e_semf.py::"
+_ALPHA = "tests/test_tier14e_alpha.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -20,6 +21,19 @@ ASSUMPTIONS = (
         [
             f"{_TESTS}test_electron_binding_is_negligible_per_nucleon_for_the_trigger_nuclei",
             f"{_TESTS}test_a_nucleus_whose_electron_binding_is_not_negligible_is_refused",
+        ],
+    ),
+    Assumption(
+        "A14e.3",
+        "Alpha decay is Gamow's preformed alpha, in l = 0, outside point charges",
+        "The alpha is preformed in a square well of radius R = r0 A^(1/3) and tunnels through "
+        "the Coulomb barrier of the daughter's point charge, 2 Z_d k / r, outside R, in the "
+        "WKB approximation with l = 0; the barrier must exist (R inside the turning point) and "
+        "the Q-value must be positive.",
+        [f"{_PKG}.alpha.half_life_model", f"{_PKG}.alpha.gamow_integral"],
+        [
+            f"{_ALPHA}test_a_nonzero_angular_momentum_is_refused",
+            f"{_ALPHA}test_a_radius_outside_the_barrier_is_refused",
         ],
     ),
     Assumption(
