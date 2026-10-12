@@ -1,0 +1,84 @@
+# Tier 15d: gravitational waves
+
+## The trigger
+
+PSR B1913+16 (Hulse and Taylor 1975) is a pair of neutron stars, of 1.438 and 1.390 solar masses, in an
+orbit of period P_b = 27 906.98 s (0.322997448918 d) and eccentricity 0.6171340 (Weisberg and Huang,
+ApJ 829, 55 (2016), doi:10.3847/0004-637X/829/1/55; arXiv:1606.02744, read 2026-10-12). Its orbit shrinks:
+the period decreases. The intrinsic period derivative, after the Galactic correction, is
+(−2.398 ± 0.004) × 10⁻¹² (Section 4.1, eq. 15).
+
+In Tier 5's vocabulary the trigger is this. A two-body orbit under Newton's gravity conserves its energy
+−G M m / (2a), so its semi-major axis a is constant, and by Kepler's third law P = 2π sqrt(a³ / G M) its
+period is constant. A Tier 5 run predicts dP/dt = 0 exactly. The measurement is 600 σ from zero. The test
+is `tests/test_tier15d_inspiral.py`, and its first case states this premise.
+
+Tier 15d passes the trigger: its prediction, with the pulsar's masses, period and eccentricity, agrees
+with the measurement within 3σ (A0.40). Its test is the second case of that file.
+
+## The quadrupole formula
+
+Peters and Mathews (1963) give the power that a pair of point masses radiates as gravitational waves,
+averaged over one orbit, and Peters (1964) gives the averages of the orbit's elements. The period derivative
+is
+
+    dP_b/dt = −(192π/5) (G𝓜/c³ · 2π/P_b)^(5/3) f(e),
+    f(e) = (1 + 73/24 e² + 37/96 e⁴)(1 − e²)^(−7/2),
+    𝓜 = (m_p m_c)^(3/5) / (m_p + m_c)^(1/5).
+
+The factor G/c³ enters through the Sun's gravitational parameter: G𝓜/c³ = (G M_⊙/c³) · 𝓜/M_⊙, with G M_⊙ = Tier 5's
+SUN_GM and c = Tier 13b's C. G is never needed alone.
+
+## Where the formula comes from
+
+The steps, in linearised gravity (weak field, slow motion; A15d.1):
+
+1. Write the metric as g = η + h with |h| ≪ 1 (the weak field of Tier 15a). In the Lorenz gauge the
+   trace-reversed h̄ obeys □h̄_μν = −16πG T_μν / c⁴.
+2. Solve with the retarded Green's function. Far from the source, at distance r, the wave is
+   h̄_ij = (2G / (c⁴ r)) ∫ T_ij(t − r/c, x′) d³x′.
+3. Conservation of the energy-momentum tensor, ∂_μ T^μν = 0, turns the integral of T_ij into the second
+   time derivative of the mass quadrupole: ∫ T^ij d³x = ½ d²/dt² ∫ T^00 x^i x^j d³x. For point masses at
+   rest in the slow limit, that is ½ d²I_ij/dt² with I_ij = Σ m x_i x_j (Newtonian).
+4. Take the transverse-traceless part of the wave. Its amplitude is h^TT_ij = (2G / (c⁴ r)) Ï_ij^TT.
+5. The power carried away is P = (G / 5c⁵) ⟨ dddot{Q}_ij dddot{Q}_ij ⟩ with the traceless quadrupole
+   Q_ij = I_ij − δ_ij I_kk / 3 (the Einstein quadrupole formula; Landau and Lifshitz, The Classical Theory of
+   Fields, §110).
+6. For two point masses on a Kepler orbit of semi-major axis a, the orbit average gives Peters and Mathews'
+   ⟨P⟩ = (32/5)(G⁴ /c⁵)(m_p m_c)² M / a⁵ · f(e), M = m_p + m_c.
+7. Energy balance: E = −G m_p m_c / (2a), so ȧ = −(2a² / (G m_p m_c)) ⟨P⟩. With P = 2π sqrt(a³/GM), Ṗ/P = (3/2) ȧ/a.
+8. Substituting, Ṗ/P = −(96/5)(G³ μ M² / c⁵ a⁴) f(e), μ = m_p m_c / M. Using a⁴ = (GM)^(4/3) (P/2π)^(8/3)
+   gives Ṗ = −(96/5)(2π)^(8/3)(G^(5/3) /c⁵) m_p m_c M^(−1/3) f(e) P^(−5/3), which equals the boxed formula,
+   since 96 (2π)^(8/3) = 192π (2π)^(5/3).
+
+The assumptions this brings, A15d.1: weak field (G M / (a c²) ≈ 2 × 10⁻⁶ for this pair, below the engine's
+0.1 limit), slow motion (v/c ≈ 10⁻³), point masses, bound orbit (0 ≤ e < 1), and the average over one orbit.
+The waveform, the spin's contribution and the tidal terms are outside it. The engine refuses e outside
+[0, 1) and compactness above 0.1 (`engine/tier15d_waves/inspiral.py`).
+
+## The agreement
+
+The engine's prediction, from the masses, the period and the eccentricity, is
+Ṗ_b = −2.40210 × 10⁻¹² with a standard uncertainty of 0.00200 × 10⁻¹² from the masses (their independent
+standard uncertainties of 0.001 M_⊙ each), and a range of three standard uncertainties, ± 0.00601 × 10⁻¹².
+The measurement is −2.398 ± 0.004 × 10⁻¹²: the separation is 1.03 σ at the measured σ, and the prediction's
+range contains the measurement, so the verdict is "agrees" (A0.40). The ratio of measured to predicted is
+0.9983, the paper's figure, with its ± 0.0016 from both uncertainties. The paper's own printed prediction,
+−2.40263 × 10⁻¹² ± 0.00005, uses the masses' correlations and is 0.26 σ of the engine's range from it.
+
+The preset HULSE_TAYLOR_DECAY runs the orbit and sets the prediction beside the measurement:
+[The Hulse-Taylor pulsar's orbit shrinks](preset:HULSE_TAYLOR_DECAY).
+
+## Sources and what was not read
+
+- arXiv:1606.02744 (Weisberg and Huang): read as a PDF on 2026-10-12. The masses, P_b, e, the observed and
+  intrinsic period derivatives, the ratio, and the printed prediction are as printed there. Its journal
+  volume, ApJ 829, 55, and DOI are confirmed by Crossref.
+- Peters and Mathews, Phys. Rev. 131, 435–440 (1963), doi:10.1103/PhysRev.131.435, confirmed by Crossref. Its text
+  was not read: the formula for the averaged power is cited as Peters and Mathews' result.
+- Peters, Phys. Rev. 136, B1224–B1232 (1964), doi:10.1103/PhysRev.136.B1224, confirmed by Crossref. Its text was
+  not read: the orbit average f(e) and the period derivative are cited to it as the orbit-averaged results.
+- Landau and Lifshitz, §110, and the linearised derivation in steps 1 to 5: from the standard text, unread
+  in this sprint.
+- Figure 3 of Weisberg and Huang (the orbital decay against time, the points and the curve) is not read
+  numerically; the preset's cumulative shift is stated as the prediction only.
