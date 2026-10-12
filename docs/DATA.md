@@ -142,3 +142,27 @@ may be set beside one measurement: Newton's and Einstein's predictions of Mercur
   cm^2/g. The form is within 0.7 per cent of the full electron count for any X with Z <= 0.05; the code carries a 1 per
   cent bound in L_Edd's range. At X_init = 0.7077: L_Edd = 1.464 × 10^31 W = 3.82 × 10^4 L_sun; with X = 1,
   3.27 × 10^4 L_sun. The Sun's L / L_Edd = 2.61 × 10^-5. No measured bound is compared here: the limit is a prediction.
+
+## Tier 19: Saha's ionisation and the Balmer lines
+
+- The Balmer maximum (Payne 1925, Stellar Atmospheres, Harvard Observatory Monographs 1; read in the scan at
+  archive.org/details/in.ernet.dli.2015.212833, p. 86 from the text layer, whose page marks are OCR): "The intensity of the
+  hydrogen lines is at a maximum in the neighborhood of Class A0." Menzel placed it at A3 (as Payne reports it); Payne
+  thought "no significant maximum can in fact be derived", the intensity falling off rapidly beyond A5. The class's
+  temperature is not in the pages read; the calculator's 9870 K is the model's peak, not a measured class temperature.
+- Payne's relative abundances, Table XXVIII at p. 184 (read from the page image), the logarithm of a_r as printed:
+  H 11, He 8.3, Si 4.8, Ca 4.8, Fe 4.8 (the scale is hers, normalised at marginal appearance). The comment on hydrogen
+  and helium, p. 188: "The enormous abundance derived for these elements in the stellar atmosphere is almost certainly
+  not real."
+- Saha (1921), "On a physical theory of stellar spectra", Proc. R. Soc. A 99, 135–153, doi:10.1098/rspa.1921.0029, read
+  in the scan at archive.org/details/philtrans09879780, pp. 139–140 as printed: the reaction isochore for the fraction
+  ionised x and the total pressure P; the ionisation potential of hydrogen as 13.6 volts (Lindemann's, from Bohr's
+  theory, the value the paper cites). The equation's image was not transcribed; the form in the code is the modern one.
+  Saha (1920), Phil. Mag. 40, 472–488, doi:10.1080/14786441008636148, confirmed in Crossref, text not read.
+- The electron pressure P_e = 20 N/m² in BALMER_PEAK: illustrative, unsourced; the peak moves with it (9190 K at 5 N/m²,
+  9520 K at 10, 9870 K at 20, 10370 K at 50). Its uncertainty is the sensitivity above.
+- Constants (`engine/tier19_stars/saha.py`, CODATA 2018, Tiesinga et al. 2021, Rev. Mod. Phys. 93, 025010): R_inf h c =
+  13.605693122994 eV, m_p = 1.67262192369 × 10^-27 kg, m_e as Tier 11a's; the ionisation energy chi = 13.598287 eV with
+  the reduced mass, E_2 = 10.198715 eV. Their relative uncertainties are below 10^-9 and are not carried.
+- Model predictions beside them (no measurement of the N_2 share is compared here): the peak N_2/N_total = 8.74 × 10^-6 at
+  9870 K with f = 0.35 and Boltzmann's share 2.48 × 10^-5; the cut's effect at the peak 3.0 × 10^-4 (A19.3).

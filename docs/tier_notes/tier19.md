@@ -188,6 +188,53 @@ more. Two physical processes are missing, and the calculator's numbers carry the
 The polytrope is therefore a model of the equilibrium of a self-gravitating gas, and a check of the sizes of the
 quantities; the Sun's interior is not a polytrope in detail.
 
+## Saha's ionisation and the Balmer lines
+
+The Balmer lines are strongest in the stars of class A. Payne (1925, p. 86) reports the maximum "in the neighborhood of
+Class A0"; Menzel had placed it at A3, and Payne thought no significant maximum could be derived, the intensity falling
+off rapidly beyond A5. Boltzmann's law (Tier 12) has the share of neutral atoms in the second level, g₂ exp(−E₂/kT)/U₀,
+rising with T through the whole range, so excitation alone gives no peak. Saha (1920, 1921) supplied the factor that
+falls: the ionisation of the neutral atoms, which rises steeply with T.
+
+For H ⇌ p + e in equilibrium, with the electron density n_e,
+
+    n_p n_e / n_H = S(T) = (2 g_p / U_0) (2π m_e k T / h²)^(3/2) exp(−χ / kT),                  (7)
+
+with g_p = 1, χ = 13.598 eV (the Rydberg energy with the reduced mass, CODATA 2018), and the factor 2 the electron's spin
+(its free-particle phase space). The neutral atom's partition function U₀ = Σ 2 n² exp(−E_n/kT) takes the ground state's
+weight 2 and the excited levels. With the electrons' density fixed by the electron pressure, n_e = P_e/(kT), the neutral
+fraction is
+
+    f = 1 / (1 + S/n_e),                                                                       (8)
+
+and the share of all hydrogen atoms in n = 2 is
+
+    N₂/N_total = f · (8/U₀) exp(−E₂/kT),   E₂ = χ(1 − 1/4) = 10.199 eV.                         (9)
+
+Equation (9) is the product that the trigger asks for: the Boltzmann share times Saha's neutral fraction. It rises from
+zero, falls once f does, and has a maximum. At P_e = 20 N/m² (illustrative: of the order of an A-type atmosphere's
+electron pressure, not sourced), the maximum is at 9870 K with N₂/N_total = 8.74 × 10⁻⁶. The peak moves with P_e:
+9190 K at 5 N/m², 9520 K at 10, 10370 K at 50. Boltzmann alone rises by a factor of 10.9 from 9000 K to 11 000 K, and
+f falls from 0.76 to 0.07 across the same window.
+
+### The partition function's cut (A19.3)
+
+U₀ diverges as the levels are summed without limit: each term tends to 2n² exp(−χ/kT). The model cuts the sum at n = 10
+(HYDROGEN_LEVEL_CUT), which stands for the dissolution of the highest levels by the fields of the ions. The check doubles
+the cut: at 9870 K the change in U₀ from n = 10 to n = 20 is 3.0 × 10⁻⁴, and the calculator refuses any temperature where
+it exceeds 2 × 10⁻³, above 11 200 K. The cut is therefore a model's choice whose effect is shown, not a convergent
+truncation, and the peak is in the window where it is small. The continuum lowering that sets the physical cut in a
+dense atmosphere is not computed here.
+
+### Payne's abundances
+
+Payne's relative abundances are the reciprocals of the fractional concentrations at which an element's lines first
+appear, the marginal appearance (p. 184). Her Table XXVIII prints the logarithm of the relative abundance, a_r: hydrogen
+11, helium 8.3, silicon 4.8, calcium 4.8 (the H value from the page image, the others from the text). Her comment on the
+two elements whose lines are the most persistent is on p. 188: "The enormous abundance derived for these elements in the
+stellar atmosphere is almost certainly not real." The scale is her own, and a_r is not a mass fraction; the modern
+hydrogen mass fraction is X_init = 0.7077 (Bahcall et al. 2001, Table 5), the value the Sun's polytrope uses.
+
 ## In the simulation
 
 Both presets are calculator presets: one body at rest, stopped after one second, with the explainer's numbers read from
@@ -196,6 +243,8 @@ the engine.
 - [The Sun as a polytrope](preset:SUN_AS_A_POLYTROPE): the uniform ball, n = 1.5 and n = 3, central density,
   pressure and temperature, against the standard model.
 - [Eddington's limit](preset:EDDINGTON_LIMIT): L_Edd for the Sun and for 100 solar masses, beside the Sun's luminosity.
+- [The Balmer lines' peak](preset:BALMER_PEAK): the n = 2 share of hydrogen against the temperature, Boltzmann's share alone
+  beside it, and the peak at 9870 K with Saha's neutral fraction.
 
 ## Assumptions
 
@@ -203,6 +252,8 @@ the engine.
   is below 10⁻² of the gas pressure.
 - A19.2: the opacity is electron scattering alone, κ = 0.02 (1 + X) m²/kg, with X in [0, 1]
   (`engine/tier19_stars/eddington.py`).
+- A19.3: the hydrogen partition function is cut at n = 10, and refused above 2 × 10⁻³ effect of doubling the cut
+  (`engine/tier19_stars/saha.py`).
 
 ## Sources
 
@@ -220,5 +271,14 @@ the engine.
   read for T_c, ρ_c, P_c, Y_init, Z_init, Y_c and Z_c (`simulation/datasets/sun.py`).
 - Prsa, A. et al. (2016), "Nominal values for selected solar and planetary quantities", The Astronomical Journal 152, 41,
   for the IAU 2015 solar constants (`engine/tier19_stars/units.py`).
+- Saha, M. N. (1920), "Ionization in the solar chromosphere", Philosophical Magazine 40, 472–488, doi:10.1080/14786441008636148.
+  Confirmed in Crossref; the text was not read.
+- Saha, M. N. (1921), "On a physical theory of stellar spectra", Proceedings of the Royal Society A 99, 135–153,
+  doi:10.1098/rspa.1921.0029; read in the scan at <https://archive.org/details/philtrans09879780>, pp. 139–140 as printed.
+- Payne, C. H. (1925), Stellar Atmospheres, Harvard Observatory Monographs 1; read in the scan at
+  <https://archive.org/details/in.ernet.dli.2015.212833>: Table XXVIII at p. 184 (the page image), the quotations at pp. 86
+  and 188 (the text layer, whose page marks are OCR).
+- Tiesinga, E. et al. (2021), "CODATA recommended values of the fundamental physical constants: 2018", Reviews of Modern
+  Physics 93, 025010, for χ and the electron and proton masses (`engine/tier19_stars/saha.py`).
 - The Sun's luminosity, 3.828 × 10²⁶ W, and the 100 solar-mass luminosity of 10⁶ L_sun are as stated in
   `engine/tier19_stars/units.py` and the preset explainer; the latter is illustrative and unsourced.
