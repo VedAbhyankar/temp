@@ -92,3 +92,18 @@ The Hulse-Taylor binary pulsar is set against the quadrupole formula in Tier 15d
 The paper's printed prediction, −2.40263 × 10⁻¹² with 0.00005 × 10⁻¹², is not a row: it is a prediction, and
 Tier 15d computes its own from ω̇, γ, P_b and e, which carries the masses' anticorrelation (A15d.2), and
 reproduces it: −2.40263 × 10⁻¹² with 0.00006 × 10⁻¹².
+
+## Gravitational waves: GW150914 (Tier 15d)
+
+The binary black hole merger GW150914 is set against the leading-order chirp (`engine/tier15d_waves/chirp.py`).
+
+- Source-frame masses 36 (+5, −4) and 29 (+4, −4) solar masses; redshift z = 0.09 (+0.03, −0.04). Medians with 90%
+  credible intervals, including systematic errors (Abbott et al., PRL 116, 061102, 2016, Table I; Crossref
+  doi:10.1103/PhysRevLett.116.061102; text read from arXiv:1602.03837 on 2026-10-12). A 90% half-width is taken as
+  1.6449 standard uncertainties, a Gaussian assumption; the paper prints no covariance, so the inputs are independent.
+- Detector-frame chirp mass: 𝓜 = (1 + z) 𝓜(36, 29) = 30.6 solar masses, with standard uncertainty about 1.8. The paper
+  prints "M ≃ 30 M⊙" for it, with no interval.
+- The signal rises from 35 to 150 Hz in about 0.2 s (the same paper, the paragraph after Fig. 1). Leading order from
+  35 Hz gives τ = 0.165 s with a standard uncertainty of about 0.017 s from the chirp mass; the paper's figure is
+  "over 0.2 s" for the 35-to-150 Hz rise. The leading order is not the paper's calculation: at 35 Hz v/c is about 0.34,
+  and the post-Newtonian terms that A15d.3 leaves out are not in the range.
