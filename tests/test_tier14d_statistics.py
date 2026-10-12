@@ -40,8 +40,8 @@ def test_the_rayleigh_jeans_density_at_the_cmb_temperature_has_no_peak_and_rises
 def test_the_rayleigh_jeans_energy_below_a_cutoff_diverges_as_the_cube_of_the_cutoff():
     t = FIRAS_TEMPERATURE.value
     energies = [rayleigh_jeans_energy_below(10.0**p, t) for p in (14, 16, 18)]
-    assert math.isclose(energies[1] / energies[0], 100.0**1.5, rel_tol=1e-12)
-    assert math.isclose(energies[2] / energies[1], 100.0**1.5, rel_tol=1e-12)
+    assert math.isclose(energies[1] / energies[0], 100.0**3, rel_tol=1e-12)  # cutoff x100: energy x1e6
+    assert math.isclose(energies[2] / energies[1], 100.0**3, rel_tol=1e-12)
     assert energies[2] > 1e6 * energies[0]  # no ceiling: the energy keeps rising with the cutoff
 
 
