@@ -29,7 +29,7 @@ CLEMENCE = Source(
     "G. M. Clemence, 'The relativity effect in planetary motions', Reviews of Modern Physics 19, "
     "361-364 (1947)",
     where="Table 2: the observed advance 5599.74 ± 0.41 a century, the general precession 5025.645 "
-    "± 0.50, the planets' sum 5557.18 ± 0.85 less precession, and the remaining difference 42.56 ± 0.94. "
+    "± 0.50, the computed total 5557.18 ± 0.85 (general precession plus the planets, 531.54 ± 0.69), and the remaining difference 42.56 ± 0.94. "
     "Read as Berche and Medina print the table (arXiv:2402.04643, Table 2); the paper itself unread",
     url="https://doi.org/10.1103/RevModPhys.19.361",
 )
@@ -58,7 +58,7 @@ MERCURY_PERIHELION = Dataset(
             DIMENSIONLESS, CLEMENCE,
             note="Arcseconds a century: the observed 5599.74 less precession 5025.645 less the "
             "planets, 531.54 ± 0.69. Read as standard uncertainties (Berche and Medina's reading of "
-            "Clemence's ±). Einstein's 1915 figure 42.98, from Park et al. (2017), agrees with it "
+            "Clemence's ±). General relativity's 42.98 (Park et al. 2017, 42.9799) agrees with it "
             "within 0.5 σ.",
         ),
     ],

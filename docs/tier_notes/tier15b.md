@@ -91,12 +91,14 @@ The step-doubling estimate for the 4000-step run is 6.5 × 10⁻⁸″, and the 
 floor together (`tests/test_tier15b_orbit.py`).
 
 Mercury, a = 0.38709927 au and e = 0.20563593 (JPL, Standish and Williams, Table 1, J2000 epoch; the
-repository's copy `simulation/datasets/files/jpl_approx_pos.txt`), 415 revolutions a century at 2000 steps
-each (`MERCURY_PERIHELION` preset):
+repository's copy `simulation/datasets/files/jpl_approx_pos.txt`), 415 revolutions a century at 4000 steps
+each, with the 2000-step run for the step doubling (`MERCURY_PERIHELION` preset):
 
-- The Schwarzschild run: 42.9809 ± 0.00047 arcseconds a century, against Einstein's 42.98 (Park et al.,
-  AJ 153, 121, 2017, 42.9799). 0.45σ from the residual 42.56 ± 0.94.
-- The Newtonian twin: 0 arcseconds, to 0.00044 arcseconds a century, which is the integrator's floor. It
+- The Schwarzschild run: 42.98051 ± 0.00006 arcseconds a century (the step-doubling estimate, 0.00003, and
+  the twin's floor, 0.00003; both are estimates). The closed form gives 42.98048, and
+  general relativity's figure is 42.98 (Park et al., AJ 153, 121, 2017, 42.9799). 0.45σ from the residual 42.56 ± 0.94.
+- The Newtonian twin: 0 arcseconds, to 0.00003 arcseconds a century, which is the integrator's floor: RK4's
+  phase error on an orbit that closes, 0.00044 at 2000 steps and 16 times smaller at 4000. It
   lies 45σ from the residual.
 
 ## Assumptions
