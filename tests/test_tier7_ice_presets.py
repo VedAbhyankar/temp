@@ -15,8 +15,7 @@ G = 9.82022  # m/s^2: the planet's pull at the floor, from the runs
 def _impacts(key):
     """Each approaching impact of the moving bodies, as (name, v_n, e read, speed after), in order."""
     scene = presets.load(presets.find_preset(key))
-    while scene.step() is not False:
-        pass
+    assert scene.run(), f"{key} never reached its stop"  # run() stops at the stop, not step()
     names = {o.id: o.name for o in scene.objects()}
     found = []
     for record in scene.contacts():
@@ -46,7 +45,7 @@ def test_the_sphere_heights_follow_e_squared_at_each_bounce_and_are_not_geometri
     ratios = [after / v for v, _, after in ball]  # speed after over speed before
     heights = [(after * after) / (2 * G) for _, _, after in ball]
     assert abs(heights[0] / 1.27e-6 - ball[0][1] ** 2) < 0.01  # from the drop, 1.27 µm
-    assert ratios[0] > ratios[1] > ratios[2] > ratios[3]  # each bounce loses more
+    assert ratios[0] < ratios[1] < ratios[2] < ratios[3]  # e rises as the speed falls (A7.23): each bounce keeps more
     assert heights[2] / heights[1] > 0.3 and heights[1] / heights[0] < 0.25  # not a fixed ratio
 
 
