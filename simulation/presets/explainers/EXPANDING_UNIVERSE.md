@@ -22,25 +22,37 @@ steps of 0.029 Gyr. The grid is 4 by 4 galaxies, 250 Mpc apart in comoving units
 
 ## The run, stage by stage
 
-### Stage 1: z = 3, the start The scale factor is 0.25, H = 307.9 km/s/Mpc and q = +0.451: the universe decelerates.
+### Stage 1: z = 3, the start
+
+The scale factor is 0.25, H = 307.9 km/s/Mpc and q = +0.451: the universe decelerates.
 The galaxy at (1, 0) is 62.5 Mpc away, receding at 19 240 km/s. The galaxy at (3, 3) is 265.2 Mpc away, at 81 630 km/s.
 Every distance in the grid is a quarter of its comoving value.
 
-### Stage 2: z ≈ 2 At a = 0.33372 (z = 1.997) the galaxy at (3, 3) is 354.0 Mpc away, receding at 72 220 km/s. The
+### Stage 2: z ≈ 2
+
+At a = 0.33372 (z = 1.997) the galaxy at (3, 3) is 354.0 Mpc away, receding at 72 220 km/s. The
 light it emits now takes 1.301 Gyr to reach the observer, arriving when the universe is 4.576 Gyr old, at z = 1.378.
 
-### Stage 3: z ≈ 1 At a = 0.50167 (z = 0.993) the galaxy at (3, 3) is 532.1 Mpc away, at 63 950 km/s. Its light
+### Stage 3: z ≈ 1
+
+At a = 0.50167 (z = 0.993) the galaxy at (3, 3) is 532.1 Mpc away, at 63 950 km/s. Its light
 takes 1.932 Gyr, and the deceleration is still q = +0.178.
 
-### Stage 4: the turn, z = 0.631 The deceleration turns to acceleration at scene time 5.561 Gyr, cosmic time 7.700 Gyr.
+### Stage 4: the turn, z = 0.631
+
+The deceleration turns to acceleration at scene time 5.561 Gyr, cosmic time 7.700 Gyr.
 The run marks it as an event. The galaxy at (3, 3) is 650.7 Mpc away, at 62 770 km/s, its least recession speed of the
 run. The speed of a comoving galaxy is ȧ χ, and ȧ has its minimum where ä = 0, which is q = 0. That is why the speed
 turns here.
 
-### Stage 5: z ≈ 0.2 At a = 0.83433 (z = 0.199) the galaxy at (3, 3) is 884.9 Mpc away, at 66 050 km/s, and q = −0.336.
+### Stage 5: z ≈ 0.2
+
+At a = 0.83433 (z = 0.199) the galaxy at (3, 3) is 884.9 Mpc away, at 66 050 km/s, and q = −0.336.
 Its light takes 3.241 Gyr.
 
-### Stage 6: today At a = 1, H = 67.36 km/s/Mpc and q = −0.527. The galaxy at (1, 0) is 250.0 Mpc away, at 16 840 km/s,
+### Stage 6: today
+
+At a = 1, H = 67.36 km/s/Mpc and q = −0.527. The galaxy at (1, 0) is 250.0 Mpc away, at 16 840 km/s,
 and the light it emits now arrives 0.839 Gyr later, when the universe is 14.634 Gyr old. The galaxy at (3, 3) is
 1 060.7 Mpc away, at 71 450 km/s. Its light takes 3.931 Gyr, more than its comoving distance over c, 3.460 Gyr, because
 the galaxy recedes while the light crosses. The light arrives at z = −0.227, after today.
