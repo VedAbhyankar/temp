@@ -122,8 +122,10 @@ def folio_107v_acceleration():
 # height of the shelf above the floor, 828 punti, is Drake's reading of the page, quoted in
 # the secondary accounts of the folio. It has not been checked here against Drake's 1979
 # edition of the notes, Naylor or Hill, so it stands as quoted and unverified, with no
-# uncertainty. The punto's length, 0.94 mm, is Drake's ruler (DRAKE_1990); his other reading,
-# 29/30 mm from folio 166r, differs by 0.027 mm. A distance in punti from a height in punti
+# uncertainty. The Museo Galileo's catalogue and an INAF abstract (2023, indico.ict.inaf.it,
+# event 2338) give the same reading, 828 punti, 77.7 cm; neither is primary. The punto's
+# length, 0.94 mm, is Drake's ruler (DRAKE_1990); his other reading, 29/30 mm from folio
+# 166r, differs by 0.027 mm. A distance in punti from a height in punti
 # does not depend on that length: d = sqrt(20 h H / 7) holds g and the unit nowhere.
 TABLE_116V_SOURCE = Source(
     "S. Drake's reading of Ms. Gal. 72, folio 116v, as quoted in secondary accounts "

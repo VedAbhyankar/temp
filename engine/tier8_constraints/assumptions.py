@@ -184,9 +184,12 @@ ASSUMPTIONS = (
         "A8.25",
         "A round body leaves a convex corner when its ranges decide that the corner cannot push",
         "A round body's contact with a convex corner of a polygon ends where the ranges decide that "
-        "the body moves away from the corner (v . n > 0 at its upper bound) and that the normal "
-        "force the corner would need is negative: v_perp^2 > R (-f . n), v_perp the velocity across "
-        "the normal n, f the pull there. The body then flies freely with its velocity and spin: "
+        "the normal force the corner would need is negative, v_perp^2 > R (-f . n) at the lower "
+        "bound of the left side and the upper bound of the right, v_perp the velocity across the "
+        "normal n, f the field's pull there (no other force is counted), and allow that the body "
+        "moves away from the corner (v . n > 0 at its upper bound; the direction is not decided). "
+        "The condition is v^2 > g R cos theta whatever the inertia, which enters only through v. "
+        "The body then flies freely with its velocity and spin: "
         "its contact's force ends and its calculator starts free flight at that step boundary, "
         "whether or not other bodies still touch. Undecided cases keep the "
         "corner contact as before.",

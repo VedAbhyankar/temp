@@ -287,10 +287,12 @@ def _leaving(scene, disc):
     """The corner test's hook for a round body that may leave a convex corner (A8.25).
 
     Given the corner's gap from the centre (the centre less the corner), its distance and the
-    radius, it answers True only where the ranges decide that the body is moving away from the
-    corner, with v . n > 0 at its upper bound, and that its contact could not push:
-    v_perp^2 > R (-f . n), v_perp the velocity across the normal n, f the pull there. A ball
-    moving into the corner, or one the ranges leave open, keeps the contact as before.
+    radius, it answers True only where the ranges decide that its contact could not push,
+    v_perp^2 > R (-f . n) with v_perp the velocity across the normal n and f the field's pull
+    there, and allow that it moves away, v . n > 0 at its upper bound. The direction is not
+    decided: at a table's edge the corner's normal carries about 0.3 rad and v . n spans both
+    signs. A ball surely moving into the corner, or one whose push the ranges leave open, keeps
+    the contact as before. Only the field's pull counts; a force the scene applies does not.
     """
     def leaves(gap, distance, radius):
         if scene is None:
