@@ -53,5 +53,5 @@ for name, Z, A, Q, t, sigma in rows:
 - W. J. Wang et al., "The AME 2020 atomic mass evaluation (II)", Chinese Physics C 45, 030003 (2021), doi:10.1088/1674-1137/abddaf: the mass excesses for the Q-values.
 - G. Gamow, "Zur Quantentheorie des Atomkernes", Zeitschrift für Physik 51, 204 (1928), doi:10.1007/BF01343196.
 - R. W. Gurney and E. U. Condon, "Wave mechanics and radioactive disintegration", Nature 122, 439 (1928), doi:10.1038/122439a0.
-- H. Geiger and J. M. Nuttall, Philosophical Magazine 22, 613 (1911): the line of log t½ against Z/√Q. Not on Crossref; the citation is marked unverified in this sprint.
+- H. Geiger and J. M. Nuttall, Philosophical Magazine 22, 613 (1911): the empirical law between a half-life and the alpha's range, the origin of the name. Not on Crossref; the citation is marked unverified in this sprint. The Z/√Q line tested here is the form Gamow's theory gives.
 - F. Mayer and Haxel, Jensen, Suess: see the binding explainer's sources.

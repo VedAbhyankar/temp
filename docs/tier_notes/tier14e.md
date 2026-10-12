@@ -130,8 +130,9 @@ At R → 0 the bracket tends to π/2, so G → π Z_d k sqrt(2μc²/Q)/(ħc). Th
 
 and so log₁₀ t½ is a straight line in Z_d/√Q, with slope 2 log₁₀(e) π k sqrt(2μc²)/(ħc). With
 μc² ≈ 3659 MeV for a daughter of mass number 208, the slope is 1.703. Geiger and Nuttall (1911)
-found by measurement that log t½ is linear in Z/√Q; this is their law (their paper is not on
-Crossref and is marked unverified in this note). The finite radius lowers the slope: with R
+found by measurement that log t½ is linear in Z/√Q; the empirical law of 1911 relates a half-life to the alpha's
+range in air, and the form in Z/√Q is the one Gamow's theory gives; the lesson tests that form.
+Their paper is not on Crossref and is marked unverified in this note. The finite radius lowers the slope: with R
 inside the barrier the bracket is smaller than π/2, and the model's own line has slope 1.489.
 The measured line, fitted to the fifteen emitters, has slope 1.455 and residual RMS 0.60 decades.
 
@@ -188,8 +189,8 @@ N = 126 is not taken from a source in this note; the attribution is marked unver
   doi:10.1007/BF01343196 (confirmed on Crossref). The tunnelling of the alpha.
 - R. W. Gurney and E. U. Condon, "Wave mechanics and radioactive disintegration", Nature 122, 439
   (1928), doi:10.1038/122439a0 (confirmed on Crossref). The same tunnelling, applied at once.
-- H. Geiger and J. M. Nuttall, Philosophical Magazine 22, 613 (1911). The law log t½ linear in
-  Z/√Q. Not on Crossref; marked unverified here.
+- H. Geiger and J. M. Nuttall, Philosophical Magazine 22, 613 (1911). The empirical law between a
+  half-life and the alpha's range, the origin of the name. Not on Crossref; marked unverified here.
 - M. G. Mayer, "On closed shells in nuclei", Physical Review 74, 235 (1948), doi:10.1103/PhysRev.74.235
   (confirmed on Crossref). The magic numbers and the shell model.
 - O. Haxel, J. H. D. Jensen and H. E. Suess, "On the 'magic numbers' in nuclear structure", Physical
