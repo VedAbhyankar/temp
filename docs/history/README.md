@@ -119,8 +119,10 @@ A node has one or more regions. Its box takes the colour of its first region. Th
 
 ## Eras
 
-The page's time scale runs down the graph in eras. Each era has its own band height, a table at the top of
-`tools/build_history.py`: the ancient eras are compressed and the modern ones expanded. Dates run from -3000 to 2030.
+The page's time scale runs down the graph in eras. Each era's years take a minimum height from a table at the top
+of `tools/build_history.py`: the ancient eras are compressed and the modern ones expanded. An era grows past its
+minimum while a lane would stack more than two boxes side by side in it, and every era keeps a tail below its years
+for boxes that start late in it, so each box lies inside its era. Dates run from -3000 to 2030.
 
 | Era | Span |
 |---|---|

@@ -294,6 +294,40 @@ def test_each_box_lies_inside_the_columns_of_its_lanes():
         assert box.y0 < box.y1 <= layout.height
 
 
+def test_a_lane_is_as_wide_as_the_most_boxes_it_stacks_side_by_side_in_one_era():
+    b = builder()
+    nodes, _ = b.load_nodes(FIXTURES)
+    layout = b.compute_layout(nodes)
+    assert layout.colw[2] == b.SLOT + 2 * b.PAD, "a lane with no boxes is one slot wide"
+    assert layout.colw[1] == 2 * b.SLOT + 2 * b.PAD, "lane 1 stacks alpha and beta side by side in E1"
+
+
+def test_forty_crowded_nodes_in_e11_never_overlap_and_stay_in_their_band():
+    b = builder()
+    lanes = (3, 9, 12)
+    nodes = []
+    for i in range(40):
+        lane = lanes[i % 3]
+        year = 1960 + (i * 7) % 30
+        nodes.append(node(
+            path=f"{lane}-{b.LANES[lane][1]}/e{i}.md", id=f"e{i}",
+            title=f"Crowded node {i}, a title of some length to wrap", lanes=[lane],
+            start=year, end=year, status="skeleton",
+        ))
+    layout = b.compute_layout(nodes)
+    assert len(layout.boxes) == 40
+    for i, first in enumerate(layout.boxes):
+        for second in layout.boxes[i + 1 :]:
+            assert not rectangles_overlap(first, second), (first.id, second.id)
+    era_index = b.era_of(1960)
+    assert era_index == 11
+    era = layout.scale.eras[era_index]
+    assert era.scale > b.ERAS[era_index][3], "a crowded era grows past its minimum height"
+    for box in layout.boxes:
+        assert box.era == era_index
+        assert era.top <= box.y0 and box.y1 <= era.bottom, box.id
+
+
 # ---------------------------------------------------------------- --check and the checked-in outputs
 
 

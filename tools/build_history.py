@@ -87,8 +87,9 @@ EDGE_TYPES = {
     "parallel": ("parallel to", "#4a5566", "2 3", 1.4, False),
 }
 
-# The eras: id, first year, last year (exclusive, except the last), band height in pixels. The ancient eras are
-# compressed and the modern ones expanded: the scale runs from SCALE_MIN to SCALE_MAX, piecewise-linear per era.
+# The eras: id, first year, last year (exclusive, except the last), and the minimum height in pixels of an era's
+# years. The ancient eras are compressed and the modern ones expanded: the scale runs from SCALE_MIN to SCALE_MAX,
+# piecewise-linear per era. An era grows past its minimum when its boxes need the room (see build_scale).
 SCALE_MIN, SCALE_MAX = -3000, 2030
 ERAS = [
     ("E0", -3000, -600, 70),
@@ -366,15 +367,10 @@ def validate(nodes):
 # ---------------------------------------------------------------- scale and layout
 
 
-def era_tops():
-    tops, top = [], HEADER
-    for _, _, _, height in ERAS:
-        tops.append(top)
-        top += height
-    return tops, top
-
-
-TOPS, SCALE_BOTTOM = era_tops()
+# An era grows until no lane stacks more than SIDE_TARGET boxes side by side in it, or until its years reach SCALE_CAP.
+SIDE_TARGET = 2
+SCALE_CAP = 1400
+GROWTH = 1.08
 
 
 def era_of(year):
@@ -386,12 +382,33 @@ def era_of(year):
     return len(ERAS) - 1
 
 
-def y_of(year):
-    """The height of a year on the page: piecewise-linear within its era."""
-    index = era_of(year)
-    _, first, last, height = ERAS[index]
+@dataclass
+class Era:
+    index: int
+    top: float
+    scale: float  # the height of the era's years, first to last
+    tail: float  # the height below the years, where a box that starts late in the era hangs
+
+    @property
+    def bottom(self):
+        return self.top + self.scale + self.tail
+
+
+@dataclass
+class Scale:
+    eras: list
+
+    @property
+    def bottom(self):
+        return self.eras[-1].bottom
+
+
+def y_of(scale, year):
+    """The height of a year on the page: piecewise-linear within its era, increasing down the page."""
     year = min(max(year, SCALE_MIN), SCALE_MAX)
-    return TOPS[index] + (year - first) / (last - first) * height
+    era = scale.eras[era_of(year)]
+    _, first, last, _ = ERAS[era.index]
+    return era.top + (year - first) / (last - first) * era.scale
 
 
 def fmt_year(year):
@@ -435,6 +452,7 @@ class Box:
     colour: str
     kind: str
     text_x: float
+    era: int
 
 
 @dataclass
@@ -459,6 +477,7 @@ class Layout:
     height: float
     anchors: dict
     edges: list  # (source id, target id, type)
+    scale: object
 
 
 def free(spans, y0, y1):
@@ -466,52 +485,99 @@ def free(spans, y0, y1):
     return all(not (a < y1 + GAP and y0 < b + GAP) for a, b in spans)
 
 
-def compute_layout(nodes):
-    """Place every node. A node is one box in its first lane's column, at its start year; where two boxes of that
-    lane would collide in time, the later one takes the next slot sideways in the column. A node that spans several
-    lanes is joined to each lane it names by a line at mid-height, so no box crosses another lane's boxes. A worldview
-    is a band across its lanes from its start to its end."""
-    ordered = sorted(nodes, key=lambda n: (n.start, n.id))
-    slots = {lane: [] for lane in range(1, 15)}  # lane -> slots -> the [y0, y1) spans taken in that slot
-    placed = []
-    for node in ordered:
-        if node.worldview:
-            continue
-        first = node.lanes[0]
-        lines = box_lines(node.title)
-        y0 = y_of(node.start)
-        y1 = y0 + box_height(lines)
+def stack_era(members, era, measured):
+    """The sideways slot of each box in one era, and how many slots each lane needs there. The boxes are placed in
+    order of start, each in the first slot of its first lane that is free over its span, so no two boxes of a lane
+    overlap. A box's top is its start year, on the era's scale."""
+    _, first, last, _ = ERAS[era.index]
+    spans, chosen = {}, {}
+    for node in sorted(members, key=lambda n: (n.start, n.id)):
+        lane = node.lanes[0]
+        y0 = era.top + (node.start - first) / (last - first) * era.scale
+        y1 = y0 + measured[node.id][1]
+        lane_slots = spans.setdefault(lane, [])
         slot = 0
-        while slot < len(slots[first]) and not free(slots[first][slot], y0, y1):
+        while slot < len(lane_slots) and not free(lane_slots[slot], y0, y1):
             slot += 1
-        if slot == len(slots[first]):
-            slots[first].append([])
-        slots[first][slot].append((y0, y1))
-        placed.append((node, slot, lines, y0, y1))
-    colw = {lane: max(1, len(slots[lane])) * SLOT + 2 * PAD for lane in slots}
+        if slot == len(lane_slots):
+            lane_slots.append([])
+        lane_slots[slot].append((y0, y1))
+        chosen[node.id] = (slot, y0, y1)
+    return chosen, {lane: len(slots) for lane, slots in spans.items()}
+
+
+def build_scale(nodes, measured):
+    """The eras stacked down the page. Each era starts at its minimum height and grows while a lane would stack more
+    than SIDE_TARGET boxes side by side in it, so a crowded era is taller and its boxes spread out. Its tail is the
+    tallest box of the era, so every box lies inside its era's band."""
+    members = {index: [] for index in range(len(ERAS))}
+    for node in nodes:
+        if not node.worldview:
+            members[era_of(node.start)].append(node)
+    eras, top = [], HEADER
+    for index, (_, _, _, minimum) in enumerate(ERAS):
+        group = members[index]
+        tail = max((measured[n.id][1] for n in group), default=0)
+        height = minimum
+        era = Era(index, top, height, tail)
+        while True:
+            era = Era(index, top, height, tail)
+            _, counts = stack_era(group, era, measured)
+            if max(counts.values(), default=0) <= SIDE_TARGET or height >= SCALE_CAP:
+                break
+            height = height * GROWTH
+        eras.append(era)
+        top = era.bottom
+    return Scale(eras)
+
+
+def compute_layout(nodes):
+    """Place every node: one box in its first lane's column, at its start year, in its era's band. A lane's column is
+    as wide as the most boxes it stacks side by side in any era (at least one). A node that spans several lanes is
+    joined to each lane it names by a line at mid-height, so no box crosses another lane's boxes. A worldview is a band
+    across its lanes from its start to its end."""
+    measured = {}
+    for node in nodes:
+        if not node.worldview:
+            lines = box_lines(node.title)
+            measured[node.id] = (lines, box_height(lines))
+    scale = build_scale(nodes, measured)
+    placed, widest = {}, {lane: 1 for lane in range(1, 15)}
+    for era in scale.eras:
+        group = [n for n in nodes if not n.worldview and era_of(n.start) == era.index]
+        chosen, counts = stack_era(group, era, measured)
+        for node_id, (slot, y0, y1) in chosen.items():
+            placed[node_id] = (era.index, slot, y0, y1)
+        for lane, count in counts.items():
+            widest[lane] = max(widest[lane], count)
+    colw = {lane: widest[lane] * SLOT + 2 * PAD for lane in widest}
     colx, x = {}, GUTTER
     for lane in range(1, 15):
         colx[lane] = x
         x += colw[lane]
 
     boxes, anchors = [], {}
-    for node, slot, lines, y0, y1 in placed:
+    for node in sorted(nodes, key=lambda n: (n.start, n.id)):
+        if node.worldview:
+            continue
+        era_index, slot, y0, y1 = placed[node.id]
         first = node.lanes[0]
+        lines, _ = measured[node.id]
         left = colx[first] + PAD + slot * SLOT
         boxes.append(Box(
             id=node.id, lanes=(first,), span=tuple(sorted(set(node.lanes))), slot=slot,
             x0=left + 3, x1=left + SLOT - 3, y0=y0, y1=y1, lines=lines,
             date=fmt_date(node.start, node.start_uncertainty), colour=REGIONS[node.regions[0]][1],
-            kind=node.kind, text_x=left + 6,
+            kind=node.kind, text_x=left + 6, era=era_index,
         ))
         anchors[node.id] = (left + SLOT / 2, (y0 + y1) / 2)
     bands = []
-    for node in ordered:
+    for node in sorted(nodes, key=lambda n: (n.start, n.id)):
         if not node.worldview:
             continue
         lo, hi = min(node.lanes), max(node.lanes)
-        y0 = y_of(node.start)
-        y1 = max(y_of(node.end), y0 + 26)
+        y0 = y_of(scale, node.start)
+        y1 = max(y_of(scale, node.end), y0 + 26)
         x0, x1 = colx[lo] + 2, colx[hi] + colw[hi] - 2
         lines = box_lines(node.title, chars=max(19, int((x1 - x0 - 16) / 6.4)))
         bands.append(Band(
@@ -519,10 +585,11 @@ def compute_layout(nodes):
             date=f"{fmt_date(node.start, node.start_uncertainty)} to {fmt_date(node.end, node.end_uncertainty)}",
         ))
         anchors[node.id] = (x0 + 12, y0 + 12)
-    edges = [(node.id, target, kind) for node in ordered for kind, target in node.edges]
+    edges = [(node.id, target, kind) for node in sorted(nodes, key=lambda n: (n.start, n.id))
+             for kind, target in node.edges]
     return Layout(
-        boxes=boxes, bands=bands, colx=colx, colw=colw, width=x + 16, height=SCALE_BOTTOM + 24,
-        anchors=anchors, edges=edges,
+        boxes=boxes, bands=bands, colx=colx, colw=colw, width=x + 16, height=scale.bottom + 24,
+        anchors=anchors, edges=edges, scale=scale,
     )
 
 
@@ -649,15 +716,14 @@ def graph_svg(layout):
             f'markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="{colour}"/></marker>'
         )
     parts.append("</defs>")
-    for index, (eid, first, last, _) in enumerate(ERAS):
-        top = TOPS[index]
-        height_band = ERAS[index][3]
-        fill = "#ffffff" if index % 2 == 0 else "#f2f4f7"
+    for era in layout.scale.eras:
+        eid = ERAS[era.index][0]
+        fill = "#ffffff" if era.index % 2 == 0 else "#f2f4f7"
         parts.append(
-            f'<rect x="0" y="{top:.1f}" width="{width:.0f}" height="{height_band}" fill="{fill}"/>'
-            f'<line x1="0" x2="{width:.0f}" y1="{top:.1f}" y2="{top:.1f}" stroke="#aeb5c0"/>'
-            f'<text x="10" y="{top + 18:.1f}" font-size="12" font-weight="bold" fill="#111">{eid}</text>'
-            f'<text x="10" y="{top + 33:.1f}" font-size="11" fill="#222">{esc(era_label(index))}</text>'
+            f'<rect x="0" y="{era.top:.1f}" width="{width:.0f}" height="{era.bottom - era.top:.1f}" fill="{fill}"/>'
+            f'<line x1="0" x2="{width:.0f}" y1="{era.top:.1f}" y2="{era.top:.1f}" stroke="#aeb5c0"/>'
+            f'<text x="10" y="{era.top + 18:.1f}" font-size="12" font-weight="bold" fill="#111">{eid}</text>'
+            f'<text x="10" y="{era.top + 33:.1f}" font-size="11" fill="#222">{esc(era_label(era.index))}</text>'
         )
     parts.append(f'<line x1="{GUTTER}" x2="{GUTTER}" y1="0" y2="{height:.0f}" stroke="#aeb5c0"/>')
     for lane in range(1, 15):
