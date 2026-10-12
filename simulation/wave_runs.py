@@ -10,11 +10,18 @@ Derivation: docs/tier_notes/tier14a.md, "The two presets".
 
 import cmath
 import math
+import random
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, Quantity, decimal
 from engine.tier11d_optics.functions import degrees as angle_degrees
 from engine.tier14a_waves_of_matter.constants import ELECTRON_MASS, HBAR
 from engine.tier14a_waves_of_matter.diffraction import ELECTRON_VOLT, beam_orders, wavelength
+from engine.tier14a_waves_of_matter.double_slit import (
+    fringe_spacing,
+    two_slit_intensity,
+    wavelength_nonrelativistic,
+    wavelength_relativistic,
+)
 from engine.tier14a_waves_of_matter.errors import richardson
 from engine.tier5_gravitation.units import SIGMAS
 from simulation.data import Source, compare, measured
@@ -333,4 +340,79 @@ def tunnelling_barrier():
         "declared_error": declared,
         "agrees": abs(transmitted - averaged) <= declared,
         "norm_drift": fine[3],
+    }
+
+
+# The electron double slit (Tonomura et al., Am. J. Phys. 57, 117 (1989)): electrons through two
+# slits, the pattern built up one electron at a time. The energy is the brief's 50 kV; the slit
+# separation and the screen distance are ILLUSTRATIVE and UNVERIFIED: the paper's record is
+# confirmed through Crossref (doi:10.1119/1.16104), its full text was not read, so its geometry is
+# not known here.
+DOUBLE_SLIT_KINETIC_EV = 50.0e3  # eV, 50 kV (the brief; not read in the paper)
+DOUBLE_SLIT_SEPARATION = 5.0e-6  # d, m: illustrative, unverified
+DOUBLE_SLIT_DISTANCE = 1.0  # L, m: illustrative, unverified
+DOUBLE_SLIT_SEED = 1989  # the recorded seed of the arrivals (A8)
+DOUBLE_SLIT_ELECTRONS = 20000
+DOUBLE_SLIT_BINS = 40
+DOUBLE_SLIT_FRINGES = 3  # the screen's window runs this many fringe spacings either side of the axis
+DOUBLE_SLIT_SNAPSHOTS = (1, 10, 100, 1000, 10000)  # the arrivals after this many electrons
+
+
+def _histogram(arrivals, half, width, bins):
+    counts = [0] * bins
+    for x in arrivals:
+        counts[min(int((x + half) / width), bins - 1)] += 1
+    return counts
+
+
+def double_slit_buildup(seed=DOUBLE_SLIT_SEED, electrons=DOUBLE_SLIT_ELECTRONS):
+    """Electrons at 50 kV through two slits, one at a time, each arrival drawn by rejection from
+    Tier 11d's two-slit intensity at de Broglie's wavelength (A8, A11.69, A14a.5), from a recorded
+    seed. The chi-squared of the arrivals' bins against the pattern's bin probabilities, read as
+    standard deviations, is the run's agreement: (chi^2 - dof) / sqrt(2 dof).
+
+    Returns the wavelengths (non-relativistic and relativistic, m) and their relative difference,
+    the fringe spacing (m), the arrivals' histograms after each snapshot, and the agreement.
+    """
+    energy = DOUBLE_SLIT_KINETIC_EV * ELECTRON_VOLT.value
+    separation, distance = DOUBLE_SLIT_SEPARATION, DOUBLE_SLIT_DISTANCE
+    lam_nr = wavelength_nonrelativistic(energy)
+    lam_rel = wavelength_relativistic(energy)
+    spacing = fringe_spacing(separation, lam_rel, distance)
+    half = DOUBLE_SLIT_FRINGES * spacing
+    bins = DOUBLE_SLIT_BINS
+    width = 2.0 * half / bins
+    rng = random.Random(seed)
+    arrivals = []
+    while len(arrivals) < electrons:  # rejection: a uniform proposal, kept with the pattern's probability
+        x = rng.uniform(-half, half)
+        if rng.random() < two_slit_intensity(x, separation, lam_rel, distance):
+            arrivals.append(x)
+    counts = _histogram(arrivals, half, width, bins)
+    weights = []
+    for k in range(bins):  # the pattern's probability in each bin, a midpoint sum of 100 points
+        total = 0.0
+        for s in range(100):
+            x = -half + (k + (s + 0.5) / 100.0) * width
+            total += two_slit_intensity(x, separation, lam_rel, distance)
+        weights.append(total)
+    norm = sum(weights)
+    expected = [electrons * w / norm for w in weights]
+    chi_squared = sum((c - e) ** 2 / e for c, e in zip(counts, expected))
+    dof = bins - 1
+    snapshots = {
+        n: _histogram(arrivals[:n], half, width, bins) for n in DOUBLE_SLIT_SNAPSHOTS if n <= electrons
+    }
+    return {
+        "kinetic_ev": DOUBLE_SLIT_KINETIC_EV,
+        "wavelength_nonrelativistic": lam_nr,
+        "wavelength_relativistic": lam_rel,
+        "relativistic_shortening": 1.0 - lam_rel / lam_nr,
+        "fringe_spacing": spacing,
+        "electrons": electrons,
+        "snapshots": snapshots,
+        "counts": counts,
+        "expected": expected,
+        "chi_squared": chi_squared,
+        "chi_squared_sigma": (chi_squared - dof) / math.sqrt(2.0 * dof),
     }

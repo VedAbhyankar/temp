@@ -162,6 +162,21 @@ The convergence check, at a third resolution dx = 0.025 nm and dt = t_s/2000 (no
 
 The norm to the left of the barrier is 0.814 and the norm inside the barrier is 3 × 10⁻⁹, so the three parts sum to the norm to 10⁻¹².
 
+### The electron double slit
+
+Tonomura et al. (Am. J. Phys. 57, 117 (1989), "Demonstration of single-electron buildup of an interference pattern", doi:10.1119/1.16104) sent electrons one at a time through a biprism and built up the fringes. Crossref confirms the record (title, journal, volume, first page); the full text was not read, so the paper's geometry is not known here. The energy, 50 kV, is the brief's figure and is not read from the paper.
+
+The de Broglie wavelength of an electron at E = 50 keV (kinetic energy) is computed both ways, with CODATA 2018's electron mass and the exact speed of light:
+
+- non-relativistic, h / √(2mE): λ = 5.4847 pm;
+- relativistic, h / √(2mE(1 + E / 2mc²)): λ = 5.3553 pm.
+
+The relativistic momentum shortens the wavelength by 2.36 per cent, a difference of 0.129 pm. That is below the bound E / (4mc²) = 2.45 per cent (A14a.5), and at 50 kV it is large enough to matter at a fringe spacing of a micrometre, so the run uses the relativistic value.
+
+The pattern is Tier 11d's two-slit intensity at that wavelength (A11.69), I(x) = cos²(π d sin θ / λ), sin θ = x / √(x² + L²). Its fringe spacing is λL / d (small angles). The geometry is illustrative and unverified: d = 5 µm and L = 1 m, which give a fringe spacing of 1.071 µm. These are not the paper's figures, and no comparison with them is made.
+
+The build-up follows the plan's A8: each arrival is drawn by rejection from the pattern, a uniform proposal on a window of ±3 fringe spacings kept with probability I(x), from `random.Random(1989)`, the seed recorded. The arrivals are binned into 40 bins; the expected count of a bin is the pattern's probability over the bin times the number of electrons. For 20000 electrons the chi-squared is 43.8 on 39 degrees of freedom, (χ² − dof)/√(2 dof) = 0.54 standard deviations. The snapshots after 1, 10, 100, 1000 and 10000 electrons show the build-up. The test is `tests/test_tier14a_double_slit.py`.
+
 ## What this slice leaves out
 
 The Scene's wave function and the sandbox views (|ψ|² as a curve, the phase as colour, a "measure position" control); the black body, photoelectric and tunnelling presets; the double slit; the atom (14b, which makes the trigger test pass); spin and measurement (14c); the Ehrenfest limit and the harmonic well's breathing, which need the mean-value readings beyond this slice's; two and three dimensions. The assumptions registered are A14a.1 to A14a.5; A14a.6 onward belong to the later slices and to 14b.
