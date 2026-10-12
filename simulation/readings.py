@@ -550,7 +550,7 @@ def orbit(scene, object_id):
     from engine.tier5_gravitation.units import G
     from simulation.orbit_readings import kepler_state  # A5.51
 
-    if not scene.gravitation or scene.axes == 1:
+    if not scene.gravitation or scene.axes == 1 or scene.axes > 3:  # A1.27: no cross in four axes
         return None
     pulling = [o for o in scene.objects() if o.mass is not None]
     body = scene.get_object(object_id)
