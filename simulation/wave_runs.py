@@ -254,9 +254,10 @@ def packet_transmission(mean_energy, height, width, sigma0, intervals):
     |phi(k)|^2 proportional to exp(-2 sigma0^2 (k - k0)^2), over k0 +- 6 sigma_k with
     sigma_k = 1 / (2 sigma0), by the trapezoid rule on `intervals` steps.
 
-    Returns (the average, the sum's error). The error is the difference between this sum and the
-    one with twice the intervals: the trapezoid error of a Gaussian falls faster than any power,
-    so the difference bounds the sum's error in practice, and it is declared as such.
+    Returns (the average, the sum's error). The error is an estimate, labelled so (A0.40): the
+    difference between this sum and the one with twice the intervals (the trapezoid error of a
+    Gaussian falls faster than any power of the step), plus the bound erfc(6 / sqrt 2) = 2.0e-9 on
+    the weight cut off beyond k0 +- 6 sigma_k, since 0 <= T <= 1.
     """
 
     def average(count):
@@ -275,7 +276,8 @@ def packet_transmission(mean_energy, height, width, sigma0, intervals):
 
     coarse_sum = average(intervals)
     fine_sum = average(2 * intervals)
-    return fine_sum, abs(fine_sum - coarse_sum)
+    tail = math.erfc(6.0 / math.sqrt(2.0))  # the weight beyond +- 6 sigma_k; T lies in [0, 1]
+    return fine_sum, abs(fine_sum - coarse_sum) + tail
 
 
 def _tunnelling_run(dx, dt, steps):
@@ -317,7 +319,7 @@ def tunnelling_barrier():
     fine = _tunnelling_run(
         0.05 * NANOMETRE, spreading_time / (2.0 * TUNNEL_SPREADING_STEPS), fine_steps
     )
-    transmitted, declared_run = richardson(coarse[0], fine[0])
+    transmitted, declared_run = richardson(coarse[0], fine[0])  # an estimate (A0.40)
     averaged, sum_error = packet_transmission(
         energy, height, TUNNEL_WIDTH, TUNNEL_PACKET_WIDTH, 600
     )
@@ -345,7 +347,7 @@ def tunnelling_barrier():
 
 # The electron double slit (Tonomura et al., Am. J. Phys. 57, 117 (1989)): electrons through two
 # slits, the pattern built up one electron at a time. The energy is the brief's 50 kV; the slit
-# separation and the screen distance are ILLUSTRATIVE and UNVERIFIED: the paper's record is
+# separation and the screen distance are illustrative and unverified: the paper's record is
 # confirmed through Crossref (doi:10.1119/1.16104), its full text was not read, so its geometry is
 # not known here.
 DOUBLE_SLIT_KINETIC_EV = 50.0e3  # eV, 50 kV (the brief; not read in the paper)
@@ -386,7 +388,7 @@ def double_slit_buildup(seed=DOUBLE_SLIT_SEED, electrons=DOUBLE_SLIT_ELECTRONS):
     arrivals = []
     while len(arrivals) < electrons:  # rejection: a uniform proposal, kept with the pattern's probability
         x = rng.uniform(-half, half)
-        if rng.random() < two_slit_intensity(x, separation, lam_rel, distance):
+        if rng.random() < two_slit_intensity(x, separation, lam_rel, distance):  # A8 relaxed: seeded draw
             arrivals.append(x)
     counts = _histogram(arrivals, half, width, bins)
     weights = []
@@ -398,7 +400,7 @@ def double_slit_buildup(seed=DOUBLE_SLIT_SEED, electrons=DOUBLE_SLIT_ELECTRONS):
         weights.append(total)
     norm = sum(weights)
     expected = [electrons * w / norm for w in weights]
-    chi_squared = sum((c - e) ** 2 / e for c, e in zip(counts, expected))
+    chi_squared = sum((c - e) ** 2 / e for c, e in zip(counts, expected))  # statistical (A0.40)
     dof = bins - 1
     snapshots = {
         n: _histogram(arrivals[:n], half, width, bins) for n in DOUBLE_SLIT_SNAPSHOTS if n <= electrons
