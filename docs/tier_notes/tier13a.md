@@ -9,6 +9,17 @@ about 1 / sqrt(N p) for a bin holding the fraction p. At N = 10⁴ walkers the w
 dye's profile, at the test's time of 1000 s, is off by 12 %. The test asserting 1 % is kept as
 an expected failure, `test_the_walkers_cannot_give_the_profile_to_one_percent`.
 
+## The trigger, and the field as the abstraction
+
+Tier 12 follows each grain. A drop of dye spreading in water is the case where that stops being the right thing to do. Which fluorescein molecule is where is of no interest; the concentration at a place and time is. Read as a histogram of N walkers, a bin holding the fraction p of them has a count that is binomial, so its relative noise is about 1 / √(N p). At N = 10⁴ the worst bin of the profile, at 1000 s, is off by 12 % with the test's seed and 9.7 % in the preset's run. The walkers cannot give the profile to one percent, and no number of them that a run can hold will: the noise falls only as the square root. The field is the right abstraction: a concentration c(x, t) on a grid, which carries no molecule's identity and reaches one percent with a few hundred places. The preset [the dye spreads](preset:DYE_SPREADS) runs the walkers beside the same drop; its numbers are in its explainer.
+
+The two schemes, with their stability and their order. Write r = D dt / dx², the one dimensionless number both depend on.
+
+- Explicit (FTCS): c_i' = c_i + r (c_{i+1} − 2 c_i + c_{i−1}). The amplification factor of the mode of wavenumber k is 1 − 4 r sin²(k dx / 2), within [−1, 1] only for r ≤ 1/2, that is dt ≤ dx² / (2D) (A13a.0.3). Above that bound the highest mode grows without limit, so the engine refuses the step. Its truncation error is O(dt) + O(dx²).
+- Crank–Nicolson: the average of the explicit and implicit schemes, (I − (r/2) L) c' = (I + (r/2) L) c, with L the no-flux second difference. Its factor (1 − 2 r s)/(1 + 2 r s), s = sin²(k dx / 2), has modulus at most one for every r > 0 (A13a.0.4), so no bound applies. Its truncation error is O(dt²) + O(dx²).
+
+At a fixed r, dt is tied to dx², so both are second order in dx; halving dx gives errors in ratio 4. Measured at 100 s: explicit order 2.001, Crank–Nicolson 1.998 (A13a.0.5). At 1000 s, dx = 20 µm, r = 0.425: the errors are 8.9 × 10⁻⁵ and 5.8 × 10⁻⁵ of the peak.
+
 ## The dye that is not followed
 
 Adolf Fick (1855) wrote the flux of a dissolved substance down a gradient of its
@@ -81,6 +92,7 @@ central value alone; the 1 % bound is on the scheme's error, and D enters only t
 
 ## Not yet done
 
-The preset DYE_SPREADS and its explainer are not written: the Scene has no field view, and a
-preset needs one. The walkers' picture is not drawn beside the grid. Advection (13a.1) and the
+The preset DYE_SPREADS runs the walkers only: the Scene has no field view, so the grid's profile
+against the Gaussian at 250, 500 and 1000 s is in the explainer's numbers and in the tests; the
+sandbox draws no profile. The walkers' D is the brief's value, its uncertainty not recorded. Advection (13a.1) and the
 pressure projection (13a.2) are not begun.
