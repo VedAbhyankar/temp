@@ -265,8 +265,8 @@ then disagree at the size of their truncation error, of order h² for smooth p (
 run in this section measures it).
 
 Two facts about L follow. The central differences are skew-adjoint on the periodic grid, D = −Gᵀ,
-so L = −GᵀG is negative semidefinite. Its null space is the four constants on the parity classes,
-together with the checkerboard modes that G annihilates; each of them leaves Gp unchanged. The
+so L = −GᵀG is negative semidefinite. Its null space is the null space of G: the grids constant on each of the four parity classes (n even),
+the checkerboards among them; each leaves Gp unchanged. The
 right-hand side is compatible: summed over a parity class, the central divergence telescopes to
 zero, so Du* lies in the range of L.
 
@@ -364,16 +364,45 @@ diffusion together.
 | 24 | 7.63 | 602 | 9.9 s | -0.18677 | 0.4851 | 11.4 % low, y +0.032 |
 | 32 | 7.94 | 926 | 28.4 s | -0.19274 | 0.4802 | 8.6 % low, y +0.027 |
 
-The test runs N = 24 and asserts the minimum within 25 % of Ghia's and y within 0.10: both hold (the test passes in
-about 11 s, the whole file in about 12 s). The tolerance was set before the run, from the labelled estimate below.
+The u at the face column x = 1/2 is read at the cell centres; the minimum is the vertex of the parabola through the
+three centres about the least value.
 
-### The grid's estimate (labelled)
+### The grid's error and Richardson's extrapolation
 
-First-order upwind adds the numerical viscosity U h / 2 to the physical nu = 1/Re = 0.01. At N = 24 that is 1/48,
-about 0.021, so the effective Reynolds number is about 33 (labelled estimate; the modified equation of 13a.1 applied
-to the momentum). The error in the table halves roughly with h, 16.9 % to 8.6 % from N = 16 to 32, the trend of a
-first-order scheme. The reference used a multigrid solver on a fine mesh, so part of the gap belongs to the reference;
-that part is not separated here.
+First-order upwind adds the numerical viscosity |u| h / 2 in each direction to the physical nu = 1/Re = 0.01
+(labelled estimate; the modified equation of 13a.1 applied to the momentum). At the lid's speed and N = 24 that is
+1/48, about 0.021, an effective Reynolds number of 33; at the centreline minimum, |u| is about 0.2 and the added
+viscosity about 0.004. So the effective Re lies between about 33 near the lid and 70 in the core, and one grid's
+minimum carries an error of order h.
+
+With f(h) = f0 + C h^p through the three grids (h = 1/16, 1/24, 1/32), the ratio of the differences,
+(f16 − f24) / (f24 − f32) = 0.011414 / 0.005971 = 1.912, fixes p, and p fixes f0 (`cavity.richardson`):
+
+| quantity | value |
+|---|---|
+| observed order p | 0.872 |
+| limit f0 at the observed order | −0.21369 |
+| limit at order one, from N = 24 and 32 | −0.21066 |
+| labelled error estimate of the limit, the spread of the two | 0.0030 |
+| Ghia, Table I (UNVERIFIED) | −0.21090 |
+| gap, limit minus Ghia | −0.0028, within one estimate |
+| the error of the N = 32 minimum against the limit | 0.0210, 9.8 % |
+
+The observed order is near the scheme's one, below it because the coarsest grid is not yet in the asymptotic range
+(the vortex centre still moves, y of the minimum 0.492, 0.485, 0.480). The estimate of the limit's error is a
+labelled estimate and not a proved range: three grids determine p and f0 exactly, and nothing in them measures the
+next term of the expansion.
+
+The test runs the three grids (about 46 s) and asserts p between 0.5 and 1.5 and the limit within three estimates of
+Ghia's value (the 3σ rule of `docs/DATA.md`, the estimate standing in for a standard uncertainty). The earlier
+single-grid bound, within 25 % at N = 24, said only that the scheme is first order at a coarse grid; it is replaced.
+
+Two caveats rest on the reference. Ghia's −0.21090 is from memory of Table I, unverified, and the comparison rests
+on it. And it is u at the table's place y = 0.4531, which need not be the minimum of the profile: the table's places near the
+minimum are 0.05 to 0.17 apart (from memory as well), so the profile's true minimum can lie a little below the
+tabulated value. Read at y = 0.4531 by the same parabola (`cavity.centreline_value`), the runs give −0.17302,
+−0.18464 and −0.19117, with observed order 0.67 and limit −0.2218; that order, further from one, shows the
+place-wise reading is less settled on these grids than the minimum, and it is not used for the comparison.
 
 ### Literature
 
@@ -387,5 +416,5 @@ that part is not separated here.
 ### Not yet done
 
 The preset and the sandbox page (next sprint). The Ghia minimum is unverified until Table I is read; the gap is for
-`docs/sources/TO_READ.md`. Higher-order advection is not begun, and the grid-convergence claim above is a trend of
-three points; no Richardson estimate is made.
+`docs/sources/TO_READ.md`. Higher-order advection is not begun; a second-order scheme, or a fourth grid (N = 48, about 4 minutes), would test
+the extrapolation.

@@ -159,8 +159,10 @@ ASSUMPTIONS = (
         "with the mirrored ghost (the Neumann condition), whose right side is div u* / dt, so the divergence and "
         "the Poisson operator share one stencil. The residual tolerance is 1e-6 per second; the steady criterion is "
         "a largest face-velocity rate of change at or below 1e-3 per second. Re = U L / nu. Upwind advection adds "
-        "the numerical viscosity U h / 2 (labelled estimate, first order): at N = 24 the effective Re is about 33, "
-        "so the centreline minimum's error against Ghia, Ghia and Shin (1982) is measured here, and is not set to zero. "
+        "the numerical viscosity |u| h / 2, at most U h / 2 (labelled estimate, first order), so one grid's minimum "
+        "carries an error of order h. The comparison with Ghia, Ghia and Shin (1982) is the Richardson limit of "
+        "three grids (N = 16, 24, 32), its observed order checked near one, its error estimated by the spread "
+        "between the limits at the observed order and at order one. "
         "The Ghia minimum is UNVERIFIED (from memory of Table I, the paper not opened). The periodic path of 13a.2.1 "
         "is unchanged.",
         [
@@ -171,9 +173,12 @@ ASSUMPTIONS = (
             f"{_CAV}._neighbour_sum",
             f"{_CAV}.centreline_minimum",
             f"{_CAV}.max_divergence",
+            f"{_CAV}.centreline_value",
+            f"{_CAV}.richardson",
         ],
         [
-            f"{_CAV_TESTS}test_the_walled_cavity_centreline_minimum_agrees_with_ghia",
+            f"{_CAV_TESTS}test_the_cavity_minimum_extrapolated_from_three_grids_agrees_with_ghia",
+            f"{_CAV_TESTS}test_richardson_recovers_the_order_and_limit_of_an_exact_power_law",
             f"{_CAV_TESTS}test_the_walls_pass_no_fluid_and_the_projection_leaves_the_divergence_below_1e6",
         ],
     ),

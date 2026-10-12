@@ -210,3 +210,36 @@ def centreline_minimum(state):
     offset = 0.5 * (a - c) / denom if denom != 0.0 else 0.0
     u_min = b - 0.25 * (a - c) * offset
     return u_min, profile[j][0] + offset * state.h
+
+
+def centreline_value(state, y):
+    """u on the centreline x = 1/2 at the height y, by the parabola through the three cell centres nearest y
+    (A13a.2.2). A tabulated reference gives u at its own grid's places; this reads the run at the same place."""
+    profile = centreline_profile(state)
+    n = len(profile)
+    if not profile[0][0] <= y <= profile[-1][0]:  # A13a.2.2: y between the first and the last cell centre
+        raise ValueError(f"y = {y} lies outside the cell centres {profile[0][0]} to {profile[-1][0]}")
+    j = min(max(int(round(y / state.h - 0.5)), 1), n - 2)
+    (y0, a), (y1, b), (y2, c) = profile[j - 1], profile[j], profile[j + 1]
+    return (a * (y - y1) * (y - y2) / ((y0 - y1) * (y0 - y2)) + b * (y - y0) * (y - y2) / ((y1 - y0) * (y1 - y2))
+            + c * (y - y0) * (y - y1) / ((y2 - y0) * (y2 - y1)))
+
+
+def richardson(sides, values):
+    """The observed order p and the h -> 0 limit from three grids of n places per side (A13a.2.2).
+
+    f(h) = f0 + C h^p through the three (1/n, f) points, p by bisection on the ratio of the differences,
+    which is monotone in p; the grids need not be refined by a constant ratio. Returns (p, f0)."""
+    (h1, h2, h3), (f1, f2, f3) = [1.0 / n for n in sides], values
+    if not h1 > h2 > h3 or (f1 - f2) * (f2 - f3) <= 0.0:  # A13a.2.2: three refined grids, monotone in h
+        raise ValueError("Richardson's estimate needs three refined grids whose values move one way")
+    ratio = (f1 - f2) / (f2 - f3)
+    gap = lambda p: (h1 ** p - h2 ** p) / (h2 ** p - h3 ** p) - ratio
+    lo, hi = 0.01, 8.0
+    if gap(lo) * gap(hi) > 0.0:  # A13a.2.2: an order between 0.01 and 8
+        raise ValueError(f"no order between {lo} and {hi} fits the ratio {ratio}")
+    for _ in range(100):
+        mid = 0.5 * (lo + hi)
+        lo, hi = (lo, mid) if gap(lo) * gap(mid) <= 0.0 else (mid, hi)
+    p = 0.5 * (lo + hi)
+    return p, f3 - (f2 - f3) * h3 ** p / (h2 ** p - h3 ** p)

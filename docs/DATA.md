@@ -75,6 +75,9 @@ prediction beside the measurement, and the tier that fails it is the next tier's
   the table is read. The test `tests/test_tier13a_cavity.py` uses it with the tolerance stated in that test.
 - The comparison's own uncertainty is the grid's: the walled code at N = 16, 24 and 32 gives minima of -0.1754,
   -0.1868 and -0.1927 (A13a.2.2, measured), the relative differences from Ghia 16.9 %, 11.4 % and 8.6 %.
+  Richardson's extrapolation of the three gives the observed order 0.872 and the limit -0.2137, with the labelled
+  error estimate 0.0030 (the spread from the limit at order one, -0.2107); the gap to Ghia's -0.21090 is 0.0028.
+  The value is u at the table's place y = 0.4531; the profile's minimum can lie a little below it (`docs/tier_notes/tier13a.md`).
 
 ## In a preset
 
