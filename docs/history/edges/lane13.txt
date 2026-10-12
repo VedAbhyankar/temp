@@ -4,3 +4,4 @@ indian-sine-tables parallel siddhantic-astronomy
 vectors-and-quaternions transmitted-to maxwell-electromagnetic-theory
 groups-and-lie-theory transmitted-to quantum-group-theory
 tensor-calculus builds-on general-relativity
+fibre-bundles-and-gauge-geometry builds-on general-relativity
