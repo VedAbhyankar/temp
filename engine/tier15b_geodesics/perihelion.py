@@ -8,7 +8,7 @@ theorem). The advance per orbit is the mean of the successive perihelia's angles
 
 The error of the run is declared by step doubling: with Δ(h) the advance per orbit at step h and
 Δ(h/2) at h/2, the RK4 global error of Δ(h/2) is estimated by (Δ(h/2) - Δ(h))/(2^4 - 1). That is an
-estimate and not a bound (A15b.4); the numbers the preset states carry it beside the closed form.
+estimate, labelled as such (A15b.4); the numbers the preset states carry it beside the closed form.
 
 Derivation: docs/tier_notes/tier15b.md, "The perihelion, and the run's error".
 """
@@ -108,7 +108,7 @@ def advance_per_century_arcseconds(gm, a, e, c=orbit.C_SPEED, steps_per_orbit=20
 
 def step_doubling(gm, a, e, c=orbit.C_SPEED, steps_per_orbit=2000, orbits=None):
     """The run at h and at h/2, both per century, and their estimate of the error of h/2:
-    (Δ(h/2), (Δ(h/2) - Δ(h)) / (2^4 - 1)), arcseconds a century (A15b.4: an estimate, not a bound)."""
+    (Δ(h/2), (Δ(h/2) - Δ(h)) / (2^4 - 1)), arcseconds a century (A15b.4: labelled an estimate)."""
     if orbits is None:
         orbits = max(2, round(orbits_per_century(gm, a)))
     coarse = advance_per_century_arcseconds(gm, a, e, c, steps_per_orbit, orbits)

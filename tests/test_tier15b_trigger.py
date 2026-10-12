@@ -34,7 +34,7 @@ def test_newtons_two_body_orbit_advances_by_zero():
 
 
 def test_the_residual_after_every_planet_is_about_43_arcseconds_a_century():
-    """Observed less precession less the planets: 42.56 ± 0.94, not zero."""
+    """Observed less precession less the planets: 42.56 ± 0.94, a nonzero residual."""
     observed = OBSERVED_TOTAL - GENERAL_PRECESSION
     residual = observed - PLANETS
     assert abs(residual - RESIDUAL) < 0.02
@@ -60,7 +60,10 @@ def test_the_geodesic_orbit_advances_by_the_residual():
     """Tier 15b's Schwarzschild orbit of Mercury, run for a century, agrees with the residual
     within 3σ: the trigger is passed when the geodesic's advance per century is the residual's."""
     from engine.tier15b_geodesics.perihelion import advance_per_century_arcseconds
-    from engine.tier15b_geodesics.preset_data import MERCURY
+    from simulation.datasets.mercury_perihelion import MERCURY_ECCENTRICITY, MERCURY_SEMI_MAJOR_AXIS
 
-    advance = advance_per_century_arcseconds(MERCURY)
+    au = 149597870700.0  # metres, exact (IAU 2012 B2)
+    gm = float(SUN_GM.value)
+    advance = advance_per_century_arcseconds(gm, float(MERCURY_SEMI_MAJOR_AXIS) * au,
+                                             float(MERCURY_ECCENTRICITY))  # fmt: skip
     assert abs(_sigma(advance, 0.0, RESIDUAL, RESIDUAL_SIGMA)) < 3.0  # A0.40
