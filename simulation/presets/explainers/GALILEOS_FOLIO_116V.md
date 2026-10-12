@@ -26,7 +26,7 @@ Ten lanes on one floor. Each lane is a table 828 punti high whose edge stands at
 
 ### Look
 
-Rolls from 828 leaves the table at 3.30439 m/s at 0.006 s, still turning at −330.439 rad/s, and strikes the floor at 0.4046 s with its centre 1401.01 punti beyond the edge. It lands rolling, so its rows at the rim (A8.23) give it no friction, and it rolls on at 3.30438 ± 4e-8 m/s and −330.438 rad/s. Slides from 828 leaves at 3.90979 m/s and strikes at 1657.45 punti.
+At t = 0.006 s Rolls from 828 touches its table for the last time, at 3.30439 m/s and −330.439 rad/s, its centre 0.17 mm short of the edge; at the next step it is gone, and at t = 0.4046 s it strikes the floor with its centre 1401.01 punti beyond the edge. It lands rolling, so its rows at the rim (A8.23) give it no friction, and it rolls on at 3.30438 ± 4e-8 m/s and −330.438 rad/s. Slides from 828 leaves at 3.90979 m/s and strikes at 1657.45 punti.
 
 | Height (punti) | Galileo | Rolling, run | Rolling, √(20hH/7) | Sliding, run | Sliding, √(4hH) |
 |---|---|---|---|---|---|
@@ -54,7 +54,42 @@ Galileo's distances, set beside √(20 h H / 7), ask for a table of 773 punti, 5
 
 ### Build it yourself
 
-A 2-axis scene on the Earth with contact collisions and restitution 0, a step of 0.2 ms; a static box 0.778 m high with its right edge at x = 0; a static floor below; a ball of 1 cm radius on the shelf 2 cm back from the edge, moving right at √(10 g h / 7) with ω = −v/R, both surfaces mild steel. Run until the ball rests on the floor and read its centre's x.
+Ten lanes, each a table 828 punti high and a 1 cm ball 2 cm back from its edge, rolling or sliding at the ramp's foot speed:
+
+```python
+scene.set_axes(2)
+scene.set_step_size(decimal("0.001", SECOND))
+scene.set_planet("earth")
+scene.set_collisions("contact")
+scene.set_restitution(decimal("0", DIMENSIONLESS))
+scene.set_step_size(decimal("0.0002", SECOND))
+floor = scene.add_static_body("Floor", x=Vector2(decimal("15", METRE), decimal("-0.5", METRE)),
+                              shape=shapes.Box(decimal("34", METRE), decimal("1", METRE)))
+scene.set_surface(floor.id, "mild steel")
+scene.set_friction("mild steel", "mild steel", FRICTION["Mild steel on mild steel, dry, static"],
+                   FRICTION["Mild steel on mild steel, dry, sliding"])
+top = decimal("828", DIMENSIONLESS) * PUNTO
+radius = decimal("0.01", METRE)
+half = decimal("0.5", DIMENSIONLESS)
+for k, height in enumerate(("1000", "828", "800", "600", "300")):
+    lane = decimal(str(k), DIMENSIONLESS) * decimal("3", METRE)
+    for edge, name, rolls in ((lane, f"Rolls from {height}", True),
+                              (decimal("16", METRE) + lane, f"Slides from {height}", False)):
+        table = scene.add_static_body(f"Table, {name}", x=Vector2(edge - half * decimal("1", METRE),
+                                      half * top), shape=shapes.Box(decimal("1", METRE), top))
+        place = Vector2(edge - decimal("0.02", METRE), top + radius)
+        g = scene.field_at(place).magnitude()
+        share = decimal("10", DIMENSIONLESS) / 7 if rolls else decimal("2", DIMENSIONLESS)
+        drop = decimal(height, DIMENSIONLESS) * PUNTO
+        speed = sqrt(share * g * drop)
+        ball = scene.add_rigid_body(name, x=place, v=Vector2(speed, 0.0 * METRE_PER_SECOND),
+                                    mass=decimal("1", KILOGRAM), shape=shapes.Ball(radius),
+                                    omega=(-1.0 * speed / radius) if rolls else None)
+        if rolls:
+            scene.set_surface(table.id, "mild steel")
+            scene.set_surface(ball.id, "mild steel")
+scene.stop_at_time(decimal("0.45", SECOND))
+```
 
 ### Sources
 
