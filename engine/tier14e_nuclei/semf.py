@@ -9,8 +9,8 @@ pivoting). The fit is unweighted: the formula's residuals are of order a megaele
 far above every measured uncertainty, so weights would only favour the few most precisely
 measured nuclides.
 
-A14e.2: the formula is a fit, not a theory, and is used for A ≥ A_MIN = 16 only, the range
-its coefficients were fitted on; a nucleus below it is refused.
+A14e.2: the formula is a fit, and it is used for A ≥ A_MIN = 16 only, the range its
+coefficients were fitted on; a nucleus below that range is refused.
 """
 
 from math import sqrt
@@ -44,7 +44,7 @@ def terms(Z, A):
 def semf_binding_mev(Z, A, coefficients=None):
     """The formula's binding energy B(A, Z), in MeV (A14e.2 refuses A below A_MIN)."""
     if A < A_MIN:  # A14e.2
-        raise ValueError(f"A14e.2: the formula is fitted for A >= {A_MIN}, not A = {A}")
+        raise ValueError(f"A14e.2: the formula is fitted for A >= {A_MIN}; A = {A} is outside")
     coefficients = FITTED if coefficients is None else coefficients
     return sum(c * t for c, t in zip(coefficients, terms(Z, A)))
 
@@ -53,7 +53,7 @@ def fit_coefficients(rows):
     """The least-squares coefficients for rows (Z, A, B in MeV), A ≥ A_MIN (A14e.2)."""
     for _, A, _ in rows:
         if A < A_MIN:  # A14e.2
-            raise ValueError(f"A14e.2: the fit is over A >= {A_MIN}, not A = {A}")
+            raise ValueError(f"A14e.2: the fit is over A >= {A_MIN}; A = {A} is outside")
     size = 5
     normal = [[0.0] * size for _ in range(size)]
     rhs = [0.0] * size

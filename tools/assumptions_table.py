@@ -25,7 +25,8 @@ HEADER = "| Id | Tier | Layer | Title | Former id |\n|---|---|---|---|---|\n"
 def _key(entry):
     """An entry's place in the table: its tier, then its number."""
     tier, number = entry["id"][1:].split(".")
-    return int(tier), int(number)
+    letter = tier.lstrip("0123456789")  # a sub-tier's letter, as in A14e.1 (Tier 14e)
+    return int(tier[: len(tier) - len(letter)]), letter, int(number)
 
 
 def table(text):
