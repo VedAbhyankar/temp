@@ -12,7 +12,7 @@ Below N_c the linear sway decays as e^(−ζΩt), with ζΩ = 0.00603 × 5.0265 
 
 One deck, the south span's first lateral mode: a body of 160 t on a spring of 4.0426 × 10⁶ N/m (0.80 Hz) and a dashpot of 2 × 0.006 × M × ω = 9 651 kg/s, started 1 cm to the side at rest and stepped every 10 ms by velocity Verlet.
 
-Forty walkers stand on it from the start. Their stepping frequencies are drawn from a Lorentzian centred on the deck's frequency with half-width 0.072 Ω (Abdulrehem and Ott's north-span value), from seed 1. Each pushes with a peak force of 25 N and couples to the deck's acceleration with β = 1.75 s/m (Eckhardt et al. 2007, as Abdulrehem and Ott write them). Those two constants are order-of-magnitude figures, not measured here.
+Forty walkers stand on it from the start. Their stepping frequencies are drawn from a Lorentzian centred on the deck's frequency with half-width 0.072 Ω (Abdulrehem and Ott's north-span value), from seed 1. Each pushes with a peak force of 25 N and couples to the deck's acceleration with β = 1.75 s/m (Eckhardt et al. 2007, as Abdulrehem and Ott write them). Those two constants are order-of-magnitude figures that this run does not measure.
 
 ### Look
 
@@ -28,7 +28,7 @@ No row of the evidence panel sets a number beside a measurement. The critical cr
 
 ### What it shows
 
-Below the critical crowd, a walker crowd is a noise source for the deck, not a driver. Over the minute the run shows, the sway stays at a few millimetres. The run does not show how long it stays there, and the closed form gives no floor.
+Below the critical crowd, a walker crowd is a noise source for the deck, and it drives nothing. Over the minute the run shows, the sway stays at a few millimetres. The run does not show how long it stays there, and the closed form gives no floor.
 
 ### Try
 
@@ -37,14 +37,9 @@ Set the crowd to 70 walkers, above N_c = 63.5: the sway grows, as the next prese
 ### Build it yourself
 
 ```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.01", SECOND))
-scene.set_integrator("velocity verlet")
-deck = _deck(scene, "South span", "0", mass, stiffness, 2 * damping_ratio * mass * omega, None, None,
-             decimal("0.01", METRE))  # fmt: skip
-scene.add_walkers("Walkers", deck.id, 40, decimal(str(omega), PER_SECOND),
-                  decimal(str(0.072 * omega), PER_SECOND), decimal("25", NEWTON),
-                  decimal("1.75", SECOND / METRE), seed=1)  # fmt: skip
+rows = find("OSCILLATORS").measurements
+deck, omega = _walker_deck(scene, rows["Millennium Bridge, damping ratio measured, low end"].value)
+_walkers(scene, deck, omega, 40)
 scene.stop_at_time(decimal("60", SECOND))
 ```
 

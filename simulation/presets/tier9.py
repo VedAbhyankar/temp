@@ -340,7 +340,7 @@ def millennium_as_measured(scene):
 
 # Walkers as phase oscillators (A9.29): F and beta are the order-of-magnitude figures Eckhardt et al. (2007) give, as
 # Abdulrehem and Ott (arXiv:0809.0358, eqs. 1-3) write them; the spread 0.072 Omega is their north-span value, and the
-# walkers' mean is the deck's frequency (mu = 0). Each is a constant of the preset, read by its explainer, not a dataset row.
+# walkers' mean is the deck's frequency (mu = 0). Each is a constant of the preset, read by its explainer, and held in the preset.
 WALKER_FORCE, WALKER_COUPLING, WALKER_SPREAD = "25", "1.75", 0.072
 
 

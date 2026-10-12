@@ -222,9 +222,74 @@ tests/test_tier9_double_pendulum.py builds two 1 kg disc bobs on Tier 8's distan
 | A body's material | simulation/rigidity.py |
 | The Springs page and the coils drawn | viz/springs_panel.py, viz/spring_overlay.py |
 
+### The Millennium Bridge: a crowd that falls into step
+
+This is the pilot of the worlds' rule (`docs/plans/worlds.md`, section 6, rule 3): the lesson built around its runs. Its presets form a family, and each figure below is read from a run, with the closed form beside it.
+
+#### The phenomenon and its history
+
+On 10 June 2000, the opening day of London's Millennium Bridge, the south span began to sway sideways under the crowd on it, enough that people held the rails. Dallard et al. (2001) and the bridge's designers measured the span: its first lateral mode is at 0.80 Hz, with a modal mass of 160 t, and its damping was 0.6 to 0.8% of critical (pp. 21 and 33). Arup's tests found that each walker's sideways push acts, on average, like a damping of −300 N s/m over the range 0.5 to 1.0 Hz (p. 27). Dallard et al. give the limiting number of walkers, for walkers spread over a sinusoidal mode, as N_L = 8πfMζ/c_w (p. 28): 64.3 at 0.6% damping and 85.8 at 0.8%. The opening-day density was 1.3 to 1.5 people per square metre, and as many as 2000 people were on the three spans at once, over the south span's 108 m by 4 m (p. 20; p. 17). Spread evenly, that is 562 to 648 walkers on the south span: six to ten times N_L.
+
+Strogatz et al. (2005, Nature 438, 43) explained the mechanism as synchrony: the walkers' phases fall into step with the deck, and their pushes add. The letter was read in its abstract only, and Eckhardt et al. (2007, Phys. Rev. E 75, 021110) in Abdulrehem and Ott's (arXiv:0809.0358) account, which is the model used below.
+
+#### The model, derived
+
+The deck is one mode, with coordinate y and frequency Ω:
+
+    M y'' + 2 M ε y' + M Ω² y = Σᵢ F cos θᵢ
+
+with ε = ζΩ. Each walker i is a phase, with its own frequency ωᵢ. Its lateral push is F cos θᵢ, and its phase is pulled by the deck's acceleration:
+
+    θᵢ' = ωᵢ − β y'' cos θᵢ
+
+The frequencies ωᵢ are drawn from a Lorentzian of centre ω̄ and half-width Δ. The Lorentzian is the distribution in which the Ott–Antonsen reduction closes. It has no finite mean, so a sampled crowd is a truncation.
+
+The linear mode obeys (σ + Δ̃ − iμ̃)(σ + ε̃) = β̃/8, with the normalisations β̃ = βNF/(MΩ), Δ̃ = Δ/Ω, ε̃ = ε/Ω and μ̃ = ω̄/Ω − 1. Below the critical crowd the sway dies; above it grows. For μ̃ small,
+
+    β̃_c = 8 Δ̃ ε̃ [1 + (μ̃/(Δ̃ + ε̃))²],    N_c = MΩβ̃_c/(Fβ)
+
+With F = 25 N, β = 1.75 s/m and Δ̃ = 0.072 (Abdulrehem and Ott's values, the constants of the phase model), and µ̃ = 0, N_c = 63.5 at 0.6% damping and 84.7 at 0.8%.
+
+The reduction to the dashpot is the average over the walkers' frequencies. The phase model's damping per walker is Fβ/(2Δ̃) = 303.8 N s/m, which is Dallard's 300 N s/m. The dashpot's N_L and the phase model's N_c therefore differ by 1.3% at 0.6% damping (64.34 and 63.5) and by 1.3% at 0.8% (85.8 and 84.7). The two thresholds agree because the phase model averaged is the dashpot model. They differ in what they show: the dashpot cannot show the walkers falling into step, and the phase model can.
+
+The reduction holds while β|y''| < ω̄. With |y''| = Ω²A, this bounds the deck's amplitude: A < ω̄/(βΩ²) = 0.114 m.
+
+#### The family, and what each run shows
+
+Each preset is a world with its closed-form check. The runs are stepped every 10 ms by velocity Verlet, on a deck of the south span's figures.
+
+[The crowd grows and the bridge sways](preset:MILLENNIUM_BRIDGE_CROWD_GROWS). Walkers step on at 5 a second from t = 0 toward the opening-day upper density of 648, and the run stops at 80 s with 401 on.
+- 10 s: 51 walkers, sway 7.35 mm, order r = 0.12, the value for random phases.
+- 20 s: 101 walkers, sway 7.42 mm, r = 0.16. The critical 63.5 was passed at 12.7 s, and the sway has not yet grown.
+- 40 s: 201 walkers, sway 14.6 mm, r = 0.37.
+- 60 s: 301 walkers, sway 40.4 mm, r = 0.66.
+- 80 s: 401 walkers, sway 87.1 mm, r = 0.85.
+- 90 s: 451 walkers, sway 112.5 mm, r = 0.88. The bound A < 0.114 m is crossed between 90 and 100 s, and the Scene refuses the run beyond it.
+
+The sway and the order grow together, as the mechanism says.
+
+[Forty walkers, and the sway dies](preset:MILLENNIUM_BRIDGE_BELOW_CRITICAL). Forty walkers on at once: at 60 s the sway is 6.49 mm (from 10 mm), and r = 0.155, the value for random phases. The bare decay alone would bring the deck to 1.6 mm, so the walkers' random pushes keep the sway above the envelope. Nothing grows.
+
+[The retrofit, and the same crowd](preset:MILLENNIUM_BRIDGE_RETROFIT). The same opening-day crowd, stepping on at the same rate, on the span with its dampers. The dampers take the total damping to 20% of critical, the design aim Dallard et al. give in their synopsis, "in excess of 20% of critical". The closed form puts N_c at 63.5 × 20/0.6 = 2117 walkers, against 648 on the span; the dashpot form gives 2144. At 80 s, with the same 401 walkers on as the crowd that grows, the sway is 0.38 mm from its 10 mm start, and the order is r = 0.059, about 1/√401 = 0.050 for random phases. The threshold is 2117 walkers, so the opening crowd of 648 sits at a third of it.
+
+[The Millennium Bridge as measured](preset:MILLENNIUM_BRIDGE_AS_MEASURED). The closed-form check: three decks, empty and with the two crowds at the measured damping, each beside its exact solution. Empty, the sway dies with e-folding time 33 s; with the walkers' dashpot it grows, at σ = 0.233 and 0.264 per second.
+
+[The Millennium Bridge sways](preset:MILLENNIUM_BRIDGE_CROWD). The walkers as a single constant dashpot of −300 N s/m each, on a 500 t mode at 0.77 Hz with 1% damping: 120 walkers, and the sway dies; 200, and it grows. Its threshold, 161 walkers, is the antinode form of the dashpot, with its chosen 500 t and 1%; it idealises the same model and describes the measured bridge only as far as its chosen mass and damping allow. It has no phase, so it cannot show the crowd falling into step.
+
+#### Where the model fails
+
+- The bound. Past A = 0.114 m the phase reduction does not hold, and the run is refused (A9.29). Dallard et al. give the bridge's maximum lateral acceleration as 200 to 250 milli-g, 1.96 to 2.45 m/s² (p. 21), which lies under the bound's ω̄/β = 2.87 m/s²; a run at that acceleration is inside the reduction, and the Scene shows the refusal and does not extrapolate beyond it.
+- The walkers' constants. F = 25 N and β = 1.75 s/m are order-of-magnitude figures from Eckhardt et al. (2007), as Abdulrehem and Ott print them. They are not measured here, and the threshold scales with them.
+- The distribution. The Lorentzian has no mean and no variance; a sample of 648 is truncated at 20 half-widths, and the threshold is for the infinite crowd.
+- The walker's body. A walker here has no mass and no place on the deck. The model leaves out the walker's foot, the second harmonic of the deck's motion, and the gait's variation from step to step.
+- The closed form for µ̃ = 0.25. Equation (4) is derived for small µ̃; the threshold of 716 at µ̃ = 0.25 is an extrapolation.
+- Not read: Strogatz et al. (2005) beyond its abstract, and Eckhardt et al. (2007).
+
+What the next tier needs: the walkers' bodies and where they step, a distribution with a finite variance, and the bound's breakdown, which is a tier of its own.
+
 ### Two bridges
 
-A span's sideways swing is a mode with a frequency and a damping, and a force in step with the motion adds to the damping or takes from it. On London's Millennium Bridge a walker's step feeds the sway like a damping of −300 N s/m, so the crowd's total pushes against the span's own loss. [The Millennium Bridge sways](preset:MILLENNIUM_BRIDGE_CROWD) sets a 0.77 Hz mode (the south span's measured 0.80 Hz, Dallard et al., p. 33) beside 120 walkers, whose sum leaves the net damping positive and the sway dying, and 200 walkers, whose sum makes it negative and the sway grows; the threshold, for walkers all at the antinode, lies near 161 (Dallard's N_L for walkers spread over the mode would be 322.5), and rests on a modal mass of 500 t and a damping ratio of 1% chosen here, where the bridge's was measured at 0.6 to 0.8% (assumed 0.5% in design; Dallard et al., p. 21). A critical crowd of about 165 walkers, which the dataset once held, is in none of Dallard's, Strogatz's or Belykh's papers as read: it is untraced (docs/sources/TO_READ.md) and set against nothing. The Tacoma Narrows bridge's twist has a mode of 0.2 Hz. [Tacoma Narrows twists](preset:TACOMA_TWIST) drives it at the 1 Hz of the vortices the wind shed, which moves it by 1/24 of its static twist, and then feeds it by a wind moment in step with the twist's rate, its angular velocity, a damping below zero: the moment does positive work each cycle, so the twist grows by a fixed factor each period without a drive at its frequency; with damping added the twist dies.
+The Millennium Bridge's crowd is told in full in its own section above, as the pilot of the worlds' rule 3. The Tacoma Narrows bridge's twist has a mode of 0.2 Hz. [Tacoma Narrows twists](preset:TACOMA_TWIST) drives it at the 1 Hz of the vortices the wind shed, which moves it by 1/24 of its static twist, and then feeds it by a wind moment in step with the twist's rate, its angular velocity, a damping below zero: the moment does positive work each cycle, so the twist grows by a fixed factor each period without a drive at its frequency; with damping added the twist dies.
 
 ## Literature
 
@@ -252,3 +317,5 @@ A span's sideways swing is a mode with a frequency and a damping, and a force in
 - Tier 9 itself (2026-10-09): A9.27, air drag that grows as the square of the speed, beside A9.3's linear drag. A falling globe in air moves at Re of 10⁴ to 10⁵, where no constant b gives the terminal speeds of two weights. `air_drag.AirDrag` holds the law; `SpringSystem.forces` adds −κ |v| v, a scalar times the velocity, on the line that cites A9.27; the Scene's `set_air_drag`, `air_drag_reading` and `air_drag_flags` and the Springs page's air drag row are its controls (A9.28). A9.3 is unchanged: linear drag stays linear where a scene sets it.
 
 The velocity-dependent forces and the springs' energy account, which the plan set as re-openings of Tiers 5 and 3, live in Tier 9's own world (engine/tier9_oscillation/stepping.py) and the Scene's ledger (A9.18): Tier 5's World and Tier 3's account are unchanged, and a body a spring holds leaves Tier 5's World (A9.17).
+
+- Tier 9, the walkers (the stretch Q10; A9.29), a logged re-opening in two steps: walkers as phase oscillators on a deck, then walkers arriving over a run (`add_walkers(..., arrival=rate)`, walker i steps on at i / rate), so that a crowd can rise past N_c during a run. The phase reduction's bound (β|y''| < ω̄) is unchanged; the run is refused where it fails. The earlier dashpot presets are kept as the idealised model.

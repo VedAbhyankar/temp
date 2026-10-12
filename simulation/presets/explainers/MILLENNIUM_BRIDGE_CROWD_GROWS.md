@@ -42,27 +42,23 @@ No row of the evidence panel sets a number beside a measurement, because Dallard
 
 Synchrony is the mechanism. A walker's step, on its own, is a small push. A crowd whose steps fall into step with the sway pushes it as one, and the sway's growth accelerates with the order. Two closed forms hold on the run: the threshold near 64 walkers, and the saturated order 1 − N_c/N, which the run has not yet reached and the reduction limits.
 
-The model's breakdown is part of what it shows. At the bound the phase reduction stops holding. The Scene refuses to go past it, and the run says so. The run's sway stays below the bound until the last step it is shown at, and the mechanism beyond the bound is not in the model.
+The model's breakdown is part of what it shows. At the bound the phase reduction stops holding. The Scene refuses to go past it, and the run reports the refusal. The run's sway stays below the bound until the last step it is shown at, and the mechanism beyond the bound is not in the model.
 
 ### Try
 
-Set the rate to 10 a second and the crowd passes 64 at 6.4 s instead of 12.7 s, with the bound reached sooner. Set it to 2 a second and the crowd is still below 64 at 30 s, when the sway is still near its start.
+Set the rate to 10 a second and the crowd passes 64 at 6.4 s, against 12.7 s at 5 a second, with the bound reached sooner. Set it to 2 a second and the crowd is still below 64 at 30 s, when the sway is still near its start.
 
-Set the damping to 0.8%: N_c rises to 84.7, which the crowd of 5 a second passes at 16.9 s instead of 12.7 s.
+Set the damping to 0.8%: N_c rises to 84.7, which the crowd of 5 a second passes at 16.9 s, against 12.7 s for 63.5.
 
 Give the walkers a mean 25% above the deck's frequency (µ̃ = 0.25): the closed form's threshold rises to 716, an extrapolation of the paper's formula beyond its small-µ̃ range, and the 648 walkers of the opening day no longer pass it.
 
 ### Build it yourself
 
 ```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.01", SECOND))
-scene.set_integrator("velocity verlet")
-deck = _deck(scene, "South span", "0", mass, stiffness, 2 * damping_ratio * mass * omega, None, None,
-             decimal("0.01", METRE))  # fmt: skip
-scene.add_walkers("Walkers", deck.id, 648, decimal(str(omega), PER_SECOND),
-                  decimal(str(0.072 * omega), PER_SECOND), decimal("25", NEWTON),
-                  decimal("1.75", SECOND / METRE), seed=1, arrival=decimal("5", PER_SECOND))  # fmt: skip
+rows = find("OSCILLATORS").measurements
+deck, omega = _walker_deck(scene, rows["Millennium Bridge, damping ratio measured, low end"].value)
+_walkers(scene, deck, omega, _opening_crowd(rows, rows["Millennium Bridge, opening day, upper density"].value),
+         arrival=decimal("5", PER_SECOND))  # fmt: skip
 scene.stop_at_time(decimal("80", SECOND))
 ```
 

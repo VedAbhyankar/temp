@@ -22,15 +22,15 @@ The walkers are the same as the crowd that grows: they step on at 5 a second fro
 
 At t = 80 s, 401 walkers are on. The sway is 0.378 mm, from a start of 10 mm: it has died away. The order is r = 0.059, which is about 1/√401 = 0.050, the value for random phases.
 
-The same crowd on the span at 0.6% damping has a sway of 87.1 mm at 80 s and an order of 0.85 (the crowd that grows). The damping alone, not the crowd, separates the two runs.
+The same crowd on the span at 0.6% damping has a sway of 87.1 mm at 80 s and an order of 0.85 (the crowd that grows). The damping alone separates the two runs.
 
 ### Evidence
 
-Dallard et al. print no measured critical crowd for the retrofitted span, and the design aim of 20% is a figure from the synopsis, not a measurement. The check is the closed form itself: the threshold of 2117 walkers against an opening-day crowd of 648 (the factor is 3.3). The run shows that the crowd of 401 at 80 s, on a span with that damping, does not sway, and the order stays at the random level.
+Dallard et al. print no measured critical crowd for the retrofitted span, and the design aim of 20% is a figure from the synopsis, with no measurement behind it. The check is the closed form itself: the threshold of 2117 walkers against an opening-day crowd of 648 (the factor is 3.3). The run shows that the crowd of 401 at 80 s, on a span with that damping, does not sway, and the order stays at the random level.
 
 ### What it shows
 
-The dampers do not stop the walkers from stepping. They change the threshold: a crowd that synchronised the span at 0.6% damping cannot synchronise it at 20%. The threshold moved from 64 walkers to 2117, a factor of 33, for a factor of 33 in the damping. The retrofit, in the model, works because it raises N_c above the opening crowd, not because it moves the mode's frequency or changes the walkers.
+The dampers do not stop the walkers from stepping. They change the threshold: a crowd that synchronised the span at 0.6% damping cannot synchronise it at 20%. The threshold moved from 64 walkers to 2117, a factor of 33, for a factor of 33 in the damping. The retrofit, in the model, works by raising N_c above the opening crowd; it leaves the mode's frequency and the walkers unchanged.
 
 The dashpot form and the phase form agree on the threshold, but only the phase form shows the order parameter: at 20% the order does not rise.
 
@@ -41,14 +41,10 @@ Set the damping to 0.6% and the same crowd is the crowd that grows. Set it to 2%
 ### Build it yourself
 
 ```python
-scene.set_axes(2)
-scene.set_step_size(decimal("0.01", SECOND))
-scene.set_integrator("velocity verlet")
-deck = _deck(scene, "South span", "0", mass, stiffness, 2 * damping_ratio * mass * omega, None, None,
-             decimal("0.01", METRE))  # fmt: skip
-scene.add_walkers("Walkers", deck.id, 648, decimal(str(omega), PER_SECOND),
-                  decimal(str(0.072 * omega), PER_SECOND), decimal("25", NEWTON),
-                  decimal("1.75", SECOND / METRE), seed=1, arrival=decimal("5", PER_SECOND))  # fmt: skip
+rows = find("OSCILLATORS").measurements
+deck, omega = _walker_deck(scene, decimal("0.20", DIMENSIONLESS))
+_walkers(scene, deck, omega, _opening_crowd(rows, rows["Millennium Bridge, opening day, upper density"].value),
+         arrival=decimal("5", PER_SECOND))  # fmt: skip
 scene.stop_at_time(decimal("80", SECOND))
 ```
 
