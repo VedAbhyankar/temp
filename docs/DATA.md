@@ -69,3 +69,23 @@ prediction beside the measurement, and the tier that fails it is the next tier's
 A preset's `evidence` is a function of its scene giving `(theory, prediction, measurement)` rows;
 `readings.evidence(scene, preset)` reads them as plain rows for the sandbox, each with its verdict. Several theories
 may be set beside one measurement: Newton's and Einstein's predictions of Mercury's perihelion, each with its range.
+
+## Pulsar timing: PSR B1913+16 (Tier 15d)
+
+The Hulse-Taylor binary pulsar is set against the quadrupole formula in Tier 15d. Its figures are in
+`simulation/datasets/hulse_taylor.py`, each with its standard uncertainty as Weisberg and Huang print it
+(arXiv:1606.02744, read 2026-10-12; doi:10.3847/0004-637X/829/1/55, Crossref-confirmed):
+
+| Figure | Value | Standard uncertainty | Where in the paper |
+| --- | --- | --- | --- |
+| Pulsar mass | 1.438 M_⊙ | 0.001 | abstract, Section 5 |
+| Companion mass | 1.390 M_⊙ | 0.001 | abstract, Section 5 |
+| Orbital period P_b | 0.322997448918 d = 27 906.979586515 s | 3 × 10⁻¹² d = 2.6 × 10⁻⁷ s | Table 2 |
+| Eccentricity e | 0.6171340 | 4 × 10⁻⁷ | Table 2 |
+| Observed Ṗ_b | −2.423 × 10⁻¹² | 0.001 × 10⁻¹² | Table 2 |
+| Galactic Ṗ_b | −0.025 × 10⁻¹² | 0.004 × 10⁻¹² | Section 4.1 |
+| Intrinsic Ṗ_b | −2.398 × 10⁻¹² | 0.004 × 10⁻¹² | Section 4.1, eq. 15 |
+| Observed over predicted | 0.9983 | 0.0016 | abstract, Section 5 |
+
+The paper's printed prediction, −2.40263 × 10⁻¹² with 0.00005 × 10⁻¹², is not a row: it is a prediction, and
+Tier 15d computes its own from the masses, with the mass uncertainties propagated independently.
