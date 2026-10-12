@@ -53,11 +53,13 @@ def _transverse(I, Ok):
     """S_k(I) and its derivative: the transverse comoving distance in units of c/H0."""
     if Ok == 0:
         return I, 1.0
+    # A18a.1: Omega_k > 0 is open space (negative curvature), whose transverse distance is a sinh;
+    # Omega_k < 0 is closed space, whose transverse distance is a sin.
     if Ok > 0:
         s = math.sqrt(Ok)
-        return math.sin(s * I) / s, math.cos(s * I)
+        return math.sinh(s * I) / s, math.cosh(s * I)
     s = math.sqrt(-Ok)
-    return math.sinh(s * I) / s, math.cosh(s * I)
+    return math.sin(s * I) / s, math.cos(s * I)
 
 
 def luminosity_distance_with_error(z, H0, Om, OL=None, Or=0.0, Ok=None):
