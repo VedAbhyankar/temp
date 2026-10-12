@@ -8,7 +8,7 @@ total energy density, each derived from this one figure.
 
 The "+/-" is read here as one standard deviation, the convention Tier 14d uses for every
 figure (A0.40). Fixsen's own statement of what his "+/-" measures was not read: this is the
-one place the reading is an assumption, and the note of the measurement says so.
+one place the reading is an assumption, and the note of the measurement states it.
 """
 
 from engine.tier12_thermodynamics.units import KELVIN

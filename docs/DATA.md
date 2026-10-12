@@ -74,7 +74,7 @@ may be set beside one measurement: Newton's and Einstein's predictions of Mercur
 
 - COBE FIRAS (`simulation/datasets/firas.py`, key FIRAS): T = 2.72548 ± 0.00057 K, Fixsen (2009), ApJ 707, 916–920,
   doi:10.1088/0004-637X/707/2/916; the figure read in the abstract of arXiv:0911.1955 on 2026-10-12. The "±" is read
-  as one standard deviation; Fixsen's definition of it was not read, and the record says so. The 43 spectral points
+  as one standard deviation; Fixsen's definition of it was not read; the record states this. The 43 spectral points
   are not in the record, and no fit of the photon gas to them was made.
 - Predictions beside the figure, at T with its 3σ range: the peak of u(ν) at ν = 2.821439 k T/h = 160.229 GHz, range
   160.128 to 160.329 GHz (σ = 0.034 GHz); the total energy density a T⁴ = 4.1747 × 10⁻¹⁴ J/m³, range 4.1642 to
