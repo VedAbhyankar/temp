@@ -72,3 +72,7 @@ Read with `owner_notes_2026-10-09.md` (items 25 to 57). Numbered on from there.
     put to the owner as a tolerance choice (CLAUDE.md rule 9); 10 % stands until the owner sets another.
 71. The player's 3D: the coordinator's call, on the owner's request: three.js, vendored as a pinned local file in
     `viz/vendor/` with its licence and a tested checksum (`worlds.md` section 5).
+72. A simplified formula's failure is expected and shown; the threshold where it is refused is the coordinator's
+    judgement. Decided: no fixed percentage. A truncated theory carries its model error (the first omitted term, or a
+    sourced estimate) beside its numerical range; comparisons combine it with the measured σ; refusal only where the
+    expansion breaks down (`docs/DATA.md`, "A model's own error"). Item 70's 10 % is withdrawn.

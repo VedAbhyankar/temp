@@ -147,3 +147,6 @@ Gathered over the sessions that built Tiers 0-7 (details in HANDOVER.md, section
   topic a family of presets (base case, historical apparatus, sweep, coupled effect, breakdown, alternate universe);
   each lesson built around its runs, told stage by stage with figures read from the run; render time does not matter.
   At the end: worlds written in a total world language, measured by benchmark worlds (`docs/plans/worlds.md`).
+- Model error (2026-10-12, item 72): a truncated theory (leading order, tree level, a cut series, a fitted model) carries
+  its model error, the first omitted term or a sourced estimate of it, beside its numerical range; comparisons combine it
+  with the measured σ; refusal only where the expansion breaks down (`docs/DATA.md`).

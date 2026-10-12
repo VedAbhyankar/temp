@@ -46,6 +46,19 @@ prediction beside the measurement, and the tier that fails it is the next tier's
   prediction allows lies at or below the bound, and excluded when every value lies above it; the separation
   reads |prediction| over the bound.
 
+## A model's own error (2026-10-12, owner item 72)
+
+A theory truncated at some order (leading order, tree level, a series cut after k terms, a fitted model with its
+scatter) carries its model error beside its numerical range, as a labelled standard uncertainty:
+
+- where the next term is computed, the model error is the size of the first omitted term;
+- where it is not, a labelled estimate of its size taken from a cited source, never from the residual being judged;
+- for a fitted model, the residual standard deviation of its fit (Tier 14e).
+
+A comparison with data combines the model error and the measured σ in quadrature, under the convention above. A
+truncated theory is refused only where its expansion breaks down: where successive terms stop decreasing in size, the
+check citing the assumption that states the expansion. A fixed percentage threshold is never the refusal rule.
+
 ## Provenance: no figure without its source
 
 - Each dataset is a module in `simulation/datasets/`, registered in `simulation/datasets/__init__.py`.
