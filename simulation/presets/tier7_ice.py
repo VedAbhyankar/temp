@@ -23,13 +23,13 @@ from engine.tier6_rotation import shapes
 from simulation.datasets.ice_restitution import ice_law
 from simulation.presets.preset import Preset
 
-RADIUS = "0.0275"  # m: the spheres' radius, 2.75 cm, as Paper I used it (Hatzes, Bridges and Lin 1988, §1)
-MASS = "0.1"  # kg: chosen; e does not depend on the mass (A7.23)
+RADIUS = "0.0275"  # m: 2.75 cm, Paper I's spheres (Hatzes, Bridges and Lin 1988, §1, p. 1092)
+MASS = "0.1"  # kg: chosen (an ice sphere of 2.75 cm holds 0.080 kg at 917 kg/m³); e does not depend on it (A7.23)
 DROP = "1.27"  # micrometres: the height from which the first impact is 0.5 cm/s (v = sqrt(2 g h))
 CONSTANT_E = "0.4"  # the constant restitution the second sphere has at every impact, chosen
-STEP = "0.000001"  # s: a bounce at 0.04 cm/s lasts 8 microseconds, so the step is a fraction of it
+STEP = "0.000001"  # s: a flight at 0.04 cm/s lasts 2v/g = 82 µs; a contact is found up to g dt late
 STOP = "0.00124"  # s: after the fourth impact, at 0.052 cm/s, the last the law is stated for
-STOP_BESIDE = "0.00115"  # s: before the constant sphere's bounces grow shorter than the step
+STOP_BESIDE = "0.00115"  # s: after the constant sphere's fourth impact, before its flights of 27, 11, 4, 2 µs
 
 
 def _floor(scene):

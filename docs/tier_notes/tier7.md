@@ -199,8 +199,8 @@ In [Pushes on two lines](preset:PUSHES_ON_TWO_LINES) two 1 kg discs of radius 0.
 ### A restitution that depends on the speed
 
 The coefficient of restitution of Tier 7 is a number: each pair meets with one e, whatever the speed of the
-impact. Experiments on ice do not agree. Bridges, Hatzes and Lin measured the coefficient of frost-covered and
-uncontrolled ice spheres of 2.75 cm radius against the normal impact speed, and the fall is the one a power law
+impact. Experiments on ice do not agree. Bridges, Hatzes and Lin measured the coefficient of ice spheres of 2.75 cm
+radius, their surfaces uncontrolled, swung on a pendulum at about 170 K against the normal impact speed, and the fall is the one a power law
 describes. This section gives the law a restitution may follow, and the range of e it gives for a range of speeds.
 
 The law. Write the impact's normal speed as v (the closing speed before the impact, taken positive) and the
@@ -221,7 +221,11 @@ Each float bound is widened by 2^-40 relative, the margin the binary64 power car
 clipped there. Where the speed range leaves the stated speeds, the monotony bounds only: below the lowest stated
 speed (0.05 cm/s) e lies between the law at that speed and 1, and above the highest (2 cm/s) between 0 and the law at
 that speed. The restitution the solver reads is then a Quantity like the constant case: its range carries the
-uncertainty into the declared ranges (A7.9, A7.10) and the step's flags (A7.23).
+uncertainty into the declared ranges (A7.9, A7.10) and the step's flags (A7.23). The solve runs on the nominal
+velocities (A7.9), so the speed the law is read at is the nominal closing speed, and e's range carries the constants'
+half units. The velocities' own ranges reach the result through the solve's slope: a rebound at e(v) v changes with
+v at the rate d(e v)/dv = e + v de/dv = e (1 − p) where the law falls, below the rate e of a constant e, so the bound
+of A7.9 written for a constant e holds the law's rebound too.
 
 Where the law is read. The solver reads e at each contact point. A point's closing speed
 before the solve, u0, gives its v_n = -u0, and `restitution_at` returns e for that point. A pair with two points
@@ -229,14 +233,16 @@ therefore takes two restitutions if its points close at different speeds. The co
 is returned as it is (A7.6). The island's record carries, for each pair, the envelope of the e its points were read
 at; for a constant e the record keeps the constant.
 
-What the data give. The constants are Paper I's, as Hatzes, Bridges and Lin (1988, §1, p. 1092) quote them:
-e(u) = 0.32 u^(-0.24) for u > 0.05 cm/s. Two statements of the brief do not hold in the sources read. The paper's
-title is "Structure, stability and evolution of Saturn's rings", not "Structure, stickiness and restitution of water
-ice particles" (the Nature page, read 2026-10-11). The brief's temperature of 185 K is in neither paper: Paper I ran
-at 7 to 170 K, Paper II at 85 to 140 K. The brief's pair p = 0.234 and v_c = 0.0077 cm/s is not printed in either
-paper: it agrees with 0.32 and 0.234 (0.0077^0.234 = 0.320), so it is the same fit with the exponent rounded
-differently, and the preset uses the printed pair. The scatter the brief asks for as the uncertainty is not a number
-in the text read, so each constant carries the half unit of its last printed digit (`quoted()`, A0.40). Hatzes,
+What the data give. The constants are Paper I's (Bridges, Hatzes and Lin, "Structure, stability and evolution of
+Saturn's rings", Nature 309, 333, 1984), as Hatzes, Bridges and Lin (1988, §1, p. 1092) quote them: spheres of
+2.75 cm radius with an uncontrolled surface crystal structure, at T ~ 170 K and atmospheric pressure, give
+e(u) = 0.32 u^(-0.24) for u > 0.05 cm/s. Paper II (§3.5, Fig. 14) finds the power law again for frosted spheres at
+about 120 K, e = 0.48 u^(-0.20), and concludes that Paper I's law holds "for ice spheres covered with a layer of frost
+and at temperatures ~200 K". Reviews write the 1984 law as e = (v/v_c)^(-0.234) with v_c = 0.0077 cm/s (Tiscareno
+2013, §4.2, eq. 15, arXiv:1112.3305). Since 0.0077^0.234 = 0.320, that form has the same C with the exponent to three
+figures; at 0.05 cm/s it gives 0.645 where 0.32 u^(-0.24) gives 0.657. The Nature text is not open, so the engine
+takes the exponent Paper II prints, 0.24, and v_c is 0.0087 cm/s. The scatter of the runs about the fit is not printed
+as a number, so each constant carries the half unit of its last printed digit (`quoted()`, A0.40). Hatzes,
 Bridges and Lin (1988) add that the surface decides the value: frost and roughness lower e by 10 to 30 per cent, and
 the very smooth spheres' e falls only from 0.9 to 0.83 between 0.2 and 0.8 cm/s (their Fig. 11). Goldsmith's
 steel spheres are not traced and are not entered.
@@ -270,13 +276,15 @@ floor is e = 0.4 (a pair's own restitution, A7.14). Step 1 µs, stopped at 1.15 
 and 0.0059 µm, with ratios 0.144, 0.225, 0.331 and 0.434. The first bounce differs by the ratio of e² (0.378² and
 0.4², 0.89), and the sequence after it is not geometric.
 
-The step, and what it cannot resolve. A bounce at speed v lasts 2v/g, so the step must be a fraction of it: at
-v = 0.04 cm/s the bounce lasts 8 µs. With a step of 10 µs (the first trial) the bounces below about 0.1 cm/s lasted one or two
-steps, several contacts were logged for each, and the sequence was wrong; 1 µs resolves them to 0.05 cm/s. Below that the constant
-sphere's bounces are shorter than the step, and the run stops before them. The declared ranges of the rebound
-velocities (about ±0.002 m/s) are the engine's estimate for the contacts not proven by one fresh point (A7.9, A7.10),
-and they widen the same way with a constant e (the constant sphere's ±0.00023 m/s at 0.9 ms): they are the
-solver's estimate for contacts it cannot prove, and they appear with a constant e too.
+The step. A flight that leaves the floor at speed v lasts 2v/g: 385 µs after the first impact, 82 µs at
+0.04 cm/s, so a step of 1 µs cuts each flight into tens of steps or more. A contact is found up to a step late, when
+the speed has grown by up to g dt = 0.00098 cm/s: the rebound at 0.1892 cm/s comes back at 0.1879 cm/s, and the
+table's height ratios differ from e² by up to 1.4 per cent (0.225 against 0.478² = 0.229). The law is read at the
+speed found, so the e read agrees with the law at that speed. After its fourth impact the constant sphere's flights
+last 27, 11, 4 and 2 µs, down to the step within four more, and the run beside it stops at 1.15 ms before them. The
+declared ranges of the law sphere's rebound velocities, ±0.00012 to ±0.00014 m/s, are wider than the constant
+sphere's ±0.000014 to ±0.000022 m/s: they carry e's range from the constants' half units (0.371 to 0.385 at the first
+impact), estimated for contacts the solver does not prove by one fresh point (A7.9, A7.10).
 
 Re-opening. Tier 7's A7.6 said e is a plain number. It now also admits a law of the normal impact speed (A7.23):
 `impulse.checked_restitution` accepts a `SpeedLaw` whose values lie in 0 to 1, and refuses it under a bend of A7.6 whose
@@ -458,7 +466,7 @@ Tier 8 re-opened Tier 7, each change its own commit, logged here.
    (docs/tier_notes/tier8.md, "Why the stack's range stays near 3e-5 m").
 3. The reaction at a contact point, a bend of A4.3 (2026-10-07, the alternate universes; logged in `tier4.md`, Re-openings, item 2). `solver.resolve` takes the universe's reaction λ: between two moving bodies body a takes λ times the impulse body b takes, and K, the declared ranges and `Contact`'s check follow it. A static body's point keeps λ = 1. Preset: [A glancing hit whose impulses are no pair](preset:GLANCING_HIT_WITHOUT_THE_THIRD_LAW).
 4. The line of a contact's pushes, bendable (A7.5, 2026-10-08). The collisions catalogue asks for a universe whose collisions keep momentum and lose angular momentum. `impulse.lever_arm` takes the offset s of a push's line, `impulse.checked_line` holds it within 0.1 m, and the Tier 7 solver and its declared ranges pass +s for the first body and −s for the second (`solver.resolve(line=...)`, `declared.geometry`). `simulation/contacts.py` registers the bend; the contact log's check of angular momentum (A7.17) reads it, and the Laws table withdraws the law. Tier 8's solver keeps one line: the bend is refused on a scene that uses it, and its step refuses a bent scene (A7.5). Preset: [Pushes on two lines](preset:PUSHES_ON_TWO_LINES).
-6. A velocity-dependent restitution (A7.23, 2026-10-11, batch B5 of `docs/plans/historical_presets.md`). A7.6 said e is a
+5. A velocity-dependent restitution (A7.23, 2026-10-11, batch B5 of `docs/plans/historical_presets.md`). A7.6 said e is a
    plain number; the ice experiments show it falls with the normal impact speed. `engine/tier7_collision/restitution.py`
    adds `SpeedLaw`, `restitution_at` and `envelope`; `impulse.checked_restitution` admits a law whose values lie in 0 to 1;
    `solver._points` reads e per point; `simulation/contacts.py` logs a pair's envelope and names a law in its warnings;

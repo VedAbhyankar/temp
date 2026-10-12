@@ -7,16 +7,20 @@ speed v_n, by the law of Bridges, Hatzes and Lin.
 
 ## The law
 
-Bridges, Hatzes and Lin (Nature 309, 333, 1984) measured the coefficient of restitution of frost-covered and
-uncontrolled ice spheres of 2.75 cm radius, at impact speeds from about 0.05 to 2 cm/s. Their fit, as Hatzes,
-Bridges and Lin (MNRAS 231, 1091, 1988) quote it, is
+Bridges, Hatzes and Lin (Nature 309, 333, 1984) swung ice spheres of 2.75 cm radius, their surface crystal
+structure uncontrolled, against ice on a pendulum at about 170 K and atmospheric pressure, and measured the
+coefficient of restitution against the impact speed. Their fit, as Hatzes, Bridges and Lin (MNRAS 231, 1091, 1988,
+§1, p. 1092) quote it, is
 
     e(u) = 0.32 u^(-0.24),   u the normal impact speed in cm/s, for u above 0.05 cm/s.
 
 Written with the critical speed v_c, the speed at which the fit reaches 1, it is e = (v/v_c)^(-p) with p = 0.24 and
 v_c = 0.32^(1/0.24) = 0.00867 cm/s. Below v_c the law is 1, as an elastic contact. The fit's constants are printed
 to two figures, so each is held to half a unit of its last digit (0.32 ± 0.005, 0.24 ± 0.005); the papers' scatter
-about the fit is not entered (see `simulation/datasets/ice_restitution.py`).
+about the fit is not entered (see `simulation/datasets/ice_restitution.py`). Reviews write the same law as
+(v/0.0077 cm/s)^(-0.234) (Tiscareno 2013, §4.2): the same C = 0.32, with the exponent to three figures, which gives
+0.645 at 0.05 cm/s where the printed pair gives 0.657. The 1988 paper finds that frost and roughness move e by 10 to 30
+per cent, and that the 1984 law holds for spheres covered with frost near 200 K.
 
 The law is stated for impacts above 0.05 cm/s. The fourth impact below falls at 0.052 cm/s, the last one this run
 shows. Below the stated speeds, the engine keeps the monotone bounds only: e lies between the law at 0.05 cm/s and 1
@@ -35,15 +39,18 @@ The run's impacts, read from the contact log (`tools/run_preset.py`), against th
 
 Each e read agrees with the law at the impact's speed to 0.0003: the engine's contact step reads the law at every
 impact (A7.23), and the difference is the step's rounding of the speed before the impact. The height after a bounce
-is e² times the height before it, so the ratio of heights is the square of e. The heights fall as the impacts slow: at 0.5 cm/s the sphere keeps 14% of its height at each
-bounce, at 0.05 cm/s 43%. So the sequence of heights is not geometric.
+is e² times the height before it, so the ratio of heights is the square of e. The ratios differ from e² by up to
+1.4 per cent (0.225 against 0.478² = 0.229): a contact is found up to a step late, when the speed has grown by up to
+g dt = 0.00098 cm/s. At 0.5 cm/s the sphere keeps 14% of its height at each bounce, at 0.05 cm/s 43%. So the sequence of heights is not geometric.
 
 ## Why Saturn's rings are nearly elastic at small speeds, and lose energy when fast
 
-The rings' particles collide at speeds of millimetres to centimetres a second. At 0.05 cm/s the law keeps 0.64 of the
-normal speed in the bounce, and it falls as the speed rises: a faster impact loses more of its energy. Bridges,
-Hatzes and Lin applied their measured law to a dynamical model of the rings and deduced a thickness below 5 m, with
-the Voyager bound of 150 m as the earlier limit. That thinness is their deduction from this law. The preset gives the law's bounces only.
+The rings' particles meet gently, at speeds of order a millimetre a second (Tiscareno 2013, §4.2). At 0.05 cm/s
+the law keeps 0.66 of the normal speed in the bounce, and the fraction falls as the speed rises: a faster impact loses
+more of its energy. The ring's random speeds settle where the energy the collisions lose balances the energy they
+draw from the rings' shear (Hatzes, Bridges and Lin 1988, §1), and the ring's thickness follows from those speeds.
+Of the 1984 law the 1988 paper writes: "Applying this to Saturn's rings, we estimated the thickness of the ring to be
+less than 5 m" (§1, p. 1092). The thickness is their deduction from the law; the preset gives the law's bounces.
 
 ## Build it yourself
 

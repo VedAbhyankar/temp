@@ -1,7 +1,7 @@
 # The speed-dependent e beside e = 0.4
 
 Two ice spheres of the same size and mass fall from the same height, 1.27 µm, onto the same ice floor. The left one
-meets the floor with the ice law (A7.23): its e falls as its impacts speed up or slow down. The right one meets it
+meets the floor with the ice law (A7.23): its e rises as its impacts slow. The right one meets it
 with e = 0.4 at every impact, a pair's own restitution (A7.14). Both start with a first impact of 0.50 cm/s, where the
 law gives 0.378, so the first bounces differ by the ratio of the squares of the two e's.
 
@@ -22,8 +22,8 @@ one before, and the impacts shrink by 0.4 each time. With the law the ratio rise
 slow, because e rises toward 1 at low speed. The sequence is not geometric: a constant ratio is what a constant e
 gives, and the law gives a ratio that changes with each bounce.
 
-The constant sphere's fourth impact (0.0327 cm/s) is the last the run shows: below it the bounces are shorter than the
-step of 1 µs, and the run stops before the chatter at the step scale. The law's fourth impact (0.0524 cm/s, at 1.18 ms)
+The constant sphere's fourth impact (0.0327 cm/s, at 1.146 ms) is the last the run shows. Its flights after it last
+27, 11, 4 and 2 µs, down to the step of 1 µs within four more, and the run stops at 1.15 ms before them. The law's fourth impact (0.0524 cm/s, at 1.18 ms)
 falls after this run's stop; the table reads it from `ICE_SPHERES_AND_SATURNS_RINGS`, the same sphere alone.
 
 ## Build it yourself
