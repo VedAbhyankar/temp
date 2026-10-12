@@ -467,6 +467,37 @@
       "survey": "The Jin shu, the dynastic history compiled in 648 CE, records three Han doctrines of the heavens: the gai tian, which took the sky to be a canopy over a flat Earth; the hun tian, which took the heavens to be a sphere enclosing the Earth; and the xuan ye, the doctrine of the mysterious night. As the Jin shu records it, the xuan ye took the heavens to be an unbounded void in which the stars float with no solid shell beneath them. Joseph Needham's volume on mathematics and the sciences of the heavens, of 1959, discusses the three doctrines of the heavens in the Chinese tradition. The key result, in the doctrine's own terms, is that the heavens are not a solid sphere. In modern form, a sky without a solid shell puts each star at its own distance, and this is the form in which the doctrine can be compared with the modern picture of an unbounded space. The attribution of the doctrine to particular Han scholars is uncertain, and the extent of its following is unknown. Aihe Wang's study of cosmology and political culture in early China (2000) reads the three doctrines within the Five Phases and the imperial order, and argues that the cosmology changed over time.\n\n## Sources\n\n- Joseph Needham, Science and Civilisation in China, volume 3, Mathematics and the Sciences of the Heavens and the Earth (Cambridge University Press, 1959): [https://archive.org/details/science-and-civilisation-in-china-vol.-3-mathematics-and-the-sciences-of-the-hea](https://archive.org/details/science-and-civilisation-in-china-vol.-3-mathematics-and-the-sciences-of-the-hea)\n- Aihe Wang, Cosmology and Political Culture in Early China (Cambridge University Press, 2000): [https://www.cambridge.org/core/books/cosmology-and-political-culture-in-early-china/EF524D79C1EE401FE0E2D6ACC00E422D](https://www.cambridge.org/core/books/cosmology-and-political-culture-in-early-china/EF524D79C1EE401FE0E2D6ACC00E422D)\n"
     },
     {
+      "id": "ptolemaic-astronomy",
+      "title": "Ptolemaic astronomy and the Almagest",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "greece"
+      ],
+      "start": 140,
+      "start_uncertainty": 20,
+      "end": 1650,
+      "end_uncertainty": 50,
+      "kind": "paradigm",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "babylonian-systems-a-b"
+        },
+        {
+          "type": "refutes",
+          "to": "homocentric-spheres"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/ptolemaic-astronomy.md",
+      "survey": "Claudius Ptolemy, writing in Alexandria about 150 CE, set out in the Almagest a geometric system that predicted the Sun, Moon, planets, eclipses and stars. Each planet moves on an epicycle whose centre rides on a deferent about the Earth, and an equant point, offset from the Earth, fixes the rate of the epicycle's motion, so that the motion looks uniform from that point. Ptolemy used Babylonian eclipse records and Hipparchus's observations, and his Planetary Hypotheses turned the models into a cosmos of nested physical spheres. Its key result is a set of tables that predict the planets' longitudes within a few degrees for the centuries of Ptolemy's data. In modern form each epicycle is a term of a sum of circular motions, and the equant is a point from which the rate is uniform, a form that Fourier analysis later made systematic. The system was displaced in its own geometry by Copernicus, and its equant was criticised by Islamic astronomers in the eleventh and twelfth centuries. The Almagest was translated into Arabic in the ninth century and into Latin in the twelfth, and it stayed the working text of astronomy into the seventeenth century.\n\n## Sources\n\n- Ptolemy, Ptolemy's Almagest, the translation in the Internet Archive: [https://archive.org/details/ptolemysalmagest0000ptol](https://archive.org/details/ptolemysalmagest0000ptol)\n- Johan Ludvig Emil Dreyer, A History of the Planetary Systems from Thales to Kepler (Cambridge University Press, 1906): [https://archive.org/details/historyofplaneta0000unse](https://archive.org/details/historyofplaneta0000unse)\n"
+    },
+    {
       "id": "siddhantic-astronomy",
       "title": "The siddhāntas of Indian astronomy",
       "lanes": [
@@ -481,7 +512,12 @@
       "end_uncertainty": 100,
       "kind": "tradition",
       "worldview": false,
-      "edges": [],
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "ptolemaic-astronomy"
+        }
+      ],
       "tiers": [],
       "chapters": [],
       "status": "skeleton",
@@ -515,6 +551,135 @@
       "status": "skeleton",
       "file": "1-heavens/aryabhatiya.md",
       "survey": "Āryabhaṭa, writing in 499 CE, composed a short astronomical treatise in verse, the Āryabhaṭīya, with sections on the reckoning of time, mathematics, the planets and the sphere. It gives a table of sines at intervals of 3 degrees 45 minutes, a rule for the planets' motions that treats each planet as moving on an epicycle with non-uniform rates, and an account of the Earth's daily rotation on its axis, which accounts for the daily rising and setting of the stars. The key result, in Āryabhaṭa's terms, is that the apparent daily motion of the sky is the Earth's own turning. In modern form the two accounts are equivalent for the sky's apparent motion, since a rotating Earth and a rotating sphere of stars produce the same relative motion, and the sine table is a discrete table of a function that is now written sin θ. The text was studied and commented on by later Indian mathematicians, Bhāskara I among them, and it formed the base of the Āryabhaṭa school, which the Kerala tradition later claimed as its own. Its history of reception is argued: the rotation was rejected by most later Indian astronomers, who preferred the Siddhāntas, and was discussed by Islamic and European writers from the ninth century onward.\n\n## Sources\n\n- Walter Eugene Clark, The Āryabhaṭīya of Āryabhaṭa, with notes (University of Chicago Press, 1930), the English translation: [https://archive.org/details/The_Aryabhatiya_of_Aryabhata_Clark_1930](https://archive.org/details/The_Aryabhatiya_of_Aryabhata_Clark_1930)\n- MacTutor History of Mathematics, biography of Āryabhaṭa, University of St Andrews: [https://mathshistory.st-andrews.ac.uk/SH/aryabhata_sh.pdf](https://mathshistory.st-andrews.ac.uk/SH/aryabhata_sh.pdf)\n"
+    },
+    {
+      "id": "islamic-critique-of-ptolemy",
+      "title": "The Islamic critiques of Ptolemy's astronomy",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "islamic"
+      ],
+      "start": 1000,
+      "start_uncertainty": 60,
+      "end": 1300,
+      "end_uncertainty": 50,
+      "kind": "research-programme",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "ptolemaic-astronomy"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/islamic-critique-of-ptolemy.md",
+      "survey": "From the tenth century, astronomers working in the Abbasid and Persian courts examined Ptolemy's models for physical and mathematical faults. The chief text is Ibn al-Haytham's al-Shukūk ʿalā Baṭlamyūs, Doubts concerning Ptolemy, written about 1028, which tests the Almagest and the Planetary Hypotheses against the principles of natural philosophy. Abū ʿAlī al-Ḥasan Ibn al-Haytham argued that the equant, the point that fixes the rate of motion, makes the epicycle's centre move non-uniformly about the centre of the deferent, which contradicts the principle that a physical body moves uniformly in a circle. Jūzjānī made an independent critique of the equant, which is among the earliest known. Ibn al-Haytham's reply to his own doubts, the Ḥall shukūk, sought to resolve them within a geometry that keeps the equant. The key result, in the critics' terms, is that a model fit to the observations may still be physically impossible. In modern form the complaint is that a uniform motion about a point other than the centre is not a uniform rotation of the body about that centre. The programme set the agenda for the Marāgha astronomers, who replaced the equant with other geometric devices. Its community was the court and observatory astronomy of Baghdad, Rayy and Isfahan.\n\n## Sources\n\n- Ibn al-Haytham, al-Shukūk ʿalā Baṭlamyūs, catalogue entry in the Ptolemaeus Arabus database, Berlin-Brandenburg Academy: [https://ptolemaeus.badw.de/work/268](https://ptolemaeus.badw.de/work/268)\n- Ibn al-Haytham, Ḥall shukūk fī Kitāb al-Majisṭī, catalogue entry in the Ptolemaeus Arabus database, Berlin-Brandenburg Academy: [https://ptolemaeus.badw.de/work/301](https://ptolemaeus.badw.de/work/301)\n"
+    },
+    {
+      "id": "maragha-school",
+      "title": "The Marāgha school of astronomy",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "islamic"
+      ],
+      "start": 1260,
+      "start_uncertainty": 10,
+      "end": 1500,
+      "end_uncertainty": 50,
+      "kind": "school",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "islamic-critique-of-ptolemy"
+        },
+        {
+          "type": "builds-on",
+          "to": "ptolemaic-astronomy"
+        },
+        {
+          "type": "transmitted-to",
+          "to": "copernican-heliocentrism"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/maragha-school.md",
+      "survey": "An observatory was founded at Marāgha in north-western Persia in 1259 under the patronage of Hülegü, and it drew astronomers from across the Islamic world. Naṣīr al-Dīn al-Ṭūsī, its director, wrote the Tadhkira, a memoir that sets out the planetary models without the equant. In it, a linear motion is produced by two circles, the Tūsī couple, one rolling inside the other, and this device replaced the equant's non-uniform motion with uniform circular motions. Ibn al-Shāṭir, working in Damascus in the fourteenth century, built a lunar and planetary model with the same kind of device. Ragep's edition and translation of the Tadhkira, 1993, is the standard source for the couple's mathematics. The key result, in the school's terms, is a set of planetary models that keep uniform circular motion and fit the observations as well as Ptolemy's. In modern form the couple is a sum of two uniform circular motions that produces a straight-line oscillation. The argued transmission is that the models reached Byzantium and then Italy, where they appear in Copernicus's planetary theory, a case that Saliba and others have argued but that no document settles. The school's community was the astronomers of the Ilkhanid court and their successors in Damascus and Samarkand.\n\n## Sources\n\n- F. Jamil Ragep, Naṣīr al-Dīn al-Ṭūsī's Memoir on Astronomy, two volumes (Springer, 1993), volume I: [https://doi.org/10.1007/978-1-4757-2241-3](https://doi.org/10.1007/978-1-4757-2241-3)\n- Springer book page for the same edition, with the copyright and series details: [https://link.springer.com/book/9781475722437](https://link.springer.com/book/9781475722437)\n"
+    },
+    {
+      "id": "kerala-school-astronomy",
+      "title": "The Kerala school of astronomy and mathematics",
+      "lanes": [
+        1,
+        13
+      ],
+      "regions": [
+        "india"
+      ],
+      "start": 1380,
+      "start_uncertainty": 20,
+      "end": 1650,
+      "end_uncertainty": 25,
+      "kind": "school",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "aryabhatiya"
+        },
+        {
+          "type": "builds-on",
+          "to": "siddhantic-astronomy"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/kerala-school-astronomy.md",
+      "survey": "From about 1380 a school of astronomers in Kerala, in the south-west of India, worked within the Āryabhaṭa tradition. Its founder is taken to be Mādhava of Saṅgamagrāma, who is credited with infinite series for the sine, cosine and arctangent, and with a series for π. Nīlakaṇṭha Somayāji's Tantrasaṅgraha of about 1500 is a textbook of planetary computation with its own planetary model, and Jyeṣṭhadeva's Yuktibhāṣā, about 1530, gives the proofs in Malayalam and Sanskrit. The key result is the series expansions, which were established in the Kerala texts and are stated there with the arguments that justify them. In modern form the sine and cosine series are the Taylor series of trigonometric functions, and the arctangent series is the one now written as the alternating sum in odd powers. The reach of the school into Europe is not established. Plofker's survey of Indian mathematics (2009) and the critical edition of the Yuktibhāṣā (2008) are the standard secondary and primary accounts. Its community was made up of temple-based astronomers and teachers in Kerala.\n\n## Sources\n\n- Ganita-Yukti-Bhasa (Rationales in Mathematical Astronomy) of Jyesthadeva, volume I, Springer, 2008: [https://doi.org/10.1007/978-93-86279-36-1](https://doi.org/10.1007/978-93-86279-36-1)\n- Nilakantha Somasutvan, Tantrasamgraha, edited by K. Sambasiva Sastri (Trivandrum Sanskrit Series, 1958), in the Digital Library of India: [https://archive.org/details/in.ernet.dli.2015.485530](https://archive.org/details/in.ernet.dli.2015.485530)\n"
+    },
+    {
+      "id": "copernican-heliocentrism",
+      "title": "Copernican heliocentrism",
+      "lanes": [
+        1
+      ],
+      "regions": [
+        "latin-europe"
+      ],
+      "start": 1510,
+      "start_uncertainty": 10,
+      "end": 1687,
+      "end_uncertainty": 5,
+      "kind": "paradigm",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "ptolemaic-astronomy"
+        },
+        {
+          "type": "builds-on",
+          "to": "maragha-school"
+        },
+        {
+          "type": "refutes",
+          "to": "ptolemaic-astronomy"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "1-heavens/copernican-heliocentrism.md",
+      "survey": "Nicolaus Copernicus, a canon of Frombork, wrote a short sketch of his system, the Commentariolus, about 1510, and set out the full theory in De revolutionibus orbium coelestium, Nuremberg, 1543. He placed the Sun near the centre of the planetary orbits, made the Earth a planet that turns daily on its axis and moves annually about the Sun, and ordered the planets by the length of their periods. Retrograde motion became a consequence of the Earth's motion. The key result, in his terms, is that the apparent motions of the planets are explained by fewer circles than Ptolemy used. In modern form the apparent motion of a planet seen from a moving Earth is the difference between two orbital motions, which is what the Copernican model gives. Some of the devices Copernicus used for the Moon and planets, including a pair of circles that yields a straight-line motion, appear in the Marāgha tradition, and the transmission is argued, and remains open. The Copernican system was defended and modified by Kepler and by Galileo, and its physical basis was settled only by Newton. Its first readers were astronomers in the universities and in the courts of Germany and Italy.\n\n## Sources\n\n- Nicolaus Copernicus, De revolutionibus orbium coelestium, in the 1617 edition Astronomia instaurata, Internet Archive: [https://archive.org/details/nicolaicopernici00cope_2](https://archive.org/details/nicolaicopernici00cope_2)\n- Johan Ludvig Emil Dreyer, A History of the Planetary Systems from Thales to Kepler (Cambridge University Press, 1906): [https://archive.org/details/historyofplaneta0000unse](https://archive.org/details/historyofplaneta0000unse)\n"
     }
   ]
 }

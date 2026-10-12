@@ -9,7 +9,8 @@ end: 1000
 end_uncertainty: 100
 kind: tradition
 worldview: no
-edges: []
+edges:
+- builds-on: ptolemaic-astronomy
 tiers: []
 chapters: []
 status: skeleton
