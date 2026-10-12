@@ -202,7 +202,19 @@ For H ⇌ p + e in equilibrium, with the electron density n_e,
 
 with g_p = 1, χ = 13.598 eV (the Rydberg energy with the reduced mass, CODATA 2018), and the factor 2 the electron's spin
 (its free-particle phase space). The neutral atom's partition function U₀ = Σ 2 n² exp(−E_n/kT) takes the ground state's
-weight 2 and the excited levels. With the electrons' density fixed by the electron pressure, n_e = P_e/(kT), the neutral
+weight 2 and the excited levels.
+
+Equation (7) is Boltzmann's law applied to a state whose electron is free. Set an atom in its ground state, of weight
+g₁ = 2, beside the same atom ionised, the proton of weight g_p = 1 and the electron with momentum in d³p and position in
+d³x. The ionised state lies higher by χ + p²/(2m_e), and its number of states is 2 d³x d³p / h³: one per cell h³ of phase
+space, times 2 for the spin. Boltzmann's law gives the ratio of the two populations as
+
+    n_p(p) / n_1 = (2 g_p / g₁) exp(−(χ + p²/(2m_e))/kT) d³x d³p / h³.
+
+Each free electron has the volume 1/n_e to itself, so ∫ d³x = 1/n_e, and the momenta integrate to
+∫ exp(−p²/(2m_e kT)) 4πp² dp = (2π m_e kT)^(3/2). Then n_p n_e / n_1 = (2 g_p / g₁)(2π m_e kT/h²)^(3/2) exp(−χ/kT),
+and the ground state's population n_1 = n_H g₁ / U₀ turns n_1 into the whole neutral atom, giving (7). The proton's
+nuclear spin is in both the atom and the ion, and cancels. With the electrons' density fixed by the electron pressure, n_e = P_e/(kT), the neutral
 fraction is
 
     f = 1 / (1 + S/n_e),                                                                       (8)
@@ -212,19 +224,42 @@ and the share of all hydrogen atoms in n = 2 is
     N₂/N_total = f · (8/U₀) exp(−E₂/kT),   E₂ = χ(1 − 1/4) = 10.199 eV.                         (9)
 
 Equation (9) is the product that the trigger asks for: the Boltzmann share times Saha's neutral fraction. It rises from
-zero, falls once f does, and has a maximum. At P_e = 20 N/m² (illustrative: of the order of an A-type atmosphere's
-electron pressure; unsourced), the maximum is at 9870 K with N₂/N_total = 8.74 × 10⁻⁶. The peak moves with P_e:
-9190 K at 5 N/m², 9520 K at 10, 10370 K at 50. Boltzmann alone rises by a factor of 10.9 from 9000 K to 11 000 K, and
-f falls from 0.76 to 0.07 across the same window.
+zero, falls once f does, and has a maximum. At P_e = 20 N/m² the maximum is at 9870 K with N₂/N_total = 8.74 × 10⁻⁶.
+The value 20 N/m² is illustrative, and a model atmosphere sets its range: in the ATLAS9 model of Castelli and Kurucz
+(2003) for T_eff = 9750 K, log g = 4.0 (cgs) and solar composition, P_e = n_e kT runs from 8 N/m² at a Rosseland optical
+depth of 0.1 to 51 N/m² at depth 1, and is about 38 N/m² at depth 2/3 (computed here from the grid file's n_e and T, the
+depth integrated from its opacity column). The peak moves with P_e: 8790 K at 2 N/m², 9190 K at 5, 9520 K at 10,
+9870 K at 20, 10 370 K at 50, and near 11 230 K at 200 N/m², above the range A19.3 admits (the scan refuses it). Across
+the model's photospheric range, 8 to 51 N/m², the peak lies between 9410 K and 10 390 K, and at 38 N/m² (depth 2/3)
+it is at 10 220 K. The class A0 dwarf has
+T_eff = 9700 K in Pecaut and Mamajek's sequence (2013, Table 5; the 2022 version of the table, B9.5V 10 400 K and
+A1V 9300 K beside it, so about ±350 K for one subtype), and the model's peak at 20 N/m² lies 170 K above it, within one
+subtype. Boltzmann alone rises by a factor of 10.9 from 9000 K to 11 000 K, and f falls from 0.76 to 0.07 across the
+same window.
 
 ### The partition function's cut (A19.3)
 
 U₀ diverges as the levels are summed without limit: each term tends to 2n² exp(−χ/kT). The model cuts the sum at n = 10
 (HYDROGEN_LEVEL_CUT), which stands for the dissolution of the highest levels by the fields of the ions. The check doubles
 the cut: at 9870 K the change in U₀ from n = 10 to n = 20 is 3.0 × 10⁻⁴, and the calculator refuses any temperature where
-it exceeds 2 × 10⁻³, above 11 200 K. The cut is therefore a model's choice whose effect is shown, as a truncation that does not converge
-, and the peak is in the window where it is small. The continuum lowering that sets the physical cut in a
-dense atmosphere is not computed here.
+it exceeds 2 × 10⁻³, above 11 200 K. The cut is a model's choice, since the full sum has no limit, and its effect is
+shown: below 11 200 K a cut at 20 in place of 10 moves U₀ by less than 2 × 10⁻³, and moves the peak at 20 N/m² by less
+than 5 K (9870 K with either cut). The continuum lowering that sets the physical cut is not computed here. Its size is
+that of the Inglis and Teller estimate, log₁₀ n_e = 23.26 − 7.5 log₁₀ n_max with n_e in cm⁻³: at n_e = 1.5 × 10¹⁴ cm⁻³,
+the electron density at the peak, the last discrete level is near n = 16.
+
+### Saha, Fowler and Milne, and Payne
+
+Saha (1920, 1921) wrote the ionisation of an atom in a stellar atmosphere as a chemical equilibrium, the reaction
+isochore with the electron as one of the reacting gases, and read the spectral sequence as a sequence of temperature:
+a line appears or vanishes as its atom's stage of ionisation is filled or emptied. He fixed the temperatures by the
+marginal appearance of the lines and took the atmosphere's pressure as an assumed value. Fowler and Milne (1923) turned the argument round: the temperature at which a line
+is strongest depends on the electron pressure and not on the element's abundance, so the maxima of the lines fix the
+temperature scale and the pressures of the reversing layer, which came out far lower than Saha had taken. Payne (1925)
+measured the lines across the sequence, set the temperature scale from the maxima on Fowler and Milne's theory, and read
+the abundances from the marginal appearances. The ionisation equation is Saha's; the maximum method, and the pressures,
+are Fowler and Milne's; the survey and the abundances are Payne's. (Fowler and Milne 1923 is cited from its record;
+its text was not read.)
 
 ### Payne's abundances
 
@@ -278,6 +313,18 @@ the engine.
 - Payne, C. H. (1925), Stellar Atmospheres, Harvard Observatory Monographs 1; read in the scan at
   <https://archive.org/details/in.ernet.dli.2015.212833>: Table XXVIII at p. 184 (the page image), the quotations at pp. 86
   and 188 (the text layer, whose page marks are OCR).
+- Inglis, D. R. and Teller, E. (1939), "Ionic depression of series limits in one-electron spectra", The Astrophysical
+  Journal 90, 439, doi:10.1086/144118, for the estimate of the last discrete level. Confirmed in Crossref; the text
+  was not read.
+- Fowler, R. H. and Milne, E. A. (1923), "The intensities of absorption lines in stellar spectra, and the temperatures
+  and pressures in the reversing layers of stars", Monthly Notices of the Royal Astronomical Society 83, 403–424,
+  doi:10.1093/mnras/83.7.403. Confirmed in Crossref; the text was not read.
+- Castelli, F. and Kurucz, R. L. (2003), "New grids of ATLAS9 model atmospheres", IAU Symposium 210, A20,
+  arXiv:astro-ph/0405087; the model ap00t9750g40k2odfnew.dat read from the grid at
+  <https://wwwuser.oats.inaf.it/fiorella.castelli/grids/gridp00k2odfnew/> for P_e against depth.
+- Pecaut, M. J. and Mamajek, E. E. (2013), "Intrinsic colors, temperatures, and bolometric corrections of pre-main
+  sequence stars", The Astrophysical Journal Supplement Series 208, 9, arXiv:1307.2657, Table 5; read in its updated
+  form, <https://www.pas.rochester.edu/~emamajek/EEM_dwarf_UBVIJHK_colors_Teff.txt> (version 2022.04.16): A0V 9700 K.
 - Tiesinga, E. et al. (2021), "CODATA recommended values of the fundamental physical constants: 2018", Reviews of Modern
   Physics 93, 025010, for χ and the electron and proton masses (`engine/tier19_stars/saha.py`).
 - The Sun's luminosity, 3.828 × 10²⁶ W, and the 100 solar-mass luminosity of 10⁶ L_sun are as stated in

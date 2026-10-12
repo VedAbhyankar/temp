@@ -68,7 +68,7 @@ def hydrogen_partition_function(temperature, level_cut=HYDROGEN_LEVEL_CUT):
     _positive("T", temperature)
     u_cut = _levels_sum(temperature, level_cut)
     change = level_cut_change(temperature, level_cut)
-    if change > LEVEL_CUT_BOUND:
+    if change > LEVEL_CUT_BOUND:  # A19.3: the cut's effect is bounded, checked here
         raise ValueError(
             f"A19.3: at T = {temperature} K the levels above n = {level_cut} change U_0 by {change:.2e}, above "
             f"{LEVEL_CUT_BOUND:.0e}; the cut is not negligible here"
@@ -111,7 +111,8 @@ def balmer_n2_fraction(temperature, electron_pressure):
 
 
 def balmer_peak(electron_pressure, low, high, step):
-    """The temperature in [low, high] (K, scanned in steps) at which N_2 / N_total is largest, and that share."""
+    """The temperature in [low, high] (K, scanned in steps) at which N_2 / N_total is largest, and that share. A largest
+    value at either end of the scan is not a peak, and is refused: the peak then lies outside [low, high]."""
     best_t, best_share = low, -1.0
     t = low
     while t <= high + 1e-9:
@@ -119,4 +120,6 @@ def balmer_peak(electron_pressure, low, high, step):
         if share > best_share:
             best_t, best_share = t, share
         t += step
+    if best_t <= low or best_t + step > high + 1e-9:
+        raise ValueError(f"the largest N_2 / N_total in [{low}, {high}] K is at the scan's end, {best_t} K: no peak inside")
     return best_t, best_share

@@ -8,13 +8,13 @@ The population of the second level is what the line strength measures. Boltzmann
 
 ### The calculator's answer
 
-The calculator scans the temperature from 4000 K to 11 000 K in steps of 10 K, at an electron pressure of P_e = 20 N/m². That pressure is illustrative: it is of the order of an A-type atmosphere's electron pressure, and it is not a sourced value. The share N₂/N_total is the product of two factors: Boltzmann's share of the neutral atoms in n = 2, and Saha's neutral fraction f.
+The calculator scans the temperature from 4000 K to 11 000 K in steps of 10 K, at an electron pressure of P_e = 20 N/m². That pressure is illustrative. A model atmosphere sets its range: the ATLAS9 model of Castelli and Kurucz (2003) for T_eff = 9750 K and log g = 4.0 has P_e from 8 N/m² at a Rosseland optical depth of 0.1 to 51 N/m² at depth 1, and about 38 N/m² at depth 2/3. The share N₂/N_total is the product of two factors: Boltzmann's share of the neutral atoms in n = 2, and Saha's neutral fraction f.
 
 The peak is at 9870 K, where N₂/N_total = 8.74 × 10⁻⁶ of all hydrogen atoms. At that temperature the neutral fraction is f = 0.35, and Boltzmann's share of the neutral atoms in n = 2 is 2.48 × 10⁻⁵.
 
 Boltzmann's share alone rises from 7.78 × 10⁻⁶ at 9000 K to 8.50 × 10⁻⁵ at 11 000 K, a factor of 10.9, with no peak in between. Saha's neutral fraction falls from 0.76 at 9000 K to 0.07 at 11 000 K. Their product at 9000 K is 5.93 × 10⁻⁶, and at 11 000 K it is 6.32 × 10⁻⁶: both ends lie below the peak.
 
-The peak moves with the electron pressure, as Saha's equation says it must: 9190 K at 5 N/m², 9520 K at 10 N/m², 9870 K at 20 N/m², and 10370 K at 50 N/m².
+The peak moves with the electron pressure, as Saha's equation says it must: 8790 K at 2 N/m², 9190 K at 5 N/m², 9520 K at 10 N/m², 9870 K at 20 N/m², and 10370 K at 50 N/m². At 200 N/m² it lies near 11 230 K, above the range A19.3 admits, and the calculator refuses it. Across the model atmosphere's 8 to 51 N/m² the peak runs from 9410 K to 10 390 K. The class A0 dwarf has T_eff = 9700 K (Pecaut and Mamajek 2013, Table 5), with about ±350 K for one subtype: the peak at 20 N/m² lies 170 K above it.
 
 ### The equations
 
@@ -65,4 +65,5 @@ Payne's table of abundances used the same kind of argument. Her relative abundan
 - Payne, C. H. (1925), Stellar Atmospheres: A Contribution to the Observational Study of High Temperature in the Reversing Layers of Stars, Harvard Observatory Monographs 1. Read in the scan at archive.org/details/in.ernet.dli.2015.212833: Table XXVIII at p. 184 (read from the page image), the quotations at pp. 86 and 188 (read from the text layer, whose page marks are OCR).
 - Menzel's A3 maximum is as Payne reports it; Menzel's own paper was not read.
 - CODATA 2018 (Tiesinga et al. 2021, Reviews of Modern Physics 93, 025010) for the constants.
-- The electron pressure of 20 N/m² is illustrative and unsourced.
+- The electron pressure of 20 N/m² is illustrative; its range is from the ATLAS9 model ap00t9750g40k2odfnew.dat of Castelli, F. and Kurucz, R. L. (2003), "New grids of ATLAS9 model atmospheres", IAU Symposium 210, A20, arXiv:astro-ph/0405087, read from the grid file.
+- Pecaut, M. J. and Mamajek, E. E. (2013), The Astrophysical Journal Supplement Series 208, 9, arXiv:1307.2657, Table 5, read in its 2022.04.16 update: A0V 9700 K.

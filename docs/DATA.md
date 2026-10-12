@@ -149,7 +149,12 @@ may be set beside one measurement: Newton's and Einstein's predictions of Mercur
   archive.org/details/in.ernet.dli.2015.212833, p. 86 from the text layer, whose page marks are OCR): "The intensity of the
   hydrogen lines is at a maximum in the neighborhood of Class A0." Menzel placed it at A3 (as Payne reports it); Payne
   thought "no significant maximum can in fact be derived", the intensity falling off rapidly beyond A5. The class's
-  temperature is not in the pages read; the calculator's 9870 K is the model's peak, and the class's temperature is unmeasured here.
+  temperature is not in Payne's pages read; the calculator's 9870 K is the model's peak.
+- The temperature of class A0: T_eff = 9700 K for A0V (Pecaut and Mamajek 2013, ApJS 208, 9, arXiv:1307.2657, Table 5;
+  read in the updated table, www.pas.rochester.edu/~emamajek/EEM_dwarf_UBVIJHK_colors_Teff.txt, version 2022.04.16),
+  with B9.5V 10 400 K and A1V 9300 K beside it; the uncertainty is taken as one subtype, about ±350 K (the table's own
+  convention for its earlier uncertainties, half the difference of the neighbouring subtypes). The model's peak at
+  20 N/m², 9870 K, is 170 K above it, within 0.5 of that uncertainty.
 - Payne's relative abundances, Table XXVIII at p. 184 (read from the page image), the logarithm of a_r as printed:
   H 11, He 8.3, Si 4.8, Ca 4.8, Fe 4.8 (the scale is hers, normalised at marginal appearance). The comment on hydrogen
   and helium, p. 188: "The enormous abundance derived for these elements in the stellar atmosphere is almost certainly
@@ -159,8 +164,12 @@ may be set beside one measurement: Newton's and Einstein's predictions of Mercur
   ionised x and the total pressure P; the ionisation potential of hydrogen as 13.6 volts (Lindemann's, from Bohr's
   theory, the value the paper cites). The equation's image was not transcribed; the form in the code is the modern one.
   Saha (1920), Phil. Mag. 40, 472–488, doi:10.1080/14786441008636148, confirmed in Crossref, text not read.
-- The electron pressure P_e = 20 N/m² in BALMER_PEAK: illustrative, unsourced; the peak moves with it (9190 K at 5 N/m²,
-  9520 K at 10, 9870 K at 20, 10370 K at 50). Its uncertainty is the sensitivity above.
+- The electron pressure P_e = 20 N/m² in BALMER_PEAK: illustrative. Its range comes from a model atmosphere: the
+  ATLAS9 model of Castelli and Kurucz (2003, IAU Symp. 210, A20, arXiv:astro-ph/0405087), file ap00t9750g40k2odfnew.dat
+  (T_eff = 9750 K, log g = 4.0, solar composition) from wwwuser.oats.inaf.it/fiorella.castelli/grids/gridp00k2odfnew/,
+  gives P_e = n_e kT = 8 N/m² at Rosseland depth 0.1, about 38 N/m² at 2/3 and 51 N/m² at 1 (the depth integrated here
+  from the file's opacity column). The peak moves with P_e: 8790 K at 2 N/m², 9190 K at 5, 9410 K at 8, 9520 K at 10,
+  9870 K at 20, 10 220 K at 38, 10 370 K at 50, 10 390 K at 51, and near 11 230 K at 200 (beyond A19.3's range).
 - Constants (`engine/tier19_stars/saha.py`, CODATA 2018, Tiesinga et al. 2021, Rev. Mod. Phys. 93, 025010): R_inf h c =
   13.605693122994 eV, m_p = 1.67262192369 × 10^-27 kg, m_e as Tier 11a's; the ionisation energy chi = 13.598287 eV with
   the reduced mass, E_2 = 10.198715 eV. Their relative uncertainties are below 10^-9 and are not carried.

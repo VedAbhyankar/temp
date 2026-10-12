@@ -88,3 +88,14 @@ def test_payne_1925_printed_hydrogen_and_silicon_values_are_recorded_as_printed(
 def test_an_electron_pressure_that_is_not_positive_is_refused():
     with pytest.raises(ValueError):
         neutral_fraction(10000.0, 0.0)
+
+
+def test_a_largest_share_at_the_scan_s_end_is_refused_as_no_peak():
+    # At P_e = 200 N/m² the peak lies near 11 230 K, above the scan's end of 11 000 K (and above A19.3's limit).
+    with pytest.raises(ValueError, match="scan's end"):
+        balmer_peak(200.0, 4000.0, 11000.0, 10.0)
+
+
+def test_the_peak_at_two_and_twenty_newtons_per_square_metre():
+    assert balmer_peak(2.0, 4000.0, 11000.0, 10.0)[0] == pytest.approx(8790.0, abs=10.0)
+    assert balmer_peak(20.0, 4000.0, 11000.0, 10.0)[0] == pytest.approx(9870.0, abs=10.0)
