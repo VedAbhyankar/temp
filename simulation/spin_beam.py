@@ -47,7 +47,8 @@ def _unit(direction, role):
 
 
 def _finite_degrees(degrees):
-    if isinstance(degrees, bool) or not isinstance(degrees, (int, float)) or not math.isfinite(degrees):
+    numeric = isinstance(degrees, (int, float)) and not isinstance(degrees, bool)
+    if not numeric or not math.isfinite(degrees):
         raise ValueError(f"an angle is a finite number of degrees, not {degrees!r}")  # A14c.1
     return math.radians(degrees)
 
