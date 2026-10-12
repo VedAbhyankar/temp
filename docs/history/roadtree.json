@@ -429,6 +429,89 @@
       "status": "skeleton",
       "file": "6-electromagnetism/galvani-and-volta.md",
       "survey": "Galvani reported that a frog's leg contracted when two metals were arranged to touch its nerve and muscle, and took the effect to be an electricity of the animal itself. The date of his De viribus electricitatis in motu musculari, given as 1791, is not checked against an opened copy here (unverified). The English collection of his papers (London; its date is not checked here) records a report from Dr Lind of Windsor that a frog contracts when touched with iron alone, and the text states that two metallic substances seem indispensable to the motion. Volta's letter to Sir Joseph Banks, dated March 1800 and printed in the Philosophical Transactions for 1800, reports electricity excited by the mere contact of dissimilar metals and of other conductors. Its main result is an apparatus that acts on the senses like a Leyden jar but keeps a charge renewed without end: the pile, a stack of pairs of dissimilar metals separated by moist conductors. The later history of the pile is not traced in the sources opened here.\n\n## Sources\n\n- Luigi Galvani, Experiments and observations relative to the influence lately discovered by M. Galvani, and commonly called animal electricity (London, English collection; date not checked): [https://archive.org/details/b21441650](https://archive.org/details/b21441650)\n- Alessandro Volta, On the electricity excited by the mere contact of conducting substances of different kinds, letter to Sir Joseph Banks, Philosophical Transactions of the Royal Society 90 (1800), the 1800 volume: [https://archive.org/details/bim_eighteenth-century_philosophical-transactio_royal-society-great-bri_1800_90](https://archive.org/details/bim_eighteenth-century_philosophical-transactio_royal-society-great-bri_1800_90); the paper's DOI is [10.1098/rstl.1800.0018](https://doi.org/10.1098/rstl.1800.0018) (the publisher page was not openable here)\n"
+    },
+    {
+      "id": "oersted-ampere-electrodynamics",
+      "title": "Ørsted's electric conflict and Ampère's force between currents (1820 to 1826)",
+      "lanes": [
+        6,
+        2
+      ],
+      "regions": [
+        "europe"
+      ],
+      "start": 1820,
+      "start_uncertainty": 1,
+      "end": 1826,
+      "end_uncertainty": 0,
+      "kind": "research-programme",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "galvani-and-volta"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "6-electromagnetism/oersted-ampere-electrodynamics.md",
+      "survey": "In the winter lectures of 1819 to 1820, Ørsted at Copenhagen found that a wire joining the ends of a voltaic pile of twenty cells, laid parallel to a suspended magnetic needle, deflected the needle by about 45 degrees when the wire was within about an inch. Moving the wire from east to west changed the size of the deflection but not its sense, so the effect could not be attraction or repulsion. Ørsted called the action the electric conflict and held that it spreads through the space around the conductor. The Latin paper appeared in 1820, and an English version was printed in the Annals of Philosophy the same year. Ampère's Théorie des phénomènes électrodynamiques (1826) derives the force between currents from experiment alone. One result: the action of an indefinite solenoid on a current element is normal to the plane through the element, proportional to the sine of the angle and inversely as the square of the distance, whatever the shape of the solenoid's curve. The force law between two elements is not reproduced here (unverified).\n\n## Sources\n\n- Hans Christian Ørsted, Experimenta circa effectum conflictus electrici in acum magneticam (Copenhagen, 1820), the Latin paper: [https://archive.org/details/Experimentacirc00Orst](https://archive.org/details/Experimentacirc00Orst)\n- Hans Christian Ørsted, Experiments on the effect of the electric conflict on the magnetic needle, Annals of Philosophy 16 (1820), the English version: [https://archive.org/details/annalsofphilosop16phil](https://archive.org/details/annalsofphilosop16phil)\n- André-Marie Ampère, Théorie des phénomènes électrodynamiques, uniquement déduite de l'expérience (Paris, 1826): [https://archive.org/details/bub_gb_LzcVAAAAQAAJ](https://archive.org/details/bub_gb_LzcVAAAAQAAJ)\n"
+    },
+    {
+      "id": "faraday-induction-and-lines",
+      "title": "Faraday's induction of electric currents and the lines of magnetic force (1831)",
+      "lanes": [
+        6
+      ],
+      "regions": [
+        "europe"
+      ],
+      "start": 1831,
+      "start_uncertainty": 0,
+      "end": 1852,
+      "end_uncertainty": 0,
+      "kind": "research-programme",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "oersted-ampere-electrodynamics"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "6-electromagnetism/faraday-induction-and-lines.md",
+      "survey": "Faraday's first series of Experimental Researches in Electricity, dated November 1831, opens with the induction of electric currents. Two helices of insulated copper wire were laid one over the other, one joined to a galvanometer and the other to a battery of ten pairs of plates, and the galvanometer read the effects in the first helix. Faraday's word for the field is curves: \"By magnetic curves, I mean the lines of magnetic forces, however modified by the juxtaposition of poles, which would be depicted by iron filings; or those to which a very small magnetic needle would form a tangent.\" A conductor moved so as to cut these curves gives a current, and the same is true of a wire moved across the Earth's magnetic curves. The induced current is described as the cutting of lines by the wire. Faraday later argued in the Philosophical Magazine (1852) that the lines have a physical character of their own; that paper is not opened for this skeleton (unverified), and its treatment belongs to the Maxwell node.\n\n## Sources\n\n- Michael Faraday, Experimental Researches in Electricity, reprinted from the Philosophical Transactions 1831 to 1843 (London, 1839), the first series: [https://archive.org/details/bub_gb_XuITAAAAQAAJ](https://archive.org/details/bub_gb_XuITAAAAQAAJ)\n- Michael Faraday, Experimental Researches in Electricity (London, 1844 edition): [https://archive.org/details/experimentalres05faragoog](https://archive.org/details/experimentalres05faragoog)\n"
+    },
+    {
+      "id": "weber-electrodynamics",
+      "title": "Weber's velocity-dependent force and the ratio of electric units (1846 and 1856)",
+      "lanes": [
+        6,
+        2
+      ],
+      "regions": [
+        "europe"
+      ],
+      "start": 1846,
+      "start_uncertainty": 0,
+      "end": 1856,
+      "end_uncertainty": 0,
+      "kind": "theory",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "oersted-ampere-electrodynamics"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "6-electromagnetism/weber-electrodynamics.md",
+      "survey": "Weber's electrodynamics takes the force between two electric particles to depend on their distance, their relative velocity and their relative acceleration. His 1846 paper on a general fundamental law of electric action (date as in the brief; the title page is not checked here, unverified) gives the force with a constant c, which is the same in every case. The 1871 Abhandlungen reprint, titled Elektrodynamische Maassbestimmungen, insbesondere über das Princip der Erhaltung der Energie, shows the law's difficulty: the expression depends on a quantity that contains the force itself as a factor, and Weber takes this up in the reprinted papers. Ampère's force between current elements, which has no velocity terms, is the case against which Weber's added terms are set (unverified here). The 1856 measurement by Weber and Kohlrausch, which fixed the ratio of electrostatic to electromagnetic units, is not in the 1871 volume opened here and is not checked (unverified).\n\n## Sources\n\n- Wilhelm Weber, Elektrodynamische Maassbestimmungen, insbesondere über das Princip der Erhaltung der Energie (Leipzig, 1871), the reprinted papers: [https://archive.org/details/elektrodynamisc00webegoog](https://archive.org/details/elektrodynamisc00webegoog)\n"
     }
   ]
 }
