@@ -10,7 +10,7 @@ from PySide6.QtCore import QPointF, QRectF, Qt, Signal
 from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QMenu, QWidget
 
-from viz import optics_view, wave_bench_view
+from viz import dye_grid_view, optics_view, wave_bench_view
 from viz.formatting import number
 
 MARGIN = 46
@@ -65,6 +65,8 @@ class SystemsView(QWidget):
                 wave_bench_view.paint_bench(painter, box, row, ink)
             elif row["kind"] == "fluid":
                 self._fluid(painter, box, row, ink)
+            elif row["kind"] == "dye grid":
+                dye_grid_view.paint_grid(painter, box, row, ink)
             else:
                 self._counted(painter, box, row, ink)
         painter.end()

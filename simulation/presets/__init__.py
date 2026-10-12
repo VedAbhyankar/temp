@@ -66,6 +66,7 @@ from simulation.presets.tier9_drag import TIER9_DRAG_PRESETS
 from simulation.presets.tier7_billiards import TIER7_BILLIARDS_PRESETS, TIER8_BILLIARDS_PRESETS
 from simulation.presets.tier7_universes import TIER7_UNIVERSE_PRESETS
 from simulation.presets.universes import UNIVERSE_PRESETS
+from simulation.presets.tier13a_diffusion import TIER13A_PRESETS
 from simulation.presets.tier13b import TIER13B_PRESETS
 from simulation.presets.tier17d_standard_model import TIER17D_PRESETS
 from simulation.scene import Scene
@@ -131,6 +132,7 @@ ALL = (
     + TIER12_FLUCTUATION_PRESETS
     + TIER12_TRIGGER_PRESETS
     + UNIVERSE_PRESETS
+    + TIER13A_PRESETS
     + TIER13B_PRESETS
     + TIER17D_PRESETS
 )

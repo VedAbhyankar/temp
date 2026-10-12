@@ -582,10 +582,13 @@ class SceneCalls:
 
         return self._attempt("A surface", put)
 
-    def set_friction(self, first, second, static, kinetic, static_from="", kinetic_from=""):
+    def set_friction(self, first, second, static, kinetic, static_from="", kinetic_from="",
+                     rest_law=False):  # fmt: skip
         """A pair of surfaces' coefficients of static and kinetic friction, each typed (chosen)
         or the label of a dataset's row (measured, with its source); both blank take the pair's
-        row away. Chosen before a run (A8.3, A8.16)."""
+        row away. rest_law: the static coefficient grows with the time at rest, Coulomb's oak
+        fit (A8.24): the typed kinetic is mu_0, the typed static is mu_inf, tau is 0.943 s.
+        Chosen before a run (A8.3, A8.16)."""
 
         def coefficient(text, label):
             if label:
@@ -598,16 +601,25 @@ class SceneCalls:
             mu_s, mu_k = coefficient(static, static_from), coefficient(kinetic, kinetic_from)
             if (mu_s is None) != (mu_k is None):
                 raise ValueError("a row has both coefficients, static and kinetic, or neither")
-            self.scene.set_friction(first.strip(), second.strip(), mu_s, mu_k)
+            repose = None
+            if rest_law:
+                if mu_s is None:
+                    raise ValueError("the rest law needs both coefficients typed (A8.24)")
+                if static_from or kinetic_from:
+                    raise ValueError("the rest law takes typed coefficients only")
+                repose = inputs.coulomb_oak_rest_law(mu_k, mu_s)  # A8.24
+            self.scene.set_friction(first.strip(), second.strip(), mu_s, mu_k, repose=repose)
 
         return self._attempt("Friction", put)
 
     def add_joint(self, kind, first_id, second_id=None, anchor=None, anchor_second=None,
-                  length=""):  # fmt: skip
-        """A joint of `kind` ("distance", "rope" or "revolute") between two bodies, or a body
-        and a fixed place when `second_id` is None. The anchors are a text per component; blank,
-        a body's own centre (a fixed place has none: it is typed). The length typed in metres,
-        blank for the distance they are apart now (A8.15)."""
+                  length="", axle=None, radius="", wheel_mass=""):  # fmt: skip
+        """A joint of `kind` ("distance", "rope", "revolute" or "pulley") between two bodies, or
+        a body and a fixed place when `second_id` is None. The anchors are a text per component;
+        blank, a body's own centre (a fixed place has none: it is typed). The length typed in
+        metres, blank for the distance they are apart now (A8.15), or for a pulley the legs'
+        length now. A pulley's axle is typed per component and its radius in metres; its wheel's
+        mass in kilograms, blank for an ideal wheel (A8.26, A8.27)."""
 
         def blank(texts):
             return texts is None or not any(text.strip() for text in texts)
@@ -627,6 +639,16 @@ class SceneCalls:
             else:
                 there = self._place(anchor_second)
             held = inputs.entered("position", length) if length.strip() else None
+            if kind == "pulley":
+                if second_id is None:
+                    raise ValueError("a pulley's string runs between two bodies: choose both")
+                if blank(axle) or not radius.strip():
+                    raise ValueError("a pulley's axle and radius are typed: give them")
+                mass = inputs.entered("mass", wheel_mass) if wheel_mass.strip() else None
+                return self.scene.add_pulley(
+                    self._joint_name(), first_id, first, second_id, there, self._place(axle),
+                    inputs.entered("position", radius), length=held, wheel_mass=mass,
+                )  # fmt: skip
             add = self.scene.add_rope if kind == "rope" else self.scene.add_distance_joint
             return add(self._joint_name(), first_id, first, second_id=second_id,
                        anchor_second=there, length=held)  # fmt: skip
@@ -679,3 +701,13 @@ class SceneCalls:
         )
         self._preview()
         return result
+
+    # --- dye grids (Tier 13a) ---------------------------------------------------------
+
+    def set_field_speed(self, name, text):
+        """A dye grid's current, typed in m/s, from the scene's present moment (A13a.1.1). A
+        speed past the Courant bound is refused and the grid stays as it was."""
+        return self._attempt(
+            "The current's speed",
+            lambda: self.scene.set_field_speed(name, inputs.entered("velocity", text)),
+        )

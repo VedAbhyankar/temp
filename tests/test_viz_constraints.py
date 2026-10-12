@@ -48,10 +48,12 @@ def section(window, app):
     app.processEvents()
     section = window.constraints_section
     for line in (section.static, section.kinetic, section.beta, section.length,
-                 *section.anchor_first, *section.anchor_second):  # fmt: skip
+                 section.radius, section.wheel_mass, *section.anchor_first,
+                 *section.anchor_second, *section.axle):  # fmt: skip
         line.clear()  # what an earlier test typed into the shared window
     for combo in (section.static_data, section.kinetic_data):
         combo.setCurrentIndex(0)
+    section.rest_law.setChecked(False)  # what an earlier test ticked
     for combo in (section.first_surface, section.second_surface, section.surface):
         combo.setCurrentText("")
     window.refresh()
@@ -286,6 +288,36 @@ def test_a_revolute_joint_pins_a_body_at_a_pivot(section, window, monkeypatch):
     assert window.scene.joint("Joint 1").length is None
 
 
+def test_a_pulley_hangs_two_bodies_over_a_wheel_ideal_or_massive(section, window, monkeypatch):
+    calls = spy(window.scene, monkeypatch, "add_pulley")
+    choose(section.kind, "pulley")
+    assert section.axle_row.isEnabled() and section.radius.isEnabled()
+    choose(section.first, body_id(window, "Box 1"))
+    choose(section.second, body_id(window, "Box 3"))
+    section.axle[0].setText("0")
+    section.axle[1].setText("2")
+    section.radius.setText("0.05")
+    section.add_button.click()  # blank mass: an ideal wheel (A8.26)
+    assert len(calls) == 1
+    joint = window.scene.joint("Joint 1")
+    assert joint.kind == "pulley" and joint.wheel_id is None
+    section.wheel_mass.setText("0.2")
+    section.add_button.click()  # a massive wheel, a disc pinned at the axle (A8.27)
+    joint = window.scene.joint("Joint 2")
+    assert joint.kind == "pulley" and joint.wheel_id is not None
+    assert window.scene.joint("Joint 2 axle").kind == "revolute"
+    choose(section.kind, "distance")
+    assert not section.axle_row.isEnabled() and not section.wheel_mass.isEnabled()
+
+
+def test_a_pulley_needs_two_bodies_and_its_axle(section, window):
+    choose(section.kind, "pulley")
+    choose(section.first, body_id(window, "Box 1"))
+    choose(section.second, body_id(window, "Box 3"))
+    section.add_button.click()
+    assert window.scene.joints() == {} and "axle and radius are typed" in window.last_error
+
+
 def test_a_fixed_place_must_be_typed_and_a_refusal_adds_no_joint(section, window):
     choose(section.kind, "rope")
     choose(section.first, body_id(window, "Box 3"))
@@ -301,3 +333,31 @@ def test_the_controls_wait_for_a_reset_after_a_run_begins(section, window):
                    section.friction_button, section.choices["set_solver"]):  # fmt: skip
         assert not widget.isEnabled()
     assert section.add_button.isEnabled() and section.remove_button.isEnabled()  # at any moment
+
+
+def test_the_rest_law_is_set_with_both_typed_coefficients_and_shown(section, window):
+    """A8.24, the sandbox's control: the static coefficient grows with the time at rest; the
+    typed kinetic is mu_0, the typed static mu_inf, and the note says the law."""
+    from engine.tier8_constraints.friction import SaturatingRepose
+
+    section.first_surface.setCurrentText("oak")
+    section.second_surface.setCurrentText("oak")
+    section.static.setText("0.4647")
+    section.kinetic.setText("0.108")
+    section.rest_law.setChecked(True)
+    section.friction_button.click()
+    window.refresh()
+    pair = window.scene.friction_of("oak", "oak")
+    assert isinstance(pair.friction.repose, SaturatingRepose)
+    assert pair.friction.repose.mu0 == 0.108 and pair.friction.repose.mu_inf == 0.4647
+    assert "rests" in section.friction_note.text() and "τ 0.943" in section.friction_note.text()
+
+
+def test_the_rest_law_needs_both_coefficients_typed_and_changes_nothing_else(section, window):
+    section.first_surface.setCurrentText("oak")
+    section.second_surface.setCurrentText("oak")
+    section.static.setText("0.4647")
+    section.kinetic.clear()
+    section.rest_law.setChecked(True)
+    section.friction_button.click()
+    assert window.scene.friction_of("oak", "oak") is None  # refused: nothing set

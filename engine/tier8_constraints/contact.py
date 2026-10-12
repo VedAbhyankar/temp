@@ -9,6 +9,7 @@ that point's impulses and declares no lag. Derivation: docs/tier_notes/tier8.md,
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS
 from engine.tier6_rotation.body import perpendicular
+from engine.tier6_rotation.shapes import Disc
 from engine.tier7_collision.impulse import OURS, checked_restitution
 from engine.tier7_collision.impulse import inverse_effective_mass as point_inverse_mass
 from engine.tier7_collision.impulse import lever_arm
@@ -33,13 +34,14 @@ class ContactConstraint(Constraint):
 
     def __init__(
         self, a, b, manifold, e, friction=None, keys=None, began=False, fresh=False,
-        within=OURS, bent="",
+        within=OURS, bent="", rest=0.0,
     ):  # fmt: skip
         super().__init__()
         self.a, self.b, self.manifold = a, b, manifold
         self.within = within  # A7.6: the universe's range for e, ours unless a bend widens it
         self.e = checked_restitution(e, self.within, bent)  # A7.6
         self.friction = friction
+        self.rest = rest  # A8.24: the seconds the pair's relative sliding has stayed at zero
         self.keys = list(keys) if keys is not None else [None] * len(manifold.points)
         self.began, self.fresh = began, fresh
 
@@ -69,7 +71,7 @@ class ContactConstraint(Constraint):
         row.within = self.within  # A7.6: the range the estimate's impulse holds e to
         p = point.position.nominal()
         row.normal = n
-        row.r_a, row.r_b = p - bodies[i].x.nominal(), p - bodies[j].x.nominal()
+        row.r_a, row.r_b = offset(bodies[i], p, n, 1.0), offset(bodies[j], p, n, -1.0)  # A8.23
         row.rn_a = lever_arm(bodies[i], row.r_a, n)
         row.rn_b = lever_arm(bodies[j], row.r_b, n)
         row.k = point_inverse_mass(bodies[i], bodies[j], row.rn_a, row.rn_b)
@@ -100,7 +102,8 @@ class ContactConstraint(Constraint):
         row.persistent = normal.persistent
         row.start = rate(start, row)  # the point's sliding speed when the step began
         row.state = sliding_state(row.start)  # A8.2
-        row.friction, row.mu = self.friction, self.friction.coefficient(row.state)
+        row.friction = self.friction
+        row.mu = self.friction.coefficient(row.state, self.rest)  # A8.24: mu_s at the rest time
         row.target = 0.0 * row.start.dimension  # friction stops the sliding if it can
         row.u0 = None
         return row
@@ -139,6 +142,20 @@ class ContactConstraint(Constraint):
             if impulse is not None:
                 found.append((unit, impulse))
         return found
+
+
+def offset(body, p, n, side):
+    """The arm from a body's centre to where a row acts: for a round body its rim on the
+    normal, side R n, +R n from body a and -R n from body b, whatever the overlap (A8.23);
+    for any other shape the point p less the centre.
+
+    A disc that overlaps its partner by a depth d has the manifold's point, the overlap's
+    midpoint, at R - d/2 from its centre. A friction row with that arm reads the rolling
+    point's speed as v + omega (R - d/2), and a ball rolling at v = omega R as sliding at
+    omega d/2: 0.316 m/s for a 1 cm ball landing at 3.7 m/s, 3.4 mm deep after the step."""
+    if isinstance(getattr(body, "shape", None), Disc):  # A8.23: the rim, side R n
+        return (side * nominal(body.shape.radius)) * n
+    return p - body.x.nominal()
 
 
 def spread(body, rn, n):

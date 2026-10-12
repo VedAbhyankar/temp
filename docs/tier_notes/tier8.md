@@ -257,6 +257,112 @@ twice as hard as they press, μ_s = 2 and μ_k = 1.5, holds a block on a 60° sl
 give 9.82022 N ([A world that grips twice](preset:A_WORLD_THAT_GRIPS_TWICE)). Such a world has walls a cat could stand
 on and no slides; its angle of slip is atan 2 = 63.4°.
 
+## Coulomb's repose
+
+Amontons's greased third of 1699 (above) had no rest time in it. Coulomb's prize memoir (written for 1781, printed in 1785)
+measured dry woods and metals, and found that for wood the friction at rest grows with the time the surfaces have stood
+still. The memoir's statements used here: art. 9 (the sled's experiments, with the rests printed as ½ s, 2 s, 1 min, 10
+min, 1 h and 2 h, read from the page images, with the OCR set aside); art. 10 (the same ratios printed again); art. 19
+(the limit "after several minutes" is proportional to the pressure: 1 : 2,34 for oak on oak, printed p. 16); art. 43's
+table and art. 44's remarks (the sliding friction, "un peu plus du neuvième de la pression", printed pp. 44 to 46).
+For oak on oak, the force that starts the sled after several minutes is therefore μ = 0.427 of the pressure (art. 19).
+Metals on metals, without grease, show no rest effect: the friction is the same whenever the surfaces are parted.
+
+Bowden and Tabor's *The Friction and Lubrication of Solids* (1950) ascribes the rise with rest to the creep of the
+junctions at the asperities that touch, which grow with the time under load. The page of that statement is not traced
+here, and no measurement in this section isolates the cause. Dieterich's time-dependent friction (1972) is the modern
+form for rock, a logarithm in time with no ceiling; Coulomb's wood levels off within minutes.
+
+The starts, read from the page images (not the OCR), oak on oak, dry, along the grain, in livres (the unit cancels in
+μ = F / N, each figure with σ = its last printed livre; `simulation/datasets/coulomb_repose.py`):
+
+| Load N (livres) | Rest | Start F (livres) | μ | σ |
+|---|---|---|---|---|
+| 74 | 1 min, 10 min | 30 | 0.4054 | 0.0146 |
+| 874 | 1 min, 1 h | 406 | 0.4645 | 0.0013 |
+| 2474 | 1/2 s | 586 | 0.2369 | 0.0004 |
+| 2474 | 2 s | 1106 | 0.4470 | 0.0004 |
+| 2474 | 1 min, 2 h | 1116 | 0.4511 | 0.0004 |
+
+The sliding coefficient is μ_k = 0.108, from art. 44's second remark: between 188 and 1788 livres per square foot the
+friction is "a little more than a ninth" of the pressure, and "9 1/2 à 1" is the printed ratio, which gives 0.105 to 0.114
+(a rectangular spread of half-width 0.006, σ = 0.006 / √3). Art. 43's table prints 9,4 at 825 livres per square foot, the
+2474-livre sled's own pressure: 0.106. The dataset holds μ_k as `KINETIC_MU_K`. A8.3 needs μ_k ≤ μ_s at every rest time,
+so the repose law starts at μ_k.
+
+The 74-livre sled slid at 13 livres (art. 44, third remark, p. 46), a ratio of 0.176. Coulomb does not read it as a
+coefficient: 1/9.5 of 74 livres is about 8, and he assigns the other 5 livres to a cohesion or a down on the surfaces,
+independent of the pressure, 1⅔ livres per square foot. In his reading μ_k is 0.105 to 0.114 for all three sleds, and
+0.108 is the value for dry oak on oak along the grain. The choice does not change the verdict below: the same fit with
+μ_0 = 1/9.4 gives χ² = 5895, and with μ_0 = 13/74 gives χ² = 15 969, each on 3 degrees of freedom.
+
+The three one-minute limits differ by more than their σ (0.405, 0.465, 0.451): Coulomb states the limit is proportional to
+the pressure (art. 19), yet for large surfaces under small pressures the friction varied irregularly with the sled's
+position (p. 11). The spread may be a load effect that a single law leaves out, or a reading error the printed figures do
+not show.
+
+### The single-timescale fit, and its rejection
+
+The saturating law of A8.24, μ_s(t) = μ_∞ − (μ_∞ − μ_0) e^(−t/τ), with μ_0 = μ_k = 0.108, fitted by least squares to the
+five starts of the 2474-livre sled (after 1/2 s, 2 s and 1 min) and of the 874- and 74-livre sleds (after 1 min), gives
+μ_∞ = 0.4647, τ = 0.943 s, χ² = 6042 on 3 degrees of freedom. The residuals, (data − model) / σ, are −43, +57, −31, −0.2 and
+−4 σ, in the order of the table's rows from 1/2 s to the 74-livre sled. The fit is rejected beyond 5σ: the single time scale
+misses the two shortest rests by 43σ and 57σ, in opposite directions.
+
+Each σ here is the printed precision, one livre in a figure's last digit. The reproducibility of a start is not printed,
+is unknown, and is likely larger. Coulomb neglects the pulley's friction, "la cent-cinquantième partie du frottement du
+traîneau" (art. 10, note, p. 9), about 7 livres at 1116; the 874-livre sled's start was "incertain" (art. 9); the 74-livre
+sled's friction rose "d'une manière irrégulière" over its first 30 seconds (art. 9). The verdict is in units of the printed
+precision and stands as computed in them. The fit would reach χ² = 3 on its 3 degrees of freedom only if every σ were 45
+times larger, about 50 livres at the 2474-livre sled's 1116, 4 % of the start; the data do not say whether it is.
+
+| Rest | Model μ_s | Model start, N | Coulomb's μ | Coulomb's start, N |
+|---|---|---|---|---|
+| 1/2 s | 0.2548 | 3030 | 0.2369 | 2817 |
+| 2 s | 0.4219 | 5018 | 0.4470 | 5317 |
+| 1 min, and 2 h | 0.4647 | 5527 | 0.4511 | 5365 |
+
+The pressure is N = 2474 livres of weight, 1211 kg, with g = 9.82022 m/s² at the ground: 11 893 N. A livre poids de marc
+is taken as 0.4895 kg (two marcs of 244.75 g), a conventional factor that the dataset does not trace to a page. It does not
+enter μ, which is a ratio of two forces in one unit.
+
+At one minute the model's limit, 0.4647, agrees with the 874-livre sled's 0.4645 (0.2σ), sits 4σ above the 74-livre sled's
+0.4054 and 31σ above the 2474-livre sled's 0.4511. The rise from 0.237 at 1/2 s to 0.447 at 2 s is fast, with a time scale
+of order a second, and the creep from 2 s to a minute is slow, about 0.004; one time scale cannot give both. A law with two
+time scales is the re-opening of A8.24 the data call for. This section does not make it.
+
+### The preset
+
+[Coulomb's oak sleds, after their rests](preset:COULOMBS_REPOSE) runs four 2474-livre oak sleds, each set at its rest age at the start (A8.24, `Scene.set_rest_age`):
+½ s, 2 s, 1 min and 2 h. A sled's counter stops when it slides, so the rests are not simulated: each run is the pull
+alone, and the whole preset takes about 11 s. The pull begins at 99.9 % of the model's start and rises ten times
+that start each second, one value per 0.1 ms step: 0.1 % of the start per step. The start is read from the constraints'
+log: the first step whose friction reached its ceiling μ_s(t) N and did not hold the pull. The start lies between that
+step's pull and the pull of the step before, which held. A watch shows each sled as it reaches 1 mm/s. The explainer is
+`simulation/presets/explainers/COULOMBS_REPOSE.md`.
+
+From the run, read by `coulomb_starts` in `simulation/presets/tier8.py` (the starts in newtons, σ from Coulomb's last livre):
+
+| Rest | Last pull held | Run (first pull not held) | Coulomb | Model | Run, σ | Model, σ |
+|---|---|---|---|---|---|---|
+| ½ s | 3030.1 N | 3033.1 N | 2817 N (σ 4.9) | 3030.1 N | +44 | +43 |
+| 2 s | 5017.7 N | 5022.7 N | 5317 N (σ 5.3) | 5017.7 N | −56 | −57 |
+| 1 min | 5526.4 N | 5532.0 N | 5365 N (σ 5.3) | 5526.4 N | +32 | +31 |
+| 2 h | 5526.4 N | 5532.0 N | 5365 N (σ 5.3) | 5526.4 N | +32 | +31 |
+
+Each sled's start lies between its two pulls, 0.1 % of the start apart, and the model's start lies within that bracket,
+at its lower end (the pull before is 0.999 × 1.001 of it, 1 part in 10⁶ below). The run's own ceiling in the step that
+slipped exceeds the model's start by the rest's growth over the two steps before: 0.53 N at ½ s (0.018 %), 0.11 N at 2 s
+and 0.002 N at a minute. So the run and the model agree to within one step of the pull. A watch at 1 mm/s with a step
+back along the kinetic acceleration, a = (F − μ_k N) / m, read 0.3 % above the model in an earlier version of this
+readout: the sled slips two steps under the static clamp before A8.2 calls it sliding (its velocity range still holds
+zero), so the step back lands two steps late, and the pull was read at the step's end where the scene applies the value
+scheduled at its start. The 1 min and 2 h rows are one sled: the law at 60 s and at 7200 s differs by e^(−60 / 0.943),
+about 10⁻²⁸. The model fails at the short rests and holds at a minute, as the fit above says.
+
+The livre factor, 0.4895 kg (two marcs of 244.75 g), is conventional and is not traced to a page here; the Zupko (1978)
+source was not checked. The factor sets the loads and the forces in newtons, not μ.
+
 ## Friction in the scene
 
 Each body has a surface, `scene.set_surface(object_id, "mild steel")`. Each pair of surfaces has a row in the scene's
@@ -350,7 +456,7 @@ For a solid ball, I = (2/5) m R² (Tier 6, Re-openings, item 4), the sliding spe
 
 Friction turns 2/7 of the energy of a ball struck without spin into heat. In [A cue ball slides, then rolls](preset:CUE_BALL_SLIDES_THEN_ROLLS) a 0.17 kg ball at 2 m/s on cloth at μ = 0.2 rolls from 0.290945 s at 1.42857 ± 0.0056 m/s, after 0.4988 m, its angular momentum about the origin kept at −0.0097155 kg m²/s and 0.097142 J of its 0.34 J gone to heat. A flat disc, I = ½ m R², would keep 2/3.
 
-The same law runs the player's spin shots. A blow between two balls passes through both centres and leaves the spins alone; the cue ball stops at it, nearly, and its spin, turned into motion by the cloth, decides where it goes. In [Follow, stun and draw](preset:FOLLOW_STUN_DRAW) three cue balls meet object balls at 1.5 m/s with e = 0.95: rolling, the cue ball follows at 0.453283 ± 0.11 m/s (the formula's 0.455357); sliding without spin, it stays at 0.0281535 ± 0.11 m/s (0.0267857); with backspin, it draws back at −0.400418 ± 0.11 m/s (−0.401786). The ranges are Tier 8's estimates for lasting contacts, wide enough at 1 ms steps to hold the stun ball's either sign; the nominal values carry the comparison. They differ from the formula by the cloth's friction before the blow and by the step, which solves the blow with the friction rows and keeps the friction's turn without its push: at 0.2 ms the follow cue ball reads 0.45508 ± 0.021 m/s. Each object ball rolls on at 5/7 of 1.4625 m/s, 1.04464 m/s.
+The same law runs the player's spin shots. A blow between two balls passes through both centres and leaves the spins alone; the cue ball stops at it, nearly, and its spin, turned into motion by the cloth, decides where it goes. In [Follow, stun and draw](preset:FOLLOW_STUN_DRAW) three cue balls meet object balls at 1.5 m/s with e = 0.95: rolling, the cue ball follows at 0.453253 ± 0.11 m/s (the formula's 0.455357); sliding without spin, it stays at 0.0281535 ± 0.11 m/s (0.0267857); with backspin, it draws back at −0.400418 ± 0.11 m/s (−0.401786). The ranges are Tier 8's estimates for lasting contacts, wide enough at 1 ms steps to hold the stun ball's either sign; the nominal values carry the comparison. They differ from the formula by the cloth's friction before the blow and by the step, which solves the blow with the friction rows and keeps the friction's turn without its push: at 0.2 ms the follow cue ball reads 0.455077 ± 0.021 m/s. Each object ball rolls on at 5/7 of 1.4625 m/s, 1.04464 m/s.
 
 What the engine leaves out here: rolling resistance, so a rolling ball never stops; friction between two balls, which throws an object ball off its line; side spin and the massé, which need rotation in three axes (A6.5).
 
@@ -539,6 +645,106 @@ The rod per axis refused at 0.691 s before the term, and at 0.643 s with it. The
 fast, as the 5° swing's did, and refuse at 0.250 s. Without the term they refused at 0.259 s, and missed the true spin
 at the first step.
 
+## The pulley
+
+A string over a wheel joins two bodies, and its length is fixed. The model's wheel has its centre at p and radius R;
+its legs leave at the tangent points t_1 = p − R x̂ and t_2 = p + R x̂, so that a body hanging below a tangent hangs
+straight down. With C = |x_1 − t_1| + |x_2 − t_2| − L, the string's length, the gradient of C in x_i is the free leg's
+unit vector n_i = (x_i − t_i)/|x_i − t_i|: the change of the tangent point and the change of the arc on the wheel cancel
+to first order, so the arc enters L and the legs enter the row. The row, one per body, is
+
+    Ċ = n_1 · v_1 + n_2 · v_2 = 0,   with n_1 = −(its direction for body a), n_2 for body b (A8.26, rows.py).
+
+An ideal wheel (I = 0) keeps this one row with K = 1/m_1 + 1/m_2 (plus the bodies' turns about their own centres).
+
+The model fixes its tangent points at the ends of the wheel's level diameter. The legs' directions are then exact while
+each leg hangs vertical; a leg at another angle, as Amontons's level leg is, turns at a fixed point, a frictionless peg,
+whose touching point differs from the true tangent point (A8.26). The derivation above shows that a moving tangent point
+would give the same gradient, so the fixed points change the string's geometry and not the form of the row.
+
+### A massive wheel: two rows, one per leg (A8.27)
+
+The wheel is a disc, moment I about its centre, turning about the axle with angular velocity ω, counterclockwise
+positive. The string does not slip on it: the rim moves with the string at each tangent point. The left leg's
+rate is n_1 · v_1 − Rω, since the tangent point moves with the rim at −Rω ŷ (down, for ω > 0) and the leg's
+length changes by n_1 · (v_1 − v_t1); likewise the right leg's rate is n_2 · v_2 + Rω. No slip gives two rows,
+
+    n_1 · v_1 − R ω = 0,    n_2 · v_2 + R ω = 0,
+
+each with its own tension. Their wheel parts carry R with opposite signs, so K_12 = −R²/I through the shared wheel, and
+the two rows solve as one block by Cramer's rule (`joints.block_inverse`). A single row with one tension would give the
+wheel no torque: the wheel would fall with the bodies as if massless. The wheel's translation is pinned (a revolute joint at the
+axle), so its K has no linear term; its turn enters as R²/I. The rows do not push the wheel's centre, so the axle's
+joint reads the wheel's weight alone; a real axle bears the legs' pulls T_1 + T_2 as well (A8.27).
+
+### Newton's second law and τ = Iα, for Atwood's machine
+
+Take y upward. Body 1 (mass m_1) hangs on the left leg, body 2 (mass m_2) on the right, both below their tangents,
+so the string pulls each body up with its tension, T_1 and T_2. The string pulls the wheel down at each tangent
+point, with the same forces reversed. For body 1, with ÿ_1 = −a (falling):
+
+    m_1 ÿ_1 = T_1 − m_1 g,    so T_1 = m_1 (g − a).
+
+For body 2, rising with ÿ_2 = +a (the no-slip rows give ÿ_2 = −ÿ_1):
+
+    m_2 ÿ_2 = T_2 − m_2 g,    so T_2 = m_2 (g + a).
+
+The wheel's torque about its centre, with the forces at r_1 = −R x̂ and r_2 = +R x̂ and both pulls downward, is
+τ = (−R)(−T_1) + R(−T_2) = R (T_1 − T_2), counterclockwise. The no-slip rows give α = −ÿ_1 / R = a / R, so τ = I α
+reads R (T_1 − T_2) = I a / R, that is,
+
+    T_1 − T_2 = I a / R².
+
+Substituting the tensions: (m_1 − m_2) g − (m_1 + m_2) a = (I / R²) a, so
+
+    a = g (m_1 − m_2) / (m_1 + m_2 + I / R²),     T_1 = m_1 (g − a),     T_2 = m_2 (g + a).
+
+For an ideal wheel I = 0 and a = g (m_1 − m_2) / (m_1 + m_2). The massive wheel's I / R² is the wheel's own mass
+M/2 for a disc, which here is not zero: the falling bodies accelerate less than they would over a massless wheel.
+[Atwood's machine, illustrative figures](preset:ATWOODS_MACHINE) shows the wheel taking its share of the force: the heavier weight falls at 0.0730784 ± 0.0029 m/s after 1 s and the lighter rises at the same speed, while the wheel turns at 1.46157 rad/s, so its rim moves with the string at 0.0730785 m/s and the string does not slip. Without the wheel's inertia the same weights would fall at 0.0972 m/s², a third faster.
+
+### Amontons's block and hanger
+
+Amontons loaded his blocks and measured the pull with springs (D8.1); the hanger over a wheel is the later classroom form
+of his law. A block of mass m on a table, pulled by a string over the wheel from its right face horizontally to the
+wheel's leftmost point, and by a hanger of mass W below the wheel's rightmost point. Its friction is μ_s = μ_k = μ, Amontons's third.
+At rest the block holds while W g ≤ μ m g, so the threshold is W_th = μ m, whatever the contact's area, since the engine's
+law takes friction as μ times the normal force (A8.1). Sliding, the block and hanger share one tension T, with
+(m + W) a = W g − μ m g, so a = g (W − μ m) / (m + W).
+[Amontons's block and hanger, his third](preset:AMONTONS_STRING_AND_WEIGHT) shows the law in a run: a 0.34 kg hanger slides the 1 kg block at 0.0488576 ± 0.000021 m/s after 1 s, against the calculator's 0.0488571 m/s, and in the same scene a 0.332 kg hanger holds the block, the threshold of one third of its mass whatever its width.
+
+### The runs
+
+Figures are illustrative where marked; Atwood's own apparatus is not yet traced.
+
+| Run | Figure | Closed form | Run |
+|---|---|---|---|
+| ATWOODS_MACHINE, massive, 1 s | fall 0.0730784 ± 0.0029 m/s | a t = 0.073078 m/s | agree |
+| same, 2 s | fall 0.146157 ± 0.013 m/s, spin 2.92314 rad/s | 0.146157 m/s | agree |
+| same, 1 s | spin 1.46157 rad/s: R ω = 0.0730785 m/s | the fall | no slip |
+| ideal wheel, 0.5 s (pulley test) | fall within the test's range of a t | g (m_1 − m_2)/(m_1 + m_2) t = 0.048615 m/s | agree |
+| AMONTONS_STRING_AND_WEIGHT, W = 0.34 kg, 1 s | 0.0488576 ± 0.000021 m/s | a t = 0.0488571 m/s | agree |
+| same, W = 0.332 kg, 0.5 s, widths 0.2 and 0.05 m | speed below 10⁻³ m/s | W_th = 1/3 kg | holds |
+| same, W = 0.335 kg, 0.5 s, widths 0.2 and 0.05 m | 0.0061303 m/s | 0.0061300 m/s | agree |
+
+Illustrative figures of ATWOODS_MACHINE: masses 0.51 kg and 0.50 kg; a brass wheel of 5 cm radius and 1 cm thickness, M =
+8500 kg/m³ × π R² × 0.01 m = 0.66759 kg, I / R² = M / 2 = 0.33380 kg; g = 9.82022 m/s² (A5.27). The constraint's
+length: at every step of the 2 s run the string's length range contains L = 2 m, and at 2 s it is ±0.033 m, a width of
+0.065 m; the projection holds the nominal length to 4.4 × 10⁻¹⁶ m. At 1 ms the forces the run reports are the closed
+form's: T_1 = 4.97105 N on the heavy weight and T_2 = 4.94665 N on the light one, upward, and the wheel's torque
+R (T_1 − T_2) = 0.00121966 N m against I a / R = 0.0012197 N m. The range carries the bodies' position ranges through the legs; the
+directions' ranges come from `direction_range` per leg (A8.8), so a tighter length range needs tighter positions.
+
+### Sources and their status
+
+- G. Atwood, *A Treatise on the Rectilinear Motion and Rotation of Bodies* (Cambridge, 1784), with 8 folding plates.
+  The Wellcome Collection holds a digitised copy. The weights, distances and times of his trials are not yet traced:
+  ATWOODS_MACHINE uses illustrative figures, labelled so.
+- G. Amontons, "De la résistance causée dans les machines", *Mémoires de l'Académie royale des sciences* (1699),
+  printed in the *Histoire* (1702); its figure of one third is the dataset's row (`simulation/datasets/friction.py`).
+  I. M. Hutchings, "A note on Guillaume Amontons and the laws of friction", *Proc. IMechE J* (2021), doi
+  10.1177/13506501211039385, as cited in `docs/plans/tier8.md`.
+
 ## What the sandbox shows
 
 The Constraints page (Readings) lists each joint with its kind, bodies, length, violation and force, and its power
@@ -668,8 +874,8 @@ pages are unread (`docs/sources/TO_READ.md`).
 
 - `AMONTONS_STRING_AND_WEIGHT` needs a string over a pulley as a joint, so that the hanger and the block share the
   sliding acceleration.
-- `COULOMBS_REPOSE` needs a static coefficient that grows with the time at rest (a Tier 8 re-opening of A8.3), and
-  Coulomb's woods read in his memoir.
+- `COULOMBS_REPOSE` runs the single-timescale law, which the oak rejects; a law with two time scales (a re-opening of
+  A8.24) is the next step (see "Coulomb's repose").
 - `BOWDEN_AND_TABOR_ASPERITIES` needs a contact of many asperities with a real area of contact and a shear strength,
   which the engine's points do not carry.
 - `ICE_SPHERES_AND_SATURNS_RINGS` needs a restitution that falls with the speed of impact (a Tier 7 re-opening of A7.6).
@@ -713,7 +919,8 @@ atan μ_s rest, above it a slide at an acceleration of at least zero.
 | A8.20 | The constraints are solved after each step at the new places | `simulation.constraints.resolve` |
 | A8.21 | A joint island's error is carried in Lohner's turned frame, with the step's own error, the pull's turn within the step among it; its ranges are first-order estimates, D taken at the nominal state and the pull at its mean | `lohner.advance`, `lohner._turning` |
 | A8.22 | The scene's choice of error frame, Lohner's or per axis, before a run | `Scene.set_error_frame`, `simulation.constraints._carry_frames` |
-| A8.23 | A round body touches at its rim: its offset to the contact is −R n from body b, +R n from body a, its range R's and the normal's, widened by the half depth the row's midpoint lies off the rim | `declared._rim`, `declared.wide` |
+| A8.23 | A round body touches at its rim: its offset to the contact is −R n from body b, +R n from body a, its range R's and the normal's, the rows acting there whatever the overlap's depth | `declared._rim`, `declared.wide`, `contact.offset` |
+| A8.25 | A round body leaves a convex corner where its ranges decide the corner cannot push, the field's pull alone counted, and allow that it moves away; its force ends and its calculator flies, whether or not other bodies touch | `simulation.contacts._leaving`, `narrow._polygon_disc`, `simulation.constraints._released` |
 
 ## Measured results
 
@@ -725,6 +932,7 @@ atan μ_s rest, above it a slide at an acceleration of at least zero.
 | On 40° steel it slides at 0.404872 m/s after 0.2 s, the law's 0.404874 m/s | `tests/test_tier8_constraints.py`, BLOCK_SLIDES_DOWN_A_SLOPE |
 | The period at 90°, 2.36661 s, and the small-angle bounds at 5° | `tests/test_tier8_constraints.py` |
 | A pin, a rope, a rim anchor, a rod per axis and a sliding block each held within their ranges at every step against the true motion | `tests/test_tier8_turn_within.py` |
+| Folio 116v: rolling landings 843.30 to 1539.46 punti, 1.18 to 3.77σ from Galileo's; sliding 997.70 to 1821.75, 14.4 to 17.5σ; each run within 2.5 v dt of its closed form | `tests/test_tier8_folio_shelf.py`, GALILEOS_FOLIO_116V |
 
 ## Re-openings
 
@@ -764,6 +972,145 @@ atan μ_s rest, above it a slide at an acceleration of at least zero.
    rounding, was dropped at its sixth step and fell free (`tests/test_tier8_rolling.py`, the ring across a rounding
    gap). The follow shot's numbers moved with it: the object ball resting on the cloth now begins in contact, and the
    follow cue ball rolls at 0.453283 m/s where it read 0.452581.
+4. A round body leaves a convex corner (2026-10-11, A8.25): *The leave rule (A8.25), and what remains*.
+5. A round body's rows act at its rim (2026-10-11, A8.23). A 1 cm ball rolling at 1.84 m/s off a 0.7 m table reached
+   the floor at 3.7 m/s, 3.4 mm deep after its step. The rows took the manifold's point, the overlap's midpoint, as
+   where they act, R − d/2 = 8.28 mm from the centre, so the friction row read the rolling point's speed as
+   v + ω (R − d/2) = 1.8397 − 184.065 × 0.00828 = 0.316 m/s, a slide, and its impulse of −0.116 N s left the ball at
+   1.72333 m/s and −208.158 rad/s, rolling ever after on a radius of 8.28 mm. The fresh contact's arm in the ranges,
+   the point less the centre, carried the centre's range twice, and its spread over the spin of 184 rad/s gave
+   ±0.34 m/s and ±86 rad/s in the landing's step, ±0.97 m/s and ±160 rad/s after. Re-opening 2 had taken the rim for
+   a held contact's ranges and left the nominal rows as they were; now `contact.offset` gives the rows themselves
+   the rim, side R n, and `declared.wide` takes it for a fresh contact too, its range R's and the turned normal's.
+   The ball lands with v + ω R = −5.5e-7 ± 0.0044 m/s, sticks, takes a friction impulse of 1.6e-7 N s, and rolls on at
+   1.84 m/s and −184 rad/s with ranges of 3e-9 m/s and 3e-7 rad/s (`tests/test_tier8_folio_shelf.py`). CHAIN_OF_JOINTS,
+   LADDER_SLIPS, STACK_OF_TEN, BALL_BOUNCES_BACK and CUE_BALL_SLIDES_THEN_ROLLS print byte for byte as before;
+   ROLLING_RACE's end is unchanged, its logged impulses' ranges moving at 1e-19; FOLLOW_STUN_DRAW's follow cue ball,
+   which strikes the object ball 0.15 mm deep, ends at 0.453253 m/s where it read 0.453283: its angular momentum
+   about the cloth, kept from the blow on, gives (5 v − 2 R ω)/7 = 0.453254 m/s, which the run now meets to 1e-6.
+
+### Galileo's folio 116v, at the table's edge
+
+The folio's scene is a ball rolled down a ramp, along a level shelf, off a table's edge and onto the floor. Before the
+preset `GALILEOS_FOLIO_116V` existed, the refusal was reproduced on a bare scene: a 1 cm ball rolling at 1.84 m/s, the speed a ball falling 0.3 m down a ramp reaches
+(½ v² = 5/7 g h), along a 1.6 m table of height 0.7 m whose edge lies at x = 0.6 m
+(`tests/test_tier8_folio_shelf.py`, strict expected failure).
+
+Reading the run, step by step: on the shelf the place's ranges stay at 1e-3 m and the spin's at 0.31 rad/s. At the edge
+the spin's range jumps to ±190 rad/s within a step and the place's to ±3.5e-3 m, growing to ±0.09 m by 0.9 s; the corner
+test of the narrow phase then refuses: "the disc's centre may lie on the polygon's corner" (A7.3). Its check is the
+distance from the centre to the corner, which is R = 0.01 m; the place's range reaches the corner, so the direction from
+the corner to the centre is undecided and no push line exists.
+
+The trace, term by term (the flat shelf at 1.84 m/s, 1 cm ball, edge at x = 0.6 m; scratch scene, dt = 1 ms). Before the
+edge the centre's gap g = c − corner has gy = 0.00999 ± 5e-5 m and gx = −0.05 ± 2.7e-3 m at 0.57 s, so the normal from
+the top face is decided (its range is the face's). At 0.597 s gx = −0.00167 ± 2.8e-3 m: the top face still holds the
+ball, and the corner test is not reached, because the centre has not passed the corner's vertical. At 0.598 s
+gx = +0.00017 ± 2.9e-3 m, |g| = 0.00999 m, which is R: the corner branch is taken, the disc's distance is R within its
+range, and the corner's normal n = g / |g| is the first quantity with a range it cannot shed. Its direction range is
+the gap's range over the distance, 2.9e-3 / 0.00999 = ±0.29 rad, a division by a distance of order R. In the same step
+the spin's range goes from ±0.31 to ±191 rad/s, and the velocity's from ±2.4e-3 to ±0.26 m/s: the corner row, with arm
+−R n (A8.23) and its normal of ±0.29 rad, is the first row to act with this range, and the rolling row's spin inherits
+it. Before 0.598 s the same ±0.28 rad angle is present in the gap's ranges, but no row uses it, so the spin's range stays
+at 0.31. The jump is therefore the corner row's activation, and no growth of the range before it. The place's range grows from there (±0.09 m by
+0.9 s, as the velocity's ±0.26 m/s is carried), until the corner test's distance reaches zero within its range and the
+refusal of A7.3 fires at 0.91 s. A scratch scene with a ramp meeting the shelf at a vertex jumps the ranges the same way
+at the foot (at 0.6 s), so a vertex shared by two bodies appears to be the same failure. Tier 8's rolling ranges hold on a
+round surface (the race, the disc) and jump at a vertex.
+
+The physics of the edge, derived for the ball's centre on a circle of radius R about the corner, with spin ω = v/R
+(rolling about a fixed point, the contact velocity is zero) and I = 2/5 m R², energy (7/10) m v² + m g R cos θ, the
+constant part fixed by the release: a drop h of the centre to the shelf's centre level gives
+
+  v² = (10/7) g (h + R − R cos θ),
+
+and the normal force from the corner is N = m (g cos θ − v²/R). N falls to zero at
+
+  cos θ = (10/17) (1 + h/R)
+
+(at h = 0, a ball set at rest on the top, it is 10/17, the classic result for a rolling ball on a cylinder). The angle
+exists only when h ≤ 0.7 R.
+Galileo's drops are 0.28 to 0.94 m and a ball of 1 cm radius has R = 0.01 m, so N is negative as the ball reaches the
+corner: the ball leaves the edge at once, with its centre at R above the corner and horizontal speed v, and flies with
+its spin, the spin unchanged, as no torque acts in the air. A pivot about the edge, with N reaching zero at
+some angle, does not occur for these drops: it needs a ball whose radius exceeds 1.4 times the drop. The inertia does
+not enter the condition itself: friction acts along the tangent, so the radial equation m v²/R = m g cos θ − N holds
+for a sliding block, a rolling disc and a rolling ball alike, and the condition for leaving is v² > g R cos θ at that
+instant. The inertia enters through v(θ) alone, the 10/7 above. A8.25 ends the contact at the first step boundary
+after the centre passes the corner's vertical, late by at most v dt; splitting the step at that instant, or bounding
+it as Tier 7 bounds an undecided touch, stays open, a numerical scope call (CLAUDE.md, rule 9) that would change how
+every corner contact is decided.
+
+The folio's landing distance is d = v t_fall with t_fall = √(2 H / g) for a fall H from the table, so d = √(20 h H / 7)
+after the 5/7 factor; the power of h is ½. H is the one value the energy law needs beyond the folio's ten numbers.
+
+### The leave rule (A8.25), and what remains
+
+A8.25 (re-opening 4, 2026-10-11) ends a round body's corner contact where the ranges decide that the corner would have to
+pull, v_perp² > R (−f · n) with the lower bound of v_perp² against the upper bound of R (−f · n), and allow that the
+body moves away, v · n > 0 at its upper bound. The direction is not decided: at the edge the corner's normal carries
+±0.29 rad, and v · n spans both signs; the test excludes only a body surely moving into the corner. f is the field's
+pull alone; a force applied by the scene or by another body is not counted, so a ball pressed onto a corner by a
+spring would leave too early. The hook is `contacts._leaving`, passed
+into the narrow corner branch, which returns apart; `constraints._released` starts the body's calculator in free
+flight at the same step boundary, from its velocity and spin, with the planet's pull. Before the switch the
+calculator held the ball at the shelf's height (its phase carried the contact's force), and the declared ranges failed
+against the simulated fall at 0.599 s. The test (`tests/test_tier8_folio_shelf.py`) passes: at 0.9 s the ball's place
+lies on the free fall's parabola from the edge within the range and the first-order lag of ½ g dt t, 1.5 mm at 0.302 s
+of flight, which the step's own error is (the lag of the section above; the sim sits 1.7 mm above the parabola, the
+range 1.5 mm).
+
+The landing, as first run at 2a392bff, met no corner test: the floor's top face decides (the centre lies beyond it
+by 6.6 mm and beside it along x, the floor's corners 4.3 m and 5.7 m away), and the run went on. What failed was the
+landing's rows, traced in re-opening 5 below: the ball reached the floor 3.4 mm deep after its step, its friction
+row took the overlap's midpoint as the arm and read a rolling ball as sliding, and the ranges grew to ±0.97 m/s and
+±160 rad/s. The refusal recorded above came from the edge's ranges before A8.25, ±0.09 m on the place.
+
+A body that leaves every constraint while other bodies still touch is released the same way as a lone one
+(`constraints._released`, A8.25): its contact's force is dropped and its calculator starts free flight. In a scene
+of ten lanes the first sliding ball left its shelf with nine others still touching, kept its held calculator and its
+contact's force, and failed validation one step later (16.0058 m, 0.78831 m simulated against 0.788295 m).
+
+### Galileo's folio 116v, end to end
+
+[The folio's five heights](preset:GALILEOS_FOLIO_116V) run on ten lanes, five rolling and five sliding, each a table
+828 punti high with a 1 cm ball 2 cm back from its edge at the ramp's foot speed. The rolling ball's speed comes from
+energy with the turning share: ½ m v² + ½ (2/5 m R²)(v/R)² = (7/10) m v² = m g h, so v² = (10/7) g h; the sliding
+ball keeps ½ m v² = m g h. Off the edge it falls H in √(2H/g), so d = √(20 h H / 7) rolling and √(4 h H) sliding, in
+punti whatever the punto's length and g. The ramp and its kink into the shelf are not modelled.
+
+The table's height, 828 punti, is Drake's reading as quoted in the secondary accounts; it was not checked against
+Drake (1979), Naylor or Hill, which were out of reach, and stands as quoted and unverified
+(`datasets/galileo.py`, `TABLE_116V`). Two further secondary accounts read the folio the same way: the Museo Galileo's catalogue abstract of a re-reading of the page names the usual reading, horizontal projections after terminal falls of 828 punti; and an abstract of the Italian National Institute for Astrophysics (INAF, 2023, indico.ict.inaf.it, event 2338, contribution 15331) sets the apparatus 828 punti, 77.7 cm, above the floor, a punto of 0.938 mm. Neither is a primary reading; Drake (1973, Isis 64), Hill (1988, Isis 79) and Naylor (1980, Isis 71) remain to be consulted. The punto, 0.94 mm (Drake 1990, p. 10), with his other reading of 29/30 mm
+0.027 mm away, sets the drawing's scale alone. Galileo's distances carry no uncertainty; their scatter about
+d = c h^½ with c fitted is 1.41 % with four degrees of freedom, σ = 11.3 to 21.1 punti (DATA.md, rule 3), which tests a
+coefficient set from elsewhere and cannot test the power ½.
+
+| h (punti) | Galileo | rolling run | √(20hH/7) | σ from it | sliding run | √(4hH) | σ from it |
+|---|---|---|---|---|---|---|---|
+| 300 | 800 | 843.30 | 842.45 | 3.77 | 997.70 | 996.79 | 17.47 |
+| 600 | 1172 | 1192.45 | 1191.40 | 1.18 | 1411.28 | 1409.68 | 14.40 |
+| 800 | 1328 | 1376.76 | 1375.71 | 2.55 | 1629.63 | 1627.76 | 16.03 |
+| 828 | 1340 | 1401.01 | 1399.58 | 3.16 | 1657.44 | 1656.00 | 16.75 |
+| 1000 | 1500 | 1539.46 | 1538.09 | 1.80 | 1821.75 | 1819.89 | 15.14 |
+
+At dt = 0.2 ms each run lies 0.85 to 1.87 punti beyond its closed form, within 2.5 v dt: the leave at the first step
+boundary past the corner (at most v dt), the landing read at the end of its step (at most v dt), and Euler's lag of
+½ g dt t met at v_y = g t (at most ½ v dt). The rolling ball lands rolling and rolls on at 3.30438 ± 4e-8 m/s and
+−330.438 rad/s (from 828 punti). The rolling law agrees with three distances and is in tension with two; every
+prediction lies 1.7 to 5.3 % beyond Galileo's figure, the direction a loss at the ramp's foot and rolling resistance
+would give. The sliding law disagrees with all five. The folio's power, 0.5152 ± 0.0148, lies 1.03σ from ½.
+
+The five comparisons are not five independent tests. Their σ is the fit's residual scatter, an estimate from four
+degrees of freedom and itself uncertain by about 1/√8, 35 %, so a separation of k such σ is weaker than k standard
+uncertainties: 3.77 of them carry the two-sided chance of 2.3σ under Student's t with four degrees of freedom. The
+quantity the scatter can test is the coefficient c of d = c h^½, common to the five. Fitted, c = 46.994 punti^½, its
+σ estimated from the scatter as s/√5 = 0.63 %; the rolling law with H = 828 punti gives √(20 H / 7) = 48.639, 3.50 %
+above, 5.5 such σ (2.8σ under Student's t), and the sliding law √(4 H) = 57.550, 32 of them. With the table at 828
+punti the rolling law matches the folio's shape, the power ½, and misses its scale by 3.5 %, the same on every lane.
+The scale asks for a table of 773 ± 10 punti, or a ball that reaches the shelf with 6.6 % less energy than the drop
+gives, a loss where the ramp meets the shelf; neither the table's height nor that loss is measured here.
+`tests/test_tier8_folio_shelf.py` runs the lanes from 828 punti against the closed form and the verdicts.
 
 ## Left out, and departures from the spec
 

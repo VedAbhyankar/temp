@@ -18,16 +18,17 @@ from engine.tier7_collision.solver import ITERATIONS
 from engine.tier6_rotation.body import turned
 from engine.tier7_collision.rounding import nominal, up
 from engine.tier8_constraints.constraint import CORRECTIONS, FRACTION, SLOP, Settings, solve
-from engine.tier8_constraints.contact import ContactConstraint
+from engine.tier8_constraints.contact import ContactConstraint, sticking
 from engine.tier8_constraints.correction import project
 from engine.tier8_constraints.friction import OURS, INVERTED, PUSHING, RULES, SLIDES
 from engine.tier8_constraints.friction import checked_friction
-from engine.tier8_constraints.joints import Anchor, DistanceJoint, RevoluteJoint, RopeJoint
+from engine.tier8_constraints.joints import Anchor, DistanceJoint, PulleyJoint, RevoluteJoint
+from engine.tier8_constraints.joints import RopeJoint
 from engine.tier8_constraints import lohner
 from engine.tier7_collision.impulse import inverse_mass
 from engine.tier7_collision.rounding import bound
 from engine.tier7_collision.static import StaticBody
-from engine.tier8_constraints.rows import FRICTION, NORMAL
+from engine.tier8_constraints.rows import FRICTION, NORMAL, along
 from engine.tier7_collision import broad, outline
 from simulation import contacts, universe
 from simulation.surfaces import Surfaces
@@ -43,14 +44,18 @@ class JointRecord:
     """A joint as the scene holds it: its name and kind, its bodies by id, each anchor in its
     body's own frame or as a fixed place, and its length (A8.15)."""
 
-    __slots__ = ("name", "kind", "first_id", "local_first", "second_id", "local_second", "length")
+    __slots__ = ("name", "kind", "first_id", "local_first", "second_id", "local_second", "length",
+                 "axle", "radius", "wheel_id")  # fmt: skip
 
-    def __init__(self, name, kind, first_id, local_first, second_id, local_second, length):
+    def __init__(self, name, kind, first_id, local_first, second_id, local_second, length,
+                 axle=None, radius=None, wheel_id=None):
         self.name, self.kind, self.first_id, self.local_first = name, kind, first_id, local_first
         self.second_id, self.local_second, self.length = second_id, local_second, length
+        self.axle, self.radius = axle, radius  # A8.26: a pulley's wheel, its centre and radius
+        self.wheel_id = wheel_id  # A8.27: a massive wheel's body, None for an ideal one
 
     def ids(self):
-        return tuple(i for i in (self.first_id, self.second_id) if i is not None)
+        return tuple(i for i in (self.first_id, self.second_id, self.wheel_id) if i is not None)
 
     def engine(self, index):
         """The engine's joint over the bodies' places in this step's list."""
@@ -61,6 +66,10 @@ class JointRecord:
             second = Anchor(index[self.second_id], self.local_second)
         if self.kind == "revolute":
             return RevoluteJoint(first, second, key=self.name)
+        if self.kind == "pulley":
+            wheel = None if self.wheel_id is None else index[self.wheel_id]
+            return PulleyJoint(first, second, self.axle, self.radius, self.length, key=self.name,
+                               wheel=wheel)  # fmt: skip
         return JOINTS[self.kind](first, second, self.length, key=self.name)
 
     def __repr__(self):
@@ -101,6 +110,7 @@ class Constraints:
         self.forces = {}  # object id -> {name: (force, torque)} for the next step (A8.10)
         self.undone = {}  # object id -> what the last solve's passes left undone (A8.8, A8.10)
         self.touching = set()  # frozensets of two ids in contact at the last step
+        self.rest = {}  # frozenset of two ids -> seconds their sliding has stayed at zero (A8.24)
         self.start = {}  # object id -> (v, omega) when the step began (A8.2)
         self.begun = {}  # object id -> (x, v) when the step began (A8.21)
         self.frames = {}  # island key -> (Frame, nominal state, radii) after the last step (A8.21)
@@ -207,9 +217,13 @@ def resolve(scene, was):
     index = {obj.id: k for k, obj in enumerate(members)}
     bodies = [obj.particle for obj in members]
     constraints, apart, touching = _constraints(scene, state, contact_state, takers, index)
+    earlier = {i for pair in state.touching for i in pair}  # in contact the step before
     if not constraints:
         contact_state.apart, state.forces, state.touching = apart, {}, set()
+        _released(scene, state, members, earlier)  # A8.25: a body whose contact ended flies on
         return []
+    kept = {members[k].id for c in constraints for k in c.joins() if k is not None}
+    _released(scene, state, [o for o in members if o.id not in kept], earlier)  # A8.25
     rates = [contacts._rates(scene, obj, was) for obj in members]
     start = {index[i]: v for i, v in state.start.items() if i in index}
     applied = _applied(scene, state, index)
@@ -224,6 +238,7 @@ def resolve(scene, was):
     records = _log(scene, state, members, solution, before, touching)
     touched = {members[k].id for k in solution.velocities}
     _carry(scene, state, members, constraints, solution)
+    _rest(state, constraints, scene.step_size)  # A8.24
     _keep_turned(state, members, solution)
     contact_state.apart = {key for key in apart if not key & touched}  # A7.16
     state.touching = {frozenset((members[c.a].id, members[c.b].id)) for c in constraints
@@ -240,7 +255,8 @@ def _constraints(scene, state, contact_state, takers, index):
     apart, touching = set(), []
     if len(takers) >= 2:
         margin, kept = (state.slop.value, state.touching) if state.memory else (0.0, set())
-        apart, touching = contacts._pairs(takers, contact_state, margin, kept)  # A8.6
+        apart, touching = contacts._pairs(takers, contact_state, margin, kept,
+                                                       scene)  # A8.6, A8.25
     joined = state.joined()
     found = []
     kept = []
@@ -253,17 +269,34 @@ def _constraints(scene, state, contact_state, takers, index):
             continue
         pair = state.surfaces.pair(a.id, b.id)  # A8.16: no row, frictionless
         keys = [(a.id, b.id) + tuple(p.feature or ()) for p in manifold.points]
-        found.append(ContactConstraint(
+        contact = ContactConstraint(
             index[a.id], index[b.id], manifold, e, None if pair is None else pair.friction,
             keys, began=key in state.touching, fresh=key in contact_state.apart,
-            within=within, bent=bent,
-        ))  # fmt: skip
+            within=within, bent=bent, rest=state.rest.get(key, 0.0),
+        )  # fmt: skip
+        contact.pair = key  # A8.24: the pair whose rest time it reads
+        found.append(contact)
         kept.append((i, j, manifold, e))
     for record in state.joints.values():
         found.append(record.engine(index))
     for constraint in found:
         constraint.carried = state.carried if state.memory else {}
     return found, apart, kept
+
+
+def _rest(state, constraints, dt):
+    """Each touching pair's rest time for the next step (A8.24): the seconds its relative sliding
+    has stayed at zero, counted from the steps that began with every friction point of the pair
+    sticking. A pair that slid at a step's start, or broke loose within it, starts again at zero,
+    and a pair that stopped touching is forgotten."""
+    kept = {}
+    for constraint in constraints:
+        key = getattr(constraint, "pair", None)
+        rows = [row for row in constraint.rows() if row.kind == FRICTION]
+        if key is None or not rows:
+            continue
+        kept[key] = state.rest.get(key, 0.0) + dt.value if sticking(rows) else 0.0  # A8.24
+    state.rest = kept
 
 
 def _framed(constraint, bodies):
@@ -449,9 +482,11 @@ def _carry(scene, state, members, constraints, solution):
             for row in constraint.rows():
                 if not row.persistent:  # A8.6: an impact acts within its step, carried by none
                     continue
-                for body, sign, rn in ((row.b, 1.0, row.rn_b), (row.a, -1.0, row.rn_a)):
-                    if body == k:
-                        part, turn = (sign * row.impulse) * row.normal, sign * rn * row.impulse
+                for body, sign, rn, side in ((row.b, 1.0, row.rn_b, "b"),
+                                             (row.a, -1.0, row.rn_a, "a")):  # fmt: skip
+                    if body == k:  # A8.4 as bent: each body pushed along its own direction
+                        part = (sign * row.impulse) * along(row, side)
+                        turn = sign * rn * row.impulse
                         linear = part if linear is None else linear + part
                         angular = turn if angular is None else angular + turn
             if linear is not None:
@@ -598,6 +633,18 @@ def _calculators(scene, state, members, bodies, solution, moved, applied):
             else:  # A8.19: a persistent constraint's velocity is motion
                 scene.continue_after_constraint(obj, _unforeseen(bodies, solution, applied, k,
                                                                  scene.step_size))  # fmt: skip
+
+
+def _released(scene, state, members, was):
+    """Bodies in contact the step before and in no constraint now, while other bodies may
+    still touch: their contact's force ends, and their calculators begin free flight at this
+    step's boundary, from the velocity and spin they have, under the pull the phase carries
+    (A8.25)."""
+    for obj in members:
+        state.held.pop(obj.id, None)
+        if obj.id in was and not obj.static:
+            state.forces.pop(obj.id, None)  # A8.25: the contact's force ends with it
+            scene.continue_after_constraint(obj)
 
 
 def _unforeseen(bodies, solution, applied, k, dt):

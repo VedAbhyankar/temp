@@ -107,12 +107,18 @@ class SpacetimeView(QWidget):
         self.einstein = QCheckBox("Einstein's mechanics (chosen before a run)")
         self.einstein.setToolTip("Newton's mechanics or Einstein's, for every body (A13.19)")
         self.einstein.toggled.connect(self._mechanics)
+        self.gravity = QCheckBox("Gravity at light's speed (chosen before a run)")
+        self.gravity.setToolTip(
+            "Each body pulled toward the others' retarded places, the pull's change at c (A13.30)"
+        )
+        self.gravity.toggled.connect(self._gravity)
         row = QHBoxLayout()
         row.addWidget(QLabel("Seen from a frame moving at"))
         row.addWidget(self.slider, 1)
         row.addWidget(self.readout)
         layout = QVBoxLayout(self)
         layout.addWidget(self.einstein)
+        layout.addWidget(self.gravity)
         layout.addLayout(row)
         layout.addWidget(self.canvas, 1)
 
@@ -130,11 +136,27 @@ class SpacetimeView(QWidget):
             return
         self.window.refresh()
 
+    def _gravity(self, on):
+        scene = self.window.scene
+        if scene.gravity_at_light_speed == on:
+            return
+        try:
+            scene.set_gravity_at_light_speed(on)
+        except ValueError as reason:  # a Newtonian scene, or a run under way (A13.30)
+            self.gravity.blockSignals(True)
+            self.gravity.setChecked(scene.gravity_at_light_speed)
+            self.gravity.blockSignals(False)
+            self.window.statusBar().showMessage(str(reason))
+            return
+        self.window.refresh()
+
     def refresh(self):
         scene = self.window.scene
-        self.einstein.blockSignals(True)
-        self.einstein.setChecked(scene.relativistic)
-        self.einstein.blockSignals(False)
+        for box, on in ((self.einstein, scene.relativistic),
+                        (self.gravity, scene.gravity_at_light_speed)):  # fmt: skip
+            box.blockSignals(True)
+            box.setChecked(on)
+            box.blockSignals(False)
         beta = self.slider.value() / 100.0
         if scene.axes == 1:
             self.readout.setText("")

@@ -147,43 +147,35 @@ tier.
 
 ## 8. Open work and known issues
 
-Status at 18:30 UTC, 2026-10-12 (coordinating session session_01VY74ta6zghaePx228pSmQu). Read first:
-`docs/plans/README.md` (the index of plans), `docs/plans/status.md` (tier by tier), `docs/plans/tier15_onward.md`
-(Phases A, R and B), `docs/plans/history_roadtree.md`, the owner's notes (`owner_notes_2026-10-08.md` items 1 to 24,
-`owner_notes_2026-10-09.md` 25 to 57, `owner_notes_2026-10-11.md` 58 to 68), `.claude/skills/delegation/SKILL.md`
-(Opus at high only, for key reviews and the book; Haiku at high at most for every other task; at most seven agents;
-sprints of about 25 tool calls; each agent works only in its own worktree; no agent runs the full suite).
+Status at 23:30 UTC, 2026-10-12 (coordinating session session_01VY74ta6zghaePx228pSmQu). Read first:
+`docs/plans/README.md`, `docs/plans/status.md`, `docs/plans/tier15_onward.md`, `docs/plans/worlds.md` (item 69: presets as
+worlds, lessons told along their runs, the world language at the end), `docs/plans/history_roadtree.md`, the owner's
+notes to item 70, `.claude/skills/delegation/SKILL.md`.
 
 An hourly routine (trig_01UL21RxjQ8sezDQgQprFMZQ) wakes this session to resume work stopped by a usage limit.
-Sources that could not be verified are listed in `docs/sources/UNVERIFIED.md` (built by
-`tools/unverified_sources.py`), for the owner to find.
+Unverified sources: `docs/sources/UNVERIFIED.md` (`tools/unverified_sources.py`).
 
-Merged on 2026-10-12: the four-axis fix (a scene of four axes reads no cross product, A1.27); the sandbox's
-three-axis and four-axis views; the list of unverified sources; the Descartes lesson link; two lesson figures given
-captions and the book rebuilt.
+Merged on 2026-10-12: the four-axis fix; the sandbox's views; Tier 7's restitution law; Tier 8's pulley, repose and
+folio 116v (Tier 8 complete); the unverified-sources list; the worlds plan.
 
-Open, in merge order (a branch waits for every earlier tier's open branch; all have passed Opus review unless noted):
+Open, in merge order (all passed Opus review unless noted):
 
 | Tier | Branch | State |
 | --- | --- | --- |
-| 7 | `wip/tier7-restitution-speed` | merged locally by the coordinator, its tests running |
-| 8 | `wip/tier8-pulley`, `wip/tier8-repose`, `wip/tier8-folio-shelf` | next in the train |
-| 13b | `wip/tier13b-batch3` | the Sun's pull arriving late |
-| 13a | `wip/tier13a` | 13a.0 diffusion passed; 13a.1 advection, the grid as a Scene system and its view built; the speed control in build; review of 13a.1 next |
-| 14a | `wip/tier14a`, `wip/tier14a-tunnel` | waves of matter, tunnelling, the double slit |
-| 14b | `wip/tier14b` | hydrogen by Numerov, the Balmer lines against NIST ASD 5.12, A14b.1 to 4 |
-| 14c | `wip/tier14c` | built, review next: Stern–Gerlach, two spins, CHSH (2√2 against Hensen 2015's 2.42 ± 0.20), data and notes; the spin beam and pairs as Scene systems built; presets next |
-| 14d | `wip/tier14d` | in build: the black body against FIRAS |
-| 15a, 15b | `wip/tier15a`, `wip/tier15b` | clocks in gravity; Mercury and black-hole orbits |
-| 15c | `wip/tier15c` | deflection and the Shapiro delay (passed after the reviewer's fixes), the preset SHAPIRO_DELAY_CASSINI |
-| 15d | `wip/tier15d` | the Hulse–Taylor decay (passed after fixes: −2.40263(6) × 10⁻¹², 1.16σ from the measurement); the chirp and GW150914 in build |
-| history | `wip/history-skeleton` | 142 nodes across all fourteen lanes; the Opus duplicates review running; then more nodes per lane and the full Phase 1r review, then the book session is told |
-
-The status tier by tier and the plans to the end are in `docs/plans/status.md`.
-
-Cleanup. About 250 remote branches are fully merged into `main`; this session's GitHub proxy refuses branch
-deletion (403), so they stay until the owner deletes them. Saves of work stopped at limits are on
-`wip/saved/*` (the `-1012a` set has been taken up).
+| 13b | `wip/tier13b-batch3` | merging (tests running) |
+| 13a | `wip/tier13a` | 13a.0 to 13a.2 passed; the grid and the flow as Scene systems with views, the speed control, presets |
+| 14a | `wip/tier14a`, `wip/tier14a-tunnel` | waves of matter |
+| 14b | `wip/tier14b` | hydrogen against NIST |
+| 14c | `wip/tier14c` | spin, Bell |
+| 14d | `wip/tier14d` | quantum statistics, white dwarfs (m_u) |
+| 14e | `wip/tier14e` | nuclei, alpha decay |
+| 15a to 15d | `wip/tier15a` to `wip/tier15d` | clocks, orbits, light, gravitational waves |
+| 16a, 16b | `wip/tier16a` (on 14a), `wip/tier16b` (on 16a and 14b) | Dirac; fine structure; 16b's presets built after review |
+| 17a to 17d | `wip/tier17a`, `wip/tier17b`, `wip/tier17c` (in build), `wip/tier17d` (in review) | Casimir; the anomaly; Ising; the Z and W |
+| 18a | `wip/tier18a` | cosmology; the expanding universe as a world in build |
+| 19 | `wip/tier19` (on 14d) | polytropes; Saha in build |
+| worlds pilot | `wip/worlds-pilot-bridge` | the Millennium Bridge's walkers as a Scene system (emergent threshold 65.7 against 63.5); preset family and lesson in build |
+| history | `wip/history-skeleton` | 155 nodes, all lanes; three review passes done |
 
 For the owner's local full-suite run: `main` at its head; the tests reviewers named are in the record lines of
 `.claude/skills/delegation/SKILL.md`.

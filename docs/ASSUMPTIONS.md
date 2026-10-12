@@ -241,6 +241,12 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A8.21 | 8 | engine | A joint island's error in Lohner's turned frame, estimated | - |
 | A8.22 | 8 | simulation | The scene's choice of error frame | - |
 | A8.23 | 8 | engine | A round body touches at its rim | - |
+| A8.24 | 8 | engine | Static friction grows with the time at rest | - |
+| A8.25 | 8 | engine | A round body leaves a convex corner when its ranges decide that the corner cannot push | - |
+| A8.26 | 8 | engine | A string over a wheel is inextensible and held taut | - |
+| A8.27 | 8 | engine | A massive wheel turns without slipping, its two rows | - |
+| A8.28 | 8 | engine | The string has no mass | - |
+| A8.29 | 8 | engine | The wheel's axle is frictionless | - |
 | A9.1 | 9 | engine | Hooke's law | - |
 | A9.2 | 9 | engine | A spring has no mass | - |
 | A9.3 | 9 | engine | Damping is linear | - |
@@ -450,9 +456,9 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A13.10 | 13 | engine | Each body carries a proper time | - |
 | A13.11 | 13 | engine | Velocities compose by Lorentz's rule | - |
 | A13.13 | 13 | engine | Newton's mechanics is the slow limit | - |
-| A13.14 | 13 | simulation | No rigid body in a relativistic scene yet | - |
-| A13.15 | 13 | simulation | No force at a distance in a relativistic scene yet | - |
-| A13.16 | 13 | simulation | Gravitation stays Newton's, outside a relativistic scene | - |
+| A13.14 | 13 | simulation | No rigid body in a relativistic scene: it is the limit of infinite sound speed | - |
+| A13.15 | 13 | simulation | No spring at once in a relativistic scene | - |
+| A13.16 | 13 | simulation | No gravitation at once in a relativistic scene | - |
 | A13.18 | 13 | engine | A flash of light moves at c | - |
 | A13.19 | 13 | simulation | Newton's or Einstein's mechanics, chosen before a run | - |
 | A13.20 | 13 | simulation | The scene's clock is its frame's; each body keeps its own | - |
@@ -462,4 +468,15 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A13.27 | 13 | simulation | A body without a mass keeps a given proper acceleration | - |
 | A13.28 | 13 | engine | A light clock's mirrors move together, at any angle to the motion | - |
 | A13.29 | 13 | simulation | A clock's rate is set by its speed alone | - |
+| A13.30 | 13 | simulation | Gravity's change travels at c, a what if of its direction | - |
+| A13a.0.1 | 13 | engine | The dye is a field on a uniform grid, and its ends pass no dye | - |
+| A13a.0.2 | 13 | engine | Fick's law with a constant diffusivity gives the diffusion equation | - |
+| A13a.0.3 | 13 | engine | The explicit scheme is stable only for r at most one half | - |
+| A13a.0.4 | 13 | engine | Crank-Nicolson is stable for every diffusion number | - |
+| A13a.0.5 | 13 | engine | The truncation error is second order in dx at a fixed diffusion number | - |
+| A13a.1.1 | 13 | engine | The current carries the dye by the upwind flux form, and the Courant number is at most one | - |
+| A13a.1.2 | 13 | engine | The grid of the current is periodic: the dye leaving one end enters the other | - |
+| A13a.1.3 | 13 | engine | Advection and diffusion are split: one step of each in turn, labelled first order | - |
+| A13a.2.1 | 13 | engine | The velocity is incompressible, periodic and of constant density, and the projection removes its divergence | - |
+| A13a.2.2 | 13 | engine | The walled cavity: a staggered grid, no slip by ghost cells, and the pressure's Neumann condition at each wall | - |
 | A17d.1 | 17d | engine | The Z's widths and the W mass are tree level, with the QCD factor on quarks | - |

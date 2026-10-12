@@ -63,6 +63,7 @@ JOINTS = (
     ("distance", "Distance: two points held a length apart"),
     ("rope", "Rope: a distance joint that pulls and cannot push"),
     ("revolute", "Revolute: a pin about which the bodies turn freely"),
+    ("pulley", "Pulley: a string over a wheel on a fixed axle, between two bodies"),
 )
 FIXED = "a fixed place"
 FROM_DATA = "typed"
@@ -229,6 +230,10 @@ class ConstraintsSection(Section):
         self.kinetic_data.activated.connect(
             lambda _: self._data_chosen(self.kinetic, self.kinetic_data)
         )
+        self.rest_law = QCheckBox("Static μ grows with the time at rest (Coulomb's oak, A8.24)")
+        self.rest_law.setToolTip(
+            "Typed kinetic μ is μ_0, typed static μ is μ_∞, the time scale 0.943 s; both typed"
+        )
         self.friction_button = QPushButton("Set")
         self.friction_button.setToolTip("Give this pair of surfaces these coefficients")
         self.friction_clear = QPushButton("Clear")
@@ -242,6 +247,7 @@ class ConstraintsSection(Section):
         )
         form.addRow("Static μ", _row(self.static, self.static_data))
         form.addRow("Kinetic μ", _row(self.kinetic, self.kinetic_data))
+        form.addRow("Rest", self.rest_law)
         form.addRow("", _row(self.friction_button, self.friction_clear))
         self.friction_note = caption()
         self.add(form)
@@ -263,6 +269,18 @@ class ConstraintsSection(Section):
             )
         self.length = _short(field("now"))
         self.length.setToolTip("The length in metres; blank, the distance they are apart now")
+        self.axle_row, third, self.axle = components_row("c", "position")
+        for widget in third:
+            widget.setVisible(False)
+        for line in self.axle:
+            line.setToolTip("A pulley's axle, the wheel's centre: a fixed place, typed (A8.26)")
+        self.radius = _short(field("m"))
+        self.radius.setToolTip("A pulley's wheel radius in metres (A8.26)")
+        self.wheel_mass = _short(field("ideal"))
+        self.wheel_mass.setToolTip(
+            "A pulley's wheel mass in kilograms, a disc pinned at the axle (A8.27); blank, an "
+            "ideal wheel of no inertia (A8.26)"
+        )
         self.add_button = QPushButton("Add joint")
         self.add_button.clicked.connect(self._joint_added)
         self.chosen_joint = _combo([], "The joint to take away")
@@ -278,9 +296,13 @@ class ConstraintsSection(Section):
         form.addRow("Holds", _row(self.first, QLabel("and"), self.second))
         form.addRow("Anchor", self.anchor_row)
         form.addRow("Other anchor", self.anchor_second_row)
+        form.addRow("Axle", self.axle_row)
+        form.addRow("Wheel", _row(QLabel("radius, m"), self.radius, QLabel("mass, kg"),
+                                  self.wheel_mass))  # fmt: skip
         form.addRow("Length, m", _row(self.length, self.add_button))
         form.addRow("Joints", _row(self.chosen_joint, self.remove_button))
         self.kind.activated.connect(lambda _: self._show_kind())
+        self._show_kind()
         self.add(form)
         self.add(self.joints_note)
 
@@ -302,6 +324,7 @@ class ConstraintsSection(Section):
             self.first_surface.currentText(), self.second_surface.currentText(),
             self.static.text(), self.kinetic.text(),
             self._label(self.static_data), self._label(self.kinetic_data),
+            rest_law=self.rest_law.isChecked(),
         )  # fmt: skip
 
     def _friction_cleared(self):
@@ -316,13 +339,17 @@ class ConstraintsSection(Section):
             [line.text() for line in self.anchor_first[:2]],
             None if kind == "revolute" else [line.text() for line in self.anchor_second[:2]],
             "" if kind == "revolute" else self.length.text(),
+            [line.text() for line in self.axle[:2]], self.radius.text(), self.wheel_mass.text(),
         )  # fmt: skip
 
     def _show_kind(self):
-        """A revolute joint has one pivot and no length."""
+        """A revolute joint has one pivot and no length; a pulley alone has a wheel."""
         revolute = self.kind.currentData() == "revolute"
+        pulley = self.kind.currentData() == "pulley"
         self.anchor_second_row.setEnabled(not revolute)
         self.length.setEnabled(not revolute)
+        for widget in (self.axle_row, self.radius, self.wheel_mass):
+            widget.setEnabled(pulley)
 
     def _show_body_surface(self):
         self.surface.setCurrentText(self._surface_of.get(self.body_surface.currentData()) or "")
@@ -386,6 +413,19 @@ class ConstraintsSection(Section):
                 f"{first} on {second}: μ static {figure_text(row['static'], 4)} "
                 f"({row['static_origin']}), μ kinetic {figure_text(row['kinetic'], 4)} "
                 f"({row['kinetic_origin']})"
+            )
+        for row in found["friction"]:
+            law = row.get("repose")
+            if law and law["form"] == "saturating":
+                first, second = row["surfaces"]
+                rows.append(
+                    f"{first} on {second} rests: μ(t) = μ_∞ − (μ_∞ − μ_0) e^(−t/τ), μ_0 "
+                    f"{law['mu0']:.4g}, μ_∞ {law['mu_inf']:.4g}, τ {law['tau']:.4g} s"
+                )
+        for pair in found.get("resting", []):
+            first, second = pair["bodies"]
+            rows.append(
+                f"{first} and {second} have rested {pair['rest']:.4g} s (A8.24)"
             )
         self.friction_note.setText(
             "; ".join(rows) or "No pair has a row: every pair is frictionless (A8.16)."

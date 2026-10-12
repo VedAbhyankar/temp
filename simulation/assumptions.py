@@ -1685,34 +1685,43 @@ TIER11A_ASSUMPTIONS = (
 
 _REL = "simulation.relativity"
 _RSCENE = "tests/test_tier13b_scene.py::"
+_FINITE = "tests/test_tier13b_finite_propagation.py::"
 
 TIER13B_ASSUMPTIONS = (
     Assumption(
         "A13.14",
-        "No rigid body in a relativistic scene yet",
-        "A rigid body moves its far side in the step it is pushed, faster than light; a "
-        "relativistic scene refuses it until its contraction, lag and rim speed are declared.",
+        "No rigid body in a relativistic scene: it is the limit of infinite sound speed",
+        "A rigid body moves its far side in the step it is pushed, the limit of infinite sound "
+        "speed (A7.21) and a signal faster than light; a relativistic scene refuses it and "
+        "names Tier 9's chain at its sound speed a sqrt(k/m) as the body it stands for.",
         [f"{_REL}.Relativity.refusals", f"{_SCENE}.add_rigid_body"],
-        [f"{_RSCENE}test_relativity_is_chosen_before_a_run_and_refuses_a_planets_pull",
+        [f"{_FINITE}test_a_rigid_body_is_refused_as_the_limit_of_infinite_sound_and_pointed_to_"
+         "the_chain",
          "tests/test_tier13b_barn_and_pole.py::test_a_rigid_pole_is_refused_and_its_rear_cannot"
          "_learn_of_the_stop_before_light_could_tell_it"],
     ),  # fmt: skip
     Assumption(
         "A13.15",
-        "No force at a distance in a relativistic scene yet",
-        "A massless spring acts at once along its length; a relativistic scene refuses it until "
-        "its flag is built.",
-        [f"{_REL}.Relativity.refusals"],
-        [f"{_RSCENE}test_relativity_is_chosen_before_a_run_and_refuses_a_planets_pull"],
-    ),
+        "No spring at once in a relativistic scene",
+        "A massless spring or dashpot pushes both its ends at once across its length; a "
+        "relativistic scene refuses it, and a chain or slinky made of them, and names the chain "
+        "whose push crosses at a sqrt(k/m), in a Newtonian scene where that is far below c.",
+        [f"{_REL}.Relativity.refusals", f"{_SCENE}._refuse_at_once", f"{_SCENE}.add_spring",
+         f"{_SCENE}.add_chain"],
+        [f"{_FINITE}test_a_spring_is_refused_in_a_relativistic_scene_and_pointed_to_the_chain"],
+    ),  # fmt: skip
     Assumption(
         "A13.16",
-        "Gravitation stays Newton's, outside a relativistic scene",
-        "Newton's pull acts at once; a relativistic scene refuses a planet, gravitation and a "
-        "uniform field until their flags and bounds are built.",
-        [f"{_REL}.Relativity.refusals"],
-        [f"{_RSCENE}test_relativity_is_chosen_before_a_run_and_refuses_a_planets_pull"],
-    ),
+        "No gravitation at once in a relativistic scene",
+        "Newton's pull acts at once (A5.1); a relativistic scene refuses gravitation between "
+        "bodies, a planet's pull and a uniform field, and names gravity at light's speed "
+        "(A13.30) in their place.",
+        [f"{_REL}.Relativity.refusals", f"{_SCENE}.set_gravitation", f"{_SCENE}.set_planet",
+         f"{_SCENE}.set_gravity"],
+        [f"{_FINITE}test_newtons_gravitation_at_once_is_refused_and_gravity_at_light_speed_"
+         "offered",
+         f"{_RSCENE}test_relativity_is_chosen_before_a_run_and_refuses_a_planets_pull"],
+    ),  # fmt: skip
     Assumption(
         "A13.19",
         "Newton's or Einstein's mechanics, chosen before a run",
@@ -1772,6 +1781,23 @@ TIER13B_ASSUMPTIONS = (
         [f"{_REL}.gravity_left_out", f"{_REL}.RelativisticPhase.proper_time"],
         ["tests/test_tier13b_presets.py::test_a_gps_clock_falls_seven_microseconds_a_day_behind"
          "_and_its_height_is_named_as_left_out"],
+    ),  # fmt: skip
+    Assumption(
+        "A13.30",
+        "Gravity's change travels at c, a what if of its direction",
+        "In a relativistic scene with gravity at light's speed each body is pulled by G M m/r^2 "
+        "toward each other body's retarded place, the moment found by bisection as a proven "
+        "range; before the start each body moved uniformly at its start velocity. For a source "
+        "at rest before and after a move it agrees with general relativity's weak field once "
+        "the news has passed; for one in uniform motion it keeps an aberration of order v/c "
+        "that general relativity cancels.",
+        [f"{_SCENE}.set_gravity_at_light_speed", f"{_REL}._world_place",
+         "engine.tier13b_relativity.gravity.retarded_moment",
+         "engine.tier13b_relativity.gravity.retarded_pull"],
+        [f"{_FINITE}test_the_earth_feels_the_suns_move_499_seconds_later_and_not_before",
+         f"{_FINITE}test_the_retarded_moment_is_a_light_delay_and_its_range_holds_it",
+         f"{_FINITE}test_newtons_gravitation_at_once_is_refused_and_gravity_at_light_speed_"
+         "offered"],
     ),  # fmt: skip
 )
 

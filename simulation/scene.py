@@ -99,6 +99,7 @@ from engine.tier6_rotation import closed_form as turning
 from engine.tier6_rotation.body import RigidBody
 from engine.tier6_rotation.units import NEWTON_METRE, RADIAN_PER_SECOND
 from engine.tier7_collision.static import StaticBody
+from engine.tier8_constraints.friction import ReposeLaw, SaturatingRepose
 from simulation import constraints as holding
 from engine.tier9_oscillation import air_drag, driving
 from engine.tier9_oscillation import spring as elements
@@ -118,6 +119,7 @@ from simulation.einstein import EinsteinMixin
 from simulation import lagrangian_systems as generalized
 from simulation.counted import CountedMixin
 from simulation.demon import DemonMixin
+from simulation.grid_field import GridFieldMixin
 from simulation.engines import EnginesMixin
 from simulation.fluids import FluidsMixin
 from simulation.induction import InductionMixin
@@ -603,6 +605,7 @@ class Scene(
     MovingFieldsMixin,
     DemonMixin,
     BrownianMixin,
+    GridFieldMixin,
     EinsteinMixin,
     GasesMixin,
     PhasePatchMixin,
@@ -929,12 +932,8 @@ class Scene(
             raise ValueError("a rigid body turns in a plane: its scene has two axes (A6.9)")
         self._norm_refuses("a rigid body, its contacts' energies")  # A1.26
         self._hand_refuses("a rigid body, its torques and contacts")  # A1.27
-        if self._relativity.on:  # A13.14: no rigid body in a relativistic scene
-            raise relativity.RelativityError(
-                "a rigid body moves its far side in the step its near side is pushed: a signal "
-                "through it faster than light, which in some frame arrives before it is sent; "
-                "a relativistic scene builds a long body from separate pieces (A13.14)"
-            )
+        if self._relativity.on:  # A13.14: a rigid body is A7.21's limit of infinite sound
+            raise relativity.RelativityError(relativity.RIGID_BODY)
         obj = self.add_body(name, x, v, mass, color=color)
         obj.particle = RigidBody(
             x, v, mass, shape, orientation, omega, self.rule("A2.2")
@@ -1259,16 +1258,41 @@ class Scene(
         self._constraints.surfaces.set_surface(object_id, surface)
         logger.info("set_surface: %s %r", object_id, surface)
 
-    def set_friction(self, first, second, static, kinetic):
+    def set_friction(self, first, second, static, kinetic, repose=None):
         """A8.3, A8.16: a pair of surfaces' coefficients of static and kinetic friction, each a
         plain number (chosen) or a dataset's Measurement (measured); both None take the row
-        away. Chosen before a run."""
+        away. repose: None for a constant static coefficient; (mu0, b, c), plain numbers, for
+        Dieterich's law mu_s(t) = mu0 + b ln(1 + t / c) of the time at rest; or a
+        SaturatingRepose, mu_s(t) = mu_inf - (mu_inf - mu0) exp(-t / tau) (A8.24). Chosen
+        before a run."""
         if not self._at_start():
             raise ValueError("friction is chosen before a run (A8.16)")
         self._tier8("friction")
-        self._constraints.surfaces.set_friction(first, second, static, kinetic,
-                                                self.rule("A8.3"))  # A8.3, as bent  # fmt: skip
-        logger.info("set_friction: %r %r %s %s", first, second, static, kinetic)
+        if repose is None or isinstance(repose, SaturatingRepose):
+            law = repose  # A8.24: the saturating form, built by the caller
+        else:
+            law = ReposeLaw(*repose)  # A8.24: Dieterich's form, from its three numbers
+        self._constraints.surfaces.set_friction(
+            first, second, static, kinetic, self.rule("A8.3"), law
+        )  # A8.3, as bent; A8.24 the law
+        logger.info("set_friction: %r %r %s %s repose %s", first, second, static, kinetic, repose)
+
+    def set_rest_age(self, first_id, second_id, seconds):
+        """A8.24: a pair in contact at the start with `seconds` already at rest, a quantity of
+        time. Its sticking counter starts there, from the start of the run, so a run can begin at a rest time
+        (Coulomb's rest ages, arts. 9 and 10); the counter runs on while the pair sticks and
+        stops when it slides. Chosen before a run, with the pair's surfaces (A8.16)."""
+        if not self._at_start():
+            raise ValueError("a rest age is chosen before a run (A8.24)")
+        require(seconds, SECOND, "a rest age")
+        if seconds.lower < 0.0:  # A8.24: a rest age is at least zero
+            raise ValueError(f"a rest age is at least zero, not {seconds} (A8.24)")
+        for object_id in (first_id, second_id):
+            if object_id not in self._objects:  # A8.16: a pair is two bodies that touch
+                raise ValueError(f"no body {object_id!r} in this scene (A8.24)")
+        self._tier8("rest age")
+        self._constraints.rest[frozenset((first_id, second_id))] = seconds.value  # A8.24
+        logger.info("set_rest_age: %s %s %s", first_id, second_id, seconds)
 
     def friction_of(self, first, second):
         """The pair of surfaces' row, a simulation.surfaces.Pair, or None: frictionless."""
@@ -1296,12 +1320,43 @@ class Scene(
         return self._add_joint("rope", name, first_id, anchor_first, second_id, anchor_second,
                                length)  # fmt: skip
 
+    def add_pulley(self, name, first_id, anchor_first, second_id, anchor_second, axle, radius,
+                   length=None, wheel_mass=None):  # fmt: skip
+        """A8.26: a string `name` over a fixed wheel, its centre `axle` and radius `radius`
+        (places and a length now), its ends at the anchors of the first and second bodies. The
+        string leaves the wheel at the tangent points axle -/+ radius x, and is held taut at
+        its legs' length now if `length` is None. With `wheel_mass` None the wheel is ideal, of no
+        inertia (A8.26); with a mass, a disc of the radius pinned at the axle by a revolute joint,
+        the string taking two rows, one a leg, without slip (A8.27)."""
+        if second_id is None:
+            raise ValueError("a pulley's string runs between two bodies; a fixed place is refused")
+        self._checked(axle, METRE, "a pulley's axle")
+        require(radius, METRE, "a pulley's radius")
+        if radius.lower <= 0.0:
+            raise ValueError(f"a pulley's radius is above zero, not {radius!r}")
+        if length is None:
+            across = radius * Vector(1.0 * DIMENSIONLESS, 0.0 * DIMENSIONLESS)  # R x
+            tangent_1, tangent_2 = axle - across, axle + across
+            length = (anchor_first - tangent_1).magnitude() + (anchor_second - tangent_2).magnitude()
+        wheel_id = None
+        if wheel_mass is not None:  # A8.27: a disc of the radius, pinned at the axle
+            from engine.tier6_rotation import shapes
+
+            wheel = self.add_rigid_body(
+                f"{name} wheel", x=axle, v=Vector(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+                mass=wheel_mass, shape=shapes.Disc(radius))  # fmt: skip
+            self.add_revolute_joint(f"{name} axle", wheel.id, axle)
+            wheel_id = wheel.id
+        return self._add_joint("pulley", name, first_id, anchor_first, second_id, anchor_second,
+                               length, axle=axle, radius=radius, wheel_id=wheel_id)  # fmt: skip
+
     def add_revolute_joint(self, name, first_id, pivot, second_id=None):
         """A8.15: a revolute joint `name` pinning the first body to the second, or to a fixed
         place, at `pivot`, a place in the scene now, about which they turn freely."""
         return self._add_joint("revolute", name, first_id, pivot, second_id, pivot, None)
 
-    def _add_joint(self, kind, name, first_id, anchor_first, second_id, anchor_second, length):
+    def _add_joint(self, kind, name, first_id, anchor_first, second_id, anchor_second, length,
+                   axle=None, radius=None, wheel_id=None):  # fmt: skip
         """A joint, its anchors kept in each body's own frame; at any moment (A8.15)."""
         state = self._constraints
         if name in state.joints:
@@ -1320,7 +1375,7 @@ class Scene(
         )
         self._tier8("a joint")
         record = holding.JointRecord(name, kind, first_id, local_first, second_id, local_second,
-                                     length)  # fmt: skip
+                                     length, axle, radius, wheel_id)  # fmt: skip
         state.joints[name] = record
         self._laws_restart(f"the joint {name} was added")  # A8.15
         logger.info("add_%s_joint: %s %s %s", kind, name, first_id, second_id)
@@ -1812,6 +1867,8 @@ class Scene(
         if on and self._universe.is_bent("A2.3"):  # A2.3: Aristotle's step takes no pulls
             raise ValueError(f"this universe bends A2.3: {self._universe.rule('A2.3')}; its "
                              "step moves bodies by their own weight and pushes alone (A2.3)")  # fmt: skip
+        if on:
+            self._refuse_at_once(relativity.GRAVITY_AT_ONCE)  # A13.16: Newton's pull at once
         if on and "gravitation" not in self._fields:
             power = self.rule("A5.3")  # A5.3, the power of distance as the universe has it
             if self._axes > 3:  # A1.14, A5.3: Gauss's law in d axes, the pull as 1 / r^(d - 1)
@@ -2383,6 +2440,7 @@ class Scene(
         or to the fixed point `anchor`: k in N/m, its rest length (the distance between its
         ends now if None), and a cubic term in N/m^3 (None for none). `meets`: its two bodies
         meet and stick if they would pass each other (A9.13). Added at any moment."""
+        self._refuse_at_once(relativity.SPRING_AT_ONCE)  # A13.15: a spring is a body
         there = self._ends(first_id, second_id, anchor)
         here = self._objects[first_id].particle.x
         rest = (there - here).magnitude() if rest_length is None else rest_length
@@ -2398,6 +2456,7 @@ class Scene(
         `second_id`, or to the fixed point `anchor`: b in kg/s, surely at least zero unless
         `source` names what feeds a damping below zero ("wind", "walkers"). Added at any
         moment."""
+        self._refuse_at_once(relativity.SPRING_AT_ONCE)  # A13.15: a dashpot acts at once too
         self._ends(first_id, second_id, anchor)
         record = oscillation.Record(elements.Dashpot(damping, source), first_id, second_id, anchor)
         self._oscillation.add(self._oscillation.dashpots, name, record)
@@ -2557,6 +2616,7 @@ class Scene(
         joined by springs of `stiffness`; `ends` "free", "fixed" or "fixed-free" (fixed at
         `start`); `meets`: neighbours that would pass each other meet and stick. Returns the
         bodies' ids, from `start`."""
+        self._refuse_at_once(relativity.SPRING_AT_ONCE)  # A13.15: its links act at once
         ids = oscillation.add_chain(self, name, count, start, end, mass, stiffness, ends,
                                     rest_length, meets)  # fmt: skip
         logger.info("add_chain: %s of %d, %s", name, count, ends)
@@ -2566,6 +2626,7 @@ class Scene(
         """A9.13: an ideal slinky named `name`, of `mass` and `stiffness` end to end, as `count`
         bodies hung in balance below the fixed point `top` in the scene's pull; remove the
         spring "<name> top" to let it go. Returns the bodies' ids, from the top."""
+        self._refuse_at_once(relativity.SPRING_AT_ONCE)  # A13.15: its links act at once
         ids = oscillation.add_slinky(self, name, mass, stiffness, count, top)
         logger.info("add_slinky: %s of %d", name, count)
         return ids
@@ -2821,6 +2882,8 @@ class Scene(
         if on and (refused := self._relativity.refusals(self)):
             raise relativity.RelativityError(refused)
         self._relativity.on = bool(on)
+        if not on:
+            self._relativity.gravity_at_c = False  # A13.30: a relativistic scene's alone
         for obj in self._objects.values():
             if on:
                 self._relativity.adopt(obj, self)
@@ -2836,6 +2899,43 @@ class Scene(
             self._restart(obj)
         self._world = None
         logger.info("set_relativity: %s", on)
+
+    def _refuse_at_once(self, reason):
+        """A13.14 to A13.16: a relativistic scene refuses a force that acts at once across a
+        distance, with the reason naming what replaces it."""
+        if self._relativity.on:  # A13.15, A13.16: no signal faster than light
+            raise relativity.RelativityError(reason)
+
+    @property
+    def gravity_at_light_speed(self):
+        """Whether each body is pulled toward the others' retarded places (A13.30)."""
+        return self._relativity.gravity_at_c
+
+    def set_gravity_at_light_speed(self, on):
+        """A13.30: in a relativistic scene, each body with a mass pulled by every other toward
+        its retarded place, G M m / r^2, the pull's change carried at c; chosen before a run.
+        Before the start each body is taken to have moved uniformly at its start velocity."""
+        if on and not self._relativity.on:  # A13.30: Newton's scene has its pull at once (A5.1)
+            raise relativity.RelativityError(
+                "gravity at light's speed is a relativistic scene's: a Newtonian scene's pull "
+                "acts at once (A5.1); choose Einstein's mechanics first (A13.30)"
+            )
+        if not self._at_start():  # A13.30: one law of gravity through a run
+            raise ValueError("gravity at light's speed is chosen before a run; reset first")
+        self._relativity.gravity_at_c = bool(on)
+        logger.info("set_gravity_at_light_speed: %s", on)
+
+    def _pull_at_light_speed(self):
+        """A13.30: each body's pull from the others' retarded places, set for the step ahead
+        as its force "gravity at c", its calculator's stretch begun with it (A13.7)."""
+        totals = {}
+        for row in relativity.retarded_pulls(self):
+            force = row["force"]
+            totals[row["id"]] = force if row["id"] not in totals else totals[row["id"]] + force
+        for object_id, force in totals.items():
+            obj = self._objects[object_id]
+            obj.forces["gravity at c"] = force
+            self._begin_phase(obj, edited="gravity")
 
     @property
     def speed_of_light(self):
@@ -3074,6 +3174,8 @@ class Scene(
         set, changed or taken away at any moment."""
         if self._axes == 1:  # A2.17
             raise ValueError("a field needs a scene of two or three axes")
+        if field is not None:
+            self._refuse_at_once(relativity.GRAVITY_AT_ONCE)  # A13.16: a field set at once
         if field is None:
             for registry in (self._fields, self._members, self._on):
                 registry.pop("uniform field", None)
@@ -3133,6 +3235,8 @@ class Scene(
                 "a centred planet's origin is its centre: a place on it is given by "
                 "ground_place; a latitude of the origin is refused (A5.27)"
             )
+        if planet is not None:
+            self._refuse_at_once(relativity.GRAVITY_AT_ONCE)  # A13.16: a planet's pull at once
         if turning and not centred:
             if planet is None or latitude is None:  # A5.30: a turning planet, at a latitude
                 raise ValueError(
@@ -4145,6 +4249,8 @@ class Scene(
                 growing.at(middle, self._step_size)
             if world and self._world_bodies():
                 self.world().step(self._step_size)  # A5.7: the World steps the bodies with a mass
+            if self._relativity.on and self._relativity.gravity_at_c:  # A13.30: news at c
+                self._pull_at_light_speed()
             self._oscillation.step(self)  # A9.17: the springs step the bodies they hold
             self._charges.step(self)  # A11.12: Boris steps the charges
             for obj in self._objects.values():

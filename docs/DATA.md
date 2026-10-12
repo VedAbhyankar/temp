@@ -46,6 +46,19 @@ prediction beside the measurement, and the tier that fails it is the next tier's
   prediction allows lies at or below the bound, and excluded when every value lies above it; the separation
   reads |prediction| over the bound.
 
+## A model's own error (2026-10-12, owner item 72)
+
+A theory truncated at some order (leading order, tree level, a series cut after k terms, a fitted model with its
+scatter) carries its model error beside its numerical range, as a labelled standard uncertainty:
+
+- where the next term is computed, the model error is the size of the first omitted term;
+- where it is not, a labelled estimate of its size taken from a cited source; the residual being judged is excluded as a source;
+- for a fitted model, the residual standard deviation of its fit (Tier 14e).
+
+A comparison with data combines the model error and the measured σ in quadrature, under the convention above. A
+truncated theory is refused only where its expansion breaks down: where successive terms stop decreasing in size, the
+check citing the assumption that states the expansion. A fixed percentage threshold is never the refusal rule.
+
 ## Provenance: no figure without its source
 
 - Each dataset is a module in `simulation/datasets/`, registered in `simulation/datasets/__init__.py`.
@@ -63,6 +76,21 @@ prediction beside the measurement, and the tier that fails it is the next tier's
   `docs/sources/TO_READ.md`.
 - Where sources disagree (Le Verrier's 1859 figure for Mercury beside Newcomb's of 1882 and Clemence's of 1947),
   each is its own measurement, and the lesson tells the story of the disagreement.
+
+## Reference flows without a dataset module: the lid-driven cavity (13a.2.2)
+
+- Source: Ghia, U., Ghia, K. N. and Shin, C. T. (1982), "High-Re solutions for incompressible flow using the
+  Navier-Stokes equations and a multigrid method", Journal of Computational Physics 48, 387-411, DOI
+  10.1016/0021-9991(82)90058-4 (Crossref record confirmed on 2026-10-12, title, journal, volume and pages).
+- Table I, Re = 100: u along the vertical centreline x = 1/2 at 17 points of y. The minimum u = -0.21090 at
+  y = 0.4531 is recorded from memory of that table. The paper was not opened, so the value is UNVERIFIED and has
+  no uncertainty stated by the source; it is not a dataset module, and no comparison may cite it as traced until
+  the table is read. The test `tests/test_tier13a_cavity.py` uses it with the tolerance stated in that test.
+- The comparison's own uncertainty is the grid's: the walled code at N = 16, 24 and 32 gives minima of -0.1754,
+  -0.1868 and -0.1927 (A13a.2.2, measured), the relative differences from Ghia 16.9 %, 11.4 % and 8.6 %.
+  Richardson's extrapolation of the three gives the observed order 0.872 and the limit -0.2137, with the labelled
+  error estimate 0.0030 (the spread from the limit at order one, -0.2107); the gap to Ghia's -0.21090 is 0.0028.
+  The value is u at the table's place y = 0.4531; the profile's minimum can lie a little below it (`docs/tier_notes/tier13a.md`).
 
 ## In a preset
 

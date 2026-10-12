@@ -23,6 +23,7 @@ import re
 
 from engine.tier0_kinematics_scalar.assumptions import ASSUMPTIONS as TIER0_ENGINE
 from engine.tier0_kinematics_scalar.quantity import (
+    DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
     SECOND,
@@ -99,6 +100,7 @@ from simulation import rigidity as limits
 from simulation import universe as universes
 from simulation.assumptions import TIER13B_ASSUMPTIONS as TIER13B_SIMULATION
 from engine.tier13b_relativity.assumptions import ASSUMPTIONS as TIER13B_ENGINE
+from engine.tier13a_continuum.assumptions import ASSUMPTIONS as TIER13A_ENGINE
 from engine.tier17d_standard_model.assumptions import ASSUMPTIONS as TIER17D_ENGINE
 from simulation import relativity as relativistic
 from simulation.scene import ScheduledForce, Watch
@@ -717,6 +719,7 @@ def assumptions_held():
             ("simulation", "11c", TIER11C_SIMULATION),
             ("simulation", 12, TIER12_STATISTICAL_SIMULATION),
             ("simulation", 12, TIER12_GAS_SIMULATION),
+            ("engine", 13, TIER13A_ENGINE),
             ("engine", 13, TIER13B_ENGINE),
             ("engine", "17d", TIER17D_ENGINE),
             ("simulation", 13, TIER13B_SIMULATION),
@@ -1950,6 +1953,11 @@ def constraints(scene):
         else:
             p_b = scene.get_object(joint.second_id).particle.point(joint.local_second)
         gap = (p_b - p_a).magnitude()
+        if joint.kind == "pulley":  # A8.26: the string's length, the two legs from the tangents
+            across = joint.radius * Vector(1.0 * DIMENSIONLESS, 0.0 * DIMENSIONLESS)  # R x
+            gap = (p_a - (joint.axle - across)).magnitude() + (
+                p_b - (joint.axle + across)
+            ).magnitude()
         mine = rows.get(name, [])
         power = None
         bound = None
@@ -1976,6 +1984,16 @@ def constraints(scene):
     return found
 
 
+def _repose_of(pair):
+    """A pair's rest law as its three numbers, or None: a constant static coefficient (A8.24)."""
+    law = pair.friction.repose
+    if law is None:
+        return None
+    if hasattr(law, "mu_inf"):  # the saturating form: mu_0, mu_inf, tau
+        return {"form": "saturating", "mu0": law.mu0, "mu_inf": law.mu_inf, "tau": law.tau}
+    return {"form": "dieterich", "mu0": law.mu0, "b": law.b, "c": law.c}
+
+
 def friction(scene):
     """Each contact point with friction at the latest step, as plain data (A8.1, A8.2, A8.12):
     where it is, its normal and tangent, its normal force and friction force, the ceiling
@@ -1993,6 +2011,8 @@ def friction(scene):
             a, b = row["ids"]
             pair = state.surfaces.pair(a, b)
             static = None if pair is None else pair.static.value
+            if static is not None and pair.friction.repose is not None and row["state"] == "sticks":
+                static = row["mu"]  # A8.24: mu_s at the pair's rest time, as the step clamped it
             normal = row["partner"] / dt
             ceiling = None if static is None else static * normal
             half = None if static is None else math.degrees(math.atan(static.value))
@@ -2075,8 +2095,13 @@ def constraint_settings(scene):
             "kinetic": figure(pair.kinetic.value),
             "static_origin": pair.static.origin,
             "kinetic_origin": pair.kinetic.origin,
+            "repose": _repose_of(pair),  # A8.24: the rest law's three numbers, or None
         }
         for first, second, pair in scene.friction_table()
+    ]
+    resting = [  # A8.24: each touching pair's seconds at rest, its sliding stayed at zero
+        {"bodies": sorted(scene.get_object(i).name for i in key), "rest": float(seconds)}
+        for key, seconds in sorted(scene.constraint_state().rest.items(), key=lambda kv: sorted(kv[0]))
     ]
     surfaces = {
         obj.id: scene.surface(obj.id)
@@ -2095,6 +2120,7 @@ def constraint_settings(scene):
         "bodies": [{"id": i, "name": names(i), "surface": s} for i, s in surfaces.items()],
         "surface_names": sorted(known),
         "friction": table,
+        "resting": resting,
         "joints": [
             {
                 "name": name,

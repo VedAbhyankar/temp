@@ -50,9 +50,9 @@ class Pair:
 
     __slots__ = ("static", "kinetic", "friction")
 
-    def __init__(self, static, kinetic, rule=OURS):
+    def __init__(self, static, kinetic, rule=OURS, repose=None):
         self.static, self.kinetic = Coefficient(static), Coefficient(kinetic)
-        self.friction = Friction(self.static.value, self.kinetic.value, rule)  # A8.3
+        self.friction = Friction(self.static.value, self.kinetic.value, rule, repose)  # A8.3, A8.24
 
     def __repr__(self):
         return f"Pair({self.static}, {self.kinetic})"
@@ -74,14 +74,15 @@ class Surfaces:
                 raise ValueError(f"a surface is named by a word, not {surface!r}")
             self.of[object_id] = surface
 
-    def set_friction(self, first, second, static, kinetic, rule=OURS):
+    def set_friction(self, first, second, static, kinetic, rule=OURS, repose=None):
         """The pair's two coefficients, each a quantity (chosen) or a Measurement (measured);
-        None for both takes the row away (A8.3, A8.16); rule, the scene's A8.3."""
+        None for both takes the row away (A8.3, A8.16); rule, the scene's A8.3; repose, a
+        ReposeLaw for the static coefficient at rest, or None for a constant one (A8.24)."""
         key = frozenset((first, second))
         if static is None and kinetic is None:
             self.table.pop(key, None)
             return
-        self.table[key] = Pair(static, kinetic, rule)
+        self.table[key] = Pair(static, kinetic, rule, repose)
 
     def pair(self, first_id, second_id):
         """The Pair two bodies meet with, or None: frictionless, a body with no surface or a
