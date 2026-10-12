@@ -223,7 +223,7 @@ Huygens's rules reached the Royal Society in January 1669, after the Society's c
 
 #### The runs
 
-The preset `DESCARTES_RULES_OF_IMPACT` (`simulation/presets/universes.py`) has nine pairs on separate lines. The table gives each pair's velocities after the collision under Descartes's law and under our pair law (the same bodies, the bend undone), with the vector momentum Σ m u and the quantity of motion Σ m |u| before and after, from the runs at 0.3 s (step 0.1 ms):
+The preset [Descartes's rules of impact](preset:DESCARTES_RULES_OF_IMPACT) (`simulation/presets/universes.py`) has nine pairs on separate lines and shows that Descartes's quantity of motion is kept in all nine, while the vector momentum is kept in three. The table gives each pair's velocities after the collision under Descartes's law and under our pair law (the same bodies, the bend undone), with the vector momentum Σ m u and the quantity of motion Σ m |u| before and after, from the runs at 0.3 s (step 0.1 ms):
 
 | Rule | Descartes after (m/s) | Newton after (m/s) | Σ m u, Descartes | Σ m u, Newton | Σ m \|u\|, Descartes | Σ m \|u\|, Newton |
 |---|---|---|---|---|---|---|
