@@ -92,7 +92,7 @@ def test_below_the_critical_crowd_the_sway_dies():
     scene, deck = _deck_scene(40, seconds=60.0)
     assert scene.run()
     assert _sway(scene, deck) < START  # the sway dies: 5.5 mm from 10 mm, at N = 40 < N_c
-    assert scene.walker_order("W") < 0.5  # the phases stay near random, not in step
+    assert scene.walker_order("W") < 0.5  # the phases stay near random and out of step
 
 
 def test_above_the_critical_crowd_the_sway_grows():
