@@ -24,7 +24,7 @@ At t = 0.002 s, the scene stops.
 
 ### Look
 
-The lattice rows have three columns that agree to the digits shown: the energy from the modes, the continuum value −πħc / (24L), and their ratio less one. The third column, the deviation, is the one that matters; it is a pure number, so it does not change if the spacing a is changed.
+The energy from the modes and the continuum value −πħc / (24L) agree to six or seven digits and then part; the deviation column is where they part, and it sits on the predicted π² / (240 M²) column. The deviation is a pure number, so it does not change if the spacing a is changed.
 
 ### What it shows
 

@@ -14,7 +14,7 @@ Test: `tests/test_tier17a_fields.py`. It builds the modes with Tier 9's `chain.n
 
 In. A free scalar field of one spatial dimension on a lattice of N sites with spacing a, Dirichlet ends (u = 0 at the sites 0 and N + 1), its normal modes, the vacuum energy, the Euler–Maclaurin split of that energy, the Casimir energy in 1+1 dimensions, its force, and the 3D parallel plates' energy and pressure as the same mode sum in three dimensions.
 
-Out. Interactions; a massive field; periodic or mixed ends; the 3D sphere–plate geometry, stated here only through its proximity-force approximation and summed nowhere; any measured Casimir force.
+Out. Interactions; a massive field; periodic or mixed ends; the 3D sphere–plate geometry, stated here only through its proximity-force approximation and summed nowhere; a comparison of this tier's own with a measured Casimir force (Lamoreaux 1997 is quoted with its own summary only).
 
 ## Assumptions
 
@@ -58,6 +58,12 @@ Converting to the box's length, L = Ma and 1/θ = 2M/π:
 - surface: −ħc / (2a), the share of the two Dirichlet ends, independent of L;
 - Casimir: −(ħc / a)(θ/12 + θ³/720 + …) = −(ħc / a) π / (24 M) − … = −πħc / (24 L) − ….
 
+The sum also has a closed form, which checks the series exactly. With Σ_(n=1)^N sin(nθ) = sin(Nθ/2) sin(Mθ/2) / sin(θ/2), Mθ/2 = π/4 and Nθ/2 = π/4 − θ/2,
+
+S = sin(π/4 − θ/2) sin(π/4) / sin(θ/2) = ½ (cot(θ/2) − 1).
+
+The Laurent series cot x = 1/x − x/3 − x³/45 − 2x⁵/945 − …, at x = θ/2, gives ½ cot(θ/2) = 1/θ − θ/12 − θ³/720 − θ⁵/30240 − …, so S = 1/θ − ½ − θ/12 − θ³/720 − θ⁵/30240 − …, term for term the Euler–Maclaurin result. The bulk and surface are exact, and the Casimir part is −(ħc / a)(½ cot(θ/2) − 1/θ) with no remainder left out. Its relative deviation from −πħc / (24 L) is θ²/60 + θ⁴/2520 + …; the second term is 1.5 × 10⁻¹² at N = 200, so π² / (240 M²) is the deviation to far below the radii of the table.
+
 The bulk and surface are subtracted in closed form, `casimir.bulk_and_surface`, and the Casimir energy is E0 less them. No fit enters. The leading term is −πħc / (24 L), exactly; the remainder is θ³/720 relative to θ/12, that is θ² / 60 = π² / (240 M²) of the leading term.
 
 ## The Casimir energy and its force
@@ -78,7 +84,7 @@ The calculator computes the energies at a = 1 nm (the deviation is independent o
 | 400 | 401 nm | −1.032027413 × 10⁻²⁰ | −1.032027149 × 10⁻²⁰ | 2.55359 × 10⁻⁷ | 2.55741 × 10⁻⁷ | 7.1 × 10⁻⁹ |
 | 800 | 801 nm | −5.166578203 × 10⁻²¹ | −5.166577864 × 10⁻²¹ | 6.56694 × 10⁻⁸ | 6.40949 × 10⁻⁸ | 4.5 × 10⁻⁸ |
 
-The deviation falls by about four as N doubles, as π² / (240 M²) says. At N = 800 the interval radius equals the deviation in size, so the row agrees with the prediction, which lies within the radius, and does not resolve the term. The energy is accurate to the digits shown at N = 200 and 400, where the radius is well below the deviation.
+The deviation falls by about four as N doubles, as π² / (240 M²) says. At N = 800 the interval radius equals the deviation in size, so the row agrees with the prediction, which lies within the radius, and does not resolve the term. At N = 200 and 400 the radius is well below the deviation, and the rows resolve the term; the energy's last two digits shown at N = 400 lie within its radius of 7.1 × 10⁻⁹. The radius grows as M³: the sum is of size M, the Casimir part of size 1/M, and the rounding of each of the N terms adds to the radius.
 
 ## Three dimensions: parallel plates
 
@@ -91,7 +97,7 @@ with the factor 2 for two polarizations included below. For a massless Dirichlet
 - the transverse integral, regularized by analytic continuation in the exponent, ∫_0^∞ (k dk / 2π) √(k² + m²) = (1/4π) ∫_0^∞ du (u + m²)^(1/2), and ∫_0^∞ (u + m²)^(−s) du = (m²)^(1−s) / (s − 1) at s = −½ gives (1/4π)(−(2/3) m³) = −m³ / (6π);
 - the sum over modes: (ħc / 2) Σ_n (−1/(6π))(nπ/d)³ = −(ħc π² / (12 d³)) ζ(−3), with ζ(−3) = 1/120.
 
-So E/A = −π²ħc / (1440 d³) for the scalar. The electromagnetic field has two polarizations, doubling it:
+So E/A = −π²ħc / (1440 d³) for the scalar. Between perfect conductors the electromagnetic field has two polarizations: the TE modes obey Dirichlet conditions with n ≥ 1, the scalar's sum; the TM modes obey Neumann conditions, with the same n ≥ 1 and an extra n = 0 mode whose energy per unit area does not depend on d and drops out of the force. The two together double the scalar:
 
 E/A = −π²ħc / (720 d³),
 
@@ -103,7 +109,7 @@ The 3D result is not the 1+1 formula. The analogue is the same mode sum with one
 
 ## Sphere and plate
 
-A sphere of radius R above a plate, at closest separation d, has the force of the proximity-force approximation (PFA): each element of the sphere at height h = d + r²/(2R) above the plate feels the plate's energy per area E(h), and integrating over the annulus of area 2πr dr with dh = r dr / R gives
+A sphere of radius R above a plate, at closest separation d, has the force of the proximity-force approximation (PFA): each annulus of the sphere, of area 2πr dr at height h = d + r²/(2R) above the plate (for r ≪ R), holds the plate-plate energy per area E(h). With dh = r dr / R the energy is U(d) = 2πR ∫_d^∞ E(h) dh, and the force is F = −dU/dd:
 
 F_sphere(d) = 2πR · E(d),
 
@@ -113,9 +119,9 @@ the energy per area of the plate-plate geometry at the same separation, times 2�
 
 Every source is listed with what was checked.
 
-- Lamoreaux, S. K. (1997), "Demonstration of the Casimir Force in the 0.6 to 6 μm Range", Phys. Rev. Lett. 78, 5–8, DOI 10.1103/PhysRevLett.78.5. Checked: Crossref (title, author, volume, pages, publication 6 January 1997). Not checked: the agreement the paper reports between its measured force and the PFA theory; the APS abstract page returned HTTP 403. The agreement is therefore unverified and not recorded here. The sphere–plate geometry and the PFA are stated in this note from the derivation above; the paper's text was not read.
+- Lamoreaux, S. K. (1997), "Demonstration of the Casimir Force in the 0.6 to 6 μm Range", Phys. Rev. Lett. 78, 5–8, DOI 10.1103/PhysRevLett.78.5. Checked: Crossref (title, author, volume, pages, 6 January 1997), and the paper's text in an open copy (https://www.mit.edu/~kardar/research/seminars/Casimir/PRL-Lamoreaux.pdf). The paper measures the force between a flat plate and a spherical lens of radius of curvature 11.3 ± 0.1 cm, both gold on copper, with a torsion pendulum; it takes the force from the proximity force theorem, F = 2πRE, the result derived above; it fits the measured force as (1 + δ) times the theory plus an offset, and over 216 sweeps finds δ = 0.01 ± 0.05, "agreement with theory at the level of 5%". The closest approach was about 0.6 μm. A later erratum (Lamoreaux 1998, Phys. Rev. Lett. 81, 5475) corrects the lens radius to 12.5 ± 0.3 cm, as reported by later reviews; the erratum was not opened, so the corrected radius is unverified here.
 - Casimir, H. B. G. (1948), Proc. K. Ned. Akad. Wet. 51, 793: the parallel-plate energy and force of the electromagnetic field. Not opened; the formulas above are checked against the derivation; the paper itself is not consulted. Unverified as a citation.
 - Euler–Maclaurin formula and Bernoulli numbers: Abramowitz and Stegun (1964), chapter 23 (standard; not opened for this tier).
 - The Literature Map in the specification has no entry for the Casimir effect; the Tier 17a row of `docs/plans/tier15_onward.md` names Lamoreaux 1997 as the data.
 
-The 3D measurement, and any agreement figure from it, belongs to a later tier, once its source is opened.
+The 3D measurement's data points, and the theory set beside them in standard uncertainties, belong to a later tier: δ = 0.01 ± 0.05 is the paper's summary, and its fit, its electrostatic subtraction and the erratum's radius have to be read and redone before a comparison of this tier's own.
