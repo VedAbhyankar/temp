@@ -66,5 +66,4 @@ without turning: its recession speed of a comoving galaxy falls at every step, s
 ## Where the model fails
 
 The grid is flat and the densities are fixed for the whole run; a radiation-dominated start and a curved universe are the
-next tier's. The galaxies are read from the readings: they have no force, the universe moves them, and the sandbox does
-not yet draw them as bodies.
+next tier's. The galaxies are read from the readings: they have no force, the universe moves them, and the sandbox draws each one as a body on its path.
