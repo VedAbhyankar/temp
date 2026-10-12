@@ -85,8 +85,8 @@ Bertotti, Iess and Tortora (2003), Nature 425, 374, Crossref-verified (title, vo
 
 The run's γ − 1, with the constant convention: 2.3 × 10⁻⁶, which is −0.8σ from Cassini. With the first-order
 closed form alone: γ − 1 = 0.154, about 6700σ off. The comparison therefore depends on the convention in the
-line above, and the constant convention is the one that reproduces GR at all; the first-order alone is shown to
-make the point, not as a verdict on GR.
+line above. The constant convention is the one that reproduces GR at all; the first-order value is shown only
+to make the point.
 
 The preset SHAPIRO_DELAY_CASSINI is a data record in engine/tier15c_light/shapiro.py (the geometry, the
 reference value and its σ); it is not yet a Scene preset in simulation/presets/, and the sandbox controls for it
