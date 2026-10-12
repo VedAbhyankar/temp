@@ -82,3 +82,23 @@ may be set beside one measurement: Newton's and Einstein's predictions of Mercur
   the check of a T⁴ is numerical (the quadrature of Planck's u, its error stated in the engine).
 - Planck (1901) and Bose (1924) are cited for their derivations, with Crossref's bibliographic records; they are not
   data, and their records are in `docs/tier_notes/tier14d.md`.
+
+## Tier 14d: white dwarfs
+
+- Sirius B (`simulation/datasets/sirius_b.py`, key SIRIUS B): mass 1.018 ± 0.011 M_sun, and radius 0.008098 ± 0.000046
+  R_sun with Teff = 25,369 ± 46 K, both read in arXiv:1703.10625v1 (30 March 2017) of Bond et al. (2017), ApJ 840, 70,
+  doi:10.3847/1538-4357/aa6af8 (Crossref, checked 2026-10-12). The published version was not read. The "± as one
+  standard deviation" reading follows the paper's own "uncertainties" with no further definition. The brief's radius,
+  0.00864 ± 0.00012 R_sun, is not in the arXiv v1 text (searched for "0.00864" and "0.0086"): it is unverified and not
+  recorded.
+- Predictions beside the figures, from the constants of Tier 5, 11a and 12, with ω₃ and ω_(3/2) integrated from Lane's
+  equation (error below 1e-11):
+  - Chandrasekhar's limit, μ_e = 2, m_H = 1.00782503 u: M_Ch = 1.43377 M_sun. Sirius B's mass lies below it.
+  - The n = 3/2 polytrope radius for 1.018 M_sun: R = 0.012523 R_sun, that is 1.546 times the measured radius. The
+    estimate overstates the radius because relativistic electrons soften the equation of state, so at a given mass a
+    real white dwarf is more compact. No verdict is given, since the estimate comes from a model.
+  - The classical (Maxwell-Boltzmann) pressure at 1e7 K, a model value for a white dwarf's core and not a measurement, is
+    1.11e20 Pa; the mean pressure gravity demands is 1.30e22 Pa (3 G M² / (20 π R⁴), the virial theorem). The classical
+    gas is short by a factor of 116. It would need T = 1.2e9 K. The conclusion holds for any core temperature below that.
+  - The degenerate pressure at the mean density, 1.64e22 Pa, is 1.26 times the demanded mean pressure. The electrons
+    are relativistic there: p_F / (m_e c) = 1.11.
