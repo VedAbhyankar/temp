@@ -456,9 +456,9 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A13.10 | 13 | engine | Each body carries a proper time | - |
 | A13.11 | 13 | engine | Velocities compose by Lorentz's rule | - |
 | A13.13 | 13 | engine | Newton's mechanics is the slow limit | - |
-| A13.14 | 13 | simulation | No rigid body in a relativistic scene yet | - |
-| A13.15 | 13 | simulation | No force at a distance in a relativistic scene yet | - |
-| A13.16 | 13 | simulation | Gravitation stays Newton's, outside a relativistic scene | - |
+| A13.14 | 13 | simulation | No rigid body in a relativistic scene: it is the limit of infinite sound speed | - |
+| A13.15 | 13 | simulation | No spring at once in a relativistic scene | - |
+| A13.16 | 13 | simulation | No gravitation at once in a relativistic scene | - |
 | A13.18 | 13 | engine | A flash of light moves at c | - |
 | A13.19 | 13 | simulation | Newton's or Einstein's mechanics, chosen before a run | - |
 | A13.20 | 13 | simulation | The scene's clock is its frame's; each body keeps its own | - |
@@ -468,3 +468,4 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A13.27 | 13 | simulation | A body without a mass keeps a given proper acceleration | - |
 | A13.28 | 13 | engine | A light clock's mirrors move together, at any angle to the motion | - |
 | A13.29 | 13 | simulation | A clock's rate is set by its speed alone | - |
+| A13.30 | 13 | simulation | Gravity's change travels at c, a what if of its direction | - |

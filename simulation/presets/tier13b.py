@@ -550,3 +550,7 @@ TIER13B_PRESETS = [
         "Cyclist",
     ),
 ]
+
+from simulation.presets.tier13b_propagation import PROPAGATION_PRESETS  # noqa: E402
+
+TIER13B_PRESETS += PROPAGATION_PRESETS  # A13.14 to A13.16, A13.30: no force at once
