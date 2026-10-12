@@ -61,3 +61,11 @@ def test_the_age_for_planck_parameters_is_13_8_gyr_within_its_propagated_range()
 def test_the_hubble_tension_is_about_four_point_nine_sigma():
     tension = (SHOES_H0 - PLANCK_H0) / math.sqrt(SHOES_H0_SIGMA**2 + PLANCK_H0_SIGMA**2)
     assert round(tension, 1) == 4.9, tension
+
+
+def test_the_empty_universe_is_milnes_open_space_with_d_l_as_z_one_plus_half_z():
+    # Omega_m = 0 = Omega_Lambda: Omega_k = 1, E(z) = 1 + z, and the open space's transverse distance is
+    # (c/H0) sinh(ln(1+z)), so d_L = (c/H0) z (1 + z/2) (Milne; open is Omega_k > 0 by A18a.1).
+    z = 0.5
+    expected = z * (1 + z / 2) * 299792.458 / 70.0
+    assert math.isclose(luminosity_distance(z, H0=70.0, Om=0.0, OL=0.0), expected, rel_tol=1e-8)
