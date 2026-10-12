@@ -69,3 +69,17 @@ prediction beside the measurement, and the tier that fails it is the next tier's
 A preset's `evidence` is a function of its scene giving `(theory, prediction, measurement)` rows;
 `readings.evidence(scene, preset)` reads them as plain rows for the sandbox, each with its verdict. Several theories
 may be set beside one measurement: Newton's and Einstein's predictions of Mercury's perihelion, each with its range.
+
+## Bell's inequality (Tier 14c)
+
+- `simulation/datasets/bell_tests.py`, key `BELL_TESTS`: the CHSH figure S of Hensen, Bernien et al., Nature 526,
+  682 (2015), DOI 10.1038/nature15759 (preprint arXiv:1508.05949, read in full for the record). Section "Loophole-free
+  Bell test results": S = 2.42 ± 0.20 from 245 trials, p = 0.039 for a local-realist model under the conventional
+  analysis. The ± is read as one standard uncertainty, as every measured figure here is (A0.40).
+- The predictions beside it are not in the record: the quantum value 2√2 (the singlet's correlation −a·b at the
+  standard angles, `engine/tier14c_spin`) and the local bound 2 (every local hidden-variable model, Bell's inequality,
+  Clauser, Horne, Shimony and Holt's form). Separations at the nominal values: (2√2 − 2.42)/0.20 = 2.0σ, agrees;
+  (2.42 − 2)/0.20 = 2.1σ, above the local bound, below the 5σ of a discovery.
+- Not in the record: Aspect, Grangier and Roger, Phys. Rev. Lett. 49, 91 (1982). Its APS page is refused from the
+  sandbox (HTTP 403) and no figure was read from it. Stern and Gerlach's experiment (Tier 14c's beam) has no source
+  opened for this record, so no figure of it is recorded yet.
