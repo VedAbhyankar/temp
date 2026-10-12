@@ -47,6 +47,12 @@ def _gw150914_detector_chirp():
     return value, value * relative
 
 
+def _gw150914_chirp_quantity():
+    """The detector-frame chirp mass as a Quantity whose range is SIGMAS standard uncertainties."""
+    value, sigma = _gw150914_detector_chirp()
+    return Quantity(value, DIMENSIONLESS, radius=SIGMAS * sigma)
+
+
 def test_the_chirp_mass_round_trips_through_the_frequency_sweep():
     """Choose 𝓜, compute f and ḟ at 35 Hz from the sweep, recover 𝓜 from them: 1e-12 relative."""
     for mass in (1.2, 28.1, 30.6):
@@ -57,10 +63,11 @@ def test_the_chirp_mass_round_trips_through_the_frequency_sweep():
 
 
 def test_the_time_to_coalescence_is_the_integral_of_the_inverse_sweep():
-    """τ(f) = ∫_f^∞ df'/ḟ(f'). The closed form from 35 Hz less the closed form from a cutoff F equals the
-    integral from 35 Hz to F, taken by Simpson's rule in ln f (2e4 panels), within 1e-9 relative."""
+    """τ(f) = ∫_f^F df'/ḟ(f') + τ(F). The closed form from 35 Hz less the closed form from a cutoff F equals
+    the integral from 35 Hz to F, taken by Simpson's rule in ln f (2e4 panels), within 1e-9 relative. F = 100 Hz
+    keeps every panel inside A15d.3's bound (v/c about 0.48 at 100 Hz)."""
     mass = Quantity(30.6, DIMENSIONLESS)
-    low, cutoff = 35.0, 1.0e5
+    low, cutoff = 35.0, 100.0
     n = 20000
     u0, u1 = math.log(low), math.log(cutoff)
     h = (u1 - u0) / n
@@ -81,8 +88,7 @@ def test_the_time_from_35_hz_for_gw150914_is_about_a_fifth_of_a_second_within_it
     """Leading order from 35 Hz with the detector-frame chirp mass: τ = 0.165 s with a 1σ range of about
     0.017 s from the masses' intervals, so 0.2 s lies within 3σ. This is a statistical agreement at leading
     order only: the post-Newtonian terms at v/c about 0.34 are not in the range (A15d.3)."""
-    value, sigma = _gw150914_detector_chirp()
-    tau = time_to_coalescence(Quantity(value, DIMENSIONLESS), Quantity(35.0, HERTZ))
+    tau = time_to_coalescence(_gw150914_chirp_quantity(), Quantity(35.0, HERTZ))
     assert abs(tau.value - 0.165) < 0.001
     assert abs(tau.radius / SIGMAS - 0.0165) < 0.001  # (5/3) of the mass's 6% relative standard uncertainty
     assert abs(tau.value - 0.2) < SIGMAS * tau.radius / SIGMAS
@@ -91,7 +97,7 @@ def test_the_time_from_35_hz_for_gw150914_is_about_a_fifth_of_a_second_within_it
 def test_the_time_range_is_the_chirp_mass_interval_carried_by_the_five_thirds_power():
     """τ ∝ 𝓜^(-5/3): the relative range of τ is (5/3) times the relative range of 𝓜 (first order)."""
     value, sigma = _gw150914_detector_chirp()
-    tau = time_to_coalescence(Quantity(value, DIMENSIONLESS), Quantity(35.0, HERTZ))
+    tau = time_to_coalescence(_gw150914_chirp_quantity(), Quantity(35.0, HERTZ))
     assert tau.radius / SIGMAS / tau.value == pytest.approx((5.0 / 3.0) * sigma / value, rel=1e-9)
 
 
