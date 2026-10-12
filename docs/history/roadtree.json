@@ -636,6 +636,98 @@
       "status": "skeleton",
       "file": "4-light/luminiferous-aether.md",
       "survey": "Fresnel's wave theory treats light as the vibration of an aether that fills space, and his Oeuvres complètes return to the aether many times. Its partial carrying along by moving matter, which Fresnel named the entrainment (entraînement), is a passage in the same volume that the text states at length (the coefficient itself is (unverified) here). Fizeau's note of 1851, in the Comptes rendus of that year, is titled as a discussion of the hypotheses about the luminous aether and of an experiment that appears to show that the motion of bodies changes the speed at which light travels within them; the experiment itself is (unverified) in detail, since only the index entry was read. The Michelson and Morley test of 1887, which sought an effect of the Earth's motion through the aether, and its null result, are (unverified) here, since the text of the paper was not available. Special relativity, which dispenses with the aether, is taken up in lane 8.\n\n## Sources\n\n- Augustin Fresnel, Oeuvres complètes, volume 1 (Paris), full text on the Internet Archive: [https://archive.org/stream/oeuvrescompltes01fresgoog/oeuvrescompltes01fresgoog_djvu.txt](https://archive.org/stream/oeuvrescompltes01fresgoog/oeuvrescompltes01fresgoog_djvu.txt)\n- Comptes rendus hebdomadaires des séances de l'Académie des sciences, volume 33 (July to December 1851), full text on the Internet Archive, with the index entry for Fizeau's note: [https://archive.org/stream/comptes-rendus-hebdomadaires-academie-des-sciences_july-december-1851_33_contents/comptes-rendus-hebdomadaires-academie-des-sciences_july-december-1851_33_contents_djvu.txt](https://archive.org/stream/comptes-rendus-hebdomadaires-academie-des-sciences_july-december-1851_33_contents/comptes-rendus-hebdomadaires-academie-des-sciences_july-december-1851_33_contents_djvu.txt)\n"
+    },
+    {
+      "id": "light-quanta",
+      "title": "Light quanta, from Einstein's photoelectric law of 1905 to Millikan's test and Compton's scattering of 1923",
+      "lanes": [
+        4
+      ],
+      "regions": [
+        "europe",
+        "americas"
+      ],
+      "start": 1905,
+      "start_uncertainty": 0,
+      "end": 1923,
+      "end_uncertainty": 0,
+      "kind": "theory",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "parallel",
+          "to": "young-fresnel-wave-optics"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "survey",
+      "file": "4-light/light-quanta.md",
+      "survey": "Einstein's paper of 1905, \"Über einen die Erzeugung und Verwandlung des Lichtes betreffenden heuristischen Gesichtspunkt\", printed in volume 17 of the Annalen der Physik, proposes that light of frequency ν is absorbed and emitted in quanta of energy hν, with Planck's constant h. From this it derives the photoelectric law, in which the greatest kinetic energy of an electron ejected from a metal grows with the frequency of the light and does not depend on its intensity. The paper was opened only as a bibliographic record, so its wording, its derivation and the terms of the law are (unverified). The title itself calls the quanta a heuristic point of view, a phrase that marks the idea as a working assumption and not a finished account of light.\n\nMillikan's paper of 1916, \"A Direct Photoelectric Determination of Planck's h\", printed in Physical Review, takes its title from the constant that Einstein's law uses, and it sets out to measure that constant from the photoelectric effect itself. The record names the paper and its volume, but the text is (unverified) here: the apparatus, the metals, the stopping potentials and the value Millikan found for h are not read, and no number from the paper is given in this survey. A companion note of the same year, \"Einstein's Photoelectric Equation and Contact Electromotive Force\", is listed in the sources; its argument is (unverified).\n\nCompton's paper of 1923, \"A Quantum Theory of the Scattering of X-rays by Light Elements\", printed in Physical Review, treats the scattering of X-rays by the electrons of light atoms as a collision in which a light quantum gives part of its energy to an electron. The scattered radiation then has a longer wavelength than the incident radiation, and the shift depends on the angle of scattering. The formula, the constants and the measured shifts are (unverified) here, since the text was not opened. A corpuscular reply to the same problem by Jauncey, printed in Physical Review in the same year, is listed in the sources and its content is (unverified).\n\nThe papers set the quantum of light beside the wave theory of Young and Fresnel (see the parallel edge), and the two accounts of light were used side by side in these years. That the wave account explained interference, polarisation and diffraction, and that the quantum account was not used for those phenomena in these papers, is (unverified) here, since the wave-theory texts of the period were not reread for this survey.\n\n## Sources\n\n- Albert Einstein, \"Über einen die Erzeugung und Verwandlung des Lichtes betreffenden heuristischen Gesichtspunkt\", Annalen der Physik 17 (1905), DOI record: [https://doi.org/10.1002/andp.19053220607](https://doi.org/10.1002/andp.19053220607)\n- Millikan, \"A Direct Photoelectric Determination of Planck's h\", Physical Review 7 (1916), DOI record: [https://doi.org/10.1103/physrev.7.355](https://doi.org/10.1103/physrev.7.355)\n- Millikan, \"Einstein's Photoelectric Equation and Contact Electromotive Force\", Physical Review 7 (1916), DOI record: [https://doi.org/10.1103/physrev.7.18](https://doi.org/10.1103/physrev.7.18)\n- Compton, \"A Quantum Theory of the Scattering of X-rays by Light Elements\", Physical Review 21 (1923), DOI record: [https://doi.org/10.1103/physrev.21.483](https://doi.org/10.1103/physrev.21.483)\n- Jauncey, \"A Corpuscular Quantum Theory of the Scattering of X-rays by Light Elements\", Physical Review 22 (1923), DOI record: [https://doi.org/10.1103/physrev.22.233](https://doi.org/10.1103/physrev.22.233)\n"
+    },
+    {
+      "id": "raman-scattering",
+      "title": "Raman scattering, Raman and Krishnan's new secondary radiation of 1928, and the parallel observation in Moscow",
+      "lanes": [
+        4
+      ],
+      "regions": [
+        "india",
+        "russia"
+      ],
+      "start": 1928,
+      "start_uncertainty": 0,
+      "end": 1930,
+      "end_uncertainty": 0,
+      "kind": "research-programme",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "analogy",
+          "to": "light-quanta"
+        },
+        {
+          "type": "builds-on",
+          "to": "spectral-analysis"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "survey",
+      "file": "4-light/raman-scattering.md",
+      "survey": "Raman and Krishnan's letter \"A New Type of Secondary Radiation\" appeared in Nature 121 on page 501, in 1928. The publisher's page for the letter was opened, and it gives a passage of the letter as its description. That passage argues from Compton's X-ray result. If the 'unmodified' scattering that Compton observed corresponds to the normal, average state of atoms and molecules, and the 'modified' scattering of altered wavelength corresponds to their fluctuations from that state, then ordinary light should also show two kinds of scattering, one set by the normal optical properties of the molecules and one set by their fluctuations. The paragraph states that the experiments made by the authors confirmed this expectation. The analogy with Compton's scattering is therefore the letter's own reasoning, and it is the content of the analogy edge to the light-quanta node. The apparatus, the liquids and crystals used, the filters, the shifted lines and their numbers are (unverified), since the letter's text beyond the opening paragraph was not opened.\n\nThe Nobel Prize summary for 1930, opened on the Nobel Foundation's site, names one laureate, Raman, \"for his work on the scattering of light and for the discovery of the effect named after him\". The part played by Krishnan in the work and in the award is (unverified) here.\n\nThe parallel observation in Moscow is represented by the paper of Landsberg and Mandelstam, \"Über die Lichtzerstreuung in Kristallen\", in the Zeitschrift für Physik, 1928, whose record is listed in the sources; the record was opened, and its title and authors are as given there. A communication by Landsberg and Mandelstam on a new phenomenon in light scattering appeared in Die Naturwissenschaften, and a remark by Kornfeld in the same journal, dated 1928, replies to it; the existence of both is known from the titles of the records, which were opened. The dates of the two observations, which of them came first, and what Landsberg and Mandelstam reported, are (unverified). The name by which the Soviet literature refers to the effect in crystals is (unverified), and so is the claim that it was observed in the same year as Raman's.\n\nSmekal's theoretical prediction of an inelastic line in the scattered light, made before 1928, is (unverified) here, since no text of it was read.\n\n## Sources\n\n- C. V. Raman and K. S. Krishnan, \"A New Type of Secondary Radiation\", Nature 121 (1928), page 501, DOI record and publisher's page: [https://doi.org/10.1038/121501c0](https://doi.org/10.1038/121501c0)\n- The Nobel Prize in Physics 1930, summary of the award to C. V. Raman: [https://www.nobelprize.org/prizes/physics/1930/summary/](https://www.nobelprize.org/prizes/physics/1930/summary/)\n- G. Landsberg and L. Mandelstam, \"Über die Lichtzerstreuung in Kristallen\", Zeitschrift für Physik (1928), DOI record: [https://doi.org/10.1007/bf01339412](https://doi.org/10.1007/bf01339412)\n- Kornfeld, \"Bemerkung zu der Mitteilung von G. Landsberg und L. Mandelstam über eine neue Erscheinung in der Lichtzerstreuung\", Die Naturwissenschaften (1928), DOI record: [https://doi.org/10.1007/bf01494259](https://doi.org/10.1007/bf01494259)\n"
+    },
+    {
+      "id": "laser-physics",
+      "title": "Masers and lasers, from the molecular oscillator of 1954 to Maiman's ruby laser of 1960",
+      "lanes": [
+        4
+      ],
+      "regions": [
+        "americas",
+        "russia"
+      ],
+      "start": 1954,
+      "start_uncertainty": 0,
+      "end": 1960,
+      "end_uncertainty": 0,
+      "kind": "research-programme",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "light-quanta"
+        },
+        {
+          "type": "builds-on",
+          "to": "spectral-analysis"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "survey",
+      "file": "4-light/laser-physics.md",
+      "survey": "Gordon, Zeiger and Townes published \"Molecular Microwave Oscillator and New Hyperfine Structure in the Microwave Spectrum of NH3\" in Physical Review 95 in 1954. The record was opened, and its title shows that the device was a molecular microwave oscillator, with the hyperfine structure of the ammonia spectrum in its subject. Its circuit, the gain, the number of molecules and the measured linewidth are (unverified), since the text was not read. A fuller paper of 1955, \"The Maser—New Type of Microwave Amplifier, Frequency Standard, and Spectrometer\", appeared in Physical Review 99; its record was opened and its content is (unverified). The name maser stands for microwave amplification by stimulated emission of radiation, and Maiman's abstract (below) uses the same name.\n\nBasov and Prokhorov in the Soviet Union are named as working on the same principle at about the same time (unverified). No record of their paper was opened for this survey, so the journal, the date, the form of the device and the priority between the groups are (unverified). They are named here because the node carries both groups under one heading.\n\nSchawlow and Townes, \"Infrared and Optical Masers\", appeared in Physical Review 112 in 1958; its record was opened. The abstract of Maiman's letter, opened from the Nature page, says that Schawlow and Townes had proposed a technique for the generation of very monochromatic radiation in the infrared and optical region, using an alkali vapour as the active medium, and that Javan and Sanders had discussed proposals involving electron-excited gaseous systems. The proposals as made in the 1958 paper itself are (unverified).\n\nMaiman's letter \"Stimulated Optical Radiation in Ruby\" appeared in Nature 187 in 1960. The abstract as printed states that after the demonstration of the maser principle in 1954, the laboratory applied an optical pumping technique to a fluorescent solid. The result was the attainment of negative temperatures and stimulated optical emission at a wavelength of 6943 Å, with ruby (chromium in corundum) as the active material. The pumping and the cavity of the device are (unverified) beyond this abstract.\n\nThe stimulated emission on which all these devices rely is the process that Einstein's treatment of radiative transitions named, as an emission proportional to the density of radiation (unverified: the treatment was not opened). The quantum of light, as set out in the light-quanta node, is the link from that node to this one, and the spectroscopy of the spectral-analysis node is the link through the molecular spectrum that the 1954 oscillator used (unverified in its detail).\n\n## Sources\n\n- Gordon, Zeiger and Townes, \"Molecular Microwave Oscillator and New Hyperfine Structure in the Microwave Spectrum of NH3\", Physical Review 95 (1954), DOI record: [https://doi.org/10.1103/physrev.95.282](https://doi.org/10.1103/physrev.95.282)\n- Gordon, Zeiger and Townes, \"The Maser—New Type of Microwave Amplifier, Frequency Standard, and Spectrometer\", Physical Review 99 (1955), DOI record: [https://doi.org/10.1103/physrev.99.1264](https://doi.org/10.1103/physrev.99.1264)\n- Schawlow and Townes, \"Infrared and Optical Masers\", Physical Review 112 (1958), DOI record: [https://doi.org/10.1103/physrev.112.1940](https://doi.org/10.1103/physrev.112.1940)\n- Maiman, \"Stimulated Optical Radiation in Ruby\", Nature 187 (1960), DOI record and publisher's page: [https://doi.org/10.1038/187493a0](https://doi.org/10.1038/187493a0)\n"
     }
   ]
 }
