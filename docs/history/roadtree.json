@@ -522,6 +522,33 @@
       "survey": "Wasan is the mathematics of Edo-period Japan, written in Japanese in books and on votive tablets called sangaku from the seventeenth century to the 1860s. It had its own notation for unknowns and its own tradition of posed problems and published solutions. Seki Takakazu (about 1642 to 1708) gave it a systematic form. His Katsuyō Sankei of 1674 treated algebraic elimination, and his work of about 1683 on determinants solved systems of linear equations, a technique reached in Europe by Leibniz in letters of the 1690s. The school developed separately from Chinese and European mathematics until the Meiji Restoration of 1868, after which it was absorbed into the European forms of the subject. The wasan record is preserved in the 1914 history by David Eugene Smith and Yoshio Mikami, which is the account this survey relies on.\n\n## Sources\n\n- David Eugene Smith and Yoshio Mikami, A History of Japanese Mathematics, Open Court, Chicago, 1914: [archive.org](https://archive.org/details/historyofjapanes00smitiala)\n"
     },
     {
+      "id": "calculus-of-variations",
+      "title": "The calculus of variations from the brachistochrone to Lagrange's δ",
+      "lanes": [
+        13
+      ],
+      "regions": [
+        "europe"
+      ],
+      "start": 1696,
+      "start_uncertainty": 1,
+      "end": 1788,
+      "end_uncertainty": 5,
+      "kind": "theory",
+      "worldview": false,
+      "edges": [
+        {
+          "type": "builds-on",
+          "to": "calculus-newton-leibniz"
+        }
+      ],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "13-mathematics/calculus-of-variations.md",
+      "survey": "Euler's Methodus inveniendi lineas curvas of 1744 says that the method for finding curves with a maximum or minimum property was begun by the Bernoulli brothers soon after the analysis of infinitesimals was invented, and was cultivated from then on (full text read). The first problem of this kind, Euler writes, concerned mechanics: the curve along which a heavy body descends most quickly, called the brachistochrone or curve of swiftest descent (full text read). Euler notes that the problem cannot be posed as the shortest curve, because the shortest path need not be the quickest, and that the abscissa must be fixed by a further condition (full text read). Euler also treats the isoperimetric problem, which Jacob Bernoulli put forward at the start of the century (full text read). The Bernoullis' public statement of the brachistochrone in 1696, which the front matter dates, is not located in the text read (unverified). Lagrange's δ, the notation for the variation of a function, appears in the 1811 edition of the Mécanique analytique that was opened, but the notation is not located in the text read (unverified).\n\n## Sources\n\n- Leonhard Euler, Methodus inveniendi lineas curvas maximi minimive proprietate gaudentes (1744), full text read: [archive.org](https://archive.org/details/bub_gb_H0Xm5rcoXlEC)\n- Joseph-Louis Lagrange, Mécanique analytique (Paris, 1811 edition), opened for its contents: [archive.org](https://archive.org/details/mcaniqueanalyt02lagr)\n"
+    },
+    {
       "id": "euler-analysis",
       "title": "Euler's Introductio in analysin infinitorum and the theory of functions",
       "lanes": [
@@ -542,6 +569,51 @@
       "status": "skeleton",
       "file": "13-mathematics/euler-analysis.md",
       "survey": "Euler's Introductio in analysin infinitorum opens with the definition of a variable quantity as an indeterminate quantity, the universal quantity, which contains all determinate values, rational and irrational, transcendental and imaginary, positive and negative (the Latin text read is the 1797 edition, §2 and §9). Its §4 defines a function of a variable quantity as an analytic expression composed in any way from that quantity and constants. The book is given the date 1748 in the usual account (unverified: the date is not read in the opened text). The Introductio's later chapters treat infinite expressions for arcs and sines, a subject which the Kerala series of the earlier node treated in a different tradition (unverified). The point at which this definition became the basis of the theory of functions is argued in the literature and is not settled by the text read here (unverified).\n\n## Sources\n\n- Leonhard Euler, Introductio in analysin infinitorum, Tomus primus (1797 Latin edition), read for the definitions of the variable quantity (§2, §9) and of the function (§4): [archive.org](https://archive.org/details/bub_gb_sjxLPYrwgPYC)\n"
+    },
+    {
+      "id": "complex-and-fourier-analysis",
+      "title": "Complex functions after Cauchy and Fourier's Théorie analytique de la chaleur",
+      "lanes": [
+        13
+      ],
+      "regions": [
+        "europe"
+      ],
+      "start": 1821,
+      "start_uncertainty": 1,
+      "end": 1854,
+      "end_uncertainty": 5,
+      "kind": "theory",
+      "worldview": false,
+      "edges": [],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "13-mathematics/complex-and-fourier-analysis.md",
+      "survey": "Cauchy's Cours d'analyse of 1821 was written for the École polytechnique, and its treatment of series and limits includes expressions that are real or imaginary; its seventh chapter treats imaginary equations (full text read). Cauchy's integral theorem, which states that the integral of a function of a complex variable around a closed path vanishes when the function is analytic inside that path, belongs to his memoirs from 1825 onward and is not yet drawn from a read text (unverified). Fourier's Théorie analytique de la chaleur, published in Paris in 1822, treats the flow of heat in solids and the use of arbitrary functions in its solutions, and the text read sets out how such functions are subjected to the expansions the problem requires (full text read). The claim that Fourier's trigonometric expansions represent every integrable function is a later question, and the convergence results on it are not yet drawn from a read text (unverified). The link between the two analyses, through the later theory of the Fourier transform, is not argued in the sources read here (unverified).\n\n## Sources\n\n- Augustin-Louis Cauchy, Cours d'analyse de l'École royale polytechnique (Paris, 1821), full text read: [archive.org](https://archive.org/details/TO0E037871_TO0324_PNI-1898_000000)\n- Joseph Fourier, Théorie analytique de la chaleur (Paris, 1822), full text read: [archive.org](https://archive.org/details/thorieanalytiq00four)\n"
+    },
+    {
+      "id": "non-euclidean-and-riemannian-geometry",
+      "title": "Non-Euclidean geometry, Gauss's curved surfaces and Riemann's manifolds",
+      "lanes": [
+        13
+      ],
+      "regions": [
+        "russia",
+        "europe"
+      ],
+      "start": 1827,
+      "start_uncertainty": 1,
+      "end": 1868,
+      "end_uncertainty": 3,
+      "kind": "theory",
+      "worldview": false,
+      "edges": [],
+      "tiers": [],
+      "chapters": [],
+      "status": "skeleton",
+      "file": "13-mathematics/non-euclidean-and-riemannian-geometry.md",
+      "survey": "Lobachevsky's first essay on the foundations of geometry was published in the Kazan Messenger for 1829, and he later wrote that Legendre's attempts on the parallel postulate had left the one rigid way for side paths (full text read in Halsted's 1891 translation). Johann Bolyai's appendix of 26 pages, printed with his father Wolfgang Bolyai's last work, appeared in 1832, as Halsted's bibliography records (full text read). Gauss's General Investigations of Curved Surfaces, presented in 1827, contains what the text calls the remarkable theorem: if a curved surface, or part of it, can be developed upon another surface, the measure of curvature at every point remains unchanged after the development (full text read in the 1902 translation). Riemann's Habilitation lecture, On the Hypotheses which lie at the Bases of Geometry, reached English readers in Clifford's translation in Nature on 1 May 1873, where it treats space as a particular case of a triply extended magnitude and says that its properties must be found from experience (full text read). The lecture's date of 1854 and the later development of non-Euclidean spaces are not yet drawn from a read text (unverified).\n\n## Sources\n\n- Nikolai Ivanovich Lobachevsky, Geometrical Researches on the Theory of Parallels, translated by George Bruce Halsted (1891), full text read: [archive.org](https://archive.org/details/geometricalresea00loba)\n- Roberto Bonola, Non-Euclidean Geometry: A Critical and Historical Study of Its Development (1912), full text read: [archive.org](https://archive.org/details/noneuclideangeom00bono)\n- Karl Friedrich Gauss, General Investigations of Curved Surfaces of 1827 and 1825, translated with notes (1902), full text read: [archive.org](https://archive.org/details/generalinvestiga00gausuoft)\n- Bernhard Riemann, On the Hypotheses which lie at the Bases of Geometry, translated by W. K. Clifford, Nature 8 (1 May 1873), from p. 14: [archive.org](https://archive.org/details/dbc.wroc.pl.15709)\n"
     }
   ]
 }
