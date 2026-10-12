@@ -8,6 +8,8 @@ Tier 14b's Schrödinger levels depend on n alone (A14b.3: no spin and no fine st
 
 The splitting is 0.3659 cm⁻¹, about 11 GHz. The same n = 2 levels are the upper levels of the Lyman-alpha line, and the doublet is the fine structure of that level.
 
+The run [HYDROGEN_FINE_STRUCTURE](preset:HYDROGEN_FINE_STRUCTURE) draws the n = 2 and n = 3 levels as Schrödinger, Dirac and Dirac with a_e give them, with NIST's splittings beside them. The reader sees Schrödinger's zero lie 7 × 10⁵ standard uncertainties from NIST's 10 969 MHz, and Dirac plus a_e agree with it, while Dirac alone is short by 1692 standard uncertainties.
+
 ## Sommerfeld's formula and Dirac's levels
 
 Sommerfeld (1916) took the relativistic Kepler orbits of an electron about a fixed charge and quantised them with the radial quantum number n_r and the azimuthal number k. The quantum number k is the one that Dirac's total angular momentum takes: k = j + 1/2, with k running from 1 to n. With n = n_r + k, Sommerfeld's energy is
@@ -60,6 +62,8 @@ The table reads each term in the splitting 2P3/2 − 2P1/2 against NIST's 0.3658
 
 The Dirac residual of −25.361 MHz comes from the electron's magnetic anomaly, a_e = 1.15965 × 10⁻³ (CODATA 2018). The Dirac equation gives g_s = 2 exactly, and a_e is the measured departure from that value; the equation itself is sound at this order. The anomaly accounts for 25.353 MHz of the 25.361 MHz. What is left, −7.9 kHz, is of the size the outside terms are expected to have: the recoil and radiative terms that A16b.1 and A16b.3 bound, of scale α(Zα)⁶ mc²/n³ = 5.7 × 10⁻⁷ cm⁻¹ (17 kHz) at n = 2, and the recoil scale (m/M)² α⁴ mc² = 3.5 × 10⁻⁶ cm⁻¹ (104 kHz). The check in `check_recoil_scale` refuses any residual beyond their sum.
 
+The run [HYDROGEN_RESIDUAL_BUDGET](preset:HYDROGEN_RESIDUAL_BUDGET) reads this table one line at a time, with each line's figure from the engine. The reader sees the −25.361 MHz of Dirac's residual, then the anomaly's +25.353 MHz take it to −7.9 kHz, which is −0.53 standard uncertainties and inside the recoil and QED scales of 104 kHz and 17 kHz.
+
 ## The anomaly's factor on the spin–orbit term
 
 The Pauli reduction of the Dirac equation to order (v/c)² has, for the electron in a central potential V(r), the spin–orbit term
@@ -78,6 +82,8 @@ which is μc²α⁴/32 for g_s = 2 with μ ≈ m. The anomaly's factor 2a_e on t
 
 At l = 1 the other two terms of the Pauli reduction do not split the doublet: the relativistic kinetic correction depends on n and l alone, and the Darwin term acts only on states with l = 0. The whole order-α⁴ splitting of 2P is the spin–orbit term's, so the anomaly's 2a_e is the entire anomaly correction at this order.
 
+The same factor, scaled by 8/n³, gives the n = 3 doublet its anomaly of 7.512 MHz. The run [HYDROGEN_FINE_STRUCTURE](preset:HYDROGEN_FINE_STRUCTURE) shows Dirac plus a_e at n = 3 at 3250.090 MHz, 9.9 kHz above the ASD's 3P levels. The reader sees that row marked undecided, since the lines query prints no uncertainty for those levels.
+
 ## The Lamb shift
 
 In Dirac's levels, 2S1/2 and 2P1/2 are one level: both have n = 2 and j = 1/2, and E_nj does not depend on l (A16b.2). The Dirac part of 2S1/2 − 2P1/2 is therefore exactly zero.
@@ -85,6 +91,8 @@ In Dirac's levels, 2S1/2 and 2P1/2 are one level: both have n = 2 and j = 1/2, a
 The measured shift is 1057.845 MHz (Lundeen and Pipkin 1981, as CODATA quotes it, 1057.845(9) MHz). Lamb and Retherford (1947) found it by microwave methods in 1947, the first measurement that the 2S and 2P levels differ. The ASD's levels give 2S1/2 − 2P1/2 = 0.0352860 cm⁻¹ = 1057.847 MHz, within 0.24 of the measurement's uncertainty.
 
 The residual is the whole shift, 1057.845 MHz: Dirac's levels cannot give it. The radiative corrections (the electron's self-energy and the vacuum polarisation) shift the s states more than the p states, and they are not in the Dirac equation. They are Tier 17b's work, and `lamb_residual_mhz` holds the residual until then.
+
+The run [LAMB_SHIFT_RESIDUAL](preset:LAMB_SHIFT_RESIDUAL) shows Dirac's zero beside the measured 1057.845 MHz and the ASD's 1057.847 MHz. The reader sees both rows marked "disagrees", at 117 538 and 117 620 standard uncertainties, and the ASD's value 0.24 standard uncertainties from the measurement.
 
 ## Literature
 
