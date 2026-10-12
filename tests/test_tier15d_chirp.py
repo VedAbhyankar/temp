@@ -1,0 +1,124 @@
+"""Tier 15d's chirp: the leading-order frequency sweep of a circular inspiral, checked against GW150914.
+
+Trigger (Tier 15d, slice 2): GW150914's signal rises from 35 to 150 Hz in about 0.2 s (Abbott et al., PRL 116,
+061102, 2016, the paragraph after Fig. 1). Its frequency and frequency derivative fix a chirp mass, and the
+quadrupole formulas must recover that chirp mass and the time the signal takes to leave 35 Hz.
+
+The paper's figures: the masses are in Table I, in the source frame, as medians with 90% credible intervals,
+36 (+5, -4) and 29 (+4, -4) solar masses, the redshift 0.09 (+0.03, -0.04). The detector frame is (1 + z) times the
+source frame. The paper's own detector-frame chirp mass is "M ≃ 30 M⊙" in the same paragraph, with no interval.
+A 90% half-width is taken as Z90 standard uncertainties (a Gaussian's two-sided 90% quantile), each input
+independent: the paper prints no covariance.
+
+Leading order only: A15d.3 refuses the sweep above MAX_V_OVER_C, so 150 Hz (v/c about 0.55) is outside it.
+"""
+
+import math
+
+import pytest
+
+from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity
+from engine.tier5_gravitation.units import SIGMAS
+from engine.tier15d_waves.chirp import (
+    HERTZ,
+    MAX_V_OVER_C,
+    chirp_mass_from_sweep,
+    frequency_derivative,
+    time_to_coalescence,
+    velocity_over_c,
+)
+from engine.tier15d_waves.inspiral import chirp_mass
+
+Z90 = 1.6449  # the two-sided 90% quantile of a Gaussian, in standard uncertainties
+
+
+def _gw150914_detector_chirp():
+    """(𝓜_det, σ) in solar masses: 𝓜_det = (1 + z) 𝓜(36, 29), each input's standard uncertainty its 90%
+    half-width over Z90, the propagation first order in quadrature (its partials are the log slopes)."""
+    m1, m2, z = 36.0, 29.0, 0.09
+    s1 = (5.0 + 4.0) / 2.0 / Z90
+    s2 = (4.0 + 4.0) / 2.0 / Z90
+    sz = (0.03 + 0.04) / 2.0 / Z90
+    total = m1 + m2
+    d1 = 0.6 / m1 - 0.2 / total  # ∂ ln 𝓜 / ∂ m1, from 𝓜 = (m1 m2)^(3/5) / (m1 + m2)^(1/5)
+    d2 = 0.6 / m2 - 0.2 / total
+    value = (1.0 + z) * chirp_mass(m1, m2)
+    relative = math.sqrt((d1 * s1) ** 2 + (d2 * s2) ** 2 + (sz / (1.0 + z)) ** 2)
+    return value, value * relative
+
+
+def test_the_chirp_mass_round_trips_through_the_frequency_sweep():
+    """Choose 𝓜, compute f and ḟ at 35 Hz from the sweep, recover 𝓜 from them: 1e-12 relative."""
+    for mass in (1.2, 28.1, 30.6):
+        f = Quantity(35.0, HERTZ)
+        sweep = frequency_derivative(Quantity(mass, DIMENSIONLESS), f)
+        recovered = chirp_mass_from_sweep(f, sweep)
+        assert abs(recovered.value - mass) <= 1e-12 * mass
+
+
+def test_the_time_to_coalescence_is_the_integral_of_the_inverse_sweep():
+    """τ(f) = ∫_f^∞ df'/ḟ(f'). The closed form from 35 Hz less the closed form from a cutoff F equals the
+    integral from 35 Hz to F, taken by Simpson's rule in ln f (2e4 panels), within 1e-9 relative."""
+    mass = Quantity(30.6, DIMENSIONLESS)
+    low, cutoff = 35.0, 1.0e5
+    n = 20000
+    u0, u1 = math.log(low), math.log(cutoff)
+    h = (u1 - u0) / n
+    total = 0.0
+    for k in range(n + 1):
+        f = math.exp(u0 + k * h)
+        integrand = f / frequency_derivative(mass, Quantity(f, HERTZ)).value  # df = f du
+        weight = 1.0 if k in (0, n) else (4.0 if k % 2 else 2.0)
+        total += weight * integrand
+    numeric = total * h / 3.0
+    closed = time_to_coalescence(mass, Quantity(low, HERTZ)).value - time_to_coalescence(
+        mass, Quantity(cutoff, HERTZ)
+    ).value
+    assert abs(numeric - closed) <= 1e-9 * closed
+
+
+def test_the_time_from_35_hz_for_gw150914_is_about_a_fifth_of_a_second_within_its_range():
+    """Leading order from 35 Hz with the detector-frame chirp mass: τ = 0.165 s with a 1σ range of about
+    0.017 s from the masses' intervals, so 0.2 s lies within 3σ. This is a statistical agreement at leading
+    order only: the post-Newtonian terms at v/c about 0.34 are not in the range (A15d.3)."""
+    value, sigma = _gw150914_detector_chirp()
+    tau = time_to_coalescence(Quantity(value, DIMENSIONLESS), Quantity(35.0, HERTZ))
+    assert abs(tau.value - 0.165) < 0.001
+    assert abs(tau.radius / SIGMAS - 0.0165) < 0.001  # (5/3) of the mass's 6% relative standard uncertainty
+    assert abs(tau.value - 0.2) < SIGMAS * tau.radius / SIGMAS
+
+
+def test_the_time_range_is_the_chirp_mass_interval_carried_by_the_five_thirds_power():
+    """τ ∝ 𝓜^(-5/3): the relative range of τ is (5/3) times the relative range of 𝓜 (first order)."""
+    value, sigma = _gw150914_detector_chirp()
+    tau = time_to_coalescence(Quantity(value, DIMENSIONLESS), Quantity(35.0, HERTZ))
+    assert tau.radius / SIGMAS / tau.value == pytest.approx((5.0 / 3.0) * sigma / value, rel=1e-9)
+
+
+def test_the_detector_frame_chirp_mass_is_one_plus_z_times_the_source_frame_and_the_paper_s_30():
+    """The source-frame chirp mass of 36 and 29 solar masses is 28.1; with z = 0.09 the detector frame is
+    30.6, within 3σ of the paper's printed 30 solar masses."""
+    value, sigma = _gw150914_detector_chirp()
+    assert chirp_mass(36.0, 29.0) == pytest.approx(28.1, abs=0.05)
+    assert value == pytest.approx(30.6, abs=0.05)
+    assert abs(value - 30.0) < SIGMAS * sigma
+
+
+def test_the_sweep_is_refused_above_its_velocity_bound():
+    """A15d.3: the sweep is leading order while v/c is small. At 35 Hz GW150914 has v/c about 0.34 and is
+    admitted; at 150 Hz, v/c about 0.55, it is refused above MAX_V_OVER_C."""
+    mass = Quantity(30.6, DIMENSIONLESS)
+    frequency_derivative(mass, Quantity(35.0, HERTZ))
+    assert velocity_over_c(30.6, 35.0) < MAX_V_OVER_C < velocity_over_c(30.6, 150.0)
+    with pytest.raises(ValueError):
+        frequency_derivative(mass, Quantity(150.0, HERTZ))
+    with pytest.raises(ValueError):
+        time_to_coalescence(mass, Quantity(150.0, HERTZ))
+
+
+def test_a_non_positive_chirp_mass_or_frequency_is_refused():
+    """The sweep needs a positive chirp mass and a positive frequency (A15d.3's domain)."""
+    with pytest.raises(ValueError):
+        frequency_derivative(Quantity(0.0, DIMENSIONLESS), Quantity(35.0, HERTZ))
+    with pytest.raises(ValueError):
+        time_to_coalescence(Quantity(30.0, DIMENSIONLESS), Quantity(-1.0, HERTZ))
