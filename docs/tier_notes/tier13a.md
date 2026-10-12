@@ -140,7 +140,7 @@ equivalent to
 
 the modified equation of the upwind step (Warming and Hyett, 1974). Its artificial diffusion is
 D_num = u dx (1 - C) / 2: zero at C = 1, and at C = 1/2 with dx = 20 µm, 5.0 × 10⁻⁹ m²/s, which is
-twelve times fluorescein's D = 4.25 × 10⁻¹⁰ m²/s. A Gaussian's variance then grows at 2 (D + D_num).
+11.8 times fluorescein's D = 4.25 × 10⁻¹⁰ m²/s. A Gaussian's variance then grows at 2 (D + D_num).
 
 ### Measured agreement
 
@@ -152,8 +152,14 @@ twelve times fluorescein's D = 4.25 × 10⁻¹⁰ m²/s. A Gaussian's variance t
 | variance growth, split step, C = 1 | 2.55 × 10⁻⁹ m² | 2Dt = 2.55 × 10⁻⁹ m² |
 | variance growth, split step, C = 1/2 | 3.255 × 10⁻⁸ m² | 2 (D + D_num) t = 3.255 × 10⁻⁸ m² |
 
-The test asserts the upwind rate within 5 %, and the runs agree to rounding. The per-step identity that
-gives this agreement is not derived here; the modified equation is the estimate, and the runs test it.
+The test asserts the upwind rate within 5 %, and the runs agree to rounding. The agreement is an
+identity of the step. For u > 0 the step is c_i' = (1 - C) c_i + C c_{i-1}: each place's dye stays
+with weight 1 - C and moves one place downstream with weight C. Read as a distribution of the dye
+over places, one step adds a two-point displacement, 0 with weight 1 - C and dx with weight C. Its
+weights sum to one, so the mass is kept; its mean is C dx = u dt, so the centre moves at u; its
+variance is C dx² - (C dx)² = C (1 - C) dx². On a periodic grid with the dye off the seam the
+variances of the steps add, so the variance grows at C (1 - C) dx² / dt = 2 D_num per unit time,
+with D_num = u dx (1 - C) / 2 for every profile and every C in [0, 1], to every order.
 
 ### Operator splitting (labelled)
 
@@ -170,6 +176,26 @@ show.
 The walkers take the same current as the grid: each interval moves them by u times the interval,
 added to the still-water walk of 13a.0 (A13a.1.1). Their centre is at ut to the sampling noise, and
 their mean square about it is 2Dt. The walkers need no splitting, since both effects act in one move.
+
+### The grid's start
+
+The walkers start from a point, which a grid cannot hold: its narrowest profile is one place
+wide. Both presets start the grid from the closed form of a point release of 1 kg/m² at the
+origin, 50 s before the grid's first tick, a Gaussian of spread √(2 D 50 s) = 0.206 mm, ten
+places of 20 µm. The grid at its time t is then the closed form at t + 50 s, and the presets
+compare the growth of its variance, 2Dt, with the walkers' mean square, which starts at zero.
+
+### Literature
+
+- Courant, Friedrichs and Lewy (1928), "Über die partiellen Differenzengleichungen der
+  mathematischen Physik", Mathematische Annalen 100, 32-74: the bound from the domain of dependence.
+- Warming and Hyett (1974), "The modified equation approach to the stability and accuracy
+  analysis of finite-difference methods", Journal of Computational Physics 14, 159-179: the
+  modified equation and the numerical diffusion.
+- Strang (1968), "On the construction and comparison of difference schemes", SIAM Journal on
+  Numerical Analysis 5, 506-517: operator splitting.
+- Strang and Hancock, MIT 18.085 and 18.303, finite-difference methods for advection: upwind
+  differences, the CFL condition and splitting, as the spec names them.
 
 ### Not yet done
 

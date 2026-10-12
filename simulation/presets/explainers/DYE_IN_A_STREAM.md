@@ -8,7 +8,7 @@ With the current u along the axis and a release at the origin, the concentration
 
 The speed u = 1 mm/s is illustrative. No sourced speed for a stream is recorded yet, and the explainer makes no claim about any real river.
 
-On a grid, the upwind step carries the dye at u exactly when the Courant number C = |u| dt / dx is one, and otherwise adds a numerical diffusion u dx (1 - C) / 2 to the physical one. At dx = 20 µm and C = 1/2 that is 5.0 × 10⁻⁹ m²/s, twelve times fluorescein's D. The split step applies one advection step and then one diffusion step in each time step.
+On a grid, the upwind step carries the dye at u exactly when the Courant number C = |u| dt / dx is one, and otherwise adds a numerical diffusion u dx (1 - C) / 2 to the physical one. At dx = 20 µm and C = 1/2 that is 5.0 × 10⁻⁹ m²/s, 11.8 times fluorescein's D. The split step applies one advection step and then one diffusion step in each time step.
 
 ### In the scene
 
@@ -26,7 +26,7 @@ The grid's centre is at 5.000000, 10.000000 and 15.000000 mm, and its variance g
 
 The current moves the walkers and the grid to ut and leaves their spread at 2Dt, as the still-water preset does. The walkers and the grid agree at each time. At C = 1 the upwind step is an exact shift by one place, so the numerical diffusion u dx (1 - C) / 2 is zero and the grid's variance grows by 2Dt alone; at C = 1/2 the same grid would spread the dye about thirteen times faster than the walkers, and all of the extra would come from the scheme.
 
-Splitting the two effects into one advection step and one diffusion step is a first-order approximation in general, with error (dt/2) [A, B] per step, where A = -u d/dx and B = D d²/dx². Here A and B commute, so that error vanishes in the continuum, and the grid's remaining error is the truncation of each sub-step. The walkers take both effects in one move and need no splitting at all.
+Splitting the two effects into one advection step and one diffusion step is a first-order approximation in general, with error (dt²/2) [A, B] per step, that is (dt/2) [A, B] per unit time, where A = -u d/dx and B = D d²/dx². Here A and B commute, so that error vanishes in the continuum, and the grid's remaining error is the truncation of each sub-step. The walkers take both effects in one move and need no splitting at all.
 
 ### Try
 

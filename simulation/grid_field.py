@@ -3,8 +3,9 @@
 The grid holds c(x, t) in kg/m^3 at uniform places, as Tier 13a's engine does, and is held as a
 statistical system beside the bodies and the walkers (A12.66). Each tick of the grid, of length
 dt, takes the current's first-order upwind step when its speed is not zero (A13a.1.1, A13a.1.3),
-then one diffusion step by the named scheme (A13a.0.2 to A13a.0.4). The ends of the grid pass
-no dye (A13a.0.1). A grid's clock is in whole ticks: the grid stands at the last whole tick at or
+then one diffusion step by the named scheme (A13a.0.2 to A13a.0.4). The diffusion's ends pass
+no dye (A13a.0.1); the current's step wraps its last face to the first place (A13a.1.2), so a
+grid with a current keeps its dye off both ends for either rule to describe it. A grid's clock is in whole ticks: the grid stands at the last whole tick at or
 before the scene's time.
 
 add_field refuses a grid whose explicit step is past its stability bound (A13a.0.3) or whose
