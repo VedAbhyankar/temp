@@ -3,7 +3,7 @@
 Tier 14b's Schrodinger levels depend on n alone (A14b.3): the radial equation has no spin and no
 relativistic term, so 2P3/2 and 2P1/2 are one level, eps_2 = -1/8 hartree, and the splitting the
 Schrodinger levels give is zero. NIST's Atomic Spectra Database records the two levels at
-82259.2850014 and 82258.9191133 cm^-1, whose difference, 0.3658881 cm^-1, is the measured doublet
+82259.2850014(4) and 82258.9191133(3) cm^-1, whose difference, 0.3658881 cm^-1, is the measured doublet
 (the figures tier14b's balmer.py holds, retrieved 2026-10-12). The Schrodinger splitting must agree
 with it within three standard uncertainties; it does not, and Tier 16b's Dirac levels turn it green.
 Derivation: docs/tier_notes/tier16b.md (to be written with the engine).
@@ -15,7 +15,7 @@ from engine.tier14b_atom.constants import RYDBERG_INFINITE
 from engine.tier14b_atom.radial import eigenvalue
 
 NIST_SPLITTING_CM = 0.3658881  # cm^-1, 2P3/2 minus 2P1/2, NIST ASD levels
-NIST_SIGMA_CM = 1e-4  # cm^-1, the standard uncertainty of the difference of the two Ritz components
+NIST_SIGMA_CM = 5e-7  # cm^-1, the ASD's level uncertainties 3e-7 and 4e-7 in quadrature
 HARTREE_CM = 2.0 * 0.01 * RYDBERG_INFINITE  # cm^-1 per hartree, 2 R_inf (R_inf in m^-1)
 
 

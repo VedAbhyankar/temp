@@ -1,13 +1,30 @@
 """The n = 2 doublet and the Lamb shift against the measurements (Tier 16b, A16b.1 and A16b.2).
 
 The one-electron Dirac levels are taken with the reduced mass mu for m (A16b.1): the electron and
-proton then form one body of mass mu. The recoil correction of order (m/M) alpha^4 m c^2 is outside
-this approximation; its scale, recoil_scale_cm, bounds the residual the approximation may leave.
+proton then form one body of mass mu. The recoil correction beyond it is outside: its term of order
+(m/M) alpha^4 m c^2 depends on n alone and cancels in the splitting, so its effect on 2P3/2 - 2P1/2
+is of order (m/M)^2 alpha^4 m c^2 (Barker and Glover 1955; Eides, Grotch and Shelyuto, Phys. Rep.
+342, 63, 2001, eq. 2.6), recoil_scale_cm.
+
+The residual of Dirac's splitting against NIST's, -8.46e-4 cm^-1 (-25.36 MHz), is the electron's
+magnetic anomaly a_e = (g_s - 2) / 2 (A16b.3). The spin-orbit term of the Pauli reduction is
+
+    H_so = (g_s - 1) (1 / (2 m^2 c^2)) (1 / r) (dV / dr) L.S,
+
+g_s / 2 from the electron's moment in the magnetic field of its motion, -1/2 from Thomas
+precession. Dirac's g_s = 2 makes the factor 1; g_s = 2 (1 + a_e) makes it 1 + 2 a_e. At l = 1 the
+kinetic correction depends on n and l alone and the Darwin term is zero, so the whole order-alpha^4
+splitting of 2P is the spin-orbit term's, mu c^2 alpha^4 / 32, and the anomaly adds 2 a_e of it,
+with (mu/m)^2 more since the moment carries e / 2m: a_e alpha^4 (mu^3 / m^2) c^2 / 16. That is
+25.353 MHz of the 25.361; the 2P Lamb shifts' j-dependence at this order is this term (their
+Bethe-logarithm part depends on n and l alone). What is left is of order alpha (Z alpha)^6 m c^2 / n^3
+(17 kHz), qed_scale_cm, with the recoil.
 """
 
 from engine.tier14b_atom.balmer import rydberg_reduced
 from engine.tier16b_fine_structure.constants import (
     ALPHA,
+    ELECTRON_ANOMALY,
     LAMB_SHIFT_MHZ,
     LAMB_SHIFT_SIGMA_MHZ,
     LIGHT_CM_PER_S,
@@ -30,26 +47,52 @@ def dirac_splitting_cm():
 
 
 def recoil_scale_cm():
-    """(m/M) alpha^4 m c^2 / h c, cm^-1: the scale of the recoil correction left outside A16b.1."""
-    return MASS_RATIO_E_OVER_P * ALPHA ** 4 * electron_rest_cm(RYDBERG_CONSTANT_M)
+    """(m/M)^2 alpha^4 m c^2 / h c, cm^-1: the scale of the recoil left outside A16b.1 in the
+    splitting (the (m/M) alpha^4 term depends on n alone and cancels)."""
+    return MASS_RATIO_E_OVER_P ** 2 * ALPHA ** 4 * electron_rest_cm(RYDBERG_CONSTANT_M)
+
+
+def qed_scale_cm(n=2):
+    """alpha^7 m c^2 / (n^3 h c), cm^-1: the scale of the radiative terms beyond the anomaly's leading
+    one, of order alpha (Z alpha)^6 m c^2 / n^3, left outside A16b.3."""
+    return ALPHA ** 7 * electron_rest_cm(RYDBERG_CONSTANT_M) / n ** 3
 
 
 def check_recoil_scale(residual_cm):
-    """A16b.1: a residual of the reduced-mass levels must lie within the recoil scale; a larger one
-    means the approximation has failed, and the residual is refused."""
-    if abs(residual_cm) > recoil_scale_cm():  # A16b.1
-        raise ValueError(f"A16b.1: residual {residual_cm:.3e} cm^-1 exceeds the recoil scale")
+    """A16b.1 and A16b.3: the residual left after the anomaly term must lie within the scale of what
+    is outside (recoil and higher radiative terms); a larger one means an approximation has failed,
+    and the residual is refused."""
+    if abs(residual_cm) > recoil_scale_cm() + qed_scale_cm():  # A16b.1, A16b.3
+        raise ValueError(f"A16b.1/A16b.3: residual {residual_cm:.3e} cm^-1 exceeds the recoil and QED scales")
     return residual_cm
 
 
 def splitting_residual_cm():
-    """Dirac's splitting less NIST's, cm^-1, checked against the recoil scale (A16b.1)."""
-    return check_recoil_scale(dirac_splitting_cm() - NIST_SPLITTING_CM)
+    """Dirac's splitting less NIST's, cm^-1: -8.46e-4, the anomaly's part (A16b.3) not yet added."""
+    return dirac_splitting_cm() - NIST_SPLITTING_CM
 
 
 def splitting_residual_sigma():
     """The residual in NIST's standard uncertainties; 3 agree, 5 disagree (the owner's rule)."""
     return splitting_residual_cm() / NIST_SPLITTING_SIGMA_CM
+
+
+def anomaly_splitting_cm(anomaly=ELECTRON_ANOMALY):
+    """The anomaly's part of 2P3/2 - 2P1/2, cm^-1: a_e alpha^4 (mu^3 / m^2) c^2 / 16 / h c, the factor
+    g_s - 1 = 1 + 2 a_e on the spin-orbit term (A16b.3; module docstring)."""
+    mu_over_m = reduced_mass_rest_cm() / electron_rest_cm(RYDBERG_CONSTANT_M)
+    return anomaly * ALPHA ** 4 * mu_over_m ** 3 * electron_rest_cm(RYDBERG_CONSTANT_M) / 16.0
+
+
+def residual_after_anomaly_cm():
+    """Dirac's splitting plus the anomaly's part, less NIST's, cm^-1, checked against the scale of
+    what is left outside (A16b.1, A16b.3)."""
+    return check_recoil_scale(splitting_residual_cm() + anomaly_splitting_cm())
+
+
+def residual_after_anomaly_sigma():
+    """The residual after the anomaly in NIST's standard uncertainties."""
+    return residual_after_anomaly_cm() / NIST_SPLITTING_SIGMA_CM
 
 
 def cm_to_mhz(cm):

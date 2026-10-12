@@ -14,10 +14,15 @@ from engine.tier16b_fine_structure.dirac import (
     splitting_3_2_minus_1_2,
 )
 from engine.tier16b_fine_structure.fine_structure import (
+    anomaly_splitting_cm,
+    cm_to_mhz,
     dirac_splitting_cm,
     lamb_residual_mhz,
     recoil_scale_cm,
+    qed_scale_cm,
     reduced_mass_rest_cm,
+    residual_after_anomaly_cm,
+    residual_after_anomaly_sigma,
     splitting_residual_cm,
     splitting_residual_sigma,
 )
@@ -61,28 +66,53 @@ def test_the_doublet_splits_by_a_positive_amount_with_2p32_above_2p12():
     assert 0.3650 < dirac_splitting_cm() < 0.3653  # cm^-1, the reduced-mass Dirac value
 
 
-def test_the_splitting_residual_lies_within_the_recoil_scale():
-    # A16b.1: the residual against NIST is within the recoil scale 6.4e-3 cm^-1 (order (m/M) alpha^4).
-    assert 6.3e-3 < recoil_scale_cm() < 6.4e-3
-    assert abs(splitting_residual_cm()) < recoil_scale_cm()
+def test_the_residual_after_the_anomaly_lies_within_the_recoil_and_qed_scales():
+    # A16b.1 and A16b.3: recoil (m/M)^2 alpha^4 m c^2 = 3.46e-6 cm^-1 and alpha^7 m c^2 / 8 = 5.7e-7 cm^-1.
+    assert 3.4e-6 < recoil_scale_cm() < 3.5e-6
+    assert 5.6e-7 < qed_scale_cm() < 5.8e-7
+    assert abs(residual_after_anomaly_cm()) < recoil_scale_cm() + qed_scale_cm()
 
 
 @pytest.mark.xfail(
     strict=True,
-    reason="the reduced-mass Dirac splitting is 8.5 sigma below NIST's 0.3658881 cm^-1 (about 25 MHz); "
-    "the residual is not closed in Tier 16b: it stays red, and the number is pinned below",
+    reason="Dirac's reduced-mass splitting alone is 1692 sigma below NIST's 0.3658881(5) cm^-1 (-25.36 MHz): "
+    "the electron's anomaly (A16b.3) is not in Dirac's levels; the number is pinned below",
 )
 def test_the_n_equals_two_splitting_agrees_with_nist_within_three_sigma():
     assert abs(splitting_residual_sigma()) <= 3.0
 
 
 def test_the_splitting_residual_in_nist_sigmas_is_pinned_at_its_measured_value():
-    # The honest value: Dirac minus NIST, in NIST's standard uncertainty (1e-4 cm^-1), about -8.5.
-    assert -9.0 < splitting_residual_sigma() < -8.0
+    # Dirac minus NIST: -8.4596e-4 cm^-1 = -25.361 MHz, in NIST's 5e-7 cm^-1 about -1692.
+    assert splitting_residual_cm() == pytest.approx(-8.4596e-4, abs=1e-8)
+    assert cm_to_mhz(splitting_residual_cm()) == pytest.approx(-25.361, abs=1e-3)
+    assert -1700 < splitting_residual_sigma() < -1680
     assert NIST_SPLITTING_CM == pytest.approx(0.3658881, abs=1e-9)  # the float of 82259.2850014 - 82258.9191133
+
+
+def test_the_anomaly_is_two_a_e_of_the_spin_orbit_splitting():
+    # A16b.3: g_s - 1 = 1 + 2 a_e on the spin-orbit term, which is the whole order-alpha^4 splitting at l = 1.
+    mu_over_m = reduced_mass_rest_cm() / MC2_E
+    leading = reduced_mass_rest_cm() * ALPHA**4 / 32.0
+    assert anomaly_splitting_cm() == pytest.approx(2 * 1.15965218128e-3 * mu_over_m**2 * leading, rel=1e-12)
+    assert cm_to_mhz(anomaly_splitting_cm()) == pytest.approx(25.353, abs=1e-3)
+
+
+def test_dirac_with_the_anomaly_agrees_with_nist_within_one_sigma():
+    # The budget: -25.361 MHz less the anomaly's 25.353 MHz leaves -7.9 kHz, -0.53 sigma (sigma 15 kHz).
+    assert cm_to_mhz(residual_after_anomaly_cm()) == pytest.approx(-0.0079, abs=2e-4)
+    assert abs(residual_after_anomaly_sigma()) < 1.0
 
 
 def test_the_lamb_residual_is_the_measured_shift_in_mhz_and_cm():
     assert lamb_residual_mhz() == pytest.approx(1057.845, abs=1e-9)
     cm = lamb_residual_mhz() / 29979.2458  # MHz to cm^-1, c exact
     assert 0.0352 < cm < 0.0353
+
+
+def test_the_lamb_shift_agrees_with_the_asd_levels():
+    # The ASD's 2S1/2 - 2P1/2, 0.0352859821 cm^-1 with 3e-7 cm^-1 (9 kHz), against 1057.845(9) MHz.
+    from engine.tier16b_fine_structure.constants import LAMB_SHIFT_SIGMA_MHZ, LEVEL_2P12_CM, LEVEL_2S12_CM
+
+    asd_mhz = cm_to_mhz(LEVEL_2S12_CM - LEVEL_2P12_CM)
+    assert abs(asd_mhz - LAMB_SHIFT_MHZ) < 3 * math.hypot(LAMB_SHIFT_SIGMA_MHZ, 0.009)

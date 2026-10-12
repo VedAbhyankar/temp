@@ -100,6 +100,7 @@ from simulation.assumptions import TIER13B_ASSUMPTIONS as TIER13B_SIMULATION
 from engine.tier13b_relativity.assumptions import ASSUMPTIONS as TIER13B_ENGINE
 from engine.tier14a_waves_of_matter.assumptions import ASSUMPTIONS as TIER14A_ENGINE
 from engine.tier14b_atom.assumptions import ASSUMPTIONS as TIER14B_ENGINE
+from engine.tier16b_fine_structure.assumptions import ASSUMPTIONS as TIER16B_ENGINE
 from simulation import relativity as relativistic
 from simulation.scene import ScheduledForce, Watch
 
@@ -668,6 +669,7 @@ def assumptions_held():
             ("simulation", 13, TIER13B_SIMULATION),
             ("engine", "14a", TIER14A_ENGINE),
             ("engine", "14b", TIER14B_ENGINE),
+            ("engine", "16b", TIER16B_ENGINE),
         )
         for assumption in registry
     ]

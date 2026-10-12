@@ -26,9 +26,9 @@ def test_the_ids_rise_in_one_sequence_and_none_is_used_twice():
 
 
 def test_a_residual_beyond_the_recoil_scale_is_refused():
-    check_recoil_scale(1e-3)  # within 6.4e-3 cm^-1: allowed
-    with pytest.raises(ValueError, match="A16b.1"):
-        check_recoil_scale(1e-2)
+    check_recoil_scale(3e-6)  # within 3.46e-6 + 5.7e-7 cm^-1: allowed
+    with pytest.raises(ValueError, match="A16b.1/A16b.3"):
+        check_recoil_scale(8.5e-4)  # Dirac's residual before the anomaly: refused
 
 
 def test_a_level_with_j_outside_its_range_is_refused():
