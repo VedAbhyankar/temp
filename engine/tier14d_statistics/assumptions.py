@@ -19,4 +19,16 @@ ASSUMPTIONS = (
             f"{_T}bose_einstein_occupation_at_low_frequency_is_the_classical_kt_over_h_nu_less_one_half",
         ],
     ),
+    Assumption(
+        "A14d.2",
+        "Zero-temperature degenerate electrons; the ions supply the mass",
+        "A white dwarf's electrons fill the states below the Fermi momentum, at a temperature far below their "
+        "Fermi energy (kT below 1e-2 of it), and the ions carry the mass: rho = mu_e m_H n with mu_e the nucleons "
+        "per electron. The check refuses a temperature not small against the Fermi energy, on its line.",
+        [f"{_PKG}.fermions.degeneracy_pressure_nonrelativistic", f"{_PKG}.fermions._check_degenerate"],
+        [
+            f"{_T}the_nonrelativistic_pressure_is_two_fifths_of_n_times_the_fermi_energy",
+            f"{_T}a14d_2_refuses_a_temperature_that_is_not_small_against_the_fermi_energy",
+        ],
+    ),
 )

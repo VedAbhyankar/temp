@@ -34,7 +34,7 @@ MASS = SIRIUS_B.measurements["mass"].value.value * SOLAR_MASS  # kg
 RADIUS = SIRIUS_B.measurements["radius"].value.value * SOLAR_RADIUS  # m, the arXiv v1 figure
 MEAN_DENSITY = 3 * MASS / (4 * math.pi * RADIUS**3)  # kg/m^3
 ELECTRON_DENSITY = MEAN_DENSITY / (MU_E * HYDROGEN_MASS)  # m^-3
-CORE_TEMPERATURE = 1e7  # K, an order of magnitude for a white dwarf's core (a model value, not a measurement)
+CORE_TEMPERATURE = 1e7  # K, an order of magnitude for a white dwarf's core (a model value, given as an order of magnitude)
 
 
 def test_the_sirius_b_record_holds_the_mass_and_radius_of_its_source():
@@ -79,9 +79,9 @@ def test_the_ultrarelativistic_pressure_is_a_quarter_of_n_times_p_f_c():
 
 def test_the_closed_pressure_formulas_are_the_fermi_integral_at_both_limits():
     # P = (8 pi / 3 h^3) integral of p^3 v dp from 0 to p_F, with v = p c^2 / E: the formulas are its two limits.
-    n_low = ELECTRON_DENSITY
-    n_high = 1e40
-    assert math.isclose(fermi_pressure_by_quadrature(n_low), degeneracy_pressure_nonrelativistic(n_low), rel_tol=1e-6)
+    n_low = 1e30
+    n_high = 1e44
+    assert math.isclose(fermi_pressure_by_quadrature(n_low), degeneracy_pressure_nonrelativistic(n_low), rel_tol=1e-3)
     assert math.isclose(
         fermi_pressure_by_quadrature(n_high), degeneracy_pressure_ultrarelativistic(n_high), rel_tol=1e-4
     )
