@@ -35,6 +35,7 @@ from engine.tier7_collision.impulse import (
     checked_range,
     checked_restitution,
 )
+from engine.tier7_collision.restitution import SpeedLaw, envelope
 from simulation import rigidity, universe
 
 ELASTIC = decimal("1", DIMENSIONLESS)  # the scene's restitution until one is chosen (A7.14)
@@ -316,7 +317,9 @@ def _record(scene, candidates, island, resolution, before, touching):
         {candidates[k].id for i, j in pairs for k in (i, j) if candidates[k].static}
     )
     restitutions = [
-        (candidates[i].id, candidates[j].id, e) for i, j, _, e in touching if (i, j) in pairs
+        (candidates[i].id, candidates[j].id, _pair_restitution(e, i, j, resolution))
+        for i, j, _, e in touching
+        if (i, j) in pairs
     ]
     reaction = scene.rule("A4.3")  # A4.3, as the universe has it
     points = [
@@ -334,6 +337,28 @@ def _record(scene, candidates, island, resolution, before, touching):
         velocities_after, line_rule(scene),
         reaction if scene.universe.is_bent("A4.3") and between_moving else None,
     )  # fmt: skip
+
+
+def _pair_restitution(e, i, j, resolution):
+    """The restitution a pair's island is logged with: e itself, or for a law (A7.23) the
+    envelope of the e each of its points was read at."""
+    if not isinstance(e, SpeedLaw):
+        return e
+    read = [point.e for point in resolution.points if (point.a, point.b) == (i, j)]
+    return envelope(read) if read else e
+
+
+def _ends(e):
+    """The least and the greatest e a restitution may take: a range's ends, or for a law the
+    law at its highest stated speed and 1 (A7.23)."""
+    if isinstance(e, SpeedLaw):
+        return e.least(), 1.0
+    return e.lower, e.upper
+
+
+def _e_text(e):
+    """A restitution in words for a refusal or a warning: its value, or the law."""
+    return e.describe() if isinstance(e, SpeedLaw) else f"{e.value:g}"
 
 
 def _totals(bodies, velocities):
@@ -395,9 +420,9 @@ def withheld(scene):
     state, found = scene.contact_state(), {}
     for a, b in itertools.combinations(candidates, 2):
         e = state.restitution_of(a.id, b.id)
-        if not (a.static and b.static) and e.lower < 1.0:  # A7.18: e < 1 loses kinetic energy
+        if not (a.static and b.static) and _ends(e)[0] < 1.0:  # A7.18: e < 1 loses energy
             found["energy"] = (
-                f"{a.name} and {b.name} meet with e = {e.value:g}, below 1: each contact loses "
+                f"{a.name} and {b.name} meet with e = {_e_text(e)}, below 1: each contact loses "
                 "kinetic energy"
             )
             break
@@ -461,11 +486,11 @@ def _restitution_withholds(scene, value):
         e = state.restitution_of(a.id, b.id)
         if a.static and b.static:
             continue
-        if e.upper > 1.0:
-            return {"energy": f"{a.name} and {b.name} meet with e = {e.value:g}, above 1: each "
+        if _ends(e)[1] > 1.0:
+            return {"energy": f"{a.name} and {b.name} meet with e = {_e_text(e)}, above 1: each "
                               "contact gives them kinetic energy from nowhere"}  # fmt: skip
-        if e.lower < 0.0:
-            return {"energy": f"{a.name} and {b.name} meet with e = {e.value:g}, below 0: the "
+        if _ends(e)[0] < 0.0:
+            return {"energy": f"{a.name} and {b.name} meet with e = {_e_text(e)}, below 0: the "
                               "points still close after each contact, and it repeats until "
                               "they close no more"}  # fmt: skip
     return {}
@@ -475,9 +500,10 @@ def _restitution_admits(scene, value):
     """The scene's restitution and each pair's lie within the new range (A7.6)."""
     lowest, highest = value
     for e in scene.contact_state().all():
-        if e.lower < lowest.value or e.upper > highest.value:  # A7.6
+        low, high = _ends(e)
+        if low < lowest.value or high > highest.value:  # A7.6
             raise ValueError(
-                f"the scene holds a restitution of {e.value:g}, outside {lowest.value:g} to "
+                f"the scene holds a restitution of {_e_text(e)}, outside {lowest.value:g} to "
                 f"{highest.value:g}: set it within first (A7.6)"
             )
 

@@ -22,12 +22,13 @@ from engine.tier8_constraints.contact import ContactConstraint
 from engine.tier8_constraints.correction import project
 from engine.tier8_constraints.friction import OURS, INVERTED, PUSHING, RULES, SLIDES
 from engine.tier8_constraints.friction import checked_friction
-from engine.tier8_constraints.joints import Anchor, DistanceJoint, RevoluteJoint, RopeJoint
+from engine.tier8_constraints.joints import Anchor, DistanceJoint, PulleyJoint, RevoluteJoint
+from engine.tier8_constraints.joints import RopeJoint
 from engine.tier8_constraints import lohner
 from engine.tier7_collision.impulse import inverse_mass
 from engine.tier7_collision.rounding import bound
 from engine.tier7_collision.static import StaticBody
-from engine.tier8_constraints.rows import FRICTION, NORMAL
+from engine.tier8_constraints.rows import FRICTION, NORMAL, along
 from engine.tier7_collision import broad, outline
 from simulation import contacts, universe
 from simulation.surfaces import Surfaces
@@ -43,14 +44,18 @@ class JointRecord:
     """A joint as the scene holds it: its name and kind, its bodies by id, each anchor in its
     body's own frame or as a fixed place, and its length (A8.15)."""
 
-    __slots__ = ("name", "kind", "first_id", "local_first", "second_id", "local_second", "length")
+    __slots__ = ("name", "kind", "first_id", "local_first", "second_id", "local_second", "length",
+                 "axle", "radius", "wheel_id")  # fmt: skip
 
-    def __init__(self, name, kind, first_id, local_first, second_id, local_second, length):
+    def __init__(self, name, kind, first_id, local_first, second_id, local_second, length,
+                 axle=None, radius=None, wheel_id=None):
         self.name, self.kind, self.first_id, self.local_first = name, kind, first_id, local_first
         self.second_id, self.local_second, self.length = second_id, local_second, length
+        self.axle, self.radius = axle, radius  # A8.26: a pulley's wheel, its centre and radius
+        self.wheel_id = wheel_id  # A8.27: a massive wheel's body, None for an ideal one
 
     def ids(self):
-        return tuple(i for i in (self.first_id, self.second_id) if i is not None)
+        return tuple(i for i in (self.first_id, self.second_id, self.wheel_id) if i is not None)
 
     def engine(self, index):
         """The engine's joint over the bodies' places in this step's list."""
@@ -61,6 +66,10 @@ class JointRecord:
             second = Anchor(index[self.second_id], self.local_second)
         if self.kind == "revolute":
             return RevoluteJoint(first, second, key=self.name)
+        if self.kind == "pulley":
+            wheel = None if self.wheel_id is None else index[self.wheel_id]
+            return PulleyJoint(first, second, self.axle, self.radius, self.length, key=self.name,
+                               wheel=wheel)  # fmt: skip
         return JOINTS[self.kind](first, second, self.length, key=self.name)
 
     def __repr__(self):
@@ -449,9 +458,11 @@ def _carry(scene, state, members, constraints, solution):
             for row in constraint.rows():
                 if not row.persistent:  # A8.6: an impact acts within its step, carried by none
                     continue
-                for body, sign, rn in ((row.b, 1.0, row.rn_b), (row.a, -1.0, row.rn_a)):
-                    if body == k:
-                        part, turn = (sign * row.impulse) * row.normal, sign * rn * row.impulse
+                for body, sign, rn, side in ((row.b, 1.0, row.rn_b, "b"),
+                                             (row.a, -1.0, row.rn_a, "a")):  # fmt: skip
+                    if body == k:  # A8.4 as bent: each body pushed along its own direction
+                        part = (sign * row.impulse) * along(row, side)
+                        turn = sign * rn * row.impulse
                         linear = part if linear is None else linear + part
                         angular = turn if angular is None else angular + turn
             if linear is not None:

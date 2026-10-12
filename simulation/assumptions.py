@@ -1360,7 +1360,8 @@ TIER7_ASSUMPTIONS = (
         "Restitution: the scene's, and a pair's own",
         "Every pair meets with the scene's coefficient of restitution, 1 until one is chosen, or "
         "with its own; each is a plain number within 0 and 1, or within the range a bend of A7.6 "
-        "gives (A0.43), checked by the engine (A7.6), and chosen before a run.",
+        "gives (A0.43), or a law of the normal impact speed (A7.23), checked by the engine (A7.6), "
+        "and chosen before a run.",
         [
             f"{_SCENE}.set_restitution",
             f"{_SCENE}.set_pair_restitution",

@@ -218,6 +218,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A7.20 | 7 | simulation | The lag's acceleration through the step | - |
 | A7.21 | 7 | simulation | A rigid body moves as one, the limit of a finite speed of sound | - |
 | A7.22 | 7 | simulation | The bounce rows' drag: a smooth sphere the size of the largest, lightest regulation ball | - |
+| A7.23 | 7 | engine | A restitution that falls with the normal impact speed | - |
 | A8.1 | 8 | engine | Coulomb's friction at a point | - |
 | A8.2 | 8 | engine | Sticking or sliding, decided by the ranges | - |
 | A8.3 | 8 | engine | Friction's coefficients | - |
@@ -240,6 +241,10 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A8.21 | 8 | engine | A joint island's error in Lohner's turned frame, estimated | - |
 | A8.22 | 8 | simulation | The scene's choice of error frame | - |
 | A8.23 | 8 | engine | A round body touches at its rim | - |
+| A8.26 | 8 | engine | A string over a wheel is inextensible and held taut | - |
+| A8.27 | 8 | engine | A massive wheel turns without slipping, its two rows | - |
+| A8.28 | 8 | engine | The string has no mass | - |
+| A8.29 | 8 | engine | The wheel's axle is frictionless | - |
 | A9.1 | 9 | engine | Hooke's law | - |
 | A9.2 | 9 | engine | A spring has no mass | - |
 | A9.3 | 9 | engine | Damping is linear | - |

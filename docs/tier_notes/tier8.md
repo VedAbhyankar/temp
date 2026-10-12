@@ -539,6 +539,106 @@ The rod per axis refused at 0.691 s before the term, and at 0.643 s with it. The
 fast, as the 5° swing's did, and refuse at 0.250 s. Without the term they refused at 0.259 s, and missed the true spin
 at the first step.
 
+## The pulley
+
+A string over a wheel joins two bodies, and its length is fixed. The model's wheel has its centre at p and radius R;
+its legs leave at the tangent points t_1 = p − R x̂ and t_2 = p + R x̂, so that a body hanging below a tangent hangs
+straight down. With C = |x_1 − t_1| + |x_2 − t_2| − L, the string's length, the gradient of C in x_i is the free leg's
+unit vector n_i = (x_i − t_i)/|x_i − t_i|: the change of the tangent point and the change of the arc on the wheel cancel
+to first order, so the arc enters L and the legs enter the row. The row, one per body, is
+
+    Ċ = n_1 · v_1 + n_2 · v_2 = 0,   with n_1 = −(its direction for body a), n_2 for body b (A8.26, rows.py).
+
+An ideal wheel (I = 0) keeps this one row with K = 1/m_1 + 1/m_2 (plus the bodies' turns about their own centres).
+
+The model fixes its tangent points at the ends of the wheel's level diameter. The legs' directions are then exact while
+each leg hangs vertical; a leg at another angle, as Amontons's level leg is, turns at a fixed point, a frictionless peg,
+whose touching point differs from the true tangent point (A8.26). The derivation above shows that a moving tangent point
+would give the same gradient, so the fixed points change the string's geometry and not the form of the row.
+
+### A massive wheel: two rows, one per leg (A8.27)
+
+The wheel is a disc, moment I about its centre, turning about the axle with angular velocity ω, counterclockwise
+positive. The string does not slip on it: the rim moves with the string at each tangent point. The left leg's
+rate is n_1 · v_1 − Rω, since the tangent point moves with the rim at −Rω ŷ (down, for ω > 0) and the leg's
+length changes by n_1 · (v_1 − v_t1); likewise the right leg's rate is n_2 · v_2 + Rω. No slip gives two rows,
+
+    n_1 · v_1 − R ω = 0,    n_2 · v_2 + R ω = 0,
+
+each with its own tension. Their wheel parts carry R with opposite signs, so K_12 = −R²/I through the shared wheel, and
+the two rows solve as one block by Cramer's rule (`joints.block_inverse`). A single row with one tension would give the
+wheel no torque: the wheel would fall with the bodies as if massless. The wheel's translation is pinned (a revolute joint at the
+axle), so its K has no linear term; its turn enters as R²/I. The rows do not push the wheel's centre, so the axle's
+joint reads the wheel's weight alone; a real axle bears the legs' pulls T_1 + T_2 as well (A8.27).
+
+### Newton's second law and τ = Iα, for Atwood's machine
+
+Take y upward. Body 1 (mass m_1) hangs on the left leg, body 2 (mass m_2) on the right, both below their tangents,
+so the string pulls each body up with its tension, T_1 and T_2. The string pulls the wheel down at each tangent
+point, with the same forces reversed. For body 1, with ÿ_1 = −a (falling):
+
+    m_1 ÿ_1 = T_1 − m_1 g,    so T_1 = m_1 (g − a).
+
+For body 2, rising with ÿ_2 = +a (the no-slip rows give ÿ_2 = −ÿ_1):
+
+    m_2 ÿ_2 = T_2 − m_2 g,    so T_2 = m_2 (g + a).
+
+The wheel's torque about its centre, with the forces at r_1 = −R x̂ and r_2 = +R x̂ and both pulls downward, is
+τ = (−R)(−T_1) + R(−T_2) = R (T_1 − T_2), counterclockwise. The no-slip rows give α = −ÿ_1 / R = a / R, so τ = I α
+reads R (T_1 − T_2) = I a / R, that is,
+
+    T_1 − T_2 = I a / R².
+
+Substituting the tensions: (m_1 − m_2) g − (m_1 + m_2) a = (I / R²) a, so
+
+    a = g (m_1 − m_2) / (m_1 + m_2 + I / R²),     T_1 = m_1 (g − a),     T_2 = m_2 (g + a).
+
+For an ideal wheel I = 0 and a = g (m_1 − m_2) / (m_1 + m_2). The massive wheel's I / R² is the wheel's own mass
+M/2 for a disc, which here is not zero: the falling bodies accelerate less than they would over a massless wheel.
+[Atwood's machine, illustrative figures](preset:ATWOODS_MACHINE) shows the wheel taking its share of the force: the heavier weight falls at 0.0730784 ± 0.0029 m/s after 1 s and the lighter rises at the same speed, while the wheel turns at 1.46157 rad/s, so its rim moves with the string at 0.0730785 m/s and the string does not slip. Without the wheel's inertia the same weights would fall at 0.0972 m/s², a third faster.
+
+### Amontons's block and hanger
+
+Amontons loaded his blocks and measured the pull with springs (D8.1); the hanger over a wheel is the later classroom form
+of his law. A block of mass m on a table, pulled by a string over the wheel from its right face horizontally to the
+wheel's leftmost point, and by a hanger of mass W below the wheel's rightmost point. Its friction is μ_s = μ_k = μ, Amontons's third.
+At rest the block holds while W g ≤ μ m g, so the threshold is W_th = μ m, whatever the contact's area, since the engine's
+law takes friction as μ times the normal force (A8.1). Sliding, the block and hanger share one tension T, with
+(m + W) a = W g − μ m g, so a = g (W − μ m) / (m + W).
+[Amontons's block and hanger, his third](preset:AMONTONS_STRING_AND_WEIGHT) shows the law in a run: a 0.34 kg hanger slides the 1 kg block at 0.0488576 ± 0.000021 m/s after 1 s, against the calculator's 0.0488571 m/s, and in the same scene a 0.332 kg hanger holds the block, the threshold of one third of its mass whatever its width.
+
+### The runs
+
+Figures are illustrative where marked; Atwood's own apparatus is not yet traced.
+
+| Run | Figure | Closed form | Run |
+|---|---|---|---|
+| ATWOODS_MACHINE, massive, 1 s | fall 0.0730784 ± 0.0029 m/s | a t = 0.073078 m/s | agree |
+| same, 2 s | fall 0.146157 ± 0.013 m/s, spin 2.92314 rad/s | 0.146157 m/s | agree |
+| same, 1 s | spin 1.46157 rad/s: R ω = 0.0730785 m/s | the fall | no slip |
+| ideal wheel, 0.5 s (pulley test) | fall within the test's range of a t | g (m_1 − m_2)/(m_1 + m_2) t = 0.048615 m/s | agree |
+| AMONTONS_STRING_AND_WEIGHT, W = 0.34 kg, 1 s | 0.0488576 ± 0.000021 m/s | a t = 0.0488571 m/s | agree |
+| same, W = 0.332 kg, 0.5 s, widths 0.2 and 0.05 m | speed below 10⁻³ m/s | W_th = 1/3 kg | holds |
+| same, W = 0.335 kg, 0.5 s, widths 0.2 and 0.05 m | 0.0061303 m/s | 0.0061300 m/s | agree |
+
+Illustrative figures of ATWOODS_MACHINE: masses 0.51 kg and 0.50 kg; a brass wheel of 5 cm radius and 1 cm thickness, M =
+8500 kg/m³ × π R² × 0.01 m = 0.66759 kg, I / R² = M / 2 = 0.33380 kg; g = 9.82022 m/s² (A5.27). The constraint's
+length: at every step of the 2 s run the string's length range contains L = 2 m, and at 2 s it is ±0.033 m, a width of
+0.065 m; the projection holds the nominal length to 4.4 × 10⁻¹⁶ m. At 1 ms the forces the run reports are the closed
+form's: T_1 = 4.97105 N on the heavy weight and T_2 = 4.94665 N on the light one, upward, and the wheel's torque
+R (T_1 − T_2) = 0.00121966 N m against I a / R = 0.0012197 N m. The range carries the bodies' position ranges through the legs; the
+directions' ranges come from `direction_range` per leg (A8.8), so a tighter length range needs tighter positions.
+
+### Sources and their status
+
+- G. Atwood, *A Treatise on the Rectilinear Motion and Rotation of Bodies* (Cambridge, 1784), with 8 folding plates.
+  The Wellcome Collection holds a digitised copy. The weights, distances and times of his trials are not yet traced:
+  ATWOODS_MACHINE uses illustrative figures, labelled so.
+- G. Amontons, "De la résistance causée dans les machines", *Mémoires de l'Académie royale des sciences* (1699),
+  printed in the *Histoire* (1702); its figure of one third is the dataset's row (`simulation/datasets/friction.py`).
+  I. M. Hutchings, "A note on Guillaume Amontons and the laws of friction", *Proc. IMechE J* (2021), doi
+  10.1177/13506501211039385, as cited in `docs/plans/tier8.md`.
+
 ## What the sandbox shows
 
 The Constraints page (Readings) lists each joint with its kind, bodies, length, violation and force, and its power

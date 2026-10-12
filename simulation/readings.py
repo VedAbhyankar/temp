@@ -23,6 +23,7 @@ import re
 
 from engine.tier0_kinematics_scalar.assumptions import ASSUMPTIONS as TIER0_ENGINE
 from engine.tier0_kinematics_scalar.quantity import (
+    DIMENSIONLESS,
     METRE,
     METRE_PER_SECOND,
     SECOND,
@@ -48,6 +49,7 @@ from engine.tier5_gravitation.assumptions import ASSUMPTIONS as TIER5_ENGINE
 from engine.tier6_rotation.assumptions import ASSUMPTIONS as TIER6_ENGINE
 from engine.tier9_oscillation.assumptions import ASSUMPTIONS as TIER9_ENGINE
 from engine.tier6_rotation.shapes import Ball, Box, Disc, Dumbbell, Ring
+from engine.tier7_collision.restitution import SpeedLaw
 from engine.tier7_collision.assumptions import ASSUMPTIONS as TIER7_ENGINE
 from engine.tier8_constraints.assumptions import ASSUMPTIONS as TIER8_ENGINE
 from engine.tier10_analytical.assumptions import ASSUMPTIONS as TIER10_ENGINE
@@ -388,7 +390,7 @@ def snapshot(scene):
         "gases": gas_readings.drawing(scene),  # Tier 12: each gas's box and discs, to draw
         "charged": bool(scene.charges() or scene.sources()),  # Tier 11a: offers the Charges page
         "collisions": collision_rows(scene),
-        "restitution": figure(scene.restitution),
+        "restitution": restitution_figure(scene.restitution),
         "pair_restitutions": pair_restitution_rows(scene),
         "contacts_now": contact_rows(scene, at=scene.time),
         "constraints": constraints(scene),  # Tier 8: each joint now
@@ -1949,6 +1951,11 @@ def constraints(scene):
         else:
             p_b = scene.get_object(joint.second_id).particle.point(joint.local_second)
         gap = (p_b - p_a).magnitude()
+        if joint.kind == "pulley":  # A8.26: the string's length, the two legs from the tangents
+            across = joint.radius * Vector(1.0 * DIMENSIONLESS, 0.0 * DIMENSIONLESS)  # R x
+            gap = (p_a - (joint.axle - across)).magnitude() + (
+                p_b - (joint.axle + across)
+            ).magnitude()
         mine = rows.get(name, [])
         power = None
         bound = None
@@ -2025,13 +2032,33 @@ def friction(scene):
     return {"points": points, "pairs": totals}
 
 
+def restitution_figure(e):
+    """A restitution as plain data (A7.14, A7.23): a number as `figure` gives it; a law of the
+    impact speed with value None and its constants, so the sandbox can name it (A7.23)."""
+    if not isinstance(e, SpeedLaw):
+        return figure(e)
+    return {
+        "value": None,
+        "radius": None,
+        "unit": "1",
+        "law": {
+            "text": e.describe(),
+            "C": figure(e.coefficient),
+            "p": figure(e.exponent),
+            "critical_speed": e.critical_speed,
+            "lowest": figure(e.lowest),
+            "highest": figure(e.highest),
+        },
+    }
+
+
 def pair_restitution_rows(scene):
     """Each pair with its own restitution (A7.14): {"ids", "bodies", "e"}."""
     return [
         {
             "ids": [a, b],
             "bodies": [scene.get_object(a).name, scene.get_object(b).name],
-            "e": figure(e),
+            "e": restitution_figure(e),
         }
         for a, b, e in scene.pair_restitutions()
     ]

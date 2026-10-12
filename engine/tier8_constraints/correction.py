@@ -15,8 +15,9 @@ from engine.tier7_collision.rounding import nominal
 from engine.tier8_constraints.constraint import static
 from engine.tier8_constraints.contact import ContactConstraint
 from engine.tier8_constraints.joints import ALONG_X, ALONG_Y, DistanceJoint, RevoluteJoint
-from engine.tier8_constraints.joints import RopeJoint, block_inverse
-from engine.tier8_constraints.rows import JOINT, NORMAL, Row, arm, inverse_effective_mass
+from engine.tier8_constraints.joints import PulleyJoint, RopeJoint, block_inverse
+from engine.tier8_constraints.rows import JOINT, NORMAL, Row, along, arm
+from engine.tier8_constraints.rows import inverse_effective_mass
 
 PASSES = 4  # projection's passes over the constraints a step
 
@@ -35,6 +36,8 @@ def project(bodies, constraints, slop, passes=PASSES):
                 _contact(bodies, constraint, slop, moved, depths)
             elif isinstance(constraint, RevoluteJoint):
                 _revolute(bodies, constraint, moved)
+            elif isinstance(constraint, PulleyJoint):
+                _pulley(bodies, constraint, moved)
             elif isinstance(constraint, RopeJoint):
                 if constraint.violation(bodies, moved).value > 0.0:
                     _distance(bodies, constraint, moved)
@@ -59,10 +62,10 @@ def _contact(bodies, constraint, slop, moved, depths):
 def _along(row, moved):
     """J dq: how far the moves so far have opened the row, in metres."""
     total = 0.0
-    for k, sign, rn in ((row.b, 1.0, row.rn_b), (row.a, -1.0, row.rn_a)):
+    for k, sign, rn, side in ((row.b, 1.0, row.rn_b, "b"), (row.a, -1.0, row.rn_a, "a")):
         if k in moved:
             dx, dtheta = moved[k]
-            total += sign * (row.normal.dot(dx).value + rn.value * dtheta.value)
+            total += sign * (along(row, side).dot(dx).value + rn.value * dtheta.value)
     return total
 
 
@@ -78,6 +81,23 @@ def _distance(bodies, joint, moved):
     row.rn_a = _arm(bodies, joint.first, row.normal, moved)
     row.rn_b = _arm(bodies, joint.second, row.normal, moved)
     _move(bodies, row, -error / inverse_effective_mass(bodies, row), moved)
+
+
+def _pulley(bodies, joint, moved):
+    """A pulley's C = |p_1 - axle| + |p_2 - axle| - L, removed along both legs' directions,
+    each body's own, by the row's K (A8.7)."""
+    error = nominal(joint.violation(bodies, moved))  # A8.26: the string's length, removed
+    if error.value == 0.0:
+        return
+    leg_1, leg_2 = joint._legs(bodies, moved=moved)
+    row = Row(JOINT, joint.first.body, joint.second.body)
+    row.dir_a = (-1.0) * ((1.0 / leg_1.magnitude()) * leg_1).nominal()
+    row.dir_b = ((1.0 / leg_2.magnitude()) * leg_2).nominal()
+    row.normal = row.dir_b
+    row.rn_a = _arm(bodies, joint.first, row.dir_a, moved)
+    row.rn_b = _arm(bodies, joint.second, row.dir_b, moved)
+    row.k = inverse_effective_mass(bodies, row)
+    _move(bodies, row, -error / row.k, moved)
 
 
 def _revolute(bodies, joint, moved):
@@ -112,11 +132,11 @@ def _centre(bodies, k, moved):
 
 def _move(bodies, row, impulse, moved):
     """Move the row's bodies by M^-1 J^T `impulse`, a length times a mass (A8.7)."""
-    for k, sign, rn in ((row.b, 1.0, row.rn_b), (row.a, -1.0, row.rn_a)):
+    for k, sign, rn, side in ((row.b, 1.0, row.rn_b, "b"), (row.a, -1.0, row.rn_a, "a")):
         if k is None or static(bodies[k]):
             continue
         body = bodies[k]
-        dx = nominal(sign * impulse * inverse_mass(body)) * row.normal
+        dx = nominal(sign * impulse * inverse_mass(body)) * along(row, side)
         dtheta = nominal(sign * rn * impulse * inverse_inertia(body))
         if k in moved:
             old_x, old_theta = moved[k]

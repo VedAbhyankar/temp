@@ -20,7 +20,7 @@ from engine.tier7_collision.solver import _totals
 from engine.tier7_collision.static import StaticBody
 from engine.tier8_constraints import declared
 from engine.tier8_constraints.friction import SLIDES, STICKS
-from engine.tier8_constraints.rows import FRICTION, JOINT, NORMAL, ROPE, apply, rate
+from engine.tier8_constraints.rows import FRICTION, JOINT, NORMAL, ROPE, along, apply, rate
 
 CORRECTIONS = ("none", "projection", "baumgarte")
 LOOSE = 1e-6  # m/s: a point still sliding this fast at its ceiling after the passes slides (A8.2)
@@ -399,10 +399,10 @@ def _impulses(found, rows, moving):
     for k in moving:
         linear, angular = None, None
         for row in rows:
-            for body, sign, rn in ((row.b, 1.0, row.rn_b), (row.a, -1.0, row.rn_a)):
+            for body, sign, rn, side in ((row.b, 1.0, row.rn_b, "b"), (row.a, -1.0, row.rn_a, "a")):
                 if body != k:
                     continue
-                part = (sign * row.impulse) * row.normal
+                part = (sign * row.impulse) * along(row, side)  # A8.4 as bent: each body's own
                 turn = sign * rn * row.impulse
                 linear = part if linear is None else linear + part
                 angular = turn if angular is None else angular + turn

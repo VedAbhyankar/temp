@@ -63,3 +63,10 @@ Read with `owner_notes_2026-10-09.md` (items 25 to 57). Numbered on from there.
 67. Tiers 16 to 18 adopted (relativistic quantum mechanics; quantum fields with QED and the standard model as
     calculators; cosmology), with 14e (nuclei) and 19 (stars) added by the coordinator to cover lanes 3 and 12.
 68. Sprints of 5 to 10 minutes, granular; at most seven agents at once.
+69. The presets, the sandbox and the simulations are lacklustre, and the lessons are blocks of text that point to a
+    preset dryly, with a thin account of the run as it unfolds. Advanced material needs more presets exploring more
+    aspects, since more objects and effects interact, and meatier lessons built around them; render time does not
+    matter. At the end of the project, a problem statement and objective for this, tied to the scripting language:
+    the simulation as a script problem, measured by how complex a world can be expressed. Plan: `worlds.md`.
+70. The threshold where a leading-order approximation is refused (15d's chirp: the first correction above 10 %) is
+    put to the owner as a tolerance choice (CLAUDE.md rule 9); 10 % stands until the owner sets another.
