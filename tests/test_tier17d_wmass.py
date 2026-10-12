@@ -4,7 +4,7 @@ The tree relation m_W²(1 − m_W²/m_Z²) = πα/(√2 G_F) has the root m_W = 
 1/127.930 (PDG 2025, MS-bar). With α(0) = 1/137.035999084 (CODATA 2018) the same relation gives
 80.94 GeV, the familiar tree value. The measured world average, PDG eq. (10.33), is
 80.3625 ± 0.0077 GeV, without the CDF value 80.4335 ± 0.0094 GeV (Science 376, 170 (2022)). The
-residual of the tree value is the loop correction Δr, a labelled residual, not a tree-level result.
+residual of the tree value is labelled as the loop correction Δr; it is a residual, and no tree-level result.
 """
 
 import math
