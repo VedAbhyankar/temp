@@ -13,7 +13,7 @@
 Each build function calls the Scene's public methods and nothing else, written out in full
 so its explainer can show the very same code. Derivations: docs/tier_notes/tier5.md,
 "Capture into orbit". The readings (energy, angular momentum, eccentricity vector) are
-simulation.orbit_readings.kepler_state's (A5.45).
+simulation.orbit_readings.kepler_state's (A5.51).
 """
 
 from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, decimal

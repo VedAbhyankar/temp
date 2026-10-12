@@ -232,7 +232,7 @@ class Refresh:
             orbits = {}
             if (self.plane.show_orbit or self.solid.show_orbit) and not self.framed(snapshot):
                 for body in bodies:
-                    orbits[body["id"]] = readings.orbit(self.scene, body["id"])  # A5.45
+                    orbits[body["id"]] = readings.orbit(self.scene, body["id"])  # A5.51
             self.scene_view().show_orbits(
                 {each: shown for each, shown in orbits.items() if shown is not None}
             )

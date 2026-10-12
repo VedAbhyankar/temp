@@ -1188,7 +1188,10 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
         "tilting toward the centre as it moves along. Its potential is zero at that ground, "
         "phi = G M (r - R) / (r R), and a body's potential energy m phi. G M is taken as "
         "measured, the Earth's to two parts in a billion (IERS 2010), far better than G times M; the "
-        "sphere is a model, exact by choice. The planet does not turn unless A5.30 turns it. "
+        "sphere is a model, exact by choice. Centred (set_planet(..., centred=True), re-opened "
+        "for orbits), the planet's centre is the origin instead, its potential -G M / r zero far "
+        "away, and its field may hold J2 (A5.46). The planet does not turn unless A5.30 or "
+        "A5.45 turns it. "
         "Still, its turning, at its sidereal rate Omega, 7.292115e-5 rad/s for the Earth "
         "(IERS 2010) and 2.6617e-6 rad/s for the Moon, would add to a body's acceleration at "
         "most Omega^2 r, the centrifugal pull at its distance r from the centre, 0.0339 m/s^2 "
@@ -1249,8 +1252,9 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
         "coordinates, Foucault's pendulum and the eastward fall, whose Coriolis and centrifugal "
         "terms come from L (A10.12), and they take the scene's planet, rate and latitude. A body "
         "of the World under a turning planet's pull is refused at the step, since its step holds "
-        "neither term; on a still planet every ground preset names the turning's largest effects "
-        "as its limit (A5.27).",
+        "neither term, unless the planet is centred: that scene is inertial about the planet's "
+        "centre and its bodies need neither term (A5.45). On a still planet every ground preset "
+        "names the turning's largest effects as its limit (A5.27).",
         [f"{_SCENE}.set_planet", f"{_SCENE}.step", f"{_SCENE}.add_lagrangian_system"],
         [
             "tests/test_simulation_systems.py::test_a_turning_planet_turns_foucaults_plane_and_"
@@ -1304,7 +1308,7 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "A5.45",
+        "A5.51",
         "A body's orbit about another is read as the two bodies alone, bound by its energy's sign",
         "The orbit of a body about a primary is read from their relative place r and velocity "
         "v as if the two were alone: mu = G (M + m), the angular momentum per unit reduced mass "
