@@ -100,6 +100,7 @@ from simulation import rigidity as limits
 from simulation import universe as universes
 from simulation.assumptions import TIER13B_ASSUMPTIONS as TIER13B_SIMULATION
 from engine.tier13b_relativity.assumptions import ASSUMPTIONS as TIER13B_ENGINE
+from engine.tier13a_continuum.assumptions import ASSUMPTIONS as TIER13A_ENGINE
 from simulation import relativity as relativistic
 from simulation.scene import ScheduledForce, Watch
 
@@ -717,6 +718,7 @@ def assumptions_held():
             ("simulation", "11c", TIER11C_SIMULATION),
             ("simulation", 12, TIER12_STATISTICAL_SIMULATION),
             ("simulation", 12, TIER12_GAS_SIMULATION),
+            ("engine", 13, TIER13A_ENGINE),
             ("engine", 13, TIER13B_ENGINE),
             ("simulation", 13, TIER13B_SIMULATION),
         )

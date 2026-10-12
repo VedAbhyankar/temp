@@ -397,7 +397,25 @@ def view_rows(scene):
             rows.append(szilard(scene, system.name))
         elif system.kind == "brownian grains":
             rows.append(grains(scene, system.name))
+        elif system.kind == "dye grid":
+            rows.append(dye_grid(scene, system.name))
     return rows
+
+
+def dye_grid(scene, name):
+    """A dye grid now: its concentration c(x) in kg/m^3 at each place x, its time, its current's
+    speed and its total dye, the sum c dx in kg/m^2 (A13a.0.1, A13a.1.1). The view draws these
+    numbers; it computes none of them."""
+    profile = scene.field_profile(name)
+    return {
+        "name": name,
+        "kind": "dye grid",
+        "x": [q.value for q in profile["x"]],
+        "c": [q.value for q in profile["c"]],
+        "time": profile["time"].value,
+        "speed": profile["speed"].value,
+        "mass": profile["mass"].value,
+    }
 
 
 # --- counted systems ---------------------------------------------------------------------

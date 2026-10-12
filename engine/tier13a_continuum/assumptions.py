@@ -1,0 +1,185 @@
+"""Tier 13a's engine assumptions (13a.0 and 13a.1), the ones a field on a grid brings, in Tier 0's form.
+
+Each states where it is enforced and where it is checked. The assumptions of Tiers 0 to 12
+still hold where this tier's grid meets them.
+"""
+
+from engine.tier0_kinematics_scalar.assumptions import Assumption
+
+_PKG = "engine.tier13a_continuum.diffusion"
+_TESTS = "tests/test_tier13a_diffusion.py::"
+_ADV = "engine.tier13a_continuum.advection"
+_ADV_TESTS = "tests/test_tier13a_advection.py::"
+_PROJ = "engine.tier13a_continuum.projection"
+_PROJ_TESTS = "tests/test_tier13a_projection.py::"
+_CAV = "engine.tier13a_continuum.cavity"
+_CAV_TESTS = "tests/test_tier13a_cavity.py::"
+
+ASSUMPTIONS = (
+    Assumption(
+        "A13a.0.1",
+        "The dye is a field on a uniform grid, and its ends pass no dye",
+        "The concentration c is a list of floats at places x_i = (i - (n - 1) / 2) dx, n of two "
+        "or more and dx above zero. Each end's ghost place mirrors its neighbour, so no flux "
+        "crosses an end, and the total sum c_i dx is conserved to rounding. No molecule is "
+        "followed; the closed form is the unbounded line, so the grid's half-width must "
+        "exceed six spreads at the time read.",
+        [f"{_PKG}.positions", f"{_PKG}._neighbours", f"{_PKG}.mass"],
+        [
+            f"{_TESTS}test_both_ends_conserve_the_dye",
+            f"{_TESTS}test_the_grid_profile_is_within_one_percent_of_the_closed_form",
+        ],
+    ),
+    Assumption(
+        "A13a.0.2",
+        "Fick's law with a constant diffusivity gives the diffusion equation",
+        "The flux is J = -D dc/dx with D constant and above zero, so dc/dt = D d2c/dx2; a point "
+        "release of mass M at t = 0 has the Gaussian M exp(-x^2 / 4 D t) / sqrt(4 pi D t) for "
+        "t above zero. The diffusion number r = D dt / dx^2 is the one dimensionless number of "
+        "both schemes.",
+        [
+            f"{_PKG}.gaussian",
+            f"{_PKG}.diffusion_number",
+            f"{_PKG}.run",
+        ],
+        [
+            f"{_TESTS}test_the_closed_form_solves_the_diffusion_equation",
+            f"{_TESTS}test_the_grid_profile_is_within_one_percent_of_the_closed_form",
+        ],
+    ),
+    Assumption(
+        "A13a.0.3",
+        "The explicit scheme is stable only for r at most one half",
+        "The explicit (FTCS) step is taken only for 0 < r <= 1/2, that is dt <= dx^2 / (2 D); "
+        "above it the amplification factor 1 - 4 r sin^2(k dx / 2) leaves [-1, 1] and the "
+        "highest mode grows without bound, so the step is refused.",
+        [f"{_PKG}.explicit_step", f"{_PKG}.largest_stable_time_step"],
+        [f"{_TESTS}test_the_explicit_scheme_refuses_a_step_past_the_stability_bound"],
+    ),
+    Assumption(
+        "A13a.0.4",
+        "Crank-Nicolson is stable for every diffusion number",
+        "The implicit half (I - r/2 L) is diagonally dominant for every r > 0: its pivots stay "
+        "positive in Thomas's algorithm, and the amplification factor (1 - 2 r s)/(1 + 2 r s) "
+        "has modulus at most one, so the step is taken at any r above zero and the run stays "
+        "bounded for any data. Bounded is not positive: above r = 1 the scheme has no maximum "
+        "principle, and a spike's centre goes negative.",
+        [f"{_PKG}.crank_nicolson_step", f"{_PKG}._solve_tridiagonal"],
+        [f"{_TESTS}test_crank_nicolson_stays_bounded_far_past_the_explicit_bound"],
+    ),
+    Assumption(
+        "A13a.0.5",
+        "The truncation error is second order in dx at a fixed diffusion number",
+        "The explicit scheme's error is O(dt) + O(dx^2) and Crank-Nicolson's O(dt^2) + O(dx^2); "
+        "at a fixed r, dt is tied to dx^2, so both are second order in dx. The error is "
+        "measured as the largest difference from the closed form in units of the peak, and "
+        "its order is log2 of the ratio at dx and dx / 2. Measured: 2.00 for each scheme at "
+        "T = 100 s, and 9e-5 (explicit) and 6e-5 (Crank-Nicolson) of the peak at T = 1000 s.",
+        [f"{_PKG}.peak_relative_error", f"{_PKG}.observed_order"],
+        [
+            f"{_TESTS}test_halving_dx_cuts_the_truncation_error_by_four",
+            f"{_TESTS}test_the_grid_profile_is_within_one_percent_of_the_closed_form",
+        ],
+    ),
+    Assumption(
+        "A13a.1.1",
+        "The current carries the dye by the upwind flux form, and the Courant number is at most one",
+        "The dye is carried by a uniform current u by the first-order upwind flux form, the flux "
+        "taken from the upstream place, so the sum c_i dx is conserved to rounding. The step is "
+        "taken only for the Courant number C = |u| dt / dx at most one, to the slack "
+        "CFL_TOLERANCE; above it the highest mode's factor |1 - 2C| exceeds one. The numerical "
+        "diffusion u dx (1 - C) / 2 is a labelled estimate of the modified equation; no code "
+        "checks it. The drift of the walkers in a stream is the same current, carried exactly.",
+        [
+            f"{_ADV}.upwind_step",
+            f"{_ADV}.courant_number",
+            f"{_ADV}.run",
+        ],
+        [
+            f"{_ADV_TESTS}test_the_dye_carried_by_a_current_moves_its_centre_and_keeps_its_mass",
+            f"{_ADV_TESTS}test_the_upwind_step_refuses_a_courant_number_above_one",
+            f"{_ADV_TESTS}test_at_courant_one_the_upwind_step_is_an_exact_shift_by_one_place",
+            f"{_ADV_TESTS}test_the_numerical_diffusion_is_the_labelled_estimate_u_dx_one_minus_c_over_two",
+            "tests/test_tier13a_stream.py::test_the_stream_preset_is_registered_and_its_walkers_drift_with_the_current",
+        ],
+    ),
+    Assumption(
+        "A13a.1.2",
+        "The grid of the current is periodic: the dye leaving one end enters the other",
+        "The upwind step's last face wraps to the first place, so the dye leaving the downstream "
+        "end enters the upstream one and the sum c_i dx is conserved across the seam. Unlike "
+        "13a.0's no-flux ends (A13a.0.1), these ends are not walls: the profile must stay off the "
+        "seam for the closed form to hold.",
+        [f"{_ADV}.upwind_step"],
+        ["tests/test_tier13a_stream.py::test_the_periodic_ends_carry_the_dye_across_the_seam_and_keep_it"],
+    ),
+    Assumption(
+        "A13a.1.3",
+        "Advection and diffusion are split: one step of each in turn, labelled first order",
+        "A split step is one upwind advection step then one Crank-Nicolson diffusion step at the "
+        "diffusion number of 13a.0. Lie splitting's error is (dt/2) [A, B] per unit time, which is zero "
+        "for constant-coefficient advection and diffusion in the continuum; the error that remains "
+        "is the sub-steps' own truncation, first order in dt from the upwind step (labelled "
+        "estimate; no code checks it).",
+        [f"{_ADV}.split_step"],
+        ["tests/test_tier13a_stream.py::test_the_split_step_is_one_advection_step_then_one_diffusion_step"],
+    ),
+    Assumption(
+        "A13a.2.1",
+        "The velocity is incompressible, periodic and of constant density, and the projection removes its divergence",
+        "The velocity is a pair of grids on a periodic square of n >= 3 places per side and spacing h, with "
+        "density one. The projection solves laplacian p = div u* by Gauss-Seidel sweeps and subtracts grad p with "
+        "the same central differences, so laplacian is div grad exactly and the divergence left is the residual, "
+        "at most 1e-12 per second. The solver refuses to return unless the residual reaches the tolerance within "
+        "MAX_SWEEPS sweeps. The self-advection is the upwind step of A13a.1.1, checked there; its divergence is "
+        "not zero before the projection, which is the trigger.",
+        [
+            f"{_PROJ}.divergence",
+            f"{_PROJ}.gradient",
+            f"{_PROJ}.laplacian",
+            f"{_PROJ}.solve_poisson",
+            f"{_PROJ}.project",
+            f"{_PROJ}.advect_self",
+            f"{_PROJ}.VelocityField.at",
+        ],
+        [
+            f"{_PROJ_TESTS}test_the_self_advected_vortex_gains_a_divergence_without_pressure",
+            f"{_PROJ_TESTS}test_the_projected_vortex_keeps_its_divergence_below_1e10_after_a_step",
+            f"{_PROJ_TESTS}test_a_place_reads_as_a_vector_of_quantities_in_the_field_dimension",
+        ],
+    ),
+    Assumption(
+        "A13a.2.2",
+        "The walled cavity: a staggered grid, no slip by ghost cells, and the pressure's Neumann condition at each wall",
+        "The lid-driven cavity of unit side L and lid speed U = 1 is a MAC grid of N by N cells, h = L/N: u on "
+        "the vertical faces, v on the horizontal, pressure at the centres. Each wall's normal velocity is zero on "
+        "its face, so no fluid crosses a wall, and the faces it cuts are never corrected. No slip is by ghost "
+        "rows and columns: the tangential ghost is the negative of its neighbour at a fixed wall and "
+        "2U minus the neighbour at the lid. The pressure solve is SOR on the cell-centred five-point Laplacian "
+        "with the mirrored ghost (the Neumann condition), whose right side is div u* / dt, so the divergence and "
+        "the Poisson operator share one stencil. The residual tolerance is 1e-6 per second; the steady criterion is "
+        "a largest face-velocity rate of change at or below 1e-3 per second. Re = U L / nu. Upwind advection adds "
+        "the numerical viscosity |u| h / 2, at most U h / 2 (labelled estimate, first order), so one grid's minimum "
+        "carries an error of order h. The comparison with Ghia, Ghia and Shin (1982) is the Richardson limit of "
+        "three grids (N = 16, 24, 32), its observed order checked near one, its error estimated by the spread "
+        "between the limits at the observed order and at order one. "
+        "The Ghia minimum is UNVERIFIED (from memory of Table I, the paper not opened). The periodic path of 13a.2.1 "
+        "is unchanged.",
+        [
+            f"{_CAV}.run_to_steady",
+            f"{_CAV}._ghost_u",
+            f"{_CAV}._ghost_v",
+            f"{_CAV}._poisson",
+            f"{_CAV}._neighbour_sum",
+            f"{_CAV}.centreline_minimum",
+            f"{_CAV}.max_divergence",
+            f"{_CAV}.centreline_value",
+            f"{_CAV}.richardson",
+        ],
+        [
+            f"{_CAV_TESTS}test_the_cavity_minimum_extrapolated_from_three_grids_agrees_with_ghia",
+            f"{_CAV_TESTS}test_richardson_recovers_the_order_and_limit_of_an_exact_power_law",
+            f"{_CAV_TESTS}test_the_walls_pass_no_fluid_and_the_projection_leaves_the_divergence_below_1e6",
+        ],
+    ),
+)

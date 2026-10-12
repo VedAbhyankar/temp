@@ -469,3 +469,13 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A13.28 | 13 | engine | A light clock's mirrors move together, at any angle to the motion | - |
 | A13.29 | 13 | simulation | A clock's rate is set by its speed alone | - |
 | A13.30 | 13 | simulation | Gravity's change travels at c, a what if of its direction | - |
+| A13a.0.1 | 13 | engine | The dye is a field on a uniform grid, and its ends pass no dye | - |
+| A13a.0.2 | 13 | engine | Fick's law with a constant diffusivity gives the diffusion equation | - |
+| A13a.0.3 | 13 | engine | The explicit scheme is stable only for r at most one half | - |
+| A13a.0.4 | 13 | engine | Crank-Nicolson is stable for every diffusion number | - |
+| A13a.0.5 | 13 | engine | The truncation error is second order in dx at a fixed diffusion number | - |
+| A13a.1.1 | 13 | engine | The current carries the dye by the upwind flux form, and the Courant number is at most one | - |
+| A13a.1.2 | 13 | engine | The grid of the current is periodic: the dye leaving one end enters the other | - |
+| A13a.1.3 | 13 | engine | Advection and diffusion are split: one step of each in turn, labelled first order | - |
+| A13a.2.1 | 13 | engine | The velocity is incompressible, periodic and of constant density, and the projection removes its divergence | - |
+| A13a.2.2 | 13 | engine | The walled cavity: a staggered grid, no slip by ghost cells, and the pressure's Neumann condition at each wall | - |
