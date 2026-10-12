@@ -23,8 +23,8 @@ OBSERVED_INTRINSIC, OBSERVED_SIGMA = -2.398e-12, 0.004e-12
 # Weisberg and Huang (2016), Section 5, eq. 22 and the text after it:
 # P_b^GR = (-2.40263 ± 0.00005) e-12
 # (their propagation with the masses' correlations, from the measured ω̇, γ, P_b and e).
-# Verified: arXiv:1606.02744, read 2026-10-12. The journal volume ApJ 829, 55 is UNVERIFIED here
-# (the arXiv text carries no journal reference), taken from the task brief.
+# Verified: arXiv:1606.02744, read 2026-10-12. The journal volume ApJ 829, 55 is confirmed by
+# Crossref, doi:10.3847/0004-637X/829/1/55.
 PRINTED_PREDICTION, PRINTED_SIGMA = -2.40263e-12, 0.00005e-12
 # Their ratio of observed to predicted: 0.9983 ± 0.0016 (abstract; Section 5). Verified.
 PRINTED_RATIO, PRINTED_RATIO_SIGMA = 0.9983, 0.0016

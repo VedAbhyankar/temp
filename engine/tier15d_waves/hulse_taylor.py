@@ -2,8 +2,8 @@
 the intrinsic period derivative, after the Galactic correction, that the prediction is set against.
 
 Sources, all from Weisberg and Huang, "Relativistic Measurements from Timing the Binary Pulsar
-PSR B1913+16", arXiv:1606.02744 (read 2026-10-12), published as ApJ 829, 55 (2016) (the volume is
-from the task brief and is not printed in the arXiv text): the masses 1.438 ± 0.001 and
+PSR B1913+16", arXiv:1606.02744 (read 2026-10-12), published as ApJ 829, 55 (2016),
+doi:10.3847/0004-637X/829/1/55 (Crossref, 2026-10-12): the masses 1.438 ± 0.001 and
 1.390 ± 0.001 solar masses (abstract, Section 5); P_b = 0.322997448918(3) d and e = 0.6171340(4)
 (Table 2); the intrinsic period derivative (-2.398 ± 0.004) × 10⁻¹² (Section 4.1, eq. 15).
 Each range is three standard uncertainties either side (A0.40), as Tier 5's constants are.

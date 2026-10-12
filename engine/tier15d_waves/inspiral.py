@@ -4,7 +4,8 @@
     f(e)    = (1 + 73/24 e² + 37/96 e⁴) (1 - e²)^(-7/2)
     𝓜       = (m_p m_c)^(3/5) / (m_p + m_c)^(1/5), the chirp mass, in solar masses
 
-Peters and Mathews (1963). The masses enter through 𝓜 in solar masses, so G𝓜/c³ = T_⊙ 𝓜 with
+Peters and Mathews (1963) for the radiated power, and Peters (1964) for its orbit average f(e)
+(Crossref-confirmed citations; the texts of both were not read). The masses enter through 𝓜 in solar masses, so G𝓜/c³ = T_⊙ 𝓜 with
 T_⊙ = G M_⊙ / c³: the Sun's gravitational parameter G M_⊙ is Tier 5's SUN_GM, known far better than
 G or M_⊙ apart, and c is Tier 13b's C. G itself is never needed.
 
@@ -20,7 +21,7 @@ checks below cite it. Derivation: docs/tier_notes/tier15d.md.
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity
+from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, SECOND, Quantity
 from engine.tier5_gravitation.units import SIGMAS, SUN_GM
 from engine.tier13b_relativity.spacetime import C
 
@@ -85,3 +86,23 @@ def period_derivative(mass_pulsar, mass_companion, period, eccentricity):
     )
     sigma = abs(value) * math.sqrt(total_terms)
     return Quantity(value, DIMENSIONLESS, radius=SIGMAS * sigma)
+
+
+def cumulative_periastron_shift(period_rate, period, elapsed):
+    """The shift of the periastron times after `elapsed` seconds, in s, with its range.
+
+    With a constant rate Ṗ = dP_b/dt (dimensionless) and P(t) = P_0 + Ṗ t, the N-th periastron comes
+    at T_N = T_0 + N P_0 + (1/2) Ṗ P_0 N² (to first order in Ṗ). The Keplerian time since the
+    epoch is t = N P_0, so the shift is δt = (1/2) Ṗ t² / P_0: a parabola in t. Negative for a
+    decaying orbit (the periastron comes early). The range is SIGMAS times the propagated
+    standard uncertainty of Ṗ and P_0 (the elapsed time is exact).
+    """
+    if not elapsed.value >= 0.0:  # A15d.1: the shift is taken from the epoch forward
+        raise ValueError(f"the shift is taken forward from its epoch; {elapsed!r} s lies before it")
+    p0 = period.value
+    shift = 0.5 * period_rate.value * elapsed.value * elapsed.value / p0
+    relative = math.hypot(
+        period_rate.radius / SIGMAS / period_rate.value,
+        period.radius / SIGMAS / p0,
+    )
+    return Quantity(shift, SECOND, radius=SIGMAS * abs(shift) * relative)
