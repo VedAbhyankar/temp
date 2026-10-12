@@ -32,4 +32,13 @@ ASSUMPTIONS = (
         [f"{_PKG}.klein_gordon.gaussian_packet"],
         [f"{_TESTS}test_the_packet_group_velocity_measured_from_the_run_matches_the_lattice_within_the_estimate"],
     ),
+    Assumption(
+        "A16a.3",
+        "The Dirac packet is resolved by the periodic grid's Nyquist wavenumber",
+        "The Dirac equation is solved exactly in each Fourier mode, so the only grid error is "
+        "spatial. A Gaussian of width sigma has spectrum exp(-(sigma k)^2); a packet whose spectrum "
+        "at the Nyquist wavenumber pi/dx exceeds 1e-8 of its peak is refused.",
+        [f"{_PKG}.dirac.check_resolution"],
+        [f"tests/test_tier16a_dirac.py::test_a_packet_too_narrow_for_the_grid_is_refused"],
+    ),
 )
