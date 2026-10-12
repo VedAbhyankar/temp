@@ -4,7 +4,7 @@ A body arrives at the Earth from far away, the two alone in space. Can the Earth
 
 ### The calculator's answer
 
-No. With the two bodies alone, three readings stay at their start for the whole flight (A5.45). Take r and v as the visitor's place and velocity relative to the Earth, and μ = G (M + m):
+No. With the two bodies alone, three readings stay at their start for the whole flight (A5.51). Take r and v as the visitor's place and velocity relative to the Earth, and μ = G (M + m):
 
 - the energy per unit reduced mass, ε = v·v/2 − μ/|r|;
 - the angular momentum per unit reduced mass, h = r × v (in a plane, the third-axis component of a vector at right angles to the plane);

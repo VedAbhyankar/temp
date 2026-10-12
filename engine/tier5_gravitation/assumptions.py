@@ -463,8 +463,10 @@ ASSUMPTIONS = (
         "infimum is 0.75913). Within half of rho each power's term is bounded by half the "
         "bound of the one before. The World reads the step's turn h kappa at the start of every "
         "step and allows it only strictly under 0.379, 0.00055 under half the proven bound "
-        "(0.37955), so h < rho / 2 strictly; it flags an unbound orbit and a near-radial one "
-        "within E = 0.002 of its collision (e > 1 - 2e-8), which the proof does not cover. "
+        "(0.37955), so h < rho / 2 strictly. Every hyperbola, radial escapes included, is "
+        "proven too (rho = sqrt(M^2 + c^2), only the nearest collision pair on the motion's "
+        "branch; 479 boxes and three lemmas); it flags a parabola (1/a = 0) and a near-radial "
+        "ellipse within E = 0.002 of its collision (e > 1 - 2e-8), which the proof does not cover. "
         "From the first step either fails it says its ranges are no longer trustworthy, as "
         "A5.6's remainder check does; each step carries its own flag, and the Laws table reads "
         "its verdicts on untrusted ranges from that step. It rises at the first step of the "
@@ -472,7 +474,8 @@ ASSUMPTIONS = (
         "(turn 3.92, 2.9 radii) and on e = 0.9 at 50 (5.48), forward Euler on e = 0.95 at 100 "
         "(7.85). The bound is proven for one body about one point mass held still; a body "
         "pulled by other bodies of the World is read by the assumption that the nearest mass "
-        "sets the radius, and a pull that does not come from a point mass (a constant force, "
+        "sets the radius, each pair by its own crossing rate |J_ij (v_i - v_j)| / |a_ij|, so "
+        "pulls that cancel on a body do not raise the rate, and a pull that does not come from a point mass (a constant force, "
         "another exponent, another metric) by the same rate without a derived radius.",
         [
             "engine.tier5_gravitation.integrators.pull_rate",
@@ -488,6 +491,7 @@ ASSUMPTIONS = (
             f"{_ERROR}test_the_pull_rate_reads_the_frequency_and_the_crossing_rate_of_one"
             "_point_mass",
             f"{_ERROR}test_the_turn_flags_the_close_passes_the_remainder_does_not_see",
+            f"{_ERROR}test_pulls_that_cancel_on_a_body_leave_its_turn_to_its_pairs",
             f"{_ERROR}test_each_step_whose_turn_passes_the_limit_carries_its_own_flag",
             "tests/test_simulation_gravitation.py::test_a_close_pass_under_verlet_flags_its_first"
             "_step_by_the_turn_in_the_laws_table",
@@ -495,6 +499,9 @@ ASSUMPTIONS = (
             f"{_ERROR}test_the_turn_bound_is_proven_on_every_served_ellipse_and_the_limit_sits"
             "_under_half_of_it",
             f"{_ERROR}test_the_box_bound_lies_under_every_place_of_its_box",
+            f"{_ERROR}test_the_turn_bound_is_proven_on_every_hyperbola",
+            f"{_ERROR}test_the_hyperbola_box_and_corner_bounds_lie_under_every_place_they_cover",
+            f"{_ERROR}test_only_the_nearest_collision_pair_lies_on_the_hyperbola_s_branch",
             f"{_ERROR}test_a_step_is_flagged_at_the_limit_itself",
             f"{_ERROR}test_an_orbit_outside_the_proof_is_flagged_from_its_first_step_and_runs_on",
             f"{_ERROR}test_a_near_radial_orbit_near_its_collision_is_flagged",
@@ -581,6 +588,67 @@ ASSUMPTIONS = (
             "tests/test_tier5_gm_pulls.py::test_a_body_is_given_by_a_mass_or_a_g_m_not_both",
             "tests/test_tier5_gm_pulls.py::test_a_month_of_the_sun_earth_and_moon_by_g_m_keeps"
             "_the_moons_distance_to_tens_of_metres",
+        ],
+    ),
+    Assumption(
+        "A5.45",
+        "A centred planet may turn, and its frame is read by the change of frame",
+        "A scene centred on its planet (A5.27, centred) is inertial, its origin the planet's "
+        "centre, z toward the north pole. Asked to, the planet turns about z at its sidereal "
+        "rate, the Earth's 7.292115e-5 rad/s (IERS 2010, GRS80's nominal rate, 1e-11 rad/s "
+        "taken as its range), its rotation angle Omega t from t = 0; its angle on a date (UT1, "
+        "the Earth rotation angle) is not yet held. Bodies need neither a Coriolis nor a "
+        "centrifugal term, the frame being inertial; the ground and every place on it are "
+        "carried at Omega k x x. The turning frame reads a body at x' = R(-theta) x, "
+        "v' = R(-theta)(v - Omega k x x), and adds -Omega k x (Omega k x x') and -2 Omega k x v', "
+        "each a Vector operation by Rodrigues's turn. Left out: the precession and nutation of "
+        "the pole (50.3 arcseconds a year), polar motion (about 0.3 arcseconds) and the change "
+        "of the day's length (milliseconds a day).",
+        [
+            "engine.tier6_rotation.planet_frame.turned",
+            "engine.tier6_rotation.planet_frame.ground_place",
+            "engine.tier6_rotation.planet_frame.seen",
+            "simulation.scene.Scene.set_planet",
+            "simulation.scene.Scene.planet_fixed",
+        ],
+        [
+            "tests/test_tier5_oblate.py::test_cape_canaverals_ground_is_carried_east_at_408"
+            "_metres_a_second",
+            "tests/test_tier5_oblate.py::test_the_turning_frame_reads_a_body_at_rest_on_the_ground"
+            "_at_rest_with_its_centrifugal_pull",
+            "tests/test_tier5_oblate.py::test_a_body_in_orbit_of_a_turning_centred_earth_runs",
+        ],
+    ),
+    Assumption(
+        "A5.46",
+        "A centred planet's field may hold its oblateness to degree 2",
+        "The Earth's potential to degree 2 is phi = -(G M/r)[1 - J2 (a_E/r)^2 P2(sin lat)], "
+        "P2(s) = (3 s^2 - 1)/2, the latitude geocentric, the pole the scene's last axis; "
+        "J2 = 1.0826359e-3 (sigma 1e-10) and a_E = 6378136.6 m (sigma 0.1 m), IERS Conventions "
+        "2010, Table 1.1, zero-tide; EGM2008's tide-free J2 lies 6e-9 away. The pull is "
+        "-grad phi by the calculus's gradient in the potential formulation, and the same "
+        "gradient worked by hand in the force formulation; the two agree within their ranges. "
+        "Only a centred planet, in Euclidean space, holds it; in a plane of two axes the plane "
+        "is the equator. Left out: the terms above degree 2, the largest J3 = -2.53e-6 and "
+        "J4 = -1.62e-6 (EGM2008), whose pull is at most |J3| (a_E/r)^3 of the central pull "
+        "(2.3e-6 in Apollo 11's parking orbit), and the Moon's J2, which waits for GRAIL's "
+        "coefficients. The node of an orbit turns at -(3/2) n J2 (a_E/p)^2 cos i, first order "
+        "in J2, its range 8 J2 (a_E/p)^2 of itself (engine.tier5_gravitation.oblate).",
+        [
+            "engine.tier5_gravitation.fields.PlanetField",
+            "engine.tier5_gravitation.fields.PlanetField.potential_at",
+            "engine.tier5_gravitation.fields.PlanetField.field_at",
+            "engine.tier5_gravitation.oblate.nodal_rate",
+            "engine.tier6_rotation.nodes.read_turn",
+            "simulation.scene.Scene.set_oblateness",
+        ],
+        [
+            "tests/test_tier5_oblate.py::test_the_oblate_pull_is_minus_the_gradient_of_the_degree"
+            "_2_potential_in_both_formulations",
+            "tests/test_tier5_oblate.py::test_a_parking_orbit_node_drifts_7_6_degrees_a_day",
+            "tests/test_tier5_oblate.py::test_an_oblate_field_needs_a_centred_planet",
+            "tests/test_tier5_oblate.py::test_the_engines_j2_and_equatorial_radius_are_the_figures"
+            "_iers_prints",
         ],
     ),
 )

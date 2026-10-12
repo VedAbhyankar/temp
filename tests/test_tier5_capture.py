@@ -1,7 +1,7 @@
 """Tier 5 - capture into orbit: with two bodies alone a visitor keeps its energy, angular
 momentum and eccentricity vector and leaves; a verdict of bound or unbound is given only where
 the energy's range proves it; a drag takes the energy to heat and binds the visitor; each
-explainer's code builds its preset's scene (A5.45, A9.3)."""
+explainer's code builds its preset's scene (A5.51, A9.3)."""
 
 import math
 import re
@@ -44,7 +44,7 @@ def test_each_explainer_has_its_sections_and_its_code_builds_the_same_scene(pres
 
 
 def test_a_flyby_keeps_its_energy_and_its_conic_and_leaves():
-    # A5.45: with the two bodies alone eps, h and e hold their start within their ranges
+    # A5.51: with the two bodies alone eps, h and e hold their start within their ranges
     scene = presets.load(presets.find_preset("FLYBY_CANNOT_CAPTURE"))
     ids = _ids(scene)
     start = kepler_state(scene, ids["Earth"], ids["Visitor"])
@@ -79,7 +79,7 @@ def _pair(speed):
 
 
 def test_the_verdict_is_given_only_where_the_range_proves_it():
-    # A5.45: bound where the whole range of eps is below zero, unbound at or above, else undecided
+    # A5.51: bound where the whole range of eps is below zero, unbound at or above, else undecided
     escape = math.sqrt(2 * units.EARTH_GM.value / 1e7)
     assert _pair(Quantity(escape - 10.0, METRE_PER_SECOND))["verdict"] == "bound"
     assert _pair(Quantity(escape + 10.0, METRE_PER_SECOND))["verdict"] == "unbound"

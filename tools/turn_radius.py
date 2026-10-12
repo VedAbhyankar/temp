@@ -40,9 +40,23 @@ or e, until every box clears it.
 Run on 2026-10-08, CPython 3.13 on the cloud container: every box of the domain clears 0.7591,
 70 795 boxes after 70 792 cuts, in 1.1 s of processor time; the least box bound is 0.759100.
 The infimum, approached as e -> 1 at E = 2.419, is 0.75913, so 0.7592 cannot be proven, and
-the proof stops there (unproven at e within 3e-13 of 1, E = 2.41906). Hyperbolas are not served:
-their critical values t = i(+-(tan psi - psi) + 2 pi k), cos psi = 1 / e, come as near the real
-axis as any distance for some e, so a bound for them needs which branch each lies on.
+the proof stops there (unproven at e within 3e-13 of 1, E = 2.41906).
+
+Hyperbolas, e >= 1 (radial escapes, e = 1, included). Their critical values n t = i(+-c - 2 pi k),
+c = tan psi - psi, cos psi = 1 / e, come as near the real axis as any distance for some e, but
+only k = 0 lies on the branch the real motion continues to: the curve e sinh x cos y = x from
+i psi out to +-inf + i pi / 2 maps onto the slit [i c, i inf), so the branch is analytic off the
+two slits and rho = sqrt(M^2 + c^2) (docs/tier_notes/tier5.md, "The step's turn", On a
+hyperbola). prove_hyperbolas covers e in [1, H_LARGE], F in [0, H_TAIL] by boxes, less the
+corner e < 1 + H_DELTA, F < H_CUT, and three lemmas cover the rest: the corner (scaled by
+x = F^2 / (2 (e - 1))), F >= H_TAIL and e >= H_LARGE.
+
+    python3 tools/turn_radius.py --hyperbolas   the hyperbolas' proof
+
+Run on 2026-10-09: every hyperbola clears 0.7591, 479 boxes after 477 cuts in 0.01 s of
+processor time; the corner lemma gives 0.7830, the tail 1.7048, the large-e lemma 0.7858. The
+sampled least kappa rho on hyperbolas is 1.000, approached as e -> inf at periapsis, and 4/3 as
+e -> 1: the ellipses set the World's bound.
 """
 
 import math
@@ -57,6 +71,9 @@ SMALLEST = 1e-12  # a box narrower than this that still fails ends the proof unp
 
 # The proof's run of 2026-10-08: boxes that cleared BOUND, boxes cut, seconds of processor time.
 RUN_RECORD = {"boxes": 70795, "cuts": 70792, "seconds": 1.1, "least": 0.759100}
+# The hyperbolas' run of 2026-10-09: boxes, cuts, seconds, and the corner, tail and large lemmas.
+HYPERBOLA_RECORD = {"boxes": 479, "cuts": 477, "seconds": 0.01, "corner": 0.7830, "tail": 1.7048,
+                    "large": 0.7858}  # fmt: skip
 
 
 def down(x, units=1):
@@ -131,6 +148,118 @@ def prove(bound=BOUND, e_max=E_MAX, e_cut=E_CUT):
     return boxes, cuts, least
 
 
+# Hyperbolas (A5.32). Units |a| = 1, G M = 1, n = 1; F the hyperbolic anomaly, F >= 0 by the
+# symmetry F -> -F. r = e cosh F - 1, v^2 = 2 / r + 1, r' = e sinh F / r, M = e sinh F - F; the
+# branch F(M) through the real motion is analytic off the slits {i y : |y| >= c}, c = tan psi -
+# psi = sqrt(e^2 - 1) - arccos(1 / e), so rho = sqrt(M^2 + c^2) (docs/tier_notes/tier5.md, "The
+# step's turn", On a hyperbola). Boxes cover e in [1, H_LARGE], F in [0, H_TAIL], less the
+# near-radial corner e < 1 + H_DELTA, F < H_CUT, which corner_low covers; tail_low covers
+# F >= H_TAIL and large_low e >= H_LARGE: every e >= 1 and every F.
+H_DELTA = 0.1  # A5.32: the corner lemma's reach in e - 1
+H_CUT = 0.5  # A5.32: the corner lemma's reach in F
+H_TAIL = 4.0  # A5.32: past this F the tail lemma
+H_LARGE = 12.0  # A5.32: past this e the large-eccentricity lemma
+
+
+def c_low(e):
+    """A lower bound of c = sqrt(e^2 - 1) - arccos(1 / e), which rises with e (0 at e = 1)."""
+    if e <= 1.0:
+        return 0.0
+    root = down(math.sqrt(max(0.0, down(down(e * e) - 1.0))))
+    angle = up(math.acos(max(-1.0, down(1.0 / e))), LIBM)  # arccos falls: the largest angle
+    return max(0.0, down(root - angle))
+
+
+def hyperbola_box_low(e1, e2, f1, f2):
+    """A lower bound of kappa rho over e in [e1, e2] (e1 >= 1), F in [f1, f2] (0 <= f1)."""
+    sinh1 = max(0.0, down(math.sinh(f1), LIBM))
+    m_low = max(0.0, down(down(e1 * sinh1) - f1))  # M rises with e and with F
+    c = c_low(e1)
+    rho = down(math.sqrt(down(down(m_low * m_low) + down(c * c))))
+    r_high = up(up(e2 * up(math.cosh(f2), LIBM)) - 1.0)  # r rises with e and with F
+    frequency = down(1.0 / up(r_high * up(math.sqrt(r_high))))
+    rate = down(down(e1 * sinh1) / r_high)  # r' = e sinh F / r, at least
+    square = down(down(down(2.0 / r_high) + 1.0) + down(3.0 * down(rate * rate)))
+    crossing = down(down(math.sqrt(square)) / r_high)
+    return down(max(frequency, crossing) * rho)
+
+
+def tail_low(f):
+    """kappa rho >= sqrt(1 + 3 tanh^2 F) (tanh F - F / cosh F) for every e >= 1 and every F
+    past f: v >= 1, r' >= tanh F, M / r >= tanh F - F / cosh F, each rising with F."""
+    t = down(math.tanh(f), LIBM)
+    first = down(math.sqrt(down(1.0 + down(3.0 * down(t * t)))))
+    second = down(t - up(f / down(math.cosh(f), LIBM)))
+    return down(first * second)
+
+
+def large_low(e):
+    """kappa rho >= 1 - (1 + pi / 2) / e for every e' >= e and every F: kappa >= 1 / r,
+    r <= e cosh F, c >= e - 1 - pi / 2 and M >= (1 - 1 / e) sinh F."""
+    return down(1.0 - up(up(1.0 + up(up(math.pi) / 2.0)) / e))
+
+
+def corner_g_low(x1, x2, delta=H_DELTA):
+    """A lower bound over x in [x1, x2] of the corner's scaled bound
+    G(x) = 2^(3/2) sqrt(2 + 8 x) sqrt((sqrt(x) / 2 + x^(3/2) / 6)^2 + 1 / (9 (1 + delta)^3))
+    / (1 + x)^2: its rising parts at x1, the falling one at x2."""
+    root = down(math.sqrt(x1))
+    reach = down(down(root / 2.0) + down(down(x1 * root) / 6.0))
+    floor = down(1.0 / up(9.0 * up(up(up(1.0 + delta) * up(1.0 + delta)) * up(1.0 + delta))))
+    spread = down(math.sqrt(down(down(reach * reach) + floor)))
+    speed = down(math.sqrt(down(2.0 + down(8.0 * x1))))
+    top = down(down(down(math.sqrt(8.0)) * speed) * spread)
+    return down(top / up(up(1.0 + x2) * up(1.0 + x2)))
+
+
+def corner_low(bound=BOUND, delta=H_DELTA, cut=H_CUT):
+    """A lower bound of kappa rho over e in [1, 1 + delta], F in [0, cut]: min G / cosh^2(cut),
+    G over x = F^2 / (2 (e - 1)) in [0, 1] by boxes, at least 4/3 past 1 and at e = 1."""
+    cosh = up(math.cosh(cut), LIBM)
+    stretch = up(cosh * cosh)
+    stack, least = [(0.0, 1.0)], down(4.0 / 3.0)
+    while stack:
+        x1, x2 = stack.pop()
+        low = corner_g_low(x1, x2, delta)
+        if down(low / stretch) >= bound:
+            least = min(least, low)
+            continue
+        if x2 - x1 < SMALLEST:
+            raise ArithmeticError(f"corner unproven at x in [{x1}, {x2}]: {low}")
+        stack += [(x1, 0.5 * (x1 + x2)), (0.5 * (x1 + x2), x2)]
+    return down(least / stretch)
+
+
+def prove_hyperbolas(bound=BOUND):
+    """(boxes, cuts, least box bound, corner, tail, large): every hyperbola e >= 1 at every place
+    clears `bound`, or ArithmeticError names the box or lemma that does not."""
+    lemmas = corner_low(bound), tail_low(H_TAIL), large_low(H_LARGE)
+    for name, low in zip(("corner", "tail", "large"), lemmas):
+        if low < bound:
+            raise ArithmeticError(f"the {name} lemma gives {low}, under {bound}")
+    edge = 1.0 + H_DELTA
+    stack = [(1.0, edge, H_CUT, H_TAIL), (edge, H_LARGE, 0.0, H_TAIL)]
+    boxes = cuts = 0
+    least = math.inf
+    while stack:
+        e1, e2, f1, f2 = stack.pop()
+        low = hyperbola_box_low(e1, e2, f1, f2)
+        if low >= bound:
+            boxes += 1
+            least = min(least, low)
+            continue
+        if max(e2 - e1, f2 - f1) < SMALLEST:
+            raise ArithmeticError(f"unproven at e in [{e1}, {e2}], F in [{f1}, {f2}]: {low}")
+        cuts += 1
+        if f2 - f1 > e2 - e1:
+            middle = 0.5 * (f1 + f2)
+            stack += [(e1, e2, f1, middle), (e1, e2, middle, f2)]
+        else:
+            middle = 0.5 * (e1 + e2)
+            stack += [(e1, middle, f1, f2), (middle, e2, f1, f2)]
+    return (boxes, cuts, least) + lemmas
+
+
 def sampled(e, places=8000):
     """The least kappa rho over `places` evenly spaced anomalies of the ellipse e, in floats,
     and omega rho at periapsis: an estimate, beside the proof."""
@@ -155,6 +284,14 @@ def main(argv):
         for e in (0.0001, 0.1, 0.5, 0.8, 0.95, 0.99, 0.999, 0.9999, 0.99999):
             least, at, periapsis = sampled(e)
             print(f"{e!s:<10} {least:12.4f} {at:18.3f} {periapsis:12.4f}")
+        return
+    if "--hyperbolas" in argv:
+        start = time.process_time()
+        boxes, cuts, least, corner, tail, large = prove_hyperbolas()
+        seconds = time.process_time() - start
+        print(f"proven: kappa rho >= {BOUND} on every hyperbola, e >= 1, F >= 0; {boxes} boxes, "
+              f"{cuts} cuts, {seconds:.2f} s; least box bound {least:.6f}; corner lemma "
+              f"{corner:.4f}, tail {tail:.4f}, large e {large:.4f}")  # fmt: skip
         return
     start = time.process_time()
     boxes, cuts, least = prove()

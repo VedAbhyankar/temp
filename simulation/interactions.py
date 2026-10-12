@@ -73,7 +73,8 @@ def named_forces(scene, bodies):
     """Whether named forces act, now or scheduled, on one body alone (`lone`), and whether
     any is one end of a push set as a pair (`paired`) (A2.18)."""
     ends = {(o, n) for first, second, n in scene.force_pairs() for o in (first, second)}
-    named = [(o.id, name) for o in bodies for name in o.forces]
+    engines = scene.rockets()  # A4.13: an engine's thrust is a push between body and exhaust
+    named = [(o.id, n) for o in bodies for n in o.forces if not (n == "thrust" and o.id in engines)]
     named += [(c.object_id, c.name) for c in scene.scheduled_changes() if hasattr(c, "name")]
     return any(key not in ends for key in named), any(key in ends for key in named)
 
@@ -163,6 +164,8 @@ def _collisions(scene):
             found.append(_pair("collision", c.object_ids, c.kind, *c.impulses))
             if scene.universe.is_bent("A4.3"):  # A4.3 bent: the first's impulse is λ to 1
                 found[-1]["reaction"] = c.reaction
+            if scene.universe.is_bent("A4.16"):  # A4.16 bent: Descartes's impulses are no pair
+                found[-1]["law"] = "descartes"
     return found
 
 
@@ -189,6 +192,8 @@ def check(scene):
     """A2.18: each interaction's pair sums to zero within its ranges, or PairError names it.
     With the third law off a push carries no reaction on its second body (A2.19)."""
     for pair in interactions(scene):
+        if pair.get("law") == "descartes":  # A4.16 bent: no pair; the scene checks the quantity of motion
+            continue
         if pair["kind"] == "push" and not scene.third_law:  # A2.19: the bent law
             if any(part.value != 0.0 or part.radius != 0.0 for part in pair["on_second"]):
                 first, second = (scene.get_object(i).name for i in pair["ids"])

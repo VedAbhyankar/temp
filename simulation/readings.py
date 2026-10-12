@@ -307,6 +307,11 @@ def snapshot(scene):
                 ),  # A2.2; A1.26: its length by the universe's norm
                 "turning_left_out": _figure_or_none(scene.turning_left_out(obj.id)),  # A5.27
             }
+            if scene.planet_spin is not None and scene.axes == 3:  # A5.45: the Earth's view
+                body["planet_fixed"] = {
+                    key: figure(value, norm)
+                    for key, value in scene.planet_fixed(obj.id).items()
+                }  # x', v', centrifugal and Coriolis, beside the inertial x and v
             if obj.radius is not None:
                 body["radius"] = figure(obj.radius)
             if obj.shape is not None:
@@ -535,7 +540,7 @@ def displacement(scene, object_id, since=0.0):
 
 
 def orbit(scene, object_id):
-    """A body's orbit about its primary, for the vector views (A5.45): the primary is the body
+    """A body's orbit about its primary, for the vector views (A5.51): the primary is the body
     of the greatest G M besides it, read as the two bodies alone. {"primary": its id,
     "centre": the primary's place, "e_vector": the eccentricity vector e, "drawn": e p, a
     length along e from the primary (p = h.h / mu, the conic's semi-latus rectum, so the arrow
@@ -544,7 +549,7 @@ def orbit(scene, object_id):
     each a figure; None for a body with no mass, the primary itself, or a scene without
     gravitation between bodies."""
     from engine.tier5_gravitation.units import G
-    from simulation.orbit_readings import kepler_state  # A5.45
+    from simulation.orbit_readings import kepler_state  # A5.51
 
     if not scene.gravitation or scene.axes == 1:
         return None
@@ -1191,8 +1196,9 @@ def system(scene):
         start_v = [since["v"].get(o.id, v) for o, v in zip(bodies, start_v)]
         start_omega |= since["omega"]
     momentum_now = scene.total_momentum()
+    start_masses = [scene.start_mass(o.id) for o in bodies]  # A4.15: a rocket's, full
     momentum_start = momenta.total_momentum(
-        list(zip(masses, start_v)), scene.rule("A2.2")
+        list(zip(start_masses, start_v)), scene.rule("A2.2")
     )  # A2.2, as the universe has it
     found = {
         "since": figure(since["time"] if since else 0.0 * SECOND),

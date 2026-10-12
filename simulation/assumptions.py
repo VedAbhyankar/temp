@@ -572,8 +572,8 @@ TIER2_ASSUMPTIONS = (
     Assumption(
         "A2.16",
         "A mass is chosen before a run",
-        "A body's mass may be chosen at the start; during a run it never changes (the spec's "
-        "A2.1, held by the scene).",
+        "A body's mass may be chosen at the start; during a run only a rocket's engine "
+        "changes it (the spec's A2.1, held by the scene, re-opened at A4.15).",
         [f"{_SCENE}.set_mass"],
         [
             f"{_DYNAMICS}test_a_body_with_a_mass_is_never_told_its_acceleration_and_its_mass_is"
@@ -792,6 +792,7 @@ TIER3_ASSUMPTIONS = (
 )
 
 _COLLIDE = "tests/test_simulation_collisions.py::"
+_ROCKETS = "tests/test_tier4_rocket.py::"
 
 TIER4_ASSUMPTIONS = (
     Assumption(
@@ -853,6 +854,59 @@ TIER4_ASSUMPTIONS = (
         "before, whatever their radii.",
         [f"{_SCENE}.set_collisions", f"{_SCENE}._collide"],
         [f"{_COLLIDE}test_a_scene_that_does_not_collide_lets_bodies_pass_through_each_other"],
+    ),
+    Assumption(
+        "A4.15",
+        "A rocket's mass changes during a run, by its engine alone",
+        "A rocket is a body with stages chosen before a run, each a dry mass, a propellant, a "
+        "mass flow and an exhaust speed, burning in turn along a thrust direction of length 1. "
+        "The stage burning throws out one parcel a step, mdot h, the last the propellant left, "
+        "so a burn ends on a step; the body carries T = (dm / h) c d for that step and is "
+        "lighter by dm after it, and a spent stage drops its dry mass. No other mass changes "
+        "during a run (A2.1). The momentum of the exhaust and the dropped stages is booked "
+        "with the system's; their energy and angular momentum are not, and the laws withdraw "
+        "those two while a rocket has stages.",
+        [
+            f"{_SCENE}.set_mass",
+            f"{_SCENE}.add_stage",
+            f"{_SCENE}._burn_rockets",
+            f"{_SCENE}._reset_rockets",
+            f"{_SCENE}.rockets_withheld",
+            "simulation.rockets._unit",
+        ],
+        [
+            f"{_ROCKETS}test_a_rockets_stepped_gain_closes_on_tsiolkovskys_as_the_step_shrinks",
+            f"{_ROCKETS}test_a_mass_changes_during_a_run_only_by_an_engine",
+            f"{_ROCKETS}test_two_stages_drop_their_dry_masses_and_keep_the_systems_momentum",
+        ],
+    ),
+    Assumption(
+        "A4.16",
+        "The collision law: the vector momentum is kept",
+        "A collision's impulses are a pair, equal and opposite, so the vector momentum is kept "
+        "(A4.3, A4.10). A scene may bend the law (A0.43): Descartes's seven rules of impact "
+        "(Principia philosophiae, 1644, Part II, arts. 46 to 52) decide a collision along the "
+        "line of centres, with the quantity of motion, size times speed, kept and the vector "
+        "momentum not; a body's motion across that line is kept. Two bodies of unequal sizes "
+        "head on at unequal speeds have no rule, and the run refuses them. Our universe keeps "
+        "the pair.",
+        [
+            f"{_SCENE}._collide",
+            "simulation.scene._descartes_after",
+            "simulation.bends._law_admits",
+            "simulation.bends._law_withholds",
+            "simulation.interactions._collisions",
+            "simulation.interactions.check",
+            "engine.tier4_momentum.descartes.collide",
+        ],
+        [
+            "tests/test_tier4_descartes.py::test_each_rule_is_the_collision_a_scene_gives_on_a_line",
+            "tests/test_tier4_descartes.py::test_the_scene_keeps_the_quantity_of_motion_and_loses_the_vector_momentum",
+            "tests/test_tier4_descartes.py::test_an_oblique_head_on_collision_acts_along_the_line_of_centres_and_keeps_the_transverse",
+            "tests/test_tier4_descartes.py::test_the_bend_is_admitted_in_two_axes_and_refused_with_shapes",
+            "tests/test_tier4_descartes.py::test_two_bodies_meeting_at_unequal_speeds_head_on_are_refused_by_the_run",
+            "tests/test_viz_universe.py::test_descartes_rules_of_impact_are_chosen_and_undone_from_the_universe_panel",
+        ],
     ),
 )
 
@@ -1134,7 +1188,10 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
         "tilting toward the centre as it moves along. Its potential is zero at that ground, "
         "phi = G M (r - R) / (r R), and a body's potential energy m phi. G M is taken as "
         "measured, the Earth's to two parts in a billion (IERS 2010), far better than G times M; the "
-        "sphere is a model, exact by choice. The planet does not turn unless A5.30 turns it. "
+        "sphere is a model, exact by choice. Centred (set_planet(..., centred=True), re-opened "
+        "for orbits), the planet's centre is the origin instead, its potential -G M / r zero far "
+        "away, and its field may hold J2 (A5.46). The planet does not turn unless A5.30 or "
+        "A5.45 turns it. "
         "Still, its turning, at its sidereal rate Omega, 7.292115e-5 rad/s for the Earth "
         "(IERS 2010) and 2.6617e-6 rad/s for the Moon, would add to a body's acceleration at "
         "most Omega^2 r, the centrifugal pull at its distance r from the centre, 0.0339 m/s^2 "
@@ -1195,8 +1252,9 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
         "coordinates, Foucault's pendulum and the eastward fall, whose Coriolis and centrifugal "
         "terms come from L (A10.12), and they take the scene's planet, rate and latitude. A body "
         "of the World under a turning planet's pull is refused at the step, since its step holds "
-        "neither term; on a still planet every ground preset names the turning's largest effects "
-        "as its limit (A5.27).",
+        "neither term, unless the planet is centred: that scene is inertial about the planet's "
+        "centre and its bodies need neither term (A5.45). On a still planet every ground preset "
+        "names the turning's largest effects as its limit (A5.27).",
         [f"{_SCENE}.set_planet", f"{_SCENE}.step", f"{_SCENE}.add_lagrangian_system"],
         [
             "tests/test_simulation_systems.py::test_a_turning_planet_turns_foucaults_plane_and_"
@@ -1250,7 +1308,7 @@ TIER5_ENVIRONMENT_ASSUMPTIONS = (
         ],
     ),
     Assumption(
-        "A5.45",
+        "A5.51",
         "A body's orbit about another is read as the two bodies alone, bound by its energy's sign",
         "The orbit of a body about a primary is read from their relative place r and velocity "
         "v as if the two were alone: mu = G (M + m), the angular momentum per unit reduced mass "
