@@ -10,6 +10,7 @@ of <|m|> at Onsager's T_c beside 1/8.
 """
 
 import math
+import random
 
 import pytest
 from registry_checks import missing_tests, uncited_enforcers
@@ -23,6 +24,12 @@ ONSAGER = float(ising_exact.critical_temperature())  # 2 / ln(1 + sqrt 2)
 MEAN_FIELD = 2.0 * 2  # Weiss: kT_c/J = 2d = 4 on the square lattice
 FAST_GRID = [round(2.20 + 0.02 * k, 2) for k in range(8)]  # 2.20 to 2.34
 SLOW_GRID = [round(2.20 + 0.02 * k, 2) for k in range(7)]  # 2.20 to 2.32
+
+
+def chain(side, temperature, sweeps, settle, seed):
+    """A chain read from the standard library's generator, seeded (the engine takes a stream)."""
+    stream = random.Random(seed).random
+    return crit.run_chain(side, temperature, sweeps, settle, stream, seed=seed)
 
 
 def test_onsager_and_the_mean_field_hold_the_trigger_values():
@@ -65,8 +72,8 @@ def test_a_power_law_gives_back_its_exponent():
 
 
 def test_a_chain_repeats_from_its_seed_and_records_it():
-    first = crit.run_chain(8, 2.3, sweeps=50, settle=10, seed=5)
-    again = crit.run_chain(8, 2.3, sweeps=50, settle=10, seed=5)
+    first = chain(8, 2.3, sweeps=50, settle=10, seed=5)
+    again = chain(8, 2.3, sweeps=50, settle=10, seed=5)
     assert first["seed"] == 5
     assert first["m2"] == again["m2"]
 
@@ -80,7 +87,7 @@ def test_the_assumption_is_enforced_where_it_is_cited_and_checked_by_tests_that_
 def test_binder_crossing_of_8_and_16_is_far_from_mean_field_and_within_3_sigma_of_onsager():
     series = {
         side: [
-            crit.run_chain(side, t, sweeps=20000, settle=2000, seed=1000 * side + k)
+            chain(side, t, sweeps=20000, settle=2000, seed=1000 * side + k)
             for k, t in enumerate(FAST_GRID)
         ]
         for side in (8, 16)
@@ -92,7 +99,7 @@ def test_binder_crossing_of_8_and_16_is_far_from_mean_field_and_within_3_sigma_o
 
 def test_beta_over_nu_from_the_8_and_16_lattices_at_onsagers_t_c_is_far_from_mean_fields_one():
     runs = {
-        side: crit.run_chain(side, ONSAGER, sweeps=20000, settle=2000, seed=77 + side)
+        side: chain(side, ONSAGER, sweeps=20000, settle=2000, seed=77 + side)
         for side in (8, 16)
     }
     found = crit.exponent_estimate(runs, (8, 16))
@@ -103,7 +110,7 @@ def test_beta_over_nu_from_the_8_and_16_lattices_at_onsagers_t_c_is_far_from_mea
 def test_binder_crossings_of_16_with_32_and_8_with_16_agree_with_onsager_within_3_sigma():
     series = {
         side: [
-            crit.run_chain(side, t, sweeps=(30000 if side == 32 else 20000), settle=3000,
+            chain(side, t, sweeps=(30000 if side == 32 else 20000), settle=3000,
                            seed=5000 * side + k)  # fmt: skip
             for k, t in enumerate(SLOW_GRID)
         ]
@@ -118,7 +125,7 @@ def test_binder_crossings_of_16_with_32_and_8_with_16_agree_with_onsager_within_
 @pytest.mark.slow
 def test_finite_size_scaling_at_onsagers_t_c_gives_beta_over_nu_within_3_sigma_of_one_eighth():
     runs = {
-        side: crit.run_chain(side, ONSAGER, sweeps=sweeps, settle=5000, seed=900 + side)
+        side: chain(side, ONSAGER, sweeps=sweeps, settle=5000, seed=900 + side)
         for side, sweeps in ((8, 100000), (16, 100000), (32, 100000))
     }
     found = crit.exponent_estimate(runs, (8, 16, 32))

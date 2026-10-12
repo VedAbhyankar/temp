@@ -18,7 +18,6 @@ Derivation: docs/tier_notes/tier17c.md (not yet written for this sprint).
 """
 
 import math
-import random
 
 from engine.tier12_thermodynamics import ising
 from engine.tier12_thermodynamics.montecarlo import jackknife
@@ -32,28 +31,29 @@ def binder(m2, m4):
     return 1.0 - m4 / (3.0 * m2 * m2)
 
 
-def run_chain(side, temperature, sweeps, settle, seed):
+def run_chain(side, temperature, sweeps, settle, uniforms, seed=None):
     """A chain of Metropolis sweeps on a side x side torus, from random spins: `settle` sweeps
     discarded, then `sweeps` samples, one per sweep, of m, m^2, m^4 and |m| per site.
 
-    The spins are drawn from the seed, and the chain repeats bit for bit from it; the seed is
-    returned with the series (A17c.1, equilibrium sampling and the recorded seed)."""
+    uniforms: the stream of numbers in [0, 1) the chain reads, as Tier 12's samplers take it;
+    the spins are drawn from it first. A chain repeats bit for bit from the same stream, and
+    `seed`, the number the stream was seeded with, is returned with the series (A17c.1)."""
     if temperature <= 0.0:  # A17c.1: the chain samples a temperature above zero
         raise ValueError(f"a temperature kT/J is above zero, not {temperature}")
     if settle < 0 or sweeps < 2:  # A17c.1: the samples follow the settling sweeps
         raise ValueError(
             f"a chain settles for 0 or more sweeps and keeps 2 or more, not {settle}, {sweeps}"
         )
-    draw = random.Random(seed)
-    spins = [1 if draw.random() < 0.5 else -1 for _ in range(side * side)]
+
+    spins = [1 if uniforms() < 0.5 else -1 for _ in range(side * side)]
     lattice = ising.SpinLattice(side, 2, spins=spins)
     table = ising.acceptance(2, temperature, 0.0)
     for _ in range(settle):  # A17c.1: equilibrium is taken after the settling sweeps
-        ising.metropolis_sweep(lattice, temperature, 0.0, draw.random, table)
+        ising.metropolis_sweep(lattice, temperature, 0.0, uniforms, table)
     count = lattice.count
     absm, m2, m4 = [], [], []
     for _ in range(sweeps):
-        ising.metropolis_sweep(lattice, temperature, 0.0, draw.random, table)
+        ising.metropolis_sweep(lattice, temperature, 0.0, uniforms, table)
         m = lattice.magnetization / count
         absm.append(abs(m))
         m2.append(m * m)
