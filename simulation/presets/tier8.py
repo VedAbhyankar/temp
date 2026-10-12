@@ -324,15 +324,14 @@ def pendulum_from_level(scene):
 # sliding after each rest age. The rest age is set at the start (A8.24, set_rest_age); the pull
 # then rises from 99.9 % of the model's start at that rest age, ten times the start a second.
 COULOMB_LOAD_LIVRES = 2474
-LIVRE_KG = 0.4895  # the livre poids de marc, conventional and untraced (dataset note)
+LIVRE_KG = 0.4895  # the livre poids de marc: a conventional factor, untraced to a page (notes)
 COULOMB_REST_AGES = (("1/2 s", "0.5", "586"), ("2 s", "2", "1106"),
                      ("1 min", "60", "1116"), ("2 h", "7200", "1116"))  # (label, s, livres)
 PULL_RISE = 10.0  # the pull rises by this many times its start each second: above the rate
 # at which the threshold itself rises at a half second (about 0.9 a second), or it never starts
 PULL_BEGIN = 0.999  # the pull begins at this fraction of the model's start at the rest age
 PULL_STEP = "0.0001"  # seconds between the pull's scheduled values: one step
-KINETIC_MU = 0.108  # A8.3: the sliding coefficient the law starts at (the notes)
-SLED_MASS = COULOMB_LOAD_LIVRES * LIVRE_KG  # kg
+KINETIC_MU = 0.108  # A8.3: the sliding coefficient the law starts at, Coulomb's art. 44 (the notes)
 PULL_STOP = "0.02"  # seconds: every start falls within this window
 
 
@@ -340,7 +339,7 @@ def coulomb_law():
     """The saturating repose law of A8.24, Coulomb's oak fit (the notes, Coulomb's repose)."""
     from engine.tier8_constraints.friction import SaturatingRepose
 
-    return SaturatingRepose(0.108, 0.4647, 0.943)
+    return SaturatingRepose(KINETIC_MU, 0.4647, 0.943)
 
 
 def coulomb_mu(rest):
@@ -358,8 +357,8 @@ def coulomb_pull(rest, t, load_newtons):
 
 def coulombs_repose(scene):
     """Four oak sleds, 2474 livres each, rested 1/2 s, 2 s, 1 min and 2 h (set as their rest
-    ages, A8.24) and pulled from 99.9 % of the model's start: each sled's start is read
-    from its velocity's watch (1 mm/s)."""
+    ages, A8.24) and pulled from 99.9 % of the model's start; a watch shows each sled as it
+    reaches 1 mm/s, and coulomb_starts reads each start from the constraints' log."""
     scene.set_axes(2)
     scene.set_step_size(decimal("0.0001", SECOND))
     scene.set_planet("earth")
@@ -402,12 +401,16 @@ def coulombs_repose(scene):
 
 
 def coulomb_starts(scene):
-    """Each sled's start as the run gives it: the moment its velocity's watch (1e-5 m/s) noticed,
-    the pull at that moment, Coulomb's start with its sigma (arts. 9 and 10, the dataset), and the
-    model's start at the rest age. A list of dicts, in the order of COULOMB_REST_AGES."""
+    """Each sled's start as the run gives it, read from the constraints' log (A8.1, A8.2, A8.24):
+    the first step whose friction reached its ceiling, mu_s(t) N summed over the sled's points,
+    and did not hold the pull. The start lies between the pull of the step before, which held, and
+    the pull of that step, which did not; the run's start is the second. Beside it, Coulomb's
+    start with its sigma (arts. 9 and 10, the dataset) and the model's start mu_s N at the rest
+    age. A list of dicts, in the order of COULOMB_REST_AGES."""
     from simulation.datasets.coulomb_repose import COULOMB_REPOSE
 
     load = COULOMB_LOAD_LIVRES * LIVRE_KG * 9.82022  # N
+    dt = float(PULL_STEP)
     labels = {
         "1/2 s": "III: 586 of 2474 livres, after 1/2 s",
         "2 s": "III: 1106 of 2474 livres, after 2 s",
@@ -415,30 +418,31 @@ def coulomb_starts(scene):
         "2 h": "III: 1116 of 2474 livres, after 1 min and after 2 h",
     }
     sled_ids = {obj.name: obj.id for obj in scene.objects() if obj.name.startswith("Sled")}
-    noticed = {
-        occurrence.watch.object_ids[0]: (
-            occurrence.noticed.value, occurrence.states[occurrence.watch.object_ids[0]][1][0].value
-        )
-        for occurrence in scene.occurrences()
-    }  # the moment the watch noticed, and the sled's velocity then
     rows = []
     for label, rest, _livres in COULOMB_REST_AGES:
+        sled = sled_ids[f"Sled {label}"]
+        found = None
+        for island in scene.constraint_state().log:
+            if sled not in island.ids:
+                continue
+            friction = [r for r in island.rows if r["kind"] == "friction" and sled in r["ids"]]
+            held = abs(sum(r["force"].value for r in friction))
+            ceiling = sum(r["mu"].value * r["partner"].value for r in friction) / dt  # mu_s N
+            if all(r["state"] == "sticks" for r in friction) and held >= ceiling * (1 - 1e-9):
+                found = (island.time.value - dt, ceiling)  # A8.2: at the ceiling, pull not held
+                break
+        began, ceiling = found  # the step's pull is the one scheduled at its start
         measurement = COULOMB_REPOSE[labels[label]]
-        t_noticed, v_noticed = noticed[sled_ids[f"Sled {label}"]]
-        # the watch notices 1 mm/s, a little after the start: back to the start along the
-        # sled's acceleration after it, a = (F - mu_k N) / m, which Newton's law gives (A8.1, A8.2)
-        pull_now = coulomb_pull(float(rest), t_noticed, load)
-        acceleration = (pull_now - KINETIC_MU * load) / SLED_MASS
-        t_start = t_noticed - v_noticed / acceleration
-        sigma_force = measurement.sigma.value * load
         rows.append({
             "label": label,
             "rest": float(rest),
-            "rest_at_start": float(rest) + t_start,  # the counter stops when sliding begins
-            "t_start": t_start,
-            "run": coulomb_pull(float(rest), t_start, load),
+            "rest_at_start": float(rest) + began,  # the counter, run on to the start's step
+            "t_start": began,
+            "held": coulomb_pull(float(rest), began - dt, load),  # the last pull held
+            "ceiling": ceiling,  # the run's mu_s(t) N in the step it slipped
+            "run": coulomb_pull(float(rest), began, load),  # the first pull not held
             "coulomb": measurement.value.value * load,
-            "sigma": sigma_force,
+            "sigma": measurement.sigma.value * load,
             "model": coulomb_mu(float(rest)) * load,
         })
     for row in rows:

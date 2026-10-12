@@ -263,8 +263,8 @@ Amontons's greased third of 1699 (above) had no rest time in it. Coulomb's prize
 measured dry woods and metals, and found that for wood the friction at rest grows with the time the surfaces have stood
 still. The memoir's statements used here: art. 9 (the sled's experiments, with the rests printed as ½ s, 2 s, 1 min, 10
 min, 1 h and 2 h, read from the page images, with the OCR set aside); art. 10 (the same ratios printed again); art. 19
-(the limit "after several minutes" is proportional to the pressure: 1 : 2,34 for oak on oak, printed p. 16); art. 45 (the
-sliding friction, "un peu plus du neuvième de la pression", printed p. 45); art. 46 (the first sliding experiment, p. 46).
+(the limit "after several minutes" is proportional to the pressure: 1 : 2,34 for oak on oak, printed p. 16); art. 43's
+table and art. 44's remarks (the sliding friction, "un peu plus du neuvième de la pression", printed pp. 44 to 46).
 For oak on oak, the force that starts the sled after several minutes is therefore μ = 0.427 of the pressure (art. 19).
 Metals on metals, without grease, show no rest effect: the friction is the same whenever the surfaces are parted.
 
@@ -284,10 +284,17 @@ The starts, read from the page images (not the OCR), oak on oak, dry, along the 
 | 2474 | 2 s | 1106 | 0.4470 | 0.0004 |
 | 2474 | 1 min, 2 h | 1116 | 0.4511 | 0.0004 |
 
-The sliding coefficient is μ_k = 0.108, from art. 45: between 188 and 1788 livres the friction is "a little more than a
-ninth" of the pressure, and "9 1/2 à 1" is the printed ratio, which gives 0.105 to 0.114 (a rectangular spread of
-half-width 0.006, σ = 0.006 / √3). The dataset holds it as `KINETIC_MU_K`. A8.3 needs μ_k ≤ μ_s at every rest time, so the
-repose law starts at μ_k.
+The sliding coefficient is μ_k = 0.108, from art. 44's second remark: between 188 and 1788 livres per square foot the
+friction is "a little more than a ninth" of the pressure, and "9 1/2 à 1" is the printed ratio, which gives 0.105 to 0.114
+(a rectangular spread of half-width 0.006, σ = 0.006 / √3). Art. 43's table prints 9,4 at 825 livres per square foot, the
+2474-livre sled's own pressure: 0.106. The dataset holds μ_k as `KINETIC_MU_K`. A8.3 needs μ_k ≤ μ_s at every rest time,
+so the repose law starts at μ_k.
+
+The 74-livre sled slid at 13 livres (art. 44, third remark, p. 46), a ratio of 0.176. Coulomb does not read it as a
+coefficient: 1/9.5 of 74 livres is about 8, and he assigns the other 5 livres to a cohesion or a down on the surfaces,
+independent of the pressure, 1⅔ livres per square foot. In his reading μ_k is 0.105 to 0.114 for all three sleds, and
+0.108 is the value for dry oak on oak along the grain. The choice does not change the verdict below: the same fit with
+μ_0 = 1/9.4 gives χ² = 5895, and with μ_0 = 13/74 gives χ² = 15 969, each on 3 degrees of freedom.
 
 The three one-minute limits differ by more than their σ (0.405, 0.465, 0.451): Coulomb states the limit is proportional to
 the pressure (art. 19), yet for large surfaces under small pressures the friction varied irregularly with the sled's
@@ -302,6 +309,13 @@ five starts of the 2474-livre sled (after 1/2 s, 2 s and 1 min) and of the 874- 
 −4 σ, in the order of the table's rows from 1/2 s to the 74-livre sled. The fit is rejected beyond 5σ: the single time scale
 misses the two shortest rests by 43σ and 57σ, in opposite directions.
 
+Each σ here is the printed precision, one livre in a figure's last digit. The reproducibility of a start is not printed,
+is unknown, and is likely larger. Coulomb neglects the pulley's friction, "la cent-cinquantième partie du frottement du
+traîneau" (art. 10, note, p. 9), about 7 livres at 1116; the 874-livre sled's start was "incertain" (art. 9); the 74-livre
+sled's friction rose "d'une manière irrégulière" over its first 30 seconds (art. 9). The verdict is in units of the printed
+precision and stands as computed in them. The fit would reach χ² = 3 on its 3 degrees of freedom only if every σ were 45
+times larger, about 50 livres at the 2474-livre sled's 1116, 4 % of the start; the data do not say whether it is.
+
 | Rest | Model μ_s | Model start, N | Coulomb's μ | Coulomb's start, N |
 |---|---|---|---|---|
 | 1/2 s | 0.2548 | 3030 | 0.2369 | 2817 |
@@ -309,8 +323,8 @@ misses the two shortest rests by 43σ and 57σ, in opposite directions.
 | 1 min, and 2 h | 0.4647 | 5527 | 0.4511 | 5365 |
 
 The pressure is N = 2474 livres of weight, 1211 kg, with g = 9.82022 m/s² at the ground: 11 893 N. A livre poids de marc
-is 0.4895 kg (two marcs of 244.75 g); the factor is the standard value of the unit, and the dataset does not trace it to a
-page. It does not enter μ, which is a ratio of two forces in one unit.
+is taken as 0.4895 kg (two marcs of 244.75 g), a conventional factor that the dataset does not trace to a page. It does not
+enter μ, which is a ratio of two forces in one unit.
 
 At one minute the model's limit, 0.4647, agrees with the 874-livre sled's 0.4645 (0.2σ), sits 4σ above the 74-livre sled's
 0.4054 and 31σ above the 2474-livre sled's 0.4511. The rise from 0.237 at 1/2 s to 0.447 at 2 s is fast, with a time scale
@@ -321,26 +335,33 @@ time scales is the re-opening of A8.24 the data call for. This section does not 
 
 `COULOMBS_REPOSE` runs four 2474-livre oak sleds, each set at its rest age at the start (A8.24, `Scene.set_rest_age`):
 ½ s, 2 s, 1 min and 2 h. A sled's counter stops when it slides, so the rests are not simulated: each run is the pull
-alone, and the whole preset takes about 13 s. The pull begins at 99.9 % of the model's start and rises ten times
-that start each second, in 0.1 ms steps; a watch notes 1 mm/s, and the start is stepped back along the sled's
-acceleration (a = (F − μ_k N) / m), a correction of 0.25 to 0.7 ms. The explainer is `simulation/presets/explainers/COULOMBS_REPOSE.md`.
+alone, and the whole preset takes about 11 s. The pull begins at 99.9 % of the model's start and rises ten times
+that start each second, one value per 0.1 ms step: 0.1 % of the start per step. The start is read from the constraints'
+log: the first step whose friction reached its ceiling μ_s(t) N and did not hold the pull. The start lies between that
+step's pull and the pull of the step before, which held. A watch shows each sled as it reaches 1 mm/s. The explainer is
+`simulation/presets/explainers/COULOMBS_REPOSE.md`.
 
 From `python3 tools/run_preset.py COULOMBS_REPOSE` (the starts in newtons, σ from Coulomb's last livre):
 
-| Rest | Run | Coulomb | Model | Run, σ | Model, σ |
-|---|---|---|---|---|---|
-| ½ s | 3039 N | 2817 N (σ 4.9) | 3030 N | +45 | +43 |
-| 2 s | 5028 N | 5317 N (σ 5.3) | 5018 N | −55 | −57 |
-| 1 min | 5538 N | 5365 N (σ 5.3) | 5526 N | +33 | +31 |
-| 2 h | 5538 N | 5365 N (σ 5.3) | 5526 N | +33 | +31 |
+| Rest | Last pull held | Run (first pull not held) | Coulomb | Model | Run, σ | Model, σ |
+|---|---|---|---|---|---|---|
+| ½ s | 3030.1 N | 3033.1 N | 2817 N (σ 4.9) | 3030.1 N | +44 | +43 |
+| 2 s | 5017.7 N | 5022.7 N | 5317 N (σ 5.3) | 5017.7 N | −56 | −57 |
+| 1 min | 5526.4 N | 5532.0 N | 5365 N (σ 5.3) | 5526.4 N | +32 | +31 |
+| 2 h | 5526.4 N | 5532.0 N | 5365 N (σ 5.3) | 5526.4 N | +32 | +31 |
 
-The run follows the model within 0.3 % (9 to 11 N) at each rest. The 1 min and 2 h rows are one sled: the law at
-60 s and at 7200 s differs by e^(−60 / 0.943), about 10⁻²⁸. The run's residual 0.3 % over the model is not yet
-explained; the scene's normal force at the sled's centre may carry it. The model fails at the short rests and holds
-at a minute, as the fit above says.
+Each sled's start lies between its two pulls, 0.1 % of the start apart, and the model's start lies within that bracket,
+at its lower end (the pull before is 0.999 × 1.001 of it, 1 part in 10⁶ below). The run's own ceiling in the step that
+slipped exceeds the model's start by the rest's growth over the two steps before: 0.53 N at ½ s (0.018 %), 0.11 N at 2 s
+and 0.002 N at a minute. So the run and the model agree to within one step of the pull. A watch at 1 mm/s with a step
+back along the kinetic acceleration, a = (F − μ_k N) / m, read 0.3 % above the model in an earlier version of this
+readout: the sled slips two steps under the static clamp before A8.2 calls it sliding (its velocity range still holds
+zero), so the step back lands two steps late, and the pull was read at the step's end where the scene applies the value
+scheduled at its start. The 1 min and 2 h rows are one sled: the law at 60 s and at 7200 s differs by e^(−60 / 0.943),
+about 10⁻²⁸. The model fails at the short rests and holds at a minute, as the fit above says.
 
-The livre factor, 0.4895 kg, is the conventional value (two marcs of 244.75 g) and is not traced to a page here; the
-Zupko (1978) source was not checked. The factor sets the loads and the forces in newtons, not μ.
+The livre factor, 0.4895 kg (two marcs of 244.75 g), is conventional and is not traced to a page here; the Zupko (1978)
+source was not checked. The factor sets the loads and the forces in newtons, not μ.
 
 ## Friction in the scene
 
@@ -753,8 +774,8 @@ pages are unread (`docs/sources/TO_READ.md`).
 
 - `AMONTONS_STRING_AND_WEIGHT` needs a string over a pulley as a joint, so that the hanger and the block share the
   sliding acceleration.
-- `COULOMBS_REPOSE` needs the oak's kinetic coefficient and a decision on A8.3 at mu_0 = 0 (see "Coulomb's repose").
-  The static law and its five starts exist.
+- `COULOMBS_REPOSE` runs the single-timescale law, which the oak rejects; a law with two time scales (a re-opening of
+  A8.24) is the next step (see "Coulomb's repose").
 - `BOWDEN_AND_TABOR_ASPERITIES` needs a contact of many asperities with a real area of contact and a shear strength,
   which the engine's points do not carry.
 - `ICE_SPHERES_AND_SATURNS_RINGS` needs a restitution that falls with the speed of impact (a Tier 7 re-opening of A7.6).

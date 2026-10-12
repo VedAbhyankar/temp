@@ -1935,6 +1935,8 @@ def friction(scene):
             a, b = row["ids"]
             pair = state.surfaces.pair(a, b)
             static = None if pair is None else pair.static.value
+            if static is not None and pair.friction.repose is not None and row["state"] == "sticks":
+                static = row["mu"]  # A8.24: mu_s at the pair's rest time, as the step clamped it
             normal = row["partner"] / dt
             ceiling = None if static is None else static * normal
             half = None if static is None else math.degrees(math.atan(static.value))

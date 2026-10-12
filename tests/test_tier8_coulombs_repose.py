@@ -3,7 +3,8 @@ run once, and each sled's start force as the run gives it, beside Coulomb's figu
 
 Scenario: four 2474-livre sleds on oak, each set with its rest age (1/2 s, 2 s, 1 min, 2 h), each
 pulled from 99.9 % of the model's start. The verdicts are the run's, in sigma of Coulomb's printed
-figure. The run's starts follow the model within 0.5 %; the model fails at 1/2 s and 2 s.
+figure. Each run's start is bracketed by two pulls one step apart (0.1 % of the start), and the
+model's start lies within the bracket; the model fails at 1/2 s and 2 s.
 """
 
 import pytest
@@ -30,16 +31,20 @@ def test_each_sled_starts_at_its_rest_age(starts):
         assert abs(starts[label]["rest_at_start"] - float(rest)) < 0.001
 
 
-def test_the_run_starts_follow_the_model_within_half_a_percent(starts):
+def test_the_run_brackets_the_model_start_within_one_step_of_the_pull(starts):
+    # the last pull held and the first not held, one step apart: 0.1 % of the start (PULL_RISE dt)
     for row in starts.values():
-        assert abs(row["run"] - row["model"]) < 0.005 * row["model"]
+        width = tier8.PULL_RISE * float(tier8.PULL_STEP) * tier8.PULL_BEGIN * row["model"]
+        assert row["held"] <= row["model"] <= row["run"]
+        assert row["held"] <= row["ceiling"] < row["run"]  # A8.2: the friction's ceiling, crossed
+        assert row["run"] - row["held"] <= width * (1 + 1e-9)
 
 
 def test_the_run_verdicts_against_coulombs_starts_as_the_run_gives_them(starts):
     # the run's starts in sigma of Coulomb's printed figure (its last livre), recorded
-    assert abs(starts["1/2 s"]["run_sigma"] - 45.1) < 2.0
-    assert abs(starts["2 s"]["run_sigma"] - (-54.8)) < 2.0
-    assert abs(starts["1 min"]["run_sigma"] - 32.8) < 2.0
+    assert abs(starts["1/2 s"]["run_sigma"] - 43.8) < 1.0
+    assert abs(starts["2 s"]["run_sigma"] - (-55.8)) < 1.0
+    assert abs(starts["1 min"]["run_sigma"] - 31.8) < 1.0
 
 
 def test_the_model_is_rejected_at_the_short_rests_and_agrees_within_the_run(starts):

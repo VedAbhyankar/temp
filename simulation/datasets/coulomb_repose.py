@@ -20,7 +20,8 @@ COULOMB_1785 = Source(
     "parties, et a la roideur des cordages', Memoires de mathematique et de physique presentes "
     "a l'Academie royale des sciences 10 (1785), 161-332 (prize of 1781)",
     where="arts. 9 and 10, printed pp. 8 and 9 (archive.org scan pages 25 and 26); art. 19, "
-    "printed p. 16 (scan 33); read from the page images, with the OCR set aside",
+    "printed p. 16 (scan 33); art. 43's table and art. 44, printed pp. 44 to 46 (scans 59 to "
+    "61); read from the page images, with the OCR set aside",
     url="https://archive.org/details/thoriedesmachin00coulgoog",
 )
 
@@ -56,25 +57,29 @@ _MEASUREMENTS = [
     ),  # fmt: skip
 ]
 
-# The sliding (kinetic) coefficient, from the memoir's remarks after the table of art. 44.
-# art. 45 (printed p. 45, scan 60): between 188 and 1788 livres per square foot the friction
-# "se trouve constamment un peu plus du neuvieme de la pression", and "l'on pourra prendre
-# 9 1/2 a 1" for the ratio. 2474 livres over 3 square feet is 825 per square foot. The printed
-# bounds 1/9.5 and "a little more than 1/9" give 0.105 to 0.114: a rectangular spread of
-# half-width 0.006, sigma = 0.006 / sqrt 3. art. 46 (printed p. 46, scan 61), first experiment:
-# 74 livres sliding at 13 livres, 25 per square foot.
+# The sliding (kinetic) coefficient, oak on oak, from art. 43's table and art. 44's remarks, read
+# from the page images. The table (printed p. 44, scan 59) gives pressure over friction per square
+# foot: 25 livres 5,7; 188 livres 9,4; 291 livres 9,5; 825 livres 9,4 (2474 livres on 3 square
+# feet, the repose sled's load); 1788 livres 9,2. Art. 44, second remark (printed p. 45, scan 60):
+# from 188 to 1788 livres per square foot the friction "se trouve constamment un peu plus du
+# neuvieme de la pression", and "l'on pourra prendre 9 1/2 a 1". The bounds 1/9.5 and "a little
+# more than 1/9" give 0.105 to 0.114: a rectangular spread of half-width 0.006, sigma = 0.006 /
+# sqrt 3. Art. 44, third remark (printed pp. 45 and 46, scans 60 and 61): the 74-livre sled slid
+# at 13 livres where 1/9.5 gives about 8; Coulomb assigns the 5 livres to a cohesion or a down on
+# the surfaces, independent of the pressure, 1 2/3 livres per square foot. So 13/74 is mu_k plus a
+# term in the area; in his reading mu_k = 0.108 holds for all three sleds.
 KINETIC_MU_K = 0.108
 _KINETIC = [
     measured(
-        "sliding, oak on oak, 188 to 1788 livres per square foot (art. 45, second remark)",
+        "sliding, oak on oak, 188 to 1788 livres per square foot (art. 44, second remark)",
         f"{KINETIC_MU_K}", f"{0.006 / 3 ** 0.5:.3g}", DIMENSIONLESS, COULOMB_1785,
         note="a little more than 1/9, and 9 1/2 to 1 printed; rectangular, half-width 0.006",
     ),  # fmt: skip
     measured(
-        "sliding, oak on oak, 25 livres per square foot (art. 46, first experiment: 13 of 74)",
+        "sliding, oak on oak, 25 livres per square foot (art. 44, third remark: 13 of 74)",
         f"{13 / 74:.6g}", f"{(13 / 74) * math.sqrt((1 / 13) ** 2 + (1 / 74) ** 2):.3g}",
         DIMENSIONLESS, COULOMB_1785,
-        note="the same ratio as art. 45's third remark, 5,7 to 1, at the lower pressure",
+        note="5,7 to 1 printed; Coulomb puts 5 of the 13 livres in a cohesion set by the area",
     ),  # fmt: skip
 ]
 
