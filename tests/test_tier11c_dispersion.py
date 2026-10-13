@@ -87,3 +87,42 @@ def test_a_pulse_from_a_source_converges_at_second_order():
     order = refinement.observed_order(coarse, fine, finest)
     assert refinement.trusted(order), order
     assert abs(finest - fine) < refinement.estimate(coarse, fine)
+
+
+def test_asin_near_one_stops():
+    """asin with x very close to 1.0 should return quickly, with upper bound at π/2."""
+    import signal
+
+    from engine.tier1_vectors.angles import PI
+    from engine.tier0_kinematics_scalar.quantity import Quantity
+
+    def timeout_handler(signum, frame):
+        raise TimeoutError("asin took too long")
+
+    signal.signal(signal.SIGALRM, timeout_handler)
+    signal.alarm(2)  # 2 second timeout
+
+    try:
+        x = Quantity(1.0 - 2.0**-53)
+        result = dispersion.asin(x)
+
+        # Check that result is valid
+        assert result.value < math.pi / 2
+        # Check that upper bound is at most π/2's upper bound
+        assert result.upper <= (PI / 2).upper
+    finally:
+        signal.alarm(0)
+
+
+def test_asin_refuses_outside_domain():
+    """asin should refuse x at 1.0 and above 1.0."""
+    from engine.tier0_kinematics_scalar.quantity import Quantity
+
+    with pytest.raises(ValueError, match="A11.38"):
+        dispersion.asin(Quantity(1.0))
+
+    with pytest.raises(ValueError, match="A11.38"):
+        dispersion.asin(Quantity(1.0000001))
+
+    with pytest.raises(ValueError, match="A11.38"):
+        dispersion.asin(Quantity(1.5))

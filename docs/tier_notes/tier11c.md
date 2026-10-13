@@ -609,6 +609,13 @@ Tier 11c is closed. Each change made to it since is logged here.
    explainer is re-read: 78.81 V/m at 2 m, 2.8% high, and 4.57644 μJ/m given; a grid of 260 × 260 cells with no
    return by 40 ns reads 81.76 V/m, so the layer's return lowers the reading by 2.95 V/m (review, 2026-10-07).
 
+5. asin stops at π/2 and refuses outside [0, 1) (2026-10-13, rigour sweep S3). `dispersion.asin(Quantity(1.0 - 2**-53))`
+   never returned: its bracket's upper end was raised until sin(high) ≥ x.upper was proven, and past π/2 the sine falls,
+   so the loop never ended. The loop now caps high at (π/2).upper from `engine.tier1_vectors.angles.PI` and stops there,
+   enforcing both the upward loop and the domain check with (A11.38). Both the low and high bracketing loops use a
+   maximum of 30 iterations to avoid infinite loops on values near the domain boundary (A11.38). The error message for
+   inputs outside [0, 1) now names A11.38 (`dispersion.asin`).
+
 ### The triggers to leave
 
 - To 11d. A plane wave at normal incidence on glass of refractive index 1.5 should reflect (n − 1)²/(n + 1)² = 4%

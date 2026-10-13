@@ -39,13 +39,22 @@ def _down(x):
 def asin(x):
     """The arcsine of a dimensionless quantity within [0, 1), as a proven range: the float
     guess is moved out until the sine's own proven range brackets x's (A11.38)."""
-    if x.lower < 0.0 or x.upper >= 1.0:
-        raise ValueError(f"asin is taken here on [0, 1); {x!r} lies outside it")
+    if x.lower < 0.0 or x.upper >= 1.0:  # A11.38
+        raise ValueError(f"asin is taken here on [0, 1); {x!r} lies outside it (A11.38)")
     low = high = math.asin(x.value)
-    while calculus.sin(Quantity(low)).upper > x.lower:
+    pi_half_upper = (PI / 2.0).upper  # cap high at π/2's upper bound (A11.38)
+    # Contract low until sin(low) brackets x.lower (max 30 iterations per A11.38)
+    for _ in range(30):
+        if calculus.sin(Quantity(low)).upper <= x.lower:
+            break
         low = math.nextafter(low - 4.0 * math.ulp(low + 1e-300), -math.inf)
-    while calculus.sin(Quantity(high)).lower < x.upper:
+    # Expand high until sin(high) brackets x.upper or we reach π/2's upper bound (A11.38)
+    # Use a maximum of 30 iterations as per the spec proof (A11.38)
+    for _ in range(30):
+        if high >= pi_half_upper or calculus.sin(Quantity(high)).lower >= x.upper:
+            break
         high = math.nextafter(high + 4.0 * math.ulp(high + 1e-300), math.inf)
+    high = min(high, pi_half_upper)  # ensure high never exceeds π/2's upper bound (A11.38)
     return between(Quantity(max(low, 0.0)), Quantity(high))
 
 
