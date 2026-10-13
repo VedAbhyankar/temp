@@ -359,3 +359,40 @@ def test_map_replaces_each_component_and_returns_the_same_kind_of_vector():
         m(1, 2).map(lambda c: c if c.value < 1.5 else Quantity(c.value, SECOND))
     with pytest.raises(TypeError):
         m(1, 2).map(lambda c: c.value)
+
+
+def test_dot_and_cross_keep_the_kinds_apart_a11():
+    # Re-opened for the rigour sweep (Sprint 7, A1.1): dot and cross refuse mixed kinds
+    # and return the operands' kind (re-opening 5).
+    arrow_2d_1 = Arrow(1.0 * METRE, 2.0 * METRE)
+    arrow_2d_2 = Arrow(3.0 * METRE, 4.0 * METRE)
+    vector_2d = m(3, 4)
+
+    # Dot product of subclass with plain Vector raises TypeError with "kind"
+    with pytest.raises(TypeError, match="kind"):
+        arrow_2d_1.dot(vector_2d)
+    with pytest.raises(TypeError, match="kind"):
+        vector_2d.dot(arrow_2d_1)
+
+    # Cross product (flat) of subclass with plain Vector raises TypeError with "kind"
+    with pytest.raises(TypeError, match="kind"):
+        arrow_2d_1.cross(vector_2d)
+    with pytest.raises(TypeError, match="kind"):
+        vector_2d.cross(arrow_2d_1)
+
+    # Cross product in space of subclass with plain Vector raises TypeError with "kind"
+    arrow_3d = Arrow(1.0 * METRE, 2.0 * METRE, 3.0 * METRE)
+    vector_3d = Vector3(1.0 * METRE, 2.0 * METRE, 3.0 * METRE)
+    with pytest.raises(TypeError, match="kind"):
+        arrow_3d.cross(vector_3d)
+    with pytest.raises(TypeError, match="kind"):
+        vector_3d.cross(arrow_3d)
+
+    # Two subclass vectors crossed return the subclass
+    result_2d = arrow_2d_1.cross(arrow_2d_2)
+    assert isinstance(result_2d, Quantity)  # flat cross product is a scalar
+
+    result_3d = Arrow(1.0 * METRE, 0.0 * METRE, 0.0 * METRE).cross(
+        Arrow(0.0 * METRE, 1.0 * METRE, 0.0 * METRE)
+    )
+    assert type(result_3d) is Arrow

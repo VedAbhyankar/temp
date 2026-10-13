@@ -2,6 +2,8 @@
 a reflection gives a mirror image, and a helix and its mirror image have triple products of
 opposite sign (A1.27)."""
 
+import math
+
 import pytest
 
 from engine.tier0_kinematics_scalar.quantity import (
@@ -21,6 +23,7 @@ from engine.tier1_vectors.handedness import (
 )
 from engine.tier1_vectors.helix import helix, helix_triad
 from engine.tier1_vectors.vector import AxisCountError, Vector2, Vector3
+from engine.tier1_vectors.vector import agrees as vectors_agree
 
 
 def unit(axis):
@@ -149,3 +152,33 @@ def test_a_helix_with_no_climb_is_a_wheel_whose_axle_is_its_turning():
     v = wheel.state(t).v
     spin = r.cross(v) * (1.0 / r.dot(r).value)
     assert [c.value for c in spin.components] == pytest.approx([0.0, 0.0, 2.0], abs=1e-9)
+
+
+def test_the_helix_in_vector_notation_matches_the_component_form_at_fifty_moments():
+    # r = R ê(θ) + c t ẑ, v = R ω ê(θ + π/2) + c ẑ, a = -R ω² ê(θ), j = -R ω³ ê(θ + π/2):
+    # each range equals the component form's, over one turn, and v · (a × j) = c R² ω⁵.
+    from engine.tier1_vectors.angles import cos, reduced, sin
+
+    radius, rate = Quantity(-0.5, METRE), Quantity(2.0, SECOND**-1)
+    climb = decimal("0.6", METRE_PER_SECOND)
+    path = helix(radius, rate, climb)
+    for i in range(50):
+        t = decimal(repr(i * math.pi / (25.0 * rate.value)), SECOND)
+        theta = reduced(rate * t)
+        rw, rw2, rw3 = radius * rate, radius * rate * rate, radius * rate * rate * rate
+        reference = [
+            (radius * cos(theta), radius * sin(theta), climb * t),
+            (-rw * sin(theta), rw * cos(theta), climb),
+            (-rw2 * cos(theta), -rw2 * sin(theta), Quantity(0.0, rw2.dimension)),
+            (rw3 * sin(theta), -rw3 * cos(theta), Quantity(0.0, rw3.dimension)),
+        ]
+        state = path.state(t)
+        v, a, j = helix_triad(radius, rate, climb, t)
+        assert vectors_agree(state.v, v) and vectors_agree(state.a, a)
+        for vector, components in zip((state.r, v, a, j), reference):
+            for axis in range(3):
+                got, want = vector[axis], components[axis]
+                assert (got.lower, got.upper) == pytest.approx((want.lower, want.upper), abs=1e-15)
+        triple = triple_product(v, a, j)
+        expected = climb * radius * radius * rate * rate * rate * rate * rate
+        assert abs(triple.value - expected.value) <= 1e-9

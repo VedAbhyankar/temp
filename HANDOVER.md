@@ -184,14 +184,18 @@ State of the work when it stopped:
   tool `tools/rigor_audit.py` and its first report `docs/RIGOR_AUDIT.md`, built by Haiku, its rules to be reviewed by
   Opus) and `wip/rigor-tier0` (Opus's audit of Tier 0's `Quantity`, `docs/rigor/tier0_quantity_audit.md`, with the
   ordered fix sprints). A new session takes both branches up from where they stand.
-- The second account's coordinating session (from 2026-10-13, morning) found: `wip/rigor-tier0` held no work on
-  origin (the Tier 0 audit was lost), and `wip/rigor-datasets` (tools/datasets_audit.py, its report, St Paul's figures
-  with half a printed unit as their bound, the verdict test failing on purpose) was pushed after this section was
-  written. In flight, each on its branch: the Opus review of the audit's rules (`wip/rigor-audit`); the Opus audit
-  of `Quantity`, redone (`wip/rigor-tier0`); the Opus audit of the elementary functions written separately in ten
-  tiers (`wip/rigor-functions`); the inventory of every mathematical operation on main and the open branches
-  (`wip/rigor-operators`, Haiku); the Opus review of `wip/rigor-datasets` against DATA.md's rule that printed digits
-  are no measure of precision.
+- The second account's coordinating session (2026-10-13). On main: the audit tool `tools/rigor_audit.py`, its rules
+  reviewed by Opus (`--all-refs` scans main and 64 open branches, about 5.5 minutes); the Opus audits in `docs/rigor/`
+  (Tier 0's `Quantity`, the elementary functions in every tier, Tier 1, Tier 5's calculus, Tier 5's Lohner
+  enclosures), each with its ordered fix sprints; the inventory of every mathematical operation
+  (`operators_inventory.md`, a locator: its bound column is what the code states, unverified); the owner's items 75
+  to 77 (a Quantity stores its value and both ends; comparisons decide by the ranges; the GUM's digits); the
+  coordinator's decisions recorded at the ends of the Tier 0 and functions audits. Merged fixes: Tier 1 sprints 5, 7
+  and 10. In flight, each on its `wip/rigor-*` branch: Tier 0 F1 to F3, Tier 1 sprint 8, Tier 5 S13, function sprints
+  S1 to S3 (S1 to S3 in Opus review), the scout list for F12. Waiting: `wip/rigor-datasets` (St Paul's under the
+  half-beat bound, reviewed and corrected; merges at the data stage). Next by the audits' orders: Tier 0 F12 (the
+  representation, in five stages) before F5, F11 and the unified functions (functions S9 onward); Tier 1 sprints 1 to 4
+  after F12b; Tier 5 S1 to S15 and L1s to L8s as the audits order them.
 
 The other sessions of the first account, all idle (the new account cannot reach them; the owner can):
 
