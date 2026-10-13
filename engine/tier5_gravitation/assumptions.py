@@ -435,6 +435,7 @@ ASSUMPTIONS = (
             "engine.tier5_gravitation.long_run.LongRun.accelerations",
             "engine.tier5_gravitation.long_run.LongRun.step",
             "engine.tier5_gravitation.long_run.LongRun.run",
+            "engine.tier5_gravitation.long_run.whole_steps",
             "engine.tier5_gravitation.long_run.closest_approaches",
             "engine.tier5_gravitation.long_run.richardson",
             "simulation.presets.tier5_predictions.long_run_beside_the_world",
@@ -445,6 +446,7 @@ ASSUMPTIONS = (
             "tests/test_tier5_long_run.py::test_a_circle_returns_after_keplers_period_its_miss"
             "_falling_as_h_squared",
             "tests/test_tier5_long_run.py::test_a_long_run_refuses_what_a5_29_rules_out",
+            "tests/test_tier5_long_run.py::test_a_long_run_tolerance_for_whole_steps_is_rigorous",
             "tests/test_tier5_predictions.py::test_the_float_run_lies_inside_the_worlds_range_on"
             "_the_mercury_window",
         ],

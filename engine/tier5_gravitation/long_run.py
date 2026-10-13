@@ -128,10 +128,7 @@ class LongRun:
     def run(self, h, duration, watch=None):
         """Step by h for `duration` seconds, a whole number of steps (A5.29); after each step
         call watch(self, before), `before` the run as it was at the step's start."""
-        count = round(duration / h)
-        if abs(count * h - duration) > 1e-9 * abs(duration) + 1e-9:  # A5.29: whole steps only
-            raise ValueError(f"{duration} s is not a whole number of steps of {h} s")
-        for _ in range(count):
+        for _ in range(whole_steps(h, duration)):
             before = self.copy() if watch is not None else None
             self.step(h)
             if watch is not None:
@@ -188,6 +185,41 @@ def closest_approaches(run, body, centre, h, duration):
 
     run.run(h, duration, watch)
     return found
+
+
+def _units(x):
+    """A float in units of 2^-1074, the least subnormal: an exact integer, every binary64 float
+    being a whole multiple of it (IEEE 754-2019, section 3.4)."""
+    numerator, denominator = x.as_integer_ratio()  # denominator a power of two, at most 2^1074
+    return numerator * (2**1074 // denominator)
+
+
+def whole_steps(h, duration):
+    """The number n of steps of h in `duration`, refused unless the floats can be n whole steps
+    (A5.29).
+
+    h and duration are binary64 floats, each the float nearest an exact value h*, D* (a decimal
+    typed, or a quotient such as a period over a number of steps) with D* = n h*. Rounding to
+    nearest moves a value by at most half an ulp of the float it gives, so |h - h*| ≤ ulp(h)/2
+    and |duration - D*| ≤ ulp(duration)/2, and
+
+        |duration - n h| ≤ |duration - D*| + n |h* - h| ≤ (ulp(duration) + n ulp(h)) / 2.
+
+    Both sides are compared as exact integers in units of 2^-1074 (`_units`), with no rounding:
+    no whole-steps pair is refused. Conversely, a pair within the bound is met by some h*, D*
+    within half an ulp of h and duration with D* = n h*, so the check accepts no pair the floats
+    rule out, save where h or duration is a power of two, whose rounding reaches only ulp/4
+    below it: there the bound is wider than the floats allow by at most (n ulp(h) + ulp(duration))
+    / 4. n is round(duration / h): the quotient lies within 2^-51 n of n, so it rounds to n
+    while n < 2^50. Past that a whole-steps pair may be refused; a wrong one is not accepted.
+    """
+    if not h > 0.0 or not duration >= 0.0:  # A5.29: time only steps forward
+        raise ValueError(f"a long run steps forward: h = {h} s, {duration} s is refused")
+    count = round(duration / h)
+    gap = 2 * abs(_units(duration) - count * _units(h))
+    if gap > _units(math.ulp(duration)) + count * _units(math.ulp(h)):  # A5.29: derived above
+        raise ValueError(f"{duration} s is not a whole number of steps of {h} s (A5.29)")
+    return count
 
 
 def richardson(coarse, fine, order=ORDER):

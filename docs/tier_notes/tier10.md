@@ -142,6 +142,12 @@ A system lives in the scene by name (A10.17): `scene.add_lagrangian_system(name,
 
 Tier 10 also restates A2.10 (the scene's frame is inertial; turning coordinates are a choice of coordinates) and adds A5.30 (a planet turns only when the scene asks), each a logged re-opening in its tier's notes.
 
+## Re-openings
+
+| Id | Change | Reason |
+|---|---|---|
+| S4 (D4) | `power(x, exponent)`: a `Quantity` exponent of radius zero and whole value goes through the products `x ** n` (a Dual exponent excepted, to keep its slope); any other `Quantity` exponent goes through `exp(exponent * log(x))`. The docstrings of `exp` and `log` cite Tier 9's proven functions (A9.5). | The old code passed a `Quantity` exponent to `float(exponent).is_integer()`, which is true for Quantity(2.0, radius=0.1), and then to `int(exponent)`, which raises `TypeError`. The proof: x^a = e^(a ln x) for x > 0; log returns a range holding ln x' for every x' (A9.5), the product a range holding a' ln x' for every pair, and exp a range holding e^v for every v. A whole n is n interval products, each holding x'y' for every pair. log refuses x not surely positive or with a dimension; exp refuses a dimensioned exponent. Reference: docs/rigor/elementary_functions_audit.md S4 |
+
 ## Measured and logged
 
 | Quantity | Run | Value |
