@@ -66,7 +66,7 @@ def checked_anisotropy(share):
     axes: 0 in our universe, else a plain number within -0.5 and 1 (A2.21)."""
     require(share, Dimension(), "the anisotropy of inertia")
     if share.lower <= -0.5 or share.upper > MOST_ANISOTROPY:  # A2.21: a mass tensor kept positive
-        raise ValueError(f"the anisotropy δ lies above -0.5 and at most 1, not {share!r}")
+        raise ValueError(f"the anisotropy δ lies above -0.5 and at most 1, not {share!r} (A2.21)")
     return share
 
 
@@ -85,6 +85,7 @@ def acceleration(net_force, mass, signs=POSITIVE, anisotropy=ISOTROPIC):
     inverse = 1 / checked_mass(mass, signs)
     if anisotropy.value == 0.0 and anisotropy.radius == 0.0:  # A2.21: ours, one inertia
         return net_force * inverse
+    checked_anisotropy(anisotropy)
     up = Vector(*(Quantity(float(i == 1), Dimension()) for i in range(net_force.axes)))  # ŷ
     along = net_force[1] * (anisotropy / (1.0 + anisotropy))  # A2.21: M⁻¹'s part along ŷ
     return (net_force - up * along) * inverse
