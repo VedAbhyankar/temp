@@ -180,6 +180,10 @@ State of the work when it stopped:
   unreviewed), `wip/history-skeleton` (155 nodes; three Opus review passes done).
 - Saves of interrupted work: `wip/saved/*-1012a`, `-1012b`, `-1013a` (the list: `git branch -r | grep wip/saved`).
 - The hourly auto-continue routine (trig_01UL21RxjQ8sezDQgQprFMZQ) is disabled.
+- The sweep has begun in this session (2026-10-13, 02:10 UTC, until its weekly limit): `wip/rigor-audit` (the audit
+  tool `tools/rigor_audit.py` and its first report `docs/RIGOR_AUDIT.md`, built by Haiku, its rules to be reviewed by
+  Opus) and `wip/rigor-tier0` (Opus's audit of Tier 0's `Quantity`, `docs/rigor/tier0_quantity_audit.md`, with the
+  ordered fix sprints). A new session takes both branches up from where they stand.
 
 The other sessions of the first account, all idle (the new account cannot reach them; the owner can):
 
