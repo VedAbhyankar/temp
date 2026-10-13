@@ -444,6 +444,18 @@ scout's list of pinned numbers.
   (cheaper, and it loses the lower end itself) or inf-sup ends alone (they change every printed nominal value). It
   reaches every tier, so it waits for the owner, and steps 3 to 6 of section 2 wait for it.
 
+Taken by the coordinating session (2026-10-13), as the sweep's standard applied; the owner may overrule any:
+
+- O2: x**0 = 1 for every x, a range holding zero included, by the empty product (the convention of algebra and of
+  Python), registered as an assumption and cited on the line that returns it.
+- O3: as proposed (F4).
+- O4: refused, as A0.11 already states (F3). The explainers that reach a tangency say why the run stops there.
+- O6: DATA.md decides it. A figure whose source states that its digits are its precision gives half a unit as a
+  stated maximum, σ = (half a unit)/√3 (JCGM 100:2008, 4.3.7); a figure printed with no such statement has an unknown
+  σ, as DATA.md says.
+
+Put to the owner: O1, O5 and O7.
+
 ## 5. Repeating the counterexamples
 
 From the repository root, in Python 3.13 or later:
