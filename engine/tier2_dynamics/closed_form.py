@@ -33,7 +33,7 @@ def checked_resistance(resistance):
         return resistance
     if resistance.lower <= 0.0 or resistance.upper > THICKEST:  # A2.3: Aristotle's medium
         raise ValueError(f"a medium's resistance is surely above 0 and at most {THICKEST:g} "
-                         f"kg/s, not {resistance!r}")  # fmt: skip
+                         f"kg/s, not {resistance!r} (A2.3)")  # fmt: skip
     return resistance
 
 
@@ -46,8 +46,7 @@ def aristotle_velocity(net_force, resistance):
     enters only through its weight. Physics IV.8 and De Caelo I.6 state it as proportions
     (speed as weight over the medium's thickness); this is their modern reading."""
     checked_vector(net_force, NEWTON, "a net force")
-    if resistance.lower <= 0.0:  # A2.3: only Aristotle's medium sets a speed from a force
-        raise ValueError(f"v = F / R needs a medium, R above zero, not {resistance!r} (A2.3)")
+    checked_resistance(resistance)
     return net_force * (1 / resistance)
 
 
