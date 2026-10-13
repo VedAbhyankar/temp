@@ -585,6 +585,133 @@ def duplicate_word(name):
     return None
 
 
+def has_4_times_pattern(node):
+    """True if the node contains a 4 * <something> multiplication."""
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Mult):
+        # Check for 4 * something or something * 4
+        if isinstance(node.left, ast.Constant) and node.left.value == 4:
+            return True
+        if isinstance(node.right, ast.Constant) and node.right.value == 4:
+            return True
+    # Recursively check children
+    for child in ast.walk(node):
+        if isinstance(child, ast.BinOp) and isinstance(child.op, ast.Mult):
+            if isinstance(child.left, ast.Constant) and child.left.value == 4:
+                return True
+            if isinstance(child.right, ast.Constant) and child.right.value == 4:
+                return True
+    return False
+
+
+def operation_shapes(func):
+    """The canonical shapes of duplicate operations in a function body.
+
+    Returns a frozenset of shape identifiers found in the function, or None if none detected.
+    Shapes include: central_difference, simpson_weights, newton_update, richardson_extrap,
+    complex_multiply, matrix_product.
+    """
+    shapes = set()
+
+    # Check for central difference: (f(x + h) - f(x - h)) / (2 * h) or (f(x + h) - f(x - h)) / (h * 2)
+    for node in ast.walk(func):
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
+            # Check if numerator is (f(x+h) - f(x-h))
+            if isinstance(node.left, ast.BinOp) and isinstance(node.left.op, ast.Sub):
+                sub = node.left
+                if isinstance(sub.left, ast.Call) and isinstance(sub.right, ast.Call):
+                    # Both must be calls to same function
+                    if call_name(sub.left) == call_name(sub.right):
+                        # Check if arguments are x+h and x-h pattern
+                        left_arg = sub.left.args[0] if sub.left.args else None
+                        right_arg = sub.right.args[0] if sub.right.args else None
+                        if (left_arg and right_arg and
+                            isinstance(left_arg, ast.BinOp) and isinstance(left_arg.op, ast.Add) and
+                            isinstance(right_arg, ast.BinOp) and isinstance(right_arg.op, ast.Sub)):
+                            # Check denominator is 2*h or h*2
+                            if isinstance(node.right, ast.BinOp) and isinstance(node.right.op, ast.Mult):
+                                if ((isinstance(node.right.left, ast.Constant) and node.right.left.value == 2) or
+                                    (isinstance(node.right.right, ast.Constant) and node.right.right.value == 2)):
+                                    shapes.add("central_difference")
+
+    # Check for Simpson's 1-4-1 weights: (a + 4*b + c) / 3 or s = a + 4*b + c; ... s / 3
+    # First collect assignments of 4-times patterns to variables
+    four_sum_vars = set()
+    for node in ast.walk(func):
+        if isinstance(node, ast.Assign):
+            if has_4_times_pattern(node.value):
+                for target in node.targets:
+                    if isinstance(target, ast.Name):
+                        four_sum_vars.add(target.id)
+    # Now check for divisions by 3
+    for node in ast.walk(func):
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
+            # Check for division by 3 with a sum containing 1, 4, 1 coefficients
+            if isinstance(node.right, ast.Constant) and node.right.value == 3:
+                if has_4_times_pattern(node.left):
+                    shapes.add("simpson_weights")
+                elif isinstance(node.left, ast.Name) and node.left.id in four_sum_vars:
+                    shapes.add("simpson_weights")
+
+    # Check for Newton update: x = x - f / df in a loop
+    for node in ast.walk(func):
+        if isinstance(node, (ast.For, ast.While)):
+            for stmt in own_nodes(node):
+                if isinstance(stmt, ast.Assign):
+                    for target in stmt.targets:
+                        if isinstance(target, ast.Name):
+                            if isinstance(stmt.value, ast.BinOp) and isinstance(stmt.value.op, ast.Sub):
+                                if isinstance(stmt.value.left, ast.Name) and stmt.value.left.id == target.id:
+                                    if isinstance(stmt.value.right, ast.BinOp) and isinstance(stmt.value.right.op, ast.Div):
+                                        shapes.add("newton_update")
+
+    # Check for Richardson extrapolation: (4*a - b) / 3 or (2**p * a - b) / (2**p - 1)
+    for node in ast.walk(func):
+        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Div):
+            if isinstance(node.left, ast.BinOp) and isinstance(node.left.op, ast.Sub):
+                # Pattern: (something * a - b) / denominator
+                left = node.left
+                if isinstance(left.left, ast.BinOp) and isinstance(left.left.op, ast.Mult):
+                    # Check for 4 * a pattern
+                    mult = left.left
+                    if isinstance(mult.left, ast.Constant) and mult.left.value == 4:
+                        if isinstance(node.right, ast.Constant) and node.right.value == 3:
+                            shapes.add("richardson_extrap")
+                    # Check for 2**p * a pattern
+                    elif isinstance(mult.left, ast.BinOp) and isinstance(mult.left.op, ast.Pow):
+                        if isinstance(mult.left.left, ast.Constant) and mult.left.left.value == 2:
+                            shapes.add("richardson_extrap")
+
+    # Check for complex multiplication: a*c - b*d and a*d + b*c
+    mult_sub_count = 0
+    mult_add_count = 0
+    for node in ast.walk(func):
+        if isinstance(node, ast.BinOp):
+            if isinstance(node.op, ast.Sub) and isinstance(node.left, ast.BinOp) and isinstance(node.left.op, ast.Mult):
+                if isinstance(node.right, ast.BinOp) and isinstance(node.right.op, ast.Mult):
+                    mult_sub_count += 1
+            elif isinstance(node.op, ast.Add) and isinstance(node.left, ast.BinOp) and isinstance(node.left.op, ast.Mult):
+                if isinstance(node.right, ast.BinOp) and isinstance(node.right.op, ast.Mult):
+                    mult_add_count += 1
+    if mult_sub_count > 0 and mult_add_count > 0:
+        shapes.add("complex_multiply")
+
+    # Check for matrix product: triple nested loop with accumulating sum
+    for node in ast.walk(func):
+        if isinstance(node, ast.For):
+            # Check if this is a nested loop structure
+            for inner1 in node.body:
+                if isinstance(inner1, ast.For):
+                    for inner2 in inner1.body:
+                        if isinstance(inner2, ast.For):
+                            # Found triple nested loop, check for multiply-accumulate
+                            for stmt in ast.walk(inner2):
+                                if isinstance(stmt, ast.AugAssign) and isinstance(stmt.op, ast.Add):
+                                    if isinstance(stmt.value, ast.BinOp) and isinstance(stmt.value.op, ast.Mult):
+                                        shapes.add("matrix_product")
+
+    return frozenset(shapes) if shapes else None
+
+
 def r5_duplicates(sources):
     """R5, duplicates, across the files.
 
@@ -597,17 +724,26 @@ def r5_duplicates(sources):
     functions holding the same word are defined in more than one module, under the same name or not
     (exp and exp_upper, central_difference and difference_quotient). Each definition is one row; its reason
     names the word and every module that defines a function holding it.
+    Also flags functions whose body implements one of the operation_shapes (central_difference, simpson_weights,
+    newton_update, richardson_extrap, complex_multiply, matrix_product) when the same shape is found in multiple
+    modules, independent of the function name.
     Leaves alone: a word in one module only; a word that contains one of the words (newtonian, dfts); methods
     and functions nested in others. The word forms in WORD_FORMS count as their stems. The same operation
     under a name with none of the words is not seen. The reviewer decides on each flag.
     """
     where = {}
+    shapes = {}
     for src in sources:
         for node in src.tree.body:
             if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 word = duplicate_word(node.name)
                 if word:
                     where.setdefault(word, []).append((src, node.lineno, node.name))
+                # Check for operation shapes
+                shape = operation_shapes(node)
+                if shape:
+                    for s in shape:
+                        shapes.setdefault(s, []).append((src, node.lineno, node.name))
     out = []
     for word in sorted(where):
         modules = sorted({src.path for src, _, _ in where[word]})
@@ -619,6 +755,18 @@ def r5_duplicates(sources):
                         src,
                         line,
                         f"{name} ({word}): the operation is defined in {len(modules)} modules: " + ", ".join(modules),
+                    )
+                )
+    for shape in sorted(shapes):
+        modules = sorted({src.path for src, _, _ in shapes[shape]})
+        if len(modules) > 1:
+            for src, line, name in shapes[shape]:
+                out.append(
+                    finding(
+                        "R5",
+                        src,
+                        line,
+                        f"{name} ({shape}): the operation is defined in {len(modules)} modules: " + ", ".join(modules),
                     )
                 )
     return out
@@ -675,6 +823,8 @@ def r6_units(src):
     charge, temperature, position, velocity, force, distance, radius, angle, frequency, pressure, density,
     field, potential, wavelength, period and others, or a plural) and that is annotated float or int, or has a
     numeric default, or, when the body never names Quantity, that the docstring gives as float or int;
+    flags each parameter whose name holds a physical word when the body passes it as an argument to a math.
+    call or accesses its .value attribute;
     flags the function when its name holds a physical word and its return is annotated float or int, or, when
     the body never names Quantity, its docstring says in a line about the return that it is a float or an int.
     Leaves alone: a parameter without a physical word; a private function; an unannotated parameter with no
@@ -692,6 +842,29 @@ def r6_units(src):
         positional = args.posonlyargs + args.args
         defaults = dict(zip((a.arg for a in positional[len(positional) - len(args.defaults):]), args.defaults))
         defaults.update((a.arg, d) for a, d in zip(args.kwonlyargs, args.kw_defaults) if d is not None)
+
+        # Collect physical parameters
+        physical_params = set()
+        for arg in params:
+            if set(arg.arg.lower().split("_")) & PHYSICAL_WORDS:
+                physical_params.add(arg.arg)
+
+        # Check for math calls and .value access on physical parameters
+        param_issues = set()
+        for node in own_nodes(func):
+            # Check for math function calls with physical parameter
+            if isinstance(node, ast.Call):
+                name = call_name(node)
+                if isinstance(node.func, ast.Attribute) and isinstance(node.func.value, ast.Name):
+                    if node.func.value.id == "math" and node.func.attr in MATH_FUNCTIONS:
+                        for arg in node.args:
+                            if isinstance(arg, ast.Name) and arg.id in physical_params:
+                                param_issues.add(arg.id)
+            # Check for .value access on physical parameter
+            elif isinstance(node, ast.Attribute) and node.attr == "value":
+                if isinstance(node.value, ast.Name) and node.value.id in physical_params:
+                    param_issues.add(node.value.id)
+
         for arg in params:
             if not (set(arg.arg.lower().split("_")) & PHYSICAL_WORDS):
                 continue
@@ -706,6 +879,15 @@ def r6_units(src):
                         src,
                         func.lineno,
                         f"parameter {arg.arg} is a plain float or int for a physical quantity",
+                    )
+                )
+            elif arg.arg in param_issues:
+                out.append(
+                    finding(
+                        "R6",
+                        src,
+                        func.lineno,
+                        f"parameter {arg.arg} (a physical quantity) is passed to math or has .value accessed",
                     )
                 )
         if set(func.name.lower().split("_")) & PHYSICAL_WORDS and (

@@ -353,6 +353,75 @@ def test_r6_flags_a_plain_return_for_a_physical_name():
     assert flagged("R6", files) == [(TIER2, 1)]
 
 
+def test_r6_flags_a_dimensioned_parameter_passed_to_math_functions():
+    files = {TIER2: "import math\ndef f(time):\n    return math.sqrt(time)\n\ndef g(x):\n    return math.sqrt(x)\n"}
+    assert flagged("R6", files) == [(TIER2, 2)]
+
+
+def test_r6_flags_a_dimensioned_parameter_whose_value_attribute_is_accessed():
+    files = {TIER2: "def f(mass):\n    return mass.value * 2\n\ndef g(x):\n    return x.value\n\ndef speed_of(time):\n    return time.value\n"}
+    assert flagged("R6", files) == [(TIER2, 1), (TIER2, 7)]
+
+
+# R5: operation shapes
+
+
+def test_r5_operation_shapes_central_difference():
+    files = {
+        "engine/tier5_gravitation/a.py": "def deriv_1(f, x, h):\n    return (f(x + h) - f(x - h)) / (2 * h)\n",
+        "engine/tier9_oscillation/b.py": "def numerical_derivative(func, val, step):\n    return (func(val + step) - func(val - step)) / (2 * step)\n",
+    }
+    assert flagged("R5", files) == [("engine/tier5_gravitation/a.py", 1), ("engine/tier9_oscillation/b.py", 1)]
+
+
+def test_r5_operation_shapes_simpson_weights():
+    files = {
+        "engine/tier5_gravitation/a.py": "def simpson(samples):\n    s = samples[0] + 4 * samples[1] + samples[2]\n    return s / 3\n",
+        "engine/tier9_oscillation/b.py": "def integrate_simpson(vals):\n    return (vals[0] + 4 * vals[1] + vals[2]) / 3\n",
+    }
+    assert flagged("R5", files) == [("engine/tier5_gravitation/a.py", 1), ("engine/tier9_oscillation/b.py", 1)]
+
+
+def test_r5_operation_shapes_newton_update():
+    files = {
+        "engine/tier5_gravitation/a.py": "def newton_method(f, df, x0):\n    x = x0\n    for _ in range(10):\n        x = x - f(x) / df(x)\n    return x\n",
+        "engine/tier9_oscillation/b.py": "def find_root(func, deriv, guess):\n    x = guess\n    while True:\n        x = x - func(x) / deriv(x)\n        if x > 100: break\n    return x\n",
+    }
+    assert flagged("R5", files) == [("engine/tier5_gravitation/a.py", 1), ("engine/tier9_oscillation/b.py", 1)]
+
+
+def test_r5_operation_shapes_richardson_extrapolation():
+    files = {
+        "engine/tier5_gravitation/a.py": "def richardson(a, b, p):\n    return (2**p * a - b) / (2**p - 1)\n",
+        "engine/tier9_oscillation/b.py": "def extrapolate(val1, val2):\n    return (4 * val1 - val2) / 3\n",
+    }
+    assert flagged("R5", files) == [("engine/tier5_gravitation/a.py", 1), ("engine/tier9_oscillation/b.py", 1)]
+
+
+def test_r5_operation_shapes_complex_multiply():
+    files = {
+        "engine/tier11d_optics/a.py": "def cmul(a, b, c, d):\n    real = a * c - b * d\n    imag = a * d + b * c\n    return real, imag\n",
+        "engine/tier1_vectors/b.py": "def multiply_complex(a_re, a_im, b_re, b_im):\n    res_re = a_re * b_re - a_im * b_im\n    res_im = a_re * b_im + a_im * b_re\n    return res_re, res_im\n",
+    }
+    assert flagged("R5", files) == [("engine/tier11d_optics/a.py", 1), ("engine/tier1_vectors/b.py", 1)]
+
+
+def test_r5_operation_shapes_matrix_product():
+    files = {
+        "engine/tier7_rotation/a.py": "def matmul(A, B):\n    result = []\n    for i in range(len(A)):\n        for j in range(len(B[0])):\n            for k in range(len(B)):\n                result[i][j] += A[i][k] * B[k][j]\n    return result\n",
+        "engine/tier8_rigid_bodies/b.py": "def mult_matrices(X, Y):\n    res = []\n    for row in range(len(X)):\n        for col in range(len(Y[0])):\n            for mid in range(len(Y)):\n                res[row][col] += X[row][mid] * Y[mid][col]\n    return res\n",
+    }
+    assert flagged("R5", files) == [("engine/tier7_rotation/a.py", 1), ("engine/tier8_rigid_bodies/b.py", 1)]
+
+
+def test_r5_operation_shapes_no_false_positives():
+    files = {
+        "engine/tier5_gravitation/a.py": "def plain_sum(a, b):\n    return a + b\n",
+        "engine/tier9_oscillation/b.py": "def other_sum(x, y):\n    return x + y\n",
+    }
+    assert flagged("R5", files) == []
+
+
 # The scan as a whole
 
 
