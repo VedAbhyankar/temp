@@ -126,8 +126,10 @@ def circle(centre, radius, phase, rate, rate_change=None):
         fastest = max(abs(angle_rate(t0)).upper, abs(angle_rate(t1)).upper)
         w, s = Quantity(fastest, PER_SECOND), abs(alpha)
         if order == 3:  # jerk = -R θ̇³ ê_θ - 3 R θ̇ θ̈ ê_r
-            return abs(radius) * (w * w * w + 3.0 * w * s)  # A1.24
-        return abs(radius) * (w * w * w * w + 6.0 * w * w * s + 3.0 * s * s)  # snap (A1.24)
+            # triangle inequality: |jerk| ≤ |R| (|θ̇|³ + 3 |θ̇| |θ̈|), R signed (A1.24)
+            return abs(radius) * (w * w * w + 3.0 * w * s)
+        # snap = R (θ̇⁴ - 3 θ̈²) ê_r - 6 R θ̇² θ̈ ê_θ: |snap| ≤ |R| (θ̇⁴ + 6 θ̇² |θ̈| + 3 θ̈²) (A1.24)
+        return abs(radius) * (w * w * w * w + 6.0 * w * w * s + 3.0 * s * s)
 
     parts = {"centre": centre, "radius": radius, "phase": phase, "rate": rate, "rate_change": alpha}
     return Path("circle", parts, r, v, a, bound)
@@ -170,7 +172,7 @@ def cycloid(start, radius, rate):
         return -(rate * t) - QUARTER_TURN
 
     def bound(order, t0, t1):
-        return abs(radius) * abs(rate) ** order  # the turning about the hub alone: R ω³, R ω⁴ (A1.24)
+        return abs(radius) * abs(rate) ** order  # the hub moves uniformly, so |r⁽ⁿ⁾| = |R| |ω|ⁿ (A1.24)
 
     parts = {"start": start, "radius": radius, "rate": rate}
     return Path(
@@ -199,7 +201,7 @@ def sine(start, speed_along, amplitude, wavenumber):
         return reduced(rate * t)  # kut, within half a turn (A1.9)
 
     def bound(order, t0, t1):
-        return abs(amplitude) * abs(rate) ** order  # |dⁿ/dtⁿ A sin(kut)| ≤ A (ku)ⁿ (A1.24)
+        return abs(amplitude) * abs(rate) ** order  # |dⁿ/dtⁿ A sin(kut)| ≤ |A| |ku|ⁿ (A1.24)
 
     parts = {"start": start, "speed_along": speed_along, "amplitude": amplitude,
              "wavenumber": wavenumber}  # fmt: skip

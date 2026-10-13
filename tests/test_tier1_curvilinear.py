@@ -195,6 +195,12 @@ def test_derivative_bounds_with_signed_lengths_hold_for_negative_radius_and_ampl
                                        road_neg.bound(3, t - h, t + h))  # fmt: skip
     assert vectors_agree(v_road_neg, exact_road_neg.v)
 
+    # Every third and fourth derivative bound of a mirrored path is a size: never below zero.
+    wheel_neg = path.cycloid(ORIGIN, decimal("-0.3", METRE), decimal("2", PS))
+    for mirrored in (ring_neg, road_neg, wheel_neg):
+        for order in (3, 4):
+            assert mirrored.bound(order, t - h, t + h).lower >= 0.0
+
 
 def test_the_truncation_is_needed_and_the_range_is_narrowest_at_a_middle_spacing():
     ring = path.circle(ORIGIN, decimal("2", METRE), Quantity(0.4), decimal("3", PS))
