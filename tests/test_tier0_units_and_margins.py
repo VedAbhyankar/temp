@@ -435,8 +435,8 @@ def test_a_discriminant_that_may_be_negative_is_refused():
 
 
 def test_a_positive_discriminant_still_returns_both_roots():
-    # When the discriminant is surely positive, both roots are returned as exact values.
-    # Example: x0 = 0, v0 = 2 m/s, a = -2 m/s², x = 0, gives t = 0 and t = 1.
+    # A discriminant surely above zero gives both roots, each a range holding its exact value.
+    # x0 = 0 m, v0 = 2 m/s, a = -2 m/s², x = 0 m: 2t - t² = 0 at t = 0 s and t = 2 s.
     times = closed_form.times_at_position(
         x0=Quantity(0.0, METRE),
         v0=Quantity(2.0, METRE_PER_SECOND),
@@ -444,6 +444,32 @@ def test_a_positive_discriminant_still_returns_both_roots():
         x=Quantity(0.0, METRE)
     )
     assert len(times) == 2
-    # Exact roots from the fractions: 0 and 1.0 s
     assert encloses(times[0], Fraction(0))
-    assert encloses(times[1], Fraction(1))
+    assert encloses(times[1], Fraction(2))
+
+
+def test_quotient_spread_at_extreme_scales():
+    # F1: the quotient's range holds a/b for every a and b in their ranges, at extreme scales.
+    # Q1: subnormal product rounding (1.25, 0) / (2.0**-449, 5e-324)
+    q1 = Quantity(1.25, METRE) / Quantity(2.0**-449, METRE, radius=5e-324)
+    assert encloses(q1, Fraction(1.25) / Fraction(2.0**-449))
+    assert encloses(q1, Fraction(1.25) / (Fraction(2.0**-449) - Fraction(5e-324)))
+    assert encloses(q1, Fraction(1.25) / (Fraction(2.0**-449) + Fraction(5e-324)))
+
+    # Q2: denominator underflow (1.0, 0) / (1e-200, 0.5e-200)
+    q2 = Quantity(1.0, METRE) / Quantity(1e-200, METRE, radius=0.5e-200)
+    assert encloses(q2, Fraction(1.0) / Fraction(1e-200))
+    assert encloses(q2, Fraction(1.0) / (Fraction(1e-200) - Fraction(0.5e-200)))
+    assert encloses(q2, Fraction(1.0) / (Fraction(1e-200) + Fraction(0.5e-200)))
+
+    # Q3: numerator overflow (1e300, 0) / (1e20, 1e10)
+    q3 = Quantity(1e300, METRE) / Quantity(1e20, METRE, radius=1e10)
+    assert encloses(q3, Fraction(1e300) / Fraction(1e20))
+    assert encloses(q3, Fraction(1e300) / (Fraction(1e20) - Fraction(1e10)))
+    assert encloses(q3, Fraction(1e300) / (Fraction(1e20) + Fraction(1e10)))
+
+    # Scaled test: (2.0**-60, 0) / (2.0**-1073, 2.0**-1074)
+    q4 = Quantity(2.0**-60, METRE) / Quantity(2.0**-1073, METRE, radius=2.0**-1074)
+    assert encloses(q4, Fraction(2.0**-60) / Fraction(2.0**-1073))
+    assert encloses(q4, Fraction(2.0**-60) / (Fraction(2.0**-1073) - Fraction(2.0**-1074)))
+    assert encloses(q4, Fraction(2.0**-60) / (Fraction(2.0**-1073) + Fraction(2.0**-1074)))

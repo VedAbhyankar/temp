@@ -38,15 +38,32 @@ def _down(x):
 
 def asin(x):
     """The arcsine of a dimensionless quantity within [0, 1), as a proven range: the float
-    guess is moved out until the sine's own proven range brackets x's (A11.38)."""
-    if x.lower < 0.0 or x.upper >= 1.0:
-        raise ValueError(f"asin is taken here on [0, 1); {x!r} lies outside it")
+    guess is moved out until the sine's own proven range brackets x's (A11.38).
+
+    On [0, pi/2] the sine rises, so sin(low) <= x.lower proves low <= asin(x.lower) and
+    sin(high) >= x.upper proves high >= asin(x.upper). Each end moves by 4, 16, 64, ... units
+    in the last place. The ends 0 and (pi/2).upper hold asin on [0, 1] for every x, so an end
+    that reaches one, or is not proven in 30 moves, is set there: the range is always proven.
+    """
+    if x.lower < 0.0 or x.upper >= 1.0:  # A11.38: asin is taken on [0, 1) only
+        raise ValueError(f"asin is taken here on [0, 1); {x!r} lies outside it (A11.38)")
+    cap = (PI / 2.0).upper  # an upper bound of pi/2, so of asin on [0, 1] (A11.38)
     low = high = math.asin(x.value)
-    while calculus.sin(Quantity(low)).upper > x.lower:
-        low = math.nextafter(low - 4.0 * math.ulp(low + 1e-300), -math.inf)
-    while calculus.sin(Quantity(high)).lower < x.upper:
-        high = math.nextafter(high + 4.0 * math.ulp(high + 1e-300), math.inf)
-    return between(Quantity(max(low, 0.0)), Quantity(high))
+    step = 4.0 * math.ulp(low + 1e-300)
+    for _ in range(30):
+        if low <= 0.0 or calculus.sin(Quantity(low)).upper <= x.lower:
+            break
+        low, step = math.nextafter(low - step, -math.inf), 4.0 * step
+    else:
+        low = 0.0  # not proven in 30 moves: asin(x.lower) >= 0 (A11.38)
+    step = 4.0 * math.ulp(high + 1e-300)
+    for _ in range(30):
+        if high >= cap or calculus.sin(Quantity(high)).lower >= x.upper:
+            break
+        high, step = math.nextafter(high + step, math.inf), 4.0 * step
+    else:
+        high = cap  # not proven in 30 moves: asin(x.upper) <= pi/2 <= cap (A11.38)
+    return between(Quantity(max(low, 0.0)), Quantity(min(high, cap)))
 
 
 def phase_error(cells_per_wavelength, courant, direction=(1.0,)):
