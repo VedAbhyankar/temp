@@ -444,14 +444,14 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; print(speed, period, dt, sep="\n")</span>
 <span class="out">2.58347 ± 0.00018 m/s
 24.3208 ± 0.0017 s
-0.121604 ± 8.2e-06 s</span></code></pre></div></div>
+0.121604 ± 8.5e-06 s</span></code></pre></div></div>
   <p>The World steps one run, the <em>nominal run</em>, from the middle of every range. The true G, the true speed and the true step lie somewhere in their ranges, and the same integrator, stepping from them in exact arithmetic, makes another run. A body's range must hold that run. The World seeds every input whose range is wider than 2⁻⁴⁰ of it: here the start's speed, G and the step.</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; moon = Particle(x=Vector2(r, 0.0 * METRE), v=Vector2(0.0 * METRE_PER_SECOND, speed), mass=decimal("1", KILOGRAM))</span>
 <span class="in">&gt;&gt;&gt; world = integrators.World([moon], integrators.fixed_masses([(mass, origin)]), "velocity verlet")</span>
 <span class="in">&gt;&gt;&gt; [made.kind for _, made in world.sensitivity.inputs]</span>
 <span class="out">['start']</span>
 <span class="in">&gt;&gt;&gt; [str(number) for number in world.seeded(dt)]</span>
-<span class="out">['6.6743e-11 ± 4.5e-15 m^3/kg s^2', '0.121604 ± 8.2e-06 s']</span>
+<span class="out">['6.6743e-11 ± 4.6e-15 m^3/kg s^2', '0.121604 ± 8.5e-06 s']</span>
 <span class="in">&gt;&gt;&gt; for _ in range(200): world.step(dt)</span>
 <span class="in">&gt;&gt;&gt; print(moon.x[0], moon.x[1], sep="\n")</span>
 <span class="out">9.99998 ± 0.00016 m

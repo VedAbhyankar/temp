@@ -396,8 +396,8 @@ def test_the_written_range_holds_the_computed_range():
     assert upper3 >= Fraction(2.0**-60) + Fraction("1.5"), f"text '{text3}' excludes upper end"
 
     # Test case 4: rounded_up(0.1)
-    rounded_val = rounded_up(0.1)
-    assert Fraction(str(rounded_val)) >= Fraction("0.1"), "rounded_up(0.1) should round to at least 0.1"
+    written = f"{rounded_up(0.1):.2g}"  # binary64(0.1) lies above the decimal 0.1
+    assert Fraction(written) >= Fraction(0.1), f"'{written}' stands for less than binary64(0.1)"
 
 
 @pytest.mark.parametrize("text", ["1e", "1E", "+-1", "--1", "-+1", "1e+-2", "1e--2", "²", "1e²"])

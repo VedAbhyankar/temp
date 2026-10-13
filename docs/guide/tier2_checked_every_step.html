@@ -676,7 +676,7 @@ from 2 ± 2.2e-16 s: x0 = (20, 0) ± 6.8e-15 m, v0 = (20, 0) ± 4.6e-15 m/s, a =
 <span class="in">&gt;&gt;&gt; sled = trial.add_body("Sled", x=Vector2(0.0 * METRE, 0.0 * METRE), v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND), mass=decimal("20", KILOGRAM))</span>
 <span class="in">&gt;&gt;&gt; trial.set_force(sled.id, "push", push)</span>
 <span class="in">&gt;&gt;&gt; trial.step()</span>
-<span class="out err">ValidationError: Sled at t = 0.01 ± 8.7e-19 s: simulated x = (0, 0) m, v = (0.1, 0) ± 2.5e-17 m/s; calculator x = (0.0005, 0) ± 1.9e-19 m, v = (0.1, 0) ± 2.5e-17 m/s: the declared error ranges do not overlap</span>
+<span class="out err">ValidationError: Sled at t = 0.01 ± 1.1e-18 s: simulated x = (0, 0) m, v = (0.1, 0) ± 2.5e-17 m/s; calculator x = (0.0005, 0) ± 1.9e-19 m, v = (0.1, 0) ± 2.5e-17 m/s: the declared error ranges do not overlap</span>
 <span class="in">&gt;&gt;&gt; KinematicParticle.step = careful</span></code></pre></div></div>
   <p class="note">The first step fails. The sled is at (0, 0) m with no range, the calculator at 0.0005 m with a range of 1.9 × 10⁻¹⁹ m, and the two do not overlap. The velocities agree, since Euler's velocity is exact under a constant force; the position alone is caught. The engine's own test does the same to Tier 1's step and expects this failure on the first step.</p>
 </section>

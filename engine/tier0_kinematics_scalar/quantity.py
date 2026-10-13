@@ -9,7 +9,6 @@ Derivation: docs/tier_notes/tier0.md, "Quantities: units and error ranges".
 """
 
 import math
-from fractions import Fraction
 
 __all__ = [
     "DIMENSIONLESS",
@@ -485,53 +484,67 @@ def written_range(value, radius, spec=""):
     The written text holds the computed range in exact rationals (A0.8, the written range
     holds the computed one: |x − m′| ≤ r + δ ≤ r′).
     """
+    v, r = value.as_integer_ratio(), float(radius).as_integer_ratio()
     if radius > abs(value):
-        # |x| ≤ r form: use max(|v − r|, |v + r|) in exact rationals (A0.8)
-        lower_abs = abs(Fraction(value) - Fraction(radius))
-        upper_abs = abs(Fraction(value) + Fraction(radius))
-        bound = max(lower_abs, upper_abs)
-        # Ensure float doesn't round down: if Fraction(float(bound)) < bound, round up
-        float_bound = float(bound)
-        if Fraction(float_bound) < bound:
-            float_bound = math.nextafter(float_bound, math.inf)
-        rounded_bound = rounded_up(float_bound)
-        return f"|x| ≤ {rounded_bound:.2g}"
-
-    # m' ± r' form: write midpoint as today, then compute adjusted radius
+        # max(|v − r|, |v + r|) is |v| + r for r ≥ 0, in exact rationals
+        bound = (abs(v[0]) * r[1] + r[0] * v[1], v[1] * r[1])
+        return f"|x| ≤ {_written_at_least(bound)}"
     text = format(value, spec or "g")
-
     if not radius:
         return text
+    m = _decimal_ratio(text)  # the written midpoint m′ read back exactly
+    delta = (abs(m[0] * v[1] - v[0] * m[1]), m[1] * v[1])
+    needed = (r[0] * delta[1] + delta[0] * r[1], r[1] * delta[1])  # r + δ
+    return f"{text} ± {_written_at_least(needed)}"
 
-    # Compute δ = |Fraction(m') − Fraction(value)| (A0.8)
-    midpoint_frac = Fraction(text)
-    value_frac = Fraction(value)
-    delta = abs(midpoint_frac - value_frac)
 
-    # Write radius as smallest two-digit decimal r' with Fraction(r') ≥ Fraction(radius) + δ
-    required_radius = Fraction(radius) + delta
-    float_radius = float(required_radius)
-    # Ensure float doesn't round down: if Fraction(float(required_radius)) < required_radius, round up
-    if Fraction(float_radius) < required_radius:
-        float_radius = math.nextafter(float_radius, math.inf)
-    rounded_radius = rounded_up(float_radius)
+def _written_at_least(ratio):
+    """Two significant digits whose decimal, read back, is at least the rational ratio = (n, d).
+    Below 2⁻¹⁰²² a float of two digits can print as a lower decimal, so the text itself is checked."""
+    width = _float_at_least(ratio)
+    while True:
+        written = f"{rounded_up(width):.2g}"
+        if written == "inf":
+            return written
+        m = _decimal_ratio(written)
+        if m[0] * ratio[1] >= ratio[0] * m[1]:  # A0.8: the written decimal holds the rational
+            return written
+        width = math.nextafter(rounded_up(width), math.inf)
 
-    return f"{text} ± {rounded_radius:.2g}"
+
+def _decimal_ratio(text):
+    """The rational a decimal numeral such as '-1.23457' or '1.2e-05' stands for, exactly,
+    as (numerator, denominator) with a positive denominator."""
+    mantissa, _, exponent = text.strip().lower().partition("e")
+    whole, _, fraction = mantissa.partition(".")
+    numerator, power = int(whole + fraction), int(exponent or "0") - len(fraction)
+    return (numerator * 10**power, 1) if power >= 0 else (numerator, 10**-power)
+
+
+def _float_at_least(ratio):
+    """The least binary64 number at or above the rational ratio = (n, d), d > 0, and infinity
+    above the largest. Integer division rounds n / d to the nearest binary64 number."""
+    n, d = ratio
+    try:
+        f = n / d
+    except OverflowError:
+        return math.inf
+    fn, fd = f.as_integer_ratio()
+    return math.nextafter(f, math.inf) if fn * d < n * fd else f  # A0.8: never below the rational
 
 
 def rounded_up(width, digits=2):
     """A half-width or a bound written to `digits` significant digits, rounded up: the
     returned float is the value of a decimal of `digits` digits, and that decimal read back
-    is at least `width`, so the written figure never stands for less than the true one.
-    Compares exact rationals to ensure the decimal text, when parsed back, is at least width.
-    """
+    is at least `width` in exact rationals, so the written figure never stands for less than
+    the true one."""
     if width <= 0.0 or not math.isfinite(width):
         return width
     exponent = math.floor(math.log10(width)) - digits + 1
-    steps = math.floor(width / 10.0 ** exponent)
-    # Compare exact rationals: Fraction(f"{steps}e{exponent}") >= Fraction(width) (A0.8)
-    width_frac = Fraction(width)
-    while Fraction(f"{steps}e{exponent}") < width_frac:
+    n, d = float(width).as_integer_ratio()
+    scale_up, scale_down = 10 ** max(exponent, 0), 10 ** max(-exponent, 0)
+    steps = (n * scale_down) // (d * scale_up)  # the floor of width / 10^exponent, in integers
+    while steps * scale_up * d < n * scale_down:  # A0.8: the decimal read back holds width, exactly
         steps += 1
     return float(f"{steps}e{exponent}")
 
