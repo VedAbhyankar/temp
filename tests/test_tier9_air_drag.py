@@ -125,7 +125,7 @@ def test_newtons_reduction_gives_his_printed_spaces_for_the_globes_of_1710():
         assert abs(fallen.value / drops.FOOT.value - float(feet)) < 0.3  # his inch, rounded
 
 
-def test_the_st_pauls_verdicts_no_drag_disagrees_and_newtons_half_mostly_agrees():
+def test_the_st_pauls_verdicts_no_drag_disagrees_and_both_drag_laws_agree():
     from simulation.data import compare
     from simulation.presets import tier9_drag as drops
 
@@ -134,8 +134,10 @@ def test_the_st_pauls_verdicts_no_drag_disagrees_and_newtons_half_mostly_agrees(
     for row in rows:
         by.setdefault(row.theory, []).append(row.verdict)
     assert by[drops.GALILEO] == ["disagrees"] * 6
-    assert by[drops.NEWTONS].count("agrees") == 5
-    assert "agrees" not in by[drops.QUADRATIC]  # Morrison's smooth sphere falls short
+    # The times' sigma is half the beat of Newton's seconds pendulum (p. 352, A0.40): at that
+    # resolution both drag laws agree with every pair, and the lags do not tell them apart.
+    assert by[drops.NEWTONS] == ["agrees"] * 6
+    assert by[drops.QUADRATIC] == ["agrees"] * 6
 
 
 def test_the_skydiver_nears_55_metres_a_second_and_is_flagged_above_the_spheres_span():
