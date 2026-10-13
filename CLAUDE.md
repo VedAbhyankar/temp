@@ -62,6 +62,17 @@ Read `HANDOVER.md`: where the project stands (Tiers 0-7), how to run it, the ide
 newcomer must hold, the open work, and how the owner works. The tools are described
 in `tools/README.md`.
 
+## FIRST: the rigour sweep (2026-10-13, owner item 74)
+
+All work stops except the rigour sweep (`docs/plans/rigor_sweep.md`) until its gate passes. Rigour, accuracy,
+precision, error tracking, least counts and dimensional accuracy are paramount; no deviation without the owner's
+explicit approval after a detailed inquiry, or a source that itself gives no uncertainty. Every number a proven
+enclosure or a labelled estimate; every mathematical object a type and every operation a named function, built here
+with its proof (calculus, analysis, sets, complex numbers, linear algebra, Fourier, groups, fields: `docs/plans/
+mathematics_advanced.md`); every physical law a named function; every historical figure in a dataset record with its
+source and least count, read by the code; every assumption enforced as an exception on the line of its check where a
+check is possible; every tolerance derived; the book records all the mathematics with full proofs.
+
 ## The owner's standing directives
 
 Gathered over the sessions that built Tiers 0-7 (details in HANDOVER.md, section 6):

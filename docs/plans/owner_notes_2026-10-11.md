@@ -80,3 +80,11 @@ Read with `owner_notes_2026-10-09.md` (items 25 to 57). Numbered on from there.
     vectors were, complex numbers included. The tiers from 14a onward used Python's complex and ad hoc matrices; the
     plan to build the types (complex discs, linear algebra, the FFT, groups, fields, lattice gauge links) is
     `mathematics_advanced.md`.
+74. Unpardonable: the advanced tiers' mathematics fell below the project's rigour. Rigour, accuracy, precision,
+    error tracking, least counts and dimensional accuracy are paramount; no deviation unless explicitly approved after
+    a detailed inquiry, or a source without uncertainty. Stop all other work; do the rigour sweep and fix it, then
+    return to the rest. All the mathematics built (calculus, analysis, set theory, whatever is needed, Fourier however
+    complex); the same for physics and its laws; historical data in the code and used; assumptions enforced in code as
+    exceptions where possible; the book a complete record of all the mathematics with its proofs, rigorous,
+    exhaustive, self-contained. Plan: `rigor_sweep.md`. The handover and a prompt for a brand-new session on another
+    account, the open sessions and workstreams captured (`HANDOVER.md` section 8, `next_session.md`).

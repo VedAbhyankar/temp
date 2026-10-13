@@ -1,5 +1,14 @@
 # Handover
 
+> First, before anything else (2026-10-13, owner item 74). All work stops except the rigour sweep:
+> `docs/plans/rigor_sweep.md`. The owner found that the advanced tiers (14a onward) used Python's `complex`, ad hoc
+> matrices, private Fourier transforms and bare tolerances, below the rigour every earlier tier keeps, and ruled
+> that rigour, accuracy, precision, error tracking, least counts and dimensional accuracy are paramount, with no
+> deviation unless the owner approves it explicitly after a detailed inquiry. The sweep builds the mathematics as
+> types with proofs (`docs/plans/mathematics_advanced.md`), enforces every assumption as an exception, puts every
+> historical figure in a dataset record, and records all the mathematics and its proofs in the book. Only after the
+> sweep's gate passes does other work resume.
+
 Written on 2026-10-06 for the Claude session that takes this project over, in the cloud or elsewhere, and for the
 project's owner. Read `CLAUDE.md` first (the operating rules, loaded into every session), then this file, then the
 spec, `Physics Engine From Scratch — Tiered Build Specification.md`. The spec is the source of truth for each tier's
@@ -147,35 +156,42 @@ tier.
 
 ## 8. Open work and known issues
 
-Status at 23:30 UTC, 2026-10-12 (coordinating session session_01VY74ta6zghaePx228pSmQu). Read first:
-`docs/plans/README.md`, `docs/plans/status.md`, `docs/plans/tier15_onward.md`, `docs/plans/worlds.md` (item 69: presets as
-worlds, lessons told along their runs, the world language at the end), `docs/plans/history_roadtree.md`, the owner's
-notes to item 70, `.claude/skills/delegation/SKILL.md`.
+Status at 02:00 UTC, 2026-10-13 (coordinating session session_01VY74ta6zghaePx228pSmQu, first account, near its
+weekly limit). The next session starts on another account from the prompt in `docs/plans/next_session.md`.
 
-An hourly routine (trig_01UL21RxjQ8sezDQgQprFMZQ) wakes this session to resume work stopped by a usage limit.
-Unverified sources: `docs/sources/UNVERIFIED.md` (`tools/unverified_sources.py`).
+Read first, in order: the banner above; `docs/plans/rigor_sweep.md`; `docs/plans/mathematics_advanced.md`;
+`docs/plans/owner_notes_2026-10-11.md` items 58 to 74 (the latest decisions); `docs/DATA.md` (the uncertainty
+convention and "A model's own error"); `.claude/skills/delegation/SKILL.md`; then `docs/plans/status.md`,
+`docs/plans/tier15_onward.md`, `docs/plans/worlds.md`, `docs/plans/history_roadtree.md`.
 
-Merged on 2026-10-12: the four-axis fix; the sandbox's views; Tier 7's restitution law; Tier 8's pulley, repose and
-folio 116v (Tier 8 complete); the unverified-sources list; the worlds plan.
+State of the work when it stopped:
 
-Open, in merge order (all passed Opus review unless noted):
+- On `main`: every tier from 0 to 13b, Tier 13a (13a.0 to 13a.2, its last reviewed commit 5654ae0c), Tier 8 complete,
+  the plans (worlds, mathematics_advanced, rigor_sweep), the unverified-sources list (`docs/sources/UNVERIFIED.md`).
+- Open branches, all passed Opus review on their physics, all to be swept before they merge, in merge order:
+  `wip/tier13a` (after 5654ae0c: the flow as a Scene system, its view and presets, unreviewed), `wip/tier14a`,
+  `wip/tier14a-tunnel`, `wip/tier14b`, `wip/tier14c` (plus sandbox controls, unreviewed), `wip/tier14d`,
+  `wip/tier14e`, `wip/tier15a`, `wip/tier15b`, `wip/tier15c`, `wip/tier15d` (slice 3, the post-Newtonian series and the
+  model-error rule, was cut off: its save is `wip/saved/wip-tier15d-2dc616-1013a`), `wip/tier16a` (on 14a),
+  `wip/tier16b` (on 16a and 14b), `wip/tier17a`, `wip/tier17b`, `wip/tier17c` (notes and preset cut off: save
+  `wip/saved/wip-tier17c-9d8f51-1013a`), `wip/tier17d` (its review applying the model-error rule was cut off: save
+  `wip/saved/wip-tier17d-3558cb-1013a`, which holds a local merge of main), `wip/tier18a` (the expanding universe's
+  galaxies as bodies cut off), `wip/tier19` (on 14d), `wip/worlds-pilot-bridge` (the Millennium Bridge's walkers,
+  unreviewed), `wip/history-skeleton` (155 nodes; three Opus review passes done).
+- Saves of interrupted work: `wip/saved/*-1012a`, `-1012b`, `-1013a` (the list: `git branch -r | grep wip/saved`).
+- The hourly auto-continue routine (trig_01UL21RxjQ8sezDQgQprFMZQ) is disabled.
 
-| Tier | Branch | State |
+The other sessions of the first account, all idle (the new account cannot reach them; the owner can):
+
+| Session | Title | State and what it holds |
 | --- | --- | --- |
-| 13b | `wip/tier13b-batch3` | merging (tests running) |
-| 13a | `wip/tier13a` | 13a.0 to 13a.2 passed; the grid and the flow as Scene systems with views, the speed control, presets |
-| 14a | `wip/tier14a`, `wip/tier14a-tunnel` | waves of matter |
-| 14b | `wip/tier14b` | hydrogen against NIST |
-| 14c | `wip/tier14c` | spin, Bell |
-| 14d | `wip/tier14d` | quantum statistics, white dwarfs (m_u) |
-| 14e | `wip/tier14e` | nuclei, alpha decay |
-| 15a to 15d | `wip/tier15a` to `wip/tier15d` | clocks, orbits, light, gravitational waves |
-| 16a, 16b | `wip/tier16a` (on 14a), `wip/tier16b` (on 16a and 14b) | Dirac; fine structure; 16b's presets built after review |
-| 17a to 17d | `wip/tier17a`, `wip/tier17b`, `wip/tier17c` (in build), `wip/tier17d` (in review) | Casimir; the anomaly; Ising; the Z and W |
-| 18a | `wip/tier18a` | cosmology; the expanding universe as a world in build |
-| 19 | `wip/tier19` (on 14d) | polytropes; Saha in build |
-| worlds pilot | `wip/worlds-pilot-bridge` | the Millennium Bridge's walkers as a Scene system (emergent threshold 65.7 against 63.5); preset family and lesson in build |
-| history | `wip/history-skeleton` | 155 nodes, all lanes; three review passes done |
+| session_014Z4Ea87WCGPedjh4JR8MVP | Physics engine: the book | idle since 2026-10-11 19:50 UTC; owns `docs/book/`, SPEC.md, OUTLINE.md; was waiting for the road-tree's skeleton (`wip/history-skeleton`, now 155 nodes) to restructure OUTLINE as the history of physics; its open rows are in the book row below |
+| session_01Ejy1kYSwSnQj9oBX1i5Yt3 | Physics engine: speed | idle, stopped at a limit on 2026-10-11; `wip/review-sum-fma` (13dbb507) and `wip/speed-baseline`, the row below |
+| session_01FJHgC4uHzZd1Ef3ni2vaCc | Physics engine: wave 2 workstreams | completed; handed its rows over, holds nothing |
+
+The book's next work, after the sweep defines the mathematics appendices: SPEC.md and the restructured OUTLINE on the
+road-tree's eras and paradigm nodes; every chapter records its mathematics in full, with proofs, however long (the
+Fourier transform, the integrators' error bounds, the spectral theorem, the groups).
 
 For the owner's local full-suite run: `main` at its head; the tests reviewers named are in the record lines of
 `.claude/skills/delegation/SKILL.md`.
