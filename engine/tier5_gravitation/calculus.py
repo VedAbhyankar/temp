@@ -11,7 +11,12 @@ Derivation: docs/tier_notes/tier5.md, "The potential, the field and the force".
 """
 
 from engine.tier0_kinematics_scalar import quantity as q
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, IndeterminateError, Quantity
+from engine.tier0_kinematics_scalar.quantity import (
+    DIMENSIONLESS,
+    IndeterminateError,
+    Quantity,
+    require,
+)
 from engine.tier1_vectors import angles
 from engine.tier1_vectors.vector import Vector
 
@@ -168,6 +173,7 @@ def _series(angle, name):
 
     The turns are taken with pi's own range, so the reduced range holds the exact remainder.
     """
+    require(angle, DIMENSIONLESS, "an angle")  # A1.9
     key = (name, angle.value, angle.radius)
     if key not in _SERIES:
         if len(_SERIES) > 4096:

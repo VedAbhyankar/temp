@@ -88,3 +88,17 @@ Read with `owner_notes_2026-10-09.md` (items 25 to 57). Numbered on from there.
     exceptions where possible; the book a complete record of all the mathematics with its proofs, rigorous,
     exhaustive, self-contained. Plan: `rigor_sweep.md`. The handover and a prompt for a brand-new session on another
     account, the open sessions and workstreams captured (`HANDOVER.md` section 8, `next_session.md`).
+
+## The rigour sweep's first decisions (2026-10-13)
+
+Put to the owner by the coordinating session from the Opus audit of Tier 0's `Quantity` (`docs/rigor/tier0_quantity_audit.md`,
+section 4), each with its alternatives and costs; the owner chose the recommended option in each.
+
+75. A quantity stores its nominal value and both proven ends (O7, sprint F12). The radius becomes a derived property;
+    every reader of the nominal value stays bit for bit the same; a wide one-signed range such as exp(0 ± 50) keeps its
+    lower end. Cost accepted: about 1.5 times the arithmetic's time and the tests that pin a radius's last digit.
+76. Comparisons decide by the ranges (O1, sprint F5): true when every member stands in the relation, false when none
+    does, refused (A0.11) otherwise; the midpoint comparison stays as a named, labelled estimate where the simulation
+    detects events (A0.27).
+77. A range is written by the GUM's convention (O5; JCGM 100:2008, 7.2.6): the uncertainty to at most two significant
+    digits, the midpoint to the same decimal place, both rounded so that the written range holds the computed one.
