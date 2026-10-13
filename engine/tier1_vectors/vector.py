@@ -127,7 +127,7 @@ class Vector:
         """
         if not isinstance(other, Vector):
             raise TypeError(f"a dot product needs two vectors, not {other!r}")
-        if type(other) is not type(self):  # A1.1
+        if type(other) is not type(self):  # A1.1: each kind of vector is a space of its own
             raise TypeError(
                 f"cannot dot a {type(self).__name__} and a {type(other).__name__}: "
                 "two kinds of vector never combine"
@@ -158,7 +158,7 @@ class Vector:
         """
         if not isinstance(other, Vector):
             raise TypeError(f"a cross product needs two vectors, not {other!r}")
-        if type(other) is not type(self):  # A1.1
+        if type(other) is not type(self):  # A1.1: each kind of vector is a space of its own
             raise TypeError(
                 f"cannot cross a {type(self).__name__} and a {type(other).__name__}: "
                 "two kinds of vector never combine"
