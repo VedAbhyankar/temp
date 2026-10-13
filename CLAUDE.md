@@ -58,8 +58,11 @@ docs/
 
 ## Start here
 
-Read `HANDOVER.md`: where the project stands (Tiers 0-7), how to run it, the ideas a
-newcomer must hold, the open work, and how the owner works. The tools are described
+Read `HANDOVER.md`: where the project stands (every tier, 0 to 13b on `main`, 14a to 19 on
+branches, section 4), how to run it, the ideas a newcomer must hold, the open work, and how the
+owner works. The documents at the top of the repository (this file, `HANDOVER.md`, `README.md`,
+`docs/plans/status.md`) describe the whole scope, every tier at the same depth; a tier that lands
+or changes is written into each of them at the same stop. The tools are described
 in `tools/README.md`.
 
 ## FIRST: the rigour sweep (2026-10-13, owner item 74)
@@ -67,7 +70,7 @@ in `tools/README.md`.
 All work stops except the rigour sweep (`docs/plans/rigor_sweep.md`) until its gate passes. Rigour, accuracy,
 precision, error tracking, least counts and dimensional accuracy are paramount; no deviation without the owner's
 explicit approval after a detailed inquiry, or a source that itself gives no uncertainty. Every number a proven
-enclosure or a labelled estimate; every mathematical object a type and every operation a named function, built here
+enclosure or a labelled estimate, in every tier from 0 to 19 and every layer (`rigor_sweep.md` section 7); every mathematical object a type and every operation a named function, built here
 with its proof (calculus, analysis, sets, complex numbers, linear algebra, Fourier, groups, fields: `docs/plans/
 mathematics_advanced.md`); every physical law a named function; every historical figure in a dataset record with its
 source and least count, read by the code; every assumption enforced as an exception on the line of its check where a
@@ -75,7 +78,8 @@ check is possible; every tolerance derived; the book records all the mathematics
 
 ## The owner's standing directives
 
-Gathered over the sessions that built Tiers 0-7 (details in HANDOVER.md, section 6):
+Gathered since the sessions that built Tiers 0-7 and at every session since; they hold for every tier of the scope,
+0 to 19 and the phases after it (details in HANDOVER.md, section 6):
 
 - Rigour first: strict ranges on every calculation, exact terms (correct the owner
   when they slip), every simplified formula derived from the general law and shown

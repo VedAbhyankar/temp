@@ -19,8 +19,11 @@ scope.
 A physics engine built from scratch in Python, one tier at a time. Each tier is forced by a scenario the tier before
 could not handle, starts with a failing test, and ends when its scenarios pass. There are three layers:
 
-- `engine/`: the physics, standard library only (`math`), one package per tier (`tier0_kinematics_scalar` …
-  `tier7_collision`). A tier never imports a later tier.
+- `engine/`: the physics, standard library only (`math`), one package per tier. On `main`: `tier0_kinematics_scalar`
+  to `tier13b_relativity` (Tiers 0 to 12, 13a's first slices and 13b, eighteen packages). On their own branches,
+  waiting for the rigour sweep before they merge: `tier14a_waves_of_matter` to `tier14e_nuclei`,
+  `tier15a_clocks_in_gravity` to `tier15d_waves`, `tier16a_relativistic`, `tier16b_fine_structure`, `tier17a_fields` to
+  `tier17d_standard_model`, `tier18a_cosmology`, `tier19_stars` (section 4). A tier never imports a later tier.
 - `simulation/`: the `Scene` (bodies on one clock, the calculator that checks every step, watches and events, the
   environment's fields, the laws checked), `readings` (everything the sandbox shows, as plain data), the presets
   with their explainers, and the assumption registries.
@@ -32,6 +35,14 @@ counted, and a dimension checked on every operation. Every numerical method decl
 simulated range must overlap its calculator's range at every step, or the step fails with a `ValidationError`.
 Every assumption is stated in a registry, enforced by code that cites its id, and checked by a test.
 
+The scope runs past the specification's Tier 13b (`docs/plans/tier15_onward.md`): Phase A carries the initial design
+(pure Python, proven ranges) through Tiers 13a, 14a to 14e (quantum mechanics), 15a to 15d (general relativity), 16
+(relativistic quantum mechanics), 17 (quantum fields), 18 (cosmology) and 19 (stars); Phase R restructures the engine
+when scenarios are blocked by speed (a numerical backend, numpy allowed there, beside the reference engine); Phase B
+is what only the restructured engine reaches. Beside the tiers run the book (`docs/book/`), the history of physics as
+a road-tree (`docs/plans/history_roadtree.md`) and the worlds (`docs/plans/worlds.md`). Everything above holds for
+every tier of that scope, and the rigour sweep (`docs/plans/rigor_sweep.md`) is checking that it does, tier by tier.
+
 ## 2. Where things are
 
 | Path | What it holds |
@@ -40,7 +51,7 @@ Every assumption is stated in a registry, enforced by code that cites its id, an
 | `HANDOVER.md` | This file. |
 | `README.md` | What the project is, how to run it, each tier's status. |
 | `Physics Engine From Scratch — Tiered Build Specification.md` | The spec: every tier's scope, math, forbidden items, acceptance scenarios, literature. |
-| `docs/tier_notes/tierN.md` | Each tier's lesson: scope, mathematics with derivations, physics, simulation, every scenario and its preset, assumptions, measured results, what was left out, departures from the spec, the trigger to leave, literature, re-openings. |
+| `docs/tier_notes/tierN.md` | Each tier's lesson (on main for every tier from 0 to 13b but 11b; on each branch for 14a to 19): scope, mathematics with derivations, physics, simulation, every scenario and its preset, assumptions, measured results, what was left out, departures from the spec, the trigger to leave, literature, re-openings. |
 | `docs/walkthrough/tierN.md` | Each tier walked through in the sandbox, moment by moment, quoting what the sandbox prints. |
 | `docs/book/` | The book: each tier's notes built into a chapter (`tools/build_book.py`), with numbered equations in MathML, figures drawn from the engine (`tools/book_figures/tierN.py`), applets on the port of the arithmetic (`docs/book/applets/tierN.js`) and a card for every preset. Start at `docs/book/index.html`; `docs/book/README.md` says how to write a chapter. |
 | `docs/guide/` | The guides: HTML pages built from the engine (`tools/build_guide.py`), one for dimensions and error ranges and one for each tier's hardest parts. Start at `docs/guide/index.html`. |
@@ -50,6 +61,13 @@ Every assumption is stated in a registry, enforced by code that cites its id, an
 | `simulation/presets/tierN.py` | The presets, each built by the Scene's public calls alone; `explainers/<KEY>.md` is each one's explainer. |
 | `tests/` | One test module per tier and layer, scenario-named, plus the registry, architecture, style, guide and notes checks. |
 | `tools/` | The working scripts, each described in `tools/README.md`. |
+| `docs/plans/rigor_sweep.md` | The rigour sweep: the standard as checkable rules, the order of the fixes, the gate, and (section 7) the coverage of every tier from 0 to 19, layer by layer. |
+| `docs/RIGOR_AUDIT.md` | The audit tool's report (`tools/rigor_audit.py scan`; `--all-refs` scans main and every open branch): one row per finding, by rule R1 to R6, counted by package. |
+| `docs/rigor/` | The Opus audits, each with its findings and ordered fix sprints: Tier 0's `Quantity`, the elementary functions in every tier, Tier 1, Tier 5's calculus, Tier 5's Lohner enclosures; the inventory of every mathematical operation (`operators_inventory.md`). |
+| `docs/plans/mathematics_advanced.md` | The mathematics the advanced tiers need, built as types with proofs: complex discs, linear algebra and operators, the Fourier transform, groups, fields on grids, gauge links. |
+| `docs/DATA.md`, `simulation/datasets/` | The uncertainty convention (3σ agree, 5σ disagree; a model's own error) and the dataset records every measured figure is read from, each with its source, least count and convention. |
+| `docs/plans/tier15_onward.md`, `status.md` | Phase A (Tiers 13a to 19), Phase R and Phase B; the status of every tier, at the level of capabilities. |
+| `docs/plans/history_roadtree.md`, `worlds.md` | The history of physics as a road-tree of paradigms; worlds as the form of a preset. |
 
 ## 3. Running it
 
@@ -78,17 +96,38 @@ tools/test.sh`. With Deno on the PATH the guide's JavaScript port test runs too.
 
 ## 4. Status
 
-| Tier | Subject | State |
-|---|---|---|
-| 0 | Scalar kinematics, quantities with dimensions and proven ranges | Closed. 18 presets. |
-| 1 | Vectors, angles with proven series ranges, the metric of space | Closed; re-opened for the dot product, the flat cross product, the metric, and vector notation (`Vector.zero`, `nominal`, `radii`, `axis_sizes`), and for angles reduced by whole turns (`angles.reduced`, Tier 9's spring phase). 21 presets. |
-| 2 | Newtonian dynamics, forces and mass | Closed. 23 presets, four of them thought experiments; lesson with Newton's pendulums, the Apollo 15 hammer and feather and MICROSCOPE as data. |
-| 3 | Work and energy | Closed. 20 presets, three of them thought experiments. |
-| 4 | Momentum and closed-form collisions | Closed; re-opened for a collision's pair as a bend of the universe. 25 presets, six of them thought experiments; lesson with Newton's pendulums against Descartes. |
-| 5 | Gravitation, three integrators, potentials; the environment | Closed; re-opened for the environment (fields with members, force or potential formulation, the laws checked), vector calculus by dual numbers (gradient, divergence, curl), the uniform field derived, the planet's real pull. 24 presets, `UNIFORM_FIELD_FROM_NEWTON`, the inverse-cube universe and four thought experiments among them; lesson with Kepler's third law derived and set beside Kepler's and Boulliau's planets, and Cavendish's density. |
-| 6 | Rotation and rigid bodies in a plane | Closed; re-opened for a frame that turns (A6.13) and the rigid body stated (A6.14). 10 presets, three of them thought experiments; lesson derives the laws of turning from Newton's, with Foucault at Blumenau as data. |
-| 7 | Collision detection and impulse-based resolution | Closed (2026-10-06): static bodies, contact mode and restitution in the Scene; 12 presets: the four acceptance ones, the stack, four inventive ones and three cases of the impulse along a normal (a wall, a rod, a corner); Tier 8's stack trigger (strict xfail); the rigid body as the infinite-sound-speed limit (A7.21); lesson, walkthrough, guide page `tier7_contacts.html`, contacts in the sandbox. Open: a sandbox control for a pair's own restitution; an applet on the guide page; sources to verify (flagged in the notes). |
-| 9, 10, 11a, 11b, 11d, 13b | Oscillation; analytical mechanics; charge; induction; optics; special relativity | Being built on their own branches and merged as they go: engine packages (`engine/tier9_oscillation`, `tier10_analytical`, `tier11a_charge`, `tier11d_optics`, `tier13b_relativity`) and their tests on main, Tier 11b's measured data alone; no lessons in `docs/tier_notes/` or presets yet. Plans in `docs/plans/`. |
+Every tier, as of 2026-10-13. Presets are counted from `simulation.presets.ALL` on `main`. Every tier's code is under the
+rigour sweep: no tier is closed against the sweep's gate yet, and the column "Sweep" says where each stands (the
+detail is `docs/plans/rigor_sweep.md`, section 7). `docs/plans/status.md` gives each tier's capabilities and data.
+
+| Tier | Subject | Where | State | Sweep |
+|---|---|---|---|---|
+| 0 | Scalar kinematics; quantities with dimensions and proven ranges | main | Closed, re-opened for scheduled changes that add (item 58). 22 presets. | Opus audit done (F1 to F12); F1, F3 in review, F2 in build |
+| 1 | Vectors, angles with proven series ranges, the metric, curvilinear motion, handedness | main | Closed; re-opened for the dot and cross products, the metric, vector notation, angles reduced by whole turns. 34 presets. | Opus audit done (sprints 1 to 12); 5, 7, 10 merged; 8 in build |
+| 2 | Newtonian dynamics, forces and mass, with alternate universes | main | Closed. 26 presets. | Opus audit in progress (with 3 and 4) |
+| 3 | Work and energy | main | Closed. 22 presets. | Opus audit in progress (with 2 and 4) |
+| 4 | Momentum, collisions, rockets, Descartes's rules | main | Closed. 33 presets. | Opus audit in progress (with 2 and 3) |
+| 5 | Gravitation, integrators, potentials, the environment, the Earth's pull, Newton's predictions | main | Closed; re-opened for the environment, dual-number calculus, the World's error, capture into orbit. 64 presets. | Opus audits done (calculus S1 to S15, Lohner L1s to L8s); S2 merged, S13 in build |
+| 6 | Rotation and rigid bodies, turning frames, three-axis rotation | main | Closed. 17 presets. | tool findings only; Opus audit queued |
+| 7 | Collision detection and impulse-based resolution | main | Closed. 22 presets. | tool findings only; Opus audit queued |
+| 8 | Constraints, contact, friction, rolling, the pulley | main | Complete. 23 presets. | tool findings only; Opus audit queued |
+| 9 | Oscillation and waves: springs, chains, the wave equation, drag | main | Built, lesson on main. 25 presets. | functions audit S5 open; Opus audit queued |
+| 10 | Analytical mechanics: Lagrange, Hamilton, Noether, chaos | main | Built, lesson on main. 11 presets. | functions audit S4 in build; Opus audit queued |
+| 11a | Charge, electrostatics, the Lorentz force | main | Built, lesson on main. 23 presets. | functions audit S1 merged; Opus audit queued |
+| 11b | Induction | main | Engine and measured data; no presets, no lesson. | tool findings only; Opus audit queued |
+| 11c | Fields that move: Maxwell's equations on a Yee grid, retarded fields | main | Built, lesson on main. 13 presets. | functions audit S3 merged; Opus audit queued |
+| 11d | Optics: rays as a limit of waves, interference, diffraction | main | Built, lesson on main. 23 presets. | functions audit S18 to S19 later; Opus audit queued |
+| 12 | Statistical mechanics and thermodynamics | main | Built, lesson on main. 52 presets. | functions audit S13 later; Opus audit queued (the largest tool count, 351) |
+| 13a | Continuum mechanics: diffusion, advection, projection, the cavity | main to 13a.2; `wip/tier13a` beyond | Slices 13a.0 to 13a.2 on main. 2 presets. | tool findings only; Opus audit queued |
+| 13b | Special relativity | main | Built, lesson on main. 17 presets. | functions audit S6 open; Opus audit queued |
+| 14a to 14e | Waves of matter, the atom, spin and entanglement, quantum statistics, nuclei | branches | First slices built, physics passed Opus review; frozen until swept | `complex`, tuple matrices and private transforms to be replaced (`mathematics_advanced.md` 2.1 to 2.3); Opus audit queued |
+| 15a to 15d | Clocks in gravity, geodesics, light, gravitational waves | branches | First slices built, physics passed review (15d's slice 3 saved) | Opus audit queued |
+| 16a, 16b | Klein–Gordon and Dirac; hydrogen's fine structure | branches | Built, physics passed review | private DFT (`mathematics_advanced.md` 2.3); Opus audit queued |
+| 17a to 17d | A lattice field, QED as calculators, lattice Monte Carlo, the standard model | branches | 17a, 17b passed review; 17c and 17d saved mid-work | gauge links (2.6); Opus audit queued |
+| 18a | Cosmology: the expansion's history | branch | Built, physics passed review; galaxies as bodies cut off | Opus audit queued |
+| 19 | Stars | branch | Built, physics passed review | Opus audit queued |
+
+Phase R and Phase B (`docs/plans/tier15_onward.md`) are not begun.
 
 ## 5. Ideas a newcomer must hold
 
@@ -115,10 +154,28 @@ tools/test.sh`. With Deno on the PATH the guide's JavaScript port test runs too.
 - Refusals name their assumption. A refused call or a failed check names the assumption cited where it was
   raised, and the Assumptions panel flags it with the moment (A0.39, `readings.assumptions_behind`).
 
+- The rigour sweep's standard (item 74, `docs/plans/rigor_sweep.md` section 1). Every number is a proven enclosure
+  or a labelled estimate that says why it is one and how large it can be; every mathematical object the theory uses is
+  a type and every operation a named function used everywhere it applies (the vector since Tier 1; complex discs,
+  operators, the Fourier transform, groups and grid fields next, `mathematics_advanced.md`); every physical law a named
+  function; every tolerance derived on its line; every measured figure read from a dataset record. The owner's
+  decisions on the `Quantity` itself are items 75 to 77: it stores its value and both proven ends, comparisons decide
+  by the ranges (true, false, or refused under A0.11), and ranges are written by the GUM's digits.
+- A theory's own error. A truncated theory (leading order, tree level, a cut series, a fitted model) carries its model
+  error, the first omitted term or a sourced estimate of it, beside its numerical range, and comparisons with data
+  combine it with the measured σ: within 3σ agree, beyond 5σ disagree (`docs/DATA.md`, item 72, A0.40).
+- Bends. An alternate universe bends one named assumption (`simulation/bends.py`, `docs/UNIVERSES.md`): restitution
+  above 1, negative mass, inverse-cube gravity, a space of four axes, collisions that break momentum. The check on the
+  assumption's line changes with the bend; nothing still enforces the old rule silently.
+- Grids and seeds, from Tier 9 on. Waves, fields and flows on grids (Tier 9's string, 11c's Yee grid, 13a's flows,
+  14a's wave function) state their truncation and, for an explicit scheme, its stability limit (the Courant number); random outcomes (Tier
+  12's gases, 14c's measurements) come from a recorded seed, so a run repeats bit for bit.
+
 ## 6. How the user works, and what they expect
 
-These are the owner's standing directives, gathered over the sessions that built Tiers 0–7. They hold for every
-tier.
+These are the owner's standing directives, gathered since the sessions that built Tiers 0–7 and extended at every
+session since (CLAUDE.md lists them all, with the latest decisions in `docs/plans/owner_notes_*.md`). They hold for
+every tier of the scope, 0 to 19 and the phases after it.
 
 - Rigour first. Strict error ranges on every calculation; a phenomenon is validated only within its derived
   range. Use the exact mathematical and physical terms, and correct the owner when they slip (they asked for it).
@@ -196,6 +253,16 @@ State of the work when it stopped:
   half-beat bound, reviewed and corrected; merges at the data stage). Next by the audits' orders: Tier 0 F12 (the
   representation, in five stages) before F5, F11 and the unified functions (functions S9 onward); Tier 1 sprints 1 to 4
   after F12b; Tier 5 S1 to S15 and L1s to L8s as the audits order them.
+
+- The second account's session after its limit reset (2026-10-13, afternoon). The six agents the limit stopped were
+  saved first (`wip/saved/wip-rigor-{t0-f1,t0-f2,t5-s13,t1-s8,fn-s3,fn-s4}-<id>-1013b`), their saves pushed to their
+  branches and their worktrees removed, then resumed: the Opus reviews of Tier 0 F1 then F3 and of functions S3; the
+  Haiku builds of Tier 0 F2, Tier 1 sprint 8 and functions S4; Tier 5 S13 built and in Opus review; S3 passed and merged
+  (3570c9fc); the Opus audit of Tiers 2 to 4 begun (`wip/rigor-tier2-4`). The operators
+  inventory (`wip/rigor-operators`, reviewed) merged. The top-level documents brought to the whole scope: this file's
+  sections 1, 2, 4 and 5, CLAUDE.md's "Start here", and README.md (`wip/docs-readme-scope`, a Haiku worker). The
+  sweep's coverage of every tier from 0 to 19, layer by layer, is `docs/plans/rigor_sweep.md` section 7: an Opus audit
+  for every tier not yet audited (2, 3, 4, 6 to 13b, then 14a to 19), queued in tier order into free slots.
 
 The other sessions of the first account, all idle (the new account cannot reach them; the owner can):
 

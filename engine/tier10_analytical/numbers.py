@@ -225,7 +225,7 @@ def sqrt(x):
 
 
 def exp(x):
-    """e^x, d e^u = e^u du (A10.2). Floats alone until Tier 9's proven exp lands."""
+    """e^x, d e^u = e^u du (A10.2). Quantities use Tier 9's proven exp (A9.5)."""
     if type(x) is Jet:
         value = exp(x.base)
         return Jet(value, value * x.slope, x.tag)
@@ -235,7 +235,7 @@ def exp(x):
 
 
 def log(x):
-    """ln x, d ln u = du / u (A10.2). Floats alone until Tier 9's proven log lands."""
+    """ln x, d ln u = du / u (A10.2). Quantities use Tier 9's proven log (A9.5)."""
     if type(x) is Jet:
         return Jet(log(x.base), x.slope / x.base, x.tag)
     if isinstance(x, Quantity):
@@ -274,7 +274,23 @@ def _value(x):
 
 
 def power(x, exponent):
-    """x^a for x > 0 and a real exponent: whole a by products, any other by exp(a ln x)."""
+    """x^a for x > 0 and a real exponent: whole a by products, any other by exp(a ln x) (A10.2).
+
+    A whole exponent n, a plain number or a dimensionless Quantity (not a Dual) of radius
+    zero, is n products x x ... x (1 / x^-n for n < 0), each holding x'y' for every pair by
+    interval multiplication's inclusion, so the result holds x'^n for every x' in x's range,
+    of dimension dim(x)^n.
+    Any other exponent: x^a = e^(a ln x) for x > 0. log returns a range holding ln x' for every x'
+    in x's range (A9.5); the product a ln x holds a' ln x' for every pair (interval multiplication's
+    inclusion); exp holds e^v for every v in it (A9.5). The composition holds x'^a' for every pair.
+    log refuses x not surely positive and x with a dimension; exp refuses a dimensioned exponent.
+    """
+    if isinstance(exponent, Quantity):
+        exact = type(exponent) is Quantity and exponent.radius == 0.0
+        whole = exact and exponent.value.is_integer()
+        if whole and exponent.dimension == DIMENSIONLESS:  # A10.2: an exact whole exponent
+            return x ** int(exponent.value)
+        return exp(exponent * log(x))  # A9.5: log and exp refuse x <= 0, dim x, dim a
     if float(exponent).is_integer():
         return x ** int(exponent)
     return exp(exponent * log(x))

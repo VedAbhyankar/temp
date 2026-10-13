@@ -6,10 +6,13 @@ level of capabilities, tiers and plans). Kept current at each stop. The open bra
 
 ## Where the project stands
 
-Every tier of the specification from 0 to 12 and 13b has its engine package, its presets and its lesson on `main`:
-about 33 000 lines of engine code in eighteen packages, 405 presets, sixteen lessons. Tier 13a (continuum mechanics)
-is the one tier of the specification not begun. Nothing beyond the specification (quantum mechanics, general
-relativity) is built; both are planned in `beyond_tier_13.md`, adopted as an amendment (decision 15).
+Every tier of the specification from 0 to 13b has its engine package on `main`, with presets and a lesson for every
+tier but 11b (engine and data only): eighteen packages, 429 presets (counted from `simulation.presets.ALL`, 2026-10-13),
+seventeen lessons. Tier 13a has its slices 13a.0 to 13a.2 on `main` and the flow as a Scene system on its branch.
+Beyond the specification, Phase A's first slices of 14a to 19 are built on their own branches and passed Opus review
+on their physics; they merge only after the rigour sweep (item 74, `rigor_sweep.md`) passes their tiers. All work now
+is that sweep; its coverage of every tier is `rigor_sweep.md` section 7. The table below was written on 2026-10-11:
+its "Open now" column is history, and `HANDOVER.md` section 4 holds each tier's present state.
 
 ## Tier by tier
 

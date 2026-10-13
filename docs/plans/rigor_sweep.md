@@ -84,3 +84,47 @@ gives no uncertainty. Merges into `main` of unswept branches are frozen until th
 
 Everything else: new tiers and slices, the worlds plan's rules and pilots, the road-tree's lanes, the merge train
 past Tier 13a. The book session's work on chapters waits on the mathematics appendices the sweep defines.
+
+## 7. Coverage: every tier, every layer
+
+Added 2026-10-13 (afternoon) at the owner's word: the sweep covers the whole scope, Tiers 0 to 19 and every layer of
+each, and none is dropped. A tier passes the gate (section 5) only when every layer below is swept for it. The tool
+counts are `docs/RIGOR_AUDIT.md`'s on `main` (R1 to R6 together); the branches' counts come from `--all-refs`.
+
+The layers of a tier: its engine package; the simulation code that enforces its assumptions and builds its systems;
+its presets and explainers; its dataset records; its lesson (`docs/tier_notes/`), walkthrough and guide page; its
+chapters of the book (the book session's, relayed).
+
+| Tier | Engine (tool findings on main) | Opus audit | Fix sprints | Other layers |
+| --- | --- | --- | --- | --- |
+| 0 | 60 | `docs/rigor/tier0_quantity_audit.md` | F1 to F12; F1, F3 in review, F2 in build | not begun |
+| 1 | 50 | `docs/rigor/tier1_vectors_audit.md` | 1 to 12; 5, 7, 10 merged, 8 in build | not begun |
+| 2, 3, 4 | 31, 15, 27 | in progress (`wip/rigor-tier2-4`) | to come from the audit | not begun |
+| 5 | 203 | `tier5_calculus_audit.md`, `tier5_lohner_audit.md` | S1 to S15, L1s to L8s; S13 in review | not begun |
+| 6 | 75 | queued | | not begun |
+| 7 | 76 | queued | | not begun |
+| 8 | 152 | queued | | not begun |
+| 9 | 110 | queued (functions S5, S11) | | not begun |
+| 10 | 94 | queued (functions S4 in build, S11) | | not begun |
+| 11a | 100 | queued (functions S1 merged, S12) | | not begun |
+| 11b | 77 | queued | | lesson and presets missing on main |
+| 11c | 125 | queued (functions S3 merged) | | not begun |
+| 11d | 172 | queued (functions S12, S18, S19) | | not begun |
+| 12 | 351 | queued (functions S13) | | not begun |
+| 13a | 41 | queued | | not begun |
+| 13b | 77 | queued (functions S6, S13) | | not begun |
+| 14a to 14e | branches | queued; `mathematics_advanced.md` 2.1 to 2.3 replace `complex`, tuple matrices, private transforms | | not begun |
+| 15a to 15d | branches | queued | | not begun |
+| 16a, 16b | branches | queued; 2.3 (the private DFT) | | not begun |
+| 17a to 17d | branches | queued; 2.6 (gauge links) | | not begun |
+| 18a, 19 | branches | queued | | not begun |
+| `simulation/` (shared) | 1260 | queued, split by module after the tier audits name their enforcing lines | | |
+| `simulation/datasets/` | 122 | `wip/rigor-datasets` (St Paul's) waiting; the rest queued | | |
+| `simulation/presets/` | 289 | queued, tier by tier with each tier's audit | | |
+
+The elementary functions are audited across every tier at once (`docs/rigor/elementary_functions_audit.md`, S1 to
+S24), and every mathematical operation is located in `docs/rigor/operators_inventory.md`.
+
+The order. Opus audits run in tier order into the free agent slots beside the mathematics fixes, since an audit only
+reads; each audit's fix sprints then wait for the mathematics they stand on (section 3, item 1) and run in tier order.
+The branches 14a to 19 are audited after 13b, and their fixes land on their branches before any of them merges.
