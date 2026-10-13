@@ -168,7 +168,7 @@ ASSUMPTIONS = (
         "A0.11",
         "No guessing",
         "Where an error range is too wide to decide what an operation needs, a divisor that may "
-        "be zero, a square root of what may be negative, an acceleration that may be zero, the "
+        "be zero, a square root of what may be negative, an acceleration that may be zero, a discriminant that may be negative, the "
         "engine raises IndeterminateError.",
         [
             f"{_QUANTITY}.Quantity.__truediv__",
@@ -179,6 +179,7 @@ ASSUMPTIONS = (
         [
             f"{_ARITHMETIC}test_dividing_by_something_that_may_be_zero_is_refused",
             f"{_ARITHMETIC}test_the_square_root_of_something_that_may_be_negative_is_refused",
+            f"{_ARITHMETIC}test_a_discriminant_that_may_be_negative_is_refused",
             f"{_MOTION}test_calculator_will_not_guess_when_an_acceleration_may_be_zero",
         ],
     ),

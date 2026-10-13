@@ -16,6 +16,7 @@ from fractions import Fraction
 
 import pytest
 
+from engine.tier0_kinematics_scalar import closed_form
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
     Dimension,
@@ -417,3 +418,32 @@ def test_a_coulomb_passing_in_a_second_is_a_current_of_one_ampere():
     assert pickle.loads(pickle.dumps(volt)) == volt and copy.deepcopy(volt) is volt
     assert Dimension(mass=1) != Dimension(current=1) != Dimension(temperature=1)
     assert "current=1" in repr(ampere)
+
+
+def test_a_discriminant_that_may_be_negative_is_refused():
+    # F3 of rigor sweep: when the discriminant's range holds zero and reaches below it,
+    # the body may never reach x, and the calculator cannot decide. A0.11 names this.
+    # Example: x0 = 0 m, v0 = 1 ± 0.01 m/s, a = -1 m/s², x = 0.5 m.
+    # For v0 = 0.99 m/s, the top of the flight is 0.490 m, and the body never reaches 0.5 m.
+    with pytest.raises(IndeterminateError, match="A0.11"):
+        closed_form.times_at_position(
+            x0=Quantity(0.0, METRE),
+            v0=Quantity(1.0, METRE_PER_SECOND, radius=0.01),
+            a=Quantity(-1.0, METRE_PER_SECOND_SQUARED),
+            x=Quantity(0.5, METRE)
+        )
+
+
+def test_a_positive_discriminant_still_returns_both_roots():
+    # When the discriminant is surely positive, both roots are returned as exact values.
+    # Example: x0 = 0, v0 = 2 m/s, a = -2 m/s², x = 0, gives t = 0 and t = 1.
+    times = closed_form.times_at_position(
+        x0=Quantity(0.0, METRE),
+        v0=Quantity(2.0, METRE_PER_SECOND),
+        a=Quantity(-2.0, METRE_PER_SECOND_SQUARED),
+        x=Quantity(0.0, METRE)
+    )
+    assert len(times) == 2
+    # Exact roots from the fractions: 0 and 1.0 s
+    assert encloses(times[0], Fraction(0))
+    assert encloses(times[1], Fraction(1))
