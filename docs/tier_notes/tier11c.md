@@ -609,12 +609,14 @@ Tier 11c is closed. Each change made to it since is logged here.
    explainer is re-read: 78.81 V/m at 2 m, 2.8% high, and 4.57644 μJ/m given; a grid of 260 × 260 cells with no
    return by 40 ns reads 81.76 V/m, so the layer's return lowers the reading by 2.95 V/m (review, 2026-10-07).
 
-5. asin stops at π/2 and refuses outside [0, 1) (2026-10-13, rigour sweep S3). `dispersion.asin(Quantity(1.0 - 2**-53))`
-   never returned: its bracket's upper end was raised until sin(high) ≥ x.upper was proven, and past π/2 the sine falls,
-   so the loop never ended. The loop now caps high at (π/2).upper from `engine.tier1_vectors.angles.PI` and stops there,
-   enforcing both the upward loop and the domain check with (A11.38). Both the low and high bracketing loops use a
-   maximum of 30 iterations to avoid infinite loops on values near the domain boundary (A11.38). The error message for
-   inputs outside [0, 1) now names A11.38 (`dispersion.asin`).
+5. asin stops at π/2 and names A11.38 in its refusal (2026-10-13, rigour sweep S3).
+   `dispersion.asin(Quantity(1.0 - 2**-53))` never returned: its upper end was raised until sin(high) ≥ x.upper was
+   proven, and past π/2 the sine falls, so the proof never came. On [0, π/2] the sine rises, so sin(low) ≤ x.lower
+   proves low ≤ asin(x.lower) and sin(high) ≥ x.upper proves high ≥ asin(x.upper); a high past π/2 is an upper bound
+   of asin on [0, 1] already. Each end now moves by 4, 16, 64, ... units in the last place; the upper end stops at
+   (π/2).upper from `engine.tier1_vectors.angles.PI`, the lower at 0, and an end not proven in 30 moves is set there.
+   Each loop ends within 30 moves (near 1 the moves reach π/2 sooner, 4^30 ulp(1) = 2^8), and the range holds
+   asin(x) for every x in [0, 1). The refusal of x outside [0, 1) names A11.38 on its line (`dispersion.asin`).
 
 ### The triggers to leave
 
