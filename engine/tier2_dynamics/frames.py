@@ -8,6 +8,7 @@ a' = a - A, so the second law in the frame needs one force more, the frame force
 Derivation: docs/tier_notes/tier2.md, "A frame that accelerates".
 """
 
+from engine.tier0_kinematics_scalar.quantity import METRE_PER_SECOND_SQUARED
 from engine.tier1_vectors.vector import Vector
 from engine.tier2_dynamics import closed_form
 
@@ -17,7 +18,12 @@ def seen(quantity, of_origin):
 
     x' = x - X,  v' = v - V,  a' = a - A
     """
-    return _vector(quantity) - _vector(of_origin)
+    q = _vector(quantity)
+    o = _vector(of_origin)
+    if q.dimension != o.dimension:  # A2.20: both in the same dimension
+        raise ValueError(f"a frame's vectors must have the same dimension, "
+                         f"not {q.dimension} and {o.dimension} (A2.20)")
+    return q - o
 
 
 def frame_force(mass, origin_acceleration, signs=closed_form.POSITIVE):
@@ -26,7 +32,8 @@ def frame_force(mass, origin_acceleration, signs=closed_form.POSITIVE):
     F_frame = -m A
     """
     m = closed_form.checked_mass(mass, signs)  # A2.2, as the universe has it
-    return -m * _vector(origin_acceleration)
+    return -m * closed_form.checked_vector(origin_acceleration, closed_form.METRE_PER_SECOND_SQUARED,
+                                           "the frame's acceleration (A2.20)")
 
 
 def unexplained(seen_acceleration, counted_force, mass):
