@@ -86,12 +86,16 @@ def exp(x):
     if x.upper > LARGEST_EXPONENT:  # A13.5, A0.2
         raise OverflowError(f"e^{x} lies beyond binary64's largest number")
     if x.upper < -LARGEST_EXPONENT:  # below e^-700: the range from zero to e^-700 holds it
-        tiny = 0.5 * math.exp(-LARGEST_EXPONENT) * (1.0 + 2.0**-40)
+        # A13.5, A0.2: below -700 every e^x lies in [0, e^-700], and exp_upper(-700) is a proven
+        # upper end of e^-700 (the exact bound); half it to set a loose upper end at the midpoint.
+        tiny = exp_upper(-LARGEST_EXPONENT) * 0.5
         return Quantity(tiny, DIMENSIONLESS, tiny)
     k = round(x.value / LN2.value)
     r = Quantity(x.value) - LN2 * float(k) if k else Quantity(x.value)
     centre = _exp_series(Quantity(r.value)) * 2.0**k
-    centre = _argument_spread(centre, r, lambda: math.exp(abs(r.value) + r.radius + 1e-12) * 2.0**k)
+    # A13.5: over [r_mid - rho, r_mid + rho], the slope of 2^k e^r is 2^k e^ξ <= 2^k e^(|r_mid| + rho).
+    # An upper bound of e at nextafter(|r_mid| + rho, inf) bounds it at |r_mid| + rho, since e rises.
+    centre = _argument_spread(centre, r, lambda: exp_upper(math.nextafter(abs(r.value) + r.radius, math.inf)) * 2.0**k)
     return _argument_spread(centre, x, lambda: exp_upper(x.upper))
 
 

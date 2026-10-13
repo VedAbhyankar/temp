@@ -595,6 +595,12 @@ crushed pole simulated as pieces joined at their speed of sound are planned. Ber
 sea-level count and Kennedy and Thorndike's arms are still to be read from the papers
 (`docs/sources/TO_READ.md`).
 
+### Re-openings
+
+Tier 13b is closed. Each change made to it since is logged here, in a commit of its own.
+
+1. The exp function proves its slope and floor without libm (2026-10-14, rigour sweep sprint S6). The function called `math.exp` to set a bound on the slope of the scaled exponential and the floor for arguments below −700. These calls rest on libm's accuracy, which IEEE 754 leaves to the platform, so a platform with a poor libm may break the proven range. The slope and floor are now computed by the function's own `exp_upper` at an exact point, a radius-zero argument that does not reach the slope branch again. The slope at an input x with radius ρ is proved to be at most 2^k e^(|x| + ρ), bounded by `exp_upper` at the float `math.nextafter(|x| + ρ, inf)`, since e rises. Below −700 every e^x lies in [0, e^-700], and `exp_upper(-700)` is a proven upper end of e^-700. The bare 1e-12 margin is removed. The change sits in `engine/tier13b_relativity/functions.py`, lines 89 and 94. A13.5, A0.2. Ref: `docs/rigor/elementary_functions_audit.md` section 6 (S6).
+
 ### Departures from the spec
 
 The spec builds the 4-vector by generalising Tier 1's `Vector`. `FourVector` is a subclass of

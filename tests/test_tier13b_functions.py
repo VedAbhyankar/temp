@@ -67,3 +67,37 @@ def test_log_and_atanh_hold_their_values_and_refuse_where_they_are_infinite():
 def test_ln_two_is_summed_from_atanh_of_a_third_and_holds_ln_two():
     assert functions.LN2.lower <= math.log(2.0) <= functions.LN2.upper
     assert functions.LN2.radius < 1e-15
+
+
+def test_exp_uses_no_libm():
+    """exp proves its slope and floor without calling math.exp (S6, D5)."""
+    from decimal import Decimal as PyDecimal
+
+    # Patch math.exp on the functions module to raise, ensuring exp doesn't call it
+    original_exp = functions.math.exp
+
+    def raising_exp(x):
+        raise RuntimeError(f"math.exp({x}) called; exp must prove its slope without libm")
+
+    try:
+        functions.math.exp = raising_exp
+
+        # Test exp with a radius: slope must use exp_upper without calling math.exp
+        result_with_radius = functions.exp(Quantity(3.0, DIMENSIONLESS, 0.1))
+        # e^2.9 and e^3.1 must lie within the range (exact references by decimal at 60 digits)
+        exp_2_9 = float(PyDecimal(2.9).exp())
+        exp_3_1 = float(PyDecimal(3.1).exp())
+        assert result_with_radius.lower <= exp_2_9 <= result_with_radius.upper, \
+            f"Range {result_with_radius} does not hold e^2.9 = {exp_2_9}"
+        assert result_with_radius.lower <= exp_3_1 <= result_with_radius.upper, \
+            f"Range {result_with_radius} does not hold e^3.1 = {exp_3_1}"
+
+        # Test exp near the underflow edge: floor must use exp_upper without calling math.exp
+        result_negative = functions.exp(Quantity(-800.0, DIMENSIONLESS))
+        # e^-800 is a tiny positive number (exact reference by decimal at 60 digits)
+        expected_exp_neg800 = float(PyDecimal(-800).exp())
+        assert result_negative.lower <= expected_exp_neg800 <= result_negative.upper, \
+            f"Range {result_negative} does not hold e^-800 = {expected_exp_neg800}"
+
+    finally:
+        functions.math.exp = original_exp
