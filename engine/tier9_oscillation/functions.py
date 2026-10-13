@@ -41,7 +41,14 @@ def exp(x):
             break
         total = total + term
     tail = abs(term).upper / (1.0 - abs(r.value))  # A9.5: everything the series left out
-    spread = total.upper * math.nextafter(math.expm1(r.radius) * (1.0 + 2.0**-50), math.inf)
+    # A9.5: e^ρ − 1 ≤ ρ·U where U ≥ e^ρ (mean value theorem)
+    # For ρ ≥ 0, e^ρ − 1 = ρ e^ξ for some ξ ∈ [0, ρ], so e^ρ − 1 ≤ ρ e^ρ ≤ ρ U.
+    # The spread of e^r over r's range is at most e^(r_mid)(e^ρ − 1) ≤ total.upper · ρ · U.
+    # The product ρ·U is rounded to nearest and enters widened_by, whose _up covers one rounding.
+    if r.radius > 0.0:
+        spread = total.upper * (r.radius * exp(Quantity(r.radius)).upper)
+    else:
+        spread = 0.0
     found = total.widened_by(Quantity(tail + spread))
     return _scaled(found, turns)
 
