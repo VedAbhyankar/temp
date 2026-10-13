@@ -106,6 +106,22 @@ def test_every_calculus_assumption_names_code_that_cites_it():
     assert uncited_enforcers([entry]) == [] and missing_tests([entry]) == []
 
 
+def test_cached_sine_still_checks_dimension():
+    """Re-opening 9 (Rigour sweep S2): the cached sine checks the dimension first (A1.9).
+
+    sin(Quantity(0.5)) caches the result, but sin(Quantity(0.5, METRE)) must refuse
+    before returning the cached result, since angles must be dimensionless."""
+    from engine.tier0_kinematics_scalar.quantity import DimensionError
+
+    # Cache the dimensionless call
+    result_dimensionless = calculus.sin(Quantity(0.5, DIMENSIONLESS))
+    assert result_dimensionless.dimension == DIMENSIONLESS
+
+    # The same value with a dimension must raise DimensionError
+    with pytest.raises(DimensionError):
+        calculus.sin(Quantity(0.5, METRE))
+
+
 def test_dual_numbers_carry_sines_and_cosines_at_two_levels_of_nesting():
     """Re-opening 8 (Tier 10): d sin u = cos u du and d cos u = -sin u du, as calculus.sqrt
     does for roots. f(x) = sin(x) cos(x) at x = 0.7: f' = cos 2x = 0.169967, f'' = -2 sin 2x
