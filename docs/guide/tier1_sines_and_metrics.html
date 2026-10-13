@@ -439,9 +439,9 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="out">Quantity(3.141592653589793, 1, radius=2.220446049250313e-16)</span>
 <span class="in">&gt;&gt;&gt; thirty = degrees(decimal("30", DIMENSIONLESS))</span>
 <span class="in">&gt;&gt;&gt; thirty</span>
-<span class="out">Quantity(0.5235987755982988, 1, radius=1.3199318181654676e-16)</span>
+<span class="out">Quantity(0.5235987755982988, 1, radius=1.3199318181654693e-16)</span>
 <span class="in">&gt;&gt;&gt; sin(thirty)</span>
-<span class="out">Quantity(0.49999999999999994, 1, radius=2.1426093064960098e-16)</span>
+<span class="out">Quantity(0.49999999999999994, 1, radius=2.1426093064960118e-16)</span>
 <span class="in">&gt;&gt;&gt; agrees(sin(thirty), Quantity(0.5))</span>
 <span class="out">True</span></code></pre></div></div>
   <p class="note">A plain number prints its dimension as <code>1</code>. The nominal sine of 30° is 0.49999999999999994, one binary64 step below ½; its range, ± 2.1 × 10⁻¹⁶, reaches ½ and holds it.</p>
@@ -512,7 +512,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; sin(Quantity(0.5))</span>
 <span class="out">Quantity(0.479425538604203, 1, radius=1.2431571681216508e-16)</span>
 <span class="in">&gt;&gt;&gt; sin(Quantity(8.0))</span>
-<span class="out">Quantity(0.9893582466234142, 1, radius=4.49887030587944e-13)</span>
+<span class="out">Quantity(0.9893582466234142, 1, radius=4.4988703058794503e-13)</span>
 <span class="in">&gt;&gt;&gt; sin(Quantity(8.5))</span>
 <span class="out err">ValueError: angle 8.5 is beyond ±8.0 rad: reduce it first</span></code></pre></div></div>
   <p>A launch angle never comes near the limit. Tier 6's bodies turn through many turns, and before it takes a sine it brings each angle back into (−π, π] by whole turns, <var>θ</var> − 2π<var>k</var>, with π's range counted <var>k</var> times (<code>engine/tier6_rotation/body.py</code>, <code>reduced</code>).</p>
@@ -522,23 +522,23 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§6</span>A length that never goes below zero</h2>
   <p>A vector's Euclidean length is Pythagoras's, |<var>v</var>| = √(<var>v</var><sub>1</sub>² + … + <var>v</var><sub><var>N</var></sub>²). A walk 3 m east and 4 m north ends 5 m away, exactly: 9 + 16 = 25, and √25 = 5 with no rounding at all.</p>
   <p>The sum of squares cannot be negative, yet its range can reach below zero. A component of 0 ± <var>r</var>, a body at rest within rounding, has a square of 0 ± <var>r</var>² by the engine's product rule, and the range [−<var>r</var>², <var>r</var>²] holds negative values. The square root of such a range is refused <a class="aid" href="correctness.html#assumption-A0.11">A0.11</a>. The length knows better, and cuts the range at zero <a class="aid" href="correctness.html#assumption-A1.3">A1.3</a>:</p>
-  <figure class="code"><figcaption><span class="code-name">Vector.magnitude</span><span class="code-where">engine/tier1_vectors/vector.py · lines 167–183</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/vector.py" data-first="167" data-last="183"><span class="ln" data-n="167">    <span class="t-k">def</span> <span class="t-f">magnitude</span>(self):</span>
-<span class="ln" data-n="168">        <span class="t-d">"""The vector's Euclidean length, by Pythagoras (A1.3).</span></span>
-<span class="ln" data-n="169"></span>
-<span class="ln" data-n="170"><span class="t-d">            |v| = √(Σ v_i²)</span></span>
-<span class="ln" data-n="171"></span>
-<span class="ln" data-n="172"><span class="t-d">        A sum of squares is never negative: where rounding takes its range below zero,</span></span>
-<span class="ln" data-n="173"><span class="t-d">        the range is cut at zero.</span></span>
-<span class="ln" data-n="174"><span class="t-d">        """</span></span>
-<span class="ln" data-n="175">        total = self.components[<span class="t-n">0</span>] * self.components[<span class="t-n">0</span>]</span>
-<span class="ln" data-n="176">        <span class="t-k">for</span> component <span class="t-k">in</span> self.components[<span class="t-n">1</span>:]:</span>
-<span class="ln" data-n="177">            total = total + component * component</span>
-<span class="ln" data-n="178">        <span class="t-k">if</span> total.lower &gt;= <span class="t-n">0.0</span>:</span>
-<span class="ln" data-n="179">            <span class="t-k">return</span> sqrt(total)</span>
-<span class="ln" data-n="180">        <span class="t-c"># [0, U] as midpoint U/2 and radius U/2: both halvings are exact, so the range's</span></span>
-<span class="ln" data-n="181">        <span class="t-c"># lower end is exactly zero and its upper end exactly U.</span></span>
-<span class="ln" data-n="182">        reach = sqrt(Quantity(total.upper, total.dimension)).upper</span>
-<span class="ln" data-n="183">        <span class="t-k">return</span> Quantity(<span class="t-n">0.5</span> * reach, total.dimension.root(), <span class="t-n">0.5</span> * reach)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Vector.magnitude</span><span class="code-where">engine/tier1_vectors/vector.py · lines 177–193</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/vector.py" data-first="177" data-last="193"><span class="ln" data-n="177">    <span class="t-k">def</span> <span class="t-f">magnitude</span>(self):</span>
+<span class="ln" data-n="178">        <span class="t-d">"""The vector's Euclidean length, by Pythagoras (A1.3).</span></span>
+<span class="ln" data-n="179"></span>
+<span class="ln" data-n="180"><span class="t-d">            |v| = √(Σ v_i²)</span></span>
+<span class="ln" data-n="181"></span>
+<span class="ln" data-n="182"><span class="t-d">        A sum of squares is never negative: where rounding takes its range below zero,</span></span>
+<span class="ln" data-n="183"><span class="t-d">        the range is cut at zero.</span></span>
+<span class="ln" data-n="184"><span class="t-d">        """</span></span>
+<span class="ln" data-n="185">        total = self.components[<span class="t-n">0</span>] * self.components[<span class="t-n">0</span>]</span>
+<span class="ln" data-n="186">        <span class="t-k">for</span> component <span class="t-k">in</span> self.components[<span class="t-n">1</span>:]:</span>
+<span class="ln" data-n="187">            total = total + component * component</span>
+<span class="ln" data-n="188">        <span class="t-k">if</span> total.lower &gt;= <span class="t-n">0.0</span>:</span>
+<span class="ln" data-n="189">            <span class="t-k">return</span> sqrt(total)</span>
+<span class="ln" data-n="190">        <span class="t-c"># [0, U] as midpoint U/2 and radius U/2: both halvings are exact, so the range's</span></span>
+<span class="ln" data-n="191">        <span class="t-c"># lower end is exactly zero and its upper end exactly U.</span></span>
+<span class="ln" data-n="192">        reach = sqrt(Quantity(total.upper, total.dimension)).upper</span>
+<span class="ln" data-n="193">        <span class="t-k">return</span> Quantity(<span class="t-n">0.5</span> * reach, total.dimension.root(), <span class="t-n">0.5</span> * reach)</span></code></pre></div></figure>
   <p>The range [0, <var>U</var>] is written as the midpoint <var>U</var>/2 with radius <var>U</var>/2. Both halvings are exact in binary, so the lower end is exactly zero and the upper end exactly <var>U</var>.</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier1_vectors.vector import Vector2</span>
 <span class="in">&gt;&gt;&gt; Vector2(decimal("3", METRE), decimal("4", METRE)).magnitude()</span>

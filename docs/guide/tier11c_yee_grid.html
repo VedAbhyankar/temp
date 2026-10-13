@@ -568,23 +568,23 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="dispersion">
   <h2><span class="sec">§4</span>What the grid does to a wave</h2>
   <p>The same relation says how fast a wave of wavelength λ runs on the grid. Nature's wave has ω = <var>c</var> |<var>k</var>|; the grid's has sin(ω d<var>t</var> / 2) = <var>S</var> σ, so its phase speed is ω / (<var>c</var> |<var>k</var>|) of <var>c</var>, with the arcsine of <var>S</var> σ in place of <var>S</var> |<var>k</var>| d<var>s</var> / 2. At <var>S</var> = 1 on a line the two agree for every <var>k</var>; for <var>S</var> below 1 the grid's waves run slow, shorter ones the slower. <code>phase_error</code> computes the error as a proven range, from the exact relation:</p>
-  <figure class="code"><figcaption><span class="code-name">phase_error</span><span class="code-where">engine/tier11c_fields_that_move/dispersion.py · lines 52–68</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier11c_fields_that_move/dispersion.py" data-first="52" data-last="68"><span class="ln" data-n="52"><span class="t-k">def</span> <span class="t-f">phase_error</span>(cells_per_wavelength, courant, direction=(<span class="t-n">1.0</span>,)):</span>
-<span class="ln" data-n="53">    <span class="t-d">"""The relative error of the grid's phase speed, omega / (c |k|) - 1, for a plane wave</span></span>
-<span class="ln" data-n="54"><span class="t-d">    of `cells_per_wavelength` cells a wavelength along the unit `direction` (one entry per</span></span>
-<span class="ln" data-n="55"><span class="t-d">    axis), at Courant number S: exact, as a proven range (A11.38).</span></span>
-<span class="ln" data-n="56"></span>
-<span class="ln" data-n="57"><span class="t-d">        omega dt / 2 = asin(S sigma),  c |k| dt / 2 = S pi / N,  sigma^2 = sum sin^2(pi n_i / N)</span></span>
-<span class="ln" data-n="58"><span class="t-d">    """</span></span>
-<span class="ln" data-n="59">    S, N = Quantity(<span class="t-b">float</span>(courant)), <span class="t-b">float</span>(cells_per_wavelength)</span>
-<span class="ln" data-n="60">    sigma2 = Quantity(<span class="t-n">0.0</span>)</span>
-<span class="ln" data-n="61">    <span class="t-k">for</span> n_i <span class="t-k">in</span> direction:</span>
-<span class="ln" data-n="62">        theta = PI * Quantity(<span class="t-b">float</span>(<span class="t-b">abs</span>(n_i))) / N</span>
-<span class="ln" data-n="63">        sigma2 = sigma2 + calculus.sin(theta) * calculus.sin(theta)</span>
-<span class="ln" data-n="64">    norm = math.fsum(n * n <span class="t-k">for</span> n <span class="t-k">in</span> direction)</span>
-<span class="ln" data-n="65">    <span class="t-k">if</span> <span class="t-b">abs</span>(norm - <span class="t-n">1.0</span>) &gt; <span class="t-n">1e-12</span>:</span>
-<span class="ln" data-n="66">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a direction is a unit vector, not {direction!r}"</span>)</span>
-<span class="ln" data-n="67">    sigma = calculus.sqrt(sigma2) <span class="t-k">if</span> sigma2.value &gt; <span class="t-n">0.0</span> <span class="t-k">else</span> Quantity(<span class="t-n">0.0</span>)</span>
-<span class="ln" data-n="68">    <span class="t-k">return</span> asin(S * sigma) / (S * PI / N) - <span class="t-n">1.0</span></span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">phase_error</span><span class="code-where">engine/tier11c_fields_that_move/dispersion.py · lines 69–85</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier11c_fields_that_move/dispersion.py" data-first="69" data-last="85"><span class="ln" data-n="69"><span class="t-k">def</span> <span class="t-f">phase_error</span>(cells_per_wavelength, courant, direction=(<span class="t-n">1.0</span>,)):</span>
+<span class="ln" data-n="70">    <span class="t-d">"""The relative error of the grid's phase speed, omega / (c |k|) - 1, for a plane wave</span></span>
+<span class="ln" data-n="71"><span class="t-d">    of `cells_per_wavelength` cells a wavelength along the unit `direction` (one entry per</span></span>
+<span class="ln" data-n="72"><span class="t-d">    axis), at Courant number S: exact, as a proven range (A11.38).</span></span>
+<span class="ln" data-n="73"></span>
+<span class="ln" data-n="74"><span class="t-d">        omega dt / 2 = asin(S sigma),  c |k| dt / 2 = S pi / N,  sigma^2 = sum sin^2(pi n_i / N)</span></span>
+<span class="ln" data-n="75"><span class="t-d">    """</span></span>
+<span class="ln" data-n="76">    S, N = Quantity(<span class="t-b">float</span>(courant)), <span class="t-b">float</span>(cells_per_wavelength)</span>
+<span class="ln" data-n="77">    sigma2 = Quantity(<span class="t-n">0.0</span>)</span>
+<span class="ln" data-n="78">    <span class="t-k">for</span> n_i <span class="t-k">in</span> direction:</span>
+<span class="ln" data-n="79">        theta = PI * Quantity(<span class="t-b">float</span>(<span class="t-b">abs</span>(n_i))) / N</span>
+<span class="ln" data-n="80">        sigma2 = sigma2 + calculus.sin(theta) * calculus.sin(theta)</span>
+<span class="ln" data-n="81">    norm = math.fsum(n * n <span class="t-k">for</span> n <span class="t-k">in</span> direction)</span>
+<span class="ln" data-n="82">    <span class="t-k">if</span> <span class="t-b">abs</span>(norm - <span class="t-n">1.0</span>) &gt; <span class="t-n">1e-12</span>:</span>
+<span class="ln" data-n="83">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a direction is a unit vector, not {direction!r}"</span>)</span>
+<span class="ln" data-n="84">    sigma = calculus.sqrt(sigma2) <span class="t-k">if</span> sigma2.value &gt; <span class="t-n">0.0</span> <span class="t-k">else</span> Quantity(<span class="t-n">0.0</span>)</span>
+<span class="ln" data-n="85">    <span class="t-k">return</span> asin(S * sigma) / (S * PI / N) - <span class="t-n">1.0</span></span></code></pre></div></figure>
   <p>Along an axis with 10 cells to a wavelength and <var>S</var> = 0.5, the error is −1.241%: after 10 wavelengths, 100 cells, the pulse is 1.24 cells behind where light would put it. Across a diagonal the same wave runs slow by a third as much, and at <var>S</var> = 1/√2 on a plane the diagonal wave is exact. Doubling the cells to a wavelength cuts the error by four, the mark of a second-order scheme:</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier11c_fields_that_move.dispersion import diagonal, phase_error</span>
 <span class="in">&gt;&gt;&gt; [round(100 * phase_error(n, 0.5).value, 4) for n in (10, 20, 40)]</span>

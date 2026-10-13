@@ -33,6 +33,8 @@ from engine.tier0_kinematics_scalar.quantity import (
     quoted,
     require,
     sqrt,
+    written_range,
+    rounded_up,
 )
 
 
@@ -351,6 +353,51 @@ def test_results_too_small_for_a_normal_number_still_hold_the_exact_answer():
     root = sqrt(Quantity(3e-320, METRE * METRE))
     assert Fraction(root.lower) ** 2 <= Fraction(3e-320) <= Fraction(root.upper) ** 2
     assert (Quantity(1e-310, METRE) + Quantity(2e-310, METRE)).radius == 0.0  # sums are exact
+
+
+def test_the_written_range_holds_the_computed_range():
+    """The text of a range holds the computed range in exact rationals (A0.8, F2)."""
+    def parse_written_range(text):
+        """Parse 'v ± r' or '|x| ≤ b' from written_range output into (lower, upper) as Fractions."""
+        if " ± " in text:
+            parts = text.split(" ± ")
+            midpoint_str = parts[0].strip()
+            radius_str = parts[1].strip()
+            midpoint = Fraction(midpoint_str)
+            radius = Fraction(radius_str)
+            return midpoint - radius, midpoint + radius
+        elif "|x| ≤" in text:
+            bound_str = text.split("≤")[1].strip()
+            bound = Fraction(bound_str)
+            return -bound, bound
+        else:
+            # No radius, exact value
+            midpoint = Fraction(text.strip())
+            return midpoint, midpoint
+
+    # Test case 1: Quantity(1.23456789, radius=1e-9)
+    q1 = Quantity(1.23456789, radius=1e-9)
+    text1 = str(q1)
+    lower1, upper1 = parse_written_range(text1)
+    assert lower1 <= Fraction(q1.value) - Fraction(q1.radius), f"text '{text1}' excludes lower end"
+    assert upper1 >= Fraction(q1.value) + Fraction(q1.radius), f"text '{text1}' excludes upper end"
+
+    # Test case 2: Quantity(1.23456, radius=1e-5) with format spec ".3f"
+    q2 = Quantity(1.23456, radius=1e-5)
+    text2 = format(q2, ".3f")
+    lower2, upper2 = parse_written_range(text2)
+    assert lower2 <= Fraction(q2.value) - Fraction(q2.radius), f"text '{text2}' excludes lower end"
+    assert upper2 >= Fraction(q2.value) + Fraction(q2.radius), f"text '{text2}' excludes upper end"
+
+    # Test case 3: written_range directly with small value and large radius
+    text3 = written_range(2.0**-60, 1.5)
+    lower3, upper3 = parse_written_range(text3)
+    assert lower3 <= Fraction(2.0**-60) - Fraction("1.5"), f"text '{text3}' excludes lower end"
+    assert upper3 >= Fraction(2.0**-60) + Fraction("1.5"), f"text '{text3}' excludes upper end"
+
+    # Test case 4: rounded_up(0.1)
+    written = f"{rounded_up(0.1):.2g}"  # binary64(0.1) lies above the decimal 0.1
+    assert Fraction(written) >= Fraction(0.1), f"'{written}' stands for less than binary64(0.1)"
 
 
 @pytest.mark.parametrize("text", ["1e", "1E", "+-1", "--1", "-+1", "1e+-2", "1e--2", "²", "1e²"])

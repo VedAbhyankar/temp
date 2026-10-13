@@ -455,7 +455,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="out">Quantity(0.0, m^2, radius=6.210414493603889e-11)</span>
 <span class="in">&gt;&gt;&gt; train = lorentz.Boost(along("0.6"))</span>
 <span class="in">&gt;&gt;&gt; spacetime.interval(train.event(sent), train.event(got))</span>
-<span class="out">Quantity(0.0, m^2, radius=4.871030219328758e-10)</span>
+<span class="out">Quantity(0.0, m^2, radius=4.871030219328772e-10)</span>
 <span class="in">&gt;&gt;&gt; (got - sent).magnitude()</span>
 <span class="out err">TypeError: a 4-vector's Euclidean length differs from frame to frame: measure it by minkowski() (A13.2)</span></code></pre></div></div>
 </section>
@@ -481,7 +481,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; front = spacetime.event(lit, Vector2(decimal("150", METRE), 0.0 * METRE))</span>
 <span class="in">&gt;&gt;&gt; ground = lorentz.Boost(along("-0.6"))</span>
 <span class="in">&gt;&gt;&gt; print(spacetime.time_of(ground.event(rear)), spacetime.time_of(ground.event(front)))</span>
-<span class="out">2.50173e-07 ± 1.5e-21 s 1.00069e-06 ± 1.6e-21 s</span>
+<span class="out">2.50173e-07 ± 7.2e-14 s 1.00069e-06 ± 2.3e-12 s</span>
 <span class="in">&gt;&gt;&gt; spacetime.separation_kind(rear, front)</span>
 <span class="out">'spacelike'</span></code></pre></div></div>
   <p class="note">The pair is spacelike, so its order depends on the frame <a class="aid" href="correctness.html#assumption-A13.3">A13.3</a>.</p>
@@ -496,7 +496,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="70">    <span class="t-k">return</span> share / (sqrt(<span class="t-n">1.0</span> + share) + <span class="t-n">1.0</span>)</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; car = lorentz.proper_velocity(Vector2(decimal("30", MS), 0.0 * MS))</span>
 <span class="in">&gt;&gt;&gt; lorentz.gamma_minus_one(car)</span>
-<span class="out">Quantity(5.0069252522413214e-15, 1, radius=4.7278707195524026e-30)</span>
+<span class="out">Quantity(5.0069252522413214e-15, 1, radius=4.727870719552416e-30)</span>
 <span class="in">&gt;&gt;&gt; lorentz.gamma(car) - 1.0</span>
 <span class="out">Quantity(4.884981308350689e-15, 1, radius=1.3286558531878311e-16)</span></code></pre></div></div>
   <p class="note">The quotient carries a range of 5 parts in 10¹⁶ of its value. The difference of γ and 1 reads 4.885 × 10⁻¹⁵ with a range of 2.7% of its value: the rounding of γ near 1 is a fixed 10⁻¹⁶, and subtracting 1 leaves it standing beside a number of 10⁻¹⁵.</p>
@@ -519,11 +519,11 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; g = Vector2(decimal("9.82022", METRE_PER_SECOND_SQUARED), 0.0 * METRE_PER_SECOND_SQUARED)</span>
 <span class="in">&gt;&gt;&gt; ship = closed_form.ConstantForce(Vector2(0.0 * METRE, 0.0 * METRE), Vector2(0.0 * MS, 0.0 * MS), g)</span>
 <span class="in">&gt;&gt;&gt; ship.velocity(year)[0] / C</span>
-<span class="out">Quantity(0.7187333953622042, 1, radius=4.908806569990611e-16)</span>
+<span class="out">Quantity(0.7187333953622042, 1, radius=4.90880656999062e-16)</span>
 <span class="in">&gt;&gt;&gt; ship.position(year)[0] / (C * year)</span>
-<span class="out">Quantity(0.4239600229833857, 1, radius=5.801530482309712e-16)</span>
+<span class="out">Quantity(0.4239600229833857, 1, radius=5.801530482309726e-16)</span>
 <span class="in">&gt;&gt;&gt; ship.proper_time(year) / year</span>
-<span class="out">Quantity(0.8754950072152725, 1, radius=1.8316961393502146e-15)</span></code></pre></div></div>
+<span class="out">Quantity(0.8754950072152725, 1, radius=1.831696139350218e-15)</span></code></pre></div></div>
 </section>
 
 <section id="mass">
@@ -542,7 +542,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; left = dynamics.RelativisticParticle(Vector2(0.0 * METRE, 0.0 * METRE), along("0.6"), one)</span>
 <span class="in">&gt;&gt;&gt; right = dynamics.RelativisticParticle(Vector2(0.0 * METRE, 0.0 * METRE), along("-0.6"), one)</span>
 <span class="in">&gt;&gt;&gt; collisions.sticking(left, right)</span>
-<span class="out">(Quantity(2.5, kg, radius=9.539952737841405e-15), Vector(Quantity(0.0, m/s, radius=2.5971478696473933e-07), Quantity(0.0, m/s, radius=0.0)))</span></code></pre></div></div>
+<span class="out">(Quantity(2.5, kg, radius=9.539952737841443e-15), Vector(Quantity(0.0, m/s, radius=2.5971478696474e-07), Quantity(0.0, m/s, radius=0.0)))</span></code></pre></div></div>
   <p class="note">Two balls of 1 kg at ±0.6 c stick into 2.5 kg at rest: the kinetic energy became heat, and heat weighs.</p>
 </section>
 
@@ -557,11 +557,11 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="19"><span class="t-d">    u is Newton's velocity, read as the proper velocity; it may exceed c (A13.13)."""</span></span>
 <span class="ln" data-n="20">    <span class="t-k">return</span> lorentz.gamma_minus_one(u, c)</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; limits.speed_error(along("0.044733"))</span>
-<span class="out">Quantity(0.0010000206238759118, 1, radius=6.187050838646272e-19)</span>
+<span class="out">Quantity(0.0010000206238759118, 1, radius=6.187050838646285e-19)</span>
 <span class="in">&gt;&gt;&gt; limits.speed_error(Vector2(decimal("30", MS), 0.0 * MS))</span>
-<span class="out">Quantity(5.006925252241271e-15, 1, radius=1.3443231588664626e-30)</span>
+<span class="out">Quantity(5.006925252241271e-15, 1, radius=1.344323158866465e-30)</span>
 <span class="in">&gt;&gt;&gt; limits.kinetic_energy_error(along("0.6"))</span>
-<span class="out">Quantity(0.2799999999999999, 1, radius=1.9992218536301843e-15)</span></code></pre></div></div>
+<span class="out">Quantity(0.2799999999999999, 1, radius=1.9992218536301953e-15)</span></code></pre></div></div>
 </section>
 
 <section id="sources">
