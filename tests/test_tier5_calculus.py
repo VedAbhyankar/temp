@@ -107,7 +107,7 @@ def test_every_calculus_assumption_names_code_that_cites_it():
 
 
 def test_cached_sine_still_checks_dimension():
-    """Re-opening 9 (Rigour sweep S2): the cached sine checks the dimension first (A1.9).
+    """Re-opening 21 (rigour sweep S2): the cached sine checks the dimension first (A1.9).
 
     sin(Quantity(0.5)) caches the result, but sin(Quantity(0.5, METRE)) must refuse
     before returning the cached result, since angles must be dimensionless."""
