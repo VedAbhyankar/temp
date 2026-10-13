@@ -1,11 +1,16 @@
 """Tier 11c: what the grid's dispersion proves, and what refinement estimates."""
 
 import math
+import signal
+from decimal import Decimal, localcontext
 
 import pytest
 
+from engine.tier0_kinematics_scalar.quantity import Quantity
 from engine.tier11c_fields_that_move import dispersion, refinement
 from engine.tier11c_fields_that_move.yee import YeeGrid
+from engine.tier1_vectors.angles import PI
+from tests.rigor_helpers import holds
 
 
 @pytest.mark.parametrize(
@@ -87,3 +92,54 @@ def test_a_pulse_from_a_source_converges_at_second_order():
     order = refinement.observed_order(coarse, fine, finest)
     assert refinement.trusted(order), order
     assert abs(finest - fine) < refinement.estimate(coarse, fine)
+
+
+
+def _asin_near_one_60(k):
+    """asin(1 - 2^-(2k+1)) to 60 digits: pi/2 - 2 asin(s) with s = sqrt((1 - x)/2) = 2^-(k+1),
+    asin(s) by its series sum (2n)! s^(2n+1) / (4^n (n!)^2 (2n+1)), summed at 80 digits."""
+    with localcontext() as ctx:
+        ctx.prec = 80
+        s = Decimal(2) ** -(k + 1)
+        term, total, n = s, Decimal(0), 0
+        while term > Decimal(10) ** -78:
+            total += term / (2 * n + 1)
+            term = term * s * s * (2 * n + 1) / (2 * n + 2)
+            n += 1
+        ctx.prec = 60
+        return +(PI_60 / 2 - 2 * total)
+
+
+PI_60 = Decimal("3.14159265358979323846264338327950288419716939937510582097494")
+
+
+def test_asin_near_one_stops():
+    """asin(1 - 2^-53) returns within 2 s and holds pi/2 - 2 asin(2^-27) = 1.5707963118937354...,
+    its upper end at (pi/2).upper but for the range's outward rounding (A11.38)."""
+
+    def timeout_handler(signum, frame):
+        raise TimeoutError("asin took too long")
+
+    signal.signal(signal.SIGALRM, timeout_handler)
+    signal.alarm(2)
+    try:
+        result = dispersion.asin(Quantity(1.0 - 2.0**-53))
+    finally:
+        signal.alarm(0)
+    assert holds(result, _asin_near_one_60(26))
+    cap = (PI / 2.0).upper
+    assert result.upper <= cap + 4.0 * math.ulp(cap)
+
+
+def test_asin_holds_its_value_where_the_sine_resolves_it():
+    """asin(1 - 2^-21) = pi/2 - 2 asin(2^-11), held in a range far narrower than the cap's."""
+    result = dispersion.asin(Quantity(1.0 - 2.0**-21))
+    assert holds(result, _asin_near_one_60(10))
+    assert result.upper - result.lower < 1e-11
+
+
+def test_asin_refuses_outside_domain():
+    """asin refuses x at 1, above 1 and below 0 (A11.38)."""
+    for x in (1.0, 1.0000001, 1.5, -1e-300):
+        with pytest.raises(ValueError, match="A11.38"):
+            dispersion.asin(Quantity(x))
