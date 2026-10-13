@@ -184,6 +184,14 @@ State of the work when it stopped:
   tool `tools/rigor_audit.py` and its first report `docs/RIGOR_AUDIT.md`, built by Haiku, its rules to be reviewed by
   Opus) and `wip/rigor-tier0` (Opus's audit of Tier 0's `Quantity`, `docs/rigor/tier0_quantity_audit.md`, with the
   ordered fix sprints). A new session takes both branches up from where they stand.
+- The second account's coordinating session (from 2026-10-13, morning) found: `wip/rigor-tier0` held no work on
+  origin (the Tier 0 audit was lost), and `wip/rigor-datasets` (tools/datasets_audit.py, its report, St Paul's figures
+  with half a printed unit as their bound, the verdict test failing on purpose) was pushed after this section was
+  written. In flight, each on its branch: the Opus review of the audit's rules (`wip/rigor-audit`); the Opus audit
+  of `Quantity`, redone (`wip/rigor-tier0`); the Opus audit of the elementary functions written separately in ten
+  tiers (`wip/rigor-functions`); the inventory of every mathematical operation on main and the open branches
+  (`wip/rigor-operators`, Haiku); the Opus review of `wip/rigor-datasets` against DATA.md's rule that printed digits
+  are no measure of precision.
 
 The other sessions of the first account, all idle (the new account cannot reach them; the owner can):
 
