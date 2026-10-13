@@ -97,3 +97,29 @@ def test_a_long_run_refuses_what_a5_29_rules_out():
     with pytest.raises(ValueError, match="met"):
         LongRun(["A", "B"], [SUN_GM, SUN_GM], [place("1", "0", "0")] * 2,
                 [speed("0", "0", "0")] * 2).accelerations()  # fmt: skip
+
+
+def test_a_long_run_tolerance_for_whole_steps_is_rigorous():
+    """The whole-steps tolerance is derived from the roundings of h, duration and count*h (A5.29)."""
+    # A duration of count·h plus 1e-10 of itself, for count 10^3 and h = 0.001 s, is refused
+    # because 1e-10 is much larger than the accumulated rounding error.
+    h = 0.001
+    count = 1000
+    duration_exact = count * h  # 1.0
+    duration_off = duration_exact * (1.0 + 1e-10)
+    run = circle()
+    with pytest.raises(ValueError, match="whole number of steps"):
+        run.run(h, duration_off)
+
+    # A duration of exactly count·h (built as decimals) is accepted.
+    h = 0.001
+    duration = 1.0  # exactly count * h for count = 1000
+    run = circle()
+    run.run(h, duration)  # Should not raise
+
+    # A duration of 10^6 steps of h = 1e-6 s is accepted.
+    h = 1e-6
+    count = 1000000
+    duration = count * h  # 1.0 exactly
+    run = circle()
+    run.run(h, duration)  # Should not raise
