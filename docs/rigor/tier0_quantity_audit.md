@@ -155,9 +155,13 @@ Proof the worker follows, and the reviewer checks:
 3. Q = _up(|q| + h) ≥ |q| + h ≥ |a0/b0| (one rounding, under seven: Q8).
 4. N = _up(ra + fl₀(Q·rb)) where fl₀ rounds to nearest with an underflowed product moved to 2^-1074: two roundings,
    both under the seven of Q8, and the subnormal error of the product feeds a sum: N ≥ ra + Q·rb.
-5. d = fl(|b0| − rb). If the exact difference is below 2^-1021, the subtraction is exact (with gradual underflow, a
-   difference x − y of two floats with |x − y| < 2^-1021 is representable: Hauser 1996, Theorem 3.4.1; Muller et al.,
-   Handbook of Floating-Point Arithmetic, 2nd ed. 2018, section 4.2, the reviewer confirms the numbering), and it is
+5. d = fl(|b0| − rb). If the exact difference is below 2^-1021, the subtraction is exact. Every binary64 number is a
+   whole multiple of 2^-1074, so |b0| − rb is k·2^-1074 for a whole k, and k < 2^53 when the difference is below
+   2^-1021. Every such multiple is a binary64 number: subnormal for k < 2^52, and in the binade [2^-1022, 2^-1021),
+   whose spacing is 2^-1074, for 2^52 ≤ k < 2^53. This needs gradual underflow (A0.7), the hypothesis of Hauser's
+   lemma (Hauser 1996, ACM TOPLAS 18(2), section 3; Muller et al., Handbook of Floating-Point Arithmetic, 2nd ed.
+   2018, section 4.2, exact operations). Rounding is monotone and 2^-1021 is a binary64 number, so the computed d
+   is below 2^-1021 exactly when the exact difference is, and the code may test d. The difference is
    positive because |b0| > rb. Otherwise d is normal and D = _down(d) ≤ |b0| − rb by Q9; D ≥ 2^-1021(1 − 8u) > 0.
 6. N/D ≥ (ra + |a0/b0| rb)/(|b0| − rb) before rounding. fl(N/D) is below N/D by at most u relative when normal and by
    2^-1075 absolute when subnormal; the sum h + fl(N/D) adds one rounding; `_up` covers two roundings and two

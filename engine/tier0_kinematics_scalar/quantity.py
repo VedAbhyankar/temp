@@ -389,14 +389,16 @@ class Quantity:
         p, e = _two_product(q, b)
         exact = e is not None and p == a and e == 0.0
         h = 0.0 if exact else _half_ulp(q)
-        radius = h
+        radius = h  # A0.8: the midpoint's rounding alone, when both ranges are points
         if self.radius or other.radius:
             # |(a + da)/(b + db) - a/b| <= (ra + |a/b|·rb) / (|b| − rb)
             Q = _up(abs(q) + h)  # Q ≥ |a/b|
             N = _up(self.radius + _product_floored(Q, other.radius))  # N ≥ ra + |a/b|·rb
             d = abs(b) - other.radius  # positive, since |b| > rb was checked
+            # Below 2**-1021 d is exact: every float is a whole multiple of 2**-1074, and every
+            # such multiple below 2**53 * 2**-1074 = 2**-1021 is a float.
             D = d if d < 2.0**-1021 else _down(d)  # D ≤ |b| − rb and D > 0
-            radius += _up(h + N / D)  # A0.8
+            radius = _up(h + N / D)  # A0.8: h + (ra + |a/b|·rb) / (|b| − rb), two roundings under _up
         return _make(q, self.dimension / other.dimension, _up(radius))
 
     def __rtruediv__(self, other):
