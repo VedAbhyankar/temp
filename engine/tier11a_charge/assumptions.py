@@ -72,15 +72,12 @@ ASSUMPTIONS = (
        ["magnetic.WireSegment._geometry", "magnetic.Loop.field_at", "magnetic.WireSegment"],
        [f"{_M}test_a_long_wires_field_times_the_distance_is_constant",
         f"{_M}test_b_is_the_curl_of_a_and_has_no_divergence_in_space_and_in_a_plane"]),
-    _a(10, "Functions with proven ranges",
-       "exp, log, atan and powers are summed from series with their tails bounded; K and E by "
-       "the arithmetic-geometric mean, bracketed, with the remainder of E's sum bounded; for an "
-       "m whose range is wider than 1e-13, by their values at its two ends, since K rises and E "
-       "falls on [0, 1).",
-       ["elliptic.k_integral", "elliptic.e_integral", "elliptic._by_its_ends", "functions.exp",
-        "functions.log", "functions.atan"],
-       [f"{_M}test_k_and_e_and_the_series_functions_hold_their_exact_values",
-        f"{_M}test_a_loops_field_at_a_ranged_place_holds_the_field_at_every_place_in_the_range"]),
+    _a(10, "atan2 refuses a range across the negative x axis",
+       "atan2(y, x) for x < 0 returns atan(y/x) ± π chosen by y's sign, or refuses when y's "
+       "range spans y = 0: no single formula holds the whole range, and the angle maps to both "
+       "sides of ±π, which cannot be enclosed by a single interval in (-π, π].",
+       ["functions.atan2"],
+       [f"tests/test_tier11a_functions.py::test_atan2_refuses_across_the_cut"]),
     _a(11, "A magnet is a point dipole",
        "A magnet's field is a point dipole's; it feels the force grad(m . B) and the torque m x B.",
        ["dipole.force_on_dipole", "dipole.torque_on_dipole", "dipole.dipole_energy",

@@ -273,6 +273,10 @@ Thomson's tables of 1897 and the geomagnetic field at Copenhagen in 1820 are unr
 2. Earnshaw's saddle falls across the plane of the square; in the plane the curvature is the same in every direction (above).
 3. The field at R/2 at Plimpton and Lawton's bound is 3.94 × 10⁻¹⁰ k Q/R²; the plan's 5.0 × 10⁻¹⁰ is corrected (above).
 
+### Re-openings
+
+- atan2 refuses a range across the negative x axis (A11.10), rigour sweep S1.
+
 ### The triggers to leave
 
 `tests/test_tier11a_triggers.py` holds two strict expected failures: a magnet pushed into a ring drives no current in it (Tier 11b's trigger), and a charged gas has no temperature (Tier 12's).

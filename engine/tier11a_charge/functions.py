@@ -140,12 +140,16 @@ def atan2(y, x):
         return atan(y / x)
     if x.upper < 0.0:
         turn = atan(y / x)
-        return turn + PI if y.value >= 0.0 else turn - PI
+        if y.lower >= 0.0:  # A11.10: y is wholly non-negative
+            return turn + PI
+        if y.upper < 0.0:  # A11.10: y is wholly negative
+            return turn - PI
+        raise IndeterminateError(f"atan2({y}, {x}): y's range crosses zero on negative x axis (A11.10)")  # A11.10
     if y.lower > 0.0:
         return PI / 2.0 - atan(x / y)
     if y.upper < 0.0:
         return -PI / 2.0 - atan(x / y)
-    raise IndeterminateError(f"the point ({x}, {y}) may be the origin, which has no angle")
+    raise IndeterminateError(f"the point ({x}, {y}) may be the origin, which has no angle (A11.10)")  # A11.10
 
 
 def asin(s):
