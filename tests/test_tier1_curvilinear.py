@@ -173,6 +173,35 @@ def test_central_differences_hold_the_exact_velocity_and_acceleration_within_the
         assert vectors_agree(v, exact.v) and vectors_agree(a, exact.a)
 
 
+def test_derivative_bounds_with_signed_lengths_hold_for_negative_radius_and_amplitude():
+    # Regression test for defect D2: the circle's, cycloid's and sine road's third and fourth
+    # derivative bounds must take the absolute value of a signed radius or amplitude (A1.24).
+    t = decimal("1", SECOND)
+    h = decimal("0.01", SECOND)
+
+    # Test circle with negative radius (still a valid path, just mirrored)
+    ring_neg = path.circle(ORIGIN, decimal("-2", METRE), Quantity(0.0), decimal("3", PS))
+    exact_neg = ring_neg.state(t)
+    before_neg, after_neg = ring_neg.position(t - h), ring_neg.position(t + h)
+    v_neg = path.sampled_velocity(before_neg, after_neg, h, ring_neg.bound(3, t - h, t + h))
+    assert vectors_agree(v_neg, exact_neg.v)
+
+    # Test sine road with negative amplitude (mirrored about the x-axis)
+    road_neg = path.sine(ORIGIN, decimal("15", METRE_PER_SECOND), decimal("-0.5", METRE),
+                         Quantity(0.0314159, METRE**-1))  # fmt: skip
+    exact_road_neg = road_neg.state(t)
+    before_road_neg, after_road_neg = road_neg.position(t - h), road_neg.position(t + h)
+    v_road_neg = path.sampled_velocity(before_road_neg, after_road_neg, h,
+                                       road_neg.bound(3, t - h, t + h))  # fmt: skip
+    assert vectors_agree(v_road_neg, exact_road_neg.v)
+
+    # Every third and fourth derivative bound of a mirrored path is a size: never below zero.
+    wheel_neg = path.cycloid(ORIGIN, decimal("-0.3", METRE), decimal("2", PS))
+    for mirrored in (ring_neg, road_neg, wheel_neg):
+        for order in (3, 4):
+            assert mirrored.bound(order, t - h, t + h).lower >= 0.0
+
+
 def test_the_truncation_is_needed_and_the_range_is_narrowest_at_a_middle_spacing():
     ring = path.circle(ORIGIN, decimal("2", METRE), Quantity(0.4), decimal("3", PS))
     t = decimal("1.3", SECOND)
