@@ -49,13 +49,17 @@ def test_r1_flags_a_math_function_imported_under_another_name():
     assert flagged("R1", files) == [(TIER2, 4)]
 
 
-def test_r1_ignores_math_calls_in_the_enclosure_module_and_outside_engine():
+def test_r1_flags_a_math_call_in_simulation_and_an_unwidened_one_in_an_enclosure_module():
     quantity = "engine/tier0_kinematics_scalar/quantity.py"
     files = {
-        quantity: "import math\n\ndef f(x):\n    return math.sqrt(x)\n",
+        quantity: (
+            "import math\n\ndef f(x):\n    return math.sqrt(x)\n\n"
+            "def g(x):\n    return math.nextafter(math.sqrt(x), math.inf)\n\n"
+            "def h(x):\n    return _up(math.exp(x))\n"
+        ),
         "simulation/scene.py": "import math\n\ndef g(x):\n    return math.exp(x)\n",
     }
-    assert flagged("R1", files) == []
+    assert flagged("R1", files) == [(quantity, 4), ("simulation/scene.py", 4)]
 
 
 def test_r1_ignores_the_constants_of_math():
@@ -75,6 +79,25 @@ def test_r1_flags_a_float_literal_return_and_arithmetic_on_a_value_attribute():
         )
     }
     assert flagged("R1", files) == [(TIER2, 2), (TIER2, 6)]
+
+
+def test_r1_flags_a_return_of_a_name_bound_to_a_bare_float_of_float_and_in_a_tuple():
+    files = {
+        TIER2: (
+            "import math\n"
+            "def f(x):\n"
+            "    y = math.sqrt(x)\n"
+            "    return y\n"
+            "\n"
+            "def g(q):\n"
+            "    return float(q)\n"
+            "\n"
+            "def h(q):\n"
+            "    w = q.upper - q.lower\n"
+            "    return q, w\n"
+        )
+    }
+    assert flagged("R1", files) == [(TIER2, 3), (TIER2, 4), (TIER2, 7), (TIER2, 11)]
 
 
 def test_r1_ignores_a_return_of_a_name_or_of_a_call():
@@ -118,9 +141,36 @@ def test_r2_flags_a_power_of_ten_form_and_a_size_below_1e_minus_6():
     assert flagged("R2", files) == [(TIER2, 2), (TIER2, 3)]
 
 
-def test_r2_ignores_equality_assignments_and_ordinary_bounds():
-    files = {TIER2: "TOL = 1e-9\n\ndef f(x):\n    return x < 0.25 and x == 1e-9\n"}
+def test_r2_ignores_equality_and_sizes_of_one_or_more():
+    files = {TIER2: "def f(x):\n    return x < 2.5 and x == 1e-9 and x > 10\n"}
     assert flagged("R2", files) == []
+
+
+def test_r2_flags_a_tolerance_assigned_given_as_a_keyword_or_a_default_and_a_size_below_one():
+    files = {
+        TIER2: (
+            "TOL = 1e-9\n"
+            "def f(x, tol=1e-12):\n"
+            "    return g(x, rel_tol=0.001) and x < 0.01\n"
+            "MARGIN = 1.0 + 2.0**-40\n"
+            "ok = math.isclose(a, b, 1e-7)\n"
+        )
+    }
+    assert flagged("R2", files) == [(TIER2, 1), (TIER2, 2), (TIER2, 3), (TIER2, 3), (TIER2, 4), (TIER2, 5)]
+
+
+def test_r2_a_comment_that_says_only_bound_or_estimate_names_no_derivation():
+    files = {
+        TIER2: (
+            "def f(x):\n"
+            "    return x < 1e-9  # a bound\n"
+            "def g(x):\n"
+            "    return x < 1e-9  # estimate\n"
+            "def h(x):\n"
+            "    return x < 1e-9  # derived from 4 unit roundoff, docs/tier_notes/tier2.md\n"
+        )
+    }
+    assert flagged("R2", files) == [(TIER2, 2), (TIER2, 4)]
 
 
 # R3: data
@@ -129,6 +179,11 @@ def test_r2_ignores_equality_assignments_and_ordinary_bounds():
 def test_r3_flags_a_figure_in_engine():
     files = {TIER2: "G = 6.674e-11\n\ng = 9.81\n"}
     assert flagged("R3", files) == [(TIER2, 1), (TIER2, 3)]
+
+
+def test_r3_flags_a_two_digit_figure_and_an_exponent_form_but_not_an_eighth():
+    files = {TIER2: "g = 9.8\nc = 3e8\nhalf = 1.5\nquarter = 0.25\ntol = 1e-9\n"}
+    assert flagged("R3", files) == [(TIER2, 1), (TIER2, 2)]
 
 
 def test_r3_ignores_counts_exponents_and_indices():
@@ -162,24 +217,47 @@ def test_r4_flags_a_citation_with_no_enforcing_line():
     assert flagged("R4", files) == [(TIER2, 2)]
 
 
-def test_r4_accepts_a_citation_on_a_raise_line_or_before_one():
+def test_r4_accepts_a_citation_on_a_raise_line_or_before_one_that_names_the_id():
     files = {
         TIER2: (
             "def f(x):\n"
             "    if x < 0:\n"
-            "        raise ValueError(x)  # A2.3: negative mass\n"
+            "        raise ValueError(f'negative mass {x} (A2.3)')  # A2.3: negative mass\n"
             "\n"
             "def g(x):\n"
             "    if x < 0:  # A2.3: x is a mass\n"
-            "        raise ValueError(x)\n"
+            "        raise ValueError('A2.3: a mass is positive')\n"
         )
     }
     assert flagged("R4", files) == []
 
 
-def test_r4_accepts_a_citation_on_a_require_call():
-    files = {TIER2: "def f(x):\n    require_positive(x)  # A2.3\n"}
-    assert flagged("R4", files) == []
+def test_r4_flags_a_raise_or_assert_whose_failure_does_not_name_the_id():
+    files = {
+        TIER2: (
+            "def f(x):\n"
+            "    if x < 0:  # A2.3\n"
+            "        raise ValueError(x)\n"
+            "    assert x < 9  # A2.4\n"
+        )
+    }
+    assert flagged("R4", files) == [(TIER2, 2), (TIER2, 4)]
+
+
+def test_r4_accepts_a_require_call_naming_the_id_or_a_helper_that_raises_it():
+    files = {
+        TIER2: (
+            "def check_finite(x):\n"
+            "    if x != x:\n"
+            "        raise ValueError('A2.5: finite')\n"
+            "def f(x):\n"
+            "    require_positive(x, 'A2.3')  # A2.3\n"
+            "    check_finite(x)  # A2.5\n"
+            "    require_positive(x)  # A2.6\n"
+            "    checkpoint(x)  # A2.5\n"
+        )
+    }
+    assert flagged("R4", files) == [(TIER2, 7), (TIER2, 8)]
 
 
 def test_r4_flags_a_registry_id_that_no_enforcing_citation_names():
@@ -190,7 +268,7 @@ def test_r4_flags_a_registry_id_that_no_enforcing_citation_names():
     )
     files = {
         registry[0]: registry[1],
-        TIER2: "def f(h):\n    if h > 1:  # A2.2\n        raise ValueError(h)\n",
+        TIER2: "def f(h):\n    if h > 1:  # A2.2\n        raise ValueError(f'{h} (A2.2)')\n",
     }
     assert flagged("R4", files) == [(registry[0], 2)]
 
@@ -218,6 +296,21 @@ def test_r5_reads_word_forms_and_leaves_words_that_only_contain_a_name():
     ]
 
 
+def test_r5_groups_one_operation_under_different_names_and_reads_the_elementary_functions():
+    files = {
+        "engine/tier0_kinematics_scalar/a.py": "def exp(q):\n    return q\n",
+        "engine/tier12_thermodynamics/b.py": "def exp_upper(x):\n    return x\n",
+        "engine/tier5_gravitation/c.py": "def central_difference(f):\n    return f\n",
+        "engine/tier9_oscillation/d.py": "def difference_quotient(f):\n    return f\n",
+    }
+    assert flagged("R5", files) == [
+        ("engine/tier0_kinematics_scalar/a.py", 1),
+        ("engine/tier12_thermodynamics/b.py", 1),
+        ("engine/tier5_gravitation/c.py", 1),
+        ("engine/tier9_oscillation/d.py", 1),
+    ]
+
+
 # R6: units
 
 
@@ -226,10 +319,10 @@ def test_r6_flags_a_plain_float_parameter_for_a_physical_quantity():
     assert flagged("R6", files) == [(TIER2, 1), (TIER2, 1)]
 
 
-def test_r6_ignores_a_body_that_names_quantity_a_private_function_and_a_non_physical_name():
+def test_r6_ignores_a_docstring_float_when_the_body_names_quantity_a_private_function_and_a_non_physical_name():
     files = {
         TIER2: (
-            "def push(mass: float) -> Quantity:\n"
+            'def push(mass) -> Quantity:\n    """mass: a float in kilograms."""\n'
             "    return Quantity(mass, MASS)\n"
             "\n"
             "def _push(mass: float):\n"
@@ -245,6 +338,14 @@ def test_r6_ignores_a_body_that_names_quantity_a_private_function_and_a_non_phys
 def test_r6_reads_a_docstring_that_gives_the_parameter_a_plain_float():
     files = {TIER2: 'def weigh(mass):\n    """The weight of a body.\n\n    mass: a float in kilograms.\n    """\n    return mass\n'}
     assert flagged("R6", files) == [(TIER2, 1)]
+
+
+def test_r6_flags_an_annotated_float_beside_quantity_a_numeric_default_and_simulation():
+    files = {
+        TIER2: "def push(mass: float) -> Quantity:\n    return Quantity(mass, MASS)\n",
+        "simulation/scene.py": "def place(position=0.0, angle=-1.5):\n    return position\n",
+    }
+    assert flagged("R6", files) == [(TIER2, 1), ("simulation/scene.py", 1), ("simulation/scene.py", 1)]
 
 
 def test_r6_flags_a_plain_return_for_a_physical_name():
@@ -276,3 +377,22 @@ def test_the_report_of_the_working_tree_renders_with_its_counts():
     assert report.startswith("# The rigour audit")
     assert "## Counts" in report and "### By package" in report
     assert f"Findings: {len(findings)}." in report
+
+
+def test_the_report_of_several_refs_counts_each_and_lists_a_branch_s_own_findings():
+    main_texts = {TIER2: "g = 9.81\n"}
+    branch_texts = {TIER2: "\ng = 9.81\nc = 2.998e8\n"}
+    results = []
+    for ref, texts in (("origin/main", main_texts), ("origin/wip/tier2", branch_texts)):
+        findings, skipped = audit.analyse(texts)
+        results.append((ref, findings, texts, skipped))
+    report = audit.render_refs(results)
+    assert "| `origin/main` | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 |" in report
+    assert "| `origin/wip/tier2` | 1 | 0 | 0 | 2 | 0 | 0 | 0 | 2 | 1 |" in report
+    assert "### `origin/wip/tier2` (1)" in report and "2.998e8" in report
+
+
+def test_a_ref_is_read_through_git_without_a_checkout():
+    texts = audit.collect("HEAD")
+    assert "engine/tier0_kinematics_scalar/quantity.py" in texts
+    assert texts["engine/tier0_kinematics_scalar/quantity.py"].startswith('"""')

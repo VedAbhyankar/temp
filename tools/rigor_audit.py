@@ -2,7 +2,9 @@
 """The rigour audit: the findings of docs/plans/rigor_sweep.md, section 2, read from the source.
 
     python3 tools/rigor_audit.py scan                  writes docs/RIGOR_AUDIT.md from the working tree
-    python3 tools/rigor_audit.py scan --ref REF        reads engine/ and simulation/ at a git ref (git show)
+    python3 tools/rigor_audit.py scan --ref REF        reads engine/ and simulation/ at a git ref (git cat-file)
+    python3 tools/rigor_audit.py scan --all-refs       reads origin/main and every open branch (OPEN_BRANCHES),
+                                                       one count row per ref and each branch's own findings
     python3 tools/rigor_audit.py scan --out PATH       writes the report to PATH instead
 
 Each .py file under engine/ and simulation/ is parsed with ast. The comments come from tokenize, so each comment
@@ -26,10 +28,20 @@ OUT = "docs/RIGOR_AUDIT.md"
 SCOPE = ("engine", "simulation")
 PRESETS = "simulation/presets/"
 DATASETS = "simulation/datasets/"
+# The refs a full scan reads (docs/plans/rigor_sweep.md, section 2): main, and every open branch whose name
+# starts with one of these.
+MAIN_REF = "origin/main"
+OPEN_BRANCHES = ("origin/wip/tier", "origin/wip/worlds-pilot-bridge")
 
 # R1: the modules that define an enclosure type. A math call inside one of them is that type's own
-# implementation. The list starts with the Tier 0 quantity alone; the reviewer judges each addition.
-ENCLOSURE_MODULES = ("engine/tier0_kinematics_scalar/quantity.py",)
+# implementation, and is flagged only when no outward rounding (OUTWARD) takes its result. The reviewer judges
+# each addition: the Tier 0 quantity, and Tier 11d's complex numbers whose parts are quantities.
+ENCLOSURE_MODULES = (
+    "engine/tier0_kinematics_scalar/quantity.py",
+    "engine/tier11d_optics/complex_numbers.py",
+)
+# R1: a call that widens a float outward: math.nextafter, or a helper whose name holds one of these words.
+OUTWARD = re.compile(r"(nextafter|down|up|out|widen|enclos)", re.IGNORECASE)
 MATH_FUNCTIONS = frozenset(
     "sin cos tan asin acos atan atan2 sinh cosh tanh asinh acosh atanh exp exp2 expm1 log log1p log2 log10 "
     "sqrt cbrt pow hypot erf erfc gamma lgamma".split()
@@ -39,16 +51,29 @@ VALUE_ATTRIBUTES = frozenset({"value", "mid", "midpoint", "center", "centre", "r
 ARITHMETIC = (ast.Add, ast.Sub, ast.Mult, ast.Div, ast.FloorDiv, ast.Mod, ast.Pow)
 # R2: the operators that make a literal a bound in a comparison, and a comment that names a derivation.
 ORDERING = (ast.Lt, ast.LtE, ast.Gt, ast.GtE)
-DERIVATION = re.compile(r"\b(bounds?|bounded|deriv\w*|ulps?|estimat\w*)\b", re.IGNORECASE)
+# A comment names a derivation when it names its kind and where it is: derived from, a rounding or truncation
+# analysis, a remainder or model error, a theorem, an equation or section, a docs/ path, or an assumption id.
+# A comment that only says bound or estimate names none.
+DERIVATION = re.compile(
+    r"(\bderived from\b|\bderivation\b|\bulps?\b|\bunit roundoff\b|\brounding\b|\btruncation\b|\bremainder\b"
+    r"|\bmodel error\b|\btheorem\b|\blemma\b|\beq\.|\bequation\b|\bsection\b|§|docs/|\.md\b)",
+    re.IGNORECASE,
+)
+# R2: a name that holds a tolerance, in an assignment, a keyword argument or a parameter's default.
+TOLERANCE_NAME = re.compile(
+    r"(^|_)(tol|tols|tolerance|tolerances|eps|epsilon|atol|rtol|threshold|margin|cutoff|slack)(_|$)", re.IGNORECASE
+)
 ASSUMPTION_ID = re.compile(r"\bA\d+\.\d+\b")
 # R3: calls whose integer arguments are counts or indices, which are not figures.
 COUNT_CALLS = frozenset({"range", "len", "enumerate", "combinations", "permutations"})
 # R4: a call whose name starts with one of these enforces an assumption.
-ENFORCING_PREFIXES = ("require", "check", "refuse")
+ENFORCING_PREFIXES = ("require", "check", "refuse")  # the whole name, or the word before an underscore
 # R5: the names of the operations the theory uses, and the word forms that count as one of them.
 DUPLICATE_WORDS = frozenset(
     "dft fft fourier gradient divergence laplacian curl simpson trapezoid quadrature integrate newton bisect "
-    "rk4 leapfrog verlet".split()
+    "rk4 leapfrog verlet derivative differentiate difference richardson romberg gauss legendre secant brent "
+    "matmul determinant eigen eigenvalues cholesky dot cross "
+    "exp log sqrt cbrt sin cos tan sinh cosh tanh asin acos atan atan2 asinh acosh atanh erf gamma".split()
 )
 WORD_FORMS = {
     "trapezoidal": "trapezoid",
@@ -58,10 +83,19 @@ WORD_FORMS = {
     "integrators": "integrate",
     "gradients": "gradient",
     "quadratures": "quadrature",
+    "differences": "difference",
+    "derivatives": "derivative",
+    "eigenvalue": "eigenvalues",
+    "arctan": "atan",
+    "arctan2": "atan2",
 }
 # R6: the words of a physical quantity's name.
 PHYSICAL_WORDS = frozenset(
-    "mass masses length lengths time times speed speeds energy energies charge charges temperature temperatures".split()
+    "mass masses length lengths time times speed speeds energy energies charge charges temperature temperatures "
+    "position positions velocity velocities acceleration accelerations force forces momentum momenta distance "
+    "distances radius radii angle angles frequency frequencies pressure pressures density densities power "
+    "potential potentials current currents field fields wavelength wavelengths period periods volume volumes "
+    "height heights width widths area areas torque torques heat entropy voltage resistance".split()
 )
 RULE_NAMES = {
     "R1": "bare floats",
@@ -152,18 +186,58 @@ def own_nodes(node):
             yield from own_nodes(child)
 
 
+def is_enforcing_call(node):
+    """True for a call named require, check or refuse, or starting with one of them and an underscore."""
+    name = call_name(node)
+    return any(name == prefix or name.startswith(prefix + "_") for prefix in ENFORCING_PREFIXES)
+
+
+def strings_in(node):
+    """The text of every string constant under a node, f-strings' literal parts included."""
+    return " ".join(sub.value for sub in ast.walk(node) if isinstance(sub, ast.Constant) and isinstance(sub.value, str))
+
+
+def raising_helpers(tree):
+    """{name: ids} for each function of a module whose own raises name assumption ids in their messages."""
+    helpers = {}
+    for func in ast.walk(tree):
+        if isinstance(func, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            ids = set()
+            for node in ast.walk(func):
+                if isinstance(node, ast.Raise) and node.exc is not None:
+                    ids.update(ASSUMPTION_ID.findall(strings_in(node.exc)))
+            if ids:
+                helpers[func.name] = helpers.get(func.name, set()) | ids
+    return helpers
+
+
 def enforcing_lines(tree):
-    """The lines that a raise, an assert, or a call named require, check or refuse covers, over each node's span."""
-    lines = set()
+    """{line: ids}: for each line that a raise, an assert or an enforcing call covers, the ids its failure names.
+
+    A raise names the ids in its exception's strings; an assert, the ids in its message; an enforcing call, the
+    ids in its string arguments, or those that the raises of the module's function of that name carry. A node
+    that names no id still covers its lines, with an empty set.
+    """
+    helpers = raising_helpers(tree)
+    lines = {}
     for node in ast.walk(tree):
-        if isinstance(node, (ast.Raise, ast.Assert)):
-            pass
-        elif isinstance(node, ast.Call) and call_name(node).startswith(ENFORCING_PREFIXES):
-            pass
+        if isinstance(node, ast.Raise):
+            ids = set(ASSUMPTION_ID.findall(strings_in(node.exc))) if node.exc is not None else set()
+        elif isinstance(node, ast.Assert):
+            ids = set(ASSUMPTION_ID.findall(strings_in(node.msg))) if node.msg is not None else set()
+        elif isinstance(node, ast.Call) and is_enforcing_call(node):
+            ids = set(ASSUMPTION_ID.findall(strings_in(node))) | helpers.get(call_name(node), set())
         else:
             continue
-        lines.update(range(node.lineno, node.end_lineno + 1))
+        for line in range(node.lineno, node.end_lineno + 1):
+            lines.setdefault(line, set()).update(ids)
     return lines
+
+
+def unenforced(ids, line, covered):
+    """The ids of a citation on a line that no raise, assert or enforcing call on that line or the next names."""
+    named = covered.get(line, set()) | covered.get(line + 1, set())
+    return [ident for ident in ids if ident not in named]
 
 
 # ---------------------------------------------------------------------------------------------------------------
@@ -173,16 +247,21 @@ def enforcing_lines(tree):
 def r1_bare_floats(src):
     """R1, bare floats.
 
-    Flags, in engine/ and simulation/: each use of the builtin name complex, and each complex literal such as 1j.
-    Flags, in engine/ outside the enclosure modules (ENCLOSURE_MODULES): each call to a math function (math.sin,
-    math.sqrt and the rest of MATH_FUNCTIONS), and the same functions imported from math under any name.
-    Flags, in engine/: each return of a float literal, and each return of an arithmetic expression that holds an
-    attribute such as .value, .mid, .lower or .upper.
-    Leaves alone: cmath, numpy, the constants of math such as math.pi, a return of a name or of a call, and the
-    math calls inside the enclosure modules. The reviewer decides on each flag.
+    Flags, in engine/ and simulation/: each use of the builtin name complex, and each complex literal such as 1j;
+    each call to a math function (math.sin, math.sqrt and the rest of MATH_FUNCTIONS, also when imported from
+    math under any name) outside the enclosure modules (ENCLOSURE_MODULES); inside an enclosure module, each such
+    call whose result no outward rounding takes (math.nextafter, or a call whose name holds down, up, out, widen
+    or enclos, around the math call).
+    Flags, in engine/ and simulation/, in each function: a return of a float literal; of a call to float(...);
+    of an arithmetic expression that holds an attribute such as .value, .mid, .lower or .upper; of a name the
+    function bound to one of these or to a math call; and the same expressions as members of a returned tuple.
+    Leaves alone: cmath, numpy, the constants of math such as math.pi, a return of any other name or call. The
+    reviewer decides on each flag.
     """
     out = []
-    in_engine = src.path.startswith("engine/")
+    in_scope = src.path.startswith(SCOPE)
+    if not in_scope:
+        return out
     modules = {"math"}
     names = {}
     for node in ast.walk(src.tree):
@@ -192,24 +271,53 @@ def r1_bare_floats(src):
             for alias in node.names:
                 if alias.name in MATH_FUNCTIONS:
                     names[alias.asname or alias.name] = alias.name
+    widened = set()
+    if src.path in ENCLOSURE_MODULES:
+        for node in ast.walk(src.tree):
+            if isinstance(node, ast.Call) and OUTWARD.search(call_name(node)):
+                widened.update(id(sub) for sub in ast.walk(node) if sub is not node)
     for node in ast.walk(src.tree):
         if isinstance(node, ast.Name) and node.id == "complex":
             out.append(finding("R1", src, node.lineno, "the builtin complex: a complex number is a named type"))
         elif isinstance(node, ast.Constant) and isinstance(node.value, complex):
             out.append(finding("R1", src, node.lineno, "a complex literal: a complex number is a named type"))
-        elif in_engine and src.path not in ENCLOSURE_MODULES and isinstance(node, ast.Call):
+        elif isinstance(node, ast.Call):
             name = math_call(node, modules, names)
-            if name:
+            if not name:
+                continue
+            if src.path not in ENCLOSURE_MODULES:
                 out.append(finding("R1", src, node.lineno, f"math.{name} returns a bare float"))
-    if in_engine:
-        for func in ast.walk(src.tree):
-            if isinstance(func, (ast.FunctionDef, ast.AsyncFunctionDef)):
-                for node in own_nodes(func):
-                    if isinstance(node, ast.Return) and node.value is not None:
-                        reason = bare_return(node.value)
+            elif id(node) not in widened:
+                out.append(
+                    finding("R1", src, node.lineno, f"math.{name} in an enclosure module, its result not rounded outward")
+                )
+    for func in ast.walk(src.tree):
+        if isinstance(func, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            bound = bare_names(func, modules, names)
+            for node in own_nodes(func):
+                if isinstance(node, ast.Return) and node.value is not None:
+                    values = node.value.elts if isinstance(node.value, ast.Tuple) else [node.value]
+                    for value in values:
+                        reason = bare_return(value, bound, modules, names)
                         if reason:
                             out.append(finding("R1", src, node.lineno, reason))
+                            break
     return out
+
+
+def bare_names(func, modules, names):
+    """The names a function binds (by =, an annotated = or an augmented =) to a bare-float expression."""
+    bound = set()
+    for node in own_nodes(func):
+        if isinstance(node, ast.Assign):
+            targets, value = node.targets, node.value
+        elif isinstance(node, (ast.AnnAssign, ast.AugAssign)) and node.value is not None:
+            targets, value = [node.target], node.value
+        else:
+            continue
+        if bare_return(value, bound, modules, names) or (isinstance(value, ast.Call) and math_call(value, modules, names)):
+            bound.update(t.id for t in targets if isinstance(t, ast.Name))
+    return bound
 
 
 def math_call(node, modules, names):
@@ -223,58 +331,96 @@ def math_call(node, modules, names):
     return None
 
 
-def bare_return(value):
-    """The reason a returned expression is a bare float, or None: a float literal, or arithmetic on a value attribute."""
+def bare_return(value, bound=frozenset(), modules=frozenset({"math"}), names=None):
+    """The reason an expression is a bare float, or None: a float literal, float(...), a math call, a name bound
+    to a bare float, or arithmetic on a value attribute or on one of these."""
+    names = names or {}
     if isinstance(value, ast.UnaryOp) and isinstance(value.op, (ast.USub, ast.UAdd)):
         value = value.operand
     if isinstance(value, ast.Constant) and type(value.value) is float:
         return "returns a float literal, a number with no enclosure"
+    if isinstance(value, ast.Call) and isinstance(value.func, ast.Name) and value.func.id == "float":
+        return "returns float(...), a number with no enclosure"
+    if isinstance(value, ast.Name) and value.id in bound:
+        return f"returns {value.id}, a name bound to a bare float"
     if isinstance(value, ast.BinOp) and isinstance(value.op, ARITHMETIC):
         for node in ast.walk(value):
             if isinstance(node, ast.Attribute) and node.attr in VALUE_ATTRIBUTES:
                 return f"returns arithmetic on .{node.attr}, a float with no enclosure of its own"
+        for side in (value.left, value.right):
+            if bare_return(side, bound, modules, names):
+                return "returns arithmetic on a bare float"
     return None
 
 
 def r2_tolerances(src):
     """R2, tolerances.
 
-    Flags each numeric literal that is an operand of an ordering comparison (<, <=, >, >=, so also inside
-    abs(...) < tol) when the literal is smaller than 1e-6 in absolute value (and not 0), or is written with an
-    exponent over a mantissa of 1 (1e-9, 1.0e-12, 1e6), and the line of the literal carries no comment that
-    names a derivation: the words bound, bounds, bounded, derived, derivation, ulp, ulps, estimate or
-    estimated, or an assumption id such as A4.13.
-    Leaves alone: equality tests (==, !=, is), literals of other sizes, literals outside a comparison (an
-    assignment such as TOL = 1e-9 is not read), and any literal whose line names a derivation. The reviewer
-    decides on each flag.
+    A literal tolerance is a nonzero float or int literal smaller than 1 in size, a literal written as 1 times a
+    power of ten (1e-9, 1.0e-12, 1e6), or a power such as 2.0**-40 or 10**-12 with a negative exponent.
+    Flags each literal tolerance that is: an operand of an ordering comparison (<, <=, >, >=, so also inside
+    abs(...) < 0.01); part of the value assigned to a name such as tol, TOL, eps, rtol, threshold, margin or
+    cutoff (TOLERANCE_NAME); part of a keyword argument or a parameter's default of such a name; or an argument
+    of math.isclose; when the literal's line carries no comment that names a derivation: derived from,
+    derivation, ulp, unit roundoff, rounding, truncation, remainder, model error, theorem, lemma, eq., equation,
+    section, a docs/ or .md path, or an assumption id such as A4.13. A comment that says only bound or estimate
+    names no derivation (docs/plans/rigor_sweep.md, section 1, rule 8).
+    Leaves alone: equality tests (==, !=, is); literals of size 1 or more not written as a power of ten; literals
+    elsewhere; any literal whose line names a derivation. The reviewer decides on each flag.
     """
+    places = []
+    for node in ast.walk(src.tree):
+        if isinstance(node, ast.Compare) and any(isinstance(op, ORDERING) for op in node.ops):
+            places.append(node)
+        elif isinstance(node, (ast.Assign, ast.AnnAssign)) and node.value is not None:
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            if any(TOLERANCE_NAME.search(target_name(t)) for t in targets):
+                places.append(node.value)
+        elif isinstance(node, ast.keyword) and node.arg and TOLERANCE_NAME.search(node.arg):
+            places.append(node.value)
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
+            args = node.args
+            positional = args.posonlyargs + args.args
+            pairs = list(zip(positional[len(positional) - len(args.defaults):], args.defaults))
+            pairs += [(a, d) for a, d in zip(args.kwonlyargs, args.kw_defaults) if d is not None]
+            places += [default for arg, default in pairs if TOLERANCE_NAME.search(arg.arg)]
+        elif isinstance(node, ast.Call) and call_name(node) == "isclose":
+            places += node.args
     out = []
     seen = set()
-    for cmp_node in ast.walk(src.tree):
-        if not (isinstance(cmp_node, ast.Compare) and any(isinstance(op, ORDERING) for op in cmp_node.ops)):
-            continue
-        for node in ast.walk(cmp_node):
-            if not numeric(node) or id(node) in seen or not is_tolerance(src, node):
+    for place in places:
+        for node in ast.walk(place):
+            if id(node) in seen or not is_tolerance(src, node):
                 continue
-            seen.add(id(node))
+            seen.update(id(sub) for sub in ast.walk(node))
             comment = src.comments.get(node.lineno, "")
             if DERIVATION.search(comment) or ASSUMPTION_ID.search(comment):
                 continue
-            text = literal_text(src, node)
-            out.append(
-                finding(
-                    "R2",
-                    src,
-                    node.lineno,
-                    f"the tolerance {text} is in a comparison, and its line names no derivation",
-                )
-            )
+            text = ast.get_source_segment(src.text, node) or repr(getattr(node, "value", ""))
+            out.append(finding("R2", src, node.lineno, f"the tolerance {text} names no derivation on its line"))
     return out
 
 
+def target_name(target):
+    """The name an assignment binds: x for x = ..., attr for obj.attr = ..., empty otherwise."""
+    if isinstance(target, ast.Name):
+        return target.id
+    if isinstance(target, ast.Attribute):
+        return target.attr
+    return ""
+
+
 def is_tolerance(src, node):
-    """True for a numeric literal smaller than 1e-6 in size (not 0), or written as 1 times a power of ten."""
-    if 0 < abs(node.value) < 1e-6:
+    """True for a literal tolerance (see r2_tolerances): below 1 in size and not 0, a power of ten written with an
+    exponent, or a power with a negative exponent."""
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Pow) and numeric(node.left):
+        exponent = node.right
+        if isinstance(exponent, ast.UnaryOp) and isinstance(exponent.op, ast.USub) and numeric(exponent.operand):
+            return True
+        return numeric(exponent) and exponent.value < 0
+    if not numeric(node):
+        return False
+    if 0 < abs(node.value) < 1:
         return True
     text = literal_text(src, node).lower()
     if "e" in text and not text.startswith("0x"):
@@ -288,8 +434,10 @@ def is_tolerance(src, node):
 def r3_data(src):
     """R3, data.
 
-    Flags, in engine/ and in simulation/presets/ (not simulation/datasets/): each int or float literal with 3 or
-    more significant digits. The digits are counted in the literal as written: the digits of its mantissa, from
+    Flags, in engine/ and in simulation/presets/ (not simulation/datasets/): each int literal with 3 or more
+    significant digits; each float literal with 2 or more (9.8, 6.7e-11), except an exact multiple of 1/8 with 2
+    digits (1.5, 0.25, 0.75), which is a coefficient; each literal written with an exponent over a mantissa other
+    than 1 (3e8, 2e30). The digits are counted in the literal as written: the digits of its mantissa, from
     the first non-zero digit, with trailing zeros counted only after a decimal point (100 has 1, 9.81 has 3,
     100.0 has 4, 1.602e-19 has 4).
     Leaves alone: the values 0, 1 and 2 (as ints or floats); an int that is the exponent of **, a subscript index,
@@ -308,7 +456,13 @@ def r3_data(src):
             continue
         text = literal_text(src, node)
         digits = significant_digits(text)
-        if digits >= 3:
+        plain = text.lower().replace("_", "")
+        exponent_form = "e" in plain and not plain.startswith(("0x", "0o", "0b"))
+        if type(node.value) is float:
+            figure = digits >= 3 or (digits == 2 and (node.value * 8) % 1 != 0)
+        else:
+            figure = digits >= 3
+        if figure or (exponent_form and float(plain.split("e")[0]) != 1.0):
             out.append(
                 finding(
                     "R3",
@@ -352,23 +506,26 @@ def significant_digits(text):
 def r4_citations(src):
     """R4, assumptions, per file.
 
-    Flags each comment that cites an assumption id (A<tier>.<n>, such as A3.12) when neither its own line nor the
-    next line holds a raise, an assert, or a call whose name starts with require, check or refuse.
-    Leaves alone: a citation whose line or next line does hold one of these; a citation in a docstring or a string
-    (only comments are read). The reviewer decides on each flag.
+    Flags each comment that cites an assumption id (A<tier>.<n>, such as A3.12) when no raise, assert, or call
+    named require, check or refuse (or starting with one of them and an underscore) on its own line or the next
+    line names that id in the message of its failure: in the raised exception's strings, the assert's message,
+    the call's string arguments, or the raises of the module's function of that name. An exception that does not
+    name the assumption it enforces does not count (docs/plans/rigor_sweep.md, section 1, rule 6).
+    Leaves alone: a citation whose line or next line holds such a node naming the id; a citation in a docstring
+    or a string (only comments are read). The reviewer decides on each flag.
     """
     covered = enforcing_lines(src.tree)
     out = []
     for line in sorted(src.comments):
-        ids = ASSUMPTION_ID.findall(src.comments[line])
-        if ids and line not in covered and line + 1 not in covered:
+        missing = unenforced(ASSUMPTION_ID.findall(src.comments[line]), line, covered)
+        if missing:
             out.append(
                 finding(
                     "R4",
                     src,
                     line,
-                    f"cites {', '.join(ids)}, but neither this line nor the next raises, asserts or calls "
-                    "require, check or refuse",
+                    f"cites {', '.join(missing)}, but no raise, assert or require, check or refuse call on this "
+                    "line or the next names it in its failure",
                 )
             )
     return out
@@ -387,8 +544,7 @@ def r4_registry(sources):
 
     Reads each registry (is_registry: engine/<package>/assumptions.py and simulation/*assumptions.py) for its
     Assumption("A<tier>.<n>", ...) calls whose first argument is a string. Flags, at the call, each id that no
-    comment in the other scanned files cites on an enforcing line (a line that raises, asserts or calls require,
-    check or refuse, or the line before one; see r4_citations).
+    comment in the other scanned files cites on an enforcing line whose failure names it (see r4_citations).
     Leaves alone: an id that is cited on such a line; a call whose first argument is not a string.
     The reviewer decides on each flag.
     """
@@ -405,15 +561,15 @@ def r4_registry(sources):
         else:
             covered = enforcing_lines(src.tree)
             for line, comment in src.comments.items():
-                if line in covered or line + 1 in covered:
-                    enforced.update(ASSUMPTION_ID.findall(comment))
+                ids = ASSUMPTION_ID.findall(comment)
+                enforced.update(set(ids) - set(unenforced(ids, line, covered)))
     return [
         finding(
             "R4",
             src,
             line,
             f"id {ident} has no enforcing citation: no other file in engine/ or simulation/ cites it on a line "
-            "that raises, asserts or calls require, check or refuse",
+            "whose raise, assert or require, check or refuse call names it in its failure",
         )
         for ident, src, line in registered
         if ident not in enforced
@@ -432,25 +588,39 @@ def duplicate_word(name):
 def r5_duplicates(sources):
     """R5, duplicates, across the files.
 
-    Flags each top-level function of engine/ or simulation/ whose name holds one of DUPLICATE_WORDS (dft, fft,
-    fourier, gradient, divergence, laplacian, curl, simpson, trapezoid, quadrature, integrate, newton, bisect, rk4,
-    leapfrog, verlet), as a whole word of its underscore-separated name, when the same name is defined in more than
-    one module. Each definition is one row; its reason names every module that defines the name.
-    Leaves alone: a name in one module only; a word that contains one of the words (newtonian, dfts);
-    methods and functions nested in others. The word forms in WORD_FORMS count as their stems. The reviewer
-    decides on each flag.
+    Flags each top-level function of engine/ or simulation/ whose name holds one of DUPLICATE_WORDS (the
+    operations the theory uses: dft, fft, fourier, gradient, divergence, laplacian, curl, simpson, trapezoid,
+    quadrature, integrate, newton, bisect, rk4, leapfrog, verlet, derivative, differentiate, difference,
+    richardson, romberg, gauss, legendre, secant, brent, matmul, determinant, eigen, eigenvalues, cholesky, dot,
+    cross, and the elementary functions exp, log, sqrt, cbrt, sin, cos, tan, sinh, cosh, tanh, asin, acos,
+    atan, atan2, asinh, acosh, atanh, erf, gamma), as a whole word of its underscore-separated name, when
+    functions holding the same word are defined in more than one module, under the same name or not
+    (exp and exp_upper, central_difference and difference_quotient). Each definition is one row; its reason
+    names the word and every module that defines a function holding it.
+    Leaves alone: a word in one module only; a word that contains one of the words (newtonian, dfts); methods
+    and functions nested in others. The word forms in WORD_FORMS count as their stems. The same operation
+    under a name with none of the words is not seen. The reviewer decides on each flag.
     """
     where = {}
     for src in sources:
         for node in src.tree.body:
-            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and duplicate_word(node.name):
-                where.setdefault(node.name, []).append((src, node.lineno))
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                word = duplicate_word(node.name)
+                if word:
+                    where.setdefault(word, []).append((src, node.lineno, node.name))
     out = []
-    for name in sorted(where):
-        modules = sorted({src.path for src, _ in where[name]})
+    for word in sorted(where):
+        modules = sorted({src.path for src, _, _ in where[word]})
         if len(modules) > 1:
-            for src, line in where[name]:
-                out.append(finding("R5", src, line, f"{name} is defined in {len(modules)} modules: " + ", ".join(modules)))
+            for src, line, name in where[word]:
+                out.append(
+                    finding(
+                        "R5",
+                        src,
+                        line,
+                        f"{name} ({word}): the operation is defined in {len(modules)} modules: " + ", ".join(modules),
+                    )
+                )
     return out
 
 
@@ -499,42 +669,54 @@ def returns_plain(doc):
 def r6_units(src):
     """R6, units.
 
-    For each public function of engine/ (a top-level function, or a method of a top-level class, whose name does
-    not start with an underscore) whose body never names Quantity:
-    flags each parameter whose name holds a physical word (mass, length, time, speed, energy, charge, temperature,
-    or a plural) and that is annotated float or int, or that the docstring gives as float or int;
-    flags the function when its name holds a physical word and its return is annotated float or int, or its
-    docstring says in a line about the return that it is a float or an int.
-    Leaves alone: a function whose body names Quantity; a parameter without a physical word; a private function.
+    For each public function of engine/ and simulation/ (a top-level function, or a method of a top-level class,
+    whose name does not start with an underscore):
+    flags each parameter whose name holds a physical word (PHYSICAL_WORDS: mass, length, time, speed, energy,
+    charge, temperature, position, velocity, force, distance, radius, angle, frequency, pressure, density,
+    field, potential, wavelength, period and others, or a plural) and that is annotated float or int, or has a
+    numeric default, or, when the body never names Quantity, that the docstring gives as float or int;
+    flags the function when its name holds a physical word and its return is annotated float or int, or, when
+    the body never names Quantity, its docstring says in a line about the return that it is a float or an int.
+    Leaves alone: a parameter without a physical word; a private function; an unannotated parameter with no
+    numeric default whose docstring gives no plain type. The body's use of a parameter is not read.
     The reviewer decides on each flag.
     """
-    if not src.path.startswith("engine/"):
+    if not src.path.startswith(SCOPE):
         return []
     out = []
     for func in public_functions(src.tree):
-        if names_quantity(func):
-            continue
+        quantity = names_quantity(func)
         doc = ast.get_docstring(func) or ""
-        params = func.args.posonlyargs + func.args.args + func.args.kwonlyargs
+        args = func.args
+        params = args.posonlyargs + args.args + args.kwonlyargs
+        positional = args.posonlyargs + args.args
+        defaults = dict(zip((a.arg for a in positional[len(positional) - len(args.defaults):]), args.defaults))
+        defaults.update((a.arg, d) for a, d in zip(args.kwonlyargs, args.kw_defaults) if d is not None)
         for arg in params:
             if not (set(arg.arg.lower().split("_")) & PHYSICAL_WORDS):
                 continue
-            if is_plain(arg.annotation) or documented_plain(doc, arg.arg):
+            default = defaults.get(arg.arg)
+            if isinstance(default, ast.UnaryOp):
+                default = default.operand
+            plain_default = default is not None and numeric(default)
+            if is_plain(arg.annotation) or plain_default or (not quantity and documented_plain(doc, arg.arg)):
                 out.append(
                     finding(
                         "R6",
                         src,
                         func.lineno,
-                        f"parameter {arg.arg} is a plain float or int for a physical quantity, and the body names no Quantity",
+                        f"parameter {arg.arg} is a plain float or int for a physical quantity",
                     )
                 )
-        if set(func.name.lower().split("_")) & PHYSICAL_WORDS and (is_plain(func.returns) or returns_plain(doc)):
+        if set(func.name.lower().split("_")) & PHYSICAL_WORDS and (
+            is_plain(func.returns) or (not quantity and returns_plain(doc))
+        ):
             out.append(
                 finding(
                     "R6",
                     src,
                     func.lineno,
-                    f"{func.name} returns a plain float or int for a physical quantity, and the body names no Quantity",
+                    f"{func.name} returns a plain float or int for a physical quantity",
                 )
             )
     return out
@@ -594,10 +776,88 @@ def collect(ref=None):
                 if "__pycache__" not in path.parts:
                     texts[path.relative_to(ROOT).as_posix()] = path.read_text(encoding="utf-8")
     else:
-        for path in sorted(git("ls-tree", "-r", "--name-only", ref, "--", *SCOPE).splitlines()):
-            if path.endswith(".py"):
-                texts[path] = git("show", f"{ref}:{path}")
+        paths = [path for path in git("ls-tree", "-r", "--name-only", ref, "--", *SCOPE).splitlines()]
+        paths = sorted(path for path in paths if path.endswith(".py"))
+        texts = dict(zip(paths, show_many(ref, paths)))
     return texts
+
+
+def show_many(ref, paths):
+    """The texts of files at a ref, read in one git cat-file --batch, in the order of paths."""
+    request = "".join(f"{ref}:{path}\n" for path in paths).encode("utf-8")
+    result = subprocess.run(
+        ["git", "-C", str(ROOT), "cat-file", "--batch"], input=request, capture_output=True, check=True
+    )
+    out, position, texts = result.stdout, 0, []
+    for _ in paths:
+        header_end = out.index(b"\n", position)
+        size = int(out[position:header_end].split()[2])
+        start = header_end + 1
+        texts.append(out[start : start + size].decode("utf-8"))
+        position = start + size + 1
+    return texts
+
+
+def open_refs():
+    """MAIN_REF, then every remote branch whose name starts with one of OPEN_BRANCHES, sorted."""
+    branches = git("branch", "-r", "--format=%(refname:short)").split()
+    return [MAIN_REF] + sorted(b for b in branches if b.startswith(OPEN_BRANCHES))
+
+
+def identity(item):
+    """A finding without its line, so that one finding on main and on a branch is matched after lines move."""
+    return (item.rule, item.path, item.code, item.reason)
+
+
+def render_refs(results):
+    """The report of a full scan: a count row per ref, each branch's findings that main lacks, then main in full.
+
+    results is a list of (ref, findings, texts, skipped), main first.
+    """
+    main_ref, main_findings, main_texts, main_skipped = results[0]
+    on_main = {identity(item) for item in main_findings}
+    lines = [
+        "# The rigour audit",
+        "",
+        "<!-- Written by tools/rigor_audit.py scan --all-refs. Do not edit by hand; run the script again. -->",
+        "",
+        f"Refs scanned: {len(results)}: {main_ref}, and every open branch whose name starts with "
+        + " or ".join(OPEN_BRANCHES)
+        + ". A branch's own findings are those main lacks, matched by rule, file, code and reason.",
+        "",
+        "## Counts by ref",
+        "",
+        "| Ref | Files | " + " | ".join(RULE_NAMES) + " | Total | Not on main |",
+        "| --- | ---: |" + " ---: |" * (len(RULE_NAMES) + 2),
+    ]
+    own = {}
+    for ref, findings, texts, skipped in results:
+        counts = dict.fromkeys(RULE_NAMES, 0)
+        for item in findings:
+            counts[item.rule] += 1
+        own[ref] = [item for item in findings if identity(item) not in on_main]
+        row = " | ".join(str(counts[rule]) for rule in RULE_NAMES)
+        lines.append(f"| `{ref}` | {len(texts)} | {row} | {len(findings)} | {len(own[ref])} |")
+    lines += ["", "## The branches' own findings", ""]
+    for ref, _, _, skipped in results[1:]:
+        if skipped:
+            lines += [f"`{ref}` not parsed: " + ", ".join(f"{path} (line {line})" for path, line in skipped) + ".", ""]
+        if not own[ref]:
+            continue
+        lines += [
+            f"### `{ref}` ({len(own[ref])})",
+            "",
+            "| Rule | File | Line | Code | Reason |",
+            "| --- | --- | ---: | --- | --- |",
+        ]
+        for item in own[ref]:
+            code = cell(item.code.replace("`", "'"))
+            lines.append(f"| {item.rule} | `{item.path}` | {item.line} | `{code}` | {cell(item.reason)} |")
+        lines.append("")
+    body = render(main_findings, main_texts, main_skipped, main_ref).splitlines()
+    body[0] = f"## `{main_ref}` in full"
+    lines += [("#" + line if line.startswith("#") and index else line) for index, line in enumerate(body)]
+    return "\n".join(lines) + "\n"
 
 
 def cell(text):
@@ -680,8 +940,21 @@ def main(argv=None):
     commands = parser.add_subparsers(dest="command", required=True)
     scan = commands.add_parser("scan", help="scan the source and write the report")
     scan.add_argument("--ref", help="read the files through git show at this ref, in place of the working tree")
+    scan.add_argument("--all-refs", action="store_true", help="read origin/main and every open branch")
     scan.add_argument("--out", default=OUT, help=f"where to write the report (default {OUT})")
     args = parser.parse_args(argv)
+    if args.all_refs:
+        results = []
+        for ref in open_refs():
+            texts = collect(ref)
+            findings, skipped = analyse(texts)
+            results.append((ref, findings, texts, skipped))
+            print(f"{ref}: {len(findings)} findings in {len(texts)} files")
+        out = ROOT / args.out
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(render_refs(results), encoding="utf-8")
+        print(f"{len(results)} refs; wrote {args.out}")
+        return 0
     texts = collect(args.ref)
     findings, skipped = analyse(texts)
     for path, line in skipped:
