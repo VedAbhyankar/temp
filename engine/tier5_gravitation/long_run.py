@@ -129,7 +129,10 @@ class LongRun:
         """Step by h for `duration` seconds, a whole number of steps (A5.29); after each step
         call watch(self, before), `before` the run as it was at the step's start."""
         count = round(duration / h)
-        if abs(count * h - duration) > 1e-9 * abs(duration) + 1e-9:  # A5.29: whole steps only
+        # A5.29: h and duration each lie within half an ulp of their decimals; count * h is
+        # rounded once; the gap of exact whole steps is at most count·ulp(h)/2 + ulp(duration)/2
+        # + ulp(count·h)/2 ≤ 4·count·ulp(h) + ulp(duration)
+        if abs(count * h - duration) > 4 * count * math.ulp(h) + math.ulp(duration):
             raise ValueError(f"{duration} s is not a whole number of steps of {h} s")
         for _ in range(count):
             before = self.copy() if watch is not None else None
