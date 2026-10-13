@@ -72,7 +72,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A1.11 | 1 | engine | Vectors never change and are never compared with == | T1.8 |
 | A1.12 | 1 | engine | Telemetry only grows | T1.9 |
 | A1.13 | 1 | engine | Velocities add | T1.10 |
-| A1.14 | 1 | simulation | A scene states its number of axes | S1.1 |
+| A1.14 | 1 | engine | A vector states its number of axes | S1.1 |
 | A1.15 | 1 | simulation | A watch names its axis | S1.2 |
 | A1.16 | 1 | simulation | Every step checks every axis | S1.3 |
 | A1.17 | 1 | simulation | An event's window holds every axis | S1.4 |
@@ -83,9 +83,9 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A1.22 | 1 | engine | The normal needs a turning path | - |
 | A1.23 | 1 | engine | The polar split is taken in a plane, away from the pole | - |
 | A1.24 | 1 | engine | Finite differences declare their truncation | - |
-| A1.25 | 1 | simulation | A prescribed path is read at the scene's clock | - |
-| A1.26 | 1 | simulation | A vector's length is Euclid's norm | - |
-| A1.27 | 1 | simulation | Coordinate frames are right-handed | - |
+| A1.25 | 1 | engine | A prescribed path is read at the scene's clock | - |
+| A1.26 | 1 | engine | A vector's length is Euclid's norm | - |
+| A1.27 | 1 | engine | Coordinate frames are right-handed | - |
 | A2.1 | 2 | engine | Mass is conserved (spec A9) | A9 |
 | A2.2 | 2 | engine | Mass is inertia, a surely positive number of kilograms | T2.1 |
 | A2.3 | 2 | engine | The second law, F = ma | T2.2 |

@@ -32,9 +32,9 @@ ASSUMPTIONS = (
     Assumption(
         "A1.2",
         "The number of axes is stated (spec A2)",
-        "Every vector states its number of axes, two or three, the choice of the scenario; "
-        "vectors with different numbers never combine, and a particle's position, velocity "
-        "and acceleration share one number.",
+        "A vector states its number of axes: the scene's number of axes, two or three in this "
+        "universe, a space of four axes being A1.14 bent. Vectors with different numbers never "
+        "combine, and a particle's position, velocity and acceleration share one number.",
         [f"{_VECTOR}.Vector._match", f"{_VECTOR}.Vector.axes", f"{_PARTICLE}.__init__"],
         [
             f"{_MATH}test_a_flat_vector_and_a_solid_one_cannot_be_combined",
@@ -90,7 +90,8 @@ ASSUMPTIONS = (
     Assumption(
         "A1.6",
         "Products of vectors only when needed",
-        "A vector has no normalize and no angle between two vectors: each waits for the tier "
+        "A vector has no normalize (the unit vector, called normalisation, enters at Tier 5 "
+        "with `Metric.direction`) and no angle between two vectors: each waits for the tier "
         "that needs it. Two vectors multiply by the dot product, which entered at Tier 3, whose "
         "work needs it, and two flat vectors by the cross product, which entered at Tier 6, "
         "whose torque needs it, and two vectors in space by the cross product in space, a "
@@ -248,6 +249,71 @@ ASSUMPTIONS = (
             "_within_their_ranges",
             f"{_CURVE}test_the_truncation_is_needed_and_the_range_is_narrowest_at_a_middle"
             "_spacing",
+        ],
+    ),
+    Assumption(
+        "A1.14",
+        "A vector states its number of axes",
+        "A vector has two, three or four axes: two or three in this universe, a choice of the "
+        "scenario; four, where a scene's universe bends A1.14; vectors with different numbers "
+        "never combine. The curl needs two axes at least, and a universe bending A1.14 to four "
+        "axes takes the exterior derivative's six antisymmetric parts in place of the curl.",
+        ["engine.tier5_gravitation.calculus.curl"],
+        [
+            "tests/test_tier1_handedness.py::test_a_frame_of_two_axes_is_refused",
+        ],
+    ),
+    Assumption(
+        "A1.25",
+        "A prescribed path is read at the scene's clock",
+        "A body on a prescribed path is placed by the engine's closed form at the scene's time; "
+        "no integrator steps it, so it carries no declared error, and the readings split its "
+        "acceleration along T and N and about its pole, in a scene of two or three axes.",
+        [],
+        [
+            "tests/test_tier1_curvilinear.py::test_a_path_refuses_vectors_of_the_wrong_kind",
+        ],
+    ),
+    Assumption(
+        "A1.26",
+        "A vector's length is Euclid's norm",
+        "Every length the scene reads of a vector, a speed, a force's size, the kinetic energy "
+        "½ m |v|², is Euclid's, √(v · v): the norm that comes from the dot product, and the one "
+        "a rotation leaves unchanged. Distances between places are A1.3's metric, a rule of "
+        "its own. A bend may change the norm to manhattan or chebyshev (the max norm), at any "
+        "moment (A0.43); the dot product and the cross product, and with them every force, "
+        "every motion and the bound on a planet's turning left out, stay Euclid's, so the "
+        "work F · v dt no longer adds up to the kinetic energy and energy is withdrawn where a "
+        "velocity turns. Rigid and static bodies, charges, Einstein's mechanics and the "
+        "systems read their speeds by Euclid's norm alone, and refuse a bent one.",
+        ["engine.tier3_energy.energy.kinetic"],
+        [
+            "tests/test_tier1_vectors.py::test_a_vector_has_no_normalize_or_angle_yet",
+        ],
+    ),
+    Assumption(
+        "A1.27",
+        "Coordinate frames are right-handed",
+        "The frames the scene reads are right-handed: x × y = z, and the cross product a × b "
+        "is the vector at right angles to both, turning a toward b by the right hand, whose "
+        "sign is fixed by the engine's Vector.cross (A1.6). The triple product e1 · (e2 × e3) "
+        "of a right-handed frame is +1, and a reflection turns it to -1. A bend may make the "
+        "frames left-handed, every cross product the scene reads through Scene.cross then "
+        "changing sign, at the start only (A0.43). The readings of a direction, the wheel's ω = "
+        "r × v / r², a helix's triad and the orbit's angular momentum h, change sign with it; "
+        "a product of two cross products, the eccentricity vector e, and every measured length "
+        "and angle do not. The engine's own products (the Lorentz force, a torque, a contact) "
+        "stay right-handed, so a scene holding charges, magnetic sources, fields that move or "
+        "rigid bodies refuses the bend, and a bent scene refuses each of them when it is added.",
+        [
+            "engine.tier1_vectors.handedness.product",
+            "engine.tier1_vectors.handedness.handedness",
+            "engine.tier1_vectors.handedness.reflect",
+        ],
+        [
+            "tests/test_tier1_handedness.py::test_the_right_hand_rule_gives_x_cross_y_along_z_and_a_left_frame_reverses_it",
+            "tests/test_tier1_vectors.py::test_the_cross_product_of_two_flat_vectors_is_their_signed_area",
+            "tests/test_tier1_vectors.py::test_the_cross_product_in_space_is_the_vector_at_right_angles_to_both",
         ],
     ),
 )
