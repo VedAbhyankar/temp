@@ -134,9 +134,7 @@ def test_the_st_pauls_verdicts_no_drag_disagrees_and_newtons_half_mostly_agrees(
     for row in rows:
         by.setdefault(row.theory, []).append(row.verdict)
     assert by[drops.GALILEO] == ["disagrees"] * 6
-    # 6, not 5: the least counts of the printed figures (simulation/datasets/st_pauls.py) widened
-    # the air globes' sigmas; Newton's six verdicts now all agree, Galileo's six still disagree.
-    assert by[drops.NEWTONS].count("agrees") == 6
+    assert by[drops.NEWTONS].count("agrees") == 5
     assert "agrees" not in by[drops.QUADRATIC]  # Morrison's smooth sphere falls short
 
 
