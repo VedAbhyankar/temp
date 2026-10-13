@@ -127,6 +127,11 @@ class Vector:
         """
         if not isinstance(other, Vector):
             raise TypeError(f"a dot product needs two vectors, not {other!r}")
+        if type(other) is not type(self):  # A1.1
+            raise TypeError(
+                f"cannot dot a {type(self).__name__} and a {type(other).__name__}: "
+                "two kinds of vector never combine"
+            )
         if other.axes != self.axes:  # A1.2
             raise AxisCountError(
                 f"cannot dot a {self.axes}-axis vector and a {other.axes}-axis one"
@@ -153,6 +158,11 @@ class Vector:
         """
         if not isinstance(other, Vector):
             raise TypeError(f"a cross product needs two vectors, not {other!r}")
+        if type(other) is not type(self):  # A1.1
+            raise TypeError(
+                f"cannot cross a {type(self).__name__} and a {type(other).__name__}: "
+                "two kinds of vector never combine"
+            )
         if other.axes != self.axes:  # A1.2
             raise AxisCountError(
                 f"cannot cross a {self.axes}-axis vector and a {other.axes}-axis one"
@@ -162,7 +172,7 @@ class Vector:
         if self.axes != 3:  # A1.6: a cross product is of two vectors in a plane or in space
             raise ValueError(f"a cross product is taken in two axes or three, not {self.axes}")
         (ax, ay, az), (bx, by, bz) = self.components, other.components
-        return Vector(ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx)
+        return type(self)(ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx)
 
     def magnitude(self):
         """The vector's Euclidean length, by Pythagoras (A1.3).
