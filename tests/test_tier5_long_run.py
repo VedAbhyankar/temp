@@ -12,7 +12,13 @@ import pytest
 from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, Quantity, decimal
 from engine.tier1_vectors.vector import Vector2, Vector3
 from engine.tier5_gravitation import gravity
-from engine.tier5_gravitation.long_run import GM, LongRun, closest_approaches, richardson
+from engine.tier5_gravitation.long_run import (
+    GM,
+    LongRun,
+    closest_approaches,
+    richardson,
+    whole_steps,
+)
 from engine.tier5_gravitation.units import G
 from engine.tier2_dynamics.units import KILOGRAM
 
@@ -100,26 +106,18 @@ def test_a_long_run_refuses_what_a5_29_rules_out():
 
 
 def test_a_long_run_tolerance_for_whole_steps_is_rigorous():
-    """The whole-steps tolerance is derived from the roundings of h, duration and count*h (A5.29)."""
-    # A duration of count·h plus 1e-10 of itself, for count 10^3 and h = 0.001 s, is refused
-    # because 1e-10 is much larger than the accumulated rounding error.
-    h = 0.001
-    count = 1000
-    duration_exact = count * h  # 1.0
-    duration_off = duration_exact * (1.0 + 1e-10)
-    run = circle()
+    """Whole steps within (ulp(duration) + n ulp(h)) / 2, exact (A5.29); 1e-9 accepted the first."""
     with pytest.raises(ValueError, match="whole number of steps"):
-        run.run(h, duration_off)
-
-    # A duration of exactly count·h (built as decimals) is accepted.
-    h = 0.001
-    duration = 1.0  # exactly count * h for count = 1000
-    run = circle()
-    run.run(h, duration)  # Should not raise
-
-    # A duration of 10^6 steps of h = 1e-6 s is accepted.
-    h = 1e-6
-    count = 1000000
-    duration = count * h  # 1.0 exactly
-    run = circle()
-    run.run(h, duration)  # Should not raise
+        circle().run(0.001, 1.0 * (1.0 + 1e-10))  # 10^-10 of the duration off: refused
+    # Pairs typed as decimals whose float product misses the duration: accepted.
+    assert whole_steps(0.001, 1.0) == 1000  # 1000 h = 1 + 2.1e-17
+    assert whole_steps(0.1, 0.3) == 3  # 3 h rounds to 0.30000000000000004
+    assert whole_steps(1e-6, 1.0) == 10**6
+    period = 2 * math.pi * math.sqrt(AU**3 / SUN_GM.value)
+    assert whole_steps(period / 2000, period) == 2000  # h a rounded quotient
+    # One ulp above 1 s is within reach of 0.001 s rounded; two are not, the decimals ruled out.
+    assert whole_steps(0.001, 1.0 + 2.0**-52) == 1000
+    with pytest.raises(ValueError, match="A5.29"):
+        whole_steps(0.001, 1.0 + 2.0**-51)
+    with pytest.raises(ValueError, match="steps forward"):
+        whole_steps(0.001, -1.0)
