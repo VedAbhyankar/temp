@@ -123,3 +123,16 @@ Put by the coordinating session from `docs/rigor/tier2_4_audit.md`, section 7.
     sweep's "ids on every refusal" sprints route each one there); in creative mode a check that fails is recorded and
     shown (the Assumptions panel, the Laws table, the run's log, with the moment) and the run goes on, while a range or
     dimension check still raises. A Scene call and a sandbox control set the mode; presets may use it.
+
+## The owner's answers to the audit of Tier 6 (2026-10-14)
+
+Put by the coordinating session from `docs/rigor/tier6_audit.md`, "For the owner"; the owner chose the recommended
+option in each.
+
+82. A body in space carries its start range by Lohner's method (D2): a proven enclosure in a moving frame, on the
+    machinery Tier 5 has (hardened by its Lohner audit's sprints). Grönwall's bound, e^(1000 t) for the racket, is not
+    used.
+83. The space body's run is rebuilt on the typed operations (Quantity, Vector, a named integrator); the private
+    binary64 loop goes.
+84. The tennis racket is built from a measured racket: a dataset record of its moments of inertia with source and least
+    count, read by the preset; the ellipsoid stays as an idealisation with its limit named.
