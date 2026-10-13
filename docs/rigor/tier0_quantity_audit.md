@@ -454,7 +454,8 @@ Taken by the coordinating session (2026-10-13), as the sweep's standard applied;
   stated maximum, σ = (half a unit)/√3 (JCGM 100:2008, 4.3.7); a figure printed with no such statement has an unknown
   σ, as DATA.md says.
 
-Put to the owner: O1, O5 and O7.
+Put to the owner: O1, O5 and O7. Decided by the owner on 2026-10-13 (`docs/plans/owner_notes_2026-10-11.md`,
+items 75 to 77): O7 the value with both ends stored, O1 comparisons by the ranges, O5 the GUM's digits.
 
 ## 5. Repeating the counterexamples
 
