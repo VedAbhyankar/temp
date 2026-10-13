@@ -235,7 +235,7 @@ def exp(x):
 
 
 def log(x):
-    """ln x, d ln u = du / u (A10.2). Floats alone until Tier 9's proven log lands."""
+    """ln x, d ln u = du / u (A10.2). Quantities use Tier 9's proven log (A9.5)."""
     if type(x) is Jet:
         return Jet(log(x.base), x.slope / x.base, x.tag)
     if isinstance(x, Quantity):
@@ -276,8 +276,10 @@ def _value(x):
 def power(x, exponent):
     """x^a for x > 0 and a real exponent: whole a by products, any other by exp(a ln x) (A10.2).
 
-    When exponent is a Quantity, interval arithmetic exp and log handle the range: the product
-    a ln x encloses a' ln x' for every (a', x') in their ranges, and exp encloses e^v for every v in it.
+    For a Quantity exponent: x^a = e^(a ln x), with the range computed by interval arithmetic.
+    log returns a range holding ln x' for every x' in x's range (A9.5); the product a ln x holds
+    a' ln x' for every pair (interval multiplication's inclusion); exp holds e^v for every v in it.
+    The composition holds x'^a' for every pair. x <= 0 with a non-whole exponent is refused by log.
     """
     if isinstance(exponent, Quantity):
         return exp(exponent * log(x))

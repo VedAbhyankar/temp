@@ -142,6 +142,12 @@ A system lives in the scene by name (A10.17): `scene.add_lagrangian_system(name,
 
 Tier 10 also restates A2.10 (the scene's frame is inertial; turning coordinates are a choice of coordinates) and adds A5.30 (a planet turns only when the scene asks), each a logged re-opening in its tier's notes.
 
+## Re-openings
+
+| Id | Change | Reason |
+|---|---|---|
+| S4 (D4) | `power(x, exponent)`: when `exponent` is a `Quantity`, use `exp(exponent * log(x))` by checking `isinstance(exponent, Quantity)` first. The old code checked `float(exponent).is_integer()` then called `int(exponent)`, which raises `TypeError` when the exponent is a Quantity. Updated docstrings for `exp` and `log` to cite A9.5. | The float check could succeed for a Quantity (e.g. Quantity(2.0, radius=0.1) converts to float 2.0), then `int(exponent)` fails. The proof is: x^a = e^(a ln x) for x > 0, with log returning a range holding ln x' (A9.5), the product holding a' ln x' for every pair, and exp holding e^v for every v. Reference: docs/rigor/elementary_functions_audit.md S4 |
+
 ## Measured and logged
 
 | Quantity | Run | Value |
