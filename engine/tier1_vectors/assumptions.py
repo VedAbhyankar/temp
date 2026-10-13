@@ -15,6 +15,11 @@ _MOTION = "tests/test_tier1_projectile.py::"
 _PATH = "engine.tier1_vectors.curvilinear"
 _CURVE = "tests/test_tier1_curvilinear.py::"
 
+# Tier 1's assumptions that the scene enforces as well as the engine: their scene-side
+# enforcers and tests are named here, so that each id has one entry (HANDOVER section 7).
+_SCENE = "simulation.scene.Scene"
+_PLANE = "tests/test_simulation_plane.py::"
+
 ASSUMPTIONS = (
     Assumption(
         "A1.1",
@@ -253,25 +258,35 @@ ASSUMPTIONS = (
     ),
     Assumption(
         "A1.14",
-        "A vector states its number of axes",
-        "A vector has two, three or four axes: two or three in this universe, a choice of the "
-        "scenario; four, where a scene's universe bends A1.14; vectors with different numbers "
-        "never combine. The curl needs two axes at least, and a universe bending A1.14 to four "
-        "axes takes the exterior derivative's six antisymmetric parts in place of the curl.",
-        ["engine.tier5_gravitation.calculus.curl"],
+        "A scene states its number of axes",
+        "A scene has one axis, two or three, chosen freely while it holds no body. With "
+        "bodies, before a run, a plane becomes space, every vector it holds given a z of "
+        "exactly zero, so every body stays in the plane z = 0; and space becomes a plane "
+        "only when every vector's z is exactly zero and no watch asks along z, or the change "
+        "is refused, naming what lies out of the plane. A line's bodies keep their one axis, "
+        "and a rigid body its two. On a line the values are quantities and the bodies Tier "
+        "0's Particle1D; in two or three axes the values are vectors of exactly that many "
+        "axes and the bodies Tier 1's Particle. A scene's universe may bend the most axes to "
+        "four (A0.43), chosen while the scene holds no body and no field: gravitation there "
+        "falls as 1 / r^3 by Gauss's law, and the laws' check takes the exterior derivative's "
+        "parts in place of the curl, which needs two axes at least.",
         [
-            "tests/test_tier1_handedness.py::test_a_frame_of_two_axes_is_refused",
+            f"{_SCENE}._checked_axes",
+            "engine.tier5_gravitation.calculus.curl",
+            f"{_SCENE}.set_axes",
+            f"{_SCENE}._change_dimension",
+            "simulation.scene._with_axes",
+            f"{_SCENE}._checked",
+            f"{_SCENE}.add_object",
         ],
-    ),
-    Assumption(
-        "A1.25",
-        "A prescribed path is read at the scene's clock",
-        "A body on a prescribed path is placed by the engine's closed form at the scene's time; "
-        "no integrator steps it, so it carries no declared error, and the readings split its "
-        "acceleration along T and N and about its pole, in a scene of two or three axes.",
-        [],
         [
-            "tests/test_tier1_curvilinear.py::test_a_path_refuses_vectors_of_the_wrong_kind",
+            f"{_PLANE}test_a_scene_states_its_number_of_axes_and_refuses_any_other",
+            "tests/test_universes_batch2.py::test_in_four_axes_gravitation_falls_as_1_over_r_cubed"
+            "_and_a_slow_orbit_spirals_in",
+            "tests/test_universes_batch2.py::test_four_axes_are_refused_in_ours_and_keep_gausss_power",
+            f"{_PLANE}test_an_empty_scene_takes_its_number_of_axes_and_a_line_keeps_its_own",
+            f"{_PLANE}test_a_plane_becomes_space_with_every_body_in_z_0_and_back_only_when"
+            "_all_stay_there",
         ],
     ),
     Assumption(
@@ -286,9 +301,21 @@ ASSUMPTIONS = (
         "work F · v dt no longer adds up to the kinetic energy and energy is withdrawn where a "
         "velocity turns. Rigid and static bodies, charges, Einstein's mechanics and the "
         "systems read their speeds by Euclid's norm alone, and refuse a bent one.",
-        ["engine.tier3_energy.energy.kinetic"],
         [
-            "tests/test_tier1_vectors.py::test_a_vector_has_no_normalize_or_angle_yet",
+            f"{_SCENE}.set_norm",
+            f"{_SCENE}._norm_refuses",
+            "simulation.bends._norm_admits",
+            "simulation.bends._norm_withholds",
+            "simulation.readings.figure",
+            "simulation.readings.snapshot",
+            "engine.tier3_energy.energy.kinetic",
+        ],
+        [
+            "tests/test_simulation_norm.py::test_the_norm_is_a_scene_choice_apart_from_the_metric",
+            "tests/test_simulation_norm.py::test_a_turning_body_keeps_its_euclidean_speed_and"
+            "_changes_its_manhattan_speed",
+            "tests/test_simulation_norm.py::test_a_bent_norm_is_refused_where_a_part_reads"
+            "_euclids_alone",
         ],
     ),
     Assumption(
@@ -309,11 +336,32 @@ ASSUMPTIONS = (
             "engine.tier1_vectors.handedness.product",
             "engine.tier1_vectors.handedness.handedness",
             "engine.tier1_vectors.handedness.reflect",
+            f"{_SCENE}.cross",
+            f"{_SCENE}.handedness",
+            "simulation.handedness.turning",
+            "simulation.handedness.triad",
+            "simulation.orbit_readings.kepler_state",
+            "simulation.bends._hand_admits",
+            f"{_SCENE}._hand_refuses",
         ],
         [
-            "tests/test_tier1_handedness.py::test_the_right_hand_rule_gives_x_cross_y_along_z_and_a_left_frame_reverses_it",
-            "tests/test_tier1_vectors.py::test_the_cross_product_of_two_flat_vectors_is_their_signed_area",
-            "tests/test_tier1_vectors.py::test_the_cross_product_in_space_is_the_vector_at_right_angles_to_both",
+            "tests/test_tier1_handedness.py::test_the_right_hand_rule_gives_x_cross_y_along_z_and_a"
+            "_left_frame_reverses_it",
+            "tests/test_tier1_handedness.py::test_a_reflected_frame_is_left_handed_and_its_cross"
+            "_products_reverse",
+            "tests/test_simulation_handedness.py::test_the_frame_is_right_handed_and_a_bend_makes_it_left"
+            "_handed",
+            "tests/test_simulation_handedness.py::test_a_wheels_turning_points_down_its_axle_and_a_bend"
+            "_flips_it",
+            "tests/test_simulation_handedness.py::test_a_helix_and_its_mirror_image_have_opposite_triads",
+            "tests/test_simulation_handedness.py::test_an_orbits_eccentricity_holds_and_its_angular"
+            "_momentum_flips",
+            "tests/test_simulation_handedness.py::test_a_bend_is_refused_where_the_engine_takes_the"
+            "_right_handed_product",
+            "tests/test_simulation_handedness.py::test_a_bent_scene_refuses_the_parts_the_bend_does"
+            "_not_reach",
+            "tests/test_simulation_handedness.py::test_the_systems_angular_momentum_flips_in_a_left"
+            "_handed_plane",
         ],
     ),
 )
