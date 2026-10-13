@@ -97,22 +97,22 @@ chapters of the book (the book session's, relayed).
 
 | Tier | Engine (tool findings on main) | Opus audit | Fix sprints | Other layers |
 | --- | --- | --- | --- | --- |
-| 0 | 60 | `docs/rigor/tier0_quantity_audit.md` | F1 to F12; F1, F3 in review, F2 in build | not begun |
-| 1 | 50 | `docs/rigor/tier1_vectors_audit.md` | 1 to 12; 5, 7, 10 merged, 8 in build | not begun |
-| 2, 3, 4 | 31, 15, 27 | in progress (`wip/rigor-tier2-4`) | to come from the audit | not begun |
-| 5 | 203 | `tier5_calculus_audit.md`, `tier5_lohner_audit.md` | S1 to S15, L1s to L8s; S13 in review | not begun |
-| 6 | 75 | queued | | not begun |
-| 7 | 76 | queued | | not begun |
-| 8 | 152 | queued | | not begun |
-| 9 | 110 | queued (functions S5, S11) | | not begun |
-| 10 | 94 | queued (functions S4 in build, S11) | | not begun |
+| 0 | 60 | `docs/rigor/tier0_quantity_audit.md` | F1 to F12; F1, F2, F3 merged; F12 (the representation, item 75) next | not begun |
+| 1 | 50 | `docs/rigor/tier1_vectors_audit.md` | 1 to 12; 5, 7, 8, 10 merged | not begun |
+| 2, 3, 4 | 31, 15, 27 | `docs/rigor/tier2_4_audit.md` | 1 to 17; 2 to 6 in review; 13, 14 decided by items 78, 79 | not begun |
+| 5 | 203 | `tier5_calculus_audit.md`, `tier5_lohner_audit.md` | S1 to S15, L1s to L8s; S2, S13 merged | not begun |
+| 6 | 75 | `docs/rigor/tier6_audit.md` | 1 to 12; 1, 4, 5 in build; D2 waits for the owner | not begun |
+| 7 | 76 | in progress (`wip/rigor-tier7`) | | not begun |
+| 8 | 152 | in progress (`wip/rigor-tier8`) | | not begun |
+| 9 | 110 | in progress (`wip/rigor-tier9`); functions S5 in review, S11 later | | not begun |
+| 10 | 94 | queued (functions S4 merged, S11) | | not begun |
 | 11a | 100 | queued (functions S1 merged, S12) | | not begun |
 | 11b | 77 | queued | | lesson and presets missing on main |
 | 11c | 125 | queued (functions S3 merged) | | not begun |
 | 11d | 172 | queued (functions S12, S18, S19) | | not begun |
 | 12 | 351 | queued (functions S13) | | not begun |
 | 13a | 41 | queued | | not begun |
-| 13b | 77 | queued (functions S6, S13) | | not begun |
+| 13b | 77 | queued (functions S6 in build, S13) | | not begun |
 | 14a to 14e | branches | queued; `mathematics_advanced.md` 2.1 to 2.3 replace `complex`, tuple matrices, private transforms | | not begun |
 | 15a to 15d | branches | queued | | not begun |
 | 16a, 16b | branches | queued; 2.3 (the private DFT) | | not begun |
@@ -128,3 +128,9 @@ S24), and every mathematical operation is located in `docs/rigor/operators_inven
 The order. Opus audits run in tier order into the free agent slots beside the mathematics fixes, since an audit only
 reads; each audit's fix sprints then wait for the mathematics they stand on (section 3, item 1) and run in tier order.
 The branches 14a to 19 are audited after 13b, and their fixes land on their branches before any of them merges.
+
+Parallel work. Audits only read, so they run across tiers at once. Fix sprints in different tiers run at once when
+they touch different files; they wait where they share one: Tier 0's `quantity.py` (F12 changes the representation
+every tier stands on, so F12 runs alone in its stages), the shared registries and `simulation/scene.py`, and the
+function families of the unification (S9 onward). Merges go in tier order. The limit is seven agents at once (the
+owner's rule of 2026-10-12).
