@@ -225,7 +225,7 @@ def sqrt(x):
 
 
 def exp(x):
-    """e^x, d e^u = e^u du (A10.2). Floats alone until Tier 9's proven exp lands."""
+    """e^x, d e^u = e^u du (A10.2). Quantities use Tier 9's proven exp (A9.5)."""
     if type(x) is Jet:
         value = exp(x.base)
         return Jet(value, value * x.slope, x.tag)
@@ -274,7 +274,13 @@ def _value(x):
 
 
 def power(x, exponent):
-    """x^a for x > 0 and a real exponent: whole a by products, any other by exp(a ln x)."""
+    """x^a for x > 0 and a real exponent: whole a by products, any other by exp(a ln x) (A10.2).
+
+    When exponent is a Quantity, interval arithmetic exp and log handle the range: the product
+    a ln x encloses a' ln x' for every (a', x') in their ranges, and exp encloses e^v for every v in it.
+    """
+    if isinstance(exponent, Quantity):
+        return exp(exponent * log(x))
     if float(exponent).is_integer():
         return x ** int(exponent)
     return exp(exponent * log(x))
