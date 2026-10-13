@@ -149,3 +149,64 @@ def test_a_helix_with_no_climb_is_a_wheel_whose_axle_is_its_turning():
     v = wheel.state(t).v
     spin = r.cross(v) * (1.0 / r.dot(r).value)
     assert [c.value for c in spin.components] == pytest.approx([0.0, 0.0, 2.0], abs=1e-9)
+
+
+def test_the_helix_in_vector_notation_matches_the_component_form_at_fifty_moments():
+    """Verify vector notation: r, v, a, j match component forms and v·(a×j) = cR²ω⁵."""
+    from engine.tier1_vectors.angles import cos, sin, reduced
+
+    radius, rate = Quantity(0.5, METRE), Quantity(2.0, SECOND**-1)
+    climb = decimal("0.6", METRE_PER_SECOND)
+
+    # Old component-based reference forms
+    def old_r(t):
+        theta = reduced(rate * t)
+        return Vector3(radius * cos(theta), radius * sin(theta), climb * t)
+
+    def old_v(t):
+        theta = reduced(rate * t)
+        return Vector3(-(radius * rate) * sin(theta), (radius * rate) * cos(theta), climb)
+
+    def old_a(t):
+        theta = reduced(rate * t)
+        level = Quantity(0.0, (radius * rate * rate).dimension)
+        return Vector3(-(radius * rate * rate) * cos(theta), -(radius * rate * rate) * sin(theta), level)
+
+    def old_j(t):
+        theta = reduced(rate * t)
+        c_val, s_val = cos(theta), sin(theta)
+        level = Quantity(0.0, (radius * rate * rate * rate).dimension)
+        return Vector3((radius * rate * rate * rate) * s_val, -(radius * rate * rate * rate) * c_val, level)
+
+    # Test at 50 moments over two turns (2π radians)
+    path = helix(radius, rate, climb)
+    for i in range(50):
+        seconds = (i / 50.0) * (2 * 3.141592653589793 / rate.value)
+        t = decimal(str(seconds), SECOND)
+
+        # Get state from path
+        state = path.state(t)
+        new_r = state.r
+        new_v = state.v
+        new_a = state.a
+
+        # Get jerk from helix_triad
+        _, _, new_j = helix_triad(radius, rate, climb, t)
+
+        # Compare with old component forms
+        ref_r = old_r(t)
+        ref_v = old_v(t)
+        ref_a = old_a(t)
+        ref_j = old_j(t)
+
+        # Each component should match
+        for axis in range(3):
+            assert new_r[axis].value == pytest.approx(ref_r[axis].value, abs=1e-12)
+            assert new_v[axis].value == pytest.approx(ref_v[axis].value, abs=1e-12)
+            assert new_a[axis].value == pytest.approx(ref_a[axis].value, abs=1e-12)
+            assert new_j[axis].value == pytest.approx(ref_j[axis].value, abs=1e-12)
+
+        # Triple product v · (a × j) should equal c R² ω⁵
+        triple = triple_product(new_v, new_a, new_j).value
+        expected = (climb * radius * radius * rate * rate * rate * rate * rate).value
+        assert triple == pytest.approx(expected, abs=1e-9)
