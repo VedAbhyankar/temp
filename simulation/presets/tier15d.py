@@ -28,7 +28,12 @@ from engine.tier15d_waves.hulse_taylor import (
     MASS_PULSAR,
     PERIOD,
 )
-from engine.tier15d_waves.chirp import BREAKDOWN_V_OVER_C, HERTZ, time_to_coalescence
+from engine.tier15d_waves.chirp import HERTZ, time_to_coalescence
+from engine.tier15d_waves.post_newtonian import (
+    combined_uncertainty,
+    leading_model_sigma,
+    time_to_coalescence_series,
+)
 from engine.tier15d_waves.inspiral import timing_period_derivative
 from simulation.datasets.gw150914 import PRINTED_RISE, detector_chirp_mass, detector_masses
 from simulation.datasets.hulse_taylor import HULSE_TAYLOR
@@ -119,13 +124,19 @@ def gw150914_chirp(scene):
 
 
 def gw150914_evidence(scene):
-    """The leading order's time from 35 Hz to coalescence, beside the printed rise over 0.2 s. A15d.3 refuses the
-    leading order above 3.8 Hz for this binary; the row takes it past that, up to BREAKDOWN_V_OVER_C, to show it
-    outside its controlled range. The printed figure has no uncertainty and spans 35 to 150 Hz: undecided."""
-    tau = time_to_coalescence(  # A15d.3: the widest bound, named; the controlled one refuses 35 Hz
-        detector_chirp_mass(), Quantity(GW_FREQUENCY, HERTZ), bound=BREAKDOWN_V_OVER_C
-    )
-    return [("Tier 15d: the leading order's time from 35 Hz to coalescence", tau, PRINTED_RISE)]
+    """The leading order's time from 35 Hz to coalescence, and the 1PN sum, the last settled order, each with its
+    model error in quadrature with the masses' range (A15d.3, A15d.4), beside the printed rise over 0.2 s. The
+    printed figure has no uncertainty and spans 35 to 150 Hz: undecided."""
+    mass = detector_chirp_mass()
+    f = Quantity(GW_FREQUENCY, HERTZ)
+    lead = combined_uncertainty(time_to_coalescence(mass, f), leading_model_sigma(mass, f))
+    m1, m2 = detector_masses()
+    tau_1pn, sigma_1pn = time_to_coalescence_series(mass, m1 * m2 / (m1 + m2) ** 2, f, 1)
+    one_pn = combined_uncertainty(tau_1pn, sigma_1pn)
+    return [
+        ("Tier 15d: the leading order's time from 35 Hz to coalescence, with its model error", lead, PRINTED_RISE),
+        ("Tier 15d: the 1PN sum, the last settled order, with its model error", one_pn, PRINTED_RISE),
+    ]
 
 
 TIER15D_PRESETS = [
@@ -142,8 +153,9 @@ TIER15D_PRESETS = [
         "GW150914_CHIRP",
         "GW150914's chirp: the signal from 35 Hz to coalescence",
         "Two black holes of GW150914's masses circle at 35 Hz of gravitational waves, at v/c = 0.34. The "
-        "leading-order sweep is controlled only below 3.8 Hz; taken past that, it gives 0.165 s from 35 Hz to "
-        "coalescence, its first correction is +44 % and its next −77 %: the printed 0.2 s cannot test it.",
+        "leading-order sweep gives 0.165 s from 35 Hz to coalescence, with a model error of 0.072 s. Its series "
+        "settles to the 1PN term, 0.237 s; the 1.5PN term is refused, its breakdown reached. The printed 0.2 s lies "
+        "within 0.5 σ of both settled values.",
         gw150914_chirp,
         focus="Primary",
         evidence=gw150914_evidence,

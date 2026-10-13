@@ -10,9 +10,9 @@ source frame. The paper's own detector-frame chirp mass is "M ≃ 30 M⊙" in th
 A 90% half-width is taken as Z90 standard uncertainties (a Gaussian's two-sided 90% quantile), each input
 independent: the paper prints no covariance.
 
-Leading order only: A15d.3 admits the sweep while its first post-Newtonian correction to τ is at most 10 %
-(v/c ≤ MAX_V_OVER_C = 0.161), and a caller may widen the bound up to BREAKDOWN_V_OVER_C = 0.509, where that
-correction equals the leading term. GW150914 at 35 Hz (v/c about 0.34) lies between the two.
+Leading order only: A15d.3 admits the sweep while its own series decreases, that is while v/c is below the breakdown
+BREAKDOWN_V_OVER_C = 0.509, where the first post-Newtonian correction to τ equals the leading term. A caller may pass a
+narrower bound. GW150914 at 35 Hz (v/c about 0.34) lies inside it; its truncation is the model error, post_newtonian.py.
 """
 
 import math
@@ -24,11 +24,10 @@ from engine.tier5_gravitation.units import SIGMAS
 from engine.tier15d_waves.chirp import (
     BREAKDOWN_V_OVER_C,
     HERTZ,
-    MAX_FIRST_CORRECTION,
-    MAX_V_OVER_C,
-    first_corrections,
     chirp_mass_from_sweep,
+    first_corrections,
     frequency_derivative,
+    refusal_frequency,
     time_to_coalescence,
     velocity_over_c,
 )
@@ -89,15 +88,13 @@ def test_the_time_to_coalescence_is_the_integral_of_the_inverse_sweep():
     assert abs(numeric - closed) <= 1e-9 * closed
 
 
-def test_the_time_from_35_hz_for_gw150914_is_leading_order_outside_its_controlled_range():
+def test_the_time_from_35_hz_for_gw150914_is_admitted_with_its_range_from_the_masses_alone():
     """Leading order from 35 Hz with the detector-frame chirp mass: τ = 0.165 s with a standard uncertainty of
-    about 0.016 s from the masses' intervals. The default bound refuses it (A15d.3): the 1PN term is +0.44 of
-    the leading term and the 1.5PN term −0.77, so the range holds the inputs' uncertainty and not the
-    truncation, and no σ comparison with the printed 0.2 s is made."""
+    about 0.016 s from the masses' intervals, admitted below the breakdown (A15d.3). Its range holds the inputs'
+    uncertainty and nothing of the truncation: the 1PN term is +0.44 of the leading term, its model error
+    (post_newtonian.py) is 0.072 s, and the combined standard uncertainty is 0.074 s."""
     mass = _gw150914_chirp_quantity()
-    with pytest.raises(ValueError):
-        time_to_coalescence(mass, Quantity(35.0, HERTZ))
-    tau = time_to_coalescence(mass, Quantity(35.0, HERTZ), bound=BREAKDOWN_V_OVER_C)
+    tau = time_to_coalescence(mass, Quantity(35.0, HERTZ))
     assert abs(tau.value - 0.165) < 0.001
     assert abs(tau.radius / SIGMAS - 0.0165) < 0.001  # (5/3) of the mass's 6% relative standard uncertainty
     one_pn, tail = first_corrections(mass.value, 35.0)
@@ -120,20 +117,18 @@ def test_the_detector_frame_chirp_mass_is_one_plus_z_times_the_source_frame_and_
     assert abs(value - 30.0) < SIGMAS * sigma
 
 
-def test_the_sweep_is_refused_above_its_velocity_bound():
-    """A15d.3: the bound is where the 1PN term of τ reaches 10 % of the leading term at equal masses. At 3 Hz
-    GW150914 is admitted; at 35 Hz (v/c about 0.34) it is refused unless the caller widens the bound; at 150 Hz
-    (v/c about 0.55) it is refused under every bound, and no bound above BREAKDOWN_V_OVER_C is accepted."""
+def test_the_sweep_is_refused_where_its_series_breaks_down_and_at_no_bound_above_it():
+    """A15d.3: the leading order's bound is its breakdown, where the 1PN term equals the leading term (v/c = 0.509).
+    At 3 Hz and at 35 Hz (v/c about 0.34) GW150914 is admitted; at 150 Hz (v/c about 0.55) it is refused by default,
+    and a bound above BREAKDOWN_V_OVER_C is refused by name."""
     mass = Quantity(30.6, DIMENSIONLESS)
-    v = MAX_V_OVER_C
-    assert math.isclose(first_corrections(30.6, (v / velocity_over_c(30.6, 1.0)) ** 3)[0], MAX_FIRST_CORRECTION)
     frequency_derivative(mass, Quantity(3.0, HERTZ))
-    assert MAX_V_OVER_C < velocity_over_c(30.6, 35.0) < BREAKDOWN_V_OVER_C < velocity_over_c(30.6, 150.0)
+    frequency_derivative(mass, Quantity(35.0, HERTZ))
+    assert velocity_over_c(30.6, 35.0) < BREAKDOWN_V_OVER_C < velocity_over_c(30.6, 150.0)
+    breakdown = refusal_frequency(mass).value
+    assert first_corrections(30.6, breakdown)[0] == pytest.approx(1.0, rel=1e-12)
     with pytest.raises(ValueError):
-        frequency_derivative(mass, Quantity(35.0, HERTZ))
-    frequency_derivative(mass, Quantity(35.0, HERTZ), bound=BREAKDOWN_V_OVER_C)
-    with pytest.raises(ValueError):
-        frequency_derivative(mass, Quantity(150.0, HERTZ), bound=BREAKDOWN_V_OVER_C)
+        frequency_derivative(mass, Quantity(150.0, HERTZ))
     with pytest.raises(ValueError):
         time_to_coalescence(mass, Quantity(35.0, HERTZ), bound=0.6)
 
