@@ -9,6 +9,7 @@ Derivation: docs/tier_notes/tier0.md, "Quantities: units and error ranges".
 """
 
 import math
+from fractions import Fraction
 
 __all__ = [
     "DIMENSIONLESS",
@@ -473,23 +474,56 @@ def written_range(value, radius, spec=""):
     Where the range holds zero and its half-width exceeds the midpoint's size, the
     midpoint is not written: the number is written as |x| ≤ r, with r the larger of
     |lower| and |upper| (owner note 42), so a loose range cannot pass as a zero.
+    The written text holds the computed range in exact rationals (A0.8, the written range
+    holds the computed one: |x − m′| ≤ r + δ ≤ r′).
     """
     if radius > abs(value):
-        bound = max(abs(value - radius), abs(value + radius))
-        return f"|x| ≤ {rounded_up(bound):.2g}"
+        # |x| ≤ r form: use max(|v − r|, |v + r|) in exact rationals (A0.8)
+        lower_abs = abs(Fraction(value) - Fraction(radius))
+        upper_abs = abs(Fraction(value) + Fraction(radius))
+        bound = max(lower_abs, upper_abs)
+        # Ensure float doesn't round down: if Fraction(float(bound)) < bound, round up
+        float_bound = float(bound)
+        if Fraction(float_bound) < bound:
+            float_bound = math.nextafter(float_bound, math.inf)
+        rounded_bound = rounded_up(float_bound)
+        return f"|x| ≤ {rounded_bound:.2g}"
+
+    # m' ± r' form: write midpoint as today, then compute adjusted radius
     text = format(value, spec or "g")
-    return f"{text} ± {rounded_up(radius):.2g}" if radius else text
+
+    if not radius:
+        return text
+
+    # Compute δ = |Fraction(m') − Fraction(value)| (A0.8)
+    midpoint_frac = Fraction(text)
+    value_frac = Fraction(value)
+    delta = abs(midpoint_frac - value_frac)
+
+    # Write radius as smallest two-digit decimal r' with Fraction(r') ≥ Fraction(radius) + δ
+    required_radius = Fraction(radius) + delta
+    float_radius = float(required_radius)
+    # Ensure float doesn't round down: if Fraction(float(required_radius)) < required_radius, round up
+    if Fraction(float_radius) < required_radius:
+        float_radius = math.nextafter(float_radius, math.inf)
+    rounded_radius = rounded_up(float_radius)
+
+    return f"{text} ± {rounded_radius:.2g}"
 
 
 def rounded_up(width, digits=2):
     """A half-width or a bound written to `digits` significant digits, rounded up: the
     returned float is the value of a decimal of `digits` digits, and that decimal read back
-    is at least `width`, so the written figure never stands for less than the true one."""
+    is at least `width`, so the written figure never stands for less than the true one.
+    Compares exact rationals to ensure the decimal text, when parsed back, is at least width.
+    """
     if width <= 0.0 or not math.isfinite(width):
         return width
     exponent = math.floor(math.log10(width)) - digits + 1
     steps = math.floor(width / 10.0 ** exponent)
-    while float(f"{steps}e{exponent}") < width:  # the next decimal on the grid until it holds width
+    # Compare exact rationals: Fraction(f"{steps}e{exponent}") >= Fraction(width) (A0.8)
+    width_frac = Fraction(width)
+    while Fraction(f"{steps}e{exponent}") < width_frac:
         steps += 1
     return float(f"{steps}e{exponent}")
 

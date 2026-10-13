@@ -15,7 +15,7 @@ def test_the_owner_example_is_written_as_its_bound():
 
 
 def test_a_range_holding_zero_with_a_zero_midpoint_is_written_as_its_bound():
-    assert str(Quantity(0.0, METRE, 1e-05)) == "|x| ≤ 1e-05 m"
+    assert str(Quantity(0.0, METRE, 1e-05)) == "|x| ≤ 1.1e-05 m"
     assert str(Quantity(-1.0e-17, METRE, 1.2e-05)) == "|x| ≤ 1.3e-05 m"
 
 
