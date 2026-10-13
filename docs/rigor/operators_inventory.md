@@ -2,9 +2,17 @@
 
 Rigour sweep: the scan of `engine/` and `simulation/` on `main` and open branches (origin/wip/tier13[ab], tier14[a-e], tier15[a-d], tier16[ab], tier17[a-d], tier18a, tier19, worlds-pilot-bridge). Scope: numeric derivatives, quadrature, series, root finding, ODE steppers, linear algebra, complex arithmetic, Fourier transforms, random numbers and statistics, grids and discrete operators.
 
+The columns "Bound" and "Status" record what each function's code, docstring or comments state. They are not
+verdicts: the coordinator's check found several claims that do not hold as proofs. Dual numbers carried in binary64
+are not exact, and their slope's rounding needs its own enclosure; a Richardson factor such as 16/15 gives
+an estimate of the error and bounds nothing; a Cholesky refusal check proves nothing about the solution's enclosure; "exact"
+substitution or summation in floating point is exact only where an error-free transform makes it so. The proof
+verdicts come from the Opus audits in `docs/rigor/` (Tier 0, the elementary functions, Tier 1, Tier 5's calculus).
+This file is the locator of every copy, on `main` and on the open branches.
+
 ## Summary
 
-| Operation | Copies on main | Copies on branches | Proven bound | Estimate label | Absent |
+| Operation | Copies on main | Copies on branches | Bound stated in code | Estimate label | Absent |
 |-----------|----------------|-------------------|--------------|----------------|--------|
 | Numerical derivatives | 4 | 0 | 2 | 0 | 2 |
 | Quadrature / Integration | 5 | 3 | 0 | 0 | 5 |
@@ -24,17 +32,17 @@ Rigour sweep: the scan of `engine/` and `simulation/` on `main` and open branche
 
 | Ref | File:Line | Name | Operation | Bound | Status | Callers |
 |-----|-----------|------|-----------|-------|--------|---------|
-| main | engine/tier5_gravitation/calculus.py:22 | `class Dual(Quantity)` | Automatic differentiation via dual numbers; base + slope e; exact within range | Range inherited from base | Proven | tier5 tests, tier10 Lagrangian/Hamiltonian, tier10 integrators (20+ callers) |
-| main | engine/tier5_gravitation/calculus.py:223 | `gradient(f, x)` | Vector gradient via dual seeds | Exact (by dual arithmetic) | Proven | tier5 tests, tier6, tier10 |
-| main | engine/tier5_gravitation/calculus.py:233 | `divergence(F, x)` | Divergence via dual seeds | Exact (by dual arithmetic) | Proven | tier5 tests |
-| main | engine/tier5_gravitation/calculus.py:247 | `curl(F, x)` | Curl via dual seeds | Exact (by dual arithmetic) | Proven | tier5 tests |
+| main | engine/tier5_gravitation/calculus.py:22 | `class Dual(Quantity)` | Automatic differentiation via dual numbers; base + slope e; exact within range | Range inherited from base | stated, unverified | tier5 tests, tier10 Lagrangian/Hamiltonian, tier10 integrators (20+ callers) |
+| main | engine/tier5_gravitation/calculus.py:223 | `gradient(f, x)` | Vector gradient via dual seeds | Exact (by dual arithmetic) | stated, unverified | tier5 tests, tier6, tier10 |
+| main | engine/tier5_gravitation/calculus.py:233 | `divergence(F, x)` | Divergence via dual seeds | Exact (by dual arithmetic) | stated, unverified | tier5 tests |
+| main | engine/tier5_gravitation/calculus.py:247 | `curl(F, x)` | Curl via dual seeds | Exact (by dual arithmetic) | stated, unverified | tier5 tests |
 
 ### Central Differences (Finite Difference on Samples)
 
 | Ref | File:Line | Name | Operation | Bound | Status | Callers |
 |-----|-----------|------|-----------|-------|--------|---------|
-| main | engine/tier1_vectors/curvilinear.py:293 | `sampled_velocity(before, after, h, jerk)` | Central difference of first derivative; v ≈ (r(t+h) - r(t-h))/2h | Truncation ≤ M₃ h²/6 (A1.24) | Proven | Tier 1 tests, helix paths |
-| main | engine/tier1_vectors/curvilinear.py:307 | `sampled_acceleration(before, at, after, h, snap)` | Central difference of second derivative; a ≈ (r(t+h) - 2r(t) + r(t-h))/h² | Truncation ≤ M₄ h²/12 (A1.24) | Proven | Tier 1 tests, curvilinear motion |
+| main | engine/tier1_vectors/curvilinear.py:293 | `sampled_velocity(before, after, h, jerk)` | Central difference of first derivative; v ≈ (r(t+h) - r(t-h))/2h | Truncation ≤ M₃ h²/6 (A1.24) | stated, unverified | Tier 1 tests, helix paths |
+| main | engine/tier1_vectors/curvilinear.py:307 | `sampled_acceleration(before, at, after, h, snap)` | Central difference of second derivative; a ≈ (r(t+h) - 2r(t) + r(t-h))/h² | Truncation ≤ M₄ h²/12 (A1.24) | stated, unverified | Tier 1 tests, curvilinear motion |
 
 ### Finite Difference (ad hoc)
 
@@ -137,7 +145,7 @@ Rigour sweep: the scan of `engine/` and `simulation/` on `main` and open branche
 
 | Ref | File:Line | Name | Operation | Bound | Status | Callers |
 |-----|-----------|------|-----------|-------|--------|---------|
-| main | engine/tier10_analytical/integrators.py:231 | `symplectic_defect(jacobian)` | Checks symplecticity via Jacobian determinant | det(J) = 1 for symplectic (A10.7) | Proven | tier10 tests |
+| main | engine/tier10_analytical/integrators.py:231 | `symplectic_defect(jacobian)` | Checks symplecticity via Jacobian determinant | det(J) = 1 for symplectic (A10.7) | stated, unverified | tier10 tests |
 
 ## 6. Linear Algebra
 
@@ -145,13 +153,13 @@ Rigour sweep: the scan of `engine/` and `simulation/` on `main` and open branche
 
 | Ref | File:Line | Name | Operation | Bound | Status | Callers |
 |-----|-----------|------|-----------|-------|--------|---------|
-| main | engine/tier10_analytical/linear.py:25 | `cholesky(matrix)` | LDL^T factorization; L unit lower triangular, D diagonal; checks positive definite | Pivot may be zero: refusal check (A10.3) | Proven | tier10 solvers (10+ uses) |
-| main | engine/tier10_analytical/linear.py:50 | `solve(matrix, right)` | x with matrix x = right by LDL^T | Cholesky check (A10.3) | Proven | tier10 tests, integrators |
-| main | engine/tier10_analytical/linear.py:56 | `solve_factored(lower, pivots, right)` | Forward, diagonal, backward substitution from L, D, L^T | Forward/backward substitution is exact (in arithmetic) | Proven | tier10 integrators, tier6 rotation |
-| main | engine/tier10_analytical/linear.py:70 | `determinant(matrix)` | det M = product of pivots | Exact from pivots | Proven | tier10 tests |
-| main | engine/tier10_analytical/linear.py:99 | `inverse(matrix)` | Column-by-column via general_solve | Exact (per solve) | Proven | tier10 tests |
+| main | engine/tier10_analytical/linear.py:25 | `cholesky(matrix)` | LDL^T factorization; L unit lower triangular, D diagonal; checks positive definite | Pivot may be zero: refusal check (A10.3) | stated, unverified | tier10 solvers (10+ uses) |
+| main | engine/tier10_analytical/linear.py:50 | `solve(matrix, right)` | x with matrix x = right by LDL^T | Cholesky check (A10.3) | stated, unverified | tier10 tests, integrators |
+| main | engine/tier10_analytical/linear.py:56 | `solve_factored(lower, pivots, right)` | Forward, diagonal, backward substitution from L, D, L^T | Forward/backward substitution is exact (in arithmetic) | stated, unverified | tier10 integrators, tier6 rotation |
+| main | engine/tier10_analytical/linear.py:70 | `determinant(matrix)` | det M = product of pivots | Exact from pivots | stated, unverified | tier10 tests |
+| main | engine/tier10_analytical/linear.py:99 | `inverse(matrix)` | Column-by-column via general_solve | Exact (per solve) | stated, unverified | tier10 tests |
 | main | engine/tier10_analytical/linear.py:79 | `general_solve(matrix, right)` | Gaussian elimination with partial pivoting | None stated | Absent | inverse(), Krawczyk |
-| main | engine/tier10_analytical/linear.py:107 | `multiply(a, b)` | Matrix product a b | Exact summation (via _sum) | Proven | tier10 tests |
+| main | engine/tier10_analytical/linear.py:107 | `multiply(a, b)` | Matrix product a b | Exact summation (via _sum) | stated, unverified | tier10 tests |
 | main | engine/tier11b_induction/network.py:51 | `solve(matrix, vector)` | Solve circuit network inductance equations | None stated | Absent | network.py matrix equation |
 
 ### Tridiagonal Solves (Thomas Algorithm)
@@ -170,8 +178,8 @@ Rigour sweep: the scan of `engine/` and `simulation/` on `main` and open branche
 
 | Ref | File:Line | Name | Operation | Bound | Status | Callers |
 |-----|-----------|------|-----------|-------|--------|---------|
-| main | engine/tier10_analytical/linear.py:113 | `transpose(a)` | Matrix transpose | Exact | Proven | tier10 tests |
-| main | engine/tier10_analytical/linear.py:117 | `identity(n, like)` | n × n identity matrix | Exact | Proven | tier10 tests |
+| main | engine/tier10_analytical/linear.py:113 | `transpose(a)` | Matrix transpose | Exact | stated, unverified | tier10 tests |
+| main | engine/tier10_analytical/linear.py:117 | `identity(n, like)` | n × n identity matrix | Exact | stated, unverified | tier10 tests |
 
 ### Pauli Matrices (Tuples, tier14c only)
 
@@ -292,13 +300,13 @@ Rigour sweep: the scan of `engine/` and `simulation/` on `main` and open branche
 
 | Ref | File:Line | Name | Operation | Bound | Status | Callers |
 |-----|-----------|------|-----------|-------|--------|---------|
-| main | engine/tier10_analytical/action.py:41 | Richardson's estimate in step refinement | (fine - coarse) / 15 is the error estimate (A10.10, Simpson's rule) | Derived from Simpson's order (proof in tier_notes) | Proven | action.py error analysis |
-| main | engine/tier10_analytical/cloud.py:74 | `richardson(...)` | (I_N - I_N/2) / 3 for polygon's loop integral (A10.19) | Derived from Richardson's table, order p = 2 | Proven | Poincaré invariant analysis |
-| main | engine/tier6_rotation/space.py:334 | `RICHARDSON = 16/15` | 2^p / (2^p - 1) for RK4 error (A6.18) | Ratio for order p = 4 integrator | Proven | space.py shadow trajectory check |
-| main | engine/tier6_rotation/turning.py:76–81 | `richardson = 4/3` | 2^p / (2^p - 1) for Verlet, order p = 2 | Ratio for second-order integrator | Proven | turning.py position/velocity widening |
+| main | engine/tier10_analytical/action.py:41 | Richardson's estimate in step refinement | (fine - coarse) / 15 is the error estimate (A10.10, Simpson's rule) | Derived from Simpson's order (proof in tier_notes) | stated, unverified | action.py error analysis |
+| main | engine/tier10_analytical/cloud.py:74 | `richardson(...)` | (I_N - I_N/2) / 3 for polygon's loop integral (A10.19) | Derived from Richardson's table, order p = 2 | stated, unverified | Poincaré invariant analysis |
+| main | engine/tier6_rotation/space.py:334 | `RICHARDSON = 16/15` | 2^p / (2^p - 1) for RK4 error (A6.18) | Ratio for order p = 4 integrator | stated, unverified | space.py shadow trajectory check |
+| main | engine/tier6_rotation/turning.py:76–81 | `richardson = 4/3` | 2^p / (2^p - 1) for Verlet, order p = 2 | Ratio for second-order integrator | stated, unverified | turning.py position/velocity widening |
 | tier14a | engine/tier14a_waves_of_matter/errors.py:29 | `richardson(coarse, fine, order)` | Richardson table construction for grid refinement | Coefficients from order p (default p = 2, Crank-Nicolson) | Estimate | Schrödinger error accounting |
-| tier16a | engine/tier5_gravitation/long_run.py:193 | `richardson(coarse, fine, order)` | Richardson's table from full and quarter-step runs | (4^p fine - coarse) / (4^p - 1) for order p | Proven | gravity integrator convergence check |
-| tier16a | engine/tier9_oscillation/stepping.py:23, 113 | `richardson(method)` | Extrapolation factor for step halving | 2^p / (2^p - 1) where p is method order | Proven | harmonic oscillator stepping |
+| tier16a | engine/tier5_gravitation/long_run.py:193 | `richardson(coarse, fine, order)` | Richardson's table from full and quarter-step runs | (4^p fine - coarse) / (4^p - 1) for order p | stated, unverified | gravity integrator convergence check |
+| tier16a | engine/tier9_oscillation/stepping.py:23, 113 | `richardson(method)` | Extrapolation factor for step halving | 2^p / (2^p - 1) where p is method order | stated, unverified | harmonic oscillator stepping |
 
 ---
 
@@ -306,7 +314,7 @@ Rigour sweep: the scan of `engine/` and `simulation/` on `main` and open branche
 
 1. Derivatives: Dual numbers (`Dual` class, tier5) are exact within their range, with proven bounds inherited from `Quantity` arithmetic. Central differences in `curvilinear.py` carry proven truncation bounds (M₃ h²/6 for velocity, M₄ h²/12 for acceleration, A1.24). Finite difference in `exponential.py` has no stated bound.
 
-2. Linear algebra layer complete: `tier10_analytical/linear.py` implements LU with Cholesky, solve, determinant, inverse, transpose, multiply. `tier13a` has iterative Poisson solver; `tier14a` has Thomas (tridiagonal) solver; `tier11b_induction` has circuit solve. Cholesky and LDL^T factorization check positive definiteness (A10.3, proven). `tier14c` Pauli matrices as tuples lack error analysis (spec defers to Phase R).
+2. Linear algebra layer complete: `tier10_analytical/linear.py` implements LU with Cholesky, solve, determinant, inverse, transpose, multiply. `tier13a` has iterative Poisson solver; `tier14a` has Thomas (tridiagonal) solver; `tier11b_induction` has circuit solve. Cholesky and LDL^T factorization check positive definiteness (A10.3, proven). `tier14c` Pauli matrices as tuples lack error analysis (the sweep builds the complex and operator types, `mathematics_advanced.md` 2.1 and 2.2).
 
 3. Richardson extrapolation: Proven on main (action.py A10.10, cloud.py A10.19, space.py A6.18, turning.py), and on branches (tier14a errors.py, tier16a long_run.py, tier9_oscillation). Factors 16/15 (RK4), 4/3 (Verlet), 1/3 (Simpson) are derived from integrator order p.
 
