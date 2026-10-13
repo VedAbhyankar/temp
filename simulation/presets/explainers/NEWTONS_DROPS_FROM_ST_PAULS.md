@@ -42,18 +42,18 @@ In the first 0.012 s each globe's Reynolds number is below 10³, outside the spa
 
 ### What it shows
 
-The table's delay is the same for both globes of a pair only as far as the table held both alike, so the scene compares the measured lag of each air globe behind its quicksilver partner, t_air − t_quicksilver, with each theory's. Its σ is the two readings' added in quadrature: each time read to a quarter second, taken as within an eighth either way (σ = 0.072 s), and "4 −" or "4 +" as within a quarter (σ = 0.144 s). Newton printed no uncertainty; this σ comes from his stated timing and is used with caution, for the reasons below.
+The table's delay is the same for both globes of a pair only as far as the table held both alike, so the scene compares the measured lag of each air globe behind its quicksilver partner, t_air − t_quicksilver, with each theory's. Its σ is the two readings' added in quadrature: each time is bounded by half a beat, 0.5 s (the beat of Newton's seconds pendulum, p. 352), a maximum, so σ = 0.5/√3 s for a rectangular distribution (JCGM 100:2008 §4.3.7); each globe's σ is 0.289 s, combined in quadrature σ = 0.289 √2 ≈ 0.408 s. Newton printed no uncertainty; this σ comes from his stated timing and is used with caution, for the reasons below.
 
 | pair | measured lag | Newton's theory | quadratic drag, Morrison's C_d | no drag, the lift alone |
 |---|---|---|---|---|
-| 1 | 4.50 ± 0.10 s | 4.21 s: 2.9σ, agrees | 3.66 ± 0.22 s: at least 6.1σ, disagrees | 0.08 s: 43σ, disagrees |
-| 2 | 4.00 ± 0.16 s | 3.61 s: 2.4σ, agrees | 3.14 ± 0.21 s: at least 4.1σ, in tension | 0.06 s: 24σ, disagrees |
-| 3 | 4.00 ± 0.10 s | 3.69 s: 3.0001σ, in tension | 3.21 ± 0.21 s: at least 5.7σ, disagrees | 0.06 s: 39σ, disagrees |
-| 4 | 4.25 ± 0.16 s | 4.04 s: 1.3σ, agrees | 3.51 ± 0.22 s: at least 3.3σ, in tension | 0.07 s: 26σ, disagrees |
-| 5 | 4.50 ± 0.10 s | 4.26 s: 2.4σ, agrees | 3.70 ± 0.22 s: at least 5.7σ, disagrees | 0.08 s: 43σ, disagrees |
-| 6 | 4.00 ± 0.16 s | 3.61 s: 2.4σ, agrees | 3.13 ± 0.21 s: at least 4.1σ, in tension | 0.06 s: 24σ, disagrees |
+| 1 | 4.50 ± 0.408 s | 4.21 s: 0.71σ, agrees | 3.66 s: 2.06σ, agrees | 0.08 s: 10.84σ, disagrees |
+| 2 | 4.00 ± 0.408 s | 3.61 s: 0.95σ, agrees | 3.14 s: 2.12σ, agrees | 0.06 s: 9.64σ, disagrees |
+| 3 | 4.00 ± 0.408 s | 3.69 s: 0.75σ, agrees | 3.21 s: 1.95σ, agrees | 0.06 s: 9.64σ, disagrees |
+| 4 | 4.25 ± 0.408 s | 4.04 s: 0.51σ, agrees | 3.51 s: 1.81σ, agrees | 0.07 s: 10.24σ, disagrees |
+| 5 | 4.50 ± 0.408 s | 4.26 s: 0.59σ, agrees | 3.70 s: 1.96σ, agrees | 0.08 s: 10.84σ, disagrees |
+| 6 | 4.00 ± 0.408 s | 3.61 s: 0.96σ, agrees | 3.13 s: 2.12σ, agrees | 0.06 s: 9.64σ, disagrees |
 
-The run's own lags, each air globe's arrival less its partner's, are 3.76, 3.24, 3.305, 3.61, 3.80 and 3.235 s, inside the quadratic theory's ranges. A fall without drag disagrees by 24 to 43σ: the air's resistance is the whole of the lag. Newton's C_d = ½ in his lighter air (1.166 kg/m³) agrees in five pairs and is in tension in the third, at 3.0001σ. That figure is the closed form's, with no step in it, and its range is 5 × 10⁻¹⁴ s wide, so neither the step nor the rounding decides the verdict; it lies 10⁻⁴σ past the line of agreement, and a σ taken 0.004% larger, or Newton's g taken 6 parts in a million lower, would make it agree. The third pair sits on the boundary, and the σ chosen for a quarter-second reading decides its verdict. The smooth sphere's C_d of Morrison's correlation, 0.39 to 0.42, gives lags 0.7 s short, in tension or disagreeing in every pair. The C_d that gives each measured lag, in air of 1.2016 kg/m³, is 0.53, 0.55, 0.54, 0.52, 0.52 and 0.55.
+The run's own lags, each air globe's arrival less its partner's, are 3.76, 3.24, 3.305, 3.61, 3.80 and 3.235 s, inside the quadratic theory's ranges. A fall without drag disagrees by 9.6 to 10.8σ: the air's resistance is the whole of the lag. Newton's C_d = ½ in his lighter air (1.166 kg/m³) agrees in all six pairs, at 0.51 to 0.96σ. The smooth sphere's C_d of Morrison's correlation, 0.39 to 0.42, gives lags 0.7 s short, in tension, at 1.8 to 2.1σ but still agreeing in every pair. The C_d that gives each measured lag, in air of 1.2016 kg/m³, is 0.53, 0.55, 0.54, 0.52, 0.52 and 0.55.
 
 The verdicts are read with caution. Newton writes that the larger globes "lay longer upon the revolving table than the others": a table that held an air globe 0.5 to 0.8 s longer than its partner would close the gap, and no figure bounds that delay. Blown glass globes need not be smooth spheres. Morrison states no scatter for his fit, and measured C_d of spheres near Re = 10⁵ differ from one experiment to another by about a tenth (docs/sources/TO_READ.md). What the run establishes is the law's form: a resistance that grows as v² gives these globes terminal speeds of 9 to 10 m/s and lags of 3 to 4.5 s, where no drag gives 0.1 s.
 
