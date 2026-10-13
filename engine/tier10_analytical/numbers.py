@@ -276,13 +276,21 @@ def _value(x):
 def power(x, exponent):
     """x^a for x > 0 and a real exponent: whole a by products, any other by exp(a ln x) (A10.2).
 
-    For a Quantity exponent: x^a = e^(a ln x), with the range computed by interval arithmetic.
-    log returns a range holding ln x' for every x' in x's range (A9.5); the product a ln x holds
-    a' ln x' for every pair (interval multiplication's inclusion); exp holds e^v for every v in it.
-    The composition holds x'^a' for every pair. x <= 0 with a non-whole exponent is refused by log.
+    A whole exponent n, a plain number or a dimensionless Quantity (not a Dual) of radius
+    zero, is n products x x ... x (1 / x^-n for n < 0), each holding x'y' for every pair by
+    interval multiplication's inclusion, so the result holds x'^n for every x' in x's range,
+    of dimension dim(x)^n.
+    Any other exponent: x^a = e^(a ln x) for x > 0. log returns a range holding ln x' for every x'
+    in x's range (A9.5); the product a ln x holds a' ln x' for every pair (interval multiplication's
+    inclusion); exp holds e^v for every v in it (A9.5). The composition holds x'^a' for every pair.
+    log refuses x not surely positive and x with a dimension; exp refuses a dimensioned exponent.
     """
     if isinstance(exponent, Quantity):
-        return exp(exponent * log(x))
+        exact = type(exponent) is Quantity and exponent.radius == 0.0
+        whole = exact and exponent.value.is_integer()
+        if whole and exponent.dimension == DIMENSIONLESS:  # A10.2: an exact whole exponent
+            return x ** int(exponent.value)
+        return exp(exponent * log(x))  # A9.5: log and exp refuse x <= 0, dim x, dim a
     if float(exponent).is_integer():
         return x ** int(exponent)
     return exp(exponent * log(x))

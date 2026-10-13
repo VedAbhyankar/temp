@@ -1,9 +1,8 @@
 """Tests for the rigour sweep's S4: power takes a range exponent (D4)."""
 
 import pytest
-from decimal import Decimal
 
-from engine.tier0_kinematics_scalar.quantity import Quantity, METRE, DIMENSIONLESS, DimensionError
+from engine.tier0_kinematics_scalar.quantity import Quantity, METRE, DimensionError
 from engine.tier10_analytical import numbers
 from tests.rigor_helpers import holds
 
@@ -33,8 +32,15 @@ def test_power_refuses_negative_base_with_noninteger_exponent():
 
 
 def test_power_with_whole_value_zero_radius_exponent():
-    """power(Quantity(2.0), Quantity(2.0, radius=0.0)) works (a Quantity exponent path through exp)."""
-    result = numbers.power(Quantity(2.0), Quantity(2.0, radius=0.0))
-    # exp(a ln x) introduces tiny rounding error; value should be exactly 4.0
-    assert result.value == 4.0
-    assert result.radius < 1e-14  # Tiny accumulated rounding error
+    """An exact whole Quantity exponent is products: 2^2 = 4, (-2)^2 = 4, (2 m)^2 = 4 m^2."""
+    assert holds(numbers.power(Quantity(2.0), Quantity(2.0)), "4")
+    assert holds(numbers.power(Quantity(-2.0), Quantity(2.0)), "4")
+    squared = numbers.power(Quantity(2.0, METRE), Quantity(2.0))
+    assert squared.dimension == METRE * METRE
+    assert holds(squared, "4")
+
+
+def test_power_refuses_dimensioned_base_with_a_range_exponent():
+    """(2 m)^(2 +- 0.1) has no dimension to give: log refuses the metre."""
+    with pytest.raises(DimensionError):
+        numbers.power(Quantity(2.0, METRE), Quantity(2.0, radius=0.1))

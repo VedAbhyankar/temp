@@ -146,7 +146,7 @@ Tier 10 also restates A2.10 (the scene's frame is inertial; turning coordinates 
 
 | Id | Change | Reason |
 |---|---|---|
-| S4 (D4) | `power(x, exponent)`: when `exponent` is a `Quantity`, use `exp(exponent * log(x))` by checking `isinstance(exponent, Quantity)` first. The old code checked `float(exponent).is_integer()` then called `int(exponent)`, which raises `TypeError` when the exponent is a Quantity. Updated docstrings for `exp` and `log` to cite A9.5. | The float check could succeed for a Quantity (e.g. Quantity(2.0, radius=0.1) converts to float 2.0), then `int(exponent)` fails. The proof is: x^a = e^(a ln x) for x > 0, with log returning a range holding ln x' (A9.5), the product holding a' ln x' for every pair, and exp holding e^v for every v. Reference: docs/rigor/elementary_functions_audit.md S4 |
+| S4 (D4) | `power(x, exponent)`: a `Quantity` exponent of radius zero and whole value goes through the products `x ** n` (a Dual exponent excepted, to keep its slope); any other `Quantity` exponent goes through `exp(exponent * log(x))`. The docstrings of `exp` and `log` cite Tier 9's proven functions (A9.5). | The old code passed a `Quantity` exponent to `float(exponent).is_integer()`, which is true for Quantity(2.0, radius=0.1), and then to `int(exponent)`, which raises `TypeError`. The proof: x^a = e^(a ln x) for x > 0; log returns a range holding ln x' for every x' (A9.5), the product a range holding a' ln x' for every pair, and exp a range holding e^v for every v. A whole n is n interval products, each holding x'y' for every pair. log refuses x not surely positive or with a dimension; exp refuses a dimensioned exponent. Reference: docs/rigor/elementary_functions_audit.md S4 |
 
 ## Measured and logged
 
