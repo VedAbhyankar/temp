@@ -178,6 +178,21 @@ The owner's decisions this plan needs:
 3. libm (D5). The plan removes every use of `math.exp`, `math.expm1` and `math.log` from a proof. `math.sqrt` stays:
    IEEE 754 requires it correctly rounded.
 
+Decided by the coordinating session (2026-10-13), each the sweep's standard as applied, none a deviation from it; the
+owner may overrule any of them:
+
+1. The domain edge. asin and acos refuse a range that reaches past ±1 (A0.11), in every tier. A caller that holds a
+   theorem placing the true value inside [−1, 1] (|a · b| ≤ |a| |b|, a cosine computed from a unit vector)
+   intersects the range with [−1, 1] itself, on a line that cites the assumption stating the theorem, before it
+   calls the function; the intersection then encloses the true value, and the refusal stays the function's rule.
+   The cut is mathematics and no Scene switch.
+2. Tier 10's float run. A float result is a labelled estimate, and its label states its size: the gap to the
+   enclosed run of the same scene where that run exists. Where no enclosed run exists, the float result is shown
+   only as a labelled estimate of unknown size and enters no comparison. The libm's per-call error alone does not
+   size a run's accumulated rounding.
+3. `math.sqrt` stays: a correctly rounded root lies within half an ulp of the exact one, and `quantity.py`'s `sqrt`
+   carries that half ulp in its radius (none where the root squares back exactly).
+
 ## 6. The fix sprints
 
 Each sprint is one change of 5 to 10 minutes for a Haiku worker, landed with a test that fails before it, reviewed
