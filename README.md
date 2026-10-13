@@ -355,6 +355,100 @@ python3 -m pytest tests/test_tier7_stacking.py -rx          # the trigger to lea
 python3 tools/run_preset.py BOX_LANDS_ON_A_CORNER --contacts   # each contact as it is logged
 ```
 
+## Verify Tier 8
+
+```
+python3 -m pytest tests/test_tier8_constraints.py           # mathematics and physics: constraint rows, warm starting
+python3 -m pytest tests/test_simulation_constraints.py tests/test_tier8_presets.py  # constraints in scenes, every preset
+python3 -m pytest tests/test_tier8_assumptions.py           # every Tier 8 engine assumption enforced
+python3 tools/run_preset.py BLOCK_HOLDS_ON_A_SLOPE         # a block held by friction on a slope
+```
+
+## Verify Tier 9
+
+```
+python3 -m pytest tests/test_tier9_mathematics.py           # mathematics: springs, damping, driving, chains
+python3 -m pytest tests/test_tier9_linear.py tests/test_tier9_chain.py  # oscillators and chains with their closed forms
+python3 -m pytest tests/test_simulation_systems.py tests/test_tier9_presets.py   # oscillating systems in scenes
+python3 -m pytest tests/test_tier9_assumptions.py           # every Tier 9 engine assumption enforced
+python3 tools/run_preset.py SPRING_AND_MASS                # a mass on a spring bouncing
+```
+
+## Verify Tier 10
+
+```
+python3 -m pytest tests/test_tier10_lagrangian.py           # mathematics: Lagrangian, Euler-Lagrange equations, the double pendulum
+python3 -m pytest tests/test_tier10_hamiltonian.py tests/test_tier10_modes.py  # Hamiltonian, normal modes, Lyapunov exponents
+python3 -m pytest tests/test_tier10_noether.py tests/test_tier10_central.py  # Noether's symmetries, orbits in other universes
+python3 -m pytest tests/test_simulation_systems.py tests/test_tier10_presets.py  # systems in scenes, every preset
+python3 -m pytest tests/test_tier10_assumptions.py           # every Tier 10 engine assumption enforced
+python3 tools/run_preset.py DOUBLE_PENDULUM_TWINS          # twins that separate on chaotic paths
+```
+
+## Verify Tier 11a
+
+```
+python3 -m pytest tests/test_tier11a_coulomb.py            # mathematics and physics: Coulomb's law, the inverse square
+python3 -m pytest tests/test_tier11a_electrostatics.py tests/test_tier11a_dipole.py  # electric fields and potentials
+python3 -m pytest tests/test_simulation_electrostatics.py tests/test_tier11a_presets.py  # charged bodies in scenes
+python3 -m pytest tests/test_tier11a_assumptions.py         # every Tier 11a engine assumption enforced
+python3 tools/run_preset.py LIKE_AND_UNLIKE                # two like charges repel, two unlike attract
+```
+
+## Verify Tier 11c
+
+```
+python3 -m pytest tests/test_tier11c_yee.py                 # mathematics and physics: the Yee grid, Maxwell's equations
+python3 -m pytest tests/test_tier11c_propagation.py         # waves on the grid at the speed of light
+python3 -m pytest tests/test_simulation_grid.py tests/test_tier11c_presets.py   # electromagnetic waves in scenes
+python3 -m pytest tests/test_tier11c_assumptions.py         # every Tier 11c engine assumption enforced
+python3 tools/run_preset.py SHEETS_IN_ONE_DIMENSION        # two sheets of current, one field reaching the other at c
+```
+
+## Verify Tier 11d
+
+```
+python3 -m pytest tests/test_tier11d_indices.py             # mathematics: refractive indices, Sellmeier's formula
+python3 -m pytest tests/test_tier11d_fresnel.py             # physics: Snell's law, Fresnel's equations, refraction and reflection
+python3 -m pytest tests/test_tier11d_rays.py tests/test_tier11d_interference.py  # rays through glass, the optical bench
+python3 -m pytest tests/test_simulation_optics.py tests/test_tier11d_presets.py  # light in scenes, every preset
+python3 -m pytest tests/test_tier11d_assumptions.py         # every Tier 11d engine assumption enforced
+python3 tools/run_preset.py NEWTONS_PRISM                  # white light dispersed into a spectrum
+```
+
+## Verify Tier 12
+
+```
+python3 -m pytest tests/test_tier12_gas.py                  # mathematics and physics: hard discs, collision by collision
+python3 -m pytest tests/test_tier12_counting.py             # temperature, pressure, entropy from mechanics
+python3 -m pytest tests/test_tier12_distributions.py tests/test_tier12_data.py  # Maxwell-Boltzmann, molecular beams
+python3 -m pytest tests/test_simulation_gas.py tests/test_tier12_presets.py  # gas in scenes, every preset
+python3 -m pytest tests/test_tier12_assumptions.py          # every Tier 12 engine assumption enforced
+python3 tools/run_preset.py REVERSED_GAS                    # a gas run backwards, sensitive to initial conditions
+```
+
+## Verify Tier 13a
+
+```
+python3 -m pytest tests/test_tier13a_diffusion.py           # mathematics and physics: the diffusion equation, FTCS and Crank-Nicolson
+python3 -m pytest tests/test_tier13a_advection.py           # advection, upwind and semi-Lagrangian
+python3 -m pytest tests/test_tier13a_projection.py          # pressure projection, incompressible flow
+python3 -m pytest tests/test_simulation_continuum.py tests/test_tier13a_presets.py  # fields on a grid in scenes
+python3 -m pytest tests/test_tier13a_field.py               # the field and its closed-form checks
+python3 tools/run_preset.py DYE_IN_A_STREAM                # a dye spreading into a moving stream
+```
+
+## Verify Tier 13b
+
+```
+python3 -m pytest tests/test_tier13b_lorentz.py             # mathematics and physics: the Lorentz transformation, 4-vectors
+python3 -m pytest tests/test_tier13b_dynamics.py            # relativistic momentum and energy, E = mc squared
+python3 -m pytest tests/test_tier13b_data.py                # historical measurements of time dilation and length contraction
+python3 -m pytest tests/test_simulation_relativity.py tests/test_tier13b_presets.py  # relativistic motion in scenes
+python3 -m pytest tests/test_tier13b_assumptions.py         # every Tier 13b engine assumption enforced
+python3 tools/run_preset.py ELECTRONS_AT_THE_ULTIMATE_SPEED  # electrons never reach light's speed
+```
+
 ## The correctness guide
 
 `docs/guide/correctness.html` is one page on how the engine keeps every number's dimension and proves every error range: the code itself, each derivation, the engine's own results, every assumption, and live instruments that run a port of the arithmetic (`docs/guide/quantity.js`) in the browser. The build writes the page, and nobody edits it by hand: it is made from `docs/guide/template.html`, with code cut from the sources at their line numbers and examples run by the engine as it is built.
