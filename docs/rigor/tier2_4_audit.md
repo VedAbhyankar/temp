@@ -1,0 +1,382 @@
+# Tiers 2, 3 and 4: the rigour audit
+
+Written 2026-10-13 for the rigour sweep (`docs/plans/rigor_sweep.md`, section 3, item 2), the physics from Tier 2
+upward. It audits `engine/tier2_dynamics/` (`closed_form.py`, `frames.py`, `pairs.py`, `particle.py`, `units.py`,
+`assumptions.py`), `engine/tier3_energy/` (`energy.py`, `heat.py`, `units.py`, `assumptions.py`) and
+`engine/tier4_momentum/` (`collisions.py`, `momentum.py`, `rocket.py`, `descartes.py`, `units.py`,
+`assumptions.py`), 1430 lines, and the simulation lines that enforce their assumptions: the registry entries A2.11 to
+A2.21, A3.8 to A3.13 and A4.8 to A4.16 in `simulation/assumptions.py`, `Scene._collide` and `_descartes_after` in
+`simulation/scene.py`, the Aristotle step, and `simulation/rockets.py`'s `tsiolkovsky`. `Quantity` belongs to
+`wip/rigor-tier0`, the vector to the Tier 1 audit (`docs/rigor/tier1_vectors_audit.md`), the logarithm to
+`wip/rigor-functions`; this audit cites them where Tiers 2 to 4 lean on them.
+
+Line numbers are those of `main` at eaf5f804 (the three packages and `simulation/scene.py` are unchanged since
+3570c9fc, where the reading began).
+
+## 1. The method
+
+An operation holds when its result encloses the exact result for every input in the input ranges, every rounding
+counted. Each function was also asked whether one range enters twice (the dependency problem: Moore, Kearfott and
+Cloud, *Introduction to Interval Analysis*, SIAM 2009, section 4.1), whether its refusals raise with an assumption id
+on the line of the check, whether its dimensions are checked, whether it is written in vector notation, and whether
+the law it computes is a named function.
+
+The soundness run took random boxes with radii from 1e-8 to 1e-1 and evaluated each function exactly in
+`fractions.Fraction` at the corners, the centre and random rational points of each box, each box being
+value ± radius taken exactly. A first run that took the corners from `lower` and `upper` reported 52 failures in the
+anisotropic acceleration; `lower` and `upper` are themselves outward bounds (quantity.py:303-312), so those corners
+lay one unit in the last place outside the box, and the failures were the test's. With the boxes taken exactly:
+
+| function | boxes | exact points | failures |
+|---|---:|---:|---:|
+| `closed_form.acceleration`, anisotropic, δ in (−0.4, 0.9) | 300 | 6000 | 0 |
+| `collisions.elastic`, two axes, exact n from exact places | 300 | 7200 | 0 |
+| `collisions.stuck` | 300 | 7200 | 0 |
+| `collisions.line_of_centres`, three axes | 1000 | 24 000 | 0 |
+
+The width of a result was measured against the exact hull where the hull is known in closed form (the anisotropic
+acceleration, monotone in each input) and against an inner hull of 12 sampled points where it is unknown (the
+elastic collision; this ratio overstates the excess, since a sampled hull lies inside the exact one).
+
+## 2. The findings
+
+The verdict is one of three: holds (the enclosure is proven and the function is clean), defect (a rule of the sweep
+is broken, or an input the assumption refuses is accepted), gap (the result holds and is wider than it need be, or a
+piece the theory uses is missing).
+
+| id | file:line | claim | verdict | evidence |
+|---|---|---|---|---|
+| H1 | closed_form.py:74-88 | a = F (1/m), our universe (A2.3) | holds | F and m each enter once; scalar times vector |
+| H2 | closed_form.py:89-91 | a = M⁻¹ F with M = m (1 + δ ŷŷ) (A2.21) | holds, wide (G1) | 0 failures in 6000 exact checks; M⁻¹ derived in section 4.1 |
+| H3 | closed_form.py:94-103 | W = m g (A2.7) | holds | one product per axis |
+| H4 | closed_form.py:106-138 | a mass or a sum of masses surely nonzero, positive in our universe (A2.2) | holds | a range holding zero is refused in every universe; the messages lack ids (D9) |
+| H5 | frames.py:15-44 | x' = x − X, F = −m A, a' − F/m (A2.20) | holds | each input once; the frame's dimension check is missing (D4) |
+| H6 | pairs.py:13-31 | F₂₁ = −F₁₂ and the pair's sum (A2.18) | holds | negation is exact; `balanced` asks whether 0 lies in each range, with no tolerance |
+| H7 | particle.py:74-85 | a held over the step, Tier 1's Euler widened by ½\|a_i\|dt² (A2.3, A2.5) | holds | a force constant over the step (A2.5) makes the widening the whole truncation (Tier 1 audit, H11) |
+| H8 | energy.py:20-37, 57-67 | W = F · d, P = F · v, U = −m g · (x − x_ref) | holds | each component once; dimensions checked by `checked_vector` |
+| H9 | heat.py:23-37 | C = m c, ΔT = Q / C (A3.12) | holds as the constant-C model | the model error is not carried (D11); negative inputs pass (D6) |
+| H10 | momentum.py:21-64 | p = m v, J = F dt, Σ m v (A4.1, A4.2, A4.3) | holds | scalar times vector; the duration's sign refused (id missing, D9) |
+| H11 | collisions.py:65-109 | n = d/\|d\| with a range holding every direction the places allow (A4.5) | holds | 0 failures in 24 000 exact checks; the derivation is checked step by step in section 4.2 |
+| H12 | collisions.py:112-149 | the elastic and the sticking collisions in closed form, with the reaction λ (A4.3, A4.6, A4.7) | holds, wide (G2, G3) | 0 failures in 7200 exact checks each; derived in section 4.3 |
+| H13 | rocket.py:35-73, 97-105 | T = −ṁ u, v' = v − (dm/m) u, a stage dropped (A4.13, A4.14) | holds | v' from m v = (m − dm) v' + dm (v' + u); each input once |
+| H14 | rocket.py:76-94 | Σ dm/m_k ≤ ln(m₀/m_N) ≤ Σ dm/m_{k+1} (A4.13) | holds for positive masses | section 4.5; negative masses pass (D5); wide (G4) |
+| H15 | descartes.py:19 | rule 6's rebound, three quarters of B's speed (art. 51) | holds | a figure of the rule's own text, exact, cited on its line |
+| D1 | energy.py:52, 54 | K = ½ m \|v\|² (A3.3) | defect | v · v multiplies each component by itself as two independent ranges (Tier 1 audit, D1): a 1 kg body at (0 ± 1, 0) m/s has K in [−0.50, 0.50] J against the exact [0, 0.5]; at (2 ± 1, 0) m/s, [−0.50, 4.50] J against [0.5, 4.5]. A3.3's K ≥ 0 in our universe is checked nowhere. Line 54's `size * size` has the same fault |
+| D2 | closed_form.py:40-51 | v = F (1/R), Aristotle's law (A2.3 bent) | defect | R's dimension is unchecked and `checked_resistance` is not called: R = 2 (a plain number) returned (0.5, 0) kg m/s² as a velocity; R = 1e9 kg/s, above `THICKEST`, was accepted |
+| D3 | closed_form.py:74-91 | δ within (−0.5, 1] (A2.21) | defect | `acceleration` does not call `checked_anisotropy`: δ = −0.9 was accepted and gave a_y = 10 m/s² from 1 N on 1 kg. The scene checks δ when the bend is set (bends.py:425); the engine function trusts its caller |
+| D4 | frames.py:23-29 | the frame force −m A in newtons (A2.20) | defect | A's dimension is unchecked: a velocity (1, 0) m/s gave a "force" (−1, −0) kg m/s. A2.2's registry says frames keep masses positive, and `frame_force` takes `signs` and passes a negative mass where the scene states "either"; `unexplained` takes no `signs` and refuses one (section 7, item 4) |
+| D5 | rocket.py:84-94 | the bracket of ln(m₀/m_N) needs positive masses | defect | (2 kg, −1 kg) returned lower 1.5 and upper −3, a bracket of ln(−2) whose ends are crossed; only the earlier mass of each pair passes `require` |
+| D6 | heat.py:23-27 | C = m c is surely positive (A3.12) | defect | a mass of −1 kg returned C = −4186 J/K; A3.12 states C surely positive and `warming` alone checks it |
+| D7 | collisions.py:39-62; scene.py:2861-2867 | whether two bodies touch and close (A4.4, A4.5) | defect | both are decided on `.value`, the ranges dropped: places (0 ± 0.2, 0) m and (1.05, 0) m with radii 0.5 m allow a contact (the distance spans 0.85 to 1.25 m against a reach of 1 m), and `touching` returned False. The registry labels the decision ("decided on the values the steps reached") and states no size for its error (rule 1) |
+| D8 | descartes.py:17-131; scene.py:373-400 | Descartes's rules on ranges | defect | the module takes and returns bare floats (tool findings R1 at 86, 87, 100, 104); `SAME = 1e-3` (descartes.py:26) is a tolerance with no derivation, its comment naming A4.9's step error without a bound; `_descartes_after` drops every range (`.nominal()`, `.value` at 380-388), casts the float `ua2 − ua` to an exact `Quantity` (390-391), and checks the quantity of motion with `math.isclose(rel_tol=1e-9, abs_tol=1e-12)` (392-396), two bare tolerances |
+| D9 | listed in the evidence | every refusal names its assumption on the line and in its message | defect | no id in the message: closed_form.py:35 (A2.3), 57 (A2.2), 70 (A2.21), 118 (A2.2), 144 and 146 (`checked_vector`, used for A2.4, A3.2, A4.1 and others); particle.py:28 (A1.2), 52 (A2.8), 71 (A2.4); frames.py:49 and pairs.py:36 (A1.1); momentum.py:42 and 58 (A4.2); descartes.py:58, 68, 88 (`NotInTheRules`, A4.16); scene.py:383 (A4.16), 3155 (A4.10, with A4.3 or A4.6 as the case may be) |
+| D10 | engine/tier2_dynamics/assumptions.py, tier3, tier4 | each assumption enforced where a check is possible, and the registry says why where none is | defect | the tool's 20 registry findings, ruled one by one in section 3: A2.4, A2.8, A3.3, A4.2 and A4.4 have a possible check with no id on its line; A2.5, A2.6, A2.7, A2.9, A2.10, A3.1, A3.2, A3.4 to A3.7, A4.1 and A4.5 to A4.7 hold by construction or are enforced elsewhere, and their entries name neither the line elsewhere nor the reason no line can check them. Tier 0's `Assumption` has no field for the reason a check is impossible |
+| D11 | heat.py:9-13, 30-37 | ΔT = Q/C with C constant over the rise (A3.12) | defect | a truncated model whose model error is stated in the docstring (about 5e-5 of ΔT over Joule's 0.3 K, from water's specific heat changing by about 0.3 % between 10 and 30 °C) and not carried in the result (rule 7); the 0.3 % is "a figure not re-read" and sits in no dataset record (rule 3). Section 4.6 turns the model into a proven enclosure |
+| D12 | scene.py:3093-3160 (A4.9) | a contact resolved at the end of the step | defect | the true contact lies within the step (A4.9), and the line of centres and the velocities are taken at the step's end, where the bodies overlap. The difference is a model error the result does not carry (rule 7): the places at contact differ from the step's end by up to \|v_i\| dt + ½\|a_i\| dt² per axis, the velocities by \|a_i\| dt (section 4.4) |
+| G1 | closed_form.py:89-91 | a = M⁻¹ F, its width | gap | δ enters twice in δ/(1 + δ), and F_y twice in F_y − F_y δ/(1 + δ). Over 300 boxes a_y came out a median 1.14 and at most 2.87 times as wide as the exact hull. The form a = (1/m)(F_⊥ + F_y (1/(1 + δ)) ŷ) uses each input once (section 4.1) |
+| G2 | collisions.py:127-131 | the elastic collision, its width | gap | n enters twice in ((v₁ − v₂) · n) n, v₁ twice, and m₂ twice in 2λm₂/(m₁ + λm₂). Against a 12-point inner hull v₁' came out a median 1.54 and at most 46.2 times as wide. The mass factors 2/(1 + m₁/(λm₂)) and 2/(1 + λm₂/m₁) use each mass once (section 4.3) |
+| G3 | collisions.py:147-149 | the sticking collision, its width | gap | each mass enters twice; v' = v₂ + (v₁ − v₂) (1/(1 + λm₂/m₁)) uses each mass once (section 4.3) |
+| G4 | rocket.py:92-93 | the bracket's terms | gap | `drop / before` takes `before` twice; (b − a)/b = 1 − a/b takes it once (section 4.5) |
+| G5 | closed_form.py:25, 62, 69; collisions.py:25 | the scope of the bent laws: R ≤ 10⁶ kg/s, δ in (−0.5, 1], λ in [0, 2] | gap | none is derived. The mass tensor m (1 + δ ŷŷ) is positive for every δ > −1 (its eigenvalues are m and m (1 + δ)), so −0.5 is a choice whose reason is unstated; the bounds 10⁶ kg/s, 1 and 2 carry no reason. These bound the alternate universes; they are no tolerances, and the owner decides them (section 7, item 3) |
+| G6 | engine/tier4_momentum/rocket.py; simulation/rockets.py:308-311 | the rocket equation Δv = u ln(m₀/m₁) as a named law of Tier 4 | gap | it lives in `simulation/rockets.py` as `tsiolkovsky`, on Tier 9's logarithm, since Tier 4 cannot import Tier 9. `log_bracket` is a quadrature (left and right Riemann sums with a proven bracket) and is absent from `docs/rigor/operators_inventory.md` |
+| G7 | scene.py:4325-4340 | the Aristotle step's widening by \|m\| dg dt / R (A2.3, A5.28) | gap | the region the weight's variation is taken over is built from x₁ before x₁ is widened; the step needs an a-priori enclosure of the path over the step (section 4.8) before dg over that region bounds the error |
+| G8 | closed_form.py:89 | ŷ in vector notation | gap | ŷ is built component by component (`Quantity(float(i == 1))`) and cast to a `Vector`; a basis vector ê_k of Tier 1 would name it. The per-axis bound vectors of collisions.py:100-108 are error bounds axis by axis and hold as written |
+
+Dimensions are checked at every function except three: `aristotle_velocity` (R, D2), `frame_force` (A, D4) and
+`log_bracket` (the last mass, D5). `seen`, `imbalance` and `unexplained` rely on vector subtraction and addition,
+which refuse mixed dimensions (A1.4). Every law the brief names is a named function except the rocket equation (G6):
+`acceleration` (F = m a), `weight`, `work`, `kinetic`, `potential`, `power`, `of` (p = m v), `impulse`,
+`elastic`, `stuck`, `thrust`, `shed`, `dropped`, `reaction` (the third law), `aristotle_velocity`, and
+`descartes.collide` with its seven rules. No physical figure is written in the three packages' code, save rule 6's
+three quarters (H15) and the docstring's 0.3 % (D11).
+
+## 3. The tool's 73 findings, ruled
+
+Counts: 16 defects, 15 gaps, 42 false positives. A finding ruled defect or gap points to the row of section 2 that
+carries the fix; a false positive says why.
+
+### Tier 2 (31): 8 defects, 5 gaps, 18 false positives
+
+| line | rule | verdict | why |
+|---|---|---|---|
+| closed_form.py:91 | R1 | false positive | `1.0 + anisotropy` is a float added to a `Quantity`, a `Quantity`; the line's real fault is width (G1) |
+| assumptions.py:111 (A2.4) | R4 | defect | particle.py:69-71 checks a force is a vector of newtons on the body's axes; neither line names A2.4 (D9, D10) |
+| assumptions.py:123 (A2.5) | R4 | gap | the clearing at particle.py:85 is construction; nothing can fail; the entry should state that (D10) |
+| assumptions.py:131 (A2.6) | R4 | gap | follows from A2.3 and exact zero arithmetic; nothing to check; the entry should state that |
+| assumptions.py:139 (A2.7) | R4 | gap | the law W = m g is the function; nothing to check |
+| assumptions.py:151 (A2.8) | R4 | defect | particle.py:52 raises and its message lacks A2.8 (D9) |
+| assumptions.py:159 (A2.9) | R4 | gap | where a force came from is invisible to the particle; no check is possible; the entry should give that reason |
+| assumptions.py:168 (A2.10) | R4 | gap | the scene's frame is inertial by definition; no check is possible; the entry should give that reason |
+| closed_form.py:19, 20 | R4 | false positive (2) | the names of the signs; the check is at 56 and 117 |
+| closed_form.py:24 | R4 | false positive | our universe's resistance, a constant |
+| closed_form.py:25 | R4 | false positive | a constant; its value is underived (G5) |
+| closed_form.py:32 | R4 | false positive | selects our universe; nothing is refused there |
+| closed_form.py:34 | R4 | defect | the raise at 35 lacks A2.3 in its message (D9) |
+| closed_form.py:56 | R4 | defect | the raise at 57 lacks A2.2 (D9) |
+| closed_form.py:61 | R4 | false positive | our universe's δ, a constant |
+| closed_form.py:62 | R4 | false positive | a constant; underived (G5) |
+| closed_form.py:69 | R4 | defect | the raise at 70 lacks A2.21 (D9) |
+| closed_form.py:87, 90 | R4 | false positive (2) | 87 selects our universe; 90 is the law's line |
+| closed_form.py:103 | R4 | false positive | `checked_mass` raises, naming A2.2 at 120 and 122 |
+| closed_form.py:117 | R4 | defect | the raise at 118 lacks A2.2 (D9) |
+| frames.py:28 | R4 | false positive | `checked_mass` checks |
+| frames.py:39 | R4 | false positive | A2.10 has no possible check (its registry gap is counted at assumptions.py:168) |
+| particle.py:27 | R4 | defect | the raise at 28 lacks A1.2 (D9) |
+| particle.py:31, 32, 82 | R4 | false positive (3) | the callee checks and raises |
+| particle.py:52 | R4 | defect | the raise lacks A2.8 in its message (D9) |
+| particle.py:72 | R4 | false positive | the law's line, the sum of forces; A2.4's check is at 69-71 |
+| closed_form.py:28 | R6 | false positive | `require` checks R's dimension at 31 before `.value` is read; `.value == 0.0` tests our universe's exact zero. The missing check is in `aristotle_velocity` (D2), which the tool did not flag |
+
+### Tier 3 (15): 1 defect, 6 gaps, 8 false positives
+
+| line | rule | verdict | why |
+|---|---|---|---|
+| energy.py:52, 54 | R1 | false positive (2) | 0.5 times a `Quantity` is a `Quantity`, exact; the lines carry a fault the tool did not name, the dependency of D1 |
+| assumptions.py:12 (A3.1) | R4 | gap | the dot product's checks are Tier 1's (A1.1, A1.4); the entry should name them |
+| assumptions.py:24 (A3.2) | R4 | gap | a law; its inputs' dimensions are checked by `checked_vector`, which should name the id (D9) |
+| assumptions.py:35 (A3.3) | R4 | defect | K ≥ 0 for a positive mass is checkable and is broken (D1) |
+| assumptions.py:48 (A3.4) | R4 | gap | a law; as A3.2 |
+| assumptions.py:60 (A3.5) | R4 | gap | that no step reads an energy is an import rule; `tests/test_architecture.py` can hold it, and the entry should say where |
+| assumptions.py:76 (A3.6) | R4 | gap | a law; as A3.2 |
+| assumptions.py:86 (A3.7) | R4 | gap | units by construction; the dimension algebra of Tier 0 enforces the sums |
+| energy.py:50, 67, 77 | R4 | false positive (3) | `checked_mass` checks, or the line reads the signs to pass on |
+| energy.py:51, 53 | R4 | false positive (2) | they select the universe's norm; nothing is refused |
+| units.py:9 | R4 | false positive | the kelvin's definition |
+
+### Tier 4 (27): 7 defects, 4 gaps, 16 false positives
+
+| line | rule | verdict | why |
+|---|---|---|---|
+| collisions.py:131 | R1 | false positive | 2.0 times a `Quantity`; the line's fault is width (G2) |
+| descartes.py:86, 87, 100, 104 | R1 | defect (4) | bare floats in and out (D8) |
+| assumptions.py:15 (A4.1) | R4 | gap | a law; as A3.2 |
+| assumptions.py:23 (A4.2) | R4 | defect | momentum.py:57-58 refuses a negative duration with no id (D9) |
+| assumptions.py:67 (A4.4) | R4 | defect | the contact is decided on dropped ranges (D7) |
+| assumptions.py:79 (A4.5) | R4 | gap | where the centres may coincide the line widens to every direction and the run goes on (a sound enclosure, section 4.2); the entry should say that this widening is its check |
+| assumptions.py:99 (A4.6), 112 (A4.7) | R4 | gap (2) | enforced by A4.10's check at scene.py:3155, whose message names no id (D9); the entries should name it |
+| collisions.py:24, 25 | R4 | false positive (2) | constants; 25's upper bound is underived (G5) |
+| collisions.py:91, 98 | R4 | false positive (2) | the designed answer is a widening to every direction, sound (section 4.2) |
+| collisions.py:124, 126, 129, 143, 148 | R4 | false positive (5) | the callees check and raise; `checked_total` names A2.2 at 135-136 |
+| collisions.py:130, 142 | R4 | false positive (2) | derivation comments |
+| descartes.py:27 | R4 | defect | `SAME` cites A4.9 with no bound derived from it (D8) |
+| momentum.py:27; rocket.py:54, 101 | R4 | false positive (3) | `checked_mass` checks |
+| rocket.py:76 | R5 | false positive | `log_bracket` computes no logarithm; it brackets one by two Riemann sums, a quadrature with a proven bound (G6) |
+
+## 4. The proofs the sprints rest on
+
+### 4.1 The inverse of the anisotropic mass (H2, G1)
+
+Let P = ŷŷ, so P² = P. For δ ≠ −1, (I + δP)(I − δ/(1 + δ) P) = I + δP − δ/(1 + δ) P − δ²/(1 + δ) P = I +
+P (δ(1 + δ) − δ − δ²)/(1 + δ) = I. Hence M⁻¹ = (1/m)(I − δ/(1 + δ) P), and a = M⁻¹F has a_y = F_y/(m(1 + δ)) and
+a_⊥ = F_⊥/m, F_⊥ = F − (F · ŷ)ŷ. M's eigenvalues are m (on the plane across ŷ) and m(1 + δ) (along ŷ), so M is
+positive for m > 0 exactly when δ > −1. In a = (1/m)(F_⊥ + (F_y (1/(1 + δ))) ŷ), each of F_x, F_y, m and δ occurs
+once, and an interval expression in which each variable occurs once evaluates to the exact range of the expression
+over the box, up to the outward rounding (Moore, Kearfott and Cloud 2009, the theorem on single-use expressions).
+F_⊥ is built as Σ_{k≠y} F_k ê_k, scalars times basis vectors, so no component enters twice.
+
+### 4.2 The line of centres (H11)
+
+Let d = d₀ + D with |D_i| ≤ r_i, n₀ = d₀/|d₀|. Put a = D · n₀ and D⊥ = D − a n₀. Then |a| ≤ Σ|n₀_i| r_i = R, and
+D⊥_j = D_j (1 − n₀_j²) − n₀_j Σ_{i≠j} n₀_i D_i, so |D⊥_j| ≤ P_j = (1 − n₀_j²) r_j + |n₀_j| Σ_{i≠j} |n₀_i| r_i.
+Then d = (|d₀| + a) n₀ + D⊥ with D⊥ · n₀ = 0, so for |d₀| > R the angle θ between d and n₀ satisfies
+cos θ = (|d₀| + a)/|d| > 0 and tan θ = |D⊥|/(|d₀| + a) ≤ s = √(Σ P_j²)/(|d₀| − R). Since n = d/|d|,
+n_i − n₀_i = (cos θ − 1) n₀_i + D⊥_i/|d|. By Bernoulli's inequality (1 + u)^(−1/2) ≥ 1 − u/2 for u ≥ 0, so
+1 − cos θ = 1 − (1 + tan²θ)^(−1/2) ≤ tan²θ/2 ≤ s²/2; and |d| ≥ |d₀| + a ≥ |d₀| − R. Hence
+|n_i − n₀_i| ≤ (s²/2)|n₀_i| + P_i/(|d₀| − R), the code's bound. The code evaluates it with n₀ and |d₀| as
+enclosures; the exact n₀ lies in its range, so the upper end of the evaluated bound is at least the bound at the
+exact n₀, and `room.lower` is at most the exact |d₀| − R. Where |d₀| − R may be zero or less every component lies in
+[−1, 1] (Tier 1 audit, section 4.4), the 0 ± 1 the code returns.
+
+### 4.3 The collisions (H12, G2, G3)
+
+With the impulses along n and the first body's λ times the second's, m₁(v₁' − v₁) = −λm₂(v₂' − v₂), write
+v₁' = v₁ − α n, v₂' = v₂ + β n, so m₁α = λm₂β. Elastic: the normal relative velocity reverses,
+(v₁' − v₂') · n = −c with c = (v₁ − v₂) · n, so α + β = 2c. Then β = 2m₁c/(m₁ + λm₂) and α = 2λm₂c/(m₁ + λm₂),
+the code's lines 127-131. Sticking: v₁' = v₂' = v', and m₁(v' − v₁) = −λm₂(v' − v₂) gives
+v' = (m₁v₁ + λm₂v₂)/(m₁ + λm₂), line 149. With w = λm₂, for m₁ and w surely nonzero:
+2w/(m₁ + w) = 2/(1 + m₁/w), 2m₁/(m₁ + w) = 2/(1 + w/m₁), and v' = v₂ + (v₁ − v₂) (1/(1 + w/m₁)), since
+(m₁v₁ + wv₂)/(m₁ + w) − v₂ = m₁(v₁ − v₂)/(m₁ + w). In each factor each mass occurs once. Where λ's range holds 0, w's
+range holds 0, and the forms with 1/w do not apply; the factor 2w/(m₁ + w) stays there.
+
+### 4.4 A contact within the step (D12)
+
+Over a step forces are constant (A2.5), so each body moves as x(s) = x(t) − v(t)(t − s) + ½a(t − s)² for s in
+[t − dt, t]. The contact moment t_c lies in that interval (A4.9), so per axis |x_i(t_c) − x_i(t)| ≤
+|v_i| dt + ½|a_i| dt² and |v_i(t_c) − v_i(t)| ≤ |a_i| dt, with |v_i| and |a_i| the upper ends of their ranges.
+Widening each place and each velocity by these amounts gives ranges that hold the places and velocities at contact,
+and `line_of_centres` and `elastic` or `stuck` taken on them enclose the outcome at contact. After the contact the
+bodies move with the new velocities for t − t_c ≤ dt, so the places at the step's end differ from those the scene
+keeps by up to |v_i' − v_i| dt per axis.
+
+### 4.5 The logarithm's bracket (H14, D5, G4)
+
+For 0 < m_{k+1} < m_k, 1/m lies between 1/m_k and 1/m_{k+1} on [m_{k+1}, m_k], so
+(m_k − m_{k+1})/m_k ≤ ln(m_k/m_{k+1}) = ∫ dm/m ≤ (m_k − m_{k+1})/m_{k+1}; summing over k gives the bracket. For a
+negative mass the integral crosses 1/m's pole at zero and the logarithm of a negative ratio has no real value, so the
+bracket needs every mass surely positive. (b − a)/b = 1 − a/b and (b − a)/a = b/a − 1 in the reals, each with b and
+a once.
+
+### 4.6 The bath with a heat capacity that changes (D11)
+
+With C(T) the bath's heat capacity, Q = ∫_{T₀}^{T₀+ΔT} C(T) dT. For C between C_min > 0 and C_max over the rise,
+C_min ΔT ≤ Q ≤ C_max ΔT, so ΔT lies in [Q/C_max, Q/C_min]: a proven enclosure. The window is [T₀, T₀ + Q/C_min],
+which holds the rise since ΔT ≤ Q/C_min. C_min and C_max over the window come from the dataset record of water's
+specific heat with its uncertainty, the vessel's term added.
+
+### 4.7 The kinetic energy (D1)
+
+The Tier 1 audit's section 4.5: for x in [v − r, v + r], x² lies in [max(0, |v| − r)², (|v| + r)²]. K = ½ m Σ v_i²
+then holds the exact range for a positive mass; for a negative mass (A2.2 bent) the product with m keeps the bound.
+
+### 4.8 The path over an Aristotle step (G7)
+
+The path solves x' = F(x)/R. If a box B holds x₀ and x₀ + [0, dt] F(B)/R ⊆ B, then the path stays in B over the
+step (the a-priori enclosure of Picard's operator: Lohner 1987; Nedialkov, Jackson and Corliss, *Applied
+Mathematics and Computation* 105, 1999), and the weight's variation over B bounds the error. Taking B
+as the hull of x₀ and x₁ widened by a margin, and checking the inclusion, gives the region the code needs; a failed
+inclusion refuses the step under A2.3.
+
+## 5. The fix sprints, in order
+
+Each sprint is one change of 5 to 10 minutes for a Haiku worker, a test that fails on `main` and passes after it,
+and an Opus review of the proof. Sprints 1 to 7 are independent of each other and of other branches. Sprint 8 waits
+for the Tier 1 audit's Sprint 1 (`_square`). Sprints 13 and 14 wait on the owner (section 7).
+
+### Sprint 1: assumption ids on every refusal (D9)
+
+The worker puts the id on the line and in the message of each refusal listed in D9: A2.3 at closed_form.py:35, A2.2
+at 57 and 118, A2.21 at 70; `checked_vector` gains a parameter `assumption` naming the id its caller enforces, and
+each caller passes it (A2.4 for a force, A3.2 for a displacement, A4.1 for a velocity in momentum, and so on, read
+from the registry); particle.py:28 (A1.2), 52 (A2.8), 71 (A2.4); frames.py:49 and pairs.py:36 (A1.1);
+momentum.py:42 and 58 (A4.2); descartes.py:58, 68, 88 (A4.16); scene.py:383 (A4.16) and 3155 (A4.10). The test, in
+`tests/test_tier2_dynamics.py`: one parametrised test calls each refusal and checks its message names the id. The
+review checks each id against its registry statement.
+
+### Sprint 2: Aristotle's law checks its medium (D2, A2.3)
+
+The worker makes `aristotle_velocity` call `checked_resistance(resistance)` and then refuse our universe's exact
+zero with A2.3 named. The test: R = 2 (a plain number) raises `DimensionError`; R = 10⁹ kg/s raises naming A2.3; the
+two Aristotle tests in `tests/test_universes_batch2.py` still pass. The review checks that the scene's calls at
+scene.py:4333 and 4340 pass the medium the bend set.
+
+### Sprint 3: the anisotropy checked where it is used (D3, A2.21)
+
+The worker makes `acceleration` call `checked_anisotropy(anisotropy)` after the our-universe test at line 87. The
+test: δ = −0.9 raises naming A2.21; δ = 0.5 gives a_y = F_y/(1.5 m). The review checks the check sits before any
+arithmetic with δ.
+
+### Sprint 4: the frame's dimensions (D4, A2.20)
+
+The worker makes `frame_force` require `origin_acceleration` in m/s² (`checked_vector` from closed_form) and
+`seen` require its two vectors in one dimension, naming A2.20. The test: a velocity passed as A raises
+`DimensionError`. The `signs` question waits for the owner (section 7, item 4).
+
+### Sprint 5: the logarithm's bracket on positive masses (D5, A4.13)
+
+The worker checks every mass in `log_bracket` with `checked_mass(m, POSITIVE, meaning="ln(m₀/m) has no real value
+for a negative mass")` before the loop. The test: (2 kg, −1 kg) raises naming A2.2; the bracket of (2 kg, 1 kg)
+still holds ln 2. The proof is section 4.5.
+
+### Sprint 6: a heat capacity surely positive (D6, A3.12)
+
+The worker refuses in `heat_capacity` a mass or a specific heat whose lower end is at or below zero, A3.12 named on
+the line and in the message. The test: −1 kg raises; Joule's preset still runs.
+
+### Sprint 7: the registry says what holds each assumption (D10)
+
+The worker adds one sentence to each entry ruled gap in section 3 (A2.5, A2.6, A2.7, A2.9, A2.10, A3.1, A3.2, A3.4 to
+A3.7, A4.1, A4.5 to A4.7): where the check is elsewhere, the line that holds it ("Checked by Tier 1's A1.4 at
+vector.py:..."); where no check is possible, "No line can check it:" and the reason, as section 3 gives it. The
+test, in `tests/test_tier2_dynamics.py`: every Tier 2, 3 and 4 entry either has an enforcing line citing its id
+with a raise, or a statement holding "No line can check it" or "Checked by". The review checks each reason.
+
+### Sprint 8: the kinetic energy never below zero (D1, A3.3), after the Tier 1 audit's Sprint 1
+
+The worker writes K = ½ m Σ _square(v_i) in `kinetic`, and `_square(size)` on the norm's branch, with `_square` from
+`engine/tier1_vectors/vector.py`. The test: a 1 kg body at (0 ± 1, 0) m/s has K's lower end at 0 or above; at
+(2 ± 1, 0) m/s, at least 0.4999 J (on `main`, −0.50 J for both). The proof is section 4.7. The review checks a
+negative mass under A2.2 bent gives K's range at or below zero.
+
+### Sprint 9: the anisotropic acceleration with each input once (G1, A2.21)
+
+The worker rewrites closed_form.py:89-91 as a = (1/m)(F_⊥ + (F_y (1/(1 + δ))) ŷ), F_⊥ = Σ_{k≠1} F_k ê_k, with
+ê_k the basis vectors built once per call. The test: on F = (3 ± 0.1, 2 ± 0.1) N, m = 2 ± 0.01 kg, δ = 0.5 ± 0.01,
+a_y's width is at most 1.01 times the exact hull's, the hull taken from the eight corners of F_y/((1 + δ) m) in
+`Fraction`. The proof is section 4.1. The review checks the inverse and that a_x is unchanged bit for bit.
+
+### Sprint 10: the collisions' mass factors with each mass once (G2, G3, A4.3)
+
+The worker computes, in `elastic` and `stuck`, the factors of section 4.3 when `weight` is surely nonzero, keeping
+the present forms when its range holds zero. The test: for m₁ = 1 ± 0.01 kg, m₂ = 3 ± 0.01 kg, λ = 1, the elastic
+factor 2m₂/(m₁ + m₂) has width at most 1.01 times the exact hull from the four corners; the sticking velocity of
+v₁ = (1, 0), v₂ = (0, 0) m/s has width at most 1.01 times its hull. The proof is section 4.3. The review checks the
+two identities and the λ = 0 branch.
+
+### Sprint 11: the bracket's terms with each mass once (G4)
+
+The worker writes the terms of `log_bracket` as 1 − after/before and before/after − 1. The test: the bracket of
+(2 ± 0.01 kg, 1 ± 0.01 kg) is narrower than on `main` and still holds ln 2. The proof is section 4.5.
+
+### Sprint 12: a contact's model error (D12, A4.9)
+
+The worker widens, in `Scene._collide` before the outcome is computed, each body's place by |v_i| dt + ½|a_i| dt² and
+its velocity by |a_i| dt per axis (`widened_by`), with A4.9 on the line, and widens each place after the contact by
+|v_i' − v_i| dt. The test, in `tests/test_tier4_momentum.py`: two equal balls in a head-on elastic collision at
+dt = 0.01 s have after-velocities whose ranges hold the exact exchange computed at the contact moment found in
+`Fraction`. The proof is section 4.4. The review checks the widening uses the upper ends and that momentum's check
+(A4.10) still passes.
+
+### Sprint 13: contact decided on ranges (D7, A4.4), after the owner's decision
+
+`touching` and `closing` return one of "surely", "surely not" and "undecided" from the ranges, and the scene acts on
+"undecided" as the owner decides. The test: the places of D7 give "undecided".
+
+### Sprint 14: Descartes's rules on quantities (D8, A4.16), after the owner's decision
+
+The worker carries `Quantity` through `descartes.py` and `_descartes_after`: the rule chosen by comparing ranges
+(equal where the owner's reading of "equal" holds), the velocities as quantities, the quantity of motion checked by
+`quantities_agree`, and `SAME` and `math.isclose` removed. The test: rule 1's outcome holds both bodies' speeds
+exactly; a pair whose speeds' ranges overlap without being decided raises or reports as the owner decides.
+
+### Sprint 15: the bath's enclosure (D11, A3.12)
+
+A clerk at high effort first records water's specific heat at 10, 15, 20, 25 and 30 °C from IAPWS-95 (Wagner and
+Pruß, *J. Phys. Chem. Ref. Data* 31, 387, 2002, as NIST's Chemistry WebBook tabulates it) in a dataset record with
+source and uncertainty. The worker then gives `warming` an optional pair (C_min, C_max) and returns
+[Q/C_max, Q/C_min] by section 4.6. The test: Joule's 1849 run gives a rise whose range holds Q/C at 15 °C and is wider
+by about 5e-5 of itself.
+
+### Sprint 16: the rocket equation in Tier 4 (G6, A4.13), after the logarithm lands below Tier 4
+
+When `wip/rigor-functions` puts the proven logarithm in a module Tier 4 may import, the worker moves `tsiolkovsky`
+from `simulation/rockets.py` to `engine/tier4_momentum/rocket.py`, on that logarithm, and the coordinator adds
+`log_bracket` to the operators inventory as a quadrature. The test: Δv for m₀/m₁ = e holds the exhaust speed.
+
+### Sprint 17: the Aristotle step's path enclosure (G7, A2.3)
+
+The worker builds B as the hull of x₀ and x₁ widened by |x₁ − x₀|, checks x₀ + [0, dt] F(B)/R ⊆ B with A2.3 on the
+line, and takes the planet's variation over B. The test: a stone in Aristotle's world on the Earth keeps its present
+result within its range. The proof is section 4.8.
+
+## 6. What the review of each sprint checks
+
+The Opus review reads the proof the sprint cites line by line, runs the sprint's test on `main` (it fails) and on
+the branch (it passes), and re-runs this audit's soundness script on the touched function: the script is
+reproduced by the description in section 1 (exact boxes as value ± radius in `Fraction`, corners, centre and random
+rational points).
+
+## 7. For the owner
+
+1. Contact on ranges (D7, Sprint 13). Where the places leave a contact undecided, the scene may collide, let the
+   bodies pass, or stop the step with A4.4 named. Each choice changes runs where a collision is grazing.
+2. Descartes's "equal" (D8, Sprint 14). His rules turn on equal sizes and equal speeds. On ranges, "equal" may mean
+   ranges that overlap, or a stated least count of the scene's speeds; the present 1e-3 is neither.
+3. The scope of the bent laws (G5): Aristotle's medium up to 10⁶ kg/s, the anisotropy δ in (−0.5, 1] (positivity
+   allows every δ above −1), the reaction λ in [0, 2]. Each needs its reason stated, or the bound moved to what the
+   physics allows.
+4. Frames and negative mass (D4): A2.2's entry says frames keep masses positive, `frame_force` takes `signs` and
+   passes a negative mass, and `unexplained` refuses one. Which of the two the code should follow.
+5. A contact's model error (D12, Sprint 12) widens every collision's outcome by the motion within one step. At the
+   project's small steps the widening is small, and it is the width that resolving a contact at a step's end carries.
+6. The registry's form (D10, Sprint 7). Tier 0's `Assumption` has no field for "no line can check it"; the sprint
+   writes the reason into the statement. A field would serve every tier's audit, as a re-opening of Tier 0.
