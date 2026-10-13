@@ -115,7 +115,7 @@ def checked_mass(mass, signs, meaning=None):
     """
     require(mass, KILOGRAM, "a mass")
     if checked_signs(signs) == POSITIVE and mass.lower <= 0.0:  # A2.2, as the universe has it
-        raise ValueError(f"a mass is surely positive, not {mass!r}")
+        raise ValueError(f"a mass is surely positive, not {mass!r} (A2.2)")
     if mass.lower <= 0.0 <= mass.upper:  # A2.2: 1/m exists in every universe
         raise ValueError(f"a mass is surely nonzero, of either sign, not {mass!r} (A2.2)")
     if meaning is not None and mass.lower < 0.0:  # A2.2 bent: no meaning below zero
