@@ -1,61 +1,54 @@
-"""Tier 11a: elementary functions with proven ranges (functions.py)."""
+"""Tier 11a: atan2 with proven ranges (functions.py), against values computed to 60 digits."""
+
+from decimal import Decimal, localcontext
 
 import pytest
-from decimal import Decimal, getcontext
 
-from engine.tier0_kinematics_scalar.quantity import Quantity, IndeterminateError
+from engine.tier0_kinematics_scalar.quantity import IndeterminateError, Quantity
 from engine.tier11a_charge import functions
 from tests.rigor_helpers import holds
 
-# Set decimal precision high for exact computations
-getcontext().prec = 100
+PI_60 = Decimal("3.14159265358979323846264338327950288419716939937510582097494")
+
+
+def _atan_60(t):
+    """atan(t) for abs(t) < 1/10 by its alternating series, summed at 80 digits, rounded to 60."""
+    with localcontext() as ctx:
+        ctx.prec = 80
+        t = Decimal(t)
+        term, total, k = t, Decimal(0), 0
+        while abs(term) > Decimal(10) ** -75:
+            total += term / (2 * k + 1)
+            term = -term * t * t
+            k += 1
+        ctx.prec = 60
+        return +total
 
 
 def test_atan2_refuses_across_the_cut():
-    """atan2(Quantity(-1e-12, radius=1e-10), Quantity(-1.0)) should raise IndeterminateError.
-
-    The range [-1e-12 - 1e-10, -1e-12 + 1e-10] crosses y = 0, so atan2 cannot
-    determine a single angle near the negative x axis.
-    """
-    y = Quantity(-1e-12, radius=1e-10)
-    x = Quantity(-1.0)
+    """y in [-1.01e-10, 0.99e-10] at x = -1: the angles lie near +pi and near -pi (A11.10)."""
     with pytest.raises(IndeterminateError):
-        functions.atan2(y, x)
+        functions.atan2(Quantity(-1e-12, radius=1e-10), Quantity(-1.0))
 
 
-def test_atan2_at_negative_x_axis_positive_half():
-    """atan2(Quantity(0.0), Quantity(-1.0)) should hold π."""
-    y = Quantity(0.0)
-    x = Quantity(-1.0)
-    result = functions.atan2(y, x)
-    # atan2(0, -1) should return π
-    pi_str = "3.1415926535897932384626433832795028841971693993751058209749445923078164062862089986280348253421170679821480865132823066470938446095505822317253594081284811174502841027019385211055596446229489549303819"
-    assert holds(result, pi_str), f"Expected atan2(0, -1) to hold π, got {result}"
+def test_atan2_on_the_negative_x_axis_is_pi():
+    """y = 0 exactly at x = -1 gives pi, the upper end of (-pi, pi]."""
+    assert holds(functions.atan2(Quantity(0.0), Quantity(-1.0)), PI_60)
 
 
-def test_atan2_negative_x_positive_y():
-    """atan2(Quantity(1e-3), Quantity(-1.0)) should hold π - atan(1e-3)."""
-    y = Quantity(1e-3)
-    x = Quantity(-1.0)
-    result = functions.atan2(y, x)
-
-    # Compute π - atan(1e-3) using the engine's functions
-    atan_val = functions.atan(Quantity(1e-3))
-    expected = functions.PI - atan_val
-
-    # Check that result's range holds the expected value
-    assert holds(result, str(Decimal(expected.value))), f"Expected atan2(1e-3, -1.0) to be close to {expected}, got {result}"
+def test_atan2_above_the_negative_x_axis():
+    """atan2(1e-3, -1) = pi - atan(1e-3), with 1e-3 the float's exact binary value."""
+    exact = PI_60 - _atan_60(Decimal(1e-3))
+    assert holds(functions.atan2(Quantity(1e-3), Quantity(-1.0)), exact)
 
 
-def test_atan2_negative_x_negative_y():
-    """atan2(Quantity(-1e-3), Quantity(-1.0)) should hold -π + atan(1e-3)."""
-    y = Quantity(-1e-3)
-    x = Quantity(-1.0)
-    result = functions.atan2(y, x)
+def test_atan2_below_the_negative_x_axis():
+    """atan2(-1e-3, -1) = -pi + atan(1e-3)."""
+    exact = -PI_60 + _atan_60(Decimal(1e-3))
+    assert holds(functions.atan2(Quantity(-1e-3), Quantity(-1.0)), exact)
 
-    # Compute -π + atan(1e-3) using the engine's functions
-    atan_val = functions.atan(Quantity(1e-3))
-    expected = -functions.PI + atan_val
 
-    # Check that result's range holds the expected value
-    assert holds(result, str(Decimal(expected.value))), f"Expected atan2(-1e-3, -1.0) to be close to {expected}, got {result}"
+def test_atan2_refuses_a_box_that_holds_the_origin():
+    """x and y both reach 0: the point may be the origin, which has no angle (A0.11)."""
+    with pytest.raises(IndeterminateError):
+        functions.atan2(Quantity(0.0, radius=1e-3), Quantity(0.0, radius=1e-3))
