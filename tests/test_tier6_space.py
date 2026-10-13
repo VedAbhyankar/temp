@@ -177,3 +177,35 @@ def test_the_racket_preset_flips_at_the_calculators_half_period_and_keeps_its_an
     assert abs(value - period.value) <= spread + period.radius
     scene.reset()
     assert racket.body.time.value == 0.0 and len(racket.record["time"]) == 1
+
+
+def test_quaternion_about_refuses_a_non_unit_axis():
+    # Sprint 4: Quaternion.about and checked_unit must refuse without a tolerance (D4, A6.17)
+    # An axis of length 1 + 4e-10 should be refused
+    axis_too_long = Vector3(
+        Quantity(1.0 + 4e-10, DIMENSIONLESS),
+        Quantity(0.0, DIMENSIONLESS),
+        Quantity(0.0, DIMENSIONLESS)
+    )
+    with pytest.raises(ValueError):
+        Quaternion.about(axis_too_long, Quantity(1.0))
+
+    # Identity should pass (s=1, u=0)
+    identity = Quaternion.identity()
+    assert identity.checked_unit() is identity
+
+    # Exact unit axis should pass
+    exact_axis = Vector3(
+        Quantity(1.0, DIMENSIONLESS),
+        Quantity(0.0, DIMENSIONLESS),
+        Quantity(0.0, DIMENSIONLESS)
+    )
+    q = Quaternion.about(exact_axis, Quantity(0.0))
+    assert q.checked_unit() is q
+
+    # Racket after 100 steps should have valid orientation
+    body = racket()
+    for _ in range(100):
+        body.step(decimal("0.001", SECOND))
+    # The orientation should be a valid unit quaternion
+    assert body.orientation.checked_unit() is body.orientation
