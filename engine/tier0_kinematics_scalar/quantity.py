@@ -40,9 +40,11 @@ if not (
     and (1.0 + 2.0 * UNIT_ROUNDOFF) + UNIT_ROUNDOFF == 1.0 + 4.0 * UNIT_ROUNDOFF  # and up here
     and 2.0**53 + 1.0 == 2.0**53  # 53 significant bits
     and 2.0**52 + 1.0 > 2.0**52
+    and 2.0**-1021 - 1.5 * 2.0**-1022 == 0.5 * 2.0**-1022  # gradual underflow: a subnormal difference is kept
 ):
     raise ArithmeticError(
-        "the engine's error bounds need IEEE 754 binary64, rounding to nearest, ties to even"
+        "the engine's error bounds need IEEE 754 binary64, rounding to nearest, ties to even, "
+        "with gradual underflow"
     )
 
 _GROWTH = 1.0 + 2.0**-50  # the relative rounding of a radius formula of up to seven operations
@@ -244,8 +246,8 @@ def _down(positive):
     return math.nextafter(positive * _SHRINK, 0.0)
 
 
-def _product_up(first, second):
-    """first * second, both nonnegative; a nonzero product that underflows becomes 2**-1074."""
+def _product_floored(first, second):
+    """first * second, both nonnegative; rounds to nearest with an underflowed nonzero product set to 2**-1074."""
     p = first * second
     return math.ulp(0.0) if p == 0.0 and first != 0.0 and second != 0.0 else p
 
@@ -366,9 +368,9 @@ class Quantity:
         # A0.8: the product's rounding error, plus |(a + da)(b + db) - ab| at its widest.
         radius = (
             _rounding_of_product(p, e)
-            + _product_up(abs(a), other.radius)
-            + _product_up(abs(b), self.radius)
-            + _product_up(self.radius, other.radius)
+            + _product_floored(abs(a), other.radius)
+            + _product_floored(abs(b), self.radius)
+            + _product_floored(self.radius, other.radius)
         )
         return _make(p, self.dimension * other.dimension, _up(radius))
 
@@ -388,11 +390,17 @@ class Quantity:
         q = a / b  # A0.8: exact when q * b gives a back exactly, else within half an ulp
         p, e = _two_product(q, b)
         exact = e is not None and p == a and e == 0.0
-        radius = 0.0 if exact else _half_ulp(q)
+        h = 0.0 if exact else _half_ulp(q)
+        radius = h  # A0.8: the midpoint's rounding alone, when both ranges are points
         if self.radius or other.radius:
-            # |(a + da)/(b + db) - a/b| <= (|b| ra + |a| rb) / (|b| (|b| - rb))
-            spread = _product_up(abs(b), self.radius) + _product_up(abs(a), other.radius)
-            radius += spread / _down(abs(b) * _down(abs(b) - other.radius))
+            # |(a + da)/(b + db) - a/b| <= (ra + |a/b|·rb) / (|b| − rb)
+            Q = _up(abs(q) + h)  # Q ≥ |a/b|
+            N = _up(self.radius + _product_floored(Q, other.radius))  # N ≥ ra + |a/b|·rb
+            d = abs(b) - other.radius  # positive, since |b| > rb was checked
+            # Below 2**-1021 d is exact: every float is a whole multiple of 2**-1074, and every
+            # such multiple below 2**53 * 2**-1074 = 2**-1021 is a float.
+            D = d if d < 2.0**-1021 else _down(d)  # D ≤ |b| − rb and D > 0
+            radius = _up(h + N / D)  # A0.8: h + (ra + |a/b|·rb) / (|b| − rb), two roundings under _up
         return _make(q, self.dimension / other.dimension, _up(radius))
 
     def __rtruediv__(self, other):

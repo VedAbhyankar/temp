@@ -102,7 +102,8 @@ ASSUMPTIONS = (
     Assumption(
         "A0.7",
         "Binary64 arithmetic",
-        "Arithmetic is IEEE 754 binary64, rounding to nearest, ties to even; every error bound "
+        "Arithmetic is IEEE 754 binary64, rounding to nearest, ties to even, with gradual "
+        "underflow; every error bound "
         "is proven for that arithmetic, which is checked when the engine loads.",
         [_QUANTITY],
         [f"{_ARITHMETIC}test_the_engine_runs_on_binary64_rounding_to_nearest"],
