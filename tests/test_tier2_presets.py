@@ -56,6 +56,7 @@ from engine.tier1_vectors.angles import degrees, polar
 from engine.tier1_vectors.vector import Vector, Vector2
 from engine.tier1_vectors.vector import agrees as vectors_agree
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+from engine.tier2_dynamics.closed_form import RESISTANCE
 from simulation import presets, readings
 from simulation.scene import Scene, ScheduledForce
 
@@ -159,6 +160,8 @@ EXPECTED_EVENTS = {
         ("Elephant reaches y = 0 m", s("~1.40363"), at("~3", "0")),
     ],
     "FALLING_ELEVATOR": [],
+    "ARISTOTLES_WORLD": [],
+    "DIRECTIONAL_INERTIA": [],
 }
 
 SECTIONS = (
@@ -949,6 +952,7 @@ def test_every_explainer_has_its_sections_and_its_code_builds_the_same_scene(pre
         **{name: getattr(angles, name) for name in ("degrees", "polar", "spherical", "sin", "cos")},
         "KILOGRAM": KILOGRAM,
         "NEWTON": NEWTON,
+        "RESISTANCE": RESISTANCE,
     }
     exec(code, namespace)
     built_by_preset = presets.load(preset)
