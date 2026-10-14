@@ -276,6 +276,7 @@ Thomson's tables of 1897 and the geomagnetic field at Copenhagen in 1820 are unr
 ### Re-openings
 
 - atan2 refuses a range across the negative x axis (A11.10), rigour sweep S1.
+- `_atan_series` divides the coefficient 1/n from power_ instead of multiplying by sign/n, so Tier 0's division counts the rounding (D2, rigour sweep S1, docs/rigor/tier11a_audit.md Sprint 1).
 
 ### The triggers to leave
 

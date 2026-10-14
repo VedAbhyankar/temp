@@ -105,11 +105,18 @@ def power(x, p):
 
 
 def _atan_series(y):
-    """atan y = y - y^3/3 + y^5/5 - ..., for |y| <= tan(pi/8) (A11.10)."""
+    """atan y = y - y^3/3 + y^5/5 - ..., for |y| <= tan(pi/8) (A11.10).
+
+    Proof (A11.10, D2, A11.10): the coefficient 1/n divides power_ so Tier 0's division
+    counts its rounding (exactness test p == a fails; the rounding is added as half an ulp);
+    the series' terms are then each enclosed; the alternating tail bound is unchanged.
+    """
     square, power_, total, n, sign = y * y, y, y, 1, 1.0
     while True:
         power_, n, sign = power_ * square, n + 2, -sign
-        term = power_ * (sign / n)
+        term = power_ / float(n)  # Tier 0's division counts 1/n's rounding
+        if sign < 0:
+            term = -term
         if _bound(term).value < _SMALL * max(abs(total.value), 1e-300):
             break
         total = total + term
