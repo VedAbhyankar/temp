@@ -20,7 +20,9 @@ exact ends fail).
 An operation holds when its result encloses the exact result for every input in the input ranges, with every
 rounding counted. Each operation was also asked: whether a geometric predicate (the side of an axis, an overlap, a
 point kept by a clip) is decided by the ranges, flagged, or taken on the midpoint unflagged (item 76); how an
-undecided contact meets item 78's rule (subdivide, then refuse naming the id); whether its refusals raise with an
+undecided contact meets item 78's rule (subdivide, then refuse naming the id; item 89 has since amended it: after the
+subdivision the run carries every outcome under a range that covers them all, and refuses naming the id only where no
+covering range has meaning); whether its refusals raise with an
 assumption id on the line of the check (item 81); whether a truncated or idealised model carries its model error
 (`docs/DATA.md`, "A model's own error"; item 72); whether each passage from the discrete to the continuous is
 named with its criterion (item 86); whether the law it computes is a named function in vector notation; and whether
@@ -62,7 +64,7 @@ theory uses is missing).
 | D1 | impulse.py:98-109 | `square(q)` holds q² for every q in the range | defect | the lower end middle − radius exceeds near² where the range is narrow: 782 in 50000 at radius below 1e-9 of the value. Quantity(1.4809472672281716, radius 3.98978832320273e-10) gives a lower end 2.5e-17 of itself above the exact near². Section 4.5: the rounding of 0.5 near² + 0.5 far² is doubled in 2 middle − far², and the one ulp `up` adds to the radius is far smaller where the radius is small |
 | D2 | narrow.py:177-198, 211-220 | the face a disc meets, and whether it meets the face or its corner, decided on the midpoints, unflagged (A7.3, A7.4) | defect | the counterexample of section 1: a disc centre's range across the line between the face's region and the corner's gives the face normal with no radius and an empty `undecided`; a fresh single point is then declared proven with a normal that excludes the true one. With the centre inside the polygon the face of greatest `beyond` is picked by `.value` at line 178, also unflagged |
 | D3 | narrow.py:305-314, 326-335 | the points of two polygons: an incident corner kept where n · (p − v1) ≤ 0 and clipped where side · p ≤ offset, both on the midpoint | defect | a 1 m box at 0.002 ± 0.0005 rad, centre at y = 0.49915 m, over a floor whose top is y = 0: its bottom corners lie at y ∈ [−0.00235, −0.00135] and [−0.00035, 0.00065] m; `contact` returns one point and nothing undecided, while the second corner may touch. A corner whose depth's range crosses zero and whose midpoint lies outside is dropped with nothing flagged (line 310); `_clip` keeps or drops an end by `d.value` (327) and adds a crossing only when the midpoints differ in sign (331), dropping it silently where the gap's range holds zero (333). Line 274 flags the kept points only |
-| D4 | narrow.py:154, 181, 188, 258, 266-276, 286-289; solver.py:180-187 | a contact the ranges cannot decide (item 78) | defect | TOUCHING, REFERENCE and INCIDENT are decided on the midpoints and the island is labelled estimated. Item 78 asks for the step subdivided and the contact decided again on the narrower ranges, then a refusal naming the id. No subdivision exists and nothing refuses. Section 6 lists what each question allows (For the owner, 1) |
+| D4 | narrow.py:154, 181, 188, 258, 266-276, 286-289; solver.py:180-187 | a contact the ranges cannot decide (item 78) | defect | TOUCHING, REFERENCE and INCIDENT are decided on the midpoints and the island is labelled estimated. Item 78 asks for the step subdivided and the contact decided again on the narrower ranges, then a refusal naming the id; item 89 amends the last step: every outcome the ranges allow is carried under a covering range, and a refusal remains only where no covering range has meaning. No subdivision exists, nothing covers and nothing refuses. Sprint 10 builds item 89's rule (For the owner, 1) |
 | D5 | solver.py:296-312, 100-110; declared.py:85-113 | an estimated island's result carries its label (rule 1, item 76's A0.27 form) | defect | the label lives in the island's record alone (`proven`, `reasons`); the velocities and places written to the bodies are `Quantity` ranges like any proven one, and every later step reads them as proven |
 | D6 | declared.py:30-433; rounding.py:13-44; declared.py:332, 346 | the widths, reaches, lags and drifts are floats rounded upward | defect | sound as arithmetic (each `up`, `mul_up`, `sum_up` keeps the float at or above the exact value), and outside the types: floats standing for m/s, rad/s, m and rad cross function boundaries with no dimension (rules 1 and 2). `_turn` and `line_length` return floats (R1) |
 | D7 | solver.py:44; declared.py:96, 199, 272, 298, 423; narrow.py:36-37; restitution.py:31; impulse.py:113 | every tolerance derived (rule 8) | defect | ITERATIONS = 10 is box2d-lite's count; 16 (n + 1) size u and 64 (n + 1)³ u are growth factors with no count; 1e-12 is a pivot threshold; 1 + 8 · 2^-52 and 1 + 2^-48 name no count (the second holds by section 4.8); 2^-50 past hypot names no bound of hypot's error; REL = 2^-40 names no bound of `**`'s error; LINES = 0.1 m bounds a universe's bend with no reason given |
@@ -99,8 +101,8 @@ is the factor of an underived rounding allowance, so both are defects under rule
 
 R4, assumptions (55): 12 defects, 2 gaps, 41 false positives.
 
-- Defects: the A7.4 row (assumptions.py:64), whose undecided ties are flagged where item 78 asks for a decision or a
-  refusal (D4); the A7.9 row (166), whose estimate's label does not reach the result (D5); narrow.py:154, 181, 188
+- Defects: the A7.4 row (assumptions.py:64), whose undecided ties are flagged where items 78 and 89 ask for a decision or
+  a covering range (D4); the A7.9 row (166), whose estimate's label does not reach the result (D5); narrow.py:154, 181, 188
   and 258, apart or touching decided on the midpoint (D4); narrow.py:266, 274 and 286, ties and TOUCHING flagged with
   no decision (D4); narrow.py:310, a point kept on the midpoint (D3); the A7.23 row (223), whose two refusals name
   the id in the message and lack it on the `if` line (D11); static.py:32, which cites A6.5 and names A7.8 alone in
@@ -255,10 +257,30 @@ unless named.
 
 ### Sprint 1: ids on every refusal, and the registry says why (D11; A7.2, A7.11, A7.15, A7.18, A7.23, A6.5)
 
-The worker adds `# A7.23` on restitution.py:58 and 60, adds A6.5 to the message at static.py:33, and appends to the
-statements of A7.2 and A7.11 (engine registry) and A7.15, A7.16 and A7.18 (simulation registry) one sentence: "No
-check is possible: " and the reason section 5 or the R4 ruling gives. The test: one parametrised test that each of
-those refusals' messages names its id. The review checks each sentence against the code it describes.
+Waits for `docs/plans/creative_mode.md` C1 and C2 (`enforce`, `decide`). Each refusal D11 lists becomes one call
+`enforce(id, holds, message, error, lift=kind)`, in the form of `creative_mode.md` section 5: `holds` is
+`decide(...)` where a range decides the condition (restitution.py:60 decides on `.value` today, and goes to the
+ranges), and the plain boolean where a count or a type decides it; the message keeps its words and `enforce` appends
+the id; `error` is the line's present class; the kind is the one the table names, by the criterion of
+`creative_mode.md` section 2. A line that tests several conditions becomes one call for each. Lines are those of
+`main` at c9734071.
+
+| Line | Id | Condition, in e = C (v/u)^(−p) | Kind |
+|---|---|---|---|
+| restitution.py:58-59 | A7.23 | C > 0 | `HELD`: the critical speed u C^(1/p) has no real value for C ≤ 0 |
+| restitution.py:58-59 | A7.23 | u > 0 | `HELD`: (v/u)^(−p) of a negative ratio has no real value |
+| restitution.py:58-59 | A7.23 | p ≠ 0 | `HELD`: C^(1/p) |
+| restitution.py:58-59 | A7.23 | p > 0 | `INPUT`: a law that rises with speed is computed and proven as the fitted one is; the fit's sign is the model's |
+| restitution.py:60-61 | A7.23 | lowest > 0 | `HELD`: the law diverges at v = 0 |
+| restitution.py:60-61 | A7.23 | lowest ≤ highest | `HELD`: an empty range of speeds holds no law |
+| static.py:32-33 | A7.8, the message naming A6.5 beside it | two axes | `HELD`: the vector's shape (A1.2) |
+
+The worker appends to the statements of A7.2 and A7.11 (engine registry) and A7.15, A7.16 and A7.18 (simulation
+registry) one sentence: "No check is possible: " and the reason section 5 or the R4 ruling gives. Each id's
+`liftable` slot is left to Tier 7's classification sprint, `creative_mode.md` C14. The test: one parametrised test
+calls each refusal and checks that its message ends with the id in parentheses and that its `assumption_ids` is that
+id; inside `lifting` with a stub ledger that lifts every id, each `HELD` call still raises and the `INPUT` call
+returns False. The review checks each sentence against the code it describes, and each kind against the criterion.
 
 ### Sprint 2: the square from its ends (D1, A7.5)
 
@@ -322,12 +344,14 @@ range over the constants' corners, `value` taking a speed quantity. The test: `d
 dimensions of their velocities; `critical_speed` of the ice law holds u C^(1/p) at the corners in `Fraction`
 (through a 40-digit `decimal` power). The review checks no float crosses a function boundary in `declared.py`.
 
-### Sprint 10: undecided contacts under item 78 (D4), after the owner's decision
+### Sprint 10: undecided contacts under items 78 and 89 (D4)
 
-Per the owner's choice in For the owner, 1. With the recommended option: REFERENCE and INCIDENT are solved once per
-alternative and the hull of the outcomes is declared, proven when each alternative's solve is; TOUCHING is solved
-both ways (no contact, contact) and the hull declared; a refusal under A7.3 or A7.4 remains where an alternative's
-own solve refuses. The test: the cases of Sprints 3 and 4 give hulls that hold the exact outcome of every member
+Item 89 answers For the owner, 1, as recommended, with item 78's subdivision kept as the first step. REFERENCE and
+INCIDENT are solved once per alternative and the hull of the outcomes is declared, proven when each alternative's
+solve is; TOUCHING is first decided again on the halves of the step, and where the inputs' own ranges still leave it
+open it is solved both ways (no contact, contact) and the hull declared, in every mode. A refusal under A7.3 or A7.4
+remains only where an alternative's own solve refuses, the one case with no covering range: that solve's own
+`enforce` call raises, or `enforce(id, UNDECIDED, ...)` names the id and A0.11. The test: the cases of Sprints 3 and 4 give hulls that hold the exact outcome of every member
 tried in `Fraction`. The review checks the hull of a contact and no contact is the union of the two ranges.
 
 ### Sprint 11: the first feature is the one that touched (G3, A7.10, A7.16)
@@ -342,7 +366,10 @@ is the same `drift` the normal uses.
 Per For the owner, 2. With the recommended option: a body with a material carries Δv τ as a widening of each point's
 place (proven for a bar, labelled for other shapes), and a contact whose τ/dt or band passes the run's tolerance
 refuses under A7.21; a body without a material is refused contact in our universe, recorded in creative mode
-(item 81). The test: a steel disc at a 1 ms step bounces with the band in its place's range; a disc of no material
+(item 81). Item 90 (1) decides For the owner, 2, as recommended. Both refusals are written through `enforce("A7.21",
+..., lift=PRECONDITION)` (`rigor_sweep.md`, section 4): lifted, the rigid model is applied outside its regime, its
+ranges proven for the model as computed and its model error marked unbounded from that moment (`creative_mode.md`
+section 3). The test: a steel disc at a 1 ms step bounces with the band in its place's range; a disc of no material
 refuses naming A7.21. The review checks the band against `rigid_limit.blow_bound`.
 
 ### Sprint 13: the ice law's model error (D10, A7.23)
@@ -367,7 +394,7 @@ Tier 7's laws are derived correctly: the impulse at a point, the effective mass,
 restitution law's monotone range, and the single fresh point's declared range, which carries the contact's moment
 within the step as a proven width (the model error tier2_4_audit's D12 found missing in Tier 4). The defects are a
 square that misses its lower end by a rounding (D1), geometric choices taken on midpoints with nothing flagged (D2,
-D3), undecided contacts handled by labelling where item 78 asks for subdivision and refusal (D4), an estimate's
+D3), undecided contacts handled by labelling where items 78 and 89 ask for subdivision and a covering range (D4), an estimate's
 label lost on the way to the bodies (D5), bounds held as bare floats (D6), underived allowances and a fixed count of
 passes (D7, D8), the rigid limit recorded and not carried (D9), a fitted law without its scatter (D10), and hygiene
 (D11 to D13).
@@ -379,6 +406,8 @@ Five questions:
    INCIDENT, and TOUCHING itself) a proven answer exists without refusing: solve each alternative and declare the
    hull of the outcomes. The recommendation: the hull for the ties, subdivision then the hull for TOUCHING, a refusal
    naming the id only where an alternative's own solve refuses. Or item 78 as written: subdivide, then refuse.
+   Answered by item 89: subdivide, then carry every outcome under the covering range; refuse only where no covering
+   range has meaning (Sprint 10).
 2. The rigid limit (D9). A body in contact with no material has no τ and so no criterion. Require a material (a
    dataset record of its sound speed) for every body that takes part in contact in our universe, refusing under
    A7.21 otherwise and recording it in creative mode; or keep "rigid by assumption" as a labelled idealisation with
