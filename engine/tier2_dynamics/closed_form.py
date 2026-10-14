@@ -47,6 +47,8 @@ def aristotle_velocity(net_force, resistance):
     (speed as weight over the medium's thickness); this is their modern reading."""
     checked_vector(net_force, NEWTON, "a net force")
     checked_resistance(resistance)
+    if resistance.lower <= 0.0:  # A2.3: only Aristotle's medium sets a speed from a force
+        raise ValueError(f"v = F / R needs a medium, R above zero, not {resistance!r} (A2.3)")
     return net_force * (1 / resistance)
 
 
