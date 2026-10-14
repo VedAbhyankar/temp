@@ -430,6 +430,17 @@ outward-rounded ends hold the rounded result, since rounding is monotone.
 The review checks the corner rule, the outward rounding in each branch, the nominal value's membership and the
 scout's list of pinned numbers.
 
+F12a, the scout's list (2026-10-14, on `main` at 757af9c2). Tests that pin a range's numbers: 26 assertions of
+`.radius == 0.0` on exact operations (Tier 0's units and margins, 1's vectors, 2's presets, 4's momentum, 5's calculus
+and fields, 9's string, 0's history, the environment, the viz handling), which hold under F12, since an exact value
+keeps lower = value = upper; `.lower` and `.upper` compared with `pytest.approx` in `tests/test_tier7_restitution_law.py`
+(lines 71, 72, 85, 92, 142, 143, tolerances 1e-15 to 0.03) and exactly at lines 91 and 134; `.upper == 0.0` in
+`tests/test_simulation_charges.py:160` and `tests/test_tier11b_wiggle_and_wait.py:26`; radii compared approximately in
+`test_simulation_paths.py:35`, `test_saved_runs.py:53`, `test_tier12_transport.py:86`, `test_tier13a_presets.py:43-44`
+and `test_universes_presets.py:127`; written ranges compared as text in `test_tier0_range_text.py` (lines 23, 24, 29,
+43) and `test_viz_range_text.py` (16, 17, 21). The lessons quote ranges read from runs (Tier 0, 1 and 10 notes among
+them); a stage that moves a printed digit regenerates the notes' Measured tables with `tools/run_preset.py`.
+
 ## 4. Decisions for the owner
 
 - O1, comparisons (F5). Today `<` decides on midpoints. The proposal: decide by the ranges and raise where they

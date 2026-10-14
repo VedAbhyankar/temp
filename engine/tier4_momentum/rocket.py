@@ -84,6 +84,11 @@ def log_bracket(masses):
     masses = list(masses)
     if len(masses) < 2:
         raise ValueError("a bracket of ln(m_0 / m_N) needs at least two masses")
+    for m in masses:
+        require(m, KILOGRAM, "a mass")
+        if m.lower <= 0.0:  # A4.13: the bracket's proof takes every mass surely positive
+            raise ValueError(f"a bracket of ln(m_0 / m_N) needs every mass surely positive, "
+                             f"not {m!r} (A4.13, A2.2)")  # fmt: skip
     lower = upper = Quantity(0.0, DIMENSIONLESS)
     for before, after in zip(masses, masses[1:]):
         require(before, KILOGRAM, "a mass")

@@ -6,7 +6,7 @@ The book follows the engine's tiers, which follow the order in which the ideas b
 are cut by the argument and not by the tiers: a tier may give two chapters, two tiers one. Each part is an arc.
 `docs/book/STYLE.md` says how it is written.
 
-## The five threads
+## The six threads
 
 1. What we can know, and how well. A number with its range (Chapter 1) → an integrator's declared error → the
    calculator that checks every step → measured data with its uncertainty and the verdict in σ → statistical
@@ -22,6 +22,10 @@ are cut by the argument and not by the tiers: a tier may give two chapters, two 
    fields (Part VII) → event-driven gases (Part VIII).
 5. The history. Galileo → Kepler and Newton → Euler, Lagrange, Hamilton → Coulomb, Faraday, Maxwell →
    Boltzmann → Michelson, Lorentz, Einstein, each step forced by a measurement the old theory could not meet.
+6. From discrete to continuous (the owner's item 86, relayed by the coordinator; `docs/plans/discrete_to_continuous.md`).
+   The real line and the float → the derivative and the step → the rigid body as a limit of lumps → the string from
+   the chain → charge and current, the delta and distributions → the thermodynamic limit and the fluid → the quantum
+   levels and the lattice, each passage with its theorem, its criterion and its model error.
 
 ## Part I. Describing motion (Tiers 0 and 1)
 

@@ -108,7 +108,17 @@ restructuring, the way a failing scenario opens a tier:
 7. CLAUDE.md rule 1 amended at the start of Phase R: the reference engine stays in the standard library; the
    numerical backend may use numpy and the other libraries this section names; viz is unchanged.
 
-Estimate: two to three weeks of agent time in sprints, with a merge freeze per stage.
+8. The port to a compiled language (the owner's item 85, 2026-10-14). After the restructuring, the engines are mapped
+   to an efficient compiled language such as C++ and optimised hard, the code itself kept easy for a person to read
+   (names, structure and vector notation as the theory writes them, in the code as well as the docstrings). Dimensions move into the
+   type system, checked at compile time at no cost when the program runs; ranges use the hardware's directed
+   rounding in place of the error-free transformations Python needs; a run-time check is reduced or removed only
+   where a proof or the type system makes it redundant, with the proof cited where the check stood, and every other
+   check kept (item 74). The Python reference engine stays the oracle: every compiled result is tested against it
+   on small cases. Order and scope to be planned when Phase R's stages 1 to 7 stand.
+
+Estimate: two to three weeks of agent time in sprints for stages 1 to 7, with a merge freeze per stage; stage 8 is
+planned when they stand.
 
 ## Phase B
 

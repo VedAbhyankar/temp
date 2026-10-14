@@ -93,6 +93,24 @@ A task that fails review is relaunched on Haiku high with the reviewer's notes a
 resumed where it still holds its context). After a second fail the coordinator either splits the task smaller for
 Haiku or, for a key defect, gives it to `builder-high` (Opus high) and records the reason in the record table.
 
+Sonnet as a trial rung (the owner, 2026-10-14, item 87). The coordinator keeps a tally of Haiku's outcomes by kind of
+task (the table "Haiku's tally" below): clean pass, pass with substantive reviewer fixes (a proof repaired, a rule
+broken, a claim false, work lost), or fail. Where a kind's last four Haiku outcomes hold two or more that are not clean
+passes, the next task of that kind goes, with chance one half (the coordinator draws it: `python3 -c "import random;
+print(random.random() < 0.5)"`), to Sonnet 5.5 at high effort (`subagent_type: worker`, `model: sonnet`, the brief
+unchanged) in place of Haiku. Sonnet's outcomes go in the same tally; a kind where Sonnet passes clean where Haiku did
+not moves its starting rung to Sonnet once three lines agree, and back to Haiku if Sonnet's record is no better.
+
+### Haiku's tally
+
+| Kind of task | Outcomes, oldest first (C clean, F with substantive fixes, X fail; S marks a Sonnet run) | Next |
+| --- | --- | --- |
+| A rigour fix with a proof (a bound, an enclosure, a tolerance derived) | F (S13: bound 2.7x loose, check rounded, empty test), F (F2: `fractions` in the engine against rule 1, a crash), C (S4: one missed case), pending (S5, S6, Tier 6 sprints 1, 4, 5) | Sonnet with chance 1/2 |
+| A registry or assumption change | F (Tier 1 sprint 8: 19 enforcers and 17 tests deleted, an id retitled) | Haiku, brief says "move entries whole" |
+| Input checks citing an id (Tiers 2 to 4 sprints 2 to 6) | pending | Haiku |
+| A summary of tiers for a top-level document | X (README: 16 test files that do not exist, about 20 false claims) | Opus, or Sonnet with the notes quoted in the brief |
+| Regenerating pages with the repo's scripts | C (A0.7 and A0.11 pages) | Haiku clerk |
+
 ## The review gate
 
 Sub-agents push their `wip/` branch; only the reviewer pushes to `main`. When a sub-agent reports, the coordinator launches a `reviewer`
@@ -112,8 +130,9 @@ failures, which go back to the cheapest rung that can fix them.
 
 ## Models (the owner, 2026-10-11, final)
 
-Only Opus 5.5 and Haiku 5.5. Haiku at low, medium or high (never max) for every building rung; Opus at high (never
-medium) for the key reviews and the book. No Sonnet. Each sub-agent's output stays under about
+Opus 5.5 and Haiku 5.5, and Sonnet 5.5 at high effort as the trial rung of item 87 (2026-10-14; "Escalation"). Haiku at
+low, medium or high (never max) for every building rung; Opus at high (never medium) for the key reviews and the
+book. Each sub-agent's output stays under about
 300k tokens per request: a brief sized to finish within that, or split.
 
 ## Calibration
