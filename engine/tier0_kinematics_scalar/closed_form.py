@@ -103,6 +103,11 @@ def _real_roots(p, q, r):
     discriminant = q * q - 4.0 * p * r
     if discriminant.upper < 0.0:
         return []
+    if discriminant.lower < 0.0 and discriminant.upper >= 0.0:  # A0.11
+        raise IndeterminateError(
+            f"the discriminant {discriminant!r} may be negative (A0.11): "
+            "the body may never reach the position"
+        )
     if discriminant.lower <= 0.0:
         # The discriminant may be zero: any real root lies within sqrt(D) / 2|p| of the vertex.
         vertex = -q / (2.0 * p)

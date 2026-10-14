@@ -102,3 +102,56 @@ section 4), each with its alternatives and costs; the owner chose the recommende
     detects events (A0.27).
 77. A range is written by the GUM's convention (O5; JCGM 100:2008, 7.2.6): the uncertainty to at most two significant
     digits, the midpoint to the same decimal place, both rounded so that the written range holds the computed one.
+
+## The owner's answers to the audit of Tiers 2 to 4 (2026-10-13, afternoon)
+
+Put by the coordinating session from `docs/rigor/tier2_4_audit.md`, section 7.
+
+78. A contact the ranges cannot decide (D7, Sprint 13). The owner asked first for any way to estimate before refusing.
+    The coordinator's answer, recorded as the rule: the step is subdivided and the contact decided again on the
+    narrower ranges of each part (the time of contact bracketed as a root, proven, no heuristic); when the inputs' own
+    ranges leave it undecided at every subdivision, the step is refused naming A4.4. A midpoint decision exists only
+    as a named, labelled estimate (item 76's A0.27 form); the scene's default is the subdivision, then the refusal.
+79. Descartes's "equal" (D8, Sprint 14) is equality within a least count the scene states, a Scene setting with its
+    unit (by default the least count of the inputs), decided by the ranges as item 76 rules: equal when both ranges
+    lie within it of each other, unequal when neither can, refused otherwise. `SAME = 1e-3` and the bare floats go.
+80. Frames and negative mass (D4): follow the bend. In our universe frames keep masses positive and the check raises
+    under A2.2; when A2.2 is bent, frames pass the sign through, and the registry entry states both rules.
+81. A creative mode ("god mode"). Beside our universe and its bends one at a time, a scene may be set to a mode in
+    which the assumptions are not enforced, except the error ranges and the dimensions, which hold in every mode. The
+    coordinator's reading, to build: every refusal goes through one named check that cites its assumption id (the
+    sweep's "ids on every refusal" sprints route each one there); in creative mode a check that fails is recorded and
+    shown (the Assumptions panel, the Laws table, the run's log, with the moment) and the run goes on, while a range or
+    dimension check still raises. A Scene call and a sandbox control set the mode; presets may use it.
+
+## The owner's answers to the audit of Tier 6 (2026-10-14)
+
+Put by the coordinating session from `docs/rigor/tier6_audit.md`, "For the owner"; the owner chose the recommended
+option in each.
+
+82. A body in space carries its start range by Lohner's method (D2): a proven enclosure in a moving frame, on the
+    machinery Tier 5 has (hardened by its Lohner audit's sprints). Grönwall's bound, e^(1000 t) for the racket, is not
+    used.
+83. The space body's run is rebuilt on the typed operations (Quantity, Vector, a named integrator); the private
+    binary64 loop goes.
+84. The tennis racket is built from a measured racket: a dataset record of its moments of inertia with source and least
+    count, read by the preset; the ellipsoid stays as an idealisation with its limit named.
+
+## The owner's notes of 2026-10-14
+
+85. The port and the optimisation, at the end. After the restructuring (Phase R), the engine is mapped to an
+    efficient compiled language such as C++, optimised hard, and kept easy for a person to read in the code itself as well as in its docstrings. Optimisation in general: the `Quantity`, the error validation and the dimension checks
+    are optimised, reduced or removed as appropriate. The coordinator's reading, to plan by: a dimension check moves
+    to compile time where the type system can carry it (no cost at run time); range arithmetic uses the hardware's
+    directed rounding; a run-time check goes only where a proof or the type system makes it redundant, the proof
+    cited where the check stood; the reference engine stays as the oracle every fast result is tested against.
+    Plan: `tier15_onward.md`, "Phase R", stage 8.
+86. From discrete to continuous, everywhere. The book takes up, rigorously and as part of its argument, how the
+    mathematics and the physics pass from the discrete to the continuous: charge carried by discrete particles and
+    treated as a continuous density and a current; time taken as continuous and the derivative that rests on it;
+    sums becoming integrals, steps becoming flows, grids becoming fields, the dQ of the laws. The code enforces each
+    passage by the criterion the mathematics gives for it, with its model error, and presets show the passage. Plan:
+    `discrete_to_continuous.md`.
+87. Watch the Haiku agents' success by kind and complexity of task. Where a kind fails often, launch, with some
+    chance, a Sonnet 5.5 agent at high effort in place of Haiku for a task of that kind, and keep the record (this
+    amends the rule of 2026-10-11 that no Sonnet is used; `.claude/skills/delegation/SKILL.md`, "Escalation").
