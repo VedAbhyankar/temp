@@ -285,27 +285,41 @@ The proof. Over r's range [r_mid - rho, r_mid + rho], the slope of 2^k e^r is 2^
 upper bound of e at the exact float `nextafter(abs(r_mid) + rho, inf)` is an upper bound at abs(r_mid) + rho, since e
 rises. Below -700, every e^x lies in [0, e^-700], and `exp_upper(-700)` is a proven upper end of e^-700.
 
-### S7. Tier 0 and Tier 1 refusals cite their ids (D7)
+### S7. Tier 0 and Tier 1 refusals cite their ids, through `enforce` (D7)
+
+Waits for `docs/plans/creative_mode.md` C1 and C2 (`enforce`, `decide`), and, since it touches `quantity.py`, for F12
+(`rigor_sweep.md`, "Parallel work"). Each refusal becomes one call `enforce(id, holds, message, error, lift=kind)` in
+the form of `creative_mode.md` section 5; every line here is `HELD`, since each protects a range's proof or a
+computation with no meaning past it.
 
 | Item | Content |
 |---|---|
-| Change | Comment `# A0.11` on the two raising lines of `quantity.sqrt` (the `wip/rigor-tier0` auditor is told, so the lines do not conflict); `# A0.2` on `rate_law.py:31`, and on `:37` the id of a new entry "exp's argument radius is below 1/2", registered in `docs/ASSUMPTIONS.md` as the next free Tier 0 id (A0.48 at the time of writing). |
-| Failing test | `tests/test_architecture.py` gains `test_function_refusals_cite_an_id`: every `raise` line in the files of section 2, or the `if` line above it, carries an id `A<tier>.<n>`. It fails on `main` for the lines of section 3. |
-| Assumption ids | A0.2, A0.11, A0.48 (new). |
-| Review | that the new id is in the registry with its check and its test; that the architecture test reads raising lines and their `if`. |
+| Change | `quantity.sqrt`'s two lines become one call, `enforce("A0.11", decide(q, ">=", zero), f"{q!r} has no real square root", ValueError)`, `zero` the exact zero of q's own dimension (so `decide`'s dimension check under A0.5 passes): True goes on, `UNDECIDED` raises `IndeterminateError` naming A0.11 inside `enforce`, False raises `ValueError`; `HELD`, since the root of a range surely below zero has no meaning (the `wip/rigor-tier0` auditor is told, so the lines do not conflict). `rate_law.py:31-32` becomes `enforce("A0.2", abs(q.value) + q.radius <= 700.0, ..., OverflowError)`, `HELD` (overflow leaves no range; the 700 is derived in S9); `:37-38` becomes `enforce("A0.48", q.radius < 0.5, ..., ValueError)`, `HELD` (the bound e^ρ − 1 ≤ ρ / (1 − ρ) of the exponential's range uses it), A0.48 the id of a new entry "exp's argument radius is below 1/2", registered in `docs/ASSUMPTIONS.md` as the next free Tier 0 id (A0.48 at the time of writing). |
+| Failing test | `tests/test_architecture.py` gains `test_every_refusal_goes_through_enforce` in the form of `creative_mode.md` section 5: every `raise` of `ValueError`, `OverflowError`, `IndeterminateError`, `DimensionError` or a subclass in the functions it lists lies inside `enforcement.py`, and every `enforce` call's first argument is a string literal naming a registered id. Its list holds `quantity.sqrt` and `rate_law.py` (the rest of `quantity.py` joins with sprint C15). It fails on `main` for the lines of section 3. Sprint C10 adds its fixture checks. |
+| Assumption ids | A0.2, A0.11, A0.48 (new). The `liftable` slot of each is False, by `creative_mode.md` section 2's table; Tier 0's classification sprint (C14) confirms it. |
+| Review | that the new id is in the registry with its check and its test; that each kind is `HELD` by the criterion of `creative_mode.md` section 2; that the architecture test reads the `raise` lines of the listed functions and the first argument of each `enforce`. |
 
-The proof. None; the change is a citation. The test is the enforcement of sweep rule 6.
+The proof. None beyond `decide`'s (`creative_mode.md` section 1) and the bounds the lines already guard; the test is
+the enforcement of sweep rule 6.
 
-### S8. The other tiers' refusals cite their ids (D7)
+### S8. The other tiers' refusals cite their ids, through `enforce` (D7)
+
+Waits for `docs/plans/creative_mode.md` C1 and C2, and for S7. Each line listed in section 3 outside Tier 0 becomes
+one call `enforce(id, holds, message, error, lift=kind)` in the form of `creative_mode.md` section 5, `holds` from
+`decide` where a range decides the condition. Every line here is `HELD`: each guards a series' reach or tail bound
+(asin's reach, the Bessel series to |x| ≤ 25, the 13b exponential's reduced argument to 0.36), binary64's range
+(A0.2's overflow), or a function's domain where the computation has no meaning past it (a logarithm of a range at or
+below zero, an arcsine outside [−1, 1], an angle at the origin, a count of arrangements below 1). An angle on atan2's
+cut and a range of log reaching zero give `UNDECIDED`, which `enforce` raises naming A0.11.
 
 | Item | Content |
 |---|---|
-| Change | Add the id on each line listed in section 3 outside Tier 0: A5.x for `oblate.asin` (the tier's entry for its series reach, or a new one), A11.38 in `dispersion.py`, A11.10 in Tier 11a, A11.67 in Tier 11d (and `DimensionError` in atan2), A12.61 in Tier 12, A13.5 in Tier 13b. |
+| Change | The calls, with these ids: A5.x for `oblate.asin` (the tier's entry for its series reach, or a new one), A11.38 in `dispersion.py`, A11.10 in Tier 11a, A11.67 in Tier 11d (and `DimensionError` as `error` in atan2, which raises `TypeError` today), A12.61 in Tier 12, A13.5 in Tier 13b; each `lift=HELD`. |
 | Failing test | the S7 architecture test, its list extended to these files. |
-| Assumption ids | as listed. |
-| Review | that each id names the condition its line checks. |
+| Assumption ids | as listed; each `liftable` slot is left to that tier's classification sprint (`creative_mode.md` C14), which the `HELD` lines alone set False. |
+| Review | that each id names the condition its line checks, and each kind is `HELD` by the criterion of `creative_mode.md` section 2. |
 
-The proof. None; a citation.
+The proof. None beyond `decide`'s; a citation routed through `enforce`.
 
 ### S9. The Tier 0 exponential module (re-opening Tier 0)
 

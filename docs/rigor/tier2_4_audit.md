@@ -242,15 +242,44 @@ Each sprint is one change of 5 to 10 minutes for a Haiku worker, a test that fai
 and an Opus review of the proof. Sprints 1 to 7 are independent of each other and of other branches. Sprint 8 waits
 for the Tier 1 audit's Sprint 1 (`_square`). Sprints 13 and 14 wait on the owner (section 7).
 
-### Sprint 1: assumption ids on every refusal (D9)
+### Sprint 1: assumption ids on every refusal, through `enforce` (D9)
 
-The worker puts the id on the line and in the message of each refusal listed in D9: A2.3 at closed_form.py:35, A2.2
-at 57 and 118, A2.21 at 70; `checked_vector` gains a parameter `assumption` naming the id its caller enforces, and
-each caller passes it (A2.4 for a force, A3.2 for a displacement, A4.1 for a velocity in momentum, and so on, read
-from the registry); particle.py:28 (A1.2), 52 (A2.8), 71 (A2.4); frames.py:49 and pairs.py:36 (A1.1);
-momentum.py:42 and 58 (A4.2); descartes.py:58, 68, 88 (A4.16); scene.py:383 (A4.16) and 3155 (A4.10). The test, in
-`tests/test_tier2_dynamics.py`: one parametrised test calls each refusal and checks its message names the id. The
-review checks each id against its registry statement.
+Waits for `docs/plans/creative_mode.md` C1 and C2 (`enforce`, `decide`). Each refusal D9 lists becomes one call
+`enforce(id, holds, message, error, lift=kind)`, in the form of `creative_mode.md` section 5: `holds` is
+`decide(...)` where a range decides the condition, and the plain boolean where a setting, a count or a type decides
+it; the message keeps its words and `enforce` appends the id; `error` is the line's present class; the kind is the
+one the table names, by the criterion of `creative_mode.md` section 2. A line that tests two conditions becomes one
+call for each, as `checked_mass` does in that plan's section 3, example 1. `checked_vector` gains a parameter
+`assumption` naming the id its caller enforces and passes it to its `enforce` calls; each caller passes its id (A2.4
+for a force, A3.2 for a displacement, A4.1 for a velocity in momentum, and so on, read from the registry). Lines are
+those of `main` at c9734071.
+
+| Line | Id | Condition | Kind |
+|---|---|---|---|
+| closed_form.py:34-36 | A2.3 | R ≠ 0 | `HELD`: v = F / R divides by R |
+| closed_form.py:34-36 | A2.3 | R > 0 | `INPUT`: v = F / R has a meaning for R < 0, a speed against the push |
+| closed_form.py:34-36 | A2.3 | R ≤ `THICKEST` (10⁶ kg/s) | `INPUT`: the bend's chosen range (section 7, question 3), which item 88 (4) frees when A2.3 is lifted; `HELD` only if its reason, still to be stated, protects a range |
+| closed_form.py:57 | A2.2 | `signs` one of `SIGNS` | `HELD`: a setting outside the list names no rule |
+| closed_form.py:70-71 | A2.21 | δ ≠ −1 | `HELD`: M is singular there, and M⁻¹ of section 4.1 has no meaning |
+| closed_form.py:70-71 | A2.21 | δ > −1 | `INPUT`: M positive (section 4.1); M⁻¹ is proven for every δ ≠ −1 |
+| closed_form.py:70-71 | A2.21 | −0.5 < δ ≤ 1 | `INPUT`: the bend's chosen range (question 3), freed by item 88 (4) |
+| closed_form.py:118-126 | A2.2 | the three calls of `creative_mode.md` section 3, example 1 | `INPUT`, `HELD`, `HELD`, as that example gives (sprint C11 writes them; this sprint leaves them to it) |
+| closed_form.py:145-148 (`checked_vector`) | the caller's | a `Vector` of the given dimension | `HELD`: a type and a dimension |
+| particle.py:28 | A1.2 | x is a `Vector` | `HELD`: a type |
+| particle.py:52 | A2.8 | a massive body takes no set acceleration | `HELD`: the class holds no acceleration to set; a law of motion that sets one is a bend of its own |
+| particle.py:71 | A2.4 | the force's axes are the body's | `HELD`: the vector's shape (A1.2), `AxisCountError` |
+| frames.py:56 and pairs.py:36 | A1.1 | a `Vector` | `HELD`: a type |
+| momentum.py:42 | A4.2 | at least one body | `HELD`: an empty sum has no dimension |
+| momentum.py:58 | A4.2 | Δt ≥ 0, by `decide(duration, ">=", ZERO_S)` | `INPUT`: F Δt is proven for either sign of Δt |
+| descartes.py:58, 68, 88 | A4.16 | the rules give an outcome | `HELD`: `NotInTheRules`, a law with no outcome |
+| scene.py:382-383 | A4.16 | the centres apart, by `decide` | `HELD`: no line between them |
+| scene.py:3154-3155 | A4.10 | the conservation laws kept | `EVENT`: `creative_mode.md` section 3, example 3 (sprint C12 writes it; this sprint leaves it to it); the message names A4.3 or A4.6 beside it |
+
+Each id's `liftable` slot is left to Tiers 2 to 4's classification sprint, `creative_mode.md` C14. The test, in
+`tests/test_tier2_dynamics.py`: one parametrised test calls each refusal and checks that its message ends with the id
+in parentheses and that its `assumption_ids` is that id; inside `lifting` with a stub ledger that lifts every id, each
+`HELD` call still raises and each `INPUT` call returns False. The review checks each id against its registry
+statement and each kind against the criterion.
 
 ### Sprint 2: Aristotle's law checks its medium (D2, A2.3)
 
@@ -329,7 +358,10 @@ dt = 0.01 s have after-velocities whose ranges hold the exact exchange computed 
 ### Sprint 13: contact decided on ranges (D7, A4.4), after the owner's decision
 
 `touching` and `closing` return one of "surely", "surely not" and "undecided" from the ranges, and the scene acts on
-"undecided" as the owner decides. The test: the places of D7 give "undecided".
+"undecided" as items 78 and 89 rule: it subdivides the step and decides again on the narrower ranges; where the
+inputs' own ranges still leave the contact open, it carries both outcomes (contact, no contact) and declares the
+range that covers them, in every mode. `enforce("A4.4", UNDECIDED, ...)` remains only where no covering range has
+meaning. The test: the places of D7 give "undecided".
 
 ### Sprint 14: Descartes's rules on quantities (D8, A4.16), after the owner's decision
 
