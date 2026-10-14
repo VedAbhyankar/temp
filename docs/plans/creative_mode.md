@@ -355,3 +355,9 @@ C14 and C15 run as the sweep reaches each tier; C1 to C13 make the mode work end
 4. A bend's allowed range (A0.43) holds in creative mode: a value past it is set directly, with the assumption
    lifted. Recommended, so that the Universe panel's controls keep their ranges and a bent rule always names its
    allowed values.
+
+The owner's answers (2026-10-14, item 88): questions 1 to 3 as recommended. Question 4 otherwise: a bend's allowed
+values that come from an assumption, a law or a model go when the assumption is lifted, so in creative mode the
+value is set freely, with the assumption shown as lifted; only a limit that protects a proven range, a dimension or a
+computation with meaning still holds. The sprints that build the Universe panel's controls in creative mode follow
+this.

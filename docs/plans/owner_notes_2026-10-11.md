@@ -155,3 +155,16 @@ option in each.
 87. Watch the Haiku agents' success by kind and complexity of task. Where a kind fails often, launch, with some
     chance, a Sonnet 5.5 agent at high effort in place of Haiku for a task of that kind, and keep the record (this
     amends the rule of 2026-10-11 that no Sonnet is used; `.claude/skills/delegation/SKILL.md`, "Escalation").
+
+## The owner's answers on the creative mode (2026-10-14)
+
+Put by the coordinating session from `docs/plans/creative_mode.md`, "Questions for the owner".
+
+88. The creative mode's rules. (1) From the first lifted check every law's promise is withdrawn (the laws are still
+    measured and shown); each tier's audit later records which laws each assumption carries, with proof, and only
+    those are withdrawn. (2) An event's post-check (A4.10's broken law) is lifted only after an earlier lift: with
+    every assumption held, it marks a defect. (3) A lifted precondition marks its model error unbounded, and the
+    computed first omitted term replaces that preset by preset (item 72). (4) A bend's allowed values that come from
+    an assumption, a law or a model go when that assumption is lifted: in creative mode the value is set freely and
+    the assumption shown as lifted. Only a limit that protects a proven range, a dimension, or a computation with no
+    meaning past it (a division by a range holding zero) still holds.

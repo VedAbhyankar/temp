@@ -97,14 +97,14 @@ chapters of the book (the book session's, relayed).
 
 | Tier | Engine (tool findings on main) | Opus audit | Fix sprints | Other layers |
 | --- | --- | --- | --- | --- |
-| 0 | 60 | `docs/rigor/tier0_quantity_audit.md` | F1 to F12; F1, F2, F3 merged; F12 (the representation, item 75) next | not begun |
+| 0 | 60 | `docs/rigor/tier0_quantity_audit.md` | F1 to F12; F1, F2, F3 merged; F12a listed, F12b in review | not begun |
 | 1 | 50 | `docs/rigor/tier1_vectors_audit.md` | 1 to 12; 5, 7, 8, 10 merged | not begun |
-| 2, 3, 4 | 31, 15, 27 | `docs/rigor/tier2_4_audit.md` | 1 to 17; 2 to 6 in review; 13, 14 decided by items 78, 79 | not begun |
+| 2, 3, 4 | 31, 15, 27 | `docs/rigor/tier2_4_audit.md` | 1 to 17; 2 to 6 merged; 13, 14 decided by items 78, 79 | not begun |
 | 5 | 203 | `tier5_calculus_audit.md`, `tier5_lohner_audit.md` | S1 to S15, L1s to L8s; S2, S13 merged | not begun |
-| 6 | 75 | `docs/rigor/tier6_audit.md` | 1 to 12; 1, 4, 5 in build; D2 waits for the owner | not begun |
-| 7 | 76 | in progress (`wip/rigor-tier7`) | | not begun |
+| 6 | 75 | `docs/rigor/tier6_audit.md` | 1 to 12; 1, 4, 5 merged; D2 decided by item 82 | not begun |
+| 7 | 76 | `docs/rigor/tier7_audit.md` | 1 to 14; questions to the owner | not begun |
 | 8 | 152 | `docs/rigor/tier8_audit.md` | 1 to 18; 16 after Tier 5's L2s to L6s | not begun |
-| 9 | 110 | in progress (`wip/rigor-tier9`); functions S5 in review, S11 later | | not begun |
+| 9 | 110 | `docs/rigor/tier9_audit.md`; functions S5 merged, S11 later | 1 to 17; questions to the owner | not begun |
 | 10 | 94 | queued (functions S4 merged, S11) | | not begun |
 | 11a | 100 | queued (functions S1 merged, S12) | | not begun |
 | 11b | 77 | queued | | lesson and presets missing on main |
@@ -112,7 +112,7 @@ chapters of the book (the book session's, relayed).
 | 11d | 172 | queued (functions S12, S18, S19) | | not begun |
 | 12 | 351 | queued (functions S13) | | not begun |
 | 13a | 41 | queued | | not begun |
-| 13b | 77 | queued (functions S6 in build, S13) | | not begun |
+| 13b | 77 | queued (functions S6 merged, S13) | | not begun |
 | 14a to 14e | branches | queued; `mathematics_advanced.md` 2.1 to 2.3 replace `complex`, tuple matrices, private transforms | | not begun |
 | 15a to 15d | branches | queued | | not begun |
 | 16a, 16b | branches | queued; 2.3 (the private DFT) | | not begun |
