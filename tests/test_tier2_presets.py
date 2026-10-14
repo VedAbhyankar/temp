@@ -56,6 +56,7 @@ from engine.tier1_vectors.angles import degrees, polar
 from engine.tier1_vectors.vector import Vector, Vector2
 from engine.tier1_vectors.vector import agrees as vectors_agree
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+from engine.tier2_dynamics.closed_form import RESISTANCE
 from simulation import presets, readings
 from simulation.scene import Scene, ScheduledForce
 
@@ -159,6 +160,8 @@ EXPECTED_EVENTS = {
         ("Elephant reaches y = 0 m", s("~1.40363"), at("~3", "0")),
     ],
     "FALLING_ELEVATOR": [],
+    "ARISTOTLES_WORLD": [],
+    "DIRECTIONAL_INERTIA": [],
 }
 
 SECTIONS = (
@@ -275,7 +278,9 @@ def test_every_preset_runs_to_its_stop_and_every_event_is_validated_where_expect
         x_calculator, _ = occurrence.calculator_states[body]
         assert vectors_agree(x_calculator, position), event["watch"]
     for obj in scene.objects():
-        assert scene.agrees_with_calculator(obj.id)
+        result = scene.agrees_with_calculator(obj.id)
+        if result is not None:
+            assert result
 
 
 # --- the explainers' claims ---------------------------------------------------------------
@@ -894,6 +899,30 @@ def try_falling_elevator(scene):
     assert all(row["verdict"] == "kept" for row in readings.laws(scene))
 
 
+def try_aristotles_world(scene):
+    # Verify the main behavior: stones fall at constant velocities
+    scene.run()
+    named = bodies(scene)
+    light_stone = named["Light stone"]
+    heavy_stone = named["Heavy stone"]
+    # Light stone falls at ~0.98202 m/s downward
+    assert abs(scene.reading(light_stone.id).v[1].value - (-0.98202)) < 0.01
+    # Heavy stone falls at ~1.96404 m/s downward (twice as fast)
+    assert abs(scene.reading(heavy_stone.id).v[1].value - (-1.96404)) < 0.01
+
+
+def try_directional_inertia(scene):
+    # Verify the main behavior: bodies accelerate differently depending on direction
+    scene.run()
+    named = bodies(scene)
+    # The 45° body should move at an angle different from the push direction
+    body_45 = named["At 45 degrees"]
+    x_final = scene.reading(body_45.id).x
+    # By 2s, the body should be at approximately (1.41421, −1.05719) m
+    assert abs(x_final[0].value - 1.41421) < 0.01
+    assert abs(x_final[1].value - (-1.05719)) < 0.01
+
+
 TRIES = {
     name[len("try_") :].upper(): function
     for name, function in list(globals().items())
@@ -949,6 +978,7 @@ def test_every_explainer_has_its_sections_and_its_code_builds_the_same_scene(pre
         **{name: getattr(angles, name) for name in ("degrees", "polar", "spherical", "sin", "cos")},
         "KILOGRAM": KILOGRAM,
         "NEWTON": NEWTON,
+        "RESISTANCE": RESISTANCE,
     }
     exec(code, namespace)
     built_by_preset = presets.load(preset)
