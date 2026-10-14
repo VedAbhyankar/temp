@@ -266,11 +266,34 @@ in order; 16 to 18 wait on other tiers' sprints. Tests go in `tests/test_tier8_c
 
 ### Sprint 1: assumption ids on every refusal (D11)
 
-The worker puts the id in the message and as a comment on the `if` line of each refusal D11 lists: friction.py:158
-(A8.3), constraint.py:84 (A8.7), joints.py:37 and 75 (A8.15, or the id the review agrees), 89-91 and 484-486 (A0.11), 194 and 196 (A8.26), 223
-(A0.11), within.py:147 (A8.8), elliptic.py:22, pendulum.py:42 and 49 (A8.11), simulation/constraints.py:731 (A7.7)
-and 743 (A8.3). The test: one parametrised test, each refusal's message names its id. The review checks each id
-against its registry statement.
+Waits for `docs/plans/creative_mode.md` C1 and C2 (`enforce`, `decide`). Each refusal D11 lists becomes one call
+`enforce(id, holds, message, error, lift=kind)`, in the form of `creative_mode.md` section 5: `holds` is
+`decide(...)` where a range decides the condition, and the plain boolean where a setting or a type decides it; the
+message keeps its words and `enforce` appends the id; `error` is the line's present class; the kind is the one the
+table names, by the criterion of `creative_mode.md` section 2. A line that tests two conditions becomes one call for
+each. Lines are those of `main` at c9734071.
+
+| Line | Id | Condition | Kind |
+|---|---|---|---|
+| friction.py:157-158 | A8.3 | a rule of friction by name | `HELD`: a setting that names no rule |
+| constraint.py:83-84 | A8.7 | a position correction by name | `HELD`: a setting that names no method |
+| joints.py:36-37 | A8.15, or the id the review agrees | an anchor on a body or at a place, one of the two | `HELD`: no anchor to compute from |
+| joints.py:74-75 | A8.15, or the id the review agrees | a joint's length L ≥ 0 | `HELD`: \|d\| = L has no solution for L < 0, a law with no outcome |
+| joints.py:88-91, 484-486 | A0.11 | the anchors apart, by `decide` | `HELD`: no line to pull along; `holds` is `UNDECIDED` where the range of the distance holds zero |
+| joints.py:193-194 | A8.26 | a string's length at least zero | `HELD`, as joints.py:75 |
+| joints.py:195-196 | A8.26 | a pulley's radius above zero | `HELD`: the legs are built from the tangent points of a circle of that radius; the review confirms against the construction |
+| joints.py:222-223 | A0.11 | each end off its tangent point, by `decide` | `HELD`: the leg's direction divides by its length |
+| within.py:146-147 | A8.8 | the normal's turn within the line's room | `HELD`: Dunkl and Williams's bound on the turn uses it |
+| elliptic.py:21-22 | A8.11 | the arithmetic-geometric mean of two positive numbers | `HELD`: the mean's proof of convergence uses positivity |
+| pendulum.py:41-42 | A8.11 | k² < 1 | `HELD`: K(k) diverges at 1 (`creative_mode.md` section 2) |
+| pendulum.py:48-49 | A8.11 | 0 < θ₀ < π | `HELD`, as pendulum.py:42 |
+| simulation/constraints.py:730-731 | A7.7 | a solver by name | `HELD`: a setting that names no method |
+| simulation/constraints.py:742-743 | A8.3 | a rule of friction by name | `HELD`, as friction.py:158 |
+
+Each id's `liftable` slot is left to Tier 8's classification sprint, `creative_mode.md` C14. The test: one
+parametrised test calls each refusal and checks that its message ends with the id in parentheses and that its
+`assumption_ids` is that id; inside `lifting` with a stub ledger that lifts every id, each call still raises. The
+review checks each id against its registry statement and each kind against the criterion.
 
 ### Sprint 2: the registry says what keeps each assumption (D12)
 
@@ -305,7 +328,9 @@ raises with A8.26. The review checks the sign against section 4.2.
 
 ### Sprint 6: stick or slip undecided carried as both branches (D2, A8.2, A8.24)
 
-`sliding_state` returns a third state, "undecided", where the speed's range holds zero and its value lies outside the
+Item 89 answers For the owner, 2: the step is first subdivided and decided again on the narrower ranges (after Tiers
+2 to 4's Sprint 13 lands the subdivision for contact); where the inputs' own ranges still leave stick or slip open,
+both branches are carried as below, in every mode, and nothing refuses naming A8.2. `sliding_state` returns a third state, "undecided", where the speed's range holds zero and its value lies outside the
 rounding of zero; `Friction.coefficient` gives μ_s for it; `declared.derivative` replays an undecided friction row as
 clamped; `declared._broke_loose` adds the branch gap for it; the rest counter (simulation/constraints.py:298) counts
 only a surely sticking step. The proof is section 4.6. The test: a block on a level steel floor with the velocity
@@ -319,6 +344,12 @@ statement, its source and its test. `ContactConstraint.prepare` computes a = K_n
 the ranges and raises naming A8.30 where its range reaches zero or below. The test: Painlevé's rod (a uniform rod of
 length 1 m at tan θ = 2 to a floor, its lower end sliding in the sense that leans it further, μ_k = 1.5) raises;
 the same rod at μ_k = 0.3 runs. The review checks the sign of K_nt against section 4.7's convention.
+
+The check, written through `enforce` (`rigor_sweep.md`, section 4), does not fit one kind, and waits on question 3.
+Where a < 0 and u < 0 the normal problem has no solution: a law with no outcome, `HELD` by `creative_mode.md` section
+2, so the refusal stands in creative mode as well, against question 3's "record it in creative mode". Where a < 0 and
+u > 0 it has two: a branch, which item 89 covers by carrying both outcomes in place of the refusal. Where a's range
+holds zero, a member may have no solution, so no covering range has meaning and `holds` is `UNDECIDED`.
 
 ### Sprint 8: the pendulum's entries (G2, D14)
 
@@ -415,6 +446,7 @@ Three questions:
 2. Stick or slip undecided (D2). Three answers: carry both branches (Sprint 6: sound, wider ranges on the tangent);
    subdivide the step and decide again on the narrower ranges, as item 78 rules for contact; refuse naming A8.2. The
    recommendation is both branches as the default, the subdivision added after item 78's contact sprint lands.
+   Answered by item 89: subdivide first, then carry both branches under the covering range; no refusal naming A8.2.
 3. Painlevé's paradox (D16). Refuse naming A8.30 in our universe and record it in creative mode (item 81), with a
    preset of Painlevé's rod that shows the refusal; or resolve it by a compliant contact (Tier 9's springs), which
    changes the model. The recommendation is the refusal and the preset, with the compliant contact named as the
