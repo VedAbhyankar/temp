@@ -69,35 +69,37 @@ def test_ln_two_is_summed_from_atanh_of_a_third_and_holds_ln_two():
     assert functions.LN2.radius < 1e-15
 
 
-def test_exp_uses_no_libm():
-    """exp proves its slope and floor without calling math.exp (S6, D5)."""
-    from decimal import Decimal as PyDecimal
+def test_exp_uses_no_libm(monkeypatch):
+    """exp proves its slope and its floor without math.exp (rigour sweep S6, D5; A13.5, A0.2).
 
-    # Patch math.exp on the functions module to raise, ensuring exp doesn't call it
-    original_exp = functions.math.exp
+    Each range holds the exact value, read to 60 significant places by Decimal."""
+    from decimal import Decimal, localcontext
 
-    def raising_exp(x):
-        raise RuntimeError(f"math.exp({x}) called; exp must prove its slope without libm")
+    from tests.rigor_helpers import holds
 
-    try:
-        functions.math.exp = raising_exp
+    monkeypatch.setattr("engine.tier13b_relativity.functions.math.exp", _refused)
+    spread = functions.exp(Quantity(3.0, DIMENSIONLESS, 0.1))
+    below = functions.exp(Quantity(-800.0, DIMENSIONLESS))
+    with localcontext() as context:
+        context.prec = 60
+        exact = [Decimal("2.9").exp(), Decimal("3.1").exp(), Decimal(-800).exp()]
+    assert holds(spread, exact[0]) and holds(spread, exact[1])
+    assert holds(below, exact[2]) and below.lower == 0.0
 
-        # Test exp with a radius: slope must use exp_upper without calling math.exp
-        result_with_radius = functions.exp(Quantity(3.0, DIMENSIONLESS, 0.1))
-        # e^2.9 and e^3.1 must lie within the range (exact references by decimal at 60 digits)
-        exp_2_9 = float(PyDecimal(2.9).exp())
-        exp_3_1 = float(PyDecimal(3.1).exp())
-        assert result_with_radius.lower <= exp_2_9 <= result_with_radius.upper, \
-            f"Range {result_with_radius} does not hold e^2.9 = {exp_2_9}"
-        assert result_with_radius.lower <= exp_3_1 <= result_with_radius.upper, \
-            f"Range {result_with_radius} does not hold e^3.1 = {exp_3_1}"
 
-        # Test exp near the underflow edge: floor must use exp_upper without calling math.exp
-        result_negative = functions.exp(Quantity(-800.0, DIMENSIONLESS))
-        # e^-800 is a tiny positive number (exact reference by decimal at 60 digits)
-        expected_exp_neg800 = float(PyDecimal(-800).exp())
-        assert result_negative.lower <= expected_exp_neg800 <= result_negative.upper, \
-            f"Range {result_negative} does not hold e^-800 = {expected_exp_neg800}"
+def test_exp_at_a_point_halfway_between_powers_of_two_returns():
+    """An exact point whose reduced argument lies within an ulp of ln 2 / 2 once sent exp_upper
+    back and forth between k and k + 1 without end (the review of S6)."""
+    from decimal import Decimal, localcontext
 
-    finally:
-        functions.math.exp = original_exp
+    from tests.rigor_helpers import holds
+
+    with localcontext() as context:
+        context.prec = 60
+        exact = Decimal(659.5295423027883).exp()
+    assert Decimal(functions.exp_upper(659.5295423027883)) >= exact
+    assert holds(functions.exp(Quantity(659.5295423027883)), exact)
+
+
+def _refused(x):
+    raise RuntimeError(f"math.exp({x}) called: exp proves its own slope and floor (A13.5)")
