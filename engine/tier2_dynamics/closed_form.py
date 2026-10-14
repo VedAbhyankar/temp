@@ -33,7 +33,7 @@ def checked_resistance(resistance):
         return resistance
     if resistance.lower <= 0.0 or resistance.upper > THICKEST:  # A2.3: Aristotle's medium
         raise ValueError(f"a medium's resistance is surely above 0 and at most {THICKEST:g} "
-                         f"kg/s, not {resistance!r}")  # fmt: skip
+                         f"kg/s, not {resistance!r} (A2.3)")  # fmt: skip
     return resistance
 
 
@@ -46,6 +46,7 @@ def aristotle_velocity(net_force, resistance):
     enters only through its weight. Physics IV.8 and De Caelo I.6 state it as proportions
     (speed as weight over the medium's thickness); this is their modern reading."""
     checked_vector(net_force, NEWTON, "a net force")
+    checked_resistance(resistance)
     if resistance.lower <= 0.0:  # A2.3: only Aristotle's medium sets a speed from a force
         raise ValueError(f"v = F / R needs a medium, R above zero, not {resistance!r} (A2.3)")
     return net_force * (1 / resistance)
@@ -67,7 +68,7 @@ def checked_anisotropy(share):
     axes: 0 in our universe, else a plain number within -0.5 and 1 (A2.21)."""
     require(share, Dimension(), "the anisotropy of inertia")
     if share.lower <= -0.5 or share.upper > MOST_ANISOTROPY:  # A2.21: a mass tensor kept positive
-        raise ValueError(f"the anisotropy δ lies above -0.5 and at most 1, not {share!r}")
+        raise ValueError(f"the anisotropy δ lies above -0.5 and at most 1, not {share!r} (A2.21)")
     return share
 
 
@@ -86,6 +87,7 @@ def acceleration(net_force, mass, signs=POSITIVE, anisotropy=ISOTROPIC):
     inverse = 1 / checked_mass(mass, signs)
     if anisotropy.value == 0.0 and anisotropy.radius == 0.0:  # A2.21: ours, one inertia
         return net_force * inverse
+    checked_anisotropy(anisotropy)
     up = Vector(*(Quantity(float(i == 1), Dimension()) for i in range(net_force.axes)))  # ŷ
     along = net_force[1] * (anisotropy / (1.0 + anisotropy))  # A2.21: M⁻¹'s part along ŷ
     return (net_force - up * along) * inverse
@@ -115,7 +117,7 @@ def checked_mass(mass, signs, meaning=None):
     """
     require(mass, KILOGRAM, "a mass")
     if checked_signs(signs) == POSITIVE and mass.lower <= 0.0:  # A2.2, as the universe has it
-        raise ValueError(f"a mass is surely positive, not {mass!r}")
+        raise ValueError(f"a mass is surely positive, not {mass!r} (A2.2)")
     if mass.lower <= 0.0 <= mass.upper:  # A2.2: 1/m exists in every universe
         raise ValueError(f"a mass is surely nonzero, of either sign, not {mass!r} (A2.2)")
     if meaning is not None and mass.lower < 0.0:  # A2.2 bent: no meaning below zero

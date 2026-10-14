@@ -133,3 +133,15 @@ def test_two_stages_drop_their_dry_masses_and_keep_the_systems_momentum():
     assert agrees(scene.get_object(body.id).mass, kg("10"))
     assert "momentum" not in scene.law_breaks()  # A4.13, A4.14: exhaust and stages booked
     assert scene.laws()["momentum"][0]
+
+
+def test_the_logarithms_bracket_takes_positive_masses_only():
+    """Rigour sweep, docs/rigor/tier2_4_audit.md sprint 5 (D5): (2 kg, -1 kg) and a last
+    mass whose range reaches zero are refused, naming A4.13 and A2.2; (2 kg, 1 kg) still
+    holds ln 2."""
+    with pytest.raises(ValueError, match="A4.13, A2.2"):
+        rocket.log_bracket([decimal("2", KILOGRAM), decimal("-1", KILOGRAM)])
+    with pytest.raises(ValueError, match="A4.13"):
+        rocket.log_bracket([decimal("2", KILOGRAM), Quantity(0.5, KILOGRAM, 0.6)])
+    lower, upper = rocket.log_bracket([decimal("2", KILOGRAM), decimal("1", KILOGRAM)])
+    assert lower.lower <= 0.6931471805599453 <= upper.upper

@@ -23,7 +23,11 @@ from engine.tier3_energy.units import JOULE, JOULE_PER_KELVIN, JOULE_PER_KILOGRA
 def heat_capacity(mass, specific_heat):
     """C = m c, in J/K, of a mass of one substance (A3.12)."""
     require(mass, KILOGRAM, "a bath's mass")
+    if mass.lower <= 0.0:  # A3.12: a bath has positive mass
+        raise ValueError(f"a bath's mass is surely positive, not {mass!r} (A3.12)")
     require(specific_heat, JOULE_PER_KILOGRAM_KELVIN, "a specific heat")
+    if specific_heat.lower <= 0.0:  # A3.12: a heat capacity is surely positive
+        raise ValueError(f"a specific heat is surely positive, not {specific_heat!r} (A3.12)")
     return mass * specific_heat
 
 

@@ -264,6 +264,15 @@ State of the work when it stopped:
   sweep's coverage of every tier from 0 to 19, layer by layer, is `docs/plans/rigor_sweep.md` section 7: an Opus audit
   for every tier not yet audited (2, 3, 4, 6 to 13b, then 14a to 19), queued in tier order into free slots.
 
+- The same session, 2026-10-13 evening to 2026-10-14. Merged after Opus review: Tier 0 F1, F2, F3; Tier 1 sprint 8;
+  Tier 5 S13; functions S3, S4; the README across every tier; the audits of Tiers 2 to 4 and Tier 6
+  (`docs/rigor/tier2_4_audit.md`, `tier6_audit.md`); the guide and book rebuilt for A0.7 and A0.11. The owner's
+  items 78 to 87 recorded (contacts, Descartes's equal, frames and negative mass, a creative mode, Tier 6's start
+  range, typed run and measured racket, the port to C++ after Phase R, discrete to continuous, Sonnet as a trial rung).
+  A session limit stopped seven agents at 2026-10-14 ~02:40 IST; saved: `wip/saved/wip-rigor-t6-s1-4-5-b9859d-1014a`
+  (Tier 6 sprints 1 and 4 committed, 5 half done); the audits of Tiers 7, 8, 9 had written nothing and restart; the
+  reviews of `wip/rigor-t2-4-s2-6`, `wip/rigor-fn-s5` and `wip/rigor-fn-s6` restart from their branches.
+
 The other sessions of the first account, all idle (the new account cannot reach them; the owner can):
 
 | Session | Title | State and what it holds |
