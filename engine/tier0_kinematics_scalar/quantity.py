@@ -292,6 +292,11 @@ class Quantity:
         lower = math.nextafter(s_lower, -math.inf) if e_lower < 0.0 else s_lower
         s_upper, e_upper = _two_sum(value, radius)
         upper = math.nextafter(s_upper, math.inf) if e_upper > 0.0 else s_upper
+        if not (math.isfinite(lower) and math.isfinite(upper)):  # A0.2: an end past binary64
+            raise OverflowError(
+                f"the range {value!r} ± {radius!r} reaches beyond binary64: space and time hold "
+                "no infinite values (A0.2)"
+            )
         _set(self, value, dimension, lower, upper)
 
     @classmethod
@@ -633,10 +638,6 @@ def _make(value, dimension, radius):
     """A result of arithmetic: checked for overflow, otherwise trusted.
 
     Takes a nominal value and radius, and computes the proven bounds (A0.8)."""
-    if not (math.isfinite(value) and math.isfinite(radius)):
-        raise OverflowError(
-            "a result left the range of binary64: space and time hold no infinite values (A0.2)"
-        )
     # The ends: value ∓ radius rounded outward by the sign of TwoSum's exact error (A0.8),
     # written out in place as in _two_sum, since every product and quotient comes through here
     lower = value - radius
@@ -647,6 +648,12 @@ def _make(value, dimension, radius):
     t = upper - value
     if (value - (upper - t)) + (radius - t) > 0.0:
         upper = math.nextafter(upper, math.inf)
+    # A0.2: an infinite or undefined value or radius, or an end past binary64, leaves an end
+    # infinite or undefined, so checking the two ends checks all four
+    if not (math.isfinite(lower) and math.isfinite(upper)):
+        raise OverflowError(
+            "a result left the range of binary64: space and time hold no infinite values (A0.2)"
+        )
     quantity = object.__new__(Quantity)
     _set(quantity, value, dimension, lower, upper)
     return quantity

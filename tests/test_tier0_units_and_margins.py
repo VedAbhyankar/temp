@@ -621,6 +621,11 @@ def test_a_quantity_from_its_ends_is_refused_when_its_value_lies_outside_them():
         Quantity.from_ends(2.0, 3.0, 1.0, METRE)
     with pytest.raises(ValueError, match="A0.2"):
         Quantity.from_ends(2.0, 1.0, math.inf, METRE)
+    # an end past binary64 is refused where the ends are made, so no stored end is infinite
+    with pytest.raises(OverflowError, match="A0.2"):
+        Quantity(1e308, METRE, radius=1e308)
+    with pytest.raises(OverflowError, match="A0.2"):
+        Quantity(-1.79e308, METRE, radius=1e307)
 
 
 def test_a_pickled_quantity_keeps_its_value_and_both_ends_bit_for_bit():
