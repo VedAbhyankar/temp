@@ -314,7 +314,7 @@ class Quantity:
         value, lower, upper = float(value), float(lower), float(upper)
         if not (lower <= value <= upper):  # A0.8
             raise ValueError(
-                f"the nominal value {value} must lie in [{lower}, {upper}]"
+                f"the nominal value {value} must lie in its range [{lower}, {upper}] (A0.8)"
             )
         quantity = object.__new__(cls)
         _set(quantity, value, dimension, lower, upper)
@@ -340,11 +340,17 @@ class Quantity:
 
     @property
     def radius(self):
-        """The half-width of the range, upward-rounded: max(value - lower, upper - value) (A0.8)."""
-        diff_lower = self.value - self.lower  # one rounding
-        diff_upper = self.upper - self.value  # one rounding
-        max_diff = max(diff_lower, diff_upper)
-        return _up(max_diff)  # one more rounding to cover the rounding errors above
+        """A number at or above max(value - lower, upper - value): the range's half-width (A0.8).
+
+        Each difference is rounded up by its exact TwoSum error, so a difference that is
+        exact, as every one below the normal range is, stays as it is."""
+        below, error = _two_sum(self.value, -self.lower)
+        if error > 0.0:  # A0.8: the difference rounded down; one step up holds it
+            below = math.nextafter(below, math.inf)
+        above, error = _two_sum(self.upper, -self.value)
+        if error > 0.0:  # A0.8
+            above = math.nextafter(above, math.inf)
+        return max(below, above)
 
     def widened_by(self, bound):
         """The same value with its radius grown by `bound`: how a method declares its own error.
