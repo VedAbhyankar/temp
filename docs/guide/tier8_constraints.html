@@ -517,7 +517,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; direction_range(along)[1].radius, direction_range(across)[1].radius</span>
 <span class="out">(4.440892098500627e-16, 0.010000000000000479)</span>
 <span class="in">&gt;&gt;&gt; (1.0 / Quantity(1.0, METRE, 0.01)) * along</span>
-<span class="out">Vector(Quantity(1.0, 1, radius=0.020202020202020256), Quantity(0.0, 1, radius=0.0))</span></code></pre></div></div>
+<span class="out">Vector(Quantity(1.0, 1, radius=0.020202020202020277), Quantity(0.0, 1, radius=0.0))</span></code></pre></div></div>
   <p class="note">A reach of 1 cm along a 1 m line leaves its direction known to rounding; the interval quotient made it ±0.01 in its first component. A reach of 1 cm across turns the line by at most 0.01 rad, and the interval quotient bounds the turn at 0.01 rad.</p>
 </section>
 
@@ -671,11 +671,11 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; from engine.tier8_constraints.pendulum import simple_period, small_angle_error, small_angle_period</span>
 <span class="in">&gt;&gt;&gt; L, g = decimal("1", METRE), decimal("9.82022", METRE_PER_SECOND_SQUARED)</span>
 <span class="in">&gt;&gt;&gt; simple_period(L, g, angles.degrees(decimal("90", DIMENSIONLESS)))</span>
-<span class="out">Quantity(2.366609508582667, s, radius=7.929650817685225e-15)</span>
+<span class="out">Quantity(2.366609508582667, s, radius=7.92965081768524e-15)</span>
 <span class="in">&gt;&gt;&gt; small_angle_period(L, g)</span>
-<span class="out">Quantity(2.005022542269084, s, radius=7.495632290940873e-16)</span>
+<span class="out">Quantity(2.005022542269084, s, radius=7.49563229094088e-16)</span>
 <span class="in">&gt;&gt;&gt; small_angle_error(angles.degrees(decimal("5", DIMENSIONLESS)))</span>
-<span class="out">(Quantity(0.0004756627385318085, 1, radius=2.929067528253224e-19), Quantity(0.00047656948391508746, 1, radius=3.242356907252556e-19))</span></code></pre></div></div>
+<span class="out">(Quantity(0.0004756627385318085, 1, radius=2.929067528253225e-19), Quantity(0.00047656948391508746, 1, radius=3.2423569072525597e-19))</span></code></pre></div></div>
   <p class="note">At 90° the period is 2.36661 s and the bob reaches the bottom at a quarter of it, 0.591652 s, inside the run's window of 0.580 s to 0.609 s; the small-angle 0.501256 s lies 79 ms before it opens. At 5° the small-angle formula is short by a fraction between <var>k</var>²/4 = 4.75663e-4 and <var>k</var>²/(4(1 − <var>k</var>²)) = 4.76569e-4, 0.95 ms a period.</p>
 </section>
 

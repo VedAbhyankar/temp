@@ -455,7 +455,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; still, _ = action(pendulum, times, rest)</span>
 <span class="in">&gt;&gt;&gt; moved, estimate = action(pendulum, times, wiggled(rest, 0, 0.01, 0.0, 1.5))</span>
 <span class="in">&gt;&gt;&gt; moved - still, estimate</span>
-<span class="out">(-0.0002037628410498371, 1.1842378929335003e-16)</span>
+<span class="out">(-0.00020376284110668053, 9.473903143468002e-16)</span>
 <span class="in">&gt;&gt;&gt; 1e-4 * 1.5 / 4 * (math.pi ** 2 / 1.5 ** 2 - 3.986004418e14 * 6371008.8 / 6371007.8 ** 3)</span>
 <span class="out">-0.0002037651426657843</span></code></pre></div></div>
   <p class="note">Over 1.5 s, past half the pendulum's period of 2.005 s, the wiggled path has less action than the true one: the true path is a saddle of <var>S</var>. The principle is one of stationary action; "least" holds for short spans only (Jacobi). The formula's ω² holds the pull's slant across the swing, <var>G M R</var>/(ℓ(<var>R</var> − ℓ)³); the quartic term of the cosine, 2.3 × 10⁻⁹ J s, is the rest of the difference.</p>
@@ -477,9 +477,9 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="127">        <span class="t-k">return</span> velocities, [slope(a, tag, per) <span class="t-k">for</span> a <span class="t-k">in</span> turns]</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; double = catalog.double_pendulum()</span>
 <span class="in">&gt;&gt;&gt; double.accelerations([math.radians(120.0), math.radians(120.0)], [0.0, 0.0], 0.0)</span>
-<span class="out">[-8.504560896975322, 2.002326990435677e-06]</span>
+<span class="out">[-8.50456089697532, 2.0023269904356766e-06]</span>
 <span class="in">&gt;&gt;&gt; double.energy_function([math.radians(120.0), math.radians(120.0)], [0.0, 0.0], 0.0)</span>
-<span class="out">14.730336001126311</span></code></pre></div></div>
+<span class="out">14.730336001126313</span></code></pre></div></div>
   <p class="note">No rod's pull is ever written: the rods are in the coordinates. The energy function at rest is <var>U</var>, 14.73 J above the pivot's zero.</p>
 </section>
 
@@ -582,7 +582,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; a, mu = sun.parameters["distance"].value, sun.parameters["share"].value</span>
 <span class="in">&gt;&gt;&gt; point = modes.equilibrium(sun, [(0.5 - mu) * a, math.sqrt(3) / 2 * a])</span>
 <span class="in">&gt;&gt;&gt; point</span>
-<span class="out">[Quantity(388427965361.9962, m, radius=0.4025040988922497), Quantity(674062922922.4252, m, radius=0.23239238994011485)]</span>
+<span class="out">[Quantity(388427965361.9962, m, radius=0.40250409889225025), Quantity(674062922922.4252, m, radius=0.23239238994011516)]</span>
 <span class="in">&gt;&gt;&gt; math.degrees(math.atan2(point[1].value, point[0].value + mu * a))</span>
 <span class="out">60.00000000000208</span></code></pre></div></div>
   <p class="note">L4 lies at the corner of the equilateral triangle, 60° ahead of Jupiter, proven within a metre at 7.8 × 10¹¹ m. JPL's 6697 numbered Trojans ahead of Jupiter have a mean lead of 63.266° ± 0.149°: a cloud of lopsided tadpoles, whose mean lies beyond the point they swing about.</p>

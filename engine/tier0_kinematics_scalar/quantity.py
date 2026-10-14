@@ -481,23 +481,70 @@ def written_range(value, radius, spec=""):
     Where the range holds zero and its half-width exceeds the midpoint's size, the
     midpoint is not written: the number is written as |x| ≤ r, with r the larger of
     |lower| and |upper| (owner note 42), so a loose range cannot pass as a zero.
+    The written text holds the computed range in exact rationals (A0.8, the written range
+    holds the computed one: |x − m′| ≤ r + δ ≤ r′).
     """
+    v, r = value.as_integer_ratio(), float(radius).as_integer_ratio()
     if radius > abs(value):
-        bound = max(abs(value - radius), abs(value + radius))
-        return f"|x| ≤ {rounded_up(bound):.2g}"
+        # max(|v − r|, |v + r|) is |v| + r for r ≥ 0, in exact rationals
+        bound = (abs(v[0]) * r[1] + r[0] * v[1], v[1] * r[1])
+        return f"|x| ≤ {_written_at_least(bound)}"
     text = format(value, spec or "g")
-    return f"{text} ± {rounded_up(radius):.2g}" if radius else text
+    if not radius:
+        return text
+    m = _decimal_ratio(text)  # the written midpoint m′ read back exactly
+    delta = (abs(m[0] * v[1] - v[0] * m[1]), m[1] * v[1])
+    needed = (r[0] * delta[1] + delta[0] * r[1], r[1] * delta[1])  # r + δ
+    return f"{text} ± {_written_at_least(needed)}"
+
+
+def _written_at_least(ratio):
+    """Two significant digits whose decimal, read back, is at least the rational ratio = (n, d).
+    Below 2⁻¹⁰²² a float of two digits can print as a lower decimal, so the text itself is checked."""
+    width = _float_at_least(ratio)
+    while True:
+        written = f"{rounded_up(width):.2g}"
+        if written == "inf":
+            return written
+        m = _decimal_ratio(written)
+        if m[0] * ratio[1] >= ratio[0] * m[1]:  # A0.8: the written decimal holds the rational
+            return written
+        width = math.nextafter(rounded_up(width), math.inf)
+
+
+def _decimal_ratio(text):
+    """The rational a decimal numeral such as '-1.23457' or '1.2e-05' stands for, exactly,
+    as (numerator, denominator) with a positive denominator."""
+    mantissa, _, exponent = text.strip().lower().partition("e")
+    whole, _, fraction = mantissa.partition(".")
+    numerator, power = int(whole + fraction), int(exponent or "0") - len(fraction)
+    return (numerator * 10**power, 1) if power >= 0 else (numerator, 10**-power)
+
+
+def _float_at_least(ratio):
+    """The least binary64 number at or above the rational ratio = (n, d), d > 0, and infinity
+    above the largest. Integer division rounds n / d to the nearest binary64 number."""
+    n, d = ratio
+    try:
+        f = n / d
+    except OverflowError:
+        return math.inf
+    fn, fd = f.as_integer_ratio()
+    return math.nextafter(f, math.inf) if fn * d < n * fd else f  # A0.8: never below the rational
 
 
 def rounded_up(width, digits=2):
     """A half-width or a bound written to `digits` significant digits, rounded up: the
     returned float is the value of a decimal of `digits` digits, and that decimal read back
-    is at least `width`, so the written figure never stands for less than the true one."""
+    is at least `width` in exact rationals, so the written figure never stands for less than
+    the true one."""
     if width <= 0.0 or not math.isfinite(width):
         return width
     exponent = math.floor(math.log10(width)) - digits + 1
-    steps = math.floor(width / 10.0 ** exponent)
-    while float(f"{steps}e{exponent}") < width:  # the next decimal on the grid until it holds width
+    n, d = float(width).as_integer_ratio()
+    scale_up, scale_down = 10 ** max(exponent, 0), 10 ** max(-exponent, 0)
+    steps = (n * scale_down) // (d * scale_up)  # the floor of width / 10^exponent, in integers
+    while steps * scale_up * d < n * scale_down:  # A0.8: the decimal read back holds width, exactly
         steps += 1
     return float(f"{steps}e{exponent}")
 

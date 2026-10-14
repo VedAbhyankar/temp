@@ -16,6 +16,7 @@ from fractions import Fraction
 
 import pytest
 
+from engine.tier0_kinematics_scalar import closed_form
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
     Dimension,
@@ -33,6 +34,8 @@ from engine.tier0_kinematics_scalar.quantity import (
     quoted,
     require,
     sqrt,
+    written_range,
+    rounded_up,
 )
 
 
@@ -353,6 +356,51 @@ def test_results_too_small_for_a_normal_number_still_hold_the_exact_answer():
     assert (Quantity(1e-310, METRE) + Quantity(2e-310, METRE)).radius == 0.0  # sums are exact
 
 
+def test_the_written_range_holds_the_computed_range():
+    """The text of a range holds the computed range in exact rationals (A0.8, F2)."""
+    def parse_written_range(text):
+        """Parse 'v ± r' or '|x| ≤ b' from written_range output into (lower, upper) as Fractions."""
+        if " ± " in text:
+            parts = text.split(" ± ")
+            midpoint_str = parts[0].strip()
+            radius_str = parts[1].strip()
+            midpoint = Fraction(midpoint_str)
+            radius = Fraction(radius_str)
+            return midpoint - radius, midpoint + radius
+        elif "|x| ≤" in text:
+            bound_str = text.split("≤")[1].strip()
+            bound = Fraction(bound_str)
+            return -bound, bound
+        else:
+            # No radius, exact value
+            midpoint = Fraction(text.strip())
+            return midpoint, midpoint
+
+    # Test case 1: Quantity(1.23456789, radius=1e-9)
+    q1 = Quantity(1.23456789, radius=1e-9)
+    text1 = str(q1)
+    lower1, upper1 = parse_written_range(text1)
+    assert lower1 <= Fraction(q1.value) - Fraction(q1.radius), f"text '{text1}' excludes lower end"
+    assert upper1 >= Fraction(q1.value) + Fraction(q1.radius), f"text '{text1}' excludes upper end"
+
+    # Test case 2: Quantity(1.23456, radius=1e-5) with format spec ".3f"
+    q2 = Quantity(1.23456, radius=1e-5)
+    text2 = format(q2, ".3f")
+    lower2, upper2 = parse_written_range(text2)
+    assert lower2 <= Fraction(q2.value) - Fraction(q2.radius), f"text '{text2}' excludes lower end"
+    assert upper2 >= Fraction(q2.value) + Fraction(q2.radius), f"text '{text2}' excludes upper end"
+
+    # Test case 3: written_range directly with small value and large radius
+    text3 = written_range(2.0**-60, 1.5)
+    lower3, upper3 = parse_written_range(text3)
+    assert lower3 <= Fraction(2.0**-60) - Fraction("1.5"), f"text '{text3}' excludes lower end"
+    assert upper3 >= Fraction(2.0**-60) + Fraction("1.5"), f"text '{text3}' excludes upper end"
+
+    # Test case 4: rounded_up(0.1)
+    written = f"{rounded_up(0.1):.2g}"  # binary64(0.1) lies above the decimal 0.1
+    assert Fraction(written) >= Fraction(0.1), f"'{written}' stands for less than binary64(0.1)"
+
+
 @pytest.mark.parametrize("text", ["1e", "1E", "+-1", "--1", "-+1", "1e+-2", "1e--2", "²", "1e²"])
 def test_malformed_decimal_text_is_refused_even_when_its_number_is_known(text):
     decimal("1", METRE), decimal("1", SECOND), decimal("0.01", METRE)  # numbers already known
@@ -417,6 +465,34 @@ def test_a_coulomb_passing_in_a_second_is_a_current_of_one_ampere():
     assert pickle.loads(pickle.dumps(volt)) == volt and copy.deepcopy(volt) is volt
     assert Dimension(mass=1) != Dimension(current=1) != Dimension(temperature=1)
     assert "current=1" in repr(ampere)
+
+
+def test_a_discriminant_that_may_be_negative_is_refused():
+    # F3 of rigor sweep: when the discriminant's range holds zero and reaches below it,
+    # the body may never reach x, and the calculator cannot decide. A0.11 names this.
+    # Example: x0 = 0 m, v0 = 1 ± 0.01 m/s, a = -1 m/s², x = 0.5 m.
+    # For v0 = 0.99 m/s, the top of the flight is 0.490 m, and the body never reaches 0.5 m.
+    with pytest.raises(IndeterminateError, match="A0.11"):
+        closed_form.times_at_position(
+            x0=Quantity(0.0, METRE),
+            v0=Quantity(1.0, METRE_PER_SECOND, radius=0.01),
+            a=Quantity(-1.0, METRE_PER_SECOND_SQUARED),
+            x=Quantity(0.5, METRE)
+        )
+
+
+def test_a_positive_discriminant_still_returns_both_roots():
+    # A discriminant surely above zero gives both roots, each a range holding its exact value.
+    # x0 = 0 m, v0 = 2 m/s, a = -2 m/s², x = 0 m: 2t - t² = 0 at t = 0 s and t = 2 s.
+    times = closed_form.times_at_position(
+        x0=Quantity(0.0, METRE),
+        v0=Quantity(2.0, METRE_PER_SECOND),
+        a=Quantity(-2.0, METRE_PER_SECOND_SQUARED),
+        x=Quantity(0.0, METRE)
+    )
+    assert len(times) == 2
+    assert encloses(times[0], Fraction(0))
+    assert encloses(times[1], Fraction(2))
 
 
 def test_quotient_spread_at_extreme_scales():

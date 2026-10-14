@@ -92,7 +92,7 @@ drawn, in three dimensions where the perspective helps.
 
 ## Structure
 
-The throughline (`OUTLINE.md`, its five threads) is present in every chapter. Each chapter opens on its
+The throughline (`OUTLINE.md`, its six threads) is present in every chapter. Each chapter opens on its
 problem and why it matters to the whole, and closes on what it has established and the problem it leaves for the next.
 
 A chapter opens with an experiment, a measurement, a problem or a failure the record shows, posed so that the reader

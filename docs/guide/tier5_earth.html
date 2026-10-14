@@ -484,7 +484,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; print(earth.field_at(Vector2(decimal("1000", METRE), 0.0 * METRE)))</span>
 <span class="out">(-0.00154139, -9.82022) ± 5.9e-08 m/s^2</span>
 <span class="in">&gt;&gt;&gt; print(earth.potential_at(Vector2(0.0 * METRE, decimal("20", METRE))))</span>
-<span class="out">196.404 ± 1.2e-06 m^2/s^2</span></code></pre></div></div>
+<span class="out">196.404 ± 0.00016 m^2/s^2</span></code></pre></div></div>
   <p class="note">9.82022 m/s² straight down at the ground. A kilometre along, the pull leans back toward the centre by 1.5 mm/s², the ground's curve. Twenty metres up, a kilogram has 196.404 J more potential energy.</p>
 </section>
 
@@ -502,11 +502,11 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; def up(h): return Vector2(0.0 * METRE, decimal(h, METRE))</span>
 <span class="in">&gt;&gt;&gt; def pull(h): return earth.field_at(up(h))[1]</span>
 <span class="in">&gt;&gt;&gt; for h in ("100", "1000", "10000", "100000", "400000"): print(f"{h:&gt;6} m: {pull(h)}, smaller by {1 + pull(h) / g0}")</span>
-<span class="out">   100 m: -9.81992 ± 6e-08 m/s^2, smaller by 3.13915e-05 ± 1.3e-08
-  1000 m: -9.81714 ± 6e-08 m/s^2, smaller by 0.000313848 ± 1.3e-08
- 10000 m: -9.78947 ± 6e-08 m/s^2, smaller by 0.00313184 ± 1.3e-08
-100000 m: -9.51905 ± 6e-08 m/s^2, smaller by 0.0306683 ± 1.2e-08
-400000 m: -8.69423 ± 5.9e-08 m/s^2, smaller by 0.114661 ± 1.2e-08</span></code></pre></div></div>
+<span class="out">   100 m: -9.81992 ± 5e-06 m/s^2, smaller by 3.13915e-05 ± 1.3e-08
+  1000 m: -9.81714 ± 1.4e-06 m/s^2, smaller by 0.000313848 ± 1.3e-08
+ 10000 m: -9.78947 ± 2.2e-06 m/s^2, smaller by 0.00313184 ± 1.7e-08
+100000 m: -9.51905 ± 4.2e-06 m/s^2, smaller by 0.0306683 ± 4.2e-08
+400000 m: -8.69423 ± 2.2e-06 m/s^2, smaller by 0.114661 ± 1.3e-07</span></code></pre></div></div>
   <p class="note">At 400 km, the height of the space station, the pull is still 8.69 m/s², 89% of the ground's. The station is in the pull, falling freely round the Earth.</p>
 </section>
 
@@ -515,7 +515,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p>G<var>M</var>/<var>R</var>² for the Earth's mean radius, 6 371 008.8 m, is 9.82022 m/s². The textbooks' 9.8 is the standard gravity, 9.80665 m/s², rounded: a convention of 1901, near the fall measured at sea level at 45° of latitude. The two differ because the ground spins. A body standing on the equator goes round the axis once a day, and part of the pull is spent turning it, ω²<var>R</var>:</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; omega = Quantity(7.2921150e-5, DIMENSIONLESS / SECOND)</span>
 <span class="in">&gt;&gt;&gt; print(omega * omega * EARTH_RADIUS)</span>
-<span class="out">0.0338778 ± 2.1e-18 m/s^2</span></code></pre></div></div>
+<span class="out">0.0338778 ± 1.9e-09 m/s^2</span></code></pre></div></div>
   <p>0.034 m/s² at the equator, ω²<var>R</var> cos² of the latitude elsewhere, 0.017 m/s² at 45°; the flattening of the Earth, 21 km shorter from pole to centre than from equator to centre, adds the rest. The engine's scenes do not spin, so the pull they feel is the pull of the sphere, 9.82022 m/s².</p>
 </section>
 
@@ -527,9 +527,9 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; def exact(h): return earth.potential_at(up(h))</span>
 <span class="in">&gt;&gt;&gt; def bound(h): return g0 * decimal(h, METRE) * decimal(h, METRE) / EARTH_RADIUS</span>
 <span class="in">&gt;&gt;&gt; for h in ("20", "490", "10000"): print(f"{h:&gt;5} m: g h - exact = {g0 * decimal(h, METRE) - exact(h)}, bound {bound(h)}")</span>
-<span class="out">   20 m: g h - exact = 0.000616555 ± 2.4e-06 m^2/s^2, bound 0.000616557 ± 3.8e-12 m^2/s^2
-  490 m: g h - exact = 0.37006 ± 5.8e-05 m^2/s^2, bound 0.370088 ± 2.3e-09 m^2/s^2
-10000 m: g h - exact = 153.898 ± 0.0012 m^2/s^2, bound 154.139 ± 9.3e-07 m^2/s^2</span></code></pre></div></div>
+<span class="out">   20 m: g h - exact = 0.000616555 ± 2.4e-06 m^2/s^2, bound 0.000616557 ± 1.2e-10 m^2/s^2
+  490 m: g h - exact = 0.37006 ± 5.9e-05 m^2/s^2, bound 0.370088 ± 2.8e-07 m^2/s^2
+10000 m: g h - exact = 153.898 ± 0.0016 m^2/s^2, bound 154.139 ± 0.00023 m^2/s^2</span></code></pre></div></div>
   <p class="note">Per kilogram: at 20 m the uniform field's energy is 0.6 mJ too large, at 490 m 0.37 J, at 10 km 154 J. Each difference lies within its bound.</p>
 </section>
 
@@ -598,7 +598,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; scene.run()</span>
 <span class="out">True</span>
 <span class="in">&gt;&gt;&gt; print(scene.occurrences()[0].calculator)</span>
-<span class="out">2.01823 ± 2.2e-06 s</span>
+<span class="out">2.01823 ± 2.3e-06 s</span>
 <span class="in">&gt;&gt;&gt; print(ball.phases[-1].model[0])</span>
 <span class="out">(0, 2.09393e-05) ± 3.9e-07 m</span></code></pre></div></div>
   <p class="note">The ball lands at 2.01823 s, against the 2.0203 s a uniform 9.8 m/s² gives. The closed form's model error by then is 21 µm on the height, and the moment carries it.</p>

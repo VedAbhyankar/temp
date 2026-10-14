@@ -274,7 +274,7 @@
   <p>Each radius formula is computed in floating point too, so it is rounded, and rounding can go down. The engine computes it to nearest and then moves it up by more than any rounding could have taken away.</p>
   {{code:quantity:_up}}
   {{code:quantity:_down}}
-  {{code:quantity:_product_up}}
+  {{code:quantity:_product_floored}}
   <p>A radius formula has at most seven operations, all on numbers that are not negative. While its results stay in the normal range, each rounding multiplies by a factor within 1 ± 2<sup>−53</sup>, so the exact radius is at most the computed one times (1 − 2<sup>−53</sup>)<sup>−7</sup>, a little more than 1 + 7 × 2<sup>−53</sup>. <code>_GROWTH</code>, 1 + 2<sup>−50</sup> = 1 + 8 × 2<sup>−53</sup>, covers it. Below the normal range rounding errors are absolute, at most 2<sup>−1075</sup> each, and seven of them are less than <code>_TINY</code>, 2<sup>−1072</sup>. The multiplication and the addition inside <code>_up</code> round as well, so the result moves one more step up with <code>nextafter</code>. <code>_down</code> does the same toward zero for a number that must be a lower bound, and <code>_product_up</code> keeps a product of two terms that are not zero from rounding to zero.</p>
 
   <h3>Why zero stays zero</h3>

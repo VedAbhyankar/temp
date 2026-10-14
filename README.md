@@ -6,33 +6,55 @@ Every number in the engine carries its unit and a *range*: the interval value ±
 
 The *simulation* is a scene stepped forward, step by step, by an integrator. A *preset* is a ready-made scene, and its *explainer* is the page that explains it. *The sandbox* is `python3 -m viz`, and *the lessons window* is `python3 -m viz.lessons`.
 
-## Status: Tier 7 closed
+## Status
 
-Tier 0, scalar kinematics (Galilean, 1D), is closed. Its bodies lie on one straight line, and each has a position, a velocity and an acceleration. One clock moves them all together by forward Euler. A *step* is one advance of the clock, and Euler declares the error it leaves out of each step. The *calculator* is the closed-form answer worked out from the formulas x = x₀ + v₀t + ½at² and their kin, and every step is checked against it. A *watch* asks when a body reaches a place or a speed, or when two bodies meet. Its answer is an *event*, and the simulation proves around it a *window*, the stretch of time the event surely lies in. An event is *validated* when its window holds the calculator's moment for it. Eighteen presets, three of them thought experiments: Achilles and the tortoise, a chase on a moving deck, and one meeting on three worlds. See `docs/tier_notes/tier0.md`.
+Every tier of the specification from 0 to 13b is on `main` with its engine package, presets and lesson, with two exceptions: Tier 11b has its engine, its Scene support and its data, and no presets or lesson yet; Tier 13a has its slices 13a.0 to 13a.2.2. The tiers beyond the specification (14a to 19) are built on their own branches, most of them passed Opus review on their physics, and all wait for the rigour sweep before they merge. See `HANDOVER.md` section 8 and `docs/plans/tier15_onward.md` for the larger scope; all work now is the rigour sweep (`docs/plans/rigor_sweep.md`, `docs/RIGOR_AUDIT.md`).
 
-Tier 1, vector kinematics, brings positions, velocities and accelerations as vectors, in a flat scene of two axes (x along, y up) or a solid one of three (z across), the number of axes chosen per scene. Each axis moves as a Tier 0 body would, so projectile motion is two independent motions at once. Launches are given by angles, through sines and cosines with proven ranges. Relative velocity is subtraction, and each body reports its telemetry. Scenes of two and three axes are built, run, validated axis by axis and read like Tier 0's. Twenty-one presets, three of them on trains: one lob thrown on a train and on the platform, balls fired backwards and forwards from a train, and one ball seen from two trains. See `docs/tier_notes/tier1.md`.
+Tier 0, scalar kinematics (Galilean, 1D), is closed. Its bodies lie on one straight line, and each has a position, a velocity and an acceleration. One clock moves them all together by forward Euler. A *step* is one advance of the clock, and Euler declares the error it leaves out of each step. The *calculator* is the closed-form answer worked out from the formulas x = x₀ + v₀t + ½at² and their kin, and every step is checked against it. A *watch* asks when a body reaches a place or a speed, or when two bodies meet. Its answer is an *event*, and the simulation proves around it a *window*, the stretch of time the event surely lies in. An event is *validated* when its window holds the calculator's moment for it. Twenty-two presets, three of them thought experiments: Achilles and the tortoise, a chase on a moving deck, and one meeting on three worlds. See `docs/tier_notes/tier0.md`.
 
-Tier 2, Newtonian dynamics, gives motion a cause. A body has a mass, in kilograms, the units algebra's third base dimension, and forces, vectors of newtons, are applied to it. The forces add as vectors, act for one step and are cleared, and the body's acceleration is their sum over its mass. This is a *body with a mass*; the bodies of Tiers 0 and 1 have none (*bodies without a mass*), and their acceleration is given directly. In a scene, a body's named forces last until changed, a push between two bodies is set as an equal and opposite pair, and the scene's one uniform field gives each body its weight, m g, so every body falls alike, Galileo's result now derived. Sixteen presets show every scenario the tier covers, from the same push on a cart and a car to a drone hovering. See `docs/tier_notes/tier2.md`.
+Tier 1, vector kinematics, brings positions, velocities and accelerations as vectors, in a flat scene of two axes (x along, y up) or a solid one of three (z across), the number of axes chosen per scene. Each axis moves as a Tier 0 body would, so projectile motion is two independent motions at once. Launches are given by angles, through sines and cosines with proven ranges. Relative velocity is subtraction, and each body reports its telemetry. Scenes of two and three axes are built, run, validated axis by axis and read like Tier 0's. Thirty-four presets, three of them on trains: one lob thrown on a train and on the platform, balls fired backwards and forwards from a train, and one ball seen from two trains. See `docs/tier_notes/tier1.md`.
 
-Tier 3, work, energy and power, measures what forces do. Vectors gain the dot product (a logged re-opening of Tier 1), a force dotted with a displacement is its work, in joules, and ½ m v · v a body's kinetic energy; a uniform field gives a potential energy, zero at the scene's origin, and F · v is power, in watts. Energy is read after the steps, and no step uses it: the readings check the work–energy theorem force by force, and show forward Euler's drift, ½ m g² t dt, while the declared range still holds the energy a body started with. Seventeen presets show every scenario the tier covers. See `docs/tier_notes/tier3.md`.
+Tier 2, Newtonian dynamics, gives motion a cause. A body has a mass, in kilograms, the units algebra's third base dimension, and forces, vectors of newtons, are applied to it. The forces add as vectors, act for one step and are cleared, and the body's acceleration is their sum over its mass. This is a *body with a mass*; the bodies of Tiers 0 and 1 have none (*bodies without a mass*), and their acceleration is given directly. In a scene, a body's named forces last until changed, a push between two bodies is set as an equal and opposite pair, and the scene's one uniform field gives each body its weight, m g, so every body falls alike, Galileo's result now derived. Twenty-six presets show every scenario the tier covers, from the same push on a cart and a car to a drone hovering. See `docs/tier_notes/tier2.md`.
 
-Tier 4, momentum, impulse and collisions, gives a body with a mass a radius and lets a scene collide two bodies that touch while closing: elastically, keeping momentum and kinetic energy, or sticking, keeping momentum alone. Every collision is logged and checked, and the sandbox lists it in the Collisions tab. Eighteen presets, from the stop shot to two balls colliding in mid-air. See `docs/tier_notes/tier4.md` and `docs/walkthrough/tier4.md`.
+Tier 3, work, energy and power, measures what forces do. Vectors gain the dot product (a logged re-opening of Tier 1), a force dotted with a displacement is its work, in joules, and ½ m v · v a body's kinetic energy; a uniform field gives a potential energy, zero at the scene's origin, and F · v is power, in watts. Energy is read after the steps, and no step uses it: the readings check the work–energy theorem force by force, and show forward Euler's drift, ½ m g² t dt, while the declared range still holds the energy a body started with. Twenty-two presets show every scenario the tier covers. See `docs/tier_notes/tier3.md`.
 
-Tier 5, gravitation and integrators, lets every body with a mass pull every other, F = G m₁ m₂ / r², and lets a scene choose its integrator: forward Euler, symplectic Euler or velocity Verlet. Forces come from potentials by exact differentiation with dual numbers. Under gravitation no closed form follows each body, and the system's momentum and energy are checked instead. Thirteen presets of gravitation, from Tier 3's falling ball kept by Verlet to Mercury's ellipse and three bodies on a figure eight. See `docs/tier_notes/tier5.md` and `docs/walkthrough/tier5.md`.
+Tier 4, momentum, impulse and collisions, gives a body with a mass a radius and lets a scene collide two bodies that touch while closing: elastically, keeping momentum and kinetic energy, or sticking, keeping momentum alone. Every collision is logged and checked, and the sandbox lists it in the Collisions tab. Thirty-three presets, from the stop shot to two balls colliding in mid-air. See `docs/tier_notes/tier4.md` and `docs/walkthrough/tier4.md`.
+
+Tier 5, gravitation and integrators, lets every body with a mass pull every other, F = G m₁ m₂ / r², and lets a scene choose its integrator: forward Euler, symplectic Euler or velocity Verlet. Forces come from potentials by exact differentiation with dual numbers. Under gravitation no closed form follows each body, and the system's momentum and energy are checked instead. Sixty-four presets of gravitation, from Tier 3's falling ball kept by Verlet to Mercury's ellipse and three bodies on a figure eight. See `docs/tier_notes/tier5.md` and `docs/walkthrough/tier5.md`.
 
 The environment (a re-opening of Tiers 1 and 5) makes space and its fields the scene's own. The metric of space is a choice, Euclidean, Manhattan or Chebyshev, with everything else the same. The uniform field and gravitation are fields of the environment: each acts on the set of bodies registered to it, is turned on or off at any moment or at a scheduled one, and is written either as a force, the cause, or as a potential φ, a scalar field whose negative gradient g = −∇φ is the force per kilogram. The scene checks energy, momentum and angular momentum at every step against what the environment promises, and flags a broken promise, an undefined force and every refusal with the assumption it enforces. In taxicab space the two formulations part: the potential keeps energy and loses angular momentum, the force law the reverse. Five presets and the Environment dock. See `docs/tier_notes/tier5.md`, "Force or potential".
 
-The Earth's pull and the World's error (re-openings of Tier 5). There is no uniform gravity near the ground: `scene.set_planet("earth")` pulls each body G M / r² toward the Earth's centre, 6371 km below the origin, 9.82022 m/s² at the ground, and a calculator still follows each body with the pull's variation over a step bounded and declared (A5.27, A5.28). The uniform field stays as an idealisation typed by hand: the guide page `docs/guide/tier5_earth.html` shows for which flights it holds within a run's ranges, and the preset `UNIFORM_FIELD_FROM_NEWTON` drops one ball under each. Under gravitation the World carries how far the run of its inputs' true values can be from its own: a first-order column for each input wider than 2⁻⁴⁰ of itself, G's 67 parts per million among them, a second order by nested dual numbers, a third-order remainder bounded over the box the run can be in, and every rounding (A5.23 to A5.26; the guide page `docs/guide/tier5_world.html`). Nineteen presets in all for Tier 5.
+The Earth's pull and the World's error (re-openings of Tier 5). There is no uniform gravity near the ground: `scene.set_planet("earth")` pulls each body G M / r² toward the Earth's centre, 6371 km below the origin, 9.82022 m/s² at the ground, and a calculator still follows each body with the pull's variation over a step bounded and declared (A5.27, A5.28). The uniform field stays as an idealisation typed by hand: the guide page `docs/guide/tier5_earth.html` shows for which flights it holds within a run's ranges, and the preset `UNIFORM_FIELD_FROM_NEWTON` drops one ball under each. Under gravitation the World carries how far the run of its inputs' true values can be from its own: a first-order column for each input wider than 2⁻⁴⁰ of itself, G's 67 parts per million among them, a second order by nested dual numbers, a third-order remainder bounded over the box the run can be in, and every rounding (A5.23 to A5.26; the guide page `docs/guide/tier5_world.html`).
 
-Tier 6, rotation and rigid bodies, gives a body a shape, a moment of inertia, an angle and a spin. Flat vectors gain the cross product (a logged re-opening of Tier 1), a force off the centre gives a torque r × F, and α = τ / I turns the body, checked every step against the turning's own calculator. Tier 5's tumbling asteroid is turned by the difference of a planet's pulls. Five presets. See `docs/tier_notes/tier6.md` and `docs/walkthrough/tier6.md`.
+Tier 6, rotation and rigid bodies, gives a body a shape, a moment of inertia, an angle and a spin. Flat vectors gain the cross product (a logged re-opening of Tier 1), a force off the centre gives a torque r × F, and α = τ / I turns the body, checked every step against the turning's own calculator. Tier 5's tumbling asteroid is turned by the difference of a planet's pulls. Seventeen presets. See `docs/tier_notes/tier6.md` and `docs/walkthrough/tier6.md`.
 
-Each tier's notes hold its derivations, its literature, every assumption, the measured figures and every departure from the spec; each walkthrough (`docs/walkthrough/`, one for every tier from 0 to 7) takes a reader through its presets in the sandbox, with the sandbox's numbers at each moment. The style the project is written in is `docs/STYLE.md`.
+Each tier's notes hold its derivations, its literature, every assumption, the measured figures and every departure from the spec; walkthroughs (`docs/walkthrough/`, for Tiers 0 to 10, 11a, 11c, 11d, 12 and 13b) take a reader through their presets in the sandbox, with the sandbox's numbers at each moment. The style the project is written in is `docs/STYLE.md`.
 
-Tier 7, collision detection and impulse-based resolution, finds where two shapes touch and pushes them apart there: a broad phase over bounding boxes, the separating axis test, a contact manifold of up to two points, and sequential impulses that change linear and angular velocity together, j = −(1 + e) u / K, with a coefficient of restitution for the scene and for each pair, and static bodies for floors and walls. A ball on the Earth bounces back to its height at e = 1 and to e² of it at e = 0.5, a box landing on its corner starts to turn, two discs meeting off centre keep momentum, angular momentum and energy, and a stack of three boxes sinks 0.5 mm in 0.2 s and refuses at 0.232 s, Tier 8's trigger. Every contact is logged and checked against the laws it must keep, and the sandbox draws each one's points, normals and pushes. Nine presets, among them a Newton's cradle of discs and dominoes that skate on ice. See `docs/tier_notes/tier7.md` and `docs/walkthrough/tier7.md`.
+Tier 7, collision detection and impulse-based resolution, finds where two shapes touch and pushes them apart there: a broad phase over bounding boxes, the separating axis test, a contact manifold of up to two points, and sequential impulses that change linear and angular velocity together, j = −(1 + e) u / K, with a coefficient of restitution for the scene and for each pair, and static bodies for floors and walls. A ball on the Earth bounces back to its height at e = 1 and to e² of it at e = 0.5, a box landing on its corner starts to turn, two discs meeting off centre keep momentum, angular momentum and energy, and a stack of three boxes sinks 0.5 mm in 0.2 s and refuses at 0.232 s, Tier 8's trigger. Every contact is logged and checked against the laws it must keep, and the sandbox draws each one's points, normals and pushes. Twenty-two presets, among them a Newton's cradle of discs and dominoes that skate on ice. See `docs/tier_notes/tier7.md` and `docs/walkthrough/tier7.md`.
+
+Tier 8, constraints, friction and a stack that rests, names the constraint: a condition on the bodies' velocities kept by impulses along its rows, Tier 7's contact the first of them. Under Tier 7 three stacked boxes sink 0.506 mm in 0.2 s. Tier 8's solver remembers each persistent contact's impulse from the step before and starts from it (warm starting, A8.6), and after one second the top box stands 6 micrometres below its start. Without the memory, ten Gauss–Seidel passes from zero deliver about four fifths of each weight, and the boxes sink as under Tier 7. Coulomb's law of friction, an empirical law, holds a point at rest with any force up to μ_s N and pushes μ_k N against a point that slides: a steel block on a 30° slope stays put, since mild steel's handbook μ_s = 0.74 holds it on any slope up to atan 0.74 = 36.5°. A distance joint holds two anchors a length apart, a rope holds them at most that length, and a revolute joint pins two bodies at one point; a string over a wheel makes the pulley and Atwood's machine. The ranges a solve's result carries are estimates (A8.8), and a joint island's error is carried in Lohner's turned frame (A8.21). Twenty-three presets, from the stack that rests and Coulomb's repose to Atwood's machine and a cue ball that slides, then rolls. See `docs/tier_notes/tier8.md` and `docs/walkthrough/tier8.md`.
+
+Tier 9, the spring, the swing and a push that takes time, adds the spring between two bodies or a body and a fixed point by Hooke's law, the first term of any smooth potential near its minimum, with a cubic term where a scene asks; the dashpot and drag, forces against the velocity; a driving force F₀ cos(Ωt + φ), resonance, and resonance's counterfeit, self-excitation; contact by a spring, by Hooke's law or Hertz's; a chain of masses on springs, its normal modes its calculator; and a string on a grid stepped by leapfrog, the first field with a state of its own. A chain carries a push at a finite speed: the falling slinky's bottom stays still until 0.2885 ± 0.0005 s, against the continuum's 0.2887 s. A rigid body passes a push across itself within the step, its speed of sound infinite. It is the limit of an elastic body whose speed of sound grows without bound, and for a bar the error of the limit is proven: under a steady push every point stays within (2/3) a τ² of the rigid motion, τ the time sound takes to cross the bar. The exact period of a finite swing comes from the arithmetic-geometric mean. Twenty-five presets, from a block on a spring beside its closed form to the Millennium Bridge's walkers and the Tacoma Narrows twist. See `docs/tier_notes/tier9.md` and `docs/walkthrough/tier9.md`.
+
+Tier 10, the Lagrangian and the Hamiltonian, writes a system's motion from one function, L = T − U, in generalized coordinates, each with its dimension. The engine takes every derivative of L by nested dual numbers, exact within its range, and solves the Euler–Lagrange equations through a mass matrix factored with interval pivots; no derivative is taken by hand, and no symbolic algebra is done. Tier 9's double pendulum, which leaked energy at its joints, keeps its energy within 10⁻⁹ of its swing's over 20 s. The tier adds the Hamiltonian by the Legendre transform; steps that keep phase-space area, Störmer–Verlet and the implicit midpoint rule, each midpoint step proven by Krawczyk's test; Liouville's theorem on a cloud of states; the quantities Noether's theorem keeps, found from L's symmetries; equilibria and normal modes, each root proven; pulls as r⁻ⁿ and the eccentricity vector only the inverse square keeps; twins, the largest Lyapunov exponent and Poincaré's sections. Eleven presets, from double-pendulum twins and the brachistochrone to the Lagrange points and Foucault's pendulum at the Panthéon. See `docs/tier_notes/tier10.md` and `docs/walkthrough/tier10.md`.
+
+Tier 11a, charges, static fields and the Lorentz force, adds charge, a property of a body like its mass, a number of coulombs of either sign, with the ampere a base dimension. Coulomb's law, F = k q₁ q₂ (x₁ − x₂)/|x₁ − x₂|³, is gravitation's twin. It is set beside Coulomb's torsion balance of 1785 and beside the null test of a charged shell, whose field inside is zero only under the inverse square: Cavendish's test of 1773 bounds the exponent's departure δ, in a force 1/r^(2+δ), by |δ| < 1/50, and Williams, Faller and Hill's of 1971 finds δ = (2.7 ± 3.1) × 10⁻¹⁶. Fixed sources give a potential φ and a field E = −∇φ; wires, loops and magnets give B by the Biot–Savart law, with its vector potential A; and the Lorentz force q(E + v × B) moves a charge by the Boris step. A force that depends on the velocity has no potential of the places alone, Tier 10's trigger; the charged L = ½ m v · v − q φ + q v · A gives it through Tier 10's Euler–Lagrange equations. Every field is the field of its sources where they are now (A11.8). Twenty-three presets, from like and unlike charges and Coulomb's balance to Millikan's drop, Thomson's tube and the aurora. See `docs/tier_notes/tier11a.md` and `docs/walkthrough/tier11a.md`.
+
+Tier 11b, induction in the quasi-static limit, adds the magnetic flux through a ring and Faraday's law: a ring whose current is a state, driven by the EMF of a changing flux and held back by its resistance and self-inductance, pushes back on the magnet that drives it, Lenz's law. It adds motional EMF, q v × B on a moving conductor's charges; mutual inductance; the energy kept in a magnetic field; circuits of lumped elements, RC, RL, LC and RLC in closed form, and coupled loops stepped by Kirchhoff's voltage law; the transformer; eddy currents in a copper tube as a stack of rings, the brake a falling magnet feels; and the induced electric field, E = −∂A/∂t, whose lines close on themselves. Every field is still that of its sources' present state, and the quasi-static ratio says how far that can be trusted. The engine, its Scene support (`simulation/induction.py`) and its data (`simulation/datasets/induction.py`: Faraday's ring of 1831, Weber and Kohlrausch's ratio of units) are on `main`; no presets or lesson yet. See `docs/plans/tier11b.md` and `engine/tier11b_induction/`.
+
+Tier 11c, fields that move, gives every interaction light's delay: a sheet of current switched on at t = 0 reaches a second sheet 1 m away after 1 m / c = 3.33564 ns, where every force before it acts at once. Charge conservation demands Maxwell's displacement current, ε₀ ∂E/∂t, in Ampère's law, and with it the two curls make a wave at 1/√(μ₀ ε₀). The Yee grid steps Maxwell's equations on one, two or three axes, E on the edges of each cell and B on its faces; its dispersion is proven, its rounding bounded through its discrete energy, and its truncation estimated by refinement where no proof is practical. Light's measured speeds stand beside the prediction: Weber and Kohlrausch's ratio of units of 1856, 310 740 km/s with no stated uncertainty, is undecided (+3.65%); Foucault's figure of 1862, his bound read as a maximum, disagrees at 6.21σ; Evenson's of 1972 agrees at 1.64σ. A point charge's field comes from its own past (Liénard and Wiechert), an accelerated charge radiates Larmor's power, between moving charges the third law's strong form fails and the field's momentum makes up the difference, and every force so far is looked back on at its finite speed. Thirteen presets, from the two sheets to a dipole that radiates and gravity at light's speed. See `docs/tier_notes/tier11c.md` and `docs/walkthrough/tier11c.md`.
+
+Tier 11d, optics, light in matter and where rays come from, says why light slows in glass: the bound electrons the wave shakes send out a late wave that adds to it. Sellmeier's formula, from electrons bound by springs, its constants fitted to a glass's measured indices, gives the index against wavelength, and Cauchy's two-term formula is its limit far from every resonance. Snell's law and Fresnel's coefficients follow from the boundary conditions, each a closed form in complex arithmetic with proven ranges: N-BK7, n_d = 1.51680, reflects 4.2165% at normal incidence. Ptolemy's table of refraction, from the second century, agrees with the sine law to 70° and disagrees at 80° by 8.21σ, and its second differences, −½° at every step, show its entries were filled in by an arithmetic rule. Foucault's turning mirror of 1850 decides between Newton's corpuscles, faster in water, and the wave, slower. Rays are the short-wavelength limit of the wave, and Snell's law follows from Fermat's least time; the tier adds polarization by Jones's vectors, total reflection and the light that tunnels past it, thin films, two slits, Newton's rings, diffraction and guided light. Twenty-three presets, from Newton's prism and the rainbow to Poisson's spot and Cherenkov's cone. See `docs/tier_notes/tier11d.md` and `docs/walkthrough/tier11d.md`.
+
+Tier 12, statistical mechanics and thermodynamics, reads the motion of many bodies statistically. A gas of hard discs is stepped from collision to collision at the exact moments, each moment computed with ranges, "meets" or "misses" decided only where the ranges decide it. A meeting multiplies an error by about the free path over the radius: in Loschmidt's gas run backwards the error reaches a diameter after about 4.6 collisions per disc, the horizon of the gas, and half the places' ranges are lost by 2.4. A disc past its first undecided event runs on in binary64, counted as lost with its reason. Temperature is the mean kinetic energy per quadratic term; pressure is the momentum the walls receive per unit time, and the virial theorem counts the same pressure from the meetings; entropy is the logarithm of a count of arrangements. Maxwell and Boltzmann's distribution of speeds follows when every arrangement of one energy is equally likely, and Miller and Kusch's beam of 1955 stands beside it. Boyle's air halved and quartered: five tubes of 200 discs give a pressure at 12 spaces 4.058 ± 0.08 times that at 48, beside the calculator's 4.072. The tier adds engines and Carnot's bound, entropy counted and the arrow of time, van der Waals's liquid and vapour, Maxwell's demon as Szilard's engine with Landauer's cost of forgetting, Brownian motion against Perrin, transport, and the Ising model. Fifty-two presets. See `docs/tier_notes/tier12.md` and `docs/walkthrough/tier12.md`.
+
+Tier 13a, continuum mechanics, follows a field on a grid in place of Tier 12's walkers: the concentration c(x, t) of a dye, no molecule followed. 13a.0 solves the diffusion equation ∂c/∂t = D ∂²c/∂x² on one axis by the explicit scheme (FTCS), taken only for r = D dt/dx² ≤ 1/2 (A13a.0.3), and by Crank–Nicolson, stable for every r; at a fixed r both are second order in dx against the Gaussian closed form (measured orders 2.001 and 1.998). 13a.1 carries the dye by a uniform current on a periodic grid, first-order upwind in flux form, refused above a Courant number of one (A13a.1.1). 13a.2 projects a velocity field on a periodic square grid onto one with no divergence, Chorin's projection, and 13a.2.2 drives a walled cavity by its lid, set against Ghia, Ghia and Shin at Re = 100. Two presets: a drop of dye spreading, and a dye in a stream. See `docs/tier_notes/tier13a.md`.
+
+Tier 13b, special relativity, starts from Einstein's two postulates: the laws are the same in every frame that moves steadily, and light in vacuum moves at c in every such frame (A13.1). A moving clock runs slow by γ = 1/√(1 − v²/c²), a length along the motion is shorter by γ, simultaneity depends on the frame, and the Lorentz transformation keeps the interval. Velocities compose below c; energy and momentum make a 4-vector, kept in collisions, and a body's rest mass is its energy at rest over c². Bertozzi's electrons of 1962 never pass c. Frisch and Smith counted 563 muons an hour on Mount Washington, 1907 m up, at 0.9952 c: the muon's own clock lets 0.752 of them reach the sea, where one clock for all would leave 30.7 an hour, and in the muon's frame the mountain is 1907 m/γ tall. The tier adds the twins, the pole in the barn, motion under a constant force, Newton's mechanics as the slow limit with its model error, gravity whose change travels at c, and the refusal of every force that acts at once (spec A5 relaxed). Seventeen presets, from Bertozzi's electrons and the light clock to the twins and the GPS clock. See `docs/tier_notes/tier13b.md` and `docs/walkthrough/tier13b.md`.
 
 The book, *Motion, Measured* ([`docs/book/index.html`](docs/book/index.html)), is the project's textbook, written apart from the per-tier lessons in the voice of a teacher, in nine parts whose chapters run along shared arcs (`docs/book/STYLE.md`, `docs/book/OUTLINE.md`). `python tools/build_book.py` builds it from `docs/book/src/`: sections, equations, figures, worked examples and problems numbered across the book, margin notes, figures drawn from the engine's own numbers, applets that run a port of the engine's arithmetic in the browser, and a card for every preset with its command. The contents page lists every part, the chapters written and those in preparation. [`docs/book/README.md`](docs/book/README.md) says how to write a chapter.
 
-The guides (`docs/guide/index.html`) walk through each tier's hardest parts, built from the engine itself: dimensions and error ranges, proven sines and the metric, the calculator's check, the energy account, two points colliding, dual numbers and the curl, the Earth's pull, the World's error, turning in a plane, and shapes in contact.
+The guides (`docs/guide/index.html`) walk through each tier's hardest parts, built from the engine itself: dimensions and error ranges, proven sines and the metric, the calculator's check, the energy account, two points colliding, dual numbers and the curl, the Earth's pull, the World's error, turning in a plane, shapes in contact, constraints, a push that takes time, least action, the Boris step, the Yee grid, the random walk and the interval.
 
 ## Layout
 
@@ -74,6 +96,111 @@ engine/tier7_collision/           where shapes touch, and the impulses that part
     impulse.py, solver.py the impulse at a point, and sequential impulses
     static.py        floors and walls that nothing moves
     declared.py      the ranges a contact's result carries
+engine/tier8_constraints/         constraints, friction, joints and the solve with a memory
+    rows.py          a constraint's row: one direction along which an impulse keeps two velocities
+    constraint.py    the constraint, named; the solve over its rows, warm started
+    contact.py       Tier 7's contact as a constraint: a normal row, a friction row and a memory
+    friction.py      Coulomb's law: a static and a kinetic coefficient, and whether a point slides
+    joints.py        a distance joint, a rope and a revolute joint
+    correction.py    position correction: bodies moved back onto their constraints, the distance declared
+    declared.py      the ranges a solve's result carries, estimated (A8.8)
+    lohner.py        Lohner's QR method: a joint island's error as a box in a turned frame
+    pendulum.py      a pendulum's exact period at any amplitude, with elliptic.py
+engine/tier9_oscillation/         springs, damping, driving, chains, the string, the rigid limit
+    spring.py        a spring, a dashpot and drag; system.py and stepping.py join and step the bodies
+    driving.py       a driving force F₀ cos(Ωt + φ), its work booked
+    closed_form.py   the oscillator in closed form, the calculator; linear.py, a run's proven error
+    chain.py         a chain of masses on springs: normal modes, dispersion, impedance
+    string.py        a string on a grid, the first field with a state of its own, stepped by leapfrog
+    rigid_limit.py   the rigid body as the limit of an elastic one, the error proven for a bar
+    elliptic.py      the arithmetic-geometric mean and the exact periods it gives
+    air_drag.py      air drag that grows with the square of the speed
+engine/tier10_analytical/         generalized coordinates, the Lagrangian and the Hamiltonian
+    coordinates.py   generalized coordinates, each with a name and a dimension
+    lagrangian.py    a system and its equations of motion from L = T − U, by nested dual numbers
+    linear.py        the mass matrix factored and solved, in either arithmetic
+    catalog.py       named systems: pendulums, a bead on a hoop, a body about a centre
+    hamiltonian.py   the Hamiltonian by the Legendre transform
+    integrators.py   forward Euler, RK4, Störmer–Verlet and the implicit midpoint rule
+    krawczyk.py      Krawczyk's test: exactly one solution in a box
+    bands.py         H's proven band under Störmer–Verlet for a linear oscillator
+    cloud.py         a cloud of states and the area it holds: Liouville's theorem
+    noether.py       a symmetry of L found, and the quantity it keeps promised
+    modes.py         equilibria and normal modes
+    central.py       a pull as r⁻ⁿ, and the eccentricity vector the inverse square keeps
+    chaos.py         twins, the largest Lyapunov exponent and the horizon
+    section.py       Poincaré's sections, each crossing in its window
+    action.py        the action of a path, and its change when the path is wiggled
+    typed.py         a Lagrangian typed as text, read by a parser with no eval
+engine/tier11a_charge/            charge, static fields, currents and the Lorentz force
+    units.py         the ampere, the coulomb, the volt, the tesla and the constants
+    coulomb.py       Coulomb's law among charged bodies, gravitation's twin
+    electrostatics.py fixed sources: point charges, shells, dipoles, a uniform field; φ and E = −∇φ
+    magnetic.py      B by the Biot–Savart law, with its vector potential A
+    dipole.py        a magnet, a point dipole, in a magnetic field: U = −m · B, the force and the torque
+    lorentz.py       the Lorentz force q(E + v × B) and the Boris step
+    charged_world.py charged bodies stepped together by Boris through the fields
+    lagrangian.py    the Lorentz force from the charged Lagrangian
+engine/tier11b_induction/         induction in the quasi-static limit
+    flux.py          the flux through a ring, and the inductances
+    ring.py          a ring whose current is a state, driven by Faraday's law
+    magnet_and_ring.py a magnet on a ring's axis and the ring that pushes it back
+    motional.py      motional EMF, q v × B on a moving conductor's charges
+    induced_field.py the induced electric field, E = −∂A/∂t
+    field_energy.py  the energy kept in a magnetic field
+    circuit.py       RC, RL, LC and RLC in closed form; network.py, coupled loops by Kirchhoff
+    transformer.py   two coupled coils in their steady state
+    eddy.py          eddy currents in a copper tube as a stack of rings
+    quasi_static.py  the quasi-static ratio: how far fields of the present state can be trusted
+engine/tier11c_fields_that_move/  Maxwell's equations on a grid, fields from the past
+    yee.py           Maxwell's equations on a Yee grid of one, two or three axes: E on edges, B on faces
+    dispersion.py    the grid's dispersion, proven; refinement.py, its truncation estimated
+    grid_rounding.py the grid's rounding, bounded through its discrete energy
+    field_momentum.py the field's energy and momentum, Poynting's theorem kept on the grid
+    layer_reflection.py the absorbing layer's reflection, measured
+    retarded.py      the retarded time, Liénard and Wiechert's field, Heaviside's
+    radiation.py     Larmor's power, the dipole's pattern, the size of the radiation reaction left out
+    galilean.py      Maxwell's equations seen by Galileo's rules: the test they fail
+    propagation.py   every force so far, looked back on at its finite speed
+engine/tier11d_optics/            light in matter, rays, waves that add
+    complex_numbers.py complex numbers whose parts carry ranges
+    indices.py       the index against wavelength: Sellmeier's and Cauchy's formulas
+    fresnel.py       Snell's law and Fresnel's equations at a flat boundary
+    rays.py          rays traced through flat and round surfaces; paraxial.py, lenses and mirrors
+    graded.py        rays in a graded index: the mirage
+    deviation.py     the turning by a drop or a prism, and its least
+    polarization.py  Jones's vectors and Malus's law
+    layers.py        thin layers: films, coatings, gaps
+    interference.py  Young's slits, gratings, Newton's rings, Michelson's interferometer
+    diffraction.py   slits, edges, round holes and discs by scalar wave theory
+    guides.py        a fibre and a waveguide's cutoff
+    scattering.py    scattering by molecules: why the sky is blue
+engine/tier12_thermodynamics/     many bodies read statistically
+    gas.py           hard discs stepped from collision to collision; meeting.py, heap.py, cells.py, walls.py
+    arithmetic.py    proven ranges, and binary64 past the horizon of proof
+    diagnostics.py   temperature and pressure, read from bodies and walls
+    distributions.py the distributions of speeds a gas is tested against
+    equations_of_state.py the ideal gas and hard discs, Z = P V / (N k T)
+    cycles.py        quasi-static processes and the engines' cycles; piston.py, moving_wall.py
+    counting.py      entropy counted, the second law as a tendency, the arrow of time
+    van_der_waals.py van der Waals's equation, its critical point, liquid and vapour
+    brownian.py      Brownian motion and the count of atoms; einstein.py, Einstein's relation
+    transport.py     viscosity, heat conduction and diffusion in a dilute gas
+    ising.py         the Ising model; ising_exact.py, its exact results; montecarlo.py, their statistics
+engine/tier13a_continuum/         a field on a grid
+    diffusion.py     13a.0: diffusion on one axis, explicit (FTCS) and Crank–Nicolson
+    advection.py     13a.1: advection by a uniform current, upwind in flux form, on a periodic grid
+    projection.py    13a.2: the pressure projection on a periodic square grid
+    cavity.py        13a.2.2: the lid-driven cavity on a staggered grid
+engine/tier13b_relativity/        special relativity
+    lorentz.py       the Lorentz transformation: γ, proper velocity, rapidity, velocities composed, Doppler
+    spacetime.py     events and 4-vectors, measured by the Minkowski product
+    light_clock.py   a light clock, its mirrors across, along or at any angle to its motion
+    dynamics.py      a body at any speed below light's, and a flash of light
+    collisions.py    collisions and emissions that keep the 4-momentum, and the rest mass they leave
+    closed_form.py   the exact motion under a constant force
+    limits.py        Newton's mechanics as the slow limit, its model error in closed form
+    gravity.py       Newton's pull aimed at the source's retarded place
 simulation/       the scene, its readings and its presets; the standard library and the engine
     scene.py         bodies on one clock, in 1, 2 or 3 axes; watches, events, proven windows
     contacts.py      Tier 7's pipeline in a scene: restitution, pairs, the contact log
@@ -108,7 +235,7 @@ python3 -m viz --preset ROCKET             # the sandbox with a preset loaded
 python3 -m viz --preset CHASE --run --screenshot chase.png   # render and exit (works offscreen)
 ```
 
-The preset keys are, for Tier 0, BALL_DROP, CAR_FROM_REST, HALVING_THE_STEP, EULER_ERROR_GROWS, TIMES_SQUARED, ODD_NUMBERS, THROWN_UP, LEDGE_THROW, BRAKING_CAR, CRUISING, CHASE, HEAD_ON, DROPPED_AND_THROWN, ROCKET, TRIP, ACHILLES_AND_THE_TORTOISE, CHASE_ON_A_MOVING_DECK and ONE_MEETING_ON_THREE_WORLDS; for Tier 1, LAUNCH_45, SAME_UPWARD_SPEED, COMPLEMENTARY_ANGLES, ROLLED_OFF_A_TABLE, SEMI_PARABOLA, MONKEY_AND_HUNTER, CLIFF_LAUNCH, KICK_TO_THE_SIDE (three axes), RIVER_CROSSING, RAIN_AND_CAR, SIDEWAYS_BURN, GALILEOS_CHORDS, SLANTED_ACCELERATION, THROWN_AT_A_WALL, PASSING_SHIPS, CROSSING_STRAIGHT_OVER, BALL_FROM_A_MOVING_CART, CLIMB_IN_A_CROSSWIND (three axes), CATCH_ON_A_TRAIN, FIRED_BACKWARDS_FROM_A_TRAIN and ONE_BALL_TWO_TRAINS; for Tier 2, CART_AND_CAR, BLOCK_PUSHED, MASSES_FALL_TOGETHER, CANNON_PUSH, FIRST_LAW, FORCES_ADD, TUG_OF_WAR, SKATERS_PUSH_APART, SKATERS_WITHOUT_THE_THIRD_LAW, PAIR_PUSHES_ITSELF, PULLED_TOGETHER, CRATE_ON_THE_MOON, MASSES_ON_ONE_PATH, WIND_ON_LIGHT_AND_HEAVY, CROSSWIND_KICK (three axes), MODEL_ROCKET, DOCKING and HOVER; for Tier 3, DROP_ENERGY, EULER_ENERGY_DRIFT, BLOCK_WORK, THROWN_UP_ENERGY, LAUNCH_ENERGY, SAME_SPEED_ANY_DIRECTION, WORK_BY_WEIGHT, SIDEWAYS_WORK, CAR_POWER, ROCKET_WORK, BRAKING_WORK, SAME_WORK_TWO_RATES, PUSH_APART, ZERO_OF_POTENTIAL, HEAVY_AND_LIGHT_ENERGY, KICKS_IN_SPACE (three axes) and DRONE_CLIMB (three axes); for Tier 4, STOP_SHOT, PASSING_THROUGH, GLIDERS_EXCHANGE, BOWLING, TENNIS_AND_BASKETBALL, GLIDERS_STICK, REAR_END, TACKLE, CROSSROADS, CUT_SHOT, GLANCING_PUCKS, COLLISION_IN_SPACE (three axes), ROW_OF_BALLS, AIR_TABLE, SLED_PUSH, PUCK_STRUCK_SIDEWAYS, GLIDERS_PUSHED_APART and THROWN_AT_EACH_OTHER; for Tier 5, VERLET_ENERGY_KEPT, SYMPLECTIC_FALL, SATELLITE_VERLET, SATELLITE_SYMPLECTIC, SATELLITE_EULER, MERCURY_ELLIPSE, ESCAPE_SPEED, BINARY_STARS, EARTH_AND_MOON, FIGURE_EIGHT, FALL_FROM_THE_MOONS_DISTANCE, BALLS_PULL_AS_THEY_FALL, ORBIT_RAISING_BURN, EUCLIDEAN_ORBIT, TAXICAB_ORBIT_BY_POTENTIAL, TAXICAB_ORBIT_BY_FORCE, FIELD_WITH_MEMBERS, FIELD_TURNED_OFF and UNIFORM_FIELD_FROM_NEWTON; for Tier 6, SPINNING_WHEEL, MOTOR_SPINS_A_WHEEL, BRAKED_FLYWHEEL, ONE_TORQUE_THREE_SHAPES and SPINNING_BATON; for Tier 7, BALL_BOUNCES_BACK, BALL_BOUNCES_LOWER, BOX_LANDS_ON_A_CORNER, DISCS_MEET_OFF_CENTRE, THREE_BOX_STACK, NEWTONS_CRADLE, SUPERBALL_IN_A_BOX, DOMINOES_ON_ICE, BALL_BOUNCES_ON_THE_MOON, BALL_OFF_A_WALL, ROD_STRUCK_OFF_CENTRE and CORNER_SENDS_IT_BACK. `python tools/run_preset.py --list` lists them with their titles, and `python tools/run_preset.py KEY` runs one and prints what the sandbox shows.
+Among the preset keys are, for Tier 0, BALL_DROP, CAR_FROM_REST, HALVING_THE_STEP, EULER_ERROR_GROWS, TIMES_SQUARED, ODD_NUMBERS, THROWN_UP, LEDGE_THROW, BRAKING_CAR, CRUISING, CHASE, HEAD_ON, DROPPED_AND_THROWN, ROCKET, TRIP, ACHILLES_AND_THE_TORTOISE, CHASE_ON_A_MOVING_DECK and ONE_MEETING_ON_THREE_WORLDS; for Tier 1, LAUNCH_45, SAME_UPWARD_SPEED, COMPLEMENTARY_ANGLES, ROLLED_OFF_A_TABLE, SEMI_PARABOLA, MONKEY_AND_HUNTER, CLIFF_LAUNCH, KICK_TO_THE_SIDE (three axes), RIVER_CROSSING, RAIN_AND_CAR, SIDEWAYS_BURN, GALILEOS_CHORDS, SLANTED_ACCELERATION, THROWN_AT_A_WALL, PASSING_SHIPS, CROSSING_STRAIGHT_OVER, BALL_FROM_A_MOVING_CART, CLIMB_IN_A_CROSSWIND (three axes), CATCH_ON_A_TRAIN, FIRED_BACKWARDS_FROM_A_TRAIN and ONE_BALL_TWO_TRAINS; for Tier 2, CART_AND_CAR, BLOCK_PUSHED, MASSES_FALL_TOGETHER, CANNON_PUSH, FIRST_LAW, FORCES_ADD, TUG_OF_WAR, SKATERS_PUSH_APART, SKATERS_WITHOUT_THE_THIRD_LAW, PAIR_PUSHES_ITSELF, PULLED_TOGETHER, CRATE_ON_THE_MOON, MASSES_ON_ONE_PATH, WIND_ON_LIGHT_AND_HEAVY, CROSSWIND_KICK (three axes), MODEL_ROCKET, DOCKING and HOVER; for Tier 3, DROP_ENERGY, EULER_ENERGY_DRIFT, BLOCK_WORK, THROWN_UP_ENERGY, LAUNCH_ENERGY, SAME_SPEED_ANY_DIRECTION, WORK_BY_WEIGHT, SIDEWAYS_WORK, CAR_POWER, ROCKET_WORK, BRAKING_WORK, SAME_WORK_TWO_RATES, PUSH_APART, ZERO_OF_POTENTIAL, HEAVY_AND_LIGHT_ENERGY, KICKS_IN_SPACE (three axes) and DRONE_CLIMB (three axes); for Tier 4, STOP_SHOT, PASSING_THROUGH, GLIDERS_EXCHANGE, BOWLING, TENNIS_AND_BASKETBALL, GLIDERS_STICK, REAR_END, TACKLE, CROSSROADS, CUT_SHOT, GLANCING_PUCKS, COLLISION_IN_SPACE (three axes), ROW_OF_BALLS, AIR_TABLE, SLED_PUSH, PUCK_STRUCK_SIDEWAYS, GLIDERS_PUSHED_APART and THROWN_AT_EACH_OTHER; for Tier 5, VERLET_ENERGY_KEPT, SYMPLECTIC_FALL, SATELLITE_VERLET, SATELLITE_SYMPLECTIC, SATELLITE_EULER, MERCURY_ELLIPSE, ESCAPE_SPEED, BINARY_STARS, EARTH_AND_MOON, FIGURE_EIGHT, FALL_FROM_THE_MOONS_DISTANCE, BALLS_PULL_AS_THEY_FALL, ORBIT_RAISING_BURN, EUCLIDEAN_ORBIT, TAXICAB_ORBIT_BY_POTENTIAL, TAXICAB_ORBIT_BY_FORCE, FIELD_WITH_MEMBERS, FIELD_TURNED_OFF and UNIFORM_FIELD_FROM_NEWTON; for Tier 6, SPINNING_WHEEL, MOTOR_SPINS_A_WHEEL, BRAKED_FLYWHEEL, ONE_TORQUE_THREE_SHAPES and SPINNING_BATON; for Tier 7, BALL_BOUNCES_BACK, BALL_BOUNCES_LOWER, BOX_LANDS_ON_A_CORNER, DISCS_MEET_OFF_CENTRE, THREE_BOX_STACK, NEWTONS_CRADLE, SUPERBALL_IN_A_BOX, DOMINOES_ON_ICE, BALL_BOUNCES_ON_THE_MOON, BALL_OFF_A_WALL, ROD_STRUCK_OFF_CENTRE and CORNER_SENDS_IT_BACK. `python tools/run_preset.py --list` lists them with their titles, and `python tools/run_preset.py KEY` runs one and prints what the sandbox shows.
 
 ### Lessons
 
@@ -265,6 +392,110 @@ python3 -m pytest tests/test_viz_contacts.py                # the sandbox's cont
 python3 -m pytest tests/test_tier7_notes.py                 # the notes keep step with the code
 python3 -m pytest tests/test_tier7_stacking.py -rx          # the trigger to leave: an expected failure
 python3 tools/run_preset.py BOX_LANDS_ON_A_CORNER --contacts   # each contact as it is logged
+```
+
+## Verify Tier 8
+
+```
+python3 -m pytest tests/test_tier8_constraints.py           # friction that grips and lets go, joints that hold, a pendulum's period
+python3 -m pytest tests/test_tier8_lohner.py tests/test_tier8_turn_within.py   # the ranges joints and contacts carry
+python3 -m pytest tests/test_tier8_pulley.py tests/test_tier8_rolling.py tests/test_tier8_repose_scene.py
+python3 -m pytest tests/test_tier8_presets.py tests/test_tier8_assumptions.py  # every preset; every Tier 8 assumption enforced
+python3 -m pytest tests/test_tier8_hung_from_a_spring.py -rx   # the trigger to leave: an expected failure
+python3 tools/run_preset.py BLOCK_HOLDS_ON_A_SLOPE         # a block held by friction on a slope
+```
+
+## Verify Tier 9
+
+```
+python3 -m pytest tests/test_tier9_mathematics.py           # exp and log, the arithmetic-geometric mean, the closed forms
+python3 -m pytest tests/test_tier9_springs.py tests/test_tier9_linear.py tests/test_tier9_chain.py tests/test_tier9_string.py
+python3 -m pytest tests/test_tier9_rigid_limit.py           # the rigid body as a limit, its error proven for a bar
+python3 -m pytest tests/test_tier9_scene.py tests/test_tier9_presets.py   # springs in the Scene, every preset
+python3 -m pytest tests/test_tier9_assumptions.py           # every Tier 9 assumption enforced
+python3 -m pytest tests/test_tier9_double_pendulum.py -rx   # the trigger to leave: an expected failure
+python3 tools/run_preset.py SPRING_AND_MASS                # a block on a spring beside its closed form
+```
+
+## Verify Tier 10
+
+```
+python3 -m pytest tests/test_tier10_lagrangian.py           # Tier 9's double pendulum from L = T − U
+python3 -m pytest tests/test_tier10_hamiltonian.py tests/test_tier10_implicit.py tests/test_tier10_cloud.py
+python3 -m pytest tests/test_tier10_noether.py tests/test_tier10_modes.py tests/test_tier10_central.py tests/test_tier10_twins.py
+python3 -m pytest tests/test_tier10_presets.py tests/test_tier10_assumptions.py   # every preset; every assumption enforced
+python3 -m pytest tests/test_tier10_charged_pith_balls.py -rx   # the trigger to leave
+python3 tools/run_preset.py DOUBLE_PENDULUM_TWINS          # two double pendulums that part
+```
+
+## Verify Tier 11a
+
+```
+python3 -m pytest tests/test_tier11a_coulomb.py            # Coulomb's law, gravitation's twin, the shell's null test
+python3 -m pytest tests/test_tier11a_magnetic.py tests/test_tier11a_lorentz.py tests/test_tier11a_lagrangian.py
+python3 -m pytest tests/test_tier11a_presets.py tests/test_tier11a_history_presets.py tests/test_tier11a_current_presets.py
+python3 -m pytest tests/test_tier11a_assumptions.py tests/test_tier11a_triggers.py
+python3 tools/run_preset.py LIKE_AND_UNLIKE                # two like charges repel, two unlike attract
+```
+
+## Verify Tier 11b
+
+```
+python3 -m pytest tests/test_tier11b_magnet_into_a_ring.py tests/test_tier11b_motional.py tests/test_tier11b_induced_field.py
+python3 -m pytest tests/test_tier11b_circuits.py tests/test_tier11b_brakes_and_machines.py tests/test_tier11b_data.py
+python3 -m pytest tests/test_tier11b_scene.py tests/test_tier11b_assumptions.py
+```
+
+## Verify Tier 11c
+
+```
+python3 -m pytest tests/test_tier11c_fields_that_move.py   # the Yee grid of one, two and three axes; the sheets
+python3 -m pytest tests/test_tier11c_dispersion.py tests/test_tier11c_poynting.py tests/test_tier11c_layer.py
+python3 -m pytest tests/test_tier11c_retarded.py tests/test_tier11c_third_law.py tests/test_tier11c_look_back.py
+python3 -m pytest tests/test_tier11c_data.py tests/test_tier11c_presets.py tests/test_tier11c_assumptions.py
+python3 tools/run_preset.py SHEETS_IN_ONE_DIMENSION        # two sheets of current, the far one reached after 1 m / c
+```
+
+## Verify Tier 11d
+
+```
+python3 -m pytest tests/test_tier11d_light_at_a_boundary.py   # Snell's law and Fresnel's coefficients, N-BK7's 4%
+python3 -m pytest tests/test_tier11d_rays.py tests/test_tier11d_waves_that_add.py tests/test_tier11d_polarized_and_guided.py
+python3 -m pytest tests/test_tier11d_data.py tests/test_tier11d_scene.py tests/test_tier11d_presets.py
+python3 -m pytest tests/test_tier11d_assumptions.py         # every Tier 11d assumption enforced
+python3 tools/run_preset.py NEWTONS_PRISM                  # white light dispersed into a spectrum
+```
+
+## Verify Tier 12
+
+```
+python3 -m pytest tests/test_tier12_gas.py                  # hard discs stepped from collision to collision
+python3 -m pytest tests/test_tier12_counting.py tests/test_tier12_cycles.py tests/test_tier12_ising.py
+python3 -m pytest tests/test_tier12_data.py tests/test_tier12_scene_gas.py tests/test_tier12_gas_presets.py
+python3 -m pytest tests/test_tier12_assumptions.py          # every Tier 12 assumption enforced
+python3 -m pytest tests/test_tier12_hot_electron_gas.py -rx # the trigger to leave
+python3 tools/run_preset.py REVERSED_GAS                    # Loschmidt's gas run backwards
+```
+
+## Verify Tier 13a
+
+```
+python3 -m pytest tests/test_tier13a_diffusion.py           # 13a.0: a drop of dye spreading, FTCS and Crank–Nicolson
+python3 -m pytest tests/test_tier13a_advection.py tests/test_tier13a_stream.py   # 13a.1: a dye in a stream
+python3 -m pytest tests/test_tier13a_projection.py tests/test_tier13a_cavity.py  # 13a.2 and 13a.2.2
+python3 -m pytest tests/test_tier13a_field.py tests/test_tier13a_presets.py      # the grid as a Scene system, the presets
+python3 tools/run_preset.py DYE_IN_A_STREAM                # a dye carried by a current
+```
+
+## Verify Tier 13b
+
+```
+python3 -m pytest tests/test_tier13b_spacetime.py           # events, the interval, the Lorentz transformation
+python3 -m pytest tests/test_tier13b_dynamics.py tests/test_tier13b_light_clock.py tests/test_tier13b_twins.py
+python3 -m pytest tests/test_tier13b_data.py tests/test_tier13b_scene.py tests/test_tier13b_presets.py
+python3 -m pytest tests/test_tier13b_assumptions.py tests/test_tier13b_finite_propagation.py
+python3 -m pytest tests/test_tier13b_gps_clock.py -rx       # the trigger to leave
+python3 tools/run_preset.py ELECTRONS_AT_THE_ULTIMATE_SPEED  # Bertozzi's electrons never pass c
 ```
 
 ## The correctness guide
