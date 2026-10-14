@@ -67,3 +67,39 @@ def test_log_and_atanh_hold_their_values_and_refuse_where_they_are_infinite():
 def test_ln_two_is_summed_from_atanh_of_a_third_and_holds_ln_two():
     assert functions.LN2.lower <= math.log(2.0) <= functions.LN2.upper
     assert functions.LN2.radius < 1e-15
+
+
+def test_exp_uses_no_libm(monkeypatch):
+    """exp proves its slope and its floor without math.exp (rigour sweep S6, D5; A13.5, A0.2).
+
+    Each range holds the exact value, read to 60 significant places by Decimal."""
+    from decimal import Decimal, localcontext
+
+    from tests.rigor_helpers import holds
+
+    monkeypatch.setattr("engine.tier13b_relativity.functions.math.exp", _refused)
+    spread = functions.exp(Quantity(3.0, DIMENSIONLESS, 0.1))
+    below = functions.exp(Quantity(-800.0, DIMENSIONLESS))
+    with localcontext() as context:
+        context.prec = 60
+        exact = [Decimal("2.9").exp(), Decimal("3.1").exp(), Decimal(-800).exp()]
+    assert holds(spread, exact[0]) and holds(spread, exact[1])
+    assert holds(below, exact[2]) and below.lower == 0.0
+
+
+def test_exp_at_a_point_halfway_between_powers_of_two_returns():
+    """An exact point whose reduced argument lies within an ulp of ln 2 / 2 once sent exp_upper
+    back and forth between k and k + 1 without end (the review of S6)."""
+    from decimal import Decimal, localcontext
+
+    from tests.rigor_helpers import holds
+
+    with localcontext() as context:
+        context.prec = 60
+        exact = Decimal(659.5295423027883).exp()
+    assert Decimal(functions.exp_upper(659.5295423027883)) >= exact
+    assert holds(functions.exp(Quantity(659.5295423027883)), exact)
+
+
+def _refused(x):
+    raise RuntimeError(f"math.exp({x}) called: exp proves its own slope and floor (A13.5)")

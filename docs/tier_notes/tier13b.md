@@ -595,6 +595,12 @@ crushed pole simulated as pieces joined at their speed of sound are planned. Ber
 sea-level count and Kennedy and Thorndike's arms are still to be read from the papers
 (`docs/sources/TO_READ.md`).
 
+### Re-openings
+
+Tier 13b is closed. Each change made to it since is logged here, in a commit of its own.
+
+1. exp proves its slope and its floor without libm (2026-10-14, the rigour sweep S6 of `docs/rigor/elementary_functions_audit.md`, D5). `functions.exp` bounded the slope of 2^k e^r over the range of r by `math.exp(|r| + ρ + 1e-12)` and the range below e^−700 by `0.5 math.exp(−700)`, resting on a libm whose accuracy IEEE 754 leaves to the platform, with a bare margin of 1e-12. Over the range of r the slope is 2^k e^ξ ≤ 2^k e^(|r_mid| + ρ); the sum is rounded once, so its next float up lies at or above it, and that point lies below 0.36, where the series at an exact point bounds e^ξ with no reduction. The series is called directly: the worker's first version called `exp_upper` there, and an exact point within an ulp of (k + ½) ln 2, such as 659.5295423027883, sent it between k and k + 1 without end (`test_exp_at_a_point_halfway_between_powers_of_two_returns`). Below −700 every e^x lies in [0, U], U = `exp_upper(−700)` at or above e^−700; the range is written as its midpoint U/2 and its radius U/2, both exact. A13.5 and A0.2 are cited on the lines; `test_exp_uses_no_libm` refuses `math.exp` and holds e^2.9, e^3.1 and e^−800 to 60 significant places.
+
 ### Departures from the spec
 
 The spec builds the 4-vector by generalising Tier 1's `Vector`. `FourVector` is a subclass of

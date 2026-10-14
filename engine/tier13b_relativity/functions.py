@@ -86,12 +86,23 @@ def exp(x):
     if x.upper > LARGEST_EXPONENT:  # A13.5, A0.2
         raise OverflowError(f"e^{x} lies beyond binary64's largest number")
     if x.upper < -LARGEST_EXPONENT:  # below e^-700: the range from zero to e^-700 holds it
-        tiny = 0.5 * math.exp(-LARGEST_EXPONENT) * (1.0 + 2.0**-40)
+        # A13.5, A0.2: every e^x lies in [0, e^-700], within [0, U] for U = exp_upper(-700) proven
+        # at or above e^-700. Midpoint U/2 and radius U/2 make that range; U is normal, so 0.5 U is exact.
+        tiny = exp_upper(-LARGEST_EXPONENT) * 0.5  # A13.5, A0.2
         return Quantity(tiny, DIMENSIONLESS, tiny)
     k = round(x.value / LN2.value)
     r = Quantity(x.value) - LN2 * float(k) if k else Quantity(x.value)
     centre = _exp_series(Quantity(r.value)) * 2.0**k
-    centre = _argument_spread(centre, r, lambda: math.exp(abs(r.value) + r.radius + 1e-12) * 2.0**k)
+    # Over r's range the slope of 2^k e^r is 2^k e^ξ <= 2^k e^(|r_mid| + rho). The sum is rounded once,
+    # so the next float up lies at or above it. That point is below 0.36, where the series at an exact
+    # point bounds e^reach with no reduction and no slope, so nothing recurses and libm is not called.
+    # The bound lies in [1, 1.44], so the product by 2^k is exact for k >= -1022 or overflows to inf;
+    # for k below -1022, x.value lies below -708 with x.radius above 8, and the spread over x by
+    # x.radius e^(x.upper) exceeds e^(x.upper) many times over, covering a rounding of 2^-1074.
+    reach = math.nextafter(abs(r.value) + r.radius, math.inf)
+    if reach > 0.36:  # A13.5: the series bounds its own tail for an exact argument up to 0.36
+        raise ArithmeticError(f"e^{x}: the reduced argument reaches {reach}, beyond 0.36 (A13.5)")
+    centre = _argument_spread(centre, r, lambda: _exp_series(Quantity(reach)).upper * 2.0**k)  # A13.5
     return _argument_spread(centre, x, lambda: exp_upper(x.upper))
 
 
