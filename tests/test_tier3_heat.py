@@ -92,3 +92,16 @@ def test_each_history_explainer_has_its_sections_and_its_code_builds_the_same_sc
         namespace.update(vars(tier3_history), scene=by_hand)
         exec(code, namespace)
         assert readings.snapshot(by_hand) == readings.snapshot(presets.load(preset))
+
+
+def test_a_heat_capacity_is_surely_positive():
+    """Rigour sweep, docs/rigor/tier2_4_audit.md sprint 6 (D6): a mass or a specific heat
+    whose range reaches zero or below is refused, naming A3.12."""
+    from engine.tier0_kinematics_scalar.quantity import Quantity
+
+    water = decimal("4186", JOULE_PER_KILOGRAM_KELVIN)
+    for mass in (decimal("-1", KILOGRAM), Quantity(0.5, KILOGRAM, 1.0)):
+        with pytest.raises(ValueError, match="A3.12"):
+            heat.heat_capacity(mass, water)
+    with pytest.raises(ValueError, match="A3.12"):
+        heat.heat_capacity(decimal("1", KILOGRAM), decimal("-4186", JOULE_PER_KILOGRAM_KELVIN))

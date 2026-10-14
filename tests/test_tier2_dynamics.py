@@ -263,3 +263,45 @@ def test_a_body_at_rest_read_in_turning_coordinates_breaks_the_first_law_until_i
         centrifugal = mass * rate * rate * place
         coriolis = -2.0 * mass * rate * Vector2(-velocity[1], velocity[0])
         assert frames.holds(frames.unexplained(seen, centrifugal + coriolis, mass))
+
+
+# The rigour sweep, docs/rigor/tier2_4_audit.md, sprints 2 to 4.
+
+
+def test_aristotles_law_checks_its_medium():
+    """Sprint 2 (D2): R's dimension, the bend's bounds and our universe's zero, each A2.3."""
+    from engine.tier0_kinematics_scalar.quantity import Quantity
+
+    force = Vector2(decimal("1", NEWTON), decimal("0", NEWTON))
+    with pytest.raises(DimensionError):
+        closed_form.aristotle_velocity(force, decimal("2", DIMENSIONLESS))
+    for medium in (Quantity(1e9, closed_form.RESISTANCE), closed_form.NEWTONS,
+                   Quantity(0.5, closed_form.RESISTANCE, 1.0)):  # fmt: skip
+        with pytest.raises(ValueError, match="A2.3"):
+            closed_form.aristotle_velocity(force, medium)
+    v = closed_form.aristotle_velocity(force, decimal("2", closed_form.RESISTANCE))
+    assert v[0].lower <= 0.5 <= v[0].upper
+
+
+def test_the_anisotropy_is_checked_where_it_is_used():
+    """Sprint 3 (D3): δ = -0.9 is refused naming A2.21; δ = 0.5 gives a_y = F_y / (1.5 m)."""
+    from engine.tier0_kinematics_scalar.quantity import Quantity
+
+    force = Vector2(decimal("0", NEWTON), decimal("1", NEWTON))
+    mass = decimal("1", KILOGRAM)
+    for share in (Quantity(-0.9), Quantity(-0.4, DIMENSIONLESS, 0.2)):  # the second straddles -0.5
+        with pytest.raises(ValueError, match="A2.21"):
+            closed_form.acceleration(force, mass, anisotropy=share)
+    a = closed_form.acceleration(force, mass, anisotropy=decimal("0.5", DIMENSIONLESS))
+    assert a[1].lower <= 1 / 1.5 <= a[1].upper and a[1].upper - a[1].lower < 1e-14
+
+
+def test_the_frames_vectors_keep_their_dimensions():
+    """Sprint 4 (D4): a velocity passed as the frame's acceleration, or two dimensions in
+    one difference, raise DimensionError (A2.20)."""
+    velocity = Vector2(decimal("1", METRE_PER_SECOND), decimal("0", METRE_PER_SECOND))
+    with pytest.raises(DimensionError):
+        frames.frame_force(decimal("1", KILOGRAM), velocity)
+    place = Vector2(decimal("1", METRE), decimal("0", METRE))
+    with pytest.raises(DimensionError, match="A2.20"):
+        frames.seen(place, velocity)
