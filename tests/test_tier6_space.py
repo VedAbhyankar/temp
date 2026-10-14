@@ -212,14 +212,26 @@ def test_quaternion_about_refuses_a_non_unit_axis():
 
 
 def test_agm_stops_at_its_narrowest():
-    # Sprint 5: agm should stop at the first step whose hull is not narrower (D3, A6.20)
+    # Sprint 5: the mean stops at the first step whose hull is not narrower (D3, A6.20)
     from engine.tier6_rotation.closed_form_space import agm
 
-    result = agm(Quantity(1.0), Quantity(0.5))
-    # The result should be below 1e-12 wide (much narrower than the original 2.75e-9)
-    width = result.upper - result.lower
-    assert width < 1e-12
+    exact = 0.72839551552345343459  # M(1, 0.5), Abramowitz and Stegun's method to 20 digits
+    for a, b in ((1.0, 0.5), (0.5, 1.0)):  # the mean is symmetric
+        result = agm(Quantity(a), Quantity(b))
+        # on main 2.75e-9 wide; the narrowest hull is 8.9e-16 and the midpoint-radius range
+        # holding it costs a few units of rounding more
+        assert result.upper - result.lower < 2e-15
+        assert result.lower <= exact <= result.upper
 
-    # The result should hold the exact AGM value 0.72839551552345343459
-    exact_value = 0.72839551552345343459
-    assert result.lower <= exact_value <= result.upper
+
+def test_the_racket_s_polhode_period_is_narrow():
+    # Sprint 5: the period is below 1e-12 of itself wide (on main 3.7e-8)
+    from simulation import bodies_in_space
+    from simulation.presets import find_preset
+    from simulation.scene import Scene
+
+    scene = Scene(axes=3)
+    find_preset("TENNIS_RACKET_FLIP").build(scene)
+    racket = scene.system("Racket")
+    period = bodies_in_space.calculator(racket)["polhode period"]
+    assert period.radius < 1e-12 * period.value
