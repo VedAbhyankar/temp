@@ -103,7 +103,7 @@ chapters of the book (the book session's, relayed).
 | 5 | 203 | `tier5_calculus_audit.md`, `tier5_lohner_audit.md` | S1 to S15, L1s to L8s; S2, S13 merged | not begun |
 | 6 | 75 | `docs/rigor/tier6_audit.md` | 1 to 12; 1, 4, 5 in build; D2 waits for the owner | not begun |
 | 7 | 76 | in progress (`wip/rigor-tier7`) | | not begun |
-| 8 | 152 | in progress (`wip/rigor-tier8`) | | not begun |
+| 8 | 152 | `docs/rigor/tier8_audit.md` | 1 to 18; 16 after Tier 5's L2s to L6s | not begun |
 | 9 | 110 | in progress (`wip/rigor-tier9`); functions S5 in review, S11 later | | not begun |
 | 10 | 94 | queued (functions S4 merged, S11) | | not begun |
 | 11a | 100 | queued (functions S1 merged, S12) | | not begun |
