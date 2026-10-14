@@ -155,3 +155,33 @@ option in each.
 87. Watch the Haiku agents' success by kind and complexity of task. Where a kind fails often, launch, with some
     chance, a Sonnet 5.5 agent at high effort in place of Haiku for a task of that kind, and keep the record (this
     amends the rule of 2026-10-11 that no Sonnet is used; `.claude/skills/delegation/SKILL.md`, "Escalation").
+
+## The owner's answers on the creative mode (2026-10-14)
+
+Put by the coordinating session from `docs/plans/creative_mode.md`, "Questions for the owner".
+
+88. The creative mode's rules. (1) From the first lifted check every law's promise is withdrawn (the laws are still
+    measured and shown); each tier's audit later records which laws each assumption carries, with proof, and only
+    those are withdrawn. (2) An event's post-check (A4.10's broken law) is lifted only after an earlier lift: with
+    every assumption held, it marks a defect. (3) A lifted precondition marks its model error unbounded, and the
+    computed first omitted term replaces that preset by preset (item 72). (4) A bend's allowed values that come from
+    an assumption, a law or a model go when that assumption is lifted: in creative mode the value is set freely and
+    the assumption shown as lifted. Only a limit that protects a proven range, a dimension, or a computation with no
+    meaning past it (a division by a range holding zero) still holds.
+
+## The owner's answers to the audits of Tiers 7 to 9 (2026-10-14 and 15)
+
+Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.md` and `tier9_audit.md`.
+
+89. A branch the ranges leave undecided (amending item 78; the owner: "whatever preserves the rigour of the physics").
+    The step is first subdivided and decided again on the narrower ranges. When the inputs' own ranges still leave
+    it open (contact or none, stick or slip), the run carries every outcome the ranges allow and declares the range
+    that covers them all: a proven enclosure of the true outcome, wider where the physics is undecided. A refusal
+    naming the id remains only where no covering range has meaning.
+90. Tier 7. (1) Every body in contact carries a material from a dataset record (density, elastic modulus), so the
+    rigid-body idealisation (A7.21) has a computed criterion, the contact time against the time sound takes to cross
+    the body, and a model error. (3) The ice law records that its source prints no scatter, and beside it the
+    scatter read off the source's figures as a labelled estimate, with how it was read. (4) A7.5's bound on how far
+    a push's line of action may move is derived from the contact model and the bodies' size, as the physics gives
+    it, in place of the fixed 0.1 m. (2), several contact points at once, is open: the owner asked for the option
+    of proving it now to be explained.

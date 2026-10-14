@@ -33,6 +33,7 @@ evaluation held its exact value. The defects lie at the edges.
 | D12 | width: cancellation and dependence | sinh as (e^x - e^-x)/2 near 0; tanh across 0; a sine widened by its argument's radius past 1 | `tier11d functions.py:80`; `tier12 exponential.py:92,107`; `angles.py:67` | `sinh(1e-10)` relative width 1.7e-7 (11d) and 7.2e-7 (12); `tier12 tanh(0 ± 0.1)` gives [-0.122, 0.102]; `angles.sin(1 ± 0.5)` gives an upper end 1.34 |
 | D13 | proof unwritten | margins that hold by the slack of `_up` or by one extra ulp, with no line of proof | section 3 | none found |
 | D14 | bare float results | Tier 10's float run and the branches' libm calls return plain floats (rule 1) | `engine/tier10_analytical/numbers.py:193-245`; branches, section 4 | `numbers.exp(1.0)` returns 2.718281828459045 with no range |
+| D15 | duplicate, stops without a derivation | five arithmetic-geometric means, four stopping rules: Tier 6's `agm` stops at its narrowest span (Tier 6 audit sprint 5, proof in its section 4.4); Tier 8's orders its inputs by value, compares a first width a.upper - b.lower that understates the span of overlapping boxes, and returns the step past the narrowest; Tier 9's stops at a bare 4e-16 of the top, with 12 steps and the comment's six-step claim unchecked; Tier 11a's `_agm` stops when c < 1e-12, the AGM inside its own K and E with the sum of c_n²; Tier 12's `mean_of_means` stops when the radius stops halving, at most 64 steps | `engine/tier6_rotation/closed_form_space.py:19`; `engine/tier8_constraints/elliptic.py:15`; `engine/tier9_oscillation/elliptic.py:15,18-26`; `engine/tier11a_charge/elliptic.py:30,51`; `engine/tier12_thermodynamics/exponential.py:120` | none found unsound; the same M(1, 0.5) comes out of five codes at different widths (review of Tier 6 sprints 1, 4, 5, 2026-10-14) |
 
 One finding belongs to the `Quantity` audit and is passed to it: a midpoint-radius range cannot hold a wide positive
 interval without reaching below zero. `tier12.exp(0 ± 50)` gives [-2.6e6, 5.2e21] and `tier9.exp(0 ± 0.9)` gives
@@ -493,8 +494,19 @@ two ends bound the image. A range holding π/2 + 2πm has 1 in its image and the
 Each takes the first-need tier from the inventory (`tools/rigor_audit.py`, section 2 of the sweep), its test at the
 hard points (0, the change of method, the largest argument before underflow), and its assumption entry.
 
+### S25. One named arithmetic-geometric mean (D15)
+
+One `arithmetic_geometric_mean(a, b)` in Tier 6, the lowest tier that needs it (the polhode's period, A6.20), with
+Tier 6's proof: for any a₀, b₀ > 0, M lies between them, from n = 1 on b_n <= M <= a_n for every pair in the input
+boxes (the arithmetic mean not below the geometric), and the loop stops at the first step whose span, the width of
+`between(b_n, a_n)`, is not narrower than the step before, returning that step's span. Tier 8's, Tier 9's and Tier 12's
+copies become calls to it; Tier 11a's `_agm` keeps its own loop for the sum of c_n² and takes its bracket on M from the
+same stopping rule; Tier 6's `agm` takes the name. One sprint per tier, after S9 to S20 (the unification's order), each landed with a test that the
+caller's figure at M(1, 0.5) and at k' = 1e-12 holds a 60-digit reference and is no wider than before. Until then,
+the copies stay as they are.
+
 ## 7. Counts
 
-Twenty-four sprints: eight fixes in place (S1 to S8), twelve that build the four family modules and the dual lifting
-and switch the callers (S9 to S20), one that narrows the sines (S21), and three for the missing functions (S22 to
-S24). The branches' 150 libm calls switch in the sweep's second phase, tier by tier, once S9 to S20 are on `main`.
+Twenty-five sprints: eight fixes in place (S1 to S8), twelve that build the four family modules and the dual lifting
+and switch the callers (S9 to S20), one that narrows the sines (S21), three for the missing functions (S22 to
+S24), and one named arithmetic-geometric mean (S25, four callers). The branches' 150 libm calls switch in the sweep's second phase, tier by tier, once S9 to S20 are on `main`.

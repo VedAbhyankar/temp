@@ -18,6 +18,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     SECOND,
     UNIT_ROUNDOFF,
     Quantity,
+    agrees,
     require,
     sqrt,
 )
@@ -27,7 +28,7 @@ from engine.tier2_dynamics.closed_form import POSITIVE, checked_mass
 from engine.tier6_rotation.closed_form import checked_inertia
 from engine.tier6_rotation.units import RADIAN_PER_SECOND
 
-UNIT_DRIFT = 1e-9  # the largest |q|² - 1 a step may leave before normalisation (A6.17)
+UNIT_DRIFT = 1e-9  # A6.17: a guard of the estimate path in _rk4; its derivation is Sprint 11's
 RICHARDSON = 16.0 / 15.0  # 2^p / (2^p - 1) for the Runge-Kutta method of order p = 4 (A6.18)
 NO_SPIN = (  # A2.2 bent: a body in space turns about principal moments above zero
     "a body turning in three axes has principal moments m (b² + c²) / 5 and the like, which a "
@@ -165,6 +166,8 @@ class Quaternion:
     @classmethod
     def about(cls, axis, angle):
         """The turn by `angle` about the unit vector `axis`: (cos ½θ, sin ½θ n) (A6.17)."""
+        if not agrees(axis.dot(axis), Quantity(1.0)):  # A6.17: axis must be a unit vector
+            raise ValueError(f"a turn is about a unit axis; |axis|² = {axis.dot(axis)} (A6.17)")
         half = angles.reduced(angle * 0.5)
         return cls(angles.cos(half), angles.sin(half) * axis).checked_unit()
 
@@ -190,10 +193,9 @@ class Quaternion:
         return self.s * self.s + self.u.dot(self.u)
 
     def checked_unit(self):
-        """This quaternion, refused unless |q|² lies within UNIT_DRIFT of 1 (A6.17)."""
-        drift = self.norm_squared() - 1.0
-        if abs(drift).lower > UNIT_DRIFT:  # A6.17: only a unit quaternion is a turn
-            raise ValueError(f"a turn is a unit quaternion; |q|² - 1 = {drift} (A6.17)")
+        """This quaternion, refused unless |q|² = 1 (A6.17)."""
+        if not agrees(self.norm_squared(), Quantity(1.0)):  # A6.17: only a unit quaternion is a turn
+            raise ValueError(f"a turn is a unit quaternion; |q|² = {self.norm_squared()} (A6.17)")
         return self
 
     def to_unit(self):
@@ -391,7 +393,7 @@ def _rk4(state, t, h, moments, torque):
     new = [a + h / 6.0 * (b + 2.0 * c + 2.0 * d + e)
            for a, b, c, d, e in zip(state, k1, k2, k3, k4)]  # fmt: skip
     size = sum(c * c for c in new[:4])
-    if abs(size - 1.0) > UNIT_DRIFT:  # A6.17: only a unit quaternion is a turn
+    if abs(size - 1.0) > UNIT_DRIFT:  # A6.17: a guard of the estimate path; its derivation is Sprint 11's
         raise ValueError(f"the step left |q|² - 1 = {size - 1.0:g}: take a smaller step (A6.17)")
     scale = 1.0 / math.sqrt(size)
     return tuple(c * scale for c in new[:4]) + tuple(new[4:])

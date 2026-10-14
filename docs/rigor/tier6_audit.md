@@ -179,7 +179,10 @@ The mean: for 0 < b₀ ≤ a₀, a_{n+1} = (a_n + b_n)/2 ≥ √(a_n b_n) = b_{n
 b_n ≤ M ≤ a_n at every n and the hull [b_n, a_n] holds M at any stopping index. Interval iterates enclose the exact
 iterates of every pair in the input box, and M rises in each argument, so [b_n.lower, a_n.upper] holds M for every
 input in the box. Since any n is sound, the best n is the one whose hull is narrowest: stop at the first n where
-a_n.upper − b_n.lower fails to fall, and return the hull of the step before.
+a_n.upper − b_n.lower fails to fall, and return the hull of the step before. For inputs in either order, or boxes that overlap,
+the step from n = 0 to 1 orders every pair (a₁ ≥ b₁, the arithmetic mean above the geometric), and at n = 0 M lies
+between min(a₀, b₀) and max(a₀, b₀); the width compared is then that of the span from the lower of the two lower
+ends to the higher of the two upper ends, the range `between` returns (review of sprint 5, 2026-10-14).
 
 ### 4.5 The remainder of MacCullagh's torque (D6)
 
@@ -296,7 +299,9 @@ The worker rewrites `agm` to keep the hull of the last step and stop at the firs
 `1e-16` and the claim at line 16 go, and `AGM_STEPS = 40` stays as a cap with the comment "a cap; any step is sound
 (docs/rigor/tier6_audit.md, section 4.4)". The test: `agm(Quantity(1.0), Quantity(0.5))` is below 1e-15 wide and
 holds 0.72839551552345343459 (on `main`, 2.75e-9 wide); the racket's polhode period is below 1e-12 of itself wide.
-The proof is section 4.4. The review checks that the returned hull is one of the computed hulls, no intersection of two.
+The proof is section 4.4. The review checks that the returned hull is one of the computed hulls, no intersection of two. Review of
+sprint 5: `between` rebuilds the narrowest hull, 8.9e-16, as a midpoint and radius 1.3e-15 wide; the test allows
+2e-15 until F12d keeps the ends with the value.
 
 ### Sprint 6: MacCullagh's remainder (D6, A6.19)
 

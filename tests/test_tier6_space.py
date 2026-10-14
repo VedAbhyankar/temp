@@ -177,3 +177,62 @@ def test_the_racket_preset_flips_at_the_calculators_half_period_and_keeps_its_an
     assert abs(value - period.value) <= spread + period.radius
     scene.reset()
     assert racket.body.time.value == 0.0 and len(racket.record["time"]) == 1
+
+
+def test_quaternion_about_refuses_a_non_unit_axis():
+    # Sprint 4: Quaternion.about and checked_unit must refuse without a tolerance (D4, A6.17)
+    # An axis of length 1 + 4e-10 should be refused
+    axis_too_long = Vector3(
+        Quantity(1.0 + 4e-10, DIMENSIONLESS),
+        Quantity(0.0, DIMENSIONLESS),
+        Quantity(0.0, DIMENSIONLESS)
+    )
+    with pytest.raises(ValueError, match="A6.17"):
+        Quaternion.about(axis_too_long, Quantity(1.0))
+
+    # Identity should pass (s=1, u=0)
+    identity = Quaternion.identity()
+    assert identity.checked_unit() is identity
+
+    # Exact unit axis should pass
+    exact_axis = Vector3(
+        Quantity(1.0, DIMENSIONLESS),
+        Quantity(0.0, DIMENSIONLESS),
+        Quantity(0.0, DIMENSIONLESS)
+    )
+    q = Quaternion.about(exact_axis, Quantity(0.0))
+    assert q.checked_unit() is q
+
+    # Racket after 100 steps should have valid orientation
+    body = racket()
+    for _ in range(100):
+        body.step(decimal("0.001", SECOND))
+    # The orientation should be a valid unit quaternion
+    assert body.orientation.checked_unit() is body.orientation
+
+
+def test_agm_stops_at_its_narrowest():
+    # Sprint 5: the mean stops at the first step whose hull is not narrower (D3, A6.20)
+    from engine.tier6_rotation.closed_form_space import agm
+
+    exact = 0.72839551552345343459  # M(1, 0.5), Abramowitz and Stegun's method to 20 digits
+    for a, b in ((1.0, 0.5), (0.5, 1.0)):  # the mean is symmetric
+        result = agm(Quantity(a), Quantity(b))
+        # on main 2.75e-9 wide; the narrowest hull is 8.9e-16 and the midpoint-radius range
+        # holding it costs a few units of rounding more (1.3e-15): the audit's 1e-15 waits for
+        # rigour sprint F12d, where `between` keeps the ends with the value
+        assert result.upper - result.lower < 2e-15
+        assert result.lower <= exact <= result.upper
+
+
+def test_the_racket_s_polhode_period_is_narrow():
+    # Sprint 5: the period is below 1e-12 of itself wide (on main 3.7e-8)
+    from simulation import bodies_in_space
+    from simulation.presets import find_preset
+    from simulation.scene import Scene
+
+    scene = Scene(axes=3)
+    find_preset("TENNIS_RACKET_FLIP").build(scene)
+    racket = scene.system("Racket")
+    period = bodies_in_space.calculator(racket)["polhode period"]
+    assert period.radius < 1e-12 * period.value

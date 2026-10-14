@@ -41,7 +41,14 @@ def exp(x):
             break
         total = total + term
     tail = abs(term).upper / (1.0 - abs(r.value))  # A9.5: everything the series left out
-    spread = total.upper * math.nextafter(math.expm1(r.radius) * (1.0 + 2.0**-50), math.inf)
+    # e^(m ± ρ) lies within e^m (e^ρ − 1) of e^m, and e^m ≤ total.upper + tail. For ρ > 0 the
+    # mean value theorem gives e^ρ − 1 = ρ e^ξ, ξ in [0, ρ], so e^ρ − 1 ≤ ρ U with U ≥ e^ρ from
+    # this exp at the exact point ρ, whose radius zero skips this branch and ends the recursion.
+    # The roundings of the products and sums are within _up's 2^-50 in widened_by (A0.8).
+    if r.radius > 0.0:  # A9.5: ρ = 0 spreads nothing, e^0 − 1 = 0
+        spread = (total.upper + tail) * (r.radius * exp(Quantity(r.radius)).upper)  # A9.5
+    else:
+        spread = 0.0
     found = total.widened_by(Quantity(tail + spread))
     return _scaled(found, turns)
 

@@ -273,6 +273,12 @@ State of the work when it stopped:
   (Tier 6 sprints 1 and 4 committed, 5 half done); the audits of Tiers 7, 8, 9 had written nothing and restart; the
   reviews of `wip/rigor-t2-4-s2-6`, `wip/rigor-fn-s5` and `wip/rigor-fn-s6` restart from their branches.
 
+- 2026-10-14 to 15. Merged after review: Tiers 2 to 4 sprints 2 to 6, Tier 6 sprints 1, 4, 5, functions S5, S6; the
+  audits of Tiers 7, 8, 9; the creative mode's plan (`docs/plans/creative_mode.md`). The owner's items 88 to 90. A
+  second session limit stopped seven agents on 2026-10-14 evening; saved: `wip/saved/review-f12b-893a8a-1015a` (the
+  Opus review of F12b, half done), `wip/saved/wip-fix-tier2-4-tests-f56476-1015a`; resumed on 2026-10-15 with the
+  audits of Tiers 10, 11a, 11b, 11c and the creative mode's C0, all restarted from nothing.
+
 The other sessions of the first account, all idle (the new account cannot reach them; the owner can):
 
 | Session | Title | State and what it holds |

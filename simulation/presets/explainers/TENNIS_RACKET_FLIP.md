@@ -12,7 +12,7 @@ least about the handle, greatest through the face, and the axis across the strin
 
 T = 4 K(k) / p = 2π / (p M(1, k′)),
 
-where M is the arithmetic-geometric mean of 1 and k′ (A6.20). For the spin of 2 turns a second, 12.5664 rad/s about the middle axis, with 0.125664 rad/s about the handle as the hand's slip, the calculator gives T = 2.27758713 ± 8.4 × 10⁻⁸ s. A slip about the middle axis grows at first as e^{λt}, λ = Ω √((I₂ − I₁)(I₃ − I₂)/(I₁ I₃)) = 10.5115 s⁻¹.
+where M is the arithmetic-geometric mean of 1 and k′ (A6.20). For the spin of 2 turns a second, 12.5664 rad/s about the middle axis, with 0.125664 rad/s about the handle as the hand's slip, the calculator gives T = 2.27758713 ± 1.1 × 10⁻¹³ s. A slip about the middle axis grows at first as e^{λt}, λ = Ω √((I₂ − I₁)(I₃ − I₂)/(I₁ I₃)) = 10.5115 s⁻¹.
 
 ### In the scene
 
