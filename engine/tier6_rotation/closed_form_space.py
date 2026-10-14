@@ -13,18 +13,24 @@ from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity, bet
 from engine.tier1_vectors import angles
 from engine.tier6_rotation.units import RADIAN_PER_SECOND
 
-AGM_STEPS = 40  # the iterates meet to the last bit within six steps for k' above 1e-12
+AGM_STEPS = 40  # a cap; any step is sound (docs/rigor/tier6_audit.md, section 4.4)
 
 
 def agm(a, b):
     """The arithmetic-geometric mean of two positive numbers, as a proven range (A6.20).
 
-    a ← (a + b) / 2,  b ← √(a b);  b_n ≤ M(a, b) ≤ a_n at every n
+    a ← (a + b) / 2,  b ← √(a b);  b_n ≤ M(a, b) ≤ a_n at every n.
+    Stops at the first step whose hull a.upper - b.lower is not narrower than before.
     """
+    prev_a, prev_b = a, b
+    prev_hull = a.upper - b.lower
     for _ in range(AGM_STEPS):
-        if (a - b).upper <= 1e-16 * a.value:
-            break
         a, b = (a + b) * 0.5, sqrt(a * b)
+        hull = a.upper - b.lower
+        if hull >= prev_hull:  # Not narrower, return the previous hull
+            return between(prev_b, prev_a)  # A6.20: the mean lies between the iterates
+        prev_a, prev_b = a, b
+        prev_hull = hull
     return between(b, a)  # A6.20: the mean lies between the iterates
 
 
