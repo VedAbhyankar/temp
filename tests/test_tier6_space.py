@@ -220,8 +220,11 @@ def test_agm_stops_at_its_narrowest():
         result = agm(Quantity(a), Quantity(b))
         # on main 2.75e-9 wide; the narrowest hull is 8.9e-16 and the midpoint-radius range
         # holding it costs a few units of rounding more (1.3e-15): the audit's 1e-15 waits for
-        # rigour sprint F12d, where `between` keeps the ends with the value
-        assert result.upper - result.lower < 2e-15
+        # rigour sprint F12d, where `between` keeps the ends with the value. Under F12b the ends lie
+        # on the grid (1.1e-16 apart) and × and sqrt still build them from the value and the derived
+        # radius, each end rounded outward a step or two per operation: measured 3.6e-15, a labelled
+        # estimate until F12c and F12d build × and sqrt from the ends
+        assert result.upper - result.lower < 4e-15
         assert result.lower <= exact <= result.upper
 
 

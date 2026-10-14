@@ -17,6 +17,7 @@ from fractions import Fraction
 import pytest
 
 from engine.tier0_kinematics_scalar import closed_form
+from engine.tier0_kinematics_scalar import quantity as quantity_module
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
     Dimension,
@@ -207,8 +208,10 @@ def test_a_quoted_half_unit_is_the_same_on_every_machine():
         radius = quoted(f"1e{place}", METRE).radius
         assert Fraction(radius) >= exact / 2  # half a unit of the last digit, held
         assert radius >= math.nextafter(0.5 * float(exact), math.inf)  # float(): correctly rounded
-    # 8.27e25's last digit is at 10**23: the radius the correctly rounded power gives, everywhere
-    assert quoted("8.27e25", SECOND).radius.hex() == "0x1.52d02c7e14efdp+75"
+    # 8.27e25's last digit is at 10**23: the radius the correctly rounded power gives, everywhere.
+    # Its ends lie on the value's grid, 2**34 apart (F12b, A0.8), so the derived radius is the
+    # half unit 0x1.52d02c7e14efdp+75 carried up to that grid, the same on every machine
+    assert quoted("8.27e25", SECOND).radius.hex() == "0x1.52d02c7e15000p+75"
     with pytest.raises(OverflowError, match="beyond binary64"):
         quoted("1e400", METRE)
 
@@ -229,10 +232,13 @@ def test_the_engine_runs_on_binary64_rounding_to_nearest():
     assert 1.0 + UNIT_ROUNDOFF == 1.0 and 1.0 + 2 * UNIT_ROUNDOFF > 1.0
 
 
-def test_three_thousand_uncertain_operations_hold_the_exact_answer_within_two_ulps_extra():
+def test_three_thousand_uncertain_operations_hold_the_exact_answer_within_five_ulps_extra():
     # Values across sixty orders of magnitude, half of them uncertain. Every exact
-    # combination of the operands' range ends lies in the result's range, and the
-    # radius exceeds the exact spread by two units in the last place at most.
+    # combination of the operands' range ends lies in the result's range. The radius exceeds
+    # the exact spread over the operands' value ± radius by five units in the last place of the
+    # largest of the result's value and ends, U, at most (F12b, A0.8): the midpoint-radius
+    # formula's own two ulps of the value, one step of U as each end is rounded outward onto
+    # the grid, and one step of the radius, at most 2U, as it is derived from the ends.
     rng = random.Random(20261005)
 
     def draw():
@@ -257,11 +263,18 @@ def test_three_thousand_uncertain_operations_hold_the_exact_answer_within_two_ul
                 for q in (Fraction(b) - Fraction(rb), Fraction(b) + Fraction(rb))
             ]
             assert all(encloses(result, end) for end in ends)
+            assert all(Fraction(result.lower) <= end <= Fraction(result.upper) for end in ends)
             centre = exact(Fraction(a), Fraction(b))
-            spread = max(abs(end - centre) for end in ends)
+            read = [  # the box the arithmetic reads: each operand's value ± its derived radius
+                exact(p, q)
+                for p in (Fraction(a) - Fraction(x.radius), Fraction(a) + Fraction(x.radius))
+                for q in (Fraction(b) - Fraction(y.radius), Fraction(b) + Fraction(y.radius))
+            ]
+            spread = max(abs(end - centre) for end in read)
+            unit = max(math.ulp(result.value), math.ulp(result.lower), math.ulp(result.upper))
             allowance = (
                 spread * (1 + Fraction(1, 2**40))
-                + 2 * Fraction(math.ulp(result.value))
+                + 5 * Fraction(unit)
                 + Fraction(2.0**-1070)
             )
             assert Fraction(result.radius) <= allowance
@@ -274,7 +287,10 @@ def test_a_decimal_enters_exactly_when_binary_can_hold_it_and_with_its_gap_when_
     speed = decimal("14.7", METRE_PER_SECOND)
     assert speed.dimension == METRE_PER_SECOND
     assert encloses(speed, Fraction("14.7"))
-    assert 0.0 < speed.radius <= 0.5 * math.ulp(14.7)
+    # 14.7 lies within half an ulp of its binary value; the ends lie on the grid, one ulp either
+    # side, so the radius derived from them is one ulp (F12b, A0.8)
+    assert speed.lower < 14.7 < speed.upper
+    assert 0.0 < speed.radius <= math.ulp(14.7)
 
 
 def test_14_7m_per_s_over_9_8m_per_s2_is_exactly_1_5s_as_decimals_and_not_quite_as_binary():
@@ -282,7 +298,13 @@ def test_14_7m_per_s_over_9_8m_per_s2_is_exactly_1_5s_as_decimals_and_not_quite_
     assert agrees(
         decimal("14.7", METRE_PER_SECOND) / decimal("9.8", METRE_PER_SECOND_SQUARED), 1.5 * SECOND
     )
-    assert not agrees((14.7 * METRE_PER_SECOND) / (9.8 * METRE_PER_SECOND_SQUARED), 1.5 * SECOND)
+    binary = (14.7 * METRE_PER_SECOND) / (9.8 * METRE_PER_SECOND_SQUARED)
+    assert Fraction(14.7) / Fraction(9.8) != Fraction(3, 2)
+    assert encloses(binary, Fraction(14.7) / Fraction(9.8))
+    assert binary.value == math.nextafter(1.5, 0.0)
+    # The exact ratio lies 1.8e-16 below 1.5, within one grid step; the ends lie on binary64's
+    # grid (F12b, A0.8), so the range reaches 1.5 and no longer tells the two apart.
+    assert binary.upper == 1.5
 
 
 def test_a_moment_known_only_to_lie_between_two_others():
@@ -520,3 +542,90 @@ def test_quotient_spread_at_extreme_scales():
     assert encloses(q4, Fraction(2.0**-60) / Fraction(2.0**-1073))
     assert encloses(q4, Fraction(2.0**-60) / (Fraction(2.0**-1073) - Fraction(2.0**-1074)))
     assert encloses(q4, Fraction(2.0**-60) / (Fraction(2.0**-1073) + Fraction(2.0**-1074)))
+
+
+# F12b (owner's item 75): a quantity stores its nominal value and both proven ends (A0.8)
+
+
+def _box(rng):
+    """A random value and its ends, from subnormals to near the top of binary64."""
+    scale = rng.choice([2.0**-1074, 1e-310, 1e-300, 1e-30, 1.0, 1e30, 1e300, 1e307])
+    a, b, c = sorted(rng.choice([-1, 1]) * scale * rng.random() * 2.0 for _ in range(3))
+    return Quantity.from_ends(b, a, c, METRE)
+
+
+def test_a_sum_and_a_difference_have_the_nearest_binary_ends_outward():
+    # x + y lies in [la + lb, ua + ub]; the stored ends are those exact sums rounded outward to the
+    # nearest binary64 number, no further (TwoSum, A0.8), and the value is the sum rounded once.
+    rng = random.Random(20261015)
+    for _ in range(4000):
+        x, y = _box(rng), _box(rng)
+        for result, low, high, value in (
+            (x + y, Fraction(x.lower) + Fraction(y.lower), Fraction(x.upper) + Fraction(y.upper), x.value + y.value),
+            (x - y, Fraction(x.lower) - Fraction(y.upper), Fraction(x.upper) - Fraction(y.lower), x.value - y.value),
+        ):
+            if abs(low) > Fraction(1.7e308) or abs(high) > Fraction(1.7e308):
+                continue  # within a step of the top of binary64; overflow is refused below
+            assert result.value == value  # A0.4: the nominal value bit for bit as before
+            assert Fraction(result.lower) <= low < Fraction(math.nextafter(result.lower, math.inf))
+            assert Fraction(math.nextafter(result.upper, -math.inf)) < high <= Fraction(result.upper)
+            assert result.lower <= result.value <= result.upper
+    with pytest.raises(OverflowError, match="A0.2"):
+        Quantity.from_ends(1.7e308, 1.7e308, 1.7e308) + Quantity.from_ends(1.7e308, 1.7e308, 1.7e308)
+
+
+def test_a_sum_s_ends_are_at_least_as_tight_as_the_midpoint_and_radius_ones():
+    rng = random.Random(20261016)
+    for _ in range(2000):
+        x = Quantity(rng.uniform(-1e3, 1e3), METRE, radius=rng.choice([0.0, 1e-17, 1e-9, 1.0]))
+        y = Quantity(rng.uniform(-1e3, 1e3), METRE, radius=rng.choice([0.0, 1e-17, 1e-9, 1.0]))
+        s = x.value + y.value
+        e = (Fraction(x.value) + Fraction(y.value)) - Fraction(s)
+        before = Quantity(s, METRE, radius=quantity_module._up(abs(float(e)) + x.radius + y.radius))
+        assert before.lower <= (x + y).lower and (x + y).upper <= before.upper
+
+
+def test_a_one_signed_range_keeps_its_lower_end_through_a_sum():
+    # The midpoint and radius would round 1 - (1 - 1e-300) to 1 and lose the end; the ends keep it.
+    tiny = Quantity.from_ends(1.0, 1e-300, 2.0)
+    total = tiny + tiny
+    assert total.lower == 2e-300 and total.upper == 4.0 and total.value == 2.0
+    assert (-total).upper == -2e-300 and (total - tiny).lower == 1e-300 - 2.0
+
+
+def test_negation_and_abs_read_the_ends():
+    rng = random.Random(20261017)
+    for _ in range(2000):
+        x = _box(rng)
+        n = -x
+        assert (n.value, n.lower, n.upper) == (-x.value, -x.upper, -x.lower)
+        m = abs(x)
+        assert m.value == abs(x.value) and m.lower <= m.value <= m.upper
+        assert m.lower == (0.0 if x.lower <= 0.0 <= x.upper else min(abs(x.lower), abs(x.upper)))
+        assert m.upper == max(abs(x.lower), abs(x.upper))
+
+
+def test_the_radius_is_a_valid_bound_from_the_ends_and_at_most_one_step_above_it():
+    rng = random.Random(20261018)
+    for _ in range(4000):
+        x = _box(rng)
+        need = max(Fraction(x.value) - Fraction(x.lower), Fraction(x.upper) - Fraction(x.value))
+        assert need <= Fraction(x.radius) <= need + Fraction(math.ulp(x.radius))
+
+
+def test_a_quantity_from_its_ends_is_refused_when_its_value_lies_outside_them():
+    assert Quantity.from_ends(2.0, 1.0, 3.0, METRE).radius == 1.0
+    with pytest.raises(ValueError, match="A0.8"):
+        Quantity.from_ends(4.0, 1.0, 3.0, METRE)
+    with pytest.raises(ValueError, match="A0.8"):
+        Quantity.from_ends(2.0, 3.0, 1.0, METRE)
+    with pytest.raises(ValueError, match="A0.2"):
+        Quantity.from_ends(2.0, 1.0, math.inf, METRE)
+
+
+def test_a_pickled_quantity_keeps_its_value_and_both_ends_bit_for_bit():
+    rng = random.Random(20261019)
+    for _ in range(500):
+        x = _box(rng)
+        back = pickle.loads(pickle.dumps(x))
+        assert (back.value, back.lower, back.upper, back.dimension) == (x.value, x.lower, x.upper, x.dimension)
