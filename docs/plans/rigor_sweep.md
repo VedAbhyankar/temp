@@ -28,6 +28,8 @@ Stated as checkable rules:
 5. Every physical law is a named function or a typed object, with the assumptions it stands on.
 6. Every assumption is enforced in code on the line of its check, citing its id, and raises an exception that names
    the assumption when it fails, wherever a check is possible; where no check is possible, the registry says why.
+   The check is the one named function `enforce` (`creative_mode.md`, sections 1 and 5): in our universe it raises;
+   in creative mode a check whose kind is not `HELD` is recorded and shown, and the run goes on.
 7. Every truncated theory carries its model error (`docs/DATA.md`, "A model's own error").
 8. Every tolerance in the code is derived (from a proven bound, a rounding analysis or a stated model error) and names
    its derivation on its line; a bare `1e-12` is a defect.
@@ -74,6 +76,31 @@ Sprints of 5 to 10 minutes, at most seven agents, as before (`.claude/skills/del
 for the sweep: every mathematics sprint is reviewed by Opus with the proof checked line by line; and every fix lands
 with a test that would have caught the defect.
 
+Refusals (owner items 81, 88 and 89; `creative_mode.md`). Once `creative_mode.md` C1 lands, every new refusal in
+`engine/` and `simulation/`, in a fix sprint or a new tier, is written as one call `enforce(id, holds, message, error,
+lift=kind)`; a bare `raise` is a defect:
+
+- `id` is a string literal naming a registered assumption; `holds` is True, False or `UNDECIDED`, from `decide(a,
+  relation, b)` (C2) wherever a range decides the condition, and a plain boolean where a setting, a count or a type
+  decides it; `error` is the class the refusal raises in our universe; a line that tests two conditions is two calls.
+- The kind is named on each line, by the criterion of `creative_mode.md` section 2, and the review checks it: `HELD`
+  where the check protects a dimension or the vector shape that carries one, where the proof of a range computed past
+  the line uses the condition, or where the computation past the line has no meaning for a refused value (a division
+  by a range holding zero); else `INPUT`, `PRECONDITION` or `EVENT` (section 3 of that plan).
+- A bend's allowed values follow item 88 (4): a limit that comes from an assumption, a law or a model is a call of
+  kind `INPUT` or `PRECONDITION` and goes when its assumption is lifted; a limit that protects a proven range, a
+  dimension or a computation with meaning is a `HELD` call and holds in every mode.
+- A branch the ranges leave undecided (contact or none, stick or slip) follows item 89: the step is subdivided and
+  decided again; where the inputs' own ranges still leave it open, the run carries every outcome under the range that
+  covers them all, in every mode. `enforce(id, UNDECIDED, ...)` is written only where no covering range has meaning.
+- The `liftable` slot of each id is set by its tier's classification sprint (C14); the sprint that routes the
+  refusal leaves it.
+
+The sweep's eight "ids on every refusal" sprints are written in this form and wait for C1 and C2: Tier 1's Sprint
+9, Tiers 2 to 4's Sprint 1, Tier 6's Sprint 2, Tier 7's Sprint 1, Tier 8's Sprint 1, Tier 9's Sprint 3, and the
+functions' S7 and S8 (`creative_mode.md`, section 5). The audits of Tiers 10 to 19 write theirs in this form from the
+start.
+
 ## 5. The gate
 
 A tier's code passes the sweep when `tools/rigor_audit.py` reports no open finding for it, or each remaining finding
@@ -99,11 +126,11 @@ chapters of the book (the book session's, relayed).
 | --- | --- | --- | --- | --- |
 | 0 | 60 | `docs/rigor/tier0_quantity_audit.md` | F1 to F12; F1, F2, F3 merged; F12a listed, F12b in review | not begun |
 | 1 | 50 | `docs/rigor/tier1_vectors_audit.md` | 1 to 12; 5, 7, 8, 10 merged | not begun |
-| 2, 3, 4 | 31, 15, 27 | `docs/rigor/tier2_4_audit.md` | 1 to 17; 2 to 6 merged; 13, 14 decided by items 78, 79 | not begun |
+| 2, 3, 4 | 31, 15, 27 | `docs/rigor/tier2_4_audit.md` | 1 to 17; 2 to 6 merged; 13 decided by items 78 and 89, 14 by item 79; 1 in the `enforce` form | not begun |
 | 5 | 203 | `tier5_calculus_audit.md`, `tier5_lohner_audit.md` | S1 to S15, L1s to L8s; S2, S13 merged | not begun |
 | 6 | 75 | `docs/rigor/tier6_audit.md` | 1 to 12; 1, 4, 5 merged; D2 decided by item 82 | not begun |
-| 7 | 76 | `docs/rigor/tier7_audit.md` | 1 to 14; questions to the owner | not begun |
-| 8 | 152 | `docs/rigor/tier8_audit.md` | 1 to 18; 16 after Tier 5's L2s to L6s | not begun |
+| 7 | 76 | `docs/rigor/tier7_audit.md` | 1 to 14; 10 decided by item 89, 12 and 13 by item 90; 1 in the `enforce` form | not begun |
+| 8 | 152 | `docs/rigor/tier8_audit.md` | 1 to 18; 6 decided by item 89; 16 after Tier 5's L2s to L6s; 1 in the `enforce` form | not begun |
 | 9 | 110 | `docs/rigor/tier9_audit.md`; functions S5 merged, S11 later | 1 to 17; questions to the owner | not begun |
 | 10 | 94 | queued (functions S4 merged, S11) | | not begun |
 | 11a | 100 | queued (functions S1 merged, S12) | | not begun |
