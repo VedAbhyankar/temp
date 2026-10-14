@@ -66,7 +66,7 @@ class Ball(Disc):
 
         I = 2/5 m r²
         """
-        return checked_mass(mass, signs) * self.radius * self.radius * 0.4  # A2.2
+        return checked_mass(mass, signs) * self.radius * self.radius * 2.0 / 5.0  # A2.2
 
     def __repr__(self):
         return f"Ball(radius={self.radius})"

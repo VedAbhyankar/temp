@@ -13,19 +13,38 @@ from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity, bet
 from engine.tier1_vectors import angles
 from engine.tier6_rotation.units import RADIAN_PER_SECOND
 
-AGM_STEPS = 40  # the iterates meet to the last bit within six steps for k' above 1e-12
+AGM_STEPS = 40  # a cap; any step is sound (docs/rigor/tier6_audit.md, section 4.4)
 
 
 def agm(a, b):
     """The arithmetic-geometric mean of two positive numbers, as a proven range (A6.20).
 
-    a ← (a + b) / 2,  b ← √(a b);  b_n ≤ M(a, b) ≤ a_n at every n
+    a ← (a + b) / 2,  b ← √(a b)
+
+    Proof (docs/rigor/tier6_audit.md, section 4.4). For any a₀, b₀ > 0, min(a₀, b₀) ≤ M ≤
+    max(a₀, b₀), and a₁ = (a₀ + b₀) / 2 ≥ √(a₀ b₀) = b₁ in either order (the arithmetic mean is
+    not below the geometric). From n = 1 on, b_n ≤ b_(n+1) ≤ a_(n+1) ≤ a_n, so both sequences are
+    monotone and bounded, with one limit M, and b_n ≤ M ≤ a_n. The interval iterates enclose the
+    exact iterates of every pair in the input boxes (each operation rounds outward), so the span
+    of the two ranges, [min of the lower ends, max of the upper ends], holds M at any stopping
+    index n, the inputs' boxes overlapping or not. Every n is therefore sound, and the best is the
+    one whose span is narrowest: the exact span falls to zero, but the ranges of a_n and b_n grow
+    at each root step, so the computed span falls and then rises. The loop stops at the first
+    step whose span is not narrower than the step before, and returns that step's span through
+    `between`, which takes the same two ends: one of the computed spans, no intersection of two.
     """
+
+    def span(a, b):  # the width of between(a, b)
+        return max(a.upper, b.upper) - min(a.lower, b.lower)
+
+    prev_a, prev_b, prev_span = a, b, span(a, b)
     for _ in range(AGM_STEPS):
-        if (a - b).upper <= 1e-16 * a.value:
-            break
         a, b = (a + b) * 0.5, sqrt(a * b)
-    return between(b, a)  # A6.20: the mean lies between the iterates
+        width = span(a, b)
+        if width >= prev_span:  # A6.20: not narrower, so the step before was the narrowest
+            break
+        prev_a, prev_b, prev_span = a, b, width
+    return between(prev_b, prev_a)  # A6.20: the mean lies in the span of the iterates
 
 
 def _ordered(tensor):

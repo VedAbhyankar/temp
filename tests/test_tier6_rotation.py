@@ -8,6 +8,7 @@ about it. The turning, like the moving, declares its error.
 """
 
 import pytest
+from fractions import Fraction
 
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
@@ -15,6 +16,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
     SECOND,
+    Quantity,
     agrees,
     decimal,
 )
@@ -161,3 +163,13 @@ def test_a_push_at_one_end_of_a_rod_moves_its_far_end_in_the_same_step():
     moved = rod.point(far) - before
     assert agrees(rod.v[0], decimal("0.003", MS)) and rod.omega.value == 0.0
     assert moved[0].lower > 0.0  # steel would hold it still for 192 microseconds (A9.14)
+
+
+def test_a_ball_inertia_holds_exactly_two_fifths():
+    # Sprint 1: a ball's moment of inertia must be exactly 2/5 m r² (D1, A6.2)
+    # The binary64 number 0.4 is not 2/5, so division is required
+    ball = shapes.Ball(Quantity(1.0, METRE))
+    inertia = ball.inertia(Quantity(1.0, KILOGRAM))
+    # Check that 2/5 is within the inertia's range
+    exact_two_fifths = Fraction(2, 5)
+    assert Fraction(inertia.lower) <= exact_two_fifths <= Fraction(inertia.upper)
