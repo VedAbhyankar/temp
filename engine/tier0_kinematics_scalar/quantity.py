@@ -287,7 +287,7 @@ class Quantity:
             raise ValueError(f"a radius cannot be negative: {radius!r}")
         value = float(value)
         radius = float(radius)
-        # Compute lower and upper from value and radius (A0.8)
+        # A0.8: the ends value ∓ radius, rounded outward by the sign of TwoSum's exact error
         s_lower, e_lower = _two_sum(value, -radius)
         lower = math.nextafter(s_lower, -math.inf) if e_lower < 0.0 else s_lower
         s_upper, e_upper = _two_sum(value, radius)
@@ -330,7 +330,7 @@ class Quantity:
         return self
 
     def __reduce__(self):
-        # For pickling, reconstruct using the from_ends method to preserve exact bounds
+        # rebuilt from its value and both ends, bit for bit (A0.4)
         return (
             Quantity.from_ends,
             (self.value, self.lower, self.upper, self.dimension)
@@ -343,14 +343,18 @@ class Quantity:
         """A number at or above max(value - lower, upper - value): the range's half-width (A0.8).
 
         Each difference is rounded up by its exact TwoSum error, so a difference that is
-        exact, as every one below the normal range is, stays as it is."""
-        below, error = _two_sum(self.value, -self.lower)
-        if error > 0.0:  # A0.8: the difference rounded down; one step up holds it
+        exact, as every one below the normal range is, stays as it is. TwoSum is written out
+        in place, since every product and quotient reads the radius twice."""
+        value, lower, upper = self.value, self.lower, self.upper
+        below = value - lower  # TwoSum(value, -lower), as in _two_sum
+        t = below - value
+        if (value - (below - t)) - (lower + t) > 0.0:  # A0.8: rounded down; one step up holds it
             below = math.nextafter(below, math.inf)
-        above, error = _two_sum(self.upper, -self.value)
-        if error > 0.0:  # A0.8
+        above = upper - value  # TwoSum(upper, -value)
+        t = above - upper
+        if (upper - (above - t)) - (value + t) > 0.0:  # A0.8
             above = math.nextafter(above, math.inf)
-        return max(below, above)
+        return below if below > above else above
 
     def widened_by(self, bound):
         """The same value with its radius grown by `bound`: how a method declares its own error.
@@ -370,16 +374,21 @@ class Quantity:
         if other is None:
             return NotImplemented
         _same_dimension(self, other, "add")
-        # Nominal value: s + e = a0 + b0 exactly (TwoSum)
-        s, e = _two_sum(self.value, other.value)
-        # Bounds: [la + lb, ua + ub] for a in [la, ua], b in [lb, ub]
-        # Lower end: when e >= 0, lower = s; when e < 0, lower = nextafter(s, -inf)
-        s_lower, e_lower = _two_sum(self.lower, other.lower)
-        lower = math.nextafter(s_lower, -math.inf) if e_lower < 0.0 else s_lower
-        # Upper end: when e > 0, upper = nextafter(s, +inf); when e <= 0, upper = s
-        s_upper, e_upper = _two_sum(self.upper, other.upper)
-        upper = math.nextafter(s_upper, math.inf) if e_upper > 0.0 else s_upper
-        return _make_from_ends(s, self.dimension, lower, upper)
+        # A0.8: x + y lies in [la + lb, ua + ub]. Each end sum is rounded to nearest, s, with
+        # TwoSum's exact error e (written out in place, as in _two_sum); |e| is at most half the
+        # gap beside s, so s itself holds when e has the outward sign or is zero, and the next
+        # number outward holds otherwise. The nominal value is the sum rounded once (A0.4).
+        a, b = self.lower, other.lower
+        lower = a + b
+        t = lower - a
+        if (a - (lower - t)) + (b - t) < 0.0:
+            lower = math.nextafter(lower, -math.inf)
+        a, b = self.upper, other.upper
+        upper = a + b
+        t = upper - a
+        if (a - (upper - t)) + (b - t) > 0.0:
+            upper = math.nextafter(upper, math.inf)
+        return _make_from_ends(self.value + other.value, self.dimension, lower, upper)
 
     __radd__ = __add__
 
@@ -398,11 +407,12 @@ class Quantity:
         return other + (-self)
 
     def __neg__(self):
-        # For negation: lower of -q = -upper of q, upper of -q = -lower of q
+        # A0.8: -x lies in [-upper, -lower], exactly, since negation never rounds
         return _make_from_ends(-self.value, self.dimension, -self.upper, -self.lower)
 
     def __abs__(self):
-        # For absolute value, the range is from 0 to max(|lower|, |upper|) or the hull if it spans 0
+        # A0.8: |x| for x in [lower, upper] lies in [0, max(|lower|, |upper|)] when the range holds
+        # zero, and between the ends' magnitudes, in order, otherwise; abs never rounds
         abs_lower = abs(self.lower)
         abs_upper = abs(self.upper)
         if self.lower <= 0.0 <= self.upper:
@@ -627,11 +637,16 @@ def _make(value, dimension, radius):
         raise OverflowError(
             "a result left the range of binary64: space and time hold no infinite values (A0.2)"
         )
-    # Compute lower and upper from value and radius
-    s_lower, e_lower = _two_sum(value, -radius)
-    lower = math.nextafter(s_lower, -math.inf) if e_lower < 0.0 else s_lower
-    s_upper, e_upper = _two_sum(value, radius)
-    upper = math.nextafter(s_upper, math.inf) if e_upper > 0.0 else s_upper
+    # The ends: value ∓ radius rounded outward by the sign of TwoSum's exact error (A0.8),
+    # written out in place as in _two_sum, since every product and quotient comes through here
+    lower = value - radius
+    t = lower - value
+    if (value - (lower - t)) - (radius + t) < 0.0:
+        lower = math.nextafter(lower, -math.inf)
+    upper = value + radius
+    t = upper - value
+    if (value - (upper - t)) + (radius - t) > 0.0:
+        upper = math.nextafter(upper, math.inf)
     quantity = object.__new__(Quantity)
     _set(quantity, value, dimension, lower, upper)
     return quantity
