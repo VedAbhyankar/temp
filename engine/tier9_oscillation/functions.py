@@ -41,12 +41,12 @@ def exp(x):
             break
         total = total + term
     tail = abs(term).upper / (1.0 - abs(r.value))  # A9.5: everything the series left out
-    # A9.5: e^ρ − 1 ≤ ρ·U where U ≥ e^ρ (mean value theorem)
-    # For ρ ≥ 0, e^ρ − 1 = ρ e^ξ for some ξ ∈ [0, ρ], so e^ρ − 1 ≤ ρ e^ρ ≤ ρ U.
-    # The spread of e^r over r's range is at most e^(r_mid)(e^ρ − 1) ≤ total.upper · ρ · U.
-    # The product ρ·U is rounded to nearest and enters widened_by, whose _up covers one rounding.
-    if r.radius > 0.0:
-        spread = total.upper * (r.radius * exp(Quantity(r.radius)).upper)
+    # e^(m ± ρ) lies within e^m (e^ρ − 1) of e^m, and e^m ≤ total.upper + tail. For ρ > 0 the
+    # mean value theorem gives e^ρ − 1 = ρ e^ξ, ξ in [0, ρ], so e^ρ − 1 ≤ ρ U with U ≥ e^ρ from
+    # this exp at the exact point ρ, whose radius zero skips this branch and ends the recursion.
+    # The roundings of the products and sums are within _up's 2^-50 in widened_by (A0.8).
+    if r.radius > 0.0:  # A9.5: ρ = 0 spreads nothing, e^0 − 1 = 0
+        spread = (total.upper + tail) * (r.radius * exp(Quantity(r.radius)).upper)  # A9.5
     else:
         spread = 0.0
     found = total.widened_by(Quantity(tail + spread))
