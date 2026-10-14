@@ -209,3 +209,17 @@ def test_quaternion_about_refuses_a_non_unit_axis():
         body.step(decimal("0.001", SECOND))
     # The orientation should be a valid unit quaternion
     assert body.orientation.checked_unit() is body.orientation
+
+
+def test_agm_stops_at_its_narrowest():
+    # Sprint 5: agm should stop at the first step whose hull is not narrower (D3, A6.20)
+    from engine.tier6_rotation.closed_form_space import agm
+
+    result = agm(Quantity(1.0), Quantity(0.5))
+    # The result should be below 1e-12 wide (much narrower than the original 2.75e-9)
+    width = result.upper - result.lower
+    assert width < 1e-12
+
+    # The result should hold the exact AGM value 0.72839551552345343459
+    exact_value = 0.72839551552345343459
+    assert result.lower <= exact_value <= result.upper
