@@ -219,9 +219,32 @@ cited in `engine/` is registered. The review checks each statement against its e
 
 ### Sprint 9: assumption ids on every refusal (D5)
 
-The worker puts the id on the line and in the message of each refusal listed in D5, and changes closed_form.py:66-67
-to `AxisCountError` under A1.2. The test: each refusal's message names its id (one parametrised test). The review
-checks each chosen id against the registry.
+Waits for `docs/plans/creative_mode.md` C1 and C2 (`enforce`, `decide`). Each refusal listed in D5 becomes one call
+`enforce(id, holds, message, error, lift=kind)`, in the form of `creative_mode.md` section 5: `holds` is
+`decide(...)` where a range decides the condition, and the plain boolean where a count, a setting or a type decides
+it; the message keeps its words and `enforce` appends the id; `error` is the line's present class, with
+closed_form.py:66-67 changed to `AxisCountError` under A1.2; the kind is the one the table names, by the criterion of
+`creative_mode.md` section 2. Every A1.2 line is `HELD`. Lines are those of `main` at c9734071.
+
+| Line | Id | Condition | Kind |
+|---|---|---|---|
+| vector.py:34-35 | A1.2 | at least one axis | `HELD`: the vector's shape |
+| vector.py:36-42 | A1.4 | the components quantities of one dimension | `HELD`: a type and a dimension |
+| vector.py:85-92 | A1.2, A1.4 | one axis count, one dimension | `HELD`: a shape (`AxisCountError`) and a dimension (`DimensionError`) |
+| vector.py:128-136, 159-173 | A1.1, A1.2 | a dot or cross product of two vectors of one kind and one axis count; a cross product in two axes or three | `HELD`: a type, a shape, and a product with no meaning in other axis counts |
+| metric.py:30-33 | A1.3 | the largest component decided | `HELD`: `holds` is `UNDECIDED` where the metric has no slope, and `enforce` raises naming A0.11 |
+| metric.py:53-54, 63-64 | A1.3 | a vector; a metric by name | `HELD`: a type, a setting that names no rule |
+| metric.py:75 | A0.11, or the Tier 1 id the review agrees | the length ≠ 0, by `decide` | `HELD`: a unit vector divides by the length |
+| closed_form.py:66-67 | A1.2 | x0, v0 and a of one axis count | `HELD` |
+| particle.py:88-89 | A0.17 | dt > 0, by `decide(dt, ">", ZERO_S)` | `INPUT`: the truncation ½ \|a_i\| dt² encloses the step for either sign of dt, the proof of `creative_mode.md` section 3's fourth example |
+| handedness.py:29-30 | A1.27 | `handed` is +1 or −1 | `HELD`: a setting that names no frame |
+| curvilinear.py:84-85 | A1.24 | n = 3 or 4 | `HELD`: no bound is written for other orders |
+
+Each id's `liftable` slot is left to Tier 1's classification sprint, `creative_mode.md` C14. The test: one
+parametrised test calls each refusal and checks that its message ends with the id in parentheses and that its
+`assumption_ids` is that id; inside `lifting` with a stub ledger that lifts every id, each `HELD` call still raises
+and the `INPUT` call returns False. The review checks each chosen id against the registry and each kind against the
+criterion.
 
 ### Sprint 10: the helix in vector notation (D6, A1.20)
 

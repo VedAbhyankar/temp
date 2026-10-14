@@ -185,3 +185,13 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
     a push's line of action may move is derived from the contact model and the bodies' size, as the physics gives
     it, in place of the fixed 0.1 m. (2), several contact points at once, is open: the owner asked for the option
     of proving it now to be explained.
+91. Tier 7 and Tier 8 (2026-10-15). (1) Several contacts at once are proven now: the impulses solve a linear
+    complementarity problem; projected Gauss–Seidel converges for a positive definite A (Cryer 1971); Mathias and
+    Pang's bound (1990) turns the natural residual into a proven error on every impulse, with a proven lower bound on
+    A's least eigenvalue from an interval Cholesky factorisation; the solver runs until the bound is under the run's
+    tolerance or refuses. The matrix type this needs is built first and grows into `mathematics_advanced.md` 2.2. The
+    rigid model's indeterminacy at exactly simultaneous contacts is named as an assumption, with a preset beside it.
+    (2) Tier 8's solve: the estimate's label sized now; joint-only islands proven after Tier 5's Lohner sprints;
+    contacts and friction proven with (1). (3) Painlevé's paradox: a new assumption names it, the step is refused
+    when its condition holds (a law with no outcome, so held in creative mode too), and a preset with its lesson shows
+    it.
