@@ -81,7 +81,7 @@ theory uses is missing).
 | D6 | chain.py:100-120 | the chain as a string (item 86, `discrete_to_continuous.md`, row "A chain of masses as a string") | defect | no named function gives the frequency's model error (qa)²/24, no assumption names the passage, and no comparison of a chain with the string's law carries the error |
 | D7 | string.py:130-160 | the string's slope, energy and modes | defect | bare floats from `.value` and `math.sin`, `math.pi`; the energy drops the range of μ and of the step; the modes' sum is unbounded in rounding; A9.19's reading in the simulation stands on them |
 | D8 | string.py:59-78 | a pluck of `height` at `at`, `width` either side | defect | the three ranges are dropped (`.value`); the triangle is rounded to the 2⁻⁴⁰ m grid without saying the start is the grid's shape |
-| D9 | driving.py:28; elliptic.py:22; air_drag.py:146; spring.py:36; chain.py:49; string.py:66; closed_form.py:214; oscillator.py:78; oscillation.py:435, 437, 480 | each refusal names its assumption (item 81) | defect | these raise with no id in the message; `cubic_period` with c < 0 reaches `sqrt` of a negative and raises from Tier 0 with no Tier 9 id |
+| D9 | driving.py:28; elliptic.py:22; air_drag.py:146; spring.py:36; chain.py:49; string.py:66; closed_form.py:214; oscillator.py:78; oscillation.py:435, 437, 480; scene.py:1521, 1523 | each refusal names its assumption (item 81) | defect | these raise with no id in the message; `cubic_period` with c < 0 reaches `sqrt` of a negative and raises from Tier 0 with no Tier 9 id |
 | D10 | assumptions.py:42, 72, 88, 221 | the registry says where each assumption is checked, or why it cannot be | defect | A9.2 (no check possible: a `Spring` has no mass parameter) and A9.6 (the bound is computed; nothing to refuse) say neither; A9.4's one check, Ω ≥ 0, raises without the id; A9.16's raise at chain.py:47 names it, and its `if` line at 46 does not |
 | D11 | closed_form.py:168-186, 207-215 | ω of a load on a massive spring; the cubic spring's period | defect | m_s/m ≤ 0 (A2.2 bent) returns a range about 0 for a root that does not exist (run); c < 0 is refused with Tier 0's message |
 | D12 | air_drag.py:47-51; simulation/presets/bounce_drag.py:58-70 | C_d held constant between Re = 10³ and 2 × 10⁵; Morrison's correlation | defect | the span's figures are literature figures in code with no dataset record, source or uncertainty (rule 3); Morrison's correlation sits in a preset module and its fit's own error is not carried (rule 7) |
@@ -91,6 +91,7 @@ theory uses is missing).
 | D16 | oscillator.py:195-206, 220 | the line a body is held on; the side of each anchor | defect | decided on nominal values (`.value != 0.0`, `p.value > here.value`): a velocity whose range leaves the line, or an anchor whose range holds the body, is taken as decided (item 76) |
 | D17 | rigid_limit.py:55-59 | whether a body is rigid within the step | defect | returns False where the range is undecided; item 76 asks for true, false or a refusal |
 | D18 | closed_form.py:189-191 | Rayleigh's ω = √(k/(m + m_s/3)) | defect | a truncated model without its model error: the next term is μ²/90 of ω, μ = m_s/m (section 4.3) |
+| D19 | linear.py:54-62; chain.py:37-39; simulation/oscillation.py:236-262 | a step at or past ω dt = 2 is refused for a chain, ω its highest frequency (A9.7) | defect | `checked_step` is called for a body with a closed form alone (oscillator.py:125); a chain or any other system stepped by `SpringWorld` runs past the limit unrefused, though the registry names `chain.highest_frequency` as A9.7's enforcing function |
 | G1 | closed_form.py:111-133 | the drive near an undamped resonance | gap | where Ω's range holds ω₀ and γ = 0 the division by D² is refused (A0.11), conforming to item 76; the motion has a form valid across resonance, t sin(σt) sinc(δt)/(2σ), σ = (ω₀ + Ω)/2, δ = (ω₀ − Ω)/2, summed as a series in δ²t² as `_near_critical` sums μ²t² |
 | G2 | closed_form.py:25; linear.py:82, 97 | cos and sin of a reduced angle | gap | `_cos_sin` is a private helper reached from another module; Tier 1's `angles` is its home |
 | G3 | closed_form.py:31-143 | the steady and free motions as (P, Q) pairs and rotations | gap | the real form of a complex amplitude f/(ω₀² − Ω² + 2iγΩ); it becomes the complex type when `mathematics_advanced.md` 2.1 lands |
@@ -156,3 +157,343 @@ R5, duplicates (9): 3 defects, 1 gap, 5 false positives.
 
 R6, units (4): 4 defects. stepping.py:95 (the scene time's range is dropped where a drive reads it; the clock's
 radius is kept for the place alone); string.py:59 twice (D8); string.py:140 (D7).
+
+## 3. Dimensions, vector notation and named laws
+
+Dimensions. Every Tier 9 unit is built from Tier 0's and Tier 2's (`units.py`), and every sum checks its dimension.
+The constructors require theirs (`Spring`, `Dashpot`, `ContactSpring`, `DrivingForce`, `AirDrag`, `String`); most
+closed forms and the chain's and the rigid limit's functions do not (G4). An angular frequency and a frequency share
+`PER_SECOND`, as the SI writes rad/s and Hz alike.
+
+Vector notation. Every force is a scalar times a vector: Hooke's pull `separation * (tension / length)`, the
+dashpot's `separation * (b rate / length)`, linear drag `velocity * (−b)`, air drag `velocity * (−κ|v|)`, the drive
+`amplitude * cos(...)`, the lump's centre `place * (1/M)`. The closed forms take quantities or vectors alike. The
+oscillator's calculator projects with a dot product on a unit axis vector and returns `base + along * s`. The
+string's nodes are floats by design (A9.8), a field on a grid.
+
+Named laws. Hooke's law is `Spring.tension`, its energy `Spring.energy`; the dashpot's and the drag's are
+`Dashpot.pull` and `drag`; Hertz's push and energy are the private `ContactSpring._push` and `_energy`, to be named
+`hertz_push` and `hertz_energy` when sprint 2 touches them. The oscillator's motion (`harmonic`, `damped`, `driven`),
+resonance (`driven_response`, `resonant_growth`, `beat_bound`), the periods (`pendulum_period_ratio`,
+`twist_period_ratio`, `cubic_period`), the chain's (`normal_modes`, `dispersion`, `group_speed`, `impedance`,
+`reflected_share`) and the rigid limit's (`steady_push_bound`, `blow_bound`) are named functions. The passage from the
+chain to the string has no function (D6).
+
+## 4. The proofs the sprints rest on
+
+### 4.1 The damped oscillator in every regime (H1, H2, D1)
+
+The equation x'' + 2γx' + ω₀²x = 0 has characteristic roots λ = −γ ± μ, μ² = γ² − ω₀². With C(t) = cosh μt and
+S(t) = sinh(μt)/μ, both even in μ and so entire functions of μ², every solution is
+
+    x = e^(−γt) (x₀ C + (v₀ + γx₀) S),   v = −γx + e^(−γt) (x₀ μ² S + (v₀ + γx₀) C),
+
+since C' = μ²S, S' = C, C(0) = 1, S(0) = 0. For μ² < 0, C = cos ω_d t and S = sin(ω_d t)/ω_d with ω_d = √(−μ²).
+The regime is the sign of μ² = (|γ| − ω₀)(|γ| + ω₀), the sign of |γ| − ω₀, for either sign of γ. The code decides on
+γ − ω₀, which agrees for γ ≥ 0 and for γ < 0 says "under" where |γ| > ω₀ and μ² > 0.
+
+Near μ² = 0 the series C = Σ dⁿ/(2n)!, S/t = Σ dⁿ/(2n + 1)!, d = μ²t², is summed with ranges. After the last term
+kept, each further term of C is the one before times |d|/((2j + 1)(2j + 2)), so the tail is at most the first term
+left out over 1 − |d|/((2n + 1)(2n + 2)), a geometric bound; S's ratios are smaller still. The bound holds at every
+point of d's range, so the widened sum holds C and S over the range.
+
+### 4.2 The driven oscillator and resonance (H3, G1)
+
+With x_p = P cos θ + Q sin θ, θ = Ωt + φ: x_p'' + 2γx_p' + ω₀²x_p = ((ω₀² − Ω²)P + 2γΩQ) cos θ + ((ω₀² − Ω²)Q −
+2γΩP) sin θ. Setting it to f cos θ gives P = f(ω₀² − Ω²)/D², Q = 2fγΩ/D², D² = (ω₀² − Ω²)² + (2γΩ)². At γ = 0,
+Ω = ω₀, x_p = (f/2ω₀) t sin θ gives x_p'' + ω₀²x_p = f cos θ.
+
+For γ = 0 the response from rest is f(cos Ωt − cos ω₀t)/(ω₀² − Ω²) (φ = 0). With σ = (ω₀ + Ω)/2 and
+δ = (ω₀ − Ω)/2, cos Ωt − cos ω₀t = 2 sin(σt) sin(δt) and ω₀² − Ω² = 4σδ, so the response is
+f t sin(σt) sinc(δt)/(2σ), sinc y = sin y / y = Σ (−y²)ⁿ/(2n + 1)!. The series in δ²t² is summed with ranges as 4.1's,
+its tail bounded the same way, and holds through δ = 0, where it gives the resonant (f/2ω₀) t sin ω₀t.
+
+### 4.3 The periods and the spring's mass (H4, D18)
+
+The pendulum's period is 4K(k)/ω₀ with k = sin(θ₀/2), and K(k) = π/(2M(1, k′)), k′ = cos(θ₀/2), so T/T₀ = 1/M(1,
+cos(θ₀/2)). The deck turned by θ against two edge springs that stay vertical stores k b² sin²θ = ½k b²(1 − cos 2θ),
+a pendulum's potential in 2θ, so its amplitude in the pendulum's angle is 2θ₀ and T/T₀ = 1/M(1, cos θ₀). The cubic
+spring m x'' = −kx − cx³ with c > 0 has the energy integral and, by x = A cn(Ωt, κ), Ω² = ω₀² + (c/m)A² and κ² =
+(c/m)A²/(2Ω²), so T = 4K(κ)/Ω. For c < 0, κ² < 0, and K(iκ) = K(κ/√(1 + κ²))/√(1 + κ²) gives the period while
+A² < −k/c (G8).
+
+The load on a massive spring: β tan β = μ, μ = m_s/m, ω² = β² k/m_s. With b = β², tan β = β + β³/3 + 2β⁵/15 + …
+gives b + b²/3 + 2b³/15 + … = μ, so b = μ − μ²/3 + 4μ³/45 + O(μ⁴) and ω² = (k/m)(1 − μ/3 + 4μ²/45 + …). Rayleigh's
+k/(m(1 + μ/3)) = (k/m)(1 − μ/3 + μ²/9 − …) exceeds it by μ²/45 in ω², μ²/90 in ω, the first omitted term. The run
+set Rayleigh's ω against `spring_with_mass`: 1.105e-6 at μ = 0.01 against μ²/90 = 1.111e-6; 1.05e-4 at μ = 0.1
+against 1.11e-4; 6.6e-3 at μ = 1 against 1.1e-2.
+
+### 4.4 The proven bound of a linear run (H6, H17, D15)
+
+Write y = (u, w), the exact flow over h of the free motion φ, one integrator step on the free motion Φ, and the step
+with the forcing S(y) = Φy + g, affine. The exact motion is ŷ(t) = y_p(t) + (free motion of ŷ − y_p), so ŷ_(n+1) =
+φ(ŷ_n − y_p(t_n)) + y_p(t_(n+1)), and the run's y_(n+1) = S(y_n) + r_n = Φ(y_n − y_p(t_n)) + S(y_p(t_n)) + r_n.
+Subtracting, e_(n+1) = φe_n + (Φ − φ)(y_n − y_p(t_n)) + (S(y_p(t_n)) − y_p(t_(n+1))) + r_n.
+
+In the norm ‖y‖² = ω₀²u² + w², the free motion's d‖y‖²/dt = −4γw², so ‖φ‖ ≤ 1 for γ ≥ 0, and for γ < 0,
+d‖y‖²/dt ≤ 4|γ|‖y‖² gives ‖φ‖ ≤ e^(2|γ|h). The error in u is at most ‖e‖/ω₀, in w at most ‖e‖.
+
+A forcing error δ(t) of size at most B acting on the model from rest gives e(T) = ∫G(T − s)δ(s) ds, G the response
+to a unit kick: G(0) = 0, G'(0) = 1. In the norm above, (ω₀G, G') starts at size 1 and does not grow for γ ≥ 0, so
+|G'| ≤ 1, and then |G(t)| ≤ t. So |e(T)| ≤ BT²/2 and |e'(T)| ≤ BT, the growth `advance` adds. For γ < 0 the same
+argument carries the factor e^(2|γ|T).
+
+`pull_beyond` needs the largest |s − c| over the step. For γ ≥ 0 and no drive, the model's state about its balance
+has a non-increasing norm, so over the step |s − s_eq| ≤ ‖y(t_n)‖/ω₀ plus the run's declared error, and |s − c| ≤
+|s_eq − c| + that. With a drive, add the steady swing's √(P² + Q²) to the bound and the free part's norm about it.
+
+### 4.5 The chain's modes and the passage to the string (H7, H8, D6)
+
+The fixed chain's matrix K/m = (k/m) tridiag(−1, 2, −1) of order N has the eigenvectors sin(njπ/(N + 1)) and the
+eigenvalues (k/m)(2 − 2 cos(nπ/(N + 1))) = 4(k/m) sin²(nπ/(2(N + 1))), by the identity sin((j − 1)α) + sin((j + 1)α) =
+2 cos α sin jα, with sin(0) = sin((N + 1)α) = 0 at the walls. The free chain's ends have 1 on the diagonal; cos(n(2j −
+1)π/(2N)) satisfies the same identity and the mirror conditions u_0 = u_1, u_(N+1) = u_N. The fixed-free chain takes
+sin((2n − 1)jπ/(2N + 1)) with u_0 = 0 and u_(N+1) = u_N. Each matrix is symmetric, so its eigenvectors are orthogonal.
+
+The string of the same length L = (N + 1)a, tension ka and mass per length m/a carries waves at c = a√(k/m), and its
+n-th mode at cq, q = nπ/L. The chain's n-th mode is 2√(k/m) sin(qa/2). With x = qa/2, the ratio is sin x / x, and
+0 ≤ 1 − sin x / x ≤ x²/6 for every real x, since x − x³/6 ≤ sin x ≤ x for x ≥ 0. So the chain's frequency falls
+short of the string's by at most (qa)²/24 of itself, the criterion qa and the model error of the passage. The group
+speed falls short by at most (qa)²/8, since 1 − cos x ≤ x²/2. Neither bound needs a refusal: each holds at every qa,
+and a comparison combines it with the measured σ (`docs/DATA.md`).
+
+### 4.6 The rigid limit (H9)
+
+A uniform bar of length L, cross-section A, density ρ and sound speed c, pushed at s = 0 by F, M = ρAL, a = F/M.
+Write u = ½at² + φ(s) + w. The wave equation gives φ'' = a/c²; the pushed end's stress EAu_s = −F gives φ'(0) = −aL/c²
+and the free end φ'(L) = 0; so φ' = (a/c²)(s − L) and, with mean zero, φ = (a/c²)(s²/2 − Ls + L²/3), whose largest
+size is aL²/(3c²) at s = 0. The rest w solves the wave equation with free ends from −φ at rest; reflected evenly at
+both ends, d'Alembert's formula gives |w| ≤ max|φ| and |w_t| ≤ c max|φ'| = aτ. So |u − ½at²| ≤ (2/3)aτ².
+
+### 4.7 The string's rounding, its continuum error and its slope (H12, D4, D5, A9.11)
+
+Rounding. A leapfrog mode with sin(θ/2) = r sin(x/2) carries a perturbation δ put into u^(m+1) to step n as
+δ sin(kθ)/sin θ, k = n − m, and |sin kθ| ≤ k|sin θ|. The node vector's Euclidean norm is at most √(N + 1) times its
+largest entry; the modes are orthonormal in the inner product with weight ½ at a free end, which costs √2 more; and
+the largest entry is at most the norm. So each step's worst rounding e_m reaches step n at most √(2(N + 1)) k e_m.
+
+The radius's own arithmetic. Σe and Σme summed in floats carry a relative error up to (n − 1)u each (u = 2⁻⁵³), and
+n Σe − Σme cancels about half, so the result's relative error reaches about 3nu. Held as `Fraction`s, both sums are
+exact (each e_m is a float, a dyadic rational), the difference is exact, and one `float` conversion, one correctly
+rounded `math.sqrt` and one product, each followed by `math.nextafter` toward infinity, bound the radius from above.
+
+The continuum. At r < 1 the run is the chain stepped in time. For a string fixed at both ends, let F be the start,
+linear between nodes, with slope jumps J_i. Its sine coefficients are b_n = (2/L)∫F sin(nπs/L) ds; integrating by parts
+twice, F'' = Σ J_i δ(s − s_i), so |b_n| ≤ 2LΣ|J_i|/(nπ)². On the nodes, sin(nπj/N) for n ≥ N equals ± a lower mode's
+(aliasing), so the nodes' coefficients b̂_n (n < N) differ from b_n by the aliased tail. The continuum at the nodes is
+Σ_n b_n sin(nπj/N) cos(ω_n t), the run Σ_(n<N) b̂_n sin(nπj/N) cos(kθ_n), ω_n dt = r nπ/N. Their gap at a node is at
+most
+
+    Σ_(n<N) |b̂_n| min(2, k |θ_n − r nπ/N|) + 2 Σ_(n≥N) |b_n|,
+
+and Σ_(n≥N) 1/n² ≤ 1/(N − 1) gives the tail at most 4LΣ|J_i|/(π²(N − 1)). At r = 1, θ_n = nπ/N, and the first sum
+vanishes, and the gap itself is zero (H13); the bound serves r < 1. In the run of section 1 (L = 1 m, N = 50, the
+pluck's three kinks with Σ|J_i| = 0.2) the tail bound is 1.65e-3 m, beside the 1.1e-3 m found.
+
+The slope. A string of constant tension T moving sideways obeys ρu_tt = T ∂_s(u_s/√(1 + u_s²)) = T u_ss (1 +
+u_s²)^(−3/2). The linear wave equation leaves out a relative 1 − (1 + u_s²)^(−3/2) ≤ (3/2)u_s², the first omitted
+term, the model error of A9.11. An elastic string's tension also grows with its stretch, a term of the same order
+(G. F. Carrier, "On the non-linear vibration problem of the elastic string", Quarterly of Applied Mathematics 3, 1945,
+157-165), carried as a labelled estimate of the same size. The binomial series of (1 + y)^(−3/2) converges for
+|y| < 1, so the expansion breaks down at |u_s| = 1, where the refusal belongs (`docs/DATA.md`); the flag at 0.1 is a
+fixed threshold in its place.
+
+## 5. The simulation's checks
+
+| id | where | how it is enforced | verdict |
+|---|---|---|---|
+| A9.7 | oscillator.py:125; linear.py:58 | `checked_step` raises with the id for a body with a closed form | holds there; chains unrefused (D19) |
+| A9.17 | scene.py:2418-2422; oscillation.py:244-252 | raises with the id: a shaped or static body, a body in a field | holds |
+| A9.18 | oscillation.py:236-285, 345-410 | the heat and work by the trapezoid over the step, the stored energy read | holds as a reading; the trapezoid's error is undeclared (sprint 17) |
+| A9.19 | oscillation.py, the string's reading | the string's energy beside its radius | stands on D7 |
+| A9.20, A9.21 | scene.py:1513-1532; rigidity.py | a point body or an unknown material refused | the raises at 1521 and 1523 lack the ids (D9) |
+| A9.24, A9.25 | oscillator.py:148-207; oscillation.py:332-343 | `why_no_form` returns its id; `check` raises with A9.25 when the closed form and the run's ranges do not overlap | holds; the line is decided on nominal values (D16); the pull is read at the step's start (D15) |
+| A9.26 | oscillation.py:441-443, 603-616 | a chain whose sound reaches light refused with the id | holds |
+| A9.28 | oscillation.py:287-304 | a body outside its drag's regime flagged with the span | holds as a flag; two-valued (G6) |
+| A9.9 | oscillation.py:317-330 | at r = 1 the nodes against d'Alembert's within the radius, raised with the id | holds; d'Alembert's ½(F(j + n) + F(j − n)) is exact for a pluck on the 2⁻⁴⁰ m grid |
+
+## 6. The fix sprints, in order
+
+Each sprint is one worker's 5 to 10 minutes, with a test that would have caught the defect. Line numbers are those of
+757af9c2. None touches `quantity.py` or the shared registries beyond Tier 9's rows, so the sprints run beside other
+tiers' (`rigor_sweep.md`, section 7).
+
+### Sprint 1: the regime on μ² (D1, A9.15)
+
+In `closed_form.py`, `regime` decides on `gap = abs(gamma) - omega0`: "critical" where the gap is exactly zero, "under"
+where `gap.upper < 0.0`, "over" where `gap.lower > 0.0`, else "undecided" (section 4.1: the sign of μ² is the sign of
+|γ| − ω₀). Its docstring and A9.15's registry text say |γ|. `damped` needs no other change: "under" now implies μ² < 0
+surely, and `_over` holds for either sign of γ. The test, in `tests/test_tier9_mathematics.py`:
+`regime(Quantity(1.0, PER_SECOND), Quantity(-2.0, PER_SECOND)) == "over"`, and `damped(1 m, 0, 1 s⁻¹, −2 s⁻¹, 2 s)`
+holds e⁴(cosh 2√3 − 2 sinh(2√3)/√3) = −133.0800 m (−133.07995789…), the value worked in the test with `decimal` to 30 digits.
+
+### Sprint 2: 2/3, 4/3 and 8/15 exactly (D2, A9.12, A9.14)
+
+`rigid_limit.py:41` becomes `abs(acceleration) * crossing * crossing * 2.0 / 3.0`; `spring.py:170` ends
+`* compression * 4.0 / 3.0`; `spring.py:176` becomes `return found * 8.0 / 15.0`. `Quantity.__truediv__` counts the
+quotient's rounding (quantity.py:379-400), where a product by `2.0 / 3.0` takes a binary64 number below 2/3 as exact.
+Rename `_push` and `_energy` to `hertz_push` and `hertz_energy` with Hooke's branch kept. The tests: at E = R = d = 1,
+the push holds `Fraction(4, 3)` and the energy `Fraction(8, 15)`; `steady_push_bound(1 m/s², 1 s).upper` is at least
+`Fraction(2, 3)`.
+
+### Sprint 3: the ids on every refusal, and the registry's reasons (D9, D10; A9.2, A9.4, A9.6, A9.16, A9.23)
+
+Add the id to each message: driving.py:28 "(A9.4)"; elliptic.py:22 "(A9.23)"; air_drag.py:146 "(A9.27)"; spring.py:36
+"(A9.1)"; chain.py:49 "(A9.16)"; string.py:66 "(A9.8)"; oscillator.py:78 "(A9.25)"; oscillation.py:435 and 437
+"(A9.16)", 480 "(A9.13)"; scene.py:1521 "(A9.20)", 1523 "(A9.21)". Put `# A9.16` on chain.py:46. In
+`assumptions.py`, A9.2's text adds "No check is possible: a `Spring` holds no mass; a spring with mass is a chain."
+and A9.6's adds "The bound is computed on every step; nothing is refused." The test: each of these refusals raised in
+a loop, its message holding the id.
+
+### Sprint 4: one arithmetic-geometric mean (D3, A9.23)
+
+Delete `STEPS` and `arithmetic_geometric_mean` from `engine/tier9_oscillation/elliptic.py` and import
+`arithmetic_geometric_mean` from `engine/tier8_constraints/elliptic.py`, which stops at its narrowest bracket (Tier 9
+may import Tier 8). Tier 9's `complete_elliptic_k(k)` and `period_ratio` stay, calling it; `closed_form.py` imports
+the mean from Tier 8 as well. The test: `arithmetic_geometric_mean(Quantity(1.0), Quantity(0.5))` is at most 2.5e-15
+wide (Tier 8's gives 2.0e-15, 18 ulps; Tier 9's gave 3.2e-14), and the existing period tests pass. The one home below
+Tier 6, shared with Tier 6's `agm` (its audit's sprint 5), is the operators inventory's.
+
+### Sprint 5: the string's radius summed exactly (D4, A9.8)
+
+In `string.py`, `self._sum` and `self._weighted` start as `Fraction(0)` (in `__init__`, `pluck` and `restart`), and
+`step` adds `Fraction(worst)` and `self.steps * Fraction(worst)`. Line 117 becomes: `excess = n * self._sum -
+self._weighted`; `root = math.nextafter(math.sqrt(2.0 * (last + 1)), math.inf)`; `self.radius =
+math.nextafter(math.nextafter(float(excess), math.inf) * root, math.inf)`, the comment citing section 4.7. The margin
+`1 + 1e-12` goes. The test: a string at r = 0.5 with a pluck off the grid's exact values (height 0.0123 m), 50 steps;
+the radius is at least the `Fraction` value of √(2(N + 1)) (n Σe − Σme) computed in the test from a copy of the step's
+`worst` values, with √ bounded below by `Fraction(math.sqrt(...))` less one ulp.
+
+### Sprint 6: the bent inputs refused (D11, A2.2, A9.23)
+
+In `spring_with_mass`, after `mu = spring_mass / load`: `if mu.lower <= 0.0:  # A2.2 bent: β tan β = m_s/m has its
+root on (0, π/2) only for m_s/m > 0`, raising "... (A2.2)". In `cubic_period`: `if cubic.lower < 0.0:  # A9.23: the
+softening spring's period waits on the imaginary modulus`, raising "... (A9.23)". The tests: m_s/m = −0.5 and c = −0.4
+N/m³ each raise with the id.
+
+### Sprint 7: Rayleigh's model error (D18)
+
+Add `rayleigh_model_error(load, spring_mass, frequency)` to `closed_form.py`: `frequency * mu * mu / 90.0`, μ =
+m_s/m, its docstring the expansion of section 4.3 and the label "the first omitted term (docs/DATA.md)". Callers that
+set Rayleigh's frequency beside a run combine it in quadrature with the run's σ. The test: at μ = 0.01 and 0.1, the
+gap between `rayleigh_frequency` and `spring_with_mass` lies within 1.1 times the model error and above 0.9 times it.
+
+### Sprint 8: the chain as a string (D6, item 86)
+
+Add to `chain.py` `continuum_frequency_error(wavenumber, spacing)`, returning `qa * qa / 24.0` with the proof of
+section 4.5 in its docstring, and `string_frequency(n, count, mass, stiffness, ends)`, the string's c q_n for the
+chain's length. Register A9.29, "A chain read as a string": the criterion qa, the frequency's model error (qa)²/24 and
+the group speed's (qa)²/8, combined with σ in any comparison; no refusal, since each bound holds at every qa. The
+enforcing functions are the two new ones and `long_wave_error`. The test: for a fixed chain of 10 masses, every mode's
+`normal_modes` frequency lies below the string's by at most its `continuum_frequency_error` share, and the highest
+mode's error is at least a quarter of that share (the bound is sharp in order).
+
+### Sprint 9a: the string's continuum tail (D5, A9.8)
+
+Add `String.continuum_tail()` for a string fixed at both ends: the slope jumps J_i of the start (differences of
+successive slopes, worked with ranges from the node values), and 4LΣ|J_i|/(π²(N − 1)) with Tier 1's π (section 4.7).
+For free or periodic ends it raises "the continuum bound is built for fixed ends (A9.10)". The test: the run of
+section 1 (50 cells, r = 0.5, pluck at 0.3 m, width 0.2 m, height 0.01 m) has the tail bound 0.8/(49π²) m =
+1.654e-3 m within its range.
+
+### Sprint 9b: the string's continuum phase term (D5, A9.8)
+
+Add `String.continuum_error()`: the nodes' sine coefficients b̂_n of the start (n < N) with ranges, θ_n from
+sin(θ_n/2) = r sin(nπ/(2N)) by bisection with ranges (the way `spring_with_mass` finds β), and Σ|b̂_n| min(2,
+k|θ_n − rnπ/N|) plus 9a's tail, at the string's step count k. Record its value beside `radius` on each step. A9.8's
+text adds the passage and its criterion. The test: the gap of section 1's run (1.1e-3 m at 200 steps) lies within
+`continuum_error()`, and at r = 1 the phase term is zero.
+
+### Sprint 10: the string's readings as quantities, and the pluck's ranges (D7, D8, A9.11)
+
+`largest_slope` returns a `Quantity` (dimensionless) from the node differences over `self.spacing`; `energy` works in
+quantities from `mass_per_length`, `self.spacing`, `self.speed` and `self.dt` with the nodes as `Quantity(u, METRE,
+self.radius)`; `modes` uses Tier 1's `sin` and `PI`. `pluck` keeps its grid and raises "a pluck's at, width and height
+are points; the start is the grid's shape (A9.8)" when any has a radius, and its docstring says the start is the
+triangle rounded to the 2⁻⁴⁰ m grid. A9.11 becomes a model error: `slope_model_error()` returns 1.5 times the largest
+slope squared (section 4.7), and `small_slopes` gives way to a refusal at a slope whose range reaches 1. The tests: the
+energy's range holds the energy worked in `Fraction` from the same nodes; a pluck with a radius raises; a slope of 0.2
+reports a model error of 0.06.
+
+### Sprint 11: the pull over the whole step (D15, A9.25)
+
+In `oscillator.py`, `pull_beyond` takes the reach |s − c| as |s_eq − c| + ‖y‖/ω₀ + the bound so far, ‖y‖ the norm of
+the body's state about the balance at the step's start (section 4.4), with the drive's √(P² + Q²) added where there
+is one; `advance` multiplies the model error's growth by `bound.growth(h)` where γ < 0. The test: a body on a spring
+in Earth's pull, started 0.5 m from its balance, moving, with a step that straddles a turning point, has a pull bound
+at least 3GM(s_turn − c)²/r⁴ at its turning point s_turn from the closed form.
+
+### Sprint 12: decisions by the ranges (D16, D17, G6; A9.14, A9.25, A9.27)
+
+In `oscillator._find_line`, an off-line component is zero only where its range is the point zero (`.lower == 0.0 ==
+.upper`); a range that holds zero and more raises "... is undecided on the line (A9.25)". In `_calculator`, the
+anchor's side is decided on `(p - here)`'s range, refused with A9.25 where it holds zero. `rigid_within_step` and
+`AirDrag.inside` return True, False, or raise `IndeterminateError` citing A9.14 or A9.27 where the range is undecided;
+`note_regimes` catches the latter and flags the span as undecided. The tests: one per decision, at a range that
+straddles.
+
+### Sprint 13: the stable step for every system (D19, A9.7)
+
+Add `highest_frequency_bound(system)` to `system.py`: for zero-rest-length springs without a cubic term,
+ω_max² ≤ max_i 2Σ_(springs at i) k/m_i, by Gershgorin's theorem on M⁻¹K, whose rows hold Σk/m_i on the diagonal and the
+same sum off it; for a chain of equal masses this is 4k/m, the closed form's top. `Oscillation.step` calls
+`linear.checked_step(scene.integrator, bound, dt)` for each system before stepping; a system with a rest length or a
+cubic term takes the tangent stiffness k + 3c s² at the current stretch, labelled an estimate in the message. The test:
+a chain of 5 masses of 1 kg on 100 N/m springs at dt = 0.11 s under Verlet raises with A9.7 (2√100 × 0.11 = 2.2).
+
+### Sprint 14: the estimates labelled (D13, D14; A9.6, A9.13)
+
+This waits on the Tier 5 audit's form for a labelled estimate (A0.27, A5.6). Then `SpringWorld.step` marks its widened
+ranges with it, `meetings` decides by the ranges where they decide and by the midpoint under the A0.27 label where
+they do not, and the lag's docstring calls it an estimate. The test: a chain's place after a step carries the label;
+a meeting at an undecided step is logged as estimated.
+
+### Sprint 15: the sphere's drag as data (D12, A9.27)
+
+Move `SPHERE_REGIME` and the coefficients of Morrison's correlation (bounce_drag.py:58-70) into
+`simulation/datasets/sphere_drag.py`, a record with Morrison's source as `ball_limits.py:21, 49` cites it, the
+correlation's stated span (up to Re = 10⁶), and the regime's ends with their source; register it, and read it from
+`air_drag.py` (the default regime) and both preset modules. The model error waits on the owner (question 2). The test:
+the record's fields are present and the presets' C_d match their values before the move.
+
+### Sprint 16: the drive through resonance (G1, A9.15)
+
+Add `_through_resonance(f, omega0, drive, phase, t)` to `closed_form.py`, the response t sin(σt) sinc(δt)/(2σ) of
+section 4.2 summed as a series in δ²t² with 4.1's tail, for γ exactly zero; `driven` calls it where Ω's range holds
+ω₀. The test: Ω = ω₀ ± 1e-9 gives a range holding both the resonant form at Ω = ω₀ and the off-resonance form at
+Ω = ω₀ + 1e-9.
+
+### Sprint 17 onward: the widenings and the work of other audits
+
+Named `square`, `cube` and `tanh` (from Tier 0 where the elementary functions audit puts them) at spring.py:52, 68-70,
+air_drag.py:122-125, closed_form.py:212-214, elliptic.py:37 (G5); `require` at the entry of the chain's, the rigid
+limit's and the closed forms' functions (G4); the trapezoid's error of A9.18's heat, |f''|dt³/12 per step with f the
+dissipated power. From other audits: Tier 9's exp and log become Tier 0's (elementary functions S5, S11);
+`richardson` becomes Tier 5's named function (operators inventory); `_cos_sin` moves to Tier 1's `angles` (G2); the
+phasor becomes the complex type (G3) and unequal chains get proven spectra (G7) when `mathematics_advanced.md` 2.1 and
+2.2 land.
+
+## 7. For the owner
+
+The code is sound over almost all of its range: every closed form, the proven bound of a linear run, the chain's
+modes and the string's rounding enclose the exact values in every run made (7100 checks, 0 failures). The defects are
+a regime decided on the wrong quantity for a fed damping (D1), three constants taken as exact (D2), a stopping rule
+that never stops in a third copy of the mean (D3), an underived margin (D4), passages and truncations without their
+model error (D5, D6, D18, A9.11), estimates that read as proofs (D13, D14), decisions on nominal values (D14, D16, D17),
+the stable step unchecked for chains (D19), and refusals without their ids (D9, D10).
+
+Five questions.
+
+1. A chain of springs along a line is linear. Its run can carry the proven bound of the single oscillator, mode by
+   mode (G9), where it now carries the half-step estimate. Recommended: build it, and keep the estimate for the
+   nonlinear systems alone.
+2. Morrison's correlation prints no residual (D12). Its model error can be (a) the residual of a fit to Schlichting's
+   plotted points, digitised, as Tier 14e takes a fit's; (b) the spread of C_d over the regime, 0.39 to 0.48, as a
+   labelled estimate; or (c) the note that the source gives no uncertainty. Recommended: (a), with (b) until it lands.
+3. The string at r < 1 differs from the continuous string by 1.1e-3 m in a 1 cm pluck after 200 steps (D5). Its
+   error can be proven (sprints 9a and 9b), or the scene can hold strings at r = 1, where the error is zero.
+   Recommended: prove it, and keep r = 1 the default.
+4. A9.11's flag at a slope of 0.1 is a fixed threshold. Recommended: carry the model error (3/2)(du/ds)² beside the
+   run and refuse at a slope of 1, where the expansion breaks down (section 4.7).
+5. A softening cubic spring (c < 0) has an exact period by the imaginary modulus (G8). Recommended: refuse it now
+   (sprint 6) and build the period after sprint 4.
