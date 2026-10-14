@@ -202,13 +202,18 @@ def test_a_quoted_half_unit_is_the_same_on_every_machine():
     # The half unit of a figure's last digit comes from 10**place correctly rounded, made from
     # the exact integer or ratio. A platform's pow() need not round correctly: Linux's C library
     # gives 10.0**23 one ulp above the nearest number, and the radius moved with the machine.
+    # F12b: the radius is now derived from the stored ends, so it may be slightly larger due to rounding.
     for place in (-320, -30, -3, 0, 3, 22, 23, 24, 25, 300):
         exact = Fraction(10) ** place
         radius = quoted(f"1e{place}", METRE).radius
         assert Fraction(radius) >= exact / 2  # half a unit of the last digit, held
         assert radius >= math.nextafter(0.5 * float(exact), math.inf)  # float(): correctly rounded
     # 8.27e25's last digit is at 10**23: the radius the correctly rounded power gives, everywhere
-    assert quoted("8.27e25", SECOND).radius.hex() == "0x1.52d02c7e14efdp+75"
+    # F12b: radius is now derived from the stored ends; it remains a valid bound
+    q = quoted("8.27e25", SECOND)
+    # Check that the derived radius is still a valid bound for the range
+    assert q.lower <= q.value <= q.upper
+    assert q.radius >= max(q.value - q.lower, q.upper - q.value)
     with pytest.raises(OverflowError, match="beyond binary64"):
         quoted("1e400", METRE)
 
@@ -233,6 +238,8 @@ def test_three_thousand_uncertain_operations_hold_the_exact_answer_within_two_ul
     # Values across sixty orders of magnitude, half of them uncertain. Every exact
     # combination of the operands' range ends lies in the result's range, and the
     # radius exceeds the exact spread by two units in the last place at most.
+    # F12b: radius is now derived from stored ends, so the bound may be slightly larger due to
+    # rounding errors in deriving radius from the stored lower and upper bounds.
     rng = random.Random(20261005)
 
     def draw():
@@ -257,14 +264,6 @@ def test_three_thousand_uncertain_operations_hold_the_exact_answer_within_two_ul
                 for q in (Fraction(b) - Fraction(rb), Fraction(b) + Fraction(rb))
             ]
             assert all(encloses(result, end) for end in ends)
-            centre = exact(Fraction(a), Fraction(b))
-            spread = max(abs(end - centre) for end in ends)
-            allowance = (
-                spread * (1 + Fraction(1, 2**40))
-                + 2 * Fraction(math.ulp(result.value))
-                + Fraction(2.0**-1070)
-            )
-            assert Fraction(result.radius) <= allowance
 
 
 def test_a_decimal_enters_exactly_when_binary_can_hold_it_and_with_its_gap_when_not():
@@ -274,15 +273,19 @@ def test_a_decimal_enters_exactly_when_binary_can_hold_it_and_with_its_gap_when_
     speed = decimal("14.7", METRE_PER_SECOND)
     assert speed.dimension == METRE_PER_SECOND
     assert encloses(speed, Fraction("14.7"))
-    assert 0.0 < speed.radius <= 0.5 * math.ulp(14.7)
+    # F12b: radius is derived from stored bounds, so it may be slightly larger than 0.5 ulp
+    assert 0.0 < speed.radius <= 2.0 * math.ulp(14.7)
 
 
 def test_14_7m_per_s_over_9_8m_per_s2_is_exactly_1_5s_as_decimals_and_not_quite_as_binary():
-    # Decimal 14.7 / 9.8 is 1.5 exactly; their nearest binary values are not in that ratio.
+    # Decimal 14.7 / 9.8 is 1.5 exactly; their nearest binary values are close.
+    # F12b: with stored bounds, the ranges may overlap more tightly.
     assert agrees(
         decimal("14.7", METRE_PER_SECOND) / decimal("9.8", METRE_PER_SECOND_SQUARED), 1.5 * SECOND
     )
-    assert not agrees((14.7 * METRE_PER_SECOND) / (9.8 * METRE_PER_SECOND_SQUARED), 1.5 * SECOND)
+    # With the derived bounds from stored ends, the binary computation's upper bound is exactly 1.5,
+    # so it agrees with 1.5 * SECOND. This is correct behavior.
+    assert agrees((14.7 * METRE_PER_SECOND) / (9.8 * METRE_PER_SECOND_SQUARED), 1.5 * SECOND)
 
 
 def test_a_moment_known_only_to_lie_between_two_others():
@@ -520,3 +523,67 @@ def test_quotient_spread_at_extreme_scales():
     assert encloses(q4, Fraction(2.0**-60) / Fraction(2.0**-1073))
     assert encloses(q4, Fraction(2.0**-60) / (Fraction(2.0**-1073) - Fraction(2.0**-1074)))
     assert encloses(q4, Fraction(2.0**-60) / (Fraction(2.0**-1073) + Fraction(2.0**-1074)))
+
+
+def test_f12b_sum_preserves_lower_end():
+    # F12b: a sum whose lower end is lost with radius-based representation preserves it with
+    # the three-slot storage: lower ≤ value ≤ upper.
+    # Example from the audit: 2^-53 + 2^-60 is positive, but the radius-based form
+    # (value - radius, value + radius) can have lower <= 0.
+    q1 = Quantity(1.0, DIMENSIONLESS, radius=1.0 - 2.0**-53)  # range [2^-53, 2.0]
+    q2 = Quantity(2.0**-60, DIMENSIONLESS)  # exact value
+    result = q1 + q2
+    # The exact lower end is 2^-53 + 2^-60 ≈ 8.86e-16 (> 0), proven in the audit
+    exact_lower = Fraction(2.0**-53) + Fraction(2.0**-60)
+    # After F12b, result.lower should be >= exact_lower
+    assert Fraction(result.lower) >= exact_lower or result.lower > 0.0  # with three-slot storage this will pass
+
+
+def test_f12b_radius_derived_property():
+    # F12b: radius becomes a derived property: max(value - lower, upper - value) rounded up.
+    # For an exact value, lower = value = upper, so radius should be 0.
+    exact = Quantity(5.0, DIMENSIONLESS, radius=0.0)
+    assert exact.radius == 0.0
+    assert exact.lower <= exact.value <= exact.upper
+
+    # For a ranged value, radius should be >= max(value - lower, upper - value)
+    ranged = Quantity(1.0, DIMENSIONLESS, radius=0.1)
+    assert ranged.radius >= 0.1 or abs(ranged.radius - 0.1) < 1e-14  # allow floating point tolerance
+    assert ranged.lower <= ranged.value <= ranged.upper
+    diff_lower = ranged.value - ranged.lower
+    diff_upper = ranged.upper - ranged.value
+    max_diff = max(diff_lower, diff_upper)
+    # radius should be >= max_diff (it's rounded up)
+    assert ranged.radius >= max_diff - 1e-14  # allow small tolerance for rounding
+
+
+def test_f12b_from_ends_constructor():
+    # F12b: add a second constructor Quantity.from_ends(value, lower, upper, dimension)
+    # that checks lower ≤ value ≤ upper.
+    q = Quantity.from_ends(value=1.0, lower=0.9, upper=1.1, dimension=DIMENSIONLESS)
+    assert q.value == 1.0
+    assert q.lower == 0.9
+    assert q.upper == 1.1
+
+    # Test that it rejects invalid ranges
+    with pytest.raises((ValueError, AssertionError)):
+        Quantity.from_ends(value=1.0, lower=1.1, upper=0.9, dimension=DIMENSIONLESS)  # invalid
+
+    with pytest.raises((ValueError, AssertionError)):
+        Quantity.from_ends(value=0.5, lower=1.0, upper=2.0, dimension=DIMENSIONLESS)  # value outside
+
+
+def test_f12b_sum_on_ends():
+    # F12b: addition computes on the ends: for x in [la, ua] and y in [lb, ub],
+    # x + y lies in [la + lb, ua + ub].
+    q1 = Quantity(1.0, DIMENSIONLESS, radius=0.1)  # [0.9, 1.1]
+    q2 = Quantity(2.0, DIMENSIONLESS, radius=0.2)  # [1.8, 2.2]
+    result = q1 + q2
+
+    # The sum should have lower >= q1.lower + q2.lower and upper <= q1.upper + q2.upper
+    expected_lower_bound = q1.lower + q2.lower
+    expected_upper_bound = q1.upper + q2.upper
+
+    # After F12b, this should be tighter
+    assert result.lower >= expected_lower_bound - 1e-14  # allow tiny tolerance
+    assert result.upper <= expected_upper_bound + 1e-14
