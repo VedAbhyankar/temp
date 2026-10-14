@@ -136,3 +136,22 @@ option in each.
     binary64 loop goes.
 84. The tennis racket is built from a measured racket: a dataset record of its moments of inertia with source and least
     count, read by the preset; the ellipsoid stays as an idealisation with its limit named.
+
+## The owner's notes of 2026-10-14
+
+85. The port and the optimisation, at the end. After the restructuring (Phase R), the engine is mapped to an
+    efficient compiled language such as C++, optimised hard, and kept easy for a person to read in the code itself as well as in its docstrings. Optimisation in general: the `Quantity`, the error validation and the dimension checks
+    are optimised, reduced or removed as appropriate. The coordinator's reading, to plan by: a dimension check moves
+    to compile time where the type system can carry it (no cost at run time); range arithmetic uses the hardware's
+    directed rounding; a run-time check goes only where a proof or the type system makes it redundant, the proof
+    cited where the check stood; the reference engine stays as the oracle every fast result is tested against.
+    Plan: `tier15_onward.md`, "Phase R", stage 8.
+86. From discrete to continuous, everywhere. The book takes up, rigorously and as part of its argument, how the
+    mathematics and the physics pass from the discrete to the continuous: charge carried by discrete particles and
+    treated as a continuous density and a current; time taken as continuous and the derivative that rests on it;
+    sums becoming integrals, steps becoming flows, grids becoming fields, the dQ of the laws. The code enforces each
+    passage by the criterion the mathematics gives for it, with its model error, and presets show the passage. Plan:
+    `discrete_to_continuous.md`.
+87. Watch the Haiku agents' success by kind and complexity of task. Where a kind fails often, launch, with some
+    chance, a Sonnet 5.5 agent at high effort in place of Haiku for a task of that kind, and keep the record (this
+    amends the rule of 2026-10-11 that no Sonnet is used; `.claude/skills/delegation/SKILL.md`, "Escalation").
