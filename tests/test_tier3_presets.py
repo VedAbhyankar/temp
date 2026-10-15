@@ -442,7 +442,7 @@ def test_the_dropped_ball_keeps_392_81J_lands_with_it_and_euler_drifts_by_half_m
     assert (
         near(kinetic, 24.1089, 4) and near(potential, 368.7036, 4) and near(mechanical, 392.8125, 4)
     )
-    assert round(mechanical.radius, 4) == 0.0096 and agrees(mechanical, start)
+    assert round(mechanical.radius, 4) == 0.0048 and agrees(mechanical, start)
     assert near(joules(account["by_weight"]), 24.1041, 4) and near(reading.x[1], 18.7727, 4)
     (kinetic, potential, mechanical), _, reading = figures[1]
     assert (
@@ -596,7 +596,7 @@ def test_balls_thrown_from_the_cliff_in_three_directions_land_at_one_speed_28_53
     assert near(look.reading(level.id).x[1], 13.6733, 4)
     for body in look.objects():
         mechanical = energy(look, body)[2]
-        assert near(mechanical, 407.193, 3) and round(mechanical.radius, 2) == 0.18
+        assert near(mechanical, 407.193, 3) and round(mechanical.radius, 2) == 0.09
 
 
 def test_the_weight_does_the_same_392_81J_on_the_dropped_ball_and_the_thrown_one():
@@ -929,7 +929,7 @@ def test_try_thrown_45_degrees_up_the_ball_still_has_392_81J_done_on_it_by_the_w
     moment, _, v = calculated(scene, "Thrown ball reaches y = 0 m")
     assert agrees(moment, quoted("2.86289", SECOND)) and agrees(scene.time, quoted("2.864", SECOND))
     by_weight = joules(work(scene, thrown)["by_weight"])
-    assert near(by_weight, 392.99, 2) and round(by_weight.radius, 2) == 0.55
+    assert near(by_weight, 392.99, 2) and round(by_weight.radius, 2) == 0.28
     assert agrees(by_weight, quoted("392.8077", JOULE))
     assert agrees(v.magnitude(), quoted("22.1992", MS))
     assert agrees(energies.kinetic(thrown.mass, v), quoted("492.806", JOULE))
@@ -1051,7 +1051,7 @@ def test_try_a_50kg_ball_has_9820J_done_on_it_and_lands_with_the_light_one():
     scene.set_mass(heavy.id, decimal("50", KILOGRAM))
     scene.run()
     by_weight = joules(work(scene, heavy)["by_weight"])
-    assert near(by_weight, 9822.83, 2) and round(by_weight.radius, 1) == 9.7
+    assert near(by_weight, 9822.83, 2) and round(by_weight.radius, 1) == 4.9
     assert agrees(by_weight, quoted("9820.19", JOULE))
     for label in ("2 kg ball reaches y = 0 m", "10 kg ball reaches y = 0 m"):
         moment, _, v = calculated(scene, label)
