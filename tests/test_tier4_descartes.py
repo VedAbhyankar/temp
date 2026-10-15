@@ -232,3 +232,37 @@ def test_two_bodies_meeting_at_unequal_speeds_head_on_are_refused_by_the_run():
     scene.stop_at_time(decimal("0.1", SECOND))
     with pytest.raises(ValueError, match="no outcome"):
         scene.run()
+
+
+# --- sprint 14 (D8, A4.16): the rules on quantities, 'equal' within a stated least count ---------
+
+def _quantities():
+    from engine.tier0_kinematics_scalar.quantity import METRE_PER_SECOND, Quantity
+    from engine.tier2_dynamics.units import KILOGRAM
+
+    return Quantity, METRE_PER_SECOND, KILOGRAM
+
+
+def test_rule_1_on_quantities_holds_both_speeds_exactly_and_names_the_rule():
+    # the rules are read on quantities: rule 1 gives -2 m/s and 2 m/s, each inside its range
+    Quantity, speed, kilogram = _quantities()
+    least_speed, least_size = Quantity(1e-3, speed), Quantity(1e-3, kilogram)
+    ua2, ub2, rule = descartes.collide(
+        Quantity(1.0, kilogram), Quantity(2.0, speed),
+        Quantity(1.0, kilogram), Quantity(-2.0, speed),
+        least_speed, least_size,
+    )  # fmt: skip
+    assert rule == "1"
+    assert ua2.lower <= -2.0 <= ua2.upper and ub2.lower <= 2.0 <= ub2.upper
+
+
+def test_speeds_whose_ranges_straddle_the_least_count_are_undecided_not_decided_on_values():
+    # a's speed 2 ± 0.01 m/s against -2 m/s: their sum 0 ± 0.01 straddles the least count 1e-3 m/s
+    Quantity, speed, kilogram = _quantities()
+    least_speed, least_size = Quantity(1e-3, speed), Quantity(1e-3, kilogram)
+    with pytest.raises(descartes.Undecided):
+        descartes.collide(
+            Quantity(1.0, kilogram), Quantity(2.0, speed, radius=0.01),
+            Quantity(1.0, kilogram), Quantity(-2.0, speed),
+            least_speed, least_size,
+        )  # fmt: skip
