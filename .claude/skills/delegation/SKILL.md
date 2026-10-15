@@ -113,6 +113,13 @@ not moves its starting rung to Sonnet once three lines agree, and back to Haiku 
 
 ### Haiku's tally
 
+The window's lanes (2026-10-15, review lane B): Tier 1 lane (Haiku) sprints 6 C, 12 F (docstring stale), 13 F (a
+claim of "each entry once" untrue; the determinant 16.6× the hull at worst), 14 F (a citation from memory), 15 F (a
+square root on a dimensioned matrix), 16 C, P1 C; Tiers 2 to 4 lane (Haiku) sprints 7 F (line numbers that go stale),
+8 F (one assumption left pending); Tier 0 lane (Sonnet) F12d C. The failures lie in claims, documents and dimensions; soundness held: every
+range held in the reviewers' exact checks. The briefs now say: a claim in a docstring or commit is checked like code;
+citations only from what was read; checks named by function.
+
 | Kind of task | Outcomes, oldest first (C clean, F with substantive fixes, X fail; S marks a Sonnet run) | Next |
 | --- | --- | --- |
 | A rigour fix with a proof (a bound, an enclosure, a tolerance derived) | F (S13: bound 2.7x loose, check rounded, empty test), F (F2: `fractions` in the engine against rule 1, a crash), C (S4: one missed case), C (S5), F (S6: a recursion without end at 29 of 23 409 points), C (Tier 6 sprint 1), C (Tier 6 sprint 4), S-F (Tier 6 sprint 5, Sonnet: a real bug caught and a stronger proof than Haiku's, but its final code left uncommitted), F (F12b: test edits that weakened claims, reverted), F (Tier 11a sprint 1: tests that passed on main, a stub proof), C (F12c: one defect the worker had flagged itself, the dimension branches), S-F (Tier 1 sprint 1: squared by the radius after F12b), S-C (Tier 1 sprint 2), S-F (Tier 1 sprint 3: a test failing only on an import), S-C (Tier 1 sprint 4), S-C (Tier 11b sprint 2: wording only), pending (F12d, Sonnet) | Sonnet's record (three C, three F) matches Haiku's: Haiku by default; a lane keeps its model while it holds a tier's context (item 100) |

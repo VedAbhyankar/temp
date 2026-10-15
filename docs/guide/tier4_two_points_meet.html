@@ -524,7 +524,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p>Three collisions: the stop shot, equal masses head on; a 6 kg bowling ball at 5 m/s into a 1.5 kg pin; and a 0.06 kg tennis ball at 10 m/s into a 0.54 kg basketball:</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; m = decimal("0.17", KILOGRAM)</span>
 <span class="in">&gt;&gt;&gt; print(*collisions.elastic(m, here, moving("2"), m, there, still))</span>
-<span class="out">(|x| ≤ 5.4e-15, 0) m/s (2, 0) ± 4.9e-15 m/s</span>
+<span class="out">(|x| ≤ 4.5e-15, 0) m/s (2, 0) ± 4.9e-15 m/s</span>
 <span class="in">&gt;&gt;&gt; bowling_ball, pin = decimal("6", KILOGRAM), decimal("1.5", KILOGRAM)</span>
 <span class="in">&gt;&gt;&gt; print(*collisions.elastic(bowling_ball, here, moving("5"), pin, at("0.17"), still))</span>
 <span class="out">(3, 0) ± 3.6e-15 m/s (8, 0) ± 1.4e-14 m/s</span>
@@ -536,9 +536,9 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; struck = Vector2(decimal("0.0342", METRE), decimal("0.0456", METRE))</span>
 <span class="in">&gt;&gt;&gt; cue_after, struck_after = collisions.elastic(m, here, moving("2"), m, struck, still)</span>
 <span class="in">&gt;&gt;&gt; print(cue_after, struck_after)</span>
-<span class="out">(1.28, -0.96) ± 2.1e-15 m/s (0.72, 0.96) ± 2.1e-15 m/s</span>
+<span class="out">(1.28, -0.96) ± 1.9e-15 m/s (0.72, 0.96) ± 1.9e-15 m/s</span>
 <span class="in">&gt;&gt;&gt; cue_after.dot(struck_after)</span>
-<span class="out">Quantity(2.220446049250313e-16, m^2/s^2, radius=7.66053886991358e-15)</span></code></pre></div></div>
+<span class="out">Quantity(2.220446049250313e-16, m^2/s^2, radius=6.8833827526759706e-15)</span></code></pre></div></div>
   <div class="chart" style="max-width: 38rem"><svg class="guide-figure" viewBox="0 0 560 380" role="img" aria-label="A cut shot: the cue ball and the struck ball leave at right angles" style="font-family:var(--font-mono)"><line x1="82.1" y1="313.8" x2="292.8" y2="32.9" style="stroke:var(--ink-3);stroke-width:1.0;stroke-dasharray:2 4"/><text x="298.8" y="36.9" text-anchor="start" font-size="11" style="fill:var(--ink-2)">line of centres</text><circle cx="130.0" cy="250.0" r="39.9" style="fill:color-mix(in srgb, var(--range) 10%, transparent);stroke:var(--range);stroke-width:1.6"/><circle cx="177.9" cy="186.2" r="39.9" style="fill:color-mix(in srgb, var(--truth) 10%, transparent);stroke:var(--truth);stroke-width:1.6"/><line x1="130.0" y1="250.0" x2="350.0" y2="250.0" style="stroke:var(--ink-2);stroke-width:1.6;stroke-dasharray:6 4"/><line x1="328.0" y1="250.0" x2="345.8" y2="250.0" style="stroke:var(--ink-2);stroke-width:1.6"/><polygon points="350.0,250.0 343.0,253.5 343.0,246.5" style="fill:var(--ink-2)"/><line x1="130.0" y1="250.0" x2="266.5" y2="352.4" style="stroke:var(--range);stroke-width:2.4"/><polygon points="270.8,355.6 260.9,353.8 266.3,346.6" style="fill:var(--range)"/><line x1="177.9" y1="186.2" x2="253.8" y2="84.9" style="stroke:var(--truth);stroke-width:2.4"/><polygon points="257.1,80.6 255.3,90.5 248.1,85.1" style="fill:var(--truth)"/><text x="358.0" y="254.0" text-anchor="start" font-size="11" style="fill:var(--ink-2)">cue ball before: (2, 0) m/s</text><text x="278.8" y="369.6" text-anchor="start" font-size="11" style="fill:var(--range)">cue ball after: (1.28, -0.96) m/s</text><text x="267.1" y="78.6" text-anchor="start" font-size="11" style="fill:var(--truth)">struck ball after: (0.72, 0.96) m/s</text></svg></div>
   <p class="note">The struck ball leaves along the line of centres at (0.72, 0.96) m/s; the cue ball keeps the rest of its velocity, (1.28, −0.96) m/s, square to it. Their dot product is −2.2 × 10⁻¹⁶ with a range of 2.3 × 10⁻¹⁵ m²/s², which holds 0.</p>
 </section>
@@ -638,15 +638,19 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§7</span>The moment of contact, bracketed</h2>
   <p>A scene looks for contacts after each step: every pair of bodies with a radius that touch while closing collides there and then, by the closed form, pair after pair. Each body's calculator starts a new stretch from its new velocity <a class="aid" href="correctness.html#assumption-A4.9">A4.9</a>. The true moment of first contact lies somewhere within the step that found them touching, and the engine does not search inside the step for it; that is Tier 7's.</p>
   <p>It can be bracketed all the same. Motion is continuous, and by the intermediate value theorem a body surely short of a place at one moment and surely past it at a later one reached it in between. The moment lies in the span of the two, their own ranges included <a class="aid" href="correctness.html#assumption-A0.21">A0.21</a>:</p>
-  <figure class="code"><figcaption><span class="code-name">between</span><span class="code-where">engine/tier0_kinematics_scalar/quantity.py · lines 754–762</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier0_kinematics_scalar/quantity.py" data-first="754" data-last="762"><span class="ln" data-n="754"><span class="t-k">def</span> <span class="t-f">between</span>(a, b):</span>
-<span class="ln" data-n="755">    <span class="t-d">"""The range from a to b, either way round, their own ranges included.</span></span>
-<span class="ln" data-n="756"></span>
-<span class="ln" data-n="757"><span class="t-d">    It is an event's window: by continuity, the event lies between a moment surely</span></span>
-<span class="ln" data-n="758"><span class="t-d">    before it and one surely after (A0.21)."""</span></span>
-<span class="ln" data-n="759">    _same_dimension(a, b, <span class="t-s">"span"</span>)</span>
-<span class="ln" data-n="760">    low, high = <span class="t-b">min</span>(a.lower, b.lower), <span class="t-b">max</span>(a.upper, b.upper)</span>
-<span class="ln" data-n="761">    middle = <span class="t-n">0.5</span> * low + <span class="t-n">0.5</span> * high</span>
-<span class="ln" data-n="762">    <span class="t-k">return</span> _make(middle, a.dimension, _up(<span class="t-b">max</span>(high - middle, middle - low)))</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">between</span><span class="code-where">engine/tier0_kinematics_scalar/quantity.py · lines 838–850</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier0_kinematics_scalar/quantity.py" data-first="838" data-last="850"><span class="ln" data-n="838"><span class="t-k">def</span> <span class="t-f">between</span>(a, b):</span>
+<span class="ln" data-n="839">    <span class="t-d">"""The range from a to b, either way round, their own ranges included.</span></span>
+<span class="ln" data-n="840"></span>
+<span class="ln" data-n="841"><span class="t-d">    It is an event's window: by continuity, the event lies between a moment surely</span></span>
+<span class="ln" data-n="842"><span class="t-d">    before it and one surely after (A0.21).</span></span>
+<span class="ln" data-n="843"></span>
+<span class="ln" data-n="844"><span class="t-d">    Proof (A0.8): a window holding both ranges has the lesser lower end and the greater upper</span></span>
+<span class="ln" data-n="845"><span class="t-d">    end, neither rounded. The nominal value is the midpoint of the two ends, held to the</span></span>
+<span class="ln" data-n="846"><span class="t-d">    window (halving is exact except below the normal range, where the clamp holds it)."""</span></span>
+<span class="ln" data-n="847">    _same_dimension(a, b, <span class="t-s">"span"</span>)</span>
+<span class="ln" data-n="848">    low, high = <span class="t-b">min</span>(a.lower, b.lower), <span class="t-b">max</span>(a.upper, b.upper)</span>
+<span class="ln" data-n="849">    middle = <span class="t-b">min</span>(<span class="t-b">max</span>(<span class="t-n">0.5</span> * low + <span class="t-n">0.5</span> * high, low), high)</span>
+<span class="ln" data-n="850">    <span class="t-k">return</span> _make_from_ends(middle, a.dimension, low, high)</span></code></pre></div></figure>
   <p>The stop shot: the object ball sits 0.5 m away, so the balls first touch when the cue ball's centre is 57 mm short of it, at 0.443 m, which at 2 m/s is 0.2215 s. A watch on the cue ball reaching 0.443 m asks the scene when that happens, and the scene proves a window for it <a class="aid" href="correctness.html#assumption-A0.28">A0.28</a>:</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from simulation.presets import find_preset, load</span>
 <span class="in">&gt;&gt;&gt; shot = load(find_preset("STOP_SHOT"))</span>
@@ -656,12 +660,12 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="out">True</span>
 <span class="in">&gt;&gt;&gt; found = shot.collisions()[0]</span>
 <span class="in">&gt;&gt;&gt; print(found.time, found.kind, found.momentum_kept, found.energy_kept)</span>
-<span class="out">0.2216 ± 7.5e-17 s elastic True True</span>
+<span class="out">0.2216 ± 4.7e-17 s elastic True True</span>
 <span class="in">&gt;&gt;&gt; print(*found.velocities_after)</span>
 <span class="out">(|x| ≤ 4.5e-15, 0) m/s (2, 0) ± 4.4e-15 m/s</span>
 <span class="in">&gt;&gt;&gt; touch = shot.occurrences(first_touch)[0]</span>
 <span class="in">&gt;&gt;&gt; print(touch.window_start, touch.noticed, touch.window)</span>
-<span class="out">0.2214 ± 6.9e-17 s 0.2216 ± 7.5e-17 s None</span>
+<span class="out">0.2214 ± 4.3e-17 s 0.2216 ± 4.7e-17 s None</span>
 <span class="in">&gt;&gt;&gt; print(touch.calculator, touch.validated)</span>
 <span class="out">0.2215 ± 3.1e-17 s None</span></code></pre></div></div>
   <p class="note">Stepped every 0.1 ms, the scene finds the balls touching at the end of the step to 0.2216 s, 0.2 mm nearer than at first touch, and collides them there, elastically, with momentum and kinetic energy both kept: the cue ball stops within 3.8 × 10⁻¹² m/s and the struck ball leaves at 2 m/s. The watch's window, 0.2215 ± 0.0001 s, runs from 0.2214 s, the last moment the cue ball was surely short of 0.443 m, to 0.2216 s, the first it was surely past; it holds the calculator's 0.2215 s, and the event is validated. The velocities' ranges, 3.8 × 10⁻¹² m/s, come from the positions' rounding over 2216 steps, carried through the line of centres as §6 showed.</p>
@@ -670,9 +674,9 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="sources">
   <h2><span class="sec">§8</span>Assumptions and sources</h2>
   <p><a class="aid" href="correctness.html#assumption-A4.4">A4.4</a> A body is still a point; its radius is a placeholder for a size, used only to say that two bodies touch when their centres are no farther apart than the sum of their radii, decided on the values the steps reached, as an event is noticed.</p>
-  <p><a class="aid" href="correctness.html#assumption-A4.5">A4.5</a> Two bodies that touch while closing collide in an instant, the velocities changing along the line through their centres, the only direction two points have; touching bodies that are parting do not collide, and nothing spins. The line has a direction only where the centres are surely apart: its unit normal is made once, its range every direction the places' ranges allow. Where the centres may coincide the line may point anywhere: each component of n is 0 ± 1, and the run goes on, the width of the velocities after showing it. Checked by the widening in line_of_centres (collisions.py:91 and 98): where the centres may coincide, n is widened to every direction and no refusal is raised.</p>
-  <p><a class="aid" href="correctness.html#assumption-A4.6">A4.6</a> In an elastic collision both the momentum and the kinetic energy of the two bodies are kept: equal masses meeting head on exchange velocities, and meeting off centre leave at right angles. Checked by the energy check at scene.py:3154-3155 (A4.10), which runs for elastic collisions only.</p>
-  <p><a class="aid" href="correctness.html#assumption-A4.7">A4.7</a> Bodies that stick together share one velocity, the total momentum over the total mass; momentum is kept and kinetic energy is lost, as Tier 3's diagnostic shows. Checked by the momentum check at scene.py:3154-3155 (A4.10); the energy lost is no refusal, and Tier 3's kinetic energy reads it.</p>
+  <p><a class="aid" href="correctness.html#assumption-A4.5">A4.5</a> Two bodies that touch while closing collide in an instant, the velocities changing along the line through their centres, the only direction two points have; touching bodies that are parting do not collide, and nothing spins. The line has a direction only where the centres are surely apart: its unit normal is made once, its range every direction the places' ranges allow. Where the centres may coincide the line may point anywhere: each component of n is 0 ± 1, and the run goes on, the width of the velocities after showing it. Checked by the widening in line_of_centres where the centres may coincide: n is widened to every direction and no refusal is raised.</p>
+  <p><a class="aid" href="correctness.html#assumption-A4.6">A4.6</a> In an elastic collision both the momentum and the kinetic energy of the two bodies are kept: equal masses meeting head on exchange velocities, and meeting off centre leave at right angles. Checked by the energy check in Scene._collide (A4.10), which runs for elastic collisions only.</p>
+  <p><a class="aid" href="correctness.html#assumption-A4.7">A4.7</a> Bodies that stick together share one velocity, the total momentum over the total mass; momentum is kept and kinetic energy is lost, as Tier 3's diagnostic shows. Checked by the momentum check in Scene._collide (A4.10); the energy lost is no refusal, and Tier 3's kinetic energy reads it.</p>
   <p><a class="aid" href="correctness.html#assumption-A4.3">A4.3</a> With no force from outside, the total momentum of the bodies never changes: a collision, and every pair of equal and opposite forces, only moves momentum between them. A collision's reaction, the impulse the first body takes as a multiple of the one it gives, is 1; a scene's universe may bend it to a plain number within 0 and 2 (A0.43), and momentum then changes at each collision, and at each contact point between two moving shapes, where Tier 7's solver gives body a λ times the impulse it gives b. A static body takes no impulse, so its contacts keep λ = 1. Tier 8's friction and joints solve their rows as pairs and refuse a bent λ.</p>
   <p><a class="aid" href="correctness.html#assumption-A4.10">A4.10</a> Each contact is logged with its bodies' velocities, total momentum and total kinetic energy before and after; the momentum must be kept, and the kinetic energy too if the collision is elastic, or the step fails. Where a bend of A4.3 sets the reaction, the first body's impulse must be minus the reaction times the second's, and an elastic collision's closing speed must reverse whole (A0.43).</p>
   <p><a class="aid" href="correctness.html#assumption-A4.9">A4.9</a> After each step every pair of bodies with a radius that touch while closing collides there and then, pair after pair, by Tier 4's closed form; the true moment of contact lies within that step. The calculator starts a new stretch for each body from its new velocity, and every step is still checked against it.</p>

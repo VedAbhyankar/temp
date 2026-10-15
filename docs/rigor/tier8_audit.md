@@ -451,3 +451,138 @@ Three questions:
    preset of Painlevé's rod that shows the refusal; or resolve it by a compliant contact (Tier 9's springs), which
    changes the model. The recommendation is the refusal and the preset, with the compliant contact named as the
    model that resolves it.
+
+## Pass 1 (2026-10-15)
+
+The window's pass over Tier 8 (`docs/plans/window.md`, item 100), against the owner's notes of 2026-10-07 to
+2026-10-15, CLAUDE.md's directives, `docs/DATA.md`, `discrete_to_continuous.md`, `creative_mode.md` and `worlds.md`.
+It read `engine/tier8_constraints/`, `simulation/presets/tier8.py` and `tier8_history.py` (23 presets),
+`docs/tier_notes/tier8.md` (1176 lines), `docs/walkthrough/tier8.md` (70 lines), the guide page
+`tier8_constraints.html`, `simulation/datasets/galileo.py` and this audit, on `main` at cce0511e. Checks run: a script
+over the 23 keys (every preset has an explainer and a link from the notes; 16 are absent from the walkthrough); counts
+of evidence rows and `set_material` per preset module (`tier8.py` has no evidence row; neither module sets a
+material); `tier8.md` searched for "model error" (no hit) and for Painlevé (no hit); a search of `viz/` for each
+Tier 8 Scene call.
+
+What this audit did not cover, or left open where an owner item has since decided:
+
+- Item 91 (2) decides the solve's third stage: contacts and friction proven with Tier 7's solve of item 91 (1)
+  (projected Gauss–Seidel, Cryer's convergence, Mathias and Pang's bound). Section 9, question 1, left stage (c) to
+  the restructuring, and no sprint carries it. A friction row breaks the hypothesis the bound needs: a contact
+  problem with Coulomb friction, written with a polyhedral cone, has a matrix that is no longer symmetric positive
+  definite, so Cryer's theorem and Mathias and Pang's bound reach the frictionless rows alone.
+- Item 91 (3) asks for a preset and its lesson beside Painlevé's refusal; sprint 7 builds the refusal, and `tier8.md`
+  never names Painlevé. Section 4.7's case of two solutions (a < 0, u > 0) is a branch item 89 covers by carrying
+  both outcomes, and no sprint builds it.
+- Item 90 (1) gives every body in contact a material, and Tier 7's sprint 12 refuses contact to a body without one;
+  no Tier 8 preset sets a material, so the blocks, ladders, discs and the cue ball of all 23 presets would be refused.
+- Section 5's passages left uncarried: the impulse over a step standing for a force (A8.10, "unnamed, uncarried");
+  the rope of links standing for a chain (Tier 9's (ka)²/24, uncarried at Tier 8).
+- Model errors (item 72): `tier8.md` names none; Amontons's law and the constant coefficient are truncated models of
+  the dependence of μ on speed, load and time at rest (Coulomb's own repose table shows the last).
+- Data: the base presets of `tier8.py` compare with no measurement while `simulation/datasets/friction.py` holds
+  measured coefficients; folio 116v's table height, 828 punti, is "Drake's reading, quoted and unverified"
+  (`historical_presets.md:61`, `galileo.py:26-31`).
+- The walkthrough covers 7 of the 23 presets.
+- `add_contact_spring` has no sandbox control (no hit in `viz/`).
+
+### Sprint P1: the materials of Tier 8's bodies (item 90 (1)), after Tier 7's P1 and P2, before Tier 7's sprint 12
+
+The worker sets a material on every body in contact in the 23 presets, from the records Tier 7's P1 and P2 build
+(steel, wood, rubber, phenolic resin; the cloth of a billiard table recorded beside them where a source gives its
+properties). A body whose real material has no record is named so in a comment. The test: with Tier 7's sprint 12 in
+place, every Tier 8 preset runs to its stop. The review spot-runs three presets.
+
+### Sprint P2: friction's rows and the proof's hypothesis (item 91 (2)), after Tier 7's D8 series
+
+The worker states in A8.8's registry entry and in section 4 of this audit which rows Tier 7's proven solve reaches: the
+normal rows of frictionless contacts and the joints' equality rows, whose matrix is symmetric positive definite. The
+friction rows are carried under A8.8's sized label (sprint 14) until a proof for the nonsymmetric problem is built. The
+test: a frictionless stack of three boxes solved by Tier 7's solver reports a proven bound on every impulse, and the
+same stack with friction reports the label. The review checks the hypothesis of Mathias and Pang's bound (a P-matrix)
+against the rows.
+
+### Sprint P3: the friction problem's proof, scoped (item 91 (2); a reading sprint for Opus)
+
+An Opus sprint reads the literature on verified solutions of the frictional contact problem (Stewart, *SIAM Review* 42,
+2000; the error bounds of Chen and Xiang for P-matrix linear complementarity problems, *Math. Program.* 106, 2006) and
+writes in section 4 of this audit the conditions under which a proven bound on frictional impulses exists, with the
+sprints that would build it, or the reason none applies. The checkable result: the section. The review checks each
+citation.
+
+### Sprint P4: Painlevé's two solutions carried (item 89), after sprint 7
+
+Where section 4.7's a < 0 and u > 0, the normal problem has two solutions. The worker carries both, the sliding point's
+normal impulse zero and positive, under the range that covers them (item 89), in every mode; the refusal of sprint 7
+stays for a < 0, u < 0 and for a's range holding zero. The test: Painlevé's rod at a state with u > 0 declares a range
+that holds both outcomes' next states. The review checks the sign of u against section 4.7.
+
+### Sprint P5: Painlevé's rod as a world, with its lesson (item 91 (3)), after sprint 7
+
+A preset `PAINLEVES_ROD`: a uniform 1 m rod leaning at tan θ = 2, its lower end sliding on a floor, run at μ_k = 0.3
+(it slides and falls) and at μ_k = 1.5 (the step refused naming A8.30, the refusal shown in the sandbox with its
+moment), and the compliant contact of Tier 9's springs named as the model that resolves it. A section of `tier8.md`
+tells Painlevé (1895) as he posed it, the condition derived, the runs told stage by stage. The test: the μ_k = 1.5 run
+stops with A8.30 at the moment the condition first holds. The review checks the condition's derivation.
+
+### Sprint P6: the impulse over a step as a passage (A8.10; item 86)
+
+The worker registers section 5's first row: the criterion dt against the time the force takes to change, computed each
+step as |F_n − F_(n−1)| / |F_n|; the model error the force's change over the step, carried in the body's range. The
+test: the stack of ten carries a model error that falls as dt falls. The review checks the criterion is read from two
+successive steps.
+
+### Sprint P7: Amontons's law's model error (item 72), with sprint 12
+
+Beside sprint 12's reading of Amontons's model error, the worker carries in `BLOCK_SLIDES_DOWN_A_SLOPE` and
+`SKATE_ON_AN_ICY_SLOPE` the constant coefficient's model error: the spread of μ_k over the run's range of speeds from a
+source that measures μ against speed (a reading named, or "the source prints none"). The test: each run prints the
+model error with its source. The review checks the source is other than the residual being judged.
+
+### Sprint P8: the base presets against data
+
+The worker adds evidence rows to `BLOCK_HOLDS_ON_A_SLOPE`, `BLOCK_SLIDES_DOWN_A_SLOPE` and `LADDER_SLIPS`: the angle of
+slip and the ladder's critical angle predicted from the records' μ_s and μ_k, beside a measurement from
+`simulation/datasets/friction.py`. The test: each row reads a verdict. The review checks the records.
+
+### Sprint P9: folio 116v's table height read (a reading sprint with web access)
+
+The worker reads folio 116v's height of the table (Drake, *Isis* 64, 1973, and Naylor's reading) and records it with
+its source and least count, replacing "quoted and unverified" in `galileo.py`. The test: `GALILEOS_FOLIO_116V` reads the
+height from the record. The review checks the readings agree or that the record keeps both.
+
+### Sprint P10: `add_contact_spring` in the sandbox
+
+The worker adds a control for `Scene.add_contact_spring` (its stiffness and damping), the compliant contact P5 names.
+The test: a `viz` test adds one and reads it back. The review loads `PAINLEVES_ROD` and resolves it with a spring.
+
+### Sprint P11: the families of Tier 8 in the notes (item 69)
+
+The worker adds the table "Every topic and its family" (friction, the stack and the solve, joints, the pulley, rolling),
+the six slots each, a preset key or "missing" with its sprint; Painlevé (P5) fills friction's breakdown. The checkable
+result: every key loads. The review checks the slots.
+
+### Sprint P12: Tier 8's classification (C14), after sprint 1
+
+The worker sets each A8 id's `liftable` slot with its reason by sprint 1's kinds; A8.30 is `HELD` where a < 0 and
+u < 0 (a law with no outcome, item 91 (3)). The test: Tier 8's C14 registry test. The review reads each reason.
+
+### Sprints P13 and P14: the walkthrough's missing presets
+
+The worker adds the 16 presets absent from `docs/walkthrough/tier8.md`: P13 `FRICTION_THAT_PUSHES`,
+`STATIC_BELOW_KINETIC`, `CHAIN_OF_JOINTS`, `STACK_OF_TEN`, `LADDER_STANDS`, `LADDER_SLIPS`, `ROLLING_RACE` and
+`PENDULUM_FROM_LEVEL`; P14 `COULOMBS_REPOSE`, `AMONTONS_STRING_AND_WEIGHT`, `ATWOODS_MACHINE`,
+`EULERS_SLOWLY_TILTED_PLANE`, `LEONARDOS_QUARTER`, `GALILEOS_FOLIO_116V`, `CUE_BALL_SLIDES_THEN_ROLLS` and
+`FOLLOW_STUN_DRAW`. The checkable result: every Tier 8 key appears in the walkthrough. The review re-runs two presets
+per sprint.
+
+### Sprint P15: the explainers and the Measured rows read from runs, after P1
+
+The worker runs the 23 presets and checks every figure in their explainers' moments and in `tier8.md`'s "Measured
+results" against the output, fixing each that differs. The checkable result: the list of keys, each marked checked
+with the count of figures read. The review re-runs three presets.
+
+### Sprint P16: the presets in vector notation, after Tier 1's P8
+
+As Tier 1's P9: `tier8.py` and `tier8_history.py` (45 component-built vectors). The test: every preset's readings
+unchanged bit for bit. The review reads each changed line.

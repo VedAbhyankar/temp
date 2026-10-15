@@ -363,6 +363,9 @@ is the same `drift` the normal uses.
 
 ### Sprint 12: the rigid limit's criterion and model error (D9, A7.21), after the owner's decision
 
+Waits for (the pass lane, 2026-10-15): Tier 7's P1 to P3 (the materials recorded and given to Tier 7's bodies), Tier 8's P1
+and Tier 9's P8 (materials for their bodies); without them the refusal would stop every contact preset of Tiers 7 to 9.
+
 Per For the owner, 2. With the recommended option: a body with a material carries Δv τ as a widening of each point's
 place (proven for a bar, labelled for other shapes), and a contact whose τ/dt or band passes the run's tolerance
 refuses under A7.21; a body without a material is refused contact in our universe, recorded in creative mode
@@ -421,3 +424,124 @@ Five questions:
    source), or read the scatter from their figures as a labelled estimate digitised from a figure?
 5. The bend of A7.5 (D7). A universe's pushes' lines move by at most 0.1 m. Is that bound a choice of the sandbox's
    range (stated on the line), or should it scale with the bodies' size (a fraction of the largest chord)?
+
+## Pass 1 (2026-10-15)
+
+The window's pass over Tier 7 (`docs/plans/window.md`, item 100), against the owner's notes of 2026-10-07 to
+2026-10-15, CLAUDE.md's directives, `docs/DATA.md`, `discrete_to_continuous.md`, `creative_mode.md` and `worlds.md`.
+It read `engine/tier7_collision/` (eleven modules), `simulation/presets/tier7.py`, `tier7_billiards.py`, `tier7_ice.py`
+and `tier7_universes.py` (22 presets), `docs/tier_notes/tier7.md` (475 lines), `docs/walkthrough/tier7.md` (91 lines),
+the guide page `tier7_contacts.html`, `simulation/rigidity.py` and this audit, on `main` at ac5efa0a. Checks run: a
+script over the 22 keys (every preset has an explainer and a link from the notes; 10 are absent from the
+walkthrough); `Scene.materials()` (four metals: rolled aluminium, Armco iron, mild steel, stainless steel 347); a
+count of `set_material` in the Tier 7 presets (none); a search of `viz/` for each Tier 7 Scene call.
+
+What this audit did not cover and the standard asks for:
+
+- Item 90's decisions (3) and (4) have no sprint: the ice law's scatter read off Hatzes, Bridges and Lin's figures as
+  a labelled estimate beside "the source prints none" (sprint 13 carries the words alone), and A7.5's bound on how
+  far a push's line may move derived from the contact model and the bodies' size in place of 0.1 m (section 7,
+  question 5).
+- Sprint 12 refuses contact to a body without a material in our universe, and no Tier 7 preset sets one: the
+  materials the scene offers are four metals (`rigidity.py:25`), while the presets' bodies are billiard balls, a
+  superball, ice spheres, glass and wool (Newton's pendulums), dominoes and the Moon's ground. Sprint 12 would leave
+  all 22 presets refused.
+- Data: `tier7_billiards.py:26-27` sets a pool ball's radius and mass as literals ("2 1/4 inches", "6 ounces") with
+  no source or tolerance; the billiard presets compare nothing with a measurement (no evidence row), while ball–ball
+  and ball–cushion restitutions are measured. Newton's restitution ratios enter `NEWTONS_PENDULUMS` with σ unknown
+  (Tiers 2 to 4's Pass 1, P4).
+- Historical apparatus missing: Coriolis's *Théorie mathématique des effets du jeu de billard* (1835), the theory
+  `worlds.md` names for its benchmark world W3.
+- The walkthrough covers 12 of the 22 presets.
+- `set_material` has no sandbox control (no hit in `viz/`).
+- The classification of Tier 7's ids (C14) has no sprint.
+
+### Sprints P1 and P2: the materials the presets need, recorded (item 90 (1)), before sprint 12
+
+P1: a clerk at high effort records, in the dataset `rigidity.py` reads, the density, Young's modulus and Poisson's ratio
+(or the bar speed) with source and σ of phenolic resin (billiard balls), polybutadiene rubber (a superball), soda-lime
+glass and water ice near 170 K (Hatzes, Bridges and Lin's spheres), each from a handbook or paper read and cited. P2:
+the same for wood (the dominoes), lead and wool where Newton's pendulums need them, and lunar regolith for
+`BALL_BOUNCES_ON_THE_MOON` where a source gives it ("the source prints none" otherwise). The checkable result: each
+record with its page and σ; `Scene.materials()` lists them. The review checks two records against their sources.
+
+### Sprint P3: every Tier 7 preset's bodies given a material, after P1 and P2
+
+The worker sets each body's material in the 22 presets (`scene.set_material`), a body whose real material has no
+record named as such in a comment and refused when sprint 12 lands, and each explainer gains the rigid limit's band
+the run prints. The test: with sprint 12's check in place, every Tier 7 preset runs to its stop. The review spot-runs
+three presets.
+
+### Sprint P4: the ice law's scatter read off the figures (item 90 (3))
+
+The worker reads the scatter of the runs about e = 0.32 u^(−0.24) from Hatzes, Bridges and Lin's (1988) figures,
+digitised and labelled as digitised, with how it was read (the figure, the points, the tool), into
+`simulation/datasets/ice_restitution.py` beside "the source prints none"; `SpeedLaw`'s model error carries it as a
+labelled estimate. The test: `ICE_LAW_BESIDE_CONSTANT_E` prints the model error with its label. The review checks the
+digitisation note.
+
+### Sprint P5: A7.5's bound on a line's move, derived (item 90 (4))
+
+The worker replaces the fixed 0.1 m by the bound the contact model gives: a contact point moves within a step by at
+most the bodies' relative motion over the step plus the change of the touching feature, |Δv| dt + |ω| r dt for a body
+of size r (the worker derives it from section 4.4's normal-turn bound), its derivation on the line, citing A7.5. The
+test: `PUSHES_ON_TWO_LINES` runs, and a push whose line moves beyond the bound is refused naming A7.5. The review checks
+the derivation against section 4.4.
+
+### Sprint P6: the pool ball from a specification (rule 3)
+
+The worker records the pool ball's diameter and mass from a published equipment specification (the World Pool-Billiard
+Association's, 2 1/4 in with its stated tolerance; 5.5 to 6 oz), the tolerance read as a stated maximum, σ = a/√3, and
+`tier7_billiards.py` reads them. The test: no literal radius or mass remains in `tier7_billiards.py`. The review checks
+the specification's text.
+
+### Sprint P7: billiard restitutions measured (a reading sprint with web access)
+
+The worker records measured ball–ball and ball–cushion restitutions with their σ from a paper read (Mathavan, Jackson
+and Parkin, *Proc. IMechE* Part P, 2010, or Marlow, *The Physics of Pocket Billiards*, 1995, with the reading named),
+and `DISCS_MEET_OFF_CENTRE` and `THE_BREAK` gain evidence rows: Tier 7's constant e beside each measurement. The test:
+each evidence row reads a verdict. The review checks the record's pages.
+
+### Sprint P8: Coriolis's billiards (historical apparatus)
+
+The worker reads Coriolis (1835) for his treatment of the ball's impact without spin, and adds `CORIOLIS_1835`: the
+cue ball's straight-line rebound and the angle of the object ball as Tier 7 computes them, beside Coriolis's results in
+his notation mapped term by term, the curve that spin adds named as Tier 8's (the coupled effect shown failing). The
+test: the run's angles agree with Coriolis's within the ranges. The review checks the mapping.
+
+### Sprint P9: `set_material` in the sandbox
+
+The worker adds a control for `Scene.set_material` beside a body's mass and shape, its choices from
+`Scene.materials()`, the rigid limit's band shown in the body's tooltip. The test: a `viz` test sets a material and
+reads it back. The review loads `BALL_BOUNCES_BACK` and changes the ball's material live.
+
+### Sprint P10: Tier 7's classification (C14), after sprint 1
+
+The worker sets each A7 id's `liftable` slot with its reason by sprint 1's kinds; A7.21 is liftable as a precondition
+(sprint 12) and A7.6's "a contact only pushes" is bent already (`BALL_BOUNCES_HIGHER`, `CRADLE_THAT_GAINS`). The test:
+Tier 7's C14 registry test. The review reads each reason.
+
+### Sprint P11: the families of Tier 7 in the notes (item 69)
+
+The worker adds the table "Every topic and its family" (the bounce, contact between shapes, several points, the speed-
+dependent restitution, billiards), the six slots each, a preset key or "missing" with its sprint. The checkable result:
+every key loads. The review checks the slots.
+
+### Sprints P12 and P13: the walkthrough's missing presets
+
+The worker adds the 10 presets absent from `docs/walkthrough/tier7.md` at the granularity of `EULER_ERROR_GROWS`: P12
+`BLOCK_ON_A_FRICTIONLESS_SLOPE`, `NEWTONS_PENDULUMS`, `THREE_RESTITUTIONS`, `ICE_SPHERES_AND_SATURNS_RINGS` and
+`ICE_LAW_BESIDE_CONSTANT_E`; P13 `THE_BREAK`, `PUSHES_ON_TWO_LINES`, `GLANCING_HIT_WITHOUT_THE_THIRD_LAW`,
+`BALL_BOUNCES_HIGHER` and `CRADLE_THAT_GAINS`. The checkable result: every Tier 7 key appears in the walkthrough. The
+review re-runs two presets per sprint against the walkthrough's figures.
+
+### Sprint P14: the explainers and the Measured rows read from runs, after P3
+
+The worker runs the 22 presets and checks every figure in their explainers' moments and in `tier7.md`'s "Measured and
+logged" against the output (the materials of P3 change the ranges), fixing each that differs. The checkable result: the
+list of keys, each marked checked with the count of figures read. The review re-runs three presets.
+
+### Sprint P15: the presets in vector notation, after Tier 1's P8
+
+As Tier 1's P9: `tier7.py` (49 component-built vectors), then the billiard, ice and universe modules. The test: every
+preset's readings unchanged bit for bit. The review reads each changed line.

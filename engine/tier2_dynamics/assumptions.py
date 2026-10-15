@@ -148,7 +148,7 @@ ASSUMPTIONS = (
         "In a uniform field g a body's weight is m g; the mass that feels the field is the mass "
         "that resists it, so every body falls at g, whatever its mass: Galileo's result, now "
         "derived where Tier 0 built it in (A0.14). Checked by checked_vector and checked_mass "
-        "in closed_form.weight (closed_form.py:96-105) for the field and the mass; the law "
+        "in closed_form.weight for the field and the mass; the law "
         "itself is the function's value.",
         [f"{_CALCULATOR}.weight"],
         [
@@ -186,7 +186,7 @@ ASSUMPTIONS = (
         "are a choice of coordinates, and the scene never steps in them; read in them, a body at "
         "rest breaks the first law until the Coriolis and centrifugal terms are counted, which "
         "in a Lagrangian come from L itself (A10.12). No line can check it here: "
-        "frames.unexplained (frames.py:39) counts the fictitious terms only where a frame is "
+        "frames.unexplained counts the fictitious terms only where a frame is "
         "read, and the scene's frame is inertial by definition.",
         [f"{_PARTICLE}.step", "engine.tier2_dynamics.frames.unexplained"],
         [

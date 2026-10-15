@@ -15,7 +15,7 @@ ASSUMPTIONS = (
         "Two vectors of one number of axes multiply by the dot product, the sum of their "
         "components' products, its dimension the product of theirs, every rounding counted; it "
         "entered Tier 1's vectors when Tier 3's work needed it. Checked by Tier 1's refusals "
-        "in Vector._match (vector.py:115-130): another kind, another number of axes and "
+        "in Vector._match: another kind, another number of axes and "
         "another dimension are refused before the products are taken.",
         ["engine.tier1_vectors.vector.Vector.dot"],
         [
@@ -28,7 +28,7 @@ ASSUMPTIONS = (
         "Work is force dot displacement",
         "The work a constant force does on a body over a displacement is F . d, in joules: only "
         "the part of the force along the motion does work. Checked by checked_vector "
-        "(closed_form.py:143-148) for the force and the displacement, vectors of newtons and "
+        "in energy.work for the force and the displacement, vectors of newtons and "
         "metres; the law itself is the function.",
         [f"{_ENERGY}.work"],
         [
@@ -40,7 +40,9 @@ ASSUMPTIONS = (
         "A3.3",
         "Kinetic energy is half m v dot v",
         "A body's kinetic energy is 1/2 m v . v; with the work-energy theorem, the work done on "
-        "a body is the kinetic energy it gains.",
+        "a body is the kinetic energy it gains. Checked by Tier 1's _square in energy.kinetic: "
+        "each component's square has a range at or above zero, so K's range never falls "
+        "below zero for a positive mass.",
         [f"{_ENERGY}.kinetic"],
         [
             f"{_TESTS}test_after_one_small_step_the_kinetic_energy_gained_is_m_g_times_the_height"
@@ -55,7 +57,7 @@ ASSUMPTIONS = (
         "In a uniform field g a mass's potential energy is -m g . (x - x_ref), zero at a "
         "reference point chosen for it: m |g| h for a height h above the reference. Only a "
         "difference of potential energy is physical; the reference is a choice. Checked by "
-        "checked_vector and checked_mass in energy.potential (energy.py:64-67) for the "
+        "checked_vector and checked_mass in energy.potential for the "
         "inputs; no line can check the reference, a choice of zero, so every reference is "
         "accepted.",
         [f"{_ENERGY}.potential"],
@@ -86,7 +88,7 @@ ASSUMPTIONS = (
         "A3.6",
         "Power is force dot velocity",
         "The rate a force does work on a body is F . v, in watts. Checked by checked_vector "
-        "in energy.power (energy.py:35-36) for the force and the velocity; the law itself is "
+        "in energy.power for the force and the velocity; the law itself is "
         "the function.",
         [f"{_ENERGY}.power"],
         [
@@ -100,7 +102,7 @@ ASSUMPTIONS = (
         "A joule is a newton metre, kg m^2/s^2; a watt is a joule per second. Work, energy and "
         "power carry these dimensions and add only to their own kind. Checked by Tier 0's "
         "dimension algebra: a sum of quantities of two dimensions is refused "
-        "(quantity.py:709).",
+        "by Quantity's _same_dimension (A0.5).",
         ["engine.tier3_energy.units"],
         [f"{_TESTS}test_a_joule_is_a_newton_metre_and_a_watt_a_joule_per_second"],
     ),

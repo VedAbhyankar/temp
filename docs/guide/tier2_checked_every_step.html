@@ -568,7 +568,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; lone.apply_force(push)</span>
 <span class="in">&gt;&gt;&gt; lone.step(decimal("0.01", SECOND))</span>
 <span class="in">&gt;&gt;&gt; lone.x</span>
-<span class="out">Vector(Quantity(0.0, m, radius=0.000500000000000001), Quantity(0.0, m, radius=0.0))</span>
+<span class="out">Vector(Quantity(0.0, m, radius=0.0005000000000000004), Quantity(0.0, m, radius=0.0))</span>
 <span class="in">&gt;&gt;&gt; lone.v</span>
 <span class="out">Vector(Quantity(0.1, m/s, radius=5.551115123125783e-17), Quantity(0.0, m/s, radius=0.0))</span></code></pre></div></div>
   <p class="note">Euler leaves the cart where it was, (0, 0) m, since it moved at the velocity the step began with, zero. Its <var>x</var> range is ± 0.0005 m: ½ × 10 m/s² × (0.01 s)². The exact place, ½ <var>a</var> <var>dt</var>² = 0.0005 m along, sits on the range's upper edge. The <var>y</var> axis has no acceleration and declares nothing.</p>
@@ -643,9 +643,9 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; for _ in range(50): scene.step()</span>
 <span class="in">&gt;&gt;&gt; now = scene.reading(cart.id)</span>
 <span class="in">&gt;&gt;&gt; now.x[0], now.calculator_x[0]</span>
-<span class="out">(Quantity(1.2250000000000005, m, radius=0.025000000000007683), Quantity(1.25, m, radius=1.3322676295501878e-15))</span>
+<span class="out">(Quantity(1.2250000000000005, m, radius=0.025000000000006573), Quantity(1.25, m, radius=1.3322676295501878e-15))</span>
 <span class="in">&gt;&gt;&gt; now.x[0].upper</span>
-<span class="out">1.2500000000000082</span>
+<span class="out">1.250000000000006</span>
 <span class="in">&gt;&gt;&gt; agrees(now.x, now.calculator_x) and agrees(now.v, now.calculator_v)</span>
 <span class="out">True</span></code></pre></div></div>
   <p class="note">At 0.5 s Euler has the cart at 1.225 m, 0.025 m short of the calculator's 1.25 m, with a declared radius of 0.025 m. The range's upper end, 1.250000000000004 m, reaches the calculator's value: they agree, at the very edge.</p>
