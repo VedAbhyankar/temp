@@ -39,6 +39,18 @@ One finding belongs to the `Quantity` audit and is passed to it: a midpoint-radi
 interval without reaching below zero. `tier12.exp(0 ± 50)` gives [-2.6e6, 5.2e21] and `tier9.exp(0 ± 0.9)` gives
 [-0.46, 2.46]; a logarithm of either result then refuses.
 
+
+### Correction (2026-10-15): atan in Tier 11a did not hold
+
+The row for Tier 11a's atan in section 2 rules it "holds". It did not: D2 of `docs/rigor/tier11a_audit.md` found that
+`_atan_series` formed each term as `power_ * (sign / n)`, which multiplies by the float nearest 1/n as if it were exact
+(fl(1/3) = 1/3 − 1/(3 · 2⁵⁴)). Before F12b, 59 of 4000 atan ranges and 26 of 2000 `boris_phase_error` ranges missed
+the exact value, by up to 7 × 10⁻²¹ of it. Since F12b rounds each end outward, the ranges carry about 2 × 10⁻¹⁶ of
+slack and 0 of 5000 miss, but the coefficient's rounding stayed uncounted. Tier 11a's sprint 1 forms the term in
+`_atan_term` as `power_ / float(n)`, negated where the sign is −1, so that Tier 0's division counts the rounding.
+S16 copies this corrected series, `_atan_term` with it, into `inverse_circular.py`; the form
+`power_ * (sign / n)` is not copied.
+
 ## 2. The copies on `main`
 
 The verdict column reads "holds" where the method's bound is proven and every hard point held, "gap" where the
@@ -422,7 +434,7 @@ The proof. None new.
 
 | Item | Content |
 |---|---|
-| Change | Create `engine/tier5_gravitation/inverse_circular.py` with Tier 11a's `_atan_series` and `atan` (its label "rounded up" on `_TAN_PI_8` corrected), S1's `atan2`, and asin and acos: asin(s) = atan(s / sqrt(1 - s²)) for abs(s) <= 1/2, asin(s) = π/2 - 2 asin(sqrt((1 - s)/2)) for s > 1/2, odd for s < -1/2; refusal of a range reaching past ±1 (decision 1). A new A5.x entry. |
+| Change | Create `engine/tier5_gravitation/inverse_circular.py` with Tier 11a's corrected `_atan_term`, `_atan_series` and `atan` (D2 of the Tier 11a audit, section 2's correction) (its label "rounded up" on `_TAN_PI_8` corrected), S1's `atan2`, and asin and acos: asin(s) = atan(s / sqrt(1 - s²)) for abs(s) <= 1/2, asin(s) = π/2 - 2 asin(sqrt((1 - s)/2)) for s > 1/2, odd for s < -1/2; refusal of a range reaching past ±1 (decision 1). A new A5.x entry. |
 | Failing test | `atan(1e-300)` holds 1e-300 with relative width below 1e-15; `atan(1e300)`, `asin(0.9999999999999999)` hold their values with relative width below 1e-14; `asin(1 ± 0.1)` refuses; `atan2` as S1. |
 | Assumption ids | A5.x (new), A0.11. |
 | Review | the half-angle identity and the alternating bound below. |
