@@ -463,7 +463,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; tilt = angles.degrees(decimal("30", DIMENSIONLESS))</span>
 <span class="in">&gt;&gt;&gt; drawn = outline.outline(box_shape, at("0", "0"), tilt)</span>
 <span class="in">&gt;&gt;&gt; min(drawn.corners, key=lambda corner: corner[1].value)</span>
-<span class="out">Vector(Quantity(-0.12320508075688774, m, radius=3.469446951953614e-16), Quantity(-0.18660254037844387, m, radius=3.3306690738754696e-16))</span></code></pre></div></div>
+<span class="out">Vector(Quantity(-0.12320508075688774, m, radius=3.191891195797325e-16), Quantity(-0.18660254037844387, m, radius=2.7755575615628914e-16))</span></code></pre></div></div>
   <p class="note">The lowest corner lies at (−0.123205, −0.186603) m from the centre: −0.2 cos 30° + 0.1 sin 30° along and −0.2 sin 30° − 0.1 cos 30° up. Its range holds the true corner for every angle the body's range allows.</p>
 </section>
 
@@ -488,7 +488,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; height = repr(0.186603 - 0.000149)</span>
 <span class="in">&gt;&gt;&gt; box = RigidBody(at("0", height), Vector2(0.0 * MS, decimal("-2.48255", MS)), decimal("2", KILOGRAM), box_shape, orientation=tilt)</span>
 <span class="in">&gt;&gt;&gt; narrow.separations(outline.of(floor), outline.of(box))</span>
-<span class="out">[Quantity(-2.2232050807568875, m, radius=1.7763568394002505e-15), Quantity(-0.00014854037844387602, m, radius=3.3312111749617124e-16), Quantity(-2.2232050807568875, m, radius=1.7763568394002505e-15), Quantity(-1.3730565403784438, m, radius=8.881784197001252e-16)]</span></code></pre></div></div>
+<span class="out">[Quantity(-2.2232050807568875, m, radius=1.3322676295501878e-15), Quantity(-0.00014854037844388296, m, radius=2.9839954292232296e-16), Quantity(-2.2232050807568875, m, radius=1.3322676295501878e-15), Quantity(-1.3730565403784438, m, radius=6.661338147750939e-16)]</span></code></pre></div></div>
   <p class="note">Each of the floor's four faces gives one separation, in the order of their normals (1, 0), (0, 1), (−1, 0), (0, −1). The top face, the second, gives −0.000149 m, the largest; the sides and the bottom overlap by metres. No axis shows a gap, and the box's own faces, tried the other way, overlap more: the shapes touch, and the floor's top is the reference face.</p>
 </section>
 
@@ -497,10 +497,10 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p>The reference face's normal is the line the contact pushes along, from the first body toward the second. The other body's face most nearly opposite it, the incident face, is clipped to the strip between the reference face's side lines, and each of its corners that lies beneath the reference face is a contact point, placed halfway between the two surfaces <a class="aid" href="correctness.html#assumption-A7.4">A7.4</a>:</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; manifold = narrow.contact(outline.of(floor), outline.of(box))</span>
 <span class="in">&gt;&gt;&gt; manifold.normal, manifold.points</span>
-<span class="out">(Vector(Quantity(-0.0, 1, radius=0.0), Quantity(1.0, 1, radius=0.0)), [ContactPoint((-0.123205, -7.42702e-05) ± 5e-16 m, depth=0.00014854 ± 3.8e-10 m)])</span>
+<span class="out">(Vector(Quantity(-0.0, 1, radius=0.0), Quantity(1.0, 1, radius=0.0)), [ContactPoint((-0.123205, -7.42702e-05) ± 4.5e-16 m, depth=0.00014854 ± 3.8e-10 m)])</span>
 <span class="in">&gt;&gt;&gt; level = RigidBody(at("0", "0.0999"), Vector2(0.0 * MS, 0.0 * MS), decimal("2", KILOGRAM), box_shape)</span>
 <span class="in">&gt;&gt;&gt; narrow.contact(outline.of(floor), outline.of(level)).points</span>
-<span class="out">[ContactPoint((-0.2, -5e-05) ± 8.3e-17 m, depth=0.0001 ± 5.9e-17 m), ContactPoint((0.2, -5e-05) ± 8.3e-17 m, depth=0.0001 ± 5.9e-17 m)]</span></code></pre></div></div>
+<span class="out">[ContactPoint((-0.2, -5e-05) ± 4.2e-17 m, depth=0.0001 ± 3.1e-17 m), ContactPoint((0.2, -5e-05) ± 4.2e-17 m, depth=0.0001 ± 3.1e-17 m)]</span></code></pre></div></div>
   <p class="note">The tilted box touches at one point, its corner; the same box lying level and 0.1 mm into the floor touches at two, its bottom corners. Where along the normal a point is placed does not change its turning effect: <var>r</var> × <var>n</var> is the same for every <var>r</var> on a line along <var>n</var>.</p>
 </section>
 
@@ -542,9 +542,9 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="out">Quantity(0.9553841607499998, 1/kg, radius=7.771561172376096e-16)</span>
 <span class="in">&gt;&gt;&gt; j = impulse(decimal("-2.48255", MS), k, decimal("0.5", DIMENSIONLESS))</span>
 <span class="in">&gt;&gt;&gt; j</span>
-<span class="out">Quantity(3.897725284744837, kg m/s, radius=4.440892098500626e-15)</span>
+<span class="out">Quantity(3.897725284744837, kg m/s, radius=4.884981308350689e-15)</span>
 <span class="in">&gt;&gt;&gt; j * lever / box.inertia</span>
-<span class="out">Quantity(-14.406577311209626, 1/s, radius=3.375077994860476e-14)</span></code></pre></div></div>
+<span class="out">Quantity(-14.406577311209626, 1/s, radius=2.842170943040401e-14)</span></code></pre></div></div>
   <p class="note"><var>K</var> = 1/2 + 0.123205² / 0.0333 = 0.95538 per kg, the impulse 3.89773 N s, and the spin it gives, <var>j</var> (<var>r</var> × <var>n</var>) / <var>I</var>, −14.4066 rad/s: clockwise, since the push acts left of the centre. The run of <a href="../../simulation/presets/explainers/BOX_LANDS_ON_A_CORNER.md">A box lands on its corner</a> reads the same, 3.89773 N s and −14.4066 ± 0.011 rad/s, its range the contact's lag.</p>
 </section>
 
@@ -557,7 +557,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; found = solver.resolve([floor, box], [(0, 1, manifold, decimal("0.5", DIMENSIONLESS))], decimal("0.0002", SECOND), [still, still], [True])</span>
 <span class="in">&gt;&gt;&gt; [island] = found.islands</span>
 <span class="in">&gt;&gt;&gt; island["before"]["kinetic energy"] - island["after"]["kinetic energy"]</span>
-<span class="out">Quantity(2.4190729648339793, kg m^2/s^2, radius=7.773781618425346e-12)</span>
+<span class="out">Quantity(2.4190729648339793, kg m^2/s^2, radius=4.559908006740443e-12)</span>
 <span class="in">&gt;&gt;&gt; 0.75 * 2.48255 ** 2 / (2 * k.value)</span>
 <span class="out">2.4190744764108234</span></code></pre></div></div>
   <p class="note">2.419 J of the 6.163 J the box brought is lost: (1 − 0.25) × 2.48255² / (2 × 0.95538). Its momentum changes too, from the floor's push: the floor stands outside the system.</p>

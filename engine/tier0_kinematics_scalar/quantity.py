@@ -218,11 +218,6 @@ def _two_product(a, b):
     return p, ((a_high * b_high - p) + a_high * b_low + a_low * b_high) + a_low * b_low
 
 
-def _rounding_of_product(p, e):
-    """The product's rounding error: exact where Dekker's applies, half an ulp where it does not."""
-    return abs(e) if e is not None else _half_ulp(p)
-
-
 def _half_ulp(x):
     """A bound on the rounding error of a result x rounded to nearest.
 
@@ -246,10 +241,22 @@ def _down(positive):
     return math.nextafter(positive * _SHRINK, 0.0)
 
 
-def _product_floored(first, second):
-    """first * second, both nonnegative; rounds to nearest with an underflowed nonzero product set to 2**-1074."""
-    p = first * second
-    return math.ulp(0.0) if p == 0.0 and first != 0.0 and second != 0.0 else p
+def _corner_low(p, e):
+    """A lower bound on the exact product a*b, whose float product is p and exact error e (A0.8).
+
+    p + e = a*b exactly, so p is a lower bound when e ≥ 0; otherwise, or where e is unavailable
+    (outside 2**-450 to 2**450), the float below p is (the error of rounding to nearest is under
+    one step)."""
+    if e is None or e < 0.0:
+        return math.nextafter(p, -math.inf)
+    return p
+
+
+def _corner_high(p, e):
+    """An upper bound on the exact product a*b, the mirror of _corner_low (A0.8)."""
+    if e is None or e > 0.0:
+        return math.nextafter(p, math.inf)
+    return p
 
 
 def _is_number(value):
@@ -435,50 +442,65 @@ class Quantity:
         return _make_from_ends(abs(self.value), self.dimension, new_lower, new_upper)
 
     def __mul__(self, other):
-        if isinstance(other, Dimension):
-            return _make(self.value, self.dimension * other, self.radius)
+        if isinstance(other, Dimension):  # A0.8: a unit changes no number; the ends are kept
+            return _make_from_ends(self.value, self.dimension * other, self.lower, self.upper)
         other = _coerce(other)
         if other is None:
             return NotImplemented
-        a, b = self.value, other.value
-        p, e = _two_product(a, b)
-        # A0.8: the product's rounding error, plus |(a + da)(b + db) - ab| at its widest.
-        radius = (
-            _rounding_of_product(p, e)
-            + _product_floored(abs(a), other.radius)
-            + _product_floored(abs(b), self.radius)
-            + _product_floored(self.radius, other.radius)
+        # A0.8: x·y is bilinear, so on the box [la, ua] × [lb, ub] (every x and y of the ranges)
+        # it is monotone in each operand and its extremes lie at the four corners. Each corner
+        # product p + e = a·b is rounded outward by the sign of its exact error e (the lower end
+        # p when e ≥ 0, else the float below; the upper end the mirror), and by one step where e
+        # is unavailable (outside 2**-450 to 2**450, where the error is under one step). The lower
+        # end is the least corner and the upper end the greatest. The nominal value is the float
+        # product of the nominal values (A0.4), which lies in the box and so in [lower, upper].
+        lower = upper = None
+        for a in (self.lower, self.upper):
+            for b in (other.lower, other.upper):
+                p, e = _two_product(a, b)
+                low = _corner_low(p, e)
+                high = _corner_high(p, e)
+                lower = low if lower is None else min(lower, low)
+                upper = high if upper is None else max(upper, high)
+        return _make_from_ends(
+            self.value * other.value, self.dimension * other.dimension, lower, upper
         )
-        return _make(p, self.dimension * other.dimension, _up(radius))
 
     __rmul__ = __mul__
 
     def __truediv__(self, other):
-        if isinstance(other, Dimension):
-            return _make(self.value, self.dimension / other, self.radius)
+        if isinstance(other, Dimension):  # A0.8: a unit changes no number; the ends are kept
+            return _make_from_ends(self.value, self.dimension / other, self.lower, self.upper)
         other = _coerce(other)
         if other is None:
             return NotImplemented
-        a, b = self.value, other.value
-        if b == 0.0 and other.radius == 0.0:
+        if other.lower == other.upper == 0.0:
             raise ZeroDivisionError(f"{self} divided by exactly zero")
-        if abs(b) <= other.radius:  # A0.11
-            raise IndeterminateError(f"the divisor {other!r} may be zero within its error range")
-        q = a / b  # A0.8: exact when q * b gives a back exactly, else within half an ulp
-        p, e = _two_product(q, b)
-        exact = e is not None and p == a and e == 0.0
-        h = 0.0 if exact else _half_ulp(q)
-        radius = h  # A0.8: the midpoint's rounding alone, when both ranges are points
-        if self.radius or other.radius:
-            # |(a + da)/(b + db) - a/b| <= (ra + |a/b|·rb) / (|b| − rb)
-            Q = _up(abs(q) + h)  # Q ≥ |a/b|
-            N = _up(self.radius + _product_floored(Q, other.radius))  # N ≥ ra + |a/b|·rb
-            d = abs(b) - other.radius  # positive, since |b| > rb was checked
-            # Below 2**-1021 d is exact: every float is a whole multiple of 2**-1074, and every
-            # such multiple below 2**53 * 2**-1074 = 2**-1021 is a float.
-            D = d if d < 2.0**-1021 else _down(d)  # D ≤ |b| − rb and D > 0
-            radius = _up(h + N / D)  # A0.8: h + (ra + |a/b|·rb) / (|b| − rb), two roundings under _up
-        return _make(q, self.dimension / other.dimension, _up(radius))
+        if other.lower <= 0.0 <= other.upper:  # A0.11
+            raise IndeterminateError(
+                f"the divisor {other!r} may be zero within its error range (A0.11)"
+            )
+        # A0.8: on the box [la, ua] x [lb, ub] with 0 outside [lb, ub], x / y is monotone in each
+        # operand (in y on each side of zero, in x for fixed y), so its extremes lie at the four
+        # corners. A corner's quotient q = fl(x/y) is off by under one step (half an ulp, or
+        # 2**-1075 where subnormal), so the float one step below q is below x/y and the one step
+        # above is above it; the corner is q itself where q*y == x exactly (TwoProduct: the error is
+        # zero and the product is x). The lower end is the least corner and the upper end the
+        # greatest. The nominal value is the float quotient (A0.4), which lies in the box and so in
+        # [lower, upper].
+        lower = upper = None
+        for a in (self.lower, self.upper):
+            for b in (other.lower, other.upper):
+                q = a / b
+                p, e = _two_product(q, b)
+                exact = e is not None and p == a and e == 0.0
+                low = q if exact else math.nextafter(q, -math.inf)
+                high = q if exact else math.nextafter(q, math.inf)
+                lower = low if lower is None else min(lower, low)
+                upper = high if upper is None else max(upper, high)
+        return _make_from_ends(
+            self.value / other.value, self.dimension / other.dimension, lower, upper
+        )
 
     def __rtruediv__(self, other):
         other = _coerce(other)

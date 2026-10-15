@@ -524,18 +524,18 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="out">(|x| ≤ 6.3e-15, 0) m/s (2, 0) ± 5.8e-15 m/s</span>
 <span class="in">&gt;&gt;&gt; bowling_ball, pin = decimal("6", KILOGRAM), decimal("1.5", KILOGRAM)</span>
 <span class="in">&gt;&gt;&gt; print(*collisions.elastic(bowling_ball, here, moving("5"), pin, at("0.17"), still))</span>
-<span class="out">(3, 0) ± 4.9e-15 m/s (8, 0) ± 2e-14 m/s</span>
+<span class="out">(3, 0) ± 4.4e-15 m/s (8, 0) ± 1.8e-14 m/s</span>
 <span class="in">&gt;&gt;&gt; tennis_ball, basketball = decimal("0.06", KILOGRAM), decimal("0.54", KILOGRAM)</span>
 <span class="in">&gt;&gt;&gt; print(*collisions.elastic(tennis_ball, here, moving("10"), basketball, at("0.149"), still))</span>
-<span class="out">(-8, 0) ± 5.7e-14 m/s (2, 0) ± 5.8e-15 m/s</span></code></pre></div></div>
+<span class="out">(-8, 0) ± 5e-14 m/s (2, 0) ± 5.3e-15 m/s</span></code></pre></div></div>
   <p class="note" style="margin-bottom: 1.2rem">The cue ball stops, 0 within 1.3 × 10⁻¹⁵ m/s, and the struck ball leaves at 2 m/s. The bowling ball goes on at 3 m/s and the pin leaves at 8. The tennis ball comes back at 8 m/s and the basketball leaves at 2.</p>
   <p>Off centre, equal masses with one at rest leave at right angles. Momentum gives <var>p</var><sub>1</sub> = <var>p</var><sub>1</sub>′ + <var>p</var><sub>2</sub>′; kinetic energy, for equal masses, |<var>p</var><sub>1</sub>|² = |<var>p</var><sub>1</sub>′|² + |<var>p</var><sub>2</sub>′|². Squaring the first and taking the second away leaves 2 <var>p</var><sub>1</sub>′ · <var>p</var><sub>2</sub>′ = 0. A cut shot, the struck ball's centre 57 mm away along (0.6, 0.8):</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; struck = Vector2(decimal("0.0342", METRE), decimal("0.0456", METRE))</span>
 <span class="in">&gt;&gt;&gt; cue_after, struck_after = collisions.elastic(m, here, moving("2"), m, struck, still)</span>
 <span class="in">&gt;&gt;&gt; print(cue_after, struck_after)</span>
-<span class="out">(1.28, -0.96) ± 2.8e-15 m/s (0.72, 0.96) ± 2.8e-15 m/s</span>
+<span class="out">(1.28, -0.96) ± 2.2e-15 m/s (0.72, 0.96) ± 2.2e-15 m/s</span>
 <span class="in">&gt;&gt;&gt; cue_after.dot(struck_after)</span>
-<span class="out">Quantity(2.220446049250313e-16, m^2/s^2, radius=1.021405182655144e-14)</span></code></pre></div></div>
+<span class="out">Quantity(2.220446049250313e-16, m^2/s^2, radius=7.882583474838611e-15)</span></code></pre></div></div>
   <div class="chart" style="max-width: 38rem"><svg class="guide-figure" viewBox="0 0 560 380" role="img" aria-label="A cut shot: the cue ball and the struck ball leave at right angles" style="font-family:var(--font-mono)"><line x1="82.1" y1="313.8" x2="292.8" y2="32.9" style="stroke:var(--ink-3);stroke-width:1.0;stroke-dasharray:2 4"/><text x="298.8" y="36.9" text-anchor="start" font-size="11" style="fill:var(--ink-2)">line of centres</text><circle cx="130.0" cy="250.0" r="39.9" style="fill:color-mix(in srgb, var(--range) 10%, transparent);stroke:var(--range);stroke-width:1.6"/><circle cx="177.9" cy="186.2" r="39.9" style="fill:color-mix(in srgb, var(--truth) 10%, transparent);stroke:var(--truth);stroke-width:1.6"/><line x1="130.0" y1="250.0" x2="350.0" y2="250.0" style="stroke:var(--ink-2);stroke-width:1.6;stroke-dasharray:6 4"/><line x1="328.0" y1="250.0" x2="345.8" y2="250.0" style="stroke:var(--ink-2);stroke-width:1.6"/><polygon points="350.0,250.0 343.0,253.5 343.0,246.5" style="fill:var(--ink-2)"/><line x1="130.0" y1="250.0" x2="266.5" y2="352.4" style="stroke:var(--range);stroke-width:2.4"/><polygon points="270.8,355.6 260.9,353.8 266.3,346.6" style="fill:var(--range)"/><line x1="177.9" y1="186.2" x2="253.8" y2="84.9" style="stroke:var(--truth);stroke-width:2.4"/><polygon points="257.1,80.6 255.3,90.5 248.1,85.1" style="fill:var(--truth)"/><text x="358.0" y="254.0" text-anchor="start" font-size="11" style="fill:var(--ink-2)">cue ball before: (2, 0) m/s</text><text x="278.8" y="369.6" text-anchor="start" font-size="11" style="fill:var(--range)">cue ball after: (1.28, -0.96) m/s</text><text x="267.1" y="78.6" text-anchor="start" font-size="11" style="fill:var(--truth)">struck ball after: (0.72, 0.96) m/s</text></svg></div>
   <p class="note">The struck ball leaves along the line of centres at (0.72, 0.96) m/s; the cue ball keeps the rest of its velocity, (1.28, −0.96) m/s, square to it. Their dot product is −2.2 × 10⁻¹⁶ with a range of 2.3 × 10⁻¹⁵ m²/s², which holds 0.</p>
 </section>
@@ -566,11 +566,11 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; m1, m2, v1 = decimal("2", KILOGRAM), decimal("1", KILOGRAM), moving("3")</span>
 <span class="in">&gt;&gt;&gt; together = collisions.stuck(m1, v1, m2, still)</span>
 <span class="in">&gt;&gt;&gt; print(together)</span>
-<span class="out">(2, 0) ± 8.9e-16 m/s</span>
+<span class="out">(2, 0) ± 4.4e-16 m/s</span>
 <span class="in">&gt;&gt;&gt; lost = energy.kinetic(m1, v1) + energy.kinetic(m2, still) - energy.kinetic(m1 + m2, together)</span>
 <span class="in">&gt;&gt;&gt; predicted = 0.5 * (m1 * m2 / (m1 + m2)) * (v1 - still).dot(v1 - still)</span>
 <span class="in">&gt;&gt;&gt; print(lost, "lost;", predicted, "by the formula")</span>
-<span class="out">3 ± 7.2e-15 kg m^2/s^2 lost; 3 ± 1.4e-15 kg m^2/s^2 by the formula</span>
+<span class="out">3 ± 4.5e-15 kg m^2/s^2 lost; 3 ± 8.9e-16 kg m^2/s^2 by the formula</span>
 <span class="in">&gt;&gt;&gt; agrees(lost, predicted)</span>
 <span class="out">True</span></code></pre></div></div>
   <p class="note">They go on at 2 m/s. 9 J of kinetic energy becomes 6 J: 3 J is lost, ½ × ⅔ kg × (3 m/s)², and the two ranges agree. Tier 3's energy diagnostic sees the loss: the kinetic energy before and after do not overlap.</p>
@@ -622,7 +622,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; before = momentum.total_momentum([(m, moving("2")), (m, still)])</span>
 <span class="in">&gt;&gt;&gt; after = momentum.total_momentum([(m, cue_after), (m, struck_after)])</span>
 <span class="in">&gt;&gt;&gt; print(before, "before;", after, "after")</span>
-<span class="out">(0.34, 0) ± 1.1e-16 kg m/s before; (0.34 ± 0.0083, |x| ≤ 0.0086) kg m/s after</span>
+<span class="out">(0.34, 0) ± 5.6e-17 kg m/s before; (0.34 ± 0.0082, |x| ≤ 0.0086) kg m/s after</span>
 <span class="in">&gt;&gt;&gt; agrees(before, after)</span>
 <span class="out">True</span></code></pre></div></div>
   <p class="note">The velocities after are known to about 0.05 m/s. The total momentum after is (0.34, 0) ± 0.017 kg m/s and agrees with the 0.34 kg m/s before. Its range is wide because interval arithmetic treats the two velocities' ranges as independent: it cannot see that what one ball loses along the line the other gains. The range is honest, and it still holds the momentum kept.</p>
@@ -632,15 +632,15 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§7</span>The moment of contact, bracketed</h2>
   <p>A scene looks for contacts after each step: every pair of bodies with a radius that touch while closing collides there and then, by the closed form, pair after pair. Each body's calculator starts a new stretch from its new velocity <a class="aid" href="correctness.html#assumption-A4.9">A4.9</a>. The true moment of first contact lies somewhere within the step that found them touching, and the engine does not search inside the step for it; that is Tier 7's.</p>
   <p>It can be bracketed all the same. Motion is continuous, and by the intermediate value theorem a body surely short of a place at one moment and surely past it at a later one reached it in between. The moment lies in the span of the two, their own ranges included <a class="aid" href="correctness.html#assumption-A0.21">A0.21</a>:</p>
-  <figure class="code"><figcaption><span class="code-name">between</span><span class="code-where">engine/tier0_kinematics_scalar/quantity.py · lines 732–740</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier0_kinematics_scalar/quantity.py" data-first="732" data-last="740"><span class="ln" data-n="732"><span class="t-k">def</span> <span class="t-f">between</span>(a, b):</span>
-<span class="ln" data-n="733">    <span class="t-d">"""The range from a to b, either way round, their own ranges included.</span></span>
-<span class="ln" data-n="734"></span>
-<span class="ln" data-n="735"><span class="t-d">    It is an event's window: by continuity, the event lies between a moment surely</span></span>
-<span class="ln" data-n="736"><span class="t-d">    before it and one surely after (A0.21)."""</span></span>
-<span class="ln" data-n="737">    _same_dimension(a, b, <span class="t-s">"span"</span>)</span>
-<span class="ln" data-n="738">    low, high = <span class="t-b">min</span>(a.lower, b.lower), <span class="t-b">max</span>(a.upper, b.upper)</span>
-<span class="ln" data-n="739">    middle = <span class="t-n">0.5</span> * low + <span class="t-n">0.5</span> * high</span>
-<span class="ln" data-n="740">    <span class="t-k">return</span> _make(middle, a.dimension, _up(<span class="t-b">max</span>(high - middle, middle - low)))</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">between</span><span class="code-where">engine/tier0_kinematics_scalar/quantity.py · lines 754–762</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier0_kinematics_scalar/quantity.py" data-first="754" data-last="762"><span class="ln" data-n="754"><span class="t-k">def</span> <span class="t-f">between</span>(a, b):</span>
+<span class="ln" data-n="755">    <span class="t-d">"""The range from a to b, either way round, their own ranges included.</span></span>
+<span class="ln" data-n="756"></span>
+<span class="ln" data-n="757"><span class="t-d">    It is an event's window: by continuity, the event lies between a moment surely</span></span>
+<span class="ln" data-n="758"><span class="t-d">    before it and one surely after (A0.21)."""</span></span>
+<span class="ln" data-n="759">    _same_dimension(a, b, <span class="t-s">"span"</span>)</span>
+<span class="ln" data-n="760">    low, high = <span class="t-b">min</span>(a.lower, b.lower), <span class="t-b">max</span>(a.upper, b.upper)</span>
+<span class="ln" data-n="761">    middle = <span class="t-n">0.5</span> * low + <span class="t-n">0.5</span> * high</span>
+<span class="ln" data-n="762">    <span class="t-k">return</span> _make(middle, a.dimension, _up(<span class="t-b">max</span>(high - middle, middle - low)))</span></code></pre></div></figure>
   <p>The stop shot: the object ball sits 0.5 m away, so the balls first touch when the cue ball's centre is 57 mm short of it, at 0.443 m, which at 2 m/s is 0.2215 s. A watch on the cue ball reaching 0.443 m asks the scene when that happens, and the scene proves a window for it <a class="aid" href="correctness.html#assumption-A0.28">A0.28</a>:</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from simulation.presets import find_preset, load</span>
 <span class="in">&gt;&gt;&gt; shot = load(find_preset("STOP_SHOT"))</span>
@@ -652,12 +652,12 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; print(found.time, found.kind, found.momentum_kept, found.energy_kept)</span>
 <span class="out">0.2216 ± 7.5e-17 s elastic True True</span>
 <span class="in">&gt;&gt;&gt; print(*found.velocities_after)</span>
-<span class="out">(|x| ≤ 6.3e-15, 0) m/s (2, 0) ± 6.2e-15 m/s</span>
+<span class="out">(|x| ≤ 5.4e-15, 0) m/s (2, 0) ± 5.3e-15 m/s</span>
 <span class="in">&gt;&gt;&gt; touch = shot.occurrences(first_touch)[0]</span>
 <span class="in">&gt;&gt;&gt; print(touch.window_start, touch.noticed, touch.window)</span>
 <span class="out">0.2214 ± 6.9e-17 s 0.2216 ± 7.5e-17 s 0.2215 ± 0.00011 s</span>
 <span class="in">&gt;&gt;&gt; print(touch.calculator, touch.validated)</span>
-<span class="out">0.2215 ± 5.8e-17 s True</span></code></pre></div></div>
+<span class="out">0.2215 ± 3.1e-17 s True</span></code></pre></div></div>
   <p class="note">Stepped every 0.1 ms, the scene finds the balls touching at the end of the step to 0.2216 s, 0.2 mm nearer than at first touch, and collides them there, elastically, with momentum and kinetic energy both kept: the cue ball stops within 3.8 × 10⁻¹² m/s and the struck ball leaves at 2 m/s. The watch's window, 0.2215 ± 0.0001 s, runs from 0.2214 s, the last moment the cue ball was surely short of 0.443 m, to 0.2216 s, the first it was surely past; it holds the calculator's 0.2215 s, and the event is validated. The velocities' ranges, 3.8 × 10⁻¹² m/s, come from the positions' rounding over 2216 steps, carried through the line of centres as §6 showed.</p>
 </section>
 
