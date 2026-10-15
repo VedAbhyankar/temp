@@ -816,3 +816,32 @@ def test_the_load_check_is_a_named_function_that_holds_the_three_underflow_claus
                    "math.ulp(0.0) == 2.0**-1074"):
         assert clause in source
     assert "A0.7" in source
+
+
+# --- F9: arguments of the wrong kind are refused by name (A0.10, A0.5) ---------------------
+
+
+def test_the_functions_of_quantities_refuse_a_bare_number_by_name():
+    q = Quantity(4.0, METRE**2)
+    for call in (
+        lambda: sqrt(4.0),
+        lambda: agrees(q, 4.0),
+        lambda: agrees(4.0, q),
+        lambda: between(q, 4.0),
+        lambda: between(4.0, q),
+        lambda: Quantity(1.0, METRE).widened_by(0.5),
+    ):
+        with pytest.raises(TypeError, match="A0.10"):
+            call()
+
+
+def test_a_unit_over_a_quantity_and_the_plus_of_a_quantity():
+    half_metre = METRE / Quantity(2.0)
+    assert half_metre.value == 0.5 and half_metre.dimension == Dimension(length=1)
+    per_second = METRE / Quantity(4.0, SECOND)  # a unit over a ranged, dimensioned quantity
+    assert per_second.dimension == Dimension(length=1, time=-1) and per_second.value == 0.25
+    x = Quantity(3.0, METRE, radius=0.5)
+    assert (+x) is x
+    with pytest.raises(IndeterminateError, match="A0.11"):
+        METRE / Quantity(0.0, radius=1.0)  # 1 / q carries q's refusals
+
