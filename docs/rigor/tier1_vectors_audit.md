@@ -275,3 +275,158 @@ each does with the result; its fix is a decision for the coordinator: a labelled
 The soundness of every vector operation held under exact checking. The defects are a spurious refusal through the
 dependency problem (D1), refused valid paths (D2), the kind rule unenforced in the products (D3), and the registry and
 refusal hygiene (D4, D5). D7 crosses every integrator and wants the coordinator's decision before a sprint.
+
+## Pass 1 (2026-10-15)
+
+The window's pass over Tier 1 (`docs/plans/window.md`, item 100), against the owner's notes of 2026-10-07 to
+2026-10-15, CLAUDE.md's directives, `docs/DATA.md`, `discrete_to_continuous.md`, `creative_mode.md` and `worlds.md`.
+It read `engine/tier1_vectors/` (eleven modules), `simulation/presets/tier1.py`, `tier1_curvilinear.py`,
+`tier1_handedness.py` and `tier1_thought.py` (34 presets), `docs/tier_notes/tier1.md`, the guide pages
+`tier1_curvature.html` and `tier1_sines_and_metrics.html`, `docs/plans/historical_presets.md` (rows 60 to 69) and this
+audit, on `main` at 4ec57e21. Checks run: `tools/run_preset.py MOON_CENTRIPETAL` (the explainer's 2.72333 mm/s² and
+1023.15 m/s hold); a count of literal figures and component-built vectors in the preset modules; a search of `viz/`
+for each Tier 1 Scene call.
+
+What this audit did not cover and the standard asks for:
+
+- Historical figures in preset code: `tier1_curvilinear.py:86-87` sets the Moon's period 27.321661 d and distance
+  384 399 000 m as literals (and multiplies by a bare `86400.0`), while `simulation/datasets/moon_test.py` holds
+  Newton's own figures (`NEWTON_PERIOD`, `picard_radius`, `astronomers_distances`) and a modern record
+  (`MOON_FACT_SHEET`). `HUYGENS_CENTRIFUGA` (`tier1_curvilinear.py:96`) uses g = 9.8 m/s² with no source.
+- Historical apparatus missing: `SEMI_PARABOLA` is "approximate: 10 m/s level from 44.1 m"
+  (`historical_presets.md:60`) while `simulation/datasets/galileo.py` holds folio 116v's landings; no preset drops a
+  stone from a mast (row 64); Tartaglia's and Galileo's range tables are missing (row 69).
+- Galilean addition (A1.13) is a truncated theory: the notes give its first omitted term, uv/c² = 1.3 × 10⁻¹⁵ for the
+  train (`tier1.md:154`), and no run carries it as a model error (item 72; item 95, Tier 11a (5), is the precedent).
+- The uniform field: 19 lines of `tier1.py` and 4 of `tier1_curvilinear.py` give a = −9.8 m/s² with no model error
+  (Tier 0's Pass 1, P4).
+- Newton's polygon (`tier1.md:291`, Principia I, Prop. 1) is a passage from impulses to a continuous force (item 86):
+  it has no id, no criterion, no model error and no preset.
+- Vector notation: 67 vectors in `tier1.py` are built from components (`Vector2(0.0 * ..., decimal("-9.8", ...))`);
+  the one named basis vector is `curvilinear.UP` (`curvilinear.py:36`). The theory writes a = −g ŷ, a scalar times a
+  vector.
+- `add_path` (the prescribed path, A1.20) has no sandbox control (no hit in `viz/`).
+- The families: the projectile lacks its coupled effect shown failing (the air, which the range tables measured)
+  and its breakdown (a range at which the Earth's curvature and the field's turning matter).
+- The notes' Measured rows quoting lengths and speeds predate sprints 1 to 4, which change a length's range.
+
+### Sprint P1: the Moon's figures from the record (rule 3; DATA.md)
+
+The worker makes `moon_centripetal` read the Moon's mean distance and sidereal period from
+`simulation/datasets/moon_test.py`'s modern record (adding the two figures there with `MOON_FACT_SHEET` as source and
+its uncertainty, or "the source prints none" with the printed digits stated), the day written as a unit of 86 400 s
+by definition, and removes the bare `86400.0`. The test: `tier1_curvilinear.py` holds no `384399000` and no
+`27.321661`; the run still gives 2.72333 mm/s² within its range. Ids: A0.40. The review checks the record's source
+line and that the explainer's numbers still match the run.
+
+### Sprint P2: the Moon as Newton had it (historical apparatus; item 69)
+
+A preset `MOON_CENTRIPETAL_AS_NEWTON`: the circle of P1 at Newton's distance (60 Earth radii from Picard's radius,
+`picard_radius()`) and period (`newton_period()`, 27 d 7 h 43 min), the normal acceleration computed by Tier 1 and
+set beside the modern run. The comparison with g / 60² is Tier 5's Moon test, named in the explainer with its
+preset. The test: the run's v²/ρ lies within 1 % of the modern run's, and the figure is read from the record. The
+review checks the explainer tells Newton's figures as he printed them before their modern form (owner notes
+2026-10-08, item 2).
+
+### Sprint P3: Huygens's figures read (DATA.md)
+
+A reading sprint with web access: *De vi centrifuga* (Oeuvres complètes XVI) for the fall in the first second Huygens
+used and its unit. The worker records what he printed in a dataset record with its source and least count, and the
+preset reads it; where he printed no figure, `historical_presets.md:65` records that he printed none, and the preset's g is the planet's
+surface pull of Tier 0's P4, labelled. The checkable result: the record or the sentence. The review checks the page
+reference.
+
+### Sprint P4: folio 116v's flights at Tier 1 (the coupled effect shown failing)
+
+A preset `GALILEOS_FOLIO_116V_FLIGHTS`: five bodies leaving a table at the speeds a sliding fall from Galileo's five
+heights gives, √(2 g h), each landing beside the landing Galileo recorded (`galileo.folio_116v_landings`), with the
+evidence rows of `docs/DATA.md`. The semi-parabola's shape holds; the sliding speeds miss by 14 to 18σ
+(`historical_presets.md:61`), and the explainer names the rolling ball of Tier 8 that repairs them. The test: each
+evidence row "disagrees". The review checks the table height is labelled as Drake's reading, unverified.
+
+### Sprint P5: the stone from the mast (historical, approximate by nature)
+
+A preset `STONE_FROM_THE_MAST`: a ship at 5 m/s, a stone let go from a 20 m mast, landing at the mast's foot, beside
+Simplicio's prediction 10.1 m behind (`tier1.md:145`); the deck's frame and the shore's frame side by side. Galileo
+gives no figures (*Dialogue*, Second Day), and the explainer states that the figures are chosen. The test: the landing's horizontal range
+relative to the mast holds 0 m. The review checks `historical_presets.md:64` is updated.
+
+### Sprint P6: Galilean addition's model error (A1.13; item 72)
+
+The worker adds `galilean_model_error(u, v, c)` to `engine/tier1_vectors/` (c passed in, exact by definition, from
+the SI record): the first omitted term of Einstein's addition, |u||v|/c² of the sum, refused only at |u| or |v| ≥ c,
+the check citing A1.13. `Scene` reads it wherever a frame's velocity adds (`RAIN_AND_CAR`, `CATCH_ON_A_TRAIN`,
+`FIRED_BACKWARDS_FROM_A_TRAIN`, `ONE_BALL_TWO_TRAINS`), and the run prints it labelled. The test: the train's throw
+gives 1.3e-15 of the sum; a frame at c raises naming A1.13. The review derives the term from (u + v)/(1 + uv/c²).
+
+### Sprint P7: Newton's polygon, a passage from kicks to a force (item 86)
+
+The worker registers the passage (a new A1 id) in the form of `discrete_to_continuous.md` section 1: the criterion
+ωΔt, the angle turned between kicks; the model error the polygon's greatest distance from the circle, r(1 − cos(ωΔt/2))
+≈ r(ωΔt)²/8, derived in the notes. A preset `NEWTONS_POLYGON`: a body without a mass on the Moon's circle of P1,
+its velocity turned by a kick toward the centre at n equal intervals, for n = 6, 12, 24 and 48; the run prints each
+polygon's greatest gap from the circle beside the model error and the areas swept per interval, equal (Kepler's
+second law, Prop. 1). The test: each gap lies within the model error, and the gap falls as 1/n². The review checks
+the derivation and that the kicks are written as vector operations.
+
+### Sprint P8: the basis vectors (vector notation; a logged re-opening of Tier 1)
+
+The worker adds `X_HAT`, `Y_HAT` and `Z_HAT` to `engine/tier1_vectors/vector.py` for two and three axes (one
+function `basis(axis, axes)` with the constants as its values), moves `curvilinear.UP` onto `Y_HAT`, and logs the
+re-opening in `tier1.md`. The test: `decimal("-9.8", METRE_PER_SECOND_SQUARED) * Y_HAT` equals the component-built
+vector; `tests/test_architecture.py` passes. The review checks the names follow `docs/STYLE.md`, Code.
+
+### Sprints P9 to P11: the presets in vector notation, after P8
+
+The worker rewrites the component-built vectors as scalars times basis vectors or as `polar(length, angle)`: P9
+`tier1.py` lines 1 to 290, P10 `tier1.py` lines 290 to 571, P11 `tier1_curvilinear.py`, `tier1_handedness.py` and
+`tier1_thought.py`. A vector the theory gives by components (a place read from a table) stays a component list,
+with a comment naming its source. The test: every preset's run is unchanged bit for bit (the readings compared before
+and after). The review reads each changed line.
+
+### Sprint P12: the uniform field's model error in Tier 1's falls, after Tier 0's P4
+
+The worker applies Tier 0's P4 to the projectiles of `tier1.py` and `tier1_curvilinear.py` (23 lines), the model error
+from the run's height span. A projectile's range adds a term of its own, the field's turning over a horizontal
+distance d, of size g d/R across the path; the worker derives it, and the run carries both. The test: `LAUNCH_45`
+prints both model-error rows, and no `decimal("-9.8"` remains for a fall on the Earth. The review checks the turning
+term's derivation.
+
+### Sprint P13: the projectile's breakdown and coupled effect (item 69)
+
+Two presets. `CANNON_RANGE_TABLE`: a projectile at 45° and 300 m/s beside a dataset record of a historical range table
+(Tartaglia, *Nova scientia*, 1537, or Robins's corrections, read by a reading sprint first), the Tier 1 parabola
+failing against the table, with the air named as the cause and the drag presets of the later tier linked.
+`LONG_SHOT`: a range of 1000 km, where P12's turning term passes the run's tolerance and the expansion in d/R is
+refused where it breaks down. The test: each run's verdict against the record or the bound. The review checks the
+table's record.
+
+### Sprint P14: the prescribed path in the sandbox (A1.20)
+
+The worker adds a control for `Scene.add_path`: a path chosen from the families the presets use (circle, spun-up
+wheel, cycloid, S-bend, helix) with its parameters, and the T, N and osculating-circle toggles bound to it. The test: a
+`viz` test adds a circle of radius 2 m and reads ρ = 2 m back. The review loads `UNIFORM_CIRCLE` and changes the
+radius live.
+
+### Sprint P15: the families of Tier 1 in the notes (item 69)
+
+The worker adds to `tier1.md`, Reference, the table "Every topic and its family" (the projectile, relative motion,
+curvilinear motion, handedness, the metric and the norm), the six slots each, a preset key or "missing" with its
+sprint. The checkable result: every key loads under `tools/run_preset.py`. The review checks the slots.
+
+### Sprint P16: the notes' Measured rows after sprints 1 to 4
+
+The worker re-runs every preset named in `tier1.md`'s "Measured and logged" (lines 579 to 605) and rewrites each
+figure from the run. The checkable result: each figure appears in its preset's output. The review re-runs two rows.
+
+### Sprints P17 and P18: the explainers read from their runs
+
+As Tier 0's P14, for the 34 Tier 1 presets: P17 `tier1.py`'s presets, P18 the curvilinear, handedness and thought
+presets. The checkable result: the list of keys, each marked checked with the count of figures read. The review
+re-runs three presets.
+
+### Sprint P19: Tier 1's classification (C14), after sprint 9
+
+The worker sets each A1 id's `liftable` slot with its reason, by sprint 9's table of kinds: A1.2, A1.4 and A1.28
+`HELD`; A1.3, A1.14, A1.26 and A1.27, already bent, liftable with the bound each bend keeps stated by item 88 (4). The
+test: Tier 1's C14 registry test. The review reads each reason.
