@@ -164,6 +164,9 @@ Gathered since the sessions that built Tiers 0-7 and at every session since; the
   topic a family of presets (base case, historical apparatus, sweep, coupled effect, breakdown, alternate universe);
   each lesson built around its runs, told stage by stage with figures read from the run; render time does not matter.
   At the end: worlds written in a total world language, measured by benchmark worlds (`docs/plans/worlds.md`).
+- Decisions (2026-10-15, item 94): the coordinating session takes the best decision itself wherever it would ask the
+  owner, by the project's rules and the owner's earlier answers as precedent, records it with its reason in the
+  owner's notes, and proceeds; the owner may overrule.
 - Model error (2026-10-12, item 72): a truncated theory (leading order, tree level, a cut series, a fitted model) carries
   its model error, the first omitted term or a sourced estimate of it, beside its numerical range; comparisons combine it
   with the measured σ; refusal only where the expansion breaks down (`docs/DATA.md`).
