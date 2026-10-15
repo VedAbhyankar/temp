@@ -154,6 +154,9 @@ EXPECTED_EVENTS = {
     "CYCLOID_CUSP": [],
     "MOON_CENTRIPETAL": [],
     "MOON_CENTRIPETAL_AS_NEWTON": [],
+    "STONE_FROM_THE_MAST": [
+        ("Stone from the masthead reaches y = 0 m", quoted("2.01823", SECOND)),
+    ],
     "GALILEOS_FOLIO_116V_FLIGHTS": [
         ("Slides from 1000 reaches y = 0 m", quoted("0.398138", SECOND)),
         ("Slides from 828 reaches y = 0 m", quoted("0.398138", SECOND)),
@@ -182,6 +185,7 @@ EXPECTED_POSITIONS = {
     ("GALILEOS_FOLIO_116V_FLIGHTS", "Rolls from 800 reaches y = 0 m"): at("~1.993165", "0"),
     ("GALILEOS_FOLIO_116V_FLIGHTS", "Rolls from 600 reaches y = 0 m"): at("~1.919914", "0"),
     ("GALILEOS_FOLIO_116V_FLIGHTS", "Rolls from 300 reaches y = 0 m"): at("~1.691899", "0"),
+    ("STONE_FROM_THE_MAST", "Stone from the masthead reaches y = 0 m"): at("~10.09115", "0"),
     ("LAUNCH_45", "Ball reaches v_y = 0 m/s"): at("~20.408", "~10.204"),
     ("LAUNCH_45", "Ball reaches y = 0 m"): at("~40.816", "0"),
     ("PROJECTILE_IN_COMPONENTS", "Ball reaches v_y = 0 m/s"): at("~30.612", "~20.408"),
