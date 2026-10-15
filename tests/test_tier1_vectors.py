@@ -210,7 +210,10 @@ def test_an_oscillators_phase_of_10_rad_is_reduced_by_whole_turns_and_its_cosine
     # cos 10t at t = 1 s, the phase of a 1 kg block on a 100 N/m spring: cos 10 =
     # -0.83907152907645245225886394782406483451993016513316854683595373104879...
     phase = reduced(Quantity(10.0))  # two whole turns: 10 - 4 pi = -2.566370614359172...
-    assert abs(phase.value - (10.0 - 4 * math.pi)) < 1e-15 and phase.radius < 1e-15
+    # 4π's ends lie on its grid, 2**-49 apart: π's ends one step either side, scaled by 4, and one
+    # step more from the radius rounded upward; the subtraction from 10 is exact (F12b, A0.8)
+    assert abs(phase.value - (10.0 - 4 * math.pi)) < 1e-15
+    assert phase.radius <= 2 * math.ulp(4 * math.pi)
     found = cos(phase)
     assert found.lower <= -0.8390715290764524 <= found.upper and found.radius < 1e-14
     found = sin(reduced(Quantity(1000.0)))  # 159 turns; sin 1000 = 0.826879540532002...

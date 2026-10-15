@@ -40,7 +40,7 @@ class Dual(Quantity):
     def of(value, slope, tag):
         """The dual with this `value` as its base and this `slope`, of the seed `tag`."""
         dual = object.__new__(Dual)
-        q._set(dual, value.value, value.dimension, value.radius)
+        q._set(dual, value.value, value.dimension, value.lower, value.upper)
         object.__setattr__(dual, "base", value)
         object.__setattr__(dual, "slope", slope)
         object.__setattr__(dual, "tag", tag)

@@ -447,8 +447,28 @@
 
   // --- quantities ---------------------------------------------------------------------
 
+  /** The ends value -/+ radius, each rounded outward by the sign of TwoSum's exact error (A0.8). */
+  function endsOf(value, radius) {
+    const [sl, el] = twoSum(value, -radius);
+    const [su, eu] = twoSum(value, radius);
+    return [el < 0 ? nextafter(sl, -Infinity) : sl, eu > 0 ? nextafter(su, Infinity) : su];
+  }
+
   function make(value, dimension, radius) {
-    if (!(Number.isFinite(value) && Number.isFinite(radius))) {
+    const [lower, upper] = endsOf(value, radius);
+    // A0.2: an infinite or undefined value or radius, or an end past binary64, leaves an end
+    // infinite or undefined, so checking the two ends checks all four
+    if (!(Number.isFinite(lower) && Number.isFinite(upper))) {
+      throw new OverflowError(
+        "a result left the range of binary64: space and time hold no infinite values (A0.2)",
+      );
+    }
+    return makeFromEnds(value, dimension, lower, upper);
+  }
+
+  /** A result of arithmetic from its nominal value and proven ends (A0.8). */
+  function makeFromEnds(value, dimension, lower, upper) {
+    if (!(Number.isFinite(value) && Number.isFinite(lower) && Number.isFinite(upper))) {
       throw new OverflowError(
         "a result left the range of binary64: space and time hold no infinite values (A0.2)",
       );
@@ -456,7 +476,8 @@
     const quantity = Object.create(Quantity.prototype);
     quantity.value = value;
     quantity.dimension = dimension;
-    quantity.radius = radius;
+    quantity.lower = lower;
+    quantity.upper = upper;
     return Object.freeze(quantity);
   }
 
@@ -496,22 +517,49 @@
         );
       }
       if (radius < 0) throw new PyValueError(`a radius cannot be negative: ${pyRepr(radius)}`);
+      const [lower, upper] = endsOf(value, radius); // A0.8
+      if (!(Number.isFinite(lower) && Number.isFinite(upper))) { // A0.2: an end past binary64
+        throw new OverflowError(
+          `the range ${pyRepr(value)} ± ${pyRepr(radius)} reaches beyond binary64: space and ` +
+          "time hold no infinite values (A0.2)",
+        );
+      }
       this.value = value;
       this.dimension = dimension;
-      this.radius = radius;
+      this.lower = lower;
+      this.upper = upper;
       Object.freeze(this);
     }
 
-    /** A number at or below every value the range allows. */
-    get lower() {
-      const [s, e] = twoSum(this.value, -this.radius);
-      return e < 0 ? nextafter(s, -Infinity) : s;
+    /** A quantity from its nominal value and proven ends; lower <= value <= upper (A0.8). */
+    static fromEnds(value, lower, upper, dimension = DIMENSIONLESS) {
+      for (const [x, what] of [[value, "a quantity's value"], [lower, "a lower bound"],
+        [upper, "an upper bound"]]) {
+        if (!isNumber(x)) throw new PyTypeError(`${what} is a real number, not ${pyReprAny(x)}`);
+      }
+      if (!(dimension instanceof Dimension)) {
+        throw new PyTypeError(`a quantity's dimension is a Dimension, not ${pyReprAny(dimension)}`);
+      }
+      if (!(Number.isFinite(value) && Number.isFinite(lower) && Number.isFinite(upper))) {
+        throw new PyValueError(
+          "space and time hold no infinite or undefined values (assumption A0.2)",
+        );
+      }
+      if (!(lower <= value && value <= upper)) { // A0.8
+        throw new PyValueError(
+          `the nominal value ${value} must lie in its range [${lower}, ${upper}] (A0.8)`,
+        );
+      }
+      return makeFromEnds(value, dimension, lower, upper);
     }
 
-    /** A number at or above every value the range allows. */
-    get upper() {
-      const [s, e] = twoSum(this.value, this.radius);
-      return e > 0 ? nextafter(s, Infinity) : s;
+    /** max(value - lower, upper - value), each difference rounded up by its TwoSum error (A0.8). */
+    get radius() {
+      let [below, eb] = twoSum(this.value, -this.lower);
+      if (eb > 0) below = nextafter(below, Infinity);
+      let [above, ea] = twoSum(this.upper, -this.value);
+      if (ea > 0) above = nextafter(above, Infinity);
+      return below > above ? below : above;
     }
 
     widenedBy(bound) {
@@ -526,8 +574,12 @@
       const that = coerce(other);
       if (that === null) throw unsupported("+", other);
       sameDimension(this, that, "add");
-      const [s, e] = twoSum(this.value, that.value);
-      return make(s, this.dimension, up(Math.abs(e) + this.radius + that.radius));
+      // A0.8: the ends' sums, each rounded outward by the sign of TwoSum's exact error
+      let [lower, el] = twoSum(this.lower, that.lower);
+      if (el < 0) lower = nextafter(lower, -Infinity);
+      let [upper, eu] = twoSum(this.upper, that.upper);
+      if (eu > 0) upper = nextafter(upper, Infinity);
+      return makeFromEnds(this.value + that.value, this.dimension, lower, upper);
     }
 
     /** other + this, other a plain number: Quantity.__radd__ is __add__. */
@@ -536,7 +588,7 @@
     }
 
     sub(other) {
-      if (other === this) return make(0.0, this.dimension, 0.0); // A0.20
+      if (other === this) return makeFromEnds(0.0, this.dimension, 0.0, 0.0); // A0.20
       const that = coerce(other);
       if (that === null) throw unsupported("-", other);
       return this.add(that.neg());
@@ -550,11 +602,14 @@
     }
 
     neg() {
-      return make(-this.value, this.dimension, this.radius);
+      return makeFromEnds(-this.value, this.dimension, -this.upper, -this.lower); // A0.8
     }
 
     abs() {
-      return make(Math.abs(this.value), this.dimension, this.radius);
+      const [a, b] = [Math.abs(this.lower), Math.abs(this.upper)];
+      const [lower, upper] = this.lower <= 0 && 0 <= this.upper ? [0.0, Math.max(a, b)]
+        : this.lower >= 0 ? [a, b] : [b, a]; // A0.8: abs never rounds
+      return makeFromEnds(Math.abs(this.value), this.dimension, lower, upper);
     }
 
     mul(other) {

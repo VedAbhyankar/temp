@@ -497,7 +497,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; closed_form.torque(arm, Vector2(decimal("10", NEWTON), 0.0 * NEWTON))</span>
 <span class="out">Quantity(0.0, kg m^2/s^2, radius=0.0)</span>
 <span class="in">&gt;&gt;&gt; closed_form.torque(arm, polar(decimal("10", NEWTON), degrees(decimal("30", DIMENSIONLESS))))</span>
-<span class="out">Quantity(2.4999999999999996, kg m^2/s^2, radius=1.2378381069417834e-15)</span></code></pre></div></div>
+<span class="out">Quantity(2.4999999999999996, kg m^2/s^2, radius=4.440892098500626e-15)</span></code></pre></div></div>
   <p class="note">10 N square to a 0.5 m arm gives 5 N m, counterclockwise. Along the arm it gives none. At 30° to it, 0.5 m × 10 N × sin 30° = 2.5 N m, its range from Tier 1's proven sine of 30°.</p>
 </section>
 
@@ -556,7 +556,7 @@ Dumbbell(length=1 m) | I = 1.5 kg m^2 | alpha = 0.666667 ± 3.4e-07 1/s^2</span>
 <span class="in">&gt;&gt;&gt; about_end = closed_form.parallel_axis(shapes.Box(length, 0.0 * METRE).inertia(rod_mass), rod_mass, length * 0.5)</span>
 <span class="in">&gt;&gt;&gt; weight = Vector2(0.0 * NEWTON, decimal("-9.8", METRE_PER_SECOND_SQUARED) * rod_mass)</span>
 <span class="in">&gt;&gt;&gt; about_end, closed_form.angular_acceleration(closed_form.torque(Vector2(length * 0.5, 0.0 * METRE), weight), about_end)</span>
-<span class="out">(Quantity(0.96, kg m^2, radius=2.1316282072803106e-16), Quantity(-12.25, 1/s^2, radius=6.50868248186503e-15))</span></code></pre></div></div>
+<span class="out">(Quantity(0.96, kg m^2, radius=9.992007221626409e-16), Quantity(-12.25, 1/s^2, radius=2.4868995751603507e-14))</span></code></pre></div></div>
   <p class="note">0.96 kg m², <var>m</var><var>L</var>²/3, and −12.25 rad/s², 3 × 9.8 / (2 × 1.2): clockwise, the rod swinging down. Holding the end through the swing is a constraint, Tier 8's; Tier 6 gives the moment of release.</p>
 </section>
 
@@ -602,11 +602,11 @@ Dumbbell(length=1 m) | I = 1.5 kg m^2 | alpha = 0.666667 ± 3.4e-07 1/s^2</span>
 <span class="out">Vector(Quantity(-4.0, m, radius=0.0), Quantity(3.0, m, radius=0.0))</span>
 <span class="in">&gt;&gt;&gt; lump = Vector2(decimal("50", METRE), 0.0 * METRE)</span>
 <span class="in">&gt;&gt;&gt; print(turned(lump, degrees(decimal("45", DIMENSIONLESS))))</span>
-<span class="out">(35.3553, 35.3553) ± 1.6e-14 m</span>
+<span class="out">(35.3553, 35.3553) ± 5.7e-14 m</span>
 <span class="in">&gt;&gt;&gt; reduced(Quantity(100.0))</span>
-<span class="out">Quantity(-0.5309649148733797, 1, radius=7.105427357601018e-15)</span>
+<span class="out">Quantity(-0.5309649148733797, 1, radius=2.842170943040401e-14)</span>
 <span class="in">&gt;&gt;&gt; print(turned(lump, Quantity(100.0)), "| length", turned(lump, Quantity(100.0)).magnitude())</span>
-<span class="out">(43.1159, -25.3183) ± 3.7e-13 m | length 50 ± 1.1e-12 m</span></code></pre></div></div>
+<span class="out">(43.1159, -25.3183) ± 1.5e-12 m | length 50 ± 4.1e-12 m</span></code></pre></div></div>
   <p class="note">The dumbbell's end lump, 50 m along its own <var>x</var>, sits at (35.3553, 35.3553) m from the centre when the body lies at 45°. After 100 rad, almost sixteen turns, the angle reduces to −0.531 rad, and the lump is still 50 m from the centre within 10⁻¹² m.</p>
 </section>
 
@@ -679,7 +679,7 @@ Dumbbell(length=1 m) | I = 1.5 kg m^2 | alpha = 0.666667 ± 3.4e-07 1/s^2</span>
 <span class="out">True</span>
 <span class="in">&gt;&gt;&gt; now = motor.turning_of(wheel.id)</span>
 <span class="in">&gt;&gt;&gt; print(now["orientation"], "against", now["calculator_orientation"], "| spin", now["omega"], "against", now["calculator_omega"])</span>
-<span class="out">19.99 ± 0.011 against 20 ± 5.2e-15 | spin 20 ± 1.3e-12 1/s against 20 ± 2.6e-15 1/s</span>
+<span class="out">19.99 ± 0.011 against 20 ± 2.5e-14 | spin 20 ± 2.2e-12 1/s against 20 ± 1.1e-14 1/s</span>
 <span class="in">&gt;&gt;&gt; agrees(now["orientation"], now["calculator_orientation"])</span>
 <span class="out">True</span>
 <span class="in">&gt;&gt;&gt; verlet = load(find_preset("MOTOR_SPINS_A_WHEEL"))</span>
@@ -687,7 +687,7 @@ Dumbbell(length=1 m) | I = 1.5 kg m^2 | alpha = 0.666667 ± 3.4e-07 1/s^2</span>
 <span class="in">&gt;&gt;&gt; verlet.run()</span>
 <span class="out">True</span>
 <span class="in">&gt;&gt;&gt; print(verlet.turning_of(verlet.objects()[0].id)["orientation"])</span>
-<span class="out">20 ± 1.7e-12</span></code></pre></div></div>
+<span class="out">20 ± 4.4e-12</span></code></pre></div></div>
   <p class="note">Euler's wheel has turned 19.99 ± 0.01 rad against the calculator's 20 rad: it lags by ½ α <var>t</var> <var>dt</var> = ½ × 10 rad/s² × 2 s × 0.001 s = 0.01 rad, and declares exactly that, as Tier 2's cart declares its lag. Its spin, 20 rad/s, is exact up to rounding. Under Verlet the angle is 20 rad with a range of rounding alone.</p>
 </section>
 
@@ -725,7 +725,7 @@ Dumbbell(length=1 m) | I = 1.5 kg m^2 | alpha = 0.666667 ± 3.4e-07 1/s^2</span>
 <span class="in">&gt;&gt;&gt; asteroid, run = tumbler(shapes.Dumbbell(decimal("100", METRE)))</span>
 <span class="in">&gt;&gt;&gt; disc, disc_run = tumbler(shapes.Disc(decimal("50", METRE)))</span>
 <span class="in">&gt;&gt;&gt; turning.pull(asteroid, [(planet, centre)])[1], turning.pull(disc, [(planet, centre)])[1]</span>
-<span class="out">(Quantity(-3003434.9999694824, kg m^2/s^2, radius=19091950.592734568), Quantity(0.0, kg m^2/s^2, radius=0.0))</span></code></pre></div></div>
+<span class="out">(Quantity(-3003434.9999694824, kg m^2/s^2, radius=19091950.593597412), Quantity(0.0, kg m^2/s^2, radius=0.0))</span></code></pre></div></div>
   <p class="note" style="margin-bottom: 1.2rem">The disc feels no torque at all. The asteroid's torque is −3.0 × 10⁶ N m, but its range, ± 6.4 × 10⁶ N m, holds zero. Each lump's pull, 4 × 10⁹ N, carries G's 22 parts per million, 9 × 10⁴ N, and the torque is the small difference of two large ones whose ranges add: interval arithmetic treats the two G's as two measurements. One G scales both pulls alike, so the sign is surely clockwise; the ranges cannot show it.</p>
   <p>The engine steps the pulled body by velocity Verlet in its place and its angle together. The forces now depend on where the body is and which way it lies, so no closed form checks it; the error each step leaves out is estimated from a shadow run at half the step, their gap times 4/3, and declared in the ranges of the place, the velocity, the angle and the spin <a class="aid" href="correctness.html#assumption-A6.8">A6.8</a>:</p>
   <figure class="code"><figcaption><span class="code-name">Tumbling.step</span><span class="code-where">engine/tier6_rotation/turning.py · lines 62–81</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier6_rotation/turning.py" data-first="62" data-last="81"><span class="ln" data-n="62">    <span class="t-k">def</span> <span class="t-f">step</span>(self, dt):</span>
@@ -752,7 +752,7 @@ Dumbbell(length=1 m) | I = 1.5 kg m^2 | alpha = 0.666667 ± 3.4e-07 1/s^2</span>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; before = asteroid.angular_momentum(about=centre)</span>
 <span class="in">&gt;&gt;&gt; for _ in range(600): run.step(decimal("1", SECOND)); disc_run.step(decimal("1", SECOND))</span>
 <span class="in">&gt;&gt;&gt; asteroid.omega, disc.omega</span>
-<span class="out">(Quantity(-0.00031226515154982374, 1/s, radius=1.771815809771774e-05), Quantity(0.0, 1/s, radius=0.0))</span>
+<span class="out">(Quantity(-0.00031226515154982374, 1/s, radius=1.7718158098524515e-05), Quantity(0.0, 1/s, radius=0.0))</span>
 <span class="in">&gt;&gt;&gt; print(before, "before;", asteroid.angular_momentum(about=centre), "after")</span>
 <span class="out">1.26564e+20 ± 9.1e+15 kg m^2/s before; 1.26564e+20 ± 8.5e+15 kg m^2/s after</span>
 <span class="in">&gt;&gt;&gt; agrees(asteroid.angular_momentum(about=centre), before)</span>

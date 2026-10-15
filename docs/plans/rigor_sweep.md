@@ -124,7 +124,7 @@ chapters of the book (the book session's, relayed).
 
 | Tier | Engine (tool findings on main) | Opus audit | Fix sprints | Other layers |
 | --- | --- | --- | --- | --- |
-| 0 | 60 | `docs/rigor/tier0_quantity_audit.md` | F1 to F12; F1, F2, F3 merged; F12a listed, F12b in review | not begun |
+| 0 | 60 | `docs/rigor/tier0_quantity_audit.md` | F1 to F12; F1, F2, F3 merged; F12a listed, F12b merged | not begun |
 | 1 | 50 | `docs/rigor/tier1_vectors_audit.md` | 1 to 12; 5, 7, 8, 10 merged | not begun |
 | 2, 3, 4 | 31, 15, 27 | `docs/rigor/tier2_4_audit.md` | 1 to 17; 2 to 6 merged; 13 decided by items 78 and 89, 14 by item 79; 1 in the `enforce` form | not begun |
 | 5 | 203 | `tier5_calculus_audit.md`, `tier5_lohner_audit.md` | S1 to S15, L1s to L8s; S2, S13 merged | not begun |

@@ -441,9 +441,9 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; from engine.tier9_oscillation.spring import Spring</span>
 <span class="in">&gt;&gt;&gt; soft = Spring(decimal("100", STIFFNESS), decimal("1", METRE), decimal("10000", CUBIC_STIFFNESS))</span>
 <span class="in">&gt;&gt;&gt; soft.tension(decimal("1.001", METRE))</span>
-<span class="out">Quantity(0.10000999999998898, kg m/s^2, radius=1.1106133790406183e-14)</span>
+<span class="out">Quantity(0.10000999999998898, kg m/s^2, radius=2.223221606811876e-14)</span>
 <span class="in">&gt;&gt;&gt; soft.tension(decimal("1.1", METRE))</span>
-<span class="out">Quantity(20.000000000000036, kg m/s^2, radius=4.583000645652675e-14)</span>
+<span class="out">Quantity(20.000000000000036, kg m/s^2, radius=9.237055564881302e-14)</span>
 <span class="in">&gt;&gt;&gt; Spring(decimal("-100", STIFFNESS), decimal("1", METRE))</span>
 <span class="out err">ValueError: a spring's stiffness is surely positive, not -100 kg/s^2 (A9.1)</span></code></pre></div></div>
   <p class="note">At 1 mm the cubic term adds 10⁻⁵ N to Hooke's 0.1 N, a part in 10⁴; at 10 cm it adds 10 N to 10 N, and Hooke's law is no guide. A stiffness below zero is refused in our universe: its balance would be a maximum of the energy, and a body would leave it as cosh √(|<var>k</var>|/<var>m</var>) <var>t</var>.</p>
@@ -471,7 +471,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; from engine.tier9_oscillation.elliptic import period_ratio</span>
 <span class="in">&gt;&gt;&gt; def ratio(swing): return period_ratio(cos(degrees(decimal(swing, DIMENSIONLESS)) * 0.5))</span>
 <span class="in">&gt;&gt;&gt; ratio("2"), ratio("30"), ratio("80")</span>
-<span class="out">(Quantity(1.0000761596715666, 1, radius=2.6871472864572954e-14), Quantity(1.0174087975959558, 1, radius=3.481730900817921e-14), Quantity(1.137492559923922, 1, radius=6.346092449672988e-14))</span></code></pre></div></div>
+<span class="out">(Quantity(1.0000761596715666, 1, radius=1.1790568521519162e-13), Quantity(1.0174087975959558, 1, radius=1.5343282200319663e-13), Quantity(1.137492559923922, 1, radius=2.0095036745715333e-13))</span></code></pre></div></div>
   <p class="note">At 2° a pendulum is 8 parts in 10⁵ slower than its small-swing period; at 80° it is 13.7% slower, and a 1 m pendulum on the scene's Earth swings in 2.28070 s against 2.00502 s. GALILEO_AT_EIGHTY_DEGREES times both from the run's crossings: 2.2810 ± 0.0005 s and 2.0055 ± 0.0005 s.</p>
 </section>
 
@@ -507,7 +507,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; c, bar = decimal("5200", METRE_PER_SECOND), decimal("1", METRE)</span>
 <span class="in">&gt;&gt;&gt; def lowest(n): bead = decimal("1", KILOGRAM) * (1.0 / n); a = bar * (1.0 / n); return chain.normal_modes(n, bead, bead * (c / a) * (c / a), "free")[1][0] * (1.0 / (2.0 * 3.141592653589793))</span>
 <span class="in">&gt;&gt;&gt; lowest(6), lowest(24)</span>
-<span class="out">(Quantity(2570.401416609959, 1/s, radius=1.9538839462921823e-12), Quantity(2598.1441351395615, 1/s, radius=1.968366078546001e-12))</span></code></pre></div></div>
+<span class="out">(Quantity(2570.401416609959, 1/s, radius=5.9117155615240335e-12), Quantity(2598.1441351395615, 1/s, radius=5.4569682106375694e-12))</span></code></pre></div></div>
   <p class="note">A 1 m steel bar rings at <var>c</var>/(2<var>L</var>) = 2600 Hz. As 6 beads it rings at 2570.40 Hz, as 24 at 2598.14 Hz: the shortfall is at most (π/(2<var>N</var>))²/6, which for a million beads is 4.11 × 10⁻¹³. A_MILLION_BEADS reads the same figures from the scene's modes.</p>
 </section>
 
@@ -520,7 +520,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier9_oscillation import closed_form</span>
 <span class="in">&gt;&gt;&gt; slinky_mass, period = decimal("0.0487", KILOGRAM), decimal("1.77", SECOND)</span>
 <span class="in">&gt;&gt;&gt; closed_form.slinky_collapse_time(slinky_mass, slinky_mass * 16.0 / (period * period))</span>
-<span class="out">Quantity(0.2554774941164094, s, radius=1.7108503512448944e-16)</span></code></pre></div></div>
+<span class="out">Quantity(0.2554774941164094, s, radius=3.885780586188048e-16)</span></code></pre></div></div>
   <p class="note">Cross and Wheatland's plastic slinky, 48.7 g with a hanging period of 1.77 s, so <var>k</var> = 16 <var>M</var>/<var>T</var>₀² and the wait is <var>T</var>₀/√48 = 0.2555 s on any planet. They filmed 0.27 ± 0.01 s on the Earth: 1.45 standard uncertainties apart, in agreement. SLINKY_ON_THE_MOON runs it on the Moon, its watch firing at 0.25525 ± 0.00025 s.</p>
 </section>
 
@@ -534,9 +534,9 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier9_oscillation import rigid_limit</span>
 <span class="in">&gt;&gt;&gt; tau = rigid_limit.crossing_time(decimal("1", METRE), decimal("5200", METRE_PER_SECOND))</span>
 <span class="in">&gt;&gt;&gt; tau</span>
-<span class="out">Quantity(0.0001923076923076923, s, radius=1.355252715606882e-20)</span>
+<span class="out">Quantity(0.0001923076923076923, s, radius=2.710505431213761e-20)</span>
 <span class="in">&gt;&gt;&gt; rigid_limit.steady_push_bound(decimal("1000", METRE_PER_SECOND_SQUARED), tau)</span>
-<span class="out">Quantity(2.465483234714004e-05, m, radius=6.125368043024016e-21)</span>
+<span class="out">Quantity(2.465483234714004e-05, m, radius=1.6940658945086007e-20)</span>
 <span class="in">&gt;&gt;&gt; rigid_limit.rigid_within_step(tau, decimal("0.001", SECOND))</span>
 <span class="out">True</span>
 <span class="in">&gt;&gt;&gt; LIGHT * 1.0</span>

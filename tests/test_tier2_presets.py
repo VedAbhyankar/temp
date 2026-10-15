@@ -56,6 +56,7 @@ from engine.tier1_vectors.angles import degrees, polar
 from engine.tier1_vectors.vector import Vector, Vector2
 from engine.tier1_vectors.vector import agrees as vectors_agree
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
+from engine.tier2_dynamics.closed_form import RESISTANCE
 from simulation import presets, readings
 from simulation.scene import Scene, ScheduledForce
 
@@ -159,6 +160,8 @@ EXPECTED_EVENTS = {
         ("Elephant reaches y = 0 m", s("~1.40363"), at("~3", "0")),
     ],
     "FALLING_ELEVATOR": [],
+    "ARISTOTLES_WORLD": [],
+    "DIRECTIONAL_INERTIA": [],
 }
 
 SECTIONS = (
@@ -275,7 +278,11 @@ def test_every_preset_runs_to_its_stop_and_every_event_is_validated_where_expect
         x_calculator, _ = occurrence.calculator_states[body]
         assert vectors_agree(x_calculator, position), event["watch"]
     for obj in scene.objects():
-        assert scene.agrees_with_calculator(obj.id)
+        verdict = scene.agrees_with_calculator(obj.id)
+        if scene.rule("A2.3").value != 0.0:  # A2.3 bent: the calculator's F = m a is withheld
+            assert verdict is None
+        else:
+            assert verdict
 
 
 # --- the explainers' claims ---------------------------------------------------------------
@@ -894,6 +901,26 @@ def try_falling_elevator(scene):
     assert all(row["verdict"] == "kept" for row in readings.laws(scene))
 
 
+def try_aristotles_world(scene):
+    scene.run()
+    named = bodies(scene)
+    for name, height, speed in (
+        ("Light stone", "6.07192", "-0.98202"),
+        ("Heavy stone", "2.14384", "-1.96404"),
+    ):
+        reading = scene.reading(named[name].id)
+        assert agrees(reading.x[1], quoted(height, METRE))
+        assert agrees(reading.v[1], quoted(speed, MS))
+        # the throw is gone; the pull's lean of 1 m / 6371 km leaves 0.3 μm/s across at x = 1 m
+        assert abs(reading.v[0].value) < 4e-7
+
+
+def try_directional_inertia(scene):
+    scene.run()
+    place = scene.reading(bodies(scene)["At 45 degrees"].id).x
+    assert vectors_agree(place, Vector2(quoted("1.41421", METRE), quoted("-1.05719", METRE)))
+
+
 TRIES = {
     name[len("try_") :].upper(): function
     for name, function in list(globals().items())
@@ -949,6 +976,7 @@ def test_every_explainer_has_its_sections_and_its_code_builds_the_same_scene(pre
         **{name: getattr(angles, name) for name in ("degrees", "polar", "spherical", "sin", "cos")},
         "KILOGRAM": KILOGRAM,
         "NEWTON": NEWTON,
+        "RESISTANCE": RESISTANCE,
     }
     exec(code, namespace)
     built_by_preset = presets.load(preset)
