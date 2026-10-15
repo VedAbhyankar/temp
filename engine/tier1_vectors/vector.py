@@ -22,22 +22,24 @@ class AxisCountError(ValueError):
 
 
 def _square(c):
-    """The square of a ranged component, its range the squares of the range's size (A1.3).
+    """The square of a ranged component, its range the squares of the range's ends (A1.3).
 
-    For x in [v - r, v + r] the triangle inequality gives | |x| - |v| | <= r, so
-    |x| lies in [max(0, |v| - r), |v| + r] and, t -> t^2 rising on t >= 0, x^2 lies in
-    [max(0, |v| - r)^2, (|v| + r)^2] (docs/rigor/tier1_vectors_audit.md, section 4.5). H encloses
-    |v| + r and L encloses |v| - r, each built from two distinct quantities, so (H * H).upper
-    is at least (|v| + r)^2 and, where L is surely above zero, (L * L).lower is at most
-    (|v| - r)^2. Every float enters through a quantity's outward-rounded operation. The
-    nominal value is v * v, held inside the ends.
+    For x in [l, u], t -> t^2 falls on t <= 0 and rises on t >= 0, so x^2 lies in [l^2, u^2]
+    when l >= 0, in [u^2, l^2] when u <= 0, and in [0, max(l^2, u^2)] when l < 0 < u
+    (docs/rigor/tier1_vectors_audit.md, section 4.5). Each end is an exact float, and its
+    square is a quantity's outward-rounded product of two exact quantities, so the product's
+    lower end is at most the exact square and its upper end at least it. The ends are read
+    as stored (Tier 0, F12b): a range lopsided about its nominal value keeps its own ends.
+    The nominal value is v * v, held inside the ends.
     """
     d = c.dimension
-    size, reach = Quantity(abs(c.value), d), Quantity(c.radius, d)
-    top = size + reach
-    high = (top * top).upper
-    bottom = size - reach
-    low = (bottom * bottom).lower if bottom.lower > 0.0 else 0.0
+    first, last = Quantity(c.lower, d), Quantity(c.upper, d)
+    if c.lower >= 0.0:  # t^2 rises on [l, u]
+        low, high = (first * first).lower, (last * last).upper
+    elif c.upper <= 0.0:  # t^2 falls on [l, u]
+        low, high = (last * last).lower, (first * first).upper
+    else:  # the least square is 0, at t = 0 inside the range
+        low, high = 0.0, max((first * first).upper, (last * last).upper)
     low = max(low, 0.0)  # a square is never negative: the product's rounding may reach below
     value = min(max(c.value * c.value, low), high)
     return Quantity.from_ends(value, low, high, d * d)

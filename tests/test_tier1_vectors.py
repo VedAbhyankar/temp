@@ -437,16 +437,37 @@ def test_a_length_above_zero_is_left_as_it_is_by_the_cut():
 
 def test_a_unit_vectors_components_lie_within_minus_one_and_one_by_every_metric():
     """Rigour sweep, audit G2: |u_i| <= |u| for each norm, so a component of a unit vector is in
-    [-1, 1]. The direction of (1 +- 0.1, 0) m had its x-part reach 1.392 on main (section 4.4)."""
-    from engine.tier1_vectors.metric import EUCLIDEAN, _within_unit
+    [-1, 1]. On main the direction of (1 +- 0.1, 0) m had its x-part reach 1.392 by Euclid's
+    norm and 1.222 by the Manhattan and Chebyshev norms (section 4.4)."""
+    from engine.tier1_vectors.metric import EUCLIDEAN
 
     v = Vector2(Quantity(1.0, METRE, 0.1), Quantity(0.0, METRE))
     for metric in (EUCLIDEAN, MANHATTAN, CHEBYSHEV):
         for part in metric.direction(v).components:
             assert -1.0 <= part.lower and part.upper <= 1.0
-    # a range which misses [-1, 1] altogether is a bug in the enclosure, and is refused (A1.3)
+
+
+def test_a_unit_vectors_part_that_misses_minus_one_to_one_is_refused():
+    """A range which misses [-1, 1] altogether is a bug in the enclosure, and is refused (A1.3)."""
+    from engine.tier1_vectors.metric import _within_unit
+
     with pytest.raises(ValueError, match="A1.3"):
         _within_unit(Quantity(2.0, DIMENSIONLESS, 0.5))
+
+
+def test_the_square_of_a_lopsided_range_is_the_squares_of_its_ends():
+    """Rigour review of sprints 1 and 4: x in [0.5, 3] m, nominal 1 m, has x^2 in [0.25, 9] m^2.
+
+    Read from the radius (2 m, the larger side) the square reached 0, and the direction of
+    (0 +- 0.1, [0.5, 3]) m, surely away from zero, was refused under A1.28.
+    """
+    from engine.tier1_vectors.metric import EUCLIDEAN
+
+    lopsided = Quantity.from_ends(1.0, 0.5, 3.0, METRE)
+    length = Vector2(Quantity(0.0, METRE), lopsided).magnitude()
+    assert 0.4999 <= length.lower <= 0.5 and 3.0 <= length.upper <= 3.0001
+    u = EUCLIDEAN.direction(Vector2(Quantity(0.0, METRE, 0.1), lopsided))
+    assert u[1].lower > 0.98 and u[1].upper == 1.0
 
 
 def test_the_euclidean_direction_is_its_exact_hull_and_a_vector_near_zero_has_none():
