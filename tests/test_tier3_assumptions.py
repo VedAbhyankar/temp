@@ -25,8 +25,8 @@ def test_no_id_is_used_twice_across_the_tiers():
     assert numbered([a.id for a in ASSUMPTIONS], 3)
 
 
-# Tier 3's A3.3 is settled by audit Sprint 8 (kinetic energy never below zero, D1).
-PENDING = ("A3.3",)
+# A3.3 was settled by audit Sprint 8 (kinetic energy never below zero, D1).
+PENDING = ()
 
 
 def test_every_tier_3_entry_says_where_its_check_is_or_why_none_is_possible():

@@ -17,7 +17,7 @@ ASSUMPTIONS = (
         "Momentum is mass times velocity",
         "A body's momentum is m v, a vector in N s = kg m/s; it is read from the body "
         "after a step, and nothing in a step uses it. Checked by checked_mass and "
-        "checked_vector in momentum.of (momentum.py:26-27) for the mass and the velocity; the "
+        "checked_vector in momentum.of for the mass and the velocity; the "
         "law m v is the function.",
         [f"{_MOMENTUM}.of", "engine.tier4_momentum.units"],
         [f"{_TESTS}test_momentum_is_mass_times_velocity_and_an_impulse_is_the_change_it_makes"],
@@ -88,7 +88,7 @@ ASSUMPTIONS = (
         "every direction the places' ranges allow. Where the centres may coincide the line may "
         "point anywhere: each component of n is 0 ± 1, and the run goes on, the width of the "
         "velocities after showing it. Checked by the widening in line_of_centres "
-        "(collisions.py:91 and 98): where the centres may coincide, n is widened to every "
+        "where the centres may coincide: n is widened to every "
         "direction and no refusal is raised.",
         [f"{_COLLISIONS}.closing", f"{_COLLISIONS}.line_of_centres", f"{_COLLISIONS}.elastic"],
         [
@@ -105,7 +105,7 @@ ASSUMPTIONS = (
         "An elastic collision keeps kinetic energy",
         "In an elastic collision both the momentum and the kinetic energy of the two bodies are "
         "kept: equal masses meeting head on exchange velocities, and meeting off centre leave "
-        "at right angles. Checked by the energy check at scene.py:3154-3155 (A4.10), which "
+        "at right angles. Checked by the energy check in Scene._collide (A4.10), which "
         "runs for elastic collisions only.",
         [f"{_COLLISIONS}.elastic"],
         [
@@ -119,7 +119,7 @@ ASSUMPTIONS = (
         "Bodies that stick lose kinetic energy",
         "Bodies that stick together share one velocity, the total momentum over the total mass; "
         "momentum is kept and kinetic energy is lost, as Tier 3's diagnostic shows. Checked "
-        "by the momentum check at scene.py:3154-3155 (A4.10); the energy lost is no refusal, "
+        "by the momentum check in Scene._collide (A4.10); the energy lost is no refusal, "
         "and Tier 3's kinetic energy reads it.",
         [f"{_COLLISIONS}.stuck"],
         [
