@@ -261,14 +261,14 @@ def _is_number(value):
 
 
 class Quantity:
-    """A value in SI units, its dimension, and a radius.
+    """A value in SI units, its dimension, and a proven range.
 
-    The exact value lies within value ± radius. A Quantity cannot be changed, compared
-    with == or used as a truth value. A plain number joins its arithmetic as itself,
-    exact and dimensionless.
+    The exact value lies within [lower, upper], and the nominal value is stored
+    as well. A Quantity cannot be changed, compared with == or used as a truth value.
+    A plain number joins its arithmetic as itself, exact and dimensionless.
     """
 
-    __slots__ = ("value", "dimension", "radius")
+    __slots__ = ("value", "dimension", "lower", "upper")
 
     def __init__(self, value, dimension=DIMENSIONLESS, radius=0.0):
         if not _is_number(value):
@@ -285,7 +285,45 @@ class Quantity:
             )
         if radius < 0.0:
             raise ValueError(f"a radius cannot be negative: {radius!r}")
-        _set(self, float(value), dimension, float(radius))
+        value = float(value)
+        radius = float(radius)
+        # A0.8: the ends value ∓ radius, rounded outward by the sign of TwoSum's exact error
+        s_lower, e_lower = _two_sum(value, -radius)
+        lower = math.nextafter(s_lower, -math.inf) if e_lower < 0.0 else s_lower
+        s_upper, e_upper = _two_sum(value, radius)
+        upper = math.nextafter(s_upper, math.inf) if e_upper > 0.0 else s_upper
+        if not (math.isfinite(lower) and math.isfinite(upper)):  # A0.2: an end past binary64
+            raise OverflowError(
+                f"the range {value!r} ± {radius!r} reaches beyond binary64: space and time hold "
+                "no infinite values (A0.2)"
+            )
+        _set(self, value, dimension, lower, upper)
+
+    @classmethod
+    def from_ends(cls, value, lower, upper, dimension=DIMENSIONLESS):
+        """A quantity from its nominal value and proven bounds.
+
+        Checks that lower ≤ value ≤ upper (A0.8)."""
+        if not _is_number(value):
+            raise TypeError(f"a quantity's value is a real number, not {value!r}")
+        if not _is_number(lower):
+            raise TypeError(f"a lower bound is a real number, not {lower!r}")
+        if not _is_number(upper):
+            raise TypeError(f"an upper bound is a real number, not {upper!r}")
+        if not isinstance(dimension, Dimension):
+            raise TypeError(f"a quantity's dimension is a Dimension, not {dimension!r}")
+        if not (math.isfinite(value) and math.isfinite(lower) and math.isfinite(upper)):
+            raise ValueError(
+                "space and time hold no infinite or undefined values (assumption A0.2)"
+            )
+        value, lower, upper = float(value), float(lower), float(upper)
+        if not (lower <= value <= upper):  # A0.8
+            raise ValueError(
+                f"the nominal value {value} must lie in its range [{lower}, {upper}] (A0.8)"
+            )
+        quantity = object.__new__(cls)
+        _set(quantity, value, dimension, lower, upper)
+        return quantity
 
     def __setattr__(self, name, value):
         raise AttributeError("a Quantity cannot be changed once made")  # A0.12
@@ -297,21 +335,31 @@ class Quantity:
         return self
 
     def __reduce__(self):
-        return Quantity, (self.value, self.dimension, self.radius)
+        # rebuilt from its value and both ends, bit for bit (A0.4)
+        return (
+            Quantity.from_ends,
+            (self.value, self.lower, self.upper, self.dimension)
+        )
 
-    # bounds
-
-    @property
-    def lower(self):
-        """A number at or below every value the range allows."""
-        s, e = _two_sum(self.value, -self.radius)
-        return math.nextafter(s, -math.inf) if e < 0.0 else s
+    # bounds and radius
 
     @property
-    def upper(self):
-        """A number at or above every value the range allows."""
-        s, e = _two_sum(self.value, self.radius)
-        return math.nextafter(s, math.inf) if e > 0.0 else s
+    def radius(self):
+        """A number at or above max(value - lower, upper - value): the range's half-width (A0.8).
+
+        Each difference is rounded up by its exact TwoSum error, so a difference that is
+        exact, as every one below the normal range is, stays as it is. TwoSum is written out
+        in place, since every product and quotient reads the radius twice."""
+        value, lower, upper = self.value, self.lower, self.upper
+        below = value - lower  # TwoSum(value, -lower), as in _two_sum
+        t = below - value
+        if (value - (below - t)) - (lower + t) > 0.0:  # A0.8: rounded down; one step up holds it
+            below = math.nextafter(below, math.inf)
+        above = upper - value  # TwoSum(upper, -value)
+        t = above - upper
+        if (upper - (above - t)) - (value + t) > 0.0:  # A0.8
+            above = math.nextafter(above, math.inf)
+        return below if below > above else above
 
     def widened_by(self, bound):
         """The same value with its radius grown by `bound`: how a method declares its own error.
@@ -331,15 +379,27 @@ class Quantity:
         if other is None:
             return NotImplemented
         _same_dimension(self, other, "add")
-        s, e = _two_sum(self.value, other.value)
-        # A0.8: the exact rounding error of the sum, plus both ranges.
-        return _make(s, self.dimension, _up(abs(e) + self.radius + other.radius))
+        # A0.8: x + y lies in [la + lb, ua + ub]. Each end sum is rounded to nearest, s, with
+        # TwoSum's exact error e (written out in place, as in _two_sum); |e| is at most half the
+        # gap beside s, so s itself holds when e has the outward sign or is zero, and the next
+        # number outward holds otherwise. The nominal value is the sum rounded once (A0.4).
+        a, b = self.lower, other.lower
+        lower = a + b
+        t = lower - a
+        if (a - (lower - t)) + (b - t) < 0.0:
+            lower = math.nextafter(lower, -math.inf)
+        a, b = self.upper, other.upper
+        upper = a + b
+        t = upper - a
+        if (a - (upper - t)) + (b - t) > 0.0:
+            upper = math.nextafter(upper, math.inf)
+        return _make_from_ends(self.value + other.value, self.dimension, lower, upper)
 
     __radd__ = __add__
 
     def __sub__(self, other):
         if other is self:  # A0.20: one number, less itself, is exactly zero
-            return _make(0.0, self.dimension, 0.0)
+            return _make_from_ends(0.0, self.dimension, 0.0, 0.0)
         other = _coerce(other)
         if other is None:
             return NotImplemented
@@ -352,10 +412,27 @@ class Quantity:
         return other + (-self)
 
     def __neg__(self):
-        return _make(-self.value, self.dimension, self.radius)
+        # A0.8: -x lies in [-upper, -lower], exactly, since negation never rounds
+        return _make_from_ends(-self.value, self.dimension, -self.upper, -self.lower)
 
     def __abs__(self):
-        return _make(abs(self.value), self.dimension, self.radius)
+        # A0.8: |x| for x in [lower, upper] lies in [0, max(|lower|, |upper|)] when the range holds
+        # zero, and between the ends' magnitudes, in order, otherwise; abs never rounds
+        abs_lower = abs(self.lower)
+        abs_upper = abs(self.upper)
+        if self.lower <= 0.0 <= self.upper:
+            # Range spans zero
+            new_lower = 0.0
+            new_upper = max(abs_lower, abs_upper)
+        elif self.lower >= 0.0:
+            # Range is entirely positive
+            new_lower = abs_lower
+            new_upper = abs_upper
+        else:
+            # Range is entirely negative
+            new_lower = abs_upper
+            new_upper = abs_lower
+        return _make_from_ends(abs(self.value), self.dimension, new_lower, new_upper)
 
     def __mul__(self, other):
         if isinstance(other, Dimension):
@@ -549,21 +626,49 @@ def rounded_up(width, digits=2):
     return float(f"{steps}e{exponent}")
 
 
-def _set(quantity, value, dimension, radius):
+def _set(quantity, value, dimension, lower, upper):
     """Fill a new quantity's slots, past the guard in Quantity.__setattr__."""
     object.__setattr__(quantity, "value", value)
     object.__setattr__(quantity, "dimension", dimension)
-    object.__setattr__(quantity, "radius", radius)
+    object.__setattr__(quantity, "lower", lower)
+    object.__setattr__(quantity, "upper", upper)
 
 
 def _make(value, dimension, radius):
-    """A result of arithmetic: checked for overflow, otherwise trusted."""
-    if not (math.isfinite(value) and math.isfinite(radius)):
+    """A result of arithmetic: checked for overflow, otherwise trusted.
+
+    Takes a nominal value and radius, and computes the proven bounds (A0.8)."""
+    # The ends: value ∓ radius rounded outward by the sign of TwoSum's exact error (A0.8),
+    # written out in place as in _two_sum, since every product and quotient comes through here
+    lower = value - radius
+    t = lower - value
+    if (value - (lower - t)) - (radius + t) < 0.0:
+        lower = math.nextafter(lower, -math.inf)
+    upper = value + radius
+    t = upper - value
+    if (value - (upper - t)) + (radius - t) > 0.0:
+        upper = math.nextafter(upper, math.inf)
+    # A0.2: an infinite or undefined value or radius, or an end past binary64, leaves an end
+    # infinite or undefined, so checking the two ends checks all four
+    if not (math.isfinite(lower) and math.isfinite(upper)):
         raise OverflowError(
             "a result left the range of binary64: space and time hold no infinite values (A0.2)"
         )
     quantity = object.__new__(Quantity)
-    _set(quantity, value, dimension, radius)
+    _set(quantity, value, dimension, lower, upper)
+    return quantity
+
+
+def _make_from_ends(value, dimension, lower, upper):
+    """A result of arithmetic with proven bounds: checked for overflow, otherwise trusted.
+
+    Takes the nominal value and the proven lower and upper ends directly (A0.8)."""
+    if not (math.isfinite(value) and math.isfinite(lower) and math.isfinite(upper)):
+        raise OverflowError(
+            "a result left the range of binary64: space and time hold no infinite values (A0.2)"
+        )
+    quantity = object.__new__(Quantity)
+    _set(quantity, value, dimension, lower, upper)
     return quantity
 
 

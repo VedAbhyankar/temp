@@ -476,7 +476,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; energy.work(across, Vector2(decimal("50", METRE), decimal("25", METRE)))</span>
 <span class="out">Quantity(50.0, kg m^2/s^2, radius=0.0)</span>
 <span class="in">&gt;&gt;&gt; energy.work(Vector2(decimal("0.1", NEWTON), decimal("0.2", NEWTON)), Vector2(decimal("0.3", METRE), decimal("0.7", METRE)))</span>
-<span class="out">Quantity(0.16999999999999998, kg m^2/s^2, radius=4.0661918276896447e-17)</span></code></pre></div></div>
+<span class="out">Quantity(0.16999999999999998, kg m^2/s^2, radius=8.326672684688674e-17)</span></code></pre></div></div>
   <p class="note">The push does 50 J, exactly: 0 × 50 + 2 × 25. A force and a displacement with no exact binary value give a work with a range, here 0.16999999999999998 J ± 4.1 × 10⁻¹⁷ J, which holds 0.1 × 0.3 + 0.2 × 0.7 = 0.17 exactly.</p>
 </section>
 
@@ -522,7 +522,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; done = energy.work(push, now.x - Vector2(0.0 * METRE, 0.0 * METRE))</span>
 <span class="in">&gt;&gt;&gt; gained = energy.kinetic(decimal("1", KILOGRAM), now.v) - energy.kinetic(decimal("1", KILOGRAM), rest)</span>
 <span class="in">&gt;&gt;&gt; print(done, "done;", gained, "gained")</span>
-<span class="out">49.75 ± 0.26 kg m^2/s^2 done; 50 ± 6e-13 kg m^2/s^2 gained</span>
+<span class="out">49.75 ± 0.26 kg m^2/s^2 done; 50 ± 9.9e-13 kg m^2/s^2 gained</span>
 <span class="in">&gt;&gt;&gt; agrees(done, gained)</span>
 <span class="out">True</span></code></pre></div></div>
   <p class="note">The block has gone 9.95 ± 0.05 m against the exact 10 m. The push's work from that displacement is 49.75 ± 0.25 J; the kinetic energy gained, ½ × 1 kg × (10 m/s)², is 50 J. The shortfall, 5 N × ½ × 5 m/s² × 2 s × 0.01 s = 0.25 J, is the work's radius, so the range reaches 50 J.</p>
@@ -652,7 +652,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="out">True</span>
 <span class="in">&gt;&gt;&gt; end = energy.total_mechanical_energy(ball.particle, drop.gravity, Vector2(0.0 * METRE, 0.0 * METRE))</span>
 <span class="in">&gt;&gt;&gt; print(start, "at the start;", end, "at 10 s")</span>
-<span class="out">4802 ± 7.9e-13 kg m^2/s^2 at the start; 4850.02 ± 49 kg m^2/s^2 at 10 s</span>
+<span class="out">4802 ± 2.8e-12 kg m^2/s^2 at the start; 4850.02 ± 49 kg m^2/s^2 at 10 s</span>
 <span class="in">&gt;&gt;&gt; agrees(start, end)</span>
 <span class="out">True</span></code></pre></div></div>
   <p class="note">An integrator that keeps the energy would not need that admission; Tier 5 brings symplectic Euler and velocity Verlet. Tier 3 measures the drift, logs it, and admits it in the ranges.</p>

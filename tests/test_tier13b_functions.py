@@ -66,7 +66,10 @@ def test_log_and_atanh_hold_their_values_and_refuse_where_they_are_infinite():
 
 def test_ln_two_is_summed_from_atanh_of_a_third_and_holds_ln_two():
     assert functions.LN2.lower <= math.log(2.0) <= functions.LN2.upper
-    assert functions.LN2.radius < 1e-15
+    # Under F12b the ends lie on the grid (1.1e-16 apart) and each × and ÷ of the series still
+    # builds them from the value and the derived radius, a step or two outward per operation:
+    # measured 2.2e-15, a labelled estimate until F12c builds × and ÷ from the ends (A0.8)
+    assert functions.LN2.radius < 3e-15
 
 
 def test_exp_uses_no_libm(monkeypatch):

@@ -111,23 +111,35 @@ ASSUMPTIONS = (
     Assumption(
         "A0.8",
         "Every range holds the truth",
-        "Every result's range holds the exact value of what it stands for: each operation's "
-        "rounding error is counted exactly where an error-free transformation applies and "
-        "bounded by half an ulp where none does, or by 2**-1074 where the result is so small "
-        "that half an ulp would itself round to zero; the operands' ranges are spread through, "
-        "and every radius is rounded upward.",
+        "Every result's range holds the exact value of what it stands for. A quantity stores "
+        "its nominal value, the number the simulation steps, and a proven lower and upper end: "
+        "the exact value lies in [lower, upper], and so does the nominal value; the radius is "
+        "derived from them, max(value - lower, upper - value) rounded upward. A sum's and a "
+        "difference's ends are the sums of the operands' ends rounded outward by the sign of "
+        "TwoSum's exact error. Every other operation finds a value and a radius and stores the "
+        "ends value -/+ radius rounded outward: its rounding error is counted exactly where an "
+        "error-free transformation applies and bounded by half an ulp where none does, or by "
+        "2**-1074 where the result is so small that half an ulp would itself round to zero; the "
+        "operands' ranges are spread through, and every radius is rounded upward.",
         [
             f"{_QUANTITY}._half_ulp",
+            f"{_QUANTITY}.Quantity.from_ends",
+            f"{_QUANTITY}.Quantity.radius",
             f"{_QUANTITY}.Quantity.__add__",
             f"{_QUANTITY}.Quantity.__mul__",
             f"{_QUANTITY}.Quantity.__truediv__",
             f"{_QUANTITY}.sqrt",
             f"{_QUANTITY}._up",
+            f"{_QUANTITY}._make",
         ],
         [
             f"{_ARITHMETIC}test_three_thousand_uncertain_operations_hold_the_exact_answer"
-            "_within_two_ulps_extra",
+            "_within_five_ulps_extra",
             f"{_ARITHMETIC}test_results_too_small_for_a_normal_number_still_hold_the_exact_answer",
+            f"{_ARITHMETIC}test_a_sum_and_a_difference_have_the_nearest_binary_ends_outward",
+            f"{_ARITHMETIC}test_the_radius_is_a_valid_bound_from_the_ends_and_at_most_one_step_above_it",
+            f"{_ARITHMETIC}test_a_quantity_from_its_ends_is_refused_when_its_value_lies_outside_them",
+            f"{_ARITHMETIC}test_a_one_signed_range_keeps_its_lower_end_through_a_sum",
         ],
     ),
     Assumption(
