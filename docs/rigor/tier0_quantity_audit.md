@@ -646,3 +646,19 @@ The worker runs each of the 22 Tier 0 presets with `tools/run_preset.py` and che
 moments ("At t = …") against the output, eleven presets per commit (two commits), fixing each figure that differs and
 listing the fixes in the commit body. The checkable result: a list of the 22 keys, each marked checked with the count
 of figures read. The review re-runs three presets.
+
+### Sprint P15: `compare` combines a model error (A0.40; DATA.md, "A model's own error"), before P4
+
+Added by the pass over Tier 5 (`docs/rigor/tier5_pass.md`), which found that `simulation.data.compare(theory,
+prediction, measurement)` (`data.py:160`) takes no model error. The worker adds an optional `model_error`, a labelled
+standard uncertainty in the prediction's dimension with its basis ("first omitted term", "sourced estimate" or "fit
+residual"), combined with the measurement's σ in quadrature, σ_c = √(σ² + m²), and the `Comparison` row shows σ, m and
+σ_c. The test: a prediction 4σ from a measurement with a model error equal to σ reads 2.83σ and "agrees"; with none it
+reads 4σ and "in tension". The review checks the combination and that every present call keeps its verdict.
+
+### Sprint P16: a reading for model errors, after P15
+
+The worker adds `Scene.carry_model_error(label, size, basis, source)` and `readings.model_errors(scene)`, plain rows
+{"label", "size", "basis", "source"}, and `tools/run_preset.py` prints them after the run, so an explainer reads its
+model errors from the run's output. Tier 12's `transport_readings.py` row moves onto it. The test: a scene that carries
+one model error prints one row. The review checks the row's figures reach the evidence rows through P15.
