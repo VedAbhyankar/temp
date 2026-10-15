@@ -41,6 +41,23 @@ def _cut(length):
     return _nonnegative(length) if type(length) is Quantity else length
 
 
+def _within_unit(q):
+    """A component of a unit vector, its range cut to [-1, 1] (A1.3).
+
+    For each of the three norms |u_i| <= |u| = 1 (audit section 4.4): Euclid's, since
+    u_i^2 <= sum u_j^2; the Manhattan, since |u_i| <= sum |u_j|; the Chebyshev, since
+    |u_i| <= max |u_j|. The intersection of an enclosure with [-1, 1] is an enclosure, so
+    it holds the exact component; one that misses [-1, 1] altogether cannot, and is a bug.
+    A quantity carrying a slope passes unchanged.
+    """
+    if type(q) is not Quantity:
+        return q
+    low, high = max(q.lower, -1.0), min(q.upper, 1.0)
+    if low > high:  # A1.3: the enclosure of a unit vector's part cannot miss [-1, 1]
+        raise ValueError(f"{q!r} misses [-1, 1], where a unit vector's component lies (A1.3)")
+    return Quantity.from_ends(min(max(q.value, low), high), low, high, q.dimension)
+
+
 class Metric:
     """A norm of displacements: a vector's length, and the distance between two places (A1.3)."""
 
@@ -77,7 +94,7 @@ class Metric:
 
         It is the direction a force given as a cause points along (Tier 5's force formulation).
         """
-        return v * (1.0 / self.length(v, root))
+        return (v * (1.0 / self.length(v, root))).map(_within_unit)
 
     def __repr__(self):
         return f"Metric({self.name!r})"

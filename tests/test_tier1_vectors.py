@@ -433,3 +433,17 @@ def test_a_length_above_zero_is_left_as_it_is_by_the_cut():
         length = metric.length(w)
         assert length.lower > 0.0
         assert length.lower >= 2.9 and length.upper <= 7.03
+
+
+def test_a_unit_vectors_components_lie_within_minus_one_and_one_by_every_metric():
+    """Rigour sweep, audit G2: |u_i| <= |u| for each norm, so a component of a unit vector is in
+    [-1, 1]. The direction of (1 +- 0.1, 0) m had its x-part reach 1.392 on main (section 4.4)."""
+    from engine.tier1_vectors.metric import EUCLIDEAN, _within_unit
+
+    v = Vector2(Quantity(1.0, METRE, 0.1), Quantity(0.0, METRE))
+    for metric in (EUCLIDEAN, MANHATTAN, CHEBYSHEV):
+        for part in metric.direction(v).components:
+            assert -1.0 <= part.lower and part.upper <= 1.0
+    # a range which misses [-1, 1] altogether is a bug in the enclosure, and is refused (A1.3)
+    with pytest.raises(ValueError, match="A1.3"):
+        _within_unit(Quantity(2.0, DIMENSIONLESS, 0.5))
