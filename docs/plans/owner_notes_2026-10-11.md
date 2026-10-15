@@ -269,3 +269,16 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
     hydrogen slice merges as 14b's first part, the rest of its brief (Zeeman, helium, Lyman, presets, the large-n
     correspondence) following; (6) the 14a work found on `wip/tier14b` is already on `wip/tier14a-tunnel`, which merges
     before 14b, so nothing is cherry-picked.
+98. Decided by the coordinator under item 94, from the audits of Tiers 14c and 14d (on `wip/rigor-tier14c`,
+    `wip/rigor-tier14d`). Tier 14c: (1) the complex type waits for 14a's disc (item 96); (2) a draw inside a
+    probability's rounding range carries both outcomes (item 89); (3) the local model's tie at a zero projection gives
+    +1, registered; (4) the local bound compared as the interval [−2, 2], with a labelled row for Hensen's p-value;
+    (5) Aspect, Grangier and Roger (1982) read from the published paper by a reading sprint with web access, labelled
+    until read; (6) Hensen's own expected S as the model error; (7) the SI's defining constants in one record, exact by
+    definition; (8) SU(2) built on this branch (mathematics_advanced.md 2.4); (9) Stern–Gerlach as a world.
+    Tier 14d: (1) the non-relativistic radius kept as the failure shown, with no verdict, the verdict from the
+    full-pressure star; (2) M_Ch kept as the ideal limit, labelled, its Coulomb and general-relativity corrections
+    quoted once the source is read; (3) the condensation built in 14d; (4) FIRAS's 43 points recorded and T fitted;
+    (5) the mass per electron from m_u and a composition record, Tier 19 rebased onto it; (6) A14d.4, the sum over
+    modes, with a small-cavity preset; (7) Sirius B's radius with its published systematic σ combined, the core
+    temperature from a cooling model. The audit tool's id pattern misses lettered ids (A14d.1): fixed in its own sprint.
