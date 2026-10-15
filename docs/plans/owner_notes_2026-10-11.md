@@ -250,3 +250,44 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
       named for what it is and the proper acceleration added; (3) Rossi and Hall (1941) read, the row labelled until
       then; (4) |v_s|/c × |F| carried as the retarded pull's model error; (5) presets near c given by γ, the rapidity,
       the proper velocity or an exact decimal β.
+96. Decided by the coordinator under item 94, from the audit of Tier 14a (`docs/rigor/tier14a_audit.md` on
+    `wip/rigor-tier14a`): (1) `ComplexDisc`, mathematics_advanced.md 2.1, is built in 14a; Tier 11d's rectangular
+    `Complex` encloses the same object another way, so the two are not left side by side: when 14a merges, a sprint
+    makes one complex type with its enclosures named (disc, rectangle) and maps 11d's phasors onto it; (2) a state is
+    held as float components with one proven error radius in the state's norm, since per-component discs grow with
+    τE; (3) the operator type is built on the matrix type item 91 builds for Tier 7; (4) the named FFT with its
+    rounding bound is built in 14a; (5) the space error proven for the free packet and the box, a labelled estimate
+    for the barrier until a proof exists; (6) Davisson and Germer's paper read for the voltmeter's resolution, the
+    voltage's σ marked unknown until then; (7) Tonomura's paper read and recorded (his apparatus was a biprism, which the record says), the
+    present geometry kept as a labelled preset with no data comparison; (8) the grid refused at k·dx ≥ π; (9) the
+    refusal kinds as the audit gives them (a real potential a precondition, Im V ≤ 0 held, the starting norm an input).
+97. Decided by the coordinator under item 94, from the audit of Tier 14b (`docs/rigor/tier14b_audit.md` on
+    `wip/rigor-tier14b`): (1) CODATA 2022 in one record shared with Tier 11a's μ₀ and the dalton (item 95); (2) the
+    one-sided fine-structure shift carried as a labelled model error by `docs/DATA.md`'s rule until Tier 16 computes
+    it; (3) sprints S1 to S4 now (the Numerov first step restores order 4), S11's proven enclosures once 14a's types
+    land; (4) helium's lower bound (Temple's) labelled open; (5) 14b's merge held until S1 to S10 land, then the
+    hydrogen slice merges as 14b's first part, the rest of its brief (Zeeman, helium, Lyman, presets, the large-n
+    correspondence) following; (6) the 14a work found on `wip/tier14b` is already on `wip/tier14a-tunnel`, which merges
+    before 14b, so nothing is cherry-picked.
+98. Decided by the coordinator under item 94, from the audits of Tiers 14c and 14d (on `wip/rigor-tier14c`,
+    `wip/rigor-tier14d`). Tier 14c: (1) the complex type waits for 14a's disc (item 96); (2) a draw inside a
+    probability's rounding range carries both outcomes (item 89); (3) the local model's tie at a zero projection gives
+    +1, registered; (4) the local bound compared as the interval [−2, 2], with a labelled row for Hensen's p-value;
+    (5) Aspect, Grangier and Roger (1982) read from the published paper by a reading sprint with web access, labelled
+    until read; (6) Hensen's own expected S as the model error; (7) the SI's defining constants in one record, exact by
+    definition; (8) SU(2) built on this branch (mathematics_advanced.md 2.4); (9) Stern–Gerlach as a world.
+    Tier 14d: (1) the non-relativistic radius kept as the failure shown, with no verdict, the verdict from the
+    full-pressure star; (2) M_Ch kept as the ideal limit, labelled, its Coulomb and general-relativity corrections
+    quoted once the source is read; (3) the condensation built in 14d; (4) FIRAS's 43 points recorded and T fitted;
+    (5) the mass per electron from m_u and a composition record, Tier 19 rebased onto it; (6) A14d.4, the sum over
+    modes, with a small-cavity preset; (7) Sirius B's radius with its published systematic σ combined, the core
+    temperature from a cooling model. The audit tool's id pattern misses lettered ids (A14d.1): fixed in its own sprint.
+99. Decided by the coordinator under item 94, from the audit of Tier 14e (`docs/rigor/tier14e_audit.md` on
+    `wip/rigor-tier14e`): (1) the electrons' binding subtracted (Lunney, Pearson and Thibault 2003), read from the
+    paper before it enters the code; (2) leave-one-out verdicts, so Po-210 disagrees at 7.9σ with the shell named as
+    the cause; (3) A14e.2 refused where the liquid-drop expansion breaks down, its model error carried by band of A;
+    (4) the fitted scatter as the WKB's model error now, the exact Coulomb penetrability after 14b's Numerov sprints;
+    (5) the binding and alpha slice merges after sprints 1 to 13, decay chains and the pp-chain built as 14e's second
+    part (item 97's precedent); (6) the constants from the shared CODATA 2022 record. Figures from the auditor's
+    scratch runs (Lunney's formula, Perlman and Rasmussen's screening, NUBASE 2020's year) are read from the sources
+    before they enter the code.

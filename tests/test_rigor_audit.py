@@ -465,3 +465,17 @@ def test_a_ref_is_read_through_git_without_a_checkout():
     texts = audit.collect("HEAD")
     assert "engine/tier0_kinematics_scalar/quantity.py" in texts
     assert texts["engine/tier0_kinematics_scalar/quantity.py"].startswith('"""')
+
+
+def test_assumption_ids_of_lettered_tiers_are_found():
+    # Tiers 11a to 19 carry letters in their ids (A14d.1); the pattern missed them (Tier 14d audit, G7).
+    import importlib.util, pathlib
+
+    spec = importlib.util.spec_from_file_location(
+        "rigor_audit_ids", pathlib.Path(__file__).parent.parent / "tools" / "rigor_audit.py"
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    assert module.ASSUMPTION_ID.search("# A14d.1, refused") is not None
+    assert module.ASSUMPTION_ID.search("# A11.38") is not None
+    assert module.ASSUMPTION_ID.search("# A14d.") is None
