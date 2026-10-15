@@ -160,9 +160,11 @@ def _same_way(ma, ua, mb, ub, least_speed, least_size):
     tie = least_speed * (1 / abs(uC))
     if _equal(mC, mB, least_size) or not _above(mC - mB):  # beyond art. 52: C no larger than B
         uB2, uC2, rule = common, common, "7i, extended"
-    elif _above(ratio - size_ratio) and not _equal(ratio, size_ratio, tie):  # 7i, art. 52
+    elif _equal(ratio, size_ratio, tie):  # 7ii, art. 52: the tie, "non duplo celerius"
+        uB2, uC2, rule = -uB, uC, "7ii"
+    elif _above(ratio - size_ratio):  # 7i, art. 52: the ratio of speeds above the sizes'
         uB2, uC2, rule = common, common, "7i"
-    else:  # 7ii, art. 52: B rebounds with all its motion; the tie with it ("non duplo celerius")
+    else:  # 7ii, art. 52: B rebounds with all its motion
         uB2, uC2, rule = -uB, uC, "7ii"
     if b_is_B:
         return uC2, uB2, rule
