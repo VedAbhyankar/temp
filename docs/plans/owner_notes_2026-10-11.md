@@ -195,3 +195,9 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
     contacts and friction proven with (1). (3) Painlevé's paradox: a new assumption names it, the step is refused
     when its condition holds (a law with no outcome, so held in creative mode too), and a preset with its lesson shows
     it.
+92. Tier 9 (2026-10-15). (1) A linear chain carries a proven bound mode by mode, each normal mode an exactly solvable
+    oscillator; a nonlinear system keeps a labelled estimate. (2) Sphere drag carries the residual of Morrison's
+    correlation fitted to Schlichting's digitised points (labelled as digitised); until then the measured C_d spread
+    0.39 to 0.48 in its Reynolds range, as a labelled estimate. (3) The string at a Courant number below 1 carries
+    its proven continuum error; r = 1 stays the default. (4) The small-slope flag becomes the model error
+    (3/2)(du/ds)², refused at a slope of 1; a softening cubic spring is refused until its exact period is built.
