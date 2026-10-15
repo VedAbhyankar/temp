@@ -176,3 +176,174 @@ unchanged and no legitimate draw refuses.
 | A14c.2 | local.py:17-21; two_spin.py:78-79, 94-95; spin_beam.py:215-216, 236, 244-246 | the hidden vector's length; the zero projection; the joint sum; the model's name; settings fixed before a run | locality holds by the signatures of `alice` and `bob` (tested); the zero projection is D7; the joint sum is the Born rule's (D9) |
 | A14c.3 | spin_readings.py:28 (a comment); beam.py:27-28 (no id); spin_beam.py:105-108, 152-153 | the seed kept and the generator reset to it | reproduction holds (H14); no line refuses under the id, a non-integer seed passes the Scene's calls (D9) |
 | A12.66 | spin_beam.py:79-82, 114-119, 160-164 | a batch per whole step | the batch check names no id in its message; the clock's `+ 1e-9` is the Tier 13a audit's |
+
+## 6. The fix sprints, in order
+
+Each sprint is one worker's 5 to 10 minutes on `wip/tier14c`, with a test that would have caught the defect. Line
+numbers are those of cdbaa3eb. Each refusal is written as `enforce("A14c.n", holds, message, Error, lift=KIND)`
+(`creative_mode.md` section 1); until `enforcement.py` lands on `main` and is merged into the branch, a sprint writes
+the same check as a raise naming the id, with a `# enforce: KIND` comment, so the routing sprint converts it line for
+line. Sprints 1 to 14 stand on what the branch has. Sprints T1 to T6 wait on the Tier 14a audit's `Complex` (2.1)
+and operator (2.2) sprints. Sprints U1 and U2 build SU(2) here, where 2.4 places its trigger, after T2. The rest
+follow.
+
+### Sprint 1: a small Born probability is an outcome (D5, A14c.3)
+
+In `measurement.measure`, ZERO_PROBABILITY goes. The outcome −1 is taken when u ≥ p(+1); the call refuses only when
+the computed p of the drawn outcome is 0.0 (the draw fell in a rounding gap), naming A14c.3 (`# enforce: EVENT`).
+Test: `measure(Spinor(√(1 − 1e-13), √1e-13), AXIS_Z, 0.9999999999999999)` returns −1 and a unit-norm state.
+
+### Sprint 2: the four-cell draw (D6, A14c.3)
+
+In `two_spin.measure_pair`, the draw is scaled by the computed sum of the four probabilities before the cumulative
+walk, so no draw falls past the last cell; a cell whose probability is 0.0 is skipped. Test: on the singlet at a = b,
+10⁵ seeded draws and the draw 1 − 2⁻⁵³ return no (1, 1) and no (−1, −1).
+
+### Sprint 3: the local model's tie (D7, A14c.2; section 4.4)
+
+`local._sign_along` returns +1 at a projection of exactly 0, the rule written in A14c.2's statement and in the
+module's docstring; the refusal on that line goes. Test: `alice(in_plane(0), on_sphere(0.0, 0.3))` returns +1, and a
+local run of 4000 pairs keeps S within 3σ of 2.
+
+### Sprint 4: the local model's estimate (D8, A14c.3)
+
+`local_chsh` refuses fewer than two hidden vectors naming A14c.3 (`# enforce: INPUT`) and returns
+`statistics.Estimate` (Tier 12) labelled "statistical: the standard error of the mean of the per-pair terms". Test:
+one vector raises ValueError naming A14c.3; two give an Estimate.
+
+### Sprint 5: the ids on their lines (D9)
+
+The draw-range checks at measurement.py:58, spinor.py:40, pauli.py:36 and two_spin.py:94 cite A14c.3; the joint sum
+check at two_spin.py:78 cites A14c.1 with the message "the Born probabilities sum to the state's norm";
+`PairState`'s length check, `_count` and `_batch` name their ids in their messages (A14c.1, A14c.3, A12.66);
+`_finite_degrees` cites A14c.1 once its statement names a direction's angle as finite; `add_spin_beam` and
+`add_spin_pairs` refuse a seed that is no integer, naming A14c.3, and `beam.measure_beam`'s seed check names it too.
+The comment at spin_readings.py:28 goes. Each line carries its `# enforce:` kind. Test: a string seed refused at
+`add_spin_beam` naming A14c.3; `tools/rigor_audit.py` reports no R4 row for the three ids.
+
+### Sprint 6: the registry (D10)
+
+A14c.1's statement lists its five conditions and names the two with no check (ideal projective measurement; no
+orbital coupling) with the reason. A new A14c.4 states measurement independence, the settings drawn independently of
+λ, enforced in `SpinPairs._draw_batch` by drawing the setting before λ from the one stream (a test reads the draw
+order). A new A14c.5 states the loopholes of a measured S, as each source gives them, with no check possible. A14c.2's
+statement gains the tie rule of Sprint 3. Test: `tests/test_tier14c_assumptions.py` asserts the five ids and each
+check's citation.
+
+### Sprint 7: the predictions as ranges (D11; section 4.2)
+
+`two_spin` gains `QUANTUM_CHSH = 2 · sqrt(2)` from Tier 0's sqrt (a range) and `LOCAL_CHSH = between(−2, 2)`;
+`spin_readings` and the BELL_CHSH evidence read them; the local row compares Hensen's S with the interval. Test: the
+range of QUANTUM_CHSH holds 2√2 to 50 digits; the local row's least separation is 2.1σ.
+
+### Sprint 8: Tsirelson's bound named (D11; section 4.2)
+
+`two_spin.tsirelson_bound()` returns QUANTUM_CHSH; `chsh` checks its result against [−2√2, 2√2], by the ranges once
+T5 lands, and on floats until then with the bound widened by four units in the last place, the derivation on the
+line. The proof goes into the notes. Test: S at the standard angles lies within the bound; a fabricated correlation
+set with S = 3 refuses naming A14c.1.
+
+### Sprint 9: the run's statistics in one family (D13; section 4.3)
+
+`spin_readings` builds each σ with `statistics.standard_error`, or with a binomial σ as a named function
+`binomial_sigma(n, p)` in `engine/tier12_thermodynamics/statistics.py`, returning `Estimate`s labelled
+"statistical"; the beam's σ under the Born rule uses the Born p. Test: a polarised beam along its own axis reports
+σ = 0 under the Born p = 1 and a separation of 0, and an unpolarised one reports √(N/4).
+
+### Sprint 10: χ² against the Born rule (D13; section 4.3)
+
+`spin_readings.beam_chi_squared` (one degree of freedom) and `pair_chi_squared` (16 cells, 12 degrees of freedom),
+with `chi_squared` and `chi_squared_tail`; STERN_GERLACH_SILVER gains an evidence row: the run's counts against the
+Born prediction, with its verdict. Test: the preset's seed gives a tail above 0.0027 (3σ); a beam drawn with p = 0.6
+in place of 0.5 over 10⁴ atoms is flagged.
+
+### Sprint 11: ħ as a quantity (D14)
+
+A dataset record of the SI defining constants (h, e, k_B, N_A, c) with BIPM's brochure as source and the convention
+"exact by definition"; `measurement.HBAR` a `Quantity` in J s built from it and Tier 0's π; `outcome_value` returns
+a Quantity. Test: HBAR's range holds h/2π to 50 digits; its dimension is J s.
+
+### Sprint 12: Stern and Gerlach's records (D16, D17)
+
+From the two papers (Z. Phys. 9, 349 and 353, 1922) read in full: the split's width, the field gradient, the beam's
+temperature or speed, and the moment of silver with its stated error, each with its least count, in
+`simulation/datasets/stern_gerlach.py`; the lesson's citation corrected to Gerlach and Stern and the moment given
+with its number. Test: the record holds each figure as printed with its uncertainty.
+
+### Sprint 13: the 2015 photon tests (D16)
+
+Giustina et al., PRL 115, 250401 and Shalm et al., PRL 115, 250402, read in full: each test's statistic in its own
+form (the Clauser–Horne–Eberhard J, the p-value) with the source's convention, beside Hensen's in `bell_tests.py`.
+Aspect 1982 waits on question 5. Test: each record holds its figures as printed.
+
+### Sprint 14: Hensen's own prediction (D12)
+
+From Hensen et al.'s text: the S expected from the characterised state and readout, with its σ, recorded as the
+apparatus's prediction; the evidence sets it beside the measured S, and 2√2 keeps its row with the model error of the
+ideal state (item 72). Test: the combined σ is the quadrature sum.
+
+### Sprints T1 to T6: the typed sprints (D1 to D4, D15, G4, G5), after the Tier 14a audit's 2.1 and 2.2 sprints
+
+- T1: `Spinor` and `PairState` become `ComplexVector`s of `Complex`; the norm check decides by the range of ‖ψ‖²
+  (A14c.1, HELD); NORM_TOLERANCE goes. Test: (1/√2, 1/√2) from floats is accepted with its range; norm 2 refused.
+- T2: the Pauli matrices and the identity as `Operator`s; `along(n)` as Σ n_i σ_i, scalar times operator; the
+  Hermitian check of σ · n; the algebra of G3 as tests ([σ_x, σ_y] = 2iσ_z, σ_i² = 1, each range holding the exact
+  value).
+- T3: one `born(state, projector)` (section 4.1) returning a probability range in [0, 1], used by `measure` and
+  `measure_pair`; the undecided draw carries both outcomes (question 2). Test: a draw inside p's range yields count
+  ranges one wide.
+- T4: the tensor product and the expectation value from 2.2 in place of `_kron` and `_expectation`; E(a, b) as
+  ⟨(σ · a) ⊗ (σ · b)⟩, tested against the sum over probabilities within their ranges (G5).
+- T5: `chsh` returns a range; Sprint 8's check decides by the ranges.
+- T6: `in_plane`, `analyser_direction` and `in_plane_direction` take an angle `Quantity` in radians and build their
+  components from Tier 0's cos and sin; UNIT_TOLERANCE goes. The sampling maps (`on_sphere`, `from_uniform`) keep
+  floats, labelled as samples.
+
+### Sprints U1 and U2: SU(2) (G2; `mathematics_advanced.md` 2.4), after T2
+
+- U1: an `SU2` element exp(−iθ n · σ/2) = cos(θ/2) 1 − i sin(θ/2) n · σ, with composition, inverse and the action on
+  a spinor, each a range. Test, 2.4's trigger: θ = 2π sends ψ to a range holding −ψ, θ = 4π to one holding ψ, while
+  the Bloch vector returns at 2π.
+- U2: `set_beam_axis` turns the measured direction by an SU(2) element's action on σ · n; Larmor precession of a spin
+  in a uniform field as its time evolution, with a preset.
+
+### Sprints V1 and V2: three spins (G1)
+
+- V1: the three-fold tensor product, the GHZ state (|↑↑↑⟩ + |↓↓↓⟩)/√2, Mermin's combination as a named function,
+  its quantum value 4 and the local bound 2, with the proof in the notes. Test: the value 4 at the x and y settings.
+- V2: a seeded GHZ run in the Scene and a preset with its explainer.
+
+### Sprints W1 to W3: the apparatus, the reduced state, the lesson (G6, G7, D18)
+
+- W1: the Stern–Gerlach world: mass, speed, gradient and lengths from Sprint 12's record; each outcome's place on the
+  plate by the deflection of G6; the classical band drawn beside it. Test: the two places lie at ±z within the
+  record's least count.
+- W2: the density operator 1/2 of the unpolarised beam and the singlet's reduced state, with the partial trace on
+  2.2's types; the proof that the ensemble of uniform pure states has the same statistics. Test: the reduced state's
+  range holds 1/2.
+- W3: the lesson takes the derivations of section 4 (the Born range, Tsirelson's bound, the statistics, the tie rule).
+
+## 7. For the owner
+
+1. The complex type. The typed sprints can use Tier 11d's `Complex` (on `main`, rectangular: two `Quantity` parts)
+   now, or wait for the disc of `mathematics_advanced.md` 2.1 from the Tier 14a audit's sprints. Recommendation:
+   wait, so one complex type serves 11d, 14a and 14c; Sprints 1 to 14 do not need it.
+2. A draw that falls inside the rounding range of a Born probability. The run can carry both outcomes (item 89: the
+   counts become integer ranges, at a rate near 10⁻¹⁶ a draw), or refine the probability and refuse when it stays
+   undecided. Recommendation: carry both outcomes; the counts' ranges are then a proven enclosure of the true run.
+3. The local model's tie. The great circle a · λ = 0 has probability 0; the model can give +1 there, or redraw λ.
+   Recommendation: +1, registered in A14c.2: no statistic changes and the stream's order is kept.
+4. The local bound beside Hensen's S. Set as the interval [−2, 2], the convention of `docs/DATA.md` reads 2.42 ± 0.20
+   as agreeing with locality at 2.1σ; the paper's exclusion is its p-value of 0.039. Recommendation: keep the σ
+   verdict as the comparison and show the source's own test (its p-value and its analysis) as a second, labelled row.
+5. Aspect, Grangier and Roger 1982. Its APS page refuses this sandbox. Recommendation: the owner supplies the PDF or
+   names a permitted copy; until then the record stays empty, as the branch has it.
+6. The model error of 2√2 for a real apparatus. Recommendation: read Hensen's own expected S from its
+   characterisation (Sprint 14) and use it as the apparatus's prediction, with 2√2 kept as the ideal with its model
+   error.
+7. The SI defining constants. Recommendation: one dataset record with the convention "exact by definition", read by
+   every tier that uses h, e, k_B, N_A or c.
+8. SU(2) on this branch. `mathematics_advanced.md` 2.4 places it in a re-opening of 14c. Recommendation: build it here
+   (U1, U2) after T2, since the tier's magnet already turns the measured direction.
+9. Stern and Gerlach as a world (item 69). Recommendation: yes (W1), with the 1922 figures, so the trigger sets the
+   band against two places on the plate.
