@@ -580,24 +580,24 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; parts.r_accel, parts.theta_accel</span>
 <span class="out">(Quantity(0.9445343601607081, m/s^2, radius=1.3322676295501878e-15), Quantity(-0.1451222789572696, 1/s^2, radius=1.6653345369377348e-16))</span>
 <span class="in">&gt;&gt;&gt; parts.radial, parts.transverse</span>
-<span class="out">(Quantity(0.0, m/s^2, radius=2.1094237467877974e-15), Quantity(0.0, m/s^2, radius=4.884981308350689e-15))</span></code></pre></div></div>
+<span class="out">(Quantity(0.0, m/s^2, radius=0.0), Quantity(0.0, m/s^2, radius=-0.0))</span></code></pre></div></div>
 </section>
 
 <section id="sampled">
   <h2><span class="sec">§6</span>From sampled places</h2>
   <p>Places sampled <var>h</var> apart give the velocity and acceleration by central differences. Taylor's theorem with Lagrange's remainder on each axis bounds what they leave out by <var>M</var>₃<var>h</var>²/6 and <var>M</var>₄<var>h</var>²/12, where <var>M</var>₃ and <var>M</var>₄ bound the third and fourth derivatives over the samples; the engine widens each axis's range by it, and the quantities count every rounding <a class="aid" href="correctness.html#assumption-A1.24">A1.24</a>.</p>
-  <figure class="code"><figcaption><span class="code-name">sampled_velocity</span><span class="code-where">engine/tier1_vectors/curvilinear.py · lines 294–305</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/curvilinear.py" data-first="294" data-last="305"><span class="ln" data-n="294"><span class="t-k">def</span> <span class="t-f">sampled_velocity</span>(before, after, h, jerk):</span>
-<span class="ln" data-n="295">    <span class="t-d">"""v at the middle of three samples h apart, by the central difference (A1.24).</span></span>
-<span class="ln" data-n="296"></span>
-<span class="ln" data-n="297"><span class="t-d">        v ≈ (r(t+h) - r(t-h)) / 2h,   truncation ≤ M₃ h² / 6 on each axis</span></span>
-<span class="ln" data-n="298"></span>
-<span class="ln" data-n="299"><span class="t-d">    jerk: M₃, a bound on |d³r/dt³| over [t-h, t+h]; the samples' own ranges and every</span></span>
-<span class="ln" data-n="300"><span class="t-d">    rounding are counted by the quantities.</span></span>
-<span class="ln" data-n="301"><span class="t-d">    """</span></span>
-<span class="ln" data-n="302">    require(h, SECOND, <span class="t-s">"a sample spacing"</span>)</span>
-<span class="ln" data-n="303">    require(jerk, METRE / SECOND**<span class="t-n">3</span>, <span class="t-s">"a bound on the third derivative"</span>)</span>
-<span class="ln" data-n="304">    middle = (<span class="t-n">1.0</span> / (<span class="t-n">2.0</span> * h)) * (after - before)</span>
-<span class="ln" data-n="305">    <span class="t-k">return</span> middle.widened_by(_each_axis(jerk * h * h / <span class="t-n">6.0</span>, middle.axes))  <span class="t-c"># A1.24</span></span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">sampled_velocity</span><span class="code-where">engine/tier1_vectors/curvilinear.py · lines 323–334</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/curvilinear.py" data-first="323" data-last="334"><span class="ln" data-n="323"><span class="t-k">def</span> <span class="t-f">sampled_velocity</span>(before, after, h, jerk):</span>
+<span class="ln" data-n="324">    <span class="t-d">"""v at the middle of three samples h apart, by the central difference (A1.24).</span></span>
+<span class="ln" data-n="325"></span>
+<span class="ln" data-n="326"><span class="t-d">        v ≈ (r(t+h) - r(t-h)) / 2h,   truncation ≤ M₃ h² / 6 on each axis</span></span>
+<span class="ln" data-n="327"></span>
+<span class="ln" data-n="328"><span class="t-d">    jerk: M₃, a bound on |d³r/dt³| over [t-h, t+h]; the samples' own ranges and every</span></span>
+<span class="ln" data-n="329"><span class="t-d">    rounding are counted by the quantities.</span></span>
+<span class="ln" data-n="330"><span class="t-d">    """</span></span>
+<span class="ln" data-n="331">    require(h, SECOND, <span class="t-s">"a sample spacing"</span>)</span>
+<span class="ln" data-n="332">    require(jerk, METRE / SECOND**<span class="t-n">3</span>, <span class="t-s">"a bound on the third derivative"</span>)</span>
+<span class="ln" data-n="333">    middle = (<span class="t-n">1.0</span> / (<span class="t-n">2.0</span> * h)) * (after - before)</span>
+<span class="ln" data-n="334">    <span class="t-k">return</span> middle.widened_by(_each_axis(jerk * h * h / <span class="t-n">6.0</span>, middle.axes))  <span class="t-c"># A1.24</span></span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; t = decimal("0.5", SECOND)</span>
 <span class="in">&gt;&gt;&gt; def sampled(h): return curvilinear.sampled_velocity(stone.position(t - h), stone.position(t + h), h, stone.bound(3, t - h, t + h))[0]</span>
 <span class="in">&gt;&gt;&gt; [(s, sampled(decimal(s, SECOND)).radius) for s in ("0.1", "1e-3", "1e-6", "1e-8")]</span>

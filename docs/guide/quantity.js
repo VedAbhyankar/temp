@@ -575,7 +575,7 @@
     widenedBy(bound) {
       sameDimension(this, bound, "widen");
       if (bound.upper < 0) { // only a bound surely below zero (A0.16)
-        throw new PyValueError(`an error bound cannot be negative: ${bound.repr()}`);
+        throw new PyValueError(`an error bound cannot be negative (A0.16): ${bound.repr()}`);
       }
       // A0.8: each end moves outward by the bound's upper end, rounded outward by TwoSum's error
       let [lower, el] = twoSum(this.lower, -bound.upper);
@@ -747,6 +747,12 @@
       if (!this.dimension.equals(DIMENSIONLESS)) {
         throw new DimensionError(
           `${this} is a quantity of dimension ${this.dimension}; a plain number has none`,
+        );
+      }
+      if (this.lower !== this.upper) { // A0.48: a range has no single number
+        throw new PyTypeError(
+          `${this} is a range: no single number stands for it; read .value as the nominal ` +
+            "midpoint, or .lower and .upper as the proven ends (A0.48)",
         );
       }
       return this.value;
@@ -960,6 +966,8 @@
     if (!Number.isFinite(value)) {
       throw new OverflowError("cannot convert Infinity to integer ratio");
     }
+    // A0.10: a nonzero decimal that parsed to 0.0 lies within 2^-1075 of it; no power of ten
+    if (value === 0 && significand !== 0n) return halfUlp(0.0);
     const { negative, mant, exp } = decompose(value);
     let numerator = negative ? -mant : mant;
     let denominator = 1n;
@@ -984,6 +992,18 @@
     return pyFloat(text, significand, place, negative);
   }
 
+  /** floatFromText of a figure already parsed, refused when it leaves binary64 (A0.2). */
+  function finiteFloat(text, significand, place, negative) {
+    const value = pyFloat(text, significand, place, negative);
+    if (!Number.isFinite(value)) {
+      throw new OverflowError(
+        `${pyReprAny(text)} is beyond binary64's largest number: space and time hold no ` +
+        "infinite values (A0.2)",
+      );
+    }
+    return significand === 0n ? 0.0 : value; // A0.20: every zero is +0.0
+  }
+
   const DECIMALS = new Map(); // one quantity per decimal and dimension (A0.20)
 
   function decimal(text, dimension) {
@@ -996,7 +1016,7 @@
       significand !== 0n ? place : 0
     }|${dimension.length},${dimension.time}`;
     if (!DECIMALS.has(key)) {
-      const value = pyFloat(text, significand, place, negative);
+      const value = finiteFloat(text, significand, place, negative);
       DECIMALS.set(
         key,
         new Quantity(value, dimension, representationGap(value, significand, place)),
@@ -1007,7 +1027,7 @@
 
   function quoted(text, dimension) {
     const [significand, place, negative] = parseDecimal(text);
-    const value = pyFloat(text, significand, place, negative);
+    const value = finiteFloat(text, significand, place, negative);
     const halfUnit = nextafter(0.5 * powerOfTen(place), Infinity);
     return new Quantity(
       value,

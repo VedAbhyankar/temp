@@ -101,6 +101,7 @@ from engine.tier6_rotation.units import NEWTON_METRE, RADIAN_PER_SECOND
 from engine.tier7_collision.static import StaticBody
 from engine.tier8_constraints.friction import ReposeLaw, SaturatingRepose
 from simulation import constraints as holding
+from simulation.data import ModelError
 from engine.tier9_oscillation import air_drag, driving
 from engine.tier9_oscillation import spring as elements
 from engine.tier11a_charge import coulomb, electrostatics, magnetic
@@ -655,6 +656,7 @@ class Scene(
         self._planet_latitude = None  # A5.30: the planet does not turn unless the scene asks
         self._planet_spins = False  # A5.45: a centred planet turns only when the scene asks
         self._universe = universes.Universe()  # A0.43: the assumptions this scene bends
+        self._model_errors = {}  # A0.40: label -> ModelError, the scene's truncated theories
         self._relativity = relativity.Relativity()  # Tier 13b: Einstein's mechanics, clocks
         self._pairs = interactions.Pairs()  # A2.18: the pushes set as pairs
         self._frame = None  # A2.20: the frame the scene is read in; None, its own
@@ -689,6 +691,25 @@ class Scene(
 
     def _at_start(self):
         return self._steps == 0
+
+    # --- the model errors the scene carries (A0.40) ---------------------------------------
+
+    def carry_model_error(self, label, size, basis, source):
+        """Declare a truncated theory's own error, a labelled standard uncertainty (A0.40).
+
+        label: what is truncated, such as "conduction in a dilute gas"; one error per label, a
+        second call under the same label replacing the first.
+        size: a quantity at or above zero; basis: "first omitted term", "sourced estimate" or
+        "fit residual"; source: where the size comes from, in words (docs/DATA.md, "A model's
+        own error"). The declaration belongs to the scene, so a reset keeps it. Returns the
+        ModelError, which a comparison combines with the measured sigma in quadrature."""
+        found = ModelError(size, basis, source)  # A0.40: refuses an unlabelled or negative one
+        self._model_errors[label] = found
+        return found
+
+    def model_errors(self):
+        """The model errors the scene carries, label to ModelError, in the order declared."""
+        return dict(self._model_errors)
 
     # --- the universe: assumptions bent (A0.43) -------------------------------------------
 
