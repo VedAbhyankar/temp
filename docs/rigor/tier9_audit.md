@@ -338,12 +338,32 @@ the push holds `Fraction(4, 3)` and the energy `Fraction(8, 15)`; `steady_push_b
 
 ### Sprint 3: the ids on every refusal, and the registry's reasons (D9, D10; A9.2, A9.4, A9.6, A9.16, A9.23)
 
-Add the id to each message: driving.py:28 "(A9.4)"; elliptic.py:22 "(A9.23)"; air_drag.py:146 "(A9.27)"; spring.py:36
-"(A9.1)"; chain.py:49 "(A9.16)"; string.py:66 "(A9.8)"; oscillator.py:78 "(A9.25)"; oscillation.py:435 and 437
-"(A9.16)", 480 "(A9.13)"; scene.py:1521 "(A9.20)", 1523 "(A9.21)". Put `# A9.16` on chain.py:46. In
-`assumptions.py`, A9.2's text adds "No check is possible: a `Spring` holds no mass; a spring with mass is a chain."
-and A9.6's adds "The bound is computed on every step; nothing is refused." The test: each of these refusals raised in
-a loop, its message holding the id.
+Waits for `docs/plans/creative_mode.md` C1 and C2 (`enforce`, `decide`). Each refusal becomes one call
+`enforce(id, holds, message, error, lift=kind)`, in the form of `creative_mode.md` section 5: `holds` is
+`decide(...)` where a range decides the condition, and the plain boolean where a setting, a count or a type decides
+it; the message keeps its words and `enforce` appends the id; `error` is the line's present class; the kind is the
+one the table names, by the criterion of `creative_mode.md` section 2. Lines are those of `main` at c9734071.
+
+| Line | Id | Condition | Kind |
+|---|---|---|---|
+| driving.py:27-28 | A9.4 | Ω ≥ 0, by `decide` | `INPUT`: F cos(−Ωt + φ) = F cos(Ωt − φ) is a drive of meaning, proven as any other |
+| elliptic.py:21-22 | A9.23 | the arithmetic-geometric mean of two positive numbers | `HELD`: the mean's proof of convergence uses positivity |
+| air_drag.py:145-146 | A9.27 | κ > 0, by `decide` | `HELD`: the corners' enclosure of the fall's time holds only on a range that excludes no drag |
+| spring.py:35-36 | A9.1 | `signs` one of `SIGNS` | `HELD`: a setting that names no rule |
+| chain.py:46-47, 48-49 | A9.16 | the ends by name; at least one mass | `HELD`: a setting that names no closed form; an empty chain has no modes |
+| string.py:65-66 | A9.8 | the pluck's width above zero, by `decide` | `HELD`: the pluck's profile is a function of position over its width, with no meaning at zero width |
+| simulation/oscillator.py:76-78 | A9.25 | the body on the side of each anchor its law holds on, by `decide` on (s − anchor) with that side's sign (the line tests an overlap today) | `PRECONDITION`: the one-sided law's domain; lifted, the closed form runs past the anchor with its model error unbounded. A range of s that straddles the anchor gives `UNDECIDED`, which raises |
+| simulation/oscillation.py:434-437 | A9.16 | the ends by name; at least two masses | `HELD`, as chain.py |
+| simulation/oscillation.py:479-480 | A9.13 | a pull for the slinky to hang in | `HELD`: no weights to compute the hang from |
+| simulation/scene.py:1520-1521 | A9.20 | a body with a shape | `HELD`: a point has no length for sound to cross |
+| simulation/scene.py:1522-1523 | A9.21 | a material from the dataset | `HELD`: no figures to compute with |
+
+Put `# A9.16` on chain.py:46. In `assumptions.py`, A9.2's text adds "No check is possible: a `Spring` holds no mass;
+a spring with mass is a chain." and A9.6's adds "The bound is computed on every step; nothing is refused." Each id's
+`liftable` slot is left to Tier 9's classification sprint, `creative_mode.md` C14. The test: each of these refusals
+raised in a loop, its message ending with the id in parentheses and its `assumption_ids` that id; inside `lifting`
+with a stub ledger that lifts every id, each `HELD` call still raises and each `INPUT` or `PRECONDITION` call returns
+False.
 
 ### Sprint 4: one arithmetic-geometric mean (D3, A9.23)
 

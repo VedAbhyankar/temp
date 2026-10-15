@@ -263,13 +263,39 @@ sentence. The review checks the grep.
 
 ### Sprint 2: assumption ids on every refusal (D9; A6.2, A6.4, A6.5, A6.8, A6.11, A6.15, A6.17, A6.20)
 
-The worker puts the id in the message and as a comment on the `if` line of each refusal D9 lists: shapes.py:25
-(A6.2), closed_form.py:42 (A6.2), body.py:62 (A6.2), body.py:31 and 64 (A6.5, comment only), body.py:188 (A6.4),
-turning.py:46 (A6.8), space.py:51 and 82 (A6.15), space.py:154 and 156 (A6.17), closed_form_space.py:34 and 61
-(A6.20), simulation/scene.py:4418 (A6.11). In `small_swing_period` it refuses γ whose range reaches zero or below,
-and in `growth_rate` it calls `_ordered` first (it does) and checks each difference surely positive, each with
-A6.20. The test: one parametrised test, each refusal's message names its id. The review checks each id against its
-registry statement.
+Waits for `docs/plans/creative_mode.md` C1 and C2 (`enforce`, `decide`). Each refusal D9 lists becomes one call
+`enforce(id, holds, message, error, lift=kind)`, in the form of `creative_mode.md` section 5: `holds` is
+`decide(...)` where a range decides the condition (`agrees(...)` for A6.17's unit length, the overlap test that
+line uses), and the plain boolean where a setting, a count or a type decides it; the message keeps its words and
+`enforce` appends the id; `error` is the line's present class; the kind is the one the table names, by the criterion
+of `creative_mode.md` section 2. A line that tests two conditions becomes one call for each. Lines are those of
+`main` at c9734071.
+
+| Line | Id | Condition | Kind |
+|---|---|---|---|
+| shapes.py:25-26 | A6.2 | a size at least zero, or above zero where zero is not allowed | `INPUT`: the moments use the sizes' squares, and a zero moment is refused below under `HELD` |
+| closed_form.py:42-43 | A6.2 | I ≠ 0 | `HELD`: α = τ / I divides by I |
+| closed_form.py:42-43 | A6.2 | I > 0 | `INPUT`: τ / I is proven for either sign, as A2.2's 1/m is (`creative_mode.md` section 3, example 1) |
+| body.py:62-63 | A6.2 | a shape one of `SHAPES` | `HELD`: a type |
+| body.py:31-32, 64-65 | A6.5 | two axes | `HELD`: the vector's shape (A1.2) |
+| body.py:187-188 | A6.4 | an integrator by name | `HELD`: no method to run |
+| turning.py:46-47 | A6.8 | a `RigidBody` | `HELD`: a type |
+| space.py:52-53 | A6.15 | a semi-axis above zero | `INPUT`, as shapes.py:25 |
+| space.py:81-82 | A6.15 | three principal moments | `HELD`: the tensor's shape |
+| space.py:85-86 | A6.15 | the triangle inequality of the moments | `INPUT`: no mass distribution has such moments, and Euler's equations are proven for any three nonzero moments |
+| space.py:155-158 | A6.17 | a quaternion's vector part of three axes and one dimension | `HELD`: a shape and a dimension |
+| space.py:169-170, 197-198 | A6.17 | a unit axis, a unit quaternion | `HELD`: the turn's proof (q v q̄ keeps lengths, the inverse is the conjugate) uses the unit length |
+| space.py:396-397 | A6.17 | the step's drift of \|q\|² within `UNIT_DRIFT` | `HELD`: the guard of the estimate path, its derivation Sprint 11's |
+| closed_form_space.py:53-54, 80-81 | A6.20 | the moments surely rise; the spin off the separatrix | `HELD`: K(k) is defined for moments that surely rise, and the period at the separatrix is infinite |
+| closed_form_space.py, `small_swing_period` | A6.20 | γ > 0, by `decide` | `HELD`: √(3γ) of a γ at or below zero has no meaning |
+| closed_form_space.py, `growth_rate` | A6.20 | each difference of `_ordered`'s moments surely positive | `HELD`: the root of a negative ratio |
+| simulation/scene.py:4416-4426 | A6.11 | the turning's ranges overlap the calculator's | `HELD`: A0.29's check that the declared bounds hold (`creative_mode.md` section 2) |
+
+Each id's `liftable` slot is left to Tier 6's classification sprint, `creative_mode.md` C14. The test: one
+parametrised test calls each refusal and checks that its message ends with the id in parentheses and that its
+`assumption_ids` is that id; inside `lifting` with a stub ledger that lifts every id, each `HELD` call still raises
+and each `INPUT` call returns False. The review checks each id against its registry statement and each kind against
+the criterion.
 
 ### Sprint 3: the registry says why, or the code checks (D10; A6.1, A6.6, A6.7, A6.12, A6.14, A6.16)
 

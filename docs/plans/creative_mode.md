@@ -87,7 +87,11 @@ scene called from inside a creative one (the lookahead copy, `scene._lookahead`)
 `enforce` raises in every mode in four cases.
 
 1. `holds` is `UNDECIDED`: the ranges cannot decide the condition (item 76; A0.11). The run cannot go on without a
-   guess, and A0.11 forbids the guess.
+   guess, and A0.11 forbids the guess. An undecided branch of the physics (contact or none, stick or slip) does not
+   reach this case: by item 89 its caller subdivides the step and decides again on the narrower ranges, and where
+   the inputs' own ranges still leave it open it carries every outcome the ranges allow under a range that covers
+   them all, a proven enclosure of the true outcome, in every mode. `enforce` receives `UNDECIDED` only where no
+   covering range has meaning.
 2. The call's `lift` is `HELD`, the default, so a call written without a kind keeps our rule.
 3. The id's registry record has `liftable` False. The `Assumption` record (`engine/tier0_kinematics_scalar/
    assumptions.py:10-23`) gains a slot `liftable`, default False: an assumption is lifted only once a sprint has
@@ -127,13 +131,18 @@ Tier 0's engine registry (`engine/tier0_kinematics_scalar/assumptions.py`):
 
 The simulation's A0 ids that are never lifted: A0.27 (the midpoint comparison is a labelled estimate, kept labelled),
 A0.29 (every body's ranges overlap the calculator's: `Scene._validate`, `scene.py:4400-4426`, the check that the
-declared bounds hold), A0.39 (a refusal names its ids), A0.43 (a bend lies within its allowed range: in creative mode
-a value outside a bend's range is set directly, with the assumption lifted, so the bend machinery keeps its ranges),
-and the two new ones, A0.49 and A0.50. A0.1 and A0.3 (one clock, a closed system) have no refusal site; they are
+declared bounds hold), A0.39 (a refusal names its ids), and the two new ones, A0.49 and A0.50. A0.43 (a bend lies within its allowed
+range) is classified limit by limit, by item 88 (4): a limit that comes from an assumption, a law or a model goes when
+that assumption is lifted, so in creative mode the value is set freely and the assumption shown as lifted; a limit
+that protects a proven range, a dimension or a computation with no meaning past it holds, as `HELD`. Each bend's
+check is split into one call per limit: A2.21's anisotropy keeps δ ≠ −1 (`HELD`, M singular) and frees δ > −1 and
+the chosen −0.5 < δ ≤ 1 (`INPUT`); A2.3's medium keeps R ≠ 0 and frees R > 0 and R ≤ 10⁶ kg/s
+(`tier2_4_audit.md`, Sprint 1). A0.1 and A0.3 (one clock, a closed system) have no refusal site; they are
 structure, and nothing in creative mode changes them.
 
 Later tiers, by the criterion, from the lines read for this plan; each tier's classification sprint (C14) completes
-its list: A1.2 (axis counts), A4.4's undecided contact after item 78's subdivision, A4.16 at `scene.py:382` (two
+its list: A1.2 (axis counts), A4.4's contact where no range covering contact and no contact has meaning
+(item 89), A4.16 at `scene.py:382` (two
 centres at one place have no line between them) and Descartes's rules where they give no outcome, A5.6 and A5.32
 (the expansion's radius in the Taylor integrators), A5.17 (a force where the metric has a kink: no slope), A5.25 (Q
 near orthonormal, the bound of its inverse), A5.29 (two bodies at one place; the proven gap of the long run), A5.41
@@ -150,7 +159,7 @@ and the kind per line decides the rest.
 | `INPUT` | a value a call or a law receives | the value is used as given; every range past it is proven as before, since the criterion of section 2 leaves only checks whose ranges do not rest on the condition |
 | `PRECONDITION` | the domain of a law or a model: the frame it holds in, the regime it describes | the law is applied outside its domain; its numerical range stays proven for the model as computed, and its model error against our universe is marked unbounded from that moment (item 72's model error, `docs/DATA.md`) |
 | `EVENT` | an event's outcome set against the rule it must keep | the outcome is applied as computed and recorded, once an earlier lift has withdrawn the law the check guards; with nothing lifted before it, the check raises, since a broken promise with every assumption held is A5.16's flag of a defect |
-| an event the ranges leave undecided | `holds` is `UNDECIDED` | raises in every mode, naming the event's id and A0.11 |
+| a branch the ranges leave undecided (contact or none, stick or slip) | the caller subdivides the step and decides again (item 89) | in every mode the run carries every outcome under the range that covers them all; `enforce` raises naming the id and A0.11 only where no covering range has meaning |
 
 ### Example 1, an input (Tier 2): a mass of either sign without the bend
 
@@ -220,9 +229,11 @@ creative scene where nothing was lifted before the collision, the same failure r
 broken law is a defect in the engine, and A5.16 flags it.
 
 The undecided event: `engine/tier4_momentum/collisions.py:39-49`, `touching`, after item 78's sprint 13 decides the
-contact by the ranges and subdivides the step. Where the inputs' ranges leave it undecided at every subdivision,
-`enforce("A4.4", UNDECIDED, ...)` raises in either mode, naming A4.4 and A0.11. Item 78's midpoint decision, a named
-and labelled estimate under A0.27, is a separate Scene setting, outside creative mode.
+contact by the ranges and subdivides the step. Where the inputs' ranges leave it undecided at every subdivision, item
+89 rules: the step is resolved both ways, contact and no contact, and the bodies carry the range that covers both
+outcomes, in either mode, with nothing lifted or recorded. `enforce("A4.4", UNDECIDED, ...)` raises, naming A4.4 and
+A0.11, only where no covering range has meaning, as where one alternative's own resolution refuses. Item 78's
+midpoint decision, a named and labelled estimate under A0.27, is a separate Scene setting, outside creative mode.
 
 ### A fourth, the first conversion (Tier 0)
 
@@ -269,7 +280,9 @@ adds or updates the row. A check that fails every step is one row with its count
   raise now sits inside `enforce`, so the line scan of `_cited_at_raise` would find `enforcement.py`'s own line; the
   attribute carries the id from the call site.
 - The Universe panel gains a mode control of two choices, greyed out once the run has begun, like a bend chosen
-  before a run.
+  before a run. In creative mode a bend's control drops each limit that comes from an assumption, a law or a model
+  and keeps each `HELD` limit (item 88 (4)); a value past a dropped limit is set, and its assumption shown as
+  lifted.
 - The Assumptions panel (`viz/assumptions_panel.py`) gains `mark_lifted(rows)`: a lifted assumption in amber, its
   tooltip leading with "Lifted at t = …, n times: message"; a group "Lifted" at the top beside "Flagged". A bent and
   lifted assumption shows both in its tooltip, amber first.
@@ -288,26 +301,31 @@ universe, run on the same inputs, where the check refuses.
 
 ## 5. The sweep's "ids on every refusal" sprints
 
-The sweep plans five sprints that put an id on each refusal line and in its message. Each is amended to write the
-refusal as an `enforce` call, so the migration happens once:
+The sweep plans eight sprints that put an id on each refusal line and in its message. Each is amended to write the
+refusal as an `enforce` call, so the migration happens once (sprint C0, 2026-10-15, wrote each in this form, with
+the kind named per line and "Waits for C1 and C2"):
 
 | Sprint | Lines | Amendment |
 |---|---|---|
 | Tier 1, Sprint 9 (`docs/rigor/tier1_vectors_audit.md`, D5) | vector.py, metric.py, closed_form.py, particle.py, handedness.py, curvilinear.py | each `raise` becomes `enforce(id, decide(...) or the boolean, message, error, lift=kind)`; `AxisCountError` keeps its class as `error`; every A1.2 line is `HELD` |
 | Tiers 2 to 4, Sprint 1 (`tier2_4_audit.md`, D9) | closed_form.py:35, 57, 70, 118; `checked_vector`'s callers; particle.py, frames.py, pairs.py, momentum.py, descartes.py; scene.py:383, 3155 | the same; `checked_vector(..., assumption)` passes the id to `enforce`; scene.py:3155 is example 3 |
 | Tier 6, Sprint 2 (`tier6_audit.md`, D9) | shapes.py, closed_form.py, body.py, turning.py, space.py, closed_form_space.py, scene.py:4418 | the same; A6.20's lines are `HELD` |
-| Functions S7 (`elementary_functions_audit.md`) | `quantity.sqrt`, rate_law.py:31, 37 | `sqrt`'s two lines become `enforce("A0.11", decide(q, ">=", 0), ..., IndeterminateError)` for the undecided case and `enforce("A0.11", ..., ValueError)` for the surely negative one, both `HELD`; `rate_law` the same with A0.2 and A0.48 |
-| Functions S8 | `oblate.asin`, dispersion.py, Tiers 11a, 11d, 12, 13b | the same |
+| Functions S7 (`elementary_functions_audit.md`) | `quantity.sqrt`, rate_law.py:31, 37 | `sqrt`'s two lines become one call, `enforce("A0.11", decide(q, ">=", zero), ..., ValueError)`, `zero` the exact zero of q's dimension: `UNDECIDED` raises `IndeterminateError` inside `enforce`, False raises `ValueError`; `HELD`; `rate_law` the same with A0.2 (`OverflowError`) and A0.48 |
+| Functions S8 | `oblate.asin`, dispersion.py, Tiers 11a, 11d, 12, 13b | the same, every line `HELD` |
+| Tier 7, Sprint 1 (`tier7_audit.md`, D11) | restitution.py:58, 60; static.py:32 | the same; restitution.py:60 decided on the ranges in place of `.value` |
+| Tier 8, Sprint 1 (`tier8_audit.md`, D11) | friction.py, constraint.py, joints.py, within.py, elliptic.py, pendulum.py, simulation/constraints.py | the same, every line `HELD` |
+| Tier 9, Sprint 3 (`tier9_audit.md`, D9) | driving.py, elliptic.py, air_drag.py, spring.py, chain.py, string.py, simulation/oscillator.py, oscillation.py, scene.py:1521, 1523 | the same; A9.25's anchor is a `PRECONDITION` |
 
 S7's architecture test, `test_function_refusals_cite_an_id`, becomes `test_every_refusal_goes_through_enforce`:
 every `raise` of `ValueError`, `IndeterminateError`, `DimensionError` or a subclass in the files it lists lies inside
 `enforcement.py`, and every `enforce` call's first argument is a string literal naming a registered id. Its file list
 grows with each sprint, as S8's does today. The test's message tells the worker the form to write.
 
-The order: sprints C1 to C4 below land before any of these five, so each writes `enforce` from its start. A sweep
+The order: sprints C1 to C4 below land before any of these eight, so each writes `enforce` from its start; each
+sprint's text names the two it cannot start without, C1 and C2. A sweep
 sprint that lands earlier is converted by a follow-up sprint on its own lines; the conversion is one call per line,
-since the id and the message are already in place. The tier audits still to come (Tiers 7 to 19) write their "ids on
-every refusal" sprints in the `enforce` form from the start.
+since the id and the message are already in place. The tier audits still to come (Tiers 10 to 19) write their "ids
+on every refusal" sprints in the `enforce` form from the start (`rigor_sweep.md`, section 4).
 
 Each sprint chooses the kind of each line by section 2's criterion and states it on the line; the Opus review checks
 each kind against the criterion, as it checks each id against its registry statement. The `liftable` slot of each id
@@ -321,7 +339,7 @@ pushed on its own `wip/` branch, judged by the Opus reviewer. C1 waits for F12 t
 
 | Sprint | What it builds | Failing test |
 |---|---|---|
-| C0 (Opus, docs) | amends `rigor_sweep.md` and the five sweep sprints of section 5 to the `enforce` form; registers A0.49 and A0.50 in `docs/ASSUMPTIONS.md` through `tools/assumptions_table.py` once C2 lands | none: the review reads the five amended sprint texts against section 5 |
+| C0 (Opus, docs) | amends `rigor_sweep.md` and the eight sweep sprints of section 5 to the `enforce` form (done 2026-10-15); registers A0.49 and A0.50 in `docs/ASSUMPTIONS.md` through `tools/assumptions_table.py` once C2 lands | none: the review reads the eight amended sprint texts against section 5 |
 | C1 | `enforcement.py`: the two error classes moved and re-exported by `quantity.py`, `UNDECIDED`, the four kinds, `enforce`, `lifting` | `tests/test_tier0_enforcement.py`: `enforce("A0.17", False, "m")` raises `ValueError` whose message ends "(A0.17)" and whose `assumption_ids` is `("A0.17",)`; `UNDECIDED` raises `IndeterminateError` naming A0.17 and A0.11; inside `lifting(ledger)` with a stub ledger that lifts A0.17, `lift=INPUT` returns False and the stub holds one row, `lift=HELD` raises, `UNDECIDED` raises; after the block, and after a block left by a raise, False raises again; `quantity.IndeterminateError is enforcement.IndeterminateError` |
 | C2 | `decide(a, relation, b)` with the proof of section 1 in its docstring | `decide(Quantity(1.0, radius=1.0), "<", Quantity(1.5))` is `UNDECIDED`; with radius 0.1 it is True; `decide(x, "<", y)` with x in metres and y in seconds raises `DimensionError`; `decide(Quantity(0.0), "!=", 0.0)` is False; a 2 ± 1 against a 5 ± 1 under `!=` is True |
 | C3 | `Assumption.liftable`, default False; A0.49 in Tier 0's engine registry (one named check; one thread), A0.4's amended statement | `tests/test_tier0_assumptions.py`: every id of section 2's Tier 0 table has `liftable` False; A0.49 names `enforcement.enforce` and its tests; `tests/test_architecture.py`: no module of `engine/` or `simulation/` imports `threading`, `concurrent`, `asyncio` or `multiprocessing` |
