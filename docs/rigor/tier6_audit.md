@@ -418,3 +418,167 @@ Three questions:
    with the typed operations once the start's range is settled?
 3. The racket (G6): keep the chosen ellipsoid, labelled, or record a measured racket's three moments from a source
    (Brody, Cross and Lindsey, *The Physics and Technology of Tennis*, 2002, treats measured rackets' moments) and build the flip on it?
+
+## Pass 1 (2026-10-15)
+
+The window's pass over Tier 6 (`docs/plans/window.md`, item 100), against the owner's notes of 2026-10-07 to
+2026-10-15, CLAUDE.md's directives, `docs/DATA.md`, `discrete_to_continuous.md`, `creative_mode.md` and `worlds.md`.
+It read `engine/tier6_rotation/` (twelve modules), `simulation/presets/tier6.py`, `tier6_3d.py` and `tier6_thought.py`
+(17 presets), `docs/tier_notes/tier6.md` (357 lines), `docs/walkthrough/tier6.md`, the guide pages
+`tier6_turning_in_a_plane.html`, `tier6_racket_and_poinsot.html` and `tier2_tier6_frames.html`,
+`historical_presets.md` (rows 129 to 140) and this audit, on `main` at 7787b54a. Checks run: a script over the 17 keys
+(every preset has an explainer and a link from the notes; `FOUCAULT_PENDULUM_ON_A_TURNTABLE` is absent from the
+walkthrough); the long literals of the preset modules; a search of `viz/` for each Tier 6 Scene call; the registry's
+ids A6.1 to A6.20.
+
+What this audit did not cover and the standard asks for:
+
+- The owner's decisions on this audit, items 82 to 84, have no sprints: section 6 ("Sprint 12 onward") still frames
+  D2, D8 and G6 as choices. Item 82 chose Lohner's method for the start's range, item 83 the run on typed operations,
+  item 84 a measured racket in a dataset record with the ellipsoid kept as an idealisation with its limit named.
+- The Foucault presets hand-compute their pull: `tier6.py:151` and `:203` set 28.64 N/m ("7 kg x 9.8202 m/s^2 /
+  2.4 m", 28.6423 rounded to four figures, a model change of 8e-5 carried by no range) and `:176` sets 4.464 N/m; the
+  bob's mass and the wire's length are literals beside the record that sprint 10 reads for the latitude.
+- The Foucault pendulum is the linear pull of a spherical pendulum. The notes (`tier6.md:162`) give the tension's
+  θ² share and state that it "leaves the plane's turning alone"; a spherical pendulum whose swing is an ellipse of
+  semi-axes a and b turns by Airy's term (3/8) a b ω / L² (Airy 1851), the classical error of every Foucault
+  pendulum, and no run carries it as a model error (item 72).
+- The rigid body's idealisation (A6.14) states its limit, τ = L/c with Tier 9's bounds, and no Tier 6 body has a
+  material, so no run computes τ against its step (item 90 (1) is the form for Tier 7).
+- The lumps (A6.6, `turning.py`): the discrete passage of `discrete_to_continuous.md` section 2 ("the lump spacing
+  against the body's size; the midpoint rule's O(1/N²)") has no id, no computed criterion and no preset ("a rod from
+  lumps", section 3, item 4).
+- Tier 6 registers no bend and has no alternate universe and no creative-mode preset.
+- Literals: the Moon's mass 7.35e22 kg (`tier6_3d.py:175`) has no source; `EARTH_SPIN`, `EARTH_RADIUS` and `AU` are
+  repeated in two preset modules (`tier6.py:25`, `tier6_3d.py:34-36`) beside Tier 5's records.
+- The lesson: `tier6.md` runs Scope, The mathematics, The physics and The simulation, with none of the sections
+  `docs/STYLE.md` asks for each law ("Why it must be so", "What breaks without it", "The numbers") and no run told
+  stage by stage (`worlds.md` section 6, rule 3); the owner asked for rotation much expanded (item 36).
+- Historical apparatus missing (`historical_presets.md`): Euler's equations (1765) and Poinsot (row 138), Kamerlingh
+  Onnes's pendulum (row 134), Newton's bucket (rows 79 and 136), which a turning frame can show.
+- `add_body_in_space` (a body turning in three axes, A6.15 to A6.20) has no sandbox control (no hit in `viz/`).
+
+### Sprint P1: the Foucault pulls from the records (rule 3)
+
+The worker adds the bobs' masses and the wires' lengths of the three Foucault presets to `simulation/datasets/
+pendulums.py` with their sources (Foucault 1851 for the Observatoire's 11 m wire and 5 kg bob, read; Blumenau's from
+Scatena and Cammarosano), and the presets compute m g / L from the records and the planet's surface pull in place of
+28.64 and 4.464. The test: no `decimal("28.64"` or `decimal("4.464"` remains; each preset's turning rate holds Ω sin λ
+within its range. The review checks each figure's page.
+
+### Sprint P2: Airy's term as the Foucault pendulum's model error (item 72), after Tier 0's P15 and P16
+
+The worker adds `airy_precession(a, b, omega, length)`, (3/8) a b ω / L², to `engine/tier6_rotation/frames.py` with its
+source (Airy, *Mon. Not. R. Astron. Soc.* 11, 1851), and each Foucault preset carries it as the model error of the
+linear pull, a and b read from the run's swing; the explainer and `tier6.md:162` replace "leaves the plane's turning
+alone" with the term and its size. The test: the Observatoire's run prints Airy's term beside Ω sin λ, and the
+evidence row combines it. The review derives the term from the spherical pendulum's averaged equations.
+
+### Sprint P3: the measured racket, read (item 84; a reading sprint with web access)
+
+The worker reads a measured racket's three principal moments with their least count (Brody, Cross and Lindsey, *The
+Physics and Technology of Tennis*, 2002, or Cross's measured rackets in *Am. J. Phys.*) into a dataset record with
+source and σ. The checkable result: the record, its page, its σ or "the source prints none" with the printed digits
+stated. The review checks the page.
+
+### Sprint P4: the flip on the measured racket (item 84), after P3
+
+`TENNIS_RACKET_FLIP` builds its body from P3's record; the ellipsoid stays as a second preset `TENNIS_RACKET_AS_AN_
+ELLIPSOID`, labelled an idealisation, its limit named (a uniform ellipsoid's moments against the measured ones, the
+gap printed). The test: the flip's period lies within its range of Ashbaugh, Chicone and Cushman's formula on the
+measured moments. The review checks both explainers.
+
+### Sprints P5 to P7: the space body by Lohner's method and on typed operations (items 82, 83), after Tier 5's L2s to L6s
+
+P5: the worker makes the space body's step a typed operation (`Quantity`, `Vector`, the named Runge–Kutta operator of
+the operators inventory) and removes `turn_floats` and `gravity_gradient_floats` from the public interface (item 83).
+P6: the start's range carried by Lohner's enclosure in a moving frame on Tier 5's machinery (item 82) for a free body.
+P7: the same for a body under the gravity gradient (`MOON_LIBRATION`). The test of each: the racket's ω₃ at 1 s holds a
+40-digit reference run from a point of the start's box; P6's range at 1 s is narrower than Grönwall's e^(1000 t)
+bound. The review checks the enclosure's hypotheses against `tier5_lohner_audit.md`.
+
+### Sprint P8: the rigid body's limit computed (A6.14), after Tier 7's material records (item 90 (1))
+
+The worker gives the bodies of `SPINNING_BATON`, `TENNIS_RACKET_FLIP` and `REACTION_WHEEL` a material from the records
+and computes τ = L/c, the time sound takes to cross each body, and Tier 9's bound (A9.14) on what A6.14 leaves out,
+carried as the model error of the rigid body. The test: the baton's τ printed beside its step, the model error under a
+named size. The review checks A9.14's bound is the one cited.
+
+### Sprint P9: the lumps as a passage, and a rod from lumps (item 86; discrete_to_continuous.md section 3, item 4)
+
+The worker registers the passage (a new A6 id): the criterion the lump spacing over the body's size; the model error
+the midpoint rule's bound on the moment of inertia, (1/12) m (L/N)² for N lumps along a uniform rod, derived in the
+notes. A preset `ROD_FROM_LUMPS`: N = 2, 4, 8, 16 and 32 lumps of a 1 m, 1 kg rod, each moment of inertia beside
+m L²/12, the gap and the bound printed. The test: each gap equals its bound for a uniform rod's midpoint lumps (the
+sum is exact: Σ = m L²/12 − m L²/(12 N²)). The review derives the sum.
+
+### Sprint P10: Tier 6's alternate universe, internal forces off the line of centres
+
+The worker registers a bend of the strong form of the third law for a body of lumps (internal pushes equal and
+opposite, and along the line between the lumps), a new A6 id with our universe's rule and the bent rule (the pushes
+equal and opposite, at a set angle to that line), refused for every system outside Tier 6's lumps. A preset
+`SELF_SPINNING_BODY`: a free dumbbell in the bent world spins itself up, its angular momentum growing at the rate the
+bent pair's torque gives, beside the same body in our universe at rest. The test: the bent body's angular momentum
+after 1 s equals the pair's torque times 1 s within its range. The review checks the bend in `UNIVERSES.md`'s table.
+
+### Sprint P11: Newton's bucket in a turning frame (historical apparatus)
+
+A preset `NEWTONS_BUCKET`: water parcels at rest in a frame turning at ω about a vertical axis, the surface where the
+centrifugal and gravitational potentials sum to a constant, z = ω² r² / (2 g), drawn beside the bucket's flat surface
+before it turns, with the frames' views side by side; the explainer tells the Scholium to the Definitions (1687) as
+Newton argued it. The test: the parcels' equilibrium heights lie on the paraboloid within their ranges. The review
+checks `historical_presets.md` rows 79 and 136.
+
+### Sprint P12: Euler's equations in their own form (historical apparatus)
+
+The worker reads Euler's equations as he printed them (*Mém. Acad. Sci. Berlin*, 1765, the free body's three
+equations) and adds to `tier6.md` and `POINSOT_CONSTRUCTION`'s explainer the equations in his notation mapped term by
+term to the engine's ω̇ = I⁻¹((Iω) × ω), with Poinsot's 1834 construction as he drew it (owner notes 2026-10-07,
+item 3). The checkable result: the passage with page references. The review checks the mapping.
+
+### Sprint P13: the Moon's figures from records (rule 3)
+
+The worker replaces the Moon's mass 7.35e22 kg (`tier6_3d.py:175`) by Tier 5's Moon record (G M over G, labelled) and
+the repeated `EARTH_SPIN`, `EARTH_RADIUS` and `AU` (`tier6.py:25`, `tier6_3d.py:34-36`) by the records Tier 5's P5
+builds. The test: no figure of the Earth or the Moon remains a literal in the Tier 6 presets. The review re-runs
+`MOON_LIBRATION` against its explainer.
+
+### Sprint P14: a body in space from the sandbox (A6.15 to A6.20)
+
+The worker adds a control for `Scene.add_body_in_space`: a shape from `shapes.py` with its size, the start's angular
+velocity and orientation, with the Poinsot view. The test: a `viz` test adds an ellipsoid and reads its three moments
+back. The review starts a body near its middle axis and watches it flip.
+
+### Sprints P15 to P18: the lesson told law by law (docs/STYLE.md, "The tier notes"; worlds.md section 6; item 36)
+
+The worker rewrites `tier6.md`'s story around its runs, one law per sprint, each with "Why it must be so", "What breaks
+without it" and "The numbers" read from its presets: P15 rotation's first law and torque (`SPINNING_WHEEL`,
+`MOTOR_SPINS_A_WHEEL`, `BRAKED_FLYWHEEL`, `COUPLE_AND_PUSH`); P16 the moment of inertia (`ONE_TORQUE_THREE_SHAPES`,
+`WHERE_THE_MASS_IS`, P9's rod); P17 the turning frame (`BALL_ACROSS_A_MERRY_GO_ROUND`, the three Foucault presets);
+P18 the free body in three axes (`TENNIS_RACKET_FLIP`, `POINSOT_CONSTRUCTION`, `TOUTATIS_TUMBLES`). Scope and The
+mathematics move after the story into the reference part. The checkable result: every figure in each section appears in
+its preset's `tools/run_preset.py` output. The review re-runs one preset per section.
+
+### Sprint P19: the families of Tier 6 in the notes (item 69)
+
+The worker adds the table "Every topic and its family" (torque and inertia; the turning frame; the free body; the pull
+across a body), the six slots each, a preset key or "missing" with its sprint. Its breakdowns: a flywheel spun past its
+material's strength (hoop stress ρ ω² r² against the record's tensile strength, a preset after Tier 7's records) and
+P8's speed of sound. The checkable result: every key loads. The review checks the slots.
+
+### Sprint P20: Tier 6's classification (C14), after sprint 2
+
+The worker sets each A6 id's `liftable` slot with its reason, by sprint 2's kinds (A6.17's unit quaternion and A6.15's
+positive moments `HELD`). The test: Tier 6's C14 registry test. The review reads each reason.
+
+### Sprint P21: the explainers, the walkthrough and the Measured rows read from runs
+
+The worker runs the 17 presets and checks every figure of their explainers' moments and of `tier6.md`'s "Measured and
+logged" against the output, fixing each that differs, and adds `FOUCAULT_PENDULUM_ON_A_TURNTABLE` to the walkthrough.
+The checkable result: the list of keys, each marked checked with the count of figures read. The review re-runs three
+presets.
+
+### Sprint P22: the presets in vector notation, after Tier 1's P8
+
+As Tier 1's P9: `tier6.py` (29 component-built vectors), `tier6_3d.py` and `tier6_thought.py`. The test: every preset's
+readings unchanged bit for bit. The review reads each changed line.
