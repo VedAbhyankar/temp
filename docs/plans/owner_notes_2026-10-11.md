@@ -325,3 +325,8 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
      chaotic samples whose drawn path changes with any change of a float, and the verdict's σ must include the spread
      over the ensemble (or the seed's run be labelled one draw). The record is not held back to keep a verdict; the
      sensitivity goes to Tier 12's audit as a sprint.
+106. Decided by the coordinator under item 94, from the Tier 0 lane's open questions: (1) an integer that binary64 cannot
+     hold, such as 2⁵³ + 1, is accepted as a range that holds it, its value the nearest float and its ends rounded
+     outward (an input means what it says, F8), in place of a refusal; (2) a model error beside an upper limit widens
+     the prediction by the model error's size before the limit is tested; (3) a model error the source prints as a
+     bound (A12.91) is carried as that bound and labelled; no σ is read from it.
