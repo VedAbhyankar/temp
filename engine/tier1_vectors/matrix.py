@@ -15,8 +15,28 @@ determinant wait for their sprints (docs/rigor/tier1_vectors_audit.md, section 6
 Derivation: docs/tier_notes/tier1.md, re-opening 21; docs/rigor/tier1_vectors_audit.md, section 5.
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, DimensionError, Quantity
+from engine.tier0_kinematics_scalar.quantity import (
+    DIMENSIONLESS,
+    DimensionError,
+    Quantity,
+    require,
+    sqrt,
+)
 from engine.tier1_vectors.vector import AxisCountError, Vector
+
+
+def _agreed(a, b):
+    """The range both quantities enclose, of the one exact number they both enclose (A1.31).
+
+    The lower end is the larger lower end and the upper end the smaller upper end; the nominal
+    value is a's, clipped into that range. Two ranges that do not meet are refused: they cannot
+    enclose one number of a symmetric matrix.
+    """
+    low, high = max(a.lower, b.lower), min(a.upper, b.upper)
+    if low > high:  # A1.31: a symmetric matrix's pair of entries is one number
+        raise ValueError(f"the entries {a} and {b} do not agree, so the matrix is not "
+                         "symmetric (A1.31)")
+    return Quantity.from_ends(min(max(a.value, low), high), low, high, a.dimension)
 
 
 class Matrix:
@@ -175,6 +195,67 @@ class Matrix:
                 term = -term
             total = term if total is None else total + term
         return total
+
+    def cholesky_shifted(self, sigma):
+        """The interval Cholesky factor L of A - σI = L Lᵀ, every pivot surely positive (A1.31).
+
+        The matrix must be square and symmetric: each pair of entries M_ij and M_ji is taken as
+        their intersection, which holds the one exact value both enclose (refused, A1.31, where
+        they do not meet). Then, for j = 0, 1, ...:
+
+            d_j = B_jj − Σ_{k<j} L_jk²,    L_jj = √d_j,    L_ij = (B_ij − Σ_{k<j} L_ik L_jk) / L_jj
+
+        where B = A − σI. Each formula is evaluated on the ranges, so the pivot d_j's range holds
+        the exact pivot of every symmetric matrix in the box of the entries' and σ's ranges. A
+        pivot whose lower end is not above zero is refused (A1.31): no proof of positivity.
+
+        Proof of the bound (least_eigenvalue_bound): if every pivot is surely positive, each
+        symmetric B' in the box has a Cholesky factor with a positive diagonal, so B' = L'L'ᵀ is
+        positive definite. The exact A − σI lies in the box for every σ in σ's range, so A's least
+        eigenvalue exceeds σ's upper end (Sylvester's criterion for positive definiteness;
+        Golub and Van Loan, Matrix Computations, the Cholesky factorisation: section reference unverified).
+        """
+        rows, cols = self.shape
+        if rows != cols:  # A1.31: a factorisation is of a square matrix
+            raise ValueError(f"a Cholesky factor is of a square matrix, not {rows} by {cols} (A1.31)")
+        require(sigma, self.dimension, "a shift σ")  # A1.31: σ is a quantity of the matrix's kind
+        n = rows
+        root = self.dimension.root()
+        b = [[None] * n for _ in range(n)]
+        for i in range(n):
+            for j in range(n):
+                if i == j:
+                    b[i][j] = self.rows[i][i] - sigma
+                elif i < j:  # A1.31: each pair of entries is one number of a symmetric matrix
+                    b[i][j] = _agreed(self.rows[i][j], self.rows[j][i])
+                else:
+                    b[i][j] = b[j][i]
+        lower = [[Quantity(0.0, root) for _ in range(n)] for _ in range(n)]
+        for j in range(n):
+            pivot = b[j][j]
+            for k in range(j):
+                pivot = pivot - lower[j][k] * lower[j][k]
+            if pivot.lower <= 0.0:  # A1.31: a pivot must be surely positive
+                raise ValueError(f"the pivot {pivot} of A - σI may not be positive: no proof "
+                                 "of positive definiteness (A1.31)")
+            lower[j][j] = sqrt(pivot)
+            for i in range(j + 1, n):
+                entry = b[i][j]
+                for k in range(j):
+                    entry = entry - lower[i][k] * lower[j][k]
+                lower[i][j] = entry / lower[j][j]
+        return Matrix(lower)
+
+    def least_eigenvalue_bound(self, sigma):
+        """A proven lower bound on the least eigenvalue of a symmetric matrix (A1.31).
+
+        The shift σ is accepted when its Cholesky factorisation of A - σI has surely positive
+        pivots (cholesky_shifted). Then the least eigenvalue of A exceeds σ's upper end, which is
+        returned as a quantity of the matrix's dimension: λ_min(A) > σ.upper, so the returned
+        value is a proven bound, with no estimate in it.
+        """
+        self.cholesky_shifted(sigma)
+        return Quantity(sigma.upper, self.dimension)
 
     def _zip(self, other, op, verb):
         """The entries of two matrices of one shape and one dimension, combined by op (A1.29)."""
