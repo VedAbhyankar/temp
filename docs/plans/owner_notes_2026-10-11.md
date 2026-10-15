@@ -261,3 +261,11 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
     voltage's σ marked unknown until then; (7) Tonomura's paper read and recorded (his apparatus was a biprism, which the record says), the
     present geometry kept as a labelled preset with no data comparison; (8) the grid refused at k·dx ≥ π; (9) the
     refusal kinds as the audit gives them (a real potential a precondition, Im V ≤ 0 held, the starting norm an input).
+97. Decided by the coordinator under item 94, from the audit of Tier 14b (`docs/rigor/tier14b_audit.md` on
+    `wip/rigor-tier14b`): (1) CODATA 2022 in one record shared with Tier 11a's μ₀ and the dalton (item 95); (2) the
+    one-sided fine-structure shift carried as a labelled model error by `docs/DATA.md`'s rule until Tier 16 computes
+    it; (3) sprints S1 to S4 now (the Numerov first step restores order 4), S11's proven enclosures once 14a's types
+    land; (4) helium's lower bound (Temple's) labelled open; (5) 14b's merge held until S1 to S10 land, then the
+    hydrogen slice merges as 14b's first part, the rest of its brief (Zeeman, helium, Lyman, presets, the large-n
+    correspondence) following; (6) the 14a work found on `wip/tier14b` is already on `wip/tier14a-tunnel`, which merges
+    before 14b, so nothing is cherry-picked.
