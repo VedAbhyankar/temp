@@ -801,3 +801,18 @@ def test_the_written_text_of_five_hundred_random_ranges_holds_the_stored_ends_an
             assert bound - _decimal_step(text.split("≤")[1].strip()) < max(abs(lower), abs(upper)), text
         else:
             assert Fraction(text) == lower == upper
+
+
+# --- F6: the load check proves gradual underflow (A0.7) ----------------------------------
+
+
+def test_the_load_check_is_a_named_function_that_holds_the_three_underflow_clauses():
+    import inspect
+
+    assert quantity_module._arithmetic_is_binary64() is True
+    source = inspect.getsource(quantity_module._arithmetic_is_binary64)
+    # a pure Python test cannot set the MXCSR bits, so the clauses are read from the source
+    for clause in ("2.0**-1022 * 0.5 == 2.0**-1023", "2.0**-1023 * 2.0 == 2.0**-1022",
+                   "math.ulp(0.0) == 2.0**-1074"):
+        assert clause in source
+    assert "A0.7" in source
