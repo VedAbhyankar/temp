@@ -1,7 +1,7 @@
 """The constants the engine reads come from one CODATA 2022 record (owner's item 97 (1)).
 
 The figures are those the NIST CODATA pages print, fetched for this record: Value?mu0,
-Value?me, Value?mp, Value?ukm and Value?alph, and the three SI defining constants. The
+Value?me, Value?mp, Value?ukg and Value?alph, and the three SI defining constants. The
 record is Tier 0's (re-opening 20); Tier 11a reads its magnetic constant and masses.
 """
 
@@ -16,7 +16,8 @@ def test_mu0_sigma_equals_codata_2022s_as_fetched():
     assert mu0.source.url.endswith("Value?mu0")
     assert units.MU0.value == mu0.value.value
     assert abs(units.MU0.radius / 3.0 - 2.0e-16) < 1e-19  # three standard uncertainties
-    assert "2022" in mu0.source.citation
+    assert "2022" in mu0.source.citation and "025002" in mu0.source.citation
+    assert records.CODATA_2022["dalton"].source.url.endswith("Value?ukg")  # Value?ukm is no page
 
 
 def test_the_masses_and_the_dalton_are_codata_2022s_as_fetched():
