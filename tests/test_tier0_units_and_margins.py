@@ -634,3 +634,72 @@ def test_a_pickled_quantity_keeps_its_value_and_both_ends_bit_for_bit():
         x = _box(rng)
         back = pickle.loads(pickle.dumps(x))
         assert (back.value, back.lower, back.upper, back.dimension) == (x.value, x.lower, x.upper, x.dimension)
+
+
+# F12c (owner's item 75): × and ÷ take their ends from the corners of the stored ends (A0.8)
+
+
+def test_a_product_of_two_one_signed_ranges_keeps_the_exact_lower_end():
+    # The exact lower end is (2**-53)**2 = 2**-106 > 0; the midpoint and radius form loses it.
+    a = Quantity(1.0, radius=1.0 - 2.0**-53)
+    product = a * a
+    assert product.value == 1.0
+    assert product.lower == 2.0**-106 and product.lower > 0.0
+    assert product.lower <= product.value <= product.upper
+
+
+def _float_in_scale(rng):
+    """A random binary64 number: subnormal, huge or ordinary, of either sign."""
+    kind = rng.random()
+    if kind < 0.2:
+        x = rng.randrange(1, 2**52) * 2.0**-1074  # subnormal
+    elif kind < 0.3:
+        x = rng.uniform(1.0, 2.0) * 2.0 ** rng.randint(900, 1022)  # huge
+    else:
+        x = rng.uniform(1.0, 2.0) * 2.0 ** rng.randint(-300, 300)
+    return rng.choice([-1.0, 1.0]) * x
+
+
+def _random_box(rng):
+    """A range from two random binary64 ends; sometimes one end is zero, sometimes it straddles zero."""
+    x, y = _float_in_scale(rng), _float_in_scale(rng)
+    lower, upper = min(x, y), max(x, y)
+    if rng.random() < 0.1 and upper >= 0.0:
+        lower = 0.0
+    value = min(max(lower / 2 + upper / 2, lower), upper)
+    return Quantity.from_ends(value, lower, upper, DIMENSIONLESS)
+
+
+def test_a_product_and_a_quotient_hold_every_exact_corner_within_their_ends():
+    # x * y and x / y are monotone in each operand on the box, so their extremes are at the corners
+    # (A0.8); the nominal value is the float operation, bit for bit (A0.4).
+    rng = random.Random(20261020)
+    products = quotients = 0
+    for _ in range(2000):
+        x, y = _random_box(rng), _random_box(rng)
+        try:
+            product = x * y
+        except OverflowError:  # past binary64: refused (A0.2)
+            product = None
+        if product is not None:
+            products += 1
+            assert product.value == x.value * y.value
+            assert product.lower <= product.value <= product.upper
+            exacts = [Fraction(p) * Fraction(q) for p in (x.lower, x.upper) for q in (y.lower, y.upper)]
+            exacts.append(Fraction(x.value) * Fraction(y.value))
+            assert all(Fraction(product.lower) <= e <= Fraction(product.upper) for e in exacts)
+        if y.lower <= 0.0 <= y.upper:  # a divisor whose range holds zero is refused (A0.11)
+            with pytest.raises((IndeterminateError, ZeroDivisionError)):
+                x / y
+            continue
+        try:
+            quotient = x / y
+        except OverflowError:
+            continue
+        quotients += 1
+        assert quotient.value == x.value / y.value
+        assert quotient.lower <= quotient.value <= quotient.upper
+        exacts = [Fraction(p) / Fraction(q) for p in (x.lower, x.upper) for q in (y.lower, y.upper)]
+        exacts.append(Fraction(x.value) / Fraction(y.value))
+        assert all(Fraction(quotient.lower) <= e <= Fraction(quotient.upper) for e in exacts)
+    assert products > 1500 and quotients > 300
