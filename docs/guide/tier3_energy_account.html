@@ -607,9 +607,9 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; account = readings.work_done(flight, rocket.id)</span>
 <span class="in">&gt;&gt;&gt; def shown(figure): return f"{figure['value']:.2f} ± {figure['radius']:.2g} J"</span>
 <span class="in">&gt;&gt;&gt; print("thrust", shown(account["by_force"]["thrust"]), "| weight", shown(account["by_weight"]))</span>
-<span class="out">thrust 1517.22 ± 0.76 J | weight 0.29 ± 3.2 J</span>
+<span class="out">thrust 1517.22 ± 0.76 J | weight 0.29 ± 1.6 J</span>
 <span class="in">&gt;&gt;&gt; print("total", shown(account["total"]), "| kinetic energy gained", shown(account["kinetic_change"]))</span>
-<span class="out">total 1517.51 ± 3.9 J | kinetic energy gained 1518.66 ± 0.00094 J</span>
+<span class="out">total 1517.51 ± 2.3 J | kinetic energy gained 1518.66 ± 0.00059 J</span>
 <span class="in">&gt;&gt;&gt; account["agrees"]</span>
 <span class="out">True</span></code></pre></div></div>
   <p class="note">The thrust does 1519.24 ± 0.76 J over the 30.4 m of its burn, where 50 N × 30.4 m is 1520 J; its radius is 50 N times Euler's lag at the burn's end. The weight takes energy on the way up and gives it back on the way down, 0.13 ± 1.6 J in all, for a flight that ends where it began; its range is wider, since it carries the position's declared error over the whole flight. Together they agree with the 1520.52 J of kinetic energy the rocket has when it is noticed back at its launch height, a little below it.</p>
