@@ -436,11 +436,14 @@ ASSUMPTIONS = (
         [
             f"{_MATRIX}.cholesky_shifted",
             f"{_MATRIX}.least_eigenvalue_bound",
+            f"{_MATRIX}.ldl_shifted",
             "engine.tier1_vectors.matrix._agreed",
         ],
         [
             f"{_MATRIX_TESTS}test_a_shift_below_the_least_eigenvalue_is_a_proven_bound_and_one_above_it_is_refused",
             f"{_MATRIX_TESTS}test_a_diagonal_matrix_has_its_least_entry_as_the_bound_and_a_non_symmetric_one_is_refused",
+            f"{_MATRIX_TESTS}test_a_per_kilogram_matrix_has_a_proven_bound_on_its_least_eigenvalue_without_a_root",
+            f"{_MATRIX_TESTS}test_the_ldl_pivots_multiply_to_the_exact_determinant_of_the_shifted_matrix",
         ],
     ),
 )

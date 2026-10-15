@@ -247,15 +247,65 @@ class Matrix:
                 lower[i][j] = entry / lower[j][j]
         return Matrix(lower)
 
-    def least_eigenvalue_bound(self, sigma):
-        """A proven lower bound on the least eigenvalue of a symmetric matrix (A1.31).
+    def ldl_shifted(self, sigma):
+        """The root-free factorisation B = L D Lᵀ of B = A - σI, with L unit lower triangular and
+        D = diag(d_0, ..., d_{n-1}) whose pivots are surely positive (A1.31).
 
-        The shift σ is accepted when its Cholesky factorisation of A - σI has surely positive
-        pivots (cholesky_shifted). Then the least eigenvalue of A exceeds σ's upper end, which is
-        returned as a quantity of the matrix's dimension: λ_min(A) > σ.upper, so the returned
-        value is a proven bound, with no estimate in it.
+            d_j = B_jj - Σ_{k<j} L_jk² d_k,    L_ij = (B_ij - Σ_{k<j} L_ik L_jk d_k) / d_j
+
+        L is dimensionless and each pivot has the matrix's dimension, so no square root is taken:
+        a dimensioned matrix such as J M⁻¹ Jᵀ, in 1/kg, factors where cholesky_shifted cannot. The
+        pivots' ranges are the rules of cholesky_shifted (A1.31): each pair of entries agrees on a
+        common range, and a pivot whose lower end is not above zero is refused. Returns (L, pivots),
+        the pivots a Vector.
+
+        Proof of the bound (least_eigenvalue_bound): B' = L' D' L'ᵀ for every symmetric B' in the box,
+        with L' unit lower triangular and D' positive diagonal, is positive definite, since
+        x · B' x = Σ d'_j (L'ᵀx)_j² > 0 for x ≠ 0 (the congruence of Sylvester's law of inertia;
+        Horn and Johnson, Matrix Analysis, 2nd ed., section 4.5: section unverified).
         """
-        self.cholesky_shifted(sigma)
+        rows, cols = self.shape
+        if rows != cols:  # A1.31: a factorisation is of a square matrix
+            raise ValueError(f"an LDL factor is of a square matrix, not {rows} by {cols} (A1.31)")
+        require(sigma, self.dimension, "a shift σ")  # A1.31: σ is a quantity of the matrix's kind
+        n = rows
+        b = [[None] * n for _ in range(n)]
+        for i in range(n):
+            for j in range(n):
+                if i == j:
+                    b[i][j] = self.rows[i][i] - sigma
+                elif i < j:  # A1.31: each pair of entries is one number of a symmetric matrix
+                    b[i][j] = _agreed(self.rows[i][j], self.rows[j][i])
+                else:
+                    b[i][j] = b[j][i]
+        unit = Quantity(1.0, DIMENSIONLESS)
+        zero = Quantity(0.0, DIMENSIONLESS)
+        lower = [[unit if i == j else zero for j in range(n)] for i in range(n)]
+        pivots = []
+        for j in range(n):
+            pivot = b[j][j]
+            for k in range(j):
+                pivot = pivot - lower[j][k] * lower[j][k] * pivots[k]
+            if pivot.lower <= 0.0:  # A1.31: a pivot must be surely positive
+                raise ValueError(f"the pivot {pivot} of A - σI may not be positive: no proof "
+                                 "of positive definiteness (A1.31)")
+            pivots.append(pivot)
+            for i in range(j + 1, n):
+                entry = b[i][j]
+                for k in range(j):
+                    entry = entry - lower[i][k] * lower[j][k] * pivots[k]
+                lower[i][j] = entry / pivot
+        return Matrix(lower), Vector(*pivots)
+
+    def least_eigenvalue_bound(self, sigma):
+        """A proven lower bound on the least eigenvalue of a symmetric matrix, root-free (A1.31).
+
+        The shift σ is accepted when its LDLᵀ factorisation of A - σI has surely positive pivots
+        (ldl_shifted). Then the least eigenvalue of A exceeds σ's upper end, which is returned as a
+        quantity of the matrix's dimension: λ_min(A) > σ.upper, so the returned value is a proven
+        bound, with no estimate in it.
+        """
+        self.ldl_shifted(sigma)
         return Quantity(sigma.upper, self.dimension)
 
     def _zip(self, other, op, verb):

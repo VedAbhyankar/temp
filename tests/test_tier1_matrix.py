@@ -198,3 +198,36 @@ def test_a_diagonal_matrix_has_its_least_entry_as_the_bound_and_a_non_symmetric_
     skew = Matrix([[Quantity(2.0), Quantity(1.0)], [Quantity(1.5), Quantity(2.0)]])
     with pytest.raises(ValueError, match="A1.31"):
         skew.least_eigenvalue_bound(Quantity(0.5))  # M_01 = 1 and M_10 = 1.5 do not agree
+
+
+INV_KG = Dimension(mass=-1)  # 1/kg: the kind of J M⁻¹ Jᵀ, the inverse mass of Tier 7's constraints
+
+
+def _per_kilogram_matrix():
+    """[[2, 1, 0], [1, 2, 1], [0, 1, 2]] per kilogram: the least eigenvalue is 2 - √2 per kilogram."""
+    return Matrix([[Quantity(2.0, INV_KG), Quantity(1.0, INV_KG), Quantity(0.0, INV_KG)],
+                   [Quantity(1.0, INV_KG), Quantity(2.0, INV_KG), Quantity(1.0, INV_KG)],
+                   [Quantity(0.0, INV_KG), Quantity(1.0, INV_KG), Quantity(2.0, INV_KG)]])  # fmt: skip
+
+
+def test_a_per_kilogram_matrix_has_a_proven_bound_on_its_least_eigenvalue_without_a_root():
+    truth = _least_eigenvalue_truth()  # 2 - √2 to 80 digits, per kilogram
+    bound = _per_kilogram_matrix().least_eigenvalue_bound(Quantity(0.5, INV_KG))
+    assert bound.dimension == INV_KG and bound.value == 0.5
+    assert Fraction(bound.value) < truth
+    with pytest.raises(ValueError, match="A1.31"):
+        _per_kilogram_matrix().least_eigenvalue_bound(Quantity(0.6, INV_KG))  # above 2 - √2
+
+
+def test_the_ldl_pivots_multiply_to_the_exact_determinant_of_the_shifted_matrix():
+    # B = A - σI = L D Lᵀ, so det B = d_0 d_1 d_2: the product of the pivots' ranges holds it
+    sigma = Fraction(0.5)  # the binary64 value the engine receives
+    lower, pivots = _per_kilogram_matrix().ldl_shifted(Quantity(0.5, INV_KG))
+    for i in range(3):
+        assert lower.rows[i][i].value == 1.0  # L is unit lower triangular
+    assert pivots.dimension == INV_KG
+    product = pivots[0] * pivots[1] * pivots[2]
+    exact = _det3([[Fraction(2.0) - sigma, Fraction(1.0), 0],
+                   [Fraction(1.0), Fraction(2.0) - sigma, Fraction(1.0)],
+                   [0, Fraction(1.0), Fraction(2.0) - sigma]])  # fmt: skip
+    assert Fraction(product.lower) <= exact <= Fraction(product.upper)
