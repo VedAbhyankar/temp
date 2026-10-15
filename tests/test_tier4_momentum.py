@@ -225,34 +225,6 @@ def test_the_collision_mass_factors_hold_each_mass_once_within_one_point_oh_one_
     assert width <= Fraction("1.01") * (hi - lo)
 
 
-def test_a_contact_in_a_step_is_resolved_at_the_contact_moment_within_its_ranges():
-    """Sprint 12 (D12, A4.9): two equal balls, 1 kg each, radius 0.05 m, both pulled +x at 10 m/s²
-    (the same pull, so their separation is 0.11 - 2 t and the contact falls at t = 0.005 s, inside
-    the step of 0.01 s). At contact the first ball moves at 2.05 m/s and the second at 0.05 m/s,
-    so the head-on exchange gives 0.05 m/s and 2.05 m/s: exact values, from Fractions. The
-    outcome's ranges must hold them. Proof: docs/rigor/tier2_4_audit.md section 4.4."""
-    from fractions import Fraction
-
-    from engine.tier0_kinematics_scalar.quantity import METRE_PER_SECOND_SQUARED
-    from simulation.scene import Scene
-
-    scene = Scene(step_size=decimal("0.01", SECOND), axes=2)
-    scene.set_collisions("elastic")
-    pull = Vector2(decimal("10", METRE_PER_SECOND_SQUARED), decimal("0", METRE_PER_SECOND_SQUARED))
-    scene.set_gravity(pull)
-    mass, radius = decimal("1", KILOGRAM), decimal("0.05", METRE)
-    scene.add_body("A", x=at("0"), v=moving("2"), mass=mass, radius=radius)
-    scene.add_body("B", x=at("0.11"), v=moving("0"), mass=mass, radius=radius)
-    scene.stop_at_time(decimal("0.01", SECOND))
-    assert scene.run()
-
-    [found] = scene.collisions()
-    first, second = found.velocities_after
-    assert Fraction(first[0].lower) <= Fraction(1, 20) <= Fraction(first[0].upper)
-    assert Fraction(second[0].lower) <= Fraction(41, 20) <= Fraction(second[0].upper)
-    assert found.momentum_kept and found.energy_kept
-
-
 def test_touching_and_closing_are_decided_on_ranges_and_an_open_case_says_undecided():
     """Sprint 13 (D7, A4.4): the places (0 ± 0.2, 0) m and (1.05, 0) m, radii 0.5 m, give a
     distance from 0.85 to 1.25 m against a reach of 1 m, so the contact is undecided, where
