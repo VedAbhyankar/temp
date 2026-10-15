@@ -9,10 +9,11 @@ columns scaled by the components and summed,
 and two matrices add entry by entry and scale by a number or a quantity. A matrix never
 changes once made, as a vector does not (A1.11). The reflection of Tier 1's handedness is
 I - 2 n ⊗ n. Entries are Tier 0 quantities, so every product and sum carries its proven range
-(A0.8). Only the operations the audit's sprints need are here: composition, transpose and the
-determinant wait for their sprints (docs/rigor/tier1_vectors_audit.md, section 6).
+(A0.8). Only the operations the audit's sprints need are here: the action, the outer product,
+sums and scaling, the determinant, the transpose, the product and the shifted Cholesky factor
+(docs/rigor/tier1_vectors_audit.md, section 6).
 
-Derivation: docs/tier_notes/tier1.md, re-opening 21; docs/rigor/tier1_vectors_audit.md, section 5.
+Derivation: docs/tier_notes/tier1.md, re-openings 21 to 24; docs/rigor/tier1_vectors_audit.md, section 5.
 """
 
 from engine.tier0_kinematics_scalar.quantity import (
