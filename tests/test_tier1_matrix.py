@@ -231,3 +231,25 @@ def test_the_ldl_pivots_multiply_to_the_exact_determinant_of_the_shifted_matrix(
                    [Fraction(1.0), Fraction(2.0) - sigma, Fraction(1.0)],
                    [0, Fraction(1.0), Fraction(2.0) - sigma]])  # fmt: skip
     assert Fraction(product.lower) <= exact <= Fraction(product.upper)
+
+
+def test_the_determinant_range_is_within_rounding_of_the_exact_hull_over_the_box():
+    # The determinant is linear in each entry, so over the box of the entries' ranges its extremes
+    # lie at the corners: the exact hull is the least and greatest of 2**9 Fraction determinants.
+    # On [[1, 2, 3], [4, 5, 6], [7, 8, 10]] with ranges of 0.1 the expansion is four times as wide.
+    nominal = (1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 10.0)
+    flat = [Quantity(v, METRE, 0.1) for v in nominal]
+    m = Matrix([flat[0:3], flat[3:6], flat[6:9]])
+    ends = [(Fraction(e.lower), Fraction(e.upper)) for e in flat]
+    values = []
+    for picks in itertools.product((0, 1), repeat=9):
+        cell = [[ends[3 * i + j][picks[3 * i + j]] for j in range(3)] for i in range(3)]
+        values.append(_det3(cell))
+    truth_low, truth_high = min(values), max(values)
+    exact_width = truth_high - truth_low
+    hull = m.determinant_hull()
+    assert Fraction(hull.lower) <= truth_low and truth_high <= Fraction(hull.upper)
+    assert hull.dimension == METRE**3
+    assert Fraction(hull.upper) - Fraction(hull.lower) <= Fraction(101, 100) * exact_width
+    expansion = m.determinant()
+    assert Fraction(expansion.upper) - Fraction(expansion.lower) > 3 * exact_width  # the gain

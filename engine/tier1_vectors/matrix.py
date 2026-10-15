@@ -308,6 +308,43 @@ class Matrix:
         self.ldl_shifted(sigma)
         return Quantity(sigma.upper, self.dimension)
 
+    def determinant_hull(self):
+        """The determinant of a 3-by-3 matrix over the box of its entries' ranges, its range the
+        exact hull up to rounding (A1.30).
+
+        The determinant is linear in each entry, so over the box its least and greatest values lie
+        at corners: each entry at its lower or its upper end. Each corner is the determinant of a
+        matrix of exact entries, evaluated by determinant() with the corner rule (A0.8); the least
+        of the corners' lower ends is at most the exact least corner, and the greatest of the upper
+        ends at least the exact greatest. Both that hull and the expansion enclose every value the
+        determinant takes on the box, so their intersection does too, and it is never wider than
+        the expansion. The corners number 2**(entries with a range), so this is the 3-by-3 case;
+        a larger matrix's determinant is the expansion, as determinant() gives it.
+        """
+        rows, cols = self.shape
+        if rows != cols or rows > 3:  # A1.30: the corner hull is taken for a 1-, 2- or 3-by-3 matrix
+            return self.determinant()
+        flat = [entry for row in self.rows for entry in row]
+        ranged = [k for k, entry in enumerate(flat) if entry.lower != entry.upper]
+        low = high = None
+        for mask in range(1 << len(ranged)):  # every corner: bit b picks an end of range b
+            picks = [(mask >> b) & 1 for b in range(len(ranged))]
+            cell = [entry.lower if entry.lower == entry.upper else entry.upper
+                    for entry in flat]  # the degenerate entries stay at their value
+            for pick, k in zip(picks, ranged):
+                cell[k] = flat[k].lower if pick == 0 else flat[k].upper
+            corner = Matrix([[Quantity(cell[i * cols + j], self.dimension)
+                              for j in range(cols)] for i in range(rows)])
+            value = corner.determinant()
+            low = value.lower if low is None else min(low, value.lower)
+            high = value.upper if high is None else max(high, value.upper)
+        expansion = self.determinant()
+        lower, upper = max(low, expansion.lower), min(high, expansion.upper)
+        if lower > upper:  # A1.30: two enclosures of one number cannot miss each other
+            raise ValueError("the corner hull and the expansion of a determinant miss each other (A1.30)")
+        value = min(max(expansion.value, lower), upper)
+        return Quantity.from_ends(value, lower, upper, expansion.dimension)
+
     def _zip(self, other, op, verb):
         """The entries of two matrices of one shape and one dimension, combined by op (A1.29)."""
         if not isinstance(other, Matrix):
