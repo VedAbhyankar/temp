@@ -709,27 +709,51 @@
       return result;
     }
 
-    compare(other) {
+    /** True when every member stands in the relation, false when none does, else a refusal
+     * naming A0.11 (owner's item 76): the ranges decide, as Quantity._decide does. */
+    decide(other, relation) {
       const that = coerce(other);
-      if (that === null) throw new PyTypeError("cannot compare a Quantity with None");
+      if (that === null) {
+        throw new PyTypeError(`cannot compare a Quantity with ${pyReprAny(other)} (A0.10)`);
+      }
       sameDimension(this, that, "compare");
-      return (this.value > that.value) - (this.value < that.value);
+      let surely;
+      let never;
+      if (relation === "<") {
+        surely = this.upper < that.lower;
+        never = this.lower >= that.upper;
+      } else if (relation === "<=") {
+        surely = this.upper <= that.lower;
+        never = this.lower > that.upper;
+      } else if (relation === ">") {
+        surely = this.lower > that.upper;
+        never = this.upper <= that.lower;
+      } else {
+        surely = this.lower >= that.upper;
+        never = this.upper < that.lower;
+      }
+      if (surely) return true;
+      if (never) return false;
+      throw new IndeterminateError(
+        `${this} ${relation} ${that} cannot be decided: the ranges overlap (A0.11); ` +
+          "nominally_below(a, b) compares the nominal values as a labelled estimate (A0.27)",
+      );
     }
 
     lt(other) {
-      return this.compare(other) < 0;
+      return this.decide(other, "<");
     }
 
     le(other) {
-      return this.compare(other) <= 0;
+      return this.decide(other, "<=");
     }
 
     gt(other) {
-      return this.compare(other) > 0;
+      return this.decide(other, ">");
     }
 
     ge(other) {
-      return this.compare(other) >= 0;
+      return this.decide(other, ">=");
     }
 
     equals() {
