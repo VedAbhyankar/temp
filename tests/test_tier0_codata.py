@@ -30,6 +30,14 @@ def test_the_masses_and_the_dalton_are_codata_2022s_as_fetched():
     assert records.CODATA_2022["fine-structure constant"].sigma.value == 1.1e-12
 
 
+def test_the_alpha_particle_mass_is_codata_2022s_from_the_record():
+    alpha = records.CODATA_2022["alpha particle mass"]
+    assert alpha.value.value == 6.6446573450e-27  # NIST 2022 table: 6.644 657 3450 e-27 kg
+    assert alpha.sigma.value == 2.1e-36  # 0.000 000 0021 e-27 kg, as printed
+    assert units.ALPHA_MASS.value == 6.6446573450e-27
+    assert "allascii" in alpha.source.url
+
+
 def test_the_si_defining_constants_are_exact():
     assert records.CODATA_2022_DEFINED["speed of light"].value == 299792458.0
     assert records.CODATA_2022_DEFINED["elementary charge"].value == 1.602176634e-19

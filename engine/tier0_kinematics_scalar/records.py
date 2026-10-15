@@ -169,6 +169,17 @@ CODATA_2022 = {
         Dimension(mass=1),
         _codata_2022("ukm", "Value?ukm: 1.660 539 068 92(52) x 10-27 kg"),
     ),
+    "alpha particle mass": measured(
+        "alpha particle mass",
+        "6.6446573450e-27",
+        "2.1e-36",
+        Dimension(mass=1),
+        Source(
+            CODATA_2022_CITATION,
+            "allascii.txt, the 2022 table: 6.644 657 3450 e-27 kg",
+            "https://physics.nist.gov/cuu/Constants/Table/allascii.txt",
+        ),
+    ),
     "fine-structure constant": measured(
         "fine-structure constant",
         "7.2973525643e-3",
