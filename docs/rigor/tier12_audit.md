@@ -481,8 +481,8 @@ date it further.
 Determinism checked: pair 119 and pair 0, computed in one process as a single pair and again inside the four-chunk path of
 tools/long_runs.py, agree bit for bit with each other and with the chunk record; a second run of a pair in one process
 repeats it exactly. Each run seeds its own generator from the string "seed label" (simulation/einstein.py), so neither the
-chunking nor the order of pairs in a process enters the sums. The cause is therefore the saved record's origin, not the
-chunking or a sum's order.
+chunking nor the order of pairs in a process enters the sums. The cause is the saved record's origin: the chunking and the
+order of the sums do not enter the run.
 
 Fix: the 120 pairs are re-recorded from the current code (tools/long_runs.py einstein, gathered); the record now carries the
 seed and the code's hash (simulation/presets/saved_runs.code_hash, as saved_runs keeps them). The gathered pairs match the
