@@ -21,6 +21,28 @@ class AxisCountError(ValueError):
     """Vectors with different numbers of axes were combined (A1.2)."""
 
 
+def _square(c):
+    """The square of a ranged component, its range the squares of the range's size (A1.3).
+
+    For x in [v - r, v + r] the triangle inequality gives | |x| - |v| | <= r, so
+    |x| lies in [max(0, |v| - r), |v| + r] and, t -> t^2 rising on t >= 0, x^2 lies in
+    [max(0, |v| - r)^2, (|v| + r)^2] (docs/rigor/tier1_vectors_audit.md, section 4.5). H encloses
+    |v| + r and L encloses |v| - r, each built from two distinct quantities, so (H * H).upper
+    is at least (|v| + r)^2 and, where L is surely above zero, (L * L).lower is at most
+    (|v| - r)^2. Every float enters through a quantity's outward-rounded operation. The
+    nominal value is v * v, held inside the ends.
+    """
+    d = c.dimension
+    size, reach = Quantity(abs(c.value), d), Quantity(c.radius, d)
+    top = size + reach
+    high = (top * top).upper
+    bottom = size - reach
+    low = (bottom * bottom).lower if bottom.lower > 0.0 else 0.0
+    low = max(low, 0.0)  # a square is never negative: the product's rounding may reach below
+    value = min(max(c.value * c.value, low), high)
+    return Quantity.from_ends(value, low, high, d * d)
+
+
 class Vector:
     """One quantity per axis, every one of one dimension (A1.4).
 
@@ -179,12 +201,13 @@ class Vector:
 
             |v| = √(Σ v_i²)
 
-        A sum of squares is never negative: where rounding takes its range below zero,
-        the range is cut at zero.
+        Each component is squared by _square, whose range is that of the square of a value
+        within its range (A1.3, audit D1). A sum of squares is never negative: where rounding
+        takes its range below zero, the range is cut at zero.
         """
-        total = self.components[0] * self.components[0]
+        total = _square(self.components[0])
         for component in self.components[1:]:
-            total = total + component * component
+            total = total + _square(component)
         if total.lower >= 0.0:
             return sqrt(total)
         # [0, U] as midpoint U/2 and radius U/2: both halvings are exact, so the range's
