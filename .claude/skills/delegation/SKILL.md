@@ -72,6 +72,12 @@ tasks of that size, launched in parallel where they touch different files, or ru
 successive tasks in the same agent (resumed with SendMessage, which keeps its context) where each builds on the last.
 An agent resumed after a stop gets its remaining goal and budget restated.
 
+## The window (the owner, 2026-10-15, item 100)
+
+The seven agents work in fixed lanes inside a window of three consecutive groups of tiers (`docs/plans/window.md`):
+three build lanes, two review lanes, one pass lane, one spare. A lane is resumed with SendMessage for its next sprint, and kept, so it keeps the tier in its context; a review lane judges a lane's stack of sprints together.
+No agent works outside the window except to save or merge.
+
 ## At most seven agents
 
 The owner's rule (2026-10-12, replacing ten): no more than seven agents at once, all kinds together. Fill the seven with the branches

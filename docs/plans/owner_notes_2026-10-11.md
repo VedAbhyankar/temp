@@ -291,3 +291,8 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
     part (item 97's precedent); (6) the constants from the shared CODATA 2022 record. Figures from the auditor's
     scratch runs (Lunney's formula, Perlman and Rasmussen's screening, NUBASE 2020's year) are read from the sources
     before they enter the code.
+100. A sliding window (2026-10-15). The owner: the work spread too wide; increase depth and throughput, shorten the
+     round trip, move forward. Every agent now works in a window of three consecutive groups of tiers, with build
+     lanes resumed sprint after sprint, review lanes that judge stacks, and a pass lane that checks each entering
+     group against every note, theme and complaint and writes new sprints; the window slides by one group when the
+     oldest has nothing left it can do, and wraps to Tier 0 for the next round (`docs/plans/window.md`).
