@@ -296,3 +296,21 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
      lanes resumed sprint after sprint, review lanes that judge stacks, and a pass lane that checks each entering
      group against every note, theme and complaint and writes new sprints; the window slides by one group when the
      oldest has nothing left it can do, and wraps to Tier 0 for the next round (`docs/plans/window.md`).
+101. Decided by the coordinator under item 94, Tier 1's D7 (`nominal()` returns a vector of exact quantities, dropping
+     each range across a function boundary): `nominal()` becomes a labelled estimate, the type Tier 0 re-opens for
+     estimates (`tier5_calculus_audit.md` 2.0), which no consumer of a proven range accepts; each of its call sites
+     then reads the ranges or takes the estimate by name. A scout's list of the call sites comes first, in the Tier 1
+     audit.
+102. Decided by the coordinator under item 94, from pass 1 over Tier 5 (`docs/rigor/tier5_pass.md`, P11 and P12):
+     Mercury keeps two rows. The first is Newton's prediction alone, 530.12″ a century against the observed
+     574.095 ± 0.647″, a disagreement at 68σ: the historical anomaly Le Verrier found, and the lesson's point. The
+     second carries the model error of Newtonian gravity as item 72 allows, a sourced estimate of the first omitted
+     term: the post-Newtonian advance 6πGM/(c²a(1 − e²)), 42.98″ a century, cited to Einstein (1915) and computed in
+     Tier 5 from Newtonian quantities and c as a record, with the forward reference to Tier 15b, where it is derived.
+     No Tier 5 module imports Tier 15. Every other model error waits on Tier 0's P15 and P16 (a model error in
+     `simulation.data.compare` and in the scene's readings), which go first in the Tier 0 lane.
+103. Spacetime views (2026-10-15). Diagrams with light cones, events and world lines for a scene of one, two or three
+     space axes: the ct–x plane for 1+1; a three-dimensional view for 2+1; for 3+1, linked panels (the space at a time
+     with each light front as a sphere, the three ct–q projections, ct against the place along the boost, ct against
+     the distance from an event). The coordinator's reading and placement: `docs/plans/spacetime_views.md`, built in
+     the window as Tier 13b's group.
