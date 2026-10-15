@@ -94,8 +94,10 @@ def log_bracket(masses):
         require(before, KILOGRAM, "a mass")
         if not after.upper < before.lower:  # A4.13: the masses fall surely
             raise ValueError(f"the masses must fall surely, not {before!r} to {after!r} (A4.13)")
-        drop = before - after
-        lower, upper = lower + drop / before, upper + drop / after
+        # (m_k - m_(k+1))/m_k = 1 - m_(k+1)/m_k and (m_k - m_(k+1))/m_(k+1) = m_k/m_(k+1) - 1:
+        # each mass occurs once in each term (audit section 4.5, G4)
+        lower = lower + (1 - after / before)
+        upper = upper + (before / after - 1)
     return lower, upper
 
 

@@ -104,9 +104,14 @@ ASSUMPTIONS = (
         "Binary64 arithmetic",
         "Arithmetic is IEEE 754 binary64, rounding to nearest, ties to even, with gradual "
         "underflow; every error bound "
-        "is proven for that arithmetic, which is checked when the engine loads.",
-        [_QUANTITY],
-        [f"{_ARITHMETIC}test_the_engine_runs_on_binary64_rounding_to_nearest"],
+        "is proven for that arithmetic, which is checked when the engine loads: a subnormal "
+        "result is kept (flush-to-zero gives 0), a subnormal operand is read (denormals-are-zero "
+        "gives 0) and the gap above zero is 2^-1074.",
+        [_QUANTITY, f"{_QUANTITY}._arithmetic_is_binary64"],
+        [
+            f"{_ARITHMETIC}test_the_engine_runs_on_binary64_rounding_to_nearest",
+            f"{_ARITHMETIC}test_the_load_check_is_a_named_function_that_holds_the_three_underflow_clauses",
+        ],
     ),
     Assumption(
         "A0.8",

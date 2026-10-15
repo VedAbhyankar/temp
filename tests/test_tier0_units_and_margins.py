@@ -804,3 +804,26 @@ def test_the_written_text_of_five_hundred_random_ranges_holds_the_stored_ends_an
             assert bound - _decimal_step(text.split("≤")[1].strip()) < max(abs(lower), abs(upper)), text
         else:
             assert Fraction(text) == lower == upper
+
+
+# --- F6: the load check proves gradual underflow (A0.7) ----------------------------------
+
+
+def test_the_load_check_is_a_named_function_that_holds_the_three_underflow_clauses():
+    import inspect
+
+    assert quantity_module._arithmetic_is_binary64() is True
+    source = inspect.getsource(quantity_module._arithmetic_is_binary64)
+    # a pure Python test cannot set the MXCSR bits, so the clauses are read from the source
+    for clause in ("subnormal = normal * half", '"0x0.8000000000000p-1022"',
+                   "subnormal * two == normal", 'math.ulp(0.0).hex() == "0x0.0000000000001p-1022"'):
+        assert clause in source
+    assert "A0.7" in source
+    # review of F6: no subnormal was computed when the module was compiled; an operation on
+    # literals is folded then, and its comparison at import would test nothing
+    import dis
+
+    code = quantity_module._arithmetic_is_binary64.__code__
+    folded = [c for c in code.co_consts if isinstance(c, float) and 0.0 < abs(c) < 2.0**-1022]
+    assert folded == []
+    assert sum(i.opname == "BINARY_OP" for i in dis.get_instructions(code)) >= 10
