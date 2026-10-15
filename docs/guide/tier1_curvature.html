@@ -486,7 +486,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; str(now.a)</span>
 <span class="out">'(-1.27327, -17.9549) ± 2.1e-14 m/s^2'</span>
 <span class="in">&gt;&gt;&gt; now.a.magnitude()</span>
-<span class="out">Quantity(18.000000000000004, m/s^2, radius=4.618527782440651e-14)</span></code></pre></div></div>
+<span class="out">Quantity(18.000000000000004, m/s^2, radius=2.4868995751603507e-14)</span></code></pre></div></div>
   <p class="note">At 0.5 s the stone moves at 6 m/s and accelerates at 18 m/s², toward the centre, each component with its own range.</p>
 </section>
 
@@ -524,15 +524,15 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="257">    <span class="t-k">return</span> out</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; split = curvilinear.intrinsic(now)</span>
 <span class="in">&gt;&gt;&gt; split.tangential</span>
-<span class="out">Quantity(-3.3306690738754696e-15, m/s^2, radius=1.1368683772161603e-13)</span>
+<span class="out">Quantity(-3.3306690738754696e-15, m/s^2, radius=9.747758156208874e-14)</span>
 <span class="in">&gt;&gt;&gt; split.normal</span>
-<span class="out">Quantity(18.000000000000004, m/s^2, radius=2.984279490192421e-13)</span>
+<span class="out">Quantity(18.000000000000004, m/s^2, radius=1.9539925233402755e-13)</span>
 <span class="in">&gt;&gt;&gt; split.radius</span>
-<span class="out">Quantity(1.999999999999998, m, radius=7.482903185973555e-14)</span>
+<span class="out">Quantity(1.999999999999998, m, radius=4.3298697960381105e-14)</span>
 <span class="in">&gt;&gt;&gt; split.tangent.dot(split.unit_normal)</span>
-<span class="out">Quantity(0.0, 1, radius=1.5015766408055242e-14)</span>
+<span class="out">Quantity(0.0, 1, radius=1.2337353361147052e-14)</span>
 <span class="in">&gt;&gt;&gt; str(split.along + split.across)</span>
-<span class="out">'(-1.27327, -17.9549) ± 2.3e-13 m/s^2'</span></code></pre></div></div>
+<span class="out">'(-1.27327, -17.9549) ± 2e-13 m/s^2'</span></code></pre></div></div>
   <p class="note">The tangential part agrees with zero, the normal part is <var>v</var>²/<var>R</var> = 36/2 = 18 m/s², and ρ is the circle's radius. T · N agrees with zero, and the two parts add back to a.</p>
 </section>
 
@@ -559,9 +559,9 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier1_vectors.angles import PI</span>
 <span class="in">&gt;&gt;&gt; rim = curvilinear.cycloid(centre, decimal("0.336", METRE), decimal("20", SECOND**-1))</span>
 <span class="in">&gt;&gt;&gt; curvilinear.intrinsic(rim.state(decimal("0.314", SECOND))).radius</span>
-<span class="out">Quantity(0.0021405255196763743, m, radius=4.797302746023524e-12)</span>
+<span class="out">Quantity(0.0021405255196763743, m, radius=4.776334709688523e-12)</span>
 <span class="in">&gt;&gt;&gt; curvilinear.intrinsic(rim.state(2.0 * PI / decimal("20", SECOND**-1)))</span>
-<span class="out err">IndeterminateError: the speed 5.76695e-14 ± 5.8e-14 m/s may be zero: T is undefined there (A1.21)</span>
+<span class="out err">IndeterminateError: the speed 5.67043e-14 ± 5.7e-14 m/s may be zero: T is undefined there (A1.21)</span>
 <span class="in">&gt;&gt;&gt; road = curvilinear.sine(centre, decimal("15", METRE_PER_SECOND), decimal("20", METRE), PI / decimal("100", METRE))</span>
 <span class="in">&gt;&gt;&gt; crossing = curvilinear.intrinsic(road.state(0.0 * SECOND))</span>
 <span class="in">&gt;&gt;&gt; crossing.curvature, crossing.radius</span>
@@ -601,7 +601,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; t = decimal("0.5", SECOND)</span>
 <span class="in">&gt;&gt;&gt; def sampled(h): return curvilinear.sampled_velocity(stone.position(t - h), stone.position(t + h), h, stone.bound(3, t - h, t + h))[0]</span>
 <span class="in">&gt;&gt;&gt; [(s, sampled(decimal(s, SECOND)).radius) for s in ("0.1", "1e-3", "1e-6", "1e-8")]</span>
-<span class="out">[('0.1', 0.09000000000002206), ('1e-3', 9.000001571557448e-06), ('1e-6', 1.1747376404969145e-09), ('1e-8', 1.3461454617669233e-07)]</span>
+<span class="out">[('0.1', 0.09000000000002117), ('1e-3', 9.00000141879076e-06), ('1e-6', 1.0220810864325358e-09), ('1e-8', 1.3461454617669233e-07)]</span>
 <span class="in">&gt;&gt;&gt; all(agrees(sampled(decimal(s, SECOND)), now.v[0]) for s in ("0.1", "1e-3", "1e-6", "1e-8"))</span>
 <span class="out">True</span></code></pre></div></div>
   <p class="note">At large <var>h</var> the declared truncation, <var>R</var>ω³<var>h</var>²/6 = 9<var>h</var>² m/s, sets the range; below about 2 × 10⁻⁶ s the rounding of the places, divided by 2<var>h</var>, takes over and the range grows again. Every range holds the exact velocity.</p>

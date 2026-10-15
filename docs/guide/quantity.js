@@ -577,7 +577,12 @@
       if (bound.upper < 0) { // only a bound surely below zero (A0.16)
         throw new PyValueError(`an error bound cannot be negative: ${bound.repr()}`);
       }
-      return make(this.value, this.dimension, up(this.radius + bound.upper));
+      // A0.8: each end moves outward by the bound's upper end, rounded outward by TwoSum's error
+      let [lower, el] = twoSum(this.lower, -bound.upper);
+      if (el < 0) lower = nextafter(lower, -Infinity);
+      let [upper, eu] = twoSum(this.upper, bound.upper);
+      if (eu > 0) upper = nextafter(upper, Infinity);
+      return makeFromEnds(this.value, this.dimension, lower, upper);
     }
 
     add(other) {
@@ -752,9 +757,8 @@
     }
 
     toString() {
-      const value = pyFormatG(this.value);
       const unit = this.dimension.equals(DIMENSIONLESS) ? "" : ` ${this.dimension}`;
-      return this.radius ? `${value} ± ${pyFormatG(this.radius, 2)}${unit}` : `${value}${unit}`;
+      return `${writtenRange(this.value, this.radius, this.lower, this.upper)}${unit}`;
     }
   }
 
@@ -774,19 +778,34 @@
 
   // --- functions of quantities ---------------------------------------------------------
 
+  /** A lower bound on the exact root of x >= 0: Math.sqrt(x) (correctly rounded) or the float below it (A0.8). */
+  function rootLow(x) {
+    if (x === 0) return 0.0;
+    const s = Math.sqrt(x);
+    const [p, e] = twoProduct(s, s);
+    if (e !== null && p === x && e === 0) return s;
+    return nextafter(s, -Infinity);
+  }
+
+  /** An upper bound on the exact root of x >= 0, the mirror of rootLow (A0.8). */
+  function rootHigh(x) {
+    if (x === 0) return 0.0;
+    const s = Math.sqrt(x);
+    const [p, e] = twoProduct(s, s);
+    if (e !== null && p === x && e === 0) return s;
+    return nextafter(s, Infinity);
+  }
+
   function sqrt(quantity) {
     const dimension = quantity.dimension.root();
     if (quantity.upper < 0) throw new PyValueError(`${quantity.repr()} has no real square root`);
     if (quantity.lower < 0) {
-      throw new IndeterminateError(`${quantity.repr()} may be negative within its error range`);
+      throw new IndeterminateError(`${quantity.repr()} may be negative within its error range (A0.11)`);
     }
-    const v = quantity.value;
-    const r = quantity.radius;
-    const s = Math.sqrt(v);
-    const [p, e] = twoProduct(s, s);
-    let radius = e !== null && p === v && e === 0 ? 0.0 : halfUlp(s);
-    if (r) radius += s > 0 ? divide(r, down(s)) : nextafter(Math.sqrt(r), Infinity);
-    return make(s, dimension, up(radius));
+    // A0.8: the root is increasing, so the root of each end, rounded outward, bounds the range
+    return makeFromEnds(
+      Math.sqrt(quantity.value), dimension, rootLow(quantity.lower), rootHigh(quantity.upper),
+    );
   }
 
   function agrees(a, b) {
@@ -803,8 +822,79 @@
     sameDimension(a, b, "span");
     const low = pyMin(a.lower, b.lower);
     const high = pyMax(a.upper, b.upper);
-    const middle = 0.5 * low + 0.5 * high;
-    return make(middle, a.dimension, up(pyMax(high - middle, middle - low)));
+    const middle = pyMin(pyMax(0.5 * low + 0.5 * high, low), high);
+    return makeFromEnds(middle, a.dimension, low, high); // A0.8: the stored ends, unrounded
+  }
+
+  // --- ranges as written ----------------------------------------------------------------
+
+  /** The double x as an exact ratio [numerator, denominator], the denominator positive. */
+  function asRatio(x) {
+    const { negative, mant, exp } = decompose(x);
+    const signed = negative ? -mant : mant;
+    return exp >= 0 ? [signed << BigInt(exp), 1n] : [signed, 1n << BigInt(-exp)];
+  }
+
+  /** The rational a decimal numeral such as '-1.23457' or '1.2e-05' stands for, exactly. */
+  function decimalRatio(text) {
+    const [mantissa, exponent = "0"] = text.trim().toLowerCase().split("e");
+    const [whole, fraction = ""] = mantissa.split(".");
+    const numerator = BigInt(whole + fraction);
+    const power = parseInt(exponent, 10) - fraction.length;
+    return power >= 0 ? [numerator * 10n ** BigInt(power), 1n] : [numerator, 10n ** BigInt(-power)];
+  }
+
+  /** The least double at or above the rational [n, d], d > 0, and Infinity above the largest. */
+  function floatAtLeast([n, d]) {
+    const f = ratioToDouble(n < 0n, n < 0n ? -n : n, d);
+    if (f === Infinity || f === -Infinity) return f;
+    const [fn, fd] = asRatio(f);
+    return fn * d < n * fd ? nextafter(f, Infinity) : f; // A0.8: never below the rational
+  }
+
+  /** width to two significant digits, rounded up so that the decimal read back is at least width. */
+  function roundedUp(width) {
+    if (width <= 0 || !Number.isFinite(width)) return width;
+    const exponent = exactDecimal(width).point - 1 - 1; // floor(log10(width)) - digits + 1
+    const [n, d] = asRatio(width);
+    const scaleUp = 10n ** BigInt(Math.max(exponent, 0));
+    const scaleDown = 10n ** BigInt(Math.max(-exponent, 0));
+    let steps = (n * scaleDown) / (d * scaleUp);
+    while (steps * scaleUp * d < n * scaleDown) steps += 1n; // A0.8: exact, in integers
+    return Number(`${steps}e${exponent}`);
+  }
+
+  /** Two significant digits whose decimal, read back, is at least the rational ratio = [n, d]. */
+  function writtenAtLeast(ratio) {
+    let width = floatAtLeast(ratio);
+    for (;;) {
+      const written = pyFormatG(roundedUp(width), 2);
+      if (written === "inf") return written;
+      const m = decimalRatio(written);
+      if (m[0] * ratio[1] >= ratio[0] * m[1]) return written; // A0.8: holds the rational
+      width = nextafter(roundedUp(width), Infinity);
+    }
+  }
+
+  /**
+   * A midpoint and its half-width without a unit: 'v ± r', or 'v' where the range is a point, or
+   * '|x| ≤ B' where the half-width exceeds the midpoint's size. The text holds [lower, upper]
+   * in exact rationals (A0.8), as Python's written_range does.
+   */
+  function writtenRange(value, radius, lower, upper) {
+    const low = asRatio(lower);
+    const high = asRatio(upper);
+    if (radius > Math.abs(value)) {
+      const a = [low[0] < 0n ? -low[0] : low[0], low[1]];
+      const b = [high[0] < 0n ? -high[0] : high[0], high[1]];
+      return `|x| ≤ ${writtenAtLeast(a[0] * b[1] >= b[0] * a[1] ? a : b)}`;
+    }
+    const text = pyFormatG(value);
+    if (low[0] * high[1] === high[0] * low[1]) return text;
+    const m = decimalRatio(text);
+    const below = [m[0] * low[1] - low[0] * m[1], m[1] * low[1]];
+    const above = [high[0] * m[1] - m[0] * high[1], high[1] * m[1]];
+    return `${text} ± ${writtenAtLeast(below[0] * above[1] >= above[0] * below[1] ? below : above)}`;
   }
 
   // --- decimals as written -------------------------------------------------------------
@@ -1017,6 +1107,12 @@
     }
     const discriminant = q.mul(q).sub(p.mul(4.0).mul(r));
     if (discriminant.upper < 0) return [];
+    if (discriminant.lower < 0 && discriminant.upper >= 0) { // A0.11
+      throw new IndeterminateError(
+        `the discriminant ${discriminant.repr()} may be negative (A0.11): ` +
+          "the body may never reach the position",
+      );
+    }
     if (discriminant.lower <= 0) {
       const vertex = q.neg().div(p.mul(2.0));
       const reach = sqrt(new Quantity(discriminant.upper, discriminant.dimension)).div(
