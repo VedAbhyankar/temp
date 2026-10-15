@@ -1,5 +1,7 @@
 """Tier 11a: wires, loops and magnets by Biot-Savart; B as the curl of A; magnets in fields."""
 
+import math
+
 import pytest
 
 from engine.tier0_kinematics_scalar.quantity import (
@@ -80,8 +82,13 @@ def test_parallel_currents_attract_with_amperes_force():
                                             Quantity(1.0, METRE))  # fmt: skip
     assert agrees(pull, Quantity(82.843e-9, NEWTON, radius=1e-12))  # (mu0 / 2 pi)(sqrt 2 - 1)
     per_metre = MU0 / (2.0 * PI)
-    # mu0/2pi from CODATA 2022's 1.25663706127(20) x 10^-6 N/A^2
-    assert agrees(per_metre, Quantity(1.9999999997359e-7, per_metre.dimension, radius=1e-17))
+    # mu0/2pi from the record's CODATA 2022 mu0, 1.25663706127(20) x 10^-6 N/A^2, three sigmas
+    from engine.tier0_kinematics_scalar.records import CODATA_2022
+
+    mu0 = CODATA_2022["magnetic constant"]
+    expected = Quantity(mu0.value.value / (2.0 * math.pi), per_metre.dimension,
+                        radius=3.0 * mu0.sigma.value / (2.0 * math.pi))  # fmt: skip
+    assert agrees(per_metre, expected)
 
 
 def test_orsteds_needle_turns_to_45_degrees_where_the_wires_field_meets_the_earths():

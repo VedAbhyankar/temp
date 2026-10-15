@@ -121,10 +121,14 @@ def upper_limit(label, value, confidence, dimension, source, note=""):
 
 # The constants the engine reads, each with its source, as one record (owner's item 97 (1)).
 # The edition the engine uses is CODATA 2022. Each measured value cites its own page of the NIST
-# CODATA site, where its standard uncertainty is printed (Value?mu0, Value?me and so on).
+# CODATA site, where its standard uncertainty is printed (Value?mu0, Value?me and so on); the
+# pages name the edition as "2022 CODATA recommended values". The journal paper: the DOI resolves
+# to APS, NIST hosts it as cuu/pdf/RevModPhys.97.025002.pdf, and arXiv 2409.03787 gives the
+# authors in this order (all read 2026-10-15).
 CODATA_2022_CITATION = (
-    "CODATA recommended values of the fundamental physical constants: 2022, P. J. Mohr, "
-    "D. B. Newell, B. N. Taylor and E. Tiesinga, NIST, available 20 May 2024"
+    "P. J. Mohr, D. B. Newell, B. N. Taylor and E. Tiesinga, CODATA recommended values of the "
+    "fundamental physical constants: 2022, Rev. Mod. Phys. 97, 025002 (2025), "
+    "doi:10.1103/RevModPhys.97.025002"
 )
 CODATA_2022_SITE = "https://physics.nist.gov/cgi-bin/cuu/Value?"
 
@@ -167,7 +171,7 @@ CODATA_2022 = {
         "1.66053906892e-27",
         "5.2e-37",
         Dimension(mass=1),
-        _codata_2022("ukm", "Value?ukm: 1.660 539 068 92(52) x 10-27 kg"),
+        _codata_2022("ukg", "Value?ukg: 1.660 539 068 92(52) x 10-27 kg"),
     ),
     "fine-structure constant": measured(
         "fine-structure constant",
