@@ -2866,6 +2866,18 @@ class Scene(
             return two_bodies.touching(x1, r1, x2, r2)
         return self.metric.distance(x1, x2).value <= (r1 + r2).value
 
+    def _nominal_contact(self, p, q, first, second):
+        """Whether an undecided pair touches and closes on the nominal values (A4.4), as the
+        steps reached them. Kept until the owner decides an undecided contact (audit section 7,
+        item 1): carrying both outcomes was tried, and the widths of the state grew each step."""
+        gap = p.x - q.x
+        if self.metric is EUCLIDEAN:
+            distance = gap.magnitude().value
+        else:
+            distance = self.metric.distance(p.x, q.x).value
+        reach = (first.radius + second.radius).value
+        return distance <= reach and (p.v - q.v).dot(gap).value < 0.0
+
     # --- special relativity (Tier 13b) ----------------------------------------------------
 
     @property
@@ -3120,11 +3132,14 @@ class Scene(
         for i, first in enumerate(bodies):
             for second in bodies[i + 1 :]:
                 p, q = first.particle, second.particle
-                if not (
-                    self._touching(p.x, first.radius, q.x, second.radius)
-                    and two_bodies.closing(p.x, p.v, q.x, q.v)
-                ):
+                contact = self._touching(p.x, first.radius, q.x, second.radius)
+                nearing = two_bodies.closing(p.x, p.v, q.x, q.v)
+                if two_bodies.SURELY_NOT in (contact, nearing):  # A4.4: surely apart, or parting
                     continue
+                if two_bodies.UNDECIDED in (contact, nearing) and not self._nominal_contact(
+                    p, q, first, second
+                ):  # A4.4: undecided by the ranges, decided on the nominal values until the owner
+                    continue  # rules (audit D7, section 7 item 1)
                 if self._relativity.on:  # A13.9: the 4-momentum kept
                     found = self._relativity.collide(self, first, second, self._collisions)
                     self._after_collision(found, first, second)
