@@ -24,7 +24,7 @@ which is Gauss's law, and at each place div E = ρ/ε₀. For a point charge, sy
 
 equal and opposite on the two charges and along the line between them (A11.3).
 
-The constants are written once (A11.2). The speed of light c = 299 792 458 m/s and the elementary charge e = 1.602176634 × 10⁻¹⁹ C are exact since 2019. The magnetic constant μ₀ = 1.25663706212(19) × 10⁻⁶ N/A² is measured (CODATA 2018) and carries its range. The engine derives k = (μ₀/4π) c² = 8.9875517923 × 10⁹ N m²/C² and ε₀ = 1/(μ₀ c²) = 8.8541878128 × 10⁻¹² F/m, so that ε₀ μ₀ c² = 1 holds within the ranges.
+The constants are written once (A11.2). The speed of light c = 299 792 458 m/s and the elementary charge e = 1.602176634 × 10⁻¹⁹ C are exact since 2019. The magnetic constant μ₀ = 1.25663706127(20) × 10⁻⁶ N/A² is measured (CODATA 2022, the record of Tier 0's re-opening 20) and carries its range. The engine derives k = (μ₀/4π) c² = 8.98755178618 × 10⁹ N m²/C² and ε₀ = 1/(μ₀ c²) = 8.8541878188 × 10⁻¹² F/m, so that ε₀ μ₀ c² = 1 holds within the ranges.
 
 [Like charges push apart](preset:LIKE_AND_UNLIKE) sets two bodies of 1 kg and +1 μC each 1 m apart. Each feels k q²/r² = 8.98755 mN, and the sandbox reads (8.98755 ± 4.1 × 10⁻¹²) mN on each, opposite. Released, they part. Their Coulomb energy k q²/r = 8.98755 mJ turns kinetic: at 10 s they are 1.728492 m apart, each moving at 6.1546 cm/s, and the kinetic 3.7879 mJ and the Coulomb 5.1997 mJ sum to 8.98755 mJ. Far apart, each would move at √(k q²/m) = 9.4803 cm/s.
 
