@@ -330,7 +330,7 @@ class Collision:
     )  # fmt: skip
 
     def __init__(self, time, object_ids, kind, before, after, masses, reaction=two_bodies.PAIR,
-                 signs=dynamics.POSITIVE, norm=None):  # fmt: skip
+                 signs=dynamics.POSITIVE, norm=None, energy_states=None):  # fmt: skip
         self.time, self.object_ids, self.kind = time, tuple(object_ids), kind
         self.velocities_before, self.velocities_after = before, after
         self.impulses = tuple(
@@ -338,12 +338,15 @@ class Collision:
         )  # A2.18: what each body was given, m (v' - v), one end of a pair each
         self.momentum_before = momenta.total_momentum(zip(masses, before), signs)  # A2.2
         self.momentum_after = momenta.total_momentum(zip(masses, after), signs)  # A2.2
+        # A4.6 is checked at the contact (audit section 4.4): energy_states are the velocities
+        # there, (before, after), where momentum is checked at the step's end (A4.10)
+        kinetic_before, kinetic_after = energy_states if energy_states is not None else (before, after)
         # A1.26: each K is ½ m |v|² by the universe's norm, Euclid's when `norm` is None
         self.kinetic_before = _sum_of(
-            energies.kinetic(m, v, signs, norm) for m, v in zip(masses, before)
+            energies.kinetic(m, v, signs, norm) for m, v in zip(masses, kinetic_before)
         )  # A2.2, as the universe has it
         self.kinetic_after = _sum_of(
-            energies.kinetic(m, v, signs, norm) for m, v in zip(masses, after)
+            energies.kinetic(m, v, signs, norm) for m, v in zip(masses, kinetic_after)
         )  # A2.2, as the universe has it
         self.momentum_kept = agrees(self.momentum_before, self.momentum_after)
         self.energy_kept = agrees(self.kinetic_before, self.kinetic_after)
@@ -368,6 +371,25 @@ def _covering(a, b):
 def _hull_velocity(collided, free):
     """A velocity holding both outcomes of an undecided contact, axis by axis (A4.4)."""
     return type(collided)(*(_covering(a, b) for a, b in zip(collided, free)))
+
+
+def _hull_vectors(vectors):
+    """The range holding every one of the vectors, axis by axis; the first one's nominal value."""
+    result = vectors[0]
+    for other in vectors[1:]:
+        result = type(result)(*(_covering(a, b) for a, b in zip(result, other)))
+    return result
+
+
+def _box_corners(v):
+    """The corners of a vector's box: every combination of each component's two ends."""
+    from itertools import product
+
+    options = [
+        (c,) if c.lower == c.upper else (Quantity(c.lower, c.dimension), Quantity(c.upper, c.dimension))
+        for c in v
+    ]
+    return [type(v)(*combination) for combination in product(*options)]
 
 
 def _reverses(d, before, after):
@@ -2934,6 +2956,51 @@ class Scene(
                 return two_bodies.SURELY
         return two_bodies.UNDECIDED
 
+    def _contact_outcome(self, first, second, reaction, signs, undecided):
+        """The two step-end velocities of a contact, and the contact moment's range τ (A4.9;
+        audit section 4.4). For a decided contact, τ ranges over [0, T] with T = dt + ρ / (closing
+        speed), ρ the radius of the gap along the line of centres, and the outcome is
+        `contact_velocities` on the step's end values. For an undecided one the step's length
+        bounds τ, and each body's velocity is the range covering the outcome at every corner of
+        the velocity box (exact for the affine impulse, so no width doubles from one step to the
+        next) and the free motion (A4.4, owner notes 89)."""
+        p, q = first.particle, second.particle
+        d = p.x - q.x
+        w = p.a - q.a
+        dt = self._step_size
+        if undecided:
+            if d.magnitude().lower <= 0.0:  # A4.4: the centres may coincide, so the line of centres,
+                # and with it both outcomes, may point anywhere: no covering range has meaning
+                raise ValidationError(
+                    f"the contact of {first.name} and {second.name} is undecided while their centres "
+                    "may coincide: no range covers the outcomes (A4.4)"
+                )
+            tau = Quantity.from_ends(0.5 * dt.upper, 0.0, dt.upper, SECOND)
+            outcomes = [
+                two_bodies.contact_velocities(
+                    self._collisions, first.mass, second.mass, reaction, d, c1, c2, w, tau, signs
+                )
+                for c1 in _box_corners(p.v)
+                for c2 in _box_corners(q.v)
+            ]
+            # the impulse is null where every collided outcome agrees with the free motion: then
+            # the pair does not collide (no approach within the ranges) and no event is logged
+            null = all(agrees(o[0], p.v) and agrees(o[1], q.v) for o in outcomes)
+            return (
+                _hull_vectors([p.v] + [o[0] for o in outcomes]),
+                _hull_vectors([q.v] + [o[1] for o in outcomes]),
+            ), tau, null
+        closing_speed = -(p.v - q.v).dot(two_bodies.unit_along(d))  # surely above zero here
+        rho = Quantity(0.0, METRE)
+        for n_i, d_i in zip(two_bodies.unit_along(d), d):
+            rho = rho + abs(n_i) * Quantity(d_i.radius, METRE)  # the gap's radius along the line
+        span = dt + rho / closing_speed  # T
+        tau = Quantity.from_ends(0.5 * span.upper, 0.0, span.upper, SECOND)
+        after = two_bodies.contact_velocities(
+            self._collisions, first.mass, second.mass, reaction, d, p.v, q.v, w, tau, signs
+        )
+        return after, tau, False
+
     def _nominal_contact(self, p, q, first, second):
         """Whether an undecided pair touches and closes on the nominal values (A4.4), as the
         steps reached them. Kept until the owner decides an undecided contact (audit section 7,
@@ -3199,29 +3266,33 @@ class Scene(
                     found = self._relativity.collide(self, first, second, self._collisions)
                     self._after_collision(found, first, second)
                     continue
-                before = (p.v, q.v)
+                before = (p.v, q.v)  # the step's end velocities, as the Collision records them
                 quantity_kept = None
+                tau = energy_states = None
                 if law == bends.DESCARTES_LAW:  # A4.16 bent: Descartes's rules on the line of centres
                     after, quantity_kept = _descartes_after(
                         first, second, *self.descartes_least_count
                     )  # A4.16: 'equal' within the scene's stated least counts (item 79)
-                elif self._collisions == "elastic":
-                    after = two_bodies.elastic(
-                        first.mass, p.x, p.v, second.mass, q.x, q.v, reaction, signs
-                    )  # A2.2, as the universe has it
+                    if undecided:  # A4.4: both outcomes carried; each body's range covers them
+                        after = tuple(_hull_velocity(new, old) for new, old in zip(after, before))
                 else:
-                    together = two_bodies.stuck(
-                        first.mass, p.v, second.mass, q.v, reaction, signs
-                    )  # A2.2, as the universe has it
-                    after = (together, together)
-                if undecided:  # A4.4: both outcomes carried; each body's range covers them
-                    after = tuple(_hull_velocity(new, old) for new, old in zip(after, before))
+                    after, tau, null = self._contact_outcome(
+                        first, second, reaction, signs, undecided
+                    )
+                    if null:  # A4.4: an undecided pair with no impulse within its ranges
+                        continue
+                    energy_states = (
+                        tuple(v - a * tau for v, a in zip(before, (p.a, q.a))),
+                        tuple(v - a * tau for v, a in zip(after, (p.a, q.a))),
+                    )  # A4.6, checked at the contact (audit section 4.4)
+                if undecided:
                     logger.info("contact undecided by the ranges: both outcomes carried")
                 masses = (first.mass, second.mass)
                 found = Collision(
                     self._time, (first.id, second.id), self._collisions, before, after, masses,
                     reaction, signs,  # A2.2, the signs of mass as the universe has them
                     self.norm,  # A1.26: the kinetic energies by the universe's norm
+                    energy_states=energy_states,
                 )  # fmt: skip
                 if law == bends.DESCARTES_LAW:  # A4.16 bent: the quantity of motion is kept
                     broken = not quantity_kept
@@ -3243,6 +3314,8 @@ class Scene(
                     raise ValidationError(f"{found} broke a conservation law")
                 self._log.append(found)
                 for obj, velocity in ((first, after[0]), (second, after[1])):
+                    if tau is not None:  # audit section 4.4: x⁺ = x + τ (v⁺ - v) at the step's end
+                        obj.particle.x = obj.particle.x + (velocity - obj.particle.v) * tau
                     obj.particle.v = velocity
                     self._begin_phase(obj, edited="collision")
                     self._refresh_watches(obj.id, teleported=True)

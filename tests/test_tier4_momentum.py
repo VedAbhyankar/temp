@@ -240,3 +240,28 @@ def test_touching_and_closing_are_decided_on_ranges_and_an_open_case_says_undeci
     assert collisions.touching(at("0"), radius, at("1.1"), radius) == "surely not"
     unsure_v = Vector2(Quantity(0.0, MS, radius=1.0), decimal("0", MS))
     assert collisions.closing(uncertain, unsure_v, apart, moving("0")) == "undecided"
+
+
+def test_a_contact_under_different_pulls_gives_the_exact_step_end_velocities():
+    """Sprint 12 (D12, A4.9; audit section 4.4, case 3). Two equal 1 kg balls of radius 0.5 m meet
+    head on: A at 0 moving at 2 m/s, pushed by 8 N along the line; B at rest outside any pull, at
+    1.00787353515625 m. The step is 2^-7 s; the contact falls at its middle, 2^-8 s, exactly
+    (every number is a dyadic rational, so binary64 holds it). At the contact A is at 2 + 8 · 2^-8
+    m/s and B at 0, so the exchange gives B 65/32 m/s and A 0 at the contact; at the step's end A
+    has the pull's 8 · 2^-8 = 1/32 m/s and B keeps 65/32 m/s. Both exact values are computed in
+    Fraction from the binary64 inputs; each body's step-end range must hold its value."""
+    from fractions import Fraction
+
+    from engine.tier0_kinematics_scalar.quantity import Quantity  # noqa: F401
+    from simulation.scene import Scene
+
+    scene = Scene(step_size=decimal("0.0078125", SECOND), axes=2)
+    scene.set_collisions("elastic")
+    a = scene.add_body("A", x=at("0"), v=moving("2"), mass=decimal("1", KILOGRAM), radius=decimal("0.5", METRE))
+    b = scene.add_body("B", x=at("1.00787353515625"), v=moving("0"), mass=decimal("1", KILOGRAM), radius=decimal("0.5", METRE))
+    scene.set_force(a.id, "push", Vector2(decimal("8", NEWTON), decimal("0", NEWTON)))
+    scene.stop_at_time(decimal("0.0078125", SECOND))
+    assert scene.run()
+    va, vb = scene.reading(a.id).v[0], scene.reading(b.id).v[0]
+    assert Fraction(va.lower) <= Fraction(1, 32) <= Fraction(va.upper)
+    assert Fraction(vb.lower) <= Fraction(65, 32) <= Fraction(vb.upper)
