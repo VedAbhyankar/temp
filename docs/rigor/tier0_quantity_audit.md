@@ -56,6 +56,7 @@ real line lacks something the sweep needs).
 | Q35 | quantity.py 38-46 | the load check proves binary64, rounding to nearest, ties to even (A0.7) | defect | It tests rounding at 1.0 and 53 bits; gradual underflow goes untested. A C extension that sets flush-to-zero or denormals-are-zero (the x86 MXCSR bits) makes TwoSum's error, `_half_ulp`'s floor and Q8's absolute margin false while the check passes. Its message omits A0.7. |
 | Q36 | quantity.py 67-187 | dimensions: products of integer powers of five base dimensions, interned, immutable (A0.5, A0.6, A0.41, A0.42) | holds; gap | The algebra is exact integer arithmetic. Gaps: no rational exponents (a noise density in m/√Hz), two SI base units absent (mole, candela), `METRE / q` raises TypeError, `+q` raises TypeError. |
 | Q44 | quantity.py 261-286 (the representation) | a midpoint and a radius hold every range the engine needs | gap, needs the owner (O7) | A range [L, U] with 0 < L and L below about u·U has no midpoint-radius form whose lower end stays above zero: the midpoint (L + U)/2 and the radius (U − L)/2 are each rounded, the radius upward, and m − r then falls below L by up to an ulp of U. exp(0 ± 50) = [1.9e-22, 5.2e21] becomes 2.6e21 ± 2.6e21 with its lower end at or below zero (an ulp of 2.6e21 is 2.6e5). Positivity is lost after one such step, and with it every one-signed domain: `sqrt` refuses, a later log refuses, and an even power's range reaches below zero. The parallel functions audit (`wip/rigor-functions`) meets the same failure in exp and cosh. |
+| Q45 | quantity.py 704-722 (`sqrt`) | the square root's range lies at or above zero and holds √v' for every v' in range | defect, found in the Tier 1 sweep (2026-10-15), fixed by F12d | Since F12b a range may be lopsided about its nominal value, and the radius is the larger side, so r ≤ v (Q29's step) no longer holds: the range is still sound, √v ± r/√v holds [√lower, √upper], but its lower end falls below zero. On `main` at 78fe318c, `sqrt` of [0, 9] m² with nominal 4 gives [−0.50, 4.50] m, and of [1, 9] m² with nominal 1 gives [−7.00, 9.00] m against the exact [1, 3]. A root below zero then breaks every one-signed domain after it. F12d takes the root from the ends, t ↦ √t rising on t ≥ 0: [√lower rounded down, √upper rounded up]. Until then `Vector.magnitude` (Tier 1 re-opening 16) intersects this range with the root of each end, both proven, so its own result holds. |
 
 ### 1.2 Tier 0's exponential and the quadratic
 
@@ -408,7 +409,7 @@ The representations compared, with their cost and the callers they reach (counts
 Stages, each a 5 to 10 minute sprint: F12a, a scout lists the tests that pin radius digits; F12b, the three-slot
 `Quantity` with + and − and the derived radius, behind the unchanged API; F12c, × and ÷ from corner products; F12d,
 `sqrt`, `between`, `widened_by` and the text from the ends; F12e, the exponential and the other monotone functions
-of the unified module read the ends.
+of the unified module read the ends. F12d's test that fails first (Q45): `sqrt(Quantity.from_ends(1.0, 1.0, 9.0))` has its lower end within an ulp below 1 and its upper end within an ulp above 3; on `main` it is [−7, 9].
 
 Test that fails first (F12b): `exp(Quantity(0.0, radius=50.0)).lower > 0` and `sqrt(exp(Quantity(0.0,
 radius=50.0)))` returns a range; today the first is false and the second raises.

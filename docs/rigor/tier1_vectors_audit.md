@@ -112,6 +112,8 @@ For x ∈ [v − r, v + r], the triangle inequality gives \|\|x\| − \|v\|\| �
 an enclosure of \|v\| + r and L an enclosure of \|v\| − r whose lower end is above zero, Quantity's proven product
 gives (H·H).upper ≥ (\|v\| + r)² and (L·L).lower ≤ (\|v\| − r)².
 
+Since F12b a range may be lopsided about its nominal value, and r is its larger side; the form above is then loose (x ∈ [0.5, 3] with nominal 1 has r = 2 and gives [0, 9] against [0.25, 9]). The code reads the ends l and u: t ↦ t² falls on t ≤ 0 and rises on t ≥ 0, so x² ∈ [l², u²] for l ≥ 0, [u², l²] for u ≤ 0 and [0, max(l², u²)] otherwise, the exact hull, each end squared by Quantity's product of two exact quantities (review of sprints 1 to 4, 2026-10-15).
+
 ## 5. What the later linear algebra needs (mathematics_advanced.md 2.2)
 
 Tier 1 has vectors and two products; the theory's other linear objects are written as lists of lists or as floats in
@@ -166,7 +168,7 @@ applies it to the Manhattan sum and the Chebyshev `largest` when the result is a
 numbers pass unchanged). The test: the Manhattan length of (0 ± 1, 0 ± 1) m has lower end 0 (on `main`, about −2).
 The proof: a sum of sizes and a largest size are at least zero, and the intersection of an enclosure with [0, ∞)
 is an enclosure; [0, U] as U/2 ± U/2 is exact because both halvings are exact. The review checks the cut on a range
-already above zero leaves it unchanged, bit for bit.
+already above zero leaves it unchanged, bit for bit. Done (2026-10-15): the Manhattan case did not reproduce on `main`, since Tier 0's `abs` of a range holding zero has its lower end exactly 0; the Chebyshev length of (0 ± 1, 0 ± 1) m reached −5.6e-16 m, from `largest`'s first-order radius, and the test holds both.
 
 ### Sprint 3: unit vectors inside [−1, 1] (G2, A1.3)
 
@@ -174,7 +176,7 @@ The worker intersects each component of `Metric.direction`'s result with [−1, 
 quantities, through a helper `_within_unit(q)` built on Tier 0's `between`. The test: the direction of
 (1 ± 0.1, 0) m has x-part upper end at most 1 (on `main`, 1.392). The proof is section 4.4's first paragraph. The
 review checks that an intersection which comes out empty raises with A1.3 named on the line (it signals a bug in
-the enclosure), and that Tier 5's slope numbers are untouched.
+the enclosure), and that Tier 5's slope numbers are untouched. Done (2026-10-15): on `main` the x-part reached 1.392 by Euclid's norm and 1.222 by the other two; the test of the three norms fails on `main` by its assertion, and the refusal has a test of its own.
 
 ### Sprint 4: the Euclidean unit vector's exact hull (G2, A1.3)
 

@@ -114,6 +114,8 @@ past Tier 13a. The book session's work on chapters waits on the mathematics appe
 
 ## 7. Coverage: every tier, every layer
 
+The order of the work across this table is the sliding window of `window.md` (item 100).
+
 Added 2026-10-13 (afternoon) at the owner's word: the sweep covers the whole scope, Tiers 0 to 19 and every layer of
 each, and none is dropped. A tier passes the gate (section 5) only when every layer below is swept for it. The tool
 counts are `docs/RIGOR_AUDIT.md`'s on `main` (R1 to R6 together); the branches' counts come from `--all-refs`.
@@ -140,7 +142,7 @@ chapters of the book (the book session's, relayed).
 | 12 | 351 | `docs/rigor/tier12_audit.md`; functions S13 | ordered sprints; questions to the owner | not begun |
 | 13a | 41 | `docs/rigor/tier13a_audit.md` | ordered sprints; questions to the owner | not begun |
 | 13b | 77 | `docs/rigor/tier13b_audit.md`; functions S6 merged, S13 | ordered sprints; questions to the owner | not begun |
-| 14a to 14e | branches | 14a (with the tunnel), 14b, 14c, 14d audited, each `docs/rigor/tier14*_audit.md` on its `wip/rigor-tier14*` branch, decided by items 96 to 98; 14e in progress | sprints on the branches; the Complex, operator and FFT types (mathematics_advanced.md 2.1 to 2.3) first | not begun |
+| 14a to 14e | branches | 14a (with the tunnel), 14b, 14c, 14d audited, each `docs/rigor/tier14*_audit.md` on its `wip/rigor-tier14*` branch, and 14e, decided by items 96 to 99 | sprints on the branches; the Complex, operator and FFT types (mathematics_advanced.md 2.1 to 2.3) first | not begun |
 | 15a to 15d | branches | 15a, 15b, 15c in progress on `wip/rigor-tier15*`; 15d queued | | not begun |
 | 16a, 16b | branches | queued; 2.3 (the private DFT) | | not begun |
 | 17a to 17d | branches | queued; 2.6 (gauge links) | | not begun |

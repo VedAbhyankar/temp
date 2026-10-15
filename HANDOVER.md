@@ -286,6 +286,15 @@ State of the work when it stopped:
   1 to 4 (a Sonnet trial), and the audits of the branches 14a, 14b, 14c, 14d. The audits' questions for the owner
   (Tiers 10 to 13b, about fifty) are being put one by one.
 
+- 2026-10-15, evening: the owner's item 100, the sliding window (`docs/plans/window.md`). Merged since the last entry:
+  F12c (products and quotients from the corners), Tier 1 sprints 1 to 4, Tier 11a sprint 1, Tier 11b sprint 2 (a
+  carried magnet's field is −v × B), the audits of 14a to 14e on their branches (items 96 to 99). Round 1's window is
+  Tier 0 | Tier 1 | Tiers 2 to 4, in lanes: the Tier 0 build lane (F12d built and in review on `wip/rigor-t0-f12d`,
+  F4 onward stacking on it), review lane A, the Tier 1 build lane (`wip/rigor-t1-lane`: sprints 6, 11, 12, the matrix
+  type), the Tiers 2 to 4 build lane (`wip/rigor-t2-4-lane`: sprints 7 to 17), the pass lane (`wip/pass-t0-4`: pass 1
+  over the three groups, new sprints appended to their audits). The audits of 15a to 15c stopped at a limit (saves
+  `wip/saved/wip-rigor-tier15*-1015c`) and wait for the window.
+
 The other sessions of the first account, all idle (the new account cannot reach them; the owner can):
 
 | Session | Title | State and what it holds |
