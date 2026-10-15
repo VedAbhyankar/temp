@@ -278,9 +278,11 @@ def test_every_preset_runs_to_its_stop_and_every_event_is_validated_where_expect
         x_calculator, _ = occurrence.calculator_states[body]
         assert vectors_agree(x_calculator, position), event["watch"]
     for obj in scene.objects():
-        result = scene.agrees_with_calculator(obj.id)
-        if result is not None:
-            assert result
+        verdict = scene.agrees_with_calculator(obj.id)
+        if scene.rule("A2.3").value != 0.0:  # A2.3 bent: the calculator's F = m a is withheld
+            assert verdict is None
+        else:
+            assert verdict
 
 
 # --- the explainers' claims ---------------------------------------------------------------
@@ -900,27 +902,23 @@ def try_falling_elevator(scene):
 
 
 def try_aristotles_world(scene):
-    # Verify the main behavior: stones fall at constant velocities
     scene.run()
     named = bodies(scene)
-    light_stone = named["Light stone"]
-    heavy_stone = named["Heavy stone"]
-    # Light stone falls at ~0.98202 m/s downward
-    assert abs(scene.reading(light_stone.id).v[1].value - (-0.98202)) < 0.01
-    # Heavy stone falls at ~1.96404 m/s downward (twice as fast)
-    assert abs(scene.reading(heavy_stone.id).v[1].value - (-1.96404)) < 0.01
+    for name, height, speed in (
+        ("Light stone", "6.07192", "-0.98202"),
+        ("Heavy stone", "2.14384", "-1.96404"),
+    ):
+        reading = scene.reading(named[name].id)
+        assert agrees(reading.x[1], quoted(height, METRE))
+        assert agrees(reading.v[1], quoted(speed, MS))
+        # the throw is gone; the pull's lean of 1 m / 6371 km leaves 0.3 μm/s across at x = 1 m
+        assert abs(reading.v[0].value) < 4e-7
 
 
 def try_directional_inertia(scene):
-    # Verify the main behavior: bodies accelerate differently depending on direction
     scene.run()
-    named = bodies(scene)
-    # The 45° body should move at an angle different from the push direction
-    body_45 = named["At 45 degrees"]
-    x_final = scene.reading(body_45.id).x
-    # By 2s, the body should be at approximately (1.41421, −1.05719) m
-    assert abs(x_final[0].value - 1.41421) < 0.01
-    assert abs(x_final[1].value - (-1.05719)) < 0.01
+    place = scene.reading(bodies(scene)["At 45 degrees"].id).x
+    assert vectors_agree(place, Vector2(quoted("1.41421", METRE), quoted("-1.05719", METRE)))
 
 
 TRIES = {
