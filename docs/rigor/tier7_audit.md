@@ -363,6 +363,9 @@ is the same `drift` the normal uses.
 
 ### Sprint 12: the rigid limit's criterion and model error (D9, A7.21), after the owner's decision
 
+Waits for (the pass lane, 2026-10-15): Tier 7's P1 to P3 (the materials recorded and given to Tier 7's bodies), Tier 8's P1
+and Tier 9's P8 (materials for their bodies); without them the refusal would stop every contact preset of Tiers 7 to 9.
+
 Per For the owner, 2. With the recommended option: a body with a material carries Δv τ as a widening of each point's
 place (proven for a bar, labelled for other shapes), and a contact whose τ/dt or band passes the run's tolerance
 refuses under A7.21; a body without a material is refused contact in our universe, recorded in creative mode

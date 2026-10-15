@@ -530,3 +530,138 @@ Six questions.
 6. The present-place field of a moving charge has a proven model error β² up to β = 0.786 (section 4.6).
    Recommended: refuse beyond 0.786 in our universe, where Tier 11c's retarded field is the model, and carry β²
    below it (sprint 12).
+
+## Pass 1 (2026-10-15)
+
+The window's pass over Tier 11a (`docs/plans/window.md`, item 100), against the owner's notes of 2026-10-07 to
+2026-10-15, CLAUDE.md's directives, `docs/DATA.md`, `discrete_to_continuous.md`, `creative_mode.md` and `worlds.md`.
+It read `engine/tier11a_charge/`, `simulation/presets/tier11a.py` and `tier11a_history.py` (23 presets),
+`docs/tier_notes/tier11a.md` (307 lines), `docs/walkthrough/tier11a.md`, the guide page `tier11a_boris.html` and this
+audit, on `main` at 8b481708. Checks run: a script over the 23 keys (each has an explainer and a link from the notes;
+`MILLIKANS_DROP_FALLING_AND_RISING` and `COULOMBS_BALANCE` are absent from the walkthrough); `tier11a.md` searched for
+"model error" (no hit), for Du Fay and Franklin (no hit), for the inertia of charge (no hit), for carriers and dQ/dt (no
+hit); the long literals of the presets; a search of `viz/` for each Tier 11a Scene call.
+
+What this audit did not cover, or left open where an owner item has since decided:
+
+- Item 95, Tier 11a (1), the engine-side record module in Tier 0 that `simulation/datasets/` re-exports, has no sprint;
+  item 97 (1) puts CODATA 2022 in one record shared by μ₀, the dalton and the particle masses. Tier 5's Pass 1 (P5)
+  waits on the same module.
+- Item 95, Tier 11a (2): Boris's runs in varying fields proven after Tier 5's L-sprints; sprint 18 labels them, and the
+  proof has no sprint.
+- Discrete to continuous (item 86; `discrete_to_continuous.md` section 2, Tier 11a's rows and section 3, items 1 and 3):
+  sprints 6 and 15 take the point source and the conducting ball; the current as dQ/dt from carriers, with its 1/√N
+  fluctuation, and the charged shell from point charges have no id and no preset.
+- The owner's item 52 (charge with the rigour given to mass and gravity) and notes of 2026-10-08, item 4 (the leap from
+  gravitational mass to charge, "an electric mass" with no equivalence to inertia): the lesson tells no history of the
+  two kinds of charge (Du Fay 1733, Franklin 1747) and no account of charge as a source against mass as inertia.
+- Model errors (item 72): `tier11a.md` names none, though sprints 12, 13 and 15 add three.
+- Step sizes and stops computed by hand: `tier11a.py:66-219` set dt and the stop as decimals worked from Ω = qB/m
+  ("Omega dt = 0.01"), 1.04397e-10 s and the like, figures that change when a mass or a charge record changes.
+- The sandbox: `add_point_charge`, `add_charge`, `add_wire`, `add_loop`, `add_uniform_electric_field`,
+  `add_uniform_magnetic_field`, `add_plates`, `add_shell` and `add_monopole` have no control (no hit in `viz/`).
+
+### Sprint P1: the record module in Tier 0 (item 95, Tier 11a (1); a logged re-opening of Tier 0)
+
+The worker moves `Source`, `measured`, `stated`, `quoted`, `upper_limit` and their `Measurement` from
+`simulation/data.py` into `engine/tier0_kinematics_scalar/records.py`, `simulation/data.py` importing them back so every
+present import keeps working, and logs the re-opening in `tier0.md`. The test: `simulation.data.measured is
+records.measured`; `tests/test_architecture.py` passes (Tier 0 imports nothing later). The review checks no engine
+module imports `simulation/`.
+
+### Sprint P2: CODATA 2022 in one record (item 97 (1)), after P1
+
+The worker writes the CODATA 2022 constants the engine reads (e exact, h exact, c exact, μ₀ with its σ, m_e, m_p, the
+dalton, α) as one record in the module of P1, with the CODATA 2022 adjustment's publication (Mohr, Newell, Taylor and Tiesinga) as source, read for its tables, and
+`engine/tier11a_charge/units.py` reads them; CODATA 2018's μ₀ stays as a historical record where a preset cites it. The
+test: μ₀'s σ equals CODATA 2022's; every Tier 11a test touching the constants passes. The review checks each figure
+against the publication.
+
+### Sprint P3: step sizes and stops from the records
+
+The worker computes each preset's dt and stop in `tier11a.py` from the particle's record and the field, Ω = |q| B / m,
+dt = 0.01 / Ω and the stop a count of turns, in place of the hand-worked decimals (lines 66 to 219). The test: no
+`decimal("1.04397e-10"` and kin remain; each preset's run gives its explainer's figures within the ranges. The review
+spot-runs `CYCLOTRON_ORBIT` and `MASS_SPECTROMETER`.
+
+### Sprint P4: Boris's runs proven in varying fields (item 95, Tier 11a (2)), after Tier 5's L2s to L6s and sprint 18
+
+The worker encloses Boris's run in a field that varies (`MAGNETIC_BOTTLE`, `AURORA`) by Tier 5's flow enclosure, the
+label of sprint 18 lifted where the enclosure holds, the closed orbit staying the check in uniform fields. The test:
+`MAGNETIC_BOTTLE`'s enclosure at its stop holds a 50-digit reference run from a point of the start's box. The review
+checks the enclosure's hypotheses.
+
+### Sprint P5: a current from electrons (item 86; discrete_to_continuous.md section 3, item 1)
+
+The worker registers the passage (a new A11a id): the criterion N, the carriers crossing a section in the window the
+run resolves; the model error the relative fluctuation 1/√N for independent carriers (Schottky 1918). A preset
+`A_CURRENT_FROM_ELECTRONS`: carriers drifting through a wire's section, the current counted over windows of growing
+length, its relative spread printed beside 1/√N and the steady I = dQ/dt it tends to. The test: the spread over 100
+windows lies within its sampling range of 1/√N. The review checks the counting is of discrete crossings.
+
+### Sprint P6: a shell from point charges (item 86; discrete_to_continuous.md section 3, item 3)
+
+A preset `SHELL_FROM_POINT_CHARGES`: N equal charges spread over a sphere (N = 12, 42, 162 and 642 on the
+subdivided icosahedron), the field at points inside printed beside Gauss's zero and its fall with N, the model error of
+the continuous shell registered as a passage with its criterion (the spacing over the distance to the shell). The test:
+the field at the centre is zero within its range by symmetry, and off centre it falls as N grows. The review checks
+the passage's bound against the multipole expansion of the lattice.
+
+### Sprint P7: the two kinds of charge, told (item 52; notes 2026-10-08, items 2 and 3)
+
+The worker adds to `tier11a.md` the history of charge as the experiments found it: Gilbert's versorium (1600), Gray's
+conduction (1729), Du Fay's two electricities (1733), Franklin's single fluid and its sign (1747), Watson's and
+Franklin's conservation, each experiment told with its setup and what it showed, then the modern statement mapped term by
+term, and a preset `DU_FAYS_TWO_ELECTRICITIES` (rubbed glass and amber, their attractions and repulsions). The
+checkable result: the section with its sources; the preset's figures read from its run. The review checks each source.
+
+### Sprint P8: charge beside mass (notes 2026-10-08, item 4)
+
+The worker adds to `tier11a.md` the leap from gravitational mass to charge: charge is the source and receiver of the
+electric force as gravitational mass is of gravity, and no law ties it to inertia; q/m varies from body to body, so a
+uniform electric field accelerates bodies differently, while a uniform gravitational field does not. A preset
+`CHARGE_IS_NO_INERTIA`: an electron, a proton and a charged drop in one uniform field beside the same three in a uniform
+pull, their accelerations read from the run, set beside Thomson's e/m and Millikan's e (`electron.py`,
+`charges_history.py`). The test: the electric accelerations differ by the q/m ratios and the gravitational ones agree.
+The review checks the passage against Tier 2's "Three masses".
+
+### Sprint P9: Maxwell's null test and its successors as records
+
+The worker records the null tests of the inverse square that `tier11a.md` cites as upper limits (`upper_limit`,
+`docs/DATA.md`): Cavendish (1773, the 1/50 bound), Maxwell (1873, *Treatise*, art. 74), Plimpton and Lawton (1936) and
+Williams, Faller and Hill (1971), each with its confidence as printed, and `CAVENDISHS_SHELL` sets δ beside each.
+The checkable result: each record's page; the evidence rows read "allowed" for δ = 0. The review checks each bound's
+form (on δ or on a photon mass).
+
+### Sprint P10: the model errors in the lesson, after sprints 12, 13 and 15
+
+The worker adds to `tier11a.md`'s "What the model leaves out" each model error the run carries: the present-place
+field's β² up to β = 0.786 and the refusal beyond (sprint 12), γ − 1 for the Newtonian forms (sprint 13), the conducting
+ball read as a point (sprint 15), each with the figure a preset's run prints. The checkable result: each figure appears
+in its preset's output. The review re-runs one preset.
+
+### Sprints P11 and P12: the sandbox's charges and fields
+
+The worker adds controls, each with a tooltip: P11 `add_point_charge` and `add_charge` (a charge on a body with a mass),
+`add_uniform_electric_field` and `add_uniform_magnetic_field`; P12 `add_wire`, `add_loop`, `add_plates`, `add_shell`
+and `add_monopole`. The test of each: a `viz` test adds the object and reads it back. The review builds
+`DRIFT_IN_CROSSED_FIELDS` by hand in the sandbox.
+
+### Sprint P13: the families of Tier 11a in the notes, and the classification (item 69; C14 after sprint 5)
+
+The worker adds the table "Every topic and its family" (Coulomb's law, the field and the potential, currents and the
+magnetic field, motion in fields, the third law between moving charges), the six slots each, a preset key or "missing"
+with its sprint, and sets each A11a id's `liftable` slot with its reason by sprint 5's kinds (the Lenz sign of item 95
+is Tier 11b's). The checkable result: every key loads; the C14 registry test passes. The review checks the slots and
+the reasons.
+
+### Sprint P14: the walkthrough, the explainers and the Measured rows read from runs
+
+The worker adds `MILLIKANS_DROP_FALLING_AND_RISING` and `COULOMBS_BALANCE` to the walkthrough, runs the 23 presets and
+the new ones, and checks every figure of their explainers and of `tier11a.md`'s "Measured results and their verdicts"
+against the output. The checkable result: the list of keys, each marked checked. The review re-runs three presets.
+
+### Sprint P15: the presets in vector notation, after Tier 1's P8
+
+As Tier 1's P9: `tier11a.py` and `tier11a_history.py` (12 component-built vectors; the plates' field written as a
+scalar times `Y_HAT`). The test: every preset's readings unchanged bit for bit. The review reads each changed line.

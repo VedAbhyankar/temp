@@ -81,16 +81,21 @@ def acceleration(net_force, mass, signs=POSITIVE, anisotropy=ISOTROPIC):
     anisotropy: δ, 0 in our universe (A2.21). Bent, the mass is a tensor,
     M = m (1 + δ ŷŷ), and a = M⁻¹ F. Since ŷŷ projects onto y, M⁻¹ = (1/m)(1 − δ/(1 + δ) ŷŷ):
 
-        a = (F − F_y ŷ δ / (1 + δ)) * (1/m),  F_y the push's part along ŷ
+        a = (F_⊥ + (F_y / (1 + δ)) ŷ) * (1/m),  F_y the push's part along ŷ, F_⊥ the rest
     """
     checked_vector(net_force, NEWTON, "a net force")
     inverse = 1 / checked_mass(mass, signs)
     if anisotropy.value == 0.0 and anisotropy.radius == 0.0:  # A2.21: ours, one inertia
         return net_force * inverse
     checked_anisotropy(anisotropy)
+    # A2.21: a = (1/m) (F_⊥ + (F_y / (1 + δ)) ŷ), F_⊥ = Σ_{k≠y} F_k ê_k (audit section 4.1).
+    # Each of F_k, m and δ occurs once, so the range is the exact one (G1); the basis vectors
+    # are built once per call.
     up = Vector(*(Quantity(float(i == 1), Dimension()) for i in range(net_force.axes)))  # ŷ
-    along = net_force[1] * (anisotropy / (1.0 + anisotropy))  # A2.21: M⁻¹'s part along ŷ
-    return (net_force - up * along) * inverse
+    zero = Quantity(0.0, NEWTON)
+    across = Vector(*(zero if i == 1 else net_force[i] for i in range(net_force.axes)))  # F_⊥
+    along = net_force[1] * (1 / (1.0 + anisotropy))  # A2.21: M⁻¹'s part along ŷ, 1/(1 + δ)
+    return (across + up * along) * inverse
 
 
 def weight(mass, field, signs=POSITIVE):

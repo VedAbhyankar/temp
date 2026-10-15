@@ -815,10 +815,18 @@ def test_the_load_check_is_a_named_function_that_holds_the_three_underflow_claus
     assert quantity_module._arithmetic_is_binary64() is True
     source = inspect.getsource(quantity_module._arithmetic_is_binary64)
     # a pure Python test cannot set the MXCSR bits, so the clauses are read from the source
-    for clause in ("2.0**-1022 * 0.5 == 2.0**-1023", "2.0**-1023 * 2.0 == 2.0**-1022",
-                   "math.ulp(0.0) == 2.0**-1074"):
+    for clause in ("subnormal = normal * half", '"0x0.8000000000000p-1022"',
+                   "subnormal * two == normal", 'math.ulp(0.0).hex() == "0x0.0000000000001p-1022"'):
         assert clause in source
     assert "A0.7" in source
+    # review of F6: no subnormal was computed when the module was compiled; an operation on
+    # literals is folded then, and its comparison at import would test nothing
+    import dis
+
+    code = quantity_module._arithmetic_is_binary64.__code__
+    folded = [c for c in code.co_consts if isinstance(c, float) and 0.0 < abs(c) < 2.0**-1022]
+    assert folded == []
+    assert sum(i.opname == "BINARY_OP" for i in dis.get_instructions(code)) >= 10
 
 
 # --- F9: arguments of the wrong kind are refused by name (A0.10, A0.5) ---------------------
@@ -889,8 +897,15 @@ def test_the_zero_of_minus_zero_and_zero_is_one_number_in_either_order():
 def test_an_integer_enters_exactly_or_is_refused_and_an_integer_radius_is_rounded_outward():
     assert Quantity(2**60).value == 2**60
     assert Quantity(-(2**53) - 0, METRE).value == -(2**53)
-    with pytest.raises(ValueError, match="A0.10"):
-        Quantity(2**53 + 1)
+    # an integer binary64 cannot hold is a range holding it, its nominal value the nearest float (A0.10)
+    for n in (2**53 + 1, 2**53 + 3, -(2**60) - 1, 3**40, 10**300 + 7):
+        q = Quantity(n)
+        assert q.value == float(n) and q.lower <= q.value <= q.upper
+        assert Fraction(q.lower) <= n <= Fraction(q.upper), n
+        assert Fraction(q.upper) - Fraction(q.lower) <= Fraction(2 * math.ulp(q.value))
+        ranged = Quantity(n, METRE, radius=3)
+        assert Fraction(ranged.lower) <= n - 3 and n + 3 <= Fraction(ranged.upper)
+    assert Quantity(2**53).lower == Quantity(2**53).upper == 2.0**53  # exact: no range
     with pytest.raises(OverflowError, match="A0.2"):
         Quantity(10**400)
     wide = Quantity(0.0, radius=2**53 + 1)

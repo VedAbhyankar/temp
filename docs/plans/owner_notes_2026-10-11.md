@@ -319,3 +319,9 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
      a point whose value the digits write exactly is written as those digits ("2", "0.5"); any other point is written
      as the shortest decimal that rounds back to it, with the two-digit radius, rounded up, that makes the written
      range hold it (F2's rule and item 77's digits), e.g. "0.3333333333333333 ± 1.9e-17".
+105. Decided by the coordinator under item 94: Tier 12's dalton moves to CODATA 2022 (item 95, Tier 12 (8)). Reading it
+     from the record turns two of Szilard's demon verdicts from "agrees" to "in tension"; a change of the dalton by a
+     part in 10¹⁰ cannot move a sound verdict, so the verdict's sensitivity is itself a finding: the demon's runs are
+     chaotic samples whose drawn path changes with any change of a float, and the verdict's σ must include the spread
+     over the ensemble (or the seed's run be labelled one draw). The record is not held back to keep a verdict; the
+     sensitivity goes to Tier 12's audit as a sprint.

@@ -70,6 +70,9 @@ REOPENED = {
     # image a reflection: Tier 1's re-opening 12, which names the dot and cross products.
     ("engine/tier1_vectors/handedness.py", "dot"),
     ("engine/tier1_vectors/handedness.py", "cross"),
+    # The records of measured figures hold kilograms and their CODATA masses: the mass exponent
+    # of Tier 0's units algebra (re-opening 2) is named as a keyword of Dimension (re-opening 20).
+    ("engine/tier0_kinematics_scalar/records.py", "mass"),
 }
 # Names that belong to a tier outright: a second or third axis enters at Tier 1; the angle
 # between two vectors waits, like normalize, for a tier to need it.

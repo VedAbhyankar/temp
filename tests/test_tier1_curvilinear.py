@@ -5,6 +5,8 @@ The trigger: a body on a circle at a steady 6 m/s has an acceleration of 18 m/s�
 Tier 1's constant given acceleration cannot follow one that turns with the body.
 """
 
+from fractions import Fraction
+
 import pytest
 
 from engine.tier0_kinematics_scalar.quantity import (
@@ -128,6 +130,35 @@ def test_the_polar_split_of_a_circle_is_minus_r_theta_dot_squared_and_r_theta_do
         assert agrees(split.radial, -(R * rate * rate))
         assert agrees(split.transverse, R * alpha)
         assert agrees(split.r_rate, Quantity(0.0, METRE_PER_SECOND))
+
+
+def _width(q):
+    """The exact width of a range, as a Fraction of its binary64 ends."""
+    return Fraction(q.upper) - Fraction(q.lower)
+
+
+def test_the_direct_polar_forms_are_no_wider_on_the_circle_of_g1():
+    # Audit G1: R = 2 ± 0.001 m, θ0 = 0.3, ω = 1.5 ± 0.001 rad/s, α = 0.2 rad/s², t = 0.7 s.
+    # Exact over the box: a_r = -R (ω + α t)² and a_θ = R α, monotone in R and ω, so the four
+    # corners hold the extremes. Every reference is a Fraction of the binary64 inputs.
+    alpha, t = 0.2, 0.7
+    track = path.circle(ORIGIN, Quantity(2.0, METRE, 0.001), Quantity(0.3),
+                        Quantity(1.5, PS, 0.001), Quantity(alpha, PS2))  # fmt: skip
+    state = track.state(Quantity(t, SECOND))
+    split = path.polar_split(state, ORIGIN)
+    corners = [(Fraction(2.0) + s * Fraction(0.001), Fraction(1.5) + u * Fraction(0.001))
+               for s in (-1, 1) for u in (-1, 1)]  # fmt: skip
+    radial = [-(R * (w + Fraction(alpha) * Fraction(t)) ** 2) for R, w in corners]
+    transverse = [R * Fraction(alpha) for R, _ in corners]
+    assert Fraction(split.radial.lower) <= min(radial)
+    assert max(radial) <= Fraction(split.radial.upper)
+    assert Fraction(split.transverse.lower) <= min(transverse)
+    assert max(transverse) <= Fraction(split.transverse.upper)
+    d = state.r - ORIGIN
+    direct_radial = d.dot(state.a) / split.r  # (d · a)/r, A1.23's direct form
+    direct_transverse = d.cross(state.a) / split.r  # (d × a)/r
+    assert _width(split.radial) <= Fraction(101, 100) * _width(direct_radial)
+    assert _width(split.transverse) <= Fraction(101, 100) * _width(direct_transverse)
 
 
 def test_a_straight_line_has_no_polar_acceleration_though_each_term_is_not_zero():

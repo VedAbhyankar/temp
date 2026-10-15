@@ -45,16 +45,25 @@ def _arithmetic_is_binary64():
     operand by zero, so 2^-1023 * 2.0 gives 0 and the second clause fails; math.ulp(0.0), the
     gap above zero, is 2^-1074 only when the subnormals exist. The check runs once, at import:
     a C extension loaded later (Phase R's numpy and its kin) may set the mode bits, so Phase R
-    repeats it after its imports."""
+    repeats it after its imports.
+
+    The operands are names: CPython folds an operation on literals when it
+    compiles the module, possibly in another process, so `2.0**-1022 * 0.5 == 2.0**-1023` would
+    compare two stored constants and test nothing at import. The expected subnormals are
+    compared by their hexadecimal text, which no mode bit can make equal to a flushed zero."""
+    one, two, half, u = 1.0, 2.0, 0.5, UNIT_ROUNDOFF
+    big = 2.0**53  # exact, a normal number
+    normal = 2.0**-1022  # the least normal number, exact
+    subnormal = normal * half  # computed at import: flush-to-zero gives 0
     return (
-        1.0 + UNIT_ROUNDOFF == 1.0  # a tie rounds to even, down here
-        and (1.0 + 2.0 * UNIT_ROUNDOFF) + UNIT_ROUNDOFF == 1.0 + 4.0 * UNIT_ROUNDOFF  # and up here
-        and 2.0**53 + 1.0 == 2.0**53  # 53 significant bits
-        and 2.0**52 + 1.0 > 2.0**52
-        and 2.0**-1021 - 1.5 * 2.0**-1022 == 0.5 * 2.0**-1022  # a subnormal difference is kept
-        and 2.0**-1022 * 0.5 == 2.0**-1023  # A0.7: a subnormal result is kept (flush-to-zero gives 0)
-        and 2.0**-1023 * 2.0 == 2.0**-1022  # A0.7: a subnormal operand is read (denormals-are-zero gives 0)
-        and math.ulp(0.0) == 2.0**-1074  # A0.7: the gap above zero is the smallest subnormal
+        one + u == one  # a tie rounds to even, down here
+        and (one + two * u) + u == one + 4.0 * u  # and up here
+        and big + one == big  # 53 significant bits
+        and big * half + one > big * half
+        and normal * two - 1.5 * normal == subnormal  # a subnormal difference is kept
+        and subnormal.hex() == "0x0.8000000000000p-1022"  # A0.7: a subnormal result is kept
+        and subnormal * two == normal  # A0.7: a subnormal operand is read (denormals-are-zero: 0)
+        and math.ulp(0.0).hex() == "0x0.0000000000001p-1022"  # A0.7: the gap above zero is 2^-1074
     )
 
 
@@ -260,6 +269,25 @@ def _down(positive):
     return math.nextafter(positive * _SHRINK, 0.0)
 
 
+def _float_up(n):
+    """The least float at or above the nonnegative integer n (A0.10, A0.8).
+
+    int to float rounds to nearest: when the float lies below n, n lies between it and the next
+    float up, and the next float up holds n. An integer beyond binary64 is refused (A0.2)."""
+    try:
+        rounded = float(n)
+    except OverflowError:
+        raise OverflowError(f"{n} is beyond binary64's largest number (A0.2)") from None
+    return math.nextafter(rounded, math.inf) if int(rounded) < n else rounded
+
+
+def _sum_up(a, b):
+    """A float at or above the exact sum of the nonnegative floats a and b (A0.8): TwoSum gives
+    s + e = a + b exactly, and s is the sum when e <= 0, the float above s otherwise."""
+    s, e = _two_sum(a, b)
+    return math.nextafter(s, math.inf) if e > 0.0 else s
+
+
 def _corner_low(p, e):
     """A lower bound on the exact product a*b, whose float product is p and exact error e (A0.8).
 
@@ -299,26 +327,28 @@ class Quantity:
     def __init__(self, value, dimension=DIMENSIONLESS, radius=0.0):
         if not _is_number(value):
             raise TypeError(f"a quantity's value is a real number, not {value!r}")
+        below = above = 0.0  # an integer binary64 cannot hold: how far the exact integer may lie
         if isinstance(value, int):
-            # A0.10: an integer is taken when binary64 holds it exactly, 2**60 among them,
-            # and refused when it does not, 2**53 + 1 among them: the value stays the number given
+            # A0.10, A0.8: an integer binary64 holds exactly, 2**60 among them, is taken as it is;
+            # one it does not, 2**53 + 1 among them, is a range holding it: the nominal value is
+            # the nearest float f, and the integer lies on one side of f by the exact integer
+            # difference, rounded up to a float, so the range reaches that far on that side only
             try:
-                exact = int(float(value)) == value
+                nearest = float(value)
             except OverflowError:
                 raise OverflowError(f"{value} is beyond binary64's largest number (A0.2)") from None
-            if not exact:
-                raise ValueError(f"{value} has no exact binary64 value (A0.10)")
+            gap = int(nearest) - value
+            if gap != 0:
+                reach = _float_up(abs(gap))
+                below, above = (reach, 0.0) if gap > 0 else (0.0, reach)
+            value = nearest
         if not _is_number(radius):
             raise TypeError(f"a radius is a real number, not {radius!r}")
         if isinstance(radius, int):
             # A0.10, A0.8: an integer radius is rounded to the float at or above it, since int to
             # float rounds to nearest: when the float lies below the integer, the integer lies
             # between that float and the next one up, and the next one up holds it
-            try:
-                rounded = float(radius)
-            except OverflowError:
-                raise OverflowError(f"{radius} is beyond binary64's largest number (A0.2)") from None
-            radius = math.nextafter(rounded, math.inf) if int(rounded) < radius else rounded
+            radius = _float_up(radius)
         if not isinstance(dimension, Dimension):
             raise TypeError(f"a quantity's dimension is a Dimension, not {dimension!r}")
         if not (math.isfinite(value) and math.isfinite(radius)):
@@ -329,10 +359,12 @@ class Quantity:
             raise ValueError(f"a radius cannot be negative: {radius!r}")
         value = float(value)
         radius = float(radius)
-        # A0.8: the ends value ∓ radius, rounded outward by the sign of TwoSum's exact error
-        s_lower, e_lower = _two_sum(value, -radius)
+        # A0.8: the ends value ∓ radius, rounded outward by the sign of TwoSum's exact error; the
+        # radius grows on the side an inexact integer lies, by its gap to the float, rounded up
+        reach_below, reach_above = _sum_up(radius, below), _sum_up(radius, above)
+        s_lower, e_lower = _two_sum(value, -reach_below)
         lower = math.nextafter(s_lower, -math.inf) if e_lower < 0.0 else s_lower
-        s_upper, e_upper = _two_sum(value, radius)
+        s_upper, e_upper = _two_sum(value, reach_above)
         upper = math.nextafter(s_upper, math.inf) if e_upper > 0.0 else s_upper
         if not (math.isfinite(lower) and math.isfinite(upper)):  # A0.2: an end past binary64
             raise OverflowError(

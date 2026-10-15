@@ -48,7 +48,9 @@ def test_the_patriot_clock_after_100_hours_lags_0_3433_seconds():
     lag = scene.register_lag()
     # 3.6e6 tenths x 0.1 x 2**-20 s = 5625/16384 s, held within the range of fl(0.1) x 3.6e6
     assert lag.lower <= float(Fraction(360000, 2**20)) <= lag.upper
-    assert lag.radius < 3e-11
+    # decimal 0.1's ends lie on binary64's grid since F12b (tier 0 re-opening 16), one step
+    # of 2**-56 s about fl(0.1); 3.6e6 of them give 3.6e6 x 2**-56 s = 4.996e-11 s (3e-11 before)
+    assert lag.radius < 5.0e-11
     assert f"{lag.value:.4f}" == "0.3433"  # GAO, Appendix II, 100 hours
 
 
