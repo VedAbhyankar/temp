@@ -447,3 +447,32 @@ def test_a_unit_vectors_components_lie_within_minus_one_and_one_by_every_metric(
     # a range which misses [-1, 1] altogether is a bug in the enclosure, and is refused (A1.3)
     with pytest.raises(ValueError, match="A1.3"):
         _within_unit(Quantity(2.0, DIMENSIONLESS, 0.5))
+
+
+def test_the_euclidean_direction_is_its_exact_hull_and_a_vector_near_zero_has_none():
+    """Rigour sweep, audit G2: u_i = v_i / sqrt(v_i^2 + s) over the box of the ranges (section
+    4.4). (1 +- 0.1, 0) m points along x to within 1e-15; (3 +- 0.01, 4 +- 0.01) m holds
+    (0.6, 0.8), each part narrower than 0.005 (the exact hull: 0.0045 in x, 0.0034 in y)."""
+    from engine.tier0_kinematics_scalar.quantity import IndeterminateError
+    from engine.tier1_vectors.metric import EUCLIDEAN
+
+    along = EUCLIDEAN.direction(Vector2(Quantity(1.0, METRE, 0.1), Quantity(0.0, METRE)))
+    assert abs(along[0].lower - 1.0) < 1e-15 and along[0].upper == 1.0
+    assert along[1].lower <= 0.0 <= along[1].upper
+
+    u = EUCLIDEAN.direction(Vector2(Quantity(3.0, METRE, 0.01), Quantity(4.0, METRE, 0.01)))
+    assert u[0].lower <= 0.6 <= u[0].upper and u[1].lower <= 0.8 <= u[1].upper
+    assert u[0].upper - u[0].lower < 0.005 and u[1].upper - u[1].lower < 0.005
+    assert u[0].upper - u[0].lower > 0.0044 and u[1].upper - u[1].lower > 0.0033
+
+    # a negative part: (-3, 4) mirrors (3, 4) in x
+    m = EUCLIDEAN.direction(Vector2(Quantity(-3.0, METRE, 0.01), Quantity(4.0, METRE, 0.01)))
+    assert m[0].lower <= -0.6 <= m[0].upper and m[1].lower <= 0.8 <= m[1].upper
+    assert m[0].upper - m[0].lower < 0.005
+
+    # the box holds the zero vector: the direction is refused (A1.28)
+    with pytest.raises(IndeterminateError, match="A1.28"):
+        EUCLIDEAN.direction(Vector2(Quantity(0.0, METRE, 0.1), Quantity(0.0, METRE, 0.1)))
+    # a single axis: +-1
+    one = EUCLIDEAN.direction(Vector(Quantity(2.0, METRE, 0.1)))
+    assert one[0].lower <= 1.0 <= one[0].upper and one[0].upper == 1.0

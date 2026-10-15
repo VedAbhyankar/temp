@@ -12,8 +12,10 @@ Minkowski product, whose square may be negative or zero and so is no norm.
 Derivation: docs/tier_notes/tier1.md, re-opening 3, and docs/tier_notes/tier5.md.
 """
 
+import math
+
 from engine.tier0_kinematics_scalar.quantity import IndeterminateError, Quantity, _make, _up, sqrt
-from engine.tier1_vectors.vector import Vector, _nonnegative
+from engine.tier1_vectors.vector import Vector, _nonnegative, _square
 
 
 def largest(values):
@@ -58,6 +60,50 @@ def _within_unit(q):
     return Quantity.from_ends(min(max(q.value, low), high), low, high, q.dimension)
 
 
+def _corner(v, s, dimension):
+    """f(v, s) = v / sqrt(v^2 + s) from the exact floats v and s: an enclosure (A0.8, A1.28).
+
+    The square, the sum, the root and the quotient are each a quantity's outward-rounded
+    operation, so the result holds the exact value.
+    """
+    x = Quantity(v, dimension)
+    return x / sqrt(x * x + Quantity(s, dimension * dimension))
+
+
+def _euclidean_direction(v):
+    """The Euclidean unit vector's components, each at its exact hull (A1.3, audit section 4.4).
+
+    Write u_i = f(v_i, s) = v_i / sqrt(v_i^2 + s), s = sum over j != i of v_j^2 >= 0. Then
+    df/dv_i = s / (v_i^2 + s)^(3/2) >= 0 and df/ds = -v_i / (2 (v_i^2 + s)^(3/2)), which has
+    the sign of -v_i. Over the box v_i in [p, q], s in [s0, s1] the least value is f(p, s1) for
+    p >= 0 and f(p, s0) for p < 0; the largest is f(q, s0) for q >= 0 and f(q, s1) for q < 0.
+    Each corner is an enclosure, and its lower (least) or upper (largest) end bounds the hull.
+    """
+    parts = []
+    for i, c in enumerate(v.components):
+        others = None
+        for j, other in enumerate(v.components):
+            if j != i:
+                square = _square(other)
+                others = square if others is None else others + square
+        if others is None:  # one axis: s = 0 exactly
+            others = Quantity(0.0, c.dimension * c.dimension)
+        s0, s1 = max(others.lower, 0.0), others.upper
+        p, q = c.lower, c.upper
+        if p <= 0.0 <= q and s0 == 0.0:  # A1.28: the box holds the zero vector
+            raise IndeterminateError(
+                "a direction needs a vector surely away from zero, and the range of "
+                f"{v!r} holds it (A1.28)"
+            )
+        low = _corner(p, s1 if p >= 0.0 else s0, c.dimension).lower
+        high = _corner(q, s0 if q >= 0.0 else s1, c.dimension).upper
+        nominal = c.value / math.sqrt(sum(x.value * x.value for x in v.components))
+        parts.append(
+            _within_unit(Quantity.from_ends(min(max(nominal, low), high), low, high))
+        )
+    return type(v)(*parts)
+
+
 class Metric:
     """A norm of displacements: a vector's length, and the distance between two places (A1.3)."""
 
@@ -94,6 +140,12 @@ class Metric:
 
         It is the direction a force given as a cause points along (Tier 5's force formulation).
         """
+        if (
+            self.name == "euclidean"
+            and root is None
+            and all(type(c) is Quantity for c in v.components)
+        ):
+            return _euclidean_direction(v)  # A1.28: refused where the range holds zero
         return (v * (1.0 / self.length(v, root))).map(_within_unit)
 
     def __repr__(self):
