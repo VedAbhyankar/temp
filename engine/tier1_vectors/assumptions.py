@@ -184,9 +184,13 @@ ASSUMPTIONS = (
         "A1.13",
         "Velocities add",
         "The velocity of one body seen from another is the difference of their velocities, "
-        "with no limit on its size: Galilean relative motion.",
-        [f"{_CALCULATOR}.relative_velocity"],
+        "with no limit on its size: Galilean relative motion. Its first omitted term, "
+        "|u + v| |u| |v| / c², is its model error (galilean_model_error), and a speed that may "
+        "reach c is refused, since Einstein's addition is then needed.",
+        [f"{_CALCULATOR}.relative_velocity", "engine.tier1_vectors.galilean.galilean_model_error"],
         [
+            "tests/test_tier1_galilean.py::test_the_first_omitted_term_of_the_train_and_the_throw_is_uv_over_c_squared_of_the_sum",
+            "tests/test_tier1_galilean.py::test_a_speed_that_may_reach_c_is_refused_by_the_check_of_a_1_13",
             f"{_MOTION}test_a_boat_crossing_a_100m_river_at_4m_per_s_in_a_3m_per_s_current_lands"
             "_75m_down",
             f"{_MOTION}test_rain_falling_at_8m_per_s_slants_at_10m_per_s_seen_from_a_car_doing_6",
