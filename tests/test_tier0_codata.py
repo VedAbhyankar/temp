@@ -7,6 +7,8 @@ record is Tier 0's (re-opening 20); Tier 11a reads its magnetic constant and mas
 
 import math
 
+import pytest
+
 from engine.tier0_kinematics_scalar import records
 from engine.tier11a_charge import units
 from engine.tier12_thermodynamics import units as tier12_units
@@ -66,8 +68,13 @@ def test_the_iers_table_1_1_figures_are_records_with_their_time_scales():
     gm_earth = table["GM of the Earth, TCG-compatible"]
     assert gm_earth.value.value == 3.986004418e14 and gm_earth.sigma.value == 8e5
     assert gm_earth.basis == "standard" and "TCG" in gm_earth.label
-    assert tier5_units.EARTH_GM.value == gm_earth.value.value  # read back bit for bit
-    assert tier5_units.EARTH_GM.radius == 3 * gm_earth.sigma.value
+    from engine.tier0_kinematics_scalar.records import tt_compatible
+
+    tt = tt_compatible(gm_earth)  # a geocentric scene reads the TT-compatible figure (item 107)
+    assert tier5_units.EARTH_GM.value == tt.value.value
+    assert tier5_units.EARTH_GM.radius >= 3 * tt.sigma.value
+    # the radius is three sigmas plus the scaled sigma's rounding and one outward step of the value
+    assert tier5_units.EARTH_GM.radius <= 3 * tt.sigma.value + 2 * math.ulp(tt.value.value)
     j2 = table["J2 of the Earth, zero tide"]
     assert j2.value.value == 1.0826359e-3 and j2.sigma.value == 1e-10
     assert tier5_units.EARTH_J2.value == j2.value.value
@@ -78,6 +85,20 @@ def test_the_iers_table_1_1_figures_are_records_with_their_time_scales():
     assert table["astronomical unit, TDB-compatible"].sigma.value == 3.0
     assert records.IERS_2010_DEFINED["L_G"].value == 6.969290134e-10  # defining, exact in TCG
     assert "IERS" in gm_earth.source.citation and "Table 1.1" in gm_earth.source.where
+
+
+def test_the_tt_compatible_geocentric_gm_is_the_exact_product_and_the_printed_value():
+    from fractions import Fraction
+
+    from engine.tier0_kinematics_scalar.records import tt_compatible
+
+    tcg = records.IERS_2010_TABLE_1_1["GM of the Earth, TCG-compatible"]
+    tt = tt_compatible(tcg)
+    exact = Fraction("3.986004418e14") * (1 - Fraction("6.969290134e-10"))  # GM_TCG (1 - L_G)
+    assert abs(tt.value.value - float(exact)) <= 2 * math.ulp(float(exact))  # the exact product
+    assert abs(tt.value.value - 3.986004415e14) <= 5e4  # Table 1.1's printed 3.986004415e14, to 10 digits
+    assert "TT" in tt.label and tt.sigma.value == pytest.approx(8e5 * (1 - 6.969290134e-10), rel=1e-12)
+    assert tt.range.radius >= 3 * tt.sigma.value  # the range carries three sigmas
 
 
 def test_the_si_defining_constants_are_exact():

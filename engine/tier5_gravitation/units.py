@@ -8,7 +8,11 @@ Sources: docs/tier_notes/tier5.md, "G, measured", "A planet, given by G M" and r
 """
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Dimension, Quantity
-from engine.tier0_kinematics_scalar.records import CODATA_2022, IERS_2010_TABLE_1_1
+from engine.tier0_kinematics_scalar.records import (
+    CODATA_2022,
+    IERS_2010_TABLE_1_1,
+    tt_compatible,
+)
 
 SIGMAS = 3  # a measured constant's range: three standard uncertainties either side (A5.2)
 
@@ -21,9 +25,10 @@ G = Quantity(
 
 GM = Dimension(length=3, time=-2)  # a gravitational parameter G M, m^3/s^2 (A5.43)
 _GM = GM
-# A5.2: IERS Table 1.1, TCG-compatible (records.IERS_2010_TABLE_1_1)
-_EARTH_GM_RECORD = IERS_2010_TABLE_1_1["GM of the Earth, TCG-compatible"]
-EARTH_GM = Quantity(_EARTH_GM_RECORD.value.value, _GM, radius=SIGMAS * _EARTH_GM_RECORD.sigma.value)
+# A5.2: a geocentric scene's GM is the TT-compatible figure of IERS Table 1.1's TCG value
+# (records.tt_compatible; item 107): GM_TT = GM_TCG (1 - L_G). Its range is its own three sigmas.
+EARTH_GM_TCG = IERS_2010_TABLE_1_1["GM of the Earth, TCG-compatible"]
+EARTH_GM = tt_compatible(EARTH_GM_TCG).range
 EARTH_RADIUS = Quantity(6371008.8, Dimension(length=1))
 # The Moon's G M, 4902.8001 km^3/s^2, sigma 1e-4 km^3/s^2. The GRAIL fields' headers on NASA's
 # PDS (grail-l-lgrs-5-rdr-v1, shadr, read 2026-10-08) give GL0660B 4902.80030556 +- 1.1e-5,

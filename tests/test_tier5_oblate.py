@@ -54,7 +54,9 @@ def test_the_engines_j2_and_equatorial_radius_are_the_figures_iers_prints():
     for constant, label in ((EARTH_J2, "IERS 2010: J2"),
                             (EARTH_EQUATORIAL_RADIUS, "IERS 2010: the equatorial radius")):  # fmt: skip
         assert constant.value == shape[label].value.value
-        assert abs(constant.radius - SIGMAS * shape[label].sigma.value) <= 1e-12 * constant.radius
+        # three sigmas of the record, and one outward step of the value: the radius rounds outward
+        sigma = shape[label].sigma.value
+        assert SIGMAS * sigma <= constant.radius <= SIGMAS * sigma + 2 * math.ulp(constant.value)
 
 
 def test_an_oblate_field_needs_a_centred_planet():
