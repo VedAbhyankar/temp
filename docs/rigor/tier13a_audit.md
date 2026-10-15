@@ -140,3 +140,377 @@ R6, plain numbers for quantities (3): 3 defects. cavity.py:146 and 152, `length`
 Outside the 41, the preset `simulation/presets/tier13a_diffusion.py` holds three R3 rows: line 23, D = 4.25e-10 m²/s
 of Culbertson et al. (2002), is a measured figure for a dataset record with its uncertainty (a defect, with D17);
 `RELEASE` (line 24) and `STREAM_CENTRE` (line 56) are settings, false positives.
+
+## 3. Dimensions, vector notation and named laws
+
+Dimensions. The engine's diffusion and advection work on plain floats in SI by the caller's convention, the cavity in
+its own units (lengths in L, speeds in U, times in L/U), and the projection carries one dimension for a whole
+`VelocityField`, read out by `at` as Quantities. The simulation's dye grid checks every input's dimension at entry
+(`require` with kg/m³, m, s, m²/s and m/s) and holds there. The defects are D9 (a tolerance in the wrong unit, the
+pressure's dimension misnamed, the cavity's lengths as floats) and D17 (`gaussian`'s mass a plain float).
+
+Vector notation. The theory's velocity is a vector field; the code holds two component grids, as Tier 11c's Yee grid
+does, and `at` reads a place as a `Vector2` of Quantities. On the MAC grid u and v live at different places, so a
+vector at one place is an interpolation (the branch's `velocities()` averages two faces), a model error of order h²
+that no label carries. The operators are component stencils; a named divergence, gradient and Laplacian on one field
+type that carries the staggering waits on `mathematics_advanced.md` 2.5 (G2).
+
+Named laws. Chorin's projection (Math. Comp. 22, 745-762, 1968) and Harlow and Welch's MAC grid (Phys. Fluids 8,
+2182-2189, 1965) are cited in the docstrings; incompressibility is the named `divergence` and `max_divergence`. Fick's
+flux and the Navier–Stokes momentum rate are inline (G5).
+
+## 4. The proofs the sprints rest on
+
+γ_k = ku/(1 − ku), u = 2⁻⁵³ (Higham, Accuracy and Stability of Numerical Algorithms, 2nd ed., 2002, lemma 3.1).
+
+### 4.1 FTCS's rounding radius (D1, S6)
+
+The step computes fl(c_i + fl(r·fl(fl(c_(i+1) − 2c_i) + c_(i−1)))), where 2c_i is exact. Each term passes through at
+most four roundings, so the computed value differs from the exact step of the computed input by at most
+γ₄(|c_i| + r(|c_(i+1)| + 2|c_i| + |c_(i−1)|)) ≤ γ₄(1 + 4r)‖ĉ‖∞. For r ≤ 1/2 the exact step S has non-negative
+coefficients r, 1 − 2r, r (at an end, 1 − r and r) summing to 1, so ‖Sx‖∞ ≤ ‖x‖∞. The error obeys e_(n+1) = Se_n +
+δ_n, hence
+
+  ‖e_N‖∞ ≤ γ₄(1 + 4r) Σ_(n<N) ‖ĉ_n‖∞ ≤ N γ₄(1 + 4r) max_n ‖ĉ_n‖∞,
+
+an a posteriori radius read from the computed values. The run: 900 checks, 0 failures, worst 0.116 of the bound. The
+scheme runs at the float r, which differs from D·dt/dx² by at most γ₃ of itself: that difference is a change of D by
+the same share and joins D's own range (S9).
+
+### 4.2 Upwind's rounding radius (D1, S7)
+
+For u ≥ 0 the step computes c_i − ρ̂·(F_i − F_(i−1)), F_i = fl(u c_i), ρ̂ = fl(dt/dx). With ρ̂ taken as given, the
+exact step is (1 − Ĉ)c_i + Ĉc_(i−1), Ĉ = ρ̂|u|, and the four roundings (the two fluxes count once, each term passing
+through one) give at most γ₄(1 + 2Ĉ)‖ĉ‖∞ per step. ‖S‖∞ = |1 − Ĉ| + Ĉ, which is 1 for Ĉ ≤ 1 and 2Ĉ − 1 above it; with
+S2's tolerance and ρ̂'s own rounding Ĉ ≤ (1 + 5.0001u)(1 + u) ≤ 1 + 6.001u, so ‖S‖∞ ≤ 1 + 13u and
+
+  ‖e_N‖∞ ≤ (1 + 13u)^N · N γ₄(1 + 2Ĉ) max_n ‖ĉ_n‖∞.
+
+The run's worst, 1.35 N u M, lies inside 12 N u M.
+
+### 4.3 Crank–Nicolson's radius by Varah's bound (D1, S8)
+
+The explicit half takes four roundings: at most γ₄(1 + 2r)‖ĉ‖∞. For the solve, form the residual ρ = d̂ − A x̂ of
+Thomas's result against the matrix of the float r (diagonal 1 + r, 1 + r/2 at the ends, off-diagonals −r/2), each
+entry formed in floats with its rounding counted, so |ρ̂ − ρ| ≤ γ₄(|A||x̂| + |d̂|). A is strictly diagonally dominant
+with min_i(|a_ii| − Σ_(j≠i)|a_ij|) = 1 in every row, so ‖A⁻¹‖∞ ≤ 1 (Varah, Linear Algebra Appl. 11, 3-5, 1975) and
+
+  ‖x̂ − A⁻¹d̂‖∞ ≤ ‖ρ̂‖∞ + γ₄‖|A||x̂| + |d̂|‖∞.
+
+Propagation: for r ≤ 1 the step is non-expansive in the largest magnitude (H3), and the per-step bounds add; for r > 1
+it is non-expansive in the 2-norm, so the sum of the per-step bounds is multiplied by √n. The residual costs one pass
+of n places a step.
+
+### 4.4 The truncation and Lax and Richtmyer's theorem (D5, S11, S12)
+
+The modified equations, from Taylor's theorem with c_tt = D²c_xxxx:
+
+- FTCS: c_t = D c_xx + (D dx²/12)(1 − 6r) c_xxxx + O(dx⁴);
+- Crank–Nicolson: c_t = D c_xx + (D dx²/12) c_xxxx + O(dt²) + O(dx⁴);
+- upwind: c_t + u c_x = (u dx/2)(1 − C) c_xx + O(dx²) (Warming and Hyett, 1974).
+
+Each scheme is consistent at that order and stable in the norm of H2, H3 or H6; the problems are linear and well
+posed, so by Lax and Richtmyer's equivalence theorem (Comm. Pure Appl. Math. 9, 267-293, 1956) each converges at its
+order. A proven bound for FTCS at r ≤ 1/2: the local truncation τ obeys |δ²c/dx² − c_xx| ≤ (dx²/12) max|c_xxxx| over
+the stencil and |(c^(n+1) − c^n)/dt − c_t| ≤ (dt/2) D² max|c_xxxx| (Taylor with the mean-value remainder), and the
+step is non-expansive, so
+
+  ‖c_grid(T) − c(T)‖∞ ≤ T (D dx²/12 + D² dt/2) max_(x, t ≤ T) |c_xxxx|.
+
+For the Gaussian release |c_xxxx| is largest at the peak, 3c(0, t)/σ⁴ with σ² = 2Dt (|He₄(x)|e^(−x²/2) is largest at
+x = 0, where it is 3). Crank–Nicolson has the same form in the 2-norm with the √n of 4.3, or in the largest magnitude
+for r ≤ 1, with D dx²/12 + D³dt²/12 max|c_xxxxxx|/max|c_xxxx| in the bracket. The leading-term estimate (the table of
+section 1) is 2.4 to 2.6 times the observed error; the proven bound is wider, about 5 times the estimate at r = 1/4.
+For data with no closed form the bound needs max|c_xxxx|, which the grid's fourth difference gives as a labelled
+estimate.
+
+### 4.5 The bounded grid's images (D6, S10)
+
+The mirrored ghost puts a no-flux wall half a place beyond each end, at x = ±W, W = n dx/2. A release at 0 on that
+interval is the image sum Σ_k G(x − 2kW, t), all images of one sign. The first omitted terms against the unbounded
+closed form are k = ±1; relative to the peak, e^(−(2W − |x|)²/4Dt), largest at a wall: e^(−W²/2σ²). The series
+decreases at every term, so `docs/DATA.md` gives no refusal: the image term is the model error, and the image sum
+itself can serve as the closed form on the bounded grid.
+
+### 4.6 The Courant tolerance (D2, S2)
+
+dt = fl(dx/|u|) has exact C = 1 + δ₀, |δ₀| ≤ u, and the computed C = fl(fl(|u|·dt)/dx) is at most (1 + u)³ ≤ 1 + γ₃
+(measured worst 2.00u). Accepting a computed C ≤ 1 + γ₃ admits an exact C of at most (1 + γ₃)/(1 − u)² ≤ 1 + 5.0001u,
+whose growth per step 4.2 carries. `CFL_TOLERANCE = γ₃` is then derived; the present 1e-12 admits C up to 1 + 1e-12,
+a growth 1 + 2e-12 per step that nothing counts.
+
+### 4.7 The cavity's step on every face (D8, S16)
+
+Frozen at the step's start, the predictor for u at a face is a combination of the face and its neighbours with
+coefficients 1 − dt((|u| + |v̄|)/h + 4ν/h²), dt|u|/h, dt|v̄|/h and dtν/h² (four times), v̄ the averaged v. All are
+non-negative when s = max_faces dt((|u| + |v̄|)/h + 4ν/h²) ≤ 1, and likewise for v; the linearised step is then
+non-expansive in the largest magnitude. `stable_time_step` meets s ≤ 0.9 only while |u| + |v̄| ≤ 2U; the check of s on
+every step replaces that hypothesis. The frozen-coefficient condition is the linearised step's: for the non-linear
+step it is a labelled estimate.
+
+### 4.8 The steady criterion (D10, S18)
+
+If the slowest mode decays as e^(−λt), the state differs from its steady limit by about u_t/λ, so stopping at a rate ε
+leaves ε/λ: a labelled estimate. λ comes from the run, from the ratio of the rates over a window, rate(t + τ)/rate(t) =
+e^(−λτ). At n = 16 the minimum moved 2.85e-4 between the stops at 1e-3 and 1e-5. Carried as a model error, ε/λ makes
+the choice of ε decide no verdict.
+
+### 4.9 The odd periodic grid (D15, S14)
+
+For odd n, i ↦ i + 2 mod n is one cycle, so the stride-two stencil couples every place and the null space is the
+constants. The eigenvalues of −L are (sin²(2πk₁/n) + sin²(2πk₂/n))/h², and sin(2πk/n) = 0 only at k = 0; the smallest
+non-zero |sin(2πk/n)| is at 2k = n ± 1, where it is sin(π/n). So λ₁ = sin²(π/n)/h² for odd n and sin²(2π/n)/h² for
+even n.
+
+## 5. The simulation's checks
+
+| id | where | how it is enforced | verdict |
+|---|---|---|---|
+| A13a.0.1 | grid_field.py:77-80, 109-110 | two places or more; a spacing above zero | the raises lack the id (D3); the six spreads unchecked (D6) |
+| A13a.0.2 | grid_field.py:113-114, 47 | D above zero; r from the nominal values | the raise lacks the id (D3); the ranges dropped (D17) |
+| A13a.0.3 | grid_field.py:120-125 | r from the worst ends at most 1/2, named | holds; the float decision is D2 |
+| A13a.0.4 | grid_field.py:118-119 | the scheme's name | the raise lacks the id; a setting checked (INPUT) |
+| A13a.1.1 | grid_field.py:84-94, 126, 133 | C from the worst ends at most 1, named | holds; `CFL_TOLERANCE` is D2 |
+| A13a.1.2, A13a.1.3 | grid_field.py:65-70 | each tick an upwind step, then a diffusion step | the ends' mismatch (D7) |
+| A12.66 | grid_field.py:59-63 | the grid steps to the scene's clock | the `+ 1e-9` (D2) |
+| A13a.1.1 | brownian.py:48, 107, 122, 168-169 | the drift's dimension by `require` | holds as a dimension check; "carried exactly" (D4) |
+
+## 6. The open branch `wip/tier13a`, for its sweep
+
+Three commits beyond `main` (dd4a9fc3, e7e703dd, d744f030), 14 files, 774 lines added and 22 removed. Listed for
+planning; not audited line by line.
+
+| file | lines | what it adds | what its sweep will meet |
+|---|---|---|---|
+| engine/tier13a_continuum/cavity.py | +59 −22 | `run_to_steady` split into `start`, `step` and `rate` | `rate` is in m/s² (D9's unit; the constant's comment still says 1/s); the `n < 4` raise moves to `start` without the id (D3); every finding of section 2 on the cavity carries over |
+| simulation/flow_grid.py | +213 | `FlowField`, `FlowMixin.add_flow` for the vortex and the cavity | cites "A13a.2", an id the registry does not hold; `_check_positive` and the `n` type check raise without an id; the cavity's bound is worked from the nominal lid while dt is checked by its upper end; Re a plain float; the `+ 1e-9`; one rounding of radius per velocity (D1); a centre's velocity as the mean of two faces, an O(h²) interpolation unlabelled; the box 2π a float with the sine's argument "taken as a number"; `CFL_TOLERANCE` reused (D2) |
+| simulation/presets/tier13a_flow.py | +54 | the vortex and the cavity presets | run figures written in code ("met at 7.63 s", "602 steps of 0.01267 s", "off by about 0.02"), to be read from the runs; Ghia's figure beside the run (D12) |
+| simulation/presets/explainers/LID_DRIVEN_CAVITY.md, TAYLOR_GREEN_PROJECTED.md | +87 | the two explainers | Ghia's UNVERIFIED figure; to wait on S20's record |
+| simulation/system_readings.py | +26 | `flow` rows for the view | reads `.value` alone, the radii dropped |
+| `simulation/scene.py`, `simulation/presets/__init__.py` | +4 −1 | registration | none expected |
+| viz/flow_view.py, viz/systems_view.py | +78 −2 | the arrows view | to confirm it computes nothing |
+| tests/test_tier13a_flow_presets.py, test_tier13a_flow_scene.py, test_viz_flow.py | +259 | the branch's tests | to be extended with each branch sprint |
+| docs/tier_notes/tier13a.md | +15 | the flows in the notes | the word style and the figures' sources |
+
+The branch's sweep, after `main`'s Sprints 1 to 5 and rebased on them: B1, "A13a.2" replaced by A13a.2.1 or A13a.2.2
+on each line and an id on every raise; B2, the cavity's bound from `lid.upper` and Re a checked number; B3, the
+face-to-centre mean labelled as a model error, the velocities carrying the radius of S6 to S8 once those land; B4, the
+presets' figures read from runs, Ghia from S20's record. Its merge stays frozen until Tier 13a passes the gate
+(`rigor_sweep.md`, section 5).
+
+## 7. The fix sprints, in order
+
+Each sprint is one worker's 5 to 10 minutes, with a test that would have caught the defect. Line numbers are those of
+6fef1932. Each refusal is written as a raise whose message names the id, with a comment `# enforce: KIND` naming its
+kind by `creative_mode.md` section 2, so that S25 converts it to `enforce(id, holds, message, Error, lift=KIND)` line
+for line once `enforcement.py` lands. None touches `quantity.py` or another tier's registry, so the sprints run beside
+other tiers'.
+
+### Sprint 1: the explicit bound on the floats' exact values (D2, A13a.0.3)
+
+In `diffusion.py`, `diffusion_number` returns the float r rounded up: r = D·dt/(dx·dx) in floats, then, while
+`Fraction(r) < Fraction(D) * Fraction(dt) / Fraction(dx) ** 2`, `r = math.nextafter(r, math.inf)`. A float r ≤ 1/2
+then implies the exact r ≤ 1/2, since 1/2 is a float. `largest_stable_time_step` returns dt = dx·dx/(2D), stepped down
+by `math.nextafter(dt, 0.0)` while `Fraction(D) * Fraction(dt) > Fraction(dx) ** 2 / 2`. The comment on line 73 names
+the derivation ("r rounded up: the float bound implies the exact one"). Test, in `tests/test_tier13a_diffusion.py`: D =
+6.321805352961522, dx = 0.06008145054721239: `explicit_step` takes the step at `largest_stable_time_step`'s dt, and
+refuses one float above it naming A13a.0.3.
+
+### Sprint 2: the Courant tolerance derived (D2, A13a.1.1)
+
+`CFL_TOLERANCE = 3 * UNIT_ROUNDOFF / (1 - 3 * UNIT_ROUNDOFF)` (UNIT_ROUNDOFF = 2⁻⁵³ from Tier 0), its line naming
+section 4.6: "γ₃: dt = fl(dx/|u|) and C's two roundings; an exact C up to 1 + 5.0001u is admitted, its growth carried
+in the radius". Test: 10⁴ random pairs (u, dx) with dt = dx/|u| are accepted; dt·(1 + 1e-14) is refused naming
+A13a.1.1.
+
+### Sprint 3: the refusals with their ids (D3)
+
+Every raise of D3's list names its id in the message, with its kind: diffusion.py:35 (A13a.0.1; count INPUT, dx HELD,
+two raises), 44 (A13a.0.2, HELD: a square root of a non-positive), 52 (A13a.0.2; dx HELD, D and dt INPUT), 59
+(A13a.0.3, HELD), 74 (A13a.0.3, PRECONDITION: in creative mode the unstable scheme runs and its radius is withdrawn,
+item 88 (3)), 86 (A13a.0.4, INPUT), 100 (A13a.0.1, HELD), 128 (A13a.0.2 in place of A13a.0.5, INPUT), 145 (A13a.0.5,
+HELD), 153 (A13a.0.5, HELD); advection.py:41 (A13a.1.1; dx HELD, dt INPUT), 50 (A13a.0.1, INPUT), 53 (A13a.1.1,
+PRECONDITION); projection.py:87 (A13a.1.1, PRECONDITION), 137 (A13a.2.1, HELD); cavity.py:156 (A13a.2.2, INPUT), 195,
+221, 235, 240 (A13a.2.2, HELD); grid_field.py:80 (A13a.0.1, INPUT), 110 (A13a.0.1, HELD), 114 (A13a.0.2, INPUT), 119
+(A13a.0.4, INPUT). Test: one call per id with a bad input, each `pytest.raises(ValueError, match="A13a...")`.
+
+### Sprint 4: the registry (D4)
+
+A13a.0.4 and A13a.0.5: "a theorem: no check is possible beyond r above zero; the tests named verify it". A13a.1.2 and
+A13a.1.3: "a construction of the step: no check is possible". A13a.0.5's measured figures move to a test that computes
+them. A13a.1.1's "carried exactly" becomes "carried by one float addition per interval, rounded". A13a.2.2's
+UNVERIFIED figure waits on S20. Test: `tests/test_tier13a_assumptions.py` checks that every 13a entry names an
+enforcing line or a reason.
+
+### Sprint 5: the units of the pressure and of the steady rate (D9)
+
+`STEADY_TOLERANCE`'s comment: "U²/L (m/s² for L = 1 m and U = 1 m/s): a rate of change of velocity"; the
+docstrings at cavity.py:11-12 and assumptions.py:159 say the right side is div u* and φ = dt·p; projection.py:6 says p
+is dt times the pressure over density, in m²/s. The cavity's registry entry declares its units (L, U, L/U) and
+`stable_time_step` and `run_to_steady` lose `length` (the cavity is the unit square in those units) or take Quantities.
+Test: `run_to_steady` with a `length` keyword raises `TypeError`, and the registry text of A13a.2.2 holds "U^2 / L".
+
+### Sprint 6: FTCS's rounding radius (D1, section 4.1)
+
+`diffusion.explicit_radius(steps, r, largest)` returns steps·γ₄(1 + 4r)·largest, rounded up, with section 4.1's
+proof in its docstring; `run` returns the grid and the radius when asked (`with_radius=True`), the largest value
+tracked step by step. Test: the scratch check of section 1 (40 places, 60 steps, r = 0.5, against `Fraction`): every
+error within the radius.
+
+### Sprint 7: upwind's rounding radius (D1, section 4.2)
+
+`advection.upwind_radius(steps, courant, largest)` returns (1 + 13u)^steps · steps·γ₄(1 + 2C)·largest, rounded up;
+`run` carries it as in S6. Test: against `Fraction`, C = 1 and C = 0.7, 60 steps: every error within the radius.
+
+### Sprint 8: Crank–Nicolson's radius (D1, section 4.3)
+
+`crank_nicolson_step` returns, when asked, the step's bound: the explicit half's γ₄(1 + 2r)‖c‖∞ plus the solve's
+‖ρ̂‖∞ + γ₄‖|A||x̂| + |d̂|‖∞ (Varah's ‖A⁻¹‖∞ ≤ 1); `run` adds them, times √n for r > 1. Test: against `Fraction` at r
+= 0.5, 2.66 and 10, 30 steps: every error within the sum.
+
+### Sprint 9: the dye grid's readings carry their radius and the inputs' ranges (D1, D17)
+
+`GridField` carries the radius of S6 to S8; `field_profile` returns each c as a Quantity of that radius, the places
+with their one rounding, the total with the fsum's rounding and the radius times n·dx. The run at nominal D, dx and dt
+carries D's range as a labelled estimate: |∂c/∂D|·ΔD from the closed form's derivative where the profile is a release,
+else from runs at D's ends. Test: the DYE_SPREADS preset's reading at 1000 s holds the closed form within radius plus
+model error, and its radius is above zero.
+
+### Sprint 10: the bounded grid's image term (D6, section 4.5)
+
+`diffusion.image_term(half_width, diffusivity, t)` returns e^(−W²/(2σ²)) as a labelled model error (the first omitted
+image, relative to the peak); A13a.0.1's "six spreads" is replaced by it; the dye grid's reading carries it. Test: at W
+= 6σ it is 1.523e-8 to four figures; the grid against the closed form agrees within the image term plus S11's bound.
+
+### Sprint 11: the grid as a field, its criterion and its bound (D5, item 86, section 4.4)
+
+Register A13a.0.6, "A grid of concentrations as a field": the criterion σ/dx (places per spread) and r, Lax and
+Richtmyer's theorem, the bound of section 4.4. `diffusion.truncation_bound(scheme, D, dx, dt, T, fourth)` returns it,
+`fourth` the bound of |c_xxxx| (3c(0, t)/σ⁴ for a release). The refusal follows `docs/DATA.md`: where the bound's
+series stops decreasing, σ/dx below about 1, `enforce("A13a.0.6", ..., lift=PRECONDITION)`. Test: the four runs of
+section 1: the observed error within the bound, and the bound falls by 4 when dx halves at fixed r.
+
+### Sprint 12: upwind's numerical diffusion carried (D5, A13a.1.1)
+
+The dye grid's reading carries D_num = |u|dx(1 − C)/2 and the variance's model error 2D_num·t, labelled (Warming and
+Hyett). Test: the stream preset at C = 1 reports zero; at C = 0.5 the variance's growth lies within 2(D + D_num)t and
+the label.
+
+### Sprint 13: the split step on one ring (D7, A13a.1.3)
+
+`diffusion.crank_nicolson_periodic_step(c, r)`: the cyclic tridiagonal solve by Sherman and Morrison's formula on
+Thomas's algorithm; `split_step` and the dye grid's tick with a current use it, so both operators are circulant and
+commute, and A13a.1.3's claim holds on the grid. Test: on a ring of 64 places, advection then diffusion and diffusion
+then advection agree within the two radii.
+
+### Sprint 14: the odd periodic grid (D15, section 4.9)
+
+`projection.smallest_eigenvalue(n, h)` returns sin²(2π/n)/h² for even n and sin²(π/n)/h² for odd n; `solve_poisson`'s
+docstring states both cases, the null space and the rate. Test: for n = 5 and 6, the formula against the least non-zero
+eigenvalue listed from (sin²θ₁ + sin²θ₂)/h² over every k.
+
+### Sprint 15: the painted vortex on ranges (D16)
+
+`taylor_green` paints each value with Tier 0's sine and cosine on ranges and keeps the float with its radius; the
+painted divergence's bound is the radius over h. Test: at n = 32 the painted divergence lies within that bound, and the
+advected one (0.097) far above it.
+
+### Sprint 16: the cavity's step checked on every face (D8, section 4.7)
+
+`_predict` computes s and refuses s > 1 naming A13a.2.2 (PRECONDITION). Test: a state with u = 2 on the interior
+faces and the step of `stable_time_step(16, 1.0, 0.01)` is refused at the first step; the n = 16 run from rest is
+not.
+
+### Sprint 17: the Poisson residual decided with its rounding and carried (D11)
+
+`_worst_residual` and `_poisson_residual` return the residual and its rounding bound (γ₆ times the stencil's absolute
+sum over h², plus |b|'s rounding); the stop is decided on their sum; `project` and the cavity's step carry the
+divergence left as a Quantity in 1/s. The tolerances name their basis on their lines: "a setting of the run; the
+divergence left is carried as the incompressibility's model error". Test: after the projection at n = 32 the carried
+divergence holds the measured 9.75e-13.
+
+### Sprint 18: the steady criterion's model error, and no reading from a state not steady (D10, section 4.8)
+
+`run_to_steady` estimates λ from the rates of the last window and stores ε/λ on the state as a labelled model error;
+`centreline_minimum` and `centreline_value` refuse a state with `steady` False, naming A13a.2.2 (PRECONDITION). Test:
+`run_to_steady(16, 100.0, max_time=1.0)` gives a state the minimum refuses; at n = 16 the stored ε/λ is within a
+factor 2 of the measured shift 2.85e-4.
+
+### Sprint 19: the cavity's grid as a field (D5, D12, item 86)
+
+Register A13a.2.3, "The cavity's grid as a field": the cell Reynolds number Uh/ν and the places across the wall layer
+(about L/√Re thick); the model error of upwind's viscosity, ν_num/ν ≤ Uh/(2ν), carried on the state, labelled first
+order. Test: n = 16 at Re = 100 reports 6.25 and 3.125.
+
+### Sprint 20: Ghia as a dataset record, compared at the table's places (D12)
+
+A reading sprint first: Ghia, Ghia and Shin, J. Comput. Phys. 48, 387-411 (1982), Table I, read from the page. Then
+`simulation/datasets/cavity_ghia.py` holds the Re = 100 column (y and u at each of the 17 places), its source, its
+least count (1e-5 in u, 1e-4 in y, as printed) and its convention ("the source prints no uncertainty" if the page shows
+none); the test reads `centreline_value` at the table's places (0.2813, 0.4531, 0.5000, 0.6172 at least), each
+extrapolated over the three grids, and judges each with the model errors of S18 and S19 combined in quadrature, 3σ to
+agree. The least entry is no longer read as the profile's minimum.
+
+### Sprint 21: a fluid as a continuum (D13, item 86)
+
+Register A13a.2.4, "A fluid as a continuum": Kn = λ/L from the fluid's mean free path when the scene names a gas
+(Tier 12's mean free path), the wall slip of order Kn as a labelled model error, and the refusal where the
+Navier–Stokes description breaks down (Kn of order 0.1, a labelled order from Karniadakis, Beskok and Aluru,
+Microflows and Nanoflows, 2005, chapter 1, to be read). For the dye, the molecules per place and the fluctuation 1/√N
+as the concentration's model error. Test: air at 1 atm in a 1 µm cavity is refused naming A13a.2.4; in a 1 m cavity it
+runs.
+
+### Sprint 22: one Richardson (D14)
+
+After the calculus operators' sprint (`operators_inventory.md`), `richardson` moves beside Tier 5's as the three-grid
+form with an unknown order, its result a labelled estimate. Test: the pure power law of section 1.
+
+### Sprint 23: Fick's flux and the momentum rate named (G5)
+
+`diffusion.fick_flux(c, D, dx)` and `cavity.momentum_rate(...)` named and used by the steps. Test: the steps give the
+same values as before, bit for bit.
+
+### Sprint 24: Poiseuille's flow (G3)
+
+A reading sprint first: Poiseuille's 1846 memoir (Mémoires présentés par divers savants à l'Académie royale des
+sciences 9, 433-544) for his capillary data with their least counts, into a dataset record; then a channel on the MAC
+grid driven by a pressure gradient, whose steady profile is the parabola to rounding (the second difference is exact on
+a quadratic). Test: the steady profile within the radius of the parabola; the record's flow rates against Q = πR⁴ΔP/8ηL
+with the record's σ.
+
+### Sprint 25: through `enforce` (after `creative_mode.md` C1 and C2)
+
+Each raise written by S1 to S21 becomes one `enforce` call of its kind, `holds` from `decide` where a range decides.
+Test: in creative mode, an explicit step at r = 0.6 runs with its radius marked unbounded and the lift recorded.
+
+## 8. For the owner
+
+The core of Tier 13a is sound in exact arithmetic: the stability bounds of the three schemes, the conservation of the
+dye, Crank–Nicolson's pivots, the projection's divergence equal to its residual on both grids, and the no-slip ghosts.
+In floats the schemes stay close to exact arithmetic (900 FTCS checks against a proven radius, 0 failures). The
+defects are the absence of any radius or model error on the grids' values and readings (D1, D5), stability decided on
+floats (a returned step refused by its own scheme, D2), refusals without ids (D3), and the cavity's comparison: a
+figure from memory, compared as a different quantity, on grids where upwind's viscosity exceeds the physical one
+(D12).
+
+Seven questions.
+
+1. Ghia (D12). The figure −0.21090 is from memory and is the table's value at a table place. Recommended: read Table
+   I from the paper (S20), compare at the table's places, and add one modern fine-grid or spectral solution for the
+   minimum itself (to be read). The cavity's verdict is withheld until then.
+2. Ghia's own uncertainty. Their table prints none, and their 129 by 129 grid has its own error. Recommended: record
+   "the source prints none" once read, and carry Ghia's grid error as a model error estimated from the modern solution's
+   difference, sourced.
+3. The cavity's resolution (D12, S19). The cell Reynolds number is above 2 on every grid used, so the extrapolation
+   corrects 17 % with an estimate of 1.4 %. Options: (a) grids of 32, 48 and 64 (about eight times the run time, which
+   item 69 allows); (b) a second-order advection, a logged re-opening of 13a.2.2. Recommended: (a) now, (b) when a later
+   tier needs higher Re.
+4. The Poisson tolerances (D11). Recommended: keep them as settings and carry the divergence left as a model error
+   with its rounding (S17), so the setting decides no verdict; a setting is chosen once per preset.
+5. The split step (D7). Recommended: the periodic Crank–Nicolson (S13), which makes the commutator zero on the grid,
+   over a label on the ends' mismatch.
+6. Poiseuille (G3). Recommended: yes, after S20, with Poiseuille's 1846 data read from his memoir; plane Poiseuille
+   flow is a proven check of the MAC grid's viscous term.
+7. A fluid named (D13). The cavity has a Reynolds number and no fluid. Recommended: the cavity's preset names its fluid
+   from a dataset record (water or air, ν and λ with their sources), Re derived from it, and the Knudsen number checked
+   (S21).
