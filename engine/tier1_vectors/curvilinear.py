@@ -263,11 +263,33 @@ class Polar:
     __slots__ = ("r", "r_rate", "theta_rate", "r_accel", "theta_accel", "radial", "transverse")
 
 
+def _meet(present, direct, role):
+    """The range both enclosures hold, of the one quantity they both enclose (A1.23).
+
+    Both ranges hold the same exact value, so it lies in their intersection, whose lower end
+    is the larger of the two lowers and whose upper end is the smaller of the two uppers. The
+    nominal value is the present form's, clipped into the intersection, and the result is built
+    from its ends by Tier 0's `from_ends`. An empty intersection means one of the two
+    enclosures is wrong, and is refused (A1.23).
+    """
+    require(direct, present.dimension, role)
+    low = max(present.lower, direct.lower)
+    high = min(present.upper, direct.upper)
+    if low > high:  # A1.23: two enclosures of one value cannot miss each other
+        raise ValueError(f"the enclosures of {role} miss each other: {present!r} and "
+                         f"{direct!r} (A1.23)")  # fmt: skip
+    value = min(max(present.value, low), high)
+    return Quantity.from_ends(value, low, high, present.dimension)
+
+
 def polar_split(state, pole):
     """The polar split of a path's acceleration about `pole`, in a plane (A1.23).
 
         ṙ = v · r̂,   θ̇ = (r × v) / r²,   r̈ = (v · v + r · a - ṙ²) / r
         θ̈ = (r × a) / r² - 2 ṙ θ̇ / r
+
+    The parts are also taken by their direct forms, a_r = (d · a)/r and a_θ = (d × a)/r, and
+    each part's range is the intersection of its two forms (audit G1).
     """
     if state.r.axes != 2:  # A1.23: θ is an angle in a plane
         raise AxisCountError("the polar split is taken in a plane of two axes (A1.23)")
@@ -281,8 +303,15 @@ def polar_split(state, pole):
     out.theta_rate = d.cross(v) / (size * size)
     out.r_accel = (v.dot(v) + d.dot(a) - out.r_rate * out.r_rate) / size
     out.theta_accel = d.cross(a) / (size * size) - 2.0 * out.r_rate * out.theta_rate / size
-    out.radial = out.r_accel - size * out.theta_rate * out.theta_rate
-    out.transverse = size * out.theta_accel + 2.0 * out.r_rate * out.theta_rate
+    # A1.23, the direct forms (audit G1, section 4.3). With d = r - pole and r = |d| in a plane,
+    # d · a = r a_r and d × a = r a_θ, each an identity of the motion with each input entering
+    # once. Both forms enclose the same number, so the intersection of their ranges does too.
+    present_radial = out.r_accel - size * out.theta_rate * out.theta_rate
+    present_transverse = size * out.theta_accel + 2.0 * out.r_rate * out.theta_rate
+    out.radial = _meet(present_radial, d.dot(a) / size, "the radial acceleration")  # A1.23
+    out.transverse = _meet(
+        present_transverse, d.cross(a) / size, "the transverse acceleration"
+    )  # A1.23
     return out
 
 

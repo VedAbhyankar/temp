@@ -16,7 +16,7 @@ figure is a statement, and a comparison with it is undecided (A0.40). The Paris 
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, SECOND, decimal
+from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
 from engine.tier1_vectors.angles import PI
 from simulation.data import Dataset, Measurement, Source, stated
 
@@ -204,6 +204,13 @@ MOON_FACT_SHEET = Source(
     "'Revolution period (days) 27.3217'. Retrieved 2026-10-08; no uncertainty printed",
     url="https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html",
 )
+
+# The Moon's mean distance and sidereal period as the fact sheet prints them (Pass 1, P1). The sheet
+# prints no uncertainty: each figure carries half its least count either side, 10^5 m for 0.3844 x
+# 10^6 km and 10^-4 d for 27.3217 d (DATA.md). The day is 86 400 s by definition, exact.
+DAY = Quantity(86400.0, SECOND)
+MOON_MEAN_DISTANCE = Quantity(3.844e8, METRE, 5.0e4)  # 0.3844 x 10^6 km, least count 10^5 m
+MOON_SIDEREAL_PERIOD = Quantity(27.3217, DIMENSIONLESS, 5.0e-5) * DAY  # 27.3217 d, least count 10^-4 d
 
 PROP_IV = Dataset(
     "PROP_IV",
