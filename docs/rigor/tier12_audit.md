@@ -469,6 +469,25 @@ the quasi-static compression's model error (of order the piston's speed over the
 sprint that restores it derives the model error of the quasi-static compression, of order the piston's speed over the
 sound speed, and states the bound from that error.
 
+### Sprint 26: the saved pairs of EINSTEINS_RELATION (decision 6)
+
+Finding: `test_the_saved_pairs_are_the_runs_of_their_seed` fails at 74f59c02, the commit that saved the 120 pairs, with its
+own test file. Pair 119, second component of the free run: saved −3.276840827347586e-10 m, re-run −3.276840811614611e-10 m
+at 74f59c02 itself (difference 1.57e-18 m, 4.8e-9 relative; the test's tolerance 1e-18 m). The parent of 74f59c02 gives the
+same re-run value with the saved file, so the record was not made by the code of 74f59c02 or its parent. No merge after
+74f59c02 changed the run: the mismatch is present from the commit that saved it, and the record stores no code hash to
+date it further.
+
+Determinism checked: pair 119 and pair 0, computed in one process as a single pair and again inside the four-chunk path of
+tools/long_runs.py, agree bit for bit with each other and with the chunk record; a second run of a pair in one process
+repeats it exactly. Each run seeds its own generator from the string "seed label" (simulation/einstein.py), so neither the
+chunking nor the order of pairs in a process enters the sums. The cause is therefore the saved record's origin, not the
+chunking or a sum's order.
+
+Fix: the 120 pairs are re-recorded from the current code (tools/long_runs.py einstein, gathered); the record now carries the
+seed and the code's hash (simulation/presets/saved_runs.code_hash, as saved_runs keeps them). The gathered pairs match the
+re-run exactly (0 mismatches). The old record's values, which this code does not reproduce, are no longer in the file.
+
 ### Sprints A1 to A8: the modules this audit lists without reading line by line
 
 Each an Opus audit of one module in this audit's form, with its rows of the tool appended here:
