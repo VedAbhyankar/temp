@@ -434,36 +434,36 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p>In a plane the cross product of <var>a</var> = (<var>a</var><sub><var>x</var></sub>, <var>a</var><sub><var>y</var></sub>) and <var>b</var> = (<var>b</var><sub><var>x</var></sub>, <var>b</var><sub><var>y</var></sub>) is one number:</p>
   <p class="formula"><var>a</var> × <var>b</var> = <var>a</var><sub><var>x</var></sub><var>b</var><sub><var>y</var></sub> − <var>a</var><sub><var>y</var></sub><var>b</var><sub><var>x</var></sub> = |<var>a</var>| |<var>b</var>| sin θ</p>
   <p>with θ the angle turned counterclockwise from <var>a</var> to <var>b</var>. Its size is the area of the parallelogram the two span, base |<var>a</var>| times height |<var>b</var>| sin θ; its sign says which way <var>b</var> lies from <var>a</var>, positive counterclockwise. It entered Tier 1's vectors when torque needed it, its two products and difference rounded and counted, its dimension the product of the two <a class="aid" href="correctness.html#assumption-A1.6">A1.6</a>:</p>
-  <figure class="code"><figcaption><span class="code-name">Vector.cross</span><span class="code-where">engine/tier1_vectors/vector.py · lines 146–175</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/vector.py" data-first="146" data-last="175"><span class="ln" data-n="146">    <span class="t-k">def</span> <span class="t-f">cross</span>(self, other):</span>
-<span class="ln" data-n="147">        <span class="t-d">"""The cross product: in a plane the signed area of the parallelogram two vectors</span></span>
-<span class="ln" data-n="148"><span class="t-d">        span, a number; in space the vector at right angles to both, of that area.</span></span>
-<span class="ln" data-n="149"></span>
-<span class="ln" data-n="150"><span class="t-d">            flat:  a × b = a_x b_y - a_y b_x</span></span>
-<span class="ln" data-n="151"><span class="t-d">            space: a × b = (a_y b_z - a_z b_y, a_z b_x - a_x b_z, a_x b_y - a_y b_x)</span></span>
-<span class="ln" data-n="152"></span>
-<span class="ln" data-n="153"><span class="t-d">        It is positive (or points along +z) when `other` lies counterclockwise of this</span></span>
-<span class="ln" data-n="154"><span class="t-d">        vector seen from +z. Position × force is a torque; velocity × field the Lorentz</span></span>
-<span class="ln" data-n="155"><span class="t-d">        force's turn. Each product and difference counts its rounding (A0.8). Re-opened</span></span>
-<span class="ln" data-n="156"><span class="t-d">        at Tier 6, whose torque needs the flat one, and at Tier 11a, whose Lorentz force</span></span>
-<span class="ln" data-n="157"><span class="t-d">        needs the one in space (A1.6, A6.2).</span></span>
-<span class="ln" data-n="158"><span class="t-d">        """</span></span>
-<span class="ln" data-n="159">        <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(other, Vector):</span>
-<span class="ln" data-n="160">            <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a cross product needs two vectors, not {other!r}"</span>)</span>
-<span class="ln" data-n="161">        <span class="t-k">if</span> <span class="t-b">type</span>(other) <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-b">type</span>(self):  <span class="t-c"># A1.1: each kind of vector is a space of its own</span></span>
-<span class="ln" data-n="162">            <span class="t-k">raise</span> <span class="t-b">TypeError</span>(</span>
-<span class="ln" data-n="163">                <span class="t-s">f"cannot cross a {type(self).__name__} and a {type(other).__name__}: "</span></span>
-<span class="ln" data-n="164">                <span class="t-s">"two kinds of vector never combine"</span></span>
-<span class="ln" data-n="165">            )</span>
-<span class="ln" data-n="166">        <span class="t-k">if</span> other.axes != self.axes:  <span class="t-c"># A1.2</span></span>
-<span class="ln" data-n="167">            <span class="t-k">raise</span> AxisCountError(</span>
-<span class="ln" data-n="168">                <span class="t-s">f"cannot cross a {self.axes}-axis vector and a {other.axes}-axis one"</span></span>
-<span class="ln" data-n="169">            )</span>
-<span class="ln" data-n="170">        <span class="t-k">if</span> self.axes == <span class="t-n">2</span>:</span>
-<span class="ln" data-n="171">            <span class="t-k">return</span> self[<span class="t-n">0</span>] * other[<span class="t-n">1</span>] - self[<span class="t-n">1</span>] * other[<span class="t-n">0</span>]</span>
-<span class="ln" data-n="172">        <span class="t-k">if</span> self.axes != <span class="t-n">3</span>:  <span class="t-c"># A1.6: a cross product is of two vectors in a plane or in space</span></span>
-<span class="ln" data-n="173">            <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a cross product is taken in two axes or three, not {self.axes}"</span>)</span>
-<span class="ln" data-n="174">        (ax, ay, az), (bx, by, bz) = self.components, other.components</span>
-<span class="ln" data-n="175">        <span class="t-k">return</span> <span class="t-b">type</span>(self)(ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">Vector.cross</span><span class="code-where">engine/tier1_vectors/vector.py · lines 186–215</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/vector.py" data-first="186" data-last="215"><span class="ln" data-n="186">    <span class="t-k">def</span> <span class="t-f">cross</span>(self, other):</span>
+<span class="ln" data-n="187">        <span class="t-d">"""The cross product: in a plane the signed area of the parallelogram two vectors</span></span>
+<span class="ln" data-n="188"><span class="t-d">        span, a number; in space the vector at right angles to both, of that area.</span></span>
+<span class="ln" data-n="189"></span>
+<span class="ln" data-n="190"><span class="t-d">            flat:  a × b = a_x b_y - a_y b_x</span></span>
+<span class="ln" data-n="191"><span class="t-d">            space: a × b = (a_y b_z - a_z b_y, a_z b_x - a_x b_z, a_x b_y - a_y b_x)</span></span>
+<span class="ln" data-n="192"></span>
+<span class="ln" data-n="193"><span class="t-d">        It is positive (or points along +z) when `other` lies counterclockwise of this</span></span>
+<span class="ln" data-n="194"><span class="t-d">        vector seen from +z. Position × force is a torque; velocity × field the Lorentz</span></span>
+<span class="ln" data-n="195"><span class="t-d">        force's turn. Each product and difference counts its rounding (A0.8). Re-opened</span></span>
+<span class="ln" data-n="196"><span class="t-d">        at Tier 6, whose torque needs the flat one, and at Tier 11a, whose Lorentz force</span></span>
+<span class="ln" data-n="197"><span class="t-d">        needs the one in space (A1.6, A6.2).</span></span>
+<span class="ln" data-n="198"><span class="t-d">        """</span></span>
+<span class="ln" data-n="199">        <span class="t-k">if</span> <span class="t-k">not</span> <span class="t-b">isinstance</span>(other, Vector):</span>
+<span class="ln" data-n="200">            <span class="t-k">raise</span> <span class="t-b">TypeError</span>(<span class="t-s">f"a cross product needs two vectors, not {other!r}"</span>)</span>
+<span class="ln" data-n="201">        <span class="t-k">if</span> <span class="t-b">type</span>(other) <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-b">type</span>(self):  <span class="t-c"># A1.1: each kind of vector is a space of its own</span></span>
+<span class="ln" data-n="202">            <span class="t-k">raise</span> <span class="t-b">TypeError</span>(</span>
+<span class="ln" data-n="203">                <span class="t-s">f"cannot cross a {type(self).__name__} and a {type(other).__name__}: "</span></span>
+<span class="ln" data-n="204">                <span class="t-s">"two kinds of vector never combine"</span></span>
+<span class="ln" data-n="205">            )</span>
+<span class="ln" data-n="206">        <span class="t-k">if</span> other.axes != self.axes:  <span class="t-c"># A1.2</span></span>
+<span class="ln" data-n="207">            <span class="t-k">raise</span> AxisCountError(</span>
+<span class="ln" data-n="208">                <span class="t-s">f"cannot cross a {self.axes}-axis vector and a {other.axes}-axis one"</span></span>
+<span class="ln" data-n="209">            )</span>
+<span class="ln" data-n="210">        <span class="t-k">if</span> self.axes == <span class="t-n">2</span>:</span>
+<span class="ln" data-n="211">            <span class="t-k">return</span> self[<span class="t-n">0</span>] * other[<span class="t-n">1</span>] - self[<span class="t-n">1</span>] * other[<span class="t-n">0</span>]</span>
+<span class="ln" data-n="212">        <span class="t-k">if</span> self.axes != <span class="t-n">3</span>:  <span class="t-c"># A1.6: a cross product is of two vectors in a plane or in space</span></span>
+<span class="ln" data-n="213">            <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a cross product is taken in two axes or three, not {self.axes}"</span>)</span>
+<span class="ln" data-n="214">        (ax, ay, az), (bx, by, bz) = self.components, other.components</span>
+<span class="ln" data-n="215">        <span class="t-k">return</span> <span class="t-b">type</span>(self)(ay * bz - az * by, az * bx - ax * bz, ax * by - ay * bx)</span></code></pre></div></figure>
   <div class="chart" style="max-width: 36rem"><svg class="guide-figure" viewBox="0 0 500 280" role="img" aria-label="The parallelogram two flat vectors span, and its signed area" style="font-family:var(--font-mono)"><line class="grid" x1="50.0" y1="209.0" x2="470.0" y2="209.0"/><text x="44.0" y="213.0" text-anchor="end" font-size="11">0</text><line class="grid" x1="50.0" y1="125.0" x2="470.0" y2="125.0"/><text x="44.0" y="129.0" text-anchor="end" font-size="11">1</text><line class="grid" x1="50.0" y1="41.0" x2="470.0" y2="41.0"/><text x="44.0" y="45.0" text-anchor="end" font-size="11">2</text><line class="grid" x1="92.0" y1="20.0" x2="92.0" y2="230.0"/><text x="92.0" y="246.0" text-anchor="middle" font-size="11">0</text><line class="grid" x1="176.0" y1="20.0" x2="176.0" y2="230.0"/><text x="176.0" y="246.0" text-anchor="middle" font-size="11">1</text><line class="grid" x1="260.0" y1="20.0" x2="260.0" y2="230.0"/><text x="260.0" y="246.0" text-anchor="middle" font-size="11">2</text><line class="grid" x1="344.0" y1="20.0" x2="344.0" y2="230.0"/><text x="344.0" y="246.0" text-anchor="middle" font-size="11">3</text><line class="grid" x1="428.0" y1="20.0" x2="428.0" y2="230.0"/><text x="428.0" y="246.0" text-anchor="middle" font-size="11">4</text><line class="axis" x1="50.0" y1="230.0" x2="470.0" y2="230.0"/><line class="axis" x1="50.0" y1="20.0" x2="50.0" y2="230.0"/><text x="260.0" y="264.0" text-anchor="middle" font-size="11">x, m</text><text x="44.0" y="10.0" text-anchor="start" font-size="11">y, m</text><polygon class="band" points="92.0,209.0 344.0,209.0 428.0,41.0 176.0,41.0" style="stroke-dasharray:4 3"/><line x1="92.0" y1="209.0" x2="338.6" y2="209.0" style="stroke:var(--range);stroke-width:2.4"/><polygon points="344.0,209.0 335.0,213.5 335.0,204.5" style="fill:var(--range)"/><text x="352.0" y="225.0" text-anchor="start" font-size="11" class="label-strong" style="fill:var(--range)">a = (3, 0) m</text><line x1="92.0" y1="209.0" x2="173.6" y2="45.8" style="stroke:var(--truth);stroke-width:2.4"/><polygon points="176.0,41.0 176.0,51.1 168.0,47.0" style="fill:var(--truth)"/><text x="184.0" y="35.0" text-anchor="start" font-size="11" class="label-strong" style="fill:var(--truth)">b = (1, 2) m</text><text x="260.0" y="121.0" text-anchor="middle" font-size="11" class="label-strong">a × b = 6 m²</text><text x="260.0" y="139.0" text-anchor="middle" font-size="11">b × a = -6 m²</text><path d="M126.0,209.0 A34.0,34.0 0 0 0 107.2,178.6" style="fill:none;stroke:var(--ink-2);stroke-width:1.2"/></svg></div>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier0_kinematics_scalar.quantity import *</span>
 <span class="in">&gt;&gt;&gt; from engine.tier1_vectors.vector import Vector2, Vector3, agrees</span>
