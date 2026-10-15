@@ -18,6 +18,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     METRE_PER_SECOND_SQUARED,
     SECOND,
     DimensionError,
+    Quantity,
     agrees,
     decimal,
 )
@@ -158,3 +159,20 @@ def test_a_body_with_a_mass_reports_its_kinetic_energy():
         "mass",
         "net force",
     ]
+
+
+def test_a_kinetic_energy_is_never_below_zero_where_a_velocity_is_uncertain():
+    # audit Sprint 8 (D1, A3.3): the exact range of 1/2 m x^2 over x in [-1, 1] is [0, 1/2] J,
+    # and over x in [1, 3] it is [1/2, 9/2] J (both exact, the inputs binary64 and exact).
+    mass = Quantity(1.0, KILOGRAM)
+    still = Vector2(Quantity(0.0, METRE_PER_SECOND, radius=1.0), Quantity(0.0, METRE_PER_SECOND))
+    k = energy.kinetic(mass, still)
+    assert k.lower >= 0.0
+    assert Fraction(k.upper) >= Fraction(1, 2)
+    moving = Vector2(Quantity(2.0, METRE_PER_SECOND, radius=1.0), Quantity(0.0, METRE_PER_SECOND))
+    k = energy.kinetic(mass, moving)
+    assert Fraction(k.lower) <= Fraction(1, 2) and k.lower >= 0.4999
+    assert Fraction(k.upper) >= Fraction(9, 2)
+    # A2.2 bent: a negative mass's energy is at or below zero over the same velocities
+    bent = energy.kinetic(Quantity(-1.0, KILOGRAM), moving, signs="either")
+    assert bent.upper <= 0.0
