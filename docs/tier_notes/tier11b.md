@@ -15,7 +15,9 @@ Electrodynamics*, 3rd ed., section 11.10), and for a constant v
 −v × B = (v · ∇)A − ∇(v · A),
 
 so the code lacked −∇(v · A), the field of the scalar potential φ = v · A, which is that of an electric dipole
-p = v × m/c². Both fields have the curl −∂B/∂t, and ∮∇φ · dl = 0, so every circulation, EMF and curl is unchanged;
+p = v × m/c². The omitted order is (v/c)², from B taken as the rest field carried along (no γ, no contraction),
+inside the quasi-static model error (3/2)ε² that A11.26 carries (the audit's section 4.5 and sprint 5). Both fields
+have the curl −∂B/∂t, and ∮∇φ · dl = 0, so every circulation, EMF and curl is unchanged;
 the field at a place and the push q E on a charge were wrong. At (0, 3, 2) cm for m = 1 A m² along z and v = 1 m/s
 along x the engine gave (0, 2.13e-3, 0) V/m; the field is (0, −1.64e-4, −2.95e-3) V/m.
 
