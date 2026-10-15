@@ -1,8 +1,8 @@
 """The electromagnetic units and constants Tier 11c names: Tier 11a's, each written once there,
 and the few that a moving field adds.
 
-c and e are exact by the SI of 2019. The magnetic constant mu0 is measured (CODATA 2018,
-1.25663706212(19) x 10^-6 N/A^2) and carries three standard uncertainties as its range;
+c and e are exact by the SI of 2019. The magnetic constant mu0 is measured (CODATA 2022,
+1.25663706127(20) x 10^-6 N/A^2) and carries three standard uncertainties as its range;
 eps0 = 1 / (mu0 c^2) and k = (mu0 / 4 pi) c^2 are derived from it (A11.33).
 """
 

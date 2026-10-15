@@ -29,7 +29,7 @@ POLARIZATIONS = ("in plane", "across", "both")  # A11.42: which components a fla
 BOUNDARIES = ("periodic", "conducting", "absorbing")  # A11.41
 LAWS = ("faraday", "ampere")
 LIGHT = units.C.value  # m/s, exact: the definition of the metre
-MU0 = units.MU0.value  # N/A^2, CODATA 2018's midpoint
+MU0 = units.MU0.value  # N/A^2, CODATA 2022's midpoint
 MU0_SHARE = math.nextafter(units.MU0.radius / units.MU0.value * (1.0 + 2.0**-48), math.inf)
 _CYCLIC = ((0, 1, 2), (1, 2, 0), (2, 0, 1))  # (a, b, c): curl_a = d_b F_c - d_c F_b
 _POLARIZED = {  # the axes of E and of B each polarization holds, by the grid's number of axes
