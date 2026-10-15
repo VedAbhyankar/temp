@@ -86,7 +86,12 @@ def test_the_engines_constants_are_the_figures_their_sources_print():
     assert EARTH_GM.dimension == Dimension(length=3, time=-2)
     for constant, label in ((G, "G"), (EARTH_GM, "Earth's GM")):  # three sigma, as A0.40 asks
         sigma = found[label].sigma.value
-        assert abs(constant.radius - data.SIGMAS * sigma) <= 1e-12 * constant.radius
+        # A0.8: each stored end is value -+ 3 sigma rounded one step outward, so the radius read
+        # from the ends is three sigma and at most one step of the value above it
+        excess = constant.radius - data.SIGMAS * sigma
+        assert -math.ulp(constant.radius) <= excess <= math.ulp(constant.value) + math.ulp(
+            constant.radius
+        )
 
 
 def test_a_presets_evidence_reads_as_rows_with_statistical_verdicts():

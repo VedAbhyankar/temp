@@ -4,7 +4,7 @@ Two bodies of 1 kg, each carrying +1 μC, sit 1 m apart at rest. How hard do the
 
 ### The calculator's answer
 
-Coulomb's law gives each a push of F = k q²/r² along the line between them, k = 8.9875517923 × 10⁹ N m²/C² (A11.2): F = 8.98755 × 10⁻³ N = 8.98755 mN, equal and opposite (A11.3). Their Coulomb energy is k q²/r = 8.98755 mJ. Nothing else acts, so momentum stays zero and the energy stays 8.98755 mJ. Far apart, the energy is all kinetic, shared equally: ½ m v² = 4.49378 mJ each, v = 9.4803 cm/s. At a separation r, each moves at v(r) = √(k q² (1/r₀ − 1/r)/m), r₀ = 1 m.
+Coulomb's law gives each a push of F = k q²/r² along the line between them, k = 8.98755178618 × 10⁹ N m²/C² (A11.2, from μ₀ of CODATA 2022): F = 8.98755 × 10⁻³ N = 8.98755 mN, equal and opposite (A11.3). Their Coulomb energy is k q²/r = 8.98755 mJ. Nothing else acts, so momentum stays zero and the energy stays 8.98755 mJ. Far apart, the energy is all kinetic, shared equally: ½ m v² = 4.49378 mJ each, v = 9.4803 cm/s. At a separation r, each moves at v(r) = √(k q² (1/r₀ − 1/r)/m), r₀ = 1 m.
 
 ### In the scene
 
