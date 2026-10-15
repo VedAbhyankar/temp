@@ -6,7 +6,8 @@ Three sources of a changing A, each with its E in closed form or by duals (A11.2
 
 - a long solenoid whose field inside rises at a steady rate: E = -(rho/2) dB/dt round circles
   inside, -(R^2/(2 rho)) dB/dt outside, where B is zero;
-- a point magnet carried at a velocity v: A(x - r(t)), so E = (v . grad) A, by duals;
+- a point magnet carried at a velocity v: A(x - r(t)), so E = -v x B = (v . grad) A - grad (v . A),
+  by duals;
 - a ring whose current changes at dI/dt: E = -(dI/dt) A_1, with A_1 the ring's vector
   potential per ampere through K and E.
 
@@ -157,8 +158,23 @@ class ChangingRing:
 
 
 class CarriedMagnet:
-    """A point magnet (11a's PointDipole) carried at a velocity v: its field is B(x - r(t)),
-    so dB/dt = -(v . grad) B and E = -dA/dt = (v . grad) A, each by duals (A11.25)."""
+    """A point magnet (11a's PointDipole) carried at a velocity v: the field it makes at a
+    place is E = -v x B to first order in v/c (A11.25).
+
+    In the magnet's rest frame E' = 0 and B' is the dipole's field; the fields transform as
+    E = gamma (E' - v x B') across v (Einstein 1905, section 6; Jackson, Classical
+    Electrodynamics, 3rd ed., section 11.10), so E = -v x B to first order. For a constant v
+    the identity v x (curl A) = grad (v . A) - (v . grad) A gives
+
+        -v x B = (v . grad) A - grad (v . A).
+
+    The first term is -dA/dt of A(x - r(t)), by duals; the second is the field of the scalar
+    potential phi = v . A = (v x m) . r / (4 pi eps0 c^2 r^3), that of an electric dipole
+    p = v x m / c^2: the moving magnet's polarization, present in the Coulomb gauge as the
+    instantaneous potential of its charge density. Both terms have the curl -dB/dt and the
+    second has none of its own, so every circulation and EMF is the first term's alone; the
+    force q E on a charge near the magnet carries both (docs/rigor/tier11b_audit.md,
+    section 4.4, D1)."""
 
     def __init__(self, dipole, velocity):
         self.dipole, self.velocity = dipole, velocity
@@ -171,7 +187,11 @@ class CarriedMagnet:
         return total
 
     def electric_at(self, at):
-        return self._along_velocity(self.dipole.vector_potential_at, at)
+        """-v x B: (v . grad) A, the rotational part, minus grad (v . A), the electric
+        dipole v x m / c^2's field (A11.25)."""
+        rotational = self._along_velocity(self.dipole.vector_potential_at, at)
+        scalar_potential = lambda place: self.velocity.dot(self.dipole.vector_potential_at(place))  # noqa: E731
+        return rotational - calculus.gradient(scalar_potential, at)
 
     def field_rate_at(self, at):
         """dB/dt at a fixed place, -(v . grad) B: a vector, or B_z's rate in a plane."""
