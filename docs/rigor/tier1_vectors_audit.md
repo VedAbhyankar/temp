@@ -270,6 +270,86 @@ I − 2 n ⊗ n agrees with the present `reflect`), the outer product, the deter
 triple product), and transpose and compose. D7 starts with a scout's list of the 57 calls of `nominal()` and what
 each does with the result; its fix is a decision for the coordinator: a labelled estimate type, or the ranges kept.
 
+### D7: the scout's list of the 57 calls of `nominal()` (2026-10-15, item 101)
+
+Coordinator's decision (item 101): `nominal()` keeps no change in this sprint; the next sprint makes it return a
+labelled estimate that no proven-range consumer accepts. This list is the input. It is a scout's reading of each
+call line and the line it feeds (grep of `.nominal()` in `engine/` and `simulation/`, on `wip/rigor-t1-lane`
+after the merge of `main` at 7787b54a). The class of each call is the use on its line; the reading covers the
+line and the next one, and the next sprint reads each function before it changes a call. Classes:
+
+- S: the midpoint is carried as the state of the next step or solve; the step's error is declared elsewhere.
+- A: the midpoint enters arithmetic (a direction, a lever arm, a row of a constraint, a field's argument), and
+  the result's range is then the midpoint's range, read where the enclosure belongs.
+- K: the midpoint decides a branch (a comparison with zero, a crossing, a contact).
+- O: the midpoint leaves as an output (a reading, a table, a label).
+
+Counts: S 17, A 31, K 4 (`narrow.py:33`, `stepping.py:128`, `system.py:172`, `scene.py:380`), O 5; 57 in all.
+
+| file:line | class | what the call feeds |
+|---|---|---|
+| engine/tier7_collision/solver.py:211 | S | the velocity and spin packed as the solver's starting state |
+| engine/tier7_collision/solver.py:236 | A | the contact normal, a row direction |
+| engine/tier7_collision/solver.py:243 | A | a contact point taken as a place |
+| engine/tier7_collision/solver.py:245 | A | the lever arms r_a, r_b from the nominal places |
+| engine/tier7_collision/solver.py:377 | A | the angular impulse, body place × impulse |
+| engine/tier7_collision/narrow.py:33 | K | the gap's length, deciding the contact's distance |
+| engine/tier8_constraints/constraint.py:165 | S | the packed state of the constraint solve |
+| engine/tier8_constraints/constraint.py:215 | S | a velocity state updated by the impulse |
+| engine/tier8_constraints/joints.py:52 | A | the joint's place, ranged or not by a flag |
+| engine/tier8_constraints/joints.py:55 | A | the body's place and orientation for a joint row |
+| engine/tier8_constraints/joints.py:92 | A | a row's unit normal, (1/d) × gap |
+| engine/tier8_constraints/joints.py:224 | A | a unit leg direction u_1 |
+| engine/tier8_constraints/joints.py:225 | A | a unit leg direction u_2 |
+| engine/tier8_constraints/joints.py:255 | A | a unit normal n_1 from the leg's length |
+| engine/tier8_constraints/joints.py:256 | A | a unit normal n_2 from the leg's length |
+| engine/tier8_constraints/correction.py:80 | A | a row's unit normal |
+| engine/tier8_constraints/correction.py:94 | A | a row's direction dir_a |
+| engine/tier8_constraints/correction.py:95 | A | a row's direction dir_b |
+| engine/tier8_constraints/correction.py:129 | S | a body's place, the corrected state |
+| engine/tier8_constraints/correction.py:144 | S | the moved positions after a correction |
+| engine/tier8_constraints/contact.py:55 | A | the contact normal |
+| engine/tier8_constraints/contact.py:72 | A | the contact point |
+| engine/tier8_constraints/contact.py:158 | A | the lever arm p − x |
+| engine/tier12_thermodynamics/arithmetic.py:114 | O | the midpoint returned to the caller |
+| engine/tier5_gravitation/integrators.py:361 | S | the main run's places and velocities (the error estimate's nominal run) |
+| engine/tier5_gravitation/integrators.py:386 | A | the accelerations of the nominal places |
+| engine/tier5_gravitation/integrators.py:399 | S | the nominal run's starting state |
+| engine/tier5_gravitation/integrators.py:478 | S | the returned nominal state of a step |
+| engine/tier5_gravitation/integrators.py:488 | S | the main run's state after a step |
+| engine/tier9_oscillation/stepping.py:62 | S | the main run's positions and velocities |
+| engine/tier9_oscillation/stepping.py:111 | S | the main run after a step |
+| engine/tier9_oscillation/stepping.py:112 | S | the shadow run after a step |
+| engine/tier9_oscillation/stepping.py:128 | K | the meetings of the nominal positions, which decide a crossing |
+| engine/tier9_oscillation/system.py:172 | K | the sign of (there − here) · reference, a branch at A9.13 |
+| simulation/charges.py:319 | S | the places passed to the charges' step |
+| simulation/charges.py:320 | S | the velocities passed to the charges' step |
+| simulation/charges.py:458 | O | the table's values for the readings |
+| engine/tier6_rotation/turning.py:101 | S | the state tuple returned to the stepper |
+| simulation/interactions.py:142 | A | the first body's place, for a distance and a force |
+| simulation/interactions.py:145 | A | the second body's place, for a distance and a force |
+| simulation/oscillation.py:204 | A | the relative start of a rope's end |
+| engine/tier6_rotation/space.py:220 | A | a quaternion's vector part |
+| simulation/contacts.py:413 | A | the place of a body in a contact's inertia set-up |
+| simulation/constraints.py:165 | A | the lever from a body to a place |
+| engine/tier4_momentum/collisions.py:89 | A | the collision's centre |
+| simulation/oscillator.py:195 | O | the place and speed read out |
+| simulation/scene.py:380 | K | the gap between two particles (a contact test) |
+| simulation/scene.py:2089 | O | the snapshot's positions |
+| simulation/scene.py:2572 | A | the constant pull at the nominal place |
+| simulation/scene.py:2581 | A | the first pull at the nominal place |
+| simulation/scene.py:3421 | A | the gravitation field at the body's nominal place |
+| simulation/scene.py:3430 | A | another body's nominal place in the gravitation sum |
+| simulation/scene.py:3446 | A | the gravitation field at the body's nominal place |
+| simulation/scene.py:3455 | A | another body's nominal place in the gravitation sum |
+| simulation/readings.py:1296 | S | the nominal places and velocities of a run's readings |
+| simulation/readings.py:1443 | S | the nominal places and velocities of a run's readings, reassigned |
+| simulation/presets/tier2_thought.py:123 | O | the field's nominal g, shown as a label |
+
+For the next sprint: the S and O calls may keep a labelled midpoint, since their step's error is declared elsewhere;
+the A and K calls must keep the enclosure, or refuse, since the midpoint's range is then read as the enclosure's.
+The calls `nominal(x)` of a free function (`tier6`'s `_nominal`, `nominal(bodies[k].omega)`) are not counted here.
+
 ## 7. For the owner
 
 The soundness of every vector operation held under exact checking. The defects are a spurious refusal through the
