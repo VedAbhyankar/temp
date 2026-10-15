@@ -201,3 +201,84 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
     0.39 to 0.48 in its Reynolds range, as a labelled estimate. (3) The string at a Courant number below 1 carries
     its proven continuum error; r = 1 stays the default. (4) The small-slope flag becomes the model error
     (3/2)(du/ds)², refused at a slope of 1; a softening cubic spring is refused until its exact period is built.
+93. Tier 10 (2026-10-15). (1) Lohner's enclosure for the presets compared with a closed form or data, after Tier 5's
+    L-sprints; chaos stays a labelled estimate with the proven horizon the enclosure gives. (2) Noether's promise
+    decided both ways: from the structure of L (the straight-line condition stated in A10.6) and checked over the box
+    of states the run visits. (3) A10.9 carries the proven range of M(q) − M₀ over each step as model error, refusing
+    where it is surely nonzero. (4) A kept quantity shows no verdict until a proven bound exists: no "BROKEN", no
+    "consistent", only the measured change and its estimate, labelled; the verdict returns with the proof.
+94. The owner's standing rule (2026-10-15): from now on the coordinating session decides every question it would put
+    to the owner, taking the best decision by the project's rules (rigour first, the owner's earlier answers as
+    precedent), records each decision here with its reason, and proceeds without waiting. The owner may overrule any
+    of them.
+95. Decided by the coordinator under item 94, from the audits' "For the owner" sections (each audit's numbering):
+    - Tier 10: (5) Lindstedt's single-mode term as the modes' model error, refused near internal resonances, the
+      coupled term later; (6) Jupiter's eccentricity 0.0484 carried as the model error of Jacobi's integral, the
+      elliptic restricted problem a later Scene switch.
+    - Tier 11a: (1) an engine-side record module in Tier 0 (a logged re-opening) that `simulation/datasets/`
+      re-exports; (2) Boris's runs in varying fields labelled now, proven after Tier 5's L-sprints; (3) the logarithm
+      branch at δ = 1 built, so the inverse-cube universe runs; (4) Coulomb's "2 or 3 degrees" read as a 3° maximum, a
+      labelled reduction beside the printed figures, the leak and the polarisation named as systematic terms; (5) γ − 1
+      carried as the Newtonian model error, refused only at β ≥ 1; (6) the present-place field refused beyond
+      β = 0.786, β² carried below.
+    - Tier 11b: (1) the carried magnet's field corrected to −v × B; (2) the coupled loops' proven bound; (3) (3/2)ε²
+      carried, refused at 1; (4) the magnet a uniformly magnetized cylinder; (5) Schottky's 1/√N now, the thermal
+      term with Tier 12's temperature; (6) Rosa and Grover (1912) read first, the bound labelled until then; (7) in
+      creative mode Lenz's sign any real number (item 88).
+    - Tier 11c: (1) Faraday switched off: a radius that grows linearly, the run going on; (2) the truncation proven
+      for linear sources of known spectrum, labelled elsewhere; (3) the layer's √R carried as model error; (4) by
+      item 93's precedent the momentum account shows no verdict until the proven quadrature bound exists; (5)
+      Weber and Kohlrausch's 1857 paper and Rosa and Dorsey (1907) read from the page; (6) μ₀ from CODATA 2022 in a
+      record, 2018's kept as history; (7) the grid's refusal where the phase-error series' terms stop decreasing.
+    - Tier 11d: (1) total internal reflection returned as a typed outcome in place of an exception; (2) rays refused below Fresnel number
+      1 as a precondition (recorded in creative mode); (3) IAPWS R9-97 and Ciddor (1996) read for their conventions,
+      each entered as a labelled model error; (4) one comparison per Ptolemy table, the table's arithmetic told; (5)
+      plotted floats allowed for drawing only, under a label type no figure accepts; (6) Fraunhofer's and Hankel's
+      regimes as model errors, refused where their terms stop decreasing; (7) A11.54 to the grid as a field, 11d's
+      reservations released.
+    - Tier 12: (1) A12.5's loss of proof kept with the box as the covering range, readings past it labelled ensemble
+      statistics, Lohner's representation after Tier 5; (2) A12.105, the thermodynamic limit, with its criterion and
+      model error; (3) the virial series' first omitted term as model error, with Kolafa, Labík and Malijevský (2004)
+      as the measured check; (4) the fixed thresholds replaced by computed model errors; (5) Metropolis's acceptance
+      decided exactly by ranges; (6) Boyle's 1662 table read from the facsimile; (7) Perrin's grain-radius scatter
+      added to σ; (8) the dalton from CODATA 2022.
+    - Tier 13a: (1) Ghia's Table I read from the paper, the cavity's verdict withheld until then, with one modern
+      fine-grid solution; (2) "the source prints none" for Ghia, his grid's error a sourced model error; (3) grids of
+      32, 48 and 64; (4) the Poisson tolerances kept as settings, the divergence left carried as model error; (5) the
+      periodic Crank–Nicolson; (6) Poiseuille after the reading, from his 1846 memoir; (7) the cavity names its fluid.
+    - Tier 13b: (1) the step under a changing pull a labelled estimate now, Lohner's delay enclosure later; (2) du/dt
+      named for what it is and the proper acceleration added; (3) Rossi and Hall (1941) read, the row labelled until
+      then; (4) |v_s|/c × |F| carried as the retarded pull's model error; (5) presets near c given by γ, the rapidity,
+      the proper velocity or an exact decimal β.
+96. Decided by the coordinator under item 94, from the audit of Tier 14a (`docs/rigor/tier14a_audit.md` on
+    `wip/rigor-tier14a`): (1) `ComplexDisc`, mathematics_advanced.md 2.1, is built in 14a; Tier 11d's rectangular
+    `Complex` encloses the same object another way, so the two are not left side by side: when 14a merges, a sprint
+    makes one complex type with its enclosures named (disc, rectangle) and maps 11d's phasors onto it; (2) a state is
+    held as float components with one proven error radius in the state's norm, since per-component discs grow with
+    τE; (3) the operator type is built on the matrix type item 91 builds for Tier 7; (4) the named FFT with its
+    rounding bound is built in 14a; (5) the space error proven for the free packet and the box, a labelled estimate
+    for the barrier until a proof exists; (6) Davisson and Germer's paper read for the voltmeter's resolution, the
+    voltage's σ marked unknown until then; (7) Tonomura's paper read and recorded (his apparatus was a biprism, which the record says), the
+    present geometry kept as a labelled preset with no data comparison; (8) the grid refused at k·dx ≥ π; (9) the
+    refusal kinds as the audit gives them (a real potential a precondition, Im V ≤ 0 held, the starting norm an input).
+97. Decided by the coordinator under item 94, from the audit of Tier 14b (`docs/rigor/tier14b_audit.md` on
+    `wip/rigor-tier14b`): (1) CODATA 2022 in one record shared with Tier 11a's μ₀ and the dalton (item 95); (2) the
+    one-sided fine-structure shift carried as a labelled model error by `docs/DATA.md`'s rule until Tier 16 computes
+    it; (3) sprints S1 to S4 now (the Numerov first step restores order 4), S11's proven enclosures once 14a's types
+    land; (4) helium's lower bound (Temple's) labelled open; (5) 14b's merge held until S1 to S10 land, then the
+    hydrogen slice merges as 14b's first part, the rest of its brief (Zeeman, helium, Lyman, presets, the large-n
+    correspondence) following; (6) the 14a work found on `wip/tier14b` is already on `wip/tier14a-tunnel`, which merges
+    before 14b, so nothing is cherry-picked.
+98. Decided by the coordinator under item 94, from the audits of Tiers 14c and 14d (on `wip/rigor-tier14c`,
+    `wip/rigor-tier14d`). Tier 14c: (1) the complex type waits for 14a's disc (item 96); (2) a draw inside a
+    probability's rounding range carries both outcomes (item 89); (3) the local model's tie at a zero projection gives
+    +1, registered; (4) the local bound compared as the interval [−2, 2], with a labelled row for Hensen's p-value;
+    (5) Aspect, Grangier and Roger (1982) read from the published paper by a reading sprint with web access, labelled
+    until read; (6) Hensen's own expected S as the model error; (7) the SI's defining constants in one record, exact by
+    definition; (8) SU(2) built on this branch (mathematics_advanced.md 2.4); (9) Stern–Gerlach as a world.
+    Tier 14d: (1) the non-relativistic radius kept as the failure shown, with no verdict, the verdict from the
+    full-pressure star; (2) M_Ch kept as the ideal limit, labelled, its Coulomb and general-relativity corrections
+    quoted once the source is read; (3) the condensation built in 14d; (4) FIRAS's 43 points recorded and T fitted;
+    (5) the mass per electron from m_u and a composition record, Tier 19 rebased onto it; (6) A14d.4, the sum over
+    modes, with a small-cavity preset; (7) Sirius B's radius with its published systematic σ combined, the core
+    temperature from a cooling model. The audit tool's id pattern misses lettered ids (A14d.1): fixed in its own sprint.

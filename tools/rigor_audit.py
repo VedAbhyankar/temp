@@ -63,7 +63,7 @@ DERIVATION = re.compile(
 TOLERANCE_NAME = re.compile(
     r"(^|_)(tol|tols|tolerance|tolerances|eps|epsilon|atol|rtol|threshold|margin|cutoff|slack)(_|$)", re.IGNORECASE
 )
-ASSUMPTION_ID = re.compile(r"\bA\d+\.\d+\b")
+ASSUMPTION_ID = re.compile(r"\bA\d+[a-z]?\.\d+\b")
 # R3: calls whose integer arguments are counts or indices, which are not figures.
 COUNT_CALLS = frozenset({"range", "len", "enumerate", "combinations", "permutations"})
 # R4: a call whose name starts with one of these enforces an assumption.

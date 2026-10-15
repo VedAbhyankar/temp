@@ -62,6 +62,10 @@ Every brief states, before any work:
 - the stop-and-report conditions: a scope question (CLAUDE.md rule 9), a defect outside the brief, a run that does
   not finish in 5 minutes.
 
+A test that must fail first (the reviews of 2026-10-13 to 15): the brief names the exact failing test, with the
+inputs, the exact reference (computed at 60 digits or more from the binary64 value the engine receives; its decimal text differs from it) and the number of points; the worker runs it on `main`'s code and pastes the failing line in the report. A
+worker test that passes on `main` proves nothing and fails review.
+
 Work is granular (the owner, 2026-10-12): a capability, a preset, a lesson section, a review or a handful of
 road-tree nodes is cut into sprints of 5 to 10 minutes, each with one checkable result. A large goal is split into
 tasks of that size, launched in parallel where they touch different files, or run as
@@ -105,7 +109,7 @@ not moves its starting rung to Sonnet once three lines agree, and back to Haiku 
 
 | Kind of task | Outcomes, oldest first (C clean, F with substantive fixes, X fail; S marks a Sonnet run) | Next |
 | --- | --- | --- |
-| A rigour fix with a proof (a bound, an enclosure, a tolerance derived) | F (S13: bound 2.7x loose, check rounded, empty test), F (F2: `fractions` in the engine against rule 1, a crash), C (S4: one missed case), C (S5), F (S6: a recursion without end at 29 of 23 409 points), C (Tier 6 sprint 1), C (Tier 6 sprint 4), S-F (Tier 6 sprint 5, Sonnet: a real bug caught and a stronger proof than Haiku's, but its final code left uncommitted), pending (F12b) | Haiku (last four Haiku: one not clean); Sonnet's next run decides its rung |
+| A rigour fix with a proof (a bound, an enclosure, a tolerance derived) | F (S13: bound 2.7x loose, check rounded, empty test), F (F2: `fractions` in the engine against rule 1, a crash), C (S4: one missed case), C (S5), F (S6: a recursion without end at 29 of 23 409 points), C (Tier 6 sprint 1), C (Tier 6 sprint 4), S-F (Tier 6 sprint 5, Sonnet: a real bug caught and a stronger proof than Haiku's, but its final code left uncommitted), F (F12b: test edits that weakened claims, reverted), F (Tier 11a sprint 1: tests that passed on main, a stub proof), pending (F12c, Haiku; Tier 1 sprints 1 to 4 and Tier 11b sprint 2, Sonnet) | Sonnet with chance 1/2 (last four Haiku: two not clean) |
 | A registry or assumption change | F (Tier 1 sprint 8: 19 enforcers and 17 tests deleted, an id retitled) | Haiku, brief says "move entries whole" |
 | Input checks citing an id (Tiers 2 to 4 sprints 2 to 6) | F (no tests written, no re-openings logged, a zero let through) | Sonnet with chance 1/2; the brief names each test to write |
 | A summary of tiers for a top-level document | X (README: 16 test files that do not exist, about 20 false claims) | Opus, or Sonnet with the notes quoted in the brief |

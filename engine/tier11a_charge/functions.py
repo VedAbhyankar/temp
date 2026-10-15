@@ -104,12 +104,33 @@ def power(x, p):
     return exp(log(x) * p)
 
 
+def _atan_term(power_, n, negative):
+    """(-1)^j y^n / n, n = 2j + 1, from a range `power_` that holds y^n (A11.10).
+
+    Proof. n is an odd whole number below 2^53, so float(n) is n exactly. Tier 0's division
+    returns a range holding every a/n for a in power_'s range: q = fl(a/n) is exact only when
+    q n gives a back with no rounding error, and otherwise it is widened by half an ulp of q
+    (A0.8). The range therefore holds y^n/n. Negation never rounds, so -range holds -y^n/n.
+    The form power_ * (1/n) used before (D2 of the Tier 11a audit) multiplied by fl(1/n) as if
+    it were exact; for n = 3, fl(1/3) = 1/3 - 1/(3 2^54), and the term was off by that share.
+    """
+    term = power_ / float(n)  # A11.10: 1/n's rounding counted by the division (A0.8)
+    return -term if negative else term
+
+
 def _atan_series(y):
-    """atan y = y - y^3/3 + y^5/5 - ..., for |y| <= tan(pi/8) (A11.10)."""
-    square, power_, total, n, sign = y * y, y, y, 1, 1.0
+    """atan y = y - y^3/3 + y^5/5 - ..., for |y| <= tan(pi/8) (A11.10).
+
+    Each term is a range holding (-1)^j y^n/n (`_atan_term`), and each sum counts its rounding
+    (A0.8), so the partial sum's range holds the exact partial sum. The terms alternate in
+    sign and fall in size (|y| < 1), so the rest after the first term left out lies between 0
+    and that term: widening by the term's largest size holds atan y.
+    """
+    square, power_, total, n, negative = y * y, y, y, 1, False
     while True:
-        power_, n, sign = power_ * square, n + 2, -sign
-        term = power_ * (sign / n)
+        power_, n = power_ * square, n + 2
+        negative = not negative
+        term = _atan_term(power_, n, negative)
         if _bound(term).value < _SMALL * max(abs(total.value), 1e-300):
             break
         total = total + term
