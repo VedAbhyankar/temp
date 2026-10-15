@@ -369,15 +369,27 @@ class Quantity:
         return below if below > above else above
 
     def widened_by(self, bound):
-        """The same value with its radius grown by `bound`: how a method declares its own error.
+        """The same value with each end moved outward by `bound`: how a method declares its own error.
 
         bound: a quantity of the same dimension, such as Euler's 0.5*|a|*dt**2.
-        The radius grows by the bound's upper end, since a bound's range may reach below
-        zero when forces balance within rounding. One surely below zero is refused (A0.16)."""
+        The ends move by the bound's upper end, since a bound's range may reach below
+        zero when forces balance within rounding. One surely below zero is refused (A0.16).
+
+        Proof (A0.8): every exact x in [lower, upper] and every error e in [0, bound.upper]
+        have x - e >= lower - bound.upper and x + e <= upper + bound.upper. TwoSum gives
+        s + err = lower - bound.upper exactly; s is a lower bound when err >= 0, and the float
+        below s otherwise (the error of rounding to nearest is under one step). The upper end
+        is the mirror. The nominal value is unchanged, so it stays in the wider range."""
         _same_dimension(self, bound, "widen")
         if bound.upper < 0.0:
             raise ValueError(f"an error bound cannot be negative: {bound!r}")
-        return _make(self.value, self.dimension, _up(self.radius + bound.upper))
+        lower, e_lower = _two_sum(self.lower, -bound.upper)
+        if e_lower < 0.0:  # A0.8: rounded up; one step down holds the exact difference
+            lower = math.nextafter(lower, -math.inf)
+        upper, e_upper = _two_sum(self.upper, bound.upper)
+        if e_upper > 0.0:  # A0.8: rounded down; one step up holds the exact sum
+            upper = math.nextafter(upper, math.inf)
+        return _make_from_ends(self.value, self.dimension, lower, upper)
 
     # arithmetic
 
@@ -571,29 +583,46 @@ class Quantity:
 
     def __format__(self, spec):
         unit = "" if self.dimension == DIMENSIONLESS else f" {self.dimension}"
-        return f"{written_range(self.value, self.radius, spec)}{unit}"
+        return f"{written_range(self.value, self.radius, spec, self.lower, self.upper)}{unit}"
 
 
-def written_range(value, radius, spec=""):
+def written_range(value, radius, spec="", lower=None, upper=None):
     """A midpoint and its half-width without a unit: 'v ± r', or 'v' where r is zero.
 
     Where the range holds zero and its half-width exceeds the midpoint's size, the
-    midpoint is not written: the number is written as |x| ≤ r, with r the larger of
+    midpoint is not written: the number is written as |x| ≤ B, with B the larger of
     |lower| and |upper| (owner note 42), so a loose range cannot pass as a zero.
-    The written text holds the computed range in exact rationals (A0.8, the written range
-    holds the computed one: |x − m′| ≤ r + δ ≤ r′).
+
+    lower, upper: the range's stored ends. Without them the range is value ∓ radius.
+    The written text holds [lower, upper] in exact rationals (A0.8, the written range
+    holds the computed one), and no more than a two-digit half-width must.
+
+    Proof (A0.8): the text "m′ ± r′" stands for the rationals in [m′ − r′, m′ + r′], with m′
+    the midpoint as printed, read back exactly. For every x in [lower, upper],
+    x − m′ ≤ upper − m′ and m′ − x ≤ m′ − lower, so |x − m′| ≤ max(upper − m′, m′ − lower),
+    and r′ is the least decimal of two digits at or above that maximum. For the |x| ≤ B form,
+    |x| ≤ max(|lower|, |upper|) by convexity of |·|, and B is at or above it. Both maxima
+    are taken in integer ratios, with no rounding anywhere.
     """
-    v, r = value.as_integer_ratio(), float(radius).as_integer_ratio()
+    v = value.as_integer_ratio()
+    if lower is None:  # the range is value ∓ radius, exactly
+        r = float(radius).as_integer_ratio()
+        low = (v[0] * r[1] - r[0] * v[1], v[1] * r[1])
+        high = (v[0] * r[1] + r[0] * v[1], v[1] * r[1])
+    else:
+        low, high = lower.as_integer_ratio(), upper.as_integer_ratio()
     if radius > abs(value):
-        # max(|v − r|, |v + r|) is |v| + r for r ≥ 0, in exact rationals
-        bound = (abs(v[0]) * r[1] + r[0] * v[1], v[1] * r[1])
+        # the larger of |low| and |high|, compared by cross products of positive denominators
+        a, b = (abs(low[0]), low[1]), (abs(high[0]), high[1])
+        bound = a if a[0] * b[1] >= b[0] * a[1] else b
         return f"|x| ≤ {_written_at_least(bound)}"
     text = format(value, spec or "g")
-    if not radius:
+    if low[0] * high[1] == high[0] * low[1]:  # a range of one point
         return text
     m = _decimal_ratio(text)  # the written midpoint m′ read back exactly
-    delta = (abs(m[0] * v[1] - v[0] * m[1]), m[1] * v[1])
-    needed = (r[0] * delta[1] + delta[0] * r[1], r[1] * delta[1])  # r + δ
+    below = (m[0] * low[1] - low[0] * m[1], m[1] * low[1])  # m′ − lower
+    above = (high[0] * m[1] - m[0] * high[1], high[1] * m[1])  # upper − m′
+    needed = below if below[0] * above[1] >= above[0] * below[1] else above  # A0.8
     return f"{text} ± {_written_at_least(needed)}"
 
 
@@ -723,25 +752,52 @@ def require(quantity, dimension, role):
 # --- functions of quantities ---------------------------------------------------------
 
 
+def _root_low(x):
+    """A lower bound on the exact square root of x >= 0: math.sqrt(x), or the float below it (A0.8).
+
+    math.sqrt is correctly rounded in IEEE 754, so it is within half a step of the exact root
+    and one step down is a lower bound. It is the root itself where s*s == x exactly, which
+    TwoProduct decides; where TwoProduct's error is unavailable the step is taken."""
+    if x == 0.0:
+        return 0.0
+    s = math.sqrt(x)
+    p, e = _two_product(s, s)
+    if e is not None and p == x and e == 0.0:
+        return s
+    return math.nextafter(s, -math.inf)
+
+
+def _root_high(x):
+    """An upper bound on the exact square root of x >= 0, the mirror of _root_low (A0.8)."""
+    if x == 0.0:
+        return 0.0
+    s = math.sqrt(x)
+    p, e = _two_product(s, s)
+    if e is not None and p == x and e == 0.0:
+        return s
+    return math.nextafter(s, math.inf)
+
+
 def sqrt(quantity):
     """The square root, its range holding the root of every value the argument allows (A0.8).
 
-        radius = rounding + r / sqrt(v)
+    An argument that may be negative is refused (A0.11).
 
-    An argument that may be negative is refused (A0.11)."""
+    Proof (A0.8): the root is increasing on [0, inf), so for x in [lower, upper] with lower >= 0,
+    sqrt(lower) <= sqrt(x) <= sqrt(upper); _root_low and _root_high round those two roots
+    outward. The nominal value is math.sqrt(value), the correctly rounded root of the nominal
+    value (A0.4); rounding is monotone and value lies in [lower, upper], so it lies in the
+    outward-rounded range."""
     dimension = quantity.dimension.root()
     if quantity.upper < 0.0:
         raise ValueError(f"{quantity!r} has no real square root")
-    if quantity.lower < 0.0:
-        raise IndeterminateError(f"{quantity!r} may be negative within its error range")
-    v, r = quantity.value, quantity.radius
-    s = math.sqrt(v)
-    p, e = _two_product(s, s)
-    radius = 0.0 if (e is not None and p == v and e == 0.0) else _half_ulp(s)
-    if r:
-        # |sqrt(v') - sqrt(v)| = |v' - v| / (sqrt(v') + sqrt(v)) <= r / sqrt(v)
-        radius += r / _down(s) if s > 0.0 else math.nextafter(math.sqrt(r), math.inf)
-    return _make(s, dimension, _up(radius))
+    if quantity.lower < 0.0:  # A0.11: the argument may be negative, so the root may not exist
+        raise IndeterminateError(
+            f"{quantity!r} may be negative within its error range (A0.11)"
+        )
+    return _make_from_ends(
+        math.sqrt(quantity.value), dimension, _root_low(quantity.lower), _root_high(quantity.upper)
+    )
 
 
 def agrees(a, b):
@@ -755,11 +811,15 @@ def between(a, b):
     """The range from a to b, either way round, their own ranges included.
 
     It is an event's window: by continuity, the event lies between a moment surely
-    before it and one surely after (A0.21)."""
+    before it and one surely after (A0.21).
+
+    Proof (A0.8): a window holding both ranges has the lesser lower end and the greater upper
+    end, neither rounded. The nominal value is the midpoint of the two ends, held to the
+    window (halving is exact except below the normal range, where the clamp holds it)."""
     _same_dimension(a, b, "span")
     low, high = min(a.lower, b.lower), max(a.upper, b.upper)
-    middle = 0.5 * low + 0.5 * high
-    return _make(middle, a.dimension, _up(max(high - middle, middle - low)))
+    middle = min(max(0.5 * low + 0.5 * high, low), high)
+    return _make_from_ends(middle, a.dimension, low, high)
 
 
 _DECIMALS = {}  # (significand, place, dimension) -> the one quantity for that decimal

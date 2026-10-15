@@ -252,7 +252,7 @@ class Vector:
         if any(c.radius > abs(c.value) for c in self.components):  # owner note 42
             # a component whose range holds zero and outweighs it is written as its bound, so
             # every component carries its own range, as the quantity's own text does
-            parts = ", ".join(written_range(c.value, c.radius, spec) for c in self.components)
+            parts = ", ".join(written_range(c.value, c.radius, spec, c.lower, c.upper) for c in self.components)
             return f"({parts}) {self.dimension}"
         parts = ", ".join(format(c.value, spec or "g") for c in self.components)
         widest = max(c.radius for c in self.components)
