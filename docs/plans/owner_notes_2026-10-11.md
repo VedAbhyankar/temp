@@ -282,3 +282,12 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
     (5) the mass per electron from m_u and a composition record, Tier 19 rebased onto it; (6) A14d.4, the sum over
     modes, with a small-cavity preset; (7) Sirius B's radius with its published systematic σ combined, the core
     temperature from a cooling model. The audit tool's id pattern misses lettered ids (A14d.1): fixed in its own sprint.
+99. Decided by the coordinator under item 94, from the audit of Tier 14e (`docs/rigor/tier14e_audit.md` on
+    `wip/rigor-tier14e`): (1) the electrons' binding subtracted (Lunney, Pearson and Thibault 2003), read from the
+    paper before it enters the code; (2) leave-one-out verdicts, so Po-210 disagrees at 7.9σ with the shell named as
+    the cause; (3) A14e.2 refused where the liquid-drop expansion breaks down, its model error carried by band of A;
+    (4) the fitted scatter as the WKB's model error now, the exact Coulomb penetrability after 14b's Numerov sprints;
+    (5) the binding and alpha slice merges after sprints 1 to 13, decay chains and the pp-chain built as 14e's second
+    part (item 97's precedent); (6) the constants from the shared CODATA 2022 record. Figures from the auditor's
+    scratch runs (Lunney's formula, Perlman and Rasmussen's screening, NUBASE 2020's year) are read from the sources
+    before they enter the code.
