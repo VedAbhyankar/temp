@@ -3090,6 +3090,19 @@ class Scene(
             self._refresh_watches(obj.id, teleported=True)
         logger.info("collision: %s", found)
 
+    def _at_contact(self, body):
+        """A4.9 (audit section 4.4): a body's place and velocity at the contact moment, which
+        lies within the step. Per axis the place is widened from the step's end by
+        |v_i| dt + ½ |a_i| dt², and the velocity by |a_i| dt, with the upper ends of |v_i| and
+        |a_i| (the forces are constant over the step, A2.5), so the ranges hold the contact's own."""
+        p = body.particle
+        dt = self._step_size
+        speeds = [abs(c) for c in p.v]
+        pulls = [abs(c) for c in p.a]
+        place = type(p.v)(*(s * dt + a * (dt * dt * 0.5) for s, a in zip(speeds, pulls)))
+        velocity = type(p.v)(*(a * dt for a in pulls))
+        return p.x.widened_by(place), p.v.widened_by(velocity)
+
     def _collide(self):
         """A4.9: after a step, every pair of bodies with a radius that touch while
         closing collides there and then, pair after pair, by Tier 4's closed form;
@@ -3116,19 +3129,25 @@ class Scene(
                     found = self._relativity.collide(self, first, second, self._collisions)
                     self._after_collision(found, first, second)
                     continue
-                before = (p.v, q.v)
                 quantity_kept = None
                 if law == bends.DESCARTES_LAW:  # A4.16 bent: Descartes's rules on the line of centres
+                    before = (p.v, q.v)
                     after, quantity_kept = _descartes_after(first, second)
-                elif self._collisions == "elastic":
-                    after = two_bodies.elastic(
-                        first.mass, p.x, p.v, second.mass, q.x, q.v, reaction, signs
-                    )  # A2.2, as the universe has it
                 else:
-                    together = two_bodies.stuck(
-                        first.mass, p.v, second.mass, q.v, reaction, signs
-                    )  # A2.2, as the universe has it
-                    after = (together, together)
+                    # A4.9 (audit section 4.4): the contact lies within the step, so the outcome
+                    # is resolved at the contact, from places and velocities widened by the
+                    # motion within the step, and the Collision records those velocities
+                    (x_p, v_p), (x_q, v_q) = self._at_contact(first), self._at_contact(second)
+                    before = (v_p, v_q)
+                    if self._collisions == "elastic":
+                        after = two_bodies.elastic(
+                            first.mass, x_p, v_p, second.mass, x_q, v_q, reaction, signs
+                        )  # A2.2, as the universe has it
+                    else:
+                        together = two_bodies.stuck(
+                            first.mass, v_p, second.mass, v_q, reaction, signs
+                        )  # A2.2, as the universe has it
+                        after = (together, together)
                 masses = (first.mass, second.mass)
                 found = Collision(
                     self._time, (first.id, second.id), self._collisions, before, after, masses,
@@ -3155,6 +3174,11 @@ class Scene(
                     raise ValidationError(f"{found} broke a conservation law")
                 self._log.append(found)
                 for obj, velocity in ((first, after[0]), (second, after[1])):
+                    # A4.9: the place at the step's end differs from the one the scene keeps by
+                    # |v' - v| dt per axis, so that place is widened by it (audit section 4.4)
+                    dt = self._step_size
+                    shift = type(velocity)(*(abs(a - b) * dt for a, b in zip(velocity, obj.particle.v)))
+                    obj.particle.x = obj.particle.x.widened_by(shift)
                     obj.particle.v = velocity
                     self._begin_phase(obj, edited="collision")
                     self._refresh_watches(obj.id, teleported=True)

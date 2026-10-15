@@ -486,7 +486,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; str(now.a)</span>
 <span class="out">'(-1.27327, -17.9549) ± 2.1e-14 m/s^2'</span>
 <span class="in">&gt;&gt;&gt; now.a.magnitude()</span>
-<span class="out">Quantity(18.000000000000004, m/s^2, radius=4.618527782440651e-14)</span></code></pre></div></div>
+<span class="out">Quantity(18.000000000000004, m/s^2, radius=2.4868995751603507e-14)</span></code></pre></div></div>
   <p class="note">At 0.5 s the stone moves at 6 m/s and accelerates at 18 m/s², toward the centre, each component with its own range.</p>
 </section>
 
@@ -524,15 +524,15 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="257">    <span class="t-k">return</span> out</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; split = curvilinear.intrinsic(now)</span>
 <span class="in">&gt;&gt;&gt; split.tangential</span>
-<span class="out">Quantity(-3.3306690738754696e-15, m/s^2, radius=1.1368683772161603e-13)</span>
+<span class="out">Quantity(-3.3306690738754696e-15, m/s^2, radius=1.0103029524088925e-13)</span>
 <span class="in">&gt;&gt;&gt; split.normal</span>
-<span class="out">Quantity(18.000000000000004, m/s^2, radius=2.984279490192421e-13)</span>
+<span class="out">Quantity(18.000000000000004, m/s^2, radius=2.0961010704922955e-13)</span>
 <span class="in">&gt;&gt;&gt; split.radius</span>
-<span class="out">Quantity(1.999999999999998, m, radius=7.482903185973555e-14)</span>
+<span class="out">Quantity(1.999999999999998, m, radius=4.463096558993129e-14)</span>
 <span class="in">&gt;&gt;&gt; split.tangent.dot(split.unit_normal)</span>
-<span class="out">Quantity(0.0, 1, radius=1.5015766408055242e-14)</span>
+<span class="out">Quantity(0.0, 1, radius=1.2850831510036187e-14)</span>
 <span class="in">&gt;&gt;&gt; str(split.along + split.across)</span>
-<span class="out">'(-1.27327, -17.9549) ± 2.3e-13 m/s^2'</span></code></pre></div></div>
+<span class="out">'(-1.27327, -17.9549) ± 2e-13 m/s^2'</span></code></pre></div></div>
   <p class="note">The tangential part agrees with zero, the normal part is <var>v</var>²/<var>R</var> = 36/2 = 18 m/s², and ρ is the circle's radius. T · N agrees with zero, and the two parts add back to a.</p>
 </section>
 
@@ -545,7 +545,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; throw = curvilinear.constant_acceleration(centre, Vector2(decimal("14", METRE_PER_SECOND), decimal("9.8", METRE_PER_SECOND)), Vector2(0.0 * METRE_PER_SECOND_SQUARED, -g))</span>
 <span class="in">&gt;&gt;&gt; apex = curvilinear.intrinsic(throw.state(decimal("1", SECOND)))</span>
 <span class="in">&gt;&gt;&gt; apex.radius</span>
-<span class="out">Quantity(20.0, m, radius=3.197442310920451e-14)</span>
+<span class="out">Quantity(20.0, m, radius=2.842170943040401e-14)</span>
 <span class="in">&gt;&gt;&gt; agrees(apex.radius, decimal("14", METRE_PER_SECOND) ** 2 / g)</span>
 <span class="out">True</span>
 <span class="in">&gt;&gt;&gt; apex.signed</span>
@@ -559,9 +559,9 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier1_vectors.angles import PI</span>
 <span class="in">&gt;&gt;&gt; rim = curvilinear.cycloid(centre, decimal("0.336", METRE), decimal("20", SECOND**-1))</span>
 <span class="in">&gt;&gt;&gt; curvilinear.intrinsic(rim.state(decimal("0.314", SECOND))).radius</span>
-<span class="out">Quantity(0.0021405255196763743, m, radius=4.797302746023524e-12)</span>
+<span class="out">Quantity(0.0021405255196763743, m, radius=4.7782710947685825e-12)</span>
 <span class="in">&gt;&gt;&gt; curvilinear.intrinsic(rim.state(2.0 * PI / decimal("20", SECOND**-1)))</span>
-<span class="out err">IndeterminateError: the speed 5.76695e-14 ± 5.8e-14 m/s may be zero: T is undefined there (A1.21)</span>
+<span class="out err">IndeterminateError: the speed |x| ≤ 1.2e-13 m/s may be zero: T is undefined there (A1.21)</span>
 <span class="in">&gt;&gt;&gt; road = curvilinear.sine(centre, decimal("15", METRE_PER_SECOND), decimal("20", METRE), PI / decimal("100", METRE))</span>
 <span class="in">&gt;&gt;&gt; crossing = curvilinear.intrinsic(road.state(0.0 * SECOND))</span>
 <span class="in">&gt;&gt;&gt; crossing.curvature, crossing.radius</span>
