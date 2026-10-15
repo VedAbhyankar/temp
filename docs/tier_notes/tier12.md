@@ -285,7 +285,7 @@ The demon must record which side it saw before it acts, and its memory is finite
 
 [A demon who never forgets](preset:DEMON_WHO_NEVER_FORGETS) skips the erasure. Its 1000 turns draw 0.996 ± 0.005 k T ln 2 each from a single bath: the second law broken, on the books of heat and work. The entropy has not vanished. The bath lost 1000 k ln 2 of entropy, and the memory gained a record with 2¹⁰⁰⁰ possible contents, an entropy of 1000 k ln 2. A universe in which records cost nothing to erase has no second law; ours has one because a finite memory must forget.
 
-[Szilard's engine in a hurry](preset:SZILARD_IN_A_HURRY) moves the partitions at 2.5 and 25 m/s. The work falls to 0.884 and 0.602 k T ln 2 and the erasure rises to 1.026 and 1.335: k T ln 2 is a bound reached slowly, as Carnot's efficiency is.
+[Szilard's engine in a hurry](preset:SZILARD_IN_A_HURRY) moves the partitions at 2.5 and 25 m/s. The work falls to 0.788 and 0.459 k T ln 2 and the erasure rises to 1.045 and 1.326: k T ln 2 is a bound reached slowly, as Carnot's efficiency is.
 
 ## The random walk that counted molecules
 
@@ -576,7 +576,7 @@ Three of Tier 12's assumptions are switches on the Scene (Scene.bend), each chec
 
 [A gas whose molecules never meet](preset:MOLECULES_NEVER_MEET) bends A12.3: 400 argon discs started at one speed, 337.2 m/s, pass through one another. After a nanosecond and 4052 events, none of them a meeting, every disc still moves at 337.2 m/s; the speeds set against Maxwell and Boltzmann give χ² = 144 000 on 20 degrees. Yet the pressure reads Z = 1.0018 ± 0.0160 and the temperature is 273.15 K: pressure and temperature are means over motion and need no collisions; the spread of speeds is the collisions' work. In our universe the same discs reach Maxwell's spread within a few collision times ([one speed becomes a spread](preset:MAXWELL_BOLTZMANN_FROM_ONE_SPEED)).
 
-[A demon paid nothing](preset:DEMON_PAID_NOTHING) bends A12.83: the demon's memory is wiped with no stroke, no work and no heat. Szilard's engine then draws 0.994 ± 0.005 k T ln 2 of work a turn from one bath, and the net, the same 0.994, lies 187 standard errors from the second law's zero. Every stroke still keeps energy; entropy falls, by k ln 2 a turn. A universe with costless forgetting has perpetual motion of the second kind.
+[A demon paid nothing](preset:DEMON_PAID_NOTHING) bends A12.83: the demon's memory is wiped with no stroke, no work and no heat. Szilard's engine then draws 0.992 ± 0.005 k T ln 2 of work a turn from one bath, and the net, the same 0.994, lies 187 standard errors from the second law's zero. Every stroke still keeps energy; entropy falls, by k ln 2 a turn. A universe with costless forgetting has perpetual motion of the second kind.
 
 [Grains no molecule kicks](preset:GRAINS_NO_MOLECULE_KICKS) bends A12.90, above.
 

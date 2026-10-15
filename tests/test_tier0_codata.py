@@ -7,6 +7,7 @@ record is Tier 0's (re-opening 20); Tier 11a reads its magnetic constant and mas
 
 from engine.tier0_kinematics_scalar import records
 from engine.tier11a_charge import units
+from engine.tier12_thermodynamics import units as tier12_units
 
 
 def test_mu0_sigma_equals_codata_2022s_as_fetched():
@@ -29,6 +30,11 @@ def test_the_masses_and_the_dalton_are_codata_2022s_as_fetched():
     assert records.CODATA_2022["dalton"].sigma.value == 5.2e-37
     assert records.CODATA_2022["fine-structure constant"].value.value == 7.2973525643e-3
     assert records.CODATA_2022["fine-structure constant"].sigma.value == 1.1e-12
+
+
+def test_tier_12s_dalton_is_the_codata_2022_dalton_from_the_record():
+    assert tier12_units.DALTON.value == 1.66053906892e-27  # 2018's 1.66053906660e-27 is retired here
+    assert tier12_units.DALTON.value == records.CODATA_2022["dalton"].value.value
 
 
 def test_the_alpha_particle_mass_is_codata_2022s_from_the_record():
