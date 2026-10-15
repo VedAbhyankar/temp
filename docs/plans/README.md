@@ -19,6 +19,7 @@ record keeps what the owner said or a decision taken, and an archived file is su
 - `discrete_to_continuous.md`: every passage from the discrete to the continuous named, checked by its criterion with its model error, shown in presets and told in the book (item 86). Live.
 - `book_relay.md`: each change the rigour sweep makes to mathematics the book states, for the book's next pass. Live.
 - `window.md`: the sliding window of three groups of tiers every agent works in, its lanes, its slide and its rounds (item 100). Live.
+- `spacetime_views.md`: spacetime diagrams with cones, events and world lines for one, two and three space axes, and where they are built (item 103). Live.
 - `status.md`: the status and plans tier by tier, from Tier 0 to the planned future. Live.
 - `history_roadtree.md`: the road-tree of the history of physics, the plan (owner items 60 and 61). Live.
 - `roadmap.md`: the roadmap from 2026-10-09: lanes, order, feasibility, estimates and delegation. Live plan.
