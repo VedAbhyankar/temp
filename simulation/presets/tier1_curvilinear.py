@@ -20,6 +20,7 @@ from engine.tier0_kinematics_scalar.quantity import (
 from engine.tier1_vectors import curvilinear
 from engine.tier1_vectors.angles import PI, degrees, polar
 from engine.tier1_vectors.vector import Vector2
+from simulation.datasets.huygens_centrifuga import HUYGENS_G
 from simulation.datasets.moon_test import (
     MOON_MEAN_DISTANCE,
     MOON_SIDEREAL_PERIOD,
@@ -112,14 +113,14 @@ def huygens_centrifuga(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
     centre = Vector2(0.0 * METRE, 0.0 * METRE)
-    speed = sqrt(decimal("9.8", METRE_PER_SECOND_SQUARED) * decimal("1", METRE))  # √(g r)
+    speed = sqrt(HUYGENS_G * decimal("1", METRE))  # √(g r), g as Huygens printed it (P3)
     ball = curvilinear.circle(centre, decimal("1", METRE), Quantity(0.0), speed / decimal("1", METRE))
     scene.add_path("Ball on the circle", ball, pole=centre)
     stone = scene.add_object(
         "Stone let fall",
         x=Vector2(decimal("2", METRE), decimal("0.5", METRE)),
         v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED)),
+        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, -HUYGENS_G),
     )
     scene.watch_position(stone.id, 0.0 * METRE, axis=1)
     scene.stop_at_time(decimal("2.01", SECOND))
