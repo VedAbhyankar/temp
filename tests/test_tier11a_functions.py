@@ -1,6 +1,5 @@
-"""Tier 11a: atan2 with proven ranges (functions.py), against values computed to 60 digits.
-
-Sprint 1 (D2): atan's series coefficient 1/n rounding counted.
+"""Tier 11a: atan and atan2 with proven ranges (functions.py), against values computed to 60 digits
+and more; atan's series counts 1/n's rounding (D2 of docs/rigor/tier11a_audit.md, sprint 1).
 """
 
 from decimal import Decimal, localcontext
@@ -58,11 +57,12 @@ def test_atan2_refuses_a_box_that_holds_the_origin():
         functions.atan2(Quantity(0.0, radius=1e-3), Quantity(0.0, radius=1e-3))
 
 
-def _atan_70(y):
-    """atan(y) by its alternating series, summed at 90 digits, rounded to 70.
 
-    This is the reference for testing atan's accuracy: the series is
-    atan y = y - y^3/3 + y^5/5 - ... for |y| <= tan(pi/8), following _atan_60.
+def _atan_70(y):
+    """atan y for |y| <= tan(pi/8), by its alternating series summed at 90 digits, rounded to 70.
+
+    y is taken as Decimal(y), the float's binary value exactly, so the reference is atan of
+    the very number the engine receives.
     """
     with localcontext() as ctx:
         ctx.prec = 90
@@ -76,52 +76,43 @@ def _atan_70(y):
         return +total
 
 
-def test_atan_series_coefficients_rounded_counted():
-    """atan series divides coefficient 1/n from power_, counting its rounding (D2, Sprint 1).
+def test_atan_term_holds_the_exact_coefficient():
+    """Each term of atan's series holds (-1)^j y^n / n exactly, 1/n's rounding counted (D2).
 
-    The fix changes from `term = power_ * (sign / n)` to `term = power_ / float(n)`
-    with negation if sign < 0, so Tier 0's division counts the rounding of 1/n.
+    The old form power * (1/n) multiplied by fl(1/3) = 1/3 - 1/(3 2^54) as if exact: the
+    point 1 * fl(1/3) misses 1/3, which the first assertion records.
     """
-    # Test several small values that use the direct series (not the reduction)
-    test_values = [
-        Decimal("0.01"),
-        Decimal("0.02"),
-        Decimal("0.05"),
-        Decimal("0.1"),
-        Decimal("0.2"),
-        Decimal("0.3"),
-        Decimal("0.35"),
-    ]
-
-    for y_decimal in test_values:
-        # Compute reference to 70 digits using decimal arithmetic
-        exact_70 = _atan_70(y_decimal)
-
-        # Compute using the engine
-        y_float = float(y_decimal)
-        result = functions.atan(Quantity(y_float))
-
-        # Convert bounds to Decimal for exact comparison
-        lower = Decimal(result.lower)
-        upper = Decimal(result.upper)
-
-        # The range should hold the exact value
-        assert lower <= exact_70 <= upper, \
-            f"atan({y_decimal}): range [{lower}, {upper}] does not hold {exact_70}"
+    with localcontext() as ctx:
+        ctx.prec = 80
+        third = Decimal(1) / Decimal(3)
+    assert not holds(Quantity(1.0) * (1.0 / 3.0), third)
+    for n in range(3, 61, 2):
+        for power_ in (1.0, 0.1, 2.0**-40, 0.123456789):
+            with localcontext() as ctx:
+                ctx.prec = 80
+                exact = Decimal(power_) / Decimal(n)
+                negated = -exact  # unary minus rounds to the context's digits too
+            assert holds(functions._atan_term(Quantity(power_), n, False), exact)
+            assert holds(functions._atan_term(Quantity(power_), n, True), negated)
 
 
-def test_boris_phase_error_specific_case():
-    """boris_phase_error(0.0011208696354541212) holds -1.173502407060592433e-10 to 30 digits (D2, Sprint 1).
+def test_atan_holds_its_value_at_4000_arguments():
+    """atan(y), y = 10^u with u uniform in (-6, -0.4), holds the 70-digit series: 0 misses (D2)."""
+    rng = random.Random(11)
+    for _ in range(4000):
+        y = 10.0 ** rng.uniform(-6.0, -0.4)
+        found = functions.atan(Quantity(y))
+        assert holds(found, _atan_70(y)), f"atan({y!r}) = {found!r}"
 
-    This case was one of 26 failures in 2000 boris_phase_error checks before the fix.
-    boris_phase_error uses atan, so the fix should make this test pass.
+
+def test_boris_phase_error_holds_the_case_d2_found():
+    """boris_phase_error(0.0011208696354541212) holds 2 atan(w/2) - w to 70 digits (D2).
+
+    Before F12b and D2's fix its range [-1.17350240706059240e-10, -1.17350240565884e-10]
+    missed -1.1735024070605924329e-10.
     """
-    omega_dt = Quantity(0.0011208696354541212)
-    result = lorentz.boris_phase_error(omega_dt)
-
-    # Reference value to 30 digits: -1.173502407060592433 × 10^-10
-    exact = Decimal("-1.173502407060592433e-10")
-
-    # Check that the range holds this value
-    assert holds(result, exact), \
-        f"boris_phase_error range [{result.lower}, {result.upper}] does not hold {exact}"
+    w = 0.0011208696354541212
+    with localcontext() as ctx:
+        ctx.prec = 80
+        exact = 2 * _atan_70(Decimal(w) / 2) - Decimal(w)
+    assert holds(lorentz.boris_phase_error(Quantity(w)), exact)
