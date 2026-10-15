@@ -13,6 +13,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
 )
+from engine.tier1_vectors.vector import _square
 from engine.tier2_dynamics.closed_form import POSITIVE, checked_mass, checked_vector
 from engine.tier2_dynamics.units import NEWTON
 
@@ -40,18 +41,28 @@ def power(force, velocity):
 def kinetic(mass, velocity, signs=POSITIVE, norm=None):
     """The kinetic energy of a mass moving at `velocity`, in joules (A3.3).
 
-    K = ½ m |v|²
+    K = ½ m |v|² = ½ m Σ v_i²
+
+    Each component is squared by Tier 1's _square (A1.3), whose range is that of the square
+    of a value within its range, so no range of a square falls below zero, and a sum of
+    squares is at least zero (docs/rigor/tier2_4_audit.md, section 4.7). The mass enters
+    once, as ½ m, and each component once, so for a positive mass K's range is the exact
+    one and for a negative mass (A2.2 bent) the product with m keeps the bound.
 
     norm: the norm |v| is measured by, a Tier 1 Metric; None is Euclid's, our universe's
-    (A1.26), whose square is the dot product, |v|² = v · v, taken without a root. A scene
-    that bends A1.26 passes its own norm, and K is ½ m times that length squared.
+    (A1.26), whose square is the sum of the squares of the components, taken without a root.
+    A scene that bends A1.26 passes its own norm, and K is ½ m times that length squared,
+    the length's square taken by _square.
     """
     checked_vector(velocity, METRE_PER_SECOND, "a velocity")
     mass = checked_mass(mass, signs)  # A2.2, as bent
     if norm is None or norm.name == "euclidean":  # A1.26: Euclid's norm, the dot product's
-        return 0.5 * mass * velocity.dot(velocity)
+        total = _square(velocity[0])
+        for axis in range(1, velocity.axes):
+            total = total + _square(velocity[axis])
+        return 0.5 * mass * total
     size = norm.length(velocity)  # A1.26 bent: the length by the universe's norm
-    return 0.5 * mass * size * size
+    return 0.5 * mass * _square(size)
 
 
 def potential(mass, field, position, reference, signs=POSITIVE):

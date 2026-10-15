@@ -2,7 +2,8 @@
 tangent and the normal (Tier 1's re-opening 9). Each build function calls the Scene's public
 methods and nothing else, written out in full so its explainer can show the very same code.
 
-Figures: the Moon's sidereal month and distance are traced in MOON_CENTRIPETAL's explainer;
+Figures: the Moon's sidereal month and distance are the fact sheet's, read from
+simulation/datasets/moon_test.py and traced in MOON_CENTRIPETAL's explainer;
 every other figure is illustrative, chosen for the scene, and labelled so there.
 """
 
@@ -19,6 +20,7 @@ from engine.tier0_kinematics_scalar.quantity import (
 from engine.tier1_vectors import curvilinear
 from engine.tier1_vectors.angles import PI, degrees, polar
 from engine.tier1_vectors.vector import Vector2
+from simulation.datasets.moon_test import MOON_MEAN_DISTANCE, MOON_SIDEREAL_PERIOD
 from simulation.presets.preset import Preset
 
 
@@ -83,8 +85,9 @@ def moon_centripetal(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("3600", SECOND))
     earth = Vector2(0.0 * METRE, 0.0 * METRE)
-    month = decimal("27.321661", SECOND) * 86400.0
-    moon = curvilinear.circle(earth, decimal("384399000", METRE), Quantity(0.0), 2.0 * PI / month)
+    moon = curvilinear.circle(
+        earth, MOON_MEAN_DISTANCE, Quantity(0.0), 2.0 * PI / MOON_SIDEREAL_PERIOD
+    )  # the fact sheet's figures, datasets/moon_test.py (P1)
     scene.add_path("Moon", moon, pole=earth)
     scene.stop_at_time(decimal("2361600", SECOND))
 
@@ -143,7 +146,7 @@ TIER1_CURVILINEAR_PRESETS = [
             "A valve on a wheel rolling at 6.72 m/s: at the top 13.44 m/s and ρ = 4R = 1.344 m; "
             "at the ground it stops, and ρ shrinks to zero.", cycloid_cusp, "Valve", "0.05"),
     _preset("MOON_CENTRIPETAL", "The Moon's centripetal acceleration",
-            "384 399 km from the Earth, once round in 27.321661 days: 1.0232 km/s and 2.7233 mm/s² "
+            "384 400 km from the Earth, once round in 27.3217 days: 1.0232 km/s and 2.7233 mm/s² "
             "toward the Earth.", moon_centripetal, "Moon", "86400"),
     _preset("HUYGENS_CENTRIFUGA", "Huygens's De vi centrifuga",
             "A ball on a 1 m circle at the speed a stone gains falling half the radius: its "

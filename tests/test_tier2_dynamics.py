@@ -305,3 +305,33 @@ def test_the_frames_vectors_keep_their_dimensions():
     place = Vector2(decimal("1", METRE), decimal("0", METRE))
     with pytest.raises(DimensionError, match="A2.20"):
         frames.seen(place, velocity)
+
+
+def test_the_anisotropic_acceleration_holds_each_input_once_within_one_point_oh_one_of_the_hull():
+    """Sprint 9 (G1, A2.21): a_y = F_y / ((1 + δ) m), each input once. Its exact hull is that
+    of the corners of F_y / ((1 + δ) m) over F_y in 2 ± 0.1 N (F_y = 2.0 is the binary64
+    value, the radius 0.1 is binary64 too), δ in 0.5 ± 0.01, m in 2 ± 0.01 kg, the ends taken
+    exactly in Fraction; the function is monotone in each input, so the corners are the hull.
+    Proof: docs/rigor/tier2_4_audit.md section 4.1."""
+    from fractions import Fraction
+    from itertools import product
+
+    from engine.tier0_kinematics_scalar.quantity import Quantity
+
+    force = Vector2(Quantity(3.0, NEWTON, radius=0.1), Quantity(2.0, NEWTON, radius=0.1))
+    mass = Quantity(2.0, KILOGRAM, radius=0.01)
+    share = Quantity(0.5, DIMENSIONLESS, radius=0.01)
+    a = closed_form.acceleration(force, mass, anisotropy=share)
+    corners = []
+    for fy, d, m in product(
+        (Fraction(2.0) - Fraction(0.1), Fraction(2.0) + Fraction(0.1)),
+        (Fraction(0.5) - Fraction(0.01), Fraction(0.5) + Fraction(0.01)),
+        (Fraction(2.0) - Fraction(0.01), Fraction(2.0) + Fraction(0.01)),
+    ):
+        corners.append(fy / ((1 + d) * m))
+    low, high = min(corners), max(corners)
+    assert Fraction(a[1].lower) <= low and Fraction(a[1].upper) >= high
+    assert Fraction(a[1].upper) - Fraction(a[1].lower) <= Fraction("1.01") * (high - low)
+    # a_x is the force's x part over m, bit for bit as before the rewrite
+    plain = force[0] * (1 / mass)
+    assert a[0].lower == plain.lower and a[0].upper == plain.upper
