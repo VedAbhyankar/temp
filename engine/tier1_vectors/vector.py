@@ -43,6 +43,22 @@ def _square(c):
     return Quantity.from_ends(value, low, high, d * d)
 
 
+def _nonnegative(q):
+    """The quantity with its range cut at zero, for a size that is never negative (A1.3).
+
+    A sum of sizes, a largest size and a sum of squares are at least zero, and the
+    intersection of an enclosure with [0, oo) is an enclosure. A range already at or above
+    zero is returned as it is, bit for bit; one that rounding took below zero becomes [0, U],
+    its nominal value kept (cut at zero), and one wholly below zero is a bug in the
+    enclosure and is refused.
+    """
+    if q.lower >= 0.0:
+        return q
+    if q.upper < 0.0:  # A1.3: a size cannot be surely below zero
+        raise ValueError(f"{q!r} is surely below zero, and a size is not (A1.3)")
+    return Quantity.from_ends(max(q.value, 0.0), 0.0, q.upper, q.dimension)
+
+
 class Vector:
     """One quantity per axis, every one of one dimension (A1.4).
 
@@ -208,20 +224,16 @@ class Vector:
         total = _square(self.components[0])
         for component in self.components[1:]:
             total = total + _square(component)
-        # t -> sqrt(t) rises on t >= 0, so the root of the range [lo, hi] lies in [sqrt(lo), sqrt(hi)]:
-        # the ends, each rounded outward by the root of an exact quantity, hold it. Tier 0's sqrt
+        # t -> sqrt(t) rises on t >= 0, so the root of the range [lo, hi] lies in
+        # [sqrt(lo), sqrt(hi)]: the ends, each rounded outward by the root of an exact quantity, hold it. Tier 0's sqrt
         # of the whole range is a first-order radius, loose on a wide one; the two are both
         # proven, so their intersection is too.
+        total = _nonnegative(total)
         d = total.dimension
-        low_end = sqrt(Quantity(max(total.lower, 0.0), d)).lower  # the cut at zero (rounding)
-        high_end = sqrt(Quantity(total.upper, d)).upper
-        if total.lower >= 0.0:
-            whole = sqrt(total)
-            value = whole.value
-            low_end, high_end = max(low_end, whole.lower), min(high_end, whole.upper)
-        else:
-            value = sqrt(Quantity(max(total.value, 0.0), d)).value
-        value = min(max(value, low_end), high_end)
+        whole = sqrt(total)
+        low_end = max(sqrt(Quantity(total.lower, d)).lower, whole.lower)
+        high_end = min(sqrt(Quantity(total.upper, d)).upper, whole.upper)
+        value = min(max(whole.value, low_end), high_end)
         return Quantity.from_ends(value, low_end, high_end, d.root())
 
     def widened_by(self, bounds):

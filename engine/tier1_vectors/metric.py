@@ -12,8 +12,8 @@ Minkowski product, whose square may be negative or zero and so is no norm.
 Derivation: docs/tier_notes/tier1.md, re-opening 3, and docs/tier_notes/tier5.md.
 """
 
-from engine.tier0_kinematics_scalar.quantity import IndeterminateError, _make, _up, sqrt
-from engine.tier1_vectors.vector import Vector
+from engine.tier0_kinematics_scalar.quantity import IndeterminateError, Quantity, _make, _up, sqrt
+from engine.tier1_vectors.vector import Vector, _nonnegative
 
 
 def largest(values):
@@ -34,6 +34,11 @@ def largest(values):
     low, high = max(v.lower for v in values), max(v.upper for v in values)
     middle = 0.5 * low + 0.5 * high
     return _make(middle, values[0].dimension, _up(max(high - middle, middle - low)))
+
+
+def _cut(length):
+    """A plain quantity's length cut at zero (A1.3); one carrying a slope passes unchanged."""
+    return _nonnegative(length) if type(length) is Quantity else length
 
 
 class Metric:
@@ -58,9 +63,9 @@ class Metric:
             total = abs(v[0])
             for component in v.components[1:]:
                 total = total + abs(component)
-            return total
+            return _cut(total)
         if self.name == "chebyshev":
-            return largest(abs(component) for component in v)
+            return _cut(largest(abs(component) for component in v))
         raise ValueError(f"no metric {self.name!r}")
 
     def distance(self, a, b, root=None):

@@ -26,6 +26,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     quoted,
 )
 from engine.tier1_vectors.angles import PI, cos, degrees, polar, reduced, sin, spherical
+from engine.tier1_vectors.metric import CHEBYSHEV, MANHATTAN
 from engine.tier1_vectors.vector import AxisCountError, Vector, Vector2, Vector3, agrees
 
 PI_50 = Fraction("3.14159265358979323846264338327950288419716939937510")
@@ -411,3 +412,24 @@ def test_the_length_of_a_vector_with_a_wide_component_keeps_its_lower_end_above_
     length = v.magnitude()
     assert 0.999 <= length.lower <= 1.0
     assert 3.0 <= length.upper <= 3.001
+
+
+def test_a_length_by_any_metric_is_never_below_zero():
+    """Rigour sweep, audit G3: a sum of sizes and a largest size are at least zero.
+
+    The Manhattan length of (0 +- 1, 0 +- 1) m is [0, 2] m. The Chebyshev length is the largest
+    size, [0, 1] m, whose first-order radius reached about 5.6e-16 m below zero on main.
+    """
+    v = Vector2(Quantity(0.0, METRE, 1.0), Quantity(0.0, METRE, 1.0))
+    assert MANHATTAN.length(v).lower == 0.0
+    assert CHEBYSHEV.length(v).lower == 0.0
+    assert MANHATTAN.length(v).upper >= 2.0
+    assert CHEBYSHEV.length(v).upper >= 1.0
+
+
+def test_a_length_above_zero_is_left_as_it_is_by_the_cut():
+    w = Vector2(Quantity(3.0, METRE, 0.01), Quantity(4.0, METRE, 0.01))
+    for metric in (MANHATTAN, CHEBYSHEV):
+        length = metric.length(w)
+        assert length.lower > 0.0
+        assert length.lower >= 2.9 and length.upper <= 7.03
