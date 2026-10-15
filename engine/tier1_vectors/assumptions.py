@@ -364,4 +364,23 @@ ASSUMPTIONS = (
             "_handed_plane",
         ],
     ),
+    Assumption(
+        "A1.28",
+        "A direction needs a vector surely away from zero",
+        "The unit vector of a vector is the vector divided by its length, and it points nowhere "
+        "when the vector is zero. A direction is taken only of a vector whose every range "
+        "keeps it away from the zero vector: where the range of a vector holds zero in each of "
+        "its components, so that its length may be zero, the direction is refused as "
+        "indeterminate. Where it is allowed, each component of the Euclidean unit vector is "
+        "the range of v_i / sqrt(v_i squared plus s) over the box of the vector's ranges, "
+        "found at its corners by the signs of the partial derivatives, and lies within "
+        "minus one and one.",
+        [
+            "engine.tier1_vectors.metric._euclidean_direction",
+            "engine.tier1_vectors.metric.Metric.direction",
+        ],
+        [
+            f"{_MATH}test_the_euclidean_direction_is_its_exact_hull_and_a_vector_near_zero_has_none",
+        ],
+    ),
 )
