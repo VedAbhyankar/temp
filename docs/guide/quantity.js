@@ -575,7 +575,7 @@
     widenedBy(bound) {
       sameDimension(this, bound, "widen");
       if (bound.upper < 0) { // only a bound surely below zero (A0.16)
-        throw new PyValueError(`an error bound cannot be negative: ${bound.repr()}`);
+        throw new PyValueError(`an error bound cannot be negative (A0.16): ${bound.repr()}`);
       }
       // A0.8: each end moves outward by the bound's upper end, rounded outward by TwoSum's error
       let [lower, el] = twoSum(this.lower, -bound.upper);
