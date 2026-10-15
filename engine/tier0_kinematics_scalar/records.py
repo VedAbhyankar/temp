@@ -13,6 +13,7 @@ arithmetic of `quantity`, and the engine's constants (CODATA) read from it.
 
 from engine.tier0_kinematics_scalar.quantity import (  # noqa: F401  (quoted is re-exported)
     DIMENSIONLESS,
+    Dimension,
     Quantity,
     decimal,
     quoted,
@@ -116,3 +117,77 @@ def upper_limit(label, value, confidence, dimension, source, note=""):
     if bound.lower <= 0.0:  # A0.40: a bound on a size is above zero
         raise ValueError(f"an upper limit on a size is above zero, not {value}")
     return UpperLimit(label, bound, confidence, source, note)
+
+
+# The constants the engine reads, each with its source, as one record (owner's item 97 (1)).
+# The edition the engine uses is CODATA 2022. Each measured value cites its own page of the NIST
+# CODATA site, where its standard uncertainty is printed (Value?mu0, Value?me and so on).
+CODATA_2022_CITATION = (
+    "CODATA recommended values of the fundamental physical constants: 2022, P. J. Mohr, "
+    "D. B. Newell, B. N. Taylor and E. Tiesinga, NIST, available 20 May 2024"
+)
+CODATA_2022_SITE = "https://physics.nist.gov/cgi-bin/cuu/Value?"
+
+
+def _codata_2022(key, where):
+    return Source(CODATA_2022_CITATION, where, CODATA_2022_SITE + key)
+
+
+# Defined by the SI of 2019, exact: each figure is its defining number, with no uncertainty.
+CODATA_2022_DEFINED = {
+    "elementary charge": decimal("1.602176634e-19", Dimension(current=1, time=1)),  # C = A s
+    "Planck constant": decimal("6.62607015e-34", Dimension(mass=1, length=2, time=-1)),
+    "speed of light": decimal("299792458", Dimension(length=1, time=-1)),
+}
+# Measured: the standard uncertainty each page prints, one standard deviation.
+CODATA_2022 = {
+    "magnetic constant": measured(
+        "magnetic constant",
+        "1.25663706127e-6",
+        "2.0e-16",
+        Dimension(mass=1, length=1, time=-2, current=-2),  # N/A^2
+        _codata_2022("mu0", "Value?mu0: 1.256 637 061 27(20) x 10-6 N A-2"),
+    ),
+    "electron mass": measured(
+        "electron mass",
+        "9.1093837139e-31",
+        "2.8e-40",
+        Dimension(mass=1),
+        _codata_2022("me", "Value?me: 9.109 383 7139(28) x 10-31 kg"),
+    ),
+    "proton mass": measured(
+        "proton mass",
+        "1.67262192595e-27",
+        "5.2e-37",
+        Dimension(mass=1),
+        _codata_2022("mp", "Value?mp: 1.672 621 925 95(52) x 10-27 kg"),
+    ),
+    "dalton": measured(
+        "dalton",
+        "1.66053906892e-27",
+        "5.2e-37",
+        Dimension(mass=1),
+        _codata_2022("ukm", "Value?ukm: 1.660 539 068 92(52) x 10-27 kg"),
+    ),
+    "fine-structure constant": measured(
+        "fine-structure constant",
+        "7.2973525643e-3",
+        "1.1e-12",
+        DIMENSIONLESS,
+        _codata_2022("alph", "Value?alph: 7.297 352 5643(11) x 10-3"),
+    ),
+}
+
+# CODATA 2018 (Tiesinga, Mohr, Newell and Taylor, Rev. Mod. Phys. 93, 025010 (2021)), kept as
+# a historical record for a figure that cites the edition it was taken from.
+CODATA_2018_MU0 = measured(
+    "magnetic constant (CODATA 2018)",
+    "1.25663706212e-6",
+    "1.9e-16",
+    Dimension(mass=1, length=1, time=-2, current=-2),
+    Source(
+        "CODATA 2018, E. Tiesinga, P. J. Mohr, D. B. Newell and B. N. Taylor, "
+        "Rev. Mod. Phys. 93, 025010 (2021)",
+        "the 2018 values",
+    ),
+)

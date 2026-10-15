@@ -80,7 +80,8 @@ def test_parallel_currents_attract_with_amperes_force():
                                             Quantity(1.0, METRE))  # fmt: skip
     assert agrees(pull, Quantity(82.843e-9, NEWTON, radius=1e-12))  # (mu0 / 2 pi)(sqrt 2 - 1)
     per_metre = MU0 / (2.0 * PI)
-    assert agrees(per_metre, Quantity(2.00000000109e-7, per_metre.dimension, radius=1e-17))
+    # mu0/2pi from CODATA 2022's 1.25663706127(20) x 10^-6 N/A^2
+    assert agrees(per_metre, Quantity(1.9999999997359e-7, per_metre.dimension, radius=1e-17))
 
 
 def test_orsteds_needle_turns_to_45_degrees_where_the_wires_field_meets_the_earths():
