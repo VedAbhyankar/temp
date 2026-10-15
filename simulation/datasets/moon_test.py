@@ -16,7 +16,7 @@ figure is a statement, and a comparison with it is undecided (A0.40). The Paris 
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, SECOND, decimal
+from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, SECOND, Quantity, decimal
 from engine.tier1_vectors.angles import PI
 from simulation.data import Dataset, Measurement, Source, stated
 
@@ -135,6 +135,9 @@ ASTRONOMERS = (
     ("Tycho", "56", ("1", "2")),
 )
 TYCHO_CORRECTED = ("60", ("1", "2"))  # Newton's "about 60 1/2" once the refractions are right
+# The distance Newton computes with: "Let us assume the mean distance of 60 diameters [semi-diameters]
+# in the syzygies" (PRINCIPIA_1729, as its `where` quotes it), the figure of his moon test's 15 1/12 feet
+NEWTON_ASSUMED = ("60", None)
 NEWTON_PERIOD = ("27", "7", "43")  # days, hours, minutes: the Moon's sidereal revolution
 NEWTON_CIRCUMFERENCE_FEET = "123249600"  # Paris feet, Picard's 57 060 toises a degree, times 360 x 6
 SUN_SHARE = ("178", ("29", "40"))  # the Moon's pull is 178 29/40 times the Sun's disturbing force
@@ -190,6 +193,14 @@ def picard_radius():
     return decimal(NEWTON_CIRCUMFERENCE_FEET, DIMENSIONLESS) * PARIS_FOOT / (2.0 * PI)
 
 
+def newton_distance(semidiameters=NEWTON_ASSUMED):
+    """Newton's Moon: the 60 Earth semidiameters Prop. IV assumes and computes its moon test with
+    (NEWTON_ASSUMED), each semidiameter Picard's radius (picard_radius). Prop. IV's 60 1/2, Tycho's
+    distance corrected (TYCHO_CORRECTED), is the figure the 60 stands beside, and a scene may ask
+    for it."""
+    return _whole_and_fraction(*semidiameters) * picard_radius()
+
+
 def sun_augmentation():
     """Newton's factor 178 29/40 over 177 29/40, the Moon's mean pull restored by the Sun's
     disturbing share (Prop. III, Cor.)."""
@@ -204,6 +215,13 @@ MOON_FACT_SHEET = Source(
     "'Revolution period (days) 27.3217'. Retrieved 2026-10-08; no uncertainty printed",
     url="https://nssdc.gsfc.nasa.gov/planetary/factsheet/moonfact.html",
 )
+
+# The Moon's mean distance and sidereal period as the fact sheet prints them (Pass 1, P1). The sheet
+# prints no uncertainty: each figure carries half its least count either side, 10^5 m for 0.3844 x
+# 10^6 km and 10^-4 d for 27.3217 d (DATA.md). The day is 86 400 s by definition, exact.
+DAY = Quantity(86400.0, SECOND)
+MOON_MEAN_DISTANCE = Quantity(3.844e8, METRE, 5.0e4)  # 0.3844 x 10^6 km, least count 10^5 m
+MOON_SIDEREAL_PERIOD = Quantity(27.3217, DIMENSIONLESS, 5.0e-5) * DAY  # 27.3217 d, least count 10^-4 d
 
 PROP_IV = Dataset(
     "PROP_IV",
