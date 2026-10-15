@@ -399,3 +399,15 @@ def test_dot_and_cross_keep_the_kinds_apart_a11():
         Arrow(0.0 * METRE, 1.0 * METRE, 0.0 * METRE)
     )
     assert type(result_3d) is Arrow
+
+
+def test_the_length_of_a_vector_with_a_wide_component_keeps_its_lower_end_above_zero():
+    """Rigour sweep, audit D1: the square of (2 +- 1) m is [1, 9] m^2, not [-1, 9] cut at zero.
+
+    |x| lies in [1, 3] for x in [1, 3], and t -> t^2 rises on t >= 0 (audit section 4.5), so the
+    length of (2 +- 1, 0) m lies in [1, 3] m: its lower end is 1 m, less the rounding of the root.
+    """
+    v = Vector2(Quantity(2.0, METRE, 1.0), Quantity(0.0, METRE))
+    length = v.magnitude()
+    assert 0.999 <= length.lower <= 1.0
+    assert 3.0 <= length.upper <= 3.001
