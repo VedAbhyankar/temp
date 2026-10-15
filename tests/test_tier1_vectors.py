@@ -26,6 +26,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     quoted,
 )
 from engine.tier1_vectors.angles import PI, cos, degrees, polar, reduced, sin, spherical
+from engine.tier1_vectors.metric import CHEBYSHEV, MANHATTAN
 from engine.tier1_vectors.vector import AxisCountError, Vector, Vector2, Vector3, agrees
 
 PI_50 = Fraction("3.14159265358979323846264338327950288419716939937510")
@@ -399,3 +400,100 @@ def test_dot_and_cross_keep_the_kinds_apart_a11():
         Arrow(0.0 * METRE, 1.0 * METRE, 0.0 * METRE)
     )
     assert type(result_3d) is Arrow
+
+
+def test_the_length_of_a_vector_with_a_wide_component_keeps_its_lower_end_above_zero():
+    """Rigour sweep, audit D1: the square of (2 +- 1) m is [1, 9] m^2, not [-1, 9] cut at zero.
+
+    |x| lies in [1, 3] for x in [1, 3], and t -> t^2 rises on t >= 0 (audit section 4.5), so the
+    length of (2 +- 1, 0) m lies in [1, 3] m: its lower end is 1 m, less the rounding of the root.
+    """
+    v = Vector2(Quantity(2.0, METRE, 1.0), Quantity(0.0, METRE))
+    length = v.magnitude()
+    assert 0.999 <= length.lower <= 1.0
+    assert 3.0 <= length.upper <= 3.001
+
+
+def test_a_length_by_any_metric_is_never_below_zero():
+    """Rigour sweep, audit G3: a sum of sizes and a largest size are at least zero.
+
+    The Manhattan length of (0 +- 1, 0 +- 1) m is [0, 2] m. The Chebyshev length is the largest
+    size, [0, 1] m, whose first-order radius reached about 5.6e-16 m below zero on main.
+    """
+    v = Vector2(Quantity(0.0, METRE, 1.0), Quantity(0.0, METRE, 1.0))
+    assert MANHATTAN.length(v).lower == 0.0
+    assert CHEBYSHEV.length(v).lower == 0.0
+    assert MANHATTAN.length(v).upper >= 2.0
+    assert CHEBYSHEV.length(v).upper >= 1.0
+
+
+def test_a_length_above_zero_is_left_as_it_is_by_the_cut():
+    w = Vector2(Quantity(3.0, METRE, 0.01), Quantity(4.0, METRE, 0.01))
+    for metric in (MANHATTAN, CHEBYSHEV):
+        length = metric.length(w)
+        assert length.lower > 0.0
+        assert length.lower >= 2.9 and length.upper <= 7.03
+
+
+def test_a_unit_vectors_components_lie_within_minus_one_and_one_by_every_metric():
+    """Rigour sweep, audit G2: |u_i| <= |u| for each norm, so a component of a unit vector is in
+    [-1, 1]. On main the direction of (1 +- 0.1, 0) m had its x-part reach 1.392 by Euclid's
+    norm and 1.222 by the Manhattan and Chebyshev norms (section 4.4)."""
+    from engine.tier1_vectors.metric import EUCLIDEAN
+
+    v = Vector2(Quantity(1.0, METRE, 0.1), Quantity(0.0, METRE))
+    for metric in (EUCLIDEAN, MANHATTAN, CHEBYSHEV):
+        for part in metric.direction(v).components:
+            assert -1.0 <= part.lower and part.upper <= 1.0
+
+
+def test_a_unit_vectors_part_that_misses_minus_one_to_one_is_refused():
+    """A range which misses [-1, 1] altogether is a bug in the enclosure, and is refused (A1.3)."""
+    from engine.tier1_vectors.metric import _within_unit
+
+    with pytest.raises(ValueError, match="A1.3"):
+        _within_unit(Quantity(2.0, DIMENSIONLESS, 0.5))
+
+
+def test_the_square_of_a_lopsided_range_is_the_squares_of_its_ends():
+    """Rigour review of sprints 1 and 4: x in [0.5, 3] m, nominal 1 m, has x^2 in [0.25, 9] m^2.
+
+    Read from the radius (2 m, the larger side) the square reached 0, and the direction of
+    (0 +- 0.1, [0.5, 3]) m, surely away from zero, was refused under A1.28.
+    """
+    from engine.tier1_vectors.metric import EUCLIDEAN
+
+    lopsided = Quantity.from_ends(1.0, 0.5, 3.0, METRE)
+    length = Vector2(Quantity(0.0, METRE), lopsided).magnitude()
+    assert 0.4999 <= length.lower <= 0.5 and 3.0 <= length.upper <= 3.0001
+    u = EUCLIDEAN.direction(Vector2(Quantity(0.0, METRE, 0.1), lopsided))
+    assert u[1].lower > 0.98 and u[1].upper == 1.0
+
+
+def test_the_euclidean_direction_is_its_exact_hull_and_a_vector_near_zero_has_none():
+    """Rigour sweep, audit G2: u_i = v_i / sqrt(v_i^2 + s) over the box of the ranges (section
+    4.4). (1 +- 0.1, 0) m points along x to within 1e-15; (3 +- 0.01, 4 +- 0.01) m holds
+    (0.6, 0.8), each part narrower than 0.005 (the exact hull: 0.0045 in x, 0.0034 in y)."""
+    from engine.tier0_kinematics_scalar.quantity import IndeterminateError
+    from engine.tier1_vectors.metric import EUCLIDEAN
+
+    along = EUCLIDEAN.direction(Vector2(Quantity(1.0, METRE, 0.1), Quantity(0.0, METRE)))
+    assert abs(along[0].lower - 1.0) < 1e-15 and along[0].upper == 1.0
+    assert along[1].lower <= 0.0 <= along[1].upper
+
+    u = EUCLIDEAN.direction(Vector2(Quantity(3.0, METRE, 0.01), Quantity(4.0, METRE, 0.01)))
+    assert u[0].lower <= 0.6 <= u[0].upper and u[1].lower <= 0.8 <= u[1].upper
+    assert u[0].upper - u[0].lower < 0.005 and u[1].upper - u[1].lower < 0.005
+    assert u[0].upper - u[0].lower > 0.0044 and u[1].upper - u[1].lower > 0.0033
+
+    # a negative part: (-3, 4) mirrors (3, 4) in x
+    m = EUCLIDEAN.direction(Vector2(Quantity(-3.0, METRE, 0.01), Quantity(4.0, METRE, 0.01)))
+    assert m[0].lower <= -0.6 <= m[0].upper and m[1].lower <= 0.8 <= m[1].upper
+    assert m[0].upper - m[0].lower < 0.005
+
+    # the box holds the zero vector: the direction is refused (A1.28)
+    with pytest.raises(IndeterminateError, match="A1.28"):
+        EUCLIDEAN.direction(Vector2(Quantity(0.0, METRE, 0.1), Quantity(0.0, METRE, 0.1)))
+    # a single axis: +-1
+    one = EUCLIDEAN.direction(Vector(Quantity(2.0, METRE, 0.1)))
+    assert one[0].lower <= 1.0 <= one[0].upper and one[0].upper == 1.0

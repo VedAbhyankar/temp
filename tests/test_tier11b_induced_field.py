@@ -74,3 +74,35 @@ def test_the_betatron_keeps_its_radius_at_half_the_mean_field():
     flux = 0.02 * PI * Quantity(1.0, WEBER)  # a mean of 2 T inside a 0.1 m circle
     ratio = induced.betatron_ratio(Quantity(1.0, TESLA), flux, Quantity(0.1, METRE))
     assert agrees(ratio, Quantity(0.5))
+
+
+def test_a_carried_magnets_field_is_minus_v_cross_b_not_only_v_grad_a():
+    """D1 (docs/rigor/tier11b_audit.md, section 4.4): E = -v x B = (v . grad) A - grad (v . A)."""
+    moment = Quantity(1.0, AMPERE_METRE_SQUARED)
+    dipole = PointDipole(m(0.0, 0.0, 0.0), Vector(0.0 * moment, 0.0 * moment, moment))
+    speed = Vector(*(Quantity(v, METRE_PER_SECOND) for v in (1.0, 0.0, 0.0)))
+    carried = induced.CarriedMagnet(dipole, speed)
+    place = m(0.0, 0.03, 0.02)
+    field = carried.electric_at(place)
+    true = -1.0 * speed.cross(dipole.field_at(place))  # -v x B from 11a's B, worked apart
+    for got, want in zip(field, true):
+        assert agrees(got, want)
+    # the audit's figures, to three digits: the engine gave (0, 2.13e-3, 0) V/m before
+    for got, want in zip(field, (0.0, -1.64e-4, -2.95e-3)):
+        assert abs(got.value - want) <= 0.005 * 2.95e-3
+    # a gradient has no circulation: the EMF round the magnet's path is as before
+    work = induced.circulation([carried], m(0.0, 0.0, 0.0), Quantity(0.05, METRE))
+    before = induced.circulation(
+        [_Rotational(carried)], m(0.0, 0.0, 0.0), Quantity(0.05, METRE)
+    )
+    assert agrees(work, before)
+
+
+class _Rotational:
+    """The old field, (v . grad) A alone, to show the circulation does not move."""
+
+    def __init__(self, carried):
+        self.carried = carried
+
+    def electric_at(self, at):
+        return self.carried._along_velocity(self.carried.dipole.vector_potential_at, at)

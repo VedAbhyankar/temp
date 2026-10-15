@@ -72,6 +72,12 @@ tasks of that size, launched in parallel where they touch different files, or ru
 successive tasks in the same agent (resumed with SendMessage, which keeps its context) where each builds on the last.
 An agent resumed after a stop gets its remaining goal and budget restated.
 
+## The window (the owner, 2026-10-15, item 100)
+
+The seven agents work in fixed lanes inside a window of three consecutive groups of tiers (`docs/plans/window.md`):
+three build lanes, two review lanes, one pass lane, one spare. A lane is resumed with SendMessage for its next sprint, and kept, so it keeps the tier in its context; a review lane judges a lane's stack of sprints together.
+No agent works outside the window except to save or merge.
+
 ## At most seven agents
 
 The owner's rule (2026-10-12, replacing ten): no more than seven agents at once, all kinds together. Fill the seven with the branches
@@ -109,7 +115,7 @@ not moves its starting rung to Sonnet once three lines agree, and back to Haiku 
 
 | Kind of task | Outcomes, oldest first (C clean, F with substantive fixes, X fail; S marks a Sonnet run) | Next |
 | --- | --- | --- |
-| A rigour fix with a proof (a bound, an enclosure, a tolerance derived) | F (S13: bound 2.7x loose, check rounded, empty test), F (F2: `fractions` in the engine against rule 1, a crash), C (S4: one missed case), C (S5), F (S6: a recursion without end at 29 of 23 409 points), C (Tier 6 sprint 1), C (Tier 6 sprint 4), S-F (Tier 6 sprint 5, Sonnet: a real bug caught and a stronger proof than Haiku's, but its final code left uncommitted), F (F12b: test edits that weakened claims, reverted), F (Tier 11a sprint 1: tests that passed on main, a stub proof), pending (F12c, Haiku; Tier 1 sprints 1 to 4 and Tier 11b sprint 2, Sonnet) | Sonnet with chance 1/2 (last four Haiku: two not clean) |
+| A rigour fix with a proof (a bound, an enclosure, a tolerance derived) | F (S13: bound 2.7x loose, check rounded, empty test), F (F2: `fractions` in the engine against rule 1, a crash), C (S4: one missed case), C (S5), F (S6: a recursion without end at 29 of 23 409 points), C (Tier 6 sprint 1), C (Tier 6 sprint 4), S-F (Tier 6 sprint 5, Sonnet: a real bug caught and a stronger proof than Haiku's, but its final code left uncommitted), F (F12b: test edits that weakened claims, reverted), F (Tier 11a sprint 1: tests that passed on main, a stub proof), C (F12c: one defect the worker had flagged itself, the dimension branches), pending (Tier 1 sprints 1 to 4, Tier 11b sprint 2, F12d: Sonnet) | Sonnet with chance 1/2 (last four Haiku: two not clean) |
 | A registry or assumption change | F (Tier 1 sprint 8: 19 enforcers and 17 tests deleted, an id retitled) | Haiku, brief says "move entries whole" |
 | Input checks citing an id (Tiers 2 to 4 sprints 2 to 6) | F (no tests written, no re-openings logged, a zero let through) | Sonnet with chance 1/2; the brief names each test to write |
 | A summary of tiers for a top-level document | X (README: 16 test files that do not exist, about 20 false claims) | Opus, or Sonnet with the notes quoted in the brief |

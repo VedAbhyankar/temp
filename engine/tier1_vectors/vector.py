@@ -21,6 +21,46 @@ class AxisCountError(ValueError):
     """Vectors with different numbers of axes were combined (A1.2)."""
 
 
+def _square(c):
+    """The square of a ranged component, its range the squares of the range's ends (A1.3).
+
+    For x in [l, u], t -> t^2 falls on t <= 0 and rises on t >= 0, so x^2 lies in [l^2, u^2]
+    when l >= 0, in [u^2, l^2] when u <= 0, and in [0, max(l^2, u^2)] when l < 0 < u
+    (docs/rigor/tier1_vectors_audit.md, section 4.5). Each end is an exact float, and its
+    square is a quantity's outward-rounded product of two exact quantities, so the product's
+    lower end is at most the exact square and its upper end at least it. The ends are read
+    as stored (Tier 0, F12b): a range lopsided about its nominal value keeps its own ends.
+    The nominal value is v * v, held inside the ends.
+    """
+    d = c.dimension
+    first, last = Quantity(c.lower, d), Quantity(c.upper, d)
+    if c.lower >= 0.0:  # t^2 rises on [l, u]
+        low, high = (first * first).lower, (last * last).upper
+    elif c.upper <= 0.0:  # t^2 falls on [l, u]
+        low, high = (last * last).lower, (first * first).upper
+    else:  # the least square is 0, at t = 0 inside the range
+        low, high = 0.0, max((first * first).upper, (last * last).upper)
+    low = max(low, 0.0)  # a square is never negative: the product's rounding may reach below
+    value = min(max(c.value * c.value, low), high)
+    return Quantity.from_ends(value, low, high, d * d)
+
+
+def _nonnegative(q):
+    """The quantity with its range cut at zero, for a size that is never negative (A1.3).
+
+    A sum of sizes, a largest size and a sum of squares are at least zero, and the
+    intersection of an enclosure with [0, oo) is an enclosure. A range already at or above
+    zero is returned as it is, bit for bit; one that rounding took below zero becomes [0, U],
+    its nominal value kept (cut at zero), and one wholly below zero is a bug in the
+    enclosure and is refused.
+    """
+    if q.lower >= 0.0:
+        return q
+    if q.upper < 0.0:  # A1.3: a size cannot be surely below zero
+        raise ValueError(f"{q!r} is surely below zero, and a size is not (A1.3)")
+    return Quantity.from_ends(max(q.value, 0.0), 0.0, q.upper, q.dimension)
+
+
 class Vector:
     """One quantity per axis, every one of one dimension (A1.4).
 
@@ -179,18 +219,24 @@ class Vector:
 
             |v| = √(Σ v_i²)
 
-        A sum of squares is never negative: where rounding takes its range below zero,
-        the range is cut at zero.
+        Each component is squared by _square, whose range is that of the square of a value
+        within its range (A1.3, audit D1). A sum of squares is never negative: where rounding
+        takes its range below zero, the range is cut at zero.
         """
-        total = self.components[0] * self.components[0]
+        total = _square(self.components[0])
         for component in self.components[1:]:
-            total = total + component * component
-        if total.lower >= 0.0:
-            return sqrt(total)
-        # [0, U] as midpoint U/2 and radius U/2: both halvings are exact, so the range's
-        # lower end is exactly zero and its upper end exactly U.
-        reach = sqrt(Quantity(total.upper, total.dimension)).upper
-        return Quantity(0.5 * reach, total.dimension.root(), 0.5 * reach)
+            total = total + _square(component)
+        # t -> sqrt(t) rises on t >= 0, so the root of the range [lo, hi] lies in
+        # [sqrt(lo), sqrt(hi)]: the ends, each rounded outward by the root of an exact quantity, hold it. Tier 0's sqrt
+        # of the whole range is a first-order radius, loose on a wide one; the two are both
+        # proven, so their intersection is too.
+        total = _nonnegative(total)
+        d = total.dimension
+        whole = sqrt(total)
+        low_end = max(sqrt(Quantity(total.lower, d)).lower, whole.lower)
+        high_end = min(sqrt(Quantity(total.upper, d)).upper, whole.upper)
+        value = min(max(whole.value, low_end), high_end)
+        return Quantity.from_ends(value, low_end, high_end, d.root())
 
     def widened_by(self, bounds):
         """The same vector, each component's range grown by that component of `bounds`.
