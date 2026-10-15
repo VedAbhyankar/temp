@@ -45,16 +45,25 @@ def _arithmetic_is_binary64():
     operand by zero, so 2^-1023 * 2.0 gives 0 and the second clause fails; math.ulp(0.0), the
     gap above zero, is 2^-1074 only when the subnormals exist. The check runs once, at import:
     a C extension loaded later (Phase R's numpy and its kin) may set the mode bits, so Phase R
-    repeats it after its imports."""
+    repeats it after its imports.
+
+    The operands are names: CPython folds an operation on literals when it
+    compiles the module, possibly in another process, so `2.0**-1022 * 0.5 == 2.0**-1023` would
+    compare two stored constants and test nothing at import. The expected subnormals are
+    compared by their hexadecimal text, which no mode bit can make equal to a flushed zero."""
+    one, two, half, u = 1.0, 2.0, 0.5, UNIT_ROUNDOFF
+    big = 2.0**53  # exact, a normal number
+    normal = 2.0**-1022  # the least normal number, exact
+    subnormal = normal * half  # computed at import: flush-to-zero gives 0
     return (
-        1.0 + UNIT_ROUNDOFF == 1.0  # a tie rounds to even, down here
-        and (1.0 + 2.0 * UNIT_ROUNDOFF) + UNIT_ROUNDOFF == 1.0 + 4.0 * UNIT_ROUNDOFF  # and up here
-        and 2.0**53 + 1.0 == 2.0**53  # 53 significant bits
-        and 2.0**52 + 1.0 > 2.0**52
-        and 2.0**-1021 - 1.5 * 2.0**-1022 == 0.5 * 2.0**-1022  # a subnormal difference is kept
-        and 2.0**-1022 * 0.5 == 2.0**-1023  # A0.7: a subnormal result is kept (flush-to-zero gives 0)
-        and 2.0**-1023 * 2.0 == 2.0**-1022  # A0.7: a subnormal operand is read (denormals-are-zero gives 0)
-        and math.ulp(0.0) == 2.0**-1074  # A0.7: the gap above zero is the smallest subnormal
+        one + u == one  # a tie rounds to even, down here
+        and (one + two * u) + u == one + 4.0 * u  # and up here
+        and big + one == big  # 53 significant bits
+        and big * half + one > big * half
+        and normal * two - 1.5 * normal == subnormal  # a subnormal difference is kept
+        and subnormal.hex() == "0x0.8000000000000p-1022"  # A0.7: a subnormal result is kept
+        and subnormal * two == normal  # A0.7: a subnormal operand is read (denormals-are-zero: 0)
+        and math.ulp(0.0).hex() == "0x0.0000000000001p-1022"  # A0.7: the gap above zero is 2^-1074
     )
 
 
