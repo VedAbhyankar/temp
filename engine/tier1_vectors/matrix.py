@@ -112,6 +112,32 @@ class Matrix:
             total = term if total is None else total + term
         return total
 
+    def determinant(self):
+        """The determinant of a square matrix, by the expansion along its first row (A1.30).
+
+            det M = Σ_j (-1)^j M_0j det(M without row 0 and column j)
+
+        The expansion is the Leibniz sum of the signed products of one entry from each row and
+        column, so it is exact in the theory. Each product of n entries is a quantity product,
+        whose range is the corner rule's (A0.8), and each sum is outward (A0.8). Every term has
+        the dimension of the n-th power of the entries. A 1-by-1 matrix's determinant is its entry.
+        Over the box of the entries' ranges the determinant is linear in each entry, so its
+        extremes lie at the box's corners (the test on every corner of the box).
+        """
+        rows, cols = self.shape
+        if rows != cols:  # A1.30: a determinant is of a square matrix
+            raise ValueError(f"a determinant is of a square matrix, not {rows} by {cols} (A1.30)")
+        if rows == 1:
+            return self.rows[0][0]
+        total = None
+        for j, entry in enumerate(self.rows[0]):
+            minor = Matrix([row[:j] + row[j + 1:] for row in self.rows[1:]])
+            term = entry * minor.determinant()
+            if j % 2:  # the sign (-1)^j of the cofactor
+                term = -term
+            total = term if total is None else total + term
+        return total
+
     def _zip(self, other, op, verb):
         """The entries of two matrices of one shape and one dimension, combined by op (A1.29)."""
         if not isinstance(other, Matrix):

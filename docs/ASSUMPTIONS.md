@@ -88,6 +88,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A1.27 | 1 | engine | Coordinate frames are right-handed | - |
 | A1.28 | 1 | engine | A direction needs a vector surely away from zero | - |
 | A1.29 | 1 | engine | A matrix is a rectangle of quantities of one dimension | - |
+| A1.30 | 1 | engine | A determinant is taken of a square matrix | - |
 | A2.1 | 2 | engine | Mass is conserved (spec A9) | A9 |
 | A2.2 | 2 | engine | Mass is inertia, a surely positive number of kilograms | T2.1 |
 | A2.3 | 2 | engine | The second law, F = ma | T2.2 |

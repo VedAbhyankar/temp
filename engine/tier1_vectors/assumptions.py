@@ -407,4 +407,18 @@ ASSUMPTIONS = (
             f"{_MATRIX_TESTS}test_the_identity_acts_as_the_identity_and_a_matrix_refuses_what_is_not_a_rectangle",
         ],
     ),
+    Assumption(
+        "A1.30",
+        "A determinant is taken of a square matrix",
+        "The determinant of a matrix is taken of a square one, by the expansion along its first "
+        "row, the Leibniz sum of signed products of one entry from each row and column. Each "
+        "product and sum has its range from the ends by the corner rule and by outward sums "
+        "(A0.8). Its entries' ranges are the box over which the determinant's extremes lie at "
+        "the corners, since it is linear in each entry.",
+        [f"{_MATRIX}.determinant"],
+        [
+            f"{_MATRIX_TESTS}test_the_determinant_of_the_columns_is_their_triple_product_on_every_corner_of_the_box",
+            f"{_MATRIX_TESTS}test_the_determinant_follows_its_law_for_small_matrices_and_refuses_what_is_not_square",
+        ],
+    ),
 )
