@@ -1,5 +1,7 @@
 """Tier 11a: charge and Coulomb's law, gravitation's twin, and the shell's null test."""
 
+import math
+
 import pytest
 
 from engine.tier0_kinematics_scalar.quantity import (
@@ -128,8 +130,19 @@ def test_the_constants_are_written_once_so_that_epsilon0_mu0_c_squared_is_one():
 
     assert agrees(EPSILON0 * MU0 * SPEED_OF_LIGHT * SPEED_OF_LIGHT, Quantity(1.0))
     assert agrees(COULOMB_CONSTANT * 4.0 * PI * EPSILON0, Quantity(1.0))
-    assert agrees(EPSILON0, Quantity(8.8541878128e-12, EPSILON0.dimension, radius=1e-21))
-    assert agrees(COULOMB_CONSTANT, Quantity(8.9875517923e9, COULOMB_CONSTANT.dimension, radius=1))
+    # epsilon0 = 1/(mu0 c^2) from CODATA 2022's mu0; NIST Value?ep0 prints 8.854 187 8188(14) x 10^-12
+    assert agrees(EPSILON0, Quantity(8.8541878188e-12, EPSILON0.dimension, radius=1.4e-21))
+    # k = mu0 c^2/(4 pi), worked here in exact fractions from the record's printed mu0 and its
+    # three standard uncertainties (pi to a float, whose 1.2e-16 relative error is far inside)
+    from fractions import Fraction
+
+    from engine.tier0_kinematics_scalar.records import CODATA_2022
+
+    mu0 = CODATA_2022["magnetic constant"]
+    c_squared = Fraction(299792458) ** 2 / (4 * Fraction(math.pi))
+    k_mid = float(Fraction(repr(mu0.value.value)) * c_squared)
+    k_radius = float(3 * Fraction(repr(mu0.sigma.value)) * c_squared)
+    assert agrees(COULOMB_CONSTANT, Quantity(k_mid, COULOMB_CONSTANT.dimension, radius=k_radius))
 
 
 def test_an_environment_reads_gravitation_and_charge_apart_each_in_its_own_unit():
