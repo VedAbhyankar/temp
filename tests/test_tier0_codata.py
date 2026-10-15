@@ -5,6 +5,8 @@ Value?me, Value?mp, Value?ukg and Value?alph, and the three SI defining constant
 record is Tier 0's (re-opening 20); Tier 11a reads its magnetic constant and masses.
 """
 
+import math
+
 from engine.tier0_kinematics_scalar import records
 from engine.tier11a_charge import units
 from engine.tier12_thermodynamics import units as tier12_units
@@ -43,6 +45,18 @@ def test_the_alpha_particle_mass_is_codata_2022s_from_the_record():
     assert alpha.sigma.value == 2.1e-36  # 0.000 000 0021 e-27 kg, as printed
     assert units.ALPHA_MASS.value == 6.6446573450e-27
     assert "allascii" in alpha.source.url
+
+
+def test_newtons_gravitational_constant_is_codata_2022s_from_the_record():
+    from engine.tier5_gravitation import units as tier5_units
+
+    big_g = records.CODATA_2022["gravitational constant"]
+    assert big_g.value.value == 6.67430e-11  # NIST 2022 table: 6.674 30 e-11 m^3 kg^-1 s^-2
+    assert big_g.sigma.value == 1.5e-15  # 0.000 15 e-11, as printed
+    assert "allascii" in big_g.source.url
+    assert tier5_units.G.value == big_g.value.value
+    # three standard uncertainties (A5.2), to two ulps of G: the radius rounds outward past its value
+    assert abs(tier5_units.G.radius - 3 * big_g.sigma.value) <= 2 * math.ulp(6.67430e-11)
 
 
 def test_the_si_defining_constants_are_exact():

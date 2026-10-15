@@ -8,12 +8,16 @@ Sources: docs/tier_notes/tier5.md, "G, measured", "A planet, given by G M" and r
 """
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Dimension, Quantity
+from engine.tier0_kinematics_scalar.records import CODATA_2022
 
 SIGMAS = 3  # a measured constant's range: three standard uncertainties either side (A5.2)
 
+# A5.2: CODATA 2022, from the record (Tier 0's re-opening 20); the range is three sigmas
 G = Quantity(
-    6.67430e-11, Dimension(length=3, time=-2, mass=-1), radius=SIGMAS * 0.00015e-11
-)  # A5.2
+    CODATA_2022["gravitational constant"].value.value,
+    Dimension(length=3, time=-2, mass=-1),
+    radius=SIGMAS * CODATA_2022["gravitational constant"].sigma.value,
+)
 
 GM = Dimension(length=3, time=-2)  # a gravitational parameter G M, m^3/s^2 (A5.43)
 _GM = GM

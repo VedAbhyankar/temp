@@ -184,6 +184,17 @@ CODATA_2022 = {
             "https://physics.nist.gov/cuu/Constants/Table/allascii.txt",
         ),
     ),
+    "gravitational constant": measured(
+        "gravitational constant",
+        "6.67430e-11",
+        "1.5e-15",
+        Dimension(length=3, time=-2, mass=-1),
+        Source(
+            CODATA_2022_CITATION,
+            "allascii.txt, the 2022 table: 6.674 30 e-11 0.000 15 e-11 m^3 kg^-1 s^-2",
+            "https://physics.nist.gov/cuu/Constants/Table/allascii.txt",
+        ),
+    ),
     "fine-structure constant": measured(
         "fine-structure constant",
         "7.2973525643e-3",
