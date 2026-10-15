@@ -14,6 +14,8 @@ _MATH = "tests/test_tier1_vectors.py::"
 _MOTION = "tests/test_tier1_projectile.py::"
 _PATH = "engine.tier1_vectors.curvilinear"
 _CURVE = "tests/test_tier1_curvilinear.py::"
+_MATRIX = "engine.tier1_vectors.matrix.Matrix"
+_MATRIX_TESTS = "tests/test_tier1_matrix.py::"
 
 # Tier 1's assumptions that the scene enforces as well as the engine: their scene-side
 # enforcers and tests are named here, so that each id has one entry (HANDOVER section 7).
@@ -382,6 +384,27 @@ ASSUMPTIONS = (
         ],
         [
             f"{_MATH}test_the_euclidean_direction_is_its_exact_hull_and_a_vector_near_zero_has_none",
+        ],
+    ),
+    Assumption(
+        "A1.29",
+        "A matrix is a rectangle of quantities of one dimension",
+        "A matrix's rows have one length, its entries are quantities of one dimension, and it "
+        "acts on a vector of its number of columns: M v is the columns scaled by the components "
+        "and summed. Two matrices add or subtract only of one shape and one dimension, and a "
+        "matrix is scaled by a number or a quantity. A matrix never changes once made. Matrix "
+        "products, the transpose and the determinant are not yet defined: each waits for its "
+        "sprint.",
+        [
+            f"{_MATRIX}.__init__",
+            f"{_MATRIX}.apply",
+            f"{_MATRIX}._zip",
+            f"{_MATRIX}.__mul__",
+        ],
+        [
+            f"{_MATRIX_TESTS}test_the_reflection_I_minus_two_n_outer_n_holds_the_exact_mirror_image_of_a_vector",
+            f"{_MATRIX_TESTS}test_the_outer_product_entries_are_products_with_the_product_dimension",
+            f"{_MATRIX_TESTS}test_the_identity_acts_as_the_identity_and_a_matrix_refuses_what_is_not_a_rectangle",
         ],
     ),
 )
