@@ -17,6 +17,7 @@ record keeps what the owner said or a decision taken, and an archived file is su
 - `worlds.md`: the simulation, the presets and the lessons as worlds written in a total world language; the benchmark worlds W1 to W8; the rules that start now (item 69). Live.
 - `mathematics_advanced.md`: the mathematics of Tiers 14 to 17 built as types, as the vector was: complex numbers with proven ranges, operators, the FFT, groups, fields, gauge links (item 73). Live.
 - `discrete_to_continuous.md`: every passage from the discrete to the continuous named, checked by its criterion with its model error, shown in presets and told in the book (item 86). Live.
+- `book_relay.md`: each change the rigour sweep makes to mathematics the book states, for the book's next pass. Live.
 - `status.md`: the status and plans tier by tier, from Tier 0 to the planned future. Live.
 - `history_roadtree.md`: the road-tree of the history of physics, the plan (owner items 60 and 61). Live.
 - `roadmap.md`: the roadmap from 2026-10-09: lanes, order, feasibility, estimates and delegation. Live plan.
