@@ -355,6 +355,21 @@ class Collision:
         return f"Collision({self.object_ids}, {self.kind}, at {self.time})"
 
 
+# A4.4 (owner notes, items 78 and 89): an undecided contact is subdivided into this many
+# instants of the step, each decided on its own ranges before both outcomes are carried.
+SUBDIVISIONS = 8
+
+
+def _covering(a, b):
+    """The smallest range holding both quantities' ranges, its nominal value kept (A0.8)."""
+    return Quantity.from_ends(a.value, min(a.lower, b.lower), max(a.upper, b.upper), a.dimension)
+
+
+def _hull_velocity(collided, free):
+    """A velocity holding both outcomes of an undecided contact, axis by axis (A4.4)."""
+    return type(collided)(*(_covering(a, b) for a, b in zip(collided, free)))
+
+
 def _reverses(d, before, after):
     """Whether the closing speed along d reverses whole, (v1' - v2') · d = -(v1 - v2) · d,
     the elastic rule that stands where a bend of A4.3 withdraws energy (A4.6)."""
@@ -2890,6 +2905,35 @@ class Scene(
             return two_bodies.touching(x1, r1, x2, r2)
         return self.metric.distance(x1, x2).value <= (r1 + r2).value
 
+    def _contact_decision(self, first, second):
+        """Whether a pair touches while closing at the step's end (A4.4), as "surely",
+        "surely not" or "undecided" by the ranges (owner notes, items 78 and 89).
+
+        Where the step's end leaves it undecided, the step is subdivided: the same pair is
+        decided at SUBDIVISIONS earlier instants, each place and velocity reconstructed from the
+        step's end under the forces held over the step (A2.5, x(t - s) = x - v s + a s²/2 and
+        v(t - s) = v - a s). A contact surely made at one of those instants is surely within
+        the step. Otherwise the ranges leave the contact open, and the caller carries both
+        outcomes."""
+        p, q = first.particle, second.particle
+        contact = self._touching(p.x, first.radius, q.x, second.radius)
+        nearing = two_bodies.closing(p.x, p.v, q.x, q.v)
+        if two_bodies.SURELY_NOT in (contact, nearing):
+            return two_bodies.SURELY_NOT
+        if contact == two_bodies.SURELY and nearing == two_bodies.SURELY:
+            return two_bodies.SURELY
+        dt = self._step_size
+        for k in range(1, SUBDIVISIONS + 1):
+            back = dt * (k / SUBDIVISIONS)
+            x_p, x_q = p.x - p.v * back + p.a * (back * back * 0.5), q.x - q.v * back + q.a * (back * back * 0.5)
+            v_p, v_q = p.v - p.a * back, q.v - q.a * back
+            if (
+                self._touching(x_p, first.radius, x_q, second.radius) == two_bodies.SURELY
+                and two_bodies.closing(x_p, v_p, x_q, v_q) == two_bodies.SURELY
+            ):
+                return two_bodies.SURELY
+        return two_bodies.UNDECIDED
+
     def _nominal_contact(self, p, q, first, second):
         """Whether an undecided pair touches and closes on the nominal values (A4.4), as the
         steps reached them. Kept until the owner decides an undecided contact (audit section 7,
@@ -3143,14 +3187,14 @@ class Scene(
         for i, first in enumerate(bodies):
             for second in bodies[i + 1 :]:
                 p, q = first.particle, second.particle
-                contact = self._touching(p.x, first.radius, q.x, second.radius)
-                nearing = two_bodies.closing(p.x, p.v, q.x, q.v)
-                if two_bodies.SURELY_NOT in (contact, nearing):  # A4.4: surely apart, or parting
+                decision = self._contact_decision(first, second)  # A4.4, owner notes 78 and 89
+                if decision == two_bodies.SURELY_NOT:  # A4.4: surely apart, or parting
                     continue
-                if two_bodies.UNDECIDED in (contact, nearing) and not self._nominal_contact(
+                undecided = decision == two_bodies.UNDECIDED
+                if undecided and self._relativity.on and not self._nominal_contact(
                     p, q, first, second
-                ):  # A4.4: undecided by the ranges, decided on the nominal values until the owner
-                    continue  # rules (audit D7, section 7 item 1)
+                ):  # A4.4: the relativistic outcome has no covering range yet (audit D7)
+                    continue
                 if self._relativity.on:  # A13.9: the 4-momentum kept
                     found = self._relativity.collide(self, first, second, self._collisions)
                     self._after_collision(found, first, second)
@@ -3170,6 +3214,9 @@ class Scene(
                         first.mass, p.v, second.mass, q.v, reaction, signs
                     )  # A2.2, as the universe has it
                     after = (together, together)
+                if undecided:  # A4.4: both outcomes carried; each body's range covers them
+                    after = tuple(_hull_velocity(new, old) for new, old in zip(after, before))
+                    logger.info("contact undecided by the ranges: both outcomes carried")
                 masses = (first.mass, second.mass)
                 found = Collision(
                     self._time, (first.id, second.id), self._collisions, before, after, masses,
