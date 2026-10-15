@@ -233,8 +233,9 @@ ASSUMPTIONS = (
         "The radial and transverse parts a_r = r̈ - r θ̇² and a_θ = r θ̈ + 2 ṙ θ̇ are taken "
         "about a pole in a plane of two axes, where the distance from the pole lies wholly "
         "above zero.",
-        [f"{_PATH}.polar_split"],
+        [f"{_PATH}.polar_split", f"{_PATH}._meet"],
         [
+            f"{_CURVE}test_the_direct_polar_forms_are_no_wider_on_the_circle_of_g1",
             f"{_CURVE}test_the_polar_split_is_refused_in_space_and_at_the_pole",
             f"{_CURVE}test_the_polar_split_of_a_circle_is_minus_r_theta_dot_squared_and_r"
             "_theta_double_dot",
