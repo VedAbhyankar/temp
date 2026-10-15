@@ -69,7 +69,7 @@ the first, use curl curl E = grad div E − ∇²E with div E = 0, and put in th
 
     ∂²E/∂t² = (1 / μ₀ ε₀) ∇²E.
 
-A wave, at the speed 1/√(μ₀ ε₀). With μ₀ = 1.25663706212(19) × 10⁻⁶ N/A² (CODATA 2018) and ε₀ = 1/(μ₀ c²) the speed is
+A wave, at the speed 1/√(μ₀ ε₀). With μ₀ = 1.25663706127(20) × 10⁻⁶ N/A² (CODATA 2022) and ε₀ = 1/(μ₀ c²) the speed is
 c exactly, as the SI now defines ε₀ through it; in 1865 both constants were measured on a bench, and their speed came
 out within 4% of light's.
 
