@@ -338,3 +338,11 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
      time scale each value is compatible with; neither value is wrong. Every GM record states its time scale; a geocentric scene
      uses the TT-compatible value, a heliocentric one the TDB-compatible values of one ephemeris; the conversion is a
      named function with L_G and L_B from the same table.
+108. Decided by the coordinator under item 94, how item 89's subdivision is done. The Tiers 2 to 4 lane's sprint 13
+     sampled eight instants inside one step's ranges, which do not narrow, so grazing and touching contacts stayed
+     undecided, their covering ranges spread until the centres might coincide, and five collision presets refused.
+     The subdivision re-steps the motion: the step is redone at dt/2, dt/4 and on, so the integrator's error and the
+     places' ranges narrow with it, up to a cap of halvings derived from the run's tolerance; contact is decided on
+     each sub-step's ranges; only past the cap does the step carry the outcomes' covering range, and it refuses
+     (A4.4) only where the bodies' centres may coincide. Bodies that touch exactly (a resting contact, a billiard
+     break) are decided as touching. The coordinator names this an Opus sprint.
