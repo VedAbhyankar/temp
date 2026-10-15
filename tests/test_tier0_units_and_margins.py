@@ -720,6 +720,9 @@ def test_the_root_of_a_range_nearly_down_to_zero_stays_at_or_above_zero():
     assert root.lower >= 0.0
     assert Fraction(root.lower) ** 2 <= Fraction(wide.lower)  # the root of the lower end, rounded down
     assert Fraction(root.upper) ** 2 >= Fraction(wide.upper)
+    # Q45: the root of [1, 9] m² with nominal 1 was [−7, 9] m; from the ends it is [1, 3] m
+    q45 = sqrt(Quantity.from_ends(1.0, 1.0, 9.0, METRE**2))
+    assert (q45.lower, q45.value, q45.upper) == (1.0, 1.0, 3.0)
     # a range that may be negative is still refused (A0.11), as is one surely negative
     with pytest.raises(IndeterminateError, match="A0.11"):
         sqrt(Quantity(2.0, METRE**2, radius=2.5))  # [-0.5, 4.5] m^2

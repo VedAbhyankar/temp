@@ -634,7 +634,9 @@ def written_range(value, radius, spec="", lower=None, upper=None):
 
     lower, upper: the range's stored ends. Without them the range is value ∓ radius.
     The written text holds [lower, upper] in exact rationals (A0.8, the written range
-    holds the computed one), and no more than a two-digit half-width must.
+    holds the computed one), and no more than a two-digit half-width must. A range of one point
+    is written as its value in the spec's digits, as since F2, and that text stands for a
+    nearby decimal in place of the binary64 number: 1/3 is written 0.333333 (open, review of F12d).
 
     Proof (A0.8): the text "m′ ± r′" stands for the rationals in [m′ − r′, m′ + r′], with m′
     the midpoint as printed, read back exactly. For every x in [lower, upper],
