@@ -135,6 +135,9 @@ ASTRONOMERS = (
     ("Tycho", "56", ("1", "2")),
 )
 TYCHO_CORRECTED = ("60", ("1", "2"))  # Newton's "about 60 1/2" once the refractions are right
+# The distance Newton computes with: "Let us assume the mean distance of 60 diameters [semi-diameters]
+# in the syzygies" (PRINCIPIA_1729, as its `where` quotes it), the figure of his moon test's 15 1/12 feet
+NEWTON_ASSUMED = ("60", None)
 NEWTON_PERIOD = ("27", "7", "43")  # days, hours, minutes: the Moon's sidereal revolution
 NEWTON_CIRCUMFERENCE_FEET = "123249600"  # Paris feet, Picard's 57 060 toises a degree, times 360 x 6
 SUN_SHARE = ("178", ("29", "40"))  # the Moon's pull is 178 29/40 times the Sun's disturbing force
@@ -190,10 +193,13 @@ def picard_radius():
     return decimal(NEWTON_CIRCUMFERENCE_FEET, DIMENSIONLESS) * PARIS_FOOT / (2.0 * PI)
 
 
-def newton_distance():
-    """Newton's Moon: Prop. IV's conclusion, 60 1/2 Earth semidiameters once Tycho's refractions
-    are corrected (TYCHO_CORRECTED), each semidiameter Picard's radius (picard_radius)."""
-    return _whole_and_fraction(*TYCHO_CORRECTED) * picard_radius()
+def newton_distance(semidiameters=NEWTON_ASSUMED):
+    """Newton's Moon: the 60 Earth semidiameters Prop. IV assumes and computes its moon test with
+    (NEWTON_ASSUMED), each semidiameter Picard's radius (picard_radius). Prop. IV's 60 1/2, Tycho's
+    distance corrected (TYCHO_CORRECTED), is the figure the 60 stands beside, and a scene may ask
+    for it."""
+    return _whole_and_fraction(*semidiameters) * picard_radius()
+
 
 def sun_augmentation():
     """Newton's factor 178 29/40 over 177 29/40, the Moon's mean pull restored by the Sun's
