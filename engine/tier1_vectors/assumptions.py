@@ -425,4 +425,22 @@ ASSUMPTIONS = (
             f"{_MATRIX_TESTS}test_the_determinant_follows_its_law_for_small_matrices_and_refuses_what_is_not_square",
         ],
     ),
+    Assumption(
+        "A1.31",
+        "A symmetric matrix is factored only where its pivots are surely positive",
+        "A shift A - σI is factored by Cholesky's method only when the matrix is square and "
+        "symmetric, each pair of entries M_ij and M_ji agreeing on a common range, and every pivot "
+        "of the factorisation has a range wholly above zero; a pivot whose range reaches zero "
+        "refuses the factorisation, with no proof of positive definiteness. The least eigenvalue "
+        "of a symmetric matrix is then bounded below by the upper end of σ.",
+        [
+            f"{_MATRIX}.cholesky_shifted",
+            f"{_MATRIX}.least_eigenvalue_bound",
+            "engine.tier1_vectors.matrix._agreed",
+        ],
+        [
+            f"{_MATRIX_TESTS}test_a_shift_below_the_least_eigenvalue_is_a_proven_bound_and_one_above_it_is_refused",
+            f"{_MATRIX_TESTS}test_a_diagonal_matrix_has_its_least_entry_as_the_bound_and_a_non_symmetric_one_is_refused",
+        ],
+    ),
 )

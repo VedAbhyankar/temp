@@ -22,6 +22,7 @@ from engine.tier1_vectors.matrix import Matrix
 from engine.tier1_vectors.vector import AxisCountError, Vector2, Vector3
 
 FORCE = Dimension(length=1, time=-2, mass=1)  # kg m/s², a newton
+METRE_FREE = DIMENSIONLESS  # the shift σ of the test is a plain number here
 X, Y = Vector3(Quantity(1.0), Quantity(0.0), Quantity(0.0)), Vector3(
     Quantity(0.0), Quantity(1.0), Quantity(0.0)
 )
@@ -159,3 +160,41 @@ def test_the_product_of_two_matrices_is_exact_and_multiplies_the_determinants_an
         assert agrees(x, y)
     with pytest.raises(ValueError, match="A1.29"):
         m.compose(Matrix([[Quantity(1.0), Quantity(2.0)]]))
+
+
+def _least_eigenvalue_truth():
+    """The exact least eigenvalue 2 - √2 of [[2, 1, 0], [1, 2, 1], [0, 1, 2]], to 80 digits."""
+    from decimal import Decimal, getcontext
+
+    getcontext().prec = 80
+    return Fraction(2) - Fraction(Decimal(2).sqrt())
+
+
+def _tridiagonal():
+    """The symmetric matrix with 2 on the diagonal and 1 beside it, its entries exact."""
+    return Matrix([[Quantity(2.0), Quantity(1.0), Quantity(0.0)],
+                   [Quantity(1.0), Quantity(2.0), Quantity(1.0)],
+                   [Quantity(0.0), Quantity(1.0), Quantity(2.0)]])  # fmt: skip
+
+
+def test_a_shift_below_the_least_eigenvalue_is_a_proven_bound_and_one_above_it_is_refused():
+    truth = _least_eigenvalue_truth()
+    bound = _tridiagonal().least_eigenvalue_bound(Quantity(0.5))
+    assert bound.value == 0.5 and Fraction(bound.value) < truth  # λ_min > σ, σ = 0.5
+    # a range for σ: its upper end 0.51 is still below λ_min, so 0.51 is the bound
+    wide = _tridiagonal().least_eigenvalue_bound(Quantity(0.5, METRE_FREE, 0.01))
+    assert wide.value == pytest.approx(0.51, abs=1e-15) and Fraction(wide.value) < truth
+    with pytest.raises(ValueError, match="A1.31"):
+        _tridiagonal().least_eigenvalue_bound(Quantity(0.6))  # above λ_min ≈ 0.5858
+    with pytest.raises(ValueError, match="A1.31"):
+        _tridiagonal().least_eigenvalue_bound(Quantity(0.58, METRE_FREE, 0.01))  # range reaches it
+
+
+def test_a_diagonal_matrix_has_its_least_entry_as_the_bound_and_a_non_symmetric_one_is_refused():
+    diagonal = Matrix([[Quantity(1.0), Quantity(0.0)], [Quantity(0.0), Quantity(4.0)]])
+    assert diagonal.least_eigenvalue_bound(Quantity(0.9)).value == 0.9  # λ_min = 1 > 0.9
+    with pytest.raises(ValueError, match="A1.31"):
+        diagonal.least_eigenvalue_bound(Quantity(1.0))  # a zero pivot: no proof of positivity
+    skew = Matrix([[Quantity(2.0), Quantity(1.0)], [Quantity(1.5), Quantity(2.0)]])
+    with pytest.raises(ValueError, match="A1.31"):
+        skew.least_eigenvalue_bound(Quantity(0.5))  # M_01 = 1 and M_10 = 1.5 do not agree
