@@ -250,3 +250,14 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
       named for what it is and the proper acceleration added; (3) Rossi and Hall (1941) read, the row labelled until
       then; (4) |v_s|/c × |F| carried as the retarded pull's model error; (5) presets near c given by γ, the rapidity,
       the proper velocity or an exact decimal β.
+96. Decided by the coordinator under item 94, from the audit of Tier 14a (`docs/rigor/tier14a_audit.md` on
+    `wip/rigor-tier14a`): (1) `ComplexDisc`, mathematics_advanced.md 2.1, is built in 14a; Tier 11d's rectangular
+    `Complex` encloses the same object another way, so the two are not left side by side: when 14a merges, a sprint
+    makes one complex type with its enclosures named (disc, rectangle) and maps 11d's phasors onto it; (2) a state is
+    held as float components with one proven error radius in the state's norm, since per-component discs grow with
+    τE; (3) the operator type is built on the matrix type item 91 builds for Tier 7; (4) the named FFT with its
+    rounding bound is built in 14a; (5) the space error proven for the free packet and the box, a labelled estimate
+    for the barrier until a proof exists; (6) Davisson and Germer's paper read for the voltmeter's resolution, the
+    voltage's σ marked unknown until then; (7) Tonomura's paper read and recorded (his apparatus was a biprism, which the record says), the
+    present geometry kept as a labelled preset with no data comparison; (8) the grid refused at k·dx ≥ π; (9) the
+    refusal kinds as the audit gives them (a real potential a precondition, Im V ≤ 0 held, the starting norm an input).
