@@ -154,12 +154,24 @@ EXPECTED_EVENTS = {
     "CYCLOID_CUSP": [],
     "MOON_CENTRIPETAL": [],
     "MOON_CENTRIPETAL_AS_NEWTON": [],
+    "GALILEOS_FOLIO_116V_FLIGHTS": [
+        ("Slides from 1000 reaches y = 0 m", quoted("0.39841", SECOND)),
+        ("Slides from 828 reaches y = 0 m", quoted("0.39841", SECOND)),
+        ("Slides from 800 reaches y = 0 m", quoted("0.39841", SECOND)),
+        ("Slides from 600 reaches y = 0 m", quoted("0.39841", SECOND)),
+        ("Slides from 300 reaches y = 0 m", quoted("0.39841", SECOND)),
+    ],
     "HUYGENS_CENTRIFUGA": [("Stone let fall reaches y = 0 m", quoted("0.319438", SECOND))],
     "S_BEND": [],
 }
 
 # The watched body's position at an event, axis by axis.
 EXPECTED_POSITIONS = {
+    ("GALILEOS_FOLIO_116V_FLIGHTS", "Slides from 1000 reaches y = 0 m"): at("~1.710697", "0"),
+    ("GALILEOS_FOLIO_116V_FLIGHTS", "Slides from 828 reaches y = 0 m"): at("~1.556640", "0"),
+    ("GALILEOS_FOLIO_116V_FLIGHTS", "Slides from 800 reaches y = 0 m"): at("~1.530094", "0"),
+    ("GALILEOS_FOLIO_116V_FLIGHTS", "Slides from 600 reaches y = 0 m"): at("~1.325100", "0"),
+    ("GALILEOS_FOLIO_116V_FLIGHTS", "Slides from 300 reaches y = 0 m"): at("~0.936987", "0"),
     ("LAUNCH_45", "Ball reaches v_y = 0 m/s"): at("~20.408", "~10.204"),
     ("LAUNCH_45", "Ball reaches y = 0 m"): at("~40.816", "0"),
     ("PROJECTILE_IN_COMPONENTS", "Ball reaches v_y = 0 m/s"): at("~30.612", "~20.408"),
