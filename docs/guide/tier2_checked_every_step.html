@@ -431,7 +431,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <section id="mass">
   <h2><span class="sec">§1</span>One over the mass</h2>
   <p>Newton's second law gives a body's acceleration from the net force on it, <var>a</var> = <var>F</var>/<var>m</var> <a class="aid" href="correctness.html#assumption-A2.3">A2.3</a>. The engine writes it as the force, a vector of newtons, times one number, 1/<var>m</var>:</p>
-  <figure class="code"><figcaption><span class="code-name">acceleration</span><span class="code-where">engine/tier2_dynamics/closed_form.py · lines 75–93</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier2_dynamics/closed_form.py" data-first="75" data-last="93"><span class="ln" data-n="75"><span class="t-k">def</span> <span class="t-f">acceleration</span>(net_force, mass, signs=POSITIVE, anisotropy=ISOTROPIC):</span>
+  <figure class="code"><figcaption><span class="code-name">acceleration</span><span class="code-where">engine/tier2_dynamics/closed_form.py · lines 75–98</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier2_dynamics/closed_form.py" data-first="75" data-last="98"><span class="ln" data-n="75"><span class="t-k">def</span> <span class="t-f">acceleration</span>(net_force, mass, signs=POSITIVE, anisotropy=ISOTROPIC):</span>
 <span class="ln" data-n="76">    <span class="t-d">"""The acceleration a net force, a vector of newtons, gives a mass (A2.3).</span></span>
 <span class="ln" data-n="77"></span>
 <span class="ln" data-n="78"><span class="t-d">    a = F * (1/m)</span></span>
@@ -440,34 +440,39 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="81"><span class="t-d">    anisotropy: δ, 0 in our universe (A2.21). Bent, the mass is a tensor,</span></span>
 <span class="ln" data-n="82"><span class="t-d">    M = m (1 + δ ŷŷ), and a = M⁻¹ F. Since ŷŷ projects onto y, M⁻¹ = (1/m)(1 − δ/(1 + δ) ŷŷ):</span></span>
 <span class="ln" data-n="83"></span>
-<span class="ln" data-n="84"><span class="t-d">        a = (F − F_y ŷ δ / (1 + δ)) * (1/m),  F_y the push's part along ŷ</span></span>
+<span class="ln" data-n="84"><span class="t-d">        a = (F_⊥ + (F_y / (1 + δ)) ŷ) * (1/m),  F_y the push's part along ŷ, F_⊥ the rest</span></span>
 <span class="ln" data-n="85"><span class="t-d">    """</span></span>
 <span class="ln" data-n="86">    checked_vector(net_force, NEWTON, <span class="t-s">"a net force"</span>)</span>
 <span class="ln" data-n="87">    inverse = <span class="t-n">1</span> / checked_mass(mass, signs)</span>
 <span class="ln" data-n="88">    <span class="t-k">if</span> anisotropy.value == <span class="t-n">0.0</span> <span class="t-k">and</span> anisotropy.radius == <span class="t-n">0.0</span>:  <span class="t-c"># A2.21: ours, one inertia</span></span>
 <span class="ln" data-n="89">        <span class="t-k">return</span> net_force * inverse</span>
 <span class="ln" data-n="90">    checked_anisotropy(anisotropy)</span>
-<span class="ln" data-n="91">    up = Vector(*(Quantity(<span class="t-b">float</span>(i == <span class="t-n">1</span>), Dimension()) <span class="t-k">for</span> i <span class="t-k">in</span> <span class="t-b">range</span>(net_force.axes)))  <span class="t-c"># ŷ</span></span>
-<span class="ln" data-n="92">    along = net_force[<span class="t-n">1</span>] * (anisotropy / (<span class="t-n">1.0</span> + anisotropy))  <span class="t-c"># A2.21: M⁻¹'s part along ŷ</span></span>
-<span class="ln" data-n="93">    <span class="t-k">return</span> (net_force - up * along) * inverse</span></code></pre></div></figure>
-  <figure class="code"><figcaption><span class="code-name">checked_mass</span><span class="code-where">engine/tier2_dynamics/closed_form.py · lines 108–125</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier2_dynamics/closed_form.py" data-first="108" data-last="125"><span class="ln" data-n="108"><span class="t-k">def</span> <span class="t-f">checked_mass</span>(mass, signs, meaning=<span class="t-k">None</span>):</span>
-<span class="ln" data-n="109">    <span class="t-d">"""`mass`, checked to be a surely positive number of kilograms (A2.2).</span></span>
-<span class="ln" data-n="110"></span>
-<span class="ln" data-n="111"><span class="t-d">    signs: the signs a mass may take, as the universe has A2.2, stated at every call so that</span></span>
-<span class="ln" data-n="112"><span class="t-d">    no check keeps our universe's rule where a scene bends it. "either" takes a mass surely</span></span>
-<span class="ln" data-n="113"><span class="t-d">    nonzero, of either sign, since 1/m must exist; a range that holds zero is refused in every</span></span>
-<span class="ln" data-n="114"><span class="t-d">    universe.</span></span>
-<span class="ln" data-n="115"><span class="t-d">    meaning: where the formula that takes the mass has no meaning for a negative one, what it</span></span>
-<span class="ln" data-n="116"><span class="t-d">    lacks; a negative mass is then refused with those words, in every universe.</span></span>
-<span class="ln" data-n="117"><span class="t-d">    """</span></span>
-<span class="ln" data-n="118">    require(mass, KILOGRAM, <span class="t-s">"a mass"</span>)</span>
-<span class="ln" data-n="119">    <span class="t-k">if</span> checked_signs(signs) == POSITIVE <span class="t-k">and</span> mass.lower &lt;= <span class="t-n">0.0</span>:  <span class="t-c"># A2.2, as the universe has it</span></span>
-<span class="ln" data-n="120">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a mass is surely positive, not {mass!r} (A2.2)"</span>)</span>
-<span class="ln" data-n="121">    <span class="t-k">if</span> mass.lower &lt;= <span class="t-n">0.0</span> &lt;= mass.upper:  <span class="t-c"># A2.2: 1/m exists in every universe</span></span>
-<span class="ln" data-n="122">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a mass is surely nonzero, of either sign, not {mass!r} (A2.2)"</span>)</span>
-<span class="ln" data-n="123">    <span class="t-k">if</span> meaning <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span> <span class="t-k">and</span> mass.lower &lt; <span class="t-n">0.0</span>:  <span class="t-c"># A2.2 bent: no meaning below zero</span></span>
-<span class="ln" data-n="124">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"{meaning}, so the negative mass {mass!r} is refused (A2.2)"</span>)</span>
-<span class="ln" data-n="125">    <span class="t-k">return</span> mass</span></code></pre></div></figure>
+<span class="ln" data-n="91">    <span class="t-c"># A2.21: a = (1/m) (F_⊥ + (F_y / (1 + δ)) ŷ), F_⊥ = Σ_{k≠y} F_k ê_k (audit section 4.1).</span></span>
+<span class="ln" data-n="92">    <span class="t-c"># Each of F_k, m and δ occurs once, so the range is the exact one (G1); the basis vectors</span></span>
+<span class="ln" data-n="93">    <span class="t-c"># are built once per call.</span></span>
+<span class="ln" data-n="94">    up = Vector(*(Quantity(<span class="t-b">float</span>(i == <span class="t-n">1</span>), Dimension()) <span class="t-k">for</span> i <span class="t-k">in</span> <span class="t-b">range</span>(net_force.axes)))  <span class="t-c"># ŷ</span></span>
+<span class="ln" data-n="95">    zero = Quantity(<span class="t-n">0.0</span>, NEWTON)</span>
+<span class="ln" data-n="96">    across = Vector(*(zero <span class="t-k">if</span> i == <span class="t-n">1</span> <span class="t-k">else</span> net_force[i] <span class="t-k">for</span> i <span class="t-k">in</span> <span class="t-b">range</span>(net_force.axes)))  <span class="t-c"># F_⊥</span></span>
+<span class="ln" data-n="97">    along = net_force[<span class="t-n">1</span>] * (<span class="t-n">1</span> / (<span class="t-n">1.0</span> + anisotropy))  <span class="t-c"># A2.21: M⁻¹'s part along ŷ, 1/(1 + δ)</span></span>
+<span class="ln" data-n="98">    <span class="t-k">return</span> (across + up * along) * inverse</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">checked_mass</span><span class="code-where">engine/tier2_dynamics/closed_form.py · lines 113–130</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier2_dynamics/closed_form.py" data-first="113" data-last="130"><span class="ln" data-n="113"><span class="t-k">def</span> <span class="t-f">checked_mass</span>(mass, signs, meaning=<span class="t-k">None</span>):</span>
+<span class="ln" data-n="114">    <span class="t-d">"""`mass`, checked to be a surely positive number of kilograms (A2.2).</span></span>
+<span class="ln" data-n="115"></span>
+<span class="ln" data-n="116"><span class="t-d">    signs: the signs a mass may take, as the universe has A2.2, stated at every call so that</span></span>
+<span class="ln" data-n="117"><span class="t-d">    no check keeps our universe's rule where a scene bends it. "either" takes a mass surely</span></span>
+<span class="ln" data-n="118"><span class="t-d">    nonzero, of either sign, since 1/m must exist; a range that holds zero is refused in every</span></span>
+<span class="ln" data-n="119"><span class="t-d">    universe.</span></span>
+<span class="ln" data-n="120"><span class="t-d">    meaning: where the formula that takes the mass has no meaning for a negative one, what it</span></span>
+<span class="ln" data-n="121"><span class="t-d">    lacks; a negative mass is then refused with those words, in every universe.</span></span>
+<span class="ln" data-n="122"><span class="t-d">    """</span></span>
+<span class="ln" data-n="123">    require(mass, KILOGRAM, <span class="t-s">"a mass"</span>)</span>
+<span class="ln" data-n="124">    <span class="t-k">if</span> checked_signs(signs) == POSITIVE <span class="t-k">and</span> mass.lower &lt;= <span class="t-n">0.0</span>:  <span class="t-c"># A2.2, as the universe has it</span></span>
+<span class="ln" data-n="125">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a mass is surely positive, not {mass!r} (A2.2)"</span>)</span>
+<span class="ln" data-n="126">    <span class="t-k">if</span> mass.lower &lt;= <span class="t-n">0.0</span> &lt;= mass.upper:  <span class="t-c"># A2.2: 1/m exists in every universe</span></span>
+<span class="ln" data-n="127">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"a mass is surely nonzero, of either sign, not {mass!r} (A2.2)"</span>)</span>
+<span class="ln" data-n="128">    <span class="t-k">if</span> meaning <span class="t-k">is</span> <span class="t-k">not</span> <span class="t-k">None</span> <span class="t-k">and</span> mass.lower &lt; <span class="t-n">0.0</span>:  <span class="t-c"># A2.2 bent: no meaning below zero</span></span>
+<span class="ln" data-n="129">        <span class="t-k">raise</span> <span class="t-b">ValueError</span>(<span class="t-s">f"{meaning}, so the negative mass {mass!r} is refused (A2.2)"</span>)</span>
+<span class="ln" data-n="130">    <span class="t-k">return</span> mass</span></code></pre></div></figure>
   <p>A mass must be surely positive, its whole range above zero <a class="aid" href="correctness.html#assumption-A2.2">A2.2</a>, so 1/<var>m</var> never divides by a range that holds zero. A shopping cart of 20 kg and a car of 1000 kg take the same push of 200 N:</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier0_kinematics_scalar.quantity import *</span>
 <span class="in">&gt;&gt;&gt; from engine.tier1_vectors.vector import Vector2, agrees</span>
@@ -688,7 +693,7 @@ from 2 ± 4.5e-16 s: x0 = (20, 0) ± 2.1e-14 m, v0 = (20, 0) ± 1.4e-14 m/s, a =
   <p><a class="aid" href="correctness.html#assumption-A2.2">A2.2</a> A body's mass is a scalar in kilograms, the SI unit Tier 2 names with the newton, kg m/s^2; it is surely positive, zero, negative or possibly either is refused, and it measures how much the body resists a change of velocity. A scene's universe may bend the sign (A0.43): its masses may then be negative, surely nonzero, one mass resisting a push, feeling a pull and making one (Bondi 1957); a range holding zero is refused in every universe. Every check of a mass states the universe's signs on its line. Where a formula has no meaning for a negative mass it refuses one with its reason: a circular orbit about it, a gas of such molecules, a rigid body's contacts, a body turning in three axes; a collision, or a lump of bodies that met, whose masses may sum to zero is refused. Charges, joints, frames and relativity keep masses positive, and a scene that gives one of them a negative mass is refused.</p>
   <p><a class="aid" href="correctness.html#assumption-A2.4">A2.4</a> The net force on a body is the vector sum of every force applied to it for a step; a force is a vector of newtons with the body's number of axes, and has no class of its own.</p>
   <p><a class="aid" href="correctness.html#assumption-A2.13">A2.13</a> For a body with a mass, each stretch of the calculator's motion has the acceleration its forces give, F / m, the forces summed from zero in the order the particle adds them, weight first; each change of a force begins a new stretch.</p>
-  <p><a class="aid" href="correctness.html#assumption-A2.5">A2.5</a> Forces are gathered for the next step, act through it, constant as acceleration is (A0.15), and are then cleared: what should go on acting is applied again each step.</p>
+  <p><a class="aid" href="correctness.html#assumption-A2.5">A2.5</a> Forces are gathered for the next step, act through it, constant as acceleration is (A0.15), and are then cleared: what should go on acting is applied again each step. No line can check it: the clearing after a step is construction, and a force that outlived its step would show in the next step's sum, which the test named beside this entry holds.</p>
   <p><a class="aid" href="correctness.html#assumption-A1.7">A1.7</a> Forward Euler declares its truncation on each axis separately, 0.5*|a_i|*dt**2 a step in that component's range; the velocity's components carry rounding alone.</p>
   <p><a class="aid" href="correctness.html#assumption-A0.32">A0.32</a> The calculator's motion for a body starts from the body's start and takes every edit and every change of acceleration at the moment the simulation does, in closed form.</p>
   <p><a class="aid" href="correctness.html#assumption-A0.9">A0.9</a> Physical quantities are never compared with ==; two agree when their error ranges overlap, and a phenomenon is validated only when its range overlaps the reference's.</p>
