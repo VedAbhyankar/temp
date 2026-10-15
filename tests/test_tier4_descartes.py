@@ -37,7 +37,7 @@ def _collide(ma, ua, mb, ub):
 
 
 def _case(ma, ua, mb, ub):
-    return _case(_kg(ma), _ms(ua), _kg(mb), _ms(ub), *_least())
+    return descartes.case(_kg(ma), _ms(ua), _kg(mb), _ms(ub), *_least())
 
 
 def _outcome(ma, ua, mb, ub):
