@@ -412,3 +412,185 @@ rational points).
    project's small steps the widening is small, and it is the width that resolving a contact at a step's end carries.
 6. The registry's form (D10, Sprint 7). Tier 0's `Assumption` has no field for "no line can check it"; the sprint
    writes the reason into the statement. A field would serve every tier's audit, as a re-opening of Tier 0.
+
+## Pass 1 (2026-10-15)
+
+The window's pass over Tiers 2, 3 and 4 (`docs/plans/window.md`, item 100), against the owner's notes of 2026-10-07
+to 2026-10-15, CLAUDE.md's directives, `docs/DATA.md`, `discrete_to_continuous.md`, `creative_mode.md` and
+`worlds.md`. It read the three engine packages, `simulation/presets/tier2.py`, `tier2_thought.py`, `tier3.py`,
+`tier3_history.py`, `tier3_thought.py`, `tier4.py`, `tier4_rockets.py` and `tier4_thought.py` (77 presets), the
+notes `tier2.md`, `tier3.md` and `tier4.md`, the guide pages `tier2_checked_every_step.html`,
+`tier3_energy_account.html` and `tier4_two_points_meet.html`, `docs/UNIVERSES.md` and `historical_presets.md` (rows 75
+to 101), on `main` at 4ec57e21. Checks run: `tools/run_preset.py STOP_SHOT` (the notes' first Measured row holds; its
+evidence reads "Glass, restitution 0.9375 ± none (unknown): undecided"); searches of the engine and `simulation/` for
+a line integral and of `viz/` for each Scene call; counts of component-built vectors in the presets.
+
+What this audit did not cover and the standard asks for:
+
+- Model errors (item 72): none of the three lessons names one. Newton's second law (A2.3) is the low-speed term of
+  the relativistic law, and no run carries its first omitted term (item 95, Tier 11a (5), is the precedent).
+- Idealisations without their limit (CLAUDE.md, "every idealization is named with its limit"): A4.5, "a collision is
+  instant", names no contact time and no criterion against the step (item 90 (1) gives Tier 7's form); the pairs of
+  A2.18 act at once across a rope or a spring, and `tier2.md:135` names the speed of sound with no criterion computed.
+- Data: Newton's restitution ratios (wool 5/9, glass 15/16) enter with σ unknown, so Tier 4's trigger has no
+  verdict, while Newton states the precision of his chord readings ("without an error of 3 inches",
+  `tier2.md:602`), the first source of σ in `docs/DATA.md`'s order. `ROBINS_PENDULUM` (`tier4.py:440-447`) uses a 30 g
+  ball at 500 m/s with no source (`historical_presets.md:100`).
+- The line integral (owner notes 2026-10-07, item 6): the engine has no named function for the work along a path;
+  `energy.work` is a constant force over one displacement. The presets the owner listed for Tiers 3 to 5 (work along
+  a curved path, two paths with friction, a field whose curl is nonzero, the line integral read from a run with its
+  bound) are absent from Tier 3.
+- The two views of an interaction (owner notes 2026-10-07, "The nature of interactions", item 3): no preset sets
+  Newton's ball and an overdamped ball on one landscape; Aristotle's v = F/R (A2.3 bent) is the overdamped law, and
+  the bend refuses springs.
+- The rocket's parcels (A4.13) are a passage from the discrete to the continuous (item 86): `rocket.py:9-15` derives
+  the gap between the parcel sum and Tsiolkovsky's logarithm, and the registry names no criterion and the run carries
+  no model error.
+- Tier 3 registers no bend and has no alternate universe of its own; its lesson links none of the bends that break
+  the energy law (A1.26's norm, A2.3's medium, A5.2's G in time).
+- The bends' limits (this audit's section 7, question 3: A2.3 at most 10⁶ kg/s, A2.21 above −0.5, A4.3 in [0, 2])
+  were decided by item 88 (4) and have no sprint.
+- Vector notation: 82, 39 and 69 vectors built from components in `tier2.py`, `tier3.py` and `tier4.py`; the rockets
+  read `body.particle.x.components[0]` (`tier4_rockets.py:168-170`).
+- `set_heat_bath` (A3.12) and `set_inertial_frame` (A2.10) have no sandbox control (no hit in `viz/`).
+- `historical_presets.md` is stale for these tiers: row 89 lists Joule's paddle-wheel as missing and row 99
+  Descartes's rules as missing, while `JOULES_PADDLE` and `DESCARTES_RULES_OF_IMPACT` are on `main`; row 81 places
+  `HAMMER_AND_FEATHER` on a failed-review branch.
+
+### Sprint P1: Newton's second law's model error (A2.3; item 72)
+
+The worker adds `newtonian_model_error(velocity, c)` to `engine/tier2_dynamics/` (c passed in from the SI record,
+exact by definition): along the velocity the relativistic law gives the acceleration F/(γ³ m), so the second law's
+first omitted term is (3/2)β² of the acceleration, β = |v|/c; it is refused only at β ≥ 1, the check citing A2.3. The
+scene prints it labelled for each body with a mass at the run's end. The test: `DOCKING` at 0.1 m/s gives (3/2)(0.1 m/s / c)² ≈
+1.7e-19 of the acceleration, pinned by the test; a body set at c raises naming A2.3. The review derives γ³ from d(γ m v)/dt along v.
+
+### Sprint P2: A4.5's limit, the contact time (item 90 (1) as the form)
+
+The worker states A4.5's limit in its registry entry: a real contact lasts a time τ set by the bodies' elasticity
+(Hertz, 1882), and the instant collision holds while τ is small against the step and the motion's time scale. After
+Tier 7's material records land (item 90 (1)), the worker adds `hertz_contact_time(m1, m2, r1, r2, material1,
+material2, closing_speed)` to `engine/tier4_momentum/`, the law as a named function, and `STOP_SHOT` and
+`NEWTONS_PENDULUM_COLLISIONS` carry τ and the motion within τ, |v| τ, as the model error of the instant collision.
+The test: two phenolic billiard balls at 2 m/s give τ of the order of 0.2 ms, the figure pinned from the function.
+The review derives Hertz's τ = 2.87 (μ² / (R* E*² v))^(1/5) and checks the record's provenance.
+
+### Sprint P3: the pairs that act at once (A2.18; CLAUDE.md, A5)
+
+The worker states in A2.18's entry the limit of a pair acting at once: the push crosses its connector at the
+connector's speed of sound (light for a field), so the pair holds while L / c_s is small against the step. A
+function `signal_crossing_time(length, speed)` and the rope of `PULLED_TOGETHER` carrying it, the rope's sound speed
+from a material record with source. The test: a 10 m rope of nylon gives a crossing time pinned from the record, and
+the run prints it beside dt. The review checks the explainer links Tier 9's falling slinky.
+
+### Sprint P4: Newton's restitution ratios with their σ (DATA.md, the order of sources)
+
+The worker reads the Scholium's statement of precision (`tier2.md:602`, "without an error of 3 inches" in the chords
+of descents of 8 to 16 feet) as a stated maximum on each chord reading, propagates it to the ratio of parting to
+meeting speed, σ = a/√3 per reading (`kind="maximum"`), and enters wool, steel and glass in
+`simulation/datasets/collisions.py` with the derivation in the record's note. The test: `STOP_SHOT`'s evidence for
+glass reads a verdict other than "undecided", and the elastic law's verdict against wool is "disagrees". The review
+checks the propagation line by line.
+
+### Sprint P5: Robins's pendulum read (a reading sprint with web access)
+
+The worker reads Robins, *New Principles of Gunnery* (1742), the ballistic pendulum's experiments, into a dataset
+record (ball mass, charge, pendulum mass and length, the chord or arc, the speeds he deduced) with page and least
+count, and adds `ROBINS_PENDULUM_1742` reading it, beside the present preset, kept as the base case. Until read,
+`historical_presets.md:100` keeps "approximate". The test: the preset's speed holds Robins's deduced speed within
+the record's σ. The review checks the page references.
+
+### Sprint P6: the work along a path, a named function (A3.2; owner notes 2026-10-07, item 6)
+
+The worker adds `work_along(forces, displacements)` to `engine/tier3_energy/energy.py`: the line integral over a run
+as Σ F_k · Δr_k, exact for a force held through each step (A2.5), its range from the dot products' ranges. The scene
+reads each body's work from it. The test: a constant 10 N push over a polygon of three sides gives F · (r_end −
+r_start) exactly. The review checks every reader of the work in `simulation/` calls the function.
+
+### Sprints P7 to P9: work beyond weight (owner notes 2026-10-07, "The lessons and presets")
+
+P7 `WORK_ALONG_A_CURVE`: a body pushed by a force of fixed direction along a quarter circle, the work read from P6
+beside F · Δr. P8 `TWO_PATHS_WITH_DRAG`: one body between two places by a straight path and a long path in air
+(`set_stokes_drag`, the tier named), the two works by the drag unequal, the weight's equal. P9 `FIELD_WITH_CURL`: a
+force field with nonzero curl (Tier 5's `fields.py`, `curl_found`, the tier named), the work round a closed loop
+nonzero. Each a preset with an explainer read from its run and a paragraph in `tier3.md` section 2. The test of each:
+the works' figures in the run, the closed loop's work surely nonzero for P9. The review checks the lesson's
+general-then-specific order.
+
+### Sprint P10: Newton's ball and the overdamped ball in one bowl (owner notes 2026-10-07, item 3)
+
+A preset `NEWTON_AND_THE_OVERDAMPED_BALL`: two bodies on equal springs (a bowl U = ½ k x²), one free, one with a Stokes
+drag far above critical (`set_stokes_drag`, the tiers named), the first oscillating with K + U kept, the second
+sliding to the bottom at v ≈ −k x / R. The overdamped law is a truncated model: its first omitted term, m dv/dt, of
+relative size m k / R², is the model error the run carries (item 72). The explainer derives the limit and names
+Aristotle's law (A2.3) as the same law. The test: the overdamped body's velocity lies within −k x / R ± its model
+error at three moments. The review derives the limit from m ẍ + R ẋ + k x = 0.
+
+### Sprint P11: the rocket's parcels as a passage (A4.13; item 86)
+
+The worker states A4.13's passage in the form of `discrete_to_continuous.md` section 1: the criterion dm/m_N, the
+parcel's share of the least mass; the model error the gap u Σ dm_k (1/m_(k+1) − 1/m_k) of `rocket.py:14-15`, carried
+beside Tsiolkovsky's logarithm in `TSIOLKOVSKY_1903`, `TWO_STAGES` and `GODDARD_1926`. The test: a rocket of ten
+parcels gives a Δv whose distance from u ln(m₀/m_N) lies within the carried gap. The review checks the gap's bound
+for unequal parcels.
+
+### Sprint P12: Tier 3's alternate universes (item 69)
+
+The worker adds to `tier3.md` section 3 ("What breaks without it") the runs where energy fails: `MANHATTAN_SPEEDS`
+(A1.26, the work no longer sums to the kinetic energy), `ARISTOTLES_WORLD` (A2.3, a body stops with its force) and
+the G that changes in time (A5.2, the energy law without time symmetry, Noether), each with the figures its run
+prints, and a creative-mode run after C1 to C6 of `JOULES_PADDLE` with A3.12's bath lifted, its lifted row read. The
+checkable result: each figure appears in its preset's output. The review checks the Noether paragraph against
+`tier3.md`'s section on Noether's theorem.
+
+### Sprint P13: the bends' limits by item 88 (4) (this audit's section 7, question 3)
+
+The worker classifies each bend's limit: A2.3's 10⁶ kg/s, A2.21's −0.5 and A4.3's [0, 2]. A limit that protects a
+proven range or a computation with meaning (A2.21 above −1, where the inertia stays positive definite) is a `HELD`
+check with its reason; a limit taken from a model or a choice is a check of kind `INPUT`, dropped in creative mode.
+The registry statements and `UNIVERSES.md` rows say which. The test: in creative mode δ = −0.7 is accepted with a
+lifted row; δ = −1 raises in every mode. The review checks each reason.
+
+### Sprints P14 to P16: the presets in vector notation, after Tier 1's P8
+
+As Tier 1's P9 to P11: P14 `tier2.py` and `tier2_thought.py`, P15 `tier3.py`, `tier3_history.py` and
+`tier3_thought.py`, P16 `tier4.py`, `tier4_rockets.py` (the `components[0]` reads become a dot product with `X_HAT`)
+and `tier4_thought.py`. The test: every preset's readings unchanged bit for bit. The review reads each changed line.
+
+### Sprint P17: sandbox controls for the bath and the frame (A3.12, A2.10)
+
+The worker adds controls for `Scene.set_heat_bath` (the bath's mass and heat capacity, from the water record of
+sprint 15) and `Scene.set_inertial_frame`, each with a tooltip. The test: a `viz` test sets each and reads it back.
+The review loads `JOULES_PADDLE` and changes the bath live.
+
+### Sprint P18: `historical_presets.md` current for Tiers 2 to 4 (a clerk)
+
+The worker updates rows 79 to 101: `JOULES_PADDLE` and `DESCARTES_RULES_OF_IMPACT` with their status and difference
+read from their explainers, `HAMMER_AND_FEATHER` on `main`, `ROBINS_PENDULUM` pointing to P5. The checkable result:
+every preset key in the rows loads under `tools/run_preset.py`. The review checks two rows against their presets.
+
+### Sprint P19: the families of Tiers 2 to 4 in the notes (item 69)
+
+The worker adds to each of `tier2.md`, `tier3.md` and `tier4.md`, Reference, the table "Every topic and its family",
+the six slots each (the second law, the third law, the kinds of mass; work, energy, power, heat; momentum, collisions,
+the rocket), a preset key or "missing" with its sprint; Newton's bucket (`historical_presets.md:79`) is listed
+missing for Tier 2 with the tier that can build it (Tier 6). The checkable result: every key loads. The review checks
+the slots.
+
+### Sprints P20 to P22: the explainers read from their runs
+
+As Tier 0's P14: P20 the 23 Tier 2 presets, P21 the 21 Tier 3 presets, P22 the 33 Tier 4 presets, in commits of at
+most twelve presets. The checkable result: the list of keys, each marked checked with the count of figures read. The
+review re-runs three presets per tier.
+
+### Sprint P23: the notes' Measured rows after sprints 9 to 12
+
+The worker re-runs every preset named in the "Measured and logged" tables of `tier2.md`, `tier3.md` and `tier4.md`
+after sprints 9 to 12 land (the ranges of the anisotropic acceleration and the collisions narrow or widen) and
+rewrites each figure from the run, one tier per commit. The checkable result: each figure appears in its preset's
+output. The review re-runs two rows per tier.
+
+### Sprint P24: Tiers 2 to 4's classification (C14), after sprint 1
+
+The worker sets each A2, A3 and A4 id's `liftable` slot with its reason, by sprint 1's table of kinds and P13's. The
+test: the C14 registry test for each tier. The review reads each reason.
