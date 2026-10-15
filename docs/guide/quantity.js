@@ -419,6 +419,16 @@
     return e !== null ? Math.abs(e) : halfUlp(p);
   }
 
+  /** A lower bound on the exact product whose float is p and exact error e (A0.8). */
+  function cornerLow(p, e) {
+    return e === null || e < 0 ? nextafter(p, -Infinity) : p;
+  }
+
+  /** An upper bound on the exact product, the mirror of cornerLow (A0.8). */
+  function cornerHigh(p, e) {
+    return e === null || e > 0 ? nextafter(p, Infinity) : p;
+  }
+
   /**
    * A bound on the rounding error of a result x rounded to nearest: half an ulp of x, or,
    * where x is subnormal or zero and half an ulp would itself round to zero, 2**-1074.
@@ -613,19 +623,27 @@
     }
 
     mul(other) {
-      if (other instanceof Dimension) {
-        return make(this.value, this.dimension.mul(other), this.radius);
+      if (other instanceof Dimension) { // A0.8: a unit changes no number; the ends are kept
+        return makeFromEnds(this.value, this.dimension.mul(other), this.lower, this.upper);
       }
       const that = coerce(other);
       if (that === null) throw unsupported("*", other);
-      const a = this.value;
-      const b = that.value;
-      const [p, e] = twoProduct(a, b);
-      const radius = roundingOfProduct(p, e) +
-        productUp(Math.abs(a), that.radius) +
-        productUp(Math.abs(b), this.radius) +
-        productUp(this.radius, that.radius);
-      return make(p, this.dimension.mul(that.dimension), up(radius));
+      // A0.8: x·y is bilinear, so its extremes on the box of the ends lie at the four corners,
+      // each rounded outward by the sign of TwoProduct's error, or one step where it is unavailable
+      let lower = null;
+      let upper = null;
+      for (const a of [this.lower, this.upper]) {
+        for (const b of [that.lower, that.upper]) {
+          const [p, e] = twoProduct(a, b);
+          const low = cornerLow(p, e);
+          const high = cornerHigh(p, e);
+          lower = lower === null ? low : Math.min(lower, low);
+          upper = upper === null ? high : Math.max(upper, high);
+        }
+      }
+      return makeFromEnds(
+        this.value * that.value, this.dimension.mul(that.dimension), lower, upper,
+      );
     }
 
     /** other * this: Quantity.__rmul__ is __mul__. */
@@ -634,30 +652,37 @@
     }
 
     div(other) {
-      if (other instanceof Dimension) {
-        return make(this.value, this.dimension.div(other), this.radius);
+      if (other instanceof Dimension) { // A0.8: a unit changes no number; the ends are kept
+        return makeFromEnds(this.value, this.dimension.div(other), this.lower, this.upper);
       }
       const that = coerce(other);
       if (that === null) throw unsupported("/", other);
-      const a = this.value;
-      const b = that.value;
-      if (b === 0 && that.radius === 0) {
+      if (that.lower === 0 && that.upper === 0) {
         throw new ZeroDivisionError(`${this} divided by exactly zero`);
       }
-      if (Math.abs(b) <= that.radius) {
+      if (that.lower <= 0 && 0 <= that.upper) { // A0.11
         throw new IndeterminateError(
-          `the divisor ${that.repr()} may be zero within its error range`,
+          `the divisor ${that.repr()} may be zero within its error range (A0.11)`,
         );
       }
-      const q = divide(a, b);
-      const [p, e] = twoProduct(q, b);
-      const exact = e !== null && p === a && e === 0;
-      let radius = exact ? 0.0 : halfUlp(q);
-      if (this.radius || that.radius) {
-        const spread = productUp(Math.abs(b), this.radius) + productUp(Math.abs(a), that.radius);
-        radius += divide(spread, down(Math.abs(b) * down(Math.abs(b) - that.radius)));
+      // A0.8: with 0 outside the divisor's range, x / y is monotone in each operand, so its
+      // extremes lie at the four corners, each one step outward unless q·b = a exactly
+      let lower = null;
+      let upper = null;
+      for (const a of [this.lower, this.upper]) {
+        for (const b of [that.lower, that.upper]) {
+          const q = a / b;
+          const [p, e] = twoProduct(q, b);
+          const exact = e !== null && p === a && e === 0;
+          const low = exact ? q : nextafter(q, -Infinity);
+          const high = exact ? q : nextafter(q, Infinity);
+          lower = lower === null ? low : Math.min(lower, low);
+          upper = upper === null ? high : Math.max(upper, high);
+        }
       }
-      return make(q, this.dimension.div(that.dimension), up(radius));
+      return makeFromEnds(
+        divide(this.value, that.value), this.dimension.div(that.dimension), lower, upper,
+      );
     }
 
     /** other / this, other a plain number. */
@@ -1270,6 +1295,8 @@
     twoSum,
     twoProduct,
     roundingOfProduct,
+    cornerLow,
+    cornerHigh,
     halfUlp,
     up,
     down,
