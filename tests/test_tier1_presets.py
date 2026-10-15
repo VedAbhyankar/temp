@@ -153,6 +153,7 @@ EXPECTED_EVENTS = {
     "PROJECTILE_DECOMPOSED": [],
     "CYCLOID_CUSP": [],
     "MOON_CENTRIPETAL": [],
+    "MOON_CENTRIPETAL_AS_NEWTON": [],
     "HUYGENS_CENTRIFUGA": [("Stone let fall reaches y = 0 m", quoted("0.319438", SECOND))],
     "S_BEND": [],
 }
