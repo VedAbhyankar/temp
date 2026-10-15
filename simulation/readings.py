@@ -2139,7 +2139,9 @@ def evidence(scene, preset):
     """The measurements a preset sets beside its theories, as plain rows (A0.40).
 
     Each row: the theory, the measurement's label and source, the prediction and the
-    measured value as figures, sigma, the separation in sigmas, the least separation the
+    measured value as figures, sigma, the model error m with its basis and source and the
+    combined sigma sqrt(sigma^2 + m^2) where the preset's entry gives a fourth item, a
+    ModelError (None otherwise), the separation in sigmas, the least separation the
     prediction's range allows, and the verdict, "agrees", "in tension" or "disagrees",
     which is statistical. "basis" says where sigma comes from: "stated", "probable",
     "scatter about <model>" (it cannot test that model), "unknown" (sigma None, the
@@ -2151,8 +2153,10 @@ def evidence(scene, preset):
     if getattr(preset, "evidence", None) is None:
         return []
     rows = []
-    for theory, prediction, measurement in preset.evidence(scene):
-        found = data.compare(theory, prediction, measurement)
+    for entry in preset.evidence(scene):
+        theory, prediction, measurement = entry[:3]
+        model_error = entry[3] if len(entry) > 3 else None  # A0.40: a truncated theory's own error
+        found = data.compare(theory, prediction, measurement, model_error)
         source = measurement.source
         rows.append(
             {
@@ -2163,6 +2167,10 @@ def evidence(scene, preset):
                 "prediction": figure(prediction),
                 "measured": figure(measurement.value),
                 "sigma": None if measurement.sigma is None else figure(measurement.sigma),
+                "model error": None if model_error is None else figure(model_error.size),
+                "model basis": None if model_error is None else model_error.basis,
+                "model source": None if model_error is None else model_error.source,
+                "combined sigma": None if found.combined is None else figure(found.combined),
                 "basis": measurement.basis,
                 "confidence": getattr(measurement, "confidence", None),  # upper limits only
                 "separation": found.separation,
