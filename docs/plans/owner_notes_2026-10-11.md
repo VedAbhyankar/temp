@@ -309,3 +309,8 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
      Tier 5 from Newtonian quantities and c as a record, with the forward reference to Tier 15b, where it is derived.
      No Tier 5 module imports Tier 15. Every other model error waits on Tier 0's P15 and P16 (a model error in
      `simulation.data.compare` and in the scene's readings), which go first in the Tier 0 lane.
+103. Spacetime views (2026-10-15). Diagrams with light cones, events and world lines for a scene of one, two or three
+     space axes: the ct–x plane for 1+1; a three-dimensional view for 2+1; for 3+1, linked panels (the space at a time
+     with each light front as a sphere, the three ct–q projections, ct against the place along the boost, ct against
+     the distance from an event). The coordinator's reading and placement: `docs/plans/spacetime_views.md`, built in
+     the window as Tier 13b's group.
