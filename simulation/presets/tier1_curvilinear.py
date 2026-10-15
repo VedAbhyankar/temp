@@ -20,7 +20,12 @@ from engine.tier0_kinematics_scalar.quantity import (
 from engine.tier1_vectors import curvilinear
 from engine.tier1_vectors.angles import PI, degrees, polar
 from engine.tier1_vectors.vector import Vector2
-from simulation.datasets.moon_test import MOON_MEAN_DISTANCE, MOON_SIDEREAL_PERIOD
+from simulation.datasets.moon_test import (
+    MOON_MEAN_DISTANCE,
+    MOON_SIDEREAL_PERIOD,
+    newton_distance,
+    newton_period,
+)
 from simulation.presets.preset import Preset
 
 
@@ -92,6 +97,17 @@ def moon_centripetal(scene):
     scene.stop_at_time(decimal("2361600", SECOND))
 
 
+def moon_as_newton(scene):
+    """Newton's Moon (Principia, Book III, Prop. IV): 60 1/2 semidiameters by Picard's radius,
+    once round in 27 d 7 h 43 min. Read from simulation/datasets/moon_test.py (Pass 1, P2)."""
+    scene.set_axes(2)
+    scene.set_step_size(decimal("3600", SECOND))
+    earth = Vector2(0.0 * METRE, 0.0 * METRE)
+    moon = curvilinear.circle(earth, newton_distance(), Quantity(0.0), 2.0 * PI / newton_period())
+    scene.add_path("Moon", moon, pole=earth)
+    scene.stop_at_time(decimal("2361600", SECOND))
+
+
 def huygens_centrifuga(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
@@ -148,6 +164,10 @@ TIER1_CURVILINEAR_PRESETS = [
     _preset("MOON_CENTRIPETAL", "The Moon's centripetal acceleration",
             "384 400 km from the Earth, once round in 27.3217 days: 1.0232 km/s and 2.7233 mm/s² "
             "toward the Earth.", moon_centripetal, "Moon", "86400"),
+    _preset("MOON_CENTRIPETAL_AS_NEWTON", "The Moon's centripetal acceleration, as Newton had it",
+            "60 1/2 Earth semidiameters by Picard's radius, once round in 27 d 7 h 43 min: about "
+            "1026 m/s and 2.7312 mm/s², 0.3 % above the modern run.", moon_as_newton, "Moon",
+            "86400"),
     _preset("HUYGENS_CENTRIFUGA", "Huygens's De vi centrifuga",
             "A ball on a 1 m circle at the speed a stone gains falling half the radius: its "
             "acceleration v²/r is g, 9.8 m/s².", huygens_centrifuga, "Ball on the circle",

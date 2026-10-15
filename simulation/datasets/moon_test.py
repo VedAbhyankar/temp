@@ -190,6 +190,11 @@ def picard_radius():
     return decimal(NEWTON_CIRCUMFERENCE_FEET, DIMENSIONLESS) * PARIS_FOOT / (2.0 * PI)
 
 
+def newton_distance():
+    """Newton's Moon: Prop. IV's conclusion, 60 1/2 Earth semidiameters once Tycho's refractions
+    are corrected (TYCHO_CORRECTED), each semidiameter Picard's radius (picard_radius)."""
+    return _whole_and_fraction(*TYCHO_CORRECTED) * picard_radius()
+
 def sun_augmentation():
     """Newton's factor 178 29/40 over 177 29/40, the Moon's mean pull restored by the Sun's
     disturbing share (Prop. III, Cor.)."""

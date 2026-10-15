@@ -519,7 +519,7 @@ The spec's Tier 1 scope is three things: position, velocity and acceleration as 
 | Handedness | The cross product in a plane: a scalar, and a vector out of the plane | [The cross product in a plane](preset:FLAT_CROSS_PRODUCT) |
 | Relative velocity | An accelerating frame: a toss that lands behind | [One ball, two trains](preset:ONE_BALL_TWO_TRAINS) |
 | Relative position | Level along an axis is not meeting; the closest approach when the relative velocity lies along an axis | [Ships passing](preset:PASSING_SHIPS) |
-| Curvilinear motion | A steady circle: v²/r from the general split | [Uniform circular motion](preset:UNIFORM_CIRCLE), [The Moon's centripetal acceleration](preset:MOON_CENTRIPETAL), [Huygens's De vi centrifuga](preset:HUYGENS_CENTRIFUGA) |
+| Curvilinear motion | A steady circle: v²/r from the general split | [Uniform circular motion](preset:UNIFORM_CIRCLE), [The Moon's centripetal acceleration](preset:MOON_CENTRIPETAL), [The Moon's centripetal acceleration, as Newton had it](preset:MOON_CENTRIPETAL_AS_NEWTON), [Huygens's De vi centrifuga](preset:HUYGENS_CENTRIFUGA) |
 | Curvilinear motion | A changing speed on a curve: both parts | [A wheel spun up](preset:WHEEL_SPUN_UP), [A car speeding up through a bend](preset:CAR_THROUGH_A_BEND) |
 | Curvilinear motion | One constant acceleration split along a curve; ρ at the apex | [The projectile decomposed](preset:PROJECTILE_DECOMPOSED) |
 | Curvilinear motion | A stop on a curve: the cusp, ρ → 0 | [A point on a rolling wheel](preset:CYCLOID_CUSP) |
