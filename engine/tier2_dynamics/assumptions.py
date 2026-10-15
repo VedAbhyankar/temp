@@ -17,7 +17,8 @@ ASSUMPTIONS = (
         "A body's mass never changes: no energy given to it or taken from it alters it. "
         "Re-opened at Tier 4: a body with an engine loses the parcels it sheds to its exhaust "
         "(A4.13) and the stages it drops (A4.14), and the mass of body and exhaust together "
-        "is kept.",
+        "is kept. No line can check it: a mass is set when a body is made and no step writes "
+        "it, and the test named beside this entry holds that it never changes.",
         [f"{_PARTICLE}.mass"],
         [f"{_TESTS}test_a_mass_never_changes_and_an_acceleration_is_never_set"],
     ),
@@ -124,7 +125,10 @@ ASSUMPTIONS = (
         "A2.5",
         "A force acts for one step",
         "Forces are gathered for the next step, act through it, constant as acceleration is "
-        "(A0.15), and are then cleared: what should go on acting is applied again each step.",
+        "(A0.15), and are then cleared: what should go on acting is applied again each step. "
+        "No line can check it: the clearing after a step is construction, and a force that "
+        "outlived its step would show in the next step's sum, which the test named beside "
+        "this entry holds.",
         [f"{_PARTICLE}.step"],
         [f"{_TESTS}test_a_force_acts_for_one_step_and_is_then_cleared"],
     ),
@@ -132,7 +136,9 @@ ASSUMPTIONS = (
         "A2.6",
         "The first law",
         "With no net force a body's velocity is unchanged, exactly: balanced forces sum to "
-        "zero, and zero acceleration changes nothing.",
+        "zero, and zero acceleration changes nothing. No line can check it: with no net force "
+        "the acceleration is zero, and zero changes nothing in exact arithmetic; the test "
+        "named beside this entry holds the velocity.",
         [f"{_PARTICLE}.step"],
         [f"{_TESTS}test_with_no_net_force_a_body_keeps_its_velocity_exactly"],
     ),
@@ -141,7 +147,9 @@ ASSUMPTIONS = (
         "Weight is mass times the field",
         "In a uniform field g a body's weight is m g; the mass that feels the field is the mass "
         "that resists it, so every body falls at g, whatever its mass: Galileo's result, now "
-        "derived where Tier 0 built it in (A0.14).",
+        "derived where Tier 0 built it in (A0.14). Checked by checked_vector and checked_mass "
+        "in closed_form.weight for the field and the mass; the law "
+        "itself is the function's value.",
         [f"{_CALCULATOR}.weight"],
         [
             f"{_TESTS}test_a_2kg_and_a_10kg_ball_dropped_from_20m_land_together_their_weights"
@@ -161,7 +169,9 @@ ASSUMPTIONS = (
         "Forces come from outside",
         "Every force on a body is given to it: a push, or a uniform field's pull. No force "
         "depends on where another body is, so bodies never act on one another (two-body "
-        "interaction is Tier 4's and Tier 5's).",
+        "interaction is Tier 4's and Tier 5's). No line can check it: a force reaches a body "
+        "as a vector with no record of its source, so no line can see whether another body "
+        "gave it; the test named beside this entry holds the axes.",
         [f"{_PARTICLE}.apply_force"],
         [f"{_TESTS}test_a_force_is_a_vector_of_newtons_with_the_bodys_number_of_axes"],
     ),
@@ -175,7 +185,9 @@ ASSUMPTIONS = (
         "this one. Restated in Tier 10: the scene's frame is inertial, and turning coordinates "
         "are a choice of coordinates, and the scene never steps in them; read in them, a body at "
         "rest breaks the first law until the Coriolis and centrifugal terms are counted, which "
-        "in a Lagrangian come from L itself (A10.12).",
+        "in a Lagrangian come from L itself (A10.12). No line can check it here: "
+        "frames.unexplained counts the fictitious terms only where a frame is "
+        "read, and the scene's frame is inertial by definition.",
         [f"{_PARTICLE}.step", "engine.tier2_dynamics.frames.unexplained"],
         [
             f"{_TESTS}test_with_no_net_force_a_body_keeps_its_velocity_exactly",

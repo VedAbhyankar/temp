@@ -63,3 +63,46 @@ def missing_tests(registry):
             }:
                 missing.append((assumption.id, reference))
     return missing
+
+
+def sources_with_setters(dotted):
+    """The source of the object `dotted` names, and of a property's setter too (a
+    refusal of a write sits in the setter, which `resolve` does not reach)."""
+    found = resolve(dotted)
+    sources = [inspect.getsource(found)]
+    parts = dotted.split(".")
+    for cut in range(len(parts), 0, -1):
+        try:
+            owner = importlib.import_module(".".join(parts[:cut]))
+        except ModuleNotFoundError:
+            continue
+        for attribute in parts[cut:]:
+            owner = getattr(owner, attribute)
+        if isinstance(owner, property) and owner.fset is not None:
+            sources.append(inspect.getsource(owner.fset))
+        break
+    return sources
+
+
+def unexplained(registry, pending=()):
+    """Ids of the entries that neither say where their check is nor why none is possible.
+
+    An entry is explained when its statement says "No line can check it" (no line
+    can, and the reason follows) or "Checked by" (the line that holds it is named), or
+    when some enforcing source has a raise line that cites the entry's id on that line.
+    `pending` names entries a later sprint of the audit settles."""
+    found = []
+    for assumption in registry:
+        if assumption.id in pending:
+            continue
+        if "No line can check it" in assumption.statement or "Checked by" in assumption.statement:
+            continue
+        cited = False
+        for dotted in assumption.enforced_by:
+            for source in sources_with_setters(dotted):
+                for line in source.splitlines():
+                    if "raise" in line and cites(line, assumption.id):
+                        cited = True
+        if not cited:
+            found.append(assumption.id)
+    return found

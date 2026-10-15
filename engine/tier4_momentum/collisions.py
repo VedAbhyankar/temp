@@ -127,6 +127,9 @@ def elastic(m1, x1, v1, m2, x2, v2, reaction=PAIR, signs=POSITIVE):
     share = (v1 - v2).dot(normal) * normal  # m/s, the closing velocity along the line
     weight = _weighed(m2, reaction)
     total = checked_total(m1 + weight, "an elastic collision")  # A2.2: m1 + λ m2 surely not 0
+    if weight.lower > 0.0 or weight.upper < 0.0:  # A4.3: λ m2 surely nonzero, each mass once
+        # 2w/(m1 + w) = 2/(1 + m1/w) and 2 m1/(m1 + w) = 2/(1 + w/m1) (audit section 4.3)
+        return v1 - (2.0 / (1.0 + m1 / weight)) * share, v2 + (2.0 / (1.0 + weight / m1)) * share
     # A2.18, A4.3: m1 (v1' - v1) = -2 λ m1 m2 / (m1 + λ m2) share = -λ m2 (v2' - v2)
     return v1 - (2.0 * weight / total) * share, v2 + (2.0 * m1 / total) * share
 
@@ -146,6 +149,9 @@ def stuck(m1, v1, m2, v2, reaction=PAIR, signs=POSITIVE):
     checked_vector(v2, METRE_PER_SECOND, "a velocity")
     weight = _weighed(m2, reaction)
     total = checked_total(m1 + weight, "two bodies that stick")  # A2.2: m1 + λ m2 surely not 0
+    if weight.lower > 0.0 or weight.upper < 0.0:  # A4.3: λ m2 surely nonzero, each mass once
+        # v' = v2 + (v1 - v2) / (1 + λ m2 / m1), since (m1 v1 + w v2)/(m1 + w) - v2 = m1 (v1 - v2)/(m1 + w)
+        return v2 + (v1 - v2) * (1 / (1.0 + weight / m1))
     return (v1 * m1 + v2 * weight) * (1 / total)
 
 

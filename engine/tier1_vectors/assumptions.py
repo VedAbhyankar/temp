@@ -14,6 +14,8 @@ _MATH = "tests/test_tier1_vectors.py::"
 _MOTION = "tests/test_tier1_projectile.py::"
 _PATH = "engine.tier1_vectors.curvilinear"
 _CURVE = "tests/test_tier1_curvilinear.py::"
+_MATRIX = "engine.tier1_vectors.matrix.Matrix"
+_MATRIX_TESTS = "tests/test_tier1_matrix.py::"
 
 # Tier 1's assumptions that the scene enforces as well as the engine: their scene-side
 # enforcers and tests are named here, so that each id has one entry (HANDOVER section 7).
@@ -233,8 +235,9 @@ ASSUMPTIONS = (
         "The radial and transverse parts a_r = r̈ - r θ̇² and a_θ = r θ̈ + 2 ṙ θ̇ are taken "
         "about a pole in a plane of two axes, where the distance from the pole lies wholly "
         "above zero.",
-        [f"{_PATH}.polar_split"],
+        [f"{_PATH}.polar_split", f"{_PATH}._meet"],
         [
+            f"{_CURVE}test_the_direct_polar_forms_are_no_wider_on_the_circle_of_g1",
             f"{_CURVE}test_the_polar_split_is_refused_in_space_and_at_the_pole",
             f"{_CURVE}test_the_polar_split_of_a_circle_is_minus_r_theta_dot_squared_and_r"
             "_theta_double_dot",
@@ -381,6 +384,67 @@ ASSUMPTIONS = (
         ],
         [
             f"{_MATH}test_the_euclidean_direction_is_its_exact_hull_and_a_vector_near_zero_has_none",
+        ],
+    ),
+    Assumption(
+        "A1.29",
+        "A matrix is a rectangle of quantities of one dimension",
+        "A matrix's rows have one length, its entries are quantities of one dimension, and it "
+        "acts on a vector of its number of columns: M v is the columns scaled by the components "
+        "and summed. Two matrices add or subtract only of one shape and one dimension, and a "
+        "matrix is scaled by a number or a quantity. A matrix never changes once made. The "
+        "transpose exchanges rows and columns, and the product of an r-by-n and an n-by-c "
+        "matrix needs the inner dimensions to agree.",
+        [
+            f"{_MATRIX}.__init__",
+            f"{_MATRIX}.apply",
+            f"{_MATRIX}._zip",
+            f"{_MATRIX}.__mul__",
+            f"{_MATRIX}.compose",
+            f"{_MATRIX}.transpose",
+        ],
+        [
+            f"{_MATRIX_TESTS}test_the_reflection_I_minus_two_n_outer_n_holds_the_exact_mirror_image_of_a_vector",
+            f"{_MATRIX_TESTS}test_the_outer_product_entries_are_products_with_the_product_dimension",
+            f"{_MATRIX_TESTS}test_the_identity_acts_as_the_identity_and_a_matrix_refuses_what_is_not_a_rectangle",
+            f"{_MATRIX_TESTS}test_the_transpose_exchanges_rows_and_columns_and_the_adjoint_law_holds_on_exact_entries",
+            f"{_MATRIX_TESTS}test_the_product_of_two_matrices_is_exact_and_multiplies_the_determinants_and_the_action",
+        ],
+    ),
+    Assumption(
+        "A1.30",
+        "A determinant is taken of a square matrix",
+        "The determinant of a matrix is taken of a square one, by the expansion along its first "
+        "row, the Leibniz sum of signed products of one entry from each row and column. Each "
+        "product and sum has its range from the ends by the corner rule and by outward sums "
+        "(A0.8). Its entries' ranges are the box over which the determinant's extremes lie at "
+        "the corners, since it is linear in each entry.",
+        [f"{_MATRIX}.determinant", f"{_MATRIX}.determinant_hull"],
+        [
+            f"{_MATRIX_TESTS}test_the_determinant_of_the_columns_is_their_triple_product_on_every_corner_of_the_box",
+            f"{_MATRIX_TESTS}test_the_determinant_follows_its_law_for_small_matrices_and_refuses_what_is_not_square",
+            f"{_MATRIX_TESTS}test_the_determinant_range_is_within_rounding_of_the_exact_hull_over_the_box",
+        ],
+    ),
+    Assumption(
+        "A1.31",
+        "A symmetric matrix is factored only where its pivots are surely positive",
+        "A shift A - σI is factored by Cholesky's method only when the matrix is square and "
+        "symmetric, each pair of entries M_ij and M_ji agreeing on a common range, and every pivot "
+        "of the factorisation has a range wholly above zero; a pivot whose range reaches zero "
+        "refuses the factorisation, with no proof of positive definiteness. The least eigenvalue "
+        "of a symmetric matrix is then bounded below by the upper end of σ.",
+        [
+            f"{_MATRIX}.cholesky_shifted",
+            f"{_MATRIX}.least_eigenvalue_bound",
+            f"{_MATRIX}.ldl_shifted",
+            "engine.tier1_vectors.matrix._agreed",
+        ],
+        [
+            f"{_MATRIX_TESTS}test_a_shift_below_the_least_eigenvalue_is_a_proven_bound_and_one_above_it_is_refused",
+            f"{_MATRIX_TESTS}test_a_diagonal_matrix_has_its_least_entry_as_the_bound_and_a_non_symmetric_one_is_refused",
+            f"{_MATRIX_TESTS}test_a_per_kilogram_matrix_has_a_proven_bound_on_its_least_eigenvalue_without_a_root",
+            f"{_MATRIX_TESTS}test_the_ldl_pivots_multiply_to_the_exact_determinant_of_the_shifted_matrix",
         ],
     ),
 )

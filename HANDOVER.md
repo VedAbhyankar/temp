@@ -295,6 +295,13 @@ State of the work when it stopped:
   over the three groups, new sprints appended to their audits). The audits of 15a to 15c stopped at a limit (saves
   `wip/saved/wip-rigor-tier15*-1015c`) and wait for the window.
 
+- 2026-10-15, night. Merged in the window: F12d (the root, the hull and the written text from the ends), Tier 1 sprints 6
+  and 12 to 16 and P1 (the matrix, its determinant, product, Cholesky; the Moon from its record), Tiers 2 to 4 sprints 7
+  and 8; the passes over Tiers 5 to 11a written into their audits (items 102 to 104 decided). A limit stopped every lane;
+  saves `wip/saved/*-1015d`; each lane resumed with its context: Tier 0 (F8's port, then P15, P16, F4, F5, F10), Tier 1
+  (15b, a root-free LDLᵀ for dimensioned matrices), Tiers 2 to 4 (sprint 12 on), the foundations lane (`records.py` and
+  CODATA 2022 in Tier 0), review lane A (F6, F9 and the pinned figures), the spare lane (the window's failing tests).
+
 The other sessions of the first account, all idle (the new account cannot reach them; the owner can):
 
 | Session | Title | State and what it holds |
