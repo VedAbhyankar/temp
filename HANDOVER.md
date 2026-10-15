@@ -279,6 +279,13 @@ State of the work when it stopped:
   Opus review of F12b, half done), `wip/saved/wip-fix-tier2-4-tests-f56476-1015a`; resumed on 2026-10-15 with the
   audits of Tiers 10, 11a, 11b, 11c and the creative mode's C0, all restarted from nothing.
 
+- 2026-10-15, a new session after a third limit. Every agent's work had been pushed; none was lost. Merged: F12b (a
+  quantity holds its value and both proven ends), the Tier 2 and 4 tests and notes, and the Opus audits of Tiers 10,
+  11a, 11b, 11c, 11d, 12, 13a and 13b: every tier on main now has its audit and its ordered fix sprints. The owner's
+  items 91 and 92. Running: the review of Tier 11a sprint 1 (atan), F12c (products from the corners), Tier 1 sprints
+  1 to 4 (a Sonnet trial), and the audits of the branches 14a, 14b, 14c, 14d. The audits' questions for the owner
+  (Tiers 10 to 13b, about fifty) are being put one by one.
+
 The other sessions of the first account, all idle (the new account cannot reach them; the owner can):
 
 | Session | Title | State and what it holds |

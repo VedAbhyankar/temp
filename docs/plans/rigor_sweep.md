@@ -124,23 +124,23 @@ chapters of the book (the book session's, relayed).
 
 | Tier | Engine (tool findings on main) | Opus audit | Fix sprints | Other layers |
 | --- | --- | --- | --- | --- |
-| 0 | 60 | `docs/rigor/tier0_quantity_audit.md` | F1 to F12; F1, F2, F3 merged; F12a listed, F12b merged | not begun |
-| 1 | 50 | `docs/rigor/tier1_vectors_audit.md` | 1 to 12; 5, 7, 8, 10 merged | not begun |
+| 0 | 60 | `docs/rigor/tier0_quantity_audit.md` | F1 to F12; F1, F2, F3, F12b merged; F12c in build | not begun |
+| 1 | 50 | `docs/rigor/tier1_vectors_audit.md` | 1 to 12; 5, 7, 8, 10 merged; 1 to 4 in build | not begun |
 | 2, 3, 4 | 31, 15, 27 | `docs/rigor/tier2_4_audit.md` | 1 to 17; 2 to 6 merged; 13 decided by items 78 and 89, 14 by item 79; 1 in the `enforce` form | not begun |
 | 5 | 203 | `tier5_calculus_audit.md`, `tier5_lohner_audit.md` | S1 to S15, L1s to L8s; S2, S13 merged | not begun |
 | 6 | 75 | `docs/rigor/tier6_audit.md` | 1 to 12; 1, 4, 5 merged; D2 decided by item 82 | not begun |
 | 7 | 76 | `docs/rigor/tier7_audit.md` | 1 to 14; decided by items 89 to 91 | not begun |
 | 8 | 152 | `docs/rigor/tier8_audit.md` | 1 to 18; decided by items 89, 91; 16 after Tier 5's L2s to L6s | not begun |
-| 9 | 110 | `docs/rigor/tier9_audit.md`; functions S5 merged, S11 later | 1 to 17; questions to the owner | not begun |
+| 9 | 110 | `docs/rigor/tier9_audit.md`; functions S5 merged, S11 later | 1 to 17; decided by item 92 | not begun |
 | 10 | 94 | `docs/rigor/tier10_audit.md`; functions S4 merged, S11 later | 1 to 18; questions to the owner | not begun |
-| 11a | 100 | `docs/rigor/tier11a_audit.md`; functions S1 merged, S12 | 1 to 21; 1 in build; questions to the owner | not begun |
+| 11a | 100 | `docs/rigor/tier11a_audit.md`; functions S1 merged, S12 | 1 to 21; 1 in review; questions to the owner | not begun |
 | 11b | 77 | `docs/rigor/tier11b_audit.md` | 1 to 17 and on; D1 (a moving magnet's field) first; questions to the owner | lesson and presets missing on main |
 | 11c | 125 | `docs/rigor/tier11c_audit.md`; functions S3 merged | 1 to 19; questions to the owner | not begun |
-| 11d | 172 | in progress (`wip/rigor-tier11d`) (functions S12, S18, S19) | | not begun |
-| 12 | 351 | in progress (`wip/rigor-tier12`) (functions S13) | | not begun |
-| 13a | 41 | in progress (`wip/rigor-tier13a`) | | not begun |
-| 13b | 77 | in progress (`wip/rigor-tier13b`) (functions S6 merged, S13) | | not begun |
-| 14a to 14e | branches | queued; `mathematics_advanced.md` 2.1 to 2.3 replace `complex`, tuple matrices, private transforms | | not begun |
+| 11d | 172 | `docs/rigor/tier11d_audit.md`; functions S12, S18, S19 | ordered sprints; questions to the owner | not begun |
+| 12 | 351 | `docs/rigor/tier12_audit.md`; functions S13 | ordered sprints; questions to the owner | not begun |
+| 13a | 41 | `docs/rigor/tier13a_audit.md` | ordered sprints; questions to the owner | not begun |
+| 13b | 77 | `docs/rigor/tier13b_audit.md`; functions S6 merged, S13 | ordered sprints; questions to the owner | not begun |
+| 14a to 14e | branches | 14a (with the tunnel), 14b, 14c, 14d in progress on `wip/rigor-tier14*`; 14e queued; `mathematics_advanced.md` 2.1 to 2.3 replace `complex`, tuple matrices, private transforms | | not begun |
 | 15a to 15d | branches | queued | | not begun |
 | 16a, 16b | branches | queued; 2.3 (the private DFT) | | not begun |
 | 17a to 17d | branches | queued; 2.6 (gauge links) | | not begun |
