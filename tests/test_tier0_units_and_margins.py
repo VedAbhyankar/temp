@@ -708,3 +708,99 @@ def test_a_product_and_a_quotient_hold_every_exact_corner_within_their_ends():
         exacts.append(Fraction(x.value) / Fraction(y.value))
         assert all(Fraction(quotient.lower) <= e <= Fraction(quotient.upper) for e in exacts)
     assert products > 1500 and quotients > 300
+
+
+# --- F12d: the square root, the hull and the written range from the stored ends ----------
+
+
+def test_the_root_of_a_range_nearly_down_to_zero_stays_at_or_above_zero():
+    """Built from value ± radius, the root of 1 ± (1 − 2^-53) m^2 came out near −2.2e-15 m (A0.8)."""
+    wide = Quantity(1.0, METRE**2, radius=1.0 - 2.0**-53)
+    root = sqrt(wide)
+    assert root.lower >= 0.0
+    assert Fraction(root.lower) ** 2 <= Fraction(wide.lower)  # the root of the lower end, rounded down
+    assert Fraction(root.upper) ** 2 >= Fraction(wide.upper)
+    # Q45: the root of [1, 9] m² with nominal 1 was [−7, 9] m; from the ends it is [1, 3] m
+    q45 = sqrt(Quantity.from_ends(1.0, 1.0, 9.0, METRE**2))
+    assert (q45.lower, q45.value, q45.upper) == (1.0, 1.0, 3.0)
+    # a range that may be negative is still refused (A0.11), as is one surely negative
+    with pytest.raises(IndeterminateError, match="A0.11"):
+        sqrt(Quantity(2.0, METRE**2, radius=2.5))  # [-0.5, 4.5] m^2
+    with pytest.raises(ValueError):
+        sqrt(Quantity(-2.0, METRE**2, radius=1.0))
+
+
+def test_the_hull_of_two_ranges_keeps_their_stored_ends_exactly():
+    low_end = 2.0**-106  # a lower end far below u times the upper end: value ∓ radius would lose it
+    a = Quantity.from_ends(1.0, low_end, 2.0, SECOND)
+    b = Quantity.from_ends(3.0, 2.5, 4.0, SECOND)
+    window = between(a, b)
+    assert window.lower == low_end and window.upper == 4.0
+    assert window.lower <= window.value <= window.upper
+    assert between(b, a).lower == low_end and between(b, a).upper == 4.0
+
+
+def test_widening_moves_each_stored_end_outward_by_the_bound():
+    x = Quantity.from_ends(1.0, 2.0**-106, 2.0, METRE)
+    wide = x.widened_by(Quantity(0.25, METRE))
+    assert wide.value == 1.0
+    assert Fraction(wide.lower) <= Fraction(2.0**-106) - Fraction(0.25)
+    assert Fraction(wide.upper) >= Fraction(2.0) + Fraction(0.25)
+    assert wide.upper == 2.25  # exact: no step outward where the sum is exact
+    assert x.widened_by(Quantity(2.0**-106, METRE)).lower <= 0.0
+
+
+def _random_nonnegative_box(rng):
+    """A nonnegative box [lower, upper] with a nominal value inside it, ends of any scale."""
+    lower = 0.0 if rng.random() < 0.05 else 10.0 ** rng.uniform(-30.0, 30.0)
+    upper = lower + 10.0 ** rng.uniform(-30.0, 30.0) * (1.0 if rng.random() < 0.9 else 0.0)
+    value = min(max(rng.uniform(lower, upper), lower), upper)
+    return value, lower, upper
+
+
+def test_the_root_holds_the_exact_root_of_each_end_of_two_thousand_random_nonnegative_boxes():
+    rng = random.Random(20261015)
+    for _ in range(2000):
+        value, lower, upper = _random_nonnegative_box(rng)
+        q = Quantity.from_ends(value, lower, upper, METRE**2)
+        root = sqrt(q)
+        assert root.value == math.sqrt(value)  # the nominal value is the correctly rounded root
+        assert root.lower <= root.value <= root.upper
+        # the exact root of each end lies in the stored range: lower² ≤ l and u ≤ upper²
+        assert Fraction(root.lower) ** 2 <= Fraction(lower)
+        assert Fraction(root.upper) ** 2 >= Fraction(upper)
+        # and the range is tight: within one step of the correctly rounded root of each end
+        assert root.lower in (math.sqrt(lower), math.nextafter(math.sqrt(lower), -math.inf))
+        assert root.upper in (math.sqrt(upper), math.nextafter(math.sqrt(upper), math.inf))
+
+
+def _decimal_step(text):
+    """The unit of the last of the two significant digits of a written decimal, as a Fraction."""
+    from decimal import Decimal
+
+    return Fraction(10) ** (Decimal(text).adjusted() - 1)
+
+
+def test_the_written_text_of_five_hundred_random_ranges_holds_the_stored_ends_and_no_more():
+    rng = random.Random(77)
+    for _ in range(500):
+        scale = 10.0 ** rng.uniform(-8.0, 8.0)
+        value = rng.choice([-1.0, 1.0]) * scale * rng.uniform(0.2, 5.0)
+        low = value - scale * 10.0 ** rng.uniform(-6.0, 0.5) * rng.random()
+        high = value + scale * 10.0 ** rng.uniform(-6.0, 0.5) * rng.random()
+        if rng.random() < 0.3:
+            low = value  # an asymmetric range, as a product or a root makes
+        q = Quantity.from_ends(value, low, high, METRE)
+        text = str(q)[: -len(" m")]
+        lower, upper = Fraction(q.lower), Fraction(q.upper)
+        if " ± " in text:
+            middle, radius = (Fraction(part) for part in text.split(" ± "))
+            assert middle - radius <= lower and upper <= middle + radius, text
+            need = max(middle - lower, upper - middle)
+            assert radius - _decimal_step(text.split(" ± ")[1]) < need, f"{text} is looser than {q.lower}..{q.upper}"
+        elif "|x| ≤" in text:
+            bound = Fraction(text.split("≤")[1])
+            assert -bound <= lower and upper <= bound, text
+            assert bound - _decimal_step(text.split("≤")[1].strip()) < max(abs(lower), abs(upper)), text
+        else:
+            assert Fraction(text) == lower == upper
