@@ -296,3 +296,8 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
      lanes resumed sprint after sprint, review lanes that judge stacks, and a pass lane that checks each entering
      group against every note, theme and complaint and writes new sprints; the window slides by one group when the
      oldest has nothing left it can do, and wraps to Tier 0 for the next round (`docs/plans/window.md`).
+101. Decided by the coordinator under item 94, Tier 1's D7 (`nominal()` returns a vector of exact quantities, dropping
+     each range across a function boundary): `nominal()` becomes a labelled estimate, the type Tier 0 re-opens for
+     estimates (`tier5_calculus_audit.md` 2.0), which no consumer of a proven range accepts; each of its call sites
+     then reads the ranges or takes the estimate by name. A scout's list of the call sites comes first, in the Tier 1
+     audit.
