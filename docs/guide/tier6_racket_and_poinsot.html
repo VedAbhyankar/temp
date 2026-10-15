@@ -458,10 +458,10 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; from engine.tier6_rotation.units import KILOGRAM_METRE_SQUARED, RADIAN_PER_SECOND</span>
 <span class="in">&gt;&gt;&gt; racket = Ellipsoid(decimal("0.34", METRE), decimal("0.14", METRE), decimal("0.012", METRE))</span>
 <span class="in">&gt;&gt;&gt; racket.moments(decimal("0.3", KILOGRAM))</span>
-<span class="out">(Quantity(0.00118464, kg m^2, radius=6.341874247972649e-19), Quantity(0.006944640000000002, kg m^2, radius=2.9591603473156005e-18), Quantity(0.008112000000000001, kg m^2, radius=3.706368545408645e-18))</span>
+<span class="out">(Quantity(0.00118464, kg m^2, radius=1.5178830414797062e-18), Quantity(0.006944640000000002, kg m^2, radius=7.806255641895632e-18), Quantity(0.008112000000000001, kg m^2, radius=8.673617379884035e-18))</span>
 <span class="in">&gt;&gt;&gt; tensor = InertiaTensor(racket.moments(decimal("0.3", KILOGRAM)))</span>
 <span class="in">&gt;&gt;&gt; tensor.moments</span>
-<span class="out">(Quantity(0.00118464, kg m^2, radius=6.341874247972649e-19), Quantity(0.006944640000000002, kg m^2, radius=2.9591603473156005e-18), Quantity(0.008112000000000001, kg m^2, radius=3.706368545408645e-18))</span></code></pre></div></div>
+<span class="out">(Quantity(0.00118464, kg m^2, radius=1.5178830414797062e-18), Quantity(0.006944640000000002, kg m^2, radius=7.806255641895632e-18), Quantity(0.008112000000000001, kg m^2, radius=8.673617379884035e-18))</span></code></pre></div></div>
   <p class="note">The handle's axis has the least moment, the axis across the strings the middle one, and the axis through the face the greatest. The three differ, so the three axes do not play the same part in the turning.</p>
 </section>
 
@@ -532,11 +532,11 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; poinsot = InertiaTensor((decimal("1", KILOGRAM_METRE_SQUARED), decimal("2", KILOGRAM_METRE_SQUARED), decimal("3", KILOGRAM_METRE_SQUARED)))</span>
 <span class="in">&gt;&gt;&gt; spin = lambda w1, w2, w3: Vector3(Quantity(w1) * (1.0 / SECOND), Quantity(w2) * (1.0 / SECOND), Quantity(w3) * (1.0 / SECOND))</span>
 <span class="in">&gt;&gt;&gt; closed_form_space.polhode_period(poinsot, spin(0.95, 0.0, (1 - 0.95 ** 2) ** 0.5 / 3.0))</span>
-<span class="out">Quantity(11.560849629580417, s, radius=1.7332775595324673e-14)</span>
+<span class="out">Quantity(11.560849629580417, s, radius=6.217248937900877e-14)</span>
 <span class="in">&gt;&gt;&gt; closed_form_space.polhode_period(poinsot, spin(0.03, 0.4995, 0.0))</span>
-<span class="out">Quantity(58.19726098730729, s, radius=1.5324854773240236e-13)</span>
+<span class="out">Quantity(58.19726098730729, s, radius=6.039613253960852e-13)</span>
 <span class="in">&gt;&gt;&gt; closed_form_space.polhode_period(poinsot, spin(0.0, 0.15, (1 - 4 * 0.15 ** 2) ** 0.5 / 3.0))</span>
-<span class="out">Quantity(19.407823839633156, s, radius=2.7106638948842717e-14)</span>
+<span class="out">Quantity(19.407823839633156, s, radius=9.592326932761353e-14)</span>
 <span class="in">&gt;&gt;&gt; closed_form_space.polhode_period(poinsot, spin(0.0, 1.0, 0.0))</span>
 <span class="out err">ValueError: the spin may lie on the separatrix, where the period is infinite</span></code></pre></div></div>
   <p class="note">The loop near the least axis lasts 11.56 s, the loop near the greatest 19.41 s, and the loop near the middle axis 58.20 s, five times the least. A spin on the middle axis itself lies on the separatrix, where the period is infinite, and the calculator refuses it.</p>
@@ -561,9 +561,9 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; import math</span>
 <span class="in">&gt;&gt;&gt; turns = 2 * 2.0 * math.pi</span>
 <span class="in">&gt;&gt;&gt; closed_form_space.polhode_period(tensor, spin(turns * 0.01, turns, 0.0))</span>
-<span class="out">Quantity(2.2775871326466683, s, radius=1.0528756832662234e-13)</span>
+<span class="out">Quantity(2.2775871326466683, s, radius=2.6911806116913795e-13)</span>
 <span class="in">&gt;&gt;&gt; closed_form_space.growth_rate(tensor, Quantity(turns) * (1.0 / SECOND))</span>
-<span class="out">Quantity(10.511539880771014, 1/s, radius=8.068941547439119e-14)</span></code></pre></div></div>
+<span class="out">Quantity(10.511539880771014, 1/s, radius=1.9895196601282805e-13)</span></code></pre></div></div>
   <p class="note">The period is 2.27758713 s, and the face turns over at each half period, 1.13879 s. The growth rate is 10.5115 s⁻¹. The preset's run changes the sign of the spin about the strings' axis at 0.5694, 1.7082, 2.8470 and 3.9858 s, which gives the period 2.27758743 ± 0.013 s.</p>
   <p>The sandbox runs this racket and draws its three principal axes from the centre, which stays put. The angular momentum <var>L</var> keeps its direction in space while the axes turn, and the angular velocity <var>ω</var> is the spin in the scene's axes.</p>
   <figure>

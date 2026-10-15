@@ -285,8 +285,8 @@
 {{/session}}</code></pre></div></div>
 
   <h3>The ends of a range</h3>
-  <p><code>lower</code> and <code>upper</code> are value − <var>r</var> and value + <var>r</var>, rounded outward. TwoSum finds the rounding of each; if it went inward, the end moves one step out. So <code>lower</code> is at or below, and <code>upper</code> at or above, every value the range allows. A method that knows its own error adds it with <code>widened_by</code>, through the same upward rounding.</p>
-  {{code:quantity:Quantity.lower..Quantity.upper}}
+  <p>A quantity stores three numbers: its value, the number the simulation steps, and the ends <code>lower</code> and <code>upper</code>, with the exact value and the value both between them (A0.8). The constructor and every operation that finds a value and a radius <var>r</var> store value − <var>r</var> and value + <var>r</var>, rounded outward: TwoSum finds the rounding of each, and if it went inward, the end moves one step out. A sum adds the operands' ends, each sum rounded outward in the same way, and negation swaps the ends. The radius is read from the ends, the larger of value − <code>lower</code> and <code>upper</code> − value, each rounded up. So <code>lower</code> is at or below, and <code>upper</code> at or above, every value the range allows. A method that knows its own error adds it with <code>widened_by</code>, through the same upward rounding.</p>
+  {{code:quantity:Quantity.radius}}
   {{code:quantity:Quantity.widened_by}}
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> total.lower, total.upper
@@ -315,8 +315,8 @@
   </div>
 
   <h3>Checked against exact fractions</h3>
-  <p>The engine's own test draws 3000 operations across sixty orders of magnitude, half of them on uncertain operands. For each, every exact combination of the operands' range ends must lie in the result's range, and the radius may exceed the exact spread by no more than two ulps of the result, plus 2<sup>−40</sup> of the spread itself: the radius formula's own upward rounding is relative to the spread.</p>
-  {{code:test_arithmetic:test_three_thousand_uncertain_operations_hold_the_exact_answer_within_two_ulps_extra}}
+  <p>The engine's own test draws 3000 operations across sixty orders of magnitude, half of them on uncertain operands. For each, every exact combination of the operands' range ends must lie in the result's range, and the radius may exceed the exact spread by no more than five ulps of the largest of the result's value and ends, plus 2<sup>−40</sup> of the spread itself: the radius formula's own upward rounding is relative to the spread. Two of the five ulps are the radius formula's own; the others come from storing the ends on binary64's grid, one step as each end is rounded outward and up to two as the radius is read back from the ends.</p>
+  {{code:test_arithmetic:test_three_thousand_uncertain_operations_hold_the_exact_answer_within_five_ulps_extra}}
   <div class="instrument" id="applet-property">
     <header><span class="tag">Instrument</span><h3>The same test, live</h3><p>Random operations drawn as the engine's test draws them, worked by the ported arithmetic and checked exactly in your browser. Square roots are added, which the engine's test leaves out.</p></header>
     <div class="body">
