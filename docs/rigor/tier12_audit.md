@@ -448,6 +448,16 @@ bin's bias and the critical value's bracket grown until the tail is proven below
 named (G5). 23e: the verdict thresholds as proven erfc ranges once Tier 0's erf lands (G6). 23f: the generator named in
 each run's record (G7).
 
+### Sprint 24: the meeting time reads the ends (F12b, owner decision)
+
+Found by the window's pass 1 on main: `test_a_moment_two_discs_meet_is_found_without_cancelling_digits` pins the stable
+root's radius below 1e-3 of its value, 3.33e-28 s. Since c90e5be6 (F12b) a quantity's radius is the larger side of a
+lopsided range, and the meeting-time code still rebuilds its ranges from `.radius`: the engine's 4.72e-28 s is sound,
+but looser than the old figure. The owner decided not to loosen the pin: the test is marked `xfail(strict=True)` with
+the reason "F12b: Tier 12's meeting time still reads the radius; restored by the Tier 12 sprint that reads the ends".
+The sprint that restores it builds the meeting time's ranges from `.lower` and `.upper`, and the test's 3.33e-28 s bound
+returns with its xfail removed.
+
 ### Sprints A1 to A8: the modules this audit lists without reading line by line
 
 Each an Opus audit of one module in this audit's form, with its rows of the tool appended here:
