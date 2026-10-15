@@ -646,6 +646,11 @@ def test_a_product_of_two_one_signed_ranges_keeps_the_exact_lower_end():
     assert product.value == 1.0
     assert product.lower == 2.0**-106 and product.lower > 0.0
     assert product.lower <= product.value <= product.upper
+    # A unit changes no number: times or over a Dimension, the stored ends are kept (A0.8)
+    for scaled in (product * METRE, product / SECOND):
+        assert (scaled.value, scaled.lower, scaled.upper) == (product.value, product.lower, product.upper)
+    with pytest.raises(IndeterminateError, match="A0.11"):
+        Quantity(1.0) / Quantity(0.0, radius=1.0)
 
 
 def _float_in_scale(rng):

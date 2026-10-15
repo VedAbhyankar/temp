@@ -652,7 +652,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="out">True</span>
 <span class="in">&gt;&gt;&gt; end = energy.total_mechanical_energy(ball.particle, drop.gravity, Vector2(0.0 * METRE, 0.0 * METRE))</span>
 <span class="in">&gt;&gt;&gt; print(start, "at the start;", end, "at 10 s")</span>
-<span class="out">4802 ± 2.8e-12 kg m^2/s^2 at the start; 4850.02 ± 49 kg m^2/s^2 at 10 s</span>
+<span class="out">4802 ± 1.9e-12 kg m^2/s^2 at the start; 4850.02 ± 49 kg m^2/s^2 at 10 s</span>
 <span class="in">&gt;&gt;&gt; agrees(start, end)</span>
 <span class="out">True</span></code></pre></div></div>
   <p class="note">An integrator that keeps the energy would not need that admission; Tier 5 brings symplectic Euler and velocity Verlet. Tier 3 measures the drift, logs it, and admits it in the ranges.</p>

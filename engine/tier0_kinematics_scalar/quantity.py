@@ -442,8 +442,8 @@ class Quantity:
         return _make_from_ends(abs(self.value), self.dimension, new_lower, new_upper)
 
     def __mul__(self, other):
-        if isinstance(other, Dimension):
-            return _make(self.value, self.dimension * other, self.radius)
+        if isinstance(other, Dimension):  # A0.8: a unit changes no number; the ends are kept
+            return _make_from_ends(self.value, self.dimension * other, self.lower, self.upper)
         other = _coerce(other)
         if other is None:
             return NotImplemented
@@ -469,15 +469,17 @@ class Quantity:
     __rmul__ = __mul__
 
     def __truediv__(self, other):
-        if isinstance(other, Dimension):
-            return _make(self.value, self.dimension / other, self.radius)
+        if isinstance(other, Dimension):  # A0.8: a unit changes no number; the ends are kept
+            return _make_from_ends(self.value, self.dimension / other, self.lower, self.upper)
         other = _coerce(other)
         if other is None:
             return NotImplemented
         if other.lower == other.upper == 0.0:
             raise ZeroDivisionError(f"{self} divided by exactly zero")
         if other.lower <= 0.0 <= other.upper:  # A0.11
-            raise IndeterminateError(f"the divisor {other!r} may be zero within its error range")
+            raise IndeterminateError(
+                f"the divisor {other!r} may be zero within its error range (A0.11)"
+            )
         # A0.8: on the box [la, ua] x [lb, ub] with 0 outside [lb, ub], x / y is monotone in each
         # operand (in y on each side of zero, in x for fixed y), so its extremes lie at the four
         # corners. A corner's quotient q = fl(x/y) is off by under one step (half an ulp, or
