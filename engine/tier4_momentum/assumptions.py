@@ -16,7 +16,9 @@ ASSUMPTIONS = (
         "A4.1",
         "Momentum is mass times velocity",
         "A body's momentum is m v, a vector in N s = kg m/s; it is read from the body "
-        "after a step, and nothing in a step uses it.",
+        "after a step, and nothing in a step uses it. Checked by checked_mass and "
+        "checked_vector in momentum.of for the mass and the velocity; the "
+        "law m v is the function.",
         [f"{_MOMENTUM}.of", "engine.tier4_momentum.units"],
         [f"{_TESTS}test_momentum_is_mass_times_velocity_and_an_impulse_is_the_change_it_makes"],
     ),
@@ -85,7 +87,9 @@ ASSUMPTIONS = (
         "only where the centres are surely apart: its unit normal is made once, its range "
         "every direction the places' ranges allow. Where the centres may coincide the line may "
         "point anywhere: each component of n is 0 ± 1, and the run goes on, the width of the "
-        "velocities after showing it.",
+        "velocities after showing it. Checked by the widening in line_of_centres "
+        "where the centres may coincide: n is widened to every "
+        "direction and no refusal is raised.",
         [f"{_COLLISIONS}.closing", f"{_COLLISIONS}.line_of_centres", f"{_COLLISIONS}.elastic"],
         [
             f"{_TESTS}test_equal_masses_meeting_off_centre_in_a_plane_leave_at_right_angles",
@@ -101,7 +105,8 @@ ASSUMPTIONS = (
         "An elastic collision keeps kinetic energy",
         "In an elastic collision both the momentum and the kinetic energy of the two bodies are "
         "kept: equal masses meeting head on exchange velocities, and meeting off centre leave "
-        "at right angles.",
+        "at right angles. Checked by the energy check in Scene._collide (A4.10), which "
+        "runs for elastic collisions only.",
         [f"{_COLLISIONS}.elastic"],
         [
             f"{_TESTS}test_a_billiard_ball_at_2m_per_s_stops_dead_and_sends_an_identical_ball_off"
@@ -113,7 +118,9 @@ ASSUMPTIONS = (
         "A4.7",
         "Bodies that stick lose kinetic energy",
         "Bodies that stick together share one velocity, the total momentum over the total mass; "
-        "momentum is kept and kinetic energy is lost, as Tier 3's diagnostic shows.",
+        "momentum is kept and kinetic energy is lost, as Tier 3's diagnostic shows. Checked "
+        "by the momentum check in Scene._collide (A4.10); the energy lost is no refusal, "
+        "and Tier 3's kinetic energy reads it.",
         [f"{_COLLISIONS}.stuck"],
         [
             f"{_TESTS}test_a_2kg_body_at_3m_per_s_sticking_to_1kg_at_rest_moves_on_at_2_its_energy"

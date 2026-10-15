@@ -145,3 +145,15 @@ def test_the_logarithms_bracket_takes_positive_masses_only():
         rocket.log_bracket([decimal("2", KILOGRAM), Quantity(0.5, KILOGRAM, 0.6)])
     lower, upper = rocket.log_bracket([decimal("2", KILOGRAM), decimal("1", KILOGRAM)])
     assert lower.lower <= 0.6931471805599453 <= upper.upper
+
+
+def test_the_bracket_terms_hold_each_mass_once_and_its_lower_term_is_narrower():
+    """Sprint 11 (G4, A4.13): for (2 ± 0.01 kg, 1 ± 0.01 kg) the lower term 1 - m1/m0 has width
+    about 0.0150 (on main, drop/before, 0.0250, with m0 taken twice); the bracket still holds
+    ln 2 = 0.69314718055994530942 (exact to 60 digits). Proof: docs/rigor/tier2_4_audit.md
+    section 4.5."""
+    masses = [Quantity(2.0, KILOGRAM, 0.01), Quantity(1.0, KILOGRAM, 0.01)]
+    lower, upper = rocket.log_bracket(masses)
+    assert upper.upper - lower.lower < 0.5428
+    assert lower.upper - lower.lower < 0.0200
+    assert lower.lower <= 0.6931471805599453 <= upper.upper

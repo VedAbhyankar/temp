@@ -186,3 +186,38 @@ def test_centres_that_may_coincide_leave_the_line_any_direction_and_the_run_goes
         decimal("1", KILOGRAM), blurred, moving("-1"), decimal("1", KILOGRAM), at("0"), moving("0")
     )
     assert after[0].lower <= -1.0 <= after[0].upper and after[0].radius >= 1.0
+
+
+def test_the_collision_mass_factors_hold_each_mass_once_within_one_point_oh_one_of_the_hull():
+    """Sprint 10 (G2, G3, A4.3): with λ = 1, the elastic factor 2 m2 / (m1 + m2) of the first
+    body's change, and the sticking velocity m1 / (m1 + m2) of v1 = (1, 0) m/s, each have a
+    width at most 1.01 times the exact hull over the four corners of m1 = 1 ± 0.01 kg and
+    m2 = 3 ± 0.01 kg, the ends exact (Fraction). Proof: docs/rigor/tier2_4_audit.md section 4.3."""
+    from fractions import Fraction
+    from itertools import product
+
+    from engine.tier0_kinematics_scalar.quantity import Quantity
+
+    m1 = Quantity(1.0, KILOGRAM, radius=0.01)
+    m2 = Quantity(3.0, KILOGRAM, radius=0.01)
+    corners = [
+        (Fraction(1.0) + s * Fraction(0.01), Fraction(3.0) + t * Fraction(0.01))
+        for s, t in product((-1, 1), repeat=2)
+    ]
+    elastic_hull = [2 * b / (a + b) for a, b in corners]
+    stuck_hull = [a / (a + b) for a, b in corners]
+    lo, hi = min(elastic_hull), max(elastic_hull)
+    x1, x2 = decimal("1", METRE), decimal("0", METRE)
+    places = (Vector2(x1, decimal("0", METRE)), Vector2(x2, decimal("0", METRE)))
+    v1, v2 = Vector2(decimal("1", MS), decimal("0", MS)), Vector2(decimal("0", MS), decimal("0", MS))
+    first, _ = collisions.elastic(m1, places[0], v1, m2, places[1], v2)
+    # v1' = v1 - factor (v1 - v2) · n n, with n = (1, 0) and (v1 - v2) · n = 1 m/s: the drop
+    # in v1's x component is the factor, in m/s
+    factor = v1[0] - first[0]
+    assert Fraction(factor.lower) <= lo and Fraction(factor.upper) >= hi
+    assert Fraction(factor.upper) - Fraction(factor.lower) <= Fraction("1.01") * (hi - lo)
+    lo, hi = min(stuck_hull), max(stuck_hull)
+    together = collisions.stuck(m1, v1, m2, v2)
+    assert Fraction(together[0].lower) <= lo and Fraction(together[0].upper) >= hi
+    width = Fraction(together[0].upper) - Fraction(together[0].lower)
+    assert width <= Fraction("1.01") * (hi - lo)
