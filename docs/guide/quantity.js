@@ -749,6 +749,12 @@
           `${this} is a quantity of dimension ${this.dimension}; a plain number has none`,
         );
       }
+      if (this.lower !== this.upper) { // A0.48: a range has no single number
+        throw new PyTypeError(
+          `${this} is a range: no single number stands for it; read .value as the nominal ` +
+            "midpoint, or .lower and .upper as the proven ends (A0.48)",
+        );
+      }
       return this.value;
     }
 

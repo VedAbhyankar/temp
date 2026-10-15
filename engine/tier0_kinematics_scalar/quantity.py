@@ -610,6 +610,14 @@ class Quantity:
             raise DimensionError(
                 f"{self} is a quantity of dimension {self.dimension}; a plain number has none"
             )
+        # A0.48: a quantity of radius 0 has its value as the exact value (A0.8), so the float is
+        # the number itself; with a radius above 0 the exact value is any member of an interval
+        # of positive width, and a single float would state one of them without proof
+        if self.lower != self.upper:
+            raise TypeError(
+                f"{self} is a range: no single number stands for it; read .value as the "
+                "nominal midpoint, or .lower and .upper as the proven ends (A0.48)"
+            )
         return self.value
 
     # text
