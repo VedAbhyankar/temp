@@ -588,3 +588,139 @@ Six questions.
 6. The Sun–Jupiter preset uses the circular restricted problem, which leaves out Jupiter's eccentricity 0.0484.
    Recommended: carry it as the model error of Jacobi's integral now, and offer the elliptic restricted problem as a
    Scene switch later, where Jacobi's integral is no longer kept and the reading says why.
+
+## Pass 1 (2026-10-15)
+
+The window's pass over Tier 10 (`docs/plans/window.md`, item 100), against the owner's notes of 2026-10-07 to
+2026-10-15, CLAUDE.md's directives, `docs/DATA.md`, `discrete_to_continuous.md`, `creative_mode.md` and `worlds.md`.
+It read `engine/tier10_analytical/`, `simulation/presets/tier10.py` (11 presets), `docs/tier_notes/tier10.md` (218
+lines), `docs/walkthrough/tier10.md` (56 lines), the guide page `tier10_least_action.html` and this audit, on `main` at
+5a306b05. Checks run: a script over the 11 keys (each has an explainer, a link from the notes and a place in the
+walkthrough); `tier10.md` searched for "model error" (no hit); the presets' data reads (one evidence function,
+`lagrange_evidence`); the literal figures of `tier10.py`.
+
+What this audit did not cover, or left open where an owner item has since decided:
+
+- Item 93 (1): Lohner's enclosure for the presets that compare a run with a closed form or data, after Tier 5's
+  L-sprints, and chaos a labelled estimate with the proven horizon the enclosure gives. "Sprint 18 onward" names the
+  enclosure (G1) with no preset list and no horizon.
+- Item 93 (2): Noether's promise decided both ways, from the structure of L and checked over the box of states the run
+  visits. Sprint 1 builds the structure; the check over the box has no sprint.
+- Item 93 (4): a kept quantity shows no verdict until a proven bound exists, no "BROKEN" and no "consistent", only the
+  measured change and its estimate, labelled. Sprint 14's test reads "BROKEN" for a biased step, against the decision.
+- Item 95, Tier 10 (5): Lindstedt's single-mode term along each mode, refused near internal resonances (ω_i ≈ 2ω_j,
+  3ω_j), the coupled term later. Sprint 9 builds one coordinate.
+- Item 95, Tier 10 (6): Jupiter's eccentricity 0.0484 carried as the model error of Jacobi's integral in
+  `LAGRANGE_POINTS`, the elliptic restricted problem a later Scene switch. No sprint.
+- Data in code: `FOUCAULT_PANTHEON` gives the latitude as the float `0.8525270170876542` rad (`tier10.py:199`), with no
+  source and no least count, while `simulation/datasets/pendulums.py` holds Foucault's pendulums.
+- The tier is thin for what it teaches: 11 presets and a 218-line lesson for the Lagrangian, the action, Noether,
+  phase space, normal modes, chaos, central forces and the three-body problem. The families lack their historical
+  apparatus (the brachistochrone as Johann Bernoulli posed it in 1696 and as five solvers answered; Hénon and Heiles's
+  1964 sections; the Trojans as Wolf found 588 Achilles in 1906) and a normal-modes preset with its breakdown at large
+  amplitude.
+
+### Sprint P1: kept quantities without a verdict (item 93 (4)), with sprint 14
+
+The worker changes sprint 14's reading: each kept quantity shows its measured change |Q_n − Q₀| as a range and, beside
+it, Richardson's estimate and the derived rounding bound, labelled an estimate, with no word "kept", "BROKEN" or
+"consistent" until a proven bound exists for that quantity; the Laws table reads "measured change" for them. The
+verdict returns, proven, with P4 for the systems P4 encloses. The test: a pendulum with a deliberately biased step shows
+a change larger than its estimate and no verdict. The review checks no code path still prints "BROKEN" for an estimate.
+
+### Sprint P2: Noether's promise checked over the box (item 93 (2)), after sprint 1
+
+The worker adds to `noether.verdict` the second decision: the symmetry's slope evaluated over the box of states the run
+visits (the hull of its states widened by their ranges), PROMISED when the slope's range is zero over the box and the
+structure test of sprint 1 agrees; the two disagreeing is a defect the run raises naming A10.6. The test: U = kxy over
+a box holding y = 0 and y = 1 m reads BROKEN for the shift of x; the pendulum's time shift stays PROMISED. The review
+checks the box is a proven hull of the run's states.
+
+### Sprint P3: Lindstedt's term along every mode (item 95 (5)), after sprint 9
+
+The worker extends `modes.amplitude_correction` to each normal mode of a system of several coordinates, the single-mode
+term along the mode's direction, and refuses with `enforce("A10.22", ...)` where two modes' frequencies lie near a
+resonance, |ω_i − 2ω_j| or |ω_i − 3ω_j| below the term's size, where the expansion breaks down. The coupled term is a
+later sprint, named in A10.22. The test: the double pendulum at small amplitude gives each mode's Δω; a system tuned to
+ω₂ = 2ω₁ refuses. The review checks the resonance condition against Nayfeh and Mook, *Nonlinear Oscillations* (1979),
+chapter on internal resonance.
+
+### Sprints P4 to P6: Lohner's enclosure for the presets that compare (item 93 (1)), after Tier 5's L2s to L6s
+
+P4: `KEPLER_IN_HAMILTONS_FORM` and `HAMILTONIAN_KEPT` enclosed by Tier 5's Lohner machinery, their comparisons with
+the closed form made on the enclosure. P5: `FOUCAULT_PANTHEON` and `BEAD_ON_A_SPINNING_HOOP`. P6: the chaotic runs
+(`DOUBLE_PENDULUM_TWINS`, `DOUBLE_PENDULUM_SECTIONS`) enclosed until the enclosure spans the motion, that moment printed
+as the proven horizon, the run past it a labelled estimate (A10.11's estimate replaced). The test of each: the
+enclosure holds a 50-digit reference run from a point of the start's box; P6's horizon is printed. The review checks
+the enclosure's hypotheses against `tier5_lohner_audit.md`.
+
+### Sprint P7: Jupiter's eccentricity as Jacobi's model error (item 95 (6))
+
+The worker carries in `LAGRANGE_POINTS` the model error of the circular restricted problem: Jupiter's eccentricity
+0.0484 from a dataset record with source and σ, and the size of the change it gives Jacobi's integral over a Jupiter
+orbit, derived in the notes (the integral's rate in the elliptic problem, of order e times the potential's
+time-varying part). The test: the run prints the model error beside the integral's measured change. The review checks
+the derivation's order.
+
+### Sprint P8: the elliptic restricted problem as a Scene switch (item 95 (6)), after P7
+
+The worker adds a Scene setting that runs the restricted problem with Jupiter on its ellipse, where Jacobi's integral
+is no longer kept and the Laws table says why. The test: the switch on, the integral's change over an orbit lies
+within P7's model error. The review checks the reading.
+
+### Sprint P9: the Panthéon's figures from the record (rule 3)
+
+The worker records the Panthéon pendulum's latitude, length and bob (Foucault, *Comptes rendus* 32, 1851, and the
+Panthéon's coordinates from a geodetic source) with source and least count in `pendulums.py`, and `FOUCAULT_PANTHEON`
+reads them; the radian is computed from the degrees in code. The test: no float latitude remains in `tier10.py`. The
+review checks the sources.
+
+### Sprint P10: the brachistochrone as Bernoulli posed it (historical apparatus)
+
+A preset `BERNOULLIS_CHALLENGE_1696`: Johann Bernoulli's problem in *Acta Eruditorum* (June 1696) with the straight
+line, the circle Galileo proposed (*Two New Sciences*, Third Day) and the cycloid, the times read from the runs beside
+the cycloid's closed form; the explainer tells the challenge and the solutions printed in the *Acta* of May 1697, each
+solver named from the issue as read. The test: the cycloid's time holds its closed form (π √(R/g) from the cusp to the
+lowest point) and the others' times exceed it. The review checks the history against the *Acta*.
+
+### Sprint P11: Hénon and Heiles's sections (historical apparatus)
+
+A preset `HENON_HEILES_1964`: the potential of Hénon and Heiles (*Astron. J.* 69, 73, 1964) at their energies 1/12,
+1/8 and 1/6, the surface of section filled from their starting states, the share of the section covered by chaos read
+from the run beside the paper's figures. The test: at E = 1/12 every orbit tested lies on a curve (its section points
+within a band); at E = 1/6 most fill an area. The review checks the energies and the potential against the paper.
+
+### Sprint P12: the Trojans as found (historical apparatus)
+
+The worker records 588 Achilles's discovery (Wolf, 1906) and its elements from JPL Horizons (retrieved and dated), and
+`LAGRANGE_POINTS` gains a second preset `ACHILLES_AT_L4` with the asteroid on its observed orbit, its libration about
+L4 read from the run beside the record's. The test: the libration's period lies within its range of the record's. The
+review checks the retrieval note.
+
+### Sprint P13: normal modes as a family (item 69)
+
+A preset `TWO_MODES_OF_A_CHAIN`: two coupled pendulums started in each mode and in their sum, the beat read from the
+run beside the modes' closed forms, then the same at 0.5 rad where P3's model error is printed and at an amplitude where
+the expansion breaks down and A10.22 refuses. The test: the beat period holds 2π/(ω₂ − ω₁) within the model error. The
+review checks the refusal point.
+
+### Sprints P14 and P15: the lesson told along its runs (worlds.md section 6)
+
+The worker rewrites `tier10.md`'s lesson around its runs, each idea with "Why it must be so", "What breaks without it"
+and "The numbers": P14 the action and the Lagrangian (P10, `BEAD_ON_A_SPINNING_HOOP`), Noether's theorem
+(`NOETHER_WITH_A_BENT_LAW`, P2), normal modes with their model error (P13); P15 phase space and the Hamiltonian
+(`LIOUVILLE_BLOB`, `KEPLER_IN_HAMILTONS_FORM`), chaos with its proven horizon (P6, P11), the three-body problem (P7, P12).
+The checkable result: every figure appears in its preset's `tools/run_preset.py` output. The review re-runs one preset
+per section.
+
+### Sprint P16: the families of Tier 10 in the notes, and the classification (item 69; C14 after sprint 11)
+
+The worker adds the table "Every topic and its family", the six slots each, a preset key or "missing" with its sprint,
+and sets each A10 id's `liftable` slot with its reason by sprint 11's kinds. The checkable result: every key loads; the
+C14 registry test passes. The review checks the slots and the reasons.
+
+### Sprint P17: the explainers, walkthrough and Measured rows read from runs
+
+The worker runs the presets (11 and those P10 to P13 add) and checks every figure of their explainers, of the
+walkthrough and of `tier10.md`'s "Measured and logged" against the output, adding the new presets to the walkthrough.
+The checkable result: the list of keys, each marked checked. The review re-runs three presets.
