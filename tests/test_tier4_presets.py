@@ -126,8 +126,10 @@ def test_the_ping_pong_ball_leaves_at_nearly_three_times_the_speed_of_the_fall()
     rows = readings.collision_rows(scene)
     [second] = [row for row in rows if row["bodies"] == ["Basketball", "Ping-pong ball"]]
     leaving = second["velocities_after"][1]["components"][1]
-    # re-opening 4: the line of centres made once, the places' 0.22 mm no longer widen it
-    assert abs(leaving["value"] - 13.2181) < 1e-3 and leaving["radius"] < 1e-5
+    # re-opening 4: the line of centres made once. Sprint 12 (D12, A4.9): the contact is resolved
+    # at its moment within the step, so the leaving speed carries the motion within the step as
+    # its radius, 0.0108 m/s (the former 1e-5 m/s pinned the step's end, not the contact)
+    assert abs(leaving["value"] - 13.2181) < 1e-3 and abs(leaving["radius"] - 0.0107590) < 1e-6
     assert abs(place(scene, "Ping-pong ball", 1).value - 9.15583) < 1e-4
     assert all(row["validated"] for row in readings.event_rows(scene))
 
