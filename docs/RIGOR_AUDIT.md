@@ -2,7 +2,7 @@
 
 <!-- Written by tools/rigor_audit.py scan. Do not edit by hand; run the script again. -->
 
-Source: the working tree. Files scanned: 412. Findings: 3507.
+Source: the working tree. Files scanned: 412. Findings: 3599.
 
 The rules are those of docs/plans/rigor_sweep.md, section 2. Each rule's text is under The rules. A finding is a place for the reviewer to decide on; it is not a defect by itself.
 
@@ -12,11 +12,11 @@ The rules are those of docs/plans/rigor_sweep.md, section 2. Each rule's text is
 
 | Rule | Name | Findings |
 | --- | --- | ---: |
-| R1 | bare floats | 991 |
-| R2 | tolerances | 92 |
-| R3 | data | 285 |
-| R4 | assumptions | 1927 |
-| R5 | duplicates | 157 |
+| R1 | bare floats | 990 |
+| R2 | tolerances | 87 |
+| R3 | data | 289 |
+| R4 | assumptions | 2019 |
+| R5 | duplicates | 159 |
 | R6 | units | 55 |
 
 ### By package
@@ -24,29 +24,29 @@ The rules are those of docs/plans/rigor_sweep.md, section 2. Each rule's text is
 | Package | R1 | R2 | R3 | R4 | R5 | R6 | Total |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | `engine` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| `engine/tier0_kinematics_scalar` | 10 | 1 | 4 | 41 | 3 | 1 | 60 |
-| `engine/tier10_analytical` | 41 | 4 | 3 | 33 | 13 | 0 | 94 |
-| `engine/tier11a_charge` | 32 | 7 | 14 | 35 | 12 | 0 | 100 |
+| `engine/tier0_kinematics_scalar` | 10 | 2 | 7 | 53 | 4 | 1 | 77 |
+| `engine/tier10_analytical` | 42 | 4 | 3 | 35 | 13 | 0 | 97 |
+| `engine/tier11a_charge` | 32 | 7 | 14 | 40 | 13 | 0 | 106 |
 | `engine/tier11b_induction` | 30 | 1 | 7 | 37 | 2 | 0 | 77 |
-| `engine/tier11c_fields_that_move` | 70 | 5 | 6 | 35 | 7 | 2 | 125 |
+| `engine/tier11c_fields_that_move` | 70 | 5 | 6 | 37 | 7 | 2 | 127 |
 | `engine/tier11d_optics` | 58 | 16 | 33 | 45 | 18 | 2 | 172 |
 | `engine/tier12_thermodynamics` | 176 | 13 | 15 | 127 | 15 | 5 | 351 |
-| `engine/tier13a_continuum` | 14 | 5 | 2 | 10 | 7 | 3 | 41 |
-| `engine/tier13b_relativity` | 16 | 6 | 2 | 40 | 13 | 0 | 77 |
-| `engine/tier1_vectors` | 7 | 0 | 2 | 37 | 3 | 1 | 50 |
-| `engine/tier2_dynamics` | 1 | 0 | 0 | 29 | 0 | 1 | 31 |
+| `engine/tier13a_continuum` | 14 | 1 | 2 | 54 | 7 | 3 | 81 |
+| `engine/tier13b_relativity` | 14 | 6 | 3 | 42 | 13 | 0 | 78 |
+| `engine/tier1_vectors` | 7 | 0 | 2 | 43 | 3 | 1 | 56 |
+| `engine/tier2_dynamics` | 1 | 0 | 0 | 26 | 0 | 1 | 28 |
 | `engine/tier3_energy` | 2 | 0 | 0 | 13 | 0 | 0 | 15 |
 | `engine/tier4_momentum` | 5 | 0 | 0 | 21 | 1 | 0 | 27 |
 | `engine/tier5_gravitation` | 34 | 1 | 23 | 132 | 12 | 1 | 203 |
-| `engine/tier6_rotation` | 20 | 1 | 5 | 40 | 9 | 0 | 75 |
+| `engine/tier6_rotation` | 21 | 0 | 5 | 41 | 9 | 0 | 76 |
 | `engine/tier7_collision` | 15 | 1 | 2 | 55 | 2 | 1 | 76 |
 | `engine/tier8_constraints` | 33 | 3 | 4 | 107 | 5 | 0 | 152 |
-| `engine/tier9_oscillation` | 32 | 1 | 8 | 56 | 9 | 4 | 110 |
-| `simulation` | 217 | 24 | 0 | 978 | 8 | 33 | 1260 |
+| `engine/tier9_oscillation` | 31 | 1 | 8 | 59 | 9 | 4 | 112 |
+| `simulation` | 217 | 23 | 0 | 992 | 8 | 33 | 1273 |
 | `simulation/datasets` | 113 | 0 | 0 | 5 | 4 | 0 | 122 |
-| `simulation/presets` | 65 | 3 | 155 | 51 | 14 | 1 | 289 |
+| `simulation/presets` | 65 | 3 | 155 | 55 | 14 | 1 | 293 |
 
-The three packages with most findings: `simulation` (1260); `engine/tier12_thermodynamics` (351); `simulation/presets` (289).
+The three packages with most findings: `simulation` (1273); `engine/tier12_thermodynamics` (351); `simulation/presets` (293).
 
 ## The rules
 
@@ -167,17 +167,17 @@ The reviewer decides on each flag.
 | Rule | File | Line | Code | Reason |
 | --- | --- | ---: | --- | --- |
 | R1 | `engine/tier0_kinematics_scalar/closed_form.py` | 28 | `return x0 + v0 * t + 0.5 * a * t * t` | returns arithmetic on a bare float |
-| R1 | `engine/tier0_kinematics_scalar/quantity.py` | 207 | `return p, 0.0` | returns a float literal, a number with no enclosure |
-| R1 | `engine/tier0_kinematics_scalar/quantity.py` | 238 | `return 0.0` | returns a float literal, a number with no enclosure |
-| R1 | `engine/tier0_kinematics_scalar/quantity.py` | 408 | `return 1.0 / (self**-exponent)` | returns arithmetic on a bare float |
-| R1 | `engine/tier0_kinematics_scalar/quantity.py` | 436 | `return (self.value > other.value) - (self.value < other.value)` | returns arithmetic on .value, a float with no enclosure of its own |
-| R1 | `engine/tier0_kinematics_scalar/quantity.py` | 490 | `exponent = math.floor(math.log10(width)) - digits + 1` | math.log10 in an enclosure module, its result not rounded outward |
-| R1 | `engine/tier0_kinematics_scalar/quantity.py` | 494 | `return float(f"{steps}e{exponent}")` | returns float(...), a number with no enclosure |
-| R1 | `engine/tier0_kinematics_scalar/quantity.py` | 556 | `s = math.sqrt(v)` | math.sqrt in an enclosure module, its result not rounded outward |
-| R1 | `engine/tier0_kinematics_scalar/quantity.py` | 626 | `return 0.0  # below half the least subnormal: rounds to zero` | returns a float literal, a number with no enclosure |
+| R1 | `engine/tier0_kinematics_scalar/quantity.py` | 209 | `return p, 0.0` | returns a float literal, a number with no enclosure |
+| R1 | `engine/tier0_kinematics_scalar/quantity.py` | 240 | `return 0.0` | returns a float literal, a number with no enclosure |
+| R1 | `engine/tier0_kinematics_scalar/quantity.py` | 493 | `return 1.0 / (self**-exponent)` | returns arithmetic on a bare float |
+| R1 | `engine/tier0_kinematics_scalar/quantity.py` | 521 | `return (self.value > other.value) - (self.value < other.value)` | returns arithmetic on .value, a float with no enclosure of its own |
+| R1 | `engine/tier0_kinematics_scalar/quantity.py` | 620 | `exponent = math.floor(math.log10(width)) - digits + 1` | math.log10 in an enclosure module, its result not rounded outward |
+| R1 | `engine/tier0_kinematics_scalar/quantity.py` | 626 | `return float(f"{steps}e{exponent}")` | returns float(...), a number with no enclosure |
+| R1 | `engine/tier0_kinematics_scalar/quantity.py` | 716 | `s = math.sqrt(v)` | math.sqrt in an enclosure module, its result not rounded outward |
+| R1 | `engine/tier0_kinematics_scalar/quantity.py` | 786 | `return 0.0  # below half the least subnormal: rounds to zero` | returns a float literal, a number with no enclosure |
 | R1 | `engine/tier0_kinematics_scalar/rate_law.py` | 45 | `halvings = max(0, math.ceil(math.log2(abs(u))) + 6) if u != 0.0 else 0` | math.log2 returns a bare float |
 
-#### `engine/tier10_analytical` (41)
+#### `engine/tier10_analytical` (42)
 
 | Rule | File | Line | Code | Reason |
 | --- | --- | ---: | --- | --- |
@@ -212,9 +212,10 @@ The reviewer decides on each flag.
 | R1 | `engine/tier10_analytical/numbers.py` | 224 | `return math.sqrt(x)` | math.sqrt returns a bare float |
 | R1 | `engine/tier10_analytical/numbers.py` | 234 | `return math.exp(x)` | math.exp returns a bare float |
 | R1 | `engine/tier10_analytical/numbers.py` | 243 | `return math.log(x)` | math.log returns a bare float |
-| R1 | `engine/tier10_analytical/numbers.py` | 322 | `return 0.0` | returns a float literal, a number with no enclosure |
-| R1 | `engine/tier10_analytical/numbers.py` | 328 | `return 0.0 * (value.dimension / (per or DIMENSIONLESS))` | returns arithmetic on a bare float |
-| R1 | `engine/tier10_analytical/numbers.py` | 331 | `return 0.0` | returns a float literal, a number with no enclosure |
+| R1 | `engine/tier10_analytical/numbers.py` | 292 | `return x ** int(exponent.value)` | returns arithmetic on .value, a float with no enclosure of its own |
+| R1 | `engine/tier10_analytical/numbers.py` | 338 | `return 0.0` | returns a float literal, a number with no enclosure |
+| R1 | `engine/tier10_analytical/numbers.py` | 344 | `return 0.0 * (value.dimension / (per or DIMENSIONLESS))` | returns arithmetic on a bare float |
+| R1 | `engine/tier10_analytical/numbers.py` | 347 | `return 0.0` | returns a float literal, a number with no enclosure |
 | R1 | `engine/tier10_analytical/potentials.py` | 21 | `return gm * mass * rise / (radius * r * (r + radius))` | returns arithmetic on a bare float |
 | R1 | `engine/tier10_analytical/potentials.py` | 30 | `return -strength * power(r, 1.0 - exponent) / (exponent - 1.0)` | returns arithmetic on a bare float |
 | R1 | `engine/tier10_analytical/section.py` | 112 | `return 0.5 * (lo + hi)` | returns arithmetic on a bare float |
@@ -243,9 +244,9 @@ The reviewer decides on each flag.
 | R1 | `engine/tier11a_charge/functions.py` | 66 | `return total` | returns total, a name bound to a bare float |
 | R1 | `engine/tier11a_charge/functions.py` | 79 | `return 2.0 * total.widened_by(tail)` | returns arithmetic on a bare float |
 | R1 | `engine/tier11a_charge/functions.py` | 99 | `return found` | returns found, a name bound to a bare float |
-| R1 | `engine/tier11a_charge/functions.py` | 123 | `return PI / 4.0 + _atan_series((y - 1.0) / (y + 1.0))` | returns arithmetic on a bare float |
-| R1 | `engine/tier11a_charge/functions.py` | 145 | `return PI / 2.0 - atan(x / y)` | returns arithmetic on a bare float |
-| R1 | `engine/tier11a_charge/functions.py` | 147 | `return -PI / 2.0 - atan(x / y)` | returns arithmetic on a bare float |
+| R1 | `engine/tier11a_charge/functions.py` | 144 | `return PI / 4.0 + _atan_series((y - 1.0) / (y + 1.0))` | returns arithmetic on a bare float |
+| R1 | `engine/tier11a_charge/functions.py` | 171 | `return PI / 2.0 - atan(x / y)` | returns arithmetic on a bare float |
+| R1 | `engine/tier11a_charge/functions.py` | 173 | `return -PI / 2.0 - atan(x / y)` | returns arithmetic on a bare float |
 | R1 | `engine/tier11a_charge/lorentz.py` | 64 | `return after + kick` | returns arithmetic on a bare float |
 | R1 | `engine/tier11a_charge/lorentz.py` | 86 | `return -2.0 * functions.atan(0.5 * turn)` | returns arithmetic on a bare float |
 | R1 | `engine/tier11a_charge/lorentz.py` | 91 | `return 2.0 * functions.atan(0.5 * omega_dt) - omega_dt` | returns arithmetic on a bare float |
@@ -300,14 +301,14 @@ The reviewer decides on each flag.
 | Rule | File | Line | Code | Reason |
 | --- | --- | ---: | --- | --- |
 | R1 | `engine/tier11c_fields_that_move/dispersion.py` | 35 | `return 0.0` | returns a float literal, a number with no enclosure |
-| R1 | `engine/tier11c_fields_that_move/dispersion.py` | 44 | `low = high = math.asin(x.value)` | math.asin returns a bare float |
-| R1 | `engine/tier11c_fields_that_move/dispersion.py` | 68 | `return asin(S * sigma) / (S * PI / N) - 1.0` | returns arithmetic on a bare float |
-| R1 | `engine/tier11c_fields_that_move/dispersion.py` | 73 | `return (1.0 / math.sqrt(axes),) * axes` | math.sqrt returns a bare float |
-| R1 | `engine/tier11c_fields_that_move/dispersion.py` | 82 | `return 1e-300  # e^-700 is about 1e-304: this float lies above it` | returns a float literal, a number with no enclosure |
-| R1 | `engine/tier11c_fields_that_move/dispersion.py` | 107 | `every = _up(1.0 + _up(math.sqrt(_up(math.pi * _UP / a_low))))` | math.sqrt returns a bare float |
-| R1 | `engine/tier11c_fields_that_move/dispersion.py` | 129 | `scale = _up(abs(amplitude) * _up(width_cells * math.sqrt(2.0 * math.pi) * _UP) ** d)` | math.sqrt returns a bare float |
-| R1 | `engine/tier11c_fields_that_move/dispersion.py` | 147 | `x = _down(S * _down(math.sqrt(sigma2)))` | math.sqrt returns a bare float |
-| R1 | `engine/tier11c_fields_that_move/dispersion.py` | 148 | `lag = _up(_up(S * _up(math.sqrt(theta2))) - _down(x + _down(x * x * x / 6.0)))` | math.sqrt returns a bare float |
+| R1 | `engine/tier11c_fields_that_move/dispersion.py` | 51 | `low = high = math.asin(x.value)` | math.asin returns a bare float |
+| R1 | `engine/tier11c_fields_that_move/dispersion.py` | 85 | `return asin(S * sigma) / (S * PI / N) - 1.0` | returns arithmetic on a bare float |
+| R1 | `engine/tier11c_fields_that_move/dispersion.py` | 90 | `return (1.0 / math.sqrt(axes),) * axes` | math.sqrt returns a bare float |
+| R1 | `engine/tier11c_fields_that_move/dispersion.py` | 99 | `return 1e-300  # e^-700 is about 1e-304: this float lies above it` | returns a float literal, a number with no enclosure |
+| R1 | `engine/tier11c_fields_that_move/dispersion.py` | 124 | `every = _up(1.0 + _up(math.sqrt(_up(math.pi * _UP / a_low))))` | math.sqrt returns a bare float |
+| R1 | `engine/tier11c_fields_that_move/dispersion.py` | 146 | `scale = _up(abs(amplitude) * _up(width_cells * math.sqrt(2.0 * math.pi) * _UP) ** d)` | math.sqrt returns a bare float |
+| R1 | `engine/tier11c_fields_that_move/dispersion.py` | 164 | `x = _down(S * _down(math.sqrt(sigma2)))` | math.sqrt returns a bare float |
+| R1 | `engine/tier11c_fields_that_move/dispersion.py` | 165 | `lag = _up(_up(S * _up(math.sqrt(theta2))) - _down(x + _down(x * x * x / 6.0)))` | math.sqrt returns a bare float |
 | R1 | `engine/tier11c_fields_that_move/field_momentum.py` | 56 | `return 0.5 * eps0 * (_dot(E, E) + c * c * _dot(B, B))` | returns arithmetic on a bare float |
 | R1 | `engine/tier11c_fields_that_move/field_momentum.py` | 90 | `x = math.cos(math.pi * (i - 0.25) / (n + 0.5))` | math.cos returns a bare float |
 | R1 | `engine/tier11c_fields_that_move/field_momentum.py` | 121 | `d = math.sqrt(math.fsum(a * a for a in axis))` | math.sqrt returns a bare float |
@@ -633,7 +634,7 @@ The reviewer decides on each flag.
 | R1 | `engine/tier13a_continuum/projection.py` | 54 | `v = [[-math.cos(x) * math.sin(y) for y in xs] for x in xs]` | math.sin returns a bare float |
 | R1 | `engine/tier13a_continuum/projection.py` | 123 | `return worst` | returns worst, a name bound to a bare float |
 
-#### `engine/tier13b_relativity` (16)
+#### `engine/tier13b_relativity` (14)
 
 | Rule | File | Line | Code | Reason |
 | --- | --- | ---: | --- | --- |
@@ -641,10 +642,8 @@ The reviewer decides on each flag.
 | R1 | `engine/tier13b_relativity/collisions.py` | 46 | `return mass, (1.0 / mass) * whole.space_part` | returns arithmetic on a bare float |
 | R1 | `engine/tier13b_relativity/collisions.py` | 74 | `return mass, (1.0 / mass) * left.space_part` | returns arithmetic on a bare float |
 | R1 | `engine/tier13b_relativity/dynamics.py` | 99 | `return (1.0 / self._mass) * self._acting` | returns arithmetic on a bare float |
-| R1 | `engine/tier13b_relativity/functions.py` | 89 | `tiny = 0.5 * math.exp(-LARGEST_EXPONENT) * (1.0 + 2.0**-40)` | math.exp returns a bare float |
-| R1 | `engine/tier13b_relativity/functions.py` | 94 | `centre = _argument_spread(centre, r, lambda: math.exp(abs(r.value) + r.radius + 1e-12) * 2.0**k)` | math.exp returns a bare float |
-| R1 | `engine/tier13b_relativity/functions.py` | 115 | `if m < math.sqrt(0.5):` | math.sqrt returns a bare float |
-| R1 | `engine/tier13b_relativity/functions.py` | 164 | `return 0.5 * (exp_upper(x) + 1.0) * (1.0 + 2.0**-50)` | returns arithmetic on a bare float |
+| R1 | `engine/tier13b_relativity/functions.py` | 126 | `if m < math.sqrt(0.5):` | math.sqrt returns a bare float |
+| R1 | `engine/tier13b_relativity/functions.py` | 175 | `return 0.5 * (exp_upper(x) + 1.0) * (1.0 + 2.0**-50)` | returns arithmetic on a bare float |
 | R1 | `engine/tier13b_relativity/gravity.py` | 57 | `return sure` | returns sure, a name bound to a bare float |
 | R1 | `engine/tier13b_relativity/light_clock.py` | 125 | `return self.velocity + (1.0 / self.out) * self.across` | returns arithmetic on a bare float |
 | R1 | `engine/tier13b_relativity/light_clock.py` | 126 | `return self.velocity - (1.0 / self.back) * self.across` | returns arithmetic on a bare float |
@@ -661,8 +660,8 @@ The reviewer decides on each flag.
 | R1 | `engine/tier1_vectors/angles.py` | 24 | `return angle * PI / 180.0` | returns arithmetic on a bare float |
 | R1 | `engine/tier1_vectors/closed_form.py` | 27 | `return x0 + v0 * t + 0.5 * a * t * t` | returns arithmetic on a bare float |
 | R1 | `engine/tier1_vectors/curvilinear.py` | 107 | `return phase + rate * t + 0.5 * alpha * t * t` | returns arithmetic on a bare float |
-| R1 | `engine/tier1_vectors/curvilinear.py` | 129 | `return radius * (w * w * w + 3.0 * w * s)` | returns arithmetic on a bare float |
-| R1 | `engine/tier1_vectors/curvilinear.py` | 130 | `return radius * (w * w * w * w + 6.0 * w * w * s + 3.0 * s * s)  # snap` | returns arithmetic on a bare float |
+| R1 | `engine/tier1_vectors/curvilinear.py` | 130 | `return abs(radius) * (w * w * w + 3.0 * w * s)` | returns arithmetic on a bare float |
+| R1 | `engine/tier1_vectors/curvilinear.py` | 132 | `return abs(radius) * (w * w * w * w + 6.0 * w * w * s + 3.0 * s * s)` | returns arithmetic on a bare float |
 | R1 | `engine/tier1_vectors/handedness.py` | 75 | `return v - (2.0 * v.dot(normal)) * normal` | returns arithmetic on a bare float |
 | R1 | `engine/tier1_vectors/metric.py` | 75 | `return v * (1.0 / self.length(v, root))` | returns arithmetic on a bare float |
 
@@ -670,7 +669,7 @@ The reviewer decides on each flag.
 
 | Rule | File | Line | Code | Reason |
 | --- | --- | ---: | --- | --- |
-| R1 | `engine/tier2_dynamics/closed_form.py` | 91 | `return (net_force - up * along) * inverse` | returns arithmetic on a bare float |
+| R1 | `engine/tier2_dynamics/closed_form.py` | 93 | `return (net_force - up * along) * inverse` | returns arithmetic on a bare float |
 
 #### `engine/tier3_energy` (2)
 
@@ -693,7 +692,7 @@ The reviewer decides on each flag.
 
 | Rule | File | Line | Code | Reason |
 | --- | --- | ---: | --- | --- |
-| R1 | `engine/tier5_gravitation/calculus.py` | 206 | `return 0.0 * (value.dimension / x.dimension)` | returns arithmetic on a bare float |
+| R1 | `engine/tier5_gravitation/calculus.py` | 212 | `return 0.0 * (value.dimension / x.dimension)` | returns arithmetic on a bare float |
 | R1 | `engine/tier5_gravitation/enclosure.py` | 32 | `return math.sqrt(_dot(column, column))` | math.sqrt returns a bare float |
 | R1 | `engine/tier5_gravitation/enclosure.py` | 40 | `return n * UNIT_ROUNDOFF / (1.0 - n * UNIT_ROUNDOFF)` | returns arithmetic on a bare float |
 | R1 | `engine/tier5_gravitation/enclosure.py` | 67 | `return [2.0 ** -round(math.log2(max(r, spread * largest))) for r in reach]` | math.log2 returns a bare float |
@@ -721,36 +720,37 @@ The reviewer decides on each flag.
 | R1 | `engine/tier5_gravitation/integrators.py` | 328 | `if e > UNPROVEN_ECCENTRICITY and (1.0 - r * inverse_a) / e > math.cos(UNPROVEN_ANOMALY):` | math.cos returns a bare float |
 | R1 | `engine/tier5_gravitation/integrators.py` | 563 | `return worst` | returns worst, a name bound to a bare float |
 | R1 | `engine/tier5_gravitation/long_run.py` | 102 | `s = 1.0 / (r2 * math.sqrt(r2))` | math.sqrt returns a bare float |
-| R1 | `engine/tier5_gravitation/long_run.py` | 158 | `potential -= self.gms[i] * self.gms[j] / math.sqrt(sum(c * c for c in d))` | math.sqrt returns a bare float |
-| R1 | `engine/tier5_gravitation/long_run.py` | 159 | `return kinetic + potential` | returns arithmetic on a bare float |
+| R1 | `engine/tier5_gravitation/long_run.py` | 155 | `potential -= self.gms[i] * self.gms[j] / math.sqrt(sum(c * c for c in d))` | math.sqrt returns a bare float |
+| R1 | `engine/tier5_gravitation/long_run.py` | 156 | `return kinetic + potential` | returns arithmetic on a bare float |
 | R1 | `engine/tier5_gravitation/oblate.py` | 63 | `return angles.PI / 2.0 - asin(cos_i)` | returns arithmetic on a bare float |
 | R1 | `engine/tier5_gravitation/tides.py` | 75 | `return scale * ((power + 1) * u.dot(r) * u - r)` | returns arithmetic on a bare float |
 | R1 | `engine/tier5_gravitation/tides.py` | 98 | `return power * (power + 1) * k * offset * offset / (2.0 * _power_of(nearest, power + 2))` | returns arithmetic on a bare float |
 | R1 | `engine/tier5_gravitation/tides.py` | 120 | `return (power + 1) * k * radius * radius / (2.0 * g * _power_of(distance, power + 1))` | returns arithmetic on a bare float |
 
-#### `engine/tier6_rotation` (20)
+#### `engine/tier6_rotation` (21)
 
 | Rule | File | Line | Code | Reason |
 | --- | --- | ---: | --- | --- |
 | R1 | `engine/tier6_rotation/body.py` | 159 | `return self._inertia * self._omega * self._omega * 0.5` | returns arithmetic on a bare float |
 | R1 | `engine/tier6_rotation/closed_form.py` | 68 | `return theta0 + omega0 * t + alpha * t * t * 0.5` | returns arithmetic on a bare float |
-| R1 | `engine/tier6_rotation/closed_form_space.py` | 63 | `return angles.PI * 2.0 / (p * agm(Quantity(1.0), k_prime))` | returns arithmetic on a bare float |
-| R1 | `engine/tier6_rotation/closed_form_space.py` | 82 | `return angles.PI * 2.0 / (n * sqrt(gamma * 3.0))` | returns arithmetic on a bare float |
-| R1 | `engine/tier6_rotation/closed_form_space.py` | 98 | `return -total * 1.5 * (c - a) / (c * spin) * angles.cos(angles.reduced(tilt))` | returns arithmetic on a bare float |
+| R1 | `engine/tier6_rotation/closed_form_space.py` | 38 | `return max(a.upper, b.upper) - min(a.lower, b.lower)` | returns arithmetic on .upper, a float with no enclosure of its own |
+| R1 | `engine/tier6_rotation/closed_form_space.py` | 82 | `return angles.PI * 2.0 / (p * agm(Quantity(1.0), k_prime))` | returns arithmetic on a bare float |
+| R1 | `engine/tier6_rotation/closed_form_space.py` | 101 | `return angles.PI * 2.0 / (n * sqrt(gamma * 3.0))` | returns arithmetic on a bare float |
+| R1 | `engine/tier6_rotation/closed_form_space.py` | 117 | `return -total * 1.5 * (c - a) / (c * spin) * angles.cos(angles.reduced(tilt))` | returns arithmetic on a bare float |
 | R1 | `engine/tier6_rotation/frames.py` | 57 | `return place, velocity, acceleration` | returns acceleration, a name bound to a bare float |
 | R1 | `engine/tier6_rotation/planet_frame.py` | 38 | `return c * u + s * POLE.cross(u) + ((1.0 - c) * POLE.dot(u)) * POLE` | returns arithmetic on a bare float |
 | R1 | `engine/tier6_rotation/shapes.py` | 45 | `return checked_mass(mass, signs) * self.radius * self.radius * 0.5  # A2.2, as the universe has it` | returns arithmetic on .radius, a float with no enclosure of its own |
-| R1 | `engine/tier6_rotation/shapes.py` | 69 | `return checked_mass(mass, signs) * self.radius * self.radius * 0.4  # A2.2` | returns arithmetic on .radius, a float with no enclosure of its own |
+| R1 | `engine/tier6_rotation/shapes.py` | 69 | `return checked_mass(mass, signs) * self.radius * self.radius * 2.0 / 5.0  # A2.2` | returns arithmetic on .radius, a float with no enclosure of its own |
 | R1 | `engine/tier6_rotation/shapes.py` | 90 | `return checked_mass(mass, signs) * self.radius * self.radius  # A2.2, as the universe has it` | returns arithmetic on .radius, a float with no enclosure of its own |
 | R1 | `engine/tier6_rotation/shapes.py` | 111 | `return checked_mass(mass, signs) * (w * w + h * h) / 12.0  # A2.2, as the universe has it` | returns arithmetic on a bare float |
 | R1 | `engine/tier6_rotation/shapes.py` | 134 | `return checked_mass(mass, signs) * self.length * self.length * 0.25  # A2.2, as the universe has it` | returns arithmetic on a bare float |
-| R1 | `engine/tier6_rotation/space.py` | 64 | `return (m * (b * b + c * c) / 5.0, m * (c * c + a * a) / 5.0, m * (a * a + b * b) / 5.0)` | returns arithmetic on a bare float |
-| R1 | `engine/tier6_rotation/space.py` | 210 | `return v + (2.0 * self.s) * twist + 2.0 * self.u.cross(twist)` | returns arithmetic on a bare float |
-| R1 | `engine/tier6_rotation/space.py` | 317 | `return self._omega.dot(self.tensor.apply(self._omega)) * 0.5` | returns arithmetic on a bare float |
-| R1 | `engine/tier6_rotation/space.py` | 364 | `return (v[0] + 2.0 * (s * tx + uy * tz - uz * ty),` | returns arithmetic on a bare float |
-| R1 | `engine/tier6_rotation/space.py` | 379 | `return (0.5 * dq[0], 0.5 * dq[1], 0.5 * dq[2], 0.5 * dq[3],` | returns arithmetic on a bare float |
-| R1 | `engine/tier6_rotation/space.py` | 396 | `scale = 1.0 / math.sqrt(size)` | math.sqrt returns a bare float |
-| R1 | `engine/tier6_rotation/space.py` | 407 | `k = 3.0 * gm / (r2 * r2 * math.sqrt(r2))` | math.sqrt returns a bare float |
+| R1 | `engine/tier6_rotation/space.py` | 65 | `return (m * (b * b + c * c) / 5.0, m * (c * c + a * a) / 5.0, m * (a * a + b * b) / 5.0)` | returns arithmetic on a bare float |
+| R1 | `engine/tier6_rotation/space.py` | 212 | `return v + (2.0 * self.s) * twist + 2.0 * self.u.cross(twist)` | returns arithmetic on a bare float |
+| R1 | `engine/tier6_rotation/space.py` | 319 | `return self._omega.dot(self.tensor.apply(self._omega)) * 0.5` | returns arithmetic on a bare float |
+| R1 | `engine/tier6_rotation/space.py` | 366 | `return (v[0] + 2.0 * (s * tx + uy * tz - uz * ty),` | returns arithmetic on a bare float |
+| R1 | `engine/tier6_rotation/space.py` | 381 | `return (0.5 * dq[0], 0.5 * dq[1], 0.5 * dq[2], 0.5 * dq[3],` | returns arithmetic on a bare float |
+| R1 | `engine/tier6_rotation/space.py` | 398 | `scale = 1.0 / math.sqrt(size)` | math.sqrt returns a bare float |
+| R1 | `engine/tier6_rotation/space.py` | 409 | `k = 3.0 * gm / (r2 * r2 * math.sqrt(r2))` | math.sqrt returns a bare float |
 | R1 | `engine/tier6_rotation/turning.py` | 95 | `return x1, v1, theta1, omega1` | returns x1, a name bound to a bare float |
 
 #### `engine/tier7_collision` (15)
@@ -811,7 +811,7 @@ The reviewer decides on each flag.
 | R1 | `engine/tier8_constraints/within.py` | 114 | `return 0.0, arms` | returns a float literal, a number with no enclosure |
 | R1 | `engine/tier8_constraints/within.py` | 125 | `return 2.0 * shift / room` | returns arithmetic on a bare float |
 
-#### `engine/tier9_oscillation` (32)
+#### `engine/tier9_oscillation` (31)
 
 | Rule | File | Line | Code | Reason |
 | --- | --- | ---: | --- | --- |
@@ -831,7 +831,6 @@ The reviewer decides on each flag.
 | R1 | `engine/tier9_oscillation/elliptic.py` | 37 | `return PI / (2.0 * arithmetic_geometric_mean(Quantity(1.0), sqrt(1.0 - k * k)))` | returns arithmetic on a bare float |
 | R1 | `engine/tier9_oscillation/elliptic.py` | 46 | `return 1.0 / arithmetic_geometric_mean(Quantity(1.0), cosine)` | returns arithmetic on a bare float |
 | R1 | `engine/tier9_oscillation/functions.py` | 20 | `_SQRT_HALF = math.sqrt(0.5)` | math.sqrt returns a bare float |
-| R1 | `engine/tier9_oscillation/functions.py` | 44 | `spread = total.upper * math.nextafter(math.expm1(r.radius) * (1.0 + 2.0**-50), math.inf)` | math.expm1 returns a bare float |
 | R1 | `engine/tier9_oscillation/linear.py` | 51 | `return u1, middle + a1 * half` | returns u1, a name bound to a bare float |
 | R1 | `engine/tier9_oscillation/linear.py` | 85 | `return grow * t * s, grow * (s + self.omega0 * t * c)` | returns arithmetic on a bare float |
 | R1 | `engine/tier9_oscillation/linear.py` | 119 | `return 1.0` | returns a float literal, a number with no enclosure |
@@ -1260,10 +1259,11 @@ The reviewer decides on each flag.
 
 ### R2, tolerances
 
-#### `engine/tier0_kinematics_scalar` (1)
+#### `engine/tier0_kinematics_scalar` (2)
 
 | Rule | File | Line | Code | Reason |
 | --- | --- | ---: | --- | --- |
+| R2 | `engine/tier0_kinematics_scalar/quantity.py` | 479 | `D = d if d < 2.0**-1021 else _down(d)  # D ≤ \|b\| − rb and D > 0` | the tolerance 2.0**-1021 names no derivation on its line |
 | R2 | `engine/tier0_kinematics_scalar/rate_law.py` | 37 | `if rho >= 0.5:` | the tolerance 0.5 names no derivation on its line |
 
 #### `engine/tier10_analytical` (4)
@@ -1285,7 +1285,7 @@ The reviewer decides on each flag.
 | R2 | `engine/tier11a_charge/functions.py` | 50 | `while abs(r) > 0.5:` | the tolerance 0.5 names no derivation on its line |
 | R2 | `engine/tier11a_charge/functions.py` | 75 | `if _bound(term).value < _SMALL * max(abs(total.value), 1e-300):` | the tolerance 1e-300 names no derivation on its line |
 | R2 | `engine/tier11a_charge/functions.py` | 93 | `if m < 0.7071067811865476:` | the tolerance 0.7071067811865476 names no derivation on its line |
-| R2 | `engine/tier11a_charge/functions.py` | 113 | `if _bound(term).value < _SMALL * max(abs(total.value), 1e-300):` | the tolerance 1e-300 names no derivation on its line |
+| R2 | `engine/tier11a_charge/functions.py` | 134 | `if _bound(term).value < _SMALL * max(abs(total.value), 1e-300):` | the tolerance 1e-300 names no derivation on its line |
 
 #### `engine/tier11b_induction` (1)
 
@@ -1297,8 +1297,8 @@ The reviewer decides on each flag.
 
 | Rule | File | Line | Code | Reason |
 | --- | --- | ---: | --- | --- |
-| R2 | `engine/tier11c_fields_that_move/dispersion.py` | 65 | `if abs(norm - 1.0) > 1e-12:` | the tolerance 1e-12 names no derivation on its line |
-| R2 | `engine/tier11c_fields_that_move/dispersion.py` | 87 | `if term < total * 2.0**-60 and n > y:` | the tolerance 2.0**-60 names no derivation on its line |
+| R2 | `engine/tier11c_fields_that_move/dispersion.py` | 82 | `if abs(norm - 1.0) > 1e-12:` | the tolerance 1e-12 names no derivation on its line |
+| R2 | `engine/tier11c_fields_that_move/dispersion.py` | 104 | `if term < total * 2.0**-60 and n > y:` | the tolerance 2.0**-60 names no derivation on its line |
 | R2 | `engine/tier11c_fields_that_move/field_momentum.py` | 98 | `if abs(step) < 1e-16:` | the tolerance 1e-16 names no derivation on its line |
 | R2 | `engine/tier11c_fields_that_move/field_momentum.py` | 123 | `guess = (0.0, 0.0, 1.0) if abs(e3[2]) < 0.9 else (1.0, 0.0, 0.0)` | the tolerance 0.9 names no derivation on its line |
 | R2 | `engine/tier11c_fields_that_move/refinement.py` | 14 | `TOLERANCE = 0.5  # an observed order further than this from ORDER flags the estimate` | the tolerance 0.5 names no derivation on its line |
@@ -1342,38 +1342,28 @@ The reviewer decides on each flag.
 | R2 | `engine/tier12_thermodynamics/piston.py` | 21 | `EPSILON = 2.0**-52` | the tolerance 2.0**-52 names no derivation on its line |
 | R2 | `engine/tier12_thermodynamics/van_der_waals.py` | 18 | `TOLERANCE = 1e-13  # a bracket is narrowed to this share of its value` | the tolerance 1e-13 names no derivation on its line |
 
-#### `engine/tier13a_continuum` (5)
+#### `engine/tier13a_continuum` (1)
 
 | Rule | File | Line | Code | Reason |
 | --- | --- | ---: | --- | --- |
 | R2 | `engine/tier13a_continuum/advection.py` | 35 | `CFL_TOLERANCE = 1e-12` | the tolerance 1e-12 names no derivation on its line |
-| R2 | `engine/tier13a_continuum/cavity.py` | 20 | `PRESSURE_TOLERANCE = 1e-6  # 1/s: the largest divergence left after the correction (A13a.2.2)` | the tolerance 1e-6 names no derivation on its line |
-| R2 | `engine/tier13a_continuum/cavity.py` | 21 | `STEADY_TOLERANCE = 1e-3  # 1/s: the largest rate of change of a face velocity at steady state (A13a.2.2)` | the tolerance 1e-3 names no derivation on its line |
-| R2 | `engine/tier13a_continuum/diffusion.py` | 73 | `if not 0.0 < r <= 0.5:  # A13a.0.3: dt <= dx^2 / (2 D), that is r <= 1/2` | the tolerance 0.5 names no derivation on its line |
-| R2 | `engine/tier13a_continuum/projection.py` | 27 | `PROJECTION_TOLERANCE = 1e-12  # 1/s: the largest divergence the solver may leave (A13a.2.1)` | the tolerance 1e-12 names no derivation on its line |
 
 #### `engine/tier13b_relativity` (6)
 
 | Rule | File | Line | Code | Reason |
 | --- | --- | ---: | --- | --- |
-| R2 | `engine/tier13b_relativity/functions.py` | 115 | `if m < math.sqrt(0.5):` | the tolerance 0.5 names no derivation on its line |
-| R2 | `engine/tier13b_relativity/functions.py` | 131 | `if abs(x.value) <= 0.5:` | the tolerance 0.5 names no derivation on its line |
-| R2 | `engine/tier13b_relativity/functions.py` | 149 | `if abs(x.value) <= 0.5:` | the tolerance 0.5 names no derivation on its line |
-| R2 | `engine/tier13b_relativity/functions.py` | 173 | `if abs(x.value) <= 0.5:` | the tolerance 0.5 names no derivation on its line |
-| R2 | `engine/tier13b_relativity/functions.py` | 188 | `if abs(x.value) <= 0.5:` | the tolerance 0.5 names no derivation on its line |
-| R2 | `engine/tier13b_relativity/functions.py` | 218 | `if abs(x.value) <= 0.5:` | the tolerance 0.5 names no derivation on its line |
+| R2 | `engine/tier13b_relativity/functions.py` | 126 | `if m < math.sqrt(0.5):` | the tolerance 0.5 names no derivation on its line |
+| R2 | `engine/tier13b_relativity/functions.py` | 142 | `if abs(x.value) <= 0.5:` | the tolerance 0.5 names no derivation on its line |
+| R2 | `engine/tier13b_relativity/functions.py` | 160 | `if abs(x.value) <= 0.5:` | the tolerance 0.5 names no derivation on its line |
+| R2 | `engine/tier13b_relativity/functions.py` | 184 | `if abs(x.value) <= 0.5:` | the tolerance 0.5 names no derivation on its line |
+| R2 | `engine/tier13b_relativity/functions.py` | 199 | `if abs(x.value) <= 0.5:` | the tolerance 0.5 names no derivation on its line |
+| R2 | `engine/tier13b_relativity/functions.py` | 229 | `if abs(x.value) <= 0.5:` | the tolerance 0.5 names no derivation on its line |
 
 #### `engine/tier5_gravitation` (1)
 
 | Rule | File | Line | Code | Reason |
 | --- | --- | ---: | --- | --- |
 | R2 | `engine/tier5_gravitation/oblate.py` | 78 | `if abs(term).upper < 1e-18:` | the tolerance 1e-18 names no derivation on its line |
-
-#### `engine/tier6_rotation` (1)
-
-| Rule | File | Line | Code | Reason |
-| --- | --- | ---: | --- | --- |
-| R2 | `engine/tier6_rotation/closed_form_space.py` | 25 | `if (a - b).upper <= 1e-16 * a.value:` | the tolerance 1e-16 names no derivation on its line |
 
 #### `engine/tier7_collision` (1)
 
@@ -1395,7 +1385,7 @@ The reviewer decides on each flag.
 | --- | --- | ---: | --- | --- |
 | R2 | `engine/tier9_oscillation/elliptic.py` | 26 | `if top - bottom <= 4e-16 * top:` | the tolerance 4e-16 names no derivation on its line |
 
-#### `simulation` (24)
+#### `simulation` (23)
 
 | Rule | File | Line | Code | Reason |
 | --- | --- | ---: | --- | --- |
@@ -1410,7 +1400,6 @@ The reviewer decides on each flag.
 | R2 | `simulation/engines.py` | 101 | `if self.leg_time >= duration * (1.0 - 1e-12):` | the tolerance 1e-12 names no derivation on its line |
 | R2 | `simulation/fields_that_move.py` | 225 | `while grid.time + grid.dt <= time * (1.0 + 1e-12):` | the tolerance 1e-12 names no derivation on its line |
 | R2 | `simulation/gas_readings.py` | 414 | `if not speeds or max(speeds) < 0.1 * c:` | the tolerance 0.1 names no derivation on its line |
-| R2 | `simulation/grid_field.py` | 121 | `if scheme == "explicit" and r > 0.5:  # A13a.0.3: dt <= dx^2 / (2 D), that is r <= 1/2` | the tolerance 0.5 names no derivation on its line |
 | R2 | `simulation/induction.py` | 430 | `kept = abs(gap).value <= BALANCE_SHARE * scale.value + 1e-30` | the tolerance 1e-30 names no derivation on its line |
 | R2 | `simulation/neptune.py` | 61 | `if abs(step) < 1e-15:` | the tolerance 1e-15 names no derivation on its line |
 | R2 | `simulation/neptune.py` | 234 | `converged = all(abs(d) < 1e-6 * s for d, s in zip(delta, scales))` | the tolerance 1e-6 names no derivation on its line |
@@ -1434,13 +1423,16 @@ The reviewer decides on each flag.
 
 ### R3, data
 
-#### `engine/tier0_kinematics_scalar` (4)
+#### `engine/tier0_kinematics_scalar` (7)
 
 | Rule | File | Line | Code | Reason |
 | --- | --- | ---: | --- | --- |
-| R3 | `engine/tier0_kinematics_scalar/quantity.py` | 50 | `_TINY = 2.0**-1072  # the rounding of a radius formula's terms below the normal range` | 1072 has 4 significant digits: a figure, to be a dataset record with its source |
-| R3 | `engine/tier0_kinematics_scalar/quantity.py` | 52 | `_SPLITTER = 134217729.0  # 2**27 + 1, the splitting constant for 53-bit significands (Dekker 1971, §6)` | 134217729.0 has 10 significant digits: a figure, to be a dataset record with its source |
-| R3 | `engine/tier0_kinematics_scalar/quantity.py` | 491 | `steps = math.floor(width / 10.0 ** exponent)` | 10.0 has 3 significant digits: a figure, to be a dataset record with its source |
+| R3 | `engine/tier0_kinematics_scalar/quantity.py` | 43 | `and 2.0**-1021 - 1.5 * 2.0**-1022 == 0.5 * 2.0**-1022  # gradual underflow: a subnormal difference is kept` | 1021 has 4 significant digits: a figure, to be a dataset record with its source |
+| R3 | `engine/tier0_kinematics_scalar/quantity.py` | 43 | `and 2.0**-1021 - 1.5 * 2.0**-1022 == 0.5 * 2.0**-1022  # gradual underflow: a subnormal difference is kept` | 1022 has 4 significant digits: a figure, to be a dataset record with its source |
+| R3 | `engine/tier0_kinematics_scalar/quantity.py` | 43 | `and 2.0**-1021 - 1.5 * 2.0**-1022 == 0.5 * 2.0**-1022  # gradual underflow: a subnormal difference is kept` | 1022 has 4 significant digits: a figure, to be a dataset record with its source |
+| R3 | `engine/tier0_kinematics_scalar/quantity.py` | 52 | `_TINY = 2.0**-1072  # the rounding of a radius formula's terms below the normal range` | 1072 has 4 significant digits: a figure, to be a dataset record with its source |
+| R3 | `engine/tier0_kinematics_scalar/quantity.py` | 54 | `_SPLITTER = 134217729.0  # 2**27 + 1, the splitting constant for 53-bit significands (Dekker 1971, §6)` | 134217729.0 has 10 significant digits: a figure, to be a dataset record with its source |
+| R3 | `engine/tier0_kinematics_scalar/quantity.py` | 479 | `D = d if d < 2.0**-1021 else _down(d)  # D ≤ \|b\| − rb and D > 0` | 1021 has 4 significant digits: a figure, to be a dataset record with its source |
 | R3 | `engine/tier0_kinematics_scalar/rate_law.py` | 31 | `if abs(quantity.value) + quantity.radius > 700.0:` | 700.0 has 4 significant digits: a figure, to be a dataset record with its source |
 
 #### `engine/tier10_analytical` (3)
@@ -1486,7 +1478,7 @@ The reviewer decides on each flag.
 
 | Rule | File | Line | Code | Reason |
 | --- | --- | ---: | --- | --- |
-| R3 | `engine/tier11c_fields_that_move/dispersion.py` | 81 | `if y > 700.0:` | 700.0 has 4 significant digits: a figure, to be a dataset record with its source |
+| R3 | `engine/tier11c_fields_that_move/dispersion.py` | 98 | `if y > 700.0:` | 700.0 has 4 significant digits: a figure, to be a dataset record with its source |
 | R3 | `engine/tier11c_fields_that_move/grid_rounding.py` | 29 | `TINY = 2.0**-1074  # the absolute error a product may make where it underflows` | 1074 has 4 significant digits: a figure, to be a dataset record with its source |
 | R3 | `engine/tier11c_fields_that_move/grid_rounding.py` | 122 | `each = _up(each + 20.0 * TINY)` | 20.0 has 3 significant digits: a figure, to be a dataset record with its source |
 | R3 | `engine/tier11c_fields_that_move/grid_rounding.py` | 160 | `return _up(_up(2.0 * spread) + _up(10.0 * each))` | 10.0 has 3 significant digits: a figure, to be a dataset record with its source |
@@ -1558,25 +1550,26 @@ The reviewer decides on each flag.
 | R3 | `engine/tier13a_continuum/cavity.py` | 23 | `SOR_OMEGA = 1.8  # over-relaxation of the Poisson sweep, between 1 and 2 (A13a.2.2)` | 1.8 has 2 significant digits: a figure, to be a dataset record with its source |
 | R3 | `engine/tier13a_continuum/cavity.py` | 24 | `MAX_TIME = 60.0  # s: the time limit of a run, in the cavity's units (L = U = 1)` | 60.0 has 3 significant digits: a figure, to be a dataset record with its source |
 
-#### `engine/tier13b_relativity` (2)
+#### `engine/tier13b_relativity` (3)
 
 | Rule | File | Line | Code | Reason |
 | --- | --- | ---: | --- | --- |
 | R3 | `engine/tier13b_relativity/functions.py` | 23 | `LARGEST_EXPONENT = 700.0  # e^700 is near binary64's largest number` | 700.0 has 4 significant digits: a figure, to be a dataset record with its source |
-| R3 | `engine/tier13b_relativity/functions.py` | 119 | `centre = _argument_spread(centre, ratio, lambda: 2.0 / (1.0 - 0.18**2))  # \|ratio\| < 0.172` | 0.18 has 2 significant digits: a figure, to be a dataset record with its source |
+| R3 | `engine/tier13b_relativity/functions.py` | 103 | `if reach > 0.36:  # A13.5: the series bounds its own tail for an exact argument up to 0.36` | 0.36 has 2 significant digits: a figure, to be a dataset record with its source |
+| R3 | `engine/tier13b_relativity/functions.py` | 130 | `centre = _argument_spread(centre, ratio, lambda: 2.0 / (1.0 - 0.18**2))  # \|ratio\| < 0.172` | 0.18 has 2 significant digits: a figure, to be a dataset record with its source |
 
 #### `engine/tier1_vectors` (2)
 
 | Rule | File | Line | Code | Reason |
 | --- | --- | ---: | --- | --- |
 | R3 | `engine/tier1_vectors/angles.py` | 24 | `return angle * PI / 180.0` | 180.0 has 4 significant digits: a figure, to be a dataset record with its source |
-| R3 | `engine/tier1_vectors/curvilinear.py` | 316 | `return second.widened_by(_each_axis(snap * h * h / 12.0, second.axes))  # A1.24` | 12.0 has 3 significant digits: a figure, to be a dataset record with its source |
+| R3 | `engine/tier1_vectors/curvilinear.py` | 318 | `return second.widened_by(_each_axis(snap * h * h / 12.0, second.axes))  # A1.24` | 12.0 has 3 significant digits: a figure, to be a dataset record with its source |
 
 #### `engine/tier5_gravitation` (23)
 
 | Rule | File | Line | Code | Reason |
 | --- | --- | ---: | --- | --- |
-| R3 | `engine/tier5_gravitation/calculus.py` | 173 | `if len(_SERIES) > 4096:` | 4096 has 4 significant digits: a figure, to be a dataset record with its source |
+| R3 | `engine/tier5_gravitation/calculus.py` | 179 | `if len(_SERIES) > 4096:` | 4096 has 4 significant digits: a figure, to be a dataset record with its source |
 | R3 | `engine/tier5_gravitation/enclosure.py` | 108 | `return (worst + m * gamma(m) * 1.01) * UP` | 1.01 has 3 significant digits: a figure, to be a dataset record with its source |
 | R3 | `engine/tier5_gravitation/fields.py` | 54 | `rounding = 2.3e-16 * max(abs(rate.value), 1e-300)  # one unit in the last place, and a bit` | 2.3e-16 has 2 significant digits: a figure, to be a dataset record with its source |
 | R3 | `engine/tier5_gravitation/fields.py` | 387 | `left_out = (abs(self.rate.value) * dt.value) ** 2 / 24.0` | 24.0 has 3 significant digits: a figure, to be a dataset record with its source |
@@ -1606,9 +1599,9 @@ The reviewer decides on each flag.
 | --- | --- | ---: | --- | --- |
 | R3 | `engine/tier6_rotation/nodes.py` | 13 | `SHORT_PERIOD_E = 22.0 / 3.0  # Kozai's e terms at two readings: 2 (2 + 1 + 1/2 + 1/6)` | 22.0 has 3 significant digits: a figure, to be a dataset record with its source |
 | R3 | `engine/tier6_rotation/shapes.py` | 111 | `return checked_mass(mass, signs) * (w * w + h * h) / 12.0  # A2.2, as the universe has it` | 12.0 has 3 significant digits: a figure, to be a dataset record with its source |
-| R3 | `engine/tier6_rotation/space.py` | 31 | `RICHARDSON = 16.0 / 15.0  # 2^p / (2^p - 1) for the Runge-Kutta method of order p = 4 (A6.18)` | 15.0 has 3 significant digits: a figure, to be a dataset record with its source |
-| R3 | `engine/tier6_rotation/space.py` | 31 | `RICHARDSON = 16.0 / 15.0  # 2^p / (2^p - 1) for the Runge-Kutta method of order p = 4 (A6.18)` | 16.0 has 3 significant digits: a figure, to be a dataset record with its source |
-| R3 | `engine/tier6_rotation/space.py` | 333 | `allowance = 16.0 * UNIT_ROUNDOFF * self.steps` | 16.0 has 3 significant digits: a figure, to be a dataset record with its source |
+| R3 | `engine/tier6_rotation/space.py` | 32 | `RICHARDSON = 16.0 / 15.0  # 2^p / (2^p - 1) for the Runge-Kutta method of order p = 4 (A6.18)` | 15.0 has 3 significant digits: a figure, to be a dataset record with its source |
+| R3 | `engine/tier6_rotation/space.py` | 32 | `RICHARDSON = 16.0 / 15.0  # 2^p / (2^p - 1) for the Runge-Kutta method of order p = 4 (A6.18)` | 16.0 has 3 significant digits: a figure, to be a dataset record with its source |
+| R3 | `engine/tier6_rotation/space.py` | 335 | `allowance = 16.0 * UNIT_ROUNDOFF * self.steps` | 16.0 has 3 significant digits: a figure, to be a dataset record with its source |
 
 #### `engine/tier7_collision` (2)
 
@@ -1801,7 +1794,7 @@ The reviewer decides on each flag.
 
 ### R4, assumptions
 
-#### `engine/tier0_kinematics_scalar` (41)
+#### `engine/tier0_kinematics_scalar` (53)
 
 | Rule | File | Line | Code | Reason |
 | --- | --- | ---: | --- | --- |
@@ -1810,22 +1803,20 @@ The reviewer decides on each flag.
 | R4 | `engine/tier0_kinematics_scalar/assumptions.py` | 72 | `Assumption(` | id A0.5 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
 | R4 | `engine/tier0_kinematics_scalar/assumptions.py` | 89 | `Assumption(` | id A0.6 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
 | R4 | `engine/tier0_kinematics_scalar/assumptions.py` | 102 | `Assumption(` | id A0.7 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `engine/tier0_kinematics_scalar/assumptions.py` | 110 | `Assumption(` | id A0.8 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `engine/tier0_kinematics_scalar/assumptions.py` | 132 | `Assumption(` | id A0.9 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `engine/tier0_kinematics_scalar/assumptions.py` | 144 | `Assumption(` | id A0.10 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `engine/tier0_kinematics_scalar/assumptions.py` | 167 | `Assumption(` | id A0.11 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `engine/tier0_kinematics_scalar/assumptions.py` | 185 | `Assumption(` | id A0.12 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `engine/tier0_kinematics_scalar/assumptions.py` | 193 | `Assumption(` | id A0.13 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `engine/tier0_kinematics_scalar/assumptions.py` | 205 | `Assumption(` | id A0.14 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `engine/tier0_kinematics_scalar/assumptions.py` | 214 | `Assumption(` | id A0.15 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `engine/tier0_kinematics_scalar/assumptions.py` | 225 | `Assumption(` | id A0.16 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `engine/tier0_kinematics_scalar/assumptions.py` | 240 | `Assumption(` | id A0.17 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `engine/tier0_kinematics_scalar/assumptions.py` | 247 | `Assumption(` | id A0.18 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `engine/tier0_kinematics_scalar/assumptions.py` | 255 | `Assumption(` | id A0.19 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `engine/tier0_kinematics_scalar/assumptions.py` | 263 | `Assumption(` | id A0.20 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `engine/tier0_kinematics_scalar/assumptions.py` | 276 | `Assumption(` | id A0.21 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `engine/tier0_kinematics_scalar/assumptions.py` | 288 | `Assumption(` | id A0.41 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `engine/tier0_kinematics_scalar/assumptions.py` | 298 | `Assumption(` | id A0.42 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `engine/tier0_kinematics_scalar/assumptions.py` | 145 | `Assumption(` | id A0.9 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `engine/tier0_kinematics_scalar/assumptions.py` | 157 | `Assumption(` | id A0.10 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `engine/tier0_kinematics_scalar/assumptions.py` | 199 | `Assumption(` | id A0.12 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `engine/tier0_kinematics_scalar/assumptions.py` | 207 | `Assumption(` | id A0.13 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `engine/tier0_kinematics_scalar/assumptions.py` | 219 | `Assumption(` | id A0.14 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `engine/tier0_kinematics_scalar/assumptions.py` | 228 | `Assumption(` | id A0.15 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `engine/tier0_kinematics_scalar/assumptions.py` | 239 | `Assumption(` | id A0.16 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `engine/tier0_kinematics_scalar/assumptions.py` | 254 | `Assumption(` | id A0.17 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `engine/tier0_kinematics_scalar/assumptions.py` | 261 | `Assumption(` | id A0.18 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `engine/tier0_kinematics_scalar/assumptions.py` | 269 | `Assumption(` | id A0.19 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `engine/tier0_kinematics_scalar/assumptions.py` | 277 | `Assumption(` | id A0.20 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `engine/tier0_kinematics_scalar/assumptions.py` | 290 | `Assumption(` | id A0.21 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `engine/tier0_kinematics_scalar/assumptions.py` | 302 | `Assumption(` | id A0.41 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `engine/tier0_kinematics_scalar/assumptions.py` | 312 | `Assumption(` | id A0.42 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
 | R4 | `engine/tier0_kinematics_scalar/closed_form.py` | 56 | `if a.lower <= 0.0 <= a.upper:  # A0.11` | cites A0.11, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier0_kinematics_scalar/closed_form.py` | 94 | `return []  # A0.19` | cites A0.19, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier0_kinematics_scalar/closed_form.py` | 95 | `if q.lower <= 0.0 <= q.upper:  # A0.11` | cites A0.11, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
@@ -1833,21 +1824,35 @@ The reviewer decides on each flag.
 | R4 | `engine/tier0_kinematics_scalar/particle.py` | 67 | `if dt.lower <= 0.0:  # A0.17` | cites A0.17, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier0_kinematics_scalar/particle.py` | 69 | `truncation = 0.5 * abs(self._a) * dt * dt  # A0.16: Euler's error this step, a held (A0.15)` | cites A0.16, A0.15, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier0_kinematics_scalar/quantity.py` | 34 | `# --- the arithmetic every bound below is proven for (A0.7) -------------------` | cites A0.7, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier0_kinematics_scalar/quantity.py` | 84 | `object.__setattr__(self, "temperature", temperature)  # A0.42: kelvins, a base dimension` | cites A0.42, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier0_kinematics_scalar/quantity.py` | 85 | `object.__setattr__(self, "current", current)  # A0.41: amperes, a base dimension` | cites A0.41, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier0_kinematics_scalar/quantity.py` | 289 | `raise AttributeError("a Quantity cannot be changed once made")  # A0.12` | cites A0.12, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier0_kinematics_scalar/quantity.py` | 292 | `return self  # it never changes, so a copy is itself (A0.12)` | cites A0.12, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier0_kinematics_scalar/quantity.py` | 333 | `# A0.8: the exact rounding error of the sum, plus both ranges.` | cites A0.8, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier0_kinematics_scalar/quantity.py` | 339 | `if other is self:  # A0.20: one number, less itself, is exactly zero` | cites A0.20, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier0_kinematics_scalar/quantity.py` | 366 | `# A0.8: the product's rounding error, plus \|(a + da)(b + db) - ab\| at its widest.` | cites A0.8, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier0_kinematics_scalar/quantity.py` | 386 | `if abs(b) <= other.radius:  # A0.11` | cites A0.11, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier0_kinematics_scalar/quantity.py` | 388 | `q = a / b  # A0.8: exact when q * b gives a back exactly, else within half an ulp` | cites A0.8, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier0_kinematics_scalar/quantity.py` | 438 | `def __eq__(self, other):  # A0.9` | cites A0.9, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier0_kinematics_scalar/quantity.py` | 623 | `if place > 400:  # A0.10: far beyond binary64's largest number` | cites A0.10, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier0_kinematics_scalar/quantity.py` | 86 | `object.__setattr__(self, "temperature", temperature)  # A0.42: kelvins, a base dimension` | cites A0.42, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier0_kinematics_scalar/quantity.py` | 87 | `object.__setattr__(self, "current", current)  # A0.41: amperes, a base dimension` | cites A0.41, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier0_kinematics_scalar/quantity.py` | 290 | `# A0.8: the ends value ∓ radius, rounded outward by the sign of TwoSum's exact error` | cites A0.8, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier0_kinematics_scalar/quantity.py` | 329 | `raise AttributeError("a Quantity cannot be changed once made")  # A0.12` | cites A0.12, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier0_kinematics_scalar/quantity.py` | 332 | `return self  # it never changes, so a copy is itself (A0.12)` | cites A0.12, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier0_kinematics_scalar/quantity.py` | 338 | `# rebuilt from its value and both ends, bit for bit (A0.4)` | cites A0.4, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier0_kinematics_scalar/quantity.py` | 356 | `if (value - (below - t)) - (lower + t) > 0.0:  # A0.8: rounded down; one step up holds it` | cites A0.8, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier0_kinematics_scalar/quantity.py` | 360 | `if (upper - (above - t)) - (value + t) > 0.0:  # A0.8` | cites A0.8, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier0_kinematics_scalar/quantity.py` | 382 | `# A0.8: x + y lies in [la + lb, ua + ub]. Each end sum is rounded to nearest, s, with` | cites A0.8, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier0_kinematics_scalar/quantity.py` | 385 | `# number outward holds otherwise. The nominal value is the sum rounded once (A0.4).` | cites A0.4, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier0_kinematics_scalar/quantity.py` | 401 | `if other is self:  # A0.20: one number, less itself, is exactly zero` | cites A0.20, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier0_kinematics_scalar/quantity.py` | 415 | `# A0.8: -x lies in [-upper, -lower], exactly, since negation never rounds` | cites A0.8, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier0_kinematics_scalar/quantity.py` | 419 | `# A0.8: \|x\| for x in [lower, upper] lies in [0, max(\|lower\|, \|upper\|)] when the range holds` | cites A0.8, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier0_kinematics_scalar/quantity.py` | 445 | `# A0.8: the product's rounding error, plus \|(a + da)(b + db) - ab\| at its widest.` | cites A0.8, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier0_kinematics_scalar/quantity.py` | 465 | `if abs(b) <= other.radius:  # A0.11` | cites A0.11, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier0_kinematics_scalar/quantity.py` | 467 | `q = a / b  # A0.8: exact when q * b gives a back exactly, else within half an ulp` | cites A0.8, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier0_kinematics_scalar/quantity.py` | 471 | `radius = h  # A0.8: the midpoint's rounding alone, when both ranges are points` | cites A0.8, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier0_kinematics_scalar/quantity.py` | 480 | `radius = _up(h + N / D)  # A0.8: h + (ra + \|a/b\|·rb) / (\|b\| − rb), two roundings under _up` | cites A0.8, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier0_kinematics_scalar/quantity.py` | 523 | `def __eq__(self, other):  # A0.9` | cites A0.9, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier0_kinematics_scalar/quantity.py` | 587 | `if m[0] * ratio[1] >= ratio[0] * m[1]:  # A0.8: the written decimal holds the rational` | cites A0.8, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier0_kinematics_scalar/quantity.py` | 610 | `return math.nextafter(f, math.inf) if fn * d < n * fd else f  # A0.8: never below the rational` | cites A0.8, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier0_kinematics_scalar/quantity.py` | 624 | `while steps * scale_up * d < n * scale_down:  # A0.8: the decimal read back holds width, exactly` | cites A0.8, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier0_kinematics_scalar/quantity.py` | 641 | `# The ends: value ∓ radius rounded outward by the sign of TwoSum's exact error (A0.8),` | cites A0.8, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier0_kinematics_scalar/quantity.py` | 651 | `# A0.2: an infinite or undefined value or radius, or an end past binary64, leaves an end` | cites A0.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier0_kinematics_scalar/quantity.py` | 783 | `if place > 400:  # A0.10: far beyond binary64's largest number` | cites A0.10, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier0_kinematics_scalar/rate_law.py` | 106 | `if dt.lower <= 0.0:  # A0.17` | cites A0.17, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier0_kinematics_scalar/rate_law.py` | 111 | `reach = abs(self._x) * u * u / (2.0 * (1.0 - u))  # A0.45: Euler's error this step` | cites A0.45, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 
-#### `engine/tier10_analytical` (33)
+#### `engine/tier10_analytical` (35)
 
 | Rule | File | Line | Code | Reason |
 | --- | --- | ---: | --- | --- |
@@ -1882,10 +1887,12 @@ The reviewer decides on each flag.
 | R4 | `engine/tier10_analytical/noether.py` | 125 | `continue  # A10.6: exactly zero, by L's form` | cites A10.6, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier10_analytical/noether.py` | 127 | `if lower > 0.0 or upper < 0.0:  # A10.6: surely nonzero, so nothing is promised` | cites A10.6, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier10_analytical/noether.py` | 129 | `found = EVIDENCE  # A10.6: zero within its range, at the states checked` | cites A10.6, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier10_analytical/numbers.py` | 291 | `if whole and exponent.dimension == DIMENSIONLESS:  # A10.2: an exact whole exponent` | cites A10.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier10_analytical/numbers.py` | 293 | `return exp(exponent * log(x))  # A9.5: log and exp refuse x <= 0, dim x, dim a` | cites A9.5, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier10_analytical/section.py` | 82 | `window = abs(fine - coarse) * h  # A10.14: the cubic's distance from the quintic's root` | cites A10.14, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier10_analytical/typed.py` | 188 | `u_tree = parse(potential, shared)  # A10.15: U of the places at one moment and of t` | cites A10.15, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 
-#### `engine/tier11a_charge` (35)
+#### `engine/tier11a_charge` (40)
 
 | Rule | File | Line | Code | Reason |
 | --- | --- | ---: | --- | --- |
@@ -1912,7 +1919,12 @@ The reviewer decides on each flag.
 | R4 | `engine/tier11a_charge/functions.py` | 78 | `tail = _bound(term) / (1.0 - _bound(square))  # A11.10: a geometric bound on the rest` | cites A11.10, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier11a_charge/functions.py` | 90 | `if x.lower <= 0.0:  # A11.10, A0.11` | cites A11.10, A0.11, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier11a_charge/functions.py` | 97 | `if x.radius:  # A11.10: \|ln(x + d) - ln x\| <= \|d\| / (x - \|d\|)` | cites A11.10, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier11a_charge/functions.py` | 116 | `return total.widened_by(_bound(term))  # A11.10: an alternating series' tail` | cites A11.10, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier11a_charge/functions.py` | 117 | `term = power_ / float(n)  # A11.10: 1/n's rounding counted by the division (A0.8)` | cites A11.10, A0.8, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier11a_charge/functions.py` | 137 | `return total.widened_by(_bound(term))  # A11.10: an alternating series' tail` | cites A11.10, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier11a_charge/functions.py` | 164 | `if y.lower >= 0.0:  # A11.10: y is wholly non-negative` | cites A11.10, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier11a_charge/functions.py` | 166 | `if y.upper < 0.0:  # A11.10: y is wholly negative` | cites A11.10, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier11a_charge/functions.py` | 168 | `raise IndeterminateError(  # A11.10: y's range holds 0 and reaches below it` | cites A11.10, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier11a_charge/functions.py` | 174 | `raise IndeterminateError(  # A0.11: the box holds the origin, which has no angle` | cites A0.11, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier11a_charge/lorentz.py` | 26 | `if isinstance(field, Vector):  # A11.7: a flat scene's B is the number across its plane` | cites A11.7, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier11a_charge/magnetic.py` | 71 | `if sqrt(squared).lower < self.radius.upper:  # A11.9: a place within the wire is refused` | cites A11.9, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier11a_charge/magnetic.py` | 108 | `elif axis is not None:  # A11.7: a flat scene's loop lies in its plane` | cites A11.7, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
@@ -1967,17 +1979,19 @@ The reviewer decides on each flag.
 | R4 | `engine/tier11b_induction/ring.py` | 109 | `if not self.perfect:  # A11.22: only a ring with no resistance keeps its flux` | cites A11.22, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier11b_induction/transformer.py` | 29 | `check_positive_definite([[primary, mutual], [mutual, secondary]])  # A11.23` | cites A11.23, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 
-#### `engine/tier11c_fields_that_move` (35)
+#### `engine/tier11c_fields_that_move` (37)
 
 | Rule | File | Line | Code | Reason |
 | --- | --- | ---: | --- | --- |
 | R4 | `engine/tier11c_fields_that_move/assumptions.py` | 33 | `Assumption(` | id A11.34 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
 | R4 | `engine/tier11c_fields_that_move/assumptions.py` | 74 | `Assumption(` | id A11.37 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `engine/tier11c_fields_that_move/assumptions.py` | 83 | `Assumption(` | id A11.38 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
 | R4 | `engine/tier11c_fields_that_move/assumptions.py` | 136 | `Assumption(` | id A11.42 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
 | R4 | `engine/tier11c_fields_that_move/assumptions.py` | 184 | `Assumption(` | id A11.46 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
 | R4 | `engine/tier11c_fields_that_move/assumptions.py` | 197 | `Assumption(` | id A11.48 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `engine/tier11c_fields_that_move/dispersion.py` | 160 | `painted = _up(abs(amplitude) * 8.0 * 2.0**-53 * math.prod(cells))  # A11.38: the floats` | cites A11.38, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier11c_fields_that_move/dispersion.py` | 50 | `cap = (PI / 2.0).upper  # an upper bound of pi/2, so of asin on [0, 1] (A11.38)` | cites A11.38, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier11c_fields_that_move/dispersion.py` | 58 | `low = 0.0  # not proven in 30 moves: asin(x.lower) >= 0 (A11.38)` | cites A11.38, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier11c_fields_that_move/dispersion.py` | 65 | `high = cap  # not proven in 30 moves: asin(x.upper) <= pi/2 <= cap (A11.38)` | cites A11.38, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier11c_fields_that_move/dispersion.py` | 177 | `painted = _up(abs(amplitude) * 8.0 * 2.0**-53 * math.prod(cells))  # A11.38: the floats` | cites A11.38, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier11c_fields_that_move/field_momentum.py` | 268 | `if not (grid.faraday_on and grid.ampere_on):  # A11.44: a what if bends the theorem` | cites A11.44, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier11c_fields_that_move/field_momentum.py` | 302 | `holds = None  # A11.44: Faraday's law or the displacement current switched off` | cites A11.44, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier11c_fields_that_move/field_momentum.py` | 306 | `)  # A11.44, A11.41: Poynting's theorem, the layer's drink in` | cites A11.44, A11.41, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
@@ -2189,10 +2203,17 @@ The reviewer decides on each flag.
 | R4 | `engine/tier12_thermodynamics/van_der_waals.py` | 37 | `if f_low * f(high) > 0.0:  # A12.81: no proven sign change, no root claimed` | cites A12.81, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier12_thermodynamics/van_der_waals.py` | 54 | `if not 0.0 < t < 1.0:  # A12.81: a loop exists only below the critical temperature` | cites A12.81, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 
-#### `engine/tier13a_continuum` (10)
+#### `engine/tier13a_continuum` (54)
 
 | Rule | File | Line | Code | Reason |
 | --- | --- | ---: | --- | --- |
+| R4 | `engine/tier13a_continuum/advection.py` | 34 | `# taken as exactly dx / \|u\|, so the bound is checked with this slack and no more (A13a.1.1).` | cites A13a.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13a_continuum/advection.py` | 40 | `if dt <= 0.0 or dx <= 0.0:  # A13a.1.1: a step and a spacing above zero` | cites A13a.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13a_continuum/advection.py` | 49 | `if n < 2:  # A13a.0.1: a grid of two or more places` | cites A13a.0, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13a_continuum/advection.py` | 52 | `if courant > 1.0 + CFL_TOLERANCE:  # A13a.1.1: the Courant number \|u\| dt / dx at most one` | cites A13a.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13a_continuum/advection.py` | 55 | `flux = [u * c[i] if u >= 0.0 else u * c[(i + 1) % n] for i in range(n)]  # A13a.1.2: the seam's face wraps` | cites A13a.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13a_continuum/advection.py` | 57 | `return [c[i] - ratio * (flux[i] - flux[i - 1]) for i in range(n)]  # A13a.1.2: flux[-1] wraps to the first place` | cites A13a.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13a_continuum/advection.py` | 75 | `return crank_nicolson_step(advected, diffusion_number(diffusivity, dt, dx))  # A13a.1.3: one of each, in turn` | cites A13a.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier13a_continuum/assumptions.py` | 19 | `Assumption(` | id A13a.0.1 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
 | R4 | `engine/tier13a_continuum/assumptions.py` | 33 | `Assumption(` | id A13a.0.2 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
 | R4 | `engine/tier13a_continuum/assumptions.py` | 50 | `Assumption(` | id A13a.0.3 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
@@ -2203,15 +2224,51 @@ The reviewer decides on each flag.
 | R4 | `engine/tier13a_continuum/assumptions.py` | 116 | `Assumption(` | id A13a.1.3 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
 | R4 | `engine/tier13a_continuum/assumptions.py` | 127 | `Assumption(` | id A13a.2.1 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
 | R4 | `engine/tier13a_continuum/assumptions.py` | 151 | `Assumption(` | id A13a.2.2 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `engine/tier13a_continuum/cavity.py` | 20 | `PRESSURE_TOLERANCE = 1e-6  # 1/s: the largest divergence left after the correction (A13a.2.2)` | cites A13a.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13a_continuum/cavity.py` | 21 | `STEADY_TOLERANCE = 1e-3  # 1/s: the largest rate of change of a face velocity at steady state (A13a.2.2)` | cites A13a.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13a_continuum/cavity.py` | 22 | `MAX_SWEEPS = 5000  # A13a.2.2: SOR sweeps before the solver refuses to converge` | cites A13a.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13a_continuum/cavity.py` | 23 | `SOR_OMEGA = 1.8  # over-relaxation of the Poisson sweep, between 1 and 2 (A13a.2.2)` | cites A13a.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13a_continuum/cavity.py` | 39 | `if j < 0:  # A13a.2.2: no slip at y = 0, the ghost is the negative of its neighbour` | cites A13a.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13a_continuum/cavity.py` | 41 | `if j >= n:  # A13a.2.2: no slip at the lid, the ghost makes the mean of its neighbour and 2 U` | cites A13a.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13a_continuum/cavity.py` | 48 | `if i < 0:  # A13a.2.2: no slip at x = 0` | cites A13a.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13a_continuum/cavity.py` | 50 | `if i >= n:  # A13a.2.2: no slip at x = L` | cites A13a.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13a_continuum/cavity.py` | 64 | `dudx = (c - u[i - 1][j]) / h if c >= 0.0 else (u[i + 1][j] - c) / h  # A13a.2.2: upwind in x` | cites A13a.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13a_continuum/cavity.py` | 68 | `us[i][j] = c + dt * (nu * lap - (c * dudx + va * dudy))  # A13a.2.2: the predictor` | cites A13a.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13a_continuum/cavity.py` | 74 | `dvdy = (c - v[i][j - 1]) / h if c >= 0.0 else (v[i][j + 1] - c) / h  # A13a.2.2: upwind in y` | cites A13a.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13a_continuum/cavity.py` | 77 | `vs[i][j] = c + dt * (nu * lap - (ua * dvdx + c * dvdy))  # A13a.2.2: the predictor` | cites A13a.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13a_continuum/cavity.py` | 128 | `if sweep % 4 == 0 and _poisson_residual(phi, b, n, h) <= PRESSURE_TOLERANCE:  # A13a.2.2: the residual check` | cites A13a.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13a_continuum/cavity.py` | 155 | `if n < 4:  # A13a.2.2: the cavity has four or more places per side` | cites A13a.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13a_continuum/cavity.py` | 176 | `if rate <= tolerance:  # A13a.2.2: the steady criterion` | cites A13a.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13a_continuum/cavity.py` | 194 | `if n % 2:  # A13a.2.2: x = 1/2 is a face only for an even number of places` | cites A13a.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13a_continuum/cavity.py` | 206 | `if j == 0 or j == len(values) - 1:  # A13a.2.2: the minimum is interior to the centreline` | cites A13a.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13a_continuum/cavity.py` | 220 | `if not profile[0][0] <= y <= profile[-1][0]:  # A13a.2.2: y between the first and the last cell centre` | cites A13a.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13a_continuum/cavity.py` | 234 | `if not h1 > h2 > h3 or (f1 - f2) * (f2 - f3) <= 0.0:  # A13a.2.2: three refined grids, monotone in h` | cites A13a.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13a_continuum/cavity.py` | 239 | `if gap(lo) * gap(hi) > 0.0:  # A13a.2.2: an order between 0.01 and 8` | cites A13a.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13a_continuum/diffusion.py` | 34 | `if count < 2 or dx <= 0.0:  # A13a.0.1: a grid of two or more places, spaced above zero` | cites A13a.0, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13a_continuum/diffusion.py` | 43 | `if diffusivity <= 0.0 or t <= 0.0:  # A13a.0.2: D above zero, read after the release` | cites A13a.0, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13a_continuum/diffusion.py` | 51 | `if diffusivity <= 0.0 or dt <= 0.0 or dx <= 0.0:  # A13a.0.2` | cites A13a.0, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13a_continuum/diffusion.py` | 58 | `if diffusivity <= 0.0 or dx <= 0.0:  # A13a.0.3` | cites A13a.0, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13a_continuum/diffusion.py` | 73 | `if not 0.0 < r <= 0.5:  # A13a.0.3: dt <= dx^2 / (2 D), that is r <= 1/2` | cites A13a.0, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13a_continuum/diffusion.py` | 85 | `if r <= 0.0:  # A13a.0.4: a positive diffusion number` | cites A13a.0, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13a_continuum/diffusion.py` | 99 | `if n < 2:  # A13a.0.1` | cites A13a.0, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13a_continuum/diffusion.py` | 127 | `if scheme not in STEPS:  # A13a.0.5: the schemes named here, no others` | cites A13a.0, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13a_continuum/diffusion.py` | 144 | `if len(c) != len(exact):  # A13a.0.1` | cites A13a.0, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13a_continuum/diffusion.py` | 152 | `if error_coarse <= 0.0 or error_fine <= 0.0:  # A13a.0.5` | cites A13a.0, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13a_continuum/projection.py` | 27 | `PROJECTION_TOLERANCE = 1e-12  # 1/s: the largest divergence the solver may leave (A13a.2.1)` | cites A13a.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13a_continuum/projection.py` | 28 | `MAX_SWEEPS = 20000  # A13a.2.1: sweeps before the solver refuses to converge` | cites A13a.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13a_continuum/projection.py` | 86 | `if courant > 1.0 + CFL_TOLERANCE:  # A13a.1.1: the Courant number at most one` | cites A13a.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13a_continuum/projection.py` | 109 | `_check_courant(max(abs(x) for row in u for x in row), dt, h)  # A13a.1.1: the u speed` | cites A13a.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13a_continuum/projection.py` | 110 | `_check_courant(max(abs(x) for row in v for x in row), dt, h)  # A13a.1.1: the v speed` | cites A13a.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13a_continuum/projection.py` | 136 | `if n < 3:  # A13a.2.1: a periodic grid of three or more places per side` | cites A13a.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13a_continuum/projection.py` | 145 | `if _worst_residual(p, b, h) <= tolerance:  # A13a.2.1: the residual at or below the tolerance` | cites A13a.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 
-#### `engine/tier13b_relativity` (40)
+#### `engine/tier13b_relativity` (42)
 
 | Rule | File | Line | Code | Reason |
 | --- | --- | ---: | --- | --- |
 | R4 | `engine/tier13b_relativity/assumptions.py` | 13 | `ASSUMPTIONS = (Assumption(` | id A13.1 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
 | R4 | `engine/tier13b_relativity/assumptions.py` | 30 | `Assumption(` | id A13.3 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
 | R4 | `engine/tier13b_relativity/assumptions.py` | 37 | `), Assumption("A13.4", "Frames are related by Lorentz's transformation, below c", "A boost, or a body's speed, whose ...` | id A13.4 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `engine/tier13b_relativity/assumptions.py` | 46 | `Assumption(` | id A13.5 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
 | R4 | `engine/tier13b_relativity/assumptions.py` | 53 | `), Assumption("A13.6", "A body's state is its place and proper velocity", "u = γ v; p = m u; E = γ m c^2; and E^2 = (...` | id A13.6 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
 | R4 | `engine/tier13b_relativity/assumptions.py` | 60 | `Assumption("A13.7", "A force is the rate of change of momentum", "F = dp/dt at every speed; a force held through a st...` | id A13.7 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
 | R4 | `engine/tier13b_relativity/assumptions.py` | 67 | `Assumption("A13.8", "Rest mass includes internal energy", "A body's rest mass is the same in every frame and surely a...` | id A13.8 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
@@ -2229,8 +2286,11 @@ The reviewer decides on each flag.
 | R4 | `engine/tier13b_relativity/dynamics.py` | 148 | `if self._mass is None:  # A13.27: a body without a mass is moved by its given a` | cites A13.27, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier13b_relativity/dynamics.py` | 192 | `if not agrees(direction.magnitude(), ONE):  # A13.18: light moves at c` | cites A13.18, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier13b_relativity/functions.py` | 86 | `if x.upper > LARGEST_EXPONENT:  # A13.5, A0.2` | cites A13.5, A0.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier13b_relativity/functions.py` | 112 | `if x.lower <= 0.0:  # A13.5, A0.11` | cites A13.5, A0.11, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier13b_relativity/functions.py` | 216 | `if reach >= 1.0:  # A13.5, A13.4` | cites A13.5, A13.4, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13b_relativity/functions.py` | 89 | `# A13.5, A0.2: every e^x lies in [0, e^-700], within [0, U] for U = exp_upper(-700) proven` | cites A13.5, A0.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13b_relativity/functions.py` | 91 | `tiny = exp_upper(-LARGEST_EXPONENT) * 0.5  # A13.5, A0.2` | cites A13.5, A0.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13b_relativity/functions.py` | 105 | `centre = _argument_spread(centre, r, lambda: _exp_series(Quantity(reach)).upper * 2.0**k)  # A13.5` | cites A13.5, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13b_relativity/functions.py` | 123 | `if x.lower <= 0.0:  # A13.5, A0.11` | cites A13.5, A0.11, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier13b_relativity/functions.py` | 227 | `if reach >= 1.0:  # A13.5, A13.4` | cites A13.5, A13.4, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier13b_relativity/light_clock.py` | 71 | `if self.length.lower <= 0.0:  # A13.28: two mirrors surely apart` | cites A13.28, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier13b_relativity/light_clock.py` | 74 | `self.gamma = lorentz.gamma_of_speed(velocity.magnitude(), c)  # A13.4: below c` | cites A13.4, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier13b_relativity/light_clock.py` | 76 | `room = c * c - velocity.dot(velocity)  # c^2 - v^2, above zero by A13.4` | cites A13.4, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
@@ -2249,33 +2309,37 @@ The reviewer decides on each flag.
 | R4 | `engine/tier13b_relativity/spacetime.py` | 109 | `if s2.lower > 0.0:  # A13.3: surely above zero` | cites A13.3, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier13b_relativity/spacetime.py` | 111 | `return "lightlike" if lightlike else "undecided"  # A13.3, A13.1` | cites A13.3, A13.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 
-#### `engine/tier1_vectors` (37)
+#### `engine/tier1_vectors` (43)
 
 | Rule | File | Line | Code | Reason |
 | --- | --- | ---: | --- | --- |
 | R4 | `engine/tier1_vectors/angles.py` | 35 | `turns = round(angle.value / (2.0 * PI.value))  # A1.9: whole turns, 2π's range k times` | cites A1.9, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier1_vectors/angles.py` | 55 | `if abs(angle.value) + angle.radius > LARGEST_ANGLE:  # A1.9` | cites A1.9, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier1_vectors/assumptions.py` | 19 | `Assumption(` | id A1.1 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `engine/tier1_vectors/assumptions.py` | 32 | `Assumption(` | id A1.2 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `engine/tier1_vectors/assumptions.py` | 70 | `Assumption(` | id A1.4 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `engine/tier1_vectors/assumptions.py` | 77 | `Assumption(` | id A1.5 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `engine/tier1_vectors/assumptions.py` | 90 | `Assumption(` | id A1.6 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `engine/tier1_vectors/assumptions.py` | 112 | `Assumption(` | id A1.7 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `engine/tier1_vectors/assumptions.py` | 120 | `Assumption(` | id A1.8 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `engine/tier1_vectors/assumptions.py` | 133 | `Assumption(` | id A1.9 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `engine/tier1_vectors/assumptions.py` | 146 | `Assumption(` | id A1.10 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `engine/tier1_vectors/assumptions.py` | 154 | `Assumption(` | id A1.11 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `engine/tier1_vectors/assumptions.py` | 161 | `Assumption(` | id A1.12 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `engine/tier1_vectors/assumptions.py` | 175 | `Assumption(` | id A1.13 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `engine/tier1_vectors/assumptions.py` | 208 | `Assumption(` | id A1.22 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `engine/tier1_vectors/assumptions.py` | 237 | `Assumption(` | id A1.24 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `engine/tier1_vectors/assumptions.py` | 24 | `Assumption(` | id A1.1 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `engine/tier1_vectors/assumptions.py` | 37 | `Assumption(` | id A1.2 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `engine/tier1_vectors/assumptions.py` | 75 | `Assumption(` | id A1.4 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `engine/tier1_vectors/assumptions.py` | 82 | `Assumption(` | id A1.5 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `engine/tier1_vectors/assumptions.py` | 95 | `Assumption(` | id A1.6 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `engine/tier1_vectors/assumptions.py` | 118 | `Assumption(` | id A1.7 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `engine/tier1_vectors/assumptions.py` | 126 | `Assumption(` | id A1.8 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `engine/tier1_vectors/assumptions.py` | 139 | `Assumption(` | id A1.9 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `engine/tier1_vectors/assumptions.py` | 152 | `Assumption(` | id A1.10 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `engine/tier1_vectors/assumptions.py` | 160 | `Assumption(` | id A1.11 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `engine/tier1_vectors/assumptions.py` | 167 | `Assumption(` | id A1.12 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `engine/tier1_vectors/assumptions.py` | 181 | `Assumption(` | id A1.13 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `engine/tier1_vectors/assumptions.py` | 214 | `Assumption(` | id A1.22 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `engine/tier1_vectors/assumptions.py` | 243 | `Assumption(` | id A1.24 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
 | R4 | `engine/tier1_vectors/curvilinear.py` | 32 | `PER_SECOND = SECOND**-1  # a rate of turning, rad/s, a radian being a plain number (A1.9)` | cites A1.9, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier1_vectors/curvilinear.py` | 36 | `UP = Vector2(Quantity(0.0), ONE)  # ŷ, the unit vector up (A1.10)` | cites A1.10, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier1_vectors/curvilinear.py` | 75 | `if not r.axes == v.axes == a.axes:  # A1.20, A1.2` | cites A1.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier1_vectors/curvilinear.py` | 199 | `return reduced(rate * t)  # kut, within half a turn (A1.9)` | cites A1.9, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier1_vectors/curvilinear.py` | 251 | `if out.normal.lower > 0.0:  # A1.22: N and ρ only where the path surely turns` | cites A1.22, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier1_vectors/curvilinear.py` | 303 | `return middle.widened_by(_each_axis(jerk * h * h / 6.0, middle.axes))  # A1.24` | cites A1.24, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier1_vectors/curvilinear.py` | 316 | `return second.widened_by(_each_axis(snap * h * h / 12.0, second.axes))  # A1.24` | cites A1.24, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier1_vectors/curvilinear.py` | 129 | `# triangle inequality: \|jerk\| ≤ \|R\| (\|θ̇\|³ + 3 \|θ̇\| \|θ̈\|), R signed (A1.24)` | cites A1.24, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier1_vectors/curvilinear.py` | 131 | `# snap = R (θ̇⁴ - 3 θ̈²) ê_r - 6 R θ̇² θ̈ ê_θ: \|snap\| ≤ \|R\| (θ̇⁴ + 6 θ̇² \|θ̈\| + 3 θ̈²) (A1.24)` | cites A1.24, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier1_vectors/curvilinear.py` | 175 | `return abs(radius) * abs(rate) ** order  # the hub moves uniformly, so \|r⁽ⁿ⁾\| = \|R\| \|ω\|ⁿ (A1.24)` | cites A1.24, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier1_vectors/curvilinear.py` | 201 | `return reduced(rate * t)  # kut, within half a turn (A1.9)` | cites A1.9, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier1_vectors/curvilinear.py` | 204 | `return abs(amplitude) * abs(rate) ** order  # \|dⁿ/dtⁿ A sin(kut)\| ≤ \|A\| \|ku\|ⁿ (A1.24)` | cites A1.24, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier1_vectors/curvilinear.py` | 253 | `if out.normal.lower > 0.0:  # A1.22: N and ρ only where the path surely turns` | cites A1.22, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier1_vectors/curvilinear.py` | 305 | `return middle.widened_by(_each_axis(jerk * h * h / 6.0, middle.axes))  # A1.24` | cites A1.24, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier1_vectors/curvilinear.py` | 318 | `return second.widened_by(_each_axis(snap * h * h / 12.0, second.axes))  # A1.24` | cites A1.24, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier1_vectors/handedness.py` | 19 | `RIGHT = 1  # the handedness of a frame whose triple product is positive (A1.27)` | cites A1.27, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier1_vectors/handedness.py` | 20 | `LEFT = -1  # a frame whose triple product is negative (A1.27)` | cites A1.27, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier1_vectors/handedness.py` | 34 | `return -found  # A1.27: a left-handed frame reverses every cross product` | cites A1.27, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
@@ -2286,12 +2350,14 @@ The reviewer decides on each flag.
 | R4 | `engine/tier1_vectors/vector.py` | 41 | `if component.dimension != dimension:  # A1.4` | cites A1.4, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier1_vectors/vector.py` | 46 | `raise AttributeError("a Vector cannot be changed once made")  # A1.11` | cites A1.11, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier1_vectors/vector.py` | 80 | `if type(other) is not type(self):  # A1.1: each kind of vector is a space of its own` | cites A1.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier1_vectors/vector.py` | 130 | `if other.axes != self.axes:  # A1.2` | cites A1.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier1_vectors/vector.py` | 156 | `if other.axes != self.axes:  # A1.2` | cites A1.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier1_vectors/vector.py` | 162 | `if self.axes != 3:  # A1.6: a cross product is of two vectors in a plane or in space` | cites A1.6, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier1_vectors/vector.py` | 226 | `def __eq__(self, other):  # A1.11` | cites A1.11, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier1_vectors/vector.py` | 130 | `if type(other) is not type(self):  # A1.1: each kind of vector is a space of its own` | cites A1.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier1_vectors/vector.py` | 135 | `if other.axes != self.axes:  # A1.2` | cites A1.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier1_vectors/vector.py` | 161 | `if type(other) is not type(self):  # A1.1: each kind of vector is a space of its own` | cites A1.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier1_vectors/vector.py` | 166 | `if other.axes != self.axes:  # A1.2` | cites A1.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier1_vectors/vector.py` | 172 | `if self.axes != 3:  # A1.6: a cross product is of two vectors in a plane or in space` | cites A1.6, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier1_vectors/vector.py` | 236 | `def __eq__(self, other):  # A1.11` | cites A1.11, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 
-#### `engine/tier2_dynamics` (29)
+#### `engine/tier2_dynamics` (26)
 
 | Rule | File | Line | Code | Reason |
 | --- | --- | ---: | --- | --- |
@@ -2307,17 +2373,14 @@ The reviewer decides on each flag.
 | R4 | `engine/tier2_dynamics/closed_form.py` | 24 | `NEWTONS = Quantity(0.0, RESISTANCE)  # ours: no medium sets the speed, F = m a (A2.3)` | cites A2.3, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier2_dynamics/closed_form.py` | 25 | `THICKEST = 1e6  # the largest medium a universe may bend A2.3 to, kg/s` | cites A2.3, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier2_dynamics/closed_form.py` | 32 | `if resistance.value == 0.0 and resistance.radius == 0.0:  # A2.3: ours` | cites A2.3, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier2_dynamics/closed_form.py` | 34 | `if resistance.lower <= 0.0 or resistance.upper > THICKEST:  # A2.3: Aristotle's medium` | cites A2.3, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier2_dynamics/closed_form.py` | 56 | `if signs not in SIGNS:  # A2.2` | cites A2.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier2_dynamics/closed_form.py` | 61 | `ISOTROPIC = Quantity(0.0, Dimension())  # ours: inertia the same in every direction (A2.21)` | cites A2.21, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier2_dynamics/closed_form.py` | 62 | `MOST_ANISOTROPY = 1.0  # the largest share δ a universe may bend A2.21 to` | cites A2.21, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier2_dynamics/closed_form.py` | 69 | `if share.lower <= -0.5 or share.upper > MOST_ANISOTROPY:  # A2.21: a mass tensor kept positive` | cites A2.21, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier2_dynamics/closed_form.py` | 87 | `if anisotropy.value == 0.0 and anisotropy.radius == 0.0:  # A2.21: ours, one inertia` | cites A2.21, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier2_dynamics/closed_form.py` | 90 | `along = net_force[1] * (anisotropy / (1.0 + anisotropy))  # A2.21: M⁻¹'s part along ŷ` | cites A2.21, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier2_dynamics/closed_form.py` | 103 | `return field * checked_mass(mass, signs)  # A2.2, as the universe has it` | cites A2.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier2_dynamics/closed_form.py` | 117 | `if checked_signs(signs) == POSITIVE and mass.lower <= 0.0:  # A2.2, as the universe has it` | cites A2.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier2_dynamics/frames.py` | 28 | `m = closed_form.checked_mass(mass, signs)  # A2.2, as the universe has it` | cites A2.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier2_dynamics/frames.py` | 39 | `return _vector(seen_acceleration) - closed_form.acceleration(counted_force, mass)  # A2.10` | cites A2.10, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier2_dynamics/closed_form.py` | 57 | `if signs not in SIGNS:  # A2.2` | cites A2.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier2_dynamics/closed_form.py` | 62 | `ISOTROPIC = Quantity(0.0, Dimension())  # ours: inertia the same in every direction (A2.21)` | cites A2.21, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier2_dynamics/closed_form.py` | 63 | `MOST_ANISOTROPY = 1.0  # the largest share δ a universe may bend A2.21 to` | cites A2.21, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier2_dynamics/closed_form.py` | 88 | `if anisotropy.value == 0.0 and anisotropy.radius == 0.0:  # A2.21: ours, one inertia` | cites A2.21, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier2_dynamics/closed_form.py` | 92 | `along = net_force[1] * (anisotropy / (1.0 + anisotropy))  # A2.21: M⁻¹'s part along ŷ` | cites A2.21, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier2_dynamics/closed_form.py` | 105 | `return field * checked_mass(mass, signs)  # A2.2, as the universe has it` | cites A2.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier2_dynamics/frames.py` | 34 | `m = closed_form.checked_mass(mass, signs)  # A2.2, as the universe has it` | cites A2.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier2_dynamics/frames.py` | 46 | `return _vector(seen_acceleration) - closed_form.acceleration(counted_force, mass)  # A2.10` | cites A2.10, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier2_dynamics/particle.py` | 27 | `if not isinstance(x, Vector):  # A1.2: a particle's place is a vector` | cites A1.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier2_dynamics/particle.py` | 31 | `self._signs = closed_form.checked_signs(signs)  # A2.2, as the universe has it` | cites A2.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier2_dynamics/particle.py` | 32 | `self._mass = closed_form.checked_mass(mass, signs)  # A2.2` | cites A2.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
@@ -2367,7 +2430,7 @@ The reviewer decides on each flag.
 | R4 | `engine/tier4_momentum/descartes.py` | 27 | `# the error of its step (A4.9), far larger than rounding; a difference beyond it is a difference` | cites A4.9, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier4_momentum/momentum.py` | 27 | `return velocity * checked_mass(mass, signs)  # A2.2, as the universe has it` | cites A2.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier4_momentum/rocket.py` | 54 | `mass = checked_mass(mass, signs)  # A2.2, as the universe has it` | cites A2.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier4_momentum/rocket.py` | 101 | `mass, part = checked_mass(mass, signs), checked_mass(part, signs)  # A2.2` | cites A2.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier4_momentum/rocket.py` | 106 | `mass, part = checked_mass(mass, signs), checked_mass(part, signs)  # A2.2` | cites A2.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 
 #### `engine/tier5_gravitation` (132)
 
@@ -2386,14 +2449,14 @@ The reviewer decides on each flag.
 | R4 | `engine/tier5_gravitation/assumptions.py` | 348 | `Assumption(` | id A5.23 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
 | R4 | `engine/tier5_gravitation/assumptions.py` | 371 | `Assumption(` | id A5.24 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
 | R4 | `engine/tier5_gravitation/assumptions.py` | 398 | `Assumption(` | id A5.25 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `engine/tier5_gravitation/assumptions.py` | 422 | `Assumption(` | id A5.29 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `engine/tier5_gravitation/assumptions.py` | 452 | `Assumption(` | id A5.32 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `engine/tier5_gravitation/assumptions.py` | 510 | `Assumption(` | id A5.41 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `engine/tier5_gravitation/assumptions.py` | 535 | `Assumption(` | id A5.42 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `engine/tier5_gravitation/calculus.py` | 18 | `_LAST_TAG = [0]  # A5.18: the last seed's tag; each new seed's is one more` | cites A5.18, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier5_gravitation/calculus.py` | 75 | `if other is self:  # A0.20: one number less itself is exactly zero, slope and all` | cites A0.20, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier5_gravitation/calculus.py` | 258 | `if x.axes < 2:  # A1.14: a curl needs two axes at least` | cites A1.14, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier5_gravitation/calculus.py` | 261 | `if x.axes > 3:  # A1.14 bent: the exterior derivative's parts, one per pair of axes` | cites A1.14, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier5_gravitation/assumptions.py` | 454 | `Assumption(` | id A5.32 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `engine/tier5_gravitation/assumptions.py` | 512 | `Assumption(` | id A5.41 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `engine/tier5_gravitation/assumptions.py` | 537 | `Assumption(` | id A5.42 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `engine/tier5_gravitation/calculus.py` | 23 | `_LAST_TAG = [0]  # A5.18: the last seed's tag; each new seed's is one more` | cites A5.18, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier5_gravitation/calculus.py` | 80 | `if other is self:  # A0.20: one number less itself is exactly zero, slope and all` | cites A0.20, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier5_gravitation/calculus.py` | 176 | `require(angle, DIMENSIONLESS, "an angle")  # A1.9` | cites A1.9, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier5_gravitation/calculus.py` | 264 | `if x.axes < 2:  # A1.14: a curl needs two axes at least` | cites A1.14, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier5_gravitation/calculus.py` | 267 | `if x.axes > 3:  # A1.14 bent: the exterior derivative's parts, one per pair of axes` | cites A1.14, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier5_gravitation/enclosure.py` | 18 | `UP = 1.0 + 2.0**-40  # A5.25: a float sum of at most 4096 nonnegative terms, made a bound` | cites A5.25, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier5_gravitation/enclosure.py` | 19 | `BLOCK = 8  # A5.25: the steps a young parallelepiped gathers before it is frozen` | cites A5.25, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier5_gravitation/enclosure.py` | 24 | `# Lists of floats: the numbers mix dimensions (A1.4), and A5.25's margins count the rounding.` | cites A1.4, A5.25, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
@@ -2469,7 +2532,7 @@ The reviewer decides on each flag.
 | R4 | `engine/tier5_gravitation/long_run.py` | 65 | `if x.axes != 3 or v.axes != 3:  # A5.29: the sky has three axes` | cites A5.29, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier5_gravitation/long_run.py` | 100 | `if not r2 > 0.0:  # A5.29: two bodies at one place have no pull defined` | cites A5.29, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier5_gravitation/long_run.py` | 114 | `if not h > 0.0:  # A5.29: time only steps forward` | cites A5.29, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier5_gravitation/long_run.py` | 132 | `if abs(count * h - duration) > 1e-9 * abs(duration) + 1e-9:  # A5.29: whole steps only` | cites A5.29, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier5_gravitation/long_run.py` | 216 | `if not h > 0.0 or not duration >= 0.0:  # A5.29: time only steps forward` | cites A5.29, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier5_gravitation/oblate.py` | 53 | `left_out = abs(rate) * (TRUNCATION * share.upper)  # A5.46: the first order's range` | cites A5.46, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier5_gravitation/sensitivity.py` | 24 | `SEED_SHARE = 2.0**-40  # A5.23: a range wider than this share of its size is seeded` | cites A5.23, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier5_gravitation/sensitivity.py` | 44 | `# Lists of floats: the World's state is m numbers of mixed dimensions (A1.4), bounded by A5.25.` | cites A1.4, A5.25, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
@@ -2506,7 +2569,7 @@ The reviewer decides on each flag.
 | R4 | `engine/tier5_gravitation/units.py` | 52 | `EARTH_EQUATORIAL_RADIUS = Quantity(6378136.6, Dimension(length=1), radius=SIGMAS * 0.1)  # A5.46` | cites A5.46, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier5_gravitation/units.py` | 53 | `OBLATENESS = {"earth": (EARTH_J2, EARTH_EQUATORIAL_RADIUS)}  # A5.46: degree 2, by planet` | cites A5.46, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 
-#### `engine/tier6_rotation` (40)
+#### `engine/tier6_rotation` (41)
 
 | Rule | File | Line | Code | Reason |
 | --- | --- | ---: | --- | --- |
@@ -2528,28 +2591,29 @@ The reviewer decides on each flag.
 | R4 | `engine/tier6_rotation/body.py` | 132 | `self.apply_force(force)  # A6.14: the whole body feels the push in this step` | cites A6.14, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier6_rotation/body.py` | 164 | `super().step(dt)  # A6.14: the centre and every point with it, at once` | cites A6.14, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier6_rotation/closed_form.py` | 55 | `mass = checked_mass(mass, signs)  # A2.2, as the universe has it` | cites A2.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier6_rotation/closed_form_space.py` | 28 | `return between(b, a)  # A6.20: the mean lies between the iterates` | cites A6.20, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier6_rotation/closed_form_space.py` | 34 | `if (i2 - i1).lower <= 0.0 or (i3 - i2).lower <= 0.0:  # A6.20: Jacobi's case` | cites A6.20, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier6_rotation/closed_form_space.py` | 61 | `else:  # A6.20: on the separatrix the period is infinite` | cites A6.20, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier6_rotation/closed_form_space.py` | 44 | `if width >= prev_span:  # A6.20: not narrower, so the step before was the narrowest` | cites A6.20, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier6_rotation/closed_form_space.py` | 47 | `return between(prev_b, prev_a)  # A6.20: the mean lies in the span of the iterates` | cites A6.20, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier6_rotation/closed_form_space.py` | 53 | `if (i2 - i1).lower <= 0.0 or (i3 - i2).lower <= 0.0:  # A6.20: Jacobi's case` | cites A6.20, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier6_rotation/closed_form_space.py` | 80 | `else:  # A6.20: on the separatrix the period is infinite` | cites A6.20, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier6_rotation/frames.py` | 67 | `m = closed_form.checked_mass(mass, signs)  # A2.2, as the universe has it` | cites A2.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier6_rotation/planet_frame.py` | 29 | `POLE = Vector3(_ZERO, _ZERO, _ONE)  # k, the planet's axis, the scene's last (A5.45)` | cites A5.45, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier6_rotation/planet_frame.py` | 36 | `reduced = angles.reduced(angle)  # A1.9: whole turns first` | cites A1.9, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier6_rotation/shapes.py` | 45 | `return checked_mass(mass, signs) * self.radius * self.radius * 0.5  # A2.2, as the universe has it` | cites A2.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier6_rotation/shapes.py` | 49 | `return [(checked_mass(mass, signs), Vector.zero(2, METRE))]  # A2.2, as the universe has it` | cites A2.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier6_rotation/shapes.py` | 69 | `return checked_mass(mass, signs) * self.radius * self.radius * 0.4  # A2.2` | cites A2.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier6_rotation/shapes.py` | 69 | `return checked_mass(mass, signs) * self.radius * self.radius * 2.0 / 5.0  # A2.2` | cites A2.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier6_rotation/shapes.py` | 90 | `return checked_mass(mass, signs) * self.radius * self.radius  # A2.2, as the universe has it` | cites A2.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier6_rotation/shapes.py` | 111 | `return checked_mass(mass, signs) * (w * w + h * h) / 12.0  # A2.2, as the universe has it` | cites A2.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier6_rotation/shapes.py` | 115 | `return [(checked_mass(mass, signs), Vector.zero(2, METRE))]  # A2.2, as the universe has it` | cites A2.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier6_rotation/shapes.py` | 134 | `return checked_mass(mass, signs) * self.length * self.length * 0.25  # A2.2, as the universe has it` | cites A2.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier6_rotation/shapes.py` | 138 | `half = checked_mass(mass, signs) * 0.5  # A2.2, as the universe has it` | cites A2.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier6_rotation/space.py` | 30 | `UNIT_DRIFT = 1e-9  # the largest \|q\|² - 1 a step may leave before normalisation (A6.17)` | cites A6.17, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier6_rotation/space.py` | 31 | `RICHARDSON = 16.0 / 15.0  # 2^p / (2^p - 1) for the Runge-Kutta method of order p = 4 (A6.18)` | cites A6.18, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier6_rotation/space.py` | 32 | `NO_SPIN = (  # A2.2 bent: a body in space turns about principal moments above zero` | cites A2.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier6_rotation/space.py` | 62 | `m = checked_mass(mass, signs, NO_SPIN)  # A2.2, as the universe has it` | cites A2.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier6_rotation/space.py` | 104 | `m = checked_mass(mass, signs, NO_SPIN)  # A2.2, as the universe has it` | cites A2.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier6_rotation/space.py` | 201 | `self.checked_unit()  # A6.17` | cites A6.17, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier6_rotation/space.py` | 267 | `self.mass = checked_mass(mass, signs, NO_SPIN)  # A2.2, as the universe has it` | cites A2.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier6_rotation/space.py` | 332 | `# A6.18: the estimate, plus 16 units of rounding of each component for every step run` | cites A6.18, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier6_rotation/space.py` | 31 | `UNIT_DRIFT = 1e-9  # A6.17: a guard of the estimate path in _rk4; its derivation is Sprint 11's` | cites A6.17, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier6_rotation/space.py` | 32 | `RICHARDSON = 16.0 / 15.0  # 2^p / (2^p - 1) for the Runge-Kutta method of order p = 4 (A6.18)` | cites A6.18, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier6_rotation/space.py` | 33 | `NO_SPIN = (  # A2.2 bent: a body in space turns about principal moments above zero` | cites A2.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier6_rotation/space.py` | 63 | `m = checked_mass(mass, signs, NO_SPIN)  # A2.2, as the universe has it` | cites A2.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier6_rotation/space.py` | 105 | `m = checked_mass(mass, signs, NO_SPIN)  # A2.2, as the universe has it` | cites A2.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier6_rotation/space.py` | 203 | `self.checked_unit()  # A6.17` | cites A6.17, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier6_rotation/space.py` | 269 | `self.mass = checked_mass(mass, signs, NO_SPIN)  # A2.2, as the universe has it` | cites A2.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier6_rotation/space.py` | 334 | `# A6.18: the estimate, plus 16 units of rounding of each component for every step run` | cites A6.18, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 
 #### `engine/tier7_collision` (55)
 
@@ -2723,7 +2787,7 @@ The reviewer decides on each flag.
 | R4 | `engine/tier8_constraints/within.py` | 146 | `if reach >= tier7.line_length(manifold, bodies, i, j):  # A8.8: Dunkl-Williams' room` | cites A8.8, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier8_constraints/within.py` | 150 | `if point.clipped:  # a clipped point slides along its edge (A7.10)` | cites A7.10, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 
-#### `engine/tier9_oscillation` (56)
+#### `engine/tier9_oscillation` (59)
 
 | Rule | File | Line | Code | Reason |
 | --- | --- | ---: | --- | --- |
@@ -2750,7 +2814,10 @@ The reviewer decides on each flag.
 | R4 | `engine/tier9_oscillation/elliptic.py` | 21 | `if a.lower <= 0.0 or b.lower <= 0.0:  # A9.23: the mean of two positive numbers` | cites A9.23, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier9_oscillation/functions.py` | 34 | `r = x - LN2 * turns if turns else x  # A9.5: ln 2's range counted n times` | cites A9.5, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier9_oscillation/functions.py` | 43 | `tail = abs(term).upper / (1.0 - abs(r.value))  # A9.5: everything the series left out` | cites A9.5, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
-| R4 | `engine/tier9_oscillation/functions.py` | 72 | `tail = abs(term).upper / shrink  # A9.5: everything the series left out` | cites A9.5, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier9_oscillation/functions.py` | 47 | `# The roundings of the products and sums are within _up's 2^-50 in widened_by (A0.8).` | cites A0.8, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier9_oscillation/functions.py` | 48 | `if r.radius > 0.0:  # A9.5: ρ = 0 spreads nothing, e^0 − 1 = 0` | cites A9.5, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier9_oscillation/functions.py` | 49 | `spread = (total.upper + tail) * (r.radius * exp(Quantity(r.radius)).upper)  # A9.5` | cites A9.5, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `engine/tier9_oscillation/functions.py` | 79 | `tail = abs(term).upper / shrink  # A9.5: everything the series left out` | cites A9.5, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier9_oscillation/linear.py` | 32 | `STABLE = 2.0  # Verlet and symplectic Euler are stable while omega dt < 2 (A9.7)` | cites A9.7, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier9_oscillation/spring.py` | 18 | `OURS = "positive"  # A9.1 in our universe: a spring pulls back toward its rest length` | cites A9.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier9_oscillation/spring.py` | 19 | `SIGNS = (OURS, "either sign")  # A9.1 bent (A0.43): a stiffness below zero pushes away from it` | cites A9.1, A0.43, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
@@ -2784,7 +2851,7 @@ The reviewer decides on each flag.
 | R4 | `engine/tier9_oscillation/units.py` | 23 | `VISCOSITY = NEWTON * SECOND / (METRE * METRE)  # a fluid's dynamic viscosity, Pa s (A9.27)` | cites A9.27, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `engine/tier9_oscillation/units.py` | 24 | `AREA = METRE * METRE  # a body's cross-section facing the flow (A9.27)` | cites A9.27, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 
-#### `simulation` (978)
+#### `simulation` (992)
 
 | Rule | File | Line | Code | Reason |
 | --- | --- | ---: | --- | --- |
@@ -2806,75 +2873,75 @@ The reviewer decides on each flag.
 | R4 | `simulation/assumptions.py` | 179 | `Assumption(` | id A0.37 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
 | R4 | `simulation/assumptions.py` | 186 | `Assumption(` | id A0.38 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
 | R4 | `simulation/assumptions.py` | 194 | `Assumption(` | id A0.39 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 350 | `Assumption(` | id A1.15 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 364 | `Assumption(` | id A1.16 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 377 | `Assumption(` | id A1.17 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 389 | `Assumption(` | id A1.18 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 401 | `Assumption(` | id A1.19 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 499 | `Assumption(` | id A2.11 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 517 | `Assumption(` | id A2.12 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 536 | `Assumption(` | id A2.13 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 549 | `Assumption(` | id A2.14 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 563 | `Assumption(` | id A2.15 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 572 | `Assumption(` | id A2.16 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 583 | `Assumption(` | id A2.17 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 726 | `Assumption(` | id A3.8 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 739 | `Assumption(` | id A3.9 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 751 | `Assumption(` | id A3.10 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 768 | `Assumption(` | id A3.11 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 798 | `Assumption(` | id A4.8 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 806 | `Assumption(` | id A4.9 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 819 | `Assumption(` | id A4.10 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 839 | `Assumption(` | id A4.11 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 850 | `Assumption(` | id A4.12 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 916 | `Assumption(` | id A5.7 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 930 | `Assumption(` | id A5.8 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 967 | `Assumption(` | id A5.10 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 999 | `Assumption(` | id A6.10 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1007 | `Assumption(` | id A6.11 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1026 | `Assumption(` | id A6.12 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1081 | `Assumption(` | id A5.14 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1093 | `Assumption(` | id A5.15 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1120 | `Assumption(` | id A5.16 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1143 | `Assumption(` | id A5.17 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1153 | `Assumption(` | id A5.22 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1168 | `Assumption(` | id A5.26 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1218 | `Assumption(` | id A5.28 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1291 | `Assumption(` | id A5.44 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1310 | `Assumption(` | id A5.51 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1348 | `Assumption(` | id A7.13 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1374 | `Assumption(` | id A7.15 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1393 | `Assumption(` | id A7.16 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1427 | `Assumption(` | id A7.18 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1449 | `Assumption(` | id A7.20 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1459 | `Assumption(` | id A7.21 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1478 | `Assumption(` | id A7.22 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1503 | `Assumption(` | id A10.17 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1513 | `Assumption(` | id A10.18 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1531 | `Assumption(` | id A10.20 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1540 | `Assumption(` | id A10.21 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1579 | `Assumption(` | id A11.16 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1601 | `Assumption(` | id A11.17 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1620 | `Assumption(` | id A11.18 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1691 | `Assumption(` | id A13.14 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1703 | `Assumption(` | id A13.15 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1713 | `Assumption(` | id A13.16 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1725 | `Assumption(` | id A13.19 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1734 | `Assumption(` | id A13.20 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1751 | `Assumption(` | id A13.22 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1759 | `Assumption(` | id A13.25 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1767 | `Assumption(` | id A13.27 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1809 | `Assumption(` | id A11.49 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1853 | `Assumption(` | id A11.52 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1870 | `Assumption(` | id A11.45 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1886 | `Assumption(` | id A11.53 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1915 | `Assumption(` | id A9.18 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1926 | `Assumption(` | id A9.19 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1935 | `Assumption(` | id A9.20 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1949 | `Assumption(` | id A9.21 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1958 | `Assumption(` | id A9.22 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 1967 | `Assumption(` | id A9.24 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
-| R4 | `simulation/assumptions.py` | 2004 | `Assumption(` | id A9.28 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 317 | `Assumption(` | id A1.15 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 331 | `Assumption(` | id A1.16 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 344 | `Assumption(` | id A1.17 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 356 | `Assumption(` | id A1.18 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 368 | `Assumption(` | id A1.19 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 395 | `Assumption(` | id A2.11 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 413 | `Assumption(` | id A2.12 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 432 | `Assumption(` | id A2.13 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 445 | `Assumption(` | id A2.14 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 459 | `Assumption(` | id A2.15 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 468 | `Assumption(` | id A2.16 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 479 | `Assumption(` | id A2.17 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 622 | `Assumption(` | id A3.8 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 635 | `Assumption(` | id A3.9 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 647 | `Assumption(` | id A3.10 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 664 | `Assumption(` | id A3.11 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 694 | `Assumption(` | id A4.8 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 702 | `Assumption(` | id A4.9 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 715 | `Assumption(` | id A4.10 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 735 | `Assumption(` | id A4.11 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 746 | `Assumption(` | id A4.12 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 812 | `Assumption(` | id A5.7 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 826 | `Assumption(` | id A5.8 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 863 | `Assumption(` | id A5.10 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 895 | `Assumption(` | id A6.10 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 903 | `Assumption(` | id A6.11 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 922 | `Assumption(` | id A6.12 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 977 | `Assumption(` | id A5.14 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 989 | `Assumption(` | id A5.15 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 1016 | `Assumption(` | id A5.16 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 1039 | `Assumption(` | id A5.17 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 1049 | `Assumption(` | id A5.22 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 1064 | `Assumption(` | id A5.26 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 1114 | `Assumption(` | id A5.28 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 1187 | `Assumption(` | id A5.44 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 1206 | `Assumption(` | id A5.51 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 1244 | `Assumption(` | id A7.13 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 1270 | `Assumption(` | id A7.15 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 1289 | `Assumption(` | id A7.16 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 1323 | `Assumption(` | id A7.18 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 1345 | `Assumption(` | id A7.20 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 1355 | `Assumption(` | id A7.21 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 1374 | `Assumption(` | id A7.22 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 1399 | `Assumption(` | id A10.17 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 1409 | `Assumption(` | id A10.18 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 1427 | `Assumption(` | id A10.20 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 1436 | `Assumption(` | id A10.21 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 1475 | `Assumption(` | id A11.16 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 1497 | `Assumption(` | id A11.17 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 1516 | `Assumption(` | id A11.18 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 1587 | `Assumption(` | id A13.14 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 1599 | `Assumption(` | id A13.15 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 1609 | `Assumption(` | id A13.16 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 1621 | `Assumption(` | id A13.19 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 1630 | `Assumption(` | id A13.20 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 1647 | `Assumption(` | id A13.22 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 1655 | `Assumption(` | id A13.25 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 1663 | `Assumption(` | id A13.27 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 1705 | `Assumption(` | id A11.49 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 1749 | `Assumption(` | id A11.52 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 1766 | `Assumption(` | id A11.45 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 1782 | `Assumption(` | id A11.53 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 1811 | `Assumption(` | id A9.18 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 1822 | `Assumption(` | id A9.19 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 1831 | `Assumption(` | id A9.20 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 1845 | `Assumption(` | id A9.21 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 1854 | `Assumption(` | id A9.22 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 1863 | `Assumption(` | id A9.24 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
+| R4 | `simulation/assumptions.py` | 1900 | `Assumption(` | id A9.28 has no enforcing citation: no other file in engine/ or simulation/ cites it on a line whose raise, assert or require, check or refuse call names it in its failure |
 | R4 | `simulation/bends.py` | 16 | `# --- Tier 1: the metric of space (A1.3, A5.14) ---------------------------------------------` | cites A1.3, A5.14, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `simulation/bends.py` | 48 | `# --- Tier 1: the norm of a vector's length (A1.26) -----------------------------------------` | cites A1.26, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `simulation/bends.py` | 94 | `if held:  # A1.26: a contact's energies are read by Euclid's norm alone` | cites A1.26, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
@@ -2905,6 +2972,7 @@ The reviewer decides on each flag.
 | R4 | `simulation/bodies_in_space.py` | 166 | `signs=self.rule("A2.2"))  # fmt: skip  # A2.2, as the universe has it` | cites A2.2, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `simulation/brownian.py` | 33 | `MOST_GRAINS = 10_000  # A12.89: a reading of every grain fits a frame` | cites A12.89, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `simulation/brownian.py` | 34 | `MOST_DEPARTURE = 1e-3  # A12.87: the walk's model error, relative, at most this` | cites A12.87, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `simulation/brownian.py` | 48 | `# A13a.1.1: a current's velocity along the first axis, carrying every grain; None in still water` | cites A13a.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `simulation/brownian.py` | 53 | `self.drag = brownian.drag_coefficient(eta, a)  # A12.85` | cites A12.85, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `simulation/brownian.py` | 56 | `)  # fmt: skip  A12.86` | cites A12.86, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `simulation/brownian.py` | 60 | `# √(2 D t) an axis, with the range its inputs carry (A12.86, A12.87)` | cites A12.86, A12.87, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
@@ -2912,10 +2980,12 @@ The reviewer decides on each flag.
 | R4 | `simulation/brownian.py` | 82 | `if not self.kicks:  # A12.90 bent: each grain keeps a velocity drawn at T` | cites A12.90, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `simulation/brownian.py` | 103 | `if self.kicks:  # A12.90: the liquid kicks the grain, each interval one Gaussian step` | cites A12.90, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `simulation/brownian.py` | 105 | `else:  # A12.90 bent: no kicks, a straight flight` | cites A12.90, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `simulation/brownian.py` | 107 | `# A13a.1.1: the current carries each grain by its drift times the interval, the walk added` | cites A13a.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `simulation/brownian.py` | 137 | `if mean <= 0.0:  # A12.86: grains that never moved count no atoms` | cites A12.86, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `simulation/brownian.py` | 161 | `raise ValueError(f"1 to {MOST_GRAINS} grains, not {count!r}")  # A12.89` | cites A12.89, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `simulation/brownian.py` | 162 | `if axes not in (1, 2, 3):  # A12.89: a line, a plane or space` | cites A12.89, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `simulation/brownian.py` | 166 | `if value.lower <= 0.0:  # A12.85, A12.86` | cites A12.85, A12.86, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `simulation/brownian.py` | 168 | `if drift is not None:  # A13a.1.1: a current's speed along the first axis, as a velocity` | cites A13a.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `simulation/brownian.py` | 170 | `kicks = self.rule("A12.90")  # A12.90: the liquid kicks its grains, as the universe has it` | cites A12.90, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `simulation/brownian.py` | 180 | `system.kicks = scene.rule("A12.90")  # A12.90, as the universe has it` | cites A12.90, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `simulation/brownian.py` | 189 | `if value.lower <= 0.0:  # A12.85` | cites A12.85, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
@@ -3161,7 +3231,18 @@ The reviewer decides on each flag.
 | R4 | `simulation/gases.py` | 348 | `if arithmetic not in ARITHMETICS:  # A12.27` | cites A12.27, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `simulation/gases.py` | 362 | `probe = walls.Plane("probe", 0, 0.0, kind=kind, temperature=kelvin)  # A12.17: checked` | cites A12.17, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `simulation/gases.py` | 377 | `probe = walls.Plane("probe", 0, 0.0, kind=kind, temperature=kelvin)  # A12.17: checked` | cites A12.17, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `simulation/grid_field.py` | 33 | `SCHEMES = tuple(diffusion.STEPS)  # "explicit" and "crank_nicolson" (A13a.0.3, A13a.0.4)` | cites A13a.0, A13a.0, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `simulation/grid_field.py` | 47 | `self.r = diffusion.diffusion_number(diffusivity.value, dt.value, dx.value)  # A13a.0.2` | cites A13a.0, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `simulation/grid_field.py` | 67 | `if self.speed != 0.0:  # A13a.1.1, A13a.1.3: the current's upwind step, then the diffusion` | cites A13a.1, A13a.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `simulation/grid_field.py` | 69 | `self.c = diffusion.STEPS[self.scheme](self.c, self.r)  # A13a.0.2 to A13a.0.4` | cites A13a.0, A13a.0, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `simulation/grid_field.py` | 79 | `if len(values) < 2:  # A13a.0.1: a grid of two or more places` | cites A13a.0, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `simulation/grid_field.py` | 87 | `largest = max(abs(speed.lower), abs(speed.upper))  # A13a.1.1: the speed's whole range` | cites A13a.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `simulation/grid_field.py` | 109 | `if dx.lower <= 0.0:  # A13a.0.1: a spacing above zero` | cites A13a.0, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `simulation/grid_field.py` | 111 | `dt = self._checked_tick(dt, "a grid's time step")  # A12.66: a tick surely above zero` | cites A12.66, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `simulation/grid_field.py` | 113 | `if diffusivity.lower <= 0.0:  # A13a.0.2: D above zero` | cites A13a.0, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `simulation/grid_field.py` | 118 | `if scheme not in SCHEMES:  # A13a.0.3, A13a.0.4: the schemes named here, no others` | cites A13a.0, A13a.0, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `simulation/grid_field.py` | 125 | `_check_courant(speed, dt, dx)  # A13a.1.1: refused at the call, before the grid exists` | cites A13a.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `simulation/grid_field.py` | 135 | `_check_courant(speed, grid.dt, grid.dx)  # A13a.1.1: refused before the grid moves` | cites A13a.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `simulation/handedness.py` | 16 | `# x̂, ŷ and ẑ, the scene's axes (A1.10): the frame whose handedness is read` | cites A1.10, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `simulation/handedness.py` | 31 | `triple = chirality.triple_product(*AXES, handed=sign)  # A1.27: the sign is the handedness` | cites A1.27, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `simulation/handedness.py` | 47 | `cross = scene.cross(r, state.v)  # A1.27: the scene's cross product, its sign by the bend` | cites A1.27, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
@@ -3777,7 +3858,7 @@ The reviewer decides on each flag.
 | R4 | `simulation/datasets/predictions.py` | 97 | `# = 0.29 days (A0.40). SAO/1759 lies at 13.06 TDB, 1 h 39 min after midnight, Paris mean time.` | cites A0.40, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `simulation/datasets/tides.py` | 34 | `# equilibrium range at that latitude, tides.local_range (A5.42).` | cites A5.42, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 
-#### `simulation/presets` (51)
+#### `simulation/presets` (55)
 
 | Rule | File | Line | Code | Reason |
 | --- | --- | ---: | --- | --- |
@@ -3790,6 +3871,10 @@ The reviewer decides on each flag.
 | R4 | `simulation/presets/tier12_ising.py` | 15 | `SWEEP = decimal("1e-12", SECOND)  # a sweep stands for 1 ps of the clock (A12.69)` | cites A12.69, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `simulation/presets/tier12_piston.py` | 104 | `DIATOMIC_RANGE = 1e-3  # A12.98: the share of c an estimate allows for what γ = 7/5 leaves out` | cites A12.98, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `simulation/presets/tier12_piston.py` | 146 | `radius = speed * (0.5 * share + estimate)  # A12.98: c ∝ √(P/ρ); the estimate added` | cites A12.98, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `simulation/presets/tier13a_diffusion.py` | 24 | `RELEASE = 50.0  # s: the grid's drop is the closed form this long before the grid starts (A13a.0.2)` | cites A13a.0, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `simulation/presets/tier13a_diffusion.py` | 39 | `GRID_STEP = decimal("2.5", SECOND)  # the grid's tick: r = D dt / dx² = 2.66, a Crank-Nicolson step (A13a.0.4)` | cites A13a.0, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `simulation/presets/tier13a_diffusion.py` | 53 | `STREAM_SPEED = decimal("1e-3", METRE_PER_SECOND)  # illustrative: a millimetre a second (A13a.1.1)` | cites A13a.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
+| R4 | `simulation/presets/tier13a_diffusion.py` | 55 | `STREAM_TICK = decimal("0.02", SECOND)  # C = u dt / dx = 1: the upwind step is an exact shift (A13a.1.1)` | cites A13a.1, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `simulation/presets/tier13b.py` | 122 | `timed = RELATIVITY[f"Bertozzi flight time at {run} MeV"].range  # A0.40: 3σ either side` | cites A0.40, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `simulation/presets/tier13b.py` | 332 | `contracted = decimal("20", METRE) / gamma  # A13.4: the pole's length in the barn's frame` | cites A13.4, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
 | R4 | `simulation/presets/tier13b.py` | 338 | `# A13.14: had the far door stayed shut, the front stops there; the earliest the rear can` | cites A13.14, but no raise, assert or require, check or refuse call on this line or the next names it in its failure |
@@ -3835,11 +3920,12 @@ The reviewer decides on each flag.
 
 ### R5, duplicates
 
-#### `engine/tier0_kinematics_scalar` (3)
+#### `engine/tier0_kinematics_scalar` (4)
 
 | Rule | File | Line | Code | Reason |
 | --- | --- | ---: | --- | --- |
-| R5 | `engine/tier0_kinematics_scalar/quantity.py` | 544 | `def sqrt(quantity):` | sqrt (sqrt): the operation is defined in 5 modules: engine/tier0_kinematics_scalar/quantity.py, engine/tier10_analytical/modes.py, engine/tier10_analytical/numbers.py, engine/tier11d_optics/complex_numbers.py, engine/tier5_gravitation/calculus.py |
+| R5 | `engine/tier0_kinematics_scalar/quantity.py` | 555 | `def written_range(value, radius, spec=""):` | written_range (complex_multiply): the operation is defined in 14 modules: engine/tier0_kinematics_scalar/quantity.py, engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
+| R5 | `engine/tier0_kinematics_scalar/quantity.py` | 704 | `def sqrt(quantity):` | sqrt (sqrt): the operation is defined in 5 modules: engine/tier0_kinematics_scalar/quantity.py, engine/tier10_analytical/modes.py, engine/tier10_analytical/numbers.py, engine/tier11d_optics/complex_numbers.py, engine/tier5_gravitation/calculus.py |
 | R5 | `engine/tier0_kinematics_scalar/rate_law.py` | 24 | `def exp(quantity):` | exp (exp): the operation is defined in 9 modules: engine/tier0_kinematics_scalar/rate_law.py, engine/tier10_analytical/numbers.py, engine/tier11a_charge/functions.py, engine/tier11c_fields_that_move/dispersion.py, engine/tier11d_optics/complex_numbers.py, engine/tier11d_optics/functions.py, engine/tier12_thermodynamics/exponential.py, engine/tier13b_relativity/functions.py, engine/tier9_oscillation/functions.py |
 | R5 | `engine/tier0_kinematics_scalar/rate_law.py` | 43 | `def _exp_point(u):` | _exp_point (exp): the operation is defined in 9 modules: engine/tier0_kinematics_scalar/rate_law.py, engine/tier10_analytical/numbers.py, engine/tier11a_charge/functions.py, engine/tier11c_fields_that_move/dispersion.py, engine/tier11d_optics/complex_numbers.py, engine/tier11d_optics/functions.py, engine/tier12_thermodynamics/exponential.py, engine/tier13b_relativity/functions.py, engine/tier9_oscillation/functions.py |
 
@@ -3847,7 +3933,7 @@ The reviewer decides on each flag.
 
 | Rule | File | Line | Code | Reason |
 | --- | --- | ---: | --- | --- |
-| R5 | `engine/tier10_analytical/central.py` | 108 | `def eccentricity_vector(system, q, p):` | eccentricity_vector (complex_multiply): the operation is defined in 13 modules: engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
+| R5 | `engine/tier10_analytical/central.py` | 108 | `def eccentricity_vector(system, q, p):` | eccentricity_vector (complex_multiply): the operation is defined in 14 modules: engine/tier0_kinematics_scalar/quantity.py, engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
 | R5 | `engine/tier10_analytical/integrators.py` | 48 | `def rk4(system, state, dt):` | rk4 (rk4): the operation is defined in 4 modules: engine/tier10_analytical/integrators.py, engine/tier6_rotation/space.py, simulation/phase_patch.py, simulation/presets/tier5_phase.py |
 | R5 | `engine/tier10_analytical/integrators.py` | 122 | `def stormer_verlet(system, phase, dt, mass=None):` | stormer_verlet (verlet): the operation is defined in 3 modules: engine/tier10_analytical/integrators.py, engine/tier11d_optics/graded.py, simulation/presets/tier5.py |
 | R5 | `engine/tier10_analytical/modes.py` | 67 | `def gradient(system, q, t=0.0):` | gradient (gradient): the operation is defined in 6 modules: engine/tier10_analytical/modes.py, engine/tier11d_optics/graded.py, engine/tier13a_continuum/projection.py, engine/tier5_gravitation/calculus.py, engine/tier5_gravitation/fields.py, engine/tier6_rotation/space.py |
@@ -3857,11 +3943,11 @@ The reviewer decides on each flag.
 | R5 | `engine/tier10_analytical/numbers.py` | 215 | `def sqrt(x):` | sqrt (sqrt): the operation is defined in 5 modules: engine/tier0_kinematics_scalar/quantity.py, engine/tier10_analytical/modes.py, engine/tier10_analytical/numbers.py, engine/tier11d_optics/complex_numbers.py, engine/tier5_gravitation/calculus.py |
 | R5 | `engine/tier10_analytical/numbers.py` | 227 | `def exp(x):` | exp (exp): the operation is defined in 9 modules: engine/tier0_kinematics_scalar/rate_law.py, engine/tier10_analytical/numbers.py, engine/tier11a_charge/functions.py, engine/tier11c_fields_that_move/dispersion.py, engine/tier11d_optics/complex_numbers.py, engine/tier11d_optics/functions.py, engine/tier12_thermodynamics/exponential.py, engine/tier13b_relativity/functions.py, engine/tier9_oscillation/functions.py |
 | R5 | `engine/tier10_analytical/numbers.py` | 237 | `def log(x):` | log (log): the operation is defined in 8 modules: engine/tier10_analytical/numbers.py, engine/tier11a_charge/functions.py, engine/tier12_thermodynamics/exponential.py, engine/tier12_thermodynamics/ising_exact.py, engine/tier13b_relativity/functions.py, engine/tier4_momentum/rocket.py, engine/tier9_oscillation/functions.py, simulation/constraints.py |
-| R5 | `engine/tier10_analytical/section.py` | 115 | `def _cubic(ends, h, s):` | _cubic (complex_multiply): the operation is defined in 13 modules: engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
-| R5 | `engine/tier10_analytical/section.py` | 126 | `def _quintic(ends, h, s):` | _quintic (complex_multiply): the operation is defined in 13 modules: engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
-| R5 | `engine/tier10_analytical/section.py` | 139 | `def _quintic_rate(ends, h, s):` | _quintic_rate (complex_multiply): the operation is defined in 13 modules: engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
+| R5 | `engine/tier10_analytical/section.py` | 115 | `def _cubic(ends, h, s):` | _cubic (complex_multiply): the operation is defined in 14 modules: engine/tier0_kinematics_scalar/quantity.py, engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
+| R5 | `engine/tier10_analytical/section.py` | 126 | `def _quintic(ends, h, s):` | _quintic (complex_multiply): the operation is defined in 14 modules: engine/tier0_kinematics_scalar/quantity.py, engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
+| R5 | `engine/tier10_analytical/section.py` | 139 | `def _quintic_rate(ends, h, s):` | _quintic_rate (complex_multiply): the operation is defined in 14 modules: engine/tier0_kinematics_scalar/quantity.py, engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
 
-#### `engine/tier11a_charge` (12)
+#### `engine/tier11a_charge` (13)
 
 | Rule | File | Line | Code | Reason |
 | --- | --- | ---: | --- | --- |
@@ -3870,19 +3956,20 @@ The reviewer decides on each flag.
 | R5 | `engine/tier11a_charge/functions.py` | 41 | `def exp(x):` | exp (exp): the operation is defined in 9 modules: engine/tier0_kinematics_scalar/rate_law.py, engine/tier10_analytical/numbers.py, engine/tier11a_charge/functions.py, engine/tier11c_fields_that_move/dispersion.py, engine/tier11d_optics/complex_numbers.py, engine/tier11d_optics/functions.py, engine/tier12_thermodynamics/exponential.py, engine/tier13b_relativity/functions.py, engine/tier9_oscillation/functions.py |
 | R5 | `engine/tier11a_charge/functions.py` | 69 | `def _log_series(u):` | _log_series (log): the operation is defined in 8 modules: engine/tier10_analytical/numbers.py, engine/tier11a_charge/functions.py, engine/tier12_thermodynamics/exponential.py, engine/tier12_thermodynamics/ising_exact.py, engine/tier13b_relativity/functions.py, engine/tier4_momentum/rocket.py, engine/tier9_oscillation/functions.py, simulation/constraints.py |
 | R5 | `engine/tier11a_charge/functions.py` | 85 | `def log(x):` | log (log): the operation is defined in 8 modules: engine/tier10_analytical/numbers.py, engine/tier11a_charge/functions.py, engine/tier12_thermodynamics/exponential.py, engine/tier12_thermodynamics/ising_exact.py, engine/tier13b_relativity/functions.py, engine/tier4_momentum/rocket.py, engine/tier9_oscillation/functions.py, simulation/constraints.py |
-| R5 | `engine/tier11a_charge/functions.py` | 107 | `def _atan_series(y):` | _atan_series (atan): the operation is defined in 2 modules: engine/tier11a_charge/functions.py, engine/tier11d_optics/functions.py |
-| R5 | `engine/tier11a_charge/functions.py` | 119 | `def _atan_unit(y):` | _atan_unit (atan): the operation is defined in 2 modules: engine/tier11a_charge/functions.py, engine/tier11d_optics/functions.py |
-| R5 | `engine/tier11a_charge/functions.py` | 126 | `def atan(x):` | atan (atan): the operation is defined in 2 modules: engine/tier11a_charge/functions.py, engine/tier11d_optics/functions.py |
-| R5 | `engine/tier11a_charge/functions.py` | 137 | `def atan2(y, x):` | atan2 (atan2): the operation is defined in 2 modules: engine/tier11a_charge/functions.py, engine/tier11d_optics/functions.py |
-| R5 | `engine/tier11a_charge/functions.py` | 151 | `def asin(s):` | asin (asin): the operation is defined in 4 modules: engine/tier11a_charge/functions.py, engine/tier11c_fields_that_move/dispersion.py, engine/tier11d_optics/functions.py, engine/tier5_gravitation/oblate.py |
-| R5 | `engine/tier11a_charge/functions.py` | 158 | `def sin(angle):` | sin (sin): the operation is defined in 6 modules: engine/tier10_analytical/numbers.py, engine/tier11a_charge/functions.py, engine/tier11d_optics/complex_numbers.py, engine/tier11d_optics/functions.py, engine/tier1_vectors/angles.py, engine/tier5_gravitation/calculus.py |
-| R5 | `engine/tier11a_charge/functions.py` | 165 | `def cos(angle):` | cos (cos): the operation is defined in 8 modules: engine/tier10_analytical/numbers.py, engine/tier11a_charge/functions.py, engine/tier11d_optics/complex_numbers.py, engine/tier11d_optics/functions.py, engine/tier1_vectors/angles.py, engine/tier5_gravitation/calculus.py, engine/tier6_rotation/frames.py, engine/tier9_oscillation/closed_form.py |
+| R5 | `engine/tier11a_charge/functions.py` | 107 | `def _atan_term(power_, n, negative):` | _atan_term (atan): the operation is defined in 2 modules: engine/tier11a_charge/functions.py, engine/tier11d_optics/functions.py |
+| R5 | `engine/tier11a_charge/functions.py` | 121 | `def _atan_series(y):` | _atan_series (atan): the operation is defined in 2 modules: engine/tier11a_charge/functions.py, engine/tier11d_optics/functions.py |
+| R5 | `engine/tier11a_charge/functions.py` | 140 | `def _atan_unit(y):` | _atan_unit (atan): the operation is defined in 2 modules: engine/tier11a_charge/functions.py, engine/tier11d_optics/functions.py |
+| R5 | `engine/tier11a_charge/functions.py` | 147 | `def atan(x):` | atan (atan): the operation is defined in 2 modules: engine/tier11a_charge/functions.py, engine/tier11d_optics/functions.py |
+| R5 | `engine/tier11a_charge/functions.py` | 158 | `def atan2(y, x):` | atan2 (atan2): the operation is defined in 2 modules: engine/tier11a_charge/functions.py, engine/tier11d_optics/functions.py |
+| R5 | `engine/tier11a_charge/functions.py` | 178 | `def asin(s):` | asin (asin): the operation is defined in 4 modules: engine/tier11a_charge/functions.py, engine/tier11c_fields_that_move/dispersion.py, engine/tier11d_optics/functions.py, engine/tier5_gravitation/oblate.py |
+| R5 | `engine/tier11a_charge/functions.py` | 185 | `def sin(angle):` | sin (sin): the operation is defined in 6 modules: engine/tier10_analytical/numbers.py, engine/tier11a_charge/functions.py, engine/tier11d_optics/complex_numbers.py, engine/tier11d_optics/functions.py, engine/tier1_vectors/angles.py, engine/tier5_gravitation/calculus.py |
+| R5 | `engine/tier11a_charge/functions.py` | 192 | `def cos(angle):` | cos (cos): the operation is defined in 8 modules: engine/tier10_analytical/numbers.py, engine/tier11a_charge/functions.py, engine/tier11d_optics/complex_numbers.py, engine/tier11d_optics/functions.py, engine/tier1_vectors/angles.py, engine/tier5_gravitation/calculus.py, engine/tier6_rotation/frames.py, engine/tier9_oscillation/closed_form.py |
 
 #### `engine/tier11b_induction` (2)
 
 | Rule | File | Line | Code | Reason |
 | --- | --- | ---: | --- | --- |
-| R5 | `engine/tier11b_induction/flux.py` | 64 | `def _circulation(centre, e1, e2, radius, vector_potential, points):` | _circulation (complex_multiply): the operation is defined in 13 modules: engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
+| R5 | `engine/tier11b_induction/flux.py` | 64 | `def _circulation(centre, e1, e2, radius, vector_potential, points):` | _circulation (complex_multiply): the operation is defined in 14 modules: engine/tier0_kinematics_scalar/quantity.py, engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
 | R5 | `engine/tier11b_induction/induced_field.py` | 189 | `def curl_of_induced_field(sources, at):` | curl_of_induced_field (curl): the operation is defined in 2 modules: engine/tier11b_induction/induced_field.py, engine/tier5_gravitation/calculus.py |
 
 #### `engine/tier11c_fields_that_move` (7)
@@ -3890,7 +3977,7 @@ The reviewer decides on each flag.
 | Rule | File | Line | Code | Reason |
 | --- | --- | ---: | --- | --- |
 | R5 | `engine/tier11c_fields_that_move/dispersion.py` | 39 | `def asin(x):` | asin (asin): the operation is defined in 4 modules: engine/tier11a_charge/functions.py, engine/tier11c_fields_that_move/dispersion.py, engine/tier11d_optics/functions.py, engine/tier5_gravitation/oblate.py |
-| R5 | `engine/tier11c_fields_that_move/dispersion.py` | 76 | `def exp_negative_upper(y):` | exp_negative_upper (exp): the operation is defined in 9 modules: engine/tier0_kinematics_scalar/rate_law.py, engine/tier10_analytical/numbers.py, engine/tier11a_charge/functions.py, engine/tier11c_fields_that_move/dispersion.py, engine/tier11d_optics/complex_numbers.py, engine/tier11d_optics/functions.py, engine/tier12_thermodynamics/exponential.py, engine/tier13b_relativity/functions.py, engine/tier9_oscillation/functions.py |
+| R5 | `engine/tier11c_fields_that_move/dispersion.py` | 93 | `def exp_negative_upper(y):` | exp_negative_upper (exp): the operation is defined in 9 modules: engine/tier0_kinematics_scalar/rate_law.py, engine/tier10_analytical/numbers.py, engine/tier11a_charge/functions.py, engine/tier11c_fields_that_move/dispersion.py, engine/tier11d_optics/complex_numbers.py, engine/tier11d_optics/functions.py, engine/tier12_thermodynamics/exponential.py, engine/tier13b_relativity/functions.py, engine/tier9_oscillation/functions.py |
 | R5 | `engine/tier11c_fields_that_move/field_momentum.py` | 39 | `def _cross(a, b):` | _cross (cross): the operation is defined in 7 modules: engine/tier11c_fields_that_move/field_momentum.py, engine/tier11c_fields_that_move/retarded.py, engine/tier11d_optics/scattering.py, simulation/bodies_in_space.py, simulation/charge_drawing.py, simulation/predictions.py, simulation/presets/tier1_handedness.py |
 | R5 | `engine/tier11c_fields_that_move/field_momentum.py` | 47 | `def _dot(a, b):` | _dot (dot): the operation is defined in 7 modules: engine/tier11a_charge/dipole.py, engine/tier11c_fields_that_move/field_momentum.py, engine/tier11c_fields_that_move/retarded.py, engine/tier5_gravitation/enclosure.py, engine/tier5_gravitation/sensitivity.py, engine/tier8_constraints/declared.py, simulation/bodies_in_space.py |
 | R5 | `engine/tier11c_fields_that_move/grid_rounding.py` | 55 | `def gamma(n):` | gamma (gamma): the operation is defined in 5 modules: engine/tier11c_fields_that_move/grid_rounding.py, engine/tier12_thermodynamics/distributions.py, engine/tier13b_relativity/lorentz.py, engine/tier5_gravitation/enclosure.py, simulation/presets/tier13b.py |
@@ -3917,7 +4004,7 @@ The reviewer decides on each flag.
 | R5 | `engine/tier11d_optics/functions.py` | 206 | `def atan2(y, x):` | atan2 (atan2): the operation is defined in 2 modules: engine/tier11a_charge/functions.py, engine/tier11d_optics/functions.py |
 | R5 | `engine/tier11d_optics/graded.py` | 138 | `def verlet_ray(gradient, start, heading, index, step, count):` | verlet_ray (verlet): the operation is defined in 3 modules: engine/tier10_analytical/integrators.py, engine/tier11d_optics/graded.py, simulation/presets/tier5.py |
 | R5 | `engine/tier11d_optics/graded.py` | 156 | `def flat_gradient(square_slope):` | flat_gradient (gradient): the operation is defined in 6 modules: engine/tier10_analytical/modes.py, engine/tier11d_optics/graded.py, engine/tier13a_continuum/projection.py, engine/tier5_gravitation/calculus.py, engine/tier5_gravitation/fields.py, engine/tier6_rotation/space.py |
-| R5 | `engine/tier11d_optics/rays.py` | 291 | `def reflected_share(n1, n2, cos_i, cos_t):` | reflected_share (complex_multiply): the operation is defined in 13 modules: engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
+| R5 | `engine/tier11d_optics/rays.py` | 291 | `def reflected_share(n1, n2, cos_i, cos_t):` | reflected_share (complex_multiply): the operation is defined in 14 modules: engine/tier0_kinematics_scalar/quantity.py, engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
 | R5 | `engine/tier11d_optics/scattering.py` | 29 | `def cross_section(wavelength, n, density, king=1.0):` | cross_section (cross): the operation is defined in 7 modules: engine/tier11c_fields_that_move/field_momentum.py, engine/tier11c_fields_that_move/retarded.py, engine/tier11d_optics/scattering.py, simulation/bodies_in_space.py, simulation/charge_drawing.py, simulation/predictions.py, simulation/presets/tier1_handedness.py |
 
 #### `engine/tier12_thermodynamics` (15)
@@ -3959,13 +4046,13 @@ The reviewer decides on each flag.
 | R5 | `engine/tier13b_relativity/functions.py` | 54 | `def _exp_series(r):` | _exp_series (exp): the operation is defined in 9 modules: engine/tier0_kinematics_scalar/rate_law.py, engine/tier10_analytical/numbers.py, engine/tier11a_charge/functions.py, engine/tier11c_fields_that_move/dispersion.py, engine/tier11d_optics/complex_numbers.py, engine/tier11d_optics/functions.py, engine/tier12_thermodynamics/exponential.py, engine/tier13b_relativity/functions.py, engine/tier9_oscillation/functions.py |
 | R5 | `engine/tier13b_relativity/functions.py` | 60 | `def _atanh_series(z):` | _atanh_series (atanh): the operation is defined in 2 modules: engine/tier12_thermodynamics/exponential.py, engine/tier13b_relativity/functions.py |
 | R5 | `engine/tier13b_relativity/functions.py` | 79 | `def exp(x):` | exp (exp): the operation is defined in 9 modules: engine/tier0_kinematics_scalar/rate_law.py, engine/tier10_analytical/numbers.py, engine/tier11a_charge/functions.py, engine/tier11c_fields_that_move/dispersion.py, engine/tier11d_optics/complex_numbers.py, engine/tier11d_optics/functions.py, engine/tier12_thermodynamics/exponential.py, engine/tier13b_relativity/functions.py, engine/tier9_oscillation/functions.py |
-| R5 | `engine/tier13b_relativity/functions.py` | 98 | `def exp_upper(x):` | exp_upper (exp): the operation is defined in 9 modules: engine/tier0_kinematics_scalar/rate_law.py, engine/tier10_analytical/numbers.py, engine/tier11a_charge/functions.py, engine/tier11c_fields_that_move/dispersion.py, engine/tier11d_optics/complex_numbers.py, engine/tier11d_optics/functions.py, engine/tier12_thermodynamics/exponential.py, engine/tier13b_relativity/functions.py, engine/tier9_oscillation/functions.py |
-| R5 | `engine/tier13b_relativity/functions.py` | 103 | `def log(x):` | log (log): the operation is defined in 8 modules: engine/tier10_analytical/numbers.py, engine/tier11a_charge/functions.py, engine/tier12_thermodynamics/exponential.py, engine/tier12_thermodynamics/ising_exact.py, engine/tier13b_relativity/functions.py, engine/tier4_momentum/rocket.py, engine/tier9_oscillation/functions.py, simulation/constraints.py |
-| R5 | `engine/tier13b_relativity/functions.py` | 125 | `def sinh(x):` | sinh (sinh): the operation is defined in 3 modules: engine/tier11d_optics/functions.py, engine/tier12_thermodynamics/exponential.py, engine/tier13b_relativity/functions.py |
-| R5 | `engine/tier13b_relativity/functions.py` | 145 | `def cosh(x):` | cosh (cosh): the operation is defined in 3 modules: engine/tier11d_optics/functions.py, engine/tier12_thermodynamics/exponential.py, engine/tier13b_relativity/functions.py |
-| R5 | `engine/tier13b_relativity/functions.py` | 162 | `def cosh_upper(x):` | cosh_upper (cosh): the operation is defined in 3 modules: engine/tier11d_optics/functions.py, engine/tier12_thermodynamics/exponential.py, engine/tier13b_relativity/functions.py |
-| R5 | `engine/tier13b_relativity/functions.py` | 167 | `def tanh(x):` | tanh (tanh): the operation is defined in 2 modules: engine/tier12_thermodynamics/exponential.py, engine/tier13b_relativity/functions.py |
-| R5 | `engine/tier13b_relativity/functions.py` | 208 | `def atanh(x):` | atanh (atanh): the operation is defined in 2 modules: engine/tier12_thermodynamics/exponential.py, engine/tier13b_relativity/functions.py |
+| R5 | `engine/tier13b_relativity/functions.py` | 109 | `def exp_upper(x):` | exp_upper (exp): the operation is defined in 9 modules: engine/tier0_kinematics_scalar/rate_law.py, engine/tier10_analytical/numbers.py, engine/tier11a_charge/functions.py, engine/tier11c_fields_that_move/dispersion.py, engine/tier11d_optics/complex_numbers.py, engine/tier11d_optics/functions.py, engine/tier12_thermodynamics/exponential.py, engine/tier13b_relativity/functions.py, engine/tier9_oscillation/functions.py |
+| R5 | `engine/tier13b_relativity/functions.py` | 114 | `def log(x):` | log (log): the operation is defined in 8 modules: engine/tier10_analytical/numbers.py, engine/tier11a_charge/functions.py, engine/tier12_thermodynamics/exponential.py, engine/tier12_thermodynamics/ising_exact.py, engine/tier13b_relativity/functions.py, engine/tier4_momentum/rocket.py, engine/tier9_oscillation/functions.py, simulation/constraints.py |
+| R5 | `engine/tier13b_relativity/functions.py` | 136 | `def sinh(x):` | sinh (sinh): the operation is defined in 3 modules: engine/tier11d_optics/functions.py, engine/tier12_thermodynamics/exponential.py, engine/tier13b_relativity/functions.py |
+| R5 | `engine/tier13b_relativity/functions.py` | 156 | `def cosh(x):` | cosh (cosh): the operation is defined in 3 modules: engine/tier11d_optics/functions.py, engine/tier12_thermodynamics/exponential.py, engine/tier13b_relativity/functions.py |
+| R5 | `engine/tier13b_relativity/functions.py` | 173 | `def cosh_upper(x):` | cosh_upper (cosh): the operation is defined in 3 modules: engine/tier11d_optics/functions.py, engine/tier12_thermodynamics/exponential.py, engine/tier13b_relativity/functions.py |
+| R5 | `engine/tier13b_relativity/functions.py` | 178 | `def tanh(x):` | tanh (tanh): the operation is defined in 2 modules: engine/tier12_thermodynamics/exponential.py, engine/tier13b_relativity/functions.py |
+| R5 | `engine/tier13b_relativity/functions.py` | 219 | `def atanh(x):` | atanh (atanh): the operation is defined in 2 modules: engine/tier12_thermodynamics/exponential.py, engine/tier13b_relativity/functions.py |
 | R5 | `engine/tier13b_relativity/lorentz.py` | 44 | `def gamma_of_speed(speed, c=C):` | gamma_of_speed (gamma): the operation is defined in 5 modules: engine/tier11c_fields_that_move/grid_rounding.py, engine/tier12_thermodynamics/distributions.py, engine/tier13b_relativity/lorentz.py, engine/tier5_gravitation/enclosure.py, simulation/presets/tier13b.py |
 | R5 | `engine/tier13b_relativity/lorentz.py` | 62 | `def gamma(u, c=C):` | gamma (gamma): the operation is defined in 5 modules: engine/tier11c_fields_that_move/grid_rounding.py, engine/tier12_thermodynamics/distributions.py, engine/tier13b_relativity/lorentz.py, engine/tier5_gravitation/enclosure.py, simulation/presets/tier13b.py |
 | R5 | `engine/tier13b_relativity/lorentz.py` | 67 | `def gamma_minus_one(u, c=C):` | gamma_minus_one (gamma): the operation is defined in 5 modules: engine/tier11c_fields_that_move/grid_rounding.py, engine/tier12_thermodynamics/distributions.py, engine/tier13b_relativity/lorentz.py, engine/tier5_gravitation/enclosure.py, simulation/presets/tier13b.py |
@@ -3976,7 +4063,7 @@ The reviewer decides on each flag.
 | --- | --- | ---: | --- | --- |
 | R5 | `engine/tier1_vectors/angles.py` | 39 | `def sin(angle):` | sin (sin): the operation is defined in 6 modules: engine/tier10_analytical/numbers.py, engine/tier11a_charge/functions.py, engine/tier11d_optics/complex_numbers.py, engine/tier11d_optics/functions.py, engine/tier1_vectors/angles.py, engine/tier5_gravitation/calculus.py |
 | R5 | `engine/tier1_vectors/angles.py` | 44 | `def cos(angle):` | cos (cos): the operation is defined in 8 modules: engine/tier10_analytical/numbers.py, engine/tier11a_charge/functions.py, engine/tier11d_optics/complex_numbers.py, engine/tier11d_optics/functions.py, engine/tier1_vectors/angles.py, engine/tier5_gravitation/calculus.py, engine/tier6_rotation/frames.py, engine/tier9_oscillation/closed_form.py |
-| R5 | `engine/tier1_vectors/curvilinear.py` | 92 | `def circle(centre, radius, phase, rate, rate_change=None):` | circle (complex_multiply): the operation is defined in 13 modules: engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
+| R5 | `engine/tier1_vectors/curvilinear.py` | 92 | `def circle(centre, radius, phase, rate, rate_change=None):` | circle (complex_multiply): the operation is defined in 14 modules: engine/tier0_kinematics_scalar/quantity.py, engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
 
 #### `engine/tier4_momentum` (1)
 
@@ -3988,16 +4075,16 @@ The reviewer decides on each flag.
 
 | Rule | File | Line | Code | Reason |
 | --- | --- | ---: | --- | --- |
-| R5 | `engine/tier5_gravitation/calculus.py` | 130 | `def sqrt(x):` | sqrt (sqrt): the operation is defined in 5 modules: engine/tier0_kinematics_scalar/quantity.py, engine/tier10_analytical/modes.py, engine/tier10_analytical/numbers.py, engine/tier11d_optics/complex_numbers.py, engine/tier5_gravitation/calculus.py |
-| R5 | `engine/tier5_gravitation/calculus.py` | 141 | `def sin(x):` | sin (sin): the operation is defined in 6 modules: engine/tier10_analytical/numbers.py, engine/tier11a_charge/functions.py, engine/tier11d_optics/complex_numbers.py, engine/tier11d_optics/functions.py, engine/tier1_vectors/angles.py, engine/tier5_gravitation/calculus.py |
-| R5 | `engine/tier5_gravitation/calculus.py` | 151 | `def cos(x):` | cos (cos): the operation is defined in 8 modules: engine/tier10_analytical/numbers.py, engine/tier11a_charge/functions.py, engine/tier11d_optics/complex_numbers.py, engine/tier11d_optics/functions.py, engine/tier1_vectors/angles.py, engine/tier5_gravitation/calculus.py, engine/tier6_rotation/frames.py, engine/tier9_oscillation/closed_form.py |
-| R5 | `engine/tier5_gravitation/calculus.py` | 223 | `def gradient(f, x):` | gradient (gradient): the operation is defined in 6 modules: engine/tier10_analytical/modes.py, engine/tier11d_optics/graded.py, engine/tier13a_continuum/projection.py, engine/tier5_gravitation/calculus.py, engine/tier5_gravitation/fields.py, engine/tier6_rotation/space.py |
-| R5 | `engine/tier5_gravitation/calculus.py` | 233 | `def divergence(F, x):` | divergence (divergence): the operation is defined in 3 modules: engine/tier13a_continuum/cavity.py, engine/tier13a_continuum/projection.py, engine/tier5_gravitation/calculus.py |
-| R5 | `engine/tier5_gravitation/calculus.py` | 247 | `def curl(F, x):` | curl (curl): the operation is defined in 2 modules: engine/tier11b_induction/induced_field.py, engine/tier5_gravitation/calculus.py |
+| R5 | `engine/tier5_gravitation/calculus.py` | 135 | `def sqrt(x):` | sqrt (sqrt): the operation is defined in 5 modules: engine/tier0_kinematics_scalar/quantity.py, engine/tier10_analytical/modes.py, engine/tier10_analytical/numbers.py, engine/tier11d_optics/complex_numbers.py, engine/tier5_gravitation/calculus.py |
+| R5 | `engine/tier5_gravitation/calculus.py` | 146 | `def sin(x):` | sin (sin): the operation is defined in 6 modules: engine/tier10_analytical/numbers.py, engine/tier11a_charge/functions.py, engine/tier11d_optics/complex_numbers.py, engine/tier11d_optics/functions.py, engine/tier1_vectors/angles.py, engine/tier5_gravitation/calculus.py |
+| R5 | `engine/tier5_gravitation/calculus.py` | 156 | `def cos(x):` | cos (cos): the operation is defined in 8 modules: engine/tier10_analytical/numbers.py, engine/tier11a_charge/functions.py, engine/tier11d_optics/complex_numbers.py, engine/tier11d_optics/functions.py, engine/tier1_vectors/angles.py, engine/tier5_gravitation/calculus.py, engine/tier6_rotation/frames.py, engine/tier9_oscillation/closed_form.py |
+| R5 | `engine/tier5_gravitation/calculus.py` | 229 | `def gradient(f, x):` | gradient (gradient): the operation is defined in 6 modules: engine/tier10_analytical/modes.py, engine/tier11d_optics/graded.py, engine/tier13a_continuum/projection.py, engine/tier5_gravitation/calculus.py, engine/tier5_gravitation/fields.py, engine/tier6_rotation/space.py |
+| R5 | `engine/tier5_gravitation/calculus.py` | 239 | `def divergence(F, x):` | divergence (divergence): the operation is defined in 3 modules: engine/tier13a_continuum/cavity.py, engine/tier13a_continuum/projection.py, engine/tier5_gravitation/calculus.py |
+| R5 | `engine/tier5_gravitation/calculus.py` | 253 | `def curl(F, x):` | curl (curl): the operation is defined in 2 modules: engine/tier11b_induction/induced_field.py, engine/tier5_gravitation/calculus.py |
 | R5 | `engine/tier5_gravitation/enclosure.py` | 25 | `def _dot(a, b):` | _dot (dot): the operation is defined in 7 modules: engine/tier11a_charge/dipole.py, engine/tier11c_fields_that_move/field_momentum.py, engine/tier11c_fields_that_move/retarded.py, engine/tier5_gravitation/enclosure.py, engine/tier5_gravitation/sensitivity.py, engine/tier8_constraints/declared.py, simulation/bodies_in_space.py |
 | R5 | `engine/tier5_gravitation/enclosure.py` | 35 | `def gamma(n):` | gamma (gamma): the operation is defined in 5 modules: engine/tier11c_fields_that_move/grid_rounding.py, engine/tier12_thermodynamics/distributions.py, engine/tier13b_relativity/lorentz.py, engine/tier5_gravitation/enclosure.py, simulation/presets/tier13b.py |
 | R5 | `engine/tier5_gravitation/fields.py` | 575 | `def _gradient_force(energy_at, position):` | _gradient_force (gradient): the operation is defined in 6 modules: engine/tier10_analytical/modes.py, engine/tier11d_optics/graded.py, engine/tier13a_continuum/projection.py, engine/tier5_gravitation/calculus.py, engine/tier5_gravitation/fields.py, engine/tier6_rotation/space.py |
-| R5 | `engine/tier5_gravitation/long_run.py` | 193 | `def richardson(coarse, fine, order=ORDER):` | richardson (richardson): the operation is defined in 3 modules: engine/tier13a_continuum/cavity.py, engine/tier5_gravitation/long_run.py, engine/tier9_oscillation/stepping.py |
+| R5 | `engine/tier5_gravitation/long_run.py` | 225 | `def richardson(coarse, fine, order=ORDER):` | richardson (richardson): the operation is defined in 3 modules: engine/tier13a_continuum/cavity.py, engine/tier5_gravitation/long_run.py, engine/tier9_oscillation/stepping.py |
 | R5 | `engine/tier5_gravitation/oblate.py` | 66 | `def asin(s):` | asin (asin): the operation is defined in 4 modules: engine/tier11a_charge/functions.py, engine/tier11c_fields_that_move/dispersion.py, engine/tier11d_optics/functions.py, engine/tier5_gravitation/oblate.py |
 | R5 | `engine/tier5_gravitation/sensitivity.py` | 45 | `def _dot(a, b):` | _dot (dot): the operation is defined in 7 modules: engine/tier11a_charge/dipole.py, engine/tier11c_fields_that_move/field_momentum.py, engine/tier11c_fields_that_move/retarded.py, engine/tier5_gravitation/enclosure.py, engine/tier5_gravitation/sensitivity.py, engine/tier8_constraints/declared.py, simulation/bodies_in_space.py |
 
@@ -4005,15 +4092,15 @@ The reviewer decides on each flag.
 
 | Rule | File | Line | Code | Reason |
 | --- | --- | ---: | --- | --- |
-| R5 | `engine/tier6_rotation/closed_form_space.py` | 39 | `def polhode_period(tensor, omega):` | polhode_period (complex_multiply): the operation is defined in 13 modules: engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
-| R5 | `engine/tier6_rotation/frames.py` | 35 | `def motion(d, d_rate, d_acceleration, theta, omega, alpha):` | motion (complex_multiply): the operation is defined in 13 modules: engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
+| R5 | `engine/tier6_rotation/closed_form_space.py` | 58 | `def polhode_period(tensor, omega):` | polhode_period (complex_multiply): the operation is defined in 14 modules: engine/tier0_kinematics_scalar/quantity.py, engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
+| R5 | `engine/tier6_rotation/frames.py` | 35 | `def motion(d, d_rate, d_acceleration, theta, omega, alpha):` | motion (complex_multiply): the operation is defined in 14 modules: engine/tier0_kinematics_scalar/quantity.py, engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
 | R5 | `engine/tier6_rotation/frames.py` | 76 | `def _cos_sin(theta):` | _cos_sin (cos): the operation is defined in 8 modules: engine/tier10_analytical/numbers.py, engine/tier11a_charge/functions.py, engine/tier11d_optics/complex_numbers.py, engine/tier11d_optics/functions.py, engine/tier1_vectors/angles.py, engine/tier5_gravitation/calculus.py, engine/tier6_rotation/frames.py, engine/tier9_oscillation/closed_form.py |
-| R5 | `engine/tier6_rotation/space.py` | 244 | `def gravity_gradient_torque(gm, offset, tensor, q):` | gravity_gradient_torque (gradient): the operation is defined in 6 modules: engine/tier10_analytical/modes.py, engine/tier11d_optics/graded.py, engine/tier13a_continuum/projection.py, engine/tier5_gravitation/calculus.py, engine/tier5_gravitation/fields.py, engine/tier6_rotation/space.py |
-| R5 | `engine/tier6_rotation/space.py` | 350 | `def _quaternion_product(a, b):` | _quaternion_product (complex_multiply): the operation is defined in 13 modules: engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
-| R5 | `engine/tier6_rotation/space.py` | 360 | `def turn_floats(q, v):` | turn_floats (complex_multiply): the operation is defined in 13 modules: engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
-| R5 | `engine/tier6_rotation/space.py` | 385 | `def _rk4(state, t, h, moments, torque):` | _rk4 (rk4): the operation is defined in 4 modules: engine/tier10_analytical/integrators.py, engine/tier6_rotation/space.py, simulation/phase_patch.py, simulation/presets/tier5_phase.py |
-| R5 | `engine/tier6_rotation/space.py` | 400 | `def gravity_gradient_floats(gm, offset, moments, q):` | gravity_gradient_floats (complex_multiply): the operation is defined in 13 modules: engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
-| R5 | `engine/tier6_rotation/space.py` | 400 | `def gravity_gradient_floats(gm, offset, moments, q):` | gravity_gradient_floats (gradient): the operation is defined in 6 modules: engine/tier10_analytical/modes.py, engine/tier11d_optics/graded.py, engine/tier13a_continuum/projection.py, engine/tier5_gravitation/calculus.py, engine/tier5_gravitation/fields.py, engine/tier6_rotation/space.py |
+| R5 | `engine/tier6_rotation/space.py` | 246 | `def gravity_gradient_torque(gm, offset, tensor, q):` | gravity_gradient_torque (gradient): the operation is defined in 6 modules: engine/tier10_analytical/modes.py, engine/tier11d_optics/graded.py, engine/tier13a_continuum/projection.py, engine/tier5_gravitation/calculus.py, engine/tier5_gravitation/fields.py, engine/tier6_rotation/space.py |
+| R5 | `engine/tier6_rotation/space.py` | 352 | `def _quaternion_product(a, b):` | _quaternion_product (complex_multiply): the operation is defined in 14 modules: engine/tier0_kinematics_scalar/quantity.py, engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
+| R5 | `engine/tier6_rotation/space.py` | 362 | `def turn_floats(q, v):` | turn_floats (complex_multiply): the operation is defined in 14 modules: engine/tier0_kinematics_scalar/quantity.py, engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
+| R5 | `engine/tier6_rotation/space.py` | 387 | `def _rk4(state, t, h, moments, torque):` | _rk4 (rk4): the operation is defined in 4 modules: engine/tier10_analytical/integrators.py, engine/tier6_rotation/space.py, simulation/phase_patch.py, simulation/presets/tier5_phase.py |
+| R5 | `engine/tier6_rotation/space.py` | 402 | `def gravity_gradient_floats(gm, offset, moments, q):` | gravity_gradient_floats (complex_multiply): the operation is defined in 14 modules: engine/tier0_kinematics_scalar/quantity.py, engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
+| R5 | `engine/tier6_rotation/space.py` | 402 | `def gravity_gradient_floats(gm, offset, moments, q):` | gravity_gradient_floats (gradient): the operation is defined in 6 modules: engine/tier10_analytical/modes.py, engine/tier11d_optics/graded.py, engine/tier13a_continuum/projection.py, engine/tier5_gravitation/calculus.py, engine/tier5_gravitation/fields.py, engine/tier6_rotation/space.py |
 
 #### `engine/tier7_collision` (2)
 
@@ -4037,13 +4124,13 @@ The reviewer decides on each flag.
 | Rule | File | Line | Code | Reason |
 | --- | --- | ---: | --- | --- |
 | R5 | `engine/tier9_oscillation/closed_form.py` | 25 | `def _cos_sin(angle):` | _cos_sin (cos): the operation is defined in 8 modules: engine/tier10_analytical/numbers.py, engine/tier11a_charge/functions.py, engine/tier11d_optics/complex_numbers.py, engine/tier11d_optics/functions.py, engine/tier1_vectors/angles.py, engine/tier5_gravitation/calculus.py, engine/tier6_rotation/frames.py, engine/tier9_oscillation/closed_form.py |
-| R5 | `engine/tier9_oscillation/closed_form.py` | 31 | `def harmonic(x0, v0, omega, t):` | harmonic (complex_multiply): the operation is defined in 13 modules: engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
-| R5 | `engine/tier9_oscillation/closed_form.py` | 53 | `def damped(x0, v0, omega0, gamma, t):` | damped (complex_multiply): the operation is defined in 13 modules: engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
-| R5 | `engine/tier9_oscillation/closed_form.py` | 111 | `def driven_response(force_per_mass, drive, omega0, gamma):` | driven_response (complex_multiply): the operation is defined in 13 modules: engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
-| R5 | `engine/tier9_oscillation/closed_form.py` | 122 | `def driven(x0, v0, omega0, gamma, force_per_mass, drive, phase, t):` | driven (complex_multiply): the operation is defined in 13 modules: engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
-| R5 | `engine/tier9_oscillation/closed_form.py` | 168 | `def spring_with_mass(load, spring_mass, stiffness, steps=60):` | spring_with_mass (complex_multiply): the operation is defined in 13 modules: engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
+| R5 | `engine/tier9_oscillation/closed_form.py` | 31 | `def harmonic(x0, v0, omega, t):` | harmonic (complex_multiply): the operation is defined in 14 modules: engine/tier0_kinematics_scalar/quantity.py, engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
+| R5 | `engine/tier9_oscillation/closed_form.py` | 53 | `def damped(x0, v0, omega0, gamma, t):` | damped (complex_multiply): the operation is defined in 14 modules: engine/tier0_kinematics_scalar/quantity.py, engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
+| R5 | `engine/tier9_oscillation/closed_form.py` | 111 | `def driven_response(force_per_mass, drive, omega0, gamma):` | driven_response (complex_multiply): the operation is defined in 14 modules: engine/tier0_kinematics_scalar/quantity.py, engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
+| R5 | `engine/tier9_oscillation/closed_form.py` | 122 | `def driven(x0, v0, omega0, gamma, force_per_mass, drive, phase, t):` | driven (complex_multiply): the operation is defined in 14 modules: engine/tier0_kinematics_scalar/quantity.py, engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
+| R5 | `engine/tier9_oscillation/closed_form.py` | 168 | `def spring_with_mass(load, spring_mass, stiffness, steps=60):` | spring_with_mass (complex_multiply): the operation is defined in 14 modules: engine/tier0_kinematics_scalar/quantity.py, engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
 | R5 | `engine/tier9_oscillation/functions.py` | 24 | `def exp(x):` | exp (exp): the operation is defined in 9 modules: engine/tier0_kinematics_scalar/rate_law.py, engine/tier10_analytical/numbers.py, engine/tier11a_charge/functions.py, engine/tier11c_fields_that_move/dispersion.py, engine/tier11d_optics/complex_numbers.py, engine/tier11d_optics/functions.py, engine/tier12_thermodynamics/exponential.py, engine/tier13b_relativity/functions.py, engine/tier9_oscillation/functions.py |
-| R5 | `engine/tier9_oscillation/functions.py` | 49 | `def log(x):` | log (log): the operation is defined in 8 modules: engine/tier10_analytical/numbers.py, engine/tier11a_charge/functions.py, engine/tier12_thermodynamics/exponential.py, engine/tier12_thermodynamics/ising_exact.py, engine/tier13b_relativity/functions.py, engine/tier4_momentum/rocket.py, engine/tier9_oscillation/functions.py, simulation/constraints.py |
+| R5 | `engine/tier9_oscillation/functions.py` | 56 | `def log(x):` | log (log): the operation is defined in 8 modules: engine/tier10_analytical/numbers.py, engine/tier11a_charge/functions.py, engine/tier12_thermodynamics/exponential.py, engine/tier12_thermodynamics/ising_exact.py, engine/tier13b_relativity/functions.py, engine/tier4_momentum/rocket.py, engine/tier9_oscillation/functions.py, simulation/constraints.py |
 | R5 | `engine/tier9_oscillation/stepping.py` | 23 | `def richardson(method):` | richardson (richardson): the operation is defined in 3 modules: engine/tier13a_continuum/cavity.py, engine/tier5_gravitation/long_run.py, engine/tier9_oscillation/stepping.py |
 
 #### `simulation` (8)
@@ -4054,10 +4141,10 @@ The reviewer decides on each flag.
 | R5 | `simulation/bodies_in_space.py` | 194 | `def _cross(a, b):` | _cross (cross): the operation is defined in 7 modules: engine/tier11c_fields_that_move/field_momentum.py, engine/tier11c_fields_that_move/retarded.py, engine/tier11d_optics/scattering.py, simulation/bodies_in_space.py, simulation/charge_drawing.py, simulation/predictions.py, simulation/presets/tier1_handedness.py |
 | R5 | `simulation/charge_drawing.py` | 269 | `def _cross(a, b):` | _cross (cross): the operation is defined in 7 modules: engine/tier11c_fields_that_move/field_momentum.py, engine/tier11c_fields_that_move/retarded.py, engine/tier11d_optics/scattering.py, simulation/bodies_in_space.py, simulation/charge_drawing.py, simulation/predictions.py, simulation/presets/tier1_handedness.py |
 | R5 | `simulation/constraints.py` | 530 | `def _log(scene, state, members, solution, before, touching):` | _log (log): the operation is defined in 8 modules: engine/tier10_analytical/numbers.py, engine/tier11a_charge/functions.py, engine/tier12_thermodynamics/exponential.py, engine/tier12_thermodynamics/ising_exact.py, engine/tier13b_relativity/functions.py, engine/tier4_momentum/rocket.py, engine/tier9_oscillation/functions.py, simulation/constraints.py |
-| R5 | `simulation/neptune.py` | 66 | `def ellipse_state(a, e, perihelion, mean_longitude, mu, dt):` | ellipse_state (complex_multiply): the operation is defined in 13 modules: engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
+| R5 | `simulation/neptune.py` | 66 | `def ellipse_state(a, e, perihelion, mean_longitude, mu, dt):` | ellipse_state (complex_multiply): the operation is defined in 14 modules: engine/tier0_kinematics_scalar/quantity.py, engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
 | R5 | `simulation/phase_patch.py` | 197 | `def rk4(points, force, mass, h):` | rk4 (rk4): the operation is defined in 4 modules: engine/tier10_analytical/integrators.py, engine/tier6_rotation/space.py, simulation/phase_patch.py, simulation/presets/tier5_phase.py |
 | R5 | `simulation/predictions.py` | 467 | `def _cross(a, b):` | _cross (cross): the operation is defined in 7 modules: engine/tier11c_fields_that_move/field_momentum.py, engine/tier11c_fields_that_move/retarded.py, engine/tier11d_optics/scattering.py, simulation/bodies_in_space.py, simulation/charge_drawing.py, simulation/predictions.py, simulation/presets/tier1_handedness.py |
-| R5 | `simulation/predictions.py` | 549 | `def ecliptic_state(q, e, inclination, node, perihelion_arg, gm, since_perihelion):` | ecliptic_state (complex_multiply): the operation is defined in 13 modules: engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
+| R5 | `simulation/predictions.py` | 549 | `def ecliptic_state(q, e, inclination, node, perihelion_arg, gm, since_perihelion):` | ecliptic_state (complex_multiply): the operation is defined in 14 modules: engine/tier0_kinematics_scalar/quantity.py, engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
 
 #### `simulation/datasets` (4)
 
@@ -4066,7 +4153,7 @@ The reviewer decides on each flag.
 | R5 | `simulation/datasets/moon_test.py` | 181 | `def newton_period():` | newton_period (newton): the operation is defined in 7 modules: simulation/datasets/moon_test.py, simulation/datasets/moons.py, simulation/datasets/third_law.py, simulation/presets/tier12_piston.py, simulation/presets/tier13b.py, simulation/presets/tier5_surface.py, simulation/presets/tier5_tides.py |
 | R5 | `simulation/datasets/moons.py` | 87 | `def newton_period(moon):` | newton_period (newton): the operation is defined in 7 modules: simulation/datasets/moon_test.py, simulation/datasets/moons.py, simulation/datasets/third_law.py, simulation/presets/tier12_piston.py, simulation/presets/tier13b.py, simulation/presets/tier5_surface.py, simulation/presets/tier5_tides.py |
 | R5 | `simulation/datasets/third_law.py` | 147 | `def newton_period(planet):` | newton_period (newton): the operation is defined in 7 modules: simulation/datasets/moon_test.py, simulation/datasets/moons.py, simulation/datasets/third_law.py, simulation/presets/tier12_piston.py, simulation/presets/tier13b.py, simulation/presets/tier5_surface.py, simulation/presets/tier5_tides.py |
-| R5 | `simulation/datasets/tycho.py` | 114 | `def _ecliptic(anomaly, argument, node, inc):` | _ecliptic (complex_multiply): the operation is defined in 13 modules: engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
+| R5 | `simulation/datasets/tycho.py` | 114 | `def _ecliptic(anomaly, argument, node, inc):` | _ecliptic (complex_multiply): the operation is defined in 14 modules: engine/tier0_kinematics_scalar/quantity.py, engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
 
 #### `simulation/presets` (14)
 
@@ -4081,7 +4168,7 @@ The reviewer decides on each flag.
 | R5 | `simulation/presets/tier5.py` | 36 | `def verlet_energy_kept(scene):` | verlet_energy_kept (verlet): the operation is defined in 3 modules: engine/tier10_analytical/integrators.py, engine/tier11d_optics/graded.py, simulation/presets/tier5.py |
 | R5 | `simulation/presets/tier5.py` | 69 | `def satellite_verlet(scene):` | satellite_verlet (verlet): the operation is defined in 3 modules: engine/tier10_analytical/integrators.py, engine/tier11d_optics/graded.py, simulation/presets/tier5.py |
 | R5 | `simulation/presets/tier5.py` | 445 | `def earth_density():` | earth_density (simpson_weights): the operation is defined in 3 modules: engine/tier12_thermodynamics/kinetic.py, simulation/presets/tier5.py, simulation/presets/tier6_3d.py |
-| R5 | `simulation/presets/tier5_newton_2.py` | 275 | `def _vertical_integral(n):` | _vertical_integral (complex_multiply): the operation is defined in 13 modules: engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
+| R5 | `simulation/presets/tier5_newton_2.py` | 275 | `def _vertical_integral(n):` | _vertical_integral (complex_multiply): the operation is defined in 14 modules: engine/tier0_kinematics_scalar/quantity.py, engine/tier10_analytical/central.py, engine/tier10_analytical/section.py, engine/tier11b_induction/flux.py, engine/tier11d_optics/rays.py, engine/tier1_vectors/curvilinear.py, engine/tier6_rotation/closed_form_space.py, engine/tier6_rotation/frames.py, engine/tier6_rotation/space.py, engine/tier9_oscillation/closed_form.py, simulation/datasets/tycho.py, simulation/neptune.py, simulation/predictions.py, simulation/presets/tier5_newton_2.py |
 | R5 | `simulation/presets/tier5_phase.py` | 61 | `def patch_rk4(scene):` | patch_rk4 (rk4): the operation is defined in 4 modules: engine/tier10_analytical/integrators.py, engine/tier6_rotation/space.py, simulation/phase_patch.py, simulation/presets/tier5_phase.py |
 | R5 | `simulation/presets/tier5_surface.py` | 33 | `def uniform_field_from_newton(scene):` | uniform_field_from_newton (newton): the operation is defined in 7 modules: simulation/datasets/moon_test.py, simulation/datasets/moons.py, simulation/datasets/third_law.py, simulation/presets/tier12_piston.py, simulation/presets/tier13b.py, simulation/presets/tier5_surface.py, simulation/presets/tier5_tides.py |
 | R5 | `simulation/presets/tier5_tides.py` | 159 | `def _newton_evidence(scene):` | _newton_evidence (newton): the operation is defined in 7 modules: simulation/datasets/moon_test.py, simulation/datasets/moons.py, simulation/datasets/third_law.py, simulation/presets/tier12_piston.py, simulation/presets/tier13b.py, simulation/presets/tier5_surface.py, simulation/presets/tier5_tides.py |
@@ -4093,7 +4180,7 @@ The reviewer decides on each flag.
 
 | Rule | File | Line | Code | Reason |
 | --- | --- | ---: | --- | --- |
-| R6 | `engine/tier0_kinematics_scalar/quantity.py` | 484 | `def rounded_up(width, digits=2):` | parameter width (a physical quantity) is passed to math or has .value accessed |
+| R6 | `engine/tier0_kinematics_scalar/quantity.py` | 613 | `def rounded_up(width, digits=2):` | parameter width (a physical quantity) is passed to math or has .value accessed |
 
 #### `engine/tier11c_fields_that_move` (2)
 
