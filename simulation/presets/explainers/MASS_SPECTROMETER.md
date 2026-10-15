@@ -4,7 +4,7 @@ Two ions of neon, of 20 u and 22 u, each carrying +e, enter a field of 0.1 T at 
 
 ### The calculator's answer
 
-Each runs a circle of r = m v/(q B). With u = 1.66053906660 × 10⁻²⁷ kg (CODATA 2018), r₂₀ = 20 u × 10⁵/(1.602176634 × 10⁻¹⁹ × 0.1) = 20.729 cm and r₂₂ = 22.802 cm. After half a turn each lands a diameter from the start: 41.46 cm and 45.60 cm, 4.15 cm apart. The radius is proportional to the mass, at a fixed speed and charge. The masses here are whole numbers of u, chosen; the isotopes' measured masses differ from them by under 0.05%.
+Each runs a circle of r = m v/(q B). With u = 1.66053906892 × 10⁻²⁷ kg (CODATA 2022), r₂₀ = 20 u × 10⁵/(1.602176634 × 10⁻¹⁹ × 0.1) = 20.729 cm and r₂₂ = 22.802 cm. After half a turn each lands a diameter from the start: 41.46 cm and 45.60 cm, 4.15 cm apart. The radius is proportional to the mass, at a fixed speed and charge. The masses here are whole numbers of u, chosen; the isotopes' measured masses differ from them by under 0.05%.
 
 ### In the scene
 
