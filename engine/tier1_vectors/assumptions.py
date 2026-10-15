@@ -419,10 +419,11 @@ ASSUMPTIONS = (
         "product and sum has its range from the ends by the corner rule and by outward sums "
         "(A0.8). Its entries' ranges are the box over which the determinant's extremes lie at "
         "the corners, since it is linear in each entry.",
-        [f"{_MATRIX}.determinant"],
+        [f"{_MATRIX}.determinant", f"{_MATRIX}.determinant_hull"],
         [
             f"{_MATRIX_TESTS}test_the_determinant_of_the_columns_is_their_triple_product_on_every_corner_of_the_box",
             f"{_MATRIX_TESTS}test_the_determinant_follows_its_law_for_small_matrices_and_refuses_what_is_not_square",
+            f"{_MATRIX_TESTS}test_the_determinant_range_is_within_rounding_of_the_exact_hull_over_the_box",
         ],
     ),
     Assumption(
@@ -436,11 +437,14 @@ ASSUMPTIONS = (
         [
             f"{_MATRIX}.cholesky_shifted",
             f"{_MATRIX}.least_eigenvalue_bound",
+            f"{_MATRIX}.ldl_shifted",
             "engine.tier1_vectors.matrix._agreed",
         ],
         [
             f"{_MATRIX_TESTS}test_a_shift_below_the_least_eigenvalue_is_a_proven_bound_and_one_above_it_is_refused",
             f"{_MATRIX_TESTS}test_a_diagonal_matrix_has_its_least_entry_as_the_bound_and_a_non_symmetric_one_is_refused",
+            f"{_MATRIX_TESTS}test_a_per_kilogram_matrix_has_a_proven_bound_on_its_least_eigenvalue_without_a_root",
+            f"{_MATRIX_TESTS}test_the_ldl_pivots_multiply_to_the_exact_determinant_of_the_shifted_matrix",
         ],
     ),
 )
