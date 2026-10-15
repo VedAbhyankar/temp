@@ -10,9 +10,47 @@ import pytest
 from engine.tier4_momentum import descartes
 
 
+def _kg(x):
+    from engine.tier2_dynamics.units import KILOGRAM
+    from engine.tier0_kinematics_scalar.quantity import Quantity
+
+    return Quantity(x, KILOGRAM)
+
+
+def _ms(x):
+    from engine.tier0_kinematics_scalar.quantity import METRE_PER_SECOND, Quantity
+
+    return Quantity(x, METRE_PER_SECOND)
+
+
+def _least():
+    """The least counts of "equal" the rules are read with: a thousandth of a metre per second
+    and of a kilogram (owner notes, item 79); the scene states its own."""
+    from engine.tier0_kinematics_scalar.quantity import METRE_PER_SECOND, Quantity
+    from engine.tier2_dynamics.units import KILOGRAM
+
+    return Quantity(1e-3, METRE_PER_SECOND), Quantity(1e-3, KILOGRAM)
+
+
+def _collide(ma, ua, mb, ub):
+    return descartes.collide(_kg(ma), _ms(ua), _kg(mb), _ms(ub), *_least())
+
+
+def _case(ma, ua, mb, ub):
+    return _case(_kg(ma), _ms(ua), _kg(mb), _ms(ub), *_least())
+
+
 def _outcome(ma, ua, mb, ub):
-    found = descartes.collide(ma, ua, mb, ub)
-    return found[0], found[1], found[2]
+    u_a, u_b, rule = _collide(ma, ua, mb, ub)
+    return u_a.value, u_b.value, rule
+
+
+def _qm(masses, velocities):
+    return descartes.quantity_of_motion([_kg(m) for m in masses], [_ms(u) for u in velocities])
+
+
+def _momentum(masses, velocities):
+    return descartes.momentum([_kg(m) for m in masses], [_ms(u) for u in velocities])
 
 
 def test_rule_1_equal_bodies_at_equal_speeds_both_rebound_art_46():
@@ -83,25 +121,25 @@ def test_descartes_quantity_of_motion_is_kept_in_every_rule_and_momentum_is_not(
         (2.0, 5.0, 1.0, 2.0),
     ]  # fmt: skip
     for ma, ua, mb, ub in cases:
-        ua2, ub2, _ = descartes.collide(ma, ua, mb, ub)
+        ua2, ub2, _ = _collide(ma, ua, mb, ub)
         masses = [ma, mb]
-        before = descartes.quantity_of_motion(masses, [ua, ub])
-        after = descartes.quantity_of_motion(masses, [ua2, ub2])
-        assert after == pytest.approx(before)
+        before = _qm(masses, [ua, ub])
+        after = descartes.quantity_of_motion([_kg(ma), _kg(mb)], [ua2, ub2])
+        assert after.value == pytest.approx(before.value)
     # rule 4 keeps the scalar total and loses the vector momentum: 3 kg m/s becomes -3
-    ua2, ub2, _ = descartes.collide(1.0, 3.0, 2.0, 0.0)
-    assert descartes.momentum([1.0, 2.0], [3.0, 0.0]) == pytest.approx(3.0)
-    assert descartes.momentum([1.0, 2.0], [ua2, ub2]) == pytest.approx(-3.0)
+    ua2, ub2, _ = _collide(1.0, 3.0, 2.0, 0.0)
+    assert _momentum([1.0, 2.0], [3.0, 0.0]).value == pytest.approx(3.0)
+    assert descartes.momentum([_kg(1.0), _kg(2.0)], [ua2, ub2]).value == pytest.approx(-3.0)
 
 
 def test_two_bodies_of_unequal_sizes_meeting_head_on_at_unequal_speeds_are_not_in_the_rules():
     with pytest.raises(descartes.NotInTheRules):
-        descartes.collide(1.0, 3.0, 2.0, -1.0)
+        _collide(1.0, 3.0, 2.0, -1.0)
 
 
 def test_bodies_that_are_not_closing_are_refused():
     with pytest.raises(descartes.NotInTheRules):
-        descartes.collide(1.0, -1.0, 1.0, 1.0)
+        _collide(1.0, -1.0, 1.0, 1.0)
 
 
 def test_the_mirror_image_of_each_rule_is_the_same_collision_seen_from_the_right():
@@ -112,8 +150,8 @@ def test_the_mirror_image_of_each_rule_is_the_same_collision_seen_from_the_right
 
 
 def test_the_case_names_the_rule_it_applies():
-    assert descartes.case(1.0, 4.0, 1.0, -6.0) == "3"
-    assert descartes.case(1.0, 3.0, 2.0, 2.0) == "7ii"
+    assert _case(1.0, 4.0, 1.0, -6.0) == "3"
+    assert _case(1.0, 3.0, 2.0, 2.0) == "7ii"
 
 
 # --- the scene: the bend A4.16 on a line -----------------------------------------------------
