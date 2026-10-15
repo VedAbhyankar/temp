@@ -517,3 +517,144 @@ Five questions.
    run and refuse at a slope of 1, where the expansion breaks down (section 4.7).
 5. A softening cubic spring (c < 0) has an exact period by the imaginary modulus (G8). Recommended: refuse it now
    (sprint 6) and build the period after sprint 4.
+
+## Pass 1 (2026-10-15)
+
+The window's pass over Tier 9 (`docs/plans/window.md`, item 100), against the owner's notes of 2026-10-07 to
+2026-10-15, CLAUDE.md's directives, `docs/DATA.md`, `discrete_to_continuous.md`, `creative_mode.md` and `worlds.md`.
+It read `engine/tier9_oscillation/`, `simulation/presets/tier9.py`, `tier9_collisions.py`, `tier9_drag.py` and
+`bounce_drag.py` (25 presets), `docs/tier_notes/tier9.md` (255 lines), `docs/walkthrough/tier9.md` (92 lines), the guide
+page `tier9_a_push_takes_time.html`, `simulation/datasets/oscillators.py` and this audit, on `main` at f9263eb3. Checks
+run: a script over the 25 keys (every preset has an explainer and a link from the notes; 9 are absent from the
+walkthrough); counts of long literals (37 in `tier9.py`, 23 in `tier9_collisions.py`); `tier9.md` searched for "model
+error" (no hit); a search of `viz/` for each Tier 9 Scene call (only `add_spring` has a control).
+
+What this audit did not cover, or left open where an owner item has since decided:
+
+- Item 92 decided section 7's five questions as recommended. Sprints carry (3) (9a, 9b) and (4) (sprint 10); (1), the
+  linear chain's proven bound mode by mode (G9), (2), Morrison's model error by Schlichting's digitised points with the
+  0.39 to 0.48 spread labelled until then (sprint 15 leaves it "waiting on the owner"), and (5)'s exact softening
+  period after sprint 4 have none.
+- The Millennium Bridge, the owner's example of a preset that is a calculator (`worlds.md` section 1): the crowd is a
+  dashpot of N × 300 N s/m on one mode, the deck's 500 t, 11 703 400 N/m and 48 381 N s/m are hand-set literals
+  (`tier9.py:277-292`), the evidence divides by `2.0 * 3.141592653589793` (`tier9.py:293`), a bare float π, and
+  Dallard's 0.80 Hz enters with σ unknown, so its row decides nothing.
+- The lesson is 255 lines for 25 presets and ten topics; `tier9.md` names no model error, though Hooke's law, the
+  small-angle period, the linear wave equation and the drag laws are truncated models (item 72).
+- Item 90 (1): the colliding bodies of `tier9_collisions.py` (`STEEL_CRADLE`, `BALL_STACK`, `CRUMPLE_ZONE`) set no
+  material, which Tier 7's sprint 12 will require.
+- The sandbox: of Tier 9's Scene calls, `add_dashpot`, `add_chain`, `add_string`, `add_slinky`, `add_beam`,
+  `set_driving_force`, `set_air_drag`, `set_stokes_drag` and `set_material` have no control (no hit in `viz/`).
+- The walkthrough covers 16 of the 25 presets.
+
+### Sprint P1: the linear chain's proven bound, mode by mode (item 92 (1); G9)
+
+The worker makes a chain of equal masses and springs along a line, with or without equal dashpots, carry section 4.4's
+proven bound in each normal mode: the modes are the closed forms of section 4.5 (sin(k j a), ω_k = 2√(K/m) sin(k a/2)),
+each mode an exactly solvable oscillator, and the run's state is enclosed as the sum of the modes' enclosures with the
+modal transform's rounding counted. A nonlinear system keeps the labelled half-step estimate. The test: `CHAIN_WAVE_SPEED`
+at 1 s declares a proven range that holds a 50-digit modal solution, and its label reads proven. The review checks the
+transform's rounding count. An unequal chain waits for `mathematics_advanced.md` 2.2 (G7).
+
+### Sprint P2: Morrison's correlation with its labelled spread (item 92 (2)), after sprint 15
+
+The worker gives the sphere-drag record of sprint 15 the model error item 92 sets for now: the measured C_d spread 0.39
+to 0.48 over the subcritical range, as a labelled estimate with its source, carried by `air_drag.py` and combined in
+the drag presets' evidence rows. The test: `NEWTONS_DROPS_FROM_ST_PAULS` prints the model error and its label. The
+review checks the spread's source.
+
+### Sprint P3: Schlichting's points digitised and Morrison's residual (item 92 (2); a reading sprint)
+
+The worker digitises Schlichting's plotted C_d against Re for a sphere (*Boundary-Layer Theory*, the edition and figure
+named), labelled as digitised with the method, into `sphere_drag.py`, and fits Morrison's correlation's residual
+standard deviation over the points (`docs/DATA.md`, a fitted model), which replaces P2's spread as the model error. The
+test: the record holds the points and the residual; the drag presets read it. The review checks the digitisation note
+and that no point is judged against a fit to itself.
+
+### Sprint P4: the softening spring's exact period (item 92 (5)), after sprints 4 and 6
+
+The worker builds the period of a cubic spring with c < 0 by the imaginary modulus, K(iκ) = K(κ/√(1 + κ²))/√(1 + κ²),
+on sprint 4's one mean, and lifts sprint 6's refusal for amplitudes inside the potential's barrier, the refusal staying
+beyond it (no oscillation). The test: c = −0.4 at a small amplitude gives a period whose range holds a 50-digit
+quadrature. The review checks the modulus transformation.
+
+### Sprint P5: the bridge's deck from Dallard's record
+
+The worker computes the deck's stiffness and damping in `millennium_bridge_crowd` and `millennium_evidence` from the
+record (`oscillators.py`: the south span's 0.80 Hz, the modal mass, the damping Dallard gives), with `PI` in place of the
+float, each chosen figure commented "chosen" with its reason, and reads Dallard's paper for the frequency's resolution
+(its measurement section), so the row's σ is the source's or "the source prints none" with the reason. The test: no
+literal 11703400 or 48381 and no float π remain; the evidence row reads a verdict or names the missing σ. The review
+checks the pages.
+
+### Sprints P6 and P7: the Millennium Bridge as a world (worlds.md, W1; item 69)
+
+P6: the worker reads Strogatz, Abrams, McRobie, Eckhardt and Ott, *Nature* 438, 43 (2005), into a dataset record: the
+walkers' phase model (each walker's phase Θ_i with natural frequency from a distribution, coupled to the deck's phase),
+the deck's equation, and their parameters with sources. P7: a preset `MILLENNIUM_BRIDGE_SYNCHRONY`: the deck's lateral
+mode and N walkers each a phase oscillator, run for N from 100 to 300, the sway's amplitude and the walkers' order
+parameter against N, the onset of synchrony read from the run beside the paper's critical crowd; the present one-mode
+dashpot kept inside as the minimal model, its prediction printed beside. The test of P7: below the paper's critical N
+the order parameter stays near 1/√N, above it it grows. The review checks the equations against the paper.
+
+### Sprint P8: materials for Tier 9's colliding bodies (item 90 (1)), after Tier 7's P1 and P2
+
+The worker sets the material of each body in `STEEL_CRADLE`, `BALL_STACK`, `CRUMPLE_ZONE`, `SOFT_FLOOR` and
+`SPRINGY_NEWTONS_CRADLE` from the records, the stiffnesses and moduli of `tier9.py:208-210` and `tier9_collisions.py`
+read from them where they stand for a real material and commented "chosen" where they do not. The test: with Tier 7's
+sprint 12 in place, every Tier 9 preset runs to its stop. The review spot-runs two presets.
+
+### Sprints P9 to P12: the lesson told along its runs (docs/STYLE.md, "The tier notes"; worlds.md section 6)
+
+The worker rewrites `tier9.md`'s lesson around its runs, each law with "Why it must be so", "What breaks without it",
+"The numbers" read from its presets, its history told in full and its model error named: P9 the spring and Hooke's law
+(Hooke, *De potentia restitutiva*, 1678, his table; the linear term and the material's nonlinearity as its model error)
+with `SPRING_AND_MASS` and `NEGATIVE_STIFFNESS`; P10 damping, driving and resonance (`DAMPED_THREE_WAYS`, `RESONANCE`,
+`TACOMA_TWIST`, the bridge of P5 to P7); P11 the pendulum's period and its amplitude (`GALILEO_AT_EIGHTY_DEGREES`, the
+small-angle model error); P12 waves, the slinky and the push that takes time (`CHAIN_WAVE_SPEED`, `FALLING_SLINKY`,
+`STEEL_ROD_PUSHED`, `A_MILLION_BEADS`, the chain's (ka)²/24). The checkable result: every figure in each section appears
+in its preset's `tools/run_preset.py` output. The review re-runs one preset per section.
+
+### Sprint P13: drag told along its runs
+
+As P9 for the drag section: Newton's drops from St Paul's and his bladders from the lantern (1710 and 1719, the
+*Principia*'s third edition, his tables), the skydiver, Morrison's correlation with P2's model error, told stage by stage
+from `NEWTONS_DROPS_FROM_ST_PAULS`, `NEWTONS_BLADDERS_FROM_THE_LANTERN` and `SKYDIVER_REACHES_TERMINAL_SPEED`. The
+checkable result: every figure appears in its preset's output. The review checks Newton's table against the record.
+
+### Sprints P14 to P16: the sandbox's Tier 9 controls
+
+The worker adds a control, with its tooltip, for each Tier 9 Scene call that has none: P14 `add_dashpot`,
+`set_driving_force` and `set_material`; P15 `add_chain`, `add_string` (with its pluck) and `add_slinky`; P16 `add_beam`,
+`set_air_drag` and `set_stokes_drag`. The test of each: a `viz` test drives each control and reads the scene back. The
+review loads a preset per control and changes it live.
+
+### Sprint P17: the families of Tier 9 in the notes (item 69)
+
+The worker adds the table "Every topic and its family" (the oscillator, damping and driving, resonance, the pendulum,
+waves and the push that takes time, the collision that takes time, drag), the six slots each, a preset key or "missing"
+with its sprint. The checkable result: every key loads. The review checks the slots.
+
+### Sprint P18: Tier 9's classification (C14), after sprint 3
+
+The worker sets each A9 id's `liftable` slot with its reason by sprint 3's kinds; A9.11 becomes a precondition with its
+model error (sprint 10), and A9.23's softening refusal is `HELD` beyond the barrier (P4). The test: Tier 9's C14 registry
+test. The review reads each reason.
+
+### Sprint P19: the walkthrough's missing presets
+
+The worker adds the 9 presets absent from `docs/walkthrough/tier9.md`: `MILLENNIUM_BRIDGE_AS_MEASURED`,
+`RIGID_AGAINST_DEFORMABLE`, `STEEL_CRADLE`, `BALL_STACK`, `CRUMPLE_ZONE`, `NEWTONS_DROPS_FROM_ST_PAULS`,
+`NEWTONS_BLADDERS_FROM_THE_LANTERN`, `SKYDIVER_REACHES_TERMINAL_SPEED` and `NEGATIVE_MASS_ON_A_SPRING`. The checkable
+result: every Tier 9 key appears in the walkthrough. The review re-runs two presets.
+
+### Sprint P20: the explainers and the Measured rows read from runs, after P8
+
+The worker runs the 25 presets and checks every figure in their explainers' moments and in `tier9.md`'s "Measured and
+logged" against the output, fixing each that differs. The checkable result: the list of keys, each marked checked with
+the count of figures read. The review re-runs three presets.
+
+### Sprint P21: the presets in vector notation, after Tier 1's P8
+
+As Tier 1's P9: `tier9.py` (39 component-built vectors), `tier9_collisions.py` and `tier9_drag.py`. The test: every
+preset's readings unchanged bit for bit. The review reads each changed line.

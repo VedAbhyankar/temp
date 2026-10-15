@@ -494,3 +494,171 @@ From the repository root, in Python 3.13 or later:
     cf.times_at_position(Quantity(0.0, METRE), Quantity(1.0, METRE_PER_SECOND, radius=0.01),
                          Quantity(-1.0, METRE_PER_SECOND_SQUARED), Quantity(0.5, METRE))  # Q41: one root
     rate_law.exp(Quantity(-701.0))                                              # Q37: OverflowError
+
+## Pass 1 (2026-10-15)
+
+The window's pass over Tier 0 (`docs/plans/window.md`, item 100), against the owner's notes of 2026-10-07 to
+2026-10-15, CLAUDE.md's directives, `docs/DATA.md`, `discrete_to_continuous.md`, `creative_mode.md` and `worlds.md`.
+It read `engine/tier0_kinematics_scalar/` (seven modules), `simulation/presets/tier0.py`, `tier0_history.py` and
+`tier0_thought.py` (22 presets), `docs/tier_notes/tier0.md`, `docs/walkthrough/tier0.md`, `docs/guide/correctness.html`
+and this audit, on `main` at 4ec57e21. Checks run: `tools/run_preset.py BALL_DROP` (the notes' first Measured row
+holds: noticed at 2.021 s, window 2.020 to 2.022 s); a count of the literal −9.8 m/s² (15 lines in `tier0.py`, no
+`set_planet`); a search of `viz/` for each Tier 0 Scene call; `UNIVERSES.md`'s bend table (no Tier 0 row).
+
+What this audit did not cover and the standard asks for:
+
+- The audit read `quantity.py`, the exponential and the quadratic. The calculator's x(t) and v(t) (`closed_form.py`),
+  `Particle1D.step` (`particle.py:60-75`), the register (`register.py`) and the rate law's step (`rate_law.py:100-115`)
+  have no soundness run.
+- Tier 0's refusals outside `quantity.py` (F7's scope) are routed by no sprint: `particle.py:67` (A0.17),
+  `closed_form.py:56, 95, 98` (A0.11), `rate_law.py:106` (A0.17) and 17 lines in `simulation/*.py` citing A0.22 to
+  A0.47.
+- No Tier 0 fall names its uniform field as an idealisation with its model error (item 72; CLAUDE.md, "there is no
+  uniform gravity"): 15 lines of `tier0.py` give a = −9.8 m/s², and `docs/tier_notes/tier0.md` has no passage on a
+  model error.
+- A0.2's statement ("the one discreteness is the time step") names the passage with no criterion and no model error
+  (`discrete_to_continuous.md`, section 1); the register (A0.44) and Zeno's sum are passages of their own.
+- Tier 0 has no alternate universe: no bend is registered at Tier 0, and no preset runs in creative mode; A0.17 is
+  liftable on the proof of `creative_mode.md` section 3.
+- The fall's family lacks its breakdown (a uniform field over a height comparable to the planet's radius) and its
+  coupled effect shown failing (the air).
+- The guide's propagation applet (`docs/guide/quantity.js`, `correctness.html`) states the radius form that F12b and
+  F12c replaced (`book_relay.md`, row 1).
+- `set_clock_register` (A0.46) and `add_rate_object` (A0.47) have no sandbox control (no hit in `viz/`).
+- The notes' cost line (`tier0.md:419`, "a particle step about 11 µs") predates F12, whose cost the owner accepted at
+  about 1.5 times (item 75).
+
+### Sprint P1: the kinematics' soundness run (closed_form, particle, register, rate law)
+
+The worker runs this audit's method (section 1: exact boxes as value ± radius in `fractions.Fraction`, corners,
+centre and 20 random rational points, radii from 1e-8 to 1e-1, 300 boxes each) on `closed_form.position`,
+`closed_form.velocity`, `Particle1D.step` (x and v after one step with its declared ½|a|dt², A0.16) and the rate
+law's step (A0.45), and adds four rows to the table of section 1.1 with the failures found. The checkable result:
+the script in `tests/test_tier0_soundness.py`, marked slow, and the four rows. A failure found is written up as a
+defect with its counterexample and gets its own sprint. Ids: A0.8, A0.16, A0.45. The review re-runs the script on
+one function and checks the exact reference reads the boxes exactly.
+
+### Sprint P2: Tier 0's other refusals through `enforce` (A0.11, A0.17, A0.22 to A0.47), after C1 and C2
+
+The worker lists in this section every refusal citing a Tier 0 id outside `quantity.py` (`grep -nE "A0\.[0-9]+"` over
+`engine/tier0_kinematics_scalar/` and `simulation/*.py`, the lines that raise), each with its kind by
+`creative_mode.md` section 2, and converts them in groups of at most eight lines per commit, in the form of
+`rigor_sweep.md` section 4. `closed_form.py:94`, `return []  # A0.19`, is an outcome (a body at rest never arrives)
+and stays one. The test: for each converted id, a failing input raises with `failure.assumption_ids` holding the id;
+`tools/rigor_audit.py`'s R4 rows for these lines close. The review checks every kind against the criterion and that
+the A0.17 lines are `INPUT` on section 3's proof.
+
+### Sprint P3: Tier 0's classification (C14), after P2 and F7
+
+The worker sets each A0 id's `liftable` slot with its reason in the statement: `HELD` for A0.5, A0.8, A0.11 and every
+id whose lines are all `HELD`; liftable for A0.17 on `creative_mode.md` section 3's proof. The test: Tier 0's
+registry test of C14 (every id named by a `HELD` line alone has `liftable` False). The review reads each reason.
+
+### Sprint P4: the uniform field's model error, a named function (A0.14, A0.15; item 72)
+
+A fall near the ground at a constant a is the leading term of the planet's pull, g(r) = g_R (R/r)²; over a height
+span Δh the first omitted term is 2 g_R Δh / R. The worker adds `uniform_field_model_error(span, planet)` in
+`simulation/` (it reads the planet's R and its surface pull from the planet record `set_planet` uses) and makes
+`BALL_DROP` carry it beside the calculator: the run prints "model error of the uniform field" for the 20 m drop,
+2 × 9.82 × 20 / 6 371 008.8 ≈ 6.2e-5 m/s², and its effect on the landing time. The given −9.8 m/s² is replaced by
+the planet's surface pull, read from the record (Tier 3's notes give 9.820223 m/s² for the Earth's sphere). The
+test: `BALL_DROP`'s readings hold a labelled model-error row of that size. Ids: A0.14, A0.15, A0.40. The review
+derives 2Δh/R from the inverse square and checks the calculator's range is unchanged, the model error sitting beside
+it.
+
+### Sprint P5: every Tier 0 fall on the Earth carries P4's model error
+
+The worker applies P4 to the other falls in `tier0.py` (`THROWN_UP`, `LEDGE_THROW`, `DROPPED_AND_THROWN`, `ROCKET`,
+`TIMES_SQUARED`, `ODD_NUMBERS`, `ADDED_ACCELERATION` and every other use of −9.8 m/s²), at most eight presets per
+commit, and updates each explainer's moments with the run's model-error row. A preset whose world holds no planet (a
+car, a train) keeps its given acceleration, and its explainer calls it a given acceleration. The test: no
+`decimal("-9.8"` remains in `tier0.py` for a fall on the Earth. The review spot-runs two presets against their
+explainers.
+
+### Sprint P6: A0.2 and the discrete passages of Tier 0 (item 86)
+
+The worker rewrites A0.2's statement in the form of `discrete_to_continuous.md` section 1 for the time step (the
+criterion dt against the motion's shortest time scale; the model error A0.16's declared ½|a|dt², exact for a constant
+a, and A0.45's bound for the rate law), states the register's passage in A0.44 (the real tick cut to 23 binary
+places, error 0.1 × 2⁻²⁰ s per tick, carried) and adds to the notes' reference a table "Passages from the discrete to
+the continuous" with these two rows, the float's row (zero by outward rounding) and Zeno's sum (the remainder
+T₀rⁿ/(1 − r) after n steps, the notes' {#eq:geometric}). The test: A0.2's enforcing list names `Particle1D.step` and
+the rate law's step, and `tests/test_tier0_assumptions.py` passes. The review checks each criterion is a
+dimensionless number of the run.
+
+### Sprint P7: the fall's breakdown, a uniform field from orbit height (worlds.md section 6)
+
+A preset `FALL_FROM_400_KM`: a Tier 0 body at a constant surface pull and a body under the planet's pull
+(`set_planet("earth")`, the tiers it draws on named, item 26), both let go from 400 km. The run prints both landing
+times and P4's model error growing with the height. The uniform field's expansion g_R (1 + h/R)⁻² in h/R breaks down
+where its terms stop decreasing (h near R), and a check citing A0.14 refuses the uniform model there (item 72). The
+test: at 400 km the model error is about 12 % of g, and the two runs agree within it combined with the computed second
+term. The review derives the series and its refusal point.
+
+### Sprint P8: the fall's coupled effect, the air (worlds.md section 6)
+
+A preset `DROP_IN_AIR`: the 20 m drop of `BALL_DROP` beside the same ball with the air's drag (`set_air_drag`, a
+later tier's call, named), the air's density and viscosity from a dataset record with source and uncertainty. The
+run shows the Tier 0 calculator's landing time failing against the drag body's beyond the model errors for a
+ping-pong ball, and agreeing for a steel ball. The test: the ping-pong ball's landing lies outside the calculator's
+range widened by P4's model error; the steel ball's inside. The review checks the drag record's provenance.
+
+### Sprint P9: the alternate universe, time run backward (A0.17 lifted; creative mode, after C1 to C6)
+
+A preset `DROP_RUN_BACKWARD` in creative mode: the ball of `BALL_DROP` from its landing state, stepped at dt =
+−1 ms back to 20 m, beside `BALL_DROP` in our universe, where A0.17 refuses the negative step. The explainer reads
+the lifted row (A0.17, kind input, its first moment and count) from `tools/run_preset.py` and states Euler's bound
+for h < 0 (`creative_mode.md` section 3). The test: the backward run returns to x = 20 m within its range, and the
+same scene in our universe raises naming A0.17. The review checks the explainer's numbers against the run.
+
+### Sprint P10: the families of Tier 0 in the notes (item 69)
+
+The worker adds to `docs/tier_notes/tier0.md`, Reference, a table "Every topic and its family": the fall, relative
+motion, the step and its error, the rate law, the register; for each the six slots of `worlds.md` section 6 (base
+case, historical apparatus, sweep, coupled effect, breakdown, alternate universe), each a preset key or the word
+"missing" with the sprint that builds it. The checkable result: every key in the table loads under
+`tools/run_preset.py`. The review checks the slots against the preset list.
+
+### Sprint P11: the guide's propagation applet on ends (F12b, F12c)
+
+The worker updates `docs/guide/quantity.js` and the propagation section of `correctness.html` (through
+`tools/build_guide.py`) to the representation by ends: a product's range from the four corners, each rounded
+outward, the radius derived; a worked example where the old radius lost a lower end (`book_relay.md`, row 1). The
+checkable result: the applet's product of [1, 3] m and [−2, 4] s gives [−6, 12] m s; the page rebuilds. The review
+checks the JavaScript rounds each end outward and runs the style scan on the page.
+
+### Sprint P12: sandbox controls for the register and the rate law (A0.46, A0.47)
+
+The worker adds to the sandbox a control for `Scene.set_clock_register` (the register's binary places and the tick)
+and one for `Scene.add_rate_object` (k and the start), each with a tooltip in the style of `docs/STYLE.md`, "The
+sandbox's words". The test: a `viz` test drives each control and reads the scene's register and the rate body back.
+The review loads `PATRIOT_CLOCK` and `SPEED_PROPORTIONAL_TO_DISTANCE` and changes each value live.
+
+### Sprint P13: the notes' Measured rows and cost after F12 (item 75)
+
+After F12d and F12e land, the worker re-runs every preset named in `tier0.md`'s "Measured and logged" table and the
+cost line, and rewrites each figure from the run. The checkable result: each row's figure appears in the
+`tools/run_preset.py` output of its preset. The review re-runs two rows.
+
+### Sprint P14: the explainers read from their runs
+
+The worker runs each of the 22 Tier 0 presets with `tools/run_preset.py` and checks every figure in its explainer's
+moments ("At t = …") against the output, eleven presets per commit (two commits), fixing each figure that differs and
+listing the fixes in the commit body. The checkable result: a list of the 22 keys, each marked checked with the count
+of figures read. The review re-runs three presets.
+
+### Sprint P15: `compare` combines a model error (A0.40; DATA.md, "A model's own error"), before P4
+
+Added by the pass over Tier 5 (`docs/rigor/tier5_pass.md`), which found that `simulation.data.compare(theory,
+prediction, measurement)` (`data.py:160`) takes no model error. The worker adds an optional `model_error`, a labelled
+standard uncertainty in the prediction's dimension with its basis ("first omitted term", "sourced estimate" or "fit
+residual"), combined with the measurement's σ in quadrature, σ_c = √(σ² + m²), and the `Comparison` row shows σ, m and
+σ_c. The test: a prediction 4σ from a measurement with a model error equal to σ reads 2.83σ and "agrees"; with none it
+reads 4σ and "in tension". The review checks the combination and that every present call keeps its verdict.
+
+### Sprint P16: a reading for model errors, after P15
+
+The worker adds `Scene.carry_model_error(label, size, basis, source)` and `readings.model_errors(scene)`, plain rows
+{"label", "size", "basis", "source"}, and `tools/run_preset.py` prints them after the run, so an explainer reads its
+model errors from the run's output. Tier 12's `transport_readings.py` row moves onto it. The test: a scene that carries
+one model error prints one row. The review checks the row's figures reach the evidence rows through P15.
