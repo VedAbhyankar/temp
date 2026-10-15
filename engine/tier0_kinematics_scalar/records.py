@@ -217,3 +217,69 @@ CODATA_2018_MU0 = measured(
         "the 2018 values",
     ),
 )
+
+
+# IERS Conventions (2010), IERS Technical Note 36 (Petit and Luzum, eds.), chapter 1, Table 1.1:
+# the numerical standards, each with its value, its standard uncertainty and its time scale. A
+# geocentric figure is TCG-compatible, a heliocentric one TCB-compatible, and the astronomical unit
+# TDB-compatible; the text after the table gives the TT-compatible geocentric GM, which is not
+# recorded here until its digits are checked against L_G.
+IERS_CITATION = (
+    "IERS Conventions (2010), IERS Technical Note 36, Petit and Luzum (eds.), chapter 1"
+)
+IERS_SITE = "https://iers-conventions.obspm.fr/content/chapter1/icc1.pdf"
+
+
+def _iers(where):
+    return Source(IERS_CITATION, where, IERS_SITE)
+
+
+_GM_DIM = Dimension(length=3, time=-2)  # a gravitational parameter G M, m^3/s^2
+IERS_2010_TABLE_1_1 = {
+    "GM of the Earth, TCG-compatible": measured(
+        "GM of the Earth, TCG-compatible", "3.986004418e14", "8e5", _GM_DIM,
+        _iers("Table 1.1: GM_Earth, TCG-compatible, after Groten (2004)"),
+    ),  # fmt: skip
+    "GM of the Sun, TCB-compatible": measured(
+        "GM of the Sun, TCB-compatible", "1.32712442099e20", "1e10", _GM_DIM,
+        _iers("Table 1.1: GM_Sun, TCB-compatible, after Folkner et al. (2008)"),
+    ),  # fmt: skip
+    "J2 of the Earth, zero tide": measured(
+        "J2 of the Earth, zero tide", "1.0826359e-3", "1e-10", DIMENSIONLESS,
+        _iers("Table 1.1: J2 (zero tide)"),
+    ),  # fmt: skip
+    "equatorial radius of the Earth, zero tide": measured(
+        "equatorial radius of the Earth, zero tide", "6378136.6", "0.1", Dimension(length=1),
+        _iers("Table 1.1: a_E (zero tide)"),
+    ),  # fmt: skip
+    "Moon/Earth mass ratio": measured(
+        "Moon/Earth mass ratio", "0.0123000371", "4e-10", DIMENSIONLESS,
+        _iers("Table 1.1: mu, the Moon/Earth mass ratio"),
+    ),  # fmt: skip
+    "astronomical unit, TDB-compatible": measured(
+        "astronomical unit, TDB-compatible", "1.49597870700e11", "3", Dimension(length=1),
+        _iers("Table 1.1: au, TDB-compatible"),
+    ),  # fmt: skip
+}
+# The two defining relations of Table 1.1 (exact by definition in the table): L_G relates TT and
+# TCG, L_B relates TDB and TCB.
+IERS_2010_DEFINED = {
+    "L_G": decimal("6.969290134e-10", DIMENSIONLESS),
+    "L_B": decimal("1.550519768e-8", DIMENSIONLESS),
+}
+
+# DE440's heliocentric GM, TDB-compatible: the JPL astro_par page's "heliocentric gravitational
+# constant" prints no uncertainty, so the figure is stated, with no sigma (A0.40). A heliocentric
+# scene's GM is this one (Tier 5's SUN_GM), where the TCB-compatible IERS figure above is a
+# different time scale.
+DE440_SUN_GM = stated(
+    "GM of the Sun, TDB-compatible (DE440)",
+    "1.32712440041279419e20",
+    Dimension(length=3, time=-2),
+    Source(
+        "JPL planetary ephemeris DE440, Park et al. (2021), as the astro_par page prints it",
+        "the constants table: heliocentric gravitational constant",
+        "https://ssd.jpl.nasa.gov/astro_par.html",
+    ),
+    "the page prints no uncertainty",
+)

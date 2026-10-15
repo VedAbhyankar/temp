@@ -59,6 +59,27 @@ def test_newtons_gravitational_constant_is_codata_2022s_from_the_record():
     assert abs(tier5_units.G.radius - 3 * big_g.sigma.value) <= 2 * math.ulp(6.67430e-11)
 
 
+def test_the_iers_table_1_1_figures_are_records_with_their_time_scales():
+    from engine.tier5_gravitation import units as tier5_units
+
+    table = records.IERS_2010_TABLE_1_1
+    gm_earth = table["GM of the Earth, TCG-compatible"]
+    assert gm_earth.value.value == 3.986004418e14 and gm_earth.sigma.value == 8e5
+    assert gm_earth.basis == "standard" and "TCG" in gm_earth.label
+    assert tier5_units.EARTH_GM.value == gm_earth.value.value  # read back bit for bit
+    assert tier5_units.EARTH_GM.radius == 3 * gm_earth.sigma.value
+    j2 = table["J2 of the Earth, zero tide"]
+    assert j2.value.value == 1.0826359e-3 and j2.sigma.value == 1e-10
+    assert tier5_units.EARTH_J2.value == j2.value.value
+    radius = table["equatorial radius of the Earth, zero tide"]
+    assert radius.value.value == 6378136.6 and radius.sigma.value == 0.1
+    assert tier5_units.EARTH_EQUATORIAL_RADIUS.value == radius.value.value
+    assert table["GM of the Sun, TCB-compatible"].sigma.value == 1e10
+    assert table["astronomical unit, TDB-compatible"].sigma.value == 3.0
+    assert records.IERS_2010_DEFINED["L_G"].value == 6.969290134e-10  # defining, exact in TCG
+    assert "IERS" in gm_earth.source.citation and "Table 1.1" in gm_earth.source.where
+
+
 def test_the_si_defining_constants_are_exact():
     assert records.CODATA_2022_DEFINED["speed of light"].value == 299792458.0
     assert records.CODATA_2022_DEFINED["elementary charge"].value == 1.602176634e-19
