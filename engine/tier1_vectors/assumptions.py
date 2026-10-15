@@ -392,19 +392,23 @@ ASSUMPTIONS = (
         "A matrix's rows have one length, its entries are quantities of one dimension, and it "
         "acts on a vector of its number of columns: M v is the columns scaled by the components "
         "and summed. Two matrices add or subtract only of one shape and one dimension, and a "
-        "matrix is scaled by a number or a quantity. A matrix never changes once made. Matrix "
-        "products, the transpose and the determinant are not yet defined: each waits for its "
-        "sprint.",
+        "matrix is scaled by a number or a quantity. A matrix never changes once made. The "
+        "transpose exchanges rows and columns, and the product of an r-by-n and an n-by-c "
+        "matrix needs the inner dimensions to agree.",
         [
             f"{_MATRIX}.__init__",
             f"{_MATRIX}.apply",
             f"{_MATRIX}._zip",
             f"{_MATRIX}.__mul__",
+            f"{_MATRIX}.compose",
+            f"{_MATRIX}.transpose",
         ],
         [
             f"{_MATRIX_TESTS}test_the_reflection_I_minus_two_n_outer_n_holds_the_exact_mirror_image_of_a_vector",
             f"{_MATRIX_TESTS}test_the_outer_product_entries_are_products_with_the_product_dimension",
             f"{_MATRIX_TESTS}test_the_identity_acts_as_the_identity_and_a_matrix_refuses_what_is_not_a_rectangle",
+            f"{_MATRIX_TESTS}test_the_transpose_exchanges_rows_and_columns_and_the_adjoint_law_holds_on_exact_entries",
+            f"{_MATRIX_TESTS}test_the_product_of_two_matrices_is_exact_and_multiplies_the_determinants_and_the_action",
         ],
     ),
     Assumption(

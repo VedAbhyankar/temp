@@ -112,6 +112,44 @@ class Matrix:
             total = term if total is None else total + term
         return total
 
+    def transpose(self):
+        """The transpose: the rows and the columns exchanged, each entry kept (A1.29).
+
+            (Mᵀ)_ij = M_ji,    (M v) · w = v · (Mᵀ w)
+
+        The entries are the same quantities, so their ranges are unchanged; no arithmetic rounds.
+        """
+        return Matrix(zip(*self.rows))
+
+    def compose(self, other):
+        """The product M N of an r-by-n matrix and an n-by-c matrix (A1.29).
+
+            (MN)_ij = Σ_k M_ik N_kj
+
+        Each term M_ik N_kj is a quantity product, its range the corner rule's (A0.8), and each
+        sum over k is outward (A0.8). The exact entry is the sum of the exact products, so it lies
+        in the range the sum returns. The product's dimension is the two matrices' dimensions
+        multiplied. Its action is the composition: (MN) v = M (N v).
+        """
+        if not isinstance(other, Matrix):
+            raise TypeError(f"a matrix multiplies a matrix, not {other!r} (A1.29)")
+        if self.shape[1] != other.shape[0]:  # A1.29: the inner dimensions agree
+            raise ValueError(
+                f"cannot multiply a {self.shape} matrix by a {other.shape} one (A1.29)"
+            )
+        columns = list(zip(*other.rows))
+        out = []
+        for row in self.rows:
+            entries = []
+            for column in columns:
+                total = None
+                for m, n in zip(row, column):
+                    term = m * n
+                    total = term if total is None else total + term
+                entries.append(total)
+            out.append(entries)
+        return Matrix(out)
+
     def determinant(self):
         """The determinant of a square matrix, by the expansion along its first row (A1.30).
 

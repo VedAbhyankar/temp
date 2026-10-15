@@ -15,6 +15,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     Dimension,
     DimensionError,
     Quantity,
+    agrees,
 )
 from engine.tier1_vectors.handedness import reflect
 from engine.tier1_vectors.matrix import Matrix
@@ -105,3 +106,56 @@ def test_the_determinant_follows_its_law_for_small_matrices_and_refuses_what_is_
     with pytest.raises(ValueError, match="A1.30"):
         Matrix([[Quantity(1.0), Quantity(2.0), Quantity(3.0)],
                 [Quantity(4.0), Quantity(5.0), Quantity(6.0)]]).determinant()  # fmt: skip
+
+
+def _exact(matrix):
+    """The entries of a matrix as Fractions of their nominal binary64 values (no ranges here)."""
+    return [[Fraction(entry.value) for entry in row] for row in matrix.rows]
+
+
+def test_the_transpose_exchanges_rows_and_columns_and_the_adjoint_law_holds_on_exact_entries():
+    m = Matrix([[Quantity(1.0), Quantity(2.0), Quantity(3.0)],
+                [Quantity(4.0), Quantity(-5.0), Quantity(0.5)]])  # fmt: skip
+    t = m.transpose()
+    assert t.shape == (3, 2)
+    assert [[entry.value for entry in row] for row in t.rows] == [[1.0, 4.0], [2.0, -5.0], [3.0, 0.5]]
+    assert [[entry.value for entry in row] for row in t.transpose().rows] == [
+        [entry.value for entry in row] for row in m.rows]  # fmt: skip
+    v = Vector3(Quantity(0.25), Quantity(-2.0), Quantity(1.5))
+    w = Vector2(Quantity(3.0), Quantity(-0.75))
+    # (M v) · w = v · (Mᵀ w), each side an exact Fraction of the binary64 inputs
+    lhs = sum(Fraction(w[i].value) * sum(Fraction(row[j].value) * Fraction(v[j].value)
+                                         for j in range(3)) for i, row in enumerate(m.rows))
+    rhs = sum(Fraction(v[j].value) * sum(Fraction(t.rows[j][i].value) * Fraction(w[i].value)
+                                         for i in range(2)) for j in range(3))
+    assert lhs == rhs
+    left = m.apply(v).dot(w)
+    right = v.dot(t.apply(w))
+    assert Fraction(left.lower) <= lhs <= Fraction(left.upper)
+    assert Fraction(right.lower) <= rhs <= Fraction(right.upper)
+
+
+def test_the_product_of_two_matrices_is_exact_and_multiplies_the_determinants_and_the_action():
+    m = Matrix([[Quantity(1.0), Quantity(2.0), Quantity(0.0)],
+                [Quantity(0.5), Quantity(-1.0), Quantity(3.0)],
+                [Quantity(2.0), Quantity(0.0), Quantity(1.0)]])  # fmt: skip
+    n = Matrix([[Quantity(0.0), Quantity(1.0), Quantity(4.0)],
+                [Quantity(2.0), Quantity(-3.0), Quantity(0.25)],
+                [Quantity(1.0), Quantity(0.5), Quantity(-2.0)]])  # fmt: skip
+    product = m.compose(n)
+    assert product.shape == (3, 3)
+    a, b = _exact(m), _exact(n)
+    for i in range(3):
+        for j in range(3):
+            truth = sum(a[i][k] * b[k][j] for k in range(3))
+            entry = product.rows[i][j]
+            assert Fraction(entry.lower) <= truth <= Fraction(entry.upper)
+    # det(M N) = det M · det N, and M (N v) = (M N) v, each an enclosure of one exact number
+    det_truth = _det3(a) * _det3(b)
+    det = product.determinant()
+    assert Fraction(det.lower) <= det_truth <= Fraction(det.upper)
+    v = Vector3(Quantity(1.0), Quantity(-0.5), Quantity(2.0))
+    for x, y in zip(m.apply(n.apply(v)), product.apply(v)):
+        assert agrees(x, y)
+    with pytest.raises(ValueError, match="A1.29"):
+        m.compose(Matrix([[Quantity(1.0), Quantity(2.0)]]))
