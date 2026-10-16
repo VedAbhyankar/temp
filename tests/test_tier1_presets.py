@@ -154,6 +154,7 @@ EXPECTED_EVENTS = {
     "CYCLOID_CUSP": [],
     "MOON_CENTRIPETAL": [],
     "MOON_CENTRIPETAL_AS_NEWTON": [],
+    "NEWTONS_POLYGON": [],
     "STONE_FROM_THE_MAST": [
         ("Stone from the masthead reaches y = 0 m", quoted("2.01823", SECOND)),
     ],
