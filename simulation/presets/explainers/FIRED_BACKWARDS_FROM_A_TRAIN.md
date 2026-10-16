@@ -12,7 +12,7 @@ A flat scene stepped every millisecond, three bodies without a mass, all at the 
 
 ### Look
 
-At t = 1 s, both balls are at their highest, 4.91491 ± 0.0049 m up (the calculator: 4.91 m). The backward ball is still at x = 0 m, directly above where it was fired, while the cannon has moved to 25 m; the forward ball is at 50 m. Relative motion, the backward ball seen from the cannon: position (−25, 4.91491 ± 0.0049) m, velocity (−25, 0) m/s.
+At t = 1 s, both balls are at their highest, 4.91491 ± 0.005 m up (the calculator: 4.91 m). The backward ball is still at x = 0 m, directly above where it was fired, while the cannon has moved to 25 m; the forward ball is at 50 m. Relative motion, the backward ball seen from the cannon: position (−25, 4.91491 ± 0.005) m, velocity (−25, 0) m/s.
 
 At t = 2.001 s, both balls are noticed back at y = 0, window 1.999 to 2.003 s, holding the calculator's 2 s, both validated. Over the window the backward ball's x is exactly 0 m, its horizontal velocity exactly zero; the forward ball's x lies within 100.05 ± 0.1 m. Seen from the cannon at 2 s: (−50, 0.00982 ± 0.0098) m and (50, 0.00982 ± 0.0098) m, the mirror images the gunner expects, each moving at 25 m/s along the track away from the gun.
 
