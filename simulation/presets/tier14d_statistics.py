@@ -81,7 +81,9 @@ def nonrelativistic_radius_in_solar_radii():
 
 
 def sirius_b_evidence(scene):
-    """The measured radius beside the non-relativistic n = 3/2 estimate for the measured mass (A0.40)."""
+    """The measured radius beside the non-relativistic n = 3/2 estimate for the measured mass (A0.40). Not
+    the preset's evidence: at p_F = 1.12 m_e c the non-relativistic expansion has broken down, so the comparison has
+    no meaning and no verdict is given (DATA.md; audit D4)."""
     return [
         (
             "n = 3/2 polytrope, non-relativistic K (A14d.2)",
@@ -112,7 +114,6 @@ SIRIUS_B_DEGENERATE = Preset(
     focus=None,
     view="systems",
     tier="14d",
-    evidence=sirius_b_evidence,
 )
 
 TIER14D_PRESETS = [BLACK_BODY_FIRAS, SIRIUS_B_DEGENERATE]

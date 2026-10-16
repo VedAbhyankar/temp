@@ -30,7 +30,9 @@ with the ultra-relativistic K this gives Chandrasekhar's mass
 For n = 3/2, the non-relativistic K = (3 pi^2)^(2/3) hbar^2 / (5 m_e (mu_e m_u)^(5/3)) gives the radius
 R = xi_1 alpha, alpha^3 = 4 pi omega_(3/2) C^3 / M, C = 5 K / (8 pi G).
 
-The constants are binary64 from the decimals of tiers 5, 11a and 12, each carrying its own rounding.
+Every value these functions return is a binary64 estimate from the constants' nominal values: no range is carried,
+so G's relative standard uncertainty 2.2e-5 and the floats' rounding are not in them (audit D1; Sprint 6 makes
+M_Ch and R Quantities).
 """
 
 import math
@@ -74,6 +76,8 @@ def fermi_momentum(n):
 
 def _check_degenerate(n, temperature):
     """A14d.2: the T = 0 pressure is the pressure of a degenerate gas only while kT is far below the Fermi energy."""
+    if temperature < 0.0:  # A14d.2: a temperature is a kelvin figure at or above zero
+        raise ValueError(f"A14d.2: a temperature is at or above zero; got {temperature}")
     fermi_energy = fermi_momentum(n) ** 2 / (2 * _M_E)
     ratio = _K * temperature / fermi_energy
     if ratio >= A14D_2_KT_OVER_FERMI_ENERGY:  # A14d.2
@@ -91,9 +95,11 @@ def degeneracy_pressure_nonrelativistic(n, temperature=0.0):
     return (_THREE_PI_SQUARED) ** (2.0 / 3.0) * HBAR * HBAR * n ** (5.0 / 3.0) / (5 * _M_E)
 
 
-def degeneracy_pressure_ultrarelativistic(n):
+def degeneracy_pressure_ultrarelativistic(n, temperature=0.0):
     """P_UR = (3 pi^2)^(1/3) hbar c n^(4/3) / 4, in Pa: the pressure of an ultra-relativistic degenerate gas, n p_F c / 4.
-    Its check is the zero temperature of the gas, A14d.2, as for the non-relativistic formula."""
+    A temperature (K) given with it is checked against A14d.2 on the line below, as for the non-relativistic formula."""
+    if temperature:
+        _check_degenerate(n, temperature)  # A14d.2
     return _THREE_PI_SQUARED ** (1.0 / 3.0) * HBAR * _C * n ** (4.0 / 3.0) / 4.0
 
 

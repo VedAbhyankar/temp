@@ -326,3 +326,7 @@ Seven questions.
    systematic radius uncertainty and record both errors, the verdict on the combined σ; the core temperature a sourced
    estimate from a white dwarf cooling model, with the lesson's conclusion stated for every temperature below
    1.2e9 K as now.
+
+## Gate review (2026-10-16, item 110)
+
+Fixed or labelled on `prep/tier14d` (kinds 1 and 2): D4, the n = 3/2 radius's verdict, is withdrawn: the preset gives no evidence row, since the expansion has broken down at x = 1.115 (DATA.md); the degenerate pressure "1.28 times the demand" is replaced by the exact P(x)'s 0.938, labelled an estimate; D10, the energy density "measured by COBE FIRAS" and "the measured spectrum" are restated as Planck's a T⁴ at the measured temperature, no spectrum being in the record; D13, the 1.44 "set by the choice of mass unit" is withdrawn; D1, `HBAR` and `SOLAR_MASS` are labelled estimates (G's 2.2e-5 not carried), and fermions.py's docstring no longer says its floats carry their rounding; D5, A14d.2 is checked on the ultra-relativistic pressure's line, and a negative temperature is refused. Open, as the sprints of section 6: D1's Quantities (Sprint 6), D2, D3, D5's refusal rule (Sprint 2), D6 to D9, D11, D12, G1 to G8.

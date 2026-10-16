@@ -23,7 +23,7 @@ scene.stop_at_time(decimal("1", SECOND))
 
 ### What it shows
 
-Planck's curve and Rayleigh and Jeans's line at the same temperature part company. At 10 GHz the classical line is 1.093 times Planck's value. At the peak it is 5.60 times. At 1 THz it is 2.5 × 10⁶ times. The classical line keeps climbing with frequency, and the measured spectrum does not: the occupation 1/(e^x − 1) tends to 1/x − 1/2 at low x, which gives the classical kT per mode (A12.1) and no more.
+Planck's curve and Rayleigh and Jeans's line at the same temperature part company. At 10 GHz the classical line is 1.093 times Planck's value. At the peak it is 5.60 times. At 1 THz it is 2.5 × 10⁶ times. The classical line keeps climbing with frequency, and Planck's curve does not (no FIRAS spectral point is in the record, so neither is compared with a measured spectrum here): the occupation 1/(e^x − 1) tends to 1/x − 1/2 at low x, which gives the classical kT per mode (A12.1) and no more.
 
 ### Try
 

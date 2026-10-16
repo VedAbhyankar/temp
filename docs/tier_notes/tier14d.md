@@ -16,7 +16,7 @@ Equipartition (Tier 12, A12.1) gives each quadratic term of the energy ½ k T on
 
   u_RJ(ν, T) = (8πν²/c³) k T,
 
-the Rayleigh–Jeans law (Rayleigh 1900; Jeans 1905). Its consequences are the trigger. It rises as ν², with no peak. Its energy below a cutoff ν_c is the integral 8π k T ν_c³ / (3c³), which grows without bound as the cutoff grows. At 2.72548 K the energy below 1 THz is already 1.170 × 10⁻¹¹ J/m³, which is 280 times the total energy density of the cosmic background measured by COBE FIRAS (4.17 × 10⁻¹⁴ J/m³, section "The numbers at 2.72548 K"). At the frequency of the observed peak, about 160 GHz, the Rayleigh–Jeans density is 5.6 times the measured one (the ratio x/(e^x − 1) below, at x = 2.821).
+the Rayleigh–Jeans law (Rayleigh 1900; Jeans 1905). Its consequences are the trigger. It rises as ν², with no peak. Its energy below a cutoff ν_c is the integral 8π k T ν_c³ / (3c³), which grows without bound as the cutoff grows. At 2.72548 K the energy below 1 THz is already 1.170 × 10⁻¹¹ J/m³, which is 280 times Planck's total energy density a T⁴ at FIRAS's measured temperature (4.17 × 10⁻¹⁴ J/m³, computed, section "The numbers at 2.72548 K"; no measured energy density is in the record). At Planck's peak, about 160 GHz, the Rayleigh–Jeans density is 5.6 times Planck's (the ratio x/(e^x − 1) below, at x = 2.821).
 
 ## Bose's counting of photon states (1924)
 
@@ -110,7 +110,7 @@ Trigger, in Tier 14d's vocabulary: Sirius B packs 1.018 ± 0.011 M_sun (Bond et 
 about the size of the Earth. A Maxwell-Boltzmann gas at a white dwarf's core temperature (a model value, 1e7 K) has a
 pressure of 1.12e20 Pa, and gravity demands a mean pressure of 1.30e22 Pa: the classical gas is short by a factor 115,
 and would need 1.2e9 K to hold the star up. The Fermi gas's degeneracy pressure does not depend on the temperature:
-at the star's mean density it is 1.66e22 Pa, the same order as the demand.
+at the star's mean density the non-relativistic formula gives 1.66e22 Pa, but there p_F = 1.12 m_e c, beyond that formula's expansion (it converges for p_F < m_e c, audit section 4.1); the exact pressure, Chandrasekhar's P(x) by Simpson's rule on (8π/3h³)∫p³v dp (an estimate; its sum with half the panels differs by 1.4 × 10⁻¹⁴), is 1.216 × 10²² Pa, 0.938 of the demand, the same order (the demand is a uniform sphere's, itself a model, audit D3).
 
 The derivation is in the docstring of `engine/tier14d_statistics/fermions.py`. Electrons are spin-1/2: two per cell
 h³ in momentum space, so n = 8π p_F³ / (3h³) and p_F = ħ(3π²n)^(1/3). The pressure integral P = (8π / 3h³) ∫ p³ v dp
@@ -124,16 +124,16 @@ and m_u = 1.66054 × 10⁻²⁷ kg the atomic mass unit (A14d.2): a carbon and o
 parts in 10⁴, since ¹²C holds 12 u for six electrons. The limit is M_Ch = 1.456298 M_sun, and Sirius B, at 0.699 of it,
 is below it. As a comparison only: taking the hydrogen atom's mass, m_H = 1.00782503 u, for the mass per electron
 gives 1.43377 M_sun. M_Ch scales as the inverse square of the mass per
-electron, and (m_H / m_u)² = 1.0157 moves it by 1.5 per cent. The often-quoted 1.44 lies between the two values; the
-choice of mass unit, and not rounding, sets the third figure.
+electron, and (m_H / m_u)² = 1.0157 moves it by 1.5 per cent. The hydrogen mass is not the mass per electron of a carbon
+and oxygen core; the literature's 1.44 is not derived here (audit D13).
 
 The non-relativistic n = 3/2 polytrope gives R = 0.012687 R_sun for 1.018 M_sun, 1.567 times the measured radius. A
 polytrope's radius for a given mass is set by its equation of state, and the electrons of a star this heavy have
 p_F ≈ m_e c, so the non-relativistic pressure overstates the pressure at a given density and the star is more compact
 than the estimate. At the mean density p_F = 1.12 m_e c, and more at the centre, so the
-non-relativistic polytrope is applied outside its range and is expected to fail. It does: the measured radius is
-99.8 σ below the estimate, with σ the internal error of Bond et al.'s fit (their systematic uncertainty is larger and
-not stated as a number). The disagreement is the lesson. The direction of the correction is known: as p_F grows past
+non-relativistic polytrope is applied outside its range and is expected to fail. No verdict is set beside the measured
+radius: where the expansion has broken down the comparison has no meaning (DATA.md), and the 1.567 is the size of
+the failure, a model's estimate. The lesson is the failure's cause. The direction of the correction is known: as p_F grows past
 m_e c the pressure goes from n^(5/3) towards n^(4/3), the star contracts, and at M_Ch the radius goes to zero. The
 test asserts only that the estimate lies within a factor of two of the measurement; a model with the full
 relativistic pressure is open work.
@@ -173,4 +173,4 @@ The spec's Literature Map has no entry for quantum statistics, so the lecture ci
 
 [The black body at FIRAS's temperature](preset:BLACK_BODY_FIRAS) runs Planck's spectrum at 2.72548 K beside Rayleigh and Jeans's line: the peak at 160.229 GHz, with its range, and the total energy density 4.1747 × 10⁻¹⁴ J/m³, with its range. Its numbers are in its explainer.
 
-[Sirius B held up by degenerate electrons](preset:SIRIUS_B_DEGENERATE) sets the classical gas at 10⁷ K, 115 times too weak, beside the degenerate pressure, 1.28 times the demand. It shows Chandrasekhar's limit, 1.456 solar masses, the mass lying 39.8 σ below it, and the non-relativistic radius, 1.567 times the measured one, 99.8 σ away. Its numbers are in its explainer.
+[Sirius B held up by degenerate electrons](preset:SIRIUS_B_DEGENERATE) sets the classical gas at 10⁷ K, 115 times too weak, beside the degenerate pressure, 0.938 of the demand by the exact P(x). It shows Chandrasekhar's limit, 1.456 solar masses, the mass lying 39.8 σ below it, and the non-relativistic radius, 1.567 times the measured one, with no verdict (the expansion has broken down). Its numbers are in its explainer.

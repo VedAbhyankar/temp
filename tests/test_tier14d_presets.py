@@ -12,6 +12,7 @@ from engine.tier14d_statistics.fermions import (
     chandrasekhar_mass,
     classical_pressure,
     degeneracy_pressure_nonrelativistic,
+    fermi_pressure_by_quadrature,
     fermi_momentum,
     nonrelativistic_polytrope_radius,
     virial_mean_pressure,
@@ -92,7 +93,9 @@ def test_the_sirius_b_pressures_and_densities_in_the_explainer_are_the_engine_s(
     assert f"{need / classical:.0f} times too small" in text  # 115
     assert f"{need / (ne * BOLTZMANN.value) / 1e9:.2f} × 10⁹ K" in text  # 1.15
     assert f"{degenerate / 1e22:.2f} × 10²² Pa" in text  # 1.66
-    assert f"{degenerate / need:.2f} times the demand" in text  # 1.28
+    # the exact pressure, P(x) by Simpson's rule: the non-relativistic one is beyond its expansion at x = 1.12
+    exact = fermi_pressure_by_quadrature(ne)
+    assert f"{exact / 1e22:.3f} × 10²² Pa, {exact / need:.3f} of the" in text  # 1.216, 0.938
     assert f"{fermi_momentum(ne) / (ELECTRON_MASS.value * SPEED_OF_LIGHT.value):.2f} m_e c" in text  # 1.12
 
 
@@ -108,15 +111,14 @@ def test_the_sirius_b_limit_omega_and_radii_in_the_explainer_are_the_engine_s():
     radius_nr = nonrelativistic_polytrope_radius(tier14d.sirius_b_mass(), 2.0) / SOLAR_RADIUS
     assert f"{radius_nr:.6f} solar radii" in text  # 0.012687
     assert f"{radius_nr / 0.008098:.3f} times" in text  # 1.567
-    assert f"{(radius_nr - 0.008098) / 0.000046:.1f} σ away" in text  # 99.8
+    assert "σ away" not in text  # no verdict where the expansion has broken down (DATA.md, audit D4)
     assert abs(xi_1 - 6.89685) < 2e-5
 
 
-def test_the_radius_row_of_the_evidence_is_a_disagreement_of_the_model():
+def test_the_non_relativistic_radius_gives_no_verdict_where_its_expansion_has_broken_down():
+    # p_F = 1.12 m_e c at the mean density: the series in x^2 converges for x < 1 only (audit D4, section 4.1)
     preset = presets.find_preset("SIRIUS_B_DEGENERATE")
-    rows = readings.evidence(presets.load(preset), preset)
-    assert len(rows) == 1
-    assert rows[0]["verdict"] == "disagrees"
+    assert readings.evidence(presets.load(preset), preset) == []
 
 
 def test_the_explainers_have_their_sections_in_order_and_no_look():
