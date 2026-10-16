@@ -22,6 +22,7 @@ from simulation.datasets.charges_history import COULOMB_BALANCE, GEIGER_MARSDEN,
 from simulation.datasets.electron import ELECTRON
 from simulation.datasets.electron_waves import DAVISSON_GERMER_1927, TONOMURA_1989
 from simulation.datasets.hydrogen_lines import BALMER_AIR
+from simulation.datasets.electron_anomaly import ELECTRON_ANOMALY
 from simulation.datasets.electrostatics import INVERSE_SQUARE
 from simulation.datasets.friction import FRICTION
 from simulation.datasets.coulomb_repose import COULOMB_REPOSE
@@ -112,6 +113,7 @@ DATASETS = (
     INVERSE_SQUARE,
     ELECTRON,
     BALMER_AIR,
+    ELECTRON_ANOMALY,
     GEIGER_MARSDEN,
     COULOMB_BALANCE,
     MILLIKAN_DROP,
