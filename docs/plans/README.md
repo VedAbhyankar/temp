@@ -18,7 +18,7 @@ record keeps what the owner said or a decision taken, and an archived file is su
 - `mathematics_advanced.md`: the mathematics of Tiers 14 to 17 built as types, as the vector was: complex numbers with proven ranges, operators, the FFT, groups, fields, gauge links (item 73). Live.
 - `discrete_to_continuous.md`: every passage from the discrete to the continuous named, checked by its criterion with its model error, shown in presets and told in the book (item 86). Live.
 - `book_relay.md`: each change the rigour sweep makes to mathematics the book states, for the book's next pass. Live.
-- `consolidation.md`: the agents in two speeds (a front that merges and builds, a rear that sweeps), the documents cut into five families, the book handed to another writer (item 111). Live.
+- `consolidation.md`: the agents in two speeds (a front that merges and builds, a rear that sweeps), the documents cut into five families, the book rewritten by its own Opus lane against a ledger of every note on it (items 111, 113). Live.
 - `window.md`: the sliding window, now the rear's (item 100, amended by item 111). Live.
 - `spacetime_views.md`: spacetime diagrams with cones, events and world lines for one, two and three space axes, and where they are built (item 103). Live.
 - `status.md`: the status and plans tier by tier, from Tier 0 to the planned future. Live.
