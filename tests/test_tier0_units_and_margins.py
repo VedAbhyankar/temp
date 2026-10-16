@@ -880,6 +880,13 @@ def test_a_decimal_far_below_the_least_subnormal_costs_nothing_and_holds_its_gap
     assert x.value == 0.0 and x.radius == math.ulp(0.0)  # the least subnormal, 2^-1074
     assert x.lower <= 0.0 <= x.upper and q.lower <= 0.0 <= q.upper
     assert x.upper > 0.0  # the nonzero decimal lies inside the range above zero
+    # review of F8: a zero at any place is the real 0, exact, with no power of ten computed
+    start = time.perf_counter()
+    for text in ("0e-999999999", "0e999999999", "-0.0e-999999999"):
+        zero = decimal(text, METRE)
+        assert zero.value == 0.0 and zero.lower == zero.upper == 0.0
+    assert quoted("0e-999999999", METRE).lower < 0.0 < quoted("0e-999999999", METRE).upper
+    assert time.perf_counter() - start < 1.0
 
 
 def test_the_zero_of_minus_zero_and_zero_is_one_number_in_either_order():

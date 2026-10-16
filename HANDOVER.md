@@ -302,6 +302,15 @@ State of the work when it stopped:
   (15b, a root-free LDLᵀ for dimensioned matrices), Tiers 2 to 4 (sprint 12 on), the foundations lane (`records.py` and
   CODATA 2022 in Tier 0), review lane A (F6, F9 and the pinned figures), the spare lane (the window's failing tests).
 
+- 2026-10-16. Merged since the last entry: the records module and CODATA 2022 in Tier 0 (with the journal citation,
+  Rev. Mod. Phys. 97, 025002), Tier 1 P2, P3, 15b, 15c (the root-free LDLᵀ, the 3×3 determinant's hull), Tiers 2 to 4
+  sprints 9 to 11, audit 4.4 (a contact's model error derived). Items 105 to 108 decided (Tier 12's dalton; the
+  written point; the Earth's GM and its time scale, read from IERS Conventions 2010 Table 1.1; item 89's subdivision
+  re-steps the motion). Two limits and a session's end stopped the lanes; saves `wip/saved/*-1015e`, `*-1016a`; all
+  seven resumed with their context: Tier 0 (F5, F10), Tier 1 (P7 on), Tiers 2 to 4's contacts rebuilt by an Opus
+  builder on `wip/rigor-t2-4-contacts` (item 108; the Haiku lane paused), foundations (GRS80, Tier 5's P6 to P10), the
+  spare lane (the ball drop on the planet's pull), review lanes A and B.
+
 The other sessions of the first account, all idle (the new account cannot reach them; the owner can):
 
 | Session | Title | State and what it holds |

@@ -85,13 +85,17 @@ def test_the_engines_constants_are_the_figures_their_sources_print():
     assert EARTH_GM.value == found["Earth's GM"].value.value
     assert EARTH_GM.dimension == Dimension(length=3, time=-2)
     for constant, label in ((G, "G"), (EARTH_GM, "Earth's GM")):  # three sigma, as A0.40 asks
-        sigma = found[label].sigma.value
-        # A0.8: each stored end is value -+ 3 sigma rounded one step outward, so the radius read
-        # from the ends is three sigma and at most one step of the value above it
+        record = found[label]
+        sigma = record.sigma.value
+        # A0.8: each stored end is the value's end -+ 3 sigma's upper end, rounded one step outward,
+        # so the radius read from the ends is three sigma, plus the value's and sigma's own radii
+        # (a figure computed from the record, as the TT-compatible GM, carries them) and one step
         excess = constant.radius - data.SIGMAS * sigma
-        assert -math.ulp(constant.radius) <= excess <= math.ulp(constant.value) + math.ulp(
-            constant.radius
-        )
+        allowed = (
+            record.value.radius + data.SIGMAS * record.sigma.radius
+            + math.ulp(constant.value) + math.ulp(constant.radius)
+        )  # fmt: skip
+        assert -math.ulp(constant.radius) <= excess <= allowed
 
 
 def test_a_presets_evidence_reads_as_rows_with_statistical_verdicts():

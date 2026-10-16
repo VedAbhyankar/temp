@@ -455,7 +455,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; still, _ = action(pendulum, times, rest)</span>
 <span class="in">&gt;&gt;&gt; moved, estimate = action(pendulum, times, wiggled(rest, 0, 0.01, 0.0, 1.5))</span>
 <span class="in">&gt;&gt;&gt; moved - still, estimate</span>
-<span class="out">(-0.00020376284110668053, 9.473903143468002e-16)</span>
+<span class="out">(-0.00020376284079759444, 3.552713678800501e-16)</span>
 <span class="in">&gt;&gt;&gt; 1e-4 * 1.5 / 4 * (math.pi ** 2 / 1.5 ** 2 - 3.986004418e14 * 6371008.8 / 6371007.8 ** 3)</span>
 <span class="out">-0.0002037651426657843</span></code></pre></div></div>
   <p class="note">Over 1.5 s, past half the pendulum's period of 2.005 s, the wiggled path has less action than the true one: the true path is a saddle of <var>S</var>. The principle is one of stationary action; "least" holds for short spans only (Jacobi). The formula's ω² holds the pull's slant across the swing, <var>G M R</var>/(ℓ(<var>R</var> − ℓ)³); the quartic term of the cosine, 2.3 × 10⁻⁹ J s, is the rest of the difference.</p>
@@ -477,9 +477,9 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="127">        <span class="t-k">return</span> velocities, [slope(a, tag, per) <span class="t-k">for</span> a <span class="t-k">in</span> turns]</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; double = catalog.double_pendulum()</span>
 <span class="in">&gt;&gt;&gt; double.accelerations([math.radians(120.0), math.radians(120.0)], [0.0, 0.0], 0.0)</span>
-<span class="out">[-8.50456089697532, 2.0023269904356766e-06]</span>
+<span class="out">[-8.504560891048243, 2.002326986882963e-06]</span>
 <span class="in">&gt;&gt;&gt; double.energy_function([math.radians(120.0), math.radians(120.0)], [0.0, 0.0], 0.0)</span>
-<span class="out">14.730336001126313</span></code></pre></div></div>
+<span class="out">14.730335990860315</span></code></pre></div></div>
   <p class="note">No rod's pull is ever written: the rods are in the coordinates. The energy function at rest is <var>U</var>, 14.73 J above the pivot's zero.</p>
 </section>
 
@@ -508,7 +508,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="ln" data-n="87">    <span class="t-k">return</span> inertial</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; foucault = catalog.foucault_pendulum()</span>
 <span class="in">&gt;&gt;&gt; foucault.momenta([3.0, 0.0], [0.0, 0.0], 0.0)</span>
-<span class="out">[8577.282068574077, 0.004605165780211614]</span>
+<span class="out">[8577.282068585775, 0.0046051657802067825]</span>
 <span class="in">&gt;&gt;&gt; omega, phi = 7.292115e-5, 0.8525270170876542</span>
 <span class="in">&gt;&gt;&gt; math.degrees(omega * math.sin(phi)) * 3600</span>
 <span class="out">11.325108030848487</span></code></pre></div></div>
@@ -546,7 +546,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; hit = None</span>
 <span class="in">&gt;&gt;&gt; while hit is None: after = integrators.rk4(pendulum, before, 0.05); hit = cut.crossing(pendulum, before, after); before = after</span>
 <span class="in">&gt;&gt;&gt; hit</span>
-<span class="out">Crossing(t = 0.509983957 s +- 2.2e-08 s, q = [-4.336808689942018e-18])</span></code></pre></div></div>
+<span class="out">Crossing(t = 0.509983957 s +- 2.2e-08 s, q = [-3.903127820947816e-18])</span></code></pre></div></div>
   <p class="note">The pendulum from 30° passes the bottom a quarter period after release, and the window says how far the crossing could move were the interpolant one order better. On the double pendulum's section a regular motion's marks fall on a closed curve and a chaotic one's scatter (<a href="../../simulation/presets/explainers/DOUBLE_PENDULUM_SECTIONS.md">the explainer</a>).</p>
 </section>
 

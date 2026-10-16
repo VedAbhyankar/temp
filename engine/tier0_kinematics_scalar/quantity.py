@@ -1067,9 +1067,10 @@ def _representation_gap(value, significand, place):
     Proof (A0.10): a nonzero decimal s * 10^p is a nonzero real, and binary 0 equals it only when
     s = 0. Python's float() rounds correctly, so a parse to 0.0 proves |s * 10^p| <= 2^-1075,
     and the gap is at most 2^-1074, which is _half_ulp(0.0); no power of ten is computed, so a
-    decimal such as 1e-999999999 costs nothing."""
-    if value == 0.0 and significand != 0:
-        return _half_ulp(0.0)
+    decimal such as 1e-999999999 costs nothing. A zero significand is the real 0 at any place, and
+    binary 0 holds it exactly, so "0e-999999999" costs nothing either (review of F8)."""
+    if value == 0.0:
+        return 0.0 if significand == 0 else _half_ulp(0.0)  # A0.10
     numerator, denominator = value.as_integer_ratio()
     if place >= 0:
         exact = denominator == 1 and numerator == significand * 10**place

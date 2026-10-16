@@ -153,12 +153,18 @@ EXPECTED_EVENTS = {
     "PROJECTILE_DECOMPOSED": [],
     "CYCLOID_CUSP": [],
     "MOON_CENTRIPETAL": [],
+    "MOON_CENTRIPETAL_AS_NEWTON": [],
+    "NEWTONS_POLYGON": [],
+    "STONE_FROM_THE_MAST": [
+        ("Stone from the masthead reaches y = 0 m", quoted("2.01823", SECOND)),
+    ],
     "HUYGENS_CENTRIFUGA": [("Stone let fall reaches y = 0 m", quoted("0.319438", SECOND))],
     "S_BEND": [],
 }
 
 # The watched body's position at an event, axis by axis.
 EXPECTED_POSITIONS = {
+    ("STONE_FROM_THE_MAST", "Stone from the masthead reaches y = 0 m"): at("~10.09115", "0"),
     ("LAUNCH_45", "Ball reaches v_y = 0 m/s"): at("~20.408", "~10.204"),
     ("LAUNCH_45", "Ball reaches y = 0 m"): at("~40.816", "0"),
     ("PROJECTILE_IN_COMPONENTS", "Ball reaches v_y = 0 m/s"): at("~30.612", "~20.408"),
