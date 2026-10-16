@@ -90,6 +90,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A1.29 | 1 | engine | A matrix is a rectangle of quantities of one dimension | - |
 | A1.30 | 1 | engine | A determinant is taken of a square matrix | - |
 | A1.31 | 1 | engine | A symmetric matrix is factored only where its pivots are surely positive | - |
+| A1.32 | 1 | engine | A polygon of kicks stands for a circle to its model error | - |
 | A2.1 | 2 | engine | Mass is conserved (spec A9) | A9 |
 | A2.2 | 2 | engine | Mass is inertia, a surely positive number of kilograms | T2.1 |
 | A2.3 | 2 | engine | The second law, F = ma | T2.2 |

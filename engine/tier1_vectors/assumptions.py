@@ -184,9 +184,13 @@ ASSUMPTIONS = (
         "A1.13",
         "Velocities add",
         "The velocity of one body seen from another is the difference of their velocities, "
-        "with no limit on its size: Galilean relative motion.",
-        [f"{_CALCULATOR}.relative_velocity"],
+        "with no limit on its size: Galilean relative motion. Its first omitted term, "
+        "|u + v| |u| |v| / c², is its model error (galilean_model_error), and a speed that may "
+        "reach c is refused, since Einstein's addition is then needed.",
+        [f"{_CALCULATOR}.relative_velocity", "engine.tier1_vectors.galilean.galilean_model_error"],
         [
+            "tests/test_tier1_galilean.py::test_the_first_omitted_term_of_the_train_and_the_throw_is_uv_over_c_squared_of_the_sum",
+            "tests/test_tier1_galilean.py::test_a_speed_that_may_reach_c_is_refused_by_the_check_of_a_1_13",
             f"{_MOTION}test_a_boat_crossing_a_100m_river_at_4m_per_s_in_a_3m_per_s_current_lands"
             "_75m_down",
             f"{_MOTION}test_rain_falling_at_8m_per_s_slants_at_10m_per_s_seen_from_a_car_doing_6",
@@ -445,6 +449,24 @@ ASSUMPTIONS = (
             f"{_MATRIX_TESTS}test_a_diagonal_matrix_has_its_least_entry_as_the_bound_and_a_non_symmetric_one_is_refused",
             f"{_MATRIX_TESTS}test_a_per_kilogram_matrix_has_a_proven_bound_on_its_least_eigenvalue_without_a_root",
             f"{_MATRIX_TESTS}test_the_ldl_pivots_multiply_to_the_exact_determinant_of_the_shifted_matrix",
+        ],
+    ),
+    Assumption(
+        "A1.32",
+        "A polygon of kicks stands for a circle to its model error",
+        "A body kicked toward the centre at n equal intervals moves on a polygon whose sides are straight between kicks, "
+        "whose vertices lie on the circle, and whose angle turned between kicks, ωΔt = 2π/n, is the criterion: the "
+        "polygon's greatest gap from the circle, R(1 − cos(ωΔt/2)), lies within its first-order model error "
+        "R(ωΔt)²/8, and the triangles from the centre to its sides are equal. The passage holds where the criterion is "
+        "small; the kicks are the velocity's turns, and no derivative bound holds across them.",
+        [
+            "engine.tier1_vectors.polygon.polygon_gap",
+            "engine.tier1_vectors.polygon.polygon_model_error",
+            "engine.tier1_vectors.polygon.polygon_path",
+        ],
+        [
+            "tests/test_tier1_polygon.py::test_each_gap_lies_within_its_model_error_and_the_gap_falls_as_one_over_n_squared",
+            "tests/test_tier1_polygon.py::test_the_triangles_from_the_centre_to_the_sides_all_have_one_area",
         ],
     ),
 )
