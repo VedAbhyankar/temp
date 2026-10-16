@@ -187,9 +187,12 @@ ASSUMPTIONS = (
         "No guessing",
         "Where an error range is too wide to decide what an operation needs, a divisor that may "
         "be zero, a square root of what may be negative, an acceleration that may be zero, a "
-        "discriminant that may be negative, the engine raises IndeterminateError.",
+        "discriminant that may be negative, a comparison whose two ranges overlap, the engine "
+        "raises IndeterminateError. A comparison is true when every member of the first range "
+        "stands in the relation to every member of the second, false when none does.",
         [
             f"{_QUANTITY}.Quantity.__truediv__",
+            f"{_QUANTITY}.Quantity._decide",
             f"{_QUANTITY}.sqrt",
             f"{_CALCULATOR}._real_roots",
             f"{_CALCULATOR}.time_at_velocity",
@@ -198,6 +201,10 @@ ASSUMPTIONS = (
             f"{_ARITHMETIC}test_dividing_by_something_that_may_be_zero_is_refused",
             f"{_ARITHMETIC}test_the_square_root_of_something_that_may_be_negative_is_refused",
             f"{_ARITHMETIC}test_a_discriminant_that_may_be_negative_is_refused",
+            f"{_ARITHMETIC}test_a_comparison_is_true_when_every_member_stands_in_it_and_refused_"
+            "when_the_ranges_cannot_decide",
+            f"{_ARITHMETIC}test_the_four_comparisons_agree_with_the_exact_members_of_five_hundred_"
+            "random_boxes",
             f"{_MOTION}test_calculator_will_not_guess_when_an_acceleration_may_be_zero",
         ],
     ),

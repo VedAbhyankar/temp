@@ -29,6 +29,7 @@ __all__ = [
     "sqrt",
     "written_range",
     "rounded_up",
+    "nominally_below",
 ]
 
 # --- the arithmetic every bound below is proven for (A0.7) -------------------
@@ -604,26 +605,50 @@ class Quantity:
     # comparison
 
     def __lt__(self, other):
-        return self._compare(other, "compare") < 0
+        return self._decide(other, "<")
 
     def __le__(self, other):
-        return self._compare(other, "compare") <= 0
+        return self._decide(other, "<=")
 
     def __gt__(self, other):
-        return self._compare(other, "compare") > 0
+        return self._decide(other, ">")
 
     def __ge__(self, other):
-        return self._compare(other, "compare") >= 0
+        return self._decide(other, ">=")
 
-    def _compare(self, other, verb):
-        """The sign of the nominal difference, which is what a simulation sees.
+    def _decide(self, other, relation):
+        """Whether every member of this range stands in `relation` to every member of other's,
+        False when none does, and a refusal naming A0.11 when the ranges cannot decide
+        (owner's item 76).
 
-        agrees() is the comparison that counts the radii."""
+        Proof (A0.8, A0.11): every member lies in [lower, upper]. For a < b: if a.upper < b.lower,
+        then any a' <= a.upper < b.lower <= b' has a' < b'; if a.lower >= b.upper, then any
+        a' >= a.lower >= b.upper >= b' has a' < b' false. Otherwise the ends themselves are
+        members (up to the outward rounding of the ends) lying on both sides, so the range
+        cannot decide. <= is the same with the strict and weak inequalities exchanged; > and >=
+        are < and <= with the operands swapped. The ends are compared as they are stored: a
+        comparison of floats rounds nothing."""
+        original = other
         other = _coerce(other)
         if other is None:
-            raise TypeError(f"cannot compare a Quantity with {other!r}")
-        _same_dimension(self, other, verb)
-        return (self.value > other.value) - (self.value < other.value)
+            raise TypeError(f"cannot compare a Quantity with {original!r} (A0.10)")
+        _same_dimension(self, other, "compare")
+        if relation == "<":
+            surely, never = self.upper < other.lower, self.lower >= other.upper
+        elif relation == "<=":
+            surely, never = self.upper <= other.lower, self.lower > other.upper
+        elif relation == ">":
+            surely, never = self.lower > other.upper, self.upper <= other.lower
+        else:
+            surely, never = self.lower >= other.upper, self.upper < other.lower
+        if surely:
+            return True
+        if never:
+            return False
+        raise IndeterminateError(  # A0.11: members stand on both sides of the relation
+            f"{self} {relation} {other} cannot be decided: the ranges overlap (A0.11); "
+            "nominally_below(a, b) compares the nominal values as a labelled estimate (A0.27)"
+        )
 
     def __eq__(self, other):  # A0.9
         raise TypeError(
@@ -893,6 +918,18 @@ def sqrt(quantity):
     return _make_from_ends(
         math.sqrt(quantity.value), dimension, _root_low(quantity.lower), _root_high(quantity.upper)
     )
+
+
+def nominally_below(a, b):
+    """Whether a's nominal value is below b's: a labelled estimate, not a proof (A0.27).
+
+    The simulation detects an event by the nominal values it steps (A0.27), and the claim it
+    makes is the one the ranges cannot support: a < b decides by the ranges and refuses where
+    they overlap (A0.11), and this does not. Call it where an event is detected, and say so."""
+    _quantity_argument(a, "nominally_below")  # A0.10
+    _quantity_argument(b, "nominally_below")
+    _same_dimension(a, b, "compare")
+    return a.value < b.value
 
 
 def agrees(a, b):
