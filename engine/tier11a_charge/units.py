@@ -24,12 +24,10 @@ from engine.tier0_kinematics_scalar.quantity import (
     METRE_PER_SECOND,
     SECOND,
     Dimension,
-    Quantity,
 )
 from engine.tier0_kinematics_scalar.records import CODATA_2022, CODATA_2022_DEFINED
 from engine.tier1_vectors.angles import PI
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier5_gravitation.units import SIGMAS
 
 AMPERE = Dimension(current=1)
 COULOMB = AMPERE * SECOND
@@ -58,9 +56,8 @@ EPSILON0 = 1.0 / (MU0 * SPEED_OF_LIGHT * SPEED_OF_LIGHT)  # A11.2: derived once,
 COULOMB_CONSTANT = MU0 * SPEED_OF_LIGHT * SPEED_OF_LIGHT / (4.0 * PI)  # A11.2: N m^2/C^2
 MU0_OVER_4PI = MU0 / (4.0 * PI)  # the factor of Biot-Savart's law, T m/A
 
-# CODATA 2022 (the record above) for the electron, the proton and the dalton. The alpha
-# particle's mass is CODATA 2018's (Tiesinga et al. 2021), a figure outside the record so far.
+# CODATA 2022 (the record above) for the electron, the proton, the alpha particle and the dalton.
 ELECTRON_MASS = CODATA_2022["electron mass"].range
 PROTON_MASS = CODATA_2022["proton mass"].range
-ALPHA_MASS = Quantity(6.6446573357e-27, KILOGRAM, radius=SIGMAS * 0.0000000020e-27)
+ALPHA_MASS = CODATA_2022["alpha particle mass"].range
 ATOMIC_MASS_UNIT = CODATA_2022["dalton"].range

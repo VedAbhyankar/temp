@@ -463,6 +463,41 @@ Each an Opus audit of one module in this audit's form, with its rows of the tool
   `demon.py`, `engines.py`, `fluids.py`, `thermal_bends.py`, `systems.py`.
 - A8 the presets of Tier 12 (`simulation/presets/`), with the shared presets audit.
 
+### Sprint 24: the dalton from the record, and the demon's verdict (item 105)
+
+Tier 12's `DALTON` reads CODATA 2022's dalton from the record (`records.CODATA_2022["dalton"]`, 1.66053906892(52) × 10⁻²⁷
+kg), where it held CODATA 2018's 1.66053906660(50). The change is 1.4 × 10⁻⁹ relative to the argon mass. The Szilard
+engine's molecule is 39.948 DALTON and its run is seeded, so the change moves each draw of the run, and its last digits with it. Verdicts, from `system_readings.szilard` on `demon_scene(400)` (seed 3), before and after:
+
+| Figure | CODATA 2018 dalton (before) | CODATA 2022 dalton (after) |
+|---|---|---|
+| work, in kT ln 2 | 0.98755 ± 0.00865, 1.44 standard errors from 1, agrees | 0.97520 ± 0.00814, 3.05 from 1, in tension |
+| erasure | 1.00268 ± 0.00776, 0.35 from 1, agrees | 1.01561 ± 0.00780, 2.00 from 1, agrees |
+| net | −0.01514 ± 0.01165, 1.30 from zero, agrees | −0.04041 ± 0.01136, 3.56 from zero, in tension |
+
+The test `tests/test_tier12_demon.py::test_szilards_work_and_landauers_cost_are_each_kt_ln_2_when_slow` now asserts these
+verdicts and says in its comment that they are one seeded draw. The explainers and the notes quote the runs of
+`tools/run_preset.py` with the same seeds. Before and after, as printed:
+
+- SZILARD_ENGINE, 1000 turns, seed 1: work 0.99384 ± 0.0052 → 0.98735 ± 0.0055; erasure 1.0128 ± 0.0049 → 1.0196 ±
+  0.0046; net −0.018979 ± 0.0071 → −0.032198 ± 0.007.
+- DEMON_PAID_NOTHING, 1000 turns: work 0.99459 ± 0.0052 → 0.99245 ± 0.0054.
+- DEMON_WHO_NEVER_FORGETS, 1000 turns: work 0.99399 ± 0.0052 → 0.99257 ± 0.0053.
+- SZILARD_IN_A_HURRY, 2.5 m/s, 400 turns: work 0.8842 ± 0.020 → 0.78768 ± 0.022; erasure 1.0262 → 1.045; net
+  −0.14199 → −0.25734. At 25 m/s, 4000 turns: work 0.40513 ± 0.0098 → 0.45911 ± 0.010; erasure 1.3286 → 1.3255; net
+  −0.9235 → −0.86639.
+
+The 25 m/s work moves by 0.054, about 5 of its printed standard errors, and the 2.5 m/s work by 0.096, about 5 of its
+own. A relative change of 10⁻⁹ in a mass changes the seeded run's averages by several standard errors, so the printed
+σ, taken from the scatter of the turns, is too small for this run to be read as the spread of the ensemble. Finding: a seeded run is one draw of the
+ensemble, and its σ must include the ensemble's spread across seeds, or the verdict must be labelled one draw. Not done
+here: the ensemble spread over seeds (a sweep of seeds, each run once). The explainers' intermediate checkpoints (10, 100
+and 200 turns in SZILARD_ENGINE and DEMON_WHO_NEVER_FORGETS, and the 20-turn line) are not printed by
+`tools/run_preset.py`, so they keep their former figures and are open.
+
+Test: the demon test above; the Tier 12 suite's other failures (test_tier12_einstein's saved pairs, test_tier12_gas and
+test_tier12_piston_gas) fail on origin/main too and are left to the spare lane.
+
 ## 7. For the owner
 
 The core is sound where it is proven: the moment two discs meet (171 meetings, 0 failures), the order of one disc's
