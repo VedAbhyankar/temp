@@ -32,6 +32,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     DimensionError,
     agrees,
     decimal,
+    nominally_below,
     quoted,
 )
 from engine.tier1_vectors.vector import Vector2
@@ -238,7 +239,7 @@ def test_a_watch_never_answered_runs_to_the_limit_and_says_so():
 
     assert not scene.run(limit=decimal("10", SECOND))
     assert scene.occurrences(shelf) == []
-    assert scene.time >= 10.0 * SECOND
+    assert not nominally_below(scene.time, 10.0 * SECOND)  # A0.27: the limit is reached by the nominal clock
 
 
 def test_a_stop_at_or_before_now_is_never_reached_and_run_takes_no_step():

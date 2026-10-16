@@ -32,6 +32,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     agrees,
     between,
     decimal,
+    nominally_below,
     quoted,
 )
 
@@ -68,7 +69,8 @@ def drop_ball(dt):
         now = steps * dt
         if ball.x.lower > 0.0:
             surely_above_at, surely_above_velocity = now, ball.v
-        if noticed is None and ball.x <= GROUND:
+        # A0.27: an event is noticed by the nominal values, a labelled estimate, where the ranges would refuse
+        if noticed is None and not nominally_below(GROUND, ball.x):
             noticed = (now, ball.v)
         if ball.x.upper < 0.0:
             return (*noticed, between(surely_above_at, now), between(ball.v, surely_above_velocity))
@@ -111,7 +113,10 @@ def test_car_accelerating_from_rest_at_2m_per_s2_for_10s_reaches_20m_per_s_after
     # Euler's declared error is its true error: the position lags the calculator
     # by 0.5*a*t*dt = 0.01 m, and its range is that wide plus rounding.
     assert 0.01 <= car.x.radius < 0.01 + 1e-9
-    assert car.x < closed_form.position_at(x0=0.0 * METRE, v0=AT_REST, a=acceleration, t=elapsed)
+    # the nominal position lags the calculator's (A0.27); the ranges overlap, so < would refuse (A0.11)
+    assert nominally_below(
+        car.x, closed_form.position_at(x0=0.0 * METRE, v0=AT_REST, a=acceleration, t=elapsed)
+    )
     # Under constant acceleration the velocity carries rounding alone.
     assert car.v.radius < 1e-9
 
