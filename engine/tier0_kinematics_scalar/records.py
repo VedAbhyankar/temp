@@ -283,3 +283,18 @@ DE440_SUN_GM = stated(
     ),
     "the page prints no uncertainty",
 )
+
+
+def tt_compatible(gm_tcg):
+    """A TCG-compatible geocentric GM as its TT-compatible figure, GM_TT = GM_TCG (1 - L_G), with L_G
+    from IERS Table 1.1 (IERS 2010, chapter 1). The value and its sigma are both scaled in Quantity
+    arithmetic, so each carries its own rounding; a geocentric scene uses this figure."""
+    scale = Quantity(1.0, DIMENSIONLESS) - IERS_2010_DEFINED["L_G"]
+    return Measurement(
+        "GM of the Earth, TT-compatible",
+        gm_tcg.value * scale,
+        gm_tcg.sigma * scale,
+        gm_tcg.source,
+        "computed from the TCG figure: GM_TT = GM_TCG (1 - L_G)",
+        gm_tcg.basis,
+    )
