@@ -328,24 +328,29 @@ class Collision:
     __slots__ = (
         "time", "object_ids", "kind", "velocities_before", "velocities_after",
         "momentum_before", "momentum_after", "kinetic_before", "kinetic_after",
-        "momentum_kept", "energy_kept", "impulses", "reaction", "reaction_kept",
+        "momentum_kept", "energy_kept", "impulses", "reaction", "reaction_kept", "plan", "moment",
     )  # fmt: skip
 
     def __init__(self, time, object_ids, kind, before, after, masses, reaction=two_bodies.PAIR,
-                 signs=dynamics.POSITIVE, norm=None):  # fmt: skip
+                 signs=dynamics.POSITIVE, norm=None, energy_states=None):  # fmt: skip
         self.time, self.object_ids, self.kind = time, tuple(object_ids), kind
         self.velocities_before, self.velocities_after = before, after
+        # A4.4 (item 108): how the contact was decided, and its moment's range (earliest, latest)
+        self.plan, self.moment = "decided", None
         self.impulses = tuple(
             momenta.of(m, v1 - v0, signs) for m, v0, v1 in zip(masses, before, after)
         )  # A2.18: what each body was given, m (v' - v), one end of a pair each
         self.momentum_before = momenta.total_momentum(zip(masses, before), signs)  # A2.2
         self.momentum_after = momenta.total_momentum(zip(masses, after), signs)  # A2.2
+        # A4.6 is checked at the contact (audit section 4.4): energy_states are the velocities
+        # there, (before, after), where momentum is checked at the step's end (A4.10)
+        kinetic_before, kinetic_after = energy_states if energy_states is not None else (before, after)
         # A1.26: each K is ½ m |v|² by the universe's norm, Euclid's when `norm` is None
         self.kinetic_before = _sum_of(
-            energies.kinetic(m, v, signs, norm) for m, v in zip(masses, before)
+            energies.kinetic(m, v, signs, norm) for m, v in zip(masses, kinetic_before)
         )  # A2.2, as the universe has it
         self.kinetic_after = _sum_of(
-            energies.kinetic(m, v, signs, norm) for m, v in zip(masses, after)
+            energies.kinetic(m, v, signs, norm) for m, v in zip(masses, kinetic_after)
         )  # A2.2, as the universe has it
         self.momentum_kept = agrees(self.momentum_before, self.momentum_after)
         self.energy_kept = agrees(self.kinetic_before, self.kinetic_after)
@@ -355,6 +360,82 @@ class Collision:
 
     def __repr__(self):
         return f"Collision({self.object_ids}, {self.kind}, at {self.time})"
+
+
+# A4.4 (owner notes, items 89 and 108): an undecided contact is re-stepped at dt/2, dt/4 and on,
+# up to the cap `_halving_cap` derives from the inputs' own ranges. The cap is at most this many
+# halvings, 2^13 - 2 sub-steps of the pair: the cost the scene accepts for one undecided step.
+MOST_HALVINGS = 12
+
+# binary64's unit roundoff doubled, 2^-52: one rounded addition moves a place by at most this
+# share of its size, so a step's places carry at most this much rounding per step (A0.8).
+ROUNDING = 2.0**-52
+
+
+def _covering(a, b):
+    """The smallest range holding both quantities' ranges, its nominal value kept (A0.8)."""
+    return Quantity.from_ends(a.value, min(a.lower, b.lower), max(a.upper, b.upper), a.dimension)
+
+
+def _hull_velocity(collided, free):
+    """A velocity holding both outcomes of an undecided contact, axis by axis (A4.4)."""
+    return type(collided)(*(_covering(a, b) for a, b in zip(collided, free)))
+
+
+def _up(value):
+    """The next binary64 number above `value`: an upper bound rounded outward (A0.8)."""
+    return math.nextafter(value, math.inf)
+
+
+def _down(value):
+    """The next binary64 number below `value`: a lower bound rounded outward (A0.8)."""
+    return math.nextafter(value, -math.inf)
+
+
+def _closing_time(gap, speed, size, pull, near):
+    """The longest time, in seconds, a gap of `gap` metres takes to close (A4.4, item 108).
+
+    The distance r(s) = |d(s)| between the centres, d(s) = d - s u + ½ s² w (A2.5), has
+    r' = -(closing speed) and r'' = |u⊥(s)|²/r + w·n(s), so the closing speed changes by at
+    most k(S) = |w| + (|u| + |w| S)²/r_min per second over a time S (`size` = |u|'s upper end,
+    `pull` = |w|'s, `near` = r_min). With s₀ = gap/speed, over 2 s₀ the speed stays at least
+    c = speed - 2 k s₀; where c >= speed/2 the gap closes within 2 s₀ at no less than c, so
+    within gap/c. Every bound rounded outward. None where the speed may halve first."""
+    if gap <= 0.0:
+        return 0.0
+    first = _up(gap / speed)
+    rate = _up(pull + _up(_up(size + _up(pull * 2.0 * first)) ** 2) / near)
+    slowest = _down(speed - _up(_up(2.0 * rate) * first))
+    if slowest < 0.5 * speed:
+        return None
+    return _up(gap / slowest)
+
+
+def _shortest_time(gap, speed, size, pull, near, longest):
+    """The shortest time, in seconds, a gap of `gap` metres can take to close, the closing speed
+    at most `speed` now and changing by at most the rate of `_closing_time` over `longest`
+    seconds: gap / (speed + rate × longest), rounded down (A4.4, item 108)."""
+    if gap <= 0.0:
+        return 0.0
+    rate = _up(pull + _up(_up(size + _up(pull * longest)) ** 2) / near)
+    return max(0.0, _down(gap / _up(speed + _up(rate * longest))))
+
+
+class _ContactPlan:
+    """How a pair's contact in the step is taken (A4.4, A4.9; owner notes 89 and 108).
+
+    kind: "decided" (surely touching while surely closing), "exact" (the places touch exactly,
+    within the rounding the run has accumulated: decided as touching, a labelled estimate,
+    A0.27, since the floor is an estimate and the ranges leave the touch open), "covering" (the ranges
+    leave it open and the contact lies within a step: resolved now, the reading the range that
+    covers both outcomes, the collided branch carried on), "open" (the contact may lie more
+    than a step ahead: the reading covers both outcomes, the free branch carried on), and
+    "estimate" (the closing undecided: the nominal values decide, a labelled estimate, A0.27).
+    tau: the contact moment's range before the step's end, a Quantity in seconds; below zero
+    where the contact may still lie ahead. halvings: how many the re-stepping took."""
+
+    def __init__(self, kind, tau, halvings=0):
+        self.kind, self.tau, self.halvings = kind, tau, halvings
 
 
 def _reverses(d, before, after):
@@ -643,6 +724,8 @@ class Scene(
         self._traces = {}
         self._collisions = None
         self._log = []
+        self._branches = {}  # A4.4: the branch each body carries on past a covered contact
+        self._step_starts = {}  # A4.4: each body's state at the step's start, to re-step a pair
         self._integrator = "explicit euler"
         self._fields = {}  # name -> engine field (A5.15)
         self._members = {}  # name -> set of the ids of the bodies registered to it
@@ -2913,10 +2996,151 @@ class Scene(
         # A4.4 on the ranges, as the Euclidean case: "surely", "surely not" or "undecided"
         return two_bodies.within(self.metric.distance(x1, x2), r1 + r2)
 
+    def _halving_cap(self, first, second):
+        """K, the halvings the re-stepping of a pair takes at most (A4.4, owner notes 108).
+
+        Re-stepped at h = dt/2^k, each body's place gathers Euler's ½|a_i| h² per sub-step on
+        each axis (A1.7), over 2^k sub-steps E/2^k with E = ½ (|a₁| + |a₂|) dt², the largest
+        components; the inputs' own ranges at the step's start, ρ₀ (the two places' widest
+        radii, and the velocities' times dt), do not narrow. The gap's range at the step's end
+        has a radius of at least ρ₀ and at most ρ₀ + E/2^k. Past K = ⌈log₂(E/ρ₀)⌉ the step's own
+        error is under the inputs' range, and a further halving narrows the gap's range by less
+        than half: the inputs decide. K is 0 where E <= ρ₀ (no halving narrows the range by half),
+        and at most MOST_HALVINGS. ρ₀ is at least the rounding the run has accumulated."""
+        starts = self._step_starts
+        if first.id not in starts or second.id not in starts:  # A2.5: no held pull to re-step by
+            return 0
+        dt = self._step_size.upper
+        error = 0.0
+        floor = 0.0
+        for obj in (first, second):
+            x0, v0 = starts[obj.id]
+            error += 0.5 * max(c.upper for c in obj.particle.a.axis_sizes()) * dt * dt
+            floor += max(c.radius for c in x0) + max(c.radius for c in v0) * dt
+            floor += ROUNDING * max(self._steps, 1) * max(abs(c.value) for c in x0)
+        if error <= floor:
+            return 0
+        return min(MOST_HALVINGS, math.ceil(math.log2(error / floor)) if floor > 0.0 else MOST_HALVINGS)
+
+    def _restepped(self, first, second, halvings):
+        """The pair re-stepped from the step's start at dt/2, dt/4 ... dt/2^K (A4.4, item 108),
+        each sub-step Euler's under the pull held over the step (A1.7, A2.5), each place widened
+        by what the scene's own step added beyond Euler's bound (the planet model's, A5.28).
+        Returns ("surely", τ) at the first sub-step whose ranges decide a contact, τ the range
+        from that sub-step's end back to the last one surely apart; ("surely not", None) where a
+        level's last sub-step decides there is none; else (None, None)."""
+        dt = self._step_size
+        states = []
+        for obj in (first, second):
+            x0, v0 = self._step_starts[obj.id]
+            p = obj.particle
+            whole = (x0 + v0 * dt).widened_by(0.5 * p.a.axis_sizes() * dt * dt)  # A1.7
+            extra_x = type(x0)(*(Quantity(max(0.0, e.radius - w.radius), METRE) for e, w in zip(p.x, whole)))
+            extra_v = type(v0)(
+                *(Quantity(max(0.0, e.radius - w.radius), METRE_PER_SECOND) for e, w in zip(p.v, v0 + p.a * dt))
+            )  # fmt: skip
+            states.append((x0, v0, p.a, extra_x, extra_v))
+        for k in range(1, halvings + 1):
+            h = dt * (1.0 / 2**k)
+            now = [(x0, v0) for x0, v0, _, _, _ in states]
+            apart = 0.0  # the last sub-step's end, from the start, at which the pair is surely apart
+            for j in range(1, 2**k + 1):
+                now = [
+                    ((x + v * h).widened_by(0.5 * a.axis_sizes() * h * h), v + a * h)
+                    for (x, v), (_, _, a, _, _) in zip(now, states)
+                ]  # A1.7, A2.5
+                (x1, v1), (x2, v2) = [
+                    (x.widened_by(ex), v.widened_by(ev)) for (x, v), (_, _, _, ex, ev) in zip(now, states)
+                ]  # fmt: skip
+                touch = self._touching(x1, first.radius, x2, second.radius)
+                if touch == two_bodies.SURELY_NOT:
+                    apart = j * h.upper
+                    continue
+                if touch == two_bodies.SURELY and two_bodies.closing(x1, v1, x2, v2) == two_bodies.SURELY:
+                    late = dt.upper - j * h.lower  # the contact at or before this sub-step's end
+                    early = dt.upper - apart  # and after the last sub-step surely apart
+                    return two_bodies.SURELY, Quantity.from_ends(
+                        0.5 * (late + early), max(0.0, _down(late)), _up(early), SECOND
+                    )
+            last = (
+                self._touching(x1, first.radius, x2, second.radius),
+                two_bodies.closing(x1, v1, x2, v2),
+            )
+            if two_bodies.SURELY_NOT in last:
+                return two_bodies.SURELY_NOT, None
+        return None, None
+
+    def _contact_plan(self, first, second):
+        """How the pair's contact in this step is taken, a _ContactPlan, or None where there is
+        none (A4.4, A4.9; owner notes 76, 89 and 108). Decided on the ranges: surely apart or
+        parting, none; surely touching while surely closing, decided. Where the ranges leave it
+        open, the step is re-stepped at dt/2, dt/4 ... up to the cap (`_halving_cap`) and decided
+        on each sub-step's ranges. Past the cap, the moment of contact is bracketed from the
+        ranges at the step's end: it lies within [t - T, t + A], T = `_closing_time` of the
+        depth the ranges allow, A that of the gap they allow; places that touch exactly, within
+        the rounding the run has accumulated, are decided as touching (item 108)."""
+        p, q = first.particle, second.particle
+        touch = self._touching(p.x, first.radius, q.x, second.radius)
+        nearing = two_bodies.closing(p.x, p.v, q.x, q.v)
+        if two_bodies.SURELY_NOT in (touch, nearing):
+            return None
+        d = p.x - q.x
+        reach = first.radius + second.radius
+        distance = d.magnitude() if self.metric is EUCLIDEAN else self.metric.distance(p.x, q.x)
+        if nearing == two_bodies.UNDECIDED:  # A0.27: the closing rate straddles zero; the nominal
+            # values decide, a labelled estimate (item 76), the moment within the step (T = dt)
+            if not self._nominal_contact(p, q, first, second):
+                return None
+            logger.info("contact estimate (A0.27): %s and %s closing undecided", first.name, second.name)
+            return _ContactPlan("estimate", Quantity.from_ends(0.5 * self._step_size.upper, 0.0, self._step_size.upper, SECOND))
+        speed = -(p.v - q.v).dot(two_bodies.unit_along(d))  # A4.5: surely above zero here
+        motion = (speed.lower, (p.v - q.v).magnitude().upper, (p.a - q.a).magnitude().upper)
+        near = d.magnitude().lower
+        if near <= 0.0:  # A4.4: the centres may coincide, so the line of centres, and with it
+            # every outcome, may point anywhere: no covering range has meaning
+            raise ValidationError(
+                f"the contact of {first.name} and {second.name} is undecided while their centres "
+                "may coincide: no range covers the outcomes (A4.4)"
+            )
+        depth = _closing_time((reach - distance).upper, *motion, near)  # T
+        if touch == two_bodies.SURELY:
+            back = self._step_size.upper if depth is None else depth
+            least = _shortest_time((reach - distance).lower, speed.upper, *motion[1:], near, back)
+            return _ContactPlan("decided", Quantity.from_ends(0.5 * (least + back), least, back, SECOND))
+        halvings = self._halving_cap(first, second)
+        if halvings:
+            found, tau = self._restepped(first, second, halvings)
+            if found == two_bodies.SURELY_NOT:
+                return None
+            if found == two_bodies.SURELY:  # the sub-step's bracket, within the depth's
+                if depth is not None:
+                    tau = Quantity.from_ends(0.5 * (tau.lower + min(tau.upper, depth)), tau.lower, min(tau.upper, depth), SECOND)
+                return _ContactPlan("decided", tau, halvings)
+        # A: closing the gap, the distance falls toward the reach, so the least distance over the
+        # window is the reach's lower end where that is below the present distance's
+        ahead = _closing_time((distance - reach).upper, *motion, min(near, reach.lower))  # A
+        if depth is None or ahead is None:  # A4.4: the pull may halve the closing speed first
+            raise ValidationError(
+                f"the contact of {first.name} and {second.name} is undecided and the pull may "
+                "stop their closing before it: no bracket of its moment (A4.4)"
+            )
+        tau = Quantity.from_ends(0.5 * (depth - ahead), -ahead, depth, SECOND)
+        floor = ROUNDING * max(self._steps, 1) * max(abs(c.value) + c.radius for c in (*p.x, *q.x))
+        gap = distance - reach  # item 108: within the rounding of zero, the places touch exactly
+        if -floor <= gap.lower and gap.upper <= floor:  # A0.27: a labelled estimate. The ranges
+            # cannot tell a touch from a gap this small, and the floor is the rounding's estimate,
+            # 2^-52 per step of the places' size, unproven; decided as touching, the
+            # reading at t may be early by up to A, the gap's closing time (tau's lower end)
+            logger.info("contact estimate (A0.27): %s and %s touch within the rounding", first.name, second.name)
+            return _ContactPlan("exact", tau, halvings)
+        if ahead <= self._step_size.lower:  # A4.4: surely made within the next step
+            return _ContactPlan("covering", tau, halvings)
+        return _ContactPlan("open", Quantity.from_ends(0.5 * depth, 0.0, depth, SECOND), halvings)
+
     def _nominal_contact(self, p, q, first, second):
-        """Whether an undecided pair touches and closes on the nominal values (A4.4), as the
-        steps reached them. Kept until the owner decides an undecided contact (audit section 7,
-        item 1): carrying both outcomes was tried, and the widths of the state grew each step."""
+        """Whether a pair touches and closes on the nominal values (A4.4): a labelled estimate
+        (A0.27, item 76), taken where the closing rate's range straddles zero, and by the
+        relativistic contact, which has no covering range yet (audit D7)."""
         gap = p.x - q.x
         if self.metric is EUCLIDEAN:
             distance = gap.magnitude().value
@@ -3166,39 +3390,55 @@ class Scene(
         for i, first in enumerate(bodies):
             for second in bodies[i + 1 :]:
                 p, q = first.particle, second.particle
-                contact = self._touching(p.x, first.radius, q.x, second.radius)
-                nearing = two_bodies.closing(p.x, p.v, q.x, q.v)
-                if two_bodies.SURELY_NOT in (contact, nearing):  # A4.4: surely apart, or parting
+                plan = self._contact_plan(first, second)  # A4.4, owner notes 89 and 108
+                if plan is None:  # A4.4: surely apart, or parting, on the narrowest ranges
                     continue
-                if two_bodies.UNDECIDED in (contact, nearing) and not self._nominal_contact(
-                    p, q, first, second
-                ):  # A4.4: undecided by the ranges, decided on the nominal values until the owner
-                    continue  # rules (audit D7, section 7 item 1)
+                undecided = plan.kind in ("covering", "open")
                 if self._relativity.on:  # A13.9: the 4-momentum kept
+                    if plan.kind != "decided" and not self._nominal_contact(p, q, first, second):
+                        continue  # A4.4: the relativistic outcome has no covering range yet (D7)
                     found = self._relativity.collide(self, first, second, self._collisions)
                     self._after_collision(found, first, second)
                     continue
-                before = (p.v, q.v)
+                before = (p.v, q.v)  # the step's end velocities, as the Collision records them
                 quantity_kept = None
+                tau = energy_states = None
                 if law == bends.DESCARTES_LAW:  # A4.16 bent: Descartes's rules on the line of centres
                     after, quantity_kept = _descartes_after(
                         first, second, *self.descartes_least_count
                     )  # A4.16: 'equal' within the scene's stated least counts (item 79)
-                elif self._collisions == "elastic":
-                    after = two_bodies.elastic(
-                        first.mass, p.x, p.v, second.mass, q.x, q.v, reaction, signs
-                    )  # A2.2, as the universe has it
+                    if undecided:  # A4.4: both outcomes carried; each body's range covers them
+                        after = tuple(_hull_velocity(new, old) for new, old in zip(after, before))
                 else:
-                    together = two_bodies.stuck(
-                        first.mass, p.v, second.mass, q.v, reaction, signs
-                    )  # A2.2, as the universe has it
-                    after = (together, together)
+                    tau = plan.tau  # A4.9: one range for the moment, shared by both bodies
+                    after = two_bodies.step_end_velocities(
+                        self._collisions, first.mass, second.mass, reaction, p.x - q.x, p.v, q.v,
+                        p.a - q.a, tau, signs,
+                    )  # audit section 4.4: the impulse at the contact, on the step's end velocities
+                    energy_states = (
+                        tuple(v - a * tau for v, a in zip(before, (p.a, q.a))),
+                        tuple(v - a * tau for v, a in zip(after, (p.a, q.a))),
+                    )  # A4.6, checked at the contact (audit section 4.4)
+                if plan.kind == "open":  # A4.4: the contact may lie more than a step ahead; the
+                    # reading covers both outcomes and the free motion is carried on, unlogged
+                    for obj, velocity in ((first, after[0]), (second, after[1])):
+                        free = (obj.particle.x, obj.particle.v)
+                        moved = free[0] + (velocity - free[1]) * tau if tau is not None else free[0]
+                        self._branches[obj.id] = free
+                        obj.particle.x = _hull_velocity(moved, free[0])
+                        obj.particle.v = _hull_velocity(velocity, free[1])
+                    logger.info("contact open (A4.4): %s and %s, both outcomes read", first.name, second.name)
+                    continue
                 masses = (first.mass, second.mass)
                 found = Collision(
                     self._time, (first.id, second.id), self._collisions, before, after, masses,
                     reaction, signs,  # A2.2, the signs of mass as the universe has them
                     self.norm,  # A1.26: the kinetic energies by the universe's norm
+                    energy_states=energy_states,
                 )  # fmt: skip
+                found.plan = plan.kind  # how the contact was decided (A4.4, item 108)
+                found.moment = None if tau is None else (self._time - Quantity(tau.upper, SECOND),
+                                                         self._time - Quantity(tau.lower, SECOND))  # fmt: skip
                 if law == bends.DESCARTES_LAW:  # A4.16 bent: the quantity of motion is kept
                     broken = not quantity_kept
                 elif self._universe.is_bent("A1.26") and not self._universe.is_bent("A4.3"):
@@ -3219,11 +3459,20 @@ class Scene(
                     raise ValidationError(f"{found} broke a conservation law")
                 self._log.append(found)
                 for obj, velocity in ((first, after[0]), (second, after[1])):
+                    free = (obj.particle.x, obj.particle.v)
+                    moved = free[0]
+                    if tau is not None:  # audit section 4.4: x⁺ = x + τ (v⁺ - v) at the step's end
+                        moved = free[0] + (velocity - free[1]) * tau
+                    if plan.kind == "covering":  # A4.4: the reading covers both outcomes; the
+                        # collided branch, proven from t + A on, is carried into the next step
+                        self._branches[obj.id] = (moved, velocity)
+                        moved, velocity = _hull_velocity(moved, free[0]), _hull_velocity(velocity, free[1])
+                    obj.particle.x = moved
                     obj.particle.v = velocity
                     self._begin_phase(obj, edited="collision")
                     self._refresh_watches(obj.id, teleported=True)
                 self._restart_world()
-                logger.info("collision: %s", found)
+                logger.info("collision: %s (%s)", found, plan.kind)
 
     @property
     def gravity(self):
@@ -3790,8 +4039,9 @@ class Scene(
         from the body's edited position or velocity, or the velocity a collision
         set (A4.9), with the body's acceleration."""
         last, particle = obj.phases[-1], obj.particle
-        x0 = particle.x if edited == "x" else last.position(self._time)
-        set_now = ("v", "collision", "contact")  # A4.9, A7.15: a velocity set in an instant
+        # audit section 4.4: a collision sets the place too, x⁺ = x + τ (v⁺ - v), from the model
+        x0 = particle.x if edited in ("x", "branch", "collision") else last.position(self._time)
+        set_now = ("v", "collision", "contact", "branch")  # A4.9, A7.15: a velocity set in an instant
         v0 = particle.v if edited in set_now else last.velocity(self._time)
         obj.phases.append(self._phase(obj, x0, v0, edited))
 
@@ -3815,6 +4065,18 @@ class Scene(
         pulled_at = None if planet is None else obj.particle.x
         forces = {**obj.forces, **dict(self._constraints.force_on(obj.id))}  # A8.10
         return Phase(self._time, x0, v0, a, cause, forces, weight, pulled_at, planet)
+
+    def _take_branches(self):
+        """A4.4 (owner notes 89 and 108): a body whose last reading covered both outcomes of a
+        contact goes on from the branch proven past it, its calculator restarted there."""
+        branches, self._branches = self._branches, {}
+        for object_id, (x, v) in branches.items():
+            obj = self._objects.get(object_id)
+            if obj is None:
+                continue
+            obj.particle.x, obj.particle.v = x, v
+            self._begin_phase(obj, edited="branch")
+            self._refresh_watches(object_id, teleported=True)
 
     def _restart(self, obj):
         """At the start: the calculator's motion, and the body's one sample,
@@ -4225,6 +4487,8 @@ class Scene(
         self._ended.clear()
         self._laws_since, self._laws_start, self._law_breaks = None, None, {}
         self._log = []
+        self._branches = {}  # A4.4: the branch each body carries on past a covered contact
+        self._step_starts = {}  # A4.4: each body's state at the step's start, to re-step a pair
         self._contacts.reset()
         self._constraints.reset()
         self._oscillation.reset()
@@ -4293,6 +4557,8 @@ class Scene(
                 "ground's coordinates (A5.30, A10.12), or stop the planet turning"
             )
         was = {o.id: (o.particle.x, o.particle.v) for o in planet_bodies}
+        self._take_branches()  # A4.4: past a covered contact, its proven branch goes on
+        self._step_starts = {}
         if self._constraints.engaged(self):  # A8.2: the velocities the step begins from
             holding.capture(self, self._at_start())
         try:
@@ -4335,6 +4601,8 @@ class Scene(
                         continue
                     for force in self._forces_on(obj):  # A2.11: applied for this step alone
                         obj.particle.apply_force(force)
+                    if obj.radius is not None:  # A4.4: kept to re-step a contact (item 108)
+                        self._step_starts[obj.id] = (obj.particle.x, obj.particle.v)
                 obj.particle.step(self._step_size)
             self._steps += 1
             self._steps_in_epoch += 1

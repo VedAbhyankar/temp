@@ -904,8 +904,15 @@ def test_the_zero_of_minus_zero_and_zero_is_one_number_in_either_order():
 def test_an_integer_enters_exactly_or_is_refused_and_an_integer_radius_is_rounded_outward():
     assert Quantity(2**60).value == 2**60
     assert Quantity(-(2**53) - 0, METRE).value == -(2**53)
-    with pytest.raises(ValueError, match="A0.10"):
-        Quantity(2**53 + 1)
+    # an integer binary64 cannot hold is a range holding it, its nominal value the nearest float (A0.10)
+    for n in (2**53 + 1, 2**53 + 3, -(2**60) - 1, 3**40, 10**300 + 7):
+        q = Quantity(n)
+        assert q.value == float(n) and q.lower <= q.value <= q.upper
+        assert Fraction(q.lower) <= n <= Fraction(q.upper), n
+        assert Fraction(q.upper) - Fraction(q.lower) <= Fraction(2 * math.ulp(q.value))
+        ranged = Quantity(n, METRE, radius=3)
+        assert Fraction(ranged.lower) <= n - 3 and n + 3 <= Fraction(ranged.upper)
+    assert Quantity(2**53).lower == Quantity(2**53).upper == 2.0**53  # exact: no range
     with pytest.raises(OverflowError, match="A0.2"):
         Quantity(10**400)
     wide = Quantity(0.0, radius=2**53 + 1)
