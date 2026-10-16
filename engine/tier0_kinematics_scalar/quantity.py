@@ -774,11 +774,16 @@ def rounded_up(width, digits=2):
 
 
 def _set(quantity, value, dimension, lower, upper):
-    """Fill a new quantity's slots, past the guard in Quantity.__setattr__."""
-    object.__setattr__(quantity, "value", value)
+    """Fill a new quantity's slots, past the guard in Quantity.__setattr__.
+
+    A zero is +0.0 in the value and in both ends (A0.20, owner's item 109): -0.0 + 0.0 is +0.0
+    and x + 0.0 is x for every other float, so a nonzero number is stored bit for bit, and the
+    real number 0 has one binary64 value in a reading and in a written range. IEEE arithmetic
+    inside an operation is untouched; only what a quantity stores is normalised."""
+    object.__setattr__(quantity, "value", value + 0.0)
     object.__setattr__(quantity, "dimension", dimension)
-    object.__setattr__(quantity, "lower", lower)
-    object.__setattr__(quantity, "upper", upper)
+    object.__setattr__(quantity, "lower", lower + 0.0)
+    object.__setattr__(quantity, "upper", upper + 0.0)
 
 
 def _make(value, dimension, radius):
