@@ -581,7 +581,11 @@ class SandboxWindow(
         self._raise_panel("Guide")
         self.show_gallery(False)
         self._retitle()
-        self._preview(saved=self.saved_run_panel.found)  # decision 6: no long run on loading
+        self.loading_key = preset.key  # the preview of the preset as built: from the run cache
+        try:
+            self._preview(saved=self.saved_run_panel.found)  # decision 6: no long run on loading
+        finally:
+            self.loading_key = None
         self._say(f"Loaded {preset.name}.")
         self.refresh()
         return True
