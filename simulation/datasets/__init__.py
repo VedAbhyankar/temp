@@ -34,6 +34,7 @@ from simulation.datasets.falling import FALLING
 from simulation.datasets.foucault_1851 import FOUCAULT_1851
 from simulation.datasets.induction import INDUCTION
 from simulation.datasets.ising import ISING
+from simulation.datasets.bell_tests import BELL_TESTS
 from simulation.datasets.light_speed import LIGHT_SPEED, LIGHT_SPEED_APPARATUS
 from simulation.datasets.miller_kusch import MILLER_KUSCH
 from simulation.datasets.neptune import NEPTUNE
@@ -117,6 +118,7 @@ DATASETS = (
     THERMAL,
     MILLER_KUSCH,
     ISING,
+    BELL_TESTS,
     ENGINES,
     CARBON_DIOXIDE,
     ANTIMATTER,

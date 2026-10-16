@@ -494,3 +494,6 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A14b.2 | 14b | engine | The proton is a point at the origin, infinitely heavy in the radial solve | - |
 | A14b.3 | 14b | engine | No spin and no fine structure: the Schrodinger levels are the whole of the lines | - |
 | A14b.4 | 14b | engine | The bound state is truncated at the outer boundary, whose tail is negligible | - |
+| A14c.1 | 14c | engine | A spin-one-half atom is a two-amplitude state, measured ideally along a unit direction | - |
+| A14c.2 | 14c | engine | Detection is ideal and local: every pair is detected at both sides, and each outcome depends on its own direction and the pair's hidden vector alone | - |
+| A14c.3 | 14c | engine | The draws of a run come from one recorded seed, and its counts are binomial | - |

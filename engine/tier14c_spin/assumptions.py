@@ -1,0 +1,76 @@
+"""Tier 14c's assumptions, A14c.1 to A14c.3, in Tier 0's form.
+
+A14c.1 is the spin-one-half model: the state is two complex amplitudes of unit norm, the
+measured direction is a unit vector in three axes, the measurement is ideal and projective, and
+the atom's spin is its only degree of freedom (no orbital coupling). Each check on that
+rule cites A14c.1 on its line. The Tiers 0 to 13b assumptions still hold, each within the bound
+its own module declares.
+"""
+
+from engine.tier0_kinematics_scalar.assumptions import Assumption
+
+_PKG = "engine.tier14c_spin"
+_MODEL = "tests/test_tier14c_assumptions.py::"
+_TRIGGER = "tests/test_tier14c_stern_gerlach.py::"
+_FILTERS = "tests/test_tier14c_three_filters.py::"
+_SINGLET = "tests/test_tier14c_singlet.py::"
+_LOCAL = "tests/test_tier14c_local_model.py::"
+_SCENE = "tests/test_tier14c_scene.py::"
+
+ASSUMPTIONS = (
+    Assumption(
+        "A14c.1",
+        "A spin-one-half atom is a two-amplitude state, measured ideally along a unit direction",
+        "The state is two complex amplitudes of unit norm; the measured direction is a unit "
+        "vector in three axes; the measurement is ideal and projective, with outcomes +1 and -1 "
+        "in units of hbar/2 and Born probabilities; the spin is the atom's only degree of "
+        "freedom, with no orbital coupling.",
+        [
+            f"{_PKG}.spinor.Spinor.__init__",
+            f"{_PKG}.spinor.from_uniform",
+            f"{_PKG}.pauli.along",
+            f"{_PKG}.measurement.measure",
+        ],
+        [
+            f"{_MODEL}test_a_state_of_norm_two_is_refused",
+            f"{_MODEL}test_a_direction_that_is_not_a_unit_vector_is_refused",
+            f"{_TRIGGER}test_the_observed_beam_splits_into_exactly_two_spots",
+            f"{_FILTERS}test_z_then_x_then_z_gives_one_half_each",
+        ],
+    ),
+    Assumption(
+        "A14c.2",
+        "Detection is ideal and local: every pair is detected at both sides, and each outcome "
+        "depends on its own direction and the pair's hidden vector alone",
+        "Each pair gives one outcome of +1 or -1 at each side, so the four outcome probabilities "
+        "sum to one (no undetected pair). A local model's outcome at one side depends on that "
+        "side's direction and the hidden unit vector lambda only; the outcome at the other side "
+        "is -sign(b . lambda), and neither side takes the other's direction.",
+        [
+            f"{_PKG}.two_spin.joint_probabilities",
+            f"{_PKG}.local.alice",
+            f"{_PKG}.local.bob",
+        ],
+        [
+            f"{_SINGLET}test_the_correlation_derived_from_the_singlet_is_minus_a_dot_b_at_several_angles",
+            f"{_SINGLET}test_chsh_at_the_standard_angles_reaches_two_root_two",
+            f"{_LOCAL}test_a_local_model_stays_at_or_below_two_within_its_sampling_sigma",
+            f"{_LOCAL}test_a_hidden_vector_that_is_not_a_unit_vector_is_refused",
+        ],
+    ),
+    Assumption(
+        "A14c.3",
+        "The draws of a run come from one recorded seed, and its counts are binomial",
+        "A run's outcomes are drawn from random.Random(seed), one generator per system, in a fixed "
+        "order, and the seed is recorded with the run, so a run is reproduced from its seed alone. "
+        "A count of n outcomes with probability p of one value has standard uncertainty "
+        "sqrt(n p (1 - p)), with p the observed fraction.",
+        [
+            "simulation.spin_readings.spin_beam_readings",
+        ],
+        [
+            f"{_SCENE}test_the_beam_sigma_is_binomial_in_its_count",
+            f"{_SCENE}test_a_reset_run_reproduces_the_same_counts_from_its_seed",
+        ],
+    ),
+)
