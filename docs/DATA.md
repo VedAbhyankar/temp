@@ -125,3 +125,38 @@ may be set beside one measurement: Newton's and Einstein's predictions of Mercur
 - Not in the record: Aspect, Grangier and Roger, Phys. Rev. Lett. 49, 91 (1982). Its APS page is refused from the
   sandbox (HTTP 403) and no figure was read from it. Stern and Gerlach's experiment (Tier 14c's beam) has no source
   opened for this record, so no figure of it is recorded yet.
+## Tier 14d: the photon gas
+
+- COBE FIRAS (`simulation/datasets/firas.py`, key FIRAS): T = 2.72548 ± 0.00057 K, Fixsen (2009), ApJ 707, 916–920,
+  doi:10.1088/0004-637X/707/2/916; the figure read in the abstract of arXiv:0911.1955 on 2026-10-12. The "±" is one
+  standard deviation: Fixsen's figure 2 draws the ±1σ limits, and section 3.1 inflates the FIRAS uncertainty until
+  χ² per degree of freedom is one (the text of arXiv:0911.1955v2, read 2026-10-12). The 43 spectral points
+  are not in the record, and no fit of the photon gas to them was made.
+- Predictions beside the figure, at T with its 3σ range: the peak of u(ν) at ν = 2.821439 k T/h = 160.229 GHz, range
+  160.128 to 160.329 GHz (σ = 0.034 GHz); the total energy density a T⁴ = 4.1747 × 10⁻¹⁴ J/m³, range 4.1642 to
+  4.1852 × 10⁻¹⁴ J/m³. No measured total energy density or peak frequency is in the record, so no verdict is given:
+  the check of a T⁴ is numerical (the quadrature of Planck's u, its error stated in the engine).
+- Planck (1901) and Bose (1924) are cited for their derivations, with Crossref's bibliographic records; they are not
+  data, and their records are in `docs/tier_notes/tier14d.md`.
+
+## Tier 14d: white dwarfs
+
+- Sirius B (`simulation/datasets/sirius_b.py`, key SIRIUS B): mass 1.018 ± 0.011 M_sun, and radius 0.008098 ± 0.000046
+  R_sun with Teff = 25,369 ± 46 K, both read in arXiv:1703.10625v1 (30 March 2017) of Bond et al. (2017), ApJ 840, 70,
+  doi:10.3847/1538-4357/aa6af8 (Crossref, checked 2026-10-12). The published version was not read. The "± as one
+  standard deviation" reading follows the paper's own "uncertainties" with no further definition. The brief's radius,
+  0.00864 ± 0.00012 R_sun, is not in the arXiv v1 text (searched for "0.00864" and "0.0086"): it is unverified and not
+  recorded.
+- Predictions beside the figures, from the constants of Tier 5, 11a and 12, with ω₃ and ω_(3/2) integrated from Lane's
+  equation (error below 1e-11):
+  - Chandrasekhar's limit, μ_e = 2 with the mass per electron μ_e m_u (m_u the atomic mass unit; a carbon and oxygen
+    core has 2 m_u per electron to 3e-4): M_Ch = 1.456298 M_sun. Sirius B's mass lies below it.
+  - The n = 3/2 polytrope radius for 1.018 M_sun: R = 0.012687 R_sun, that is 1.567 times the measured radius. The
+    estimate overstates the radius because relativistic electrons soften the equation of state, so at a given mass a
+    real white dwarf is more compact. No verdict is given, since the estimate comes from a model.
+  - The classical (Maxwell-Boltzmann) pressure at 1e7 K, a model value for a white dwarf's core and not a measurement, is
+    1.12e20 Pa; the mean pressure gravity demands is 1.30e22 Pa (3 G M² / (20 π R⁴), the virial theorem). The classical
+    gas is short by a factor of 115. It would need T = 1.2e9 K. The conclusion holds for any core temperature below that.
+  - The degenerate pressure at the mean density: the electrons are relativistic there, p_F / (m_e c) = 1.12, beyond
+    the non-relativistic expansion (1.66e22 Pa, refused as a comparison); the exact P(x) by Simpson's rule, an
+    estimate, is 1.216e22 Pa, 0.938 of the demanded mean pressure.

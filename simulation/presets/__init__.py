@@ -72,6 +72,7 @@ from simulation.presets.tier13a_diffusion import TIER13A_PRESETS
 from simulation.presets.tier13a_flow import TIER13A_FLOW_PRESETS
 from simulation.presets.tier13b import TIER13B_PRESETS
 from simulation.presets.tier14c import TIER14C_PRESETS
+from simulation.presets.tier14d_statistics import TIER14D_PRESETS
 from simulation.scene import Scene
 
 ALL = (
@@ -141,6 +142,7 @@ ALL = (
     + TIER13A_FLOW_PRESETS
     + TIER13B_PRESETS
     + TIER14C_PRESETS
+    + TIER14D_PRESETS
 )
 
 __all__ = ["ALL", "Preset", "find_preset", "load"]
