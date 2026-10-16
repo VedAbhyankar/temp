@@ -331,3 +331,31 @@ DE440_MERCURY_GM = stated(
     ),
     "the page prints no uncertainty",
 )
+
+
+# The planetary GMs of JPL's DE440 (Park et al., 2021), as the astro_par page prints them in km^3/s^2 and
+# here in m^3/s^2 (x 1e9). The page prints no uncertainty for them, so each is stated with no sigma (A0.40).
+# A system's GM (Mars, Jupiter, Saturn, Uranus, Neptune, Pluto) includes its satellites.
+DE440_CITATION = "JPL planetary ephemeris DE440, Park et al. (2021), as the astro_par page prints it"
+DE440_SITE = "https://ssd.jpl.nasa.gov/astro_par.html"
+
+
+def _de440(label, value, where):
+    return stated(
+        label,
+        value,
+        Dimension(length=3, time=-2),
+        Source(DE440_CITATION, where, DE440_SITE),
+        "the page prints no uncertainty",
+    )
+
+
+DE440_GM = {
+    "Venus": _de440("GM of Venus (DE440)", "3.24858592e14", "the planetary masses table: Venus, 324858.592000 km^3/s^2"),
+    "Mars": _de440("GM of the Mars system (DE440)", "4.2828375816e13", "the planetary masses table: Mars system, 42828.375816 km^3/s^2"),
+    "Jupiter": _de440("GM of the Jupiter system (DE440)", "1.267127641e17", "the planetary masses table: Jupiter system, 126712764.100000 km^3/s^2"),
+    "Saturn": _de440("GM of the Saturn system (DE440)", "3.79405848418e16", "the planetary masses table: Saturn system, 37940584.841800 km^3/s^2"),
+    "Uranus": _de440("GM of the Uranus system (DE440)", "5.7945564e15", "the planetary masses table: Uranus system, 5794556.400000 km^3/s^2"),
+    "Neptune": _de440("GM of the Neptune system (DE440)", "6.83652710058e15", "the planetary masses table: Neptune system, 6836527.100580 km^3/s^2"),
+    "Pluto": _de440("GM of the Pluto system (DE440)", "9.755e11", "the planetary masses table: Pluto system, 975.500000 km^3/s^2"),
+}

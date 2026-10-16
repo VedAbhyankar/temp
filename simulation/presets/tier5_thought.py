@@ -21,6 +21,14 @@ from engine.tier0_kinematics_scalar.quantity import (
 )
 from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM
+from engine.tier5_gravitation.units import (
+    EARTH_GM,
+    EARTH_RADIUS,
+    JUPITER_GM,
+    MOON_GM,
+    MOON_RADIUS,
+    SUN_GM,
+)
 from simulation.presets.preset import Preset
 
 
@@ -31,10 +39,10 @@ def newtons_cannon(scene):
     scene.set_gravitation(True)
     scene.add_body(
         "Earth",
-        x=Vector2(0.0 * METRE, decimal("-6371000", METRE)),
+        x=Vector2(0.0 * METRE, -EARTH_RADIUS),
         v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("5.972e24", KILOGRAM),
-        radius=decimal("6371000", METRE),
+        gm=EARTH_GM,
+        radius=EARTH_RADIUS,
     )
     balls = []
     for speed, height in (
@@ -60,9 +68,10 @@ def trojan_asteroid(scene):
     scene.set_step_size(decimal("864000", SECOND))
     scene.set_integrator("velocity verlet")
     scene.set_gravitation(True)
-    for name, x, y, vx, vy, mass in (
-        ("Sun", "-7.422408682e8", "0", "0", "-12.4544838", "1.989e30"),
-        ("Jupiter", "7.778277591e11", "0", "0", "13051.61658", "1.898e27"),
+    # chosen: the two asteroids are test masses of 1e18 kg each
+    for name, x, y, vx, vy, pull in (
+        ("Sun", "-7.422408682e8", "0", "0", "-12.4544838", SUN_GM),
+        ("Jupiter", "7.778277591e11", "0", "0", "13051.61658", JUPITER_GM),
         ("Trojan at L4", "3.885427591e11", "6.742613986e11", "-11313.81742", "6519.58105", "1e18"),
         (
             "Asteroid 90 degrees ahead",
@@ -77,7 +86,7 @@ def trojan_asteroid(scene):
             name,
             x=Vector2(decimal(x, METRE), decimal(y, METRE)),
             v=Vector2(decimal(vx, METRE_PER_SECOND), decimal(vy, METRE_PER_SECOND)),
-            mass=decimal(mass, KILOGRAM),
+            **({"gm": pull} if not isinstance(pull, str) else {"mass": decimal(pull, KILOGRAM)}),
         )
     scene.stop_at_time(decimal("374400000", SECOND))
 
@@ -91,8 +100,8 @@ def gravitational_slingshot(scene):
         "Planet",
         x=Vector2(0.0 * METRE, 0.0 * METRE),
         v=Vector2(decimal("-13000", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-        mass=decimal("1.898e27", KILOGRAM),
-        radius=decimal("69911000", METRE),
+        gm=JUPITER_GM,
+        radius=decimal("69911000", METRE),  # chosen: Jupiter's mean radius, 69911 km, unverified
     )
     scene.add_body(
         "Probe",
@@ -108,17 +117,17 @@ def moon_around_the_sun(scene):
     scene.set_step_size(decimal("3600", SECOND))
     scene.set_integrator("velocity verlet")
     scene.set_gravitation(True)
-    for name, x, vy, mass, radius in (
-        ("Sun", "0", "0", "1.989e30", "695700000"),
-        ("Earth", "1.496e11", "29780", "5.972e24", "6371000"),
-        ("Moon", "1.499844e11", "30802", "7.342e22", "1737400"),
+    for name, x, vy, pull, radius in (
+        ("Sun", "0", "0", SUN_GM, decimal("695700000", METRE)),  # the IAU 2015 nominal radius, defined
+        ("Earth", "1.496e11", "29780", EARTH_GM, EARTH_RADIUS),
+        ("Moon", "1.499844e11", "30802", MOON_GM, MOON_RADIUS),
     ):
         scene.add_body(
             name,
             x=Vector2(decimal(x, METRE), 0.0 * METRE),
             v=Vector2(0.0 * METRE_PER_SECOND, decimal(vy, METRE_PER_SECOND)),
-            mass=decimal(mass, KILOGRAM),
-            radius=decimal(radius, METRE),
+            gm=pull,
+            radius=radius,
         )
     scene.stop_at_time(decimal("2551443", SECOND))
 
