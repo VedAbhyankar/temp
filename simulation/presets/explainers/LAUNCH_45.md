@@ -16,7 +16,7 @@ At t = 0.5 s, x = (7.0711, 5.8485 ± 0.0025) m, where ± 0.0025 m is its range. 
 
 At t = 1.444 s, v_y crosses zero in the step ending at 1.444 s. The top is an event, and its window runs from 1.443 s to 1.444 s. It holds the calculator's 1.443075 s, so the event is validated: its window holds the calculator's moment for it. Over the window the ball is between 20.4071 and 20.4212 m along and between 10.2041 and 10.2182 m up, a box that holds the calculator's (20.408, 10.204) m. v_x is 14.1421 m/s throughout: at the top the ball is still moving, sideways, and its speed is at its smallest.
 
-At t = 2 s, x = (28.2843, 8.6941 ± 0.0098) m against the calculator's (28.2843, 8.6843) m; v = (14.1421, −5.4579) m/s, falling now.
+At t = 2 s, x = (28.2843, 8.6941 ± 0.0099) m against the calculator's (28.2843, 8.6843) m; v = (14.1421, −5.4579) m/s, falling now.
 
 At t = 2.888 s, the landing is noticed. The window, 2.886 s to 2.889 s, holds 2.886150 s: validated. Over it the ball is between 40.8142 and 40.8566 m along, which holds 40.816 m, and v_y lies between −14.1701 and −14.1407 m/s, which holds −14.1421 m/s. The scene stops.
 

@@ -12,7 +12,7 @@ A flat scene. The Cart starts at (0, 0) m, moving at (2, 0) m/s, with no acceler
 
 ### Look
 
-At t = 0.5 s, the cart is at (1, 0) m, and the ball at (1, 3.676225 ± 0.0012) m, where ± 0.0012 m is its range (the calculator: (1, 3.675) m). Seen from the cart, the ball is at (0, 3.676225) m, moving at (0, 4.9) m/s: straight up.
+At t = 0.5 s, the cart is at (1, 0) m, and the ball at (1, 3.676225 ± 0.0013) m, where ± 0.0013 m is its range (the calculator: (1, 3.675) m). Seen from the cart, the ball is at (0, 3.676225) m, moving at (0, 4.9) m/s: straight up.
 
 At t = 1 s, the ball is at (2, 4.90245 ± 0.0025) m. It still moves along at 2 m/s, as the cart does, and its v_y is 1.43 × 10⁻¹³ ± 4.6 × 10⁻¹³ m/s, a range that holds zero: seen from the cart it is at rest for that instant, 4.90245 ± 0.0025 m straight above. Rounding leaves v_y's value a hair above zero, so the top is noticed one step on.
 

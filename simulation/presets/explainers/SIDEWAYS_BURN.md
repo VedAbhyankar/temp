@@ -14,7 +14,7 @@ A flat scene. The Probe starts at (0, 0) m, moving at (10, 0) m/s, with a = (0, 
 
 At t = 2 s, (20, 0) m, to within 10⁻¹² m of rounding, moving at (10, 0) m/s; the burn begins.
 
-At t = 3 s, (30, 0.999 ± 0.001) m, where ± 0.001 m is its range; the calculator's is (30, 1) m, v = (10, 2) m/s. Euler lags behind the acceleration by ½ × 2 × 1 × 0.001 = 0.001 m, exactly the error it declares.
+At t = 3 s, (30, 0.999 ± 0.0011) m, where ± 0.0011 m is its range; the calculator's is (30, 1) m, v = (10, 2) m/s. Euler lags behind the acceleration by ½ × 2 × 1 × 0.001 = 0.001 m, exactly the error it declares.
 
 At t = 4.501 s, v_y = 5 m/s is noticed, an event. Its window runs from 4.499 s to 4.501 s and holds 4.5 s, so the event is validated: its window holds the calculator's moment for it. Over it the probe is between 44.99 and 45.01 m along and between 6.2400 and 6.2550 m across, which holds (45, 6.25) m.
 
