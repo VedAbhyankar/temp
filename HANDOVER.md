@@ -121,7 +121,9 @@ detail is `docs/plans/rigor_sweep.md`, section 7). `docs/plans/status.md` gives 
 | 12 | Statistical mechanics and thermodynamics | main | Built, lesson on main. 52 presets. | functions audit S13 later; Opus audit queued (the largest tool count, 351) |
 | 13a | Continuum mechanics: diffusion, advection, projection, the cavity | main | Slices 13a.0 to 13a.2.2 and the flows as Scene systems on main (merged 2026-10-16, item 110). 4 presets. | Opus audit done (`docs/rigor/tier13a_audit.md`); its sprints and the merged branch's B1 to B4 open |
 | 13b | Special relativity | main | Built, lesson on main. 17 presets. | functions audit S6 open; Opus audit queued |
-| 14a to 14e | Waves of matter, the atom, spin and entanglement, quantum statistics, nuclei | branches | First slices built, physics passed Opus review; frozen until swept | `complex`, tuple matrices and private transforms to be replaced (`mathematics_advanced.md` 2.1 to 2.3); Opus audit queued |
+| 14a | Waves of matter: de Broglie, Davisson and Germer, Crank–Nicolson, tunnelling, the double slit | main | On main 2026-10-16 (item 110), with its tunnelling. Runs in `simulation/wave_runs.py`; 0 Scene presets. | Opus audit done (`docs/rigor/tier14a_audit.md`, D1 to D20); the records and the estimate labels done at the merge, the rest open |
+| 14b | The atom: the radial equation by Numerov, the levels, the Balmer lines against NIST | main | On main 2026-10-16 (item 110). 0 Scene presets. | Opus audit done (`docs/rigor/tier14b_audit.md`, D1 to D15); D1, D2's label, D3, D6's lines and D7's label done at the merge, the rest open |
+| 14c to 14e | Spin and entanglement, quantum statistics, nuclei | branches | First slices built, physics passed Opus review; frozen until swept | `complex`, tuple matrices and private transforms to be replaced (`mathematics_advanced.md` 2.1 to 2.3); Opus audit queued |
 | 15a to 15d | Clocks in gravity, geodesics, light, gravitational waves | branches | First slices built, physics passed review (15d's slice 3 saved) | Opus audit queued |
 | 16a, 16b | Klein–Gordon and Dirac; hydrogen's fine structure | branches | Built, physics passed review | private DFT (`mathematics_advanced.md` 2.3); Opus audit queued |
 | 17a to 17d | A lattice field, QED as calculators, lattice Monte Carlo, the standard model | branches | 17a, 17b passed review; 17c and 17d saved mid-work | gauge links (2.6); Opus audit queued |
@@ -328,6 +330,14 @@ State of the work when it stopped:
 - 2026-10-16, merge lane. Tier 13a's branch merged by the gate of item 110: Ghia's figures moved into the record
   `GHIA_1982` (UNVERIFIED, least counts 1e-5 and 1e-4), the flows' readings, view and explainers labelled estimates;
   open on `main`: B1 to B4 and Sprint 20's reading of Table I (`docs/rigor/tier13a_audit.md`, section 6.1).
+- 2026-10-16, merge lane. Tier 14a merged with its tunnelling and its audit: Davisson and Germer's figures in the
+  record `DAVISSON_GERMER_1927`, Tonomura's voltage in `TONOMURA_1989` (UNVERIFIED), every run figure labelled an
+  estimate (`wave_runs.ESTIMATE`), the free packet's declared error given its sums' rounding (the branch's own test
+  failed at t = 0 without it); open: the audit's D1 to D20 (`docs/rigor/tier14a_audit.md`, section 8).
+- 2026-10-16, merge lane. Tier 14b merged from `prep/tier14b` with its audit: Numerov's first step restored
+  (order 2 to order 4, D1), the scan's interval no longer called a proof (D2) and the levels labelled estimates
+  (D3), NIST's lines read from the record `BALMER_AIR` (D6), the residuals labelled (D7), the notes rerun;
+  open: the audit's other findings (`docs/rigor/tier14b_audit.md`, section 8).
 
 The other sessions of the first account, all idle (the new account cannot reach them; the owner can):
 

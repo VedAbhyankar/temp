@@ -325,6 +325,11 @@ up to 3.9 × 10⁻³ m/s, which holds it. The places of both balls reach the flo
 ranges (Sprint 13) that gives T = 0.1 ms + 0.22 mm/(4.433 m/s) = 0.15 ms at the floor and the leaving speed's error
 grows to 5.9 × 10⁻³ m/s, a figure Sprint 13's run will read.
 
+Sprint 13's run (2026-10-16, item 108) brackets the moment on both sides instead, τ in [−A, T] about the nominal
+moment, with A + T = 2 (0.22 mm)/(4.433 m/s) = 0.1001 ms: the basketball leaves the floor at 4.43262 ± 0.00099 m/s
+(2 g × 0.05 ms) and the ping-pong ball at 13.2167 ± 0.0020 m/s, 1.99104 times it, half the 3.91 × 10⁻³ m/s above for a
+moment anywhere in [0, dt]; the apex reads 9.1555 ± 0.0054 m.
+
 ### 4.5 The logarithm's bracket (H14, D5, G4)
 
 For 0 < m_{k+1} < m_k, 1/m lies between 1/m_k and 1/m_{k+1} on [m_{k+1}, m_k], so

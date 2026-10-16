@@ -485,3 +485,12 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A13a.1.3 | 13 | engine | Advection and diffusion are split: one step of each in turn, labelled first order | - |
 | A13a.2.1 | 13 | engine | The velocity is incompressible, periodic and of constant density, and the projection removes its divergence | - |
 | A13a.2.2 | 13 | engine | The walled cavity: a staggered grid, no slip by ghost cells, and the pressure's Neumann condition at each wall | - |
+| A14a.1 | 14a | engine | A particle is a wave function of norm one on a grid | - |
+| A14a.2 | 14a | engine | The evolution is Schrödinger's, by Crank-Nicolson steps | - |
+| A14a.3 | 14a | engine | The boundary is a wall: psi = 0 one spacing beyond the end points | - |
+| A14a.4 | 14a | engine | hbar is the exact SI value | - |
+| A14a.5 | 14a | engine | A beam has de Broglie's wavelength, h over its momentum | - |
+| A14b.1 | 14b | engine | The electron is non-relativistic | - |
+| A14b.2 | 14b | engine | The proton is a point at the origin, infinitely heavy in the radial solve | - |
+| A14b.3 | 14b | engine | No spin and no fine structure: the Schrodinger levels are the whole of the lines | - |
+| A14b.4 | 14b | engine | The bound state is truncated at the outer boundary, whose tail is negligible | - |

@@ -126,9 +126,18 @@ def test_the_ping_pong_ball_leaves_at_nearly_three_times_the_speed_of_the_fall()
     rows = readings.collision_rows(scene)
     [second] = [row for row in rows if row["bodies"] == ["Basketball", "Ping-pong ball"]]
     leaving = second["velocities_after"][1]["components"][1]
-    # re-opening 4: the line of centres made once, the places' 0.22 mm no longer widen it
-    assert abs(leaving["value"] - 13.2181) < 1e-3 and leaving["radius"] < 1e-5
-    assert abs(place(scene, "Ping-pong ball", 1).value - 9.15583) < 1e-4
+    # audit section 4.4 and item 108: the floor bounce is covered, its moment bracketed by the
+    # basketball's 0.22 mm place range to a window W = 2 (0.22 mm)/(4.43 m/s) = 0.1001 ms about
+    # the nominal moment; the floor's error 2 g (W/2) = 9.8e-4 m/s reaches the ping-pong ball
+    # through the impulse once, times 1.99104: 1.957e-3 m/s, the audit's 3.91e-3 (a moment
+    # anywhere in [0, dt] before the step's end) times W/(2 dt). The midpoint moved from 13.2181 (the contact
+    # resolved at the step's end, V + g τ) by -1.4e-3 m/s, inside both ranges.
+    [floor] = [row for row in rows if row["bodies"] == ["Heavy body", "Basketball"]][:1]
+    bounce = floor["velocities_after"][1]["components"][1]["radius"]
+    assert 9.7e-4 < bounce < 9.9e-4
+    assert abs(leaving["value"] - 13.21671) < 1e-4
+    assert abs(leaving["radius"] - 1.99104 * bounce) < 2e-6 and leaving["radius"] < 3.91e-3
+    assert abs(place(scene, "Ping-pong ball", 1).value - 9.15548) < 1e-4
     assert all(row["validated"] for row in readings.event_rows(scene))
 
 
