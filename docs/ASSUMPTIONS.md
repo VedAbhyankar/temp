@@ -496,5 +496,5 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A15a.4 | 15a | engine | The path integral's truncation is proven from a curvature bound, or else estimated | - |
 | A15b.1 | 15b | engine | The test particle: Mercury's mass is neglected against the Sun's | - |
 | A15b.2 | 15b | engine | The Sun is spherical and static: its J2 is neglected, its effect bounded | - |
-| A15b.3 | 15b | engine | The planets' perturbations are taken from the record, not computed | - |
+| A15b.3 | 15b | engine | The planets' perturbations are taken from the record and are not computed here | - |
 | A15b.4 | 15b | engine | The integrator's error is declared: RK4's step-doubling estimate, labelled as such | - |
