@@ -424,7 +424,8 @@ class _ContactPlan:
     """How a pair's contact in the step is taken (A4.4, A4.9; owner notes 89 and 108).
 
     kind: "decided" (surely touching while surely closing), "exact" (the places touch exactly,
-    within the rounding the run has accumulated: decided as touching), "covering" (the ranges
+    within the rounding the run has accumulated: decided as touching, a labelled estimate,
+    A0.27, since the floor is an estimate and the ranges leave the touch open), "covering" (the ranges
     leave it open and the contact lies within a step: resolved now, the reading the range that
     covers both outcomes, the collided branch carried on), "open" (the contact may lie more
     than a step ahead: the reading covers both outcomes, the free branch carried on), and
@@ -3114,7 +3115,9 @@ class Scene(
                 if depth is not None:
                     tau = Quantity.from_ends(0.5 * (tau.lower + min(tau.upper, depth)), tau.lower, min(tau.upper, depth), SECOND)
                 return _ContactPlan("decided", tau, halvings)
-        ahead = _closing_time((distance - reach).upper, *motion, near)  # A
+        # A: closing the gap, the distance falls toward the reach, so the least distance over the
+        # window is the reach's lower end where that is below the present distance's
+        ahead = _closing_time((distance - reach).upper, *motion, min(near, reach.lower))  # A
         if depth is None or ahead is None:  # A4.4: the pull may halve the closing speed first
             raise ValidationError(
                 f"the contact of {first.name} and {second.name} is undecided and the pull may "
@@ -3123,7 +3126,11 @@ class Scene(
         tau = Quantity.from_ends(0.5 * (depth - ahead), -ahead, depth, SECOND)
         floor = ROUNDING * max(self._steps, 1) * max(abs(c.value) + c.radius for c in (*p.x, *q.x))
         gap = distance - reach  # item 108: within the rounding of zero, the places touch exactly
-        if -floor <= gap.lower and gap.upper <= floor:
+        if -floor <= gap.lower and gap.upper <= floor:  # A0.27: a labelled estimate. The ranges
+            # cannot tell a touch from a gap this small, and the floor is the rounding's estimate,
+            # 2^-52 per step of the places' size, unproven; decided as touching, the
+            # reading at t may be early by up to A, the gap's closing time (tau's lower end)
+            logger.info("contact estimate (A0.27): %s and %s touch within the rounding", first.name, second.name)
             return _ContactPlan("exact", tau, halvings)
         if ahead <= self._step_size.lower:  # A4.4: surely made within the next step
             return _ContactPlan("covering", tau, halvings)
