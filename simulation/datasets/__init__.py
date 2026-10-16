@@ -13,6 +13,7 @@ from simulation.datasets.cavendish import CAVENDISH
 from simulation.datasets.cavity_ghia import GHIA_1982
 from simulation.datasets.firas import FIRAS
 from simulation.datasets.sirius_b import SIRIUS_B
+from simulation.datasets.sun import SUN
 from simulation.datasets.chaos import CHAOS
 from simulation.datasets.collisions import COLLISIONS
 from simulation.datasets.constants import GRAVITATION
@@ -138,6 +139,7 @@ DATASETS = (
     CAVENDISH,
     FIRAS,
     SIRIUS_B,
+    SUN,
     MERCURY,
     NEPTUNE,
     TIDES,

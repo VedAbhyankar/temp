@@ -172,3 +172,77 @@ may be set beside one measurement: Newton's and Einstein's predictions of Mercur
   - The degenerate pressure at the mean density: the electrons are relativistic there, p_F / (m_e c) = 1.12, beyond
     the non-relativistic expansion (1.66e22 Pa, refused as a comparison); the exact P(x) by Simpson's rule, an
     estimate, is 1.216e22 Pa, 0.938 of the demanded mean pressure.
+    1.11e20 Pa; the mean pressure gravity demands is 1.30e22 Pa (3 G M² / (20 π R⁴), the virial theorem). The classical
+    gas is short by a factor of 116. It would need T = 1.2e9 K. The conclusion holds for any core temperature below that.
+  - The degenerate pressure at the mean density, 1.64e22 Pa, is 1.26 times the demanded mean pressure. The electrons
+    are relativistic there: p_F / (m_e c) = 1.11.
+
+## Tier 19: stars
+
+- The Sun's nominal constants (`simulation/datasets/sun.py`, key SUN): GM_sun = 1.3271244 × 10^20 m^3 s^-2, R_sun =
+  6.957 × 10^8 m, L_sun = 3.828 × 10^26 W, each exact by definition (IAU 2015 Resolution B3). Prša et al. (2016),
+  The Astronomical Journal 152, 41, arXiv:1605.09788, Table 1, read on 2026-10-12 (the arXiv v1 text; the journal
+  reference is unverified). No uncertainty attaches to them. The mass is M_sun = GM_sun / G with G = 6.67430 × 10^-11
+  m^3 kg^-1 s^-2 (CODATA 2018, Tier 5's A5.2): M_sun = 1.98841 × 10^30 kg, with G's relative range.
+- The standard solar model (key SUN): Bahcall, Pinsonneault and Basu (2001), The Astrophysical Journal 555, 990,
+  arXiv:astro-ph/0010346, Table 5, row "Standard", read on 2026-10-12 from the arXiv v2 source. Centre: T_c = 15.696 ×
+  10^6 K, rho_c = 152.7 g cm^-3 = 1.527 × 10^5 kg m^-3, P_c = 2.342 × 10^17 erg cm^-3 = 2.342 × 10^16 Pa. Composition:
+  Y_init = 0.2735, Z_init = 0.0188 (zero-age model, X_init = 0.7077); Y_c = 0.6405, Z_c = 0.0198 (present centre,
+  X_c = 0.3397; the paper's text gives X_c = 0.340). Model outputs printed to their last digit with no uncertainty, so
+  each is a statement with no verdict. The table's caption prints T_c in 10^7 K and rho_c in 10^2 g cm^-3; the ideal
+  gas at the centre's mu_c = 0.8549 gives 2.331 × 10^16 Pa from 10^6 K and g cm^-3, 0.5 per cent from the printed
+  P_c, and 1000 times more with the caption's units, so the caption's powers of ten are misprints
+  (`tests/test_tier19_stars.py`). Bahcall and Serenelli (2005), astro-ph/0412440, prints Y_c and Z_c but no T_c or
+  rho_c, so it is not the source.
+- One composition for mu and kappa: the zero-age X, Y, Z above. A polytrope is chemically uniform, so its single mu
+  is the zero-age Sun's, mu = 0.6135 (1/mu = 2X + 3Y/4 + Z/2); the present centre's mu_c = 0.8549 is given beside it.
+- Predictions beside the standard model (no measured stellar centre exists; each is a model's value, computed in
+  `engine/tier19_stars/structure.py` for M_sun, R_sun and mu = 0.6135, with the ranges of G):
+  - uniform ball (n = 0): rho_c = rho_bar = 1.410 × 10^3 kg m^-3; P_c = 3 G M^2 / (8 pi R^4) = 1.345 × 10^14 Pa;
+    T_c = 7.038 × 10^6 K, 0.448 of the standard model's, more than a factor 2 below it (the trigger).
+  - polytrope n = 3, Eddington's standard model: xi_1 = 6.896849, omega_3 = 2.018236 (Tier 14d's Lane-Emden, Richardson
+    error below 1e-12), rho_c / rho_bar = xi_1^3 / (3 omega_3) = 54.18; rho_c = 7.64 × 10^4 kg m^-3 (0.50 of the
+    standard model's); P_c = 1.245 × 10^16 Pa (0.53 of it); T_c = 1.2026 × 10^7 K ± 811 K (G), 0.766 of the standard
+    model's. At mu_c = 0.8549 the same ball has T_c = 1.676 × 10^7 K, 1.068 of it: the two ends of mu bracket it.
+  - polytrope n = 1.5, for comparison: T_c = 7.580 × 10^6 K.
+  - radiation share of the gas pressure at the centre, a T_c^4 / 3 over P_c: 4.6 × 10^-3 (n = 0), 9.6 × 10^-4 (n = 1.5),
+    4.2 × 10^-4 (n = 3), all below the A19.1 bound of 1e-2.
+- Eddington's luminosity (`engine/tier19_stars/eddington.py`, A19.2): L_Edd = 4 pi G M c / kappa with the electron-
+  scattering opacity kappa = sigma_T / (mu_e m_u) = sigma_T (1 + X) / (2 m_u) = 0.020031 (1 + X) m^2/kg (sigma_T =
+  6.6524587321 × 10^-29 m^2, m_u = 1.66053906660 × 10^-27 kg, CODATA 2018), rounded to 0.02 (1 + X) m^2/kg = 0.2 (1 + X)
+  cm^2/g. The form is within 0.7 per cent of the full electron count for any X with Z <= 0.05; the code carries a 1 per
+  cent bound in L_Edd's range. At X_init = 0.7077: L_Edd = 1.464 × 10^31 W = 3.82 × 10^4 L_sun; with X = 1,
+  3.27 × 10^4 L_sun. The Sun's L / L_Edd = 2.61 × 10^-5. No measured bound is compared here: the limit is a prediction.
+
+## Tier 19: Saha's ionisation and the Balmer lines
+
+- The Balmer maximum (Payne 1925, Stellar Atmospheres, Harvard Observatory Monographs 1; read in the scan at
+  archive.org/details/in.ernet.dli.2015.212833, p. 86 from the text layer, whose page marks are OCR): "The intensity of the
+  hydrogen lines is at a maximum in the neighborhood of Class A0." Menzel placed it at A3 (as Payne reports it); Payne
+  thought "no significant maximum can in fact be derived", the intensity falling off rapidly beyond A5. The class's
+  temperature is not in Payne's pages read; the calculator's 9870 K is the model's peak.
+- The temperature of class A0: T_eff = 9700 K for A0V (Pecaut and Mamajek 2013, ApJS 208, 9, arXiv:1307.2657, Table 5;
+  read in the updated table, www.pas.rochester.edu/~emamajek/EEM_dwarf_UBVIJHK_colors_Teff.txt, version 2022.04.16),
+  with B9.5V 10 400 K and A1V 9300 K beside it; the uncertainty is taken as one subtype, about ±350 K (the table's own
+  convention for its earlier uncertainties, half the difference of the neighbouring subtypes). The model's peak at
+  20 N/m², 9870 K, is 170 K above it, within 0.5 of that uncertainty.
+- Payne's relative abundances, Table XXVIII at p. 184 (read from the page image), the logarithm of a_r as printed:
+  H 11, He 8.3, Si 4.8, Ca 4.8, Fe 4.8 (the scale is hers, normalised at marginal appearance). The comment on hydrogen
+  and helium, p. 188: "The enormous abundance derived for these elements in the stellar atmosphere is almost certainly
+  not real."
+- Saha (1921), "On a physical theory of stellar spectra", Proc. R. Soc. A 99, 135–153, doi:10.1098/rspa.1921.0029, read
+  in the scan at archive.org/details/philtrans09879780, pp. 139–140 as printed: the reaction isochore for the fraction
+  ionised x and the total pressure P; the ionisation potential of hydrogen as 13.6 volts (Lindemann's, from Bohr's
+  theory, the value the paper cites). The equation's image was not transcribed; the form in the code is the modern one.
+  Saha (1920), Phil. Mag. 40, 472–488, doi:10.1080/14786441008636148, confirmed in Crossref, text not read.
+- The electron pressure P_e = 20 N/m² in BALMER_PEAK: illustrative. Its range comes from a model atmosphere: the
+  ATLAS9 model of Castelli and Kurucz (2003, IAU Symp. 210, A20, arXiv:astro-ph/0405087), file ap00t9750g40k2odfnew.dat
+  (T_eff = 9750 K, log g = 4.0, solar composition) from wwwuser.oats.inaf.it/fiorella.castelli/grids/gridp00k2odfnew/,
+  gives P_e = n_e kT = 8 N/m² at Rosseland depth 0.1, about 38 N/m² at 2/3 and 51 N/m² at 1 (the depth integrated here
+  from the file's opacity column). The peak moves with P_e: 8790 K at 2 N/m², 9190 K at 5, 9410 K at 8, 9520 K at 10,
+  9870 K at 20, 10 220 K at 38, 10 370 K at 50, 10 390 K at 51, and near 11 230 K at 200 (beyond A19.3's range).
+- Constants (`engine/tier19_stars/saha.py`, CODATA 2018, Tiesinga et al. 2021, Rev. Mod. Phys. 93, 025010): R_inf h c =
+  13.605693122994 eV, m_p = 1.67262192369 × 10^-27 kg, m_e as Tier 11a's; the ionisation energy chi = 13.598287 eV with
+  the reduced mass, E_2 = 10.198715 eV. Their relative uncertainties are below 10^-9 and are not carried.
+- Model predictions beside them (no measurement of the N_2 share is compared here): the peak N_2/N_total = 8.74 × 10^-6 at
+  9870 K with f = 0.35 and Boltzmann's share 2.48 × 10^-5; the cut's effect at the peak 3.0 × 10^-4 (A19.3).
