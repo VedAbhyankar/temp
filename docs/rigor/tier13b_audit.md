@@ -391,6 +391,16 @@ After the functions audit's S13 and the hyperbolic module: 13b imports exp, log,
 hyperbolic functions; `gamma_of_speed`, `gamma` and `gamma_minus_one` become the one γ the other tiers import. Test:
 the existing tests of the tiers that change pass; identity tests as S11.
 
+### Sprint 20: the clocks' width narrow enough to discriminate (from the 15a merge, 2026-10-16)
+
+In POUND_REBKA_1960 (Tier 15a) the flat row sets the scene's clocks, at rest 22.5 m apart with no weak field, beside
+Pound and Rebka's (5.13 ± 0.51) × 10⁻¹⁵. The clocks' own bound is ± 4.5 × 10⁻¹⁵, wider than the shift: the range holds
+zero and the weak field's 4.9169 × 10⁻¹⁵ alike, so the row prints "agrees" at 1.2σ and decides nothing (item 76). The
+sprint finds where the width comes from (the proper time's sum over the steps, the ratio of two such sums) and
+narrows it, by the step's own bound or a compensated sum, until it lies well below the shift; or, if it cannot,
+the comparison reads "undecided" where a prediction's range holds a rival theory's prediction. Test: the flat row's
+range excludes 4.9169 × 10⁻¹⁵, and the row disagrees with the measurement.
+
 ## 7. For the owner
 
 The core of Tier 13b is sound: γ by (1 − β)(1 + β) and from the proper velocity without cancellation, the boost in

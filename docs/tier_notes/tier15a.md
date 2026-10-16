@@ -108,9 +108,10 @@ in a relativistic scene that stands on the Earth, and runs them 1 s. Its reading
 as the paper prints them:
 
 - Special relativity alone (Tier 13b's clocks, no weak field): a shift of 0 within the scene's own
-  clock bound, ± 4.5 × 10⁻¹⁵, against (5.13 ± 0.51) × 10⁻¹⁵. The verdict is "agrees", 1.2σ, because
-  the bound is wider than the shift; the weak field plays no part in that width. Open: the bound is
-  the scene's clock width, to be read in Tier 13b's audit before this row is trusted as a test.
+  clock bound, ± 4.5 × 10⁻¹⁵, against (5.13 ± 0.51) × 10⁻¹⁵. The row prints "agrees", 1.2σ, because
+  the bound is wider than the shift; it holds the weak field's 4.9169 × 10⁻¹⁵ as well as zero, so
+  the flat model's range cannot decide, and the row is no test. The weak field plays no part in that
+  width. Open: Tier 13b's audit, Sprint 20, narrows the scene's clock width until the row discriminates.
 - Tier 15a's weak field: 2(Φ_top - Φ_bottom)/c² = 4.9169 × 10⁻¹⁵, its range carrying the
   first-order bound 2 × 1.5 × 10⁻¹⁸. The verdict is "agrees", 0.42σ.
 - Pound and Rebka's ratio, 1.05 ± 0.10, against 1: "agrees", 0.5σ. Pound and Snider's ratio,
