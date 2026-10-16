@@ -202,7 +202,10 @@ ASSUMPTIONS = (
         "registered enforcer the failure passed through. The sandbox names them beside the "
         "reason and flags them in the Assumptions panel, with the moment.",
         ["simulation.readings.assumptions_behind"],
-        [f"{_TESTS}test_a_refusal_names_the_assumption_whose_enforcer_refused_it"],
+        [
+            f"{_TESTS}test_a_refusal_names_the_assumption_whose_enforcer_refused_it",
+            f"{_TESTS}test_a_refusal_raised_by_enforce_is_read_as_the_id_it_carries",
+        ],
     ),
     Assumption(
         "A0.40",

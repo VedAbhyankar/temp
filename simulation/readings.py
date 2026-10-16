@@ -745,12 +745,19 @@ def assumptions_behind(failure):
     function that raised it, kept to those the registry names that function as
     enforcing where it names any. A failure raised where nothing is cited is read
     through the failures that caused it, and then through its whole traceback,
-    the innermost registered enforcer first. [] when no enforcer is found."""
+    the innermost registered enforcer first. [] when no enforcer is found.
+
+    A failure raised by enforce carries its ids as `assumption_ids` (A0.49), read before any
+    line scan: the raise sits inside enforce, whose own line cites none."""
     enforcers, seen, chain = _enforcers(), set(), []
     while failure is not None and id(failure) not in seen:
         seen.add(id(failure))
         chain.append(failure)
         failure = failure.__cause__ or failure.__context__
+    for each in chain:  # the failure itself first, then each cause
+        carried = getattr(each, "assumption_ids", None)
+        if carried:
+            return list(carried)
     for each in chain:  # the raise site of the failure, then of each cause
         found = _cited_at_raise(each, enforcers)
         if found:
