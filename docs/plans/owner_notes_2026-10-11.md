@@ -365,3 +365,17 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
      sprints on `main` that the window takes up in its rounds; (5) an Opus review merges it. A merge lane does this
      beside the window's lanes. The sweep's whole gate stays the measure of the sweep; it no longer holds the branches
      off `main`.
+111. The owner, 2026-10-16: the agents in two speeds where it raises throughput and shortens the round, a fast front
+     that moves the scope forward with no loss of rigour and a slow rear that passes over every tier from behind; the
+     documents (book, guide, walkthrough, history, tier notes) cut into families that make sense; the book is
+     unreadable, a set of technical explanations under chapter titles, and is to be written by someone other than the
+     coordinating session's models (the owner, or another model). The coordinator's plan, judged to pay: front of four
+     agents, rear of three, the rear's sprints taken by severity; the documents in five families, the walkthrough, guide
+     and explainers merged into one generated lab; the book's writing handed over with a source pack per chapter and
+     a trial chapter for the owner to judge (`docs/plans/consolidation.md`).
+112. Decided by the coordinator under item 94, Tier 13b's A13.16 (a planet's pull refused in a relativistic scene)
+     against Tier 15a's Pound–Rebka and GPS clocks, found preparing 15a's merge. Tier 15a is the tier that brings
+     gravity into relativity, so it relaxes A13.16 in a logged re-opening of 13b: a relativistic scene takes a
+     planet's field through 15a's weak-field metric, and the check on A13.16's line becomes the weak field's own,
+     refusing where GM/rc² is too large for the metric's first order at the run's tolerance, the next order carried as
+     the model error. The 15a presets stand.
