@@ -155,3 +155,44 @@ def test_a_figure_printed_without_an_uncertainty_decides_nothing():
     assert found.verdict == "undecided" and found.separation is None
     with pytest.raises(ValueError, match="without an uncertainty"):
         figure.range
+
+
+def test_a_model_error_combines_with_sigma_in_quadrature_before_the_verdict():
+    """A truncated theory carries its model error m beside the measured sigma:
+    sigma_c = sqrt(sigma^2 + m^2) (A0.40, DATA.md 'A model's own error')."""
+    source = data.Source("a made-up apparatus", where="this test")
+    reading = data.measured("a length", "10", "1", METRE, source)
+    prediction = decimal("14", METRE)  # four sigma away
+    bare = data.compare("leading order", prediction, reading)
+    assert bare.verdict == "in tension" and 3.99 < bare.separation < 4.01
+    assert bare.model_error is None and bare.combined is None
+    leading = data.ModelError(decimal("1", METRE), "first omitted term", "the cut term of the series")
+    combined = data.compare("leading order", prediction, reading, model_error=leading)
+    assert combined.verdict == "agrees" and 2.82 < combined.separation < 2.84
+    assert 1.41 < combined.combined.value < 1.42 and combined.model_error is leading
+    assert combined.sigma is reading.sigma
+    # the basis is one of the three, the size is a nonnegative quantity in the prediction's dimension
+    with pytest.raises(ValueError, match="A0.40"):
+        data.ModelError(decimal("1", METRE), "a hunch", "nobody")
+    with pytest.raises(ValueError, match="A0.40"):
+        data.ModelError(decimal("-1", METRE), "fit residual", "the fit")
+    with pytest.raises(Exception):  # a time is no model error of a length
+        data.compare("x", prediction, reading, model_error=data.ModelError(decimal("1", SECOND), "fit residual", "f"))
+    # no sigma, no verdict, with or without a model error
+    note = data.stated("a statement", "10", METRE, source)
+    assert data.compare("x", prediction, note, model_error=leading).verdict == "undecided"
+
+
+def test_an_evidence_entry_with_a_model_error_reads_sigma_m_and_the_combined_sigma():
+    source = data.Source("a made-up apparatus", where="this test")
+    reading = data.measured("a length", "10", "1", METRE, source)
+    leading = data.ModelError(decimal("1", METRE), "sourced estimate", "a stated size")
+
+    class Preset:
+        evidence = staticmethod(lambda scene: [("leading order", decimal("14", METRE), reading, leading),
+                                                ("exact", decimal("10", METRE), reading)])
+
+    rows = readings.evidence(None, Preset)
+    assert rows[0]["model error"]["value"] == 1.0 and rows[0]["model basis"] == "sourced estimate"
+    assert 1.41 < rows[0]["combined sigma"]["value"] < 1.42 and rows[0]["verdict"] == "agrees"
+    assert rows[1]["model error"] is None and rows[1]["combined sigma"] is None
