@@ -31,7 +31,7 @@ def test_the_planets_are_the_record_and_the_residual_is_clemences():
     from simulation.datasets.mercury_perihelion import MERCURY_PERIHELION
 
     residual = MERCURY_PERIHELION["Mercury's perihelion advance not explained by the planets"]
-    assert abs(float(residual.value) - 42.56) < 1e-9
+    assert abs(residual.value.value - 42.56) < 1e-9  # A0.48: the nominal midpoint, not float()
     assert abs(residual.sigma.value - 0.94) < 1e-9
 
 

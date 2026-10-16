@@ -34,7 +34,7 @@ ASSUMPTIONS = (
     ),
     Assumption(
         "A15b.3",
-        "The planets' perturbations are taken from the record, not computed",
+        "The planets' perturbations are taken from the record and are not computed here",
         "The advance the planets cause is Clemence's 531.54 ± 0.69 arcseconds a century (Table 2, as "
         "Berche and Medina print it); the geodesic orbit is not perturbed by them.",
         [f"{_PKG}.perihelion.advance_per_century_arcseconds"],

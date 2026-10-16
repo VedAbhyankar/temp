@@ -58,7 +58,7 @@ float (R1).
 | `orbit.py` | `C_SPEED` | holds | c = 299 792 458 m/s, exact in binary64; the `hasattr` fallback is dead code |
 | `orbit.py` | `coefficients` | defect | D10, D11: r_s recomputed beside Tier 15a's `schwarzschild_radius`; two conditions in one `raise` |
 | `orbit.py` | `acceleration` | gap | the orbit equation u'' = −u + GM/L² + 3GM u²/c², right, but named as an acceleration (it is d²u/dφ², in m⁻¹) |
-| `orbit.py` | `first_integral_residual` | gap | D9: the energy check is computed and never compared with a derived bound |
+| `orbit.py` | `first_integral_residual` | gap | D9: the energy check is computed but has no derived bound to be compared with |
 | `orbit.py` | `perihelion_state` | defect | D1: divides by p = a(1 − e²) before any check (e = 1 gives ZeroDivisionError); the orbit's kind undecided |
 | `orbit.py` | `rk4_step` | defect | D10: a fifth copy of classical RK4 (Tier 10's `integrators.rk4` is the named one) |
 | `orbit.py` | `check_test_particle` | defect | D11, D12: the bound 10⁻⁶ underived; two conditions in one `raise` |
@@ -72,7 +72,7 @@ float (R1).
 | `perihelion.py` | `step_doubling` | holds | a labelled estimate; it predicts the century run's error to 0.5 % (section 2, D5) |
 | `perihelion.py` | `sun_quadrupole_bound` | defect | D8: returns 0.03 and enforces nothing; the bound never enters the comparison |
 | `plunge.py` | `_accel` | gap | d²x/dσ² = −V'(x)/2, right, a law under a private name |
-| `plunge.py` | `release` | defect | D6: an open fall is assumed, not decided; λ ≥ 3 releases are accepted |
+| `plunge.py` | `release` | defect | D6: an open fall is assumed and left undecided; λ ≥ 3 releases are accepted |
 | `plunge.py` | `plunge` | defect | D7: bare floats with no declared error; stop by linear interpolation, O(h²) |
 | `plunge.py` | `horizon_proper_time` | defect | D7: its estimate is 17 times smaller than its error |
 | `radii.py` | `effective_potential` | gap | right to 57.6 half-ulps on the grid; bare float |
@@ -112,7 +112,7 @@ x > 3/2 the sign of V'' at a circular orbit is the sign of dλ/dx: the circular 
 
 The geodesic equations are not yet named functions: the conserved quantities (`energy_per_mass`,
 `angular_momentum_per_mass`), the radial equation (`_accel`, private) and the orbit equation (`acceleration`) should be
-the laws, taking Tier 15a's metric (`metric.py`, `schwarzschild.py`) rather than recomputing r_s (D10).
+the laws, taking Tier 15a's metric (`metric.py`, `schwarzschild.py`), with r_s not recomputed (D10).
 
 ### D1. The orbit's kind is not decided (item 76)
 
@@ -186,7 +186,7 @@ Restated as ranges, for Mercury's a, e and the Sun's GM as floats:
 - the geodesic's exact advance: 42.98048405″ a century (60 digits; the per-century conversion of D4 aside);
 - the closed form: 42.98047541″, low by 8.6 × 10⁻⁶″ (2.0 × 10⁻⁷ relative), its model error;
 - the 4000-step run: 42.98051122″, high by 2.72 × 10⁻⁵″ (6.3 × 10⁻⁷ relative): it agrees with the exact geodesic to
-  six significant digits, not seven, and with the closed form to 8.3 × 10⁻⁷ relative;
+  six significant digits (seven does not hold), and with the closed form to 8.3 × 10⁻⁷ relative;
 - the Richardson-corrected run: 42.98048392″, low by 1.3 × 10⁻⁷″ (3 × 10⁻⁹ relative): seven digits and more.
 
 The proof path. The exact advance of the Schwarzschild geodesic is a closed form, 4K(k)/√(r_s(u₃ − u₁)) − 2π, and
@@ -244,7 +244,7 @@ one.
 ### D8. The Sun's quadrupole and the comparison's model errors (A15b.2, A15b.3)
 
 A15b.2's enforcing function `sun_quadrupole_bound` returns |0.010| + 0.02 = 0.03″ a century and checks nothing; the
-figure lives in engine code (line 119) and never enters the comparison. Mercury's comparison has these named model
+figure lives in engine code (line 119) and does not enter the comparison. Mercury's comparison has these named model
 errors beside Clemence's σ = 0.94″, none carried today:
 
 | Term | Size a century | Source |
@@ -312,7 +312,7 @@ Every refusal is a bare `raise ValueError` or `RuntimeError`; four lines test tw
 - The Sun's GM. The dataset's record is "IAU 2015 nominal, 1.3271244 × 10²⁰", stated; the code never reads it and
   reads Tier 5's `SUN_GM` = 1.32712440041 × 10²⁰ with σ = 10¹⁰, whose own line sources it to the IERS Conventions
   (2010), Technical Note 36, Table 1.1 (TDB-compatible). The lesson calls the figure the code uses "IAU 2015". The IAU
-  2015 B3 value is a nominal conversion constant, exact by definition, not a measurement.
+  2015 B3 value is a nominal conversion constant, exact by definition, and no measurement.
 - Clemence's figures. The record holds the residual 42.56 ± 0.94 only; the observed 5599.74 ± 0.41, the precession
   5025.645 ± 0.50, the planets 531.54 ± 0.69 and the asphericity 0.010 ± 0.02 are in the source string and in the
   trigger test's code, and the engine holds the asphericity (perihelion.py 119). Each row of Table 2 is to be its own
@@ -321,7 +321,7 @@ Every refusal is a bare `raise ValueError` or `RuntimeError`; four lines test tw
 - Mercury's GM, 2.2031868551 × 10¹³ m³/s² (DE440), is written in the preset (line 30) and in the test; the au (149 597
   870 700 m, exact by IAU 2012 B2) in the preset and three tests; c a second time in the preset (line 99).
 - a and e are stated without their least count (10⁻⁸ au and 10⁻⁸); the source note's "2.5 parts in 10⁶" is the
-  sensitivity to the table's alternative, not a range.
+  sensitivity to the table's alternative, which gives no range.
 - The trigger test's `GR_SIGMA = 0.001` has no source; Park et al.'s 42.9799 is read through Wikipedia.
 
 ### D13. Dimensions
@@ -360,8 +360,8 @@ Along the circular orbits V'(x, λ(x)) = 0, so V'' + ∂_λV' · λ' = 0, with �
 The lesson to derive: u'' + u = k + εu², u = k[1 + e cos ψ + εk w₁(ψ) + (εk)² w₂(ψ)], ψ = (1 − δ)φ, δ = δ₁ εk +
 δ₂ (εk)²; secular terms removed order by order give δ₁ = 1 and δ₂ = (5/4)(6 + e²) − 1 in the normalisation where the
 advance a revolution is 2π(δ₁εk + (δ₁² + δ₂)(εk)²), with εk = 3μ; the run's fitted 45.31716 π μ² is the check. The
-coefficients are to be worked in the lesson and checked against 3.2 to the 60-digit value, not taken from this
-paragraph.
+coefficients are to be worked in the lesson and checked against 3.2 to the 60-digit value, and taken from no
+paragraph here.
 
 ## 4. The fix sprints, in order
 
@@ -427,7 +427,7 @@ the dataset.
 
 `step_doubling` runs h, h/2 and h/4 and enforces the ratio of successive differences within [16(1 − ρ), 16(1 + ρ)],
 ρ derived from the next term's size at h (A15b.4, EVENT); the first integral's residual compared with its derived
-bound; the declared error stored as an estimate, not as a `Quantity` radius, until the Lohner enclosure. Tests: 2000,
+bound; the declared error stored as an estimate, and no `Quantity` radius, until the Lohner enclosure. Tests: 2000,
 4000 pass; 8000, 16000 (rounding-dominated) refused naming A15b.4.
 
 ### Sprint 9: the plunge's declared error (D7)
@@ -489,7 +489,7 @@ Recommended decisions, for the coordinator under item 94.
 4. The Sun's GM. Recommended: Tier 5's IERS (2010) figure with σ = 10¹⁰ m³/s², as the code uses; the IAU 2015 nominal
    value stated only as the nominal constant it is, and the lesson's label corrected.
 5. The model errors still to be sourced (Lense–Thirring, the planets crossed with the relativistic term). Recommended:
-   read Park et al. (2017) in full rather than through Wikipedia, and take both terms with their sizes from it.
+   read Park et al. (2017) in full and avoid Wikipedia, and take both terms with their sizes from it.
 6. The black-hole worlds. ISCO, photon sphere and plunge have proofs and runs but no presets of their own (item 69:
    base case, sweep, breakdown, alternate universe). Recommended: after Sprints 1 to 3, a family of presets in which the
    Scene runs the geodesic (not Newton's law), the ISCO and the open fall decided on screen by the ranges of Sprints 1
