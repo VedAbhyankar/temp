@@ -11,8 +11,10 @@ Derivation: docs/tier_notes/tier0.md, "Quantities: units and error ranges".
 import math
 
 from engine.tier0_kinematics_scalar.enforcement import (  # noqa: F401  (re-exported, as before)
+    UNDECIDED,
     DimensionError,
     IndeterminateError,
+    decide,
 )
 
 __all__ = [
@@ -630,22 +632,13 @@ class Quantity:
         if other is None:
             raise TypeError(f"cannot compare a Quantity with {original!r} (A0.10)")
         _same_dimension(self, other, "compare")
-        if relation == "<":
-            surely, none = self.upper < other.lower, self.lower >= other.upper
-        elif relation == "<=":
-            surely, none = self.upper <= other.lower, self.lower > other.upper
-        elif relation == ">":
-            surely, none = self.lower > other.upper, self.upper <= other.lower
-        else:
-            surely, none = self.lower >= other.upper, self.upper < other.lower
-        if surely:
-            return True
-        if none:
-            return False
-        raise IndeterminateError(  # A0.11: members stand on both sides of the relation
-            f"{self} {relation} {other} cannot be decided: the ranges overlap (A0.11); "
-            "nominally_below(a, b) compares the nominal values as a labelled estimate (A0.27)"
-        )
+        answer = decide(self, relation, other)  # the one decision by the ranges, built on the ends
+        if answer is UNDECIDED:
+            raise IndeterminateError(  # A0.11: members stand on both sides of the relation
+                f"{self} {relation} {other} cannot be decided: the ranges overlap (A0.11); "
+                "nominally_below(a, b) compares the nominal values as a labelled estimate (A0.27)"
+            )
+        return answer
 
     def __eq__(self, other):  # A0.9
         raise TypeError(

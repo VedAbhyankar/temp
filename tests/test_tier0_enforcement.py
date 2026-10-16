@@ -107,3 +107,68 @@ def test_the_error_classes_live_in_enforcement_and_quantity_re_exports_them():
     assert quantity.DimensionError is enforcement.DimensionError
     assert issubclass(enforcement.IndeterminateError, ArithmeticError)
     assert issubclass(enforcement.DimensionError, TypeError)
+
+
+# --- C2: decide(a, relation, b), the decision by the ranges ---------------------------------
+
+
+def test_decide_reads_the_proven_ends_and_answers_true_false_or_undecided():
+    from engine.tier0_kinematics_scalar.enforcement import DimensionError, decide
+    from engine.tier0_kinematics_scalar.quantity import METRE, SECOND, Quantity
+
+    assert decide(Quantity(1.0, radius=1.0), "<", Quantity(1.5)) is UNDECIDED
+    assert decide(Quantity(1.0, radius=0.1), "<", Quantity(1.5)) is True
+    assert decide(Quantity(1.0, radius=0.1), ">", Quantity(1.5)) is False
+    with pytest.raises(DimensionError):
+        decide(Quantity(1.0, METRE), "<", Quantity(1.5, SECOND))
+    assert decide(Quantity(0.0), "!=", 0.0) is False  # one point against the same point
+    assert decide(Quantity(2.0, radius=1.0), "!=", Quantity(5.0, radius=1.0)) is True
+    assert decide(Quantity(2.0, radius=2.0), "!=", Quantity(3.0, radius=2.0)) is UNDECIDED
+    assert decide(Quantity(1.0), "<=", 1) is True and decide(1, "<", Quantity(1.0)) is False
+    with pytest.raises(DimensionError):  # a plain number is dimensionless
+        decide(Quantity(1.0, METRE), "<", 2.0)
+    with pytest.raises(ValueError, match="relation"):
+        decide(Quantity(1.0), "==", Quantity(1.0))
+    with pytest.raises(TypeError):
+        decide(Quantity(1.0), "<", "a")
+
+
+def test_decide_agrees_with_the_exact_members_of_boxes_on_a_small_grid():
+    import random
+    from fractions import Fraction
+
+    from engine.tier0_kinematics_scalar.enforcement import decide
+    from engine.tier0_kinematics_scalar.quantity import METRE, Quantity
+
+    holds = {
+        "<": lambda x, y: x < y,
+        "<=": lambda x, y: x <= y,
+        ">": lambda x, y: x > y,
+        ">=": lambda x, y: x >= y,
+        "!=": lambda x, y: x != y,
+    }
+
+    def members(q):
+        # every half-integer of the grid inside the box, its ends included: the ends lie on the
+        # grid, and a relation among grid points decides the same as one among all the reals
+        # between them, since the other box's ends are grid points too
+        return [Fraction(k, 2) for k in range(0, 9) if q.lower <= Fraction(k, 2) <= q.upper]
+
+    rng = random.Random(109)
+    answers = {True: 0, False: 0, "undecided": 0}
+    for _ in range(600):
+        points = [rng.choice([0.0, 1.0, 2.0, 3.0, 4.0]) for _ in range(4)]
+        a = Quantity.from_ends(min(points[:2]), min(points[:2]), max(points[:2]), METRE)
+        b = Quantity.from_ends(min(points[2:]), min(points[2:]), max(points[2:]), METRE)
+        for symbol, relation in holds.items():
+            pairs = [relation(x, y) for x in members(a) for y in members(b)]
+            answer = decide(a, symbol, b)
+            where = (a.lower, a.upper, symbol, b.lower, b.upper)
+            if all(pairs):
+                assert answer is True, where
+            elif not any(pairs):
+                assert answer is False, where
+            else:
+                assert answer is UNDECIDED, where
+            answers[answer if answer is not UNDECIDED else "undecided"] += 1
+    assert all(count > 100 for count in answers.values())

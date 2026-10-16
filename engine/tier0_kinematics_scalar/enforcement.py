@@ -46,6 +46,65 @@ class Undecided:
 
 UNDECIDED = Undecided()
 
+# --- the decision by ranges ---------------------------------------------------------------
+
+RELATIONS = ("<", "<=", ">", ">=", "!=")
+
+
+def _ends(operand, role):
+    """(lower, upper, dimension) of a quantity, or of a plain number as the exact point it is.
+
+    A plain number carries no dimension, which `decide` reads as the dimensionless one (A0.10)."""
+    if isinstance(operand, (int, float)) and not isinstance(operand, bool):
+        return float(operand), float(operand), None
+    if hasattr(operand, "lower") and hasattr(operand, "upper") and hasattr(operand, "dimension"):
+        return operand.lower, operand.upper, operand.dimension
+    raise TypeError(f"{role} of a decision is a quantity or a number, not {operand!r} (A0.10)")
+
+
+def decide(a, relation, b):
+    """Whether every member of a stands in `relation` to every member of b: True; whether none
+    does: False; otherwise UNDECIDED. relation is one of <, <=, >, >=, !=.
+
+    The answer is read from the proven ends `lower` and `upper` alone, and the dimensions are
+    checked first (A0.5); a plain number enters as the exact point it is, dimensionless.
+
+    Proof (A0.8, A0.11): every member a' of a lies in [a.lower, a.upper], every member b' of b in
+    [b.lower, b.upper]. For <: if a.upper < b.lower, every a' <= a.upper < b.lower <= b', so
+    a' < b' for every pair: True. If a.lower >= b.upper, every a' >= a.lower >= b.upper >= b',
+    so no pair has a' < b': False. Otherwise a.lower < b.upper and a.upper >= b.lower, and both a
+    pair with a' < b' (a.lower and b.upper) and a pair with a' >= b' (a.upper and b.lower) lie in
+    the ranges: UNDECIDED. The other three orders follow by swapping the operands and the
+    strictness. For !=: if a.upper < b.lower or b.upper < a.lower, the ranges share no member:
+    True. If a.lower = a.upper = b.lower = b.upper, each range is one point and the two points
+    are equal: False. Otherwise the ranges share a member and one of them holds a second member:
+    UNDECIDED. The ends are compared as stored: a comparison of floats rounds nothing."""
+    if relation not in RELATIONS:
+        raise ValueError(f"a relation is one of {RELATIONS}, not {relation!r} (A0.49)")
+    a_low, a_high, a_dimension = _ends(a, "the first operand")
+    b_low, b_high, b_dimension = _ends(b, "the second operand")
+    if a_dimension is None and b_dimension is not None:
+        a_dimension = type(b_dimension)()  # the dimensionless one
+    elif b_dimension is None and a_dimension is not None:
+        b_dimension = type(a_dimension)()
+    if a_dimension != b_dimension:
+        raise DimensionError(f"cannot decide {a} {relation} {b}: {a_dimension} is not {b_dimension} (A0.5)")
+    if relation == "<":
+        surely, none = a_high < b_low, a_low >= b_high
+    elif relation == "<=":
+        surely, none = a_high <= b_low, a_low > b_high
+    elif relation == ">":
+        surely, none = a_low > b_high, a_high <= b_low
+    elif relation == ">=":
+        surely, none = a_low >= b_high, a_high < b_low
+    else:  # !=
+        surely = a_high < b_low or b_high < a_low
+        none = a_low == a_high == b_low == b_high
+    if surely:
+        return True
+    return False if none else UNDECIDED
+
+
 # --- the regime -------------------------------------------------------------------------
 
 _ledgers = []  # the ledgers `lifting` has pushed, innermost last; None is our universe
