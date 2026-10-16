@@ -370,30 +370,35 @@ def _sum_of(quantities):
     return total
 
 
-def _descartes_after(first, second):
-    """A4.16 bent: Descartes's rules on the line of centres (art. 46 to 52), from the nominal
-    values a touch is decided by (A4.9). The velocities along the line of centres n = (x1 - x2)
-    / |x1 - x2| are the rules' one-dimensional motions: the body at the smaller place along n is
-    a, the other b, each body's size its mass. Each velocity's part across n is kept, as
-    Descartes keeps a body's direction apart from its quantity of motion. Returns the two
-    velocities, first's then second's, and whether the scalar quantity of motion is kept."""
-    gap = (first.particle.x - second.particle.x).nominal()
+# A4.16 bent: the least count of Descartes's "equal" (owner notes, item 79), two speeds whose
+# difference is at most the speed count, and two sizes at most the mass count, being equal. The
+# sandbox's default is a thousandth of a metre per second and of a kilogram, stated with its unit.
+DESCARTES_LEAST_COUNT = (Quantity(1e-3, METRE_PER_SECOND), Quantity(1e-3, KILOGRAM))
+
+
+def _descartes_after(first, second, least_speed, least_size):
+    """A4.16 bent: Descartes's rules on the line of centres (art. 46 to 52), on the ranges of the
+    places and velocities (A4.9), with "equal" decided against the least counts. The velocities
+    along the line of centres n = (x1 - x2) / |x1 - x2| are the rules' one-dimensional motions:
+    the body at the smaller place along n is a, the other b, each body's size its mass. Each
+    velocity's part across n is kept, as Descartes keeps a body's direction apart from its
+    quantity of motion. Returns the two velocities, first's then second's, and whether the
+    scalar quantity of motion is kept (art. 40)."""
+    gap = first.particle.x - second.particle.x
     size = gap.magnitude()
-    if size.value <= 0.0:  # A4.16: two centres at one place have no line between them
-        raise ValueError("Descartes's rules need a line between two bodies: their centres coincide")
-    n = (1 / size) * gap
+    if size.lower <= 0.0:  # A4.16: two centres that may coincide have no line between them
+        raise ValueError("Descartes's rules need a line between two bodies: their centres may coincide")
+    n = gap * (1 / size)
     left, right = second, first  # n runs from second to first: first lies farther along it
-    ua = left.particle.v.dot(n).value
-    ub = right.particle.v.dot(n).value
-    ma, mb = left.mass.value, right.mass.value
-    ua2, ub2, _ = descartes.collide(ma, ua, mb, ub)  # A4.16: arts. 46 to 52, a's and b's motions
-    left_after = left.particle.v + Quantity(ua2 - ua, METRE_PER_SECOND) * n
-    right_after = right.particle.v + Quantity(ub2 - ub, METRE_PER_SECOND) * n
-    kept = math.isclose(
-        descartes.quantity_of_motion([ma, mb], [ua, ub]),
-        descartes.quantity_of_motion([ma, mb], [ua2, ub2]),
-        rel_tol=1e-9, abs_tol=1e-12,
-    )  # A4.16, art. 40: the scalar quantity of motion, size times speed
+    ua = left.particle.v.dot(n)
+    ub = right.particle.v.dot(n)
+    ma, mb = left.mass, right.mass
+    ua2, ub2, _ = descartes.collide(ma, ua, mb, ub, least_speed, least_size)  # A4.16, arts. 46-52
+    left_after = left.particle.v + (ua2 - ua) * n
+    right_after = right.particle.v + (ub2 - ub) * n
+    before = descartes.quantity_of_motion([ma, mb], [ua, ub])
+    after = descartes.quantity_of_motion([ma, mb], [ua2, ub2])
+    kept = quantities_agree(before, after)  # A4.16, art. 40: the scalar quantity of motion
     if left is first:
         return (left_after, right_after), kept
     return (right_after, left_after), kept
@@ -2831,6 +2836,25 @@ class Scene(
         """What touching bodies do: None (pass through), "elastic" or "stick" (A4.8)."""
         return self._collisions
 
+    @property
+    def descartes_least_count(self):
+        """The least counts of Descartes's "equal" (A4.16, owner notes item 79): (speed, mass),
+        two speeds or two sizes differing by at most these are equal. A speed in m/s, a mass in
+        kg; the sandbox's default is DESCARTES_LEAST_COUNT."""
+        return getattr(self, "_descartes_least", DESCARTES_LEAST_COUNT)
+
+    def set_descartes_least_count(self, speed, mass):
+        """Set the least counts of "equal" for Descartes's rules (A4.16, item 79), chosen before
+        a run: `speed` in m/s and `mass` in kg, each surely above zero."""
+        if not self._at_start():
+            raise ValueError("the least count of 'equal' is chosen before a run")
+        if speed.dimension != METRE_PER_SECOND or mass.dimension != KILOGRAM:
+            raise DimensionError(f"a least count is a speed in m/s and a mass in kg, not {speed} and {mass}")
+        if speed.lower <= 0.0 or mass.lower <= 0.0:  # A4.16: a count above zero
+            raise ValueError(f"a least count is surely above zero, not {speed} and {mass} (A4.16)")
+        self._descartes_least = (speed, mass)
+        logger.info("set_descartes_least_count: %s, %s", speed, mass)
+
     def set_collisions(self, kind):
         """A4.8: whether and how the scene's bodies collide, chosen before a run:
         None, they pass through each other (A4.12); "elastic"; "stick"; or, for shapes,
@@ -2864,7 +2888,20 @@ class Scene(
         in taxicab space two discs touch at the corners of their diamonds."""
         if self.metric is EUCLIDEAN:
             return two_bodies.touching(x1, r1, x2, r2)
-        return self.metric.distance(x1, x2).value <= (r1 + r2).value
+        # A4.4 on the ranges, as the Euclidean case: "surely", "surely not" or "undecided"
+        return two_bodies.within(self.metric.distance(x1, x2), r1 + r2)
+
+    def _nominal_contact(self, p, q, first, second):
+        """Whether an undecided pair touches and closes on the nominal values (A4.4), as the
+        steps reached them. Kept until the owner decides an undecided contact (audit section 7,
+        item 1): carrying both outcomes was tried, and the widths of the state grew each step."""
+        gap = p.x - q.x
+        if self.metric is EUCLIDEAN:
+            distance = gap.magnitude().value
+        else:
+            distance = self.metric.distance(p.x, q.x).value
+        reach = (first.radius + second.radius).value
+        return distance <= reach and (p.v - q.v).dot(gap).value < 0.0
 
     # --- special relativity (Tier 13b) ----------------------------------------------------
 
@@ -3107,11 +3144,14 @@ class Scene(
         for i, first in enumerate(bodies):
             for second in bodies[i + 1 :]:
                 p, q = first.particle, second.particle
-                if not (
-                    self._touching(p.x, first.radius, q.x, second.radius)
-                    and two_bodies.closing(p.x, p.v, q.x, q.v)
-                ):
+                contact = self._touching(p.x, first.radius, q.x, second.radius)
+                nearing = two_bodies.closing(p.x, p.v, q.x, q.v)
+                if two_bodies.SURELY_NOT in (contact, nearing):  # A4.4: surely apart, or parting
                     continue
+                if two_bodies.UNDECIDED in (contact, nearing) and not self._nominal_contact(
+                    p, q, first, second
+                ):  # A4.4: undecided by the ranges, decided on the nominal values until the owner
+                    continue  # rules (audit D7, section 7 item 1)
                 if self._relativity.on:  # A13.9: the 4-momentum kept
                     found = self._relativity.collide(self, first, second, self._collisions)
                     self._after_collision(found, first, second)
@@ -3119,7 +3159,9 @@ class Scene(
                 before = (p.v, q.v)
                 quantity_kept = None
                 if law == bends.DESCARTES_LAW:  # A4.16 bent: Descartes's rules on the line of centres
-                    after, quantity_kept = _descartes_after(first, second)
+                    after, quantity_kept = _descartes_after(
+                        first, second, *self.descartes_least_count
+                    )  # A4.16: 'equal' within the scene's stated least counts (item 79)
                 elif self._collisions == "elastic":
                     after = two_bodies.elastic(
                         first.mass, p.x, p.v, second.mass, q.x, q.v, reaction, signs
