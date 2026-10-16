@@ -52,9 +52,9 @@ Load Carbon dioxide and van der Waals's equation (`ANDREWS_CARBON_DIOXIDE`): the
 
 ## 10. Maxwell's demon
 
-Load Szilard's engine and the price of a bit (`SZILARD_ENGINE`). Each step is one turn. The upper plot is the running mean of the work, in units of k T ln 2 = 2.871 × 10⁻²¹ J, with the dashed line at 1; the lower, the running mean of the erasure's cost. Both wander widely over the first turns (1.022 and 0.992 after 10) and settle to 0.994 and 1.013 after 1000; the title's net reads −0.019 ± 0.007. Load A demon who never forgets (`DEMON_WHO_NEVER_FORGETS`): the lower plot stays at zero, no erasure, and the work settles at 0.996: the demon's profit, paid for by the 1000 bits it keeps. Load Szilard's engine in a hurry (`SZILARD_IN_A_HURRY`): the two panels' curves part from 1, the faster engine's work near 0.60 and its erasure near 1.33.
+Load Szilard's engine and the price of a bit (`SZILARD_ENGINE`). Each step is one turn. The upper plot is the running mean of the work, in units of k T ln 2 = 2.871 × 10⁻²¹ J, with the dashed line at 1; the lower, the running mean of the erasure's cost. Both wander widely over the first turns (1.022 and 0.992 after 10) and settle to 0.987 and 1.020 after 1000; the title's net reads −0.032 ± 0.007, one seeded draw (tier12_audit.md, sprint 24). Load A demon who never forgets (`DEMON_WHO_NEVER_FORGETS`): the lower plot stays at zero, no erasure, and the work settles at 0.993: the demon's profit, paid for by the 1000 bits it keeps. Load Szilard's engine in a hurry (`SZILARD_IN_A_HURRY`): the two panels' curves part from 1, the faster engine's work near 0.46 and its erasure near 1.33.
 
-Load A demon paid nothing (`DEMON_PAID_NOTHING`), a universe that bends A12.83: the lower plot stays at zero, every erasure free, and the turns come every 1 µs. After 1000 turns the work is 0.994 ± 0.005 k T ln 2 a turn and so is the net: 0.994/0.005 = 187 standard errors from zero. The second law fails, and only where Landauer's price was removed.
+Load A demon paid nothing (`DEMON_PAID_NOTHING`), a universe that bends A12.83: the lower plot stays at zero, every erasure free, and the turns come every 1 µs. After 1000 turns the work is 0.992 ± 0.005 k T ln 2 a turn and so is the net, 184 standard errors from zero. The second law fails, and only where Landauer's price was removed.
 
 ## 11. Brownian grains
 
