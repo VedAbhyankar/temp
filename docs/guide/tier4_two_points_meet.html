@@ -667,9 +667,9 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="out">(|x| ≤ 4.5e-15, 0) m/s (2, 0) ± 4.4e-15 m/s</span>
 <span class="in">&gt;&gt;&gt; touch = shot.occurrences(first_touch)[0]</span>
 <span class="in">&gt;&gt;&gt; print(touch.window_start, touch.noticed, touch.window)</span>
-<span class="out">0.2214 ± 4.3e-17 s 0.2216 ± 4.7e-17 s 0.2215 ± 0.00011 s</span>
+<span class="out">0.2214 ± 4.3e-17 s 0.2216 ± 4.7e-17 s None</span>
 <span class="in">&gt;&gt;&gt; print(touch.calculator, touch.validated)</span>
-<span class="out">0.2215 ± 3.1e-17 s True</span></code></pre></div></div>
+<span class="out">0.2215 ± 3.1e-17 s None</span></code></pre></div></div>
   <p class="note">Stepped every 0.1 ms, the scene finds the balls touching at the end of the step to 0.2216 s, 0.2 mm nearer than at first touch, and collides them there, elastically, with momentum and kinetic energy both kept: the cue ball stops within 3.8 × 10⁻¹² m/s and the struck ball leaves at 2 m/s. The watch's window, 0.2215 ± 0.0001 s, runs from 0.2214 s, the last moment the cue ball was surely short of 0.443 m, to 0.2216 s, the first it was surely past; it holds the calculator's 0.2215 s, and the event is validated. The velocities' ranges, 3.8 × 10⁻¹² m/s, come from the positions' rounding over 2216 steps, carried through the line of centres as §6 showed.</p>
 </section>
 

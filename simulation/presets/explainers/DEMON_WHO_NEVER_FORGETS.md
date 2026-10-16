@@ -16,7 +16,7 @@ At t = 20 µs, 20 turns: mean work 0.995 ± 0.028 k T ln 2.
 
 At t = 200 µs, 200 turns: 0.977 ± 0.012.
 
-At t = 1 ms, 1000 turns: 0.996 ± 0.005 k T ln 2 a turn, 2.86 × 10⁻¹⁸ J in all, every joule taken from the single bath. The demon's memory now holds 1000 bits.
+At t = 1 ms, 1000 turns: 0.993 ± 0.005 k T ln 2 a turn, 2.86 × 10⁻¹⁸ J in all, every joule taken from the single bath. The demon's memory now holds 1000 bits.
 
 ### What it shows
 

@@ -173,6 +173,28 @@ CODATA_2022 = {
         Dimension(mass=1),
         _codata_2022("ukg", "Value?ukg: 1.660 539 068 92(52) x 10-27 kg"),
     ),
+    "alpha particle mass": measured(
+        "alpha particle mass",
+        "6.6446573450e-27",
+        "2.1e-36",
+        Dimension(mass=1),
+        Source(
+            CODATA_2022_CITATION,
+            "allascii.txt, the 2022 table: 6.644 657 3450 e-27 kg",
+            "https://physics.nist.gov/cuu/Constants/Table/allascii.txt",
+        ),
+    ),
+    "gravitational constant": measured(
+        "gravitational constant",
+        "6.67430e-11",
+        "1.5e-15",
+        Dimension(length=3, time=-2, mass=-1),
+        Source(
+            CODATA_2022_CITATION,
+            "allascii.txt, the 2022 table: 6.674 30 e-11 0.000 15 e-11 m^3 kg^-1 s^-2",
+            "https://physics.nist.gov/cuu/Constants/Table/allascii.txt",
+        ),
+    ),
     "fine-structure constant": measured(
         "fine-structure constant",
         "7.2973525643e-3",
@@ -195,3 +217,84 @@ CODATA_2018_MU0 = measured(
         "the 2018 values",
     ),
 )
+
+
+# IERS Conventions (2010), IERS Technical Note 36 (Petit and Luzum, eds.), chapter 1, Table 1.1:
+# the numerical standards, each with its value, its standard uncertainty and its time scale. A
+# geocentric figure is TCG-compatible, a heliocentric one TCB-compatible, and the astronomical unit
+# TDB-compatible; the text after the table gives the TT-compatible geocentric GM, which is not
+# recorded here until its digits are checked against L_G.
+IERS_CITATION = (
+    "IERS Conventions (2010), IERS Technical Note 36, Petit and Luzum (eds.), chapter 1"
+)
+IERS_SITE = "https://iers-conventions.obspm.fr/content/chapter1/icc1.pdf"
+
+
+def _iers(where):
+    return Source(IERS_CITATION, where, IERS_SITE)
+
+
+_GM_DIM = Dimension(length=3, time=-2)  # a gravitational parameter G M, m^3/s^2
+IERS_2010_TABLE_1_1 = {
+    "GM of the Earth, TCG-compatible": measured(
+        "GM of the Earth, TCG-compatible", "3.986004418e14", "8e5", _GM_DIM,
+        _iers("Table 1.1: GM_Earth, TCG-compatible, ref. [7] Ries et al. (1992); Ries (2007) gives 4e5"),
+    ),  # fmt: skip
+    "GM of the Sun, TCB-compatible": measured(
+        "GM of the Sun, TCB-compatible", "1.32712442099e20", "1e10", _GM_DIM,
+        _iers("Table 1.1: GM_Sun, TCB-compatible, after Folkner et al. (2008)"),
+    ),  # fmt: skip
+    "J2 of the Earth, zero tide": measured(
+        "J2 of the Earth, zero tide", "1.0826359e-3", "1e-10", DIMENSIONLESS,
+        _iers("Table 1.1: J2 (zero tide)"),
+    ),  # fmt: skip
+    "equatorial radius of the Earth, zero tide": measured(
+        "equatorial radius of the Earth, zero tide", "6378136.6", "0.1", Dimension(length=1),
+        _iers("Table 1.1: a_E (zero tide)"),
+    ),  # fmt: skip
+    "Moon/Earth mass ratio": measured(
+        "Moon/Earth mass ratio", "0.0123000371", "4e-10", DIMENSIONLESS,
+        _iers("Table 1.1: mu, the Moon/Earth mass ratio"),
+    ),  # fmt: skip
+    "astronomical unit, TDB-compatible": measured(
+        "astronomical unit, TDB-compatible", "1.49597870700e11", "3", Dimension(length=1),
+        _iers("Table 1.1: au, TDB-compatible"),
+    ),  # fmt: skip
+}
+# The two defining relations of Table 1.1 (exact by definition in the table): L_G relates TT and
+# TCG, L_B relates TDB and TCB.
+IERS_2010_DEFINED = {
+    "L_G": decimal("6.969290134e-10", DIMENSIONLESS),
+    "L_B": decimal("1.550519768e-8", DIMENSIONLESS),
+}
+
+# DE440's heliocentric GM, TDB-compatible: the JPL astro_par page's "heliocentric gravitational
+# constant" prints no uncertainty, so the figure is stated, with no sigma (A0.40). A heliocentric
+# scene's GM is this one (Tier 5's SUN_GM), where the TCB-compatible IERS figure above is a
+# different time scale.
+DE440_SUN_GM = stated(
+    "GM of the Sun, TDB-compatible (DE440)",
+    "1.32712440041279419e20",
+    Dimension(length=3, time=-2),
+    Source(
+        "JPL planetary ephemeris DE440, Park et al. (2021), as the astro_par page prints it",
+        "the constants table: heliocentric gravitational constant",
+        "https://ssd.jpl.nasa.gov/astro_par.html",
+    ),
+    "the page prints no uncertainty",
+)
+
+
+def tt_compatible(gm_tcg):
+    """A TCG-compatible geocentric GM as its TT-compatible figure, GM_TT = GM_TCG (1 - L_G), with L_G
+    from IERS Table 1.1 (IERS 2010, chapter 1). The value and its sigma are both scaled in Quantity
+    arithmetic, so each carries its own rounding; a geocentric scene uses this figure."""
+    scale = Quantity(1.0, DIMENSIONLESS) - IERS_2010_DEFINED["L_G"]
+    return Measurement(
+        "GM of the Earth, TT-compatible",
+        gm_tcg.value * scale,
+        gm_tcg.sigma * scale,
+        gm_tcg.source,
+        "computed from the TCG figure: GM_TT = GM_TCG (1 - L_G)",
+        gm_tcg.basis,
+    )

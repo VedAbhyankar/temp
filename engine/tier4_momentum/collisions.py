@@ -36,30 +36,52 @@ def checked_reaction(reaction):
     return reaction
 
 
+SURELY = "surely"
+SURELY_NOT = "surely not"
+UNDECIDED = "undecided"
+
+
+def within(distance, reach):
+    """Whether a distance is no more than a reach, decided on their ranges (A4.4, audit D7).
+
+    "surely" where the distance's upper end is at most the reach's lower end, "surely not"
+    where its lower end is above the reach's upper end, and "undecided" between: a contact
+    the ranges leave open is not decided on the nominal values (owner notes 78 and 89)."""
+    if distance.upper <= reach.lower:
+        return SURELY
+    if distance.lower > reach.upper:
+        return SURELY_NOT
+    return UNDECIDED
+
+
 def touching(x1, r1, x2, r2):
     """Whether two bodies' centres are no farther apart than the sum of their radii (A4.4).
 
-        |x1 - x2|² <= (r1 + r2)²
+        |x1 - x2| <= r1 + r2
 
-    It is decided on the nominal values the steps reached, as an event is noticed.
-    """
+    The distance and the reach are ranges (Tier 1's magnitude, with each radius's range), and
+    the answer is "surely", "surely not" or "undecided" by `within`."""
     _positions(x1, x2)
     reach = require(r1, METRE, "a radius") + require(r2, METRE, "a radius")
-    gap = x1 - x2
-    return gap.dot(gap).value <= (reach * reach).value
+    return within((x1 - x2).magnitude(), reach)
 
 
 def closing(x1, v1, x2, v2):
-    """Whether two bodies are drawing nearer, on the nominal values (A4.5).
+    """Whether two bodies are drawing nearer (A4.5): "surely" where the range of
 
-        (v1 - v2) · (x1 - x2) < 0
+        (v1 - v2) · (x1 - x2)
 
-    Touching bodies that are parting do not collide.
-    """
+    lies below zero, "surely not" where it lies at or above zero, else "undecided".
+    Touching bodies that are parting do not collide."""
     _positions(x1, x2)
     checked_vector(v1, METRE_PER_SECOND, "a velocity")
     checked_vector(v2, METRE_PER_SECOND, "a velocity")
-    return (v1 - v2).dot(x1 - x2).value < 0.0
+    rate = (v1 - v2).dot(x1 - x2)
+    if rate.upper < 0.0:
+        return SURELY
+    if rate.lower >= 0.0:
+        return SURELY_NOT
+    return UNDECIDED
 
 
 def line_of_centres(x1, x2):
