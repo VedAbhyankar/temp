@@ -7,9 +7,10 @@ turns a centred planet that the scene asks to turn (A5.45).
 Sources: docs/tier_notes/tier5.md, "G, measured", "A planet, given by G M" and re-opening 9.
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Dimension, Quantity
+from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Dimension, Quantity, quoted
 from engine.tier0_kinematics_scalar.records import (
     CODATA_2022,
+    GRS80,
     IERS_2010_TABLE_1_1,
     tt_compatible,
 )
@@ -29,7 +30,15 @@ _GM = GM
 # (records.tt_compatible; item 107): GM_TT = GM_TCG (1 - L_G). Its range is its own three sigmas.
 EARTH_GM_TCG = IERS_2010_TABLE_1_1["GM of the Earth, TCG-compatible"]
 EARTH_GM = tt_compatible(EARTH_GM_TCG).range
-EARTH_RADIUS = Quantity(6371008.8, Dimension(length=1))
+# A5.27: the mean radius R1 of GRS80, (2a + b)/3, computed from GRS80's a and 1/f (Table 1.2)
+def mean_radius(equatorial, inverse_flattening):
+    """R1 = (2a + b)/3 with b = a (1 - f) the polar radius, f = 1/(1/f): Quantity arithmetic."""
+    one = Quantity(1.0, DIMENSIONLESS)
+    polar = equatorial * (one - one / inverse_flattening)
+    return (equatorial * 2.0 + polar) / 3.0
+
+
+EARTH_RADIUS = mean_radius(GRS80["equatorial radius"].value, GRS80["inverse flattening"].value)
 # The Moon's G M, 4902.8001 km^3/s^2, sigma 1e-4 km^3/s^2. The GRAIL fields' headers on NASA's
 # PDS (grail-l-lgrs-5-rdr-v1, shadr, read 2026-10-08) give GL0660B 4902.80030556 +- 1.1e-5,
 # GL0900D 4902.80022214 +- 7.3e-6 (formal sigmas) and GRGM1200A 4902.80012245; DE440 gives
@@ -48,7 +57,7 @@ SUN_GM = Quantity(1.32712440041e20, _GM, radius=SIGMAS * 1e10)  # A5.2
 
 _RATE = Dimension(time=-1)  # an angle per second, rad/s: the radian is a ratio of lengths
 SIDEREAL_RATES = {
-    "earth": Quantity(7.292115e-5, _RATE, radius=1e-11),  # A5.27: left out, bounded
+    "earth": quoted("7.292115e-5", _RATE),  # A5.27: GRS80's nominal rate, half its last digit
     "moon": Quantity(2.6616995e-6, _RATE, radius=1e-10),  # A5.27: left out, bounded
 }
 

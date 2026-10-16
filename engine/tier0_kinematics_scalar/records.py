@@ -298,3 +298,22 @@ def tt_compatible(gm_tcg):
         "computed from the TCG figure: GM_TT = GM_TCG (1 - L_G)",
         gm_tcg.basis,
     )
+
+
+# GRS80's defining parameters: IERS Conventions (2010), chapter 1, Table 1.2, which cites Moritz (2000),
+# J. Geod. 74(1), 128 to 162. They are defining, conventional values (the chapter: "not to be mistaken for
+# best estimates"), so each is exact as printed, with no uncertainty. The flattening is given as 1/f.
+GRS80_CITATION = (
+    "IERS Conventions (2010), IERS Technical Note 36, chapter 1, Table 1.2, after Moritz (2000), "
+    "J. Geod. 74(1), 128-162"
+)
+GRS80_SOURCE = Source(
+    GRS80_CITATION, "Table 1.2: parameters of the Geodetic Reference System GRS80", IERS_SITE
+)
+GRS80 = {
+    "equatorial radius": stated("equatorial radius", "6378137", Dimension(length=1), GRS80_SOURCE, "defining"),
+    "inverse flattening": stated("inverse flattening", "298.257222101", DIMENSIONLESS, GRS80_SOURCE, "defining"),
+    "geocentric GM": stated("geocentric GM", "3.986005e14", Dimension(length=3, time=-2), GRS80_SOURCE, "with atmosphere"),
+    "J2": stated("J2", "1.08263e-3", DIMENSIONLESS, GRS80_SOURCE, "defining"),
+    "angular velocity": stated("angular velocity", "7.292115e-5", Dimension(time=-1), GRS80_SOURCE, "rad/s"),
+}
