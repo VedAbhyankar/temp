@@ -12,6 +12,8 @@ The vortex is a flow of 32 by 32 places on the box [0, 2π]² m, with spacing h 
 
 ### Look
 
+Every figure below is read from the run, computed in floats, and is an estimate; the divergences after the projection are the solver's residual, held below its tolerance of 10⁻¹² s⁻¹.
+
 At t = 0.098 s, after one step, the self-advection leaves a divergence of 0.190 s⁻¹, and the projection brings it to 9.4 × 10⁻¹³ s⁻¹.
 
 At t = 0.491 s, after five steps, the divergence before the projection is 0.186 s⁻¹, and after it 9.4 × 10⁻¹³ s⁻¹.

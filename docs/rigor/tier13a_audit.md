@@ -298,6 +298,21 @@ face-to-centre mean labelled as a model error, the velocities carrying the radiu
 presets' figures read from runs, Ghia from S20's record. Its merge stays frozen until Tier 13a passes the gate
 (`rigor_sweep.md`, section 5).
 
+### 6.1 The branch merged by the gate of item 110 (2026-10-16)
+
+The owner's item 110 ended the freeze: `wip/tier13a` (d744f030) merged into `main` by the branch gate of
+`owner_notes_2026-10-11.md`, item 110. Done at the merge: Ghia's two figures moved into the dataset record
+`GHIA_1982` (`simulation/datasets/cavity_ghia.py`), with source, least counts (1e-5 in u, 1e-4 in y) and the label
+UNVERIFIED, and both cavity tests read them from it (the record half of Sprint 20; the reading of the page stays
+open); the flow's readings carry the label `ESTIMATE` (`simulation/flow_grid.py`), shown in the arrows view's footer,
+and the two explainers say their run figures are estimates computed in floats (B3's label; the radius stays open).
+
+Open, as sprints on `main` for the window's rounds: B1 ("A13a.2" on the kind check of `add_flow` is no registered
+id; `_check_positive` and the `n` type check raise without an id); B2 (the cavity's bound from `lid.upper`, Re a
+checked number); B3's radius (the velocities with the radius of S6 to S8, the face-to-centre mean as a model error);
+B4 (the presets' figures "7.63 s", "602 steps of 0.01267 s", "about 0.02" read from runs); Sprint 20's reading of
+Table I from the page, with the other 16 places; and every finding of section 2 on the cavity and the projection.
+
 ## 7. The fix sprints, in order
 
 Each sprint is one worker's 5 to 10 minutes, with a test that would have caught the defect. Line numbers are those of

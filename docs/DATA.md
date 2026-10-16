@@ -77,15 +77,17 @@ check citing the assumption that states the expansion. A fixed percentage thresh
 - Where sources disagree (Le Verrier's 1859 figure for Mercury beside Newcomb's of 1882 and Clemence's of 1947),
   each is its own measurement, and the lesson tells the story of the disagreement.
 
-## Reference flows without a dataset module: the lid-driven cavity (13a.2.2)
+## Reference flows: the lid-driven cavity (13a.2.2)
 
 - Source: Ghia, U., Ghia, K. N. and Shin, C. T. (1982), "High-Re solutions for incompressible flow using the
   Navier-Stokes equations and a multigrid method", Journal of Computational Physics 48, 387-411, DOI
   10.1016/0021-9991(82)90058-4 (Crossref record confirmed on 2026-10-12, title, journal, volume and pages).
 - Table I, Re = 100: u along the vertical centreline x = 1/2 at 17 points of y. The minimum u = -0.21090 at
   y = 0.4531 is recorded from memory of that table. The paper was not opened, so the value is UNVERIFIED and has
-  no uncertainty stated by the source; it is not a dataset module, and no comparison may cite it as traced until
-  the table is read. The test `tests/test_tier13a_cavity.py` uses it with the tolerance stated in that test.
+  no uncertainty stated by the source. The record `GHIA_1982` (`simulation/datasets/cavity_ghia.py`) holds the two
+  figures as statements, least count 1e-5 in u and 1e-4 in y, labelled UNVERIFIED; no comparison may cite them as
+  traced until the table is read (Sprint 20 of `docs/rigor/tier13a_audit.md`). The tests
+  `tests/test_tier13a_cavity.py` and `tests/test_tier13a_flow_presets.py` read them from the record.
 - The comparison's own uncertainty is the grid's: the walled code at N = 16, 24 and 32 gives minima of -0.1754,
   -0.1868 and -0.1927 (A13a.2.2, measured), the relative differences from Ghia 16.9 %, 11.4 % and 8.6 %.
   Richardson's extrapolation of the three gives the observed order 0.872 and the limit -0.2137, with the labelled

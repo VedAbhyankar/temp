@@ -423,7 +423,8 @@ def dye_grid(scene, name):
 def flow(scene, name):
     """A two-dimensional flow now: its places x, y in metres, its velocity u, v in m/s at each place (row by row),
     its own time, the largest divergence after the step and before the projection (the vortex), and the cavity's
-    steady flag and rate (A13a.2.1, A13a.2.2). The view draws these numbers; it computes none of them."""
+    steady flag and rate (A13a.2.1, A13a.2.2), each a labelled estimate. The view draws these numbers; it computes
+    none of them."""
     row = scene.flow_readings(name)
     places = row["places"]
     return {
@@ -441,6 +442,7 @@ def flow(scene, name):
         "predicted_divergence": None if row["predicted_divergence"] is None else row["predicted_divergence"].value,
         "steady": row["steady"],
         "rate": None if row["rate"] is None else row["rate"].value,
+        "estimate": row["estimate"],
     }
 
 

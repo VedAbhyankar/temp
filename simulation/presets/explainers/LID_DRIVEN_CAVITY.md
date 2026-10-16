@@ -4,7 +4,7 @@ A square of incompressible fluid, one metre on a side, has three walls at rest a
 
 ### The calculator's answer
 
-The reference is the centreline's least u at Re = 100 in Ghia, Ghia and Shin's Table I: u_min = −0.21090 at y = 0.4531. That value is recorded from memory of Table I and is UNVERIFIED: the paper was not opened, so the comparison rests on it. The viscosity is ν = U L / Re = 0.01 m²/s.
+The reference is the centreline's least u at Re = 100 in Ghia, Ghia and Shin's Table I: u_min = −0.21090 at y = 0.4531. That value is recorded from memory of Table I and is UNVERIFIED: the paper was not opened, so the comparison rests on it. It is held in the dataset record GHIA_1982 (`simulation/datasets/cavity_ghia.py`), least count 1e-5 in u and 1e-4 in y, with no uncertainty printed. The viscosity is ν = U L / Re = 0.01 m²/s.
 
 The grid's error is the first-order upwind error of the advection, of order h, so the minimum of one grid is not the answer to the limit. Three grids and Richardson's extrapolation give the observed order and the limit; the limit is the value a grid of zero spacing would give under that order.
 
@@ -13,6 +13,8 @@ The grid's error is the first-order upwind error of the advection, of order h, s
 A walled grid of 24 by 24 places, on a staggered (MAC) arrangement: u on the vertical faces, v on the horizontal faces, the pressure at the cell centres (Harlow and Welch 1965). Each step is Chorin's projection (1968): the predictor advances u* by the upwind advection and the explicit viscous diffusion, the no-slip walls taken by ghost cells (A13a.2.2); the pressure is solved by successive over-relaxation with the Neumann condition at each wall, to a divergence of 10⁻⁶ s⁻¹; the corrector subtracts its gradient. The step is 0.01267 s, 0.9 of the explicit bound 1 / (2 U / h + 4 ν / h²). The run stops when the largest rate of change of a face velocity is at or below 10⁻³ m/s² (the steady criterion).
 
 ### Look
+
+Every figure below is read from the run, computed in floats, and is an estimate: its error is the grid's, first order in h, near 0.02 m/s at the minimum on this grid, far above the rounding.
 
 At t = 0.988 s, after 78 steps, the least u on the centreline is −0.1514 at y = 0.667, and the rate of change is still 0.174 m/s². The flow has not yet spun up from rest.
 

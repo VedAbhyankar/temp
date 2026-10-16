@@ -12,10 +12,11 @@ import pytest
 from engine.tier0_kinematics_scalar import quantity
 from engine.tier13a_continuum import projection
 from simulation import presets
+from simulation.datasets import cavity_ghia
 from simulation.presets.tier13a_flow import TIER13A_FLOW_PRESETS
 from simulation.scene import Scene
 
-GHIA_MIN_U = -0.21090  # Ghia, Ghia and Shin (1982), Table I, Re = 100, UNVERIFIED (table not opened)
+GHIA_MIN_U = cavity_ghia.least_u()  # Ghia, Ghia and Shin (1982), Table I, Re = 100, UNVERIFIED: the dataset record
 SECTIONS = (
     "### The question",
     "### The calculator's answer",

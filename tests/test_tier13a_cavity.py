@@ -18,8 +18,10 @@ estimate standing in for a standard uncertainty). Measured: p = 0.872, limit -0.
 -0.21066, estimate 0.0030, the gap to Ghia 0.0028. The run takes about 46 s in pure Python.
 """
 
-GHIA_MIN_U = -0.21090  # Ghia, Ghia and Shin (1982), Table I, Re = 100, UNVERIFIED (table not opened)
-GHIA_MIN_Y = 0.4531  # the same table's y of that value, UNVERIFIED
+from simulation.datasets import cavity_ghia
+
+GHIA_MIN_U = cavity_ghia.least_u()  # Ghia, Ghia and Shin (1982), Table I, Re = 100, UNVERIFIED: the dataset record
+GHIA_MIN_Y = cavity_ghia.least_u_place()  # the same table's y of that value, UNVERIFIED
 TOLERANCE_Y = 0.10  # labelled estimate: Ghia's table places near the minimum are about 0.05 to 0.17 apart
 SIDES = (16, 24, 32)  # places per side of the three grids, h = 1/16, 1/24, 1/32
 ORDER_RANGE = (0.5, 1.5)  # labelled estimate: first-order upwind, so the observed order is near one

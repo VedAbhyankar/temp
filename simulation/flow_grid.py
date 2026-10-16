@@ -41,10 +41,18 @@ TAYLOR_GREEN_BOX = 2.0 * math.pi  # m: the periodic box's side (A13a.2.1)
 TAYLOR_GREEN_PEAK = 1.0  # m/s: the vortex's speed at its peak, max |sin x cos y| = 1
 TAYLOR_GREEN_COURANT = 0.5  # the default step: a Courant number of one half at the peak (A13a.1.1)
 PER_SECOND = DIMENSIONLESS / SECOND  # 1/s: a divergence
+# Every figure a flow reads is computed in floats and is a labelled estimate (rigor_sweep.md,
+# rule 1; docs/rigor/tier13a_audit.md, D1): the radius a velocity carries is its last rounding alone. Its error is the
+# grid's, first order in h, near 0.02 m/s at the cavity's centreline minimum at N = 24 (the Richardson record of
+# tests/test_tier13a_cavity.py), and the face-to-centre mean adds an O(h^2) interpolation error.
+ESTIMATE = (
+    "estimates computed in floats: the grid's first-order error, near 0.02 m/s at N = 24, exceeds the radius shown"
+)
 
 
 def _vector(u, v):
-    """A velocity (u, v) as a Vector of Quantities, the radius one binary64 rounding each (A13a.2.1)."""
+    """A velocity (u, v) as a Vector of Quantities, the radius one binary64 rounding each (A13a.2.1): the storage's
+    rounding alone, so the value is a labelled estimate (ESTIMATE) of the flow's velocity."""
     return Vector2(*(Quantity(c, METRE_PER_SECOND, UNIT_ROUNDOFF * abs(c)) for c in (u, v)))
 
 
@@ -187,7 +195,7 @@ class FlowMixin:
     def flow_readings(self, name):
         """A flow now: its places and the velocity at each as a Vector of Quantities, its own time, the largest
         divergence after the step, the largest divergence before the projection (the vortex), and the cavity's
-        steady rate and flag (A13a.2.1, A13a.2.2)."""
+        steady rate and flag (A13a.2.1, A13a.2.2). Every figure is a labelled estimate ("estimate", ESTIMATE)."""
         flow = self._flow(name)
         places = flow.velocities()
         return {
@@ -203,6 +211,7 @@ class FlowMixin:
             "predicted_divergence": None if flow.predicted is None else Quantity(flow.predicted, PER_SECOND),
             "rate": None if flow.rate is None else Quantity(flow.rate, METRE_PER_SECOND / SECOND),
             "steady": flow.steady,
+            "estimate": ESTIMATE,
         }
 
     def _flow(self, name):

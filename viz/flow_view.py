@@ -70,5 +70,6 @@ def paint_flow(painter, box, row, ink):
         text += f"; before projection {number(before, 3)} 1/s"
     if row["flow"] == "cavity":
         text += "; steady" if row["steady"] else "; not yet steady"
+    text += f" ({row['estimate']})"
     painter.drawText(QRectF(box.left() + 6, plot.bottom() + 6, box.width() - 12, FOOTER),
                      Qt.TextFlag.TextWordWrap, text)  # fmt: skip
