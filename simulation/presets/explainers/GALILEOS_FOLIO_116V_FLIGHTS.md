@@ -16,7 +16,7 @@ Each row's prediction, Galileo's distance from the same height, and the comparis
 
 The sliding law omits the rotation, so its model error is the difference between the two landings, and its range carries it. That range is wide, 18 % of the landing. Its nominal separation is 15 to 17 σ, but its least separation falls to 1.2 to 3.8 σ: the range is wide enough to reach his distance.
 
-The rolling law carries no model error, and names its limits: the groove and the ball's slipping. Its separations are 1.80 σ (1000 punti), 3.16 σ (828), 2.55 σ (800), 1.18 σ (600) and 3.77 σ (300). Three rows agree and two are in tension, the verdicts the comparison gives.
+The rolling law's own model error is not estimated: a ball in a groove rolls on two edges, nearer its axis than its radius, which raises k above 2/5 and lowers the speed; the bend from the ramp to the table and any slipping take energy too. No source read here gives the groove's width or the bend's loss, so the rolling rows carry no model error and the estimate is open (item 72). Its separations are 1.80 σ (1000 punti), 3.16 σ (828), 2.55 σ (800), 1.18 σ (600) and 3.77 σ (300). Three rows agree and two are in tension, the verdicts the comparison gives.
 
 ### In the scene
 
@@ -71,4 +71,4 @@ scene.stop_at_time(decimal("0.45", SECOND))
 
 ### Sources
 
-Galileo Galilei, *Discorsi e dimostrazioni matematiche* (1638), Fourth Day, folio 116v of Ms. Gal. 72 as Drake reads it: the release heights and the five distances are Galileo's, recorded in `simulation/datasets/galileo.py` with their sigmas from the scatter about d = c √h. The table's 828 punti is Drake's reading as quoted in secondary accounts, unverified here. The punto is 0.94 mm (Drake, *Galileo: Pioneer Scientist*, 1990, p. 10). The moment of inertia I = (2/5) m r² is Tier 6's `Ball.inertia`. The Earth's GM and R are those of `engine.tier5_gravitation.units`.
+Galileo Galilei, working notes, Ms. Gal. 72, folio 116v (Biblioteca Nazionale Centrale, Florence; unpublished in his lifetime), as Drake reads it: the release heights and the five distances are Galileo's, recorded in `simulation/datasets/galileo.py` with their sigmas from the scatter about d = c √h. The table's 828 punti is Drake's reading as quoted in secondary accounts, unverified here. The punto is 0.94 mm (Drake, *Galileo: Pioneer Scientist*, 1990, p. 10). The moment of inertia I = (2/5) m r² is Tier 6's `Ball.inertia`. The Earth's GM and R are those of `engine.tier5_gravitation.units`.
