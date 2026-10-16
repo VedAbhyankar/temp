@@ -214,6 +214,8 @@ every tier of the scope, 0 to 19 and the phases after it.
 
 ## 8. Open work and known issues
 
+Runs are cached by code hash (`simulation/run_cache.py`, `.cache/runs/`, `RUN_CACHE=0` to turn off, `RUN_CACHE=verify` to compare bit for bit); `tests/test_simulation_presets.py` and `tools/run_preset.py` read through it.
+
 Status at 02:00 UTC, 2026-10-13 (coordinating session session_01VY74ta6zghaePx228pSmQu, first account, near its
 weekly limit). The next session starts on another account from the prompt in `docs/plans/next_session.md`.
 

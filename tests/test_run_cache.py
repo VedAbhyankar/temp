@@ -79,7 +79,7 @@ def test_run_cache_verify_recomputes_and_compares_bit_for_bit(store, monkeypatch
     assert run_cache.cached("probe", {}, same) == [1, 2]  # recomputed, equal: no error
     assert len(calls) == 1
     with pytest.raises(RuntimeError, match="differs"):
-        run_cache.cached("probe", {}, lambda: [1, 3])  # recomputed, not bit for bit
+        run_cache.cached("probe", {}, lambda: [1, 3])  # recomputed, and not identical
 
 
 def test_run_cache_off_always_computes_and_stores_nothing(store, monkeypatch):
