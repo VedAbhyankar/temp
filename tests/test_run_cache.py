@@ -118,3 +118,38 @@ def test_changing_a_data_file_a_run_read_invalidates_its_entry(store, monkeypatc
     data.write_text("2\n", encoding="utf-8")  # the corrected figure
     assert run_cache.cached("reader", {}, compute) == "2\n"
     assert len(calls) == 2
+
+
+def test_the_data_files_a_module_reads_at_import_are_in_every_manifest(store):
+    """Review (item 110 queue): the AME, NUBASE and Trojans files are read when their modules are
+    imported, before a run records its reads; DATA_DIRS puts every such file in each manifest."""
+    run_cache.cached("probe data", {}, lambda: [1])
+    [entry] = [e for e in (store / "runs").iterdir() if e.name.startswith("probe_data")]
+    import pickle
+
+    files = pickle.loads(entry.read_bytes())["files"]
+    for path in run_cache.data_files():
+        assert str(path) in files
+
+
+class _Tag:
+    """An object hashed by identity, as a scene's sets of applied changes hold them."""
+
+    def __init__(self, name):
+        self.name = name
+
+    def __eq__(self, other):
+        return isinstance(other, _Tag) and other.name == self.name
+
+    __hash__ = object.__hash__
+
+
+def test_verify_compares_sets_by_their_elements_not_their_memory_order(store, monkeypatch):
+    """Review: a scene's set of identity-hashed objects iterates by address, so two equal runs can
+    pickle it in two orders; verify compares the values bit for bit, each set's elements sorted."""
+    first = {_Tag("a"), _Tag("b"), _Tag("c")}
+    run_cache.cached("tags", {}, lambda: first)
+    monkeypatch.setenv("RUN_CACHE", "verify")
+    run_cache.cached("tags", {}, lambda: {_Tag("c"), _Tag("b"), _Tag("a")})  # equal values: no error
+    with pytest.raises(RuntimeError):
+        run_cache.cached("tags", {}, lambda: {_Tag("a"), _Tag("b"), _Tag("d")})

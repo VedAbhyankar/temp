@@ -8,11 +8,13 @@ source file the run depends on makes the next call recompute it.
 The key is the run's name and its parameters. Environment:
     RUN_CACHE unset or 1   reuse valid entries, store the rest
     RUN_CACHE=0            compute every time, store nothing
-    RUN_CACHE=verify       compute every time and compare with the stored record bit for bit;
-                           a difference raises RuntimeError
+    RUN_CACHE=verify       compute every time and compare with the stored record bit for bit, both
+                           written by value (canonical_bytes: floats by their hex, sets sorted,
+                           sharing between objects not read); a difference raises RuntimeError
 
-Stdlib only. The data files a run opens under the repo for reading (simulation/datasets/files and
-the like) are in the manifest too: they are recorded while the run executes.
+Stdlib only. The data files a run opens under the repo for reading are in the manifest too: they are
+recorded while the run executes, and every file under DATA_DIRS is added, since a module may read its
+data when it is imported, before the run.
 """
 
 import builtins
@@ -23,11 +25,20 @@ import json
 import os
 import pickle
 import sys
+import types
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 STORE = ROOT / ".cache" / "runs"
 PACKAGES = ("engine", "simulation", "viz")  # the repo's source packages (the manifest's scope)
+# Data a module may read when it is imported, before any run records its reads (the AME and NUBASE
+# tables, the Trojans list): every file under these directories is in every manifest.
+DATA_DIRS = ("simulation/datasets/files",)
+
+
+def data_files():
+    """Every file under DATA_DIRS, in path order."""
+    return sorted(p.resolve() for d in DATA_DIRS for p in (ROOT / d).rglob("*") if p.is_file())
 
 
 def loaded_sources():
@@ -72,6 +83,46 @@ def _recording_reads(opened):
     finally:
         builtins.open = real
         io.open = real
+
+
+_ATOMS = (type(None), bool, int, str, bytes)
+
+
+def _canonical(value, path):
+    """A value's form by value alone (`canonical_bytes`): atoms as they are, floats by their hex, a
+    list, tuple or dict by its items in order, a set by its items sorted, any other object by its type
+    and the state its reduction gives. Sharing is not read: an object met twice is written twice, and
+    one met again on its own path is written as a reference to that depth, which keeps a cycle finite."""
+    if isinstance(value, _ATOMS):
+        return value
+    if isinstance(value, float):
+        return ("float", value.hex())
+    if isinstance(value, complex):
+        return ("complex", value.real.hex(), value.imag.hex())
+    if id(value) in path:
+        return ("cycle", path[id(value)])
+    path = {**path, id(value): len(path)}
+    if isinstance(value, (list, tuple)):
+        return (type(value).__name__, tuple(_canonical(v, path) for v in value))
+    if isinstance(value, dict):
+        return ("dict", tuple((_canonical(k, path), _canonical(v, path)) for k, v in value.items()))
+    if isinstance(value, (set, frozenset)):
+        return ("set", tuple(sorted((_canonical(v, path) for v in value), key=repr)))
+    if isinstance(value, (type, types.FunctionType, types.BuiltinFunctionType, types.MethodType)):
+        return ("global", getattr(value, "__module__", ""), getattr(value, "__qualname__", repr(value)))
+    reduced = value.__reduce_ex__(4)
+    if isinstance(reduced, str):
+        return ("global", reduced)
+    func, args, *rest = reduced
+    return ("object", _canonical(func, path), _canonical(args, path),
+            tuple(_canonical(r, path) for r in rest if not hasattr(r, "__next__")),
+            tuple(_canonical(list(r), path) for r in rest if hasattr(r, "__next__")))
+
+
+def canonical_bytes(value):
+    """The bytes of `value`'s form by value alone (`_canonical`): two equal records give equal
+    bytes whatever objects they share and whatever order their sets iterate in."""
+    return repr(_canonical(value, {})).encode("utf-8")
 
 
 def _digest(path):
@@ -133,9 +184,11 @@ def cached(name, params, compute, sources=None):
     with _recording_reads(opened):
         result = compute()
     result_bytes = pickle.dumps(result)
-    if mode == "verify" and stored is not None and stored["result"] != result_bytes:
+    if mode == "verify" and stored is not None and (
+        canonical_bytes(pickle.loads(stored["result"])) != canonical_bytes(result)
+    ):  # bit for bit on the values (canonical_bytes)
         raise RuntimeError(f"run {name} {params} differs from its cached record")
-    files = list(sources) if sources is not None else sorted(set(loaded_sources()) | opened)
+    files = list(sources) if sources is not None else sorted(set(loaded_sources()) | opened | set(data_files()))
     _write(path, _manifest(files), result_bytes)
     return result
 
