@@ -346,3 +346,22 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
      each sub-step's ranges; only past the cap does the step carry the outcomes' covering range, and it refuses
      (A4.4) only where the bodies' centres may coincide. Bodies that touch exactly (a resting contact, a billiard
      break) are decided as touching. The coordinator names this an Opus sprint.
+109. Decided by the coordinator under item 94, a zero's sign. Rewriting Tier 1's presets in vector notation (a scalar
+     times a basis vector) left −0.0 where the component form held +0.0, so 16 presets differ bit for bit only in the
+     sign of a zero. A quantity's value and ends hold +0.0 for every zero (as F8 made every zero input +0.0): the
+     constructor normalises −0.0, so readings and written ranges never show "−0", and the rewrite's presets are
+     identical bit for bit. IEEE arithmetic inside an operation is untouched.
+110. The owner, 2026-10-16: the tiers past 13b are to be merged into `main`, which has stood at 13b for too long.
+     The coordinator's ruling on how (item 94): the freeze on branch tiers (`rigor_sweep.md` section 5) ends, and each
+     branch tier merges by a gate of its own, in tier order (13a's slices 3 onward, 14a with its tunnelling, 14b to
+     14e, 15a to 15d, 16a, 16b, 17a to 17d, 18a, 19), on the standard the tiers already on `main` keep. The gate:
+     (1) the branch brought up to `main`, the registry rows merged and the generated tables rebuilt by their scripts;
+     (2) on the merged tree the tier's tests, `test_architecture`, `test_style` and the style scan (0 hits) pass, with
+     no earlier tier's test newly failing; (3) the sweep's first rule holds for every number the tier shows: a proven
+     enclosure, or a value labelled an estimate where it is computed in floats (Python's `complex`, private matrices
+     and transforms stay until `mathematics_advanced.md` replaces them, and each figure they give is labelled so); no
+     dimension error; every historical figure in a dataset record with its source and least count; (4) the tier's
+     audit (written for 14a to 14e; for a tier not yet audited, the tool's rows) merged with it, its findings open
+     sprints on `main` that the window takes up in its rounds; (5) an Opus review merges it. A merge lane does this
+     beside the window's lanes. The sweep's whole gate stays the measure of the sweep; it no longer holds the branches
+     off `main`.

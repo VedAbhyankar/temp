@@ -156,8 +156,11 @@ def _same_way(ma, ua, mb, ub, least_speed, least_size):
     ratio = uB * (1 / uC)  # dimensionless: B's speed to C's
     size_ratio = mC * (1 / mB)  # dimensionless: C's size to B's
     common = (mB * uB + mC * uC) * (1 / (mB + mC))
-    # the ratios' tie, within the least speed over C's speed: the least count as a ratio
-    tie = least_speed * (1 / abs(uC))
+    # The ratios' tie (item 79): a ratio p/q of two figures each known to a least count d moves by
+    # at most (d/|q|)(1 + |p/q|) to first order, so two ratios are equal within the sum of the
+    # speed ratio's and the size ratio's counts, both derived from the scene's least counts.
+    tie = (least_speed * (1 / abs(uC)) * (1 + abs(ratio))
+           + least_size * (1 / mB) * (1 + size_ratio))  # fmt: skip
     if _equal(mC, mB, least_size) or not _above(mC - mB):  # beyond art. 52: C no larger than B
         uB2, uC2, rule = common, common, "7i, extended"
     elif _equal(ratio, size_ratio, tie):  # 7ii, art. 52: the tie, "non duplo celerius"

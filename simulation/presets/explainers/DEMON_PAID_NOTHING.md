@@ -20,7 +20,7 @@ At t = 10 µs, ten turns: work 1.025 ± 0.041 k T ln 2, erasure exactly 0.
 
 At t = 100 µs, 100 turns: work 0.968 ± 0.016.
 
-At t = 1 ms, 1000 turns: work 0.994 ± 0.005 k T ln 2, 1.14 standard errors from Szilard's 1, agrees; net 0.994 ± 0.005, 187 standard errors from the second law's zero, disagrees.
+At t = 1 ms, 1000 turns: work 0.992 ± 0.005 k T ln 2, 1.40 standard errors from Szilard's 1, agrees; net 0.992 ± 0.005, 184 standard errors from the second law's zero, disagrees.
 
 ### What it shows
 

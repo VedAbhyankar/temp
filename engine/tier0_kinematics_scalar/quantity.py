@@ -139,6 +139,8 @@ class Dimension:
     def __truediv__(self, other):
         if isinstance(other, Dimension):
             return _dimension(*(a - b for a, b in zip(self._exponents(), other._exponents())))
+        if isinstance(other, Quantity):
+            return (1 / other) * self  # A0.5: a unit over a quantity is the unit times its reciprocal
         return NotImplemented
 
     def __rtruediv__(self, other):
@@ -306,10 +308,26 @@ class Quantity:
     def __init__(self, value, dimension=DIMENSIONLESS, radius=0.0):
         if not _is_number(value):
             raise TypeError(f"a quantity's value is a real number, not {value!r}")
-        if isinstance(value, int) and abs(value) > 2**53:
-            raise ValueError(f"{value} has no exact binary64 value")
+        if isinstance(value, int):
+            # A0.10: an integer is taken when binary64 holds it exactly, 2**60 among them,
+            # and refused when it does not, 2**53 + 1 among them: the value stays the number given
+            try:
+                exact = int(float(value)) == value
+            except OverflowError:
+                raise OverflowError(f"{value} is beyond binary64's largest number (A0.2)") from None
+            if not exact:
+                raise ValueError(f"{value} has no exact binary64 value (A0.10)")
         if not _is_number(radius):
             raise TypeError(f"a radius is a real number, not {radius!r}")
+        if isinstance(radius, int):
+            # A0.10, A0.8: an integer radius is rounded to the float at or above it, since int to
+            # float rounds to nearest: when the float lies below the integer, the integer lies
+            # between that float and the next one up, and the next one up holds it
+            try:
+                rounded = float(radius)
+            except OverflowError:
+                raise OverflowError(f"{radius} is beyond binary64's largest number (A0.2)") from None
+            radius = math.nextafter(rounded, math.inf) if int(rounded) < radius else rounded
         if not isinstance(dimension, Dimension):
             raise TypeError(f"a quantity's dimension is a Dimension, not {dimension!r}")
         if not (math.isfinite(value) and math.isfinite(radius)):
@@ -406,9 +424,10 @@ class Quantity:
         s + err = lower - bound.upper exactly; s is a lower bound when err >= 0, and the float
         below s otherwise (the error of rounding to nearest is under one step). The upper end
         is the mirror. The nominal value is unchanged, so it stays in the wider range."""
+        _quantity_argument(bound, "widened_by")  # A0.10
         _same_dimension(self, bound, "widen")
         if bound.upper < 0.0:
-            raise ValueError(f"an error bound cannot be negative: {bound!r}")
+            raise ValueError(f"an error bound cannot be negative (A0.16): {bound!r}")
         lower, e_lower = _two_sum(self.lower, -bound.upper)
         if e_lower < 0.0:  # A0.8: rounded up; one step down holds the exact difference
             lower = math.nextafter(lower, -math.inf)
@@ -455,6 +474,9 @@ class Quantity:
         if other is None:
             return NotImplemented
         return other + (-self)
+
+    def __pos__(self):
+        return self  # a quantity is immutable, and +x is x
 
     def __neg__(self):
         # A0.8: -x lies in [-upper, -lower], exactly, since negation never rounds
@@ -766,6 +788,19 @@ def _same_dimension(a, b, verb):
         raise DimensionError(f"cannot {verb} {a} and {b}: {a.dimension} is not {b.dimension}")
 
 
+def _quantity_argument(argument, function):
+    """`argument`, checked to be a Quantity before `function` reads its ends (A0.10).
+
+    A plain number is not a Quantity here: it would read as exact and dimensionless, and
+    `sqrt(4.0)` would answer a question about no unit (A0.5, A0.10)."""
+    if not isinstance(argument, Quantity):
+        raise TypeError(
+            f"{function} takes a quantity, not {argument!r}: a bare value has no dimension "
+            "and no range (A0.10)"
+        )
+    return argument
+
+
 def require(quantity, dimension, role):
     """`quantity`, checked to be a Quantity of `dimension`.
 
@@ -816,6 +851,7 @@ def sqrt(quantity):
     outward. The nominal value is math.sqrt(value), the correctly rounded root of the nominal
     value (A0.4); rounding is monotone and value lies in [lower, upper], so it lies in the
     outward-rounded range."""
+    _quantity_argument(quantity, "sqrt")  # A0.10
     dimension = quantity.dimension.root()
     if quantity.upper < 0.0:
         raise ValueError(f"{quantity!r} has no real square root")
@@ -830,6 +866,8 @@ def sqrt(quantity):
 
 def agrees(a, b):
     """Whether the ranges of a and b overlap, the one test of equality for quantities (A0.9)."""
+    _quantity_argument(a, "agrees")  # A0.10
+    _quantity_argument(b, "agrees")
     _same_dimension(a, b, "compare")
     difference = a - b
     return difference.lower <= 0.0 <= difference.upper
@@ -844,6 +882,8 @@ def between(a, b):
     Proof (A0.8): a window holding both ranges has the lesser lower end and the greater upper
     end, neither rounded. The nominal value is the midpoint of the two ends, held to the
     window (halving is exact except below the normal range, where the clamp holds it)."""
+    _quantity_argument(a, "between")  # A0.10
+    _quantity_argument(b, "between")
     _same_dimension(a, b, "span")
     low, high = min(a.lower, b.lower), max(a.upper, b.upper)
     middle = min(max(0.5 * low + 0.5 * high, low), high)
@@ -864,7 +904,9 @@ def decimal(text, dimension):
         significand, place = significand // 10, place + 1
     key = (significand, place if significand else 0, dimension)
     if key not in _DECIMALS:
-        value = float(text)
+        value = _finite_float(text)
+        if significand == 0:
+            value = 0.0  # A0.20: "-0" and "0" denote the real number 0, and +0.0 is exact for it
         _DECIMALS[key] = Quantity(value, dimension, _representation_gap(value, significand, place))
     return _DECIMALS[key]
 
@@ -875,11 +917,27 @@ def quoted(text, dimension):
     Its range holds every value within half a unit of its last digit, in units of `dimension`.
     """
     significand, place = _parse_decimal(text)
-    value = float(text)
+    value = _finite_float(text)
+    if significand == 0:
+        value = 0.0  # A0.20: the real number 0 has one binary64 value, +0.0
     half_unit = math.nextafter(0.5 * _power_of_ten(place), math.inf)
     return Quantity(
         value, dimension, _up(half_unit + _representation_gap(value, significand, place))
     )
+
+
+def _finite_float(text):
+    """float(text) of a decimal figure already parsed, refused when it leaves binary64 (A0.2).
+
+    Python's float() rounds correctly, so an infinite result proves the figure lies beyond
+    binary64's largest number (about 1.8e308), where space and time hold no values."""
+    value = float(text)
+    if not math.isfinite(value):
+        raise OverflowError(
+            f"{text!r} is beyond binary64's largest number: space and time hold no infinite "
+            "values (A0.2)"
+        )
+    return value
 
 
 def _power_of_ten(place):
@@ -936,7 +994,15 @@ def _parse_decimal(text):
 def _representation_gap(value, significand, place):
     """The gap between binary64 `value` and the decimal significand * 10**place.
 
-    It is 0 where the two are equal, else half an ulp, the bound for a correctly rounded parse."""
+    It is 0 where the two are equal, else half an ulp, the bound for a correctly rounded parse.
+
+    Proof (A0.10): a nonzero decimal s * 10^p is a nonzero real, and binary 0 equals it only when
+    s = 0. Python's float() rounds correctly, so a parse to 0.0 proves |s * 10^p| <= 2^-1075,
+    and the gap is at most 2^-1074, which is _half_ulp(0.0); no power of ten is computed, so a
+    decimal such as 1e-999999999 costs nothing. A zero significand is the real 0 at any place, and
+    binary 0 holds it exactly, so "0e-999999999" costs nothing either (review of F8)."""
+    if value == 0.0:
+        return 0.0 if significand == 0 else _half_ulp(0.0)  # A0.10
     numerator, denominator = value.as_integer_ratio()
     if place >= 0:
         exact = denominator == 1 and numerator == significand * 10**place

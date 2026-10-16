@@ -67,7 +67,8 @@ in `tools/README.md`.
 
 ## FIRST: the rigour sweep (2026-10-13, owner item 74)
 
-All work stops except the rigour sweep (`docs/plans/rigor_sweep.md`) until its gate passes. Rigour, accuracy,
+All work stops except the rigour sweep (`docs/plans/rigor_sweep.md`) until its gate passes, and the merging of the
+branch tiers into `main`, one tier at a time in tier order by the merge gate of owner item 110. Rigour, accuracy,
 precision, error tracking, least counts and dimensional accuracy are paramount; no deviation without the owner's
 explicit approval after a detailed inquiry, or a source that itself gives no uncertainty. Every number a proven
 enclosure or a labelled estimate, in every tier from 0 to 19 and every layer (`rigor_sweep.md` section 7); every mathematical object a type and every operation a named function, built here

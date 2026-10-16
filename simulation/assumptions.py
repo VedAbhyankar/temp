@@ -217,7 +217,10 @@ ASSUMPTIONS = (
         "without an uncertainty takes its sigma from the scatter of its table about a model, "
         "labelled so (it cannot test that model), or else is a statement, and every comparison "
         "with it is undecided. A measured bound is an upper limit, and a prediction beside it is "
-        "allowed when some value it allows lies below the bound, else excluded.",
+        "allowed when some value it allows lies below the bound, else excluded. A truncated "
+        "theory carries its model error m beside its numerical range, a labelled standard "
+        "uncertainty (the first omitted term, a sourced estimate, or a fit's residual), and a "
+        "comparison combines it with the measured sigma in quadrature, sqrt(sigma^2 + m^2).",
         [
             "simulation.data.measured",
             "simulation.data.compare",
@@ -225,6 +228,9 @@ ASSUMPTIONS = (
             "simulation.readings.evidence",
             "simulation.data.scatter_estimated",
             "simulation.data.upper_limit",
+            "simulation.data.ModelError",
+            "simulation.scene.Scene.carry_model_error",
+            "simulation.readings.model_errors",
         ],
         [
             "tests/test_simulation_data.py::test_a_measured_constant_keeps_its_source_and_its"
@@ -241,6 +247,10 @@ ASSUMPTIONS = (
             "_sigma_from_its_scatter_labelled",
             "tests/test_simulation_data.py::test_a_figure_printed_without_an_uncertainty_decides"
             "_nothing",
+            "tests/test_simulation_data.py::test_a_model_error_combines_with_sigma_in_quadrature"
+            "_before_the_verdict",
+            "tests/test_simulation_data.py::test_a_scene_that_carries_a_model_error_reads_one_row"
+            "_and_run_preset_prints_it",
         ],
     ),
     Assumption(

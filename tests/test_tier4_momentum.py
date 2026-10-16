@@ -333,3 +333,20 @@ def test_a_covered_contact_goes_on_from_its_collided_branch():
     va, vb = scene.reading(a.id).v[0], scene.reading(b.id).v[0]
     assert abs(va.value) < 1e-12 and va.radius < 1e-12
     assert abs(vb.value - 1) < 1e-12 and vb.radius < 1e-12
+
+def test_under_another_metric_two_bodies_far_apart_and_closing_do_not_collide():
+    """Review of sprint 13 (A4.4): the scene's contact under a non-Euclidean metric is decided on
+    ranges like the Euclidean one. Two discs of radius 0.5 m, 3 m apart in taxicab distance and
+    closing at 1 m/s, run 0.1 s: no collision (the metric branch returned a bool, which the
+    scene's "surely not" test never matched, so every closing pair collided)."""
+    from simulation.scene import Scene
+
+    scene = Scene(step_size=decimal("0.01", SECOND), axes=2)
+    scene.set_metric("manhattan")
+    scene.set_collisions("elastic")
+    mass, radius = decimal("1", KILOGRAM), decimal("0.5", METRE)
+    scene.add_body("A", x=at("0"), v=moving("1"), mass=mass, radius=radius)
+    scene.add_body("B", x=at("3"), v=moving("0"), mass=mass, radius=radius)
+    scene.stop_at_time(decimal("0.1", SECOND))
+    assert scene.run()
+    assert scene.collisions() == []

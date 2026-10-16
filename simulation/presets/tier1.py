@@ -13,7 +13,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     decimal,
 )
 from engine.tier1_vectors.angles import cos, degrees, polar, spherical
-from engine.tier1_vectors.vector import Vector2, Vector3
+from engine.tier1_vectors.vector import Y_HAT2, Vector, Vector2, Vector3
 from simulation.presets.preset import Preset
 
 
@@ -22,9 +22,9 @@ def launch_45(scene):
     scene.set_step_size(decimal("0.001", SECOND))
     ball = scene.add_object(
         "Ball",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        x=Vector.zero(2, METRE),
         v=polar(decimal("20", METRE_PER_SECOND), degrees(decimal("45", DIMENSIONLESS))),
-        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED)),
+        a=decimal("-9.8", METRE_PER_SECOND_SQUARED) * Y_HAT2,
     )
     scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND, axis=1)
     scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))
@@ -35,9 +35,9 @@ def projectile_in_components(scene):
     scene.set_step_size(decimal("0.001", SECOND))
     ball = scene.add_object(
         "Ball",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        x=Vector.zero(2, METRE),
         v=Vector2(decimal("15", METRE_PER_SECOND), decimal("20", METRE_PER_SECOND)),
-        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED)),
+        a=decimal("-9.8", METRE_PER_SECOND_SQUARED) * Y_HAT2,
     )
     scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND, axis=1)
     scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))
@@ -49,9 +49,9 @@ def same_upward_speed(scene):
     for name, along in (("Slow ball", "5"), ("Fast ball", "25")):
         ball = scene.add_object(
             name,
-            x=Vector2(0.0 * METRE, 0.0 * METRE),
+            x=Vector.zero(2, METRE),
             v=Vector2(decimal(along, METRE_PER_SECOND), decimal("14.7", METRE_PER_SECOND)),
-            a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED)),
+            a=decimal("-9.8", METRE_PER_SECOND_SQUARED) * Y_HAT2,
         )
         landing = scene.watch_position(ball.id, 0.0 * METRE, axis=1)
     scene.stop_when(landing)
@@ -63,9 +63,9 @@ def complementary_angles(scene):
     for angle in ("15", "30", "45", "60", "75"):
         ball = scene.add_object(
             f"{angle} degrees",
-            x=Vector2(0.0 * METRE, 0.0 * METRE),
+            x=Vector.zero(2, METRE),
             v=polar(decimal("20", METRE_PER_SECOND), degrees(decimal(angle, DIMENSIONLESS))),
-            a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED)),
+            a=decimal("-9.8", METRE_PER_SECOND_SQUARED) * Y_HAT2,
         )
         landing = scene.watch_position(ball.id, 0.0 * METRE, axis=1)
     scene.stop_when(landing)
@@ -79,7 +79,7 @@ def rolled_off_a_table(scene):
             name,
             x=Vector2(0.0 * METRE, decimal("1.225", METRE)),
             v=Vector2(decimal(along, METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-            a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED)),
+            a=decimal("-9.8", METRE_PER_SECOND_SQUARED) * Y_HAT2,
         )
         landing = scene.watch_position(ball.id, 0.0 * METRE, axis=1)
     scene.stop_when(landing)
@@ -92,7 +92,7 @@ def semi_parabola(scene):
         "Ball",
         x=Vector2(0.0 * METRE, decimal("44.1", METRE)),
         v=Vector2(decimal("10", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED)),
+        a=decimal("-9.8", METRE_PER_SECOND_SQUARED) * Y_HAT2,
     )
     scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))
 
@@ -102,15 +102,15 @@ def monkey_and_hunter(scene):
     scene.set_step_size(decimal("0.0001", SECOND))
     dart = scene.add_object(
         "Dart",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        x=Vector.zero(2, METRE),
         v=Vector2(decimal("20", METRE_PER_SECOND), decimal("10", METRE_PER_SECOND)),
-        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED)),
+        a=decimal("-9.8", METRE_PER_SECOND_SQUARED) * Y_HAT2,
     )
     monkey = scene.add_object(
         "Monkey",
         x=Vector2(decimal("20", METRE), decimal("10", METRE)),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED)),
+        v=Vector.zero(2, METRE_PER_SECOND),
+        a=decimal("-9.8", METRE_PER_SECOND_SQUARED) * Y_HAT2,
     )
     scene.stop_when(scene.watch_meeting(dart.id, monkey.id, axis=0))
 
@@ -122,7 +122,7 @@ def cliff_launch(scene):
         "Ball",
         x=Vector2(0.0 * METRE, decimal("30", METRE)),
         v=polar(decimal("15", METRE_PER_SECOND), degrees(decimal("30", DIMENSIONLESS))),
-        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED)),
+        a=decimal("-9.8", METRE_PER_SECOND_SQUARED) * Y_HAT2,
     )
     scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND, axis=1)
     scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))
@@ -155,15 +155,15 @@ def river_crossing(scene):
     scene.set_step_size(decimal("0.01", SECOND))
     scene.add_object(
         "Float",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        x=Vector.zero(2, METRE),
         v=Vector2(decimal("3", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED),
+        a=Vector.zero(2, METRE_PER_SECOND_SQUARED),
     )
     boat = scene.add_object(
         "Boat",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        x=Vector.zero(2, METRE),
         v=Vector2(decimal("3", METRE_PER_SECOND), decimal("4", METRE_PER_SECOND)),
-        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED),
+        a=Vector.zero(2, METRE_PER_SECOND_SQUARED),
     )
     scene.stop_when(scene.watch_position(boat.id, decimal("100", METRE), axis=1))
 
@@ -173,15 +173,15 @@ def rain_and_car(scene):
     scene.set_step_size(decimal("0.01", SECOND))
     scene.add_object(
         "Car",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        x=Vector.zero(2, METRE),
         v=Vector2(decimal("6", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED),
+        a=Vector.zero(2, METRE_PER_SECOND_SQUARED),
     )
     drop = scene.add_object(
         "Raindrop",
         x=Vector2(decimal("37.5", METRE), decimal("50", METRE)),
         v=Vector2(0.0 * METRE_PER_SECOND, decimal("-8", METRE_PER_SECOND)),
-        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED),
+        a=Vector.zero(2, METRE_PER_SECOND_SQUARED),
     )
     scene.stop_when(scene.watch_position(drop.id, 0.0 * METRE, axis=1))
 
@@ -191,14 +191,14 @@ def sideways_burn(scene):
     scene.set_step_size(decimal("0.001", SECOND))
     probe = scene.add_object(
         "Probe",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        x=Vector.zero(2, METRE),
         v=Vector2(decimal("10", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED),
+        a=Vector.zero(2, METRE_PER_SECOND_SQUARED),
     )
     scene.schedule_acceleration(
         probe.id,
         decimal("2", SECOND),
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("2", METRE_PER_SECOND_SQUARED)),
+        decimal("2", METRE_PER_SECOND_SQUARED) * Y_HAT2,
         until=decimal("7", SECOND),
     )
     scene.watch_velocity(probe.id, decimal("5", METRE_PER_SECOND), axis=1)
@@ -212,7 +212,7 @@ def galileos_chords(scene):
     for name, a, end in (
         (
             "Down the diameter",
-            Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED)),
+            decimal("-9.8", METRE_PER_SECOND_SQUARED) * Y_HAT2,
             "0",
         ),
         (
@@ -235,7 +235,7 @@ def galileos_chords(scene):
         ball = scene.add_object(
             name,
             x=Vector2(0.0 * METRE, decimal("19.6", METRE)),
-            v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+            v=Vector.zero(2, METRE_PER_SECOND),
             a=a,
         )
         end_of_chord = scene.watch_position(ball.id, decimal(end, METRE), axis=1)
@@ -247,7 +247,7 @@ def slanted_acceleration(scene):
     scene.set_step_size(decimal("0.001", SECOND))
     ball = scene.add_object(
         "Ball",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        x=Vector.zero(2, METRE),
         v=Vector2(decimal("10", METRE_PER_SECOND), decimal("14.7", METRE_PER_SECOND)),
         a=Vector2(
             decimal("-5", METRE_PER_SECOND_SQUARED), decimal("-9.8", METRE_PER_SECOND_SQUARED)
@@ -263,9 +263,9 @@ def thrown_at_a_wall(scene):
     scene.set_step_size(decimal("0.001", SECOND))
     ball = scene.add_object(
         "Ball",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        x=Vector.zero(2, METRE),
         v=Vector2(decimal("5", METRE_PER_SECOND), decimal("14.7", METRE_PER_SECOND)),
-        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED)),
+        a=decimal("-9.8", METRE_PER_SECOND_SQUARED) * Y_HAT2,
     )
     scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND, axis=1)
     scene.stop_when(scene.watch_position(ball.id, decimal("10", METRE), axis=0))
@@ -276,15 +276,15 @@ def passing_ships(scene):
     scene.set_step_size(decimal("0.01", SECOND))
     ship_a = scene.add_object(
         "Ship A",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        x=Vector.zero(2, METRE),
         v=Vector2(decimal("6", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED),
+        a=Vector.zero(2, METRE_PER_SECOND_SQUARED),
     )
     ship_b = scene.add_object(
         "Ship B",
         x=Vector2(decimal("120", METRE), decimal("30", METRE)),
         v=Vector2(decimal("-6", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
-        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED),
+        a=Vector.zero(2, METRE_PER_SECOND_SQUARED),
     )
     scene.watch_meeting(ship_a.id, ship_b.id, axis=0)
     scene.stop_at_time(decimal("20", SECOND))
@@ -297,15 +297,15 @@ def crossing_straight_over(scene):
     through_the_water = Vector2(decimal("-3", METRE_PER_SECOND), decimal("4", METRE_PER_SECOND))
     scene.add_object(
         "Float",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        x=Vector.zero(2, METRE),
         v=current,
-        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED),
+        a=Vector.zero(2, METRE_PER_SECOND_SQUARED),
     )
     boat = scene.add_object(
         "Boat",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        x=Vector.zero(2, METRE),
         v=through_the_water + current,
-        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED),
+        a=Vector.zero(2, METRE_PER_SECOND_SQUARED),
     )
     scene.stop_when(scene.watch_position(boat.id, decimal("100", METRE), axis=1))
 
@@ -317,15 +317,15 @@ def ball_from_a_moving_cart(scene):
     throw = Vector2(0.0 * METRE_PER_SECOND, decimal("9.8", METRE_PER_SECOND))
     scene.add_object(
         "Cart",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        x=Vector.zero(2, METRE),
         v=cart_velocity,
-        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED),
+        a=Vector.zero(2, METRE_PER_SECOND_SQUARED),
     )
     ball = scene.add_object(
         "Ball",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        x=Vector.zero(2, METRE),
         v=throw + cart_velocity,
-        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED)),
+        a=decimal("-9.8", METRE_PER_SECOND_SQUARED) * Y_HAT2,
     )
     scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND, axis=1)
     scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))

@@ -361,6 +361,29 @@ that is later divided by a number below 1 is outside this proof (Q1, fixed by F1
 
 The review checks each inequality, the binade-by-binade step with numbers, and the two citations.
 
+### F10b. The written form of a point (item 104; found in the F12d review)
+
+Change: in `written_range` (and `writtenRange` in `docs/guide/quantity.js`), a range of one point whose value the
+format's digits write exactly keeps those digits ("2", "0.5"); any other point is written as `repr(value)`, the
+shortest decimal that rounds back to it, with the least two-digit radius, rounded up, at or above |m′ − value| in
+integer ratios (F2's rule, item 77's digits). Today a point is written in the format's digits whether or not they
+are its value: the float nearest 1/3 prints "0.333333", and `Quantity(9.8, METRE)` prints "9.8 m" for
+9.800000000000000710542735760100185871124267578125 m.
+
+Test that fails first (`tests/test_tier0_units_and_margins.py`): for 2000 random one-point quantities, subnormal to
+near 1.7e308, with the specs "", ".3f" and ".2e", the written text read back in Fractions holds the value;
+`str(Quantity(1 / 3))` is "0.3333333333333333 ± 1.5e-17" (|m′ − v| = 1.483e-17 exactly; item 104's example
+gives 1.9e-17, which holds the point but is not the least two-digit radius) and `str(Quantity(0.5, METRE))` is "0.5 m".
+
+Assumption: A0.8 (the written figure is a range like any other), cited on the line of the comparison.
+
+Proof: a text "m′" with no radius stands for the one rational m′, so it holds the point v only when m′ = v exactly,
+which the integer ratios decide. Otherwise "m′ ± r′" holds v when r′ ≥ |m′ − v|, the comparison F2 already makes;
+`repr` gives the shortest m′ that rounds back to v, so |m′ − v| is at most half a step of v's grid.
+
+The review checks: every lesson, explainer and guide page that quotes an exact figure from a run is rebuilt (the
+text of each changed figure listed); `tests/test_viz_range_text.py` and `tests/test_guide.py` pass.
+
 ### F11. The exponential: any radius, its true domain, its tail in Quantity arithmetic (Q37, Q38, Q39)
 
 This sprint lands in the unified module of section 2, step 6, with the branch `wip/rigor-functions`; the

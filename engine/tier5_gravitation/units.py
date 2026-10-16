@@ -8,16 +8,27 @@ Sources: docs/tier_notes/tier5.md, "G, measured", "A planet, given by G M" and r
 """
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Dimension, Quantity
+from engine.tier0_kinematics_scalar.records import (
+    CODATA_2022,
+    IERS_2010_TABLE_1_1,
+    tt_compatible,
+)
 
 SIGMAS = 3  # a measured constant's range: three standard uncertainties either side (A5.2)
 
+# A5.2: CODATA 2022, from the record (Tier 0's re-opening 20); the range is three sigmas
 G = Quantity(
-    6.67430e-11, Dimension(length=3, time=-2, mass=-1), radius=SIGMAS * 0.00015e-11
-)  # A5.2
+    CODATA_2022["gravitational constant"].value.value,
+    Dimension(length=3, time=-2, mass=-1),
+    radius=SIGMAS * CODATA_2022["gravitational constant"].sigma.value,
+)
 
 GM = Dimension(length=3, time=-2)  # a gravitational parameter G M, m^3/s^2 (A5.43)
 _GM = GM
-EARTH_GM = Quantity(3.986004418e14, _GM, radius=SIGMAS * 8e5)  # A5.2
+# A5.2: a geocentric scene's GM is the TT-compatible figure of IERS Table 1.1's TCG value
+# (records.tt_compatible; item 107): GM_TT = GM_TCG (1 - L_G). Its range is its own three sigmas.
+EARTH_GM_TCG = IERS_2010_TABLE_1_1["GM of the Earth, TCG-compatible"]
+EARTH_GM = tt_compatible(EARTH_GM_TCG).range
 EARTH_RADIUS = Quantity(6371008.8, Dimension(length=1))
 # The Moon's G M, 4902.8001 km^3/s^2, sigma 1e-4 km^3/s^2. The GRAIL fields' headers on NASA's
 # PDS (grail-l-lgrs-5-rdr-v1, shadr, read 2026-10-08) give GL0660B 4902.80030556 +- 1.1e-5,
@@ -28,8 +39,12 @@ EARTH_RADIUS = Quantity(6371008.8, Dimension(length=1))
 MOON_GM = Quantity(4.9028001e12, _GM, radius=SIGMAS * 1e5)  # A5.2
 MOON_RADIUS = Quantity(1737400.0, Dimension(length=1))
 PLANETS = {"earth": (EARTH_GM, EARTH_RADIUS), "moon": (MOON_GM, MOON_RADIUS)}
-# The Sun's G M, TDB-compatible, 1e10 m^3/s^2 its standard uncertainty: IERS Conventions
-# (2010), Technical Note 36, Table 1.1. It raises the solar tide (tides.py, A5.2).
+# The Sun's G M, TDB-compatible, 1.32712440041e20 m^3/s^2. IERS Table 1.1 prints the TCB-compatible
+# 1.32712442099e20 with sigma 1e10, "computed from the TDB-compatible value" of DE421 by
+# x_TDB = x_TCB (1 - L_B): 1.32712442099e20 (1 - 1.550519768e-8) = 1.3271244004127e20, and the sigma
+# scales by the same factor, so 1e10 is the TDB value's sigma to 2 parts in 10^8. DE440's figure,
+# 1.32712440041279419e20 (records.DE440_SUN_GM, no uncertainty printed), lies 0.001 sigma from it.
+# It raises the solar tide (tides.py, A5.2).
 SUN_GM = Quantity(1.32712440041e20, _GM, radius=SIGMAS * 1e10)  # A5.2
 
 _RATE = Dimension(time=-1)  # an angle per second, rad/s: the radian is a ratio of lengths
@@ -48,6 +63,10 @@ SIDEREAL_RATES = {
 # Phi = -(G M/r)[1 - J2 (a_E/r)^2 P2(sin phi)] is defined with a_E (Heiskanen and Moritz,
 # Physical Geodesy, 1967, section 2-9). The Moon's J2 waits for GRAIL's coefficients
 # (docs/sources/TO_READ.md).
-EARTH_J2 = Quantity(1.0826359e-3, DIMENSIONLESS, radius=SIGMAS * 1e-10)  # A5.46
-EARTH_EQUATORIAL_RADIUS = Quantity(6378136.6, Dimension(length=1), radius=SIGMAS * 0.1)  # A5.46
+_J2_RECORD = IERS_2010_TABLE_1_1["J2 of the Earth, zero tide"]
+EARTH_J2 = Quantity(_J2_RECORD.value.value, DIMENSIONLESS, radius=SIGMAS * _J2_RECORD.sigma.value)  # A5.46
+_RADIUS_RECORD = IERS_2010_TABLE_1_1["equatorial radius of the Earth, zero tide"]
+EARTH_EQUATORIAL_RADIUS = Quantity(
+    _RADIUS_RECORD.value.value, Dimension(length=1), radius=SIGMAS * _RADIUS_RECORD.sigma.value
+)  # A5.46
 OBLATENESS = {"earth": (EARTH_J2, EARTH_EQUATORIAL_RADIUS)}  # A5.46: degree 2, by planet

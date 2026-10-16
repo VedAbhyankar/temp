@@ -19,7 +19,8 @@ from engine.tier0_kinematics_scalar.quantity import (
 )
 from engine.tier1_vectors import curvilinear
 from engine.tier1_vectors.angles import PI, degrees, polar
-from engine.tier1_vectors.vector import Vector2
+from engine.tier1_vectors.polygon import polygon_path
+from engine.tier1_vectors.vector import Y_HAT2, Vector, Vector2
 from simulation.datasets.huygens_centrifuga import HUYGENS_G
 from simulation.datasets.moon_test import (
     MOON_MEAN_DISTANCE,
@@ -33,7 +34,7 @@ from simulation.presets.preset import Preset
 def uniform_circle(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.01", SECOND))
-    centre = Vector2(0.0 * METRE, 0.0 * METRE)
+    centre = Vector.zero(2, METRE)
     stone = curvilinear.circle(centre, decimal("2", METRE), Quantity(0.0), decimal("3", SECOND**-1))
     scene.add_path("Stone", stone, pole=centre)
     scene.stop_at_time(decimal("2.1", SECOND))
@@ -42,7 +43,7 @@ def uniform_circle(scene):
 def wheel_spun_up(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.01", SECOND))
-    hub = Vector2(0.0 * METRE, 0.0 * METRE)
+    hub = Vector.zero(2, METRE)
     valve = curvilinear.circle(
         hub, decimal("0.336", METRE), Quantity(0.0), 0.0 * SECOND**-1, decimal("4", SECOND**-2)
     )
@@ -69,9 +70,9 @@ def projectile_decomposed(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
     ball = curvilinear.constant_acceleration(
-        Vector2(0.0 * METRE, 0.0 * METRE),
+        Vector.zero(2, METRE),
         polar(decimal("20", METRE_PER_SECOND), degrees(decimal("45", DIMENSIONLESS))),
-        Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED)),
+        decimal("-9.8", METRE_PER_SECOND_SQUARED) * Y_HAT2,
     )
     scene.add_path("Ball", ball)
     scene.stop_at_time(decimal("2.886", SECOND))
@@ -81,7 +82,7 @@ def cycloid_cusp(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
     rim = curvilinear.cycloid(
-        Vector2(0.0 * METRE, 0.0 * METRE), decimal("0.336", METRE), decimal("20", SECOND**-1)
+        Vector.zero(2, METRE), decimal("0.336", METRE), decimal("20", SECOND**-1)
     )
     scene.add_path("Valve", rim)
     scene.stop_at_time(decimal("0.628", SECOND))
@@ -90,7 +91,7 @@ def cycloid_cusp(scene):
 def moon_centripetal(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("3600", SECOND))
-    earth = Vector2(0.0 * METRE, 0.0 * METRE)
+    earth = Vector.zero(2, METRE)
     moon = curvilinear.circle(
         earth, MOON_MEAN_DISTANCE, Quantity(0.0), 2.0 * PI / MOON_SIDEREAL_PERIOD
     )  # the fact sheet's figures, datasets/moon_test.py (P1)
@@ -103,23 +104,35 @@ def moon_as_newton(scene):
     Picard's radius, once round in 27 d 7 h 43 min. Read from simulation/datasets/moon_test.py (Pass 1, P2)."""
     scene.set_axes(2)
     scene.set_step_size(decimal("3600", SECOND))
-    earth = Vector2(0.0 * METRE, 0.0 * METRE)
+    earth = Vector.zero(2, METRE)
     moon = curvilinear.circle(earth, newton_distance(), Quantity(0.0), 2.0 * PI / newton_period())
     scene.add_path("Moon", moon, pole=earth)
     scene.stop_at_time(decimal("2361600", SECOND))
 
 
+def newtons_polygon(scene):
+    """Newton's polygon (Principia, Book I, Prop. 1): four bodies without a mass kicked toward the Earth at 6, 12, 24 and
+    48 equal intervals of one month's turn about the Moon's circle (Pass 1, P7)."""
+    scene.set_axes(2)
+    scene.set_step_size(decimal("3600", SECOND))
+    earth = Vector.zero(2, METRE)
+    for n in (6, 12, 24, 48):
+        scene.add_path(f"{n} kicks a turn", polygon_path(earth, MOON_MEAN_DISTANCE, MOON_SIDEREAL_PERIOD, n),
+                       pole=earth)
+    scene.stop_at_time(MOON_SIDEREAL_PERIOD)
+
+
 def huygens_centrifuga(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    centre = Vector2(0.0 * METRE, 0.0 * METRE)
+    centre = Vector.zero(2, METRE)
     speed = sqrt(HUYGENS_G * decimal("1", METRE))  # √(g r), g as Huygens printed it (P3)
     ball = curvilinear.circle(centre, decimal("1", METRE), Quantity(0.0), speed / decimal("1", METRE))
     scene.add_path("Ball on the circle", ball, pole=centre)
     stone = scene.add_object(
         "Stone let fall",
         x=Vector2(decimal("2", METRE), decimal("0.5", METRE)),
-        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        v=Vector.zero(2, METRE_PER_SECOND),
         a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, -HUYGENS_G),
     )
     scene.watch_position(stone.id, 0.0 * METRE, axis=1)
@@ -130,7 +143,7 @@ def s_bend(scene):
     scene.set_axes(2)
     scene.set_step_size(decimal("0.01", SECOND))
     road = curvilinear.sine(
-        Vector2(0.0 * METRE, 0.0 * METRE),
+        Vector.zero(2, METRE),
         decimal("15", METRE_PER_SECOND),
         decimal("20", METRE),
         PI / decimal("100", METRE),
@@ -169,6 +182,10 @@ TIER1_CURVILINEAR_PRESETS = [
             "60 Earth semidiameters by Picard's radius, once round in 27 d 7 h 43 min: about "
             "1018 m/s and 2.7086 mm/s², 0.54 % below the modern run.", moon_as_newton, "Moon",
             "86400"),
+    _preset("NEWTONS_POLYGON", "Newton's polygon: kicks at equal intervals",
+            "Four kicks toward the Earth per turn, 6, 12, 24 and 48, on the Moon's circle: each polygon's gap "
+            "from the circle lies within its model error R(ωΔt)²/8, and its triangles from the centre are equal.",
+            newtons_polygon, "6 kicks a turn", "86400"),
     _preset("HUYGENS_CENTRIFUGA", "Huygens's De vi centrifuga",
             "A ball on a 1 m circle at the speed a stone gains falling half the radius: its "
             "acceleration v²/r is g, 9.8 m/s².", huygens_centrifuga, "Ball on the circle",
