@@ -13,7 +13,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     decimal,
 )
 from engine.tier1_vectors import helix
-from engine.tier1_vectors.vector import Vector2, Vector3
+from engine.tier1_vectors.vector import Y_HAT2, Vector, Vector2, Vector3
 from simulation.presets.preset import Preset
 
 ZERO = 0.0 * METRE
@@ -56,7 +56,7 @@ def flat_cross_product(scene):
         "Ball",
         x=Vector2(decimal("4", METRE), decimal("3", METRE)),
         v=Vector2(decimal("-2", METRE_PER_SECOND), decimal("6", METRE_PER_SECOND)),
-        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED)),
+        a=decimal("-9.8", METRE_PER_SECOND_SQUARED) * Y_HAT2,
     )
     scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))
 
