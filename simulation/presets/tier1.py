@@ -297,15 +297,15 @@ def crossing_straight_over(scene):
     through_the_water = Vector2(decimal("-3", METRE_PER_SECOND), decimal("4", METRE_PER_SECOND))
     scene.add_object(
         "Float",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        x=Vector.zero(2, METRE),
         v=current,
-        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED),
+        a=Vector.zero(2, METRE_PER_SECOND_SQUARED),
     )
     boat = scene.add_object(
         "Boat",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        x=Vector.zero(2, METRE),
         v=through_the_water + current,
-        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED),
+        a=Vector.zero(2, METRE_PER_SECOND_SQUARED),
     )
     scene.stop_when(scene.watch_position(boat.id, decimal("100", METRE), axis=1))
 
@@ -317,15 +317,15 @@ def ball_from_a_moving_cart(scene):
     throw = Vector2(0.0 * METRE_PER_SECOND, decimal("9.8", METRE_PER_SECOND))
     scene.add_object(
         "Cart",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        x=Vector.zero(2, METRE),
         v=cart_velocity,
-        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED),
+        a=Vector.zero(2, METRE_PER_SECOND_SQUARED),
     )
     ball = scene.add_object(
         "Ball",
-        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        x=Vector.zero(2, METRE),
         v=throw + cart_velocity,
-        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED)),
+        a=decimal("-9.8", METRE_PER_SECOND_SQUARED) * Y_HAT2,
     )
     scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND, axis=1)
     scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))
