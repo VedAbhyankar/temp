@@ -7,7 +7,7 @@ statistical: no measurement proves a range. Conventions: docs/DATA.md.
 
 import math
 
-from engine.tier0_kinematics_scalar.quantity import Quantity, decimal, require
+from engine.tier0_kinematics_scalar.quantity import Quantity, decimal, require, sqrt
 from engine.tier0_kinematics_scalar.records import (  # noqa: F401  (re-exported, as before)
     KINDS,
     QUARTILE,
@@ -24,6 +24,7 @@ from engine.tier0_kinematics_scalar.records import (  # noqa: F401  (re-exported
 
 DISCOVERY = 5  # beyond five, a theory disagrees with a measurement (A0.40)
 VERDICTS = ("agrees", "in tension", "disagrees", "undecided")
+MODEL_BASES = ("first omitted term", "sourced estimate", "fit residual")  # A0.40, DATA.md
 LIMIT_VERDICTS = ("allowed", "excluded")  # a prediction beside an upper limit (A0.40)
 
 
@@ -51,6 +52,33 @@ def scatter_estimated(labels, values, dimension, model, predictions, fitted, sou
     ]
 
 
+class ModelError:
+    """A truncated theory's own error, a labelled standard uncertainty in the prediction's dimension.
+
+    size: a quantity at or above zero, in the prediction's dimension;
+    basis: "first omitted term" (the size of the next term, where it is computed),
+    "sourced estimate" (an estimate of its size taken from a cited source, the residual being
+    judged excluded as a source) or "fit residual" (a fitted model's residual standard
+    deviation); source: where the size comes from, in words (A0.40, docs/DATA.md,
+    "A model's own error")."""
+
+    __slots__ = ("size", "basis", "source")
+
+    def __init__(self, size, basis, source):
+        if not isinstance(size, Quantity):
+            raise TypeError(f"a model error is a quantity, not {size!r}")
+        if basis not in MODEL_BASES:  # A0.40: the basis is one of the three, so it is labelled
+            raise ValueError(f"a model error's basis is one of {MODEL_BASES}, not {basis!r} (A0.40)")
+        if size.lower < 0.0:  # A0.40: a standard uncertainty is not below zero
+            raise ValueError(f"a model error is at or above zero, not {size!r} (A0.40)")
+        if not source:  # A0.40: no figure without its source
+            raise ValueError("a model error names its source (A0.40)")
+        self.size, self.basis, self.source = size, basis, source
+
+    def __repr__(self):
+        return f"ModelError({self.size}, {self.basis!r})"
+
+
 class Comparison:
     """A prediction set beside a measurement.
 
@@ -60,32 +88,57 @@ class Comparison:
     "undecided" with no sigma (separation and least None). Beside an upper limit, separation
     and least are |prediction| over the limit, and the verdict "allowed" (least <= 1) or
     "excluded".
+    sigma: the measurement's standard uncertainty; model_error: the ModelError given, or None;
+    combined: sqrt(sigma^2 + m^2), the uncertainty the separation is read in (None without a
+    model error, or without a sigma).
     """
 
-    __slots__ = ("theory", "prediction", "measurement", "separation", "least", "verdict")
+    __slots__ = (
+        "theory", "prediction", "measurement", "separation", "least", "verdict",
+        "sigma", "model_error", "combined",
+    )  # fmt: skip
 
-    def __init__(self, theory, prediction, measurement, separation, least, verdict):
+    def __init__(
+        self, theory, prediction, measurement, separation, least, verdict,
+        sigma=None, model_error=None, combined=None,
+    ):  # fmt: skip
         self.theory, self.prediction, self.measurement = theory, prediction, measurement
         self.separation, self.least, self.verdict = separation, least, verdict
+        self.sigma, self.model_error, self.combined = sigma, model_error, combined
 
     def __repr__(self):
         return f"Comparison({self.theory!r}, {self.measurement.label!r}: {self.verdict})"
 
 
-def compare(theory, prediction, measurement):
+def compare(theory, prediction, measurement, model_error=None):
     """How far a theory's prediction lies from a measurement, in its standard uncertainties.
 
     The verdict is statistical (A0.40): agreement within SIGMAS, disagreement beyond DISCOVERY.
+
+    model_error: a ModelError of a truncated theory. Its size m and the measured sigma are
+    standard uncertainties of independent errors, so the separation is read in
+    sigma_c = sqrt(sigma^2 + m^2) (JCGM 100:2008, section 5.1.2). A measured bound has no sigma:
+    the model error then widens the prediction's range by m, one standard uncertainty.
     """
     require(prediction, measurement.value.dimension, "a prediction")
+    if model_error is not None:
+        require(model_error.size, measurement.value.dimension, "a model error")
     if isinstance(measurement, UpperLimit):  # A0.40: some value allowed lies below the bound
+        if model_error is not None:  # A0.40: the model's error widens what the prediction allows
+            prediction = prediction.widened_by(model_error.size)
         share = abs(prediction) / measurement.value
         least = max(share.lower, 0.0)
         verdict = "allowed" if least <= 1.0 else "excluded"
         return Comparison(theory, prediction, measurement, share.value, least, verdict)
     if measurement.sigma is None:  # A0.40: a figure with no known uncertainty decides nothing
-        return Comparison(theory, prediction, measurement, None, None, "undecided")
-    ratio = abs(prediction - measurement.value) / measurement.sigma
+        return Comparison(theory, prediction, measurement, None, None, "undecided",
+                          None, model_error)  # fmt: skip
+    sigma = measurement.sigma
+    combined = None
+    if model_error is not None:  # A0.40: independent errors add in quadrature
+        combined = sqrt(sigma * sigma + model_error.size * model_error.size)
+        sigma = combined
+    ratio = abs(prediction - measurement.value) / sigma
     least = max(ratio.lower, 0.0)
     if least <= SIGMAS:  # A0.40: some value the prediction allows lies within SIGMAS sigma
         verdict = "agrees"
@@ -93,7 +146,8 @@ def compare(theory, prediction, measurement):
         verdict = "disagrees"
     else:
         verdict = "in tension"
-    return Comparison(theory, prediction, measurement, ratio.value, least, verdict)
+    return Comparison(theory, prediction, measurement, ratio.value, least, verdict,
+                      measurement.sigma, model_error, combined)  # fmt: skip
 
 
 class Dataset:

@@ -346,3 +346,8 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
      each sub-step's ranges; only past the cap does the step carry the outcomes' covering range, and it refuses
      (A4.4) only where the bodies' centres may coincide. Bodies that touch exactly (a resting contact, a billiard
      break) are decided as touching. The coordinator names this an Opus sprint.
+109. Decided by the coordinator under item 94, a zero's sign. Rewriting Tier 1's presets in vector notation (a scalar
+     times a basis vector) left −0.0 where the component form held +0.0, so 16 presets differ bit for bit only in the
+     sign of a zero. A quantity's value and ends hold +0.0 for every zero (as F8 made every zero input +0.0): the
+     constructor normalises −0.0, so readings and written ranges never show "−0", and the rewrite's presets are
+     identical bit for bit. IEEE arithmetic inside an operation is untouched.
