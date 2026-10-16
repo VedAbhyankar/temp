@@ -258,7 +258,7 @@ def figure_eight(scene):
             name,
             x=Vector2(decimal(x, METRE), decimal(y, METRE)),
             v=Vector2(decimal(vx, METRE_PER_SECOND), decimal(vy, METRE_PER_SECOND)),
-            mass=decimal("14982844643", KILOGRAM),
+            mass=decimal("14982844643", KILOGRAM),  # chosen: three equal bodies of the figure eight
         )
     scene.stop_at_time(decimal("6.33", SECOND))
 
@@ -272,8 +272,8 @@ def fall_from_the_moons_distance(scene):
         "Earth",
         x=Vector2(0.0 * METRE, 0.0 * METRE),
         v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("5.972e24", KILOGRAM),
-        radius=decimal("6371000", METRE),
+        gm=EARTH_GM,
+        radius=EARTH_RADIUS,
     )
     probe = scene.add_body(
         "Probe",
@@ -310,8 +310,8 @@ def orbit_raising_burn(scene):
         "Earth",
         x=Vector2(0.0 * METRE, 0.0 * METRE),
         v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("5.972e24", KILOGRAM),
-        radius=decimal("6371000", METRE),
+        gm=EARTH_GM,
+        radius=EARTH_RADIUS,
     )
     satellite = scene.add_body(
         "Satellite",

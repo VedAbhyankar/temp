@@ -17,3 +17,10 @@ def test_the_earth_moon_and_sun_bodies_of_tier5_lines_1_to_240_are_given_by_thei
     found = [(number, text.strip()) for number, text in enumerate(lines[:240], start=1)
              if any(literal in text for literal in LITERALS) and "chosen" not in text]
     assert found == [], found
+
+
+def test_the_planets_of_tier5_lines_240_to_691_are_given_by_their_gm_or_labelled_chosen():
+    lines = (ROOT / "simulation" / "presets" / "tier5.py").read_text(encoding="utf-8").splitlines()
+    found = [(number, text.strip()) for number, text in enumerate(lines[239:691], start=240)
+             if any(literal in text for literal in LITERALS) and "chosen" not in text]
+    assert found == [], found
