@@ -68,10 +68,13 @@ ASSUMPTIONS = (
             f"{_GRAVITY}.force",
             "engine.tier5_gravitation.fields.checked_power",
             "engine.tier5_gravitation.fields.Gravitation.pair_force",
+            "engine.tier5_gravitation.perihelion.advance_per_century",
         ],
         [
             f"{_TESTS}test_gravitation_is_g_m1_m2_over_r_squared_equal_and_opposite_along_the_line"
-            "_between"
+            "_between",
+            "tests/test_tier5_perihelion.py::test_an_orbit_that_is_not_bound_has_no_perihelion"
+            "_advance_to_state",
         ],
     ),
     Assumption(
