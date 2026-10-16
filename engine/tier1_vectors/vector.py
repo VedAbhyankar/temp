@@ -322,3 +322,19 @@ def agrees(a, b):
         a._match(b, "compare") if isinstance(a, Vector) else b._match(a, "compare")
         return all(quantities_agree(p, q) for p, q in zip(a.components, b.components))
     return quantities_agree(a, b)
+
+
+def basis(axis, axes):
+    """The unit vector along `axis` of a space of `axes` axes: one in that component, zero in the others (A1.10).
+
+    Two and three axes are the spaces Tier 1 holds (A1.2); `axis` counts from zero.
+    """
+    if axes not in (2, 3):  # A1.2: two or three axes
+        raise AxisCountError(f"a basis vector is taken in two axes or three, not {axes}")
+    if not 0 <= axis < axes:
+        raise ValueError(f"axis {axis} is not one of the {axes} axes")
+    return Vector(*(Quantity(1.0 if i == axis else 0.0) for i in range(axes)))
+
+
+X_HAT2, Y_HAT2 = basis(0, 2), basis(1, 2)  # the plane: x along, y up (A1.10)
+X_HAT, Y_HAT, Z_HAT = basis(0, 3), basis(1, 3), basis(2, 3)  # space: x, y, z (A1.10)

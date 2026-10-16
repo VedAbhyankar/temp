@@ -27,13 +27,13 @@ from engine.tier0_kinematics_scalar.quantity import (
     require,
 )
 from engine.tier1_vectors.angles import PI, cos, polar as directed, reduced, sin
-from engine.tier1_vectors.vector import AxisCountError, Vector, Vector2
+from engine.tier1_vectors.vector import AxisCountError, Vector, Vector2, Y_HAT2
 
 PER_SECOND = SECOND**-1  # a rate of turning, rad/s, a radian being a plain number (A1.9)
 PER_SECOND_SQUARED = SECOND**-2
 ONE = Quantity(1.0)
 ALONG = Vector2(ONE, Quantity(0.0))  # x̂, the unit vector along the ground
-UP = Vector2(Quantity(0.0), ONE)  # ŷ, the unit vector up (A1.10)
+UP = Y_HAT2  # ŷ, the unit vector up in the plane (A1.10)
 QUARTER_TURN = PI * 0.5
 
 
