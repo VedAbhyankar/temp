@@ -119,7 +119,7 @@ detail is `docs/plans/rigor_sweep.md`, section 7). `docs/plans/status.md` gives 
 | 11c | Fields that move: Maxwell's equations on a Yee grid, retarded fields | main | Built, lesson on main. 13 presets. | functions audit S3 merged; Opus audit queued |
 | 11d | Optics: rays as a limit of waves, interference, diffraction | main | Built, lesson on main. 23 presets. | functions audit S18 to S19 later; Opus audit queued |
 | 12 | Statistical mechanics and thermodynamics | main | Built, lesson on main. 52 presets. | functions audit S13 later; Opus audit queued (the largest tool count, 351) |
-| 13a | Continuum mechanics: diffusion, advection, projection, the cavity | main to 13a.2; `wip/tier13a` beyond | Slices 13a.0 to 13a.2 on main. 2 presets. | tool findings only; Opus audit queued |
+| 13a | Continuum mechanics: diffusion, advection, projection, the cavity | main | Slices 13a.0 to 13a.2.2 and the flows as Scene systems on main (merged 2026-10-16, item 110). 4 presets. | Opus audit done (`docs/rigor/tier13a_audit.md`); its sprints and the merged branch's B1 to B4 open |
 | 13b | Special relativity | main | Built, lesson on main. 17 presets. | functions audit S6 open; Opus audit queued |
 | 14a to 14e | Waves of matter, the atom, spin and entanglement, quantum statistics, nuclei | branches | First slices built, physics passed Opus review; frozen until swept | `complex`, tuple matrices and private transforms to be replaced (`mathematics_advanced.md` 2.1 to 2.3); Opus audit queued |
 | 15a to 15d | Clocks in gravity, geodesics, light, gravitational waves | branches | First slices built, physics passed review (15d's slice 3 saved) | Opus audit queued |
@@ -323,6 +323,9 @@ State of the work when it stopped:
   the prepare lanes for 14b to 14e (`prep/tier14b` ready at 98d5484f) and 15a to 15d, review lane B (contacts, then
   preparing 16a on). Rear: the Tier 0 and Tier 1 builders and review lane A. The book's prose goes to another writer;
   the session writes no more of it.
+- 2026-10-16, merge lane. Tier 13a's branch merged by the gate of item 110: Ghia's figures moved into the record
+  `GHIA_1982` (UNVERIFIED, least counts 1e-5 and 1e-4), the flows' readings, view and explainers labelled estimates;
+  open on `main`: B1 to B4 and Sprint 20's reading of Table I (`docs/rigor/tier13a_audit.md`, section 6.1).
 
 The other sessions of the first account, all idle (the new account cannot reach them; the owner can):
 
