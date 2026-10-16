@@ -42,3 +42,19 @@ def test_the_metric_gamma_is_one_and_cassini_agrees_within_one_sigma():
     evidence = shapiro.cassini_evidence()
     assert evidence["gamma_minus_one"] == 0.0
     assert math.isclose(evidence["sigma_vs_cassini"], -2.1 / 2.3)
+
+
+def test_the_turning_point_is_the_root_for_every_impact_parameter_above_capture():
+    """D3 (tier15c_audit): the bisection started on [b - r_s, b], which holds the root only for
+    b of about 2.8 r_s or more; just above capture (b = 3√3/2 r_s ≈ 2.598 r_s) the root lies
+    below b - r_s and the bisection returned b - r_s. The root r0 solves b = r0/sqrt(1 - r_s/r0),
+    so it is checked by substitution, and its bracket must hold it (A15b.1)."""
+    rs = 2.0 * GM / (C * C)
+    for b_over_rs in (2.61, 2.7, 2.8, 3.0, 10.0):
+        b = b_over_rs * rs
+        lo, hi = shapiro.turning_bracket(GM, b, C)
+        root = shapiro.turning_radius(GM, b, C)
+        assert lo <= root <= hi
+        assert hi - lo < 1e-9 * b  # the bracket's width is the range
+        back = root / math.sqrt(1.0 - rs / root)
+        assert abs(back - b) / b < 1e-12, (b_over_rs, back / rs)

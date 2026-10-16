@@ -39,14 +39,14 @@ DECLARED_ROUND_TRIP_ERROR = 3e-10
 
 def _rs(gm, c):
     if gm <= 0.0 or c <= 0.0:
-        raise ValueError("GM and c are above zero (A15b.1)")
+        raise ValueError("GM and c are above zero (A15c.1)")  # A15c.1: a static, spherical mass
     return 2.0 * gm / (c * c)
 
 
 def closed_form_round_trip(gm, r_e, r_p, b, c=C_SPEED, gamma=1.0):
     """(1 + γ)(2GM/c³) ln(4 r_E r_P / b²), seconds: the first-order round trip against the isotropic chord."""
-    if min(gm, r_e, r_p, b, c) <= 0.0:
-        raise ValueError("GM, r_E, r_P, b and c are above zero")
+    if min(gm, r_e, r_p, b, c) <= 0.0:  # A15c.3: the straight-line (chord) baseline of the first order
+        raise ValueError("GM, r_E, r_P, b and c are above zero (A15c.3)")
     return (1.0 + gamma) * 2.0 * gm / (c * c * c) * math.log(4.0 * r_e * r_p / (b * b))
 
 
@@ -64,30 +64,41 @@ def schwarzschild_constant_round_trip(gm, c=C_SPEED):
     return 2.0 * _rs(gm, c) / c
 
 
-def turning_radius(gm, b, c=C_SPEED):
-    """The closest approach r0 of a null ray with impact parameter b: the root of r0³ − b² r0 + b² r_s = 0
-    between b − r_s and b, by bisection (r0 ≈ b − r_s/2; the cubic is increasing there)."""
+def turning_bracket(gm, b, c=C_SPEED):
+    """The bracket (lo, hi) that holds the closest approach r0 of a null ray with impact parameter b,
+    the largest root of r0³ − b² r0 + b² r_s = 0 (A15b.1), its width the range.
+
+    g(r) = r³ − b² r + b² r_s has its minimum at r = b/√3, where g(b/√3) = b²(r_s − 2b/(3√3)) is
+    negative exactly when b > (3√3/2) r_s (above capture), and g(b) = b² r_s is positive. So g is
+    negative at lo = b/√3 and positive at hi = b, and increasing on [lo, hi]: the root lies between
+    them. The bracket is halved 200 times, to adjacent floats."""
     rs = _rs(gm, c)
-    if b <= 1.5 * math.sqrt(3.0) * rs:  # A15b.1: below b = (3√3/2) r_s the ray is captured
-        raise ValueError("the ray is captured: b is at most (3√3/2) r_s (A15b.1)")
-    lo, hi = b - rs, b
+    if b <= 1.5 * math.sqrt(3.0) * rs:  # A15c.2: below b = (3√3/2) r_s the exact field has no turning point
+        raise ValueError("the ray is captured: b is at most (3√3/2) r_s (A15c.2)")
 
     def g(r):
         return r * r * r - b * b * r + b * b * rs
 
+    lo, hi = b / math.sqrt(3.0), b
     for _ in range(200):
         mid = 0.5 * (lo + hi)
         if g(mid) > 0.0:
             hi = mid
         else:
             lo = mid
+    return lo, hi
+
+
+def turning_radius(gm, b, c=C_SPEED):
+    """The closest approach r0 of a null ray with impact parameter b: the midpoint of turning_bracket."""
+    lo, hi = turning_bracket(gm, b, c)
     return 0.5 * (lo + hi)
 
 
 def _simpson_from_turning_point(gm, b, r, c, intervals, kernel):
     """∫ from r0 to r of kernel(r', r0) / sqrt(Q(r')) dr', with r' = r0 + X² t² and Q = r'² + r' r0 + r0² − b²."""
-    if r <= b or intervals < 2 or intervals % 2:
-        raise ValueError("r exceeds b and the Simpson count is even and at least 2")
+    if r <= b or intervals < 2 or intervals % 2:  # A15c.4: an observer at rest beyond the closest approach
+        raise ValueError("r exceeds b and the Simpson count is even and at least 2 (A15c.4)")
     r0 = turning_radius(gm, b, c)
     x_squared = r - r0
 
