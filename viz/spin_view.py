@@ -146,9 +146,9 @@ def paint_pairs(painter, box, row, ink):
     if math.isnan(row["S"]):
         _footer(painter, box, "no pairs yet", ink)
         return
-    local_gap = (row["S"] - row["bounds"]["local"]) / row["sigma S"]
-    quantum_gap = (row["S"] - row["bounds"]["quantum"]) / row["sigma S"]
+    gaps = row["gaps"]  # the readings' gaps in sigma, each a statistical estimate (spin_readings)
     _footer(painter, box,
             f"S = {number(row['S'], 4)} ± {number(row['sigma S'], 3)}: "
-            f"{number(local_gap, 3)} σ above 2, {number(quantum_gap, 3)} σ from 2√2; statistical estimates",
+            f"{number(gaps['local'], 3)} σ above 2, {number(gaps['quantum'], 3)} σ from 2√2; "
+            f"{gaps['estimate'].split(':')[0]}",
             ink)  # fmt: skip

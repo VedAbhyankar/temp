@@ -22,6 +22,7 @@ from simulation.spin_readings import (
     LOCAL_BOUND,
     QUANTUM_BOUND,
     SETTING_LABELS,
+    sigma_gaps,
     spin_beam_readings,
     spin_pair_readings,
 )
@@ -1006,6 +1007,7 @@ def spin_pair_row(scene, name):
         "S": found["S"],
         "sigma S": found["sigma S"],
         "bounds": {"local": LOCAL_BOUND, "quantum": QUANTUM_BOUND},
+        "gaps": sigma_gaps(found["S"], found["sigma S"]),
         "estimate": found["estimate"],
     }
 
