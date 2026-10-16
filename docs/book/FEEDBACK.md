@@ -1,0 +1,203 @@
+# The book's ledger of feedback
+
+Every fix, complaint, comment and rule the owner has given on the book, gathered from every note and from the
+documents of the sessions that wrote it (owner item 113, `docs/plans/owner_notes_2026-10-11.md`;
+`docs/plans/consolidation.md`, section 3). Each entry gives its source, what it asks, and its state in the text on
+`main` at `aea1e7dd` (2026-10-17): met, partly, or unmet, with a place that shows the state. The chapters are
+rewritten against this ledger, Chapter 1 first; a rewrite updates the state of each entry it meets, in the commit
+that meets it.
+
+Read this file with `docs/book/STYLE.md` (the style sheet), `docs/book/OUTLINE.md` (the architecture),
+`docs/book/README.md` (the build's directives) and `docs/book/SPEC.md` on `wip/book-spec` (9d9099b9, unmerged), the
+book session's restructuring of the notes up to item 61 into checkable rules B1.1 to B8.3. The ledger takes every
+SPEC rule in, cites it, and adds what came after it: items 72 to 113, the relay of the sweep, the owner's judgement
+of 2026-10-16 and the faults counted on the present text.
+
+## Sources and their keys
+
+| Key | Source |
+| --- | --- |
+| 07.k | `docs/plans/owner_notes_2026-10-07.md`, "The book", item k (1 to 5) |
+| 07w.k | the same file, "Later the same day", item k (6 to 11) |
+| 07i.k | the same file, "The nature of interactions", item k (1 to 5) |
+| 07h.k | the same file, "Every historical example a preset", item k (1, 2) |
+| 07g | the same file, "The guide" |
+| 07m | the same file, "Measurement" (the profile for Appendix A) |
+| 08s.k | `docs/plans/owner_notes_2026-10-08.md`, "The book: self-contained", item k (1 to 6) |
+| 08.k | the same file, the numbered series, item k (1 to 24) |
+| 09.k | `docs/plans/owner_notes_2026-10-09.md`, item k (25 to 57) |
+| 11.k | `docs/plans/owner_notes_2026-10-11.md`, item k (58 to 113) |
+| CL | `CLAUDE.md`, "The owner's standing directives", the book's lines |
+| ST | `docs/STYLE.md` |
+| BS | `docs/book/STYLE.md`, by section |
+| OL | `docs/book/OUTLINE.md` |
+| RW.k | `docs/book/REWORK.md`, step k |
+| RM | `docs/book/README.md` |
+| LA | `docs/book/LAYOUT_AUDIT.md`, by section or row |
+| SP | `docs/book/SPEC.md` on `wip/book-spec`, by rule |
+| REL | `docs/plans/book_relay.md`, by date and row |
+| DC | `docs/plans/discrete_to_continuous.md`, section 4 |
+| HR | `docs/plans/history_roadtree.md` |
+| CO | `docs/plans/consolidation.md`, section 3 (the owner's judgement of 2026-10-16) |
+| RV | the review record in `.claude/skills/delegation/SKILL.md`, by date and task |
+| HO | `HANDOVER.md`, the book's rows |
+
+## 1. Structure and argument
+
+| Id | Source | What it asks | State | Where |
+| --- | --- | --- | --- | --- |
+| S1 | CO; 11.111; 11.113 | A chapter is one argument that runs from its opening question to its answer; each section takes up what the last left open. The owner's words of 2026-10-16: "a disjointed set of technical explanations grouped under a farce of a chapter" | unmet | Chapter 1: ten sections set side by side (the number line, base two, four forms, binary64, the reals, interval arithmetic, scalars, dimensions, measured numbers, dependency), joined by no question; Section 1.6 on the reals answers nothing the chapter has asked |
+| S2 | 09.49; SP B2.19; SP B6.14 | Each idea built on what came before it, with the link that joins them; each concept gets motivation, definition, derivation or measurement, and a worked number before the next | unmet | Chapter 14, Section 14.1: superposition, wavenumber, dispersion, phase and group speed in two paragraphs; Chapter 19, Section 19.2 |
+| S3 | 09.33; SP B2.2 | Every section motivated in place: the problem first, then its history, then its mathematics | partly | Chapter 1, Section 1.3 "Base two" opens on "A computer counts in base two", a fact with no problem behind it |
+| S4 | BS Structure; SP B2.1 | The opening: an experiment, measurement, problem or failure the record shows, posed so the reader wants the answer, then the order the chapter follows | partly | Chapter 1 opens on the Patriot (met); its third paragraph lists the sections in turn, which is padding (SP B6.13) |
+| S5 | 11.59; SP B1.5; SP B2.16; SP B6.13 | No per-chapter template: no thread paragraph, no "what we gain", no closing formula repeated chapter by chapter | unmet | "What … establishes" closes Chapters 1 to 6, 10, 11, 13, 14, 17, 19, 22 and Interlude A; "Three threads of the book run through it" (Chapter 13, ¶2); "Four threads of the book meet here" (Chapter 22, ¶3) |
+| S6 | 11.59; OL; DC | The six threads (what we can know; invariance and conservation; action at a distance; integration; history; discrete to continuous) are the book's unity, taken up where the argument reaches them | partly | Thread 6 (discrete to continuous) is absent from Chapter 1's real line and float, where OUTLINE places its first passage |
+| S7 | 07w.7; 09.50; SP B2.15 | Few forward references: a chapter complete in itself; a result used before its chapter is moved earlier or derived where used; a pointer ahead once, by chapter, where the argument does not rest on it | partly | Chapter 1, Example 1.2 rests on t = √(2h/g), "derived in Chapter 2"; Chapter 3, Section 3.6 points to Chapter 7 and Part VI |
+| S8 | 09.53; SP B2.20 | Chapters divided where the logic divides; a topic may take several chapters; the count follows | unmet | Chapter 10 (rotation) holds the plane and three dimensions in one chapter |
+| S9 | 09.55; SP B1.16; SP B2.21 | The book alone is clear; tests, presets and exercises add and replace nothing; exercises at the end test what the chapter taught | partly | Every chapter carries problems of the four kinds; Chapter 1's problem "dirichlet" tests a detail, the arithmetic of ranges goes untested past one problem |
+| S10 | 11.61; 11.60; HR; SP B1.13 to B1.15 | The book becomes the history of physics told as a university physics book, from its reliable beginning (Mesopotamian astronomy) to the present, along the road-tree's nodes | unmet | The book begins at Galileo (`book.md`); OUTLINE is still the tiers' order; the restructured OUTLINE waits on the road-tree's skeleton (HO) |
+| S11 | 11.60; SP B1.14 | Worldwide, the less-cited contributions (India, China, the Islamic world) on the same footing | unmet | No chapter names Āryabhaṭa, the Kerala school, the Mohists, al-Bīrūnī or Ibn al-Haytham's optics |
+| S12 | 11.63; 11.67; 08.4 | The direction is ever more advanced physics: relativity, quantum mechanics, fields, cosmology | unmet | Chapters 23 and 24 (relativity) and Parts X to XII are unwritten (OL; decisions 2026-10-12) |
+| S13 | 08.2; 09.27; SP B1.11 | Many scenarios, each adding something; partial solutions as complete scenarios; no redundant case | partly | Chapter 7's capture into orbit (08.3) is absent |
+| S14 | 08.6; SP B1.10 | The same scenario under two regimes side by side (Newton and Einstein, classical and quantum, rigid and elastic, instant and retarded) | partly | Chapter 19 looks back on every force at finite speed; no Newton-against-Einstein pair is drawn |
+| S15 | CL; SP B1.9 | Alternate universes: each law bent on a Scene switch, run and explained, to show why our laws are what they are | partly | Chapter 3's taxicab space (met); Chapter 1 has no bent world (a format with chopping, a world with no subnormals) |
+| S16 | CL; SP B1.8 | Every idealization named with its limit at first use (rigid body, instant action, point mass, continuum) | partly | Chapter 11 names the rigid body as the infinite speed of sound; Chapter 1 uses no idealization |
+| S17 | 08s.4; 07i.1 to 07i.5; SP B2.7 | Each leap of perspective worked at length where it arises: the kinds of mass; force and potential; forces and fields; conservation from laws and laws from conservation; absolute and relative motion; determinism and statistics | partly | Chapter 4 tells Newton's pendulums, Eötvös and MICROSCOPE (met in part); no chapter sets m ẍ = −∇U beside gradient descent ("overdamped" appears nowhere) |
+| S18 | 07w.6; RW.7 | Work and energy general then specific: work as ∫ F · dr, the work–energy theorem for any force, conservative forces by path independence, U from work, the history of vis viva; each chapter says its order | partly | "line integral" appears nowhere in the book; vis viva in Chapter 5 only |
+| S19 | 07.5; RW.4b | Circular and curvilinear motion after vectors: a = (dv/dt) T + (v²/ρ) N, polar components, Huygens's v²/r and evolutes | unmet | Chapter 3 holds no tangent, normal, radius of curvature or evolute |
+| S20 | 07.4; RW.4 | Chapter 3 richer on vectors: why position and velocity are vectors, an origin, Newtonian addition and its failure, 1D to 3D, frames drawn, the Euclidean norm from Pythagoras and rotation | partly | Section 3.1 "Why a position is a vector" (met); x-t graph against x-y path absent |
+| S21 | 09.36; SP section 7 | Chapter 10 much expanded: diagrams of every vector operation and change of axes, the moments as one family, every equation with its steps | unmet | Chapter 10 has five figures |
+| S22 | 08.3 | Capture into orbit made exact: no two-body capture; a third body or dissipation; tidal circularization | unmet | Chapters 7 and 8 |
+| S23 | 09.52 | Charge and electrostatics with the rigour given to mass and gravity: Coulomb's balance, the null tests, field to potential at length | partly | Chapter 17 tells Coulomb's balance and its data (RV 2026-10-07); the null tests of Cavendish and Maxwell are absent |
+| S24 | 11.86; DC; SP B3.5 | From discrete to continuous as part of the argument, everywhere: the real line and the float, the derivative and the step, the rigid body, the string, charge density, the thermodynamic limit | unmet | Chapter 10, "the sum becomes an integral" with no bound; Chapter 1 leaves the float as a grid and the real line as a continuum unjoined |
+
+## 2. Voice
+
+| Id | Source | What it asks | State | Where |
+| --- | --- | --- | --- | --- |
+| V1 | 07.1; BS Voice; SP B1.1 | A physics book: the main text never narrates the project ("the engine", "the tier", "the code") | partly | Four documents reworked (`reworked.txt`: Chapters 1, 13, 14, Interlude A); "the engine" stands 13 to 32 times in each of Chapters 2 to 11, 17, 19, Interludes B and E, Appendices A to C; the book's own opening, "This book follows a physics engine as it is built" (`book.md`) |
+| V2 | CL; BS Voice; 07.1 | The voice of a veteran professor: the experience shown in the choices of example, step and measurement | partly | Chapter 1's Patriot and Archimedes passages (met); Chapter 1, Section 1.8 on scalars is one paragraph of assertions with no number |
+| V3 | ST Word style; 07.1 | No staged framing, no definition by negation, no foil set beside a statement, no intensifiers (the lists of `docs/STYLE.md`) | met | `tools/style.py scan` reports 0 hits on `main` |
+| V4 | 08.15; ST Back-references | No sentence that closes on a word pointing back at a clause (the closers `docs/STYLE.md` lists) | met | The scan's BACKREF rule, 0 hits |
+| V5 | ST Emphasis | No bold, no run-in labels, no callouts; italics for a defined term, a title, a symbol | partly | Chapter 1, Section 1.5's paragraphs open on run-in labels in plain text ("The widths.", "Rounding to nearest, ties to even.", "Subnormal numbers.") |
+| V6 | ST Voice; BS Voice | Classic style, concrete, moderate sentences with one job each; no padding, no summary of what was just read | partly | Chapter 1's closing section repeats the chapter in one paragraph (SP B6.13) |
+| V7 | 08.19; SP B3.8 | Once ranges are explained, results are ordinary calculations; "proven" returns only where the guarantee is the subject | partly | Chapter 8 has 14 uses of "proven" and its kin, Appendix B 36 (SP section 0) |
+| V8 | 09.34; SP B1.3 | Written for a reader at the start of an undergraduate course: every named result, symbol and step given | partly | Chapter 1 uses "Cauchy sequences" and "normal distribution" with no account of either |
+| V9 | 07w.11; 07w.10; SP B2.14 | Once vectors exist, the terms follow the vector model throughout | partly | Chapter 10's torque in the plane written equal to a scalar (SP B6.1) |
+| V10 | ST Terms; BS apparatus | One term per concept (range, agrees, the calculator, the declared error), used everywhere | partly | Chapter 1 defines "range" and "agrees"; Chapter 1 also says "bracket", "stretch" and "interval" for the same object |
+| V11 | 09.41; 11.113; CO | The book is written by an Opus lane at high effort, in this session, chapter after chapter | met | This lane (2026-10-17) |
+
+## 3. History
+
+| Id | Source | What it asks | State | Where |
+| --- | --- | --- | --- | --- |
+| H1 | CO; 11.61; SP B1.13 | The history told as how the question was answered: the order of the argument | unmet | Chapter 1, Section 1.6 tells Eudoxus to Dedekind as a survey after the float, answering no question the chapter has posed |
+| H2 | 08s.2; BS Voice; SP B2.4 | Every historical result told in full before its modern form: question, apparatus drawn with dimensions, procedure, numbers as recorded in a table, reduction, result with uncertainty as given and as we would give it, what limited it, then the modern form | partly | Chapter 2's folio 107v has its table and reduction (met in part: `tools/book_figures/ch02.py` draws no inclined plane with its dimensions); Archimedes in Chapter 1 has the polygons and the numbers, without his table of the doublings |
+| H3 | 07.3; BS Voice; SP B2.5 | A historical law displayed in its own form and geometry, mapped term by term (what carries over, what was reinterpreted, what was added) | partly | Chapter 1's Archimedes table (met); Chapter 1's Eudoxus has the mapping and no figure in Euclid's geometry |
+| H4 | 07.2 | The history of ranges joined to the reals: Eudoxus and Archimedes, Dedekind, Cantor and Weierstrass, interval arithmetic (Sunaga 1958, Moore 1966); Dirichlet's part said exactly | met | Chapter 1, Sections 1.6 and 1.7 (RV 2026-10-07: pass, Méray added) |
+| H5 | 08s.3; SP B2.6 | No quantity without how it was found: the Moon's distance (Aristarchus to laser ranging), g, G, the AU, c, e, the planets' masses, Avogadro's number | partly | "Aristarchus" and "Hipparchus" appear nowhere; Chapter 17 tells Millikan; Chapter 1 quotes G and g₀ with no account of their measurement |
+| H6 | 11.59 | The philosophy of conserved quantities, and the decisions that gave a mathematical quantity physical standing (Planck's elements, relativistic momentum, spin, Dirac's delta, the displacement current, vis viva) told with what the evidence later showed | partly | Chapter 19 tells the displacement current; the rest wait for their chapters |
+| H7 | 07i.5; 07w.6 | The history of potentials and of momentum and vis viva: Newton, Lagrange, Laplace, Green, Gauss, Hamilton, Noether; Descartes, Huygens, Wallis and Wren, Leibniz, 's Gravesande, du Châtelet, Coriolis, Helmholtz | partly | Chapter 5 names vis viva; Green's "potential function" and Coriolis's "travail" are absent |
+| H8 | 07h.1; SP B1.12 | Every historical example has a preset of that example as it was | partly | `docs/plans/historical_presets.md`; Chapter 1's Patriot and Archimedes have none |
+| H9 | BS Evidence; SP B5.1 | A story the sources do not support (Pisa, the apple) told as the story it is, with its origin | partly | Chapter 2 |
+| H10 | 08s.6 | The story told with the people and the stakes | partly | Chapter 1's Patriot and Mars Climate Orbiter (met); Dedekind's Zürich lecture of 1858 (met) |
+
+## 4. Mathematics and proofs
+
+| Id | Source | What it asks | State | Where |
+| --- | --- | --- | --- | --- |
+| M1 | 09.34; 09.51; 11.74; SP B2.3; SP B3.1 | Every named result introduced and proved in the book before use; each chapter a mathematics section of its own, one click from each use | unmet | No chapter has a mathematics section; Chapter 1 uses Cantor's nested-interval principle and the normal distribution's 0.27 % unproved |
+| M2 | 11.74; CL | The book a complete record of all the mathematics with its proofs, rigorous, exhaustive, self-contained (calculus, analysis, sets, complex numbers, linear algebra, Fourier, groups) | unmet | `docs/plans/mathematics_advanced.md`; the book has no account of complex numbers or matrices |
+| M3 | 07w.8; RW.8; SP B3.4 | The calculus with rigour: the derivative as a limit, the definite integral as a limit of sums, the antiderivative, the fundamental theorem, v dv by the chain rule, vectors in integrals, the line integral on numbers | unmet | Chapter 2 states no derivative as a limit; "line integral" appears nowhere |
+| M4 | 08.12; SP B3.3 | Mathematics shown geometrically wherever it can be (the Jacobian as area change, kick-drift-kick as shears), drawn from the sandbox; else every step written | partly | Chapter 1's product drawn as an area (met); Chapter 8's Jacobian has no picture |
+| M5 | 08.20; SP B3.7 | A quoted theorem gets its proof, in place or in an appendix | unmet | Chapter 8: Bruns 1887 quoted; Chapter 8's modified Hamiltonian "proved in Hairer" |
+| M6 | 09.35; SP B6.1 to B6.3 | Defects: a cross product written equal to a scalar; fields and potentials without their structure; dual numbers unexplained | unmet | Chapter 10, `eq:cross-plane`; Chapter 9, "Slopes without a step: dual numbers" |
+| M7 | 09.34; SP B6.4 | Taylor's theorem with Lagrange's remainder proved (from Rolle and the mean value theorem) where first used | unmet | Chapters 3, 8, 13 and Interlude B bound remainders unproved |
+| M8 | 09.34; SP B3.2; SP B6.5 | Every symbol and referent named: "the quotient", "the slope", "the ratio" said of what | partly | Chapter 1 names its ratios (met); the later chapters are unchecked |
+| M9 | 08.23; 09.28; 11.86; SP B3.5 | No silent passage between discrete and continuous: the limit, its conditions, the error of stopping short | unmet | Chapter 10, "For mass spread evenly over a shape the sum becomes an integral"; Chapter 9's Newton's mountain of cubes |
+| M10 | CL; BS Mathematics; SP B3.6 | Every simplified formula derived from the general law and shown to agree within the ranges, with its bound and domain | partly | Chapter 7's uniform field as the limit of the real pull (met); Chapter 1's dimensional argument leaves C to Chapter 2 |
+| M11 | 07.2; BS Voice; SP B2.13 | Every method and standard justified where first used, with a worked example (binary64, outward rounding, each integrator, each grid) | partly | Chapter 1, Section 1.5 justifies binary64 (met); outward rounding's margin 1 + 2⁻⁵⁰ is asserted, its reason left to Interlude A |
+| M12 | 08.18; SP B3.9 | The numerical methods in full, with proofs, examples and diagrams | partly | Appendix B; Interlude A proves TwoSum (RV 2026-10-07); Interludes C and D unwritten |
+| M13 | 09.42; SP B3.10 | A range whose radius dwarfs its midpoint printed as a bound, \|x\| ≤ b; a zero claim states its bound and scale | partly | Chapter 1 prints none of this kind; the later chapters are unchecked |
+| M14 | 08.16; SP B3.11; CL | The converged run decides; dt small enough that the integrator's error leaves the printed digits alone | partly | Chapter 1, Example 1.2's sim block quotes BALL_DROP at a 1 ms step without a halving |
+| M15 | 11.75; 11.76; 11.77; 11.104; REL 2026-10-15 | The arithmetic as it now stands: a quantity holds its value and both proven ends; products and quotients from the four corners, rounded outward by TwoProduct's sign; ranges written by the GUM's two digits; a point written as its shortest round-trip decimal | unmet | Chapter 1, equations (1.13) and (1.15) to (1.17) state the old radius formulas r = \|e\| + r_a + r_b and the product's four-term radius |
+| M16 | 07.2 | ulp and fl(x) each introduced on a number they act on; one number carried through real, decimal, float and quantity before any is used | met | Chapter 1, Section 1.4 on 9.80665 |
+| M17 | 07.2 | Where scalars sit when they later multiply vectors | partly | Chapter 1, Section 1.8 is one paragraph, with no number |
+| M18 | 11.106 | An integer binary64 cannot hold (2⁵³ + 1) is a range that holds it | unmet | Chapter 1 shows 2⁵³ + 1 rounding to 2⁵³ and leaves unsaid what the quantity holds |
+
+## 5. Figures and interactivity
+
+| Id | Source | What it asks | State | Where |
+| --- | --- | --- | --- | --- |
+| F1 | 09.54; SP B4.10 | Figures explain: one idea each; the caption says what to look at and names every mark; the text cites it where needed | partly | Figure 19.3, the owner's example of failure (SP B4.10); Chapter 1's captions name marks by colour words alone ("blue", "pink", "amber") |
+| F2 | 09.32; SP B4.4; SP B4.5 | The rules of a teaching figure: no overlapping labels, arrows with clear origins, exaggeration marked on the figure, scale bars, colour with meaning | partly | Figure 9.1, the owner's example; LAYOUT_AUDIT lists seven Chapter 1 figures with labels crossed or overlapping (1.1, 1.4, 1.10, 1.12, 1.15, 1.17, 1.18) |
+| F3 | 07w.9; LA; SP B4.9 | Layout checked at 1280 and 390 px, every figure, table, equation and applet; defects fixed | partly | LA section 3 repaired the shared causes; LA section 4 (N1 to N4) and the per-page LEFT rows open |
+| F4 | 07.2 | Chapter 1: the number line with a range; fractions as ticks; a logarithmic scale; the ruler whose ticks halve | met | Chapter 1, Figures 1.2 to 1.5 |
+| F5 | 07.2; RW.2 | An applet in which intervals grow through a computation step by step | unmet | Figure 1.15's caption: "An interactive version ... will take this figure's place" |
+| F6 | 08s.6; 08.1; 08.11; 09.37; SP B4.1; SP B4.2 | Many more figures, accurate, from the sandbox and runs by preference, by scripts per preset; every apparatus drawn with its dimensions | partly | Chapter 1 has 18 figures from `tools/book_figures/ch01.py` (met); Chapter 2 draws no inclined plane |
+| F7 | 07h.2; RW.12; SP B2.11 | Snapshots of the simulation at chosen moments, captioned with preset, time and numbers | unmet | `tools/build_book.py` has no `{{snapshot:…}}` directive |
+| F8 | 08.7; 08.5; SP B4.8 | Every vector in a system shown evolving together where motion teaches (the ellipse with its eccentricity vector); fields drawn | unmet | Chapter 7 |
+| F9 | 09.30; 09.31; SP B4.6; SP B4.7 | Colour is magnitude, with a labelled bar; a height view for every potential | unmet | Chapter 9's fields |
+| F10 | 09.32; SP B4.3 | One shapes library for every figure | partly | `tools/book_figures/_draw.py` serves the book; arrows with marked tails, dimension lines and exaggeration marks are absent |
+| F11 | 09.43; 08.9 | The Python engine in the browser (Pyodide); presets that open and run beside the page | unmet | End of the project (`docs/plans/platforms.md`) |
+| F12 | LA N1 | Plain subscripts in prose print as an underscore; write formulas in `$…$` | partly | 663 occurrences in 18 documents (LA, 2026-10-08); Chapter 1 has few |
+| F13 | LA N3; LA N4 | Long equations and wide drawings on a phone: split equations, place legends under plots | unmet | Chapter 1's 16 drawings scroll at 390 px |
+| F14 | 07.4 | Every change of representation said and drawn (an x-t graph against an x-y path; components against vectors; frames, in 3D where it helps) | partly | Chapter 1 says each change between real, decimal, float and quantity (met); Chapter 3 has no x-t against x-y figure |
+
+## 6. Simulation blocks and the project's apparatus
+
+| Id | Source | What it asks | State | Where |
+| --- | --- | --- | --- | --- |
+| B1 | 07.1; RM "In the simulation"; RW.1 | Each implemented passage followed by a collapsed "In the simulation" block: module and function, assumption ids, preset, run numbers | partly | Blocks in Chapters 1, 13, 14, 19, 22, Interlude A and Appendix A; none in Chapters 2 to 11 |
+| B2 | 09.26; SP B2.8 | A block names the tiers a preset draws on and a command that reproduces its numbers | partly | Chapter 1's BALL_DROP block gives `python tools/run_preset.py BALL_DROP --at 1 2 2.02` (met); others name no command |
+| B3 | 09.39; SP B2.9 | Inline code boxes: the first use of a term with a code form opens a small box showing the class or function | unmet | No `{{codeword:…}}` directive in `tools/build_book.py` |
+| B4 | 09.40; SP B1.4 | The book is the proxy for the engine's quality: an AI could rebuild each function from the text and its blocks | partly | Chapter 1 and Interlude A specify `Quantity`'s old arithmetic; its ends (M15) are missing |
+| B5 | CL; 08s.6; SP B3.14 | Every figure from the runs read from a run as the book is built | partly | Chapter 1's figures are built from the engine (met); Chapter 1's prose numbers (8.1 × 10⁻¹⁶ s², 6.2 × 10⁻¹⁶ s) are typed, and stale after F12 |
+| B6 | 08.13; SP B3.13 | Every simulation runs; a case outside a proof is flagged with its reason | partly | Chapter 8 |
+| B7 | 07g; 09.56 | The guide is the code-level companion the blocks point to, under the same rules | partly | `docs/guide/` pages; to become the lab (CO section 2) |
+| B8 | 07m | Appendix A carries the profile of checking against computing, with its table | unmet | Appendix A |
+
+## 7. Data and uncertainty
+
+| Id | Source | What it asks | State | Where |
+| --- | --- | --- | --- | --- |
+| D1 | CL; BS Mathematics; SP B1.6 | Real data, historical above all, each figure with its source and uncertainty; predictions in standard uncertainties, 3σ agree, 5σ disagree | partly | Chapter 1's GAO table and MCO altitudes (met); Chapter 1's verdict figure "holds no measured figure" |
+| D2 | 08.17; SP B3.12 | A figure without a printed σ used with caution, its treatment said | partly | Chapter 1's Boyle remark (met in one sentence); the GAO table's printed digits are given no σ |
+| D3 | 11.72; CL | A truncated theory carries its model error beside its range | partly | Chapter 7's Mercury rows (11.102) wait for the chapter's rework |
+| D4 | REL 2026-10-15 | The 2022 CODATA figures with their standard uncertainties and the edition named | unmet | Chapter 1, equation (1.23) quotes G "as CODATA recommended it in 2018"; Chapters 17 and 19 quote CODATA 2018's μ₀, ε₀, k |
+| D5 | REL 2026-10-15 | The agm bracket b_n ≤ M ≤ a_n and the narrowest hull | unmet | Chapters 10 and 13 |
+| D6 | REL 2026-10-15 | A carried magnet's field −v × B, the dipole v × m/c² | unmet | Chapter 17 |
+| D7 | REL 2026-10-15; 11.105 | Szilard's runs at the 2022 dalton, each named as one seeded draw | unmet | Chapter 22 quotes 0.884 and 0.996 |
+| D8 | CL; SP B1.7 | No uniform gravity: the planet's real pull near the ground, the uniform field as its limit with the bound | partly | Chapter 1's sim block cites BALL_DROP "under −9.8 m/s²", a uniform field with no bound |
+| D9 | 11.107 | Every GM with its time scale (TT, TDB) | unmet | Chapter 7 |
+
+## 8. Citations and sources
+
+| Id | Source | What it asks | State | Where |
+| --- | --- | --- | --- | --- |
+| C1 | 08s.5; RW.17; SP B5.3 | A citation reaches its source in one click | unmet | Chapter 1's notes link `bibliography.html#ref-…`; `wip/book-refs-one-click` is unmerged; 48 of 211 works carry no URL or DOI |
+| C2 | 09.38; SP B5.2 | No Wikipedia or work derived from it; Wikisource a reading copy beside a scan | partly | `references.json`, Interlude E and the dossiers of Chapters 2, 4, 5, 6, 10, 14 and Interludes A and E mention wiki |
+| C3 | BS Evidence; SP B5.1 | Every quotation, date and datum rests on a source in the chapter's dossier | met | `docs/book/dossiers/01.md` and twenty more |
+| C4 | 09.38; SP B5.4 | A review of every source: corrections, additions | partly | Parts I to IV traced (RV 2026-10-07, three tasks); no review since |
+| C5 | BS Notes | Chicago notes and bibliography; primary sources by their own divisions | met | Chapter 1's notes |
+
+## 9. Where the notes pull apart, and the reading taken
+
+1. `docs/book/STYLE.md`, Structure, asks the throughline "present in every chapter" and each chapter to close "on what it has established"; item 59 forbids a per-chapter form. Item 59 is later and governs: a chapter ends where its argument ends (SP B2.16).
+2. Item 1 of 2026-10-08 lets mathematics be cited; items 34, 51 and 74 ask every result used to be proved in the book. The later items govern (SP B3.1, the owner's item 74).
+3. Item 7 of 2026-10-07 allows a forward reference where a later chapter carries a result; item 50 asks the result moved or derived where used. Item 50 governs for any result the argument rests on (SP B2.15).
+4. Item 111 handed the book to another writer; item 113 overrules it: this session writes it.
+5. REWORK step 2 placed Chapter 1's history of the reals as a section; the owner's complaint of 2026-10-16 asks the history told as the answering of the chapter's question. The history moves into the argument where the question needs it.
+
+## 10. The ten faults that matter most for readability, ranked
+
+1. A chapter is a list of topics. Sections stand side by side with no question carried from one to the next (S1, S2, H1). Chapter 1's ten sections are the owner's example.
+2. Concepts arrive without their links or derivations, most of all in the later chapters, where several new terms share one paragraph (S2; Chapters 13, 14, 17, 19, 22).
+3. The project narrates the main text. Sixteen of twenty-two documents name "the engine" between 12 and 32 times, and the book's opening describes a program (V1).
+4. Mathematics is used before it is built, or never proved: no derivative as a limit, no chapter's mathematics section, quoted theorems, unexplained dual numbers and Jacobians (M1, M3, M5 to M7).
+5. Figures do not explain: overlapping labels, marks named by colour alone, two ideas in one figure (F1, F2; Figures 9.1 and 19.3; seven of Chapter 1's).
+6. The same formula in every chapter: a section of contents in the opening, thread paragraphs, a "What … establishes" ending (S4, S5).
+7. History named or surveyed, and seldom told as the answering of the question: experiments without apparatus drawn, constants without their measurement (H1, H2, H5).
+8. Text and engine have drifted: the arithmetic of ranges as printed in Chapter 1 is the one the engine replaced on 2026-10-15, with stale figures typed into the prose (M15, B5, D4).
+9. Representations change without being said or drawn, and vectors stay thin where they are introduced (F14, S19, S20).
+10. Citations reach their source in two clicks, and 48 works have no link at all (C1).
