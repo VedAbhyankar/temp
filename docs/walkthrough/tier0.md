@@ -60,17 +60,17 @@ At t = 2 s, by hand, 20 − 19.6 = 0.4 m, and Euler's lag has doubled with the t
 
 ### Run to the stop
 
-Press Run to stop (Ctrl+R). The scene steps until its stop is reached and the status bar says `Stopped when Ball reaches x = 0 m; the clock reads 2.021 ± 3.5e-16 s.`
+Press Run to stop (Ctrl+R). The scene steps until its stop is reached and the status bar says `Stopped when Ball reaches y = 0 m; the clock reads 2.019 ± 8.9e-16 s.`
 
-At t = 2.021 s, by hand, the true ball reaches the ground when 20 − 4.9t² = 0: t = √(40/9.8) = 2.0203051 s, falling at √(2 × 9.8 × 20) = 19.79899 m/s. Euler's ball lags, so it gets there later: its height h − ½·g·t·(t − dt) is zero at t* = (dt + √(dt² + 8h/g))/2 = (0.001 + √(0.000001 + 16.3265306))/2 = 2.0208051 s, and the scene notices a crossing only at the end of the step whose nominal values cross it (A0.27), so at 2.021 s. There Euler's height is 20 − 4.9 × 2.021 × 2.020 = −0.003858 m, with a declared radius of ½ × 9.8 × 2.021 × 0.001 = 0.0099029 m. The Readings show x `-0.003858 ± 0.0099 m` and v `-19.8058 ± 9.5e-13 m/s`; the calculator, at the same moment, `-0.0137609 ± 1e-14 m`.
+The ball is a 1 kg body in a two-axis scene, with the Earth's pull on: its acceleration is G M / r² toward the Earth's centre, which changes with height. By hand, the uniform field the calculator takes is g_R = G M / R² = 9.82022 m/s², and the ball lands at t = √(40 / 9.82022) = 2.01817 s, falling at 19.8193 m/s. The scene's closed form for the planet's pull gives 2.01823 s; that 6 × 10⁻⁵ s is reported as open in the explainer. Euler's ball lags, so the scene notices the landing at the end of the first step whose nominal height is below zero (A0.27): at 2.019 s. There the Readings show y `|y| ≤ 0.016 m` and v `-19.8269 ± 6.7e-7 m/s`, and the calculator, at the same moment, `-0.0152621 ± 2.2e-5 m`.
 
 The Events panel holds one row:
 
 | Event | # | noticed at | proven window | calculator | verdict |
 |---|---|---|---|---|---|
-| `Ball reaches x = 0 m` | `1` | `2.021 ± 3.5e-16 s` | `2.02 to 2.022 s` | `2.02030509 ± 9.2e-16 s` | `validated` |
+| `Ball reaches y = 0 m` | `1` | `2.019 ± 7.7e-16 s` | `2.0179 to 2.0201 s` | `2.01823 ± 2.2e-6 s` | `validated` |
 
-The window is proven, step by step. At 2.020 s Euler's height was 20 − 4.9 × 2.020 × 2.019 = 0.016098 m, ± 0.009898 m: its whole range, 0.0062 to 0.0260 m, above the ground. At 2.021 s the range straddles zero. At 2.022 s the height is 20 − 4.9 × 2.022 × 2.021 = −0.023664 m, ± 0.009908 m: all of it below. The ground was passed between 2.020 s and 2.022 s, by continuity (A0.21, A0.28); the scene ran a copy of itself one step ahead to find the second boundary, and stood still itself. The calculator's 2.0203051 s lies inside, so the landing is validated (A0.30). Select the row and the line beneath the table gives the body's ranges over the window: `Ball: x over the window -0.033572825 to 0.025837225 m, calculator 3.55271368e-15 ± 2.2e-14 m; v over the window -19.8156 to -19.796 m/s, calculator -19.7989899 ± 1.2e-14 m/s`. The velocity window holds the calculator's −19.79899 m/s, and the spec's −19.8 m/s besides.
+The window is proven, step by step: the ground was passed between the two boundaries of the window, by continuity (A0.21, A0.28), and the scene ran a copy of itself one step ahead to find the second boundary, standing still itself. The calculator's 2.01823 s lies inside, so the landing is validated (A0.30). The velocity printed is the velocity at the noticed step, 2.019 s; the planet's pull also carries the uniform field's model error, 6.17 × 10⁻⁵ m/s², as a labelled row of the run's output, and the Earth's turning, which the body does not feel, is bounded beside it at most 0.0368 m/s² on this ball.
 
 ### What it shows
 
