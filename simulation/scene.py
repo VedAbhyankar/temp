@@ -2888,7 +2888,8 @@ class Scene(
         in taxicab space two discs touch at the corners of their diamonds."""
         if self.metric is EUCLIDEAN:
             return two_bodies.touching(x1, r1, x2, r2)
-        return self.metric.distance(x1, x2).value <= (r1 + r2).value
+        # A4.4 on the ranges, as the Euclidean case: "surely", "surely not" or "undecided"
+        return two_bodies.within(self.metric.distance(x1, x2), r1 + r2)
 
     def _nominal_contact(self, p, q, first, second):
         """Whether an undecided pair touches and closes on the nominal values (A4.4), as the

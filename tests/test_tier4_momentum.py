@@ -240,3 +240,21 @@ def test_touching_and_closing_are_decided_on_ranges_and_an_open_case_says_undeci
     assert collisions.touching(at("0"), radius, at("1.1"), radius) == "surely not"
     unsure_v = Vector2(Quantity(0.0, MS, radius=1.0), decimal("0", MS))
     assert collisions.closing(uncertain, unsure_v, apart, moving("0")) == "undecided"
+
+
+def test_under_another_metric_two_bodies_far_apart_and_closing_do_not_collide():
+    """Review of sprint 13 (A4.4): the scene's contact under a non-Euclidean metric is decided on
+    ranges like the Euclidean one. Two discs of radius 0.5 m, 3 m apart in taxicab distance and
+    closing at 1 m/s, run 0.1 s: no collision (the metric branch returned a bool, which the
+    scene's "surely not" test never matched, so every closing pair collided)."""
+    from simulation.scene import Scene
+
+    scene = Scene(step_size=decimal("0.01", SECOND), axes=2)
+    scene.set_metric("manhattan")
+    scene.set_collisions("elastic")
+    mass, radius = decimal("1", KILOGRAM), decimal("0.5", METRE)
+    scene.add_body("A", x=at("0"), v=moving("1"), mass=mass, radius=radius)
+    scene.add_body("B", x=at("3"), v=moving("0"), mass=mass, radius=radius)
+    scene.stop_at_time(decimal("0.1", SECOND))
+    assert scene.run()
+    assert scene.collisions() == []
