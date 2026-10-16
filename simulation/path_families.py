@@ -37,3 +37,13 @@ def family_path(family, radius, rate):
     if family == "helix":
         return helix(radius, rate, radius * rate * decimal("0.25", DIMENSIONLESS))
     raise ValueError(f"the sandbox offers the paths {FAMILIES}, not {family!r} (A1.20)")
+
+
+def add_typed(scene, name, family, radius, rate):
+    """Add to `scene` the path of `family` typed as a radius in metres and a rate in radians per second (A1.25).
+
+    The body on it is read at the scene's clock; the pole is the origin. Returns the name the path is given.
+    """
+    path = family_path(family, decimal(radius.strip(), METRE), decimal(rate.strip(), PER_SECOND))
+    scene.add_path(name, path, pole=Vector2(0.0 * METRE, 0.0 * METRE))
+    return name

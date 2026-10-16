@@ -6,11 +6,8 @@ makes and code can make directly: bodies and their motion, forces and torques, t
 fields and choices, watches, the stop and the step.
 """
 
-from engine.tier0_kinematics_scalar.quantity import METRE, decimal
-from engine.tier1_vectors.vector import Vector2
 from simulation import frames as chosen_frames
 from simulation import path_families
-from simulation.path_families import PER_SECOND
 from simulation import inputs
 from simulation import universe as universes
 from simulation.datasets.ice_restitution import ice_law
@@ -80,10 +77,7 @@ class SceneCalls:
         def add():
             if self.scene.axes == 1:  # A1.25: a path is taken in two axes, by the sandbox's 2D switch
                 self.set_axes(2)
-            path = path_families.family_path(family, decimal(radius.strip(), METRE),
-                                             decimal(rate.strip(), PER_SECOND))
-            self.scene.add_path(name, path, pole=Vector2(0.0 * METRE, 0.0 * METRE))
-            return name
+            return path_families.add_typed(self.scene, name, family, radius, rate)
 
         return self._attempt("Adding a path", add)
 
