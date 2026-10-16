@@ -217,7 +217,7 @@ def binary_stars(scene):
             name,
             x=Vector2(decimal(side + "7.48e10", METRE), 0.0 * METRE),
             v=Vector2(0.0 * METRE_PER_SECOND, decimal(side + "21064", METRE_PER_SECOND)),
-            mass=decimal("1.989e30", KILOGRAM),  # chosen: two solar-mass stars, not the Sun (A5.43)
+            mass=decimal("1.989e30", KILOGRAM),  # chosen: two solar-mass stars, a pair apart from the Sun (A5.43)
         )
     scene.stop_at_time(decimal("22377600", SECOND))
 

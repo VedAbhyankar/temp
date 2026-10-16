@@ -1,4 +1,4 @@
-"""The presets give a planet by its G M (A5.43), not by a mass and a typed radius (tier5_pass P7 to P10).
+"""The presets give a planet by its G M (A5.43) and its radius from the units (tier5_pass P7 to P10).
 
 Earth, Moon and Sun bodies in simulation/presets/tier5.py, lines 1 to 240 (P7), take their G M from
 the records (EARTH_GM, MOON_GM, SUN_GM) and their radii from the units (EARTH_RADIUS, MOON_RADIUS).
