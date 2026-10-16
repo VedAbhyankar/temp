@@ -168,7 +168,7 @@ def closing_share(d, u):
     return u.dot(normal) * normal
 
 
-def contact_velocities(kind, m1, m2, reaction, d, v1, v2, w, tau, signs=POSITIVE):
+def step_end_velocities(kind, m1, m2, reaction, d, v1, v2, w, tau, signs=POSITIVE):
     """The two velocities at the step's end after a contact, taken at the contact moment
     τ before the step's end, with each body's pull w = a1 - a2 (audit section 4.4).
 
