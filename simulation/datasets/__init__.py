@@ -17,6 +17,7 @@ from simulation.datasets.density import DENSITY
 from simulation.datasets.descents import DESCENTS
 from simulation.datasets.charges_history import COULOMB_BALANCE, GEIGER_MARSDEN, MILLIKAN_DROP
 from simulation.datasets.electron import ELECTRON
+from simulation.datasets.hydrogen_lines import BALMER_AIR
 from simulation.datasets.electrostatics import INVERSE_SQUARE
 from simulation.datasets.friction import FRICTION
 from simulation.datasets.coulomb_repose import COULOMB_REPOSE
@@ -99,6 +100,7 @@ DATASETS = (
     OSCILLATORS,
     INVERSE_SQUARE,
     ELECTRON,
+    BALMER_AIR,
     GEIGER_MARSDEN,
     COULOMB_BALANCE,
     MILLIKAN_DROP,
