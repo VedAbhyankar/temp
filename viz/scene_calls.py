@@ -6,7 +6,11 @@ makes and code can make directly: bodies and their motion, forces and torques, t
 fields and choices, watches, the stop and the step.
 """
 
+from engine.tier0_kinematics_scalar.quantity import METRE, decimal
+from engine.tier1_vectors.vector import Vector2
 from simulation import frames as chosen_frames
+from simulation import path_families
+from simulation.path_families import PER_SECOND
 from simulation import inputs
 from simulation import universe as universes
 from simulation.datasets.ice_restitution import ice_law
@@ -67,6 +71,21 @@ class SceneCalls:
             return self._added(self.scene.add_object(name, x=at, v=v, a=a))
 
         return self._attempt("Adding a body", add)
+
+    def add_path(self, family="circle", radius="2", rate="1"):
+        """A body on a prescribed path of a family the sandbox offers (A1.20, A1.25): the radius in metres and
+        the rate in radians per second, typed; Scene.add_path reads the body at the scene's clock."""
+        name = f"{family} {len(self.scene.prescribed_paths()) + 1}"
+
+        def add():
+            if self.scene.axes == 1:  # A1.25: a path is taken in two axes, by the sandbox's 2D switch
+                self.set_axes(2)
+            path = path_families.family_path(family, decimal(radius.strip(), METRE),
+                                             decimal(rate.strip(), PER_SECOND))
+            self.scene.add_path(name, path, pole=Vector2(0.0 * METRE, 0.0 * METRE))
+            return name
+
+        return self._attempt("Adding a path", add)
 
     def add_body(self, name=None, mass="1", x=None, v=None, gm=None):
         """Add a body with a mass (Tier 2): `mass` typed in kg, `x` and `v` a text per

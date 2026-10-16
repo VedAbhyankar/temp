@@ -59,3 +59,19 @@ def test_the_cusp_draws_the_body_with_no_frame(window):
     window.plane.grab()
     window.load_preset("COMPLEMENTARY_ANGLES")  # a plane with no prescribed path
     assert window.path_overlays["path"].rows == []
+
+
+def test_a_circle_of_radius_two_metres_added_from_the_sandbox_reads_its_radius_back(window):
+    from simulation import readings
+
+    name = window.add_path("circle", "2", "1")
+    assert name, "the sandbox refused the path"
+    row = next(p for p in readings.snapshot(window.scene)["paths"] if p["name"] == name)
+    assert row["radius"]["value"] == pytest.approx(2.0, abs=1e-12)
+    assert row["kind"] == "circle"
+
+
+def test_each_plane_family_is_added_from_the_sandbox_and_the_helix_is_refused_in_the_plane(window):
+    for family in ("spun-up wheel", "cycloid", "S-bend"):
+        assert window.add_path(family, "2", "1"), family
+    assert window.add_path("helix", "2", "1") is False  # a helix is in three axes (A1.20)
