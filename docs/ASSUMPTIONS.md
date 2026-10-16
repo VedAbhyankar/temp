@@ -60,6 +60,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A0.46 | 0 | simulation | A clock register counts whole ticks | - |
 | A0.47 | 0 | simulation | A body on a rate law moves by its law alone | - |
 | A0.48 | 0 | engine | A bare number leaves a quantity only when exact | - |
+| A0.49 | 0 | engine | One named check for every refusal, on one thread | - |
 | A1.1 | 1 | engine | Space is a vector space (spec A1) | A1 |
 | A1.2 | 1 | engine | The number of axes is stated (spec A2) | A2 |
 | A1.3 | 1 | engine | Lengths are measured by the scene's metric, Euclidean by default (spec A3) | A3 |
