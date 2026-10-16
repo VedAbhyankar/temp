@@ -49,6 +49,7 @@ from simulation.datasets.particles import PARTICLES
 from simulation.datasets.planets import ORBITS
 from simulation.datasets.pendulums import PENDULUMS
 from simulation.datasets.predictions import MERCURY, PREDICTIONS
+from simulation.datasets.gravity_clocks import GRAVITY_CLOCKS
 from simulation.datasets.relativity import RELATIVITY
 from simulation.datasets.roemer import ROEMER
 from simulation.datasets.tycho import TYCHO_MARS
@@ -105,6 +106,7 @@ DATASETS = (
     DESCENTS,
     PARTICLES,
     RELATIVITY,
+    GRAVITY_CLOCKS,
     SOUND,
     ARGON_SOUND,
     SOUND_HISTORY,
