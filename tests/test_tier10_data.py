@@ -33,7 +33,7 @@ def test_every_tier_10_figure_names_its_source_and_where_in_it():
 
 
 def test_the_sine_law_agrees_with_each_run_at_blumenau():
-    latitude = math.radians(float(find("PENDULUMS")["Blumenau's latitude, deg south"].value))
+    latitude = math.radians(find("PENDULUMS")["Blumenau's latitude, deg south"].value.value)  # the nominal midpoint (A0.48)
     rate = SIDEREAL_RATE * math.sin(latitude)  # 6.810 deg/h, as the authors expect
     assert abs(math.degrees(rate) * 3600.0 - 6.810) < 5e-4
     prediction = Quantity(rate, Dimension(time=-1), radius=1e-12)
