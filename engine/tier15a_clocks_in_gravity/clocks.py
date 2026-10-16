@@ -9,7 +9,16 @@ halved (A15a.4).
 Derivation: docs/tier_notes/tier15a.md, "Clocks in the weak field".
 """
 
-from engine.tier0_kinematics_scalar.quantity import SECOND, Dimension, between, require, sqrt
+import math
+
+from engine.tier0_kinematics_scalar.quantity import (
+    SECOND,
+    UNIT_ROUNDOFF,
+    Dimension,
+    between,
+    require,
+    sqrt,
+)
 from engine.tier13b_relativity.spacetime import C
 from engine.tier15a_clocks_in_gravity.metric import (
     POTENTIAL,
@@ -19,6 +28,15 @@ from engine.tier15a_clocks_in_gravity.metric import (
 
 PANELS = 256  # the Simpson panels of a path's integral by default, an even count (A15a.4)
 CURVATURE = Dimension(time=-2)  # the second derivative of dτ/dt with respect to t, 1/s^2 (A15a.4)
+# A bound computed in floats is raised by this relative margin and one step up: each bound below takes at most
+# eight roundings to nearest, each at most u relatively, and two powers ** whose error the C library keeps under a
+# few units in the last place (not an IEEE guarantee); 32 u holds them all with room (audit D1).
+BOUND_MARGIN = 32.0 * UNIT_ROUNDOFF
+
+
+def _up(bound):
+    """A bound computed in floats, moved outward past its own roundings (BOUND_MARGIN)."""
+    return math.nextafter(bound * (1.0 + BOUND_MARGIN), math.inf)
 
 
 def rate_at_rest(phi, c=C):
@@ -34,7 +52,7 @@ def _first_order_error(u_max):
 
     The second derivative of √(1 + 2u) is -(1 + 2u)^(-3/2), and the remainder takes its value
     at some point between 0 and u."""
-    return (u_max * u_max / 2.0) * (1.0 - 2.0 * u_max) ** -1.5
+    return _up((u_max * u_max / 2.0) * (1.0 - 2.0 * u_max) ** -1.5)
 
 
 def _ratio(phi, c=C):
@@ -82,7 +100,7 @@ def clock_rate_ratio_bound(phi_1, phi_2, c=C):
     if m >= 0.5:  # A15a.1
         raise ValueError("the first-order bound holds for |Φ|/c^2 below 1/2 (A15a.1)")
     k = (1.0 - 2.0 * m) ** -1.5
-    return (m * m * (1.0 + m) * k + 2.0 * m * m) / (1.0 - 2.0 * m) ** 0.5
+    return _up((m * m * (1.0 + m) * k + 2.0 * m * m) / (1.0 - 2.0 * m) ** 0.5)
 
 
 def proper_time_at_rest(phi, interval, c=C):

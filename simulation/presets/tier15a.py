@@ -80,7 +80,11 @@ def _pound_rebka_evidence(scene):
 
 
 def gps_clocks(scene):
-    """A GPS satellite's clock on its circular orbit and a clock on the ground, over a day."""
+    """A GPS satellite's clock at the orbit's radius and speed, and a clock on the ground, over a day.
+
+    The satellite clock is a massless body, which feels no pull, so it moves on a straight line at the orbit's
+    speed and is drawn so: no orbit is drawn (docs/rigor/tier15a_audit.md, D7). Tier 13b's clock reads the speed
+    alone, the same on the line as on the circle; the 15a figure is the path integral along the circle."""
     scene.set_axes(2)
     scene.set_step_size(decimal("60", SECOND))
     scene.set_relativity(True)

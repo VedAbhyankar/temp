@@ -361,3 +361,17 @@ Recommended decisions:
    physics belongs in the simulation.
 8. The merge. Recommended, by item 97 (5)'s precedent: `wip/tier15a` merges after Sprints 0 to 19b; the worlds
    (Sprints 20 to 25) and the integral operator (Sprint 26) follow on `main`.
+
+## 8. The merge into `main` (2026-10-17, owner item 110)
+
+`prep/tier15a` (96651f04: `wip/tier15a`, this partial audit and 13b's re-opening of A13.16 under item 112) merged by
+the branch gate of item 110, reviewed by the merge lane. Done at the merge: D1, the two truncation bounds raised by
+`BOUND_MARGIN` (32 u, its derivation on its line) and one step up, so a bound's last place cannot fall below the
+formula; D7, the GPS satellite named in the preset's docstring as a massless clock on a straight line at the orbit's
+speed, as the explainer already says, with no orbit drawn; D8, the flat row's "agrees" at 1.2σ named undecidable by
+its range in the explainer and the notes, and Tier 13b's audit given Sprint 20 to narrow the clocks' width.
+
+Open, as sprints on `main`: D2 (an estimate returned in the type of an enclosure), D3 to D6, D7's orbit (the
+relativistic scene pulling bodies), D9 (a weak-field clock in the Scene), D10 (Pound and Rebka's page read), D11 (the
+ratio rows and Ashby's prediction as a statement), D12, D13, and this audit's unwritten remainder.
+
