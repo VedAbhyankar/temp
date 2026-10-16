@@ -103,7 +103,7 @@ hull of two ranges and an overlap test. Missing, in the order to build them, eac
    terms, a geometric majorant). Tier 0's exponential is its first user.
 6. The elementary functions with proven enclosures, on the Series of step 5 and the monotonicity of each function
    on its intervals: exp, log, sqrt (moved), sin, cos, atan, sinh, cosh, and after them tan, atan2, tanh and the
-   real power. Each is a named function on a Quantity, refusing outside its domain with a registered id (A0.49 in
+   real power. Each is a named function on a Quantity, refusing outside its domain with a registered id (A0.52 in
    F7). The nine tiers' copies are the other auditor's (branch `wip/rigor-functions`). The unified set belongs in
    Tier 0, in `engine/tier0_kinematics_scalar/real_functions.py`, a logged re-opening: Tier 1 calls cos and sin,
    and a tier imports no later tier, so the lowest consumer's package holds them until Phase R moves them, with
@@ -122,7 +122,7 @@ hull of two ranges and an overlap test. Missing, in the order to build them, eac
 
 Each sprint is one change for a Haiku worker, 5 to 10 minutes, with its failing test written first, then reviewed by
 Opus with the proof checked line by line. Ids A0.46 and A0.47 are taken (`simulation/scene.py`); the next free id
-is A0.48. The worker confirms the free id with `grep -rhoE "A0\.[0-9]+" engine simulation docs | sort -u` before
+is A0.51 (A0.48 is the float refusal, A0.49 the one check on one thread, A0.50 the mode of creative mode). The worker confirms the free id with `grep -rhoE "A0\.[0-9]+" engine simulation docs | sort -u` before
 registering one.
 
 ### F1. The quotient's spread, rounded outward through the division (Q1, Q2, Q3, Q4)
@@ -284,17 +284,17 @@ imports.
 ### F7. Every refusal names its assumption (section 1.3)
 
 Change: each of the 34 `raise` statements in quantity.py, rate_law.py and closed_form.py names its id in the message,
-"(A0.n)", and carries `# A0.n` on the raise line or on its `if` line. Register A0.49, "A real function is applied
+"(A0.n)", and carries `# A0.n` on the raise line or on its `if` line. Register A0.52, "A real function is applied
 within its domain: no division by an exact zero, no square root of a range below zero", enforced by
 `Quantity.__truediv__` and `sqrt`. The map: load check A0.7; type and value refusals in the constructor A0.10 and
 A0.2; negative radius A0.8; DimensionError A0.5; `widened_by` A0.16; ZeroDivisionError and the negative square root
-A0.49; IndeterminateError A0.11; `__eq__`, `__ne__`, `__bool__` A0.9; parser and power of ten A0.10; overflow
+A0.52; IndeterminateError A0.11; `__eq__`, `__ne__`, `__bool__` A0.9; parser and power of ten A0.10; overflow
 A0.2.
 
 Test that fails first: an AST scan of the three modules finds, for every `ast.Raise`, a string in its message holding
 "(A0." and a comment "# A0." on the raise line or the governing `if` line.
 
-Assumption: A0.49 registered with its enforcing code and test; the scan's docstring cites rule 6 of the sweep.
+Assumption: A0.52 registered with its enforcing code and test; the scan's docstring cites rule 6 of the sweep.
 
 Proof: none beyond the map; the review checks each id fits its refusal.
 
@@ -399,7 +399,7 @@ Test that fails first: `exp(Quantity(0.0, radius=0.5))` holds e^−0.5 and e^0.5
 e^−701 = 9.86e-305 (checked against `Fraction` bounds from a 40-term series); `exp(Quantity(-800.0))` holds e^−800 and its
 upper end is at most 2^-1073.
 
-Assumption: A0.49 (the domain), A0.8.
+Assumption: A0.52 (the domain), A0.8.
 
 Proof: exp is increasing on the reals, so for u in [lo, hi], e^lo ≤ e^u ≤ e^hi, and the range from
 `_exp_point(lo).lower` to `_exp_point(hi).upper` holds the image. The Taylor tail Σ_{k≥10} |r|^k/k! ≤
