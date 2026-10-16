@@ -904,8 +904,15 @@ def test_the_zero_of_minus_zero_and_zero_is_one_number_in_either_order():
 def test_an_integer_enters_exactly_or_is_refused_and_an_integer_radius_is_rounded_outward():
     assert Quantity(2**60).value == 2**60
     assert Quantity(-(2**53) - 0, METRE).value == -(2**53)
-    with pytest.raises(ValueError, match="A0.10"):
-        Quantity(2**53 + 1)
+    # an integer binary64 cannot hold is a range holding it, its nominal value the nearest float (A0.10)
+    for n in (2**53 + 1, 2**53 + 3, -(2**60) - 1, 3**40, 10**300 + 7):
+        q = Quantity(n)
+        assert q.value == float(n) and q.lower <= q.value <= q.upper
+        assert Fraction(q.lower) <= n <= Fraction(q.upper), n
+        assert Fraction(q.upper) - Fraction(q.lower) <= Fraction(2 * math.ulp(q.value))
+        ranged = Quantity(n, METRE, radius=3)
+        assert Fraction(ranged.lower) <= n - 3 and n + 3 <= Fraction(ranged.upper)
+    assert Quantity(2**53).lower == Quantity(2**53).upper == 2.0**53  # exact: no range
     with pytest.raises(OverflowError, match="A0.2"):
         Quantity(10**400)
     wide = Quantity(0.0, radius=2**53 + 1)
@@ -913,3 +920,22 @@ def test_an_integer_enters_exactly_or_is_refused_and_an_integer_radius_is_rounde
     assert Quantity(0.0, radius=2**53).radius == 2**53  # exact: no step outward
     with pytest.raises(OverflowError, match="A0.2"):
         Quantity(0.0, radius=10**400)
+
+
+# --- F4: a number leaves a quantity only when exact (A0.48) ------------------------------
+
+
+def test_a_ranged_quantity_has_no_single_number_and_an_exact_one_has_its_value():
+    with pytest.raises(TypeError, match="A0.48"):
+        float(Quantity(0.5, radius=0.1))
+    with pytest.raises(TypeError, match="A0.48"):
+        math.sin(Quantity(0.5, radius=0.1))
+    assert float(Quantity(0.5)) == 0.5
+    assert math.sin(Quantity(0.5)) == math.sin(0.5)
+    assert float(Quantity.from_ends(1.0, 1.0, 1.0)) == 1.0
+    # a range of one stored end below the value is a range, however narrow
+    with pytest.raises(TypeError, match="A0.48"):
+        float(Quantity.from_ends(1.0, math.nextafter(1.0, 0.0), 1.0))
+    # a dimensioned quantity is still refused by its dimension first (A0.5)
+    with pytest.raises(DimensionError):
+        float(Quantity(0.5, METRE))
