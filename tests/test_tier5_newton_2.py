@@ -83,7 +83,9 @@ def test_the_hemisphere_pulls_across_with_g_m_a_over_2_r_cubed_and_tilts_the_lin
     across, up = hemisphere_pulls()
     from engine.tier5_gravitation.units import EARTH_GM  # the geocentric figure, TT-compatible (item 107)
 
-    assert abs(across.value - EARTH_GM.value * 4828.032 / (2 * 6371008.8**3)) < 1e-12
+    from engine.tier5_gravitation.units import EARTH_RADIUS
+
+    assert abs(across.value - EARTH_GM.value * 4828.032 / (2 * EARTH_RADIUS.value**3)) < 1e-12
     assert 0.002368 < up.value < 0.00237
     assert 78.17 < hemisphere_deflection().value < 78.18
     assert [r["verdict"] for r in _rows("NEWTONS_MOUNTAIN")] == ["allowed", "undecided"]
