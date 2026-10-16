@@ -1,8 +1,20 @@
 """Measured constants of gravitation that the engine's Tier 5 uses (engine/tier5_gravitation/units.py),
 and the Earth's flattening, which Tier 10's sphere leaves out."""
 
+from engine.tier0_kinematics_scalar import records
 from engine.tier0_kinematics_scalar.quantity import Dimension
-from simulation.data import Dataset, Source, measured
+from simulation.data import Dataset, Measurement, Source, measured
+
+
+def _as(label, record, note=""):
+    """The engine's record of a figure under this dataset's label: one figure, read in one place."""
+    return Measurement(label, record.value, record.sigma, record.source, note or record.note, record.basis)
+
+
+# The engine reads G and the Earth's GM from Tier 0's records (CODATA 2022; IERS Table 1.1, made
+# TT-compatible for a geocentric scene, item 107); this dataset holds the same records.
+CODATA_2022_G = records.CODATA_2022["gravitational constant"]
+EARTH_GM_TT = records.tt_compatible(records.IERS_2010_TABLE_1_1["GM of the Earth, TCG-compatible"])
 
 CODATA_2018 = Source(
     "E. Tiesinga, P. J. Mohr, D. B. Newell and B. N. Taylor, 'CODATA recommended values of the "
@@ -26,18 +38,14 @@ IERS_2010_FIGURE = Source(
 GRAVITATION = Dataset(
     "GRAVITATION",
     "Newton's constant, the Earth's GM and its flattening",
-    CODATA_2018,
+    CODATA_2022_G.source,
     [
-        measured(
-            "G", "6.67430e-11", "0.00015e-11", Dimension(length=3, time=-2, mass=-1), CODATA_2018
-        ),
-        measured(
+        _as("G", CODATA_2022_G),
+        _as(
             "Earth's GM",
-            "3.986004418e14",
-            "8e5",
-            Dimension(length=3, time=-2),
-            IERS_2010,
-            note="Measured from satellites' orbits; G alone is known to 22 parts per million.",
+            EARTH_GM_TT,
+            note="Measured from satellites' orbits; G alone is known to 22 parts per million. "
+            "IERS Table 1.1's TCG-compatible 3.986004418e14 times 1 - L_G, the TT-compatible figure.",
         ),
         measured(
             "Earth's inverse flattening, 1/f",
