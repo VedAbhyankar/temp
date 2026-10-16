@@ -525,6 +525,11 @@ def main(argv=None):
     simultaneous_report(scene, arguments.simultaneous)
     if arguments.layer:
         layer_report(scene)
+    for row in readings.model_errors(scene):  # A0.40: the truncated theories the scene carries
+        print(
+            f"  model error: {row['label']}: {row['size']['value']:.3g} ({row['basis']}): "
+            f"{row['source']}"
+        )
     for row in readings.evidence(scene, presets.find_preset(arguments.key)):
         if row["basis"] == "upper limit":  # A0.40: a bound has no standard uncertainty, so no sigma
             stated = row["confidence"] or "no confidence stated"
