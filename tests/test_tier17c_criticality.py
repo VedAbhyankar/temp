@@ -20,7 +20,9 @@ from engine.tier12_thermodynamics.montecarlo import separation
 from engine.tier17c_lattice import criticality as crit
 from engine.tier17c_lattice.assumptions import ASSUMPTIONS
 
-ONSAGER = float(ising_exact.critical_temperature())  # 2 / ln(1 + sqrt 2)
+_ONSAGER_RANGE = ising_exact.critical_temperature()  # the proven range of 2 / ln(1 + sqrt 2) (A0.48)
+assert _ONSAGER_RANGE.lower <= 2.0 / math.log(1.0 + math.sqrt(2.0)) <= _ONSAGER_RANGE.upper
+ONSAGER = _ONSAGER_RANGE.value  # the nominal midpoint; the range is what is proven
 MEAN_FIELD = 2.0 * 2  # Weiss: kT_c/J = 2d = 4 on the square lattice
 FAST_GRID = [round(2.20 + 0.02 * k, 2) for k in range(8)]  # 2.20 to 2.34
 SLOW_GRID = [round(2.20 + 0.02 * k, 2) for k in range(7)]  # 2.20 to 2.32
