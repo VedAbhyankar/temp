@@ -109,3 +109,41 @@ check citing the assumption that states the expansion. A fixed percentage thresh
 A preset's `evidence` is a function of its scene giving `(theory, prediction, measurement)` rows;
 `readings.evidence(scene, preset)` reads them as plain rows for the sandbox, each with its verdict. Several theories
 may be set beside one measurement: Newton's and Einstein's predictions of Mercury's perihelion, each with its range.
+
+## Pulsar timing: PSR B1913+16 (Tier 15d)
+
+The Hulse-Taylor binary pulsar is set against the quadrupole formula in Tier 15d. Its figures are in
+`simulation/datasets/hulse_taylor.py`, each with its standard uncertainty as Weisberg and Huang print it
+(arXiv:1606.02744, read 2026-10-12; doi:10.3847/0004-637X/829/1/55, Crossref-confirmed):
+
+| Figure | Value | Standard uncertainty | Where in the paper |
+| --- | --- | --- | --- |
+| Pulsar mass | 1.438 M_⊙ | 0.001 | abstract, Section 5 |
+| Companion mass | 1.390 M_⊙ | 0.001 | abstract, Section 5 |
+| Orbital period P_b | 0.322997448918 d = 27 906.979586515 s | 3 × 10⁻¹² d = 2.6 × 10⁻⁷ s | Table 2 |
+| Eccentricity e | 0.6171340 | 4 × 10⁻⁷ | Table 2 |
+| Periastron advance ω̇ | 4.226585 deg/yr | 4 × 10⁻⁶ deg/yr | Table 2 |
+| Einstein delay γ | 0.004307 s | 4 × 10⁻⁶ s | Table 2 (column headed ms, value in s) |
+| Observed Ṗ_b | −2.423 × 10⁻¹² | 0.001 × 10⁻¹² | Table 2 |
+| Galactic Ṗ_b | −0.025 × 10⁻¹² | 0.004 × 10⁻¹² | Section 4.1 |
+| Intrinsic Ṗ_b | −2.398 × 10⁻¹² | 0.004 × 10⁻¹² | Section 4.1, eq. 15 |
+| Observed over predicted | 0.9983 | 0.0016 | abstract, Section 5 |
+
+The paper's printed prediction, −2.40263 × 10⁻¹² with 0.00005 × 10⁻¹², is not a row: it is a prediction, and
+Tier 15d computes its own from ω̇, γ, P_b and e, which carries the masses' anticorrelation (A15d.2), and
+reproduces it: −2.40263 × 10⁻¹² with 0.00006 × 10⁻¹².
+
+## Gravitational waves: GW150914 (Tier 15d)
+
+The binary black hole merger GW150914 is set against the leading-order chirp (`engine/tier15d_waves/chirp.py`).
+
+- Source-frame masses 36 (+5, −4) and 29 (+4, −4) solar masses; redshift z = 0.09 (+0.03, −0.04). Medians with 90%
+  credible intervals, including systematic errors (Abbott et al., PRL 116, 061102, 2016, Table I; Crossref
+  doi:10.1103/PhysRevLett.116.061102; text read from arXiv:1602.03837 on 2026-10-12). A 90% half-width is taken as
+  1.6449 standard uncertainties, a Gaussian assumption; the paper prints no covariance, so the inputs are independent.
+- Detector-frame chirp mass: 𝓜 = (1 + z) 𝓜(36, 29) = 30.6 solar masses, with standard uncertainty about 1.8. The paper
+  prints "M ≃ 30 M⊙" for it, with no interval.
+- The signal rises from 35 to 150 Hz in about 0.2 s (the same paper, the paragraph after Fig. 1), with no interval.
+  Leading order from 35 Hz gives τ = 0.165 s with a standard uncertainty of 0.016 s from the chirp mass alone. It is
+  not the paper's calculation, and no σ verdict is drawn: at 35 Hz v/c is 0.34, outside A15d.3's controlled bound
+  (3.8 Hz for this chirp mass), and the 1PN and 1.5PN terms are +0.44 and −0.77 of the leading term.

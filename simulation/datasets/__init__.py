@@ -56,6 +56,8 @@ from simulation.datasets.seconds_pendulum import KATER
 from simulation.datasets.third_law import THIRD_LAW
 from simulation.datasets.thermal import THERMAL
 from simulation.datasets.tides import TIDES
+from simulation.datasets.gw150914 import GW150914
+from simulation.datasets.hulse_taylor import HULSE_TAYLOR
 from simulation.datasets.trojans import TROJANS
 from simulation.datasets.transport import TRANSPORT
 from simulation.datasets.sound import ARGON_SOUND, SOUND
@@ -132,6 +134,8 @@ DATASETS = (
     GHIA_1982,
     DAVISSON_GERMER_1927,
     TONOMURA_1989,
+    HULSE_TAYLOR,
+    GW150914,
 )
 
 

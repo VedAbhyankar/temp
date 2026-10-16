@@ -494,3 +494,6 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A14b.2 | 14b | engine | The proton is a point at the origin, infinitely heavy in the radial solve | - |
 | A14b.3 | 14b | engine | No spin and no fine structure: the Schrodinger levels are the whole of the lines | - |
 | A14b.4 | 14b | engine | The bound state is truncated at the outer boundary, whose tail is negligible | - |
+| A15d.1 | 15d | engine | The orbit-averaged quadrupole inspiral: weak field, slow motion, point masses | - |
+| A15d.2 | 15d | engine | A binary pulsar's masses follow from general relativity's periastron advance and delay | - |
+| A15d.3 | 15d | engine | The leading-order chirp: the quadrupole sweep, while v/c is small | - |
