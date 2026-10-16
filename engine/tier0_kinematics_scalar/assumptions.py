@@ -162,7 +162,8 @@ ASSUMPTIONS = (
     Assumption(
         "A0.10",
         "Inputs mean what they say",
-        "A plain number is the binary64 value it is, exactly. A decimal meant exactly enters "
+        "A plain number is the binary64 value it is, exactly; an integer binary64 cannot hold "
+        "is a range holding it, its nominal value the nearest float. A decimal meant exactly enters "
         "through decimal(), with the gap to its binary value as its range; a measured figure "
         "enters through quoted(), with half a unit of its last digit. Text that is no decimal "
         "figure is refused, whatever was written before it. The functions of quantities "
