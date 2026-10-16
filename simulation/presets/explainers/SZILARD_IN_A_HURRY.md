@@ -14,7 +14,7 @@ Two engines with erasure, one argon atom each at 300 K in 1 µm cylinders, parti
 
 At t = 20 µs, the slower engine, 50 turns: work 0.960 ± 0.037, erasure 1.038 ± 0.041 k T ln 2. The faster, 500 turns: work 0.654 ± 0.031, erasure 1.343 ± 0.035.
 
-At t = 160 µs, the slower: work 0.884 ± 0.020, erasure 1.026 ± 0.015, net −0.142 ± 0.024 k T ln 2. The faster: work 0.602 ± 0.011, erasure 1.335 ± 0.012, net −0.732 ± 0.016: it disagrees with zero by 45 standard errors, on the side the second law allows.
+At t = 160 µs, the slower: work 0.788 ± 0.022, erasure 1.045 ± 0.015, net −0.257 ± 0.027 k T ln 2. The faster: work 0.459 ± 0.010, erasure 1.326 ± 0.012, net −0.866 ± 0.016: it disagrees with zero by 54 standard errors, on the side the second law allows.
 
 ### What it shows
 

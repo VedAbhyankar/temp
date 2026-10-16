@@ -139,6 +139,8 @@ class Dimension:
     def __truediv__(self, other):
         if isinstance(other, Dimension):
             return _dimension(*(a - b for a, b in zip(self._exponents(), other._exponents())))
+        if isinstance(other, Quantity):
+            return (1 / other) * self  # A0.5: a unit over a quantity is the unit times its reciprocal
         return NotImplemented
 
     def __rtruediv__(self, other):
@@ -406,9 +408,10 @@ class Quantity:
         s + err = lower - bound.upper exactly; s is a lower bound when err >= 0, and the float
         below s otherwise (the error of rounding to nearest is under one step). The upper end
         is the mirror. The nominal value is unchanged, so it stays in the wider range."""
+        _quantity_argument(bound, "widened_by")  # A0.10
         _same_dimension(self, bound, "widen")
         if bound.upper < 0.0:
-            raise ValueError(f"an error bound cannot be negative: {bound!r}")
+            raise ValueError(f"an error bound cannot be negative (A0.16): {bound!r}")
         lower, e_lower = _two_sum(self.lower, -bound.upper)
         if e_lower < 0.0:  # A0.8: rounded up; one step down holds the exact difference
             lower = math.nextafter(lower, -math.inf)
@@ -455,6 +458,9 @@ class Quantity:
         if other is None:
             return NotImplemented
         return other + (-self)
+
+    def __pos__(self):
+        return self  # a quantity is immutable, and +x is x
 
     def __neg__(self):
         # A0.8: -x lies in [-upper, -lower], exactly, since negation never rounds
@@ -766,6 +772,19 @@ def _same_dimension(a, b, verb):
         raise DimensionError(f"cannot {verb} {a} and {b}: {a.dimension} is not {b.dimension}")
 
 
+def _quantity_argument(argument, function):
+    """`argument`, checked to be a Quantity before `function` reads its ends (A0.10).
+
+    A plain number is not a Quantity here: it would read as exact and dimensionless, and
+    `sqrt(4.0)` would answer a question about no unit (A0.5, A0.10)."""
+    if not isinstance(argument, Quantity):
+        raise TypeError(
+            f"{function} takes a quantity, not {argument!r}: a bare value has no dimension "
+            "and no range (A0.10)"
+        )
+    return argument
+
+
 def require(quantity, dimension, role):
     """`quantity`, checked to be a Quantity of `dimension`.
 
@@ -816,6 +835,7 @@ def sqrt(quantity):
     outward. The nominal value is math.sqrt(value), the correctly rounded root of the nominal
     value (A0.4); rounding is monotone and value lies in [lower, upper], so it lies in the
     outward-rounded range."""
+    _quantity_argument(quantity, "sqrt")  # A0.10
     dimension = quantity.dimension.root()
     if quantity.upper < 0.0:
         raise ValueError(f"{quantity!r} has no real square root")
@@ -830,6 +850,8 @@ def sqrt(quantity):
 
 def agrees(a, b):
     """Whether the ranges of a and b overlap, the one test of equality for quantities (A0.9)."""
+    _quantity_argument(a, "agrees")  # A0.10
+    _quantity_argument(b, "agrees")
     _same_dimension(a, b, "compare")
     difference = a - b
     return difference.lower <= 0.0 <= difference.upper
@@ -844,6 +866,8 @@ def between(a, b):
     Proof (A0.8): a window holding both ranges has the lesser lower end and the greater upper
     end, neither rounded. The nominal value is the midpoint of the two ends, held to the
     window (halving is exact except below the normal range, where the clamp holds it)."""
+    _quantity_argument(a, "between")  # A0.10
+    _quantity_argument(b, "between")
     _same_dimension(a, b, "span")
     low, high = min(a.lower, b.lower), max(a.upper, b.upper)
     middle = min(max(0.5 * low + 0.5 * high, low), high)
