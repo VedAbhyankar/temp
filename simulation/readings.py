@@ -2182,6 +2182,18 @@ def evidence(scene, preset):
     return rows
 
 
+def model_errors(scene):
+    """The model errors the scene carries, one plain row each (A0.40, docs/DATA.md):
+    {"label", "size" (a figure), "basis", "source"}; [] for a scene that carries none.
+
+    A truncated theory's error is declared by Scene.carry_model_error; an explainer reads its
+    model errors here, and a comparison combines each with the measured sigma."""
+    return [
+        {"label": label, "size": figure(found.size), "basis": found.basis, "source": found.source}
+        for label, found in scene.model_errors().items()
+    ]
+
+
 def rigidity(scene):
     """A9.20, A9.14: each body with a shape, by id: its material ("rigid by assumption" where
     it has none), and with a material its bar speed, longest chord, crossing time tau, tau
