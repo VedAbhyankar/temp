@@ -97,3 +97,24 @@ def test_run_cache_off_always_computes_and_stores_nothing(store, monkeypatch):
     run_cache.cached("probe", {}, compute)
     assert len(calls) == 2
     assert not (store / "runs").exists() or not any((store / "runs").iterdir())
+
+
+def test_changing_a_data_file_a_run_read_invalidates_its_entry(store, monkeypatch):
+    # the data a run reads is part of its code's inputs: a corrected record must not serve old results
+    monkeypatch.setattr(run_cache, "ROOT", store)
+    data = store / "simulation" / "datasets" / "files" / "table.txt"
+    data.parent.mkdir(parents=True)
+    data.write_text("1\n", encoding="utf-8")
+    monkeypatch.setattr(run_cache, "loaded_sources", lambda: [])
+    calls = []
+
+    def compute():
+        calls.append(1)
+        return data.read_text(encoding="utf-8")
+
+    assert run_cache.cached("reader", {}, compute) == "1\n"
+    assert run_cache.cached("reader", {}, compute) == "1\n"
+    assert len(calls) == 1  # unchanged data: the stored record is reused
+    data.write_text("2\n", encoding="utf-8")  # the corrected figure
+    assert run_cache.cached("reader", {}, compute) == "2\n"
+    assert len(calls) == 2

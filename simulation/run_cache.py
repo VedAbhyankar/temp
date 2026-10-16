@@ -11,11 +11,14 @@ The key is the run's name and its parameters. Environment:
     RUN_CACHE=verify       compute every time and compare with the stored record bit for bit;
                            a difference raises RuntimeError
 
-Stdlib only. The data files a run reads (simulation/datasets/files) are not in the manifest;
-a change to one needs RUN_CACHE=0 or deleting .cache/runs/.
+Stdlib only. The data files a run opens under the repo for reading (simulation/datasets/files and
+the like) are in the manifest too: they are recorded while the run executes.
 """
 
+import builtins
+import contextlib
 import hashlib
+import io
 import json
 import os
 import pickle
@@ -42,6 +45,33 @@ def loaded_sources():
         if relative.parts and relative.parts[0] in PACKAGES:
             found.add(resolved)
     return sorted(found)
+
+
+@contextlib.contextmanager
+def _recording_reads(opened):
+    """Adds to `opened` every file under the repo that is opened for reading while the block
+    runs (the data a run reads: simulation/datasets/files and the like). The cache's own store
+    is left out. builtins.open and io.open are both wrapped; pathlib's open goes through io."""
+    real = builtins.open
+
+    def recording(file, mode="r", *args, **kwargs):
+        if isinstance(file, (str, os.PathLike)) and not any(c in mode for c in "wax+"):
+            path = Path(os.fspath(file)).resolve()
+            try:
+                relative = path.relative_to(ROOT)
+            except ValueError:
+                relative = None
+            if relative is not None and relative.parts[:1] != (".cache",) and path.is_file():
+                opened.add(path)
+        return real(file, mode, *args, **kwargs)
+
+    builtins.open = recording
+    io.open = recording
+    try:
+        yield
+    finally:
+        builtins.open = real
+        io.open = real
 
 
 def _digest(path):
@@ -99,11 +129,13 @@ def cached(name, params, compute, sources=None):
     stored = _read(path)
     if mode != "verify" and stored is not None:
         return pickle.loads(stored["result"])
-    result = compute()
+    opened = set()
+    with _recording_reads(opened):
+        result = compute()
     result_bytes = pickle.dumps(result)
     if mode == "verify" and stored is not None and stored["result"] != result_bytes:
         raise RuntimeError(f"run {name} {params} differs from its cached record")
-    files = list(sources) if sources is not None else loaded_sources()
+    files = list(sources) if sources is not None else sorted(set(loaded_sources()) | opened)
     _write(path, _manifest(files), result_bytes)
     return result
 
