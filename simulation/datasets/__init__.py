@@ -69,7 +69,7 @@ from simulation.datasets.rotation_in_space import ROTATION_IN_SPACE
 from simulation.datasets.ice_restitution import ICE_RESTITUTION
 from simulation.datasets.nuclei import NUCLEI
 from simulation.datasets.alpha_decay import ALPHA_DECAY
-from simulation.datasets.nuclei import NUCLEI
+from simulation.datasets.mercury_perihelion import MERCURY_PERIHELION
 
 DATASETS = (
     GRAVITATION,
@@ -101,7 +101,7 @@ DATASETS = (
     ICE_RESTITUTION,
     NUCLEI,
     ALPHA_DECAY,
-    NUCLEI,
+    MERCURY_PERIHELION,
     CHAOS,
     DESCENTS,
     PARTICLES,
