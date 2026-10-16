@@ -20,7 +20,7 @@ At t = 20 µs, ten turns: work 1.022 ± 0.043 k T ln 2, erasure 0.992 ± 0.029. 
 
 At t = 200 µs, 100 turns: work 0.982 ± 0.017, erasure 0.998 ± 0.015.
 
-At t = 2 ms, 1000 turns: work 0.994 ± 0.005 k T ln 2, 1.16 standard errors from 1; erasure 1.013 ± 0.005, 2.68 from 1; net −0.019 ± 0.007, 2.69 from zero. Each agrees.
+At t = 2 ms, 1000 turns: work 0.987 ± 0.006 k T ln 2, 2.30 standard errors from 1, agrees; erasure 1.020 ± 0.005, 4.26 from 1, in tension; net −0.032 ± 0.007, 4.60 from zero, in tension. The seed's draw moved with the dalton of CODATA 2022 (docs/rigor/tier12_audit.md).
 
 ### What it shows
 
