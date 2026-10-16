@@ -238,7 +238,7 @@ _GM_DIM = Dimension(length=3, time=-2)  # a gravitational parameter G M, m^3/s^2
 IERS_2010_TABLE_1_1 = {
     "GM of the Earth, TCG-compatible": measured(
         "GM of the Earth, TCG-compatible", "3.986004418e14", "8e5", _GM_DIM,
-        _iers("Table 1.1: GM_Earth, TCG-compatible, after Groten (2004)"),
+        _iers("Table 1.1: GM_Earth, TCG-compatible, ref. [7] Ries et al. (1992); Ries (2007) gives 4e5"),
     ),  # fmt: skip
     "GM of the Sun, TCB-compatible": measured(
         "GM of the Sun, TCB-compatible", "1.32712442099e20", "1e10", _GM_DIM,

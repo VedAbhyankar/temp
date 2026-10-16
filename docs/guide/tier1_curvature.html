@@ -431,50 +431,50 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§1</span>A path with exact derivatives</h2>
   <p>A path is three functions of time: the place r(<var>t</var>), its velocity v = dr/d<var>t</var> and its acceleration a = dv/d<var>t</var>. The engine writes all three in closed form, each derivative worked by hand, and evaluates them in its interval arithmetic, so each value carries a range that holds the exact one <a class="aid" href="correctness.html#assumption-A1.20">A1.20</a>. On a circle the angle θ = θ₀ + ω₀<var>t</var> + ½α<var>t</var>² carries the unit vectors ê<sub>r</sub> = (cos θ, sin θ) and ê<sub>θ</sub>, a quarter turn ahead; since dê<sub>r</sub>/d<var>t</var> = θ̇ ê<sub>θ</sub> and dê<sub>θ</sub>/d<var>t</var> = −θ̇ ê<sub>r</sub>,</p>
   <p class="formula">r = c + <var>R</var> ê<sub>r</sub>,&emsp; v = <var>R</var>θ̇ ê<sub>θ</sub>,&emsp; a = <var>R</var>θ̈ ê<sub>θ</sub> − <var>R</var>θ̇² ê<sub>r</sub></p>
-  <figure class="code"><figcaption><span class="code-name">circle</span><span class="code-where">engine/tier1_vectors/curvilinear.py · lines 92–135</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/curvilinear.py" data-first="92" data-last="135"><span class="ln" data-n="92"><span class="t-k">def</span> <span class="t-f">circle</span>(centre, radius, phase, rate, rate_change=<span class="t-k">None</span>):</span>
-<span class="ln" data-n="93">    <span class="t-d">"""A circle about `centre` of `radius`, its angle θ = θ₀ + ω₀t + ½αt² from x̂ (A1.20).</span></span>
-<span class="ln" data-n="94"></span>
-<span class="ln" data-n="95"><span class="t-d">        r = c + R ê_r,   v = R θ̇ ê_θ,   a = R θ̈ ê_θ - R θ̇² ê_r</span></span>
-<span class="ln" data-n="96"></span>
-<span class="ln" data-n="97"><span class="t-d">    ê_r = (cos θ, sin θ) and ê_θ, a quarter turn ahead of it; rate ω₀ in rad/s, rate_change</span></span>
-<span class="ln" data-n="98"><span class="t-d">    α in rad/s², zero when None.</span></span>
-<span class="ln" data-n="99"><span class="t-d">    """</span></span>
-<span class="ln" data-n="100">    require(radius, METRE, <span class="t-s">"a radius"</span>)</span>
-<span class="ln" data-n="101">    require(phase, DIMENSIONLESS, <span class="t-s">"an angle"</span>)</span>
-<span class="ln" data-n="102">    require(rate, PER_SECOND, <span class="t-s">"a rate of turning"</span>)</span>
-<span class="ln" data-n="103">    alpha = Quantity(<span class="t-n">0.0</span>, PER_SECOND_SQUARED) <span class="t-k">if</span> rate_change <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">else</span> rate_change</span>
-<span class="ln" data-n="104">    require(alpha, PER_SECOND_SQUARED, <span class="t-s">"a rate of change of the rate of turning"</span>)</span>
-<span class="ln" data-n="105"></span>
-<span class="ln" data-n="106">    <span class="t-k">def</span> <span class="t-f">angle</span>(t):</span>
-<span class="ln" data-n="107">        <span class="t-k">return</span> phase + rate * t + <span class="t-n">0.5</span> * alpha * t * t</span>
-<span class="ln" data-n="108"></span>
-<span class="ln" data-n="109">    <span class="t-k">def</span> <span class="t-f">angle_rate</span>(t):</span>
-<span class="ln" data-n="110">        <span class="t-k">return</span> rate + alpha * t</span>
-<span class="ln" data-n="111"></span>
-<span class="ln" data-n="112">    <span class="t-k">def</span> <span class="t-f">r</span>(t):</span>
-<span class="ln" data-n="113">        <span class="t-k">return</span> centre + radius * _unit(angle(t))</span>
-<span class="ln" data-n="114"></span>
-<span class="ln" data-n="115">    <span class="t-k">def</span> <span class="t-f">v</span>(t):</span>
-<span class="ln" data-n="116">        <span class="t-k">return</span> (radius * angle_rate(t)) * _unit(angle(t) + QUARTER_TURN)</span>
-<span class="ln" data-n="117"></span>
-<span class="ln" data-n="118">    <span class="t-k">def</span> <span class="t-f">a</span>(t):</span>
-<span class="ln" data-n="119">        theta, omega = angle(t), angle_rate(t)</span>
-<span class="ln" data-n="120">        <span class="t-k">return</span> (radius * alpha) * _unit(theta + QUARTER_TURN) - (radius * omega * omega) * _unit(</span>
-<span class="ln" data-n="121">            theta</span>
-<span class="ln" data-n="122">        )</span>
-<span class="ln" data-n="123"></span>
-<span class="ln" data-n="124">    <span class="t-k">def</span> <span class="t-f">bound</span>(order, t0, t1):</span>
-<span class="ln" data-n="125">        <span class="t-c"># |θ̇| is largest at an end of the interval, θ̇ being linear in t.</span></span>
-<span class="ln" data-n="126">        fastest = <span class="t-b">max</span>(<span class="t-b">abs</span>(angle_rate(t0)).upper, <span class="t-b">abs</span>(angle_rate(t1)).upper)</span>
-<span class="ln" data-n="127">        w, s = Quantity(fastest, PER_SECOND), <span class="t-b">abs</span>(alpha)</span>
-<span class="ln" data-n="128">        <span class="t-k">if</span> order == <span class="t-n">3</span>:  <span class="t-c"># jerk = -R θ̇³ ê_θ - 3 R θ̇ θ̈ ê_r</span></span>
-<span class="ln" data-n="129">            <span class="t-c"># triangle inequality: |jerk| ≤ |R| (|θ̇|³ + 3 |θ̇| |θ̈|), R signed (A1.24)</span></span>
-<span class="ln" data-n="130">            <span class="t-k">return</span> <span class="t-b">abs</span>(radius) * (w * w * w + <span class="t-n">3.0</span> * w * s)</span>
-<span class="ln" data-n="131">        <span class="t-c"># snap = R (θ̇⁴ - 3 θ̈²) ê_r - 6 R θ̇² θ̈ ê_θ: |snap| ≤ |R| (θ̇⁴ + 6 θ̇² |θ̈| + 3 θ̈²) (A1.24)</span></span>
-<span class="ln" data-n="132">        <span class="t-k">return</span> <span class="t-b">abs</span>(radius) * (w * w * w * w + <span class="t-n">6.0</span> * w * w * s + <span class="t-n">3.0</span> * s * s)</span>
-<span class="ln" data-n="133"></span>
-<span class="ln" data-n="134">    parts = {<span class="t-s">"centre"</span>: centre, <span class="t-s">"radius"</span>: radius, <span class="t-s">"phase"</span>: phase, <span class="t-s">"rate"</span>: rate, <span class="t-s">"rate_change"</span>: alpha}</span>
-<span class="ln" data-n="135">    <span class="t-k">return</span> Path(<span class="t-s">"circle"</span>, parts, r, v, a, bound)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">circle</span><span class="code-where">engine/tier1_vectors/curvilinear.py · lines 91–134</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/curvilinear.py" data-first="91" data-last="134"><span class="ln" data-n="91"><span class="t-k">def</span> <span class="t-f">circle</span>(centre, radius, phase, rate, rate_change=<span class="t-k">None</span>):</span>
+<span class="ln" data-n="92">    <span class="t-d">"""A circle about `centre` of `radius`, its angle θ = θ₀ + ω₀t + ½αt² from x̂ (A1.20).</span></span>
+<span class="ln" data-n="93"></span>
+<span class="ln" data-n="94"><span class="t-d">        r = c + R ê_r,   v = R θ̇ ê_θ,   a = R θ̈ ê_θ - R θ̇² ê_r</span></span>
+<span class="ln" data-n="95"></span>
+<span class="ln" data-n="96"><span class="t-d">    ê_r = (cos θ, sin θ) and ê_θ, a quarter turn ahead of it; rate ω₀ in rad/s, rate_change</span></span>
+<span class="ln" data-n="97"><span class="t-d">    α in rad/s², zero when None.</span></span>
+<span class="ln" data-n="98"><span class="t-d">    """</span></span>
+<span class="ln" data-n="99">    require(radius, METRE, <span class="t-s">"a radius"</span>)</span>
+<span class="ln" data-n="100">    require(phase, DIMENSIONLESS, <span class="t-s">"an angle"</span>)</span>
+<span class="ln" data-n="101">    require(rate, PER_SECOND, <span class="t-s">"a rate of turning"</span>)</span>
+<span class="ln" data-n="102">    alpha = Quantity(<span class="t-n">0.0</span>, PER_SECOND_SQUARED) <span class="t-k">if</span> rate_change <span class="t-k">is</span> <span class="t-k">None</span> <span class="t-k">else</span> rate_change</span>
+<span class="ln" data-n="103">    require(alpha, PER_SECOND_SQUARED, <span class="t-s">"a rate of change of the rate of turning"</span>)</span>
+<span class="ln" data-n="104"></span>
+<span class="ln" data-n="105">    <span class="t-k">def</span> <span class="t-f">angle</span>(t):</span>
+<span class="ln" data-n="106">        <span class="t-k">return</span> phase + rate * t + <span class="t-n">0.5</span> * alpha * t * t</span>
+<span class="ln" data-n="107"></span>
+<span class="ln" data-n="108">    <span class="t-k">def</span> <span class="t-f">angle_rate</span>(t):</span>
+<span class="ln" data-n="109">        <span class="t-k">return</span> rate + alpha * t</span>
+<span class="ln" data-n="110"></span>
+<span class="ln" data-n="111">    <span class="t-k">def</span> <span class="t-f">r</span>(t):</span>
+<span class="ln" data-n="112">        <span class="t-k">return</span> centre + radius * _unit(angle(t))</span>
+<span class="ln" data-n="113"></span>
+<span class="ln" data-n="114">    <span class="t-k">def</span> <span class="t-f">v</span>(t):</span>
+<span class="ln" data-n="115">        <span class="t-k">return</span> (radius * angle_rate(t)) * _unit(angle(t) + QUARTER_TURN)</span>
+<span class="ln" data-n="116"></span>
+<span class="ln" data-n="117">    <span class="t-k">def</span> <span class="t-f">a</span>(t):</span>
+<span class="ln" data-n="118">        theta, omega = angle(t), angle_rate(t)</span>
+<span class="ln" data-n="119">        <span class="t-k">return</span> (radius * alpha) * _unit(theta + QUARTER_TURN) - (radius * omega * omega) * _unit(</span>
+<span class="ln" data-n="120">            theta</span>
+<span class="ln" data-n="121">        )</span>
+<span class="ln" data-n="122"></span>
+<span class="ln" data-n="123">    <span class="t-k">def</span> <span class="t-f">bound</span>(order, t0, t1):</span>
+<span class="ln" data-n="124">        <span class="t-c"># |θ̇| is largest at an end of the interval, θ̇ being linear in t.</span></span>
+<span class="ln" data-n="125">        fastest = <span class="t-b">max</span>(<span class="t-b">abs</span>(angle_rate(t0)).upper, <span class="t-b">abs</span>(angle_rate(t1)).upper)</span>
+<span class="ln" data-n="126">        w, s = Quantity(fastest, PER_SECOND), <span class="t-b">abs</span>(alpha)</span>
+<span class="ln" data-n="127">        <span class="t-k">if</span> order == <span class="t-n">3</span>:  <span class="t-c"># jerk = -R θ̇³ ê_θ - 3 R θ̇ θ̈ ê_r</span></span>
+<span class="ln" data-n="128">            <span class="t-c"># triangle inequality: |jerk| ≤ |R| (|θ̇|³ + 3 |θ̇| |θ̈|), R signed (A1.24)</span></span>
+<span class="ln" data-n="129">            <span class="t-k">return</span> <span class="t-b">abs</span>(radius) * (w * w * w + <span class="t-n">3.0</span> * w * s)</span>
+<span class="ln" data-n="130">        <span class="t-c"># snap = R (θ̇⁴ - 3 θ̈²) ê_r - 6 R θ̇² θ̈ ê_θ: |snap| ≤ |R| (θ̇⁴ + 6 θ̇² |θ̈| + 3 θ̈²) (A1.24)</span></span>
+<span class="ln" data-n="131">        <span class="t-k">return</span> <span class="t-b">abs</span>(radius) * (w * w * w * w + <span class="t-n">6.0</span> * w * w * s + <span class="t-n">3.0</span> * s * s)</span>
+<span class="ln" data-n="132"></span>
+<span class="ln" data-n="133">    parts = {<span class="t-s">"centre"</span>: centre, <span class="t-s">"radius"</span>: radius, <span class="t-s">"phase"</span>: phase, <span class="t-s">"rate"</span>: rate, <span class="t-s">"rate_change"</span>: alpha}</span>
+<span class="ln" data-n="134">    <span class="t-k">return</span> Path(<span class="t-s">"circle"</span>, parts, r, v, a, bound)</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier0_kinematics_scalar.quantity import *</span>
 <span class="in">&gt;&gt;&gt; from engine.tier1_vectors.vector import Vector2</span>
 <span class="in">&gt;&gt;&gt; from engine.tier1_vectors import curvilinear</span>
@@ -495,33 +495,33 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p>The unit tangent is the velocity scaled by the reciprocal of the speed, T = (1/<var>v</var>) v. Writing v = <var>v</var> T and differentiating, a = (d<var>v</var>/d<var>t</var>) T + <var>v</var> (dT/d<var>t</var>). T has length one throughout, so T · dT/d<var>t</var> = 0: dT/d<var>t</var> lies across the path. Its size is <var>v</var> times the curvature κ, the turn of T per metre of path, and its direction is the unit normal N. With ρ = 1/κ,</p>
   <p class="formula">a = (d<var>v</var>/d<var>t</var>) T + (<var>v</var>²/ρ) N</p>
   <p>The engine takes the tangential part as a projection, d<var>v</var>/d<var>t</var> = a · T, and the normal vector as what remains of a, a − (d<var>v</var>/d<var>t</var>) T, scaled to length one:</p>
-  <figure class="code"><figcaption><span class="code-name">intrinsic</span><span class="code-where">engine/tier1_vectors/curvilinear.py · lines 231–257</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/curvilinear.py" data-first="231" data-last="257"><span class="ln" data-n="231"><span class="t-k">def</span> <span class="t-f">intrinsic</span>(state):</span>
-<span class="ln" data-n="232">    <span class="t-d">"""The intrinsic split of a path's acceleration at one moment (A1.21, A1.22).</span></span>
-<span class="ln" data-n="233"></span>
-<span class="ln" data-n="234"><span class="t-d">        T = v / |v|,   dv/dt = a · T,   v²/ρ = |v × a| / |v|,   N = (a - (dv/dt) T) / (v²/ρ)</span></span>
-<span class="ln" data-n="235"><span class="t-d">    """</span></span>
-<span class="ln" data-n="236">    r, v, a = state.r, state.v, state.a</span>
-<span class="ln" data-n="237">    speed = v.magnitude()</span>
-<span class="ln" data-n="238">    <span class="t-k">if</span> speed.lower &lt;= <span class="t-n">0.0</span>:  <span class="t-c"># A1.21: no direction of motion at a stop</span></span>
-<span class="ln" data-n="239">        <span class="t-k">raise</span> IndeterminateError(<span class="t-s">f"the speed {speed} may be zero: T is undefined there (A1.21)"</span>)</span>
-<span class="ln" data-n="240">    out = Intrinsic()</span>
-<span class="ln" data-n="241">    out.speed = speed</span>
-<span class="ln" data-n="242">    out.tangent = (<span class="t-n">1.0</span> / speed) * v</span>
-<span class="ln" data-n="243">    out.tangential = a.dot(out.tangent)</span>
-<span class="ln" data-n="244">    turn = v.cross(a)  <span class="t-c"># a number in a plane, a vector in space</span></span>
-<span class="ln" data-n="245">    size = <span class="t-b">abs</span>(turn) <span class="t-k">if</span> <span class="t-b">isinstance</span>(turn, Quantity) <span class="t-k">else</span> turn.magnitude()</span>
-<span class="ln" data-n="246">    out.normal = size / speed</span>
-<span class="ln" data-n="247">    out.along = out.tangential * out.tangent</span>
-<span class="ln" data-n="248">    out.across = a - out.along</span>
-<span class="ln" data-n="249">    cube = speed * speed * speed</span>
-<span class="ln" data-n="250">    out.curvature = size / cube</span>
-<span class="ln" data-n="251">    out.signed = turn / cube <span class="t-k">if</span> <span class="t-b">isinstance</span>(turn, Quantity) <span class="t-k">else</span> <span class="t-k">None</span></span>
-<span class="ln" data-n="252">    out.unit_normal = out.radius = out.centre = <span class="t-k">None</span></span>
-<span class="ln" data-n="253">    <span class="t-k">if</span> out.normal.lower &gt; <span class="t-n">0.0</span>:  <span class="t-c"># A1.22: N and ρ only where the path surely turns</span></span>
-<span class="ln" data-n="254">        out.unit_normal = (<span class="t-n">1.0</span> / out.normal) * out.across</span>
-<span class="ln" data-n="255">        out.radius = speed * speed / out.normal</span>
-<span class="ln" data-n="256">        out.centre = r + out.radius * out.unit_normal</span>
-<span class="ln" data-n="257">    <span class="t-k">return</span> out</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">intrinsic</span><span class="code-where">engine/tier1_vectors/curvilinear.py · lines 230–256</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/curvilinear.py" data-first="230" data-last="256"><span class="ln" data-n="230"><span class="t-k">def</span> <span class="t-f">intrinsic</span>(state):</span>
+<span class="ln" data-n="231">    <span class="t-d">"""The intrinsic split of a path's acceleration at one moment (A1.21, A1.22).</span></span>
+<span class="ln" data-n="232"></span>
+<span class="ln" data-n="233"><span class="t-d">        T = v / |v|,   dv/dt = a · T,   v²/ρ = |v × a| / |v|,   N = (a - (dv/dt) T) / (v²/ρ)</span></span>
+<span class="ln" data-n="234"><span class="t-d">    """</span></span>
+<span class="ln" data-n="235">    r, v, a = state.r, state.v, state.a</span>
+<span class="ln" data-n="236">    speed = v.magnitude()</span>
+<span class="ln" data-n="237">    <span class="t-k">if</span> speed.lower &lt;= <span class="t-n">0.0</span>:  <span class="t-c"># A1.21: no direction of motion at a stop</span></span>
+<span class="ln" data-n="238">        <span class="t-k">raise</span> IndeterminateError(<span class="t-s">f"the speed {speed} may be zero: T is undefined there (A1.21)"</span>)</span>
+<span class="ln" data-n="239">    out = Intrinsic()</span>
+<span class="ln" data-n="240">    out.speed = speed</span>
+<span class="ln" data-n="241">    out.tangent = (<span class="t-n">1.0</span> / speed) * v</span>
+<span class="ln" data-n="242">    out.tangential = a.dot(out.tangent)</span>
+<span class="ln" data-n="243">    turn = v.cross(a)  <span class="t-c"># a number in a plane, a vector in space</span></span>
+<span class="ln" data-n="244">    size = <span class="t-b">abs</span>(turn) <span class="t-k">if</span> <span class="t-b">isinstance</span>(turn, Quantity) <span class="t-k">else</span> turn.magnitude()</span>
+<span class="ln" data-n="245">    out.normal = size / speed</span>
+<span class="ln" data-n="246">    out.along = out.tangential * out.tangent</span>
+<span class="ln" data-n="247">    out.across = a - out.along</span>
+<span class="ln" data-n="248">    cube = speed * speed * speed</span>
+<span class="ln" data-n="249">    out.curvature = size / cube</span>
+<span class="ln" data-n="250">    out.signed = turn / cube <span class="t-k">if</span> <span class="t-b">isinstance</span>(turn, Quantity) <span class="t-k">else</span> <span class="t-k">None</span></span>
+<span class="ln" data-n="251">    out.unit_normal = out.radius = out.centre = <span class="t-k">None</span></span>
+<span class="ln" data-n="252">    <span class="t-k">if</span> out.normal.lower &gt; <span class="t-n">0.0</span>:  <span class="t-c"># A1.22: N and ρ only where the path surely turns</span></span>
+<span class="ln" data-n="253">        out.unit_normal = (<span class="t-n">1.0</span> / out.normal) * out.across</span>
+<span class="ln" data-n="254">        out.radius = speed * speed / out.normal</span>
+<span class="ln" data-n="255">        out.centre = r + out.radius * out.unit_normal</span>
+<span class="ln" data-n="256">    <span class="t-k">return</span> out</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; split = curvilinear.intrinsic(now)</span>
 <span class="in">&gt;&gt;&gt; split.tangential</span>
 <span class="out">Quantity(-3.3306690738754696e-15, m/s^2, radius=9.747758156208874e-14)</span>
@@ -580,24 +580,24 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; parts.r_accel, parts.theta_accel</span>
 <span class="out">(Quantity(0.9445343601607081, m/s^2, radius=1.3322676295501878e-15), Quantity(-0.1451222789572696, 1/s^2, radius=1.6653345369377348e-16))</span>
 <span class="in">&gt;&gt;&gt; parts.radial, parts.transverse</span>
-<span class="out">(Quantity(0.0, m/s^2, radius=2.1094237467877974e-15), Quantity(0.0, m/s^2, radius=4.884981308350689e-15))</span></code></pre></div></div>
+<span class="out">(Quantity(0.0, m/s^2, radius=0.0), Quantity(0.0, m/s^2, radius=-0.0))</span></code></pre></div></div>
 </section>
 
 <section id="sampled">
   <h2><span class="sec">§6</span>From sampled places</h2>
   <p>Places sampled <var>h</var> apart give the velocity and acceleration by central differences. Taylor's theorem with Lagrange's remainder on each axis bounds what they leave out by <var>M</var>₃<var>h</var>²/6 and <var>M</var>₄<var>h</var>²/12, where <var>M</var>₃ and <var>M</var>₄ bound the third and fourth derivatives over the samples; the engine widens each axis's range by it, and the quantities count every rounding <a class="aid" href="correctness.html#assumption-A1.24">A1.24</a>.</p>
-  <figure class="code"><figcaption><span class="code-name">sampled_velocity</span><span class="code-where">engine/tier1_vectors/curvilinear.py · lines 294–305</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/curvilinear.py" data-first="294" data-last="305"><span class="ln" data-n="294"><span class="t-k">def</span> <span class="t-f">sampled_velocity</span>(before, after, h, jerk):</span>
-<span class="ln" data-n="295">    <span class="t-d">"""v at the middle of three samples h apart, by the central difference (A1.24).</span></span>
-<span class="ln" data-n="296"></span>
-<span class="ln" data-n="297"><span class="t-d">        v ≈ (r(t+h) - r(t-h)) / 2h,   truncation ≤ M₃ h² / 6 on each axis</span></span>
-<span class="ln" data-n="298"></span>
-<span class="ln" data-n="299"><span class="t-d">    jerk: M₃, a bound on |d³r/dt³| over [t-h, t+h]; the samples' own ranges and every</span></span>
-<span class="ln" data-n="300"><span class="t-d">    rounding are counted by the quantities.</span></span>
-<span class="ln" data-n="301"><span class="t-d">    """</span></span>
-<span class="ln" data-n="302">    require(h, SECOND, <span class="t-s">"a sample spacing"</span>)</span>
-<span class="ln" data-n="303">    require(jerk, METRE / SECOND**<span class="t-n">3</span>, <span class="t-s">"a bound on the third derivative"</span>)</span>
-<span class="ln" data-n="304">    middle = (<span class="t-n">1.0</span> / (<span class="t-n">2.0</span> * h)) * (after - before)</span>
-<span class="ln" data-n="305">    <span class="t-k">return</span> middle.widened_by(_each_axis(jerk * h * h / <span class="t-n">6.0</span>, middle.axes))  <span class="t-c"># A1.24</span></span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">sampled_velocity</span><span class="code-where">engine/tier1_vectors/curvilinear.py · lines 322–333</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier1_vectors/curvilinear.py" data-first="322" data-last="333"><span class="ln" data-n="322"><span class="t-k">def</span> <span class="t-f">sampled_velocity</span>(before, after, h, jerk):</span>
+<span class="ln" data-n="323">    <span class="t-d">"""v at the middle of three samples h apart, by the central difference (A1.24).</span></span>
+<span class="ln" data-n="324"></span>
+<span class="ln" data-n="325"><span class="t-d">        v ≈ (r(t+h) - r(t-h)) / 2h,   truncation ≤ M₃ h² / 6 on each axis</span></span>
+<span class="ln" data-n="326"></span>
+<span class="ln" data-n="327"><span class="t-d">    jerk: M₃, a bound on |d³r/dt³| over [t-h, t+h]; the samples' own ranges and every</span></span>
+<span class="ln" data-n="328"><span class="t-d">    rounding are counted by the quantities.</span></span>
+<span class="ln" data-n="329"><span class="t-d">    """</span></span>
+<span class="ln" data-n="330">    require(h, SECOND, <span class="t-s">"a sample spacing"</span>)</span>
+<span class="ln" data-n="331">    require(jerk, METRE / SECOND**<span class="t-n">3</span>, <span class="t-s">"a bound on the third derivative"</span>)</span>
+<span class="ln" data-n="332">    middle = (<span class="t-n">1.0</span> / (<span class="t-n">2.0</span> * h)) * (after - before)</span>
+<span class="ln" data-n="333">    <span class="t-k">return</span> middle.widened_by(_each_axis(jerk * h * h / <span class="t-n">6.0</span>, middle.axes))  <span class="t-c"># A1.24</span></span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; t = decimal("0.5", SECOND)</span>
 <span class="in">&gt;&gt;&gt; def sampled(h): return curvilinear.sampled_velocity(stone.position(t - h), stone.position(t + h), h, stone.bound(3, t - h, t + h))[0]</span>
 <span class="in">&gt;&gt;&gt; [(s, sampled(decimal(s, SECOND)).radius) for s in ("0.1", "1e-3", "1e-6", "1e-8")]</span>

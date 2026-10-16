@@ -48,8 +48,10 @@ def ball(x, v, mass="0.17", y="0", vy="0"):
 def test_a_billiard_ball_at_2m_per_s_stops_dead_and_sends_an_identical_ball_off_at_2():
     cue, target = ball("0", "2"), ball("0.057", "0")
     radius = decimal("0.0285", METRE)
-    assert collisions.touching(cue.x, radius, target.x, radius)
-    assert collisions.closing(cue.x, cue.v, target.x, target.v)
+    # exactly touching, the distance equal to the reach: the outward-rounded ranges cannot
+    # decide it, so the answer is undecided and the steps decide it later
+    assert collisions.touching(cue.x, radius, target.x, radius) != "surely not"
+    assert collisions.closing(cue.x, cue.v, target.x, target.v) == "surely"
     v_cue, v_target = collisions.elastic(cue.mass, cue.x, cue.v, target.mass, target.x, target.v)
 
     assert vectors_agree(v_cue, moving("0")) and vectors_agree(v_target, moving("2"))
@@ -115,10 +117,10 @@ def test_equal_masses_meeting_off_centre_in_a_plane_leave_at_right_angles():
 
 def test_bodies_touch_when_their_centres_are_nearer_than_their_radii_and_collide_when_closing():
     radius = decimal("0.5", METRE)
-    assert collisions.touching(at("0"), radius, at("0.9"), radius)
-    assert not collisions.touching(at("0"), radius, at("1.1"), radius)
-    assert collisions.closing(at("0"), moving("1"), at("1"), moving("0"))
-    assert not collisions.closing(at("0"), moving("-1"), at("1"), moving("0"))  # parting
+    assert collisions.touching(at("0"), radius, at("0.9"), radius) == "surely"
+    assert collisions.touching(at("0"), radius, at("1.1"), radius) == "surely not"
+    assert collisions.closing(at("0"), moving("1"), at("1"), moving("0")) == "surely"
+    assert collisions.closing(at("0"), moving("-1"), at("1"), moving("0")) == "surely not"  # parting
     with pytest.raises(DimensionError):
         collisions.touching(at("0"), decimal("1", SECOND), at("1"), radius)
 
@@ -221,3 +223,38 @@ def test_the_collision_mass_factors_hold_each_mass_once_within_one_point_oh_one_
     assert Fraction(together[0].lower) <= lo and Fraction(together[0].upper) >= hi
     width = Fraction(together[0].upper) - Fraction(together[0].lower)
     assert width <= Fraction("1.01") * (hi - lo)
+
+
+def test_touching_and_closing_are_decided_on_ranges_and_an_open_case_says_undecided():
+    """Sprint 13 (D7, A4.4): the places (0 ± 0.2, 0) m and (1.05, 0) m, radii 0.5 m, give a
+    distance from 0.85 to 1.25 m against a reach of 1 m, so the contact is undecided, where
+    main returned False. The closing of (0 ± 1, 0) m/s against those places straddles zero
+    too. Decided cases stay surely. Proof: docs/rigor/tier2_4_audit.md section 2, D7."""
+    from engine.tier0_kinematics_scalar.quantity import Quantity
+
+    radius = decimal("0.5", METRE)
+    uncertain = Vector2(Quantity(0.0, METRE, radius=0.2), decimal("0", METRE))
+    apart = Vector2(decimal("1.05", METRE), decimal("0", METRE))
+    assert collisions.touching(uncertain, radius, apart, radius) == "undecided"
+    assert collisions.touching(at("0"), radius, at("0.5"), radius) == "surely"
+    assert collisions.touching(at("0"), radius, at("1.1"), radius) == "surely not"
+    unsure_v = Vector2(Quantity(0.0, MS, radius=1.0), decimal("0", MS))
+    assert collisions.closing(uncertain, unsure_v, apart, moving("0")) == "undecided"
+
+
+def test_under_another_metric_two_bodies_far_apart_and_closing_do_not_collide():
+    """Review of sprint 13 (A4.4): the scene's contact under a non-Euclidean metric is decided on
+    ranges like the Euclidean one. Two discs of radius 0.5 m, 3 m apart in taxicab distance and
+    closing at 1 m/s, run 0.1 s: no collision (the metric branch returned a bool, which the
+    scene's "surely not" test never matched, so every closing pair collided)."""
+    from simulation.scene import Scene
+
+    scene = Scene(step_size=decimal("0.01", SECOND), axes=2)
+    scene.set_metric("manhattan")
+    scene.set_collisions("elastic")
+    mass, radius = decimal("1", KILOGRAM), decimal("0.5", METRE)
+    scene.add_body("A", x=at("0"), v=moving("1"), mass=mass, radius=radius)
+    scene.add_body("B", x=at("3"), v=moving("0"), mass=mass, radius=radius)
+    scene.stop_at_time(decimal("0.1", SECOND))
+    assert scene.run()
+    assert scene.collisions() == []

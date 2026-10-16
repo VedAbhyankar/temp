@@ -69,16 +69,12 @@ IO_GM = JUP365_GALILEAN_GM["Io"].range
 EUROPA_GM = JUP365_GALILEAN_GM["Europa"].range
 GANYMEDE_GM = JUP365_GALILEAN_GM["Ganymede"].range
 CALLISTO_GM = JUP365_GALILEAN_GM["Callisto"].range
-# The Galilean satellites' G M, JUP365, with its sigma (records.JUP365_GALILEAN_GM).
-IO_GM = JUP365_GALILEAN_GM["Io"].range
-EUROPA_GM = JUP365_GALILEAN_GM["Europa"].range
-GANYMEDE_GM = JUP365_GALILEAN_GM["Ganymede"].range
-CALLISTO_GM = JUP365_GALILEAN_GM["Callisto"].range
-# The Sun's G M, 1.32712440041e20 m^3/s^2, is DE440's TDB-compatible value (records.DE440_SUN_GM,
-# which prints no uncertainty). Its radius, 1e10 m^3/s^2, is IERS Table 1.1's sigma for the
-# TCB-compatible GM_Sun 1.32712442099e20 (records.IERS_2010_TABLE_1_1): a different time scale,
-# 2.1e11 m^3/s^2 away, so the radius bounds the TDB value only as a convention. It raises the
-# solar tide (tides.py, A5.2).
+# The Sun's G M, TDB-compatible, 1.32712440041e20 m^3/s^2. IERS Table 1.1 prints the TCB-compatible
+# 1.32712442099e20 with sigma 1e10, "computed from the TDB-compatible value" of DE421 by
+# x_TDB = x_TCB (1 - L_B): 1.32712442099e20 (1 - 1.550519768e-8) = 1.3271244004127e20, and the sigma
+# scales by the same factor, so 1e10 is the TDB value's sigma to 2 parts in 10^8. DE440's figure,
+# 1.32712440041279419e20 (records.DE440_SUN_GM, no uncertainty printed), lies 0.001 sigma from it.
+# It raises the solar tide (tides.py, A5.2).
 SUN_GM = Quantity(1.32712440041e20, _GM, radius=SIGMAS * 1e10)  # A5.2
 
 _RATE = Dimension(time=-1)  # an angle per second, rad/s: the radian is a ratio of lengths
