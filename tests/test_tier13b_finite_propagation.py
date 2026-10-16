@@ -64,7 +64,6 @@ def test_a_spring_is_refused_in_a_relativistic_scene_and_pointed_to_the_chain():
 def test_newtons_gravitation_at_once_is_refused_and_gravity_at_light_speed_offered():
     for choose in (
         lambda s: s.set_gravitation(True),
-        lambda s: s.set_planet("earth"),
         lambda s: s.set_gravity(
             Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.8", METRE_PER_SECOND_SQUARED))
         ),

@@ -10,7 +10,7 @@ A clock at rest where the potential is Φ runs at dτ/dt = √(1 + 2Φ/c²), whi
 
 with G M = 3.986004418 × 10¹⁴ m³/s² (Tier 5's Earth), R = 6 371 008.8 m, h = 22.5 m and c = 299 792 458 m/s. This is 2.45845 × 10⁻¹⁵, the fractional shift of gh/c² with g = G M/R² = 9.82 m/s², and both ways together 4.9169 × 10⁻¹⁵. The first-order remainder of the ratio is at most 1.5 × 10⁻¹⁸ (A15a.3), a thousandth of the shift, and the range carries it.
 
-Tier 13b's clocks give no shift at all: each clock's rate depends on its speed alone, and both are at rest.
+The first comparison is special relativity alone, with no weak field: each clock's rate depends on its speed alone, and both are at rest, so its central value is zero.
 
 ### In the scene
 
@@ -18,13 +18,13 @@ Two massless clocks are held at 6 371 008.8 m and 6 371 031.3 m from the Earth's
 
 ### Look
 
-At t = 1.0 s, both clocks read 1.0 s. The scene's clocks differ by zero: Tier 13b's answer, 10.1σ from the measurement both ways, (5.13 ± 0.51) × 10⁻¹⁵.
+At t = 1.0 s, both clocks read 1.0 s. Special relativity alone, the scene's clocks differ by zero, within ± 4.5 × 10⁻¹⁵ both ways: the bound the scene's own clock readings carry, with no planet in the scene (the run prints it without the Earth). That bound is wider than the shift, so the measurement, (5.13 ± 0.51) × 10⁻¹⁵, lies inside it and the comparison reads "agrees" at 1.2σ. The zero is the prediction of the model; the bound is a width of the scene's clocks, and the weak field plays no part in it.
 
 The weak-field clocks give 4.9169 × 10⁻¹⁵ both ways, which agrees with the measurement at 0.42σ. Pound and Rebka's ratio of measured to predicted shift, 1.05 ± 0.10, lies 0.5σ from 1. Pound and Snider's 1965 ratio, 0.9990 ± 0.0076, the ± statistical with a systematic limit of 0.010 given apart (Phys. Rev. 140, B788), lies 0.13σ from 1.
 
 ### What it shows
 
-Gravity alters a clock's rate through the potential at its place. Over 22.5 m the alteration is 2.5 parts in 10¹⁵. The flat clocks of Tier 13b are the limit Φ → 0.
+Gravity alters a clock's rate through the potential at its place. Over 22.5 m the alteration is 2.5 parts in 10¹⁵. Special relativity alone is the limit Φ → 0 of the weak field.
 
 ### Try
 

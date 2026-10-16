@@ -107,8 +107,10 @@ component only, at the order Φ/c².
 in a relativistic scene that stands on the Earth, and runs them 1 s. Its readings, both ways together
 as the paper prints them:
 
-- Tier 13b's clocks: a shift of 0, against (5.13 ± 0.51) × 10⁻¹⁵. The verdict is "disagrees",
-  10.1σ.
+- Special relativity alone (Tier 13b's clocks, no weak field): a shift of 0 within the scene's own
+  clock bound, ± 4.5 × 10⁻¹⁵, against (5.13 ± 0.51) × 10⁻¹⁵. The verdict is "agrees", 1.2σ, because
+  the bound is wider than the shift; the weak field plays no part in that width. Open: the bound is
+  the scene's clock width, to be read in Tier 13b's audit before this row is trusted as a test.
 - Tier 15a's weak field: 2(Φ_top - Φ_bottom)/c² = 4.9169 × 10⁻¹⁵, its range carrying the
   first-order bound 2 × 1.5 × 10⁻¹⁸. The verdict is "agrees", 0.42σ.
 - Pound and Rebka's ratio, 1.05 ± 0.10, against 1: "agrees", 0.5σ. Pound and Snider's ratio,
@@ -143,6 +145,10 @@ a ground clock at the surface, over one day.
 | A15a.2 | The source is a fixed mass at the origin | `metric.newtonian_potential` |
 | A15a.3 | The first-order expansion, with its truncation bound | `clocks.rate_truncation`, `clocks.clock_rate_shift`, `clocks.clock_rate_ratio_bound` |
 | A15a.4 | The path integral's truncation is proven from a curvature bound, or else estimated | `clocks.proper_time_along` |
+
+### Re-openings
+
+1. A13.16 re-opened (2026-10-16, owner's item 112, decided by the coordinator under item 94). Tier 13b's refusal of a planet's pull in a relativistic scene is relaxed where the weak field holds: `Scene.planet_refusal` checks A15a.1 (|GM/(rc²)| below one half) and A15a.3 (the next order (GM/(rc²))² does not surely pass the model tolerance), and `Scene.set_planet` carries that next order as the planet's model error. The logged re-opening, its tests and the strong-field refusal are in `docs/tier_notes/tier13b.md`, "Re-openings", item 2.
 
 ## Literature
 

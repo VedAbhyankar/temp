@@ -41,6 +41,14 @@ def weak_field_ratio(phi, c=C):
     return u
 
 
+def next_order(gm, r, c=C):
+    """(G M / (r c^2))^2 at the distance r from a fixed mass: the term the first-order metric
+    leaves out (A15a.3), dimensionless. The weak field's own check runs first, so a field past
+    A15a.1's edge is refused here by name (A15a.1, A15a.2)."""
+    u = weak_field_ratio(newtonian_potential(gm, r), c)  # Φ/c^2, inside (-1/2, 1/2)
+    return u * u
+
+
 def metric_components(phi, c=C):
     """g_tt and g_xx at a place, dimensionless: -(1 + 2u) and 1 - 2u, with u = Φ/c^2 (A15a.1).
 
