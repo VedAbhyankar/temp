@@ -1,0 +1,62 @@
+"""Tier 16b's engine assumptions, the ones the Dirac levels bring, in Tier 0's form.
+
+A16b.1 is the reduced-mass approximation: the one-electron Dirac levels with mu for m, the recoil
+correction outside it and bounded by its scale. A16b.2 is the form of the levels: a function of n
+and j alone, so 2S1/2 and 2P1/2 are degenerate and the Lamb shift is the residual Tier 17b
+explains. A16b.3 is the electron's anomaly at leading order, which closes the 2P splitting. Each is
+enforced on the line of its check, which cites its id.
+"""
+
+from engine.tier0_kinematics_scalar.assumptions import Assumption
+
+_PKG = "engine.tier16b_fine_structure"
+_TESTS = "tests/test_tier16b_levels.py::"
+_ASSUMPTIONS = "tests/test_tier16b_assumptions.py::"
+
+ASSUMPTIONS = (
+    Assumption(
+        "A16b.1",
+        "The one-electron Dirac levels hold with the reduced mass for m; recoil is outside and bounded",
+        "The electron and the proton are one body of mass mu = m_e M / (m_e + M) for the Dirac levels. "
+        "The recoil correction beyond it is not in the levels; in the 2P splitting it is of order "
+        "(m/M)^2 alpha^4 m c^2, 3.5e-6 cm^-1 for hydrogen (the (m/M) alpha^4 term depends on n alone), "
+        "and with A16b.3's scale it bounds the residual after the anomaly; a residual beyond it is refused.",
+        [
+            f"{_PKG}.fine_structure.check_recoil_scale",
+        ],
+        [
+            f"{_ASSUMPTIONS}test_a_residual_beyond_the_recoil_scale_is_refused",
+            f"{_TESTS}test_the_residual_after_the_anomaly_lies_within_the_recoil_and_qed_scales",
+        ],
+    ),
+    Assumption(
+        "A16b.2",
+        "The Dirac levels depend on n and j alone; the orbital number does not enter",
+        "E_nj is a function of n and j = l +- 1/2 only, so 2S1/2 and 2P1/2 are one level in Dirac's "
+        "theory. Their measured shift, the Lamb shift, is not in the levels and is the residual of "
+        "lamb_residual_mhz, which Tier 17b explains.",
+        [
+            f"{_PKG}.dirac.check_levels",
+            f"{_PKG}.fine_structure.lamb_residual_mhz",
+        ],
+        [
+            f"{_ASSUMPTIONS}test_a_level_with_j_outside_its_range_is_refused",
+            f"{_TESTS}test_two_s_and_two_p_one_half_are_one_dirac_level",
+        ],
+    ),
+    Assumption(
+        "A16b.3",
+        "The electron's anomaly enters the splitting at leading order only, as measured",
+        "The spin-orbit factor g_s - 1 = 1 + 2 a_e adds a_e alpha^4 (mu^3 / m^2) c^2 / 16 to 2P3/2 - "
+        "2P1/2, with a_e the measured CODATA value (Tier 17b derives it). Radiative terms of order "
+        "alpha (Z alpha)^6 m c^2 / n^3, 5.7e-7 cm^-1 at n = 2, are outside and bound the residual with "
+        "A16b.1's recoil scale; a residual beyond them is refused.",
+        [
+            f"{_PKG}.fine_structure.check_recoil_scale",
+        ],
+        [
+            f"{_ASSUMPTIONS}test_a_residual_beyond_the_recoil_scale_is_refused",
+            f"{_TESTS}test_the_residual_after_the_anomaly_lies_within_the_recoil_and_qed_scales",
+        ],
+    ),
+)

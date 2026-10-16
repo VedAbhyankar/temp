@@ -502,3 +502,10 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A14e.1 | 14e | engine | The electrons are counted in the atomic masses, and their binding is not subtracted | - |
 | A14e.2 | 14e | engine | The semi-empirical formula is a fit, used for A of 16 and above | - |
 | A14e.3 | 14e | engine | Alpha decay is Gamow's preformed alpha, in l = 0, outside point charges | - |
+| A16a.1 | 16a | engine | The leapfrog step is stable: (c dt/dx)^2 + (omega_C dt/2)^2 <= 1 | - |
+| A16a.2 | 16a | engine | The field is a complex solution of the free Klein-Gordon equation, a packet of positive frequency | - |
+| A16a.3 | 16a | engine | The Dirac packet is resolved by the periodic grid's Nyquist wavenumber | - |
+| A16a.4 | 16a | engine | The step is sharp in one space dimension, and the incident wave has positive energy above the Klein threshold | - |
+| A16b.1 | 16b | engine | The one-electron Dirac levels hold with the reduced mass for m; recoil is outside and bounded | - |
+| A16b.2 | 16b | engine | The Dirac levels depend on n and j alone; the orbital number does not enter | - |
+| A16b.3 | 16b | engine | The electron's anomaly enters the splitting at leading order only, as measured | - |
