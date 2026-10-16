@@ -856,3 +856,60 @@ def test_a_unit_over_a_quantity_and_the_plus_of_a_quantity():
     with pytest.raises(IndeterminateError, match="A0.11"):
         METRE / Quantity(0.0, radius=1.0)  # 1 / q carries q's refusals
 
+
+
+# --- F8: inputs mean what they say, at the edges (A0.2, A0.10, A0.20) ----------------------
+
+
+def test_a_decimal_beyond_binary64_is_refused_naming_a0_2():
+    for text in ("1e400", "-1e400", "2e308"):
+        with pytest.raises(OverflowError, match="A0.2"):
+            decimal(text, METRE)
+        with pytest.raises(OverflowError, match="A0.2"):
+            quoted(text, METRE)
+
+
+def test_a_decimal_far_below_the_least_subnormal_costs_nothing_and_holds_its_gap():
+    import time
+
+    start = time.perf_counter()
+    x = decimal("1e-999999999", METRE)
+    q = quoted("1e-999999999", METRE)
+    assert time.perf_counter() - start < 1.0
+    assert x.value == 0.0 and x.radius == math.ulp(0.0)  # the least subnormal, 2^-1074
+    assert x.lower <= 0.0 <= x.upper and q.lower <= 0.0 <= q.upper
+    assert x.upper > 0.0  # the nonzero decimal lies inside the range above zero
+    # review of F8: a zero at any place is the real 0, exact, with no power of ten computed
+    start = time.perf_counter()
+    for text in ("0e-999999999", "0e999999999", "-0.0e-999999999"):
+        zero = decimal(text, METRE)
+        assert zero.value == 0.0 and zero.lower == zero.upper == 0.0
+    assert quoted("0e-999999999", METRE).lower < 0.0 < quoted("0e-999999999", METRE).upper
+    assert time.perf_counter() - start < 1.0
+
+
+def test_the_zero_of_minus_zero_and_zero_is_one_number_in_either_order():
+    quantity_module._DECIMALS.clear()
+    a = decimal("-0", METRE)
+    b = decimal("0", METRE)
+    quantity_module._DECIMALS.clear()
+    c = decimal("0", METRE)
+    d = decimal("-0.0", METRE)
+    for x in (a, b, c, d):
+        assert x.value == 0.0 and math.copysign(1.0, x.value) == 1.0
+        assert x.radius == 0.0
+    assert math.copysign(1.0, quoted("-0", METRE).value) == 1.0
+
+
+def test_an_integer_enters_exactly_or_is_refused_and_an_integer_radius_is_rounded_outward():
+    assert Quantity(2**60).value == 2**60
+    assert Quantity(-(2**53) - 0, METRE).value == -(2**53)
+    with pytest.raises(ValueError, match="A0.10"):
+        Quantity(2**53 + 1)
+    with pytest.raises(OverflowError, match="A0.2"):
+        Quantity(10**400)
+    wide = Quantity(0.0, radius=2**53 + 1)
+    assert wide.radius >= 2**53 + 1 and Fraction(wide.upper) >= 2**53 + 1
+    assert Quantity(0.0, radius=2**53).radius == 2**53  # exact: no step outward
+    with pytest.raises(OverflowError, match="A0.2"):
+        Quantity(0.0, radius=10**400)
