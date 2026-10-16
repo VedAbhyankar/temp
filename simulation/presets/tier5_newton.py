@@ -25,7 +25,11 @@ from engine.tier5_gravitation.fields import INVERSE_SQUARE
 from engine.tier5_gravitation.units import (
     EARTH_GM,
     EARTH_MOON_GM,
+    CALLISTO_GM,
     EARTH_RADIUS,
+    EUROPA_GM,
+    GANYMEDE_GM,
+    IO_GM,
     JUPITER_GM,
     MARS_GM,
     MERCURY_GM,
@@ -361,25 +365,25 @@ def galilean_moons(scene):
         "Io",
         x=Vector2(decimal("421.8e6", METRE), 0.0 * METRE),
         v=Vector2(decimal("-0.1175045", METRE_PER_SECOND), decimal("17330.97", METRE_PER_SECOND)),
-        mass=decimal("893.2e20", KILOGRAM),  # unverified: a Galilean moon's mass, its source not read
+        gm=IO_GM,
     )
     scene.add_body(
         "Europa",
         x=Vector2(0.0 * METRE, decimal("671.1e6", METRE)),
         v=Vector2(decimal("-13739.81", METRE_PER_SECOND), decimal("0.03383383", METRE_PER_SECOND)),
-        mass=decimal("480.0e20", KILOGRAM),  # unverified: a Galilean moon's mass, its source not read
+        gm=EUROPA_GM,
     )
     scene.add_body(
         "Ganymede",
         x=Vector2(decimal("-1070.4e6", METRE), 0.0 * METRE),
         v=Vector2(decimal("-0.1175045", METRE_PER_SECOND), decimal("-10879.47", METRE_PER_SECOND)),
-        mass=decimal("1481.9e20", KILOGRAM),  # unverified: a Galilean moon's mass, its source not read
+        gm=GANYMEDE_GM,
     )
     scene.add_body(
         "Callisto",
         x=Vector2(0.0 * METRE, decimal("-1882.7e6", METRE)),
         v=Vector2(decimal("8203.152", METRE_PER_SECOND), decimal("0.03383383", METRE_PER_SECOND)),
-        mass=decimal("1075.9e20", KILOGRAM),  # unverified: a Galilean moon's mass, its source not read
+        gm=CALLISTO_GM,
     )
     scene.stop_at_time(decimal("618300", SECOND))
 

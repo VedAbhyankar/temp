@@ -101,7 +101,7 @@ def gravitational_slingshot(scene):
         x=Vector2(0.0 * METRE, 0.0 * METRE),
         v=Vector2(decimal("-13000", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
         gm=JUPITER_GM,
-        radius=decimal("69911000", METRE),  # chosen: Jupiter's mean radius, 69911 km, unverified
+        radius=decimal("69911000", METRE),  # chosen: Jupiter's mean radius, 69911 km, unverified (Archinal et al. 2018, CMDA 130, 22, doi 10.1007/s10569-017-9805-5)
     )
     scene.add_body(
         "Probe",

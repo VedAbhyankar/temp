@@ -359,3 +359,27 @@ DE440_GM = {
     "Neptune": _de440("GM of the Neptune system (DE440)", "6.83652710058e15", "the planetary masses table: Neptune system, 6836527.100580 km^3/s^2"),
     "Pluto": _de440("GM of the Pluto system (DE440)", "9.755e11", "the planetary masses table: Pluto system, 975.500000 km^3/s^2"),
 }
+
+
+# The Galilean satellites' G M, JUP365 (R. A. Jacobson, 2021, as JPL's satellite physical parameters page
+# prints it, in km^3/s^2; here in m^3/s^2 by x 1e9), with the sigma the page gives.
+JUP365_CITATION = "JPL satellite physical parameters, JUP365 (R. A. Jacobson, 2021, personal communication)"
+JUP365_SITE = "https://ssd.jpl.nasa.gov/sats/phys_par/"
+
+
+def _jup365(name, value, sigma):
+    return measured(
+        f"GM of {name} (JUP365)",
+        value,
+        sigma,
+        Dimension(length=3, time=-2),
+        Source(JUP365_CITATION, f"the table: {name}, the GM and its sigma", JUP365_SITE),
+    )
+
+
+JUP365_GALILEAN_GM = {
+    "Io": _jup365("Io", "5.95991547e12", "1.35e6"),
+    "Europa": _jup365("Europa", "3.2027121e12", "1.81e6"),
+    "Ganymede": _jup365("Ganymede", "9.88783275e12", "2.47e6"),
+    "Callisto": _jup365("Callisto", "7.1792834e12", "3.24e6"),
+}

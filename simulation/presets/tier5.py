@@ -258,7 +258,7 @@ def figure_eight(scene):
             name,
             x=Vector2(decimal(x, METRE), decimal(y, METRE)),
             v=Vector2(decimal(vx, METRE_PER_SECOND), decimal(vy, METRE_PER_SECOND)),
-            mass=decimal("14982844643", KILOGRAM),  # chosen: three equal bodies of the figure eight
+            mass=decimal("14982844643", KILOGRAM),  # chosen: the figure-eight solution is scale-free in G = 1 units; this mass only sets the time unit
         )
     scene.stop_at_time(decimal("6.33", SECOND))
 
