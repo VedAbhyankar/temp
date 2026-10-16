@@ -913,3 +913,22 @@ def test_an_integer_enters_exactly_or_is_refused_and_an_integer_radius_is_rounde
     assert Quantity(0.0, radius=2**53).radius == 2**53  # exact: no step outward
     with pytest.raises(OverflowError, match="A0.2"):
         Quantity(0.0, radius=10**400)
+
+
+# --- F4: a number leaves a quantity only when exact (A0.48) ------------------------------
+
+
+def test_a_ranged_quantity_has_no_single_number_and_an_exact_one_has_its_value():
+    with pytest.raises(TypeError, match="A0.48"):
+        float(Quantity(0.5, radius=0.1))
+    with pytest.raises(TypeError, match="A0.48"):
+        math.sin(Quantity(0.5, radius=0.1))
+    assert float(Quantity(0.5)) == 0.5
+    assert math.sin(Quantity(0.5)) == math.sin(0.5)
+    assert float(Quantity.from_ends(1.0, 1.0, 1.0)) == 1.0
+    # a range of one stored end below the value is a range, however narrow
+    with pytest.raises(TypeError, match="A0.48"):
+        float(Quantity.from_ends(1.0, math.nextafter(1.0, 0.0), 1.0))
+    # a dimensioned quantity is still refused by its dimension first (A0.5)
+    with pytest.raises(DimensionError):
+        float(Quantity(0.5, METRE))

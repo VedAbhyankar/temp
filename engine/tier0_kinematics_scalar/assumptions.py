@@ -356,4 +356,15 @@ ASSUMPTIONS = (
             f"{_HISTORY}test_a_rate_step_too_long_for_its_bound_is_refused",
         ],
     ),
+    Assumption(
+        "A0.48",
+        "A bare number leaves a quantity only when exact",
+        "A quantity of radius 0 converts to its value, which is its exact value (A0.8); a ranged "
+        "quantity has no single number, and float() of it is refused: the exact value is any "
+        "member of an interval of positive width, and one float would state one of them without "
+        "proof. A caller that needs the nominal midpoint reads .value, and one that needs a "
+        "proven bound reads .lower or .upper. Added in the rigour sweep (sprint F4).",
+        [f"{_QUANTITY}.Quantity.__float__"],
+        [f"{_ARITHMETIC}test_a_ranged_quantity_has_no_single_number_and_an_exact_one_has_its_value"],
+    ),
 )
