@@ -10,6 +10,8 @@ Sources: docs/tier_notes/tier5.md, "G, measured", "A planet, given by G M" and r
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Dimension, Quantity, quoted
 from engine.tier0_kinematics_scalar.records import (
     CODATA_2022,
+    DE440_MERCURY_GM,
+    DE440_SUN_GM,
     GRS80,
     IERS_2010_TABLE_1_1,
     tt_compatible,
@@ -47,6 +49,8 @@ EARTH_RADIUS = mean_radius(GRS80["equatorial radius"].value, GRS80["inverse flat
 # range of three sigmas holds all four.
 MOON_GM = Quantity(4.9028001e12, _GM, radius=SIGMAS * 1e5)  # A5.2
 MOON_RADIUS = Quantity(1737400.0, Dimension(length=1))
+# A5.43: each planet is given by its G M (DE440, TDB-compatible, the page prints no sigma).
+MERCURY_GM = DE440_MERCURY_GM.value
 PLANETS = {"earth": (EARTH_GM, EARTH_RADIUS), "moon": (MOON_GM, MOON_RADIUS)}
 # The Sun's G M, 1.32712440041e20 m^3/s^2, is DE440's TDB-compatible value (records.DE440_SUN_GM,
 # which prints no uncertainty). Its radius, 1e10 m^3/s^2, is IERS Table 1.1's sigma for the

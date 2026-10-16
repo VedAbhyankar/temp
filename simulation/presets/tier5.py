@@ -24,7 +24,15 @@ from engine.tier0_kinematics_scalar.quantity import (
 from engine.tier1_vectors.angles import PI
 from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM, NEWTON
-from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS, G
+from engine.tier5_gravitation.units import (
+    EARTH_GM,
+    EARTH_RADIUS,
+    G,
+    MERCURY_GM,
+    MOON_GM,
+    MOON_RADIUS,
+    SUN_GM,
+)
 from simulation.datasets.density import DENSITY, WATER
 from simulation.datasets.moon_test import NEWTON_MOON
 from simulation.datasets.planets import ORBITS
@@ -75,8 +83,8 @@ def satellite_verlet(scene):
         "Earth",
         x=Vector2(0.0 * METRE, 0.0 * METRE),
         v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("5.972e24", KILOGRAM),
-        radius=decimal("6371000", METRE),
+        gm=EARTH_GM,
+        radius=EARTH_RADIUS,
     )
     scene.add_body(
         "Satellite",
@@ -96,8 +104,8 @@ def orbit_in_components(scene):
         "Earth",
         x=Vector2(0.0 * METRE, 0.0 * METRE),
         v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("5.972e24", KILOGRAM),
-        radius=decimal("6371000", METRE),
+        gm=EARTH_GM,
+        radius=EARTH_RADIUS,
     )
     scene.add_body(
         "Satellite",
@@ -117,8 +125,8 @@ def satellite_symplectic(scene):
         "Earth",
         x=Vector2(0.0 * METRE, 0.0 * METRE),
         v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("5.972e24", KILOGRAM),
-        radius=decimal("6371000", METRE),
+        gm=EARTH_GM,
+        radius=EARTH_RADIUS,
     )
     scene.add_body(
         "Satellite",
@@ -138,8 +146,8 @@ def satellite_euler(scene):
         "Earth",
         x=Vector2(0.0 * METRE, 0.0 * METRE),
         v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("5.972e24", KILOGRAM),
-        radius=decimal("6371000", METRE),
+        gm=EARTH_GM,
+        radius=EARTH_RADIUS,
     )
     scene.add_body(
         "Satellite",
@@ -159,14 +167,14 @@ def mercury_ellipse(scene):
         "Sun",
         x=Vector2(0.0 * METRE, 0.0 * METRE),
         v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("1.989e30", KILOGRAM),
-        radius=decimal("695700000", METRE),
+        gm=SUN_GM,
+        radius=decimal("695700000", METRE),  # the IAU 2015 nominal solar radius, defined
     )
     mercury = scene.add_body(
         "Mercury",
         x=Vector2(decimal("4.6e10", METRE), 0.0 * METRE),
         v=Vector2(0.0 * METRE_PER_SECOND, decimal("58980", METRE_PER_SECOND)),
-        mass=decimal("3.301e23", KILOGRAM),
+        gm=MERCURY_GM,
     )
     scene.watch_position(mercury.id, 0.0 * METRE, axis=1)
     scene.stop_at_time(decimal("7603200", SECOND))
@@ -181,18 +189,18 @@ def escape_speed(scene):
         "Earth",
         x=Vector2(0.0 * METRE, 0.0 * METRE),
         v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("5.972e24", KILOGRAM),
-        radius=decimal("6371000", METRE),
+        gm=EARTH_GM,
+        radius=EARTH_RADIUS,
     )
     scene.add_body(
         "Fast probe",
-        x=Vector2(0.0 * METRE, decimal("6371000", METRE)),
+        x=Vector2(0.0 * METRE, EARTH_RADIUS),
         v=Vector2(0.0 * METRE_PER_SECOND, decimal("11185.978", METRE_PER_SECOND)),
         mass=decimal("1000", KILOGRAM),
     )
     slow = scene.add_body(
         "Slow probe",
-        x=Vector2(0.0 * METRE, decimal("-6371000", METRE)),
+        x=Vector2(0.0 * METRE, -EARTH_RADIUS),
         v=Vector2(0.0 * METRE_PER_SECOND, decimal("-10000", METRE_PER_SECOND)),
         mass=decimal("1000", KILOGRAM),
     )
@@ -209,7 +217,7 @@ def binary_stars(scene):
             name,
             x=Vector2(decimal(side + "7.48e10", METRE), 0.0 * METRE),
             v=Vector2(0.0 * METRE_PER_SECOND, decimal(side + "21064", METRE_PER_SECOND)),
-            mass=decimal("1.989e30", KILOGRAM),
+            mass=decimal("1.989e30", KILOGRAM),  # chosen: two solar-mass stars, not the Sun (A5.43)
         )
     scene.stop_at_time(decimal("22377600", SECOND))
 
@@ -223,15 +231,15 @@ def earth_and_moon(scene):
         "Earth",
         x=Vector2(0.0 * METRE, 0.0 * METRE),
         v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("5.972e24", KILOGRAM),
-        radius=decimal("6371000", METRE),
+        gm=EARTH_GM,
+        radius=EARTH_RADIUS,
     )
     scene.add_body(
         "Moon",
         x=Vector2(decimal("3.844e8", METRE), 0.0 * METRE),
         v=Vector2(0.0 * METRE_PER_SECOND, decimal("1024.53", METRE_PER_SECOND)),
-        mass=decimal("7.342e22", KILOGRAM),
-        radius=decimal("1737400", METRE),
+        gm=MOON_GM,
+        radius=MOON_RADIUS,
     )
     scene.stop_at_time(decimal("2358000", SECOND))
 

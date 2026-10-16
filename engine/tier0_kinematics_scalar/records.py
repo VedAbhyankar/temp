@@ -317,3 +317,17 @@ GRS80 = {
     "J2": stated("J2", "1.08263e-3", DIMENSIONLESS, GRS80_SOURCE, "defining"),
     "angular velocity": stated("angular velocity", "7.292115e-5", Dimension(time=-1), GRS80_SOURCE, "rad/s"),
 }
+
+# Mercury's heliocentric GM, TDB-compatible, DE440 (JPL astro_par page: 22031.868551 km^3/s^2, which
+# prints no uncertainty; the stated figure carries none, A0.40).
+DE440_MERCURY_GM = stated(
+    "GM of Mercury, TDB-compatible (DE440)",
+    "2.2031868551e13",
+    Dimension(length=3, time=-2),
+    Source(
+        "JPL planetary ephemeris DE440, Park et al. (2021), as the astro_par page prints it",
+        "the planetary masses table: Mercury",
+        "https://ssd.jpl.nasa.gov/astro_par.html",
+    ),
+    "the page prints no uncertainty",
+)
