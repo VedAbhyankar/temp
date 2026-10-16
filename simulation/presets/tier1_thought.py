@@ -18,7 +18,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     SECOND,
     decimal,
 )
-from engine.tier1_vectors.vector import Vector2
+from engine.tier1_vectors.vector import Y_HAT2, Vector, Vector2
 from simulation.presets.preset import Preset
 
 
@@ -27,10 +27,10 @@ def catch_on_a_train(scene):
     scene.set_step_size(decimal("0.001", SECOND))
     train = Vector2(decimal("30", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND)
     throw = Vector2(decimal("4", METRE_PER_SECOND), decimal("4.91", METRE_PER_SECOND))
-    still = Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND)
-    fall = Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.82", METRE_PER_SECOND_SQUARED))
-    none = Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED)
-    hand = Vector2(0.0 * METRE, 0.0 * METRE)
+    still = Vector.zero(2, METRE_PER_SECOND)
+    fall = decimal("-9.82", METRE_PER_SECOND_SQUARED) * Y_HAT2
+    none = Vector.zero(2, METRE_PER_SECOND_SQUARED)
+    hand = Vector.zero(2, METRE)
     four_metres_on = Vector2(decimal("4", METRE), 0.0 * METRE)
     scene.add_object("Thrower on the platform", x=hand, v=still, a=none)
     platform_catcher = scene.add_object(
@@ -51,9 +51,9 @@ def fired_backwards_from_a_train(scene):
     train = Vector2(decimal("25", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND)
     backwards = Vector2(decimal("-25", METRE_PER_SECOND), decimal("9.82", METRE_PER_SECOND))
     forwards = Vector2(decimal("25", METRE_PER_SECOND), decimal("9.82", METRE_PER_SECOND))
-    fall = Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.82", METRE_PER_SECOND_SQUARED))
-    none = Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED)
-    muzzle = Vector2(0.0 * METRE, 0.0 * METRE)
+    fall = decimal("-9.82", METRE_PER_SECOND_SQUARED) * Y_HAT2
+    none = Vector.zero(2, METRE_PER_SECOND_SQUARED)
+    muzzle = Vector.zero(2, METRE)
     scene.add_object("Cannon on the train", x=muzzle, v=train, a=none)
     back = scene.add_object("Ball fired backwards", x=muzzle, v=train + backwards, a=fall)
     ahead = scene.add_object("Ball fired forwards", x=muzzle, v=train + forwards, a=fall)
@@ -67,12 +67,12 @@ def one_ball_two_trains(scene):
     scene.set_step_size(decimal("0.001", SECOND))
     trains = Vector2(decimal("10", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND)
     up = Vector2(0.0 * METRE_PER_SECOND, decimal("4.91", METRE_PER_SECOND))
-    hand = Vector2(0.0 * METRE, 0.0 * METRE)
+    hand = Vector.zero(2, METRE)
     scene.add_object(
         "Thrower on the steady train",
         x=hand,
         v=trains,
-        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED),
+        a=Vector.zero(2, METRE_PER_SECOND_SQUARED),
     )
     scene.add_object(
         "Thrower on the speeding train",
@@ -84,7 +84,7 @@ def one_ball_two_trains(scene):
         "Ball",
         x=hand,
         v=trains + up,
-        a=Vector2(0.0 * METRE_PER_SECOND_SQUARED, decimal("-9.82", METRE_PER_SECOND_SQUARED)),
+        a=decimal("-9.82", METRE_PER_SECOND_SQUARED) * Y_HAT2,
     )
     scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))
 
