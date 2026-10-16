@@ -485,3 +485,5 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A13a.1.3 | 13 | engine | Advection and diffusion are split: one step of each in turn, labelled first order | - |
 | A13a.2.1 | 13 | engine | The velocity is incompressible, periodic and of constant density, and the projection removes its divergence | - |
 | A13a.2.2 | 13 | engine | The walled cavity: a staggered grid, no slip by ghost cells, and the pressure's Neumann condition at each wall | - |
+| A14d.1 | 14d | engine | An ideal photon gas in equilibrium, with no chemical potential | - |
+| A14d.2 | 14d | engine | Zero-temperature degenerate electrons; the ions supply the mass | - |
