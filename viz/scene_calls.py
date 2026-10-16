@@ -8,6 +8,7 @@ fields and choices, watches, the stop and the step.
 
 from simulation import frames as chosen_frames
 from simulation import path_families
+from simulation import spin_beam
 from simulation import inputs
 from simulation import universe as universes
 from simulation.datasets.ice_restitution import ice_law
@@ -20,6 +21,16 @@ SETTERS = {
 READINGS = {"position": "x", "velocity": "v", "acceleration": "a"}  # a Reading's names
 PLANETS = ("earth", "moon")  # the planets a scene may stand on (A5.27)
 
+
+
+def _degrees(text):
+    """An angle typed in degrees, as a number; text that is no number is refused (A14c.1)."""
+    if isinstance(text, (int, float)):
+        return float(text)
+    try:
+        return float(str(text).strip())
+    except ValueError:
+        raise ValueError(f"an angle is a number of degrees, not {text!r}") from None
 
 class SceneCalls:
     """The window's edits of the scene; each returns the call's result, or False if refused.
@@ -538,6 +549,29 @@ class SceneCalls:
             self.scene.set_pair_restitution(first_id, second_id, e)
 
         return self._attempt("A pair's restitution", put)
+
+    def set_beam_axis(self, name, degrees):
+        """A beam's magnet, typed as its angle in degrees from z in the x-z plane; chosen before
+        the beam draws an atom (A14c.1)."""
+        return self._attempt(
+            "The magnet's axis",
+            lambda: self.scene.set_beam_axis(name, spin_beam.in_plane_direction(_degrees(degrees))),
+        )
+
+    def set_pair_angles(self, name, a, a_prime, b, b_prime):
+        """A pair run's four analysers, each typed as its angle in degrees from x in the x-y plane;
+        chosen before the run draws a pair (A14c.2)."""
+
+        def put():
+            angles = (a, a_prime, b, b_prime)
+            directions = [spin_beam.analyser_direction(_degrees(t)) for t in angles]
+            return self.scene.set_pair_angles(name, *directions)
+
+        return self._attempt("The analysers' directions", put)
+
+    def set_pair_model(self, name, model):
+        """A pair run's model, "singlet" or "local"; chosen before the run draws a pair (A14c.2)."""
+        return self._attempt("The model", lambda: self.scene.set_pair_model(name, model))
 
     def set_integrator(self, method):
         """The integrator bodies with a mass are stepped by; chosen before a run (A5.7)."""

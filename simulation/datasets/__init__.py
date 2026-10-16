@@ -18,6 +18,8 @@ from simulation.datasets.density import DENSITY
 from simulation.datasets.descents import DESCENTS
 from simulation.datasets.charges_history import COULOMB_BALANCE, GEIGER_MARSDEN, MILLIKAN_DROP
 from simulation.datasets.electron import ELECTRON
+from simulation.datasets.electron_waves import DAVISSON_GERMER_1927, TONOMURA_1989
+from simulation.datasets.hydrogen_lines import BALMER_AIR
 from simulation.datasets.electrostatics import INVERSE_SQUARE
 from simulation.datasets.friction import FRICTION
 from simulation.datasets.coulomb_repose import COULOMB_REPOSE
@@ -32,6 +34,7 @@ from simulation.datasets.falling import FALLING
 from simulation.datasets.foucault_1851 import FOUCAULT_1851
 from simulation.datasets.induction import INDUCTION
 from simulation.datasets.ising import ISING
+from simulation.datasets.bell_tests import BELL_TESTS
 from simulation.datasets.light_speed import LIGHT_SPEED, LIGHT_SPEED_APPARATUS
 from simulation.datasets.miller_kusch import MILLER_KUSCH
 from simulation.datasets.neptune import NEPTUNE
@@ -100,6 +103,7 @@ DATASETS = (
     OSCILLATORS,
     INVERSE_SQUARE,
     ELECTRON,
+    BALMER_AIR,
     GEIGER_MARSDEN,
     COULOMB_BALANCE,
     MILLIKAN_DROP,
@@ -114,6 +118,7 @@ DATASETS = (
     THERMAL,
     MILLER_KUSCH,
     ISING,
+    BELL_TESTS,
     ENGINES,
     CARBON_DIOXIDE,
     ANTIMATTER,
@@ -127,6 +132,8 @@ DATASETS = (
     NEPTUNE,
     TIDES,
     GHIA_1982,
+    DAVISSON_GERMER_1927,
+    TONOMURA_1989,
 )
 
 

@@ -107,7 +107,12 @@ def line_of_centres(x1, x2):
     Derivation: docs/tier_notes/tier4.md, re-opening 4.
     """
     _positions(x1, x2)
-    d = x1 - x2
+    return unit_along(x1 - x2)
+
+
+def unit_along(d):
+    """The unit vector along a separation d, its range holding every direction the separation's
+    ranges allow (A4.5, the derivation of line_of_centres; docs/tier_notes/tier4.md, re-opening 4)."""
     centre = d.nominal()
     size = centre.magnitude()
     if size.lower <= 0.0:  # A4.5: the centres may coincide, and the line may point anywhere
@@ -145,8 +150,7 @@ def elastic(m1, x1, v1, m2, x2, v2, reaction=PAIR, signs=POSITIVE):
     """
     m1, m2 = checked_mass(m1, signs), checked_mass(m2, signs)  # A2.2, as the universe has it
     reaction = checked_reaction(reaction)
-    normal = line_of_centres(x1, x2)  # A4.5: the velocities change along it alone
-    share = (v1 - v2).dot(normal) * normal  # m/s, the closing velocity along the line
+    share = closing_share(x1 - x2, v1 - v2)  # A4.5: the velocities change along the line alone
     weight = _weighed(m2, reaction)
     total = checked_total(m1 + weight, "an elastic collision")  # A2.2: m1 + λ m2 surely not 0
     if weight.lower > 0.0 or weight.upper < 0.0:  # A4.3: λ m2 surely nonzero, each mass once
@@ -154,6 +158,38 @@ def elastic(m1, x1, v1, m2, x2, v2, reaction=PAIR, signs=POSITIVE):
         return v1 - (2.0 / (1.0 + m1 / weight)) * share, v2 + (2.0 / (1.0 + weight / m1)) * share
     # A2.18, A4.3: m1 (v1' - v1) = -2 λ m1 m2 / (m1 + λ m2) share = -λ m2 (v2' - v2)
     return v1 - (2.0 * weight / total) * share, v2 + (2.0 * m1 / total) * share
+
+
+def closing_share(d, u):
+    """(u · n) n, the part of a relative velocity u along the line of a separation d (A4.5):
+    the velocity change of an elastic collision is a multiple of it (`elastic`, and the
+    contact's model of audit section 4.4)."""
+    normal = unit_along(d)
+    return u.dot(normal) * normal
+
+
+def step_end_velocities(kind, m1, m2, reaction, d, v1, v2, w, tau, signs=POSITIVE):
+    """The two velocities at the step's end after a contact, taken at the contact moment
+    τ before the step's end, with each body's pull w = a1 - a2 (audit section 4.4).
+
+        u = v1 - v2,  u_c = u - τ w,  d_c = d - τ u + (τ²/2) w,  k = (u_c · n_c) n_c
+        elastic:  v1' = v1 - c1 k,  v2' = v2 + c2 k,  c1 = 2λm2/(m1+λm2),  c2 = 2m1/(m1+λm2)
+        sticking: v1' = v2 + f u + (1 - f) τ w,  v2' = v2 + f u - f τ w,  f = m1/(m1+λm2)
+
+    The pull over the step cancels from each body's own velocity, so these are the velocities
+    at the step's end. `tau` is a quantity (its range [0, T] holds the contact moment)."""
+    m1, m2 = checked_mass(m1, signs), checked_mass(m2, signs)  # A2.2, as the universe has it
+    reaction = checked_reaction(reaction)
+    weight = _weighed(m2, reaction)
+    total = checked_total(m1 + weight, "a contact")  # A2.2: m1 + λ m2 surely not 0
+    u = v1 - v2
+    u_c = u - tau * w
+    d_c = d - tau * u + (tau * tau * 0.5) * w
+    if kind == "elastic":
+        k = closing_share(d_c, u_c)
+        return v1 - (2.0 * weight / total) * k, v2 + (2.0 * m1 / total) * k
+    share = (m1 / total) * u  # f u
+    return v2 + share + ((1.0 - m1 / total) * tau) * w, v2 + share - ((m1 / total) * tau) * w
 
 
 def stuck(m1, v1, m2, v2, reaction=PAIR, signs=POSITIVE):

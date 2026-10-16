@@ -140,12 +140,12 @@
   <p>A scene looks for contacts after each step: every pair of bodies with a radius that touch while closing collides there and then, by the closed form, pair after pair. Each body's calculator starts a new stretch from its new velocity <a class="aid" href="correctness.html#assumption-A4.9">A4.9</a>. The true moment of first contact lies somewhere within the step that found them touching, and the engine does not search inside the step for it; that is Tier 7's.</p>
   <p>It can be bracketed all the same. Motion is continuous, and by the intermediate value theorem a body surely short of a place at one moment and surely past it at a later one reached it in between. The moment lies in the span of the two, their own ranges included <a class="aid" href="correctness.html#assumption-A0.21">A0.21</a>:</p>
   {{code:engine/tier0_kinematics_scalar/quantity.py:between}}
-  <p>The stop shot: the object ball sits 0.5 m away, so the balls first touch when the cue ball's centre is 57 mm short of it, at 0.443 m, which at 2 m/s is 0.2215 s. A watch on the cue ball reaching 0.443 m asks the scene when that happens, and the scene proves a window for it <a class="aid" href="correctness.html#assumption-A0.28">A0.28</a>:</p>
+  <p>The stop shot: the object ball sits 0.5 m away, so the balls first touch when the cue ball's centre is 57 mm short of it, at 0.443 m, which at 2 m/s is 0.2215 s. The cue ball stops there, so a watch on it reaching 0.44 m, 1.5 ms before the touch, asks the scene when it passes a place on the way, and the scene proves a window for it <a class="aid" href="correctness.html#assumption-A0.28">A0.28</a>:</p>
   <div class="session"><div class="session-scroll"><pre><code>{{session}}
 >>> from simulation.presets import find_preset, load
 >>> shot = load(find_preset("STOP_SHOT"))
 >>> cue, ball = shot.objects()
->>> first_touch = shot.watch_position(cue.id, decimal("0.443", METRE), axis=0)
+>>> first_touch = shot.watch_position(cue.id, decimal("0.44", METRE), axis=0)
 >>> shot.run()
 >>> found = shot.collisions()[0]
 >>> print(found.time, found.kind, found.momentum_kept, found.energy_kept)
@@ -154,7 +154,7 @@
 >>> print(touch.window_start, touch.noticed, touch.window)
 >>> print(touch.calculator, touch.validated)
 {{/session}}</code></pre></div></div>
-  <p class="note">Stepped every 0.1 ms, the scene finds the balls touching at the end of the step to 0.2216 s, 0.2 mm nearer than at first touch, and collides them there, elastically, with momentum and kinetic energy both kept: the cue ball stops within 3.8 × 10⁻¹² m/s and the struck ball leaves at 2 m/s. The watch's window, 0.2215 ± 0.0001 s, runs from 0.2214 s, the last moment the cue ball was surely short of 0.443 m, to 0.2216 s, the first it was surely past; it holds the calculator's 0.2215 s, and the event is validated. The velocities' ranges, 3.8 × 10⁻¹² m/s, come from the positions' rounding over 2216 steps, carried through the line of centres as §6 showed.</p>
+  <p class="note">Stepped every 0.1 ms, the scene finds the balls touching at the end of the step to 0.2215 s, the moment of first touch: the distance between the centres is 0.057 m to within the rounding the steps have gathered, an exact touch, and the scene decides it as touching. It collides them there, elastically, with momentum and kinetic energy both kept: the cue ball stops within 4.5 × 10⁻¹⁵ m/s and the struck ball leaves at 2 ± 4.4 × 10⁻¹⁵ m/s. The watch's window runs from the last moment the cue ball was surely short of 0.44 m to the first it was surely past; it holds the calculator's 0.22 s, and the event is validated.</p>
 </section>
 
 <section id="sources">

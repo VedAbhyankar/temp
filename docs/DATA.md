@@ -94,8 +94,34 @@ check citing the assumption that states the expansion. A fixed percentage thresh
   error estimate 0.0030 (the spread from the limit at order one, -0.2107); the gap to Ghia's -0.21090 is 0.0028.
   The value is u at the table's place y = 0.4531; the profile's minimum can lie a little below it (`docs/tier_notes/tier13a.md`).
 
+## Electrons as waves (14a)
+
+- `DAVISSON_GERMER_1927` (`simulation/datasets/electron_waves.py`): Davisson and Germer, Phys. Rev. 30, 705 (1927).
+  The colatitudes 50° (54 V) and 44° (65 V) of Table I, each with the paper's bound of 0 to 4° on a beam's offset
+  from the grating line (p. 730), a maximum, so σ = 4°/√3; the grating constant 2.15 Å (p. 724), least count 0.01 Å,
+  half of it a maximum; the voltages 54 V and 65 V as statements, printed to the volt with no uncertainty.
+- `TONOMURA_1989`: Tonomura and colleagues, Am. J. Phys. 57, 117 (1989). The accelerating voltage 50 kV, a statement,
+  UNVERIFIED (the Crossref record confirmed, the text not read). The run's slit separation and screen distance are an
+  illustrative geometry, labelled so in the run, and are not the paper's.
+
 ## In a preset
 
 A preset's `evidence` is a function of its scene giving `(theory, prediction, measurement)` rows;
 `readings.evidence(scene, preset)` reads them as plain rows for the sandbox, each with its verdict. Several theories
 may be set beside one measurement: Newton's and Einstein's predictions of Mercury's perihelion, each with its range.
+
+## Bell's inequality (Tier 14c)
+
+- `simulation/datasets/bell_tests.py`, key `BELL_TESTS`: the CHSH figure S of Hensen, Bernien et al., Nature 526,
+  682 (2015), DOI 10.1038/nature15759 (preprint arXiv:1508.05949, read in full for the record). Section "Loophole-free
+  Bell test results": S = 2.42 ± 0.20 from 245 trials. The 0.20 is the standard deviation of the conventional
+  analysis (p = 0.019 against a Gaussian local-realist model); the complete analysis rejects every local-realist model
+  with p = 0.039. The ± is read as one standard uncertainty, as every measured figure here is (A0.40).
+- The predictions beside it are not in the record: the quantum value 2√2 (the singlet's correlation −a·b at the
+  standard angles, `engine/tier14c_spin`) and the local bound 2 (every local hidden-variable model, Bell's inequality,
+  Clauser, Horne, Shimony and Holt's form). Separations at the nominal values: (2√2 − 2.42)/0.20 = 2.0σ, agrees;
+  (2.42 − 2)/0.20 = 2.1σ above the local bound, inside 3σ, so the separation alone does not exclude the bound; the
+  paper's exclusion is its p-value, 0.039.
+- Not in the record: Aspect, Grangier and Roger, Phys. Rev. Lett. 49, 91 (1982). Its APS page is refused from the
+  sandbox (HTTP 403) and no figure was read from it. Stern and Gerlach's experiment (Tier 14c's beam) has no source
+  opened for this record, so no figure of it is recorded yet.
