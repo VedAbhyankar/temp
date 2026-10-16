@@ -319,6 +319,10 @@ State of the work when it stopped:
   (`docs/ASSUMPTIONS.md`, `simulation/readings.py`, `tools/assumptions_table.py`). The Opus contact builder finished
   item 108 on `wip/rigor-t2-4-contacts` (837ffa71): contacts land at the exact touch, every collision preset runs;
   it goes to review lane B.
+- 2026-10-16, two speeds (item 111, `docs/plans/consolidation.md`). Front: the merge lane (Opus; 13a, then 14a on),
+  the prepare lanes for 14b to 14e (`prep/tier14b` ready at 98d5484f) and 15a to 15d, review lane B (contacts, then
+  preparing 16a on). Rear: the Tier 0 and Tier 1 builders and review lane A. The book's prose goes to another writer;
+  the session writes no more of it.
 
 The other sessions of the first account, all idle (the new account cannot reach them; the owner can):
 

@@ -10,8 +10,9 @@ Every tier of the specification from 0 to 13b has its engine package on `main`, 
 tier but 11b (engine and data only): eighteen packages, 429 presets (counted from `simulation.presets.ALL`, 2026-10-13),
 seventeen lessons. Tier 13a has its slices 13a.0 to 13a.2 on `main` and the flow as a Scene system on its branch.
 Beyond the specification, Phase A's first slices of 14a to 19 are built on their own branches and passed Opus review
-on their physics; they merge only after the rigour sweep (item 74, `rigor_sweep.md`) passes their tiers. All work now
-is that sweep; its coverage of every tier is `rigor_sweep.md` section 7. The table below was written on 2026-10-11:
+on their physics; from 2026-10-16 they merge into `main` one at a time in tier order, each by its own gate (item 110).
+The agents work at two speeds (item 111, `consolidation.md`): a front that merges and builds, a rear that runs the
+rigour sweep from Tier 0; the sweep's coverage of every tier is `rigor_sweep.md` section 7. The table below was written on 2026-10-11:
 its "Open now" column is history, and `HANDOVER.md` section 4 holds each tier's present state.
 
 ## Tier by tier
