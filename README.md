@@ -8,7 +8,7 @@ The *simulation* is a scene stepped forward, step by step, by an integrator. A *
 
 ## Status
 
-Every tier of the specification from 0 to 13b is on `main` with its engine package, presets and lesson, with two exceptions: Tier 11b has its engine, its Scene support and its data, and no presets or lesson yet; Tier 13a has its slices 13a.0 to 13a.2.2 and its flows as Scene systems. The tiers beyond the specification (14a to 19) are built on their own branches, most of them passed Opus review on their physics, and from 2026-10-16 they merge into `main` one at a time in tier order, each by its own gate (owner item 110); on `main` so far: 14a. See `HANDOVER.md` section 8 and `docs/plans/tier15_onward.md` for the larger scope; all work now is the rigour sweep (`docs/plans/rigor_sweep.md`, `docs/RIGOR_AUDIT.md`).
+Every tier of the specification from 0 to 13b is on `main` with its engine package, presets and lesson, with two exceptions: Tier 11b has its engine, its Scene support and its data, and no presets or lesson yet; Tier 13a has its slices 13a.0 to 13a.2.2 and its flows as Scene systems. The tiers beyond the specification (14a to 19) are built on their own branches, most of them passed Opus review on their physics, and from 2026-10-16 they merge into `main` one at a time in tier order, each by its own gate (owner item 110); on `main` so far: 14a, 14b. See `HANDOVER.md` section 8 and `docs/plans/tier15_onward.md` for the larger scope; all work now is the rigour sweep (`docs/plans/rigor_sweep.md`, `docs/RIGOR_AUDIT.md`).
 
 Tier 0, scalar kinematics (Galilean, 1D), is closed. Its bodies lie on one straight line, and each has a position, a velocity and an acceleration. One clock moves them all together by forward Euler. A *step* is one advance of the clock, and Euler declares the error it leaves out of each step. The *calculator* is the closed-form answer worked out from the formulas x = x₀ + v₀t + ½at² and their kin, and every step is checked against it. A *watch* asks when a body reaches a place or a speed, or when two bodies meet. Its answer is an *event*, and the simulation proves around it a *window*, the stretch of time the event surely lies in. An event is *validated* when its window holds the calculator's moment for it. Twenty-two presets, three of them thought experiments: Achilles and the tortoise, a chase on a moving deck, and one meeting on three worlds. See `docs/tier_notes/tier0.md`.
 
@@ -53,6 +53,8 @@ Tier 13a, continuum mechanics, follows a field on a grid in place of Tier 12's w
 Tier 13b, special relativity, starts from Einstein's two postulates: the laws are the same in every frame that moves steadily, and light in vacuum moves at c in every such frame (A13.1). A moving clock runs slow by γ = 1/√(1 − v²/c²), a length along the motion is shorter by γ, simultaneity depends on the frame, and the Lorentz transformation keeps the interval. Velocities compose below c; energy and momentum make a 4-vector, kept in collisions, and a body's rest mass is its energy at rest over c². Bertozzi's electrons of 1962 never pass c. Frisch and Smith counted 563 muons an hour on Mount Washington, 1907 m up, at 0.9952 c: the muon's own clock lets 0.752 of them reach the sea, where one clock for all would leave 30.7 an hour, and in the muon's frame the mountain is 1907 m/γ tall. The tier adds the twins, the pole in the barn, motion under a constant force, Newton's mechanics as the slow limit with its model error, gravity whose change travels at c, and the refusal of every force that acts at once (spec A5 relaxed). Seventeen presets, from Bertozzi's electrons and the light clock to the twins and the GPS clock. See `docs/tier_notes/tier13b.md` and `docs/walkthrough/tier13b.md`.
 
 Tier 14a, waves of matter, opens the quantum tiers, the first past the specification on `main`. Davisson and Germer's 54 eV electrons, diffracted by the surface rows of a nickel crystal, peak at a colatitude of 50° (Phys. Rev. 30, 705, 1927, Table I); de Broglie's wavelength h/√(2mE) = 1.669 Å, sent through Tier 11d's grating law with d = 2.15 Å, puts the first order at 50.92°, 0.40σ from the paper, and the 65 V beam 0.45σ from its 44°, each σ = 4°/√3 from the paper's own bound of 0 to 4° on a beam's offset (the record `DAVISSON_GERMER_1927`). The Schrödinger equation is stepped by Crank–Nicolson on a grid with walls, solved by Thomas's algorithm: a free packet spreads as σ₀√(1 + (t/t_s)²), a box's levels come out as n²π²ħ²/2mL², and a packet of 1 eV tunnels through a 3 eV barrier 0.2 nm wide with the packet-averaged transmission 0.1822, each within Richardson's declared error. The electron double slit builds its fringes one seeded electron at a time on an illustrative geometry. Every figure of the runs is computed in floats and Python's `complex` and is labelled an estimate until the complex disc of `mathematics_advanced.md` 2.1 replaces it. The runs are in `simulation/wave_runs.py`; no Scene presets yet. See `docs/tier_notes/tier14a.md` and its audit, `docs/rigor/tier14a_audit.md`.
+
+Tier 14b, the atom, starts from the failure Tier 11c records: a classical electron spirals into the proton in about 1.6 × 10⁻¹¹ s. Here the electron is a standing wave of the radial equation u'' = [−2/r − 2ε] u (l = 0, atomic units), solved by Numerov's method of order 4 and shooting: the levels come out at −1/(2n²) hartree, −13.606 eV at the ground, where ⟨r⟩ = 1.5 a₀ and no lower state exists to fall to. With the reduced mass the Balmer lines H-α, H-β and H-γ come within 0.22 cm⁻¹ of NIST's observed air wavelengths, 656.279(3), 486.135(5) and 434.0472(6) nm (the record `BALMER_AIR`, σ as the ASD prints it), on the side the fine structure and the Lamb shift, left to Tier 16, put them. Every level is an estimate computed in floats, labelled so. No Scene presets yet. See `docs/tier_notes/tier14b.md` and its audit, `docs/rigor/tier14b_audit.md`.
 
 The book, *Motion, Measured* ([`docs/book/index.html`](docs/book/index.html)), is the project's textbook, written apart from the per-tier lessons in the voice of a teacher, in nine parts whose chapters run along shared arcs (`docs/book/STYLE.md`, `docs/book/OUTLINE.md`). `python tools/build_book.py` builds it from `docs/book/src/`: sections, equations, figures, worked examples and problems numbered across the book, margin notes, figures drawn from the engine's own numbers, applets that run a port of the engine's arithmetic in the browser, and a card for every preset with its command. The contents page lists every part, the chapters written and those in preparation. [`docs/book/README.md`](docs/book/README.md) says how to write a chapter.
 
@@ -209,6 +211,9 @@ engine/tier14a_waves_of_matter/   waves of matter
     observables.py   the norm, the mean place, the spread and the overlap on the grid
     diffraction.py   de Broglie's wavelength, its relativistic bound, and the orders of a row
     double_slit.py   the two-slit pattern at de Broglie's wavelength
+engine/tier14b_atom/              the atom
+    radial.py        the radial equation for l = 0 by Numerov's method and shooting, the levels and <r>
+    balmer.py        the Balmer lines with the reduced mass, in vacuum and in air
 simulation/       the scene, its readings and its presets; the standard library and the engine
     scene.py         bodies on one clock, in 1, 2 or 3 axes; watches, events, proven windows
     contacts.py      Tier 7's pipeline in a scene: restitution, pairs, the contact log
@@ -514,6 +519,13 @@ python3 -m pytest tests/test_tier14a_davisson_germer.py     # the trigger: Davis
 python3 -m pytest tests/test_tier14a_grid.py tests/test_tier14a_schrodinger.py tests/test_tier14a_presets.py
 python3 -m pytest tests/test_tier14a_diffraction.py tests/test_tier14a_tunnelling.py tests/test_tier14a_double_slit.py
 python3 -m pytest tests/test_tier14a_assumptions.py tests/test_tier11c_classical_atom.py -rx   # 14b's trigger, red
+```
+
+## Verify Tier 14b
+
+```
+python3 -m pytest tests/test_tier14b_atom.py              # the trigger: the ground state at -1/2 hartree, <r> = 1.5 a0
+python3 -m pytest tests/test_tier14b_balmer.py tests/test_tier14b_assumptions.py   # the Balmer lines against NIST
 ```
 
 ## The correctness guide
