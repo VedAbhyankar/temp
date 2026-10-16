@@ -60,6 +60,8 @@ URANUS_GM = DE440_GM["Uranus"].value  # the Uranus system
 NEPTUNE_GM = DE440_GM["Neptune"].value  # the Neptune system
 PLUTO_GM = DE440_GM["Pluto"].value  # the Pluto system
 PLANETS = {"earth": (EARTH_GM, EARTH_RADIUS), "moon": (MOON_GM, MOON_RADIUS)}
+# The Earth-Moon barycentre's G M: the sum of the Earth's and the Moon's (A5.43).
+EARTH_MOON_GM = EARTH_GM + MOON_GM
 # The Sun's G M, 1.32712440041e20 m^3/s^2, is DE440's TDB-compatible value (records.DE440_SUN_GM,
 # which prints no uncertainty). Its radius, 1e10 m^3/s^2, is IERS Table 1.1's sigma for the
 # TCB-compatible GM_Sun 1.32712442099e20 (records.IERS_2010_TABLE_1_1): a different time scale,

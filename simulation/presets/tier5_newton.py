@@ -22,7 +22,18 @@ from engine.tier1_vectors.angles import PI
 from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier5_gravitation.fields import INVERSE_SQUARE
-from engine.tier5_gravitation.units import EARTH_GM, SIDEREAL_RATES
+from engine.tier5_gravitation.units import (
+    EARTH_GM,
+    EARTH_MOON_GM,
+    EARTH_RADIUS,
+    JUPITER_GM,
+    MARS_GM,
+    MERCURY_GM,
+    SATURN_GM,
+    SIDEREAL_RATES,
+    SUN_GM,
+    VENUS_GM,
+)
 from simulation.datasets.third_law import (
     ASTRONOMICAL_UNIT,
     GM_SUN,
@@ -265,44 +276,44 @@ def kepler_third_law(scene):
         "Sun",
         x=Vector2(0.0 * METRE, 0.0 * METRE),
         v=Vector2(decimal("6.38847", METRE_PER_SECOND), decimal("-12.4467", METRE_PER_SECOND)),
-        mass=decimal("1.988410e30", KILOGRAM),
+        gm=SUN_GM,
         radius=decimal("695700000", METRE),
     )
     scene.add_body(
         "Mercury",
         x=Vector2(decimal("9.9895188e9", METRE), decimal("4.4903255e10", METRE)),
         v=Vector2(decimal("-57562.88", METRE_PER_SECOND), decimal("12794.85", METRE_PER_SECOND)),
-        mass=decimal("3.301000e23", KILOGRAM),
+        gm=MERCURY_GM,
     )
     scene.add_body(
         "Venus",
         x=Vector2(decimal("-7.1359707e10", METRE), decimal("8.0367401e10", METRE)),
         v=Vector2(decimal("-26359.03", METRE_PER_SECOND), decimal("-23422.79", METRE_PER_SECOND)),
-        mass=decimal("4.867310e24", KILOGRAM),
+        gm=VENUS_GM,
     )
     scene.add_body(
         "Earth",
         x=Vector2(decimal("-3.2934004e10", METRE), decimal("1.4336408e11", METRE)),
         v=Vector2(decimal("-29511.43", METRE_PER_SECOND), decimal("-6793.363", METRE_PER_SECOND)),
-        mass=decimal("6.045630e24", KILOGRAM),
+        gm=EARTH_MOON_GM,
     )
     scene.add_body(
         "Mars",
         x=Vector2(decimal("1.8887154e11", METRE), decimal("-8.3868468e10", METRE)),
         v=Vector2(decimal("10760.47", METRE_PER_SECOND), decimal("24205.72", METRE_PER_SECOND)),
-        mass=decimal("6.416910e23", KILOGRAM),
+        gm=MARS_GM,
     )
     scene.add_body(
         "Jupiter",
         x=Vector2(decimal("7.1634220e11", METRE), decimal("1.8830948e11", METRE)),
         v=Vector2(decimal("-3479.794", METRE_PER_SECOND), decimal("13249.23", METRE_PER_SECOND)),
-        mass=decimal("1.898520e27", KILOGRAM),
+        gm=JUPITER_GM,
     )
     scene.add_body(
         "Saturn",
         x=Vector2(decimal("-6.1205634e10", METRE), decimal("1.3484353e12", METRE)),
         v=Vector2(decimal("-10163.69", METRE_PER_SECOND), decimal("-474.0677", METRE_PER_SECOND)),
-        mass=decimal("5.684580e26", KILOGRAM),
+        gm=SATURN_GM,
     )
     scene.stop_at_time(decimal("7603200", SECOND))
 
@@ -343,32 +354,32 @@ def galilean_moons(scene):
         "Jupiter",
         x=Vector2(0.0 * METRE, 0.0 * METRE),
         v=Vector2(decimal("-0.1175045", METRE_PER_SECOND), decimal("0.03383383", METRE_PER_SECOND)),
-        mass=decimal("1.898125e27", KILOGRAM),
+        gm=JUPITER_GM,
         radius=decimal("71492000", METRE),
     )
     scene.add_body(
         "Io",
         x=Vector2(decimal("421.8e6", METRE), 0.0 * METRE),
         v=Vector2(decimal("-0.1175045", METRE_PER_SECOND), decimal("17330.97", METRE_PER_SECOND)),
-        mass=decimal("893.2e20", KILOGRAM),
+        mass=decimal("893.2e20", KILOGRAM),  # unverified: a Galilean moon's mass, its source not read
     )
     scene.add_body(
         "Europa",
         x=Vector2(0.0 * METRE, decimal("671.1e6", METRE)),
         v=Vector2(decimal("-13739.81", METRE_PER_SECOND), decimal("0.03383383", METRE_PER_SECOND)),
-        mass=decimal("480.0e20", KILOGRAM),
+        mass=decimal("480.0e20", KILOGRAM),  # unverified: a Galilean moon's mass, its source not read
     )
     scene.add_body(
         "Ganymede",
         x=Vector2(decimal("-1070.4e6", METRE), 0.0 * METRE),
         v=Vector2(decimal("-0.1175045", METRE_PER_SECOND), decimal("-10879.47", METRE_PER_SECOND)),
-        mass=decimal("1481.9e20", KILOGRAM),
+        mass=decimal("1481.9e20", KILOGRAM),  # unverified: a Galilean moon's mass, its source not read
     )
     scene.add_body(
         "Callisto",
         x=Vector2(0.0 * METRE, decimal("-1882.7e6", METRE)),
         v=Vector2(decimal("8203.152", METRE_PER_SECOND), decimal("0.03383383", METRE_PER_SECOND)),
-        mass=decimal("1075.9e20", KILOGRAM),
+        mass=decimal("1075.9e20", KILOGRAM),  # unverified: a Galilean moon's mass, its source not read
     )
     scene.stop_at_time(decimal("618300", SECOND))
 
@@ -382,8 +393,8 @@ def skimming_the_equator(scene):
         "Earth",
         x=Vector2(0.0 * METRE, 0.0 * METRE),
         v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
-        mass=decimal("5.972168e24", KILOGRAM),
-        radius=decimal("6371008.8", METRE),
+        gm=EARTH_GM,
+        radius=EARTH_RADIUS,
     )
     scene.add_body(
         "Skimmer",
@@ -403,20 +414,20 @@ def roemer_light_time(scene):
         "Sun",
         x=Vector2(0.0 * METRE, 0.0 * METRE),
         v=Vector2(decimal("-11.3126", METRE_PER_SECOND), decimal("-5.72635", METRE_PER_SECOND)),
-        mass=decimal("1.988410e30", KILOGRAM),
+        gm=SUN_GM,
         radius=decimal("695700000", METRE),
     )
     scene.add_body(
         "Earth",
         x=Vector2(decimal("1.0513687e11", METRE), decimal("-1.0939165e11", METRE)),
         v=Vector2(decimal("20975.07", METRE_PER_SECOND), decimal("20532.91", METRE_PER_SECOND)),
-        mass=decimal("6.045630e24", KILOGRAM),
+        gm=EARTH_MOON_GM,
     )
     scene.add_body(
         "Jupiter",
         x=Vector2(decimal("3.1362759e11", METRE), decimal("-7.0307446e11", METRE)),
         v=Vector2(decimal("11781.42", METRE_PER_SECOND), decimal("5932.099", METRE_PER_SECOND)),
-        mass=decimal("1.898520e27", KILOGRAM),
+        gm=JUPITER_GM,
     )
     scene.stop_at_time(decimal("8661600", SECOND))
 
@@ -432,14 +443,14 @@ def mars_ellipse_and_equant(scene):
         v=Vector2(
             decimal("0.00713707", METRE_PER_SECOND), decimal("-0.00302236", METRE_PER_SECOND)
         ),
-        mass=decimal("1.988410e30", KILOGRAM),
+        gm=SUN_GM,
         radius=decimal("695700000", METRE),
     )
     scene.add_body(
         "Mars",
         x=Vector2(decimal("6.9331851e10", METRE), decimal("2.1825878e11", METRE)),
         v=Vector2(decimal("-22115.66", METRE_PER_SECOND), decimal("9365.412", METRE_PER_SECOND)),
-        mass=decimal("6.416910e23", KILOGRAM),
+        gm=MARS_GM,
     )
     scene.stop_at_time(decimal("59356800", SECOND))
 
