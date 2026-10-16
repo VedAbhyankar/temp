@@ -671,6 +671,22 @@ Every scenario in Tier 1's scope has a preset (the table under *The simulation*)
 - MIT 18.03 *Differential Equations*, Spring 2010, Arthur Mattuck, Lecture 2, "Euler's Numerical Method for y'=f(x,y)": forward Euler, now applied to each axis.
 - Brook Taylor, *Methodus Incrementorum* (1715), and Joseph-Louis Lagrange, *Théorie des fonctions analytiques* (1797): the series and the remainder bound behind A1.8's sines and cosines. The Lagrange form is in MIT 18.01 *Single Variable Calculus*, Fall 2006, David Jerison, Lecture 38, "Taylor's Series" (ocw.mit.edu/courses/18-01-single-variable-calculus-fall-2006/resources/lecture-38-taylors-series/; recorded in 2007, its notes numbered lecture 37).
 
+### Every topic and its family
+
+Each topic of Tier 1 gets the six slots of `docs/plans/worlds.md` (item 69): the base case, the historical apparatus,
+a sweep across the parameter that matters, the coupled effect the next tier adds (shown failing), the model's breakdown,
+and the alternate universe that bends its assumption. A slot holds a preset key in code, or "missing" with the sprint
+that adds it, or "missing, no pass sprint" where no sprint of Pass 1 covers it. The keys are checked: every one loads and
+runs (`tests/test_tier1_families.py`).
+
+| Topic | Base case | Historical apparatus | Sweep | Coupled effect | Breakdown | Alternate universe |
+|---|---|---|---|---|---|---|
+| Projectile motion | `LAUNCH_45` | `SEMI_PARABOLA` | `COMPLEMENTARY_ANGLES` | missing: the air, P13 (CANNON_RANGE_TABLE, planned) | missing: the range past the field's turning, P13 (LONG_SHOT, planned) | missing, no pass sprint |
+| Relative motion | `RIVER_CROSSING` | `CATCH_ON_A_TRAIN` | missing, no pass sprint | `CLIMB_IN_A_CROSSWIND` | missing, no pass sprint | missing, no pass sprint |
+| Curvilinear motion | `UNIFORM_CIRCLE` | `MOON_CENTRIPETAL_AS_NEWTON` | `NEWTONS_POLYGON` | missing: the Moon's pull, Tier 5 | `CYCLOID_CUSP` | missing, no pass sprint |
+| Handedness | `RIGHT_HAND_WHEEL` | missing, no pass sprint | missing, no pass sprint | `MIRROR_HELIX` | missing, no pass sprint | `LEFT_HANDED_WORLD` |
+| The metric and the norm | `EUCLIDEAN_ORBIT` | missing, no pass sprint | missing, no pass sprint | missing, no pass sprint | missing, no pass sprint | `MANHATTAN_SPEEDS` |
+
 ### Re-openings
 
 Tier 1 is closed. Each change made to it since is logged here, in a commit of its own.
