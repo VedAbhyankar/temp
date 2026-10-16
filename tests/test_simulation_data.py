@@ -196,3 +196,30 @@ def test_an_evidence_entry_with_a_model_error_reads_sigma_m_and_the_combined_sig
     assert rows[0]["model error"]["value"] == 1.0 and rows[0]["model basis"] == "sourced estimate"
     assert 1.41 < rows[0]["combined sigma"]["value"] < 1.42 and rows[0]["verdict"] == "agrees"
     assert rows[1]["model error"] is None and rows[1]["combined sigma"] is None
+
+
+def test_a_scene_that_carries_a_model_error_reads_one_row_and_run_preset_prints_it():
+    """P16: Scene.carry_model_error and readings.model_errors; the row reaches the evidence."""
+    from simulation.scene import Scene
+
+    scene = Scene()
+    assert readings.model_errors(scene) == []
+    size = decimal("0.03", DIMENSIONLESS)
+    carried = scene.carry_model_error(
+        "conduction in a dilute gas", size, "sourced estimate", "Chapman and Enskog, first approximation"
+    )
+    assert isinstance(carried, data.ModelError) and carried.size is size
+    (row,) = readings.model_errors(scene)
+    assert row["label"] == "conduction in a dilute gas" and row["basis"] == "sourced estimate"
+    assert row["size"]["value"] == 0.03 and row["source"].startswith("Chapman")
+    scene.reset()  # a model error is the scene's declaration and no part of a run's state
+    assert len(readings.model_errors(scene)) == 1
+    scene.carry_model_error("conduction in a dilute gas", decimal("0.04", DIMENSIONLESS), "sourced estimate", "x")
+    assert [r["size"]["value"] for r in readings.model_errors(scene)] == [0.04]  # one row per label
+    with pytest.raises(ValueError, match="A0.40"):
+        scene.carry_model_error("a hunch", size, "a hunch", "nobody")
+    # the row's figure reaches an evidence row through P15
+    reading = data.measured("kappa", "10", "1", DIMENSIONLESS, data.Source("a made-up apparatus"))
+    found = data.compare("first approximation", decimal("14", DIMENSIONLESS), reading,
+                         model_error=data.ModelError(decimal("1", DIMENSIONLESS), "sourced estimate", "s"))
+    assert found.verdict == "agrees"

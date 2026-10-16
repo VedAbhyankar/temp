@@ -229,6 +229,8 @@ ASSUMPTIONS = (
             "simulation.data.scatter_estimated",
             "simulation.data.upper_limit",
             "simulation.data.ModelError",
+            "simulation.scene.Scene.carry_model_error",
+            "simulation.readings.model_errors",
         ],
         [
             "tests/test_simulation_data.py::test_a_measured_constant_keeps_its_source_and_its"
@@ -247,6 +249,8 @@ ASSUMPTIONS = (
             "_nothing",
             "tests/test_simulation_data.py::test_a_model_error_combines_with_sigma_in_quadrature"
             "_before_the_verdict",
+            "tests/test_simulation_data.py::test_a_scene_that_carries_a_model_error_reads_one_row"
+            "_and_run_preset_prints_it",
         ],
     ),
     Assumption(
