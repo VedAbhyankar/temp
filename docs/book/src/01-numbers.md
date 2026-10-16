@@ -42,31 +42,48 @@ Tracking depends on the time between two radar pulses, a difference of two clock
 
 Two things are left open by the story. The first is why a machine built to compute could not hold a tenth of a second, a number any schoolchild writes in two symbols. The second is what the register could have held beside its value that would have shown, at every hour, how far its time might have drifted. The first is a question about what a machine can hold at all.
 
-## The number line, its ticks and its scales {#sec:line}
+## What a ruler can hold {#sec:line}
 
-A real number is drawn as a point on a line. Choose a point for 0 and a point for 1; every other number then has its place, at a distance from 0 in units of the length from 0 to 1, to the right for a positive number and to the left for a negative one. A measured or computed number is seldom known as a point. What is known is a stretch of the line that holds it: a closed interval [a, b], all the reals x with a ≤ x ≤ b. This book calls such a stretch, proven to hold the number it stands for, a {{define:range}}, and writes it either by its ends or by its midpoint v = (a + b)/2 and its half-width r = (b − a)/2, the {{define:radius}}:
+A real number is drawn as a point on a line. Choose a point for 0 and a point for 1; every other number then has its place, at a distance from 0 in units of the length from 0 to 1, to the right for a positive number and to the left for a negative one. Between any two points of the line lie infinitely many others, and no ruler marks them all. A ruler divided into q equal parts carries the fractions k/q as its ticks, spaced 1/q apart; a finer ruler has a larger q.
 
-[a, b] = [v − r, v + r].  {#eq:range}
-
-{{ref:fig:line}} draws one. The numeral 1.4, read as the stretch of every number whose decimal expansion begins 1.4, is the interval [1.4, 1.5], with midpoint 1.45 and radius 0.05; the square root of 2, 1.41421…, lies inside it. Magnified a thousand times, the rounded numeral 1.414 reads as [1.4135, 1.4145], every number that rounds to it, with radius 0.0005; √2 lies inside that too. The two readings of a written decimal differ: a truncated numeral claims the stretch to its right, a rounded one the stretch centred on it. A number on a page carries one reading or the other, and the page seldom says which.
-
-::: figure line
-{{svg:ch01.number_line}}
-A range is a stretch of the number line proven to hold the number it stands for. Top: the line from 0 to 3, ticked in tenths, with the numeral 1.4 read as [1.4, 1.5] (blue), radius 0.05, and √2 = 1.41421… inside it (pink). Bottom: the stretch from 1.4130 to 1.4150, magnified a thousand times, with the rounded numeral 1.414 read as [1.4135, 1.4145], radius 0.0005, and √2 still inside. The two readings are Sunaga's of 1958 ({{ref:sec:ranges}}).
-:::
-
-The tick marks of a ruler are fractions. A ruler divided into q equal parts carries the fractions k/q, and its spacing is 1/q; a finer ruler has a larger q. A fraction p/q in lowest terms lies on a tick of the ruler of spacing 1/Q exactly when q divides Q. {{ref:fig:ticks}} draws the rulers for q = 2, 3, 4, 5, 8 and 10 between 0 and 1 and marks 1/10 on each. It sits on a tick of the ruler of tenths, since 10 divides 10, and on no tick of the others: on the ruler of fifths it lies halfway between 0 and 1/5, on the ruler of eighths between 0 and 1/8, at 0.8 of the spacing. Every number that is not on a ruler's tick lies between two adjacent ticks, so a ruler of spacing 1/q gives every number a range of width 1/q: its two neighbouring ticks.
+Which numbers stand on the ticks of a ruler is a question about whole numbers. A fraction p/q stands on a tick of the ruler of spacing 1/Q whenever q divides Q, since then p/q = (pQ/q)/Q and pQ/q is a whole number. {{ref:fig:ticks}} draws the rulers for q = 2, 3, 4, 5, 8 and 10 between 0 and 1 and marks 1/10 on each. It stands on a tick of the ruler of tenths and on no tick of the others: on the ruler of fifths it lies halfway between 0 and 1/5, on the ruler of eighths at 0.8 of the way from 0 to 1/8. A number that misses every tick still lies between two adjacent ones, and the ruler gives it a stretch of the line one spacing wide, from the tick below to the tick above, that is sure to hold it.
 
 ::: figure ticks
 {{svg:ch01.fraction_ticks}}
-Fractions are the ticks of rulers, and a ruler's spacing sets how closely it can bracket a number. Each row is a ruler from 0 to 1 divided into q equal parts, q = 2, 3, 4, 5, 8 and 10 from top to bottom. The pink circle is 1/10: filled where it falls on a tick (the ruler of tenths only, since q = 10 is the one row whose q is a multiple of 10), hollow where it falls between two ticks, which then form its range.
+Fractions are the ticks of rulers, and a ruler's spacing sets how closely it can bracket a number. Each row is a ruler from 0 to 1 divided into q equal parts, q = 2, 3, 4, 5, 8 and 10 from top to bottom, its spacing written at the left. The circle on each row is 1/10: filled on the one row where it stands on a tick, the ruler of tenths, and hollow on the rows where it falls between two ticks, which then form the stretch that holds it.
 :::
 
-The numbers of physics span many powers of ten. The Newtonian constant of gravitation is 6.674 × 10⁻¹¹ in SI units, a tenth of a second is 10⁻¹ s, and the standard acceleration of gravity is 9.80665 m/s². On a line drawn to the scale of the largest, the smallest two would sit on its first point. A *logarithmic scale* places each positive number x at the distance log₁₀ x from the point for 1, so that equal lengths stand for equal ratios: 1 to 2 is as long as 5 to 10, and every factor of ten, a *decade*, has the same length. {{ref:fig:log}} draws one from 10⁻¹² to 10², with the three numbers on it.
+That stretch is the object this book computes with. A closed interval [a, b] is the set of all the real numbers x with a ≤ x ≤ b. When an interval is known to hold a particular number, the number it stands for, the book calls it a {{define:range}} of that number. It is written either by its two ends or by its midpoint v = (a + b)/2 and its half-width r = (b − a)/2, the {{define:radius}}:
+
+[a, b] = [v − r, v + r].  {#eq:range}
+
+A written decimal is a tick of a decimal ruler, and read as the record of a measurement it stands for a range. The numeral 1.4, taken as the stretch of every number whose decimal expansion begins 1.4, is the range [1.4, 1.5], with midpoint 1.45 and radius 0.05; the square root of 2, 1.41421…, lies inside it ({{ref:fig:line}}). Magnified a thousand times, the rounded numeral 1.414 reads as [1.4135, 1.4145], every number that rounds to it, with radius 0.0005; √2 lies inside that too. A truncated numeral claims the stretch to its right, a rounded one the stretch centred on it, and a number printed on a page seldom says which reading it intends.
+
+::: figure line
+{{svg:ch01.number_line}}
+A written decimal read as a range, at two magnifications. Top: the line from 0 to 3, ticked in tenths; the shaded bar above it is the numeral 1.4 read as [1.4, 1.5], radius 0.05, and the short upright mark below it is √2 = 1.41421…, inside the bar. Bottom: the stretch from 1.4130 to 1.4150, magnified a thousand times and joined to the top line by dashed leaders; the shaded bar is the rounded numeral 1.414 read as [1.4135, 1.4145], radius 0.0005, with √2 still inside.
+:::
+
+A computer's rulers are binary: their ticks halve, the half, then the quarters between, then the eighths ({{ref:fig:ruler}}). A number written with k binary places after the point, $0.b_1 b_2 … b_k$ in base two, is a tick of the ruler of spacing 2⁻ᵏ, and its value is the sum of the places that hold a 1, $b_1/2 + b_2/4 + … + b_k/2^k$; 3/8 = 0.011₂ is one. A tenth is on none of these rulers. If 1/10 were k/2ᵐ for whole numbers k and m, then 2ᵐ = 10k would be a multiple of 5. The powers of two leave the remainders 1, 2, 4, 3, 1, 2, 4, 3, … on division by 5, the cycle repeating because each remainder is twice the last reduced by 5, and 0 is never among them.
+
+::: figure ruler
+{{svg:ch01.binary_ruler}}
+The binary ruler halves its spacing at each level, and 1/10 falls between two ticks at every level. The ticks from 0 to 1 are drawn to 1/64, each level half as tall as the level before; 1/10 is the dashed upright line. Below, 1/10 cut after 4, 5, 8 and 23 binary places, worked in exact fractions: each cut is the tick just below 1/10 on the ruler of that level. The 23-place cut, 838860/2²³ = 0.0999999046, is the Patriot's register.
+:::
+
+The binary digits of a tenth are found by doubling. Double 1/10 to get 2/10: less than 1, so the first binary place is 0. Double again, 4/10, place 0; again, 8/10, place 0; again, 16/10, place 1, and 6/10 carries on. From 6/10 the doublings give 12/10 (1, leaving 2/10), 4/10 (0), 8/10 (0), 16/10 (1, leaving 6/10), and the remainder has returned to a value it held before, so the pattern 0011 repeats forever: equation {{num:eq:tenth-binary}}. Cutting the expansion after k places gives the tick just below 1/10 on the ruler of spacing 2⁻ᵏ, and 1/10 lies less than one spacing above it.
+
+The Patriot's first question has its answer here. The register was a binary ruler of spacing 2⁻²³, and a tenth fell between its ticks 838860/2²³ and 838861/2²³. The register kept the lower tick and dropped the upper. The two ticks together are a range of width 2⁻²³ = {{eval:number(2.0**-23, 3)}} that holds 1/10 exactly, and they begin an answer to the second question: a register that kept both would have held a statement of how far its tenth could be from the true one.
+
+The register's ruler had one spacing everywhere, and the numbers of physics span many powers of ten. A tenth of a second sits well on a ruler of spacing 2⁻²³. The Newtonian constant of gravitation, 6.674 × 10⁻¹¹ in SI units, lies below its first tick, and the distance to the Moon in metres, 3.8 × 10⁸, lies beyond its last. A computation that uses all three needs a ruler whose spacing grows with the numbers it marks.
+
+## Numbers of every size {#sec:sizes}
+
+A *logarithmic scale* places each positive number x at the distance log₁₀ x from the point for 1, so that equal lengths stand for equal ratios: 1 to 2 is as long as 5 to 10, and every factor of ten, a *decade*, has the same length. {{ref:fig:log}} draws one from 10⁻¹² to 10², with G, a tenth and the standard acceleration of gravity, 9.80665 m/s², placed on it.
 
 ::: figure log
 {{svg:ch01.log_scale}}
-On a logarithmic scale a number's place is its common logarithm, so equal lengths are equal ratios. Top: the decades from 10⁻¹² to 10², with G = 6.674 × 10⁻¹¹ (in m³ kg⁻¹ s⁻²), 0.1 and g = 9.80665 placed by their logarithms, −10.18, −1 and 0.9915. Bottom: the decade from 1 to 10 magnified, its ticks crowding toward 10; g sits at 0.9915 of the decade's length.
+On a logarithmic scale a number's place is its common logarithm, so equal lengths are equal ratios. Top: the decades from 10⁻¹² to 10², with the dots for G = 6.674 × 10⁻¹¹ (in m³ kg⁻¹ s⁻²), 0.1 and g = 9.80665 placed by their logarithms, −10.18, −1 and 0.9915. Bottom: the decade from 1 to 10 magnified, joined to the top by dashed leaders, its ticks crowding toward 10; g's dot sits at 0.9915 of the decade's length.
 :::
 
 ::: example log-read Reading a logarithmic scale
@@ -74,32 +91,23 @@ A number sits at 0.9915 of the way across the decade from 1 to 10 of {{ref:fig:l
 
 The strategy is to undo the logarithm. A place p of the way across the decade from 10ᵏ to 10ᵏ⁺¹ stands for 10ᵏ⁺ᵖ. Here k = 0 and p = 0.9915, so the number is $10^{0.9915}$ = 9.806. A reading off a printed scale is good to about a tenth of a millimetre, a fixed length, and on a decade 100 mm long that is 0.001 of the decade, which stands for a factor $10^{0.001}$ = 1.0023. The reading is then 9.806 with a relative uncertainty of about 0.23 %, the range [9.78, 9.83] in round figures, which holds g = 9.80665.
 
-What this signifies is that a logarithmic scale gives every number the same relative precision. A fixed length on it is a fixed ratio, so the scale reads 10⁻¹¹ and 10 to the same number of significant figures. The binary numbers of {{ref:sec:base-two}} have the same property: their relative spacing is nearly constant, while their absolute spacing grows with their size.
+What this signifies is that a logarithmic scale gives every number the same relative precision. A fixed length on it is a fixed ratio, so the scale reads 10⁻¹¹ and 10 to the same number of significant figures.
 :::
 
-## Base two {#sec:base-two}
-
-A computer counts in base two. Its ruler is the one whose ticks halve ({{ref:fig:ruler}}): the half, then the quarters between, then the eighths, each level of ticks drawn half as tall as the one before. A number written with k binary places after the point, $0.b_1 b_2 … b_k$ in base two, is a tick of the ruler of spacing 2⁻ᵏ, and its value is the sum of the places that hold a 1, $b_1/2 + b_2/4 + … + b_k/2^k$. The fractions on these rulers are those whose denominator, in lowest terms, is a power of two: 3/8 = 0.011₂ is one, and 1/10 = 1/(2 × 5) is not on any of them, since no power of two is divisible by 5.
-
-::: figure ruler
-{{svg:ch01.binary_ruler}}
-The binary ruler halves its spacing at each level, and 1/10 falls between two ticks at every level. The ticks from 0 to 1 are drawn to 1/64, each level half as tall as the last; 1/10 is the dashed pink line. Below, 1/10 cut after 4, 5, 8 and 23 binary places, worked in exact fractions: each cut is the tick just below 1/10 on the ruler of that level. The 23-place cut, 838860/2²³ = 0.0999999046, is the Patriot's register.
-:::
-
-The expansion of 1/10 in {{ref:eq:tenth-binary}} is found by doubling. Double 1/10 to get 2/10: less than 1, so the first binary place is 0. Double again, 4/10, place 0; again, 8/10, place 0; again, 16/10, place 1, and 6/10 carries on. From 6/10 the doublings give 12/10 (1, leaving 2/10), 4/10 (0), 8/10 (0), 16/10 (1, leaving 6/10), and the pattern 0011 repeats forever. Cutting it after k places gives the tick just below 1/10 on the ruler of spacing 2⁻ᵏ, and 1/10 lies within one spacing above it: a range of width 2⁻ᵏ at every level.
-
-A binary *floating-point* number moves the binary point. It is written
+A binary ruler with the same property is a *floating-point* format. It writes a number as
 
 x = ± (1.b₁b₂…b_{p−1})₂ × 2ᵉ,  {#eq:float-form}
 
-a *significand* of p significant bits, the first of them 1, times a power of two with an integer *exponent* e. The numbers with the same exponent fill one *binade*, the stretch from 2ᵉ to 2ᵉ⁺¹, and they are evenly spaced in it, $2^{e−p+1}$ apart, since the last of the p bits counts that much. From one binade to the next the spacing doubles. {{ref:fig:binades}} draws a toy format with p = 3, four numbers to a binade: from 1 to 2 they are 1, 1.25, 1.5 and 1.75, a quarter apart; from 2 to 4, half apart. Relative to their size the spacing is nearly constant, between $2^{−p}$ and $2^{−p+1}$, which is the logarithmic scale's equal relative precision drawn in binary.
-
-Below the smallest binade the format has a choice. If the leading bit must be 1, the numbers stop at the smallest normal number, 1/4 in the toy format, and a gap opens between it and 0 four times as wide as the spacing just above it. The alternative fills the gap: with the exponent held at its least value and the leading bit allowed to be 0, the numbers (0.b₁b₂)₂ × 2⁻² continue down to 0 at the spacing of the binade above them. These are the *subnormal* numbers,{{index:subnormal numbers}} drawn in amber.
+a *significand* of p significant bits, the first of them 1, times a power of two with a whole-number *exponent* e. The point floats: the exponent says where it stands. The numbers with one exponent fill one *binade*, the stretch from 2ᵉ to 2ᵉ⁺¹. Inside it two neighbours differ in their last bit, whose weight is $2^{−(p−1)}$ in the significand and so $2^{e−p+1}$ on the line: the binade is a ruler of that spacing. From one binade to the next the spacing doubles. Divided by the size of the numbers it separates, which lie between 2ᵉ and 2ᵉ⁺¹, the spacing lies between $2^{−p}$ and $2^{−p+1}$, whatever e is. That is the logarithmic scale's equal relative precision, drawn in binary and kept to within a factor of two. {{ref:fig:binades}} draws a toy format with p = 3, four numbers to a binade: from 1 to 2 they are 1, 1.25, 1.5 and 1.75, a quarter apart; from 2 to 4, half apart.
 
 ::: figure binades
 {{svg:ch01.binades}}
-A binary floating-point format packs the same count of numbers into every binade, so its spacing doubles from one binade to the next. The toy format here has three significant bits: between ¼ and 4 each binade holds four numbers (blue), spaced 1/16, ⅛, ¼ and ½ apart; below ¼ the subnormal numbers (amber) carry the spacing 1/16 down to 0. Binary64 has the same pattern with 2⁵² numbers in each binade.
+A binary floating-point format packs the same count of numbers into every binade, so its spacing doubles from one binade to the next. The toy format here has three significant bits. Between ¼ and 4 each binade holds four numbers, the marks of the first kind in the key, with the spacing written above each binade: 1/16, ⅛, ¼ and ½. Below ¼ the subnormal numbers, the marks of the second kind, carry the spacing 1/16 down to 0. The format used in the rest of this book, binary64, has the same pattern with 2⁵² numbers in each binade.
 :::
+
+Near zero the format has a choice. If the leading bit must be 1, the numbers stop at the smallest one with the least exponent, 1/4 in the toy format, and a gap opens between it and 0 four times as wide as the spacing just above it. The alternative fills the gap: with the exponent held at its least value and the leading bit allowed to be 0, the numbers (0.b₁b₂)₂ × 2⁻² continue down to 0 at the spacing of the binade above them. These are the *subnormal* numbers;{{index:subnormal numbers}} the numbers with leading bit 1 are the *normal* ones. {{ref:sec:binary64}} shows what the gap would cost.
+
+A floating-point number is a tick on this ruler, and a real number between two ticks must be stood for by one of them. Which tick, and what the machine then knows about the real number it stands for, can be followed on a single number carried through every form it takes.
 
 ## One number in four forms {#sec:four}
 
