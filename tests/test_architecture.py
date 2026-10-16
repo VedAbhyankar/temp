@@ -42,6 +42,8 @@ LATER_TIER_WORDS = {
     (13, ""): r"navier|stokes|fluids?",
     # relativity, and "relative" stays Tier 1's; spacetime's own words are reserved with it
     (13, "b"): r"relativi\w*|minkowski|spacetime|rapidit\w*|lightlike|timelike|spacelike|juttner",
+    # gravitational redshift and the Schwarzschild solution, Tier 15a's own words
+    (15, "a"): r"schwarzschild|redshifts?",
     # Vector operations the spec holds back until a tier's own test needs them, tier not yet
     # named: whichever tier adds one changes this line, visibly, in its own commit.
     (99, ""): r"normali[sz]e\w*",

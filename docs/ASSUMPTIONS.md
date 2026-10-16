@@ -485,3 +485,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A13a.1.3 | 13 | engine | Advection and diffusion are split: one step of each in turn, labelled first order | - |
 | A13a.2.1 | 13 | engine | The velocity is incompressible, periodic and of constant density, and the projection removes its divergence | - |
 | A13a.2.2 | 13 | engine | The walled cavity: a staggered grid, no slip by ghost cells, and the pressure's Neumann condition at each wall | - |
+| A15a.1 | 15a | engine | The weak field: Φ/c^2 inside (-1/2, 1/2) | - |
+| A15a.2 | 15a | engine | The source is a fixed mass at the origin | - |
+| A15a.3 | 15a | engine | The first-order expansion, with its truncation bound | - |
+| A15a.4 | 15a | engine | The path integral's truncation is proven from a curvature bound, or else estimated | - |
