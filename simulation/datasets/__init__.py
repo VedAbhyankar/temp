@@ -18,6 +18,7 @@ from simulation.datasets.density import DENSITY
 from simulation.datasets.descents import DESCENTS
 from simulation.datasets.charges_history import COULOMB_BALANCE, GEIGER_MARSDEN, MILLIKAN_DROP
 from simulation.datasets.electron import ELECTRON
+from simulation.datasets.electron_waves import DAVISSON_GERMER_1927, TONOMURA_1989
 from simulation.datasets.electrostatics import INVERSE_SQUARE
 from simulation.datasets.friction import FRICTION
 from simulation.datasets.coulomb_repose import COULOMB_REPOSE
@@ -127,6 +128,8 @@ DATASETS = (
     NEPTUNE,
     TIDES,
     GHIA_1982,
+    DAVISSON_GERMER_1927,
+    TONOMURA_1989,
 )
 
 

@@ -10,7 +10,7 @@ Every tier of the specification from 0 to 13b has its engine package on `main`, 
 tier but 11b (engine and data only): eighteen packages, 429 presets (counted from `simulation.presets.ALL`, 2026-10-13),
 seventeen lessons. Tier 13a has its slices 13a.0 to 13a.2.2 on `main`, with the flows as Scene systems (merged 2026-10-16).
 Beyond the specification, Phase A's first slices of 14a to 19 are built on their own branches and passed Opus review
-on their physics; from 2026-10-16 they merge into `main` one at a time in tier order, each by its own gate (item 110).
+on their physics; from 2026-10-16 they merge into `main` one at a time in tier order, each by its own gate (item 110); on `main` so far: 14a.
 The agents work at two speeds (item 111, `consolidation.md`): a front that merges and builds, a rear that runs the
 rigour sweep from Tier 0; the sweep's coverage of every tier is `rigor_sweep.md` section 7. The table below was written on 2026-10-11:
 its "Open now" column is history, and `HANDOVER.md` section 4 holds each tier's present state.
@@ -37,6 +37,7 @@ its "Open now" column is history, and `HANDOVER.md` section 4 holds each tier's 
 | 12 | Many bodies | Gases, Brownian motion, engines, the Ising model, the demon, entropy | none | |
 | 13a | Continuum mechanics and fluids | 13a.0 diffusion (FTCS, Crank–Nicolson), 13a.1 upwind advection, 13a.2 the pressure projection, 13a.2.2 the lid-driven cavity against Ghia, Ghia and Shin (record `GHIA_1982`, UNVERIFIED); the flows as Scene systems; 4 presets | the audit's sprints (`docs/rigor/tier13a_audit.md`, section 6.1 for the merged branch) | Poiseuille's flow against Hagen and Poiseuille's data (G3) |
 | 13b | Special relativity | 4-vectors, the Lorentz transformation, clocks, E = mc² | batch 3 (the Sun's pull arriving late; saved, lesson left) | finish batch 3 |
+| 14a | Waves of matter | On `main` (2026-10-16, item 110): de Broglie's wavelength against Davisson and Germer (0.40σ, 0.45σ; record `DAVISSON_GERMER_1927`), Crank–Nicolson on a grid with walls, the free packet, the box, tunnelling, the electron double slit (illustrative geometry); runs, no Scene presets | the audit's sprints, D1 to D20 (`docs/rigor/tier14a_audit.md`), the complex disc of `mathematics_advanced.md` 2.1 first | Scene presets for the runs; Tonomura's geometry read |
 
 ## From Tier 15 onward
 
