@@ -69,6 +69,6 @@ def test_the_gamow_band_of_one_decade_holds_for_fourteen_of_fifteen_emitters():
 def test_the_gamow_readings_are_fifteen_rows_one_for_each_emitter():
     rows = readings.evidence(run("ALPHA_DECAY_GAMOW"), presets.find_preset("ALPHA_DECAY_GAMOW"))
     assert len(rows) == 15
-    # the model's own scatter, 0.378 decades with one fitted parameter: 210Po alone in tension
+    # each emitter against the model fitted to the other fourteen (audit D13): 210Po alone disagrees
     off = [(row["label"].split()[0], row["verdict"]) for row in rows if row["verdict"] != "agrees"]
-    assert off == [("Po-210", "in tension")], off
+    assert off == [("Po-210", "disagrees")], off

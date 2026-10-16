@@ -332,3 +332,7 @@ Six questions, written as recommended decisions for the coordinator (item 94).
    the rest as 14e's second part. Recommended: (b), by item 97's precedent.
 6. The constants (D9). Recommended: CODATA 2022 from the shared record of item 97 (1), the 14e branch rebased on it
    when it lands; until then a 14e record with CODATA 2022's values, merged into the shared one.
+
+## Gate review (2026-10-16, item 110)
+
+Fixed or labelled on `prep/tier14e` (kinds 1 and 2): D13, each emitter is now judged against the model fitted to the other fourteen, with their scatter (`gamow_without`): ²¹⁰Po lies 7.85σ from it against 0.168 decades and disagrees, where its own residual inside the scatter had given 3.27σ, in tension; the other fourteen agree within 0.94σ; the notes, explainer, preset text and test say so. D2, `binding_energy_mev` is labelled the binding from atomic masses, the bare nucleus's lower by B_e(Z) − 13.6 eV·Z (0.76 MeV for U), a model error not in the returned σ. D9, `ALPHA_MASS_MEV` is labelled CODATA 2014's. D10, the Julian year is labelled unverified. D14, Lieb's Thomas–Fermi energy is labelled an estimate, no bound. D1, D3, D5, alpha.py's results are labelled binary64 estimates with the screening and the WKB prefactor omitted. Open, as the sprints of section 6: the Quantities (D1), the model errors carried (D3, D5, D6), A14e.1 and A14e.2's refusal rules (D2, D7), D4, D8, D11, D12, D15, ²⁰⁸Pb's leave-one-out against the formula (D13, a smaller effect over 2484 nuclides), G1 to G8.

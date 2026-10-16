@@ -146,17 +146,28 @@ def gamow_sigma_decades():
     return sqrt(sum(r * r for r in residuals) / (len(residuals) - 1))
 
 
+@functools.lru_cache(maxsize=None)
+def gamow_without(name):
+    """(r0 in fm, scatter in decades) of the model fitted to the fourteen emitters other than `name`: the
+    scatter is their residuals' standard deviation with 14 - 1 degrees of freedom. A member of the fitted set
+    is judged against a fit and a scatter it took no part in, since its own residual inside the scatter
+    would shrink its distance (the leave-one-out residual; audit D13)."""
+    others = tuple(row for row in gamow_rows() if row[0] != name)
+    r0 = fit_r0(others)
+    residuals = [log10(half_life_model(Z, A, Q, r0)) - log10(t) for _, Z, A, Q, t, _ in others]
+    return r0, sqrt(sum(r * r for r in residuals) / (len(residuals) - 1))
+
+
 def gamow_evidence(scene):
     """Each emitter's log10 t½ from Gamow's model beside its measured log10 t½ (A14e.3).
 
     The comparison is in decades, where the model's error lives. The measured sigma is carried
     to the logarithm, sigma / (t ln 10), and the model's own scatter in decades enters in
-    quadrature with it (JCGM 100:2008, 5.1.2; A0.40). The emitters are the fitted set, so the
-    verdict says whether an emitter is typical of the model's scatter."""
+    quadrature with it (JCGM 100:2008, 5.1.2; A0.40). Each emitter is judged against the model
+    fitted to the other fourteen, with their scatter (`gamow_without`)."""
     rows = []
-    r0 = fitted_r0()
-    spread = gamow_sigma_decades()
     for Z, A, name, measurement in EMITTERS:
+        r0, spread = gamow_without(name)
         Q = next(row[3] for row in gamow_rows() if row[0] == name)
         t, sigma_t = measurement.value.value, measurement.sigma.value
         both = sqrt((sigma_t / (t * log(10.0))) ** 2 + spread ** 2)
@@ -166,10 +177,10 @@ def gamow_evidence(scene):
             decimal(f"{both:.6e}", DIMENSIONLESS),
             measurement.source,
             f"{measurement.note}; its sigma carried to the logarithm, in quadrature with the "
-            f"model's scatter of {spread:.3f} decades (15 emitters, one fitted parameter)",
+            f"model's scatter of {spread:.3f} decades (the other 14 emitters, one fitted parameter)",
         )
         prediction = decimal(f"{log10(half_life_model(Z, A, Q, r0)):.9f}", DIMENSIONLESS)
-        theory = f"Gamow, one parameter r0 = {r0:.4f} fm, +- {spread:.3f} decades"
+        theory = f"Gamow, r0 = {r0:.4f} fm fitted without {name}, +- {spread:.3f} decades"
         rows.append((theory, prediction, logged))
     return rows
 
@@ -195,7 +206,7 @@ TIER14E_PRESETS = [
         "Alpha decay by tunnelling: 24 decades of half-life",
         "Fifteen even-even emitters, from polonium-212's 0.29 μs to thorium-232's 14.0 Gy, "
         "against Gamow's model with one parameter, the well's radius, and its own scatter of "
-        "0.38 decades. Fourteen agree; polonium-210, 1.2 decades slower, is in tension.",
+        "0.38 decades. Fourteen agree; polonium-210, 1.2 decades slower, disagrees.",
         _calculator("Po-212", 212),
         "Po-212",
         gamow_evidence,

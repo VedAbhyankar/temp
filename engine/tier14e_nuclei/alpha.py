@@ -14,6 +14,9 @@ The WKB probability is P = exp(−2G), with the Gamow factor
 integrated by Simpson's rule on N and 2N intervals. Richardson extrapolation gives G, and the
 difference of the two Simpson sums over 15 is the stated error of that quadrature.
 
+Every value returned is a binary64 estimate with no range and no model error carried (audit D1, D3, D5): the
+electrons' screening of Q (35 to 44 keV, up to 0.36 decades) and the WKB's prefactor are omitted.
+
 The half-life is t½ = ln2 / (ν P). The assault frequency ν is a labelled estimate:
 ν = v/(2R), with v = c sqrt(2Q/m_α c²) the alpha's speed in the well and 2R its diameter.
 The one free parameter of the model is r0; fit_r0 finds it by least squares on log10 t½.
@@ -23,7 +26,7 @@ from math import asin, exp, log, log10, pi, sqrt
 
 HBAR_C_MEV_FM = 197.3269804  # ħc, MeV fm (CODATA 2018)
 COULOMB_MEV_FM = 1.439964548  # k = e²/(4πε0), MeV fm (CODATA 2018)
-ALPHA_MASS_MEV = 3727.379378  # m_α c², MeV (CODATA 2018)
+ALPHA_MASS_MEV = 3727.379378  # m_α c², MeV: CODATA 2014's figure (2018 prints 3727.3794066), audit D9
 NUCLEON_MEV = 931.49410242  # the unified mass unit u c², MeV (CODATA 2018)
 LIGHT_FM_PER_S = 2.99792458e23  # c, fm/s
 SIMPSON_INTERVALS = 64  # N; the quadrature uses N and 2N intervals

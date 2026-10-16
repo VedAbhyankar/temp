@@ -1,8 +1,8 @@
 """The half-lives of even-even alpha emitters, from NUBASE 2020's ground states (docs/DATA.md).
 
 Each half-life is the printed figure in its printed unit, converted to seconds in code; the
-unit's length is read from the table (y is the Julian year, 365.25 days, the convention NUBASE
-states in its own notes). Only emitters whose printed alpha branch is 100 per cent are used, so
+unit's length is read from the table (y is taken as the Julian year, 365.25 days, unverified:
+the saved file states no length, and Kondev et al. (2021) is to be read, audit D10). Only emitters whose printed alpha branch is 100 per cent are used, so
 the half-life is the alpha half-life. The file is saved under files/ (retrieved 2026-10-12, with
 its note there).
 """

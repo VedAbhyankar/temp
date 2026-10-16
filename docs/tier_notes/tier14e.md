@@ -182,15 +182,17 @@ of their residuals is 0.18 decades. Over all fifteen the RMS is 0.36, and with o
 fourteen degrees of freedom, the residuals' standard deviation is 0.378 decades: the model's
 standard uncertainty in log₁₀ t½. The comparison is made in decades, where the model's error
 lives; the measured σ carried to the logarithm, σ/(t ln 10), is below 10⁻³ decades, and the two
-enter in quadrature (A0.40). Fourteen emitters agree, within 0.90σ; ²¹⁰Po lies 3.27σ from the
-model, in tension. The emitters are the fitted set, so the verdict says which is atypical.
+enter in quadrature (A0.40). Each emitter is judged against the model fitted to the other fourteen,
+with their scatter: a member's own residual inside the scatter would shrink its distance. Fourteen
+emitters agree, within 0.94σ; ²¹⁰Po, against the others' scatter of 0.168 decades, lies 7.85σ from the
+model, and disagrees.
 
 The half-lives are NUBASE 2020's ground states, with the alpha branch printed as 100 per cent
 (Kondev et al., 2021). ²³⁸U is printed as 4.463 ± 0.003 Gy in that edition.
 
 ### Po-210
 
-²¹⁰Po is the one emitter in tension, at −1.24 decades, 3.27σ: its measured half-life, 138.4 days,
+²¹⁰Po is the one emitter that disagrees, at −1.24 decades, 7.85σ against the other fourteen: its measured half-life, 138.4 days,
 is about seventeen times the model's. The model has no shell term, and ²¹⁰Po's parent has a closed
 neutron shell, N = 126. The shell structure, which Mayer (1948) and Haxel, Jensen and Suess (1949)
 identified as the magic numbers, changes the alpha's preformation: a closed-shell parent holds
@@ -226,7 +228,8 @@ formation; the size of the hindrance for ²¹⁰Po is not taken from their paper
 - F. G. Kondev et al., "The NUBASE2020 evaluation of nuclear physics properties", Chinese Physics C
   45, 030001 (2021), doi:10.1088/1674-1137/abddae (confirmed on Crossref). The half-lives.
 - E. H. Lieb, "Thomas–Fermi and related theories of atoms and molecules", Reviews of Modern Physics
-  53, 603 (1981), doi:10.1103/RevModPhys.53.603 (confirmed on Crossref). The electron binding bound.
+  53, 603 (1981), doi:10.1103/RevModPhys.53.603 (confirmed on Crossref). The Thomas–Fermi estimate of
+  the electron binding, the leading term of an asymptotic series and no bound on it (audit D14).
 
 ## Presets
 

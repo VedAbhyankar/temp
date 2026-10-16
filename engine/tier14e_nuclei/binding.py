@@ -7,7 +7,10 @@ it does:
     B = Z·Δ(H) + N·Δ(n) − Δ(atom)
 
 where Δ(H) is the hydrogen atom's mass excess and Δ(n) the neutron's. The hydrogen atom holds
-one electron, so the Z electrons are counted on both sides and cancel. Each argument is a
+one electron, so the Z electrons are counted on both sides and cancel. Their binding does not: B is the
+binding from atomic masses (the AME convention, the one the formula is fitted to), and the bare
+nucleus's is lower by B_e(Z) − 13.6 eV·Z, about 0.76 MeV for uranium, a model error not carried in the
+returned σ (audit D2); the σ is the AME's alone. Each argument is a
 pair (value in keV, standard uncertainty in keV). The uncertainties are combined in
 quadrature, which neglects the correlations between the AME's values.
 """
@@ -17,7 +20,7 @@ from math import sqrt
 # A14e.1: the electrons are counted, and their binding is not subtracted. The atomic masses
 # hold the electrons' binding energy, which the nucleus's own binding does not. The
 # Thomas–Fermi estimate of a neutral atom's total electron binding is 0.7687 Z^(7/3) hartree
-# (Lieb, Reviews of Modern Physics 53, 603 (1981)); the neglect is allowed while that estimate
+# (Lieb, Reviews of Modern Physics 53, 603 (1981)), an estimate, no bound; the neglect is allowed while that estimate
 # stays under 0.01 MeV per nucleon, and binding_energy_mev refuses a nucleus where it does not.
 HARTREE_EV = 27.211386245988  # CODATA 2018, E_h in eV
 THOMAS_FERMI_COEFFICIENT = 0.7687  # hartree, Lieb 1981
