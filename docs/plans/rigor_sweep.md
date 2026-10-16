@@ -105,7 +105,9 @@ start.
 
 A tier's code passes the sweep when `tools/rigor_audit.py` reports no open finding for it, or each remaining finding
 carries the owner's written approval (in `docs/plans/owner_notes_*.md`, by item number) or the note that the source
-gives no uncertainty. Merges into `main` of unswept branches are frozen until their tiers pass.
+gives no uncertainty. The branch tiers (13a's later slices, 14a to 19) merge into `main` before this gate, each by
+its own merge gate in tier order (owner item 110): the first rule of section 1 kept for every number shown, its audit's
+findings open sprints on `main`.
 
 ## 6. What waits
 

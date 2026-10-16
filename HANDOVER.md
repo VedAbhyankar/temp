@@ -7,7 +7,8 @@
 > deviation unless the owner approves it explicitly after a detailed inquiry. The sweep builds the mathematics as
 > types with proofs (`docs/plans/mathematics_advanced.md`), enforces every assumption as an exception, puts every
 > historical figure in a dataset record, and records all the mathematics and its proofs in the book. Only after the
-> sweep's gate passes does other work resume.
+> sweep's gate passes does other work resume, with one exception (2026-10-16, owner item 110): the branch tiers
+> merge into `main` one at a time in tier order, each by its own merge gate (`owner_notes_2026-10-11.md`, item 110).
 
 Written on 2026-10-06 for the Claude session that takes this project over, in the cloud or elsewhere, and for the
 project's owner. Read `CLAUDE.md` first (the operating rules, loaded into every session), then this file, then the
@@ -310,6 +311,14 @@ State of the work when it stopped:
   seven resumed with their context: Tier 0 (F5, F10), Tier 1 (P7 on), Tiers 2 to 4's contacts rebuilt by an Opus
   builder on `wip/rigor-t2-4-contacts` (item 108; the Haiku lane paused), foundations (GRS80, Tier 5's P6 to P10), the
   spare lane (the ball drop on the planet's pull), review lanes A and B.
+- 2026-10-16, later. The owner's item 110: the branch tiers merge into `main` now, in tier order, each by its own merge
+  gate (the branch brought up to `main`, its tests and the style gates passing, every number shown proven or labelled
+  an estimate, its audit's findings open sprints on `main`, an Opus review). A merge lane works beside the window,
+  starting with 13a's slices 3 onward (a trial merge: no conflicts, 68 tests pass), then 14a with its tunnelling. A
+  trial merge of every branch into `main` finds two to four conflicts each, all in registry rows and generated tables
+  (`docs/ASSUMPTIONS.md`, `simulation/readings.py`, `tools/assumptions_table.py`). The Opus contact builder finished
+  item 108 on `wip/rigor-t2-4-contacts` (837ffa71): contacts land at the exact touch, every collision preset runs;
+  it goes to review lane B.
 
 The other sessions of the first account, all idle (the new account cannot reach them; the owner can):
 
