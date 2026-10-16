@@ -37,23 +37,7 @@ from simulation.data import Source, compare, measured
 
 # --- the Patriot's clock (GAO/IMTEC-92-26) -------------------------------------------------
 
-GAO = Source(
-    "U.S. General Accounting Office, 'Patriot Missile Defense: Software Problem Led to "
-    "System Failure at Dhahran, Saudi Arabia', report GAO/IMTEC-92-26, 4 February 1992",
-    where="Appendix II, 'Effect of Extended Run Time on Patriot Operation', p. 15",
-    url="https://www-users.cse.umn.edu/~arnold/disasters/GAO-IMTEC-92-96.pdf",
-)
-# (hours of continuous operation, the time's inaccuracy in s, the range gate's shift in m),
-# as Appendix II prints them.
-GAO_TABLE = (
-    (0, "0", "0"),
-    (1, "0.0034", "7"),
-    (8, "0.0275", "55"),
-    (20, "0.0687", "137"),
-    (48, "0.1648", "330"),
-    (72, "0.2472", "494"),
-    (100, "0.3433", "687"),
-)
+# The GAO's figures are the record PATRIOT, simulation/datasets/patriot.py.
 
 
 def _chopped_tenth():
@@ -73,9 +57,12 @@ def patriot_clock():
     body.append(text(frame.x(58), frame.y(0.06) + 14, "falls outside the range gate", ink="refuse"))
     model = [(h, float(lost * h * 36000)) for h in range(0, 106, 5)]
     body.append(line(frame, model, "truth", 1.6))
-    points = [(h, float(s)) for h, s, _ in GAO_TABLE]
+    from simulation.datasets.patriot import GAO_TABLE as PRINTED  # the record, as Appendix II prints it
+
+    printed = [(int(h), s, shift) for h, s, shift in PRINTED]
+    points = [(h, float(s)) for h, s, _ in printed]
     body.append(dots(frame, points, "range", 3.6))
-    for h, s, shift in GAO_TABLE[2:]:
+    for h, s, shift in printed[1:]:
         body.append(text(frame.x(h) + 7, frame.y(float(s)) + 14, f"{shift} m", "start", "ink-2", 10))
     body.append(key(78, 48, [("range", "the GAO's figures, each with the gate's shift", "dot"),
                              ("truth", "n tenths x 0.1 x 2⁻²⁰ s, worked exactly")]))  # fmt: skip
@@ -660,3 +647,166 @@ def interval_growth():
     body.append(key(96, 262, [("range", "h = 20 m exactly")]))
     body.append(key(300, 262, [("refuse", "h = 20 m ± 5 mm")]))
     return svg(560, 276, "A range growing through a computation, step by step", "".join(body))
+
+
+# --- the numbers the chapter's text quotes ----------------------------------------------------------
+#
+# Every computed number in docs/book/src/01-numbers.md is one of these, read by {{eval:...}} as the
+# book is built: the engine's arithmetic, or exact fractions where the text works a number by hand.
+
+
+def written(quantity, spec=".17g"):
+    """A quantity as the engine writes it (two digits of radius, rounded up so that the written
+    range holds the computed one, A0.8), in the book's typography: × 10⁻¹⁵, a true minus, m/s²."""
+    import re
+
+    shown = format(quantity, spec)
+    shown = re.sub(r"\^(-?\d+)", lambda m: superscript(int(m.group(1))), shown)
+    shown = re.sub(r"(\d)e([+-]?\d+)", lambda m: f"{m.group(1)} × 10{superscript(int(m.group(2)))}", shown)
+    return shown.replace("-", "−").replace("+", "")
+
+
+def exact_decimal(x):
+    """The exact decimal expansion of a binary64 number, digits grouped in threes after the point."""
+    from decimal import Decimal
+
+    whole, _, fraction = str(Decimal(x)).partition(".")
+    groups = " ".join(fraction[i : i + 3] for i in range(0, len(fraction), 3))
+    return f"{whole}.{groups}" if fraction else whole
+
+
+def ends(quantity, digits=17):
+    """The two stored ends of a quantity, '[a, b]', each to `digits` significant figures."""
+    return f"[{quantity.lower:.{digits}g}, {quantity.upper:.{digits}g}]"
+
+
+def tick_loss():
+    """The time the Patriot's register lost each tick, 1/10 − its 23-place tenth, exactly."""
+    return Fraction(1, 10) - _chopped_tenth()
+
+
+def patriot_lag(hours):
+    """The register's lag after `hours` of running, n tenths times tick_loss(), in seconds."""
+    return float(tick_loss() * hours * 36000)
+
+
+def patriot_digits_agree():
+    """How many of the GAO's printed inaccuracies the lag reproduces when rounded to four places."""
+    from simulation.datasets.patriot import GAO_TABLE as PRINTED
+
+    return sum(f"{patriot_lag(int(h)):.4f}" == s for h, s, _ in PRINTED), len(PRINTED)
+
+
+def scud_metres_per_second():
+    """3750 miles an hour, the GAO's figure, in m/s, as the engine computes it."""
+    from simulation.presets.tier0_history import scud_speed
+
+    return scud_speed()
+
+
+def chopped_clock(hours):
+    """The register's tenth entered as a range that holds 1/10, [chopped, chopped + 2⁻²³] s,
+    times the tenths counted in `hours`: the clock the register would have kept with ranges."""
+    low = float(_chopped_tenth())
+    tenth = Quantity.from_ends(low, low, low + 2.0**-23, SECOND)
+    return (hours * 36000) * tenth
+
+
+def clock_rows():
+    """The three clocks at 3.6 million tenths: (n, summed error, product error, product radius,
+    register error), as _three_clocks() gives them."""
+    return _three_clocks()[-1]
+
+
+def sum_bound(n):
+    """The bound of the running sum's rounding after n additions of fl(0.1) (Section 1.5):
+    u d n(n + 1)/2 (1 + u)^n, with d = fl(0.1); exact up to the last factor, which is bounded
+    by e^(n u) and evaluated in floats."""
+    d = Fraction(0.1)
+    u = Fraction(1, 2**53)
+    return float(u * d * n * (n + 1) / 2) * math.exp(n * float(u))
+
+
+def g_quantity():
+    """decimal("9.80665") in m/s², the standard acceleration of gravity as a quantity."""
+    from engine.tier0_kinematics_scalar.quantity import METRE_PER_SECOND_SQUARED
+
+    return decimal(G_TEXT, METRE_PER_SECOND_SQUARED)
+
+
+def g_float_gap():
+    """(stored − real, next above − real, the spacing) at 9.80665, in m/s², exact."""
+    stored = float(G_EXACT)
+    above = math.nextafter(stored, 20.0)
+    return (float(Fraction(stored) - G_EXACT), float(Fraction(above) - G_EXACT), math.ulp(stored))
+
+
+def binary32(x):
+    """The binary32 number nearest x, as a float."""
+    import struct
+
+    return struct.unpack(">f", struct.pack(">f", x))[0]
+
+
+def tenth_gap():
+    """(fl(0.1) − 1/10, the float below − 1/10, the spacing there), exact."""
+    stored = 0.1
+    below = math.nextafter(stored, 0.0)
+    return (float(Fraction(stored) - Fraction(1, 10)), float(Fraction(below) - Fraction(1, 10)),
+            math.ulp(stored))  # fmt: skip
+
+
+def dedekind_step(x, d=2):
+    """Dedekind's map y = x(x² + 3D)/(3x² + D), exactly."""
+    x = Fraction(x)
+    return x * (x * x + 3 * d) / (3 * x * x + d)
+
+
+def product_box():
+    """(3 ± 0.4) × (2 ± 0.3) by the engine: the product of the nominal values and its ends."""
+    return Quantity(3.0, DIMENSIONLESS, 0.4) * Quantity(2.0, DIMENSIONLESS, 0.3)
+
+
+def tenths_summed():
+    """(0.1 + 0.2, 0.3, (0.1 + 0.2) − 0.2) with each decimal entered as decimal(), dimensionless."""
+    a, b, c = (decimal(t, DIMENSIONLESS) for t in ("0.1", "0.2", "0.3"))
+    return a + b, c, (a + b) - b
+
+
+def scaled_velocity():
+    """A velocity (3, 4) m/s scaled by the time 0.1 s, and the length of each, by the engine:
+    (t, v, t v, |v|, |t v|)."""
+    from engine.tier0_kinematics_scalar.quantity import METRE_PER_SECOND
+    from engine.tier1_vectors.vector import Vector2
+
+    t = decimal("0.1", SECOND)
+    v = Vector2(decimal("3", METRE_PER_SECOND), decimal("4", METRE_PER_SECOND))
+    tv = t * v
+    return t, v, tv, v.magnitude(), tv.magnitude()
+
+
+def pound_force():
+    """1 lbf = 0.45359237 kg × 9.80665 m/s², both exact by definition, as quantities."""
+    from simulation.presets.tier0_history import POUND_FORCE
+
+    return POUND_FORCE
+
+
+def dependency():
+    """x − x, x·1 − x and (x + x) − 2x for x = 2 ± 0.1 m, by the engine."""
+    from engine.tier0_kinematics_scalar.quantity import METRE
+
+    x = Quantity(2.0, METRE, 0.1)
+    return x - x, x * 1.0 - x, (x + x) - 2 * x
+
+
+def cancellation():
+    """1.000000000000001 − 1, each entered as decimal(): a true range, wide beside its value."""
+    return decimal("1.000000000000001", DIMENSIONLESS) - decimal("1", DIMENSIONLESS)
+
+
+def gravitation():
+    """The Newtonian constant of gravitation as the engine's CODATA 2022 record holds it."""
+    from engine.tier0_kinematics_scalar.records import CODATA_2022
+
+    return CODATA_2022["gravitational constant"]

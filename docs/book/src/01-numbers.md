@@ -2,9 +2,18 @@
 
 On 25 February 1991 a Patriot missile battery at Dhahran,{{experiment:gao1992-clock}}{{chronology:gao1992-patriot}} in Saudi Arabia, failed to track an incoming Iraqi Scud{{index:Patriot missile}} and did not fire at it. The missile struck a barracks and killed twenty-eight American soldiers. A year later the United States General Accounting Office traced the failure to a number that every computation in the battery had trusted: the time since the system was switched on. The battery had been running for about a hundred hours, and its clock was a third of a second wrong.[@gao1992patriot, 1, 9, 15]
 
-Nothing in the computer recorded the error. The time it held after a hundred hours carried as many digits as the time after one, and every digit looked as certain as every other. This chapter asks what a number must carry so that whoever uses it knows how far to trust it. The answer is a number that holds, beside its value, a proven bound on its error: a *range*. Every computed number in this book is of that kind.
+Nothing in the computer recorded the error. The time it held after a hundred hours carried as many digits as the time after one, and every digit looked as certain as every other. A number that is to be trusted must carry something more than its digits. This chapter asks what, and follows the question where it leads: into how a machine holds and rounds a number, into a problem of mathematics more than two thousand years old, what it means to know a number only by bounds on either side of it, and into an arithmetic that carries such bounds through every step of a computation. The history is told where it answered the question.
 
-The chapter follows the logic of the subject and tells its history where the history carries the argument. It reconstructs the Patriot's arithmetic ({{ref:sec:patriot}}), then draws numbers as points and stretches of a line, with their ticks and scales ({{ref:sec:line}}), and in base two ({{ref:sec:base-two}}). It carries one number, the standard acceleration of gravity, through four representations before any of them is used ({{ref:sec:four}}), and justifies the binary format the book computes in ({{ref:sec:binary64}}). It then traces ranges from Eudoxus to Dedekind ({{ref:sec:reals}}), turns them into an arithmetic ({{ref:sec:ranges}}), and adds the scalar's place beside vectors, dimensions, and the measured numbers whose uncertainty is statistical ({{ref:sec:scalars}} to {{ref:sec:measured}}). It closes on what a range cannot know ({{ref:sec:dependency}}).
+::: sim
+Every computed number in this chapter is worked out as the book is built, by the functions of `tools/book_figures/ch01.py` on the arithmetic of `engine/tier0_kinematics_scalar/quantity.py`; the text reads each value from them.
+
+{{session}}
+>>> import math
+>>> from fractions import Fraction
+>>> from book_figures import ch01
+>>> from book_figures.ch0_marks import number
+{{/session}}
+:::
 
 ## A clock that ran slow {#sec:patriot}
 
@@ -12,22 +21,26 @@ The Patriot's computer kept time by counting tenths of a second in an integer re
 
 1/10 = 0.000110011001100110011001100…₂,  {#eq:tenth-binary}
 
-the subscript marking base two, and the register kept its first 23 places after the point. Robert Skeel{{index:Skeel, Robert}} worked out the number it held: 0.1 × (1 − 2⁻²⁰), smaller than a tenth by 0.1 × 2⁻²⁰ = 9.54 × 10⁻⁸.[@skeel1992patriot] Each tick of the clock therefore lost 9.54 × 10⁻⁸ of a second, and after n ticks the clock was behind by
+the subscript marking base two, and the register kept its first 23 places after the point. Robert Skeel{{index:Skeel, Robert}} worked out the number it held: 0.1 × (1 − 2⁻²⁰), smaller than a tenth by 0.1 × 2⁻²⁰ = {{eval:number(float(ch01.tick_loss()), 3)}} s.[@skeel1992patriot] Each tick of the clock therefore lost that much, and after n ticks the clock was behind by
 
 Δt = n × 0.1 × 2⁻²⁰ s.  {#eq:patriot}
 
-In one hour the clock counts 36 000 tenths, and equation {{num:eq:patriot}} gives a loss of 3.43 ms; in a hundred hours it gives 0.3433 s. Appendix II of the GAO's report tabulates the inaccuracy after 1, 8, 20, 48, 72 and 100 hours of running, and every figure in it agrees with equation {{num:eq:patriot}} to the last digit printed ({{ref:fig:patriot}}).[@gao1992patriot, 15]
+In one hour the clock counts 36 000 tenths, and equation {{num:eq:patriot}} gives a loss of {{eval:number(1000 * ch01.patriot_lag(1), 3)}} ms; in a hundred hours, {{eval:number(ch01.patriot_lag(100), 4)}} s. Appendix II of the GAO's report tabulates the inaccuracy after 1, 8, 20, 48, 72 and 100 hours of running, to four places of seconds. Equation {{num:eq:patriot}}, worked in exact fractions and rounded to four places, reproduces {{eval:ch01.patriot_digits_agree()[0]}} of the {{eval:ch01.patriot_digits_agree()[1]}} printed figures digit for digit ({{ref:fig:patriot}}).[@gao1992patriot, 15]
 
 ::: figure patriot
 {{svg:ch01.patriot_clock}}
-The time lost by the Patriot's clock grew in proportion to the hours it had run, as the chopped tenth predicts. The blue dots are the inaccuracies printed in Appendix II of the GAO's report, each labelled with the shift of the radar's range gate the report gives for it, from 7 m after one hour to 687 m after a hundred. The pink line is the loss of equation {{num:eq:patriot}}, n tenths times 0.1 × 2⁻²⁰ s, worked in exact fractions. In the shaded stretch, past about 20 hours, the shift exceeds half the gate and, by the report, the battery no longer tracks a Scud; the battery at Dhahran had run for about 100 hours.
+The time lost by the Patriot's clock grew in proportion to the hours it had run, as the chopped tenth predicts. The dots are the six inaccuracies printed in Appendix II of the GAO's report; those from 8 hours on are labelled with the shift of the radar's range gate the report gives beside them, from 55 m after eight hours to 687 m after a hundred. The straight line is equation {{num:eq:patriot}}, n tenths times 0.1 × 2⁻²⁰ s, worked in exact fractions; it passes through every dot. The shaded stretch begins at 20 hours, past which the report finds that the range gate missed the Scud; the battery at Dhahran had run for about 100.
 :::
 
 A third of a second appears small. A Scud flew at about Mach 5, 3750 miles an hour by the report's figure, and the radar looked for it where its last detected position and its velocity said it would next be.[@gao1992patriot, 5–6] The report gives the shift of that predicted place, the range gate, as 687 m after 100 hours. Analysis of data from Israeli batteries had shown a shift of 20 % after 8 hours, and the Patriot Project Office stated that the system does not track a Scud when the shift reaches 50 %: past about 20 hours of continuous running, the radar looked in the wrong place.[@gao1992patriot, 7–8]
 
 Tracking depends on the time between two radar pulses, a difference of two clock readings, and a clock that runs slow by a steady fraction, here 2⁻²⁰, makes every interval short by that same fraction: about a microsecond in a second, which is harmless. Skeel{{index:Skeel, Robert}} found what had made the error count. The software had been patched to convert the clock more accurately, and the patch reached some of the places in the program that needed it and missed others. One pulse's time was converted the old way and the other's the new way, and, in Skeel's words, "the error no longer cancelled".[@skeel1992patriot] The difference of two readings carried the whole error of one of them.
 
-Every number in that computer was held as though it were exact, and none carried a statement of how far it might lie from the truth. The error was 2⁻²⁰ of the time, and it could have been known in advance. The rest of this chapter builds the arithmetic that knows it.
+::: sim
+[The Patriot's clock at Dhahran](preset:PATRIOT_CLOCK) holds the tenth in 23 binary places with `Scene.set_clock_register` and runs a Scud and its range gate side by side for 100 hours; the GAO's figures are the record `PATRIOT` in `simulation/datasets/patriot.py`. At the report's 3750 miles an hour, {{eval:number(ch01.scud_metres_per_second().value, 5)}} m/s, the gate's shift after 100 hours is {{eval:number(ch01.scud_metres_per_second().value * ch01.patriot_lag(100), 4)}} m, against the 687 m the report prints; the report does not say which speed its column assumed.
+:::
+
+Two things are left open by the story. The first is why a machine built to compute could not hold a tenth of a second, a number any schoolchild writes in two symbols. The second is what the register could have held beside its value that would have shown, at every hour, how far its time might have drifted. The first is a question about what a machine can hold at all.
 
 ## The number line, its ticks and its scales {#sec:line}
 
