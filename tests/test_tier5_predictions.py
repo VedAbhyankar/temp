@@ -191,9 +191,14 @@ def test_the_planets_turn_mercurys_perihelion_as_clemence_found_and_43_are_left(
     venus = rates["Venus"][1] - alone[1]
     assert abs(venus - 277.856) < 2.0
     rows = readings.evidence(Scene(), presets.find_preset("MERCURYS_PERIHELION"))
-    assert [row["verdict"] for row in rows] == ["disagrees"]
+    # P12 (item 102): Newton alone disagrees at 68 sigma; with Einstein's first omitted term carried
+    # as its model error, the second row agrees
+    assert [row["verdict"] for row in rows] == ["disagrees", "agrees"]
     assert 43.0 < 574.095 - rows[0]["prediction"]["value"] < 45.0
     assert 67.0 < rows[0]["separation"] < 69.0  # 0.41 and 0.50 in quadrature
+    assert rows[1]["model basis"] == "first omitted term"
+    assert abs(rows[1]["model error"]["value"] - 42.98) < 0.01  # Einstein (1915), A5.3
+    assert rows[1]["prediction"]["value"] == rows[0]["prediction"]["value"]  # Newton's own figure
 
 
 @pytest.mark.slow

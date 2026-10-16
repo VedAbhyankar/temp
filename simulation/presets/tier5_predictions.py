@@ -21,9 +21,10 @@ from engine.tier0_kinematics_scalar.quantity import (
 from engine.tier1_vectors.angles import PI
 from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM
+from engine.tier5_gravitation import perihelion
 from engine.tier5_gravitation.units import EARTH_GM, G
 from simulation import predictions
-from simulation.data import ROOT_THREE, Measurement
+from simulation.data import ROOT_THREE, Measurement, ModelError
 from simulation.datasets import cavendish, horizons
 from simulation.datasets.predictions import MARCH_1759, MERCURY, PREDICTIONS
 from simulation.presets.preset import Preset
@@ -151,6 +152,18 @@ def mercurys_perihelion(scene):
         x, v = horizons.state(f"b{horizons.HORIZONS_ID[name]}_1850.txt", "2396758.500000000")
         scene.add_body(name, x=x, v=v, mass=mass_of(name))  # 1850 Jan 1.0 TDB
     scene.stop_at_time(decimal("7603200", SECOND))  # 88 days, one turn of Mercury
+    scene.carry_model_error(  # P12 (item 102): the first omitted term, Einstein (1915), A5.3
+        MERCURY_MODEL_LABEL, perihelion.mercury_advance_per_century(), "first omitted term",
+        EINSTEIN_1915,
+    )
+
+
+MERCURY_MODEL_LABEL = "Einstein's first omitted term of Mercury's perihelion advance"
+EINSTEIN_1915 = (
+    "Einstein (1915), Sitzungsberichte der Königlich Preussischen Akademie der Wissenschaften, 831-839: "
+    "6 pi G M / (c^2 a (1 - e^2)) per orbit, computed in engine/tier5_gravitation/perihelion.py from "
+    "the Sun's G M, Mercury's mean elements (JPL) and c"
+)
 
 
 def mercury_evidence(scene):
@@ -176,7 +189,10 @@ def mercury_evidence(scene):
         "stated",
     )
     theory = "Newton's law: every planet's pull, the long runs (range estimated)"
-    return [(theory, planets, left)]
+    # P12 (item 102): the same prediction with Einstein's first omitted term as its model error
+    term = ModelError(perihelion.mercury_advance_per_century(), "first omitted term", EINSTEIN_1915)
+    corrected = "Newton's law with its first omitted term (Einstein, 1915) as the model error"
+    return [(theory, planets, left), (corrected, planets, left, term)]
 
 
 PREDICTION_PRESETS = [
