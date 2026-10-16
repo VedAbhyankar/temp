@@ -72,7 +72,7 @@ piece the theory uses is missing).
 | D9 | listed in the evidence | every refusal names its assumption on the line and in its message | defect | no id in the message: closed_form.py:35 (A2.3), 57 (A2.2), 70 (A2.21), 118 (A2.2), 144 and 146 (`checked_vector`, used for A2.4, A3.2, A4.1 and others); particle.py:28 (A1.2), 52 (A2.8), 71 (A2.4); frames.py:49 and pairs.py:36 (A1.1); momentum.py:42 and 58 (A4.2); descartes.py:58, 68, 88 (`NotInTheRules`, A4.16); scene.py:383 (A4.16), 3155 (A4.10, with A4.3 or A4.6 as the case may be) |
 | D10 | engine/tier2_dynamics/assumptions.py, tier3, tier4 | each assumption enforced where a check is possible, and the registry says why where none is | defect | the tool's 20 registry findings, ruled one by one in section 3: A2.4, A2.8, A3.3, A4.2 and A4.4 have a possible check with no id on its line; A2.5, A2.6, A2.7, A2.9, A2.10, A3.1, A3.2, A3.4 to A3.7, A4.1 and A4.5 to A4.7 hold by construction or are enforced elsewhere, and their entries name neither the line elsewhere nor the reason no line can check them. Tier 0's `Assumption` has no field for the reason a check is impossible |
 | D11 | heat.py:9-13, 30-37 | ΔT = Q/C with C constant over the rise (A3.12) | defect | a truncated model whose model error is stated in the docstring (about 5e-5 of ΔT over Joule's 0.3 K, from water's specific heat changing by about 0.3 % between 10 and 30 °C) and not carried in the result (rule 7); the 0.3 % is "a figure not re-read" and sits in no dataset record (rule 3). Section 4.6 turns the model into a proven enclosure |
-| D12 | scene.py:3093-3160 (A4.9) | a contact resolved at the end of the step | defect | the true contact lies within the step (A4.9), and the line of centres and the velocities are taken at the step's end, where the bodies overlap. The difference is a model error the result does not carry (rule 7): the places at contact differ from the step's end by up to \|v_i\| dt + ½\|a_i\| dt² per axis, the velocities by \|a_i\| dt (section 4.4) |
+| D12 | scene.py:3093-3160 (A4.9) | a contact resolved at the end of the step | defect | the true contact lies within the step (A4.9), and the line of centres and the velocities are taken at the step's end, where the bodies overlap. The difference is a model error the result does not carry (rule 7): the velocities at the step's end are off by the impulse's change over the step, c_i \|k(τ) − k(0)\|, which is zero under a common pull head on and 2\|w·n\| dt for a bounce on a fixed floor, and the places by τ (v_i⁺ − v_i) (section 4.4) |
 | G1 | closed_form.py:89-91 | a = M⁻¹ F, its width | gap | δ enters twice in δ/(1 + δ), and F_y twice in F_y − F_y δ/(1 + δ). Over 300 boxes a_y came out a median 1.14 and at most 2.87 times as wide as the exact hull. The form a = (1/m)(F_⊥ + F_y (1/(1 + δ)) ŷ) uses each input once (section 4.1) |
 | G2 | collisions.py:127-131 | the elastic collision, its width | gap | n enters twice in ((v₁ − v₂) · n) n, v₁ twice, and m₂ twice in 2λm₂/(m₁ + λm₂). Against a 12-point inner hull v₁' came out a median 1.54 and at most 46.2 times as wide. The mass factors 2/(1 + m₁/(λm₂)) and 2/(1 + λm₂/m₁) use each mass once (section 4.3) |
 | G3 | collisions.py:147-149 | the sticking collision, its width | gap | each mass enters twice; v' = v₂ + (v₁ − v₂) (1/(1 + λm₂/m₁)) uses each mass once (section 4.3) |
@@ -200,13 +200,130 @@ range holds 0, and the forms with 1/w do not apply; the factor 2w/(m₁ + w) sta
 
 ### 4.4 A contact within the step (D12)
 
-Over a step forces are constant (A2.5), so each body moves as x(s) = x(t) − v(t)(t − s) + ½a(t − s)² for s in
-[t − dt, t]. The contact moment t_c lies in that interval (A4.9), so per axis |x_i(t_c) − x_i(t)| ≤
-|v_i| dt + ½|a_i| dt² and |v_i(t_c) − v_i(t)| ≤ |a_i| dt, with |v_i| and |a_i| the upper ends of their ranges.
-Widening each place and each velocity by these amounts gives ranges that hold the places and velocities at contact,
-and `line_of_centres` and `elastic` or `stuck` taken on them enclose the outcome at contact. After the contact the
-bodies move with the new velocities for t − t_c ≤ dt, so the places at the step's end differ from those the scene
-keeps by up to |v_i' − v_i| dt per axis.
+The scene finds a contact after a step, from the step's end values: places x₁, x₂, velocities v₁, v₂ (vectors, each
+with its range) and pulls a₁, a₂, the accelerations the forces give each body over the step. It resolves the contact
+at the step's end t, where the bodies overlap. The contact happened at t_c = t − τ, with τ in [0, T]. T = dt when the
+contact is decided on the nominal places, as now (A4.9); when the places carry ranges, the true contact may precede the
+step that shows the overlap, and T grows to dt + ρ/(u·n), with ρ the radius of the gap along the line of centres and
+u·n the closing speed (Sprint 13, D7, sets it). The derivation below holds for any T.
+
+Notation, as in `collisions.elastic`: d = x₁ − x₂ the separation, n = d/|d| the unit normal, u = v₁ − v₂ the relative
+velocity, w = a₁ − a₂ the relative pull, u⊥ = u − (u·n) n the part of u across the line of centres. The reaction λ is 1
+in our universe; c₁ = 2λm₂/(m₁ + λm₂), c₂ = 2m₁/(m₁ + λm₂) for an elastic contact, f = m₁/(m₁ + λm₂) for sticking.
+
+Before the contact. Over a step the forces are constant (A2.5), so body i moved as x_i(s) = x_i − (t − s) v_i +
+½(t − s)² a_i and v_i(s) = v_i − (t − s) a_i. At the contact, with one τ for both bodies:
+
+    X_i = x_i − τ v_i + ½τ² a_i,    V_i = v_i − τ a_i,
+    d_c = d − τ u + ½τ² w,           u_c = u − τ w.
+
+The relative quantities at the contact depend on the relative velocity and the relative pull alone.
+
+The contact. Elastic: V₁' = V₁ − c₁ k, V₂' = V₂ + c₂ k, with k(τ) = (u_c·n_c) n_c and n_c = d_c/|d_c|. Sticking:
+V' = V₂ + f u_c for both.
+
+After the contact. Each body moves for τ with its new velocity under its own pull, which the contact does not change
+(A2.5, an impulse acts at one moment, A4.5). At the step's end, elastic:
+
+    v₁⁺ = V₁' + τ a₁ = v₁ − c₁ k(τ),    v₂⁺ = V₂' + τ a₂ = v₂ + c₂ k(τ).
+
+The pull over the step cancels from each body's own velocity: the velocity at the step's end is the step-end
+velocity before the contact, changed by the impulse taken at the contact. Sticking:
+
+    v₁⁺ = v₂ + f u + (1 − f) τ w,    v₂⁺ = v₂ + f u − f τ w.
+
+The places. Without the contact the scene carries body i from X_i to x_i = X_i + τ V_i + ½τ² a_i; with it, the body
+reaches X_i + τ V_i' + ½τ² a_i. The two differ by τ (V_i' − V_i) = τ Δ_i, with Δ_i = V_i' − V_i = v_i⁺ − v_i the
+velocity change, the same at the contact and at the step's end (elastic Δ₁ = −c₁ k, Δ₂ = c₂ k; sticking
+Δ₁ = −(1 − f) u_c, Δ₂ = f u_c). So
+
+    x_i⁺ = x_i + τ (v_i⁺ − v_i),
+
+exact for the true τ, with both velocities taken at the step's end. Written with the step-end velocity before and the
+contact's velocity after, V_i' − v_i = Δ_i − τ a_i, and the shift |V_i' − v_i| T falls short of |Δ_i| T by up to
+|a_i| T² along a_i: that form needs the term |a_i| T² beside it.
+
+The model error. Resolving at the step's end takes k(0) = (u·n) n and, for sticking, drops the τ w terms. The
+velocities at the step's end are off by
+
+    elastic:  δv₁ = −c₁ (k(τ) − k(0)),  δv₂ = c₂ (k(τ) − k(0));
+    sticking: δv₁ = (1 − f) τ w,         δv₂ = −f τ w,
+
+and the places by τ Δ_i. Sticking's error is linear in τ and exact as written. For the elastic contact, d_c moves by
+−u to first order in τ, so n turns at the rate dn/dτ = −u⊥/|d|, and
+
+    dk/dτ (τ = 0) = −(w·n) n − (|u⊥|²/|d|) n − ((u·n)/|d|) u⊥,
+
+the first two along n, the third across it. To first order in T:
+
+    |k(τ) − k(0)| ≤ T [ |w·n| + |u⊥|²/|d| ] along n,  and  T |u·n| |u⊥|/|d| across n.
+
+The terms omitted are of order T², each smaller than the first-order term by about |u| T/|d| (the angle the line of
+centres turns in T) or |w| T/|u| (the closing speed's change in T). The code does not use the series: it encloses
+k(τ) over τ in [0, T] directly, which holds at every order.
+
+Three cases.
+
+1. A common pull (w = 0), head on (u⊥ = 0): u_c = u and n_c = n for every τ, so k(τ) = k(0) and the velocities at the
+   step's end are exact. Only the places carry an error, τ Δ_i, up to |Δ_i| T. A contact resolved at the step's end
+   under a common pull is right in its velocities; this is the case of two balls falling together.
+2. A common pull, oblique (w = 0, u⊥ ≠ 0): the line of centres turns by up to |u⊥| T/|d|, and the velocities carry
+   c_i T (|u⊥|²/|d| along n and |u·n||u⊥|/|d| across it) at first order.
+3. Different pulls, a body against a fixed one (a floor not in the pull, w = a₁ − 0): head on, |k(τ) − k(0)| =
+   |w·n| τ, so the bouncing body's velocity is off by up to c_i |w·n| T, which is 2|w·n| T for a massive floor
+   (c → 2). The ball strikes at its speed at the contact, V, rebounds at V, and by the step's end has slowed to
+   V − gτ; resolved at the step's end it strikes at V + gτ and leaves at V + gτ: the error is 2gτ.
+
+What the code carries. τ is one Quantity, the range [0, T] s, shared by both bodies, and every vector below is
+built as a scalar times a vector or a sum of vectors:
+
+    u_c = u − τ w,  d_c = d − τ u + (½ τ²) w,  n_c = d_c/|d_c|,  k = (u_c·n_c) n_c,
+    v₁⁺ = v₁ − c₁ k,  v₂⁺ = v₂ + c₂ k                (elastic)
+    v₁⁺ = v₂ + f u + ((1 − f) τ) w,  v₂⁺ = v₂ + f u − (f τ) w   (sticking)
+    x_i⁺ = x_i + τ (v_i⁺ − v_i).
+
+The scene keeps x_i⁺ and v_i⁺, the step's end values; the next step starts from them at t. Widening each body's
+place and velocity by its own box (|v_i| T + ½|a_i| T², |a_i| T per axis) holds the contact too, and is wider: it
+lets each body take its own τ, so the common pull no longer cancels from u_c and the closing speed in the impulse
+carries |a₁| T + |a₂| T where the truth carries |w| T. The kept velocity must also be the step's end one: the
+contact's V_i' misses τ a_i, up to |a_i| T, and a range built from the boxes need not hold it (equal masses, head on,
+body 2 outside the pull: V₁' = V₂ = v₂, with no width from body 2, while v₁⁺ = v₂ + τ a₁).
+
+The checks. Momentum is kept exactly at the step's end: m₁ v₁⁺ + λ m₂ v₂⁺ = m₁ v₁ + λ m₂ v₂, since m₁ c₁ = λ m₂ c₂
+and the pulls act on both totals alike (A4.10, A2.18). Kinetic energy is kept at the contact (A4.6). At the
+step's end the pulls have done different work on the paths with and without the contact, so the check is made at the
+contact, on V_i = v_i − τ a_i and V_i' = v_i⁺ − τ a_i, with the same τ.
+
+Omitted outside this model. A2.5 holds the pull constant over the step; the Earth's pull changes along a path by
+(2g/R)|v| per second, so over a step of 0.1 ms at 4.4 m/s its effect on a velocity is 1.4 × 10⁻¹³ m/s, inside the
+integrator's declared error the step-end values carry. The contact is an impulse (A4.5): a real ball's contact lasts
+milliseconds, longer than these steps; that idealization is named in tier4.md, with its limit, and is no part of this
+step's model error.
+
+A worked check: `STACKED_BALL_DROP` (dt = 0.1 ms, the Earth's pull g = 9.821 m/s² at the floor, a heavy body of
+10⁹ kg outside the pull, a basketball of 0.6 kg, a ping-pong ball of 2.7 g, every centre on one vertical line, so
+u⊥ = 0 at both contacts), with T = dt.
+
+- The basketball on the heavy body (case 3): w·n = g, c = 2 × 10⁹/(10⁹ + 0.6) = 1.9999999988, so the basketball's
+  velocity at the step's end is off by up to 2 g dt = 1.9642 × 10⁻³ m/s, and the heavy body's by
+  1.2 × 10⁻⁹ g dt = 1.2 × 10⁻¹² m/s. The basketball's place shifts by up to |Δ| dt = 8.866 m/s × 0.1 ms =
+  8.9 × 10⁻⁴ m.
+- The basketball on the ping-pong ball (case 1, nearly): both are in the Earth's pull, whose strength differs between
+  centres 0.14 m apart by w = 2 g (0.14 m)/R = 4.32 × 10⁻⁷ m/s². The ping-pong ball's c is 2 × 0.6/0.6027 =
+  1.99104, so this contact's own error on its velocity is 1.99104 × 4.32 × 10⁻⁷ m/s² × 0.1 ms = 8.6 × 10⁻¹¹ m/s.
+  The basketball's velocity carries the floor's 1.9642 × 10⁻³ m/s into the impulse once, through u, so the
+  ping-pong ball leaves at 13.2181 m/s with 1.99104 × 1.9642 × 10⁻³ = 3.91 × 10⁻³ m/s from the two contacts. Its place
+  shifts by up to |Δ| dt = (13.2181 + 4.4338) m/s × 0.1 ms = 1.77 × 10⁻³ m.
+- The apex: v δv/g = 13.2181 × 3.91 × 10⁻³/9.821 = 5.26 × 10⁻³ m from the speed, and 1.77 × 10⁻³ m from the place:
+  7.0 × 10⁻³ m from the contacts, beside the integrator's declared error of the climb.
+
+Against the runs: before Sprint 12 the leaving speed read 13.2181 ± 7.4 × 10⁻⁷ m/s, without the floor's 2 g dt;
+Sprint 12's per-body boxes read ± 0.0108 m/s, 2.8 times the 3.91 × 10⁻³ derived here, from the floor bounce's 2.9 ×
+10⁻³ (three times its 9.8 × 10⁻⁴ box, through the elastic form) and the second box on each ball. A run at 0.05 ms
+moved the leaving speed by 0.0009 m/s; the floor's error at 0.1 ms is 2 g τ × 1.99104 for some τ in [0, 0.1 ms],
+up to 3.9 × 10⁻³ m/s, which holds it. The places of both balls reach the floor with Euler's declared 0.22 mm; on
+ranges (Sprint 13) that gives T = 0.1 ms + 0.22 mm/(4.433 m/s) = 0.15 ms at the floor and the leaving speed's error
+grows to 5.9 × 10⁻³ m/s, a figure Sprint 13's run will read.
 
 ### 4.5 The logarithm's bracket (H14, D5, G4)
 
@@ -348,12 +465,34 @@ The worker writes the terms of `log_bracket` as 1 − after/before and before/af
 
 ### Sprint 12: a contact's model error (D12, A4.9)
 
-The worker widens, in `Scene._collide` before the outcome is computed, each body's place by |v_i| dt + ½|a_i| dt² and
-its velocity by |a_i| dt per axis (`widened_by`), with A4.9 on the line, and widens each place after the contact by
-|v_i' − v_i| dt. The test, in `tests/test_tier4_momentum.py`: two equal balls in a head-on elastic collision at
-dt = 0.01 s have after-velocities whose ranges hold the exact exchange computed at the contact moment found in
-`Fraction`. The proof is section 4.4. The review checks the widening uses the upper ends and that momentum's check
-(A4.10) still passes.
+The worker resolves each contact in `Scene._collide` by section 4.4, with A4.9 on the line. τ is one Quantity, the
+range [0, T] s with T = dt (the step size), shared by both bodies. From the step's end values the scene forms the
+relative vectors u = v₁ − v₂, w = a₁ − a₂, d = x₁ − x₂, and at the contact u_c = u − τ w and d_c = d − τ u + (½ τ²) w,
+each a scalar times a vector or a sum of vectors; no vector is built from components, and `_at_contact` goes (it
+widened each body by its own box, which lets each body take its own τ). The impulse is taken on u_c and d_c and
+applied to the step's end velocities: elastic v₁⁺ = v₁ − c₁ k, v₂⁺ = v₂ + c₂ k with k = (u_c·n_c) n_c; sticking
+v₁⁺ = v₂ + f u + ((1 − f) τ) w, v₂⁺ = v₂ + f u − (f τ) w. To keep each operation a named function, `elastic`'s
+closing term is split out of `collisions.elastic` as `collisions.closing_share(d, u)`, returning (u·n) n with n from
+`line_of_centres`, and `elastic` calls it (a logged re-opening of Tier 4); `stuck` is unchanged and the τ w terms are
+added in the scene. The places become x_i⁺ = x_i + τ (v_i⁺ − v_i). The scene keeps x_i⁺ and v_i⁺, the step's end
+values. The Collision records v_i and v_i⁺ at time t; momentum's check (A4.10) is made on them, and kinetic energy's
+(A4.6) on V_i = v_i − τ a_i and V_i' = v_i⁺ − τ a_i. Descartes's rules keep their own path (Sprint 14).
+
+Tests, written first, in `tests/test_tier4_momentum.py`:
+
+1. Different pulls: two equal balls of 1 kg, head on, the first pulled at 10 m/s² along the line, the second outside
+   the pull, contact at the middle of a 0.01 s step. The exact step-end velocities, computed in `Fraction` from the
+   contact moment, lie in v₁⁺ and v₂⁺. Sprint 12's first form (the contact's velocities kept) fails it.
+2. A common pull, head on (case 1): the after-velocities' radii are under 1.01 times the radii the inputs' ranges give
+   through the impulse (no model error is added), and the places are widened by |Δ_i| dt.
+3. A common pull, oblique (case 2): a glancing contact whose line of centres turns within the step; the exact
+   outcome from `Fraction` lies in the ranges.
+4. The worked check: `STACKED_BALL_DROP`'s leaving speed, 13.2181 m/s, with a radius between 3.91 × 10⁻³ and
+   1.01 × 3.91 × 10⁻³ m/s plus the carried integrator range; `tests/test_tier4_presets.py` pins the run's figure.
+
+The walkthrough's STACKED_BALL_DROP passage, `STOP_SHOT`'s window, the tier4.md re-opening 10 and the guide's
+`tier4_two_points_meet` are re-read from the runs. The review checks the four tests, that τ enters as one range per
+contact, that the kept velocities are the step's end ones, and the worked check's figures against the run.
 
 ### Sprint 13: contact decided on ranges (D7, A4.4), after the owner's decision
 
@@ -408,8 +547,9 @@ rational points).
    physics allows.
 4. Frames and negative mass (D4): A2.2's entry says frames keep masses positive, `frame_force` takes `signs` and
    passes a negative mass, and `unexplained` refuses one. Which of the two the code should follow.
-5. A contact's model error (D12, Sprint 12) widens every collision's outcome by the motion within one step. At the
-   project's small steps the widening is small, and it is the width that resolving a contact at a step's end carries.
+5. A contact's model error (D12, Sprint 12) is the change of the impulse over the step (section 4.4): none in the
+   velocities of two bodies under one pull meeting head on, 2 g dt for a ball on a floor outside the pull
+   (1.96 × 10⁻³ m/s at 0.1 ms), and τ times the velocity change in every place.
 6. The registry's form (D10, Sprint 7). Tier 0's `Assumption` has no field for "no line can check it"; the sprint
    writes the reason into the statement. A field would serve every tier's audit, as a re-opening of Tier 0.
 

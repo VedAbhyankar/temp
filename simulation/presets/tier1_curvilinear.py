@@ -100,8 +100,8 @@ def moon_centripetal(scene):
 
 
 def moon_as_newton(scene):
-    """Newton's Moon (Principia, Book III, Prop. IV): 60 1/2 semidiameters by Picard's radius,
-    once round in 27 d 7 h 43 min. Read from simulation/datasets/moon_test.py (Pass 1, P2)."""
+    """Newton's Moon (Principia, Book III, Prop. IV): the 60 semidiameters he computes with, by
+    Picard's radius, once round in 27 d 7 h 43 min. Read from simulation/datasets/moon_test.py (Pass 1, P2)."""
     scene.set_axes(2)
     scene.set_step_size(decimal("3600", SECOND))
     earth = Vector2(0.0 * METRE, 0.0 * METRE)
@@ -179,8 +179,8 @@ TIER1_CURVILINEAR_PRESETS = [
             "384 400 km from the Earth, once round in 27.3217 days: 1.0232 km/s and 2.7233 mm/s² "
             "toward the Earth.", moon_centripetal, "Moon", "86400"),
     _preset("MOON_CENTRIPETAL_AS_NEWTON", "The Moon's centripetal acceleration, as Newton had it",
-            "60 1/2 Earth semidiameters by Picard's radius, once round in 27 d 7 h 43 min: about "
-            "1026 m/s and 2.7312 mm/s², 0.3 % above the modern run.", moon_as_newton, "Moon",
+            "60 Earth semidiameters by Picard's radius, once round in 27 d 7 h 43 min: about "
+            "1018 m/s and 2.7086 mm/s², 0.54 % below the modern run.", moon_as_newton, "Moon",
             "86400"),
     _preset("NEWTONS_POLYGON", "Newton's polygon: kicks at equal intervals",
             "Four kicks toward the Earth per turn, 6, 12, 24 and 48, on the Moon's circle: each polygon's gap "
