@@ -308,7 +308,7 @@ computation with no meaning past it.
 |---|---|
 | Change | `quantity.sqrt`'s two lines become one call, `enforce("A0.11", decide(q, ">=", zero), f"{q!r} has no real square root", ValueError)`, `zero` the exact zero of q's own dimension (so `decide`'s dimension check under A0.5 passes): True goes on, `UNDECIDED` raises `IndeterminateError` naming A0.11 inside `enforce`, False raises `ValueError`; `HELD`, since the root of a range surely below zero has no meaning (the `wip/rigor-tier0` auditor is told, so the lines do not conflict). `rate_law.py:31-32` becomes `enforce("A0.2", abs(q.value) + q.radius <= 700.0, ..., OverflowError)`, `HELD` (overflow leaves no range; the 700 is derived in S9); `:37-38` becomes `enforce("A0.48", q.radius < 0.5, ..., ValueError)`, `HELD` (the bound e^ρ − 1 ≤ ρ / (1 − ρ) of the exponential's range uses it), A0.48 the id of a new entry "exp's argument radius is below 1/2", registered in `docs/ASSUMPTIONS.md` as the next free Tier 0 id (A0.48 at the time of writing). |
 | Failing test | `tests/test_architecture.py` gains `test_every_refusal_goes_through_enforce` in the form of `creative_mode.md` section 5: every `raise` of `ValueError`, `OverflowError`, `IndeterminateError`, `DimensionError` or a subclass in the functions it lists lies inside `enforcement.py`, and every `enforce` call's first argument is a string literal naming a registered id. Its list holds `quantity.sqrt` and `rate_law.py` (the rest of `quantity.py` joins with sprint C15). It fails on `main` for the lines of section 3. Sprint C10 adds its fixture checks. |
-| Assumption ids | A0.2, A0.11, A0.48 (new). The `liftable` slot of each is False, by `creative_mode.md` section 2's table; Tier 0's classification sprint (C14) confirms it. |
+| Assumption ids | A0.2, A0.11, A0.51 (new). The `liftable` slot of each is False, by `creative_mode.md` section 2's table; Tier 0's classification sprint (C14) confirms it. |
 | Review | that the new id is in the registry with its check and its test; that each kind is `HELD` by the criterion of `creative_mode.md` section 2; that the architecture test reads the `raise` lines of the listed functions and the first argument of each `enforce`. |
 
 The proof. None beyond `decide`'s (`creative_mode.md` section 1) and the bounds the lines already guard; the test is
@@ -339,7 +339,7 @@ The proof. None beyond `decide`'s; a citation routed through `enforce`.
 |---|---|
 | Change | Create `engine/tier0_kinematics_scalar/exponential.py` with `LN2`, `exp`, `log`, `power`, `log_of_whole`, moved from `engine/tier12_thermodynamics/exponential.py` with their proofs in the docstrings; the Dual branches wait for S20. Tier 12's module imports them. A new entry A0.49 "exp and log with proven ranges", the check lines citing it. Commit as `tier0:` with a Failure line naming the rate law's own exp. |
 | Failing test | `tests/test_tier0_exponential.py`: `exp` holds e^x at 0, ±5e-324, ±0.5, 1, ±700 and on 1 ± 0.4 with a width at most 1.01 times the exact one; `log` at 5e-324, 1 ± 2^-52, DBL_MAX; `LN2` holds ln 2. |
-| Assumption ids | A0.49 (new), A0.2, A0.11. |
+| Assumption ids | A0.52 (new), A0.2, A0.11. |
 | Review | every step of the proof below against the code. |
 
 The proof of exp at a float a. Let k = round(a / fl(ln 2)) and t = a - k L, where L is the range [fl(ln 2) - 2^-55,
@@ -363,7 +363,7 @@ between the ends, ln rising.
 |---|---|
 | Change | In the new module: refuse a > 709.78 by comparing with an upper bound of ln(DBL_MAX) proven by the module's own log at DBL_MAX; for a < -745.14 return [0, 2^-1074]; between, compute with the subnormal product's rounding counted. The literal 700 goes; the derivation sits on the line. |
 | Failing test | `exp(709.0)` holds 8.218407461554972e307; `exp(-709.0)` holds 1.2167807506234229e-308 with a width below 1e-320; `exp(-745.0)` holds 4.94e-324; `exp(710.0)` refuses citing A0.2. |
-| Assumption ids | A0.2, A0.49. |
+| Assumption ids | A0.2, A0.52. |
 | Review | that the squared or scaled result never overflows below the limit: 2^k e^t with k <= 1024 and e^t <= e^0.35, checked against DBL_MAX in the test at a = the limit. |
 
 The proof. DBL_MAX = (2 - 2^-52) 2^1023 and ln(DBL_MAX) = 709.782712893384. For a <= ln(DBL_MAX), e^a <= DBL_MAX;
@@ -377,7 +377,7 @@ multiplication's rounding is bounded by 2^-1074, which `Quantity` adds.
 |---|---|
 | Change | `rate_law.exp` and `_exp_point` go, the module importing `exponential.exp`; Tier 9's `functions.py` keeps its names as imports from Tier 0 (`exp`, `log`, `LN2`); Tier 10's `_proven` imports Tier 0's. |
 | Failing test | the existing tests of Tier 0's rate law and Tier 9's functions pass; a new test asserts `functions.exp is exponential.exp`. |
-| Assumption ids | A9.5 retired into A0.49 in the registry, its rows pointing there. |
+| Assumption ids | A9.5 retired into A0.52 in the registry, its rows pointing there. |
 | Review | that no caller relied on Tier 9's acceptance of a wide radius (`grep -rn "functions.exp" engine simulation`); Tier 0's exp takes any radius by its two ends. |
 
 The proof. None new: the callers receive ranges from the S9 proof.
@@ -388,7 +388,7 @@ The proof. None new: the callers receive ranges from the S9 proof.
 |---|---|
 | Change | In `engine/tier11a_charge/functions.py`, exp, log, power and LN2 become imports; in `engine/tier11d_optics/functions.py`, exp. |
 | Failing test | Tier 11a's and 11d's function tests pass; `functions.exp is exponential.exp` for each. |
-| Assumption ids | A11.10's exp and log rows point to A0.49. |
+| Assumption ids | A11.10's exp and log rows point to A0.52. |
 | Review | that Tier 11a's refusal of a radius >= 1/2 is gone without a caller depending on it. |
 
 The proof. None new.
@@ -399,7 +399,7 @@ The proof. None new.
 |---|---|
 | Change | Tier 12's `exponential.py` keeps `mean_of_means`, `elliptic_k`, `derivative` and imports the rest; Tier 13b's `functions.py` imports exp, log, LN2, exp_upper (an upper end of Tier 0's exp). |
 | Failing test | Tier 12's and 13b's tests pass; identity tests as S11. |
-| Assumption ids | A12.61 and A13.5 rows for exp and log point to A0.49. |
+| Assumption ids | A12.61 and A13.5 rows for exp and log point to A0.52. |
 | Review | `exp_upper`'s behaviour above the limit (math.inf) kept or refused by the caller. |
 
 The proof. None new.

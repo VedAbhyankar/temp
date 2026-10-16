@@ -465,7 +465,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; apple = decimal("0.2", KILOGRAM)</span>
 <span class="in">&gt;&gt;&gt; weight = Vector2(0.0 * NEWTON, decimal("-1.963986", NEWTON))</span>
 <span class="in">&gt;&gt;&gt; frames.frame_force(apple, A)</span>
-<span class="out">Vector(Quantity(-0.0, kg m/s^2, radius=0.0), Quantity(1.963986, kg m/s^2, radius=6.661338147750939e-16))</span>
+<span class="out">Vector(Quantity(0.0, kg m/s^2, radius=0.0), Quantity(1.963986, kg m/s^2, radius=6.661338147750939e-16))</span>
 <span class="in">&gt;&gt;&gt; seen_a = frames.seen(Vector2(0.0 * MS2, decimal("-9.81993", MS2)), A)</span>
 <span class="in">&gt;&gt;&gt; frames.holds(frames.unexplained(seen_a, weight + frames.frame_force(apple, A), apple))</span>
 <span class="out">True</span>
