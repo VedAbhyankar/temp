@@ -16,7 +16,9 @@ from engine.tier10_analytical.action import action, wiggled
 from engine.tier10_analytical.coordinates import State
 from engine.tier10_analytical.section import PoincareSection, on_energy, triangle_area
 
-GM, R = 3.986004418e14, 6371008.8
+from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS  # the engine's figures (items 107, P6)
+
+GM, R = EARTH_GM.value, EARTH_RADIUS.value
 
 
 def _first_return(system, section, start, dt):
