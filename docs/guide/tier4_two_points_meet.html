@@ -432,17 +432,16 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§1</span>Touching, compared in squares</h2>
   <p>A body is still a point. For collisions it is given a radius, a placeholder for a size that says only whether two bodies touch: their centres are no farther apart than the sum of their radii <a class="aid" href="correctness.html#assumption-A4.4">A4.4</a>. A distance needs a square root, and a root rounds. Both sides are lengths, and squaring keeps their order, so the engine compares the squares:</p>
   <p class="formula">|<var>x</var><sub>1</sub> − <var>x</var><sub>2</sub>|² ≤ (<var>r</var><sub>1</sub> + <var>r</var><sub>2</sub>)²,&emsp;&emsp;that is&emsp;&emsp;(<var>x</var><sub>1</sub> − <var>x</var><sub>2</sub>) · (<var>x</var><sub>1</sub> − <var>x</var><sub>2</sub>) ≤ (<var>r</var><sub>1</sub> + <var>r</var><sub>2</sub>)²</p>
-  <figure class="code"><figcaption><span class="code-name">touching</span><span class="code-where">engine/tier4_momentum/collisions.py · lines 39–49</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier4_momentum/collisions.py" data-first="39" data-last="49"><span class="ln" data-n="39"><span class="t-k">def</span> <span class="t-f">touching</span>(x1, r1, x2, r2):</span>
-<span class="ln" data-n="40">    <span class="t-d">"""Whether two bodies' centres are no farther apart than the sum of their radii (A4.4).</span></span>
-<span class="ln" data-n="41"></span>
-<span class="ln" data-n="42"><span class="t-d">        |x1 - x2|² &lt;= (r1 + r2)²</span></span>
-<span class="ln" data-n="43"></span>
-<span class="ln" data-n="44"><span class="t-d">    It is decided on the nominal values the steps reached, as an event is noticed.</span></span>
-<span class="ln" data-n="45"><span class="t-d">    """</span></span>
-<span class="ln" data-n="46">    _positions(x1, x2)</span>
-<span class="ln" data-n="47">    reach = require(r1, METRE, <span class="t-s">"a radius"</span>) + require(r2, METRE, <span class="t-s">"a radius"</span>)</span>
-<span class="ln" data-n="48">    gap = x1 - x2</span>
-<span class="ln" data-n="49">    <span class="t-k">return</span> gap.dot(gap).value &lt;= (reach * reach).value</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">touching</span><span class="code-where">engine/tier4_momentum/collisions.py · lines 57–66</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier4_momentum/collisions.py" data-first="57" data-last="66"><span class="ln" data-n="57"><span class="t-k">def</span> <span class="t-f">touching</span>(x1, r1, x2, r2):</span>
+<span class="ln" data-n="58">    <span class="t-d">"""Whether two bodies' centres are no farther apart than the sum of their radii (A4.4).</span></span>
+<span class="ln" data-n="59"></span>
+<span class="ln" data-n="60"><span class="t-d">        |x1 - x2| &lt;= r1 + r2</span></span>
+<span class="ln" data-n="61"></span>
+<span class="ln" data-n="62"><span class="t-d">    The distance and the reach are ranges (Tier 1's magnitude, with each radius's range), and</span></span>
+<span class="ln" data-n="63"><span class="t-d">    the answer is "surely", "surely not" or "undecided" by `within`."""</span></span>
+<span class="ln" data-n="64">    _positions(x1, x2)</span>
+<span class="ln" data-n="65">    reach = require(r1, METRE, <span class="t-s">"a radius"</span>) + require(r2, METRE, <span class="t-s">"a radius"</span>)</span>
+<span class="ln" data-n="66">    <span class="t-k">return</span> within((x1 - x2).magnitude(), reach)</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; from engine.tier0_kinematics_scalar.quantity import *</span>
 <span class="in">&gt;&gt;&gt; from engine.tier1_vectors.vector import Vector2, agrees</span>
 <span class="in">&gt;&gt;&gt; from engine.tier2_dynamics.units import KILOGRAM</span>
@@ -453,9 +452,9 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="in">&gt;&gt;&gt; def moving(v): return Vector2(decimal(v, MS), 0.0 * MS)</span>
 <span class="in">&gt;&gt;&gt; r, here = decimal("0.0285", METRE), at("0")</span>
 <span class="in">&gt;&gt;&gt; collisions.touching(here, r, at("0.05"), r)</span>
-<span class="out">True</span>
+<span class="out">'surely'</span>
 <span class="in">&gt;&gt;&gt; collisions.touching(here, r, at("0.06"), r)</span>
-<span class="out">False</span></code></pre></div></div>
+<span class="out">'surely not'</span></code></pre></div></div>
   <p class="note">Two balls of radius 28.5 mm touch with their centres 50 mm apart, and are apart at 60 mm. The decision is made on the nominal values the steps reached, as an event is noticed: a yes or a no, with no range.</p>
 </section>
 
@@ -464,22 +463,27 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p>Two bodies that touch while moving apart must not collide again: two gliders pushed apart from touching leave freely. Whether the gap is shrinking is the sign of its rate of change:</p>
   <p class="formula">d/d<var>t</var> |<var>x</var><sub>1</sub> − <var>x</var><sub>2</sub>|² = 2 (<var>x</var><sub>1</sub> − <var>x</var><sub>2</sub>) · (<var>v</var><sub>1</sub> − <var>v</var><sub>2</sub>)</p>
   <p>The bodies close when that dot product is negative <a class="aid" href="correctness.html#assumption-A4.5">A4.5</a>. No root, no division, no angle:</p>
-  <figure class="code"><figcaption><span class="code-name">closing</span><span class="code-where">engine/tier4_momentum/collisions.py · lines 52–62</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier4_momentum/collisions.py" data-first="52" data-last="62"><span class="ln" data-n="52"><span class="t-k">def</span> <span class="t-f">closing</span>(x1, v1, x2, v2):</span>
-<span class="ln" data-n="53">    <span class="t-d">"""Whether two bodies are drawing nearer, on the nominal values (A4.5).</span></span>
-<span class="ln" data-n="54"></span>
-<span class="ln" data-n="55"><span class="t-d">        (v1 - v2) · (x1 - x2) &lt; 0</span></span>
-<span class="ln" data-n="56"></span>
-<span class="ln" data-n="57"><span class="t-d">    Touching bodies that are parting do not collide.</span></span>
-<span class="ln" data-n="58"><span class="t-d">    """</span></span>
-<span class="ln" data-n="59">    _positions(x1, x2)</span>
-<span class="ln" data-n="60">    checked_vector(v1, METRE_PER_SECOND, <span class="t-s">"a velocity"</span>)</span>
-<span class="ln" data-n="61">    checked_vector(v2, METRE_PER_SECOND, <span class="t-s">"a velocity"</span>)</span>
-<span class="ln" data-n="62">    <span class="t-k">return</span> (v1 - v2).dot(x1 - x2).value &lt; <span class="t-n">0.0</span></span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">closing</span><span class="code-where">engine/tier4_momentum/collisions.py · lines 69–84</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier4_momentum/collisions.py" data-first="69" data-last="84"><span class="ln" data-n="69"><span class="t-k">def</span> <span class="t-f">closing</span>(x1, v1, x2, v2):</span>
+<span class="ln" data-n="70">    <span class="t-d">"""Whether two bodies are drawing nearer (A4.5): "surely" where the range of</span></span>
+<span class="ln" data-n="71"></span>
+<span class="ln" data-n="72"><span class="t-d">        (v1 - v2) · (x1 - x2)</span></span>
+<span class="ln" data-n="73"></span>
+<span class="ln" data-n="74"><span class="t-d">    lies below zero, "surely not" where it lies at or above zero, else "undecided".</span></span>
+<span class="ln" data-n="75"><span class="t-d">    Touching bodies that are parting do not collide."""</span></span>
+<span class="ln" data-n="76">    _positions(x1, x2)</span>
+<span class="ln" data-n="77">    checked_vector(v1, METRE_PER_SECOND, <span class="t-s">"a velocity"</span>)</span>
+<span class="ln" data-n="78">    checked_vector(v2, METRE_PER_SECOND, <span class="t-s">"a velocity"</span>)</span>
+<span class="ln" data-n="79">    rate = (v1 - v2).dot(x1 - x2)</span>
+<span class="ln" data-n="80">    <span class="t-k">if</span> rate.upper &lt; <span class="t-n">0.0</span>:</span>
+<span class="ln" data-n="81">        <span class="t-k">return</span> SURELY</span>
+<span class="ln" data-n="82">    <span class="t-k">if</span> rate.lower &gt;= <span class="t-n">0.0</span>:</span>
+<span class="ln" data-n="83">        <span class="t-k">return</span> SURELY_NOT</span>
+<span class="ln" data-n="84">    <span class="t-k">return</span> UNDECIDED</span></code></pre></div></figure>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; still, there = moving("0"), at("0.057")</span>
 <span class="in">&gt;&gt;&gt; collisions.closing(here, moving("2"), there, still)</span>
-<span class="out">True</span>
+<span class="out">'surely'</span>
 <span class="in">&gt;&gt;&gt; collisions.closing(here, moving("-2"), there, still)</span>
-<span class="out">False</span></code></pre></div></div>
+<span class="out">'surely not'</span></code></pre></div></div>
 </section>
 
 <section id="line">
@@ -498,29 +502,29 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p>Subtracting the formulas above, each body's change along the line is a share of the relative velocity's part along it: <var>u</var><sub>1</sub>′ − <var>u</var><sub>1</sub> = −(2<var>m</var><sub>2</sub>/(<var>m</var><sub>1</sub> + <var>m</var><sub>2</sub>)) (<var>u</var><sub>1</sub> − <var>u</var><sub>2</sub>). The relative velocity's part along the line, as a vector, is ((<var>v</var><sub>1</sub> − <var>v</var><sub>2</sub>) · <var>n</var>) <var>n</var>, and with <var>d</var> = <var>x</var><sub>1</sub> − <var>x</var><sub>2</sub> that is ((<var>v</var><sub>1</sub> − <var>v</var><sub>2</sub>) · <var>d</var> / <var>d</var> · <var>d</var>) <var>d</var>: the two square roots that <var>n</var> would need cancel. So the engine writes</p>
   <p class="formula"><var>v</var><sub>1</sub>′ = <var>v</var><sub>1</sub> − (2<var>m</var><sub>2</sub>/(<var>m</var><sub>1</sub> + <var>m</var><sub>2</sub>)) ((<var>v</var><sub>1</sub> − <var>v</var><sub>2</sub>) · <var>d</var> / <var>d</var> · <var>d</var>) <var>d</var></p>
   <p class="formula"><var>v</var><sub>2</sub>′ = <var>v</var><sub>2</sub> + (2<var>m</var><sub>1</sub>/(<var>m</var><sub>1</sub> + <var>m</var><sub>2</sub>)) ((<var>v</var><sub>1</sub> − <var>v</var><sub>2</sub>) · <var>d</var> / <var>d</var> · <var>d</var>) <var>d</var></p>
-  <figure class="code"><figcaption><span class="code-name">elastic</span><span class="code-where">engine/tier4_momentum/collisions.py · lines 112–134</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier4_momentum/collisions.py" data-first="112" data-last="134"><span class="ln" data-n="112"><span class="t-k">def</span> <span class="t-f">elastic</span>(m1, x1, v1, m2, x2, v2, reaction=PAIR, signs=POSITIVE):</span>
-<span class="ln" data-n="113">    <span class="t-d">"""The two velocities after an elastic collision of two point masses (A4.5, A4.6).</span></span>
-<span class="ln" data-n="114"></span>
-<span class="ln" data-n="115"><span class="t-d">        v1' = v1 - 2 λ m2 / (m1 + λ m2) ((v1 - v2) · n) n</span></span>
-<span class="ln" data-n="116"><span class="t-d">        v2' = v2 + 2 m1 / (m1 + λ m2) ((v1 - v2) · n) n</span></span>
-<span class="ln" data-n="117"></span>
-<span class="ln" data-n="118"><span class="t-d">    n = d / |d|, d = x1 - x2, the unit normal along the line of centres, made once with its</span></span>
-<span class="ln" data-n="119"><span class="t-d">    range (line_of_centres); λ, the reaction, is 1 in our universe, where momentum and</span></span>
-<span class="ln" data-n="120"><span class="t-d">    kinetic energy are kept and the impulses are a pair (A2.18, A4.3).</span></span>
-<span class="ln" data-n="121"><span class="t-d">    signs: the signs a mass may take, as the universe has A2.2; where they are "either",</span></span>
-<span class="ln" data-n="122"><span class="t-d">    m1 + λ m2 must be surely nonzero, since the formula divides by it.</span></span>
-<span class="ln" data-n="123"><span class="t-d">    """</span></span>
-<span class="ln" data-n="124">    m1, m2 = checked_mass(m1, signs), checked_mass(m2, signs)  <span class="t-c"># A2.2, as the universe has it</span></span>
-<span class="ln" data-n="125">    reaction = checked_reaction(reaction)</span>
-<span class="ln" data-n="126">    normal = line_of_centres(x1, x2)  <span class="t-c"># A4.5: the velocities change along it alone</span></span>
-<span class="ln" data-n="127">    share = (v1 - v2).dot(normal) * normal  <span class="t-c"># m/s, the closing velocity along the line</span></span>
-<span class="ln" data-n="128">    weight = _weighed(m2, reaction)</span>
-<span class="ln" data-n="129">    total = checked_total(m1 + weight, <span class="t-s">"an elastic collision"</span>)  <span class="t-c"># A2.2: m1 + λ m2 surely not 0</span></span>
-<span class="ln" data-n="130">    <span class="t-k">if</span> weight.lower &gt; <span class="t-n">0.0</span> <span class="t-k">or</span> weight.upper &lt; <span class="t-n">0.0</span>:  <span class="t-c"># A4.3: λ m2 surely nonzero, each mass once</span></span>
-<span class="ln" data-n="131">        <span class="t-c"># 2w/(m1 + w) = 2/(1 + m1/w) and 2 m1/(m1 + w) = 2/(1 + w/m1) (audit section 4.3)</span></span>
-<span class="ln" data-n="132">        <span class="t-k">return</span> v1 - (<span class="t-n">2.0</span> / (<span class="t-n">1.0</span> + m1 / weight)) * share, v2 + (<span class="t-n">2.0</span> / (<span class="t-n">1.0</span> + weight / m1)) * share</span>
-<span class="ln" data-n="133">    <span class="t-c"># A2.18, A4.3: m1 (v1' - v1) = -2 λ m1 m2 / (m1 + λ m2) share = -λ m2 (v2' - v2)</span></span>
-<span class="ln" data-n="134">    <span class="t-k">return</span> v1 - (<span class="t-n">2.0</span> * weight / total) * share, v2 + (<span class="t-n">2.0</span> * m1 / total) * share</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">elastic</span><span class="code-where">engine/tier4_momentum/collisions.py · lines 134–156</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier4_momentum/collisions.py" data-first="134" data-last="156"><span class="ln" data-n="134"><span class="t-k">def</span> <span class="t-f">elastic</span>(m1, x1, v1, m2, x2, v2, reaction=PAIR, signs=POSITIVE):</span>
+<span class="ln" data-n="135">    <span class="t-d">"""The two velocities after an elastic collision of two point masses (A4.5, A4.6).</span></span>
+<span class="ln" data-n="136"></span>
+<span class="ln" data-n="137"><span class="t-d">        v1' = v1 - 2 λ m2 / (m1 + λ m2) ((v1 - v2) · n) n</span></span>
+<span class="ln" data-n="138"><span class="t-d">        v2' = v2 + 2 m1 / (m1 + λ m2) ((v1 - v2) · n) n</span></span>
+<span class="ln" data-n="139"></span>
+<span class="ln" data-n="140"><span class="t-d">    n = d / |d|, d = x1 - x2, the unit normal along the line of centres, made once with its</span></span>
+<span class="ln" data-n="141"><span class="t-d">    range (line_of_centres); λ, the reaction, is 1 in our universe, where momentum and</span></span>
+<span class="ln" data-n="142"><span class="t-d">    kinetic energy are kept and the impulses are a pair (A2.18, A4.3).</span></span>
+<span class="ln" data-n="143"><span class="t-d">    signs: the signs a mass may take, as the universe has A2.2; where they are "either",</span></span>
+<span class="ln" data-n="144"><span class="t-d">    m1 + λ m2 must be surely nonzero, since the formula divides by it.</span></span>
+<span class="ln" data-n="145"><span class="t-d">    """</span></span>
+<span class="ln" data-n="146">    m1, m2 = checked_mass(m1, signs), checked_mass(m2, signs)  <span class="t-c"># A2.2, as the universe has it</span></span>
+<span class="ln" data-n="147">    reaction = checked_reaction(reaction)</span>
+<span class="ln" data-n="148">    normal = line_of_centres(x1, x2)  <span class="t-c"># A4.5: the velocities change along it alone</span></span>
+<span class="ln" data-n="149">    share = (v1 - v2).dot(normal) * normal  <span class="t-c"># m/s, the closing velocity along the line</span></span>
+<span class="ln" data-n="150">    weight = _weighed(m2, reaction)</span>
+<span class="ln" data-n="151">    total = checked_total(m1 + weight, <span class="t-s">"an elastic collision"</span>)  <span class="t-c"># A2.2: m1 + λ m2 surely not 0</span></span>
+<span class="ln" data-n="152">    <span class="t-k">if</span> weight.lower &gt; <span class="t-n">0.0</span> <span class="t-k">or</span> weight.upper &lt; <span class="t-n">0.0</span>:  <span class="t-c"># A4.3: λ m2 surely nonzero, each mass once</span></span>
+<span class="ln" data-n="153">        <span class="t-c"># 2w/(m1 + w) = 2/(1 + m1/w) and 2 m1/(m1 + w) = 2/(1 + w/m1) (audit section 4.3)</span></span>
+<span class="ln" data-n="154">        <span class="t-k">return</span> v1 - (<span class="t-n">2.0</span> / (<span class="t-n">1.0</span> + m1 / weight)) * share, v2 + (<span class="t-n">2.0</span> / (<span class="t-n">1.0</span> + weight / m1)) * share</span>
+<span class="ln" data-n="155">    <span class="t-c"># A2.18, A4.3: m1 (v1' - v1) = -2 λ m1 m2 / (m1 + λ m2) share = -λ m2 (v2' - v2)</span></span>
+<span class="ln" data-n="156">    <span class="t-k">return</span> v1 - (<span class="t-n">2.0</span> * weight / total) * share, v2 + (<span class="t-n">2.0</span> * m1 / total) * share</span></code></pre></div></figure>
   <p>Three collisions: the stop shot, equal masses head on; a 6 kg bowling ball at 5 m/s into a 1.5 kg pin; and a 0.06 kg tennis ball at 10 m/s into a 0.54 kg basketball:</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; m = decimal("0.17", KILOGRAM)</span>
 <span class="in">&gt;&gt;&gt; print(*collisions.elastic(m, here, moving("2"), m, there, still))</span>
@@ -547,25 +551,25 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <h2><span class="sec">§5</span>Sticking, and the energy it loses</h2>
   <p>Bodies that stick share one velocity, and momentum alone fixes it <a class="aid" href="correctness.html#assumption-A4.7">A4.7</a>:</p>
   <p class="formula"><var>v</var>′ = (<var>m</var><sub>1</sub><var>v</var><sub>1</sub> + <var>m</var><sub>2</sub><var>v</var><sub>2</sub>) / (<var>m</var><sub>1</sub> + <var>m</var><sub>2</sub>)</p>
-  <figure class="code"><figcaption><span class="code-name">stuck</span><span class="code-where">engine/tier4_momentum/collisions.py · lines 137–155</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier4_momentum/collisions.py" data-first="137" data-last="155"><span class="ln" data-n="137"><span class="t-k">def</span> <span class="t-f">stuck</span>(m1, v1, m2, v2, reaction=PAIR, signs=POSITIVE):</span>
-<span class="ln" data-n="138">    <span class="t-d">"""The one velocity two bodies share after sticking together (A4.7).</span></span>
-<span class="ln" data-n="139"></span>
-<span class="ln" data-n="140"><span class="t-d">        v' = (m1 v1 + λ m2 v2) / (m1 + λ m2)</span></span>
-<span class="ln" data-n="141"></span>
-<span class="ln" data-n="142"><span class="t-d">    With λ = 1, our universe's reaction, it is the total momentum over the total mass,</span></span>
-<span class="ln" data-n="143"><span class="t-d">    and the momentum is kept (A4.3).</span></span>
-<span class="ln" data-n="144"><span class="t-d">    """</span></span>
-<span class="ln" data-n="145">    <span class="t-c"># A2.18, A4.3: m1 (v' - v1) = -λ m2 (v' - v2), the first body's impulse λ times the reaction</span></span>
-<span class="ln" data-n="146">    m1, m2 = checked_mass(m1, signs), checked_mass(m2, signs)  <span class="t-c"># A2.2, as the universe has it</span></span>
-<span class="ln" data-n="147">    reaction = checked_reaction(reaction)</span>
-<span class="ln" data-n="148">    checked_vector(v1, METRE_PER_SECOND, <span class="t-s">"a velocity"</span>)</span>
-<span class="ln" data-n="149">    checked_vector(v2, METRE_PER_SECOND, <span class="t-s">"a velocity"</span>)</span>
-<span class="ln" data-n="150">    weight = _weighed(m2, reaction)</span>
-<span class="ln" data-n="151">    total = checked_total(m1 + weight, <span class="t-s">"two bodies that stick"</span>)  <span class="t-c"># A2.2: m1 + λ m2 surely not 0</span></span>
-<span class="ln" data-n="152">    <span class="t-k">if</span> weight.lower &gt; <span class="t-n">0.0</span> <span class="t-k">or</span> weight.upper &lt; <span class="t-n">0.0</span>:  <span class="t-c"># A4.3: λ m2 surely nonzero, each mass once</span></span>
-<span class="ln" data-n="153">        <span class="t-c"># v' = v2 + (v1 - v2) / (1 + λ m2 / m1), since (m1 v1 + w v2)/(m1 + w) - v2 = m1 (v1 - v2)/(m1 + w)</span></span>
-<span class="ln" data-n="154">        <span class="t-k">return</span> v2 + (v1 - v2) * (<span class="t-n">1</span> / (<span class="t-n">1.0</span> + weight / m1))</span>
-<span class="ln" data-n="155">    <span class="t-k">return</span> (v1 * m1 + v2 * weight) * (<span class="t-n">1</span> / total)</span></code></pre></div></figure>
+  <figure class="code"><figcaption><span class="code-name">stuck</span><span class="code-where">engine/tier4_momentum/collisions.py · lines 159–177</span></figcaption><div class="code-scroll"><pre><code class="src" data-path="engine/tier4_momentum/collisions.py" data-first="159" data-last="177"><span class="ln" data-n="159"><span class="t-k">def</span> <span class="t-f">stuck</span>(m1, v1, m2, v2, reaction=PAIR, signs=POSITIVE):</span>
+<span class="ln" data-n="160">    <span class="t-d">"""The one velocity two bodies share after sticking together (A4.7).</span></span>
+<span class="ln" data-n="161"></span>
+<span class="ln" data-n="162"><span class="t-d">        v' = (m1 v1 + λ m2 v2) / (m1 + λ m2)</span></span>
+<span class="ln" data-n="163"></span>
+<span class="ln" data-n="164"><span class="t-d">    With λ = 1, our universe's reaction, it is the total momentum over the total mass,</span></span>
+<span class="ln" data-n="165"><span class="t-d">    and the momentum is kept (A4.3).</span></span>
+<span class="ln" data-n="166"><span class="t-d">    """</span></span>
+<span class="ln" data-n="167">    <span class="t-c"># A2.18, A4.3: m1 (v' - v1) = -λ m2 (v' - v2), the first body's impulse λ times the reaction</span></span>
+<span class="ln" data-n="168">    m1, m2 = checked_mass(m1, signs), checked_mass(m2, signs)  <span class="t-c"># A2.2, as the universe has it</span></span>
+<span class="ln" data-n="169">    reaction = checked_reaction(reaction)</span>
+<span class="ln" data-n="170">    checked_vector(v1, METRE_PER_SECOND, <span class="t-s">"a velocity"</span>)</span>
+<span class="ln" data-n="171">    checked_vector(v2, METRE_PER_SECOND, <span class="t-s">"a velocity"</span>)</span>
+<span class="ln" data-n="172">    weight = _weighed(m2, reaction)</span>
+<span class="ln" data-n="173">    total = checked_total(m1 + weight, <span class="t-s">"two bodies that stick"</span>)  <span class="t-c"># A2.2: m1 + λ m2 surely not 0</span></span>
+<span class="ln" data-n="174">    <span class="t-k">if</span> weight.lower &gt; <span class="t-n">0.0</span> <span class="t-k">or</span> weight.upper &lt; <span class="t-n">0.0</span>:  <span class="t-c"># A4.3: λ m2 surely nonzero, each mass once</span></span>
+<span class="ln" data-n="175">        <span class="t-c"># v' = v2 + (v1 - v2) / (1 + λ m2 / m1), since (m1 v1 + w v2)/(m1 + w) - v2 = m1 (v1 - v2)/(m1 + w)</span></span>
+<span class="ln" data-n="176">        <span class="t-k">return</span> v2 + (v1 - v2) * (<span class="t-n">1</span> / (<span class="t-n">1.0</span> + weight / m1))</span>
+<span class="ln" data-n="177">    <span class="t-k">return</span> (v1 * m1 + v2 * weight) * (<span class="t-n">1</span> / total)</span></code></pre></div></figure>
   <p>The kinetic energy before less the kinetic energy after works out, with a line of algebra, to a quantity that depends only on the speed of closing:</p>
   <p class="formula">Δ<var>K</var> = ½ μ |<var>v</var><sub>1</sub> − <var>v</var><sub>2</sub>|²,&emsp;&emsp;μ = <var>m</var><sub>1</sub><var>m</var><sub>2</sub> / (<var>m</var><sub>1</sub> + <var>m</var><sub>2</sub>), the reduced mass</p>
   <p>A 2 kg glider at 3 m/s sticks to a 1 kg glider at rest:</p>
@@ -667,9 +671,9 @@ footer.colophon li { margin-bottom: 0.4rem; }
 <span class="out">(|x| ≤ 4.5e-15, 0) m/s (2, 0) ± 4.4e-15 m/s</span>
 <span class="in">&gt;&gt;&gt; touch = shot.occurrences(first_touch)[0]</span>
 <span class="in">&gt;&gt;&gt; print(touch.window_start, touch.noticed, touch.window)</span>
-<span class="out">0.2214 ± 4.3e-17 s 0.2216 ± 4.7e-17 s None</span>
+<span class="out">0.2214 ± 4.3e-17 s 0.2216 ± 4.7e-17 s 0.2215 ± 0.00011 s</span>
 <span class="in">&gt;&gt;&gt; print(touch.calculator, touch.validated)</span>
-<span class="out">0.2215 ± 3.1e-17 s None</span></code></pre></div></div>
+<span class="out">0.2215 ± 3.1e-17 s True</span></code></pre></div></div>
   <p class="note">Stepped every 0.1 ms, the scene finds the balls touching at the end of the step to 0.2216 s, 0.2 mm nearer than at first touch, and collides them there, elastically, with momentum and kinetic energy both kept: the cue ball stops within 3.8 × 10⁻¹² m/s and the struck ball leaves at 2 m/s. The watch's window, 0.2215 ± 0.0001 s, runs from 0.2214 s, the last moment the cue ball was surely short of 0.443 m, to 0.2216 s, the first it was surely past; it holds the calculator's 0.2215 s, and the event is validated. The velocities' ranges, 3.8 × 10⁻¹² m/s, come from the positions' rounding over 2216 steps, carried through the line of centres as §6 showed.</p>
 </section>
 
