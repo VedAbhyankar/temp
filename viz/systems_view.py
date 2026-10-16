@@ -11,6 +11,7 @@ from PySide6.QtGui import QColor, QPainter, QPainterPath, QPen
 from PySide6.QtWidgets import QMenu, QWidget
 
 from viz import dye_grid_view, optics_view, wave_bench_view
+from viz import optics_view, spin_view, wave_bench_view
 from viz.formatting import number
 
 MARGIN = 46
@@ -37,7 +38,7 @@ class SystemsView(QWidget):
         return False
 
     def show_state(self, rows):
-        """rows: system_readings rows, each a heat engine's or a spin lattice's."""
+        """rows: system_readings rows, each a heat engine's, a spin lattice's or a spin system's."""
         self._rows = list(rows)
         self.update()
 
@@ -67,6 +68,10 @@ class SystemsView(QWidget):
                 self._fluid(painter, box, row, ink)
             elif row["kind"] == "dye grid":
                 dye_grid_view.paint_grid(painter, box, row, ink)
+            elif row["kind"] == "spin beam":
+                spin_view.paint_beam(painter, box, row, ink)
+            elif row["kind"] == "spin pairs":
+                spin_view.paint_pairs(painter, box, row, ink)
             else:
                 self._counted(painter, box, row, ink)
         painter.end()
