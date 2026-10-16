@@ -451,4 +451,22 @@ ASSUMPTIONS = (
             f"{_MATRIX_TESTS}test_the_ldl_pivots_multiply_to_the_exact_determinant_of_the_shifted_matrix",
         ],
     ),
+    Assumption(
+        "A1.32",
+        "A polygon of kicks stands for a circle to its model error",
+        "A body kicked toward the centre at n equal intervals moves on a polygon whose sides are straight between kicks, "
+        "whose vertices lie on the circle, and whose angle turned between kicks, ωΔt = 2π/n, is the criterion: the "
+        "polygon's greatest gap from the circle, R(1 − cos(ωΔt/2)), lies within its first-order model error "
+        "R(ωΔt)²/8, and the triangles from the centre to its sides are equal. The passage holds where the criterion is "
+        "small; the kicks are the velocity's turns, and no derivative bound holds across them.",
+        [
+            "engine.tier1_vectors.polygon.polygon_gap",
+            "engine.tier1_vectors.polygon.polygon_model_error",
+            "engine.tier1_vectors.polygon.polygon_path",
+        ],
+        [
+            "tests/test_tier1_polygon.py::test_each_gap_lies_within_its_model_error_and_the_gap_falls_as_one_over_n_squared",
+            "tests/test_tier1_polygon.py::test_the_triangles_from_the_centre_to_the_sides_all_have_one_area",
+        ],
+    ),
 )
