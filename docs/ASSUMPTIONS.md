@@ -502,3 +502,4 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A14e.1 | 14e | engine | The electrons are counted in the atomic masses, and their binding is not subtracted | - |
 | A14e.2 | 14e | engine | The semi-empirical formula is a fit, used for A of 16 and above | - |
 | A14e.3 | 14e | engine | Alpha decay is Gamow's preformed alpha, in l = 0, outside point charges | - |
+| A17d.1 | 17d | engine | The Z's widths and the W mass are tree level, with the QCD factor on quarks | - |

@@ -172,3 +172,15 @@ may be set beside one measurement: Newton's and Einstein's predictions of Mercur
   - The degenerate pressure at the mean density: the electrons are relativistic there, p_F / (m_e c) = 1.12, beyond
     the non-relativistic expansion (1.66e22 Pa, refused as a comparison); the exact P(x) by Simpson's rule, an
     estimate, is 1.216e22 Pa, 0.938 of the demanded mean pressure.
+## Tier 17d: the electroweak figures
+
+`simulation/datasets/electroweak.py` holds the figures the standard model's calculators are set beside, each with its
+source and standard uncertainty. LEP Z-pole results (Physics Reports 427, 257 (2006), arXiv:hep-ex/0509008; the
+journal reference is marked unverified in the arXiv text): Γ_Z = 2495.2 ± 2.3 MeV (abstract), Γ_inv = 499.0 ± 1.5 MeV
+and Γ_ℓℓ = 83.985 ± 0.086 MeV (Table 7.1), R_inv = 5.943 ± 0.016 (eq. 7.7), N_ν = 2.9840 ± 0.0082 (eq. 7.8),
+sin²θ_eff = 0.23153 ± 0.00016 (eq. 7.11), and the Standard Model's Γ_inv of 501.7 MeV as a statement with no
+uncertainty printed (Table 7.1). Particle Data Group, Review of Particle Physics (rev. May 2026): the Standard
+Model's Γ_Z = 2494.56 ± 0.73 MeV (Table 10.4), m_W = 80.3625 ± 0.0077 GeV without CDF (eq. 10.33), α_s(m_Z) =
+0.1177 ± 0.0009 (eq. 10.41). PDG 2024, section 10.2: α(m_Z)⁻¹ = 127.930 ± 0.008. CDF Collaboration, Science 376, 170
+(2022): m_W = 80.4335 ± 0.0094 GeV. The ratio method's N_ν = 2.9877 ± 0.0080 is derived in code from R_inv over the
+tree ratio (preset COUNTING_NEUTRINOS) and is not printed by LEP.
