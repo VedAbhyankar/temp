@@ -1,0 +1,157 @@
+# Tier 14a: waves of matter
+
+This is the first section of Tier 14a's notes. It covers the slice that opens the quantum line: the trigger, the equation, the grid and its operators, the Crank-Nicolson step with its error, and the two runs with their closed forms. The Scene, the sandbox views and the remaining presets are later slices.
+
+## The trigger
+
+The trigger that opens 14a is Davisson and Germer's. A beam of classical particles (Tiers 1, 2 and 7) carries no wavelength. A particle that meets a rigid facet leaves it along the mirror image of its velocity, v′ = v − 2 (v · n) n (Tier 1's `reflect`), and scaling v by a speed scales v′ by the same factor, so the direction is the same at every energy. A surface of facets can send classical particles into maxima, but none of them moves with the voltage. Davisson and Germer's beams move. In the {100}-azimuth a beam near grazing rose from colatitude 85° at 32.0 V to 60° at 42.5 V (Phys. Rev. 30, 705 (1927), Table II, p. 725). The strongest beam lies at 50° for 54 V in the {111}-azimuth, and its companion in the {100}-azimuth at 44° for 65 V (Table I, p. 722). The row spacing is d = √3 s / 2 = 2.15 Å, from the atomic spacing s = 2.48 Å (p. 724). Tier 11d's grating condition, d sin θ = m λ, describes such beams for light; the wavelength a classical particle lacks is de Broglie's.
+
+The tests are in `tests/test_tier14a_davisson_germer.py`. The classical one computes the reflected direction off facets tilted 0° to 45° at 32.0 V and at 42.5 V and finds it unmoved, against the measured 25°. The 14a ones put the first order at 50.9° for 54 V and at 45.0° for 65 V, each inside the paper's 4° bound on a beam's angle (below).
+
+The classical atom's collapse is 14b's trigger, by the coordinator's ruling of 2026-10-12 (CLAUDE.md rule 8): hydrogen's stationary states are a 14b result, so the atom waits for 14b. The rest of this section is that trigger, as the Tier 11c test states it.
+
+### The classical atom, 14b's trigger
+
+Tier 11c gives a charge an orbit and a radiated power. Larmor's formula (Larmor, 1897) gives the power of a charge q with acceleration a:
+
+    P = q² a² / (6 π ε₀ c³).
+
+An electron on the Bohr radius, a₀ = 5.29177 × 10⁻¹¹ m, is pulled by the Coulomb force, so its acceleration is a = k e² / (m a₀²), with k = 1/(4π ε₀). Its energy is E = −k e² / (2r). Energy lost at rate P shrinks the orbit, and the two relations combine into
+
+    dr/dt = −(4/3) (k e² / m)² / (c³ r²),   so   r³ = r₀³ − 4 r_e² c t,
+
+with r_e = k e² / (m c²) = 2.818 × 10⁻¹⁵ m the classical electron radius. The radius reaches zero at
+
+    t = r₀³ / (4 r_e² c) = 1.56 × 10⁻¹¹ s.
+
+Hydrogen is observed to last indefinitely, with an ionization energy of 13.598 eV (NIST, the plan's figure, last digit not re-checked against the NIST table here). The classical model fails at this point, and the trigger test is `tests/test_tier11c_classical_atom.py::test_an_electron_orbiting_a_proton_keeps_its_orbit`, kept as written and registered as 14b's. The test asserts that the radius cubed stays above (10⁻¹³ m)³ at 2 × 10⁻¹¹ s. It is a strict expected failure: the classical model gives r³ = −4.2 × 10⁻³² m³ at that time, so the orbit fails. A model keeps the orbit only through the stationary states, which are 14b's result; 14a does not supply them.
+
+## The equation
+
+The equation is Schrödinger's (Schrödinger, 1926). Its time-dependent form for a particle of mass m in a potential V is
+
+    i ħ ∂ψ/∂t = −(ħ²/2m) ∂²ψ/∂x² + V ψ.
+
+De Broglie (1924) proposed that a particle of momentum p has a wave of wavelength λ = h / p and frequency E / h. A wave of that frequency and wavelength, for a free particle with E = p² / 2m, obeys the equation above with V = 0: the plane wave e^{i(px − Et)/ħ} satisfies it exactly. The factor i in front of the time derivative is what makes the equation first order in time, so the phase rotates at the energy and the norm is conserved.
+
+Planck's constant is exact by the SI of 2019, h = 6.62607015 × 10⁻³⁴ J s, so ħ = h / 2π = 1.0545718 × 10⁻³⁴ J s is exact too (A14a.4). The electron's mass, CODATA 2018 (Tiesinga et al., Rev. Mod. Phys. 93, 025010, 2021), is m = 9.1093837015(28) × 10⁻³¹ kg; the engine carries three standard uncertainties, so its range is ±8.4 × 10⁻⁴⁰ kg. Why ħ is small: a 1 g ball at 1 m/s has a wavelength of 6.6 × 10⁻³¹ m, far below anything a balance or a plate can register. The electron's wavelength at 1 eV is about 1.2 nm.
+
+Sources: de Broglie, L. (1925), "Recherches sur la théorie des quanta", Annales de Physique, 10e série, tome 3, pp. 22–128 (his 1924 thesis). The volume and pages agree with the Crossref record of the article (doi:10.1051/anphys/192510030022); the original was not read. Schrödinger, E. (1926), "Quantisierung als Eigenwertproblem", Annalen der Physik 79, pp. 361–376 (stationary states), with the same status: Crossref gives pp. 361–376 under the publisher's running volume 384 (doi:10.1002/andp.19263840404), the original was not read. The time-dependent equation, part IV, Annalen der Physik 81, pp. 109–139 (running volume 386, doi:10.1002/andp.19263861802), checked the same way, the original not read.
+
+## Diffraction of matter
+
+De Broglie's wavelength for a kinetic energy E is λ = h / √(2 m E), below c (A14a.5). For E = 54 eV, with CODATA 2018's electron mass, λ = 1.66895 Å. The relativistic momentum shortens λ by at most E / (4 m c²) of itself, which is 2.6 × 10⁻⁵ at 54 eV; the engine's bound contains the exact relativistic value.
+
+A row of spacing d, scattering a beam of wavelength λ, has its orders at sin θₘ = m λ / d (Tier 11d's `orders`, A11.69). With d = 2.15 Å the first order lies at θ₁ = 50.92° from the normal, and the second is closed (2λ / d > 1).
+
+### What Davisson and Germer measured
+
+The record is the paper itself, Phys. Rev. 30, 705–740 (1927), read from a scan of the journal pages. The electrons left a gun with apertures 1 mm across and met the {111} face of the crystal at normal incidence, 7 mm from the gun. A double Faraday box collected them, its openings 1.0 mm and 2.0 mm across and 11 mm from the target, with a retarding potential that admitted only electrons of nearly full speed. The colatitude θ is the angle of the collector from the reversed beam, which is also the angle from the surface's normal. The paper measured these figures for the beam called the "54 volt" beam:
+
+- the voltage and the colatitude at which the beam is strongest, 54 V and 50° in the {111}-azimuth (Table I, p. 722), from collector current against voltage at colatitudes 5° apart (Fig. 9) and from colatitude curves (Fig. 10);
+- the position of the maximum, read from the difference between the measured curve and an estimated background (Fig. 12), with every angle corrected by 2 cos(φ − 1°) degrees for the tilt of the crystal's normal from the axis of rotation (p. 718);
+- the width: about 25° in colatitude and 30° in azimuth, against least possible widths of 8.5° and 13.5° set by the apertures (p. 718);
+- the spread in voltage: the beam appears near 40 V and is still prominent at 64 V, a range in equivalent wavelength about a quarter of the wavelength at the maximum (p. 733).
+
+The paper prints no uncertainty for the voltage and none for a single angle. It gives one bound. The beams lie systematically off the plane grating lines, and the angle corrections that would put them on run "from zero to about four degrees" (p. 730). The authors take the offsets as mechanical imperfection, and say a new tube is being built to settle it.
+
+The paper also discusses refraction. The space lattice beams occur as if the crystal's layer spacing were shrunk by a factor β, from 0.7 at the lowest speeds to 0.9 near 370 V. Eckart read β as an index of refraction μ of the crystal for the electron waves, and the paper gives μ = [(V + φ)/V]^½ with φ the voltage equivalent of the work function (pp. 730–732). The inner potential changes the wavelength inside the crystal, and with it the voltage at which the layers scatter in phase. It does not move the surface grating's angle outside. The component of the wave vector along the surface is the same inside and outside, so d sin θ = n λ holds with the wavelength outside, at any inner potential.
+
+The paper's wavelength is λ = (150/V)^½ Å, 1.67 Å at 54 V (Table I), de Broglie's h / mv. It prints no wavelength from the grating. The figure 1.65 Å often quoted is d sin θ = 2.15 Å × sin 50° = 1.647 Å. That figure is derived from the measured angle, so it is the same measurement as the angle and not a second test. Its quotation in the authors' Nature letter (Nature 119, 558–560 (1927), the bibliographic record confirmed through Crossref) was not read, since the letter could not be fetched from the sandbox.
+
+### The comparison
+
+Each angle carries the paper's 4° bound as a maximum, σ = 4°/√3 = 2.31° (A0.40). The 2.15 Å enters the prediction with its printed half-unit as a maximum. The derived d sin θ carries the angle's σ, 0.056 Å. The figures are from `davisson_germer_1927` in `simulation/wave_runs.py`.
+
+| Figure | Run | Measured | σ | Separation | Verdict |
+|---|---|---|---|---|---|
+| 54 V beam, colatitude, degrees | 50.92 ± 0.58 | 50 | 2.31 | 0.40σ | agrees |
+| 65 V beam, colatitude, degrees | 45.03 ± 0.47 | 44 | 2.31 | 0.45σ | agrees |
+| d sin θ at 54 V, Å (from the angle) | 1.66895 | 1.647 | 0.056 | 0.39σ | agrees |
+
+The first slice of this tier compared 1.65 Å with σ = 0.0029 Å, the printed half-unit, and found 6.6σ. That σ is not the record's: the paper's own bound on an angle is 4°, and the printed digits of a derived figure say nothing about it. The comparison the record allows is the one above, and de Broglie's wavelength agrees with both beams.
+
+## The grid and the Laplacian
+
+The wave function is held at the points x_j = x₀ + j dx, j = 0, …, n − 1, a uniform grid of spacing dx. The wave function is zero at the two walls, one spacing beyond the first and the last point (A14a.3). The second derivative on the grid is the second difference
+
+    ∂²ψ/∂x² at x_j  ≈  (ψ_{j+1} − 2 ψ_j + ψ_{j−1}) / dx²,
+
+with ψ = 0 at the walls. Its error is (dx²/12) ∂⁴ψ/∂x⁴ at each point, second order in dx.
+
+The Hamiltonian H = −(ħ²/2m) ∂²/∂x² + V acts on a grid wave function as a tridiagonal matrix. Its diagonal is ħ²/(m dx²) + V_j and its neighbour off-diagonal is −ħ²/(2m dx²). The two forms, a function applied to ψ and the bands, are tested to agree (`tests/test_tier14a_grid.py`).
+
+A worked check on the grid: a sine sin(k π x / L) between walls at 0 and L is an eigenvector of the discrete Laplacian. Its eigenvalue is −(2/dx²)(1 − cos(k π dx / L)), which equals −(k π / L)² times (1 − (k π dx / L)² / 12 + …). With L = 1 nm and 99 interior points, dx = 0.01 nm, and for k = 1 the relative error is 8.2 × 10⁻⁵.
+
+## Crank-Nicolson, and why it keeps the norm
+
+The Crank-Nicolson scheme (Crank and Nicolson, 1947) averages the explicit and implicit steps. With τ = dt / 2ħ,
+
+    (1 + i τ H) ψⁿ⁺¹ = (1 − i τ H) ψⁿ.
+
+The left side is tridiagonal, with diagonal 1 + i τ (ħ²/m dx² + V_j) and off-diagonal i τ (−ħ²/2m dx²). The system is solved by the Thomas algorithm (Thomas, 1949; Press et al., Numerical Recipes, §2.4): a forward sweep divides each row by its pivot and eliminates the lower band, then a back substitution runs from the last point to the first. The solver is `thomas_solve` in `engine/tier14a_waves_of_matter/schrodinger.py`, and it is tested against dense elimination with partial pivoting on a random complex system of 12 rows (agreement to 10⁻¹³).
+
+Why the norm is kept. For a Hermitian H, the matrix U = (1 + i τ H)⁻¹ (1 − i τ H) is unitary: U† U = 1 holds whenever H = H†. So in exact arithmetic the norm ∫|ψ|² dx is unchanged by each step, for any dt and any V. The explicit step ψ − i (dt/ħ) H ψ does not keep the norm. Its norm changes by (dt/ħ)² ⟨Hψ|Hψ⟩ per step, since the cross terms cancel when ⟨ψ|Hψ⟩ is real. For the packet at dt = t_s / 500 the explicit step changes the norm by 7.5 × 10⁻⁷ in one step, against a budget of 7.8 × 10⁻¹⁴, while the Crank-Nicolson step changes it by 4 × 10⁻¹⁶. The test `test_explicit_euler_breaks_the_budget_in_its_first_step` asserts the first gap, and the second is inside the budget.
+
+Rounding. In binary64 the norm drifts by rounding only. The budget for one step is a count of operations: (2n + 96) u, with u = 2⁻⁵³, from n terms in the norm's sum and about 48 rounded operations at each point of the step (A14a.2). It is an estimate from the count. Each counted operation is taken at its worst, but a proven bound on the solve's forward error also carries the condition number of 1 + i τ H, √(1 + (τ E_max)²) with E_max = 2ħ²/(m dx²) the grid's largest energy, and the count leaves it out. τ E_max is 0.4 and 0.8 on the packet's two grids and 25 and 51 on the box's. The measured drifts lie below the estimate on all of them, since the rounding errors of a step do not all add in one direction. `evolve` checks each step against it and refuses the step that breaks it (`StepBudgetError`). The measured drift in the presets is far below the budget: after 1000 steps on 301 points the norm is off by 2.9 × 10⁻¹⁴, and after 2000 steps on 601 points by 3.7 × 10⁻¹³. The budget per step on those grids is 7.8 × 10⁻¹⁴ and 1.4 × 10⁻¹³.
+
+## Readings of a wave
+
+The probability density is |ψ|², and every reading is a Riemann sum with the spacing dx: the norm ∫|ψ|² dx, the mean place ⟨x⟩ = ∫x|ψ|² dx / norm, the spread σ_x = √⟨(x − ⟨x⟩)²⟩ with the second moment summed about the mean in two passes, and the overlap ⟨a|b⟩ = ∫a* b dx. The packet's spread is σ_x. A wave of norm two is refused at the start (A14a.1), since its probability would not integrate to one (`require_unit_norm`).
+
+## The method and its error
+
+Declared errors come from two runs. The coarse run has spacing dx and step dt; the fine run has both halved. Crank-Nicolson's truncation error is O(dt² + dx²), second order in each, so for a reading R with error C h²,
+
+    R_fine − R_coarse = C h² (1 − 1/4),   and the fine run's error ≈ (R_coarse − R_fine) / 3.
+
+Richardson (1911) extrapolates to R_fine + (R_fine − R_coarse)/3, and the estimate of the fine run's error is |R_fine − R_coarse| / 3. The estimate is an estimate from the two runs: its order is the leading one, and the tests check the ratio of the two runs' errors against 4. Decision 8 of `docs/plans/decisions.md` lets Richardson's estimates stand as declared errors when the closed form checks them.
+
+The check on the box (`tests/test_tier14a_presets.py::test_the_grid_error_falls_as_the_square_of_the_spacing`) is the second-order test: the ratio of the coarse to the fine error of the first level is 4 within 5 per cent. The packet's spread gives the same ratio: its relative error at 2 spreading times is −1.00 × 10⁻³ on the coarse run and −2.50 × 10⁻⁴ on the fine one.
+
+Energy from the phase. For a grid stationary state with energy E, the overlap with the initial state rotates as e^{−iEt/ħ}. Crank-Nicolson rotates an eigenstate by (1 − iα)/(1 + iα) per step, with α = E dt / 2ħ, so the phase per step is −2 arctan α = −2α + (2/3)α³ and the energy read from the total phase is low by the relative amount α²/3. On the coarse box run α = π / 500 and that amount is 1.3 × 10⁻⁵, which Richardson removes with the fine run at half the step.
+
+## The two presets
+
+Both runs are in `simulation/wave_runs.py`, built from the engine's grid, Crank-Nicolson step and readings only. They are not yet in the sandbox's preset catalogue; that needs the Scene's wave function (a later slice).
+
+### A free packet spreads
+
+A Gaussian packet at rest, ψ(x, 0) = (2π σ₀²)^(−1/4) exp(−x² / 4σ₀²), with σ₀ = 1 nm, spreads by the closed form
+
+    σ(t) = σ₀ √(1 + (ħ t / (2 m σ₀²))²).
+
+The spreading time is t_s = 2 m σ₀² / ħ = 1.7276 × 10⁻¹⁴ s. The coarse run has dx = 0.1 nm and dt = t_s / 500; the fine run, dx = 0.05 nm and dt = t_s / 1000. Both run to 2 t_s on a grid from −15 nm to 15 nm. The readings, in nm:
+
+| t / t_s | coarse | fine | extrapolated | declared error | closed form | agrees |
+|---|---|---|---|---|---|---|
+| 0.5 | 1.117755 | 1.117964 | 1.118034 | 6.98 × 10⁻⁵ | 1.118034 | yes |
+| 1.0 | 1.413330 | 1.413993 | 1.414213 | 2.21 × 10⁻⁴ | 1.414214 | yes |
+| 1.5 | 1.801216 | 1.802385 | 1.802775 | 3.90 × 10⁻⁴ | 1.802776 | yes |
+| 2.0 | 2.233833 | 2.235509 | 2.236067 | 5.59 × 10⁻⁴ | 2.236068 | yes |
+
+At 2 t_s the extrapolated width is within 1 × 10⁻⁶ nm of the closed form, and its declared error is 5.6 × 10⁻⁴ nm. The run takes about 4 seconds for both grids. The width agrees at every checkpoint, and the tests assert that (`tests/test_tier14a_presets.py::test_the_free_packet_spreads_as_sigma_zero_root_one_plus_t_squared_within_the_declared_error`).
+
+### An electron in a box
+
+A box of width L = 1 nm, with walls at 0 and L, has the stationary states ψ_n = √(2/L) sin(n π x / L) and the energies
+
+    E_n = n² π² ħ² / (2 m L²).
+
+The run starts from the grid's own stationary state, the discrete sine sin(n π (j+1) / (M+1)), normalized. That state is an exact eigenvector of the discrete Hamiltonian, so the run's phase after half a period of the first level is set by the discrete energy alone, and the energy read from the phase is compared with E_n. Coarse: M = 99 interior points, dt = T₁ / 500. Fine: M = 199 points, dt = T₁ / 1000, with T₁ = 2π ħ / E₁ = 1.1 × 10⁻¹⁴ s.
+
+| n | closed form, eV | coarse, eV | fine, eV | extrapolated, eV | declared error, eV | relative error of extrapolation |
+|---|---|---|---|---|---|---|
+| 1 | 0.37603 | 0.375994 | 0.376021 | 0.376030 | 9.0 × 10⁻⁶ | −1.6 × 10⁻⁹ |
+| 2 | 1.50412 | 1.503310 | 1.503918 | 1.504121 | 2.0 × 10⁻⁴ | −8.3 × 10⁻⁸ |
+| 3 | 3.38427 | 3.378175 | 3.382744 | 3.384268 | 1.5 × 10⁻³ | −1.2 × 10⁻⁶ |
+
+All three levels agree with the closed form inside the declared error, and the first level's coarse error is 4 times its fine error to within 5 per cent. The grid's own discrete energy for n = 1 differs from E₁ by the factor 1 − (π dx / L)²/12 = 1 − 8.2 × 10⁻⁵ on the coarse grid, which is the error the extrapolation removes. The test is `tests/test_tier14a_presets.py::test_the_box_levels_agree_with_n_squared_pi_squared_hbar_squared_over_2_m_L_squared`.
+
+## What this slice leaves out
+
+The Scene's wave function and the sandbox views (|ψ|² as a curve, the phase as colour, a "measure position" control); the black body, photoelectric and tunnelling presets; the double slit; the atom (14b, which makes the trigger test pass); spin and measurement (14c); the Ehrenfest limit and the harmonic well's breathing, which need the mean-value readings beyond this slice's; two and three dimensions. The assumptions registered are A14a.1 to A14a.5; A14a.6 onward belong to the later slices and to 14b.
+
+## Literature
+
+Adams, A., MIT 8.04 Spring 2013, lectures 1 to 6 (the double slit, de Broglie, the wave function, the Schrödinger equation); Feynman, Leighton and Sands, *The Feynman Lectures on Physics*, vol. III, ch. 1 to 3; Susskind and Friedman, *Quantum Mechanics: The Theoretical Minimum*, lectures 1 to 4; Griffiths, *Introduction to Quantum Mechanics*, 2nd ed., ch. 1 and 2 (the infinite square well, the free particle); Crank and Nicolson, Proc. Camb. Phil. Soc. 43 (1947) 50; Thomas, L. H. (1949), Columbia University tech. rep.; Press et al., *Numerical Recipes*, §2.4; Higham, *Accuracy and Stability of Numerical Algorithms*, 2nd ed., §3 and §9; Richardson, L. F. (1911), Phil. Trans. R. Soc. A 210, 307.
