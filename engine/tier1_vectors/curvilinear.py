@@ -27,13 +27,12 @@ from engine.tier0_kinematics_scalar.quantity import (
     require,
 )
 from engine.tier1_vectors.angles import PI, cos, polar as directed, reduced, sin
-from engine.tier1_vectors.vector import AxisCountError, Vector, Vector2, Y_HAT2
+from engine.tier1_vectors.vector import X_HAT2, Y_HAT2, AxisCountError, Vector, Vector2
 
 PER_SECOND = SECOND**-1  # a rate of turning, rad/s, a radian being a plain number (A1.9)
 PER_SECOND_SQUARED = SECOND**-2
 ONE = Quantity(1.0)
-ALONG = Vector2(ONE, Quantity(0.0))  # x̂, the unit vector along the ground
-UP = Y_HAT2  # ŷ, the unit vector up in the plane (A1.10)
+# x̂ along the ground and ŷ up are the plane's basis vectors X_HAT2 and Y_HAT2 (A1.10)
 QUARTER_TURN = PI * 0.5
 
 
@@ -178,8 +177,8 @@ def cycloid(start, radius, rate):
     return Path(
         "cycloid",
         parts,
-        lambda t: start + radius * UP + (speed * t) * ALONG + radius * _unit(phi(t)),
-        lambda t: speed * ALONG + speed * _unit(phi(t) - QUARTER_TURN),
+        lambda t: start + radius * Y_HAT2 + (speed * t) * X_HAT2 + radius * _unit(phi(t)),
+        lambda t: speed * X_HAT2 + speed * _unit(phi(t) - QUARTER_TURN),
         lambda t: (speed * rate) * _unit(phi(t) + PI),
         bound,
     )
@@ -208,9 +207,9 @@ def sine(start, speed_along, amplitude, wavenumber):
     return Path(
         "sine",
         parts,
-        lambda t: start + (speed_along * t) * ALONG + (amplitude * sin(phase(t))) * UP,
-        lambda t: speed_along * ALONG + (amplitude * rate * cos(phase(t))) * UP,
-        lambda t: -(amplitude * rate * rate * sin(phase(t))) * UP,
+        lambda t: start + (speed_along * t) * X_HAT2 + (amplitude * sin(phase(t))) * Y_HAT2,
+        lambda t: speed_along * X_HAT2 + (amplitude * rate * cos(phase(t))) * Y_HAT2,
+        lambda t: -(amplitude * rate * rate * sin(phase(t))) * Y_HAT2,
         bound,
     )
 

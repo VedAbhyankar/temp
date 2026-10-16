@@ -8,10 +8,23 @@ so the Galilean sum is wrong by (u + v) u v / c² to its first order. That first
 the Galilean law, and its size is |u + v| |u| |v| / c², for a speed c passed in exact by definition (the SI record).
 A speed that may reach c is refused: there the expansion breaks down, and Einstein's addition is needed (A1.13).
 
+The same size bounds the first omitted term for velocities at any angle. For a frame moving at the velocity u and a
+body moving at v in it, Einstein's addition is w = (u + v_par + v_perp / γ_u) / (1 + u·v / c²), with v_par and v_perp
+the parts of v along u and across it. With 1/γ_u = 1 − |u|²/(2c²) + ... and 1/(1 + x) = 1 − x + ...,
+
+    w = (u + v) − [(u·v)(u + v) + ½ |u|² v_perp] / c² + O(c⁻⁴).
+
+Write a = |u|, b = |v|, θ the angle between them, and take the axes along u and across it: u + v = (a + b cos θ,
+b sin θ), v_perp = (0, b sin θ), u·v = a b cos θ. The bracket is a b T with T = (cos θ (a + b cos θ),
+sin θ (b cos θ + a/2)), and
+
+    |u + v|² − |T|² = sin²θ (¾ a² + a b cos θ + b²) ≥ sin²θ ((b − a/2)² + a²/2) ≥ 0.
+
+So |first omitted term| = a b |T| / c² ≤ |u + v| |u| |v| / c², with equality for collinear velocities: the size
+returned is the model error at every angle, and exact on a line.
+
 Derivation: docs/rigor/tier1_vectors_audit.md, the owner's note of pass 1, P6; docs/tier_notes/tier1.md, re-opening 29.
 """
-
-from engine.tier0_kinematics_scalar.quantity import Quantity
 
 
 def galilean_model_error(u, v, c):

@@ -158,34 +158,12 @@ EXPECTED_EVENTS = {
     "STONE_FROM_THE_MAST": [
         ("Stone from the masthead reaches y = 0 m", quoted("2.01823", SECOND)),
     ],
-    "GALILEOS_FOLIO_116V_FLIGHTS": [
-        ("Slides from 1000 reaches y = 0 m", quoted("0.398138", SECOND)),
-        ("Slides from 828 reaches y = 0 m", quoted("0.398138", SECOND)),
-        ("Slides from 800 reaches y = 0 m", quoted("0.398138", SECOND)),
-        ("Slides from 600 reaches y = 0 m", quoted("0.398138", SECOND)),
-        ("Slides from 300 reaches y = 0 m", quoted("0.398138", SECOND)),
-        ("Rolls from 1000 reaches y = 0 m", quoted("0.398138", SECOND)),
-        ("Rolls from 828 reaches y = 0 m", quoted("0.398138", SECOND)),
-        ("Rolls from 800 reaches y = 0 m", quoted("0.398138", SECOND)),
-        ("Rolls from 600 reaches y = 0 m", quoted("0.398138", SECOND)),
-        ("Rolls from 300 reaches y = 0 m", quoted("0.398138", SECOND)),
-    ],
     "HUYGENS_CENTRIFUGA": [("Stone let fall reaches y = 0 m", quoted("0.319438", SECOND))],
     "S_BEND": [],
 }
 
 # The watched body's position at an event, axis by axis.
 EXPECTED_POSITIONS = {
-    ("GALILEOS_FOLIO_116V_FLIGHTS", "Slides from 1000 reaches y = 0 m"): at("~1.710697", "0"),
-    ("GALILEOS_FOLIO_116V_FLIGHTS", "Slides from 828 reaches y = 0 m"): at("~1.656640", "0"),
-    ("GALILEOS_FOLIO_116V_FLIGHTS", "Slides from 800 reaches y = 0 m"): at("~1.730094", "0"),
-    ("GALILEOS_FOLIO_116V_FLIGHTS", "Slides from 600 reaches y = 0 m"): at("~1.625100", "0"),
-    ("GALILEOS_FOLIO_116V_FLIGHTS", "Slides from 300 reaches y = 0 m"): at("~1.336987", "0"),
-    ("GALILEOS_FOLIO_116V_FLIGHTS", "Rolls from 1000 reaches y = 0 m"): at("~1.945803", "0"),
-    ("GALILEOS_FOLIO_116V_FLIGHTS", "Rolls from 828 reaches y = 0 m"): at("~1.915601", "0"),
-    ("GALILEOS_FOLIO_116V_FLIGHTS", "Rolls from 800 reaches y = 0 m"): at("~1.993165", "0"),
-    ("GALILEOS_FOLIO_116V_FLIGHTS", "Rolls from 600 reaches y = 0 m"): at("~1.919914", "0"),
-    ("GALILEOS_FOLIO_116V_FLIGHTS", "Rolls from 300 reaches y = 0 m"): at("~1.691899", "0"),
     ("STONE_FROM_THE_MAST", "Stone from the masthead reaches y = 0 m"): at("~10.09115", "0"),
     ("LAUNCH_45", "Ball reaches v_y = 0 m/s"): at("~20.408", "~10.204"),
     ("LAUNCH_45", "Ball reaches y = 0 m"): at("~40.816", "0"),

@@ -337,4 +337,4 @@ def basis(axis, axes):
 
 
 X_HAT2, Y_HAT2 = basis(0, 2), basis(1, 2)  # the plane: x along, y up (A1.10)
-X_HAT, Y_HAT, Z_HAT = basis(0, 3), basis(1, 3), basis(2, 3)  # space: x, y, z (A1.10)
+X_HAT3, Y_HAT3, Z_HAT3 = basis(0, 3), basis(1, 3), basis(2, 3)  # space: x, y, z (A1.10)

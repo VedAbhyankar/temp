@@ -5,11 +5,11 @@ A1.1, A1.10). The component form and the basis form agree axis by axis.
 from engine.tier0_kinematics_scalar.quantity import METRE_PER_SECOND_SQUARED, decimal
 from engine.tier1_vectors import curvilinear
 from engine.tier1_vectors.vector import (
-    X_HAT,
+    X_HAT3,
     X_HAT2,
-    Y_HAT,
+    Y_HAT3,
     Y_HAT2,
-    Z_HAT,
+    Z_HAT3,
     Vector2,
     Vector3,
     agrees as vectors_agree,
@@ -27,11 +27,12 @@ def test_a_downward_acceleration_is_a_scalar_times_the_plane_basis_vector_as_its
 
 def test_the_basis_vectors_are_unit_vectors_along_their_axes_in_two_and_three_axes():
     assert vectors_agree(X_HAT2, basis(0, 2)) and vectors_agree(Y_HAT2, basis(1, 2))
-    assert vectors_agree(X_HAT, basis(0, 3)) and vectors_agree(Y_HAT, basis(1, 3))
-    assert vectors_agree(Z_HAT, basis(2, 3))
-    assert X_HAT.axes == Y_HAT.axes == Z_HAT.axes == 3
-    assert vectors_agree(Z_HAT, Vector3(0.0 * curvilinear.ONE, 0.0 * curvilinear.ONE, curvilinear.ONE))
+    assert vectors_agree(X_HAT3, basis(0, 3)) and vectors_agree(Y_HAT3, basis(1, 3))
+    assert vectors_agree(Z_HAT3, basis(2, 3))
+    assert X_HAT3.axes == Y_HAT3.axes == Z_HAT3.axes == 3
+    assert vectors_agree(Z_HAT3, Vector3(0.0 * curvilinear.ONE, 0.0 * curvilinear.ONE, curvilinear.ONE))
 
 
 def test_the_plane_up_of_the_curvilinear_paths_is_the_basis_vector():
-    assert curvilinear.UP is Y_HAT2
+    # one name per object: the curvilinear paths use the basis vectors themselves
+    assert not hasattr(curvilinear, "UP") and not hasattr(curvilinear, "ALONG")

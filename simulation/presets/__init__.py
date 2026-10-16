@@ -13,7 +13,6 @@ from simulation.presets.tier0_history import TIER0_HISTORY_PRESETS
 from simulation.presets.tier1 import TIER1_PRESETS
 from simulation.presets.tier1_thought import TIER1_THOUGHT_PRESETS
 from simulation.presets.tier1_curvilinear import TIER1_CURVILINEAR_PRESETS
-from simulation.presets.tier1_folio import TIER1_FOLIO_PRESETS
 from simulation.presets.tier1_mast import TIER1_MAST_PRESETS
 from simulation.presets.tier1_handedness import TIER1_HANDEDNESS_PRESETS
 from simulation.presets.tier2 import TIER2_PRESETS
@@ -79,7 +78,6 @@ ALL = (
     + TIER1_PRESETS
     + TIER1_THOUGHT_PRESETS
     + TIER1_CURVILINEAR_PRESETS
-    + TIER1_FOLIO_PRESETS
     + TIER1_MAST_PRESETS
     + TIER1_HANDEDNESS_PRESETS
     + TIER2_PRESETS
