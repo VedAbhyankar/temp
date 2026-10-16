@@ -19,7 +19,6 @@ import math
 from engine.tier12_thermodynamics import kinetic, montecarlo, statistics, transport
 from engine.tier12_thermodynamics.units import BOLTZMANN
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, Quantity
-from engine.tier0_kinematics_scalar.records import ROOT_THREE
 from simulation import system_readings
 
 SLABS = 10  # the gas cut in this many slabs across its length
@@ -44,10 +43,10 @@ def conduction(scene, name, hot, cold, reference):
     radius = transport.model_error(packing)  # A12.91: the first approximation's range
     scene.carry_model_error(  # A0.40: the scene carries it, and run_preset prints it
         f"conduction in {name}, relative to the first approximation's kappa",
-        Quantity(radius, DIMENSIONLESS) / ROOT_THREE,  # A0.40: a maximum a has sigma a / sqrt(3)
+        Quantity(radius, DIMENSIONLESS),  # A0.40, item 106: the bound as the source prints it
         "sourced estimate",
         "A12.91: the higher approximations within 3 percent, plus Enskog's dense-gas "
-        "correction below 6 phi, a maximum read as rectangular (JCGM 100:2008, 4.3.7)",
+        "correction below 6 phi; a bound as printed, no sigma read from it (item 106)",
     )
     row = {
         "name": name,
