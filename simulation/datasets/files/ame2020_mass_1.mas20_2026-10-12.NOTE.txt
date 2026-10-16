@@ -1,0 +1,5 @@
+Retrieved 2026-10-12 with curl through the agent proxy, from
+https://www-nds.iaea.org/amdc/ame2020/mass_1.mas20.txt (HTTP 200, 472648 bytes).
+sha256 e8599c6d7f724fac91934e59f1b9de8fb8f63e820f4b39456b790665ed2a3307
+The AME 2020 mass table (M. Wang et al., Chinese Physics C 45, 030003 (2021),
+doi:10.1088/1674-1137/abddaf). Read by simulation/datasets/nuclei.py.

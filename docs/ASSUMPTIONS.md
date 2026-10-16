@@ -485,3 +485,6 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A13a.1.3 | 13 | engine | Advection and diffusion are split: one step of each in turn, labelled first order | - |
 | A13a.2.1 | 13 | engine | The velocity is incompressible, periodic and of constant density, and the projection removes its divergence | - |
 | A13a.2.2 | 13 | engine | The walled cavity: a staggered grid, no slip by ghost cells, and the pressure's Neumann condition at each wall | - |
+| A14e.1 | 14e | engine | The electrons are counted in the atomic masses, and their binding is not subtracted | - |
+| A14e.2 | 14e | engine | The semi-empirical formula is a fit, used for A of 16 and above | - |
+| A14e.3 | 14e | engine | Alpha decay is Gamow's preformed alpha, in l = 0, outside point charges | - |
