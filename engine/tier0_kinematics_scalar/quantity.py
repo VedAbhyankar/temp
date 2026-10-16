@@ -10,6 +10,11 @@ Derivation: docs/tier_notes/tier0.md, "Quantities: units and error ranges".
 
 import math
 
+from engine.tier0_kinematics_scalar.enforcement import (  # noqa: F401  (re-exported, as before)
+    DimensionError,
+    IndeterminateError,
+)
+
 __all__ = [
     "DIMENSIONLESS",
     "METRE",
@@ -80,14 +85,6 @@ _TINY = 2.0**-1072  # the rounding of a radius formula's terms below the normal 
 _SMALLEST = math.ulp(0.0)  # 2**-1074, the smallest positive binary64 number
 _SPLITTER = 134217729.0  # 2**27 + 1, the splitting constant for 53-bit significands (Dekker 1971, §6)
 _SAFE_LOW, _SAFE_HIGH = 2.0**-450, 2.0**450  # operands for which Dekker's product is exact
-
-
-class DimensionError(TypeError):
-    """A quantity's dimension does not fit the sum, comparison or role it is given."""
-
-
-class IndeterminateError(ArithmeticError):
-    """A range is too wide to decide what an operation needs, such as whether a divisor is zero."""
 
 
 # --- dimensions -----------------------------------------------------------------
