@@ -42,19 +42,19 @@ By hand: the cue ball's momentum is 0.17 kg × 2 m/s = 0.34 kg m/s, and the obje
 
 ### Step to the contact
 
-The balls touch when their centres are 2 × 0.0285 = 0.057 m apart, after the cue ball has rolled 0.443 m, at 0.443/2 = 0.2215 s. Press Run to stop, or step to 0.2216 s.
+The balls touch when their centres are 2 × 0.0285 = 0.057 m apart, after the cue ball has rolled 0.443 m, at 0.443/2 = 0.2215 s. Press Run to stop, or step to 0.2215 s.
 
-At t = 0.2216 s, the Readings' tab bar now offers Collisions, with one row:
+At t = 0.2215 s, the Readings' tab bar now offers Collisions, with one row:
 
 | t | bodies | kind | velocities before | velocities after | momentum kept | kinetic energy kept |
 |---|---|---|---|---|---|---|
-| `0.2216 ± 2.4e-17 s` | `Cue ball and Object ball` | `elastic` | `(2, 0) m/s; (0, 0) m/s` | `(0 ± 1.5e-15, 0) m/s; (2 ± 1.5e-15, 0) m/s` | `yes` | `yes` |
+| `0.2215 ± 5.8e-17 s` | `Cue ball and Object ball` | `elastic` | `(2, 0) m/s; (0, 0) m/s` | `(|x| ≤ 4.5e-15, 0) m/s; (2 ± 4.4e-15, 0) m/s` | `yes` | `yes` |
 
 The table also gives the pair's momentum, `(0.34 ± 2.8e-17, 0) kg m/s` before and `(0.34 ± 5.2e-16, 0) kg m/s` after, and its kinetic energy, `0.34 ± 2.8e-17 J` and `0.34 ± 5.2e-16 J`. By hand, the elastic collision of equal masses exchanges their velocities: the cue ball stops, 0 m/s, and the object ball leaves at 2 m/s. The cue ball's range, `± 1.5e-15`, is the rounding of the arithmetic, and holds zero. The scene found the collision at the end of the step in which the balls first touched: in 0.1 ms they closed by 0.2 mm, the whole of the error in the moment of contact.
 
 At t = 0.4717 s, the object ball reaches x = 1 m. The Events row reads `Object ball reaches x = 1 m`, noticed `0.4717 ± 4.6e-17 s`, window `0.4715 to 0.4717 s`, calculator `0.4716 ± 4.8e-13 s`, `validated`. After the collision each ball's calculator began a new stretch from its new velocity, so the check every step continued: the object ball, at 0.5 m at 0.2216 s and moving at 2 m/s, reaches 1 m at 0.4716 s.
 
-At t = 0.5 s, the scene stops: `Stopped at t = 0.5 s; the clock reads 0.5 ± 5.8e-17 s.` The cue ball sits at `(0.4432 ± 2.7e-14, 0) m`, where it was struck, and the object ball is at `(1.0568 ± 6.2e-14, 0) m`.
+At t = 0.5 s, the scene stops: `Stopped at t = 0.5 s; the clock reads 0.5 ± 5.8e-17 s.` The cue ball sits at `(0.443 ± 2.5e-13, 0) m`, where it was struck, and the object ball is at `(1.057 ± 3.8e-13, 0) m`. The distance at 0.2215 s is 0.057 m to the last bits, its range only the rounding of the steps: the balls touch exactly, and the scene decides them as touching.
 
 ### What it shows
 
@@ -80,7 +80,7 @@ For an elastic collision with the second body at rest, the two velocities after 
 
 ### The bowling ball
 
-6 kg at 5 m/s strikes a 1.5 kg pin at rest: v₁' = 4.5/7.5 × 5 = 3 m/s, v₂' = 12/7.5 × 5 = 8 m/s. The Collisions row at `0.1661 ± 2.2e-17 s` reads `(3 ± 1.1e-15, 0) m/s; (8 ± 4.3e-15, 0) m/s` after, momentum `(30, 0) kg m/s` before and `(30 ± 1.3e-14, 0) kg m/s` after, kinetic energy `75 J` before and `75 ± 7.2e-14 J` after. The pin leaves faster than the ball ever went. In the Readings the momentum column shows how the 30 kg m/s is shared: `(18 ± 6.5e-15, 0) kg m/s` for the ball and `(12 ± 6.5e-15, 0) kg m/s` for the pin.
+6 kg at 5 m/s strikes a 1.5 kg pin at rest: v₁' = 4.5/7.5 × 5 = 3 m/s, v₂' = 12/7.5 × 5 = 8 m/s. The Collisions row at `0.166 ± 3.7e-17 s` reads `(3 ± 3.6e-15, 0) m/s; (8 ± 1.4e-14, 0) m/s` after, momentum `(30, 0) kg m/s` before and `(30 ± 1.3e-14, 0) kg m/s` after, kinetic energy `75 J` before and `75 ± 7.2e-14 J` after. The pin leaves faster than the ball ever went. In the Readings the momentum column shows how the 30 kg m/s is shared: `(18 ± 6.5e-15, 0) kg m/s` for the ball and `(12 ± 6.5e-15, 0) kg m/s` for the pin.
 
 ### The tennis ball
 
@@ -126,7 +126,7 @@ The collision in space is the solid view's: turn it by dragging empty space. At 
 
 ### The row
 
-Five 0.1 kg balls, 0.1 m apart, the first moving at 1 m/s. Each gap closes in 0.075 s, so the four collisions come at 0.075, 0.15, 0.225 and 0.3 s. The Collisions tab fills row by row, at `0.075`, `0.1501`, `0.2252` and `0.3003 s`, each handing on `(1, 0) m/s` and `(0.1, 0) kg m/s`; each was found up to a step late, and the delays add. The ranges of the velocities after each collision grow, `± 6.6e-16`, `± 1.4e-15`, `± 2.1e-15`, `± 2.7e-15 m/s`: each collision's rounding is counted and carried into the next. Ball 5 reaches 0.5 m at `0.4004 ± 4.2e-17 s`, `validated`.
+Five 0.1 kg balls, 0.1 m apart, the first moving at 1 m/s. Each gap closes in 0.075 s, so the four collisions come at 0.075, 0.15, 0.225 and 0.3 s. The Collisions tab fills row by row, at `0.075`, `0.15`, `0.225` and `0.3 s`, each handing on `(1, 0) m/s` and `(0.1, 0) kg m/s`; each touch is exact, found at its moment. The ranges of the velocities after each collision grow, `± 2.4e-15`, `± 4.9e-15`, `± 7.3e-15`, `± 1e-14 m/s`: each collision's rounding is counted and carried into the next. Ball 5 reaches 0.5 m at `0.4004 ± 4.2e-17 s`, `validated`.
 
 ### The air table
 
@@ -168,7 +168,7 @@ Play it and open the Collisions tab. Six collisions in 3 ms, from 0.075 s to 0.0
 
 ### [A ping-pong ball on a basketball](preset:STACKED_BALL_DROP)
 
-Play it in the plane view. The basketball strikes the floor at 0.4514 s at 4.43285 m/s and comes back; a tenth of a millisecond later it meets the ping-pong ball, which the Collisions tab shows leaving at 13.2181 ± 7.4 × 10⁻⁷ m/s. The ping-pong ball climbs to 9.15583 ± 0.00088 m at 1.7976 s, where the scene stops. The positions reach the collision with Euler's declared error of 0.22 mm, and the speeds after it do not widen with it: the collision acts along the unit normal of the line of centres, whose direction, straight up, does not change with its length (tier4.md, re-opening 4). A run at 0.05 ms moves the speed by 0.0009 m/s, about g × 0.1 ms, since the contact is noticed at a step's end.
+Play it in the plane view. The basketball strikes the floor at 0.4514 s at 4.43285 m/s and comes back; a tenth of a millisecond later it meets the ping-pong ball, which the Collisions tab shows leaving at 13.2167 ± 0.0020 m/s. The ping-pong ball climbs to 9.1555 ± 0.0054 m at 1.7973 s, where the scene stops. The positions reach the floor with Euler's declared error of 0.22 mm, so the moment of the bounce is known to a window of 0.1001 ms: the basketball's speed after it carries 2 g times half the window, ± 0.00099 m/s, and the ping-pong ball 1.99104 times that (tier4.md, re-opening 13). The line of centres, straight up, does not widen the speeds (re-opening 4). A run at 0.05 ms moves the speed by 0.0009 m/s, about g × 0.1 ms, since the contact is noticed at a step's end.
 
 ### [An astronaut throws her wrench](preset:ASTRONAUT_THROWS_A_WRENCH)
 
