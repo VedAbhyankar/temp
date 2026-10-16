@@ -62,7 +62,7 @@ At t = 2 s, by hand, 20 − 19.6 = 0.4 m, and Euler's lag has doubled with the t
 
 Press Run to stop (Ctrl+R). The scene steps until its stop is reached and the status bar says `Stopped when Ball reaches y = 0 m; the clock reads 2.019 ± 8.9e-16 s.`
 
-The ball is a 1 kg body in a two-axis scene, with the Earth's pull on: its acceleration is G M / r² toward the Earth's centre, which changes with height. By hand, the uniform field the calculator takes is g_R = G M / R² = 9.82022 m/s², and the ball lands at t = √(40 / 9.82022) = 2.01817 s, falling at 19.8193 m/s. The scene's closed form for the planet's pull gives 2.01823 s; that 6 × 10⁻⁵ s is reported as open in the explainer. Euler's ball lags, so the scene notices the landing at the end of the first step whose nominal height is below zero (A0.27): at 2.019 s. There the Readings show y `|y| ≤ 0.016 m` and v `-19.8269 ± 6.7e-7 m/s`, and the calculator, at the same moment, `-0.0152621 ± 2.2e-5 m`.
+The ball is a 1 kg body in a two-axis scene, with the Earth's pull on: its acceleration is G M / r² toward the Earth's centre, which changes with height. By hand, the uniform field the calculator takes is g_R = G M / R² = 9.82022 m/s², and the ball lands at t = √(40 / 9.82022) = 2.01822 s, falling at 19.8194 m/s. The scene's closed form for the planet's pull gives 2.01823 s; that 6 × 10⁻⁵ s is reported as open in the explainer. Euler's ball lags, so the scene notices the landing at the end of the first step whose nominal height is below zero (A0.27): at 2.019 s. There the Readings show y `|y| ≤ 0.016 m` and v `-19.8269 ± 6.7e-7 m/s`, and the calculator, at the same moment, `-0.0152621 ± 2.2e-5 m`.
 
 The Events panel holds one row:
 

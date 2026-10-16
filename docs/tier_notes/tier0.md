@@ -405,7 +405,7 @@ Runs of the presets and their variations (each figure is also checked by a test)
 
 | Run | Noticed at | Proven window | Calculator |
 |---|---|---|---|
-| Ball dropped from 20 m on the planet's pull, dt = 1 ms | 2.019 s, at −19.8269 m/s | 2.0179 to 2.0201 s | 2.01823 s (the engine's closed form for the pull), uniform field 2.01817 s, −19.8193 m/s |
+| Ball dropped from 20 m on the planet's pull, dt = 1 ms | 2.019 s, at −19.8269 m/s | 2.0179 to 2.0201 s | 2.01823 s (the engine's closed form for the pull), uniform field 2.01822 s, −19.8194 m/s |
 | Same, dt = 0.1 s | 2.10 s | 2.0 to 2.2 s | same |
 | Same, dt = 0.05 s | 2.05 s | 2.0 to 2.1 s | same |
 | Same, dt = 0.025 s and 0.0125 s | 2.05 s and 2.0375 s | | same |
