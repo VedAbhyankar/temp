@@ -94,27 +94,43 @@ def odd_numbers(scene):
 
 
 def thrown_up(scene):
+    scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    ball = scene.add_object(
+    scene.set_planet("earth")  # the planet's real pull (item 72; P5a)
+    ball = scene.add_body(
         "Ball",
-        x=0.0 * METRE,
-        v=decimal("14.7", METRE_PER_SECOND),
-        a=decimal("-9.8", METRE_PER_SECOND_SQUARED),
+        x=Vector2(0.0 * METRE, 0.0 * METRE),
+        v=Vector2(0.0 * METRE_PER_SECOND, decimal("14.7", METRE_PER_SECOND)),
+        mass=decimal("1", KILOGRAM),
     )
-    scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND)
-    scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE))
+    scene.carry_model_error(
+        "the uniform field over the rise",
+        uniform_field_model_error(decimal("11.00", METRE), "earth"),
+        "first omitted term",
+        "2 g_R dh / R over the apex height 11.00 m (simulation/uniform_field.py)",
+    )
+    scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND, axis=1)
+    scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))
 
 
 def ledge_throw(scene):
+    scene.set_axes(2)
     scene.set_step_size(decimal("0.0001", SECOND))
-    ball = scene.add_object(
+    scene.set_planet("earth")  # the planet's real pull (item 72; P5a)
+    ball = scene.add_body(
         "Ball",
-        x=decimal("9.8", METRE),
-        v=decimal("4.9", METRE_PER_SECOND),
-        a=decimal("-9.8", METRE_PER_SECOND_SQUARED),
+        x=Vector2(0.0 * METRE, decimal("9.8", METRE)),
+        v=Vector2(0.0 * METRE_PER_SECOND, decimal("4.9", METRE_PER_SECOND)),
+        mass=decimal("1", KILOGRAM),
     )
-    scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND)
-    scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE))
+    scene.carry_model_error(
+        "the uniform field over the throw",
+        uniform_field_model_error(decimal("11.02", METRE), "earth"),
+        "first omitted term",
+        "2 g_R dh / R over the height span 0 to the apex, 11.02 m (simulation/uniform_field.py)",
+    )
+    scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND, axis=1)
+    scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))
 
 
 def braking_car(scene):
