@@ -351,3 +351,31 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
      sign of a zero. A quantity's value and ends hold +0.0 for every zero (as F8 made every zero input +0.0): the
      constructor normalises −0.0, so readings and written ranges never show "−0", and the rewrite's presets are
      identical bit for bit. IEEE arithmetic inside an operation is untouched.
+110. The owner, 2026-10-16: the tiers past 13b are to be merged into `main`, which has stood at 13b for too long.
+     The coordinator's ruling on how (item 94): the freeze on branch tiers (`rigor_sweep.md` section 5) ends, and each
+     branch tier merges by a gate of its own, in tier order (13a's slices 3 onward, 14a with its tunnelling, 14b to
+     14e, 15a to 15d, 16a, 16b, 17a to 17d, 18a, 19), on the standard the tiers already on `main` keep. The gate:
+     (1) the branch brought up to `main`, the registry rows merged and the generated tables rebuilt by their scripts;
+     (2) on the merged tree the tier's tests, `test_architecture`, `test_style` and the style scan (0 hits) pass, with
+     no earlier tier's test newly failing; (3) the sweep's first rule holds for every number the tier shows: a proven
+     enclosure, or a value labelled an estimate where it is computed in floats (Python's `complex`, private matrices
+     and transforms stay until `mathematics_advanced.md` replaces them, and each figure they give is labelled so); no
+     dimension error; every historical figure in a dataset record with its source and least count; (4) the tier's
+     audit (written for 14a to 14e; for a tier not yet audited, the tool's rows) merged with it, its findings open
+     sprints on `main` that the window takes up in its rounds; (5) an Opus review merges it. A merge lane does this
+     beside the window's lanes. The sweep's whole gate stays the measure of the sweep; it no longer holds the branches
+     off `main`.
+111. The owner, 2026-10-16: the agents in two speeds where it raises throughput and shortens the round, a fast front
+     that moves the scope forward with no loss of rigour and a slow rear that passes over every tier from behind; the
+     documents (book, guide, walkthrough, history, tier notes) cut into families that make sense; the book is
+     unreadable, a set of technical explanations under chapter titles, and is to be written by someone other than the
+     coordinating session's models (the owner, or another model). The coordinator's plan, judged to pay: front of four
+     agents, rear of three, the rear's sprints taken by severity; the documents in five families, the walkthrough, guide
+     and explainers merged into one generated lab; the book's writing handed over with a source pack per chapter and
+     a trial chapter for the owner to judge (`docs/plans/consolidation.md`).
+112. Decided by the coordinator under item 94, Tier 13b's A13.16 (a planet's pull refused in a relativistic scene)
+     against Tier 15a's Pound–Rebka and GPS clocks, found preparing 15a's merge. Tier 15a is the tier that brings
+     gravity into relativity, so it relaxes A13.16 in a logged re-opening of 13b: a relativistic scene takes a
+     planet's field through 15a's weak-field metric, and the check on A13.16's line becomes the weak field's own,
+     refusing where GM/rc² is too large for the metric's first order at the run's tolerance, the next order carried as
+     the model error. The 15a presets stand.

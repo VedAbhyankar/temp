@@ -120,6 +120,7 @@ from simulation.einstein import EinsteinMixin
 from simulation import lagrangian_systems as generalized
 from simulation.counted import CountedMixin
 from simulation.demon import DemonMixin
+from simulation.flow_grid import FlowMixin
 from simulation.grid_field import GridFieldMixin
 from simulation.engines import EnginesMixin
 from simulation.fluids import FluidsMixin
@@ -611,7 +612,7 @@ class Scene(
     MovingFieldsMixin,
     DemonMixin,
     BrownianMixin,
-    GridFieldMixin,
+    GridFieldMixin, FlowMixin,
     EinsteinMixin,
     GasesMixin,
     PhasePatchMixin,

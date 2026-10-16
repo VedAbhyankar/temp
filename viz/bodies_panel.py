@@ -49,6 +49,9 @@ def _buttons(*buttons):
     return row
 
 
+from viz.path_form import PathForm  # A1.20: the sandbox's path form
+
+
 class BodiesPanel(QWidget):
     """The list of bodies, the Add and Remove buttons, and the form for a body with a mass."""
 
@@ -89,6 +92,7 @@ class BodiesPanel(QWidget):
         layout.addWidget(self.list)
         layout.addWidget(self.new_body)
         layout.addWidget(self.new_static)
+        layout.addWidget(PathForm(self.sandbox))
         self.add_button.clicked.connect(lambda: self.sandbox.add_object())
         self.add_kinematic.triggered.connect(lambda: self.sandbox.add_object())
         self.add_massive.triggered.connect(lambda: self.sandbox.add_body())

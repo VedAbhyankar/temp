@@ -7,7 +7,8 @@
 > deviation unless the owner approves it explicitly after a detailed inquiry. The sweep builds the mathematics as
 > types with proofs (`docs/plans/mathematics_advanced.md`), enforces every assumption as an exception, puts every
 > historical figure in a dataset record, and records all the mathematics and its proofs in the book. Only after the
-> sweep's gate passes does other work resume.
+> sweep's gate passes does other work resume, with one exception (2026-10-16, owner item 110): the branch tiers
+> merge into `main` one at a time in tier order, each by its own merge gate (`owner_notes_2026-10-11.md`, item 110).
 
 Written on 2026-10-06 for the Claude session that takes this project over, in the cloud or elsewhere, and for the
 project's owner. Read `CLAUDE.md` first (the operating rules, loaded into every session), then this file, then the
@@ -118,7 +119,7 @@ detail is `docs/plans/rigor_sweep.md`, section 7). `docs/plans/status.md` gives 
 | 11c | Fields that move: Maxwell's equations on a Yee grid, retarded fields | main | Built, lesson on main. 13 presets. | functions audit S3 merged; Opus audit queued |
 | 11d | Optics: rays as a limit of waves, interference, diffraction | main | Built, lesson on main. 23 presets. | functions audit S18 to S19 later; Opus audit queued |
 | 12 | Statistical mechanics and thermodynamics | main | Built, lesson on main. 52 presets. | functions audit S13 later; Opus audit queued (the largest tool count, 351) |
-| 13a | Continuum mechanics: diffusion, advection, projection, the cavity | main to 13a.2; `wip/tier13a` beyond | Slices 13a.0 to 13a.2 on main. 2 presets. | tool findings only; Opus audit queued |
+| 13a | Continuum mechanics: diffusion, advection, projection, the cavity | main | Slices 13a.0 to 13a.2.2 and the flows as Scene systems on main (merged 2026-10-16, item 110). 4 presets. | Opus audit done (`docs/rigor/tier13a_audit.md`); its sprints and the merged branch's B1 to B4 open |
 | 13b | Special relativity | main | Built, lesson on main. 17 presets. | functions audit S6 open; Opus audit queued |
 | 14a to 14e | Waves of matter, the atom, spin and entanglement, quantum statistics, nuclei | branches | First slices built, physics passed Opus review; frozen until swept | `complex`, tuple matrices and private transforms to be replaced (`mathematics_advanced.md` 2.1 to 2.3); Opus audit queued |
 | 15a to 15d | Clocks in gravity, geodesics, light, gravitational waves | branches | First slices built, physics passed review (15d's slice 3 saved) | Opus audit queued |
@@ -310,6 +311,21 @@ State of the work when it stopped:
   seven resumed with their context: Tier 0 (F5, F10), Tier 1 (P7 on), Tiers 2 to 4's contacts rebuilt by an Opus
   builder on `wip/rigor-t2-4-contacts` (item 108; the Haiku lane paused), foundations (GRS80, Tier 5's P6 to P10), the
   spare lane (the ball drop on the planet's pull), review lanes A and B.
+- 2026-10-16, later. The owner's item 110: the branch tiers merge into `main` now, in tier order, each by its own merge
+  gate (the branch brought up to `main`, its tests and the style gates passing, every number shown proven or labelled
+  an estimate, its audit's findings open sprints on `main`, an Opus review). A merge lane works beside the window,
+  starting with 13a's slices 3 onward (a trial merge: no conflicts, 68 tests pass), then 14a with its tunnelling. A
+  trial merge of every branch into `main` finds two to four conflicts each, all in registry rows and generated tables
+  (`docs/ASSUMPTIONS.md`, `simulation/readings.py`, `tools/assumptions_table.py`). The Opus contact builder finished
+  item 108 on `wip/rigor-t2-4-contacts` (837ffa71): contacts land at the exact touch, every collision preset runs;
+  it goes to review lane B.
+- 2026-10-16, two speeds (item 111, `docs/plans/consolidation.md`). Front: the merge lane (Opus; 13a, then 14a on),
+  the prepare lanes for 14b to 14e (`prep/tier14b` ready at 98d5484f) and 15a to 15d, review lane B (contacts, then
+  preparing 16a on). Rear: the Tier 0 and Tier 1 builders and review lane A. The book's prose goes to another writer;
+  the session writes no more of it.
+- 2026-10-16, merge lane. Tier 13a's branch merged by the gate of item 110: Ghia's figures moved into the record
+  `GHIA_1982` (UNVERIFIED, least counts 1e-5 and 1e-4), the flows' readings, view and explainers labelled estimates;
+  open on `main`: B1 to B4 and Sprint 20's reading of Table I (`docs/rigor/tier13a_audit.md`, section 6.1).
 
 The other sessions of the first account, all idle (the new account cannot reach them; the owner can):
 

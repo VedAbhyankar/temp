@@ -418,3 +418,18 @@ place-wise reading is less settled on these grids than the minimum, and it is no
 The preset and the sandbox page (next sprint). The Ghia minimum is unverified until Table I is read; the gap is for
 `docs/sources/TO_READ.md`. Higher-order advection is not begun; a second-order scheme, or a fourth grid (N = 48, about 4 minutes), would test
 the extrapolation.
+
+## The flows in the Scene (13a.2, 13a.2.2)
+
+`add_flow` (simulation/flow_grid.py) holds the periodic projection and the walled cavity as Scene systems, stepped by
+the engine's own steps: `projection.project(projection.advect_self(...))` and `cavity.step`. A Scene step agrees with
+the engine's step to 1e-12 (tests/test_tier13a_flow_scene.py). Each flow's velocity at every place is read as a
+Vector, and the arrows are drawn by viz/flow_view.py beside the other systems. The vortex has no viscous term
+(A13a.2.1), so Re is refused for it; the cavity refuses a step past its explicit bound (A13a.2.2).
+
+[The Taylor–Green vortex, projected](preset:TAYLOR_GREEN_PROJECTED) reads the divergence before and after each
+projection from its run: 0.19 s⁻¹ before, 9.4 × 10⁻¹³ s⁻¹ after, at every tick. [The lid-driven cavity at Re = 100](preset:LID_DRIVEN_CAVITY)
+runs on 24 by 24 places to the steady criterion at 7.63 s. Its centreline's least u is −0.18678 at y = 0.4850, 0.0241 above
+Ghia's −0.21090 (UNVERIFIED: the table was recorded from memory and the paper not opened). The three-grid Richardson limit
+of the record, −0.21369 at observed order 0.872, is the comparison the notes above make; the first-order error of one grid
+is the 0.0241.

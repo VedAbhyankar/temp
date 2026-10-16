@@ -149,34 +149,53 @@ def stable_time_step(n, lid, nu, length=1.0):
     return 0.9 / (2.0 * lid / h + 4.0 * nu / (h * h))
 
 
-def run_to_steady(n, reynolds, lid=1.0, length=1.0, tolerance=STEADY_TOLERANCE, max_time=MAX_TIME):
-    """The cavity from rest, stepped until the largest rate of change of a face velocity is at or below the
-    tolerance (the steady criterion, A13a.2.2), or until max_time. Re = U L / nu (A13a.2.2)."""
+def start(n, reynolds, lid=1.0, length=1.0):
+    """The cavity at rest at time zero, of n places per side, Re = U L / nu (A13a.2.2)."""
     if n < 4:  # A13a.2.2: the cavity has four or more places per side
         raise ValueError(f"a cavity of four or more places per side, not {n}")
     h = length / n
     nu = lid * length / reynolds  # m^2/s: the kinematic viscosity from Re = U L / nu
-    dt = stable_time_step(n, lid, nu, length)
     u = [[0.0] * n for _ in range(n + 1)]
     v = [[0.0] * (n + 1) for _ in range(n)]
     phi = [[0.0] * n for _ in range(n)]
-    time, steps, steady = 0.0, 0, False
-    while time < max_time:
-        us, vs = _predict(u, v, n, h, nu, lid, dt)
-        b = _cell_divergence(us, vs, n, h)
-        _poisson(b, phi, n, h)
-        u_new, v_new = _correct(us, vs, phi, n, h)
-        rate = max(
-            max(abs(u_new[i][j] - u[i][j]) for i in range(n + 1) for j in range(n)),
-            max(abs(v_new[i][j] - v[i][j]) for i in range(n) for j in range(n + 1)),
-        ) / dt
-        u, v = u_new, v_new
-        time += dt
-        steps += 1
-        if rate <= tolerance:  # A13a.2.2: the steady criterion
-            steady = True
+    return CavityState(n, h, nu, lid, u, v, phi, 0.0, 0, False)
+
+
+def step(state, dt):
+    """One projection step of length dt from the state: the predictor, the Poisson solve from the state's
+    phi (warm start, copied, so the old state is left as it was), and the corrector (A13a.2.2).
+    Returns the new state; its steady flag is False, the steady criterion being the caller's (rate)."""
+    n, h = state.n, state.h
+    us, vs = _predict(state.u, state.v, n, h, state.nu, state.lid, dt)
+    b = _cell_divergence(us, vs, n, h)
+    phi = [row[:] for row in state.phi]
+    _poisson(b, phi, n, h)
+    u, v = _correct(us, vs, phi, n, h)
+    return CavityState(n, h, state.nu, state.lid, u, v, phi, state.time + dt, state.steps + 1, False)
+
+
+def rate(old, new, dt):
+    """The largest rate of change of a face velocity from old to new over dt, in m/s^2 (A13a.2.2)."""
+    n = new.n
+    return max(
+        max(abs(new.u[i][j] - old.u[i][j]) for i in range(n + 1) for j in range(n)),
+        max(abs(new.v[i][j] - old.v[i][j]) for i in range(n) for j in range(n + 1)),
+    ) / dt
+
+
+def run_to_steady(n, reynolds, lid=1.0, length=1.0, tolerance=STEADY_TOLERANCE, max_time=MAX_TIME):
+    """The cavity from rest, stepped until the largest rate of change of a face velocity is at or below the
+    tolerance (the steady criterion, A13a.2.2), or until max_time. Re = U L / nu (A13a.2.2)."""
+    state = start(n, reynolds, lid, length)
+    dt = stable_time_step(n, lid, state.nu, length)
+    while state.time < max_time:
+        new = step(state, dt)
+        steady = rate(state, new, dt) <= tolerance  # A13a.2.2: the steady criterion
+        state = new
+        if steady:
+            state.steady = True
             break
-    return CavityState(n, h, nu, lid, u, v, phi, time, steps, steady)
+    return state
 
 
 def max_divergence(state):

@@ -10,6 +10,7 @@ from simulation.datasets.antimatter import ANTIMATTER
 from simulation.datasets.brownian import BROWNIAN
 from simulation.datasets.carbon_dioxide import CARBON_DIOXIDE
 from simulation.datasets.cavendish import CAVENDISH
+from simulation.datasets.cavity_ghia import GHIA_1982
 from simulation.datasets.chaos import CHAOS
 from simulation.datasets.collisions import COLLISIONS
 from simulation.datasets.constants import GRAVITATION
@@ -125,6 +126,7 @@ DATASETS = (
     MERCURY,
     NEPTUNE,
     TIDES,
+    GHIA_1982,
 )
 
 

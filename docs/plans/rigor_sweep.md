@@ -105,7 +105,9 @@ start.
 
 A tier's code passes the sweep when `tools/rigor_audit.py` reports no open finding for it, or each remaining finding
 carries the owner's written approval (in `docs/plans/owner_notes_*.md`, by item number) or the note that the source
-gives no uncertainty. Merges into `main` of unswept branches are frozen until their tiers pass.
+gives no uncertainty. The branch tiers (13a's later slices, 14a to 19) merge into `main` before this gate, each by
+its own merge gate in tier order (owner item 110): the first rule of section 1 kept for every number shown, its audit's
+findings open sprints on `main`.
 
 ## 6. What waits
 
@@ -140,7 +142,7 @@ chapters of the book (the book session's, relayed).
 | 11c | 125 | `docs/rigor/tier11c_audit.md`; functions S3 merged | 1 to 19; questions to the owner | not begun |
 | 11d | 172 | `docs/rigor/tier11d_audit.md`; functions S12, S18, S19 | ordered sprints; questions to the owner | not begun |
 | 12 | 351 | `docs/rigor/tier12_audit.md`; functions S13 | ordered sprints; questions to the owner | not begun |
-| 13a | 41 | `docs/rigor/tier13a_audit.md` | ordered sprints; questions to the owner | not begun |
+| 13a | 41 | `docs/rigor/tier13a_audit.md` | ordered sprints; questions to the owner; the branch merged 2026-10-16 (item 110) with Ghia in a record and the flows labelled estimates, B1 to B4 open (section 6.1) | not begun |
 | 13b | 77 | `docs/rigor/tier13b_audit.md`; functions S6 merged, S13 | ordered sprints; questions to the owner | not begun |
 | 14a to 14e | branches | 14a (with the tunnel), 14b, 14c, 14d audited, each `docs/rigor/tier14*_audit.md` on its `wip/rigor-tier14*` branch, and 14e, decided by items 96 to 99 | sprints on the branches; the Complex, operator and FFT types (mathematics_advanced.md 2.1 to 2.3) first | not begun |
 | 15a to 15d | branches | 15a, 15b, 15c in progress on `wip/rigor-tier15*`; 15d queued | | not begun |

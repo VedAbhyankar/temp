@@ -7,7 +7,7 @@ import math
 
 import pytest
 
-from engine.tier0_kinematics_scalar.quantity import METRE, SECOND, decimal
+from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, SECOND, decimal
 from engine.tier1_vectors.vector import Vector
 from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier12_thermodynamics import fluctuations, transport
@@ -103,6 +103,10 @@ def test_heat_crosses_a_gas_from_the_hot_wall_to_the_cold():
     assert heat["top wall"] == heat["bottom wall"] == 0.0  # specular walls give no heat
     row = transport_readings.conduction(scene, "g", "left wall", "right wall", 300.0)
     assert row["averages"]["flux"][0] > 0.0
+    # item 106: the printed bound is carried as that bound, relative, labelled; no sigma read from it
+    (label, carried), = scene.model_errors().items()
+    assert carried.size.dimension == DIMENSIONLESS and "relative" in label
+    assert carried.size.value == row["model error"] and "no sigma" in carried.source
     slabs = row["slabs"]
     assert slabs[0]["temperature"] > slabs[-1]["temperature"]
     assert not slabs[0]["interior"] and not slabs[-1]["interior"]  # A12.92: Knudsen's jump

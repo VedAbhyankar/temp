@@ -14,6 +14,7 @@ from simulation.presets.tier1 import TIER1_PRESETS
 from simulation.presets.tier1_thought import TIER1_THOUGHT_PRESETS
 from simulation.presets.tier1_curvilinear import TIER1_CURVILINEAR_PRESETS
 from simulation.presets.tier1_mast import TIER1_MAST_PRESETS
+from simulation.presets.tier1_folio import TIER1_FOLIO_PRESETS
 from simulation.presets.tier1_handedness import TIER1_HANDEDNESS_PRESETS
 from simulation.presets.tier2 import TIER2_PRESETS
 from simulation.presets.tier2_thought import TIER2_THOUGHT_PRESETS
@@ -68,6 +69,7 @@ from simulation.presets.tier7_billiards import TIER7_BILLIARDS_PRESETS, TIER8_BI
 from simulation.presets.tier7_universes import TIER7_UNIVERSE_PRESETS
 from simulation.presets.universes import UNIVERSE_PRESETS
 from simulation.presets.tier13a_diffusion import TIER13A_PRESETS
+from simulation.presets.tier13a_flow import TIER13A_FLOW_PRESETS
 from simulation.presets.tier13b import TIER13B_PRESETS
 from simulation.scene import Scene
 
@@ -79,6 +81,7 @@ ALL = (
     + TIER1_THOUGHT_PRESETS
     + TIER1_CURVILINEAR_PRESETS
     + TIER1_MAST_PRESETS
+    + TIER1_FOLIO_PRESETS
     + TIER1_HANDEDNESS_PRESETS
     + TIER2_PRESETS
     + TIER2_THOUGHT_PRESETS
@@ -134,6 +137,7 @@ ALL = (
     + TIER12_TRIGGER_PRESETS
     + UNIVERSE_PRESETS
     + TIER13A_PRESETS
+    + TIER13A_FLOW_PRESETS
     + TIER13B_PRESETS
 )
 

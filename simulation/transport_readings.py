@@ -42,11 +42,11 @@ def conduction(scene, name, hot, cold, reference):
     c_theory = transport.conductivity(gas.axes, mass, 1.0, sigma, k)  # κ = c √T
     radius = transport.model_error(packing)  # A12.91: the first approximation's range
     scene.carry_model_error(  # A0.40: the scene carries it, and run_preset prints it
-        f"conduction in {name}",
-        Quantity(radius, DIMENSIONLESS),
+        f"conduction in {name}, relative to the first approximation's kappa",
+        Quantity(radius, DIMENSIONLESS),  # A0.40, item 106: the bound as the source prints it
         "sourced estimate",
         "A12.91: the higher approximations within 3 percent, plus Enskog's dense-gas "
-        "correction below 6 phi",
+        "correction below 6 phi; a bound as printed, no sigma read from it (item 106)",
     )
     row = {
         "name": name,
