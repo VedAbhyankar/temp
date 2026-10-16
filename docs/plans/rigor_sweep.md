@@ -147,7 +147,8 @@ chapters of the book (the book session's, relayed).
 | 14a | main (2026-10-16) | `docs/rigor/tier14a_audit.md`, D1 to D20 | the records (D9, D10's voltage) and the estimate labels done at the merge; the rest open, the Complex type (2.1) first | not begun |
 | 14b | main (2026-10-16) | `docs/rigor/tier14b_audit.md`, D1 to D15 | D1, D2's label, D3, D6's lines, D7's label done at the merge; the rest open, D2's proven enclosure first | not begun |
 | 14c | main (2026-10-16) | `docs/rigor/tier14c_audit.md`, D1 to D18 | D6, the labels of D3, D11, D12, D13 and the registry rows done at the merge; the rest open | not begun |
-| 14d, 14e | branches | 14d audited, each `docs/rigor/tier14*_audit.md` on its `wip/rigor-tier14*` branch, and 14e, decided by items 96 to 99 | sprints on the branches; the Complex, operator and FFT types (mathematics_advanced.md 2.1 to 2.3) first | not begun |
+| 14d | main (2026-10-16) | `docs/rigor/tier14d_audit.md` | its gate review's fixes in (lane B); the rest open | not begun |
+| 14e | main (2026-10-16) | `docs/rigor/tier14e_audit.md`, decided by items 96 to 99 | its gate review's fixes in (lane B); the rest open | not begun |
 | 15a to 15d | branches | 15a, 15b, 15c in progress on `wip/rigor-tier15*`; 15d queued | | not begun |
 | 16a, 16b | branches | queued; 2.3 (the private DFT) | | not begun |
 | 17a to 17d | branches | queued; 2.6 (gauge links) | | not begun |

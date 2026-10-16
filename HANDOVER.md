@@ -124,7 +124,8 @@ detail is `docs/plans/rigor_sweep.md`, section 7). `docs/plans/status.md` gives 
 | 14a | Waves of matter: de Broglie, Davisson and Germer, Crank–Nicolson, tunnelling, the double slit | main | On main 2026-10-16 (item 110), with its tunnelling. Runs in `simulation/wave_runs.py`; 0 Scene presets. | Opus audit done (`docs/rigor/tier14a_audit.md`, D1 to D20); the records and the estimate labels done at the merge, the rest open |
 | 14b | The atom: the radial equation by Numerov, the levels, the Balmer lines against NIST | main | On main 2026-10-16 (item 110). 0 Scene presets. | Opus audit done (`docs/rigor/tier14b_audit.md`, D1 to D15); D1, D2's label, D3, D6's lines and D7's label done at the merge, the rest open |
 | 14c | Spin and entanglement: Stern and Gerlach, spinors, the singlet, Bell's inequality | main | On main 2026-10-16 (item 110). 2 presets. | Opus audit done (`docs/rigor/tier14c_audit.md`, D1 to D18); D6, D3/D11/D13's labels, D12's label and the registry rows done at the merge, the rest open |
-| 14d, 14e | Quantum statistics, nuclei | branches | First slices built, physics passed Opus review; frozen until swept | `complex`, tuple matrices and private transforms to be replaced (`mathematics_advanced.md` 2.1 to 2.3); Opus audit queued |
+| 14d | Quantum statistics: Planck against Rayleigh–Jeans, FIRAS, the Fermi gas, white dwarfs | main | On main 2026-10-16 (item 110), gate-reviewed by review lane B. 2 presets. | Opus audit done (`docs/rigor/tier14d_audit.md`); its gate review's fixes in, the rest open |
+| 14e | Nuclei: binding from AME 2020, Weizsäcker's formula, Gamow's alpha decay against NUBASE 2020 | main | On main 2026-10-16 (item 110), gate-reviewed by review lane B. 2 presets. | Opus audit done (`docs/rigor/tier14e_audit.md`); its gate review's fixes in, the rest open |
 | 15a to 15d | Clocks in gravity, geodesics, light, gravitational waves | branches | First slices built, physics passed review (15d's slice 3 saved) | Opus audit queued |
 | 16a, 16b | Klein–Gordon and Dirac; hydrogen's fine structure | branches | Built, physics passed review | private DFT (`mathematics_advanced.md` 2.3); Opus audit queued |
 | 17a to 17d | A lattice field, QED as calculators, lattice Monte Carlo, the standard model | branches | 17a, 17b passed review; 17c and 17d saved mid-work | gauge links (2.6); Opus audit queued |
@@ -324,8 +325,8 @@ State of the work when it stopped:
   it goes to review lane B.
 - 2026-10-16, two speeds (item 111, `docs/plans/consolidation.md`). Front: the merge lane (Opus; 13a, then 14a on),
   the prepare lanes for 14b to 14e (`prep/tier14b` ready at 98d5484f) and 15a to 15d, review lane B (contacts, then
-  preparing 16a on). Rear: the Tier 0 and Tier 1 builders and review lane A. The book's prose goes to another writer;
-  the session writes no more of it.
+  preparing 16a on). Rear: the Tier 0 and Tier 1 builders and review lane A. The book stays with this session and gets its
+  own Opus lane (item 113).
 - 2026-10-16, merge lane. Tier 13a's branch merged by the gate of item 110: Ghia's figures moved into the record
   `GHIA_1982` (UNVERIFIED, least counts 1e-5 and 1e-4), the flows' readings, view and explainers labelled estimates;
   open on `main`: B1 to B4 and Sprint 20's reading of Table I (`docs/rigor/tier13a_audit.md`, section 6.1).
@@ -341,6 +342,12 @@ State of the work when it stopped:
   (they were in no table), the joint draw no longer returns an outcome of probability zero (D6), 2√2 is Tier 0's
   range labelled the ideal model (D11, D12), the spin readings and views labelled statistical estimates (D3, D13);
   open: the audit's other findings (`docs/rigor/tier14c_audit.md`, section 8).
+- 2026-10-16, merge lane. Tier 14d merged from `prep/tier14d` at 47b22405, gate-reviewed by review lane B (the
+  n = 3/2 radius verdict withdrawn where the expansion breaks down, figures labelled); open: the audit's other
+  findings (`docs/rigor/tier14d_audit.md`, "Gate review").
+- 2026-10-16, merge lane. Tier 14e merged from `prep/tier14e` at d70b60e5, gate-reviewed by review lane B (Po-210
+  against the line of the other fourteen, 7.85σ; figures labelled); `NUCLEI` joined the datasets' catalogue and
+  `docs/DATA.md`; open: the audit's other findings. Tiers 14a to 14e are all on `main`.
 
 The other sessions of the first account, all idle (the new account cannot reach them; the owner can):
 

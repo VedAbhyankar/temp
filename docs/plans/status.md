@@ -10,7 +10,7 @@ Every tier of the specification from 0 to 13b has its engine package on `main`, 
 tier but 11b (engine and data only): eighteen packages, 429 presets (counted from `simulation.presets.ALL`, 2026-10-13),
 seventeen lessons. Tier 13a has its slices 13a.0 to 13a.2.2 on `main`, with the flows as Scene systems (merged 2026-10-16).
 Beyond the specification, Phase A's first slices of 14a to 19 are built on their own branches and passed Opus review
-on their physics; from 2026-10-16 they merge into `main` one at a time in tier order, each by its own gate (item 110); on `main` so far: 14a, 14b, 14c.
+on their physics; from 2026-10-16 they merge into `main` one at a time in tier order, each by its own gate (item 110); on `main` so far: 14a to 14e.
 The agents work at two speeds (item 111, `consolidation.md`): a front that merges and builds, a rear that runs the
 rigour sweep from Tier 0; the sweep's coverage of every tier is `rigor_sweep.md` section 7. The table below was written on 2026-10-11:
 its "Open now" column is history, and `HANDOVER.md` section 4 holds each tier's present state.
@@ -40,6 +40,8 @@ its "Open now" column is history, and `HANDOVER.md` section 4 holds each tier's 
 | 14a | Waves of matter | On `main` (2026-10-16, item 110): de Broglie's wavelength against Davisson and Germer (0.40σ, 0.45σ; record `DAVISSON_GERMER_1927`), Crank–Nicolson on a grid with walls, the free packet, the box, tunnelling, the electron double slit (illustrative geometry); runs, no Scene presets | the audit's sprints, D1 to D20 (`docs/rigor/tier14a_audit.md`), the complex disc of `mathematics_advanced.md` 2.1 first | Scene presets for the runs; Tonomura's geometry read |
 | 14b | The atom | On `main` (2026-10-16, item 110): the radial equation for l = 0 by Numerov (order 4) and shooting, the levels −1/(2n²), ⟨r⟩ = 1.5 a₀, the Balmer lines against NIST ASD (record `BALMER_AIR`) within the fine structure; no Scene presets | the audit's sprints, D1 to D15 (`docs/rigor/tier14b_audit.md`), D2's proven enclosure first | l > 0 and the allowed components (D13); Scene presets |
 | 14c | Spin and entanglement | On `main` (2026-10-16, item 110): Stern and Gerlach's two spots, spinors and Born's probabilities, three filters, the singlet and the CHSH sum against Bell's local model, beside Hensen's S (record `BELL_TESTS`); spin beams and pairs as Scene systems with a panel; 2 presets | the audit's sprints, D1 to D18 (`docs/rigor/tier14c_audit.md`), the complex disc and the operator type first | the 1922 figures and Aspect 1982 in records (D16); SU(2) (owner question 8) |
+| 14d | Quantum statistics | On `main` (2026-10-16, item 110): the cavity's modes, Rayleigh–Jeans against Planck, the peak and a T⁴ at FIRAS's T (record `FIRAS`), the Fermi gas, Lane's equation and Chandrasekhar's limit against Sirius B (record `SIRIUS B`); 2 presets | the audit's sprints (`docs/rigor/tier14d_audit.md`, its gate review) | the 43 FIRAS spectral points in a record and a fit |
+| 14e | Nuclei | On `main` (2026-10-16, item 110): binding energies from AME 2020 (record `NUCLEI`), the semi-empirical mass formula fitted with its residual as model error, Gamow's alpha decay and Geiger–Nuttall against NUBASE 2020 (record `ALPHA_DECAY`); 2 presets | the audit's sprints (`docs/rigor/tier14e_audit.md`, its gate review) | the Julian year read in NUBASE's text (D10) |
 
 ## From Tier 15 onward
 

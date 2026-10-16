@@ -11,6 +11,8 @@ from simulation.datasets.brownian import BROWNIAN
 from simulation.datasets.carbon_dioxide import CARBON_DIOXIDE
 from simulation.datasets.cavendish import CAVENDISH
 from simulation.datasets.cavity_ghia import GHIA_1982
+from simulation.datasets.firas import FIRAS
+from simulation.datasets.sirius_b import SIRIUS_B
 from simulation.datasets.chaos import CHAOS
 from simulation.datasets.collisions import COLLISIONS
 from simulation.datasets.constants import GRAVITATION
@@ -64,6 +66,9 @@ from simulation.datasets.st_pauls import ST_PAULS
 from simulation.datasets.sound_history import SOUND_HISTORY
 from simulation.datasets.rotation_in_space import ROTATION_IN_SPACE
 from simulation.datasets.ice_restitution import ICE_RESTITUTION
+from simulation.datasets.nuclei import NUCLEI
+from simulation.datasets.alpha_decay import ALPHA_DECAY
+from simulation.datasets.nuclei import NUCLEI
 
 DATASETS = (
     GRAVITATION,
@@ -93,6 +98,9 @@ DATASETS = (
     EARTH_SHAPE,
     ROTATION_IN_SPACE,
     ICE_RESTITUTION,
+    NUCLEI,
+    ALPHA_DECAY,
+    NUCLEI,
     CHAOS,
     DESCENTS,
     PARTICLES,
@@ -128,6 +136,8 @@ DATASETS = (
     TRANSPORT,
     PREDICTIONS,
     CAVENDISH,
+    FIRAS,
+    SIRIUS_B,
     MERCURY,
     NEPTUNE,
     TIDES,
