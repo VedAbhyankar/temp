@@ -87,7 +87,7 @@ Each family serves one reader with one question:
    sections.
 3. The tier notes: what the engine does and how far it can be trusted, for an engineer. The engineering record
    only: scope, assumptions with ids, methods with their proofs or bounds, the measured table (generated from runs),
-   left out, departures, trigger, literature, re-openings. Each lesson's prose moves out to the book's source pack.
+   left out, departures, trigger, literature, re-openings. Each lesson's prose moves to the book's material.
 4. The history: the road-tree stays as data the book draws on.
 5. The project's own: `CLAUDE.md` (the rules, short), `HANDOVER.md` (the state), `status.md` (the owner's view),
    `docs/plans/` with only live plans (each finished plan to `archive/`, so the index fits a screen), and the audits.
@@ -97,19 +97,22 @@ The conversion is the rear's kind-3 work and the clerks' (it is scripted), one t
 ## 3. The book
 
 The owner judged the book on 2026-10-16: it reads as a set of technical explanations grouped under chapter titles,
-and does not read as a book. The coordinating session agrees and does not write it further. The 230k words stay as
-material. The writing goes to another hand:
+and does not read as a book. On 2026-10-17 the owner ruled (item 113) that the coordinating session keeps the book and
+writes it with the same rigour as the rest, giving its best version, which the owner then iterates on. The writing is
+an Opus lane of its own (`builder-high`), resumed chapter after chapter:
 
-- The owner, or a writer the owner chooses, with the repository as the source.
-- Another model, tried on one chapter first. The trial: Chapter 1 (the real line, measurement, the float), written
-  from the source pack below by a model other than the ones that wrote it so far, with `docs/book/STYLE.md` as the
-  brief; the owner reads it beside the present chapter and decides.
-
-What the project gives the writer is a source pack per chapter, assembled by script and kept current by the front
-and the rear: the physics in order with every derivation and proof (from the tier notes' lessons, the audits and the
-book's present text), every historical experiment with its record (`simulation/datasets/`), the runs with their
-figures and drawings, the road-tree's nodes, and the questions a student asks at each step. The pack is reference; the
-writer chooses the book's shape. `book_relay.md` keeps feeding it.
+1. A ledger first, `docs/book/FEEDBACK.md`: every complaint, fix, comment and rule the owner has given on the book, in
+   every note and in other sessions' documents (`owner_notes_2026-10-07.md` to `owner_notes_2026-10-11.md`, items 59
+   to 65, 86, 111 and 113; CLAUDE.md's book directives; `docs/book/STYLE.md`, `OUTLINE.md`, `REWORK.md`,
+   `LAYOUT_AUDIT.md`; `book_relay.md`; the book session's records in HANDOVER), each with its source, what it asks,
+   and its state in the present text (met, partly, unmet).
+2. Then the chapters rewritten one by one against the ledger, Chapter 1 first. The fault named on 2026-10-16 is the
+   first thing each rewrite answers: a chapter is one argument that runs from its question to its answer, each
+   section taking up what the last left open, the history told as the story of how the question was answered, the
+   mathematics introduced where the argument needs it and proved there; each technical passage serves that argument
+   and stands inside it.
+3. The physics and the runs the chapters draw on come from the tier notes, the audits, the datasets and the lab
+   (section 2); `book_relay.md` keeps feeding the changes the sweep makes.
 
 ## 4. Other changes that raise throughput
 
@@ -132,4 +135,4 @@ writer chooses the book's shape. `book_relay.md` keeps feeding it.
 2. With the merges: each tier's documents at the depth of the others (`README.md`, `status.md`, HANDOVER section 4,
    `docs/UNIVERSES.md`, `docs/DATA.md`, `docs/ASSUMPTIONS.md` rebuilt).
 3. After the merges: section 4's items 2 and 3 (one sprint each, front), then item 1 and the lab, tier by tier (rear).
-4. The book's trial chapter as soon as its source pack exists; the owner decides the writer from it.
+4. The book's lane from now: the ledger, then Chapter 1 rewritten, for the owner to iterate on (item 113).

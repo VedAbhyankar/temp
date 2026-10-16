@@ -379,3 +379,10 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
      planet's field through 15a's weak-field metric, and the check on A13.16's line becomes the weak field's own,
      refusing where GM/rc² is too large for the metric's first order at the run's tolerance, the next order carried as
      the model error. The 15a presets stand.
+
+113. The owner, 2026-10-17, overruling item 111's handing over of the book: the coordinating session keeps writing the
+     book, with the same vigour and rigour as the rest, and with every fix, comment, complaint and note on the book the
+     owner has given over time, in every note and in other sessions' documents; it gives its best version and the
+     owner iterates on it. The book gets an Opus lane: a ledger of all the book's feedback first
+     (`docs/book/FEEDBACK.md`), then the chapters rewritten against it, Chapter 1 first, each chapter one argument from
+     its question to its answer (`consolidation.md` section 3).

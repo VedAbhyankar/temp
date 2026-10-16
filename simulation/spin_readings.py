@@ -42,6 +42,19 @@ def spin_beam_readings(scene, name):
     }
 
 
+def sigma_gaps(s, sigma_s):
+    """How many sigmas S lies above the local bound 2 and from the quantum bound 2 sqrt(2):
+    (S - bound) / sigma S for each, a labelled statistical estimate (ESTIMATE). A sigma of zero
+    or none gives not-a-number for both gaps."""
+    if not sigma_s > 0.0:
+        return {"local": float("nan"), "quantum": float("nan"), "estimate": ESTIMATE}
+    return {
+        "local": (s - LOCAL_BOUND) / sigma_s,
+        "quantum": (s - QUANTUM_BOUND) / sigma_s,
+        "estimate": ESTIMATE,
+    }
+
+
 def spin_pair_readings(scene, name):
     """The correlations of a pair run, each with its sigma, and S with its sigma ."""
     pairs = spin_pairs_of(scene, name)

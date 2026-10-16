@@ -8,7 +8,7 @@ shown does not move. The errors and drifts read from the runs are the simulation
 import logging
 import re
 
-from simulation import inputs, readings
+from simulation import inputs, readings, run_cache
 from simulation.scene import ValidationError
 
 logger = logging.getLogger(__name__)
@@ -87,7 +87,15 @@ class Comparisons:
         if saved is not None and self._preview_saved(saved):
             return
         try:
-            [run] = readings.compare_step_sizes(self.scene, [self.scene.step_size])
+            key = getattr(self, "loading_key", None)  # set while a preset loads, before any edit
+            if key is None:
+                [run] = readings.compare_step_sizes(self.scene, [self.scene.step_size])
+            else:  # the preset as built: its run is the preset's, from the cache
+                [run] = run_cache.cached(
+                    f"preview {key}",
+                    {"step_size": str(self.scene.step_size.value)},
+                    lambda: readings.compare_step_sizes(self.scene, [self.scene.step_size]),
+                )
         except (ValidationError, *REFUSED) as reason:
             logger.info("no preview of the run: %s", reason)
             return

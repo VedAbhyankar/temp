@@ -37,7 +37,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     decimal,
     quoted,
 )
-from simulation import presets, readings
+from simulation import presets, readings, run_cache
 from simulation.scene import Scene
 
 TIER0 = [
@@ -130,9 +130,7 @@ SECTIONS = (
 
 
 def run(preset):
-    scene = presets.load(preset)
-    assert scene.run(), f"{preset.key} never reached its stop"
-    return scene
+    return run_cache.run_preset(preset)  # simulation/run_cache.py: stored by code hash
 
 
 def test_the_presets_cover_every_kind_of_question_tier_0_answers():
