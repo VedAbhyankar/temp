@@ -125,7 +125,7 @@ detail is `docs/plans/rigor_sweep.md`, section 7). `docs/plans/status.md` gives 
 | 14b | The atom: the radial equation by Numerov, the levels, the Balmer lines against NIST | main | On main 2026-10-16 (item 110). 0 Scene presets. | Opus audit done (`docs/rigor/tier14b_audit.md`, D1 to D15); D1, D2's label, D3, D6's lines and D7's label done at the merge, the rest open |
 | 14c | Spin and entanglement: Stern and Gerlach, spinors, the singlet, Bell's inequality | main | On main 2026-10-16 (item 110). 2 presets. | Opus audit done (`docs/rigor/tier14c_audit.md`, D1 to D18); D6, D3/D11/D13's labels, D12's label and the registry rows done at the merge, the rest open |
 | 14d | Quantum statistics: Planck against Rayleigh–Jeans, FIRAS, the Fermi gas, white dwarfs | main | On main 2026-10-16 (item 110), gate-reviewed by review lane B. 2 presets. | Opus audit done (`docs/rigor/tier14d_audit.md`); its gate review's fixes in, the rest open |
-| 14e | Nuclei | branch | First slices built, physics passed Opus review; frozen until swept | `complex`, tuple matrices and private transforms to be replaced (`mathematics_advanced.md` 2.1 to 2.3); Opus audit queued |
+| 14e | Nuclei: binding from AME 2020, Weizsäcker's formula, Gamow's alpha decay against NUBASE 2020 | main | On main 2026-10-16 (item 110), gate-reviewed by review lane B. 2 presets. | Opus audit done (`docs/rigor/tier14e_audit.md`); its gate review's fixes in, the rest open |
 | 15a to 15d | Clocks in gravity, geodesics, light, gravitational waves | branches | First slices built, physics passed review (15d's slice 3 saved) | Opus audit queued |
 | 16a, 16b | Klein–Gordon and Dirac; hydrogen's fine structure | branches | Built, physics passed review | private DFT (`mathematics_advanced.md` 2.3); Opus audit queued |
 | 17a to 17d | A lattice field, QED as calculators, lattice Monte Carlo, the standard model | branches | 17a, 17b passed review; 17c and 17d saved mid-work | gauge links (2.6); Opus audit queued |
@@ -345,6 +345,9 @@ State of the work when it stopped:
 - 2026-10-16, merge lane. Tier 14d merged from `prep/tier14d` at 47b22405, gate-reviewed by review lane B (the
   n = 3/2 radius verdict withdrawn where the expansion breaks down, figures labelled); open: the audit's other
   findings (`docs/rigor/tier14d_audit.md`, "Gate review").
+- 2026-10-16, merge lane. Tier 14e merged from `prep/tier14e` at d70b60e5, gate-reviewed by review lane B (Po-210
+  against the line of the other fourteen, 7.85σ; figures labelled); `NUCLEI` joined the datasets' catalogue and
+  `docs/DATA.md`; open: the audit's other findings. Tiers 14a to 14e are all on `main`.
 
 The other sessions of the first account, all idle (the new account cannot reach them; the owner can):
 

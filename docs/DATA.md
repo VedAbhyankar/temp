@@ -104,6 +104,18 @@ check citing the assumption that states the expansion. A fixed percentage thresh
   UNVERIFIED (the Crossref record confirmed, the text not read). The run's slit separation and screen distance are an
   illustrative geometry, labelled so in the run, and are not the paper's.
 
+## Nuclei (14e)
+
+- `NUCLEI` (`simulation/datasets/nuclei.py`): the atomic mass excesses, in keV, of the trigger's eight nuclei and of
+  H-1 and the neutron, from AME 2020 (Wang and colleagues, Chinese Physics C 45, 030003, 2021), each uncertainty one
+  standard deviation as the AME states; the whole table is saved under `simulation/datasets/files/` (retrieved
+  2026-10-12) and the semi-empirical mass formula is fitted to it. A figure printed with '#' is extrapolated and is
+  used nowhere.
+- `ALPHA_DECAY` (`simulation/datasets/alpha_decay.py`): the ground-state half-lives of fifteen even-even emitters with
+  a printed alpha branch of 100 per cent, from NUBASE 2020 (Kondev and colleagues, Chinese Physics C 45, 030001,
+  2021), each in its printed unit with its printed uncertainty; the year is taken as the Julian year, UNVERIFIED until
+  Kondev and colleagues' text is read (audit D10). The table is saved under `simulation/datasets/files/`.
+
 ## In a preset
 
 A preset's `evidence` is a function of its scene giving `(theory, prediction, measurement)` rows;

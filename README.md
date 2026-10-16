@@ -8,7 +8,7 @@ The *simulation* is a scene stepped forward, step by step, by an integrator. A *
 
 ## Status
 
-Every tier of the specification from 0 to 13b is on `main` with its engine package, presets and lesson, with two exceptions: Tier 11b has its engine, its Scene support and its data, and no presets or lesson yet; Tier 13a has its slices 13a.0 to 13a.2.2 and its flows as Scene systems. The tiers beyond the specification (14a to 19) are built on their own branches, most of them passed Opus review on their physics, and from 2026-10-16 they merge into `main` one at a time in tier order, each by its own gate (owner item 110); on `main` so far: 14a, 14b, 14c, 14d. See `HANDOVER.md` section 8 and `docs/plans/tier15_onward.md` for the larger scope; all work now is the rigour sweep (`docs/plans/rigor_sweep.md`, `docs/RIGOR_AUDIT.md`).
+Every tier of the specification from 0 to 13b is on `main` with its engine package, presets and lesson, with two exceptions: Tier 11b has its engine, its Scene support and its data, and no presets or lesson yet; Tier 13a has its slices 13a.0 to 13a.2.2 and its flows as Scene systems. The tiers beyond the specification (14a to 19) are built on their own branches, most of them passed Opus review on their physics, and from 2026-10-16 they merge into `main` one at a time in tier order, each by its own gate (owner item 110); on `main` so far: 14a to 14e. See `HANDOVER.md` section 8 and `docs/plans/tier15_onward.md` for the larger scope; all work now is the rigour sweep (`docs/plans/rigor_sweep.md`, `docs/RIGOR_AUDIT.md`).
 
 Tier 0, scalar kinematics (Galilean, 1D), is closed. Its bodies lie on one straight line, and each has a position, a velocity and an acceleration. One clock moves them all together by forward Euler. A *step* is one advance of the clock, and Euler declares the error it leaves out of each step. The *calculator* is the closed-form answer worked out from the formulas x = x₀ + v₀t + ½at² and their kin, and every step is checked against it. A *watch* asks when a body reaches a place or a speed, or when two bodies meet. Its answer is an *event*, and the simulation proves around it a *window*, the stretch of time the event surely lies in. An event is *validated* when its window holds the calculator's moment for it. Twenty-two presets, three of them thought experiments: Achilles and the tortoise, a chase on a moving deck, and one meeting on three worlds. See `docs/tier_notes/tier0.md`.
 
@@ -59,6 +59,8 @@ Tier 14b, the atom, starts from the failure Tier 11c records: a classical electr
 Tier 14c, spin and entanglement, starts from Gerlach and Stern's silver beam of 1922, which a magnet split into two spots where a classical moment would smear one band. A spin one half is a two-component spinor, its measurement along any axis gives ±ħ/2 with Born's probabilities, and three filters at 0°, 45° and 90° pass a quarter of what two crossed filters stop. Two spins in the singlet are correlated as −a·b, and at the standard angles the CHSH sum reaches 2√2 where every local hidden-variable model stays within 2: 4000 seeded singlet pairs give S = 2.873 ± 0.044 and 4000 pairs of Bell's local model 1.933 ± 0.055 (statistical estimates), set beside Hensen and colleagues' S = 2.42 ± 0.20 of 2015 (the record `BELL_TESTS`), 2.0σ from the ideal 2√2 and 2.1σ above the bound, the paper's own p-value 0.039 beside it. Two presets, both in the sandbox with a spin panel and views. See `docs/tier_notes/tier14c.md` and its audit, `docs/rigor/tier14c_audit.md`.
 
 Tier 14d, quantum statistics, counts indistinguishable quanta where Tier 12 counted classical bodies. Its trigger is the Rayleigh–Jeans law: equipartition gives each cavity mode k T, so the energy below 1 THz at 2.72548 K is already 280 times Planck's total a T⁴. Bose's counting of photon states gives Planck's law, its peak at ν = 2.821439 k T/h, 160.229 GHz at COBE FIRAS's T = 2.72548 ± 0.00057 K (Fixsen 2009, the record `FIRAS`), and the total a T⁴ = 4.1747 × 10⁻¹⁴ J/m³ (no measured peak or total is recorded, so no verdict). Fermions fill their states to the Fermi energy, and a white dwarf is held up by that degenerate pressure: Sirius B's mass, 1.018 ± 0.011 M_sun (Bond and colleagues 2017, the record `SIRIUS B`), lies below Chandrasekhar's limit of 1.456 M_sun for two mass units per electron, while a classical gas at 10⁷ K falls short of the pressure gravity demands by a factor of 115. Two presets: the black body beside FIRAS, and Sirius B. See `docs/tier_notes/tier14d.md` and its audit, `docs/rigor/tier14d_audit.md`.
+
+Tier 14e, nuclei, starts from the masses: the eight nuclei of the trigger weigh less than their protons and neutrons, by binding energies read from AME 2020's mass excesses (the record `NUCLEI`, each σ as the AME prints it). Weizsäcker's semi-empirical mass formula, its five terms fitted to the AME table, draws the binding curve, its peak near iron, and the fit's residual standard deviation is the model error carried beside each comparison. Gamow's tunnelling through the Coulomb barrier gives the Geiger–Nuttall law: the logarithm of an alpha emitter's half-life falls as Z/√Q, set against fifteen even-even emitters of NUBASE 2020 (the record `ALPHA_DECAY`), where Po-210 disagrees at 7.85σ with the line fitted to the other fourteen. Two presets: the binding-energy curve and Gamow's alpha decay. See `docs/tier_notes/tier14e.md` and its audit, `docs/rigor/tier14e_audit.md`.
 
 The book, *Motion, Measured* ([`docs/book/index.html`](docs/book/index.html)), is the project's textbook, written apart from the per-tier lessons in the voice of a teacher, in nine parts whose chapters run along shared arcs (`docs/book/STYLE.md`, `docs/book/OUTLINE.md`). `python tools/build_book.py` builds it from `docs/book/src/`: sections, equations, figures, worked examples and problems numbered across the book, margin notes, figures drawn from the engine's own numbers, applets that run a port of the engine's arithmetic in the browser, and a card for every preset with its command. The contents page lists every part, the chapters written and those in preparation. [`docs/book/README.md`](docs/book/README.md) says how to write a chapter.
 
@@ -229,6 +231,10 @@ engine/tier14d_statistics/        quantum statistics
     photons.py       the cavity's modes, Rayleigh–Jeans, Planck's law, its peak and a T^4
     fermions.py      a Fermi gas: its energy, its degenerate pressure, relativistic and not
     lane_emden.py    Lane's equation for a polytrope, and Chandrasekhar's limit
+engine/tier14e_nuclei/            nuclei
+    binding.py       binding energies from atomic mass excesses
+    semf.py          the semi-empirical mass formula and its fit
+    alpha.py         Gamow's tunnelling and the Geiger-Nuttall law
 simulation/       the scene, its readings and its presets; the standard library and the engine
     scene.py         bodies on one clock, in 1, 2 or 3 axes; watches, events, proven windows
     contacts.py      Tier 7's pipeline in a scene: restitution, pairs, the contact log
@@ -557,6 +563,13 @@ python3 tools/run_preset.py BELL_CHSH                         # the singlet agai
 ```
 python3 -m pytest tests/test_tier14d_statistics.py         # the trigger: Rayleigh-Jeans against Planck
 python3 -m pytest tests/test_tier14d_fermions.py tests/test_tier14d_presets.py   # white dwarfs; FIRAS and Sirius B
+```
+
+## Verify Tier 14e
+
+```
+python3 -m pytest tests/test_tier14e_trigger.py            # the trigger: nuclei weigh less than their parts
+python3 -m pytest tests/test_tier14e_semf.py tests/test_tier14e_alpha.py tests/test_tier14e_presets.py
 ```
 
 ## The correctness guide
