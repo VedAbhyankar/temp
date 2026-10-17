@@ -298,3 +298,19 @@ def tt_compatible(gm_tcg):
         "computed from the TCG figure: GM_TT = GM_TCG (1 - L_G)",
         gm_tcg.basis,
     )
+
+
+# The electron's magnetic moment anomaly, one record for every tier that reads it (Tier 16b's fine structure,
+# Tier 17b's QED series): Fan, Myers, Sukra and Gabrielse's eq. (6), g/2 = 1.001 159 652 180 59 (13), a standard
+# uncertainty, read from the arXiv text of 2209.13084 (2026-10-12); a_e = g/2 - 1 (re-opening 30).
+FAN_2023 = Source(
+    "X. Fan, T. G. Myers, B. A. D. Sukra and G. Gabrielse, 'Measurement of the Electron Magnetic "
+    "Moment', Physical Review Letters 130, 071801 (2023)",
+    "eq. (6): -mu/mu_B = g/2 = 1.001 159 652 180 59 (13) [0.13 ppt]; read from the arXiv text "
+    "arXiv:2209.13084 (2026-10-12)",
+    "https://doi.org/10.1103/PhysRevLett.130.071801",
+)
+G_FACTOR_ANOMALY = measured(
+    "a_e", "0.00115965218059", "0.00000000000013", DIMENSIONLESS, FAN_2023,
+    note="g/2 = 1.001 159 652 180 59 (13); the (13) is 1.3e-13 in a_e",
+)
