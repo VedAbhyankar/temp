@@ -404,3 +404,12 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
      outline extended to every tier built (13a and 14a to 19, in the history road-tree's order), then the missing
      chapters written against the ledger (`docs/book/FEEDBACK.md`) to Chapter 1's standard, while the first lane rewrites
      the existing chapters in order. Each tier that merges from now on brings its chapter's place in the outline.
+117. The owner, 2026-10-17: tests come after the implementation, at every level. The tests are the hull of the project,
+     its convex covering: they cover the minimal working version (each tier's trigger and scenarios). The substance is
+     tested afterwards, being more granular and slower to test. Every preset is still to work. The measure is not to
+     become the goal: once a count of passing tests, findings closed or sprints done is what the work optimises, the
+     project's value and rigour are lost. The coordinator's reading: a tier's trigger test still comes first (CLAUDE.md
+     rule 4, the hull); a sprint's brief names the physics, preset or text it changes and how that is checked by a run,
+     and a granular test follows the substance; a failing test is fixed when it shows physics, a preset or a figure
+     wrong, and a pin that is only stale is updated as part of that work; reports lead with what changed in the
+     physics, the presets and the text, and give counts only as context.
