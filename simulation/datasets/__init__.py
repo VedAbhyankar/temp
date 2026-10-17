@@ -8,6 +8,7 @@ from simulation.datasets.bounces import BOUNCES
 from simulation.datasets.alternate_laws import ALTERNATE_LAWS
 from simulation.datasets.antimatter import ANTIMATTER
 from simulation.datasets.brownian import BROWNIAN
+from simulation.datasets.stellar_types import STELLAR_TYPES
 from simulation.datasets.carbon_dioxide import CARBON_DIOXIDE
 from simulation.datasets.cavendish import CAVENDISH
 from simulation.datasets.cavity_ghia import GHIA_1982
@@ -146,6 +147,7 @@ DATASETS = (
     GHIA_1982,
     DAVISSON_GERMER_1927,
     TONOMURA_1989,
+    STELLAR_TYPES,
 )
 
 

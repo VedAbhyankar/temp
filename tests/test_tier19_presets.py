@@ -105,3 +105,21 @@ def test_the_explainer_quotes_payne_as_printed():
     assert "The enormous abundance derived for these elements in the stellar atmosphere is almost certainly not real." in text
     assert "hydrogen 11, helium 8.3, silicon 4.8" in text
     assert "The intensity of the hydrogen lines is at a maximum in the neighborhood of Class A0." in text
+
+
+def test_the_sun_s_figures_and_the_a0v_temperature_are_records_the_code_reads():
+    from pathlib import Path
+
+    from engine.tier19_stars import units
+    from simulation.datasets import find
+
+    sun = find("SUN")
+    assert units.SOLAR_INITIAL_HELIUM == sun["initial helium fraction"].value.value
+    assert units.SOLAR_INITIAL_METALS == sun["initial metal fraction"].value.value
+    assert units.SOLAR_CENTRAL_HELIUM == sun["central helium fraction"].value.value
+    assert units.SOLAR_CENTRAL_METALS == sun["central metal fraction"].value.value
+    assert sun["central temperature"].value.value == 1.5696e7
+    assert find("STELLAR_TYPES")["A0V effective temperature"].value.value == 9700.0
+    notes = (Path(__file__).resolve().parents[1] / "docs/tier_notes/tier19.md").read_text(encoding="utf-8")
+    assert "EEM_dwarf_UBVIJHK_colors_Teff_2026-10-17.txt" in notes
+

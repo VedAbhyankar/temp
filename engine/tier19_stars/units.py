@@ -11,7 +11,7 @@ Z_c; each hydrogen fraction is X = 1 - Y - Z. A model's values, printed without 
 from engine.tier5_gravitation.units import G
 
 SOLAR_GM = 1.3271244e20  # m^3 s^-2: (GM)_sun^N, IAU 2015, exact by definition
-SOLAR_MASS = SOLAR_GM / G.value  # kg: the Sun's GM over Tier 5's G
+SOLAR_MASS = SOLAR_GM / G.value  # kg: the Sun's GM over Tier 5's G, an estimate: G's 2.2e-5 not carried
 SOLAR_RADIUS = 6.957e8  # m: R_sun^N, IAU 2015, exact by definition
 SOLAR_LUMINOSITY = 3.828e26  # W: L_sun^N, IAU 2015, exact by definition
 SOLAR_INITIAL_HELIUM = 0.2735  # Y_init, the zero-age model's helium mass fraction (BP2001, Table 5)

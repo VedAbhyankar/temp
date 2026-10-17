@@ -134,3 +134,7 @@ factor (`:224`, a dimensionless fraction).
 
 Engine: `engine/tier19_stars/units.py` names the constants with their units. No mismatch found by a check of each line's
 units.
+
+## Gate review (2026-10-17, item 110)
+
+Fixed on `prep/tier19`: Pecaut and Mamajek's table is archived as a dated file (`files/EEM_dwarf_UBVIJHK_colors_Teff_2026-10-17.txt`, version 2022.04.16, with its NOTE) and read by the record STELLAR_TYPES, in place of the live URL; the Sun's composition and central temperature are SUN's records, and a test checks the engine's constants against them; `SOLAR_MASS` is labelled an estimate (G's 2.2e-5 not carried); the lesson labels its engine figures binary64 estimates. Checked: no dimension error. Open sprints: the floats as Quantities; χ from CODATA 2022's record (CODATA 2018 here); Fowler and Milne and Chandrasekhar 1939 to be read; the 100 solar-mass luminosity's source.

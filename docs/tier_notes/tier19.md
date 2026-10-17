@@ -1,5 +1,7 @@
 # Tier 19: stars
 
+
+The lesson's figures from the engine's closed forms are binary64 estimates unless a range is stated; the Sun's figures are the records of `simulation/datasets/sun.py`.
 ## The question
 
 The Sun shines at 3.83 × 10²⁶ W. What holds the Sun up, and how hot must its centre be for a gas of ions and electrons
@@ -324,7 +326,8 @@ the engine.
   <https://wwwuser.oats.inaf.it/fiorella.castelli/grids/gridp00k2odfnew/> for P_e against depth.
 - Pecaut, M. J. and Mamajek, E. E. (2013), "Intrinsic colors, temperatures, and bolometric corrections of pre-main
   sequence stars", The Astrophysical Journal Supplement Series 208, 9, arXiv:1307.2657, Table 5; read in its updated
-  form, <https://www.pas.rochester.edu/~emamajek/EEM_dwarf_UBVIJHK_colors_Teff.txt> (version 2022.04.16): A0V 9700 K.
+  form, version 2022.04.16, archived on 2026-10-17 as `simulation/datasets/files/EEM_dwarf_UBVIJHK_colors_Teff_2026-10-17.txt` (from
+  <https://www.pas.rochester.edu/~emamajek/EEM_dwarf_UBVIJHK_colors_Teff.txt>); the record STELLAR_TYPES reads A0V 9700 K from it.
 - Tiesinga, E. et al. (2021), "CODATA recommended values of the fundamental physical constants: 2018", Reviews of Modern
   Physics 93, 025010, for χ and the electron and proton masses (`engine/tier19_stars/saha.py`).
 - The Sun's luminosity, 3.828 × 10²⁶ W, and the 100 solar-mass luminosity of 10⁶ L_sun are as stated in
