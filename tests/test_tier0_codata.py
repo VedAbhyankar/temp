@@ -113,3 +113,11 @@ def test_codata_2018s_magnetic_constant_stays_as_a_historical_record():
     old = records.CODATA_2018_MU0
     assert old.value.value == 1.25663706212e-6 and old.sigma.value == 1.9e-16
     assert old.value.value != records.CODATA_2022["magnetic constant"].value.value
+
+
+def test_the_electron_anomaly_is_one_record_fan_2023():
+    a_e = records.G_FACTOR_ANOMALY
+    assert a_e.value.value == 0.00115965218059 and a_e.sigma.value == 1.3e-13
+    assert "Fan" in a_e.source.citation and "071801" in a_e.source.citation
+    assert a_e.basis == "standard"
+

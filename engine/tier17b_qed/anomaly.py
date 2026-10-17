@@ -12,12 +12,14 @@ and an order without a known coefficient is refused.
 
 import math
 
+from engine.tier17b_qed.constants import QED_TERMS
+
 # Dirac's theory as given: g = 2 exactly, so a_e = 0.
 DIRAC_ANOMALY = 0.0
 
 _A1 = 0.5
-# The printed decimal of A3 (Laporta and Remiddi 1996); no closed form is used here.
-_A3 = 1.181241456
+# The printed decimal of A3 (Laporta and Remiddi 1996), read from its record; no closed form is used here.
+_A3 = QED_TERMS["A3"].value.value
 
 
 def zeta3(terms=25):

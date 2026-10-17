@@ -42,6 +42,8 @@ LATER_TIER_WORDS = {
     (13, ""): r"navier|stokes|fluids?",
     # relativity, and "relative" stays Tier 1's; spacetime's own words are reserved with it
     (13, "b"): r"relativi\w*|minkowski|spacetime|rapidit\w*|lightlike|timelike|spacelike|juttner",
+    # gravitational redshift and the Schwarzschild solution, Tier 15a's own words
+    (15, "a"): r"schwarzschild|redshifts?",
     # Vector operations the spec holds back until a tier's own test needs them, tier not yet
     # named: whichever tier adds one changes this line, visibly, in its own commit.
     (99, ""): r"normali[sz]e\w*",
@@ -264,3 +266,18 @@ def test_the_simulation_names_no_concept_beyond_the_engine_it_runs():
         assert not leaks(
             path, allowed
         ), f"{path.relative_to(ROOT)} (engine up to tier {allowed}) names {leaks(path, allowed)}"
+
+
+def test_no_module_imports_a_thread_or_process_library():
+    """A0.49: the engine runs on one thread, so the enforcement regime (a module list) is read
+    by the thread that pushed it. Nothing in engine/ or simulation/ starts another."""
+    banned = {"threading", "concurrent", "asyncio", "multiprocessing"}
+    # offline precomputation: no Scene runs there, so no regime is set, and each worker process
+    # computes in our universe (A0.49)
+    offline = {"simulation/neptune.py"}
+    for package in ("engine", "simulation"):
+        for path in python_files(package):
+            if str(path.relative_to(ROOT)) in offline:
+                continue
+            found = sorted(name for name in imports_of(path) if top(name) in banned)
+            assert not found, f"{path.relative_to(ROOT)} imports {found}"

@@ -10,6 +10,13 @@ Derivation: docs/tier_notes/tier0.md, "Quantities: units and error ranges".
 
 import math
 
+from engine.tier0_kinematics_scalar.enforcement import (  # noqa: F401  (re-exported, as before)
+    UNDECIDED,
+    DimensionError,
+    IndeterminateError,
+    decide,
+)
+
 __all__ = [
     "DIMENSIONLESS",
     "METRE",
@@ -80,14 +87,6 @@ _TINY = 2.0**-1072  # the rounding of a radius formula's terms below the normal 
 _SMALLEST = math.ulp(0.0)  # 2**-1074, the smallest positive binary64 number
 _SPLITTER = 134217729.0  # 2**27 + 1, the splitting constant for 53-bit significands (Dekker 1971, §6)
 _SAFE_LOW, _SAFE_HIGH = 2.0**-450, 2.0**450  # operands for which Dekker's product is exact
-
-
-class DimensionError(TypeError):
-    """A quantity's dimension does not fit the sum, comparison or role it is given."""
-
-
-class IndeterminateError(ArithmeticError):
-    """A range is too wide to decide what an operation needs, such as whether a divisor is zero."""
 
 
 # --- dimensions -----------------------------------------------------------------
@@ -633,22 +632,13 @@ class Quantity:
         if other is None:
             raise TypeError(f"cannot compare a Quantity with {original!r} (A0.10)")
         _same_dimension(self, other, "compare")
-        if relation == "<":
-            surely, none = self.upper < other.lower, self.lower >= other.upper
-        elif relation == "<=":
-            surely, none = self.upper <= other.lower, self.lower > other.upper
-        elif relation == ">":
-            surely, none = self.lower > other.upper, self.upper <= other.lower
-        else:
-            surely, none = self.lower >= other.upper, self.upper < other.lower
-        if surely:
-            return True
-        if none:
-            return False
-        raise IndeterminateError(  # A0.11: members stand on both sides of the relation
-            f"{self} {relation} {other} cannot be decided: the ranges overlap (A0.11); "
-            "nominally_below(a, b) compares the nominal values as a labelled estimate (A0.27)"
-        )
+        answer = decide(self, relation, other)  # the one decision by the ranges, built on the ends
+        if answer is UNDECIDED:
+            raise IndeterminateError(  # A0.11: members stand on both sides of the relation
+                f"{self} {relation} {other} cannot be decided: the ranges overlap (A0.11); "
+                "nominally_below(a, b) compares the nominal values as a labelled estimate (A0.27)"
+            )
+        return answer
 
     def __eq__(self, other):  # A0.9
         raise TypeError(
@@ -784,11 +774,16 @@ def rounded_up(width, digits=2):
 
 
 def _set(quantity, value, dimension, lower, upper):
-    """Fill a new quantity's slots, past the guard in Quantity.__setattr__."""
-    object.__setattr__(quantity, "value", value)
+    """Fill a new quantity's slots, past the guard in Quantity.__setattr__.
+
+    A zero is +0.0 in the value and in both ends (A0.20, owner's item 109): -0.0 + 0.0 is +0.0
+    and x + 0.0 is x for every other float, so a nonzero number is stored bit for bit, and the
+    real number 0 has one binary64 value in a reading and in a written range. IEEE arithmetic
+    inside an operation is untouched; only what a quantity stores is normalised."""
+    object.__setattr__(quantity, "value", value + 0.0)
     object.__setattr__(quantity, "dimension", dimension)
-    object.__setattr__(quantity, "lower", lower)
-    object.__setattr__(quantity, "upper", upper)
+    object.__setattr__(quantity, "lower", lower + 0.0)
+    object.__setattr__(quantity, "upper", upper + 0.0)
 
 
 def _make(value, dimension, radius):

@@ -106,6 +106,11 @@ from engine.tier14b_atom.assumptions import ASSUMPTIONS as TIER14B_ENGINE
 from engine.tier14c_spin.assumptions import ASSUMPTIONS as TIER14C_ENGINE
 from engine.tier14d_statistics.assumptions import ASSUMPTIONS as TIER14D_ENGINE
 from engine.tier14e_nuclei.assumptions import ASSUMPTIONS as TIER14E_ENGINE
+from engine.tier15a_clocks_in_gravity.assumptions import ASSUMPTIONS as TIER15A_ENGINE
+from engine.tier15b_geodesics.assumptions import ASSUMPTIONS as TIER15B_ENGINE
+from engine.tier15c_light.assumptions import ASSUMPTIONS as TIER15C_ENGINE
+from engine.tier15d_waves.assumptions import ASSUMPTIONS as TIER15D_ENGINE
+from engine.tier16a_relativistic.assumptions import ASSUMPTIONS as TIER16A_ENGINE
 from simulation import relativity as relativistic
 from simulation.scene import ScheduledForce, Watch
 
@@ -731,6 +736,11 @@ def assumptions_held():
             ("engine", "14c", TIER14C_ENGINE),
             ("engine", "14d", TIER14D_ENGINE),
             ("engine", "14e", TIER14E_ENGINE),
+            ("engine", "15a", TIER15A_ENGINE),
+            ("engine", "15b", TIER15B_ENGINE),
+            ("engine", "15c", TIER15C_ENGINE),
+            ("engine", "15d", TIER15D_ENGINE),
+            ("engine", "16a", TIER16A_ENGINE),
         )
         for assumption in registry
     ]
@@ -755,12 +765,19 @@ def assumptions_behind(failure):
     function that raised it, kept to those the registry names that function as
     enforcing where it names any. A failure raised where nothing is cited is read
     through the failures that caused it, and then through its whole traceback,
-    the innermost registered enforcer first. [] when no enforcer is found."""
+    the innermost registered enforcer first. [] when no enforcer is found.
+
+    A failure raised by enforce carries its ids as `assumption_ids` (A0.49), read before any
+    line scan: the raise sits inside enforce, whose own line cites none."""
     enforcers, seen, chain = _enforcers(), set(), []
     while failure is not None and id(failure) not in seen:
         seen.add(id(failure))
         chain.append(failure)
         failure = failure.__cause__ or failure.__context__
+    for each in chain:  # the failure itself first, then each cause
+        carried = getattr(each, "assumption_ids", None)
+        if carried:
+            return list(carried)
     for each in chain:  # the raise site of the failure, then of each cause
         found = _cited_at_raise(each, enforcers)
         if found:

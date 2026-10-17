@@ -174,11 +174,55 @@ may be set beside one measurement: Newton's and Einstein's predictions of Mercur
     estimate, is 1.216e22 Pa, 0.938 of the demanded mean pressure.
 ## Tier 17b: the electron's anomaly and alpha
 
-- The electron's anomaly a_e = (g - 2)/2 is `ELECTRON_ANOMALY["a_e"]` in `simulation/datasets/electron_anomaly.py`:
+- The electron's anomaly a_e = (g - 2)/2 is one record, `records.G_FACTOR_ANOMALY` in
+  `engine/tier0_kinematics_scalar/records.py`, read by Tiers 16b and 17b (`ELECTRON_ANOMALY["a_e"]` in
+  `simulation/datasets/electron_anomaly.py` is the same object):
   0.00115965218059 with standard uncertainty 1.3e-13, from Fan, Myers, Sukra and Gabrielse, Phys. Rev. Lett. 130,
   071801 (2023), eq. (6), printed as g/2 = 1.001 159 652 180 59 (13) [0.13 ppt].
-- alpha^-1 = 137.035 999 177 (21) is CODATA 2022 (Tiesinga et al., Rev. Mod. Phys. 97, 025002, 2025), as NIST
+- alpha^-1 = 137.035 999 177 (21) is CODATA 2022 (Mohr, Newell, Taylor and Tiesinga, Rev. Mod. Phys. 97, 025002, 2025), as NIST
   prints it. The engine reads it from `engine/tier17b_qed/constants.py`, and `tests/test_tier17b_data.py` checks
   the engine against the record. CODATA 2018 (137.035 999 084 (21)) is superseded and not used.
+- The QED coefficients A3, A4, A5 and the mass-dependent, hadronic and weak terms are records in
+  `engine/tier17b_qed/constants.py` (`QED_TERMS`), each with its source and its printed least count or standard
+  uncertainty; A5 is printed 6.675 (192) in eq. 16 and 6.678 in the abstract of Aoyama, Kinoshita and Nio (2018), and
+  the record takes eq. 16's, with the abstract's figure in its note.
 - The theory's sigma is not a measurement: it is the propagated alpha uncertainty; the notes
   (`docs/tier_notes/tier17b.md`).
+
+## Pulsar timing: PSR B1913+16 (Tier 15d)
+
+The Hulse-Taylor binary pulsar is set against the quadrupole formula in Tier 15d. Its figures are in
+`simulation/datasets/hulse_taylor.py`, each with its standard uncertainty as Weisberg and Huang print it
+(arXiv:1606.02744, read 2026-10-12; doi:10.3847/0004-637X/829/1/55, Crossref-confirmed):
+
+| Figure | Value | Standard uncertainty | Where in the paper |
+| --- | --- | --- | --- |
+| Pulsar mass | 1.438 M_⊙ | 0.001 | abstract, Section 5 |
+| Companion mass | 1.390 M_⊙ | 0.001 | abstract, Section 5 |
+| Orbital period P_b | 0.322997448918 d = 27 906.979586515 s | 3 × 10⁻¹² d = 2.6 × 10⁻⁷ s | Table 2 |
+| Eccentricity e | 0.6171340 | 4 × 10⁻⁷ | Table 2 |
+| Periastron advance ω̇ | 4.226585 deg/yr | 4 × 10⁻⁶ deg/yr | Table 2 |
+| Einstein delay γ | 0.004307 s | 4 × 10⁻⁶ s | Table 2 (column headed ms, value in s) |
+| Observed Ṗ_b | −2.423 × 10⁻¹² | 0.001 × 10⁻¹² | Table 2 |
+| Galactic Ṗ_b | −0.025 × 10⁻¹² | 0.004 × 10⁻¹² | Section 4.1 |
+| Intrinsic Ṗ_b | −2.398 × 10⁻¹² | 0.004 × 10⁻¹² | Section 4.1, eq. 15 |
+| Observed over predicted | 0.9983 | 0.0016 | abstract, Section 5 |
+
+The paper's printed prediction, −2.40263 × 10⁻¹² with 0.00005 × 10⁻¹², is not a row: it is a prediction, and
+Tier 15d computes its own from ω̇, γ, P_b and e, which carries the masses' anticorrelation (A15d.2), and
+reproduces it: −2.40263 × 10⁻¹² with 0.00006 × 10⁻¹².
+
+## Gravitational waves: GW150914 (Tier 15d)
+
+The binary black hole merger GW150914 is set against the leading-order chirp (`engine/tier15d_waves/chirp.py`).
+
+- Source-frame masses 36 (+5, −4) and 29 (+4, −4) solar masses; redshift z = 0.09 (+0.03, −0.04). Medians with 90%
+  credible intervals, including systematic errors (Abbott et al., PRL 116, 061102, 2016, Table I; Crossref
+  doi:10.1103/PhysRevLett.116.061102; text read from arXiv:1602.03837 on 2026-10-12). A 90% half-width is taken as
+  1.6449 standard uncertainties, a Gaussian assumption; the paper prints no covariance, so the inputs are independent.
+- Detector-frame chirp mass: 𝓜 = (1 + z) 𝓜(36, 29) = 30.6 solar masses, with standard uncertainty about 1.8. The paper
+  prints "M ≃ 30 M⊙" for it, with no interval.
+- The signal rises from 35 to 150 Hz in about 0.2 s (the same paper, the paragraph after Fig. 1), with no interval.
+  Leading order from 35 Hz gives τ = 0.165 s with a standard uncertainty of 0.016 s from the chirp mass alone. It is
+  not the paper's calculation, and no σ verdict is drawn: at 35 Hz v/c is 0.34, outside A15d.3's controlled bound
+  (3.8 Hz for this chirp mass), and the 1PN and 1.5PN terms are +0.44 and −0.77 of the leading term.

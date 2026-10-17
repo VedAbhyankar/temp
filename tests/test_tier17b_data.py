@@ -47,3 +47,18 @@ def test_hbar_c_follows_from_the_exact_si_values_of_h_c_and_e():
 
 def test_the_classical_electron_radius_is_the_codata_2022_value():
     assert CLASSICAL_ELECTRON_RADIUS_FM == pytest.approx(2.8179403205, rel=1e-9)
+
+
+def test_the_qed_terms_are_records_and_the_notes_print_them():
+    from pathlib import Path
+
+    from engine.tier0_kinematics_scalar import records
+    from engine.tier17b_qed.constants import QED_TERMS
+
+    assert ELECTRON_ANOMALY["a_e"] is records.G_FACTOR_ANOMALY  # one record with Tier 16b
+    notes = (Path(__file__).resolve().parents[1] / "docs/tier_notes/tier17b.md").read_text(encoding="utf-8")
+    for printed in ("1.181 241 456", "-1.912 245 764", "6.675 (192)", "+2.747 6e-12", "+1.692 7 (120)e-12",
+                    "+0.030 53 (23)e-12"):
+        assert printed in notes, printed
+    assert QED_TERMS["A5"].sigma.value == 0.192 and QED_TERMS["A3"].basis == "maximum"
+

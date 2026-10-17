@@ -50,6 +50,7 @@ from simulation.datasets.particles import PARTICLES
 from simulation.datasets.planets import ORBITS
 from simulation.datasets.pendulums import PENDULUMS
 from simulation.datasets.predictions import MERCURY, PREDICTIONS
+from simulation.datasets.gravity_clocks import GRAVITY_CLOCKS
 from simulation.datasets.relativity import RELATIVITY
 from simulation.datasets.roemer import ROEMER
 from simulation.datasets.tycho import TYCHO_MARS
@@ -60,6 +61,8 @@ from simulation.datasets.seconds_pendulum import KATER
 from simulation.datasets.third_law import THIRD_LAW
 from simulation.datasets.thermal import THERMAL
 from simulation.datasets.tides import TIDES
+from simulation.datasets.gw150914 import GW150914
+from simulation.datasets.hulse_taylor import HULSE_TAYLOR
 from simulation.datasets.trojans import TROJANS
 from simulation.datasets.transport import TRANSPORT
 from simulation.datasets.sound import ARGON_SOUND, SOUND
@@ -69,7 +72,9 @@ from simulation.datasets.rotation_in_space import ROTATION_IN_SPACE
 from simulation.datasets.ice_restitution import ICE_RESTITUTION
 from simulation.datasets.nuclei import NUCLEI
 from simulation.datasets.alpha_decay import ALPHA_DECAY
-from simulation.datasets.nuclei import NUCLEI
+from simulation.datasets.mercury_perihelion import MERCURY_PERIHELION
+from simulation.datasets.light_deflection import SUN_BENDS_LIGHT_DATA
+from simulation.datasets.shapiro_delay import SHAPIRO_DELAY_DATA
 
 DATASETS = (
     GRAVITATION,
@@ -101,11 +106,14 @@ DATASETS = (
     ICE_RESTITUTION,
     NUCLEI,
     ALPHA_DECAY,
-    NUCLEI,
+    MERCURY_PERIHELION,
+    SUN_BENDS_LIGHT_DATA,
+    SHAPIRO_DELAY_DATA,
     CHAOS,
     DESCENTS,
     PARTICLES,
     RELATIVITY,
+    GRAVITY_CLOCKS,
     SOUND,
     ARGON_SOUND,
     SOUND_HISTORY,
@@ -146,6 +154,8 @@ DATASETS = (
     GHIA_1982,
     DAVISSON_GERMER_1927,
     TONOMURA_1989,
+    HULSE_TAYLOR,
+    GW150914,
 )
 
 

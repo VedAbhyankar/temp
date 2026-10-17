@@ -17,6 +17,10 @@ from simulation import presets
 from simulation.presets import saved_runs
 
 SAVED = [preset for preset in presets.ALL if preset.saved is not None]
+SAVED_STOPS = {key: "73" for key in ("EUCLIDEAN_ORBIT", "TAXICAB_ORBIT_BY_POTENTIAL", "TAXICAB_ORBIT_BY_FORCE")}
+SAVED_STOPS["THREE_BODY_CAPTURE"] = "3888000"
+SAVED_STEPS = {key: 14600 for key in ("EUCLIDEAN_ORBIT", "TAXICAB_ORBIT_BY_POTENTIAL", "TAXICAB_ORBIT_BY_FORCE")}  # 73 s of 5 ms steps
+SAVED_STEPS["THREE_BODY_CAPTURE"] = 6480
 
 
 def test_every_saved_run_is_in_the_repository_with_its_seed_its_stop_and_its_code():
@@ -24,17 +28,18 @@ def test_every_saved_run_is_in_the_repository_with_its_seed_its_stop_and_its_cod
         "EUCLIDEAN_ORBIT",
         "TAXICAB_ORBIT_BY_POTENTIAL",
         "TAXICAB_ORBIT_BY_FORCE",
+        "THREE_BODY_CAPTURE",  # b79da118: the Moon's capture, 45 days, 6480 steps of 600 s
     }
     for preset in SAVED:
         found = saved_runs.load(preset.key)
         assert found is not None, preset.key
         assert found["key"] == preset.key and found["seed"] == preset.saved.seed
-        assert found["stop"] == preset.saved.stop == "73"
+        assert found["stop"] == preset.saved.stop == SAVED_STOPS[preset.key]
         assert len(found["code"]) == 64  # a SHA-256 in hexadecimal
         assert found["frames"][0]["t"] == 0.0
         assert found["moments"][-1]["label"] == "end"
-        assert found["moments"][-1]["time"]["value"] == pytest.approx(73.0, abs=1e-9)
-        assert found["steps"] == 14600  # 73 s of 5 ms steps
+        assert found["moments"][-1]["time"]["value"] == pytest.approx(float(found["stop"]), abs=1e-9)
+        assert found["steps"] == SAVED_STEPS[preset.key]
         labels = [m["label"] for m in found["moments"][:-1]]
         assert labels == [f"at {float(m)} s" for m in preset.saved.moments]
 

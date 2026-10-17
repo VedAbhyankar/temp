@@ -8,7 +8,7 @@ The *simulation* is a scene stepped forward, step by step, by an integrator. A *
 
 ## Status
 
-Every tier of the specification from 0 to 13b is on `main` with its engine package, presets and lesson, with two exceptions: Tier 11b has its engine, its Scene support and its data, and no presets or lesson yet; Tier 13a has its slices 13a.0 to 13a.2.2 and its flows as Scene systems. The tiers beyond the specification (14a to 19) are built on their own branches, most of them passed Opus review on their physics, and from 2026-10-16 they merge into `main` one at a time in tier order, each by its own gate (owner item 110); on `main` so far: 14a to 14e. See `HANDOVER.md` section 8 and `docs/plans/tier15_onward.md` for the larger scope; all work now is the rigour sweep (`docs/plans/rigor_sweep.md`, `docs/RIGOR_AUDIT.md`).
+Every tier of the specification from 0 to 13b is on `main` with its engine package, presets and lesson, with two exceptions: Tier 11b has its engine, its Scene support and its data, and no presets or lesson yet; Tier 13a has its slices 13a.0 to 13a.2.2 and its flows as Scene systems. The tiers beyond the specification (14a to 19) are built on their own branches, most of them passed Opus review on their physics, and from 2026-10-16 they merge into `main` one at a time in tier order, each by its own gate (owner item 110); on `main` so far: 14a to 14e, 15a to 15d, 16a. See `HANDOVER.md` section 8 and `docs/plans/tier15_onward.md` for the larger scope; all work now is the rigour sweep (`docs/plans/rigor_sweep.md`, `docs/RIGOR_AUDIT.md`).
 
 Tier 0, scalar kinematics (Galilean, 1D), is closed. Its bodies lie on one straight line, and each has a position, a velocity and an acceleration. One clock moves them all together by forward Euler. A *step* is one advance of the clock, and Euler declares the error it leaves out of each step. The *calculator* is the closed-form answer worked out from the formulas x = x₀ + v₀t + ½at² and their kin, and every step is checked against it. A *watch* asks when a body reaches a place or a speed, or when two bodies meet. Its answer is an *event*, and the simulation proves around it a *window*, the stretch of time the event surely lies in. An event is *validated* when its window holds the calculator's moment for it. Twenty-two presets, three of them thought experiments: Achilles and the tortoise, a chase on a moving deck, and one meeting on three worlds. See `docs/tier_notes/tier0.md`.
 
@@ -61,6 +61,16 @@ Tier 14c, spin and entanglement, starts from Gerlach and Stern's silver beam of 
 Tier 14d, quantum statistics, counts indistinguishable quanta where Tier 12 counted classical bodies. Its trigger is the Rayleigh–Jeans law: equipartition gives each cavity mode k T, so the energy below 1 THz at 2.72548 K is already 280 times Planck's total a T⁴. Bose's counting of photon states gives Planck's law, its peak at ν = 2.821439 k T/h, 160.229 GHz at COBE FIRAS's T = 2.72548 ± 0.00057 K (Fixsen 2009, the record `FIRAS`), and the total a T⁴ = 4.1747 × 10⁻¹⁴ J/m³ (no measured peak or total is recorded, so no verdict). Fermions fill their states to the Fermi energy, and a white dwarf is held up by that degenerate pressure: Sirius B's mass, 1.018 ± 0.011 M_sun (Bond and colleagues 2017, the record `SIRIUS B`), lies below Chandrasekhar's limit of 1.456 M_sun for two mass units per electron, while a classical gas at 10⁷ K falls short of the pressure gravity demands by a factor of 115. Two presets: the black body beside FIRAS, and Sirius B. See `docs/tier_notes/tier14d.md` and its audit, `docs/rigor/tier14d_audit.md`.
 
 Tier 14e, nuclei, starts from the masses: the eight nuclei of the trigger weigh less than their protons and neutrons, by binding energies read from AME 2020's mass excesses (the record `NUCLEI`, each σ as the AME prints it). Weizsäcker's semi-empirical mass formula, its five terms fitted to the AME table, draws the binding curve, its peak near iron, and the fit's residual standard deviation is the model error carried beside each comparison. Gamow's tunnelling through the Coulomb barrier gives the Geiger–Nuttall law: the logarithm of an alpha emitter's half-life falls as Z/√Q, set against fifteen even-even emitters of NUBASE 2020 (the record `ALPHA_DECAY`), where Po-210 disagrees at 7.85σ with the line fitted to the other fourteen. Two presets: the binding-energy curve and Gamow's alpha decay. See `docs/tier_notes/tier14e.md` and its audit, `docs/rigor/tier14e_audit.md`.
+
+Tier 15a, clocks in gravity, opens general relativity's weak field. Two clocks at rest 22.5 m apart tick alike in Tier 13b, where a clock's rate is set by its speed alone; Pound and Rebka (1960) measured the difference of the two directions' frequency shifts up and down Harvard's tower, (5.13 ± 0.51) × 10⁻¹⁵ (the record `GRAVITY_CLOCKS`). The equivalence principle gives a clock where the potential is Φ the rate √(1 + 2Φ/c²), 1 + Φ/c² to first order with its remainder proven: 2(Φ_top − Φ_bottom)/c² = 4.9169 × 10⁻¹⁵, 0.42σ from the measurement, where Tier 13b's clocks give zero within a width of their own too wide to decide. A GPS clock over a day gains 38.543 μs on one on the equator by the height's share less the speed's, beside Ashby's 38.575 (a prediction, set beside as a statement). The tier re-opens 13b's A13.16: a planet's pull is accepted in a relativistic scene where its weak field holds, its next order carried as a model error. Two presets. See `docs/tier_notes/tier15a.md` and its partial audit, `docs/rigor/tier15a_audit.md`.
+
+Tier 15b, geodesics, starts from Mercury: Newton's law with every planet leaves Clemence's residual of 42.56 ± 0.94 arcseconds a century unexplained, 45σ (Clemence 1947 through Berche and Medina, the records `mercury` and `MERCURY_PERIHELION`). The orbit equation of the Schwarzschild metric, u'' + u = GM/L² + 3GM u²/c², run by RK4 for a century of 415 revolutions, advances the perihelion by 42.98051 arcseconds a century, its step-doubling and twin's-floor estimate 0.00006, within 0.5σ of the residual; the closed form 6πGM/(c²a(1 − e²)) gives 42.98048. Near a black hole of ten solar masses an orbit at 4 r_s precesses by 259° a revolution, and a particle released inside the innermost stable orbit plunges to the horizon in a proper time of 55.14 r_s/c, while its coordinate time grows without bound. Two presets. See `docs/tier_notes/tier15b.md` and its audit, `docs/rigor/tier15b_audit.md`.
+
+Tier 15c, light, bends a ray past the Sun. Newton's law, light as a particle at c, bends a ray at the Sun's limb by Soldner's 0.876 arcseconds; the null orbit of the Schwarzschild metric bends it by 1.751, twice as much. The 1919 eclipse measured 1.98 ± 0.12 at Sobral and 1.61 ± 0.30 at Príncipe, and VLBI measures γ = 0.99983 ± 0.00045 (the record `SUN_BENDS_LIGHT`, its 1919 conventions and VLBI's figure still to be read in the papers); the run's γ is 1 within 3 × 10⁻¹⁰, Soldner's 0. The Shapiro delay of a radar round trip grazing the Sun at an assumed geometry comes out near 256 μs, and the metric's γ − 1 = 0 is set beside Cassini's (2.1 ± 2.3) × 10⁻⁵ (the record `SHAPIRO_DELAY_CASSINI`). Every run figure is an estimate computed in floats. Two presets. See `docs/tier_notes/tier15c.md` and its partial audit, `docs/rigor/tier15c_audit.md`.
+
+Tier 15d, gravitational waves, starts from the Hulse–Taylor pulsar: under Newton's gravity a two-body orbit keeps its energy, so its period stays fixed, while PSR B1913+16's period shrinks at an intrinsic rate of (−2.398 ± 0.004) × 10⁻¹², 600σ from zero (Weisberg and Huang 2016, the record `HULSE_TAYLOR`). Peters and Mathews' quadrupole formula, with the masses found from the timing's ω̇ and γ, predicts −2.40263 × 10⁻¹² with its propagated range, 1.16σ from the measurement. The chirp of GW150914 gives its chirp mass from the frequency and its rate, set beside LIGO's figures (the record `GW150914`), with the post-Newtonian series' breakdown named. Two presets. See `docs/tier_notes/tier15d.md` and its gate audit, `docs/rigor/tier15d_audit.md`.
+
+Tier 16a, relativistic waves, starts where Tier 14a's E = p²/2m breaks: an electron packet of 1 MeV would move at 1.978 c. The Klein–Gordon equation, stepped by leapfrog on a grid, has the dispersion ω² = c²k² + ω_C² and a group velocity below c, 0.9411 c at 1 MeV, with the lattice's own group velocity in closed form. Dirac's equation in one dimension gives a free packet's zitterbewegung, its trembling at 2mc²/ħ, and Klein's step reflects a packet with the probability (7 − 3√5)/2 at the single energy, 0.1474 averaged over the packet, matched by the run's extrapolation. Every run figure is an estimate computed in floats. Engine and tests; no presets yet. See `docs/tier_notes/tier16a.md` and its gate audit, `docs/rigor/tier16a_audit.md`.
 
 The book, *Motion, Measured* ([`docs/book/index.html`](docs/book/index.html)), is the project's textbook, written apart from the per-tier lessons in the voice of a teacher, in nine parts whose chapters run along shared arcs (`docs/book/STYLE.md`, `docs/book/OUTLINE.md`). `python tools/build_book.py` builds it from `docs/book/src/`: sections, equations, figures, worked examples and problems numbered across the book, margin notes, figures drawn from the engine's own numbers, applets that run a port of the engine's arithmetic in the browser, and a card for every preset with its command. The contents page lists every part, the chapters written and those in preparation. [`docs/book/README.md`](docs/book/README.md) says how to write a chapter.
 
@@ -235,6 +245,25 @@ engine/tier14e_nuclei/            nuclei
     binding.py       binding energies from atomic mass excesses
     semf.py          the semi-empirical mass formula and its fit
     alpha.py         Gamow's tunnelling and the Geiger-Nuttall law
+engine/tier15a_clocks_in_gravity/ clocks in gravity
+    metric.py        the weak-field metric and the Newtonian potential, its next order
+    clocks.py        a clock's rate at rest, the first-order shift with its proven remainder, proper time along a path
+    schwarzschild.py the exact static clock outside a mass
+engine/tier15b_geodesics/         geodesics of the Schwarzschild metric
+    orbit.py         the orbit equation in u = 1/r and its RK4 step
+    perihelion.py    a run's perihelia, the advance per orbit and per century, the closed form
+    radii.py         the effective potential, the circular orbits and the innermost stable one
+    plunge.py        a fall inside the innermost stable orbit, in proper and coordinate time
+engine/tier15c_light/             light in the Sun's field
+    deflection.py    the null orbit's deflection, Soldner's half, the series, γ from a deflection
+    shapiro.py       the Shapiro delay along the null geodesic, its closed form and the metric's γ
+engine/tier15d_waves/             gravitational waves
+    inspiral.py      Peters and Mathews' period derivative, the masses from the timing, the periastron shift
+    chirp.py         a chirp's frequency, its rate, the chirp mass and the time to coalescence
+engine/tier16a_relativistic/      relativistic waves
+    klein_gordon.py  the Klein-Gordon equation by leapfrog, its dispersion and the lattice group velocity
+    dirac.py         Dirac's equation in one dimension, a packet's zitterbewegung
+    klein.py         a Dirac packet at a potential step, Klein's reflection
 simulation/       the scene, its readings and its presets; the standard library and the engine
     scene.py         bodies on one clock, in 1, 2 or 3 axes; watches, events, proven windows
     contacts.py      Tier 7's pipeline in a scene: restitution, pairs, the contact log
@@ -570,6 +599,42 @@ python3 -m pytest tests/test_tier14d_fermions.py tests/test_tier14d_presets.py  
 ```
 python3 -m pytest tests/test_tier14e_trigger.py            # the trigger: nuclei weigh less than their parts
 python3 -m pytest tests/test_tier14e_semf.py tests/test_tier14e_alpha.py tests/test_tier14e_presets.py
+```
+
+## Verify Tier 15a
+
+```
+python3 -m pytest tests/test_tier15a_trigger.py            # the trigger: Pound and Rebka against Tier 13b's clocks
+python3 -m pytest tests/test_tier15a_metric.py tests/test_tier15a_clocks.py tests/test_tier15a_presets.py
+python3 -m pytest tests/test_tier15a_relaxation.py tests/test_tier15a_assumptions.py   # A13.16 re-opened
+```
+
+## Verify Tier 15b
+
+```
+python3 -m pytest tests/test_tier15b_trigger.py            # the trigger: Mercury's residual after the planets
+python3 -m pytest tests/test_tier15b_orbit.py tests/test_tier15b_radii.py tests/test_tier15b_plunge.py tests/test_tier15b_assumptions.py
+```
+
+## Verify Tier 15c
+
+```
+python3 -m pytest tests/test_tier15c_trigger.py            # the trigger: Soldner's half against 1919
+python3 -m pytest tests/test_tier15c_shapiro.py tests/test_tier15c_shapiro_preset.py tests/test_tier15c_assumptions.py
+```
+
+## Verify Tier 15d
+
+```
+python3 -m pytest tests/test_tier15d_inspiral.py           # the trigger: the Hulse-Taylor pulsar's decay
+python3 -m pytest tests/test_tier15d_chirp.py tests/test_tier15d_gw150914.py tests/test_tier15d_presets.py tests/test_tier15d_assumptions.py
+```
+
+## Verify Tier 16a
+
+```
+python3 -m pytest tests/test_tier16a_trigger.py -rx        # the trigger: 1.978 c from E = p^2/2m
+python3 -m pytest tests/test_tier16a_klein_gordon.py tests/test_tier16a_dirac.py tests/test_tier16a_klein.py
 ```
 
 ## The correctness guide
