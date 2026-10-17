@@ -126,7 +126,9 @@ detail is `docs/plans/rigor_sweep.md`, section 7). `docs/plans/status.md` gives 
 | 14c | Spin and entanglement: Stern and Gerlach, spinors, the singlet, Bell's inequality | main | On main 2026-10-16 (item 110). 2 presets. | Opus audit done (`docs/rigor/tier14c_audit.md`, D1 to D18); D6, D3/D11/D13's labels, D12's label and the registry rows done at the merge, the rest open |
 | 14d | Quantum statistics: Planck against Rayleigh–Jeans, FIRAS, the Fermi gas, white dwarfs | main | On main 2026-10-16 (item 110), gate-reviewed by review lane B. 2 presets. | Opus audit done (`docs/rigor/tier14d_audit.md`); its gate review's fixes in, the rest open |
 | 14e | Nuclei: binding from AME 2020, Weizsäcker's formula, Gamow's alpha decay against NUBASE 2020 | main | On main 2026-10-16 (item 110), gate-reviewed by review lane B. 2 presets. | Opus audit done (`docs/rigor/tier14e_audit.md`); its gate review's fixes in, the rest open |
-| 15a to 15d | Clocks in gravity, geodesics, light, gravitational waves | branches | First slices built, physics passed review (15d's slice 3 saved) | Opus audit queued |
+| 15a | Clocks in gravity: the weak field, Pound and Rebka, GPS | main | On main 2026-10-17 (item 110), with 13b's A13.16 re-opened (item 112). 2 presets. | partial Opus audit (`docs/rigor/tier15a_audit.md`); D1, D7's label and D8's wording done at the merge, the rest open |
+| 15b | Geodesics: Mercury's perihelion, black-hole orbits, the plunge | main | On main 2026-10-17 (item 110). 2 presets. | partial Opus audit (`docs/rigor/tier15b_audit.md`); D5's label, D7's label and D12's records done at the merge, the rest open |
+| 15c, 15d | Light, gravitational waves | branches | First slices built, physics passed review (15d's slice 3 saved) | 15c partial audit; 15d queued |
 | 16a, 16b | Klein–Gordon and Dirac; hydrogen's fine structure | branches | Built, physics passed review | private DFT (`mathematics_advanced.md` 2.3); Opus audit queued |
 | 17a to 17d | A lattice field, QED as calculators, lattice Monte Carlo, the standard model | branches | 17a, 17b passed review; 17c and 17d saved mid-work | gauge links (2.6); Opus audit queued |
 | 18a | Cosmology: the expansion's history | branch | Built, physics passed review; galaxies as bodies cut off | Opus audit queued |
@@ -350,6 +352,15 @@ State of the work when it stopped:
 - 2026-10-16, merge lane. Tier 14e merged from `prep/tier14e` at d70b60e5, gate-reviewed by review lane B (Po-210
   against the line of the other fourteen, 7.85σ; figures labelled); `NUCLEI` joined the datasets' catalogue and
   `docs/DATA.md`; open: the audit's other findings. Tiers 14a to 14e are all on `main`.
+- 2026-10-16, merge lane. Tier 14c's σ gaps moved from the view into the readings (`fix/tier14c-viz-sigma`).
+- 2026-10-17, merge lane. Tier 15a merged from `prep/tier15a` (96651f04) with 13b's A13.16 re-opened: its
+  truncation bounds moved outward past their roundings (D1); the GPS satellite labelled a clock on a straight
+  line at the orbit's speed (D7); Pound and Rebka's flat row named undecidable by its range, with Tier 13b's
+  Sprint 20 opened to narrow the clocks' width; open: the audit's other findings, D9 first.
+- 2026-10-17, merge lane. Tier 15b merged from `prep/tier15b` (13a4a424): Clemence's figures read from the records
+  in the trigger, the invented σ of Einstein's 42.98 removed, Mercury's GM read from DE440's record (D12); the run's
+  width and the plunge's error labelled estimates (D5, D7); a duplicate `NUCLEI` in the datasets' catalogue, left
+  by the 14e merge, removed; open: the audit's other findings, Sprint 5 first.
 
 The other sessions of the first account, all idle (the new account cannot reach them; the owner can):
 
