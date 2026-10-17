@@ -328,19 +328,28 @@ The Patriot's second question now has its answer. Suppose the register had kept 
 
 A range answers for every rounding a computation makes. It cannot answer for a number that is right in every digit and wrong in kind.
 
-## Dimensions {#sec:dimensions}
+## A number of something {#sec:dimensions}
+
+On 23 September 1999 NASA's Mars Climate Orbiter fired its engine to enter orbit around Mars and was not heard from again. The Mishap Investigation Board found that a ground program, "Small Forces", had written the impulses of the craft's thruster firings into a file in pound-force seconds where the interface specification required newton seconds, so that the navigation software underestimated each impulse by a factor of 4.45.[@mco1999phase1, 6, 14, 16] The orbit determined from the undersized impulses placed the craft higher than it was. The estimates made afterwards put its closest approach to Mars at 57 km, against 80 km as the lowest it could survive ({{ref:fig:mco}}).[@mco1999phase1, 13–14] Every number in the file may have been right to its last digit. What it lacked was the statement of what it was a number of.
+
+::: figure mco
+{{svg:ch01.mco_periapsis}}
+The Mars Climate Orbiter's first closest approach to Mars fell, estimate by estimate, below the altitude the craft could survive. Each bar is one altitude of the Mishap Investigation Board's Phase I report, labelled at the left with what it is and at its end with its value. The last trajectory correction aimed for 226 km; orbit determination in the week before gave 150 to 170 km, the lighter part of its bar; an hour before orbit insertion, 110 km. The dashed upright line and its bar mark 80 km, the lowest altitude the craft could survive; the bottom bar is the estimate made afterwards with the small forces read in newton seconds, 57 km.
+:::
 
 A number in physics is a number of something. Every quantity has a *dimension*, a product of powers of the base dimensions,
 
 [q] = L^a T^b M^c I^d Θ^e,  {#eq:dimension}
 
-with whole exponents: length L, time T and mass M for mechanics, electric current I, and temperature Θ. Every value is held in the SI unit of its dimension: metres, seconds, kilograms, amperes, kelvins and their products. Three rules follow from what a dimension means. Quantities add, subtract and compare only when their dimensions are equal, so 20 m + 2 s is refused, and so is a comparison of a length with a time. Products and quotients add and subtract the exponents, so a length divided by a time squared is an acceleration, L T⁻². And a function such as the sine takes only a dimensionless argument, since its series adds powers of the argument, x − x³/3! + …, which would otherwise add a length to a length cubed.
+with whole exponents: length L, time T and mass M for mechanics, electric current I, and temperature Θ. A quantity is held in the SI unit of its dimension, metres, seconds, kilograms, amperes, kelvins and their products, so that its number says how many of that unit it holds. Three rules follow from what a dimension means. Quantities add, subtract and compare only when their dimensions are equal, so 20 m + 2 s is refused, and so is a comparison of a length with a time. Products and quotients add and subtract the exponents, so a length divided by a time squared is an acceleration, L T⁻². And a function such as the sine takes only a dimensionless argument: its value at an angle x is approached by the sums x, x − x³/6, x − x³/6 + x⁵/120, …, which add powers of x, and a length could not be added to a length cubed.
+
+A check of dimensions would have passed the orbiter's file. A pound-force second and a newton second are both impulses, of dimension M L T⁻¹. What the check cannot see is a unit. One unit for each dimension, and no other, closes that door: a value in pound-force seconds can then enter a computation only through a conversion written out, 1 lbf = 0.45359237 kg × 9.80665 m/s², both factors exact by definition.[@nist2008sp811, 53 nn22–23] As quantities their product is {{eval:ch01.written(ch01.pound_force())}}, the range {{eval:ch01.ends(ch01.pound_force())}}, which holds the exact 4.4482216152605 N; the board's 4.45 is that factor rounded to three figures. The second factor is the g of {{ref:sec:four}}.
 
 ::: sim
-`Dimension` in `engine/tier0_kinematics_scalar/quantity.py` holds the five exponents; adding quantities of different dimensions raises `DimensionError` (A0.5, A0.6). Current entered with the fields (A0.41) and temperature with many bodies (A0.42).
+`Dimension` in `engine/tier0_kinematics_scalar/quantity.py` holds the five exponents; adding quantities of different dimensions raises `DimensionError` (A0.5, A0.6). Current entered with the fields (A0.41) and temperature with many bodies (A0.42). [The Mars Climate Orbiter's impulses](preset:MARS_CLIMATE_ORBITER) gives two craft the same file of thruster firings, one read in lbf s as flown and one read in N s as navigated; the second receives each impulse short by the share {{eval:number(ch01.unmodelled_share().value, 4)}}, 1 − 1/4.4482216152605, and falls behind the first. The board's figures are the record `MARS_CLIMATE_ORBITER` in `simulation/datasets/mars_climate_orbiter.py`.
 :::
 
-The rules are a tool in their own right. Suppose that the time t a body takes to fall from rest through a height h depends on h and on the acceleration g of falling bodies, and on nothing else. Then t = C h^α g^β for some dimensionless number C and exponents α and β, and the dimensions of the two sides must match:
+The rules are also a tool for finding a law. Suppose that the time t a body takes to fall from rest through a height h depends on h and on the acceleration g of falling bodies, and on nothing else. Then t = C h^α g^β for some dimensionless number C and exponents α and β, and the dimensions of the two sides must match:
 
 T = L^α (L T⁻²)^β = L^{α+β} T^{−2β}.  {#eq:dimension-match}
 
@@ -348,16 +357,9 @@ Matching the powers of T gives β = −½, and matching the powers of L gives α
 
 t = C √(h/g).  {#eq:fall-scaling}
 
-Without solving any equation of motion, equation {{num:eq:fall-scaling}} says that a fall four times as high takes twice as long, that the mass of the body cannot enter (no other quantity could cancel its kilograms), and that a fall on the Moon, where g is six times smaller, takes √6 times as long from the same height. Walter Lewin{{index:Lewin, Walter}} opens MIT's introductory mechanics course with this argument and tests it by dropping an apple from 3.000 m and from 1.500 m.[@lewin1999lecture1] What dimensions cannot supply is the number C. {{ref:ch:2}} finds it from the law of fall: C = √2.
+Without solving any equation of motion, equation {{num:eq:fall-scaling}} says that a fall four times as high takes twice as long, that the mass of the body cannot enter (no other quantity could cancel its kilograms), and that a fall on the Moon, where g is six times smaller, takes √6 times as long from the same height. It is the form of the formula used in {{ref:ex:fall-time}}, found from the dimensions alone. Walter Lewin{{index:Lewin, Walter}} opens MIT's introductory mechanics course with this argument and tests it by dropping an apple from 3.000 m and from 1.500 m.[@lewin1999lecture1] What dimensions cannot supply is the number C; {{ref:ch:2}} finds it from the law of fall, C = √2.
 
-A dimension check catches one kind of error and only that kind. On 23 September 1999 NASA's Mars Climate Orbiter fired its engine to enter orbit around Mars and was not heard from again. The Mishap Investigation Board found that a ground program, "Small Forces", had written the impulses of the craft's thruster firings into a file in pound-force seconds where the interface specification required newton seconds, so that the navigation software underestimated each impulse by a factor of 4.45.[@mco1999phase1, 6, 14, 16] The orbit determined from the undersized impulses placed the craft higher than it was. The estimates made afterwards put its closest approach to Mars at 57 km, against 80 km as the lowest it could survive ({{ref:fig:mco}}).[@mco1999phase1, 13–14]
-
-::: figure mco
-{{svg:ch01.mco_periapsis}}
-The Mars Climate Orbiter's first closest approach to Mars fell, estimate by estimate, below the altitude the craft could survive. The altitudes are those of the Mishap Investigation Board's Phase I report. The last trajectory correction aimed for 226 km; orbit determination in the following week gave 150 to 170 km, and an hour before orbit insertion 110 km. The lowest altitude the craft could survive was 80 km (dashed). Navigation estimates made afterwards, with the small forces read in newton seconds, gave 57 km.
-:::
-
-A pound-force second and a newton second are both impulses, of dimension M L T⁻¹, and a check of dimensions passes either. What the check cannot see is a unit. One unit for each dimension, and no other, closes that door: a value in pound-force seconds can then enter a computation only through a conversion written out, 1 lbf = 0.45359237 kg × 9.80665 m/s², both factors exact by definition,[@nist2008sp811, 53 nn22–23] whose product as quantities is 4.4482216152605 N with a radius of 10⁻¹⁵ N. The second factor is the g of {{ref:sec:four}}.
+A range answers for rounding, and a dimension with one unit answers for kind. Both concern what the computation does with its inputs. The inputs themselves, when they come from measurement, bring an error of another sort.
 
 ## Measured numbers {#sec:measured}
 

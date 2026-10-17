@@ -810,3 +810,10 @@ def gravitation():
     from engine.tier0_kinematics_scalar.records import CODATA_2022
 
     return CODATA_2022["gravitational constant"]
+
+
+def unmodelled_share():
+    """The share of each impulse the orbiter's navigation left out, 1 − 1/4.4482216152605."""
+    from simulation.presets.tier0_history import unmodelled_share as share
+
+    return share()
