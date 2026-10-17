@@ -63,7 +63,7 @@ def patriot_clock():
     points = [(h, float(s)) for h, s, _ in printed]
     body.append(dots(frame, points, "range", 3.6))
     for h, s, shift in printed[1:]:
-        body.append(text(frame.x(h) + 7, frame.y(float(s)) + 14, f"{shift} m", "start", "ink-2", 10))
+        body.append(text(frame.x(h) - 6, frame.y(float(s)) - 8, f"{shift} m", "end", "ink-2", 10))
     body.append(key(78, 48, [("range", "the GAO's figures, each with the gate's shift", "dot"),
                              ("truth", "n tenths x 0.1 x 2⁻²⁰ s, worked exactly")]))  # fmt: skip
     return svg(560, 290, "Time lost by the Patriot's clock against hours of running", "".join(body))
@@ -226,8 +226,8 @@ def verdicts():
         y = 3.4 - row * 0.85
         body.append(segment(frame.x(prediction.lower), frame.y(y), frame.x(prediction.upper),
                             frame.y(y), "range", 3))  # fmt: skip
-        body.append(text(frame.x(prediction.lower) - 6, frame.y(y) + 4,
-                         f"{verdict.verdict}: least {verdict.least:.1f}σ", "end", "ink-2", 10))  # fmt: skip
+        body.append(text(frame.x(prediction.upper) + 6, frame.y(y) + 4,
+                         f"{verdict.verdict}: least {verdict.least:.1f}σ", "start", "ink-2", 10))  # fmt: skip
     return svg(560, 200, "Agreement, tension and disagreement in standard uncertainties", "".join(body))
 
 
@@ -252,7 +252,7 @@ MCO_ALTITUDES = (
 def mco_periapsis():
     """The first periapsis altitudes the Phase I report gives, as horizontal bars; the
     week before insertion it gives a range, 150 to 170 km."""
-    frame = Frame(250, 20, 280, 150, (0, 240), (0, 5))
+    frame = Frame(250, 20, 260, 150, (0, 290), (0, 5))
     body = [frame.axes(ticks(0, 240, 40), [], "altitude of the first periapsis, km")]
     for i, (words, low, high) in enumerate(MCO_ALTITUDES):
         y = 4.5 - i
@@ -434,8 +434,8 @@ def log_scale():
         body.append(text(frame.x(value), y - 12, words, "middle", "truth", 10))
     zoom = Frame(40, 130, 480, 40, (1, 10), (0, 1), xlog=True)
     y2 = zoom.y(0.5)
-    body.append(segment(frame.x(1), y + 8, zoom.x(1), y2 - 24, "ink-3", 0.8, "3 3"))
-    body.append(segment(frame.x(10), y + 8, zoom.x(10), y2 - 24, "ink-3", 0.8, "3 3"))
+    body.append(segment(frame.x(1), y + 28, zoom.x(1), y2 - 24, "ink-3", 0.8, "3 3"))
+    body.append(segment(frame.x(10), y + 28, zoom.x(10), y2 - 24, "ink-3", 0.8, "3 3"))
     body.append(_rule(zoom.x(1), zoom.x(10), y2))
     for k in range(1, 11):
         body.append(_tick(zoom.x(k), y2, 6))
@@ -580,7 +580,7 @@ def archimedes_bounds():
             (2.0, inner, outer, "the 96-gons' ratios", "refuse"))  # fmt: skip
     for yv, a, b, words, ink in rows:
         body.append(segment(frame.x(float(a)), frame.y(yv), frame.x(float(b)), frame.y(yv), ink, 3))
-        body.append(text(frame.x(3.1416), frame.y(yv) - 8, words, "middle", ink, 10))
+        body.append(text(frame.x(3.1391), frame.y(yv) - 8, words, "start", ink, 10))
     body.append(segment(frame.x(math.pi), frame.y(0), frame.x(math.pi), frame.y(3.8), "truth", 1.4, "4 3"))
     body.append(text(frame.x(math.pi) + 4, frame.y(0.7), "π = 3.14159…", "start", "truth", 10))
     return svg(560, 224, "Archimedes's bounds on π, as polygons and as a range", "".join(body))
@@ -846,3 +846,49 @@ def fall_time_quoted():
     from engine.tier0_kinematics_scalar.quantity import sqrt as root
 
     return root(2 * quoted_height() / g_quantity())
+
+
+# Archimedes's doublings, Measurement of a Circle, Prop. 3, in Heath's edition (1897), pp. 94-98.
+# For the circumscribed polygons, OA : AT > n : 153, a lower bound on cot of the half-angle at the
+# centre; for the inscribed ones, AT : TB < n : d, an upper bound on the same cotangent. As printed:
+# 265, 571, 1162 1/8, 2334 1/4, 4673 1/2 over 153; 1351, 2911 over 780; 1823 over 240; 1007,
+# 2016 1/6 over 66.
+ARCHIMEDES_DOUBLINGS = (
+    (6, Fraction(265), 153, Fraction(1351), 780),
+    (12, Fraction(571), 153, Fraction(2911), 780),
+    (24, Fraction(9297, 8), 153, Fraction(1823), 240),
+    (48, Fraction(9337, 4), 153, Fraction(1007), 66),
+    (96, Fraction(9347, 2), 153, Fraction(12097, 6), 66),
+)
+
+
+def archimedes_rows():
+    """For each polygon: (sides, his lower bound on cot(π/n), cot(π/n), his upper bound), floats."""
+    rows = []
+    for n, outer, d_outer, inner, d_inner in ARCHIMEDES_DOUBLINGS:
+        rows.append((n, float(outer / d_outer), 1 / math.tan(math.pi / n), float(inner / d_inner)))
+    return rows
+
+
+def archimedes_table():
+    """The doublings as a Markdown table, his ratios as printed beside the cotangent they bound."""
+    printed = {
+        6: ("265 : 153", "1351 : 780"),
+        12: ("571 : 153", "2911 : 780"),
+        24: ("1162⅛ : 153", "1823 : 240"),
+        48: ("2334¼ : 153", "1007 : 66"),
+        96: ("4673½ : 153", "2016⅙ : 66"),
+    }
+    lines = [
+        "| Sides | Outside: radius to half-side, more than | cot(π/n) | Inside: chord to side, less than |",
+        "|---|---|---|---|",
+    ]
+    for n, low, exact, high in archimedes_rows():
+        outer, inner = printed[n]
+        lines.append(f"| {n} | {outer} = {low:.7f} | {exact:.7f} | {inner} = {high:.7f} |")
+    return "\n".join(lines)
+
+
+def arch(row, column):
+    """One figure of archimedes_rows(), to seven places, for the text's table."""
+    return f"{archimedes_rows()[row][column]:.7f}"
