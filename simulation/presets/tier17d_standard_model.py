@@ -119,8 +119,13 @@ def tree_w_mass_at(inverse_alpha):
 
 
 def counting_evidence(scene):
+    """The tree Γ_inv carries its model error (item 72): the radiative corrections it leaves out, estimated from the
+    Standard Model's Γ_inv as LEP quotes it (501.7 MeV) as |SM - tree|, as the Γ_Z row of z_width_evidence does."""
+    tree = 3 * one_neutrino_width()
+    correction = abs(ELECTROWEAK["SM invisible width"].value - tree)  # the tree's model error, a sourced estimate
     return [
-        ("Γ_inv at three kinds, tree level", 3 * one_neutrino_width(), ELECTROWEAK["invisible width"]),
+        ("Γ_inv at three kinds, tree level, its model error the SM's correction", tree.widened_by(correction),
+         ELECTROWEAK["invisible width"]),
         ("N_nu = 3, the Standard Model", Quantity(3.0, DIMENSIONLESS), ratio_method_measurement()),
         ("N_nu = 3, the Standard Model", Quantity(3.0, DIMENSIONLESS), ELECTROWEAK["N_nu"]),
     ]  # fmt: skip

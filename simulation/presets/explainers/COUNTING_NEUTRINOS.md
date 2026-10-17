@@ -25,7 +25,7 @@ scene.stop_at_time(decimal("1", SECOND))
 
 ### What it shows
 
-The three-kind invisible width, 497.648 MeV, lies 1.35 MeV below LEP's 499.0 MeV, which is 0.90σ. The two-kind width lies 111 σ below it and the four-kind width 110 σ above. A single neutrino kind is 165.9 MeV, a third of the invisible width, so the count is a division and not a fit: each kind is a step of about 166 MeV in a measurement good to 1.5 MeV.
+The three-kind invisible width, 497.648 MeV, lies 1.35 MeV below LEP's 499.0 MeV, which is 0.90σ before its model error; carried as that error, the Standard Model's correction, 4.05 MeV (LEP's SM 501.7 MeV less the tree's), keeps it in agreement. The two-kind width lies 111 σ below it and the four-kind width 110 σ above. A single neutrino kind is 165.9 MeV, a third of the invisible width, so the count is a division and not a fit: each kind is a step of about 166 MeV in a measurement good to 1.5 MeV.
 
 The ratio method gives 2.9877 with σ 0.0080. That is 1.5σ below three, 123σ from two and 126σ from four, and inside the 3σ band that counts as agreement. LEP's own N_ν = 2.9840 ± 0.0082 (eq. 7.8) is 2.0σ below three.
 
