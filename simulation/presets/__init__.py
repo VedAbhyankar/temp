@@ -78,6 +78,7 @@ from simulation.presets.tier15a import TIER15A_PRESETS
 from simulation.presets.tier15b import BLACK_HOLE_PRESETS, TIER15B_PRESETS
 from simulation.presets.tier15c import TIER15C_PRESETS
 from simulation.presets.tier15d import TIER15D_PRESETS
+from simulation.presets.tier16b_fine_structure import TIER16B_PRESETS
 from simulation.scene import Scene
 
 ALL = (
@@ -154,6 +155,7 @@ ALL = (
     + BLACK_HOLE_PRESETS
     + TIER15C_PRESETS
     + TIER15D_PRESETS
+    + TIER16B_PRESETS
 )
 
 __all__ = ["ALL", "Preset", "find_preset", "load"]

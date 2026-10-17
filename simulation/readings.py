@@ -111,6 +111,7 @@ from engine.tier15b_geodesics.assumptions import ASSUMPTIONS as TIER15B_ENGINE
 from engine.tier15c_light.assumptions import ASSUMPTIONS as TIER15C_ENGINE
 from engine.tier15d_waves.assumptions import ASSUMPTIONS as TIER15D_ENGINE
 from engine.tier16a_relativistic.assumptions import ASSUMPTIONS as TIER16A_ENGINE
+from engine.tier16b_fine_structure.assumptions import ASSUMPTIONS as TIER16B_ENGINE
 from simulation import relativity as relativistic
 from simulation.scene import ScheduledForce, Watch
 
@@ -741,6 +742,7 @@ def assumptions_held():
             ("engine", "15c", TIER15C_ENGINE),
             ("engine", "15d", TIER15D_ENGINE),
             ("engine", "16a", TIER16A_ENGINE),
+            ("engine", "16b", TIER16B_ENGINE),
         )
         for assumption in registry
     ]
