@@ -48,3 +48,6 @@ ASSUMPTIONS = (
         [f"{_ASSUME}test_an_endpoint_inside_the_impact_parameter_is_refused"],
     ),
 )
+
+TIER = "15c"  # the tier that first makes these assumptions (item 111: found by simulation/registry.py)
+LAYER = "engine"

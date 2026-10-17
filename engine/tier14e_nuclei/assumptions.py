@@ -49,3 +49,6 @@ ASSUMPTIONS = (
         ],
     ),
 )
+
+TIER = "14e"  # the tier that first makes these assumptions (item 111: found by simulation/registry.py)
+LAYER = "engine"

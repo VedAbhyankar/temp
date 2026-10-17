@@ -52,3 +52,6 @@ ASSUMPTIONS = (
         ],
     ),
 )
+
+TIER = "15b"  # the tier that first makes these assumptions (item 111: found by simulation/registry.py)
+LAYER = "engine"

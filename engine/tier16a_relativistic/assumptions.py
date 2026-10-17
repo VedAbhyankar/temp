@@ -51,3 +51,6 @@ ASSUMPTIONS = (
         ["tests/test_tier16a_klein.py::test_a_step_below_the_klein_threshold_is_refused"],
     ),
 )
+
+TIER = "16a"  # the tier that first makes these assumptions (item 111: found by simulation/registry.py)
+LAYER = "engine"
