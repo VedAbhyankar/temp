@@ -413,3 +413,12 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
      and a granular test follows the substance; a failing test is fixed when it shows physics, a preset or a figure
      wrong, and a pin that is only stale is updated as part of that work; reports lead with what changed in the
      physics, the presets and the text, and give counts only as context.
+118. The owner, 2026-10-17, on the book's form: a requirement that things fit "one page" is wrong. The book is one
+     continuous text covering the whole arc of physics in the paradigms the project has chosen, not a formulaic
+     presentation of section after section and chapter after chapter. The cut into chapters, the exercises, the
+     mathematical notes and the appendices come after the whole text is built; since the text is written in stretches,
+     each stretch is written with the whole book's long horizon in mind: what came before is taken up, what comes later
+     is prepared, a thread runs on across any cut. The coordinator's reading for the book lanes: headings are
+     provisional marks in one text; nothing is written to fill a chapter's form; exercises, problem sets, proofs set
+     apart and appendices wait for the whole; each stretch opens by reading the text before it and ends by leaving the
+     next stretch its question.
