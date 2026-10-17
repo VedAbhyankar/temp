@@ -546,7 +546,7 @@ def four_ways():
     low, high = place(q.value) - r, place(q.value) + r
     body.append(shade(frame, low, high, 0.2, 0.8, "range", 0.2))
     body.append(segment(frame.x(low), frame.y(0.85), frame.x(high), frame.y(0.85), "range", 2))
-    body.append(text(frame.x(place(q.value)), frame.y(0.85) - 8, f"the quantity: fl(9.80665) ± {r:.2f}", "middle", "range", 10))
+    body.append(text(frame.x(place(q.value)), frame.y(0.85) - 8, "the quantity: from the float below to the float above", "middle", "range", 10))
     x0 = frame.x(0)
     body.append(arrow(x0, y + 60, 0, -56, "truth", 1.6, 6))
     body.append(text(x0, y + 72, "the real 980665/100000, written 9.80665", "middle", "truth", 10))

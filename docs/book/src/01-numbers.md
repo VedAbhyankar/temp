@@ -111,49 +111,53 @@ A floating-point number is a tick on this ruler, and a real number between two t
 
 ## One number in four forms {#sec:four}
 
-One number runs through the whole book: the standard acceleration of gravity, 9.80665 m/s², fixed by convention, exact by definition, and the conversion factor between the kilogram-force and the newton.[@nist2008sp811, 53 n23] It appears in four forms that must be told apart before any of them is used.
+One number runs through the whole book: the standard acceleration of gravity, 9.80665 m/s², fixed by convention, exact by definition, and the conversion factor between the kilogram-force and the newton.[@nist2008sp811, 53 n23] It is a convention. The pull of the Earth at a real place differs from it by up to half a percent, and the book takes that pull from the planet wherever a body falls. Here it serves as a number, one that appears in four forms which must be told apart before any of them is used.
 
 The *exact real number* is the ratio 980665/100000, which in lowest terms is 196133/20000. It is a point of the number line. Its denominator, 20000 = 2⁵ × 5⁴, holds the prime 5.
 
 The *written decimal* is the string of digits 9.80665: a name for that real number in base ten, with five places after the point. It is exact as written, because the decimal ruler of spacing 10⁻⁵ has a tick at it. The same number has other names, 9.806650 and 196133/20000; the string is the name, and the real is what it names.
 
-The *binary64 float* is the number of the computer's format nearest to it. Since 196133/20000 has the factor 5 in its denominator, no binary fraction equals it, and the format holds the tick just below it,
+The *float* is the number of the machine's format that stands for it. The format this book computes in is *binary64*, the floating-point format of {{ref:sec:sizes}} with p = 53 significant bits; {{ref:sec:binary64}} says why. Since 196133/20000 has the factor 5 in its denominator, no tick of a binary ruler equals it, and the format holds the nearer of the two ticks around it. That tick is the real number's *rounded value*, written fl(x) for a real x:
 
 fl(9.80665) = 5520653160719109 × 2⁻⁴⁹,  {#eq:g-float}
 
-which in decimal, its digits grouped in threes, is 9.806 649 999 999 999 423 039 298 562 798 649 072 647 094 726 562 5, below the real by 5.77 × 10⁻¹⁶. {{ref:fig:bits}} draws its 64 bits as the machine holds them: one bit for the sign, eleven for the exponent and fifty-two for the significand.
+which in decimal, its digits grouped in threes, is {{eval:ch01.exact_decimal(float(ch01.G_EXACT))}}, below the real by {{eval:number(-ch01.g_float_gap()[0], 3)}}. {{ref:fig:bits}} draws its 64 bits as the machine holds them: one bit for the sign, eleven for the exponent and fifty-two for the significand.
 
 ::: figure bits
 {{svg:ch01.g_bits}}
-The binary64 number nearest 9.80665, bit by bit, read from the machine. The first bit is the sign, 0 for positive (pink). The next eleven hold the exponent with a bias of 1023: 10000000010₂ = 1026, so the power of two is 2³ (amber), and 9.80665 lies in the binade from 8 to 16. The last fifty-two are the significand's bits after its leading 1, which the format implies and does not store (blue). Together they give 5520653160719109 × 2⁻⁴⁹, the exact decimal written beneath.
+The binary64 number nearest 9.80665, bit by bit, read from the machine. The first cell is the sign, 0 for positive. The next eleven hold the exponent with a bias of 1023: 10000000010₂ = 1026, so the power of two is 2³, and 9.80665 lies in the binade from 8 to 16. The last fifty-two are the significand's bits after its leading 1, which the format implies and does not store. Each kind of field is labelled above or below its cells; a cell is shaded dark where its bit is 1. Together they give 5520653160719109 × 2⁻⁴⁹, the exact decimal written beneath.
 :::
 
-The *quantity* is a range with a unit. It holds the float as its midpoint, a radius large enough to reach the real number, and the unit metre per second squared:
-
-g = 9.80665 ± 8.9 × 10⁻¹⁶ m/s²,  {#eq:g-quantity}
-
-the stretch from 9.8066499999999985 to 9.8066500000000003 m/s². The real number lies inside it, 5.77 × 10⁻¹⁶ m/s² above the midpoint and within the radius of 8.88 × 10⁻¹⁶ m/s². {{ref:fig:four}} draws the four on one line, magnified ten million billion times.
-
-::: figure four
-{{svg:ch01.four_ways}}
-The exact real, its binary64 neighbours, and the quantity that holds the real, on one magnified line. Positions are in units of 10⁻¹⁶ m/s² from the real number 980665/100000, which the written decimal 9.80665 names (pink arrow). The binary64 number below it, fl(9.80665), lies 5.77 below; the next one above lies 12.0 above, the spacing there being 17.8. The blue bar is the quantity, fl(9.80665) ± 8.88, half the spacing, which reaches across the real number.
-:::
-
-Two words fix these relations, each on this number. The *unit in the last place*{{index:ulp}} of a float x, ulp(x), is the spacing of the format in x's binade. For binary64, with p = 53, a number between 2ᵉ and 2ᵉ⁺¹ has
+The spacing of the format where a float x lies has a name, the *unit in the last place*{{index:ulp}} of x, ulp(x). In binary64 a number between 2ᵉ and 2ᵉ⁺¹ has, by the spacing of {{ref:sec:sizes}} with p = 53,
 
 ulp(x) = 2^{e−52}.  {#eq:ulp}
 
-The number 9.80665 lies between 2³ and 2⁴, so ulp(9.80665) = 2⁻⁴⁹ = 1.78 × 10⁻¹⁵: the neighbours of the stored value are 1.78 × 10⁻¹⁵ below and above it. The *rounded value* fl(x) of a real number x is the float nearest to it. fl(9.80665) is equation {{num:eq:g-float}}, and its distance from the real, 5.77 × 10⁻¹⁶, is 0.32 ulp, within the half ulp that rounding to nearest allows. Relative to x the half ulp is at most 2⁻⁵³, which gives the *standard model* of rounding,
+The number 9.80665 lies between 2³ and 2⁴, so ulp(9.80665) = 2⁻⁴⁹ = {{eval:number(2.0**-49, 3)}}: the float below fl(9.80665) and the float above it each lie that far from it. The real number lies {{eval:number(-ch01.g_float_gap()[0], 3)}} above fl(9.80665) and {{eval:number(ch01.g_float_gap()[1], 3)}} below the next float, so the nearer tick is the lower one, at {{eval:number(-ch01.g_float_gap()[0] / 2.0**-49, 2)}} ulp. Rounding to the nearer tick never moves a number by more than half the spacing, half an ulp. Divided by the size of the number, which is at least 2ᵉ, half an ulp is at most 2^{e−53}/2ᵉ = 2⁻⁵³. Every real x between the least and the greatest normal number therefore obeys the *standard model* of rounding,
 
 fl(x) = x(1 + δ),  |δ| ≤ u = 2⁻⁵³,  {#eq:standard-model}
 
-for every x in the normal range; u ≈ 1.11 × 10⁻¹⁶ is the *unit roundoff*.{{index:unit roundoff}} For g the relative error is δ = −5.77 × 10⁻¹⁶/9.80665 = −5.88 × 10⁻¹⁷, about half of u. The radius of the quantity, equation {{num:eq:g-quantity}}, is half an ulp: the largest gap rounding can have left.
+where u ≈ 1.11 × 10⁻¹⁶ is the *unit roundoff*.{{index:unit roundoff}} For g the relative error is δ = {{eval:number(ch01.g_float_gap()[0] / 9.80665, 3)}}, about half of u.
+
+::: figure four
+{{svg:ch01.four_ways}}
+The exact real, its binary64 neighbours, and the quantity that holds the real, on one line magnified ten million billion times. Positions are in units of 10⁻¹⁶ m/s² from the real number 980665/100000, which the written decimal 9.80665 names; the arrow from below points at it. The three upright marks are binary64 numbers: fl(9.80665), {{eval:number(-ch01.g_float_gap()[0] * 1e16, 3)}} below the real, and its neighbours one spacing of {{eval:number(2.0**-49 * 1e16, 4)}} to either side. The shaded bar is the quantity, which runs from the float below fl(9.80665) to the float above it and reaches across the real number.
+:::
+
+The *quantity* is what the machine knows about the real number once it has stored the float: a range, with a unit. The real lies within half an ulp of fl(9.80665), on one side or the other, and the machine records only that it lies within half an ulp. The ends of a range must themselves be floats, so that the machine can hold them; half an ulp either side of fl(9.80665) lands midway between two floats, and each end is moved outward to the float beyond. The quantity's ends are the two neighbours of the stored float ({{ref:fig:four}}):
+
+g = [{{eval:f"{ch01.g_quantity().lower:.17g}"}}, {{eval:f"{ch01.g_quantity().upper:.17g}"}}] m/s².  {#eq:g-quantity}
+
+The real number lies inside, a little below the middle. Every quantity in this book carries its two ends in this way, together with a value inside them, here fl(9.80665), that a computation uses when it needs one number.
+
+A range written on a page in the form v ± r must hold the range the machine holds. The radius is written to two significant digits, as the international *Guide to the Expression of Uncertainty in Measurement* recommends for an uncertainty,[@jcgm2008gum, 7.2.6] and both figures are chosen so that the written stretch [v − r, v + r], read back exactly, holds the two stored ends; the radius is rounded up to its two digits. Written with the value to seventeen significant figures, the quantity above reads {{eval:ch01.written(ch01.g_quantity())}}; written to six, {{eval:ch01.written(ch01.g_quantity(), "g")}}. The second radius is larger because the shorter midpoint, 9.80665, lies a little above the middle of the range, so the written stretch must reach farther below it. Both hold the range, and both hold the real number.
 
 The four forms answer four questions. The real number is what the definition fixes. The decimal is how the definition is written. The float is what the machine stores and computes with. The quantity is what the machine knows about the real number after storing it: a stretch that holds it, with its unit.
 
 ::: sim
-`decimal("9.80665", METRE_PER_SECOND_SQUARED)` in `engine/tier0_kinematics_scalar/quantity.py` parses the string exactly, rounds it once to the nearest binary64 number and sets the radius to half an ulp there, 8.881784197001252 × 10⁻¹⁶ m/s², when the string has no exact binary form (A0.10); a decimal with an exact binary form, such as 0.5, gets radius zero. Each value is held in the SI unit of its dimension (A0.5, A0.6). The figure functions `ch01.four_ways` and `ch01.g_bits` in `tools/book_figures/ch01.py` read these numbers from the module as the book is built.
+`decimal("9.80665", METRE_PER_SECOND_SQUARED)` in `engine/tier0_kinematics_scalar/quantity.py` parses the string exactly, rounds it once to the nearest binary64 number, and stores that value with the ends value ∓ ulp/2, each rounded outward (A0.10, A0.8); a decimal with an exact binary form, such as 0.5, gets both ends equal to its value. `written_range` writes the radius to two digits rounded up so that the text holds the ends, proved in exact rationals in its docstring (A0.8). Each value is held in the SI unit of its dimension (A0.5, A0.6). `ch01.four_ways` and `ch01.g_bits` in `tools/book_figures/ch01.py` read these numbers from the module as the book is built.
 :::
+
+The bound |δ| ≤ u was derived from one assumption: that the machine rounds to the nearer tick. A machine that chops, as the Patriot's register did, keeps the tick below and errs by up to a whole spacing, always in one direction. Which rule a machine follows, and how many bits it keeps, are choices, and for most of the history of computing each manufacturer made them differently.
 
 ## Why IEEE 754 binary64 {#sec:binary64}
 
