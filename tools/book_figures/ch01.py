@@ -189,9 +189,9 @@ def product_rectangle():
     parts.append(text(ox - 8, oy - h / 2, "b = 2", "end", "ink-2", 11))
     parts.append(text(ox - 8, oy - h - rb / 2 + 4, "r_b", "end", "range", 11))
     lines = [
-        f"computed as quantities: a × b = {p.value:g} ± {p.radius:.6g}",
-        "the widest exact product: 3.4 × 2.3 = 7.82, and 7.82 − 6 = 0.8 + 0.9 + 0.12",
-        f"the radius's own rounding, moved up, adds {number(p.radius - 1.82, 2)} more",
+        f"computed as quantities: a × b = [{p.lower:.4g}, {p.upper:.4g}], written {p}",
+        "the greatest corner, 3.4 × 2.3 = 7.82 = 6 + 0.8 + 0.9 + 0.12: the three strips",
+        "the least corner, 2.6 × 1.7 = 4.42 = 6 − 0.8 − 0.9 + 0.12: the corner strip comes back",
     ]
     for i, words in enumerate(lines):
         parts.append(text(60, 300 + 17 * i, words, "start", "ink-2", 11))
