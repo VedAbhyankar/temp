@@ -225,8 +225,8 @@ def diagram(scene, velocity, observer=None, c=spacetime.C, shown=OVERLAYS):
     lines: each body's world line as (ct, x) points with their ranges, its colour, its clock's readings and its flash;
     events: each named event as (ct, x) with ranges, the boxes of the view;
     cone: with an observer (the name of a named event), the two lines of its light cone, ct - ct_e = ±(x - x_e);
-    axes: the boosted frame's ct′ and x′ axes, (s, βs) and (βs, s), and, through the observer, its simultaneity line
-          ct - βx = ct_e - βx_e (A13.21: the boosted frame's t′ is constant along it);
+    axes: the boosted frame's ct′ and x′ axes, x′ = 0 and ct′ = 0, and, through the observer, its line of simultaneity,
+          ct′ = ct′_e (A13.21: the boosted frame's t′ is constant along it), with the observer as the boosted frame sees it;
     pairs: the separation kind of the observer and each named event (A13.3), decided on the range.
     The axes' and lines' extent is the largest coordinate drawn, in metres."""
     rel = scene._relativity
@@ -250,18 +250,21 @@ def diagram(scene, velocity, observer=None, c=spacetime.C, shown=OVERLAYS):
     extent += [abs(e["ct"][0]) for e in events] + [abs(e["x"][0]) for e in events]
     span = max(extent) if extent else 1.0
     grid = _grid(span)
+    # every drawn quantity is in the frame the view draws, the boosted one: its axes are x' = 0 and ct' = 0, and its
+    # line of simultaneity through an event is ct' = const, the event's ct' (the boost is linear about the origin)
     out = {"lines": lines, "events": events, "beta": beta,
            "axes": None, "cone": None, "simultaneity": None, "pairs": {}}  # fmt: skip
     if "axes" in shown:
-        out["axes"] = {"ct": [(s, beta * s) for s in grid], "x": [(beta * s, s) for s in grid]}
+        out["axes"] = {"ct": [(s, 0.0) for s in grid], "x": [(0.0, s) for s in grid]}
     if observer is not None:
         e = named[observer]
-        ct_e, x_e = e.time_part.value, e.space_part.components[0].value
+        seen = boost.four_vector(e)  # the observer as the drawn frame sees it
+        ct_e, x_e = seen.time_part.value, seen.space_part.components[0].value
         if "cone" in shown:
             out["cone"] = {"future": [(ct_e + s, x_e + s) for s in grid],
                            "past": [(ct_e + s, x_e - s) for s in grid]}  # fmt: skip
         if "simultaneity" in shown:
-            out["simultaneity"] = [(ct_e + beta * (x - x_e), x) for x in grid]
+            out["simultaneity"] = [(ct_e, x) for x in grid]
         if "pairs" in shown:
             for name, other in named.items():
                 if name != observer:

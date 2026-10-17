@@ -213,11 +213,33 @@ def test_the_diagram_cone_lines_are_the_light_cone_of_the_observer(diagram_scene
 def test_the_diagram_simultaneity_line_is_constant_in_the_boosted_time(diagram_scene):
     """The line of simultaneity of the boosted frame: ct - beta x = ct_e - beta x_e along it (A13.21)."""
     frame = Vector2(decimal("1.0e8", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND)
-    out = sr.diagram(diagram_scene, frame, observer="Origin")
+    out = sr.diagram(diagram_scene, frame, observer="Here")
     beta = out["beta"]
     assert beta == pytest.approx(1.0e8 / C, rel=1e-12)
+    # the event "Here" (ct = c, x = 0.5e8 m) as the boosted frame sees it: ct' = gamma (ct - beta x)
+    gamma = 1.0 / math.sqrt(1.0 - beta * beta)
+    ct_seen = gamma * (C * 1.0 - beta * 0.5e8)
+    assert len(out["simultaneity"]) > 0
     for ct, x in out["simultaneity"]:
-        assert ct - beta * x == pytest.approx(0.0, abs=1e-6)
+        assert ct == pytest.approx(ct_seen, rel=1e-12)  # a horizontal line in the drawn frame
+
+
+def test_the_diagram_axes_are_the_boosted_frames_x_prime_zero_and_ct_prime_zero(diagram_scene):
+    frame = Vector2(decimal("1.0e8", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND)
+    out = sr.diagram(diagram_scene, frame, observer="Here")
+    assert all(x == 0.0 for _, x in out["axes"]["ct"])  # x' = 0: the ct' axis is vertical
+    assert all(ct == 0.0 for ct, _ in out["axes"]["x"])  # ct' = 0: the x' axis is horizontal
+
+
+def test_the_diagram_cone_passes_through_the_observer_as_the_boosted_frame_sees_it(diagram_scene):
+    frame = Vector2(decimal("1.0e8", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND)
+    out = sr.diagram(diagram_scene, frame, observer="Here")
+    beta = out["beta"]
+    gamma = 1.0 / math.sqrt(1.0 - beta * beta)
+    ct_seen = gamma * (C * 1.0 - beta * 0.5e8)
+    x_seen = gamma * (0.5e8 - beta * C * 1.0)
+    for ct, x in out["cone"]["future"]:
+        assert ct - ct_seen == pytest.approx(x - x_seen, rel=1e-9, abs=1e-3)  # on the future cone of the event
 
 
 def test_the_diagram_pairs_are_timelike_and_spacelike_by_the_closed_form(diagram_scene):
