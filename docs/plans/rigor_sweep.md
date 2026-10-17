@@ -152,7 +152,7 @@ chapters of the book (the book session's, relayed).
 | 15a | main (2026-10-17) | `docs/rigor/tier15a_audit.md`, partial | D1, D7's label and D8's wording done at the merge; the rest open, D9 first | not begun |
 | 15b | main (2026-10-17) | `docs/rigor/tier15b_audit.md`, partial | D5's and D7's labels and D12's records done at the merge; the rest open, Sprint 5 first | not begun |
 | 15c | main (2026-10-17) | `docs/rigor/tier15c_audit.md`, partial | D1 fixed, D3 and D14's registry by the foundations lane; D5, D7, D8 labelled at the merge; the rest open | not begun |
-| 15d | branch (`prep/tier15d`) | queued | | not begun |
+| 15d | main (2026-10-17) | `docs/rigor/tier15d_audit.md`, the tool's rows | the figures moved into the record at the merge; section 3 open; Opus audit queued | not begun |
 | 16a, 16b | branches | queued; 2.3 (the private DFT) | | not begun |
 | 17a to 17d | branches | queued; 2.6 (gauge links) | | not begun |
 | 18a, 19 | branches | queued | | not begun |
