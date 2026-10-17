@@ -230,6 +230,8 @@ def diagram(scene, velocity, observer=None, c=spacetime.C, shown=OVERLAYS):
     pairs: the separation kind of the observer and each named event (A13.3), decided on the range.
     The axes' and lines' extent is the largest coordinate drawn, in metres."""
     rel = scene._relativity
+    if velocity is None:  # the scene's own frame, as the frame reading gives it at rest
+        velocity = Vector(*[Quantity(0.0, METRE_PER_SECOND) for _ in range(scene.axes)])
     boost = lorentz.Boost(velocity, c=c)
     beta = (boost.velocity.components[0] / c).value  # β along x, a float for the drawn lines
     lines = []

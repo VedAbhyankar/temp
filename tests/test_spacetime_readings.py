@@ -238,6 +238,15 @@ def test_the_diagram_gives_each_body_its_points_and_each_event_its_box(diagram_s
     assert far["ct"][0] == pytest.approx(C, rel=1e-12)
 
 
+def test_the_diagram_at_rest_is_the_scene_frame_when_the_slider_gives_none(diagram_scene):
+    """The frame reading gives no velocity for the scene's own frame; the diagram reads it as at rest."""
+    rest = Vector2(decimal("0", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND)
+    own = sr.diagram(diagram_scene, None, observer="Origin")
+    at_rest = sr.diagram(diagram_scene, rest, observer="Origin")
+    assert own["beta"] == at_rest["beta"] == 0.0
+    assert own["pairs"] == at_rest["pairs"]
+
+
 def test_the_diagram_reads_only_the_overlays_it_is_asked_for(diagram_scene):
     """Each overlay is read only when named in `shown`; the cone alone leaves the axes, the line and the pairs out."""
     frame = Vector2(decimal("1.0e8", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND)
