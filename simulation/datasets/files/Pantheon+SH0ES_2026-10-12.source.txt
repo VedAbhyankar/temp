@@ -1,0 +1,7 @@
+Pantheon+SH0ES distance table, Pantheon+_Data/4_DISTANCES_AND_COVAR/Pantheon+SH0ES.dat, from the public
+release github.com/PantheonPlusSH0ES/DataRelease (branch main), retrieved 2026-10-12 through the agent proxy,
+from https://raw.githubusercontent.com/PantheonPlusSH0ES/DataRelease/main/Pantheon%2B_Data/4_DISTANCES_AND_COVAR/Pantheon%2BSH0ES.dat
+Papers: D. Scolnic et al., ApJ 938, 113 (2022), DOI 10.3847/1538-4357/ac8b7a (data release, Crossref checked);
+D. Brout et al., ApJ 938, 110 (2022), DOI 10.3847/1538-4357/ac8e04 (cosmological constraints, Crossref checked).
+Columns used: zHD, MU_SH0ES, MU_SH0ES_ERR_DIAG, IS_CALIBRATOR. The release's full covariance matrix is not used
+(assumption A18.2): see simulation/datasets/pantheon_plus.py.

@@ -41,7 +41,7 @@ At t = 20 s. It is at (0.664798, −0.0750921) m, 0.66903 m from the heavy body,
 The evidence rows set three values of Ġ / G beside lunar laser ranging, which times laser pulses to the reflectors left on the Moon since 1969. A G that changes moves the Moon's orbit as the run shows, and Kepler's period with it as 1 / G². Williams, Turyshev and Boggs (2004) fitted 35 years of ranges: Ġ / G = (4 ± 9) × 10⁻¹³ per year, or (1.27 ± 2.85) × 10⁻²⁰ per second.
 
 - This universe's 0.02 per second disagrees by 7 × 10¹⁷ σ.
-- Dirac's G ∝ 1 / t gives Ġ / G = −1 / t₀ now. With Planck's age of the universe, 13.797 ± 0.023 billion years (Table 2, the column of its H₀ and Ω_m), that is −7.25 × 10⁻¹¹ per year, and it disagrees by 81 σ. It would push the Moon out by 2.8 cm a year beyond the tides' 3.8 cm, and change its period by 1.5 × 10⁻¹⁰ of itself a year.
+- Dirac's G ∝ 1 / t gives Ġ / G = −1 / t₀ now. With Planck's age of the universe from its fit with BAO, 13.787 ± 0.020 billion years, that is −7.25 × 10⁻¹¹ per year, and it disagrees by 81 σ. It would push the Moon out by 2.8 cm a year beyond the tides' 3.8 cm, and change its period by 1.5 × 10⁻¹⁰ of itself a year.
 - Ours, G the same at every moment, agrees at 0.44 σ.
 
 ### What it shows
