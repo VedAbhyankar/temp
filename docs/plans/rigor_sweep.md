@@ -160,7 +160,7 @@ chapters of the book (the book session's, relayed).
 | 17c | main (2026-10-17), engine and tests | `docs/rigor/tier17c_audit.md`, the tool's rows | the notes and presets a sprint; the rest open | not begun |
 | 17d | main (2026-10-17) | `docs/rigor/tier17d_audit.md`, the tool's rows | lane B's model errors and records; the tree-level Γ_inv row's model error and the rest open | not begun |
 | 18a | main (2026-10-17) | `docs/rigor/tier18a_audit.md`, the tool's rows | lane B's age record and labels; the rest open | not begun |
-| 19 | branch | queued | | not begun |
+| 19 | main (2026-10-17) | `docs/rigor/tier19_audit.md`, the tool's rows | lane B's records and labels; the rest open | not begun |
 | `simulation/` (shared) | 1260 | queued, split by module after the tier audits name their enforcing lines | | |
 | `simulation/datasets/` | 122 | `wip/rigor-datasets` (St Paul's) waiting; the rest queued | | |
 | `simulation/presets/` | 289 | queued, tier by tier with each tier's audit | | |

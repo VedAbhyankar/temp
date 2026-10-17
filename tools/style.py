@@ -176,6 +176,8 @@ def hits():
     """Every phrase the rule finds that ALLOW does not keep, as (file, line, phrase, context)."""
     found = []
     for name in _files():
+        if name.startswith(VERBATIM):
+            continue  # verbatim source files, quoted as their publishers wrote them, are not prose
         text = (ROOT / name).read_text(encoding="utf-8")
         folded, origin = _folded(text)
         for match in RULE.finditer(folded):
