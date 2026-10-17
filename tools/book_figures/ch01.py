@@ -817,3 +817,8 @@ def unmodelled_share():
     from simulation.presets.tier0_history import unmodelled_share as share
 
     return share()
+
+
+def tenth():
+    """decimal("0.1"), dimensionless."""
+    return decimal("0.1", DIMENSIONLESS)
