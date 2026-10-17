@@ -9,6 +9,8 @@
 > historical figure in a dataset record, and records all the mathematics and its proofs in the book. Only after the
 > sweep's gate passes does other work resume, with one exception (2026-10-16, owner item 110): the branch tiers
 > merge into `main` one at a time in tier order, each by its own merge gate (`owner_notes_2026-10-11.md`, item 110).
+> That exception has run its course: by 2026-10-17 every tier from 0 to 19 is on `main`, and the front builds the rest
+> of Phase A (`docs/plans/phase_a_rest.md`) while the rear sweeps from Tier 0 (item 111).
 
 Written on 2026-10-06 for the Claude session that takes this project over, in the cloud or elsewhere, and for the
 project's owner. Read `CLAUDE.md` first (the operating rules, loaded into every session), then this file, then the
@@ -21,10 +23,10 @@ A physics engine built from scratch in Python, one tier at a time. Each tier is 
 could not handle, starts with a failing test, and ends when its scenarios pass. There are three layers:
 
 - `engine/`: the physics, standard library only (`math`), one package per tier. On `main`: `tier0_kinematics_scalar`
-  to `tier13b_relativity` (Tiers 0 to 12, 13a's first slices and 13b, eighteen packages). On their own branches,
-  waiting for the rigour sweep before they merge: `tier14a_waves_of_matter` to `tier14e_nuclei`,
-  `tier15a_clocks_in_gravity` to `tier15d_waves`, `tier16a_relativistic`, `tier16b_fine_structure`, `tier17a_fields` to
-  `tier17d_standard_model`, `tier18a_cosmology`, `tier19_stars` (section 4). A tier never imports a later tier.
+  to `tier13b_relativity` (Tiers 0 to 12, 13a and 13b), and beyond the specification `tier14a_waves_of_matter` to
+  `tier14e_nuclei`, `tier15a_clocks_in_gravity` to `tier15d_waves`, `tier16a_relativistic`, `tier16b_fine_structure`,
+  `tier17a_fields` to `tier17d_standard_model`, `tier18a_cosmology` and `tier19_stars`, merged on 2026-10-16 and 17
+  (section 4). A tier never imports a later tier.
 - `simulation/`: the `Scene` (bodies on one clock, the calculator that checks every step, watches and events, the
   environment's fields, the laws checked), `readings` (everything the sandbox shows, as plain data), the presets
   with their explainers, and the assumption registries.
@@ -97,7 +99,7 @@ tools/test.sh`. With Deno on the PATH the guide's JavaScript port test runs too.
 
 ## 4. Status
 
-Every tier, as of 2026-10-13. Presets are counted from `simulation.presets.ALL` on `main`. Every tier's code is under the
+Every tier, as of 2026-10-17: all on `main`, 468 presets. Presets are counted from `simulation.presets.ALL` on `main`. Every tier's code is under the
 rigour sweep: no tier is closed against the sweep's gate yet, and the column "Sweep" says where each stands (the
 detail is `docs/plans/rigor_sweep.md`, section 7). `docs/plans/status.md` gives each tier's capabilities and data.
 
@@ -134,7 +136,7 @@ detail is `docs/plans/rigor_sweep.md`, section 7). `docs/plans/status.md` gives 
 | 16b | Hydrogen's fine structure: Dirac's levels, the anomaly, the Lamb shift as residual | main | On main 2026-10-17 (item 110), gate-reviewed by lane B. 3 presets. | gate audit (`docs/rigor/tier16b_audit.md`); the levels, the Lamb shift and the anomaly read from records at the merge, the rest open |
 | 17a | A field on a lattice: the vacuum energy and the Casimir term | main | On main 2026-10-17 (item 110), gate-reviewed by lane B. 1 preset. | gate audit (`docs/rigor/tier17a_audit.md`); Casimir and Lamoreaux as records; the rest open |
 | 17b | QED as calculators: the electron's anomaly, Klein–Nishina | main | On main 2026-10-17 (item 110), gate-reviewed by lane B. Engine and tests; 0 presets. | gate audit (`docs/rigor/tier17b_audit.md`); the registry rows at the merge; the rest open |
-| 17c | Lattice Monte Carlo: the Ising critical point by Binder's crossing | main | On main 2026-10-17 (item 110), engine and tests; notes and presets open. 0 presets. | gate audit from the tool's rows (`docs/rigor/tier17c_audit.md`); the notes and presets a sprint |
+| 17c | Lattice Monte Carlo: the Ising critical point by Binder's crossing | main | On main 2026-10-17 (item 110); the notes and two presets added after the merge (e852dc31). 2 presets. | gate audit from the tool's rows (`docs/rigor/tier17c_audit.md`); the notes and presets sprint done |
 | 17d | The standard model as calculators: the Z's widths, three neutrinos, the W's mass | main | On main 2026-10-17 (item 110), gate-reviewed by lane B. 3 presets. | gate audit (`docs/rigor/tier17d_audit.md`); lane B's model errors and records in; the rest open |
 | 18a | Cosmology: the expansion's history | main | On main 2026-10-17 (item 110), gate-reviewed by lane B. 7 presets; galaxies as bodies leave Newton's domain, their model error shown. | gate audit (`docs/rigor/tier18a_audit.md`); Planck's age from the right column; the rest open |
 | 19 | Stars: the Sun as a polytrope, Eddington's limit, Saha's Balmer peak | main | On main 2026-10-17 (item 110), gate-reviewed by lane B. 3 presets. | gate audit (`docs/rigor/tier19_audit.md`); Pecaut and Mamajek archived and read as a record, the Sun's figures as records; the rest open |

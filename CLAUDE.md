@@ -58,8 +58,8 @@ docs/
 
 ## Start here
 
-Read `HANDOVER.md`: where the project stands (every tier, 0 to 13b on `main`, 14a to 19 on
-branches, section 4), how to run it, the ideas a newcomer must hold, the open work, and how the
+Read `HANDOVER.md`: where the project stands (every tier, 0 to 19, on `main` since 2026-10-17,
+section 4), how to run it, the ideas a newcomer must hold, the open work, and how the
 owner works. The documents at the top of the repository (this file, `HANDOVER.md`, `README.md`,
 `docs/plans/status.md`) describe the whole scope, every tier at the same depth; a tier that lands
 or changes is written into each of them at the same stop. The tools are described
@@ -67,8 +67,9 @@ in `tools/README.md`.
 
 ## FIRST: the rigour sweep (2026-10-13, owner item 74)
 
-All work stops except the rigour sweep (`docs/plans/rigor_sweep.md`) until its gate passes, and the merging of the
-branch tiers into `main`, one tier at a time in tier order by the merge gate of owner item 110. Rigour, accuracy,
+All work stops except the rigour sweep (`docs/plans/rigor_sweep.md`) until its gate passes, and the front's work of
+item 111 (the branch tiers, merged into `main` by the gate of owner item 110 by 2026-10-17, and the rest of Phase A,
+`docs/plans/phase_a_rest.md`). Rigour, accuracy,
 precision, error tracking, least counts and dimensional accuracy are paramount; no deviation without the owner's
 explicit approval after a detailed inquiry, or a source that itself gives no uncertainty. Every number a proven
 enclosure or a labelled estimate, in every tier from 0 to 19 and every layer (`rigor_sweep.md` section 7); every mathematical object a type and every operation a named function, built here
