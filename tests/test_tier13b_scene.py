@@ -107,11 +107,11 @@ def test_a_flash_runs_at_c_and_a_simultaneous_pair_on_a_train_is_ordered_by_the_
     assert scene.order("rear lit", "far")[0] == "depends on the frame"
 
 
-def test_relativity_is_chosen_before_a_run_and_refuses_a_planets_pull():
+def test_relativity_is_chosen_before_a_run_and_takes_a_planets_weak_field():
     scene = Scene(axes=2)
     scene.set_planet("earth")
-    with pytest.raises(relativity.RelativityError):  # A13.16
-        scene.set_relativity(True)
+    scene.set_relativity(True)  # A13.16 as Tier 15a re-opens it (item 112): the weak field holds
+    assert scene.planet_refusal("earth") is None
     scene = Scene(axes=2)
     scene.step()
     with pytest.raises(ValueError):  # A13.19

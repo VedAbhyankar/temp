@@ -46,7 +46,7 @@ TIER0 = [
 
 # The calculator's moment for each event, as an exact decimal or a quoted figure.
 EXPECTED_EVENTS = {
-    "BALL_DROP": [("Ball reaches x = 0 m", quoted("2.0203", SECOND))],
+    "BALL_DROP": [("Ball reaches y = 0 m", quoted("2.01823", SECOND))],  # the engine's closed form for the planet's pull
     "HALVING_THE_STEP": [("Ball reaches x = 0 m", quoted("2.0203", SECOND))],
     "EULER_ERROR_GROWS": [("Car reaches x = 25 m", decimal("5", SECOND))],
     "TIMES_SQUARED": [

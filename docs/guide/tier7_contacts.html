@@ -497,7 +497,7 @@ footer.colophon li { margin-bottom: 0.4rem; }
   <p>The reference face's normal is the line the contact pushes along, from the first body toward the second. The other body's face most nearly opposite it, the incident face, is clipped to the strip between the reference face's side lines, and each of its corners that lies beneath the reference face is a contact point, placed halfway between the two surfaces <a class="aid" href="correctness.html#assumption-A7.4">A7.4</a>:</p>
   <div class="session"><div class="session-scroll"><pre><code><span class="in">&gt;&gt;&gt; manifold = narrow.contact(outline.of(floor), outline.of(box))</span>
 <span class="in">&gt;&gt;&gt; manifold.normal, manifold.points</span>
-<span class="out">(Vector(Quantity(-0.0, 1, radius=0.0), Quantity(1.0, 1, radius=0.0)), [ContactPoint((-0.123205, -7.42702e-05) ± 4.2e-16 m, depth=0.00014854 ± 3.8e-10 m)])</span>
+<span class="out">(Vector(Quantity(0.0, 1, radius=0.0), Quantity(1.0, 1, radius=0.0)), [ContactPoint((-0.123205, -7.42702e-05) ± 4.2e-16 m, depth=0.00014854 ± 3.8e-10 m)])</span>
 <span class="in">&gt;&gt;&gt; level = RigidBody(at("0", "0.0999"), Vector2(0.0 * MS, 0.0 * MS), decimal("2", KILOGRAM), box_shape)</span>
 <span class="in">&gt;&gt;&gt; narrow.contact(outline.of(floor), outline.of(level)).points</span>
 <span class="out">[ContactPoint((-0.2, -5e-05) ± 4.2e-17 m, depth=0.0001 ± 3.1e-17 m), ContactPoint((0.2, -5e-05) ± 4.2e-17 m, depth=0.0001 ± 3.1e-17 m)]</span></code></pre></div></div>

@@ -53,7 +53,7 @@ def test_a_start_after_the_run_is_the_latest_sample():
 
 
 def test_a_line_has_no_displacement_vector():
-    scene = presets.load(presets.find_preset("BALL_DROP"))
+    scene = presets.load(presets.find_preset("CAR_FROM_REST"))  # a one-axis line (BALL_DROP is two-axis now)
     scene.step()
     assert readings.displacement(scene, scene.objects()[0].id) is None
 

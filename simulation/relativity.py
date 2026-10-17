@@ -167,8 +167,12 @@ class Relativity:
         """Why the scene cannot be made relativistic now, or None (A13.19)."""
         if scene.axes == 1:  # A13.19: world lines are drawn against x along a plane's axis
             return "a relativistic scene needs two or three axes (A13.19)"
-        if scene.fields() or scene.gravity is not None:  # A13.16: a pull at once
-            return GRAVITY_AT_ONCE
+        if scene.gravity is not None or any(name != "planet" for name in scene.fields()):
+            return GRAVITY_AT_ONCE  # A13.16: a pull at once
+        if "planet" in scene.fields():  # A13.16 as 15a re-opens it (item 112): the weak field
+            reason = scene.planet_refusal(scene.field("planet")["planet"])
+            if reason is not None:
+                return reason
         if any(o.shape is not None for o in scene.objects()):  # A13.14: infinite sound (A7.21)
             return RIGID_BODY
         if scene.springs():  # A13.15: a massless spring acts at once along its length

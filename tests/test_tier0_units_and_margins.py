@@ -992,3 +992,41 @@ def test_the_four_comparisons_agree_with_the_exact_members_of_five_hundred_rando
             decided += 1
             assert answer is all(members)
     assert decided > 400 and refused > 20
+
+
+# --- item 109: a zero's sign -------------------------------------------------------------------
+
+
+def test_every_zero_a_quantity_holds_is_plus_zero_and_no_reading_prints_minus_zero():
+    from engine.tier1_vectors.vector import Vector2
+
+    def sign(x):
+        return math.copysign(1.0, x)
+
+    # minus one times a zero component: the vector, the quantity and the written text
+    flipped = -1 * Vector2(0.0 * METRE, 5.0 * METRE)
+    zero = flipped.components[0]
+    assert (zero.value, zero.lower, zero.upper) == (0.0, 0.0, 0.0)
+    assert sign(zero.value) == sign(zero.lower) == sign(zero.upper) == 1.0
+    assert str(flipped) == "(0, -5) m" and "-0," not in str(flipped) and not str(flipped).startswith("(-0")
+    assert flipped.components[1].value == -5.0
+    # every way a quantity is made: the constructor, from_ends, the operations
+    made = [
+        Quantity(-0.0),
+        Quantity(-0.0, METRE, radius=0.0),
+        Quantity.from_ends(-0.0, -0.0, -0.0),
+        Quantity.from_ends(0.0, -0.0, 1.0),
+        -Quantity(0.0, METRE),
+        -1 * Quantity(0.0, METRE),
+        Quantity(0.0, METRE) * -3.0,
+        Quantity(-0.0, METRE) - Quantity(0.0, METRE),
+        abs(Quantity(-0.0, METRE)),
+        Quantity(0.0, METRE) / Quantity(-2.0, METRE),
+    ]
+    for q in made:
+        assert sign(q.value) == sign(q.lower) == sign(q.upper) == 1.0, q
+        assert "-0" not in str(q).replace("-0.", "").replace("e-0", ""), str(q)
+    assert str(Quantity(-0.0, METRE)) == "0 m" and format(-1 * Quantity(0.0), ".3f") == "0.000"
+    # a nonzero value is untouched, bit for bit
+    for x in (5e-324, -5e-324, 1.0, -2.5, 1e300):
+        assert Quantity(x).value == x and sign(Quantity(x).value) == sign(x)
