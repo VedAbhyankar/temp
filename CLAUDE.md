@@ -169,8 +169,8 @@ Gathered since the sessions that built Tiers 0-7 and at every session since; the
   then the window slides by one; at the end of the scope it wraps to Tier 0 (`docs/plans/window.md`).
 - Two speeds (2026-10-16, item 111): four agents at the front merge the branch tiers and build the scope forward,
   writing to the sweep's standard as they go; three at the rear run the sliding window from Tier 0, sprints by
-  severity. The documents in five families (book, lab, tier notes, history, the project's own); the book's prose is
-  written by another hand, from a source pack per chapter (`docs/plans/consolidation.md`).
+  severity. The documents in five families (book, lab, tier notes, history, the project's own); the book written by an
+  Opus lane chapter by chapter against a ledger of every note on it (item 113; `docs/plans/consolidation.md`).
 - Decisions (2026-10-15, item 94): the coordinating session takes the best decision itself wherever it would ask the
   owner, by the project's rules and the owner's earlier answers as precedent, records it with its reason in the
   owner's notes, and proceeds; the owner may overrule.

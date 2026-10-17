@@ -10,6 +10,13 @@ Derivation: docs/tier_notes/tier0.md, "Quantities: units and error ranges".
 
 import math
 
+from engine.tier0_kinematics_scalar.enforcement import (  # noqa: F401  (re-exported, as before)
+    UNDECIDED,
+    DimensionError,
+    IndeterminateError,
+    decide,
+)
+
 __all__ = [
     "DIMENSIONLESS",
     "METRE",
@@ -29,6 +36,7 @@ __all__ = [
     "sqrt",
     "written_range",
     "rounded_up",
+    "nominally_below",
 ]
 
 # --- the arithmetic every bound below is proven for (A0.7) -------------------
@@ -79,14 +87,6 @@ _TINY = 2.0**-1072  # the rounding of a radius formula's terms below the normal 
 _SMALLEST = math.ulp(0.0)  # 2**-1074, the smallest positive binary64 number
 _SPLITTER = 134217729.0  # 2**27 + 1, the splitting constant for 53-bit significands (Dekker 1971, §6)
 _SAFE_LOW, _SAFE_HIGH = 2.0**-450, 2.0**450  # operands for which Dekker's product is exact
-
-
-class DimensionError(TypeError):
-    """A quantity's dimension does not fit the sum, comparison or role it is given."""
-
-
-class IndeterminateError(ArithmeticError):
-    """A range is too wide to decide what an operation needs, such as whether a divisor is zero."""
 
 
 # --- dimensions -----------------------------------------------------------------
@@ -604,26 +604,41 @@ class Quantity:
     # comparison
 
     def __lt__(self, other):
-        return self._compare(other, "compare") < 0
+        return self._decide(other, "<")
 
     def __le__(self, other):
-        return self._compare(other, "compare") <= 0
+        return self._decide(other, "<=")
 
     def __gt__(self, other):
-        return self._compare(other, "compare") > 0
+        return self._decide(other, ">")
 
     def __ge__(self, other):
-        return self._compare(other, "compare") >= 0
+        return self._decide(other, ">=")
 
-    def _compare(self, other, verb):
-        """The sign of the nominal difference, which is what a simulation sees.
+    def _decide(self, other, relation):
+        """Whether every member of this range stands in `relation` to every member of other's,
+        False when none does, and a refusal naming A0.11 when the ranges cannot decide
+        (owner's item 76).
 
-        agrees() is the comparison that counts the radii."""
+        Proof (A0.8, A0.11): every member lies in [lower, upper]. For a < b: if a.upper < b.lower,
+        then any a' <= a.upper < b.lower <= b' has a' < b'; if a.lower >= b.upper, then any
+        a' >= a.lower >= b.upper >= b' has a' < b' false. Otherwise the ends themselves are
+        members (up to the outward rounding of the ends) lying on both sides, so the range
+        cannot decide. <= is the same with the strict and weak inequalities exchanged; > and >=
+        are < and <= with the operands swapped. The ends are compared as they are stored: a
+        comparison of floats rounds nothing."""
+        original = other
         other = _coerce(other)
         if other is None:
-            raise TypeError(f"cannot compare a Quantity with {other!r}")
-        _same_dimension(self, other, verb)
-        return (self.value > other.value) - (self.value < other.value)
+            raise TypeError(f"cannot compare a Quantity with {original!r} (A0.10)")
+        _same_dimension(self, other, "compare")
+        answer = decide(self, relation, other)  # the one decision by the ranges, built on the ends
+        if answer is UNDECIDED:
+            raise IndeterminateError(  # A0.11: members stand on both sides of the relation
+                f"{self} {relation} {other} cannot be decided: the ranges overlap (A0.11); "
+                "nominally_below(a, b) compares the nominal values as a labelled estimate (A0.27)"
+            )
+        return answer
 
     def __eq__(self, other):  # A0.9
         raise TypeError(
@@ -759,11 +774,16 @@ def rounded_up(width, digits=2):
 
 
 def _set(quantity, value, dimension, lower, upper):
-    """Fill a new quantity's slots, past the guard in Quantity.__setattr__."""
-    object.__setattr__(quantity, "value", value)
+    """Fill a new quantity's slots, past the guard in Quantity.__setattr__.
+
+    A zero is +0.0 in the value and in both ends (A0.20, owner's item 109): -0.0 + 0.0 is +0.0
+    and x + 0.0 is x for every other float, so a nonzero number is stored bit for bit, and the
+    real number 0 has one binary64 value in a reading and in a written range. IEEE arithmetic
+    inside an operation is untouched; only what a quantity stores is normalised."""
+    object.__setattr__(quantity, "value", value + 0.0)
     object.__setattr__(quantity, "dimension", dimension)
-    object.__setattr__(quantity, "lower", lower)
-    object.__setattr__(quantity, "upper", upper)
+    object.__setattr__(quantity, "lower", lower + 0.0)
+    object.__setattr__(quantity, "upper", upper + 0.0)
 
 
 def _make(value, dimension, radius):
@@ -893,6 +913,18 @@ def sqrt(quantity):
     return _make_from_ends(
         math.sqrt(quantity.value), dimension, _root_low(quantity.lower), _root_high(quantity.upper)
     )
+
+
+def nominally_below(a, b):
+    """Whether a's nominal value is below b's: a labelled estimate that proves nothing (A0.27).
+
+    The simulation detects an event by the nominal values it steps (A0.27), and the claim it
+    makes is the one the ranges cannot support: a < b decides by the ranges and refuses where
+    they overlap (A0.11), and this does not. Call it where an event is detected, with the reason beside the call."""
+    _quantity_argument(a, "nominally_below")  # A0.10
+    _quantity_argument(b, "nominally_below")
+    _same_dimension(a, b, "compare")
+    return a.value < b.value
 
 
 def agrees(a, b):

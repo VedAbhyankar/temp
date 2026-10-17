@@ -156,6 +156,12 @@
 "A bare number leaves a quantity only when exact"
 ],
 [
+"A0.49",
+0,
+"engine",
+"One named check for every refusal, on one thread"
+],
+[
 "A1.1",
 1,
 "engine",
@@ -2836,5 +2842,221 @@
 13,
 "simulation",
 "Gravity's change travels at c, a what if of its direction"
+],
+[
+"A14a.1",
+"14a",
+"engine",
+"A particle is a wave function of norm one on a grid"
+],
+[
+"A14a.2",
+"14a",
+"engine",
+"The evolution is Schrödinger's, by Crank-Nicolson steps"
+],
+[
+"A14a.3",
+"14a",
+"engine",
+"The boundary is a wall: psi = 0 one spacing beyond the end points"
+],
+[
+"A14a.4",
+"14a",
+"engine",
+"hbar is the exact SI value"
+],
+[
+"A14a.5",
+"14a",
+"engine",
+"A beam has de Broglie's wavelength, h over its momentum"
+],
+[
+"A14b.1",
+"14b",
+"engine",
+"The electron is non-relativistic"
+],
+[
+"A14b.2",
+"14b",
+"engine",
+"The proton is a point at the origin, infinitely heavy in the radial solve"
+],
+[
+"A14b.3",
+"14b",
+"engine",
+"No spin and no fine structure: the Schrodinger levels are the whole of the lines"
+],
+[
+"A14b.4",
+"14b",
+"engine",
+"The bound state is truncated at the outer boundary, whose tail is negligible"
+],
+[
+"A14c.1",
+"14c",
+"engine",
+"A spin-one-half atom is a two-amplitude state, measured ideally along a unit direction"
+],
+[
+"A14c.2",
+"14c",
+"engine",
+"Detection is ideal and local: every pair is detected at both sides, and each outcome depends on its own direction and the pair's hidden vector alone"
+],
+[
+"A14c.3",
+"14c",
+"engine",
+"The draws of a run come from one recorded seed, and its counts are binomial"
+],
+[
+"A14d.1",
+"14d",
+"engine",
+"An ideal photon gas in equilibrium, with no chemical potential"
+],
+[
+"A14d.2",
+"14d",
+"engine",
+"Zero-temperature degenerate electrons; the ions supply the mass"
+],
+[
+"A14e.1",
+"14e",
+"engine",
+"The electrons are counted in the atomic masses, and their binding is not subtracted"
+],
+[
+"A14e.3",
+"14e",
+"engine",
+"Alpha decay is Gamow's preformed alpha, in l = 0, outside point charges"
+],
+[
+"A14e.2",
+"14e",
+"engine",
+"The semi-empirical formula is a fit, used for A of 16 and above"
+],
+[
+"A15a.1",
+"15a",
+"engine",
+"The weak field: Φ/c^2 inside (-1/2, 1/2)"
+],
+[
+"A15a.2",
+"15a",
+"engine",
+"The source is a fixed mass at the origin"
+],
+[
+"A15a.3",
+"15a",
+"engine",
+"The first-order expansion, with its truncation bound"
+],
+[
+"A15a.4",
+"15a",
+"engine",
+"The path integral's truncation is proven from a curvature bound, or else estimated"
+],
+[
+"A15b.1",
+"15b",
+"engine",
+"The test particle: Mercury's mass is neglected against the Sun's"
+],
+[
+"A15b.2",
+"15b",
+"engine",
+"The Sun is spherical and static: its J2 is neglected, its effect bounded"
+],
+[
+"A15b.3",
+"15b",
+"engine",
+"The planets' perturbations are taken from the record and are not computed here"
+],
+[
+"A15b.4",
+"15b",
+"engine",
+"The integrator's error is declared: RK4's step-doubling estimate, labelled as such"
+],
+[
+"A15c.1",
+"15c",
+"engine",
+"The Sun is a static, spherical mass"
+],
+[
+"A15c.2",
+"15c",
+"engine",
+"The field is Schwarzschild's, exact, with a turning point above capture"
+],
+[
+"A15c.3",
+"15c",
+"engine",
+"The first-order delay is the chord's, with its constant stated"
+],
+[
+"A15c.4",
+"15c",
+"engine",
+"The observers are at rest, beyond the closest approach"
+],
+[
+"A15d.1",
+"15d",
+"engine",
+"The orbit-averaged quadrupole inspiral: weak field, slow motion, point masses"
+],
+[
+"A15d.2",
+"15d",
+"engine",
+"A binary pulsar's masses follow from general relativity's periastron advance and delay"
+],
+[
+"A15d.3",
+"15d",
+"engine",
+"The leading-order chirp: the quadrupole sweep, while v/c is small"
+],
+[
+"A16a.1",
+"16a",
+"engine",
+"The leapfrog step is stable: (c dt/dx)^2 + (omega_C dt/2)^2 <= 1"
+],
+[
+"A16a.2",
+"16a",
+"engine",
+"The field is a complex solution of the free Klein-Gordon equation, a packet of positive frequency"
+],
+[
+"A16a.3",
+"16a",
+"engine",
+"The Dirac packet is resolved by the periodic grid's Nyquist wavenumber"
+],
+[
+"A16a.4",
+"16a",
+"engine",
+"The step is sharp in one space dimension, and the incident wave has positive energy above the Klein threshold"
 ]
 ]

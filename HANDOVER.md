@@ -121,9 +121,17 @@ detail is `docs/plans/rigor_sweep.md`, section 7). `docs/plans/status.md` gives 
 | 12 | Statistical mechanics and thermodynamics | main | Built, lesson on main. 52 presets. | functions audit S13 later; Opus audit queued (the largest tool count, 351) |
 | 13a | Continuum mechanics: diffusion, advection, projection, the cavity | main | Slices 13a.0 to 13a.2.2 and the flows as Scene systems on main (merged 2026-10-16, item 110). 4 presets. | Opus audit done (`docs/rigor/tier13a_audit.md`); its sprints and the merged branch's B1 to B4 open |
 | 13b | Special relativity | main | Built, lesson on main. 17 presets. | functions audit S6 open; Opus audit queued |
-| 14a to 14e | Waves of matter, the atom, spin and entanglement, quantum statistics, nuclei | branches | First slices built, physics passed Opus review; frozen until swept | `complex`, tuple matrices and private transforms to be replaced (`mathematics_advanced.md` 2.1 to 2.3); Opus audit queued |
-| 15a to 15d | Clocks in gravity, geodesics, light, gravitational waves | branches | First slices built, physics passed review (15d's slice 3 saved) | Opus audit queued |
-| 16a, 16b | Klein–Gordon and Dirac; hydrogen's fine structure | branches | Built, physics passed review | private DFT (`mathematics_advanced.md` 2.3); Opus audit queued |
+| 14a | Waves of matter: de Broglie, Davisson and Germer, Crank–Nicolson, tunnelling, the double slit | main | On main 2026-10-16 (item 110), with its tunnelling. Runs in `simulation/wave_runs.py`; 0 Scene presets. | Opus audit done (`docs/rigor/tier14a_audit.md`, D1 to D20); the records and the estimate labels done at the merge, the rest open |
+| 14b | The atom: the radial equation by Numerov, the levels, the Balmer lines against NIST | main | On main 2026-10-16 (item 110). 0 Scene presets. | Opus audit done (`docs/rigor/tier14b_audit.md`, D1 to D15); D1, D2's label, D3, D6's lines and D7's label done at the merge, the rest open |
+| 14c | Spin and entanglement: Stern and Gerlach, spinors, the singlet, Bell's inequality | main | On main 2026-10-16 (item 110). 2 presets. | Opus audit done (`docs/rigor/tier14c_audit.md`, D1 to D18); D6, D3/D11/D13's labels, D12's label and the registry rows done at the merge, the rest open |
+| 14d | Quantum statistics: Planck against Rayleigh–Jeans, FIRAS, the Fermi gas, white dwarfs | main | On main 2026-10-16 (item 110), gate-reviewed by review lane B. 2 presets. | Opus audit done (`docs/rigor/tier14d_audit.md`); its gate review's fixes in, the rest open |
+| 14e | Nuclei: binding from AME 2020, Weizsäcker's formula, Gamow's alpha decay against NUBASE 2020 | main | On main 2026-10-16 (item 110), gate-reviewed by review lane B. 2 presets. | Opus audit done (`docs/rigor/tier14e_audit.md`); its gate review's fixes in, the rest open |
+| 15a | Clocks in gravity: the weak field, Pound and Rebka, GPS | main | On main 2026-10-17 (item 110), with 13b's A13.16 re-opened (item 112). 2 presets. | partial Opus audit (`docs/rigor/tier15a_audit.md`); D1, D7's label and D8's wording done at the merge, the rest open |
+| 15b | Geodesics: Mercury's perihelion, black-hole orbits, the plunge | main | On main 2026-10-17 (item 110). 2 presets. | partial Opus audit (`docs/rigor/tier15b_audit.md`); D5's label, D7's label and D12's records done at the merge, the rest open |
+| 15c | Light: the Sun's deflection against 1919 and VLBI, the Shapiro delay against Cassini | main | On main 2026-10-17 (item 110). 2 presets. | partial Opus audit (`docs/rigor/tier15c_audit.md`); D1 fixed, D3 and the registry by the foundations lane, D5, D7, D8 labelled at the merge, the rest open |
+| 15d | Gravitational waves: the Hulse–Taylor decay, GW150914's chirp | main | On main 2026-10-17 (item 110). 2 presets. | gate audit from the tool's rows (`docs/rigor/tier15d_audit.md`); the figures moved into the record at the merge; Opus audit queued |
+| 16a | Klein–Gordon and Dirac: the relativistic dispersion, zitterbewegung, Klein's step | main | On main 2026-10-17 (item 110). Engine and tests; 0 presets. | gate audit from the tool's rows (`docs/rigor/tier16a_audit.md`); the registry rows, the edition and the labels done at the merge; Opus audit queued |
+| 16b | Hydrogen's fine structure | branch (`prep/tier16b`) | Built, physics passed review | private DFT (`mathematics_advanced.md` 2.3); gate review by lane B |
 | 17a to 17d | A lattice field, QED as calculators, lattice Monte Carlo, the standard model | branches | 17a, 17b passed review; 17c and 17d saved mid-work | gauge links (2.6); Opus audit queued |
 | 18a | Cosmology: the expansion's history | branch | Built, physics passed review; galaxies as bodies cut off | Opus audit queued |
 | 19 | Stars | branch | Built, physics passed review | Opus audit queued |
@@ -215,6 +223,8 @@ every tier of the scope, 0 to 19 and the phases after it.
 ## 8. Open work and known issues
 
 - Registries split per tier (2026-10-16, `infra/registry-split`, owner item 111): each tier's assumptions are its own module (`engine/tier<N>.../assumptions.py`, `simulation/tier_assumptions/tier<N>.py`), found by `simulation/registry.py`; datasets are found by module. A new tier adds its own files only.
+
+Runs are cached by code hash (`simulation/run_cache.py`, `.cache/runs/`, `RUN_CACHE=0` to turn off, `RUN_CACHE=verify` to compare bit for bit); `tests/test_simulation_presets.py` and `tools/run_preset.py` read through it.
 
 Status at 02:00 UTC, 2026-10-13 (coordinating session session_01VY74ta6zghaePx228pSmQu, first account, near its
 weekly limit). The next session starts on another account from the prompt in `docs/plans/next_session.md`.
@@ -323,11 +333,48 @@ State of the work when it stopped:
   it goes to review lane B.
 - 2026-10-16, two speeds (item 111, `docs/plans/consolidation.md`). Front: the merge lane (Opus; 13a, then 14a on),
   the prepare lanes for 14b to 14e (`prep/tier14b` ready at 98d5484f) and 15a to 15d, review lane B (contacts, then
-  preparing 16a on). Rear: the Tier 0 and Tier 1 builders and review lane A. The book's prose goes to another writer;
-  the session writes no more of it.
+  preparing 16a on). Rear: the Tier 0 and Tier 1 builders and review lane A. The book stays with this session and gets its
+  own Opus lane (item 113).
 - 2026-10-16, merge lane. Tier 13a's branch merged by the gate of item 110: Ghia's figures moved into the record
   `GHIA_1982` (UNVERIFIED, least counts 1e-5 and 1e-4), the flows' readings, view and explainers labelled estimates;
   open on `main`: B1 to B4 and Sprint 20's reading of Table I (`docs/rigor/tier13a_audit.md`, section 6.1).
+- 2026-10-16, merge lane. Tier 14a merged with its tunnelling and its audit: Davisson and Germer's figures in the
+  record `DAVISSON_GERMER_1927`, Tonomura's voltage in `TONOMURA_1989` (UNVERIFIED), every run figure labelled an
+  estimate (`wave_runs.ESTIMATE`), the free packet's declared error given its sums' rounding (the branch's own test
+  failed at t = 0 without it); open: the audit's D1 to D20 (`docs/rigor/tier14a_audit.md`, section 8).
+- 2026-10-16, merge lane. Tier 14b merged from `prep/tier14b` with its audit: Numerov's first step restored
+  (order 2 to order 4, D1), the scan's interval no longer called a proof (D2) and the levels labelled estimates
+  (D3), NIST's lines read from the record `BALMER_AIR` (D6), the residuals labelled (D7), the notes rerun;
+  open: the audit's other findings (`docs/rigor/tier14b_audit.md`, section 8).
+- 2026-10-16, merge lane. Tier 14c merged from `prep/tier14c` with its audit: 14c's assumptions joined the registry
+  (they were in no table), the joint draw no longer returns an outcome of probability zero (D6), 2√2 is Tier 0's
+  range labelled the ideal model (D11, D12), the spin readings and views labelled statistical estimates (D3, D13);
+  open: the audit's other findings (`docs/rigor/tier14c_audit.md`, section 8).
+- 2026-10-16, merge lane. Tier 14d merged from `prep/tier14d` at 47b22405, gate-reviewed by review lane B (the
+  n = 3/2 radius verdict withdrawn where the expansion breaks down, figures labelled); open: the audit's other
+  findings (`docs/rigor/tier14d_audit.md`, "Gate review").
+- 2026-10-16, merge lane. Tier 14e merged from `prep/tier14e` at d70b60e5, gate-reviewed by review lane B (Po-210
+  against the line of the other fourteen, 7.85σ; figures labelled); `NUCLEI` joined the datasets' catalogue and
+  `docs/DATA.md`; open: the audit's other findings. Tiers 14a to 14e are all on `main`.
+- 2026-10-16, merge lane. Tier 14c's σ gaps moved from the view into the readings (`fix/tier14c-viz-sigma`).
+- 2026-10-17, merge lane. Tier 15a merged from `prep/tier15a` (96651f04) with 13b's A13.16 re-opened: its
+  truncation bounds moved outward past their roundings (D1); the GPS satellite labelled a clock on a straight
+  line at the orbit's speed (D7); Pound and Rebka's flat row named undecidable by its range, with Tier 13b's
+  Sprint 20 opened to narrow the clocks' width; open: the audit's other findings, D9 first.
+- 2026-10-17, merge lane. Tier 15b merged from `prep/tier15b` (13a4a424): Clemence's figures read from the records
+  in the trigger, the invented σ of Einstein's 42.98 removed, Mercury's GM read from DE440's record (D12); the run's
+  width and the plunge's error labelled estimates (D5, D7); a duplicate `NUCLEI` in the datasets' catalogue, left
+  by the 14e merge, removed; open: the audit's other findings, Sprint 5 first.
+- 2026-10-17, merge lane. Tier 15c merged from `prep/tier15c` (88020c64): the null orbit's angle counted by the
+  step's index (D1: the summed angle's rounding was ten times the declared estimate; the run's γ − 1 falls from
+  2 × 10⁻⁷ to 3 × 10⁻¹⁰), the Sun's GM and Cassini's geometry labelled (D7, D8), the declared delay error labelled
+  (D5), the two records joined the catalogue; open: the audit's other findings.
+- 2026-10-17, merge lane. Tier 15d merged from `prep/tier15d` (51dacc9f), its audit the tool's rows: the pulsar's
+  figures, held a second time as engine constants, now read from the record `HULSE_TAYLOR`
+  (`engine/tier15d_waves/hulse_taylor.py` removed); open: `docs/rigor/tier15d_audit.md`, section 3.
+- 2026-10-17, merge lane. Tier 16a merged from `prep/tier16a` (95ac5a3a): its assumptions joined the registry
+  (they were in no table), the electron mass's edition named CODATA 2022 at `klein_gordon.py:28` and in 14a's
+  constants, the lesson's float figures labelled; open: `docs/rigor/tier16a_audit.md`, its last section.
 
 The other sessions of the first account, all idle (the new account cannot reach them; the owner can):
 

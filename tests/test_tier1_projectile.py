@@ -24,6 +24,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     Quantity,
     between,
     decimal,
+    nominally_below,
     quoted,
 )
 from engine.tier1_vectors import closed_form
@@ -106,7 +107,9 @@ def test_two_balls_with_the_same_upward_speed_land_together_whatever_their_speed
         fast.step(decimal("0.001", SECOND))
         up_slow, up_fast = slow.x[1], fast.x[1]
         assert (up_slow.value, up_slow.radius) == (up_fast.value, up_fast.radius)  # bit for bit
-    assert slow.x[1] < 0.0 * METRE and fast.x[1] < 0.0 * METRE  # both down, on the same step
+    # both down, on the same step; the nominal comparison, a labelled estimate (A0.27), since the
+    # ranges still hold zero
+    assert nominally_below(slow.x[1], 0.0 * METRE) and nominally_below(fast.x[1], 0.0 * METRE)
 
 
 def test_each_axis_moves_bit_for_bit_as_a_tier_0_particle_on_that_axis():

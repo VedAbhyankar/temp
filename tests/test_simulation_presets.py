@@ -37,7 +37,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     decimal,
     quoted,
 )
-from simulation import presets, readings
+from simulation import presets, readings, run_cache
 from simulation.scene import Scene
 
 TIER0 = [
@@ -46,7 +46,7 @@ TIER0 = [
 
 # The calculator's moment for each event, as an exact decimal or a quoted figure.
 EXPECTED_EVENTS = {
-    "BALL_DROP": [("Ball reaches x = 0 m", quoted("2.0203", SECOND))],
+    "BALL_DROP": [("Ball reaches y = 0 m", quoted("2.01823", SECOND))],  # the engine's closed form for the planet's pull
     "HALVING_THE_STEP": [("Ball reaches x = 0 m", quoted("2.0203", SECOND))],
     "EULER_ERROR_GROWS": [("Car reaches x = 25 m", decimal("5", SECOND))],
     "TIMES_SQUARED": [
@@ -130,9 +130,7 @@ SECTIONS = (
 
 
 def run(preset):
-    scene = presets.load(preset)
-    assert scene.run(), f"{preset.key} never reached its stop"
-    return scene
+    return run_cache.run_preset(preset)  # simulation/run_cache.py: stored by code hash
 
 
 def test_the_presets_cover_every_kind_of_question_tier_0_answers():

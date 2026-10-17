@@ -17,6 +17,15 @@ from engine.tier12_thermodynamics import van_der_waals as vdw
 from engine.tier12_thermodynamics.units import AVOGADRO, BOLTZMANN
 from simulation import bodies_in_space, data, demon, fluids, induction, optics_readings, wave_bench_readings
 from simulation.readings import figure
+from simulation.spin_beam import spin_beam_of, spin_pairs_of
+from simulation.spin_readings import (
+    LOCAL_BOUND,
+    QUANTUM_BOUND,
+    SETTING_LABELS,
+    sigma_gaps,
+    spin_beam_readings,
+    spin_pair_readings,
+)
 
 RUN = data.Source("this run", where="the scene's own record")
 MINIMUM_SAMPLES = 20  # fewer samples than this give no average
@@ -401,6 +410,10 @@ def view_rows(scene):
             rows.append(dye_grid(scene, system.name))
         elif system.kind == "flow":
             rows.append(flow(scene, system.name))
+        elif system.kind == "spin beam":
+            rows.append(spin_beam_row(scene, system.name))
+        elif system.kind == "spin pairs":
+            rows.append(spin_pair_row(scene, system.name))
     return rows
 
 
@@ -935,3 +948,76 @@ def _einstein_lines(scene, name):
 
 REPORTERS["einstein relation"] = _einstein_lines
 REPORTERS["body in space"] = bodies_in_space.report_lines
+
+
+# --- spin-one-half systems (Tier 14c) ----------------------------------------------------
+
+
+def _angle(direction):
+    """A magnet's axis as its angle in degrees from z, in the x-z plane (A14c.1)."""
+    return math.degrees(math.atan2(direction[0].value, direction[2].value))
+
+
+def _analyser(direction):
+    """An analyser's direction as its angle in degrees from x, in the x-y plane (A14c.2)."""
+    return math.degrees(math.atan2(direction[1].value, direction[0].value))
+
+
+def spin_beam_row(scene, name):
+    """A beam now: its atoms drawn, the two spots' counts each with its binomial sigma (A14c.3),
+    the magnet's axis as an angle from z, and the run's seed."""
+    beam = spin_beam_of(scene, name)
+    found = spin_beam_readings(scene, name)
+    return {
+        "name": name,
+        "kind": beam.kind,
+        "time": scene.time.value,
+        "seed": beam.seed,
+        "n_atoms": beam.n_atoms,
+        "atoms": found["atoms"],
+        "axis degrees": _angle(beam.axis),
+        "fraction up": found["fraction up"],
+        "spots": [
+            {"label": "up", "count": found["up"], "sigma": found["sigma up"]},
+            {"label": "down", "count": found["down"], "sigma": found["sigma down"]},
+        ],
+        "estimate": found["estimate"],
+    }
+
+
+def spin_pair_row(scene, name):
+    """A pair run now: its pairs drawn, each correlation with its sigma, S with its sigma, the
+    four analysers' angles, the model, and the two bounds S is set against (A14c.2)."""
+    pairs = spin_pairs_of(scene, name)
+    found = spin_pair_readings(scene, name)
+    correlations = [
+        {"label": label, "E": e, "sigma": sigma, "count": found["counts"][label]}
+        for label, (e, sigma) in ((k, found["correlations"][k]) for k in SETTING_LABELS)
+    ]
+    return {
+        "name": name,
+        "kind": pairs.kind,
+        "time": scene.time.value,
+        "seed": pairs.seed,
+        "model": pairs.model,
+        "n_pairs": pairs.n_pairs,
+        "pairs": found["pairs"],
+        "angles": dict(zip(("a", "a'", "b", "b'"), (_analyser(v) for v in pairs.settings))),
+        "correlations": correlations,
+        "S": found["S"],
+        "sigma S": found["sigma S"],
+        "bounds": {"local": LOCAL_BOUND, "quantum": QUANTUM_BOUND},
+        "gaps": sigma_gaps(found["S"], found["sigma S"]),
+        "estimate": found["estimate"],
+    }
+
+
+def spin_settings(scene, name):
+    """The choices a spin system takes, as the sandbox's fields show them: a beam's axis angle,
+    or a pair run's four angles and its model."""
+    system = scene.system(name)
+    if system.kind == "spin beam":
+        return {"name": name, "kind": system.kind, "axis degrees": _angle(system.axis),
+                "drawn": system.drawn}  # fmt: skip
+    return {"name": name, "kind": system.kind, "model": system.model, "drawn": system.drawn,
+            "angles": dict(zip(("a", "a'", "b", "b'"), (_analyser(v) for v in system.settings)))}  # fmt: skip

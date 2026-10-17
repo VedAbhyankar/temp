@@ -39,6 +39,7 @@ sys.path.insert(0, str(ROOT))
 
 from engine.tier0_kinematics_scalar.quantity import SECOND, decimal  # noqa: E402
 from simulation import gas_readings, presets, readings, system_readings, tide_readings  # noqa: E402
+from simulation import run_cache  # noqa: E402
 from simulation.presets import saved_runs  # noqa: E402
 from viz.formatting import figure_text  # noqa: E402
 
@@ -505,20 +506,26 @@ def main(argv=None):
         return 0
     if arguments.saved:
         return saved_report(preset)
-    scene = presets.load(preset)
-    report(scene, "start")
-    pending, steps = sorted(arguments.at), 0
-    while not scene.stopped and steps < 2_000_000:
-        scene.step()
-        steps += 1
-        if arguments.contacts:
-            for row in readings.contact_rows(scene, at=scene.time):
-                contact_report(row)
-        while pending and scene.time.value >= pending[0] - 1e-12:
-            report(scene, f"at {pending.pop(0)} s")
-        if arguments.every and steps % arguments.every == 0:
-            report(scene, f"step {steps}")
-    report(scene, f"end, after {steps} steps; stopped {readings.stop_label(scene)}")
+    if not (arguments.at or arguments.every or arguments.contacts):
+        # the plain run: from the cache when its code is unchanged (simulation/run_cache.py)
+        report(presets.load(preset), "start")  # the start: built and read before the run
+        scene, steps = run_cache.preset_run(preset)
+        report(scene, f"end, after {steps} steps; stopped {readings.stop_label(scene)}")
+    else:
+        scene = presets.load(preset)
+        report(scene, "start")
+        pending, steps = sorted(arguments.at), 0
+        while not scene.stopped and steps < 2_000_000:
+            scene.step()
+            steps += 1
+            if arguments.contacts:
+                for row in readings.contact_rows(scene, at=scene.time):
+                    contact_report(row)
+            while pending and scene.time.value >= pending[0] - 1e-12:
+                report(scene, f"at {pending.pop(0)} s")
+            if arguments.every and steps % arguments.every == 0:
+                report(scene, f"step {steps}")
+        report(scene, f"end, after {steps} steps; stopped {readings.stop_label(scene)}")
     events_report(scene, arguments.frame)
     if arguments.signals:
         signals_report(scene, arguments.signals)

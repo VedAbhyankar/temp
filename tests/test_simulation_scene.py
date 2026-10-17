@@ -32,6 +32,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     DimensionError,
     agrees,
     decimal,
+    nominally_below,
     quoted,
 )
 from engine.tier1_vectors.vector import Vector2
@@ -238,7 +239,7 @@ def test_a_watch_never_answered_runs_to_the_limit_and_says_so():
 
     assert not scene.run(limit=decimal("10", SECOND))
     assert scene.occurrences(shelf) == []
-    assert scene.time >= 10.0 * SECOND
+    assert not nominally_below(scene.time, 10.0 * SECOND)  # A0.27: the limit is reached by the nominal clock
 
 
 def test_a_stop_at_or_before_now_is_never_reached_and_run_takes_no_step():
@@ -338,6 +339,37 @@ def test_moving_a_body_by_hand_across_a_watched_place_is_no_crossing():
     assert scene.run()  # the fall from 5 m is a landing
     [event] = scene.occurrences(landing)
     assert event.validated and event.window.lower > 0.2
+
+
+def _refuses_two_lines_deep():
+    from engine.tier0_kinematics_scalar.enforcement import enforce
+
+    enforce("A0.17", False, "a step must go forward")
+
+
+def _undecided_two_lines_deep():
+    from engine.tier0_kinematics_scalar.enforcement import UNDECIDED, enforce
+
+    enforce("A5.30", UNDECIDED, "the ground may turn")
+
+
+def test_a_refusal_raised_by_enforce_is_read_as_the_id_it_carries():
+    """C4: enforce puts the id on the exception, so the line scan (which would find
+    enforcement.py's own raise line) is not needed."""
+    with pytest.raises(ValueError) as refused:
+        _refuses_two_lines_deep()
+    assert readings.assumptions_behind(refused.value) == ["A0.17"]
+    with pytest.raises(ArithmeticError) as undecided:
+        _undecided_two_lines_deep()
+    assert readings.assumptions_behind(undecided.value) == ["A5.30", "A0.11"]
+    # a refusal wrapped in another keeps the inner id: the chain is read for the attribute too
+    try:
+        try:
+            _refuses_two_lines_deep()
+        except ValueError as inner:
+            raise RuntimeError("a step failed") from inner
+    except RuntimeError as outer:
+        assert readings.assumptions_behind(outer) == ["A0.17"]
 
 
 def test_a_refusal_names_the_assumption_whose_enforcer_refused_it():

@@ -127,7 +127,7 @@ Tier 0's engine registry (`engine/tier0_kinematics_scalar/assumptions.py`):
 | A0.20 | one number is one number: x - x is exactly zero, a dependency the range arithmetic proves |
 | A0.21 | continuity brackets every event: the window an event's range is set against |
 | A0.44 | a register's binary places: a range that spans a tick has two cuts, the undecided case |
-| A0.48 | exp's argument radius below 1/2 (functions sprint S7): the bound of the exponential's range uses it |
+| A0.51 | exp's argument radius below 1/2 (functions sprint S7): the bound of the exponential's range uses it |
 
 The simulation's A0 ids that are never lifted: A0.27 (the midpoint comparison is a labelled estimate, kept labelled),
 A0.29 (every body's ranges overlap the calculator's: `Scene._validate`, `scene.py:4400-4426`, the check that the

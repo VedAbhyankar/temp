@@ -37,6 +37,7 @@ from viz.gas_panel import GasPanel
 from viz.grid_layers import GridLayersOverlay, GridLayersPage
 from viz import path_overlay
 from viz.readings_panels import ContactsPanel
+from viz.spin_panel import SPIN_KINDS, SpinPanel
 from viz.rockets_panel import RocketsPanel
 from viz.saved_run_panel import SavedRunOverlay, SavedRunPanel
 
@@ -87,6 +88,12 @@ def install(window):
         "gas", "Gas", GasPanel(*_gas_calls(window)),
         "Each gas's temperature, pressure, speeds and proven share (Tier 12)",
         shown=lambda snapshot: bool(snapshot.get("gases")),
+        read=lambda scene, snapshot, page: page.refresh(scene),
+    )  # fmt: skip
+    window.spin_page = window.add_readings_page(
+        "spin", "Spin", SpinPanel(window),
+        "A beam's magnet angle, and a Bell run's analysers and model, set before the run (Tier 14c)",
+        shown=lambda snapshot: any(s.kind in SPIN_KINDS for s in window.scene.systems()),
         read=lambda scene, snapshot, page: page.refresh(scene),
     )  # fmt: skip
     window.gas_overlay = GasOverlay()

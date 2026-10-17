@@ -208,7 +208,7 @@ e = √0.81 = 0.9; heights multiply by e² = 0.81, so 0.81⁵ = 0.35 m after fiv
 ::: problem stop-shot computational
 Load [The stop shot](preset:STOP_SHOT) and read the collision's time and the two velocities after it, with their ranges. Halve the step and run again. Explain why the time moves and the velocities do not.
 ::: shows
-Collision found at 0.2216 s at dt = 0.1 ms, nearer to 0.2215 s at half the step; the velocities exchanged exactly in both runs, since a head-on line of centres does not depend on where along the line the balls touch.
+Collision found at 0.2215 s at dt = 0.1 ms, the moment of first touch: the centres stand 0.057 m apart to within the rounding of the steps, an exact touch, and the scene takes it as touching. The velocities are exchanged exactly, since a head-on line of centres does not depend on where along the line the balls touch.
 :::
 
 ::: problem glancing-lag computational

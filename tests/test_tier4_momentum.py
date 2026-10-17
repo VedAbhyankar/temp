@@ -242,6 +242,98 @@ def test_touching_and_closing_are_decided_on_ranges_and_an_open_case_says_undeci
     assert collisions.closing(uncertain, unsure_v, apart, moving("0")) == "undecided"
 
 
+def test_a_contact_under_different_pulls_gives_the_exact_step_end_velocities():
+    """Sprint 12 (D12, A4.9; audit section 4.4, case 3). Two equal 1 kg balls of radius 0.5 m meet
+    head on: A at 0 moving at 2 m/s, pushed by 8 N along the line; B at rest outside any pull, at
+    1.00787353515625 m. The step is 2^-7 s; the contact falls at its middle, 2^-8 s, exactly
+    (every number is a dyadic rational, so binary64 holds it). At the contact A is at 2 + 8 · 2^-8
+    m/s and B at 0, so the exchange gives B 65/32 m/s and A 0 at the contact; at the step's end A
+    has the pull's 8 · 2^-8 = 1/32 m/s and B keeps 65/32 m/s. Both exact values are computed in
+    Fraction from the binary64 inputs; each body's step-end range must hold its value."""
+    from fractions import Fraction
+
+    from engine.tier0_kinematics_scalar.quantity import Quantity  # noqa: F401
+    from simulation.scene import Scene
+
+    scene = Scene(step_size=decimal("0.0078125", SECOND), axes=2)
+    scene.set_collisions("elastic")
+    a = scene.add_body("A", x=at("0"), v=moving("2"), mass=decimal("1", KILOGRAM), radius=decimal("0.5", METRE))
+    b = scene.add_body("B", x=at("1.00787353515625"), v=moving("0"), mass=decimal("1", KILOGRAM), radius=decimal("0.5", METRE))
+    scene.set_force(a.id, "push", Vector2(decimal("8", NEWTON), decimal("0", NEWTON)))
+    scene.stop_at_time(decimal("0.0078125", SECOND))
+    assert scene.run()
+    va, vb = scene.reading(a.id).v[0], scene.reading(b.id).v[0]
+    assert Fraction(va.lower) <= Fraction(1, 32) <= Fraction(va.upper)
+    assert Fraction(vb.lower) <= Fraction(65, 32) <= Fraction(vb.upper)
+
+
+def test_a_contact_the_step_end_leaves_open_is_decided_by_re_stepping_at_half_the_step():
+    """Item 108 (A4.4): A of 1 kg, radius 0.5 m, at 0 m moving at 10 m/s, pushed by 100 N along
+    the line; B of 1 kg at rest at 1.096 m, outside the push. Step 0.01 s. Euler's step ends
+    A at 0.1 ± 0.005 m, so the gap's range [-0.005, 0.005] m leaves the contact open; the start
+    is exact, so the cap is MOST_HALVINGS (ρ₀ is rounding alone). Re-stepped at h = 0.005 s the
+    second sub-step ends A at 0.1025 ± 0.0025 m, surely past the touch at 0.096 m: the contact is
+    decided, its moment within the last half-step, τ in [0, 0.005] s. The true moment solves
+    10 t + 50 t² = 0.096, t_c = 0.009181 s; at the step's end A has the push's 100 (dt - t_c)
+    m/s and B the exchanged 10 + 100 t_c m/s, each within its range."""
+    import math
+
+    from simulation.scene import Scene
+
+    scene = Scene(step_size=decimal("0.01", SECOND), axes=2)
+    scene.set_collisions("elastic")
+    a = scene.add_body("A", x=at("0"), v=moving("10"), mass=decimal("1", KILOGRAM), radius=decimal("0.5", METRE))
+    b = scene.add_body("B", x=at("1.096"), v=moving("0"), mass=decimal("1", KILOGRAM), radius=decimal("0.5", METRE))
+    scene.set_force(a.id, "push", Vector2(decimal("100", NEWTON), decimal("0", NEWTON)))
+    scene.stop_at_time(decimal("0.01", SECOND))
+    assert scene.run()
+    [found] = scene.collisions()
+    assert found.plan == "decided"
+    t_c = (-10 + math.sqrt(100 + 4 * 50 * 0.096)) / 100
+    va, vb = scene.reading(a.id).v[0], scene.reading(b.id).v[0]
+    assert va.lower <= 100 * (0.01 - t_c) <= va.upper and va.radius < 0.26
+    assert vb.lower <= 10 + 100 * t_c <= vb.upper
+
+
+def test_billiard_balls_that_touch_exactly_are_decided_as_touching():
+    """Item 108 (A4.4): the cue ball at 0 m at 2 m/s, the object ball at rest at 1 m, radii
+    0.0285 m, step 0.1 ms. At t = 0.4715 s the distance is 0.057 m to the last bits, its range
+    only the rounding the steps have gathered: decided as touching, no reading covering both
+    outcomes, the cue ball stopped and the object ball leaving at 2 m/s within 1e-9 m/s."""
+    from simulation.scene import Scene
+
+    scene = Scene(step_size=decimal("0.0001", SECOND), axes=2)
+    scene.set_collisions("elastic")
+    cue = scene.add_body("Cue", x=at("0"), v=moving("2"), mass=decimal("0.17", KILOGRAM), radius=decimal("0.0285", METRE))
+    ball = scene.add_body("Ball", x=at("1"), v=moving("0"), mass=decimal("0.17", KILOGRAM), radius=decimal("0.0285", METRE))
+    scene.stop_at_time(decimal("0.5", SECOND))
+    assert scene.run()
+    [found] = scene.collisions()
+    assert found.plan == "exact"
+    assert abs(scene.reading(cue.id).v[0].value) < 1e-9 and scene.reading(cue.id).v[0].radius < 1e-9
+    assert abs(scene.reading(ball.id).v[0].value - 2) < 1e-9
+
+
+def test_a_covered_contact_goes_on_from_its_collided_branch():
+    """Owner notes 89 and 108 (A4.4): the grazing pair of test_simulation_collisions (B at
+    1.001 ± 0.0005 m) reads [0, 1] m/s at the first step's end; the contact lies within the next
+    step, so one step on A reads 0 m/s and B 1 m/s, each to within the rounding."""
+    from engine.tier0_kinematics_scalar.quantity import Quantity
+    from simulation.scene import Scene
+
+    scene = Scene(step_size=decimal("0.001", SECOND), axes=2)
+    scene.set_collisions("elastic")
+    near = Vector2(Quantity(1.001, METRE, radius=0.0005), decimal("0", METRE))
+    a = scene.add_body("A", x=at("0"), v=moving("1"), mass=decimal("1", KILOGRAM), radius=decimal("0.5", METRE))
+    b = scene.add_body("B", x=near, v=moving("0"), mass=decimal("1", KILOGRAM), radius=decimal("0.5", METRE))
+    scene.stop_at_time(decimal("0.002", SECOND))
+    assert scene.run()
+    [found] = scene.collisions()
+    assert found.plan == "covering"
+    va, vb = scene.reading(a.id).v[0], scene.reading(b.id).v[0]
+    assert abs(va.value) < 1e-12 and va.radius < 1e-12
+    assert abs(vb.value - 1) < 1e-12 and vb.radius < 1e-12
+
 def test_under_another_metric_two_bodies_far_apart_and_closing_do_not_collide():
     """Review of sprint 13 (A4.4): the scene's contact under a non-Euclidean metric is decided on
     ranges like the Euclidean one. Two discs of radius 0.5 m, 3 m apart in taxicab distance and

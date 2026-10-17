@@ -166,3 +166,25 @@ def test_every_tier_4_simulation_assumption_names_code_that_cites_it_and_a_test_
     held = {entry["id"]: entry for entry in readings.assumptions_held()}
     assert all(held[i]["tier"] == 4 and held[i]["layer"] == "simulation" for i in ids)
     assert held["A4.1"]["tier"] == 4
+
+
+def test_a_grazing_pair_whose_ranges_straddle_contact_carries_both_outcomes_as_a_covering_range():
+    """Sprint 13 (D7, A4.4; owner notes 78 and 89): A at 0 moving at 1 m/s, B at rest at
+    1.001 ± 0.0005 m, radii 0.5 m each, step 0.001 s. At the step's end the distance is
+    1.0 ± 0.0005 m against a reach of 1 m: undecided. The exact outcomes are the exchange
+    (A 0 m/s, B 1 m/s) if B lies nearer than 1.001 m, and the pass (A 1, B 0) if not. Each body's
+    velocity range must hold both exact results: [0, 1] m/s."""
+    from fractions import Fraction
+
+    from engine.tier0_kinematics_scalar.quantity import Quantity
+
+    scene = Scene(step_size=decimal("0.001", SECOND), axes=2)
+    scene.set_collisions("elastic")
+    near = Vector2(Quantity(1.001, METRE, radius=0.0005), decimal("0", METRE))
+    a = scene.add_body("A", x=at("0"), v=moving("1"), mass=decimal("1", KILOGRAM), radius=decimal("0.5", METRE))
+    b = scene.add_body("B", x=near, v=moving("0"), mass=decimal("1", KILOGRAM), radius=decimal("0.5", METRE))
+    scene.stop_at_time(decimal("0.001", SECOND))
+    assert scene.run()
+    va, vb = scene.reading(a.id).v[0], scene.reading(b.id).v[0]
+    assert Fraction(va.lower) <= 0 and Fraction(va.upper) >= 1
+    assert Fraction(vb.lower) <= 0 and Fraction(vb.upper) >= 1

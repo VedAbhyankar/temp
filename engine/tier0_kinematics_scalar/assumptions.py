@@ -8,16 +8,22 @@ Tier 0's own. The simulation layer's registry adds those it enforces itself.
 
 
 class Assumption:
-    """One assumption: its id, title, statement, enforcing code and checking tests."""
+    """One assumption: its id, title, statement, enforcing code and checking tests.
 
-    __slots__ = ("id", "title", "statement", "enforced_by", "checked_by")
+    liftable: whether creative mode may lift the assumption's checks (A0.49). False until a
+    classification sprint has set it with its reason in the statement: a dimension, a range, or
+    a computation with no meaning past the check is never lifted (docs/plans/creative_mode.md,
+    section 2)."""
 
-    def __init__(self, assumption_id, title, statement, enforced_by, checked_by):
+    __slots__ = ("id", "title", "statement", "enforced_by", "checked_by", "liftable")
+
+    def __init__(self, assumption_id, title, statement, enforced_by, checked_by, *, liftable=False):
         self.id = assumption_id
         self.title = title
         self.statement = statement
         self.enforced_by = tuple(enforced_by)
         self.checked_by = tuple(checked_by)
+        self.liftable = liftable
 
     def __repr__(self):
         return f"Assumption({self.id!r}, {self.title!r})"
@@ -62,7 +68,11 @@ ASSUMPTIONS = (
         "A0.4",
         "Motion is deterministic (spec A8)",
         "The same start and the same steps give the same numbers, bit for bit: the engine "
-        "runs on arithmetic alone, with nothing random and no hidden state.",
+        "runs on arithmetic alone, with nothing random and no hidden state. The one state the "
+        "engine keeps between calls is the enforcement regime: set only by a `with lifting(...)` "
+        "block its caller writes, restored when the block ends, our universe outside every "
+        "block. A run that no check refuses gives the same numbers, bit for bit, in either "
+        "mode.",
         [f"{_PARTICLE}.step"],
         [
             f"{_REGISTRY}test_the_same_drop_run_twice_gives_identical_numbers",
@@ -191,9 +201,12 @@ ASSUMPTIONS = (
         "No guessing",
         "Where an error range is too wide to decide what an operation needs, a divisor that may "
         "be zero, a square root of what may be negative, an acceleration that may be zero, a "
-        "discriminant that may be negative, the engine raises IndeterminateError.",
+        "discriminant that may be negative, a comparison whose two ranges overlap, the engine "
+        "raises IndeterminateError. A comparison is true when every member of the first range "
+        "stands in the relation to every member of the second, false when none does.",
         [
             f"{_QUANTITY}.Quantity.__truediv__",
+            f"{_QUANTITY}.Quantity._decide",
             f"{_QUANTITY}.sqrt",
             f"{_CALCULATOR}._real_roots",
             f"{_CALCULATOR}.time_at_velocity",
@@ -202,6 +215,10 @@ ASSUMPTIONS = (
             f"{_ARITHMETIC}test_dividing_by_something_that_may_be_zero_is_refused",
             f"{_ARITHMETIC}test_the_square_root_of_something_that_may_be_negative_is_refused",
             f"{_ARITHMETIC}test_a_discriminant_that_may_be_negative_is_refused",
+            f"{_ARITHMETIC}test_a_comparison_is_true_when_every_member_stands_in_it_and_refused_"
+            "when_the_ranges_cannot_decide",
+            f"{_ARITHMETIC}test_the_four_comparisons_agree_with_the_exact_members_of_five_hundred_"
+            "random_boxes",
             f"{_MOTION}test_calculator_will_not_guess_when_an_acceleration_may_be_zero",
         ],
     ),
@@ -367,6 +384,28 @@ ASSUMPTIONS = (
         "proven bound reads .lower or .upper. Added in the rigour sweep (sprint F4).",
         [f"{_QUANTITY}.Quantity.__float__"],
         [f"{_ARITHMETIC}test_a_ranged_quantity_has_no_single_number_and_an_exact_one_has_its_value"],
+    ),
+    Assumption(
+        "A0.49",
+        "One named check for every refusal, on one thread",
+        "Every refusal goes through enforce(id, holds, message, error, lift=kind): the id "
+        "travels in the message and on the exception, a condition the ranges cannot decide "
+        "raises naming the id and A0.11 in every mode, and a check of kind HELD, or of an "
+        "assumption the ledger does not lift, raises in every mode. In creative mode, a "
+        "`with lifting(ledger):` block, a liftable check that fails is recorded and the run "
+        "goes on. The engine runs on one thread: the regime is a module list, read by the "
+        "thread that pushed it, so no module of engine/ or simulation/ starts another thread "
+        "or process that would run a check outside the block. The one exception is the "
+        "offline precomputation of simulation/neptune.py, which runs no Scene and whose "
+        "worker processes run in our universe.",
+        [f"{_ENGINE}.enforcement.enforce", f"{_ENGINE}.enforcement.lifting"],
+        [
+            "tests/test_tier0_enforcement.py::test_a_failed_check_raises_with_its_id_in_the"
+            "_message_and_on_the_exception",
+            "tests/test_tier0_enforcement.py::test_the_block_ends_with_a_raise_and_our_universe"
+            "_returns",
+            f"{_LAYERS}test_no_module_imports_a_thread_or_process_library",
+        ],
     ),
 )
 

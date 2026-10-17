@@ -52,3 +52,4 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A0.46 | 0 | simulation | A clock register counts whole ticks | - |
 | A0.47 | 0 | simulation | A body on a rate law moves by its law alone | - |
 | A0.48 | 0 | engine | A bare number leaves a quantity only when exact | - |
+| A0.49 | 0 | engine | One named check for every refusal, on one thread | - |

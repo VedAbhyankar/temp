@@ -18,7 +18,7 @@ The vector bar over the scene has a button for each vector: r from the origin, �
 
 ### Look
 
-At t = 1 s. The ball is at (15, 15.1049 ± 0.0049) m, where ± 0.0049 m is the range on y; the calculator says 15.1 m. v = (15, 10.2) m/s. On the graphs, x(t) is a straight line and y(t) a curve still rising. The velocity arrow's components are 15 m/s along and 10.2 m/s up. The acceleration arrow points straight down.
+At t = 1 s. The ball is at (15, 15.1049 ± 0.005) m, where ± 0.0049 m is the range on y; the calculator says 15.1 m. v = (15, 10.2) m/s. On the graphs, x(t) is a straight line and y(t) a curve still rising. The velocity arrow's components are 15 m/s along and 10.2 m/s up. The acceleration arrow points straight down.
 
 At t = 2.04 s. v = (15, 0.008) m/s: the velocity arrow lies along x, its up component gone, and the ball is at (30.6, 20.418 ± 0.010) m. The slope of y(t) is zero here, the top of the curve. The slope of x(t) is still 15 m/s.
 

@@ -13,7 +13,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 <!-- tier-index:start -->
 | Tier | Assumptions | Engine | Simulation |
 |---|---|---|---|
-| [Tier 0](assumptions/tier0.md) | 48 | 26 | 22 |
+| [Tier 0](assumptions/tier0.md) | 49 | 27 | 22 |
 | [Tier 1](assumptions/tier1.md) | 32 | 26 | 6 |
 | [Tier 2](assumptions/tier2.md) | 21 | 10 | 11 |
 | [Tier 3](assumptions/tier3.md) | 13 | 8 | 5 |
@@ -27,4 +27,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | [Tier 11](assumptions/tier11.md) | 80 | 55 | 25 |
 | [Tier 12](assumptions/tier12.md) | 68 | 50 | 18 |
 | [Tier 13](assumptions/tier13.md) | 35 | 24 | 11 |
+| [Tier 14](assumptions/tier14.md) | 17 | 17 | 0 |
+| [Tier 15](assumptions/tier15.md) | 15 | 15 | 0 |
+| [Tier 16](assumptions/tier16.md) | 4 | 4 | 0 |
 <!-- tier-index:end -->

@@ -18,7 +18,7 @@ A flat scene with one prescribed path, the Moon, on a circle of 60 semidiameters
 
 Put this scene beside MOON_CENTRIPETAL: the two circles differ by 0.5 % in radius and 0.5 % in acceleration. Show N and the normal part.
 
-At t = 0 s, the Moon is at (3.8232 × 10⁸, 0) m moving at (0, 1017.62) m/s. v²/ρ = 0.00270862 m/s², dv/dt = 0. About the Earth, a_r = −rθ̇² = −0.00270862 m/s² and a_θ = 0.
+At t = 0 s, the Moon is at (3.82319 × 10⁸, 0) m moving at (0, 1017.62) m/s. v²/ρ = 0.00270862 m/s², dv/dt = 0. About the Earth, a_r = −rθ̇² = −0.00270862 m/s² and a_θ = 0.
 
 At t = 604800 s, one week on, the Moon is a quarter of a turn and a little more round, its acceleration the same size and turned with it.
 

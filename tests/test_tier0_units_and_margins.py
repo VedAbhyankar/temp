@@ -31,6 +31,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     Quantity,
     agrees,
     between,
+    nominally_below,
     decimal,
     quoted,
     require,
@@ -939,3 +940,93 @@ def test_a_ranged_quantity_has_no_single_number_and_an_exact_one_has_its_value()
     # a dimensioned quantity is still refused by its dimension first (A0.5)
     with pytest.raises(DimensionError):
         float(Quantity(0.5, METRE))
+
+
+# --- F5: comparisons decided by the ranges (A0.11, A0.27; owner's item 76) -------------------
+
+
+def test_a_comparison_is_true_when_every_member_stands_in_it_and_refused_when_the_ranges_cannot_decide():
+    assert (Quantity(1.0, radius=0.1) < Quantity(1.5)) is True
+    assert (Quantity(1.0, radius=0.1) > Quantity(1.5)) is False
+    with pytest.raises(IndeterminateError, match="A0.11"):
+        Quantity(1.0, radius=1.0) < Quantity(1.5)
+    with pytest.raises(IndeterminateError, match="A0.11"):
+        Quantity(1.0, radius=0.6) >= Quantity(1.5)
+    # exact quantities are decided as numbers are, ties included
+    assert (Quantity(1.0) <= Quantity(1.0)) is True and (Quantity(1.0) < Quantity(1.0)) is False
+    assert (Quantity(2.0) >= 2) is True and (1 < Quantity(2.0)) is True
+    # a plain number is dimensionless; the refusal keeps the operand it names
+    with pytest.raises(TypeError, match="'a'"):
+        Quantity(1.0) < "a"
+    with pytest.raises(DimensionError):
+        Quantity(1.0, METRE) < Quantity(1.0, SECOND)
+    # the nominal comparison is a named, labelled estimate (A0.27)
+    assert nominally_below(Quantity(1.0, radius=1.0), Quantity(1.5)) is True
+    assert nominally_below(Quantity(1.0, radius=1.0), Quantity(1.0)) is False
+    assert nominally_below(Quantity(1.0, radius=1.0), Quantity(1.0, radius=3.0)) is False
+
+
+def test_the_four_comparisons_agree_with_the_exact_members_of_five_hundred_random_boxes():
+    rng = random.Random(7606)
+    relations = {
+        "<": (lambda a, b: a < b, lambda x, y: x < y),
+        "<=": (lambda a, b: a <= b, lambda x, y: x <= y),
+        ">": (lambda a, b: a > b, lambda x, y: x > y),
+        ">=": (lambda a, b: a >= b, lambda x, y: x >= y),
+    }
+    decided = refused = 0
+    for _ in range(500):
+        points = [rng.choice([0.0, 1.0, 2.0, 3.0, 4.0, 5.0]) + rng.choice([0.0, 0.5]) for _ in range(4)]
+        # two boxes on a small grid, so ties, touches, overlaps and containment all occur
+        a = Quantity.from_ends(min(points[:2]), min(points[:2]), max(points[:2]), METRE)
+        b = Quantity.from_ends(min(points[2:]), min(points[2:]), max(points[2:]), METRE)
+        for compare_quantities, holds in relations.values():
+            # the relation is monotone in each operand, so its extremes on the boxes are at the corners
+            members = [holds(Fraction(x), Fraction(y)) for x in (a.lower, a.upper) for y in (b.lower, b.upper)]
+            try:
+                answer = compare_quantities(a, b)
+            except IndeterminateError:
+                refused += 1
+                assert any(members) and not all(members)
+                continue
+            decided += 1
+            assert answer is all(members)
+    assert decided > 400 and refused > 20
+
+
+# --- item 109: a zero's sign -------------------------------------------------------------------
+
+
+def test_every_zero_a_quantity_holds_is_plus_zero_and_no_reading_prints_minus_zero():
+    from engine.tier1_vectors.vector import Vector2
+
+    def sign(x):
+        return math.copysign(1.0, x)
+
+    # minus one times a zero component: the vector, the quantity and the written text
+    flipped = -1 * Vector2(0.0 * METRE, 5.0 * METRE)
+    zero = flipped.components[0]
+    assert (zero.value, zero.lower, zero.upper) == (0.0, 0.0, 0.0)
+    assert sign(zero.value) == sign(zero.lower) == sign(zero.upper) == 1.0
+    assert str(flipped) == "(0, -5) m" and "-0," not in str(flipped) and not str(flipped).startswith("(-0")
+    assert flipped.components[1].value == -5.0
+    # every way a quantity is made: the constructor, from_ends, the operations
+    made = [
+        Quantity(-0.0),
+        Quantity(-0.0, METRE, radius=0.0),
+        Quantity.from_ends(-0.0, -0.0, -0.0),
+        Quantity.from_ends(0.0, -0.0, 1.0),
+        -Quantity(0.0, METRE),
+        -1 * Quantity(0.0, METRE),
+        Quantity(0.0, METRE) * -3.0,
+        Quantity(-0.0, METRE) - Quantity(0.0, METRE),
+        abs(Quantity(-0.0, METRE)),
+        Quantity(0.0, METRE) / Quantity(-2.0, METRE),
+    ]
+    for q in made:
+        assert sign(q.value) == sign(q.lower) == sign(q.upper) == 1.0, q
+        assert "-0" not in str(q).replace("-0.", "").replace("e-0", ""), str(q)
+    assert str(Quantity(-0.0, METRE)) == "0 m" and format(-1 * Quantity(0.0), ".3f") == "0.000"
+    # a nonzero value is untouched, bit for bit
+    for x in (5e-324, -5e-324, 1.0, -2.5, 1e300):
+        assert Quantity(x).value == x and sign(Quantity(x).value) == sign(x)

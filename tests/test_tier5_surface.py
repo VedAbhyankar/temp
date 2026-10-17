@@ -95,7 +95,9 @@ def test_a_uniform_field_built_from_the_earth_holds_newtons_pull_and_fall_up_to_
     # t = sqrt(r0^3 / 2 G M) [sqrt(x (1 - x)) + arcsin sqrt(1 - x)], x = R / r0
     landing = sqrt(2.0 * HEIGHT / g)
     assert landing.dimension == SECOND
-    assert abs(landing.value - 9.990209) < 1e-6 and abs(landing.radius - 0.001442) < 1e-6
+    # the radius is the sqrt's proven end from the stored ends (db97b569, F12): 7.21e-4 s, half the old 1.442e-3 s,
+    # and the radial fall 9.990465 s lies inside it
+    assert abs(landing.value - 9.990209) < 1e-6 and abs(landing.radius - 0.000721) < 1e-6
     gm, r0 = G.value * EARTH_MASS.value, 6371490.0
     x, rest = 6371000.0 / r0, 490.0 / r0
     radial = math.sqrt(r0**3 / (2.0 * gm)) * (math.sqrt(x * rest) + math.asin(math.sqrt(rest)))
