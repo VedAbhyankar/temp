@@ -19,3 +19,6 @@ ASSUMPTIONS = (
         [f"{_ANOMALY}test_orders_beyond_the_known_coefficients_are_refused_by_assumption_a17b_1"],
     ),
 )
+
+TIER = "17b"  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)
+LAYER = "engine"

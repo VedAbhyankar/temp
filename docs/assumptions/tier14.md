@@ -1,0 +1,23 @@
+# Assumptions of Tier 14
+
+The assumptions the registries hold for this tier, engine and simulation, written by `tools/assumptions_table.py` from the registries (`simulation/registry.py`). Do not edit by hand.
+
+| Id | Tier | Layer | Title | Former id |
+|---|---|---|---|---|
+| A14a.1 | 14a | engine | A particle is a wave function of norm one on a grid | - |
+| A14a.2 | 14a | engine | The evolution is Schrödinger's, by Crank-Nicolson steps | - |
+| A14a.3 | 14a | engine | The boundary is a wall: psi = 0 one spacing beyond the end points | - |
+| A14a.4 | 14a | engine | hbar is the exact SI value | - |
+| A14a.5 | 14a | engine | A beam has de Broglie's wavelength, h over its momentum | - |
+| A14b.1 | 14b | engine | The electron is non-relativistic | - |
+| A14b.2 | 14b | engine | The proton is a point at the origin, infinitely heavy in the radial solve | - |
+| A14b.3 | 14b | engine | No spin and no fine structure: the Schrodinger levels are the whole of the lines | - |
+| A14b.4 | 14b | engine | The bound state is truncated at the outer boundary, whose tail is negligible | - |
+| A14c.1 | 14c | engine | A spin-one-half atom is a two-amplitude state, measured ideally along a unit direction | - |
+| A14c.2 | 14c | engine | Detection is ideal and local: every pair is detected at both sides, and each outcome depends on its own direction and the pair's hidden vector alone | - |
+| A14c.3 | 14c | engine | The draws of a run come from one recorded seed, and its counts are binomial | - |
+| A14d.1 | 14d | engine | An ideal photon gas in equilibrium, with no chemical potential | - |
+| A14d.2 | 14d | engine | Zero-temperature degenerate electrons; the ions supply the mass | - |
+| A14e.1 | 14e | engine | The electrons are counted in the atomic masses, and their binding is not subtracted | - |
+| A14e.2 | 14e | engine | The semi-empirical formula is a fit, used for A of 16 and above | - |
+| A14e.3 | 14e | engine | Alpha decay is Gamow's preformed alpha, in l = 0, outside point charges | - |

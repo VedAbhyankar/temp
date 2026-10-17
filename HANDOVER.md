@@ -57,7 +57,7 @@ every tier of that scope, and the rigour sweep (`docs/plans/rigor_sweep.md`) is 
 | `docs/book/` | The book: each tier's notes built into a chapter (`tools/build_book.py`), with numbered equations in MathML, figures drawn from the engine (`tools/book_figures/tierN.py`), applets on the port of the arithmetic (`docs/book/applets/tierN.js`) and a card for every preset. Start at `docs/book/index.html`; `docs/book/README.md` says how to write a chapter. |
 | `docs/guide/` | The guides: HTML pages built from the engine (`tools/build_guide.py`), one for dimensions and error ranges and one for each tier's hardest parts. Start at `docs/guide/index.html`. |
 | `docs/plans/README.md` | The index of the plans and the owner's notes (`owner_notes_2026-10-11.md` is the latest), each file with its state: live, record or archived. |
-| `docs/ASSUMPTIONS.md` | How assumptions are named (`A<tier>.<n>`, append-only), and the table of every one, written by `tools/assumptions_table.py`. |
+| `docs/ASSUMPTIONS.md` | How assumptions are named (`A<tier>.<n>`, append-only), and the index of the tiers; the table of each tier is in `docs/assumptions/tier<N>.md`, written by `tools/assumptions_table.py`. |
 | `docs/STYLE.md` | The word style and voice, enforced by `tools/style.py scan`. |
 | `simulation/presets/tierN.py` | The presets, each built by the Scene's public calls alone; `explainers/<KEY>.md` is each one's explainer. |
 | `tests/` | One test module per tier and layer, scenario-named, plus the registry, architecture, style, guide and notes checks. |
@@ -223,6 +223,8 @@ every tier of the scope, 0 to 19 and the phases after it.
   `python tools/run_preset.py KEY --at …` prints what the sandbox shows.
 
 ## 8. Open work and known issues
+
+- Registries split per tier (2026-10-16, `infra/registry-split`, owner item 111): each tier's assumptions are its own module (`engine/tier<N>.../assumptions.py`, `simulation/tier_assumptions/tier<N>.py`), found by `simulation/registry.py`; datasets are found by module. A new tier adds its own files only.
 
 Runs are cached by code hash (`simulation/run_cache.py`, `.cache/runs/`, `RUN_CACHE=0` to turn off, `RUN_CACHE=verify` to compare bit for bit); `tests/test_simulation_presets.py` and `tools/run_preset.py` read through it.
 
