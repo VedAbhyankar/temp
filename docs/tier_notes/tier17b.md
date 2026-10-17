@@ -40,14 +40,16 @@ uncertainty is not negligible here. Since alpha = 1/N, delta alpha = alpha^2 del
 sigma is therefore comparable to the measured one, and the gap is taken against sqrt(sigma_measured^2 + sigma_theory^2),
 about 2.2e-13. Dirac's g = 2 has no alpha in it, so its row is taken against the measured sigma alone.
 
-| Prediction | a_e | Theory minus measurement | Gap in sigma |
+The figures below are the series in binary64: estimates, their rounding far below the digits shown. The gap column is each truncation's distance before its model error (item 72); the paragraph after the table carries it.
+
+| Prediction | a_e | Theory minus measurement | Gap in sigma, before the model error |
 |---|---|---|---|
 | Dirac, g = 2 | 0 | -1.16e-3 | 8.9e9 |
 | alpha/2 pi (one loop) | 0.001 161 409 732 | +1.76e-6 (+0.15 %) | 7.97e6 |
 | + A2 (alpha/pi)^2 | 0.001 159 637 427 | -1.48e-8 | 6.7e4 |
 | + A3 (alpha/pi)^3 | 0.001 159 652 231 | +5.1e-11 | 230 |
 
-Each order closes the gap, and order alpha^3 still disagrees by 230 sigma. The residual, +5.07e-11, is of the size
+Each order closes the gap. A truncated series carries its first omitted term as its model error (item 72): at one loop A2 (alpha/pi)^2 = -1.77e-6, at two A3 (alpha/pi)^3 = +1.48e-8, at three A4 (alpha/pi)^4 = -5.57e-11. Each is the size of the gap it leaves, so with it carried each order agrees with the measurement, and no order is refuted; without it, order alpha^3 lies 230 sigma away. The residual, +5.07e-11, is of the size
 of the alpha^4 term: (alpha/pi)^4 = 2.91e-11, and A4 = -1.912 245 764 (Laporta 2017, as Aoyama, Kinoshita and Nio
 list it, Phys. Rev. D 97, 036001, 2018, eq. 9), so the term is -5.57e-11. The terms not computed here, with the
 values that paper prints:

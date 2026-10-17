@@ -106,3 +106,7 @@ Klein–Nishina cross section σ/r_e² = 2π[...] (`:72`), a ratio of areas over
 Engine: `engine/tier17b_qed/constants.py:13` is `HBAR_C_MEV_FM = 197.3269804`, in MeV fm, consistent with its name; the
 electron rest energy `:14` in MeV. The unit of α's uncertainty (`:9`, a count on the last digit) is dimensionless. No
 mismatch found by a check of each line's units.
+
+## Gate review (2026-10-17, item 110)
+
+Fixed on `prep/tier17b`: kind 1, the lesson gave order alpha^3 as disagreeing by 230 sigma with no model error; each truncation now carries its first omitted term (item 72), -1.77e-6, +1.48e-8 and -5.57e-11, each the size of its gap, and the table's gaps are labelled as before the model error. Kind 2, the lesson's figures are labelled binary64 estimates. Checked: alpha is CODATA 2022's; the theory's sigma from alpha's is combined with the measured; no dimension error. Open sprints: the coefficients A2 to A5 and the hadronic and weak terms as records; A5's two printed values (6.675 and 6.678); a_e's two editions across 16b and 17b; the floats as Quantities; the Klein-Nishina B(k) series' bound on its line.
