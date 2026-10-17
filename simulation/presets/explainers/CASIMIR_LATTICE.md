@@ -6,6 +6,8 @@ A chain of N masses and springs, fixed at both ends, has normal modes ω_n = 2 (
 
 Write M = N + 1 and L = M a, with a = 1 nm. The exact vacuum energy is E0 = (ħc/a) Σ sin(nπ / (2M)). Euler–Maclaurin splits it into a bulk term, 2ħcL / (πa²), a surface term, −ħc / (2a), and the Casimir term, −πħc / (24L), followed by terms of relative size π² / (240 M²). The first two are subtracted in closed form, so the Casimir energy is the sum less them.
 
+The mode sums are interval sums, their radii given below the table; the continuum column, the deviations' predicted column and the plates' figures further on are closed forms in binary64, estimates whose rounding is far below the last digit shown.
+
 | N | L | from the modes | −πħc / (24L) | deviation | predicted π² / (240 M²) |
 | --- | --- | --- | --- | --- | --- |
 | 200 | 201 nm | −2.058921931 × 10⁻²⁰ J | −2.058919835 × 10⁻²⁰ J | 1.01784 × 10⁻⁶ | 1.01788 × 10⁻⁶ |

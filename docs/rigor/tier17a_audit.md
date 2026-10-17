@@ -86,3 +86,7 @@ a factor 10⁴ (`:35`, pressure ∝ d⁻⁴, dimensionless).
 
 Engine: `engine/tier17a_fields/units.py:3` names ħ in J s, and `:14` gives h as a float in J s, consistent with the name.
 No mismatch found by a check of each line's units.
+
+## Gate review (2026-10-17, item 110)
+
+Labelled on `prep/tier17a` (kind 2): the explainer names its closed-form columns and the plates' figures binary64 estimates, beside the mode sums' interval radii. Checked: no dimension error (section (c)); `HBAR` carries a radius enclosing h's rounding and the division; Lamoreaux's figures (the lens radius, δ = 0.01 ± 0.05) appear only in the literature's account of a paper read, and no comparison uses them, so they are no kind-1 defect. Open sprints: Lamoreaux's figures as a dataset record with their convention when a comparison is built; the closed forms as Quantities (R1); the notes' table labelled the same way; Casimir 1948 and Abramowitz and Stegun to be opened.
