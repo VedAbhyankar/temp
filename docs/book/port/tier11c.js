@@ -28,7 +28,8 @@
   const Q = root.PhysicsQuantity;
   const { Quantity } = Q;
   const LIGHT = 299792458.0; // units.C, m/s
-  const K_RANGE = [8987551792.260782, 4.076679553869683]; // units.COULOMB_CONSTANT: value, radius
+  // units.COULOMB_CONSTANT, CODATA 2022 (the engine's record since re-opening 20, 81e5fee4): value, radius
+  const K_RANGE = [8987551786.181526, 4.29124641418457];
 
   const isNumber = (x) => typeof x === "number";
   const add = (a, b) => (isNumber(a) ? (isNumber(b) ? a + b : b.radd(a)) : a.add(b));
