@@ -218,3 +218,6 @@ ASSUMPTIONS = (
          "_rate"],  # fmt: skip
     ),
 )
+
+TIER = 6  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)
+LAYER = "engine"
