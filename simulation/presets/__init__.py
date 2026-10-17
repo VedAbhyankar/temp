@@ -56,6 +56,7 @@ from simulation.presets.tier11c import TIER11C_PRESETS
 from simulation.presets.tier11c_look_back import TIER11C_LOOK_BACK_PRESETS
 from simulation.presets.tier11d import TIER11D_PRESETS
 from simulation.presets.tier11d_bench import TIER11D_BENCH_PRESETS
+from simulation.presets.tier17a import TIER17A_PRESETS
 from simulation.presets.tier12_demon import TIER12_DEMON_PRESETS
 from simulation.presets.tier12_engines import TIER12_ENGINE_PRESETS
 from simulation.presets.tier12_fluids import TIER12_FLUID_PRESETS
@@ -129,6 +130,7 @@ ALL = (
     + TIER11C_LOOK_BACK_PRESETS
     + TIER11D_PRESETS
     + TIER11D_BENCH_PRESETS
+    + TIER17A_PRESETS
     + TIER10_PRESETS
     + TIER12_GAS_PRESETS
     + TIER12_PISTON_PRESETS

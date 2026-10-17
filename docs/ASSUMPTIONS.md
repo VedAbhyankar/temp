@@ -525,6 +525,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A16b.1 | 16b | engine | The one-electron Dirac levels hold with the reduced mass for m; recoil is outside and bounded | - |
 | A16b.2 | 16b | engine | The Dirac levels depend on n and j alone; the orbital number does not enter | - |
 | A16b.3 | 16b | engine | The electron's anomaly enters the splitting at leading order only, as measured | - |
+| A17a.1 | 17 | engine | a free scalar field on a 1+1 lattice | - |
 <<<<<<< HEAD
 | A15a.1 | 15a | engine | The weak field: Φ/c^2 inside (-1/2, 1/2) | - |
 | A15a.2 | 15a | engine | The source is a fixed mass at the origin | - |
