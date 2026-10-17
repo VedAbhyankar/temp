@@ -390,3 +390,17 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
      yet prepared does not hold back the tiers after it when none of them depends on it: 15d (gravitational waves) is
      prepared after the registry split, and 16a onward merge before it once a search shows no import of 15d in them.
      15d merges when it is ready.
+115. The owner, 2026-10-17, for the end of the project: the final sandbox a world the reader roams in the first person,
+     as the observer of Einstein's thought experiments (beside a ray of light, falling freely) or as a ship in space, up
+     to generated worlds; the reader plays the measuring instrument. A first plan: `roam.md` (the observer as a world line
+     with instruments, what the eye sees from the past light cone against what the frame says is now, the worlds W0 to
+     W6 in order of build, rigour inside a game).
+116. The owner, 2026-10-17, asked why the book's chapters lag the tiers built. The coordinator's answer and ruling
+     (item 94): the outline was written when the scope ended at 13b and was not
+     extended to 13a and 14a to 19; the book's
+     session went idle on 2026-10-11 and its lane was not taken up; item 74 stopped all work but the sweep; item 111
+     paused it again until item 113. Of the outline's 24 chapters, 16 exist; 12, 15, 16, 18, 20, 21, 23 and 24 and
+     Interludes C and D are unwritten, and the tiers past 13b have no part. A second Opus book lane opens: first the
+     outline extended to every tier built (13a and 14a to 19, in the history road-tree's order), then the missing
+     chapters written against the ledger (`docs/book/FEEDBACK.md`) to Chapter 1's standard, while the first lane rewrites
+     the existing chapters in order. Each tier that merges from now on brings its chapter's place in the outline.

@@ -448,6 +448,46 @@ bin's bias and the critical value's bracket grown until the tail is proven below
 named (G5). 23e: the verdict thresholds as proven erfc ranges once Tier 0's erf lands (G6). 23f: the generator named in
 each run's record (G7).
 
+### Sprint 24: the meeting time reads the ends (F12b, owner decision)
+
+Found by the window's pass 1 on main: `test_a_moment_two_discs_meet_is_found_without_cancelling_digits` pins the stable
+root's radius below 1e-3 of its value, 3.33e-28 s. Since c90e5be6 (F12b) a quantity's radius is the larger side of a
+lopsided range, and the meeting-time code still rebuilds its ranges from `.radius`: the engine's 4.72e-28 s is sound,
+but looser than the old figure. The owner decided not to loosen the pin: the test is marked `xfail(strict=True)` with
+the reason "F12b: Tier 12's meeting time still reads the radius; restored by the Tier 12 sprint that reads the ends".
+The sprint that restores it builds the meeting time's ranges from `.lower` and `.upper`, and the test's 3.33e-28 s bound
+returns with its xfail removed.
+
+### Sprint 25: the piston's adiabat bound is underived (sweep rule 8)
+
+`test_a_slow_compression_of_a_dilute_gas_follows_the_adiabat` asserts that the discs' final temperature lies below
+1.02 times the point adiabat's. The measured values, from the test's run: t1 = 654.137 K for the discs (the temperature
+from the energy after the piston's work, 60 discs), against the adiabat's 638.389 K for point particles, the walls' adiabat 636.807 K. The
+discs' value is 2.47 % above the point adiabat, outside the 2 % bound, which was never derived. The owner's decision:
+the bound is not changed to pass. The test is marked `xfail(strict=True)` with the reason "the 2 % bound is underived;
+the quasi-static compression's model error (of order the piston's speed over the sound speed) replaces it". The
+sprint that restores it derives the model error of the quasi-static compression, of order the piston's speed over the
+sound speed, and states the bound from that error.
+
+### Sprint 26: the saved pairs of EINSTEINS_RELATION (decision 6)
+
+Finding: `test_the_saved_pairs_are_the_runs_of_their_seed` fails at 74f59c02, the commit that saved the 120 pairs, with its
+own test file. Pair 119, second component of the free run: saved −3.276840827347586e-10 m, re-run −3.276840811614611e-10 m
+at 74f59c02 itself (difference 1.57e-18 m, 4.8e-9 relative; the test's tolerance 1e-18 m). The parent of 74f59c02 gives the
+same re-run value with the saved file, so the record was not made by the code of 74f59c02 or its parent. No merge after
+74f59c02 changed the run: the mismatch is present from the commit that saved it, and the record stores no code hash to
+date it further.
+
+Determinism checked: pair 119 and pair 0, computed in one process as a single pair and again inside the four-chunk path of
+tools/long_runs.py, agree bit for bit with each other and with the chunk record; a second run of a pair in one process
+repeats it exactly. Each run seeds its own generator from the string "seed label" (simulation/einstein.py), so neither the
+chunking nor the order of pairs in a process enters the sums. The cause is the saved record's origin: the chunking and the
+order of the sums do not enter the run.
+
+Fix: the 120 pairs are re-recorded from the current code (tools/long_runs.py einstein, gathered); the record now carries the
+seed and the code's hash (simulation/presets/saved_runs.code_hash, as saved_runs keeps them). The gathered pairs match the
+re-run exactly (0 mismatches). The old record's values, which this code does not reproduce, are no longer in the file.
+
 ### Sprints A1 to A8: the modules this audit lists without reading line by line
 
 Each an Opus audit of one module in this audit's form, with its rows of the tool appended here:
