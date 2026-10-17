@@ -106,11 +106,12 @@ an Opus lane of its own (`builder-high`), resumed chapter after chapter:
    to 65, 86, 111 and 113; CLAUDE.md's book directives; `docs/book/STYLE.md`, `OUTLINE.md`, `REWORK.md`,
    `LAYOUT_AUDIT.md`; `book_relay.md`; the book session's records in HANDOVER), each with its source, what it asks,
    and its state in the present text (met, partly, unmet).
-2. Then the chapters rewritten one by one against the ledger, Chapter 1 first. The fault named on 2026-10-16 is the
-   first thing each rewrite answers: a chapter is one argument that runs from its question to its answer, each
-   section taking up what the last left open, the history told as the story of how the question was answered, the
-   mathematics introduced where the argument needs it and proved there; each technical passage serves that argument
-   and stands inside it.
+2. Then the text written in order against the ledger, as one continuous text over the whole arc of physics the
+   project covers (item 118): the fault named on 2026-10-16 is the first thing it answers. Each stretch takes up what
+   the text before it left open and prepares what comes after; the history is told as how each question was
+   answered; the mathematics is introduced where the argument needs it and proved there. Headings are provisional
+   marks; the cut into chapters, the exercises, the mathematical notes and the appendices come once the whole is
+   built.
 3. The physics and the runs the chapters draw on come from the tier notes, the audits, the datasets and the lab
    (section 2); `book_relay.md` keeps feeding the changes the sweep makes.
 
