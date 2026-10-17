@@ -1,4 +1,4 @@
-"""The assumption registries are discovered per tier, not listed in a shared file (owner item 111, consolidation section 4).
+"""The assumption registries are discovered per tier, each declared in its own file (owner item 111, consolidation section 4).
 
 (a) A tier package that no shared file names is found by assumptions_held() when it is put on sys.path: a new tier
     adds only its own files.

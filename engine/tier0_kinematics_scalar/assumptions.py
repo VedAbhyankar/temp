@@ -369,3 +369,6 @@ ASSUMPTIONS = (
         [f"{_ARITHMETIC}test_a_ranged_quantity_has_no_single_number_and_an_exact_one_has_its_value"],
     ),
 )
+
+TIER = 0  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)
+LAYER = "engine"
