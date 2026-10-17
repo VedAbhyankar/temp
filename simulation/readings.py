@@ -21,7 +21,6 @@ import linecache
 from bisect import bisect_left
 import re
 
-from engine.tier0_kinematics_scalar.assumptions import ASSUMPTIONS as TIER0_ENGINE
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
     METRE,
@@ -34,51 +33,19 @@ from engine.tier0_kinematics_scalar.quantity import (
 from engine.tier0_kinematics_scalar.quantity import agrees as quantities_agree
 from engine.tier0_kinematics_scalar.quantity import rounded_up  # noqa: F401  (the sandbox writes ranges rounded up)
 from engine.tier1_vectors import closed_form as vector_calculator
-from engine.tier1_vectors.assumptions import ASSUMPTIONS as TIER1_ENGINE
 from engine.tier1_vectors.telemetry import TELEMETRY
 from engine.tier1_vectors.vector import Vector
 from engine.tier1_vectors.vector import agrees as vectors_agree
 from engine.tier2_dynamics import closed_form as dynamics
-from engine.tier2_dynamics.assumptions import ASSUMPTIONS as TIER2_ENGINE
 from engine.tier3_energy import energy as energies
-from engine.tier3_energy.assumptions import ASSUMPTIONS as TIER3_ENGINE
 from engine.tier4_momentum import momentum as momenta
-from engine.tier4_momentum.assumptions import ASSUMPTIONS as TIER4_ENGINE
 from engine.tier5_gravitation import gravity as gravitation
-from engine.tier5_gravitation.assumptions import ASSUMPTIONS as TIER5_ENGINE
-from engine.tier6_rotation.assumptions import ASSUMPTIONS as TIER6_ENGINE
-from engine.tier9_oscillation.assumptions import ASSUMPTIONS as TIER9_ENGINE
 from engine.tier6_rotation.shapes import Ball, Box, Disc, Dumbbell, Ring
 from engine.tier7_collision.restitution import SpeedLaw
-from engine.tier7_collision.assumptions import ASSUMPTIONS as TIER7_ENGINE
-from engine.tier8_constraints.assumptions import ASSUMPTIONS as TIER8_ENGINE
-from engine.tier10_analytical.assumptions import ASSUMPTIONS as TIER10_ENGINE
-from engine.tier11a_charge.assumptions import ASSUMPTIONS as TIER11A_ENGINE
-from engine.tier11b_induction.assumptions import ASSUMPTIONS as TIER11B_ENGINE
-from engine.tier11d_optics.assumptions import ASSUMPTIONS as TIER11D_ENGINE
-from engine.tier12_thermodynamics.assumptions import ASSUMPTIONS as TIER12_ENGINE
-from engine.tier12_thermodynamics.statistical_assumptions import (
-    ASSUMPTIONS as TIER12_STATISTICAL_ENGINE,
-)
-from engine.tier11c_fields_that_move.assumptions import ASSUMPTIONS as TIER11C_ENGINE
 from simulation import oscillator
-from simulation.gas_assumptions import TIER12_GAS_ASSUMPTIONS as TIER12_GAS_SIMULATION
 from simulation import handedness as frame_sense
 from simulation import phase_patch as patches
 from simulation import prescribed
-from simulation.assumptions import ASSUMPTIONS as TIER0_SIMULATION
-from simulation.assumptions import TIER1_ASSUMPTIONS as TIER1_SIMULATION
-from simulation.assumptions import TIER2_ASSUMPTIONS as TIER2_SIMULATION
-from simulation.assumptions import TIER3_ASSUMPTIONS as TIER3_SIMULATION
-from simulation.assumptions import TIER4_ASSUMPTIONS as TIER4_SIMULATION
-from simulation.assumptions import TIER5_ASSUMPTIONS as TIER5_SIMULATION
-from simulation.assumptions import TIER5_ENVIRONMENT_ASSUMPTIONS as TIER5_ENVIRONMENT
-from simulation.assumptions import TIER6_ASSUMPTIONS as TIER6_SIMULATION
-from simulation.assumptions import TIER7_ASSUMPTIONS as TIER7_SIMULATION
-from simulation.constraint_assumptions import TIER8_ASSUMPTIONS as TIER8_SIMULATION
-from simulation.assumptions import TIER10_ASSUMPTIONS as TIER10_SIMULATION
-from simulation.assumptions import TIER9_ASSUMPTIONS as TIER9_SIMULATION
-from simulation.assumptions import TIER11A_ASSUMPTIONS as TIER11A_SIMULATION
 from simulation.charge_readings import (  # noqa: F401  Tier 11a's readings, named here
     charge_rows,
     cyclotron,
@@ -87,20 +54,12 @@ from simulation.charge_readings import (  # noqa: F401  Tier 11a's readings, nam
     field_line,
 )
 from simulation.charge_drawing import drawing as charge_drawing  # noqa: F401  what the views draw
-from simulation.induction_assumptions import TIER11B_SIMULATION
-from simulation.optics_assumptions import TIER11D_SCENE_ASSUMPTIONS as TIER11D_SIMULATION
-from simulation.assumptions import TIER11C_ASSUMPTIONS as TIER11C_SIMULATION
-from simulation.statistical_assumptions import (
-    TIER12_STATISTICAL_ASSUMPTIONS as TIER12_STATISTICAL_SIMULATION,
-)
 from simulation import data, gas_readings
+from simulation import registry as registries
 from simulation import frames as chosen_frames
 from simulation import propagation as propagation_rows
 from simulation import rigidity as limits
 from simulation import universe as universes
-from simulation.assumptions import TIER13B_ASSUMPTIONS as TIER13B_SIMULATION
-from engine.tier13b_relativity.assumptions import ASSUMPTIONS as TIER13B_ENGINE
-from engine.tier13a_continuum.assumptions import ASSUMPTIONS as TIER13A_ENGINE
 from simulation import relativity as relativistic
 from simulation.scene import ScheduledForce, Watch
 
@@ -670,8 +629,8 @@ def relative(scene, of, seen_from):
 
 
 def assumptions_held():
-    """Every assumption the engine and the simulation make, as plain data,
-    each with its layer and the tier that first makes it."""
+    """Every assumption the engine and the simulation make, as plain data, each with its layer and the tier that first
+    makes it. Found by package (simulation/registry.py, owner item 111): a new tier adds its own registry, nothing here."""
     return [
         {
             "id": assumption.id,
@@ -679,50 +638,11 @@ def assumptions_held():
             "statement": assumption.statement,
             "enforced_by": list(assumption.enforced_by),
             "checked_by": list(assumption.checked_by),
-            "layer": layer,
-            "tier": tier,
+            "layer": registry.layer,
+            "tier": registry.tier,
         }
-        for layer, tier, registry in (
-            ("engine", 0, TIER0_ENGINE),
-            ("engine", 1, TIER1_ENGINE),
-            ("engine", 2, TIER2_ENGINE),
-            ("engine", 3, TIER3_ENGINE),
-            ("engine", 4, TIER4_ENGINE),
-            ("engine", 5, TIER5_ENGINE),
-            ("engine", 6, TIER6_ENGINE),
-            ("engine", 7, TIER7_ENGINE),
-            ("engine", 8, TIER8_ENGINE),
-            ("engine", 10, TIER10_ENGINE),
-            ("engine", 11, TIER11A_ENGINE),
-            ("engine", 9, TIER9_ENGINE),
-            ("engine", 11, TIER11B_ENGINE),
-            ("engine", 11, TIER11D_ENGINE),
-            ("engine", 12, TIER12_ENGINE),
-            ("engine", 12, TIER12_STATISTICAL_ENGINE),
-            ("engine", "11c", TIER11C_ENGINE),
-            ("simulation", 0, TIER0_SIMULATION),
-            ("simulation", 1, TIER1_SIMULATION),
-            ("simulation", 2, TIER2_SIMULATION),
-            ("simulation", 3, TIER3_SIMULATION),
-            ("simulation", 4, TIER4_SIMULATION),
-            ("simulation", 5, TIER5_SIMULATION),
-            ("simulation", 5, TIER5_ENVIRONMENT),
-            ("simulation", 6, TIER6_SIMULATION),
-            ("simulation", 7, TIER7_SIMULATION),
-            ("simulation", 8, TIER8_SIMULATION),
-            ("simulation", 9, TIER9_SIMULATION),
-            ("simulation", 10, TIER10_SIMULATION),
-            ("simulation", 11, TIER11A_SIMULATION),
-            ("simulation", 11, TIER11B_SIMULATION),
-            ("simulation", 11, TIER11D_SIMULATION),
-            ("simulation", "11c", TIER11C_SIMULATION),
-            ("simulation", 12, TIER12_STATISTICAL_SIMULATION),
-            ("simulation", 12, TIER12_GAS_SIMULATION),
-            ("engine", 13, TIER13A_ENGINE),
-            ("engine", 13, TIER13B_ENGINE),
-            ("simulation", 13, TIER13B_SIMULATION),
-        )
-        for assumption in registry
+        for registry in registries.registries()
+        for assumption in registry.assumptions
     ]
 
 

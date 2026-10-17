@@ -1,18 +1,27 @@
-"""docs/ASSUMPTIONS.md lists every assumption the registries hold, as
-tools/assumptions_table.py writes it."""
+"""docs/assumptions/tier<N>.md, and the index in docs/ASSUMPTIONS.md, list every assumption the registries hold, as
+tools/assumptions_table.py writes them (one file per tier, item 111)."""
 
-import importlib.util
+import subprocess
+import sys
 from pathlib import Path
 
-TOOL = Path(__file__).resolve().parent.parent / "tools" / "assumptions_table.py"
+ROOT = Path(__file__).resolve().parent.parent
+TOOL = ROOT / "tools" / "assumptions_table.py"
 
 
-def test_the_assumptions_doc_lists_every_registered_assumption():
-    spec = importlib.util.spec_from_file_location("assumptions_table", TOOL)
-    tool = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(tool)
-    text = tool.DOC.read_text(encoding="utf-8")
-    assert tool.rewritten(text) == text, "run tools/assumptions_table.py"
+def test_every_assumption_table_is_current_with_the_registries():
+    result = subprocess.run([sys.executable, str(TOOL), "--check"], capture_output=True, text=True)
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_every_registered_assumption_has_a_row_in_its_tier_file():
+    from simulation.readings import assumptions_held
+
+    rows = set()
+    for path in sorted((ROOT / "docs" / "assumptions").glob("tier*.md")):
+        rows |= {line for line in path.read_text(encoding="utf-8").split("\n") if line.startswith("| A")}
+    for entry in assumptions_held():
+        assert any(row.startswith(f"| {entry['id']} |") for row in rows), entry["id"]
 
 
 def test_no_two_assumptions_share_an_id():
