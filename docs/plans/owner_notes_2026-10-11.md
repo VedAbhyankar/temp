@@ -386,3 +386,7 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
      owner iterates on it. The book gets an Opus lane: a ledger of all the book's feedback first
      (`docs/book/FEEDBACK.md`), then the chapters rewritten against it, Chapter 1 first, each chapter one argument from
      its question to its answer (`consolidation.md` section 3).
+114. Decided by the coordinator under item 94, tier order and 15d. The merges keep tier order, except that a tier not
+     yet prepared does not hold back the tiers after it when none of them depends on it: 15d (gravitational waves) is
+     prepared after the registry split, and 16a onward merge before it once a search shows no import of 15d in them.
+     15d merges when it is ready.

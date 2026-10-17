@@ -153,3 +153,13 @@ def test_verify_compares_sets_by_their_elements_not_their_memory_order(store, mo
     run_cache.cached("tags", {}, lambda: {_Tag("c"), _Tag("b"), _Tag("a")})  # equal values: no error
     with pytest.raises(RuntimeError):
         run_cache.cached("tags", {}, lambda: {_Tag("a"), _Tag("b"), _Tag("d")})
+
+
+def test_a_record_that_cannot_be_pickled_is_computed_and_not_stored(store):
+    """Review: a preview of a preset with a prescribed path holds a local function; the cache
+    returns it computed, stores nothing, and raises nothing (test_lessons' CAR_THROUGH_A_BEND)."""
+    def local():
+        return 1
+
+    assert run_cache.cached("local", {}, lambda: local) is local
+    assert not (store / "runs").exists() or not any((store / "runs").iterdir())
