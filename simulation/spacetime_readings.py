@@ -3,28 +3,24 @@ separation kind of pairs of events, the past light cone of an event, the project
 as plain data with ranges. The views only draw what these return (CLAUDE.md, rule 1).
 
 Each event is a Tier 13b FourVector and each boost a Tier 13b Boost (lorentz.Boost.four_vector, the named Lorentz
-transformation); no component arithmetic is written here.
+transformation); the past cone is Tier 11c's retarded_time, the same solve as its Liénard–Wiechert field (A11.43).
 """
 
-from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, SECOND, Quantity
+import math
+
+from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, METRE, METRE_PER_SECOND, SECOND, Quantity, sqrt
 from engine.tier1_vectors.vector import Vector
+from engine.tier11c_fields_that_move import retarded
 from engine.tier13b_relativity import lorentz, spacetime
 
 
 def unit(direction):
     """The unit vector along `direction` (a Vector of quantities with a nonzero length), dimensionless."""
     values = [q.value for q in direction.components]
-    length = _norm(values)
+    length = math.sqrt(sum(v * v for v in values))
     if not length > 0.0:
         raise ValueError(f"a boost needs a direction, not {direction}")
     return Vector(*[Quantity(v / length, DIMENSIONLESS) for v in values])
-
-
-def _norm(values):
-    total = 0.0
-    for v in values:
-        total += v * v
-    return total ** 0.5
 
 
 def boost_along(direction, speed, c=spacetime.C):
@@ -58,3 +54,110 @@ def boosted_events(scene, velocity, c=spacetime.C):
                            "x": [(q.value, q.radius) for q in f.space_part.components]})
         lines[obj.name] = points
     return lines
+
+
+def separation_kinds(events, lightlike=False):
+    """The kind of the separation of every pair of events, as a square table: "timelike", "spacelike", "lightlike" or
+    "undecided", each decided on its interval's range (A13.3). A range holding zero is undecided unless the scene states
+    the pair joined by a flash (lightlike=True, A13.1)."""
+    return [[spacetime.separation_kind(a, b, lightlike) for b in events] for a in events]
+
+
+class WorldLine:
+    """A body's sampled world line as a Tier 11c path: position(t), velocity(t) and acceleration(t) in metres and m/s,
+    each a 3-tuple of floats, read by linear interpolation between the trace's samples. The interpolation's error is
+    the sample spacing's, and is not in the ranges (docs/plans/spacetime_views.md, section 3)."""
+
+    def __init__(self, scene, object_id):
+        trace = scene.trace(object_id)
+        self.times = list(trace.time)
+        self.places = [self._three([trace.column("x", i)[k] for i in range(trace.axes)])
+                       for k in range(len(self.times))]  # fmt: skip
+        self.velocities = [self._three([trace.column("v", i)[k] for i in range(trace.axes)])
+                           for k in range(len(self.times))]  # fmt: skip
+        self.fastest = max(math.sqrt(sum(v * v for v in vel)) for vel in self.velocities) * (1.0 + 2.0**-50)
+
+    @staticmethod
+    def _three(values):
+        return tuple(values) + (0.0,) * (3 - len(values))
+
+    def check(self, speed):
+        if not self.fastest < speed:  # A11.43: the retarded time is unique below c
+            raise ValueError(f"a body as fast as {self.fastest} m/s is not slower than light ({speed} m/s)")
+
+    def _index(self, t):
+        if not self.times[0] <= t <= self.times[-1]:
+            raise ValueError(f"the world line is sampled from {self.times[0]} s to {self.times[-1]} s, not {t} s")
+        k = 0
+        while k + 2 < len(self.times) and self.times[k + 1] < t:
+            k += 1
+        return k
+
+    def _interpolate(self, table, t):
+        k = self._index(t)
+        t0, t1 = self.times[k], self.times[k + 1]
+        w = (t - t0) / (t1 - t0)
+        return tuple(a + w * (b - a) for a, b in zip(table[k], table[k + 1]))
+
+    def position(self, t):
+        return self._interpolate(self.places, t)
+
+    def velocity(self, t):
+        return self._interpolate(self.velocities, t)
+
+    def acceleration(self, t):
+        return (0.0, 0.0, 0.0)
+
+
+def past_cone_of(scene, observer, object_id):
+    """Where a body's world line meets the past light cone of the observer event (a FourVector): the retarded event on
+    the line, from Tier 11c's retarded_time (the same bisection and bracket as its Liénard–Wiechert field, A11.43), as a
+    FourVector with its range."""
+    c = float(spacetime.C.value)
+    line = WorldLine(scene, object_id)
+    t_obs = observer.time_part.value / c
+    x_obs = WorldLine._three([q.value for q in observer.space_part.components])
+    tr = retarded.retarded_time(line, x_obs, t_obs, c)
+    place = line.position(tr.value)
+    count = len(observer.space_part.components)
+    return event_of(tr.value, list(place[:count]), tr.radius, None, spacetime.C)
+
+
+def _sum_squares(vector):
+    """The sum of the squares of a Vector's components, as a quantity (its first square starts the sum, so the
+    dimensions are the components' own)."""
+    parts = [q * q for q in vector.components]
+    total = parts[0]
+    for part in parts[1:]:
+        total = total + part
+    return total
+
+
+def distances_from(scene, event, object_id):
+    """The distance of a body's world line from an event: for each sample, Δt = t − t_e and r = |x − x_e| as quantities
+    with their ranges, and the cone margin r − c|Δt| (zero on the light cone, negative inside), as plain data."""
+    trace = scene.trace(object_id)
+    c = spacetime.C
+    rows = []
+    for k, t in enumerate(trace.time):
+        place = [trace.column("x", i)[k] for i in range(trace.axes)]
+        radii = [trace.radii("x", i)[k] for i in range(trace.axes)]
+        dt = Quantity(t, SECOND, trace.time_radius[k]) - event.time_part / c
+        here = Vector(*[Quantity(p, METRE, r) for p, r in zip(place, radii)])
+        gap = here - event.space_part
+        r = sqrt(_sum_squares(gap))
+        margin = r - c * abs(dt)
+        rows.append({"dt": (dt.value, dt.radius), "r": (r.value, r.radius),
+                     "margin": (margin.value, margin.radius)})  # fmt: skip
+    return rows
+
+
+def projections(scene, velocity=None, c=spacetime.C):
+    """Each body's world line projected on ct–x (and ct–y, ct–z in more axes), as plain data: the time part and one
+    place coordinate, each with its range, in the frame `velocity` (a Vector of m/s), or the scene's own when None."""
+    if velocity is None:
+        velocity = Vector(*[Quantity(0.0, METRE_PER_SECOND) for _ in range(scene.axes)])
+    lines = boosted_events(scene, velocity, c)
+    names = ("x", "y", "z")[: scene.axes]
+    return {name: {f"ct-{names[i]}": [(p["ct"], p["x"][i]) for p in points] for i in range(len(names))}
+            for name, points in lines.items()}  # fmt: skip
