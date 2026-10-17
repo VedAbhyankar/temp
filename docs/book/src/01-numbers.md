@@ -408,18 +408,26 @@ The question the chapter opened with has its answer, and the answer has its edge
 
 None of this yet says anything about motion. A falling body's place changes at every instant, and a computer can only take steps. {{ref:ch:2}} opens on a page of Galileo's{{index:Galilei, Galileo}} working notes, eight distances measured four hundred years ago without a digit of stated error, and asks what law a falling body obeys, and how a computation that takes steps can follow it with a bound on how far its steps have strayed.
 
+## The mathematics of the chapter {#sec:mathematics}
+
+Two results the chapter uses are proved here in full, since their proofs would have broken the line of the argument where they were used.
+
+The first says which fractions stand on a ruler's ticks. {{ref:sec:line}} showed that p/q is a tick of the ruler of spacing 1/Q when q divides Q, and that 1/10 is on no binary ruler. The converse of the first, for a fraction in lowest terms, rests on a property of whole numbers. Let p and q be whole numbers with no common factor above 1, and among all the positive numbers of the form a p + b q, with a and b whole numbers of either sign, let d be the least. Divide p by d: p = k d + r with 0 ≤ r < d. Then r = p − k(a p + b q) is again of the form a p + b q, and it is smaller than d, so it is not positive: r = 0, and d divides p. In the same way d divides q, so d = 1, and 1 = a p + b q for some a and b. Now suppose q divides p Q. Then Q = a p Q + b q Q, a sum of two multiples of q, so q divides Q. Applied to a tick: if p/q in lowest terms equals k/Q, then p Q = k q, q divides p Q, and so q divides Q. A fraction in lowest terms therefore stands on the ruler of spacing 1/Q exactly when its denominator divides Q. On the binary ruler of spacing 2⁻ᵐ this asks q to divide 2ᵐ. An odd prime r dividing q would then divide 2 × 2ᵐ⁻¹, and by the same property, since r shares no factor with 2, it would divide 2ᵐ⁻¹, and so on down to 2, which it cannot divide. The denominator has no odd prime factor: a fraction in lowest terms stands on some binary ruler exactly when its denominator is a power of two.
+
+The second says that a written range holds the stored one. A quantity stored with ends l and u is written m′ ± r′, where m′ is the value printed to the digits chosen and r′ a two-digit decimal. The text stands for the stretch [m′ − r′, m′ + r′]. Every x in [l, u] has x − m′ ≤ u − m′ and m′ − x ≤ m′ − l, so |x − m′| is at most the larger of u − m′ and m′ − l. Rounding that larger distance up to two significant digits gives an r′ at least as large, and then every x in [l, u] lies within r′ of m′: the written stretch holds the stored one. The comparison is made in exact fractions, since m′, l and u are all exact rationals, so no rounding enters the proof. When the larger distance exceeds the size of m′, the range holds zero and numbers of either sign, and it is written as |x| ≤ B with B the larger of |l| and |u|, rounded up, which holds every x in [l, u] since |x| is at most the larger of |l| and |u| there.
+
 ## Problems
 
 ::: problem binary-steps conceptual
 A running sum of 0.125 s steps keeps exact time for a million steps, and a running sum of 0.1 s steps drifts at once. Which property of the step decides this?
 ::: shows
-That a fraction in lowest terms is a binary64 number (within range and precision) exactly when its denominator is a power of two; that 0.125 = 1/8 is one, so every partial sum k/8 below 2⁵⁰ is itself exact and no addition rounds; and that 1/10 has the factor 5 in its denominator, so its stored value is already off and every addition can round.
+That a fraction in lowest terms is a binary64 number (within range and precision) exactly when its denominator is a power of two ({{ref:sec:mathematics}}); that 0.125 = 1/8 is one, so every partial sum k/8 below 2⁵⁰ is itself exact and no addition rounds; and that 1/10 has the factor 5 in its denominator, so its stored value is already off and every addition can round.
 :::
 
 ::: problem four-forms conceptual
 Carry 0.1 s through the four forms of {{ref:sec:four}}: name the exact real, the written decimal, the binary64 float and the quantity, and say which of them the Patriot's register held.
 ::: shows
-The real 1/10; the string 0.1; fl(0.1) = 3602879701896397/2⁵⁵, 5.55 × 10⁻¹⁸ above 1/10; the quantity fl(0.1) ± 6.94 × 10⁻¹⁸ s, half an ulp; and that the register held a fifth object, the 23-place cut 0.1 × (1 − 2⁻²⁰), below the real by 9.54 × 10⁻⁸, with no range at all.
+The real 1/10; the string 0.1; fl(0.1) = 3602879701896397/2⁵⁵, {{eval:number(ch01.tenth_gap()[0], 3)}} above 1/10; the quantity, from the float below fl(0.1) to the float above, {{eval:ch01.ends(ch01.tenth())}} s; and that the register held a fifth object, the 23-place cut 0.1 × (1 − 2⁻²⁰), below the real by 9.54 × 10⁻⁸, with no range at all.
 :::
 
 ::: problem overlap conceptual
@@ -453,9 +461,9 @@ That 0.1 lies between 2⁻⁴ and 2⁻³, so ulp(0.1) = 2⁻⁵⁶ = 1.39 × 10�
 :::
 
 ::: problem ties derivation
-Round 2⁵³ + 1, 2⁵³ + 3, 2⁵³ + 5 and 2⁵³ + 7 to binary64 by the rule of ties to even, and show that the four roundings sum to zero. What would they sum to if every tie were rounded up?
+Round 2⁵³ + 1, 2⁵³ + 3, 2⁵³ + 5 and 2⁵³ + 7 to binary64 by the rule of ties to even, and show that the four roundings sum to zero. What would they sum to if every tie were rounded up? What range must a quantity give the exact integer 2⁵³ + 1?
 ::: shows
-That the spacing at 2⁵³ is 2, so each lies halfway between two floats; 2⁵³ + 1 goes down to 2⁵³ (−1), 2⁵³ + 3 up to 2⁵³ + 4 (+1), 2⁵³ + 5 down to 2⁵³ + 4 (−1), 2⁵³ + 7 up to 2⁵³ + 8 (+1), each to the float whose significand is even; the sum 0; and +4 with every tie rounded up.
+That the spacing at 2⁵³ is 2, so each lies halfway between two floats; 2⁵³ + 1 goes down to 2⁵³ (−1), 2⁵³ + 3 up to 2⁵³ + 4 (+1), 2⁵³ + 5 down to 2⁵³ + 4 (−1), 2⁵³ + 7 up to 2⁵³ + 8 (+1), each to the float whose significand is even; the sum 0; +4 with every tie rounded up; and a range from the float 2⁵³ to the float 2⁵³ + 2, which holds it, written {{eval:ch01.written(ch01.big_integer(), ".17g")}}.
 :::
 
 ::: problem archimedes-root derivation
@@ -470,10 +478,10 @@ Show that Dedekind's map, equation {{num:eq:dedekind}}, satisfies y − x = 2x(D
 The two identities expanded; their signs for x² < D; and y = 17(289 + 900)/(10(867 + 300)) = 20213/11670 = 1.7320480…, whose square falls short of 3 by about 9.8 × 10⁻⁶.
 :::
 
-::: problem difference-radius derivation
-Derive the radius of a difference, $r_{a−b}$, from equation {{num:eq:sum-ends}}, and show that it equals the radius of a sum. Then show that the exact spread of (a + α)(b + β) − ab over the ranges is reached at a corner of the ranges, so that equation {{num:eq:product-ends}} is the least radius a product with no rounding could have.
+::: problem corners derivation
+Find the range of the product of a = −1 ± 2 and b = 3 ± 1 by the corner rule, equation {{num:eq:product-ends}}, and say which corner gives each end. Then find the ends of a difference a − b from equation {{num:eq:sum-ends}}.
 ::: shows
-The difference written as the sum of a and −b, whose range is a's mirrored; and for the product, that a function linear in each of α and β separately takes its extreme values at the ends of each range, where |aβ + bα + αβ| reaches $|a| r_b + |b| r_a + r_a r_b$ when the signs of α and β match those of b and a.
+The ends [−3, 1] and [2, 4]; the corners −6, −12, 2 and 4, so the range [−12, 4], the lower end from $l_a$ $u_b$ and the upper from $u_a$ $u_b$, as the quantities give it, {{eval:ch01.ends(ch01.corner_example(), 3)}}; and the difference [$l_a$ − $u_b$, $u_a$ − $l_b$] = [−7, −1].
 :::
 
 ::: problem pendulum-dimensions derivation
@@ -483,9 +491,9 @@ The exponents of L, T and M matched separately, with the mass's exponent forced 
 :::
 
 ::: problem sum-clock derivation
-Show that the bound of equation {{num:eq:sum-bound}} on a summed clock is u n(n + 1)/20, and that it exceeds the product clock's worst rounding, half an ulp of n/10, by a factor that grows in proportion to n.
+Unroll equation {{num:eq:sum-step}} to obtain equation {{num:eq:sum-bound}}, and show that the bound exceeds the product clock's one rounding, half an ulp of n d, by a factor that grows in proportion to n.
 ::: shows
-The arithmetic series summed exactly; half an ulp of n/10 bounded by u n/10; and the ratio (n + 1)/2.
+The sum Σ k (1 + u)ⁿ⁻ᵏ written out from n applications of the step, each factor (1 + u)ⁿ⁻ᵏ at most (1 + u)ⁿ, and Σ k = n(n + 1)/2; half an ulp of n d bounded by u n d; and the ratio (1 + u)ⁿ (n + 1)/2.
 :::
 
 ::: problem log-estimate estimate
@@ -497,7 +505,7 @@ log₁₀(3.844 × 10⁸/6.371 × 10⁶) = log₁₀ 60.34 = 1.781 decades, 89 m
 ::: problem drift-estimate estimate
 A computation steps a clock by 0.01 s with t ← t + dt in binary64. Estimate from equation {{num:eq:sum-bound}} after how many steps its accumulated rounding could reach 1 ms, and how long a run that is; then compare with the clock of {{ref:fig:clock-applet}}.
 ::: shows
-A step count of order 10⁷ from u n²/200 = 10⁻³ s (n ≈ 4 × 10⁷, about 4.2 × 10⁵ s, nearly five days of simulated time), and the observation that the applet's error is smaller, because roundings of opposite sign cancel.
+A step count of order 10⁷ from u d n²/2 = 10⁻³ s with d = 0.01 s (n ≈ 4 × 10⁷, about 4.2 × 10⁵ s, nearly five days of simulated time), and the observation that the applet's error is smaller, because roundings of opposite sign cancel.
 :::
 
 ::: problem closing-speed estimate
@@ -506,22 +514,28 @@ The GAO's table gives a range-gate shift of 687 m after 100 hours, when the time
 A closing speed of 687/0.3433 = 2.0 km/s, set beside 3750 miles an hour = 1.68 km/s, and the remark that the report does not say which speed its table assumed.
 :::
 
-::: problem drop-ranges computational
-Load [Ball dropped from 20 m](preset:BALL_DROP) in the sandbox and read the ball's position and its radius at 1 s and 2 s. Then evaluate `sqrt(2 * decimal("20", METRE) / decimal("9.80665", METRE_PER_SECOND_SQUARED))` in Python, and explain why the closed-form radius is so much smaller than the simulation's.
+::: problem chopped-range estimate
+Hold the Patriot's tenth as the range of its two ticks, [838860/2²³, 838861/2²³] s, and find the clock's range after 8 hours. At 3750 miles an hour, how far could the Scud have moved in the width of that range?
 ::: shows
-The simulation's radii, 0.0049 m at 1 s and 0.0098 m at 2 s, which are the declared truncation of the stepping method; the closed-form radii, of order 10⁻¹⁵ m, which are rounding alone; and the fall time of equation {{ref:ex:fall-time}} reproduced with its range.
+After 288 000 tenths the range {{eval:ch01.ends(ch01.chopped_clock(8), 10)}} s, of width 288 000 × 2⁻²³ = 0.034 s, which holds the exact 28 800 s; and 0.034 s × 1676.4 m/s, about 58 m, against the 55 m the GAO prints for the gate's shift at 8 hours.
+:::
+
+::: problem drop-ranges computational
+Evaluate `sqrt(2 * quoted("20.000", METRE) / decimal("9.80665", METRE_PER_SECOND_SQUARED))` in Python, with `quoted`, `decimal` and `sqrt` from the arithmetic of {{ref:sec:ranges}}, and compare the range with that of {{ref:ex:fall-time}} for h = 20 m ± 5 mm.
+::: shows
+The height read to the millimetre, {{eval:ch01.written(ch01.quoted_height(), "g")}}; the fall time {{eval:ch01.ends(ch01.fall_time_quoted(), 8)}} s, ten times narrower than with 5 mm, since a square root halves a relative spread and the spread of h is ten times smaller.
 :::
 
 ::: problem dependency computational
-In Python, with `x = Quantity(2.0, METRE, 0.1)`, evaluate `x - x`, `x * 1.0 - x` and `(x + x) - 2 * x`, and account for each radius.
+In Python, with `x = Quantity(2.0, METRE, 0.1)`, evaluate `x - x`, `x * 1.0 - x` and `(x + x) - 2 * x`, and account for each range.
 ::: shows
-Zero exactly for the first (one number less itself), 0.2 m for the second (two ranges of 0.1 m laid end to end), and 0.4 m for the third (two ranges of 0.2 m), each a true range that forgets where its operands came from.
+Zero exactly for the first (one number less itself), {{eval:ch01.written(ch01.dependency()[1])}} for the second (two ranges of 0.1 m laid end to end, and the rounding of the ends), and {{eval:ch01.written(ch01.dependency()[2])}} for the third (two ranges of 0.2 m), each a true range that forgets where its operands came from.
 :::
 
 ::: problem summed-decimals computational
 Add `decimal("0.1", SECOND)` to a running total 10⁵ times, and compare the result's radius with that of `100000 * decimal("0.1", SECOND)`. Which is wider, by roughly how much, and why do both hold the exact 10⁴ s?
 ::: shows
-The sum's radius, of order 10⁻⁸ s, against the product's, about 1.2 × 10⁻¹² s (7 × 10⁻¹³ s from the radius of 0.1 and the rest from the product's own rounding); the explanation that every addition in the loop adds its own rounding, by equation {{num:eq:sum-ends}}, on a growing total while the product rounds once; and that both are proven ranges, so both hold 10⁴ s.
+The sum's radius, {{eval:number(ch01.ia_summation_rows()[-1][3], 2)}} s, against the product's, {{eval:number((100000 * ch01.tenth()).radius, 2)}} s; the explanation that every addition in the loop rounds both ends outward on a growing total, by equation {{num:eq:sum-ends}}, while the product rounds once; and that both ranges hold their exact values by the inclusion property, so both hold 10⁴ s.
 :::
 
 ## Further reading

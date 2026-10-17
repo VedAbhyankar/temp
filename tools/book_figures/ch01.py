@@ -822,3 +822,27 @@ def unmodelled_share():
 def tenth():
     """decimal("0.1"), dimensionless."""
     return decimal("0.1", DIMENSIONLESS)
+
+
+def big_integer():
+    """The integer 2⁵³ + 1 as a quantity: a range from 2⁵³ to 2⁵³ + 2 that holds it."""
+    return Quantity(2**53 + 1)
+
+
+def corner_example():
+    """(−1 ± 2) × (3 ± 1) by the corner rule."""
+    return Quantity(-1.0, DIMENSIONLESS, 2.0) * Quantity(3.0, DIMENSIONLESS, 1.0)
+
+
+def quoted_height():
+    """A height of 20 m read to the millimetre, quoted("20.000")."""
+    from engine.tier0_kinematics_scalar.quantity import METRE, quoted
+
+    return quoted("20.000", METRE)
+
+
+def fall_time_quoted():
+    """√(2h/g) with h = quoted("20.000") m and g the decimal 9.80665 m/s²."""
+    from engine.tier0_kinematics_scalar.quantity import sqrt as root
+
+    return root(2 * quoted_height() / g_quantity())
