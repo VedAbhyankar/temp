@@ -73,9 +73,9 @@ def test_gps_speed_alone_is_7_21_microseconds_a_day_and_the_net_is_38_54():
     against Ashby's 38.575 μs (equation 35), which carries no uncertainty. The gap, 0.032 μs a day,
     is the quadrupole's 3.764 × 10^-13 of Ashby's equation (18), 0.0325 μs a day."""
     evidence = evidence_of("GPS_CLOCKS")
-    speed, offset = evidence["Tier 13b, the speed alone, from the run"]
+    speed, offset = evidence["Tier 13b, the speed alone, from the path integrals"]
     net, net_offset = evidence["Tier 15a, the height and the speed, from the path integrals"]
-    assert abs(speed.value * 86400.0 * 1e6 - 7.21) < 0.01  # μs a day
+    assert abs(speed.value * 86400.0 * 1e6 - 7.11) < 0.01  # μs a day: the speeds alone, the ground turning (7.21 held at rest)
     assert abs(-net.value * 86400.0 * 1e6 - 38.543) < 0.001  # μs a day, the gain
     gap = net.value - offset.value.value
     assert abs(gap - 3.764e-13) < 0.1e-13  # the quadrupole term; 4.4647 is printed to 5e-15
