@@ -10,7 +10,7 @@ Every tier of the specification from 0 to 13b has its engine package on `main`, 
 tier but 11b (engine and data only): eighteen packages, 429 presets (counted from `simulation.presets.ALL`, 2026-10-13),
 seventeen lessons. Tier 13a has its slices 13a.0 to 13a.2.2 on `main`, with the flows as Scene systems (merged 2026-10-16).
 Beyond the specification, Phase A's first slices of 14a to 19 are built on their own branches and passed Opus review
-on their physics; from 2026-10-16 they merge into `main` one at a time in tier order, each by its own gate (item 110); on `main` so far: 14a to 14e, 15a to 15d, 16a, 16b, 17a, 17b, 17c (engine and tests), 17d.
+on their physics; from 2026-10-16 they merge into `main` one at a time in tier order, each by its own gate (item 110); on `main` so far: 14a to 14e, 15a to 15d, 16a, 16b, 17a, 17b, 17c (engine and tests), 17d, 18a.
 The agents work at two speeds (item 111, `consolidation.md`): a front that merges and builds, a rear that runs the
 rigour sweep from Tier 0; the sweep's coverage of every tier is `rigor_sweep.md` section 7. The table below was written on 2026-10-11:
 its "Open now" column is history, and `HANDOVER.md` section 4 holds each tier's present state.
@@ -52,6 +52,7 @@ its "Open now" column is history, and `HANDOVER.md` section 4 holds each tier's 
 | 17b | QED as calculators | On `main` (2026-10-17, item 110): the anomaly's series order by order with its model errors against Fan 2023 (Tier 0's record), A2 to A5 and the hadronic and weak terms as records, Klein–Nishina; engine and tests | the audit's sprints (`docs/rigor/tier17b_audit.md`) | presets; the Lamb shift's radiative terms for 16b |
 | 17c | Lattice Monte Carlo | On `main` (2026-10-17, item 110), engine and tests: Binder's crossing against Onsager's kT_c/J, β/ν against Yang, with jackknife errors | notes and presets open (`docs/rigor/tier17c_audit.md`) | the notes; presets built around the run |
 | 17d | The standard model as calculators | On `main` (2026-10-17, item 110): the Z's widths at tree level with their model error, N_ν from LEP's invisible width, the W's mass at tree level and Δr; records in `electroweak`; 3 presets | the audit's sprints (`docs/rigor/tier17d_audit.md`) | the loop values recorded for the W rows |
+| 18a | Cosmology: the expansion's history | On `main` (2026-10-17, item 110): Friedmann's H(z), the supernovae against Einstein–de Sitter and ΛCDM (Pantheon+SH0ES), the age against Planck and the globular clusters, the Hubble tension; records in `cosmology` and `pantheon_plus`; 7 presets | the audit's sprints (`docs/rigor/tier18a_audit.md`) | galaxies as bodies past Newton's domain |
 
 ## From Tier 15 onward
 

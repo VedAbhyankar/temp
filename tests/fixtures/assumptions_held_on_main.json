@@ -3100,5 +3100,17 @@
 "17d",
 "engine",
 "The Z's widths and the W mass are tree level, with the QCD factor on quarks"
+],
+[
+"A18.1",
+"18a",
+"engine",
+"The universe is homogeneous and isotropic (FLRW), flat unless stated"
+],
+[
+"A18.2",
+"18a",
+"engine",
+"The supernova distance errors are diagonal"
 ]
 ]

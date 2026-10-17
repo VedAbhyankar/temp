@@ -25,7 +25,8 @@ WILLIAMS_2004 = Source(
 PLANCK_2018 = Source(
     "Planck Collaboration, 'Planck 2018 results. VI. Cosmological parameters', Astron. "
     "Astrophys. 641, A6 (2020), doi 10.1051/0004-6361/201833910",
-    where="Table 2, TT,TE,EE+lowE+lensing: the age of the universe 13.787 ± 0.020 Gyr",
+    where="Table 2, the column TT,TE,EE+lowE+lensing+BAO: the age of the universe 13.787 ± 0.020 Gyr (the column "
+    "without BAO, Tier 18a's record in cosmology.py, prints 13.797 ± 0.023)",
     url="https://doi.org/10.1051/0004-6361/201833910",
 )
 DREVER_1961 = Source(

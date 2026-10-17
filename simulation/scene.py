@@ -137,6 +137,7 @@ from simulation.gases import GasesMixin
 from simulation.history import HistoryMixin, RatePhase
 from simulation.spins import SpinsMixin
 from simulation.spin_beam import SpinBeamMixin
+from simulation.expansion import ExpansionMixin  # Tier 18a: the expanding universe (A18.1)
 from simulation.systems import SystemsMixin
 from simulation.bodies_in_space import SpaceMixin
 from simulation import universe as universes
@@ -690,6 +691,7 @@ class Scene(
     SpaceMixin,
     SpinsMixin,
     SpinBeamMixin,
+    ExpansionMixin,
     EnginesMixin,
     CountedMixin,
     FluidsMixin,

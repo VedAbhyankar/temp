@@ -136,7 +136,7 @@ detail is `docs/plans/rigor_sweep.md`, section 7). `docs/plans/status.md` gives 
 | 17b | QED as calculators: the electron's anomaly, Klein–Nishina | main | On main 2026-10-17 (item 110), gate-reviewed by lane B. Engine and tests; 0 presets. | gate audit (`docs/rigor/tier17b_audit.md`); the registry rows at the merge; the rest open |
 | 17c | Lattice Monte Carlo: the Ising critical point by Binder's crossing | main | On main 2026-10-17 (item 110), engine and tests; notes and presets open. 0 presets. | gate audit from the tool's rows (`docs/rigor/tier17c_audit.md`); the notes and presets a sprint |
 | 17d | The standard model as calculators: the Z's widths, three neutrinos, the W's mass | main | On main 2026-10-17 (item 110), gate-reviewed by lane B. 3 presets. | gate audit (`docs/rigor/tier17d_audit.md`); lane B's model errors and records in; the rest open |
-| 18a | Cosmology: the expansion's history | branch | Built, physics passed review; galaxies as bodies cut off | Opus audit queued |
+| 18a | Cosmology: the expansion's history | main | On main 2026-10-17 (item 110), gate-reviewed by lane B. 7 presets; galaxies as bodies leave Newton's domain, their model error shown. | gate audit (`docs/rigor/tier18a_audit.md`); Planck's age from the right column; the rest open |
 | 19 | Stars | branch | Built, physics passed review | Opus audit queued |
 
 Phase R and Phase B (`docs/plans/tier15_onward.md`) are not begun.
@@ -393,6 +393,9 @@ State of the work when it stopped:
 - 2026-10-17, merge lane. Tier 17d merged from `prep/tier17d` (c126ab0d, lane B's gate review: tree Γ_Z with the full
   model's correction as its model error, the W and Γ_ℓℓ rows without a verdict, the records in `electroweak`); open:
   the tree-level Γ_inv row still gives a verdict with no model error, and the audit's other findings.
+- 2026-10-17, merge lane. Tier 18a merged from `prep/tier18a` (97564162, lane B's gate review: Planck's age read from
+  the column of its H₀ and Ω_m, 13.797 ± 0.023 Gyr); Tier 2's record of the same age (GROWING_G) names its column, the
+  fit with BAO, 13.787 ± 0.020; A18.1 and A18.2 in the discovery fixture; open: `docs/rigor/tier18a_audit.md`.
 
 The other sessions of the first account, all idle (the new account cannot reach them; the owner can):
 

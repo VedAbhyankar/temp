@@ -248,3 +248,30 @@ Model's Γ_Z = 2494.56 ± 0.73 MeV (Table 10.4), m_W = 80.3625 ± 0.0077 GeV wit
 0.1177 ± 0.0009 (eq. 10.41). PDG 2024, section 10.2: α(m_Z)⁻¹ = 127.930 ± 0.008. CDF Collaboration, Science 376, 170
 (2022): m_W = 80.4335 ± 0.0094 GeV. The ratio method's N_ν = 2.9877 ± 0.0080 is derived in code from R_inv over the
 tree ratio (preset COUNTING_NEUTRINOS) and is not printed by LEP.
+## Cosmology (Tier 18a)
+
+The figures the expansion's history is fitted to, as their sources print them, with their standard uncertainties.
+They enter the presets SUPERNOVAE_ACCELERATE, AGE_OF_THE_UNIVERSE and HUBBLE_TENSION.
+
+- Planck 2018, base ΛCDM, the abstract: H0 = (67.4 ± 0.5) km s⁻¹ Mpc⁻¹, Ωm = 0.315 ± 0.007. Aghanim et al., A&A
+  641, A6 (2020), DOI 10.1051/0004-6361/201833910, arXiv:1807.06209. Confirmed by Crossref (title, journal, volume,
+  article number, 2020) and read in the arXiv text on 2026-10-12. Table 2 (TT,TE,EE+lowE+lensing): H0 = 67.36 ± 0.54,
+  Ωm = 0.3153 ± 0.0073, and age 13.797 ± 0.023 Gyr, read against the table header (2026-10-17); 13.787 ± 0.020 is the +BAO column.
+- SH0ES, Riess et al., ApJL 934, L7 (2022), DOI 10.3847/2041-8213/ac5c5b: H0 = 73.04 ± 1.04 km s⁻¹ Mpc⁻¹. The
+  journal entry is confirmed by Crossref; the value was read in the arXiv text, arXiv:2112.04510, on 2026-10-12.
+- The Hubble tension, with the abstract's Planck value and the SH0ES value: (73.04 − 67.4)/√(1.04² + 0.5²) = 4.89σ,
+  taken as 4.9σ. With Planck's Table 2 value, 67.36 ± 0.54: 4.85σ.
+- The age t0 for Planck's abstract parameters, with Ωr = 9.1e-5 (photons and three massless neutrinos): 13.79 Gyr.
+  The corners of the ±0.5 km s⁻¹ Mpc⁻¹ and ±0.007 box give 13.60 to 13.98 Gyr; this is the range of the box's
+  corners, which bound the age and state no probability.
+- The distance moduli of the two comparison models, with equal H0 (the difference does not depend on it): μ(ΛCDM,
+  Ωm = 0.315) − μ(Einstein–de Sitter) = +0.388 mag at z = 0.5 and +0.579 mag at z = 1.0; the quadrature error is
+  about 1e-15 mag, checked by the two-rule difference.
+- Pantheon+SH0ES distance table, the release's Pantheon+SH0ES.dat (Scolnic et al., ApJ 938, 113 (2022), DOI
+  10.3847/1538-4357/ac8b7a), saved in simulation/datasets/files/ with its provenance note: 1 701 rows, 1 590 with zHD
+  above 0.01, of 1 473 distinct supernovae. MU_SH0ES with its diagonal error; the covariance is not used (A18.2).
+- Brout et al., ApJ 938, 110 (2022), arXiv:2202.04077, the abstract: Ω_m = 0.334 ± 0.018, flat ΛCDM, SNe Ia alone.
+- The age of the universe from the oldest globular clusters, without a cosmological model: t_U = 13.5 (+0.16 −0.14
+  stat., ± 0.5 sys.) Gyr, 68 % (Valcin et al., JCAP 12 (2020) 002, DOI 10.1088/1475-7516/2020/12/002, arXiv:2007.06594,
+  the abstract read 2026-10-12). Taken as 13.5 ± 0.522 Gyr, the statistical error symmetrised to 0.15 and added in
+  quadrature to the systematic.
