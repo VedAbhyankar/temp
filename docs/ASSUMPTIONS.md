@@ -515,3 +515,6 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A15c.2 | 15c | engine | The field is Schwarzschild's, exact, with a turning point above capture | - |
 | A15c.3 | 15c | engine | The first-order delay is the chord's, with its constant stated | - |
 | A15c.4 | 15c | engine | The observers are at rest, beyond the closest approach | - |
+| A15d.1 | 15d | engine | The orbit-averaged quadrupole inspiral: weak field, slow motion, point masses | - |
+| A15d.2 | 15d | engine | A binary pulsar's masses follow from general relativity's periastron advance and delay | - |
+| A15d.3 | 15d | engine | The leading-order chirp: the quadrupole sweep, while v/c is small | - |

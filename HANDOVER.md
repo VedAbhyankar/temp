@@ -129,7 +129,7 @@ detail is `docs/plans/rigor_sweep.md`, section 7). `docs/plans/status.md` gives 
 | 15a | Clocks in gravity: the weak field, Pound and Rebka, GPS | main | On main 2026-10-17 (item 110), with 13b's A13.16 re-opened (item 112). 2 presets. | partial Opus audit (`docs/rigor/tier15a_audit.md`); D1, D7's label and D8's wording done at the merge, the rest open |
 | 15b | Geodesics: Mercury's perihelion, black-hole orbits, the plunge | main | On main 2026-10-17 (item 110). 2 presets. | partial Opus audit (`docs/rigor/tier15b_audit.md`); D5's label, D7's label and D12's records done at the merge, the rest open |
 | 15c | Light: the Sun's deflection against 1919 and VLBI, the Shapiro delay against Cassini | main | On main 2026-10-17 (item 110). 2 presets. | partial Opus audit (`docs/rigor/tier15c_audit.md`); D1 fixed, D3 and the registry by the foundations lane, D5, D7, D8 labelled at the merge, the rest open |
-| 15d | Gravitational waves | branch (`prep/tier15d`) | First slices built, physics passed review (slice 3 saved) | queued; merges when prepared (item 114) |
+| 15d | Gravitational waves: the Hulse–Taylor decay, GW150914's chirp | main | On main 2026-10-17 (item 110). 2 presets. | gate audit from the tool's rows (`docs/rigor/tier15d_audit.md`); the figures moved into the record at the merge; Opus audit queued |
 | 16a, 16b | Klein–Gordon and Dirac; hydrogen's fine structure | branches | Built, physics passed review | private DFT (`mathematics_advanced.md` 2.3); Opus audit queued |
 | 17a to 17d | A lattice field, QED as calculators, lattice Monte Carlo, the standard model | branches | 17a, 17b passed review; 17c and 17d saved mid-work | gauge links (2.6); Opus audit queued |
 | 18a | Cosmology: the expansion's history | branch | Built, physics passed review; galaxies as bodies cut off | Opus audit queued |
@@ -366,6 +366,9 @@ State of the work when it stopped:
   step's index (D1: the summed angle's rounding was ten times the declared estimate; the run's γ − 1 falls from
   2 × 10⁻⁷ to 3 × 10⁻¹⁰), the Sun's GM and Cassini's geometry labelled (D7, D8), the declared delay error labelled
   (D5), the two records joined the catalogue; open: the audit's other findings.
+- 2026-10-17, merge lane. Tier 15d merged from `prep/tier15d` (51dacc9f), its audit the tool's rows: the pulsar's
+  figures, held a second time as engine constants, now read from the record `HULSE_TAYLOR`
+  (`engine/tier15d_waves/hulse_taylor.py` removed); open: `docs/rigor/tier15d_audit.md`, section 3.
 
 The other sessions of the first account, all idle (the new account cannot reach them; the owner can):
 

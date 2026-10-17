@@ -109,6 +109,7 @@ from engine.tier14e_nuclei.assumptions import ASSUMPTIONS as TIER14E_ENGINE
 from engine.tier15a_clocks_in_gravity.assumptions import ASSUMPTIONS as TIER15A_ENGINE
 from engine.tier15b_geodesics.assumptions import ASSUMPTIONS as TIER15B_ENGINE
 from engine.tier15c_light.assumptions import ASSUMPTIONS as TIER15C_ENGINE
+from engine.tier15d_waves.assumptions import ASSUMPTIONS as TIER15D_ENGINE
 from simulation import relativity as relativistic
 from simulation.scene import ScheduledForce, Watch
 
@@ -737,6 +738,7 @@ def assumptions_held():
             ("engine", "15a", TIER15A_ENGINE),
             ("engine", "15b", TIER15B_ENGINE),
             ("engine", "15c", TIER15C_ENGINE),
+            ("engine", "15d", TIER15D_ENGINE),
         )
         for assumption in registry
     ]
