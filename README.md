@@ -8,7 +8,7 @@ The *simulation* is a scene stepped forward, step by step, by an integrator. A *
 
 ## Status
 
-Every tier of the specification from 0 to 13b is on `main` with its engine package, presets and lesson, with two exceptions: Tier 11b has its engine, its Scene support and its data, and no presets or lesson yet; Tier 13a has its slices 13a.0 to 13a.2.2 and its flows as Scene systems. The tiers beyond the specification (14a to 19) are built on their own branches, most of them passed Opus review on their physics, and from 2026-10-16 they merge into `main` one at a time in tier order, each by its own gate (owner item 110); on `main` so far: 14a to 14e, 15a, 15b. See `HANDOVER.md` section 8 and `docs/plans/tier15_onward.md` for the larger scope; all work now is the rigour sweep (`docs/plans/rigor_sweep.md`, `docs/RIGOR_AUDIT.md`).
+Every tier of the specification from 0 to 13b is on `main` with its engine package, presets and lesson, with two exceptions: Tier 11b has its engine, its Scene support and its data, and no presets or lesson yet; Tier 13a has its slices 13a.0 to 13a.2.2 and its flows as Scene systems. The tiers beyond the specification (14a to 19) are built on their own branches, most of them passed Opus review on their physics, and from 2026-10-16 they merge into `main` one at a time in tier order, each by its own gate (owner item 110); on `main` so far: 14a to 14e, 15a to 15c. See `HANDOVER.md` section 8 and `docs/plans/tier15_onward.md` for the larger scope; all work now is the rigour sweep (`docs/plans/rigor_sweep.md`, `docs/RIGOR_AUDIT.md`).
 
 Tier 0, scalar kinematics (Galilean, 1D), is closed. Its bodies lie on one straight line, and each has a position, a velocity and an acceleration. One clock moves them all together by forward Euler. A *step* is one advance of the clock, and Euler declares the error it leaves out of each step. The *calculator* is the closed-form answer worked out from the formulas x = x₀ + v₀t + ½at² and their kin, and every step is checked against it. A *watch* asks when a body reaches a place or a speed, or when two bodies meet. Its answer is an *event*, and the simulation proves around it a *window*, the stretch of time the event surely lies in. An event is *validated* when its window holds the calculator's moment for it. Twenty-two presets, three of them thought experiments: Achilles and the tortoise, a chase on a moving deck, and one meeting on three worlds. See `docs/tier_notes/tier0.md`.
 
@@ -65,6 +65,8 @@ Tier 14e, nuclei, starts from the masses: the eight nuclei of the trigger weigh 
 Tier 15a, clocks in gravity, opens general relativity's weak field. Two clocks at rest 22.5 m apart tick alike in Tier 13b, where a clock's rate is set by its speed alone; Pound and Rebka (1960) measured the difference of the two directions' frequency shifts up and down Harvard's tower, (5.13 ± 0.51) × 10⁻¹⁵ (the record `GRAVITY_CLOCKS`). The equivalence principle gives a clock where the potential is Φ the rate √(1 + 2Φ/c²), 1 + Φ/c² to first order with its remainder proven: 2(Φ_top − Φ_bottom)/c² = 4.9169 × 10⁻¹⁵, 0.42σ from the measurement, where Tier 13b's clocks give zero within a width of their own too wide to decide. A GPS clock over a day gains 38.543 μs on one on the equator by the height's share less the speed's, beside Ashby's 38.575 (a prediction, set beside as a statement). The tier re-opens 13b's A13.16: a planet's pull is accepted in a relativistic scene where its weak field holds, its next order carried as a model error. Two presets. See `docs/tier_notes/tier15a.md` and its partial audit, `docs/rigor/tier15a_audit.md`.
 
 Tier 15b, geodesics, starts from Mercury: Newton's law with every planet leaves Clemence's residual of 42.56 ± 0.94 arcseconds a century unexplained, 45σ (Clemence 1947 through Berche and Medina, the records `mercury` and `MERCURY_PERIHELION`). The orbit equation of the Schwarzschild metric, u'' + u = GM/L² + 3GM u²/c², run by RK4 for a century of 415 revolutions, advances the perihelion by 42.98051 arcseconds a century, its step-doubling and twin's-floor estimate 0.00006, within 0.5σ of the residual; the closed form 6πGM/(c²a(1 − e²)) gives 42.98048. Near a black hole of ten solar masses an orbit at 4 r_s precesses by 259° a revolution, and a particle released inside the innermost stable orbit plunges to the horizon in a proper time of 55.14 r_s/c, while its coordinate time grows without bound. Two presets. See `docs/tier_notes/tier15b.md` and its audit, `docs/rigor/tier15b_audit.md`.
+
+Tier 15c, light, bends a ray past the Sun. Newton's law, light as a particle at c, bends a ray at the Sun's limb by Soldner's 0.876 arcseconds; the null orbit of the Schwarzschild metric bends it by 1.751, twice as much. The 1919 eclipse measured 1.98 ± 0.12 at Sobral and 1.61 ± 0.30 at Príncipe, and VLBI measures γ = 0.99983 ± 0.00045 (the record `SUN_BENDS_LIGHT`, its 1919 conventions and VLBI's figure still to be read in the papers); the run's γ is 1 within 3 × 10⁻¹⁰, Soldner's 0. The Shapiro delay of a radar round trip grazing the Sun at an assumed geometry comes out near 256 μs, and the metric's γ − 1 = 0 is set beside Cassini's (2.1 ± 2.3) × 10⁻⁵ (the record `SHAPIRO_DELAY_CASSINI`). Every run figure is an estimate computed in floats. Two presets. See `docs/tier_notes/tier15c.md` and its partial audit, `docs/rigor/tier15c_audit.md`.
 
 The book, *Motion, Measured* ([`docs/book/index.html`](docs/book/index.html)), is the project's textbook, written apart from the per-tier lessons in the voice of a teacher, in nine parts whose chapters run along shared arcs (`docs/book/STYLE.md`, `docs/book/OUTLINE.md`). `python tools/build_book.py` builds it from `docs/book/src/`: sections, equations, figures, worked examples and problems numbered across the book, margin notes, figures drawn from the engine's own numbers, applets that run a port of the engine's arithmetic in the browser, and a card for every preset with its command. The contents page lists every part, the chapters written and those in preparation. [`docs/book/README.md`](docs/book/README.md) says how to write a chapter.
 
@@ -248,6 +250,9 @@ engine/tier15b_geodesics/         geodesics of the Schwarzschild metric
     perihelion.py    a run's perihelia, the advance per orbit and per century, the closed form
     radii.py         the effective potential, the circular orbits and the innermost stable one
     plunge.py        a fall inside the innermost stable orbit, in proper and coordinate time
+engine/tier15c_light/             light in the Sun's field
+    deflection.py    the null orbit's deflection, Soldner's half, the series, γ from a deflection
+    shapiro.py       the Shapiro delay along the null geodesic, its closed form and the metric's γ
 simulation/       the scene, its readings and its presets; the standard library and the engine
     scene.py         bodies on one clock, in 1, 2 or 3 axes; watches, events, proven windows
     contacts.py      Tier 7's pipeline in a scene: restitution, pairs, the contact log
@@ -598,6 +603,13 @@ python3 -m pytest tests/test_tier15a_relaxation.py tests/test_tier15a_assumption
 ```
 python3 -m pytest tests/test_tier15b_trigger.py            # the trigger: Mercury's residual after the planets
 python3 -m pytest tests/test_tier15b_orbit.py tests/test_tier15b_radii.py tests/test_tier15b_plunge.py tests/test_tier15b_assumptions.py
+```
+
+## Verify Tier 15c
+
+```
+python3 -m pytest tests/test_tier15c_trigger.py            # the trigger: Soldner's half against 1919
+python3 -m pytest tests/test_tier15c_shapiro.py tests/test_tier15c_shapiro_preset.py tests/test_tier15c_assumptions.py
 ```
 
 ## The correctness guide

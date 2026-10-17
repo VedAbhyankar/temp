@@ -70,6 +70,8 @@ from simulation.datasets.ice_restitution import ICE_RESTITUTION
 from simulation.datasets.nuclei import NUCLEI
 from simulation.datasets.alpha_decay import ALPHA_DECAY
 from simulation.datasets.mercury_perihelion import MERCURY_PERIHELION
+from simulation.datasets.light_deflection import SUN_BENDS_LIGHT_DATA
+from simulation.datasets.shapiro_delay import SHAPIRO_DELAY_DATA
 
 DATASETS = (
     GRAVITATION,
@@ -102,6 +104,8 @@ DATASETS = (
     NUCLEI,
     ALPHA_DECAY,
     MERCURY_PERIHELION,
+    SUN_BENDS_LIGHT_DATA,
+    SHAPIRO_DELAY_DATA,
     CHAOS,
     DESCENTS,
     PARTICLES,
