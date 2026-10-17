@@ -22,7 +22,7 @@ Mass cancels from the speed and stays in the energy. The weight's work and the k
 
 ### Try
 
-Make the heavy ball 50 kg. The weight then does 9822.8 ± 9.7 J of work on it, which holds its 9820.19 J, and it lands with the light ball, at 2.01823 s and 19.8193 m/s.
+Make the heavy ball 50 kg. The weight then does 9822.8 ± 4.9 J of work on it, which holds its 9820.19 J, and it lands with the light ball, at 2.01823 s and 19.8193 m/s.
 
 ### Build it yourself
 

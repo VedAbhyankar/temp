@@ -38,6 +38,7 @@ sys.path.insert(0, str(ROOT))
 from engine.tier0_kinematics_scalar.quantity import SECOND, decimal  # noqa: E402
 from simulation import neptune, predictions, presets, tide_readings  # noqa: E402
 from simulation.einstein import STORED  # noqa: E402
+from simulation.presets import saved_runs  # noqa: E402
 from simulation.presets import tier12_einstein as preset  # noqa: E402
 from simulation.scene import Scene  # noqa: E402
 
@@ -145,7 +146,11 @@ def _einstein(argv):
     parts.mkdir(parents=True, exist_ok=True)
     s = system()
     if args.gather:
-        record = {"settings": settings(s), "free": [], "driven": [], "hits": []}
+        record = {  # decision 6: the seed and the code's hash, as simulation/presets/saved_runs.py keeps them
+            "settings": settings(s), "seed": s.seed,
+            "code": saved_runs.code_hash(presets.find_preset("EINSTEINS_RELATION")),
+            "free": [], "driven": [], "hits": [],
+        }  # fmt: skip
         for k in range(s.pairs):
             pair = json.loads((parts / f"pair_{k:03d}.json").read_text(encoding="utf-8"))
             for key in ("free", "driven", "hits"):
