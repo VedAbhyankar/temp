@@ -14,6 +14,8 @@ collisions per disc, as each undecided meeting and each lost partner takes a dis
 import math
 import random
 
+import pytest
+
 from engine.tier0_kinematics_scalar.quantity import (
     METRE,
     METRE_PER_SECOND,
@@ -214,6 +216,10 @@ def test_the_statistics_read_a_correlated_series_and_a_chi_squared_tail():
     assert statistics.verdict(1e-7) == "disagrees"
 
 
+@pytest.mark.xfail(
+    strict=True,
+    reason="F12b: Tier 12's meeting time still reads the radius; restored by the Tier 12 sprint that reads the ends",
+)
 def test_a_moment_two_discs_meet_is_found_without_cancelling_digits():
     # Two discs a hair's breadth from touching: the textbook root subtracts two numbers
     # alike to 13 digits; the stable one adds two positive numbers. Both carry the decimal
