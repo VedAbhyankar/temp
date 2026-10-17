@@ -378,7 +378,7 @@ def plane_apparatus():
     s = 0.9
     bx, by = x0 + s * run * unit, y0 - s * unit - 6
     parts.append(f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="5" style="fill:var(--ink-2);stroke:var(--ink)"/>')
-    parts.append(text(bx - 10, by - 10, "bronze ball", "end", "ink-2", 10))
+    parts.append(text(bx + 4, by + 22, "bronze ball", "middle", "ink-2", 10))
     # the length's dimension line, parallel to the solid board, offset below it
     off = 18.0
     angle = math.asin(1.0 / length)
@@ -396,9 +396,9 @@ def plane_apparatus():
     parts.append(f'<path d="M {ux - 18:.1f} 114 L {ux + 6:.1f} 114 L {ux + 2:.1f} 128 L {ux - 14:.1f} 128 Z" style="fill:none;stroke:var(--ink-2)"/>')
     parts.append(segment(ux - 40, 136, ux + 28, 136, "ink-2", 1.2))
     parts.append(segment(ux - 6, 128, ux - 6, 136, "ink-2", 1.2))
-    parts.append(text(ux + 32, 134, "cup on a balance", "start", "ink-2", 10))
+    parts.append(text(ux - 44, 134, "cup on a balance", "end", "ink-2", 10))
     # the section, as an inset
-    sx, sy, cub = 60.0, 50.0, 80.0  # an inset of half a cubit drawn 40 px wide
+    sx, sy, cub = 110.0, 52.0, 200.0  # an inset of half a cubit drawn 100 px wide
     w, h = 0.5 * cub, 3.0 / 24.0 * cub
     groove = 1.2 / 24.0 * cub
     parts.append(f'<rect x="{sx:.1f}" y="{sy:.1f}" width="{w:.1f}" height="{h:.1f}" style="fill:none;stroke:var(--ink)"/>')
@@ -407,4 +407,5 @@ def plane_apparatus():
     parts.append(text(sx + w / 2, sy + h + 14, "½ cubit", "middle", "ink-2", 10))
     parts.append(text(sx - 6, sy + h / 2 + 4, "3 fingers", "end", "ink-2", 10))
     parts.append(text(sx + w + 6, sy + groove / 2 + 4, "channel, a finger and more", "start", "range", 10))
+    parts.append(text(sx + w / 2, sy + h + 28, "(not to the scale of the board)", "middle", "ink-3", 9))
     return svg(560, 280, "Galileo's inclined plane and water clock, to scale", "".join(parts))
