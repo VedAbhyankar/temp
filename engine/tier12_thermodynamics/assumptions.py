@@ -239,6 +239,3 @@ ASSUMPTIONS = (
          f"{_T}an_opening_as_wide_as_the_free_path_is_no_effusion"],  # fmt: skip
     ),
 )
-
-TIER = 12  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)
-LAYER = "engine"

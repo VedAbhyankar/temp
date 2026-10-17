@@ -172,6 +172,3 @@ ASSUMPTIONS = (
          "_is_a_what_if"],  # fmt: skip
     ),
 )
-
-TIER = 10  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)
-LAYER = "engine"

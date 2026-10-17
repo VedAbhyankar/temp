@@ -205,6 +205,3 @@ ASSUMPTIONS = (
         [f"{_RETARDED}test_heavisides_field_points_to_where_the_charge_is_now"],
     ),
 )
-
-TIER = "11c"  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)
-LAYER = "engine"

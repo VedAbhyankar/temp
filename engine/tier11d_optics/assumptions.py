@@ -123,6 +123,3 @@ ASSUMPTIONS = (
        [f"{_GUIDED}test_a_fibres_acceptance_and_its_single_mode_below_v_2_405",
         f"{_GUIDED}test_plates_ten_centimetres_apart_cut_off_below_1_49896_gigahertz"]),
 )  # fmt: skip
-
-TIER = "11d"  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)
-LAYER = "engine"
