@@ -23,8 +23,8 @@ from simulation.datasets.third_law import gm_planet
 from simulation.presets.preset import Preset
 
 ASTRONOMICAL_UNIT = 149597870700.0  # metres, exact (IAU 2012 B2)
-A_AU = float(MERCURY_PERIHELION["Mercury's semi-major axis, J2000"].value)
-E = float(MERCURY_PERIHELION["Mercury's eccentricity, J2000"].value)
+A_AU = MERCURY_PERIHELION["Mercury's semi-major axis, J2000"].value.value  # the nominal value (A0.48)
+E = MERCURY_PERIHELION["Mercury's eccentricity, J2000"].value.value  # the nominal value (A0.48)
 A = A_AU * ASTRONOMICAL_UNIT  # metres
 GM = float(SUN_GM.value)  # m^3/s^2, IAU 2015 nominal
 ZERO = 0.0 * METRE
