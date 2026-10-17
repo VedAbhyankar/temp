@@ -7,6 +7,7 @@ bodies' total. The same holds for a pair's time integral, a push over an instant
 Derivation: docs/tier_notes/tier2.md, "The third law, registered".
 """
 
+from engine.tier0_kinematics_scalar.enforcement import enforce
 from engine.tier1_vectors.vector import Vector
 
 
@@ -32,6 +33,6 @@ def balanced(on_first, on_second):
 
 
 def _checked(value, role):
-    if not isinstance(value, Vector):
-        raise TypeError(f"{role} is a vector, not {value!r}")
+    enforce("A1.1", isinstance(value, Vector),  # a type
+            f"{role} is a vector, not {value!r}", TypeError)  # fmt: skip
     return value

@@ -6,6 +6,7 @@ gives it (A2.7). Tier 1's calculator works out the motion that follows.
 Derivation: docs/tier_notes/tier2.md, "a = F·(1/m), with its range".
 """
 
+from engine.tier0_kinematics_scalar.enforcement import HELD, INPUT, decide, enforce
 from engine.tier0_kinematics_scalar.quantity import (
     METRE_PER_SECOND_SQUARED,
     Dimension,
@@ -23,6 +24,8 @@ SIGNS = (POSITIVE, "either")  # the rules a universe may bend A2.2 to
 RESISTANCE = Dimension(mass=1, time=-1)  # kg/s: a force over a speed, Aristotle's medium
 NEWTONS = Quantity(0.0, RESISTANCE)  # ours: no medium sets the speed, F = m a (A2.3)
 THICKEST = 1e6  # the largest medium a universe may bend A2.3 to, kg/s
+_THICKEST = Quantity(THICKEST, RESISTANCE)
+_ZERO_KG = Quantity(0.0, KILOGRAM)
 
 
 def checked_resistance(resistance):
@@ -31,9 +34,15 @@ def checked_resistance(resistance):
     require(resistance, RESISTANCE, "a medium's resistance")
     if resistance.value == 0.0 and resistance.radius == 0.0:  # A2.3: ours
         return resistance
-    if resistance.lower <= 0.0 or resistance.upper > THICKEST:  # A2.3: Aristotle's medium
-        raise ValueError(f"a medium's resistance is surely above 0 and at most {THICKEST:g} "
-                         f"kg/s, not {resistance!r} (A2.3)")  # fmt: skip
+    # A2.3: Aristotle's medium. v = F / R divides by R, so R surely nonzero holds in every mode; its
+    # sign and its size are the bend's chosen range, which creative mode frees (item 88 (4))
+    enforce("A2.3", decide(resistance, "!=", NEWTONS),
+            f"a medium's resistance is surely nonzero, not {resistance!r}", ValueError)  # fmt: skip
+    enforce("A2.3", decide(resistance, ">", NEWTONS),
+            f"a medium's resistance is surely above 0, not {resistance!r}", ValueError, lift=INPUT)  # fmt: skip
+    enforce("A2.3", decide(resistance, "<=", _THICKEST),
+            f"a medium's resistance is at most {THICKEST:g} kg/s, not {resistance!r}",
+            ValueError, lift=INPUT)  # fmt: skip
     return resistance
 
 
@@ -47,15 +56,16 @@ def aristotle_velocity(net_force, resistance):
     (speed as weight over the medium's thickness); this is their modern reading."""
     checked_vector(net_force, NEWTON, "a net force")
     checked_resistance(resistance)
-    if resistance.lower <= 0.0:  # A2.3: only Aristotle's medium sets a speed from a force
-        raise ValueError(f"v = F / R needs a medium, R above zero, not {resistance!r} (A2.3)")
+    # A2.3: only Aristotle's medium sets a speed from a force; v = F / R has no meaning at R = 0
+    enforce("A2.3", decide(resistance, "!=", NEWTONS),
+            f"v = F / R needs a medium, R not zero, not {resistance!r}", ValueError)  # fmt: skip
     return net_force * (1 / resistance)
 
 
 def checked_signs(signs):
     """The signs a mass may take: "positive" in our universe, else "either" (A2.2)."""
-    if signs not in SIGNS:  # A2.2
-        raise ValueError(f"the signs a mass may take are one of {SIGNS}, not {signs!r}")
+    enforce("A2.2", signs in SIGNS,  # a setting outside the list names no rule
+            f"the signs a mass may take are one of {SIGNS}, not {signs!r}", ValueError)  # fmt: skip
     return signs
 
 
@@ -67,8 +77,16 @@ def checked_anisotropy(share):
     """δ, the share by which a body's inertia along y exceeds its inertia along the other
     axes: 0 in our universe, else a plain number within -0.5 and 1 (A2.21)."""
     require(share, Dimension(), "the anisotropy of inertia")
-    if share.lower <= -0.5 or share.upper > MOST_ANISOTROPY:  # A2.21: a mass tensor kept positive
-        raise ValueError(f"the anisotropy δ lies above -0.5 and at most 1, not {share!r} (A2.21)")
+    # A2.21: M = m (1 + δ ŷŷ) is singular at δ = -1 (held in every mode), M⁻¹ is proven for every
+    # other δ (audit section 4.1), and the range above -0.5 and at most 1 is the bend's chosen one
+    enforce("A2.21", decide(share, "!=", -1.0),
+            f"the anisotropy δ is not -1, where M is singular, not {share!r}", ValueError)  # fmt: skip
+    enforce("A2.21", decide(share, ">", -1.0),
+            f"the anisotropy δ lies above -1, not {share!r}", ValueError, lift=INPUT)  # fmt: skip
+    enforce("A2.21", decide(share, ">", -0.5),
+            f"the anisotropy δ lies above -0.5, not {share!r}", ValueError, lift=INPUT)  # fmt: skip
+    enforce("A2.21", decide(share, "<=", MOST_ANISOTROPY),
+            f"the anisotropy δ is at most 1, not {share!r}", ValueError, lift=INPUT)  # fmt: skip
     return share
 
 
@@ -121,12 +139,15 @@ def checked_mass(mass, signs, meaning=None):
     lacks; a negative mass is then refused with those words, in every universe.
     """
     require(mass, KILOGRAM, "a mass")
-    if checked_signs(signs) == POSITIVE and mass.lower <= 0.0:  # A2.2, as the universe has it
-        raise ValueError(f"a mass is surely positive, not {mass!r} (A2.2)")
-    if mass.lower <= 0.0 <= mass.upper:  # A2.2: 1/m exists in every universe
-        raise ValueError(f"a mass is surely nonzero, of either sign, not {mass!r} (A2.2)")
-    if meaning is not None and mass.lower < 0.0:  # A2.2 bent: no meaning below zero
-        raise ValueError(f"{meaning}, so the negative mass {mass!r} is refused (A2.2)")
+    if checked_signs(signs) == POSITIVE:  # A2.2, as the universe has it
+        enforce("A2.2", decide(mass, ">", _ZERO_KG),
+                f"a mass is surely positive, not {mass!r}", ValueError, lift=INPUT)  # fmt: skip
+    # A2.2: 1/m exists in every universe, so a mass surely nonzero holds in every mode
+    enforce("A2.2", decide(mass, "!=", _ZERO_KG),
+            f"a mass is surely nonzero, of either sign, so that 1/m exists, not {mass!r}", ValueError)  # fmt: skip
+    if meaning is not None:  # A2.2 bent: the formula has no meaning below zero
+        enforce("A2.2", decide(mass, ">", _ZERO_KG),
+                f"{meaning}, so the negative mass {mass!r} is refused", ValueError)  # fmt: skip
     return mass
 
 
@@ -137,18 +158,20 @@ def checked_total(total, role):
     and a negative mass may sum to zero, and then v = p / (m1 + m2) has no value: the pair has
     momentum and no mass to carry it. `role` names the formula in the refusal.
     """
-    if total.lower <= 0.0 <= total.upper:  # A2.2 bent: masses that may sum to zero
-        raise ValueError(
-            f"{role}: the masses sum to {total!r}, which may be zero, and nothing divides by "
-            "zero (A2.2)"
-        )
+    # A2.2 bent: masses that sum to zero leave nothing to divide by, in every mode
+    enforce("A2.2", decide(total, "!=", Quantity(0.0, total.dimension)),
+            f"{role}: the masses sum to {total!r}, and nothing divides by zero", ValueError)  # fmt: skip
     return total
 
 
-def checked_vector(value, dimension, role):
-    """`value`, checked to be a Vector of `dimension`; `role` names it in a refusal."""
-    if not isinstance(value, Vector):
-        raise TypeError(f"{role} is a vector in {dimension}, not {value!r}")
-    if value.dimension != dimension:
-        raise DimensionError(f"{role} must be in {dimension}, not {value.dimension}: {value}")
+def checked_vector(value, dimension, role, assumption="A1.1"):
+    """`value`, checked to be a Vector of `dimension`; `role` names it in a refusal.
+
+    assumption: the id of the assumption the caller enforces (A2.4 for a force, A3.2 for a
+    displacement, A4.1 for a velocity in momentum), carried by the refusal. A caller of a
+    tier whose ids sprint has not run keeps A1.1, a vector being a vector."""
+    enforce(assumption, isinstance(value, Vector),  # a type
+            f"{role} is a vector in {dimension}, not {value!r}", TypeError)  # fmt: skip
+    enforce(assumption, value.dimension == dimension,  # a dimension (A0.5)
+            f"{role} must be in {dimension}, not {value.dimension}: {value}", DimensionError)  # fmt: skip
     return value
