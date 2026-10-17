@@ -112,3 +112,7 @@ A₀ = (πα/√2 G_F)^½ in GeV (`:124`, √(GeV²) = GeV, consistent with the 
 Engine: `engine/tier17d_standard_model/constants.py` and `widths.py`: the tool's R6 row names a float where a dimensioned
 quantity is required (see the table above); the closed forms are dimensionally consistent by the check of each line.
 No mismatch found by a check of each line's units.
+
+## Gate review (2026-10-17, item 110)
+
+Fixed on `prep/tier17d`: kind 1, the tree-level evidence rows gave verdicts with no model error (item 72): the tree Γ_Z now carries the full Standard Model's correction, |2494.56 − 2480.5| MeV, as its model error, a sourced estimate, and agrees; the charged lepton's tree width and the three W rows give no verdict, since no theory value of their loops is recorded, and the explainers state their σ distances as residuals before the model error. Records: G_F, m_Z, the on-shell and MS-bar angles of Table 10.2, m_b, A₀, the reanalysed Γ_Z and N_ν, and the SM width ratio 1.99125 are in `datasets/electroweak.py` with their sources and uncertainties, and a test checks the engine's inputs against them; α(0) is CODATA 2022's record. Open sprints: the engine's inputs as Quantities with their uncertainties carried; the one-loop corrections computed.

@@ -8,9 +8,9 @@ Given G_F, the fine-structure constant at the Z mass, and m_Z, what is the W bos
 
 The relation has two roots, and the one above m_Z/2 is m_W² = (m_Z²/2)(1 + √(1 − 4A/m_Z²)), with A = πα/(√2 G_F). With α(m_Z) = 1/127.930 (PDG 2024, MS-bar) and m_Z = 91.1876 GeV the tree value is m_W = 79.8286 GeV. The input α(m_Z)⁻¹ = 127.930 ± 0.008 spreads it by ±0.0011 GeV. The uncertainty of m_Z is not carried here.
 
-With the on-shell fine-structure constant at zero, α(0) = 1/137.035999, the same relation gives 80.9389 GeV, the textbook tree value. The constant A₀ = (πα(0)/(√2 G_F))^½ is 37.28038 GeV.
+With the on-shell fine-structure constant at zero, α(0) = 1/137.035999177 (CODATA 2022), the same relation gives 80.9389 GeV, the textbook tree value. The constant A₀ = (πα(0)/(√2 G_F))^½ is 37.28038 GeV.
 
-Against the world average, the tree value with α(m_Z) is 0.5339 GeV low, which is 69.3σ. Against CDF it is 0.6049 GeV low, which is 64.4σ. The tree value with α(0) is 0.5764 GeV high, which is 74.9σ against the world average.
+Against the world average, the tree value with α(m_Z) is 0.5339 GeV low, which is 69.3σ before its model error, a residual: the loops (Δr below) are the model error, and no theory value of them is recorded here, so no verdict is given. Against CDF it is 0.6049 GeV low, which is 64.4σ. The tree value with α(0) is 0.5764 GeV high, which is 74.9σ against the world average.
 
 ### In the scene
 

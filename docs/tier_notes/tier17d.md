@@ -116,7 +116,7 @@ with α at m_Z in place of the on-shell α:
 
 The larger root, m_W² = (m_Z²/2)(1 + √(1 − 4A/m_Z²)) with A = πα/(√2 G_F), is the physical one
 (`engine/tier17d_standard_model/wmass.py`). With α(m_Z) = 1/127.930 (PDG 2024, MS-bar) it gives
-m_W = 79.829 GeV. With α(0) = 1/137.035999 (CODATA 2018) it gives 80.939 GeV, the familiar tree value
+m_W = 79.829 GeV. With α(0) = 1/137.035999177 (CODATA 2022) it gives 80.939 GeV, the familiar tree value
 of the textbooks, which is a check of the formula.
 
 The measured world average without the CDF value is 80.3625 ± 0.0077 GeV (PDG 2026, eq. 10.33). The

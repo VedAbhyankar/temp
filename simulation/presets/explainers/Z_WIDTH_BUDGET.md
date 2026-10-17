@@ -24,7 +24,7 @@ Each channel's width at tree level is Γ_ff = N_c G_F m_Z³ [(1 + 2x) g_V² + (1
 
 The charged leptons sum to 249.992 MeV, 10.1% of the total. The neutrinos sum to 497.648 MeV, 20.1%. The up-type quarks sum to 591.561 MeV and the down-type quarks to 1141.274 MeV, 69.9% together. The total is 2480.476 MeV.
 
-Against the measurement the tree total is short by 14.724 MeV, which is 0.594%, and 6.4σ on LEP's 2.3 MeV. The charged lepton width, 83.394 MeV, is short of LEP's 83.985 ± 0.086 MeV by 0.591 MeV, which is 0.709% and 6.9σ.
+Against the measurement the tree total is short by 14.724 MeV, which is 0.594%, and 6.4σ on LEP's 2.3 MeV before its model error. Carried as the tree's model error, the full Standard Model's correction (14.084 MeV, below) brings the tree total to agreement. The charged lepton width, 83.394 MeV, is short of LEP's 83.985 ± 0.086 MeV by 0.591 MeV, which is 0.709% and 6.9σ.
 
 ### In the scene
 

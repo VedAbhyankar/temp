@@ -127,23 +127,24 @@ def counting_evidence(scene):
 
 
 def z_width_evidence(scene):
+    """The tree total carries its model error (item 72): the radiative corrections it leaves out, estimated from the
+    full Standard Model's Γ_Z (PDG 2026, Table 10.4) as |full - tree|. The charged lepton's tree width has no sourced
+    estimate of its own correction, so it gives no row (its gap is stated in the explainer as a residual)."""
     full = ELECTROWEAK["Z total width, full SM"]
+    tree = total_width(3)
+    correction = abs(full.value - tree)  # the tree's model error, a sourced estimate
     return [
-        ("Γ_Z, tree level", total_width(3), ELECTROWEAK["Z total width"]),
-        ("Γ_ℓℓ, one charged lepton, tree level", width_of("electron"), ELECTROWEAK["charged lepton width"]),
+        ("Γ_Z, tree level, its model error the full SM's correction", tree.widened_by(correction),
+         ELECTROWEAK["Z total width"]),
         ("Γ_Z, full Standard Model", Quantity(full.value.value, JOULE, radius=full.sigma.value),
          ELECTROWEAK["Z total width"]),
     ]  # fmt: skip
 
 
 def w_mass_evidence(scene):
-    tree_mz = tree_w_mass(Z_REST_ENERGY, FERMI_CONSTANT, ALPHA_MZ)
-    tree_zero = tree_w_mass(Z_REST_ENERGY, FERMI_CONSTANT, ALPHA_ZERO)
-    return [
-        ("m_W, tree level, alpha at m_Z", tree_mz, ELECTROWEAK["W mass, world average"]),
-        ("m_W, tree level, alpha at zero", tree_zero, ELECTROWEAK["W mass, world average"]),
-        ("m_W, tree level, alpha at m_Z", tree_mz, ELECTROWEAK["W mass, CDF 2022"]),
-    ]  # fmt: skip
+    """No rows: the tree-level m_W's model error is the loop correction Δr, and no theory value of it is recorded, so
+    a verdict without it would carry no model error (item 72). The residuals are stated in the explainer."""
+    return []
 
 
 COUNTING_NEUTRINOS = Preset(

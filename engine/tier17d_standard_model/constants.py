@@ -20,6 +20,7 @@ widths' sensitivity to them is tested (tests/test_tier17d_widths.py).
 """
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, decimal
+from engine.tier0_kinematics_scalar.records import CODATA_2022
 from engine.tier3_energy.units import JOULE
 
 GEV = decimal("1.602176634e-10", JOULE)  # one giga-electronvolt in joules, exact
@@ -28,4 +29,4 @@ Z_REST_ENERGY = decimal("91.1876", DIMENSIONLESS) * GEV  # m_Z c², in J
 SIN2_THETA_W = decimal("0.23153", DIMENSIONLESS)  # sin²θ_eff, LEP and SLD, a number
 ALPHA_S_Z = decimal("0.1177", DIMENSIONLESS)  # α_s(m_Z), a number
 ALPHA_MZ = decimal("1", DIMENSIONLESS) / decimal("127.930", DIMENSIONLESS)  # α(m_Z), MS-bar, PDG 2024
-ALPHA_ZERO = decimal("1", DIMENSIONLESS) / decimal("137.035999084", DIMENSIONLESS)  # α(0), CODATA 2018
+ALPHA_ZERO = CODATA_2022["fine-structure constant"].value  # α(0), CODATA 2022, from Tier 0's record

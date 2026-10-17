@@ -24,7 +24,9 @@ LEP = Source(
 PDG_2026 = Source(
     "Particle Data Group, Review of Particle Physics (rev. May 2026), Electroweak model and constraints on "
     "new physics",
-    "eq. (10.33) (m_W, world average without CDF); Table 10.4 (the Standard Model Γ_Z); eq. (10.41) (α_s(m_Z))",
+    "eq. (10.24) (G_F); eq. (10.28) (m_Z); Table 10.2 (sin²θ in three schemes); eq. (10.33) (m_W, world average "
+    "without CDF); eq. (10.38) (m_b); eq. (10.41) (α_s(m_Z)); eq. (10.42b) (A₀); Table 10.4 (the Standard Model "
+    "Γ_Z); section 10.4.7 and its ref. [215] (the reanalysed luminosity: Γ_Z, N_ν)",
     "https://pdg.lbl.gov/2026/reviews/rpp2026-rev-standard-model.pdf",
 )
 PDG_2024 = Source(
@@ -73,6 +75,17 @@ ELECTROWEAK = Dataset(
         _plain("sin2 theta eff", "0.23153", "0.00016", LEP, "the effective leptonic angle, eq. (7.11)"),
         _plain("inverse alpha at m_Z", "127.930", "0.008", PDG_2024, "α(m_Z)⁻¹, MS-bar, PDG 2024"),
         _plain("alpha_s at m_Z", "0.1177", "0.0009", PDG_2026, "α_s(m_Z), eq. (10.41)"),
+        _plain("Fermi constant, GeV^-2", "1.1663785e-5", "0.0000006e-5", PDG_2026, "G_F, eq. (10.24)"),
+        _gev("Z mass", "91.1876", "0.0021", PDG_2026, "m_Z c², eq. (10.28), the LEP 1 combination"),
+        _plain("sin2 theta, on-shell", "0.22342", "0.00009", PDG_2026, "1 - m_W²/m_Z², Table 10.2"),
+        _plain("sin2 theta, MS-bar", "0.23122", "0.00006", PDG_2026, "at m_Z, Table 10.2"),
+        _gev("b quark mass", "4.183", "0.004", PDG_2026, "m_b(m_b), MS-bar, eq. (10.38)"),
+        _gev("A0", "37.28038", "0.000005", PDG_2026,
+             "A₀ = (πα(0)/√2 G_F)^½, eq. (10.42b), printed with no uncertainty: half its last digit, a bound"),
+        _mev("Z total width, reanalysed luminosity", "2495.5", "2.3", PDG_2026, "section 10.4.7, ref. [215]"),
+        _plain("N_nu, reanalysed luminosity", "2.9963", "0.0074", PDG_2026, "section 10.4.7, ref. [215]"),
+        _plain("SM neutrino to charged lepton width ratio", "1.99125", "0.00083", LEP,
+               "the Standard Model's Γ_νν/Γ_ℓℓ, as the LEP paper quotes it"),
     ],
     note="Each measurement carries its own source; the figures are copied as printed and converted in code.",
 )

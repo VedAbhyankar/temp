@@ -153,10 +153,10 @@ def test_the_w_mass_numbers_in_the_explainer_are_the_engine_s():
     assert f"{(high - low) / 2:.4f}" in text
 
 
-def test_the_w_mass_evidence_disagrees_with_the_world_average_and_cdf():
+def test_the_w_mass_gives_no_verdict_without_its_model_error_and_the_tree_alone_disagrees():
+    # item 72: the tree-level m_W's model error is the loops (Δr), with no recorded theory value: no evidence row
     preset = presets.find_preset("W_MASS_AT_TREE_LEVEL")
-    rows = readings.evidence(presets.load(preset), preset)
-    assert [row["verdict"] for row in rows] == ["disagrees", "disagrees", "disagrees"]
+    assert readings.evidence(presets.load(preset), preset) == []
     assert compare("check", tree_w_mass(Z_REST_ENERGY, FERMI_CONSTANT, ALPHA_MZ),
                    ELECTROWEAK["W mass, world average"]).verdict == "disagrees"
 
@@ -203,3 +203,20 @@ def test_three_kinds_is_the_total_width_and_each_extra_kind_adds_one_neutrino_wi
         except ValueError:
             continue
         raise AssertionError(f"{bad} kinds should be refused (A17d.1)")
+
+
+def test_the_tree_z_width_with_its_model_error_agrees():
+    preset = presets.find_preset("Z_WIDTH_BUDGET")
+    rows = readings.evidence(presets.load(preset), preset)
+    assert [row["verdict"] for row in rows] == ["agrees", "agrees"]
+
+
+def test_the_engine_s_inputs_are_the_records_figures():
+    from engine.tier17d_standard_model import constants
+
+    gev = constants.GEV.value
+    assert constants.Z_REST_ENERGY.value == ELECTROWEAK["Z mass"].value.value
+    assert abs(constants.FERMI_CONSTANT.value * gev * gev - ELECTROWEAK["Fermi constant, GeV^-2"].value.value) <= 1e-20
+    assert constants.SIN2_THETA_W.value == ELECTROWEAK["sin2 theta eff"].value.value
+    assert constants.ALPHA_S_Z.value == ELECTROWEAK["alpha_s at m_Z"].value.value
+
