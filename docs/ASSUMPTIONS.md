@@ -527,6 +527,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A16b.3 | 16b | engine | The electron's anomaly enters the splitting at leading order only, as measured | - |
 | A17a.1 | 17 | engine | a free scalar field on a 1+1 lattice | - |
 | A17b.1 | 17b | engine | The QED series is mass-independent and stops at its known order | - |
+| A17c.1 | 17c | engine | Equilibrium sampling of finite lattices, with Metropolis detailed balance | - |
 <<<<<<< HEAD
 | A15a.1 | 15a | engine | The weak field: Φ/c^2 inside (-1/2, 1/2) | - |
 | A15a.2 | 15a | engine | The source is a fixed mass at the origin | - |

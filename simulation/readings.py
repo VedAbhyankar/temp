@@ -50,6 +50,7 @@ from engine.tier6_rotation.assumptions import ASSUMPTIONS as TIER6_ENGINE
 from engine.tier9_oscillation.assumptions import ASSUMPTIONS as TIER9_ENGINE
 from engine.tier17a_fields.assumptions import ASSUMPTIONS as TIER17A_ENGINE
 from engine.tier17b_qed.assumptions import ASSUMPTIONS as TIER17B_ENGINE
+from engine.tier17c_lattice.assumptions import ASSUMPTIONS as TIER17C_ENGINE
 from engine.tier6_rotation.shapes import Ball, Box, Disc, Dumbbell, Ring
 from engine.tier7_collision.restitution import SpeedLaw
 from engine.tier7_collision.assumptions import ASSUMPTIONS as TIER7_ENGINE
@@ -710,6 +711,7 @@ def assumptions_held():
             ("engine", 9, TIER9_ENGINE),
             ("engine", 17, TIER17A_ENGINE),
             ("engine", "17b", TIER17B_ENGINE),
+            ("engine", "17c", TIER17C_ENGINE),
             ("engine", 11, TIER11B_ENGINE),
             ("engine", 11, TIER11D_ENGINE),
             ("engine", 12, TIER12_ENGINE),
