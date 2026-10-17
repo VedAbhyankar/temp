@@ -503,3 +503,11 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A14e.1 | 14e | engine | The electrons are counted in the atomic masses, and their binding is not subtracted | - |
 | A14e.2 | 14e | engine | The semi-empirical formula is a fit, used for A of 16 and above | - |
 | A14e.3 | 14e | engine | Alpha decay is Gamow's preformed alpha, in l = 0, outside point charges | - |
+| A15a.1 | 15a | engine | The weak field: Φ/c^2 inside (-1/2, 1/2) | - |
+| A15a.2 | 15a | engine | The source is a fixed mass at the origin | - |
+| A15a.3 | 15a | engine | The first-order expansion, with its truncation bound | - |
+| A15a.4 | 15a | engine | The path integral's truncation is proven from a curvature bound, or else estimated | - |
+| A15b.1 | 15b | engine | The test particle: Mercury's mass is neglected against the Sun's | - |
+| A15b.2 | 15b | engine | The Sun is spherical and static: its J2 is neglected, its effect bounded | - |
+| A15b.3 | 15b | engine | The planets' perturbations are taken from the record and are not computed here | - |
+| A15b.4 | 15b | engine | The integrator's error is declared: RK4's step-doubling estimate, labelled as such | - |

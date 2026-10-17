@@ -149,7 +149,9 @@ chapters of the book (the book session's, relayed).
 | 14c | main (2026-10-16) | `docs/rigor/tier14c_audit.md`, D1 to D18 | D6, the labels of D3, D11, D12, D13 and the registry rows done at the merge; the rest open | not begun |
 | 14d | main (2026-10-16) | `docs/rigor/tier14d_audit.md` | its gate review's fixes in (lane B); the rest open | not begun |
 | 14e | main (2026-10-16) | `docs/rigor/tier14e_audit.md`, decided by items 96 to 99 | its gate review's fixes in (lane B); the rest open | not begun |
-| 15a to 15d | branches | 15a, 15b, 15c in progress on `wip/rigor-tier15*`; 15d queued | | not begun |
+| 15a | main (2026-10-17) | `docs/rigor/tier15a_audit.md`, partial | D1, D7's label and D8's wording done at the merge; the rest open, D9 first | not begun |
+| 15b | main (2026-10-17) | `docs/rigor/tier15b_audit.md`, partial | D5's and D7's labels and D12's records done at the merge; the rest open, Sprint 5 first | not begun |
+| 15c, 15d | branches | 15c partial audit on `wip/saved/wip-rigor-tier15c-*-1015c`; 15d queued | | not begun |
 | 16a, 16b | branches | queued; 2.3 (the private DFT) | | not begun |
 | 17a to 17d | branches | queued; 2.6 (gauge links) | | not begun |
 | 18a, 19 | branches | queued | | not begun |

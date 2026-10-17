@@ -89,6 +89,7 @@ from engine.tier4_momentum import collisions as two_bodies
 from engine.tier4_momentum import descartes
 from engine.tier4_momentum import momentum as momenta
 from engine.tier5_gravitation import gravity
+from engine.tier15a_clocks_in_gravity import metric as weak_field  # A15a.1, A15a.3 (item 112)
 from engine.tier5_gravitation import fields as environment
 from engine.tier5_gravitation import integrators as stepping
 from engine.tier6_rotation import planet_frame
@@ -3166,6 +3167,8 @@ class Scene(
             raise ValueError("the mechanics is chosen before a run; reset the scene first")
         if on and (refused := self._relativity.refusals(self)):
             raise relativity.RelativityError(refused)
+        if on and "planet" in self._fields:  # A15a.3: a planet held before the switch
+            self._carry_planet_term(self._fields["planet"].planet)
         self._relativity.on = bool(on)
         if not on:
             self._relativity.gravity_at_c = False  # A13.30: a relativistic scene's alone
@@ -3184,6 +3187,40 @@ class Scene(
             self._restart(obj)
         self._world = None
         logger.info("set_relativity: %s", on)
+
+    def planet_refusal(self, planet):
+        """Why a planet's pull is refused in a relativistic scene, or None (A13.16 as 15a
+        re-opens it, item 112). Its weak field must hold (A15a.1), and the next order it leaves
+        out, (G M / r c^2)^2 at the planet's radius, must not surely pass the model tolerance
+        (A15a.3)."""
+        if planet not in PLANETS:
+            return None  # an unknown planet is refused by the field itself, as before
+        gm, radius = PLANETS[planet]
+        try:
+            term = weak_field.next_order(gm, radius)  # A15a.1 is checked inside
+        except ValueError as refusal:
+            return str(refusal)
+        if term.lower > self._relativity.tolerance.upper:  # A15a.3: surely past the tolerance
+            return (f"{planet}'s next order of the weak field, (G M / r c^2)^2 = {term}, passes "
+                    f"the model tolerance {self._relativity.tolerance} (A15a.3)")
+        return None
+
+    def _weak_field_of_planet(self, planet):
+        """Refuse a planet whose weak field fails, else carry its next order as its model error."""
+        refused = self.planet_refusal(planet)
+        if refused is not None:
+            raise relativity.RelativityError(refused)
+        self._carry_planet_term(planet)
+
+    def _carry_planet_term(self, planet):
+        """The next order of a planet's weak field, carried as its model error (A0.40, A15a.3)."""
+        gm, radius = PLANETS[planet]
+        self.carry_model_error(
+            f"{planet}'s weak field, next order (G M / r c^2)^2",
+            weak_field.next_order(gm, radius),
+            "first omitted term",
+            "A15a.3: the first-order metric's omitted term at the planet's radius",
+        )
 
     def _refuse_at_once(self, reason):
         """A13.14 to A13.16: a relativistic scene refuses a force that acts at once across a
@@ -3550,8 +3587,8 @@ class Scene(
                 "a centred planet's origin is its centre: a place on it is given by "
                 "ground_place; a latitude of the origin is refused (A5.27)"
             )
-        if planet is not None:
-            self._refuse_at_once(relativity.GRAVITY_AT_ONCE)  # A13.16: a planet's pull at once
+        if planet is not None and self._relativity.on:  # A13.16, re-opened by 15a (item 112)
+            self._weak_field_of_planet(planet)  # A15a.1, A15a.3: the planet's weak field
         if turning and not centred:
             if planet is None or latitude is None:  # A5.30: a turning planet, at a latitude
                 raise ValueError(
