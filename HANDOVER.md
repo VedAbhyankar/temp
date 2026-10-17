@@ -135,7 +135,7 @@ detail is `docs/plans/rigor_sweep.md`, section 7). `docs/plans/status.md` gives 
 | 17a | A field on a lattice: the vacuum energy and the Casimir term | main | On main 2026-10-17 (item 110), gate-reviewed by lane B. 1 preset. | gate audit (`docs/rigor/tier17a_audit.md`); Casimir and Lamoreaux as records; the rest open |
 | 17b | QED as calculators: the electron's anomaly, Klein–Nishina | main | On main 2026-10-17 (item 110), gate-reviewed by lane B. Engine and tests; 0 presets. | gate audit (`docs/rigor/tier17b_audit.md`); the registry rows at the merge; the rest open |
 | 17c | Lattice Monte Carlo: the Ising critical point by Binder's crossing | main | On main 2026-10-17 (item 110), engine and tests; notes and presets open. 0 presets. | gate audit from the tool's rows (`docs/rigor/tier17c_audit.md`); the notes and presets a sprint |
-| 17d | The standard model | branch | 17a, 17b passed review; 17c and 17d saved mid-work | gauge links (2.6); Opus audit queued |
+| 17d | The standard model as calculators: the Z's widths, three neutrinos, the W's mass | main | On main 2026-10-17 (item 110), gate-reviewed by lane B. 3 presets. | gate audit (`docs/rigor/tier17d_audit.md`); lane B's model errors and records in; the rest open |
 | 18a | Cosmology: the expansion's history | branch | Built, physics passed review; galaxies as bodies cut off | Opus audit queued |
 | 19 | Stars | branch | Built, physics passed review | Opus audit queued |
 
@@ -390,6 +390,9 @@ State of the work when it stopped:
 - 2026-10-17, merge lane. Tier 17c merged engine-only from `prep/tier17c` (06e04146), as 11b went to `main`: its
   engine and tests pass; it declares TIER and LAYER for the registry's discovery (main's split, 2548d8d0) and the
   discovery fixture gains A17c.1; open: the notes and presets (`docs/rigor/tier17c_audit.md`, its last section).
+- 2026-10-17, merge lane. Tier 17d merged from `prep/tier17d` (c126ab0d, lane B's gate review: tree Γ_Z with the full
+  model's correction as its model error, the W and Γ_ℓℓ rows without a verdict, the records in `electroweak`); open:
+  the tree-level Γ_inv row still gives a verdict with no model error, and the audit's other findings.
 
 The other sessions of the first account, all idle (the new account cannot reach them; the owner can):
 

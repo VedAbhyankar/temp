@@ -236,3 +236,15 @@ The binary black hole merger GW150914 is set against the leading-order chirp (`e
   Leading order from 35 Hz gives τ = 0.165 s with a standard uncertainty of 0.016 s from the chirp mass alone. It is
   not the paper's calculation, and no σ verdict is drawn: at 35 Hz v/c is 0.34, outside A15d.3's controlled bound
   (3.8 Hz for this chirp mass), and the 1PN and 1.5PN terms are +0.44 and −0.77 of the leading term.
+## Tier 17d: the electroweak figures
+
+`simulation/datasets/electroweak.py` holds the figures the standard model's calculators are set beside, each with its
+source and standard uncertainty. LEP Z-pole results (Physics Reports 427, 257 (2006), arXiv:hep-ex/0509008; the
+journal reference is marked unverified in the arXiv text): Γ_Z = 2495.2 ± 2.3 MeV (abstract), Γ_inv = 499.0 ± 1.5 MeV
+and Γ_ℓℓ = 83.985 ± 0.086 MeV (Table 7.1), R_inv = 5.943 ± 0.016 (eq. 7.7), N_ν = 2.9840 ± 0.0082 (eq. 7.8),
+sin²θ_eff = 0.23153 ± 0.00016 (eq. 7.11), and the Standard Model's Γ_inv of 501.7 MeV as a statement with no
+uncertainty printed (Table 7.1). Particle Data Group, Review of Particle Physics (rev. May 2026): the Standard
+Model's Γ_Z = 2494.56 ± 0.73 MeV (Table 10.4), m_W = 80.3625 ± 0.0077 GeV without CDF (eq. 10.33), α_s(m_Z) =
+0.1177 ± 0.0009 (eq. 10.41). PDG 2024, section 10.2: α(m_Z)⁻¹ = 127.930 ± 0.008. CDF Collaboration, Science 376, 170
+(2022): m_W = 80.4335 ± 0.0094 GeV. The ratio method's N_ν = 2.9877 ± 0.0080 is derived in code from R_inv over the
+tree ratio (preset COUNTING_NEUTRINOS) and is not printed by LEP.

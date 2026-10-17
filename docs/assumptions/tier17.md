@@ -7,3 +7,4 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A17a.1 | 17 | engine | a free scalar field on a 1+1 lattice | - |
 | A17b.1 | 17b | engine | The QED series is mass-independent and stops at its known order | - |
 | A17c.1 | 17c | engine | Equilibrium sampling of finite lattices, with Metropolis detailed balance | - |
+| A17d.1 | 17d | engine | The Z's widths and the W mass are tree level, with the QCD factor on quarks | - |

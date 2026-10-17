@@ -3094,5 +3094,11 @@
 "17c",
 "engine",
 "Equilibrium sampling of finite lattices, with Metropolis detailed balance"
+],
+[
+"A17d.1",
+"17d",
+"engine",
+"The Z's widths and the W mass are tree level, with the QCD factor on quarks"
 ]
 ]
