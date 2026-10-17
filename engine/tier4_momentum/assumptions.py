@@ -153,3 +153,6 @@ ASSUMPTIONS = (
         [f"{_ROCKET_TESTS}test_a_dropped_stage_leaves_momentum_and_centre_of_mass_unchanged"],
     ),
 )
+
+TIER = 4  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)
+LAYER = "engine"

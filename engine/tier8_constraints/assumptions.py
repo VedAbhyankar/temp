@@ -272,3 +272,6 @@ ASSUMPTIONS = (
          "tests/test_tier8_repose_scene.py::test_a_pair_starts_with_its_rest_age_already_counted"],
     ),
 )
+
+TIER = 8  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)
+LAYER = "engine"
