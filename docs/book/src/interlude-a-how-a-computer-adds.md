@@ -2,7 +2,16 @@
 
 Add 1 to 10¹⁶ in binary64 and subtract 10¹⁶ again. The answer printed is 0. The sum 10¹⁶ + 1 lies halfway between two binary64 numbers, 10¹⁶ and 10¹⁶ + 2, and the tie goes to 10¹⁶; the 1 is gone before the subtraction begins. Yet three further operations, each of them rounded, recover the lost 1 exactly.
 
-{{ref:ch:1}} drew the binary64 numbers on a line, named the spacing between neighbours ulp(x) and the rounding to the nearest of them fl(x), and gave the reasons for that format. This interlude takes the arithmetic itself: how an addition and a multiplication are carried out on the bits, what one rounding can cost, and how a few more operations find exactly what a sum or a product lost. It runs in logical order, each proof resting on the ones before it: the format and its operations (Sections IA.1 to IA.3), the bound on one rounding (IA.4), three lemmas (IA.5), the error-free transformations of a sum (IA.6, IA.7) and of a product (IA.8), long sums (IA.9), and intervals with their rounding outward (IA.10). Each algorithm is worked on a number, with its bits.
+{{ref:ch:1}} drew the binary64 numbers on a line, named the spacing between neighbours ulp(x) and the rounding to the nearer of them fl(x), gave the reasons for that format, and built an arithmetic of ranges on two facts it used without the full proof: that a computer can tell which way a sum or a product was rounded, and that the ends of a range, rounded outward with that knowledge, hold every exact result. This interlude proves both from the bits up. It takes how an addition and a multiplication are carried out, what one rounding can cost, and how a few more operations find exactly what a sum or a product lost, each proof resting on the ones before it and each algorithm worked on a number.
+
+::: sim
+The interlude's computed numbers are read as the book is built from `tools/book_figures/inta.py` and `tools/book_figures/ch01.py`, on the arithmetic of `engine/tier0_kinematics_scalar/quantity.py`.
+
+{{session}}
+>>> from book_figures import inta, ch01
+>>> from book_figures.ch0_marks import number
+{{/session}}
+:::
 
 ## A number and its fields {#sec:fields}
 
@@ -140,7 +149,7 @@ TwoSum finds exactly what a sum lost, and Dekker's product exactly what a produc
 :::
 
 ::: sim
-`_two_sum` in `engine/tier0_kinematics_scalar/quantity.py` is {{ref:eq:two-sum}} and {{ref:eq:two-sum-error}} in three lines, `s = a + b`, `t = s - a`, `(a - (s - t)) + (b - t)`, chosen for its lack of a branch. The radius of a sum, |e| + r_a + r_b, uses the exact e it returns (A0.8), so a sum that rounds nothing, 20 m + 2 m, adds nothing to the radius.
+`_two_sum` in `engine/tier0_kinematics_scalar/quantity.py` is {{ref:eq:two-sum}} and {{ref:eq:two-sum-error}} in three lines, `s = a + b`, `t = s - a`, `(a - (s - t)) + (b - t)`, chosen for its lack of a branch. A sum's ends use the sign of the exact e it returns (A0.8), so a sum that rounds nothing, 20 m + 2 m, keeps its ends where they fall, [22, 22] m.
 :::
 
 ## TwoProduct: what a product lost {#sec:two-product}
@@ -180,7 +189,7 @@ the sums taken from left to right. Dekker gives this order in his §5 as the alg
 For 0.1 × 0.1 the four partial sums are −7.45 × 10⁻¹¹, −3.73 × 10⁻¹¹, −9.71 × 10⁻¹⁹ and −8.326672684688674 × 10⁻¹⁹: the last equals the fused multiply-add's e, bit for bit. The split pays for its 17 operations with two hypotheses: C a must not overflow, which |a| < 2⁹⁹⁶ ensures, and the low products must not underflow.
 
 ::: sim
-`_two_product` in `quantity.py` is {{ref:eq:split}}, {{ref:eq:split-low}} and {{ref:eq:two-product}}, with `_SPLITTER = 134217729.0` (2²⁷ + 1). It applies them only to operands between 2⁻⁴⁵⁰ and 2⁴⁵⁰ (`_SAFE_LOW`, `_SAFE_HIGH`), where neither hypothesis can fail; outside that band it returns no error, and the product's rounding is bounded by half an ulp, the bound of {{ref:eq:one-rounding}} (A0.8). The split is used in place of `math.fma` so that the JavaScript port in `docs/guide/quantity.js`, where no fused multiply-add exists, gives the same bits. A quotient or a square root has no short exact error in general; the engine tests whether the quotient times the divisor, or the root squared, gives back the operand exactly by `_two_product`, and otherwise bounds the rounding by half an ulp (A0.8). For 3 ÷ 7 the result 0.42857142857142855 is inexact, and its radius, 2.78 × 10⁻¹⁷, is half its ulp.
+`_two_product` in `quantity.py` is {{ref:eq:split}}, {{ref:eq:split-low}} and {{ref:eq:two-product}}, with `_SPLITTER = 134217729.0` (2²⁷ + 1). It applies them only to operands between 2⁻⁴⁵⁰ and 2⁴⁵⁰ (`_SAFE_LOW`, `_SAFE_HIGH`), where neither hypothesis can fail; outside that band it returns no error, and the product's rounding is bounded by half an ulp, the bound of {{ref:eq:one-rounding}} (A0.8). The split is used in place of `math.fma` so that the JavaScript port in `docs/guide/quantity.js`, where no fused multiply-add exists, gives the same bits. A quotient or a square root has no short exact error in general; the engine tests whether the quotient times the divisor, or the root squared, gives back the operand exactly by `_two_product`, and otherwise moves each end one step outward (A0.8). For 3 ÷ 7 the result 0.42857142857142855 is inexact, and its range is {{eval:ch01.ends(inta.three_sevenths())}}, the two floats either side of it.
 :::
 
 ## Long sums {#sec:summation}
@@ -193,15 +202,15 @@ c = (t′ − t) − y,  t = t′.  {#eq:kahan-carry}
 
 The correction c is Fast2Sum's error with its sign reversed, exact whenever the running total is larger than the term. Goldberg proves that the compensated sum of n numbers x_j has an error of at most (2u + O(n u²)) Σ |x_j|, a bound that does not grow with n until n u is of order 1.[@goldberg1991, Theorem 8]
 
-A third course keeps the plain running total and counts each addition's exact error, from TwoSum, into a range. {{ref:fig:summation}} sets the three side by side for 0.1 added n times. The plain sum drifts, to 1.9 × 10⁻⁸ after 10⁵ additions. Kahan's sum lands on the binary64 number nearest n/10 at every checkpoint. The range's value drifts with the plain sum, and its radius, 2.4 × 10⁻⁸ after 10⁵ additions, holds the exact n/10 at every checkpoint: it reports the drift and does not remove it. A clock that computes the time as the product n × dt rounds once, whatever n, and avoids the long sum.
+A third course keeps the plain running total as a value and carries a range by its two ends, each end summed and rounded outward by the sign of TwoSum's error. {{ref:fig:summation}} sets the three side by side for 0.1 added n times. The plain sum drifts, to {{eval:number(inta.summation_rows()[-1][1], 2)}} after 10⁵ additions. Kahan's sum lands on the binary64 number nearest n/10 at every checkpoint. The range's value drifts with the plain sum, and its ends, {{eval:number(inta.summation_rows()[-1][3], 2)}} from the value after 10⁵ additions, hold the exact n/10 at every checkpoint: the range reports the drift and leaves it in place. A clock that computes the time as the product n × dt rounds once, whatever n, and avoids the long sum.
 
 ::: figure summation
 {{svg:inta.summation}}
-A plain running sum drifts, a compensated sum does not, and a range holds the exact total while drifting with the plain sum. The errors of adding 0.1 to a running total n times, against the exact n/10, worked in exact fractions: plain binary64 (pink), reaching 1.9 × 10⁻⁸ at n = 10⁵, and Kahan's compensated sum (amber), whose error is zero at every checkpoint and is marked along the floor. The blue line is the radius of the decimal 0.1 added n times as a range, 2.4 × 10⁻⁸ at 10⁵, above the plain sum's error at every n.
+A plain running sum drifts, a compensated sum does not, and a range holds the exact total while drifting with the plain sum. The errors of adding 0.1 to a running total n times, against the exact n/10, worked in exact fractions: plain binary64, the line with dots, reaching {{eval:number(inta.summation_rows()[-1][1], 2)}} at n = 10⁵, and Kahan's compensated sum, whose error is zero at every checkpoint and whose dots sit along the floor. The plain line is the reach of the range of the decimal 0.1 added n times, the larger distance from its value to an end, {{eval:number(inta.summation_rows()[-1][3], 2)}} at 10⁵, above the plain sum's error at every n. The key names the three.
 :::
 
 ::: sim
-The scene's clock is the product n × dt (A0.22), and a `Quantity` sum is the plain running total with TwoSum's error in its radius; the blue line of {{ref:fig:summation}} is `decimal("0.1")` added n times.
+The scene's clock is the product n × dt (A0.22), and a `Quantity` sum adds the lower ends and the upper ends, each rounded outward by the sign of TwoSum's error (A0.8), beside the plain running total as its value; the blue line of {{ref:fig:summation}} is `decimal("0.1")` added n times.
 :::
 
 ## Intervals, rounded outward {#sec:intervals}
@@ -230,32 +239,28 @@ with s⁺ and s⁻ the binary64 numbers just above and just below s, and s and e
 
 A cheaper rule moves every endpoint one step outward, whatever the operation did. It encloses, and it widens intervals that needed no widening: 20 + 2 with that rule is [22 − 3.6 × 10⁻¹⁵, 22 + 3.6 × 10⁻¹⁵], where {{ref:eq:directed}}, seeing e = 0, returns [22, 22]. Through a long computation in which many operations are exact (sums of small integers, products by powers of two), the one-step rule widens at every step and the error-free rule only where something was lost.
 
-### Midpoint and radius, with the radius rounded up
+### The value inside, and a radius written
 
-An interval can also be held as a value v and a radius r, standing for [v − r, v + r], the form whose speed and accuracy Siegfried Rump{{index:Rump, Siegfried M.}} analysed in 1999, showing that it overestimates the endpoint form by a factor of at most 1.5 in radius.[@rump1999fast] {{ref:ch:1}} derived its rules: the value is the plain floating-point result, and the radius is a formula in the operands' values and radii and the operation's exact error, such as |e| + r_a + r_b for a sum and |e| + |v_a| r_b + |v_b| r_a + r_a r_b for a product.
+A quantity carries, besides its two ends, one value inside them: the plain floating-point result of the same operations on the values, so that a computation with ranges follows, step for step, the arithmetic a computation without them would do. A product's value is fl($v_a v_b$), which lies in the box of the two ranges and so between the least and the greatest corner. Its ends are found from the corners alone. Each corner product p is computed with its exact error e by TwoProduct, {{ref:eq:two-product}}; p is a lower bound on the exact corner when e ≥ 0 and the float below p is one when e < 0, and the upper end is the mirror, by the argument of {{ref:eq:directed}}. The least lower bound of the four corners is the product's lower end, the greatest upper bound its upper end. A quotient's corners are found the same way, the corner q = fl(x/y) kept as it is where TwoProduct shows that q y equals x exactly and moved one step outward otherwise, which encloses since rounding to nearest moves q by less than a step. A square root's ends are the roots of the argument's ends, each treated the same way.
 
-Those formulas are themselves evaluated in binary64, and each of their operations rounds to nearest. The computed radius can come out below the exact value of its formula, and then the range can miss the truth. A worked case: a = 0 ± 1 and b = 0 ± 2⁻⁶⁰, whose exact values may be 1 and 2⁻⁶⁰. The sum's value is 0, e = 0, and the radius formula 0 + 1 + 2⁻⁶⁰ rounds to 1. The range [−1, 1] misses the possible exact sum 1 + 2⁻⁶⁰.
+A radius, the half-width of the range, is read from the ends: the larger of v − l and u − v, each difference rounded up by the sign of its TwoSum error. It is a derived number and enters no operation. A range can also be carried as a midpoint and a radius, the form whose speed and accuracy Siegfried Rump{{index:Rump, Siegfried M.}} analysed in 1999, showing that it overestimates the endpoint form by a factor of at most 1.5 in radius.[@rump1999fast] Its rules give the radius of a sum as |e| + $r_a$ + $r_b$ and of a product as |e| + $|v_a|$ $r_b$ + $|v_b|$ $r_a$ + $r_a$ $r_b$, and they keep a range even about its midpoint where the exact one is uneven: (3 ± 0.4) × (2 ± 0.3) by those rules is 6 ± 1.82, the stretch [4.18, 7.82], while the corners give [4.42, 7.82] ({{ref:ch:1}}, {{ref:fig:1/rectangle}}).
 
-Every radius is therefore rounded up, in three moves: multiplied by 1 + 2⁻⁵⁰, increased by 2⁻¹⁰⁷², and moved to the next binary64 number above. The proof takes the moves in turn. A radius formula of at most seven operations on nonnegative terms has, by {{ref:eq:standard-model}}, each operation's exact result multiplied by a factor 1 + δ with |δ| ≤ u, so the computed radius r̂ is at least r (1 − u)⁷, with r the formula's exact value, and
+Where a radius is computed from a formula, its own rounding must be covered. Such formulas remain where a bound is added to a range: a method's declared error, half a unit of the last digit of a quoted figure. Every such radius is rounded up in three moves: multiplied by 1 + 2⁻⁵⁰, increased by 2⁻¹⁰⁷², and moved to the next binary64 number above. The proof takes the moves in turn. A formula of at most seven operations on nonnegative terms has, by {{ref:eq:standard-model}}, each operation's exact result multiplied by a factor 1 + δ with |δ| ≤ u, so the computed radius r̂ is at least r (1 − u)⁷, with r the formula's exact value, and
 
 r ≤ r̂ (1 − u)⁻⁷ < r̂ (1 + 8u) = r̂ (1 + 2⁻⁵⁰),  {#eq:growth}
 
-since (1 − u)⁻⁷ = 1 + 7u + 28u² + …, and the margin u left by 8u exceeds the higher terms by a factor of about 2⁵⁰/28. A term below 2⁻¹⁰²² rounds absolutely, by at most 2⁻¹⁰⁷⁵ in each of seven operations, a total below 2⁻¹⁰⁷², the second move. The multiplication and the addition of the first two moves round once more each, downward by at most half an ulp of the result; the step to the next number up adds a whole ulp and covers both. A radius of zero stays zero, since a formula of nonnegative terms is exactly zero only when every term is. In the worked case the radius becomes 1.000000000000001, which holds 1 + 2⁻⁶⁰. The margin costs a relative 1.1 × 10⁻¹⁵ per operation, so a range that runs through a million operations widens by about 10⁻⁹ of itself on this account.
+since (1 − u)⁻⁷ = 1 + 7u + 28u² + …, and the margin u left by 8u exceeds the higher terms by a factor of about 2⁵⁰/28. A term below 2⁻¹⁰²² rounds absolutely, by at most 2⁻¹⁰⁷⁵ in each of seven operations, a total below 2⁻¹⁰⁷², the second move. The multiplication and the addition of the first two moves round once more each, downward by at most half an ulp of the result; the step to the next number up adds a whole ulp and covers both. A radius of zero stays zero, since a formula of nonnegative terms is exactly zero only when every term is. Without the moves a formula can fall short: with a = 0 ± 1 and b = 0 ± 2⁻⁶⁰, the sum's radius 1 + 2⁻⁶⁰ rounds to 1, and the stretch [−1, 1] misses a possible exact sum.
 
-{{ref:fig:chain}} carries one range through four operations, each operand a decimal meant exactly, and draws each result about the exact value: 0.1, then + 0.2, × 3, − 0.9. The last result shows what intervals cannot avoid. The exact answer is 0; the value held is 1.1 × 10⁻¹⁶, and the radius, 2.0 × 10⁻¹⁶, is larger than the value. The subtraction cancelled the leading digits, and the radius, an absolute bound carried from the earlier steps, now exceeds the number it bounds.
+{{ref:fig:chain}} carries one range through four operations, each operand a decimal meant exactly, and draws each result about the exact value: 0.1, then + 0.2, × 3, − 0.9. The last result shows what ranges cannot avoid. The exact answer is 0; the value held is {{eval:number(inta.chain_rows()[-1][3], 2)}}, and the range, written {{eval:ch01.written(inta.chain_rows()[-1][1])}}, reaches farther from zero than the value does. The subtraction cancelled the leading digits, and the ends, carried from the earlier steps, now bound a number smaller than their own width.
 
 ::: figure chain
 {{svg:inta.interval_chain}}
-One range carried through four operations, drawn about the exact result. Each bar runs from value − radius to value + radius, less the exact value, in units of 10⁻¹⁶; the dashed line is the exact result. The decimal 0.1 enters as 0.1 ± 6.9 × 10⁻¹⁸; + 0.2 gives 0.30000000000000004 ± 4.9 × 10⁻¹⁷; × 3 gives 0.9000000000000001 ± 1.5 × 10⁻¹⁶; − 0.9 gives 1.1 × 10⁻¹⁶ ± 2.0 × 10⁻¹⁶, whose exact value is 0. Every range holds its exact result, checked in exact fractions.
+One range carried through four operations, drawn about the exact result. Each bar runs from the range's lower end to its upper end, less the exact value, in units of 10⁻¹⁶; the dot on it is the value held; the dashed line is the exact result. The decimal 0.1 enters as {{eval:ch01.written(inta.chain_rows()[0][1])}}; + 0.2 gives {{eval:ch01.written(inta.chain_rows()[1][1])}}; × 3 gives {{eval:ch01.written(inta.chain_rows()[2][1])}}; − 0.9 gives {{eval:ch01.written(inta.chain_rows()[3][1])}}, whose exact value is 0. Every range holds its exact result, checked in exact fractions.
 :::
 
 ::: sim
-The engine's ranges are of the midpoint-radius form, so a run with ranges follows the same floating-point arithmetic as a run without (A0.4). `_up` in `quantity.py` is the three moves, with `_GROWTH = 1 + 2⁻⁵⁰` and `_TINY = 2⁻¹⁰⁷²`; `_down` is the lower bound of a positive result, multiplied by 1 − 2⁻⁵⁰ and stepped down (A0.8). A quantity less itself is exactly zero (A0.20). The four ranges of {{ref:fig:chain}} are `decimal("0.1")`, `+ decimal("0.2")`, `* decimal("3")` and `- decimal("0.9")`, all dimensionless.
+A `Quantity` in `engine/tier0_kinematics_scalar/quantity.py` holds `value`, `lower` and `upper`; its arithmetic computes the ends as above, `_sum_up`, `_corner_low` and `_corner_high` applying {{ref:eq:directed}} and its product form, and the value is the plain float result, so a run with ranges follows the same floating-point arithmetic as a run without (A0.4). `radius` reads the half-width from the ends. `_up` is the three moves, with `_GROWTH = 1 + 2⁻⁵⁰` and `_TINY = 2⁻¹⁰⁷²`, used where a radius comes from a formula, as in `quoted`; `_down` is the lower bound of a positive result, multiplied by 1 − 2⁻⁵⁰ and stepped down (A0.8). A quantity less itself is exactly zero (A0.20). The four ranges of {{ref:fig:chain}} are `decimal("0.1")`, `+ decimal("0.2")`, `* decimal("3")` and `- decimal("0.9")`, all dimensionless.
 :::
-
-## What the arithmetic rests on {#sec:interlude-conclusion}
-
-Four facts carry every range in the book, and each was proved here from the definition of rounding to nearest. A single rounding is at most u of the result, or 2⁻¹⁰⁷⁵ below the normal range. A sum's rounding error is a binary64 number, which Fast2Sum finds when the larger operand comes first and TwoSum finds in any order. A product's is one too, found by a fused multiply-add or by Dekker's split and Veltkamp's order of accumulation, within a wide band of exponents. And a radius formula rounded up by 1 + 2⁻⁵⁰, 2⁻¹⁰⁷² and one step covers its own rounding, which rounding to nearest alone does not.
 
 What these facts bound is rounding. The larger error in the book's ranges, from {{ref:ch:2}} onward, is the truncation of a numerical method, ½ |a| dt² a step for forward Euler, whose proof concerns the method and the motion, the subject of {{ref:ch:IB}}.
 
@@ -324,7 +329,7 @@ e = 1, −2.78 × 10⁻¹⁷ and −8.33 × 10⁻¹⁹, the fused multiply-add's
 ::: problem summation-run computational
 Sum `decimal("0.1", SECOND)` 10⁵ times as a range and 0.1 in plain floats, and compare both with 10⁴ s in exact fractions. Then implement {{ref:eq:kahan}} and {{ref:eq:kahan-carry}} and compare again.
 ::: shows
-The plain float's error, 1.9 × 10⁻⁸ s; the range's value equal to the plain float, with a radius of 2.4 × 10⁻⁸ s that holds 10⁴ s; and Kahan's sum exactly on the binary64 number nearest 10⁴ s.
+The plain float's error, {{eval:number(inta.summation_rows()[-1][1], 2)}} s; the range's value equal to the plain float, with ends {{eval:number(inta.summation_rows()[-1][3], 2)}} s from it that hold 10⁴ s; and Kahan's sum exactly on the binary64 number nearest 10⁴ s.
 :::
 
 ## Further reading

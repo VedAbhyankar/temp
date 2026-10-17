@@ -244,13 +244,15 @@ CHAIN = (("0.1", None, Fraction(1, 10)), ("0.2", "+", Fraction(3, 10)), ("3", "�
 
 def chain_rows():
     """The ranges of 0.1, then + 0.2, × 3, − 0.9, each operand a decimal meant exactly:
-    (what was done, value, radius, value − exact, whether the range holds the exact value)."""
+    (what was done, the quantity, its lower end − exact, its value − exact, its upper end − exact,
+    whether the range holds the exact value), the offsets exact fractions as floats."""
     rows, q = [], None
     for written, op, exact in CHAIN:
         d = decimal(written, DIMENSIONLESS)
         q = d if op is None else q + d if op == "+" else q * d if op == "×" else q - d
-        off = Fraction(q.value) - exact
-        rows.append((written if op is None else f"{op} {written}", q.value, q.radius, float(off), abs(off) <= Fraction(q.radius)))
+        low, mid, high = (Fraction(x) - exact for x in (q.lower, q.value, q.upper))
+        rows.append((written if op is None else f"{op} {written}", q, float(low), float(mid),
+                     float(high), low <= 0 <= high))  # fmt: skip
     return rows
 
 
@@ -258,19 +260,19 @@ def interval_chain():
     """Each step's range drawn about the exact result: a bar from value − radius to value +
     radius, less the exact value, in units of 10⁻¹⁶; the exact value is the zero line."""
     rows = chain_rows()
-    frame = Frame(70, 30, 330, 170, (-1.6, 3.6), (len(rows) + 0.5, 0.5))
-    body = [frame.axes([(v, f"{v:g}".replace("-", "−")) for v in (-1, 0, 1, 2, 3)], [], "(range − exact value) / 10⁻¹⁶", "")]
+    frame = Frame(70, 30, 330, 170, (-3.8, 4.8), (len(rows) + 0.5, 0.5))
+    body = [frame.axes([(v, f"{v:g}".replace("-", "−")) for v in (-3, -2, -1, 0, 1, 2, 3, 4)], [], "(range − exact value) / 10⁻¹⁶", "")]
     body.append(segment(frame.x(0), frame.top, frame.x(0), frame.top + frame.height, "truth", 1.4, "4 3"))
     marks = []
-    for k, (label, value, radius, off, holds) in enumerate(rows, start=1):
-        lo, hi = (off - radius) * 1e16, (off + radius) * 1e16
+    for k, (label, _, low, off, high, holds) in enumerate(rows, start=1):
+        lo, hi = low * 1e16, high * 1e16
         y = frame.y(k)
         marks.append(segment(frame.x(lo), y, frame.x(hi), y, "range", 6, opacity=0.35))
         marks.append(dots(frame, [(off * 1e16, k)], "range", 3.4))
         body.append(text(frame.left - 8, y + 4, label, "end", "ink", 11))
         assert holds
     body.append(clipped(frame, "inta-chain", "".join(marks)))
-    body.append(key(80, 262, [("range", "the range, value ± radius", "band"), ("range", "the value held", "dot"),
+    body.append(key(80, 262, [("range", "the range, from its lower end to its upper", "band"), ("range", "the value held", "dot"),
                                ("truth", "the exact result", "dash")]))  # fmt: skip
     return svg(420, 320, "A range carried through four operations, drawn about the exact result", "".join(body))
 
@@ -341,3 +343,10 @@ def summation():
                              ("truth", f"binary64, 0.1 added n times ({number(last[1], 2)})", "dot"),
                              ("refuse", "Kahan's compensated sum", "dot")]))  # fmt: skip
     return svg(520, 300, "Three sums of tenths and their errors", "".join(body))
+
+
+def three_sevenths():
+    """3 ÷ 7 as quantities of exact operands: the quotient's range, its ends moved one step out."""
+    from engine.tier0_kinematics_scalar.quantity import Quantity
+
+    return Quantity(3.0) / Quantity(7.0)
