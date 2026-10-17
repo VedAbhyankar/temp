@@ -1,6 +1,6 @@
 ### The question
 
-How old is the universe? The age is the time since the expansion began, t₀ = ∫₀^∞ dz / ((1 + z) H(z)). Planck 2018 gives 13.787 ± 0.020 Gyr for its base ΛCDM fit (Aghanim et al. 2020, Table 2). Beside it are the ages that SH0ES's local H₀ (Riess et al. 2022) gives in flat ΛCDM with Planck's matter density, and that each H₀ gives in a matter-only universe. Each is set against the age of the oldest globular clusters, which needs no cosmological model (Valcin et al. 2020).
+How old is the universe? The age is the time since the expansion began, t₀ = ∫₀^∞ dz / ((1 + z) H(z)). Planck 2018 gives 13.797 ± 0.023 Gyr for its base ΛCDM fit (Aghanim et al. 2020, Table 2, TT,TE,EE+lowE+lensing, the column of its H₀ and Ω_m; with BAO added it prints 13.787 ± 0.020). Beside it are the ages that SH0ES's local H₀ (Riess et al. 2022) gives in flat ΛCDM with Planck's matter density, and that each H₀ gives in a matter-only universe. Each is set against the age of the oldest globular clusters, which needs no cosmological model (Valcin et al. 2020).
 
 ### The calculator's answer
 
@@ -8,14 +8,14 @@ The age is one integral. Substituting a = 1/(1 + z) = u² gives t₀ = (1/H₀) 
 
 Four ages, in the order the calculator makes them:
 
-1. Planck's parameters: H₀ = 67.36 km/s/Mpc, Ω_m = 0.3153, Ω_r = 9.1 × 10⁻⁵, flat. The age is 13.795 Gyr; Planck prints 13.787 ± 0.020.
+1. Planck's parameters: H₀ = 67.36 km/s/Mpc, Ω_m = 0.3153, Ω_r = 9.1 × 10⁻⁵, flat. The age is 13.795 Gyr; Planck prints 13.797 ± 0.023.
 2. Einstein–de Sitter at Planck's H₀: Ω_m = 1 and Ω_Λ = 0, which gives t₀ = 2/(3H₀) exactly. The age is 9.677 Gyr.
 3. Flat ΛCDM at SH0ES's H₀ = 73.04 km/s/Mpc, with Planck's Ω_m and Ω_r. The age is 12.722 Gyr.
 4. Einstein–de Sitter at SH0ES's H₀: 8.925 Gyr.
 
 ### In the scene
 
-Two galaxies of Planck's Hubble flow lie on one line, at 50 and 2 000 Mpc, each moving away at H₀ times its distance and under no force. The run lasts 13.787 Gyr, Planck's age, in 400 steps. Free motion is exact at any step, and the far galaxy has moved on by a factor of 1 + H₀t₀, about 1.95, by the run's end. The scene shows the flow a galaxy takes. The expansion's history, which the age integrates, is in the calculator.
+Two galaxies of Planck's Hubble flow lie on one line, at 50 and 2 000 Mpc, each moving away at H₀ times its distance and under no force. The run lasts 13.797 Gyr, Planck's age, in 400 steps. Free motion is exact at any step, and the far galaxy has moved on by a factor of 1 + H₀t₀, about 1.95, by the run's end. The scene shows the flow a galaxy takes. The expansion's history, which the age integrates, is in the calculator.
 
 ### What it shows
 
@@ -28,7 +28,7 @@ Each age is a model's output from a measured H₀, so its standard uncertainty i
 | Einstein–de Sitter, Planck's H₀ | 9.677 Gyr | 0.078 | none | 0.078 Gyr |
 | Einstein–de Sitter, SH0ES's H₀ | 8.925 Gyr | 0.127 | none | 0.127 Gyr |
 
-Planck's own figure, 13.787 ± 0.020 Gyr, is narrower than the first row's 0.142 because Planck's H₀ and Ω_m are anticorrelated in its fit, and this calculator propagates them as independent. The calculator's 13.795 is 0.008 Gyr above Planck's: a reproduction of Planck's calculation, 0.41 of its σ, and no test of the physics, since both come from the same parameters. Part of the 0.008 Gyr is Planck's massive neutrinos, which Ω_r here leaves out.
+Planck's own figure, 13.797 ± 0.023 Gyr, is narrower than the first row's 0.142 because Planck's H₀ and Ω_m are anticorrelated in its fit, and this calculator propagates them as independent. The calculator's 13.795 is 0.002 Gyr below Planck's: a reproduction of Planck's calculation, 0.09 of its σ, and no test of the physics, since both come from the same parameters. Part of the 0.008 Gyr is Planck's massive neutrinos, which Ω_r here leaves out.
 
 Planck's age and the SH0ES-H₀ age are both outputs of flat ΛCDM, so neither is a measurement for the other. Their ratio, 12.722/13.795 = 0.922, is the ratio of the two H₀, 67.36/73.04: the age gap of 1.07 Gyr is the Hubble tension restated, and the HUBBLE_TENSION preset judges it in H₀.
 

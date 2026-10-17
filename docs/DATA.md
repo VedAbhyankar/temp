@@ -180,7 +180,7 @@ They enter the presets SUPERNOVAE_ACCELERATE, AGE_OF_THE_UNIVERSE and HUBBLE_TEN
 - Planck 2018, base ΛCDM, the abstract: H0 = (67.4 ± 0.5) km s⁻¹ Mpc⁻¹, Ωm = 0.315 ± 0.007. Aghanim et al., A&A
   641, A6 (2020), DOI 10.1051/0004-6361/201833910, arXiv:1807.06209. Confirmed by Crossref (title, journal, volume,
   article number, 2020) and read in the arXiv text on 2026-10-12. Table 2 (TT,TE,EE+lowE+lensing): H0 = 67.36 ± 0.54,
-  Ωm = 0.3153 ± 0.0073, and age 13.787 ± 0.020 Gyr. The column of the age row was not checked against the table header.
+  Ωm = 0.3153 ± 0.0073, and age 13.797 ± 0.023 Gyr, read against the table header (2026-10-17); 13.787 ± 0.020 is the +BAO column.
 - SH0ES, Riess et al., ApJL 934, L7 (2022), DOI 10.3847/2041-8213/ac5c5b: H0 = 73.04 ± 1.04 km s⁻¹ Mpc⁻¹. The
   journal entry is confirmed by Crossref; the value was read in the arXiv text, arXiv:2112.04510, on 2026-10-12.
 - The Hubble tension, with the abstract's Planck value and the SH0ES value: (73.04 − 67.4)/√(1.04² + 0.5²) = 4.89σ,

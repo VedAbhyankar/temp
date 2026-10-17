@@ -172,7 +172,7 @@ def supernovae_accelerate(scene):
 
 
 def age_of_the_universe(scene):
-    """Two hosts of Planck's flow, at 50 and 2 000 Mpc, run for Planck's age, 13.787 Gyr."""
+    """Two hosts of Planck's flow, at 50 and 2 000 Mpc, run for Planck's age, 13.797 Gyr."""
     h0 = _planck_flow_si()
     _hubble_flow(scene, (("Near host", 50.0), ("Far host", 2000.0)), h0, _si(PLANCK_AGE))
 

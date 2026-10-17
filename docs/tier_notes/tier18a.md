@@ -8,7 +8,7 @@ no expansion, has no redshift at all: its galaxies do not recede. A universe of 
 its distance-redshift relation is the Einstein–de Sitter curve. Distant type Ia supernovae lie fainter than
 that curve predicts (Riess et al. 1998; Perlmutter et al. 1999), which a matter-only, decelerating universe
 does not reproduce. Flat ΛCDM with Ω_m = 0.315 puts them farther away. At z = 0.5 the two distance moduli
-differ by +0.388 mag, and at z = 1.0 by +0.579 mag (computed in engine/tier18a_cosmology/friedmann.py). The
+differ by +0.388 mag, and at z = 1.0 by +0.579 mag (computed in binary64 in engine/tier18a_cosmology/friedmann.py: estimates, as are this lesson's other engine figures unless a range is stated). The
 trigger test is tests/test_tier18a_cosmology.py.
 
 ## The Friedmann equation
@@ -74,12 +74,12 @@ is 977.79 / (H₀ / (km s⁻¹ Mpc⁻¹)), with one megaparsec in metres exact b
 ## The numbers
 
 Planck 2018 (Aghanim et al. 2020, A&A 641, A6; DOI 10.1051/0004-6361/201833910, confirmed by Crossref). Table 2,
-column TT,TE,EE+lowE+lensing: H₀ = 67.36 ± 0.54 km s⁻¹ Mpc⁻¹, Ω_m = 0.3153 ± 0.0073, age 13.787 ± 0.020 Gyr (the
-age's column not checked against the header). The abstract gives H₀ = 67.4 ± 0.5 and Ω_m = 0.315 ± 0.007.
+column TT,TE,EE+lowE+lensing: H₀ = 67.36 ± 0.54 km s⁻¹ Mpc⁻¹, Ω_m = 0.3153 ± 0.0073, age 13.797 ± 0.023 Gyr (the
+same column, read against the header; the often-quoted 13.787 ± 0.020 is the +BAO column). The abstract gives H₀ = 67.4 ± 0.5 and Ω_m = 0.315 ± 0.007.
 
 The engine's age for the abstract's parameters, with Ω_r = 9.1 × 10⁻⁵ (photons and three massless neutrinos at
 h = 0.674): t₀ = 13.79 Gyr. The corners of the box H₀ ± 0.5 and Ω_m ± 0.007 give 13.60 to 13.98 Gyr. Planck's
-printed age comes from the same parameters, so the match, (13.79 − 13.787)/0.020 ≈ 0.15σ, checks the calculator's
+printed age comes from the same parameters, so the match, (13.79 − 13.797)/0.023 ≈ −0.3σ, checks the calculator's
 integral against Planck's and tests no physics.
 
 SH0ES (Riess et al. 2022, ApJL 934, L7; DOI 10.3847/2041-8213/ac5c5b, confirmed by Crossref; arXiv:2112.04510,
@@ -170,7 +170,7 @@ Einstein–de Sitter has no free parameter of shape, and the offset, its one fre
 
 [The age of the universe for Planck's parameters, Einstein–de Sitter and SH0ES's H₀](preset:AGE_OF_THE_UNIVERSE) sets the
 age each H₀ implies, with σ propagated from the H₀ and Ω_m. Planck's parameters give 13.795 ± 0.142 Gyr (Planck prints
-13.787 ± 0.020, narrower for its H₀–Ω_m correlation); SH0ES's H₀ with Planck's Ω_m gives 12.722 ± 0.199 Gyr; Einstein–de
+13.797 ± 0.023, narrower for its H₀–Ω_m correlation); SH0ES's H₀ with Planck's Ω_m gives 12.722 ± 0.199 Gyr; Einstein–de
 Sitter gives 9.677 Gyr at Planck's H₀ and 8.925 Gyr at SH0ES's. Planck's age and the SH0ES-H₀ age are both outputs of
 flat ΛCDM, so neither measures the other: their ratio is the ratio of the H₀, the tension restated. The measurement is
 the oldest globular clusters' age of the universe, 13.5 (+0.16 −0.14 stat., ± 0.5 sys.) Gyr (Valcin et al. 2020), which

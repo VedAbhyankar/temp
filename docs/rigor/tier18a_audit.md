@@ -176,3 +176,7 @@ the Friedmann equation in H² = (8πG/3)ρ − k c²/a² + Λc²/3 (`:21`): each
 
 Engine: `engine/tier18a_cosmology/units.py` holds the megaparsec and the conversion; the names carry the units. No
 mismatch found by a check of each line's units.
+
+## Gate review (2026-10-17, item 110)
+
+Fixed on `prep/tier18a`: kind 1, Planck's age was Table 2's +BAO column (13.787 ± 0.020 Gyr) beside the TT,TE,EE+lowE+lensing column's H₀ and Ω_m; read against the header (arXiv:1807.06209, Table 2, 2026-10-17), the same column prints 13.797 ± 0.023 Gyr, now the record, with the notes, explainer, DATA.md and test following (the calculator's 13.795 is 0.09 σ from it). Kind 2, the lesson labels its engine figures binary64 estimates unless a range is stated. Checked: the H₀ figures and the tension's σ carry their records; no dimension error. Open sprints: Hubble 1929, Riess 1998, Perlmutter 1999, Friedmann and Lemaître as records where a figure of theirs is shown; the IAU constants read first-hand; the engine's floats as Quantities; GROWING_G's use of the +BAO age (another tier's explainer).

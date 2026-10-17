@@ -2,8 +2,9 @@
 
 Read on 2026-10-12: Planck 2018's abstract and its Table 2 (column TT,TE,EE+lowE+lensing) in the arXiv text,
 arXiv:1807.06209; SH0ES's baseline in the arXiv text, arXiv:2112.04510 (its Cepheid-supernova sample gives
-H0 = 73.04 +- 1.04 km/s/Mpc). The age in Planck's Table 2 is printed as 13.787 +- 0.020 Gyr; the column of that
-row was not checked against the table's header (DATA.md, Cosmology).
+H0 = 73.04 +- 1.04 km/s/Mpc). The age is Table 2's row in the same column, 13.797 +- 0.023 Gyr, read against
+the table's header on 2026-10-17 (the gate review); the often-quoted 13.787 +- 0.020 is the next column,
+TT,TE,EE+lowE+lensing+BAO, whose H0 and Omega_m (67.66, 0.3111) are not the record's.
 
 The Hubble constant is printed in km s^-1 Mpc^-1 and converted here with the exact megaparsec of
 engine/tier18a_cosmology/units.py; the age is printed in gigayears and converted with the Julian year.
@@ -18,7 +19,7 @@ PLANCK_2018 = Source(
     "Planck Collaboration (N. Aghanim et al.), 'Planck 2018 results. VI. Cosmological parameters', "
     "Astronomy & Astrophysics 641, A6 (2020), DOI 10.1051/0004-6361/201833910; arXiv:1807.06209",
     where="the abstract (H0 = (67.4 +- 0.5) km/s/Mpc, Omega_m = 0.315 +- 0.007) and Table 2, column "
-    "TT,TE,EE+lowE+lensing: H0 = 67.36 +- 0.54, Omega_m = 0.3153 +- 0.0073, age 13.787 +- 0.020 Gyr",
+    "TT,TE,EE+lowE+lensing: H0 = 67.36 +- 0.54, Omega_m = 0.3153 +- 0.0073, age 13.797 +- 0.023 Gyr",
     url="https://arxiv.org/abs/1807.06209",
 )
 SHOES_2022 = Source(
@@ -49,10 +50,10 @@ PLANCK_OMEGA_M = measured("Planck 2018 Omega_m", "0.3153", "0.0073", DIMENSIONLE
                           note="Table 2, TT,TE,EE+lowE+lensing; the abstract gives 0.315 +- 0.007.")
 PLANCK_AGE = Measurement(
     "Planck 2018 age t0",
-    decimal("13.787", DIMENSIONLESS) * GIGAYEAR,
-    decimal("0.020", DIMENSIONLESS) * GIGAYEAR,
+    decimal("13.797", DIMENSIONLESS) * GIGAYEAR,
+    decimal("0.023", DIMENSIONLESS) * GIGAYEAR,
     PLANCK_2018,
-    note="Table 2, the age row; its column is not checked against the header (DATA.md).",
+    note="Table 2, the age row, column TT,TE,EE+lowE+lensing (read against the header, 2026-10-17); the +BAO column prints 13.787 +- 0.020.",
 )
 SHOES_H0 = _hubble("SH0ES 2022 H0", "73.04", "1.04", SHOES_2022,
                    note="The baseline of the Cepheid-supernova sample, its text.")

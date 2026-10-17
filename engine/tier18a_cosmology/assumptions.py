@@ -34,3 +34,6 @@ ASSUMPTIONS = (
         ["tests/test_tier18a_supernovae.py::test_the_marginal_chi_square_ignores_a_common_offset"],
     ),
 )
+
+TIER = "18a"  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)
+LAYER = "engine"

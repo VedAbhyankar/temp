@@ -28,7 +28,7 @@ def test_the_records_print_the_source_figures():
     assert math.isclose(PLANCK_H0.sigma.value / KM_PER_S_PER_MPC.value, 0.54, rel_tol=1e-12)
     assert math.isclose(SHOES_H0.sigma.value / KM_PER_S_PER_MPC.value, 1.04, rel_tol=1e-12)
     assert math.isclose(PLANCK_OMEGA_M.value.value, 0.3153, rel_tol=1e-15)
-    assert math.isclose(PLANCK_AGE.value.value, 13.787 * GIGAYEAR.value, rel_tol=1e-12)
+    assert math.isclose(PLANCK_AGE.value.value, 13.797 * GIGAYEAR.value, rel_tol=1e-12)
 
 
 def test_the_hubble_tension_from_the_records_is_about_four_point_nine_sigma():
