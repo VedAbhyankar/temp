@@ -83,3 +83,16 @@ def test_CASIMIR_the_plate_pressure_at_one_micrometre_is_pi_squared_hbar_c_over_
     exact = -(math.pi**2) * hbar * 299792458.0 / (240.0 * (1e-6) ** 4)
     found = casimir_readings.plate_figures()["pressure"]
     assert abs(found - exact) <= 1e-12 * abs(exact)
+
+
+def test_lamoreaux_s_figures_are_records_and_the_notes_print_them():
+    from pathlib import Path
+
+    from simulation.datasets import find
+
+    record = find("CASIMIR")
+    notes = (Path(__file__).resolve().parents[1] / "docs/tier_notes/tier17a.md").read_text(encoding="utf-8")
+    assert record["delta, the fitted excess over the theory"].value.value == 0.01
+    assert record["lens radius of curvature"].value.value == 0.113
+    assert "δ = 0.01 ± 0.05" in notes and "11.3 ± 0.1 cm" in notes
+
