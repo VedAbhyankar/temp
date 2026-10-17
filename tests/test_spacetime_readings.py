@@ -181,3 +181,58 @@ def test_the_distance_plane_puts_a_body_inside_the_cone_of_an_event_at_its_start
     assert r[0] < ct[0]  # strictly inside the future cone of the origin
     assert plane["cone"]["future"][100] == (ct[0], ct[0])
     assert plane["cone"]["past"][100] == (ct[0], -ct[0])
+
+
+@pytest.fixture(scope="module")
+def diagram_scene():
+    """A relativistic scene with a body and three named events: the origin, a timelike point and a spacelike point."""
+    scene = Scene(step_size=decimal("0.01", SECOND), axes=2)
+    scene.set_relativity(True)
+    scene.add_object("Ball", Vector2(0.0 * METRE, 0.0 * METRE),
+                     Vector2(decimal("0.5", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
+                     Vector2(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED))
+    scene.stop_at_time(decimal("0.3", SECOND))
+    scene.run()
+    scene.add_event("Origin", 0.0 * SECOND, Vector2(0.0 * METRE, 0.0 * METRE))
+    scene.add_event("Here", 1.0 * SECOND, Vector2(decimal("0.5e8", METRE), 0.0 * METRE))
+    scene.add_event("Far", 1.0 * SECOND, Vector2(decimal("1.0e9", METRE), 0.0 * METRE))
+    return scene
+
+
+def test_the_diagram_cone_lines_are_the_light_cone_of_the_observer(diagram_scene):
+    """The cone of the observer event is ct - ct_e = +-(x - x_e) (A13.2): ct = x on the future line from the origin,
+    ct = -x on the past line."""
+    rest = Vector2(decimal("0", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND)
+    out = sr.diagram(diagram_scene, rest, observer="Origin")
+    for ct, x in out["cone"]["future"]:
+        assert ct == pytest.approx(x, rel=1e-12, abs=1e-6)
+    for ct, x in out["cone"]["past"]:
+        assert ct == pytest.approx(-x, rel=1e-12, abs=1e-6)
+
+
+def test_the_diagram_simultaneity_line_is_constant_in_the_boosted_time(diagram_scene):
+    """The line of simultaneity of the boosted frame: ct - beta x = ct_e - beta x_e along it (A13.21)."""
+    frame = Vector2(decimal("1.0e8", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND)
+    out = sr.diagram(diagram_scene, frame, observer="Origin")
+    beta = out["beta"]
+    assert beta == pytest.approx(1.0e8 / C, rel=1e-12)
+    for ct, x in out["simultaneity"]:
+        assert ct - beta * x == pytest.approx(0.0, abs=1e-6)
+
+
+def test_the_diagram_pairs_are_timelike_and_spacelike_by_the_closed_form(diagram_scene):
+    """The point 1 s later at 0.5e8 m is timelike (c^2 t^2 > x^2), the point at 1e9 m is spacelike."""
+    rest = Vector2(decimal("0", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND)
+    out = sr.diagram(diagram_scene, rest, observer="Origin")
+    assert out["pairs"] == {"Here": "timelike", "Far": "spacelike"}
+
+
+def test_the_diagram_gives_each_body_its_points_and_each_event_its_box(diagram_scene):
+    rest = Vector2(decimal("0", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND)
+    out = sr.diagram(diagram_scene, rest)
+    ball = [line for line in out["lines"] if line["name"] == "Ball"][0]
+    assert len(ball["points"]) > 0 and len(ball["clock"]) > 0
+    assert {e["name"] for e in out["events"]} == {"Origin", "Here", "Far"}
+    far = [e for e in out["events"] if e["name"] == "Far"][0]
+    assert far["x"][0] == pytest.approx(1.0e9, rel=1e-12)
+    assert far["ct"][0] == pytest.approx(C, rel=1e-12)

@@ -213,3 +213,52 @@ def _dot(a, b):
 
 def _range(q):
     return (q.value, q.radius)
+
+
+def diagram(scene, velocity, observer=None, c=spacetime.C):
+    """What the 1+1 spacetime view draws, as plain data with ranges, in the frame `velocity` (a Vector of m/s along x):
+
+    lines: each body's world line as (ct, x) points with their ranges, its colour, its clock's readings and its flash;
+    events: each named event as (ct, x) with ranges, the boxes of the view;
+    cone: with an observer (the name of a named event), the two lines of its light cone, ct - ct_e = ±(x - x_e);
+    axes: the boosted frame's ct′ and x′ axes, (s, βs) and (βs, s), and, through the observer, its simultaneity line
+          ct - βx = ct_e - βx_e (A13.21: the boosted frame's t′ is constant along it);
+    pairs: the separation kind of the observer and each named event (A13.3), decided on the range.
+    The axes' and lines' extent is the largest coordinate drawn, in metres."""
+    rel = scene._relativity
+    boost = lorentz.Boost(velocity, c=c)
+    beta = (boost.velocity.components[0] / c).value  # β along x, a float for the drawn lines
+    lines = []
+    for name, points in boosted_events(scene, velocity, c).items():
+        obj = next(o for o in scene.objects() if o.name == name)
+        times, taus = scene.clock(obj.id)
+        lines.append({"name": name, "color": obj.color, "flash": obj.id in rel.flashes,
+                      "points": [(p["ct"], p["x"][0]) for p in points],
+                      "clock": list(zip(times, taus))})  # fmt: skip
+    events = []
+    for name, (t_seen, place_seen) in scene.events(velocity).items():
+        events.append({"name": name, "ct": _range(t_seen * c), "x": _range(place_seen.components[0])})
+    named = {name: spacetime.event(t, place, c) for name, (t, place) in rel.events.items()}
+    extent = [abs(p[0][0]) for line in lines for p in line["points"]]
+    extent += [abs(p[1][0]) for line in lines for p in line["points"]]
+    extent += [abs(e["ct"][0]) for e in events] + [abs(e["x"][0]) for e in events]
+    span = max(extent) if extent else 1.0
+    grid = _grid(span)
+    out = {"lines": lines, "events": events, "beta": beta,
+           "axes": {"ct": [(s, beta * s) for s in grid], "x": [(beta * s, s) for s in grid]},
+           "cone": None, "simultaneity": None, "pairs": {}}  # fmt: skip
+    if observer is not None:
+        e = named[observer]
+        ct_e, x_e = e.time_part.value, e.space_part.components[0].value
+        out["cone"] = {"future": [(ct_e + s, x_e + s) for s in grid],
+                       "past": [(ct_e + s, x_e - s) for s in grid]}  # fmt: skip
+        out["simultaneity"] = [(ct_e + beta * (x - x_e), x) for x in grid]
+        for name, other in named.items():
+            if name != observer:
+                out["pairs"][name] = spacetime.separation_kind(e, other, lightlike=False)
+    return out
+
+
+def _grid(span, count=41):
+    """A grid of `count` values from -span to span (metres): the parameter of a drawn line."""
+    return [span * (2.0 * k / (count - 1) - 1.0) for k in range(count)]
