@@ -12,9 +12,9 @@ A flat scene stepped every millisecond, three bodies without a mass, all at (0, 
 
 ### Look
 
-At t = 0.5 s, the ball is at its top, (5, 1.22995 ± 0.0025) m. The steady thrower is at 5 m, directly beneath it. The speeding thrower is at 5.2495 ± 0.0005 m (the calculator: 5.25 m), already ahead. In the Relative motion tab, seen from the steady thrower the ball is at (0, 1.229955 ± 0.0025) m, straight overhead; seen from the speeding thrower it is at (−0.2495 ± 0.0005, 1.229955 ± 0.0025) m, drifting back at 1 m/s.
+At t = 0.5 s, the ball is at its top, (5, 1.22995 ± 0.0025) m. The steady thrower is at 5 m, directly beneath it. The speeding thrower is at 5.2495 ± 0.00051 m (the calculator: 5.25 m), already ahead. In the Relative motion tab, seen from the steady thrower the ball is at (0, 1.229955 ± 0.0025) m, straight overhead; seen from the speeding thrower it is at (−0.2495 ± 0.0005, 1.229955 ± 0.0025) m, drifting back at 1 m/s.
 
-At t = 1.001 s, the ball is noticed back at hand height, window 0.999 to 1.003 s, holding the calculator's 1 s, validated. The ball is at x = 10.01 m; the steady thrower at 10.01 m, the ball exactly in hand, (0, 0 ± 0.0049) m relative to it. The speeding thrower is at 11.011 ± 0.001 m: seen from it the ball lies at (−1.001 ± 0.001, 0 ± 0.0049) m, moving at (−2.002, −4.92) m/s, a metre behind (½ × 2 × 1.001² = 1.002 m by the calculator).
+At t = 1.001 s, the ball is noticed back at hand height, window 0.999 to 1.003 s, holding the calculator's 1 s, validated. The ball is at x = 10.01 m; the steady thrower at 10.01 m, the ball exactly in hand, (0, 0 ± 0.0049) m relative to it. The speeding thrower is at 11.011 ± 0.0011 m: seen from it the ball lies at (−1.001 ± 0.001, 0 ± 0.0049) m, moving at (−2.002, −4.92) m/s, a metre behind (½ × 2 × 1.001² = 1.002 m by the calculator).
 
 ### What it shows
 

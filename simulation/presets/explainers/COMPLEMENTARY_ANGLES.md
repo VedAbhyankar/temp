@@ -20,7 +20,7 @@ A flat scene. Five balls named by their angles, all at (0, 0) m, launched by `po
 
 ### Look
 
-At t = 0.5 s, the 15° ball is near the top of its low arc, 1.3644 ± 0.0012 m up, its range (the calculator: 1.3632 m), and already 9.6593 m along; the 75° ball is 8.4355 m up but only 2.5882 m along.
+At t = 0.5 s, the 15° ball is near the top of its low arc, 1.3644 ± 0.0013 m up, its range (the calculator: 1.3632 m), and already 9.6593 m along; the 75° ball is 8.4355 m up but only 2.5882 m along.
 
 At t = 1.057 s, the 15° ball lands. The landing is an event, and its window runs from 1.056 s to 1.0575 s. It holds 1.056404 s, so the event is validated: its window holds the calculator's moment for it. Over it the ball is between 20.4004 and 20.4293 m along, which holds 20.408 m.
 

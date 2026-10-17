@@ -12,7 +12,7 @@ A flat scene. The Ball starts at (0, 0) m, moving at (5, 14.7) m/s, with a = (0,
 
 ### Look
 
-At t = 1 s, (5, 9.8049 ± 0.0049) m, where ± 0.0049 m is its range. The calculator's is (5, 9.8) m; v = (5, 4.9) m/s. Along, with no acceleration, it is the calculator's to rounding.
+At t = 1 s, (5, 9.8049 ± 0.005) m, where ± 0.005 m is its range. The calculator's is (5, 9.8) m; v = (5, 4.9) m/s. Along, with no acceleration, it is the calculator's to rounding.
 
 At t = 1.5 s, the top is noticed in the step ending at 1.5 s, an event. Its window runs from 1.499 s to 1.501 s and holds 1.5 s, so the event is validated: its window holds the calculator's moment for it. Over it the ball is between 7.495 and 7.505 m along and between 11.0250 and 11.0397 m up, which holds (7.5, 11.025) m.
 
