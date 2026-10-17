@@ -101,7 +101,7 @@ def unexplained(registry, pending=()):
         for dotted in assumption.enforced_by:
             for source in sources_with_setters(dotted):
                 for line in source.splitlines():
-                    if "raise" in line and cites(line, assumption.id):
+                    if ("raise" in line or "enforce(" in line) and cites(line, assumption.id):
                         cited = True
         if not cited:
             found.append(assumption.id)

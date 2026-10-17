@@ -8,6 +8,7 @@ a' = a - A, so the second law in the frame needs one force more, the frame force
 Derivation: docs/tier_notes/tier2.md, "A frame that accelerates".
 """
 
+from engine.tier0_kinematics_scalar.enforcement import enforce
 from engine.tier0_kinematics_scalar.quantity import METRE_PER_SECOND_SQUARED, DimensionError
 from engine.tier1_vectors.vector import Vector
 from engine.tier2_dynamics import closed_form
@@ -20,9 +21,9 @@ def seen(quantity, of_origin):
     """
     q = _vector(quantity)
     o = _vector(of_origin)
-    if q.dimension != o.dimension:  # A2.20: a quantity and the frame's in one dimension
-        raise DimensionError(f"a frame's vectors must have the same dimension, "
-                         f"not {q.dimension} and {o.dimension} (A2.20)")
+    enforce("A2.20", q.dimension == o.dimension,  # a quantity and the frame's in one dimension (A0.5)
+            f"a frame's vectors must have the same dimension, not {q.dimension} and {o.dimension}",
+            DimensionError)  # fmt: skip
     return q - o
 
 
@@ -52,6 +53,6 @@ def holds(leftover):
 
 
 def _vector(value):
-    if not isinstance(value, Vector):
-        raise TypeError(f"a frame reads vectors, not {value!r}")
+    enforce("A1.1", isinstance(value, Vector),  # a type
+            f"a frame reads vectors, not {value!r}", TypeError)  # fmt: skip
     return value
