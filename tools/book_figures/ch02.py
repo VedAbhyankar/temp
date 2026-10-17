@@ -7,6 +7,7 @@ engine's (Particle1D.step, closed_form, a preset's scene run); every datum is co
 the source named beside it.
 """
 
+import functools
 import math
 
 from book_figures.ch0_marks import (
@@ -38,6 +39,12 @@ from engine.tier0_kinematics_scalar.quantity import (
 from simulation import readings
 from simulation.data import Source, compare, scatter_estimated
 from simulation.presets import find_preset, load
+from simulation.uniform_field import surface_pull, uniform_field_model_error
+
+# The pull of the Earth at its mean radius, G M / R², from the planet record (A5.27): the
+# acceleration of every fall in the chapter, constant over a drop to within the model error
+# 2 g_R h / R of a uniform field (simulation/uniform_field.py).
+G_R = surface_pull("earth")
 
 # --- folio 107v -----------------------------------------------------------------------------
 
@@ -138,7 +145,7 @@ def folio_107v():
 def odd_numbers():
     """Speed against time for a body let go from rest, the area under it cut into equal
     times: the calculator's distances in each, in the ratio 1 : 3 : 5 : 7."""
-    g = decimal("9.8", METRE_PER_SECOND_SQUARED)
+    g = G_R
     zero_x, zero_v = 0.0 * METRE, 0.0 * METRE_PER_SECOND
     frame = Frame(58, 30, 420, 230, (0, 4.3), (0, 42))
     body = [frame.axes(ticks(0, 4, 1), ticks(0, 40, 10), "time, s", "speed, m/s")]
@@ -151,8 +158,8 @@ def odd_numbers():
         body.append(f'<polygon points="{points}" style="fill:var(--range, #1d5fc8);'
                     f'fill-opacity:{0.08 + 0.05 * n:.2f};stroke:var(--range, #1d5fc8);stroke-width:0.8"/>')
         body.append(text(frame.x(n - 0.5), frame.y(v1 / 4) + 4, f"{number(fallen.value, 4)} m", "middle", "ink", 11))
-        body.append(text(frame.x(n - 0.5), frame.y(v1 / 4) + 18, f"{2 * n - 1} × 4.9", "middle", "ink-2", 10))
-    body.append(line(frame, [(0, 0), (4.3, 9.8 * 4.3)], "truth", 2.0))
+        body.append(text(frame.x(n - 0.5), frame.y(v1 / 4) + 18, f"{2 * n - 1} × {number(G_R.value / 2, 4)}", "middle", "ink-2", 10))
+    body.append(line(frame, [(0, 0), (4.3, G_R.value * 4.3)], "truth", 2.0))
     body.append(text(frame.x(3.0), frame.y(36), "v = g t", "end", "truth", 11))
     return svg(500, 300, "Distances fallen in successive seconds, as areas under the speed line", "".join(body))
 
@@ -160,10 +167,10 @@ def odd_numbers():
 # --- forward Euler beside the calculator ----------------------------------------------------------
 
 
-def _drop(dt_text, steps, height="20", pull="-9.8"):
+def _drop(dt_text, steps, height="20", pull=None):
     """A body let go from rest at `height`, stepped by forward Euler: (t, x, radius, the
     calculator's x) at the start and after each step."""
-    g = decimal(pull, METRE_PER_SECOND_SQUARED)
+    g = -G_R if pull is None else decimal(pull, METRE_PER_SECOND_SQUARED)
     x0, v0, dt = decimal(height, METRE), 0.0 * METRE_PER_SECOND, decimal(dt_text, SECOND)
     ball = Particle1D(x0, v0, g)
     rows = [(0.0, x0.value, 0.0, x0.value)]
@@ -181,7 +188,7 @@ def euler_steps():
     frame = Frame(58, 26, 430, 240, (0, 2.35), (-6, 21))
     body = [frame.axes(ticks(0, 2.25, 0.25, digits=2), ticks(-5, 20, 5), "time, s", "height, m")]
     body.append(shade(frame, 0, 2.35, -6, 0, "ink-3", 0.06))
-    g = decimal("-9.8", METRE_PER_SECOND_SQUARED)
+    g = -G_R
     curve = [(t / 100, closed_form.position_at(decimal("20", METRE), 0.0 * METRE_PER_SECOND, g,
                                                decimal(str(t / 100), SECOND)).value) for t in range(0, 236)]  # fmt: skip
     marks = [line(frame, curve, "truth", 1.8)]
@@ -196,7 +203,7 @@ def euler_steps():
     t8, x8, r8, c8 = rows[8]
     body.append(text(frame.x(t8) + 8, frame.y(x8) - 6, f"{number(x8, 4)} ± {number(r8, 4)} m", "start", "range", 10))
     body.append(text(frame.x(t8) - 8, frame.y(c8) + 14, f"{number(c8, 3)} m", "end", "truth", 10))
-    body.append(key(300, 48, [("truth", "the calculator, 20 − 4.9 t² m"),
+    body.append(key(300, 48, [("truth", f"the calculator, 20 − {number(G_R.value / 2, 4)} t² m"),
                               ("range", "Euler, dt = 0.25 s, ± its declared error", "dot")]))  # fmt: skip
     return svg(510, 306, "A dropped ball stepped by forward Euler beside the calculator", "".join(body))
 
@@ -246,6 +253,7 @@ def first_order():
 STEPS_DROP = ("0.25", "0.1", "0.05", "0.025", "0.0125", "0.001")
 
 
+@functools.lru_cache(maxsize=None)
 def landing_rows():
     """BALL_DROP run at each step size: (dt, noticed, window's start, window's end,
     the calculator's moment, validated)."""
@@ -258,7 +266,7 @@ def landing_rows():
         w = event["window"]
         rows.append((float(text_dt), event["noticed"]["value"], w["value"] - w["radius"],
                      w["value"] + w["radius"], event["calculator"]["value"], event["validated"]))  # fmt: skip
-    return rows
+    return tuple(rows)
 
 
 def landing_windows():
@@ -273,10 +281,130 @@ def landing_windows():
         y = len(rows) - 1 - i
         body.append(shade(frame, start, end, y - 0.28, y + 0.28, "range", 0.22))
         body.append(dots(frame, [(noticed, y)], "range", 3.4))
-        star = (dt + math.sqrt(dt * dt + 8 * 20 / 9.8)) / 2
+        star = (dt + math.sqrt(dt * dt + 8 * 20 / G_R.value)) / 2
         body.append(segment(frame.x(star), frame.y(y - 0.32), frame.x(star), frame.y(y + 0.32), "refuse", 1.6))
         body.append(text(frame.left - 8, frame.y(y) + 4, f"dt = {dt:g} s", "end", "ink-2", 10))
-    body.append(text(frame.x(exact) + 5, frame.top + 12, "2.0203 s", "start", "truth", 10))
+    body.append(text(frame.x(exact) + 5, frame.top + 12, f"{number(exact, 5)} s", "start", "truth", 10))
     body.append(key(330, 150, [("range", "noticed", "dot"), ("range", "proven window", "band"),
                                ("refuse", "t*, the end of Euler's fall")]))  # fmt: skip
     return svg(510, 290, "The dropped ball's landing window at six step sizes", "".join(body))
+
+
+# --- the numbers the chapter's text quotes ------------------------------------------------------
+
+
+def g_model_error(height="20"):
+    """2 g_R h / R over a drop from `height` metres: the uniform field's first omitted term."""
+    return uniform_field_model_error(decimal(height, METRE), "earth")
+
+
+def kater_pull():
+    """g at London from Kater's seconds pendulum of 1818, g = π² L for a period of 2 s, with
+    the standard uncertainty of the mean of his twelve runs: (g, σ), in m/s²."""
+    from engine.tier1_vectors.angles import PI
+    from simulation.datasets.seconds_pendulum import KATER
+
+    length = KATER["Kater's seconds pendulum, London, Shuckburgh's scale"]
+    return PI * PI * length.value / (1.0 * SECOND * SECOND), PI * PI * length.sigma / (1.0 * SECOND * SECOND)
+
+
+def euler_lag(dt_text, height="20"):
+    """Euler's place less the calculator's after the steps of a drop at step dt that end before
+    the ball would land, with the declared radius: (t, Euler − calculator, radius)."""
+    rows = _drop(dt_text, int(1.9 / float(dt_text)), height)
+    t, x, r, c = rows[-1]
+    return t, x - c, r
+
+
+def thrown_root():
+    """A ball thrown up at 20 m/s under the Earth's pull, 1 μm above the hand: the school formula's
+    first root in binary64, the root to fifty digits, and the calculator's range."""
+    from decimal import Decimal, getcontext
+
+    getcontext().prec = 60
+    g = G_R.value
+    p, q, r = -0.5 * g, 20.0, -1e-6
+    school = (-q + math.sqrt(q * q - 4 * p * r)) / (2 * p)
+    P, Q, R = Decimal(p), Decimal(q), Decimal(r)
+    exact = (-Q + (Q * Q - 4 * P * R).sqrt()) / (2 * P)
+    times = closed_form.times_at_position(0.0 * METRE, decimal("20", METRE_PER_SECOND), -G_R,
+                                          decimal("1e-6", METRE))  # fmt: skip
+    return school, exact, times
+
+
+def earth_gm():
+    """The Earth's G M from the planet record (A5.27), TT-compatible."""
+    from engine.tier5_gravitation.units import PLANETS
+
+    return PLANETS["earth"][0]
+
+
+def t_star(dt, height=20.0):
+    """When Euler's height from `height` under g_R reaches zero: (dt + √(dt² + 8h/g))/2."""
+    return (dt + math.sqrt(dt * dt + 8 * height / G_R.value)) / 2
+
+
+def landing(dt_text):
+    """The row of landing_rows() for one step size: (dt, noticed, start, end, calculator, validated)."""
+    return next(row for row in landing_rows() if row[0] == float(dt_text))
+
+
+# --- Galileo's apparatus, to the dimensions of the Third Day ------------------------------------
+#
+# Crew and de Salvio's translation (1914), pp. 178-179: a board "about 12 cubits long, half a
+# cubit wide, and three finger-breadths thick", a channel "a little more than one finger in
+# breadth", one end raised "some one or two cubits". A cubit (braccio) is drawn as one unit and a
+# finger-breadth as a twenty-fourth of it, the ratio the drawing assumes for the section's inset.
+
+
+def plane_apparatus():
+    """The inclined plane at one and two cubits' rise, drawn to scale in cubits, with dimension
+    lines, the board's section as an inset, and the water clock at the upper end."""
+    from book_figures.ch0_marks import arrow
+
+    unit = 38.0  # pixels per cubit
+    x0, y0 = 40.0, 230.0  # the lower end of the board
+    length = 12.0
+    parts = []
+    for rise, dash in ((1.0, None), (2.0, "5 4")):
+        run = math.sqrt(length * length - rise * rise)
+        x1, y1 = x0 + run * unit, y0 - rise * unit
+        parts.append(segment(x0, y0, x1, y1, "ink", 3.0 if dash is None else 1.6, dash))
+        parts.append(segment(x1, y1, x1, y0, "ink-3", 1.0, "2 3"))
+        parts.append(text(x1 + 6, (y0 + y1) / 2 + 4, f"{rise:g} cubit{'s' if rise > 1 else ''}", "start", "ink-2", 10))
+    run = math.sqrt(length * length - 1.0)
+    parts.append(segment(x0, y0, x0 + run * unit + 30, y0, "ink-3", 1.2))  # the floor
+    # the ball near the top of the solid board
+    s = 0.9
+    bx, by = x0 + s * run * unit, y0 - s * unit - 6
+    parts.append(f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="5" style="fill:var(--ink-2);stroke:var(--ink)"/>')
+    parts.append(text(bx - 10, by - 10, "bronze ball", "end", "ink-2", 10))
+    # the length's dimension line, parallel to the solid board, offset below it
+    off = 18.0
+    angle = math.asin(1.0 / length)
+    nx, ny = math.sin(angle) * off, math.cos(angle) * off
+    ax, ay, cx, cy = x0 + nx, y0 + ny, x0 + run * unit + nx, y0 - unit + ny
+    parts.append(arrow((ax + cx) / 2, (ay + cy) / 2, (ax - cx) / 2, (ay - cy) / 2, "ink-2", 1.0, 5))
+    parts.append(arrow((ax + cx) / 2, (ay + cy) / 2, (cx - ax) / 2, (cy - ay) / 2, "ink-2", 1.0, 5))
+    parts.append(text((ax + cx) / 2, (ay + cy) / 2 + 16, "12 cubits", "middle", "ink-2", 10))
+    # the water clock above the upper end
+    ux = x0 + run * unit - 30
+    parts.append(f'<rect x="{ux - 28:.1f}" y="40" width="44" height="40" style="fill:none;stroke:var(--ink-2)"/>')
+    parts.append(text(ux - 6, 34, "vessel of water", "middle", "ink-2", 10))
+    parts.append(segment(ux - 6, 80, ux - 6, 112, "ink-2", 1.4))
+    parts.append(text(ux - 12, 100, "thin pipe", "end", "ink-2", 10))
+    parts.append(f'<path d="M {ux - 18:.1f} 114 L {ux + 6:.1f} 114 L {ux + 2:.1f} 128 L {ux - 14:.1f} 128 Z" style="fill:none;stroke:var(--ink-2)"/>')
+    parts.append(segment(ux - 40, 136, ux + 28, 136, "ink-2", 1.2))
+    parts.append(segment(ux - 6, 128, ux - 6, 136, "ink-2", 1.2))
+    parts.append(text(ux + 32, 134, "cup on a balance", "start", "ink-2", 10))
+    # the section, as an inset
+    sx, sy, cub = 60.0, 50.0, 80.0  # an inset of half a cubit drawn 40 px wide
+    w, h = 0.5 * cub, 3.0 / 24.0 * cub
+    groove = 1.2 / 24.0 * cub
+    parts.append(f'<rect x="{sx:.1f}" y="{sy:.1f}" width="{w:.1f}" height="{h:.1f}" style="fill:none;stroke:var(--ink)"/>')
+    parts.append(f'<rect x="{sx + w - groove:.1f}" y="{sy:.1f}" width="{groove:.1f}" height="{groove:.1f}" style="fill:var(--range);fill-opacity:0.35;stroke:var(--range)"/>')
+    parts.append(text(sx, sy - 8, "section, enlarged", "start", "ink-2", 10))
+    parts.append(text(sx + w / 2, sy + h + 14, "½ cubit", "middle", "ink-2", 10))
+    parts.append(text(sx - 6, sy + h / 2 + 4, "3 fingers", "end", "ink-2", 10))
+    parts.append(text(sx + w + 6, sy + groove / 2 + 4, "channel, a finger and more", "start", "range", 10))
+    return svg(560, 280, "Galileo's inclined plane and water clock, to scale", "".join(parts))
