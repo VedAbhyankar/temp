@@ -201,3 +201,13 @@ of 2026-10-16 and the faults counted on the present text.
 8. Text and engine have drifted: the arithmetic of ranges as printed in Chapter 1 is the one the engine replaced on 2026-10-15, with stale figures typed into the prose (M15, B5, D4).
 9. Representations change without being said or drawn, and vectors stay thin where they are introduced (F14, S19, S20).
 10. Citations reach their source in two clicks, and 48 works have no link at all (C1).
+
+## 11. Chapter 1 rewritten (`book/ch01`, 2026-10-17)
+
+The states above are those of `main` at `aea1e7dd`. Chapter 1's rewrite changes them for that chapter as follows.
+
+Met in Chapter 1: S1 (one question, from the Patriot's clock to its answer at the end of Section 1.10, each section opening on what the last left open), S3, S4 (the opening states the question and the course of the argument in one sentence; no list of sections), S5 (no "What … establishes" ending, no thread paragraph), S7 (one forward pointer, to Chapter 2 for the law of fall, on which the argument does not rest), S24 and M9 for the real line and the float (the floats of growing precision as nested brackets, the error at p = 53 bounded), V5 (no run-in labels in Section 1.5), H1 (the history of the reals told as the answer to Section 1.5's question), M1 (Section 1.11, and every result proved in place or there: the tick lemma, 1/10 on no binary ruler, the standard model, the accumulation bound, the nested-interval theorem from Dedekind's continuity, outward rounding, the corner rule, the written range), M11 (outward rounding justified in place), M15 (the quantity by its two ends, corners for products and quotients, the GUM's written form), M16, M17 (a scalar times a velocity, with the engine's numbers), M18, B5 (every computed number read by `{{eval}}` from `tools/book_figures/ch01.py`; the Patriot's figures from its record), H8 (PATRIOT_CLOCK and MARS_CLIMATE_ORBITER in sim blocks), D2 (the GAO's figures treated as statements, their digits checked), D4 (G by CODATA 2022), D8 (no uniform-field preset; g₀ named as a convention).
+
+Partly met in Chapter 1: F1 and F2 (captions name every mark by what it is; the label overlaps of LAYOUT_AUDIT's LEFT rows remain in the drawings), S15 (no bent world of arithmetic yet, such as a format that chops), H2 (Archimedes's table of doublings and Euclid's figure of equimultiples are still to be drawn), F5 (the applet that steps a range through a computation is still a still figure).
+
+Left for later documents: Interlude A's section on intervals, which still states the midpoint-and-radius rules of Chapter 1's earlier form; C1 (one-click citations, a build task); every entry of other chapters.
