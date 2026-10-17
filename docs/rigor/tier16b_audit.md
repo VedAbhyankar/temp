@@ -113,3 +113,15 @@ No mismatch found by a check of each line's units.
 ## Gate review (2026-10-17, item 110)
 
 Labelled on `prep/tier16b` (kind 2): the figures of the three explainers and the lesson are named binary64 estimates of the closed forms, and their σ distances statistical; `dirac.py` says its returns carry no range. Checked and holding: the evidence rows set each theory with its recoil and radiative scales beside NIST's figures as records with their sources (`ASD`, `LUNDEEN`), so the verdicts carry the model error; no dimension error (section (c)). Open sprints: the ASD levels, the Lamb shift and the anomaly as dataset records read by the code (section (b)); the anomaly's two editions across tiers (CODATA 2018 here, Fan et al. 2023 in 17b); α from CODATA 2022's record; `LIGHT_CM_PER_S` from the SI record; A16b.1's line with no check (R4); the closed forms as Quantities (R1).
+
+## The merge into `main` (2026-10-17, owner item 110)
+
+`prep/tier16b` (c15dadb9, lane B's gate review) merged by the merge lane. Done at the merge, under gate point 3: NIST's
+n = 2 and n = 3 levels and Lundeen and Pipkin's Lamb shift moved out of `constants.py` into the record `HYDROGEN_LEVELS`
+(`simulation/datasets/hydrogen_lines.py`), and `fine_structure.py`'s residuals take the measured figure from the
+caller, which reads the record; the anomaly is Tier 0's one record, Fan and colleagues' of 2023, where the branch held
+CODATA 2018's (17b reads the same record); the explainers and the lesson cite it.
+
+Open, as sprints on `main`: the CODATA 2018 constants of Tier 14b that 16b reads (α, R∞, m_p/m_e) from the CODATA 2022
+records, the R1 and R4 rows, the Quantities with their dimensions, and an Opus audit.
+

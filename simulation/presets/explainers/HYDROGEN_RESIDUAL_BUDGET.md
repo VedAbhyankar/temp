@@ -43,4 +43,4 @@ The Dirac splitting is `splitting_3_2_minus_1_2` in `engine/tier16b_fine_structu
 
 - NIST ASD 5.12 H I levels (Kramida et al., 2024); the levels' uncertainties of 3 × 10⁻⁷ and 4 × 10⁻⁷ cm⁻¹ are as the ASD prints them, combined in quadrature here as an estimate.
 - Eides, M. I., Grotch, H. and Shelyuto, V. A., 2001, Physics Reports 342, 63, for the recoil and radiative scales (the DOI was not checked).
-- Tiesinga, E. et al., 2021, CODATA 2018, Reviews of Modern Physics 93, 025010, for a_e.
+- Fan, X., Myers, T. G., Sukra, B. A. D. and Gabrielse, G., 2023, Physical Review Letters 130, 071801, for a_e (Tier 0's record `G_FACTOR_ANOMALY`).

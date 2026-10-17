@@ -116,6 +116,16 @@ check citing the assumption that states the expansion. A fixed percentage thresh
   2021), each in its printed unit with its printed uncertainty; the year is taken as the Julian year, UNVERIFIED until
   Kondev and colleagues' text is read (audit D10). The table is saved under `simulation/datasets/files/`.
 
+## Hydrogen's levels (16b)
+
+- `HYDROGEN_LEVELS` (`simulation/datasets/hydrogen_lines.py`): NIST ASD 5.12's H I levels 2S1/2, 2P1/2 and 2P3/2 with
+  their printed standard uncertainties (reference L15291, Kramida 2010), held in m⁻¹, the printed cm⁻¹ times 100; the
+  3P levels from the lines query, printed with no uncertainty, as statements; Lundeen and Pipkin's Lamb shift
+  1057.845(9) MHz (Phys. Rev. Lett. 46, 232, 1981) as CODATA 2018 quotes it, the paper unread. The 2P levels rest on the
+  QED theory fitted to the measured intervals: a compiled value, set beside Dirac's as such.
+- The electron's anomaly is Tier 0's record `G_FACTOR_ANOMALY` (Fan, Myers, Sukra and Gabrielse 2023), read by
+  Tier 16b and Tier 17b alike.
+
 ## In a preset
 
 A preset's `evidence` is a function of its scene giving `(theory, prediction, measurement)` rows;

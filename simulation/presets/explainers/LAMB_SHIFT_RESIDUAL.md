@@ -37,7 +37,7 @@ Open HYDROGEN_FINE_STRUCTURE and compare the two scales: the doublet's 10 969 MH
 
 ### Build it yourself
 
-The Dirac levels, which give the zero, are `energy_above_rest` in `engine/tier16b_fine_structure/dirac.py`, and `lamb_residual_mhz()` in `fine_structure.py` returns the residual. The ASD's levels are in `constants.py` with their printed uncertainties.
+The Dirac levels, which give the zero, are `energy_above_rest` in `engine/tier16b_fine_structure/dirac.py`, and `lamb_residual_mhz(measured_mhz)` in `fine_structure.py` returns the residual. The ASD's levels are in `constants.py` with their printed uncertainties.
 
 ### Sources
 

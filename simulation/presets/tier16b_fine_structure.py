@@ -18,6 +18,8 @@ from engine.tier0_kinematics_scalar.quantity import (
     decimal,
 )
 from engine.tier16b_fine_structure import constants as nist
+from simulation.datasets import hydrogen_lines as asd
+from simulation.datasets.hydrogen_lines import HYDROGEN_LEVELS
 from engine.tier16b_fine_structure import dirac
 from engine.tier16b_fine_structure import fine_structure as fs
 from simulation.data import Measurement, Source, measured
@@ -32,11 +34,6 @@ ASD = Source(
     where="H I levels: the Ei and Ek columns of the lines query, retrieved 2026-10-12, saved as "
     "files/nist_asd_h_lines_2026-10-12.tsv; the n = 2 level values as Tier 16b's constants.py prints them",
     url="https://physics.nist.gov/cgi-bin/ASD/lines1.pl",
-)
-LUNDEEN = Source(
-    "S. R. Lundeen and F. M. Pipkin, Phys. Rev. Lett. 46, 232 (1981), doi:10.1103/PhysRevLett.46.232, as CODATA 2018 quotes it",
-    where="the 2S1/2 - 2P1/2 shift, 1057.845(9) MHz; the paper's text was not read",
-    url="https://doi.org/10.1103/PhysRevLett.46.232",
 )
 
 
@@ -80,10 +77,10 @@ def nist_splitting(n):
     """NIST's splitting at n as a Measurement: the ASD's n = 2 levels with their printed uncertainties, and the
     n = 3 levels from the lines query, which print none (the row is undecided)."""
     if n == 2:
-        return measured("2P3/2 - 2P1/2, ASD levels", repr(hertz(nist.NIST_SPLITTING_CM)),
-                        repr(hertz(nist.NIST_SPLITTING_SIGMA_CM)), FREQUENCY, ASD,
+        return measured("2P3/2 - 2P1/2, ASD levels", repr(hertz(asd.NIST_SPLITTING_CM)),
+                        repr(hertz(asd.NIST_SPLITTING_SIGMA_CM)), FREQUENCY, ASD,
                         note="the two levels' uncertainties in quadrature, an estimate")  # fmt: skip
-    cm = nist.LEVEL_3P32_CM - nist.LEVEL_3P12_CM
+    cm = asd.LEVEL_3P32_CM - asd.LEVEL_3P12_CM
     return Measurement("3P3/2 - 3P1/2, ASD levels", decimal(repr(hertz(cm)), FREQUENCY), None, ASD,
                        "the lines query prints no uncertainty for these levels", "unknown")  # fmt: skip
 
@@ -118,14 +115,13 @@ def lamb_theory():
 
 
 def lundeen_measurement():
-    """The measured shift as CODATA quotes it: 1057.845 MHz with 9 kHz (Lundeen and Pipkin 1981)."""
-    return measured("2S1/2 - 2P1/2, Lundeen and Pipkin", "1057.845e6", "0.009e6", FREQUENCY, LUNDEEN,
-                    note="as CODATA 2018 quotes it")  # fmt: skip
+    """The measured shift as CODATA quotes it: 1057.845 MHz with 9 kHz (Lundeen and Pipkin 1981), the record."""
+    return HYDROGEN_LEVELS["2S1/2 - 2P1/2 Lamb shift"]
 
 
 def asd_lamb_measurement():
     """The shift from the ASD's levels: 2S1/2 - 2P1/2 with the 2P1/2 level's printed 3e-7 cm^-1 as its uncertainty."""
-    cm = nist.LEVEL_2S12_CM - nist.LEVEL_2P12_CM
+    cm = asd.LEVEL_2S12_CM - asd.LEVEL_2P12_CM
     return measured("2S1/2 - 2P1/2, ASD levels", repr(hertz(cm)), repr(hertz(3.0e-7)), FREQUENCY, ASD,
                     note="the 2S1/2 level's 1e-9 cm^-1 is negligible in quadrature")  # fmt: skip
 

@@ -14,8 +14,9 @@ import pytest
 from engine.tier14b_atom.constants import RYDBERG_INFINITE
 from engine.tier14b_atom.radial import eigenvalue
 
-NIST_SPLITTING_CM = 0.3658881  # cm^-1, 2P3/2 minus 2P1/2, NIST ASD levels
-NIST_SIGMA_CM = 5e-7  # cm^-1, the ASD's level uncertainties 3e-7 and 4e-7 in quadrature
+from simulation.datasets.hydrogen_lines import NIST_SPLITTING_CM  # cm^-1, 2P3/2 minus 2P1/2, the record
+from simulation.datasets.hydrogen_lines import NIST_SPLITTING_SIGMA_CM as NIST_SIGMA_CM  # the levels' in quadrature
+
 HARTREE_CM = 2.0 * 0.01 * RYDBERG_INFINITE  # cm^-1 per hartree, 2 R_inf (R_inf in m^-1)
 
 

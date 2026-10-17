@@ -25,12 +25,8 @@ from engine.tier14b_atom.balmer import rydberg_reduced
 from engine.tier16b_fine_structure.constants import (
     ALPHA,
     ELECTRON_ANOMALY,
-    LAMB_SHIFT_MHZ,
-    LAMB_SHIFT_SIGMA_MHZ,
     LIGHT_CM_PER_S,
     MASS_RATIO_E_OVER_P,
-    NIST_SPLITTING_CM,
-    NIST_SPLITTING_SIGMA_CM,
     RYDBERG_CONSTANT_M,
 )
 from engine.tier16b_fine_structure.dirac import electron_rest_cm, energy_above_rest, splitting_3_2_minus_1_2
@@ -67,14 +63,15 @@ def check_recoil_scale(residual_cm):
     return residual_cm
 
 
-def splitting_residual_cm():
-    """Dirac's splitting less NIST's, cm^-1: -8.46e-4, the anomaly's part (A16b.3) not yet added."""
-    return dirac_splitting_cm() - NIST_SPLITTING_CM
+def splitting_residual_cm(nist_cm):
+    """Dirac's splitting less NIST's `nist_cm` (the record HYDROGEN_LEVELS), cm^-1: -8.46e-4, the anomaly's part
+    (A16b.3) not yet added."""
+    return dirac_splitting_cm() - nist_cm
 
 
-def splitting_residual_sigma():
+def splitting_residual_sigma(nist_cm, sigma_cm):
     """The residual in NIST's standard uncertainties; 3 agree, 5 disagree (the owner's rule)."""
-    return splitting_residual_cm() / NIST_SPLITTING_SIGMA_CM
+    return splitting_residual_cm(nist_cm) / sigma_cm
 
 
 def anomaly_splitting_cm(anomaly=ELECTRON_ANOMALY, n=2):
@@ -86,15 +83,15 @@ def anomaly_splitting_cm(anomaly=ELECTRON_ANOMALY, n=2):
     return at_two * 8.0 / n ** 3
 
 
-def residual_after_anomaly_cm():
+def residual_after_anomaly_cm(nist_cm):
     """Dirac's splitting plus the anomaly's part, less NIST's, cm^-1, checked against the scale of
     what is left outside (A16b.1, A16b.3)."""
-    return check_recoil_scale(splitting_residual_cm() + anomaly_splitting_cm())
+    return check_recoil_scale(splitting_residual_cm(nist_cm) + anomaly_splitting_cm())
 
 
-def residual_after_anomaly_sigma():
+def residual_after_anomaly_sigma(nist_cm, sigma_cm):
     """The residual after the anomaly in NIST's standard uncertainties."""
-    return residual_after_anomaly_cm() / NIST_SPLITTING_SIGMA_CM
+    return residual_after_anomaly_cm(nist_cm) / sigma_cm
 
 
 def cm_to_mhz(cm):
@@ -102,15 +99,15 @@ def cm_to_mhz(cm):
     return cm * LIGHT_CM_PER_S * 1e-6
 
 
-def lamb_residual_mhz():
-    """The measured 2S1/2 - 2P1/2 shift less Dirac's, MHz. Dirac's 2S1/2 and 2P1/2 are the same
+def lamb_residual_mhz(measured_mhz):
+    """The measured 2S1/2 - 2P1/2 shift `measured_mhz` (the record HYDROGEN_LEVELS) less Dirac's, MHz. Dirac's 2S1/2 and 2P1/2 are the same
     (n = 2, j = 1/2) level (A16b.2), so the Dirac part is zero and the residual is the whole shift,
     which Tier 17b's radiative corrections must explain."""
     mc2 = reduced_mass_rest_cm()
     dirac_cm = energy_above_rest(2, 0.5, mc2) - energy_above_rest(2, 0.5, mc2)  # 2S1/2 - 2P1/2
-    return LAMB_SHIFT_MHZ - cm_to_mhz(dirac_cm)
+    return measured_mhz - cm_to_mhz(dirac_cm)
 
 
-def lamb_residual_sigma():
+def lamb_residual_sigma(measured_mhz, sigma_mhz):
     """The Lamb residual in the measurement's standard uncertainties."""
-    return lamb_residual_mhz() / LAMB_SHIFT_SIGMA_MHZ
+    return lamb_residual_mhz(measured_mhz) / sigma_mhz

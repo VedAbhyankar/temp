@@ -59,4 +59,4 @@ The Dirac levels are `energy_above_rest(n, j, mc2)` and `splitting_3_2_minus_1_2
 
 - Sommerfeld, A., 1916, Annalen der Physik 356, 1, doi:10.1002/andp.19163561702; Dirac, P. A. M., 1928, Proceedings of the Royal Society A 117, 610, doi:10.1098/rspa.1928.0023.
 - Kramida, A. et al., 2024, NIST Atomic Spectra Database, version 5.12, H I levels; Kramida, A., 2010, Atomic Data and Nuclear Data Tables 96, 586, doi:10.1016/j.adt.2010.05.001. The lines are in `simulation/datasets/files/nist_asd_h_lines_2026-10-12.tsv`.
-- The electron's anomaly, CODATA 2018 (Tiesinga et al., Reviews of Modern Physics 93, 025010).
+- The electron's anomaly: X. Fan, T. G. Myers, B. A. D. Sukra and G. Gabrielse, Physical Review Letters 130, 071801 (2023), a_e = 1.159 652 180 59(13) × 10⁻³, Tier 0's record `G_FACTOR_ANOMALY`.
