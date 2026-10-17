@@ -518,3 +518,7 @@ Code cites an assumption by its id where it enforces it, as a whole word: `# A1.
 | A15d.1 | 15d | engine | The orbit-averaged quadrupole inspiral: weak field, slow motion, point masses | - |
 | A15d.2 | 15d | engine | A binary pulsar's masses follow from general relativity's periastron advance and delay | - |
 | A15d.3 | 15d | engine | The leading-order chirp: the quadrupole sweep, while v/c is small | - |
+| A16a.1 | 16a | engine | The leapfrog step is stable: (c dt/dx)^2 + (omega_C dt/2)^2 <= 1 | - |
+| A16a.2 | 16a | engine | The field is a complex solution of the free Klein-Gordon equation, a packet of positive frequency | - |
+| A16a.3 | 16a | engine | The Dirac packet is resolved by the periodic grid's Nyquist wavenumber | - |
+| A16a.4 | 16a | engine | The step is sharp in one space dimension, and the incident wave has positive energy above the Klein threshold | - |

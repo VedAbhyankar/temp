@@ -130,7 +130,8 @@ detail is `docs/plans/rigor_sweep.md`, section 7). `docs/plans/status.md` gives 
 | 15b | Geodesics: Mercury's perihelion, black-hole orbits, the plunge | main | On main 2026-10-17 (item 110). 2 presets. | partial Opus audit (`docs/rigor/tier15b_audit.md`); D5's label, D7's label and D12's records done at the merge, the rest open |
 | 15c | Light: the Sun's deflection against 1919 and VLBI, the Shapiro delay against Cassini | main | On main 2026-10-17 (item 110). 2 presets. | partial Opus audit (`docs/rigor/tier15c_audit.md`); D1 fixed, D3 and the registry by the foundations lane, D5, D7, D8 labelled at the merge, the rest open |
 | 15d | Gravitational waves: the Hulse–Taylor decay, GW150914's chirp | main | On main 2026-10-17 (item 110). 2 presets. | gate audit from the tool's rows (`docs/rigor/tier15d_audit.md`); the figures moved into the record at the merge; Opus audit queued |
-| 16a, 16b | Klein–Gordon and Dirac; hydrogen's fine structure | branches | Built, physics passed review | private DFT (`mathematics_advanced.md` 2.3); Opus audit queued |
+| 16a | Klein–Gordon and Dirac: the relativistic dispersion, zitterbewegung, Klein's step | main | On main 2026-10-17 (item 110). Engine and tests; 0 presets. | gate audit from the tool's rows (`docs/rigor/tier16a_audit.md`); the registry rows, the edition and the labels done at the merge; Opus audit queued |
+| 16b | Hydrogen's fine structure | branch (`prep/tier16b`) | Built, physics passed review | private DFT (`mathematics_advanced.md` 2.3); gate review by lane B |
 | 17a to 17d | A lattice field, QED as calculators, lattice Monte Carlo, the standard model | branches | 17a, 17b passed review; 17c and 17d saved mid-work | gauge links (2.6); Opus audit queued |
 | 18a | Cosmology: the expansion's history | branch | Built, physics passed review; galaxies as bodies cut off | Opus audit queued |
 | 19 | Stars | branch | Built, physics passed review | Opus audit queued |
@@ -369,6 +370,9 @@ State of the work when it stopped:
 - 2026-10-17, merge lane. Tier 15d merged from `prep/tier15d` (51dacc9f), its audit the tool's rows: the pulsar's
   figures, held a second time as engine constants, now read from the record `HULSE_TAYLOR`
   (`engine/tier15d_waves/hulse_taylor.py` removed); open: `docs/rigor/tier15d_audit.md`, section 3.
+- 2026-10-17, merge lane. Tier 16a merged from `prep/tier16a` (95ac5a3a): its assumptions joined the registry
+  (they were in no table), the electron mass's edition named CODATA 2022 at `klein_gordon.py:28` and in 14a's
+  constants, the lesson's float figures labelled; open: `docs/rigor/tier16a_audit.md`, its last section.
 
 The other sessions of the first account, all idle (the new account cannot reach them; the owner can):
 

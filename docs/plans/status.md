@@ -10,7 +10,7 @@ Every tier of the specification from 0 to 13b has its engine package on `main`, 
 tier but 11b (engine and data only): eighteen packages, 429 presets (counted from `simulation.presets.ALL`, 2026-10-13),
 seventeen lessons. Tier 13a has its slices 13a.0 to 13a.2.2 on `main`, with the flows as Scene systems (merged 2026-10-16).
 Beyond the specification, Phase A's first slices of 14a to 19 are built on their own branches and passed Opus review
-on their physics; from 2026-10-16 they merge into `main` one at a time in tier order, each by its own gate (item 110); on `main` so far: 14a to 14e, 15a to 15d.
+on their physics; from 2026-10-16 they merge into `main` one at a time in tier order, each by its own gate (item 110); on `main` so far: 14a to 14e, 15a to 15d, 16a.
 The agents work at two speeds (item 111, `consolidation.md`): a front that merges and builds, a rear that runs the
 rigour sweep from Tier 0; the sweep's coverage of every tier is `rigor_sweep.md` section 7. The table below was written on 2026-10-11:
 its "Open now" column is history, and `HANDOVER.md` section 4 holds each tier's present state.
@@ -46,6 +46,7 @@ its "Open now" column is history, and `HANDOVER.md` section 4 holds each tier's 
 | 15b | Geodesics | On `main` (2026-10-17, item 110): the Schwarzschild orbit equation, Mercury's perihelion against Clemence's residual (records `mercury`, `MERCURY_PERIHELION`), the black hole's orbits, the innermost stable orbit and the plunge; 2 presets | the partial audit's sprints (`docs/rigor/tier15b_audit.md`), Sprint 5's enclosure of the advance by the AGM first | |
 | 15c | Light | On `main` (2026-10-17, item 110): the null orbit's deflection against Soldner, 1919 and VLBI (record `SUN_BENDS_LIGHT`), the Shapiro delay and the metric's γ against Cassini (record `SHAPIRO_DELAY_CASSINI`); 2 presets | the partial audit's sprints (`docs/rigor/tier15c_audit.md`) | the lens (D13); 1919 and Cassini read in the papers |
 | 15d | Gravitational waves | On `main` (2026-10-17, item 110): Peters and Mathews' decay against the Hulse–Taylor pulsar (record `HULSE_TAYLOR`, 1.16σ), GW150914's chirp mass (record `GW150914`); 2 presets | the gate audit's sprints (`docs/rigor/tier15d_audit.md`); an Opus audit | the quadrupole formula's model error |
+| 16a | Relativistic waves | On `main` (2026-10-17, item 110): Klein–Gordon by leapfrog, Dirac's zitterbewegung, Klein's step; engine and tests, no presets | the gate audit's sprints (`docs/rigor/tier16a_audit.md`); an Opus audit | presets built around the runs |
 
 ## From Tier 15 onward
 
