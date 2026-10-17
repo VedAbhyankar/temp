@@ -93,3 +93,24 @@ and `:27`), dimensionless in units of J.
 No Quantity appears in the module: its temperatures and couplings are bare floats in units of J, stated in the
 docstring. That is the tool's R1 rows; the units are consistent with each other. No mismatch found by a check of each
 line's units.
+
+## The merge into `main` (2026-10-17, owner item 110)
+
+`prep/tier17c` (06e04146) merged engine-only by the merge lane, as Tier 11b went to `main`: `engine/tier17c_lattice/`
+and `tests/test_tier17c_criticality.py`, which pass. The registry finds A17c.1 by discovery (`TIER = "17c"`,
+`LAYER = "engine"`), and the discovery fixture holds it. Onsager's kT_c/J and Yang's exponent are closed forms, no
+measured figures, so section (b) asks no record of them; the Monte Carlo's figures carry their jackknife errors,
+statistical estimates, as the module's docstring says.
+
+### Sprint: the notes and the presets built around the run (open)
+
+1. `docs/tier_notes/tier17c.md`: the trigger (Tier 12's single lattice gives no sharp transition, and the mean field's
+   kT_c/J = 4 is far from Onsager's), Binder's cumulant and its crossing, finite-size scaling of ⟨|m|⟩, the jackknife
+   over blocks, Onsager (1944), Yang (1952) and Binder (1981) with their pages, and the run's figures read from the run.
+2. Presets, each a world first (item 69): the lattices of 8, 16 and 32 sites a side at the grid of temperatures, with
+   the Binder curves drawn and their crossing read from the run; the run's crossing set beside Onsager's critical
+   coupling kT_c/J = 2/ln(1 + √2) in its jackknife σ (a prediction exact in form beside a statistical estimate, the
+   verdict statistical, A0.40); the exponent's slope beside Yang's 1/8 the same way; the mean field's 4 as the
+   breakdown preset.
+3. Explainers for each, their figures read from the runs (`tools/run_preset.py`), with tests that pin them.
+

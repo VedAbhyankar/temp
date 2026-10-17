@@ -134,7 +134,8 @@ detail is `docs/plans/rigor_sweep.md`, section 7). `docs/plans/status.md` gives 
 | 16b | Hydrogen's fine structure: Dirac's levels, the anomaly, the Lamb shift as residual | main | On main 2026-10-17 (item 110), gate-reviewed by lane B. 3 presets. | gate audit (`docs/rigor/tier16b_audit.md`); the levels, the Lamb shift and the anomaly read from records at the merge, the rest open |
 | 17a | A field on a lattice: the vacuum energy and the Casimir term | main | On main 2026-10-17 (item 110), gate-reviewed by lane B. 1 preset. | gate audit (`docs/rigor/tier17a_audit.md`); Casimir and Lamoreaux as records; the rest open |
 | 17b | QED as calculators: the electron's anomaly, Klein–Nishina | main | On main 2026-10-17 (item 110), gate-reviewed by lane B. Engine and tests; 0 presets. | gate audit (`docs/rigor/tier17b_audit.md`); the registry rows at the merge; the rest open |
-| 17c, 17d | Lattice Monte Carlo, the standard model | branches | 17a, 17b passed review; 17c and 17d saved mid-work | gauge links (2.6); Opus audit queued |
+| 17c | Lattice Monte Carlo: the Ising critical point by Binder's crossing | main | On main 2026-10-17 (item 110), engine and tests; notes and presets open. 0 presets. | gate audit from the tool's rows (`docs/rigor/tier17c_audit.md`); the notes and presets a sprint |
+| 17d | The standard model | branch | 17a, 17b passed review; 17c and 17d saved mid-work | gauge links (2.6); Opus audit queued |
 | 18a | Cosmology: the expansion's history | branch | Built, physics passed review; galaxies as bodies cut off | Opus audit queued |
 | 19 | Stars | branch | Built, physics passed review | Opus audit queued |
 
@@ -386,6 +387,9 @@ State of the work when it stopped:
 - 2026-10-17, merge lane. Tier 17b merged from `prep/tier17b` (4f1681a6, lane B's gate review: each order with its
   model error, the QED terms as records, a_e the one record shared with 16b); its assumption joined the registry
   (it was in no table); open: `docs/rigor/tier17b_audit.md`.
+- 2026-10-17, merge lane. Tier 17c merged engine-only from `prep/tier17c` (06e04146), as 11b went to `main`: its
+  engine and tests pass; it declares TIER and LAYER for the registry's discovery (main's split, 2548d8d0) and the
+  discovery fixture gains A17c.1; open: the notes and presets (`docs/rigor/tier17c_audit.md`, its last section).
 
 The other sessions of the first account, all idle (the new account cannot reach them; the owner can):
 

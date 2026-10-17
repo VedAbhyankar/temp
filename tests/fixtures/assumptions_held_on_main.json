@@ -3088,5 +3088,11 @@
 "16b",
 "engine",
 "The electron's anomaly enters the splitting at leading order only, as measured"
+],
+[
+"A17c.1",
+"17c",
+"engine",
+"Equilibrium sampling of finite lattices, with Metropolis detailed balance"
 ]
 ]
