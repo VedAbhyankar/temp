@@ -82,8 +82,9 @@ ASSUMPTIONS = (
         "A0.27",
         "Events are noticed at a step's end",
         "The simulation notices an event at the end of the step whose nominal values cross it; "
-        "starting exactly at the watched value is no event.",
-        [f"{_SCENE}._watch_step"],
+        "starting exactly at the watched value is no event. The nominal comparison is a "
+        "labelled estimate, named nominally_below, which proves nothing (owner's item 76).",
+        [f"{_SCENE}._watch_step", "engine.tier0_kinematics_scalar.quantity.nominally_below"],
         [
             f"{_TESTS}test_a_ball_dropped_in_a_scene_lands_where_the_calculator_says",
             f"{_TESTS}test_a_ball_thrown_up_at_14_7m_per_s_turns_at_1_5s_and_is_back_at_3s",
@@ -201,7 +202,10 @@ ASSUMPTIONS = (
         "registered enforcer the failure passed through. The sandbox names them beside the "
         "reason and flags them in the Assumptions panel, with the moment.",
         ["simulation.readings.assumptions_behind"],
-        [f"{_TESTS}test_a_refusal_names_the_assumption_whose_enforcer_refused_it"],
+        [
+            f"{_TESTS}test_a_refusal_names_the_assumption_whose_enforcer_refused_it",
+            f"{_TESTS}test_a_refusal_raised_by_enforce_is_read_as_the_id_it_carries",
+        ],
     ),
     Assumption(
         "A0.40",
@@ -1620,13 +1624,16 @@ TIER13B_ASSUMPTIONS = (
         "A13.16",
         "No gravitation at once in a relativistic scene",
         "Newton's pull acts at once (A5.1); a relativistic scene refuses gravitation between "
-        "bodies, a planet's pull and a uniform field, and names gravity at light's speed "
-        "(A13.30) in their place.",
+        "bodies and a uniform field, names gravity at light's speed (A13.30) in their place, and "
+        "takes a planet's pull only where its weak field holds (A15a.1) and its next order passes "
+        "the model tolerance no more (A15a.3): re-opened by Tier 15a (item 112).",
         [f"{_REL}.Relativity.refusals", f"{_SCENE}.set_gravitation", f"{_SCENE}.set_planet",
-         f"{_SCENE}.set_gravity"],
+         f"{_SCENE}.set_gravity", f"{_SCENE}.planet_refusal"],
         [f"{_FINITE}test_newtons_gravitation_at_once_is_refused_and_gravity_at_light_speed_"
          "offered",
-         f"{_RSCENE}test_relativity_is_chosen_before_a_run_and_refuses_a_planets_pull"],
+         f"{_RSCENE}test_relativity_is_chosen_before_a_run_and_takes_a_planets_weak_field",
+         "tests/test_tier15a_relaxation.py::test_a_strong_planet_field_is_refused_past_the_"
+         "model_tolerance"],
     ),  # fmt: skip
     Assumption(
         "A13.19",
@@ -1635,7 +1642,7 @@ TIER13B_ASSUMPTIONS = (
         "body's model error and the moment it passed the scene's model tolerance.",
         [f"{_SCENE}.set_relativity", f"{_REL}.newtonian_domain"],
         [f"{_RSCENE}test_newtons_electron_is_flagged_outside_his_domain_at_four_and_a_half_hundredths_of_c",
-         f"{_RSCENE}test_relativity_is_chosen_before_a_run_and_refuses_a_planets_pull"],
+         f"{_RSCENE}test_relativity_is_chosen_before_a_run_and_takes_a_planets_weak_field"],
     ),  # fmt: skip
     Assumption(
         "A13.20",

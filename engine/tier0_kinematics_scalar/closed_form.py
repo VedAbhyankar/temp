@@ -118,4 +118,5 @@ def _real_roots(p, q, r):
     root = sqrt(discriminant)
     # k adds two numbers of one sign, so neither root comes from cancellation.
     k = -0.5 * (q + root) if q.value >= 0.0 else -0.5 * (q - root)
-    return sorted([k / p, r / k])
+    # A0.27: the roots are ordered by nominal value; < would refuse two roots whose ranges overlap (A0.11)
+    return sorted([k / p, r / k], key=lambda root: root.value)

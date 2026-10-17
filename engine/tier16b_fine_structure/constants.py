@@ -3,6 +3,7 @@ Phys. 93, 025010, 2021); the measured levels are NIST's Atomic Spectra Database,
 (Kramida et al., 2024), H I, retrieved 2026-10-12 (the figures tier14b's balmer.py holds).
 """
 
+from engine.tier0_kinematics_scalar.records import G_FACTOR_ANOMALY
 from engine.tier14b_atom.constants import FINE_STRUCTURE, PROTON_ELECTRON_MASS_RATIO, RYDBERG_INFINITE
 
 ALPHA = FINE_STRUCTURE  # alpha = 7.297 352 5693(11) x 10^-3, CODATA 2018
@@ -28,9 +29,10 @@ LEVEL_3P32_CM = 97492.319611
 NIST_SPLITTING_CM = LEVEL_2P32_CM - LEVEL_2P12_CM  # 0.3658881 cm^-1
 NIST_SPLITTING_SIGMA_CM = 5e-7
 
-# The electron's magnetic moment anomaly a_e = (g_s - 2) / 2, CODATA 2018: 1.159 652 181 28(18) x
-# 10^-3. Taken as measured here; Tier 17b derives it (the anomaly) from the radiative corrections.
-ELECTRON_ANOMALY = 1.15965218128e-3
+# The electron's magnetic moment anomaly a_e = (g_s - 2) / 2: the one record every tier reads, Fan et al. 2023,
+# 1.159 652 180 59(13) x 10^-3 (Tier 0's records.G_FACTOR_ANOMALY, re-opening 30). Taken as measured here; Tier 17b
+# derives it from the radiative corrections.
+ELECTRON_ANOMALY = G_FACTOR_ANOMALY.value.value
 
 # The Lamb shift 2S1/2 - 2P1/2, MHz: the measurement of Lundeen and Pipkin, Phys. Rev. Lett. 46, 232
 # (1981), doi 10.1103/PhysRevLett.46.232 (the DOI checked by Crossref: Lundeen and Pipkin, "Measurement

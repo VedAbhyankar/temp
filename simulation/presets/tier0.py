@@ -10,18 +10,29 @@ from engine.tier0_kinematics_scalar.quantity import (
     SECOND,
     decimal,
 )
+from engine.tier1_vectors.vector import Vector2
+from engine.tier2_dynamics.units import KILOGRAM
 from simulation.presets.preset import Preset
+from simulation.uniform_field import uniform_field_model_error
 
 
 def ball_drop(scene):
+    scene.set_axes(2)
     scene.set_step_size(decimal("0.001", SECOND))
-    ball = scene.add_object(
+    scene.set_planet("earth")  # the planet's real pull, no uniform field (item 72)
+    ball = scene.add_body(
         "Ball",
-        x=decimal("20", METRE),
-        v=0.0 * METRE_PER_SECOND,
-        a=decimal("-9.8", METRE_PER_SECOND_SQUARED),
+        x=Vector2(0.0 * METRE, decimal("20", METRE)),
+        v=Vector2(0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+        mass=decimal("1", KILOGRAM),
     )
-    scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE))
+    scene.carry_model_error(
+        "the uniform field over the drop",
+        uniform_field_model_error(decimal("20", METRE), "earth"),
+        "first omitted term",
+        "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
+    )
+    scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE, axis=1))
 
 
 def car_from_rest(scene):

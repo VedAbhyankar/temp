@@ -803,7 +803,8 @@ def test_newtons_eotvos_ratio_for_the_hammer_and_the_feather_meets_both_tests():
     assert pendulums["sigma"] is None and pendulums["basis"] == "upper limit"
     assert pendulums["measured"]["value"] == 1e-3 and pendulums["separation"] < 1e-12
     assert row["verdict"] == "agrees" and row["statistical"]
-    assert abs(row["prediction"]["value"]) <= row["prediction"]["radius"] < 1e-15
+    # The prediction's radius is the proven outward end (F12b): 1.2304e-15 measured.
+    assert abs(row["prediction"]["value"]) <= row["prediction"]["radius"] < 1.3e-15
     assert abs(row["sigma"]["value"] - 2.7459e-15) < 1e-19 and 0.59 < row["separation"] < 0.6
     scene = ran(preset.key)
     assert len({o.noticed.value for o in scene.occurrences()}) == 1  # one step lands all three

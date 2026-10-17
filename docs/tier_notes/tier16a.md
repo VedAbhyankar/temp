@@ -118,6 +118,9 @@ At p = 0 the position oscillates at 2mc²/ħ with the amplitude ħ/2mc, which is
 
 ### The packet's numbers
 
+Every figure of this section and of the Klein step's is computed in binary64 floats and Python's `complex` and is
+an estimate; no range is proven for it (`docs/rigor/tier16a_audit.md`, "For the gate").
+
 The packet is a Gaussian of width σ = 6, centred at L/2 on a periodic grid of 192 points over L = 96, with spinor (1,1)/√2 and no projection. The sampling is 61 times from 0 to 30. The measured values are:
 
 - the dominant frequency 2.00645, against 2 (a difference of 0.32%, inside the test's 1%);
@@ -191,7 +194,8 @@ A second representation of the step, with V0/2 at the grid point x = 48, converg
 
 The packet's energy spread is resolved by the study. The single-energy value is R(2) = (7 − 3√5)/2 = 0.145898, and the packet's average R̄ lies 0.0015 above it, since R(E) falls as E rises and the spread samples the curve on both sides. The extrapolation agrees with R̄ to 10⁻⁶ and differs from R(2) by 1500 times that. The packet holds no negative energy at the start, since each mode is projected onto P_+; the negative-energy states it reaches on the right of the step are the transmitted wave itself, whose share is T.
 
-The study ran a copy of `klein.scatter` written with fast transforms, outside the repository; at dx = 0.25 and 0.5 it gives the module's values to the printed digits. The order 2 is observed in the table. It is not derived here, and no bound on the grid error is claimed: the grid samples a step, and the spinor's derivative jumps there, so the spectral sums converge only algebraically.
+The study ran a copy of `klein.scatter` written with fast transforms, outside the repository, so its table cannot be
+reproduced from the repository and stands as an estimate until the copy is added (open); at dx = 0.25 and 0.5 it gives the module's values to the printed digits. The order 2 is observed in the table. It is not derived here, and no bound on the grid error is claimed: the grid samples a step, and the spinor's derivative jumps there, so the spectral sums converge only algebraically.
 
 The test `test_the_extrapolated_reflection_of_a_dirac_packet_matches_the_formula` runs the module at dx = 0.25 and 0.125 with dt = 0.1, extrapolates with the order 2 and checks the result against R̄. With dt = 0.1 the splitting adds 1.4 × 10⁻⁴ at dx = 0.25 and 2 × 10⁻⁵ at dx = 0.125. The study puts the extrapolation from this pair 2.8 × 10⁻⁴ below R̄ (an estimate, the next term of the grid error), and the test allows three times that. It is marked slow: with the naive transforms the two runs take about two minutes.
 

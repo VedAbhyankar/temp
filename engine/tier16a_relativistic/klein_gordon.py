@@ -25,7 +25,7 @@ from engine.tier11a_charge.units import SPEED_OF_LIGHT
 from engine.tier14a_waves_of_matter.constants import ELECTRON_MASS, HBAR
 
 C = SPEED_OF_LIGHT.value  # m/s, exact (A11.2)
-M_E = ELECTRON_MASS.value  # kg, CODATA 2018
+M_E = ELECTRON_MASS.value  # kg, CODATA 2022's midpoint (Tier 0's record, read by engine/tier11a_charge/units.py)
 HBAR_J = HBAR.value  # J s, exact (A14a.4)
 
 

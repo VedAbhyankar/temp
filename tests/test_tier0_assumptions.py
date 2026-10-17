@@ -156,3 +156,38 @@ def test_an_acceleration_changed_between_steps_holds_the_exact_motion():
         rocket.step(dt)
         assert abs(Fraction(rocket.x.value) - exact_x) <= Fraction(rocket.x.radius)
         assert abs(Fraction(rocket.v.value) - exact_v) <= Fraction(rocket.v.radius)
+
+
+# --- creative mode, sprint C3: which assumptions can be lifted (A0.49) -------------------------
+
+# docs/plans/creative_mode.md, section 2: the Tier 0 ids no mode lifts, each with what it protects
+NEVER_LIFTED = (
+    "A0.2", "A0.4", "A0.5", "A0.6", "A0.7", "A0.8", "A0.9", "A0.10", "A0.11", "A0.12", "A0.15",
+    "A0.16", "A0.20", "A0.21", "A0.41", "A0.42", "A0.44", "A0.48", "A0.49",
+)  # fmt: skip
+
+
+def test_an_assumption_is_liftable_only_once_a_sprint_has_classified_it():
+    by_id = {a.id: a for a in ASSUMPTIONS}
+    assert all(a.liftable is False for a in ASSUMPTIONS if a.id in NEVER_LIFTED)
+    for assumption_id in NEVER_LIFTED:
+        assert assumption_id in by_id, assumption_id
+    for a in ASSUMPTIONS:  # the slot's default keeps every unclassified id held
+        assert a.liftable in (True, False)
+    from engine.tier0_kinematics_scalar.assumptions import Assumption
+
+    assert Assumption("A0.99", "t", "s", [], []).liftable is False
+    assert Assumption("A0.99", "t", "s", [], [], liftable=True).liftable is True
+
+
+def test_the_one_named_check_and_the_one_thread_are_assumption_a0_49():
+    by_id = {a.id: a for a in ASSUMPTIONS}
+    check = by_id["A0.49"]
+    assert any(code.endswith("enforcement.enforce") for code in check.enforced_by)
+    assert any("enforcement.lifting" in code for code in check.enforced_by)
+    assert any("test_tier0_enforcement.py" in test for test in check.checked_by)
+    assert any("no_module_imports_a_thread_or_process_library" in test for test in check.checked_by)
+    assert "one thread" in check.statement and "regime" in check.statement
+    # A0.4 keeps its sentence and gains the regime, its one state between calls
+    assert "enforcement regime" in by_id["A0.4"].statement
+    assert "bit for bit" in by_id["A0.4"].statement
