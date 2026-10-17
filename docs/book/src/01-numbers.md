@@ -66,6 +66,8 @@ A written decimal read as a range, at two magnifications. Top: the line from 0 t
 
 A computer's rulers are binary: their ticks halve, the half, then the quarters between, then the eighths ({{ref:fig:ruler}}). A number written with k binary places after the point, $0.b_1 b_2 … b_k$ in base two, is a tick of the ruler of spacing 2⁻ᵏ, and its value is the sum of the places that hold a 1, $b_1/2 + b_2/4 + … + b_k/2^k$; 3/8 = 0.011₂ is one. A tenth is on none of these rulers. If 1/10 were k/2ᵐ for whole numbers k and m, then 2ᵐ = 10k would be a multiple of 5. The powers of two leave the remainders 1, 2, 4, 3, 1, 2, 4, 3, … on division by 5, the cycle repeating because each remainder is twice the last reduced by 5, and 0 is never among them.
 
+The same holds of every fraction whose denominator, in lowest terms, has a factor other than 2, and the converse of the rule for ticks shows it. It rests on a property of whole numbers. Let p and q be whole numbers with no common factor above 1, and among all the positive numbers of the form a p + b q, with a and b whole numbers of either sign, let d be the least. Divide p by d: p = k d + r with 0 ≤ r < d. Then r = p − k(a p + b q) is again of the form a p + b q, and it is smaller than d, so it is not positive: r = 0, and d divides p. In the same way d divides q, so d = 1, and 1 = a p + b q for some a and b. Now suppose q divides p Q. Then Q = a p Q + b q Q, a sum of two multiples of q, so q divides Q. Applied to a tick: if p/q in lowest terms equals k/Q, then p Q = k q, q divides p Q, and so q divides Q. A fraction in lowest terms therefore stands on the ruler of spacing 1/Q exactly when its denominator divides Q. On the binary ruler of spacing 2⁻ᵐ this asks q to divide 2ᵐ. An odd prime r dividing q would then divide 2 × 2ᵐ⁻¹, and by the same property, since r shares no factor with 2, it would divide 2ᵐ⁻¹, and so on down to 2, which it cannot divide. The denominator has no odd prime factor: a fraction in lowest terms stands on some binary ruler exactly when its denominator is a power of two.
+
 ::: figure ruler
 {{svg:ch01.binary_ruler}}
 The binary ruler halves its spacing at each level, and 1/10 falls between two ticks at every level. The ticks from 0 to 1 are drawn to 1/64, each level half as tall as the level before; 1/10 is the dashed upright line. Below, 1/10 cut after 4, 5, 8 and 23 binary places, worked in exact fractions: each cut is the tick just below 1/10 on the ruler of that level. The 23-place cut, 838860/2²³ = 0.0999999046, is the Patriot's register.
@@ -147,6 +149,8 @@ The *quantity* is what the machine knows about the real number once it has store
 
 A range written on a page in the form v ± r must hold the range the machine holds. The radius is written to two significant digits, as the international *Guide to the Expression of Uncertainty in Measurement* recommends for an uncertainty,[@jcgm2008gum, 7.2.6] and both figures are chosen so that the written stretch [v − r, v + r], read back exactly, holds the two stored ends; the radius is rounded up to its two digits. Written with the value to seventeen significant figures, the quantity above reads {{eval:ch01.written(ch01.g_quantity())}}; written to six, {{eval:ch01.written(ch01.g_quantity(), "g")}}. The second radius is larger because the shorter midpoint, 9.80665, lies a little above the middle of the range, so the written stretch must reach farther below it. Both hold the range, and both hold the real number.
 
+The written stretch holds the stored one, and the proof is short. A quantity stored with ends l and u is written m′ ± r′, where m′ is the value printed to the digits chosen and r′ a two-digit decimal. The text stands for the stretch [m′ − r′, m′ + r′]. Every x in [l, u] has x − m′ ≤ u − m′ and m′ − x ≤ m′ − l, so |x − m′| is at most the larger of u − m′ and m′ − l. Rounding that larger distance up to two significant digits gives an r′ at least as large, and then every x in [l, u] lies within r′ of m′: the written stretch holds the stored one. The comparison is made in exact fractions, since m′, l and u are all exact rationals, so no rounding enters the proof. When the larger distance exceeds the size of m′, the range holds zero and numbers of either sign, and it is written as |x| ≤ B with B the larger of |l| and |u|, rounded up, which holds every x in [l, u] since |x| is at most the larger of |l| and |u| there.
+
 The four forms answer four questions. The real number is what the definition fixes. The decimal is how the definition is written. The float is what the machine stores and computes with. The quantity is what the machine knows about the real number after storing it: a stretch that holds it, with its unit.
 
 ::: sim
@@ -222,7 +226,19 @@ Archimedes{{index:Archimedes}} applied the bracketing to the circle, in Proposit
 
 > The ratio of the circumference of any circle to its diameter is less than 3 1/7 but greater than 3 10/71.[@archimedes-circle, Prop. 3, 93]
 
-{{chronology:archimedes-circle}}He drew regular polygons of 96 sides outside and inside a circle, starting from the hexagon and doubling the number of sides four times ({{ref:fig:archimedes}}). The circle's circumference lies between the two perimeters, and he bounded each perimeter by a ratio of whole numbers, worked by hand at every doubling: the inscribed 96-gon's perimeter exceeds the diameter in the ratio 6336 : 2017¼, and the circumscribed one's falls short of the ratio 14688 : 4673½.[@archimedes-circle, 95–98] Each square root along the way is replaced by a fraction on the safe side. He starts from 265/153 < √3 < 1351/780, with no word on how he found them,[@archimedes-circle, 93–95] and uses the lower bound where the circumscribed polygon needs a quantity too small and the upper one where the inscribed polygon needs a quantity too large, so that every rounding widens the bracket. Each time he replaced a number he could not compute exactly by one he could, he moved it outward, away from the side the bound protects. The table maps the statement to its modern form.
+{{chronology:archimedes-circle}}He drew regular polygons of 96 sides outside and inside a circle, starting from the hexagon and doubling the number of sides four times ({{ref:fig:archimedes}}). The circle's circumference lies between the two perimeters, and he bounded each perimeter by a ratio of whole numbers, worked by hand at every doubling: the inscribed 96-gon's perimeter exceeds the diameter in the ratio 6336 : 2017¼, and the circumscribed one's falls short of the ratio 14688 : 4673½.[@archimedes-circle, 95–98] Each square root along the way is replaced by a fraction on the safe side. He starts from 265/153 < √3 < 1351/780, with no word on how he found them,[@archimedes-circle, 93–95] and uses the lower bound where the circumscribed polygon needs a quantity too small and the upper one where the inscribed polygon needs a quantity too large, so that every rounding widens the bracket. Each time he replaced a number he could not compute exactly by one he could, he moved it outward, away from the side the bound protects.
+
+His numbers can be followed doubling by doubling. For the outer polygons he bounds the ratio of the circle's radius to the polygon's half-side from below, by a ratio of whole numbers over 153; for the inner ones he bounds the ratio of a chord to the side it subtends from above. Both ratios are, in modern terms, the cotangent of the half-angle a side subtends at the centre, cot(π/n) for a polygon of n sides, and each doubling takes the bound at n sides to one at 2n by the theorem that the bisector of an angle of a triangle divides the opposite side in the ratio of the sides about the angle, with a square root bounded on the safe side at every stage.[@archimedes-circle, 94–98] The table gives his figures as Heath prints them, each beside the cotangent it bounds, worked to seven places.
+
+| Sides | Outside: radius to half-side, more than | cot(π/n) | Inside: chord to side, less than |
+|---|---|---|---|
+| 6 | 265 : 153 = {{eval:ch01.arch(0, 1)}} | {{eval:ch01.arch(0, 2)}} | 1351 : 780 = {{eval:ch01.arch(0, 3)}} |
+| 12 | 571 : 153 = {{eval:ch01.arch(1, 1)}} | {{eval:ch01.arch(1, 2)}} | 2911 : 780 = {{eval:ch01.arch(1, 3)}} |
+| 24 | 1162⅛ : 153 = {{eval:ch01.arch(2, 1)}} | {{eval:ch01.arch(2, 2)}} | 1823 : 240 = {{eval:ch01.arch(2, 3)}} |
+| 48 | 2334¼ : 153 = {{eval:ch01.arch(3, 1)}} | {{eval:ch01.arch(3, 2)}} | 1007 : 66 = {{eval:ch01.arch(3, 3)}} |
+| 96 | 4673½ : 153 = {{eval:ch01.arch(4, 1)}} | {{eval:ch01.arch(4, 2)}} | 2016⅙ : 66 = {{eval:ch01.arch(4, 3)}} |
+
+Every outer figure lies below the cotangent and every inner one above it, at each of the five stages: the bracket holds at every step of the computation, and it narrows as the polygons close on the circle. Where he simplified a ratio along the way (5924¾ : 780 to 1823 : 240, 3661 9/11 : 240 to 1007 : 66), he chose the new terms so that the bound stayed on its side. From the last row, the outer 96-gon's perimeter is to the diameter less than 96 × 153 : 4673½ = 14688 : 4673½, and the inner one's more than 96 × 66 : 2017¼ = 6336 : 2017¼, the chord's own ratio to the diameter bounded from 2016⅙ by one more square root. The next table maps the statement to its modern form.
 
 | In Archimedes's proposition | In modern form | What changes |
 |---|---|---|
@@ -407,136 +423,6 @@ A range can also hold the truth and be too wide to use. The difference of two de
 The question the chapter opened with has its answer, and the answer has its edges. A number that is to be trusted carries its range, the two ends that hold its exact value, kept true through every operation by rounding outward; it carries its dimension, in one unit; and if it was measured, it carries its standard uncertainty, which makes every verdict on it a statement of probability. The range does not know where its number came from, and it widens wherever a computation repeats a quantity or cancels one against another. The Patriot's clock, with its tenth held as a range, would have shown nearly half a second of doubt after a hundred hours, and the orbiter's file, with one unit per dimension, could not have been read in the wrong one.
 
 None of this yet says anything about motion. A falling body's place changes at every instant, and a computer can only take steps. {{ref:ch:2}} opens on a page of Galileo's{{index:Galilei, Galileo}} working notes, eight distances measured four hundred years ago without a digit of stated error, and asks what law a falling body obeys, and how a computation that takes steps can follow it with a bound on how far its steps have strayed.
-
-## The mathematics of the chapter {#sec:mathematics}
-
-Two results the chapter uses are proved here in full, since their proofs would have broken the line of the argument where they were used.
-
-The first says which fractions stand on a ruler's ticks. {{ref:sec:line}} showed that p/q is a tick of the ruler of spacing 1/Q when q divides Q, and that 1/10 is on no binary ruler. The converse of the first, for a fraction in lowest terms, rests on a property of whole numbers. Let p and q be whole numbers with no common factor above 1, and among all the positive numbers of the form a p + b q, with a and b whole numbers of either sign, let d be the least. Divide p by d: p = k d + r with 0 ≤ r < d. Then r = p − k(a p + b q) is again of the form a p + b q, and it is smaller than d, so it is not positive: r = 0, and d divides p. In the same way d divides q, so d = 1, and 1 = a p + b q for some a and b. Now suppose q divides p Q. Then Q = a p Q + b q Q, a sum of two multiples of q, so q divides Q. Applied to a tick: if p/q in lowest terms equals k/Q, then p Q = k q, q divides p Q, and so q divides Q. A fraction in lowest terms therefore stands on the ruler of spacing 1/Q exactly when its denominator divides Q. On the binary ruler of spacing 2⁻ᵐ this asks q to divide 2ᵐ. An odd prime r dividing q would then divide 2 × 2ᵐ⁻¹, and by the same property, since r shares no factor with 2, it would divide 2ᵐ⁻¹, and so on down to 2, which it cannot divide. The denominator has no odd prime factor: a fraction in lowest terms stands on some binary ruler exactly when its denominator is a power of two.
-
-The second says that a written range holds the stored one. A quantity stored with ends l and u is written m′ ± r′, where m′ is the value printed to the digits chosen and r′ a two-digit decimal. The text stands for the stretch [m′ − r′, m′ + r′]. Every x in [l, u] has x − m′ ≤ u − m′ and m′ − x ≤ m′ − l, so |x − m′| is at most the larger of u − m′ and m′ − l. Rounding that larger distance up to two significant digits gives an r′ at least as large, and then every x in [l, u] lies within r′ of m′: the written stretch holds the stored one. The comparison is made in exact fractions, since m′, l and u are all exact rationals, so no rounding enters the proof. When the larger distance exceeds the size of m′, the range holds zero and numbers of either sign, and it is written as |x| ≤ B with B the larger of |l| and |u|, rounded up, which holds every x in [l, u] since |x| is at most the larger of |l| and |u| there.
-
-## Problems
-
-::: problem binary-steps conceptual
-A running sum of 0.125 s steps keeps exact time for a million steps, and a running sum of 0.1 s steps drifts at once. Which property of the step decides this?
-::: shows
-That a fraction in lowest terms is a binary64 number (within range and precision) exactly when its denominator is a power of two ({{ref:sec:mathematics}}); that 0.125 = 1/8 is one, so every partial sum k/8 below 2⁵⁰ is itself exact and no addition rounds; and that 1/10 has the factor 5 in its denominator, so its stored value is already off and every addition can round.
-:::
-
-::: problem four-forms conceptual
-Carry 0.1 s through the four forms of {{ref:sec:four}}: name the exact real, the written decimal, the binary64 float and the quantity, and say which of them the Patriot's register held.
-::: shows
-The real 1/10; the string 0.1; fl(0.1) = 3602879701896397/2⁵⁵, {{eval:number(ch01.tenth_gap()[0], 3)}} above 1/10; the quantity, from the float below fl(0.1) to the float above, {{eval:ch01.ends(ch01.tenth())}} s; and that the register held a fifth object, the 23-place cut 0.1 × (1 − 2⁻²⁰), below the real by 9.54 × 10⁻⁸, with no range at all.
-:::
-
-::: problem overlap conceptual
-Two ranges overlap. Does it follow that the numbers they stand for are equal? Two ranges are disjoint. Does it follow that the numbers differ?
-::: shows
-The asymmetry of the agreement condition, equation {{num:eq:agree}}: disjoint ranges prove a difference, since each holds its exact value; overlapping ranges prove nothing either way, and show only that the computation found no difference at its precision.
-:::
-
-::: problem units conceptual
-The Mars Climate Orbiter's impulses had the right dimension and the wrong unit. Give another pair of units of one dimension that could be confused in the same way, and state the rule of units that prevents the confusion.
-::: shows
-Any two units of one dimension (feet and metres, hours and seconds, electronvolts and joules), and the rule of one unit per dimension, under which a value in another unit can enter only through a conversion written out.
-:::
-
-::: problem cancel conceptual
-Explain why the Patriot's clock error was harmless while both pulse times were converted the same way, and why it mattered once they were converted differently.
-::: shows
-That both readings lost the same fraction 2⁻²⁰ of their value, so their difference was short by 2⁻²⁰ of itself, about a microsecond in a second; and that with one reading chopped and the other converted accurately, the difference carried the whole loss of the chopped reading, 0.34 s after 100 hours.
-:::
-
-::: problem dirichlet conceptual
-Say what Dedekind, Cantor, Heine, Weierstrass and Dirichlet each contributed to the arithmetic of the real numbers, by the sources of {{ref:sec:reals}}.
-::: shows
-Dedekind's cuts (found 1858, published 1872); Cantor's sequences of rationals whose terms draw together (1872) and his nested intervals (1874); Heine's account of 1872 built on Cantor's sequences and on Weierstrass's lectures; Weierstrass's own theory, spread through lectures and notes and unpublished by him; and Dirichlet's remark, reported by Dedekind, that every theorem of analysis can be expressed as one about natural numbers, with no construction of his own.
-:::
-
-::: problem ulp-tenth derivation
-Find ulp(0.1) in binary64 from equation {{num:eq:ulp}}, and show that fl(0.1) lies within half an ulp of 1/10. Then find ulp(0.1) and fl(0.1) in the toy format of {{ref:fig:binades}}.
-::: shows
-That 0.1 lies between 2⁻⁴ and 2⁻³, so ulp(0.1) = 2⁻⁵⁶ = 1.39 × 10⁻¹⁷, and |fl(0.1) − 1/10| = 5.55 × 10⁻¹⁸ < 6.94 × 10⁻¹⁸; and that in the toy format 0.1 lies below ¼ among the subnormal numbers, spaced 1/16, so fl(0.1) = 1/8 by rounding to nearest, an error of 0.025, 0.4 of the spacing.
-:::
-
-::: problem ties derivation
-Round 2⁵³ + 1, 2⁵³ + 3, 2⁵³ + 5 and 2⁵³ + 7 to binary64 by the rule of ties to even, and show that the four roundings sum to zero. What would they sum to if every tie were rounded up? What range must a quantity give the exact integer 2⁵³ + 1?
-::: shows
-That the spacing at 2⁵³ is 2, so each lies halfway between two floats; 2⁵³ + 1 goes down to 2⁵³ (−1), 2⁵³ + 3 up to 2⁵³ + 4 (+1), 2⁵³ + 5 down to 2⁵³ + 4 (−1), 2⁵³ + 7 up to 2⁵³ + 8 (+1), each to the float whose significand is even; the sum 0; +4 with every tie rounded up; and a range from the float 2⁵³ to the float 2⁵³ + 2, which holds it, written {{eval:ch01.written(ch01.big_integer(), ".17g")}}.
-:::
-
-::: problem archimedes-root derivation
-Show that 265/153 < √3 < 1351/780, the bounds Archimedes used without explanation, by squaring, and find how far each lies from √3. Then show that the range [223/71, 22/7] has the midpoint 3.141851 and the radius 0.001006, and that it holds π.
-::: shows
-265² = 70225 < 3 × 153² = 70227 and 1351² = 1825201 > 3 × 780² = 1825200; the distances 2.5 × 10⁻⁵ and 4.9 × 10⁻⁷; the midpoint (223/71 + 22/7)/2 = 3123/994 and the radius 1/994, with |π − 3123/994| = 2.6 × 10⁻⁴ < 1/994.
-:::
-
-::: problem dedekind-map derivation
-Show that Dedekind's map, equation {{num:eq:dedekind}}, satisfies y − x = 2x(D − x²)/(3x² + D) and D − y² = (D − x²)³/(3x² + D)², so that for x > 0 with x² < D the number y is larger than x and still below √D. Apply it to D = 3 from x = 17/10.
-::: shows
-The two identities expanded; their signs for x² < D; and y = 17(289 + 900)/(10(867 + 300)) = 20213/11670 = 1.7320480…, whose square falls short of 3 by about 9.8 × 10⁻⁶.
-:::
-
-::: problem corners derivation
-Find the range of the product of a = −1 ± 2 and b = 3 ± 1 by the corner rule, equation {{num:eq:product-ends}}, and say which corner gives each end. Then find the ends of a difference a − b from equation {{num:eq:sum-ends}}.
-::: shows
-The ends [−3, 1] and [2, 4]; the corners −6, −12, 2 and 4, so the range [−12, 4], the lower end from $l_a$ $u_b$ and the upper from $u_a$ $u_b$, as the quantities give it, {{eval:ch01.ends(ch01.corner_example(), 3)}}; and the difference [$l_a$ − $u_b$, $u_a$ − $l_b$] = [−7, −1].
-:::
-
-::: problem pendulum-dimensions derivation
-Suppose that the period T of a pendulum depends on its length L, the acceleration g of falling bodies and the mass m of its bob. Show by matching dimensions, as in equation {{num:eq:dimension-match}}, that T = C √(L/g) and that the mass cannot enter. What does the argument leave undetermined, and why can the amplitude of the swing enter without changing the dimensions?
-::: shows
-The exponents of L, T and M matched separately, with the mass's exponent forced to zero because no other quantity carries kilograms; the undetermined dimensionless C; and that an amplitude given as an angle is dimensionless, so C may depend on it (as {{ref:ch:13}} shows it does).
-:::
-
-::: problem sum-clock derivation
-Unroll equation {{num:eq:sum-step}} to obtain equation {{num:eq:sum-bound}}, and show that the bound exceeds the product clock's one rounding, half an ulp of n d, by a factor that grows in proportion to n.
-::: shows
-The sum Σ k (1 + u)ⁿ⁻ᵏ written out from n applications of the step, each factor (1 + u)ⁿ⁻ᵏ at most (1 + u)ⁿ, and Σ k = n(n + 1)/2; half an ulp of n d bounded by u n d; and the ratio (1 + u)ⁿ (n + 1)/2.
-:::
-
-::: problem log-estimate estimate
-On a logarithmic scale with decades 50 mm long, how far apart are the marks for the Earth's mean radius, 6.371 × 10⁶ m, and the Moon's mean distance, 3.844 × 10⁸ m? Read the distance back as a ratio.
-::: shows
-log₁₀(3.844 × 10⁸/6.371 × 10⁶) = log₁₀ 60.34 = 1.781 decades, 89 mm; and $10^{1.781}$ = 60.4, the Moon at about sixty Earth radii.
-:::
-
-::: problem drift-estimate estimate
-A computation steps a clock by 0.01 s with t ← t + dt in binary64. Estimate from equation {{num:eq:sum-bound}} after how many steps its accumulated rounding could reach 1 ms, and how long a run that is; then compare with the clock of {{ref:fig:clock-applet}}.
-::: shows
-A step count of order 10⁷ from u d n²/2 = 10⁻³ s with d = 0.01 s (n ≈ 4 × 10⁷, about 4.2 × 10⁵ s, nearly five days of simulated time), and the observation that the applet's error is smaller, because roundings of opposite sign cancel.
-:::
-
-::: problem closing-speed estimate
-The GAO's table gives a range-gate shift of 687 m after 100 hours, when the time's inaccuracy was 0.3433 s. Treating the shift as the inaccuracy times the speed at which the target closed, find that speed and compare it with the report's figure of Mach 5, 3750 miles an hour.
-::: shows
-A closing speed of 687/0.3433 = 2.0 km/s, set beside 3750 miles an hour = 1.68 km/s, and the remark that the report does not say which speed its table assumed.
-:::
-
-::: problem chopped-range estimate
-Hold the Patriot's tenth as the range of its two ticks, [838860/2²³, 838861/2²³] s, and find the clock's range after 8 hours. At 3750 miles an hour, how far could the Scud have moved in the width of that range?
-::: shows
-After 288 000 tenths the range {{eval:ch01.ends(ch01.chopped_clock(8), 10)}} s, of width 288 000 × 2⁻²³ = 0.034 s, which holds the exact 28 800 s; and 0.034 s × 1676.4 m/s, about 58 m, against the 55 m the GAO prints for the gate's shift at 8 hours.
-:::
-
-::: problem drop-ranges computational
-Evaluate `sqrt(2 * quoted("20.000", METRE) / decimal("9.80665", METRE_PER_SECOND_SQUARED))` in Python, with `quoted`, `decimal` and `sqrt` from the arithmetic of {{ref:sec:ranges}}, and compare the range with that of {{ref:ex:fall-time}} for h = 20 m ± 5 mm.
-::: shows
-The height read to the millimetre, {{eval:ch01.written(ch01.quoted_height(), "g")}}; the fall time {{eval:ch01.ends(ch01.fall_time_quoted(), 8)}} s, ten times narrower than with 5 mm, since a square root halves a relative spread and the spread of h is ten times smaller.
-:::
-
-::: problem dependency computational
-In Python, with `x = Quantity(2.0, METRE, 0.1)`, evaluate `x - x`, `x * 1.0 - x` and `(x + x) - 2 * x`, and account for each range.
-::: shows
-Zero exactly for the first (one number less itself), {{eval:ch01.written(ch01.dependency()[1])}} for the second (two ranges of 0.1 m laid end to end, and the rounding of the ends), and {{eval:ch01.written(ch01.dependency()[2])}} for the third (two ranges of 0.2 m), each a true range that forgets where its operands came from.
-:::
-
-::: problem summed-decimals computational
-Add `decimal("0.1", SECOND)` to a running total 10⁵ times, and compare the result's radius with that of `100000 * decimal("0.1", SECOND)`. Which is wider, by roughly how much, and why do both hold the exact 10⁴ s?
-::: shows
-The sum's radius, {{eval:number(ch01.ia_summation_rows()[-1][3], 2)}} s, against the product's, {{eval:number((100000 * ch01.tenth()).radius, 2)}} s; the explanation that every addition in the loop rounds both ends outward on a growing total, by equation {{num:eq:sum-ends}}, while the product rounds once; and that both ranges hold their exact values by the inclusion property, so both hold 10⁴ s.
-:::
 
 ## Further reading
 
