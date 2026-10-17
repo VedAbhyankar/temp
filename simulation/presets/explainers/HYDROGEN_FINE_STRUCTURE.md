@@ -6,6 +6,8 @@ Schrödinger's levels depend on n alone, so the n = 2 doublet of hydrogen, 2P3/2
 
 ### The calculator's answer
 
+Every figure below is computed in binary64 from the closed forms of `engine/tier16b_fine_structure`: an estimate. A splitting is a difference of two energies about 10⁵ times larger, which costs about five of binary64's sixteen digits, so its rounding stays below 10⁻¹⁰ of it, far below the last digit shown. The distances in σ are statistical (A0.40), NIST's uncertainty with the theory's recoil and radiative scales.
+
 Schrödinger's splitting is 0 cm⁻¹ at every n (A14b.3).
 
 Dirac's levels, with the electron's mass replaced by the reduced mass μ (A16b.1), give 2P3/2 − 2P1/2 = 0.3650421 cm⁻¹, which is 10 943.688 MHz. The leading term of the expansion in α, μc²α⁴/32, gives 0.3650300 cm⁻¹, which is 10 943.32 MHz; the exact closed form differs from it by 0.36 MHz, a relative 3.3 × 10⁻⁵.

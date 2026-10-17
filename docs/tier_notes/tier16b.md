@@ -42,6 +42,8 @@ The first term α²/(2n²) is the Bohr energy of Tier 14b, a function of n alone
 
 ## The n = 2 splitting
 
+The figures of this lesson are the engine's closed forms in binary64: estimates, each splitting a difference of energies about 10⁵ times larger, so its rounding stays below 10⁻¹⁰ of it, far below the last digit shown, and the distances in σ statistical (A0.40).
+
 For n = 2, the two levels 2P3/2 and 2P1/2 have δ = 2 and δ = 1. The α⁴ bracket is (1/δ − 3/8): 1/8 for δ = 2 and 5/8 for δ = 1. The difference is
 
     E(2P3/2) − E(2P1/2) = −mc² (α⁴/16) (1/8 − 5/8) = mc² α⁴ / 32.

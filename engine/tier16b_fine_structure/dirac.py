@@ -16,6 +16,8 @@ The expansion to order alpha^4 (checked by the tests): sqrt(delta^2 - alpha^2) ~
 
 The reduced mass enters as m -> mu (a labelled approximation, A16b.1); the recoil correction is
 outside it.
+
+Every value returned is a binary64 estimate from the constants' nominal values; no range is carried (the gate review, 2026-10-17; the audit's R1 rows).
 """
 
 import math

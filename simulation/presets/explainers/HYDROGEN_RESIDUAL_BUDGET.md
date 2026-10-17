@@ -6,6 +6,8 @@ How much of NIST's 0.3658881 cm⁻¹ does each theory account for? Schrödinger'
 
 ### The calculator's answer
 
+Every figure below is computed in binary64 from the closed forms of `engine/tier16b_fine_structure`: an estimate. A splitting is a difference of two energies about 10⁵ times larger, which costs about five of binary64's sixteen digits, so its rounding stays below 10⁻¹⁰ of it, far below the last digit shown. The distances in σ are statistical (A0.40), NIST's uncertainty with the theory's recoil and radiative scales.
+
 The budget reads one line at a time, in MHz and in standard uncertainties of NIST's splitting, 14.99 kHz each.
 
 1. Schrödinger, Tier 14b (A14b.3): 0 cm⁻¹. Less NIST's 10 969.049 MHz, that is −10 969.049 MHz, or −7.3 × 10⁵ σ.

@@ -6,6 +6,8 @@ In Dirac's theory, 2S1/2 and 2P1/2 are the same level: both have n = 2 and j = 1
 
 ### The calculator's answer
 
+Every figure below is computed in binary64 from the closed forms of `engine/tier16b_fine_structure`: an estimate. A splitting is a difference of two energies about 10⁵ times larger, which costs about five of binary64's sixteen digits, so its rounding stays below 10⁻¹⁰ of it, far below the last digit shown. The distances in σ are statistical (A0.40), NIST's uncertainty with the theory's recoil and radiative scales.
+
 Dirac's shift 2S1/2 − 2P1/2 is exactly zero.
 
 The measured shift, Lundeen and Pipkin's 1981 value as CODATA 2018 quotes it, is 1057.845 MHz with a standard uncertainty of 9 kHz. The ASD's levels give 0.0352860 cm⁻¹, which is 1057.847 MHz with a standard uncertainty of about 9 kHz from the 2P1/2 level's printed 3 × 10⁻⁷ cm⁻¹.

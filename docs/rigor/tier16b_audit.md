@@ -109,3 +109,7 @@ Engine: `engine/tier16b_fine_structure/constants.py:9`, `LIGHT_CM_PER_S = 2.9979
 the name and the comment. The closed forms mix cm⁻¹ and MHz; `docs/tier_notes/tier16b.md:3` states the convention (cm⁻¹
 for levels, SI for constants), and each conversion appears in prose at `HYDROGEN_FINE_STRUCTURE.md:11`, `:13` and `:17`.
 No mismatch found by a check of each line's units.
+
+## Gate review (2026-10-17, item 110)
+
+Labelled on `prep/tier16b` (kind 2): the figures of the three explainers and the lesson are named binary64 estimates of the closed forms, and their σ distances statistical; `dirac.py` says its returns carry no range. Checked and holding: the evidence rows set each theory with its recoil and radiative scales beside NIST's figures as records with their sources (`ASD`, `LUNDEEN`), so the verdicts carry the model error; no dimension error (section (c)). Open sprints: the ASD levels, the Lamb shift and the anomaly as dataset records read by the code (section (b)); the anomaly's two editions across tiers (CODATA 2018 here, Fan et al. 2023 in 17b); α from CODATA 2022's record; `LIGHT_CM_PER_S` from the SI record; A16b.1's line with no check (R4); the closed forms as Quantities (R1).
