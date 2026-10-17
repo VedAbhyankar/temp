@@ -25,7 +25,10 @@ const F = globalThis.PhysicsTier11c;
 const hex = Q.floatHex;
 
 const dimension = ([length, time, mass = 0]) => new Q.Dimension(length, time, mass);
-const quantity = (spec) => new Q.Quantity(spec.v, dimension(spec.d), spec.r);
+// A spec with "lo" and "hi" carries its exact ends (test_book.spec_ends); otherwise value and radius.
+const quantity = (spec) => (spec.lo === undefined
+  ? new Q.Quantity(spec.v, dimension(spec.d), spec.r)
+  : Q.Quantity.fromEnds(spec.v, spec.lo, spec.hi, dimension(spec.d)));
 const vector = (specs) => new V.Vector(...specs.map(quantity));
 const figure = (q) => [hex(q.value), hex(q.radius), String(q.dimension)];
 const arrow = (v) => v.components.map(figure);
