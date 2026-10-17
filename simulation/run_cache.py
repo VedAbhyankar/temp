@@ -183,7 +183,10 @@ def cached(name, params, compute, sources=None):
     opened = set()
     with _recording_reads(opened):
         result = compute()
-    result_bytes = pickle.dumps(result)
+    try:
+        result_bytes = pickle.dumps(result)
+    except (pickle.PicklingError, AttributeError, TypeError):  # a record holding a local function
+        return result  # (a prescribed path's closure) is computed each time and not stored
     if mode == "verify" and stored is not None and (
         canonical_bytes(pickle.loads(stored["result"])) != canonical_bytes(result)
     ):  # bit for bit on the values (canonical_bytes)
