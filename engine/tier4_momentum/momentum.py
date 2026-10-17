@@ -5,9 +5,11 @@ Like Tier 3's energy, momentum is read after a step, and nothing in a step uses 
 Derivation: docs/tier_notes/tier4.md, "Momentum and the newton second" and "Impulse".
 """
 
+from engine.tier0_kinematics_scalar.enforcement import INPUT, decide, enforce
 from engine.tier0_kinematics_scalar.quantity import (
     METRE_PER_SECOND,
     SECOND,
+    Quantity,
     require,
 )
 from engine.tier1_vectors.telemetry import TELEMETRY
@@ -23,7 +25,7 @@ def of(mass, velocity, signs=POSITIVE):
 
     p = m v
     """
-    checked_vector(velocity, METRE_PER_SECOND, "a velocity")
+    checked_vector(velocity, METRE_PER_SECOND, "a velocity", "A4.1")
     return velocity * checked_mass(mass, signs)  # A2.2, as the universe has it
 
 
@@ -38,8 +40,8 @@ def total_momentum(bodies, signs=POSITIVE):
     Every collision and every pair of equal and opposite forces keeps it (A4.3).
     """
     bodies = list(bodies)
-    if not bodies:
-        raise ValueError("a total momentum needs at least one body")
+    enforce("A4.2", bool(bodies),  # an empty sum has no dimension
+            "a total momentum needs at least one body", ValueError)  # fmt: skip
     total = None
     for mass, velocity in bodies:
         p = of(mass, velocity, signs)
@@ -52,10 +54,12 @@ def impulse(force, duration):
 
     J = F dt
     """
-    checked_vector(force, NEWTON, "a force")
+    checked_vector(force, NEWTON, "a force", "A4.2")
     require(duration, SECOND, "a duration")
-    if duration.lower < 0.0:
-        raise ValueError(f"a force acts for a time that is not negative, not {duration!r}")
+    # A4.2: F dt is proven for either sign of dt, so the sign is the law's chosen domain
+    enforce("A4.2", decide(duration, ">=", Quantity(0.0, SECOND)),
+            f"a force acts for a time that is not negative, not {duration!r}",
+            ValueError, lift=INPUT)  # fmt: skip
     return force * duration
 
 

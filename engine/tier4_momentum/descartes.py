@@ -20,6 +20,7 @@ head on at unequal speeds (rules 1 to 3 give equal speeds or equal sizes only).
 Derivation and the Latin: docs/tier_notes/tier4.md, "Descartes's rules of impact".
 """
 
+from engine.tier0_kinematics_scalar.enforcement import enforce
 from engine.tier0_kinematics_scalar.quantity import Quantity
 
 RULE_6_REBOUND = 0.75  # rule 6: B rebounds with three quarters of its speed (art. 51)
@@ -88,8 +89,8 @@ def collide(ma, ua, mb, ub, least_speed, least_size):
 
 
 def _outcome(ma, ua, mb, ub, least_speed, least_size):
-    if not _above(ua - ub):  # the pair must be closing, a on the left of b
-        raise NotInTheRules(f"the bodies are not closing: u_a = {ua} and u_b = {ub}")
+    # A4.16: the pair must be closing, a on the left of b; the rules give no outcome otherwise
+    enforce("A4.16", _above(ua - ub), f"the bodies are not closing: u_a = {ua} and u_b = {ub}", NotInTheRules)
     zero = Quantity(0.0, ub.dimension)
     if _equal(ub, zero, least_speed) and _above(ua):  # b at rest, a moving toward it: B = a
         return _at_rest(ma, ua, mb, least_size)
@@ -100,7 +101,7 @@ def _outcome(ma, ua, mb, ub, least_speed, least_size):
         return _head_on(ma, ua, mb, ub, least_speed, least_size)
     if (_above(ua) and _above(ub)) or (_above(-ua) and _above(-ub)):  # both one way (art. 52)
         return _same_way(ma, ua, mb, ub, least_speed, least_size)
-    raise NotInTheRules(f"no rule for u_a = {ua} and u_b = {ub}")
+    enforce("A4.16", False, f"no rule for u_a = {ua} and u_b = {ub}", NotInTheRules)  # no outcome
 
 
 def _head_on(ma, ua, mb, ub, least_speed, least_size):
@@ -120,10 +121,9 @@ def _head_on(ma, ua, mb, ub, least_speed, least_size):
         if _above(ua + ub):  # a is the faster, B: both go on to the right
             return common, common, "3"
         return -common, -common, "3"
-    raise NotInTheRules(
-        f"head on at unequal speeds {ua} and {-ub} and unequal sizes {ma} and {mb}: "
-        "the rules give no outcome"
-    )
+    enforce("A4.16", False,  # the rules give no outcome
+            f"head on at unequal speeds {ua} and {-ub} and unequal sizes {ma} and {mb}: "
+            "the rules give no outcome", NotInTheRules)  # fmt: skip
 
 
 def _at_rest(mb, ub, mc, least_size):
