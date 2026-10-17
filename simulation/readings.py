@@ -48,6 +48,7 @@ from engine.tier5_gravitation import gravity as gravitation
 from engine.tier5_gravitation.assumptions import ASSUMPTIONS as TIER5_ENGINE
 from engine.tier6_rotation.assumptions import ASSUMPTIONS as TIER6_ENGINE
 from engine.tier9_oscillation.assumptions import ASSUMPTIONS as TIER9_ENGINE
+from engine.tier17a_fields.assumptions import ASSUMPTIONS as TIER17A_ENGINE
 from engine.tier6_rotation.shapes import Ball, Box, Disc, Dumbbell, Ring
 from engine.tier7_collision.restitution import SpeedLaw
 from engine.tier7_collision.assumptions import ASSUMPTIONS as TIER7_ENGINE
@@ -111,6 +112,7 @@ from engine.tier15b_geodesics.assumptions import ASSUMPTIONS as TIER15B_ENGINE
 from engine.tier15c_light.assumptions import ASSUMPTIONS as TIER15C_ENGINE
 from engine.tier15d_waves.assumptions import ASSUMPTIONS as TIER15D_ENGINE
 from engine.tier16a_relativistic.assumptions import ASSUMPTIONS as TIER16A_ENGINE
+from engine.tier16b_fine_structure.assumptions import ASSUMPTIONS as TIER16B_ENGINE
 from simulation import relativity as relativistic
 from simulation.scene import ScheduledForce, Watch
 
@@ -705,6 +707,7 @@ def assumptions_held():
             ("engine", 10, TIER10_ENGINE),
             ("engine", 11, TIER11A_ENGINE),
             ("engine", 9, TIER9_ENGINE),
+            ("engine", 17, TIER17A_ENGINE),
             ("engine", 11, TIER11B_ENGINE),
             ("engine", 11, TIER11D_ENGINE),
             ("engine", 12, TIER12_ENGINE),
@@ -741,6 +744,7 @@ def assumptions_held():
             ("engine", "15c", TIER15C_ENGINE),
             ("engine", "15d", TIER15D_ENGINE),
             ("engine", "16a", TIER16A_ENGINE),
+            ("engine", "16b", TIER16B_ENGINE),
         )
         for assumption in registry
     ]

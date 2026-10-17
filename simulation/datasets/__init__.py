@@ -9,6 +9,7 @@ from simulation.datasets.alternate_laws import ALTERNATE_LAWS
 from simulation.datasets.antimatter import ANTIMATTER
 from simulation.datasets.brownian import BROWNIAN
 from simulation.datasets.carbon_dioxide import CARBON_DIOXIDE
+from simulation.datasets.casimir import CASIMIR
 from simulation.datasets.cavendish import CAVENDISH
 from simulation.datasets.cavity_ghia import GHIA_1982
 from simulation.datasets.firas import FIRAS
@@ -21,7 +22,7 @@ from simulation.datasets.descents import DESCENTS
 from simulation.datasets.charges_history import COULOMB_BALANCE, GEIGER_MARSDEN, MILLIKAN_DROP
 from simulation.datasets.electron import ELECTRON
 from simulation.datasets.electron_waves import DAVISSON_GERMER_1927, TONOMURA_1989
-from simulation.datasets.hydrogen_lines import BALMER_AIR
+from simulation.datasets.hydrogen_lines import BALMER_AIR, HYDROGEN_LEVELS
 from simulation.datasets.electrostatics import INVERSE_SQUARE
 from simulation.datasets.friction import FRICTION
 from simulation.datasets.coulomb_repose import COULOMB_REPOSE
@@ -120,6 +121,7 @@ DATASETS = (
     INVERSE_SQUARE,
     ELECTRON,
     BALMER_AIR,
+    HYDROGEN_LEVELS,
     GEIGER_MARSDEN,
     COULOMB_BALANCE,
     MILLIKAN_DROP,
@@ -154,6 +156,7 @@ DATASETS = (
     TONOMURA_1989,
     HULSE_TAYLOR,
     GW150914,
+    CASIMIR,
 )
 
 

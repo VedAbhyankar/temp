@@ -131,8 +131,9 @@ detail is `docs/plans/rigor_sweep.md`, section 7). `docs/plans/status.md` gives 
 | 15c | Light: the Sun's deflection against 1919 and VLBI, the Shapiro delay against Cassini | main | On main 2026-10-17 (item 110). 2 presets. | partial Opus audit (`docs/rigor/tier15c_audit.md`); D1 fixed, D3 and the registry by the foundations lane, D5, D7, D8 labelled at the merge, the rest open |
 | 15d | Gravitational waves: the Hulse–Taylor decay, GW150914's chirp | main | On main 2026-10-17 (item 110). 2 presets. | gate audit from the tool's rows (`docs/rigor/tier15d_audit.md`); the figures moved into the record at the merge; Opus audit queued |
 | 16a | Klein–Gordon and Dirac: the relativistic dispersion, zitterbewegung, Klein's step | main | On main 2026-10-17 (item 110). Engine and tests; 0 presets. | gate audit from the tool's rows (`docs/rigor/tier16a_audit.md`); the registry rows, the edition and the labels done at the merge; Opus audit queued |
-| 16b | Hydrogen's fine structure | branch (`prep/tier16b`) | Built, physics passed review | private DFT (`mathematics_advanced.md` 2.3); gate review by lane B |
-| 17a to 17d | A lattice field, QED as calculators, lattice Monte Carlo, the standard model | branches | 17a, 17b passed review; 17c and 17d saved mid-work | gauge links (2.6); Opus audit queued |
+| 16b | Hydrogen's fine structure: Dirac's levels, the anomaly, the Lamb shift as residual | main | On main 2026-10-17 (item 110), gate-reviewed by lane B. 3 presets. | gate audit (`docs/rigor/tier16b_audit.md`); the levels, the Lamb shift and the anomaly read from records at the merge, the rest open |
+| 17a | A field on a lattice: the vacuum energy and the Casimir term | main | On main 2026-10-17 (item 110), gate-reviewed by lane B. 1 preset. | gate audit (`docs/rigor/tier17a_audit.md`); Casimir and Lamoreaux as records; the rest open |
+| 17b to 17d | QED as calculators, lattice Monte Carlo, the standard model | branches | 17a, 17b passed review; 17c and 17d saved mid-work | gauge links (2.6); Opus audit queued |
 | 18a | Cosmology: the expansion's history | branch | Built, physics passed review; galaxies as bodies cut off | Opus audit queued |
 | 19 | Stars | branch | Built, physics passed review | Opus audit queued |
 
@@ -373,6 +374,12 @@ State of the work when it stopped:
 - 2026-10-17, merge lane. Tier 16a merged from `prep/tier16a` (95ac5a3a): its assumptions joined the registry
   (they were in no table), the electron mass's edition named CODATA 2022 at `klein_gordon.py:28` and in 14a's
   constants, the lesson's float figures labelled; open: `docs/rigor/tier16a_audit.md`, its last section.
+- 2026-10-17, merge lane. Tier 16b merged from `prep/tier16b` (c15dadb9, lane B's gate review): NIST's levels and
+  Lundeen and Pipkin's Lamb shift moved from the engine's constants into the record `HYDROGEN_LEVELS`, the engine's
+  functions taking them from the caller; the anomaly read from Tier 0's one record (Fan 2023), shared with 17b;
+  open: the audit's other findings.
+- 2026-10-17, merge lane. Tier 17a merged from `prep/tier17a` (6f4401a3, lane B's gate review: Casimir 1948 and
+  Lamoreaux 1997 as records, the closed forms' figures labelled); open: `docs/rigor/tier17a_audit.md`.
 
 The other sessions of the first account, all idle (the new account cannot reach them; the owner can):
 
