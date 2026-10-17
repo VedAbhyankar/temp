@@ -10,6 +10,7 @@ The statistical sigma is the jackknife's; Onsager's value is an exact closed for
 
 from engine.tier0_kinematics_scalar.quantity import DIMENSIONLESS, SECOND, Quantity, decimal
 from engine.tier12_thermodynamics import ising_exact
+from engine.tier0_kinematics_scalar.records import Measurement, Source
 from engine.tier17c_lattice import criticality as crit
 from simulation import run_cache
 from simulation.presets.preset import Preset
@@ -43,7 +44,8 @@ def _chain_series(side):
 
 
 def _crossing(pair):
-    """The Binder crossing of two sizes with its jackknife standard error, as a Quantity."""
+    """The Binder crossing of two sizes as a Measurement of this run: its value, and the jackknife's standard error
+    as its sigma, a statistical figure and no proven range (A0.40, A12.62)."""
     def compute():
         series = {side: [_chain_series(side)[t] for t in GRID] for side in pair}
         found = crit.crossing_estimate(series, GRID, pair, blocks=BLOCKS)
@@ -51,7 +53,14 @@ def _crossing(pair):
 
     mean, error = run_cache.cached(f"tier17c crossing {pair}", {"grid": GRID, "samples": SAMPLES,
                                    "settle": SETTLE, "blocks": BLOCKS}, compute)  # fmt: skip
-    return Quantity(mean, DIMENSIONLESS, radius=error)
+    return Measurement(
+        f"Binder crossing of {pair[0]} and {pair[1]} a side, kT_c/J",
+        Quantity(mean, DIMENSIONLESS),
+        Quantity(error, DIMENSIONLESS),
+        Source("this run: Metropolis chains of engine.tier17c_lattice.criticality",
+               where=f"{SAMPLES} sweeps after {SETTLE}, at kT/J {GRID[0]} to {GRID[-1]}"),
+        basis=f"jackknife over {BLOCKS} blocks",
+    )
 
 
 def _place(scene, sides):
