@@ -422,3 +422,13 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
      provisional marks in one text; nothing is written to fill a chapter's form; exercises, problem sets, proofs set
      apart and appendices wait for the whole; each stretch opens by reading the text before it and ends by leaving the
      next stretch its question.
+119. The owner, 2026-10-18: the book looks the same as a hundred notes ago; it has gaps; it does not follow the tiers as
+     they are built; where is the text for the tiers built, and the diagrams, the better presets, the coverage, the
+     style notes. The facts, checked: between 2026-10-12 and 2026-10-18 the book's text changed in Chapter 1 only (and
+     one line of Chapter 6); nothing past Tier 13b has text; eight stretches of Parts I to IX are unwritten. The
+     coordinator's ruling: the book becomes the largest share of the agents, four Opus lanes at once: A rewrites the
+     existing text of Parts I to IV in order, B fills the gaps of Parts I to IX, C writes continua and the quanta (13a,
+     14a to 14e), D writes gravitation as geometry to the stars (15a to 19); each draws its figures with its text; review
+     lane A merges each stretch into main within the hour of its push, so the book changes on main many times a day.
+     From now on a tier that is built brings its stretch of the book in the same round (the front), and the rear rewrite
+     carries the owner's paradigm notes (items 59, 86, 113, 118) over the text already there.
