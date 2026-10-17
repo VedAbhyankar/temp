@@ -83,7 +83,7 @@ def test_lunar_laser_ranging_excludes_dirac_and_the_growing_g_and_keeps_ours():
     assert scene.bends() == {"A5.2": scene.rule("A5.2")} and scene.rule("A5.2").value == 0.02
     rows = readings.evidence(scene, preset)
     assert [row["verdict"] for row in rows] == ["disagrees", "disagrees", "agrees"]
-    assert rows[1]["separation"] == pytest.approx(81.04, abs=0.01)  # (7.253e-11 + 4e-13) / 9e-13
+    assert rows[1]["separation"] == pytest.approx(80.98, abs=0.01)  # (7.248e-11 + 4e-13) / 9e-13, t0 = 13.797 Gyr
 
 
 def _four_axes(speed):
