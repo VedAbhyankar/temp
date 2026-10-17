@@ -76,6 +76,8 @@ class WorldLine:
         self.velocities = [self._three([trace.column("v", i)[k] for i in range(trace.axes)])
                            for k in range(len(self.times))]  # fmt: skip
         self.fastest = max(math.sqrt(sum(v * v for v in vel)) for vel in self.velocities) * (1.0 + 2.0**-50)
+        self.place_radius = max(sum(trace.radii("x", i)[k] for i in range(trace.axes))
+                                for k in range(len(self.times)))  # the largest L1 range of a sampled place, m
 
     @staticmethod
     def _three(values):
@@ -120,7 +122,10 @@ def past_cone_of(scene, observer, object_id):
     tr = retarded.retarded_time(line, x_obs, t_obs, c)
     place = line.position(tr.value)
     count = len(observer.space_part.components)
-    return event_of(tr.value, list(place[:count]), tr.radius, None, spacetime.C)
+    observer_place = sum(q.radius for q in observer.space_part.components)
+    # the observer's ct range is already in metres, as are its place and the body's place ranges: g moves by their sum
+    widened = (observer.time_part.radius + observer_place + line.place_radius) / (c - line.fastest)
+    return event_of(tr.value, list(place[:count]), tr.radius + widened, None, spacetime.C)
 
 
 def _sum_squares(vector):
@@ -161,3 +166,50 @@ def projections(scene, velocity=None, c=spacetime.C):
     names = ("x", "y", "z")[: scene.axes]
     return {name: {f"ct-{names[i]}": [(p["ct"], p["x"][i]) for p in points] for i in range(len(names))}
             for name, points in lines.items()}  # fmt: skip
+
+
+def boost_plane(scene, direction, speed, c=spacetime.C):
+    """The boost plane: each body's events, boosted along `direction` at `speed`, as (ct', place along the direction)
+    pairs with their ranges. The places across the direction are unchanged by a pure boost along it, so this plane
+    holds the whole transformation (docs/plans/spacetime_views.md, section 2)."""
+    boost = boost_along(direction, speed, c)
+    n = unit(direction)
+    lines = {}
+    for obj in scene.objects():
+        trace = scene.trace(obj.id)
+        points = []
+        for k, t in enumerate(trace.time):
+            place = [trace.column("x", i)[k] for i in range(trace.axes)]
+            radii = [trace.radii("x", i)[k] for i in range(trace.axes)]
+            f = boost.four_vector(event_of(t, place, trace.time_radius[k], radii, c))
+            along = _dot(n, f.space_part)
+            points.append((_range(f.time_part), _range(along)))
+        lines[obj.name] = points
+    return lines
+
+
+def distance_plane(scene, event, object_id, c=spacetime.C):
+    """The plane of ct against the distance from a chosen event: the body's points (c·Δt, r) with their ranges, and the
+    event's cone as its two lines r = ±c·Δt. A point on the cone is exactly r = c·Δt (the future cone) or r = −c·Δt
+    (the past cone), so the cone is the two lines of this plane."""
+    rows = distances_from(scene, event, object_id)
+    trace = scene.trace(object_id)
+    points = []
+    for row, t in zip(rows, trace.time):
+        points.append(((c.value * row["dt"][0], c.value * row["dt"][1]), row["r"]))
+    grid = [p[0][0] for p in points]
+    cone = {"future": [(s, s) for s in grid], "past": [(s, -s) for s in grid]}
+    return {"points": points, "cone": cone}
+
+
+def _dot(a, b):
+    """The dot product of two Vectors of the same length, as one quantity (the first product starts the sum)."""
+    parts = [x * y for x, y in zip(a.components, b.components)]
+    total = parts[0]
+    for part in parts[1:]:
+        total = total + part
+    return total
+
+
+def _range(q):
+    return (q.value, q.radius)

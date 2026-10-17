@@ -2,11 +2,12 @@
 the projections and the distances, each checked by a run against a closed form (simulation/spacetime_readings.py)."""
 
 import math
+from decimal import Decimal, getcontext
 
 import pytest
 
 from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, METRE_PER_SECOND_SQUARED, SECOND, decimal
-from engine.tier1_vectors.vector import Vector2
+from engine.tier1_vectors.vector import Vector2, Vector3
 from engine.tier13b_relativity import spacetime
 from simulation import readings
 from simulation import spacetime_readings as sr
@@ -101,13 +102,21 @@ def test_the_past_cone_meets_a_uniform_body_at_the_closed_form_retarded_time(uni
     (c^2 - V^2) t^2 - 2 c^2 t + (c^2 - 25e14) = 0, which lies in the body's sampled range."""
     scene, body = uniform
     observer = sr.event_of(1.0, [0.0, 5.0e7])
-    a, b, cc = C * C - V * V, -2.0 * C * C, C * C - 25.0e14
-    root = (-b - math.sqrt(b * b - 4 * a * cc)) / (2 * a)  # the smaller root, the past one
+    # the closed form in 60-digit decimal arithmetic, so that its own rounding is far below the solve's range
+    getcontext().prec = 60
+    c_, v_ = Decimal(299792458), Decimal(str(V))
+    a = c_ * c_ - v_ * v_
+    b = -2 * c_ * c_
+    cc = c_ * c_ - Decimal("25e14")
+    root = (-b - (b * b - 4 * a * cc).sqrt()) / (2 * a)  # the smaller root: the past one
     found = sr.past_cone_of(scene, observer, body.id)
-    assert found.time_part.value / C == pytest.approx(root, abs=1e-9) or \
-        abs(found.time_part.value / C - root) < 1e-6
-    place = [q.value for q in found.space_part.components]
-    assert place[0] == pytest.approx(V * found.time_part.value / C, rel=1e-6)
+    t_r = found.time_part.value / C  # the range of the retarded time, from ct's range over c
+    width = found.time_part.radius / C
+    low, high = found.time_part.lower / C, found.time_part.upper / C
+    assert low <= float(root) <= high, (low, float(root), high)
+    assert width > 0.0  # the bracket and the inputs' ranges give a width
+    x_range = found.space_part.components[0]  # the body's place at the retarded time: V times the root
+    assert x_range.lower <= float(v_ * root) <= x_range.upper
 
 
 def test_the_distance_from_an_event_matches_the_closed_form_and_its_cone_margin_vanishes_at_the_meeting(uniform):
@@ -131,3 +140,44 @@ def test_the_projections_hold_each_body_on_ct_x_with_the_boosted_frame_and_the_s
     assert xs[50] == pytest.approx(trace.column("x", 0)[50], rel=1e-12)
     assert plane["ct-x"][50][0][0] == pytest.approx(C * trace.time[50], rel=1e-12)
     assert "ct-y" in plane and len(plane["ct-y"]) == len(trace.time)
+
+
+def test_the_ct_z_projection_of_a_three_axis_scene_is_the_z_place_of_the_body():
+    """A body moving along x in three axes: its ct–z projection holds z = 0 with the ranges it was given."""
+    scene = Scene(step_size=decimal("0.01", SECOND), axes=3)
+    body = scene.add_object("Along x", Vector3(0.0 * METRE, 0.0 * METRE, 0.0 * METRE),
+                            Vector3(decimal(str(V), METRE_PER_SECOND), 0.0 * METRE_PER_SECOND, 0.0 * METRE_PER_SECOND),
+                            Vector3(0.0 * METRE_PER_SECOND_SQUARED, 0.0 * METRE_PER_SECOND_SQUARED,
+                                    0.0 * METRE_PER_SECOND_SQUARED))  # fmt: skip
+    scene.stop_at_time(decimal("0.5", SECOND))
+    scene.run()
+    plane = sr.projections(scene)[body.name]
+    assert set(plane) == {"ct-x", "ct-y", "ct-z"}
+    assert all(coord[0] == 0.0 for _, coord in plane["ct-z"])  # the body never leaves the x axis
+    trace = scene.trace(body.id)
+    k = len(trace.time) // 2
+    assert plane["ct-x"][k][1][0] == pytest.approx(trace.column("x", 0)[k], rel=1e-12)
+
+
+def test_the_boost_plane_gives_the_lorentz_transformation_of_a_uniform_body(uniform):
+    """Along x, in the frame moving at u: x' = γ(x − u t), ct' = γ(ct − (u/c) x). At t = 1 s, x = V."""
+    scene, body = uniform
+    u = 5.0e7
+    plane = sr.boost_plane(scene, Vector2(decimal("1", METRE), decimal("0", METRE)), decimal(str(u), METRE_PER_SECOND))
+    (ct_p, x_p) = plane[body.name][100]
+    gamma = 1.0 / math.sqrt(1.0 - (u / C) ** 2)
+    assert x_p[0] == pytest.approx(gamma * (V * 1.0 - u * 1.0), rel=1e-9)
+    assert ct_p[0] == pytest.approx(gamma * (C * 1.0 - (u / C) * V * 1.0), rel=1e-9)
+
+
+def test_the_distance_plane_puts_a_body_inside_the_cone_of_an_event_at_its_start(uniform):
+    """From the event at the origin, the body at V t is at r = V t = (V/c) c t: inside the future cone r = c t."""
+    scene, body = uniform
+    origin = sr.event_of(0.0, [0.0, 0.0])
+    plane = sr.distance_plane(scene, origin, body.id)
+    (ct, r) = plane["points"][100][0], plane["points"][100][1]
+    assert r[0] == pytest.approx(V * 1.0, rel=1e-12)
+    assert ct[0] == pytest.approx(C * 1.0, rel=1e-12)
+    assert r[0] < ct[0]  # strictly inside the future cone of the origin
+    assert plane["cone"]["future"][100] == (ct[0], ct[0])
+    assert plane["cone"]["past"][100] == (ct[0], -ct[0])
