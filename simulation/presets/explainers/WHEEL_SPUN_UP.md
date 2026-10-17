@@ -20,7 +20,7 @@ At t = 1 s, the valve moves at 1.344 m/s. dv/dt = 1.344 m/s², v²/ρ = 5.376 m/
 
 At t = 2.5 s, θ̇ = 10 rad/s, v = 3.36 m/s. dv/dt is still 1.344 m/s²; v²/ρ = 33.6 m/s². About the hub, a_r = −33.6 m/s² and a_θ = 1.344 m/s²: on a circle the polar split and the intrinsic split are one split, with N = −ê_r.
 
-At t = 5 s, θ̇ = 20 rad/s, v = 6.72 m/s, dv/dt = 1.344 ± 8e-12 m/s², v²/ρ = 134.4 ± 1.1e-11 m/s². The acceleration points almost at the hub.
+At t = 5 s, θ̇ = 20 rad/s, v = 6.72 m/s, dv/dt = 1.344 ± 2.2e-11 m/s², v²/ρ = 134.4 ± 2.6e-11 m/s². The acceleration points almost at the hub.
 
 ### What it shows
 
