@@ -182,6 +182,23 @@ may be set beside one measurement: Newton's and Einstein's predictions of Mercur
   - The degenerate pressure at the mean density: the electrons are relativistic there, p_F / (m_e c) = 1.12, beyond
     the non-relativistic expansion (1.66e22 Pa, refused as a comparison); the exact P(x) by Simpson's rule, an
     estimate, is 1.216e22 Pa, 0.938 of the demanded mean pressure.
+## Tier 17b: the electron's anomaly and alpha
+
+- The electron's anomaly a_e = (g - 2)/2 is one record, `records.G_FACTOR_ANOMALY` in
+  `engine/tier0_kinematics_scalar/records.py`, read by Tiers 16b and 17b (`ELECTRON_ANOMALY["a_e"]` in
+  `simulation/datasets/electron_anomaly.py` is the same object):
+  0.00115965218059 with standard uncertainty 1.3e-13, from Fan, Myers, Sukra and Gabrielse, Phys. Rev. Lett. 130,
+  071801 (2023), eq. (6), printed as g/2 = 1.001 159 652 180 59 (13) [0.13 ppt].
+- alpha^-1 = 137.035 999 177 (21) is CODATA 2022 (Mohr, Newell, Taylor and Tiesinga, Rev. Mod. Phys. 97, 025002, 2025), as NIST
+  prints it. The engine reads it from `engine/tier17b_qed/constants.py`, and `tests/test_tier17b_data.py` checks
+  the engine against the record. CODATA 2018 (137.035 999 084 (21)) is superseded and not used.
+- The QED coefficients A3, A4, A5 and the mass-dependent, hadronic and weak terms are records in
+  `engine/tier17b_qed/constants.py` (`QED_TERMS`), each with its source and its printed least count or standard
+  uncertainty; A5 is printed 6.675 (192) in eq. 16 and 6.678 in the abstract of Aoyama, Kinoshita and Nio (2018), and
+  the record takes eq. 16's, with the abstract's figure in its note.
+- The theory's sigma is not a measurement: it is the propagated alpha uncertainty; the notes
+  (`docs/tier_notes/tier17b.md`).
+
 ## Pulsar timing: PSR B1913+16 (Tier 15d)
 
 The Hulse-Taylor binary pulsar is set against the quadrupole formula in Tier 15d. Its figures are in

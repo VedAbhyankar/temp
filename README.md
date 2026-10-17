@@ -8,7 +8,7 @@ The *simulation* is a scene stepped forward, step by step, by an integrator. A *
 
 ## Status
 
-Every tier of the specification from 0 to 13b is on `main` with its engine package, presets and lesson, with two exceptions: Tier 11b has its engine, its Scene support and its data, and no presets or lesson yet; Tier 13a has its slices 13a.0 to 13a.2.2 and its flows as Scene systems. The tiers beyond the specification (14a to 19) are built on their own branches, most of them passed Opus review on their physics, and from 2026-10-16 they merge into `main` one at a time in tier order, each by its own gate (owner item 110); on `main` so far: 14a to 14e, 15a to 15d, 16a, 16b, 17a. See `HANDOVER.md` section 8 and `docs/plans/tier15_onward.md` for the larger scope; all work now is the rigour sweep (`docs/plans/rigor_sweep.md`, `docs/RIGOR_AUDIT.md`).
+Every tier of the specification from 0 to 13b is on `main` with its engine package, presets and lesson, with two exceptions: Tier 11b has its engine, its Scene support and its data, and no presets or lesson yet; Tier 13a has its slices 13a.0 to 13a.2.2 and its flows as Scene systems. The tiers beyond the specification (14a to 19) are built on their own branches, most of them passed Opus review on their physics, and from 2026-10-16 they merge into `main` one at a time in tier order, each by its own gate (owner item 110); on `main` so far: 14a to 14e, 15a to 15d, 16a, 16b, 17a, 17b. See `HANDOVER.md` section 8 and `docs/plans/tier15_onward.md` for the larger scope; all work now is the rigour sweep (`docs/plans/rigor_sweep.md`, `docs/RIGOR_AUDIT.md`).
 
 Tier 0, scalar kinematics (Galilean, 1D), is closed. Its bodies lie on one straight line, and each has a position, a velocity and an acceleration. One clock moves them all together by forward Euler. A *step* is one advance of the clock, and Euler declares the error it leaves out of each step. The *calculator* is the closed-form answer worked out from the formulas x = x₀ + v₀t + ½at² and their kin, and every step is checked against it. A *watch* asks when a body reaches a place or a speed, or when two bodies meet. Its answer is an *event*, and the simulation proves around it a *window*, the stretch of time the event surely lies in. An event is *validated* when its window holds the calculator's moment for it. Twenty-two presets, three of them thought experiments: Achilles and the tortoise, a chase on a moving deck, and one meeting on three worlds. See `docs/tier_notes/tier0.md`.
 
@@ -75,6 +75,8 @@ Tier 16a, relativistic waves, starts where Tier 14a's E = p²/2m breaks: an elec
 Tier 16b, hydrogen's fine structure, starts from the n = 2 doublet: Tier 14b's Schrödinger levels depend on n alone and give 2P3/2 − 2P1/2 = 0, where NIST's levels give 0.3658881(5) cm⁻¹, about 11 GHz (the record `HYDROGEN_LEVELS`). Dirac's levels, Sommerfeld's formula in Dirac's notation, with the reduced mass, split the doublet by 0.36504 cm⁻¹; the residual of −25.361 MHz is the electron's magnetic anomaly, and with a_e = 1.159 652 180 59(13) × 10⁻³ (Fan and colleagues 2023, Tier 0's record, read by Tiers 16b and 17b alike) the budget closes to −7.9 kHz, −0.53σ, inside the recoil and higher radiative scales. Dirac's 2S1/2 and 2P1/2 are one level, so the whole Lamb shift, Lundeen and Pipkin's 1057.845(9) MHz, is left for Tier 17b. The closed forms' figures are estimates computed in floats. Three presets. See `docs/tier_notes/tier16b.md` and its audit, `docs/rigor/tier16b_audit.md`.
 
 Tier 17a, a field on a lattice, quantizes Tier 9's chain of masses: each normal mode is an oscillator with levels (j + ½)ħω, so the vacuum keeps ½ħω in every mode, and the sum depends on the box. With Dirichlet ends the Euler–Maclaurin split of that sum leaves the Casimir energy of a massless field in 1+1 dimensions, −πħc/(24L), which the lattice reaches within 10⁻⁵ at N = 200, 400 and 800, the deviation falling as N grows; the 3D parallel plates' energy follows, and the sphere–plate geometry of Lamoreaux's 1997 measurement is stated through the proximity-force approximation (the records `CASIMIR`, Casimir 1948 and Lamoreaux 1997, as statements until the ± convention is read). The closed forms' figures are estimates computed in floats. One preset. See `docs/tier_notes/tier17a.md` and its audit, `docs/rigor/tier17a_audit.md`.
+
+Tier 17b, quantum electrodynamics as calculators, starts from the electron's anomaly: Dirac's g = 2 gives a_e = 0, and Fan and colleagues (2023) measure a_e = 0.001 159 652 180 59(13), 8.9 × 10⁹σ away (Tier 0's record, the one 16b reads). The series a_e = Σ A_n (α/π)ⁿ, Schwinger's ½ and A2 computed from its closed form, with A3 to A5, the mass-dependent, hadronic and weak terms as records, closes the gap order by order, each truncation carrying its first omitted term as its model error, and leaves −0.4σ against the combined 2.2 × 10⁻¹³. Klein and Nishina's cross section for Compton scattering reduces to Thomson's at low energy. Engine and tests; no presets yet. See `docs/tier_notes/tier17b.md` and its audit, `docs/rigor/tier17b_audit.md`.
 
 The book, *Motion, Measured* ([`docs/book/index.html`](docs/book/index.html)), is the project's textbook, written apart from the per-tier lessons in the voice of a teacher, in nine parts whose chapters run along shared arcs (`docs/book/STYLE.md`, `docs/book/OUTLINE.md`). `python tools/build_book.py` builds it from `docs/book/src/`: sections, equations, figures, worked examples and problems numbered across the book, margin notes, figures drawn from the engine's own numbers, applets that run a port of the engine's arithmetic in the browser, and a card for every preset with its command. The contents page lists every part, the chapters written and those in preparation. [`docs/book/README.md`](docs/book/README.md) says how to write a chapter.
 
@@ -273,6 +275,9 @@ engine/tier16b_fine_structure/    hydrogen's fine structure
     fine_structure.py the n = 2 doublet with the reduced mass, the anomaly's part, the Lamb residual
 engine/tier17a_fields/            a scalar field on a lattice
     casimir.py       the lattice's modes, the vacuum energy, its Euler-Maclaurin split, the Casimir energy and force
+engine/tier17b_qed/               QED as calculators
+    anomaly.py       the electron's anomaly as a series in alpha/pi, each order with its model error
+    klein_nishina.py Compton scattering's cross section and its Thomson limit
 simulation/       the scene, its readings and its presets; the standard library and the engine
     scene.py         bodies on one clock, in 1, 2 or 3 axes; watches, events, proven windows
     contacts.py      Tier 7's pipeline in a scene: restitution, pairs, the contact log
@@ -658,6 +663,13 @@ python3 -m pytest tests/test_tier16b_levels.py tests/test_tier16b_presets.py tes
 ```
 python3 -m pytest tests/test_tier17a_fields.py             # the trigger: the chain's vacuum energy and the Casimir term
 python3 -m pytest tests/test_tier17a_presets.py
+```
+
+## Verify Tier 17b
+
+```
+python3 -m pytest tests/test_tier17b_data.py               # the trigger: a_e = 0 against Fan et al. 2023
+python3 -m pytest tests/test_tier17b_anomaly.py tests/test_tier17b_klein_nishina.py
 ```
 
 ## The correctness guide
