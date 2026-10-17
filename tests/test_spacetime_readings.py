@@ -236,3 +236,11 @@ def test_the_diagram_gives_each_body_its_points_and_each_event_its_box(diagram_s
     far = [e for e in out["events"] if e["name"] == "Far"][0]
     assert far["x"][0] == pytest.approx(1.0e9, rel=1e-12)
     assert far["ct"][0] == pytest.approx(C, rel=1e-12)
+
+
+def test_the_diagram_reads_only_the_overlays_it_is_asked_for(diagram_scene):
+    """Each overlay is read only when named in `shown`; the cone alone leaves the axes, the line and the pairs out."""
+    frame = Vector2(decimal("1.0e8", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND)
+    out = sr.diagram(diagram_scene, frame, observer="Origin", shown=("cone",))
+    assert out["cone"] is not None
+    assert out["axes"] is None and out["simultaneity"] is None and out["pairs"] == {}

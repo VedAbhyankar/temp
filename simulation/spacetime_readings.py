@@ -215,8 +215,12 @@ def _range(q):
     return (q.value, q.radius)
 
 
-def diagram(scene, velocity, observer=None, c=spacetime.C):
-    """What the 1+1 spacetime view draws, as plain data with ranges, in the frame `velocity` (a Vector of m/s along x):
+OVERLAYS = ("cone", "axes", "simultaneity", "pairs")
+
+
+def diagram(scene, velocity, observer=None, c=spacetime.C, shown=OVERLAYS):
+    """What the 1+1 spacetime view draws, as plain data with ranges, in the frame `velocity` (a Vector of m/s along x).
+    `shown` names the overlays to read (OVERLAYS, all by default): an overlay left out is None or empty.
 
     lines: each body's world line as (ct, x) points with their ranges, its colour, its clock's readings and its flash;
     events: each named event as (ct, x) with ranges, the boxes of the view;
@@ -245,17 +249,21 @@ def diagram(scene, velocity, observer=None, c=spacetime.C):
     span = max(extent) if extent else 1.0
     grid = _grid(span)
     out = {"lines": lines, "events": events, "beta": beta,
-           "axes": {"ct": [(s, beta * s) for s in grid], "x": [(beta * s, s) for s in grid]},
-           "cone": None, "simultaneity": None, "pairs": {}}  # fmt: skip
+           "axes": None, "cone": None, "simultaneity": None, "pairs": {}}  # fmt: skip
+    if "axes" in shown:
+        out["axes"] = {"ct": [(s, beta * s) for s in grid], "x": [(beta * s, s) for s in grid]}
     if observer is not None:
         e = named[observer]
         ct_e, x_e = e.time_part.value, e.space_part.components[0].value
-        out["cone"] = {"future": [(ct_e + s, x_e + s) for s in grid],
-                       "past": [(ct_e + s, x_e - s) for s in grid]}  # fmt: skip
-        out["simultaneity"] = [(ct_e + beta * (x - x_e), x) for x in grid]
-        for name, other in named.items():
-            if name != observer:
-                out["pairs"][name] = spacetime.separation_kind(e, other, lightlike=False)
+        if "cone" in shown:
+            out["cone"] = {"future": [(ct_e + s, x_e + s) for s in grid],
+                           "past": [(ct_e + s, x_e - s) for s in grid]}  # fmt: skip
+        if "simultaneity" in shown:
+            out["simultaneity"] = [(ct_e + beta * (x - x_e), x) for x in grid]
+        if "pairs" in shown:
+            for name, other in named.items():
+                if name != observer:
+                    out["pairs"][name] = spacetime.separation_kind(e, other, lightlike=False)
     return out
 
 
