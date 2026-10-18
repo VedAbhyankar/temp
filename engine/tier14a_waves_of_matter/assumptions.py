@@ -13,6 +13,7 @@ _GRID = "tests/test_tier14a_grid.py::"
 _EVOLUTION = "tests/test_tier14a_schrodinger.py::"
 _TRIGGER = "tests/test_tier11c_classical_atom.py::"
 _DIFFRACTION = "tests/test_tier14a_diffraction.py::"
+_DISC = "tests/test_tier14a_complex_disc.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -83,6 +84,20 @@ ASSUMPTIONS = (
         [
             f"{_DIFFRACTION}test_the_de_broglie_wavelength_of_54_ev_electrons_is_1_67_angstrom",
             f"{_DIFFRACTION}test_the_relativistic_correction_stays_below_e_over_four_m_c_squared",
+        ],
+    ),
+    Assumption(
+        "A14a.7",
+        "A complex quotient's divisor excludes 0",
+        "A divisor disc w = (c, r) is refused unless |c|^2 - r^2 > 0, so that every point of w is "
+        "nonzero and its reciprocal disc has the centre conj(c)/R and the radius r/R, R = |c|^2 - r^2. "
+        "A range of R that holds 0 is refused as undecided (A0.11).",
+        [
+            f"{_PKG}.complex_disc.reciprocal",
+        ],
+        [
+            f"{_DISC}test_a_divisor_disc_that_holds_zero_or_touches_it_is_refused_naming_a_14a_7",
+            f"{_DISC}test_a_divisor_whose_range_straddles_zero_is_undecided_and_refused",
         ],
     ),
 )
