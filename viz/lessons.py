@@ -101,6 +101,8 @@ _FIGURE = re.compile(r"^:::\s*figure\s+([\w-]+)\s*\n(.*?)^:::\s*$", re.M | re.S)
 _DIRECTIVE_LINE = re.compile(r"^\{\{(?:svg|applet|code):[^{}]*\}\}\s*$\n?", re.M)
 _SESSION = re.compile(r"^\{\{session\}\}\n(.*?)^\{\{/session\}\}\s*$", re.M | re.S)
 _EQUATION_LABEL = re.compile(r"\s*\{#eq:([\w-]+)\}\s*$", re.M)
+_DISPLAY_LABEL = re.compile(  # a display's number, set inside its formula
+    r"\$\$(?P<body>(?:(?!\$\$).)*)\$\$[ \t]*\{#eq:(?P<label>[\w-]+)\}", re.S)
 _REFERENCE = re.compile(r"\{\{ref:(fig|eq):(?:(\d+)/)?([\w-]+)\}\}")
 _INLINE = re.compile(r"\{\{(?:eval|repr|assumption):([^{}]*)\}\}")
 
@@ -140,6 +142,9 @@ def readable(text, tier):
     text = _FIGURE.sub(figure, text)
     text = _SESSION.sub(lambda m: "```\n" + m.group(1) + "```", text)
     text = _DIRECTIVE_LINE.sub("", text)
+    text = _DISPLAY_LABEL.sub(
+        lambda m: f"$${m.group('body')}\\qquad ({own.get('eq:' + m.group('label'), '')})$$"
+        if own.get("eq:" + m.group("label")) else f"$${m.group('body')}$$", text)
     text = _EQUATION_LABEL.sub(equation, text)
     text = _REFERENCE.sub(reference, text)
     return unicode_math(_INLINE.sub(lambda m: f"`{m.group(1)}`", text))
