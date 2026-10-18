@@ -19,6 +19,7 @@ from engine.tier0_kinematics_scalar.quantity import (
     require,
     sqrt,
 )
+from engine.tier0_kinematics_scalar.enforcement import decide, enforce
 
 
 def position_at(x0, v0, a, t):
@@ -53,8 +54,8 @@ def time_at_velocity(v0, a, v):
     require(v, METRE_PER_SECOND, "a velocity v")
     if _exactly_zero(a):
         return None
-    if a.lower <= 0.0 <= a.upper:  # A0.11
-        raise IndeterminateError(f"the acceleration {a!r} may be zero within its error range")
+    enforce("A0.11", decide(a, "!=", Quantity(0.0, a.dimension)),  # A0.11: the divisor a
+            f"the acceleration {a!r} may be zero within its error range", IndeterminateError)  # fmt: skip
     return (v - v0) / a
 
 
@@ -92,22 +93,18 @@ def _real_roots(p, q, r):
     if _exactly_zero(p):
         if _exactly_zero(q):
             return []  # A0.19
-        if q.lower <= 0.0 <= q.upper:  # A0.11
-            raise IndeterminateError(f"the velocity {q!r} may be zero within its error range")
+        enforce("A0.11", decide(q, "!=", Quantity(0.0, q.dimension)),  # A0.11: the divisor q
+                f"the velocity {q!r} may be zero within its error range", IndeterminateError)  # fmt: skip
         return [-r / q]
-    if p.lower <= 0.0 <= p.upper:  # A0.11
-        raise IndeterminateError(
+    enforce("A0.11", decide(p, "!=", Quantity(0.0, p.dimension)),  # A0.11: the leading p
             f"the acceleration {2.0 * p!r} may be zero: "
-            "line or parabola, the calculator cannot tell"
-        )
+            "line or parabola, the calculator cannot tell", IndeterminateError)  # fmt: skip
     discriminant = q * q - 4.0 * p * r
     if discriminant.upper < 0.0:
         return []
-    if discriminant.lower < 0.0 and discriminant.upper >= 0.0:  # A0.11
-        raise IndeterminateError(
-            f"the discriminant {discriminant!r} may be negative (A0.11): "
-            "the body may never reach the position"
-        )
+    enforce("A0.11", decide(discriminant, ">=", Quantity(0.0, discriminant.dimension)),  # A0.11
+            f"the discriminant {discriminant!r} may be negative: "
+            "the body may never reach the position", IndeterminateError)  # fmt: skip
     if discriminant.lower <= 0.0:
         # The discriminant may be zero: any real root lies within sqrt(D) / 2|p| of the vertex.
         vertex = -q / (2.0 * p)

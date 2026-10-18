@@ -3,11 +3,13 @@
 Derivation: docs/tier_notes/tier0.md, "Forward Euler and its declared error".
 """
 
+from engine.tier0_kinematics_scalar.enforcement import INPUT, decide, enforce
 from engine.tier0_kinematics_scalar.quantity import (
     METRE,
     METRE_PER_SECOND,
     METRE_PER_SECOND_SQUARED,
     SECOND,
+    Quantity,
     require,
 )
 
@@ -64,8 +66,8 @@ class Particle1D:
         dt comes from the one clock and must be surely positive (A0.1, A0.17).
         """
         require(dt, SECOND, "a time step dt")
-        if dt.lower <= 0.0:  # A0.17
-            raise ValueError(f"time only steps forward: dt must be surely positive, not {dt!r}")
+        enforce("A0.17", decide(dt, ">", Quantity(0.0, SECOND)),  # A0.17: dt surely positive
+                f"time only steps forward: dt must be surely positive, not {dt!r}", ValueError, lift=INPUT)  # fmt: skip
         truncation = 0.5 * abs(self._a) * dt * dt  # A0.16: Euler's error this step, a held (A0.15)
         self._x = (self._x + self._v * dt).widened_by(truncation)
         self._v = self._v + self._a * dt

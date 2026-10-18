@@ -66,8 +66,9 @@ TOLERANCE_NAME = re.compile(
 ASSUMPTION_ID = re.compile(r"\bA\d+[a-z]?\.\d+\b")
 # R3: calls whose integer arguments are counts or indices, which are not figures.
 COUNT_CALLS = frozenset({"range", "len", "enumerate", "combinations", "permutations"})
-# R4: a call whose name starts with one of these enforces an assumption.
-ENFORCING_PREFIXES = ("require", "check", "refuse")  # the whole name, or the word before an underscore
+# R4: a call whose name starts with one of these enforces an assumption. `enforce` is the one check
+# every refusal goes through (engine/tier0_kinematics_scalar/enforcement.py, A0.49).
+ENFORCING_PREFIXES = ("require", "check", "refuse", "enforce")  # the whole name, or the word before an underscore
 # R5: the names of the operations the theory uses, and the word forms that count as one of them.
 DUPLICATE_WORDS = frozenset(
     "dft fft fourier gradient divergence laplacian curl simpson trapezoid quadrature integrate newton bisect "

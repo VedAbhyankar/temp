@@ -128,13 +128,13 @@ chapters of the book (the book session's, relayed).
 
 | Tier | Engine (tool findings on main) | Opus audit | Fix sprints | Other layers |
 | --- | --- | --- | --- | --- |
-| 0 | 60 | `docs/rigor/tier0_quantity_audit.md` | F1 to F12: all on main (F12c merged, checked 2026-10-19); P1 merged 2026-10-19 (`5f975aff`, the kinematics' soundness run holds on 300 boxes, no defect); open: F11 (kind 2: Q37, Q38 refuse valid inputs; the unified exponential module of section 5 of `elementary_functions_audit.md` is not yet on main), P2 to P16 (kinds 2 and 3) | not begun |
+| 0 | 60 | `docs/rigor/tier0_quantity_audit.md` | F1 to F12: all on main (F12c merged, checked 2026-10-19); P1 merged 2026-10-19 (`5f975aff`, the kinematics' soundness run holds on 300 boxes, no defect); open: F11 (kind 2: Q37, Q38 refuse valid inputs; the unified exponential module of section 5 of `elementary_functions_audit.md` is not yet on main; waits, not done), P2 done on `rigor/g0-s2-tier0-refusals` (the five kinematics refusals through `enforce`; the simulation's A0.22 to A0.47 lines and P3 to P16 open), P3 to P16 open (kinds 2 and 3) | not begun |
 | 1 | 50 | `docs/rigor/tier1_vectors_audit.md` | 1 to 7 and the G8 matrix sprints on main (checked 2026-10-19: 1 to 4, 5, 6, 7 in code); 8 to 10, 11, 12 not checked; Pass 1 P1 to P19 mostly on main; open: P12 (kind 2), P13, P19 | not begun |
 | 2, 3, 4 | 31, 15, 27 | `docs/rigor/tier2_4_audit.md` | 1 to 17: 1 to 6, 8 to 11, 13, 14 on main (checked 2026-10-19); open: 7 (registry, kind 2), 12 (the contact's model error, reverted once, kind 2), 15 (the bath's model error, kind 2), 16 (kind 2: the rocket's log sits in `simulation/`), 17 (kind 2); Pass 1 P5 partly done 2026-10-19 (`simulation/datasets/robins.py`: the deduced speed 1641 ft/s, least count; the ball and pendulum figures wait for the page images) | not begun |
 | 5 | 203 | `tier5_calculus_audit.md`, `tier5_lohner_audit.md`; pass 1 `tier5_pass.md` | S1 to S15, L1s to L8s; S2, S13 merged; P1 to P39 | not begun |
 | 6 | 75 | `docs/rigor/tier6_audit.md` | 1 to 12; 1, 4, 5 merged; D2 decided by item 82 | not begun |
 | 7 | 76 | `docs/rigor/tier7_audit.md` | 1 to 14; decided by items 89 to 91 | not begun |
-| 8 | 152 | `docs/rigor/tier8_audit.md` | 1 to 18; decided by items 89, 91; 16 after Tier 5's L2s to L6s | not begun |
+| 8 | 152 | `docs/rigor/tier8_audit.md` | 1 to 18; decided by items 89, 91; 16 after Tier 5's L2s to L6s; the numbering failure on main (A8.24 out of order in the engine registry) fixed on `rigor/g0-s1-tier8` | not begun |
 | 9 | 110 | `docs/rigor/tier9_audit.md`; functions S5 merged, S11 later | 1 to 17; decided by item 92 | not begun |
 | 10 | 94 | `docs/rigor/tier10_audit.md`; functions S4 merged, S11 later | 1 to 18; questions to the owner | not begun |
 | 11a | 100 | `docs/rigor/tier11a_audit.md`; functions S1 merged, S12 | 1 to 21; 1 in review; questions to the owner | not begun |
