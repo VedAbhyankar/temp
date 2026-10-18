@@ -179,10 +179,69 @@ The pattern is Tier 11d's two-slit intensity at that wavelength (A11.69), I(x) =
 
 The build-up follows the plan's A8: each arrival is drawn by rejection from the pattern, a uniform proposal on a window of ±3 fringe spacings kept with probability I(x), from `random.Random(1989)`, the seed recorded. The arrivals are binned into 40 bins; the expected count of a bin is the pattern's probability over the bin times the number of electrons. For 20000 electrons the chi-squared is 43.8 on 39 degrees of freedom, (χ² − dof)/√(2 dof) = 0.54 standard deviations. The snapshots after 1, 10, 100, 1000 and 10000 electrons show the build-up. The test is `tests/test_tier14a_double_slit.py`.
 
+## Complex discs (M1)
+
+A complex amplitude is a disc: the set {x : |x − c| ≤ r} of the complex plane, with the centre c = re + i im as two binary64 numbers, the radius r a binary64 number rounded up, and the dimension of the amplitude as a `Quantity` has it. The disc holds the exact value. The type is `ComplexDisc` in `engine/tier14a_waves_of_matter/complex_disc.py`, and the reason for it is the one in the first section of `mathematics_advanced.md`: Python's `complex` is a pair of binary64 numbers with no range and no unit, so the norm of a packet after a thousand Crank-Nicolson steps had no proven range (audit 14a, D1).
+
+The arithmetic is circular arithmetic (Gargantini and Henrici, 1972): an operation takes two discs and returns the disc whose centre is the rounded value of the operation on the centres, and whose radius is the formula's bound on the distance from that centre to every exact result. Every end of every range is rounded outward by the Quantity arithmetic of Tier 0, which is proved in `engine/tier0_kinematics_scalar/quantity.py` (A0.8), so the proofs below give the enclosures and rest on the range rules.
+
+Sum and difference. For x in z = (c₁, r₁) and y in w = (c₂, r₂), |x ± y − (c₁ ± c₂)| ≤ r₁ + r₂. The centre s = fl(c₁ ± c₂) has a rounding error of at most e = e_re + e_im, where e_re and e_im are the half-widths of the real and imaginary sums' ranges. So |x ± y − s| ≤ r₁ + r₂ + e, and `add` and `subtract` return that radius, rounded up.
+
+Product. Write x = c₁ + d₁ and y = c₂ + d₂ with |d₁| ≤ r₁ and |d₂| ≤ r₂. Then
+
+    x y − c₁ c₂ = c₁ d₂ + c₂ d₁ + d₁ d₂,   |x y − c₁ c₂| ≤ |c₁| r₂ + |c₂| r₁ + r₁ r₂.
+
+The exact product c₁ c₂ has real part ac − bd and imaginary part ad + bc, which are sums of two products each; the Quantity ranges of those parts hold them exactly, and the rounded centre s = (re, im) lies within re_radius + im_radius of c₁ c₂. The radius of `multiply` is therefore |c₁| r₂ + |c₂| r₁ + r₁ r₂ + re_radius + im_radius, where |c| is the upper end of the range of the modulus. Dimensions multiply, and the check of Quantity refuses a sum of unlike dimensions (the test `test_discs_of_different_dimensions_are_not_added_and_products_take_the_product_dimension`).
+
+Conjugate and negation are exact: they change the sign of a binary64 part, and the radius is kept.
+
+Squared modulus. For |x − c| ≤ r, the triangle inequality gives |c| − r ≤ |x| ≤ |c| + r, and the lower end is raised to zero, since a modulus is not negative. `squared_modulus` returns the square of that range, a `Quantity` of the disc's dimension squared. The norm dx Σ |ψⱼ|² (`norm_squared`) is the sum of these ranges times dx, so it holds the exact value of the stored binary64 amplitudes.
+
+Checks, each with its known answer (printed by the tests and by the script in the scratchpad of the session):
+
+- (1 + 2i)(3 − i) = 5 + 5i exactly; the product of the exact discs has centre 5 + 5i and radius 0.
+- The discs |x − 1| ≤ 1 and |y − i| ≤ 1 have products within the formula's radius 1·1 + 1·1 + 1·1 = 3 of their centre i: the printed radius is 3.0.
+- The discs with centres 1 + i and 1 − i, both of radius ½: the centre of the product is 2, and the formula's radius is |1 + i|·½ + |1 − i|·½ + ¼ = √2 + ¼ = 1.6642135623730951. The printed radius is 1.6642135623730954, which is that value rounded up by 3 × 10⁻¹⁶, as the outward rounding of the range arithmetic allows.
+- The norm of the 301-point packet ψⱼ = exp(−x²/2)(cos kx + i sin kx), dx = 0.1, k = 0.7, is √π = 1.7724538509055160 up to the sum's truncation, which is exponentially small for a Gaussian. Its range is [1.77245385090551, 1.77245385090556], width 5.4 × 10⁻¹⁴ (relative 3.1 × 10⁻¹⁴), and it holds the exact sum of the stored squares, 1.7724538509055161, and the 60-digit decimal value. The width comes from about ten rounded operations on each of 301 terms.
+- 200 random pairs of discs, each with three exact points inside, have their exact products and sums inside the enclosures, checked by rational arithmetic (`Fraction`), so no tolerance enters.
+
+What the enclosure does not cover. The disc holds the value of the operation on the binary64 amplitudes it is given. The Crank-Nicolson solve's own error, the discrete evolution's error against the exact Schrödinger evolution, and the truncation error of the grid stay as the declared estimates of the section above, until the solve is switched to discs (the sprint of the audit's section 6, Sprint 5, which is later in Phase A).
+
+Quotient. For w = (c, r) with R = |c|² − r² > 0, the reciprocal disc has centre c̄/R and radius r/R. The proof: let y = c + d with |d| ≤ r. The inequality |1/y − c̄/R| ≤ r/R is, after multiplying by R²|y|², the inequality |R − c̄y|² ≤ r²|y|². Since R − c̄y = −(r² + c̄d), the difference of the two sides is
+
+    r²|y|² − |R − c̄y|² = R (r² − |d|²) ≥ 0,
+
+which is the identity r²|c|² − r⁴ + |d|²(r² − |c|²) with the two sides expanded. So every 1/y lies in the disc. The quotient x / y = x · (1 / y) is then `multiply(z, reciprocal(w))`, whose enclosure is multiply's.
+
+The divisor is refused where it holds 0 or touches it: the check reads the range of R with `decide`, and `enforce("A14a.7", …, ZeroDivisionError, lift=HELD)` raises when R is not surely positive. A range of R that straddles 0 is undecided and raises `IndeterminateError` (A0.11), since the ranges cannot say whether the divisor excludes 0. A14a.7 is registered in `assumptions.py`, and its two tests are in `tests/test_tier14a_complex_disc.py`.
+
+Modulus. `modulus(z)` is the range of §"Squared modulus" above: [max(0, |c| − r), |c| + r].
+
+Exponential. For z = (c, r) with c = re + i im, exp(c) = e^re (cos im + i sin im). The real part uses Tier 12's exponential of a range (A12.61), and cos and sin use Tier 1's series (A1.8), after the whole-turn reduction of the imaginary part (A1.9). The radius is |exp(c)| (e^r − 1): for |d| ≤ r, exp(c + d) − exp(c) = exp(c)(exp(d) − 1), and |exp(d) − 1| = |Σ_{k≥1} dᵏ/k!| ≤ Σ_{k≥1} |d|ᵏ/k! = e^|d| − 1 ≤ e^r − 1. Here |exp(c)| = e^re, and the centre's parts add their half-widths. The exponential refuses a dimensioned exponent (`DimensionError`).
+
+Phase factor. `expi(θ)` for a range θ: |e^(ix) − e^(iy)| ≤ |x − y| (a chord is no longer than its arc), so the disc has centre e^(iθ₀) at the nominal θ₀, its radius θ's radius plus the centre's half-widths.
+
+Choice of the elementary functions. The complex exponential takes Tier 12's exp and Tier 1's sin and cos, both proven ranges and both earlier than 14a, so that no sixth copy is made. The audit of the elementary functions (`docs/rigor/elementary_functions_audit.md`) lists five exponentials on `main`; this slice uses one of them, and a later sweep may unify the copies.
+
+Checks with known answers (the script run in the session and the tests):
+
+- 1/(1 + 2i) = 0.2 − 0.4i: the disc's centre is that value and its radius 8.3 × 10⁻¹⁷.
+- e (the 40-term series in Fraction is within 10⁻⁴⁸ of e) lies in exp(1)'s disc, centre 2.7182818284590446, radius 4.9 × 10⁻¹⁵.
+- exp(i p) for p the binary64 π, which is π − 1.2 × 10⁻¹⁶: the disc of radius 9.1 × 10⁻¹⁵ holds −1 + i·1.2 × 10⁻¹⁶, the value from π's error, checked against Machin's π in Fraction.
+- exp(1 + 0.5i) with radius 0.25: the radius is e(e^0.25 − 1) = 0.7720611290028115 by the formula (the test compares to the float reading at a relative 10⁻¹⁴).
+- expi(0.5 ± 10⁻⁹) holds (cos x, sin x) for each end of the range, checked in Fraction; its radius is 10⁻⁹ plus 10⁻¹⁶-order rounding.
+- The packet's norm after 1000 Crank–Nicolson steps on 201 points, read as discs, holds the exact sum of the stored squares, times dx, in Fraction. The solve's drift from the exact unitary evolution is not proven here: it is the declared estimate of `errors.norm_budget`, 1000 steps times (2n + 96) u, and the test checks the nominal norm against that estimate only.
+
+What this slice does not do. The solve, the grid and the readings of `observables.py` still take Python's `complex`; `norm_range` is the disc reading beside `norm_squared`, and the switch of the readings and of the solve's residual to discs is the audit's Sprint 5 and 6, which needs the disc vector of M2. The amplitudes of a 1D state have dimension m^(−1/2), a half power that `Dimension` cannot hold, so `norm_range` is dimensionless and the norm of a state in metres is the product with dx taken by the caller (the audit's Sprint 3 raises this).
+
+### Re-openings
+
+1. Complex discs (M1, 2026-10-19, `docs/plans/phase_a_rest.md`, row M1). Adds `ComplexDisc`, `add`, `subtract`, `negate`, `multiply`, `conjugate`, `squared_modulus`, `norm_squared`, `norm_range`, `modulus`, `reciprocal`, `divide`, `exponential` and `expi`, and registers A14a.7. No existing function changed: the solver, the grid and the readings of `observables.py` still take Python's `complex`. Their switch to discs is the audit's Sprints 5 and 6, which need the disc vector of M2.
+
 ## What this slice leaves out
 
-The Scene's wave function and the sandbox views (|ψ|² as a curve, the phase as colour, a "measure position" control); the black body and photoelectric presets; the double slit's Scene preset and sandbox controls (its run is above, at an illustrative geometry); the atom (14b, which makes the trigger test pass); spin and measurement (14c); the Ehrenfest limit and the harmonic well's breathing, which need the mean-value readings beyond this slice's; two and three dimensions. The assumptions registered are A14a.1 to A14a.5; A14a.6 onward belong to the later slices and to 14b.
+The Scene's wave function and the sandbox views (|ψ|² as a curve, the phase as colour, a "measure position" control); the black body and photoelectric presets; the double slit's Scene preset and sandbox controls (its run is above, at an illustrative geometry); the atom (14b, which makes the trigger test pass); spin and measurement (14c); the Ehrenfest limit and the harmonic well's breathing, which need the mean-value readings beyond this slice's; two and three dimensions. The assumptions registered are A14a.1 to A14a.5 and A14a.7 (the divisor of a quotient); A14a.6 is held for the switch of the solve to discs, and A14a.8 onward for the later slices and for 14b.
 
 ## Literature
 
-Adams, A., MIT 8.04 Spring 2013, lectures 1 to 6 (the double slit, de Broglie, the wave function, the Schrödinger equation); Feynman, Leighton and Sands, *The Feynman Lectures on Physics*, vol. III, ch. 1 to 3; Susskind and Friedman, *Quantum Mechanics: The Theoretical Minimum*, lectures 1 to 4; Griffiths, *Introduction to Quantum Mechanics*, 2nd ed., ch. 1 and 2 (the infinite square well, the free particle); Crank and Nicolson, Proc. Camb. Phil. Soc. 43 (1947) 50; Thomas, L. H. (1949), Columbia University tech. rep.; Press et al., *Numerical Recipes*, §2.4; Higham, *Accuracy and Stability of Numerical Algorithms*, 2nd ed., §3 and §9; Richardson, L. F. (1911), Phil. Trans. R. Soc. A 210, 307.
+Adams, A., MIT 8.04 Spring 2013, lectures 1 to 6 (the double slit, de Broglie, the wave function, the Schrödinger equation); Feynman, Leighton and Sands, *The Feynman Lectures on Physics*, vol. III, ch. 1 to 3; Susskind and Friedman, *Quantum Mechanics: The Theoretical Minimum*, lectures 1 to 4; Griffiths, *Introduction to Quantum Mechanics*, 2nd ed., ch. 1 and 2 (the infinite square well, the free particle); Crank and Nicolson, Proc. Camb. Phil. Soc. 43 (1947) 50; Thomas, L. H. (1949), Columbia University tech. rep.; Press et al., *Numerical Recipes*, §2.4; Higham, *Accuracy and Stability of Numerical Algorithms*, 2nd ed., §3 and §9; Richardson, L. F. (1911), Phil. Trans. R. Soc. A 210, 307; Gargantini, I. and Henrici, P. (1972), "Circular arithmetic and the determination of polynomial zeros", Numerische Mathematik 18, 305–320 (the disc arithmetic of the complex-discs section); Higham, *Accuracy and Stability of Numerical Algorithms*, 2nd ed., §2.2 and Theorem 3.1 (the bound on the rounding of a sum of two products, the form the centre's parts take).
