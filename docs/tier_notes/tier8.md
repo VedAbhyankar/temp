@@ -318,7 +318,7 @@ not show.
 The saturating law of
 
 $$
-A8.24, \mu_s(t) = \mu_\infty  - (\mu_\infty  - \mu_0) e^(-t/\tau),
+A8.24, \mu_s(t) = \mu_\infty  - (\mu_\infty  - \mu_0) e^{-t/\tau},
 $$
 
 with $\mu_0 = \mu_k = 0.108$, fitted by least squares to the
@@ -375,7 +375,7 @@ and 0.002 N at a minute. So the run and the model agree to within one step of th
 back along the kinetic acceleration, $a = (F - \mu_k N) / m$, read 0.3 % above the model in an earlier version of this
 readout: the sled slips two steps under the static clamp before A8.2 calls it sliding (its velocity range still holds
 zero), so the step back lands two steps late, and the pull was read at the step's end where the scene applies the value
-scheduled at its start. The 1 min and 2 h rows are one sled: the law at 60 s and at 7200 s differs by $e^(-60 / 0.943)$,
+scheduled at its start. The 1 min and 2 h rows are one sled: the law at 60 s and at 7200 s differs by $e^{-60 / 0.943}$,
 about $10^{-28}$. The model fails at the short rests and holds at a minute, as the fit above says.
 
 The livre factor, 0.4895 kg (two marcs of 244.75 g), is conventional and is not traced to a page here; the Zupko (1978)
@@ -873,7 +873,7 @@ $$
 T = 2\pi  \sqrt{L / g} / M(1, \cos (\theta_0 / 2)).
 $$
 
-The small-angle period $T_0 = 2\pi  \sqrt{L / g}$ is its limit. Expanded, $T / T_0 = \Sigma  c_n^2 k^(2n)$ with $c_n = \mathrm{binom}(2n, n) / 4^n$:
+The small-angle period $T_0 = 2\pi  \sqrt{L / g}$ is its limit. Expanded, $T / T_0 = \Sigma  c_n^2 k^{2n}$ with $c_n = \mathrm{binom}(2n, n) / 4^n$:
 $c_1^2 = 1/4$ and every $c_n^2 \le  1/4$, so
 
 $$
