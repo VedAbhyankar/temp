@@ -28,3 +28,15 @@ def test_robins_speed_is_printed_without_an_uncertainty():
 def test_robins_source_names_the_reprint_and_its_page():
     assert "1742" in ROBINS_1742.citation and "1761" in ROBINS_1742.citation
     assert "p. 98" in ROBINS_1742.where
+
+
+def test_robins_preset_ball_starts_at_the_record_speed_with_its_range():
+    """The Tier 4 preset reads the ball's speed from the record, range and all (rigour sprint P5)."""
+    from simulation import presets
+
+    scene = presets.load(presets.find_preset("ROBINS_PENDULUM"))
+    ball = next(body for body in scene.objects() if body.name == "Ball")
+    speed = ball.particle.v[0]
+    assert speed.value == ROBINS_DEDUCED_SPEED.value.value
+    assert speed.lower == ROBINS_DEDUCED_SPEED.value.lower
+    assert speed.upper == ROBINS_DEDUCED_SPEED.value.upper
