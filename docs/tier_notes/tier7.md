@@ -164,7 +164,7 @@ In [A box lands on its corner](preset:BOX_LANDS_ON_A_CORNER) the floor pushes at
 
 #### What a real body does
 
-A push travels through a solid as a wave at the speed of sound. Along a thin bar the wave moves at $\sqrt{E/\rho}$, the stiffness over the density; in a body wide compared with the wave's length, at the faster bulk speed. For iron the CRC Handbook's table of the speed of sound gives 5960 m/s in bulk and 5200 m/s along a thin rod. A push takes $1 \mathrm{m} / 5200 \mathrm{m}/\mathrm{s} = 0.19 \mathrm{ms}$ to cross a 1 m bar. (A figure of 0.17 ms for the same bar takes the bulk speed, 1 m / 5960 m/s; a bar thinner than the wave is long carries the slower extensional wave.) A contact between two balls lasts as long as the balls take to squash and spring back. Hertz's theory of elastic contact gives its duration as $t = 2.87 (m$*² / (R* E*² $V))^(1/5)$, with m* and R* the reduced mass and radius and E* the reduced stiffness (Johnson, *Contact Mechanics*, §11.1). For two steel balls 25 mm across meeting at 1 m/s, with the handbook's typical $E = 2.0 \times  10^{11} \mathrm{Pa}, \nu  = 0.3$ and $\rho  = 7850 \mathrm{kg}/\mathrm{m}^3$, it is $7.7 \times  10^{-5} \mathrm{s}$, about 0.08 ms; sound crosses one ball in $25 \mathrm{mm} / 5960 \mathrm{m}/\mathrm{s} = 4$ µs, twenty times faster.
+A push travels through a solid as a wave at the speed of sound. Along a thin bar the wave moves at $\sqrt{E/\rho}$, the stiffness over the density; in a body wide compared with the wave's length, at the faster bulk speed. For iron the CRC Handbook's table of the speed of sound gives 5960 m/s in bulk and 5200 m/s along a thin rod. A push takes $1 \mathrm{m} / 5200 \mathrm{m}/\mathrm{s} = 0.19 \mathrm{ms}$ to cross a 1 m bar. (A figure of 0.17 ms for the same bar takes the bulk speed, 1 m / 5960 m/s; a bar thinner than the wave is long carries the slower extensional wave.) A contact between two balls lasts as long as the balls take to squash and spring back. Hertz's theory of elastic contact gives its duration as $t = 2.87 (m$*² / (R* E*² $V))^{1/5}$, with m* and R* the reduced mass and radius and E* the reduced stiffness (Johnson, *Contact Mechanics*, §11.1). For two steel balls 25 mm across meeting at 1 m/s, with the handbook's typical $E = 2.0 \times  10^{11} \mathrm{Pa}, \nu  = 0.3$ and $\rho  = 7850 \mathrm{kg}/\mathrm{m}^3$, it is $7.7 \times  10^{-5} \mathrm{s}$, about 0.08 ms; sound crosses one ball in $25 \mathrm{mm} / 5960 \mathrm{m}/\mathrm{s} = 4$ µs, twenty times faster.
 
 #### What the idealisation changes
 
@@ -244,23 +244,25 @@ describes. This section gives the law a restitution may follow, and the range of
 The law. Write the impact's normal speed as v (the closing speed before the impact, taken positive) and the
 law as
 
-    e(v) = min(1, (v / v_c)^(-p)),        v_c = u C^(1/p),
+$$
+e(v) = \min(1, (v / v_c)^{-p}), \qquad v_c = u C^{1/p},
+$$
 
 with C the coefficient, p the exponent and u a speed that fixes the scale. The law is 1 at and below $v_c$, and falls
-as v rises. Paper I's fit, printed as $e = C u^(-p)$ with u in centimetres a second, is
+as v rises. Paper I's fit, printed as $e = C u^{-p}$ with u in centimetres a second, is
 
 $$
 C = 0.32, p = 0.24, u = 1 \mathrm{cm}/\mathrm{s},
 $$
 
-so $v_c = 0.32^(1/0.24) \mathrm{cm}/\mathrm{s} = 0.00867 \mathrm{cm}/\mathrm{s} = 8.67e-5 \mathrm{m}/\mathrm{s}$, computed in the engine from the printed constants.
+so $v_c = 0.32^{1/0.24} \mathrm{cm}/\mathrm{s} = 0.00867 \mathrm{cm}/\mathrm{s} = 8.67e-5 \mathrm{m}/\mathrm{s}$, computed in the engine from the printed constants.
 
 The range of e. The impact's speed is a range [v_lo, v_hi] (its radius is the uncertainty of the closing
 speed). The law falls with v, so the least e the range allows is at its greatest speed and the greatest at its
 least: $e_{\mathrm{lo}} = e(v_{\mathrm{hi}}), e_{\mathrm{hi}} = e(v_{\mathrm{lo}})$. Each is taken at the corners of the constants' box, C and p each at its
 range's two ends: e is monotone in C at each speed, and in p at each speed (the sign of the derivative depends on the
 speed, and the corner that gives the extreme is found at each end), so the least over the box is at a corner.
-Each float bound is widened by $2^-40$ relative, the margin the binary64 power carries, and a bound outside [0, 1] is
+Each float bound is widened by $2^{-40}$ relative, the margin the binary64 power carries, and a bound outside [0, 1] is
 clipped there. Where the speed range leaves the stated speeds, the monotony bounds only: below the lowest stated
 speed (0.05 cm/s) e lies between the law at that speed and 1, and above the highest (2 cm/s) between 0 and the law at
 that speed. The restitution the solver reads is then a Quantity like the constant case: its range carries the
@@ -279,11 +281,11 @@ at; for a constant e the record keeps the constant.
 What the data give. The constants are Paper I's (Bridges, Hatzes and Lin, "Structure, stability and evolution of
 Saturn's rings", Nature 309, 333, 1984), as Hatzes, Bridges and Lin (1988, §1, p. 1092) quote them: spheres of
 2.75 cm radius with an uncontrolled surface crystal structure, at T ~ 170 K and atmospheric pressure, give
-$e(u) = 0.32 u^(-0.24)$ for u > 0.05 cm/s. Paper II (§3.5, Fig. 14) finds the power law again for frosted spheres at
-about $120 \mathrm{K}, e = 0.48 u^(-0.20)$, and concludes that Paper I's law holds "for ice spheres covered with a layer of frost
-and at temperatures ~200 K". Reviews write the 1984 law as $e = (v/v_c)^(-0.234)$ with v_c = 0.0077 cm/s (Tiscareno
+$e(u) = 0.32 u^{-0.24}$ for u > 0.05 cm/s. Paper II (§3.5, Fig. 14) finds the power law again for frosted spheres at
+about $120 \mathrm{K}, e = 0.48 u^{-0.20}$, and concludes that Paper I's law holds "for ice spheres covered with a layer of frost
+and at temperatures ~200 K". Reviews write the 1984 law as $e = (v/v_c)^{-0.234}$ with v_c = 0.0077 cm/s (Tiscareno
 2013, §4.2, eq. 15, arXiv:1112.3305). Since $0.0077^0.234 = 0.320$, that form has the same C with the exponent to three
-figures; at 0.05 cm/s it gives 0.645 where $0.32 u^(-0.24)$ gives 0.657. The Nature text is not open, so the engine
+figures; at 0.05 cm/s it gives 0.645 where $0.32 u^{-0.24}$ gives 0.657. The Nature text is not open, so the engine
 takes the exponent Paper II prints, 0.24, and $v_c$ is 0.0087 cm/s. The scatter of the runs about the fit is not printed
 as a number, so each constant carries the half unit of its last printed digit (`quoted()`, A0.40). Hatzes,
 Bridges and Lin (1988) add that the surface decides the value: frost and roughness lower e by 10 to 30 per cent, and
@@ -374,7 +376,7 @@ Every choice is a Scene call and a sandbox control:
 | Two discs that meet head on at 1 m/s, their pushes on lines 10 cm apart, leave spinning clockwise at 6.67 rad/s: momentum and energy kept, angular momentum 0 to $-0.0667 \mathrm{kg} \mathrm{m}^2/s$ | an alternate universe: A7.5 bent, the third law's weak form alone | `PUSHES_ON_TWO_LINES`, [Pushes on two lines](preset:PUSHES_ON_TWO_LINES) |
 | A half-ball hit parts two billiard balls at 60°, where ours part at 90°, when the cue ball takes back half the impulse it gives | an alternate universe: A4.3 bent to $\lambda  = 0.5$ at the contact | `GLANCING_HIT_WITHOUT_THE_THIRD_LAW` |
 | A push at one corner moves the far corner in the same step | the rigid body (A7.21) | `tests/test_simulation_contacts.py` |
-| An ice sphere of 2.75 cm falls 1.27 µm onto ice: its impacts at 0.50, 0.19, 0.091 and 0.052 cm/s read $e = 0.378, 0.478, 0.569, 0.650$ against $e = 0.32 u^(-0.24)$ | a restitution that falls with the impact speed (A7.23, a re-opening of A7.6) | `ICE_SPHERES_AND_SATURNS_RINGS` |
+| An ice sphere of 2.75 cm falls 1.27 µm onto ice: its impacts at 0.50, 0.19, 0.091 and 0.052 cm/s read $e = 0.378, 0.478, 0.569, 0.650$ against $e = 0.32 u^{-0.24}$ | a restitution that falls with the impact speed (A7.23, a re-opening of A7.6) | `ICE_SPHERES_AND_SATURNS_RINGS` |
 | The same sphere beside one with $e = 0.4$: the heights of the constant one form a geometric sequence with ratio 0.16, the law's do not | a restitution that falls with the impact speed (A7.23) beside a pair's own constant e (A7.14) | `ICE_LAW_BESIDE_CONSTANT_E` |
 
 ## Assumptions
@@ -405,7 +407,7 @@ Every assumption is stated in code, with the code that enforces it, which cites 
 | A7.20 | The lag's acceleration through the step | A body's acceleration through the step a contact was found in bounds the lag (A7.10): its named forces and a uniform field hold through a step; a planet's pull is widened by its variation over every place the step can reach, as A5.28 bounds it; its angular acceleration is its torques' over its moment of inertia. | `simulation.contacts._rates`, `simulation.scene.Scene.planet_variation` |
 | A7.21 | A rigid body moves as one | A contact's impulse changes the whole body's velocity and spin at once, in the step the contact is found, its far side included: the body is rigid, the limit of a material in which sound travels infinitely fast. A real push crosses a body as a wave at the speed of sound, about 5200 m/s along a thin iron bar, and a contact between two steel balls lasts some 0.1 ms; neither is simulated. | `simulation.contacts.resolve` |
 | A7.22 | The bounce rows' drag: a smooth sphere the size of the largest, lightest regulation ball | Allen and Allen name no mass or size for their basketball or tennis ball, and no drag. The drag bound that widens the bounce rows' prediction (decisions 9) takes each ball as a smooth sphere of the largest size and least mass its rules allow (FIBA size 7, ITF type 3; $\mathrm{BALL}_{\mathrm{LIMITS}})$, with the greatest drag coefficient of Morrison's smooth-sphere correlation over the drop's Reynolds numbers, in the densest room air. Its limit: a ball outside the rules (a size 6 basketball has 2.2 percent more cross-section per mass, a lightweight size 5 33 percent), a ball's seams, grooves and felt, which raise its drag coefficient above a smooth sphere's, the correlation's own scatter about Schlichting's data, spin and wind are not held. A greater drag lowers the bound and the separations it gives; the rows' verdicts are statistical and rest on this assumption. | `simulation.presets.bounce_drag._ball`, `simulation.presets.bounce_drag.drag_terms` |
-| A7.23 | A restitution that falls with the normal impact speed | e depends on the normal impact speed alone, $e(v) = \mathrm{min}(1, (v / v_c)^(-p))$, read at each contact point from its own closing speed before the solve; not on the temperature, the size, the mass or the surfaces' history. Its range follows from the speed's range by monotony, over the constants' corners; outside the stated speeds it is bounded by the law at the nearest stated speed and by 0 or 1. Enforced by `restitution.SpeedLaw`, `restitution.restitution_at`, `impulse.checked_restitution` and `solver._points`; the ice spheres of `ICE_SPHERES_AND_SATURNS_RINGS` read their e against it (`tests/test_tier7_restitution_law.py`, `tests/test_tier7_ice_presets.py`). |
+| A7.23 | A restitution that falls with the normal impact speed | e depends on the normal impact speed alone, $e(v) = \mathrm{min}(1, (v / v_c)^{-p})$, read at each contact point from its own closing speed before the solve; not on the temperature, the size, the mass or the surfaces' history. Its range follows from the speed's range by monotony, over the constants' corners; outside the stated speeds it is bounded by the law at the nearest stated speed and by 0 or 1. Enforced by `restitution.SpeedLaw`, `restitution.restitution_at`, `impulse.checked_restitution` and `solver._points`; the ice spheres of `ICE_SPHERES_AND_SATURNS_RINGS` read their e against it (`tests/test_tier7_restitution_law.py`, `tests/test_tier7_ice_presets.py`). |
 
 ## Measured and logged
 
