@@ -289,7 +289,7 @@ Checks, with the exact rational step solved in Fraction on the same stored band 
 - 509 points, τE_max = 25: the bound is 3.2 × 10⁻¹⁴ and the error 1.3 × 10⁻¹⁵ (24 times).
 - 99 points, τE_max = 0.4: the bound is 2.9 × 10⁻¹⁵ and the error 4.7 × 10⁻¹⁶ (6 times).
 
-The bound is the residual's, a sound figure and a loose one: it is the l2 norm of a residual of a few u per entry, not the solve's true error.
+The bound is the residual's, a sound figure and a loose one: it is the l2 norm of a residual of a few u per entry. It is a sound figure and is not the solve's true error.
 
 What this slice does not prove. The bands themselves are rounded floats, so the true H differs from the H̃ in the bound by the rounding of the bands; the audit's ‖E‖₂ of section 4.2 is that difference, and it stays a labelled estimate (the packet's drift in the presets, below the budget).
 
