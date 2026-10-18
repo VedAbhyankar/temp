@@ -15,6 +15,7 @@ _TRIGGER = "tests/test_tier11c_classical_atom.py::"
 _DIFFRACTION = "tests/test_tier14a_diffraction.py::"
 _DISC = "tests/test_tier14a_complex_disc.py::"
 _LINEAR = "tests/test_tier14a_linear_algebra.py::"
+_OPERATORS = "tests/test_tier14a_operators.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -113,6 +114,20 @@ ASSUMPTIONS = (
         [
             f"{_LINEAR}test_states_of_different_lengths_or_dimensions_are_not_added",
             f"{_LINEAR}test_the_norm_range_holds_the_norm_of_every_state_the_components_enclose",
+        ],
+    ),
+    Assumption(
+        "A14a.9",
+        "An operator acts on states of its own size",
+        "An operator is a square matrix of discs; it acts on a state of the same number of "
+        "components, and two operators multiply only when their sizes agree.",
+        [
+            f"{_PKG}.operators.apply",
+            f"{_PKG}.operators._same_size",
+        ],
+        [
+            f"{_OPERATORS}test_an_operator_applied_to_a_state_of_another_size_is_refused_naming_a_14a_9",
+            f"{_OPERATORS}test_random_products_of_enclosed_matrices_hold_the_exact_products_of_their_points",
         ],
     ),
 )

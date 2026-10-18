@@ -11,6 +11,7 @@ The assumptions the registries hold for this tier, engine and simulation, writte
 | A14a.5 | 14a | engine | A beam has de Broglie's wavelength, h over its momentum | - |
 | A14a.7 | 14a | engine | A complex quotient's divisor excludes 0 | - |
 | A14a.8 | 14a | engine | A state is a vector of discs, and states of one space are added | - |
+| A14a.9 | 14a | engine | An operator acts on states of its own size | - |
 | A14b.1 | 14b | engine | The electron is non-relativistic | - |
 | A14b.2 | 14b | engine | The proton is a point at the origin, infinitely heavy in the radial solve | - |
 | A14b.3 | 14b | engine | No spin and no fine structure: the Schrodinger levels are the whole of the lines | - |

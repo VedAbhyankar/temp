@@ -238,6 +238,7 @@ What this slice does not do. The solve, the grid and the readings of `observable
 
 1. Complex discs (M1, 2026-10-19, `docs/plans/phase_a_rest.md`, row M1). Adds `ComplexDisc`, `add`, `subtract`, `negate`, `multiply`, `conjugate`, `squared_modulus`, `norm_squared`, `norm_range`, `modulus`, `reciprocal`, `divide`, `exponential` and `expi`, and registers A14a.7. No existing function changed: the solver, the grid and the readings of `observables.py` still take Python's `complex`. Their switch to discs is the audit's Sprints 5 and 6, which need the disc vector of M2.
 2. Complex vectors (M2, sprint three, 2026-10-19). Adds `ComplexVector`, `add_vectors`, `scale_vector`, `inner` and `norm_range`, and registers A14a.8 (states of one space are added). No existing function changed.
+3. Operators (M2, sprint four, 2026-10-19). Adds `Operator`, `apply`, `product`, `add_operators`, `subtract_operators`, `commutator`, `adjoint`, `tensor`, `is_hermitian`, `expectation` and `negated`, and registers A14a.9 (an operator acts on states of its own size). No existing function changed.
 
 ## Complex vectors (M2)
 
@@ -252,6 +253,24 @@ Norm. ‖u‖ = sqrt(dx Σ |u_j|²) is `sqrt` of the Quantity range that `norm_s
 Dimension. The 1D state has dimension m^(−1/2), which `Dimension` cannot hold (it takes integer powers), so the grid's states are dimensionless in this code, and the caller carries the factor. The audit's Sprint 3 raised this; it stays open until `Dimension` has a half power or the state is written with its dx factor separated.
 
 Checks: the inner product of two 64-component states, with components of order 1 and dx = 1/4, holds the exact Fraction sum, radius 10⁻¹⁴-order; the norm range of 40 components with radius 10⁻⁷ holds every state's norm sampled in the box; multiplying (1, 2i) by i gives (i, −2) exactly, and the component of radius ½ keeps its radius; a vector of length 1 added to one of length 2 is refused under A14a.8, and a vector of metres added to one of seconds is refused as a dimension error.
+
+## Operators (M2)
+
+An operator is a square matrix of discs, `Operator`, in `engine/tier14a_waves_of_matter/operators.py`: the set of matrices whose entry (i, j) lies in the disc a_ij. Every operation returns a matrix or disc holding its exact value on every matrix of the set, by the proofs of `complex_disc.py` applied entry by entry.
+
+Action. (A u)_i = Σ_j a_ij u_j: each product is `multiply(a_ij, u_j)`, each sum `add`, and the proofs of those two give the enclosure (`apply`, A14a.9 refusing a state of another size).
+
+Products, sums and commutator. (A B)_ij = Σ_k a_ik b_kj by the same two functions (`product`); [A, B] = AB − BA as the entrywise difference of the two enclosures (`commutator`, proof: the difference of enclosures of the two products encloses the difference of the products).
+
+Adjoint and tensor product. (A†)_ij = conj(a_ji) (`adjoint`, exact). (A ⊗ B)_((i,k),(j,l)) = a_ij b_kl (`tensor`, each entry one `multiply`).
+
+The Hermitian test. `is_hermitian` answers True only where every entry is exact (radius 0) and a_ij = conj(a_ji) for the stored numbers. It is a predicate and raises nothing.
+
+Expectation. ⟨u, A u⟩ is `inner(u, apply(A, u))`. For a Hermitian A and exact stored states, the exact value is real, so the imaginary part of the disc contains 0: the test checks |Im centre| ≤ radius.
+
+Checks, with known answers: σ_x σ_y − σ_y σ_x = 2i σ_z holds entry by entry with radius 0 (the Pauli matrices as discs of exact numbers, as tests test_the_pauli_matrices… states); σ² = 1 exactly; the tensor product σ_x ⊗ σ_z has the Kronecker entries; ⟨↑, σ_z ↑⟩ = 1 exactly. Random 3 × 3 and 4 × 4 products and actions of discs of radius up to 0.2 hold the exact products of sampled points, in Fraction.
+
+What this slice leaves out. The spectrum of a Hermitian matrix with the Weyl and Bauer–Fike bounds, and exp(−iHt/ħ) with its proven bound (the rest of M2, item 2 of `mathematics_advanced.md`); the Pauli matrices of 14c, which remain tuples of tuples until 14c's own re-opening; and the groups and gauge links (M2.4, M2.6), which 16c and 17c build.
 
 ## What this slice leaves out
 
