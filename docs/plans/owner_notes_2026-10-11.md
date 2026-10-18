@@ -438,3 +438,10 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
      atmosphere and entry heating, terrain from elevation data, the instruments as the display with ranges, levels of
      detail chosen by the declared error, a game-engine front end fed by the readings; the first world at this depth
      (a rocket, the Earth and the Moon) after Phase R.
+121. The owner, 2026-10-18: the roaming plan was written around the owner's examples (Einstein's thought experiments,
+     Kerbal Space Program) where it should set out the structure and the vision, with a proper plan of how the reader
+     can expect it to work. `roam.md` is rewritten so: the vision; six layers (engines, world, regimes, observer,
+     perception, front end), each with its job and what exists; how a reader uses any world (enter, look, inspect,
+     measure, make, time, scale, keep); the kinds of world across every scale, the examples as instances; rigour
+     inside the experience; what it rests on; five stages with what the reader gets at each; the open decisions and
+     how each is settled.
