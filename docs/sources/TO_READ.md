@@ -567,3 +567,15 @@ Traced on 2026-10-11. Still to read:
 | The rocket's fuelled weight (about 10.4 lb) and its thrust (about 9 lb, 40 N) | the Papers, or Goddard's own report to the Smithsonian | This Day in Aviation's figures, no source named; GODDARD_1926 uses neither as data |
 | Tsiolkovsky's table of speeds against M₁/M, and his V₁ = 5 700 m/s for hydrogen and oxygen | K. E. Tsiolkovsky, *Nauchnoe Obozrenie* (1903), no. 5, 45–75, the scan | the formula is his; the four speeds in TSIOLKOVSKY_1903 are computed from it |
 | The Saturn V S-II's structure and propellant masses, with their σ | MPR-SAT-FE-69-9 (S1), the mass tables | about 36 t and 450 t, used only as an order in TWO_STAGES |
+
+## The book, Chapters 23 and 24 (`docs/book/dossiers/23.md`, `24.md`)
+
+Written 2026-10-19. Still to read:
+
+| Figure | Source to read | State |
+|---|---|---|
+| Hafele and Keating's measured and predicted time gains, eastward and westward, and their flight dates | J. C. Hafele and R. E. Keating, *Science* 177 (1972), 166–168 and 168–170 | in HAFELE_KEATING from search summaries |
+| The page numbers of Lewis and Tolman's quoted sentences | G. N. Lewis and R. C. Tolman, *Phil. Mag.* 18 (1909), 510–523, the scan | read in the Wikisource transcription, which has no page markers |
+| Okun's argument for the rest mass, at first hand | L. B. Okun, *Physics Today* 42, no. 6 (1989), 31–36 | cited for its thesis |
+| FitzGerald's contraction (1889) and Lorentz's (1892) | G. F. FitzGerald, *Science* 13 (1889), 390; H. A. Lorentz, *Verslagen* 1 (1892), 74 | named in Chapter 23 without citation |
+| The page of Alväger et al. that holds the speed of the pions' gamma rays | T. Alväger et al., *Physics Letters* 12 (1964), 260–262 | Chapter 23 cites p. 260, the record p. 261 |

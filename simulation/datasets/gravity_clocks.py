@@ -22,7 +22,11 @@ POUND_REBKA = Source(
     "with it above, (5.13 ± 0.51) × 10^-15, twice the one-way shift g h/c^2: the "
     "reversal cancels every shift that keeps its sign when the path turns round; the ratio of the "
     "measured to the predicted shift, +1.05 ± 0.10. Traced through Mester (IHP 2006, slides 5 and "
-    "10) and arXiv:2604.23250 eq. 13; the page itself is still to be read",
+    "10) and arXiv:2604.23250 eq. 13, then read on the printed page (pp. 337-341, a course copy, "
+    "2026-10-18): 'All data collected since recognizing the need for temperature correction, "
+    "yield a net fractional shift, -(5.13 +- 0.51) x 10^-15 ... The shift observed agrees with "
+    "-4.92 x 10^-15, the predicted gravitational shift for this two-way height difference'; the "
+    "error 'the rms statistical deviation'",
     url="https://doi.org/10.1103/PhysRevLett.4.337",
 )
 POUND_SNIDER = Source(
@@ -36,6 +40,32 @@ POUND_SNIDER = Source(
 )
 
 HARVARD_TOWER_HEIGHT = "22.5"  # m, the flight path's height at Jefferson Tower (Mester, slide 5)
+
+# Pound and Rebka's Table I, page 340, read on the printed page (a course copy of the Letter,
+# faculty.cst.temple.edu/~tuf43817/PHYS4702/F15/PoundRebka.pdf, 2026-10-18): the first four days of
+# counting, each row (shift observed, temperature correction, net shift, its sigma), all as
+# fractional frequency differences times 10^15, a negative sign meaning the gamma ray arrives below
+# the absorber's frequency of maximum absorption. Rows are in the order printed, 22 to 25 February
+# 1960; the paper's weighted averages are -19.7 +- 0.8 (source at the foot) and -15.5 +- 0.8 (source
+# at the top), their mean -17.6 +- 0.6, their difference -4.2 +- 1.1.
+TABLE_I_BOTTOM = (
+    (-11.5, -9.2, -20.7, 3.0),
+    (-16.4, -5.9, -22.3, 2.2),
+    (-13.8, -5.3, -19.1, 1.3),
+    (-11.9, -8.0, -19.9, 2.1),
+    (-8.7, -10.5, -19.2, 2.0),
+    (-10.5, -10.6, -21.0, 2.0),
+)
+TABLE_I_TOP = (
+    (-12.0, -8.6, -20.6, 4.1),
+    (-5.7, -9.6, -15.3, 1.4),
+    (-7.4, -7.4, -14.8, 2.1),
+    (-6.5, -5.8, -12.3, 2.1),
+    (-13.9, -7.5, -21.4, 3.1),
+    (-6.6, -5.7, -12.3, 3.0),
+    (-6.5, -8.9, -15.4, 2.0),
+    (-10.0, -7.9, -17.9, 2.6),
+)
 
 GRAVITY_CLOCKS = Dataset(
     "GRAVITY_CLOCKS",

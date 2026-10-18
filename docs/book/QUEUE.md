@@ -11,9 +11,9 @@ A task done is struck from here in the commit that pushes it, with its branch an
 
 | Stretch | Branch | Head |
 | --- | --- | --- |
-| 23. The same speed for everyone | `book/ch23` | d881b678 |
-| 12. Constraint and friction | `book/chapters-2` | 4cd21e13 |
-| 25. Clocks in gravity; 26. Orbits in curved spacetime | `book/gravitation` | 807c448c |
+| ~~23. The same speed for everyone~~ | `book/ch23` | d881b678, merged at c091e545 |
+| ~~12. Constraint and friction~~ | `book/chapters-2` | 4cd21e13, merged at 7961a4ed |
+| ~~25. Clocks in gravity; 26. Orbits in curved spacetime~~ | `book/gravitation` | 807c448c, merged at f37eb924 |
 | 30. Flow | `book/quanta` | f3a05c67 |
 
 ## Stage 1. The missing text, in reading order
