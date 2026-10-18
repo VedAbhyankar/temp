@@ -14,21 +14,21 @@ v = ((m + M) / m) c √(g / L).
 
 The momentum step multiplies the chord's reading by the mass ratio, 667.67 here, which is how a slow swing reports a fast ball.
 
-The energy the blow takes is the relative motion's, ½ μ v², with μ = m M / (m + M) (see [Elastic, inelastic, perfectly inelastic](preset:THREE_RESTITUTIONS)): a share M / (m + M) = 99.85% of the ball's energy. An energy argument, ½ m v² = (m + M) g h, would give v = 19.4 m/s from this swing, 25.8 times too slow.
+The energy the blow takes is the relative motion's, ½ μ v², with μ = m M / (m + M) (see [Elastic, inelastic, perfectly inelastic](preset:THREE_RESTITUTIONS)): a share M / (m + M) = 99.85% of the ball's energy. An energy argument, ½ m v² = (m + M) g h, would give v = 19.36 m/s from this swing, 25.8 times too slow.
 
 ### In the scene
 
-A flat scene with no pull, stepped every 10 µs, bodies sticking when they meet. A 30 g ball of radius 6 mm at 500 m/s, 5 cm short of a 20 kg block of radius 0.15 m at rest. The figures are chosen near a musket's; Robins's own are listed in docs/sources/TO_READ.md, untraced. The scene runs the 1 ms of the blow. The swing on its 2 m suspension follows from V, computed beside it with g = GM / R² = 9.82022 m/s².
+A flat scene with no pull, stepped every 10 µs, bodies sticking when they meet. A 30 g ball of radius 6 mm at 500.177 m/s, Robins's 1641 feet a second with the least count of a foot per second (simulation/datasets/robins.py: range 0.1524 m/s either side), 5 cm short of a 20 kg block of radius 0.15 m at rest. The ball's speed is read from that record; the mass and the radii are chosen near a musket's, the pendulum's own measures being untraced (docs/sources/TO_READ.md). The scene runs the 1 ms of the blow. The swing on its 2 m suspension follows from V, computed beside it with g = GM / R² = 9.82022 m/s².
 
 ### Look
 
-At t = 0. The ball's momentum is 15 kg m/s and its energy 3750 J.
+At t = 0. The ball's momentum is 15.0053 kg m/s and its energy 3752.65 J.
 
 At t = 0.0001 s. The ball reaches the block, and the two stick. The Laws table shows energy changing from this moment.
 
-At t = 0.001 s. Ball and block move together at 0.748877 m/s, 15 / 20.03 m/s. The momentum reads 15 kg m/s, as at the start, and the energy 5.61658 J: 3744.38 J, 99.85%, is gone. The imbalance of the two changes of motion is 2.6 × 10⁻¹⁶ beside Newton's bound of 1/32: allowed.
+At t = 0.001 s. Ball and block move together at 0.749141 m/s, 15.0053 / 20.03 m/s. The momentum reads 15.0053 kg m/s, as at the start, and the energy 5.62055 J: 3747.03 J, 99.85%, is gone. The imbalance of the two changes of motion is 1.19 × 10⁻¹⁶ beside Newton's bound of 1/32: allowed.
 
-The swing that follows: h = 0.748877² / (2 × 9.82022) = 0.028554 m, and on a 2 m suspension the chord c = 0.748877 × √(2 / 9.82022) = 0.33796 m. Robins, reading the chord off his ribbon, recovers v = 667.67 × 0.33796 × √(9.82022 / 2) = 500.0 m/s.
+The swing that follows: h = 0.749141² / (2 × 9.82022) = 0.028574 m, and on a 2 m suspension the chord c = 0.749141 × √(2 / 9.82022) = 0.33808 m. Robins, reading the chord off his ribbon, recovers v = 667.67 × 0.33808 × √(9.82022 / 2) = 500.18 m/s.
 
 ### The precision of the method
 
@@ -40,7 +40,7 @@ A collision that destroys 99.85% of the energy still keeps all the momentum, and
 
 ### Try
 
-Make the block 10 kg: V rises to 15 / 10.03 = 1.49551 m/s, and the swing's chord to 0.674904 m. Set the collisions to "elastic": a ball that rebounds from the block at e = 1 gives the block 2 m v / (m + M) = 1.4978 m/s, twice as much, which is why a block that the ball does not enter overstates the speed by two.
+Make the block 10 kg: V rises to 15.0053 / 10.03 = 1.49604 m/s, and the swing's chord to 0.675147 m. Keep the 20 kg block and set the collisions to "elastic": a ball that rebounds from the block at e = 1 gives the block 2 m v / (m + M) = 1.49828 m/s, twice the sticking pair's speed, which is why a block that the ball does not enter overstates the speed by two.
 
 ### Build it yourself
 
@@ -51,7 +51,7 @@ scene.set_collisions("stick")
 scene.add_body(
     "Ball",
     x=Vector2(decimal("-0.206", METRE), 0.0 * METRE),
-    v=Vector2(decimal("500", METRE_PER_SECOND), 0.0 * METRE_PER_SECOND),
+    v=Vector2(ROBINS_DEDUCED_SPEED.value, 0.0 * METRE_PER_SECOND),
     mass=decimal("0.03", KILOGRAM),
     radius=decimal("0.006", METRE),
 )
@@ -67,4 +67,4 @@ scene.stop_at_time(decimal("0.001", SECOND))
 
 ### Sources
 
-B. Robins, New Principles of Gunnery (London, 1742), the ballistic pendulum and its ribbon, his figures unread here; MIT 8.01 Fall 1999 (Lewin), Lecture 16 (inelastic collisions and the ballistic pendulum); IERS Conventions (2010), table 1.1, for GM.
+B. Robins, New Principles of Gunnery (London, 1742), Proposition IX, reprinted in Mathematical Tracts (1761) p. 98, the speed 1641 feet a second (simulation/datasets/robins.py); MIT 8.01 Fall 1999 (Lewin), Lecture 16 (inelastic collisions and the ballistic pendulum); IERS Conventions (2010), table 1.1, for GM.
