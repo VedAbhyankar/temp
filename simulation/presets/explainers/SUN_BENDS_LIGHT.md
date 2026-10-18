@@ -15,8 +15,8 @@ an estimate labelled as such.
 
 ## The measurements, in standard uncertainties
 
-- Sobral, 1919: 1.98 ± 0.12 arcseconds. The run is 1.9σ below it; Soldner is 9.2σ below.
-- Príncipe, 1919: 1.61 ± 0.30 arcseconds. The run is 0.5σ above it; Soldner is 2.5σ below. This
+- Sobral, 1919: 1.98 arcseconds with a probable error of 0.12, a standard uncertainty of 0.12/0.6745 = 0.178 (Dyson, Eddington and Davidson, p. 331). The run is 1.3σ below it; Soldner is 6.2σ below.
+- Príncipe, 1919: 1.61 arcseconds with a probable error of 0.30, a standard uncertainty of 0.445. The run is 0.3σ above it; Soldner is 1.7σ below. This
   plate alone does not exclude Soldner at 3σ.
 - VLBI, γ = 0.99983 ± 0.00045 (Lambert and Le Poncin-Lafitte 2009, the value unverified in the
   paper's text). VLBI measures γ, the factor in (1 + γ)/2 × 4GM/(c² b), so the run goes beside it

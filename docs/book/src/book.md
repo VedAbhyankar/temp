@@ -80,6 +80,15 @@ One speed for every observer, and mechanics rebuilt on it. Tier 13b.
 - Chapter 23. The same speed for everyone
 - Chapter 24. Spacetime dynamics
 
+## Part X. Gravitation as geometry
+
+Clocks that run at different rates at different heights, orbits that turn, light that bends and is delayed, and waves that carry gravity at the speed of light. Tiers 15a to 15d.
+
+- Chapter 25. Clocks in gravity
+- Chapter 26. Orbits in curved spacetime
+- Chapter 27. Light past the Sun
+- Chapter 28. Gravitational waves
+
 ## Part XI. Continua
 
 Matter as a field: a dye that spreads and is carried, and a fluid that moves itself. Tier 13a.
