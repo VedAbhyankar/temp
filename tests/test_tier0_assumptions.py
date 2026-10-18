@@ -191,3 +191,21 @@ def test_the_one_named_check_and_the_one_thread_are_assumption_a0_49():
     # A0.4 keeps its sentence and gains the regime, its one state between calls
     assert "enforcement regime" in by_id["A0.4"].statement
     assert "bit for bit" in by_id["A0.4"].statement
+
+
+def test_a0_2_names_both_steps_and_the_passages_table():
+    """A0.2 is enforced by each stepped motion (its declared error is A0.16's or A0.45's), and the
+    notes carry the table of the passages from the discrete to the continuous (discrete_to_continuous.md,
+    section 1): the criterion and the model error of each."""
+    from pathlib import Path
+
+    from engine.tier0_kinematics_scalar.assumptions import ASSUMPTIONS
+
+    [a2] = [a for a in ASSUMPTIONS if a.id == "A0.2"]
+    assert any(name.endswith("Particle1D.step") for name in a2.enforced_by)
+    assert any(name.endswith("RateParticle1D.step") for name in a2.enforced_by)
+    notes = (Path(__file__).resolve().parents[1] / "docs" / "tier_notes" / "tier0.md").read_text(
+        encoding="utf-8"
+    )
+    assert "#### Passages from the discrete to the continuous" in notes
+    assert "T₀ rⁿ / (1 − r)" in notes  # Zeno's tail after n steps

@@ -323,6 +323,19 @@ The position error at a fixed time is proportional to dt: forward Euler is a fir
 
 The simulation notices an event at the end of the step whose nominal values cross it (A0.27). The watched difference starts on one side of zero. The true event lies after the last step boundary at which the difference was surely still on that side (its whole range above zero, or below it), and before the first boundary at which it is surely on the other side. That holds by continuity: a continuous function surely positive at one moment and surely negative at a later one has a root between (A0.21). When the second boundary lies ahead, a copy of the scene runs on to find it, and the scene itself does not move (A0.28). Within each step a body's velocity is linear, so over the window it stays within the hull of its ranges at the step boundaries. Within each step its position is a parabola, so over the window it stays within that hull widened by |a|·dt²/8, the most a parabola strays from its chord over one step. An event is validated when the window holds the calculator's moment and every watched body's ranges hold the calculator's states (A0.30).
 
+#### Passages from the discrete to the continuous
+
+Each passage the notes make from a discrete description to a continuous one has a criterion, a dimensionless number of the run, and a model error, as `discrete_to_continuous.md`, section 1, requires.
+
+| Passage | Criterion | Model error left | Where it is declared |
+| --- | --- | --- | --- |
+| Forward Euler in a particle's step, a constant a | ½ \|a\| dt² / L, with L the length the answer is read in | ½ \|a\| dt² per step, exact for a constant a | A0.16, `Particle1D.step` |
+| Forward Euler in the rate law, x' = k x | u = \|k dt\|, which must stay below ½ | \|x\| u² / (2 (1 − u)) per step | A0.45, `RateParticle1D.step` |
+| The float's rounding | none: each end is rounded outward | zero: a rounded end is enclosed by its outward neighbour | A0.8, `Quantity` |
+| Zeno's sum, its tail after n steps | r, the ratio of successive steps, \|r\| < 1 | T₀ rⁿ / (1 − r), the remainder of {{ref:eq:geometric}} | the race, {{ref:eq:geometric}} |
+
+The register's cut is a passage of its own (A0.44): a tenth of a second held in 23 binary places is short by 0.1 × 2⁻²⁰ s, a range carried at each tick.
+
 ### The simulation
 
 Three layers run in one direction: `engine/` (mathematics and physics) → `simulation/` → `viz/`. The simulation computes no physics of its own: every motion is `Particle1D.step`, every reference value `closed_form`. The sandbox never imports the engine: every number it shows comes from `simulation.readings`, with its unit and its range, and every edit it makes is one of the `Scene`'s public calls (`tests/test_architecture.py`).
