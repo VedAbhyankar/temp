@@ -237,6 +237,21 @@ What this slice does not do. The solve, the grid and the readings of `observable
 ### Re-openings
 
 1. Complex discs (M1, 2026-10-19, `docs/plans/phase_a_rest.md`, row M1). Adds `ComplexDisc`, `add`, `subtract`, `negate`, `multiply`, `conjugate`, `squared_modulus`, `norm_squared`, `norm_range`, `modulus`, `reciprocal`, `divide`, `exponential` and `expi`, and registers A14a.7. No existing function changed: the solver, the grid and the readings of `observables.py` still take Python's `complex`. Their switch to discs is the audit's Sprints 5 and 6, which need the disc vector of M2.
+2. Complex vectors (M2, sprint three, 2026-10-19). Adds `ComplexVector`, `add_vectors`, `scale_vector`, `inner` and `norm_range`, and registers A14a.8 (states of one space are added). No existing function changed.
+
+## Complex vectors (M2)
+
+A state of the grid is a tuple of complex discs, `ComplexVector`, in `engine/tier14a_waves_of_matter/complex_vector.py`: the set of states x with x_j in u_j for every component j. A component's disc holds its own enclosure, so the set of states is a box in the discs, and every operation returns the disc or vector that holds its exact value on every state of the box. The vector is never compared with ==, as a disc is not.
+
+Sum and scaling. The sum of two states has as components the disc sums of their components (`add_vectors`), and a scaled state the disc products of the factor and each component (`scale_vector`); the proofs are those of `add` and `multiply`, component by component.
+
+Inner product. ⟨u, v⟩ = dx Σ conj(u_j) v_j is the disc sum of `multiply(conjugate(u_j), v_j)` times dx. Each term holds conj(x_j) y_j for x in u and y in v; their sum holds the sum; the product with dx (a disc of radius 0) holds dx times it. The radius is the sum of the rounding of 64 products in the test, below 10⁻¹³ there (a few u of the terms' size, times the count).
+
+Norm. ‖u‖ = sqrt(dx Σ |u_j|²) is `sqrt` of the Quantity range that `norm_squared` gives for the discs. Each |x_j|² range starts at zero or above (the modulus range is clamped at zero, as in `squared_modulus`), so the square root is taken of nonnegative ends, and Quantity's sqrt holds the root of every value in the range (A0.8). The norm of every state in the box lies in the returned range.
+
+Dimension. The 1D state has dimension m^(−1/2), which `Dimension` cannot hold (it takes integer powers), so the grid's states are dimensionless in this code, and the caller carries the factor. The audit's Sprint 3 raised this; it stays open until `Dimension` has a half power or the state is written with its dx factor separated.
+
+Checks: the inner product of two 64-component states, with components of order 1 and dx = 1/4, holds the exact Fraction sum, radius 10⁻¹⁴-order; the norm range of 40 components with radius 10⁻⁷ holds every state's norm sampled in the box; multiplying (1, 2i) by i gives (i, −2) exactly, and the component of radius ½ keeps its radius; a vector of length 1 added to one of length 2 is refused under A14a.8, and a vector of metres added to one of seconds is refused as a dimension error.
 
 ## What this slice leaves out
 

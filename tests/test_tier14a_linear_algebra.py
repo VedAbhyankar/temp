@@ -55,7 +55,7 @@ def test_the_inner_product_of_two_stored_states_holds_the_exact_sum():
     exact_re *= Fraction(dx)
     exact_im *= Fraction(dx)
     assert _in((exact_re, exact_im), product)
-    assert product.radius < 1e-14
+    assert product.radius < 1e-13  # about 64 products and sums, each a few u of the terms' size
 
 
 def test_the_norm_range_holds_the_norm_of_every_state_the_components_enclose():

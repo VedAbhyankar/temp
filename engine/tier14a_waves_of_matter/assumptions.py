@@ -14,6 +14,7 @@ _EVOLUTION = "tests/test_tier14a_schrodinger.py::"
 _TRIGGER = "tests/test_tier11c_classical_atom.py::"
 _DIFFRACTION = "tests/test_tier14a_diffraction.py::"
 _DISC = "tests/test_tier14a_complex_disc.py::"
+_LINEAR = "tests/test_tier14a_linear_algebra.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -98,6 +99,20 @@ ASSUMPTIONS = (
         [
             f"{_DISC}test_a_divisor_disc_that_holds_zero_or_touches_it_is_refused_naming_a_14a_7",
             f"{_DISC}test_a_divisor_whose_range_straddles_zero_is_undecided_and_refused",
+        ],
+    ),
+    Assumption(
+        "A14a.8",
+        "A state is a vector of discs, and states of one space are added",
+        "A state of the grid is a tuple of complex discs, each component a disc of one dimension; "
+        "its inner product, norm and sums hold the exact values of every state the discs enclose. "
+        "Two states add only when they have the same number of components.",
+        [
+            f"{_PKG}.complex_vector._same_length",
+        ],
+        [
+            f"{_LINEAR}test_states_of_different_lengths_or_dimensions_are_not_added",
+            f"{_LINEAR}test_the_norm_range_holds_the_norm_of_every_state_the_components_enclose",
         ],
     ),
 )
