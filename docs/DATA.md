@@ -356,3 +356,16 @@ They enter the presets SUPERNOVAE_ACCELERATE, AGE_OF_THE_UNIVERSE and HUBBLE_TEN
   through fine tubes against pressure and radius. No figure is held. Both primary tables were not read on 2026-10-19
   (Wikisource returned a 404; no primary text reached the sandbox), so the record is empty and no figure is estimated.
   The gap is in `docs/sources/TO_READ.md`. Until they are read, the channel's steady profile is compared only with its own closed form.
+
+## Hydrogen's series (Tier 14b.2)
+
+- `HYDROGEN_SERIES` (`simulation/datasets/hydrogen_series.py`): the Lyman-alpha observed wavelength, 121.56699 nm
+  (vacuum) with its printed standard uncertainty 0.00020 nm, and the ASD's Ritz values of its two components and of the
+  1s - 2s M1 line. NIST ASD version 5.12, Kramida and colleagues (2024), the lines query of H I, retrieved 2026-10-19;
+  the raw table is saved as `simulation/datasets/files/nist_asd_h_lyman_2026-10-19.tsv`. The Ritz values are not
+  measurements and are not compared.
+- `HALPHA_COMPONENTS`: the eight observed components of H-alpha (air), with printed standard uncertainties, from the
+  table saved as `nist_asd_h_lines_2026-10-12.tsv`, rows 27 to 41 (the same retrieval as `BALMER_AIR`). The M1 line is
+  among them and is forbidden by the dipole rule (A14b.6).
+- Predictions: the Schrodinger lines of `engine/tier14b_atom/series.py` (reduced mass, R_M), and the first omitted term
+  of the Lyman-alpha centre, 1.247 cm^-1, a labelled estimate by Dirac's formula (A14b.7), and no measurement.
