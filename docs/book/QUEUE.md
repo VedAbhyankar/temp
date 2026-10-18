@@ -20,7 +20,8 @@ A task done is struck from here in the commit that pushes it, with its branch an
 
 | Task | Comes after | Starts from |
 | --- | --- | --- |
-| G1. 24, spacetime dynamics | 23 | the draft on `book/ch24` (0f1591ed) |
+| ~~G1. 24, spacetime dynamics~~ | 23 | done: `book/ch24` at cd8128d0 |
+| ~~G1a. The dossier of 23 (the review lane's note of 2026-10-19)~~ | 23 | done with 24's: `book/ch24` at cd8128d0 |
 | G2. 15, Lagrange | 14 | the draft on `wip/saved/book-chapters-2-a0e318-1018h` |
 | G3. 16, Hamilton, phase space and chaos | G2 | |
 | G4. Interlude D, the geometry of numerical integration | G3 | |
