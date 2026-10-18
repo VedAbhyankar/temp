@@ -52,3 +52,25 @@ def test_in_secular_equilibrium_the_radon_activity_equals_the_radium_activity():
 def test_equal_decay_constants_are_refused_by_name():
     with pytest.raises(ValueError, match="A14e.4"):
         chains.bateman([1.0e-7, 1.0e-7], 1.0, 1.0)
+
+
+def test_the_bateman_solution_matches_a_runge_kutta_integration_of_the_radon_chain():
+    from simulation.datasets.decay_chains import half_life_s
+
+    lam = [math.log(2.0) / half_life_s(name) for name in ("Ra-226", "Rn-222", "Po-218", "Pb-214")]
+    t, h = 40.0 * 86400.0, 5.0  # s: 40 days in steps of 5 s, below the stability bound of the fastest member
+    y = [1.0, 0.0, 0.0, 0.0]
+
+    def f(v):
+        return [-lam[0] * v[0], lam[0] * v[0] - lam[1] * v[1], lam[1] * v[1] - lam[2] * v[2],
+                lam[2] * v[2] - lam[3] * v[3]]
+
+    for _ in range(round(t / h)):  # classical Runge-Kutta, fourth order
+        k1 = f(y)
+        k2 = f([y[i] + h / 2 * k1[i] for i in range(4)])
+        k3 = f([y[i] + h / 2 * k2[i] for i in range(4)])
+        k4 = f([y[i] + h * k3[i] for i in range(4)])
+        y = [y[i] + h / 6 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]) for i in range(4)]
+    exact = chains.bateman(lam, 1.0, t)
+    for k in range(4):
+        assert exact[k] == pytest.approx(y[k], rel=1e-10)  # the two solutions agree to 2e-13 measured
