@@ -76,6 +76,7 @@ from simulation.presets.tier13a_flow import TIER13A_FLOW_PRESETS
 from simulation.presets.tier13b import TIER13B_PRESETS
 from simulation.presets.tier14a import TIER14A_PRESETS
 from simulation.presets.tier14b import TIER14B_PRESETS
+from simulation.presets.tier16a import TIER16A_PRESETS
 from simulation.presets.tier14c import TIER14C_PRESETS
 from simulation.presets.tier14d_statistics import TIER14D_PRESETS
 from simulation.presets.tier14e import TIER14E_PRESETS
@@ -161,6 +162,7 @@ ALL = (
     + TIER13B_PRESETS
     + TIER14A_PRESETS
     + TIER14B_PRESETS
+    + TIER16A_PRESETS
     + TIER14C_PRESETS
     + TIER14D_PRESETS
     + TIER14E_PRESETS
