@@ -44,6 +44,7 @@ from viz import book_view
 from viz.__main__ import configure_logging
 from viz.app import SandboxWindow
 from viz.drawer import Drawer
+from viz.latex_text import convert as unicode_math
 from viz.markdown_page import Reader, to_html
 from viz.reading_bar import ReadingBar
 from viz.tiers import tier_key, tier_order, tier_title
@@ -108,7 +109,8 @@ def readable(text, tier):
     """A lesson's notes as Qt's Markdown can show them. A figure keeps its number and
     caption and names the module that draws it (tools/book_figures/tierN.py), an
     equation keeps its number, and a reference gives the number it names, from
-    docs/tier_notes/numbers.json, which tools/build_book.py writes."""
+    docs/tier_notes/numbers.json, which tools/build_book.py writes. LaTeX in $...$ and $$...$$
+    is set as Unicode (viz/latex_text.py)."""
     numbers = {}
     found = NUMBERS if NUMBERS.exists() else None
     if found:
@@ -140,7 +142,7 @@ def readable(text, tier):
     text = _DIRECTIVE_LINE.sub("", text)
     text = _EQUATION_LABEL.sub(equation, text)
     text = _REFERENCE.sub(reference, text)
-    return _INLINE.sub(lambda m: f"`{m.group(1)}`", text)
+    return unicode_math(_INLINE.sub(lambda m: f"`{m.group(1)}`", text))
 
 
 class LessonsWindow(SandboxWindow):

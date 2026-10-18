@@ -13,6 +13,7 @@ import re
 
 from PySide6.QtWidgets import QTextBrowser
 
+from viz.latex_text import DISPLAY
 from viz.paper import ACCENT, ACCENT_SOFT, CHROME, LINE, QUIET
 
 MEASURE = 700  # pixels: the widest the column of text grows, about 75 characters
@@ -109,7 +110,9 @@ def _list(items, ordered):
 
 def _paragraph(lines):
     text = " ".join(line.strip() for line in lines)
-    if is_formula(text):
+    shown = text.startswith(DISPLAY)  # a $$ display, converted by viz.latex_text
+    text = text.removeprefix(DISPLAY)
+    if shown or is_formula(text):
         return (
             f'<p align="center" style="font-family: {SERIF}; font-size: large; '
             f'margin-top: 4px; margin-bottom: 14px;">{inline(text)}</p>'

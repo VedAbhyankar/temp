@@ -145,7 +145,7 @@ $$\frac{T}{T_0} = \frac{1}{M\bigl(1, \cos(\theta_0/2)\bigr)}$$
 exactly, with the bracket as its range (A9.23, engine/tier9_oscillation/elliptic.py).
 
 | $\theta_0$ | $T/T_0$ |
-| ---|---    |         |
+| ---------- | ------- |
 | 2°         | 1.00008 |
 | 30°        | 1.01741 |
 | 80°        | 1.13749 |
@@ -360,28 +360,28 @@ In the sandbox the Springs page lists every spring's stiffness, rest length, len
 
 ### Every scenario, and the preset that shows it
 
-| Scenario                                                                                    | Preset                    |
-| ---------------------------------------------------------------|--------------------------- |                           |
-| A block on a spring beside its closed form                                                  | SPRING_AND_MASS           |
-| Under, critical and over damping                                                            | DAMPED_THREE_WAYS         |
-| Resonance and beats                                                                         | RESONANCE                 |
-| A pulse's speed on chains of two spacings                                                   | CHAIN_WAVE_SPEED          |
-| A chain's lowest note against the bar's                                                     | A_MILLION_BEADS           |
-| The falling slinky                                                                          | FALLING_SLINKY            |
-| The falling slinky on the Moon, against the film                                            | SLINKY_ON_THE_MOON        |
-| A steel bar against the rigid body                                                          | STEEL_ROD_PUSHED          |
-| Contact springs, Hooke's and Hertz's                                                        | SPRINGY_NEWTONS_CRADLE    |
-| A contact that takes time                                                                   | SOFT_FLOOR                |
-| Rigid against deformable: Hertz's balls, Saint-Venant's bars                                | RIGID_AGAINST_DEFORMABLE  |
-| A cradle of steel balls, rigid, with gaps and touching                                      | STEEL_CRADLE              |
-| A tennis ball on a basketball, the contacts' timing                                         | BALL_STACK                |
-| A crumple zone: the front sets the time                                                     | CRUMPLE_ZONE              |
-| A string at $r = 1$                                                                         | PLUCKED_AT_A_FIFTH        |
-| The exact period of a finite swing                                                          | GALILEO_AT_EIGHTY_DEGREES |
-| Self-excitation by walkers                                                                  | MILLENNIUM_BRIDGE_CROWD   |
-| Flutter against vortex resonance                                                            | TACOMA_TWIST              |
-| A stiffness below zero (A9.1 bent)                                                          | NEGATIVE_STIFFNESS        |
-| A speed of sound above $c$ (A9.26 bent)                                                     | SOUND_FASTER_THAN_LIGHT   |
+| Scenario                                                     | Preset                    |
+| ------------------------------------------------------------ | ------------------------- |
+| A block on a spring beside its closed form                   | SPRING_AND_MASS           |
+| Under, critical and over damping                             | DAMPED_THREE_WAYS         |
+| Resonance and beats                                          | RESONANCE                 |
+| A pulse's speed on chains of two spacings                    | CHAIN_WAVE_SPEED          |
+| A chain's lowest note against the bar's                      | A_MILLION_BEADS           |
+| The falling slinky                                           | FALLING_SLINKY            |
+| The falling slinky on the Moon, against the film             | SLINKY_ON_THE_MOON        |
+| A steel bar against the rigid body                           | STEEL_ROD_PUSHED          |
+| Contact springs, Hooke's and Hertz's                         | SPRINGY_NEWTONS_CRADLE    |
+| A contact that takes time                                    | SOFT_FLOOR                |
+| Rigid against deformable: Hertz's balls, Saint-Venant's bars | RIGID_AGAINST_DEFORMABLE  |
+| A cradle of steel balls, rigid, with gaps and touching       | STEEL_CRADLE              |
+| A tennis ball on a basketball, the contacts' timing          | BALL_STACK                |
+| A crumple zone: the front sets the time                      | CRUMPLE_ZONE              |
+| A string at $r = 1$                                          | PLUCKED_AT_A_FIFTH        |
+| The exact period of a finite swing                           | GALILEO_AT_EIGHTY_DEGREES |
+| Self-excitation by walkers                                   | MILLENNIUM_BRIDGE_CROWD   |
+| Flutter against vortex resonance                             | TACOMA_TWIST              |
+| A stiffness below zero (A9.1 bent)                           | NEGATIVE_STIFFNESS        |
+| A speed of sound above $c$ (A9.26 bent)                      | SOUND_FASTER_THAN_LIGHT   |
 
 ## Assumptions
 
@@ -425,13 +425,13 @@ Each is cited on the line of its check, and tests/test_tier9_assumptions.py and 
 
 ### Measured data
 
-| Figure                                                                                                                                                                                                                                                                                                       | Value                                                                                              | Source                                                     | Used by                                                    |
-| ---------------------------------------------------------|---------------------------------------------------------------------------------------------------------|-----------------------------------------------------------------------|---------------------------------------------------------------- |                                                                                                    |                                                            |                                                            |
-| Mild steel's bar speed                                                                                                                                                                                                                                                                                       | 5200 ± 50 m/s (bound), $\sigma = 28.9$ m/s                                                         | CRC Handbook, "Speed of sound in various media", V_ext     | STEEL_ROD_PUSHED, A_MILLION_BEADS, SOUND_FASTER_THAN_LIGHT |
-| Slinky B's mass, period, collapse time                                                                                                                                                                                                                                                                       | 48.7 g; 1.77 s; 0.27 ± 0.01 s                                                                      | Cross and Wheatland (2012), Tables I and III, section IV C | SLINKY_ON_THE_MOON                                         |
-| Millennium Bridge, lateral modes (centre, south, north)                                                                                                                                                                                                                                                      | 0.48, 0.80, 1.03 Hz (no uncertainty printed); damping 0.6 to 0.8% measured, 0.5% assumed in design | Dallard et al. (2001), Table 3, p. 33; p. 21               | MILLENNIUM_BRIDGE_CROWD                                    |
-| Damping per walker                                                                                                                                                                                                                                                                                           | −300 N s/m                                                                                         | Dallard et al. (2001), p. 27                               | MILLENNIUM_BRIDGE_CROWD                                    |
-| Tacoma Narrows, twist                                                                                                                                                                                                                                                                                        | 0.2 Hz, 12 a minute by stopwatch                                                                   | Farquharson (1949), via Olson et al. (2015)                | TACOMA_TWIST                                               |
+| Figure                                                  | Value                                                                                              | Source                                                     | Used by                                                    |
+| ------------------------------------------------------- | -------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- | ---------------------------------------------------------- |
+| Mild steel's bar speed                                  | 5200 ± 50 m/s (bound), $\sigma = 28.9$ m/s                                                         | CRC Handbook, "Speed of sound in various media", V_ext     | STEEL_ROD_PUSHED, A_MILLION_BEADS, SOUND_FASTER_THAN_LIGHT |
+| Slinky B's mass, period, collapse time                  | 48.7 g; 1.77 s; 0.27 ± 0.01 s                                                                      | Cross and Wheatland (2012), Tables I and III, section IV C | SLINKY_ON_THE_MOON                                         |
+| Millennium Bridge, lateral modes (centre, south, north) | 0.48, 0.80, 1.03 Hz (no uncertainty printed); damping 0.6 to 0.8% measured, 0.5% assumed in design | Dallard et al. (2001), Table 3, p. 33; p. 21               | MILLENNIUM_BRIDGE_CROWD                                    |
+| Damping per walker                                      | −300 N s/m                                                                                         | Dallard et al. (2001), p. 27                               | MILLENNIUM_BRIDGE_CROWD                                    |
+| Tacoma Narrows, twist                                   | 0.2 Hz, 12 a minute by stopwatch                                                                   | Farquharson (1949), via Olson et al. (2015)                | TACOMA_TWIST                                               |
 
 A figure printed with no uncertainty decides nothing against a model (A0.40): the bridges' frequencies are set beside their models, and the verdict is "undecided"; the comparison that carries weight is the kind of growth. The slinky's collapse time is the one figure here with a standard uncertainty, and the model agrees with it at $1.45\,\sigma$.
 
@@ -467,20 +467,20 @@ Tier 8's joints hold each length by correcting the velocities and moving the bod
 
 ## Concepts and code
 
-| Concept                                                                                                                          | Code                                                |
-| --------------------------------------------------------------------|----------------------------------------------------------- |                                                     |
-| A spring, a dashpot, drag, a contact spring                                                                                      | engine/tier9_oscillation/spring.py                  |
-| The oscillator's closed forms, the slinky's collapse, the cubic clock                                                            | engine/tier9_oscillation/closed_form.py             |
-| The arithmetic-geometric mean and the exact period                                                                               | engine/tier9_oscillation/elliptic.py                |
-| exp and log with ranges                                                                                                          | engine/tier9_oscillation/functions.py               |
-| Bodies stepped together on springs                                                                                               | engine/tier9_oscillation/system.py, stepping.py     |
-| The proven bound for a linear oscillator                                                                                         | engine/tier9_oscillation/linear.py                  |
-| A chain's modes, dispersion and impedance                                                                                        | engine/tier9_oscillation/chain.py                   |
-| The string                                                                                                                       | engine/tier9_oscillation/string.py                  |
-| The rigid limit's bounds                                                                                                         | engine/tier9_oscillation/rigid_limit.py             |
-| Springs in the Scene, chains, slinkies, strings, the bends                                                                       | simulation/oscillation.py, simulation/oscillator.py |
-| A body's material                                                                                                                | simulation/rigidity.py                              |
-| The Springs page and the coils drawn                                                                                             | viz/springs_panel.py, viz/spring_overlay.py         |
+| Concept                                                               | Code                                                |
+| --------------------------------------------------------------------- | --------------------------------------------------- |
+| A spring, a dashpot, drag, a contact spring                           | engine/tier9_oscillation/spring.py                  |
+| The oscillator's closed forms, the slinky's collapse, the cubic clock | engine/tier9_oscillation/closed_form.py             |
+| The arithmetic-geometric mean and the exact period                    | engine/tier9_oscillation/elliptic.py                |
+| exp and log with ranges                                               | engine/tier9_oscillation/functions.py               |
+| Bodies stepped together on springs                                    | engine/tier9_oscillation/system.py, stepping.py     |
+| The proven bound for a linear oscillator                              | engine/tier9_oscillation/linear.py                  |
+| A chain's modes, dispersion and impedance                             | engine/tier9_oscillation/chain.py                   |
+| The string                                                            | engine/tier9_oscillation/string.py                  |
+| The rigid limit's bounds                                              | engine/tier9_oscillation/rigid_limit.py             |
+| Springs in the Scene, chains, slinkies, strings, the bends            | simulation/oscillation.py, simulation/oscillator.py |
+| A body's material                                                     | simulation/rigidity.py                              |
+| The Springs page and the coils drawn                                  | viz/springs_panel.py, viz/spring_overlay.py         |
 
 ### Two bridges
 
