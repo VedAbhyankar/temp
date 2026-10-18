@@ -222,6 +222,8 @@ class Refresh:
                     forces.append((kind, name))
         drawn_axes = 2 if axes == 4 else axes  # a projection's vectors are their shadows (A1.14)
         self.vector_bar.configure(drawn_axes if in_space else 1, forces)
+        if getattr(self, "scene_layout", "full") == "spacetime":  # the window's spacetime layout hides it (set_scene_layout)
+            self.vector_bar.hide()
         for action in (self.position_action, self.displacement_action, self.components_action,
                        self.time_graphs_action, self.orbit_action):  # fmt: skip
             action.setEnabled(drawn and axes > 1)

@@ -395,6 +395,26 @@ class SandboxWindow(
     def _show_drawer(self, shown):
         self.drawer.set_folded(not shown)
 
+    def set_scene_layout(self, name):
+        """The scene's layout. "full": the scene's views and vector bar above the drawer. "spacetime": those are hidden
+        and the run bar stays, so the drawer, with the Spacetime view, takes the window's height (the scene's views come
+        back with "full"). The choice is the window's; a run is not changed by it."""
+        if name not in ("full", "spacetime"):
+            raise ValueError(f"a scene layout is 'full' or 'spacetime', not {name!r}")
+        self.scene_layout = name
+        compact = name == "spacetime"
+        self.vector_bar.setVisible(not compact)
+        self.beside_split.setVisible(not compact)
+        if compact:
+            self.drawer.set_folded(False)
+            self.drawer.setCurrentWidget(self.graphs_page)
+            self.graph_tabs.setCurrentWidget(self.spacetime)
+            total = sum(self.scene_split.sizes())
+            self.scene_split.setSizes([int(0.1 * total), int(0.9 * total)])  # the splitter keeps the run bar's minimum
+        else:
+            self.scene_split.setSizes([660, 280])
+        self.refresh()
+
     def _drawer_folded(self, folded):
         self.drawer_action.blockSignals(True)
         self.drawer_action.setChecked(not folded)

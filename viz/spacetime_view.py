@@ -390,6 +390,9 @@ class SpacetimeView(QWidget):
         self.own_button = QPushButton("Diagram in its own window")
         self.own_button.setToolTip("The same diagram, in a window that grows with its size")
         self.own_button.clicked.connect(self._open_own_window)
+        self.give_window = QCheckBox("Give the window to the diagram")
+        self.give_window.setToolTip("Hide the scene's views above the drawer, so the diagram takes the height")
+        self.give_window.toggled.connect(self._give_window)
         self.slider = QSlider(Qt.Orientation.Horizontal)
         self.slider.setRange(-99, 99)
         self.slider.setToolTip("Read the scene from a frame moving along x at this share of c")
@@ -424,6 +427,7 @@ class SpacetimeView(QWidget):
         column.addWidget(self.frame)
         column.addWidget(self.pairs)
         column.addWidget(self.own_button)
+        column.addWidget(self.give_window)
         column.addStretch(1)
         controls = QWidget()
         controls.setLayout(column)
@@ -432,16 +436,9 @@ class SpacetimeView(QWidget):
         layout.addWidget(self.canvas, 1)
         layout.addWidget(controls)
 
-    def showEvent(self, event):  # noqa: N802 (Qt's name)
-        """Give the drawer's share of the window to this view when it opens, so the diagram has the room."""
-        super().showEvent(event)
-        split = getattr(self.window, "scene_split", None)
-        if split is None:
-            return
-        top, bottom = split.sizes()
-        total = top + bottom
-        if 0.25 * total <= bottom < 0.7 * total:  # not folded, and not already tall
-            split.setSizes([int(0.25 * total), int(0.75 * total)])
+    def _give_window(self, on):
+        """The window's "spacetime" layout: the scene's views step aside and the diagram takes the height (a window call)."""
+        self.window.set_scene_layout("spacetime" if on else "full")
 
     def _mechanics(self, on):
         scene = self.window.scene
@@ -519,6 +516,9 @@ class SpacetimeView(QWidget):
             box.blockSignals(True)
             box.setChecked(on)
             box.blockSignals(False)
+        self.give_window.blockSignals(True)
+        self.give_window.setChecked(getattr(self.window, "scene_layout", "full") == "spacetime")
+        self.give_window.blockSignals(False)
         beta = self.slider.value() / 100.0
         if scene.axes == 1:
             self.readout.setText("")
