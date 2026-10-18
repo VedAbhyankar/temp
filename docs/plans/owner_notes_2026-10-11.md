@@ -450,3 +450,10 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
      four book lanes write missing text; A takes the gaps 20, 21, 23 and 24 (after pushing Chapter 4), B the gaps 12,
      15, 16 and 18 with Interludes C and D, C the continua and the quanta (13a, 14a to 14e), D gravitation to the stars
      (15a to 19). The revision of the existing chapters waits until the missing ones exist.
+123. The owner, 2026-10-19: one agent for the book, its work queued as a graph in which the missing text comes first
+     and the revision after; the rest of the agents in the front and rear of item 111. The coordinator's ruling: the
+     queue is `docs/book/QUEUE.md` (stage 0 the stretches waiting for the merge, stage 1 the missing text in reading
+     order with each task's predecessors, stage 2 the revision, stage 3 the cuts and apparatus); the front's review
+     lane merges book stretches with the rest; the front is a review lane and two builders, the rear two sweep lanes.
+     Each agent starts fresh with a short brief and is replaced after a few sprints, which keeps the cost of long
+     contexts down (2026-10-18, the usage spent in minutes on seven resumed agents).
