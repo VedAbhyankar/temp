@@ -7,6 +7,10 @@ shown does not move. The errors and drifts read from the runs are the simulation
 
 import logging
 import re
+import sys
+import threading
+
+from PySide6.QtCore import QObject, QTimer, Signal
 
 from simulation import inputs, readings, run_cache
 from simulation.scene import ValidationError
@@ -14,10 +18,33 @@ from simulation.scene import ValidationError
 logger = logging.getLogger(__name__)
 
 REFUSED = (ValueError, TypeError, ArithmeticError, KeyError)
+PREVIEW_DELAY_MS = 600  # the pause after a load before its preview run starts
+GIL_SWITCH_S = 0.0005  # how soon the window's thread takes the interpreter back from a preview's
+
+
+class _PreviewDone(QObject):
+    """Carries a preview run from its thread back to the window's: (generation, run or None)."""
+
+    done = Signal(object)
 
 
 class Comparisons:
-    """Compare's runs and the preview; `comparisons`, `horizon` and `preview_extents` hold them."""
+    """Compare's runs and the preview; `comparisons`, `horizon` and `preview_extents` hold them.
+
+    preview_in_background: the app sets it, so a preset loads at once and its preview run
+    (a copy of the scene stepped to its stop, seconds to a minute in pure Python) goes on in a
+    thread of its own; tests and scripts keep it False and read the preview as soon as the
+    preset is loaded."""
+
+    preview_in_background = False
+    _preview_generation = 0
+
+    @classmethod
+    def previews_in_background(cls):
+        """Set by the apps: previews run in a thread, and the interpreter switches threads
+        often enough that the window answers while one runs."""
+        cls.preview_in_background = True
+        sys.setswitchinterval(GIL_SWITCH_S)
 
     def compare(self, text):
         """Run the scene from its start at each step size typed, to its stop."""
@@ -80,25 +107,71 @@ class Comparisons:
         loaded and before any edit, which reads the preview from its frames up to the live stop
         and runs nothing (decision 6): a long run previewed by stepping would hold the window
         for minutes."""
+        self._preview_generation += 1  # a preview still running for an older scene is dropped
         self.horizon = 1.0
         self.preview_extents = {}
         if self.scene.stop is None:
             return
         if saved is not None and self._preview_saved(saved):
             return
-        try:
-            key = getattr(self, "loading_key", None)  # set while a preset loads, before any edit
+        key = getattr(self, "loading_key", None)  # set while a preset loads, before any edit
+        scene = self.scene.copy() if self.preview_in_background else self.scene
+
+        def run():
             if key is None:
-                [run] = readings.compare_step_sizes(self.scene, [self.scene.step_size])
+                [run] = readings.compare_step_sizes(scene, [scene.step_size])
             else:  # the preset as built: its run is the preset's, from the cache
                 [run] = run_cache.cached(
                     f"preview {key}",
-                    {"step_size": str(self.scene.step_size.value)},
-                    lambda: readings.compare_step_sizes(self.scene, [self.scene.step_size]),
+                    {"step_size": str(scene.step_size.value)},
+                    lambda: readings.compare_step_sizes(scene, [scene.step_size]),
                 )
-        except (ValidationError, *REFUSED) as reason:
-            logger.info("no preview of the run: %s", reason)
+            return run
+
+        if not self.preview_in_background:
+            try:
+                self._take_preview(run())
+            except (ValidationError, *REFUSED) as reason:
+                logger.info("no preview of the run: %s", reason)
             return
+        stop = self.scene.stop
+        if getattr(stop, "dimension", None) == self.scene.time.dimension:
+            self.horizon = stop.value  # the graphs' time axis at once; the extents follow
+        generation = self._preview_generation
+        if not hasattr(self, "_preview_done"):
+            self._preview_done = _PreviewDone()
+            self._preview_done.done.connect(self._preview_arrived)
+
+        def work():
+            try:
+                found = run()
+            except (ValidationError, *REFUSED) as reason:
+                logger.info("no preview of the run: %s", reason)
+                found = None
+            except Exception:  # noqa: BLE001 - a failed preview must not take the window down
+                logger.exception("the preview run failed")
+                found = None
+            self._preview_done.done.emit((generation, found))
+
+        def begin():
+            if generation == self._preview_generation:  # not passed over by another load
+                threading.Thread(target=work, name="preview", daemon=True).start()
+
+        QTimer.singleShot(PREVIEW_DELAY_MS, begin)  # clicks in quick succession run one preview
+
+    def _preview_arrived(self, result):
+        """A preview run back from its thread: taken if the scene it ran is still the one
+        shown, the view fitted to it if the scene has not started."""
+        generation, run = result
+        if generation != self._preview_generation or run is None:
+            return
+        self._take_preview(run)
+        if self.scene.time.value == 0.0:
+            self.fit_view()
+        self.refresh()
+
+    def _take_preview(self, run):
+        """The horizon and each body's extents from a preview run."""
         self.horizon = run["time"]["value"]
         copy = run["scene"]
         if copy.axes > 1:
