@@ -111,7 +111,7 @@ Subtracting the gradient is therefore a {{define:pressure projection}}: P w = w 
 
 ::: figure helmholtz
 {{svg:ch30.helmholtz}}
-The vortex after one step of carrying itself (left, grey) is the sum of a field free of divergence (middle, blue) and a gradient (right, pink, drawn eight times larger than the others), each an arrow at every fourth place. The gradient is small beside the flow, a few per cent, and it holds all of the divergence of the field on the left.
+The vortex after one step of carrying itself (left, grey) is the sum of a field free of divergence (middle, blue) and a gradient (right, pink, drawn ten times larger than the others), each an arrow at every fourth place. The gradient's largest arrow is {{eval:number(100 * ch30.gradient_share(), 2)}} per cent of the field's fastest, and it holds all of the divergence of the field on the left.
 :::
 
 The pressure in the equations of a fluid is this p. The equation of motion of a fluid of constant density ρ and kinematic viscosity ν, Newton's second law for each small parcel, is the Navier–Stokes equation,

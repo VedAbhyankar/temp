@@ -218,9 +218,9 @@ def stream():
     """The drop at the start and after 3 s in a stream of 1 mm/s, upwind at C = 1 (an exact shift) and
     C = ½ (spread by the step's own diffusion), and split with diffusion at C = 1."""
     xs = [x * 1e3 for x in diffusion.positions(PLACES, DX)]
-    frame = Frame(70, 40, 520, 230, (-4.5, 2.5), (0, 1000))
+    frame = Frame(70, 56, 520, 230, (-4.5, 2.5), (0, 2000))
     body = [title(20, 18, "A drop carried 3 mm by a stream of 1 mm/s")]
-    body.append(frame.axes(ticks(-4, 2, 1), ticks(0, 1000, 200), "place x, mm", "concentration, m⁻¹"))
+    body.append(frame.axes(ticks(-4, 2, 1), ticks(0, 2000, 500), "place x, mm", "concentration, m⁻¹"))
     start = _drop()
     def keep(c):
         return [(x, a) for x, a in zip(xs, c) if -4.5 <= x <= 2.5]
@@ -228,11 +228,11 @@ def stream():
     body.append(line(frame, keep(carried(1.0)[3]), "range", 2.2))
     body.append(line(frame, keep(carried(0.5)[3]), AMBER, 2.0))
     body.append(line(frame, keep(carried(1.0, True)[3]), GREEN, 1.6, "2 2"))
-    body.append(arrow(frame.x(-2.5), frame.y(930), frame.x(0.5) - frame.x(-2.5), 0, "ink-2", 1.4))
-    body.append(text(frame.x(-1.0), frame.y(950), "u T = 3 mm", "middle", "ink-2", 10))
-    body.append(key(80, 300, [("ink-3", "the drop at the start", "dash"), ("range", "upwind, C = 1"),
+    body.append(arrow(frame.x(-2.5), frame.y(2150), frame.x(0.5) - frame.x(-2.5), 0, "ink-2", 1.4))
+    body.append(text(frame.x(-1.0), frame.y(2190), "u T = 3 mm", "middle", "ink-2", 10))
+    body.append(key(80, 330, [("ink-3", "the drop at the start", "dash"), ("range", "upwind, C = 1"),
                               (AMBER, "upwind, C = ½"), (GREEN, "upwind and diffusion, C = 1", "dotted")]))  # fmt: skip
-    return svg(640, 380, "a drop in a stream", "".join(body))
+    return svg(640, 410, "a drop in a stream", "".join(body))
 
 
 def dependence():
@@ -296,22 +296,22 @@ def vortex_field():
                         f'height="{cell:.2f}" style="fill:{ink};fill-opacity:{abs(a) * 0.8:.3f}"/>')  # fmt: skip
     body.append(frame2.axes([(0, "0"), (math.pi, "π"), (2 * math.pi, "2π")], [(0, "0"), (math.pi, "π"),
                                                                                  (2 * math.pi, "2π")], "x", "y"))  # fmt: skip
-    body.append(text(170, 340, "velocity, every second place", "middle", "ink-2", 10))
-    body.append(text(490, 340, f"∇ · u after one step, largest {number(top, 3)} s⁻¹", "middle", "ink-2", 10))
-    body.append(text(490, 356, "pink: a source; blue: a sink", "middle", "ink-2", 10))
-    return svg(660, 370, "the vortex and its divergence", "".join(body))
+    body.append(text(170, 352, "velocity, every second place", "middle", "ink-2", 10))
+    body.append(text(490, 352, f"∇ · u after one step, largest {number(top, 3)} s⁻¹", "middle", "ink-2", 10))
+    body.append(text(490, 368, "pink: a source; blue: a sink", "middle", "ink-2", 10))
+    return svg(660, 380, "the vortex and its divergence", "".join(body))
 
 
 def helmholtz():
     """A field split into a gradient and a part free of divergence: the vortex after one step (left)
-    is the projected vortex (middle) plus the gradient of the pressure (right), each drawn at one scale."""
+    is the projected vortex (middle) plus the gradient of the pressure (right), drawn ten times larger."""
     v = vortex()
     g = projection.gradient(v["pressure"], VORTEX_H)
     body = [title(20, 18, "One field, split: w = P w + ∇p")]
     frames = [Frame(20 + 215 * k, 40, 190, 190, (0, 2 * math.pi), (0, 2 * math.pi)) for k in range(3)]
     fields = (v["moved field"], v["projected field"], g)
-    scales = (10.0, 10.0, 10.0 * 8)
-    names = ("w, the vortex after one step", "P w, free of divergence", "∇p, drawn 8 times larger")
+    scales = (10.0, 10.0, 10.0 * 10)
+    names = ("w, the vortex after one step", "P w, free of divergence", "∇p, drawn 10 times larger")
     for frame, field, scale, words, ink in zip(frames, fields, scales, names, ("ink-2", "range", "truth")):
         body.append(f'<rect x="{frame.left}" y="{frame.top}" width="190" height="190" '
                     'style="fill:none;stroke:#999;stroke-width:0.8"/>')
@@ -358,9 +358,11 @@ def cavity_mac():
     for i in range(4):
         for j in range(4):
             body.append(f'<circle cx="{x0 + s * i + s / 2}" cy="{y0 + s * j + s / 2}" r="3.5" style="fill:#5a6470"/>')
-            body.append(arrow(x0 + s * i - 8, y0 + s * j + s / 2, 16, 0, "range", 1.4, 4))
-            body.append(arrow(x0 + s * i + s / 2, y0 + s * j + 8, 0, -16, GREEN, 1.4, 4))
-    body.append(text(x0 - 10, y0 + 4 * s + 6, "walls at rest: no slip, no flow through", "start", "ink-2", 10))
+            if i > 0:  # u on the interior vertical faces; on the side walls it is zero
+                body.append(arrow(x0 + s * i - 8, y0 + s * j + s / 2, 16, 0, "range", 1.4, 4))
+            if j > 0:  # v on the interior horizontal faces; on the lid and the floor it is zero
+                body.append(arrow(x0 + s * i + s / 2, y0 + s * j + 8, 0, -16, GREEN, 1.4, 4))
+    body.append(text(x0 + 2 * s, y0 + 4 * s + 22, "walls at rest: no slip, no flow through", "middle", "ink-2", 10))
     body.append(key(420, 90, [("range", "u on a vertical face"), (GREEN, "v on a horizontal face"),
                               ("ink-3", "pressure at a centre", "dot")]))  # fmt: skip
     body.append(text(420, 170, "ghost above the lid: 2U − u", "start", "ink-2", 10))
@@ -394,3 +396,12 @@ def cavity_centreline():
     body.append(dots(zoom, [(u0, y0)], "truth", 4.0))
     body.append(segment(zoom.x(f0), zoom.y(0.43), zoom.x(f0), zoom.y(0.51), GREEN, 2.0))
     return svg(660, 370, "cavity centreline", "".join(body))
+
+
+def gradient_share():
+    """The largest |∇p| of the split over the largest speed of the field it is split from."""
+    v = vortex()
+    g = projection.gradient(v["pressure"], VORTEX_H)
+    def largest(f):
+        return max(math.hypot(a, b) for ra, rb in zip(f.u, f.v) for a, b in zip(ra, rb))
+    return largest(g) / largest(v["moved field"])
