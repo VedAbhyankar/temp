@@ -10,8 +10,8 @@ The continuum steady profile is u(y) = G y (H - y) / (2 nu), with flow rate per 
 The grid's steady state is the discrete parabola of the one-dimensional scheme (A13a.3.3), which the test
 computes exactly; its distance from the continuum parabola is second order in h, and the test states it.
 
-The historical comparison (Hagen 1839, Poiseuille 1846) is a pipe's law, not this channel's; it is set beside
-the pipe's closed form in the dataset record, not checked here.
+The historical comparison (Hagen 1839, Poiseuille 1846) is a pipe's law. The channel's own closed form is set
+beside it in the dataset record, and is not checked here.
 """
 
 from engine.tier13a_continuum import channel
@@ -30,7 +30,9 @@ def _run():
 
 def test_the_channel_reaches_steady_with_an_inflow_and_an_outflow():
     state = _run()
-    assert state.steady, "the channel with inflow and outflow does not reach the steady criterion (A13a.3.1)"
+    assert (
+        state.steady
+    ), "the channel with inflow and outflow does not reach the steady criterion (A13a.3.1)"
     assert state.time < 20.0 * H * H / NU, "the steady state takes longer than twenty viscous times"
 
 
@@ -52,9 +54,9 @@ def test_the_flux_in_at_the_inflow_equals_the_flux_out_at_the_outflow():
     state = _run()
     q_in = channel.flow_rate(state, 0)
     q_out = channel.flow_rate(state, NX)
-    assert abs(q_out - q_in) <= 1e-3 * q_in, (
-        f"the outflow carries {q_out} m^2/s against the inflow's {q_in} m^2/s (A13a.3.1)"
-    )
+    assert (
+        abs(q_out - q_in) <= 1e-3 * q_in
+    ), f"the outflow carries {q_out} m^2/s against the inflow's {q_in} m^2/s (A13a.3.1)"
 
 
 def test_the_discrete_parabola_is_second_order_from_the_continuum_parabola():
@@ -62,11 +64,18 @@ def test_the_discrete_parabola_is_second_order_from_the_continuum_parabola():
     expected = channel.steady_profile(NY, h, NU, G)
     exact = [channel.continuum_parabola(y, G, NU, H) for y, _ in channel.cell_centres(NY, h)]
     worst = max(abs(a - b) for a, b in zip(expected, exact))
-    # labelled estimate (A13a.3.3): the discrete parabola's error is second order in h; the bound takes the
-    # constant as one in units of the centre speed, to be checked against the measured value in the notes
-    assert worst <= (h / H) ** 2 * channel.centre_speed(G, NU, H), (
-        f"the discrete parabola lies {worst} m/s from the continuum one, above (h/H)^2 of the centre speed"
-    )
+    # A13a.3.3: the largest deviation is exactly (h/H)^2 of the centre speed, at the wall rows, for every grid
+    # (measured at 4 to 64 places to 1e-12, and in closed form: the one-dimensional scheme's quadratic in j).
+    # Its flux excess is exactly 2 (h/H)^2 of the continuum flux. Both pin the second-order constant.
+    scale = (h / H) ** 2 * channel.centre_speed(G, NU, H)
+    assert (
+        abs(worst - scale) <= 1e-9 * scale
+    ), f"the largest deviation {worst} m/s is not (h/H)^2 of the centre speed, {scale} m/s (A13a.3.3)"
+    q_expected = G * H**3 / (12.0 * NU)
+    q_discrete = sum(expected) * h
+    assert abs(q_discrete / q_expected - 1.0 - 2.0 * (h / H) ** 2) <= 1e-9 * (
+        1.0 + 2.0 * (h / H) ** 2
+    ), f"the discrete flux excess {q_discrete / q_expected - 1.0} is not 2 (h/H)^2 (A13a.3.3)"
 
 
 def test_the_step_refuses_a_time_step_past_the_explicit_diffusion_bound():
