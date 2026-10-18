@@ -17,6 +17,7 @@ _DISC = "tests/test_tier14a_complex_disc.py::"
 _LINEAR = "tests/test_tier14a_linear_algebra.py::"
 _OPERATORS = "tests/test_tier14a_operators.py::"
 _SOLVE = "tests/test_tier14a_solve.py::"
+_SPECTRUM = "tests/test_tier14a_spectrum.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -132,6 +133,36 @@ ASSUMPTIONS = (
         [
             f"{_OPERATORS}test_an_operator_applied_to_a_state_of_another_size_is_refused_naming_a_14a_9",
             f"{_OPERATORS}test_random_products_of_enclosed_matrices_hold_the_exact_products_of_their_points",
+        ],
+    ),
+    Assumption(
+        "A14a.10",
+        "A spectrum is taken for a Hermitian operator, by exact inertia",
+        "The eigenvalues of an operator are enclosed only where its centre is Hermitian, a_ij = "
+        "conj(a_ji) exactly; the count of eigenvalues below a shift is the number of negative "
+        "pivots of the exact LDL^dagger factorisation, and a pivot that is exactly zero moves the "
+        "shift, while a range that holds the sign of no pivot is refused (A0.11).",
+        [
+            f"{_PKG}.spectrum._check_hermitian_centre",
+            f"{_PKG}.spectrum._negative_pivots",
+        ],
+        [
+            f"{_SPECTRUM}test_a_non_hermitian_centre_is_refused_naming_a_14a_10",
+            f"{_SPECTRUM}test_the_tridiagonal_toeplitz_spectrum_encloses_two_minus_two_cos_k_pi_over_n_plus_one",
+        ],
+    ),
+    Assumption(
+        "A14a.11",
+        "The evolution's exponent is dimensionless",
+        "The exponent -i time a / scale of exp(-i time a / hbar) is refused unless a's dimension "
+        "times time's over scale's is dimensionless: a unit of energy with a time over hbar is "
+        "dimensionless, a time alone is not.",
+        [
+            f"{_PKG}.spectrum._time_factor",
+        ],
+        [
+            f"{_SPECTRUM}test_a_time_whose_exponent_is_not_dimensionless_is_refused_naming_a_14a_11",
+            f"{_SPECTRUM}test_evolution_of_sigma_z_encloses_the_closed_form_and_declares_its_error",
         ],
     ),
 )
