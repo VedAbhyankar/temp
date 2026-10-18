@@ -534,6 +534,15 @@
   "sec:sequential": "11.6",
   "sec:sound": "11.7"
  },
+ "12": {
+  "eq:row": "12.1",
+  "eq:row-impulse": "12.2",
+  "eq:row-size": "12.3",
+  "fig:memory": "12.2",
+  "fig:plane": "12.1",
+  "sec:condition": "12.1",
+  "sec:memory": "12.2"
+ },
  "13": {
   "eq:agm": "13.24",
   "eq:cosine": "13.8",
