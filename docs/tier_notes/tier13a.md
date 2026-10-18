@@ -34,7 +34,7 @@ For a point release of mass M at $x = 0$ at $t = 0$, in an unbounded line, the s
 
 
 $$
-c(x, t) = M \exp(-x^2 / (4 D t)) / \text{sqrt}(4 \pi D t),
+c(x, t) = M \exp(-x^2 / (4 D t)) / \sqrt{4 \pi D t},
 $$
 
 
