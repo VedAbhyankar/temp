@@ -403,7 +403,7 @@ The total momentum over the total mass is the velocity of the centre of mass. In
 
 #### Momentum from the third law, for any number of bodies
 
-For bodies $k = 1, \ldots, n$ of fixed masses, write the net force on body k as its external force plus the pushes of the others, F_k = F_k^ext + Σ_{j≠k} F_{jk}, where F_{jk} is the push of j on k. Summing the second laws $m_k \mathrm{d}v_k/\mathrm{d}t = F_k$ over k gives dP/dt = Σ_k F_k^ext + Σ_k Σ_{j≠k} F_{jk}. The double sum holds each unordered pair ${j, k}$ twice, as F_{jk} + F_{kj}, which is zero by the third law (A2.18). So dP/$\mathrm{d}t = \Sigma_k F_k^{\mathrm{ext}}$, {{ref:eq:momentum-rate}}. Integrating over a collision, which lasts too short a time for any external force of finite size to give an impulse, the momentum just before equals the momentum just after.
+For bodies $k = 1, \ldots, n$ of fixed masses, write the net force on body k as its external force plus the pushes of the others, $F_k = F_k^{\mathrm{ext}} + \Sigma_{j\ne{}k} F_{jk}$, where $F_{jk}$ is the push of j on k. Summing the second laws $m_k \mathrm{d}v_k/\mathrm{d}t = F_k$ over k gives $\mathrm{d}P/\mathrm{d}t = \Sigma_k F_k^{\mathrm{ext}} + \Sigma_k \Sigma_{j\ne{}k} F_{jk}$. The double sum holds each unordered pair $\{j, k\}$ twice, as $F_{jk} + F_{kj}$, which is zero by the third law (A2.18). So $\mathrm{d}P/\mathrm{d}t = \Sigma_k F_k^{\mathrm{ext}}$, {{ref:eq:momentum-rate}}. Integrating over a collision, which lasts too short a time for any external force of finite size to give an impulse, the momentum just before equals the momentum just after.
 
 #### Momentum from the sameness of space
 
