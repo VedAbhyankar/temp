@@ -689,6 +689,16 @@ def _values(place):
     return [place.value]
 
 
+def _frame(record, axes):
+    """The ring's two unit vectors in its plane, e1 x e2 along its axis, as plain numbers (A11.30); none on a line,
+    where the ring is drawn edge-on. In a plane a ring without an axis lies in the plane, its normal +z (flux.ring_frame)."""
+    if axes == 1:
+        return None
+    normal = record.axis if record.axis is not None else Vector(Quantity(0.0), Quantity(0.0))
+    _, e1, e2 = flux.ring_frame(normal)
+    return [[c.value for c in e1], [c.value for c in e2]]
+
+
 def drawing(scene):
     """What the sandbox draws of the induction system, as plain numbers (A11.30): each ring's centre, radius, axis
     and current, each pipe's walls and extent, each bar's rails. The views draw them and compute nothing."""
@@ -703,7 +713,8 @@ def drawing(scene):
         centre, _ = system._ring_place(record, states)
         axis = None if record.axis is None else [c.value for c in record.axis]
         rings.append({"name": name, "centre": _values(centre), "radius": record.ring.radius.value, "axis": axis,
-                      "current": record.ring.current.value, "turns": record.turns})  # fmt: skip
+                      "frame": _frame(record, scene.axes), "current": record.ring.current.value,
+                      "turns": record.turns})  # fmt: skip
     tubes = []
     for name, tube in system.tubes.items():
         carrier = scene.get_object(system.magnets[tube["magnet"]]["carrier"])

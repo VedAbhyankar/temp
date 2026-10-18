@@ -1,8 +1,10 @@
-"""Tier 11b's apparatus drawn over the bodies: each ring as a circle seen edge-on across the line, its current shown
-by an arrow round it and its size in amperes; each copper pipe as its two walls along its axis, the magnet inside
+"""Tier 11b's apparatus drawn over the bodies: each ring as a circle in its own plane (in a plane view) or seen edge-on
+across the line (in a track view), its current shown by an arrow round it and its size in amperes; each copper pipe as its two walls along its axis, the magnet inside
 drawn by the body that carries it; each bar's rails as two lines with the bar across them. Blue is a current one way
 round, red the other. Drawing only: every place and current is the simulation's, from induction.drawing.
 """
+
+import math
 
 from PySide6.QtCore import QPointF, QRectF, Qt
 from PySide6.QtGui import QBrush, QColor, QPen, QPolygonF
@@ -15,6 +17,18 @@ COPPER = QColor(184, 115, 51)
 WALL = QColor(184, 115, 51, 110)
 RING_MIN, RING_MAX = 10.0, 90.0  # pixels: a ring's half-height across the line, kept readable
 QUIET = 1e-9  # amperes: below this a ring is drawn as carrying no current, for the colour alone
+RING_SEGMENTS = 72  # a ring's circle drawn as this many chords
+RING_TURN = math.tau  # radians round a full circle
+ARC_STEP = 0.25  # radians either side of a ring's arrow, which marks the current's sense on the circle
+
+
+def _ring_point(ring, angle):
+    """The ring's point at `angle` on its circle, in the scene's first two coordinates (the frame e1, e2 of the
+    simulation, drawing only)."""
+    (e1x, e1y), (e2x, e2y) = ring["frame"][0][:2], ring["frame"][1][:2]
+    c, s = math.cos(angle), math.sin(angle)
+    radius, (cx, cy) = ring["radius"], ring["centre"][:2]
+    return cx + radius * (c * e1x + s * e2x), cy + radius * (c * e1y + s * e2y)
 
 
 def _base(tube):
@@ -65,10 +79,35 @@ class InductionOverlay:
     def paint(self, painter, projection, view):
         if not hasattr(projection, "to_screen") or len(getattr(projection, "centre", ())) == 3:
             return
+        for ring in self.drawn["rings"]:
+            if ring["frame"] is not None and len(ring["centre"]) > 1:
+                self._ring(painter, projection, ring)
         for tube in self.drawn["tubes"]:
             self._tube(painter, projection, tube)
         for bar in self.drawn["bars"]:
             self._rails(painter, projection, bar)
+
+    def _ring(self, painter, projection, ring):
+        """The ring as its circle in its own plane, projected on the view's plane: an arc arrow at its near side for
+        the current's sense (positive counter-clockwise about the ring's axis, A11.21), and the current in amperes."""
+        colour = _colour(ring["current"])
+        circle = [QPointF(*projection.to_screen(*_ring_point(ring, RING_TURN * k / RING_SEGMENTS)))
+                  for k in range(RING_SEGMENTS + 1)]  # fmt: skip
+        painter.setPen(QPen(COPPER, 3.0))
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.drawPolyline(QPolygonF(circle))
+        if abs(ring["current"]) < QUIET:
+            return
+        sense = 1.0 if ring["current"] > 0.0 else -1.0
+        tail = QPointF(*projection.to_screen(*_ring_point(ring, -sense * ARC_STEP)))
+        tip = QPointF(*projection.to_screen(*_ring_point(ring, sense * ARC_STEP)))
+        painter.setPen(QPen(colour, 2.0))
+        painter.setBrush(QBrush(colour))
+        painter.drawLine(tail, tip)
+        _arrowhead(painter, tip, tip.x() - tail.x(), tip.y() - tail.y())
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.setPen(colour)
+        painter.drawText(QPointF(tip.x() + 8, tip.y() - 6), f"{ring['name']}: I = {number(ring['current'], 4)} A")
 
     def _tube(self, painter, projection, tube):
         if tube["extent"] is None or tube["axis"] is None:
