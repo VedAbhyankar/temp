@@ -240,6 +240,7 @@ What this slice does not do. The solve, the grid and the readings of `observable
 2. Complex vectors (M2, sprint three, 2026-10-19). Adds `ComplexVector`, `add_vectors`, `scale_vector`, `inner` and `norm_range`, and registers A14a.8 (states of one space are added). No existing function changed.
 3. Operators (M2, sprint four, 2026-10-19). Adds `Operator`, `apply`, `product`, `add_operators`, `subtract_operators`, `commutator`, `adjoint`, `tensor`, `is_hermitian`, `expectation` and `negated`, and registers A14a.9 (an operator acts on states of its own size). No existing function changed.
 4. The solve with a proven error (audit 14a Sprint 5, 2026-10-19). Adds `solve_shifted` and `crank_nicolson_step_with_bound` in `schrodinger.py`, and adds `solve_shifted` and two of its tests to the enforcers and tests of A14a.2. No existing function changed.
+5. The carried radius and the norm's range (audit 14a Sprint 6, 2026-10-19). Adds `evolve_bounded` in `schrodinger.py` and `norm_range` in `observables.py`. The float readings of `observables.py` are unchanged, as `simulation/wave_runs.py` reads them; the switch of the simulation to the ranges is the next lane's work.
 
 ## Complex vectors (M2)
 
@@ -294,6 +295,25 @@ The bound is the residual's, a sound figure and a loose one: it is the l2 norm o
 What this slice does not prove. The bands themselves are rounded floats, so the true H differs from the H̃ in the bound by the rounding of the bands; the audit's ‖E‖₂ of section 4.2 is that difference, and it stays a labelled estimate (the packet's drift in the presets, below the budget).
 
 `crank_nicolson_step` (the float step) and `thomas_solve` stay as they were, since the existing tests use them; `crank_nicolson_step_with_bound` is the step with the bound.
+
+## The carried radius and the norm's range (audit 14a, Sprint 6)
+
+`evolve_bounded` in `schrodinger.py` yields (k, ψ_k, r_k): the float state and an ℓ² radius that bounds its distance from the exact discrete evolution. r_0 = 0 and r_{k+1} = r_k + bound_k, the bound of the step (`crank_nicolson_step_with_bound`), rounded up by Quantity.
+
+Proof, by induction. The exact discrete evolution is x_{k+1} = A⁻¹B x_k, with A = I + iτH̃ and B = I − iτH̃ for the stored real symmetric H̃. The computed state satisfies A x̂_{k+1} = B x̂_k + ρ_k, where ρ_k is the residual of the step, so x̂_{k+1} = A⁻¹B x̂_k + A⁻¹ρ_k, and e_{k+1} = A⁻¹B e_k + A⁻¹ρ_k with e_k = x̂_k − x_k. The Cayley factor A⁻¹B is unitary (its eigenvalues are (1 − iy)/(1 + iy) with real y), so ‖A⁻¹B e_k‖₂ = ‖e_k‖₂; and ‖A⁻¹ρ_k‖₂ ≤ ‖ρ_k‖₂ ≤ bound_k by section "The solve with a proven error". So ‖e_{k+1}‖₂ ≤ ‖e_k‖₂ + bound_k, and the radius is an upper bound for every k.
+
+The radius is an ℓ² bound on the float state. The per-component discs would not do: a disc per component multiplies by the row sums of B at each step, and they grow without a bound that the unitary step does not have. The state's radius is therefore carried beside it, as the audit's ComplexVector design has it (floats and one ℓ² radius).
+
+Norm. `observables.norm_range(grid, ψ, r)` is the range of the norm: the square root of dx Σ |ψ_j|² of the stored numbers (`complex_vector.norm_range`, each term a disc), widened by √dx · r, since the dx-weighted norm is √dx times the ℓ² norm and the reverse triangle inequality bounds the norm's change by the distance. The exact discrete evolution keeps the norm exactly, so the exact norm of every exact state is the initial norm; the range holds it.
+
+Checks.
+
+- Nine points, four steps, τE_max = 0.5: after each step the squared ℓ² error against the exact rational evolution, in Fraction, is below r_k² (`test_the_carried_radius_encloses_each_steps_error_against_the_exact_discrete_evolution`).
+- The packet of 201 points after 1000 steps (the presets' grid and dt): the carried radius is 1.07 × 10⁻⁷ (ℓ²), at 1 step 6.0 × 10⁻¹¹, at 10 steps 9.8 × 10⁻¹⁰, at 100 steps 1.0 × 10⁻⁸. The norm's range is [0.999999999998683, 1.000000000001310], width 2.6 × 10⁻¹², and it holds the exact initial norm squared, 1, in Fraction. The nominal float norm, 0.999999999999992, lies inside it.
+
+The test of 1000 steps takes about 100 seconds, since each step forms its residual in discs.
+
+What this slice does not do. The observables switch is partial, as stated plainly. `norm_range` is the disc reading with its radius, and `norm_squared`, `mean_position`, `spread` and `overlap` keep their float forms, which `simulation/wave_runs.py` reads for the presets. Moving the simulation to the ranges is the next lane's work, and it changes the figures the presets print; it is not made here. The band rounding (the audit's ‖E‖₂ of section 4.2) also stays the labelled estimate.
 
 ## What this slice leaves out
 

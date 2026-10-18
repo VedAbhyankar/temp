@@ -171,3 +171,20 @@ def crank_nicolson_step_with_bound(grid, psi, potential, mass, dt):
             total = add(total, multiply(_disc(right_off), _disc(psi[j + 1])))
         rhs.append(total)
     return solve_shifted(lower, left, upper, ComplexVector(rhs))
+
+
+def evolve_bounded(grid, psi, potential, mass, dt, steps):
+    """Yield (k, psi_k, radius_k) for k = 0 .. steps, with the l2 radius that bounds each state's
+    distance from the exact discrete evolution (A14a.2).
+
+    radius_0 = 0; radius_{k+1} = radius_k + bound_k, where bound_k is the step's bound of
+    crank_nicolson_step_with_bound. The induction: e_{k+1} = A^(-1) B e_k + A^(-1) rho_k with
+    ||A^(-1) B||_2 = 1 (the Cayley factor is unitary for real symmetric H), and ||A^(-1) rho_k||_2
+    <= bound_k. The sum is rounded up by Quantity (A0.8).
+    """
+    radius = 0.0
+    yield 0, psi, radius
+    for k in range(1, steps + 1):
+        psi, bound = crank_nicolson_step_with_bound(grid, psi, potential, mass, dt)
+        radius = (Quantity(radius) + Quantity(bound)).upper
+        yield k, psi, radius

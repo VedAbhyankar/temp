@@ -174,4 +174,4 @@ def test_the_norm_of_a_packet_after_a_thousand_steps_has_a_range_holding_the_exa
     band = norm_range(grid, last, radius)
     initial = sum(Fraction(z.real) ** 2 + Fraction(z.imag) ** 2 for z in psi) * Fraction(grid.dx)
     assert Fraction(band.lower) ** 2 <= initial <= Fraction(band.upper) ** 2
-    assert band.upper - band.lower < 1e-8  # the rounding of 1000 steps, not the arithmetic of one
+    assert band.upper - band.lower < 1e-8  # the rounding that 1000 steps accumulate
