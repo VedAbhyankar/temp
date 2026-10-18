@@ -25,7 +25,7 @@ A paragraph that is one line set apart and holds an equation is a display equati
 backslash before $ for a dollar sign), **bold**, *italic*, `code`, links [text](url),
 note marks [^1] and citations [@key, locus], each set after the punctuation that follows
 it where it makes a note at the foot (the chapter's notes_at_foot()), backslash escapes,
-and the directives {{ref:…}}, {{num:…}}, {{eval:…}}, {{repr:…}}, {{assumption:…}},
+and the directives {{ref:…}}, {{num:…}}, {{eval:…}}, {{repr:…}}, {{refusal:…}}, {{assumption:…}},
 and the apparatus's marks {{index:…}}, {{define:…}}, {{experiment:…}},
 {{chronology:…}}.
 
@@ -217,7 +217,7 @@ ESCAPE = re.compile(r"\\([\\`*_{}\[\]()#+\-.!|<>$])")
 CODE = re.compile(r"(`+)(.+?)\1")
 MATH = re.compile(r"(?<![\\\w$])\$(?=\S)(.+?)(?<=\S)\$(?![\w$])")
 INLINE_DIRECTIVE = re.compile(
-    r"\{\{(eval|repr|ref|num|assumption|index|define|experiment|chronology):(.+?)\}\}"
+    r"\{\{(eval|repr|refusal|ref|num|assumption|index|define|experiment|chronology):(.+?)\}\}"
 )
 LINK = re.compile(r"\[([^\]]+)\]\(([^)\s]+)\)")
 CITATION = re.compile(r"\[([^\[\]^]*@[A-Za-z0-9_][^\[\]]*)\](?!\()")
