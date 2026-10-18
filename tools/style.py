@@ -269,6 +269,7 @@ def _prose(text, blank_headings=True):
         else:
             out.append(line)
     prose = re.sub(r"(`+).+?\1", _blanked, "\n".join(out), flags=re.S)
+    prose = re.sub(r"\$\$.*?\$\$|\$[^$\n]*\$", _blanked, prose, flags=re.S)  # math is not a marker
     return re.sub(r"\\[*_]", "  ", prose)
 
 
