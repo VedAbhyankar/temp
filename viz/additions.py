@@ -43,6 +43,7 @@ from viz.saved_run_panel import SavedRunOverlay, SavedRunPanel
 
 
 from viz.spring_overlay import SpringOverlay
+from viz.induction_overlay import InductionOverlay
 from viz.springs_panel import SpringsPanel
 
 CONTACTS_TIP = (
@@ -128,6 +129,10 @@ def install(window):
     window.springs_action = window.add_overlay(
         window.spring_overlay, "Springs and strings", SPRINGS_TIP, ("plane", "solid")
     )
+    window.induction_overlay = InductionOverlay(lambda: window.scene)
+    window.induction_action = window.add_overlay(
+        window.induction_overlay, "Induction: rings, pipes and rails", INDUCTION_TIP, ("track", "plane")
+    )
     window.spin_axes_overlay = SpinOverlay(lambda: window.scene, "axes")
     window.spin_axes_action = window.add_overlay(
         window.spin_axes_overlay, "Principal axes of a spinning body", SPIN_AXES_TIP, ("solid",)
@@ -209,6 +214,7 @@ SPIN_VELOCITY_TIP = (
     "A body turning in three axes: its angular velocity ω in the scene's axes, from its "
     "centre (A6.17)"
 )
+INDUCTION_TIP = "Each ring with its current's sense and size, each copper pipe's walls, each bar's rails (Tier 11b)"
 SPRINGS_TIP = (
     "Each spring as a coil, blue while it pulls, red while it pushes, grey when slack; each "
     "contact spring dashed; each string through its nodes (Tier 9)"
