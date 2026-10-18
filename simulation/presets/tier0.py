@@ -13,7 +13,7 @@ from engine.tier0_kinematics_scalar.quantity import (
 from engine.tier1_vectors.vector import Vector2
 from engine.tier2_dynamics.units import KILOGRAM
 from simulation.presets.preset import Preset
-from simulation.uniform_field import uniform_field_model_error
+from simulation.uniform_field import surface_pull, uniform_field_model_error
 
 
 def ball_drop(scene):
@@ -47,12 +47,19 @@ def car_from_rest(scene):
 
 
 def halving_the_step(scene):
+    fall = -surface_pull("earth")  # the Earth's pull at its surface, one object (A0.14, A0.20)
     scene.set_step_size(decimal("0.1", SECOND))
     ball = scene.add_object(
         "Ball",
         x=decimal("20", METRE),
         v=0.0 * METRE_PER_SECOND,
-        a=decimal("-9.8", METRE_PER_SECOND_SQUARED),
+        a=fall,
+    )
+    scene.carry_model_error(
+        "the uniform field over the fall",
+        uniform_field_model_error(decimal("20", METRE), "earth"),
+        "first omitted term",
+        "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
     )
     scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE))
 
@@ -70,50 +77,78 @@ def euler_error_grows(scene):
 
 
 def times_squared(scene):
+    fall = -surface_pull("earth")  # the Earth's pull at its surface, one object (A0.14, A0.20)
     scene.set_step_size(decimal("0.001", SECOND))
     for height in ("4.9", "19.6", "44.1"):
         ball = scene.add_object(
             f"Ball from {height} m",
             x=decimal(height, METRE),
             v=0.0 * METRE_PER_SECOND,
-            a=decimal("-9.8", METRE_PER_SECOND_SQUARED),
+            a=fall,
         )
         landing = scene.watch_position(ball.id, 0.0 * METRE)
+    scene.carry_model_error(
+        "the uniform field over the fall",
+        uniform_field_model_error(decimal("44.1", METRE), "earth"),
+        "first omitted term",
+        "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
+    )
     scene.stop_when(landing)
 
 
 def odd_numbers(scene):
+    fall = -surface_pull("earth")  # the Earth's pull at its surface, one object (A0.14, A0.20)
     scene.set_step_size(decimal("0.001", SECOND))
     scene.add_object(
         "Ball",
         x=decimal("80", METRE),
         v=0.0 * METRE_PER_SECOND,
-        a=decimal("-9.8", METRE_PER_SECOND_SQUARED),
+        a=fall,
+    )
+    scene.carry_model_error(
+        "the uniform field over the fall",
+        uniform_field_model_error(decimal("80", METRE), "earth"),
+        "first omitted term",
+        "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
     )
     scene.stop_at_time(decimal("4", SECOND))
 
 
 def thrown_up(scene):
+    fall = -surface_pull("earth")  # the Earth's pull at its surface, one object (A0.14, A0.20)
     scene.set_step_size(decimal("0.001", SECOND))
     ball = scene.add_object(
         "Ball",
         x=0.0 * METRE,
         v=decimal("14.7", METRE_PER_SECOND),
-        a=decimal("-9.8", METRE_PER_SECOND_SQUARED),
+        a=fall,
     )
     scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND)
+    scene.carry_model_error(
+        "the uniform field over the fall",
+        uniform_field_model_error(decimal("11.00", METRE), "earth"),
+        "first omitted term",
+        "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
+    )
     scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE))
 
 
 def ledge_throw(scene):
+    fall = -surface_pull("earth")  # the Earth's pull at its surface, one object (A0.14, A0.20)
     scene.set_step_size(decimal("0.0001", SECOND))
     ball = scene.add_object(
         "Ball",
         x=decimal("9.8", METRE),
         v=decimal("4.9", METRE_PER_SECOND),
-        a=decimal("-9.8", METRE_PER_SECOND_SQUARED),
+        a=fall,
     )
     scene.watch_velocity(ball.id, 0.0 * METRE_PER_SECOND)
+    scene.carry_model_error(
+        "the uniform field over the fall",
+        uniform_field_model_error(decimal("11.02", METRE), "earth"),
+        "first omitted term",
+        "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
+    )
     scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE))
 
 
@@ -140,15 +175,22 @@ def cruising(scene):
 
 
 def added_acceleration(scene):
+    fall = -surface_pull("earth")  # the Earth's pull at its surface, one object (A0.14, A0.20)
     scene.set_step_size(decimal("0.001", SECOND))
     ball = scene.add_object(
         "Ball",
         x=decimal("100", METRE),
         v=0.0 * METRE_PER_SECOND,
-        a=decimal("-9.8", METRE_PER_SECOND_SQUARED),
+        a=fall,
     )
     scene.schedule_acceleration(
         ball.id, decimal("3", SECOND), decimal("6", METRE_PER_SECOND_SQUARED)
+    )
+    scene.carry_model_error(
+        "the uniform field over the fall",
+        uniform_field_model_error(decimal("100", METRE), "earth"),
+        "first omitted term",
+        "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
     )
     scene.stop_when(scene.watch_position(ball.id, 0.0 * METRE))
 
@@ -188,23 +230,31 @@ def head_on(scene):
 
 
 def dropped_and_thrown(scene):
+    fall = -surface_pull("earth")  # the Earth's pull at its surface, one object (A0.14, A0.20)
     scene.set_step_size(decimal("0.0001", SECOND))
     dropped = scene.add_object(
         "Dropped ball",
         x=decimal("20", METRE),
         v=0.0 * METRE_PER_SECOND,
-        a=decimal("-9.8", METRE_PER_SECOND_SQUARED),
+        a=fall,
     )
     thrown = scene.add_object(
         "Thrown ball",
         x=0.0 * METRE,
         v=decimal("20", METRE_PER_SECOND),
-        a=decimal("-9.8", METRE_PER_SECOND_SQUARED),
+        a=fall,
+    )
+    scene.carry_model_error(
+        "the uniform field over the fall",
+        uniform_field_model_error(decimal("20.37", METRE), "earth"),
+        "first omitted term",
+        "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
     )
     scene.stop_when(scene.watch_meeting(dropped.id, thrown.id))
 
 
 def rocket(scene):
+    fall = -surface_pull("earth")  # the Earth's pull at its surface, one object (A0.14, A0.20)
     scene.set_step_size(decimal("0.01", SECOND))
     rocket = scene.add_object(
         "Rocket",
@@ -218,10 +268,14 @@ def rocket(scene):
         decimal("20", METRE_PER_SECOND_SQUARED),
         until=decimal("10", SECOND),
     )
-    scene.schedule_acceleration(
-        rocket.id, decimal("10", SECOND), decimal("-9.8", METRE_PER_SECOND_SQUARED)
-    )
+    scene.schedule_acceleration(rocket.id, decimal("10", SECOND), fall)
     scene.watch_velocity(rocket.id, 0.0 * METRE_PER_SECOND)
+    scene.carry_model_error(
+        "the uniform field over the fall",
+        uniform_field_model_error(decimal("3036.7", METRE), "earth"),
+        "first omitted term",
+        "2 g_R dh / R, the planet's pull expanded about its surface (simulation/uniform_field.py)",
+    )
     scene.stop_when(scene.watch_position(rocket.id, 0.0 * METRE))
 
 
@@ -306,7 +360,7 @@ TIER0_PRESETS = [
     Preset(
         "THROWN_UP",
         "Ball thrown straight up",
-        "Up at 14.7 m/s: it stops 11.025 m up at 1.5 s and is back at 3 s, falling at 14.7 m/s.",
+        "Up at 14.7 m/s: it stops 11.00 m up at 1.5 s and is back at 3 s, falling at 14.7 m/s.",
         thrown_up,
         focus="Ball",
         view="vertical",
@@ -367,7 +421,7 @@ TIER0_PRESETS = [
     Preset(
         "ROCKET",
         "Rocket: burn, then coast",
-        "20 m/s^2 for 10 s, then -9.8 m/s^2: up to 3040.8 m at 30.408 s, down at 55.3195 s.",
+        "20 m/s^2 for 10 s, then -9.82 m/s^2: up to 3036.6 m at 30.366 s, down at 55.235 s.",
         rocket,
         focus="Rocket",
         view="vertical",
@@ -383,8 +437,8 @@ TIER0_PRESETS = [
     Preset(
         "ADDED_ACCELERATION",
         "A push added to gravity",
-        "A ball let go from 100 m falls at -9.8 m/s^2; 6 m/s^2 added at 3 s slows it to "
-        "-3.8 m/s^2, and it lands at 4.71 s.",
+        "A ball let go from 100 m falls at -9.82 m/s^2; 6 m/s^2 added at 3 s slows it to "
+        "-3.82 m/s^2, and it lands at 4.71 s.",
         added_acceleration,
         focus="Ball",
         view="vertical",
