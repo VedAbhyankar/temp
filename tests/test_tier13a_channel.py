@@ -62,10 +62,17 @@ def test_the_discrete_parabola_is_second_order_from_the_continuum_parabola():
     expected = channel.steady_profile(NY, h, NU, G)
     exact = [channel.continuum_parabola(y, G, NU, H) for y, _ in channel.cell_centres(NY, h)]
     worst = max(abs(a - b) for a, b in zip(expected, exact))
-    # labelled estimate (A13a.3.3): the discrete parabola's error is second order in h; the bound takes the
-    # constant as one in units of the centre speed, to be checked against the measured value in the notes
-    assert worst <= (h / H) ** 2 * channel.centre_speed(G, NU, H), (
-        f"the discrete parabola lies {worst} m/s from the continuum one, above (h/H)^2 of the centre speed"
+    # A13a.3.3: the largest deviation is exactly (h/H)^2 of the centre speed, at the wall rows, for every grid
+    # (measured at 4 to 64 places to 1e-12, and in closed form: the one-dimensional scheme's quadratic in j).
+    # Its flux excess is exactly 2 (h/H)^2 of the continuum flux. Both pin the second-order constant.
+    scale = (h / H) ** 2 * channel.centre_speed(G, NU, H)
+    assert abs(worst - scale) <= 1e-9 * scale, (
+        f"the largest deviation {worst} m/s is not (h/H)^2 of the centre speed, {scale} m/s (A13a.3.3)"
+    )
+    q_expected = G * H**3 / (12.0 * NU)
+    q_discrete = sum(expected) * h
+    assert abs(q_discrete / q_expected - 1.0 - 2.0 * (h / H) ** 2) <= 1e-9 * (1.0 + 2.0 * (h / H) ** 2), (
+        f"the discrete flux excess {q_discrete / q_expected - 1.0} is not 2 (h/H)^2 (A13a.3.3)"
     )
 
 

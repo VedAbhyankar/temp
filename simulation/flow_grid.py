@@ -33,10 +33,12 @@ from engine.tier0_kinematics_scalar.quantity import (
     require,
 )
 from engine.tier1_vectors.vector import Vector2
-from engine.tier13a_continuum import cavity, projection
+from engine.tier13a_continuum import cavity, channel, projection
 from engine.tier13a_continuum.advection import CFL_TOLERANCE, courant_number
 
-KINDS = ("taylor_green", "cavity")
+KINDS = ("taylor_green", "cavity", "channel")
+CHANNEL_HEIGHT = 1.0  # m: the channel's width H (A13a.3.1)
+CHANNEL_FORCE = 1.0  # m/s^2: the body force G per unit mass, the pressure drop G L per unit density (A13a.3.2)
 TAYLOR_GREEN_BOX = 2.0 * math.pi  # m: the periodic box's side (A13a.2.1)
 TAYLOR_GREEN_PEAK = 1.0  # m/s: the vortex's speed at its peak, max |sin x cos y| = 1
 TAYLOR_GREEN_COURANT = 0.5  # the default step: a Courant number of one half at the peak (A13a.1.1)
@@ -61,8 +63,9 @@ class FlowField:
 
     kind = "flow"
 
-    def __init__(self, name, flow, n, dt, reynolds, lid, initial):
+    def __init__(self, name, flow, n, dt, reynolds, lid, initial, nx=None):
         self.name, self.flow, self.n, self.dt = name, flow, n, dt
+        self.nx = n if nx is None else nx  # the channel's places along the flow (A13a.3.1); n across it
         self.reynolds, self.lid = reynolds, lid  # the cavity's Re and lid speed in m/s; None for the vortex
         self.h = (TAYLOR_GREEN_BOX if flow == "taylor_green" else 1.0) / n  # m: the spacing of the places
         self.initial = initial
@@ -83,6 +86,8 @@ class FlowField:
     def _divergence(self, state):
         if self.flow == "taylor_green":
             return projection.max_divergence(state, self.h)
+        if self.flow == "channel":
+            return channel.max_divergence(state)
         return cavity.max_divergence(state)
 
     def advance_to(self, time):
@@ -97,6 +102,11 @@ class FlowField:
             star = projection.advect_self(self.state, self.h, dt)
             self.predicted = projection.max_divergence(star, self.h)
             self.state = projection.project(star, self.h)
+        elif self.flow == "channel":  # A13a.3.1: the inflow, the body force, the outflow's pressure, the projection
+            new = channel.step(self.state, dt)
+            self.rate = channel.rate(self.state, new, dt)
+            self.steady = self.rate <= channel.STEADY_TOLERANCE  # A13a.3.1: the steady criterion
+            self.state = new
         else:  # A13a.2.2: the predictor, the Poisson solve and the corrector
             new = cavity.step(self.state, dt)
             self.rate = cavity.rate(self.state, new, dt)
@@ -113,6 +123,14 @@ class FlowField:
         """(x, y, velocity) for each place, row by row (i, then j), in metres and metres a second."""
         n, h, s = self.n, self.h, self.state
         out = []
+        if self.flow == "channel":  # A13a.3.1: nx by n cells, each velocity the mean of its two faces either side
+            for i in range(self.nx):
+                for j in range(n):
+                    x, y = (i + 0.5) * h, (j + 0.5) * h
+                    u = 0.5 * (s.u[i][j] + s.u[i + 1][j])
+                    v = 0.5 * (s.v[i][j] + s.v[i][j + 1])
+                    out.append((Quantity(x, METRE), Quantity(y, METRE), _vector(u, v)))
+            return out
         for i in range(n):
             for j in range(n):
                 if self.flow == "taylor_green":
@@ -136,7 +154,7 @@ def _check_positive(value, role):
 class FlowMixin:
     """The Scene's calls for two-dimensional flows."""
 
-    def add_flow(self, name, kind="taylor_green", n=32, Re=None, lid=None, dt=None):
+    def add_flow(self, name, kind="taylor_green", n=32, Re=None, lid=None, dt=None, nu=None):
         """A flow `name` of `n` places per side (A13a.2). kind "taylor_green" starts the periodic vortex, stepped
         by its self-advection and the pressure projection; kind "cavity" starts the walled cavity at rest, with
         Reynolds number `Re` and its top wall at `lid` (metres a second, one metre a second unless given). `dt`
@@ -148,7 +166,30 @@ class FlowMixin:
             raise TypeError(f"a number of places per side must be an integer, not {n!r}")
         if kind == "taylor_green":
             return self._add_vortex(name, n, Re, lid, dt)
+        if kind == "channel":
+            return self._add_channel(name, n, Re, lid, dt, nu)
         return self._add_cavity(name, n, Re, lid, dt)
+
+    def _add_channel(self, name, n, Re, lid, dt, nu):
+        """A channel of height H = 1 m, n places across and 2 n along, driven by G = 1 m/s^2 (A13a.3.1, A13a.3.2).
+        Its viscosity nu is given in m^2/s; a Reynolds number or a lid does not apply to it."""
+        if n < 2:  # A13a.3.1: at least two places each way
+            raise ValueError(f"a channel of two or more places across, not {n} (A13a.3.1)")
+        if Re is not None or lid is not None:
+            raise ValueError("a channel is set by its viscosity nu (A13a.3.1), not by a Reynolds number or a lid")
+        if not isinstance(nu, (int, float)) or isinstance(nu, bool) or not nu > 0.0:
+            raise ValueError(f"a channel needs a viscosity nu above zero in m^2/s (A13a.3.2), not {nu!r}")
+        nx = 2 * n
+        h = CHANNEL_HEIGHT / n
+        bound = h * h / (4.0 * nu)  # A13a.3.4: the explicit diffusion bound
+        if dt is None:
+            dt = Quantity(channel.stable_time_step(nx, n, nu, CHANNEL_FORCE, CHANNEL_HEIGHT), SECOND)
+        dt = _check_positive(require(dt, SECOND, "a flow's time step"), "a flow's time step")
+        if dt.upper > bound:  # A13a.3.4: refused above the diffusion bound
+            raise ValueError(f"the channel's step is stable only up to h^2 / (4 nu) = {bound:.6g} s (A13a.3.4), "
+                             f"not {dt.value:.6g} s")
+        initial = channel.start(nx, n, nu, CHANNEL_FORCE, CHANNEL_HEIGHT)
+        return self.add_system(FlowField(name, "channel", n, dt, None, None, initial, nx=nx))
 
     def _add_vortex(self, name, n, Re, lid, dt):
         if n < 3:  # A13a.2.1: a periodic grid of three or more places per side
@@ -202,6 +243,7 @@ class FlowMixin:
             "name": name,
             "flow": flow.flow,
             "n": flow.n,
+            "nx": flow.nx,
             "re": flow.reynolds,
             "lid": Quantity(flow.lid, METRE_PER_SECOND) if flow.lid is not None else None,
             "time": flow.time(),

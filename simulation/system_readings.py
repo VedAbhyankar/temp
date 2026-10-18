@@ -445,6 +445,7 @@ def flow(scene, name):
         "kind": "flow",
         "flow": row["flow"],
         "n": row["n"],
+        "nx": row["nx"],
         "re": row["re"],
         "time": row["time"].value,
         "x": [x.value for x, _, _ in places],
