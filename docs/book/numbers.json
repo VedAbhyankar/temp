@@ -929,6 +929,28 @@
   "sec:horizon": "22.5",
   "sec:tendency": "22.3"
  },
+ "23": {
+  "eq:across": "23.2",
+  "eq:along": "23.1",
+  "eq:compose": "23.7",
+  "eq:dilation": "23.3",
+  "eq:interval": "23.6",
+  "eq:lorentz-t": "23.5",
+  "eq:lorentz-x": "23.4",
+  "fig:light-clock": "23.3",
+  "fig:mm-apparatus": "23.1",
+  "fig:mm-readings": "23.2",
+  "fig:simultaneity": "23.4",
+  "fig:twins": "23.5",
+  "sec:barn": "23.6",
+  "sec:clocks": "23.3",
+  "sec:interval": "23.8",
+  "sec:lengths": "23.4",
+  "sec:michelson": "23.1",
+  "sec:postulates": "23.2",
+  "sec:simultaneity": "23.5",
+  "sec:twins": "23.7"
+ },
  "A": {
   "eq:product-radius": "A.4",
   "eq:product-spread": "A.3",
