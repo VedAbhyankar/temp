@@ -12,6 +12,8 @@ _PKG = "engine.tier14b_atom"
 _ATOM = "tests/test_tier14b_atom.py::"
 _BALMER = "tests/test_tier14b_balmer.py::"
 _ASSUMPTIONS = "tests/test_tier14b_assumptions.py::"
+_LEVELS = "tests/test_tier14b_l_levels.py::"
+_SERIES = "tests/test_tier14b_series.py::"
 
 ASSUMPTIONS = (
     Assumption(
@@ -69,6 +71,53 @@ ASSUMPTIONS = (
         [
             f"{_ASSUMPTIONS}test_a_boundary_too_near_for_its_level_is_refused",
             f"{_ATOM}test_the_ground_state_keeps_a_finite_radius",
+        ],
+    ),
+    Assumption(
+        "A14b.5",
+        "The radial equation for any l: Frobenius start, Numerov step, and the level by node counting",
+        "Re-opening of Tier 14b (2026-10-19, for l > 0): u'' = [l(l+1)/r^2 - 2/r - 2 eps] u, u(0) = 0, from the Frobenius "
+        "series at r = h and 2h (c1 = -1/(l+1), c2 = (-2 c1 - 2 eps)/(4 l + 6)), stepped by Numerov's method. The level "
+        "with n - l - 1 nodes is where the node count rises by one (Sturm), bisected to 1e-12 hartree; its labelled error "
+        "is the larger of the step difference h against h/2 and the wall's exp(-kappa r_max). The box is 25 n bohr. The "
+        "l = 0 solver of radial.py is unchanged.",
+        [
+            f"{_PKG}.radial_l.eigenvalue",
+            f"{_PKG}.radial_l.outward",
+            f"{_PKG}.radial_l.nodes",
+            f"{_PKG}.radial_l._check_level",
+        ],
+        [
+            f"{_LEVELS}test_the_run_gives_the_coulomb_level_for_every_l_below_n",
+        ],
+    ),
+    Assumption(
+        "A14b.6",
+        "The dipole transitions are allowed only for Delta l = +-1",
+        "A transition between (n, l) and (n', l') is allowed when |l - l'| = 1 (the dipole operator's one unit of angular "
+        "momentum; Bethe and Salpeter 1957, the dipole selection rules of hydrogen). The spin enters no pair: the fine-structure components of Tier 16 "
+        "split the allowed pairs and add none.",
+        [f"{_PKG}.selection.allowed_pairs", f"{_PKG}.selection.forbidden_pairs"],
+        [
+            f"{_LEVELS}test_the_3_to_2_lines_are_the_delta_l_plus_or_minus_one_transitions_only",
+            f"{_LEVELS}test_the_selection_rule_keeps_three_of_the_six_pairs_for_the_alpha_line",
+        ],
+    ),
+    Assumption(
+        "A14b.7",
+        "The Schrodinger line's model error is the first omitted term, Dirac's alpha^2 shift, a labelled estimate",
+        "The Schrodinger line of a shell pair is one wavenumber R_M (1/n_l^2 - 1/n_u^2). Its first omitted term in "
+        "alpha^2 is the Dirac shift of Tier 16, sized here from Dirac's energy formula only to state the model error: "
+        "for the Lyman-alpha centre it is 1.247 cm^-1 (0.00184 nm). It is a labelled estimate and no measurement; "
+        "no comparison is made with Tier 16's own levels. The tier does not import Tier 16.",
+        [
+            f"{_PKG}.series.dirac_level_shift",
+            f"{_PKG}.series.lyman_alpha_centre_shift_cm",
+            f"{_PKG}.series.centre_model_error_cm",
+        ],
+        [
+            f"{_SERIES}test_with_the_first_omitted_term_the_lyman_alpha_comparison_agrees",
+            f"{_SERIES}test_the_first_omitted_term_is_the_dirac_shift_of_the_centre_by_its_formula",
         ],
     ),
 )
