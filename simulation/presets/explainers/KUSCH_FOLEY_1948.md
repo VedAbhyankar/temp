@@ -14,7 +14,7 @@ The scene holds one body at rest, Electron beam, Kusch and Foley, and stops afte
 
 ### Look
 
-Kusch and Foley's abstract, Phys. Rev. 74, 250 (1948), states g_S = 2 (1.00119 ± 0.00005), so the anomaly is 0.00119 ± 0.00005. This record was read from the abstract on 2026-10-19 (through the publisher's page); the paper's body was not read, and the convention of the ± was not read. It is taken as a standard uncertainty, and that is stated in the record.
+Kusch and Foley's abstract, Phys. Rev. 74, 250 (1948), states g_S = 2 (1.00119 ± 0.00005), so the anomaly is 0.00119 ± 0.00005. This record is READ FROM THE ABSTRACT ONLY (on 2026-10-19, through the publisher's page); the paper's body was not read. Its uncertainty, ±0.00005, is the abstract's as printed, and the convention of the ± was not read. It is taken as a standard uncertainty, and that is stated in the record.
 
 Against Schwinger's 0.00116141, the difference is 0.00002859, which is 0.6 standard uncertainties. The measurement agrees with the first term. Its own uncertainty, 0.00005, is some 30 times the first omitted term, so the 1948 measurement could not test the second term: so the 1948 result tests the first term alone.
 

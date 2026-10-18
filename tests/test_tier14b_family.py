@@ -55,3 +55,17 @@ def test_balmers_constant_is_four_over_the_rydberg_within_two_hundredths_of_a_pe
     rydberg_in_air = 4.0 / balmer.rydberg_reduced() * 1e9 / balmer.air_index(
         balmer.rydberg_reduced() * (1.0 / 4.0 - 1.0 / 9.0))  # nm, b in air with the reduced mass
     assert abs(rydberg_in_air - tier14b.balmer_constant_nm()) / tier14b.balmer_constant_nm() < 2e-4
+
+
+def test_the_balmer_prediction_agrees_once_angstrom_s_scale_is_allowed_for():
+    from simulation.data import compare
+    rows = tier14b.balmer_1885_evidence(None)
+    for row in rows:
+        model = row[3] if len(row) > 3 else None
+        assert compare(row[0], row[1], row[2], model).verdict == "agrees", row[0]
+    _, prediction, measurement = rows[0][0], rows[0][1], rows[0][2]
+    difference = abs(prediction.value - measurement.value.value)
+    nominal = difference / measurement.sigma.value
+    assert 23.0 < nominal < 24.0  # the nominal figure, against NIST's line alone
+    combined = difference / (prediction.radius ** 2 + measurement.sigma.value ** 2) ** 0.5
+    assert 0.8 < combined < 0.9  # the explainer's 0.83 standard uncertainties

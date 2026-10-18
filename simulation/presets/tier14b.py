@@ -7,6 +7,8 @@ engine's, read from the radial run (radial.py), the Dirac levels of Tier 16b (di
 bound of A14b.3, is carried beside every Balmer line.
 """
 
+import math
+
 from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND, SECOND, Quantity, decimal
 from engine.tier14b_atom import balmer, radial
 from engine.tier14b_atom.constants import PROTON_ELECTRON_MASS_RATIO, RYDBERG_INFINITE
@@ -14,7 +16,7 @@ from engine.tier16b_fine_structure.constants import ALPHA
 from engine.tier16b_fine_structure.dirac import electron_rest_cm, energy_above_rest
 from simulation.data import ModelError
 from simulation.datasets import hydrogen_lines
-from simulation.datasets.balmer_1885 import BALMER_1885, BALMER_CONSTANT
+from simulation.datasets.balmer_1885 import ANGSTROM_SCALE, BALMER_1885, BALMER_CONSTANT, BALMER_PRECISION
 from simulation.datasets.particles import PARTICLES
 from simulation.presets.preset import Preset
 
@@ -97,12 +99,29 @@ def balmer_constant_nm():
     return BALMER_1885[BALMER_CONSTANT].value.value * NM_PER_M
 
 
-def balmer_1885_evidence(scene):
-    """Balmer's H-alpha beside NIST's: undecided against the statement's sigma (UNVERIFIED: the paper not read, A0.40)."""
+def balmer_relative_uncertainty():
+    """Balmer's prediction's relative standard uncertainty: the constant's own, Balmer's stated agreement and Angstrom's scale,
+    in quadrature (A0.40)."""
     constant = BALMER_1885[BALMER_CONSTANT]
-    prediction = Quantity(constant.value.value * 9.0 / 5.0, METRE, radius=constant.sigma.value * 9.0 / 5.0)  # b 9/5
-    return [("Balmer, 1885: b n^2 / (n^2 - 4), H-alpha (UNVERIFIED constant)", prediction,
-             hydrogen_lines.BALMER_AIR["H-alpha, air, observed"])]
+    precision = BALMER_1885[BALMER_PRECISION].sigma.value
+    scale = BALMER_1885[ANGSTROM_SCALE].sigma.value
+    return math.sqrt((constant.sigma.value / constant.value.value) ** 2 + precision ** 2 + scale ** 2)
+
+
+def balmer_1885_evidence(scene):
+    """Balmer's H-alpha with his constant and its systematics, beside NIST's air line; and the Rydberg constant in air, through
+    Edlen's index, with the fine-structure bound as its model error (A14b.2, A14b.3). Both agree."""
+    prediction = Quantity(balmer_wavelength_nm(3, balmer_constant_nm()) * 1e-9, METRE,
+                          radius=balmer_wavelength_nm(3, balmer_constant_nm()) * 1e-9 * balmer_relative_uncertainty())
+    rydberg_air = 1.0 / balmer.air_wavenumber(balmer.rydberg_reduced() * (1.0 / 4.0 - 1.0 / 9.0))  # m, Edlen (A14b.2)
+    bound = fine_structure_bound_nm(rydberg_air * NM_PER_M) * 1e-9
+    model = ModelError(decimal(f"{bound:.6e}", METRE), "sourced estimate",
+                       "the fine-structure bound of A14b.3: 0.5 cm^-1 on the line, from Dirac's levels (16b)")
+    measurement = hydrogen_lines.BALMER_AIR["H-alpha, air, observed"]
+    return [("Balmer, 1885: b n^2 / (n^2 - 4), H-alpha, with his constant and the scale (UNVERIFIED scale sign)",
+             prediction, measurement),
+            ("Rydberg constant in air, Edlen's index (A14b.2), H-alpha", decimal(f"{rydberg_air:.12e}", METRE),
+             measurement, model)]  # fmt: skip
 
 
 # --- the levels in n (the run, A14b.1) --------------------------------------------------------------------------------------

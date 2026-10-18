@@ -1,7 +1,7 @@
 """Kusch and Foley's measurement of the electron's g factor in 1948, the first to find the anomaly.
 
-Kusch and Foley's abstract (Phys. Rev. 74, 250, 1948) states g_S = 2 (1.00119 +- 0.00005). Read from the abstract, through
-the publisher's page, on 2026-10-19; the paper's body was not read. The anomaly a = g_S / 2 - 1 is 0.00119 with the same
+Kusch and Foley's abstract (Phys. Rev. 74, 250, 1948) states g_S = 2 (1.00119 +- 0.00005). READ FROM THE ABSTRACT ONLY, through
+the publisher's page, on 2026-10-19; the paper's body was not read, and the uncertainty is the abstract's, kept as printed. The anomaly a = g_S / 2 - 1 is 0.00119 with the same
 +- 0.00005, carried as printed: whether the printed +- is a standard uncertainty is not read, so it is taken as one, and the
 note records this (A0.40).
 """
@@ -11,7 +11,7 @@ from simulation.data import Dataset, Source, measured
 
 KUSCH_FOLEY_SOURCE = Source(
     "P. Kusch and H. M. Foley, 'The Magnetic Moment of the Electron', Phys. Rev. 74, 250 (1948)",
-    "the abstract: g_S = 2 (1.00119 +- 0.00005); read from the abstract on 2026-10-19, the body not read",
+    "the abstract only: g_S = 2 (1.00119 +- 0.00005); read on 2026-10-19; the paper's body not read; uncertainty as the abstract prints it",
     url="https://journals.aps.org/pr/abstract/10.1103/PhysRev.74.250",
 )
 
