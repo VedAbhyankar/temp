@@ -11,9 +11,9 @@ A task done is struck from here in the commit that pushes it, with its branch an
 
 | Stretch | Branch | Head |
 | --- | --- | --- |
-| 23. The same speed for everyone | `book/ch23` | d881b678 |
-| 12. Constraint and friction | `book/chapters-2` | 4cd21e13 |
-| 25. Clocks in gravity; 26. Orbits in curved spacetime | `book/gravitation` | 807c448c |
+| ~~23. The same speed for everyone~~ | `book/ch23` | d881b678, merged at c091e545 |
+| ~~12. Constraint and friction~~ | `book/chapters-2` | 4cd21e13, merged at 7961a4ed |
+| ~~25. Clocks in gravity; 26. Orbits in curved spacetime~~ | `book/gravitation` | 807c448c, merged at f37eb924 |
 | 30. Flow | `book/quanta` | f3a05c67 |
 
 ## Stage 1. The missing text, in reading order
@@ -22,7 +22,7 @@ A task done is struck from here in the commit that pushes it, with its branch an
 | --- | --- | --- |
 | ~~G1. 24, spacetime dynamics~~ | 23 | done: `book/ch24` at cd8128d0 |
 | ~~G1a. The dossier of 23 (the review lane's note of 2026-10-19)~~ | 23 | done with 24's: `book/ch24` at cd8128d0 |
-| G2. 15, Lagrange | 14 | the draft on `wip/saved/book-chapters-2-a0e318-1018h` |
+| ~~G2. 15, Lagrange~~ | 14 | done: `book/ch15` at dc28960a |
 | G3. 16, Hamilton, phase space and chaos | G2 | |
 | G4. Interlude D, the geometry of numerical integration | G3 | |
 | G5. 18, induction | 17 | the Tier 11b presets on `main` |
