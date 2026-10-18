@@ -129,7 +129,7 @@ An id written in the text, A0.16, carries its statement as a tooltip; the lesson
 
 ### The guide's directives
 
-`{{code:FILE:NAME}}` on a line of its own quotes the engine's code by name, with its line numbers; `{{session}}` … `{{/session}}` runs lines of Python (each after `>>> `) as the page is built and prints what the interpreter prints; `{{eval:EXPR}}` and `{{repr:EXPR}}` put a value into the text; `{{assumption:ID}}` an assumption's statement. They are `tools/build_guide.py`'s own, imported from it, with one namespace per document.
+`{{code:FILE:NAME}}` on a line of its own quotes the engine's code by name, with its line numbers; `{{session}}` … `{{/session}}` runs lines of Python (each after `>>> `) as the page is built and prints what the interpreter prints; `{{eval:EXPR}}` and `{{repr:EXPR}}` put a value into the text, and an error there stops the build; `{{refusal:EXPR}}` puts into the text the error EXPR raises, where the page means to show a refusal, and stops the build when EXPR raises none; `{{assumption:ID}}` an assumption's statement. They are `tools/build_guide.py`'s own, imported from it, with one namespace per document.
 
 
 ### Notes and citations
