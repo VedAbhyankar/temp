@@ -3,6 +3,7 @@
 Derivation: docs/tier_notes/tier2.md, "Accumulate, then integrate".
 """
 
+from engine.tier0_kinematics_scalar.enforcement import enforce
 from engine.tier0_kinematics_scalar.quantity import METRE, METRE_PER_SECOND_SQUARED
 from engine.tier1_vectors.particle import Particle as KinematicParticle
 from engine.tier1_vectors.telemetry import TELEMETRY
@@ -24,8 +25,8 @@ class Particle(KinematicParticle):
     __slots__ = ("_mass", "_net_force", "_acting", "_signs")
 
     def __init__(self, x, v, mass, signs=closed_form.POSITIVE):
-        if not isinstance(x, Vector):  # A1.2: a particle's place is a vector
-            raise TypeError(f"a position x must be a vector in {METRE}, not {x!r}")
+        enforce("A1.2", isinstance(x, Vector),  # a particle's place is a vector: a type
+                f"a position x must be a vector in {METRE}, not {x!r}", TypeError)  # fmt: skip
         none = Vector.zero(x.axes, METRE_PER_SECOND_SQUARED)
         super().__init__(x, v, none)
         self._signs = closed_form.checked_signs(signs)  # A2.2, as the universe has it
@@ -49,7 +50,8 @@ class Particle(KinematicParticle):
 
     @a.setter
     def a(self, value):
-        raise AttributeError("a body with a mass is accelerated by forces: apply_force")  # A2.8
+        # A2.8: the class holds no acceleration to set; a law that sets one is a bend of its own
+        enforce("A2.8", False, "a body with a mass is accelerated by forces: apply_force", AttributeError)
 
     @property
     def net_force(self):
@@ -66,9 +68,9 @@ class Particle(KinematicParticle):
 
         The force is given from outside. No other body's place or motion sets it (A2.9).
         """
-        closed_form.checked_vector(force, NEWTON, "a force")
-        if force.axes != self.axes:
-            raise AxisCountError(f"this particle has {self.axes} axes, not {force.axes}: {force}")
+        closed_form.checked_vector(force, NEWTON, "a force", "A2.4")
+        enforce("A2.4", force.axes == self.axes,  # the vector's shape (A1.2)
+                f"this particle has {self.axes} axes, not {force.axes}: {force}", AxisCountError)  # fmt: skip
         self._net_force = self._net_force + force  # A2.4
 
     def step(self, dt):

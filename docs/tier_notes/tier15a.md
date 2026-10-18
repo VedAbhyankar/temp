@@ -121,11 +121,13 @@ as the paper prints them:
 The model leaves out the Earth's rotation: at Harvard's latitude the centrifugal potential lowers
 g h by about 0.2 percent, far inside the measurements' 10 and 0.8 percent.
 
-[A GPS clock](preset:GPS_CLOCKS) holds a satellite clock at 26 561.75 km at the orbit's speed, and
-a ground clock at the surface, over one day.
+[A GPS clock](preset:GPS_CLOCKS) is a satellite of 1 kg bound to the Earth at 26 561.75 km, on its circular orbit
+(the planet's pull from the record, G M = 3.986004418 × 10¹⁴ m³/s²), and a ground clock on the surface, over one day.
+The satellite stays on the orbit to within 1.0 km (the step's error at 60 s) and turns 2.0055 times.
 
-- Tier 13b's speed alone, from the scene's run: 8.345 × 10⁻¹¹ of the time, 7.21 μs a day, the
-  satellite behind.
+- Tier 13b's speed alone, with the ground clock turning on the equator as the reference: 8.345 × 10⁻¹¹ of the
+  time less the ground's 1.2034 × 10⁻¹², 7.109 μs a day, the satellite ahead. A clock held still in space, which
+  does not turn, gives 7.21 μs.
 - Tier 15a's height and speeds, from the path integrals, with the ground clock on the equator at
   Ashby's a₁ = 6 378 137 m, turning at ω_E a₁ = 465.1 m/s: 4.46096 × 10⁻¹⁰, 38.543 μs a day ahead,
   the range proven (M = 0) and the rounding alone. The height's share is 5.28378 × 10⁻¹⁰, 45.652 μs a

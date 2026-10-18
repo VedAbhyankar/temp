@@ -8,7 +8,7 @@ The *simulation* is a scene stepped forward, step by step, by an integrator. A *
 
 ## Status
 
-Every tier of the specification from 0 to 13b is on `main` with its engine package, presets and lesson, with two exceptions: Tier 11b has its engine, its Scene support and its data, and no presets or lesson yet; Tier 13a has its slices 13a.0 to 13a.2.2 and its flows as Scene systems. The tiers beyond the specification (14a to 19) are built on their own branches, most of them passed Opus review on their physics, and from 2026-10-16 they merge into `main` one at a time in tier order, each by its own gate (owner item 110); on `main` so far: 14a to 14e, 15a to 15d, 16a, 16b, 17a. See `HANDOVER.md` section 8 and `docs/plans/tier15_onward.md` for the larger scope; all work now is the rigour sweep (`docs/plans/rigor_sweep.md`, `docs/RIGOR_AUDIT.md`).
+Every tier from 0 to 19 is on `main`, each with its engine package, its tests and its lesson, 468 presets in all. The specification's tiers (0 to 13b) came first; the tiers beyond it (14a to 19, Phase A's first slices of `docs/plans/tier15_onward.md`) were built on their own branches and merged on 2026-10-16 and 17, one at a time in tier order, each by its own gate (owner item 110). Tier 11b has its engine, Scene support, data and six presets, and no lesson yet; Tiers 14a, 14b, 16a and 17b have engine, runs and lessons and no Scene presets yet. The rest of Phase A, slice by slice, is `docs/plans/phase_a_rest.md`. The rigour sweep (`docs/plans/rigor_sweep.md`, `docs/RIGOR_AUDIT.md`) runs over every tier from behind, and each tier's audit is in `docs/rigor/`.
 
 Tier 0, scalar kinematics (Galilean, 1D), is closed. Its bodies lie on one straight line, and each has a position, a velocity and an acceleration. One clock moves them all together by forward Euler. A *step* is one advance of the clock, and Euler declares the error it leaves out of each step. The *calculator* is the closed-form answer worked out from the formulas x = x₀ + v₀t + ½at² and their kin, and every step is checked against it. A *watch* asks when a body reaches a place or a speed, or when two bodies meet. Its answer is an *event*, and the simulation proves around it a *window*, the stretch of time the event surely lies in. An event is *validated* when its window holds the calculator's moment for it. Twenty-two presets, three of them thought experiments: Achilles and the tortoise, a chase on a moving deck, and one meeting on three worlds. See `docs/tier_notes/tier0.md`.
 
@@ -75,6 +75,16 @@ Tier 16a, relativistic waves, starts where Tier 14a's E = p²/2m breaks: an elec
 Tier 16b, hydrogen's fine structure, starts from the n = 2 doublet: Tier 14b's Schrödinger levels depend on n alone and give 2P3/2 − 2P1/2 = 0, where NIST's levels give 0.3658881(5) cm⁻¹, about 11 GHz (the record `HYDROGEN_LEVELS`). Dirac's levels, Sommerfeld's formula in Dirac's notation, with the reduced mass, split the doublet by 0.36504 cm⁻¹; the residual of −25.361 MHz is the electron's magnetic anomaly, and with a_e = 1.159 652 180 59(13) × 10⁻³ (Fan and colleagues 2023, Tier 0's record, read by Tiers 16b and 17b alike) the budget closes to −7.9 kHz, −0.53σ, inside the recoil and higher radiative scales. Dirac's 2S1/2 and 2P1/2 are one level, so the whole Lamb shift, Lundeen and Pipkin's 1057.845(9) MHz, is left for Tier 17b. The closed forms' figures are estimates computed in floats. Three presets. See `docs/tier_notes/tier16b.md` and its audit, `docs/rigor/tier16b_audit.md`.
 
 Tier 17a, a field on a lattice, quantizes Tier 9's chain of masses: each normal mode is an oscillator with levels (j + ½)ħω, so the vacuum keeps ½ħω in every mode, and the sum depends on the box. With Dirichlet ends the Euler–Maclaurin split of that sum leaves the Casimir energy of a massless field in 1+1 dimensions, −πħc/(24L), which the lattice reaches within 10⁻⁵ at N = 200, 400 and 800, the deviation falling as N grows; the 3D parallel plates' energy follows, and the sphere–plate geometry of Lamoreaux's 1997 measurement is stated through the proximity-force approximation (the records `CASIMIR`, Casimir 1948 and Lamoreaux 1997, as statements until the ± convention is read). The closed forms' figures are estimates computed in floats. One preset. See `docs/tier_notes/tier17a.md` and its audit, `docs/rigor/tier17a_audit.md`.
+
+Tier 17b, quantum electrodynamics as calculators, starts from the electron's anomaly: Dirac's g = 2 gives a_e = 0, and Fan and colleagues (2023) measure a_e = 0.001 159 652 180 59(13), 8.9 × 10⁹σ away (Tier 0's record, the one 16b reads). The series a_e = Σ A_n (α/π)ⁿ, Schwinger's ½ and A2 computed from its closed form, with A3 to A5, the mass-dependent, hadronic and weak terms as records, closes the gap order by order, each truncation carrying its first omitted term as its model error, and leaves −0.4σ against the combined 2.2 × 10⁻¹³. Klein and Nishina's cross section for Compton scattering reduces to Thomson's at low energy. Engine and tests; no presets yet. See `docs/tier_notes/tier17b.md` and its audit, `docs/rigor/tier17b_audit.md`.
+
+Tier 17c, lattice Monte Carlo, finds the two-dimensional Ising model's critical point from Tier 12's Metropolis chains on lattices of 8, 16 and 32 sites a side: Binder's cumulants cross near Onsager's kT_c/J = 2/ln(1 + √2) = 2.269185, and the slope of ln⟨|m|⟩ against ln L there gives β/ν near Yang's 1/8, each with its jackknife standard error, a statistical estimate; the mean field's kT_c/J = 4 is far off. Two presets, the critical coupling by Monte Carlo and the drift with the lattice's size. See `docs/tier_notes/tier17c.md` and its audit, `docs/rigor/tier17c_audit.md`.
+
+Tier 17d, the standard model as calculators, counts the light neutrinos from the Z's width: the one-kind width at tree level, G_F m_Z³/(12√2π) = 165.88 MeV, divides LEP's invisible width 499.0 ± 1.5 MeV into N_ν = 2.984 ± 0.008, 1.95σ from three (the record `electroweak`, LEP's combination with its reanalysis). The Z's total width at tree level, its model error the full standard model's correction, agrees with the measured 2495.2 MeV, as the full standard model's figure does at 0.28σ; the W's mass at tree level from G_F, α and m_Z is 80.94 GeV, and the loop correction Δr the measured mass implies is 3.6 % (the W rows give no verdict, since no loop value is recorded). Three presets. See `docs/tier_notes/tier17d.md` and its audit, `docs/rigor/tier17d_audit.md`.
+
+Tier 18a, cosmology, follows the expansion's history from the Friedmann equation. A matter-only universe decelerates, and distant type Ia supernovae lie fainter than its Einstein–de Sitter curve: Pantheon+SH0ES's 1701 supernovae, 1590 of them above z = 0.01 (the record `pantheon_plus`, the file saved) fit flat ΛCDM with Ω_m = 0.349 ± 0.019, 1.8σ from Planck's 0.3153, while Ω_m = 1 lies 34σ away. The age t₀ = ∫ dz/((1 + z)H) at Planck's parameters is 13.795 Gyr, 0.09σ from Planck's 13.797 ± 0.023 (Table 2, the column of its H₀ and Ω_m), and the oldest globular clusters' age agrees with it while Einstein–de Sitter's 2/(3H₀) disagrees by 7σ; SH0ES's H₀ and Planck's differ by 4.85σ, the Hubble tension. Galaxies drawn as bodies of the scene leave Newton's domain at the larger distances, the model error shown on each. Seven presets. See `docs/tier_notes/tier18a.md` and its audit, `docs/rigor/tier18a_audit.md`.
+
+Tier 19, stars, asks what holds the Sun up and how hot its centre must be. Lane and Emden's equation for a ball of gas, at Eddington's index 3 with the Sun's mass and radius, gives a central temperature of 1.203 × 10⁷ K for the zero-age composition, 23 % below the standard solar model's 1.5696 × 10⁷ K (Bahcall and colleagues 2001; the Sun's figures in the record `SUN`), the gap the model's own idealizations. Eddington's limit, 4πGMc/κ, is 3.82 × 10⁴ L_sun for the Sun, which shines at 2.6 × 10⁻⁵ of it. Saha's ionisation beside Boltzmann's excitation puts the Balmer lines' peak at 9870 K at an electron pressure of 20 N/m², one subtype above A0V's 9700 K in Pecaut and Mamajek's sequence (the record `STELLAR_TYPES`, the table archived with its date). The closed forms' figures are estimates computed in floats. Three presets. See `docs/tier_notes/tier19.md` and its audit, `docs/rigor/tier19_audit.md`.
 
 The book, *Motion, Measured* ([`docs/book/index.html`](docs/book/index.html)), is the project's textbook, written apart from the per-tier lessons in the voice of a teacher, in nine parts whose chapters run along shared arcs (`docs/book/STYLE.md`, `docs/book/OUTLINE.md`). `python tools/build_book.py` builds it from `docs/book/src/`: sections, equations, figures, worked examples and problems numbered across the book, margin notes, figures drawn from the engine's own numbers, applets that run a port of the engine's arithmetic in the browser, and a card for every preset with its command. The contents page lists every part, the chapters written and those in preparation. [`docs/book/README.md`](docs/book/README.md) says how to write a chapter.
 
@@ -273,6 +283,23 @@ engine/tier16b_fine_structure/    hydrogen's fine structure
     fine_structure.py the n = 2 doublet with the reduced mass, the anomaly's part, the Lamb residual
 engine/tier17a_fields/            a scalar field on a lattice
     casimir.py       the lattice's modes, the vacuum energy, its Euler-Maclaurin split, the Casimir energy and force
+engine/tier17b_qed/               QED as calculators
+    anomaly.py       the electron's anomaly as a series in alpha/pi, each order with its model error
+    klein_nishina.py Compton scattering's cross section and its Thomson limit
+engine/tier17c_lattice/           lattice Monte Carlo
+    criticality.py   Binder's cumulant, its crossing, and beta/nu from the lattice sizes
+engine/tier17d_standard_model/    the standard model as calculators
+    fermions.py      the fermions' couplings to the Z
+    widths.py        the Z's partial widths at tree level with the QCD factor, the neutrino count
+    wmass.py         the W's mass at tree level and the loop correction the measured mass implies
+engine/tier18a_cosmology/         the expansion's history
+    friedmann.py     H(z), the distances and the distance modulus of flat and curved models
+    expansion.py     the scale factor's history and the age
+    fit.py           Omega_m fitted to the supernovae by chi-squared
+engine/tier19_stars/              stars
+    structure.py     Lane and Emden's polytropes, the central pressure and temperature
+    eddington.py     Eddington's limiting luminosity
+    saha.py          Saha's ionisation and Boltzmann's excitation, the Balmer lines' peak
 simulation/       the scene, its readings and its presets; the standard library and the engine
     scene.py         bodies on one clock, in 1, 2 or 3 axes; watches, events, proven windows
     contacts.py      Tier 7's pipeline in a scene: restitution, pairs, the contact log
@@ -658,6 +685,42 @@ python3 -m pytest tests/test_tier16b_levels.py tests/test_tier16b_presets.py tes
 ```
 python3 -m pytest tests/test_tier17a_fields.py             # the trigger: the chain's vacuum energy and the Casimir term
 python3 -m pytest tests/test_tier17a_presets.py
+```
+
+## Verify Tier 17b
+
+```
+python3 -m pytest tests/test_tier17b_data.py               # the trigger: a_e = 0 against Fan et al. 2023
+python3 -m pytest tests/test_tier17b_anomaly.py tests/test_tier17b_klein_nishina.py
+```
+
+## Verify Tier 17c
+
+```
+python3 -m pytest tests/test_tier17c_criticality.py        # the crossing against Onsager, beta/nu against Yang (slow)
+```
+
+## Verify Tier 17d
+
+```
+python3 -m pytest tests/test_tier17d_neutrinos.py          # the trigger: how many kinds of light neutrino
+python3 -m pytest tests/test_tier17d_widths.py tests/test_tier17d_wmass.py tests/test_tier17d_presets.py
+python3 tools/run_preset.py COUNTING_NEUTRINOS
+```
+
+## Verify Tier 18a
+
+```
+python3 -m pytest tests/test_tier18a_cosmology.py          # the trigger: the supernovae against Einstein-de Sitter
+python3 -m pytest tests/test_tier18a_data.py tests/test_tier18a_expansion.py tests/test_tier18a_supernovae.py tests/test_tier18a_presets.py
+python3 tools/run_preset.py AGE_OF_THE_UNIVERSE
+```
+
+## Verify Tier 19
+
+```
+python3 -m pytest tests/test_tier19_stars.py               # the trigger: what holds the Sun up
+python3 -m pytest tests/test_tier19_eddington.py tests/test_tier19_saha.py tests/test_tier19_presets.py tests/test_tier19_assumptions.py
 ```
 
 ## The correctness guide

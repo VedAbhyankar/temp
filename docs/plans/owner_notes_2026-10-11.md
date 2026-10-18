@@ -390,3 +390,70 @@ Put by the coordinating session from `docs/rigor/tier7_audit.md`, `tier8_audit.m
      yet prepared does not hold back the tiers after it when none of them depends on it: 15d (gravitational waves) is
      prepared after the registry split, and 16a onward merge before it once a search shows no import of 15d in them.
      15d merges when it is ready.
+115. The owner, 2026-10-17, for the end of the project: the final sandbox a world the reader roams in the first person,
+     as the observer of Einstein's thought experiments (beside a ray of light, falling freely) or as a ship in space, up
+     to generated worlds; the reader plays the measuring instrument. A first plan: `roam.md` (the observer as a world line
+     with instruments, what the eye sees from the past light cone against what the frame says is now, the worlds W0 to
+     W6 in order of build, rigour inside a game).
+116. The owner, 2026-10-17, asked why the book's chapters lag the tiers built. The coordinator's answer and ruling
+     (item 94): the outline was written when the scope ended at 13b and was not
+     extended to 13a and 14a to 19; the book's
+     session went idle on 2026-10-11 and its lane was not taken up; item 74 stopped all work but the sweep; item 111
+     paused it again until item 113. Of the outline's 24 chapters, 16 exist; 12, 15, 16, 18, 20, 21, 23 and 24 and
+     Interludes C and D are unwritten, and the tiers past 13b have no part. A second Opus book lane opens: first the
+     outline extended to every tier built (13a and 14a to 19, in the history road-tree's order), then the missing
+     chapters written against the ledger (`docs/book/FEEDBACK.md`) to Chapter 1's standard, while the first lane rewrites
+     the existing chapters in order. Each tier that merges from now on brings its chapter's place in the outline.
+117. The owner, 2026-10-17: tests come after the implementation, at every level. The tests are the hull of the project,
+     its convex covering: they cover the minimal working version (each tier's trigger and scenarios). The substance is
+     tested afterwards, being more granular and slower to test. Every preset is still to work. The measure is not to
+     become the goal: once a count of passing tests, findings closed or sprints done is what the work optimises, the
+     project's value and rigour are lost. The coordinator's reading: a tier's trigger test still comes first (CLAUDE.md
+     rule 4, the hull); a sprint's brief names the physics, preset or text it changes and how that is checked by a run,
+     and a granular test follows the substance; a failing test is fixed when it shows physics, a preset or a figure
+     wrong, and a pin that is only stale is updated as part of that work; reports lead with what changed in the
+     physics, the presets and the text, and give counts only as context.
+118. The owner, 2026-10-17, on the book's form: a requirement that things fit "one page" is wrong. The book is one
+     continuous text covering the whole arc of physics in the paradigms the project has chosen; a formulaic
+     presentation of section after section and chapter after chapter is what it must avoid. The cut into chapters, the exercises, the
+     mathematical notes and the appendices come after the whole text is built; since the text is written in stretches,
+     each stretch is written with the whole book's long horizon in mind: what came before is taken up, what comes later
+     is prepared, a thread runs on across any cut. The coordinator's reading for the book lanes: headings are
+     provisional marks in one text; nothing is written to fill a chapter's form; exercises, problem sets, proofs set
+     apart and appendices wait for the whole; each stretch opens by reading the text before it and ends by leaving the
+     next stretch its question.
+119. The owner, 2026-10-18: the book looks the same as a hundred notes ago; it has gaps; it does not follow the tiers as
+     they are built; where is the text for the tiers built, and the diagrams, the better presets, the coverage, the
+     style notes. The facts, checked: between 2026-10-12 and 2026-10-18 the book's text changed in Chapter 1 only (and
+     one line of Chapter 6); nothing past Tier 13b has text; eight stretches of Parts I to IX are unwritten. The
+     coordinator's ruling: the book becomes the largest share of the agents, four Opus lanes at once: A rewrites the
+     existing text of Parts I to IV in order, B fills the gaps of Parts I to IX, C writes continua and the quanta (13a,
+     14a to 14e), D writes gravitation as geometry to the stars (15a to 19); each draws its figures with its text; review
+     lane A merges each stretch into main within the hour of its push, so the book changes on main many times a day.
+     From now on a tier that is built brings its stretch of the book in the same round (the front), and the rear rewrite
+     carries the owner's paradigm notes (items 59, 86, 113, 118) over the text already there.
+120. The owner, 2026-10-17: the roaming worlds of item 115 at the depth of Kerbal Space Program, with Minecraft's
+     immersion: craft built from parts, flown, docked and landed, in premade and generated worlds. Recorded in
+     `roam.md` section 8: parts as records, the full n-body pull against patched conics with the plan's model error,
+     atmosphere and entry heating, terrain from elevation data, the instruments as the display with ranges, levels of
+     detail chosen by the declared error, a game-engine front end fed by the readings; the first world at this depth
+     (a rocket, the Earth and the Moon) after Phase R.
+121. The owner, 2026-10-18: the roaming plan was written around the owner's examples (Einstein's thought experiments,
+     Kerbal Space Program) where it should set out the structure and the vision, with a proper plan of how the reader
+     can expect it to work. `roam.md` is rewritten so: the vision; six layers (engines, world, regimes, observer,
+     perception, front end), each with its job and what exists; how a reader uses any world (enter, look, inspect,
+     measure, make, time, scale, keep); the kinds of world across every scale, the examples as instances; rigour
+     inside the experience; what it rests on; five stages with what the reader gets at each; the open decisions and
+     how each is settled.
+122. The owner, 2026-10-18: the missing book chapters come first, separate from the rigour sweep and from the revision
+     of the existing text under the whole-arc paradigm (item 118), whose cuts come later. The coordinator's ruling: all
+     four book lanes write missing text; A takes the gaps 20, 21, 23 and 24 (after pushing Chapter 4), B the gaps 12,
+     15, 16 and 18 with Interludes C and D, C the continua and the quanta (13a, 14a to 14e), D gravitation to the stars
+     (15a to 19). The revision of the existing chapters waits until the missing ones exist.
+123. The owner, 2026-10-19: one agent for the book, its work queued as a graph in which the missing text comes first
+     and the revision after; the rest of the agents in the front and rear of item 111. The coordinator's ruling: the
+     queue is `docs/book/QUEUE.md` (stage 0 the stretches waiting for the merge, stage 1 the missing text in reading
+     order with each task's predecessors, stage 2 the revision, stage 3 the cuts and apparatus); the front's review
+     lane merges book stretches with the rest; the front is a review lane and two builders, the rear two sweep lanes.
+     Each agent starts fresh with a short brief and is replaced after a few sprints, which keeps the cost of long
+     contexts down (2026-10-18, the usage spent in minutes on seven resumed agents).

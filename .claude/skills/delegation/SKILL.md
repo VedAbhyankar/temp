@@ -62,9 +62,13 @@ Every brief states, before any work:
 - the stop-and-report conditions: a scope question (CLAUDE.md rule 9), a defect outside the brief, a run that does
   not finish in 5 minutes.
 
-A test that must fail first (the reviews of 2026-10-13 to 15): the brief names the exact failing test, with the
-inputs, the exact reference (computed at 60 digits or more from the binary64 value the engine receives; its decimal text differs from it) and the number of points; the worker runs it on `main`'s code and pastes the failing line in the report. A
-worker test that passes on `main` proves nothing and fails review.
+The substance first, its test after (the owner, item 117, 2026-10-17): the tests are the project's hull, covering
+its minimal working version; a brief names the physics, preset or text the sprint changes and the run that checks it,
+and the worker reports what the run shows. A tier's trigger test still comes first (CLAUDE.md rule 4). Where a sprint
+fixes a computed figure, the brief gives the exact reference (computed at 60 digits or more from the binary64 value
+the engine receives), and the worker shows main's run giving the wrong figure and the sprint's run the right one. A
+failing test is worked on when it shows physics, a preset or a figure wrong; a pin that is only stale is updated
+within that work. Counts of tests, findings or sprints are never a sprint's goal or a report's lead.
 
 Work is granular (the owner, 2026-10-12): a capability, a preset, a lesson section, a review or a handful of
 road-tree nodes is cut into sprints of 5 to 10 minutes, each with one checkable result. A large goal is split into

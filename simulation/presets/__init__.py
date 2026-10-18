@@ -52,6 +52,7 @@ from simulation.presets.tier12_einstein import TIER12_EINSTEIN_PRESETS
 from simulation.presets.tier12_fluctuations import TIER12_FLUCTUATION_PRESETS
 from simulation.presets.tier12_trigger import TIER12_TRIGGER_PRESETS
 from simulation.presets.tier12_counting import TIER12_COUNTING_PRESETS
+from simulation.presets.tier11b import TIER11B_PRESETS
 from simulation.presets.tier11c import TIER11C_PRESETS
 from simulation.presets.tier11c_look_back import TIER11C_LOOK_BACK_PRESETS
 from simulation.presets.tier11d import TIER11D_PRESETS
@@ -61,6 +62,7 @@ from simulation.presets.tier12_demon import TIER12_DEMON_PRESETS
 from simulation.presets.tier12_engines import TIER12_ENGINE_PRESETS
 from simulation.presets.tier12_fluids import TIER12_FLUID_PRESETS
 from simulation.presets.tier12_ising import TIER12_ISING_PRESETS
+from simulation.presets.tier17c_criticality import TIER17C_PRESETS
 from simulation.presets.tier12_gas import TIER12_GAS_PRESETS
 from simulation.presets.tier12_piston import TIER12_PISTON_PRESETS
 from simulation.presets.tier9 import TIER9_PRESETS
@@ -80,6 +82,10 @@ from simulation.presets.tier15b import BLACK_HOLE_PRESETS, TIER15B_PRESETS
 from simulation.presets.tier15c import TIER15C_PRESETS
 from simulation.presets.tier15d import TIER15D_PRESETS
 from simulation.presets.tier16b_fine_structure import TIER16B_PRESETS
+from simulation.presets.tier17d_standard_model import TIER17D_PRESETS
+from simulation.presets.tier18a import TIER18A_PRESETS
+from simulation.presets.tier18a_expansion import TIER18A_EXPANSION_PRESETS
+from simulation.presets.tier19_stars import TIER19_PRESETS
 from simulation.scene import Scene
 
 ALL = (
@@ -126,6 +132,7 @@ ALL = (
     + TIER7_BILLIARDS_PRESETS
     + TIER8_BILLIARDS_PRESETS
     + TIER7_UNIVERSE_PRESETS
+    + TIER11B_PRESETS
     + TIER11C_PRESETS
     + TIER11C_LOOK_BACK_PRESETS
     + TIER11D_PRESETS
@@ -139,6 +146,7 @@ ALL = (
     + TIER12_FLUID_PRESETS
     + TIER12_DEMON_PRESETS
     + TIER12_ISING_PRESETS
+    + TIER17C_PRESETS
     + TIER12_BROWNIAN_PRESETS
     + TIER12_BENT_PRESETS
     + TIER12_TRANSPORT_PRESETS
@@ -158,6 +166,10 @@ ALL = (
     + TIER15C_PRESETS
     + TIER15D_PRESETS
     + TIER16B_PRESETS
+    + TIER17D_PRESETS
+    + TIER18A_PRESETS
+    + TIER18A_EXPANSION_PRESETS
+    + TIER19_PRESETS
 )
 
 __all__ = ["ALL", "Preset", "find_preset", "load"]

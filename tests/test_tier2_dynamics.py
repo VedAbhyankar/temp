@@ -10,6 +10,7 @@ With no net force a body keeps its velocity exactly (the first law). Each step i
 
 import pytest
 
+from engine.tier0_kinematics_scalar.enforcement import IndeterminateError
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
     METRE,
@@ -176,7 +177,7 @@ def test_a_mass_is_a_surely_positive_number_of_kilograms():
             Particle(x=origin(), v=at_rest(), mass=not_positive)
     from engine.tier0_kinematics_scalar.quantity import Quantity
 
-    with pytest.raises(ValueError):  # may be zero within its range
+    with pytest.raises(IndeterminateError, match="A2.2"):  # may be zero within its range (A0.11)
         Particle(x=origin(), v=at_rest(), mass=Quantity(0.1, KILOGRAM, radius=0.2))
 
 
@@ -275,10 +276,11 @@ def test_aristotles_law_checks_its_medium():
     force = Vector2(decimal("1", NEWTON), decimal("0", NEWTON))
     with pytest.raises(DimensionError):
         closed_form.aristotle_velocity(force, decimal("2", DIMENSIONLESS))
-    for medium in (Quantity(1e9, closed_form.RESISTANCE), closed_form.NEWTONS,
-                   Quantity(0.5, closed_form.RESISTANCE, 1.0)):  # fmt: skip
+    for medium in (Quantity(1e9, closed_form.RESISTANCE), closed_form.NEWTONS):
         with pytest.raises(ValueError, match="A2.3"):
             closed_form.aristotle_velocity(force, medium)
+    with pytest.raises(IndeterminateError, match="A2.3"):  # its range holds zero (A0.11)
+        closed_form.aristotle_velocity(force, Quantity(0.5, closed_form.RESISTANCE, 1.0))
     v = closed_form.aristotle_velocity(force, decimal("2", closed_form.RESISTANCE))
     assert v[0].lower <= 0.5 <= v[0].upper
 
@@ -289,9 +291,10 @@ def test_the_anisotropy_is_checked_where_it_is_used():
 
     force = Vector2(decimal("0", NEWTON), decimal("1", NEWTON))
     mass = decimal("1", KILOGRAM)
-    for share in (Quantity(-0.9), Quantity(-0.4, DIMENSIONLESS, 0.2)):  # the second straddles -0.5
-        with pytest.raises(ValueError, match="A2.21"):
-            closed_form.acceleration(force, mass, anisotropy=share)
+    with pytest.raises(ValueError, match="A2.21"):
+        closed_form.acceleration(force, mass, anisotropy=Quantity(-0.9))
+    with pytest.raises(IndeterminateError, match="A2.21"):  # the range straddles -0.5 (A0.11)
+        closed_form.acceleration(force, mass, anisotropy=Quantity(-0.4, DIMENSIONLESS, 0.2))
     a = closed_form.acceleration(force, mass, anisotropy=decimal("0.5", DIMENSIONLESS))
     assert a[1].lower <= 1 / 1.5 <= a[1].upper and a[1].upper - a[1].lower < 1e-14
 

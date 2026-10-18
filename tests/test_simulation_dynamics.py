@@ -422,7 +422,7 @@ def test_a_frame_force_left_out_of_the_count_fails_the_step(monkeypatch):
     scene.step()
     from engine.tier2_dynamics import frames as moving_frames
 
-    monkeypatch.setattr(moving_frames, "frame_force", lambda m, a: a * 0.0 * m)
+    monkeypatch.setattr(moving_frames, "frame_force", lambda m, a, signs=None: a * 0.0 * m)
     with pytest.raises(ValidationError, match="unexplained") as failure:
         scene.step()
     assert readings.assumptions_behind(failure.value) == ["A2.20"]

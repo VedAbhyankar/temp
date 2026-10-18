@@ -80,6 +80,13 @@ One speed for every observer, and mechanics rebuilt on it. Tier 13b.
 - Chapter 23. The same speed for everyone
 - Chapter 24. Spacetime dynamics
 
+## Part XI. Continua
+
+Matter as a field: a dye that spreads and is carried, and a fluid that moves itself. Tier 13a.
+
+- Chapter 29. Diffusion
+- Chapter 30. Flow
+
 ## Epilogue
 
 - Epilogue. What lies beyond

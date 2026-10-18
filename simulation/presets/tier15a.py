@@ -17,12 +17,16 @@ from engine.tier0_kinematics_scalar.quantity import (
     sqrt,
 )
 from engine.tier1_vectors.vector import Vector2
+from engine.tier2_dynamics.units import KILOGRAM
 from engine.tier5_gravitation.units import EARTH_GM, EARTH_RADIUS, SIDEREAL_RATES
 from engine.tier15a_clocks_in_gravity import clocks, metric
 from simulation.datasets.gravity_clocks import GRAVITY_CLOCKS
 from simulation.datasets.relativity import RELATIVITY
 from simulation.presets.evidence import named
 from simulation.presets.preset import Preset
+
+ZERO_HEIGHT = decimal("0", METRE)  # the ground clock stands on the surface
+SATELLITE_MASS = decimal("1", KILOGRAM)  # a test body; the clock's rate does not depend on it
 
 ZERO = 0.0 * METRE
 ONE = decimal("1", DIMENSIONLESS)
@@ -80,39 +84,44 @@ def _pound_rebka_evidence(scene):
 
 
 def gps_clocks(scene):
-    """A GPS satellite's clock at the orbit's radius and speed, and a clock on the ground, over a day.
+    """A GPS satellite's clock on its circular orbit, bound to the Earth, and a clock on the ground, over a day.
 
-    The satellite clock is a massless body, which feels no pull, so it moves on a straight line at the orbit's
-    speed and is drawn so: no orbit is drawn (docs/rigor/tier15a_audit.md, D7). Tier 13b's clock reads the speed
-    alone, the same on the line as on the circle; the 15a figure is the path integral along the circle."""
+    The satellite is a body with a mass, so the planet's pull (G M from the record) turns it: it starts at GPS's
+    semi-major axis from the Earth's centre, with the circular speed along its tangent, and it stays on the orbit
+    (audit D7). The scene's origin is the surface, so the satellite starts at a − R above it. The clocks' rates are
+    the path integrals along this orbit (A15a.4), with and without the potential."""
     scene.set_axes(2)
     scene.set_step_size(decimal("60", SECOND))
-    scene.set_relativity(True)
-    scene.set_planet("earth")
-    speed = sqrt(EARTH_GM / ORBIT)
-    scene.add_object("Satellite clock", Vector2(ZERO, ORBIT),
-                     Vector2(0.0 * METRE_PER_SECOND, speed), NO_ACCELERATION)  # fmt: skip
-    _held(scene, "Ground clock", EARTH_RADIUS)
+    scene.set_integrator("velocity verlet")  # an orbit: the integrator Tier 5 uses for its satellites
+    scene.set_gravitation(True)  # the satellite is a body of the Newtonian world (Tier 5)
+    scene.set_planet("earth")  # the origin is the surface: the centre lies R below it
+    speed = sqrt(EARTH_GM / ORBIT)  # the circular speed about the centre, along the tangent
+    scene.add_body("Satellite clock", Vector2(ZERO, ORBIT - EARTH_RADIUS),
+                   Vector2(speed, 0.0 * METRE_PER_SECOND), mass=SATELLITE_MASS)  # fmt: skip
+    _held(scene, "Ground clock", ZERO_HEIGHT)
     scene.stop_at_time(DAY)
 
 
 def _gps_evidence(scene):
-    """A day's gain of the satellite clock over the ground's: Tier 13b's speed alone, from the
-    scene's run, and Tier 15a's height and speed together, from the path integrals, beside Ashby's
-    rate offset (equation 35).
+    """A day's gain of the satellite clock over the ground's: the speed alone, and the height and the speed
+    together, both from path integrals along the orbit and the equator (A15a.4), beside Ashby's rate offset
+    (equation 35).
 
-    Ashby's offset is set against a clock on the geoid, which turns with the Earth. The ground
-    clock of the path integral stands on the equator at Ashby's a1 and moves at ω_E a1, 465 m/s.
-    Each clock keeps its distance and its speed, and the integrand depends on nothing else, so it
-    is constant: its second derivative is 0 and the range is proven (A15a.4). The remaining gap
-    is the Earth's quadrupole in Ashby's geoid potential (equation 18), which A15a.2 leaves out."""
-    satellite = named(scene, "Satellite clock")
-    ground = named(scene, "Ground clock")
-    speed_only = (scene.proper_time(satellite.id) - scene.proper_time(ground.id)) / DAY
+    Ashby's offset is set against a clock on the geoid, which turns with the Earth. The ground clock of the path
+    integral stands on the equator at Ashby's a1 and moves at ω_E a1, 465 m/s. Each clock keeps its distance and its
+    speed, and the integrand depends on nothing else, so it is constant: its second derivative is 0 and the range is
+    proven (A15a.4). The remaining gap is the Earth's quadrupole in Ashby's geoid potential (equation 18), which A15a.2
+    leaves out."""
     speed = sqrt(EARTH_GM / ORBIT)
     turning = SPIN * EQUATOR  # ω_E a1, in m/s
     orbit = lambda t: (Vector2(ORBIT, 0.0 * METRE), Vector2(0.0 * METRE_PER_SECOND, speed))
     equator = lambda t: (Vector2(EQUATOR, 0.0 * METRE), Vector2(0.0 * METRE_PER_SECOND, turning))
+    no_potential = 0.0 * EARTH_GM  # the speed alone: the potential's term is switched off
+    tau_speed_orbit = clocks.proper_time_along(no_potential, orbit, 0.0 * SECOND, DAY, panels=64,
+                                               curvature=CONSTANT)  # fmt: skip
+    tau_speed_ground = clocks.proper_time_along(no_potential, equator, 0.0 * SECOND, DAY, panels=64,
+                                                curvature=CONSTANT)  # fmt: skip
+    speed_only = (tau_speed_orbit - tau_speed_ground) / DAY  # the two speeds alone: the ground turns with the Earth
     tau_orbit = clocks.proper_time_along(EARTH_GM, orbit, 0.0 * SECOND, DAY, panels=64,
                                          curvature=CONSTANT)  # fmt: skip
     tau_ground = clocks.proper_time_along(EARTH_GM, equator, 0.0 * SECOND, DAY, panels=64,
@@ -120,7 +129,7 @@ def _gps_evidence(scene):
     gain = (tau_orbit - tau_ground) / DAY  # Tier 15a, height and speed together
     offset = RELATIVITY["GPS clock's fractional rate offset"]  # Ashby, as a frequency offset
     return [
-        ("Tier 13b, the speed alone, from the run", -speed_only, offset),
+        ("Tier 13b, the speed alone, from the path integrals", -speed_only, offset),
         ("Tier 15a, the height and the speed, from the path integrals", -gain, offset),
     ]
 

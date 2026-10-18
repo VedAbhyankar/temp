@@ -672,6 +672,12 @@ def field_cases(rng):
     return cases
 
 
+def spec_ends(q, dimension):
+    """A quantity as the port receives it, with its exact ends: value, lower and upper (the port's
+    Quantity.fromEnds), so no rounding of a radius changes them."""
+    return {"v": q.value, "r": q.radius, "d": list(dimension), "lo": q.lower, "hi": q.upper}
+
+
 def charge_inputs(case):
     """The engine's charge, mass, E and B of a Boris case, and its k = (q/m)(dt/2) and t = k B,
     as the port receives them: k as a time, E as an acceleration (docs/book/port/tier11a.js)."""
@@ -684,7 +690,9 @@ def charge_inputs(case):
     magnetic = Quantity(case["B"], TESLA)
     k = charge / mass * (0.5 * port_quantity(case["dt"]))
     t = k * magnetic
-    case = dict(case, k=spec(k.value, (0, 1, 0), k.radius), t=spec(t.value, (0, 0, 0), t.radius))
+    # k and t carry their exact ends: a value and radius alone would round the lopsided ends the
+    # engine's products have, and the port would then compute from a different quantity.
+    case = dict(case, k=spec_ends(k, (0, 1, 0)), t=spec_ends(t, (0, 0, 0)))
     case["e"] = [spec(e.value, (1, -2, 0), e.radius) for e in electric]
     return case, charge, mass, electric, magnetic
 

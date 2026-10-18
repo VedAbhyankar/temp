@@ -63,6 +63,7 @@ import math
 from array import array
 
 from engine.tier0_kinematics_scalar import Particle1D, closed_form
+from engine.tier0_kinematics_scalar.enforcement import decide, enforce
 from engine.tier0_kinematics_scalar.quantity import (
     DIMENSIONLESS,
     METRE,
@@ -136,6 +137,7 @@ from simulation.gases import GasesMixin
 from simulation.history import HistoryMixin, RatePhase
 from simulation.spins import SpinsMixin
 from simulation.spin_beam import SpinBeamMixin
+from simulation.expansion import ExpansionMixin  # Tier 18a: the expanding universe (A18.1)
 from simulation.systems import SystemsMixin
 from simulation.bodies_in_space import SpaceMixin
 from simulation import universe as universes
@@ -471,8 +473,10 @@ def _descartes_after(first, second, least_speed, least_size):
     scalar quantity of motion is kept (art. 40)."""
     gap = first.particle.x - second.particle.x
     size = gap.magnitude()
-    if size.lower <= 0.0:  # A4.16: two centres that may coincide have no line between them
-        raise ValueError("Descartes's rules need a line between two bodies: their centres may coincide")
+    # A4.16: two centres that may coincide have no line between them, in every mode
+    enforce("A4.16", decide(size, ">", Quantity(0.0, size.dimension)),
+            "Descartes's rules need a line between two bodies: their centres may coincide",
+            ValueError)  # fmt: skip
     n = gap * (1 / size)
     left, right = second, first  # n runs from second to first: first lies farther along it
     ua = left.particle.v.dot(n)
@@ -687,6 +691,7 @@ class Scene(
     SpaceMixin,
     SpinsMixin,
     SpinBeamMixin,
+    ExpansionMixin,
     EnginesMixin,
     CountedMixin,
     FluidsMixin,

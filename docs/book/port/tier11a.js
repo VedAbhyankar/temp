@@ -53,7 +53,9 @@
       power = power.mul(square);
       n += 2;
       sign = -sign;
-      term = power.mul(sign / n);
+      // A11.10: the term is y^n divided by n, the division counting 1/n's rounding (A0.8), then negated
+      term = power.div(n);
+      if (sign < 0) term = term.neg();
       if (bound(term).value < SMALL * Math.max(Math.abs(total.value), 1e-300)) break;
       total = total.add(term);
     }

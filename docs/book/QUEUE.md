@@ -1,0 +1,55 @@
+# The book's queue
+
+Written 2026-10-19 by the coordinating session from the owner's note of that day (item 123). One agent writes the
+book. Its work is this queue, a graph of tasks: each task names the tasks it comes after, and the lane takes the
+first task, in the order listed, whose predecessors are done. The front's review lane merges each pushed stretch into
+`main`; the book lane does not wait for the merge before it starts the next task.
+
+A task done is struck from here in the commit that pushes it, with its branch and hash.
+
+## Stage 0. Written, waiting for the merge (review lane)
+
+| Stretch | Branch | Head |
+| --- | --- | --- |
+| 23. The same speed for everyone | `book/ch23` | d881b678 |
+| 12. Constraint and friction | `book/chapters-2` | 4cd21e13 |
+| 25. Clocks in gravity; 26. Orbits in curved spacetime | `book/gravitation` | 807c448c |
+| 30. Flow | `book/quanta` | f3a05c67 |
+
+## Stage 1. The missing text, in reading order
+
+| Task | Comes after | Starts from |
+| --- | --- | --- |
+| G1. 24, spacetime dynamics | 23 | the draft on `book/ch24` (0f1591ed) |
+| G2. 15, Lagrange | 14 | the draft on `wip/saved/book-chapters-2-a0e318-1018h` |
+| G3. 16, Hamilton, phase space and chaos | G2 | |
+| G4. Interlude D, the geometry of numerical integration | G3 | |
+| G5. 18, induction | 17 | the Tier 11b presets on `main` |
+| G6. Interlude C, solving many contacts at once | 12 | |
+| G7. 27, light past the Sun | 26 | |
+| G8. 28, gravitational waves | G7 | |
+| G9. Interlude F, curvature | G8 | |
+| G10. 31, the black body | 30 | the FIRAS record and figure module on `wip/saved/book-quanta-ae269e-1018h` |
+| G11. 32, waves of matter | G10 | |
+| G12. 33, the hydrogen atom | G11 | |
+| G13. Interlude G, unitary steps and eigenvalues | G12 | |
+| G14. 34, spin and entanglement | G12 | |
+| G15. 35, the nucleus | G14 | |
+| G16. 36 to 38, the stars | G15, G10 | |
+| G17. 39 and 40, relativistic quanta | G16, 24 | |
+| G18. 41 to 44, fields of quanta | G17 | |
+| G19. 45 and 46, the cosmos | G18, G9 | |
+| G20. The epilogue | G19 | |
+
+A tier built or re-opened after this date brings its stretch into this stage, ahead of the tasks not yet begun (item
+119).
+
+## Stage 2. The revision of the text, after every task of stage 1
+
+The existing chapters rewritten as one argument under the whole-arc notes (items 59, 86, 113, 118) and against every
+entry of `FEEDBACK.md`, in reading order: 5, 6, 7, 8, 9, Interlude B, 10, 11, 13, 14, 17, 19, Interlude E, 22; then
+Chapters 1 to 4, Interlude A and the stretches of stage 1, read again as parts of the whole.
+
+## Stage 3. Last (item 118)
+
+The chapter cuts, the exercises, the notes, the appendices and the indexes, made once the whole text stands.

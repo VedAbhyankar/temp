@@ -138,7 +138,7 @@ chapters of the book (the book session's, relayed).
 | 9 | 110 | `docs/rigor/tier9_audit.md`; functions S5 merged, S11 later | 1 to 17; decided by item 92 | not begun |
 | 10 | 94 | `docs/rigor/tier10_audit.md`; functions S4 merged, S11 later | 1 to 18; questions to the owner | not begun |
 | 11a | 100 | `docs/rigor/tier11a_audit.md`; functions S1 merged, S12 | 1 to 21; 1 in review; questions to the owner | not begun |
-| 11b | 77 | `docs/rigor/tier11b_audit.md` | 1 to 17 and on; 2 (a moving magnet's field, D1) in review | lesson and presets missing on main |
+| 11b | 77 | `docs/rigor/tier11b_audit.md` | 1 to 17 and on; 2 (a moving magnet's field, D1) in review | the lesson missing on main; six presets (2026-10-18) |
 | 11c | 125 | `docs/rigor/tier11c_audit.md`; functions S3 merged | 1 to 19; questions to the owner | not begun |
 | 11d | 172 | `docs/rigor/tier11d_audit.md`; functions S12, S18, S19 | ordered sprints; questions to the owner | not begun |
 | 12 | 351 | `docs/rigor/tier12_audit.md`; functions S13 | ordered sprints; questions to the owner | not begun |
@@ -156,8 +156,11 @@ chapters of the book (the book session's, relayed).
 | 16a | main (2026-10-17) | `docs/rigor/tier16a_audit.md`, the tool's rows | the registry rows, the edition and the labels done at the merge; 2.1 and 2.3 first | not begun |
 | 16b | main (2026-10-17) | `docs/rigor/tier16b_audit.md` | lane B's labels; the records (levels, Lamb shift, anomaly) at the merge; the rest open | not begun |
 | 17a | main (2026-10-17) | `docs/rigor/tier17a_audit.md`, the tool's rows | lane B's labels and records; the rest open | not begun |
-| 17b to 17d | branches | queued; 2.6 (gauge links) | | not begun |
-| 18a, 19 | branches | queued | | not begun |
+| 17b | main (2026-10-17) | `docs/rigor/tier17b_audit.md`, the tool's rows | lane B's labels and records, the registry row at the merge; the rest open | not begun |
+| 17c | main (2026-10-17), engine and tests | `docs/rigor/tier17c_audit.md`, the tool's rows | the notes and presets a sprint; the rest open | not begun |
+| 17d | main (2026-10-17) | `docs/rigor/tier17d_audit.md`, the tool's rows | lane B's model errors and records; the tree-level Γ_inv row's model error and the rest open | not begun |
+| 18a | main (2026-10-17) | `docs/rigor/tier18a_audit.md`, the tool's rows | lane B's age record and labels; the rest open | not begun |
+| 19 | main (2026-10-17) | `docs/rigor/tier19_audit.md`, the tool's rows | lane B's records and labels; the rest open | not begun |
 | `simulation/` (shared) | 1260 | queued, split by module after the tier audits name their enforcing lines | | |
 | `simulation/datasets/` | 122 | `wip/rigor-datasets` (St Paul's) waiting; the rest queued | | |
 | `simulation/presets/` | 289 | queued, tier by tier with each tier's audit | | |

@@ -264,8 +264,8 @@ class Refresh:
         """The view, the graphs' component and the readings a scene of `axes` axes calls for."""
         view = {1: self.track, 2: self.stack if self.stack_mode else self.plane, 3: self.solid,
                 4: self.plane}[axes]  # fmt: skip
-        if self.scene.systems():  # a scene of statistical systems shows them (Tier 12)
-            rows = system_readings.view_rows(self.scene)
+        rows = system_readings.view_rows(self.scene) if self.scene.systems() else []
+        if rows:  # a scene of systems the systems view draws shows them (Tier 12); induction's rings draw on bodies
             turning = [r for r in rows if r["kind"] == system_readings.BODY_IN_SPACE]
             if turning and len(turning) == len(rows):  # bodies turning in space (Tier 6): solid
                 view = self.solid

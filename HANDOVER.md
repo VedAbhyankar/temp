@@ -9,6 +9,8 @@
 > historical figure in a dataset record, and records all the mathematics and its proofs in the book. Only after the
 > sweep's gate passes does other work resume, with one exception (2026-10-16, owner item 110): the branch tiers
 > merge into `main` one at a time in tier order, each by its own merge gate (`owner_notes_2026-10-11.md`, item 110).
+> That exception has run its course: by 2026-10-17 every tier from 0 to 19 is on `main`, and the front builds the rest
+> of Phase A (`docs/plans/phase_a_rest.md`) while the rear sweeps from Tier 0 (item 111).
 
 Written on 2026-10-06 for the Claude session that takes this project over, in the cloud or elsewhere, and for the
 project's owner. Read `CLAUDE.md` first (the operating rules, loaded into every session), then this file, then the
@@ -21,10 +23,10 @@ A physics engine built from scratch in Python, one tier at a time. Each tier is 
 could not handle, starts with a failing test, and ends when its scenarios pass. There are three layers:
 
 - `engine/`: the physics, standard library only (`math`), one package per tier. On `main`: `tier0_kinematics_scalar`
-  to `tier13b_relativity` (Tiers 0 to 12, 13a's first slices and 13b, eighteen packages). On their own branches,
-  waiting for the rigour sweep before they merge: `tier14a_waves_of_matter` to `tier14e_nuclei`,
-  `tier15a_clocks_in_gravity` to `tier15d_waves`, `tier16a_relativistic`, `tier16b_fine_structure`, `tier17a_fields` to
-  `tier17d_standard_model`, `tier18a_cosmology`, `tier19_stars` (section 4). A tier never imports a later tier.
+  to `tier13b_relativity` (Tiers 0 to 12, 13a and 13b), and beyond the specification `tier14a_waves_of_matter` to
+  `tier14e_nuclei`, `tier15a_clocks_in_gravity` to `tier15d_waves`, `tier16a_relativistic`, `tier16b_fine_structure`,
+  `tier17a_fields` to `tier17d_standard_model`, `tier18a_cosmology` and `tier19_stars`, merged on 2026-10-16 and 17
+  (section 4). A tier never imports a later tier.
 - `simulation/`: the `Scene` (bodies on one clock, the calculator that checks every step, watches and events, the
   environment's fields, the laws checked), `readings` (everything the sandbox shows, as plain data), the presets
   with their explainers, and the assumption registries.
@@ -57,7 +59,7 @@ every tier of that scope, and the rigour sweep (`docs/plans/rigor_sweep.md`) is 
 | `docs/book/` | The book: each tier's notes built into a chapter (`tools/build_book.py`), with numbered equations in MathML, figures drawn from the engine (`tools/book_figures/tierN.py`), applets on the port of the arithmetic (`docs/book/applets/tierN.js`) and a card for every preset. Start at `docs/book/index.html`; `docs/book/README.md` says how to write a chapter. |
 | `docs/guide/` | The guides: HTML pages built from the engine (`tools/build_guide.py`), one for dimensions and error ranges and one for each tier's hardest parts. Start at `docs/guide/index.html`. |
 | `docs/plans/README.md` | The index of the plans and the owner's notes (`owner_notes_2026-10-11.md` is the latest), each file with its state: live, record or archived. |
-| `docs/ASSUMPTIONS.md` | How assumptions are named (`A<tier>.<n>`, append-only), and the table of every one, written by `tools/assumptions_table.py`. |
+| `docs/ASSUMPTIONS.md` | How assumptions are named (`A<tier>.<n>`, append-only), and the index of the tiers; the table of each tier is in `docs/assumptions/tier<N>.md`, written by `tools/assumptions_table.py`. |
 | `docs/STYLE.md` | The word style and voice, enforced by `tools/style.py scan`. |
 | `simulation/presets/tierN.py` | The presets, each built by the Scene's public calls alone; `explainers/<KEY>.md` is each one's explainer. |
 | `tests/` | One test module per tier and layer, scenario-named, plus the registry, architecture, style, guide and notes checks. |
@@ -97,7 +99,7 @@ tools/test.sh`. With Deno on the PATH the guide's JavaScript port test runs too.
 
 ## 4. Status
 
-Every tier, as of 2026-10-13. Presets are counted from `simulation.presets.ALL` on `main`. Every tier's code is under the
+Every tier, as of 2026-10-17: all on `main`, 468 presets. Presets are counted from `simulation.presets.ALL` on `main`. Every tier's code is under the
 rigour sweep: no tier is closed against the sweep's gate yet, and the column "Sweep" says where each stands (the
 detail is `docs/plans/rigor_sweep.md`, section 7). `docs/plans/status.md` gives each tier's capabilities and data.
 
@@ -115,7 +117,7 @@ detail is `docs/plans/rigor_sweep.md`, section 7). `docs/plans/status.md` gives 
 | 9 | Oscillation and waves: springs, chains, the wave equation, drag | main | Built, lesson on main. 25 presets. | functions audit S5 open; Opus audit queued |
 | 10 | Analytical mechanics: Lagrange, Hamilton, Noether, chaos | main | Built, lesson on main. 11 presets. | functions audit S4 in build; Opus audit queued |
 | 11a | Charge, electrostatics, the Lorentz force | main | Built, lesson on main. 23 presets. | functions audit S1 merged; Opus audit queued |
-| 11b | Induction | main | Engine and measured data; no presets, no lesson. | tool findings only; Opus audit queued |
+| 11b | Induction | main | Engine, measured data and six presets (2026-10-18: the ring, Faraday's ring, the copper pipe and its stacks, the bar on rails, Lenz reversed); no lesson. | tool findings only; Opus audit queued |
 | 11c | Fields that move: Maxwell's equations on a Yee grid, retarded fields | main | Built, lesson on main. 13 presets. | functions audit S3 merged; Opus audit queued |
 | 11d | Optics: rays as a limit of waves, interference, diffraction | main | Built, lesson on main. 23 presets. | functions audit S18 to S19 later; Opus audit queued |
 | 12 | Statistical mechanics and thermodynamics | main | Built, lesson on main. 52 presets. | functions audit S13 later; Opus audit queued (the largest tool count, 351) |
@@ -133,9 +135,11 @@ detail is `docs/plans/rigor_sweep.md`, section 7). `docs/plans/status.md` gives 
 | 16a | Klein–Gordon and Dirac: the relativistic dispersion, zitterbewegung, Klein's step | main | On main 2026-10-17 (item 110). Engine and tests; 0 presets. | gate audit from the tool's rows (`docs/rigor/tier16a_audit.md`); the registry rows, the edition and the labels done at the merge; Opus audit queued |
 | 16b | Hydrogen's fine structure: Dirac's levels, the anomaly, the Lamb shift as residual | main | On main 2026-10-17 (item 110), gate-reviewed by lane B. 3 presets. | gate audit (`docs/rigor/tier16b_audit.md`); the levels, the Lamb shift and the anomaly read from records at the merge, the rest open |
 | 17a | A field on a lattice: the vacuum energy and the Casimir term | main | On main 2026-10-17 (item 110), gate-reviewed by lane B. 1 preset. | gate audit (`docs/rigor/tier17a_audit.md`); Casimir and Lamoreaux as records; the rest open |
-| 17b to 17d | QED as calculators, lattice Monte Carlo, the standard model | branches | 17a, 17b passed review; 17c and 17d saved mid-work | gauge links (2.6); Opus audit queued |
-| 18a | Cosmology: the expansion's history | branch | Built, physics passed review; galaxies as bodies cut off | Opus audit queued |
-| 19 | Stars | branch | Built, physics passed review | Opus audit queued |
+| 17b | QED as calculators: the electron's anomaly, Klein–Nishina | main | On main 2026-10-17 (item 110), gate-reviewed by lane B. Engine and tests; 0 presets. | gate audit (`docs/rigor/tier17b_audit.md`); the registry rows at the merge; the rest open |
+| 17c | Lattice Monte Carlo: the Ising critical point by Binder's crossing | main | On main 2026-10-17 (item 110); the notes and two presets added after the merge (e852dc31). 2 presets. | gate audit from the tool's rows (`docs/rigor/tier17c_audit.md`); the notes and presets sprint done |
+| 17d | The standard model as calculators: the Z's widths, three neutrinos, the W's mass | main | On main 2026-10-17 (item 110), gate-reviewed by lane B. 3 presets. | gate audit (`docs/rigor/tier17d_audit.md`); lane B's model errors and records in; the rest open |
+| 18a | Cosmology: the expansion's history | main | On main 2026-10-17 (item 110), gate-reviewed by lane B. 7 presets; galaxies as bodies leave Newton's domain, their model error shown. | gate audit (`docs/rigor/tier18a_audit.md`); Planck's age from the right column; the rest open |
+| 19 | Stars: the Sun as a polytrope, Eddington's limit, Saha's Balmer peak | main | On main 2026-10-17 (item 110), gate-reviewed by lane B. 3 presets. | gate audit (`docs/rigor/tier19_audit.md`); Pecaut and Mamajek archived and read as a record, the Sun's figures as records; the rest open |
 
 Phase R and Phase B (`docs/plans/tier15_onward.md`) are not begun.
 
@@ -222,6 +226,8 @@ every tier of the scope, 0 to 19 and the phases after it.
   `python tools/run_preset.py KEY --at …` prints what the sandbox shows.
 
 ## 8. Open work and known issues
+
+- Registries split per tier (2026-10-16, `infra/registry-split`, owner item 111): each tier's assumptions are its own module (`engine/tier<N>.../assumptions.py`, `simulation/tier_assumptions/tier<N>.py`), found by `simulation/registry.py`; datasets are found by module. A new tier adds its own files only.
 
 Runs are cached by code hash (`simulation/run_cache.py`, `.cache/runs/`, `RUN_CACHE=0` to turn off, `RUN_CACHE=verify` to compare bit for bit); `tests/test_simulation_presets.py` and `tools/run_preset.py` read through it.
 
@@ -380,6 +386,20 @@ State of the work when it stopped:
   open: the audit's other findings.
 - 2026-10-17, merge lane. Tier 17a merged from `prep/tier17a` (6f4401a3, lane B's gate review: Casimir 1948 and
   Lamoreaux 1997 as records, the closed forms' figures labelled); open: `docs/rigor/tier17a_audit.md`.
+- 2026-10-17, merge lane. Tier 17b merged from `prep/tier17b` (4f1681a6, lane B's gate review: each order with its
+  model error, the QED terms as records, a_e the one record shared with 16b); its assumption joined the registry
+  (it was in no table); open: `docs/rigor/tier17b_audit.md`.
+- 2026-10-17, merge lane. Tier 17c merged engine-only from `prep/tier17c` (06e04146), as 11b went to `main`: its
+  engine and tests pass; it declares TIER and LAYER for the registry's discovery (main's split, 2548d8d0) and the
+  discovery fixture gains A17c.1; open: the notes and presets (`docs/rigor/tier17c_audit.md`, its last section).
+- 2026-10-17, merge lane. Tier 17d merged from `prep/tier17d` (c126ab0d, lane B's gate review: tree Γ_Z with the full
+  model's correction as its model error, the W and Γ_ℓℓ rows without a verdict, the records in `electroweak`); open:
+  the tree-level Γ_inv row still gives a verdict with no model error, and the audit's other findings.
+- 2026-10-17, merge lane. Tier 18a merged from `prep/tier18a` (97564162, lane B's gate review: Planck's age read from
+  the column of its H₀ and Ω_m, 13.797 ± 0.023 Gyr); Tier 2's record of the same age (GROWING_G) names its column, the
+  fit with BAO, 13.787 ± 0.020; A18.1 and A18.2 in the discovery fixture; open: `docs/rigor/tier18a_audit.md`.
+- 2026-10-17, merge lane. Tier 19 merged from `prep/tier19` (e212663b, lane B's gate review): every branch tier is on
+  `main` (17c engine and tests only); the item 110 merge line is done. Open: each tier's audit, its section on the merge.
 
 The other sessions of the first account, all idle (the new account cannot reach them; the owner can):
 

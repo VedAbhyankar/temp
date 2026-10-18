@@ -117,3 +117,6 @@ ASSUMPTIONS = (
        [f"{_C}test_like_charges_push_apart_and_unlike_pull_with_the_same_force",
         f"{_B}test_like_charges_attract_only_in_a_universe_that_bends_a11_81"]),
 )  # fmt: skip
+
+TIER = 11  # the tier that first makes these assumptions (item 111: discovered by simulation/registry.py)
+LAYER = "engine"
