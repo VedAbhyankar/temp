@@ -80,9 +80,21 @@ def is_formula(text):
     return len(text) < 140 and "=" in text and not _LONG_WORD.search(text)
 
 
+_CELL_DIVIDER = re.compile(r"(?<!\\)\|")  # a pipe not escaped by a backslash
+
+
+def _cells(line):
+    """The cells of one table row. An unescaped pipe divides cells; an escaped \\| is a pipe
+    inside its cell, as GitHub reads it, so a note may write a bar there."""
+    body = line.strip()
+    body = body[1:] if body.startswith("|") else body
+    body = body[:-1] if body.endswith("|") and not body.endswith("\\|") else body
+    return [cell.strip().replace("\\|", "|") for cell in _CELL_DIVIDER.split(body)]
+
+
 def _table(lines):
     """A Markdown table, its second line the rule under the headings."""
-    cells = [[cell.strip() for cell in line.strip().strip("|").split("|")] for line in lines]
+    cells = [_cells(line) for line in lines]
     head, body = cells[0], cells[2:]
     out = [
         f'<table cellspacing="0" cellpadding="5" border="1" width="100%" '

@@ -18,6 +18,8 @@ CASES = [
     (r"m\frac{dv}{dt}", "m dv/dt"),
     (r"4k\sin^2\frac{qa}{2}", "4k sin²(qa/2)"),
     (r"\unknown{x}", "unknown x"),
+    (r"\sqrt{E-1}", "√(E−1)"),  # a braced radicand with a minus sign is one group, not √E−1
+    (r"\sqrt{\frac{2E}{m}}", "√(2E/m)"),
 ]
 
 

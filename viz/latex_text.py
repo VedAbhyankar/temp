@@ -66,7 +66,9 @@ OPENERS = {"left", "bigl", "Bigl"}
 _WORD = re.compile(r"[A-Za-z]+")
 _MARKS = "\u0300-\u036f′″‴°\u00b2\u00b3\u00b9\u2070-\u209f"
 _ATOM = re.compile(rf"\d+(?:\.\d+)?|[^\W\d_][{_MARKS}]*|[d∂][^\W\d_][{_MARKS}]*")
-_TERM = re.compile(r"[−+]?[\w.′″‴°̀-ͯ⁰-₟∀-⋿]+")
+# A term is a run of symbols with at most a leading sign. The minus sign U+2212 lies inside the
+# mathematical block, so the run skips it (− is not in the class): E−1 is not one term.
+_TERM = re.compile(r"[−+]?[\w.′″‴°̀-ͯ⁰-₟∀-∑∓-⋿]+")
 
 
 def _balanced(text):
